@@ -194,7 +194,7 @@ class MappingService implements MappingServiceInterface
      */
     public function getMappingVersionForMdtAddonVersion(Dungeon $dungeon, ?int $addonVersion, ?GameVersion $gameVersion = null): ?MappingVersion
     {
-        $currentMappingVersion = $dungeon->getCurrentMappingVersion($gameVersion);
+        $currentMappingVersion = $dungeon->getCurrentMappingVersionOrDefault($gameVersion);
 
         if ($currentMappingVersion === null) {
             return null;

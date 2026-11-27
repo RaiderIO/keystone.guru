@@ -8,8 +8,11 @@ use App\Models\CombatLog\CombatLogEventDataType;
 use App\Models\CombatLog\CombatLogEventEventType;
 use App\Models\Dungeon;
 use App\Models\GameServerRegion;
+use App\Models\GameVersion\GameVersion;
 use App\Models\Mapping\MappingVersion;
+use App\Models\User;
 use App\Service\CombatLogEvent\Dtos\CombatLogEventFilter;
+use App\Service\CombatLogEvent\Exceptions\MappingVersionMissingTimerException;
 use App\Service\RaiderIO\Dtos\HeatmapDataFilter;
 use App\Service\Season\Dtos\SeasonWeek;
 use App\Service\Season\SeasonServiceInterface;
@@ -214,6 +217,84 @@ final class CombatLogEventFilterTest extends PublicTestCase
 
         // Assert
         $this->assertSame(GameServerRegion::EUROPE, $combatLogEventFilter->getPeriodRegion()?->key);
+    }
+
+    #[Test]
+    public function fromHeatmapDataFilter_givenAMappingVersion_carriesItOver(): void
+    {
+        // Arrange
+        $dungeon               = $this->createDungeon();
+        $classicMappingVersion = $this->createClassicMappingVersion($dungeon, 1800);
+
+        $heatmapDataFilter = new HeatmapDataFilter(
+            $dungeon,
+            CombatLogEventEventType::NpcDeath,
+            CombatLogEventDataType::PlayerPosition,
+        );
+        $heatmapDataFilter->setMappingVersion($classicMappingVersion);
+
+        // Act
+        $combatLogEventFilter = CombatLogEventFilter::fromHeatmapDataFilter(
+            App::make(SeasonServiceInterface::class),
+            $heatmapDataFilter,
+        );
+
+        // Assert
+        $this->assertSame($classicMappingVersion->id, $combatLogEventFilter->getMappingVersion()?->id);
+    }
+
+    #[Test]
+    public function fromHeatmapDataFilter_givenTimerFractionsAndAMappingVersionWithoutTimer_throwsMappingVersionMissingTimerException(): void
+    {
+        // Arrange - the dungeon's default mapping version does have a timer, so only the passed one can trip this
+        $dungeon               = $this->createDungeon();
+        $classicMappingVersion = $this->createClassicMappingVersion($dungeon, 0);
+
+        $heatmapDataFilter = new HeatmapDataFilter(
+            $dungeon,
+            CombatLogEventEventType::NpcDeath,
+            CombatLogEventDataType::PlayerPosition,
+        );
+        $heatmapDataFilter->setMappingVersion($classicMappingVersion);
+        $heatmapDataFilter->setTimerFractionMin(0.0);
+        $heatmapDataFilter->setTimerFractionMax(1.0);
+
+        // Assert
+        $this->expectException(MappingVersionMissingTimerException::class);
+
+        // Act
+        CombatLogEventFilter::fromHeatmapDataFilter(
+            App::make(SeasonServiceInterface::class),
+            $heatmapDataFilter,
+        );
+    }
+
+    #[Test]
+    public function getMappingVersion_givenNoneWhileAUserOnAnotherGameVersionIsLoggedIn_returnsTheDungeonsDefaultMappingVersion(): void
+    {
+        // Arrange
+        $dungeon               = $this->createDungeon();
+        $defaultMappingVersion = $dungeon->mappingVersions()->sole();
+        $this->createClassicMappingVersion($dungeon, 1800);
+        $user = User::factory()->create(['game_version_id' => GameVersion::ALL[GameVersion::GAME_VERSION_CLASSIC_ERA]]);
+
+        try {
+            $this->actingAs($user);
+            $combatLogEventFilter = new CombatLogEventFilter(
+                App::make(SeasonServiceInterface::class),
+                $dungeon,
+                CombatLogEventEventType::NpcDeath,
+                CombatLogEventDataType::PlayerPosition,
+            );
+
+            // Act
+            $result = $combatLogEventFilter->getMappingVersion();
+
+            // Assert
+            $this->assertSame($defaultMappingVersion->id, $result?->id);
+        } finally {
+            $user->delete();
+        }
     }
 
     #[Test]
@@ -457,5 +538,22 @@ final class CombatLogEventFilterTest extends PublicTestCase
         };
 
         return $walk($combatLogEventFilter->toOpensearchQuery());
+    }
+
+    private function createClassicMappingVersion(Dungeon $dungeon, int $timerMaxSeconds): MappingVersion
+    {
+        $mappingVersion = MappingVersion::create([
+            'game_version_id'       => GameVersion::ALL[GameVersion::GAME_VERSION_CLASSIC_ERA],
+            'dungeon_id'            => $dungeon->id,
+            'version'               => 2,
+            'enemy_forces_required' => 100,
+            'timer_max_seconds'     => $timerMaxSeconds,
+            'facade_enabled'        => false,
+            'mdt_changes_pending'   => false,
+        ]);
+
+        $dungeon->unsetRelation('mappingVersions');
+
+        return $mappingVersion;
     }
 }

@@ -7,6 +7,7 @@ use App\Models\Dungeon;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\Enemy;
 use App\Models\Faction;
+use App\Models\GameVersion\GameVersion;
 use App\Models\KillZone\KillZone;
 use App\Models\KillZone\KillZoneEnemy;
 use App\Models\Mapping\MappingVersion;
@@ -47,8 +48,13 @@ class TestDungeonRouteGeneratorService implements TestDungeonRouteGeneratorServi
             && ($appType === 'staging' || config('app.env') !== 'production');
     }
 
-    public function generate(Dungeon $dungeon, User $author, int $count, int $publishedStateId): Collection
-    {
+    public function generate(
+        Dungeon      $dungeon,
+        User         $author,
+        int          $count,
+        int          $publishedStateId,
+        ?GameVersion $gameVersion = null,
+    ): Collection {
         $this->ensureAvailable();
 
         if ($count < 1 || $count > self::MAX_ROUTES_PER_DUNGEON) {
@@ -57,7 +63,7 @@ class TestDungeonRouteGeneratorService implements TestDungeonRouteGeneratorServi
             );
         }
 
-        $mappingVersion = $dungeon->getCurrentMappingVersion();
+        $mappingVersion = $dungeon->getCurrentMappingVersionOrDefault($gameVersion);
         if ($mappingVersion === null) {
             throw new TestDungeonRouteGeneratorException(sprintf('Dungeon %s has no mapping version', $dungeon->key));
         }

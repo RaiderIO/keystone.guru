@@ -5,6 +5,7 @@ namespace App\Models\CombatLog;
 use App\Logic\Structs\IngameXY;
 use App\Models\Dungeon;
 use App\Models\Floor\Floor;
+use App\Models\Mapping\MappingVersion;
 use App\Models\Opensearch\OpensearchModel;
 use App\Models\Traits\RelatesToDefaultConnectionModels;
 use Codeart\OpensearchLaravel\Traits\HasOpenSearchDocuments;
@@ -362,15 +363,15 @@ class CombatLogEvent extends OpensearchModel
         return new IngameXY($context['pos_enemy_x'], $context['pos_enemy_y']);
     }
 
-    public function setTimeInterval(Dungeon $dungeon, Carbon $start, int $durationMs): self
+    public function setTimeInterval(MappingVersion $mappingVersion, Carbon $start, int $durationMs): self
     {
-        $success = $dungeon->getCurrentMappingVersion()->timer_max_seconds > ($durationMs / 1000);
+        $success = $mappingVersion->timer_max_seconds > ($durationMs / 1000);
 
         $this->setAttributes([
             'start'          => $start->toDateTimeString(),
             'end'            => $start->addMilliseconds($durationMs)->toDateTimeString(),
             'duration_ms'    => $durationMs,
-            'timer_fraction' => $durationMs / ($dungeon->getCurrentMappingVersion()->timer_max_seconds * 1000),
+            'timer_fraction' => $durationMs / ($mappingVersion->timer_max_seconds * 1000),
             'success'        => $success,
         ]);
 

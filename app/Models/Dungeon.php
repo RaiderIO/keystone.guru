@@ -20,7 +20,6 @@ use App\Models\Spell\Spell;
 use App\Models\Traits\HasCombatLogCriterion;
 use App\Service\Dungeon\DungeonServiceInterface;
 use App\Service\GameVersion\GameVersionServiceInterface;
-use Auth;
 use Eloquent;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
@@ -237,10 +236,11 @@ class Dungeon extends Model implements CombatLogCriterionModelInterface, Mapping
      * Gets the current mapping version for the dungeon for the given game version, or otherwise the default game version.
      * This will aim to return a mapping version for this dungeon as much as possible.
      *
-     * @param  GameVersion|null    $gameVersion
+     * @param  GameVersion|null    $gameVersion The game version to look for first; null to start at the user's game version.
+     * @param  User|null           $user        The user whose game version is the fallback; null for a guest or a non-HTTP caller.
      * @return MappingVersion|null
      */
-    public function getCurrentMappingVersion(?GameVersion $gameVersion = null): ?MappingVersion
+    public function getCurrentMappingVersion(?GameVersion $gameVersion, ?User $user): ?MappingVersion
     {
         $result = null;
 
@@ -249,21 +249,31 @@ class Dungeon extends Model implements CombatLogCriterionModelInterface, Mapping
             $result = $this->getCurrentMappingVersionForGameVersion($gameVersion);
         }
 
-        // If we didn't find a mapping version for the given game version, fall back to the default game version
+        // If we didn't find a mapping version for the given game version, fall back to the user's game version
         if ($result === null) {
             $gameVersionService = app(GameVersionServiceInterface::class);
-            /** @var \App\Models\User|null $user */
-            $user   = Auth::user();
-            $result = $this->getCurrentMappingVersionForGameVersion($gameVersionService->getGameVersion($user))
-                // It could be that the dungeon has no mapping for the user's game version, so we fall back to the default game version
-                ?? $this->getCurrentMappingVersionForGameVersion(GameVersion::getDefaultGameVersion())
-                // Fall back to the most recent mapping version if no mapping version was found for the default game version
-                // Maybe someone is viewing a dungeon for non-default game version A, while using non-default game version B,
-                // and the mapping for game version B does not exist yet. So just take what we can get.
-                ?? $this->mappingVersions()->orderByDesc('id')->first();
+            $result             = $this->getCurrentMappingVersionForGameVersion($gameVersionService->getGameVersion($user))
+                // It could be that the dungeon has no mapping for the user's game version, so we fall back to the default
+                ?? $this->getCurrentMappingVersionOrDefault(null);
         }
 
         return $result;
+    }
+
+    /**
+     * Gets the current mapping version for the given game version, or otherwise the system default: the default game
+     * version's, then the most recent one. Never consults the viewer, so it is what code below the request layer uses.
+     *
+     * @param  GameVersion|null    $gameVersion The game version to look for first; null to go straight to the default.
+     * @return MappingVersion|null
+     */
+    public function getCurrentMappingVersionOrDefault(?GameVersion $gameVersion): ?MappingVersion
+    {
+        return ($gameVersion === null ? null : $this->getCurrentMappingVersionForGameVersion($gameVersion))
+            ?? $this->getCurrentMappingVersionForGameVersion(GameVersion::getDefaultGameVersion())
+            // Maybe someone is viewing a dungeon for non-default game version A, while using non-default game version B,
+            // and the mapping for game version B does not exist yet. So just take what we can get.
+            ?? $this->mappingVersions()->orderByDesc('id')->first();
     }
 
     public function hasMappingVersionForGameVersion(GameVersion $gameVersion): bool

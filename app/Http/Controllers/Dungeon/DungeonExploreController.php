@@ -158,12 +158,13 @@ class DungeonExploreController extends Controller
             $dungeonDifficulties = $dungeon->loadMissing('dungeonSpeedrunDifficulties')->getEnabledDungeonDifficulties();
 
             return view('dungeon.explore.gameversion.view', array_merge($this->getFilterSettings($mostRecentSeason), [
-                'gameVersion' => $gameVersion,
-                'season'      => $mostRecentSeason,
-                'dungeon'     => $dungeon,
-                'floor'       => $floor,
-                'title'       => __($dungeon->name),
-                'mapContext'  => $mapContextService->createMapContextDungeonExplore(
+                'gameVersion'    => $gameVersion,
+                'mappingVersion' => $currentMappingVersion,
+                'season'         => $mostRecentSeason,
+                'dungeon'        => $dungeon,
+                'floor'          => $floor,
+                'title'          => __($dungeon->name),
+                'mapContext'     => $mapContextService->createMapContextDungeonExplore(
                     $dungeon,
                     $currentMappingVersion,
                     User::getCurrentUserMapFacadeStyle(),
@@ -289,6 +290,7 @@ class DungeonExploreController extends Controller
 
         return view('dungeon.explore.gameversion.embed', array_merge($this->getFilterSettings($mostRecentSeason), [
             'gameVersion'             => $gameVersion,
+            'mappingVersion'          => $currentMappingVersion,
             'season'                  => $mostRecentSeason,
             'dungeon'                 => $dungeon,
             'floor'                   => $floor,

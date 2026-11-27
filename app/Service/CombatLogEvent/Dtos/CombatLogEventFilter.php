@@ -9,6 +9,7 @@ use App\Models\CombatLog\CombatLogEventDataType;
 use App\Models\CombatLog\CombatLogEventEventType;
 use App\Models\Dungeon;
 use App\Models\GameServerRegion;
+use App\Models\Mapping\MappingVersion;
 use App\Service\CombatLogEvent\Exceptions\MappingVersionMissingTimerException;
 use App\Service\RaiderIO\Dtos\HeatmapDataFilter;
 use App\Service\Season\Dtos\SeasonWeek;
@@ -55,6 +56,8 @@ class CombatLogEventFilter implements Arrayable
     private ?int $periodMax = null;
     /** The region whose leaderboard periods periodMin/periodMax are counted in; null for the default region */
     private ?GameServerRegion $periodRegion = null;
+    /** The mapping version whose map the results are placed on; null for the dungeon's default */
+    private ?MappingVersion $mappingVersion = null;
     private ?int $durationMin               = null;
     private ?int $durationMax               = null;
     private ?int $minSamplesRequired        = null;
@@ -298,6 +301,18 @@ class CombatLogEventFilter implements Arrayable
         return $this;
     }
 
+    public function getMappingVersion(): ?MappingVersion
+    {
+        return $this->mappingVersion ??= $this->getDungeon()->getCurrentMappingVersionOrDefault(null);
+    }
+
+    public function setMappingVersion(?MappingVersion $mappingVersion): CombatLogEventFilter
+    {
+        $this->mappingVersion = $mappingVersion;
+
+        return $this;
+    }
+
     public function getDurationMin(): ?int
     {
         return $this->durationMin;
@@ -522,9 +537,10 @@ class CombatLogEventFilter implements Arrayable
         $combatLogEventFilter->setPeriodMin($heatmapDataFilter->getMinPeriod());
         $combatLogEventFilter->setPeriodMax($heatmapDataFilter->getMaxPeriod());
         $combatLogEventFilter->setPeriodRegion($heatmapDataFilter->getPeriodRegion());
+        $combatLogEventFilter->setMappingVersion($heatmapDataFilter->getMappingVersion());
 
         if ($heatmapDataFilter->getTimerFractionMin() !== null && $heatmapDataFilter->getTimerFractionMax() !== null) {
-            $timerSeconds = $heatmapDataFilter->getDungeon()->getCurrentMappingVersion()->timer_max_seconds;
+            $timerSeconds = $combatLogEventFilter->getMappingVersion()->timer_max_seconds;
             if ($timerSeconds <= 0) {
                 throw new MappingVersionMissingTimerException('Mapping version does not have a timer max seconds value');
             }

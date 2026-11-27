@@ -44,7 +44,7 @@ class CombatLogEventSearchResult
         /** @var Collection<int, Floor> $floors */
         $floors = $dungeon->floors->keyBy('ui_map_id');
 
-        $mappingVersion = $dungeon->getCurrentMappingVersion();
+        $mappingVersion = $this->combatLogEventFilter->getMappingVersion();
         $useFacade      = User::shouldUseFacadeMapStyle($mappingVersion);
 
         return [

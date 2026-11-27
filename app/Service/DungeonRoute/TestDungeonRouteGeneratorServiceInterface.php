@@ -4,6 +4,7 @@ namespace App\Service\DungeonRoute;
 
 use App\Models\Dungeon;
 use App\Models\DungeonRoute\DungeonRoute;
+use App\Models\GameVersion\GameVersion;
 use App\Models\User;
 use App\Service\DungeonRoute\Exceptions\TestDungeonRouteGeneratorException;
 use Illuminate\Support\Collection;
@@ -25,11 +26,18 @@ interface TestDungeonRouteGeneratorServiceInterface
      * Creates $count routes for the dungeon's current mapping version, each with pulls that reach
      * between 100% and 112% of the required enemy forces where the mapping allows it, and killing every boss.
      *
+     * @param  GameVersion|null              $gameVersion The game version whose current mapping version to use; null for the default.
      * @return Collection<int, DungeonRoute>
      *
      * @throws TestDungeonRouteGeneratorException
      */
-    public function generate(Dungeon $dungeon, User $author, int $count, int $publishedStateId): Collection;
+    public function generate(
+        Dungeon      $dungeon,
+        User         $author,
+        int          $count,
+        int          $publishedStateId,
+        ?GameVersion $gameVersion = null,
+    ): Collection;
 
     /**
      * Deletes at most $limit generated routes (of $author only, when given), one model at a time so every

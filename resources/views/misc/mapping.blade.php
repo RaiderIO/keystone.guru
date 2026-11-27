@@ -2,6 +2,7 @@
 
 use App\Models\Dungeon;
 use App\Models\Floor\Floor;
+use Illuminate\Support\Facades\Auth;
 
 ?>
 @extends('layouts.sitepage', ['showLegalModal' => false, 'title' => __('view_misc.mapping.title')])
@@ -50,11 +51,12 @@ use App\Models\Floor\Floor;
                         $totalEnemies           = 0;
                         $totalUnassignedEnemies = 0;
                         $hasTeemingEnemy        = false;
+                        $mappingVersion         = $dungeon->getCurrentMappingVersion(null, Auth::user());
                         foreach ($dungeon->floors()->with(['dungeon'])->get() as $floor) {
                             /** @var Floor $floor */
-                            $totalEnemies           += $floor->enemies()->count();
-                            $totalUnassignedEnemies += $floor->enemies()->whereNull('npc_id')->count();
-                            $hasTeemingEnemy        = $hasTeemingEnemy || $floor->enemies()->where('teeming', 'visible')->count() > 0;
+                            $totalEnemies           += $floor->enemies($mappingVersion)->count();
+                            $totalUnassignedEnemies += $floor->enemies($mappingVersion)->whereNull('npc_id')->count();
+                            $hasTeemingEnemy        = $hasTeemingEnemy || $floor->enemies($mappingVersion)->where('teeming', 'visible')->count() > 0;
                         }
                         ?>
                     @php($curr = $totalEnemies - $totalUnassignedEnemies)

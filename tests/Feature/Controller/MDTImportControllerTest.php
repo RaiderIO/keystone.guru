@@ -3,7 +3,9 @@
 namespace Tests\Feature\Controller;
 
 use App\Http\Requests\MDT\ImportStringFormRequest;
+use App\Logic\MDT\Exception\InvalidMDTStringException;
 use App\Models\DungeonRoute\DungeonRoute;
+use App\Models\GameVersion\GameVersion;
 use App\Models\Laratrust\Role;
 use App\Models\MDTImport;
 use App\Models\Team;
@@ -156,6 +158,71 @@ final class MDTImportControllerTest extends PublicTestCase
         $response->assertJson(['message' => __('controller.mdtimport.error.invalid_mdt_string')]);
         $this->assertStringNotContainsString('secret_column', $response->content());
         $logSpy->shouldHaveReceived('error', [$exceptionMessage]);
+    }
+
+    #[Test]
+    public function details_givenUserOnAnotherGameVersion_readsTheStringAgainstThatGameVersion(): void
+    {
+        // Arrange
+        $classicEra             = GameVersion::firstWhere('key', GameVersion::GAME_VERSION_CLASSIC_ERA);
+        $user                   = User::factory()->create(['game_version_id' => $classicEra->id]);
+        $mdtImportStringService = $this->createMock(MDTImportStringServiceInterface::class);
+        $mdtImportStringService->method('setEncodedString')->willReturnSelf();
+        $passedGameVersion = null;
+        $mdtImportStringService->expects($this->once())
+            ->method('getDetails')
+            ->willReturnCallback(static function (...$arguments) use (&$passedGameVersion): never {
+                $passedGameVersion = $arguments[3] ?? null;
+
+                throw new InvalidMDTStringException();
+            });
+        $this->app->instance(MDTImportStringServiceInterface::class, $mdtImportStringService);
+
+        try {
+            // Act
+            $response = $this->actingAs($user)->postJson(route('mdt.details'), [
+                'import_string' => 'not-an-mdt-string',
+            ], ['X-Requested-With' => 'XMLHttpRequest']);
+
+            // Assert
+            $response->assertBadRequest();
+            $this->assertSame($classicEra->id, $passedGameVersion?->id);
+        } finally {
+            $user->delete();
+        }
+    }
+
+    #[Test]
+    public function import_givenUserOnAnotherGameVersion_buildsTheRouteAgainstThatGameVersion(): void
+    {
+        // Arrange
+        $classicEra             = GameVersion::firstWhere('key', GameVersion::GAME_VERSION_CLASSIC_ERA);
+        $user                   = User::factory()->create(['game_version_id' => $classicEra->id]);
+        $mdtImportStringService = $this->createMock(MDTImportStringServiceInterface::class);
+        $mdtImportStringService->method('setEncodedString')->willReturnSelf();
+        $passedGameVersion = null;
+        $mdtImportStringService->expects($this->once())
+            ->method('getDungeonRoute')
+            ->willReturnCallback(static function (...$arguments) use (&$passedGameVersion): never {
+                $passedGameVersion = $arguments[8] ?? null;
+
+                throw new InvalidMDTStringException();
+            });
+        $this->app->instance(MDTImportStringServiceInterface::class, $mdtImportStringService);
+
+        try {
+            // Act
+            $response = $this->actingAs($user)->postJson(route('dungeonroute.new.mdtimport'), [
+                'import_string'      => 'not-an-mdt-string',
+                'mdt_import_sandbox' => true,
+            ]);
+
+            // Assert
+            $response->assertBadRequest();
+            $this->assertSame($classicEra->id, $passedGameVersion?->id);
+        } finally {
+            $user->delete();
+        }
     }
 
     #[Test]

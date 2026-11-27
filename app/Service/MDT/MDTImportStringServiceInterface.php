@@ -10,6 +10,7 @@ use App\Logic\MDT\Exception\InvalidMDTStringException;
 use App\Logic\MDT\Exception\MDTStringParseException;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\GameServerRegion;
+use App\Models\GameVersion\GameVersion;
 use App\Models\User;
 use App\Service\MDT\Models\ImportStringDetails;
 use Illuminate\Support\Collection;
@@ -27,15 +28,22 @@ interface MDTImportStringServiceInterface
      * @throws InvalidMDTDungeonException
      * @throws InvalidMDTStringException
      * @throws MDTStringParseException
-     * @param  GameServerRegion|null               $region   The region whose current affix group counts; null for the default region.
+     * @param  GameServerRegion|null               $region      The region whose current affix group counts; null for the default region.
+     * @param  GameVersion|null                    $gameVersion The game version whose mapping the string is read against; null for the default.
      * @throws CliWeakaurasParserNotFoundException
      */
-    public function getDetails(Collection $warnings, Collection $errors, ?GameServerRegion $region = null): ImportStringDetails;
+    public function getDetails(
+        Collection        $warnings,
+        Collection        $errors,
+        ?GameServerRegion $region = null,
+        ?GameVersion      $gameVersion = null,
+    ): ImportStringDetails;
 
     /**
      * @param Collection<int, ImportWarning> $warnings
      * @param Collection<int, ImportError>   $errors
-     * @param GameServerRegion|null          $region   The region whose current affix group counts; null for the default region.
+     * @param GameServerRegion|null          $region      The region whose current affix group counts; null for the default region.
+     * @param GameVersion|null               $gameVersion The game version whose mapping the route is built on; null for the default.
      */
     public function getDungeonRoute(
         Collection        $warnings,
@@ -46,6 +54,7 @@ interface MDTImportStringServiceInterface
         bool              $importAsThisWeek = false,
         ?User             $user = null,
         ?GameServerRegion $region = null,
+        ?GameVersion      $gameVersion = null,
     ): DungeonRoute;
 
     public function setEncodedString(string $encodedString): self;

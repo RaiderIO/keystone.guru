@@ -356,7 +356,7 @@ class ViewService implements ViewServiceInterface
     {
         return $this->cachedGlobal('dungeon_starts_by_dungeon_id', static function (): Collection {
             $currentMappingVersionIdByDungeonId = Dungeon::all()
-                ->mapWithKeys(static fn(Dungeon $dungeon) => [$dungeon->id => $dungeon->getCurrentMappingVersion()?->id])
+                ->mapWithKeys(static fn(Dungeon $dungeon) => [$dungeon->id => $dungeon->getCurrentMappingVersionOrDefault(null)?->id])
                 ->filter();
 
             $dungeonStartsByCurrentMappingVersionId = DungeonStart::query()

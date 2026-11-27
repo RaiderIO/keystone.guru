@@ -9,6 +9,7 @@ use App\Models\CombatLog\CombatLogEventDataType;
 use App\Models\CombatLog\CombatLogEventEventType;
 use App\Models\Dungeon;
 use App\Models\GameServerRegion;
+use App\Models\Mapping\MappingVersion;
 use App\Models\Spell\Spell;
 use Illuminate\Contracts\Support\Arrayable;
 use Illuminate\Support\Collection;
@@ -89,6 +90,8 @@ class HeatmapDataFilter implements Arrayable
     private ?int $maxPeriod = null;
     /** The region whose leaderboard periods minPeriod/maxPeriod are counted in; null for the default region */
     private ?GameServerRegion $periodRegion = null;
+    /** The mapping version whose map the results are placed on; null for the dungeon's default */
+    private ?MappingVersion $mappingVersion = null;
     private ?float $timerFractionMin        = null;
     private ?float $timerFractionMax        = null;
     private ?int $minSamplesRequired        = null;
@@ -380,6 +383,18 @@ class HeatmapDataFilter implements Arrayable
     public function setPeriodRegion(?GameServerRegion $periodRegion): HeatmapDataFilter
     {
         $this->periodRegion = $periodRegion;
+
+        return $this;
+    }
+
+    public function getMappingVersion(): ?MappingVersion
+    {
+        return $this->mappingVersion ??= $this->getDungeon()->getCurrentMappingVersionOrDefault(null);
+    }
+
+    public function setMappingVersion(?MappingVersion $mappingVersion): HeatmapDataFilter
+    {
+        $this->mappingVersion = $mappingVersion;
 
         return $this;
     }

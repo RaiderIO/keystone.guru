@@ -5,6 +5,7 @@ use App\Logic\MapContext\Map\MapContextBase;
 use App\Models\Dungeon;
 use App\Models\Floor\Floor;
 use App\Models\GameVersion\GameVersion;
+use App\Models\Mapping\MappingVersion;
 use App\Service\Season\Dtos\WeeklyAffixGroup;
 use Illuminate\Support\Collection;
 
@@ -12,6 +13,7 @@ use Illuminate\Support\Collection;
  * @var GameVersion                       $gameVersion
  * @var Dungeon                           $dungeon
  * @var Floor                             $floor
+ * @var MappingVersion                    $mappingVersion
  * @var string                            $title
  * @var MapContextBase                    $mapContext
  * @var int                               $keyLevelMin
@@ -62,7 +64,7 @@ use Illuminate\Support\Collection;
     <div class="wrapper embed_wrapper {{ $embedOptions['style'] }}">
         @include('common.maps.map', [
             'dungeon' => $dungeon,
-            'mappingVersion' => $dungeon->getCurrentMappingVersion($gameVersion),
+            'mappingVersion' => $mappingVersion,
             'mapBackgroundColor' => $embedOptions['mapBackgroundColor'],
             'embed' => true,
 //            'embedStyle' => $embedOptions['style'],

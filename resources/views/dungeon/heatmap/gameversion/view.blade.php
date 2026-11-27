@@ -4,6 +4,7 @@ use App\Logic\MapContext\Map\MapContextBase;
 use App\Models\Dungeon;
 use App\Models\Floor\Floor;
 use App\Models\GameVersion\GameVersion;
+use App\Models\Mapping\MappingVersion;
 use App\Models\Season;
 use App\Service\Season\Dtos\SeasonWeek;
 use App\Service\Season\Dtos\WeeklyAffixGroup;
@@ -15,6 +16,7 @@ use Illuminate\Support\Collection;
  * @var Dungeon                           $dungeon
  * @var Season|null                       $season
  * @var Floor                             $floor
+ * @var MappingVersion                    $mappingVersion
  * @var string                            $title
  * @var MapContextBase                    $mapContext
  * @var int                               $keyLevelMin
@@ -45,7 +47,7 @@ use Illuminate\Support\Collection;
         @include('common.maps.map', [
             'dungeon' => $dungeon,
             'season' => $season,
-            'mappingVersion' => $dungeon->getCurrentMappingVersion(),
+            'mappingVersion' => $mappingVersion,
             'floor' => $floor,
             'edit' => false,
             'echo' => false,

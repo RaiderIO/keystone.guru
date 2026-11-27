@@ -152,7 +152,7 @@ class NpcCompendiumController extends Controller
      */
     public function get(NpcCompendiumRequest $request): array
     {
-        $mappingVersion = $request->dungeon()->getCurrentMappingVersion();
+        $mappingVersion = $request->dungeon()->getCurrentMappingVersion(null, $request->user());
         $gameVersion    = GameVersion::getUserOrDefaultGameVersion(Auth::user());
 
         $locale         = app()->getLocale();

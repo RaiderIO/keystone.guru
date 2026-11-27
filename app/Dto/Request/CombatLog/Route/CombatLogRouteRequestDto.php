@@ -93,7 +93,7 @@ class CombatLogRouteRequestDto extends RequestDto implements Arrayable
         }
 
         // Fallback if not set or not found
-        $mappingVersion ??= $dungeon->getCurrentMappingVersion($retailGameVersion);
+        $mappingVersion ??= $dungeon->getCurrentMappingVersionOrDefault($retailGameVersion);
 
         $currentSeasonForDungeon = $seasonService->getActiveSeasonForDungeon($dungeon);
 
