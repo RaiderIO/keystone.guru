@@ -1,5 +1,10 @@
 includes:
     - vendor/larastan/larastan/extension.neon
+    - vendor/spaze/phpstan-disallowed-calls/extension.neon
+    - phpstan-request-state-baseline.neon
+
+parametersSchema:
+    requestLayerPaths: listOf(string())
 
 rules:
     - Tests\PHPStan\Rules\LogEventNamedArgumentsRule
@@ -64,3 +69,92 @@ parameters:
           path: app/Traits/CompressesImages.php
 
 #    checkMissingIterableValueType: false
+
+    # .claude/CLAUDE.md "Request state stays in the request layer": request state is read only in
+    # these paths. Everything else that PHPStan analyses under app/ must take it as an argument.
+    # Offenders still being cleaned up live in phpstan-request-state-baseline.neon, which only shrinks
+    filesRootDir: %currentWorkingDirectory%
+    requestLayerPaths:
+        - app/Http/*
+        - app/Mcp/*
+        - app/Policies/*
+        - app/Providers/*
+        - app/Service/View/RequestViewContext.php
+        - database/*
+        - resources/views/*
+        - routes/*
+        - tests/*
+
+    disallowedStaticCalls:
+        -
+            method:
+                - 'Illuminate\Support\Facades\Auth::*()'
+                - 'Illuminate\Support\Facades\Request::*()'
+                - 'Illuminate\Support\Facades\Session::*()'
+                - 'Illuminate\Support\Facades\Cookie::*()'
+                # Larastan resolves Request facade calls to the methods of the request it proxies
+                - 'Illuminate\Http\Request::*()'
+            message: 'reads request state below the request layer, see .claude/CLAUDE.md "Request state stays in the request layer"'
+            errorIdentifier: requestState.facade
+            allowIn: %requestLayerPaths%
+        -
+            # Only the methods that check an ability for the implicit current user
+            method: 'Illuminate\Support\Facades\Gate::*()'
+            exclude:
+                - 'Illuminate\Support\Facades\Gate::forUser()'
+                - 'Illuminate\Support\Facades\Gate::define()'
+                - 'Illuminate\Support\Facades\Gate::policy()'
+                - 'Illuminate\Support\Facades\Gate::resource()'
+                - 'Illuminate\Support\Facades\Gate::before()'
+                - 'Illuminate\Support\Facades\Gate::after()'
+                - 'Illuminate\Support\Facades\Gate::has()'
+            message: 'checks the implicit current user below the request layer, pass the user to Gate::forUser(), see .claude/CLAUDE.md "Request state stays in the request layer"'
+            errorIdentifier: requestState.gate
+            allowIn: %requestLayerPaths%
+        -
+            # Only the methods that resolve a feature for the implicit current-user scope
+            method: 'Laravel\Pennant\Feature::*()'
+            exclude:
+                - 'Laravel\Pennant\Feature::for()'
+                - 'Laravel\Pennant\Feature::define()'
+                - 'Laravel\Pennant\Feature::defined()'
+                - 'Laravel\Pennant\Feature::stored()'
+                - 'Laravel\Pennant\Feature::purge()'
+                - 'Laravel\Pennant\Feature::flushCache()'
+                - 'Laravel\Pennant\Feature::discover()'
+                - 'Laravel\Pennant\Feature::resolveScopeUsing()'
+                - 'Laravel\Pennant\Feature::useMorphMap()'
+                - 'Laravel\Pennant\Feature::serializeScope()'
+            message: 'resolves a feature for the implicit current user below the request layer, pass the scope to Feature::for(), see .claude/CLAUDE.md "Request state stays in the request layer"'
+            errorIdentifier: requestState.pennant
+            allowIn: %requestLayerPaths%
+
+    disallowedFunctionCalls:
+        -
+            function:
+                - 'auth()'
+                - 'request()'
+                - 'session()'
+                - 'cookie()'
+            message: 'reads request state below the request layer, see .claude/CLAUDE.md "Request state stays in the request layer"'
+            errorIdentifier: requestState.helper
+            allowIn: %requestLayerPaths%
+
+    disallowedSuperglobals:
+        -
+            superglobal:
+                - '$_COOKIE'
+                - '$_SESSION'
+            message: 'reads request state below the request layer, see .claude/CLAUDE.md "Request state stays in the request layer"'
+            errorIdentifier: requestState.superglobal
+            allowIn: %requestLayerPaths%
+
+    disallowedClasses:
+        -
+            class:
+                - 'App\Service\View\RequestViewContext'
+                - 'App\Service\View\RequestViewContextInterface'
+            message: 'is bound per request, never use it below the request layer, see .claude/CLAUDE.md "Request state stays in the request layer"'
+            errorIdentifier: requestState.viewContext
+            allowInUse: true
+            allowIn: %requestLayerPaths%

@@ -1,0 +1,199 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Calling Illuminate\\Support\\Facades\\Auth\:\:login\(\) is forbidden, reads request state below the request layer, see \.claude/CLAUDE\.md "Request state stays in the request layer"\. \[Illuminate\\Support\\Facades\\Auth\:\:login\(\) matches Illuminate\\Support\\Facades\\Auth\:\:\*\(\)\]$#'
+			identifier: requestState.facade
+			count: 1
+			path: app/Console/Commands/CombatLog/IngestCombatLogRouteJson.php
+
+		-
+			message: '#^Calling Illuminate\\Support\\Facades\\Auth\:\:user\(\) is forbidden, reads request state below the request layer, see \.claude/CLAUDE\.md "Request state stays in the request layer"\. \[Illuminate\\Support\\Facades\\Auth\:\:user\(\) matches Illuminate\\Support\\Facades\\Auth\:\:\*\(\)\]$#'
+			identifier: requestState.facade
+			count: 1
+			path: app/Exceptions/Handler.php
+
+		-
+			message: '#^Calling request\(\) is forbidden, reads request state below the request layer, see \.claude/CLAUDE\.md "Request state stays in the request layer"\.$#'
+			identifier: requestState.helper
+			count: 1
+			path: app/Exceptions/Handler.php
+
+		-
+			message: '#^Calling Laravel\\Pennant\\Feature\:\:active\(\) is forbidden, resolves a feature for the implicit current user below the request layer, pass the scope to Feature\:\:for\(\), see \.claude/CLAUDE\.md "Request state stays in the request layer"\. \[Laravel\\Pennant\\Feature\:\:active\(\) matches Laravel\\Pennant\\Feature\:\:\*\(\)\]$#'
+			identifier: requestState.pennant
+			count: 1
+			path: app/Features/WalkGraphLayer.php
+
+		-
+			message: '#^Using \$_COOKIE is forbidden, reads request state below the request layer, see \.claude/CLAUDE\.md "Request state stays in the request layer"\.$#'
+			identifier: requestState.superglobal
+			count: 1
+			path: app/Helpers/CustomHelper.php
+
+		-
+			message: '#^Calling Illuminate\\Support\\Facades\\Auth\:\:user\(\) is forbidden, reads request state below the request layer, see \.claude/CLAUDE\.md "Request state stays in the request layer"\. \[Illuminate\\Support\\Facades\\Auth\:\:user\(\) matches Illuminate\\Support\\Facades\\Auth\:\:\*\(\)\]$#'
+			identifier: requestState.facade
+			count: 1
+			path: app/Models/Dungeon.php
+
+		-
+			message: '#^Calling Illuminate\\Support\\Facades\\Auth\:\:check\(\) is forbidden, reads request state below the request layer, see \.claude/CLAUDE\.md "Request state stays in the request layer"\. \[Illuminate\\Support\\Facades\\Auth\:\:check\(\) matches Illuminate\\Support\\Facades\\Auth\:\:\*\(\)\]$#'
+			identifier: requestState.facade
+			count: 1
+			path: app/Models/DungeonRoute/DungeonRoute.php
+
+		-
+			message: '#^Calling Illuminate\\Support\\Facades\\Auth\:\:id\(\) is forbidden, reads request state below the request layer, see \.claude/CLAUDE\.md "Request state stays in the request layer"\. \[Illuminate\\Support\\Facades\\Auth\:\:id\(\) matches Illuminate\\Support\\Facades\\Auth\:\:\*\(\)\]$#'
+			identifier: requestState.facade
+			count: 1
+			path: app/Models/DungeonRoute/DungeonRoute.php
+
+		-
+			message: '#^Calling Illuminate\\Support\\Facades\\Auth\:\:user\(\) is forbidden, reads request state below the request layer, see \.claude/CLAUDE\.md "Request state stays in the request layer"\. \[Illuminate\\Support\\Facades\\Auth\:\:user\(\) matches Illuminate\\Support\\Facades\\Auth\:\:\*\(\)\]$#'
+			identifier: requestState.facade
+			count: 2
+			path: app/Models/DungeonRoute/DungeonRoute.php
+
+		-
+			message: '#^Calling Illuminate\\Support\\Facades\\Auth\:\:user\(\) is forbidden, reads request state below the request layer, see \.claude/CLAUDE\.md "Request state stays in the request layer"\. \[Illuminate\\Support\\Facades\\Auth\:\:user\(\) matches Illuminate\\Support\\Facades\\Auth\:\:\*\(\)\]$#'
+			identifier: requestState.facade
+			count: 1
+			path: app/Models/DungeonRoute/DungeonRouteCollection.php
+
+		-
+			message: '#^Calling Illuminate\\Support\\Facades\\Auth\:\:user\(\) is forbidden, reads request state below the request layer, see \.claude/CLAUDE\.md "Request state stays in the request layer"\. \[Illuminate\\Support\\Facades\\Auth\:\:user\(\) matches Illuminate\\Support\\Facades\\Auth\:\:\*\(\)\]$#'
+			identifier: requestState.facade
+			count: 1
+			path: app/Models/Expansion.php
+
+		-
+			message: '#^Calling Illuminate\\Support\\Facades\\Auth\:\:check\(\) is forbidden, reads request state below the request layer, see \.claude/CLAUDE\.md "Request state stays in the request layer"\. \[Illuminate\\Support\\Facades\\Auth\:\:check\(\) matches Illuminate\\Support\\Facades\\Auth\:\:\*\(\)\]$#'
+			identifier: requestState.facade
+			count: 1
+			path: app/Models/GameServerRegion.php
+
+		-
+			message: '#^Calling Illuminate\\Support\\Facades\\Auth\:\:user\(\) is forbidden, reads request state below the request layer, see \.claude/CLAUDE\.md "Request state stays in the request layer"\. \[Illuminate\\Support\\Facades\\Auth\:\:user\(\) matches Illuminate\\Support\\Facades\\Auth\:\:\*\(\)\]$#'
+			identifier: requestState.facade
+			count: 1
+			path: app/Models/GameServerRegion.php
+
+		-
+			message: '#^Calling Illuminate\\Support\\Facades\\Auth\:\:id\(\) is forbidden, reads request state below the request layer, see \.claude/CLAUDE\.md "Request state stays in the request layer"\. \[Illuminate\\Support\\Facades\\Auth\:\:id\(\) matches Illuminate\\Support\\Facades\\Auth\:\:\*\(\)\]$#'
+			identifier: requestState.facade
+			count: 1
+			path: app/Models/PageView.php
+
+		-
+			message: '#^Calling Illuminate\\Support\\Facades\\Session\:\:getId\(\) is forbidden, reads request state below the request layer, see \.claude/CLAUDE\.md "Request state stays in the request layer"\. \[Illuminate\\Support\\Facades\\Session\:\:getId\(\) matches Illuminate\\Support\\Facades\\Session\:\:\*\(\)\]$#'
+			identifier: requestState.facade
+			count: 1
+			path: app/Models/PageView.php
+
+		-
+			message: '#^Calling Illuminate\\Support\\Facades\\Auth\:\:user\(\) is forbidden, reads request state below the request layer, see \.claude/CLAUDE\.md "Request state stays in the request layer"\. \[Illuminate\\Support\\Facades\\Auth\:\:user\(\) matches Illuminate\\Support\\Facades\\Auth\:\:\*\(\)\]$#'
+			identifier: requestState.facade
+			count: 1
+			path: app/Models/Season.php
+
+		-
+			message: '#^Calling Illuminate\\Support\\Facades\\Auth\:\:user\(\) is forbidden, reads request state below the request layer, see \.claude/CLAUDE\.md "Request state stays in the request layer"\. \[Illuminate\\Support\\Facades\\Auth\:\:user\(\) matches Illuminate\\Support\\Facades\\Auth\:\:\*\(\)\]$#'
+			identifier: requestState.facade
+			count: 1
+			path: app/Models/Team.php
+
+		-
+			message: '#^Calling Illuminate\\Support\\Facades\\Auth\:\:user\(\) is forbidden, reads request state below the request layer, see \.claude/CLAUDE\.md "Request state stays in the request layer"\. \[Illuminate\\Support\\Facades\\Auth\:\:user\(\) matches Illuminate\\Support\\Facades\\Auth\:\:\*\(\)\]$#'
+			identifier: requestState.facade
+			count: 2
+			path: app/Models/User.php
+
+		-
+			message: '#^Using \$_COOKIE is forbidden, reads request state below the request layer, see \.claude/CLAUDE\.md "Request state stays in the request layer"\.$#'
+			identifier: requestState.superglobal
+			count: 2
+			path: app/Models/User.php
+
+		-
+			message: '#^Calling Illuminate\\Support\\Facades\\Auth\:\:check\(\) is forbidden, reads request state below the request layer, see \.claude/CLAUDE\.md "Request state stays in the request layer"\. \[Illuminate\\Support\\Facades\\Auth\:\:check\(\) matches Illuminate\\Support\\Facades\\Auth\:\:\*\(\)\]$#'
+			identifier: requestState.facade
+			count: 1
+			path: app/Rules/MapIconTypeRoleCheckRule.php
+
+		-
+			message: '#^Calling Illuminate\\Support\\Facades\\Auth\:\:user\(\) is forbidden, reads request state below the request layer, see \.claude/CLAUDE\.md "Request state stays in the request layer"\. \[Illuminate\\Support\\Facades\\Auth\:\:user\(\) matches Illuminate\\Support\\Facades\\Auth\:\:\*\(\)\]$#'
+			identifier: requestState.facade
+			count: 1
+			path: app/Rules/MapIconTypeRoleCheckRule.php
+
+		-
+			message: '#^Using \$_COOKIE is forbidden, reads request state below the request layer, see \.claude/CLAUDE\.md "Request state stays in the request layer"\.$#'
+			identifier: requestState.superglobal
+			count: 1
+			path: app/Service/Cookies/CookieService.php
+
+		-
+			message: '#^Using \$_COOKIE is forbidden, reads request state below the request layer, see \.claude/CLAUDE\.md "Request state stays in the request layer"\.$#'
+			identifier: requestState.superglobal
+			count: 3
+			path: app/Service/Dungeon/DungeonService.php
+
+		-
+			message: '#^Calling Illuminate\\Support\\Facades\\Auth\:\:id\(\) is forbidden, reads request state below the request layer, see \.claude/CLAUDE\.md "Request state stays in the request layer"\. \[Illuminate\\Support\\Facades\\Auth\:\:id\(\) matches Illuminate\\Support\\Facades\\Auth\:\:\*\(\)\]$#'
+			identifier: requestState.facade
+			count: 1
+			path: app/Service/DungeonRoute/DungeonRouteSaveService.php
+
+		-
+			message: '#^Calling Illuminate\\Support\\Facades\\Auth\:\:user\(\) is forbidden, reads request state below the request layer, see \.claude/CLAUDE\.md "Request state stays in the request layer"\. \[Illuminate\\Support\\Facades\\Auth\:\:user\(\) matches Illuminate\\Support\\Facades\\Auth\:\:\*\(\)\]$#'
+			identifier: requestState.facade
+			count: 1
+			path: app/Service/DungeonRoute/DungeonRouteSaveService.php
+
+		-
+			message: '#^Calling Illuminate\\Support\\Facades\\Auth\:\:user\(\) is forbidden, reads request state below the request layer, see \.claude/CLAUDE\.md "Request state stays in the request layer"\. \[Illuminate\\Support\\Facades\\Auth\:\:user\(\) matches Illuminate\\Support\\Facades\\Auth\:\:\*\(\)\]$#'
+			identifier: requestState.facade
+			count: 1
+			path: app/Service/DungeonRoute/DungeonRouteSeasonContinuationService.php
+
+		-
+			message: '#^Using \$_COOKIE is forbidden, reads request state below the request layer, see \.claude/CLAUDE\.md "Request state stays in the request layer"\.$#'
+			identifier: requestState.superglobal
+			count: 3
+			path: app/Service/GameVersion/GameVersionService.php
+
+		-
+			message: '#^Calling Illuminate\\Support\\Facades\\Auth\:\:check\(\) is forbidden, reads request state below the request layer, see \.claude/CLAUDE\.md "Request state stays in the request layer"\. \[Illuminate\\Support\\Facades\\Auth\:\:check\(\) matches Illuminate\\Support\\Facades\\Auth\:\:\*\(\)\]$#'
+			identifier: requestState.facade
+			count: 2
+			path: app/Service/KillZone/KillZoneService.php
+
+		-
+			message: '#^Calling Illuminate\\Support\\Facades\\Auth\:\:user\(\) is forbidden, reads request state below the request layer, see \.claude/CLAUDE\.md "Request state stays in the request layer"\. \[Illuminate\\Support\\Facades\\Auth\:\:user\(\) matches Illuminate\\Support\\Facades\\Auth\:\:\*\(\)\]$#'
+			identifier: requestState.facade
+			count: 2
+			path: app/Service/KillZone/KillZoneService.php
+
+		-
+			message: '#^Calling Illuminate\\Support\\Facades\\Auth\:\:user\(\) is forbidden, reads request state below the request layer, see \.claude/CLAUDE\.md "Request state stays in the request layer"\. \[Illuminate\\Support\\Facades\\Auth\:\:user\(\) matches Illuminate\\Support\\Facades\\Auth\:\:\*\(\)\]$#'
+			identifier: requestState.facade
+			count: 1
+			path: app/Service/Season/SeasonAffixGroupService.php
+
+		-
+			message: '#^Calling Illuminate\\Support\\Facades\\Auth\:\:user\(\) is forbidden, reads request state below the request layer, see \.claude/CLAUDE\.md "Request state stays in the request layer"\. \[Illuminate\\Support\\Facades\\Auth\:\:user\(\) matches Illuminate\\Support\\Facades\\Auth\:\:\*\(\)\]$#'
+			identifier: requestState.facade
+			count: 1
+			path: app/Service/Season/SeasonService.php
+
+		-
+			message: '#^Calling Laravel\\Pennant\\Feature\:\:active\(\) is forbidden, resolves a feature for the implicit current user below the request layer, pass the scope to Feature\:\:for\(\), see \.claude/CLAUDE\.md "Request state stays in the request layer"\. \[Laravel\\Pennant\\Feature\:\:active\(\) matches Laravel\\Pennant\\Feature\:\:\*\(\)\]$#'
+			identifier: requestState.pennant
+			count: 1
+			path: app/Service/SimulationCraft/RaidEventsService.php
+
+		-
+			message: '#^Calling auth\(\) is forbidden, reads request state below the request layer, see \.claude/CLAUDE\.md "Request state stays in the request layer"\.$#'
+			identifier: requestState.helper
+			count: 2
+			path: app/Service/User/UserService.php
