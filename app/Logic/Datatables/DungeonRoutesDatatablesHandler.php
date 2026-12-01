@@ -110,14 +110,14 @@ class DungeonRoutesDatatablesHandler extends DatatablesHandler
                 'columns',
                 'offset',
                 'limit',
-            ])->cloneWithoutBindings(['select'])
+                'orders',
+            ])->cloneWithoutBindings(['select', 'order'])
             ->selectRaw('count( distinct dungeon_routes.id) as aggregate');
         // Temp store; it messes with the count
         $havings        = $query->havings;
         $query->havings = null;
 
-        $query->orders = null;
-        $countResults  = $query->get();
+        $countResults = $query->get();
         // Restore
         $query->havings = $havings;
 
