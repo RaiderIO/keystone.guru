@@ -154,6 +154,7 @@ return [
     'dungeonstart_map_object_group_label'             => 'Dungeon starts',
     'dungeontransport_map_object_group_label'         => 'Transports',
     'brushline_map_object_group_label'                => 'Drawn lines',
+    'arrow_map_object_group_label'                    => 'Arrows',
     'mapicon_map_object_group_label'                  => 'Icons',
     'killzone_map_object_group_label'                 => 'Pulls',
     'killzonepath_map_object_group_label'             => 'Pull connections',
