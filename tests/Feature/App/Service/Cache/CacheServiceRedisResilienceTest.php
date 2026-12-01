@@ -10,6 +10,7 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\MockObject;
 use RedisException;
+use Tests\Fixtures\LoggingFixtures;
 use Tests\TestCases\PublicTestCase;
 
 /**
@@ -35,8 +36,8 @@ final class CacheServiceRedisResilienceTest extends PublicTestCase
         Cache::shouldReceive('get')->once()->andThrow(new RedisException('Connection timed out'));
 
         /** @var MockObject&CacheServiceLoggingInterface $log */
-        $log = $this->createMockPublic(CacheServiceLoggingInterface::class);
-        $log->expects($this->once())->method('getFailedRedisConnection')->with('some:key', $this->isInstanceOf(RedisException::class));
+        $log          = $this->createMockPublic(CacheServiceLoggingInterface::class);
+        $loggedEvents = LoggingFixtures::recordEvents($log);
 
         $cacheService = $this->makeCacheService($log);
 
@@ -45,6 +46,9 @@ final class CacheServiceRedisResilienceTest extends PublicTestCase
 
         // Assert
         $this->assertNull($result, 'A dropped Redis connection must degrade to a cache miss, not propagate');
+        $this->assertSame(['getFailedRedisConnection'], $loggedEvents->names());
+        $this->assertSame('some:key', $loggedEvents->context('getFailedRedisConnection')['key']);
+        $this->assertInstanceOf(RedisException::class, $loggedEvents->context('getFailedRedisConnection')['e']);
     }
 
     #[Test]
@@ -55,8 +59,8 @@ final class CacheServiceRedisResilienceTest extends PublicTestCase
         Cache::shouldReceive('set')->once()->andReturn(true);
 
         /** @var MockObject&CacheServiceLoggingInterface $log */
-        $log = $this->createMockPublic(CacheServiceLoggingInterface::class);
-        $log->expects($this->once())->method('getFailedRedisConnection');
+        $log          = $this->createMockPublic(CacheServiceLoggingInterface::class);
+        $loggedEvents = LoggingFixtures::recordEvents($log);
 
         $cacheService = $this->makeCacheService($log);
         $closureCalls = 0;
@@ -71,6 +75,7 @@ final class CacheServiceRedisResilienceTest extends PublicTestCase
         // Assert
         $this->assertSame('fresh value', $result);
         $this->assertSame(1, $closureCalls, 'A degraded read must still recompute the value once');
+        $this->assertSame(['getFailedRedisConnection'], $loggedEvents->names());
     }
 
     #[Test]
@@ -81,8 +86,8 @@ final class CacheServiceRedisResilienceTest extends PublicTestCase
         Cache::shouldReceive('set')->once()->andThrow(new RedisException('Connection timed out'));
 
         /** @var MockObject&CacheServiceLoggingInterface $log */
-        $log = $this->createMockPublic(CacheServiceLoggingInterface::class);
-        $log->expects($this->once())->method('rememberFailedToSetCache')->with('some:key', $this->isInstanceOf(RedisException::class));
+        $log          = $this->createMockPublic(CacheServiceLoggingInterface::class);
+        $loggedEvents = LoggingFixtures::recordEvents($log);
 
         $cacheService = $this->makeCacheService($log);
         $closureCalls = 0;
@@ -97,5 +102,8 @@ final class CacheServiceRedisResilienceTest extends PublicTestCase
         // Assert - an uncacheable value must still reach the caller
         $this->assertSame('fresh value', $result);
         $this->assertSame(1, $closureCalls);
+        $this->assertSame(['rememberFailedToSetCache'], $loggedEvents->names());
+        $this->assertSame('some:key', $loggedEvents->context('rememberFailedToSetCache')['key']);
+        $this->assertInstanceOf(RedisException::class, $loggedEvents->context('rememberFailedToSetCache')['e']);
     }
 }

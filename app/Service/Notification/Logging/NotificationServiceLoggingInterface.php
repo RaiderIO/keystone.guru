@@ -2,15 +2,22 @@
 
 namespace App\Service\Notification\Logging;
 
-interface NotificationServiceLoggingInterface
+use App\Logging\Attributes\LogEvent;
+use App\Logging\EventStructuredLoggingInterface;
+use Monolog\Level;
+
+/**
+ * @method void createMessageDeduplicated(string $dedupeKey, int $notificationMessageId)
+ * @method void deliverDispatchedToQueue(int $notificationMessageId, int $userCount)
+ * @method void deliverInline(int $notificationMessageId, int $userCount)
+ * @method void markReadNotVisible(int $notificationMessageId, int $userId)
+ * @method void retract(int $notificationMessageId, int $deliveryCount)
+ */
+#[LogEvent('createMessageDeduplicated', Level::Debug)]
+#[LogEvent('deliverDispatchedToQueue', Level::Info)]
+#[LogEvent('deliverInline', Level::Debug)]
+#[LogEvent('markReadNotVisible', Level::Warning)]
+#[LogEvent('retract', Level::Info)]
+interface NotificationServiceLoggingInterface extends EventStructuredLoggingInterface
 {
-    public function createMessageDeduplicated(string $dedupeKey, int $notificationMessageId): void;
-
-    public function deliverDispatchedToQueue(int $notificationMessageId, int $userCount): void;
-
-    public function deliverInline(int $notificationMessageId, int $userCount): void;
-
-    public function markReadNotVisible(int $notificationMessageId, int $userId): void;
-
-    public function retract(int $notificationMessageId, int $deliveryCount): void;
 }

@@ -2,17 +2,8 @@
 
 namespace App\Http\Middleware\Logging;
 
-use App\Logging\StructuredLogging;
+use App\Logging\EventStructuredLogging;
 
-class DebugInfoContextLoggerLogging extends StructuredLogging implements DebugInfoContextLoggerLoggingInterface
+class DebugInfoContextLoggerLogging extends EventStructuredLogging implements DebugInfoContextLoggerLoggingInterface
 {
-    public function handleStart(string $url, string $method): void
-    {
-        $this->start(__METHOD__, get_defined_vars());
-    }
-
-    public function handleEnd(): void
-    {
-        $this->end(__METHOD__);
-    }
 }

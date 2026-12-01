@@ -99,7 +99,7 @@ class AffixGroupEaseTierService implements AffixGroupEaseTierServiceInterface
             : $this->getAffixGroupByString($affixGroupString);
 
         if ($affixGroup === null) {
-            $this->log->parseTierListUnknownAffixGroup($affixGroupString);
+            $this->log->parseTierListUnknownAffixGroup(affixGroupString: $affixGroupString);
 
             return null;
         }
@@ -110,7 +110,7 @@ class AffixGroupEaseTierService implements AffixGroupEaseTierServiceInterface
         try {
             $lastUpdatedAt = Carbon::createFromFormat(self::DATE_TIME_FORMAT, $tierListsResponse['lastUpdated']);
         } catch (InvalidFormatException $exception) {
-            $this->log->parseTierListInvalidLastUpdated($exception, $tierListsResponse['lastUpdated']);
+            $this->log->parseTierListInvalidLastUpdated(exception: $exception, lastUpdated: $tierListsResponse['lastUpdated']);
 
             return null;
         }
@@ -139,7 +139,7 @@ class AffixGroupEaseTierService implements AffixGroupEaseTierServiceInterface
                 /** @var array{tier: string, entries: array<int, mixed>} $tierList */
                 try {
                     $tier = $tierList['tier'];
-                    $this->log->parseTierListParseTierStart($affixGroupString, $tier, count($tierList['entries']));
+                    $this->log->parseTierListParseTierStart(affixGroupString: $affixGroupString, tier: $tier, count: count($tierList['entries']));
 
                     foreach ($tierList['entries'] as $dungeon) {
                         /** @var array{id: int, name: string, url: string} $dungeon */
@@ -149,7 +149,7 @@ class AffixGroupEaseTierService implements AffixGroupEaseTierServiceInterface
                         $dungeon = $dungeonList->get($archonDungeonName);
 
                         if ($dungeon === null) {
-                            $this->log->parseTierListUnknownDungeon($archonDungeonName);
+                            $this->log->parseTierListUnknownDungeon(dungeonName: $archonDungeonName);
 
                             continue;
                         }
@@ -161,7 +161,7 @@ class AffixGroupEaseTierService implements AffixGroupEaseTierServiceInterface
                             'tier'                          => $tier,
                         ];
 
-                        $this->log->parseTierListSavedDungeonTier($archonDungeonName, $tier);
+                        $this->log->parseTierListSavedDungeonTier(dungeonName: $archonDungeonName, tier: $tier);
                     }
                 } finally {
                     $this->log->parseTierListParseTierEnd();
@@ -169,7 +169,7 @@ class AffixGroupEaseTierService implements AffixGroupEaseTierServiceInterface
             }
 
             $affixGroupEaseTierSaveResult = AffixGroupEaseTier::insert($affixGroupEaseTiersAttributes);
-            $this->log->parseTierListSave($affixGroupEaseTierSaveResult);
+            $this->log->parseTierListSave(result: $affixGroupEaseTierSaveResult);
 
             $result = $affixGroupEaseTierPull;
         } else {
@@ -255,7 +255,7 @@ class AffixGroupEaseTierService implements AffixGroupEaseTierServiceInterface
 
         // Without any affixes to match on every affix group would be a match - refuse to guess instead
         if ($affixNames->isEmpty()) {
-            $this->log->getAffixGroupByStringNoAffixes($easeTierAffixString);
+            $this->log->getAffixGroupByStringNoAffixes(affixString: $easeTierAffixString);
 
             return null;
         }
@@ -264,7 +264,7 @@ class AffixGroupEaseTierService implements AffixGroupEaseTierServiceInterface
         $invalidAffixes = $affixNames->reject(static fn(string $affixName): bool => $affixesByName->has($affixName));
 
         if ($invalidAffixes->isNotEmpty()) {
-            $this->log->getAffixGroupByStringUnknownAffixes($invalidAffixes->join(', '));
+            $this->log->getAffixGroupByStringUnknownAffixes(unknownAffixes: $invalidAffixes->join(', '));
 
             return null;
         }
@@ -295,7 +295,7 @@ class AffixGroupEaseTierService implements AffixGroupEaseTierServiceInterface
             ->filter(fn(AffixGroup $affixGroup): bool => $this->hasAllAffixes($affixGroup, $affixKeys));
 
         if ($matchingAffixGroups->isEmpty()) {
-            $this->log->getAffixGroupByStringNoMatchingAffixGroup($easeTierAffixString);
+            $this->log->getAffixGroupByStringNoMatchingAffixGroup(affixString: $easeTierAffixString);
 
             return null;
         }
@@ -306,7 +306,7 @@ class AffixGroupEaseTierService implements AffixGroupEaseTierServiceInterface
         )->unique();
 
         if ($matchingAffixes->count() > 1) {
-            $this->log->getAffixGroupByStringAmbiguousAffixes($easeTierAffixString, $matchingAffixes->join(' / '));
+            $this->log->getAffixGroupByStringAmbiguousAffixes(affixString: $easeTierAffixString, matchingAffixes: $matchingAffixes->join(' / '));
 
             return null;
         }
