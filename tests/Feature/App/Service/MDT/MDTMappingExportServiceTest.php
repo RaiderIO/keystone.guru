@@ -3,6 +3,7 @@
 namespace Tests\Feature\App\Service\MDT;
 
 use App\Models\Dungeon;
+use App\Logic\MDT\Entity\MDTPatrol;
 use App\Models\DungeonFloorSwitchMarker;
 use App\Models\Enemy;
 use App\Models\EnemyPatrol;
@@ -13,6 +14,7 @@ use App\Models\Mapping\MappingVersion;
 use App\Models\Npc\Npc;
 use App\Models\Npc\NpcDungeon;
 use App\Models\Polyline;
+use App\Service\MDT\Lua\LuaLiteral;
 use App\Service\MDT\Lua\LuaTableParser;
 use App\Service\MDT\MDTMappingExportServiceInterface;
 use Database\Factories\FloorFactory;
@@ -199,6 +201,41 @@ final class MDTMappingExportServiceTest extends PublicTestCase
         // Assert
         $this->assertArrayNotHasKey('patrol', $clones[1]);
         $this->assertCount(2, $clones[2]['patrol'] ?? []);
+    }
+
+    #[Test]
+    public function getMDTMappingAsLuaString_givenPatrolWithMdtPolyline_exportsTheMdtVerticesAsStored(): void
+    {
+        // Arrange - an MDT polyline stores MDT's x in lng and y in lat
+        $dungeon        = $this->createDungeon();
+        $mappingVersion = $dungeon->getCurrentMappingVersion();
+        $floor          = $dungeon->floors()->firstOrFail();
+        $npc            = $this->createNpcForDungeon($dungeon);
+        $enemyPatrol    = $this->createEnemyPatrol($mappingVersion, $floor);
+        $this->createEnemy($mappingVersion, $floor, $npc, mdtId: 1, enemyPatrol: $enemyPatrol);
+        Polyline::create([
+            'model_id'       => $enemyPatrol->id,
+            'model_class'    => MDTPatrol::class,
+            'color'          => '#003280',
+            'color_animated' => null,
+            'weight'         => 2,
+            'vertices_json'  => json_encode([
+                ['lat' => -210, 'lng' => 310],
+                ['lat' => -220, 'lng' => 320],
+            ], JSON_THROW_ON_ERROR),
+        ]);
+
+        // Act
+        $clones = $this->getExportedClones($mappingVersion, $npc);
+
+        // Assert
+        $this->assertSame([
+            1 => ['x' => '310', 'y' => '-210'],
+            2 => ['x' => '320', 'y' => '-220'],
+        ], array_map(
+            static fn(array $vertex): array => array_map(static fn(LuaLiteral $value): string => (string)$value, $vertex),
+            $clones[1]['patrol'] ?? [],
+        ));
     }
 
     private function createFloor(Dungeon $dungeon, int $index, ?int $mdtSubLevel): Floor
