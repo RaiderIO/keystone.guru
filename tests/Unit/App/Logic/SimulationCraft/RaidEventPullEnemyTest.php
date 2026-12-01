@@ -139,7 +139,7 @@ final class RaidEventPullEnemyTest extends TestCase
     }
 
     /**
-     * @param RaidEventPullEnemy|MockObject $raidEventPullEnemy
+     * @param RaidEventPullEnemy&MockObject $raidEventPullEnemy
      */
     private function mockRaidEventPullEnemyCalculateHealth($raidEventPullEnemy): void
     {

@@ -16,8 +16,8 @@ parameters:
         - routes/
         - tests/
 
-    # Level 9 is the highest level
-    level: 6
+    # Level 10 is the highest level
+    level: 7
 
     # I have no idea why this is necessary
     scanDirectories:

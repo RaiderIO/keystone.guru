@@ -24,7 +24,7 @@ class LoggingFixtures
      */
     public static function createLogManager(
         PublicTestCase $testCase,
-    ): MockObject|LogManager {
+    ): MockObject&LogManager {
         $logManager = $testCase->createMockPublic(LogManager::class);
         $logManager->method('channel')->willReturnSelf();
 
@@ -44,7 +44,7 @@ class LoggingFixtures
      */
     public static function createAffixGroupEaseTierServiceLogging(
         PublicTestCase $testCase,
-    ): MockObject|AffixGroupEaseTierServiceLoggingInterface {
+    ): MockObject&AffixGroupEaseTierServiceLoggingInterface {
         return $testCase->createMockPublic(AffixGroupEaseTierServiceLoggingInterface::class);
     }
 
@@ -53,7 +53,7 @@ class LoggingFixtures
      */
     public static function createCombatLogServiceLogging(
         PublicTestCase $testCase,
-    ): MockObject|CombatLogServiceLoggingInterface {
+    ): MockObject&CombatLogServiceLoggingInterface {
         return $testCase->createMockPublic(CombatLogServiceLoggingInterface::class);
     }
 
@@ -62,7 +62,7 @@ class LoggingFixtures
      */
     public static function createCombatLogDungeonRouteServiceLogging(
         PublicTestCase $testCase,
-    ): MockObject|CombatLogDungeonRouteServiceLoggingInterface {
+    ): MockObject&CombatLogDungeonRouteServiceLoggingInterface {
         return $testCase->createMockPublic(CombatLogDungeonRouteServiceLoggingInterface::class);
     }
 
@@ -71,7 +71,7 @@ class LoggingFixtures
      */
     public static function createCombatLogPollingBandServiceLogging(
         PublicTestCase $testCase,
-    ): MockObject|CombatLogPollingBandServiceLoggingInterface {
+    ): MockObject&CombatLogPollingBandServiceLoggingInterface {
         return $testCase->createMockPublic(CombatLogPollingBandServiceLoggingInterface::class);
     }
 
@@ -89,7 +89,7 @@ class LoggingFixtures
      */
     public static function createCombatLogEventServiceLogging(
         PublicTestCase $testCase,
-    ): MockObject|CombatLogEventServiceLoggingInterface {
+    ): MockObject&CombatLogEventServiceLoggingInterface {
         return $testCase->createMockPublic(CombatLogEventServiceLoggingInterface::class);
     }
 
@@ -98,7 +98,7 @@ class LoggingFixtures
      */
     public static function createCloudflareServiceLogging(
         PublicTestCase $testCase,
-    ): MockObject|CloudflareServiceLoggingInterface {
+    ): MockObject&CloudflareServiceLoggingInterface {
         return $testCase->createMockPublic(CloudflareServiceLoggingInterface::class);
     }
 
@@ -107,7 +107,7 @@ class LoggingFixtures
      */
     public static function createCacheServiceLogging(
         PublicTestCase $testCase,
-    ): MockObject|CacheServiceLoggingInterface {
+    ): MockObject&CacheServiceLoggingInterface {
         return $testCase->createMockPublic(CacheServiceLoggingInterface::class);
     }
 
@@ -116,7 +116,7 @@ class LoggingFixtures
      */
     public static function createDungeonRouteSaveServiceLogging(
         PublicTestCase $testCase,
-    ): MockObject|DungeonRouteSaveServiceLoggingInterface {
+    ): MockObject&DungeonRouteSaveServiceLoggingInterface {
         return $testCase->createMockPublic(DungeonRouteSaveServiceLoggingInterface::class);
     }
 }

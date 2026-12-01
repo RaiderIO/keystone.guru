@@ -14,7 +14,7 @@ use Tests\TestCases\PublicTestCase;
 #[Group('CloudflareService')]
 final class CloudflareServiceTest extends PublicTestCase
 {
-    private CloudflareServiceInterface|MockObject $cacheService;
+    private CloudflareServiceInterface&MockObject $cacheService;
 
     /**
      * @throws Exception

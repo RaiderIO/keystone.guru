@@ -100,7 +100,7 @@ class RepositoryFixtures
     public static function getAffixGroupBaseRepositoryMock(
         PublicTestCase $testCase,
         array          $methodsToMock = [],
-    ): MockObject|AffixGroupBaseRepositoryInterface {
+    ): MockObject&AffixGroupBaseRepositoryInterface {
         $mockBuilder = $testCase->getMockBuilderPublic(AffixGroupBaseRepositoryInterface::class);
 
         if (!empty($methodsToMock)) {
@@ -116,7 +116,7 @@ class RepositoryFixtures
     public static function getAffixGroupCouplingRepositoryMock(
         PublicTestCase $testCase,
         array          $methodsToMock = [],
-    ): MockObject|AffixGroupCouplingRepositoryInterface {
+    ): MockObject&AffixGroupCouplingRepositoryInterface {
         $mockBuilder = $testCase->getMockBuilderPublic(AffixGroupCouplingRepositoryInterface::class);
 
         if (!empty($methodsToMock)) {
@@ -133,7 +133,7 @@ class RepositoryFixtures
     public static function getAffixGroupEaseTierPullRepositoryMock(
         PublicTestCase $testCase,
         array          $methodsToMock = [],
-    ): MockObject|AffixGroupEaseTierPullRepositoryInterface {
+    ): MockObject&AffixGroupEaseTierPullRepositoryInterface {
         $mockBuilder = $testCase->getMockBuilderPublic(AffixGroupEaseTierPullRepositoryInterface::class);
 
         if (!empty($methodsToMock)) {
@@ -149,7 +149,7 @@ class RepositoryFixtures
     public static function getAffixGroupEaseTierRepositoryMock(
         PublicTestCase $testCase,
         array          $methodsToMock = [],
-    ): MockObject|AffixGroupEaseTierRepositoryInterface {
+    ): MockObject&AffixGroupEaseTierRepositoryInterface {
         $mockBuilder = $testCase->getMockBuilderPublic(AffixGroupEaseTierRepositoryInterface::class);
 
         if (!empty($methodsToMock)) {
@@ -165,7 +165,7 @@ class RepositoryFixtures
     public static function getAffixGroupRepositoryMock(
         PublicTestCase $testCase,
         array          $methodsToMock = [],
-    ): MockObject|AffixGroupRepositoryInterface {
+    ): MockObject&AffixGroupRepositoryInterface {
         $mockBuilder = $testCase->getMockBuilderPublic(AffixGroupRepositoryInterface::class);
 
         if (!empty($methodsToMock)) {
@@ -181,7 +181,7 @@ class RepositoryFixtures
     public static function getChallengeModeRunDataRepositoryMock(
         PublicTestCase $testCase,
         array          $methodsToMock = [],
-    ): MockObject|ChallengeModeRunDataRepositoryInterface {
+    ): MockObject&ChallengeModeRunDataRepositoryInterface {
         $mockBuilder = $testCase->getMockBuilderPublic(ChallengeModeRunDataRepositoryInterface::class);
 
         if (!empty($methodsToMock)) {
@@ -197,7 +197,7 @@ class RepositoryFixtures
     public static function getChallengeModeRunRepositoryMock(
         PublicTestCase $testCase,
         array          $methodsToMock = [],
-    ): MockObject|ChallengeModeRunRepositoryInterface {
+    ): MockObject&ChallengeModeRunRepositoryInterface {
         $mockBuilder = $testCase->getMockBuilderPublic(ChallengeModeRunRepositoryInterface::class);
 
         if (!empty($methodsToMock)) {
@@ -213,7 +213,7 @@ class RepositoryFixtures
     public static function getCombatLogEventRepositoryMock(
         PublicTestCase $testCase,
         array          $methodsToMock = [],
-    ): MockObject|CombatLogEventRepositoryInterface {
+    ): MockObject&CombatLogEventRepositoryInterface {
         $mockBuilder = $testCase->getMockBuilderPublic(CombatLogEventRepositoryInterface::class);
 
         if (!empty($methodsToMock)) {
@@ -229,7 +229,7 @@ class RepositoryFixtures
     public static function getDungeonRouteAffixGroupRepositoryMock(
         PublicTestCase $testCase,
         array          $methodsToMock = [],
-    ): MockObject|DungeonRouteAffixGroupRepositoryInterface {
+    ): MockObject&DungeonRouteAffixGroupRepositoryInterface {
         $mockBuilder = $testCase->getMockBuilderPublic(DungeonRouteAffixGroupRepositoryInterface::class);
 
         if (!empty($methodsToMock)) {
@@ -245,7 +245,7 @@ class RepositoryFixtures
     public static function getDungeonRouteAttributeRepositoryMock(
         PublicTestCase $testCase,
         array          $methodsToMock = [],
-    ): MockObject|DungeonRouteAttributeRepositoryInterface {
+    ): MockObject&DungeonRouteAttributeRepositoryInterface {
         $mockBuilder = $testCase->getMockBuilderPublic(DungeonRouteAttributeRepositoryInterface::class);
 
         if (!empty($methodsToMock)) {
@@ -261,7 +261,7 @@ class RepositoryFixtures
     public static function getDungeonRouteEnemyRaidMarkerRepositoryMock(
         PublicTestCase $testCase,
         array          $methodsToMock = [],
-    ): MockObject|DungeonRouteEnemyRaidMarkerRepositoryInterface {
+    ): MockObject&DungeonRouteEnemyRaidMarkerRepositoryInterface {
         $mockBuilder = $testCase->getMockBuilderPublic(DungeonRouteEnemyRaidMarkerRepositoryInterface::class);
 
         if (!empty($methodsToMock)) {
@@ -277,7 +277,7 @@ class RepositoryFixtures
     public static function getDungeonRouteFavoriteRepositoryMock(
         PublicTestCase $testCase,
         array          $methodsToMock = [],
-    ): MockObject|DungeonRouteFavoriteRepositoryInterface {
+    ): MockObject&DungeonRouteFavoriteRepositoryInterface {
         $mockBuilder = $testCase->getMockBuilderPublic(DungeonRouteFavoriteRepositoryInterface::class);
 
         if (!empty($methodsToMock)) {
@@ -293,7 +293,7 @@ class RepositoryFixtures
     public static function getDungeonRoutePlayerClassRepositoryMock(
         PublicTestCase $testCase,
         array          $methodsToMock = [],
-    ): MockObject|DungeonRoutePlayerClassRepositoryInterface {
+    ): MockObject&DungeonRoutePlayerClassRepositoryInterface {
         $mockBuilder = $testCase->getMockBuilderPublic(DungeonRoutePlayerClassRepositoryInterface::class);
 
         if (!empty($methodsToMock)) {
@@ -309,7 +309,7 @@ class RepositoryFixtures
     public static function getDungeonRoutePlayerRaceRepositoryMock(
         PublicTestCase $testCase,
         array          $methodsToMock = [],
-    ): MockObject|DungeonRoutePlayerRaceRepositoryInterface {
+    ): MockObject&DungeonRoutePlayerRaceRepositoryInterface {
         $mockBuilder = $testCase->getMockBuilderPublic(DungeonRoutePlayerRaceRepositoryInterface::class);
 
         if (!empty($methodsToMock)) {
@@ -325,7 +325,7 @@ class RepositoryFixtures
     public static function getDungeonRoutePlayerSpecializationRepositoryMock(
         PublicTestCase $testCase,
         array          $methodsToMock = [],
-    ): MockObject|DungeonRoutePlayerSpecializationRepositoryInterface {
+    ): MockObject&DungeonRoutePlayerSpecializationRepositoryInterface {
         $mockBuilder = $testCase->getMockBuilderPublic(DungeonRoutePlayerSpecializationRepositoryInterface::class);
 
         if (!empty($methodsToMock)) {
@@ -341,7 +341,7 @@ class RepositoryFixtures
     public static function getDungeonRouteRatingRepositoryMock(
         PublicTestCase $testCase,
         array          $methodsToMock = [],
-    ): MockObject|DungeonRouteRatingRepositoryInterface {
+    ): MockObject&DungeonRouteRatingRepositoryInterface {
         $mockBuilder = $testCase->getMockBuilderPublic(DungeonRouteRatingRepositoryInterface::class);
 
         if (!empty($methodsToMock)) {
@@ -357,7 +357,7 @@ class RepositoryFixtures
     public static function getDungeonRouteRepositoryMock(
         PublicTestCase $testCase,
         array          $methodsToMock = [],
-    ): MockObject|DungeonRouteRepositoryInterface {
+    ): MockObject&DungeonRouteRepositoryInterface {
         $mockBuilder = $testCase->getMockBuilderPublic(DungeonRouteRepositoryInterface::class);
 
         if (!empty($methodsToMock)) {
@@ -373,7 +373,7 @@ class RepositoryFixtures
     public static function getDungeonRouteThumbnailJobRepositoryMock(
         PublicTestCase $testCase,
         array          $methodsToMock = [],
-    ): MockObject|DungeonRouteThumbnailJobRepositoryInterface {
+    ): MockObject&DungeonRouteThumbnailJobRepositoryInterface {
         $mockBuilder = $testCase->getMockBuilderPublic(DungeonRouteThumbnailJobRepositoryInterface::class);
 
         if (!empty($methodsToMock)) {
@@ -389,7 +389,7 @@ class RepositoryFixtures
     public static function getLiveSessionOverpulledEnemyRepositoryMock(
         PublicTestCase $testCase,
         array          $methodsToMock = [],
-    ): MockObject|LiveSessionOverpulledEnemyRepositoryInterface {
+    ): MockObject&LiveSessionOverpulledEnemyRepositoryInterface {
         $mockBuilder = $testCase->getMockBuilderPublic(LiveSessionOverpulledEnemyRepositoryInterface::class);
 
         if (!empty($methodsToMock)) {
@@ -405,7 +405,7 @@ class RepositoryFixtures
     public static function getFloorCouplingRepositoryMock(
         PublicTestCase $testCase,
         array          $methodsToMock = [],
-    ): MockObject|FloorCouplingRepositoryInterface {
+    ): MockObject&FloorCouplingRepositoryInterface {
         $mockBuilder = $testCase->getMockBuilderPublic(FloorCouplingRepositoryInterface::class);
 
         if (!empty($methodsToMock)) {
@@ -421,7 +421,7 @@ class RepositoryFixtures
     public static function getFloorRepositoryMock(
         PublicTestCase $testCase,
         array          $methodsToMock = [],
-    ): MockObject|FloorRepositoryInterface {
+    ): MockObject&FloorRepositoryInterface {
         $mockBuilder = $testCase->getMockBuilderPublic(FloorRepositoryInterface::class);
 
         if (!empty($methodsToMock)) {
@@ -437,7 +437,7 @@ class RepositoryFixtures
     public static function getFloorUnionAreaRepositoryMock(
         PublicTestCase $testCase,
         array          $methodsToMock = [],
-    ): MockObject|FloorUnionAreaRepositoryInterface {
+    ): MockObject&FloorUnionAreaRepositoryInterface {
         $mockBuilder = $testCase->getMockBuilderPublic(FloorUnionAreaRepositoryInterface::class);
 
         if (!empty($methodsToMock)) {
@@ -453,7 +453,7 @@ class RepositoryFixtures
     public static function getFloorUnionRepositoryMock(
         PublicTestCase $testCase,
         array          $methodsToMock = [],
-    ): MockObject|FloorUnionRepositoryInterface {
+    ): MockObject&FloorUnionRepositoryInterface {
         $mockBuilder = $testCase->getMockBuilderPublic(FloorUnionRepositoryInterface::class);
 
         if (!empty($methodsToMock)) {
@@ -469,7 +469,7 @@ class RepositoryFixtures
     public static function getGameVersionRepositoryMock(
         PublicTestCase $testCase,
         array          $methodsToMock = [],
-    ): MockObject|GameVersionRepositoryInterface {
+    ): MockObject&GameVersionRepositoryInterface {
         $mockBuilder = $testCase->getMockBuilderPublic(GameVersionRepositoryInterface::class);
 
         if (!empty($methodsToMock)) {
@@ -485,7 +485,7 @@ class RepositoryFixtures
     public static function getKillZoneEnemyRepositoryMock(
         PublicTestCase $testCase,
         array          $methodsToMock = [],
-    ): MockObject|KillZoneEnemyRepositoryInterface {
+    ): MockObject&KillZoneEnemyRepositoryInterface {
         $mockBuilder = $testCase->getMockBuilderPublic(KillZoneEnemyRepositoryInterface::class);
 
         if (!empty($methodsToMock)) {
@@ -501,7 +501,7 @@ class RepositoryFixtures
     public static function getKillZoneRepositoryMock(
         PublicTestCase $testCase,
         array          $methodsToMock = [],
-    ): MockObject|KillZoneRepositoryInterface {
+    ): MockObject&KillZoneRepositoryInterface {
         $mockBuilder = $testCase->getMockBuilderPublic(KillZoneRepositoryInterface::class);
 
         if (!empty($methodsToMock)) {
@@ -517,7 +517,7 @@ class RepositoryFixtures
     public static function getKillZoneSpellRepositoryMock(
         PublicTestCase $testCase,
         array          $methodsToMock = [],
-    ): MockObject|KillZoneSpellRepositoryInterface {
+    ): MockObject&KillZoneSpellRepositoryInterface {
         $mockBuilder = $testCase->getMockBuilderPublic(KillZoneSpellRepositoryInterface::class);
 
         if (!empty($methodsToMock)) {
@@ -533,7 +533,7 @@ class RepositoryFixtures
     public static function getPermissionRepositoryMock(
         PublicTestCase $testCase,
         array          $methodsToMock = [],
-    ): MockObject|PermissionRepositoryInterface {
+    ): MockObject&PermissionRepositoryInterface {
         $mockBuilder = $testCase->getMockBuilderPublic(PermissionRepositoryInterface::class);
 
         if (!empty($methodsToMock)) {
@@ -549,7 +549,7 @@ class RepositoryFixtures
     public static function getRoleRepositoryMock(
         PublicTestCase $testCase,
         array          $methodsToMock = [],
-    ): MockObject|RoleRepositoryInterface {
+    ): MockObject&RoleRepositoryInterface {
         $mockBuilder = $testCase->getMockBuilderPublic(RoleRepositoryInterface::class);
 
         if (!empty($methodsToMock)) {
@@ -565,7 +565,7 @@ class RepositoryFixtures
     public static function getTeamRepositoryMock(
         PublicTestCase $testCase,
         array          $methodsToMock = [],
-    ): MockObject|TeamRepositoryInterface {
+    ): MockObject&TeamRepositoryInterface {
         $mockBuilder = $testCase->getMockBuilderPublic(TeamRepositoryInterface::class);
 
         if (!empty($methodsToMock)) {
@@ -581,7 +581,7 @@ class RepositoryFixtures
     public static function getMappingChangeLogRepositoryMock(
         PublicTestCase $testCase,
         array          $methodsToMock = [],
-    ): MockObject|MappingChangeLogRepositoryInterface {
+    ): MockObject&MappingChangeLogRepositoryInterface {
         $mockBuilder = $testCase->getMockBuilderPublic(MappingChangeLogRepositoryInterface::class);
 
         if (!empty($methodsToMock)) {
@@ -597,7 +597,7 @@ class RepositoryFixtures
     public static function getMappingCommitLogRepositoryMock(
         PublicTestCase $testCase,
         array          $methodsToMock = [],
-    ): MockObject|MappingCommitLogRepositoryInterface {
+    ): MockObject&MappingCommitLogRepositoryInterface {
         $mockBuilder = $testCase->getMockBuilderPublic(MappingCommitLogRepositoryInterface::class);
 
         if (!empty($methodsToMock)) {
@@ -613,7 +613,7 @@ class RepositoryFixtures
     public static function getMappingVersionRepositoryMock(
         PublicTestCase $testCase,
         array          $methodsToMock = [],
-    ): MockObject|MappingVersionRepositoryInterface {
+    ): MockObject&MappingVersionRepositoryInterface {
         $mockBuilder = $testCase->getMockBuilderPublic(MappingVersionRepositoryInterface::class);
 
         if (!empty($methodsToMock)) {
@@ -629,7 +629,7 @@ class RepositoryFixtures
     public static function getMetricAggregationRepositoryMock(
         PublicTestCase $testCase,
         array          $methodsToMock = [],
-    ): MockObject|MetricAggregationRepositoryInterface {
+    ): MockObject&MetricAggregationRepositoryInterface {
         $mockBuilder = $testCase->getMockBuilderPublic(MetricAggregationRepositoryInterface::class);
 
         if (!empty($methodsToMock)) {
@@ -645,7 +645,7 @@ class RepositoryFixtures
     public static function getMetricRepositoryMock(
         PublicTestCase $testCase,
         array          $methodsToMock = [],
-    ): MockObject|MetricRepositoryInterface {
+    ): MockObject&MetricRepositoryInterface {
         $mockBuilder = $testCase->getMockBuilderPublic(MetricRepositoryInterface::class);
 
         if (!empty($methodsToMock)) {
@@ -661,7 +661,7 @@ class RepositoryFixtures
     public static function getNpcEnemyForcesRepositoryMock(
         PublicTestCase $testCase,
         array          $methodsToMock = [],
-    ): MockObject|NpcEnemyForcesRepositoryInterface {
+    ): MockObject&NpcEnemyForcesRepositoryInterface {
         $mockBuilder = $testCase->getMockBuilderPublic(NpcEnemyForcesRepositoryInterface::class);
 
         if (!empty($methodsToMock)) {
@@ -677,7 +677,7 @@ class RepositoryFixtures
     public static function getOpensearchModelRepositoryMock(
         PublicTestCase $testCase,
         array          $methodsToMock = [],
-    ): MockObject|OpensearchModelRepositoryInterface {
+    ): MockObject&OpensearchModelRepositoryInterface {
         $mockBuilder = $testCase->getMockBuilderPublic(OpensearchModelRepositoryInterface::class);
 
         if (!empty($methodsToMock)) {
@@ -693,7 +693,7 @@ class RepositoryFixtures
     public static function getPatreonAdFreeGiveawayRepositoryMock(
         PublicTestCase $testCase,
         array          $methodsToMock = [],
-    ): MockObject|PatreonAdFreeGiveawayRepositoryInterface {
+    ): MockObject&PatreonAdFreeGiveawayRepositoryInterface {
         $mockBuilder = $testCase->getMockBuilderPublic(PatreonAdFreeGiveawayRepositoryInterface::class);
 
         if (!empty($methodsToMock)) {
@@ -709,7 +709,7 @@ class RepositoryFixtures
     public static function getPatreonBenefitRepositoryMock(
         PublicTestCase $testCase,
         array          $methodsToMock = [],
-    ): MockObject|PatreonBenefitRepositoryInterface {
+    ): MockObject&PatreonBenefitRepositoryInterface {
         $mockBuilder = $testCase->getMockBuilderPublic(PatreonBenefitRepositoryInterface::class);
 
         if (!empty($methodsToMock)) {
@@ -725,7 +725,7 @@ class RepositoryFixtures
     public static function getPatreonUserBenefitRepositoryMock(
         PublicTestCase $testCase,
         array          $methodsToMock = [],
-    ): MockObject|PatreonUserBenefitRepositoryInterface {
+    ): MockObject&PatreonUserBenefitRepositoryInterface {
         $mockBuilder = $testCase->getMockBuilderPublic(PatreonUserBenefitRepositoryInterface::class);
 
         if (!empty($methodsToMock)) {
@@ -741,7 +741,7 @@ class RepositoryFixtures
     public static function getPatreonUserLinkRepositoryMock(
         PublicTestCase $testCase,
         array          $methodsToMock = [],
-    ): MockObject|PatreonUserLinkRepositoryInterface {
+    ): MockObject&PatreonUserLinkRepositoryInterface {
         $mockBuilder = $testCase->getMockBuilderPublic(PatreonUserLinkRepositoryInterface::class);
 
         if (!empty($methodsToMock)) {
@@ -757,7 +757,7 @@ class RepositoryFixtures
     public static function getSimulationCraftRaidEventsOptionsRepositoryMock(
         PublicTestCase $testCase,
         array          $methodsToMock = [],
-    ): MockObject|SimulationCraftRaidEventsOptionsRepositoryInterface {
+    ): MockObject&SimulationCraftRaidEventsOptionsRepositoryInterface {
         $mockBuilder = $testCase->getMockBuilderPublic(SimulationCraftRaidEventsOptionsRepositoryInterface::class);
 
         if (!empty($methodsToMock)) {
@@ -773,7 +773,7 @@ class RepositoryFixtures
     public static function getDungeonSpeedrunRequiredNpcNpcRepositoryMock(
         PublicTestCase $testCase,
         array          $methodsToMock = [],
-    ): MockObject|DungeonSpeedrunRequiredNpcNpcRepositoryInterface {
+    ): MockObject&DungeonSpeedrunRequiredNpcNpcRepositoryInterface {
         $mockBuilder = $testCase->getMockBuilderPublic(DungeonSpeedrunRequiredNpcNpcRepositoryInterface::class);
 
         if (!empty($methodsToMock)) {
@@ -789,7 +789,7 @@ class RepositoryFixtures
     public static function getDungeonSpeedrunRequiredNpcRepositoryMock(
         PublicTestCase $testCase,
         array          $methodsToMock = [],
-    ): MockObject|DungeonSpeedrunRequiredNpcRepositoryInterface {
+    ): MockObject&DungeonSpeedrunRequiredNpcRepositoryInterface {
         $mockBuilder = $testCase->getMockBuilderPublic(DungeonSpeedrunRequiredNpcRepositoryInterface::class);
 
         if (!empty($methodsToMock)) {
@@ -805,7 +805,7 @@ class RepositoryFixtures
     public static function getTagCategoryRepositoryMock(
         PublicTestCase $testCase,
         array          $methodsToMock = [],
-    ): MockObject|TagCategoryRepositoryInterface {
+    ): MockObject&TagCategoryRepositoryInterface {
         $mockBuilder = $testCase->getMockBuilderPublic(TagCategoryRepositoryInterface::class);
 
         if (!empty($methodsToMock)) {
@@ -821,7 +821,7 @@ class RepositoryFixtures
     public static function getTagRepositoryMock(
         PublicTestCase $testCase,
         array          $methodsToMock = [],
-    ): MockObject|TagRepositoryInterface {
+    ): MockObject&TagRepositoryInterface {
         $mockBuilder = $testCase->getMockBuilderPublic(TagRepositoryInterface::class);
 
         if (!empty($methodsToMock)) {
@@ -837,7 +837,7 @@ class RepositoryFixtures
     public static function getAffixRepositoryMock(
         PublicTestCase $testCase,
         array          $methodsToMock = [],
-    ): MockObject|AffixRepositoryInterface {
+    ): MockObject&AffixRepositoryInterface {
         $mockBuilder = $testCase->getMockBuilderPublic(AffixRepositoryInterface::class);
 
         if (!empty($methodsToMock)) {
@@ -853,7 +853,7 @@ class RepositoryFixtures
     public static function getBrushlineRepositoryMock(
         PublicTestCase $testCase,
         array          $methodsToMock = [],
-    ): MockObject|BrushlineRepositoryInterface {
+    ): MockObject&BrushlineRepositoryInterface {
         $mockBuilder = $testCase->getMockBuilderPublic(BrushlineRepositoryInterface::class);
 
         if (!empty($methodsToMock)) {
@@ -869,7 +869,7 @@ class RepositoryFixtures
     public static function getCharacterClassRepositoryMock(
         PublicTestCase $testCase,
         array          $methodsToMock = [],
-    ): MockObject|CharacterClassRepositoryInterface {
+    ): MockObject&CharacterClassRepositoryInterface {
         $mockBuilder = $testCase->getMockBuilderPublic(CharacterClassRepositoryInterface::class);
 
         if (!empty($methodsToMock)) {
@@ -885,7 +885,7 @@ class RepositoryFixtures
     public static function getCharacterRaceRepositoryMock(
         PublicTestCase $testCase,
         array          $methodsToMock = [],
-    ): MockObject|CharacterRaceRepositoryInterface {
+    ): MockObject&CharacterRaceRepositoryInterface {
         $mockBuilder = $testCase->getMockBuilderPublic(CharacterRaceRepositoryInterface::class);
 
         if (!empty($methodsToMock)) {
@@ -901,7 +901,7 @@ class RepositoryFixtures
     public static function getNpcRepositoryMock(
         PublicTestCase $testCase,
         array          $methodsToMock = [],
-    ): MockObject|NpcRepositoryInterface {
+    ): MockObject&NpcRepositoryInterface {
         $mockBuilder = $testCase->getMockBuilderPublic(NpcRepositoryInterface::class);
 
         if (!empty($methodsToMock)) {
@@ -917,7 +917,7 @@ class RepositoryFixtures
     public static function getDungeonRepositoryMock(
         PublicTestCase $testCase,
         array          $methodsToMock = [],
-    ): MockObject|DungeonRepositoryInterface {
+    ): MockObject&DungeonRepositoryInterface {
         $mockBuilder = $testCase->getMockBuilderPublic(DungeonRepositoryInterface::class);
 
         if (!empty($methodsToMock)) {
@@ -933,7 +933,7 @@ class RepositoryFixtures
     public static function getEnemyRepositoryMock(
         PublicTestCase $testCase,
         array          $methodsToMock = [],
-    ): MockObject|EnemyRepositoryInterface {
+    ): MockObject&EnemyRepositoryInterface {
         $mockBuilder = $testCase->getMockBuilderPublic(EnemyRepositoryInterface::class);
 
         if (!empty($methodsToMock)) {
@@ -949,7 +949,7 @@ class RepositoryFixtures
     public static function getMapIconRepositoryMock(
         PublicTestCase $testCase,
         array          $methodsToMock = [],
-    ): MockObject|MapIconRepositoryInterface {
+    ): MockObject&MapIconRepositoryInterface {
         $mockBuilder = $testCase->getMockBuilderPublic(MapIconRepositoryInterface::class);
 
         if (!empty($methodsToMock)) {
@@ -965,7 +965,7 @@ class RepositoryFixtures
     public static function getMapIconTypeRepositoryMock(
         PublicTestCase $testCase,
         array          $methodsToMock = [],
-    ): MockObject|MapIconTypeRepositoryInterface {
+    ): MockObject&MapIconTypeRepositoryInterface {
         $mockBuilder = $testCase->getMockBuilderPublic(MapIconTypeRepositoryInterface::class);
 
         if (!empty($methodsToMock)) {
@@ -981,7 +981,7 @@ class RepositoryFixtures
     public static function getPathRepositoryMock(
         PublicTestCase $testCase,
         array          $methodsToMock = [],
-    ): MockObject|PathRepositoryInterface {
+    ): MockObject&PathRepositoryInterface {
         $mockBuilder = $testCase->getMockBuilderPublic(PathRepositoryInterface::class);
 
         if (!empty($methodsToMock)) {
@@ -997,7 +997,7 @@ class RepositoryFixtures
     public static function getPublishedStateRepositoryMock(
         PublicTestCase $testCase,
         array          $methodsToMock = [],
-    ): MockObject|PublishedStateRepositoryInterface {
+    ): MockObject&PublishedStateRepositoryInterface {
         $mockBuilder = $testCase->getMockBuilderPublic(PublishedStateRepositoryInterface::class);
 
         if (!empty($methodsToMock)) {
@@ -1013,7 +1013,7 @@ class RepositoryFixtures
     public static function getRaidMarkerRepositoryMock(
         PublicTestCase $testCase,
         array          $methodsToMock = [],
-    ): MockObject|RaidMarkerRepositoryInterface {
+    ): MockObject&RaidMarkerRepositoryInterface {
         $mockBuilder = $testCase->getMockBuilderPublic(RaidMarkerRepositoryInterface::class);
 
         if (!empty($methodsToMock)) {
@@ -1029,7 +1029,7 @@ class RepositoryFixtures
     public static function getSpellRepositoryMock(
         PublicTestCase $testCase,
         array          $methodsToMock = [],
-    ): MockObject|SpellRepositoryInterface {
+    ): MockObject&SpellRepositoryInterface {
         $mockBuilder = $testCase->getMockBuilderPublic(SpellRepositoryInterface::class);
 
         if (!empty($methodsToMock)) {
@@ -1045,7 +1045,7 @@ class RepositoryFixtures
     public static function getCharacterClassSpecializationRepositoryMock(
         PublicTestCase $testCase,
         array          $methodsToMock = [],
-    ): MockObject|CharacterClassSpecializationRepositoryInterface {
+    ): MockObject&CharacterClassSpecializationRepositoryInterface {
         $mockBuilder = $testCase->getMockBuilderPublic(CharacterClassSpecializationRepositoryInterface::class);
 
         if (!empty($methodsToMock)) {
@@ -1061,7 +1061,7 @@ class RepositoryFixtures
     public static function getCharacterRaceClassCouplingRepositoryMock(
         PublicTestCase $testCase,
         array          $methodsToMock = [],
-    ): MockObject|CharacterRaceClassCouplingRepositoryInterface {
+    ): MockObject&CharacterRaceClassCouplingRepositoryInterface {
         $mockBuilder = $testCase->getMockBuilderPublic(CharacterRaceClassCouplingRepositoryInterface::class);
 
         if (!empty($methodsToMock)) {
@@ -1077,7 +1077,7 @@ class RepositoryFixtures
     public static function getDungeonFloorSwitchMarkerRepositoryMock(
         PublicTestCase $testCase,
         array          $methodsToMock = [],
-    ): MockObject|DungeonFloorSwitchMarkerRepositoryInterface {
+    ): MockObject&DungeonFloorSwitchMarkerRepositoryInterface {
         $mockBuilder = $testCase->getMockBuilderPublic(DungeonFloorSwitchMarkerRepositoryInterface::class);
 
         if (!empty($methodsToMock)) {
@@ -1093,7 +1093,7 @@ class RepositoryFixtures
     public static function getEnemyPackRepositoryMock(
         PublicTestCase $testCase,
         array          $methodsToMock = [],
-    ): MockObject|EnemyPackRepositoryInterface {
+    ): MockObject&EnemyPackRepositoryInterface {
         $mockBuilder = $testCase->getMockBuilderPublic(EnemyPackRepositoryInterface::class);
 
         if (!empty($methodsToMock)) {
@@ -1109,7 +1109,7 @@ class RepositoryFixtures
     public static function getEnemyPatrolRepositoryMock(
         PublicTestCase $testCase,
         array          $methodsToMock = [],
-    ): MockObject|EnemyPatrolRepositoryInterface {
+    ): MockObject&EnemyPatrolRepositoryInterface {
         $mockBuilder = $testCase->getMockBuilderPublic(EnemyPatrolRepositoryInterface::class);
 
         if (!empty($methodsToMock)) {
@@ -1125,7 +1125,7 @@ class RepositoryFixtures
     public static function getExpansionRepositoryMock(
         PublicTestCase $testCase,
         array          $methodsToMock = [],
-    ): MockObject|ExpansionRepositoryInterface {
+    ): MockObject&ExpansionRepositoryInterface {
         $mockBuilder = $testCase->getMockBuilderPublic(ExpansionRepositoryInterface::class);
 
         if (!empty($methodsToMock)) {
@@ -1141,7 +1141,7 @@ class RepositoryFixtures
     public static function getFactionRepositoryMock(
         PublicTestCase $testCase,
         array          $methodsToMock = [],
-    ): MockObject|FactionRepositoryInterface {
+    ): MockObject&FactionRepositoryInterface {
         $mockBuilder = $testCase->getMockBuilderPublic(FactionRepositoryInterface::class);
 
         if (!empty($methodsToMock)) {
@@ -1157,7 +1157,7 @@ class RepositoryFixtures
     public static function getFileRepositoryMock(
         PublicTestCase $testCase,
         array          $methodsToMock = [],
-    ): MockObject|FileRepositoryInterface {
+    ): MockObject&FileRepositoryInterface {
         $mockBuilder = $testCase->getMockBuilderPublic(FileRepositoryInterface::class);
 
         if (!empty($methodsToMock)) {
@@ -1173,7 +1173,7 @@ class RepositoryFixtures
     public static function getGameIconRepositoryMock(
         PublicTestCase $testCase,
         array          $methodsToMock = [],
-    ): MockObject|GameIconRepositoryInterface {
+    ): MockObject&GameIconRepositoryInterface {
         $mockBuilder = $testCase->getMockBuilderPublic(GameIconRepositoryInterface::class);
 
         if (!empty($methodsToMock)) {
@@ -1189,7 +1189,7 @@ class RepositoryFixtures
     public static function getGameServerRegionRepositoryMock(
         PublicTestCase $testCase,
         array          $methodsToMock = [],
-    ): MockObject|GameServerRegionRepositoryInterface {
+    ): MockObject&GameServerRegionRepositoryInterface {
         $mockBuilder = $testCase->getMockBuilderPublic(GameServerRegionRepositoryInterface::class);
 
         if (!empty($methodsToMock)) {
@@ -1205,7 +1205,7 @@ class RepositoryFixtures
     public static function getLiveSessionRepositoryMock(
         PublicTestCase $testCase,
         array          $methodsToMock = [],
-    ): MockObject|LiveSessionRepositoryInterface {
+    ): MockObject&LiveSessionRepositoryInterface {
         $mockBuilder = $testCase->getMockBuilderPublic(LiveSessionRepositoryInterface::class);
 
         if (!empty($methodsToMock)) {
@@ -1221,7 +1221,7 @@ class RepositoryFixtures
     public static function getMapObjectToAwakenedObeliskLinkRepositoryMock(
         PublicTestCase $testCase,
         array          $methodsToMock = [],
-    ): MockObject|MapObjectToAwakenedObeliskLinkRepositoryInterface {
+    ): MockObject&MapObjectToAwakenedObeliskLinkRepositoryInterface {
         $mockBuilder = $testCase->getMockBuilderPublic(MapObjectToAwakenedObeliskLinkRepositoryInterface::class);
 
         if (!empty($methodsToMock)) {
@@ -1237,7 +1237,7 @@ class RepositoryFixtures
     public static function getMDTImportRepositoryMock(
         PublicTestCase $testCase,
         array          $methodsToMock = [],
-    ): MockObject|MDTImportRepositoryInterface {
+    ): MockObject&MDTImportRepositoryInterface {
         $mockBuilder = $testCase->getMockBuilderPublic(MDTImportRepositoryInterface::class);
 
         if (!empty($methodsToMock)) {
@@ -1253,7 +1253,7 @@ class RepositoryFixtures
     public static function getMountableAreaRepositoryMock(
         PublicTestCase $testCase,
         array          $methodsToMock = [],
-    ): MockObject|MountableAreaRepositoryInterface {
+    ): MockObject&MountableAreaRepositoryInterface {
         $mockBuilder = $testCase->getMockBuilderPublic(MountableAreaRepositoryInterface::class);
 
         if (!empty($methodsToMock)) {
@@ -1269,7 +1269,7 @@ class RepositoryFixtures
     public static function getNpcBolsteringWhitelistRepositoryMock(
         PublicTestCase $testCase,
         array          $methodsToMock = [],
-    ): MockObject|NpcBolsteringWhitelistRepositoryInterface {
+    ): MockObject&NpcBolsteringWhitelistRepositoryInterface {
         $mockBuilder = $testCase->getMockBuilderPublic(NpcBolsteringWhitelistRepositoryInterface::class);
 
         if (!empty($methodsToMock)) {
@@ -1285,7 +1285,7 @@ class RepositoryFixtures
     public static function getNpcClassificationRepositoryMock(
         PublicTestCase $testCase,
         array          $methodsToMock = [],
-    ): MockObject|NpcClassificationRepositoryInterface {
+    ): MockObject&NpcClassificationRepositoryInterface {
         $mockBuilder = $testCase->getMockBuilderPublic(NpcClassificationRepositoryInterface::class);
 
         if (!empty($methodsToMock)) {
@@ -1301,7 +1301,7 @@ class RepositoryFixtures
     public static function getNpcClassRepositoryMock(
         PublicTestCase $testCase,
         array          $methodsToMock = [],
-    ): MockObject|NpcClassRepositoryInterface {
+    ): MockObject&NpcClassRepositoryInterface {
         $mockBuilder = $testCase->getMockBuilderPublic(NpcClassRepositoryInterface::class);
 
         if (!empty($methodsToMock)) {
@@ -1317,7 +1317,7 @@ class RepositoryFixtures
     public static function getNpcSpellRepositoryMock(
         PublicTestCase $testCase,
         array          $methodsToMock = [],
-    ): MockObject|NpcSpellRepositoryInterface {
+    ): MockObject&NpcSpellRepositoryInterface {
         $mockBuilder = $testCase->getMockBuilderPublic(NpcSpellRepositoryInterface::class);
 
         if (!empty($methodsToMock)) {
@@ -1333,7 +1333,7 @@ class RepositoryFixtures
     public static function getNpcTypeRepositoryMock(
         PublicTestCase $testCase,
         array          $methodsToMock = [],
-    ): MockObject|NpcTypeRepositoryInterface {
+    ): MockObject&NpcTypeRepositoryInterface {
         $mockBuilder = $testCase->getMockBuilderPublic(NpcTypeRepositoryInterface::class);
 
         if (!empty($methodsToMock)) {
@@ -1349,7 +1349,7 @@ class RepositoryFixtures
     public static function getPageViewRepositoryMock(
         PublicTestCase $testCase,
         array          $methodsToMock = [],
-    ): MockObject|PageViewRepositoryInterface {
+    ): MockObject&PageViewRepositoryInterface {
         $mockBuilder = $testCase->getMockBuilderPublic(PageViewRepositoryInterface::class);
 
         if (!empty($methodsToMock)) {
@@ -1365,7 +1365,7 @@ class RepositoryFixtures
     public static function getPolylineRepositoryMock(
         PublicTestCase $testCase,
         array          $methodsToMock = [],
-    ): MockObject|PolylineRepositoryInterface {
+    ): MockObject&PolylineRepositoryInterface {
         $mockBuilder = $testCase->getMockBuilderPublic(PolylineRepositoryInterface::class);
 
         if (!empty($methodsToMock)) {
@@ -1381,7 +1381,7 @@ class RepositoryFixtures
     public static function getReleaseReportLogRepositoryMock(
         PublicTestCase $testCase,
         array          $methodsToMock = [],
-    ): MockObject|ReleaseReportLogRepositoryInterface {
+    ): MockObject&ReleaseReportLogRepositoryInterface {
         $mockBuilder = $testCase->getMockBuilderPublic(ReleaseReportLogRepositoryInterface::class);
 
         if (!empty($methodsToMock)) {
@@ -1397,7 +1397,7 @@ class RepositoryFixtures
     public static function getRouteAttributeRepositoryMock(
         PublicTestCase $testCase,
         array          $methodsToMock = [],
-    ): MockObject|RouteAttributeRepositoryInterface {
+    ): MockObject&RouteAttributeRepositoryInterface {
         $mockBuilder = $testCase->getMockBuilderPublic(RouteAttributeRepositoryInterface::class);
 
         if (!empty($methodsToMock)) {
@@ -1413,7 +1413,7 @@ class RepositoryFixtures
     public static function getSeasonDungeonRepositoryMock(
         PublicTestCase $testCase,
         array          $methodsToMock = [],
-    ): MockObject|SeasonDungeonRepositoryInterface {
+    ): MockObject&SeasonDungeonRepositoryInterface {
         $mockBuilder = $testCase->getMockBuilderPublic(SeasonDungeonRepositoryInterface::class);
 
         if (!empty($methodsToMock)) {
@@ -1429,7 +1429,7 @@ class RepositoryFixtures
     public static function getSeasonRepositoryMock(
         PublicTestCase $testCase,
         array          $methodsToMock = [],
-    ): MockObject|SeasonRepositoryInterface {
+    ): MockObject&SeasonRepositoryInterface {
         $mockBuilder = $testCase->getMockBuilderPublic(SeasonRepositoryInterface::class);
 
         if (!empty($methodsToMock)) {
@@ -1445,7 +1445,7 @@ class RepositoryFixtures
     public static function getTeamUserRepositoryMock(
         PublicTestCase $testCase,
         array          $methodsToMock = [],
-    ): MockObject|TeamUserRepositoryInterface {
+    ): MockObject&TeamUserRepositoryInterface {
         $mockBuilder = $testCase->getMockBuilderPublic(TeamUserRepositoryInterface::class);
 
         if (!empty($methodsToMock)) {
@@ -1461,7 +1461,7 @@ class RepositoryFixtures
     public static function getUserReportRepositoryMock(
         PublicTestCase $testCase,
         array          $methodsToMock = [],
-    ): MockObject|UserReportRepositoryInterface {
+    ): MockObject&UserReportRepositoryInterface {
         $mockBuilder = $testCase->getMockBuilderPublic(UserReportRepositoryInterface::class);
 
         if (!empty($methodsToMock)) {
@@ -1477,7 +1477,7 @@ class RepositoryFixtures
     public static function getUserRepositoryMock(
         PublicTestCase $testCase,
         array          $methodsToMock = [],
-    ): MockObject|UserRepositoryInterface {
+    ): MockObject&UserRepositoryInterface {
         $mockBuilder = $testCase->getMockBuilderPublic(UserRepositoryInterface::class);
 
         if (!empty($methodsToMock)) {

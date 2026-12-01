@@ -8,6 +8,7 @@ use Illuminate\Contracts\Console\Kernel as ConsoleKernelContract;
 use Illuminate\Foundation\Console\Kernel as ConsoleKernel;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Testing\PendingCommand;
 use PHPUnit\Event;
 use Tests\Attributes\Repeat;
 use Tests\Attributes\SlowTest;
@@ -41,6 +42,23 @@ abstract class TestCase extends BaseTestCase
         parent::be($user, $guard);
 
         return $this;
+    }
+
+    /**
+     * The parent only returns an exit code when console output mocking is switched off, which no test here does.
+     *
+     * @param string               $command
+     * @param array<string, mixed> $parameters
+     */
+    #[\Override]
+    public function artisan($command, $parameters = []): PendingCommand
+    {
+        $pendingCommand = parent::artisan($command, $parameters);
+        if (!$pendingCommand instanceof PendingCommand) {
+            throw new \LogicException('Console output mocking is disabled; artisan() returned an exit code');
+        }
+
+        return $pendingCommand;
     }
 
     #[\Override]

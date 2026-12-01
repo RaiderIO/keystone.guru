@@ -777,13 +777,13 @@ final class AffixGroupEaseTierServiceTest extends PublicTestCase
     }
 
     /**
-     * @return AffixGroupEaseTierServiceInterface|MockObject Resolves the response's affix string to the given affix
+     * @return AffixGroupEaseTierServiceInterface&MockObject Resolves the response's affix string to the given affix
      *                                                       groups, one per call
      * @throws Exception
      */
     private function getAffixGroupEaseTierServiceReturningAffixGroups(
         AffixGroup ...$affixGroups,
-    ): MockObject|AffixGroupEaseTierServiceInterface {
+    ): MockObject&AffixGroupEaseTierServiceInterface {
         $affixGroupEaseTierService = ServiceFixtures::getAffixGroupEaseTierServiceMock(
             $this,
             null,
@@ -819,10 +819,10 @@ final class AffixGroupEaseTierServiceTest extends PublicTestCase
 
     /**
      * @param  int|null                          $seasonId Which season should act as the current season, DF S4 by default
-     * @return SeasonServiceInterface|MockObject
+     * @return SeasonServiceInterface&MockObject
      * @throws Exception
      */
-    private function getSeasonService(?int $seasonId = Season::SEASON_DF_S4): MockObject|SeasonServiceInterface
+    private function getSeasonService(?int $seasonId = Season::SEASON_DF_S4): MockObject&SeasonServiceInterface
     {
         // Hard code a season that fits the affix groups for the response, DF S4
         $season        = $seasonId === null ? null : Season::findOrFail($seasonId);
@@ -855,12 +855,12 @@ final class AffixGroupEaseTierServiceTest extends PublicTestCase
 
     /**
      * @param  AffixGroup|null                             $currentAffixGroup Which affix group is active this week
-     * @return SeasonAffixGroupServiceInterface|MockObject
+     * @return SeasonAffixGroupServiceInterface&MockObject
      * @throws Exception
      */
     private function getSeasonAffixGroupService(
         ?AffixGroup $currentAffixGroup,
-    ): MockObject|SeasonAffixGroupServiceInterface {
+    ): MockObject&SeasonAffixGroupServiceInterface {
         $seasonAffixGroupService = ServiceFixtures::getSeasonAffixGroupServiceMock(
             $this,
             null,
