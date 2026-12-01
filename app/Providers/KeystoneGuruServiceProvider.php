@@ -246,6 +246,8 @@ use App\Service\StructuredLogging\StructuredLoggingService;
 use App\Service\StructuredLogging\StructuredLoggingServiceInterface;
 use App\Service\Telemetry\TelemetryService;
 use App\Service\Telemetry\TelemetryServiceInterface;
+use App\Service\Translation\TranslationCatalogService;
+use App\Service\Translation\TranslationCatalogServiceInterface;
 use App\Service\UrlThreat\UrlThreatService;
 use App\Service\UrlThreat\UrlThreatServiceInterface;
 use App\Service\User\UserService;
@@ -455,6 +457,8 @@ class KeystoneGuruServiceProvider extends ServiceProvider
         $this->app->bind(CombatLogRouteEnemyFailureAnalysisServiceInterface::class, CombatLogRouteEnemyFailureAnalysisService::class);
         $this->app->bind(CombatLogRouteEnemyResolutionAnalysisServiceInterface::class, CombatLogRouteEnemyResolutionAnalysisService::class);
         $this->app->bind(ResultEventDungeonRouteServiceInterface::class, ResultEventDungeonRouteService::class);
+
+        $this->app->bind(TranslationCatalogServiceInterface::class, TranslationCatalogService::class);
 
         // Depends on all of the above - pretty much
         $this->app->bind(ViewServiceInterface::class, ViewService::class);

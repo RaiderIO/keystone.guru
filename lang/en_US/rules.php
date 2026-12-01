@@ -7,6 +7,11 @@ return [
         'range_too_broad' => 'This range is too broad - the widest allowed range is /:min.',
         'self_lockout'    => 'You cannot ban a range that includes your own IP address.',
     ],
+    'translation_keeps_markup_rule' => [
+        'placeholders' => 'Keep the placeholders of the English text exactly as they are: :placeholders.',
+        'tags'         => 'Keep the HTML tags of the English text exactly as they are, and add none.',
+        'plural_forms' => 'Keep the same number of | separated forms as the English text.',
+    ],
     'create_route_npc_chronological_rule' => [
         'message' => 'Npc(s) :npcs diedAt must be before engagedAt!',
     ],

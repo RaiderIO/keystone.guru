@@ -374,6 +374,22 @@ return [
     ],
 
     /**
+     * The page where users suggest translations
+     */
+    'translations' => [
+        'project' => 'keystone.guru',
+
+        /** Game data and admin-only text: synced from the game client, or not worth a translator's time */
+        'excluded_groups' => ['datatables', 'dungeons', 'npcs', 'spells', 'validation', 'view_admin'],
+
+        'excluded_locales' => ['en_US', 'ho_HO'],
+
+        'strings_per_page' => 50,
+
+        'max_suggestion_length' => 5000,
+    ],
+
+    /**
      * The creator directory (see the CreatorProfiles feature flag)
      */
     'creators' => [

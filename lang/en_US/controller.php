@@ -131,6 +131,11 @@ return [
             'npc_deleted_successfully' => 'Successfully removed required speedrun NPC',
         ],
     ],
+    'translation' => [
+        'flash' => [
+            'suggestion_saved' => 'Thank you! Your suggestion is saved and will be reviewed.',
+        ],
+    ],
     'expansion' => [
         'flash' => [
             'unable_to_save_expansion' => 'Unable to save expansion',

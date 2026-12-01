@@ -112,6 +112,7 @@ use App\Http\Controllers\SiteController;
 use App\Http\Controllers\Speedrun\DungeonSpeedrunRequiredNpcsController;
 use App\Http\Controllers\SpellController;
 use App\Http\Controllers\TeamController;
+use App\Http\Controllers\TranslationController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\UserReportController;
 use App\Http\Controllers\Webhook\GithubWebhookController;
@@ -226,6 +227,15 @@ Route::middleware(['viewcachebuster', 'language', 'debugbarmessagelogger', 'read
     // Game version toggle
     Route::prefix('dungeon')->group(static function () {
         Route::get('/{dungeon}', [DungeonController::class, 'changeContext'])->name('dungeon.changecontext');
+    });
+
+    // Translation suggestions
+    Route::prefix('translate')->group(static function () {
+        Route::get('/', [TranslationController::class, 'index'])->name('translate.index');
+        Route::middleware(['auth', 'role:user|admin', 'throttle:create-translation-suggestion'])
+            ->post('/suggestion', [TranslationController::class, 'store'])->name('translate.suggestion.store');
+        Route::get('/{locale}', [TranslationController::class, 'locale'])->name('translate.locale');
+        Route::get('/{locale}/{group}', [TranslationController::class, 'group'])->name('translate.group');
     });
 
     // Creator directory

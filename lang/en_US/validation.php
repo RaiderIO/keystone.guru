@@ -63,6 +63,19 @@ return [
         'live_session_combat_log_line' => [
             'max' => 'A combat log line may be at most :max characters long.',
         ],
+        'translation_key' => [
+            'exists' => 'This text does not exist, or is not open for translation.',
+        ],
+        'translation_locale' => [
+            'in' => 'This language is not open for translation.',
+        ],
+        'translation_search' => [
+            'max' => 'A search is at most :max characters.',
+        ],
+        'translation_suggestion' => [
+            'required' => 'Enter your translation first.',
+            'max'      => 'A translation is at most :max characters.',
+        ],
         'creator_search' => [
             'max' => 'A creator name is at most :max characters, so a longer search cannot match anyone.',
         ],
