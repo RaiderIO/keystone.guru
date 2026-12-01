@@ -340,7 +340,7 @@ class DungeonRouteController extends Controller
         $dungeonroute = new DungeonRoute();
 
         // May fail
-        if (!$saveService->saveTemporary($dungeonroute, $request->validated())) {
+        if (!$saveService->saveTemporary($dungeonroute, $request->validated(), $request->user())) {
             abort(500, __('controller.dungeonroute.unable_to_save'));
         }
 
