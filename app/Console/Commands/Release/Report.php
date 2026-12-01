@@ -2,8 +2,10 @@
 
 namespace App\Console\Commands\Release;
 
+use App\Models\Notification\Enums\NotificationType;
 use App\Repositories\Interfaces\ReleaseReportLogRepositoryInterface;
 use App\Service\Discord\DiscordApiServiceInterface;
+use App\Service\Notification\NotificationServiceInterface;
 use App\Vendor\SemVer\Version;
 use Exception;
 use Github\Api\Repo;
@@ -18,6 +20,10 @@ class Report extends Command
      */
     private const int DISCORD_EMBED_DESCRIPTION_LIMIT = 4096;
 
+    private const string PLATFORM_DISCORD = 'discord';
+
+    private const string PLATFORM_NOTIFICATION = 'notification';
+
     /**
      * The name and signature of the console command.
      *
@@ -30,7 +36,7 @@ class Report extends Command
      *
      * @var string
      */
-    protected $description = 'Announces a GitHub Release of Keystone.guru on Discord';
+    protected $description = 'Announces a GitHub Release of Keystone.guru on Discord, and a major one in every user\'s notifications';
 
     /**
      * Execute the console command.
@@ -40,6 +46,7 @@ class Report extends Command
     public function handle(
         DiscordApiServiceInterface          $discordApiService,
         ReleaseReportLogRepositoryInterface $releaseReportLogRepository,
+        NotificationServiceInterface        $notificationService,
     ): int {
         $version = $this->argument('version');
         if ($version !== 'latest' && !str_starts_with($version, 'v')) {
@@ -73,29 +80,103 @@ class Report extends Command
             return self::SUCCESS;
         }
 
-        if (config('app.type') !== 'local' &&
-            $releaseReportLogRepository->hasReportedVersionOnPlatform($githubRelease['tag_name'], 'discord')) {
-            $this->info('Not reporting release; it was already reported in the platform!');
+        $previousGithubRelease = $githubReleases[$releaseIndex + 1] ?? null;
 
-            return self::SUCCESS;
+        $this->notifyEveryoneOfMajorRelease(
+            $notificationService,
+            $releaseReportLogRepository,
+            $githubRelease,
+            $previousGithubRelease,
+        );
+
+        $isDiscordReported = $this->reportOnDiscord(
+            $discordApiService,
+            $releaseReportLogRepository,
+            $githubRelease,
+            $previousGithubRelease,
+        );
+
+        return $isDiscordReported ? self::SUCCESS : self::FAILURE;
+    }
+
+    /**
+     * Posts the release to the Discord release channel, once per version outside of local.
+     *
+     * @param array<string, mixed>      $githubRelease
+     * @param array<string, mixed>|null $previousGithubRelease
+     *
+     * @return bool False when Discord rejected the post.
+     */
+    private function reportOnDiscord(
+        DiscordApiServiceInterface          $discordApiService,
+        ReleaseReportLogRepositoryInterface $releaseReportLogRepository,
+        array                               $githubRelease,
+        ?array                              $previousGithubRelease,
+    ): bool {
+        if (config('app.type') !== 'local' &&
+            $releaseReportLogRepository->hasReportedVersionOnPlatform($githubRelease['tag_name'], self::PLATFORM_DISCORD)) {
+            $this->info('Not reporting release on Discord; it was already reported there!');
+
+            return true;
         }
 
         $result = $discordApiService->sendEmbeds(
             config('keystoneguru.webhook.discord.new_release.url'),
-            $this->getDiscordEmbeds($githubRelease, $githubReleases[$releaseIndex + 1] ?? null),
+            $this->getDiscordEmbeds($githubRelease, $previousGithubRelease),
         );
 
         if (!$result) {
-            return self::FAILURE;
+            return false;
         }
 
         // Log this release so that we don't mention things multiple times
         $releaseReportLogRepository->create([
             'version'  => $githubRelease['tag_name'],
-            'platform' => 'discord',
+            'platform' => self::PLATFORM_DISCORD,
         ]);
 
-        return self::SUCCESS;
+        return true;
+    }
+
+    /**
+     * Puts a major release in every registered user's notifications, once per version in every
+     * environment, local included: the message reaches every user, so a repeated run must never
+     * repeat it.
+     *
+     * @param array<string, mixed>      $githubRelease
+     * @param array<string, mixed>|null $previousGithubRelease
+     */
+    private function notifyEveryoneOfMajorRelease(
+        NotificationServiceInterface        $notificationService,
+        ReleaseReportLogRepositoryInterface $releaseReportLogRepository,
+        array                               $githubRelease,
+        ?array                              $previousGithubRelease,
+    ): void {
+        // Without a previous release to compare against there is no telling whether this one is
+        // major, and a wrong guess reaches every user
+        if ($previousGithubRelease === null || !$this->isMajorUpgrade($githubRelease, $previousGithubRelease)) {
+            return;
+        }
+
+        $tag = $githubRelease['tag_name'];
+
+        if ($releaseReportLogRepository->hasReportedVersionOnPlatform($tag, self::PLATFORM_NOTIFICATION)) {
+            $this->info('Not notifying users of the release; they were already notified!');
+
+            return;
+        }
+
+        $notificationService->notifyEveryone(
+            NotificationType::MajorRelease,
+            ['version' => $tag],
+            url: route('release.view', ['version' => $tag], false),
+            dedupeKey: sprintf('major_release:%s', $tag),
+        );
+
+        $releaseReportLogRepository->create([
+            'version'  => $tag,
+            'platform' => self::PLATFORM_NOTIFICATION,
+        ]);
     }
 
     /**
