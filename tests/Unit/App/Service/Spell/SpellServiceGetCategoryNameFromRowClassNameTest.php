@@ -54,19 +54,14 @@ class SpellServiceGetCategoryNameFromRowClassNameTest extends PublicTestCase
             ->with($rowClassName)
             ->willReturn($this->characterClasses->get($characterClassName));
 
-        $log
-            ->expects($this->never())
-            ->method('getCategoryNameFromClassNameUnableToFindCharacterClass');
-
-        $log
-            ->expects($this->never())
-            ->method('getCategoryNameFromClassNameUnableToFindCategory');
+        $loggedEvents = LoggingFixtures::recordEvents($log);
 
         // Act
         $result = $spellService->getCategoryNameFromRowClassName($rowClassName);
 
         // Assert
         Assert::assertEquals($expected, $result);
+        Assert::assertSame([], $loggedEvents->names());
     }
 
     /**
@@ -193,19 +188,14 @@ class SpellServiceGetCategoryNameFromRowClassNameTest extends PublicTestCase
             ->expects($this->never())
             ->method('getCharacterClassFromClassName');
 
-        $log
-            ->expects($this->never())
-            ->method('getCategoryNameFromClassNameUnableToFindCharacterClass');
-
-        $log
-            ->expects($this->never())
-            ->method('getCategoryNameFromClassNameUnableToFindCategory');
+        $loggedEvents = LoggingFixtures::recordEvents($log);
 
         // Act
         $result = $spellService->getCategoryNameFromRowClassName($rowClassName);
 
         // Assert
         Assert::assertEquals($expected, $result);
+        Assert::assertSame([], $loggedEvents->names());
     }
 
     /**
@@ -246,19 +236,14 @@ class SpellServiceGetCategoryNameFromRowClassNameTest extends PublicTestCase
             ->method('getCharacterClassFromClassName')
             ->willReturn(null);
 
-        $log
-            ->expects($this->once())
-            ->method('getCategoryNameFromClassNameUnableToFindCharacterClass');
-
-        $log
-            ->expects($this->never())
-            ->method('getCategoryNameFromClassNameUnableToFindCategory');
+        $loggedEvents = LoggingFixtures::recordEvents($log);
 
         // Act
         $result = $spellService->getCategoryNameFromRowClassName($rowClassName);
 
         // Assert
         Assert::assertNull($result);
+        Assert::assertSame(['getCategoryNameFromClassNameUnableToFindCharacterClass'], $loggedEvents->names());
     }
 
     /**
@@ -289,18 +274,13 @@ class SpellServiceGetCategoryNameFromRowClassNameTest extends PublicTestCase
             ->method('getCharacterClassFromClassName')
             ->willReturn($characterClassTinker);
 
-        $log
-            ->expects($this->never())
-            ->method('getCategoryNameFromClassNameUnableToFindCharacterClass');
-
-        $log
-            ->expects($this->once())
-            ->method('getCategoryNameFromClassNameUnableToFindCategory');
+        $loggedEvents = LoggingFixtures::recordEvents($log);
 
         // Act
         $result = $spellService->getCategoryNameFromRowClassName($rowClassName);
 
         // Assert
         Assert::assertNull($result);
+        Assert::assertSame(['getCategoryNameFromClassNameUnableToFindCategory'], $loggedEvents->names());
     }
 }
