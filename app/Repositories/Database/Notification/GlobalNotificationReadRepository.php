@@ -62,11 +62,12 @@ class GlobalNotificationReadRepository extends DatabaseRepository implements Glo
     {
         $totalDeleted = 0;
 
-        GlobalNotificationRead::query()
+        $orphanedQuery = GlobalNotificationRead::query()->whereDoesntHave('notificationMessage');
+
+        $orphanedQuery->clone()
             ->select(['id'])
-            ->whereDoesntHave('notificationMessage')
-            ->chunkById($chunkSize, static function (Collection $globalNotificationReads) use (&$totalDeleted): void {
-                $totalDeleted += GlobalNotificationRead::query()
+            ->chunkById($chunkSize, static function (Collection $globalNotificationReads) use ($orphanedQuery, &$totalDeleted): void {
+                $totalDeleted += $orphanedQuery->clone()
                     ->whereIn('id', $globalNotificationReads->pluck('id'))
                     ->delete();
             });

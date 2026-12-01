@@ -411,11 +411,11 @@ class NotificationService implements NotificationServiceInterface
         );
 
         $this->log->prune(
-            $result->expiredMessages,
-            $result->orphanedDeliveries,
-            $result->orphanedGlobalReads,
-            $result->readDeliveries,
-            $result->unreadDeliveries,
+            expiredMessages: $result->expiredMessages,
+            orphanedDeliveries: $result->orphanedDeliveries,
+            orphanedGlobalReads: $result->orphanedGlobalReads,
+            readDeliveries: $result->readDeliveries,
+            unreadDeliveries: $result->unreadDeliveries,
         );
 
         return $result;

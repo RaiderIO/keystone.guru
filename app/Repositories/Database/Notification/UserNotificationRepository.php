@@ -144,7 +144,9 @@ class UserNotificationRepository extends DatabaseRepository implements UserNotif
 
     /**
      * Neither read_at nor created_at leads an index, so the matching ids are found with a plain
-     * read walking the primary key and each delete only locks the rows it removes.
+     * read walking the primary key and each delete only locks the rows it removes. The delete
+     * re-applies the query's own conditions, so a delivery read between the two statements
+     * survives.
      *
      * @param Builder<UserNotification> $query
      */
@@ -152,9 +154,10 @@ class UserNotificationRepository extends DatabaseRepository implements UserNotif
     {
         $totalDeleted = 0;
 
-        $query->select(['id'])
-            ->chunkById($chunkSize, static function (EloquentCollection $userNotifications) use (&$totalDeleted): void {
-                $totalDeleted += UserNotification::query()
+        $query->clone()
+            ->select(['id'])
+            ->chunkById($chunkSize, static function (EloquentCollection $userNotifications) use ($query, &$totalDeleted): void {
+                $totalDeleted += $query->clone()
                     ->whereIn('id', $userNotifications->pluck('id'))
                     ->delete();
             });

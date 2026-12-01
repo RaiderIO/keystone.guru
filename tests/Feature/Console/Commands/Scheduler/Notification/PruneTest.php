@@ -6,7 +6,9 @@ use App\Models\Notification\GlobalNotificationRead;
 use App\Models\Notification\NotificationMessage;
 use App\Models\Notification\UserNotification;
 use App\Models\Telemetry\TelemetryMetric;
+use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
@@ -85,6 +87,38 @@ final class PruneTest extends PublicTestCase
         $this->assertFalse(UserNotification::query()->whereKey($unreadLongAgo->id)->exists());
         $this->assertTrue(UserNotification::query()->whereKey($unreadRecently->id)->exists());
         $this->assertTrue(UserNotification::query()->whereKey($readRecently->id)->exists());
+    }
+
+    #[Test]
+    public function handle_givenAnOldUnreadDeliveryReadBetweenSelectAndDelete_keepsIt(): void
+    {
+        // Arrange
+        $readDuringPrune = $this->createDelivery($this->createMessage(), Carbon::now()->subDays(366), null);
+        $untouched       = $this->createDelivery($this->createMessage(), Carbon::now()->subDays(366), null);
+
+        $listening = true;
+        DB::listen(static function (QueryExecuted $query) use ($readDuringPrune, &$listening): void {
+            if (!$listening
+                || !str_starts_with($query->sql, 'select')
+                || !str_contains($query->sql, 'from `user_notifications` where `read_at` is null and `created_at` <')) {
+                return;
+            }
+
+            // Once only: the update below fires this listener again
+            $listening = false;
+            UserNotification::query()->whereKey($readDuringPrune->id)->update(['read_at' => Carbon::now()]);
+        });
+
+        try {
+            // Act
+            $this->artisan(self::SIGNATURE)->assertSuccessful();
+        } finally {
+            $listening = false;
+        }
+
+        // Assert
+        $this->assertTrue(UserNotification::query()->whereKey($readDuringPrune->id)->exists());
+        $this->assertFalse(UserNotification::query()->whereKey($untouched->id)->exists());
     }
 
     #[Test]

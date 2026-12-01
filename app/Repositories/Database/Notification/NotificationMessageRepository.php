@@ -115,11 +115,13 @@ class NotificationMessageRepository extends DatabaseRepository implements Notifi
     {
         $totalDeleted = 0;
 
-        NotificationMessage::query()
+        $expiredQuery = NotificationMessage::query()->where('expires_at', '<=', $now);
+
+        // The delete re-checks expiry, so a message extended between the two statements survives
+        $expiredQuery->clone()
             ->select(['id'])
-            ->where('expires_at', '<=', $now)
-            ->chunkById($chunkSize, static function (EloquentCollection $notificationMessages) use (&$totalDeleted): void {
-                $totalDeleted += NotificationMessage::query()
+            ->chunkById($chunkSize, static function (EloquentCollection $notificationMessages) use ($expiredQuery, &$totalDeleted): void {
+                $totalDeleted += $expiredQuery->clone()
                     ->whereIn('id', $notificationMessages->pluck('id'))
                     ->delete();
             });
