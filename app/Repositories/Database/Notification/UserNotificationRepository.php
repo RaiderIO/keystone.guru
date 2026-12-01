@@ -5,6 +5,7 @@ namespace App\Repositories\Database\Notification;
 use App\Models\Notification\UserNotification;
 use App\Repositories\Database\DatabaseRepository;
 use App\Repositories\Interfaces\Notification\UserNotificationRepositoryInterface;
+use App\Service\Notification\Dtos\NotificationVisibility;
 use Illuminate\Contracts\Database\Query\Builder as QueryBuilder;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
@@ -36,9 +37,9 @@ class UserNotificationRepository extends DatabaseRepository implements UserNotif
     /**
      * {@inheritDoc}
      */
-    public function countUnreadForUser(int $userId): int
+    public function countUnreadForUser(int $userId, NotificationVisibility $visibility): int
     {
-        return UserNotification::query()
+        return $visibility->applyTo(UserNotification::query())
             ->join('notification_messages', 'notification_messages.id', '=', 'user_notifications.notification_message_id')
             ->where('user_notifications.user_id', $userId)
             ->whereNull('user_notifications.read_at')

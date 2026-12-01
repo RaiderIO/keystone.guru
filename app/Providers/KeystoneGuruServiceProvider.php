@@ -42,6 +42,7 @@ use App\Logic\Utils\Counter;
 use App\Logic\Utils\Stopwatch;
 use App\Repositories\Interfaces\Notification\GlobalNotificationReadRepositoryInterface;
 use App\Repositories\Interfaces\Notification\NotificationMessageRepositoryInterface;
+use App\Repositories\Interfaces\Notification\UserNotificationPreferenceRepositoryInterface;
 use App\Repositories\Interfaces\Notification\UserNotificationRepositoryInterface;
 use App\Service\AdProvider\AdProviderService;
 use App\Service\AdProvider\AdProviderServiceInterface;
@@ -410,6 +411,7 @@ class KeystoneGuruServiceProvider extends ServiceProvider
             $app->make(NotificationMessageRepositoryInterface::class),
             $app->make(UserNotificationRepositoryInterface::class),
             $app->make(GlobalNotificationReadRepositoryInterface::class),
+            $app->make(UserNotificationPreferenceRepositoryInterface::class),
             $app->make(NotificationRenderServiceInterface::class),
             $app->make(CacheServiceInterface::class),
             $app->make(NotificationServiceLoggingInterface::class),

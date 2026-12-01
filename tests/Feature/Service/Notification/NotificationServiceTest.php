@@ -22,7 +22,7 @@ final class NotificationServiceTest extends PublicTestCase
 {
     private const int ADMIN_USER_ID = 1;
 
-    private const string ACTIVE_GLOBALS_CACHE_KEY = 'notifications:globals:active';
+    private const string ACTIVE_GLOBALS_CACHE_KEY = 'notifications:globals:active:v2';
 
     private NotificationServiceInterface $notificationService;
 

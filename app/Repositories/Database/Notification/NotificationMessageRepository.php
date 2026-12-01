@@ -7,6 +7,7 @@ use App\Models\Notification\NotificationMessage;
 use App\Models\User;
 use App\Repositories\Database\DatabaseRepository;
 use App\Repositories\Interfaces\Notification\NotificationMessageRepositoryInterface;
+use App\Service\Notification\Dtos\NotificationVisibility;
 use Illuminate\Contracts\Database\Query\Builder as QueryBuilder;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
@@ -36,12 +37,14 @@ class NotificationMessageRepository extends DatabaseRepository implements Notifi
             ->where('audience', NotificationAudience::Global)
             ->where($this->unexpired())
             ->orderByDesc('created_at')
-            ->get(['id', 'created_at', 'game_version_id', 'expires_at'])
+            ->get(['id', 'type', 'bypasses_preferences', 'created_at', 'game_version_id', 'expires_at'])
             ->map(static fn(NotificationMessage $message): array => [
-                'id'              => $message->id,
-                'created_at'      => $message->created_at->toIso8601String(),
-                'game_version_id' => $message->game_version_id,
-                'expires_at'      => $message->expires_at?->toIso8601String(),
+                'id'                   => $message->id,
+                'type'                 => $message->type->value,
+                'bypasses_preferences' => $message->bypasses_preferences,
+                'created_at'           => $message->created_at->toIso8601String(),
+                'game_version_id'      => $message->game_version_id,
+                'expires_at'           => $message->expires_at?->toIso8601String(),
             ])
             ->values()
             ->all();
@@ -50,7 +53,7 @@ class NotificationMessageRepository extends DatabaseRepository implements Notifi
     /**
      * {@inheritDoc}
      */
-    public function getTargetedFeedPage(int $userId, int $limit, ?NotificationMessage $cursor): EloquentCollection
+    public function getTargetedFeedPage(int $userId, NotificationVisibility $visibility, int $limit, ?NotificationMessage $cursor): EloquentCollection
     {
         $query = NotificationMessage::query()
             ->join('user_notifications', 'user_notifications.notification_message_id', '=', 'notification_messages.id')
@@ -58,7 +61,7 @@ class NotificationMessageRepository extends DatabaseRepository implements Notifi
             ->where($this->unexpired('notification_messages.expires_at'))
             ->select('notification_messages.*', 'user_notifications.read_at as delivery_read_at');
 
-        return $this->applyCursor($query, $cursor)
+        return $this->applyCursor($visibility->applyTo($query), $cursor)
             ->orderByDesc('notification_messages.created_at')
             ->orderByDesc('notification_messages.id')
             ->limit($limit)
@@ -68,7 +71,7 @@ class NotificationMessageRepository extends DatabaseRepository implements Notifi
     /**
      * {@inheritDoc}
      */
-    public function getGlobalFeedPage(User $user, int $limit, ?NotificationMessage $cursor): EloquentCollection
+    public function getGlobalFeedPage(User $user, NotificationVisibility $visibility, int $limit, ?NotificationMessage $cursor): EloquentCollection
     {
         $query = NotificationMessage::query()
             ->select('notification_messages.*')
@@ -82,7 +85,7 @@ class NotificationMessageRepository extends DatabaseRepository implements Notifi
                 ->whereNull('notification_messages.game_version_id')
                 ->orWhere('notification_messages.game_version_id', $user->game_version_id));
 
-        return $this->applyCursor($query, $cursor)
+        return $this->applyCursor($visibility->applyTo($query), $cursor)
             ->orderByDesc('notification_messages.created_at')
             ->orderByDesc('notification_messages.id')
             ->limit($limit)

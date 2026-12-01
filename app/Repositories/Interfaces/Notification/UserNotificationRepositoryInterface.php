@@ -4,6 +4,7 @@ namespace App\Repositories\Interfaces\Notification;
 
 use App\Models\Notification\UserNotification;
 use App\Repositories\BaseRepositoryInterface;
+use App\Service\Notification\Dtos\NotificationVisibility;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 
@@ -30,7 +31,10 @@ interface UserNotificationRepositoryInterface extends BaseRepositoryInterface
      */
     public function insertDeliveries(int $notificationMessageId, array $userIds, Carbon $createdAt): void;
 
-    public function countUnreadForUser(int $userId): int;
+    /**
+     * The unread, unexpired deliveries of this user that their preferences let through.
+     */
+    public function countUnreadForUser(int $userId, NotificationVisibility $visibility): int;
 
     public function existsForUserAndMessage(int $userId, int $notificationMessageId): bool;
 

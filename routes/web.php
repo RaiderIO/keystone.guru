@@ -379,6 +379,8 @@ Route::middleware(['viewcachebuster', 'language', 'debugbarmessagelogger', 'read
             Route::middleware('throttle:change-password')->patch('{user}', [ProfileController::class, 'update'])->name('profile.update');
             Route::delete('delete', [ProfileController::class, 'delete'])->name('profile.delete');
             Route::patch('{user}/privacy', [ProfileController::class, 'updatePrivacy'])->name('profile.updateprivacy');
+            Route::middleware(sprintf('feature_active:%s', Notifications::class))
+                ->patch('{user}/notifications', [ProfileController::class, 'updateNotificationPreferences'])->name('profile.updatenotificationpreferences');
             Route::middleware('throttle:change-password')->patch('/', [ProfileController::class, 'changepassword'])->name('profile.changepassword');
             Route::middleware('throttle:create-tag')->group(static function () {
                 Route::post('tag', [ProfileController::class, 'createTag'])->name('profile.tag.create');

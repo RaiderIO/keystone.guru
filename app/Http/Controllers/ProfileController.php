@@ -7,7 +7,9 @@ use App\Email\PasswordChangedEmail;
 use App\Events\UserColorChangedEvent;
 use App\Features\ApiTokens;
 use App\Features\CreatorProfiles;
+use App\Features\Notifications;
 use App\Http\Requests\CreatorProfileFormRequest;
+use App\Http\Requests\NotificationPreferencesFormRequest;
 use App\Http\Requests\ProfileApiTokenFormRequest;
 use App\Http\Requests\ProfileChangePasswordFormRequest;
 use App\Http\Requests\ProfileFormRequest;
@@ -15,6 +17,7 @@ use App\Http\Requests\Tag\TagFormRequest;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\DungeonRoute\DungeonRouteCollection;
 use App\Models\LiveSession\LiveSession;
+use App\Models\Notification\Enums\NotificationChannel;
 use App\Models\Tags\Tag;
 use App\Models\Tags\TagCategory;
 use App\Models\User;
@@ -33,6 +36,7 @@ use App\Service\Creator\CreatorDirectoryServiceInterface;
 use App\Service\DungeonRoute\CoverageServiceInterface;
 use App\Service\DungeonRoute\DungeonRouteCollectionServiceInterface;
 use App\Service\DungeonRoute\ThumbnailServiceInterface;
+use App\Service\Notification\NotificationServiceInterface;
 use App\Service\Reverb\ReverbHttpApiServiceInterface;
 use App\Service\Season\SeasonServiceInterface;
 use Exception;
@@ -60,11 +64,12 @@ class ProfileController extends Controller
     /**
      * @return View
      */
-    public function edit(Request $request): View
+    public function edit(Request $request, NotificationServiceInterface $notificationService): View
     {
         return view('profile.edit', [
             ...$this->creatorProfileEditViewData(),
             ...$this->apiTokensEditViewData(),
+            ...$this->notificationPreferencesEditViewData($notificationService),
         ]);
     }
 
@@ -323,6 +328,24 @@ class ProfileController extends Controller
         return redirect()->route('profile.edit');
     }
 
+    public function updateNotificationPreferences(
+        NotificationPreferencesFormRequest $request,
+        User                               $user,
+        NotificationServiceInterface       $notificationService,
+    ): RedirectResponse {
+        Gate::authorize('update', $user);
+
+        $notificationService->updatePreferences(
+            $user,
+            $request->boolean('notifications_enabled'),
+            $request->preferences(),
+        );
+
+        Session::flash('status', __('controller.profile.flash.notification_preferences_updated'));
+
+        return redirect()->to(sprintf('%s#notifications', route('profile.edit')));
+    }
+
     /**
      * Persist the creator podium settings: bio, social links, pinned routes and the directory
      * opt-out.
@@ -455,6 +478,34 @@ class ProfileController extends Controller
         }
 
         return redirect()->route('home');
+    }
+
+    /**
+     * @return array{notificationsActive: bool, notificationPreferences: array<string, array<string, bool>>, availableNotificationChannels: array<int, NotificationChannel>}
+     */
+    private function notificationPreferencesEditViewData(NotificationServiceInterface $notificationService): array
+    {
+        $notificationsActive = Feature::active(Notifications::class);
+
+        if (!$notificationsActive) {
+            return [
+                'notificationsActive'           => false,
+                'notificationPreferences'       => [],
+                'availableNotificationChannels' => [],
+            ];
+        }
+
+        /** @var User $user */
+        $user = Auth::user();
+
+        return [
+            'notificationsActive'           => true,
+            'notificationPreferences'       => $notificationService->getPreferences($user),
+            'availableNotificationChannels' => array_values(array_filter(
+                NotificationChannel::cases(),
+                static fn(NotificationChannel $channel): bool => $notificationService->isChannelAvailable($channel),
+            )),
+        ];
     }
 
     /**

@@ -223,6 +223,7 @@ return [
             'profile_updated'                  => 'Profile updated',
             'unexpected_error_when_saving'     => 'An unexpected error occurred trying to save your profile',
             'privacy_settings_updated'         => 'Privacy settings updated',
+            'notification_preferences_updated' => 'Notification preferences updated',
             'creator_profile_updated'          => 'Creator profile updated',
             'password_changed'                 => 'Password changed',
             'new_password_equals_old_password' => 'New password equals the old password',

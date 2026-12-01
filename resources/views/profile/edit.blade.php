@@ -4,6 +4,7 @@ use App\Models\CharacterClass;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\DungeonRoute\DungeonRouteCollection;
 use App\Models\GameServerRegion;
+use App\Models\Notification\Enums\NotificationChannel;
 use App\Models\User;
 use Illuminate\Support\Collection;
 
@@ -18,6 +19,9 @@ use Illuminate\Support\Collection;
  * @var array<int, int>                   $pinnedDungeonRouteCollectionIds
  * @var bool                              $apiTokensActive
  * @var bool                              $apiTokensTabVisible
+ * @var bool                              $notificationsActive
+ * @var array<string, array<string, bool>> $notificationPreferences
+ * @var array<int, NotificationChannel>   $availableNotificationChannels
  */
 
 $user      = Auth::getUser();
@@ -40,6 +44,10 @@ if ($creatorProfileActive) {
 
 if ($apiTokensTabVisible) {
     $menuItems[] = ['icon' => 'fa-plug', 'text' => __('view_profile.edit.api_tokens'), 'target' => '#api-tokens'];
+}
+
+if ($notificationsActive) {
+    $menuItems[] = ['icon' => 'fa-bell', 'text' => __('view_profile.edit.notifications'), 'target' => '#notifications'];
 }
 
 $menuItems[] = ['icon' => 'fa-user-secret', 'text' => __('view_profile.edit.privacy'), 'target' => '#privacy'];
@@ -112,6 +120,14 @@ $menuTitle = sprintf(__('view_profile.edit.menu_title'), $user->name);
                 'apiTokensActive' => $apiTokensActive,
                 'apiTokens' => $apiTokens,
                 'selectableApiTokenScopes' => $selectableApiTokenScopes,
+            ])
+        @endif
+
+        @if($notificationsActive)
+            @include('profile.edittabs.notifications', [
+                'user' => $user,
+                'notificationPreferences' => $notificationPreferences,
+                'availableNotificationChannels' => $availableNotificationChannels,
             ])
         @endif
 

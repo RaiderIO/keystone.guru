@@ -2,6 +2,7 @@
 
 namespace App\Service\Notification;
 
+use App\Models\Notification\Enums\NotificationChannel;
 use App\Models\Notification\Enums\NotificationType;
 use App\Models\Notification\NotificationMessage;
 use App\Models\User;
@@ -113,4 +114,25 @@ interface NotificationServiceInterface
      * Withdraws a notification: deletes it along with every delivery and read record of it.
      */
     public function retract(NotificationMessage $notificationMessage): void;
+
+    /**
+     * The user's effective preference for every type on every channel that type supports: what
+     * they stored, or the channel's default where they stored nothing.
+     *
+     * @return array<string, array<string, bool>> Keyed by type value, then channel value.
+     */
+    public function getPreferences(User $user): array;
+
+    /**
+     * Whether a channel is registered in this application, i.e. whether anything can go out on it yet.
+     */
+    public function isChannelAvailable(NotificationChannel $notificationChannel): bool;
+
+    /**
+     * Stores the master switch and the given per-type, per-channel choices. Cells left out are
+     * not touched, and cells for an unsupported or unavailable channel are ignored.
+     *
+     * @param array<string, array<string, bool>> $preferences Keyed by type value, then channel value.
+     */
+    public function updatePreferences(User $user, bool $notificationsEnabled, array $preferences): void;
 }
