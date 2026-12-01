@@ -32,6 +32,11 @@ class UserFormRequest extends FormRequest
                 'integer',
                 'between:1,5',
             ],
+            'kill_zone_path_walked' => [
+                'sometimes',
+                'required',
+                'boolean',
+            ],
         ];
     }
 }

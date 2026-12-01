@@ -1,9 +1,13 @@
 <?php
 
+use App\Features\WalkGraphKillZonePaths;
 use App\Models\User;
+use Laravel\Pennant\Feature;
 
 $mapFacadeStyleChecked            = User::getCurrentUserMapFacadeStyle() === User::MAP_FACADE_STYLE_FACADE;
 $killzonePathWeight               = User::getCurrentUserKillzonePathWeight();
+$showKillZonePathWalked           = $dungeonroute !== null && Feature::active(WalkGraphKillZonePaths::class);
+$killZonePathWalked               = User::getCurrentUserKillZonePathWalked();
 $mapZoomSpeed                     = $_COOKIE['map_zoom_speed'] ?? '50';
 $mapNumberStyleChecked            = ($_COOKIE['map_number_style'] ?? 'enemy_forces') === 'percentage';
 $mapHeatmapShowTooltips           = $_COOKIE['map_heatmap_show_tooltips'] ?? 1;
@@ -214,6 +218,25 @@ $mapEnemyDangerousBorder          = $_COOKIE['map_enemy_dangerous_border'] ?? 0;
             </div>
         </div>
     </div>
+
+    @if($showKillZonePathWalked)
+        <!-- Killzone path walked or straight -->
+        <div class="mb-3">
+            <div class="row g-0">
+                <div class="col pe-2">
+                    <div class="form-check">
+                        {{ html()->checkbox('map_settings_kill_zone_path_walked', $killZonePathWalked, 1)->id('map_settings_kill_zone_path_walked')->class('form-check-input') }}
+                        <label for="map_settings_kill_zone_path_walked" class="form-check-label">
+                            {{ __('view_common.forms.mapsettings.kill_zone_path_walked') }}
+                            <i class="fas fa-info-circle"
+                               data-bs-toggle="tooltip"
+                               title="{{ __('view_common.forms.mapsettings.kill_zone_path_walked_title') }}"></i>
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </div>
+    @endif
 
     @if($edit)
         <h4 class="mt-4">{{ __('view_common.forms.mapsettings.drawing') }}</h4>

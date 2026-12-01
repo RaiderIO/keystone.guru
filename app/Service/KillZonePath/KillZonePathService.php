@@ -12,6 +12,7 @@ use App\Models\DungeonFloorSwitchMarker;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\DungeonTransport;
 use App\Models\Faction;
+use App\Models\User;
 use App\Service\Coordinates\CoordinatesServiceInterface;
 use App\Service\PathFinding\PathFindingServiceInterface;
 use App\Service\WalkGraph\WalkGraphServiceInterface;
@@ -34,7 +35,7 @@ class KillZonePathService implements KillZonePathServiceInterface
     {
         [$nodes, $edges, $killZoneNodeIds] = $this->loadAndBuildGraph(
             $dungeonRoute,
-            Pennant::active(WalkGraphKillZonePaths::class),
+            Pennant::active(WalkGraphKillZonePaths::class) && User::getCurrentUserKillZonePathWalked(),
         );
 
         if (empty($killZoneNodeIds)) {

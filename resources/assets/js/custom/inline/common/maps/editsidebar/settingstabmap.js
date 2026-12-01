@@ -106,6 +106,31 @@ class SettingsTabMap extends SettingsTab {
                 });
             }
         });
+
+        // Killzone path walked or straight
+        $('#map_settings_kill_zone_path_walked').bind('change', function () {
+            let walked = $(this).is(':checked');
+
+            let user = getState().getUser();
+            if (user === null) {
+                getState().setKillZonePathWalked(walked);
+                return;
+            }
+
+            // The stored preference outranks the cookie, so the paths may only be fetched again once it is saved
+            $.ajax({
+                type: 'PUT',
+                url: `/ajax/user/${user.public_key}`,
+                dataType: 'json',
+                data: {
+                    kill_zone_path_walked: walked ? 1 : 0,
+                    _method: 'PATCH'
+                },
+                success: function () {
+                    getState().setKillZonePathWalked(walked);
+                }
+            });
+        });
     }
 
     _setSliderValueToDom(context) {

@@ -261,6 +261,8 @@ return [
             'kill_zone_path'                                => 'Pull path',
             'kill_zone_path_weight'                         => 'Pull path stroke width',
             'kill_zone_path_weight_title'                   => 'This controls the width of the line drawn between your pulls on the map. A higher value makes the line thicker.',
+            'kill_zone_path_walked'                         => 'Follow walking paths',
+            'kill_zone_path_walked_title'                   => 'When enabled, the line between your pulls follows the way players walk through the dungeon. Disable it to draw straight lines between your pulls instead.',
             'drawing'                                       => 'Drawing',
             'default_line_weight'                           => 'Default line weight',
             'default_line_weight_title'                     => 'This controls the default weight (width) of any lines you create on the map, such as paths and free drawn lines.',

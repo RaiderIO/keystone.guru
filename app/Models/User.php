@@ -61,6 +61,7 @@ use Override;
  * @property string      $timezone
  * @property string      $map_facade_style
  * @property int         $kill_zone_path_weight
+ * @property bool        $kill_zone_path_walked
  * @property string      $password
  * @property string      $raw_patreon_response_data
  * @property bool        $legal_agreed
@@ -167,6 +168,7 @@ class User extends Authenticatable implements LaratrustUser, OAuthenticatable
         'echo_color',
         'map_facade_style',
         'kill_zone_path_weight',
+        'kill_zone_path_walked',
         'password',
         'legal_agreed',
     ];
@@ -200,6 +202,7 @@ class User extends Authenticatable implements LaratrustUser, OAuthenticatable
         return [
             'hide_from_creator_directory'  => 'bool',
             'notifications_enabled'        => 'bool',
+            'kill_zone_path_walked'        => 'bool',
             'global_notifications_read_at' => 'datetime',
         ];
     }
@@ -576,6 +579,15 @@ class User extends Authenticatable implements LaratrustUser, OAuthenticatable
     public static function getCurrentUserKillzonePathWeight(): int
     {
         return Auth::user()?->kill_zone_path_weight ?? (int)($_COOKIE['kill_zone_path_weight'] ?? self::DEFAULT_KILL_ZONE_PATH_WEIGHT); // @phpstan-ignore nullsafe.neverNull
+    }
+
+    /**
+     * Whether the current user wants the line between pulls drawn along how players walk, rather than straight.
+     */
+    public static function getCurrentUserKillZonePathWalked(): bool
+    {
+        return Auth::user()?->kill_zone_path_walked ?? // @phpstan-ignore nullsafe.neverNull
+            ($_COOKIE['kill_zone_path_walked'] ?? '1') !== '0';
     }
 
     public static function forceMapFacadeStyle(?string $mapFacadeStyle): void
