@@ -20,8 +20,8 @@ final class MetricServiceTest extends PublicTestCase
     /**
      * Scenario: Given a bunch of metrics - they should be grouped up properly before inserting them into the database.
      *
-     * @param array<int, array<string, mixed>> $pendingMetrics
-     * @param array<int, array<string, mixed>> $expectedResult
+     * @param array<int, array{model_id: int, model_class: string, category: string, tag: string, value: int, created_at: string, updated_at: string}> $pendingMetrics
+     * @param array<int, array<string, mixed>>                                                                                                      $expectedResult
      */
     #[Test]
     #[DataProvider('groupMetrics_GivenGroupableMetrics_ShouldReturnGroupedMetrics_Provider')]

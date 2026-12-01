@@ -28,6 +28,7 @@ final class LegacyMDTCodecTest extends TestCase
     {
         // Arrange
         $string = file_get_contents(base_path('tests/Feature/App/Service/MDT/Fixtures/mdt_import_v507_mistsoftirnescithe.txt'));
+        $this->assertIsString($string);
 
         // Act
         $decoded = $this->codec->decode($string);

@@ -225,6 +225,7 @@ final class CombatLogFormatResolutionTest extends PublicTestCase
         // Act & Assert
         Assert::assertGreaterThanOrEqual(18, count($builderClassNames));
         foreach ($builderClassNames as $builderClassName) {
+            /** @var array<string, array<int, class-string>> $classNamesByFirstCombatLogVersion */
             $classNamesByFirstCombatLogVersion = $builderClassName::getClassNamesByFirstCombatLogVersion();
 
             foreach (CombatLogLineage::cases() as $lineage) {
@@ -292,9 +293,9 @@ final class CombatLogFormatResolutionTest extends PublicTestCase
     private static function getBuilderClassNames(): array
     {
         $builderClassNames = [];
-        foreach (glob(app_path('Logic/CombatLog/{CombatEvents,CombatEvents/Suffixes,SpecialEvents}/*/*Builder.php'), GLOB_BRACE) as $filePath) {
+        foreach (glob(app_path('Logic/CombatLog/{CombatEvents,CombatEvents/Suffixes,SpecialEvents}/*/*Builder.php'), GLOB_BRACE) ?: [] as $filePath) {
             $className = sprintf('App\\%s', str_replace(['/', '.php'], ['\\', ''], substr($filePath, strlen(app_path()) + 1)));
-            if (in_array(ResolvesCombatLogFormat::class, class_uses($className), true)) {
+            if (class_exists($className) && in_array(ResolvesCombatLogFormat::class, class_uses($className) ?: [], true)) {
                 $builderClassNames[] = $className;
             }
         }

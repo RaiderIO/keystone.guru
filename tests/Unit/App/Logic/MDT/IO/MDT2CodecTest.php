@@ -241,7 +241,7 @@ final class MDT2CodecTest extends TestCase
     {
         // Arrange - hand-built CBOR: {h'objects': [h'a', h'b']} - arrays must decode to 0-based lists,
         // exactly like json_decode does for the legacy path's JSON arrays
-        $cbor = hex2bin('a1476f626a656374738241614162');
+        $cbor = self::hexToBytes('a1476f626a656374738241614162');
 
         // Act
         $decoded = $this->codec->decode($this->buildMdt2String($cbor));
@@ -255,7 +255,7 @@ final class MDT2CodecTest extends TestCase
     {
         // Arrange - hand-built CBOR: {h'd': {1: 10, 7: 20}} - sparse tables keep their 1-based keys,
         // exactly like json_decode does for the legacy path's JSON objects
-        $cbor = hex2bin('a14164a2010a0714');
+        $cbor = self::hexToBytes('a14164a2010a0714');
 
         // Act
         $decoded = $this->codec->decode($this->buildMdt2String($cbor));
@@ -268,7 +268,7 @@ final class MDT2CodecTest extends TestCase
     public function decode_givenTextStringItems_treatsThemAsStrings(): void
     {
         // Arrange - hand-built CBOR with text strings (major type 3): {"key": "value"}
-        $cbor = hex2bin('a1636b65796576616c7565');
+        $cbor = self::hexToBytes('a1636b65796576616c7565');
 
         // Act
         $decoded = $this->codec->decode($this->buildMdt2String($cbor));
@@ -281,7 +281,7 @@ final class MDT2CodecTest extends TestCase
     public function decode_givenDuplicateMapKeys_lastValueWins(): void
     {
         // Arrange - hand-built CBOR: {h'a': 1, h'a': 2} - documents cbor-php's silent last-wins behavior
-        $cbor = hex2bin('a2416101416102');
+        $cbor = self::hexToBytes('a2416101416102');
 
         // Act
         $decoded = $this->codec->decode($this->buildMdt2String($cbor));
@@ -294,7 +294,7 @@ final class MDT2CodecTest extends TestCase
     public function decode_givenDuplicateIntegerMapKeysInNestedMap_lastValueWins(): void
     {
         // Arrange - hand-built CBOR: {h'a': {1: h'x', 2: h'y', 1: h'z'}}
-        $cbor = hex2bin('a14161a301417802417901417a');
+        $cbor = self::hexToBytes('a14161a301417802417901417a');
 
         // Act
         $decoded = $this->codec->decode($this->buildMdt2String($cbor));
@@ -307,7 +307,7 @@ final class MDT2CodecTest extends TestCase
     public function decode_givenDuplicateMapKeysInterleavedWithTextStringKey_lastValueWins(): void
     {
         // Arrange - hand-built CBOR: {h'a': 1, "a": 2, h'a': 3} - byte and text string "a" fold onto one PHP key
-        $cbor = hex2bin('a3416101616102416103');
+        $cbor = self::hexToBytes('a3416101616102416103');
 
         // Act
         $decoded = $this->codec->decode($this->buildMdt2String($cbor));
@@ -320,7 +320,7 @@ final class MDT2CodecTest extends TestCase
     public function decode_givenIntegerAndByteStringKeyForSameNumber_lastValueWins(): void
     {
         // Arrange - hand-built CBOR: {1: h'x', h'b': h'y', h'1': h'z', 1: h'w'}
-        $cbor = hex2bin('a4014178416241794131417a014177');
+        $cbor = self::hexToBytes('a4014178416241794131417a014177');
 
         // Act
         $decoded = $this->codec->decode($this->buildMdt2String($cbor));
@@ -333,7 +333,7 @@ final class MDT2CodecTest extends TestCase
     public function decode_givenCborTag_throwsMDT2DecodeException(): void
     {
         // Arrange - hand-built CBOR: {h'a': 0("2026-01-01")} - tag 0 (datetime), which the WoW client rejects too
-        $cbor = hex2bin('a14161c06a323032362d30312d3031');
+        $cbor = self::hexToBytes('a14161c06a323032362d30312d3031');
 
         // Assert
         $this->expectException(MDT2DecodeException::class);
@@ -347,7 +347,7 @@ final class MDT2CodecTest extends TestCase
     public function decode_givenIndefiniteLengthMap_throwsMDT2DecodeException(): void
     {
         // Arrange - hand-built CBOR: {_ h'a': 1} (indefinite-length map, BF...FF)
-        $cbor = hex2bin('bf416101ff');
+        $cbor = self::hexToBytes('bf416101ff');
 
         // Assert
         $this->expectException(MDT2DecodeException::class);
@@ -404,7 +404,7 @@ final class MDT2CodecTest extends TestCase
     public function decode_givenTrailingBytes_throwsMDT2DecodeException(): void
     {
         // Arrange - an empty map followed by a stray byte
-        $cbor = hex2bin('a001');
+        $cbor = self::hexToBytes('a001');
 
         // Assert
         $this->expectException(MDT2DecodeException::class);
@@ -418,7 +418,7 @@ final class MDT2CodecTest extends TestCase
     public function decode_givenUint64BeyondPhpIntRange_throwsMDT2DecodeException(): void
     {
         // Arrange - {h'a': 2^64-1}; a bare (int) cast would silently saturate to PHP_INT_MAX
-        $cbor = hex2bin('a141611bffffffffffffffff');
+        $cbor = self::hexToBytes('a141611bffffffffffffffff');
 
         // Assert
         $this->expectException(MDT2DecodeException::class);
@@ -432,7 +432,7 @@ final class MDT2CodecTest extends TestCase
     public function decode_givenNonMapRoot_throwsMDT2DecodeException(): void
     {
         // Arrange - hand-built CBOR: bare uint 42
-        $cbor = hex2bin('182a');
+        $cbor = self::hexToBytes('182a');
 
         // Assert
         $this->expectException(MDT2DecodeException::class);
@@ -447,7 +447,7 @@ final class MDT2CodecTest extends TestCase
     {
         // Arrange - a validly-padded MDT2 string with a handful of stray bytes appended, as seen
         // in production (clipboard interference between export and paste, outside our control)
-        $cbor   = hex2bin('a1476f626a656374738241614162');
+        $cbor   = self::hexToBytes('a1476f626a656374738241614162');
         $string = $this->buildMdt2String($cbor) . 'w==';
 
         // Act
@@ -464,7 +464,7 @@ final class MDT2CodecTest extends TestCase
         // realign it into valid-but-different Base64: decode only succeeds once every garbage byte
         // is gone, regardless of this fixture's own padding. Exactly MAX_TRAILING_GARBAGE_BYTES
         // garbage bytes, pinning the retry loop's inclusive upper edge.
-        $cbor   = hex2bin('a1476f626a656374738241614162');
+        $cbor   = self::hexToBytes('a1476f626a656374738241614162');
         $string = $this->buildMdt2String($cbor) . str_repeat('!', 8);
 
         // Act
@@ -478,7 +478,7 @@ final class MDT2CodecTest extends TestCase
     public function decode_givenTrailingGarbageOneByteOverCap_throwsMDT2DecodeException(): void
     {
         // Arrange - one byte more than MAX_TRAILING_GARBAGE_BYTES tolerates
-        $cbor   = hex2bin('a1476f626a656374738241614162');
+        $cbor   = self::hexToBytes('a1476f626a656374738241614162');
         $string = $this->buildMdt2String($cbor) . str_repeat('!', 9);
 
         // Assert
@@ -493,7 +493,7 @@ final class MDT2CodecTest extends TestCase
     {
         // Arrange - the same export string pasted twice back-to-back with no separator, as seen in
         // production (e.g. a doubled Ctrl+V)
-        $cbor   = hex2bin('a1476f626a656374738241614162');
+        $cbor   = self::hexToBytes('a1476f626a656374738241614162');
         $export = $this->buildMdt2String($cbor);
         $string = $export . $export;
 
@@ -509,9 +509,9 @@ final class MDT2CodecTest extends TestCase
     {
         // Arrange - two exports pasted together with unrelated text in between, as seen in
         // production (a multi-route note copied instead of a single export)
-        $cbor   = hex2bin('a1476f626a656374738241614162');
+        $cbor   = self::hexToBytes('a1476f626a656374738241614162');
         $first  = $this->buildMdt2String($cbor);
-        $second = $this->buildMdt2String(hex2bin('a141614101'));
+        $second = $this->buildMdt2String(self::hexToBytes('a141614101'));
         $string = $first . "\r\n\r\n洞穴\r\n\r\n" . $second;
 
         // Act
@@ -529,9 +529,9 @@ final class MDT2CodecTest extends TestCase
         // comfortably exceed MAX_TRAILING_GARBAGE_BYTES on their own - only the punctuation is
         // outside the Base64 alphabet, so the fix must cut there rather than rely on trimming a
         // small fixed number of trailing bytes
-        $cbor   = hex2bin('a1476f626a656374738241614162');
+        $cbor   = self::hexToBytes('a1476f626a656374738241614162');
         $first  = $this->buildMdt2String($cbor);
-        $second = $this->buildMdt2String(hex2bin('a141614101'));
+        $second = $this->buildMdt2String(self::hexToBytes('a141614101'));
         $string = $first . 'Route: The Azure Vault, week 3' . $second;
 
         // Act
@@ -546,7 +546,7 @@ final class MDT2CodecTest extends TestCase
     {
         // Arrange - recovery only ever tries the first export; a valid second export does not mask
         // a genuinely corrupt first one
-        $cbor   = hex2bin('a1476f626a656374738241614162');
+        $cbor   = self::hexToBytes('a1476f626a656374738241614162');
         $string = '!~MDT2~%%%not-base64%%%' . $this->buildMdt2String($cbor);
 
         // Assert
@@ -577,7 +577,7 @@ final class MDT2CodecTest extends TestCase
             'no prefix'       => ['!fBcBcAWnPXhz', 'does not start with'],
             'invalid base64'  => ['!~MDT2~%%%not-base64%%%', 'Unable to decode Base64'],
             'invalid deflate' => [sprintf('!~MDT2~%s', base64_encode('this is not a deflate stream')), 'Unable to inflate'],
-            'truncated cbor'  => [sprintf('!~MDT2~%s', base64_encode(gzdeflate("\xA5\x41\x61", 9))), 'Truncated CBOR payload'],
+            'truncated cbor'  => [sprintf('!~MDT2~%s', base64_encode(self::deflate("\xA5\x41\x61"))), 'Truncated CBOR payload'],
         ];
     }
 
@@ -586,7 +586,10 @@ final class MDT2CodecTest extends TestCase
      */
     private function rawCbor(string $encoded): string
     {
-        return gzinflate(base64_decode(substr($encoded, strlen(MDT2Codec::PREFIX))));
+        $cbor = gzinflate(base64_decode(substr($encoded, strlen(MDT2Codec::PREFIX))));
+        $this->assertIsString($cbor);
+
+        return $cbor;
     }
 
     /**
@@ -594,6 +597,22 @@ final class MDT2CodecTest extends TestCase
      */
     private function buildMdt2String(string $cbor): string
     {
-        return sprintf('%s%s', MDT2Codec::PREFIX, base64_encode(gzdeflate($cbor, 9)));
+        return sprintf('%s%s', MDT2Codec::PREFIX, base64_encode(self::deflate($cbor)));
+    }
+
+    private static function hexToBytes(string $hex): string
+    {
+        $bytes = hex2bin($hex);
+        self::assertIsString($bytes);
+
+        return $bytes;
+    }
+
+    private static function deflate(string $data): string
+    {
+        $deflated = gzdeflate($data, 9);
+        self::assertIsString($deflated);
+
+        return $deflated;
     }
 }

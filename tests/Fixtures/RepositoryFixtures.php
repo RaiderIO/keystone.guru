@@ -95,7 +95,7 @@ use Tests\TestCases\PublicTestCase;
 class RepositoryFixtures
 {
     /**
-     * @param array<int, string> $methodsToMock
+     * @param list<non-empty-string> $methodsToMock
      */
     public static function getAffixGroupBaseRepositoryMock(
         PublicTestCase $testCase,
@@ -111,7 +111,7 @@ class RepositoryFixtures
     }
 
     /**
-     * @param array<int, string> $methodsToMock
+     * @param list<non-empty-string> $methodsToMock
      */
     public static function getAffixGroupCouplingRepositoryMock(
         PublicTestCase $testCase,
@@ -128,7 +128,7 @@ class RepositoryFixtures
 
     // Add similar methods for all other repositories
     /**
-     * @param array<int, string> $methodsToMock
+     * @param list<non-empty-string> $methodsToMock
      */
     public static function getAffixGroupEaseTierPullRepositoryMock(
         PublicTestCase $testCase,
@@ -144,7 +144,7 @@ class RepositoryFixtures
     }
 
     /**
-     * @param array<int, string> $methodsToMock
+     * @param list<non-empty-string> $methodsToMock
      */
     public static function getAffixGroupEaseTierRepositoryMock(
         PublicTestCase $testCase,
@@ -160,7 +160,7 @@ class RepositoryFixtures
     }
 
     /**
-     * @param array<int, string> $methodsToMock
+     * @param list<non-empty-string> $methodsToMock
      */
     public static function getAffixGroupRepositoryMock(
         PublicTestCase $testCase,
@@ -176,7 +176,7 @@ class RepositoryFixtures
     }
 
     /**
-     * @param array<int, string> $methodsToMock
+     * @param list<non-empty-string> $methodsToMock
      */
     public static function getChallengeModeRunDataRepositoryMock(
         PublicTestCase $testCase,
@@ -192,7 +192,7 @@ class RepositoryFixtures
     }
 
     /**
-     * @param array<int, string> $methodsToMock
+     * @param list<non-empty-string> $methodsToMock
      */
     public static function getChallengeModeRunRepositoryMock(
         PublicTestCase $testCase,
@@ -208,7 +208,7 @@ class RepositoryFixtures
     }
 
     /**
-     * @param array<int, string> $methodsToMock
+     * @param list<non-empty-string> $methodsToMock
      */
     public static function getCombatLogEventRepositoryMock(
         PublicTestCase $testCase,
@@ -224,7 +224,7 @@ class RepositoryFixtures
     }
 
     /**
-     * @param array<int, string> $methodsToMock
+     * @param list<non-empty-string> $methodsToMock
      */
     public static function getDungeonRouteAffixGroupRepositoryMock(
         PublicTestCase $testCase,
@@ -240,7 +240,7 @@ class RepositoryFixtures
     }
 
     /**
-     * @param array<int, string> $methodsToMock
+     * @param list<non-empty-string> $methodsToMock
      */
     public static function getDungeonRouteAttributeRepositoryMock(
         PublicTestCase $testCase,
@@ -256,7 +256,7 @@ class RepositoryFixtures
     }
 
     /**
-     * @param array<int, string> $methodsToMock
+     * @param list<non-empty-string> $methodsToMock
      */
     public static function getDungeonRouteEnemyRaidMarkerRepositoryMock(
         PublicTestCase $testCase,
@@ -272,7 +272,7 @@ class RepositoryFixtures
     }
 
     /**
-     * @param array<int, string> $methodsToMock
+     * @param list<non-empty-string> $methodsToMock
      */
     public static function getDungeonRouteFavoriteRepositoryMock(
         PublicTestCase $testCase,
@@ -288,7 +288,7 @@ class RepositoryFixtures
     }
 
     /**
-     * @param array<int, string> $methodsToMock
+     * @param list<non-empty-string> $methodsToMock
      */
     public static function getDungeonRoutePlayerClassRepositoryMock(
         PublicTestCase $testCase,
@@ -304,7 +304,7 @@ class RepositoryFixtures
     }
 
     /**
-     * @param array<int, string> $methodsToMock
+     * @param list<non-empty-string> $methodsToMock
      */
     public static function getDungeonRoutePlayerRaceRepositoryMock(
         PublicTestCase $testCase,
@@ -320,7 +320,7 @@ class RepositoryFixtures
     }
 
     /**
-     * @param array<int, string> $methodsToMock
+     * @param list<non-empty-string> $methodsToMock
      */
     public static function getDungeonRoutePlayerSpecializationRepositoryMock(
         PublicTestCase $testCase,
@@ -336,7 +336,7 @@ class RepositoryFixtures
     }
 
     /**
-     * @param array<int, string> $methodsToMock
+     * @param list<non-empty-string> $methodsToMock
      */
     public static function getDungeonRouteRatingRepositoryMock(
         PublicTestCase $testCase,
@@ -352,7 +352,7 @@ class RepositoryFixtures
     }
 
     /**
-     * @param array<int, string> $methodsToMock
+     * @param list<non-empty-string> $methodsToMock
      */
     public static function getDungeonRouteRepositoryMock(
         PublicTestCase $testCase,
@@ -368,7 +368,7 @@ class RepositoryFixtures
     }
 
     /**
-     * @param array<int, string> $methodsToMock
+     * @param list<non-empty-string> $methodsToMock
      */
     public static function getDungeonRouteThumbnailJobRepositoryMock(
         PublicTestCase $testCase,
@@ -384,7 +384,7 @@ class RepositoryFixtures
     }
 
     /**
-     * @param array<int, string> $methodsToMock
+     * @param list<non-empty-string> $methodsToMock
      */
     public static function getLiveSessionOverpulledEnemyRepositoryMock(
         PublicTestCase $testCase,
@@ -400,7 +400,7 @@ class RepositoryFixtures
     }
 
     /**
-     * @param array<int, string> $methodsToMock
+     * @param list<non-empty-string> $methodsToMock
      */
     public static function getFloorCouplingRepositoryMock(
         PublicTestCase $testCase,
@@ -416,7 +416,7 @@ class RepositoryFixtures
     }
 
     /**
-     * @param array<int, string> $methodsToMock
+     * @param list<non-empty-string> $methodsToMock
      */
     public static function getFloorRepositoryMock(
         PublicTestCase $testCase,
@@ -432,7 +432,7 @@ class RepositoryFixtures
     }
 
     /**
-     * @param array<int, string> $methodsToMock
+     * @param list<non-empty-string> $methodsToMock
      */
     public static function getFloorUnionAreaRepositoryMock(
         PublicTestCase $testCase,
@@ -448,7 +448,7 @@ class RepositoryFixtures
     }
 
     /**
-     * @param array<int, string> $methodsToMock
+     * @param list<non-empty-string> $methodsToMock
      */
     public static function getFloorUnionRepositoryMock(
         PublicTestCase $testCase,
@@ -464,7 +464,7 @@ class RepositoryFixtures
     }
 
     /**
-     * @param array<int, string> $methodsToMock
+     * @param list<non-empty-string> $methodsToMock
      */
     public static function getGameVersionRepositoryMock(
         PublicTestCase $testCase,
@@ -480,7 +480,7 @@ class RepositoryFixtures
     }
 
     /**
-     * @param array<int, string> $methodsToMock
+     * @param list<non-empty-string> $methodsToMock
      */
     public static function getKillZoneEnemyRepositoryMock(
         PublicTestCase $testCase,
@@ -496,7 +496,7 @@ class RepositoryFixtures
     }
 
     /**
-     * @param array<int, string> $methodsToMock
+     * @param list<non-empty-string> $methodsToMock
      */
     public static function getKillZoneRepositoryMock(
         PublicTestCase $testCase,
@@ -512,7 +512,7 @@ class RepositoryFixtures
     }
 
     /**
-     * @param array<int, string> $methodsToMock
+     * @param list<non-empty-string> $methodsToMock
      */
     public static function getKillZoneSpellRepositoryMock(
         PublicTestCase $testCase,
@@ -528,7 +528,7 @@ class RepositoryFixtures
     }
 
     /**
-     * @param array<int, string> $methodsToMock
+     * @param list<non-empty-string> $methodsToMock
      */
     public static function getPermissionRepositoryMock(
         PublicTestCase $testCase,
@@ -544,7 +544,7 @@ class RepositoryFixtures
     }
 
     /**
-     * @param array<int, string> $methodsToMock
+     * @param list<non-empty-string> $methodsToMock
      */
     public static function getRoleRepositoryMock(
         PublicTestCase $testCase,
@@ -560,7 +560,7 @@ class RepositoryFixtures
     }
 
     /**
-     * @param array<int, string> $methodsToMock
+     * @param list<non-empty-string> $methodsToMock
      */
     public static function getTeamRepositoryMock(
         PublicTestCase $testCase,
@@ -576,7 +576,7 @@ class RepositoryFixtures
     }
 
     /**
-     * @param array<int, string> $methodsToMock
+     * @param list<non-empty-string> $methodsToMock
      */
     public static function getMappingChangeLogRepositoryMock(
         PublicTestCase $testCase,
@@ -592,7 +592,7 @@ class RepositoryFixtures
     }
 
     /**
-     * @param array<int, string> $methodsToMock
+     * @param list<non-empty-string> $methodsToMock
      */
     public static function getMappingCommitLogRepositoryMock(
         PublicTestCase $testCase,
@@ -608,7 +608,7 @@ class RepositoryFixtures
     }
 
     /**
-     * @param array<int, string> $methodsToMock
+     * @param list<non-empty-string> $methodsToMock
      */
     public static function getMappingVersionRepositoryMock(
         PublicTestCase $testCase,
@@ -624,7 +624,7 @@ class RepositoryFixtures
     }
 
     /**
-     * @param array<int, string> $methodsToMock
+     * @param list<non-empty-string> $methodsToMock
      */
     public static function getMetricAggregationRepositoryMock(
         PublicTestCase $testCase,
@@ -640,7 +640,7 @@ class RepositoryFixtures
     }
 
     /**
-     * @param array<int, string> $methodsToMock
+     * @param list<non-empty-string> $methodsToMock
      */
     public static function getMetricRepositoryMock(
         PublicTestCase $testCase,
@@ -656,7 +656,7 @@ class RepositoryFixtures
     }
 
     /**
-     * @param array<int, string> $methodsToMock
+     * @param list<non-empty-string> $methodsToMock
      */
     public static function getNpcEnemyForcesRepositoryMock(
         PublicTestCase $testCase,
@@ -672,7 +672,7 @@ class RepositoryFixtures
     }
 
     /**
-     * @param array<int, string> $methodsToMock
+     * @param list<non-empty-string> $methodsToMock
      */
     public static function getOpensearchModelRepositoryMock(
         PublicTestCase $testCase,
@@ -688,7 +688,7 @@ class RepositoryFixtures
     }
 
     /**
-     * @param array<int, string> $methodsToMock
+     * @param list<non-empty-string> $methodsToMock
      */
     public static function getPatreonAdFreeGiveawayRepositoryMock(
         PublicTestCase $testCase,
@@ -704,7 +704,7 @@ class RepositoryFixtures
     }
 
     /**
-     * @param array<int, string> $methodsToMock
+     * @param list<non-empty-string> $methodsToMock
      */
     public static function getPatreonBenefitRepositoryMock(
         PublicTestCase $testCase,
@@ -720,7 +720,7 @@ class RepositoryFixtures
     }
 
     /**
-     * @param array<int, string> $methodsToMock
+     * @param list<non-empty-string> $methodsToMock
      */
     public static function getPatreonUserBenefitRepositoryMock(
         PublicTestCase $testCase,
@@ -736,7 +736,7 @@ class RepositoryFixtures
     }
 
     /**
-     * @param array<int, string> $methodsToMock
+     * @param list<non-empty-string> $methodsToMock
      */
     public static function getPatreonUserLinkRepositoryMock(
         PublicTestCase $testCase,
@@ -752,7 +752,7 @@ class RepositoryFixtures
     }
 
     /**
-     * @param array<int, string> $methodsToMock
+     * @param list<non-empty-string> $methodsToMock
      */
     public static function getSimulationCraftRaidEventsOptionsRepositoryMock(
         PublicTestCase $testCase,
@@ -768,7 +768,7 @@ class RepositoryFixtures
     }
 
     /**
-     * @param array<int, string> $methodsToMock
+     * @param list<non-empty-string> $methodsToMock
      */
     public static function getDungeonSpeedrunRequiredNpcNpcRepositoryMock(
         PublicTestCase $testCase,
@@ -784,7 +784,7 @@ class RepositoryFixtures
     }
 
     /**
-     * @param array<int, string> $methodsToMock
+     * @param list<non-empty-string> $methodsToMock
      */
     public static function getDungeonSpeedrunRequiredNpcRepositoryMock(
         PublicTestCase $testCase,
@@ -800,7 +800,7 @@ class RepositoryFixtures
     }
 
     /**
-     * @param array<int, string> $methodsToMock
+     * @param list<non-empty-string> $methodsToMock
      */
     public static function getTagCategoryRepositoryMock(
         PublicTestCase $testCase,
@@ -816,7 +816,7 @@ class RepositoryFixtures
     }
 
     /**
-     * @param array<int, string> $methodsToMock
+     * @param list<non-empty-string> $methodsToMock
      */
     public static function getTagRepositoryMock(
         PublicTestCase $testCase,
@@ -832,7 +832,7 @@ class RepositoryFixtures
     }
 
     /**
-     * @param array<int, string> $methodsToMock
+     * @param list<non-empty-string> $methodsToMock
      */
     public static function getAffixRepositoryMock(
         PublicTestCase $testCase,
@@ -848,7 +848,7 @@ class RepositoryFixtures
     }
 
     /**
-     * @param array<int, string> $methodsToMock
+     * @param list<non-empty-string> $methodsToMock
      */
     public static function getBrushlineRepositoryMock(
         PublicTestCase $testCase,
@@ -864,7 +864,7 @@ class RepositoryFixtures
     }
 
     /**
-     * @param array<int, string> $methodsToMock
+     * @param list<non-empty-string> $methodsToMock
      */
     public static function getCharacterClassRepositoryMock(
         PublicTestCase $testCase,
@@ -880,7 +880,7 @@ class RepositoryFixtures
     }
 
     /**
-     * @param array<int, string> $methodsToMock
+     * @param list<non-empty-string> $methodsToMock
      */
     public static function getCharacterRaceRepositoryMock(
         PublicTestCase $testCase,
@@ -896,7 +896,7 @@ class RepositoryFixtures
     }
 
     /**
-     * @param array<int, string> $methodsToMock
+     * @param list<non-empty-string> $methodsToMock
      */
     public static function getNpcRepositoryMock(
         PublicTestCase $testCase,
@@ -912,7 +912,7 @@ class RepositoryFixtures
     }
 
     /**
-     * @param array<int, string> $methodsToMock
+     * @param list<non-empty-string> $methodsToMock
      */
     public static function getDungeonRepositoryMock(
         PublicTestCase $testCase,
@@ -928,7 +928,7 @@ class RepositoryFixtures
     }
 
     /**
-     * @param array<int, string> $methodsToMock
+     * @param list<non-empty-string> $methodsToMock
      */
     public static function getEnemyRepositoryMock(
         PublicTestCase $testCase,
@@ -944,7 +944,7 @@ class RepositoryFixtures
     }
 
     /**
-     * @param array<int, string> $methodsToMock
+     * @param list<non-empty-string> $methodsToMock
      */
     public static function getMapIconRepositoryMock(
         PublicTestCase $testCase,
@@ -960,7 +960,7 @@ class RepositoryFixtures
     }
 
     /**
-     * @param array<int, string> $methodsToMock
+     * @param list<non-empty-string> $methodsToMock
      */
     public static function getMapIconTypeRepositoryMock(
         PublicTestCase $testCase,
@@ -976,7 +976,7 @@ class RepositoryFixtures
     }
 
     /**
-     * @param array<int, string> $methodsToMock
+     * @param list<non-empty-string> $methodsToMock
      */
     public static function getPathRepositoryMock(
         PublicTestCase $testCase,
@@ -992,7 +992,7 @@ class RepositoryFixtures
     }
 
     /**
-     * @param array<int, string> $methodsToMock
+     * @param list<non-empty-string> $methodsToMock
      */
     public static function getPublishedStateRepositoryMock(
         PublicTestCase $testCase,
@@ -1008,7 +1008,7 @@ class RepositoryFixtures
     }
 
     /**
-     * @param array<int, string> $methodsToMock
+     * @param list<non-empty-string> $methodsToMock
      */
     public static function getRaidMarkerRepositoryMock(
         PublicTestCase $testCase,
@@ -1024,7 +1024,7 @@ class RepositoryFixtures
     }
 
     /**
-     * @param array<int, string> $methodsToMock
+     * @param list<non-empty-string> $methodsToMock
      */
     public static function getSpellRepositoryMock(
         PublicTestCase $testCase,
@@ -1040,7 +1040,7 @@ class RepositoryFixtures
     }
 
     /**
-     * @param array<int, string> $methodsToMock
+     * @param list<non-empty-string> $methodsToMock
      */
     public static function getCharacterClassSpecializationRepositoryMock(
         PublicTestCase $testCase,
@@ -1056,7 +1056,7 @@ class RepositoryFixtures
     }
 
     /**
-     * @param array<int, string> $methodsToMock
+     * @param list<non-empty-string> $methodsToMock
      */
     public static function getCharacterRaceClassCouplingRepositoryMock(
         PublicTestCase $testCase,
@@ -1072,7 +1072,7 @@ class RepositoryFixtures
     }
 
     /**
-     * @param array<int, string> $methodsToMock
+     * @param list<non-empty-string> $methodsToMock
      */
     public static function getDungeonFloorSwitchMarkerRepositoryMock(
         PublicTestCase $testCase,
@@ -1088,7 +1088,7 @@ class RepositoryFixtures
     }
 
     /**
-     * @param array<int, string> $methodsToMock
+     * @param list<non-empty-string> $methodsToMock
      */
     public static function getEnemyPackRepositoryMock(
         PublicTestCase $testCase,
@@ -1104,7 +1104,7 @@ class RepositoryFixtures
     }
 
     /**
-     * @param array<int, string> $methodsToMock
+     * @param list<non-empty-string> $methodsToMock
      */
     public static function getEnemyPatrolRepositoryMock(
         PublicTestCase $testCase,
@@ -1120,7 +1120,7 @@ class RepositoryFixtures
     }
 
     /**
-     * @param array<int, string> $methodsToMock
+     * @param list<non-empty-string> $methodsToMock
      */
     public static function getExpansionRepositoryMock(
         PublicTestCase $testCase,
@@ -1136,7 +1136,7 @@ class RepositoryFixtures
     }
 
     /**
-     * @param array<int, string> $methodsToMock
+     * @param list<non-empty-string> $methodsToMock
      */
     public static function getFactionRepositoryMock(
         PublicTestCase $testCase,
@@ -1152,7 +1152,7 @@ class RepositoryFixtures
     }
 
     /**
-     * @param array<int, string> $methodsToMock
+     * @param list<non-empty-string> $methodsToMock
      */
     public static function getFileRepositoryMock(
         PublicTestCase $testCase,
@@ -1168,7 +1168,7 @@ class RepositoryFixtures
     }
 
     /**
-     * @param array<int, string> $methodsToMock
+     * @param list<non-empty-string> $methodsToMock
      */
     public static function getGameIconRepositoryMock(
         PublicTestCase $testCase,
@@ -1184,7 +1184,7 @@ class RepositoryFixtures
     }
 
     /**
-     * @param array<int, string> $methodsToMock
+     * @param list<non-empty-string> $methodsToMock
      */
     public static function getGameServerRegionRepositoryMock(
         PublicTestCase $testCase,
@@ -1200,7 +1200,7 @@ class RepositoryFixtures
     }
 
     /**
-     * @param array<int, string> $methodsToMock
+     * @param list<non-empty-string> $methodsToMock
      */
     public static function getLiveSessionRepositoryMock(
         PublicTestCase $testCase,
@@ -1216,7 +1216,7 @@ class RepositoryFixtures
     }
 
     /**
-     * @param array<int, string> $methodsToMock
+     * @param list<non-empty-string> $methodsToMock
      */
     public static function getMapObjectToAwakenedObeliskLinkRepositoryMock(
         PublicTestCase $testCase,
@@ -1232,7 +1232,7 @@ class RepositoryFixtures
     }
 
     /**
-     * @param array<int, string> $methodsToMock
+     * @param list<non-empty-string> $methodsToMock
      */
     public static function getMDTImportRepositoryMock(
         PublicTestCase $testCase,
@@ -1248,7 +1248,7 @@ class RepositoryFixtures
     }
 
     /**
-     * @param array<int, string> $methodsToMock
+     * @param list<non-empty-string> $methodsToMock
      */
     public static function getMountableAreaRepositoryMock(
         PublicTestCase $testCase,
@@ -1264,7 +1264,7 @@ class RepositoryFixtures
     }
 
     /**
-     * @param array<int, string> $methodsToMock
+     * @param list<non-empty-string> $methodsToMock
      */
     public static function getNpcBolsteringWhitelistRepositoryMock(
         PublicTestCase $testCase,
@@ -1280,7 +1280,7 @@ class RepositoryFixtures
     }
 
     /**
-     * @param array<int, string> $methodsToMock
+     * @param list<non-empty-string> $methodsToMock
      */
     public static function getNpcClassificationRepositoryMock(
         PublicTestCase $testCase,
@@ -1296,7 +1296,7 @@ class RepositoryFixtures
     }
 
     /**
-     * @param array<int, string> $methodsToMock
+     * @param list<non-empty-string> $methodsToMock
      */
     public static function getNpcClassRepositoryMock(
         PublicTestCase $testCase,
@@ -1312,7 +1312,7 @@ class RepositoryFixtures
     }
 
     /**
-     * @param array<int, string> $methodsToMock
+     * @param list<non-empty-string> $methodsToMock
      */
     public static function getNpcSpellRepositoryMock(
         PublicTestCase $testCase,
@@ -1328,7 +1328,7 @@ class RepositoryFixtures
     }
 
     /**
-     * @param array<int, string> $methodsToMock
+     * @param list<non-empty-string> $methodsToMock
      */
     public static function getNpcTypeRepositoryMock(
         PublicTestCase $testCase,
@@ -1344,7 +1344,7 @@ class RepositoryFixtures
     }
 
     /**
-     * @param array<int, string> $methodsToMock
+     * @param list<non-empty-string> $methodsToMock
      */
     public static function getPageViewRepositoryMock(
         PublicTestCase $testCase,
@@ -1360,7 +1360,7 @@ class RepositoryFixtures
     }
 
     /**
-     * @param array<int, string> $methodsToMock
+     * @param list<non-empty-string> $methodsToMock
      */
     public static function getPolylineRepositoryMock(
         PublicTestCase $testCase,
@@ -1376,7 +1376,7 @@ class RepositoryFixtures
     }
 
     /**
-     * @param array<int, string> $methodsToMock
+     * @param list<non-empty-string> $methodsToMock
      */
     public static function getReleaseReportLogRepositoryMock(
         PublicTestCase $testCase,
@@ -1392,7 +1392,7 @@ class RepositoryFixtures
     }
 
     /**
-     * @param array<int, string> $methodsToMock
+     * @param list<non-empty-string> $methodsToMock
      */
     public static function getRouteAttributeRepositoryMock(
         PublicTestCase $testCase,
@@ -1408,7 +1408,7 @@ class RepositoryFixtures
     }
 
     /**
-     * @param array<int, string> $methodsToMock
+     * @param list<non-empty-string> $methodsToMock
      */
     public static function getSeasonDungeonRepositoryMock(
         PublicTestCase $testCase,
@@ -1424,7 +1424,7 @@ class RepositoryFixtures
     }
 
     /**
-     * @param array<int, string> $methodsToMock
+     * @param list<non-empty-string> $methodsToMock
      */
     public static function getSeasonRepositoryMock(
         PublicTestCase $testCase,
@@ -1440,7 +1440,7 @@ class RepositoryFixtures
     }
 
     /**
-     * @param array<int, string> $methodsToMock
+     * @param list<non-empty-string> $methodsToMock
      */
     public static function getTeamUserRepositoryMock(
         PublicTestCase $testCase,
@@ -1456,7 +1456,7 @@ class RepositoryFixtures
     }
 
     /**
-     * @param array<int, string> $methodsToMock
+     * @param list<non-empty-string> $methodsToMock
      */
     public static function getUserReportRepositoryMock(
         PublicTestCase $testCase,
@@ -1472,7 +1472,7 @@ class RepositoryFixtures
     }
 
     /**
-     * @param array<int, string> $methodsToMock
+     * @param list<non-empty-string> $methodsToMock
      */
     public static function getUserRepositoryMock(
         PublicTestCase $testCase,

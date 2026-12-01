@@ -32,6 +32,9 @@ final class HealTest extends PublicTestCase
         CombatLogVersion::RETAIL_11_0_2,
     ];
 
+    /**
+     * @param class-string $expectedPrefixClass
+     */
     #[Test]
     #[DataProvider('parseEvent_givenHealEvent_returnsEveryField_dataProvider')]
     public function parseEvent_givenHealEvent_returnsEveryField(

@@ -60,7 +60,7 @@ trait CreatesNpclessCombatLogDungeon
      */
     private function createConfiguredDefaultFloor(Dungeon $dungeon): Floor
     {
-        return FloorFactory::new()->create([
+        return FloorFactory::new()->createOne([
             'dungeon_id' => $dungeon->id,
             'index'      => 1,
             'name'       => 'Test Floor',

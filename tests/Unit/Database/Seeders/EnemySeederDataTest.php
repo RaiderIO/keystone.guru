@@ -19,7 +19,7 @@ final class EnemySeederDataTest extends TestCase
     public function enemiesJson_givenEverySeededEnemy_hasAnIdBelowTheLeakedTestIdRange(): void
     {
         // Arrange
-        $filePaths = glob(database_path('seeders/dungeondata/*/*/*/enemies.json'));
+        $filePaths = glob(database_path('seeders/dungeondata/*/*/*/enemies.json')) ?: [];
         $this->assertNotEmpty($filePaths, 'No enemy seeder files found.');
 
         // Act

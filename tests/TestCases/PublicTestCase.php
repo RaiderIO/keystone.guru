@@ -20,8 +20,8 @@ abstract class PublicTestCase extends TestCase
 
     /**
      * @template T of object
-     * @param  class-string<T>    $originalClassName
-     * @param  array<int, string> $methods
+     * @param  class-string<T>        $originalClassName
+     * @param  list<non-empty-string> $methods
      * @return MockObject&T
      */
     public function createPartialMockPublic(string $originalClassName, array $methods): MockObject

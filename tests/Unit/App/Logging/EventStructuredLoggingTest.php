@@ -5,11 +5,13 @@ namespace Tests\Unit\App\Logging;
 use BadMethodCallException;
 use Illuminate\Log\LogManager;
 use Monolog\Level;
+use Monolog\Logger;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\Exception;
 use PHPUnit\Framework\MockObject\MockObject;
+use Psr\Log\LogLevel;
 use Tests\Fixtures\LoggingFixtures;
 use Tests\TestCases\PublicTestCase;
 
@@ -99,7 +101,8 @@ class EventStructuredLoggingTest extends PublicTestCase
         $logger
             ->method('log')
             ->willReturnCallback(function (string $level) use (&$alertLevels) {
-                if (Level::fromName(ucfirst(strtolower($level)))->isHigherThan(Level::Warning)) {
+                /** @var LogLevel::* $level */
+                if (Logger::toMonologLevel($level)->isHigherThan(Level::Warning)) {
                     $alertLevels[] = $level;
                 }
             });

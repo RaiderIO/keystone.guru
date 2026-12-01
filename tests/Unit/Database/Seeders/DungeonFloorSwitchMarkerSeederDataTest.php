@@ -17,7 +17,7 @@ final class DungeonFloorSwitchMarkerSeederDataTest extends TestCase
         // Arrange
         /** @var array<int, array{id: int, linked_dungeon_floor_switch_marker_id: int|null, hidden_in_facade: bool}> $markersById */
         $markersById = [];
-        $filePaths   = glob(database_path(sprintf('seeders/dungeondata/%s/*/dungeon_floor_switch_markers.json', $dungeonFolder)));
+        $filePaths   = glob(database_path(sprintf('seeders/dungeondata/%s/*/dungeon_floor_switch_markers.json', $dungeonFolder))) ?: [];
         $this->assertNotEmpty($filePaths, sprintf('No dungeon floor switch marker files found for %s.', $dungeonFolder));
 
         foreach ($filePaths as $filePath) {

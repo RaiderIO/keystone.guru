@@ -94,7 +94,7 @@ final class ModelConnectionTest extends TestCase
             }
 
             $reflectionClass = new ReflectionClass($modelClass);
-            if ($reflectionClass->isAbstract() || !$reflectionClass->isSubclassOf(Model::class)) {
+            if ($reflectionClass->isAbstract() || !is_subclass_of($modelClass, Model::class)) {
                 continue;
             }
 

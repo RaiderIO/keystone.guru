@@ -180,7 +180,7 @@ final class ConversionTest extends TestCase
         $mdtDungeonName = Conversion::getMDTDungeonName('kingsrest');
 
         // Assert
-        $this->assertSame(Conversion::DUNGEON_NAME_MAPPING[Conversion::getExpansionName('kingsrest')]['kingsrest'], $mdtDungeonName);
+        $this->assertSame(Conversion::DUNGEON_NAME_MAPPING[Conversion::getExpansionName('kingsrest')]['kingsrest'] ?? null, $mdtDungeonName);
         $this->assertSame('KingsRest', $mdtDungeonName);
         $this->assertTrue(Conversion::hasMDTDungeonName('kingsrest'));
         $this->assertTrue(Conversion::hasMDTExpansionName('kingsrest'));

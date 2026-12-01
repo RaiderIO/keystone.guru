@@ -61,7 +61,7 @@ class EventStructuredLoggingConvertedEventsTest extends PublicTestCase
         $log->{$event}(...$arguments);
 
         // Assert
-        $expectedMessage = sprintf('%s::%s', substr(strrchr($interface, '\\'), 1, -strlen('Interface')), $event);
+        $expectedMessage = sprintf('%s::%s', substr(class_basename($interface), 0, -strlen('Interface')), $event);
         $this->assertArrayHasKey($expectedMessage, $logged);
         [$level, $context] = $logged[$expectedMessage];
         $this->assertSame($expectedLevel->getName(), $level);
