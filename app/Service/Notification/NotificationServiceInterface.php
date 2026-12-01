@@ -6,6 +6,7 @@ use App\Models\Notification\Enums\NotificationChannel;
 use App\Models\Notification\Enums\NotificationType;
 use App\Models\Notification\NotificationMessage;
 use App\Models\User;
+use App\Service\Notification\Dtos\NotificationPruneResult;
 use App\Service\Notification\Dtos\RenderedNotification;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -135,4 +136,11 @@ interface NotificationServiceInterface
      * @param array<string, array<string, bool>> $preferences Keyed by type value, then channel value.
      */
     public function updatePreferences(User $user, bool $notificationsEnabled, array $preferences): void;
+
+    /**
+     * Keeps the notification tables bounded: deletes the messages that expired by `$now` together
+     * with every delivery and read marker left without a message, then the deliveries read more
+     * than `$readRetentionDays` ago and the unread ones older than `$unreadRetentionDays`.
+     */
+    public function prune(Carbon $now, int $readRetentionDays, int $unreadRetentionDays): NotificationPruneResult;
 }

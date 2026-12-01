@@ -14,6 +14,7 @@ use App\Repositories\Interfaces\Notification\UserNotificationPreferenceRepositor
 use App\Repositories\Interfaces\Notification\UserNotificationRepositoryInterface;
 use App\Service\Cache\CacheServiceInterface;
 use App\Service\Notification\Channel\NotificationChannelInterface;
+use App\Service\Notification\Dtos\NotificationPruneResult;
 use App\Service\Notification\Dtos\NotificationVisibility;
 use App\Service\Notification\Dtos\RenderedNotification;
 use App\Service\Notification\Enums\NotificationTargetKind;
@@ -35,6 +36,8 @@ class NotificationService implements NotificationServiceInterface
      * written in the request, so the notification is there the moment the sender is redirected.
      */
     private const int INLINE_DELIVERY_THRESHOLD = 200;
+
+    private const int PRUNE_CHUNK_SIZE = 1000;
 
     /**
      * @param array<int, NotificationChannelInterface> $channels
@@ -388,6 +391,34 @@ class NotificationService implements NotificationServiceInterface
         $user->notifications_enabled = $notificationsEnabled;
 
         $this->forgetUnreadCounts([$user->id]);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public function prune(Carbon $now, int $readRetentionDays, int $unreadRetentionDays): NotificationPruneResult
+    {
+        $expiredMessages = $this->notificationMessageRepository->deleteExpired($now, self::PRUNE_CHUNK_SIZE);
+
+        // The orphan sweeps run after the expired messages are gone, so their deliveries and read
+        // markers go in the same run
+        $result = new NotificationPruneResult(
+            $expiredMessages,
+            $this->userNotificationRepository->deleteOrphaned(self::PRUNE_CHUNK_SIZE),
+            $this->globalNotificationReadRepository->deleteOrphaned(self::PRUNE_CHUNK_SIZE),
+            $this->userNotificationRepository->deleteReadBefore($now->copy()->subDays($readRetentionDays), self::PRUNE_CHUNK_SIZE),
+            $this->userNotificationRepository->deleteUnreadCreatedBefore($now->copy()->subDays($unreadRetentionDays), self::PRUNE_CHUNK_SIZE),
+        );
+
+        $this->log->prune(
+            $result->expiredMessages,
+            $result->orphanedDeliveries,
+            $result->orphanedGlobalReads,
+            $result->readDeliveries,
+            $result->unreadDeliveries,
+        );
+
+        return $result;
     }
 
     /**

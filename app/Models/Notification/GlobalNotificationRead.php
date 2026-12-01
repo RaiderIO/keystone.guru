@@ -3,7 +3,9 @@
 namespace App\Models\Notification;
 
 use App\Models\User;
+use Database\Factories\Notification\GlobalNotificationReadFactory;
 use Eloquent;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
@@ -27,6 +29,9 @@ use Illuminate\Support\Carbon;
  */
 class GlobalNotificationRead extends Model
 {
+    /** @use HasFactory<GlobalNotificationReadFactory> */
+    use HasFactory;
+
     public $timestamps = false;
 
     protected $fillable = [

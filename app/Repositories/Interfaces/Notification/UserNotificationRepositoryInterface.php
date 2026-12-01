@@ -54,4 +54,20 @@ interface UserNotificationRepositoryInterface extends BaseRepositoryInterface
     public function getUserIdsForMessage(int $notificationMessageId): array;
 
     public function deleteForMessage(int $notificationMessageId): int;
+
+    /**
+     * Deletes, in chunks, every delivery that was read before the cutoff. Returns the number deleted.
+     */
+    public function deleteReadBefore(Carbon $cutoff, int $chunkSize): int;
+
+    /**
+     * Deletes, in chunks, every unread delivery created before the cutoff. Returns the number deleted.
+     */
+    public function deleteUnreadCreatedBefore(Carbon $cutoff, int $chunkSize): int;
+
+    /**
+     * Deletes, in chunks, every delivery whose message does not exist - left behind when a message
+     * is deleted while a fan-out is still writing deliveries for it. Returns the number deleted.
+     */
+    public function deleteOrphaned(int $chunkSize): int;
 }

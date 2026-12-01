@@ -288,6 +288,13 @@ return [
         'dungeon_views_days' => 90,
     ],
 
+    'notifications' => [
+        /** The number of days a delivered notification is kept after its reader read it, before `notifications:prune` deletes it. */
+        'read_retention_days' => 90,
+        /** The number of days a delivered notification that was never read is kept, before `notifications:prune` deletes it. */
+        'unread_retention_days' => 365,
+    ],
+
     'telemetry' => [
         /** The number of days operational telemetry metric records (scheduled command run times, queue/mysql gauges) are kept before being pruned. */
         'retention_days' => 30,
