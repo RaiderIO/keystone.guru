@@ -91,7 +91,8 @@ class LiveSessionEnemyStateRepository extends DatabaseRepository implements Live
 
         return collect($stateValues)->mapWithKeys(static fn(string $stateValue): array => [
             $stateValue => collect($enemyIdsPerState->get($stateValue, []))
-                ->map(static fn(object $row): int => (int)$row->id)
+                ->pluck('id')
+                ->map(static fn(mixed $enemyId): int => (int)$enemyId)
                 ->values(),
         ]);
     }

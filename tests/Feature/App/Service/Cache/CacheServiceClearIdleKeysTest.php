@@ -34,8 +34,8 @@ final class CacheServiceClearIdleKeysTest extends PublicTestCase
      * SCAN returns the supplied keys once per connection it is called on, OBJECT idletime reports every key as
      * idle for the given number of seconds (past the threshold by default), and DEL/SCAN calls are captured.
      *
-     * @param  array<int, string>                                                                                                 $keysOnEachConnection
-     * @return array{deletedKeys: array<int, string>, scanCalls: array<int, array{connection: string, args: array<int, string>}>}
+     * @param  array<int, string>                                                                                   $keysOnEachConnection
+     * @return array{deletedKeys: list<mixed>, scanCalls: list<array{connection: string|null, args: array<mixed>}>}
      */
     private function runClearIdleKeysAndCaptureCalls(array $keysOnEachConnection, int $idleTimeSeconds = self::PRESENCE_IDLE_TIME_SECONDS): array
     {

@@ -230,7 +230,7 @@ class AppServiceProvider extends ServiceProvider
         /** @var User|null $user */
         $user = $request->user();
 
-        return $user?->id ?: IpAddress::rateLimitKey($request->ip());
+        return (string)($user?->id ?: IpAddress::rateLimitKey($request->ip()));
     }
 
     private function configurePassport(): void

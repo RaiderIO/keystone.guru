@@ -25,8 +25,10 @@ final class MDTAddonVersionSeederTest extends PublicTestCase
     public function run_givenCommittedJson_populatesTableForEveryEntry(): void
     {
         // Arrange
+        $contents = file_get_contents(database_path(self::DATA_PATH));
+        $this->assertIsString($contents);
         /** @var array<string, string> $expected */
-        $expected = json_decode(file_get_contents(database_path(self::DATA_PATH)), true);
+        $expected = json_decode($contents, true);
 
         /** @var array<int, string> $releaseDatesByAddonVersion */
         $releaseDatesByAddonVersion = collect($expected)->mapWithKeys(static fn(string $releasedAt, int|string $addonVersion): array => [(int)$addonVersion => $releasedAt])->all();

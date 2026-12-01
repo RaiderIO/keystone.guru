@@ -31,6 +31,7 @@ final class ExportsTranslationsTest extends TestCase
             // single trailing newline at end of file. Getting either wrong turns master red on every
             // export run, since all exported translation files are committed (see #3988).
             $contents = file_get_contents($filePath);
+            $this->assertIsString($contents);
 
             $this->assertStringStartsWith('<?php' . PHP_EOL, $contents);
             $this->assertStringNotContainsString('<?php ', $contents);

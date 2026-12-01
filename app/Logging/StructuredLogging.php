@@ -10,6 +10,7 @@ use Illuminate\Support\Str;
 use LogicException;
 use Monolog\Level;
 use Psr\Log\LoggerInterface;
+use ValueError;
 
 abstract class StructuredLogging implements StructuredLoggingInterface
 {
@@ -307,7 +308,18 @@ abstract class StructuredLogging implements StructuredLoggingInterface
 
     private static function getLogLevel(): Level
     {
-        return self::$LOG_LEVEL ??= Level::fromName(ucfirst(config('app.log_level') ?? 'Debug'));
+        return self::$LOG_LEVEL ??= self::resolveLogLevel((string)(config('app.log_level') ?? 'Debug'));
+    }
+
+    private static function resolveLogLevel(string $levelName): Level
+    {
+        foreach (Level::cases() as $level) {
+            if (strcasecmp($level->name, $levelName) === 0) {
+                return $level;
+            }
+        }
+
+        throw new ValueError(sprintf('"%s" is not a valid log level', $levelName));
     }
 
     private static function shouldPrettyPrint(): bool

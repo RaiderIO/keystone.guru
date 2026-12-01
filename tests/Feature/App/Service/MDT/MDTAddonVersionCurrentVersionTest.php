@@ -52,8 +52,10 @@ final class MDTAddonVersionCurrentVersionTest extends PublicTestCase
     public function getCurrentAddonVersion_givenCommittedAddonVersionMap_isPresentInMap(): void
     {
         // Arrange
+        $contents = file_get_contents(database_path(self::DATA_PATH));
+        $this->assertIsString($contents);
         /** @var array<string, string> $releaseDatesByAddonVersion */
-        $releaseDatesByAddonVersion = json_decode(file_get_contents(database_path(self::DATA_PATH)), true);
+        $releaseDatesByAddonVersion = json_decode($contents, true);
 
         /** @var MDTAddonVersionServiceInterface $mdtAddonVersionService */
         $mdtAddonVersionService = app(MDTAddonVersionServiceInterface::class);

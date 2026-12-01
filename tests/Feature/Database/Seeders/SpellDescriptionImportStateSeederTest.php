@@ -25,8 +25,10 @@ final class SpellDescriptionImportStateSeederTest extends PublicTestCase
     public function run_givenCommittedJson_recordsAnImportForEveryGameVersion(): void
     {
         // Arrange
+        $contents = file_get_contents(database_path(self::DATA_PATH));
+        $this->assertIsString($contents);
         /** @var array<string, array{product: string, build: string, importedAt: string}> $expected */
-        $expected = json_decode(file_get_contents(database_path(self::DATA_PATH)), true);
+        $expected = json_decode($contents, true);
         $this->assertNotEmpty($expected, 'The committed import state file must list at least one game version.');
 
         DB::beginTransaction();

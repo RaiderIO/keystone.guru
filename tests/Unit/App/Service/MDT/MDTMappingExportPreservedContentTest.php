@@ -2,6 +2,7 @@
 
 namespace Tests\Unit\App\Service\MDT;
 
+use App\Service\MDT\Lua\LuaLiteral;
 use App\Service\MDT\Lua\LuaTableParser;
 use App\Service\MDT\MDTMappingExportPreservedContent;
 use PHPUnit\Framework\Attributes\Group;
@@ -62,7 +63,9 @@ final class MDTMappingExportPreservedContentTest extends TestCase
         // Assert
         $this->assertIsArray($spells);
         $this->assertSame([1234, 5678], array_keys($spells));
-        $this->assertSame('true', (string)$preservedContent->getEnemyValue(134600, 'stealth'));
+        $stealth = $preservedContent->getEnemyValue(134600, 'stealth');
+        $this->assertInstanceOf(LuaLiteral::class, $stealth);
+        $this->assertSame('true', (string)$stealth);
     }
 
     #[Test]
@@ -145,7 +148,9 @@ final class MDTMappingExportPreservedContentTest extends TestCase
 
         // Assert
         $this->assertNull($spells);
-        $this->assertSame('134600', (string)$preservedContent->getEnemyValue(134600, 'id'));
+        $id = $preservedContent->getEnemyValue(134600, 'id');
+        $this->assertInstanceOf(LuaLiteral::class, $id);
+        $this->assertSame('134600', (string)$id);
     }
 
     #[Test]

@@ -99,6 +99,8 @@ return new class extends Migration {
 
     private function mergeDungeon(object $source, object $target): void
     {
+        /** @var object{id: int, zone_id: int|null, map_id: int|null, instance_id: int|null, views: int, active: int} $source */
+        /** @var object{id: int, zone_id: int|null, map_id: int|null, instance_id: int|null, views: int, active: int} $target */
         $floorIdMap = $this->mergeFloors($source->id, $target->id);
 
         foreach (self::FLOOR_ID_COLUMNS as $table => $columns) {

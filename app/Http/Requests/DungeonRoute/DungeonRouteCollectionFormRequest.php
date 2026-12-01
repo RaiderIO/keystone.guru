@@ -186,7 +186,7 @@ class DungeonRouteCollectionFormRequest extends FormRequest
                 return null;
             }
 
-            return Team::query()->findOrFail($teamId);
+            return Team::query()->findOrFail((int)$teamId);
         });
     }
 
@@ -202,7 +202,7 @@ class DungeonRouteCollectionFormRequest extends FormRequest
                 return null;
             }
 
-            return DungeonRouteCollectionCategory::query()->findOrFail($categoryId);
+            return DungeonRouteCollectionCategory::query()->findOrFail((int)$categoryId);
         });
     }
 
@@ -355,6 +355,6 @@ class DungeonRouteCollectionFormRequest extends FormRequest
     {
         $dungeonRouteCollection = $this->existingDungeonRouteCollection();
 
-        return $dungeonRouteCollection !== null ? $dungeonRouteCollection->user_id : (Auth::id() ?? 0);
+        return $dungeonRouteCollection !== null ? $dungeonRouteCollection->user_id : (int)(Auth::id() ?? 0);
     }
 }

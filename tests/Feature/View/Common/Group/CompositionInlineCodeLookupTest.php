@@ -51,8 +51,8 @@ final class CompositionInlineCodeLookupTest extends PublicTestCase
 
             // Assert - one lookup sets the route's defaults, the other loads them when the advanced options open
             $response->assertOk();
-            $content = $response->getContent();
-            $this->assertSame(1, preg_match("/_inlineManager\\.init\\('([0-9a-f]+)', 'common\\/group\\/composition'/", $content, $matches));
+            $content = $response->content();
+            $this->assertTrue(preg_match("/_inlineManager\\.init\\('([0-9a-f]+)', 'common\\/group\\/composition'/", $content, $matches) === 1);
             $this->assertSame(2, substr_count($content, sprintf("_inlineManager.getInlineCodeById('%s')", $matches[1])));
             $this->assertStringNotContainsString("getInlineCode('common/group/composition')", $content);
         } finally {

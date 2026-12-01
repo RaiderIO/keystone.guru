@@ -71,7 +71,7 @@ final class SpellSpecializationRepositoryTest extends PublicTestCase
      */
     private function getSpecializationIds(): array
     {
-        return CharacterClassSpecialization::query()->orderBy('id')->limit(2)->pluck('id')->map(static fn($id) => (int)$id)->all();
+        return array_values(CharacterClassSpecialization::query()->orderBy('id')->limit(2)->pluck('id')->map(static fn($id) => (int)$id)->all());
     }
 
     /**
@@ -79,11 +79,11 @@ final class SpellSpecializationRepositoryTest extends PublicTestCase
      */
     private function getStoredSpecializationIds(int $spellId): array
     {
-        return SpellSpecialization::query()
+        return array_values(SpellSpecialization::query()
             ->where('spell_id', $spellId)
             ->orderBy('character_class_specialization_id')
             ->pluck('character_class_specialization_id')
             ->map(static fn($id) => (int)$id)
-            ->all();
+            ->all());
     }
 }

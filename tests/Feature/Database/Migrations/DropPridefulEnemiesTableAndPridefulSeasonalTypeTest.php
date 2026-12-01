@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use stdClass;
 use Tests\TestCases\PublicTestCase;
 
 /**
@@ -123,7 +124,7 @@ final class DropPridefulEnemiesTableAndPridefulSeasonalTypeTest extends PublicTe
         ]);
     }
 
-    private function seasonalTypeColumn(): object
+    private function seasonalTypeColumn(): stdClass
     {
         return DB::selectOne("SHOW COLUMNS FROM `enemies` LIKE 'seasonal_type'");
     }

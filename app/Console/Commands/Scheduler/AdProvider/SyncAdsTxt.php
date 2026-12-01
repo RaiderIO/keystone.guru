@@ -63,7 +63,7 @@ class SyncAdsTxt extends SchedulerCommand
                 return 0;
             }
 
-            $playwireAdsTxt = $adProviderService->getPlaywireAdsTxt($playwireParam1, $playwireParam2);
+            $playwireAdsTxt = $adProviderService->getPlaywireAdsTxt((int)$playwireParam1, (int)$playwireParam2);
 
             $playwireAdsTxtLength = strlen($playwireAdsTxt);
             $this->info(sprintf('Playwire: %d', $playwireAdsTxtLength));

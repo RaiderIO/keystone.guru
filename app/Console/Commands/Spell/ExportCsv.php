@@ -9,6 +9,7 @@ use App\Models\Spell\SpellDispelType;
 use App\Models\Spell\SpellMissType;
 use App\Models\Spell\SpellSchool;
 use Illuminate\Console\Command;
+use RuntimeException;
 use Str;
 
 class ExportCsv extends Command
@@ -91,12 +92,16 @@ class ExportCsv extends Command
 
         try {
             $file = fopen($filePath, 'w');
+            if ($file === false) {
+                throw new RuntimeException(sprintf('Unable to open %s for writing', $filePath));
+            }
+
             fputcsv($file, $headers, escape: '\\');
             foreach ($data as $row) {
                 fputcsv($file, $row, escape: '\\');
             }
         } finally {
-            if ($file !== null) {
+            if (is_resource($file)) {
                 fclose($file);
 
                 $this->info(sprintf('- Created %s', $filePath));

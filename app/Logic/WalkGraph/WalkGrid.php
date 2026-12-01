@@ -2,6 +2,8 @@
 
 namespace App\Logic\WalkGraph;
 
+use RuntimeException;
+
 /**
  * Integer encoding of the absolute walk grid: a cell is (floor(x / cellSize), floor(y / cellSize)) in in-game
  * coordinates, so a grid needs no origin and stays valid when a floor's bounds change.
@@ -127,7 +129,7 @@ final class WalkGrid
      */
     public static function encodeEdgeKeys(array $edgeKeys): string
     {
-        return gzcompress(pack('P*', ...array_values($edgeKeys)));
+        return self::compress(pack('P*', ...array_values($edgeKeys)));
     }
 
     /**
@@ -140,7 +142,7 @@ final class WalkGrid
             return [];
         }
 
-        return array_values(unpack('P*', $raw));
+        return self::unpackIntegers('P*', $raw);
     }
 
     /**
@@ -148,7 +150,7 @@ final class WalkGrid
      */
     public static function encodeEdgeCounts(array $edgeCounts): string
     {
-        return gzcompress(pack('P*', ...array_keys($edgeCounts)) . pack('V*', ...array_values($edgeCounts)));
+        return self::compress(pack('P*', ...array_keys($edgeCounts)) . pack('V*', ...array_values($edgeCounts)));
     }
 
     /**
@@ -163,9 +165,32 @@ final class WalkGrid
 
         // 8 bytes per key followed by 4 bytes per count
         $edgeCount = intdiv(strlen($raw), 12);
-        $keys      = array_values(unpack('P*', substr($raw, 0, $edgeCount * 8)));
-        $counts    = array_values(unpack('V*', substr($raw, $edgeCount * 8)));
+        $keys      = self::unpackIntegers('P*', substr($raw, 0, $edgeCount * 8));
+        $counts    = self::unpackIntegers('V*', substr($raw, $edgeCount * 8));
 
         return array_combine($keys, $counts);
+    }
+
+    private static function compress(string $data): string
+    {
+        $compressed = gzcompress($data);
+        if ($compressed === false) {
+            throw new RuntimeException('Unable to compress the walk grid data');
+        }
+
+        return $compressed;
+    }
+
+    /**
+     * @return list<int>
+     */
+    private static function unpackIntegers(string $format, string $data): array
+    {
+        $unpacked = unpack($format, $data);
+        if ($unpacked === false) {
+            throw new RuntimeException('Unable to unpack the walk grid data');
+        }
+
+        return array_values($unpacked);
     }
 }

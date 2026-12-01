@@ -17,7 +17,7 @@ use Illuminate\Support\Carbon;
  * @property int|null                  $team_id
  * @property int|null                  $team_role
  * @property int                       $model_id
- * @property string                    $model_class
+ * @property class-string<Model>       $model_class
  * @property array<string, mixed>|null $before
  * @property array<string, mixed>|null $after
  *

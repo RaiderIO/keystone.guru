@@ -28,7 +28,7 @@ class PolylineFixtures
             'vertices_json'  => json_encode($latLngs !== null ? $latLngs->toArray() : [
                 LatLngFixtures::getLatLng($floor)->toArray(),
                 LatLngFixtures::getLatLng($floor)->toArray(),
-            ]),
+            ], JSON_THROW_ON_ERROR),
         ];
     }
 }

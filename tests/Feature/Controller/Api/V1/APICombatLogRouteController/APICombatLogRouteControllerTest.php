@@ -66,7 +66,7 @@ final class APICombatLogRouteControllerTest extends PublicTestCase
         // Assert
         $response->assertOk();
         $response->assertHeader('Content-Type', 'application/json');
-        $this->assertSame($postBody, $response->getContent());
+        $this->assertSame($postBody, $response->content());
     }
 
     #[Test]
@@ -97,7 +97,7 @@ final class APICombatLogRouteControllerTest extends PublicTestCase
 
         // Assert
         $response->assertOk();
-        $this->assertSame('{"run":"latest"}', $response->getContent());
+        $this->assertSame('{"run":"latest"}', $response->content());
     }
 
     #[Test]
@@ -133,7 +133,7 @@ final class APICombatLogRouteControllerTest extends PublicTestCase
 
             // Assert
             $response->assertOk();
-            $this->assertSame('{"npcs":[]}', $response->getContent());
+            $this->assertSame('{"npcs":[]}', $response->content());
         } finally {
             $aiAgent->delete();
         }

@@ -243,8 +243,8 @@ class ObjectImporter
      * points before it, which would otherwise keep their facade coordinates. When no point lands on a floor, every
      * point stays on the facade.
      *
-     * @param  array<int, mixed>      $line
-     * @return non-empty-list<LatLng>
+     * @param  array<int, mixed> $line
+     * @return list<LatLng>
      */
     private function convertLineToLatLngs(MappingVersion $mappingVersion, Floor $floor, array $line): array
     {
@@ -330,7 +330,7 @@ class ObjectImporter
     ): void {
         $weight = min(5, max(1, (int)$details[0]));
 
-        $verticesJson = json_encode($vertices);
+        $verticesJson = json_encode($vertices, JSON_THROW_ON_ERROR);
         if (!$this->fitsInPolyline($importStringObjects, $verticesJson)) {
             return;
         }
@@ -372,7 +372,7 @@ class ObjectImporter
         // Between 1 and 5
         $weight = min(5, max(1, (int)$details[0]));
 
-        $verticesJson = json_encode($vertices);
+        $verticesJson = json_encode($vertices, JSON_THROW_ON_ERROR);
         if (!$this->fitsInPolyline($importStringObjects, $verticesJson)) {
             return;
         }

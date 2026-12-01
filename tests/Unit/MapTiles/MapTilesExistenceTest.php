@@ -60,6 +60,7 @@ final class MapTilesExistenceTest extends PublicTestCase
                     sprintf('%s/%s/%s/%d', self::TILES_PATH, $dungeon->expansion->key, $dungeon->key, $floor->index),
                 );
                 $floorDirectory = realpath($basePath);
+                Assert::assertIsString($floorDirectory, $basePath);
                 Assert::assertDirectoryExists($floorDirectory, $basePath);
 
                 for ($zoomLevel = 1; $zoomLevel <= $zoomLevels; $zoomLevel++) {

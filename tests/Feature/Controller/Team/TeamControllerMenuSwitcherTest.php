@@ -49,7 +49,7 @@ final class TeamControllerMenuSwitcherTest extends PublicTestCase
 
             // Assert
             $response->assertOk();
-            $html          = $response->getContent();
+            $html          = $response->content();
             $doubleEscaped = e(e($markupName));
             $singleEscaped = e($markupName);
 

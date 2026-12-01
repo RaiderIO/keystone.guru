@@ -121,7 +121,7 @@ final class RetiredGameVersionTest extends PublicTestCase
 
         // Assert
         $response->assertOk();
-        $html                   = $response->getContent();
+        $html                   = $response->content();
         $retiredGameVersionKeys = GameVersion::query()->whereNotNull('retired_into_game_version_id')->pluck('key');
         $this->assertNotEmpty($retiredGameVersionKeys);
 
@@ -172,7 +172,7 @@ final class RetiredGameVersionTest extends PublicTestCase
         $this->assertStringContainsString(route('dungeon.explore.gameversion.view', [
             'gameVersion' => GameVersion::GAME_VERSION_RETAIL,
             'dungeon'     => $dungeon,
-        ]), $response->getContent());
+        ]), $response->content());
     }
 
     /**

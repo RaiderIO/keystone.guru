@@ -50,6 +50,11 @@ class WowToolsService implements WowToolsServiceInterface
             CURLOPT_RETURNTRANSFER => true,
         ]);
 
-        return (array)json_decode(curl_exec($ch), true);
+        $response = curl_exec($ch);
+        if (!is_string($response)) {
+            return [];
+        }
+
+        return (array)json_decode($response, true);
     }
 }

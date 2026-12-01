@@ -31,6 +31,7 @@ use App\Service\Season\SeasonAffixGroupServiceInterface;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\File;
 use Str;
 
 class ViewService implements ViewServiceInterface
@@ -118,7 +119,7 @@ class ViewService implements ViewServiceInterface
     public function getAppVersionInfo(): array
     {
         return $this->cachedGlobal('app_version_info', function (): array {
-            $appRevision = trim(file_get_contents(base_path('version')));
+            $appRevision = trim(File::get(base_path('version')));
             // Deployed images bake the release tag into the version file (#3320); dev/CI have a commit hash there
             $version = str_starts_with($appRevision, 'v') ? $appRevision : substr($appRevision, 0, 6);
 

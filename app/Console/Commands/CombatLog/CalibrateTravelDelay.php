@@ -9,6 +9,8 @@ use App\Service\SimulationCraft\Dtos\TravelDelayTransition;
 use App\Service\SimulationCraft\TravelDelayCalibrationServiceInterface;
 use Illuminate\Console\Command;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\File;
+use RuntimeException;
 use Throwable;
 
 class CalibrateTravelDelay extends Command
@@ -39,6 +41,9 @@ class CalibrateTravelDelay extends Command
     {
         $filePath  = (string)$this->argument('filePath');
         $filePaths = is_dir($filePath) ? glob(sprintf('%s/*.json', rtrim($filePath, '/'))) : [$filePath];
+        if ($filePaths === false) {
+            throw new RuntimeException(sprintf('Unable to list files in %s', $filePath));
+        }
 
         /** @var Collection<int, TravelDelayTransition> $transitions */
         $transitions = collect();
@@ -54,7 +59,7 @@ class CalibrateTravelDelay extends Command
             foreach ($filePaths as $jsonFilePath) {
                 try {
                     $runTransitions = $travelDelayCalibrationService->measureCombatLogRoute(
-                        CombatLogRouteRequestDto::createFromArray(json_decode(file_get_contents($jsonFilePath), true)),
+                        CombatLogRouteRequestDto::createFromArray(json_decode(File::get($jsonFilePath), true)),
                         (int)$this->option('rangedPullCompensation'),
                         !$this->option('noMounts'),
                     );
@@ -124,6 +129,10 @@ class CalibrateTravelDelay extends Command
     private function writeCsv(string $csvFilePath, Collection $transitions, array $transitionFileNames): void
     {
         $handle = fopen($csvFilePath, 'w');
+        if ($handle === false) {
+            throw new RuntimeException(sprintf('Unable to open %s for writing', $csvFilePath));
+        }
+
         fputcsv(
             $handle,
             ['dungeon', 'pull', 'predicted_seconds', 'observed_seconds', 'exclusion', 'predicted_yards', 'previous_pull_ended_at', 'pull_started_at', 'file'],

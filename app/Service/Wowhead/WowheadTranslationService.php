@@ -211,7 +211,9 @@ class WowheadTranslationService implements WowheadTranslationServiceInterface
                             }
                         }
 
-                        ksort($result[$locale]);
+                        if (isset($result[$locale])) {
+                            ksort($result[$locale]);
+                        }
                     } else {
                         $this->log->getDungeonNamesInvalidJson();
                     }

@@ -56,7 +56,7 @@ class AjaxWalkGraphAreaFormRequest extends FormRequest
 
             return MappingVersion::query()
                 ->where('dungeon_id', $this->getFloor()->dungeon_id)
-                ->findOrFail($mappingVersionId);
+                ->findOrFail((int)$mappingVersionId);
         });
     }
 

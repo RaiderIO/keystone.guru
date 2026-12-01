@@ -200,7 +200,7 @@ final class AdminToolsCombatLogControllerTest extends PublicTestCase
         $response->assertOk();
         $this->assertMatchesRegularExpression(
             sprintf('/<option value="%d"\s+selected="selected"\s*>/', $mappingVersion->id),
-            $response->getContent(),
+            $response->content(),
         );
     }
 
@@ -570,7 +570,7 @@ final class AdminToolsCombatLogControllerTest extends PublicTestCase
         $response->assertOk();
         $this->assertMatchesRegularExpression(
             sprintf('/<option value="%d"\s+selected="selected"\s*>/', $mappingVersion->id),
-            $response->getContent(),
+            $response->content(),
         );
     }
 

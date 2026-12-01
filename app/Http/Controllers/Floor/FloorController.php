@@ -135,7 +135,7 @@ class FloorController extends Controller
     }
 
     /**
-     * @return View
+     * @return Application|Factory|RedirectResponse|View
      *
      * @throws Exception
      */

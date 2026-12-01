@@ -5,6 +5,7 @@ namespace App\Repositories\Stub;
 use App\Repositories\BaseRepository;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
+use LogicException;
 
 abstract class StubRepository extends BaseRepository
 {
@@ -16,7 +17,7 @@ abstract class StubRepository extends BaseRepository
     {
         $attributes['id'] = $this->id++;
 
-        return new $this->class($attributes);
+        return $this->newModel($attributes);
     }
 
     /**
@@ -32,7 +33,7 @@ abstract class StubRepository extends BaseRepository
      */
     public function find(int $id, string|array $columns = ['*']): Model
     {
-        return new $this->class([
+        return $this->newModel([
             'id' => $id,
         ]);
     }
@@ -92,5 +93,18 @@ abstract class StubRepository extends BaseRepository
     public function all(): Collection
     {
         return collect();
+    }
+
+    /**
+     * @param array<string, mixed> $attributes
+     */
+    private function newModel(array $attributes): Model
+    {
+        $model = new $this->class($attributes);
+        if (!$model instanceof Model) {
+            throw new LogicException(sprintf('%s is not a model', $model::class));
+        }
+
+        return $model;
     }
 }

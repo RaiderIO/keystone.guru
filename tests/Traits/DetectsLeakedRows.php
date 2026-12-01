@@ -35,7 +35,9 @@ use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 use PDO;
+use PDOStatement;
 use PHPUnit\Event\Facade as EventFacade;
+use RuntimeException;
 
 /**
  * Compares the row counts of the tables tests most often pollute before and after every test, and reports the
@@ -128,9 +130,10 @@ trait DetectsLeakedRows
                 $table = self::leakGuardTableName($modelClass);
                 $key   = sprintf('%s.%s', $connection, $table);
                 if (!array_key_exists($key, self::$leakGuardBaselineIds)) {
-                    $maxId = $this->leakGuardConnections[$connection]
-                        ->query(sprintf('select coalesce(max(`id`), 0) from `%s`', $table))
-                        ->fetchColumn();
+                    $maxId = self::leakGuardQuery(
+                        $this->leakGuardConnections[$connection],
+                        sprintf('select coalesce(max(`id`), 0) from `%s`', $table),
+                    )->fetchColumn();
 
                     self::$leakGuardBaselineIds[$key] = (int)$maxId;
                 }
@@ -215,7 +218,10 @@ trait DetectsLeakedRows
                 $select[] = sprintf('%s as `c%d`', $sql, $index++);
             }
 
-            $row = $pdo->query(sprintf('select %s', implode(', ', $select)))->fetch(PDO::FETCH_NUM);
+            $row = self::leakGuardQuery($pdo, sprintf('select %s', implode(', ', $select)))->fetch(PDO::FETCH_NUM);
+            if (!is_array($row)) {
+                throw new RuntimeException(sprintf('Leak guard row count query returned no row on connection %s', $connection));
+            }
 
             $index = 0;
             foreach (array_keys($columns) as $key) {
@@ -224,6 +230,16 @@ trait DetectsLeakedRows
         }
 
         return $counts;
+    }
+
+    private static function leakGuardQuery(PDO $pdo, string $sql): PDOStatement
+    {
+        $statement = $pdo->query($sql);
+        if ($statement === false) {
+            throw new RuntimeException(sprintf('Leak guard query failed: %s', $sql));
+        }
+
+        return $statement;
     }
 
     /**

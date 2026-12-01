@@ -67,7 +67,7 @@ trait SavesPolylines
                 }
             }
 
-            $data['vertices_json'] = json_encode($realVertices);
+            $data['vertices_json'] = json_encode($realVertices, JSON_THROW_ON_ERROR);
 
             // The submitted vertices were validated against this limit, but their real-floor equivalents can be longer
             if (strlen($data['vertices_json']) > Polyline::VERTICES_JSON_MAX_LENGTH) {

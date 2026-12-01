@@ -7,6 +7,7 @@ use App\Models\DungeonKey;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use stdClass;
 use Tests\TestCases\PublicTestCase;
 
 /**
@@ -106,9 +107,9 @@ final class MakeMapIdNullableOnDungeonsTableTest extends PublicTestCase
         return $mapId === null ? null : (int)$mapId;
     }
 
-    private function mapIdColumn(): object
+    private function mapIdColumn(): stdClass
     {
         return collect(DB::select('SHOW COLUMNS FROM `dungeons`'))
-            ->firstOrFail(static fn(object $column): bool => $column->Field === 'map_id');
+            ->firstOrFail(static fn(stdClass $column): bool => $column->Field === 'map_id');
     }
 }

@@ -190,7 +190,7 @@ final class BenchmarkTest extends PublicTestCase
             $baseline = json_decode(File::get($jsonPath), true);
 
             $baseline['fingerprint']['phpVersion'] = '0.0.0';
-            File::put($baselinePath, json_encode($baseline));
+            File::put($baselinePath, json_encode($baseline, JSON_THROW_ON_ERROR));
 
             // Act + Assert
             $this->artisan('combatlog:benchmark', [

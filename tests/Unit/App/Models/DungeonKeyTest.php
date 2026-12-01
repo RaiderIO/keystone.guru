@@ -91,9 +91,12 @@ final class DungeonKeyTest extends PublicTestCase
      */
     private function seededDungeonKeysWhere(callable $filterFn): array
     {
+        $dungeonsJson = file_get_contents(database_path('seeders/dungeondata/dungeons.json'));
+        $this->assertIsString($dungeonsJson);
+
         /** @var list<array{key: string, raid: int}> $seededDungeons */
         $seededDungeons = json_decode(
-            file_get_contents(database_path('seeders/dungeondata/dungeons.json')),
+            $dungeonsJson,
             true,
             flags: JSON_THROW_ON_ERROR,
         );

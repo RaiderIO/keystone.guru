@@ -185,7 +185,7 @@ final class WagoToolsServiceTest extends PublicTestCase
         // Arrange - the latest build becomes part of a filesystem path, so anything but a build is refused
         $wagoToolsService = $this->createServiceWithBuildsResponse(json_encode([
             'wow' => [['version' => '../../12.1.0.69404']],
-        ]));
+        ], JSON_THROW_ON_ERROR));
 
         // Act
         $latestBuild = $wagoToolsService->getLatestBuild('wow');
@@ -293,7 +293,7 @@ final class WagoToolsServiceTest extends PublicTestCase
         // Arrange
         $wagoToolsService = $this->createServiceWithBuildsResponse(json_encode([
             'wow' => [['version' => '12.1.0.69382', 'created_at' => 'yesterday']],
-        ]));
+        ], JSON_THROW_ON_ERROR));
 
         // Act
         $releasedAt = $wagoToolsService->getBuildReleasedAt('wow', '12.1.0.69382');
@@ -308,7 +308,7 @@ final class WagoToolsServiceTest extends PublicTestCase
         // Arrange
         $wagoToolsService = $this->createServiceWithBuildsResponse(json_encode([
             'wow' => [['version' => '12.1.0.69382']],
-        ]));
+        ], JSON_THROW_ON_ERROR));
 
         // Act
         $releasedAt = $wagoToolsService->getBuildReleasedAt('wow', '12.1.0.69382');
@@ -351,7 +351,7 @@ final class WagoToolsServiceTest extends PublicTestCase
             'wowt' => [
                 ['product' => 'wowt', 'version' => '12.2.0.70001', 'created_at' => '2026-09-01 10:00:00', 'is_bgdl' => false],
             ],
-        ]);
+        ], JSON_THROW_ON_ERROR);
     }
 
     private function writeTable(string $table, string $contents, GameLocale $locale = GameLocale::English): void

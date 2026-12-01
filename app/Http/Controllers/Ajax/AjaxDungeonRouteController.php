@@ -198,7 +198,7 @@ class AjaxDungeonRouteController extends Controller
                 ->where('tags.tag_category_id', TagCategory::ALL[$tagCategoryName])
                 ->whereIn('tags.name', $tags)
                 // https://stackoverflow.com/a/3267635/771270; this enables AND behaviour for multiple tags
-                ->havingRaw(sprintf('COUNT(DISTINCT tags.name) >= %d', count($tags)));
+                ->havingRaw('COUNT(DISTINCT tags.name) >= ?', [count($tags)]);
         }
 
         // If logged in
@@ -805,8 +805,8 @@ class AjaxDungeonRouteController extends Controller
 
         try {
             /** @var Collection<int, ImportWarning> $warnings */
-            $warnings     = new Collection();
-            $dungeonRoute = $mdtExportStringService
+            $warnings  = new Collection();
+            $mdtString = $mdtExportStringService
                 ->setDungeonRoute($dungeonRoute)
                 ->getEncodedString($warnings, $useCache);
 
@@ -816,7 +816,7 @@ class AjaxDungeonRouteController extends Controller
             }
 
             return [
-                'mdt_string' => $dungeonRoute,
+                'mdt_string' => $mdtString,
                 'warnings'   => $warningResult,
             ];
         } catch (InvalidMDTDungeonException $ex) {

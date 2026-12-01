@@ -22,6 +22,7 @@ use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Feature\Traits\CreatesWalkGraphEdgeKeys;
 use Tests\Fixtures\Traits\CreatesDungeon;
 use Tests\TestCases\PublicTestCase;
 
@@ -30,6 +31,7 @@ use Tests\TestCases\PublicTestCase;
 final class PackReachabilityServiceTest extends PublicTestCase
 {
     use CreatesDungeon;
+    use CreatesWalkGraphEdgeKeys;
 
     private const int UI_MAP_ID = 9_990_834;
 
@@ -325,7 +327,7 @@ final class PackReachabilityServiceTest extends PublicTestCase
             }
 
             for ($i = 1; $i < count($cells); $i++) {
-                $edgeCounts[WalkGrid::edgeKey(
+                $edgeCounts[$this->edgeKey(
                     $this->baseCellX + $cells[$i - 1][0],
                     $this->baseCellY + $cells[$i - 1][1],
                     $this->baseCellX + $cells[$i][0],

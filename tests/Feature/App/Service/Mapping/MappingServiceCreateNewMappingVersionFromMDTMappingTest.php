@@ -424,7 +424,7 @@ final class MappingServiceCreateNewMappingVersionFromMDTMappingTest extends Publ
         // One dungeon at a time: the current mapping version is lazy-loaded, which a multi-row result forbids
         $dungeon = null;
         foreach (Dungeon::query()->whereNotNull('challenge_mode_id')->orderBy('id')->pluck('id') as $dungeonId) {
-            $candidate      = Dungeon::query()->findOrFail($dungeonId);
+            $candidate      = Dungeon::query()->findOrFail((int)$dungeonId);
             $mappingVersion = $candidate->getCurrentMappingVersion();
             if ($mappingVersion !== null
                 && $mappingVersion->enemy_forces_required > 0

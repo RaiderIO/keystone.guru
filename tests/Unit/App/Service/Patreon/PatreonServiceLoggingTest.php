@@ -59,7 +59,7 @@ final class PatreonServiceLoggingTest extends PublicTestCase
         self::assertCount(1, $logger->records);
         self::assertSame('PatreonServiceLogging::linkToUserAccountTokens', $logger->records[0]['message']);
 
-        $serializedContext = json_encode($logger->records[0]['context']);
+        $serializedContext = json_encode($logger->records[0]['context'], JSON_THROW_ON_ERROR);
         self::assertStringNotContainsString('access-token-value', $serializedContext);
         self::assertStringNotContainsString('refresh-token-value', $serializedContext);
         self::assertSame(

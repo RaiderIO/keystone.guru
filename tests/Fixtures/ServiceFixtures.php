@@ -51,7 +51,7 @@ class ServiceFixtures
      * @throws Exception
      */
     /**
-     * @param  array<int, string> $methodsToMock
+     * @param  list<non-empty-string> $methodsToMock
      * @throws Exception
      */
     public static function getAffixGroupEaseTierServiceMock(
@@ -60,7 +60,7 @@ class ServiceFixtures
         ?AffixGroupEaseTierServiceLoggingInterface $log = null,
         array                                      $methodsToMock = [],
         ?SeasonAffixGroupServiceInterface          $seasonAffixGroupService = null,
-    ): MockObject|AffixGroupEaseTierServiceInterface {
+    ): MockObject&AffixGroupEaseTierServiceInterface {
         return $testCase
             ->getMockBuilderPublic(AffixGroupEaseTierService::class)
             ->onlyMethods($methodsToMock)
@@ -76,7 +76,7 @@ class ServiceFixtures
      * @throws Exception
      */
     /**
-     * @param  array<int, string> $methodsToMock
+     * @param  list<non-empty-string> $methodsToMock
      * @throws Exception
      */
     public static function getViewServiceMock(
@@ -87,7 +87,7 @@ class ServiceFixtures
         array                               $methodsToMock = [],
         ?SeasonAffixGroupServiceInterface   $seasonAffixGroupService = null,
         ?ApiRequestServiceInterface         $apiRequestService = null,
-    ): MockObject|ViewService {
+    ): MockObject&ViewService {
         return $testCase
             ->getMockBuilderPublic(ViewService::class)
             ->onlyMethods($methodsToMock)
@@ -102,14 +102,14 @@ class ServiceFixtures
     }
 
     /**
-     * @param  array<int, string> $methodsToMock
+     * @param  list<non-empty-string> $methodsToMock
      * @throws Exception
      */
     public static function getCombatLogServiceMock(
         PublicTestCase                   $testCase,
         CombatLogServiceLoggingInterface $log,
         array                            $methodsToMock = [],
-    ): MockObject|CombatLogServiceInterface {
+    ): MockObject&CombatLogServiceInterface {
         return $testCase
             ->getMockBuilderPublic(CombatLogService::class)
             ->setConstructorArgs([
@@ -120,7 +120,7 @@ class ServiceFixtures
     }
 
     /**
-     * @param  array<int, string> $methodsToMock
+     * @param  list<non-empty-string> $methodsToMock
      * @throws Exception
      */
     public static function getResultEventDungeonRouteServiceMock(
@@ -128,7 +128,7 @@ class ServiceFixtures
         CombatLogService                             $combatLogService,
         CombatLogDungeonRouteServiceLoggingInterface $log,
         array                                        $methodsToMock = [],
-    ): MockObject|ResultEventDungeonRouteServiceInterface {
+    ): MockObject&ResultEventDungeonRouteServiceInterface {
         return $testCase
             ->getMockBuilderPublic(ResultEventDungeonRouteService::class)
             ->setConstructorArgs([
@@ -140,20 +140,20 @@ class ServiceFixtures
     }
 
     /**
-     * @param  array<int, string> $methodsToMock
+     * @param  list<non-empty-string> $methodsToMock
      * @throws Exception
      */
     public static function getExpansionServiceMock(
         PublicTestCase $testCase,
         array          $methodsToMock = [],
-    ): MockObject|ExpansionServiceInterface {
+    ): MockObject&ExpansionServiceInterface {
         return $testCase->getMockBuilderPublic(ExpansionService::class)
             ->onlyMethods($methodsToMock)
             ->getMock();
     }
 
     /**
-     * @param  array<int, string>           $methodsToMock
+     * @param  list<non-empty-string>       $methodsToMock
      * @param  Collection<int, Season>|null $seasons
      * @throws Exception
      */
@@ -162,7 +162,7 @@ class ServiceFixtures
         ?SeasonRepositoryInterface $seasonRepository = null,
         array                      $methodsToMock = [],
         ?Collection                $seasons = null,
-    ): MockObject|SeasonServiceInterface {
+    ): MockObject&SeasonServiceInterface {
         $methodsToMock[]          = 'getSeasons';
         $seasonServiceMockBuilder = $testCase
             ->getMockBuilderPublic(SeasonService::class)
@@ -188,14 +188,14 @@ class ServiceFixtures
      * @throws Exception
      */
     /**
-     * @param  array<int, string> $methodsToMock
+     * @param  list<non-empty-string> $methodsToMock
      * @throws Exception
      */
     public static function getSeasonAffixGroupServiceMock(
         PublicTestCase          $testCase,
         ?SeasonServiceInterface $seasonService = null,
         array                   $methodsToMock = [],
-    ): MockObject|SeasonAffixGroupServiceInterface {
+    ): MockObject&SeasonAffixGroupServiceInterface {
         return $testCase
             ->getMockBuilderPublic(SeasonAffixGroupService::class)
             ->setConstructorArgs([
@@ -206,13 +206,13 @@ class ServiceFixtures
     }
 
     /**
-     * @param  array<int, string> $methodsToMock
+     * @param  list<non-empty-string> $methodsToMock
      * @throws Exception
      */
     public static function getCoordinatesServiceMock(
         PublicTestCase $testCase,
         array          $methodsToMock = [],
-    ): MockObject|CoordinatesServiceInterface {
+    ): MockObject&CoordinatesServiceInterface {
         return $testCase
             ->getMockBuilderPublic(CoordinatesService::class)
             ->onlyMethods($methodsToMock)
@@ -223,14 +223,14 @@ class ServiceFixtures
      * @throws Exception
      */
     /**
-     * @param  array<int, string> $methodsToMock
+     * @param  list<non-empty-string> $methodsToMock
      * @throws Exception
      */
     public static function getMetricServiceMock(
         PublicTestCase         $testCase,
         array                  $methodsToMock = [],
         ?CacheServiceInterface $cacheService = null,
-    ): MockObject|MetricService {
+    ): MockObject&MetricService {
         return $testCase
             ->getMockBuilderPublic(MetricService::class)
             ->onlyMethods($methodsToMock)
@@ -244,7 +244,7 @@ class ServiceFixtures
      * @throws Exception
      */
     /**
-     * @param  array<int, string> $methodsToMock
+     * @param  list<non-empty-string> $methodsToMock
      * @throws Exception
      */
     public static function getSpellServiceMock(
@@ -252,7 +252,7 @@ class ServiceFixtures
         array                         $methodsToMock = [],
         ?SpellRepositoryInterface     $spellRepository = null,
         ?SpellServiceLoggingInterface $log = null,
-    ): MockObject|SpellService {
+    ): MockObject&SpellService {
         return $testCase
             ->getMockBuilderPublic(SpellService::class)
             ->onlyMethods($methodsToMock)
@@ -267,7 +267,7 @@ class ServiceFixtures
      * @throws Exception
      */
     /**
-     * @param  array<int, string> $methodsToMock
+     * @param  list<non-empty-string> $methodsToMock
      * @throws Exception
      */
     public static function getCombatLogEventServiceMock(
@@ -276,7 +276,7 @@ class ServiceFixtures
         ?CoordinatesServiceInterface           $coordinatesService = null,
         ?CombatLogEventServiceLoggingInterface $log = null,
         ?SeasonServiceInterface                $seasonService = null,
-    ): MockObject|CombatLogEventService {
+    ): MockObject&CombatLogEventService {
         return $testCase
             ->getMockBuilderPublic(CombatLogEventService::class)
             ->onlyMethods($methodsToMock)
@@ -289,13 +289,13 @@ class ServiceFixtures
     }
 
     /**
-     * @param  array<int, string> $methodsToMock
+     * @param  list<non-empty-string> $methodsToMock
      * @throws Exception
      */
     public static function createRedisService(
         PublicTestCase $testCase,
         array          $methodsToMock = [],
-    ): MockObject|RedisServiceInterface {
+    ): MockObject&RedisServiceInterface {
         return $testCase
             ->getMockBuilderPublic(RedisServiceInterface::class)
             ->onlyMethods($methodsToMock)
@@ -308,7 +308,7 @@ class ServiceFixtures
      * @throws Exception
      */
     /**
-     * @param  array<int, string> $methodsToMock
+     * @param  list<non-empty-string> $methodsToMock
      * @throws Exception
      */
     public static function getCacheServiceMock(
@@ -316,7 +316,7 @@ class ServiceFixtures
         array                         $methodsToMock = [],
         ?RedisServiceInterface        $redisService = null,
         ?CacheServiceLoggingInterface $log = null,
-    ): MockObject|CacheService {
+    ): MockObject&CacheService {
         return $testCase
             ->getMockBuilderPublic(CacheService::class)
             ->onlyMethods($methodsToMock)
@@ -328,7 +328,7 @@ class ServiceFixtures
     }
 
     /**
-     * @param  array<int, string> $methodsToMock
+     * @param  list<non-empty-string> $methodsToMock
      * @throws Exception
      */
     public static function getDungeonRouteSaveService(
@@ -337,7 +337,7 @@ class ServiceFixtures
         ?ThumbnailServiceInterface               $thumbnailService = null,
         ?DungeonRouteSaveServiceLoggingInterface $log = null,
         array                                    $methodsToMock = [],
-    ): MockObject|DungeonRouteSaveService {
+    ): MockObject&DungeonRouteSaveService {
         return $testCase
             ->getMockBuilderPublic(DungeonRouteSaveService::class)
             ->setConstructorArgs([
@@ -353,15 +353,15 @@ class ServiceFixtures
      * @throws Exception
      */
     /**
-     * @param  array<int, string> $methodsToMock
+     * @param  list<non-empty-string> $methodsToMock
      * @throws Exception
      */
     public static function getCloudflareServiceMock(
-        PublicTestCase                        $testCase,
-        array                                 $methodsToMock = [],
-        CacheServiceInterface|MockObject|null $cacheService = null,
-        ?CloudflareServiceLoggingInterface    $log = null,
-    ): MockObject|CloudflareService {
+        PublicTestCase                     $testCase,
+        array                              $methodsToMock = [],
+        ?CacheServiceInterface             $cacheService = null,
+        ?CloudflareServiceLoggingInterface $log = null,
+    ): MockObject&CloudflareService {
         return $testCase
             ->getMockBuilderPublic(CloudflareService::class)
             ->onlyMethods($methodsToMock)

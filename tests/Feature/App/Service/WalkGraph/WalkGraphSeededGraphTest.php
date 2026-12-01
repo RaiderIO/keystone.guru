@@ -19,6 +19,7 @@ use Database\Seeders\WalkGraphSeeder;
 use Illuminate\Support\Facades\File;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Feature\Traits\CreatesWalkGraphEdgeKeys;
 use Tests\Fixtures\Traits\CreatesDungeon;
 use Tests\TestCases\PublicTestCase;
 
@@ -30,6 +31,7 @@ use Tests\TestCases\PublicTestCase;
 final class WalkGraphSeededGraphTest extends PublicTestCase
 {
     use CreatesDungeon;
+    use CreatesWalkGraphEdgeKeys;
 
     private const int UI_MAP_ID = 9_990_811;
 
@@ -70,13 +72,13 @@ final class WalkGraphSeededGraphTest extends PublicTestCase
         [$floor, $mappingVersion, $baseCellX, $baseCellY] = $this->createFloor();
 
         $seededEdgeCounts = [
-            WalkGrid::edgeKey($baseCellX, $baseCellY, $baseCellX + 1, $baseCellY)     => self::SEEDED_RUN_COUNT,
-            WalkGrid::edgeKey($baseCellX + 1, $baseCellY, $baseCellX + 2, $baseCellY) => self::SEEDED_RUN_COUNT,
+            $this->edgeKey($baseCellX, $baseCellY, $baseCellX + 1, $baseCellY)     => self::SEEDED_RUN_COUNT,
+            $this->edgeKey($baseCellX + 1, $baseCellY, $baseCellX + 2, $baseCellY) => self::SEEDED_RUN_COUNT,
         ];
         $this->writeWalkGraphFile($seededEdgeCounts);
         new WalkGraphSeeder($this->rootDir)->run();
         CombatLogWalkGraphContribution::factory()
-            ->withEdgeKeys([WalkGrid::edgeKey($baseCellX + 50, $baseCellY + 50, $baseCellX + 51, $baseCellY + 50)])
+            ->withEdgeKeys([$this->edgeKey($baseCellX + 50, $baseCellY + 50, $baseCellX + 51, $baseCellY + 50)])
             ->create(['ui_map_id' => self::UI_MAP_ID]);
         $this->createPackAtCell($mappingVersion, $floor, $baseCellX, $baseCellY);
         $this->createPackAtCell($mappingVersion, $floor, $baseCellX + 2, $baseCellY);
@@ -111,7 +113,7 @@ final class WalkGraphSeededGraphTest extends PublicTestCase
             'largest_component_node_count' => count($edgeCounts) + 1,
             'built_at'                     => '2026-11-01T04:00:00+00:00',
             'edges'                        => base64_encode(WalkGrid::encodeEdgeCounts($edgeCounts)),
-        ]]));
+        ]], JSON_THROW_ON_ERROR));
     }
 
     /**

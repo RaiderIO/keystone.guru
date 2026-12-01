@@ -179,7 +179,7 @@ final class APIPatreonDiagnosticsControllerTest extends PublicTestCase
 
         // No response may carry a usable address, for any caller
         $body = $response->json();
-        $this->assertStringNotContainsString(self::CAMPAIGN_EMAIL, json_encode($body));
+        $this->assertStringNotContainsString(self::CAMPAIGN_EMAIL, json_encode($body, JSON_THROW_ON_ERROR));
         $this->assertNotNull($response->json('data.link_email'));
     }
 
@@ -203,7 +203,10 @@ final class APIPatreonDiagnosticsControllerTest extends PublicTestCase
         $this->assertStringNotContainsString($this->user->email, $driftCandidate);
 
         // The domain survives masking, which is what makes the drift readable against the link's email
-        $this->assertStringEndsWith((string)mb_strstr($this->user->email, '@'), $driftCandidate);
+        $emailDomain = mb_strstr($this->user->email, '@');
+        $this->assertIsString($emailDomain);
+        $this->assertTrue($emailDomain !== '');
+        $this->assertStringEndsWith($emailDomain, $driftCandidate);
         $this->assertStringNotContainsString('other-provider.test', $driftCandidate);
     }
 

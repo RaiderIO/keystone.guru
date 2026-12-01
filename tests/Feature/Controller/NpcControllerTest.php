@@ -448,7 +448,7 @@ final class NpcControllerTest extends PublicTestCase
 
         // Assert
         $response->assertOk();
-        $html = $response->getContent();
+        $html = $response->content();
         $this->assertStringContainsString(sprintf("width='24px'/> %s (%d)", e(e($spellName)), $spell->id), $html);
         $this->assertStringNotContainsString(sprintf("width='24px'/> %s (%d)", e($spellName), $spell->id), $html);
         $this->assertStringContainsString(sprintf("<img src='%s'", e(e($spell->icon_url))), $html);

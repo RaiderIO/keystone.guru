@@ -149,7 +149,7 @@ function hex2rgb(string $hex): array
         throw new Exception('Invalid hex value');
     }
 
-    return array_map(hexdec(...), $parts);
+    return array_map(static fn(string $part): int => (int)hexdec($part), $parts);
 }
 
 /**
@@ -270,7 +270,7 @@ function nextPullColor(?string $previousPullColor): string
     return $result;
 }
 
-/** @param array<int, array{float, string}> $handlers */
+/** @param array<int, array{int|float, string}> $handlers */
 function pickHexFromHandlers(array $handlers, float $weight): string
 {
     assert(count($handlers) > 1, 'Handlers.length <= 1!');

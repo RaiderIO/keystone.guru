@@ -262,7 +262,7 @@ final class PickerTest extends PublicTestCase
         // Assert
         $this->assertStringContainsString('data-inline-id="test_picker"', $html);
         $this->assertStringContainsString('data-inline-path="common/dungeonroute/picker"', $html);
-        $this->assertStringContainsString(e(json_encode($options)), $html);
+        $this->assertStringContainsString(e(json_encode($options, JSON_THROW_ON_ERROR)), $html);
     }
 
     #[Test]
@@ -384,7 +384,7 @@ final class PickerTest extends PublicTestCase
             throw $viewException->getPrevious() ?? $viewException;
         }
 
-        $this->assertSame(1, preg_match("/_inlineManager\\.init\\('test_picker', 'common\\/dungeonroute\\/picker', (\\{.*?\\})\\);/s", $scripts, $matches));
+        $this->assertTrue(preg_match("/_inlineManager\\.init\\('test_picker', 'common\\/dungeonroute\\/picker', (\\{.*?\\})\\);/s", $scripts, $matches) === 1);
 
         return [$html, json_decode($matches[1], true, flags: JSON_THROW_ON_ERROR)];
     }

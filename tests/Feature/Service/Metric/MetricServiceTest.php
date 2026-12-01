@@ -7,6 +7,7 @@ use App\Service\Metric\MetricServiceInterface;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use stdClass;
 use Tests\TestCases\PublicTestCase;
 
 #[Group('Metric')]
@@ -108,7 +109,7 @@ final class MetricServiceTest extends PublicTestCase
         );
     }
 
-    private function getAggregation(string $tag): ?object
+    private function getAggregation(string $tag): ?stdClass
     {
         return DB::table('metric_aggregations')
             ->where('model_id', self::TEST_MODEL_ID)

@@ -42,6 +42,7 @@ final class DungeonGridTabsQueryCountTest extends PublicTestCase
     private function parseExpansionTabs(string $html): array
     {
         $parts = preg_split('/<div id="([^"]+)-grid-content"/', $html, -1, PREG_SPLIT_DELIM_CAPTURE);
+        $this->assertIsArray($parts);
 
         $result = [];
         for ($i = 1; $i < count($parts); $i += 2) {
@@ -120,7 +121,9 @@ final class DungeonGridTabsQueryCountTest extends PublicTestCase
         $gameVersion = GameVersion::firstWhere('key', $gameVersionKey);
         $initialTabs = $this->expectedExpansionTabs($gameVersion);
         $this->assertNotEmpty($initialTabs);
-        $inactiveDungeon = Dungeon::findOrFail(reset($initialTabs)[0]);
+        $firstTab = reset($initialTabs);
+        $this->assertIsArray($firstTab);
+        $inactiveDungeon = Dungeon::findOrFail($firstTab[0]);
 
         try {
             Dungeon::query()->whereKey($inactiveDungeon->id)->update(['active' => false]);

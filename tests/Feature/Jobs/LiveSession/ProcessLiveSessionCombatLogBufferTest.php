@@ -200,7 +200,7 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
 
         $killZone = $this->createPitOfSaronKillZone($dungeonRoute);
 
-        $this->storeBatch($liveSession, file(base_path('tests') . self::PIT_OF_SARON_EVENTS_FILE, FILE_IGNORE_NEW_LINES), 1);
+        $this->storeBatch($liveSession, $this->getPitOfSaronLines(), 1);
 
         try {
             /** @var LiveSessionBufferProcessingServiceInterface $service */
@@ -255,7 +255,7 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
             'dungeon_route_id' => $dungeonRoute->id,
         ]);
 
-        $this->storeBatch($liveSession, file(base_path('tests') . self::PIT_OF_SARON_EVENTS_FILE, FILE_IGNORE_NEW_LINES), 1);
+        $this->storeBatch($liveSession, $this->getPitOfSaronLines(), 1);
 
         try {
             /** @var LiveSessionBufferProcessingServiceInterface $service */
@@ -312,7 +312,7 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
 
         $killZone = $this->createPitOfSaronKillZone($dungeonRoute);
 
-        $this->storeBatch($liveSession, file(base_path('tests') . self::PIT_OF_SARON_EVENTS_FILE, FILE_IGNORE_NEW_LINES), 1);
+        $this->storeBatch($liveSession, $this->getPitOfSaronLines(), 1);
 
         try {
             /** @var LiveSessionBufferProcessingServiceInterface $service */
@@ -378,7 +378,7 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
             $this->markTestSkipped('No current mapping version for Pit of Saron');
         }
 
-        $allLines = explode("\n", file_get_contents(base_path('tests') . self::PIT_OF_SARON_EVENTS_FILE));
+        $allLines = explode("\n", $this->getPitOfSaronContents());
 
         // Full-log run in a separate session
         /** @var DungeonRoute $fullRoute */
@@ -468,7 +468,7 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
             $this->markTestSkipped('No current mapping version for Pit of Saron');
         }
 
-        $allLines = explode("\n", file_get_contents(base_path('tests') . self::PIT_OF_SARON_EVENTS_FILE));
+        $allLines = explode("\n", $this->getPitOfSaronContents());
 
         /** @var DungeonRoute $fullRoute */
         $fullRoute = DungeonRoute::factory()->create(['dungeon_id' => $dungeon->id, 'mapping_version_id' => $mappingVersion->id]);
@@ -495,7 +495,7 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
             // Incremental run: feed the log in chunks, each one stored as a batch the way the live controller
             // stores them and replayed behind the *reduced* checkpoint the previous processBuffer() left behind.
             // This is what proves a kill spanning chunks is not lost by the reduction.
-            $chunks = array_chunk($allLines, (int)ceil(count($allLines) / 5));
+            $chunks = array_chunk($allLines, max(1, (int)ceil(count($allLines) / 5)));
             foreach ($chunks as $index => $chunk) {
                 $this->storeBatch($chunkedSession, $chunk, $index + 1);
 
@@ -564,7 +564,7 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
 
         $killZone = $this->createPitOfSaronKillZone($dungeonRoute);
 
-        $this->storeBatch($liveSession, file(base_path('tests') . self::PIT_OF_SARON_EVENTS_FILE, FILE_IGNORE_NEW_LINES), 1);
+        $this->storeBatch($liveSession, $this->getPitOfSaronLines(), 1);
 
         try {
             /** @var LiveSessionBufferProcessingServiceInterface $service */
@@ -714,7 +714,7 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
 
         $killZone = $this->createPitOfSaronKillZone($dungeonRoute);
 
-        $this->storeBatch($liveSession, file(base_path('tests') . self::PIT_OF_SARON_EVENTS_FILE, FILE_IGNORE_NEW_LINES), 1);
+        $this->storeBatch($liveSession, $this->getPitOfSaronLines(), 1);
 
         try {
             /** @var LiveSessionBufferProcessingServiceInterface $service */
@@ -1130,7 +1130,7 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
 
             $checkpoint = LiveSessionCombatLogBuffer::query()->where('live_session_id', $liveSession->id)->first();
             $this->assertNotNull($checkpoint, 'The run must store a checkpoint');
-            $this->assertNotEmpty(gzdecode($checkpoint->buffer));
+            $this->assertNotEmpty($this->decodeGzip($checkpoint->buffer));
         } finally {
             $this->cleanupLiveSessionEnemyState($liveSession->id, []);
             LiveSessionPlayerPosition::query()->where('live_session_id', $liveSession->id)->delete();
@@ -1182,10 +1182,10 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
 
             $batch->refresh();
             $this->assertNull($batch->consumed_at, 'The batch must stay pending');
-            $this->assertSame(implode("\n", $batchLines), gzdecode($batch->lines), 'The batch must keep its lines');
+            $this->assertSame(implode("\n", $batchLines), $this->decodeGzip($batch->lines), 'The batch must keep its lines');
 
             $checkpoint = LiveSessionCombatLogBuffer::query()->where('live_session_id', $liveSession->id)->firstOrFail();
-            $this->assertSame($checkpointText, gzdecode($checkpoint->buffer), 'The checkpoint must not be rewritten');
+            $this->assertSame($checkpointText, $this->decodeGzip($checkpoint->buffer), 'The checkpoint must not be rewritten');
 
             $this->assertSame([$tmpFile], FillingDiskStreamWrapper::getUnlinkedPaths(), 'The partly written file must be removed');
         } finally {
@@ -1274,7 +1274,7 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
             // Assert
             $checkpoint = LiveSessionCombatLogBuffer::query()->where('live_session_id', $liveSession->id)->first();
             $this->assertNotNull($checkpoint, 'The run must store a checkpoint');
-            $this->assertSame([$firstLine, $secondLine], explode("\n", gzdecode($checkpoint->buffer)));
+            $this->assertSame([$firstLine, $secondLine], explode("\n", $this->decodeGzip($checkpoint->buffer)));
         } finally {
             $this->cleanupLiveSessionEnemyState($liveSession->id, []);
             LiveSessionPlayerPosition::query()->where('live_session_id', $liveSession->id)->delete();
@@ -1352,11 +1352,11 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
             $this->assertNotNull($second->fresh()->consumed_at, 'The batches before the gap must be consumed');
             $held->refresh();
             $this->assertNull($held->consumed_at, 'The batch behind the gap must stay pending');
-            $this->assertSame([$heldLine], explode("\n", gzdecode($held->lines)), 'The batch behind the gap must keep its lines');
+            $this->assertSame([$heldLine], explode("\n", $this->decodeGzip($held->lines)), 'The batch behind the gap must keep its lines');
             $this->assertEquals(Carbon::now()->addSeconds(30), $heldUntil, 'The pass must say when the gap is skipped');
 
             $checkpoint = LiveSessionCombatLogBuffer::query()->where('live_session_id', $liveSession->id)->firstOrFail();
-            $this->assertSame([$firstLine, $secondLine], explode("\n", gzdecode($checkpoint->buffer)));
+            $this->assertSame([$firstLine, $secondLine], explode("\n", $this->decodeGzip($checkpoint->buffer)));
         } finally {
             $this->cleanupLiveSessionEnemyState($liveSession->id, []);
             LiveSessionPlayerPosition::query()->where('live_session_id', $liveSession->id)->delete();
@@ -1396,7 +1396,7 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
             $this->assertNull($heldUntilAfterGrace);
 
             $checkpoint = LiveSessionCombatLogBuffer::query()->where('live_session_id', $liveSession->id)->firstOrFail();
-            $this->assertSame([$firstLine, $heldLine], explode("\n", gzdecode($checkpoint->buffer)));
+            $this->assertSame([$firstLine, $heldLine], explode("\n", $this->decodeGzip($checkpoint->buffer)));
         } finally {
             $this->cleanupLiveSessionEnemyState($liveSession->id, []);
             LiveSessionPlayerPosition::query()->where('live_session_id', $liveSession->id)->delete();
@@ -1520,7 +1520,7 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
             $this->assertNull($held->fresh()->consumed_at);
 
             $checkpoint = LiveSessionCombatLogBuffer::query()->where('live_session_id', $liveSession->id)->firstOrFail();
-            $this->assertSame([$firstLine, $secondLine], explode("\n", gzdecode($checkpoint->buffer)), 'Unsequenced batches replay by arrival');
+            $this->assertSame([$firstLine, $secondLine], explode("\n", $this->decodeGzip($checkpoint->buffer)), 'Unsequenced batches replay by arrival');
         } finally {
             $this->cleanupLiveSessionEnemyState($liveSession->id, []);
             LiveSessionPlayerPosition::query()->where('live_session_id', $liveSession->id)->delete();
@@ -1604,7 +1604,7 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
             // Assert: the 5000 spam lines are gone, leaving roughly the original relevant set
             $checkpoint = LiveSessionCombatLogBuffer::query()->where('live_session_id', $liveSession->id)->first();
             $this->assertNotNull($checkpoint, 'The run must store a checkpoint');
-            $keptLines = explode("\n", gzdecode($checkpoint->buffer));
+            $keptLines = explode("\n", $this->decodeGzip($checkpoint->buffer));
 
             $this->assertGreaterThan(0, count($keptLines));
             $this->assertLessThan(count($spamLog) / 2, count($keptLines), 'Expected the reduction to drop the injected spam');
@@ -1704,8 +1704,8 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
                 'The kills before and after an unparsable line must be recorded',
             );
 
-            $cleanCheckpoint   = explode("\n", gzdecode(LiveSessionCombatLogBuffer::query()->where('live_session_id', $cleanSession->id)->firstOrFail()->buffer));
-            $invalidCheckpoint = explode("\n", gzdecode(LiveSessionCombatLogBuffer::query()->where('live_session_id', $invalidSession->id)->firstOrFail()->buffer));
+            $cleanCheckpoint   = explode("\n", $this->decodeGzip(LiveSessionCombatLogBuffer::query()->where('live_session_id', $cleanSession->id)->firstOrFail()->buffer));
+            $invalidCheckpoint = explode("\n", $this->decodeGzip(LiveSessionCombatLogBuffer::query()->where('live_session_id', $invalidSession->id)->firstOrFail()->buffer));
             $this->assertSame($cleanCheckpoint, $invalidCheckpoint, 'An unparsable line must not be kept in the checkpoint');
         } finally {
             $this->cleanupPitOfSaronSession($cleanRoute, $cleanSession, $cleanKillZone);
@@ -1775,7 +1775,7 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
             $service->processBuffer($liveSession);
             $positionAfterMoving = $this->findPitOfSaronCasterPosition($liveSession);
 
-            $this->assertStringContainsString($retainedCastLine, gzdecode($liveSession->combatLogBuffer()->firstOrFail()->buffer));
+            $this->assertStringContainsString($retainedCastLine, $this->decodeGzip($liveSession->combatLogBuffer()->firstOrFail()->buffer));
             $this->assertNotEquals([$positionAtTheCast->lat, $positionAtTheCast->lng], [$positionAfterMoving->lat, $positionAfterMoving->lng]);
 
             $this->storeBatch($liveSession, [str_replace('22:23:09.1422', '22:23:20.0002', $lines[16])], 3);
@@ -2078,7 +2078,26 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
      */
     private function getPitOfSaronLines(int $offset = 0, ?int $length = null): array
     {
-        return array_slice(file(base_path('tests') . self::PIT_OF_SARON_EVENTS_FILE, FILE_IGNORE_NEW_LINES), $offset, $length);
+        $lines = file(base_path('tests') . self::PIT_OF_SARON_EVENTS_FILE, FILE_IGNORE_NEW_LINES);
+        $this->assertIsArray($lines);
+
+        return array_slice($lines, $offset, $length);
+    }
+
+    private function getPitOfSaronContents(): string
+    {
+        $contents = file_get_contents(base_path('tests') . self::PIT_OF_SARON_EVENTS_FILE);
+        $this->assertIsString($contents);
+
+        return $contents;
+    }
+
+    private function decodeGzip(string $data): string
+    {
+        $decoded = gzdecode($data);
+        $this->assertIsString($decoded);
+
+        return $decoded;
     }
 
     /**

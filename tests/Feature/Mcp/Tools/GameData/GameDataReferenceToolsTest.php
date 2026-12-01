@@ -210,6 +210,8 @@ final class GameDataReferenceToolsTest extends McpTestCase
         $expectedHealth    = (int)$npc->calculateHealthForKey($mappingVersion->gameVersion, 8, [Affix::AFFIX_FORTIFIED]);
         $unfortifiedHealth = (int)$npc->calculateHealthForKey($mappingVersion->gameVersion, 8);
         $this->assertNotSame($unfortifiedHealth, $expectedHealth, 'Fortified must change this NPC\'s health at this key level');
+        $npcIndex = $npcIds->search($npc->id);
+        $this->assertIsInt($npcIndex);
         // npc_characteristics is filled from combat logs, so the seed holds none: give the NPC one of its own
         $npcCharacteristic = NpcCharacteristic::create(['npc_id' => $npc->id, 'characteristic_id' => Characteristic::query()->orderBy('id')->firstOrFail()->id]);
 
@@ -219,7 +221,7 @@ final class GameDataReferenceToolsTest extends McpTestCase
                 'dungeon'   => $dungeon->key,
                 'key_level' => 8,
                 'affixes'   => [Affix::AFFIX_FORTIFIED],
-                'page'      => intdiv($npcIds->search($npc->id), (int)config('keystoneguru.api.mcp.npcs_per_page')) + 1,
+                'page'      => intdiv($npcIndex, (int)config('keystoneguru.api.mcp.npcs_per_page')) + 1,
             ]);
 
             // Assert

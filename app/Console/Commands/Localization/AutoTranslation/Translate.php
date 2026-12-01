@@ -5,6 +5,7 @@ namespace App\Console\Commands\Localization\AutoTranslation;
 use App\Console\Commands\Localization\Traits\ExportsTranslations;
 use Arr;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\File;
 use Str;
 use VildanBina\LaravelAutoTranslation\Services\TranslationEngineService;
 use VildanBina\LaravelAutoTranslation\TranslationWorkflowService;
@@ -45,7 +46,7 @@ class Translate extends Command
 
         $driver = $this->argument('driver');
 
-        $texts = json_decode(file_get_contents(base_path('lang/texts_to_translate.json')), true);
+        $texts = json_decode(File::get(base_path('lang/texts_to_translate.json')), true);
 
         $validKeys = [
             //            'affixes',

@@ -21,8 +21,8 @@ final class WalkGridGraphTest extends PublicTestCase
         $graph = $this->createGraph([
             [[0, 0], [0, 1], [0, 2], [0, 3], [0, 4], [1, 4], [2, 4], [2, 3], [2, 2], [2, 1], [2, 0]],
         ]);
-        $from = $graph->snap(1.5, 1.5, 1.0);
-        $to   = $graph->snap(7.5, 1.5, 1.0);
+        $from = $this->snapToNode($graph, 1.5, 1.5, 1.0);
+        $to   = $this->snapToNode($graph, 7.5, 1.5, 1.0);
 
         // Act
         $distances = $graph->getDistancesFrom($from, 1000.0);
@@ -36,8 +36,8 @@ final class WalkGridGraphTest extends PublicTestCase
     {
         // Arrange
         $graph = $this->createGraph([[[0, 0], [1, 1], [2, 2]]]);
-        $from  = $graph->snap(1.5, 1.5, 1.0);
-        $to    = $graph->snap(7.5, 7.5, 1.0);
+        $from  = $this->snapToNode($graph, 1.5, 1.5, 1.0);
+        $to    = $this->snapToNode($graph, 7.5, 7.5, 1.0);
 
         // Act
         $distances = $graph->getDistancesFrom($from, 1000.0);
@@ -54,8 +54,8 @@ final class WalkGridGraphTest extends PublicTestCase
             [[0, 0], [1, 1], [2, 2], [1, 3]],
             [[0, 0], [0, 1], [0, 2], [0, 3], [1, 3]],
         ]);
-        $from = $graph->snap(1.5, 1.5, 1.0);
-        $to   = $graph->snap(4.5, 10.5, 1.0);
+        $from = $this->snapToNode($graph, 1.5, 1.5, 1.0);
+        $to   = $this->snapToNode($graph, 4.5, 10.5, 1.0);
 
         // Act
         $distances = $graph->getDistancesFrom($from, 1000.0);
@@ -69,7 +69,7 @@ final class WalkGridGraphTest extends PublicTestCase
     {
         // Arrange
         $graph = $this->createGraph([[[0, 0], [1, 0], [2, 0], [3, 0]]]);
-        $from  = $graph->snap(1.5, 1.5, 1.0);
+        $from  = $this->snapToNode($graph, 1.5, 1.5, 1.0);
 
         // Act
         $distances = $graph->getDistancesFrom($from, 6.0);
@@ -86,8 +86,8 @@ final class WalkGridGraphTest extends PublicTestCase
         $graph = $this->createGraph([
             [[0, 0], [0, 1], [0, 2], [1, 2], [2, 2], [2, 1], [2, 0]],
         ]);
-        $from = $graph->snap(1.5, 1.5, 1.0);
-        $to   = $graph->snap(7.5, 1.5, 1.0);
+        $from = $this->snapToNode($graph, 1.5, 1.5, 1.0);
+        $to   = $this->snapToNode($graph, 7.5, 1.5, 1.0);
 
         // Act
         $shortestPaths = $graph->getShortestPathsFrom($from, 1000.0);
@@ -109,8 +109,8 @@ final class WalkGridGraphTest extends PublicTestCase
             [[0, 0], [1, 1], [2, 2], [1, 3]],
             [[0, 0], [0, 1], [0, 2], [0, 3], [1, 3]],
         ]);
-        $from = $graph->snap(1.5, 1.5, 1.0);
-        $to   = $graph->snap(4.5, 10.5, 1.0);
+        $from = $this->snapToNode($graph, 1.5, 1.5, 1.0);
+        $to   = $this->snapToNode($graph, 4.5, 10.5, 1.0);
 
         // Act
         $shortestPaths = $graph->getShortestPathsFrom($from, 1000.0);
@@ -128,9 +128,9 @@ final class WalkGridGraphTest extends PublicTestCase
     {
         // Arrange
         $graph  = $this->createGraph([[[0, 0], [1, 0], [2, 0], [3, 0], [4, 0], [5, 0]]]);
-        $from   = $graph->snap(1.5, 1.5, 1.0);
-        $target = $graph->snap(7.5, 1.5, 1.0);
-        $far    = $graph->snap(16.5, 1.5, 1.0);
+        $from   = $this->snapToNode($graph, 1.5, 1.5, 1.0);
+        $target = $this->snapToNode($graph, 7.5, 1.5, 1.0);
+        $far    = $this->snapToNode($graph, 16.5, 1.5, 1.0);
 
         // Act
         $shortestPaths = $graph->getShortestPathsFrom($from, 100.0, [$target]);
@@ -146,9 +146,9 @@ final class WalkGridGraphTest extends PublicTestCase
     {
         // Arrange - a corridor with a terminal node halfway, and a terminal start node
         $graph    = $this->createGraph([[[0, 0], [1, 0], [2, 0], [3, 0], [4, 0]]]);
-        $from     = $graph->snap(1.5, 1.5, 1.0);
-        $terminal = $graph->snap(7.5, 1.5, 1.0);
-        $beyond   = $graph->snap(10.5, 1.5, 1.0);
+        $from     = $this->snapToNode($graph, 1.5, 1.5, 1.0);
+        $terminal = $this->snapToNode($graph, 7.5, 1.5, 1.0);
+        $beyond   = $this->snapToNode($graph, 10.5, 1.5, 1.0);
 
         // Act
         $shortestPaths = $graph->getShortestPathsFrom($from, 100.0, [], [$from => true, $terminal => true]);
@@ -182,9 +182,9 @@ final class WalkGridGraphTest extends PublicTestCase
     {
         // Arrange
         $graph = $this->createGraph([[[0, 0], [1, 0], [2, 0], [3, 0]]]);
-        $from  = $graph->snap(1.5, 1.5, 1.0);
-        $near  = $graph->snap(7.5, 1.5, 1.0);
-        $far   = $graph->snap(10.5, 1.5, 1.0);
+        $from  = $this->snapToNode($graph, 1.5, 1.5, 1.0);
+        $near  = $this->snapToNode($graph, 7.5, 1.5, 1.0);
+        $far   = $this->snapToNode($graph, 10.5, 1.5, 1.0);
 
         // Act
         $shortestPaths = $graph->getShortestPathsFrom($from, 6.0);
@@ -202,7 +202,7 @@ final class WalkGridGraphTest extends PublicTestCase
             [[0, 0], [1, 0], [2, 0]],
             [[10, 10], [11, 10]],
         ]);
-        $from = $graph->snap(1.5, 1.5, 1.0);
+        $from = $this->snapToNode($graph, 1.5, 1.5, 1.0);
         // snap() never lands on the fragment, so take its node directly
         $fragmentNode = $this->findNodeAt($graph, 31.5, 31.5);
 
@@ -218,7 +218,7 @@ final class WalkGridGraphTest extends PublicTestCase
     {
         // Arrange
         $graph = $this->createGraph([[[0, 0], [1, 0]]]);
-        $from  = $graph->snap(1.5, 1.5, 1.0);
+        $from  = $this->snapToNode($graph, 1.5, 1.5, 1.0);
 
         // Act
         $shortestPaths = $graph->getShortestPathsFrom($from, 1000.0);
@@ -272,6 +272,14 @@ final class WalkGridGraphTest extends PublicTestCase
         Assert::assertSame(4, $graph->getLargestComponentNodeCount());
     }
 
+    private function snapToNode(WalkGridGraph $graph, float $x, float $y, float $radius): int
+    {
+        $node = $graph->snap($x, $y, $radius);
+        Assert::assertNotNull($node);
+
+        return $node;
+    }
+
     private function findNodeAt(WalkGridGraph $graph, float $x, float $y): int
     {
         for ($node = 0; $node < $graph->getNodeCount(); $node++) {
@@ -291,7 +299,9 @@ final class WalkGridGraphTest extends PublicTestCase
         $edgeCounts = [];
         foreach ($paths as $path) {
             for ($i = 1; $i < count($path); $i++) {
-                $edgeCounts[WalkGrid::edgeKey($path[$i - 1][0], $path[$i - 1][1], $path[$i][0], $path[$i][1])] = 1;
+                $edgeKey = WalkGrid::edgeKey($path[$i - 1][0], $path[$i - 1][1], $path[$i][0], $path[$i][1]);
+                Assert::assertNotNull($edgeKey);
+                $edgeCounts[$edgeKey] = 1;
             }
         }
 

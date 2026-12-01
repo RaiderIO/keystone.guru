@@ -9,6 +9,7 @@ use App\Models\Mapping\MappingVersion;
 use App\Models\Speedrun\DungeonSpeedrunDifficulty;
 use DOMDocument;
 use DOMElement;
+use DOMNodeList;
 use DOMXPath;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
@@ -131,9 +132,11 @@ final class MapDungeonDifficultySwitchTest extends PublicTestCase
      */
     private function attributeValues(DOMXPath $xpath, string $query, string $attribute): array
     {
-        $values = [];
+        $values   = [];
+        $elements = $xpath->query($query);
+        $this->assertInstanceOf(DOMNodeList::class, $elements);
         /** @var DOMElement $element */
-        foreach ($xpath->query($query) as $element) {
+        foreach ($elements as $element) {
             $values[] = $element->getAttribute($attribute);
         }
 

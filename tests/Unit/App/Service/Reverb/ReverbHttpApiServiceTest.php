@@ -35,7 +35,7 @@ final class ReverbHttpApiServiceTest extends PublicTestCase
         // Arrange
         $service = $this->makeService(new Response(StatusCode::NOT_FOUND, [], json_encode([
             'error' => 'Channel not found',
-        ])));
+        ], JSON_THROW_ON_ERROR)));
 
         // Act
         $result = $service->getChannelUsers('presence-app-route-edit.somekey');
@@ -50,7 +50,7 @@ final class ReverbHttpApiServiceTest extends PublicTestCase
         // Arrange
         $service = $this->makeService(new Response(StatusCode::OK, [], json_encode([
             'users' => [['id' => '1'], ['id' => '2']],
-        ])));
+        ], JSON_THROW_ON_ERROR)));
 
         // Act
         $result = $service->getChannelUsers('presence-app-route-edit.somekey');
@@ -72,7 +72,7 @@ final class ReverbHttpApiServiceTest extends PublicTestCase
     {
         // Arrange
         $this->freezeTime();
-        $service = $this->makeService(new Response(StatusCode::OK, [], json_encode(['users' => []])));
+        $service = $this->makeService(new Response(StatusCode::OK, [], json_encode(['users' => []], JSON_THROW_ON_ERROR)));
         $path    = '/apps/123456/channels/presence-app-route-edit.somekey/users';
 
         // Act
@@ -96,7 +96,7 @@ final class ReverbHttpApiServiceTest extends PublicTestCase
     {
         // Arrange
         $this->freezeTime();
-        $service = $this->makeService(new Response(StatusCode::OK, [], json_encode(['users' => []])));
+        $service = $this->makeService(new Response(StatusCode::OK, [], json_encode(['users' => []], JSON_THROW_ON_ERROR)));
 
         // Act
         $service->getChannelUsers('presence-app-route-edit.somekey');
@@ -112,7 +112,7 @@ final class ReverbHttpApiServiceTest extends PublicTestCase
     public function getChannelUsers_givenARequest_passesReverbsOwnSignatureVerification(): void
     {
         // Arrange
-        $service = $this->makeService(new Response(StatusCode::OK, [], json_encode(['users' => []])));
+        $service = $this->makeService(new Response(StatusCode::OK, [], json_encode(['users' => []], JSON_THROW_ON_ERROR)));
         $service->getChannelUsers('presence-app-route-edit.somekey');
         $request = $this->mockHandler->getLastRequest();
         $this->assertNotNull($request);
@@ -131,7 +131,7 @@ final class ReverbHttpApiServiceTest extends PublicTestCase
     public function getChannelUsers_givenAnotherServerSecret_failsReverbsOwnSignatureVerification(): void
     {
         // Arrange
-        $service = $this->makeService(new Response(StatusCode::OK, [], json_encode(['users' => []])));
+        $service = $this->makeService(new Response(StatusCode::OK, [], json_encode(['users' => []], JSON_THROW_ON_ERROR)));
         $service->getChannelUsers('presence-app-route-edit.somekey');
         $request = $this->mockHandler->getLastRequest();
         $this->assertNotNull($request);

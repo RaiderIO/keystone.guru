@@ -25,7 +25,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\DB;
 use Str;
 
 /**
@@ -519,13 +518,14 @@ class Spell extends Model implements MappingModelInterface
         if ($bit === null) {
             // `debuff` is nullable, so a bare where(false) would never match the rows that still hold NULL
             $query->where(static fn(Builder $builder) => $builder->where($column, false)->orWhereNull($column));
-            $values = [$column => true];
+            $updatedRowCount = $query->update([$column => true]);
         } else {
             $query->whereRaw(sprintf('%s & ? = 0', $column), [$bit]);
-            $values = [$column => DB::raw(sprintf('%s | %d', $column, $bit))];
+            // Adding the bit sets it: the where clause only matches rows that do not have it yet
+            $updatedRowCount = $query->increment($column, $bit);
         }
 
-        if ($query->update($values) !== 1) {
+        if ($updatedRowCount !== 1) {
             return false;
         }
 

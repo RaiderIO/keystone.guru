@@ -193,7 +193,7 @@ class GetDungeonPacksTool extends McpTool
             return [];
         }
 
-        return $mappingVersion->dungeonFloorSwitchMarkers()
+        return array_values($mappingVersion->dungeonFloorSwitchMarkers()
             ->with('floor')
             ->whereIn('id', $floorSwitchMarkerIds)
             ->orderBy('id')
@@ -211,8 +211,7 @@ class GetDungeonPacksTool extends McpTool
                     'y'               => round($ingameXY->getY(), 1),
                 ];
             })
-            ->values()
-            ->all();
+            ->all());
     }
 
     /**
@@ -240,7 +239,7 @@ class GetDungeonPacksTool extends McpTool
             $packCount,
         );
 
-        return $dungeonStarts->map(function (array $dungeonStartWithIndex) use ($openingPacks, $formatNeighbour) {
+        return array_values($dungeonStarts->map(function (array $dungeonStartWithIndex) use ($openingPacks, $formatNeighbour) {
             /** @var DungeonStart $dungeonStart */
             [$dungeonStart, $index] = $dungeonStartWithIndex;
 
@@ -256,6 +255,6 @@ class GetDungeonPacksTool extends McpTool
                 'y'             => round($ingameXY->getY(), 1),
                 'opening_packs' => array_map($formatNeighbour, $openingPacks[$dungeonStart->id] ?? []),
             ];
-        })->values()->all();
+        })->all());
     }
 }

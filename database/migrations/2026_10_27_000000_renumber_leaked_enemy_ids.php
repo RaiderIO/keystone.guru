@@ -51,19 +51,19 @@ return new class extends Migration {
         DB::transaction(function () use ($minId, $maxId, $delta): void {
             DB::table('enemies')
                 ->whereBetween('id', [$minId, $maxId])
-                ->update(['id' => DB::raw(sprintf('`id` + %d', $delta))]);
+                ->increment('id', $delta);
 
             foreach (self::ENEMY_ID_COLUMNS as $table => $column) {
                 DB::table($table)
                     ->whereBetween($column, [$minId, $maxId])
-                    ->update([$column => DB::raw(sprintf('`%s` + %d', $column, $delta))]);
+                    ->increment($column, $delta);
             }
 
             foreach (self::POLYMORPHIC_TABLES as $table) {
                 DB::table($table)
                     ->where('model_class', self::ENEMY_MODEL_CLASS)
                     ->whereBetween('model_id', [$minId, $maxId])
-                    ->update(['model_id' => DB::raw(sprintf('`model_id` + %d', $delta))]);
+                    ->increment('model_id', $delta);
             }
         });
     }

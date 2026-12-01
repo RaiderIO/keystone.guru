@@ -41,9 +41,14 @@ final class MDTImportStringServiceMDT2Test extends MDTImportStringServiceTestBas
         // Arrange
         $importStringService = app()->make(MDTImportStringServiceInterface::class);
 
+        $legacyEncodedString = file_get_contents(self::LEGACY_FIXTURE);
+        $mdt2EncodedString   = file_get_contents(self::MDT2_FIXTURE);
+        $this->assertIsString($legacyEncodedString);
+        $this->assertIsString($mdt2EncodedString);
+
         // Act
-        $legacyDecoded = $importStringService->setEncodedString(file_get_contents(self::LEGACY_FIXTURE))->getDecoded();
-        $mdt2Decoded   = $importStringService->setEncodedString(file_get_contents(self::MDT2_FIXTURE))->getDecoded();
+        $legacyDecoded = $importStringService->setEncodedString($legacyEncodedString)->getDecoded();
+        $mdt2Decoded   = $importStringService->setEncodedString($mdt2EncodedString)->getDecoded();
 
         // Assert
         $this->assertIsArray($legacyDecoded);
@@ -57,8 +62,10 @@ final class MDTImportStringServiceMDT2Test extends MDTImportStringServiceTestBas
         // Act - the addonVersion drives mapping-version selection (#3380), so the new format must be
         // able to carry it. Note that MDT 6.2 itself only stamps one on a released build - see
         // MDTImportStringServiceMDT2AuthoritativeTest for what the real client emits.
+        $encodedString = file_get_contents(self::MDT2_FIXTURE);
+        $this->assertIsString($encodedString);
         $decoded = app()->make(MDTImportStringServiceInterface::class)
-            ->setEncodedString(file_get_contents(self::MDT2_FIXTURE))
+            ->setEncodedString($encodedString)
             ->getDecoded();
 
         // Assert

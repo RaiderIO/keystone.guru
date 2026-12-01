@@ -50,7 +50,7 @@ class McpOAuthRegisterController extends OAuthRegisterController
     private function registeredScope(mixed $requestedScope): string
     {
         $supportedScopes = ApiTokenScope::mcpScopes();
-        $requestedScopes = is_string($requestedScope) ? preg_split('/\s+/', $requestedScope, -1, PREG_SPLIT_NO_EMPTY) : [];
+        $requestedScopes = is_string($requestedScope) ? (preg_split('/\s+/', $requestedScope, -1, PREG_SPLIT_NO_EMPTY) ?: []) : [];
         $grantedScopes   = array_values(array_intersect($supportedScopes, $requestedScopes));
 
         return implode(' ', $grantedScopes === [] ? $supportedScopes : $grantedScopes);

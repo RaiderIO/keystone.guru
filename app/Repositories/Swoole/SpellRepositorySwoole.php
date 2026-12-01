@@ -57,7 +57,7 @@ class SpellRepositorySwoole extends SpellRepository implements SpellRepositorySw
 
     /**
      * @inheritDoc
-     * @param  Collection<int, int>|Collection<int, Spell> $spellIds
+     * @param  Collection<int, int>   $spellIds
      * @return Collection<int, Spell>
      */
     #[Override]

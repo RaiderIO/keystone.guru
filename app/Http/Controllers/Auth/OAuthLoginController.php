@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Validator;
 use Laravel\Socialite\Facades\Socialite;
 use Laravel\Socialite\Two\InvalidStateException;
+use Laravel\Socialite\Two\User as SocialiteUser;
 use Session;
 use Symfony\Component\HttpFoundation\RedirectResponse as SymfonyRedirectResponse;
 
@@ -23,8 +24,8 @@ abstract class OAuthLoginController extends LoginController
     abstract protected function getDriver(): string;
 
     /**
-     * @param  object $oauthUser
-     * @param  mixed  $oAuthId
+     * @param  SocialiteUser $oauthUser
+     * @param  mixed         $oAuthId
      * @return mixed
      */
     abstract protected function getUser($oauthUser, $oAuthId);
@@ -64,7 +65,7 @@ abstract class OAuthLoginController extends LoginController
      * A provider that hands out e-mail addresses its owner never confirmed overrides this, so that
      * no account is created under an address the signing-in person may not own.
      *
-     * @param object $oauthUser
+     * @param SocialiteUser $oauthUser
      */
     protected function hasUnverifiedEmail($oauthUser): bool
     {

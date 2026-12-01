@@ -71,6 +71,7 @@ class RiftOffsetImporter
             // the 4 hardcoded obelisk ids above - an arbitrary id would otherwise hit an undefined
             // array key below and throw an uncaught Error (the same failure mode as #3915, just a
             // different exception class than the catch further down handles).
+            $npcId = (int)$npcId;
             if (!isset($npcIdToMapIconMapping[$npcId])) {
                 continue;
             }

@@ -300,7 +300,7 @@ class MappingVersion extends Model
         // Looked up for every converted point: a heatmap converts hundreds of thousands of them
         $this->cachedFloorUnionsByTargetFloorId ??= $this->getAllFloorUnions()
             ->groupBy('target_floor_id')
-            ->map(static fn(EloquentCollection $floorUnions) => $floorUnions->values()->all())
+            ->map(static fn(EloquentCollection $floorUnions) => array_values($floorUnions->all()))
             ->all();
 
         return new EloquentCollection($this->cachedFloorUnionsByTargetFloorId[$floor->id] ?? []);

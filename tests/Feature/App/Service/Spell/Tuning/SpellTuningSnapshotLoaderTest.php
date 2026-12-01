@@ -167,8 +167,8 @@ final class SpellTuningSnapshotLoaderTest extends PublicTestCase
     {
         // Arrange
         Process::fake([
-            '*spells.json*'       => Process::result(json_encode([$this->spellEntry(999999801)])),
-            '*import_state.json*' => Process::result(json_encode([(string)$this->gameVersionId => ['product' => 'wow', 'build' => self::BUILD]])),
+            '*spells.json*'       => Process::result(json_encode([$this->spellEntry(999999801)], JSON_THROW_ON_ERROR)),
+            '*import_state.json*' => Process::result(json_encode([(string)$this->gameVersionId => ['product' => 'wow', 'build' => self::BUILD]], JSON_THROW_ON_ERROR)),
         ]);
 
         // Act
@@ -185,7 +185,7 @@ final class SpellTuningSnapshotLoaderTest extends PublicTestCase
     {
         // Arrange - the ref predates import_state.json: git show fails for it
         Process::fake([
-            '*spells.json*'       => Process::result(json_encode([$this->spellEntry(999999801)])),
+            '*spells.json*'       => Process::result(json_encode([$this->spellEntry(999999801)], JSON_THROW_ON_ERROR)),
             '*import_state.json*' => Process::result(output: '', errorOutput: 'fatal: path does not exist', exitCode: 128),
         ]);
 
@@ -229,7 +229,7 @@ final class SpellTuningSnapshotLoaderTest extends PublicTestCase
     private function writeSpellsFile(array $spells): string
     {
         $path = storage_path(sprintf('app/spell_tuning_test_%s.json', uniqid()));
-        File::put($path, json_encode($spells));
+        File::put($path, json_encode($spells, JSON_THROW_ON_ERROR));
 
         return $path;
     }

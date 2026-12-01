@@ -307,6 +307,6 @@ final class DropDungeonStartMapIconIdFromDungeonRoutesTableTest extends PublicTe
             'lat'                => $lat,
             'lng'                => $lng,
             'comment'            => null,
-        ]], JSON_PRETTY_PRINT));
+        ]], JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR));
     }
 }

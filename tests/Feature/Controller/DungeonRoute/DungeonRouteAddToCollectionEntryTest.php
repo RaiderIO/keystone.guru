@@ -74,7 +74,7 @@ final class DungeonRouteAddToCollectionEntryTest extends PublicTestCase
         $dungeonRoute = $this->createRoute($owner);
 
         // Act
-        $content = $this->actingAs($owner)->followingRedirects()->get($this->viewUrl($dungeonRoute))->getContent();
+        $content = $this->actingAs($owner)->followingRedirects()->get($this->viewUrl($dungeonRoute))->content();
 
         // Assert
         $this->assertSame(1, substr_count($content, self::BUTTON_ID));

@@ -312,7 +312,7 @@ final class AjaxMapEditorFacadeCoordinatesTest extends AjaxPublicTestCase
         // Arrange
         [$mappingVersion, , , $realFloor] = $this->findConvertibleFacadeLocation();
 
-        $verticesJson = json_encode([['lat' => -100.5, 'lng' => 100.5], ['lat' => -120.5, 'lng' => 120.5], ['lat' => -110.5, 'lng' => 130.5]]);
+        $verticesJson = json_encode([['lat' => -100.5, 'lng' => 100.5], ['lat' => -120.5, 'lng' => 120.5], ['lat' => -110.5, 'lng' => 130.5]], JSON_THROW_ON_ERROR);
         $enemyPackId  = null;
 
         try {
@@ -343,7 +343,7 @@ final class AjaxMapEditorFacadeCoordinatesTest extends AjaxPublicTestCase
         // Arrange
         [$mappingVersion, $facadeFloor, $facadeLatLng, $expectedFloor] = $this->findConvertibleFacadeLocation();
 
-        $verticesJson = json_encode([$facadeLatLng->toArray(), $facadeLatLng->toArray(), $facadeLatLng->toArray()]);
+        $verticesJson = json_encode([$facadeLatLng->toArray(), $facadeLatLng->toArray(), $facadeLatLng->toArray()], JSON_THROW_ON_ERROR);
         $enemyPackId  = null;
 
         try {
@@ -386,7 +386,7 @@ final class AjaxMapEditorFacadeCoordinatesTest extends AjaxPublicTestCase
         // Arrange
         [$mappingVersion, , , $realFloor] = $this->findConvertibleFacadeLocation();
 
-        $verticesJson    = json_encode([['lat' => -100.5, 'lng' => 100.5], ['lat' => -120.5, 'lng' => 120.5], ['lat' => -110.5, 'lng' => 130.5]]);
+        $verticesJson    = json_encode([['lat' => -100.5, 'lng' => 100.5], ['lat' => -120.5, 'lng' => 120.5], ['lat' => -110.5, 'lng' => 130.5]], JSON_THROW_ON_ERROR);
         $mountableAreaId = null;
 
         try {
@@ -416,7 +416,7 @@ final class AjaxMapEditorFacadeCoordinatesTest extends AjaxPublicTestCase
         // Arrange
         [$mappingVersion, $facadeFloor, $facadeLatLng, $expectedFloor] = $this->findConvertibleFacadeLocation();
 
-        $verticesJson    = json_encode([$facadeLatLng->toArray(), $facadeLatLng->toArray(), $facadeLatLng->toArray()]);
+        $verticesJson    = json_encode([$facadeLatLng->toArray(), $facadeLatLng->toArray(), $facadeLatLng->toArray()], JSON_THROW_ON_ERROR);
         $mountableAreaId = null;
 
         try {
@@ -573,8 +573,8 @@ final class AjaxMapEditorFacadeCoordinatesTest extends AjaxPublicTestCase
                     ...array_fill(0, $vertexCount - 1, ['lat' => $otherLatLng->getLat(6), 'lng' => $otherLatLng->getLng(6)]),
                 ];
 
-                return strlen(json_encode($facadeVertices)) <= Polyline::VERTICES_JSON_MAX_LENGTH
-                    && strlen(json_encode($realVertices)) > Polyline::VERTICES_JSON_MAX_LENGTH;
+                return strlen(json_encode($facadeVertices, JSON_THROW_ON_ERROR)) <= Polyline::VERTICES_JSON_MAX_LENGTH
+                    && strlen(json_encode($realVertices, JSON_THROW_ON_ERROR)) > Polyline::VERTICES_JSON_MAX_LENGTH;
             },
         );
     }

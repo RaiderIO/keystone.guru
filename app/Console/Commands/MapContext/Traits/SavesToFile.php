@@ -2,6 +2,8 @@
 
 namespace App\Console\Commands\MapContext\Traits;
 
+use RuntimeException;
+
 trait SavesToFile
 {
     private ?string $version = null;
@@ -15,7 +17,7 @@ trait SavesToFile
         $targetDir = sprintf(
             '%s/%s/mapcontext/%s',
             $basePath,
-            $this->version ??= file_get_contents(base_path('version')),
+            $this->version ??= $this->readVersion(),
             $path,
         );
 
@@ -23,9 +25,20 @@ trait SavesToFile
             mkdir($targetDir, 0777, true);
         }
 
-        return file_put_contents(
+        return (bool)file_put_contents(
             sprintf('%s/%s', $targetDir, $fileName),
             $content,
         );
+    }
+
+    private function readVersion(): string
+    {
+        $versionPath = base_path('version');
+        $version     = file_get_contents($versionPath);
+        if ($version === false) {
+            throw new RuntimeException(sprintf('Unable to read %s', $versionPath));
+        }
+
+        return $version;
     }
 }

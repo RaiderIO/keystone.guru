@@ -259,7 +259,7 @@ final class TestDungeonRouteGeneratorServiceTest extends PublicTestCase
     {
         $enemies        = Enemy::query()->where('mapping_version_id', $mappingVersion->id)->get();
         $npcEnemyForces = NpcEnemyForces::query()->where('mapping_version_id', $mappingVersion->id)->pluck('enemy_forces', 'npc_id');
-        $keyOf          = static fn(Enemy $enemy) => $enemy->mdt_id === null ? null : sprintf('%d-%d', $enemy->mdt_npc_id ?? $enemy->npc_id, $enemy->mdt_id);
+        $keyOf          = static fn(Enemy $enemy) => $enemy->mdt_id === null ? '' : sprintf('%d-%d', $enemy->mdt_npc_id ?? $enemy->npc_id, $enemy->mdt_id);
 
         $forcesByKey = $enemies->groupBy($keyOf)->map(static fn($sharingKey) => (int)round($sharingKey->avg(
             static fn(Enemy $enemy) => (int)($enemy->enemy_forces_override ?? $npcEnemyForces->get($enemy->mdt_npc_id ?? $enemy->npc_id, 0)),

@@ -20,7 +20,7 @@ class UsersDatatablesHandler extends DatatablesHandler
                 'offset',
                 'limit',
             ])->cloneWithoutBindings(['select'])
-            ->selectRaw(DB::raw('SQL_CALC_FOUND_ROWS *')->getValue($this->builder->getGrammar()));
+            ->selectRaw('SQL_CALC_FOUND_ROWS *');
 
         $havings        = $query->havings;
         $query->havings = null;
@@ -30,7 +30,7 @@ class UsersDatatablesHandler extends DatatablesHandler
         // Restore
         $query->havings = $havings;
 
-        $foundRows = DB::select(DB::raw('SELECT FOUND_ROWS() as count')->getValue($this->builder->getGrammar()));
+        $foundRows = DB::select('SELECT FOUND_ROWS() as count');
 
         return $foundRows[0]->count;
     }

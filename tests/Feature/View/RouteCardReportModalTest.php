@@ -12,6 +12,9 @@ use App\Models\PublishedState;
 use App\Models\User;
 use App\Models\UserPinnedDungeonRoute;
 use DOMDocument;
+use DOMNameSpaceNode;
+use DOMNode;
+use DOMNodeList;
 use DOMXPath;
 use Laravel\Pennant\Feature;
 use PHPUnit\Framework\Attributes\Group;
@@ -57,7 +60,7 @@ final class RouteCardReportModalTest extends PublicTestCase
 
         // Assert
         $response->assertOk();
-        $this->assertReportModalCount(1, $this->parse($response->getContent()));
+        $this->assertReportModalCount(1, $this->parse($response->content()));
     }
 
     #[Test]
@@ -87,7 +90,7 @@ final class RouteCardReportModalTest extends PublicTestCase
 
             // Assert
             $response->assertOk();
-            $xpath = $this->parse($response->getContent());
+            $xpath = $this->parse($response->content());
             $this->assertCardReportEntryCount(1, $xpath, $dungeonRoute);
             $this->assertReportModalCount(1, $xpath);
         } finally {
@@ -137,7 +140,7 @@ final class RouteCardReportModalTest extends PublicTestCase
 
             // Assert
             $response->assertOk();
-            $xpath = $this->parse($response->getContent());
+            $xpath = $this->parse($response->content());
             $this->assertCardReportEntryCount(1, $xpath, $dungeonRoute);
             $this->assertReportModalCount(1, $xpath);
         } finally {
@@ -163,7 +166,7 @@ final class RouteCardReportModalTest extends PublicTestCase
     {
         $this->assertSame(
             $expected,
-            $xpath->query(sprintf(
+            $this->queryXPath($xpath, sprintf(
                 '//*[@data-bs-target="#userreport_dungeonroute_modal"][@data-publickey="%s"]',
                 $dungeonRoute->public_key,
             ))->length,
@@ -175,8 +178,19 @@ final class RouteCardReportModalTest extends PublicTestCase
     {
         $this->assertSame(
             $expected,
-            $xpath->query('//div[@id="userreport_dungeonroute_modal"][contains(concat(" ", @class, " "), " modal ")]')->length,
+            $this->queryXPath($xpath, '//div[@id="userreport_dungeonroute_modal"][contains(concat(" ", @class, " "), " modal ")]')->length,
             'The page should render the report modal the route card Report entry opens',
         );
+    }
+
+    /**
+     * @return DOMNodeList<DOMNameSpaceNode|DOMNode>
+     */
+    private function queryXPath(DOMXPath $xpath, string $expression): DOMNodeList
+    {
+        $nodes = $xpath->query($expression);
+        $this->assertInstanceOf(DOMNodeList::class, $nodes);
+
+        return $nodes;
     }
 }

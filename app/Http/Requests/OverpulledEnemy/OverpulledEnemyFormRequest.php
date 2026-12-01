@@ -41,7 +41,7 @@ class OverpulledEnemyFormRequest extends FormRequest
     {
         return once(fn(): KillZone => KillZone::query()
             ->where('dungeon_route_id', $this->getDungeonRoute()->id)
-            ->findOrFail($this->validated('kill_zone_id')));
+            ->findOrFail((int)$this->validated('kill_zone_id')));
     }
 
     private function getDungeonRoute(): DungeonRoute

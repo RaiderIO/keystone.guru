@@ -40,6 +40,7 @@ PHP;
 
         // Act
         $lemmas = $command->parse('de_DE', self::TARGET);
+        $this->assertIsArray($lemmas);
         $result = $command->parse('de_DE', self::BASE, $lemmas);
 
         // Assert
@@ -57,11 +58,13 @@ PHP;
         // Arrange
         $command = new LocalizationSync();
         $lemmas  = $command->parse('de_DE', self::TARGET);
-        $result  = $command->parse('de_DE', self::BASE, $lemmas);
+        $this->assertIsArray($lemmas);
+        $result = $command->parse('de_DE', self::BASE, $lemmas);
+        $this->assertIsString($result);
 
         // Act
         $target = eval(substr(self::TARGET, strlen('<?php')));
-        $synced = eval(substr((string)$result, strlen('<?php')));
+        $synced = eval(substr($result, strlen('<?php')));
 
         // Assert
         $this->assertSame($target['with_apostrophe'], $synced['with_apostrophe']);

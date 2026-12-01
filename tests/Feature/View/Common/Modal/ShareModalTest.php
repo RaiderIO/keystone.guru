@@ -5,6 +5,9 @@ namespace Tests\Feature\View\Common\Modal;
 use App\Models\DungeonRoute\DungeonRoute;
 use DOMDocument;
 use DOMElement;
+use DOMNameSpaceNode;
+use DOMNode;
+use DOMNodeList;
 use DOMXPath;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
@@ -26,7 +29,7 @@ final class ShareModalTest extends PublicTestCase
             $xpath = $this->renderShareModal($dungeonRoute);
 
             // Assert
-            $checkbox = $xpath->query('//input[@id="map_include_location_checkbox"]')->item(0);
+            $checkbox = $this->queryXPath($xpath, '//input[@id="map_include_location_checkbox"]')->item(0);
             $this->assertInstanceOf(DOMElement::class, $checkbox);
             $this->assertSame('checkbox', $checkbox->getAttribute('type'));
             $classes = explode(' ', $checkbox->getAttribute('class'));
@@ -50,9 +53,9 @@ final class ShareModalTest extends PublicTestCase
             $xpath = $this->renderShareModal($dungeonRoute);
 
             // Assert
-            $labels = $xpath->query('//label[@for="map_include_location_checkbox"]');
+            $labels = $this->queryXPath($xpath, '//label[@for="map_include_location_checkbox"]');
             $this->assertSame(1, $labels->length);
-            $this->assertSame(0, $xpath->query('//label[@for="map_include_location"]')->length);
+            $this->assertSame(0, $this->queryXPath($xpath, '//label[@for="map_include_location"]')->length);
         } finally {
             $dungeonRoute?->delete();
         }
@@ -69,5 +72,16 @@ final class ShareModalTest extends PublicTestCase
         @$document->loadHTML(sprintf('<?xml encoding="UTF-8"><body>%s</body>', $html));
 
         return new DOMXPath($document);
+    }
+
+    /**
+     * @return DOMNodeList<DOMNameSpaceNode|DOMNode>
+     */
+    private function queryXPath(DOMXPath $xpath, string $expression): DOMNodeList
+    {
+        $nodes = $xpath->query($expression);
+        $this->assertInstanceOf(DOMNodeList::class, $nodes);
+
+        return $nodes;
     }
 }

@@ -43,14 +43,12 @@ class AdminToolsCombatLogRunDataController extends Controller
         $minId         = $request->validated('min_id');
         $maxId         = $request->validated('max_id');
 
-        $placeholders = implode(', ', array_fill(0, count($seasonsToKeep), '?'));
-
         $ids = ChallengeModeRunData::query()
             ->whereBetween('id', [$minId, $maxId])
             ->where(function ($q) {
                 $q->whereNull('post_body')->orWhere('post_body', '!=', '');
             })
-            ->whereRaw(sprintf("SUBSTRING_INDEX(run_id, ' ', 1) NOT IN (%s)", $placeholders), $seasonsToKeep)
+            ->whereNotIn(DB::raw("SUBSTRING_INDEX(run_id, ' ', 1)"), $seasonsToKeep)
             ->pluck('id');
 
         $pruned = 0;

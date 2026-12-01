@@ -169,7 +169,7 @@ class DungeonTransport extends Model implements HasLatLngInterface, MappingModel
             return;
         }
 
-        $this->path_vertices_json = json_encode($facadePathVertices);
+        $this->path_vertices_json = json_encode($facadePathVertices, JSON_THROW_ON_ERROR);
     }
 
     /**

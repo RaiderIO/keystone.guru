@@ -255,7 +255,8 @@ final class AjaxHeatmapControllerTest extends DungeonRouteTestBase
         $latLngsByFloorId = array_column($response->json('data'), 'lat_lngs', 'floor_id');
         $this->assertEqualsCanonicalizing(array_keys($gridsByFloor), array_keys($latLngsByFloorId));
         foreach ($gridsByFloor as $floorId => $grid) {
-            $this->assertCount(count($grid) / 3, $latLngsByFloorId[$floorId]);
+            $this->assertCount(intdiv(count($grid), 3), $latLngsByFloorId[$floorId]);
+            $this->assertIsInt($grid[2]);
             $this->assertLatLngWeight($this->getZoneLatLng($dungeon, $floorId, $grid), $grid[2], $latLngsByFloorId[$floorId][0]);
         }
     }
@@ -310,9 +311,10 @@ final class AjaxHeatmapControllerTest extends DungeonRouteTestBase
         /** @var Floor $facadeFloor */
         $facadeFloor  = $dungeon->floors()->where('facade', true)->firstOrFail();
         $firstFloorId = array_key_first($gridsByFloor);
-        $firstGrid    = $gridsByFloor[$firstFloorId];
-        $gridSizeX    = 128;
-        $gridSizeY    = 192;
+        $this->assertNotNull($firstFloorId);
+        $firstGrid = $gridsByFloor[$firstFloorId];
+        $gridSizeX = 128;
+        $gridSizeY = 192;
         config([
             'keystoneguru.heatmap.continent.facade_grid_size_x' => $gridSizeX,
             'keystoneguru.heatmap.continent.facade_grid_size_y' => $gridSizeY,
@@ -341,7 +343,9 @@ final class AjaxHeatmapControllerTest extends DungeonRouteTestBase
         $facadeData = $floorDataByFloorId[$facadeFloor->id];
         $this->assertSame($gridSizeX, $facadeData['grid_size_x'] ?? null);
         $this->assertSame($gridSizeY, $facadeData['grid_size_y'] ?? null);
-        $this->assertSame(max(array_column($facadeData['lat_lngs'], 'weight')), $facadeData['weight_max'] ?? null);
+        $facadeWeights = array_column($facadeData['lat_lngs'], 'weight');
+        $this->assertTrue($facadeWeights !== []);
+        $this->assertSame(max($facadeWeights), $facadeData['weight_max'] ?? null);
         // Summed, not dropped: every zone lies on the facade map
         $this->assertSame(
             array_sum(array_map(static fn(array $grid) => array_sum(array_column(array_chunk($grid, 3), 2)), $gridsByFloor)),
@@ -366,6 +370,7 @@ final class AjaxHeatmapControllerTest extends DungeonRouteTestBase
         $this->assertGreaterThanOrEqual($firstGrid[2], $facadeCell['weight']);
 
         $this->assertArrayNotHasKey('grid_size_x', $floorDataByFloorId[$firstFloorId]);
+        $this->assertIsInt($firstGrid[2]);
         $this->assertLatLngWeight($this->getZoneLatLng($dungeon, $firstFloorId, $firstGrid), $firstGrid[2], $floorDataByFloorId[$firstFloorId]['lat_lngs'][0]);
     }
 

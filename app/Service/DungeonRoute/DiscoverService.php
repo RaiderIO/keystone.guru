@@ -87,12 +87,12 @@ class DiscoverService extends BaseDiscoverService
             ->when($this->season !== null, function (Builder $builder) {
                 $builder
                     ->selectRaw(
-                        sprintf(
-                            '
-                            `dungeon_routes`.`popularity` * IF(`dungeon_routes`.`season_id` = %d, 1, %d) as weightedPopularity',
+                        '
+                            `dungeon_routes`.`popularity` * IF(`dungeon_routes`.`season_id` = ?, 1, ?) as weightedPopularity',
+                        [
                             $this->season->id,
-                            config('keystoneguru.discover.service.popular_wrong_season_penalty'),
-                        ),
+                            (int)config('keystoneguru.discover.service.popular_wrong_season_penalty'),
+                        ],
                     )
                     ->orderBy('weightedPopularity', 'desc')
                     ->join('season_dungeons', 'season_dungeons.dungeon_id', '=', 'dungeons.id')

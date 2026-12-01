@@ -119,7 +119,7 @@ final class DungeonRouteCollectionControllerRoutesTest extends PublicTestCase
 
         // Assert
         $response->assertOk();
-        $this->assertSame(1, preg_match('/<form[^>]*method="POST"[^>]*action="[^"]*\/collection\/[^"]*"[^>]*>(.*?)<\/form>/s', (string)$response->getContent(), $form));
+        $this->assertTrue(preg_match('/<form[^>]*method="POST"[^>]*action="[^"]*\/collection\/[^"]*"[^>]*>(.*?)<\/form>/s', (string)$response->getContent(), $form) === 1);
         $this->assertStringNotContainsString('dungeon_routes[]', $form[1]);
     }
 
@@ -346,7 +346,7 @@ final class DungeonRouteCollectionControllerRoutesTest extends PublicTestCase
      */
     private function createCollection(DungeonRouteCollectionFactory $factory, array $dungeonRoutes): DungeonRouteCollection
     {
-        $dungeonRouteCollection = $factory->create(['user_id' => $this->owner()->id]);
+        $dungeonRouteCollection = $factory->createOne(['user_id' => $this->owner()->id]);
 
         foreach ($dungeonRoutes as $order => $dungeonRoute) {
             DungeonRouteCollectionRoute::create([

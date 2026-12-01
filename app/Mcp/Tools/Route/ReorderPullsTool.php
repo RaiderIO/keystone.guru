@@ -64,7 +64,7 @@ class ReorderPullsTool extends McpTool
 
         /** @var array<int, KillZone> $killZones */
         $killZones = $dungeonRoute->killZones()->get()->keyBy('id')->all();
-        $pullIds   = array_map('intval', $validated['pull_ids']);
+        $pullIds   = array_values(array_map('intval', $validated['pull_ids']));
 
         $routePullIds = array_keys($killZones);
         sort($routePullIds);

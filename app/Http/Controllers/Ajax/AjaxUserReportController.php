@@ -35,7 +35,7 @@ class AjaxUserReportController extends Controller
         $userReport              = new UserReport();
         $userReport->model_id    = $model->getKey();
         $userReport->model_class = $model::class;
-        $userReport->user_id     = Auth::id();
+        $userReport->user_id     = (int)Auth::id();
         $userReport->category    = $request->get('category');
         $userReport->message     = $request->get('message', '');
         $userReport->contact_ok  = $request->get('contact_ok', false);

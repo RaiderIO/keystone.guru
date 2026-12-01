@@ -828,7 +828,9 @@ class DungeonRoute extends Model implements TracksPageViewInterface
 
     public function getPublishedAttribute(): string
     {
-        return array_search($this->published_state_id, PublishedState::ALL, true);
+        $publishedState = array_search($this->published_state_id, PublishedState::ALL, true);
+
+        return $publishedState === false ? '' : $publishedState;
     }
 
     public function getHasTeamAttribute(): bool
@@ -857,7 +859,7 @@ class DungeonRoute extends Model implements TracksPageViewInterface
 
     public function updateRating(): float
     {
-        $avg   = round($this->ratings()->avg('rating') ?? 0, 2);
+        $avg   = round((float)($this->ratings()->avg('rating') ?? 0), 2);
         $count = $this->ratings()->count();
 
         $this->update([

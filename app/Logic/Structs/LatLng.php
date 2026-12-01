@@ -112,7 +112,7 @@ class LatLng implements Arrayable
     }
 
     /**
-     * @return array<string, mixed>
+     * @return array{lat: float, lng: float, floor_id: int|null}
      */
     public function toArrayWithFloor(): array
     {

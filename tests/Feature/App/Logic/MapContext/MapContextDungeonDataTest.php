@@ -44,6 +44,7 @@ final class MapContextDungeonDataTest extends PublicTestCase
         // Act - round-tripped through json, since that is what JavascriptController hands the client
         $dungeonNpcs = json_decode(json_encode(
             app(MapContextServiceInterface::class)->createMapContextDungeonData($dungeon, 'en_US')->toArray()['dungeonNpcs'],
+            JSON_THROW_ON_ERROR,
         ), true);
 
         // Assert
@@ -71,6 +72,7 @@ final class MapContextDungeonDataTest extends PublicTestCase
                 $mappingVersion,
                 User::MAP_FACADE_STYLE_FACADE,
             )->toArray()['dungeon'],
+            JSON_THROW_ON_ERROR,
         ), true);
 
         // Assert
@@ -107,6 +109,7 @@ final class MapContextDungeonDataTest extends PublicTestCase
                     $mappingVersion,
                     User::MAP_FACADE_STYLE_FACADE,
                 )->toArray()['dungeon'],
+                JSON_THROW_ON_ERROR,
             ), true);
 
             // Assert
@@ -202,6 +205,7 @@ final class MapContextDungeonDataTest extends PublicTestCase
         /** @var array<int, array<string, mixed>> $dungeonNpcs */
         $dungeonNpcs = json_decode(json_encode(
             app(MapContextServiceInterface::class)->createMapContextDungeonData($dungeon, $locale)->toArray()['dungeonNpcs'],
+            JSON_THROW_ON_ERROR,
         ), true);
 
         return collect($dungeonNpcs)->firstWhere('id', self::NPC_ID)['name'] ?? null;

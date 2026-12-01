@@ -23,6 +23,7 @@ use Imagick;
 use Intervention\Image\Drivers\Imagick\Driver as ImagickDriver;
 use Intervention\Image\ImageManager;
 use Random\RandomException;
+use RuntimeException;
 use Storage;
 use Symfony\Component\Process\Process;
 use Throwable;
@@ -242,11 +243,16 @@ class ThumbnailService implements ThumbnailServiceInterface
                         // Log::channel('scheduler')->info('Compressing image..');
                         // $this->compressPng($tmpScaledFile, $target);
 
+                        $thumbnailData = file_get_contents($tmpFileAfterResize);
+                        if ($thumbnailData === false) {
+                            throw new RuntimeException(sprintf('Unable to read %s', $tmpFileAfterResize));
+                        }
+
                         $result = $this->attachThumbnailToDungeonRoute(
                             $dungeonRoute,
                             $floorIndex,
                             $target,
-                            file_get_contents($tmpFileAfterResize),
+                            $thumbnailData,
                             $disk,
                             $variant,
                         );

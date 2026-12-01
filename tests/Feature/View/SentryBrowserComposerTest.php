@@ -262,7 +262,7 @@ final class SentryBrowserComposerTest extends PublicTestCase
      */
     private function parseSentryConfig(string $html): array
     {
-        $this->assertSame(1, preg_match('/\}\)\((\{.*?\}), \[/s', $html, $matches));
+        $this->assertTrue(preg_match('/\}\)\((\{.*?\}), \[/s', $html, $matches) === 1);
 
         return json_decode($matches[1], true, flags: JSON_THROW_ON_ERROR);
     }

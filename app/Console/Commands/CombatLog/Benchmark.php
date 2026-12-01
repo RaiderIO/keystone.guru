@@ -19,6 +19,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 use InvalidArgumentException;
+use RuntimeException;
 use ZipArchive;
 
 /**
@@ -232,13 +233,17 @@ class Benchmark extends BaseCombatLogCommand
             }
 
             $materializedPath = $this->materializeFile($filePath);
+            $sha256           = hash_file('sha256', $filePath);
+            if ($sha256 === false) {
+                throw new RuntimeException(sprintf('Unable to hash %s', $filePath));
+            }
 
             return [
                 basename($filePath) => [
                     'files' => [
                         [
                             'path'   => $materializedPath,
-                            'sha256' => hash_file('sha256', $filePath),
+                            'sha256' => $sha256,
                             'lines'  => self::countLines($materializedPath),
                         ],
                     ],
@@ -362,7 +367,12 @@ class Benchmark extends BaseCombatLogCommand
                 throw new InvalidArgumentException(sprintf('%s does not contain any entries', $filePath));
             }
 
-            File::put($materializedPath, $zip->getFromName($entryName));
+            $contents = $zip->getFromName($entryName);
+            if ($contents === false) {
+                throw new RuntimeException(sprintf('Unable to read entry %s from %s', $entryName, $filePath));
+            }
+
+            File::put($materializedPath, $contents);
         } finally {
             $zip->close();
         }
@@ -755,6 +765,9 @@ class Benchmark extends BaseCombatLogCommand
     {
         $lines  = 0;
         $handle = fopen($filePath, 'r');
+        if ($handle === false) {
+            throw new RuntimeException(sprintf('Unable to open %s', $filePath));
+        }
 
         try {
             while (fgets($handle) !== false) {

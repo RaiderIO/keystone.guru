@@ -11,6 +11,7 @@ use App\Models\WalkGraph\WalkGraph;
 use Override;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Feature\Traits\CreatesWalkGraphEdgeKeys;
 use Tests\TestCases\PublicTestCase;
 
 #[Group('Controller')]
@@ -19,6 +20,8 @@ use Tests\TestCases\PublicTestCase;
 #[Group('APIWalkGraph')]
 final class APIWalkGraphControllerTest extends PublicTestCase
 {
+    use CreatesWalkGraphEdgeKeys;
+
     private ?WalkGraph $walkGraph = null;
 
     private ?Floor $floor = null;
@@ -99,8 +102,8 @@ final class APIWalkGraphControllerTest extends PublicTestCase
         // Arrange
         $this->actingAsAdmin();
         $edgeCounts = [
-            WalkGrid::edgeKey(0, 0, 1, 0) => 5,
-            WalkGrid::edgeKey(1, 0, 1, 1) => 2,
+            $this->edgeKey(0, 0, 1, 0) => 5,
+            $this->edgeKey(1, 0, 1, 1) => 2,
         ];
         $dungeon = $this->createWalkGraphWithFloor([
             'cell_size' => 2.5,

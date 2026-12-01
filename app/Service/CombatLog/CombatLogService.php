@@ -511,7 +511,7 @@ readonly class CombatLogService implements CombatLogServiceInterface
                 fwrite($fileHandle, (string)$rawEvent);
             }
         } finally {
-            if ($fileHandle !== null) {
+            if (is_resource($fileHandle)) {
                 fclose($fileHandle);
             }
         }

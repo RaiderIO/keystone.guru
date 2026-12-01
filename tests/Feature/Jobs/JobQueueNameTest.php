@@ -30,7 +30,7 @@ final class JobQueueNameTest extends PublicTestCase
      * The queue name must carry the stage (APP_TYPE) exactly once - APP_ENV is 'production' in both AWS stages,
      * so including it produced doubled names such as 'staging-production-thumbnail'. See #3804.
      *
-     * @param callable(): object $jobFactory
+     * @param callable(): object{queue: string|null} $jobFactory
      */
     #[Test]
     #[DataProvider('queueNameProvider')]
@@ -48,7 +48,7 @@ final class JobQueueNameTest extends PublicTestCase
     }
 
     /**
-     * @return array<string, array{0: callable(): object, 1: string}>
+     * @return array<string, array{0: callable(): object{queue: string|null}, 1: string}>
      */
     public static function queueNameProvider(): array
     {

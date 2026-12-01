@@ -116,9 +116,9 @@ final class WalkGridTest extends PublicTestCase
     {
         // Arrange
         $edgeCounts = [
-            WalkGrid::edgeKey(0, 0, 1, 0)           => 1,
-            WalkGrid::edgeKey(-500, 20, -499, 21)   => 37,
-            WalkGrid::edgeKey(800, -900, 799, -899) => 50,
+            self::edgeKey(0, 0, 1, 0)           => 1,
+            self::edgeKey(-500, 20, -499, 21)   => 37,
+            self::edgeKey(800, -900, 799, -899) => 50,
         ];
 
         // Act
@@ -139,5 +139,13 @@ final class WalkGridTest extends PublicTestCase
 
         // Assert
         Assert::assertSame($edgeKeys, $decoded);
+    }
+
+    private static function edgeKey(int $cellX, int $cellY, int $otherCellX, int $otherCellY): int
+    {
+        $edgeKey = WalkGrid::edgeKey($cellX, $cellY, $otherCellX, $otherCellY);
+        Assert::assertNotNull($edgeKey);
+
+        return $edgeKey;
     }
 }

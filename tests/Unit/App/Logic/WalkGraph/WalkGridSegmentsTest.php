@@ -18,7 +18,7 @@ final class WalkGridSegmentsTest extends PublicTestCase
         // Arrange - five edges east along y = 2, inserted out of order
         $edgeCounts = [];
         foreach ([3, 0, 4, 1, 2] as $cellX) {
-            $edgeCounts[WalkGrid::edgeKey($cellX, 2, $cellX + 1, 2)] = 7;
+            $edgeCounts[self::edgeKey($cellX, 2, $cellX + 1, 2)] = 7;
         }
 
         // Act
@@ -33,9 +33,9 @@ final class WalkGridSegmentsTest extends PublicTestCase
     {
         // Arrange - three edges north-west
         $edgeCounts = [
-            WalkGrid::edgeKey(0, 0, -1, 1)  => 2,
-            WalkGrid::edgeKey(-1, 1, -2, 2) => 2,
-            WalkGrid::edgeKey(-2, 2, -3, 3) => 2,
+            self::edgeKey(0, 0, -1, 1)  => 2,
+            self::edgeKey(-1, 1, -2, 2) => 2,
+            self::edgeKey(-2, 2, -3, 3) => 2,
         ];
 
         // Act
@@ -50,10 +50,10 @@ final class WalkGridSegmentsTest extends PublicTestCase
     {
         // Arrange - two edges walked by 3 runs, then two by 1 run
         $edgeCounts = [
-            WalkGrid::edgeKey(0, 0, 0, 1) => 3,
-            WalkGrid::edgeKey(0, 1, 0, 2) => 3,
-            WalkGrid::edgeKey(0, 2, 0, 3) => 1,
-            WalkGrid::edgeKey(0, 3, 0, 4) => 1,
+            self::edgeKey(0, 0, 0, 1) => 3,
+            self::edgeKey(0, 1, 0, 2) => 3,
+            self::edgeKey(0, 2, 0, 3) => 1,
+            self::edgeKey(0, 3, 0, 4) => 1,
         ];
 
         // Act
@@ -68,9 +68,9 @@ final class WalkGridSegmentsTest extends PublicTestCase
     {
         // Arrange - east, then north from the same corner
         $edgeCounts = [
-            WalkGrid::edgeKey(0, 0, 1, 0) => 1,
-            WalkGrid::edgeKey(1, 0, 2, 0) => 1,
-            WalkGrid::edgeKey(2, 0, 2, 1) => 1,
+            self::edgeKey(0, 0, 1, 0) => 1,
+            self::edgeKey(1, 0, 2, 0) => 1,
+            self::edgeKey(2, 0, 2, 1) => 1,
         ];
 
         // Act
@@ -88,5 +88,13 @@ final class WalkGridSegmentsTest extends PublicTestCase
 
         // Assert
         Assert::assertSame([], $segments);
+    }
+
+    private static function edgeKey(int $cellX, int $cellY, int $otherCellX, int $otherCellY): int
+    {
+        $edgeKey = WalkGrid::edgeKey($cellX, $cellY, $otherCellX, $otherCellY);
+        Assert::assertNotNull($edgeKey);
+
+        return $edgeKey;
     }
 }

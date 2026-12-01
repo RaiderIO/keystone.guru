@@ -37,10 +37,13 @@ final class RetiredIntegrationConfigTest extends TestCase
         // Arrange
         $retiredPrefixes = ['INFLUXDB_', 'REDDIT_', 'GITHUB_DOCKER_ACCESS_TOKEN', 'MODEL_CACHE_', 'REDIS_DB_MODEL_CACHE'];
         $contents        = file_get_contents(base_path($fileName));
+        $this->assertIsString($contents);
 
         // Act
+        $lines = preg_split('/\R/', $contents);
+        $this->assertIsArray($lines);
         $declared = [];
-        foreach (preg_split('/\R/', $contents) as $line) {
+        foreach ($lines as $line) {
             $name = ltrim($line, '#');
             foreach ($retiredPrefixes as $retiredPrefix) {
                 if (str_starts_with($name, $retiredPrefix)) {

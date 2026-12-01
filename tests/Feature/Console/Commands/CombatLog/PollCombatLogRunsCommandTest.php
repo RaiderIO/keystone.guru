@@ -1343,7 +1343,7 @@ final class PollCombatLogRunsCommandTest extends PublicTestCase
                 }
 
                 $pageIndex = (int)($filter->offset / $filter->limit);
-                $runs      = $topBandPages[$pageIndex] ?? ($repeatLastPage ? end($topBandPages) : []);
+                $runs      = $topBandPages[$pageIndex] ?? ($repeatLastPage ? (end($topBandPages) ?: []) : []);
 
                 return new SearchAdvancedRunsResponse($runs, 1000);
             },

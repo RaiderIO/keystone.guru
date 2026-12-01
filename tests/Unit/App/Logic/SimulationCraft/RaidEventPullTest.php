@@ -50,7 +50,7 @@ final class RaidEventPullTest extends TestCase
     }
 
     /**
-     * @param string[] $methodsToMock
+     * @param list<non-empty-string> $methodsToMock
      *
      * @return RaidEventPull&MockObject
      */
@@ -65,7 +65,7 @@ final class RaidEventPullTest extends TestCase
     /**
      * A pull whose two points lie $ingameDistance yards apart, walked at 7 yards per second.
      *
-     * @param string[] $methodsToMock
+     * @param list<non-empty-string> $methodsToMock
      *
      * @return RaidEventPull&MockObject
      */

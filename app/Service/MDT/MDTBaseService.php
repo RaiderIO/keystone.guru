@@ -5,6 +5,7 @@ namespace App\Service\MDT;
 use App\Logic\MDT\Exception\CliWeakaurasParserNotFoundException;
 use App\Logic\MDT\IO\MDTStringFormat;
 use App\Service\MDT\Logging\MDTBaseServiceLoggingInterface;
+use Illuminate\Support\Facades\File;
 use Lua;
 use Throwable;
 
@@ -22,11 +23,11 @@ abstract class MDTBaseService
         $lua = new Lua();
 
         // Load libraries (yeah can do this with ->library function as well)
-        $lua->eval(file_get_contents(base_path('app/Logic/MDT/Lua/LibStub.lua')));
-        $lua->eval(file_get_contents(base_path('app/Logic/MDT/Lua/LibCompress.lua')));
-        $lua->eval(file_get_contents(base_path('app/Logic/MDT/Lua/LibDeflate.lua')));
-        $lua->eval(file_get_contents(base_path('app/Logic/MDT/Lua/AceSerializer.lua')));
-        $lua->eval(file_get_contents(base_path('app/Logic/MDT/Lua/MDTTransmission.lua')));
+        $lua->eval(File::get(base_path('app/Logic/MDT/Lua/LibStub.lua')));
+        $lua->eval(File::get(base_path('app/Logic/MDT/Lua/LibCompress.lua')));
+        $lua->eval(File::get(base_path('app/Logic/MDT/Lua/LibDeflate.lua')));
+        $lua->eval(File::get(base_path('app/Logic/MDT/Lua/AceSerializer.lua')));
+        $lua->eval(File::get(base_path('app/Logic/MDT/Lua/MDTTransmission.lua')));
 
         return $lua;
     }
@@ -45,7 +46,7 @@ abstract class MDTBaseService
     }
 
     /**
-     * @return array<string, mixed>|null           Null if the string could not be decoded
+     * @return array<int|string, mixed>|null       Null if the string could not be decoded
      * @throws CliWeakaurasParserNotFoundException
      */
     protected function decode(string $string): ?array

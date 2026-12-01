@@ -13,6 +13,7 @@ use Mockery;
 use Mockery\MockInterface;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Feature\Traits\CreatesWalkGraphEdgeKeys;
 use Tests\Fixtures\Traits\CreatesDungeon;
 use Tests\TestCases\PublicTestCase;
 
@@ -20,6 +21,7 @@ use Tests\TestCases\PublicTestCase;
 final class WalkGraphSeederTest extends PublicTestCase
 {
     use CreatesDungeon;
+    use CreatesWalkGraphEdgeKeys;
 
     private const int UI_MAP_ID = 9_990_801;
 
@@ -58,7 +60,7 @@ final class WalkGraphSeederTest extends PublicTestCase
     public function run_givenNoGraph_insertsSeededGraph(): void
     {
         // Arrange
-        $edgeCounts = [WalkGrid::edgeKey(0, 0, 1, 0) => 30, WalkGrid::edgeKey(1, 0, 2, 0) => 12];
+        $edgeCounts = [$this->edgeKey(0, 0, 1, 0) => 30, $this->edgeKey(1, 0, 2, 0) => 12];
         $this->writeWalkGraphFile(self::UI_MAP_ID, 40, $edgeCounts);
 
         // Act
@@ -84,8 +86,8 @@ final class WalkGraphSeederTest extends PublicTestCase
         $otherFloor = $this->createDungeon()->floors()->firstOrFail();
         $otherFloor->update(['ui_map_id' => self::OTHER_UI_MAP_ID]);
         $this->writeWalkGraphsFile([
-            $this->walkGraphEntry(self::UI_MAP_ID, 40, [WalkGrid::edgeKey(0, 0, 1, 0) => 40]),
-            $this->walkGraphEntry(self::OTHER_UI_MAP_ID, 30, [WalkGrid::edgeKey(2, 2, 3, 2) => 30]),
+            $this->walkGraphEntry(self::UI_MAP_ID, 40, [$this->edgeKey(0, 0, 1, 0) => 40]),
+            $this->walkGraphEntry(self::OTHER_UI_MAP_ID, 30, [$this->edgeKey(2, 2, 3, 2) => 30]),
         ]);
 
         // Act
@@ -107,7 +109,7 @@ final class WalkGraphSeederTest extends PublicTestCase
     {
         // Arrange
         $combatLogGraph = WalkGraph::factory()->create(['ui_map_id' => self::UI_MAP_ID, 'run_count' => 15]);
-        $this->writeWalkGraphFile(self::UI_MAP_ID, 40, [WalkGrid::edgeKey(5, 5, 6, 5) => 40]);
+        $this->writeWalkGraphFile(self::UI_MAP_ID, 40, [$this->edgeKey(5, 5, 6, 5) => 40]);
 
         // Act
         new WalkGraphSeeder($this->rootDir)->run();
@@ -124,7 +126,7 @@ final class WalkGraphSeederTest extends PublicTestCase
     {
         // Arrange
         $combatLogGraph = WalkGraph::factory()->create(['ui_map_id' => self::UI_MAP_ID, 'run_count' => 14]);
-        $edgeCounts     = [WalkGrid::edgeKey(5, 5, 6, 5) => 40];
+        $edgeCounts     = [$this->edgeKey(5, 5, 6, 5) => 40];
         $this->writeWalkGraphFile(self::UI_MAP_ID, 40, $edgeCounts);
 
         // Act
@@ -143,7 +145,7 @@ final class WalkGraphSeederTest extends PublicTestCase
     {
         // Arrange - an older seeded graph, with more runs than the minimum
         $seededGraph = WalkGraph::factory()->seeded()->create(['ui_map_id' => self::UI_MAP_ID, 'run_count' => 30]);
-        $edgeCounts  = [WalkGrid::edgeKey(5, 5, 6, 5) => 50];
+        $edgeCounts  = [$this->edgeKey(5, 5, 6, 5) => 50];
         $this->writeWalkGraphFile(self::UI_MAP_ID, 50, $edgeCounts);
 
         // Act
@@ -161,8 +163,8 @@ final class WalkGraphSeederTest extends PublicTestCase
     public function run_givenFileForUnknownUiMap_skipsWithWarning(): void
     {
         // Arrange - the known ui map's file is the positive control in the same run
-        $this->writeWalkGraphFile(self::UNKNOWN_UI_MAP_ID, 40, [WalkGrid::edgeKey(0, 0, 1, 0) => 40]);
-        $this->writeWalkGraphFile(self::UI_MAP_ID, 40, [WalkGrid::edgeKey(0, 0, 1, 0) => 40]);
+        $this->writeWalkGraphFile(self::UNKNOWN_UI_MAP_ID, 40, [$this->edgeKey(0, 0, 1, 0) => 40]);
+        $this->writeWalkGraphFile(self::UI_MAP_ID, 40, [$this->edgeKey(0, 0, 1, 0) => 40]);
         /** @var Command&MockInterface $command */
         $command = Mockery::mock(Command::class);
         $command->shouldReceive('warn')->once()->with(Mockery::pattern('/no floor uses ui map 9990899/'));
@@ -190,7 +192,7 @@ final class WalkGraphSeederTest extends PublicTestCase
             'node_count'                   => 2,
             'edge_count'                   => 1,
             'largest_component_node_count' => 2,
-            'edges'                        => WalkGrid::encodeEdgeCounts([WalkGrid::edgeKey(5, 5, 6, 5) => 40]),
+            'edges'                        => WalkGrid::encodeEdgeCounts([$this->edgeKey(5, 5, 6, 5) => 40]),
             'built_at'                     => '2026-11-01 04:00:00',
             'updated_at'                   => '2026-11-18 12:00:00',
         ];
@@ -240,7 +242,7 @@ final class WalkGraphSeederTest extends PublicTestCase
         $dungeonDir = sprintf('%s/test_expansion/%s', $this->rootDir, $dungeonKey);
         File::ensureDirectoryExists($dungeonDir);
 
-        File::put(sprintf('%s/%s', $dungeonDir, WalkGraphSeeder::FILE_NAME), json_encode($entries, JSON_PRETTY_PRINT));
+        File::put(sprintf('%s/%s', $dungeonDir, WalkGraphSeeder::FILE_NAME), json_encode($entries, JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR));
     }
 
     /**

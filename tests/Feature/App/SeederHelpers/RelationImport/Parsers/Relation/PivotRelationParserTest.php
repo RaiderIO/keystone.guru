@@ -9,6 +9,7 @@ use App\Models\Npc\NpcDungeon;
 use App\SeederHelpers\RelationImport\Parsers\Relation\PivotRelationParser;
 use Database\Seeders\DatabaseSeeder;
 use ErrorException;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
@@ -171,7 +172,7 @@ final class PivotRelationParserTest extends PublicTestCase
     /**
      * Creates the empty staging table the seeder would have made for the pivot, runs the callback, and drops it again.
      *
-     * @param class-string           $pivotModelClass
+     * @param class-string<Model>    $pivotModelClass
      * @param callable(string): void $callback        receives the staging table name
      */
     private function withStagingTable(string $pivotModelClass, callable $callback): void

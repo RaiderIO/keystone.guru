@@ -308,7 +308,8 @@ final class DungeonRouteSaveServiceSaveTest extends DungeonRouteSaveServiceTestC
             fn(Builder $query) => $query->where('speedrun_enabled', true)->has('dungeonSpeedrunDifficulties', '>=', 2),
         );
         $enabledDifficulties = $dungeon->getEnabledSpeedrunDifficulties();
-        $chosenDifficulty    = $enabledDifficulties[array_key_last($enabledDifficulties)];
+        $chosenDifficulty    = end($enabledDifficulties);
+        $this->assertIsInt($chosenDifficulty);
 
         $service   = $this->buildService(seasonService: $this->noSeasonService(), thumbnailService: $this->thumbnailServiceAllowingRefresh());
         $route     = new DungeonRoute();

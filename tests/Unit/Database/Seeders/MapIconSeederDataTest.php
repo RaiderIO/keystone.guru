@@ -13,7 +13,7 @@ final class MapIconSeederDataTest extends TestCase
     public function mapIconsJson_givenTranslationKeyComment_resolvesToEnglishTranslation(): void
     {
         // Arrange
-        $filePaths = glob(database_path('seeders/dungeondata/*/*/*/map_icons.json'));
+        $filePaths = glob(database_path('seeders/dungeondata/*/*/*/map_icons.json')) ?: [];
         $this->assertNotEmpty($filePaths, 'No map icon seeder files found.');
 
         // Act

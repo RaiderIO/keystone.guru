@@ -5,6 +5,7 @@ namespace App\Console\Commands\Localization\Validation;
 use App\Console\Commands\Localization\Traits\ExportsTranslations;
 use Exception;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\File;
 
 class ConvertLocalizations extends Command
 {
@@ -50,7 +51,7 @@ class ConvertLocalizations extends Command
 
         foreach ($localeMapping as $locale => $localePath) {
             $translations = json_decode(
-                file_get_contents(
+                File::get(
                     base_path(
                         sprintf('vendor/laravel-lang/lang/locales/%s/php.json', $localePath),
                     ),

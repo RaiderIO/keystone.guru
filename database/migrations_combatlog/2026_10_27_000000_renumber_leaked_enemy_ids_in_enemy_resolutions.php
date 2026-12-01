@@ -27,6 +27,6 @@ return new class extends Migration {
     {
         DB::table('combat_log_route_enemy_resolutions')
             ->whereBetween('enemy_id', [$minId, $maxId])
-            ->update(['enemy_id' => DB::raw(sprintf('`enemy_id` + %d', $delta))]);
+            ->increment('enemy_id', $delta);
     }
 };

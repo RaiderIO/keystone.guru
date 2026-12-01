@@ -34,7 +34,7 @@ final class DungeonRouteViewDeveloperSectionTest extends PublicTestCase
 
             // Assert
             $response->assertOk();
-            $html = $response->getContent();
+            $html = $response->content();
 
             $this->assertStringContainsString('id="navCategoryDeveloper"', $html);
             $this->assertStringContainsString('data-modal-tab="#dungeon_route_info_tab"', $html);
@@ -72,7 +72,7 @@ final class DungeonRouteViewDeveloperSectionTest extends PublicTestCase
 
             // Assert
             $response->assertOk();
-            $html = $response->getContent();
+            $html = $response->content();
 
             $this->assertStringNotContainsString('id="navCategoryDeveloper"', $html);
             $this->assertStringNotContainsString('edit_route_admin_settings_modal', $html);
@@ -98,7 +98,7 @@ final class DungeonRouteViewDeveloperSectionTest extends PublicTestCase
 
             // Assert
             $response->assertOk();
-            $html = $response->getContent();
+            $html = $response->content();
 
             $this->assertStringNotContainsString('id="navCategoryDeveloper"', $html);
             $this->assertStringNotContainsString('edit_route_admin_settings_modal', $html);

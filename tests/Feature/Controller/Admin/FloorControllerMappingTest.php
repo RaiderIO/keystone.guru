@@ -80,7 +80,7 @@ final class FloorControllerMappingTest extends PublicTestCase
 
         // Assert
         $response->assertOk();
-        $content = $response->getContent();
+        $content = $response->content();
         $this->assertMatchesRegularExpression(
             sprintf('/<input type="checkbox" class="btn-check"[^>]*id="map_enemy_visuals_map_mdt_clones_to_enemies"[^>]*aria-label="%s"/', $mdt),
             $content,

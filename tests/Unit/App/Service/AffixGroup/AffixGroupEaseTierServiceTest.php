@@ -74,6 +74,9 @@ final class AffixGroupEaseTierServiceTest extends PublicTestCase
      */
     private function getResponse(string $fileName = 'response'): array
     {
-        return json_decode(file_get_contents(sprintf('%s/Fixtures/%s.json', __DIR__, $fileName)), true);
+        $response = file_get_contents(sprintf('%s/Fixtures/%s.json', __DIR__, $fileName));
+        $this->assertIsString($response);
+
+        return json_decode($response, true);
     }
 }

@@ -6,6 +6,9 @@ use App\Models\Laratrust\Role;
 use App\Models\User;
 use DOMDocument;
 use DOMElement;
+use DOMNameSpaceNode;
+use DOMNode;
+use DOMNodeList;
 use DOMXPath;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
@@ -25,13 +28,13 @@ final class UserReportModalTest extends PublicTestCase
         $xpath = $this->render('common.modal.userreport.dungeonroute');
 
         // Assert
-        $loginLinks = $xpath->query('//a[@id="userreport_dungeonroute_login_link"]');
+        $loginLinks = $this->queryXPath($xpath, '//a[@id="userreport_dungeonroute_login_link"]');
         $this->assertSame(1, $loginLinks->length);
         $loginLink = $loginLinks->item(0);
         $this->assertInstanceOf(DOMElement::class, $loginLink);
         $this->assertSame(route('login'), $loginLink->getAttribute('href'));
-        $this->assertSame(0, $xpath->query('//textarea[@name="dungeonroute_report_message"]')->length);
-        $this->assertSame(0, $xpath->query('//input[@name="dungeonroute_report_username"]')->length);
+        $this->assertSame(0, $this->queryXPath($xpath, '//textarea[@name="dungeonroute_report_message"]')->length);
+        $this->assertSame(0, $this->queryXPath($xpath, '//input[@name="dungeonroute_report_username"]')->length);
     }
 
     #[Test]
@@ -48,9 +51,9 @@ final class UserReportModalTest extends PublicTestCase
             $xpath = $this->render('common.modal.userreport.dungeonroute');
 
             // Assert
-            $this->assertSame(1, $xpath->query('//textarea[@name="dungeonroute_report_message"]')->length);
-            $this->assertSame(0, $xpath->query('//input[@name="dungeonroute_report_username"]')->length);
-            $this->assertSame(0, $xpath->query('//a[@id="userreport_dungeonroute_login_link"]')->length);
+            $this->assertSame(1, $this->queryXPath($xpath, '//textarea[@name="dungeonroute_report_message"]')->length);
+            $this->assertSame(0, $this->queryXPath($xpath, '//input[@name="dungeonroute_report_username"]')->length);
+            $this->assertSame(0, $this->queryXPath($xpath, '//a[@id="userreport_dungeonroute_login_link"]')->length);
         } finally {
             $user?->delete();
         }
@@ -66,10 +69,10 @@ final class UserReportModalTest extends PublicTestCase
         $xpath = $this->render('common.modal.enemydetails');
 
         // Assert
-        $this->assertSame(1, $xpath->query('//div[@id="enemy_details_modal_body"]')->length);
-        $this->assertSame(0, $xpath->query('//button[@data-bs-target="#enemy_report_collapse"]')->length);
-        $this->assertSame(0, $xpath->query('//div[@id="enemy_report_collapse"]')->length);
-        $this->assertSame(0, $xpath->query('//input[@name="enemy_report_username"]')->length);
+        $this->assertSame(1, $this->queryXPath($xpath, '//div[@id="enemy_details_modal_body"]')->length);
+        $this->assertSame(0, $this->queryXPath($xpath, '//button[@data-bs-target="#enemy_report_collapse"]')->length);
+        $this->assertSame(0, $this->queryXPath($xpath, '//div[@id="enemy_report_collapse"]')->length);
+        $this->assertSame(0, $this->queryXPath($xpath, '//input[@name="enemy_report_username"]')->length);
     }
 
     #[Test]
@@ -86,15 +89,16 @@ final class UserReportModalTest extends PublicTestCase
             $xpath = $this->render('common.modal.enemydetails');
 
             // Assert
-            $this->assertSame(1, $xpath->query('//button[@data-bs-target="#enemy_report_collapse"]')->length);
-            $this->assertSame(1, $xpath->query('//textarea[@name="enemy_report_message"]')->length);
-            $this->assertSame(0, $xpath->query('//input[@name="enemy_report_username"]')->length);
+            $this->assertSame(1, $this->queryXPath($xpath, '//button[@data-bs-target="#enemy_report_collapse"]')->length);
+            $this->assertSame(1, $this->queryXPath($xpath, '//textarea[@name="enemy_report_message"]')->length);
+            $this->assertSame(0, $this->queryXPath($xpath, '//input[@name="enemy_report_username"]')->length);
         } finally {
             $user?->delete();
         }
     }
 
     /**
+     * @param view-string          $view
      * @param array<string, mixed> $data
      */
     private function render(string $view, array $data = []): DOMXPath
@@ -113,5 +117,16 @@ final class UserReportModalTest extends PublicTestCase
         $user->addRole(Role::ROLE_USER);
 
         return $user;
+    }
+
+    /**
+     * @return DOMNodeList<DOMNameSpaceNode|DOMNode>
+     */
+    private function queryXPath(DOMXPath $xpath, string $expression): DOMNodeList
+    {
+        $nodes = $xpath->query($expression);
+        $this->assertInstanceOf(DOMNodeList::class, $nodes);
+
+        return $nodes;
     }
 }

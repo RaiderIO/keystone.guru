@@ -57,14 +57,14 @@ class HeatmapHotspotService implements HeatmapHotspotServiceInterface
 
         foreach ($hotspots->groupBy(static fn(RaiderIOHeatmapHotspot $hotspot): int => $hotspot->floor->id) as $floorId => $floorHotspots) {
             $result[] = [
-                'floor_id' => $floorId,
-                'hotspots' => $this->removeOverlappingHotspots($floorHotspots)->map(
+                'floor_id' => (int)$floorId,
+                'hotspots' => array_values($this->removeOverlappingHotspots($floorHotspots)->map(
                     fn(RaiderIOHeatmapHotspot $hotspot) => $this->buildHotspot(
                         $hotspot,
                         $npcsById,
                         fn(IngameXY $ingameXY): LatLng => $this->coordinatesService->calculateMapLocationForIngameLocation($ingameXY),
                     ),
-                )->values()->all(),
+                )->all()),
             ];
         }
 

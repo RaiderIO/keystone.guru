@@ -5,6 +5,7 @@ namespace App\SeederHelpers\RelationImport\Mapping;
 use App\SeederHelpers\RelationImport\Conditionals\ConditionalInterface;
 use App\SeederHelpers\RelationImport\Parsers\Attribute\AttributeParserInterface;
 use App\SeederHelpers\RelationImport\Parsers\Relation\RelationParserInterface;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 
 /**
@@ -30,6 +31,8 @@ abstract class RelationMapping
 
     /**
      * RelationMapping constructor.
+     *
+     * @param class-string<Model> $class
      */
     public function __construct(
         private readonly string $fileName,
@@ -131,7 +134,7 @@ abstract class RelationMapping
     }
 
     /**
-     * @return class-string
+     * @return class-string<Model>
      */
     public function getClass(): string
     {

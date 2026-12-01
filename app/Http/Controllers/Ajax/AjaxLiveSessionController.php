@@ -47,7 +47,7 @@ class AjaxLiveSessionController extends Controller
     }
 
     /**
-     * @return Response|ResponseFactory
+     * @return Response|ResponseFactory|array<string, float|int|null>
      *
      * @throws AuthorizationException
      */

@@ -40,7 +40,7 @@ final class MapContextStaticDataTest extends PublicTestCase
 
         // Act - round-trip through json, since that is exactly what JavascriptController and
         // make:mapcontextstatic hand to the front-end.
-        $factions = json_decode(json_encode($mapContextStaticData->toArray()['static']['factions']), true);
+        $factions = json_decode(json_encode($mapContextStaticData->toArray()['static']['factions'], JSON_THROW_ON_ERROR), true);
 
         // Assert - FactionDisplayControls reads faction.icon_url; it used to read
         // faction.iconfile.icon_url, which no longer exists.
@@ -60,7 +60,7 @@ final class MapContextStaticDataTest extends PublicTestCase
         $mapContextStaticData = app(MapContextServiceInterface::class)->createMapContextStaticData('en_US');
 
         // Act
-        $factions = json_decode(json_encode($mapContextStaticData->toArray()['static']['factions']), true);
+        $factions = json_decode(json_encode($mapContextStaticData->toArray()['static']['factions'], JSON_THROW_ON_ERROR), true);
 
         // Assert - FactionDisplayControls only ever offers a Horde/Alliance toggle; the Unspecified
         // faction should never be part of this payload.
@@ -77,7 +77,7 @@ final class MapContextStaticDataTest extends PublicTestCase
         $mapContextStaticData = app(MapContextServiceInterface::class)->createMapContextStaticData('en_US');
 
         // Act
-        $static = json_decode(json_encode($mapContextStaticData->toArray()['static']), true);
+        $static = json_decode(json_encode($mapContextStaticData->toArray()['static'], JSON_THROW_ON_ERROR), true);
 
         // Assert
         $this->assertSame(KnownSpell::BLOODLUSTY_SPELLS, $static['bloodlustySpellIds']);

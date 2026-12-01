@@ -155,6 +155,7 @@ readonly class DungeonRouteService implements DungeonRouteServiceInterface
                 ->where('team_id', $teamId)
                 ->toBase()
                 ->update([
+                    // @phpstan-ignore argument.type ($now is a server-generated timestamp, and update() cannot bind a value inside a raw expression)
                     'thumbnail_updated_at' => DB::raw(sprintf("IF(thumbnail_updated_at >= updated_at, '%s', thumbnail_updated_at)", $now)),
                     'updated_at'           => $now,
                 ]);

@@ -134,7 +134,7 @@ class PullImporter
      * @param Collection<int|string, Collection<int, Enemy>> $mdtEnemiesByMdtNpcIndex
      * @param Collection<int|string, Collection<int, Enemy>> $enemiesByNpcId
      * @param Collection<int, NpcEnemyForces>                $enemyForcesByNpcIds
-     * @param array<int|string, mixed>                       $killZoneAttributes
+     * @param array<string, mixed>                           $killZoneAttributes
      * @param string|array<int, mixed>                       $mdtNpcClones
      */
     private function parseMdtNpcClonesInPull(
@@ -156,7 +156,7 @@ class PullImporter
 
             return false;
         } // Numeric means it's an index of the dungeon's NPCs, if it isn't numeric skip to the next pull
-        elseif (!is_numeric($mdtNpcIndex)) {
+        elseif (!is_numeric($mdtNpcIndex) || !is_array($mdtNpcClones)) {
             return false;
         }
 

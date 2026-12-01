@@ -7,14 +7,15 @@ use App\Models\User;
 use App\Service\ReadOnlyMode\ReadOnlyModeServiceInterface;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Laravel\Socialite\Two\User as SocialiteUser;
 use SocialiteProviders\Battlenet\Provider;
 use Symfony\Component\HttpFoundation\RedirectResponse as SymfonyRedirectResponse;
 
 class BattleNetLoginController extends OAuthLoginController
 {
     /**
-     * @param object $oauthUser
-     * @param mixed  $oAuthId
+     * @param SocialiteUser $oauthUser
+     * @param mixed         $oAuthId
      */
     protected function getUser($oauthUser, $oAuthId)
     {

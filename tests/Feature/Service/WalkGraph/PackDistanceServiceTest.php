@@ -273,7 +273,7 @@ final class PackDistanceServiceTest extends PublicTestCase
         $this->floors[]       = $dungeon->floors()->firstOrFail();
 
         for ($i = 1; $i < $count; $i++) {
-            $this->floors[] = FloorFactory::new()->create([
+            $this->floors[] = FloorFactory::new()->createOne([
                 'dungeon_id'   => $dungeon->id,
                 'index'        => $i + 1,
                 'name'         => sprintf('Test Floor %d', $i + 1),

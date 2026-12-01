@@ -3,6 +3,7 @@
 namespace App\Console\Commands\CombatLog;
 
 use Illuminate\Console\Command;
+use RuntimeException;
 
 abstract class BaseCombatLogCommand extends Command
 {
@@ -15,7 +16,12 @@ abstract class BaseCombatLogCommand extends Command
 
         if (is_dir($filePath)) {
             $this->info(sprintf('%s is a dir, parsing all files in the dir..', $filePath));
-            foreach (glob(sprintf('%s/*', $filePath)) as $filePath) {
+            $filePaths = glob(sprintf('%s/*', $filePath));
+            if ($filePaths === false) {
+                throw new RuntimeException(sprintf('Unable to list files in %s', $filePath));
+            }
+
+            foreach ($filePaths as $filePath) {
                 // While have a successful result, keep parsing
                 if (!is_file($filePath)) {
                     continue;

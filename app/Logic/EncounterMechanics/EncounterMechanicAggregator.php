@@ -377,6 +377,7 @@ class EncounterMechanicAggregator
     {
         usort($windows, static fn(array $a, array $b) => [$a['run'], $a['t']] <=> [$b['run'], $b['t']]);
 
+        /** @var list<T> $occurrences */
         $occurrences = [];
         foreach ($windows as $window) {
             $lastIndex = count($occurrences) - 1;
@@ -394,7 +395,10 @@ class EncounterMechanicAggregator
             $occurrences[] = $window;
         }
 
-        return $occurrences;
+        /** @var list<T> $mergedOccurrences the merge only widens duration_ms, every other key of T is untouched */
+        $mergedOccurrences = $occurrences;
+
+        return $mergedOccurrences;
     }
 
     /**

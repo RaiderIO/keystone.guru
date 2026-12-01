@@ -25,7 +25,7 @@ class AdminToolsSpellsController extends Controller
 
     public function spellsSaveToSeeder(MappingExportServiceInterface $mappingExportService): Response
     {
-        return response(json_encode($mappingExportService->serializeSpells(), JSON_PRETTY_PRINT), 200, [
+        return response(json_encode($mappingExportService->serializeSpells(), JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR), 200, [
             'Content-Type'        => 'application/json',
             'Content-Disposition' => 'attachment; filename="spells.json"',
         ]);

@@ -330,13 +330,15 @@ class DungeonRouteRepository extends DatabaseRepository implements DungeonRouteR
             'publishedState'   => PublishedState::ALL[PublishedState::WORLD],
         ]))->keyBy('id');
 
-        $ids = $rows->pluck('id')->map(fn($v) => (int)$v)->values();
+        $ids          = $rows->pluck('id')->map(fn($v) => (int)$v)->values();
+        $positionById = $ids->flip();
 
         // Use Eloquent to fetch the routes and their relationships
         return DungeonRoute::query()
             ->whereIn('id', $ids)
-            ->orderByRaw('FIELD(id, ' . implode(',', $ids->toArray()) . ')')
             ->get()
+            ->sortBy(static fn(DungeonRoute $route): int => (int)$positionById->get($route->id))
+            ->values()
             ->map(function (DungeonRoute $route) use ($rows, $dungeonRoute) {
                 /** @var object{ratio: float} $row */
                 $row = $rows->get($route->id);
@@ -632,12 +634,8 @@ class DungeonRouteRepository extends DatabaseRepository implements DungeonRouteR
     }
 
     /**
-     * @param  array<int, string>             $values like ["165529;5", ...]
+     * @param  array<int, int|string>         $values like ["165529;5", ...]
      * @return array<int, array{0:int,1:int}> like [[165529, 5], ...]
-     */
-    /**
-     * @param  array<int, int|string>      $values
-     * @return array<int, array<int, int>>
      */
     private function parseEnemyPairs(array $values): array
     {

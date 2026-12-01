@@ -2,7 +2,7 @@
 
 namespace Tests\Unit\App\Service\Cloudflare;
 
-use App\Service\Cloudflare\CloudflareServiceInterface;
+use App\Service\Cache\CacheServiceInterface;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\Exception;
@@ -14,7 +14,7 @@ use Tests\TestCases\PublicTestCase;
 #[Group('CloudflareService')]
 final class CloudflareServiceTest extends PublicTestCase
 {
-    private CloudflareServiceInterface|MockObject $cacheService;
+    private CacheServiceInterface&MockObject $cacheService;
 
     /**
      * @throws Exception
@@ -336,6 +336,9 @@ final class CloudflareServiceTest extends PublicTestCase
 
     private function getResponse(string $fileName): string
     {
-        return file_get_contents(sprintf('%s/Fixtures/%s.txt', __DIR__, $fileName));
+        $response = file_get_contents(sprintf('%s/Fixtures/%s.txt', __DIR__, $fileName));
+        $this->assertIsString($response);
+
+        return $response;
     }
 }

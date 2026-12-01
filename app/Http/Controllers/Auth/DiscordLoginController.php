@@ -3,12 +3,13 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Models\User;
+use Laravel\Socialite\Two\User as SocialiteUser;
 
 class DiscordLoginController extends OAuthLoginController
 {
     /**
-     * @param object $oauthUser
-     * @param mixed  $oAuthId
+     * @param SocialiteUser $oauthUser
+     * @param mixed         $oAuthId
      */
     protected function getUser($oauthUser, $oAuthId): User
     {
@@ -17,7 +18,7 @@ class DiscordLoginController extends OAuthLoginController
             'oauth_id'   => $oAuthId,
             // Prefer nickname over full name
             'name'         => $oauthUser->nickname,
-            'email'        => $oauthUser->email ?? sprintf('%s@discordapp.com', $oauthUser->id),
+            'email'        => $oauthUser->getEmail() ?? sprintf('%s@discordapp.com', $oauthUser->id),
             'echo_color'   => randomHexColor(),
             'password'     => '',
             'legal_agreed' => 1,
@@ -33,12 +34,12 @@ class DiscordLoginController extends OAuthLoginController
      * Discord returns the account's e-mail address whether or not its owner confirmed it; only the
      * raw `verified` flag says which.
      *
-     * @param object $oauthUser
+     * @param SocialiteUser $oauthUser
      */
     #[\Override]
     protected function hasUnverifiedEmail($oauthUser): bool
     {
-        if ($oauthUser->email === null) {
+        if ($oauthUser->getEmail() === null) {
             return false;
         }
 

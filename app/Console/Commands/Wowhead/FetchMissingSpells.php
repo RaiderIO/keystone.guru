@@ -41,7 +41,7 @@ class FetchMissingSpells extends Command
             Spell::create(['id' => $spellId]);
 
             // $this->call will return 0 if the command was successful, 1 if it failed
-            $result = $result || $this->call('wowhead:fetchspelldata', ['--spellId' => $spellId]);
+            $result = ($result || $this->call('wowhead:fetchspelldata', ['--spellId' => $spellId])) ? 1 : 0;
         }
 
         return $result;

@@ -24,7 +24,7 @@ trait SavesArrayToJsonFile
 
         try {
             $file = fopen($filePath, 'w') or exit('Cannot create file');
-            if (!fwrite($file, json_encode($dataArr, JSON_PRETTY_PRINT))) {
+            if (!fwrite($file, json_encode($dataArr, JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR))) {
                 throw new Exception(sprintf('Unable to create file %s', $filePath));
             }
         } finally {

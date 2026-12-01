@@ -23,7 +23,7 @@ final class BlockBannedIpAddressesTest extends PublicTestCase
 
             // Assert - short-circuited by the middleware before routing, so no view was rendered
             $response->assertStatus(403);
-            self::assertSame('Forbidden', $response->getContent());
+            self::assertSame('Forbidden', $response->content());
         } finally {
             $bannedIpAddress->delete();
         }

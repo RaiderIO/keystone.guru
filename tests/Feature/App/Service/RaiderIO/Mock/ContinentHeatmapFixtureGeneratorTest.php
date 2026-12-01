@@ -60,6 +60,7 @@ final class ContinentHeatmapFixtureGeneratorTest extends PublicTestCase
         }
 
         $this->assertSame(array_sum($counts), $grid['numRuns']);
+        $this->assertTrue($counts !== []);
         $this->assertSame(max($counts), $grid['maxSamplesInGrid']);
     }
 

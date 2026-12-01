@@ -171,6 +171,9 @@ class File extends Model
 
         // Store the file using Laravel's Storage facade
         $path = $uploadedFile->store($dir, $disk);
+        if ($path === false) {
+            throw new Exception(sprintf('Unable to store file %s', $uploadedFile->getClientOriginalName()));
+        }
 
         $file = File::create([
             'model_id'    => $model->getKey(),

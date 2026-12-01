@@ -26,12 +26,10 @@ trait ExecutesShellCommands
         foreach ($cmds as $cmd) {
             if (!empty($cmd)) {
                 $cmdResult = shell_exec($cmd);
-                if (is_string($cmdResult)) {
-                    $cmdResult = trim($cmdResult);
-                }
+                $cmdResult = is_string($cmdResult) ? trim($cmdResult) : null;
 
                 if ($echo) {
-                    $this->info($cmdResult);
+                    $this->info($cmdResult ?? '');
                 }
 
                 $result[$cmd] = $cmdResult;

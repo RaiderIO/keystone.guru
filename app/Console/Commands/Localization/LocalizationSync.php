@@ -3,6 +3,7 @@
 namespace App\Console\Commands\Localization;
 
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\File;
 
 /**
  * Class LocalizationSync
@@ -104,10 +105,10 @@ class LocalizationSync extends Command
 
             $this->lemmaQuotes = [];
             if (file_exists($targetPath)) {
-                $target = file_get_contents($targetPath);
+                $target = File::get($targetPath);
                 $lemmas = $this->parse($targetLang, $target);
 
-                if ($lemmas === false) {
+                if (!is_array($lemmas)) {
                     $this->error(sprintf('Parsing failed while reading \'%s/%s\'', $targetLang, $name));
 
                     continue;
@@ -117,7 +118,7 @@ class LocalizationSync extends Command
                 $lemmas = [];
             }
 
-            $base   = file_get_contents($basePath);
+            $base   = File::get($basePath);
             $result = $this->parse($targetLang, $base, $lemmas);
 
             if ($result === false) {

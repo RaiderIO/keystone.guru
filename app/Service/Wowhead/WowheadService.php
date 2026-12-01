@@ -25,6 +25,7 @@ use PHPHtmlParser\Exceptions\ContentLengthException;
 use PHPHtmlParser\Exceptions\LogicalException;
 use PHPHtmlParser\Exceptions\NotLoadedException;
 use PHPHtmlParser\Exceptions\StrictException;
+use RuntimeException;
 
 class WowheadService implements WowheadServiceInterface
 {
@@ -135,6 +136,9 @@ class WowheadService implements WowheadServiceInterface
 
         try {
             $targetFolder = realpath(base_path('../keystone.guru.assets/images/spells'));
+            if ($targetFolder === false) {
+                throw new RuntimeException('Unable to resolve the spell icons folder');
+            }
             Spell::whereNot('icon_name', '')->each(function (Spell $spell) use (&$result, $targetFolder) {
                 $targetFile = sprintf('%s/%s.jpg', $targetFolder, $spell->icon_name);
 
@@ -348,7 +352,7 @@ class WowheadService implements WowheadServiceInterface
                 } elseif (str_contains($castTime, 'Instant')) {
                     $castTime = 0;
                 } else {
-                    $castTime = CarbonInterval::fromString($castTime)->totalMilliseconds;
+                    $castTime = (int)CarbonInterval::fromString($castTime)->totalMilliseconds;
                 }
                 $castTimeFound = false;
                 $castTimeSet   = true;

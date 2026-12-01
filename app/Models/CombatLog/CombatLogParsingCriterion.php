@@ -13,15 +13,15 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
 
 /**
- * @property int          $id
- * @property int          $combat_log_version
- * @property class-string $model_class
- * @property int          $model_id
- * @property int          $mythic_level_min
- * @property int|null     $mythic_level_max
- * @property Carbon       $date
- * @property int          $count
- * @property int          $threshold
+ * @property int                 $id
+ * @property int                 $combat_log_version
+ * @property class-string<Model> $model_class
+ * @property int                 $model_id
+ * @property int                 $mythic_level_min
+ * @property int|null            $mythic_level_max
+ * @property Carbon              $date
+ * @property int                 $count
+ * @property int                 $threshold
  */
 class CombatLogParsingCriterion extends Model
 {

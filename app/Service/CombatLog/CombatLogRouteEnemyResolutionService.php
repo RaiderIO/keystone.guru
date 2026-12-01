@@ -128,7 +128,8 @@ readonly class CombatLogRouteEnemyResolutionService implements CombatLogRouteEne
             }
 
             /** @var Npc|null $npc */
-            $npc = $resolution->npc_id === null ? null : $npcs->get($resolution->npc_id);
+            $npc     = $resolution->npc_id === null ? null : $npcs->get($resolution->npc_id);
+            $npcName = $npc === null ? null : __($npc->name, [], 'en_US');
             /** @var DungeonRoute|null $dungeonRoute */
             $dungeonRoute = $resolution->source === null && $resolution->dungeon_route_id !== null
                 ? $dungeonRoutes->get($resolution->dungeon_route_id)
@@ -143,7 +144,7 @@ readonly class CombatLogRouteEnemyResolutionService implements CombatLogRouteEne
                 'distance'                 => round((float)$resolution->distance, 1),
                 'weighted_distance'        => round((float)$resolution->weighted_distance, 1),
                 'npc_id'                   => $resolution->npc_id,
-                'npc_name'                 => $npc === null ? null : __($npc->name, [], 'en_US'),
+                'npc_name'                 => is_string($npcName) ? $npcName : null,
                 'enemy_id'                 => $resolution->enemy_id,
                 'source'                   => $resolution->source,
                 'dungeon_route_id'         => $resolution->dungeon_route_id,

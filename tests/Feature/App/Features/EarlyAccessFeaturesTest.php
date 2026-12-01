@@ -19,6 +19,9 @@ use Tests\TestCases\PublicTestCase;
 #[Group('BetaTesterRole')]
 final class EarlyAccessFeaturesTest extends PublicTestCase
 {
+    /**
+     * @param class-string<CreatorProfiles|SimulationCraftBossMechanics|WalkGraphAggroReachability|WalkGraphKillZonePaths|XalatathTheme> $featureClass
+     */
     #[Test]
     #[DataProvider('featureRoleProvider')]
     public function resolve_givenAdminSwitchOn_resolvesPerRole(string $featureClass, ?string $role, bool $expected): void

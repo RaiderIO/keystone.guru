@@ -84,8 +84,10 @@ final class ExampleEnvironmentParityTest extends TestCase
     {
         // Arrange - the exception list only holds because docker-compose.yml interpolates these itself; the
         // moment one gains a consumer it has to be declared in every file like anything else
+        $configFiles = glob(config_path('*.php'));
+        $this->assertIsArray($configFiles);
         $sourceContents = '';
-        foreach (glob(config_path('*.php')) as $configFile) {
+        foreach ($configFiles as $configFile) {
             $sourceContents .= file_get_contents($configFile);
         }
         foreach ($this->phpFilesIn(app_path()) as $applicationFile) {
@@ -126,8 +128,13 @@ final class ExampleEnvironmentParityTest extends TestCase
      */
     private function declaredVariables(string $fileName): array
     {
+        $contents = file_get_contents(base_path($fileName));
+        $this->assertIsString($contents);
+        $lines = preg_split('/\R/', $contents);
+        $this->assertIsArray($lines);
+
         $variables = [];
-        foreach (preg_split('/\R/', file_get_contents(base_path($fileName))) as $line) {
+        foreach ($lines as $line) {
             if (preg_match('/^#?\s*([A-Z][A-Z0-9_]*)=/', trim($line), $matches) === 1) {
                 $variables[] = $matches[1];
             }

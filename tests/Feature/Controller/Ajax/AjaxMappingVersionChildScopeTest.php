@@ -69,7 +69,7 @@ final class AjaxMappingVersionChildScopeTest extends AjaxPublicTestCase
 
         // Assert
         $response->assertNotFound();
-        $this->assertSame($ownMappingVersionId, $modelClass::query()->findOrFail($model->getKey())->getAttribute('mapping_version_id'));
+        $this->assertSame($ownMappingVersionId, $modelClass::query()->findOrFail((int)$model->getKey())->getAttribute('mapping_version_id'));
     }
 
     /**

@@ -32,7 +32,10 @@ class MakeMapContextStatic extends Command
     ): int {
         $output = $this->option('output') ?? storage_path('mapcontext');
 
-        foreach (language()->allowed() as $locale => $languageName) {
+        /** @var array<string, string> $allowedLanguages */
+        $allowedLanguages = language()->allowed();
+
+        foreach ($allowedLanguages as $locale => $languageName) {
             $staticMapContext = $mapContextService->createMapContextStaticData(
                 $locale,
             );

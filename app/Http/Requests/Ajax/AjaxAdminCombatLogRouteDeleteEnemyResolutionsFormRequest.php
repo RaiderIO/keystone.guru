@@ -15,7 +15,7 @@ class AjaxAdminCombatLogRouteDeleteEnemyResolutionsFormRequest extends FormReque
 
     public function dungeon(): Dungeon
     {
-        return once(fn() => Dungeon::findOrFail($this->validated('dungeon_id')));
+        return once(fn() => Dungeon::findOrFail((int)$this->validated('dungeon_id')));
     }
 
     /**

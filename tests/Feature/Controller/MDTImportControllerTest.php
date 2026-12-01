@@ -76,7 +76,7 @@ final class MDTImportControllerTest extends PublicTestCase
         // Assert
         $response->assertBadRequest();
         $response->assertJson(['message' => __('controller.mdtimport.error.invalid_mdt_string')]);
-        $this->assertStringNotContainsString('secret_column', $response->getContent());
+        $this->assertStringNotContainsString('secret_column', $response->content());
         $logSpy->shouldHaveReceived('error', [$exceptionMessage]);
     }
 

@@ -55,7 +55,7 @@ final class AjaxDungeonTransportControllerTest extends AjaxPublicTestCase
             $dungeonTransportId = $response->json('id');
 
             /** @var DungeonTransport $dungeonTransport */
-            $dungeonTransport = DungeonTransport::query()->findOrFail($dungeonTransportId);
+            $dungeonTransport = DungeonTransport::query()->findOrFail((int)$dungeonTransportId);
             $this->assertSame($mappingVersion->id, $dungeonTransport->mapping_version_id);
             $this->assertSame($floorId, $dungeonTransport->floor_id);
             $this->assertSame(MapIconType::ALL[MapIconType::MAP_ICON_TYPE_PORTAL_GREEN], $dungeonTransport->map_icon_type_id);
@@ -192,7 +192,7 @@ final class AjaxDungeonTransportControllerTest extends AjaxPublicTestCase
             // Assert
             $response->assertCreated();
             $dungeonTransportId = $response->json('id');
-            $this->assertSame(Faction::FACTION_ANY, DungeonTransport::query()->findOrFail($dungeonTransportId)->faction);
+            $this->assertSame(Faction::FACTION_ANY, DungeonTransport::query()->findOrFail((int)$dungeonTransportId)->faction);
         } finally {
             if ($dungeonTransportId !== null) {
                 DungeonTransport::query()->whereKey($dungeonTransportId)->delete();
@@ -686,7 +686,7 @@ final class AjaxDungeonTransportControllerTest extends AjaxPublicTestCase
         return json_encode([
             ['lat' => -10.5, 'lng' => 20.5, 'floor_id' => $floorId],
             ['lat' => -30.5, 'lng' => 40.5, 'floor_id' => $floorId],
-        ]);
+        ], JSON_THROW_ON_ERROR);
     }
 
     /**

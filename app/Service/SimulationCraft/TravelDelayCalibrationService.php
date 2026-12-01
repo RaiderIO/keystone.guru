@@ -183,11 +183,10 @@ readonly class TravelDelayCalibrationService implements TravelDelayCalibrationSe
         /** @var list<float> $observed */
         $observed = $included->map(static fn(TravelDelayTransition $transition): float => $transition->observedSeconds)->all();
 
-        $ratios = $included
+        $ratios = array_values($included
             ->filter(static fn(TravelDelayTransition $transition): bool => $transition->predictedSeconds > 0)
             ->map(static fn(TravelDelayTransition $transition): float => $transition->observedSeconds / $transition->predictedSeconds)
-            ->values()
-            ->all();
+            ->all());
 
         [$slope, $intercept] = $this->fitLeastSquares($predicted, $observed);
 

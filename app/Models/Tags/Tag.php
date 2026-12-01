@@ -20,14 +20,14 @@ use Illuminate\Support\Carbon;
  * The context_class/model_class pair makes any model taggable, but a model only earns tags once the number a single
  * user can own is unbounded; a model capped at a handful of rows is organized by its own fields instead.
  *
- * @property int         $id
- * @property int         $context_id
- * @property string      $context_class
- * @property int         $tag_category_id
- * @property int|null    $model_id
- * @property string|null $model_class
- * @property string      $name
- * @property string|null $color
+ * @property int                      $id
+ * @property int                      $context_id
+ * @property string                   $context_class
+ * @property int                      $tag_category_id
+ * @property int|null                 $model_id
+ * @property class-string<Model>|null $model_class
+ * @property string                   $name
+ * @property string|null              $color
  *
  * @property Carbon      $updated_at
  * @property Carbon      $created_at

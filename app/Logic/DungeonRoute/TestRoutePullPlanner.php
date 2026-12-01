@@ -212,7 +212,7 @@ class TestRoutePullPlanner
     {
         return $enemies
             ->filter(static fn(Enemy $enemy) => self::getEnemyKey($enemy) !== null)
-            ->groupBy(static fn(Enemy $enemy) => self::getEnemyKey($enemy))
+            ->groupBy(static fn(Enemy $enemy) => (string)self::getEnemyKey($enemy))
             ->map(static fn(Collection $sharingKey) => (int)round($sharingKey->avg(
                 static fn(Enemy $enemy) => (int)($enemy->enemy_forces_override ?? $npcEnemyForcesByNpcId->get($enemy->mdt_npc_id ?? $enemy->npc_id, 0)),
             )));

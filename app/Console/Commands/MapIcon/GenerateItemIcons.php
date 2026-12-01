@@ -4,6 +4,7 @@ namespace App\Console\Commands\MapIcon;
 
 use App\Service\Image\ImageServiceInterface;
 use Illuminate\Console\Command;
+use RuntimeException;
 
 /**
  * Renders the hexagonal item map icons from the raw WoW icons in `keystone.guru.assets/images/mapicon_gen`.
@@ -101,10 +102,18 @@ class GenerateItemIcons extends Command
 
                 // Make sure the path is absolute
                 $targetImagePath = realpath($targetImagePath);
+                if ($targetImagePath === false) {
+                    throw new RuntimeException(sprintf('Unable to resolve the path of %s', $targetImage));
+                }
+            }
+
+            $sourceImagePath = realpath(base_path(sprintf('../keystone.guru.assets/images/mapicon_gen/%s', $sourceImage)));
+            if ($sourceImagePath === false) {
+                throw new RuntimeException(sprintf('Unable to resolve the path of %s', $sourceImage));
             }
 
             $imageService->convertToItemImage(
-                realpath(base_path(sprintf('../keystone.guru.assets/images/mapicon_gen/%s', $sourceImage))),
+                $sourceImagePath,
                 $targetImagePath,
             );
         }

@@ -65,7 +65,7 @@ final class ContinentFloorDisplayOrderTest extends TestCase
 
         // Assert
         $response->assertOk();
-        $this->assertSame($expectedIds, $this->getFloorSwitchFloorIds($response->getContent()));
+        $this->assertSame($expectedIds, $this->getFloorSwitchFloorIds($response->content()));
     }
 
     #[Test]
@@ -87,7 +87,7 @@ final class ContinentFloorDisplayOrderTest extends TestCase
 
         // Assert
         $response->assertOk();
-        $this->assertSame($expectedIds, $this->getFloorSwitchFloorIds($response->getContent()));
+        $this->assertSame($expectedIds, $this->getFloorSwitchFloorIds($response->content()));
     }
 
     /**
@@ -107,7 +107,7 @@ final class ContinentFloorDisplayOrderTest extends TestCase
     private function getFloorSwitchFloorIds(string $html): array
     {
         $this->assertMatchesRegularExpression('/id="map_floor_selection_dropdown"(.*?)<\/div>/s', $html);
-        preg_match('/id="map_floor_selection_dropdown"(.*?)<\/div>/s', $html, $dropdown);
+        $this->assertTrue(preg_match('/id="map_floor_selection_dropdown"(.*?)<\/div>/s', $html, $dropdown) === 1);
         preg_match_all('/data-value="(\d+)"/', $dropdown[1], $matches);
 
         return array_map('intval', $matches[1]);

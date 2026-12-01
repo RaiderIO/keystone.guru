@@ -31,6 +31,7 @@ final class MDTImportStringMappingVersionTest extends PublicTestCase
     {
         // Arrange
         $encodedString = file_get_contents(self::FIXTURE);
+        $this->assertIsString($encodedString);
 
         // Act
         $decoded = app()->make(MDTImportStringServiceInterface::class)
@@ -50,8 +51,10 @@ final class MDTImportStringMappingVersionTest extends PublicTestCase
     public function getMappingVersionForMdtAddonVersion_givenRealOldMdtString_selectsNonLatestMappingVersion(): void
     {
         // Arrange
+        $encodedString = file_get_contents(self::FIXTURE);
+        $this->assertIsString($encodedString);
         $decoded = app()->make(MDTImportStringServiceInterface::class)
-            ->setEncodedString(file_get_contents(self::FIXTURE))
+            ->setEncodedString($encodedString)
             ->getDecoded();
 
         /** @var Dungeon $dungeon */

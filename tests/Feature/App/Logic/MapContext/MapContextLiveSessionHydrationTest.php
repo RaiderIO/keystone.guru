@@ -133,11 +133,13 @@ final class MapContextLiveSessionHydrationTest extends PublicTestCase
 
             // Act
             $array = $this->makeContext($liveSession)->toArray();
+            /** @var list<int> $killed */
+            $killed = $array['liveSessionState']['killed'];
 
             // Assert
             $this->assertContains($enemy->id, array_map(
-                static fn(int $index): int => array_sum(array_slice($array['liveSessionState']['killed'], 0, $index + 1)),
-                array_keys($array['liveSessionState']['killed']),
+                static fn(int $index): int => array_sum(array_slice($killed, 0, $index + 1)),
+                array_keys($killed),
             ));
         } finally {
             LiveSessionEnemyState::query()->where('live_session_id', $liveSession->id)->delete();

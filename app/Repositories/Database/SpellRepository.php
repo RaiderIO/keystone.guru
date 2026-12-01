@@ -108,7 +108,7 @@ class SpellRepository extends DatabaseRepository implements SpellRepositoryInter
             ->visible()
             // What the spell links' hover tooltips read in a non-English locale
             ->with('descriptionTranslation')
-            ->whereRaw(sprintf('counters_mask & %d != 0', $counterBit))
+            ->whereRaw('counters_mask & ? != 0', [$counterBit])
             ->when($mappingVersion !== null, static fn($q) => $q->where('game_version_id', $mappingVersion->game_version_id))
             ->whereIn('id', static function ($query) use ($dungeon): void {
                 $query->select('spell_id')->from('spell_dungeons')->where('dungeon_id', $dungeon->id);

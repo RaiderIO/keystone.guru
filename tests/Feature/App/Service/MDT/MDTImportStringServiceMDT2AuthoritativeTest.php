@@ -110,7 +110,7 @@ final class MDTImportStringServiceMDT2AuthoritativeTest extends MDTImportStringS
 
         // Act
         $compressed = base64_decode($base64, true);
-        $cbor       = @gzinflate($compressed);
+        $cbor       = @gzinflate((string)$compressed);
 
         // Assert - raw deflate, not a zlib container (settles open question 1 on #3735)
         $this->assertIsString($compressed);
@@ -242,11 +242,11 @@ final class MDTImportStringServiceMDT2AuthoritativeTest extends MDTImportStringS
 
     private static function readFixture(string $fixture): string
     {
-        return trim(file_get_contents($fixture));
+        return trim((string)file_get_contents($fixture));
     }
 
     /**
-     * @param array<string, mixed> $decoded
+     * @param array<int|string, mixed> $decoded
      */
     private function dungeonFor(array $decoded): Dungeon
     {

@@ -233,7 +233,12 @@ class OpenWorldNpcPortraitService implements OpenWorldNpcPortraitServiceInterfac
         $max = [0, 0, 0];
         for ($x = 0, $width = imagesx($image); $x < $width; $x++) {
             for ($y = 0, $height = imagesy($image); $y < $height; $y++) {
-                $colour = imagecolorsforindex($image, imagecolorat($image, $x, $y));
+                $colourIndex = imagecolorat($image, $x, $y);
+                if ($colourIndex === false) {
+                    return true;
+                }
+
+                $colour = imagecolorsforindex($image, $colourIndex);
                 foreach ([$colour['red'], $colour['green'], $colour['blue']] as $channel => $value) {
                     $min[$channel] = min($min[$channel], $value);
                     $max[$channel] = max($max[$channel], $value);

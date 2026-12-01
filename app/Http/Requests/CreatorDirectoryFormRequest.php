@@ -73,7 +73,7 @@ class CreatorDirectoryFormRequest extends FormRequest
                 return null;
             }
 
-            return DungeonRouteCollectionCategory::query()->findOrFail($categoryId);
+            return DungeonRouteCollectionCategory::query()->findOrFail((int)$categoryId);
         });
     }
 

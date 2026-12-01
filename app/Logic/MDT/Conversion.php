@@ -406,7 +406,7 @@ class Conversion
 
         $expansionName = self::getExpansionName($dungeonKey);
         if (is_string($expansionName)) {
-            $result = self::DUNGEON_NAME_MAPPING[$expansionName][$dungeonKey];
+            $result = self::DUNGEON_NAME_MAPPING[$expansionName][$dungeonKey] ?? null;
         }
 
         return $result;

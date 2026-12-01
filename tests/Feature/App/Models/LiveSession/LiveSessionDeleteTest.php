@@ -10,6 +10,7 @@ use App\Models\LiveSession\LiveSessionEnemyState;
 use App\Models\LiveSession\LiveSessionEnemyStateType;
 use App\Models\LiveSession\LiveSessionOverpulledEnemy;
 use App\Models\LiveSession\LiveSessionPlayerPosition;
+use Illuminate\Database\Eloquent\Model;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
@@ -91,12 +92,15 @@ final class LiveSessionDeleteTest extends PublicTestCase
                 'live_session_enemy_states'       => [0, count(LiveSessionEnemyStateType::cases())],
                 'live_session_player_positions'   => [0, 1],
             ], collect(LiveSession::CHILD_MODEL_CLASSES)
-                ->mapWithKeys(static fn(string $childModelClass): array => [
-                    (new $childModelClass())->getTable() => [
-                        $childModelClass::query()->where('live_session_id', $liveSession->id)->count(),
-                        $childModelClass::query()->where('live_session_id', $otherLiveSession->id)->count(),
-                    ],
-                ])
+                ->mapWithKeys(static function (string $childModelClass) use ($liveSession, $otherLiveSession): array {
+                    /** @var class-string<Model> $childModelClass */
+                    return [
+                        (new $childModelClass())->getTable() => [
+                            $childModelClass::query()->where('live_session_id', $liveSession->id)->count(),
+                            $childModelClass::query()->where('live_session_id', $otherLiveSession->id)->count(),
+                        ],
+                    ];
+                })
                 ->all());
         } finally {
             $liveSession->delete();

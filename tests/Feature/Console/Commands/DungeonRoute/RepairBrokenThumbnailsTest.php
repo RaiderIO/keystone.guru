@@ -32,7 +32,7 @@ final class RepairBrokenThumbnailsTest extends PublicTestCase
         // check into a real S3 round trip. Combined with scopedToRoute(), which keeps the command
         // off every row this test did not create, that leaves no real storage call at all.
         foreach (array_keys(config('filesystems.disks')) as $disk) {
-            Storage::fake($disk);
+            Storage::fake((string)$disk);
         }
     }
 

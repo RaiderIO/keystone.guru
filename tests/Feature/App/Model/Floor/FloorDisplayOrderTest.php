@@ -110,7 +110,7 @@ final class FloorDisplayOrderTest extends PublicTestCase
     {
         $dungeon = $this->createDungeon();
         foreach ([2 => 3, 4 => 1, 3 => 1] as $index => $displayOrder) {
-            FloorFactory::new()->create([
+            FloorFactory::new()->createOne([
                 'dungeon_id'    => $dungeon->id,
                 'index'         => $index,
                 'display_order' => $displayOrder,

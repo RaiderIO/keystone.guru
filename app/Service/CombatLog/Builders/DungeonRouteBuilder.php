@@ -129,7 +129,10 @@ abstract class DungeonRouteBuilder
         // Instantiated per build - rules carry mutable state about how far into the run we are, so sharing them
         // between routes (as a singleton would under Octane) would leak that state across requests
         $this->rules = collect(self::RULES)
-            ->map(static fn(string $rule): DungeonRouteBuilderRuleInterface => new $rule($log))
+            ->map(static function (string $rule) use ($log): DungeonRouteBuilderRuleInterface {
+                /** @var class-string<DungeonRouteBuilderRuleInterface> $rule */
+                return new $rule($log);
+            })
             ->filter(fn(DungeonRouteBuilderRuleInterface $rule) => $rule->appliesToDungeon($this->dungeonRoute->dungeon))
             ->values();
 

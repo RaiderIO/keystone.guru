@@ -125,7 +125,7 @@ class MetricService implements MetricServiceInterface
                 $carbon      = Carbon::parse($metric['created_at']);
                 $carbonCache = [
                     'carbon'    => $carbon,
-                    'timestamp' => $carbon->timestamp,
+                    'timestamp' => $carbon->getTimestamp(),
                 ];
                 $cachedCarbon[$metric['created_at']] = $carbonCache;
             }
