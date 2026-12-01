@@ -75,6 +75,24 @@ class EmptyTranslationFallbackTranslator extends BaseTranslator
     }
 
     /**
+     * @param  string      $key
+     * @param  string|null $locale
+     * @return string
+     */
+    #[Override]
+    protected function localeForChoice($key, $locale)
+    {
+        $locale   = $locale ?: $this->locale;
+        $aiLocale = $this->aiLocales[$locale] ?? null;
+
+        if ($aiLocale !== null && !$this->hasForLocale($key, $locale) && $this->hasForLocale($key, $aiLocale)) {
+            return $aiLocale;
+        }
+
+        return parent::localeForChoice($key, $locale);
+    }
+
+    /**
      * A key the locale lacks comes back from the parent as the key itself.
      *
      * @param string|array<mixed, mixed> $line

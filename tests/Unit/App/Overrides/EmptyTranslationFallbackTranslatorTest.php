@@ -312,6 +312,37 @@ final class EmptyTranslationFallbackTranslatorTest extends TestCase
     }
 
     #[Test]
+    public function choice_givenMissingKeyAndAiSibling_returnsTheAiTranslation(): void
+    {
+        // Arrange
+        $translator = $this->createTranslatorWithAiSibling([], ['routes' => ':count Route|:count Routen'], ['routes' => ':count route|:count routes']);
+
+        // Act
+        $line = $translator->choice('dungeons.routes', 3);
+
+        // Assert
+        $this->assertSame('3 Routen', $line);
+    }
+
+    #[Test]
+    public function choice_givenKeyMissingFromLocaleAndAiSibling_usesTheFallbackLocalePluralForm(): void
+    {
+        // Arrange
+        $loader = new ArrayLoader();
+        $loader->addMessages('en_US', 'dungeons', ['routes' => ':count route|:count routes']);
+        $translator = new EmptyTranslationFallbackTranslator($loader, 'ru_RU');
+        $translator->setFallback('en_US');
+        $translator->setSelector(new AiLocaleMessageSelector());
+        $translator->setAiLocales(['ru_RU' => 'ru_RU_ai']);
+
+        // Act
+        $line = $translator->choice('dungeons.routes', 5);
+
+        // Assert
+        $this->assertSame('5 routes', $line);
+    }
+
+    #[Test]
     public function translate_givenApplicationContainerAndHumanLocaleWithEmptyTranslation_returnsTheAiTranslation(): void
     {
         // Arrange
