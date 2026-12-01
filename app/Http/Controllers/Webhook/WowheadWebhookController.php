@@ -65,7 +65,7 @@ class WowheadWebhookController extends Controller
 
         $spell->update($spellAttributes);
 
-        return json_encode($spellDataResult->toArray());
+        return json_encode($spellDataResult->toArray(), JSON_THROW_ON_ERROR);
     }
 
     public function wowheadNpc(
@@ -93,7 +93,7 @@ class WowheadWebhookController extends Controller
             ]);
         }
 
-        return json_encode($npc->toArray());
+        return json_encode($npc->toArray(), JSON_THROW_ON_ERROR);
     }
 
     private function createNpcFromWowheadPage(

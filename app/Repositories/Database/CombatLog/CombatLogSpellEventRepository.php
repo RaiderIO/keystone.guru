@@ -7,6 +7,7 @@ use App\Repositories\Database\DatabaseRepository;
 use App\Repositories\Interfaces\CombatLog\CombatLogSpellEventRepositoryInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 
 class CombatLogSpellEventRepository extends DatabaseRepository implements CombatLogSpellEventRepositoryInterface
 {
@@ -44,7 +45,7 @@ class CombatLogSpellEventRepository extends DatabaseRepository implements Combat
         }
 
         return $this->rejectHiddenSpellEvents(CombatLogSpellEvent::query(), $hiddenSpellIds)
-            ->whereRaw(sprintf('DATE(created_at) IN (%s)', $dates->map(static fn() => '?')->implode(', ')), $dates->values()->all())
+            ->whereIn(DB::raw('DATE(created_at)'), $dates->values()->all())
             ->when($spellIds !== null, static fn(Builder $builder) => $builder->whereIn('spell_id', $spellIds))
             ->latest('created_at')
             ->get();

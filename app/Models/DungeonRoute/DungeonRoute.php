@@ -71,6 +71,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Override;
+use UnexpectedValueException;
 
 /**
  * @property int                       $id
@@ -828,7 +829,12 @@ class DungeonRoute extends Model implements TracksPageViewInterface
 
     public function getPublishedAttribute(): string
     {
-        return array_search($this->published_state_id, PublishedState::ALL, true);
+        $publishedState = array_search($this->published_state_id, PublishedState::ALL, true);
+        if ($publishedState === false) {
+            throw new UnexpectedValueException(sprintf('Unknown published state id %d', $this->published_state_id));
+        }
+
+        return $publishedState;
     }
 
     public function getHasTeamAttribute(): bool
@@ -857,7 +863,7 @@ class DungeonRoute extends Model implements TracksPageViewInterface
 
     public function updateRating(): float
     {
-        $avg   = round($this->ratings()->avg('rating') ?? 0, 2);
+        $avg   = round((float)($this->ratings()->avg('rating') ?? 0), 2);
         $count = $this->ratings()->count();
 
         $this->update([

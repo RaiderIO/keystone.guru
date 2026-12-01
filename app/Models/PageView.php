@@ -48,7 +48,7 @@ class PageView extends Model
     {
         $result = false;
 
-        $userId = Auth::id() ?: -1;
+        $userId = (int)(Auth::id() ?: -1);
         // PHP session ID for keeping track of guests
         $sessionId = Session::getId();
 

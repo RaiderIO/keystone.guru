@@ -530,16 +530,16 @@ class RaidEventPull implements RaidEventOutputInterface, RaidEventPullInterface
     }
 
     /**
-     * @param list<LatLng> $stretch
+     * @param array<LatLng> $stretch
      *
      * @return list<float> The in-game length of every segment of the stretch.
      */
     private function calculateIngameSegmentLengths(array $stretch): array
     {
-        $ingameLocations = array_map(
+        $ingameLocations = array_values(array_map(
             fn(LatLng $latLng) => $this->coordinatesService->calculateIngameLocationForMapLocation($latLng),
             $stretch,
-        );
+        ));
 
         $segmentLengths = [];
         for ($i = 0; $i < count($ingameLocations) - 1; $i++) {

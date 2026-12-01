@@ -22,8 +22,10 @@ class GroupFilteringLaravelImporter implements Importer
      */
     public function handle(LarexImportCommand $command): Collection
     {
-        $includeGroups = Str::of($command->option('include'))->explode(',')->reject(fn($i) => empty($i));
-        $excludeGroups = Str::of($command->option('exclude'))->explode(',')->reject(fn($i) => empty($i));
+        $includeOption = $command->option('include');
+        $excludeOption = $command->option('exclude');
+        $includeGroups = Str::of(is_string($includeOption) ? $includeOption : '')->explode(',')->reject(fn($i) => empty($i));
+        $excludeGroups = Str::of(is_string($excludeOption) ? $excludeOption : '')->explode(',')->reject(fn($i) => empty($i));
 
         $languages = collect([]);
         $rawValues = collect([]);

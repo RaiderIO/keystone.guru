@@ -246,7 +246,7 @@ final class MDTImportStringServiceMDT2AuthoritativeTest extends MDTImportStringS
     }
 
     /**
-     * @param array<string, mixed> $decoded
+     * @param array<int|string, mixed> $decoded
      */
     private function dungeonFor(array $decoded): Dungeon
     {

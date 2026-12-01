@@ -43,6 +43,8 @@ enum SpellProperty: string
 
     /**
      * The `spells` column this property is stored in.
+     *
+     * @return 'aura'|'debuff'|'counters_mask'|'bypasses_immunities_mask'|'miss_types_mask'
      */
     public function column(): string
     {

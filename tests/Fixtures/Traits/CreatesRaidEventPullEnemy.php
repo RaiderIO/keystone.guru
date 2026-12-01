@@ -16,7 +16,7 @@ use Tests\TestCase;
 trait CreatesRaidEventPullEnemy
 {
     /**
-     * @param  list<non-empty-string>         $methodsToMock
+     * @param  list<non-empty-string>        $methodsToMock
      * @return RaidEventPullEnemy&MockObject
      */
     public function createRaidEventPullEnemy(array $methodsToMock = [], ?SimulationCraftRaidEventsOptions $options = null, ?Enemy $enemy = null, int $enemyIndexInPull = 0)

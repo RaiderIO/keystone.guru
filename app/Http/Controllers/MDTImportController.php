@@ -14,6 +14,7 @@ use App\Service\MDT\MDTImportStringServiceInterface;
 use App\Service\MDT\Models\ImportStringDetails;
 use Exception;
 use Illuminate\Contracts\View\Factory;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Log;
@@ -70,7 +71,7 @@ class MDTImportController extends Controller
     }
 
     /**
-     * @return Factory|View|void
+     * @return Factory|View|RedirectResponse|void
      *
      * @throws Throwable
      */

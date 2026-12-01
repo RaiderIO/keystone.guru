@@ -142,7 +142,7 @@ class MDTMappingImportService implements MDTMappingImportServiceInterface
                     // Every step above ran, but one or more individual NPCs/enemies were silently dropped
                     // along the way - the mapping version is incomplete even though nothing propagated to
                     // this try block on its own, so it must not be treated as a success (#3755).
-                    throw new MDTMappingImportPartialFailureException($importFailures);
+                    throw new MDTMappingImportPartialFailureException(array_values($importFailures));
                 }
 
                 // Only stamp the hash once every step above actually succeeded (#3737) - a mapping version
@@ -253,7 +253,7 @@ class MDTMappingImportService implements MDTMappingImportServiceInterface
                 'counts'             => $mdtDungeon->getDungeonTotalCount(),
                 'npcs'               => self::canonicalizeForHash($mdtDungeon->getMDTNPCs()->toArray()),
                 'floorSwitchMarkers' => self::canonicalizeForHash($mdtDungeon->getMDTMapPOIs()->toArray()),
-            ]),
+            ], JSON_THROW_ON_ERROR),
         );
     }
 

@@ -3,6 +3,7 @@
 namespace App\Service\Traits;
 
 use App\Service\Traits\Dtos\CurlDownloadResult;
+use RuntimeException;
 
 trait Curl
 {
@@ -11,7 +12,12 @@ trait Curl
      */
     public function curlGet(string $url, array $options = []): string
     {
-        return $this->curlGetResponse($url, $options)['body'];
+        $body = $this->curlGetResponse($url, $options)['body'];
+        if ($body === false) {
+            throw new RuntimeException(sprintf('Unable to fetch %s', $url));
+        }
+
+        return $body;
     }
 
     public function curlSaveToFile(string $url, string $filePath): bool
@@ -49,6 +55,10 @@ trait Curl
     public function curlPost(string $url, array $postBody = [], array $headers = []): string
     {
         // https://stackoverflow.com/questions/51747829/how-to-send-a-embedded-webhook-using-php-discord
+        if ($url === '') {
+            throw new RuntimeException('Unable to POST to an empty URL');
+        }
+
         $ch = curl_init();
 
         $combinedHeaders = [];
@@ -61,7 +71,7 @@ trait Curl
             CURLOPT_POST           => true,
             CURLOPT_RETURNTRANSFER => true,
             // Found no way to disable this behaviour from json_encode
-            CURLOPT_POSTFIELDS => str_replace('\\\\n', '\\n', json_encode($postBody)),
+            CURLOPT_POSTFIELDS => str_replace('\\\\n', '\\n', json_encode($postBody, JSON_THROW_ON_ERROR)),
             CURLOPT_HTTPHEADER => array_merge([
                 'Content-Type: application/json',
             ], $combinedHeaders),
@@ -73,7 +83,7 @@ trait Curl
             curl_close($ch);
         }
 
-        return $response === false ? '' : $response;
+        return is_string($response) ? $response : '';
     }
 
     /**
@@ -82,8 +92,8 @@ trait Curl
      * Note `httpCode` is 0 for non-HTTP protocols, and when the request never got a response at all, so callers
      * should judge failure on `errorNumber` first.
      *
-     * @param  array<int, mixed>                                                                                       $options
-     * @return array{body: string|bool, httpCode: int, errorNumber: int, errorMessage: string, durationSeconds: float}
+     * @param  array<int, mixed>                                                                                        $options
+     * @return array{body: string|false, httpCode: int, errorNumber: int, errorMessage: string, durationSeconds: float}
      */
     protected function curlGetResponse(string $url, array $options = []): array
     {
@@ -113,6 +123,7 @@ trait Curl
 
         try {
             $response        = curl_exec($ch);
+            $response        = is_string($response) ? $response : false;
             $httpCode        = (int)curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
             $errorNumber     = curl_errno($ch);
             $errorMessage    = curl_error($ch);

@@ -21,12 +21,12 @@ class AjaxAdminCombatLogRouteGetEnemyResolutionLinesFormRequest extends FormRequ
 
     public function dungeon(): Dungeon
     {
-        return once(fn() => Dungeon::findOrFail($this->validated('dungeon_id')));
+        return once(fn() => Dungeon::findOrFail((int)$this->validated('dungeon_id')));
     }
 
     public function mappingVersion(): MappingVersion
     {
-        return once(fn() => MappingVersion::findOrFail($this->validated('mapping_version_id')));
+        return once(fn() => MappingVersion::findOrFail((int)$this->validated('mapping_version_id')));
     }
 
     public function minDistance(): ?float

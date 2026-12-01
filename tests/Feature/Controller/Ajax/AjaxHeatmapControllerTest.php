@@ -313,8 +313,8 @@ final class AjaxHeatmapControllerTest extends DungeonRouteTestBase
         $firstFloorId = array_key_first($gridsByFloor);
         $this->assertNotNull($firstFloorId);
         $firstGrid = $gridsByFloor[$firstFloorId];
-        $gridSizeX    = 128;
-        $gridSizeY    = 192;
+        $gridSizeX = 128;
+        $gridSizeY = 192;
         config([
             'keystoneguru.heatmap.continent.facade_grid_size_x' => $gridSizeX,
             'keystoneguru.heatmap.continent.facade_grid_size_y' => $gridSizeY,

@@ -81,6 +81,7 @@ use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use InvalidArgumentException;
+use LogicException;
 use Ramsey\Uuid\Uuid;
 use Throwable;
 
@@ -551,14 +552,19 @@ class CombatLogRouteDungeonRouteService implements CombatLogRouteDungeonRouteSer
                         continue;
                     }
 
+                    // Extract the index of the combatant consistently
+                    $characterId = $mostRecentCombatantInfo->mapWithKeys(
+                        static fn(CombatantInfoResultEvent $combatantInfo, string $guidKey) => [
+                            $mostRecentCombatantInfoIndexFn($guidKey) => $combatantInfo,
+                        ],
+                    )->search($combatantInfo);
+                    if ($characterId === false) {
+                        throw new LogicException(sprintf('Unable to find the index of combatant %s', $resultEvent->getGuid()->getGuid()));
+                    }
+
                     $playerDeaths->push(
                         new CombatLogRoutePlayerDeathRequestDto(
-                            // Extract the index of the combatant consistently
-                            $mostRecentCombatantInfo->mapWithKeys(
-                                static fn(CombatantInfoResultEvent $combatantInfo, string $guidKey) => [
-                                    $mostRecentCombatantInfoIndexFn($guidKey) => $combatantInfo,
-                                ],
-                            )->search($combatantInfo),
+                            $characterId,
                             $combatantInfo->getClass()->class_id,
                             $combatantInfo->getSpecialization()->specialization_id,
                             $combatantInfo->getCombatantInfoEvent()->getAverageItemLevel(),

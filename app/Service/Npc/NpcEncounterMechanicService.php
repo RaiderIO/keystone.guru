@@ -55,10 +55,10 @@ class NpcEncounterMechanicService implements NpcEncounterMechanicServiceInterfac
         $npcs = $this->npcRepository->findAllByIdWithNpcHealths($npcIds);
 
         $rows = EncounterMechanicAggregator::fromConfig()->aggregate(
-            $observations->map(static fn(CombatLogEncounterObservation $observation) => [
+            array_values($observations->map(static fn(CombatLogEncounterObservation $observation) => [
                 'key_level' => $observation->key_level,
                 'data'      => $observation->data,
-            ])->values()->all(),
+            ])->all()),
             array_fill_keys($npcs->filter(static fn(Npc $npc) => $npc->isBoss())->keys()->all(), true),
             $this->getBaseHealthByNpcId($dungeonId, $encounterId, $npcs),
         );

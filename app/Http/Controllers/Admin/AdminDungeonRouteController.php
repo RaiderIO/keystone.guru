@@ -80,7 +80,7 @@ class AdminDungeonRouteController extends Controller
 
     public function claim(DungeonRoute $dungeonRoute): RedirectResponse
     {
-        $dungeonRoute->author_id = Auth::id();
+        $dungeonRoute->author_id = (int)Auth::id();
         $dungeonRoute->save();
 
         Session::flash('status', __('controller.admin.dungeonroute.flash.claimed'));

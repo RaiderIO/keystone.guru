@@ -5,13 +5,14 @@ namespace App\Logic\Datatables\ColumnHandler\Compendium;
 use App\Logic\Datatables\ColumnHandler\SimpleColumnHandler;
 use App\Logic\Datatables\DatatablesHandler;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\DB;
 use Override;
 
 class DungeonColumnHandler extends SimpleColumnHandler
 {
     /**
-     * @param string $searchExpression the SQL expression the displayed dungeon name is built from, so a search
-     *                                 matches what the visitor reads
+     * @param literal-string $searchExpression the SQL expression the displayed dungeon name is built from, so a
+     *                                         search matches what the visitor reads
      */
     public function __construct(
         DatatablesHandler       $dtHandler,
@@ -28,6 +29,6 @@ class DungeonColumnHandler extends SimpleColumnHandler
                 $order,
                 $generalSearch,
     ): void {
-        $subBuilder->orWhereRaw(sprintf('%s LIKE ?', $this->searchExpression), [sprintf('%%%s%%', $generalSearch)]);
+        $subBuilder->orWhere(DB::raw($this->searchExpression), 'LIKE', sprintf('%%%s%%', $generalSearch));
     }
 }

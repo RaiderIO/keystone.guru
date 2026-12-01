@@ -28,7 +28,9 @@ class MarkPortraitBatch extends Command
 
     public function handle(OpenWorldNpcPortraitServiceInterface $openWorldNpcPortraitService): int
     {
-        $unrenderableNpcIds = collect((array)$this->option('unrenderable'))
+        /** @var list<string> $unrenderableOption */
+        $unrenderableOption = (array)$this->option('unrenderable');
+        $unrenderableNpcIds = collect($unrenderableOption)
             ->flatMap(static fn(string $value) => explode(',', $value))
             ->map(static fn(string $value) => trim($value))
             ->filter(static fn(string $value) => $value !== '');

@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Models\Translation\Translation;
 use Illuminate\Database\Seeder;
 use Lang;
+use RuntimeException;
 
 class TranslationsSeeder extends Seeder implements TableSeederInterface
 {
@@ -17,10 +18,10 @@ class TranslationsSeeder extends Seeder implements TableSeederInterface
         $translationAttributes = [];
 
         // Loop over all locales
-        foreach (glob(lang_path('/*'), GLOB_ONLYDIR) as $localePath) {
+        foreach ($this->globOrFail(lang_path('/*'), GLOB_ONLYDIR) as $localePath) {
             $locale = basename($localePath);
             // Loop over all files in the locale
-            foreach (glob(sprintf('%s/*.php', $localePath)) as $file) {
+            foreach ($this->globOrFail(sprintf('%s/*.php', $localePath)) as $file) {
                 $fileName = basename($file, '.php');
 
                 // Grab all the translations from the file
@@ -61,6 +62,19 @@ class TranslationsSeeder extends Seeder implements TableSeederInterface
                 ];
             }
         }
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function globOrFail(string $pattern, int $flags = 0): array
+    {
+        $paths = glob($pattern, $flags);
+        if ($paths === false) {
+            throw new RuntimeException(sprintf('Unable to list %s', $pattern));
+        }
+
+        return $paths;
     }
 
     public static function getAffectedModelClasses(): array

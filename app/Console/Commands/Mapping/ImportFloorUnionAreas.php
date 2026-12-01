@@ -82,12 +82,14 @@ class ImportFloorUnionAreas extends Command
 
         $imported = 0;
         foreach ($data['floors'] as $floorData) {
-            $floor = isset($floorData['ui_map_id'])
-                ? $floors->firstWhere('ui_map_id', (int)$floorData['ui_map_id'])
-                : $floors->firstWhere('index', (int)$floorData['floor_index']);
-            $floorLabel = isset($floorData['ui_map_id'])
-                ? sprintf('ui_map_id %d', $floorData['ui_map_id'])
-                : sprintf('floor_index %d', $floorData['floor_index']);
+            $uiMapId    = $floorData['ui_map_id'] ?? null;
+            $floorIndex = $floorData['floor_index'] ?? null;
+            $floor      = $uiMapId !== null
+                ? $floors->firstWhere('ui_map_id', (int)$uiMapId)
+                : $floors->firstWhere('index', (int)$floorIndex);
+            $floorLabel = $uiMapId !== null
+                ? sprintf('ui_map_id %d', $uiMapId)
+                : sprintf('floor_index %d', $floorIndex);
 
             if ($floor === null) {
                 $this->warn(sprintf('- Skipped %s: no such floor in %s', $floorLabel, $mappingVersion->dungeon->key));
@@ -190,6 +192,7 @@ class ImportFloorUnionAreas extends Command
             return null;
         }
 
+        /** @var array{coordinate_space: string, floors: array<int, array{ui_map_id?: int, floor_index?: int, polygons: array<int, array<int, array{x: float, y: float}>>}>} $data */
         return $data;
     }
 

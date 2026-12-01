@@ -24,7 +24,7 @@ class MappingVersionController extends Controller
         $gameVersionId = $request->get('game_version');
         $action        = $request->get('action');
 
-        $gameVersion = GameVersion::findOrFail($gameVersionId);
+        $gameVersion = GameVersion::findOrFail((int)$gameVersionId);
 
         if ($action === 'Add mapping version') {
             DB::transaction(static function () use ($mappingService, $dungeon, $gameVersion) {

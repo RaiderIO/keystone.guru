@@ -82,6 +82,7 @@ $orderedSelectOptions = static function (array $section) use (
     /** @var DungeonRouteCollectionGroup $editSection */
     $editSection = $section['section'];
     $dungeonName = $editSection->dungeon !== null ? __($editSection->dungeon->name) : null;
+    $dungeonName = is_string($dungeonName) ? $dungeonName : null;
 
     return [
         'id'                => $section['id'],

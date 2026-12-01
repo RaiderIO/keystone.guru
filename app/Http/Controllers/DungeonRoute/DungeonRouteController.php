@@ -384,7 +384,7 @@ class DungeonRouteController extends Controller
     ): RedirectResponse {
         Gate::authorize('claim', $dungeonroute);
 
-        $dungeonroute->claim(Auth::id());
+        $dungeonroute->claim((int)Auth::id());
 
         return redirect()->route('dungeonroute.edit', [
             'dungeon'      => $dungeonroute->dungeon,

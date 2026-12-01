@@ -46,7 +46,8 @@ class MakeMapContextDungeon extends Command
         }
 
         /** @var Collection<int, Dungeon> $dungeonsById */
-        $dungeonsById     = Dungeon::whereIn('id', $dungeonIds)->get()->keyBy('id');
+        $dungeonsById = Dungeon::whereIn('id', $dungeonIds)->get()->keyBy('id');
+        /** @var array<string, string> $allowedLanguages */
         $allowedLanguages = language()->allowed();
 
         $bar = $this->output->createProgressBar($dungeonsById->count() * count($allowedLanguages));

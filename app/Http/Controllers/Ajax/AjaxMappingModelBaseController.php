@@ -67,7 +67,13 @@ abstract class AjaxMappingModelBaseController extends Controller
     }
 
     /**
+     * @template TModel of Model
+     *
      * @param  array<string, mixed> $validated
+     * @param  class-string<TModel> $modelClass
+     * @param  TModel|null          $model
+     * @return TModel
+     *
      * @throws Throwable
      */
     protected function storeModel(
@@ -79,10 +85,6 @@ abstract class AjaxMappingModelBaseController extends Controller
         ?Closure                    $onSaveSuccess = null,
         ?DungeonRoute               $dungeonRoute = null,
     ): Model {
-        if (!is_a($modelClass, Model::class, true)) {
-            throw new Exception(sprintf('Class %s is not a model!', $modelClass));
-        }
-
         // A new map object posts the placeholder id -1; the database assigns the real one
         unset($validated['id']);
 
@@ -94,7 +96,6 @@ abstract class AjaxMappingModelBaseController extends Controller
         // pass the mapping version directly, route scoped endpoints inherit it from the route
         $facadeMappingVersion = $mappingVersion ?? $dungeonRoute?->mappingVersion;
 
-        /** @var class-string<Model> $modelClass */
         return DB::transaction(function () use (
             $coordinatesService,
             $facadeMappingVersion,
@@ -137,12 +138,14 @@ abstract class AjaxMappingModelBaseController extends Controller
 
             $polyline = null;
             if ($model instanceof HasPolylineInterface && isset($validated['polyline'])) {
-                $polyline = $this->savePolylineToModel(
+                /** @var int|null $polylineId */
+                $polylineId = $model->getAttribute('polyline_id');
+                $polyline   = $this->savePolylineToModel(
                     $coordinatesService,
                     $dungeonRoute,
                     $facadeMappingVersion,
                     $facadeFloor,
-                    Polyline::findOrNew($model->getAttribute('polyline_id')),
+                    Polyline::findOrNew($polylineId),
                     $model,
                     $validated['polyline'],
                 );

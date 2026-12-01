@@ -646,10 +646,9 @@ class Dungeon extends Model implements CombatLogCriterionModelInterface, Mapping
      */
     public function getEnabledSpeedrunDifficulties(): array
     {
-        return $this->dungeonSpeedrunDifficulties
-            ->pluck('difficulty')
-            ->values()
-            ->all();
+        return array_values($this->dungeonSpeedrunDifficulties
+            ->map(static fn(DungeonSpeedrunDifficulty $dungeonSpeedrunDifficulty): int => $dungeonSpeedrunDifficulty->difficulty)
+            ->all());
     }
 
     /**

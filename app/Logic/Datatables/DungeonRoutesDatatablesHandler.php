@@ -12,7 +12,6 @@ use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\Floor\Floor;
 use App\Models\Mapping\MappingVersion;
 use Illuminate\Database\Query\JoinClause;
-use Illuminate\Support\Facades\DB;
 use Override;
 
 class DungeonRoutesDatatablesHandler extends DatatablesHandler
@@ -112,7 +111,7 @@ class DungeonRoutesDatatablesHandler extends DatatablesHandler
                 'offset',
                 'limit',
             ])->cloneWithoutBindings(['select'])
-            ->selectRaw(DB::raw('count( distinct dungeon_routes.id) as aggregate')->getValue($this->builder->getGrammar()));
+            ->selectRaw('count( distinct dungeon_routes.id) as aggregate');
         // Temp store; it messes with the count
         $havings        = $query->havings;
         $query->havings = null;

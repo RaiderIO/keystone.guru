@@ -33,7 +33,7 @@ class BlockBannedIpAddresses
             if ($request->ajax() || $request->isJson()) {
                 return response(json_encode([
                     'message' => 'Forbidden',
-                ]), RFC7231::FORBIDDEN);
+                ], JSON_THROW_ON_ERROR), RFC7231::FORBIDDEN);
             }
 
             return response('Forbidden', RFC7231::FORBIDDEN);

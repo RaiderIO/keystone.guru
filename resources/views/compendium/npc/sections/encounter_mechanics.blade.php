@@ -80,12 +80,14 @@ $encounterLine = static function (NpcEncounterMechanic $mechanic) use ($npc, $en
 $npcLine = static function (NpcEncounterMechanic $mechanic) use ($encounterMechanics, $translationKey, $npcLink): ?string {
     $bossNpc = $encounterMechanics->getBossNpc($mechanic);
 
-    return match ($mechanic->type) {
+    $line = match ($mechanic->type) {
         NpcEncounterMechanicType::Adds        => __(sprintf('%s.npc_adds', $translationKey), ['boss' => $npcLink($bossNpc, $mechanic->encounter_id)]),
         NpcEncounterMechanicType::Friendly    => __(sprintf('%s.npc_friendly', $translationKey), ['boss' => $npcLink($bossNpc, $mechanic->encounter_id)]),
         NpcEncounterMechanicType::AffixExempt => __(sprintf('%s.npc_affix_exempt', $translationKey)),
         default                               => null,
     };
+
+    return is_string($line) ? $line : null;
 };
 
 $lines = [];

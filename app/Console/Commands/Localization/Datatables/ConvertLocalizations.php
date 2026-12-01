@@ -5,6 +5,8 @@ namespace App\Console\Commands\Localization\Datatables;
 use App\Console\Commands\Localization\Traits\ExportsTranslations;
 use Exception;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\File;
+use RuntimeException;
 
 class ConvertLocalizations extends Command
 {
@@ -32,10 +34,13 @@ class ConvertLocalizations extends Command
      */
     public function handle(): void
     {
-        foreach (glob(
-            base_path('app/Console/Commands/Localization/Datatables/Lang/*.json'),
-        ) as $localePath) {
-            $translations = json_decode(file_get_contents($localePath), true);
+        $localePaths = glob(base_path('app/Console/Commands/Localization/Datatables/Lang/*.json'));
+        if ($localePaths === false) {
+            throw new RuntimeException('Unable to list the datatables localization files');
+        }
+
+        foreach ($localePaths as $localePath) {
+            $translations = json_decode(File::get($localePath), true);
 
             if (json_last_error() !== JSON_ERROR_NONE) {
                 $this->error(sprintf('Invalid JSON in %s: %s', $localePath, json_last_error_msg()));

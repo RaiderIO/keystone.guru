@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Support\Facades\File;
 use Ramsey\Uuid\Uuid;
 use Swoole\Http\Server;
 
@@ -55,10 +56,13 @@ function initials(string $name): string
  */
 function isValidBase64(string $string): bool
 {
-    return base64_encode(base64_decode($string, true)) === $string;
+    $decoded = base64_decode($string, true);
+
+    return $decoded !== false && base64_encode($decoded) === $string;
 }
 
 /**
+ * @param  non-empty-string               $delimiter
  * @return array<int, array<int, string>>
  */
 function str_getcsv_assoc(
@@ -74,6 +78,9 @@ function str_getcsv_assoc(
         (string)$enc,
     );
     $lines = preg_split($skip_empty_lines ? ($trim_fields ? '/( *\R)+/s' : '/\R+/s') : '/\R/s', (string)$enc);
+    if ($lines === false) {
+        throw new RuntimeException('Unable to split the CSV string into lines');
+    }
 
     return array_map(
         static function ($line) use ($delimiter, $trim_fields) {
@@ -119,7 +126,7 @@ function ksgCompiledAsset(string $path): string
         return asset($path);
     }
 
-    $revision = trim(file_get_contents(base_path('version')));
+    $revision = trim(File::get(base_path('version')));
 
     return sprintf('%s/compiled/%s/%s', config('keystoneguru.assets_base_url'), $revision, $path);
 }

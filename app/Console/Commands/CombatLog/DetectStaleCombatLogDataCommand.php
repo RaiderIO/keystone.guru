@@ -243,9 +243,9 @@ class DetectStaleCombatLogDataCommand extends Command
         match (true) {
             $property === SpellProperty::Aura   => $query->where('aura', true),
             $property === SpellProperty::Debuff => $query->where('debuff', true),
-            $property->isCounter()              => $query->whereRaw(sprintf('counters_mask & %d != 0', $this->getCounterBit($property))),
-            $property->isImmunityBypass()       => $query->whereRaw(sprintf('bypasses_immunities_mask & %d != 0', $this->getImmunityBit($property))),
-            default                             => $query->whereRaw(sprintf('miss_types_mask & %d != 0', $this->getMissTypeBit($property))),
+            $property->isCounter()              => $query->whereRaw('counters_mask & ? != 0', [$this->getCounterBit($property)]),
+            $property->isImmunityBypass()       => $query->whereRaw('bypasses_immunities_mask & ? != 0', [$this->getImmunityBit($property)]),
+            default                             => $query->whereRaw('miss_types_mask & ? != 0', [$this->getMissTypeBit($property)]),
         };
 
         $total        = (clone $query)->count();

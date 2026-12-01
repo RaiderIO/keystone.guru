@@ -59,9 +59,7 @@ interface CombatantInfoInterface
     public function getCurrentSpecId(): int;
 
     /**
-     * 0 = item ID
-     * 1 = item level
-     * @return array{0: int, 1: int}
+     * @return array<int, mixed>
      */
     public function getTalents(): array;
 

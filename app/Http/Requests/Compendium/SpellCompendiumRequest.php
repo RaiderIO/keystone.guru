@@ -24,7 +24,7 @@ class SpellCompendiumRequest extends FormRequest
     public function dungeon(): ?Dungeon
     {
         return once(fn() => $this->validated('dungeon_id')
-            ? Dungeon::findOrFail($this->validated('dungeon_id'))
+            ? Dungeon::findOrFail((int)$this->validated('dungeon_id'))
             : null);
     }
 

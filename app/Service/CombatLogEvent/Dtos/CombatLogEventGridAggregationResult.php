@@ -257,8 +257,8 @@ class CombatLogEventGridAggregationResult implements Arrayable
     }
 
     /**
-     * @param  array<int|string, int|float>                                        $rows
-     * @return list<array{0: int|float|string, 1: int|float|string, 2: int|float}>
+     * @param  array<int|string, int|float>                  $rows
+     * @return list<array{0: float, 1: float, 2: int|float}>
      */
     private function getRawData(array $rows): array
     {
@@ -267,17 +267,16 @@ class CombatLogEventGridAggregationResult implements Arrayable
             $rowCount = count($rows);
             for ($i = 0; $i < $rowCount; $i += 3) {
                 $rawData[] = [
-                    $rows[$i],
-                    $rows[$i + 1],
+                    (float)$rows[$i],
+                    (float)$rows[$i + 1],
                     $rows[$i + 2],
                 ];
             }
         } else {
             foreach ($rows as $xy => $count) {
-                $row   = explode(',', (string)$xy);
-                $row[] = $count;
+                [$x, $y] = explode(',', (string)$xy);
 
-                $rawData[] = $row;
+                $rawData[] = [(float)$x, (float)$y, $count];
             }
         }
 

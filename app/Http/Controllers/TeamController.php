@@ -193,7 +193,7 @@ class TeamController extends Controller
     }
 
     /**
-     * @return View
+     * @return View|RedirectResponse
      */
     public function inviteaccept(Request $request, string $invitecode)
     {

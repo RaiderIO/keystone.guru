@@ -38,9 +38,9 @@ class LaratrustSeeder extends Seeder implements TableSeederInterface
         $this->truncateLaratrustTables();
 
         $config = config('laratrust_seeder.roles_structure');
-        /** @var array<string, array<int, string>|string> $permissionsMap */
+        /** @var array<string, string> $permissionsMap */
         $permissionsMap = config('laratrust_seeder.permissions_map');
-        /** @var Collection<string, array<int, string>|string> $mapPermission */
+        /** @var Collection<string, string> $mapPermission */
         $mapPermission = collect($permissionsMap);
 
         foreach ($config as $key => $modules) {
@@ -57,7 +57,7 @@ class LaratrustSeeder extends Seeder implements TableSeederInterface
             // Reading role permission modules
             foreach ($modules as $module => $value) {
                 foreach (explode(',', $value) as $p => $perm) {
-                    $permissionValue = $mapPermission->get($perm);
+                    $permissionValue = $mapPermission->get($perm, '');
 
                     $permissions[] = Permission::firstOrCreate([
                         'name'         => $permissionValue . '-' . $module,

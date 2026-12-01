@@ -16,7 +16,7 @@ class MapDrawingService implements MapDrawingServiceInterface
      * @param  array<string, mixed>                 $connectionAttributes
      * @param  array<string, mixed>                 $polylineAttributes
      * @param  bool                                 $drawAsPatrols
-     * @param  array<int, array<int|string, mixed>> $gradient
+     * @param  array<int, array{int|float, string}> $gradient
      * @return void
      */
     public function drawConnections(

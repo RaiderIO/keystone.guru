@@ -27,7 +27,7 @@ class AjaxDungeonRouteListFormRequest extends FormRequest
         return once(function (): ?GameVersion {
             $gameVersionId = $this->validated('game_version_id');
 
-            return $gameVersionId === null ? null : GameVersion::findOrFail($gameVersionId);
+            return $gameVersionId === null ? null : GameVersion::findOrFail((int)$gameVersionId);
         });
     }
 
@@ -36,7 +36,7 @@ class AjaxDungeonRouteListFormRequest extends FormRequest
         return once(function (): ?Season {
             $seasonId = $this->validated('season_id');
 
-            return $seasonId === null ? null : Season::findOrFail($seasonId);
+            return $seasonId === null ? null : Season::findOrFail((int)$seasonId);
         });
     }
 

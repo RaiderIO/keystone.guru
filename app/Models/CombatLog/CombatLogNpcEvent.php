@@ -15,7 +15,7 @@ use Illuminate\Support\Carbon;
  * @property int                   $id
  * @property int                   $npc_id
  * @property CombatLogNpcEventType $event_type
- * @property string                $model_class
+ * @property class-string<Model>   $model_class
  * @property int                   $model_id
  * @property string|null           $combat_log_path
  * @property int|null              $fact_days

@@ -31,7 +31,7 @@ class MDTNpc implements Arrayable
     private int $level            = 0;
     private int $health           = 0;
     /**
-     * @var array<int, mixed>
+     * @var array<string, mixed>
      */
     private array $characteristics = [];
 
@@ -42,7 +42,9 @@ class MDTNpc implements Arrayable
     {
         // We need to do this ksort magic because php arrays that we get from Lua are in a random order - this makes it consistent
         $this->recur_ksort($this->rawMdtNpc['clones']);
-        $this->clones = $this->rawMdtNpc['clones'];
+        /** @var array<int, mixed> $clones */
+        $clones       = $this->rawMdtNpc['clones'];
+        $this->clones = $clones;
 
         // Correct clones that don't have a sublevel set
         foreach ($this->clones as $index => $clone) {
@@ -55,7 +57,9 @@ class MDTNpc implements Arrayable
 
         if (isset($this->rawMdtNpc['spells'])) {
             $this->recur_ksort($this->rawMdtNpc['spells']);
-            $this->spells = $this->rawMdtNpc['spells'];
+            /** @var array<int, mixed> $spells */
+            $spells       = $this->rawMdtNpc['spells'];
+            $this->spells = $spells;
         } else {
             $this->spells = [];
         }
@@ -85,7 +89,9 @@ class MDTNpc implements Arrayable
         // We need to do this ksort magic because php arrays that we get from Lua are in a random order - this makes it consistent
         if (isset($this->rawMdtNpc['characteristics'])) {
             $this->recur_ksort($this->rawMdtNpc['characteristics']);
-            $this->characteristics = $this->rawMdtNpc['characteristics'];
+            /** @var array<string, mixed> $characteristics */
+            $characteristics       = $this->rawMdtNpc['characteristics'];
+            $this->characteristics = $characteristics;
         } else {
             $this->characteristics = [];
         }
@@ -234,7 +240,7 @@ class MDTNpc implements Arrayable
     }
 
     /**
-     * @return array<int, mixed>
+     * @return array<string, mixed>
      */
     public function getCharacteristics(): array
     {

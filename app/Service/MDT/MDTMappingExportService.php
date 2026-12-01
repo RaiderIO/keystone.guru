@@ -564,8 +564,8 @@ MDT.mapPOIs[dungeonIndex] = {};
                         foreach ($polylineMdtXYs as $vertexMdtLatLng) {
                             // $vertexMdtLatLng actually contains the x and y in the lng and lat keys
                             $patrolVertices[++$vertexIndex] = [
-                                'x' => $vertexMdtLatLng['lng'],
-                                'y' => $vertexMdtLatLng['lat'],
+                                'x' => $vertexMdtLatLng->getLng(),
+                                'y' => $vertexMdtLatLng->getLat(),
                             ];
                         }
                     } else {

@@ -72,7 +72,7 @@ $isActiveRoute = function (string $route, bool $strict = false) {
     // If so, show it as active
     $active    = null;
     $parsedUrl = (parse_url((string)$route));
-    if (is_array($parsedUrl)) {
+    if (is_array($parsedUrl) && isset($parsedUrl['path'])) {
         $routePath = trim($parsedUrl['path'], '/');
         if ($strict ? Request::path() === $routePath : str_starts_with(Request::path(), $routePath)) {
             $active = 'active';

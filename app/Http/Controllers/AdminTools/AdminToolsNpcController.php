@@ -99,7 +99,7 @@ class AdminToolsNpcController extends Controller
                     $npcCandidate->dangerous = true;
                 }
 
-                $npcCandidate->npc_type_id = $npcTypeMapping[$npcData['type']];
+                $npcCandidate->npc_type_id = $npcTypeMapping[(int)$npcData['type']];
                 // This will be converted to a translation with localization:exportnpcnames!
                 $npcCandidate->name = $npcData['name'];
 
@@ -171,7 +171,7 @@ class AdminToolsNpcController extends Controller
 
     public function npcsSaveToSeeder(MappingExportServiceInterface $mappingExportService): Response
     {
-        return response(json_encode($mappingExportService->serializeNpcs(), JSON_PRETTY_PRINT), 200, [
+        return response(json_encode($mappingExportService->serializeNpcs(), JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR), 200, [
             'Content-Type'        => 'application/json',
             'Content-Disposition' => 'attachment; filename="npcs.json"',
         ]);

@@ -5,6 +5,7 @@ namespace App\Console\Commands\Generate;
 use HaydenPierce\ClassFinder\ClassFinder;
 use Illuminate\Console\Command;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\File;
 
 class Repository extends Command
 {
@@ -108,7 +109,7 @@ class Repository extends Command
         $this->ensureDirForFile($newRepositoryFilePath);
         $subNamespaces = $this->getSubNamespaces($modelClass, $modelNamespace);
 
-        $result = file_put_contents(
+        $result = (bool)file_put_contents(
             $newRepositoryFilePath,
             $this->getTemplate('Repository', [
                 // App\\Repositories\\Database\\Sub
@@ -158,7 +159,7 @@ class Repository extends Command
         $this->ensureDirForFile($newInterfaceFilePath);
         $subNamespaces = $this->getSubNamespaces($modelClass, $modelNamespace);
 
-        $result = file_put_contents(
+        $result = (bool)file_put_contents(
             $newInterfaceFilePath,
             $this->getTemplate('Interface', [
                 ':namespace'          => sprintf('%s%s', $interfaceNamespace, $subNamespaces),
@@ -207,7 +208,7 @@ class Repository extends Command
      */
     private function getTemplate(string $template, array $replace): string
     {
-        $template = file_get_contents(sprintf('%s/Templates/%s.txt', __DIR__, $template));
+        $template = File::get(sprintf('%s/Templates/%s.txt', __DIR__, $template));
 
         return str_replace(array_keys($replace), array_values($replace), $template);
     }

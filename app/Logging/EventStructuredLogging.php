@@ -58,15 +58,20 @@ abstract class EventStructuredLogging extends StructuredLogging implements Event
      */
     private function toContext(string $name, array $arguments): array
     {
-        if (!array_is_list($arguments) || empty($arguments)) {
-            return $arguments;
+        if (empty($arguments)) {
+            return [];
         }
 
-        if (config('app.debug')) {
+        if (array_is_list($arguments) && config('app.debug')) {
             throw new BadMethodCallException(sprintf('%s::%s must be called with named arguments', static::class, $name));
         }
 
-        return array_combine(array_map(static fn(int $index) => sprintf('argument%d', $index), array_keys($arguments)), $arguments);
+        $context = [];
+        foreach ($arguments as $key => $value) {
+            $context[is_int($key) ? sprintf('argument%d', $key) : $key] = $value;
+        }
+
+        return $context;
     }
 
     /**

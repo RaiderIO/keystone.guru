@@ -3,6 +3,7 @@
 namespace App\Console\Commands\Hotfix;
 use Exception;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Facades\Storage;
 
@@ -32,7 +33,7 @@ class MakeHotfix extends Command
 
         // Without an explicit version, fall back to the deployed release tag baked into the version file (#3320)
         if ($version === 'latest') {
-            $version = trim(file_get_contents(base_path('version')));
+            $version = trim(File::get(base_path('version')));
         }
 
         if (!str_starts_with($version, 'v')) {

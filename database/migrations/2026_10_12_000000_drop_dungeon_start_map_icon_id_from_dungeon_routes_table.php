@@ -141,6 +141,7 @@ return new class extends Migration {
      */
     private function findDungeonStartId(array $dungeonStartsByKey, object $mapIcon): ?int
     {
+        /** @var object{mapping_version_id: int, floor_id: int, lat: float, lng: float} $mapIcon */
         $key = sprintf('%d-%d', $mapIcon->mapping_version_id, $mapIcon->floor_id);
         foreach ($dungeonStartsByKey[$key] ?? [] as $dungeonStart) {
             if (abs($dungeonStart['lat'] - $mapIcon->lat) < self::LAT_LNG_EPSILON &&

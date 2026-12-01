@@ -133,7 +133,7 @@ final class SiteHeaderTest extends PublicTestCase
         // Arrange
         $this->actingAsGuest();
         /** @var array<int, array<string, mixed>> $allLanguages */
-        $allLanguages    = config('language.all', []);
+        $allLanguages     = config('language.all', []);
         $allowedLanguages = language()->allowed();
         $this->assertIsArray($allowedLanguages);
         $allowedCodes    = array_keys($allowedLanguages);

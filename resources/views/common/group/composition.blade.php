@@ -69,18 +69,18 @@ $compositionInlineId = bin2hex(random_bytes(16));
 
             <?php } else {
                 $newClasses = [];
-                foreach (old('class', '') as $oldClass) {
+                foreach ((array)old('class', []) as $oldClass) {
                     $newClasses[] = ['id' => $oldClass];
                 }
 
                 // convert old values in a format we can read it in
                 $newSpecializations = [];
-                foreach (old('specialization', '') as $oldSpecialization) {
+                foreach ((array)old('specialization', []) as $oldSpecialization) {
                     $newSpecializations[] = ['id' => $oldSpecialization];
                 }
 
                 $newRaces = [];
-                foreach (old('race', '') as $oldRace) {
+                foreach ((array)old('race', []) as $oldRace) {
                     $newRaces[] = ['id' => $oldRace];
                 }
                 ?>

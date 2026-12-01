@@ -246,7 +246,7 @@ class CacheService implements CacheServiceInterface
     {
         $keys = array_keys(config('keystoneguru.cache'));
         foreach ($keys as $key) {
-            $this->unset($key);
+            $this->unset((string)$key);
         }
 
         // Clear all view caches for dungeonroutes - go through redis to drop all cards

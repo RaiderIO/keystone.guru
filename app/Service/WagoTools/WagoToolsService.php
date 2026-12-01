@@ -212,6 +212,10 @@ class WagoToolsService implements WagoToolsServiceInterface
 
     protected function curlGetContents(string $url): ?string
     {
+        if ($url === '') {
+            return null;
+        }
+
         $curlHandle = curl_init();
 
         curl_setopt_array($curlHandle, [
@@ -249,6 +253,10 @@ class WagoToolsService implements WagoToolsServiceInterface
      */
     private function curlDownloadToFile(string $url, string $targetFile): bool
     {
+        if ($url === '') {
+            return false;
+        }
+
         $fileHandle = fopen($targetFile, 'w');
 
         if ($fileHandle === false) {

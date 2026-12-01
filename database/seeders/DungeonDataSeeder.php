@@ -61,6 +61,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Schema;
 use SplFileInfo;
 
@@ -396,7 +397,7 @@ class DungeonDataSeeder extends Seeder implements TableSeederInterface
     private function loadModelsFromFile(string $filePath, RelationMapping $mapping): int
     {
         // Load contents
-        $modelJson = file_get_contents($filePath);
+        $modelJson = File::get($filePath);
         // Convert to models
         $modelsData = json_decode($modelJson, true);
 
@@ -428,7 +429,7 @@ class DungeonDataSeeder extends Seeder implements TableSeederInterface
             // We're editing $modelData inside the loop - don't convert it to foreach nor move the count() outside the loop
             for ($i = 0; $i < count($modelData); $i++) {
                 $keys  = array_keys($modelData);
-                $key   = $keys[$i];
+                $key   = (string)$keys[$i];
                 $value = $modelData[$key];
 
                 // Parse individual attributes of the root object
@@ -465,7 +466,7 @@ class DungeonDataSeeder extends Seeder implements TableSeederInterface
             // Check if we need to update this model instead of saving it
             if (isset($modelData['id']) && $mapping->isPersistent()) {
                 // Load first
-                $createdModel = $mapping->getClass()::findOrNew($modelData['id']);
+                $createdModel = $mapping->getClass()::findOrNew((int)$modelData['id']);
                 // Apply, then save
                 $createdModel->setRawAttributes($modelData);
                 $createdModel->setTable(DatabaseSeeder::getTempTableName($mapping->getClass()))->save();
@@ -492,7 +493,7 @@ class DungeonDataSeeder extends Seeder implements TableSeederInterface
                 continue;
             }
 
-            $modelData['id'] = $createdModel->id;
+            $modelData['id'] = $createdModel->getKey();
 
             // Merge the unset relations with the model again so we can parse the model again
             $modelData = $modelData + $unsetRelations;

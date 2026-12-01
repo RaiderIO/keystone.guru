@@ -16,7 +16,7 @@ use Illuminate\Support\Collection;
 interface MDTImportStringServiceInterface
 {
     /**
-     * @return array<string, mixed>|null
+     * @return array<int|string, mixed>|null
      */
     public function getDecoded(): ?array;
 

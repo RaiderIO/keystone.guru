@@ -7,13 +7,13 @@ use Eloquent;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * @property int          $model_id
- * @property class-string $model_class
- * @property int          $category
- * @property string       $tag
- * @property int          $value
- * @property string       $updated_at
- * @property string       $created_at
+ * @property int                 $model_id
+ * @property class-string<Model> $model_class
+ * @property int                 $category
+ * @property string              $tag
+ * @property int                 $value
+ * @property string              $updated_at
+ * @property string              $created_at
  *
  * @author Wouter
  *

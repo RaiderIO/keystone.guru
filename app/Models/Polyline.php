@@ -13,13 +13,13 @@ use Eloquent;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * @property int         $id
- * @property int         $model_id
- * @property string      $model_class
- * @property string      $color
- * @property string|null $color_animated
- * @property int         $weight
- * @property string      $vertices_json  JSON encoded vertices
+ * @property int                 $id
+ * @property int                 $model_id
+ * @property class-string<Model> $model_class
+ * @property string              $color
+ * @property string|null         $color_animated
+ * @property int                 $weight
+ * @property string              $vertices_json  JSON encoded vertices
  *
  * @property Model $model
  *

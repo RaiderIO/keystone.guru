@@ -35,7 +35,7 @@ class ReadOnlyMode
             if ($request->ajax() || $request->isJson()) {
                 return response(json_encode([
                     'message' => 'Service Unavailable - site is in read-only mode',
-                ]), RFC7231::SERVICE_UNAVAILABLE);
+                ], JSON_THROW_ON_ERROR), RFC7231::SERVICE_UNAVAILABLE);
             } else {
                 return response('Service Unavailable - site is in read-only mode', RFC7231::SERVICE_UNAVAILABLE);
             }

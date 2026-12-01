@@ -66,7 +66,7 @@ class MDTImportStringService extends MDTBaseService implements MDTImportStringSe
 
     /**
      * @param  Collection<int, ImportWarning> $warnings
-     * @param  array<string, mixed>           $decoded
+     * @param  array<int|string, mixed>       $decoded
      * @throws Exception
      */
     private function parseAffixes(
@@ -90,7 +90,7 @@ class MDTImportStringService extends MDTBaseService implements MDTImportStringSe
 
     /**
      * Gets an array that represents the currently set MDT string.
-     * @return array<string, mixed>|null
+     * @return array<int|string, mixed>|null
      */
     public function getDecoded(): ?array
     {

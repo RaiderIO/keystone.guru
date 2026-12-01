@@ -161,7 +161,7 @@ readonly class CombatLogRouteEnemyFailureAnalysisService implements CombatLogRou
         foreach ($enemies as $enemy) {
             /** @var Floor|null $floor */
             $floor = $floors->get($enemy->floor_id);
-            if ($floor === null || $floor->facade) {
+            if ($enemy->npc_id === null || $floor === null || $floor->facade) {
                 continue;
             }
 

@@ -65,7 +65,9 @@ $embed               = isset($embed) && $embed;
 $embedStyle          ??= '';
 $edit                = isset($edit) && $edit;
 $canvasEnemyRenderer = ($canvasEnemyRendererAllowed ?? false) && !$edit && !$isAdmin;
-$walkGraphLayerStyle = WalkGraphLayer::getStyleForMap($walkGraphLayerStyle ?? null);
+$walkGraphLayerStyle = WalkGraphLayer::getStyleForMap(
+    in_array($walkGraphLayerStyle ?? null, [WalkGraphLayer::STYLE_SEGMENTS, WalkGraphLayer::STYLE_AREA], true) ? $walkGraphLayerStyle : null,
+);
 $mapClasses          ??= '';
 $dungeonroute        ??= null;
 // The inline map JS reads affixes (and the setup/has_thumbnail appends) off the serialized route

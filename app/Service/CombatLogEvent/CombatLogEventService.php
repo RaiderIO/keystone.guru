@@ -50,12 +50,12 @@ class CombatLogEventService implements CombatLogEventServiceInterface
         try {
             $this->log->getCombatLogEventsStart($filters->toArray());
 
-            $combatLogEvents = CombatLogEvent::opensearch()
+            $searchResult = CombatLogEvent::opensearch()
                 ->builder()
                 ->search($filters->toOpensearchQuery())
                 ->get();
 
-            $combatLogEvents = CombatLogEvent::openSearchResultToModels($combatLogEvents);
+            $combatLogEvents = CombatLogEvent::openSearchResultToModels($searchResult);
         } catch (Exception $e) {
             $this->log->getCombatLogEventsException($e);
         } finally {
@@ -445,7 +445,7 @@ class CombatLogEventService implements CombatLogEventServiceInterface
 
         $startPeriod = $this->resolveSeasonStartPeriod($season, GameServerRegion::getUserOrDefaultRegion());
 
-        $result = true;
+        $result = collect();
 
         for ($i = 0; $i < $runCount; $i++) {
             $combatLogEventAttributes = collect();

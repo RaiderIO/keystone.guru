@@ -701,7 +701,8 @@ class ImmunityBypassDataExtractor implements DataExtractorInterface
             $castAts   = $this->recentNpcCastSuccesses[$oldestKey];
 
             // The last entry is the newest: timestamps are appended in log order, and array_slice keeps the tail
-            if ($castAts[array_key_last($castAts)] >= $cutoffMs) {
+            $newestCastAt = end($castAts);
+            if ($newestCastAt !== false && $newestCastAt >= $cutoffMs) {
                 break;
             }
 

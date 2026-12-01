@@ -9,6 +9,8 @@ use App\Service\CombatLog\CombatLogRouteDungeonRouteServiceInterface;
 use Auth;
 use Exception;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\File;
+use RuntimeException;
 use Str;
 
 class IngestCombatLogRouteJson extends Command
@@ -81,7 +83,7 @@ class IngestCombatLogRouteJson extends Command
 
             $dungeonRoute = $combatLogRouteDungeonRouteService->convertCombatLogRouteToDungeonRoute(
                 CombatLogRouteRequestDto::createFromArray(
-                    json_decode(file_get_contents($filePath), true),
+                    json_decode(File::get($filePath), true),
                 ),
                 $user,
             );
@@ -124,7 +126,12 @@ class IngestCombatLogRouteJson extends Command
 
         if (is_dir($filePath)) {
             $this->info(sprintf('%s is a dir, parsing all files in the dir..', $filePath));
-            foreach (glob(sprintf('%s/*', $filePath)) as $filePath) {
+            $filePaths = glob(sprintf('%s/*', $filePath));
+            if ($filePaths === false) {
+                throw new RuntimeException(sprintf('Unable to list files in %s', $filePath));
+            }
+
+            foreach ($filePaths as $filePath) {
                 // While have a successful result, keep parsing
                 if (!is_file($filePath)) {
                     continue;

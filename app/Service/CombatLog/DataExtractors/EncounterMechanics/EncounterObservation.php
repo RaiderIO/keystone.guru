@@ -8,6 +8,26 @@ namespace App\Service\CombatLog\DataExtractors\EncounterMechanics;
  * {@see toData()}. Nothing here decides what a mechanic is: that is the aggregation's job.
  *
  * All times are milliseconds since ENCOUNTER_START, all HP percentages 0-100.
+ *
+ * @phpstan-type TrackedUnit array{
+ *     npcId: int,
+ *     firstSeenMs: int,
+ *     reaction: string,
+ *     playerOwned: bool,
+ *     summonedByNpcId: int|null,
+ *     bossHpPctAtFirstSeen: float|null,
+ *     maxHp: int,
+ *     hpPct: float|null,
+ *     minHpPct: float|null,
+ *     hpSamples: array<int, float>,
+ *     playerDamageEvents: int,
+ *     lastPlayerDamageMs: int|null,
+ *     hpPctAtLastPlayerDamage: float|null,
+ *     recentAuras: list<array{int, int}>,
+ *     noDamageWindows: list<array{t: int, duration_ms: int, hp_pct: float|null, aura_spell_ids: list<int>}>,
+ *     deaths: int,
+ *     diedMs: int|null,
+ * }
  */
 class EncounterObservation
 {
@@ -96,25 +116,7 @@ class EncounterObservation
     private const int NPC_ID_GUID_PART = 5;
 
     /**
-     * @var array<string, array{
-     *     npcId: int,
-     *     firstSeenMs: int,
-     *     reaction: string,
-     *     playerOwned: bool,
-     *     summonedByNpcId: int|null,
-     *     bossHpPctAtFirstSeen: float|null,
-     *     maxHp: int,
-     *     hpPct: float|null,
-     *     minHpPct: float|null,
-     *     hpSamples: array<int, float>,
-     *     playerDamageEvents: int,
-     *     lastPlayerDamageMs: int|null,
-     *     hpPctAtLastPlayerDamage: float|null,
-     *     recentAuras: list<array{int, int}>,
-     *     noDamageWindows: list<array{t: int, duration_ms: int, hp_pct: float|null, aura_spell_ids: list<int>}>,
-     *     deaths: int,
-     *     diedMs: int|null,
-     * }> keyed by GUID
+     * @var array<string, TrackedUnit> keyed by GUID
      */
     private array $units = [];
 
@@ -394,12 +396,22 @@ class EncounterObservation
     }
 
     /**
-     * @param  array<string, array<string, mixed>> $units non-player-owned, ordered by first sighting
-     * @return array<int, array<string, mixed>>
+     * @param array<string, TrackedUnit> $units non-player-owned, ordered by first sighting
+     * @return array<int, array{
+     *     reaction: string,
+     *     max_hp: int|null,
+     *     count: int,
+     *     player_damage_events: int,
+     *     deaths: int,
+     *     summoned_by_npc_id: int|null,
+     *     min_hp_pct: float|null,
+     *     waves: list<array{t: int, count: int, boss_hp_pct: float|null}>,
+     *     lifetimes_ms: list<int>,
+     * }>
      */
     private function buildNpcs(array $units): array
     {
-        /** @var array<int, list<array<string, mixed>>> $unitsByNpcId */
+        /** @var array<int, list<TrackedUnit>> $unitsByNpcId */
         $unitsByNpcId = [];
         foreach ($units as $unit) {
             $unitsByNpcId[$unit['npcId']][] = $unit;
@@ -413,8 +425,9 @@ class EncounterObservation
             $deaths             = 0;
             $summonedByNpcId    = null;
             $lifetimesMs        = [];
-            $waves              = [];
-            $lastFirstSeenMs    = null;
+            /** @var list<array{t: int, count: int, boss_hp_pct: float|null}> $waves */
+            $waves           = [];
+            $lastFirstSeenMs = null;
 
             foreach ($npcUnits as $unit) {
                 $maxHp = max($maxHp, $unit['maxHp']);
@@ -431,7 +444,8 @@ class EncounterObservation
                 }
 
                 if ($lastFirstSeenMs !== null && $unit['firstSeenMs'] - $lastFirstSeenMs <= self::WAVE_GAP_MS) {
-                    $waves[count($waves) - 1]['count']++;
+                    $lastWaveIndex         = count($waves) - 1;
+                    $waves[$lastWaveIndex] = [...$waves[$lastWaveIndex], 'count' => $waves[$lastWaveIndex]['count'] + 1];
                 } else {
                     $waves[] = [
                         't'           => $unit['firstSeenMs'],
@@ -589,7 +603,7 @@ class EncounterObservation
 
             $lastWindowIndex = count($windows) - 1;
             if ($lastWindowIndex >= 0 && $second - $windows[$lastWindowIndex]['last'] <= self::MOVEMENT_MAX_GAP_SECONDS) {
-                $windows[$lastWindowIndex]['last'] = $second;
+                $windows[$lastWindowIndex] = [...$windows[$lastWindowIndex], 'last' => $second];
             } else {
                 $windows[] = ['first' => $second, 'last' => $second, 'distances' => $distances];
             }

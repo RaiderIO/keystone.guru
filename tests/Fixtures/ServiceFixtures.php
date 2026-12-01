@@ -153,7 +153,7 @@ class ServiceFixtures
     }
 
     /**
-     * @param  list<non-empty-string>           $methodsToMock
+     * @param  list<non-empty-string>       $methodsToMock
      * @param  Collection<int, Season>|null $seasons
      * @throws Exception
      */
