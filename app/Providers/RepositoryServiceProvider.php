@@ -137,6 +137,7 @@ use App\Repositories\Database\TeamRepository;
 use App\Repositories\Database\TeamUserRepository;
 use App\Repositories\Database\Telemetry\TelemetryMetricRepository;
 use App\Repositories\Database\Translation\TranslationRepository;
+use App\Repositories\Database\Translation\TranslationSuggestionRepository;
 use App\Repositories\Database\UserIpAddressRepository;
 use App\Repositories\Database\UserPinnedDungeonRouteCollectionRepository;
 use App\Repositories\Database\UserPinnedDungeonRouteRepository;
@@ -282,6 +283,7 @@ use App\Repositories\Interfaces\TeamRepositoryInterface;
 use App\Repositories\Interfaces\TeamUserRepositoryInterface;
 use App\Repositories\Interfaces\Telemetry\TelemetryMetricRepositoryInterface;
 use App\Repositories\Interfaces\Translation\TranslationRepositoryInterface;
+use App\Repositories\Interfaces\Translation\TranslationSuggestionRepositoryInterface;
 use App\Repositories\Interfaces\UserIpAddressRepositoryInterface;
 use App\Repositories\Interfaces\UserPinnedDungeonRouteCollectionRepositoryInterface;
 use App\Repositories\Interfaces\UserPinnedDungeonRouteRepositoryInterface;
@@ -418,6 +420,7 @@ class RepositoryServiceProvider extends ServiceProvider
 
         // Translation
         $this->app->bind(TranslationRepositoryInterface::class, TranslationRepository::class);
+        $this->app->bind(TranslationSuggestionRepositoryInterface::class, TranslationSuggestionRepository::class);
 
         // WalkGraph
         $this->app->bind(EnemyPackFloorSwitchWalkDistanceRepositoryInterface::class, EnemyPackFloorSwitchWalkDistanceRepository::class);

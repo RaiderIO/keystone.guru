@@ -60,6 +60,7 @@ return [
         'edit_collection'       => 'Edit :name',
         'collections'           => 'Route collections',
         'my_teams'              => 'My teams',
+        'translate'             => 'Translate',
         'overview'              => 'Overview',
         'new_team'              => 'New team',
         'edit_team'             => 'Edit team',
