@@ -7,6 +7,7 @@ use App\Service\User\ApiTokenScope;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Testing\TestResponse;
 use Laravel\Passport\Client;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
@@ -183,6 +184,45 @@ final class McpEndpointTest extends McpTestCase
         } finally {
             Client::query()->where('name', 'ChatGPT')->where('redirect_uris', 'like', '%chatgpt.com%')->delete();
         }
+    }
+
+    #[Test]
+    #[DataProvider('register_givenRequestedScope_returnsTheSupportedScopesItCanObtain_dataProvider')]
+    public function register_givenRequestedScope_returnsTheSupportedScopesItCanObtain(?string $requestedScope, string $expectedScope): void
+    {
+        // Arrange
+        $body = array_filter([
+            'client_name'   => 'Claude',
+            'redirect_uris' => ['https://claude.ai/api/mcp/auth_callback'],
+            'scope'         => $requestedScope,
+        ]);
+
+        try {
+            // Act
+            $response = $this->postJson(route('mcp.oauth.register'), $body);
+
+            // Assert
+            $response->assertStatus(StatusCode::CREATED);
+            $response->assertJsonPath('scope', $expectedScope);
+        } finally {
+            Client::query()->where('name', 'Claude')->where('redirect_uris', 'like', '%claude.ai/api/mcp%')->delete();
+        }
+    }
+
+    /**
+     * @return array<string, array{?string, string}>
+     */
+    public static function register_givenRequestedScope_returnsTheSupportedScopesItCanObtain_dataProvider(): array
+    {
+        $allMcpScopes = sprintf('%s %s', ApiTokenScope::RoutesRead->value, ApiTokenScope::RoutesWrite->value);
+
+        return [
+            'no scope requested'            => [null, $allMcpScopes],
+            'supported subset requested'    => [ApiTokenScope::RoutesRead->value, ApiTokenScope::RoutesRead->value],
+            'subset with an unknown scope'  => [sprintf('mcp:use %s', ApiTokenScope::RoutesWrite->value), ApiTokenScope::RoutesWrite->value],
+            'only unknown scopes requested' => ['mcp:use unknown:scope', $allMcpScopes],
+            'non-MCP API scope requested'   => [ApiTokenScope::Admin->value, $allMcpScopes],
+        ];
     }
 
     /**

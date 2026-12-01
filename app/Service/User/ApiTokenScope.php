@@ -27,6 +27,19 @@ enum ApiTokenScope: string
         return array_combine($ids, $ids);
     }
 
+    /**
+     * The scopes an MCP client can obtain: the ones the MCP tools check.
+     *
+     * @return list<string>
+     */
+    public static function mcpScopes(): array
+    {
+        return [
+            self::RoutesRead->value,
+            self::RoutesWrite->value,
+        ];
+    }
+
     public function description(): string
     {
         return __(sprintf('apitokenscopes.%s', $this->value));
