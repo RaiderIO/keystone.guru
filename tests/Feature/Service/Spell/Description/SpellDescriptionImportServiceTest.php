@@ -7,6 +7,7 @@ use App\Models\Spell\Spell;
 use App\Models\Spell\SpellDescriptionImportState;
 use App\Models\Spell\SpellDescriptionTranslation;
 use App\Models\Spell\SpellEffect;
+use App\Service\Spell\Description\Dtos\SpellDescriptionImportResult;
 use App\Service\Spell\Description\SpellDescriptionImportServiceInterface;
 use App\Service\WagoTools\GameLocale;
 use Illuminate\Support\Facades\File;
@@ -289,7 +290,7 @@ final class SpellDescriptionImportServiceTest extends PublicTestCase
         );
     }
 
-    private function import(): object
+    private function import(): SpellDescriptionImportResult
     {
         $result = app(SpellDescriptionImportServiceInterface::class)->importDescriptions(
             'wow',

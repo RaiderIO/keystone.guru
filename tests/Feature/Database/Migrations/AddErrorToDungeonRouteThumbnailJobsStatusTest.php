@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use ReflectionClass;
+use stdClass;
 use Tests\TestCases\PublicTestCase;
 
 /**
@@ -59,9 +60,9 @@ final class AddErrorToDungeonRouteThumbnailJobsStatusTest extends PublicTestCase
         }
     }
 
-    private function statusColumn(): object
+    private function statusColumn(): stdClass
     {
         return collect(DB::select('SHOW COLUMNS FROM `dungeon_route_thumbnail_jobs`'))
-            ->firstOrFail(static fn(object $column): bool => $column->Field === 'status');
+            ->firstOrFail(static fn(stdClass $column): bool => $column->Field === 'status');
     }
 }

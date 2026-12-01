@@ -17,6 +17,7 @@ use App\Service\KillZonePath\KillZonePathServiceInterface;
 use Database\Factories\FloorFactory;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Feature\Traits\CreatesWalkGraphEdgeKeys;
 use Tests\Fixtures\Traits\CreatesDungeon;
 use Tests\TestCases\PublicTestCase;
 
@@ -24,6 +25,7 @@ use Tests\TestCases\PublicTestCase;
 final class KillZonePathServiceWalkGraphTest extends PublicTestCase
 {
     use CreatesDungeon;
+    use CreatesWalkGraphEdgeKeys;
 
     private const int UI_MAP_ID = 9_990_601;
 
@@ -366,7 +368,7 @@ final class KillZonePathServiceWalkGraphTest extends PublicTestCase
 
         $edgeCounts = [];
         for ($i = 1; $i < count($cells); $i++) {
-            $edgeKey = WalkGrid::edgeKey(
+            $edgeKey = $this->edgeKey(
                 $this->baseCellX + $cells[$i - 1][0],
                 $this->baseCellY + $cells[$i - 1][1],
                 $this->baseCellX + $cells[$i][0],
@@ -385,7 +387,7 @@ final class KillZonePathServiceWalkGraphTest extends PublicTestCase
 
     private function createOtherFloor(): Floor
     {
-        return FloorFactory::new()->create([
+        return FloorFactory::new()->createOne([
             'dungeon_id'   => $this->floor->dungeon_id,
             'index'        => 2,
             'name'         => 'Test Floor 2',

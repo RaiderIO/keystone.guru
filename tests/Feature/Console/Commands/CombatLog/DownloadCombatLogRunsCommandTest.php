@@ -98,7 +98,7 @@ final class DownloadCombatLogRunsCommandTest extends PublicTestCase
 
         $this->assertFileExists($segment1Path);
         $this->assertFileExists($segment2Path);
-        $this->assertStringContainsString('fixture-combat-log-content', file_get_contents($segment1Path));
+        $this->assertStringContainsString('fixture-combat-log-content', (string)file_get_contents($segment1Path));
     }
 
     #[Test]

@@ -85,7 +85,7 @@ final class LiveSessionBufferProcessingServiceEnemyResolutionTest extends Public
             // Act
             foreach ($liveSessions as $chunkCount => $liveSession) {
                 $service = app()->make(LiveSessionBufferProcessingService::class);
-                foreach (array_chunk($lines, (int)ceil(count($lines) / $chunkCount)) as $index => $chunk) {
+                foreach (array_chunk($lines, max(1, (int)ceil(count($lines) / $chunkCount))) as $index => $chunk) {
                     $this->storeBatch($liveSession['liveSession'], $chunk, $index + 1);
                     $liveSession['liveSession']->load(['dungeonRoute.mappingVersion.dungeon.floors']);
                     $service->processBuffer($liveSession['liveSession']);
@@ -263,11 +263,15 @@ final class LiveSessionBufferProcessingServiceEnemyResolutionTest extends Public
             }
 
             // Assert
-            $wholeLogInCombat = collect(end($runs['whole log']['spy']->passes)['inCombat'])->sort()->values()->all();
+            $wholeLogLastPass   = end($runs['whole log']['spy']->passes);
+            $twoBatchesLastPass = end($runs['two batches']['spy']->passes);
+            $this->assertIsArray($wholeLogLastPass);
+            $this->assertIsArray($twoBatchesLastPass);
+            $wholeLogInCombat = collect($wholeLogLastPass['inCombat'])->sort()->values()->all();
             $this->assertCount(2, $wholeLogInCombat, 'A and C must both be in combat at the end of the whole log');
             $this->assertSame(
                 $wholeLogInCombat,
-                collect(end($runs['two batches']['spy']->passes)['inCombat'])->sort()->values()->all(),
+                collect($twoBatchesLastPass['inCombat'])->sort()->values()->all(),
             );
         } finally {
             foreach ($runs as $run) {
@@ -427,6 +431,7 @@ final class LiveSessionBufferProcessingServiceEnemyResolutionTest extends Public
     private function readCombatLogFixture(string $eventsFile): array
     {
         $lines = file(base_path('tests') . $eventsFile, FILE_IGNORE_NEW_LINES);
+        $this->assertIsArray($lines);
         if (str_contains($lines[0], 'COMBAT_LOG_VERSION')) {
             return $lines;
         }
@@ -435,9 +440,13 @@ final class LiveSessionBufferProcessingServiceEnemyResolutionTest extends Public
         $this->assertTrue($zip->open(base_path('tests') . str_replace('_events.txt', '.zip', $eventsFile)));
 
         try {
-            $stream = $zip->getStream($zip->getNameIndex(0));
+            $entryName = $zip->getNameIndex(0);
+            $this->assertIsString($entryName);
+            $stream = $zip->getStream($entryName);
             $this->assertNotFalse($stream);
-            $versionLine = rtrim(fgets($stream), "\r\n");
+            $firstLine = fgets($stream);
+            $this->assertIsString($firstLine);
+            $versionLine = rtrim($firstLine, "\r\n");
             fclose($stream);
         } finally {
             $zip->close();
@@ -453,7 +462,7 @@ final class LiveSessionBufferProcessingServiceEnemyResolutionTest extends Public
      */
     private function findDungeonForCombatLog(array $lines): Dungeon
     {
-        $this->assertSame(1, preg_match('/CHALLENGE_MODE_START,"[^"]*",\d+,(\d+)/', implode("\n", $lines), $matches));
+        $this->assertTrue(preg_match('/CHALLENGE_MODE_START,"[^"]*",\d+,(\d+)/', implode("\n", $lines), $matches) === 1);
 
         return Dungeon::query()->where('challenge_mode_id', (int)$matches[1])->firstOrFail();
     }
@@ -564,7 +573,10 @@ final class LiveSessionBufferProcessingServiceEnemyResolutionTest extends Public
     {
         $checkpoint = LiveSessionCombatLogBuffer::query()->where('live_session_id', $liveSession->id)->firstOrFail();
 
-        return explode("\n", gzdecode($checkpoint->buffer));
+        $buffer = gzdecode($checkpoint->buffer);
+        $this->assertIsString($buffer);
+
+        return explode("\n", $buffer);
     }
 
     /**

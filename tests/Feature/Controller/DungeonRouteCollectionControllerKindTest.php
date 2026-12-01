@@ -19,6 +19,7 @@ use App\Service\Season\SeasonServiceInterface;
 use Database\Factories\DungeonRoute\DungeonRouteCollectionFactory;
 use DOMDocument;
 use DOMElement;
+use DOMNodeList;
 use DOMXPath;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
@@ -1201,6 +1202,7 @@ final class DungeonRouteCollectionControllerKindTest extends PublicTestCase
             foreach (['name', 'description', 'season_id', 'category_id', 'published_state'] as $fieldName) {
                 // A field inside a form of its own, such as the duplicate dialog's season, belongs to that form
                 $fields = $xpath->query(sprintf('//*[self::input or self::select or self::textarea][@name="%s"][not(ancestor::form)]', $fieldName));
+                $this->assertInstanceOf(DOMNodeList::class, $fields);
                 $this->assertGreaterThan(0, $fields->length, sprintf('%s: %s is rendered', $page, $fieldName));
                 foreach ($fields as $field) {
                     /** @var DOMElement $field */
@@ -1578,7 +1580,7 @@ final class DungeonRouteCollectionControllerKindTest extends PublicTestCase
 
     private function createCollection(DungeonRouteCollectionFactory $factory, ?Carbon $updatedAt = null): DungeonRouteCollection
     {
-        return $factory->create([
+        return $factory->createOne([
             'user_id'    => $this->creator()->id,
             'updated_at' => $updatedAt ?? Carbon::now(),
         ]);

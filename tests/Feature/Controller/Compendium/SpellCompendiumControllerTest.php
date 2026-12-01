@@ -114,7 +114,7 @@ final class SpellCompendiumControllerTest extends PublicTestCase
 
             // Assert
             $response->assertOk();
-            $this->assertSame($requestedDungeon->id, $this->getSelectedDungeonId($response->getContent()));
+            $this->assertSame($requestedDungeon->id, $this->getSelectedDungeonId($response->content()));
             $this->assertSame($requestedDungeon->id, User::findOrFail(1)->dungeon_id);
         } finally {
             $user->dungeon_id = $originalDungeonId;
@@ -140,7 +140,7 @@ final class SpellCompendiumControllerTest extends PublicTestCase
 
         // Assert
         $response->assertOk();
-        $this->assertNoDungeonSelected($response->getContent());
+        $this->assertNoDungeonSelected($response->content());
         $response->assertSee(sprintf('const contextDungeonId = %d;', $dungeon->id), false);
     }
 

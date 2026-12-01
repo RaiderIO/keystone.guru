@@ -34,7 +34,7 @@ final class SiteHeaderTest extends PublicTestCase
 
         // Assert
         $response->assertOk();
-        $html = $response->getContent();
+        $html = $response->content();
 
         $this->assertStringContainsString('id="navCategoryRoutes"', $html);
         $this->assertStringContainsString('id="navCategoryDungeons"', $html);
@@ -58,7 +58,7 @@ final class SiteHeaderTest extends PublicTestCase
         $response->assertOk();
         $this->assertStringContainsString(
             route('dungeon.heatmap.gameversion', ['gameVersion' => $retail]),
-            $response->getContent(),
+            $response->content(),
         );
     }
 
@@ -76,7 +76,7 @@ final class SiteHeaderTest extends PublicTestCase
 
             // Assert - the Dungeons category does render for that game version, just without heatmaps
             $response->assertOk();
-            $html = $response->getContent();
+            $html = $response->content();
 
             $this->assertStringContainsString(route('dungeon.explore.gameversion', ['gameVersion' => $mop]), $html);
             $this->assertStringNotContainsString(route('dungeon.heatmap.gameversion', ['gameVersion' => $mop]), $html);
@@ -99,7 +99,7 @@ final class SiteHeaderTest extends PublicTestCase
 
             // Assert
             $response->assertOk();
-            $html = $response->getContent();
+            $html = $response->content();
 
             $this->assertStringContainsString('id="navCategoryDungeons"', $html);
             $this->assertStringNotContainsString('id="navCategoryCompendium"', $html);
@@ -119,7 +119,7 @@ final class SiteHeaderTest extends PublicTestCase
 
         // Assert
         $response->assertOk();
-        $html = $response->getContent();
+        $html = $response->content();
 
         $this->assertStringNotContainsString('Routes by expansion', $html);
         $this->assertSame(0, substr_count($html, 'id="gameVersionDropdown"'));
@@ -134,7 +134,9 @@ final class SiteHeaderTest extends PublicTestCase
         $this->actingAsGuest();
         /** @var array<int, array<string, mixed>> $allLanguages */
         $allLanguages    = config('language.all', []);
-        $allowedCodes    = array_keys(language()->allowed());
+        $allowedLanguages = language()->allowed();
+        $this->assertIsArray($allowedLanguages);
+        $allowedCodes    = array_keys($allowedLanguages);
         $expectedAiCount = count(array_filter(
             $allLanguages,
             static fn(array $language): bool => in_array($language['long'], $allowedCodes, true)
@@ -146,7 +148,7 @@ final class SiteHeaderTest extends PublicTestCase
 
         // Assert
         $response->assertOk();
-        $html = $response->getContent();
+        $html = $response->content();
 
         $this->assertGreaterThan(0, $expectedAiCount);
         $this->assertSame($expectedAiCount, substr_count($html, 'ksg-nav-prefs-ai'));
@@ -165,7 +167,7 @@ final class SiteHeaderTest extends PublicTestCase
 
         // Assert
         $response->assertOk();
-        $html = $response->getContent();
+        $html = $response->content();
 
         $this->assertSame(1, substr_count($html, 'ksg-nav-prefs-language active'));
     }
@@ -187,7 +189,7 @@ final class SiteHeaderTest extends PublicTestCase
 
             // Assert
             $response->assertOk();
-            $html = $response->getContent();
+            $html = $response->content();
 
             $this->assertStringContainsString(route('profile.routes'), $html);
             $this->assertStringContainsString(__('view_common.layout.nav.user.preferences'), $html);
@@ -211,7 +213,7 @@ final class SiteHeaderTest extends PublicTestCase
 
         // Assert
         $response->assertOk();
-        $html = $response->getContent();
+        $html = $response->content();
 
         $this->assertStringContainsString(route('admin.tools'), $html);
 
@@ -371,7 +373,7 @@ final class SiteHeaderTest extends PublicTestCase
 
         // Assert
         $response->assertOk();
-        $this->assertStringNotContainsString('id="navCategoryDeveloper"', $response->getContent());
+        $this->assertStringNotContainsString('id="navCategoryDeveloper"', $response->content());
     }
 
     #[Test]
@@ -385,7 +387,7 @@ final class SiteHeaderTest extends PublicTestCase
 
         // Assert
         $response->assertOk();
-        $html = $response->getContent();
+        $html = $response->content();
 
         $this->assertStringContainsString(sprintf('href="%s"', route('dungeon.dungeonroute.search')), $html);
         $this->assertStringNotContainsString(sprintf('href="%s"', route('dungeonroutes.search')), $html);
@@ -406,7 +408,7 @@ final class SiteHeaderTest extends PublicTestCase
 
             // Assert
             $response->assertOk();
-            $html = $response->getContent();
+            $html = $response->content();
 
             $this->assertStringContainsString(sprintf('href="%s"', route('creators.index')), $html);
             $this->assertStringContainsString(__('view_common.layout.header.creators_description'), $html);
@@ -431,7 +433,7 @@ final class SiteHeaderTest extends PublicTestCase
 
             // Assert - Find routes is the positive control: the Routes category itself still renders
             $response->assertOk();
-            $html = $response->getContent();
+            $html = $response->content();
 
             $this->assertStringContainsString(sprintf('href="%s"', route('dungeon.dungeonroute.search')), $html);
             $this->assertStringNotContainsString(sprintf('href="%s"', route('creators.index')), $html);
@@ -449,7 +451,7 @@ final class SiteHeaderTest extends PublicTestCase
         $this->actingAsGuest();
 
         // Act
-        $html = $this->withHeader('User-Agent', self::DESKTOP_USER_AGENT)->get('/')->assertOk()->getContent();
+        $html = $this->withHeader('User-Agent', self::DESKTOP_USER_AGENT)->get('/')->assertOk()->content();
 
         // Assert
         $this->assertSame(1, preg_match(
@@ -478,7 +480,7 @@ final class SiteHeaderTest extends PublicTestCase
         $html = $this->withHeader('User-Agent', self::DESKTOP_USER_AGENT)->followingRedirects()->get(route('dungeon.explore.gameversion.view', [
             'gameVersion' => $retail,
             'dungeon'     => $dungeon,
-        ]))->assertOk()->getContent();
+        ]))->assertOk()->content();
 
         // Assert
         $this->assertStringContainsString('id="map_header"', $html, 'Expected the map, not the selection page');

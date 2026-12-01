@@ -315,7 +315,7 @@ final class SiteControllerTest extends PublicTestCase
         // Assert
         $response->assertOk();
         $this->assertGreaterThan(0, $expectedRowCount);
-        $this->assertSame($expectedRowCount, substr_count($response->getContent(), '<td class="first_column'));
+        $this->assertSame($expectedRowCount, substr_count($response->content(), '<td class="first_column'));
     }
 
     #[Test]
@@ -326,6 +326,7 @@ final class SiteControllerTest extends PublicTestCase
         $this->actingAsGuest();
         $region      = GameServerRegion::getUserOrDefaultRegion();
         $englishName = __($region->name, [], 'en_US');
+        $this->assertIsString($englishName);
         // Loads the whole group first: addLines() on a group that was never loaded would stand in for all of it
         __($region->name, [], 'de_DE_ai');
         if ($germanRegionName !== null) {
@@ -338,7 +339,9 @@ final class SiteControllerTest extends PublicTestCase
 
         // Assert
         $response->assertOk();
-        $response->assertSee(sprintf(__('view_misc.affixes.header', [], 'de_DE_ai'), $expectedName));
+        $header = __('view_misc.affixes.header', [], 'de_DE_ai');
+        $this->assertIsString($header);
+        $response->assertSee(sprintf($header, $expectedName));
     }
 
     /**

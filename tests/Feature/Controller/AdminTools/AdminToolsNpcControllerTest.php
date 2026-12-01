@@ -257,7 +257,7 @@ final class AdminToolsNpcControllerTest extends PublicTestCase
         $this->assertStringContainsString('attachment', (string)$response->headers->get('Content-Disposition'));
         $this->assertStringContainsString('filename="npcs.json"', (string)$response->headers->get('Content-Disposition'));
 
-        $decoded = json_decode($response->getContent(), true);
+        $decoded = json_decode($response->content(), true);
         $this->assertIsArray($decoded);
         $this->assertNotEmpty($decoded);
 

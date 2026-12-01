@@ -193,7 +193,7 @@ final class AuthFormCompositionTest extends PublicTestCase
         // ids cannot be derived from the modal flag alone
 
         // Act
-        $content = $this->get(route('login'))->assertOk()->getContent();
+        $content = $this->get(route('login'))->assertOk()->content();
 
         // Assert
         foreach (['login_oauth_battlenet_region', 'modal-login_oauth_battlenet_region', 'modal-register_oauth_battlenet_region'] as $id) {

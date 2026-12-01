@@ -211,7 +211,7 @@ final class LayoutLandmarkTest extends PublicTestCase
 
     private function assertLangAttribute(string $expectedLang, string $html): void
     {
-        $this->assertSame(1, preg_match(self::BCP47_LANGUAGE_TAG_PATTERN, $html, $matches), 'The html lang attribute must be a BCP 47 tag');
+        $this->assertTrue(preg_match(self::BCP47_LANGUAGE_TAG_PATTERN, $html, $matches) === 1, 'The html lang attribute must be a BCP 47 tag');
         $this->assertSame($expectedLang, $matches[1]);
     }
 

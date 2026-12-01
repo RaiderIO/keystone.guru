@@ -40,7 +40,7 @@ final class AjaxDungeonStartControllerTest extends AjaxPublicTestCase
             $dungeonStartId = json_decode($response->content(), true)['id'];
 
             /** @var DungeonStart $dungeonStart */
-            $dungeonStart = DungeonStart::query()->findOrFail($dungeonStartId);
+            $dungeonStart = DungeonStart::query()->findOrFail((int)$dungeonStartId);
             $this->assertSame($mappingVersion->id, $dungeonStart->mapping_version_id);
             $this->assertSame($floorId, $dungeonStart->floor_id);
             $this->assertEqualsWithDelta(-100.5, $dungeonStart->lat, 0.001);
@@ -158,7 +158,7 @@ final class AjaxDungeonStartControllerTest extends AjaxPublicTestCase
             // Assert
             $response->assertCreated();
             $dungeonStartId = json_decode($response->content(), true)['id'];
-            $this->assertSame($targetDungeon->id, DungeonStart::query()->findOrFail($dungeonStartId)->target_dungeon_id);
+            $this->assertSame($targetDungeon->id, DungeonStart::query()->findOrFail((int)$dungeonStartId)->target_dungeon_id);
         } finally {
             if ($dungeonStartId !== null) {
                 DungeonStart::query()->whereKey($dungeonStartId)->delete();

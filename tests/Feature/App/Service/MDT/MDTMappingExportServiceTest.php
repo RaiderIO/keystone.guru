@@ -203,7 +203,7 @@ final class MDTMappingExportServiceTest extends PublicTestCase
 
     private function createFloor(Dungeon $dungeon, int $index, ?int $mdtSubLevel): Floor
     {
-        return FloorFactory::new()->create([
+        return FloorFactory::new()->createOne([
             'dungeon_id'    => $dungeon->id,
             'index'         => $index,
             'mdt_sub_level' => $mdtSubLevel,

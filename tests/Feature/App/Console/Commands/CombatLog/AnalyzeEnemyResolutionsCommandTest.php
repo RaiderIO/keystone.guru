@@ -127,6 +127,7 @@ final class AnalyzeEnemyResolutionsCommandTest extends PublicTestCase
         $result = json_decode($output, true);
         $this->assertIsArray($result, $output);
         $this->assertArrayHasKey('min_route_share', $result);
+        /** @var array{data: array<int, array{enemy_ids: array<int, int>}>} $result */
         $this->assertNotContains($enemyId, $this->getGroupEnemyIds($result));
     }
 

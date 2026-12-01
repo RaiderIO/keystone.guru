@@ -993,7 +993,7 @@ final class ProfileCreatorProfileTest extends PublicTestCase
 
             // Assert
             $response->assertOk();
-            $content = $response->getContent();
+            $content = $response->content();
             $this->assertMatchesRegularExpression(
                 '#<div class="form-control creator_profile_edit_social_field">\s*<label for="social_links_twitch" class="creator_profile_edit_social_prefix">twitch\.tv/</label>\s*<input[^>]*name="social_links\[twitch\]"[^>]*value="someone"#',
                 $content,
@@ -1029,7 +1029,7 @@ final class ProfileCreatorProfileTest extends PublicTestCase
 
             // Assert
             $response->assertOk();
-            $content = $response->getContent();
+            $content = $response->content();
             $this->assertStringContainsString('href="https://twitch.tv/someone"', $content);
             $this->assertStringNotContainsString('href="some.one"', $content);
             $this->assertMatchesRegularExpression(
@@ -1070,7 +1070,7 @@ final class ProfileCreatorProfileTest extends PublicTestCase
 
             // Assert
             $response->assertOk();
-            $content = $response->getContent();
+            $content = $response->content();
             $this->assertMatchesRegularExpression(sprintf(
                 '~href="https://Example\.com/me"\s+data-leaving-href="%s"~',
                 preg_quote(route('profile.sociallink.leave', ['user' => $creator, 'socialLink' => $websiteLink]), '~'),

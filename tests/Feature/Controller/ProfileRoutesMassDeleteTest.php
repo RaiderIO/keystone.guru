@@ -25,7 +25,7 @@ final class ProfileRoutesMassDeleteTest extends PublicTestCase
 
             // Assert
             $response->assertOk();
-            $html = $response->getContent();
+            $html = $response->content();
 
             $headingPosition = strpos($html, __('view_profile.overview.route_overview'));
             $buttonPosition  = strpos($html, 'id="routes_table_mass_delete"');

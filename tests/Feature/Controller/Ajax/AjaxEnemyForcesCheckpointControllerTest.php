@@ -83,7 +83,7 @@ final class AjaxEnemyForcesCheckpointControllerTest extends AjaxPublicTestCase
 
             $enemyForcesCheckpointId = $response->json('id');
             $this->assertNotNull($enemyForcesCheckpointId);
-            $this->assertNull(EnemyForcesCheckpoint::findOrFail($enemyForcesCheckpointId)->name);
+            $this->assertNull(EnemyForcesCheckpoint::findOrFail((int)$enemyForcesCheckpointId)->name);
         } finally {
             if ($enemyForcesCheckpointId !== null) {
                 EnemyForcesCheckpoint::where('id', $enemyForcesCheckpointId)->delete();

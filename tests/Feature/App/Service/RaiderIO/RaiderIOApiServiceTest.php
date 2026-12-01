@@ -71,7 +71,7 @@ final class RaiderIOApiServiceTest extends PublicTestCase
                     ['id' => 1, 'type' => 'trash', 'downloadUrl' => 'https://s3/01_trash.txt.gz'],
                     ['id' => 2, 'type' => 'boss', 'downloadUrl' => 'https://s3/02_boss.txt.gz'],
                 ],
-            ]);
+            ], JSON_THROW_ON_ERROR);
         });
 
         // Act
@@ -125,7 +125,7 @@ final class RaiderIOApiServiceTest extends PublicTestCase
             'statusCode' => Http::NOT_FOUND,
             'error'      => 'Not Found',
             'message'    => 'No combat log segments found for this run',
-        ]));
+        ], JSON_THROW_ON_ERROR));
 
         // Act
         $result = $service->getCombatLogSegmentsForRun($this->makeSeason(), self::RUN_ID);
@@ -151,7 +151,7 @@ final class RaiderIOApiServiceTest extends PublicTestCase
             'statusCode' => Http::NOT_FOUND,
             'error'      => 'Not Found',
             'message'    => 'No combat log segments found for this run',
-        ]));
+        ], JSON_THROW_ON_ERROR));
 
         // Act
         $service->getCombatLogSegmentsForRun($this->makeSeason(), self::RUN_ID);
@@ -205,7 +205,7 @@ final class RaiderIOApiServiceTest extends PublicTestCase
             'statusCode' => Http::NOT_FOUND,
             'error'      => 'Not Found',
             'message'    => 'Not Found',
-        ]));
+        ], JSON_THROW_ON_ERROR));
 
         // Act
         $result = $service->getCombatLogSegmentsForRun($this->makeSeason(), self::RUN_ID);
@@ -225,7 +225,7 @@ final class RaiderIOApiServiceTest extends PublicTestCase
         $service     = $this->makeService(function (string $url) use (&$capturedUrl): string {
             $capturedUrl = $url;
 
-            return json_encode(['total' => ['value' => 1231], 'matches' => []]);
+            return json_encode(['total' => ['value' => 1231], 'matches' => []], JSON_THROW_ON_ERROR);
         });
 
         // Act
@@ -249,7 +249,7 @@ final class RaiderIOApiServiceTest extends PublicTestCase
         $service     = $this->makeService(function (string $url) use (&$capturedUrl): string {
             $capturedUrl = $url;
 
-            return json_encode(['total' => ['value' => 542], 'matches' => []]);
+            return json_encode(['total' => ['value' => 542], 'matches' => []], JSON_THROW_ON_ERROR);
         });
 
         // Act
@@ -272,7 +272,7 @@ final class RaiderIOApiServiceTest extends PublicTestCase
     public function searchAdvancedRuns_givenEmptyResultSet_readsScalarTotalAsZero(): void
     {
         // Arrange
-        $service = $this->makeService(fn(): string => json_encode(['total' => 0, 'matches' => []]));
+        $service = $this->makeService(fn(): string => json_encode(['total' => 0, 'matches' => []], JSON_THROW_ON_ERROR));
 
         // Act
         $result = $service->searchAdvancedRuns($this->makeSearchFilter(26, 26));
@@ -296,7 +296,7 @@ final class RaiderIOApiServiceTest extends PublicTestCase
         $service     = $this->makeService(function (string $url) use (&$capturedUrl): string {
             $capturedUrl = $url;
 
-            return json_encode(['total' => 0, 'matches' => []]);
+            return json_encode(['total' => 0, 'matches' => []], JSON_THROW_ON_ERROR);
         });
 
         // Act
@@ -320,7 +320,7 @@ final class RaiderIOApiServiceTest extends PublicTestCase
         $service     = $this->makeService(function (string $url) use (&$capturedUrl): string {
             $capturedUrl = $url;
 
-            return json_encode(['total' => 0, 'matches' => []]);
+            return json_encode(['total' => 0, 'matches' => []], JSON_THROW_ON_ERROR);
         });
 
         $alliance = Faction::query()->where('key', Faction::FACTION_ALLIANCE)->firstOrFail();
@@ -343,7 +343,7 @@ final class RaiderIOApiServiceTest extends PublicTestCase
         $service     = $this->makeService(function (string $url) use (&$capturedUrl): string {
             $capturedUrl = $url;
 
-            return json_encode(['total' => 0, 'matches' => []]);
+            return json_encode(['total' => 0, 'matches' => []], JSON_THROW_ON_ERROR);
         });
 
         $horde = Faction::query()->where('key', Faction::FACTION_HORDE)->firstOrFail();
@@ -366,7 +366,7 @@ final class RaiderIOApiServiceTest extends PublicTestCase
         $service     = $this->makeService(function (string $url) use (&$capturedUrl): string {
             $capturedUrl = $url;
 
-            return json_encode(['total' => 0, 'matches' => []]);
+            return json_encode(['total' => 0, 'matches' => []], JSON_THROW_ON_ERROR);
         });
 
         // Act
@@ -392,7 +392,7 @@ final class RaiderIOApiServiceTest extends PublicTestCase
                 ['data' => $this->makeRunData(1, faction: 0)],
                 ['data' => $this->makeRunData(2, faction: null)],
             ],
-        ]));
+        ], JSON_THROW_ON_ERROR));
 
         // Act
         $result = $service->searchAdvancedRuns($this->makeSearchFilter(2, 6));
@@ -422,7 +422,7 @@ final class RaiderIOApiServiceTest extends PublicTestCase
                 return '<html>504 Gateway Timeout</html>';
             }
 
-            return json_encode(['total' => 0, 'matches' => []]);
+            return json_encode(['total' => 0, 'matches' => []], JSON_THROW_ON_ERROR);
         });
 
         $this->log->expects($this->never())->method('searchAdvancedRunsInvalidResponse');
@@ -582,7 +582,7 @@ final class RaiderIOApiServiceTest extends PublicTestCase
             'numRuns'          => 0,
             'maxSamplesInGrid' => 0,
             'hotspotsByFloor'  => $hotspotsByFloor,
-        ]), null, $heatmapHotspotService);
+        ], JSON_THROW_ON_ERROR), null, $heatmapHotspotService);
 
         // Act
         $result = $service->getHeatmapData(new HeatmapDataFilter($dungeon, CombatLogEventEventType::PlayerDeath, CombatLogEventDataType::PlayerPosition));
@@ -597,7 +597,7 @@ final class RaiderIOApiServiceTest extends PublicTestCase
             'gridsByFloor'     => [],
             'numRuns'          => 0,
             'maxSamplesInGrid' => 0,
-        ]);
+        ], JSON_THROW_ON_ERROR);
     }
 
     /**
@@ -733,7 +733,7 @@ final class RaiderIOApiServiceTest extends PublicTestCase
     }
 
     /**
-     * @return array<string, string>
+     * @return array<int|string, array<mixed>|string>
      */
     private function parseQuery(string $url): array
     {

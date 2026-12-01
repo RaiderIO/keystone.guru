@@ -48,7 +48,7 @@ final class DungeonRoutePreviewTest extends PublicTestCase
             // Assert
             $response->assertOk();
 
-            $content        = $response->getContent();
+            $content        = $response->content();
             $wrapperOpensAt = strpos($content, 'class="wrapper"');
             $mapOpensAt     = strpos($content, 'id="map"');
 

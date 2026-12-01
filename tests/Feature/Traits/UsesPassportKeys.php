@@ -3,6 +3,7 @@
 namespace Tests\Feature\Traits;
 
 use Laravel\Passport\Passport;
+use RuntimeException;
 use Tests\TestCase;
 
 /**
@@ -25,9 +26,16 @@ trait UsesPassportKeys
             }
 
             $key = openssl_pkey_new(['private_key_bits' => 2048, 'private_key_type' => OPENSSL_KEYTYPE_RSA]);
+            if ($key === false) {
+                throw new RuntimeException('Could not generate a Passport key pair.');
+            }
             openssl_pkey_export($key, $privateKey);
+            $keyDetails = openssl_pkey_get_details($key);
+            if ($keyDetails === false) {
+                throw new RuntimeException('Could not read the generated Passport public key.');
+            }
             file_put_contents(sprintf('%s/oauth-private.key', $path), $privateKey);
-            file_put_contents(sprintf('%s/oauth-public.key', $path), openssl_pkey_get_details($key)['key']);
+            file_put_contents(sprintf('%s/oauth-public.key', $path), $keyDetails['key']);
             chmod(sprintf('%s/oauth-private.key', $path), 0600);
             chmod(sprintf('%s/oauth-public.key', $path), 0600);
 

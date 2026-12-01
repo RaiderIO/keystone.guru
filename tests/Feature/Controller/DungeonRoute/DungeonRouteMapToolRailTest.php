@@ -169,7 +169,10 @@ final class DungeonRouteMapToolRailTest extends PublicTestCase
         $matched = preg_match('/<nav\s+class="([^"]*\broute_manipulation_tools\b[^"]*)"/', $content, $matches);
         $this->assertSame(1, $matched, 'The page must render the map tool rail.');
 
-        return preg_split('/\s+/', trim($matches[1]));
+        $classes = preg_split('/\s+/', trim($matches[1]));
+        $this->assertIsArray($classes);
+
+        return $classes;
     }
 
     private function toolRailHtml(string $content): string

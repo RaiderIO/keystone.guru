@@ -33,7 +33,7 @@ final class DungeonContextStripTest extends PublicTestCase
         $this->actingAsGuest();
 
         // Act
-        $html = $this->withHeader('User-Agent', self::DESKTOP_USER_AGENT)->get('/')->assertOk()->getContent();
+        $html = $this->withHeader('User-Agent', self::DESKTOP_USER_AGENT)->get('/')->assertOk()->content();
 
         // Assert
         $this->assertStringContainsString('list_dungeon', $html);
@@ -52,7 +52,7 @@ final class DungeonContextStripTest extends PublicTestCase
 
         try {
             // Act
-            $html = $this->withHeader('User-Agent', self::DESKTOP_USER_AGENT)->get('/')->assertOk()->getContent();
+            $html = $this->withHeader('User-Agent', self::DESKTOP_USER_AGENT)->get('/')->assertOk()->content();
 
             // Assert
             $this->assertSame($dungeons->count(), preg_match_all('/class="dungeon_strip_chip[ "]/', $html));
@@ -84,7 +84,7 @@ final class DungeonContextStripTest extends PublicTestCase
             $html = $this->withHeader('User-Agent', self::DESKTOP_USER_AGENT)->followingRedirects()->get(route('dungeon.explore.gameversion.view', [
                 'gameVersion' => $mop,
                 'dungeon'     => $dungeon,
-            ]))->assertOk()->getContent();
+            ]))->assertOk()->content();
 
             // Assert
             $this->assertStringContainsString('id="map_header"', $html, 'Expected the map, not the selection page');
@@ -487,7 +487,7 @@ final class DungeonContextStripTest extends PublicTestCase
             $html = view('common.layout.header')->render();
 
             // Assert
-            $this->assertSame(1, preg_match('/<div class="offcanvas offcanvas-bottom dungeon_sheet.*<p class="dungeon_sheet_empty"/s', $html, $matches));
+            $this->assertTrue(preg_match('/<div class="offcanvas offcanvas-bottom dungeon_sheet.*<p class="dungeon_sheet_empty"/s', $html, $matches) === 1);
             $sheet = $matches[0];
             $this->assertSame($dungeons->count(), preg_match_all('/class="dungeon_sheet_row[" ]/', $sheet));
             $this->assertStringContainsString(e(__('view_common.dungeon.list.groups.dungeon')), $sheet);
@@ -711,7 +711,7 @@ final class DungeonContextStripTest extends PublicTestCase
         $html = $this->renderSheet(GameVersion::GAME_VERSION_FOREVER, $dungeons, exclusiveDungeonIds: $exclusiveDungeonIds);
 
         // Assert
-        $this->assertSame(1, preg_match(sprintf('/id="dungeon_sheet_group_%s".*?<\/section>/s', $exclusiveDungeon->getSelectorGroup()->value), $html, $group));
+        $this->assertTrue(preg_match(sprintf('/id="dungeon_sheet_group_%s".*?<\/section>/s', $exclusiveDungeon->getSelectorGroup()->value), $html, $group) === 1);
         preg_match_all('/<a class="dungeon_sheet_row( dungeon_sheet_row--exclusive)?"/', $group[0], $rows);
         $isExclusiveRow = array_map(static fn(string $modifier) => $modifier !== '', $rows[1]);
         $this->assertContains(true, $isExclusiveRow);
@@ -818,7 +818,7 @@ final class DungeonContextStripTest extends PublicTestCase
 
     private function getStripHtml(string $html): string
     {
-        $this->assertSame(1, preg_match('/<div class="dungeon_strip">.*?<button type="button" class="dungeon_strip_all"/s', $html, $matches));
+        $this->assertTrue(preg_match('/<div class="dungeon_strip">.*?<button type="button" class="dungeon_strip_all"/s', $html, $matches) === 1);
 
         return $matches[0];
     }

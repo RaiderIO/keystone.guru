@@ -322,6 +322,7 @@ final class ViewComposerTest extends PublicTestCase
 
     /**
      * @param class-string       $composerClass
+     * @param view-string        $viewName
      * @param array<int, string> $expectedKeys
      */
     private function assertComposerSetsKeys(string $composerClass, string $viewName, array $expectedKeys): void

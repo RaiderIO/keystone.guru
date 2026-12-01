@@ -23,7 +23,10 @@ trait LoadsJsonFiles
     {
         $filePath = sprintf('%s/%sFixtures/%s.json', $this->getImplementingClassDir(), $fromRootPath, $fileName);
 
-        return json_decode(file_get_contents($filePath), true);
+        $contents = file_get_contents($filePath);
+        $this->assertIsString($contents);
+
+        return json_decode($contents, true);
     }
 
     protected function hasJsonData(string $fileName, string $fromRootPath = ''): bool
@@ -35,8 +38,9 @@ trait LoadsJsonFiles
 
     private function getImplementingClassDir(): string
     {
-        $reflector = new ReflectionClass($this);
+        $fileName = new ReflectionClass($this)->getFileName();
+        $this->assertIsString($fileName);
 
-        return dirname($reflector->getFileName());
+        return dirname($fileName);
     }
 }

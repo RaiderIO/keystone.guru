@@ -28,6 +28,7 @@ final class CalibrateTravelDelayTest extends PublicTestCase
             // Assert
             $this->assertSame(0, $exitCode);
             $lines = file($csvFilePath, FILE_IGNORE_NEW_LINES);
+            $this->assertIsArray($lines);
             $this->assertSame(
                 'dungeon,pull,predicted_seconds,observed_seconds,exclusion,predicted_yards,previous_pull_ended_at,pull_started_at,file',
                 $lines[0],
@@ -61,10 +62,15 @@ final class CalibrateTravelDelayTest extends PublicTestCase
 
             // Assert
             $predictedSecondsByOverhead = array_map(
-                static fn(string $csvFilePath): array => array_map(
-                    static fn(string $line): int => (int)str_getcsv($line, escape: '')[2],
-                    array_slice(file($csvFilePath, FILE_IGNORE_NEW_LINES), 1),
-                ),
+                function (string $csvFilePath): array {
+                    $lines = file($csvFilePath, FILE_IGNORE_NEW_LINES);
+                    $this->assertIsArray($lines);
+
+                    return array_map(
+                        static fn(string $line): int => (int)str_getcsv($line, escape: '')[2],
+                        array_slice($lines, 1),
+                    );
+                },
                 $csvFilePaths,
             );
             $this->assertNotEmpty($predictedSecondsByOverhead[0]);

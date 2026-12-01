@@ -91,7 +91,9 @@ class MappingExportServiceTest extends TestCase
 
         Assert::assertNotEmpty($serializedSpells, 'No spells were exported - this test no longer guards anything');
 
-        $exported  = array_keys($serializedSpells[array_key_first($serializedSpells)]);
+        $firstSpell = reset($serializedSpells);
+        Assert::assertIsArray($firstSpell);
+        $exported  = array_keys($firstSpell);
         $omitted   = array_values(array_diff($columns, $exported));
         $preserved = new SpellRelationMapping()->getPreservedColumns();
 
@@ -146,7 +148,9 @@ class MappingExportServiceTest extends TestCase
 
         Assert::assertNotEmpty($serializedNpcs, 'No NPCs were exported - this test no longer guards anything');
 
-        $exported = array_keys($serializedNpcs[array_key_first($serializedNpcs)]);
+        $firstNpc = reset($serializedNpcs);
+        Assert::assertIsArray($firstNpc);
+        $exported = array_keys($firstNpc);
 
         // Assert
         Assert::assertEmpty(
@@ -174,7 +178,9 @@ class MappingExportServiceTest extends TestCase
 
         // Assert
         Assert::assertNotEmpty($serializedNpcs, 'No NPCs were exported - this test no longer guards anything');
-        Assert::assertArrayNotHasKey('wowhead_url', $serializedNpcs[array_key_first($serializedNpcs)]);
+        $firstNpc = reset($serializedNpcs);
+        Assert::assertIsArray($firstNpc);
+        Assert::assertArrayNotHasKey('wowhead_url', $firstNpc);
     }
 
     /**

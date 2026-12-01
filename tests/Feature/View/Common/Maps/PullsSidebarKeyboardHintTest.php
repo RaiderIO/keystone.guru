@@ -71,7 +71,7 @@ final class PullsSidebarKeyboardHintTest extends PublicTestCase
     {
         $response->assertOk();
 
-        $html  = $response->getContent();
+        $html  = $response->content();
         $start = strpos($html, '<nav id="pulls_sidebar"');
         $this->assertNotFalse($start, 'The pulls sidebar was not rendered');
         $sidebar = substr($html, $start, strpos($html, '</nav>', $start) - $start);

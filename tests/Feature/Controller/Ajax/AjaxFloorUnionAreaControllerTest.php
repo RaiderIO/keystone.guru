@@ -49,7 +49,7 @@ final class AjaxFloorUnionAreaControllerTest extends AjaxPublicTestCase
             $response->assertCreated();
             $floorUnionAreaId = $response->json('id');
 
-            $this->assertSame(self::VERTICES_JSON, FloorUnionArea::query()->findOrFail($floorUnionAreaId)->vertices_json);
+            $this->assertSame(self::VERTICES_JSON, FloorUnionArea::query()->findOrFail((int)$floorUnionAreaId)->vertices_json);
         } finally {
             $this->deleteFloorUnionArea($floorUnionAreaId);
             MappingChangeLog::query()->where('id', '>', $lastMappingChangeLogId)->delete();

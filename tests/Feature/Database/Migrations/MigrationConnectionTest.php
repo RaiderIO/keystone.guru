@@ -68,6 +68,7 @@ final class MigrationConnectionTest extends PublicTestCase
         $migrations = glob(sprintf('%s/*.php', base_path($migrationPath)));
 
         // Act & Assert
+        $this->assertIsArray($migrations);
         $this->assertNotEmpty($migrations, sprintf('No migrations found in %s', $migrationPath));
 
         foreach ($migrations as $migration) {
@@ -160,10 +161,12 @@ final class MigrationConnectionTest extends PublicTestCase
         }
 
         foreach ($callers as $caller) {
+            $callerContents = file_get_contents($caller);
+            $this->assertIsString($callerContents);
             $this->assertDoesNotMatchRegularExpression(
                 // --database=combatlog / '--database' => 'combatlog', but not the combatlog_migrate that is fine
                 '/--database\'?\s*(?:=>|=)\s*\'?combatlog(?![_\w])/',
-                file_get_contents($caller),
+                $callerContents,
                 sprintf(
                     '%s runs the combat log migrations on the least-privilege "combatlog" connection; it must use ' .
                     '"%s" (Migrate::COMBAT_LOG_MIGRATE_OPTIONS).',
@@ -222,11 +225,13 @@ final class MigrationConnectionTest extends PublicTestCase
      */
     private function getNamedConnections(string $migrationFilePath): array
     {
-        $matches = [];
+        $matches           = [];
+        $migrationContents = file_get_contents($migrationFilePath);
+        $this->assertIsString($migrationContents);
 
         preg_match_all(
             '/(?:protected\s+\$connection\s*=|(?:Schema|DB)::connection\()\s*[\'"]([^\'"]+)[\'"]/',
-            file_get_contents($migrationFilePath),
+            $migrationContents,
             $matches,
         );
 

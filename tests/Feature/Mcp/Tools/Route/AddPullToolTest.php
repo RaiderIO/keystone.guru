@@ -112,6 +112,7 @@ final class AddPullToolTest extends McpTestCase
             ['id' => $thirdPack->id + 1, 'distance' => 80.5, 'detour_ratio' => 1.8],
         ], $content['reachable_packs']);
 
+        /** @var array{from: IngameXY, enemyPacks: Collection<int, EnemyPack>, standingEnemies: Collection<int, Enemy>} $captured */
         $this->assertSame($expectedFloorId, $captured['from']->getFloor()->id);
         $this->assertEqualsWithDelta($expectedXYs->avg(static fn(IngameXY $xy) => $xy->getX()), $captured['from']->getX(), 0.01);
         $this->assertEqualsWithDelta($expectedXYs->avg(static fn(IngameXY $xy) => $xy->getY()), $captured['from']->getY(), 0.01);

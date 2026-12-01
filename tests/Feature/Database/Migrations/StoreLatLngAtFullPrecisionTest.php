@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use stdClass;
 use Tests\TestCases\PublicTestCase;
 
 #[Group('StoreLatLngAtFullPrecisionMigration')]
@@ -65,8 +66,8 @@ final class StoreLatLngAtFullPrecisionTest extends PublicTestCase
             'SELECT TABLE_NAME, COLUMN_NAME, COLUMN_TYPE FROM information_schema.COLUMNS
              WHERE TABLE_SCHEMA = ? AND COLUMN_NAME IN (\'lat\', \'lng\')',
             [$connection->getDatabaseName()],
-        ))->filter(static fn(object $column): bool => str_contains($column->COLUMN_TYPE, ','))
-            ->map(static fn(object $column): string => sprintf('%s.%s %s', $column->TABLE_NAME, $column->COLUMN_NAME, $column->COLUMN_TYPE))
+        ))->filter(static fn(stdClass $column): bool => str_contains($column->COLUMN_TYPE, ','))
+            ->map(static fn(stdClass $column): string => sprintf('%s.%s %s', $column->TABLE_NAME, $column->COLUMN_NAME, $column->COLUMN_TYPE))
             ->values()
             ->all();
 
@@ -98,7 +99,7 @@ final class StoreLatLngAtFullPrecisionTest extends PublicTestCase
         return collect(DB::select(sprintf('SHOW COLUMNS FROM `%s`', $tableName)))
             ->whereIn('Field', ['lat', 'lng'])
             ->sortBy('Field')
-            ->mapWithKeys(static fn(object $column): array => [$column->Field => $column->Type])
+            ->mapWithKeys(static fn(stdClass $column): array => [$column->Field => $column->Type])
             ->all();
     }
 

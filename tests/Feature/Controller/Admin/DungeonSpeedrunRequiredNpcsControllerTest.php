@@ -49,7 +49,7 @@ final class DungeonSpeedrunRequiredNpcsControllerTest extends PublicTestCase
     {
         // Arrange
         $floor                = Floor::whereNotNull('dungeon_id')->firstOrFail();
-        $undeclaredDifficulty = max(DungeonDifficulty::values()) + 1;
+        $undeclaredDifficulty = max(0, ...DungeonDifficulty::values()) + 1;
 
         // Act
         $response = $this->get(route('admin.dungeonspeedrunrequirednpc.new', [

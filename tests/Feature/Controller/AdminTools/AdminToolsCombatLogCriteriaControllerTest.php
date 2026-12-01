@@ -50,7 +50,7 @@ final class AdminToolsCombatLogCriteriaControllerTest extends PublicTestCase
 
             // Assert
             $response->assertOk();
-            $content = $response->getContent();
+            $content = $response->content();
 
             $this->assertStringContainsString('id="criteria-band-' . $criterion->combat_log_version . '-characterrace-90-94"', $content);
             $this->assertStringContainsString($nightElf->getName(), $content);
@@ -77,7 +77,7 @@ final class AdminToolsCombatLogCriteriaControllerTest extends PublicTestCase
 
             // Assert
             $response->assertOk();
-            $content = $response->getContent();
+            $content = $response->content();
 
             // Both bands are their own accordion item, and both start collapsed
             $this->assertStringContainsString('id="criteria-band-' . $fulfilled->combat_log_version . '-dungeon-90-94"', $content);
@@ -114,7 +114,7 @@ final class AdminToolsCombatLogCriteriaControllerTest extends PublicTestCase
 
             // Assert
             $response->assertOk();
-            $content = $response->getContent();
+            $content = $response->content();
 
             $this->assertStringContainsString('id="criteria-band-' . $topBand->combat_log_version . '-dungeon-90-top"', $content);
             $this->assertStringContainsString('id="criteria-band-' . $spreadBand->combat_log_version . '-dungeon-90-91"', $content);

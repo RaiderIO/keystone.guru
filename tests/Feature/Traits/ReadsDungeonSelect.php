@@ -6,6 +6,7 @@ use App\Models\Dungeon;
 use App\Models\GameVersion\GameVersion;
 use DOMDocument;
 use DOMElement;
+use DOMNameSpaceNode;
 use DOMNode;
 use DOMNodeList;
 use DOMXPath;
@@ -154,7 +155,7 @@ trait ReadsDungeonSelect
     }
 
     /**
-     * @param  DOMNodeList<DOMNode>|false $nodes
+     * @param  DOMNodeList<DOMNameSpaceNode|DOMNode>|false $nodes
      * @return list<string>
      */
     private function attributeValues(DOMNodeList|false $nodes, string $attribute): array

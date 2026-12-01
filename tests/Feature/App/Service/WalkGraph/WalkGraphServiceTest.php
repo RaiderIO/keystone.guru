@@ -27,6 +27,7 @@ use Database\Factories\FloorFactory;
 use Illuminate\Support\Carbon;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Feature\Traits\CreatesWalkGraphEdgeKeys;
 use Tests\Fixtures\Traits\CreatesDungeon;
 use Tests\TestCases\PublicTestCase;
 
@@ -34,6 +35,7 @@ use Tests\TestCases\PublicTestCase;
 final class WalkGraphServiceTest extends PublicTestCase
 {
     use CreatesDungeon;
+    use CreatesWalkGraphEdgeKeys;
 
     private const int UI_MAP_ID = 9_990_501;
 
@@ -71,8 +73,8 @@ final class WalkGraphServiceTest extends PublicTestCase
     public function buildGraph_givenContributionsOfSeveralRuns_countsEachEdgeOncePerRun(): void
     {
         // Arrange - run 1 walked edge A in two of its files, and edge B; run 2 walked edge A
-        $edgeA = WalkGrid::edgeKey(0, 0, 1, 0);
-        $edgeB = WalkGrid::edgeKey(1, 0, 2, 0);
+        $edgeA = $this->edgeKey(0, 0, 1, 0);
+        $edgeB = $this->edgeKey(1, 0, 2, 0);
         $this->createContribution('run:1', [$edgeA, $edgeB]);
         $this->createContribution('run:1', [$edgeA]);
         $this->createContribution('run:2', [$edgeA]);
@@ -94,8 +96,8 @@ final class WalkGraphServiceTest extends PublicTestCase
     {
         // Arrange
         config(['keystoneguru.walk_graph.run_window' => 2]);
-        $oldEdge    = WalkGrid::edgeKey(0, 0, 1, 0);
-        $recentEdge = WalkGrid::edgeKey(5, 5, 6, 5);
+        $oldEdge    = $this->edgeKey(0, 0, 1, 0);
+        $recentEdge = $this->edgeKey(5, 5, 6, 5);
         $oldest     = $this->createContribution('run:1', [$oldEdge]);
         $middle     = $this->createContribution('run:2', [$recentEdge]);
         $newest     = $this->createContribution('run:3', [$recentEdge]);
@@ -115,9 +117,9 @@ final class WalkGraphServiceTest extends PublicTestCase
     public function buildGraph_givenAnExistingGraph_replacesIt(): void
     {
         // Arrange
-        $this->createContribution('run:1', [WalkGrid::edgeKey(0, 0, 1, 0)]);
+        $this->createContribution('run:1', [$this->edgeKey(0, 0, 1, 0)]);
         $this->walkGraphService->buildGraph(self::UI_MAP_ID);
-        $this->createContribution('run:2', [WalkGrid::edgeKey(1, 0, 2, 0)]);
+        $this->createContribution('run:2', [$this->edgeKey(1, 0, 2, 0)]);
 
         // Act
         $walkGraph = $this->walkGraphService->buildGraph(self::UI_MAP_ID);
@@ -146,7 +148,7 @@ final class WalkGraphServiceTest extends PublicTestCase
         // Arrange
         config(['keystoneguru.walk_graph.min_runs' => 2]);
         $seededGraph = WalkGraph::factory()->seeded()->create(['ui_map_id' => self::UI_MAP_ID, 'run_count' => 40]);
-        $this->createContribution('run:1', [WalkGrid::edgeKey(0, 0, 1, 0), WalkGrid::edgeKey(1, 0, 2, 0)]);
+        $this->createContribution('run:1', [$this->edgeKey(0, 0, 1, 0), $this->edgeKey(1, 0, 2, 0)]);
 
         // Act
         $walkGraph = $this->walkGraphService->buildGraph(self::UI_MAP_ID);
@@ -166,7 +168,7 @@ final class WalkGraphServiceTest extends PublicTestCase
         // Arrange
         config(['keystoneguru.walk_graph.min_runs' => 2]);
         WalkGraph::factory()->seeded()->create(['ui_map_id' => self::UI_MAP_ID, 'run_count' => 40]);
-        $edgeA = WalkGrid::edgeKey(5, 5, 6, 5);
+        $edgeA = $this->edgeKey(5, 5, 6, 5);
         $this->createContribution('run:1', [$edgeA]);
         $this->createContribution('run:2', [$edgeA]);
 
@@ -187,7 +189,7 @@ final class WalkGraphServiceTest extends PublicTestCase
         // Arrange
         config(['keystoneguru.walk_graph.min_runs' => 2]);
         WalkGraph::factory()->create(['ui_map_id' => self::UI_MAP_ID, 'run_count' => 40]);
-        $edgeA = WalkGrid::edgeKey(5, 5, 6, 5);
+        $edgeA = $this->edgeKey(5, 5, 6, 5);
         $this->createContribution('run:1', [$edgeA]);
 
         // Act
@@ -206,7 +208,7 @@ final class WalkGraphServiceTest extends PublicTestCase
     {
         // Arrange
         config(['keystoneguru.walk_graph.min_runs' => 2]);
-        $this->createWalkGraph(2, [WalkGrid::edgeKey(0, 0, 1, 0) => 2, WalkGrid::edgeKey(1, 0, 2, 0) => 1]);
+        $this->createWalkGraph(2, [$this->edgeKey(0, 0, 1, 0) => 2, $this->edgeKey(1, 0, 2, 0) => 1]);
 
         // Act
         $gridGraph = $this->walkGraphService->getGridGraphForUiMapId(self::UI_MAP_ID);
@@ -222,7 +224,7 @@ final class WalkGraphServiceTest extends PublicTestCase
     {
         // Arrange
         config(['keystoneguru.walk_graph.min_runs' => 2]);
-        $this->createWalkGraph(1, [WalkGrid::edgeKey(0, 0, 1, 0) => 1]);
+        $this->createWalkGraph(1, [$this->edgeKey(0, 0, 1, 0) => 1]);
 
         // Act
         $gridGraph = $this->walkGraphService->getGridGraphForUiMapId(self::UI_MAP_ID);
@@ -247,7 +249,7 @@ final class WalkGraphServiceTest extends PublicTestCase
     public function getGridGraphForUiMapId_calledTwice_returnsTheSameGridGraph(): void
     {
         // Arrange
-        $this->createWalkGraph(1, [WalkGrid::edgeKey(0, 0, 1, 0) => 1]);
+        $this->createWalkGraph(1, [$this->edgeKey(0, 0, 1, 0) => 1]);
 
         // Act
         $first  = $this->walkGraphService->getGridGraphForUiMapId(self::UI_MAP_ID);
@@ -262,10 +264,10 @@ final class WalkGraphServiceTest extends PublicTestCase
     public function getGridGraphForUiMapId_givenGraphRebuiltSinceTheLastCall_returnsTheRebuiltGridGraph(): void
     {
         // Arrange
-        $walkGraph = $this->createWalkGraph(1, [WalkGrid::edgeKey(0, 0, 1, 0) => 1]);
+        $walkGraph = $this->createWalkGraph(1, [$this->edgeKey(0, 0, 1, 0) => 1]);
         $before    = $this->walkGraphService->getGridGraphForUiMapId(self::UI_MAP_ID);
         WalkGraph::query()->whereKey($walkGraph->id)->update([
-            'edges'    => WalkGrid::encodeEdgeCounts([WalkGrid::edgeKey(0, 0, 1, 0) => 1, WalkGrid::edgeKey(1, 0, 2, 0) => 1]),
+            'edges'    => WalkGrid::encodeEdgeCounts([$this->edgeKey(0, 0, 1, 0) => 1, $this->edgeKey(1, 0, 2, 0) => 1]),
             'built_at' => $walkGraph->built_at->addMinute(),
         ]);
 
@@ -281,7 +283,7 @@ final class WalkGraphServiceTest extends PublicTestCase
     public function getGridGraphForUiMapId_givenNewScope_buildsTheGridGraphAgain(): void
     {
         // Arrange
-        $this->createWalkGraph(1, [WalkGrid::edgeKey(0, 0, 1, 0) => 1]);
+        $this->createWalkGraph(1, [$this->edgeKey(0, 0, 1, 0) => 1]);
         $first = $this->walkGraphService->getGridGraphForUiMapId(self::UI_MAP_ID);
 
         // Act - Octane and the queue worker forget scoped instances between requests and jobs
@@ -458,7 +460,7 @@ final class WalkGraphServiceTest extends PublicTestCase
     {
         // Arrange - a second floor on the same ui map, with a marker on a walked cell
         [$floor, $mappingVersion, $baseCellX, $baseCellY] = $this->createFloor();
-        $otherFloor                                       = FloorFactory::new()->create([
+        $otherFloor                                       = FloorFactory::new()->createOne([
             'dungeon_id'   => $floor->dungeon_id,
             'index'        => 2,
             'name'         => 'Other test floor',
@@ -673,7 +675,7 @@ final class WalkGraphServiceTest extends PublicTestCase
         // Arrange
         config(['keystoneguru.walk_graph.min_runs' => 2]);
         [$floor, , $baseCellX, $baseCellY] = $this->createFloor();
-        $this->createWalkGraph(1, [WalkGrid::edgeKey($baseCellX, $baseCellY, $baseCellX + 1, $baseCellY) => 1]);
+        $this->createWalkGraph(1, [$this->edgeKey($baseCellX, $baseCellY, $baseCellX + 1, $baseCellY) => 1]);
 
         // Act
         $walkPaths = $this->walkGraphService->getWalkPaths($floor, [
@@ -691,10 +693,10 @@ final class WalkGraphServiceTest extends PublicTestCase
         // Arrange - a straight run of three edges walked by 4 runs, then one edge walked by 1 run
         $floor = $this->createBoundedFloor();
         $this->createWalkGraph(5, [
-            WalkGrid::edgeKey(10, 10, 11, 10) => 4,
-            WalkGrid::edgeKey(11, 10, 12, 10) => 4,
-            WalkGrid::edgeKey(12, 10, 13, 10) => 4,
-            WalkGrid::edgeKey(13, 10, 13, 11) => 1,
+            $this->edgeKey(10, 10, 11, 10) => 4,
+            $this->edgeKey(11, 10, 12, 10) => 4,
+            $this->edgeKey(12, 10, 13, 10) => 4,
+            $this->edgeKey(13, 10, 13, 11) => 1,
         ]);
 
         // Act
@@ -716,9 +718,9 @@ final class WalkGraphServiceTest extends PublicTestCase
         // Arrange - the floor covers in-game 0..300 yd, so cell 100 (300-303 yd) lies just outside it
         $floor = $this->createBoundedFloor();
         $this->createWalkGraph(1, [
-            WalkGrid::edgeKey(10, 10, 11, 10)  => 1,
-            WalkGrid::edgeKey(99, 10, 100, 10) => 1,
-            WalkGrid::edgeKey(-1, 10, 0, 10)   => 1,
+            $this->edgeKey(10, 10, 11, 10)  => 1,
+            $this->edgeKey(99, 10, 100, 10) => 1,
+            $this->edgeKey(-1, 10, 0, 10)   => 1,
         ]);
 
         // Act
@@ -734,7 +736,7 @@ final class WalkGraphServiceTest extends PublicTestCase
         // Arrange
         $floor = $this->createBoundedFloor();
         $floor->update(['facade' => true]);
-        $this->createWalkGraph(1, [WalkGrid::edgeKey(10, 10, 11, 10) => 1]);
+        $this->createWalkGraph(1, [$this->edgeKey(10, 10, 11, 10) => 1]);
 
         // Act
         $result = $this->walkGraphService->getFloorSegments($floor);
@@ -764,7 +766,7 @@ final class WalkGraphServiceTest extends PublicTestCase
         // Arrange
         $floor = $this->createBoundedFloor();
         $floor->update(['ui_map_id' => null]);
-        $this->createWalkGraph(1, [WalkGrid::edgeKey(10, 10, 11, 10) => 1]);
+        $this->createWalkGraph(1, [$this->edgeKey(10, 10, 11, 10) => 1]);
 
         // Act
         $result = $this->walkGraphService->getFloorSegments($floor);
@@ -779,7 +781,7 @@ final class WalkGraphServiceTest extends PublicTestCase
         // Arrange - one edge, outlined without growing, simplifying or smoothing
         $this->setUnchangedAreaOutline();
         $floor = $this->createBoundedFloor();
-        $this->createWalkGraph(5, [WalkGrid::edgeKey(10, 10, 11, 10) => 2]);
+        $this->createWalkGraph(5, [$this->edgeKey(10, 10, 11, 10) => 2]);
 
         // Act
         $result = $this->walkGraphService->getFloorArea($floor);
@@ -803,8 +805,8 @@ final class WalkGraphServiceTest extends PublicTestCase
         $this->setUnchangedAreaOutline();
         $floor = $this->createBoundedFloor();
         $this->createWalkGraph(1, [
-            WalkGrid::edgeKey(10, 10, 11, 10)  => 1,
-            WalkGrid::edgeKey(99, 10, 100, 10) => 1,
+            $this->edgeKey(10, 10, 11, 10)  => 1,
+            $this->edgeKey(99, 10, 100, 10) => 1,
         ]);
 
         // Act
@@ -821,7 +823,7 @@ final class WalkGraphServiceTest extends PublicTestCase
         // Arrange
         $floor = $this->createBoundedFloor();
         $floor->update(['facade' => true]);
-        $this->createWalkGraph(1, [WalkGrid::edgeKey(10, 10, 11, 10) => 1]);
+        $this->createWalkGraph(1, [$this->edgeKey(10, 10, 11, 10) => 1]);
 
         // Act
         $result = $this->walkGraphService->getFloorArea($floor);
@@ -853,10 +855,10 @@ final class WalkGraphServiceTest extends PublicTestCase
         $floor      = $this->createBoundedFloor();
         $edgeCounts = [];
         for ($i = 10; $i < 14; $i++) {
-            $edgeCounts[WalkGrid::edgeKey($i, 10, $i + 1, 10)] = 1;
-            $edgeCounts[WalkGrid::edgeKey($i, 14, $i + 1, 14)] = 1;
-            $edgeCounts[WalkGrid::edgeKey(10, $i, 10, $i + 1)] = 1;
-            $edgeCounts[WalkGrid::edgeKey(14, $i, 14, $i + 1)] = 1;
+            $edgeCounts[$this->edgeKey($i, 10, $i + 1, 10)] = 1;
+            $edgeCounts[$this->edgeKey($i, 14, $i + 1, 14)] = 1;
+            $edgeCounts[$this->edgeKey(10, $i, 10, $i + 1)] = 1;
+            $edgeCounts[$this->edgeKey(14, $i, 14, $i + 1)] = 1;
         }
         $this->createWalkGraph(1, $edgeCounts);
 
@@ -875,7 +877,7 @@ final class WalkGraphServiceTest extends PublicTestCase
         $this->setUnchangedAreaOutline();
         [$mappingVersion, $facadeFloor, $floor] = $this->createFacade();
         $floorUnion                             = $this->createFloorUnion($mappingVersion, $facadeFloor, $floor, -100, 150, 80, 30);
-        $this->createWalkGraph(5, [WalkGrid::edgeKey(10, 10, 11, 10) => 2]);
+        $this->createWalkGraph(5, [$this->edgeKey(10, 10, 11, 10) => 2]);
         $floorRing = $this->walkGraphService->getFloorArea($floor)['rings'][0];
 
         // Act
@@ -912,7 +914,7 @@ final class WalkGraphServiceTest extends PublicTestCase
         $ungraphedFloor                         = $this->createFacadeChildFloor($floor, self::OTHER_UI_MAP_ID, 2);
         $this->createFloorUnion($mappingVersion, $facadeFloor, $floor, -100, 100, 80, 0);
         $this->createFloorUnion($mappingVersion, $facadeFloor, $ungraphedFloor, -100, 250, 80, 0);
-        $this->createWalkGraph(5, [WalkGrid::edgeKey(10, 10, 11, 10) => 2]);
+        $this->createWalkGraph(5, [$this->edgeKey(10, 10, 11, 10) => 2]);
 
         // Act
         $result = $this->walkGraphService->getFacadeFloorArea($mappingVersion, $facadeFloor);
@@ -932,8 +934,8 @@ final class WalkGraphServiceTest extends PublicTestCase
         $mirroredFloor->update(['ingame_min_x' => 300, 'ingame_max_x' => 0]);
         $this->createFloorUnion($mappingVersion, $facadeFloor, $floor, -100, 150, 80, 0);
         $this->createFloorUnion($mappingVersion, $facadeFloor, $mirroredFloor, -110, 160, 80, 0);
-        $this->createWalkGraph(5, [WalkGrid::edgeKey(10, 10, 11, 10) => 2]);
-        $this->createWalkGraph(5, [WalkGrid::edgeKey(10, 10, 11, 10) => 2], self::OTHER_UI_MAP_ID);
+        $this->createWalkGraph(5, [$this->edgeKey(10, 10, 11, 10) => 2]);
+        $this->createWalkGraph(5, [$this->edgeKey(10, 10, 11, 10) => 2], self::OTHER_UI_MAP_ID);
         $floorRingArea         = $this->signedRingArea($this->walkGraphService->getFloorArea($floor)['rings'][0]);
         $mirroredFloorRingArea = $this->signedRingArea($this->walkGraphService->getFloorArea($mirroredFloor)['rings'][0]);
 
@@ -965,7 +967,7 @@ final class WalkGraphServiceTest extends PublicTestCase
                 ['lat' => -110, 'lng' => 200],
             ]),
         ]);
-        $this->createWalkGraph(5, [WalkGrid::edgeKey(10, 10, 11, 10) => 2]);
+        $this->createWalkGraph(5, [$this->edgeKey(10, 10, 11, 10) => 2]);
         $floorRing = $this->walkGraphService->getFloorArea($floor)['rings'][0];
 
         // Act
@@ -983,7 +985,7 @@ final class WalkGraphServiceTest extends PublicTestCase
         $this->setUnchangedAreaOutline();
         [$mappingVersion, $facadeFloor, $floor] = $this->createFacade();
         $this->createFloorUnion($mappingVersion, $facadeFloor, $floor, -100, 150, 80, 0);
-        $this->createWalkGraph(5, [WalkGrid::edgeKey(10, 10, 11, 10) => 2]);
+        $this->createWalkGraph(5, [$this->edgeKey(10, 10, 11, 10) => 2]);
         $mappingVersion->update(['facade_enabled' => false]);
 
         // Act
@@ -1001,7 +1003,7 @@ final class WalkGraphServiceTest extends PublicTestCase
         $this->setUnchangedAreaOutline();
         [$mappingVersion, $facadeFloor, $floor] = $this->createFacade();
         $floorUnion                             = $this->createFloorUnion($mappingVersion, $facadeFloor, $floor, -100, 150, 80, 0);
-        $this->createWalkGraph(5, [WalkGrid::edgeKey(10, 10, 11, 10) => 2]);
+        $this->createWalkGraph(5, [$this->edgeKey(10, 10, 11, 10) => 2]);
         $firstRings = $this->walkGraphService->getFacadeFloorArea($mappingVersion, $facadeFloor)['rings'];
         $floorUnion->update(['lat' => -150, 'lng' => 250]);
 
@@ -1020,10 +1022,10 @@ final class WalkGraphServiceTest extends PublicTestCase
         $this->setUnchangedAreaOutline();
         [$mappingVersion, $facadeFloor, $floor] = $this->createFacade();
         $this->createFloorUnion($mappingVersion, $facadeFloor, $floor, -100, 150, 80, 0);
-        $walkGraph  = $this->createWalkGraph(5, [WalkGrid::edgeKey(10, 10, 11, 10) => 2]);
+        $walkGraph  = $this->createWalkGraph(5, [$this->edgeKey(10, 10, 11, 10) => 2]);
         $firstRings = $this->walkGraphService->getFacadeFloorArea($mappingVersion, $facadeFloor)['rings'];
         $walkGraph->update([
-            'edges'    => WalkGrid::encodeEdgeCounts([WalkGrid::edgeKey(50, 50, 51, 50) => 2]),
+            'edges'    => WalkGrid::encodeEdgeCounts([$this->edgeKey(50, 50, 51, 50) => 2]),
             'built_at' => Carbon::now()->addHour(),
         ]);
 
@@ -1055,7 +1057,7 @@ final class WalkGraphServiceTest extends PublicTestCase
         $edgeKeys = [];
         foreach ($paths as $path) {
             for ($i = 1; $i < count($path); $i++) {
-                $edgeKeys[] = WalkGrid::edgeKey(
+                $edgeKeys[] = $this->edgeKey(
                     $baseCellX + $path[$i - 1][0],
                     $baseCellY + $path[$i - 1][1],
                     $baseCellX + $path[$i][0],
@@ -1178,7 +1180,7 @@ final class WalkGraphServiceTest extends PublicTestCase
             'ingame_max_y' => 300,
         ]);
 
-        $facadeFloor = FloorFactory::new()->create([
+        $facadeFloor = FloorFactory::new()->createOne([
             'dungeon_id'   => $dungeon->id,
             'index'        => 99,
             'name'         => 'Test Facade Floor',
@@ -1195,7 +1197,7 @@ final class WalkGraphServiceTest extends PublicTestCase
 
     private function createFacadeChildFloor(Floor $floor, int $uiMapId, int $index): Floor
     {
-        return FloorFactory::new()->create([
+        return FloorFactory::new()->createOne([
             'dungeon_id'   => $floor->dungeon_id,
             'index'        => $index,
             'name'         => 'Test Floor',

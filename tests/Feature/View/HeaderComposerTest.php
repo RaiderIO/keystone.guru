@@ -12,6 +12,8 @@ use App\Service\Dungeon\DungeonServiceInterface;
 use App\Service\View\RequestViewContextInterface;
 use App\Service\View\ViewServiceInterface;
 use DOMDocument;
+use DOMNode;
+use DOMNodeList;
 use DOMXPath;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -380,14 +382,14 @@ final class HeaderComposerTest extends PublicTestCase
             $this->assertNotNull($toggle);
             $this->assertNotNull($sheet);
             $this->assertNotNull($strip);
-            $this->assertSame(1, preg_match('/<span class="dungeon_context_nav_label[^"]*">\s*(.*?)\s*<\/span>/s', $toggle, $matches));
+            $this->assertTrue(preg_match('/<span class="dungeon_context_nav_label[^"]*">\s*(.*?)\s*<\/span>/s', $toggle, $matches) === 1);
             $this->assertSame(e(__($retailDungeon->abbreviation)), $matches[1]);
             $this->assertStringContainsString($retailDungeon->getImageUrl(), $toggle);
             $this->assertSame(1, preg_match_all('/<a class="dungeon_sheet_row[^"]*"[^>]*aria-current="true"/', $sheet));
-            $this->assertSame(1, preg_match('/<a class="dungeon_sheet_row[^"]*dungeon_sheet_row--off_season"\s+href="([^"]*)"/', $sheet, $sheetMatches));
+            $this->assertTrue(preg_match('/<a class="dungeon_sheet_row[^"]*dungeon_sheet_row--off_season"\s+href="([^"]*)"/', $sheet, $sheetMatches) === 1);
             $this->assertSame(route('dungeon.changecontext', ['dungeon' => $retailDungeon]), html_entity_decode($sheetMatches[1]));
             $this->assertSame(1, preg_match_all('/class="list_dungeon[^"]*\bselected\b/', $strip));
-            $this->assertSame(1, preg_match('/class="list_dungeon[^"]*list_dungeon--off_season[^"]*"\s+data-id="(\d+)"/', $strip, $stripMatches));
+            $this->assertTrue(preg_match('/class="list_dungeon[^"]*list_dungeon--off_season[^"]*"\s+data-id="(\d+)"/', $strip, $stripMatches) === 1);
             $this->assertSame((string)$retailDungeon->id, $stripMatches[1]);
         } finally {
             unset($_COOKIE['game_version'], $_COOKIE['dungeon_context']);
@@ -442,7 +444,7 @@ final class HeaderComposerTest extends PublicTestCase
             // Assert
             $strip = $this->getDesktopDungeonStripHtml($html);
             $this->assertNotNull($strip);
-            $this->assertSame(1, preg_match('/list_dungeon--off_season.*?<a href="([^"]*)"/s', $strip, $matches));
+            $this->assertTrue(preg_match('/list_dungeon--off_season.*?<a href="([^"]*)"/s', $strip, $matches) === 1);
             $this->assertSame(route('dungeon.changecontext', ['dungeon' => $retailDungeon]), html_entity_decode($matches[1]));
             $this->assertStringContainsString(sprintf('https://example.test/%s', $this->getRetailSeasonDungeons()->first()->key), $strip);
         } finally {
@@ -516,7 +518,7 @@ final class HeaderComposerTest extends PublicTestCase
             $sheet  = $this->getMobileDungeonSheetHtml($html);
             $this->assertNotNull($toggle);
             $this->assertNotNull($sheet);
-            $this->assertSame(1, preg_match('/<span class="dungeon_context_nav_label[^"]*">\s*(.*?)\s*<\/span>/s', $toggle, $matches));
+            $this->assertTrue(preg_match('/<span class="dungeon_context_nav_label[^"]*">\s*(.*?)\s*<\/span>/s', $toggle, $matches) === 1);
             $this->assertSame(e(__($dungeon->abbreviation)), $matches[1]);
             $this->assertStringContainsString($dungeon->getImageUrl(), $toggle);
             $this->assertSame(1, preg_match_all('/<a class="dungeon_sheet_row[^"]*"[^>]*aria-current="true"/', $sheet));
@@ -548,7 +550,7 @@ final class HeaderComposerTest extends PublicTestCase
             $document->loadHTML(sprintf('<?xml encoding="UTF-8"><body>%s</body>', $html), LIBXML_NOERROR);
             libxml_clear_errors();
             /** @var \DOMElement|null $toggle */
-            $toggle = (new DOMXPath($document))->query('//*[@id="dungeonContextToggle"]')->item(0);
+            $toggle = $this->firstXPathNode($document, '//*[@id="dungeonContextToggle"]');
             $this->assertNotNull($toggle);
             $this->assertFalse($toggle->hasAttribute('aria-label'));
             $this->assertSame(
@@ -658,7 +660,7 @@ final class HeaderComposerTest extends PublicTestCase
         $html = view('common.layout.header', ['showDungeonContext' => false])->render();
 
         // Assert
-        $this->assertSame(1, preg_match('/<div class="collapse navbar-collapse.*<\/nav>/s', $html, $matches));
+        $this->assertTrue(preg_match('/<div class="collapse navbar-collapse.*<\/nav>/s', $html, $matches) === 1);
         $this->assertSame($gameVersions->count(), preg_match_all('/class="game_version_segment[" ]/', $matches[0]));
     }
 
@@ -709,7 +711,7 @@ final class HeaderComposerTest extends PublicTestCase
 
         // Assert
         $this->assertNotNull($toggle);
-        $this->assertSame(1, preg_match('/<span class="dungeon_context_nav_label[^"]*">\s*(.*?)\s*<\/span>/s', $toggle, $matches));
+        $this->assertTrue(preg_match('/<span class="dungeon_context_nav_label[^"]*">\s*(.*?)\s*<\/span>/s', $toggle, $matches) === 1);
         $this->assertSame(e($expectsEnglish ? $englishAbbreviation : $germanAbbreviation), $matches[1]);
     }
 
@@ -796,9 +798,9 @@ final class HeaderComposerTest extends PublicTestCase
         $document->loadHTML(sprintf('<?xml encoding="UTF-8"><body>%s</body>', $html), LIBXML_NOERROR);
         libxml_clear_errors();
 
-        $strip = (new DOMXPath($document))->query('//nav[contains(@class, "dungeon_context_header")]')->item(0);
+        $strip = $this->firstXPathNode($document, '//nav[contains(@class, "dungeon_context_header")]');
 
-        return $strip === null ? null : $document->saveHTML($strip);
+        return $strip === null ? null : $this->saveNodeHtml($document, $strip);
     }
 
     /**
@@ -813,9 +815,26 @@ final class HeaderComposerTest extends PublicTestCase
         $document->loadHTML(sprintf('<?xml encoding="UTF-8"><body>%s</body>', $html), LIBXML_NOERROR);
         libxml_clear_errors();
 
-        $sheet = (new DOMXPath($document))->query('//*[@id="dungeon_sheet"]')->item(0);
+        $sheet = $this->firstXPathNode($document, '//*[@id="dungeon_sheet"]');
 
-        return $sheet === null ? null : $document->saveHTML($sheet);
+        return $sheet === null ? null : $this->saveNodeHtml($document, $sheet);
+    }
+
+    private function firstXPathNode(DOMDocument $document, string $expression): ?DOMNode
+    {
+        $nodes = (new DOMXPath($document))->query($expression);
+        $this->assertInstanceOf(DOMNodeList::class, $nodes);
+        $node = $nodes->item(0);
+
+        return $node instanceof DOMNode ? $node : null;
+    }
+
+    private function saveNodeHtml(DOMDocument $document, DOMNode $node): string
+    {
+        $html = $document->saveHTML($node);
+        $this->assertIsString($html);
+
+        return $html;
     }
 
     private function deleteSeason(Season $season): void

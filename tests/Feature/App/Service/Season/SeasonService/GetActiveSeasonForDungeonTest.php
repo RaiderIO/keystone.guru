@@ -132,7 +132,7 @@ final class GetActiveSeasonForDungeonTest extends PublicTestCase
     }
 
     /**
-     * @param array<int, string> $methodsToMock
+     * @param list<non-empty-string> $methodsToMock
      *
      * @return MockObject&SeasonService
      */

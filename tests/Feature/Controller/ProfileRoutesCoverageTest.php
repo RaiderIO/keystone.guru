@@ -25,7 +25,7 @@ final class ProfileRoutesCoverageTest extends PublicTestCase
 
             // Assert
             $response->assertOk();
-            $html = $response->getContent();
+            $html = $response->content();
 
             $this->assertStringContainsString(
                 sprintf('%s/', route('dungeon.dungeonroute.search.gameversion', ['gameVersion' => GameVersion::GAME_VERSION_RETAIL])),
@@ -52,7 +52,7 @@ final class ProfileRoutesCoverageTest extends PublicTestCase
             $response->assertOk();
             $this->assertMatchesRegularExpression(
                 '/<div id="dungeonroute_coverage_affixgroup" class="table-responsive-md">\s*<table id="dungeonroute_coverage_affixgroup_table"/',
-                $response->getContent(),
+                $response->content(),
             );
         } finally {
             $user->delete();

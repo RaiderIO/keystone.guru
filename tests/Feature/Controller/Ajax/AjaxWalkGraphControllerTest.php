@@ -15,6 +15,7 @@ use Database\Factories\FloorFactory;
 use Laravel\Pennant\Feature as Pennant;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Feature\Traits\CreatesWalkGraphEdgeKeys;
 use Tests\Fixtures\Traits\CreatesDungeon;
 use Tests\TestCases\PublicTestCase;
 
@@ -23,6 +24,7 @@ use Tests\TestCases\PublicTestCase;
 final class AjaxWalkGraphControllerTest extends PublicTestCase
 {
     use CreatesDungeon;
+    use CreatesWalkGraphEdgeKeys;
 
     private const int UI_MAP_ID = 9_990_502;
 
@@ -73,8 +75,8 @@ final class AjaxWalkGraphControllerTest extends PublicTestCase
             'ui_map_id' => self::UI_MAP_ID,
             'run_count' => 20,
             'edges'     => WalkGrid::encodeEdgeCounts([
-                WalkGrid::edgeKey(10, 10, 11, 10) => 3,
-                WalkGrid::edgeKey(11, 10, 12, 10) => 3,
+                $this->edgeKey(10, 10, 11, 10) => 3,
+                $this->edgeKey(11, 10, 12, 10) => 3,
             ]),
         ]);
 
@@ -189,8 +191,8 @@ final class AjaxWalkGraphControllerTest extends PublicTestCase
             'ui_map_id' => self::UI_MAP_ID,
             'run_count' => 20,
             'edges'     => WalkGrid::encodeEdgeCounts([
-                WalkGrid::edgeKey(10, 10, 11, 10) => 3,
-                WalkGrid::edgeKey(11, 10, 12, 10) => 3,
+                $this->edgeKey(10, 10, 11, 10) => 3,
+                $this->edgeKey(11, 10, 12, 10) => 3,
             ]),
         ]);
 
@@ -389,7 +391,7 @@ final class AjaxWalkGraphControllerTest extends PublicTestCase
             'ingame_max_y' => 300,
         ]);
 
-        $facadeFloor = FloorFactory::new()->create([
+        $facadeFloor = FloorFactory::new()->createOne([
             'dungeon_id'   => $dungeon->id,
             'index'        => 99,
             'name'         => 'Test Facade Floor',
@@ -422,8 +424,8 @@ final class AjaxWalkGraphControllerTest extends PublicTestCase
             'ui_map_id' => self::UI_MAP_ID,
             'run_count' => 20,
             'edges'     => WalkGrid::encodeEdgeCounts([
-                WalkGrid::edgeKey(10, 10, 11, 10) => 3,
-                WalkGrid::edgeKey(11, 10, 12, 10) => 3,
+                $this->edgeKey(10, 10, 11, 10) => 3,
+                $this->edgeKey(11, 10, 12, 10) => 3,
             ]),
         ]);
     }

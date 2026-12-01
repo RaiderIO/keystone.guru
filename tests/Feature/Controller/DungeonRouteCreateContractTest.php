@@ -679,6 +679,7 @@ final class DungeonRouteCreateContractTest extends PublicTestCase
     {
         $fixture = $this->decodeFixture($fixtureName);
 
+        /** @var array<string, mixed> $fields */
         $fields = [];
         foreach ($fixture['fields'] as $field) {
             $name  = (string)$field['name'];
@@ -704,11 +705,7 @@ final class DungeonRouteCreateContractTest extends PublicTestCase
     {
         $fixture = $this->decodeFixture($fixtureName);
 
-        return collect($fixture['fields'])
-            ->pluck('name')
-            ->unique()
-            ->values()
-            ->all();
+        return array_values(array_unique(array_column($fixture['fields'], 'name')));
     }
 
     /**
@@ -718,11 +715,13 @@ final class DungeonRouteCreateContractTest extends PublicTestCase
      */
     private function decodeFixture(string $fixtureName): array
     {
-        $path = sprintf(self::FIXTURE_PATH, $fixtureName);
+        $path     = sprintf(self::FIXTURE_PATH, $fixtureName);
+        $contents = file_get_contents($path);
+        $this->assertIsString($contents);
 
         /** @var array{description: string, endpoint: string, gameVersion: string, auth: bool, fields: list<array{name: string, value: string}>} $decoded */
         $decoded = json_decode(
-            file_get_contents($path),
+            $contents,
             true,
             flags: JSON_THROW_ON_ERROR,
         );
@@ -808,7 +807,7 @@ final class DungeonRouteCreateContractTest extends PublicTestCase
             ->get()
             ->reject(static fn(AffixGroup $affixGroup): bool => $affixGroup->hasAffix(Affix::AFFIX_TEEMING))
             ->take($count)
-            ->pluck('id')
+            ->map(static fn(AffixGroup $affixGroup): int => $affixGroup->id)
             ->values()
             ->all();
 
@@ -816,7 +815,7 @@ final class DungeonRouteCreateContractTest extends PublicTestCase
             throw new RuntimeException(sprintf('Season #%d does not have %d non-Teeming affix groups.', $season->id, $count));
         }
 
-        return $ids;
+        return array_values($ids);
     }
 
     /**

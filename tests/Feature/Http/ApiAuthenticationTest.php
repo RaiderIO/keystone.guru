@@ -176,8 +176,8 @@ final class ApiAuthenticationTest extends PublicTestCase
         $response = $this->getJson(route('api.v1.route.index'), $this->bearer($token));
 
         // Assert
-        $this->assertNotSame(StatusCode::FORBIDDEN, $response->getStatusCode(), $response->getContent());
-        $this->assertNotSame(StatusCode::UNAUTHORIZED, $response->getStatusCode(), $response->getContent());
+        $this->assertNotSame(StatusCode::FORBIDDEN, $response->getStatusCode(), $response->content());
+        $this->assertNotSame(StatusCode::UNAUTHORIZED, $response->getStatusCode(), $response->content());
     }
 
     #[Test]

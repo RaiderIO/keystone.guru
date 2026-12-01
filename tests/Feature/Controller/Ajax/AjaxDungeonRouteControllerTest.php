@@ -594,7 +594,7 @@ final class AjaxDungeonRouteControllerTest extends AjaxPublicTestCase
             // Assert
             $response->assertBadRequest();
             $response->assertJson(['message' => __('controller.apidungeonroute.mdt_generate_failed')]);
-            $this->assertStringNotContainsString('secret_column', $response->getContent());
+            $this->assertStringNotContainsString('secret_column', $response->content());
             $logSpy->shouldHaveReceived('error', [
                 Mockery::on(static fn(string $message): bool => str_contains($message, $exceptionMessage)),
                 Mockery::any(),

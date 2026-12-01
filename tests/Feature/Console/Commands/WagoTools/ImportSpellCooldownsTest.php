@@ -576,7 +576,7 @@ final class ImportSpellCooldownsTest extends PublicTestCase
 
         $this->assertCount(count($blizzardSpecializationIds), $ids, 'The seed lacks a specialization the fixture needs');
 
-        return $ids;
+        return array_values($ids);
     }
 
     /**
@@ -584,12 +584,12 @@ final class ImportSpellCooldownsTest extends PublicTestCase
      */
     private function getStoredSpecializationIds(int $spellId): array
     {
-        return SpellSpecialization::query()
+        return array_values(SpellSpecialization::query()
             ->where('spell_id', $spellId)
             ->orderBy('character_class_specialization_id')
             ->pluck('character_class_specialization_id')
             ->map(static fn($id) => (int)$id)
-            ->all();
+            ->all());
     }
 
     /**

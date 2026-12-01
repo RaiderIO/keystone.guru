@@ -99,7 +99,7 @@ final class DungeonStartNavigationServiceTest extends PublicTestCase
     {
         // Arrange
         $continent      = $this->createDungeonInGameVersion(GameVersion::GAME_VERSION_FOREVER);
-        $continentFloor = FloorFactory::new()->create([
+        $continentFloor = FloorFactory::new()->createOne([
             'dungeon_id' => $continent->id,
             'index'      => 2,
             'name'       => 'Test Zone',

@@ -272,7 +272,7 @@ final class KillZonePathServiceTransportTest extends PublicTestCase
      */
     private function createOtherFloor(array $attributes = []): Floor
     {
-        return FloorFactory::new()->create(array_merge([
+        return FloorFactory::new()->createOne(array_merge([
             'dungeon_id'   => $this->floor->dungeon_id,
             'index'        => 2,
             'name'         => 'Test Floor 2',

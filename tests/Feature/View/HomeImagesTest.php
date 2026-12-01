@@ -22,7 +22,7 @@ final class HomeImagesTest extends PublicTestCase
 
         // Assert
         $response->assertOk();
-        $content = $response->getContent();
+        $content = $response->content();
         foreach (['home/featured/', 'flags/', 'gameversions/', 'logo/logo', 'dungeons/'] as $imageFolder) {
             $this->assertDoesNotMatchRegularExpression(
                 sprintf('#<img[^>]+src="[^"]*/images/%s[^"]*\.(png|jpg)"#', preg_quote($imageFolder, '#')),
@@ -45,7 +45,7 @@ final class HomeImagesTest extends PublicTestCase
         $response->assertOk();
         $this->assertSame(
             3,
-            preg_match_all('#<img[^>]+/images/home/featured/[^>]+loading="lazy"#s', $response->getContent()),
+            preg_match_all('#<img[^>]+/images/home/featured/[^>]+loading="lazy"#s', $response->content()),
         );
     }
 
@@ -60,7 +60,7 @@ final class HomeImagesTest extends PublicTestCase
 
         // Assert
         $response->assertOk();
-        $this->assertMatchesRegularExpression('#<img src="[^"]*/images/logo/logo_and_text\.webp"#', $response->getContent());
-        $this->assertDoesNotMatchRegularExpression('#<img src="[^"]*/images/logo/logo_and_text\.webp"[^>]*loading="lazy"#', $response->getContent());
+        $this->assertMatchesRegularExpression('#<img src="[^"]*/images/logo/logo_and_text\.webp"#', $response->content());
+        $this->assertDoesNotMatchRegularExpression('#<img src="[^"]*/images/logo/logo_and_text\.webp"[^>]*loading="lazy"#', $response->content());
     }
 }

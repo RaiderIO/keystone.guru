@@ -615,7 +615,7 @@ final class ProcessCombatLogSegmentsTest extends PublicTestCase
 
         // Assert
         $this->assertSame('logs.raiderio.net', end($loggedArguments));
-        $this->assertStringNotContainsString('X-Amz-Signature', json_encode($loggedArguments));
+        $this->assertStringNotContainsString('X-Amz-Signature', json_encode($loggedArguments, JSON_THROW_ON_ERROR));
     }
 
     /**

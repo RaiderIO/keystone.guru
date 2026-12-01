@@ -29,7 +29,7 @@ final class GameVersionHeaderTest extends PublicTestCase
 
             // Assert
             $response->assertOk();
-            $row = $this->gameVersionRow($response->getContent());
+            $row = $this->gameVersionRow($response->content());
 
             $this->assertSame(1, substr_count($row, 'aria-current="true"'));
             $this->assertMatchesRegularExpression(
@@ -52,7 +52,7 @@ final class GameVersionHeaderTest extends PublicTestCase
 
         // Assert
         $response->assertOk();
-        $row = $this->gameVersionRow($response->getContent());
+        $row = $this->gameVersionRow($response->content());
 
         $activeGameVersions = GameVersion::active()->get();
         $this->assertNotEmpty($activeGameVersions);

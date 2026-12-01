@@ -148,7 +148,7 @@ final class AjaxPathControllerTest extends DungeonRouteTestBase
         /** @var Floor $randomFloor */
         $randomFloor = $this->dungeonRoute->dungeon->floors()->where('facade', false)->get()->random();
         $vertices    = array_fill(0, 3000, ['lat' => -123.45, 'lng' => 123.45]);
-        $polyline    = array_merge(PolylineFixtures::createPolyline($randomFloor), ['vertices_json' => json_encode($vertices)]);
+        $polyline    = array_merge(PolylineFixtures::createPolyline($randomFloor), ['vertices_json' => json_encode($vertices, JSON_THROW_ON_ERROR)]);
         $this->assertGreaterThan(Polyline::VERTICES_JSON_MAX_LENGTH, strlen($polyline['vertices_json']));
 
         // Act

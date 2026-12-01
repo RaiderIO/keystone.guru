@@ -18,6 +18,7 @@ use Illuminate\Support\Sleep;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Feature\Traits\CreatesWalkGraphEdgeKeys;
 use Tests\Fixtures\Traits\CreatesDungeon;
 use Tests\TestCases\PublicTestCase;
 
@@ -25,6 +26,7 @@ use Tests\TestCases\PublicTestCase;
 final class ImportWalkGraphsTest extends PublicTestCase
 {
     use CreatesDungeon;
+    use CreatesWalkGraphEdgeKeys;
 
     private const string BASE_URL = 'https://walk-graph-export.test';
 
@@ -386,7 +388,7 @@ final class ImportWalkGraphsTest extends PublicTestCase
         /** @var Floor $floor */
         $floor = $dungeon->floors()->firstOrFail();
         $floor->update(['ui_map_id' => self::UI_MAP_ID]);
-        $edgeCounts = [WalkGrid::edgeKey(0, 0, 1, 0) => 30, WalkGrid::edgeKey(1, 0, 2, 0) => 12];
+        $edgeCounts = [$this->edgeKey(0, 0, 1, 0) => 30, $this->edgeKey(1, 0, 2, 0) => 12];
         WalkGraph::factory()->create([
             'ui_map_id'                    => self::UI_MAP_ID,
             'cell_size'                    => 3.0,
@@ -510,8 +512,8 @@ final class ImportWalkGraphsTest extends PublicTestCase
     private function encodedEdges(int $uiMapId): string
     {
         return base64_encode(WalkGrid::encodeEdgeCounts([
-            WalkGrid::edgeKey(0, 0, 1, 0) => 30,
-            WalkGrid::edgeKey(1, 0, 2, 0) => $uiMapId - self::UI_MAP_ID + 12,
+            $this->edgeKey(0, 0, 1, 0) => 30,
+            $this->edgeKey(1, 0, 2, 0) => $uiMapId - self::UI_MAP_ID + 12,
         ]));
     }
 }

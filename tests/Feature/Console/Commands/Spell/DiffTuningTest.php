@@ -347,7 +347,7 @@ final class DiffTuningTest extends PublicTestCase
     private function writeSpellsFile(string $name, array $spells): string
     {
         $path = storage_path(sprintf('app/spell_tuning_difftuning_%s_%s.json', $name, uniqid()));
-        File::put($path, json_encode($spells));
+        File::put($path, json_encode($spells, JSON_THROW_ON_ERROR));
 
         return $path;
     }

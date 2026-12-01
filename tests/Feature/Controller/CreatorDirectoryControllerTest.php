@@ -567,7 +567,7 @@ final class CreatorDirectoryControllerTest extends PublicTestCase
                 '#<a href="%s"\s+class="creator_card_name stretched-link[^"]*">(.*?)</a>#s',
                 preg_quote(route('profile.view', ['user' => $creator]), '#'),
             );
-            $this->assertSame(1, preg_match($profileLinkPattern, $response->getContent(), $profileLink));
+            $this->assertSame(1, preg_match($profileLinkPattern, $response->content(), $profileLink));
             $this->assertSame($creator->name, trim($profileLink[1]));
             $response->assertSeeInOrder([
                 sprintf('href="%s"', 'https://twitch.tv/someone'),
@@ -608,7 +608,7 @@ final class CreatorDirectoryControllerTest extends PublicTestCase
             // Assert
             $response->assertOk();
             $this->assertEqualsCanonicalizing([$creator->id, $linkedCreator->id], $this->creatorIdsFrom($response)->all());
-            $this->assertSame(1, substr_count($response->getContent(), 'creator_card_socials'));
+            $this->assertSame(1, substr_count($response->content(), 'creator_card_socials'));
         } finally {
             Feature::for($viewer)->forget(CreatorProfiles::class);
             $socialLink->delete();

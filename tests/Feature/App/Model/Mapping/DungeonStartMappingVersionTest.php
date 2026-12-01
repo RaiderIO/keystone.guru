@@ -113,7 +113,7 @@ final class DungeonStartMappingVersionTest extends PublicTestCase
             $result     = $dungeonStarts->firstWhere('id', $dungeonStart->id);
             $serialized = $result->toArray();
             $this->assertArrayHasKey('raid', $serialized);
-            $this->assertSame($expectedRaid, $serialized['raid']);
+            $this->assertSame($expectedRaid, $serialized['raid'] ?? null);
         } finally {
             $dungeonStart->delete();
         }
@@ -166,8 +166,8 @@ final class DungeonStartMappingVersionTest extends PublicTestCase
             $serialized = $result->toArray();
             $this->assertArrayHasKey('min_suggested_level', $serialized);
             $this->assertArrayHasKey('max_suggested_level', $serialized);
-            $this->assertSame($expectedMinLevel, $serialized['min_suggested_level']);
-            $this->assertSame($expectedMaxLevel, $serialized['max_suggested_level']);
+            $this->assertSame($expectedMinLevel, $serialized['min_suggested_level'] ?? null);
+            $this->assertSame($expectedMaxLevel, $serialized['max_suggested_level'] ?? null);
         } finally {
             $dungeonStart->delete();
         }
@@ -215,7 +215,7 @@ final class DungeonStartMappingVersionTest extends PublicTestCase
             $result = $dungeonStarts->firstWhere('id', $dungeonStart->id);
             $this->assertNotNull($result, 'A start into an inactive dungeon still marks where that dungeon is.');
             $this->assertSame($targetDungeon->id, $result->target_dungeon_id);
-            $this->assertSame(13, $result->toArray()['min_suggested_level']);
+            $this->assertSame(13, $result->toArray()['min_suggested_level'] ?? null);
         } finally {
             $dungeonStart->delete();
             Dungeon::query()->whereKey($targetDungeon->id)->update(['active' => $originalActive]);

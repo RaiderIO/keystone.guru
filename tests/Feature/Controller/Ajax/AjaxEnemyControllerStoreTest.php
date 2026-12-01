@@ -153,7 +153,7 @@ final class AjaxEnemyControllerStoreTest extends AjaxPublicTestCase
             // Act
             $response = $this->putJson(
                 sprintf('/ajax/admin/mappingVersion/%d/enemy/%d', $enemy->mapping_version_id, $enemy->id),
-                $this->getStorePayload($enemy, max(DungeonDifficulty::values()) + 1),
+                $this->getStorePayload($enemy, max(0, ...DungeonDifficulty::values()) + 1),
             );
 
             // Assert

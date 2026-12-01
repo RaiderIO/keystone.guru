@@ -50,7 +50,7 @@ final class OutputCombatLogRouteJsonTest extends PublicTestCase
     protected function tearDown(): void
     {
         try {
-            foreach (glob(sprintf('%s/*', $this->workingDir)) as $file) {
+            foreach (glob(sprintf('%s/*', $this->workingDir)) ?: [] as $file) {
                 unlink($file);
             }
             rmdir($this->workingDir);
@@ -198,9 +198,11 @@ final class OutputCombatLogRouteJsonTest extends PublicTestCase
     private function readRequestBody(string $filePath): array
     {
         $this->assertFileExists($filePath);
+        $contents = file_get_contents($filePath);
+        $this->assertIsString($contents);
 
         /** @var array<string, mixed> $requestBody */
-        $requestBody = json_decode(file_get_contents($filePath), true);
+        $requestBody = json_decode($contents, true);
 
         return $requestBody;
     }

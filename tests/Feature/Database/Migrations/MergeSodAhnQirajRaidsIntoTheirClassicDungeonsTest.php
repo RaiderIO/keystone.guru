@@ -13,6 +13,7 @@ use Database\Factories\FloorFactory;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use stdClass;
 use Tests\TestCases\PublicTestCase;
 
 /**
@@ -261,13 +262,13 @@ final class MergeSodAhnQirajRaidsIntoTheirClassicDungeonsTest extends PublicTest
         $migration->up();
     }
 
-    private function getTargetDungeon(): object
+    private function getTargetDungeon(): stdClass
     {
         return DB::table('dungeons')->where('key', self::TARGET_KEY)->first()
             ?? $this->fail(sprintf('The seeded database must hold %s.', self::TARGET_KEY));
     }
 
-    private function getTargetFloor(object $target): Floor
+    private function getTargetFloor(stdClass $target): Floor
     {
         return Floor::query()->where('dungeon_id', $target->id)->where('index', 1)->firstOrFail();
     }
@@ -292,7 +293,7 @@ final class MergeSodAhnQirajRaidsIntoTheirClassicDungeonsTest extends PublicTest
 
     private function createSourceFloor(int $sourceDungeonId, int $index): Floor
     {
-        return FloorFactory::new()->create([
+        return FloorFactory::new()->createOne([
             'dungeon_id' => $sourceDungeonId,
             'index'      => $index,
             'name'       => 'dungeons.classic.ruins_of_ahnqiraj_sod.floors.ruins_of_ahnqiraj',
