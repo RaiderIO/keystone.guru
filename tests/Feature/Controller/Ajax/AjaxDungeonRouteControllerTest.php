@@ -843,6 +843,38 @@ final class AjaxDungeonRouteControllerTest extends AjaxPublicTestCase
         }
     }
 
+    /**
+     * A visitor's rating is not an edit of the route, so it must not look like one to whatever reads
+     * updated_at as the route's last change.
+     */
+    #[Test]
+    public function rate_givenRouteUserMayView_updatesRatingWithoutMovingUpdatedAt(): void
+    {
+        // Arrange
+        $rater        = $this->createUserWithUserRole();
+        $dungeonRoute = $this->createRouteOwnedByAnotherUser(PublishedState::WORLD);
+        $updatedAt    = now()->subDays(2)->startOfSecond();
+        DungeonRoute::query()->whereKey($dungeonRoute->id)->toBase()->update(['updated_at' => $updatedAt->toDateTimeString()]);
+
+        try {
+            $this->actingAs($rater);
+
+            // Act
+            $response = $this->post(sprintf('/ajax/%s/rate', $dungeonRoute->public_key), ['rating' => 8]);
+
+            // Assert
+            $response->assertOk();
+            $dungeonRoute->refresh();
+            $this->assertEquals(8, $dungeonRoute->rating);
+            $this->assertSame(1, $dungeonRoute->rating_count);
+            $this->assertSame($updatedAt->toDateTimeString(), $dungeonRoute->updated_at->toDateTimeString());
+        } finally {
+            DungeonRouteRating::query()->where('dungeon_route_id', $dungeonRoute->id)->delete();
+            $dungeonRoute->delete();
+            $rater->delete();
+        }
+    }
+
     #[Test]
     public function rate_givenOwnRoute_returnsForbidden(): void
     {

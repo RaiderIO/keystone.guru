@@ -868,10 +868,18 @@ class DungeonRoute extends Model implements TracksPageViewInterface
         $avg   = round((float)($this->ratings()->avg('rating') ?? 0), 2);
         $count = $this->ratings()->count();
 
-        $this->update([
-            'rating'       => $avg,
-            'rating_count' => $count,
-        ]);
+        // A rating is not an edit of the route, and route-change notifications read updated_at as one
+        $usesTimestamps   = $this->timestamps;
+        $this->timestamps = false;
+
+        try {
+            $this->update([
+                'rating'       => $avg,
+                'rating_count' => $count,
+            ]);
+        } finally {
+            $this->timestamps = $usesTimestamps;
+        }
 
         return $avg;
     }
