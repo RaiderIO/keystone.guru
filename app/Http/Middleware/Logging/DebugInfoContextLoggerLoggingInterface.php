@@ -2,9 +2,15 @@
 
 namespace App\Http\Middleware\Logging;
 
-interface DebugInfoContextLoggerLoggingInterface
-{
-    public function handleStart(string $url, string $method): void;
+use App\Logging\Attributes\LogEvent;
+use App\Logging\EventStructuredLoggingInterface;
 
-    public function handleEnd(): void;
+/**
+ * @method void handleStart(string $url, string $method)
+ * @method void handleEnd()
+ */
+#[LogEvent('handleStart')]
+#[LogEvent('handleEnd')]
+interface DebugInfoContextLoggerLoggingInterface extends EventStructuredLoggingInterface
+{
 }

@@ -43,13 +43,13 @@ class UrlThreatService implements UrlThreatServiceInterface
                 ->accept('application/dns-json')
                 ->get(self::DNS_QUERY_URL, ['name' => $host, 'type' => 'A']);
         } catch (ConnectionException $exception) {
-            $this->log->isThreatRequestFailed($url, $exception->getMessage());
+            $this->log->isThreatRequestFailed(url: $url, message: $exception->getMessage());
 
             return false;
         }
 
         if (!$response->successful()) {
-            $this->log->isThreatInvalidResponse($url, $response->status());
+            $this->log->isThreatInvalidResponse(url: $url, status: $response->status());
 
             return false;
         }
@@ -59,7 +59,7 @@ class UrlThreatService implements UrlThreatServiceInterface
 
         foreach ($answers as $answer) {
             if (($answer['type'] ?? null) === self::DNS_TYPE_A && ($answer['data'] ?? null) === self::BLOCKED_ADDRESS) {
-                $this->log->isThreatFound($url, $host);
+                $this->log->isThreatFound(url: $url, host: $host);
 
                 return true;
             }

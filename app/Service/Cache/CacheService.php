@@ -137,7 +137,7 @@ class CacheService implements CacheServiceInterface
                             $result = $value;
                         }
                     } catch (InvalidArgumentException|RedisException $e) {
-                        $this->log->rememberFailedToSetCache($key, $e);
+                        $this->log->rememberFailedToSetCache(key: $key, e: $e);
 
                         $result = $value;
                     }
@@ -146,7 +146,7 @@ class CacheService implements CacheServiceInterface
                 }
             }
         } catch (LockTimeoutException $e) {
-            $this->log->rememberFailedToAcquireLock($key, $e);
+            $this->log->rememberFailedToAcquireLock(key: $key, e: $e);
         } finally {
             //            $lock->release();
         }
@@ -211,7 +211,7 @@ class CacheService implements CacheServiceInterface
         try {
             return Cache::get($key);
         } catch (RedisException $e) {
-            $this->log->getFailedRedisConnection($key, $e);
+            $this->log->getFailedRedisConnection(key: $key, e: $e);
 
             return null;
         }
@@ -351,13 +351,13 @@ class CacheService implements CacheServiceInterface
             : [];
 
         try {
-            $this->log->deleteKeysByPatternStart($redis->getName(), $idleTimeSeconds);
+            $this->log->deleteKeysByPatternStart(connection: $redis->getName(), seconds: $idleTimeSeconds);
 
             do {
                 $result = $this->redisService->rawCommand($redis, 'SCAN', (string)$nextKey, ...$scanArgs);
 
                 if ($result === false) {
-                    $this->log->deleteKeysByPatternScanFailed($nextKey);
+                    $this->log->deleteKeysByPatternScanFailed(nextKey: $nextKey);
                     break;
                 }
 
@@ -391,7 +391,7 @@ class CacheService implements CacheServiceInterface
                     $deletedKeysCount += (int)$nrOfDeletedKeys;
 
                     if ((int)$nrOfDeletedKeys !== count($toDelete)) {
-                        $this->log->deleteKeysByPatternFailedToDeleteAllKeys((int)$nrOfDeletedKeys, count($toDelete));
+                        $this->log->deleteKeysByPatternFailedToDeleteAllKeys(amount: (int)$nrOfDeletedKeys, total: count($toDelete));
                     }
                 }
 
@@ -399,7 +399,7 @@ class CacheService implements CacheServiceInterface
 
                 if ($i % 1000 === 0) {
                     $deletedKeysCountTotal += $deletedKeysCount;
-                    $this->log->deleteKeysByPatternProgress($i, $deletedKeysCount);
+                    $this->log->deleteKeysByPatternProgress(index: $i, deletedKeysCount: $deletedKeysCount);
                     $deletedKeysCount = 0;
                 }
             } while ($nextKey > 0);
@@ -407,7 +407,7 @@ class CacheService implements CacheServiceInterface
             // Final progress update
             $deletedKeysCountTotal += $deletedKeysCount;
         } finally {
-            $this->log->deleteKeysByPatternEnd($deletedKeysCountTotal);
+            $this->log->deleteKeysByPatternEnd(deletedKeysCount: $deletedKeysCountTotal);
         }
 
         return $deletedKeysCountTotal;

@@ -2,32 +2,8 @@
 
 namespace App\Service\Notification\Logging;
 
-use App\Logging\StructuredLogging;
+use App\Logging\EventStructuredLogging;
 
-class NotificationServiceLogging extends StructuredLogging implements NotificationServiceLoggingInterface
+class NotificationServiceLogging extends EventStructuredLogging implements NotificationServiceLoggingInterface
 {
-    public function createMessageDeduplicated(string $dedupeKey, int $notificationMessageId): void
-    {
-        $this->debug(__METHOD__, get_defined_vars());
-    }
-
-    public function deliverDispatchedToQueue(int $notificationMessageId, int $userCount): void
-    {
-        $this->info(__METHOD__, get_defined_vars());
-    }
-
-    public function deliverInline(int $notificationMessageId, int $userCount): void
-    {
-        $this->debug(__METHOD__, get_defined_vars());
-    }
-
-    public function markReadNotVisible(int $notificationMessageId, int $userId): void
-    {
-        $this->warning(__METHOD__, get_defined_vars());
-    }
-
-    public function retract(int $notificationMessageId, int $deliveryCount): void
-    {
-        $this->info(__METHOD__, get_defined_vars());
-    }
 }

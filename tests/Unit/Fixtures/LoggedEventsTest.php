@@ -37,6 +37,27 @@ class LoggedEventsTest extends PublicTestCase
      * @throws Exception
      */
     #[Test]
+    public function count_givenRepeatedAndAbsentEvents_returnsHowOftenEachWasLogged(): void
+    {
+        // Arrange
+        $log          = $this->createMock(TestableEventLoggingInterface::class);
+        $loggedEvents = LoggingFixtures::recordEvents($log);
+
+        // Act
+        $log->somethingWarned(itemId: 1);
+        $log->somethingBroke(itemId: 2, exceptionClass: 'RuntimeException');
+        $log->somethingWarned(itemId: 3);
+
+        // Assert
+        $this->assertSame(2, $loggedEvents->count('somethingWarned'));
+        $this->assertSame(1, $loggedEvents->count('somethingBroke'));
+        $this->assertSame(0, $loggedEvents->count('somethingInformed'));
+    }
+
+    /**
+     * @throws Exception
+     */
+    #[Test]
     public function context_givenRepeatedEvent_returnsTheNamedArgumentsOfTheRequestedOccurrence(): void
     {
         // Arrange

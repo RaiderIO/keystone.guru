@@ -2,22 +2,8 @@
 
 namespace App\Service\UrlThreat\Logging;
 
-use App\Logging\StructuredLogging;
+use App\Logging\EventStructuredLogging;
 
-class UrlThreatServiceLogging extends StructuredLogging implements UrlThreatServiceLoggingInterface
+class UrlThreatServiceLogging extends EventStructuredLogging implements UrlThreatServiceLoggingInterface
 {
-    public function isThreatRequestFailed(string $url, string $message): void
-    {
-        $this->warning(__METHOD__, get_defined_vars());
-    }
-
-    public function isThreatInvalidResponse(string $url, int $status): void
-    {
-        $this->warning(__METHOD__, get_defined_vars());
-    }
-
-    public function isThreatFound(string $url, string $host): void
-    {
-        $this->info(__METHOD__, get_defined_vars());
-    }
 }

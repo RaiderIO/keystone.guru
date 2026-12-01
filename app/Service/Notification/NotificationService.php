@@ -241,14 +241,14 @@ class NotificationService implements NotificationServiceInterface
 
         // An expired notification is not in the feed, so there is nothing of it to mark
         if ($notificationMessage->isExpired()) {
-            $this->log->markReadNotVisible($notificationMessageId, $user->id);
+            $this->log->markReadNotVisible(notificationMessageId: $notificationMessageId, userId: $user->id);
 
             return false;
         }
 
         if ($notificationMessage->isGlobal()) {
             if (!$this->isGlobalVisibleTo($user, $notificationMessage)) {
-                $this->log->markReadNotVisible($notificationMessageId, $user->id);
+                $this->log->markReadNotVisible(notificationMessageId: $notificationMessageId, userId: $user->id);
 
                 return false;
             }
@@ -258,7 +258,7 @@ class NotificationService implements NotificationServiceInterface
             // No delivery row means this notification was never addressed to this user, so there is
             // nothing of theirs to mark - that is how somebody else's notification gets rejected
             if (!$this->userNotificationRepository->existsForUserAndMessage($user->id, $notificationMessage->id)) {
-                $this->log->markReadNotVisible($notificationMessageId, $user->id);
+                $this->log->markReadNotVisible(notificationMessageId: $notificationMessageId, userId: $user->id);
 
                 return false;
             }
@@ -308,7 +308,7 @@ class NotificationService implements NotificationServiceInterface
 
         $this->forgetUnreadCounts($userIds);
 
-        $this->log->retract($notificationMessageId, count($userIds));
+        $this->log->retract(notificationMessageId: $notificationMessageId, deliveryCount: count($userIds));
     }
 
     /**
@@ -326,7 +326,7 @@ class NotificationService implements NotificationServiceInterface
         );
 
         if (!$notificationMessage->wasRecentlyCreated) {
-            $this->log->createMessageDeduplicated($dedupeKey, $notificationMessage->id);
+            $this->log->createMessageDeduplicated(dedupeKey: $dedupeKey, notificationMessageId: $notificationMessage->id);
         }
 
         return $notificationMessage;
@@ -339,12 +339,12 @@ class NotificationService implements NotificationServiceInterface
         if ($userCount > self::INLINE_DELIVERY_THRESHOLD) {
             FanOutNotification::dispatch($notificationMessage->id, $target);
 
-            $this->log->deliverDispatchedToQueue($notificationMessage->id, $userCount);
+            $this->log->deliverDispatchedToQueue(notificationMessageId: $notificationMessage->id, userCount: $userCount);
 
             return;
         }
 
-        $this->log->deliverInline($notificationMessage->id, $userCount);
+        $this->log->deliverInline(notificationMessageId: $notificationMessage->id, userCount: $userCount);
 
         $this->deliverToUserIds(
             $notificationMessage,

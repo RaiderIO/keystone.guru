@@ -31,6 +31,11 @@ final class LoggedEvents
         return array_column($this->events, 'name');
     }
 
+    public function count(string $event): int
+    {
+        return count(array_keys($this->names(), $event, true));
+    }
+
     /**
      * @return array<int|string, mixed> The named arguments of the nth (zero-based) occurrence of the event
      */

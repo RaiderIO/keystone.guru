@@ -52,7 +52,7 @@ class ApiAuthentication
         $user = Auth::guard('api')->user();
 
         if ($user === null) {
-            $this->log->handleAuthenticationFailed('bearer_rejected');
+            $this->log->handleAuthenticationFailed(result: 'bearer_rejected');
 
             return $this->unauthorized();
         }
@@ -74,7 +74,7 @@ class ApiAuthentication
             // that ever walks the API, and the group middleware runs before the route-level throttles,
             // so logging it would hand anyone an unthrottled way to flood the warning log.
             if ($result !== BasicAuthenticationResult::MissingHeader) {
-                $this->log->handleAuthenticationFailed($result->value);
+                $this->log->handleAuthenticationFailed(result: $result->value);
             }
 
             return $this->unauthorized();
@@ -84,7 +84,7 @@ class ApiAuthentication
         // every request of a high-volume integration
         $userId = (int)Auth::id();
         if (Cache::add(sprintf(self::CACHE_KEY_BASIC_AUTH_LOGGED, $userId, now()->toDateString()), true, CarbonInterval::day())) {
-            $this->log->handleBasicAuthenticationDeprecated($userId);
+            $this->log->handleBasicAuthenticationDeprecated(userId: $userId);
         }
 
         $response = $next($request);

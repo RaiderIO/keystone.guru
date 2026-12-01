@@ -2,17 +2,8 @@
 
 namespace App\Http\Middleware\Api\Logging;
 
-use App\Logging\StructuredLogging;
+use App\Logging\EventStructuredLogging;
 
-class ApiAuthenticationLogging extends StructuredLogging implements ApiAuthenticationLoggingInterface
+class ApiAuthenticationLogging extends EventStructuredLogging implements ApiAuthenticationLoggingInterface
 {
-    public function handleAuthenticationFailed(string $result): void
-    {
-        $this->warning(__METHOD__, get_defined_vars());
-    }
-
-    public function handleBasicAuthenticationDeprecated(int $userId): void
-    {
-        $this->info(__METHOD__, get_defined_vars());
-    }
 }

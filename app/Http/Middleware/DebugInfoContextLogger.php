@@ -28,7 +28,7 @@ class DebugInfoContextLogger
         Log::withContext($context);
 
         try {
-            $this->log->handleStart($request->url(), $request->method());
+            $this->log->handleStart(url: $request->url(), method: $request->method());
 
             /** @var Response $response */
             $response = $next($request);

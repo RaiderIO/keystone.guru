@@ -9,6 +9,7 @@ use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Fixtures\LoggingFixtures;
 use Tests\TestCases\PublicTestCase;
 
 #[Group('UrlThreat')]
@@ -112,14 +113,16 @@ final class UrlThreatServiceTest extends PublicTestCase
         Http::fake([
             self::DNS_QUERY_URL => Http::response('', 503),
         ]);
-        $log = $this->createMock(UrlThreatServiceLoggingInterface::class);
-        $log->expects($this->once())->method('isThreatInvalidResponse')->with('https://example.com', 503);
+        $log          = $this->createMock(UrlThreatServiceLoggingInterface::class);
+        $loggedEvents = LoggingFixtures::recordEvents($log);
 
         // Act
         $result = new UrlThreatService($log)->isThreat('https://example.com');
 
         // Assert
         $this->assertFalse($result);
+        $this->assertSame(['isThreatInvalidResponse'], $loggedEvents->names());
+        $this->assertSame(['url' => 'https://example.com', 'status' => 503], $loggedEvents->context('isThreatInvalidResponse'));
     }
 
     #[Test]
@@ -128,14 +131,16 @@ final class UrlThreatServiceTest extends PublicTestCase
         // Arrange
         config(['services.url_threat_check.enabled' => true]);
         Http::fake(static fn() => throw new ConnectionException('Connection timed out'));
-        $log = $this->createMock(UrlThreatServiceLoggingInterface::class);
-        $log->expects($this->once())->method('isThreatRequestFailed')->with('https://example.com', 'Connection timed out');
+        $log          = $this->createMock(UrlThreatServiceLoggingInterface::class);
+        $loggedEvents = LoggingFixtures::recordEvents($log);
 
         // Act
         $result = new UrlThreatService($log)->isThreat('https://example.com');
 
         // Assert
         $this->assertFalse($result);
+        $this->assertSame(['isThreatRequestFailed'], $loggedEvents->names());
+        $this->assertSame(['url' => 'https://example.com', 'message' => 'Connection timed out'], $loggedEvents->context('isThreatRequestFailed'));
     }
 
     private function createService(): UrlThreatService

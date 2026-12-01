@@ -52,23 +52,7 @@ final class AffixGroupEaseTierServiceTest extends PublicTestCase
             // This is the active affix - trust me bro
             ->willReturn(AffixGroup::findOrFail($affixGroupId));
 
-        // Happen to have 4 tiers active now
-        $log->expects($this->exactly(4))
-            ->method('parseTierListParseTierStart');
-
-        $log->expects($this->never())
-            ->method('parseTierListUnknownAffixGroup');
-
-        $log->expects($this->never())
-            ->method('parseTierListUnknownDungeon');
-
-        // 8 dungeons
-        $log->expects($this->exactly(8))
-            ->method('parseTierListSavedDungeonTier');
-
-        // Happen to have 4 tiers active now
-        $log->expects($this->exactly(4))
-            ->method('parseTierListParseTierEnd');
+        $loggedEvents = LoggingFixtures::recordEvents($log);
 
         // Act
         $result = null;
@@ -86,6 +70,13 @@ final class AffixGroupEaseTierServiceTest extends PublicTestCase
         // Assert
         $this->assertInstanceOf(AffixGroupEaseTierPull::class, $result);
         $this->assertGreaterThan(0, $result->id);
+        // Happen to have 4 tiers active now
+        $this->assertSame(4, $loggedEvents->count('parseTierListParseTierStart'));
+        $this->assertSame(0, $loggedEvents->count('parseTierListUnknownAffixGroup'));
+        $this->assertSame(0, $loggedEvents->count('parseTierListUnknownDungeon'));
+        // 8 dungeons
+        $this->assertSame(8, $loggedEvents->count('parseTierListSavedDungeonTier'));
+        $this->assertSame(4, $loggedEvents->count('parseTierListParseTierEnd'));
     }
 
     /**
@@ -154,12 +145,7 @@ final class AffixGroupEaseTierServiceTest extends PublicTestCase
             ->method('getAffixGroupByString')
             ->willReturn(AffixGroup::findOrFail($affixGroupId));
 
-        $log->expects($this->never())
-            ->method('parseTierListUnknownDungeon');
-
-        // 8 dungeons, including Sethraliss and Kings' Rest
-        $log->expects($this->exactly(8))
-            ->method('parseTierListSavedDungeonTier');
+        $loggedEvents = LoggingFixtures::recordEvents($log);
 
         // Act
         $result = null;
@@ -175,6 +161,9 @@ final class AffixGroupEaseTierServiceTest extends PublicTestCase
         // Assert
         $this->assertInstanceOf(AffixGroupEaseTierPull::class, $result);
         $this->assertGreaterThan(0, $result->id);
+        $this->assertSame(0, $loggedEvents->count('parseTierListUnknownDungeon'));
+        // 8 dungeons, including Sethraliss and Kings' Rest
+        $this->assertSame(8, $loggedEvents->count('parseTierListSavedDungeonTier'));
     }
 
     /**
@@ -194,8 +183,7 @@ final class AffixGroupEaseTierServiceTest extends PublicTestCase
             $log,
         );
 
-        $log->expects($this->once())
-            ->method('parseTierListUnknownDungeon');
+        $loggedEvents = LoggingFixtures::recordEvents($log);
 
         // Act
         $result = null;
@@ -209,6 +197,7 @@ final class AffixGroupEaseTierServiceTest extends PublicTestCase
 
         // Assert
         $this->assertInstanceOf(AffixGroupEaseTierPull::class, $result);
+        $this->assertSame(1, $loggedEvents->count('parseTierListUnknownDungeon'));
     }
 
     /**
@@ -270,14 +259,14 @@ final class AffixGroupEaseTierServiceTest extends PublicTestCase
             $log,
         );
 
-        $log->expects($this->once())
-            ->method('parseTierListInvalidLastUpdated');
+        $loggedEvents = LoggingFixtures::recordEvents($log);
 
         // Act
         $result = $affixGroupEaseTierService->parseTierList($responseDifferentAffix);
 
         // Assert
         $this->assertNull($result);
+        $this->assertSame(1, $loggedEvents->count('parseTierListInvalidLastUpdated'));
     }
 
     /**
@@ -467,8 +456,7 @@ final class AffixGroupEaseTierServiceTest extends PublicTestCase
             $this->getSeasonAffixGroupService($currentAffixGroupOfADifferentSeason),
         );
 
-        $log->expects($this->once())
-            ->method('getAffixGroupByStringNoMatchingAffixGroup');
+        $loggedEvents = LoggingFixtures::recordEvents($log);
 
         // Act
         // None of Midnight S1's affix groups have Entangling or Bolstering, so without the season_id guard this
@@ -477,6 +465,7 @@ final class AffixGroupEaseTierServiceTest extends PublicTestCase
 
         // Assert
         $this->assertNull($result);
+        $this->assertSame(1, $loggedEvents->count('getAffixGroupByStringNoMatchingAffixGroup'));
     }
 
     /**
@@ -524,8 +513,7 @@ final class AffixGroupEaseTierServiceTest extends PublicTestCase
             $this->getSeasonAffixGroupService(null),
         );
 
-        $log->expects($this->once())
-            ->method('getAffixGroupByStringAmbiguousAffixes');
+        $loggedEvents = LoggingFixtures::recordEvents($log);
 
         // Act
         // Five affix groups of DF S3 have Tyrannical, all with different other affixes
@@ -533,6 +521,7 @@ final class AffixGroupEaseTierServiceTest extends PublicTestCase
 
         // Assert
         $this->assertNull($result);
+        $this->assertSame(1, $loggedEvents->count('getAffixGroupByStringAmbiguousAffixes'));
     }
 
     /**
@@ -562,8 +551,7 @@ final class AffixGroupEaseTierServiceTest extends PublicTestCase
             $this->getSeasonAffixGroupService($currentAffixGroup),
         );
 
-        $log->expects($this->once())
-            ->method('getAffixGroupByStringAmbiguousAffixes');
+        $loggedEvents = LoggingFixtures::recordEvents($log);
 
         // Act
         // Five affix groups of DF S3 have Tyrannical, all with different other affixes; the current affix group
@@ -572,6 +560,7 @@ final class AffixGroupEaseTierServiceTest extends PublicTestCase
 
         // Assert
         $this->assertNull($result);
+        $this->assertSame(1, $loggedEvents->count('getAffixGroupByStringAmbiguousAffixes'));
     }
 
     /**
@@ -591,8 +580,7 @@ final class AffixGroupEaseTierServiceTest extends PublicTestCase
             $this->getSeasonAffixGroupService(null),
         );
 
-        $log->expects($this->once())
-            ->method('getAffixGroupByStringNoMatchingAffixGroup');
+        $loggedEvents = LoggingFixtures::recordEvents($log);
 
         // Act
         $result = $affixGroupEaseTierService->getAffixGroupByString(
@@ -601,6 +589,7 @@ final class AffixGroupEaseTierServiceTest extends PublicTestCase
 
         // Assert
         $this->assertNull($result);
+        $this->assertSame(1, $loggedEvents->count('getAffixGroupByStringNoMatchingAffixGroup'));
     }
 
     /**
@@ -618,15 +607,15 @@ final class AffixGroupEaseTierServiceTest extends PublicTestCase
             $log,
         );
 
-        $log->expects($this->once())
-            ->method('getAffixGroupByStringUnknownAffixes')
-            ->with('Breaking');
+        $loggedEvents = LoggingFixtures::recordEvents($log);
 
         // Act
         $result = $affixGroupEaseTierService->getAffixGroupByString('Fortified, Breaking');
 
         // Assert
         $this->assertNull($result);
+        $this->assertSame(1, $loggedEvents->count('getAffixGroupByStringUnknownAffixes'));
+        $this->assertSame(['unknownAffixes' => 'Breaking'], $loggedEvents->context('getAffixGroupByStringUnknownAffixes'));
     }
 
     /**
@@ -645,14 +634,14 @@ final class AffixGroupEaseTierServiceTest extends PublicTestCase
             $log,
         );
 
-        $log->expects($this->once())
-            ->method('getAffixGroupByStringNoAffixes');
+        $loggedEvents = LoggingFixtures::recordEvents($log);
 
         // Act
         $result = $affixGroupEaseTierService->getAffixGroupByString($affixString);
 
         // Assert
         $this->assertNull($result);
+        $this->assertSame(1, $loggedEvents->count('getAffixGroupByStringNoAffixes'));
     }
 
     /**
