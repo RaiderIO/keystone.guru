@@ -4,6 +4,7 @@ namespace App\Http\View\Composers;
 
 use App\Models\Dungeon;
 use App\Service\Creator\CreatorDirectoryServiceInterface;
+use App\Service\View\RequestViewContextInterface;
 use Illuminate\View\View;
 use InvalidArgumentException;
 
@@ -20,6 +21,7 @@ readonly class FeaturedCreatorsComposer implements ViewComposerInterface
 {
     public function __construct(
         private CreatorDirectoryServiceInterface $creatorDirectoryService,
+        private RequestViewContextInterface      $requestViewContext,
     ) {
     }
 
@@ -31,6 +33,9 @@ readonly class FeaturedCreatorsComposer implements ViewComposerInterface
             throw new InvalidArgumentException('creator.featured must be included with the dungeon it features creators for');
         }
 
-        $view->with('featuredCreators', $this->creatorDirectoryService->getFeaturedCreators($dungeon));
+        $view->with('featuredCreators', $this->creatorDirectoryService->getFeaturedCreators(
+            $dungeon,
+            region: $this->requestViewContext->getUserOrDefaultRegion(),
+        ));
     }
 }

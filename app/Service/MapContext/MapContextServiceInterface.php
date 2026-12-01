@@ -12,6 +12,7 @@ use App\Logic\MapContext\MapContextMappingVersionData;
 use App\Logic\MapContext\MapContextStaticData;
 use App\Models\Dungeon;
 use App\Models\DungeonRoute\DungeonRoute;
+use App\Models\GameServerRegion;
 use App\Models\GameVersion\GameVersion;
 use App\Models\LiveSession\LiveSession;
 use App\Models\Mapping\MappingVersion;
@@ -53,9 +54,10 @@ interface MapContextServiceInterface
     ): MapContextLiveSession;
 
     public function createMapContextDungeonRouteSearch(
-        Dungeon        $dungeon,
-        MappingVersion $mappingVersion,
-        string         $mapFacadeStyle,
+        Dungeon          $dungeon,
+        MappingVersion   $mappingVersion,
+        string           $mapFacadeStyle,
+        GameServerRegion $region,
     ): MapContextDungeonRouteSearch;
 
     /**
@@ -64,11 +66,12 @@ interface MapContextServiceInterface
      * @param int|null         $focusedDungeonTransportId The transport to centre the map on once it has loaded.
      */
     public function createMapContextDungeonExplore(
-        Dungeon        $dungeon,
-        MappingVersion $mappingVersion,
-        string         $mapFacadeStyle,
-        ?GameVersion   $navigationGameVersion = null,
-        ?int           $focusedDungeonTransportId = null,
+        Dungeon          $dungeon,
+        MappingVersion   $mappingVersion,
+        string           $mapFacadeStyle,
+        GameServerRegion $region,
+        ?GameVersion     $navigationGameVersion = null,
+        ?int             $focusedDungeonTransportId = null,
     ): MapContextDungeonExplore;
 
     public function createMapContextMappingVersionEdit(

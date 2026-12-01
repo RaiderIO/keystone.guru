@@ -52,10 +52,11 @@ class SiteController extends Controller
         ThumbnailServiceInterface       $thumbnailService,
         Request                         $request,
     ): View {
-        $weeklyRoutes = $dungeonRouteRepository->getWeeklyRoutes();
+        $userOrDefaultRegion = GameServerRegion::getUserOrDefaultRegion($request->user());
+        $weeklyRoutes        = $dungeonRouteRepository->getWeeklyRoutes(region: $userOrDefaultRegion);
 
         $userOrDefaultGameVersion = GameVersion::getUserOrDefaultGameVersion($request->user());
-        $season                   = $seasonService->getCurrentSeason($userOrDefaultGameVersion->expansion);
+        $season                   = $seasonService->getCurrentSeason($userOrDefaultGameVersion->expansion, $userOrDefaultRegion);
 
         $popularDungeonRoutesByDungeon = $discoverService
             ->withSeason($season)
@@ -74,7 +75,7 @@ class SiteController extends Controller
             'userOrDefaultGameVersion'      => $userOrDefaultGameVersion,
             // HeaderComposer only injects this into the header view itself - the dungeon context
             // links this page overrides are built in the view, so it needs its own copy
-            'gameVersionDungeons' => $dungeonService->getDungeonsForGameVersion($userOrDefaultGameVersion),
+            'gameVersionDungeons' => $dungeonService->getDungeonsForGameVersion($userOrDefaultGameVersion, $userOrDefaultRegion),
         ]);
     }
 
@@ -180,21 +181,22 @@ class SiteController extends Controller
         ExpansionService                 $expansionService,
         ThumbnailServiceInterface        $thumbnailService,
     ): View {
-        $currentExpansion = $expansionService->getCurrentExpansion(GameServerRegion::getUserOrDefaultRegion());
+        $userOrDefaultRegion = GameServerRegion::getUserOrDefaultRegion($request->user());
+        $currentExpansion    = $expansionService->getCurrentExpansion($userOrDefaultRegion);
 
         $minOffset = -50;
         $maxOffset = 10;
         $offset    = (int)$request->get('offset', 0);
         $offset    = max(min($offset, $maxOffset), $minOffset);
 
-        $currentSeason = $seasonService->getCurrentSeason($currentExpansion);
+        $currentSeason = $seasonService->getCurrentSeason($currentExpansion, $userOrDefaultRegion);
 
         $thisWeekDungeonRoutes = $discoverService
             ->withLimit(config('keystoneguru.discover.limits.affix_overview'))
-            ->popularByAffixGroup($currentSeason !== null ? $seasonAffixGroupService->getCurrentAffixGroup($currentSeason) : null);
+            ->popularByAffixGroup($currentSeason !== null ? $seasonAffixGroupService->getCurrentAffixGroup($currentSeason, $userOrDefaultRegion) : null);
         $nextWeekDungeonRoutes = $discoverService
             ->withLimit(config('keystoneguru.discover.limits.affix_overview'))
-            ->popularByAffixGroup($currentSeason !== null ? $seasonAffixGroupService->getNextAffixGroup($currentSeason) : null);
+            ->popularByAffixGroup($currentSeason !== null ? $seasonAffixGroupService->getNextAffixGroup($currentSeason, $userOrDefaultRegion) : null);
         $thumbnailService->dungeonRoutesDisplayed($thisWeekDungeonRoutes->merge($nextWeekDungeonRoutes));
 
         return view('misc.affixes', [

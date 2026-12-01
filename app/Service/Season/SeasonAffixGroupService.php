@@ -80,13 +80,14 @@ class SeasonAffixGroupService implements SeasonAffixGroupServiceInterface
     /**
      * Get the amount of weeks that have passed since the start of the M+ season, on a specific date.
      *
-     * @param  Season $season
-     * @param  Carbon $date
+     * @param  Season                $season
+     * @param  Carbon                $date
+     * @param  GameServerRegion|null $region
      * @return int
      */
-    public function getWeeksSinceStartAt(Season $season, Carbon $date): int
+    public function getWeeksSinceStartAt(Season $season, Carbon $date, ?GameServerRegion $region = null): int
     {
-        $start = $season->start();
+        $start = $season->start($region);
 
         $targetTime = Carbon::create($date->year, $date->month, $date->day, $date->hour, null, null, $date->timezone);
 
@@ -97,24 +98,26 @@ class SeasonAffixGroupService implements SeasonAffixGroupServiceInterface
      * Get the amount of full iterations of the entire list of affix groups that this season has done, since the start
      * of the season.
      *
-     * @param  Season $season
+     * @param  Season                $season
+     * @param  GameServerRegion|null $region
      * @return int
      */
-    public function getAffixGroupIterations(Season $season): int
+    public function getAffixGroupIterations(Season $season, ?GameServerRegion $region = null): int
     {
-        return $this->getAffixGroupIterationsAt($season, Carbon::now());
+        return $this->getAffixGroupIterationsAt($season, Carbon::now(), $region);
     }
 
     /**
      * Get the amount of full iterations of the entire list of affix groups
      *
-     * @param  Season $season
-     * @param  Carbon $date
+     * @param  Season                $season
+     * @param  Carbon                $date
+     * @param  GameServerRegion|null $region
      * @return int
      */
-    public function getAffixGroupIterationsAt(Season $season, Carbon $date): int
+    public function getAffixGroupIterationsAt(Season $season, Carbon $date, ?GameServerRegion $region = null): int
     {
-        $weeksSinceStart = $this->getWeeksSinceStartAt($season, $date);
+        $weeksSinceStart = $this->getWeeksSinceStartAt($season, $date, $region);
 
         return (int)($weeksSinceStart / $season->affixGroups->count());
     }
@@ -145,7 +148,7 @@ class SeasonAffixGroupService implements SeasonAffixGroupServiceInterface
      */
     public function getNextAffixGroupInRegion(Season $season, ?GameServerRegion $region = null): ?AffixGroup
     {
-        $region ??= GameServerRegion::getUserOrDefaultRegion();
+        $region ??= GameServerRegion::getDefaultRegion();
 
         try {
             return $this->getAffixGroupAt($season, Carbon::now()->addWeek(), $region);
@@ -160,13 +163,13 @@ class SeasonAffixGroupService implements SeasonAffixGroupServiceInterface
     }
 
     /**
-     * Get the affix group that is currently active in the user's timezone (if user timezone was set).
+     * Get the affix group that is currently active in the given region.
      *
      * @throws Exception
      */
-    public function getCurrentAffixGroup(Season $season): ?AffixGroup
+    public function getCurrentAffixGroup(Season $season, ?GameServerRegion $region = null): ?AffixGroup
     {
-        $region = GameServerRegion::getUserOrDefaultRegion();
+        $region ??= GameServerRegion::getDefaultRegion();
 
         try {
             return $this->getAffixGroupAt($season, Carbon::now(), $region);
@@ -181,13 +184,13 @@ class SeasonAffixGroupService implements SeasonAffixGroupServiceInterface
     }
 
     /**
-     * Get the affix group that will be active in the user's timezone next week (if user timezone was set).
+     * Get the affix group that will be active in the given region next week.
      *
      * @throws Exception
      */
-    public function getNextAffixGroup(Season $season): ?AffixGroup
+    public function getNextAffixGroup(Season $season, ?GameServerRegion $region = null): ?AffixGroup
     {
-        $region = GameServerRegion::getUserOrDefaultRegion();
+        $region ??= GameServerRegion::getDefaultRegion();
 
         try {
             return $this->getAffixGroupAt($season, Carbon::now()->addDays(7), $region);
@@ -204,9 +207,9 @@ class SeasonAffixGroupService implements SeasonAffixGroupServiceInterface
     /**
      * @throws Exception
      */
-    public function getPresetForAffixGroup(Season $season, AffixGroup $affixGroup): int
+    public function getPresetForAffixGroup(Season $season, AffixGroup $affixGroup, ?GameServerRegion $region = null): int
     {
-        $region     = GameServerRegion::getUserOrDefaultRegion();
+        $region ??= GameServerRegion::getDefaultRegion();
         $startAffix = $this->getAffixGroupAt($season, $season->start($region), $region);
 
         $startIndex = $season->affixGroups->search(
@@ -224,9 +227,9 @@ class SeasonAffixGroupService implements SeasonAffixGroupServiceInterface
      *
      * @return int The preset at the passed date.
      */
-    public function getPresetAtDate(Season $season, Carbon $date): int
+    public function getPresetAtDate(Season $season, Carbon $date, ?GameServerRegion $region = null): int
     {
-        return $season->presets !== 0 ? $this->getWeeksSinceStartAt($season, $date) % $season->presets : 0;
+        return $season->presets !== 0 ? $this->getWeeksSinceStartAt($season, $date, $region) % $season->presets : 0;
     }
 
     /**
@@ -256,10 +259,8 @@ class SeasonAffixGroupService implements SeasonAffixGroupServiceInterface
      * @return Collection<int, array{date_start: Carbon, affix_group: AffixGroup}>
      * @throws Exception
      */
-    public function getDisplayedAffixGroups(int $iterationOffset): Collection
+    public function getDisplayedAffixGroups(GameServerRegion $region, int $iterationOffset): Collection
     {
-        $region = GameServerRegion::getUserOrDefaultRegion();
-
         $affixGroups = new Collection();
 
         $now           = Carbon::now();

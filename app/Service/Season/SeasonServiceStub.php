@@ -78,12 +78,12 @@ class SeasonServiceStub implements SeasonServiceInterface
         return null;
     }
 
-    public function getCurrentSeasonForDungeon(Dungeon $dungeon): ?Season
+    public function getCurrentSeasonForDungeon(Dungeon $dungeon, ?GameServerRegion $region = null): ?Season
     {
         return null;
     }
 
-    public function getActiveSeasonForDungeon(Dungeon $dungeon): ?Season
+    public function getActiveSeasonForDungeon(Dungeon $dungeon, ?GameServerRegion $region = null): ?Season
     {
         return null;
     }

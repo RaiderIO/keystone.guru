@@ -11,6 +11,7 @@ use App\Logic\MDT\Exception\MDTStringParseException;
 use App\Logic\MDT\Exception\MDTStringPasteDefectException;
 use App\Logic\MDT\IO\MDTStringFormat;
 use App\Models\DungeonRoute\DungeonRoute;
+use App\Models\GameServerRegion;
 use App\Service\MDT\MDTImportStringServiceInterface;
 use App\Service\MDT\Models\ImportStringDetails;
 use Exception;
@@ -44,7 +45,7 @@ class MDTImportController extends Controller
             $errors   = collect();
 
             return $mdtImportStringService->setEncodedString($string)
-                ->getDetails($warnings, $errors);
+                ->getDetails($warnings, $errors, GameServerRegion::getUserOrDefaultRegion($request->user()));
         } catch (MDTStringPasteDefectException $mdtStringPasteDefectException) {
             return abort(StatusCode::BAD_REQUEST, $mdtStringPasteDefectException->getMessage());
         } catch (MDTStringParseException) {
@@ -94,7 +95,16 @@ class MDTImportController extends Controller
 
             try {
                 $dungeonRoute = $mdtImportStringService->setEncodedString($string)
-                    ->getDungeonRoute(collect(), collect(), $sandbox, true, $validated['assign_notes_to_pulls'] ?? false, $validated['import_as_this_week'] ?? false, $user);
+                    ->getDungeonRoute(
+                        collect(),
+                        collect(),
+                        $sandbox,
+                        true,
+                        $validated['assign_notes_to_pulls'] ?? false,
+                        $validated['import_as_this_week'] ?? false,
+                        $user,
+                        GameServerRegion::getUserOrDefaultRegion($user),
+                    );
 
                 // Ensure team_id is set. -1 is the "no team" sentinel the import form's select
                 // submits, and team_id is a signed column that would otherwise store it verbatim

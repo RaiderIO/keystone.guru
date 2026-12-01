@@ -3,6 +3,7 @@
 namespace App\Service\Creator;
 
 use App\Models\Dungeon;
+use App\Models\GameServerRegion;
 use App\Models\GameVersion\GameVersion;
 use App\Models\Season;
 use App\Models\User;
@@ -32,15 +33,16 @@ class CreatorDirectoryService implements CreatorDirectoryServiceInterface
         ?Dungeon             $dungeon = null,
         CreatorDirectorySort $sort = CreatorDirectorySort::ActiveThisSeason,
         ?int                 $perPage = null,
+        ?GameServerRegion    $region = null,
     ): LengthAwarePaginator {
         $perPage ??= (int)config('keystoneguru.creators.per_page');
-        $statsSeasonId = $this->getStatsSeason($gameVersion)?->id;
+        $statsSeasonId = $this->getStatsSeason($gameVersion, $region)?->id;
 
         $builder = $dungeon === null
             ? $this->userRepository->buildListedCreatorsQuery($categoryId, $statsSeasonId, $sort)
             : $this->userRepository->buildListedCreatorsForDungeonQuery(
                 $dungeon->id,
-                $this->seasonService->getCurrentSeasonForDungeon($dungeon)?->id,
+                $this->seasonService->getCurrentSeasonForDungeon($dungeon, $region)?->id,
                 $categoryId,
                 $statsSeasonId,
             );
@@ -67,10 +69,10 @@ class CreatorDirectoryService implements CreatorDirectoryServiceInterface
      *
      * @return Collection<int, User>
      */
-    public function getFeaturedCreators(Dungeon $dungeon, ?int $limit = null): Collection
+    public function getFeaturedCreators(Dungeon $dungeon, ?int $limit = null, ?GameServerRegion $region = null): Collection
     {
         $limit ??= (int)config('keystoneguru.creators.featured_count');
-        $season = $this->seasonService->getCurrentSeasonForDungeon($dungeon);
+        $season = $this->seasonService->getCurrentSeasonForDungeon($dungeon, $region);
 
         return $this->cacheService->remember(
             sprintf('creators:featured:%d:%d:%d', $dungeon->id, $season->id ?? 0, $limit),
@@ -88,9 +90,9 @@ class CreatorDirectoryService implements CreatorDirectoryServiceInterface
         );
     }
 
-    public function getCreatorStats(User $user, GameVersion $gameVersion): CreatorStats
+    public function getCreatorStats(User $user, GameVersion $gameVersion, ?GameServerRegion $region = null): CreatorStats
     {
-        $season = $this->getStatsSeason($gameVersion);
+        $season = $this->getStatsSeason($gameVersion, $region);
 
         return CreatorStats::fromAttributes(
             $this->userRepository->getCreatorStatsAttributes($user->id, $season?->id),
@@ -98,10 +100,10 @@ class CreatorDirectoryService implements CreatorDirectoryServiceInterface
         );
     }
 
-    public function getStatsSeason(GameVersion $gameVersion): ?Season
+    public function getStatsSeason(GameVersion $gameVersion, ?GameServerRegion $region = null): ?Season
     {
         return $gameVersion->has_seasons
-            ? $this->seasonService->getCurrentSeason()
+            ? $this->seasonService->getCurrentSeason(null, $region)
             : null;
     }
 }

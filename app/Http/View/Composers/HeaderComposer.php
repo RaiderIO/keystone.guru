@@ -54,7 +54,7 @@ readonly class HeaderComposer implements ViewComposerInterface
         $user = Auth::user();
 
         $userOrDefaultGameVersion = GameVersion::getUserOrDefaultGameVersion($user);
-        $gameVersionDungeons      = $this->dungeonService->getDungeonsForGameVersion($userOrDefaultGameVersion);
+        $gameVersionDungeons      = $this->dungeonService->getDungeonsForGameVersion($userOrDefaultGameVersion, $gameServerRegion);
         $view->with('gameVersionDungeons', $gameVersionDungeons);
         // The saved dungeon context outlives a game version switch and a season rotation. A season's game version
         // still maps the dungeons it rotated out, so such a context gets an entry of its own next to the season's;

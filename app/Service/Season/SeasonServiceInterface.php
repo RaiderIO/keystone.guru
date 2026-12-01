@@ -10,6 +10,10 @@ use App\Service\Season\Dtos\SeasonWeek;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 
+/**
+ * Every nullable `$region` means the system default region when null, never the viewer's; callers serving a request
+ * resolve the viewer's region and pass it in.
+ */
 interface SeasonServiceInterface
 {
     /**
@@ -63,13 +67,13 @@ interface SeasonServiceInterface
      * The current season, but only if the given dungeon is part of it. Returns null for dungeons
      * that are not in the currently active season (such as legacy dungeons).
      */
-    public function getCurrentSeasonForDungeon(Dungeon $dungeon): ?Season;
+    public function getCurrentSeasonForDungeon(Dungeon $dungeon, ?GameServerRegion $region = null): ?Season;
 
     /**
      * The season that is active for the given dungeon right now: its upcoming season when the current and next
      * season overlap, else its most recent season, else the current season of its expansion (timewalking).
      */
-    public function getActiveSeasonForDungeon(Dungeon $dungeon): ?Season;
+    public function getActiveSeasonForDungeon(Dungeon $dungeon, ?GameServerRegion $region = null): ?Season;
 
     public function getSeasonFromShortString(string $season): ?Season;
 

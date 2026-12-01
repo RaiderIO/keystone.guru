@@ -443,7 +443,7 @@ class CombatLogEventService implements CombatLogEventServiceInterface
         $seasonLengthWeeks = 24;
         $seasonLengthHours = ($seasonLengthWeeks * 7) * 24;
 
-        $startPeriod = $this->resolveSeasonStartPeriod($season, GameServerRegion::getUserOrDefaultRegion());
+        $startPeriod = $this->resolveSeasonStartPeriod($season, GameServerRegion::getDefaultRegion());
 
         $result = collect();
 

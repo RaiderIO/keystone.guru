@@ -42,7 +42,7 @@ $viewRouteUrl    = route('dungeonroute.view', $routeParams);
         @if($embedOptions['show']['affixes'])
             <div class="col-md-auto px-1 d-md-flex d-none align-items-center" style="height: 36px;">
                     <?php
-                    $mostRelevantAffixGroup = $dungeonRoute->getMostRelevantAffixGroup();
+                    $mostRelevantAffixGroup = $dungeonRoute->getMostRelevantAffixGroup($userOrDefaultRegion);
                     ?>
                 @if($mostRelevantAffixGroup !== null)
                     @include('common.affixgroup.affixgroup', ['affixgroup' => $mostRelevantAffixGroup, 'showText' => false, 'class' => 'w-100', 'isFirst' => true])

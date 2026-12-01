@@ -94,7 +94,7 @@ if ($lockedSeason !== null) {
     }
 }
 
-$affixSeason = $lockedSeason ?? app(SeasonServiceInterface::class)->getCurrentSeason();
+$affixSeason = $lockedSeason ?? app(SeasonServiceInterface::class)->getCurrentSeason(null, $userOrDefaultRegion);
 $affixgroups = $affixSeason?->affixGroups()->with('affixes')->get() ?? collect();
 
 /** @var User|null $viewer */

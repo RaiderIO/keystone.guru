@@ -5,6 +5,7 @@ namespace App\Repositories\Stub\DungeonRoute;
 use App\Models\Dungeon;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\DungeonRoute\DungeonRouteAiProvider;
+use App\Models\GameServerRegion;
 use App\Models\Season;
 use App\Models\User;
 use App\Repositories\Database\DungeonRoute\Dtos\KillZoneEnemyForces;
@@ -75,7 +76,7 @@ class DungeonRouteRepository extends StubRepository implements DungeonRouteRepos
     /**
      * @return Collection<string, Collection<int, WeeklyRoute>>
      */
-    public function getWeeklyRoutes(?Dungeon $dungeon = null, ?Season $season = null): Collection
+    public function getWeeklyRoutes(?Dungeon $dungeon = null, ?Season $season = null, ?GameServerRegion $region = null): Collection
     {
         return collect();
     }

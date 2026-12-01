@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\AdminToolsDungeonRouteGenerateTestRoutesRequest;
 use App\Models\Dungeon;
 use App\Models\DungeonRoute\DungeonRoute;
+use App\Models\GameServerRegion;
 use App\Models\PublishedState;
 use App\Models\Season;
 use App\Models\User;
@@ -28,7 +29,7 @@ class AdminToolsGenerateTestRoutesController extends Controller
 
         return view('admin.tools.dungeonroute.generatetestroutes', [
             'seasons'         => Season::query()->with(['expansion', 'dungeons'])->orderByDesc('start')->get(),
-            'currentSeason'   => $seasonService->getCurrentSeason(),
+            'currentSeason'   => $seasonService->getCurrentSeason(null, GameServerRegion::getUserOrDefaultRegion($this->getUser())),
             'dungeons'        => Dungeon::query()->active()->with('expansion')->get()->sortBy(static fn(Dungeon $dungeon) => __($dungeon->name)),
             'publishedStates' => array_keys(PublishedState::ALL),
             'maxCount'        => TestDungeonRouteGeneratorServiceInterface::MAX_ROUTES_PER_DUNGEON,

@@ -30,7 +30,7 @@ class ExpansionService implements ExpansionServiceInterface
      */
     public function getExpansionAt(Carbon $carbon, ?GameServerRegion $gameServerRegion = null): ?Expansion
     {
-        $gameServerRegion ??= GameServerRegion::getUserOrDefaultRegion();
+        $gameServerRegion ??= GameServerRegion::getDefaultRegion();
 
         /** @var Expansion|null $expansion */
         $expansion = Expansion::whereRaw(
@@ -51,7 +51,7 @@ class ExpansionService implements ExpansionServiceInterface
      */
     public function getCurrentExpansion(?GameServerRegion $gameServerRegion = null): Expansion
     {
-        $gameServerRegion ??= GameServerRegion::getUserOrDefaultRegion();
+        $gameServerRegion ??= GameServerRegion::getDefaultRegion();
 
         // Called from all over a single request - the controller, the repositories and the view
         // composers each asked the database again for the same row (#4587)
@@ -81,7 +81,7 @@ class ExpansionService implements ExpansionServiceInterface
         Expansion                        $expansion,
         ?GameServerRegion                $gameServerRegion = null,
     ): ExpansionData {
-        return new ExpansionData($this, $seasonAffixGroupService, $expansion, $gameServerRegion);
+        return new ExpansionData($this, $seasonAffixGroupService, $expansion, $gameServerRegion ?? GameServerRegion::getDefaultRegion());
     }
 
     /**
@@ -89,7 +89,7 @@ class ExpansionService implements ExpansionServiceInterface
      */
     public function getCurrentSeason(Expansion $expansion, ?GameServerRegion $gameServerRegion = null): ?Season
     {
-        $gameServerRegion ??= GameServerRegion::getUserOrDefaultRegion();
+        $gameServerRegion ??= GameServerRegion::getDefaultRegion();
 
         // Expansion::currentSeason() memoises on the model instance, and a request holds several
         // instances of the same expansion row because of the default eager loads (#4587)
@@ -125,6 +125,7 @@ class ExpansionService implements ExpansionServiceInterface
      */
     public function getCurrentAffixGroup(Expansion $expansion, ?GameServerRegion $gameServerRegion = null): ?AffixGroup
     {
+        $gameServerRegion ??= GameServerRegion::getDefaultRegion();
         $season = $this->getCurrentSeason($expansion, $gameServerRegion);
 
         return $season !== null ? resolve(SeasonAffixGroupServiceInterface::class)->getCurrentAffixGroupInRegion($season, $gameServerRegion) : null;

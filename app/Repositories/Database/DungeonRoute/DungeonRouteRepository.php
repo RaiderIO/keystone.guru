@@ -8,6 +8,7 @@ use App\Models\Dungeon;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\DungeonRoute\DungeonRouteAiProvider;
 use App\Models\DungeonRoute\DungeonRouteThumbnailVariant;
+use App\Models\GameServerRegion;
 use App\Models\Npc\NpcClassification;
 use App\Models\PublishedState;
 use App\Models\Season;
@@ -220,9 +221,9 @@ class DungeonRouteRepository extends DatabaseRepository implements DungeonRouteR
     /**
      * @return Collection<string, Collection<int, WeeklyRoute>>
      */
-    public function getWeeklyRoutes(?Dungeon $dungeon = null, ?Season $season = null): Collection
+    public function getWeeklyRoutes(?Dungeon $dungeon = null, ?Season $season = null, ?GameServerRegion $region = null): Collection
     {
-        $season ??= $this->seasonService->getCurrentSeason();
+        $season ??= $this->seasonService->getCurrentSeason(null, $region);
 
         $weeklyRouteTags = config('keystoneguru.raider_io.weekly_route.tags');
         $tagCategoryId   = TagCategory::ALL[TagCategory::DUNGEON_ROUTE_TEAM];

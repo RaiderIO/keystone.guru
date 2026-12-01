@@ -10,6 +10,7 @@ use App\Http\Requests\DungeonRoute\AjaxDungeonRouteCollectionRoutesRemoveFormReq
 use App\Http\Requests\DungeonRoute\AjaxDungeonRouteCollectionsForRouteFormRequest;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\DungeonRoute\DungeonRouteCollection;
+use App\Models\GameServerRegion;
 use App\Models\User;
 use App\Repositories\Interfaces\DungeonRoute\DungeonRouteCollectionRepositoryInterface;
 use App\Repositories\Interfaces\DungeonRoute\DungeonRouteCollectionRouteRepositoryInterface;
@@ -45,6 +46,7 @@ class AjaxDungeonRouteCollectionController extends Controller
             $user->dungeonRouteCollections()
                 ->with(['gameVersion', 'season.expansion', 'season.dungeons', 'dungeonRoutes.mappingVersion'])
                 ->get(),
+            GameServerRegion::getUserOrDefaultRegion($user),
         );
 
         $collectionCount = $dungeonRouteCollections->count();

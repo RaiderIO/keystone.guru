@@ -9,6 +9,7 @@ use App\Logic\Datatables\ColumnHandler\Npc\NameColumnHandler;
 use App\Logic\Datatables\NpcsDatatablesHandler;
 use App\Models\Characteristic;
 use App\Models\Dungeon;
+use App\Models\GameServerRegion;
 use App\Models\GameVersion\GameVersion;
 use App\Models\Npc\Npc;
 use App\Service\Compendium\NpcCompendiumServiceInterface;
@@ -49,7 +50,7 @@ class NpcCompendiumController extends Controller
             'contextDungeon' => $dungeon,
             // HeaderComposer only injects this into the header view itself - the dungeon context
             // links this page overrides are built in the view, so it needs its own copy
-            'gameVersionDungeons' => $dungeonService->getDungeonsForGameVersion(GameVersion::getUserOrDefaultGameVersion(Auth::user())),
+            'gameVersionDungeons' => $dungeonService->getDungeonsForGameVersion(GameVersion::getUserOrDefaultGameVersion(Auth::user()), GameServerRegion::getUserOrDefaultRegion(Auth::user())),
             // The dungeon filter's options are dungeon ids; navigating to another dungeon's page
             // needs their slugs
             'dungeonSlugsById' => Dungeon::query()->pluck('slug', 'id'),
@@ -113,7 +114,7 @@ class NpcCompendiumController extends Controller
             'contextDungeon'      => $dungeon,
             'dates'               => $dates,
             'eventsByDay'         => $eventsByDay,
-            'gameVersionDungeons' => $dungeonService->getDungeonsForGameVersion(GameVersion::getUserOrDefaultGameVersion(Auth::user())),
+            'gameVersionDungeons' => $dungeonService->getDungeonsForGameVersion(GameVersion::getUserOrDefaultGameVersion(Auth::user()), GameServerRegion::getUserOrDefaultRegion(Auth::user())),
         ]);
     }
 
@@ -142,7 +143,7 @@ class NpcCompendiumController extends Controller
             'contextDungeon'      => $dungeon,
             'date'                => $carbon,
             'events'              => $npcCompendiumService->getEventsForDate($carbon, $dungeon),
-            'gameVersionDungeons' => $dungeonService->getDungeonsForGameVersion(GameVersion::getUserOrDefaultGameVersion(Auth::user())),
+            'gameVersionDungeons' => $dungeonService->getDungeonsForGameVersion(GameVersion::getUserOrDefaultGameVersion(Auth::user()), GameServerRegion::getUserOrDefaultRegion(Auth::user())),
         ]);
     }
 
@@ -215,7 +216,7 @@ class NpcCompendiumController extends Controller
     ): ?Dungeon {
         $result = null;
 
-        $currentSeason = $seasonService->getCurrentSeason();
+        $currentSeason = $seasonService->getCurrentSeason(null, GameServerRegion::getUserOrDefaultRegion(Auth::user()));
 
         if ($currentSeason !== null) {
             if ($dungeon !== null && $currentSeason->hasDungeon($dungeon)) {

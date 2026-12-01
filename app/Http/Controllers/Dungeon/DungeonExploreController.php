@@ -146,7 +146,7 @@ class DungeonExploreController extends Controller
         } else {
             $floor = $resolvedFloor->floor;
 
-            $mostRecentSeason = $seasonService->getActiveSeasonForDungeon($dungeon);
+            $mostRecentSeason = $seasonService->getActiveSeasonForDungeon($dungeon, GameServerRegion::getUserOrDefaultRegion($request->user()));
 
             $dungeon->trackPageView(Dungeon::PAGE_VIEW_SOURCE_VIEW_DUNGEON);
 
@@ -167,13 +167,14 @@ class DungeonExploreController extends Controller
                     $dungeon,
                     $currentMappingVersion,
                     User::getCurrentUserMapFacadeStyle(),
+                    GameServerRegion::getUserOrDefaultRegion($request->user()),
                     $gameVersion,
                     $request->validated('transport') !== null ? (int)$request->validated('transport') : null,
                 ),
                 'seasonWeeklyAffixGroups' => $dungeon->hasMappingVersionWithSeasons() && $mostRecentSeason !== null ?
-                    $seasonAffixGroupService->getWeeklyAffixGroupsSinceStart($mostRecentSeason, GameServerRegion::getUserOrDefaultRegion()) :
+                    $seasonAffixGroupService->getWeeklyAffixGroupsSinceStart($mostRecentSeason, GameServerRegion::getUserOrDefaultRegion($request->user())) :
                     collect(),
-                'gameVersionDungeons' => $dungeonService->getDungeonsForGameVersion($gameVersion),
+                'gameVersionDungeons' => $dungeonService->getDungeonsForGameVersion($gameVersion, GameServerRegion::getUserOrDefaultRegion($request->user())),
                 'dungeonDifficulties' => count($dungeonDifficulties) > 1 && $enemyRepository->hasDungeonDifficultyEnemies($currentMappingVersion) ?
                     $dungeonDifficulties :
                     [],
@@ -282,7 +283,7 @@ class DungeonExploreController extends Controller
             $validated['defaultZoom'],
         );
 
-        $mostRecentSeason = $seasonService->getActiveSeasonForDungeon($dungeon);
+        $mostRecentSeason = $seasonService->getActiveSeasonForDungeon($dungeon, GameServerRegion::getUserOrDefaultRegion($request->user()));
 
         $dungeon->trackPageView(Dungeon::PAGE_VIEW_SOURCE_VIEW_DUNGEON_EMBED);
 
@@ -293,9 +294,9 @@ class DungeonExploreController extends Controller
             'floor'                   => $floor,
             'title'                   => __($dungeon->name),
             'mapFacadeStyle'          => $mapFacadeStyle,
-            'mapContext'              => $mapContextService->createMapContextDungeonExplore($dungeon, $currentMappingVersion, $mapFacadeStyle),
+            'mapContext'              => $mapContextService->createMapContextDungeonExplore($dungeon, $currentMappingVersion, $mapFacadeStyle, GameServerRegion::getUserOrDefaultRegion($request->user())),
             'seasonWeeklyAffixGroups' => $dungeon->hasMappingVersionWithSeasons() && $mostRecentSeason !== null ?
-                $seasonAffixGroupService->getWeeklyAffixGroupsSinceStart($mostRecentSeason, GameServerRegion::getUserOrDefaultRegion()) :
+                $seasonAffixGroupService->getWeeklyAffixGroupsSinceStart($mostRecentSeason, GameServerRegion::getUserOrDefaultRegion($request->user())) :
                 collect(),
             'parameters'   => $validated,
             'defaultZoom'  => $defaultZoom,

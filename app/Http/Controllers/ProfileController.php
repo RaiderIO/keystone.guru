@@ -14,6 +14,7 @@ use App\Http\Requests\ProfileFormRequest;
 use App\Http\Requests\Tag\TagFormRequest;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\DungeonRoute\DungeonRouteCollection;
+use App\Models\GameServerRegion;
 use App\Models\GameVersion\GameVersion;
 use App\Models\LiveSession\LiveSession;
 use App\Models\Tags\Tag;
@@ -96,7 +97,11 @@ class ProfileController extends Controller
         $creatorStats                                     = null;
 
         if ($creatorProfileActive) {
-            $creatorStats = $creatorDirectoryService->getCreatorStats($user, GameVersion::getUserOrDefaultGameVersion($request->user()));
+            $creatorStats = $creatorDirectoryService->getCreatorStats(
+                $user,
+                GameVersion::getUserOrDefaultGameVersion($request->user()),
+                GameServerRegion::getUserOrDefaultRegion($request->user()),
+            );
 
             $user->load([
                 'socialLinks',
@@ -169,10 +174,10 @@ class ProfileController extends Controller
             $season = $seasonRepository->find((int)$_COOKIE['dungeonroute_coverage_season_id']);
         }
 
-        $season ??= $seasonService->getCurrentSeason();
-
         /** @var User $user */
         $user = Auth::user();
+
+        $season ??= $seasonService->getCurrentSeason(null, GameServerRegion::getUserOrDefaultRegion($user));
 
         return view('profile.overview', [
             'dungeonRoutes' => $coverageService->getForUser($user, $season),

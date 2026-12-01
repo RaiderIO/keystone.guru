@@ -34,7 +34,7 @@ readonly class RouteCoverageAffixGroupComposer implements ViewComposerInterface
         $view->with('currentSeason', $currentSeason);
         $view->with('nextSeason', $nextSeason);
         $view->with('selectedSeason', $selectedSeason);
-        $view->with('currentAffixGroup', $this->seasonAffixGroupService->getCurrentAffixGroup($selectedSeason));
+        $view->with('currentAffixGroup', $this->seasonAffixGroupService->getCurrentAffixGroup($selectedSeason, $gameServerRegion));
         $view->with('affixGroups', $selectedSeason->affixGroups);
         $view->with('dungeons', $selectedSeason->dungeons);
     }

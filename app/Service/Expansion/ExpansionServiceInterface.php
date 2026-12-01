@@ -11,6 +11,10 @@ use App\Service\Season\SeasonAffixGroupServiceInterface;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 
+/**
+ * Every nullable `$gameServerRegion` means the system default region when null, never the viewer's; callers serving a
+ * request resolve the viewer's region and pass it in.
+ */
 interface ExpansionServiceInterface
 {
     public function getExpansionAt(Carbon $carbon, ?GameServerRegion $gameServerRegion = null): ?Expansion;

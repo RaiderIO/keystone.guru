@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Compendium;
 
 use App\Http\Controllers\Controller;
 use App\Models\Dungeon;
+use App\Models\GameServerRegion;
 use App\Models\GameVersion\GameVersion;
 use App\Repositories\Interfaces\Spell\SpellTuningBuildRepositoryInterface;
 use App\Repositories\Interfaces\Spell\SpellTuningChangeRepositoryInterface;
@@ -65,7 +66,7 @@ class SpellTuningCompendiumController extends Controller
             'changesByBuild' => $changesByBuild,
             // HeaderComposer only injects this into the header view itself - the dungeon context
             // links this page overrides are built in the view, so it needs its own copy
-            'gameVersionDungeons' => $dungeonService->getDungeonsForGameVersion($gameVersion),
+            'gameVersionDungeons' => $dungeonService->getDungeonsForGameVersion($gameVersion, GameServerRegion::getUserOrDefaultRegion(Auth::user())),
         ]);
     }
 }

@@ -7,6 +7,7 @@ use App\Http\Requests\AdminToolsAutoRouteCoverageRequest;
 use App\Models\CombatLog\ChallengeModeRun;
 use App\Models\Dungeon;
 use App\Models\DungeonRoute\DungeonRoute;
+use App\Models\GameServerRegion;
 use App\Models\Npc\Npc;
 use App\Repositories\Interfaces\EnemyRepositoryInterface;
 use App\Repositories\Interfaces\KillZone\KillZoneEnemyRepositoryInterface;
@@ -50,7 +51,7 @@ class AdminToolsAutoRouteCoverageController extends Controller
         KillZoneEnemyRepositoryInterface              $killZoneEnemyRepository,
     ): View {
         $days   = $request->getDays();
-        $season = $seasonService->getCurrentSeason();
+        $season = $seasonService->getCurrentSeason(null, GameServerRegion::getUserOrDefaultRegion($request->user()));
 
         if ($season === null) {
             return view('admin.tools.combatlog.route.coverage', [

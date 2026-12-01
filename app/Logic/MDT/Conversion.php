@@ -16,6 +16,7 @@ use App\Models\Dungeon;
 use App\Models\DungeonKey;
 use App\Models\Expansion;
 use App\Models\Floor\Floor;
+use App\Models\GameServerRegion;
 use App\Models\MapIconType;
 use App\Models\RaidKey;
 use App\Models\Season;
@@ -492,6 +493,7 @@ class Conversion
         SeasonServiceInterface $seasonService,
         Dungeon                $dungeon,
         ?int                   $mdtWeek,
+        ?GameServerRegion      $region = null,
     ): ?AffixGroup {
         // Some MDT strings don't carry a week at all (e.g. exported without an affix week
         // selected) - callers already fall back to the current affix group when this returns null.
@@ -508,7 +510,7 @@ class Conversion
         // dungeon's upcoming/most-recent season for dungeons that aren't in the current season
         // (such as legacy dungeons), which keeps their imports deterministic instead of drifting
         // to whichever season last contained the dungeon.
-        $season = $seasonService->getCurrentSeasonForDungeon($dungeon) ??
+        $season = $seasonService->getCurrentSeasonForDungeon($dungeon, $region) ??
             $seasonService->getUpcomingSeasonForDungeon($dungeon) ??
             $seasonService->getMostRecentSeasonForDungeon($dungeon);
 

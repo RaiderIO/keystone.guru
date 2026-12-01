@@ -15,6 +15,7 @@ use App\Models\Dungeon;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\DungeonRoute\DungeonRouteAffixGroup;
 use App\Models\Faction;
+use App\Models\GameServerRegion;
 use App\Models\MDTImport;
 use App\Models\PublishedState;
 use App\Models\User;
@@ -71,18 +72,19 @@ class MDTImportStringService extends MDTBaseService implements MDTImportStringSe
      * @throws Exception
      */
     private function parseAffixes(
-        Collection $warnings,
-        array      $decoded,
-        Dungeon    $dungeon,
-        bool       $importAsThisWeek = false,
+        Collection        $warnings,
+        array             $decoded,
+        Dungeon           $dungeon,
+        bool              $importAsThisWeek = false,
+        ?GameServerRegion $region = null,
     ): ?AffixGroup {
-        $affixGroup = Conversion::convertWeekToAffixGroup($this->seasonService, $dungeon, $decoded['week'] ?? null);
+        $affixGroup = Conversion::convertWeekToAffixGroup($this->seasonService, $dungeon, $decoded['week'] ?? null, $region);
 
         // If affix group not found or
         if ($importAsThisWeek || $affixGroup === null) {
-            $activeSeason = $this->seasonService->getActiveSeasonForDungeon($dungeon);
+            $activeSeason = $this->seasonService->getActiveSeasonForDungeon($dungeon, $region);
             if ($activeSeason !== null) {
-                $affixGroup = $this->seasonAffixGroupService->getCurrentAffixGroup($activeSeason);
+                $affixGroup = $this->seasonAffixGroupService->getCurrentAffixGroup($activeSeason, $region);
             }
         }
 
@@ -105,7 +107,7 @@ class MDTImportStringService extends MDTBaseService implements MDTImportStringSe
      * @throws InvalidMDTStringException
      * @throws MDTStringParseException
      */
-    public function getDetails(Collection $warnings, Collection $errors): ImportStringDetails
+    public function getDetails(Collection $warnings, Collection $errors, ?GameServerRegion $region = null): ImportStringDetails
     {
         try {
             $this->log->getDetailsStart();
@@ -135,7 +137,7 @@ class MDTImportStringService extends MDTBaseService implements MDTImportStringSe
             );
 
             /** @var AffixGroup|null $affixGroup */
-            $affixGroup = $this->parseAffixes($warnings, $decoded, $dungeon);
+            $affixGroup = $this->parseAffixes($warnings, $decoded, $dungeon, region: $region);
 
             $importStringPulls = $this->pullImporter->parseValuePulls(new ImportStringPulls(
                 $warnings,
@@ -156,8 +158,8 @@ class MDTImportStringService extends MDTBaseService implements MDTImportStringSe
                 $decoded['objects'],
             ), false);
 
-            $currentSeason               = $this->seasonService->getCurrentSeason($dungeon->expansion);
-            $currentAffixGroupForDungeon = $currentSeason !== null ? $this->seasonAffixGroupService->getCurrentAffixGroup($currentSeason) : null;
+            $currentSeason               = $this->seasonService->getCurrentSeason($dungeon->expansion, $region);
+            $currentAffixGroupForDungeon = $currentSeason !== null ? $this->seasonAffixGroupService->getCurrentAffixGroup($currentSeason, $region) : null;
 
             return new ImportStringDetails(
                 $warnings,
@@ -197,13 +199,14 @@ class MDTImportStringService extends MDTBaseService implements MDTImportStringSe
      * @throws Exception
      */
     public function getDungeonRoute(
-        Collection $warnings,
-        Collection $errors,
-        bool       $sandbox = false,
-        bool       $save = false,
-        bool       $assignNotesToPulls = true,
-        bool       $importAsThisWeek = false,
-        ?User      $user = null,
+        Collection        $warnings,
+        Collection        $errors,
+        bool              $sandbox = false,
+        bool              $save = false,
+        bool              $assignNotesToPulls = true,
+        bool              $importAsThisWeek = false,
+        ?User             $user = null,
+        ?GameServerRegion $region = null,
     ): DungeonRoute {
         $error = null;
 
@@ -279,7 +282,7 @@ class MDTImportStringService extends MDTBaseService implements MDTImportStringSe
             $dungeonRoute->setRelation('mappingVersion', $currentMappingVersion);
 
             // Set the affix for this route
-            $affixGroup = $this->parseAffixes($warnings, $decoded, $dungeonRoute->dungeon, $importAsThisWeek);
+            $affixGroup = $this->parseAffixes($warnings, $decoded, $dungeonRoute->dungeon, $importAsThisWeek, $region);
 
             $this->applyAffixGroupToDungeonRoute($affixGroup, $dungeonRoute);
 
