@@ -2,8 +2,8 @@
 
 namespace Tests\Feature\App\Service\MDT;
 
-use App\Models\Dungeon;
 use App\Logic\MDT\Entity\MDTPatrol;
+use App\Models\Dungeon;
 use App\Models\DungeonFloorSwitchMarker;
 use App\Models\Enemy;
 use App\Models\EnemyPatrol;
