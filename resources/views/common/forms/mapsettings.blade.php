@@ -6,7 +6,7 @@ use Laravel\Pennant\Feature;
 
 $mapFacadeStyleChecked            = User::getCurrentUserMapFacadeStyle() === User::MAP_FACADE_STYLE_FACADE;
 $killzonePathWeight               = User::getCurrentUserKillzonePathWeight();
-$showKillZonePathWalked           = $dungeonroute !== null && Feature::active(WalkGraphKillZonePaths::class);
+$showKillZonePathWalked           = ($dungeonroute ?? null) !== null && Feature::active(WalkGraphKillZonePaths::class);
 $killZonePathWalked               = User::getCurrentUserKillZonePathWalked();
 $mapZoomSpeed                     = $_COOKIE['map_zoom_speed'] ?? '50';
 $mapNumberStyleChecked            = ($_COOKIE['map_number_style'] ?? 'enemy_forces') === 'percentage';

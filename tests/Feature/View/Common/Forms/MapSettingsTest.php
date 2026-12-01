@@ -2,6 +2,9 @@
 
 namespace Tests\Feature\View\Common\Forms;
 
+use App\Features\WalkGraphKillZonePaths;
+use App\Models\DungeonRoute\DungeonRoute;
+use Laravel\Pennant\Feature;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
@@ -114,6 +117,79 @@ final class MapSettingsTest extends PublicTestCase
             $this->assertTrue($this->isInputChecked($html, 'killzones_pulls_settings_map_number_style'));
         } finally {
             unset($_COOKIE['map_number_style']);
+        }
+    }
+
+    #[Test]
+    public function render_givenDungeonRouteAndFeatureActive_checksKillZonePathWalkedBox(): void
+    {
+        // Arrange
+        unset($_COOKIE['kill_zone_path_walked']);
+        Feature::activate(WalkGraphKillZonePaths::class);
+
+        try {
+            // Act
+            $html = view('common.forms.mapsettings', ['edit' => false, 'dungeonroute' => new DungeonRoute()])->render();
+
+            // Assert
+            $this->assertTrue($this->isInputChecked($html, 'map_settings_kill_zone_path_walked'));
+        } finally {
+            Feature::forget(WalkGraphKillZonePaths::class);
+        }
+    }
+
+    #[Test]
+    public function render_givenStraightCookie_leavesKillZonePathWalkedBoxUnchecked(): void
+    {
+        // Arrange
+        $_COOKIE['kill_zone_path_walked'] = '0';
+        Feature::activate(WalkGraphKillZonePaths::class);
+
+        try {
+            // Act
+            $html = view('common.forms.mapsettings', ['edit' => false, 'dungeonroute' => new DungeonRoute()])->render();
+
+            // Assert
+            $this->assertFalse($this->isInputChecked($html, 'map_settings_kill_zone_path_walked'));
+        } finally {
+            unset($_COOKIE['kill_zone_path_walked']);
+            Feature::forget(WalkGraphKillZonePaths::class);
+        }
+    }
+
+    #[Test]
+    public function render_givenFeatureInactive_omitsKillZonePathWalkedBox(): void
+    {
+        // Arrange
+        Feature::deactivate(WalkGraphKillZonePaths::class);
+
+        try {
+            // Act
+            $html = view('common.forms.mapsettings', ['edit' => false, 'dungeonroute' => new DungeonRoute()])->render();
+
+            // Assert
+            $this->assertStringContainsString('id="map_settings_kill_zone_path_weight"', $html);
+            $this->assertStringNotContainsString('id="map_settings_kill_zone_path_walked"', $html);
+        } finally {
+            Feature::forget(WalkGraphKillZonePaths::class);
+        }
+    }
+
+    #[Test]
+    public function render_givenNoDungeonRoute_omitsKillZonePathWalkedBox(): void
+    {
+        // Arrange
+        Feature::activate(WalkGraphKillZonePaths::class);
+
+        try {
+            // Act
+            $html = view('common.forms.mapsettings', ['edit' => false])->render();
+
+            // Assert
+            $this->assertStringContainsString('id="map_settings_kill_zone_path_weight"', $html);
+            $this->assertStringNotContainsString('id="map_settings_kill_zone_path_walked"', $html);
+        } finally {
+            Feature::forget(WalkGraphKillZonePaths::class);
         }
     }
 
