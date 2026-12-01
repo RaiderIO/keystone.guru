@@ -10,6 +10,8 @@ use App\Models\Notification\NotificationMessage;
 use App\Models\Notification\UserNotification;
 use App\Models\Notification\UserNotificationPreference;
 use App\Models\User;
+use App\Service\Cache\CacheService;
+use App\Service\Cache\CacheServiceInterface;
 use App\Service\Notification\NotificationServiceInterface;
 use App\Service\Notification\NotificationTarget;
 use PHPUnit\Framework\Attributes\Group;
@@ -152,6 +154,36 @@ final class NotificationServicePreferencesTest extends PublicTestCase
             self::assertCount(0, $feedWhileOff);
             self::assertSame(1, $this->notificationService->getUnreadCount($user->fresh()));
             self::assertCount(1, $this->notificationService->getFeed($user->fresh()));
+        } finally {
+            $this->cleanUp($user);
+        }
+    }
+
+    /**
+     * The targeted unread count is cached per user for minutes; a preference change must not leave
+     * the badge counting what the feed now hides.
+     */
+    #[Test]
+    public function updatePreferences_givenCachedUnreadCount_refreshesTheCount(): void
+    {
+        // Arrange
+        $user = null;
+
+        try {
+            // The dev/test binding never writes remember() results, which would hide a stale count
+            app()->bind(CacheServiceInterface::class, CacheService::class);
+            $notificationService = app(NotificationServiceInterface::class);
+
+            $user = $this->createRecipient();
+            $notificationService->sendCustom('A targeted message', NotificationTarget::user($user), self::ADMIN_USER_ID);
+            self::assertSame(1, $notificationService->getUnreadCount($user->fresh()));
+
+            // Act
+            $notificationService->updatePreferences($user->fresh(), true, $this->adminCustomInternal(false));
+            $unreadCount = $notificationService->getUnreadCount($user->fresh());
+
+            // Assert
+            self::assertSame(0, $unreadCount);
         } finally {
             $this->cleanUp($user);
         }
