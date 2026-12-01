@@ -29,17 +29,35 @@ export function buildLangBundles(rootDir, version, production) {
     let fallbackGroups = null;
     const getFallbackGroups = () => fallbackGroups ??= readLocaleGroups(langRoot, 'en_US');
 
+    // A locale's AI sibling is parsed for both bundles; only the last locale read is kept, since
+    // holding every parsed locale costs more memory than the build has
+    let lastRead = {locale: null, groups: null};
+    const getLocaleGroups = locale => {
+        if (lastRead.locale !== locale) {
+            lastRead = {locale, groups: readLocaleGroups(langRoot, locale)};
+        }
+
+        return lastRead.groups;
+    };
+
     const built = [];
     for (const locale of locales) {
         if (!shouldBuildLocale(locale, process.env.APP_ENV, buildLocales)) {
             continue;
         }
 
-        // Mirrors Laravel's server-side __() fallback to en_US, so a key a locale's translators
-        // haven't caught up on yet still renders instead of showing the raw key.
-        const groups = locale === 'en_US'
+        // Mirrors Laravel's server-side __() fallback (the locale's AI sibling, then en_US), so a
+        // key a locale's translators haven't caught up on yet still renders instead of showing the
+        // raw key.
+        const aiLocale = `${locale}_ai`;
+        const groups   = locale === 'en_US'
             ? getFallbackGroups()
-            : mergeTranslationsWithFallback(readLocaleGroups(langRoot, locale), getFallbackGroups());
+            : mergeTranslationsWithFallback(
+                locales.includes(aiLocale)
+                    ? mergeTranslationsWithFallback(getLocaleGroups(locale), getLocaleGroups(aiLocale))
+                    : getLocaleGroups(locale),
+                getFallbackGroups(),
+            );
 
         const messages = {};
         for (const [group, value] of Object.entries(groups)) {

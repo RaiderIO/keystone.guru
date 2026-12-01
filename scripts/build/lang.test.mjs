@@ -401,3 +401,71 @@ describe('buildLangBundles locale selection', () => {
         expect(warn).not.toHaveBeenCalled();
     });
 });
+
+describe('buildLangBundles AI sibling fallback', () => {
+    /**
+     * Builds every locale in `sources` and runs each requested bundle the way the browser does.
+     *
+     * @param {Object<string, string>} sources Locale directory name => PHP source of its js.php.
+     * @param {string[]}               locales The locales whose bundle to run.
+     * @returns {Object<string, Lang>} The Lang instance each requested bundle populated.
+     */
+    function buildAndRunBundles(sources, locales) {
+        const rootDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ksg-lang-'));
+
+        try {
+            for (const [locale, source] of Object.entries(sources)) {
+                fs.mkdirSync(path.join(rootDir, 'lang', locale), {recursive: true});
+                fs.writeFileSync(path.join(rootDir, 'lang', locale, 'js.php'), source);
+            }
+
+            withEnv({APP_ENV: 'testing'}, () => buildLangBundles(rootDir, 'v1', false));
+
+            return Object.fromEntries(locales.map(locale => {
+                const code   = fs.readFileSync(path.join(rootDir, 'public', 'js', `lang-${locale}-v1.js`), 'utf8');
+                const window = {Lang, lang: new Lang({messages: {}, locale})};
+                new Function('window', code)(window);
+
+                return [locale, window.lang];
+            }));
+        } finally {
+            fs.rmSync(rootDir, {recursive: true, force: true});
+        }
+    }
+
+    const sources = {
+        de_DE:    "<?php\n\nreturn ['edit_label' => 'Bearbeiten (Mensch)', 'save_label' => ''];\n",
+        de_DE_ai: "<?php\n\nreturn ['edit_label' => 'Bearbeiten', 'save_label' => 'Speichern', 'delete_label' => 'Löschen', 'copy_label' => ''];\n",
+        uk_UA:    "<?php\n\nreturn ['edit_label' => 'Редагувати', 'save_label' => ''];\n",
+        en_US:    "<?php\n\nreturn ['edit_label' => 'Edit', 'save_label' => 'Save', 'delete_label' => 'Delete', 'copy_label' => 'Copy'];\n",
+    };
+
+    it('buildLangBundles_givenLocaleWithAiSibling_resolvesOwnThenAiThenEnUsValues', () => {
+        // Act
+        const {de_DE: lang} = buildAndRunBundles(sources, ['de_DE']);
+
+        // Assert
+        expect(lang.get('js.edit_label')).toBe('Bearbeiten (Mensch)');
+        expect(lang.get('js.save_label')).toBe('Speichern');
+        expect(lang.get('js.delete_label')).toBe('Löschen');
+        expect(lang.get('js.copy_label')).toBe('Copy');
+    });
+
+    it('buildLangBundles_givenAiLocaleBuiltAfterItsSibling_keepsItsOwnValues', () => {
+        // Act
+        const {de_DE_ai: lang} = buildAndRunBundles(sources, ['de_DE_ai']);
+
+        // Assert
+        expect(lang.get('js.edit_label')).toBe('Bearbeiten');
+        expect(lang.get('js.copy_label')).toBe('Copy');
+    });
+
+    it('buildLangBundles_givenLocaleWithoutAiSibling_resolvesEnUsForAnEmptyValue', () => {
+        // Act
+        const {uk_UA: lang} = buildAndRunBundles(sources, ['uk_UA']);
+
+        // Assert
+        expect(lang.get('js.edit_label')).toBe('Редагувати');
+        expect(lang.get('js.save_label')).toBe('Save');
+    });
+});

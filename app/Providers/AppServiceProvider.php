@@ -108,8 +108,8 @@ class AppServiceProvider extends ServiceProvider
             $app['config']->get('cache.limiter'),
         )));
 
-        // An empty translation falls back to en_US instead of rendering a blank - see EmptyTranslationFallbackTranslator
-        $this->app->extend('translator', static fn(Translator $translator) => EmptyTranslationFallbackTranslator::fromTranslator($translator));
+        // An empty translation falls back to the AI locale, then en_US, instead of rendering a blank - see EmptyTranslationFallbackTranslator
+        $this->app->extend('translator', static fn(Translator $translator) => EmptyTranslationFallbackTranslator::fromTranslator($translator, config('language.all', [])));
 
         // trans_choice()'s plural rules don't know the `*_ai` locales - see AiLocaleMessageSelector
         $this->app->afterResolving('translator', static fn(Translator $translator) => $translator->setSelector(new AiLocaleMessageSelector()));
