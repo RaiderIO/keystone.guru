@@ -2,6 +2,7 @@
 
 namespace Tests\Fixtures;
 
+use App\Logging\EventStructuredLoggingInterface;
 use App\Service\AffixGroup\Logging\AffixGroupEaseTierServiceLoggingInterface;
 use App\Service\Cache\Logging\CacheServiceLoggingInterface;
 use App\Service\Cloudflare\Logging\CloudflareServiceLoggingInterface;
@@ -28,6 +29,14 @@ class LoggingFixtures
         $logManager->method('channel')->willReturnSelf();
 
         return $logManager;
+    }
+
+    /**
+     * Records the events logged on a mocked EventStructuredLogging interface; assert on the result after acting.
+     */
+    public static function recordEvents(MockObject&EventStructuredLoggingInterface $log): LoggedEvents
+    {
+        return new LoggedEvents($log);
     }
 
     /**
@@ -71,7 +80,7 @@ class LoggingFixtures
      */
     public static function createSpellServiceLogging(
         PublicTestCase $testCase,
-    ): MockObject|SpellServiceLoggingInterface {
+    ): MockObject&SpellServiceLoggingInterface {
         return $testCase->createMockPublic(SpellServiceLoggingInterface::class);
     }
 

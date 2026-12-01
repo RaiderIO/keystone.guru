@@ -203,7 +203,7 @@ class EventStructuredLoggingTest extends PublicTestCase
         $this->expectException(BadMethodCallException::class);
 
         // Act
-        $log->somethingBroke(5, 'RuntimeException');
+        $log->somethingBroke(5, 'RuntimeException'); // @phpstan-ignore keystoneGuru.logEventPositionalArgument
     }
 
     /**
@@ -224,7 +224,7 @@ class EventStructuredLoggingTest extends PublicTestCase
             ));
 
         // Act
-        $log->somethingBroke(5, 'RuntimeException');
+        $log->somethingBroke(5, 'RuntimeException'); // @phpstan-ignore keystoneGuru.logEventPositionalArgument
 
         // Assert
         // Checked by the expectation above

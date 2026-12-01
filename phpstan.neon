@@ -1,6 +1,9 @@
 includes:
     - vendor/larastan/larastan/extension.neon
 
+rules:
+    - Tests\PHPStan\Rules\LogEventNamedArgumentsRule
+
 parameters:
     # Fixed (gitignored) location so the result cache survives between runs; CI persists it via
     # actions/cache in php-lint.yml (#4343)
@@ -36,6 +39,8 @@ parameters:
         - database/factories/ModelFactory.php
         - database/seeders/combatlogs
         - database/seeders/dungeondata
+        # Deliberately positional log event calls, the fixture of LogEventNamedArgumentsRuleTest
+        - tests/Unit/PHPStan/Rules/data
 
     ignoreErrors:
         # Blade templates use ??= as a pattern to set optional variable defaults
