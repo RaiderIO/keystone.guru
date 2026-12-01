@@ -128,8 +128,9 @@ abstract class McpTestCase extends PublicTestCase
     }
 
     /**
-     * Packs of the mapping version holding at least $minEnemies enemies, every one of them always pullable, with those
-     * enemies loaded - so a pull of the whole pack kills exactly the enemies loaded.
+     * Packs of the mapping version holding at least $minEnemies enemies, every one of them always pullable and on the
+     * pack's own floor, with those enemies loaded - so a pull of the whole pack kills exactly the enemies loaded, and
+     * stands on the pack's floor.
      *
      * @return EloquentCollection<int, EnemyPack>
      */
@@ -138,6 +139,7 @@ abstract class McpTestCase extends PublicTestCase
         $enemyPacks = $mappingVersion->enemyPacks()
             ->whereHas('enemies', null, '>=', $minEnemies)
             ->whereDoesntHave('enemies', static fn(Builder $builder) => $builder->whereNot(self::alwaysPullable(...)))
+            ->whereDoesntHave('enemies', static fn(Builder $builder) => $builder->whereColumn('enemies.floor_id', '<>', 'enemy_packs.floor_id'))
             ->with('enemies')
             ->orderBy('id')
             ->limit($count)
