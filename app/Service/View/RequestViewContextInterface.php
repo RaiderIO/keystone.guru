@@ -39,4 +39,21 @@ interface RequestViewContextInterface
      * middleware and would bounce an authenticated user elsewhere.
      */
     public function isCurrentRouteGuestOnly(): bool;
+
+    /**
+     * Whether the line between pulls can follow the walk graph for the current user at all.
+     */
+    public function isKillZonePathWalkGraphAvailable(): bool;
+
+    /**
+     * Whether the current user wants the line between pulls drawn along how players walk, rather than straight.
+     * Their stored preference, else the guest's cookie, else on.
+     */
+    public function isKillZonePathWalked(): bool;
+
+    /**
+     * Whether the line between pulls should follow the walk graph for the current user: it is available to them and
+     * they have not switched it off.
+     */
+    public function shouldFollowKillZonePathWalkGraph(): bool;
 }

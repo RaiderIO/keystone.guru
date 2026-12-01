@@ -75,7 +75,7 @@ final class FloorDisplayOrderTest extends PublicTestCase
 
         // Act
         $visibleFloors = app(MapContextServiceInterface::class)
-            ->createMapContextDungeonRoute($dungeonRoute, User::MAP_FACADE_STYLE_SPLIT_FLOORS)
+            ->createMapContextDungeonRoute($dungeonRoute, User::MAP_FACADE_STYLE_SPLIT_FLOORS, false)
             ->getVisibleFloors();
 
         // Assert

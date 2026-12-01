@@ -254,7 +254,7 @@ final class KillZonePathServiceTransportTest extends PublicTestCase
             $this->createKillZone($dungeonRoute, $this->floor, 300, 0, 2);
 
             // Act
-            $result = app(KillZonePathServiceInterface::class)->calculateForRoute($dungeonRoute, false);
+            $result = app(KillZonePathServiceInterface::class)->calculateForRoute($dungeonRoute, false, false);
 
             // Assert - one segment walks to the transport, the next walks on from where it arrives
             $this->assertCount(2, $result);

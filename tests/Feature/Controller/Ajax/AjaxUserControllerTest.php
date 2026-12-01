@@ -142,6 +142,56 @@ final class AjaxUserControllerTest extends AjaxPublicTestCase
         }
     }
 
+    #[Test]
+    public function store_givenKillZonePathWalkedOff_updatesAndReturnsIt(): void
+    {
+        $user = null;
+
+        try {
+            // Arrange
+            $user = User::factory()->create(['kill_zone_path_walked' => true]);
+            $user->addRole(Role::ROLE_USER);
+            $this->actingAs($user);
+
+            // Act
+            $response = $this->putJson(sprintf('/ajax/user/%s', $user->public_key), [
+                'kill_zone_path_walked' => 0,
+            ]);
+
+            // Assert
+            $response->assertOk();
+            $response->assertJsonPath('kill_zone_path_walked', false);
+            $this->assertFalse($user->refresh()->kill_zone_path_walked);
+        } finally {
+            $user?->delete();
+        }
+    }
+
+    #[Test]
+    public function store_givenNonBooleanKillZonePathWalked_returnsValidationErrorAndKeepsIt(): void
+    {
+        $user = null;
+
+        try {
+            // Arrange
+            $user = User::factory()->create(['kill_zone_path_walked' => true]);
+            $user->addRole(Role::ROLE_USER);
+            $this->actingAs($user);
+
+            // Act
+            $response = $this->putJson(sprintf('/ajax/user/%s', $user->public_key), [
+                'kill_zone_path_walked' => 'sometimes',
+            ]);
+
+            // Assert
+            $response->assertUnprocessable();
+            $response->assertJsonValidationErrors(['kill_zone_path_walked']);
+            $this->assertTrue($user->refresh()->kill_zone_path_walked);
+        } finally {
+            $user?->delete();
+        }
+    }
+
     /**
      * @param TestResponse<\Symfony\Component\HttpFoundation\Response> $response
      */

@@ -11,6 +11,7 @@ use App\Models\User;
 use App\Service\Floor\FloorResolutionServiceInterface;
 use App\Service\MapContext\MapContextServiceInterface;
 use App\Service\Reverb\ReverbHttpApiServiceInterface;
+use App\Service\View\RequestViewContextInterface;
 use Auth;
 use Exception;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -97,6 +98,7 @@ class LiveSessionController extends Controller
     public function view(
         Request                         $request,
         MapContextServiceInterface      $mapContextService,
+        RequestViewContextInterface     $requestViewContext,
         FloorResolutionServiceInterface $floorResolutionService,
         Dungeon                         $dungeon,
         DungeonRoute                    $dungeonroute,
@@ -108,6 +110,7 @@ class LiveSessionController extends Controller
         return $this->viewFloor(
             $request,
             $mapContextService,
+            $requestViewContext,
             $floorResolutionService,
             $dungeon,
             $dungeonroute,
@@ -125,6 +128,7 @@ class LiveSessionController extends Controller
     public function viewFloor(
         Request                         $request,
         MapContextServiceInterface      $mapContextService,
+        RequestViewContextInterface     $requestViewContext,
         FloorResolutionServiceInterface $floorResolutionService,
         Dungeon                         $dungeon,
         DungeonRoute                    $dungeonroute,
@@ -171,7 +175,7 @@ class LiveSessionController extends Controller
                 'title'        => $dungeonroute->getTitleSlug(),
                 'liveSession'  => $liveSession,
                 'floor'        => $resolvedFloor->floor,
-                'mapContext'   => $mapContextService->createMapContextLiveSession($liveSession, User::getCurrentUserMapFacadeStyle()),
+                'mapContext'   => $mapContextService->createMapContextLiveSession($liveSession, User::getCurrentUserMapFacadeStyle(), $requestViewContext->shouldFollowKillZonePathWalkGraph()),
             ]);
         }
     }

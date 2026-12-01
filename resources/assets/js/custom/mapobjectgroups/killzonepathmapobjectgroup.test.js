@@ -181,3 +181,31 @@ describe('KillZonePathMapObjectGroup.refresh', () => {
         expect(group.createNewPath).toHaveBeenCalledTimes(2);
     });
 });
+
+describe('KillZonePathMapObjectGroup._fetchAndRefreshCurrentRoute', () => {
+    globalThis.MapContextDungeonRoute = class MapContextDungeonRoute {
+        getPublicKey() {
+            return 'abcdef1';
+        }
+    };
+
+    it('fetches the paths of the route on the map', () => {
+        const group = buildGroup();
+        group.fetchAndRefresh = vi.fn();
+        globalThis.getState = () => ({getMapContext: () => new MapContextDungeonRoute()});
+
+        group._fetchAndRefreshCurrentRoute();
+
+        expect(group.fetchAndRefresh.mock.calls).toEqual([['abcdef1']]);
+    });
+
+    it('fetches nothing when the map shows no route', () => {
+        const group = buildGroup();
+        group.fetchAndRefresh = vi.fn();
+        globalThis.getState = () => ({getMapContext: () => ({})});
+
+        group._fetchAndRefreshCurrentRoute();
+
+        expect(group.fetchAndRefresh).not.toHaveBeenCalled();
+    });
+});

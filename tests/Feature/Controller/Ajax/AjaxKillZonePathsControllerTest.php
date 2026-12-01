@@ -2,11 +2,15 @@
 
 namespace Tests\Feature\Controller\Ajax;
 
+use App\Features\WalkGraphKillZonePaths;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\Floor\Floor;
 use App\Models\KillZone\KillZone;
 use App\Models\PublishedState;
 use App\Models\User;
+use App\Service\KillZonePath\KillZonePathServiceInterface;
+use Laravel\Pennant\Feature;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Teapot\StatusCode;
@@ -25,6 +29,46 @@ final class AjaxKillZonePathsControllerTest extends DungeonRouteTestBase
 
         $this->dungeonRoute->delete();
         $this->dungeonRoute = $this->createNonFacadeDungeonRouteWithEnemies();
+    }
+
+    #[Test]
+    #[DataProvider('paths_givenUserWithWalkGraphFeature_dataProvider')]
+    public function paths_givenUserWithWalkGraphFeature_followsTheWalkGraphOnlyWhenTheyWantTheWalkedLine(bool $killZonePathWalked): void
+    {
+        // Arrange
+        $user = User::factory()->create(['kill_zone_path_walked' => $killZonePathWalked]);
+        $this->actingAs($user->refresh());
+        Feature::for($user)->activate(WalkGraphKillZonePaths::class);
+
+        $killZonePathService = $this->createMock(KillZonePathServiceInterface::class);
+        $killZonePathService->expects($this->once())
+            ->method('calculateForRoute')
+            ->with($this->anything(), $this->anything(), $killZonePathWalked)
+            ->willReturn([]);
+        $this->app->instance(KillZonePathServiceInterface::class, $killZonePathService);
+
+        try {
+            // Act
+            $response = $this->get(sprintf('/ajax/%s/killzone/paths', $this->dungeonRoute->public_key));
+
+            // Assert
+            $response->assertOk();
+            $this->assertSame([], $response->json('killzone_paths'));
+        } finally {
+            Feature::for($user)->forget(WalkGraphKillZonePaths::class);
+            $user->delete();
+        }
+    }
+
+    /**
+     * @return array<string, array{bool}>
+     */
+    public static function paths_givenUserWithWalkGraphFeature_dataProvider(): array
+    {
+        return [
+            'walked'   => [true],
+            'straight' => [false],
+        ];
     }
 
     #[Test]

@@ -23,6 +23,7 @@ use App\Service\Expansion\ExpansionServiceInterface;
 use App\Service\Floor\FloorResolutionServiceInterface;
 use App\Service\MapContext\MapContextServiceInterface;
 use App\Service\Season\SeasonServiceInterface;
+use App\Service\View\RequestViewContextInterface;
 use Exception;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Contracts\Foundation\Application;
@@ -87,6 +88,7 @@ class DungeonRouteController extends Controller
     public function viewFloor(
         DungeonRouteBaseUrlFormRequest  $request,
         MapContextServiceInterface      $mapContextService,
+        RequestViewContextInterface     $requestViewContext,
         ThumbnailServiceInterface       $thumbnailService,
         FloorResolutionServiceInterface $floorResolutionService,
         Dungeon                         $dungeon,
@@ -141,7 +143,7 @@ class DungeonRouteController extends Controller
                 'current_report' => $currentReport,
                 'floor'          => $floor,
                 'parameters'     => $request->validated(),
-                'mapContext'     => $mapContextService->createMapContextDungeonRoute($dungeonroute, User::getCurrentUserMapFacadeStyle()),
+                'mapContext'     => $mapContextService->createMapContextDungeonRoute($dungeonroute, User::getCurrentUserMapFacadeStyle(), $requestViewContext->shouldFollowKillZonePathWalkGraph()),
             ]);
         }
     }
@@ -177,6 +179,7 @@ class DungeonRouteController extends Controller
     public function presentFloor(
         DungeonRouteBaseUrlFormRequest  $request,
         MapContextServiceInterface      $mapContextService,
+        RequestViewContextInterface     $requestViewContext,
         FloorResolutionServiceInterface $floorResolutionService,
         Dungeon                         $dungeon,
         DungeonRoute                    $dungeonroute,
@@ -218,7 +221,7 @@ class DungeonRouteController extends Controller
                 'title'        => $dungeonroute->getTitleSlug(),
                 'floor'        => $resolvedFloor->floor,
                 'parameters'   => $request->validated(),
-                'mapContext'   => $mapContextService->createMapContextDungeonRoute($dungeonroute, User::getCurrentUserMapFacadeStyle()),
+                'mapContext'   => $mapContextService->createMapContextDungeonRoute($dungeonroute, User::getCurrentUserMapFacadeStyle(), $requestViewContext->shouldFollowKillZonePathWalkGraph()),
             ]);
         }
     }
@@ -231,6 +234,7 @@ class DungeonRouteController extends Controller
     public function preview(
         DungeonRoutePreviewUrlFormRequest $request,
         MapContextServiceInterface        $mapContextService,
+        RequestViewContextInterface       $requestViewContext,
         Dungeon                           $dungeon,
         DungeonRoute                      $dungeonroute,
         string                            $title,
@@ -274,7 +278,7 @@ class DungeonRouteController extends Controller
         return view('dungeonroute.preview', [
             'dungeonroute'   => $dungeonroute,
             'floor'          => $floor,
-            'mapContext'     => $mapContextService->createMapContextDungeonRoute($dungeonroute, $mapFacadeStyle),
+            'mapContext'     => $mapContextService->createMapContextDungeonRoute($dungeonroute, $mapFacadeStyle, $requestViewContext->shouldFollowKillZonePathWalkGraph()),
             'defaultZoom'    => $zoomLevel,
             'mapFacadeStyle' => $mapFacadeStyle,
             // The factor to multiply the killzone-path (pull-connection) line weight by so a small miniature
@@ -423,6 +427,7 @@ class DungeonRouteController extends Controller
      */
     public function editFloor(
         MapContextServiceInterface      $mapContextService,
+        RequestViewContextInterface     $requestViewContext,
         SeasonServiceInterface          $seasonService,
         DungeonRouteBaseUrlFormRequest  $request,
         FloorResolutionServiceInterface $floorResolutionService,
@@ -472,7 +477,7 @@ class DungeonRouteController extends Controller
                 'dungeonroute' => $dungeonroute,
                 'title'        => $dungeonroute->getTitleSlug(),
                 'floor'        => $floor,
-                'mapContext'   => $mapContextService->createMapContextDungeonRoute($dungeonroute, User::getCurrentUserMapFacadeStyle()),
+                'mapContext'   => $mapContextService->createMapContextDungeonRoute($dungeonroute, User::getCurrentUserMapFacadeStyle(), $requestViewContext->shouldFollowKillZonePathWalkGraph()),
                 'floorIndex'   => $floorIndex,
                 'keyLevelMin'  => $season?->key_level_min ?? config('keystoneguru.keystone.levels.default_min'), // @phpstan-ignore nullsafe.neverNull
                 'keyLevelMax'  => $season?->key_level_max ?? config('keystoneguru.keystone.levels.default_max'), // @phpstan-ignore nullsafe.neverNull
@@ -489,6 +494,7 @@ class DungeonRouteController extends Controller
     public function embed(
         DungeonRouteEmbedUrlFormRequest $request,
         MapContextServiceInterface      $mapContextService,
+        RequestViewContextInterface     $requestViewContext,
         FloorResolutionServiceInterface $floorResolutionService,
         Dungeon                         $dungeon,
         DungeonRoute                    $dungeonroute,
@@ -535,7 +541,7 @@ class DungeonRouteController extends Controller
             'title'          => $dungeonroute->getTitleSlug(),
             'floor'          => $floor,
             'mapFacadeStyle' => $mapFacadeStyle,
-            'mapContext'     => $mapContextService->createMapContextDungeonRoute($dungeonroute, User::getCurrentUserMapFacadeStyle()),
+            'mapContext'     => $mapContextService->createMapContextDungeonRoute($dungeonroute, User::getCurrentUserMapFacadeStyle(), $requestViewContext->shouldFollowKillZonePathWalkGraph()),
             'parameters'     => $validated,
             'embedOptions'   => [
                 'style' => $style,

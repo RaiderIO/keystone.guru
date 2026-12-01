@@ -16,6 +16,7 @@ use App\Models\User;
 use App\Service\KillZone\Exceptions\KillZoneDeleteRefusedException;
 use App\Service\KillZone\KillZoneServiceInterface;
 use App\Service\KillZonePath\KillZonePathServiceInterface;
+use App\Service\View\RequestViewContextInterface;
 use Exception;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Broadcasting\BroadcastException;
@@ -39,12 +40,19 @@ class AjaxKillZoneController extends Controller
     /**
      * @return array<int, array<int, array{lat: float, lng: float, floor_id: int|null}>>
      */
-    private function getKillZonePaths(KillZonePathServiceInterface $killZonePathService, DungeonRoute $dungeonRoute): array
-    {
+    private function getKillZonePaths(
+        KillZonePathServiceInterface $killZonePathService,
+        RequestViewContextInterface  $requestViewContext,
+        DungeonRoute                 $dungeonRoute,
+    ): array {
         $useFacade = $dungeonRoute->mappingVersion->facade_enabled &&
             User::getCurrentUserMapFacadeStyle() === User::MAP_FACADE_STYLE_FACADE;
 
-        return $killZonePathService->calculateForRoute($dungeonRoute, $useFacade);
+        return $killZonePathService->calculateForRoute(
+            $dungeonRoute,
+            $useFacade,
+            $requestViewContext->shouldFollowKillZonePathWalkGraph(),
+        );
     }
 
     /**
@@ -52,12 +60,13 @@ class AjaxKillZoneController extends Controller
      */
     public function paths(
         KillZonePathServiceInterface $killZonePathService,
+        RequestViewContextInterface  $requestViewContext,
         DungeonRoute                 $dungeonRoute,
     ): array {
         Gate::authorize('view', $dungeonRoute);
 
         return [
-            'killzone_paths' => $this->getKillZonePaths($killZonePathService, $dungeonRoute),
+            'killzone_paths' => $this->getKillZonePaths($killZonePathService, $requestViewContext, $dungeonRoute),
         ];
     }
 
@@ -79,6 +88,7 @@ class AjaxKillZoneController extends Controller
     public function store(
         KillZoneServiceInterface     $killZoneService,
         KillZonePathServiceInterface $killZonePathService,
+        RequestViewContextInterface  $requestViewContext,
         APIKillZoneFormRequest       $request,
         DungeonRoute                 $dungeonRoute,
         ?KillZone                    $killZone = null,
@@ -126,7 +136,7 @@ class AjaxKillZoneController extends Controller
             // broadcast at this point, so a failure computing this cosmetic add-on must not be
             // reported back to the client as a total failure - the caller would never learn the
             // save actually succeeded and retry with an id-less payload, creating a duplicate.
-            $result->setAttribute('killzone_paths', $this->getKillZonePaths($killZonePathService, $dungeonRoute));
+            $result->setAttribute('killzone_paths', $this->getKillZonePaths($killZonePathService, $requestViewContext, $dungeonRoute));
         } catch (Exception $exception) {
             report($exception);
 
@@ -144,6 +154,7 @@ class AjaxKillZoneController extends Controller
     public function storeAll(
         KillZoneServiceInterface     $killZoneService,
         KillZonePathServiceInterface $killZonePathService,
+        RequestViewContextInterface  $requestViewContext,
         APIKillZoneMassFormRequest   $request,
         DungeonRoute                 $dungeonRoute,
     ) {
@@ -282,7 +293,7 @@ class AjaxKillZoneController extends Controller
         return [
             'enemy_forces'   => $enemyForces,
             'killzone_ids'   => $killZoneIds,
-            'killzone_paths' => $this->getKillZonePaths($killZonePathService, $dungeonRoute),
+            'killzone_paths' => $this->getKillZonePaths($killZonePathService, $requestViewContext, $dungeonRoute),
         ];
     }
 
@@ -294,6 +305,7 @@ class AjaxKillZoneController extends Controller
     public function delete(
         KillZoneServiceInterface     $killZoneService,
         KillZonePathServiceInterface $killZonePathService,
+        RequestViewContextInterface  $requestViewContext,
         Request                      $request,
         DungeonRoute                 $dungeonRoute,
         KillZone                     $killZone,
@@ -322,7 +334,7 @@ class AjaxKillZoneController extends Controller
             $result = [
                 'enemy_forces'   => $enemyForces,
                 'killzone_count' => $dungeonRoute->killZones()->count(),
-                'killzone_paths' => $this->getKillZonePaths($killZonePathService, $dungeonRoute),
+                'killzone_paths' => $this->getKillZonePaths($killZonePathService, $requestViewContext, $dungeonRoute),
             ];
         } catch (Exception $exception) {
             report($exception);
@@ -340,6 +352,7 @@ class AjaxKillZoneController extends Controller
      */
     public function deleteAll(
         KillZonePathServiceInterface $killZonePathService,
+        RequestViewContextInterface  $requestViewContext,
         APIDeleteAllFormRequest      $request,
         DungeonRoute                 $dungeonRoute,
     ) {
@@ -403,7 +416,7 @@ class AjaxKillZoneController extends Controller
                 // floor unions would widen the very lock window the retries above exist to absorb
                 $result = [
                     'enemy_forces'   => 0,
-                    'killzone_paths' => $this->getKillZonePaths($killZonePathService, $dungeonRoute),
+                    'killzone_paths' => $this->getKillZonePaths($killZonePathService, $requestViewContext, $dungeonRoute),
                 ];
             } catch (\Exception $exception) {
                 report($exception);

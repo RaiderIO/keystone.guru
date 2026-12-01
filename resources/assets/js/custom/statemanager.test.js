@@ -472,6 +472,20 @@ describe('StateManager cookie-backed display settings', () => {
         expect(received[0].data).toEqual({weight: 9});
     });
 
+    test('getKillZonePathWalked_givenNoStoredValue_returnsTrue', () => {
+        expect(makeStateManager().getKillZonePathWalked()).toBe(true);
+    });
+
+    test.each([false, true])('setKillZonePathWalked_given%s_storesItAndNotifies', (walked) => {
+        const stateManager = makeStateManager();
+        const received = listenFor(stateManager, 'killzonepathwalked:changed');
+
+        stateManager.setKillZonePathWalked(walked);
+
+        expect(stateManager.getKillZonePathWalked()).toBe(walked);
+        expect(received[0].data).toEqual({walked: walked});
+    });
+
     test('getMapZoomSpeed_givenAStoredValue_parsesItBackToANumber', () => {
         const stateManager = makeStateManager();
 

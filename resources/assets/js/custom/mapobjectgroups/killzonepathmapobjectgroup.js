@@ -64,6 +64,19 @@ class KillZonePathMapObjectGroup extends PolylineMapObjectGroup {
     }
 
     /**
+     * The paths are drawn server-side, so a change in how they are drawn means fetching them again.
+     *
+     * @private
+     */
+    _fetchAndRefreshCurrentRoute() {
+        let mapContext = getState().getMapContext();
+
+        if (mapContext instanceof MapContextDungeonRoute) {
+            this.fetchAndRefresh(mapContext.getPublicKey());
+        }
+    }
+
+    /**
      * @param {Array}  [killZonePaths] Updated path segments from server
      */
     refresh(killZonePaths = null) {
@@ -201,6 +214,7 @@ class KillZonePathMapObjectGroup extends PolylineMapObjectGroup {
         killZoneMapObjectGroup.register('delete:success', this, killZoneDeletedFn);
 
         getState().register('killzonepathweight:changed', this, () => this.refresh());
+        getState().register('killzonepathwalked:changed', this, () => this._fetchAndRefreshCurrentRoute());
 
         this.refresh();
         this._initialized = true;

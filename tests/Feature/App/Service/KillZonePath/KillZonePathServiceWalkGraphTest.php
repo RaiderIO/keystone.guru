@@ -2,7 +2,6 @@
 
 namespace Tests\Feature\App\Service\KillZonePath;
 
-use App\Features\WalkGraphKillZonePaths;
 use App\Logic\Structs\IngameXY;
 use App\Logic\Structs\LatLng;
 use App\Logic\Structs\PathStep;
@@ -16,7 +15,6 @@ use App\Models\WalkGraph\WalkGraph;
 use App\Service\Coordinates\CoordinatesServiceInterface;
 use App\Service\KillZonePath\KillZonePathServiceInterface;
 use Database\Factories\FloorFactory;
-use Laravel\Pennant\Feature;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Fixtures\Traits\CreatesDungeon;
@@ -302,19 +300,18 @@ final class KillZonePathServiceWalkGraphTest extends PublicTestCase
     }
 
     #[Test]
-    public function calculateForRoute_givenFeatureInactive_returnsStraightSegments(): void
+    public function calculateForRoute_givenNotFollowingWalkGraph_returnsStraightSegments(): void
     {
         // Arrange
         $this->createCorridorWalkGraph(1);
         $dungeonRoute = $this->createDungeonRoute();
-        Feature::deactivate(WalkGraphKillZonePaths::class);
 
         try {
             $this->createKillZoneAtCell($dungeonRoute, $this->floor, 0, 0, 1);
             $this->createKillZoneAtCell($dungeonRoute, $this->floor, 2, 0, 2);
 
             // Act
-            $result = app(KillZonePathServiceInterface::class)->calculateForRoute($dungeonRoute, false);
+            $result = app(KillZonePathServiceInterface::class)->calculateForRoute($dungeonRoute, false, false);
 
             // Assert
             $this->assertSame([[
@@ -322,25 +319,23 @@ final class KillZonePathServiceWalkGraphTest extends PublicTestCase
                 $this->cellPoint($this->floor, 2, 0),
             ]], $this->roundPoints($result));
         } finally {
-            Feature::forget(WalkGraphKillZonePaths::class);
             $dungeonRoute->delete();
         }
     }
 
     #[Test]
-    public function calculateForRoute_givenFeatureActive_returnsSegmentsAroundTheWall(): void
+    public function calculateForRoute_givenFollowingWalkGraph_returnsSegmentsAroundTheWall(): void
     {
         // Arrange
         $this->createCorridorWalkGraph(1);
         $dungeonRoute = $this->createDungeonRoute();
-        Feature::activate(WalkGraphKillZonePaths::class);
 
         try {
             $this->createKillZoneAtCell($dungeonRoute, $this->floor, 0, 0, 1);
             $this->createKillZoneAtCell($dungeonRoute, $this->floor, 2, 0, 2);
 
             // Act
-            $result = app(KillZonePathServiceInterface::class)->calculateForRoute($dungeonRoute, false);
+            $result = app(KillZonePathServiceInterface::class)->calculateForRoute($dungeonRoute, false, true);
 
             // Assert
             $this->assertSame([[
@@ -350,7 +345,6 @@ final class KillZonePathServiceWalkGraphTest extends PublicTestCase
                 $this->cellPoint($this->floor, 2, 0),
             ]], $this->roundPoints($result));
         } finally {
-            Feature::forget(WalkGraphKillZonePaths::class);
             $dungeonRoute->delete();
         }
     }

@@ -693,6 +693,22 @@ class StateManager extends Signalable {
     }
 
     /**
+     * @returns {Boolean} Whether the line between pulls follows how players walk rather than running straight
+     */
+    getKillZonePathWalked() {
+        return Cookies.get('kill_zone_path_walked') !== '0';
+    }
+
+    /**
+     * @param {Boolean} walked
+     */
+    setKillZonePathWalked(walked) {
+        Cookies.set('kill_zone_path_walked', walked ? '1' : '0', cookieDefaultAttributes);
+
+        this.signal('killzonepathwalked:changed', {walked: walked});
+    }
+
+    /**
      * @returns {Boolean}
      */
     getPullsSidebarFloorSwitchVisibility() {
