@@ -394,7 +394,7 @@ final class LiveSessionStateServiceTest extends PublicTestCase
             ]);
 
             $mapContext = app(MapContextServiceInterface::class)
-                ->createMapContextLiveSession($liveSession, User::MAP_FACADE_STYLE_SPLIT_FLOORS);
+                ->createMapContextLiveSession($liveSession, User::MAP_FACADE_STYLE_SPLIT_FLOORS, false);
             $mapContextState = $mapContext->toArray()['liveSessionState'];
 
             // Act

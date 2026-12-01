@@ -41,7 +41,7 @@ final class MapContextDungeonRouteTest extends PublicTestCase
         try {
             // Act
             $mapContext = app(MapContextServiceInterface::class)
-                ->createMapContextDungeonRoute($dungeonRoute, User::MAP_FACADE_STYLE_SPLIT_FLOORS)
+                ->createMapContextDungeonRoute($dungeonRoute, User::MAP_FACADE_STYLE_SPLIT_FLOORS, false)
                 ->toArray();
 
             // Assert
@@ -72,7 +72,7 @@ final class MapContextDungeonRouteTest extends PublicTestCase
         try {
             // Act
             $mapContext = app(MapContextServiceInterface::class)
-                ->createMapContextDungeonRoute($dungeonRoute, User::MAP_FACADE_STYLE_SPLIT_FLOORS)
+                ->createMapContextDungeonRoute($dungeonRoute, User::MAP_FACADE_STYLE_SPLIT_FLOORS, false)
                 ->toArray();
 
             // Assert
@@ -105,7 +105,7 @@ final class MapContextDungeonRouteTest extends PublicTestCase
         try {
             // Act
             $mapContext = app(MapContextServiceInterface::class)
-                ->createMapContextDungeonRoute($dungeonRoute->fresh(), User::MAP_FACADE_STYLE_SPLIT_FLOORS)
+                ->createMapContextDungeonRoute($dungeonRoute->fresh(), User::MAP_FACADE_STYLE_SPLIT_FLOORS, false)
                 ->toArray();
 
             // Assert
@@ -133,7 +133,7 @@ final class MapContextDungeonRouteTest extends PublicTestCase
         try {
             // Act
             $mapContext = app(MapContextServiceInterface::class)
-                ->createMapContextDungeonRoute($dungeonRoute->fresh(), User::MAP_FACADE_STYLE_SPLIT_FLOORS)
+                ->createMapContextDungeonRoute($dungeonRoute->fresh(), User::MAP_FACADE_STYLE_SPLIT_FLOORS, false)
                 ->toArray();
 
             // Assert
@@ -155,7 +155,7 @@ final class MapContextDungeonRouteTest extends PublicTestCase
             $killZonePathService = $this->createMockPublic(KillZonePathServiceInterface::class);
             $killZonePathService->expects($this->once())
                 ->method('calculateForRoute')
-                ->with($dungeonRoute, $facadeEnabled)
+                ->with($dungeonRoute, $facadeEnabled, false)
                 ->willReturn([]);
 
             $mapContext = new MapContextDungeonRoute(
@@ -164,6 +164,7 @@ final class MapContextDungeonRouteTest extends PublicTestCase
                 $killZonePathService,
                 $dungeonRoute,
                 User::MAP_FACADE_STYLE_FACADE,
+                false,
             );
 
             // Act
@@ -184,6 +185,50 @@ final class MapContextDungeonRouteTest extends PublicTestCase
         return [
             'facade disabled mapping version' => [false],
             'facade enabled mapping version'  => [true],
+        ];
+    }
+
+    #[Test]
+    #[DataProvider('toArray_givenFollowKillZonePathWalkGraph_dataProvider')]
+    public function toArray_givenFollowKillZonePathWalkGraph_passesItToTheKillZonePathService(bool $followKillZonePathWalkGraph): void
+    {
+        // Arrange
+        $dungeonRoute = $this->createDungeonRoute();
+
+        try {
+            $killZonePathService = $this->createMockPublic(KillZonePathServiceInterface::class);
+            $killZonePathService->expects($this->once())
+                ->method('calculateForRoute')
+                ->with($dungeonRoute, $this->anything(), $followKillZonePathWalkGraph)
+                ->willReturn([]);
+
+            $mapContext = new MapContextDungeonRoute(
+                app(CacheServiceInterface::class),
+                app(CoordinatesServiceInterface::class),
+                $killZonePathService,
+                $dungeonRoute,
+                User::MAP_FACADE_STYLE_SPLIT_FLOORS,
+                $followKillZonePathWalkGraph,
+            );
+
+            // Act
+            $result = $mapContext->toArray();
+
+            // Assert
+            $this->assertSame([], $result['killZonePaths']);
+        } finally {
+            $dungeonRoute->delete();
+        }
+    }
+
+    /**
+     * @return array<string, array{bool}>
+     */
+    public static function toArray_givenFollowKillZonePathWalkGraph_dataProvider(): array
+    {
+        return [
+            'straight' => [false],
+            'walked'   => [true],
         ];
     }
 

@@ -2,6 +2,7 @@
 
 namespace App\Service\View;
 
+use App\Features\WalkGraphKillZonePaths;
 use App\Models\Expansion;
 use App\Models\GameServerRegion;
 use App\Models\GameVersion\GameVersion;
@@ -17,6 +18,7 @@ use Illuminate\Routing\Route as RoutingRoute;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Request;
 use Illuminate\Support\Facades\Route;
+use Laravel\Pennant\Feature;
 
 class RequestViewContext implements RequestViewContextInterface
 {
@@ -38,6 +40,10 @@ class RequestViewContext implements RequestViewContextInterface
     private ?int $numOpenUserReports = null;
 
     private ?int $numUnreadNotifications = null;
+
+    private ?bool $isKillZonePathWalkGraphAvailable = null;
+
+    private ?bool $isKillZonePathWalked = null;
 
     public function __construct(
         private readonly ExpansionServiceInterface    $expansionService,
@@ -92,6 +98,22 @@ class RequestViewContext implements RequestViewContextInterface
     public function isCurrentRouteGuestOnly(): bool
     {
         return $this->isCurrentRouteGuestOnly ??= $this->hasGuestMiddleware(Request::route());
+    }
+
+    public function isKillZonePathWalkGraphAvailable(): bool
+    {
+        return $this->isKillZonePathWalkGraphAvailable ??= Feature::for($this->getUser())->active(WalkGraphKillZonePaths::class);
+    }
+
+    public function isKillZonePathWalked(): bool
+    {
+        return $this->isKillZonePathWalked ??= $this->getUser()?->kill_zone_path_walked ?? // @phpstan-ignore nullsafe.neverNull
+            ($_COOKIE['kill_zone_path_walked'] ?? '1') !== '0';
+    }
+
+    public function shouldFollowKillZonePathWalkGraph(): bool
+    {
+        return $this->isKillZonePathWalkGraphAvailable() && $this->isKillZonePathWalked();
     }
 
     /**

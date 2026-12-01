@@ -107,7 +107,7 @@ final class DungeonRouteMapContextKillZonesTest extends PublicTestCase
                 ]);
             }
 
-            app(KillZonePathServiceInterface::class)->calculateForRoute($route, false);
+            app(KillZonePathServiceInterface::class)->calculateForRoute($route, false, false);
 
             $killZoneQueries = 0;
             DB::listen(static function (QueryExecuted $query) use (&$killZoneQueries): void {

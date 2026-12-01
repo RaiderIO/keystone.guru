@@ -5,7 +5,7 @@ namespace App\Service\KillZonePath;
 use App\Features\WalkGraphKillZonePaths;
 use App\Logic\Structs\PathStep;
 use App\Models\DungeonRoute\DungeonRoute;
-use App\Models\User;
+use App\Service\View\RequestViewContextInterface;
 
 interface KillZonePathServiceInterface
 {
@@ -16,13 +16,15 @@ interface KillZonePathServiceInterface
      * dungeon-start-to-first-pull segment). Each segment is an ordered array
      * of lat/lng/floor_id objects representing the shortest path between those
      * two kill-zones, passing through floor-switch markers and transports as needed; a segment is split where it
-     * takes a transport. While {@see WalkGraphKillZonePaths} is active
-     * for the current user and they have not switched the walked line off ({@see User::getCurrentUserKillZonePathWalked()}),
-     * a segment follows the walk graph like {@see self::findPathsToKillZones()} does.
+     * takes a transport. With $followWalkGraph a segment follows the walk graph like
+     * {@see self::findPathsToKillZones()} does; otherwise every same-floor leg is a straight line.
+     *
+     * @param bool $followWalkGraph whether {@see WalkGraphKillZonePaths} is active for the viewer and they want the
+     *                              walked line ({@see RequestViewContextInterface::shouldFollowKillZonePathWalkGraph()})
      *
      * @return array<int, array<int, array{lat: float, lng: float, floor_id: int|null}>>
      */
-    public function calculateForRoute(DungeonRoute $dungeonRoute, bool $useFacade): array;
+    public function calculateForRoute(DungeonRoute $dungeonRoute, bool $useFacade, bool $followWalkGraph): array;
 
     /**
      * Returns the shortest path to each kill zone, keyed by kill zone ID.

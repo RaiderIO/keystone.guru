@@ -14,6 +14,7 @@ use App\Repositories\Interfaces\DungeonRoute\Dtos\DungeonRouteSearchFilter;
 use App\Service\DungeonRoute\DungeonRouteKillZoneServiceInterface;
 use App\Service\DungeonRoute\DungeonRouteSearchServiceInterface;
 use App\Service\MapContext\MapContextServiceInterface;
+use App\Service\View\RequestViewContextInterface;
 use Exception;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\JsonResponse;
@@ -60,15 +61,16 @@ class AjaxDungeonRouteSearchController extends Controller
     }
 
     public function getMapContext(
-        FormRequest                $request,
-        DungeonRoute               $dungeonRoute,
-        MapContextServiceInterface $mapContextService,
+        FormRequest                 $request,
+        DungeonRoute                $dungeonRoute,
+        MapContextServiceInterface  $mapContextService,
+        RequestViewContextInterface $requestViewContext,
     ): JsonResponse {
         Gate::authorize('view', $dungeonRoute);
 
         try {
             return response()->json(
-                $mapContextService->createMapContextDungeonRoute($dungeonRoute, User::getCurrentUserMapFacadeStyle())->toArray(),
+                $mapContextService->createMapContextDungeonRoute($dungeonRoute, User::getCurrentUserMapFacadeStyle(), $requestViewContext->shouldFollowKillZonePathWalkGraph())->toArray(),
             );
         } catch (Exception $exception) {
             return response()->json(

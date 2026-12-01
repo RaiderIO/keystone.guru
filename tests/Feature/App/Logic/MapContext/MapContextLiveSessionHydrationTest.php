@@ -25,16 +25,47 @@ final class MapContextLiveSessionHydrationTest extends PublicTestCase
 {
     use GeneratesDungeonRoutes;
 
-    private function makeContext(LiveSession $liveSession, ?LiveSessionStateServiceInterface $liveSessionStateService = null): MapContextLiveSession
-    {
+    private function makeContext(
+        LiveSession                       $liveSession,
+        ?LiveSessionStateServiceInterface $liveSessionStateService = null,
+        ?KillZonePathServiceInterface     $killZonePathService = null,
+        bool                              $followKillZonePathWalkGraph = false,
+    ): MapContextLiveSession {
         return new MapContextLiveSession(
             app(CacheServiceInterface::class),
             app(CoordinatesServiceInterface::class),
-            app(KillZonePathServiceInterface::class),
+            $killZonePathService ?? app(KillZonePathServiceInterface::class),
             $liveSessionStateService ?? app(LiveSessionStateServiceInterface::class),
             $liveSession,
             User::MAP_FACADE_STYLE_SPLIT_FLOORS,
+            $followKillZonePathWalkGraph,
         );
+    }
+
+    #[Test]
+    public function toArray_givenFollowKillZonePathWalkGraph_passesItToTheKillZonePathService(): void
+    {
+        // Arrange
+        $dungeonRoute = $this->createNonFacadeDungeonRouteWithEnemies();
+
+        /** @var LiveSession $liveSession */
+        $liveSession         = LiveSession::factory()->create(['dungeon_route_id' => $dungeonRoute->id]);
+        $killZonePathService = $this->createMock(KillZonePathServiceInterface::class);
+        $killZonePathService->expects($this->once())
+            ->method('calculateForRoute')
+            ->with($this->anything(), $this->anything(), true)
+            ->willReturn([]);
+
+        try {
+            // Act
+            $array = $this->makeContext($liveSession, null, $killZonePathService, true)->toArray();
+
+            // Assert
+            $this->assertSame([], $array['killZonePaths']);
+        } finally {
+            $liveSession->delete();
+            $dungeonRoute->delete();
+        }
     }
 
     #[Test]

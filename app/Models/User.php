@@ -581,15 +581,6 @@ class User extends Authenticatable implements LaratrustUser, OAuthenticatable
         return Auth::user()?->kill_zone_path_weight ?? (int)($_COOKIE['kill_zone_path_weight'] ?? self::DEFAULT_KILL_ZONE_PATH_WEIGHT); // @phpstan-ignore nullsafe.neverNull
     }
 
-    /**
-     * Whether the current user wants the line between pulls drawn along how players walk, rather than straight.
-     */
-    public static function getCurrentUserKillZonePathWalked(): bool
-    {
-        return Auth::user()?->kill_zone_path_walked ?? // @phpstan-ignore nullsafe.neverNull
-            ($_COOKIE['kill_zone_path_walked'] ?? '1') !== '0';
-    }
-
     public static function forceMapFacadeStyle(?string $mapFacadeStyle): void
     {
         self::$OVERRIDE_MAP_FACADE_STYLE = $mapFacadeStyle;

@@ -20,6 +20,34 @@ final class LiveSessionControllerFloorResolutionTest extends PublicTestCase
     use ProvidesDungeon;
 
     #[Test]
+    public function view_givenNoFloorIndex_rendersTheDefaultFloor(): void
+    {
+        // Arrange
+        [$owner, $route, $liveSession] = $this->createLiveSession();
+        /** @var Floor $defaultFloor */
+        $defaultFloor = $route->dungeon->floors()->where('default', true)->first();
+
+        try {
+            $this->be($owner);
+
+            // Act
+            $response = $this->get(route('dungeonroute.livesession.view', [
+                'dungeon'      => $route->dungeon,
+                'dungeonroute' => $route,
+                'title'        => $route->getTitleSlug(),
+                'liveSession'  => $liveSession,
+            ]));
+
+            // Assert
+            $response->assertOk();
+            $response->assertViewHas('liveSession', static fn(LiveSession $renderedLiveSession) => $renderedLiveSession->id === $liveSession->id);
+            $response->assertViewHas('floor', static fn(Floor $renderedFloor) => $renderedFloor->index === $defaultFloor->index);
+        } finally {
+            $this->cleanupLiveSession($liveSession, $route, $owner);
+        }
+    }
+
+    #[Test]
     public function viewFloor_givenExistingFloorIndex_returnsOk(): void
     {
         // Arrange

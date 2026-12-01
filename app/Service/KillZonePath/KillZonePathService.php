@@ -2,7 +2,6 @@
 
 namespace App\Service\KillZonePath;
 
-use App\Features\WalkGraphKillZonePaths;
 use App\Logic\Structs\IngameXY;
 use App\Logic\Structs\LatLng;
 use App\Logic\Structs\PathEdge;
@@ -12,12 +11,10 @@ use App\Models\DungeonFloorSwitchMarker;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\DungeonTransport;
 use App\Models\Faction;
-use App\Models\User;
 use App\Service\Coordinates\CoordinatesServiceInterface;
 use App\Service\PathFinding\PathFindingServiceInterface;
 use App\Service\WalkGraph\WalkGraphServiceInterface;
 use Illuminate\Support\Collection;
-use Laravel\Pennant\Feature as Pennant;
 
 class KillZonePathService implements KillZonePathServiceInterface
 {
@@ -31,12 +28,9 @@ class KillZonePathService implements KillZonePathServiceInterface
     /**
      * {@inheritDoc}
      */
-    public function calculateForRoute(DungeonRoute $dungeonRoute, bool $useFacade): array
+    public function calculateForRoute(DungeonRoute $dungeonRoute, bool $useFacade, bool $followWalkGraph): array
     {
-        [$nodes, $edges, $killZoneNodeIds] = $this->loadAndBuildGraph(
-            $dungeonRoute,
-            Pennant::active(WalkGraphKillZonePaths::class) && User::getCurrentUserKillZonePathWalked(),
-        );
+        [$nodes, $edges, $killZoneNodeIds] = $this->loadAndBuildGraph($dungeonRoute, $followWalkGraph);
 
         if (empty($killZoneNodeIds)) {
             return [];

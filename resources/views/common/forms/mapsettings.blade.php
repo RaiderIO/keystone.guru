@@ -1,13 +1,14 @@
 <?php
 
-use App\Features\WalkGraphKillZonePaths;
 use App\Models\User;
-use Laravel\Pennant\Feature;
+use App\Service\View\RequestViewContextInterface;
+
+$requestViewContext = app(RequestViewContextInterface::class);
 
 $mapFacadeStyleChecked            = User::getCurrentUserMapFacadeStyle() === User::MAP_FACADE_STYLE_FACADE;
 $killzonePathWeight               = User::getCurrentUserKillzonePathWeight();
-$showKillZonePathWalked           = ($dungeonroute ?? null) !== null && Feature::active(WalkGraphKillZonePaths::class);
-$killZonePathWalked               = User::getCurrentUserKillZonePathWalked();
+$showKillZonePathWalked           = ($dungeonroute ?? null) !== null && $requestViewContext->isKillZonePathWalkGraphAvailable();
+$killZonePathWalked               = $requestViewContext->isKillZonePathWalked();
 $mapZoomSpeed                     = $_COOKIE['map_zoom_speed'] ?? '50';
 $mapNumberStyleChecked            = ($_COOKIE['map_number_style'] ?? 'enemy_forces') === 'percentage';
 $mapHeatmapShowTooltips           = $_COOKIE['map_heatmap_show_tooltips'] ?? 1;

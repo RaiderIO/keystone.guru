@@ -15,6 +15,7 @@ use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\GameVersion\GameVersion;
 use App\Models\LiveSession\LiveSession;
 use App\Models\Mapping\MappingVersion;
+use App\Service\KillZonePath\KillZonePathServiceInterface;
 
 interface MapContextServiceInterface
 {
@@ -33,14 +34,22 @@ interface MapContextServiceInterface
         string  $locale,
     ): MapContextDungeonData;
 
+    /**
+     * @param bool $followKillZonePathWalkGraph see {@see KillZonePathServiceInterface::calculateForRoute()}
+     */
     public function createMapContextDungeonRoute(
         DungeonRoute $dungeonRoute,
         string       $mapFacadeStyle,
+        bool         $followKillZonePathWalkGraph,
     ): MapContextDungeonRoute;
 
+    /**
+     * @param bool $followKillZonePathWalkGraph see {@see KillZonePathServiceInterface::calculateForRoute()}
+     */
     public function createMapContextLiveSession(
         LiveSession $liveSession,
         string      $mapFacadeStyle,
+        bool        $followKillZonePathWalkGraph,
     ): MapContextLiveSession;
 
     public function createMapContextDungeonRouteSearch(

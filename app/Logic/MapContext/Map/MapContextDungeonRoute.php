@@ -27,6 +27,7 @@ class MapContextDungeonRoute extends MapContextBase
         private readonly KillZonePathServiceInterface $killZonePathService,
         private readonly DungeonRoute                 $dungeonRoute,
         string                                        $mapFacadeStyle,
+        private readonly bool                         $followKillZonePathWalkGraph,
     ) {
         parent::__construct($cacheService, $coordinatesService, $dungeonRoute->dungeon, $dungeonRoute->mappingVersion, $mapFacadeStyle);
     }
@@ -133,6 +134,7 @@ class MapContextDungeonRoute extends MapContextBase
             'killZonePaths' => $this->killZonePathService->calculateForRoute(
                 $this->dungeonRoute,
                 $this->dungeonRoute->mappingVersion->facade_enabled && $useFacade,
+                $this->followKillZonePathWalkGraph,
             ),
             'killZones'        => $this->dungeonRoute->mapContextKillZones($this->coordinatesService, $useFacade),
             'mapIcons'         => $this->dungeonRoute->mapContextMapIcons($this->coordinatesService, $useFacade),

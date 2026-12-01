@@ -2,7 +2,6 @@
 
 namespace Tests\Feature\App\Service\KillZonePath;
 
-use App\Features\WalkGraphKillZonePaths;
 use App\Logic\Structs\IngameXY;
 use App\Logic\Structs\LatLng;
 use App\Logic\Structs\PathStep;
@@ -12,13 +11,10 @@ use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\Floor\Floor;
 use App\Models\KillZone\KillZone;
 use App\Models\Mapping\MappingVersion;
-use App\Models\User;
 use App\Models\WalkGraph\WalkGraph;
 use App\Service\Coordinates\CoordinatesServiceInterface;
 use App\Service\KillZonePath\KillZonePathServiceInterface;
 use Database\Factories\FloorFactory;
-use Laravel\Pennant\Feature;
-use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Fixtures\Traits\CreatesDungeon;
@@ -304,19 +300,18 @@ final class KillZonePathServiceWalkGraphTest extends PublicTestCase
     }
 
     #[Test]
-    public function calculateForRoute_givenFeatureInactive_returnsStraightSegments(): void
+    public function calculateForRoute_givenNotFollowingWalkGraph_returnsStraightSegments(): void
     {
         // Arrange
         $this->createCorridorWalkGraph(1);
         $dungeonRoute = $this->createDungeonRoute();
-        Feature::deactivate(WalkGraphKillZonePaths::class);
 
         try {
             $this->createKillZoneAtCell($dungeonRoute, $this->floor, 0, 0, 1);
             $this->createKillZoneAtCell($dungeonRoute, $this->floor, 2, 0, 2);
 
             // Act
-            $result = app(KillZonePathServiceInterface::class)->calculateForRoute($dungeonRoute, false);
+            $result = app(KillZonePathServiceInterface::class)->calculateForRoute($dungeonRoute, false, false);
 
             // Assert
             $this->assertSame([[
@@ -324,25 +319,23 @@ final class KillZonePathServiceWalkGraphTest extends PublicTestCase
                 $this->cellPoint($this->floor, 2, 0),
             ]], $this->roundPoints($result));
         } finally {
-            Feature::forget(WalkGraphKillZonePaths::class);
             $dungeonRoute->delete();
         }
     }
 
     #[Test]
-    public function calculateForRoute_givenFeatureActive_returnsSegmentsAroundTheWall(): void
+    public function calculateForRoute_givenFollowingWalkGraph_returnsSegmentsAroundTheWall(): void
     {
         // Arrange
         $this->createCorridorWalkGraph(1);
         $dungeonRoute = $this->createDungeonRoute();
-        Feature::activate(WalkGraphKillZonePaths::class);
 
         try {
             $this->createKillZoneAtCell($dungeonRoute, $this->floor, 0, 0, 1);
             $this->createKillZoneAtCell($dungeonRoute, $this->floor, 2, 0, 2);
 
             // Act
-            $result = app(KillZonePathServiceInterface::class)->calculateForRoute($dungeonRoute, false);
+            $result = app(KillZonePathServiceInterface::class)->calculateForRoute($dungeonRoute, false, true);
 
             // Assert
             $this->assertSame([[
@@ -352,79 +345,6 @@ final class KillZonePathServiceWalkGraphTest extends PublicTestCase
                 $this->cellPoint($this->floor, 2, 0),
             ]], $this->roundPoints($result));
         } finally {
-            Feature::forget(WalkGraphKillZonePaths::class);
-            $dungeonRoute->delete();
-        }
-    }
-
-    /**
-     * @param list<array{int, int}> $expectedCells
-     */
-    #[Test]
-    #[DataProvider('calculateForRoute_givenFeatureActiveForUser_dataProvider')]
-    public function calculateForRoute_givenFeatureActiveForUser_followsTheirWalkedPreference(bool $killZonePathWalked, array $expectedCells): void
-    {
-        // Arrange
-        $this->createCorridorWalkGraph(1);
-        $dungeonRoute = $this->createDungeonRoute();
-        $user         = User::factory()->create(['kill_zone_path_walked' => $killZonePathWalked]);
-        $this->actingAs($user->refresh());
-        Feature::for($user)->activate(WalkGraphKillZonePaths::class);
-
-        try {
-            $this->createKillZoneAtCell($dungeonRoute, $this->floor, 0, 0, 1);
-            $this->createKillZoneAtCell($dungeonRoute, $this->floor, 2, 0, 2);
-
-            // Act
-            $result = app(KillZonePathServiceInterface::class)->calculateForRoute($dungeonRoute, false);
-
-            // Assert
-            $this->assertSame([array_map(
-                fn(array $cell): array => $this->cellPoint($this->floor, $cell[0], $cell[1]),
-                $expectedCells,
-            )], $this->roundPoints($result));
-        } finally {
-            Feature::for($user)->forget(WalkGraphKillZonePaths::class);
-            $dungeonRoute->delete();
-            $user->delete();
-        }
-    }
-
-    /**
-     * @return array<string, array{bool, list<array{int, int}>}>
-     */
-    public static function calculateForRoute_givenFeatureActiveForUser_dataProvider(): array
-    {
-        return [
-            'walked'   => [true, [[0, 0], [0, 4], [2, 4], [2, 0]]],
-            'straight' => [false, [[0, 0], [2, 0]]],
-        ];
-    }
-
-    #[Test]
-    public function calculateForRoute_givenGuestStraightCookie_returnsStraightSegments(): void
-    {
-        // Arrange
-        $this->createCorridorWalkGraph(1);
-        $dungeonRoute = $this->createDungeonRoute();
-        Feature::activate(WalkGraphKillZonePaths::class);
-        $_COOKIE['kill_zone_path_walked'] = '0';
-
-        try {
-            $this->createKillZoneAtCell($dungeonRoute, $this->floor, 0, 0, 1);
-            $this->createKillZoneAtCell($dungeonRoute, $this->floor, 2, 0, 2);
-
-            // Act
-            $result = app(KillZonePathServiceInterface::class)->calculateForRoute($dungeonRoute, false);
-
-            // Assert
-            $this->assertSame([[
-                $this->cellPoint($this->floor, 0, 0),
-                $this->cellPoint($this->floor, 2, 0),
-            ]], $this->roundPoints($result));
-        } finally {
-            unset($_COOKIE['kill_zone_path_walked']);
-            Feature::forget(WalkGraphKillZonePaths::class);
             $dungeonRoute->delete();
         }
     }
