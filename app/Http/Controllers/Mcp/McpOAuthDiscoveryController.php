@@ -15,17 +15,12 @@ use Illuminate\Http\JsonResponse;
  */
 class McpOAuthDiscoveryController extends Controller
 {
-    private const array SCOPES_SUPPORTED = [
-        ApiTokenScope::RoutesRead->value,
-        ApiTokenScope::RoutesWrite->value,
-    ];
-
     public function protectedResource(?string $path = null): JsonResponse
     {
         return response()->json([
             'resource'              => url(sprintf('/%s', $path ?? '')),
             'authorization_servers' => [$this->issuer()],
-            'scopes_supported'      => self::SCOPES_SUPPORTED,
+            'scopes_supported'      => ApiTokenScope::mcpScopes(),
         ]);
     }
 
@@ -38,7 +33,7 @@ class McpOAuthDiscoveryController extends Controller
             'registration_endpoint'                 => route('mcp.oauth.register'),
             'response_types_supported'              => ['code'],
             'code_challenge_methods_supported'      => ['S256'],
-            'scopes_supported'                      => self::SCOPES_SUPPORTED,
+            'scopes_supported'                      => ApiTokenScope::mcpScopes(),
             'grant_types_supported'                 => ['authorization_code', 'refresh_token'],
             'token_endpoint_auth_methods_supported' => ['none', 'client_secret_basic', 'client_secret_post'],
         ]);
