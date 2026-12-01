@@ -8,15 +8,13 @@ return [
         'choose'      => 'Choose the language you want to help with:',
     ],
     'locale' => [
-        'title'         => 'Translate to :language',
-        'header'        => 'Translate to :language',
-        'description'   => 'The texts of the site are split into sections. Pick the one you want to work on.',
-        'all_languages' => 'All languages',
+        'title'       => 'Translate to :language',
+        'header'      => 'Translate to :language',
+        'description' => 'The texts of the site are split into sections. Pick the one you want to work on.',
     ],
     'group' => [
         'title'              => ':group - :language',
         'header'             => ':group - :language',
-        'all_sections'       => 'All sections',
         'search_label'       => 'Search these texts',
         'search_placeholder' => 'Search in English, the translation or the key',
         'search_submit'      => 'Search',

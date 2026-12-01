@@ -9,7 +9,8 @@ use Illuminate\Support\Collection;
  */
 ?>
 @extends('layouts.sitepage', [
-    'title' => __('view_translate.locale.title', ['language' => $localeName]),
+    'title'             => __('view_translate.locale.title', ['language' => $localeName]),
+    'breadcrumbsParams' => [$locale, $localeName],
 ])
 
 @section('header-title')
@@ -17,12 +18,6 @@ use Illuminate\Support\Collection;
 @endsection
 
 @section('content')
-    <p>
-        <a href="{{ route('translate.index') }}">
-            <i class="fas fa-arrow-left" aria-hidden="true"></i>
-            {{ __('view_translate.locale.all_languages') }}
-        </a>
-    </p>
     <p class="text-body-secondary">
         {{ __('view_translate.locale.description') }}
     </p>

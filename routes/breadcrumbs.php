@@ -600,3 +600,21 @@ Breadcrumbs::for('compendium.class.show', static function (Generator $trail, Cha
     ]));
     $trail->push(__($dungeon->name));
 });
+
+/**
+ * Translation suggestions
+ */
+Breadcrumbs::for('translate.index', static function (Generator $trail) {
+    $trail->parent('home');
+    $trail->push(__('breadcrumbs.home.translate'), route('translate.index'));
+});
+
+Breadcrumbs::for('translate.locale', static function (Generator $trail, string $locale, string $localeName) {
+    $trail->parent('translate.index');
+    $trail->push($localeName, route('translate.locale', ['locale' => $locale]));
+});
+
+Breadcrumbs::for('translate.group', static function (Generator $trail, string $locale, string $localeName, string $group) {
+    $trail->parent('translate.locale', $locale, $localeName);
+    $trail->push($group, route('translate.group', ['locale' => $locale, 'group' => $group]));
+});

@@ -15,7 +15,8 @@ use Illuminate\Support\Collection;
  */
 ?>
 @extends('layouts.sitepage', [
-    'title' => __('view_translate.group.title', ['group' => $group, 'language' => $localeName]),
+    'title'             => __('view_translate.group.title', ['group' => $group, 'language' => $localeName]),
+    'breadcrumbsParams' => [$locale, $localeName, $group],
 ])
 
 @section('header-title')
@@ -23,13 +24,6 @@ use Illuminate\Support\Collection;
 @endsection
 
 @section('content')
-    <p>
-        <a href="{{ route('translate.locale', ['locale' => $locale]) }}">
-            <i class="fas fa-arrow-left" aria-hidden="true"></i>
-            {{ __('view_translate.group.all_sections') }}
-        </a>
-    </p>
-
     <form method="GET" action="{{ route('translate.group', ['locale' => $locale, 'group' => $group]) }}"
           class="row g-2 mb-4" role="search">
         <div class="col-12 col-md-8 col-lg-6">
