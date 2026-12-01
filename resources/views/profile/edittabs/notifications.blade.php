@@ -23,9 +23,9 @@ $notificationsEnabled = $user->hasNotificationsEnabled();
 
     {{ html()->form('PATCH', route('profile.updatenotificationpreferences', $user->id))->open() }}
     <div class="mb-3">
-        <div class="form-check form-switch">
+        <div class="form-check">
             {{ html()->hidden('notifications_enabled', 0)->id('notifications_enabled_off') }}
-            {{ html()->checkbox('notifications_enabled', $notificationsEnabled, 1)->class('form-check-input')->attribute('role', 'switch') }}
+            {{ html()->checkbox('notifications_enabled', $notificationsEnabled, 1)->class('form-check-input') }}
             {{ html()->label(__('view_profile.edittabs.notifications.notifications_enabled'), 'notifications_enabled')->class('form-check-label') }}
         </div>
         <small class="form-text text-muted">
