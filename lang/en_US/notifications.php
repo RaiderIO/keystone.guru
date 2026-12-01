@@ -10,4 +10,9 @@ return [
         'body'       => 'A new major version of Keystone.guru has been released. Have a look at the release notes to see what changed.',
         'preference' => 'Major Keystone.guru releases',
     ],
+    'favorite_route_changed' => [
+        'title'      => 'A route you favorited was updated',
+        'body'       => ':title was changed by its author.',
+        'preference' => 'Changes to routes you favorited',
+    ],
 ];

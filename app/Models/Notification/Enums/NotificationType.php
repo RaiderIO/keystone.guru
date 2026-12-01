@@ -16,6 +16,9 @@ enum NotificationType: string
     /** A new major version of Keystone.guru was released; params: `version` (the release tag). */
     case MajorRelease = 'major_release';
 
+    /** Edits landed on a publicly listed route the recipient favorited; params: `dungeon_route_id`, `title`. */
+    case FavoriteRouteChanged = 'favorite_route_changed';
+
     public function titleLangKey(): string
     {
         return sprintf('notifications.%s.title', $this->value);
@@ -37,8 +40,9 @@ enum NotificationType: string
     public function icon(): string
     {
         return match ($this) {
-            self::AdminCustom  => 'fa-bullhorn',
-            self::MajorRelease => 'fa-rocket',
+            self::AdminCustom          => 'fa-bullhorn',
+            self::MajorRelease         => 'fa-rocket',
+            self::FavoriteRouteChanged => 'fa-star',
         };
     }
 
@@ -48,8 +52,9 @@ enum NotificationType: string
     public function isPlainText(): bool
     {
         return match ($this) {
-            self::AdminCustom  => true,
-            self::MajorRelease => false,
+            self::AdminCustom          => true,
+            self::MajorRelease         => false,
+            self::FavoriteRouteChanged => false,
         };
     }
 
@@ -65,7 +70,7 @@ enum NotificationType: string
     public function supportedChannels(): array
     {
         return match ($this) {
-            self::AdminCustom, self::MajorRelease => [NotificationChannel::Internal],
+            self::AdminCustom, self::MajorRelease, self::FavoriteRouteChanged => [NotificationChannel::Internal],
         };
     }
 }

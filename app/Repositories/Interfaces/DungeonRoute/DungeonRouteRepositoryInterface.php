@@ -58,6 +58,14 @@ interface DungeonRouteRepositoryInterface extends BaseRepositoryInterface
     public function stampLastHeroAt(Collection $dungeonRouteIds): int;
 
     /**
+     * Publicly listed, non-sandbox, non-demo routes whose updated_at lies in [$changedAfter, $changedBefore)
+     * and that somebody other than their author favorited, with `dungeon` and `favorites` loaded.
+     *
+     * @return Collection<int, DungeonRoute>
+     */
+    public function getFavoritedPublicRoutesChangedBetween(Carbon $changedAfter, Carbon $changedBefore): Collection;
+
+    /**
      * The IDs of routes that have a standard or front page thumbnail while neither their last edit nor their
      * last display is more recent than $inactiveSince. Custom (API) thumbnails do not count.
      *

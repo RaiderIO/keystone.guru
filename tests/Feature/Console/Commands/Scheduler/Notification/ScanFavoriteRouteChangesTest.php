@@ -1,0 +1,362 @@
+<?php
+
+namespace Tests\Feature\Console\Commands\Scheduler\Notification;
+
+use App\Console\Commands\Scheduler\Notification\ScanFavoriteRouteChanges;
+use App\Models\DungeonRoute\DungeonRoute;
+use App\Models\DungeonRoute\DungeonRouteFavorite;
+use App\Models\Notification\Enums\NotificationType;
+use App\Models\Notification\NotificationMessage;
+use App\Models\Notification\UserNotification;
+use App\Models\PublishedState;
+use App\Models\User;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
+use Illuminate\Support\Carbon;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\Test;
+use Tests\TestCases\PublicTestCase;
+
+#[Group('Notification')]
+final class ScanFavoriteRouteChangesTest extends PublicTestCase
+{
+    private int $lastNotificationMessageIdBefore;
+
+    /** @var array<int, DungeonRoute> */
+    private array $dungeonRoutes = [];
+
+    /** @var array<int, User> */
+    private array $users = [];
+
+    #[\Override]
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->lastNotificationMessageIdBefore = (int)NotificationMessage::query()->max('id');
+
+        Carbon::setTestNow(Carbon::now()->setTime(12, 0));
+    }
+
+    #[Test]
+    public function handle_givenRouteTouched20MinutesAgo_skipsItUntilItSettles(): void
+    {
+        try {
+            // Arrange
+            $favoriter    = $this->createUser();
+            $dungeonRoute = $this->createFavoritedRoute(Carbon::now()->subMinutes(20), [$favoriter]);
+
+            // Act
+            $this->runScan();
+            $messagesWhileEditing = $this->getMessagesForRoute($dungeonRoute);
+
+            Carbon::setTestNow(Carbon::now()->addMinutes(15));
+            $this->runScan();
+
+            // Assert
+            $messagesAfterSettling = $this->getMessagesForRoute($dungeonRoute);
+            self::assertCount(0, $messagesWhileEditing, 'A route changed inside the settle window must not notify yet');
+            self::assertCount(1, $messagesAfterSettling, 'A settled route must notify on the next run');
+            self::assertSame([$favoriter->id], $this->getRecipientIds($messagesAfterSettling->first()));
+        } finally {
+            $this->cleanUp();
+        }
+    }
+
+    #[Test]
+    public function handle_givenRouteNotified3DaysAgo_skipsIt(): void
+    {
+        try {
+            // Arrange
+            $dungeonRoute = $this->createFavoritedRoute(Carbon::now()->subHours(2), [$this->createUser()]);
+            $this->createPreviousMessage($dungeonRoute, Carbon::now()->subDays(3));
+
+            // Act
+            $this->runScan();
+
+            // Assert
+            self::assertCount(1, $this->getMessagesForRoute($dungeonRoute));
+        } finally {
+            $this->cleanUp();
+        }
+    }
+
+    #[Test]
+    public function handle_givenRouteNotified8DaysAgo_notifiesAgain(): void
+    {
+        try {
+            // Arrange
+            $dungeonRoute = $this->createFavoritedRoute(Carbon::now()->subHours(2), [$this->createUser()]);
+            $this->createPreviousMessage($dungeonRoute, Carbon::now()->subDays(8));
+
+            // Act
+            $this->runScan();
+
+            // Assert
+            self::assertCount(2, $this->getMessagesForRoute($dungeonRoute));
+        } finally {
+            $this->cleanUp();
+        }
+    }
+
+    /**
+     * A cooldown shorter than the lookback must not announce the same change twice.
+     */
+    #[Test]
+    public function handle_givenRouteNotifiedAfterItsLastChangeOutsideTheCooldown_skipsIt(): void
+    {
+        try {
+            // Arrange
+            config(['keystoneguru.notifications.favorite_route_cooldown_days' => 1]);
+            $dungeonRoute = $this->createFavoritedRoute(Carbon::now()->subHours(40), [$this->createUser()]);
+            $this->createPreviousMessage($dungeonRoute, Carbon::now()->subHours(30));
+
+            // Act
+            $this->runScan();
+
+            // Assert
+            self::assertCount(1, $this->getMessagesForRoute($dungeonRoute));
+        } finally {
+            $this->cleanUp();
+        }
+    }
+
+    #[Test]
+    public function handle_givenRouteWithSeveralFavoriters_sendsOneMessageToAllOfThem(): void
+    {
+        try {
+            // Arrange
+            $favoriters   = [$this->createUser(), $this->createUser(), $this->createUser()];
+            $dungeonRoute = $this->createFavoritedRoute(Carbon::now()->subHours(2), $favoriters);
+
+            // Act
+            $this->runScan();
+
+            // Assert
+            $notificationMessages = $this->getMessagesForRoute($dungeonRoute);
+            self::assertCount(1, $notificationMessages);
+            $notificationMessage = $notificationMessages->first();
+            self::assertEqualsCanonicalizing(
+                array_map(static fn(User $user): int => $user->id, $favoriters),
+                $this->getRecipientIds($notificationMessage),
+            );
+            self::assertSame($dungeonRoute->title, $notificationMessage->params['title']);
+            self::assertStringContainsString($dungeonRoute->public_key, (string)$notificationMessage->url);
+        } finally {
+            $this->cleanUp();
+        }
+    }
+
+    #[Test]
+    public function handle_givenAuthorFavoritedTheirOwnRoute_doesNotNotifyTheAuthor(): void
+    {
+        try {
+            // Arrange
+            $author          = $this->createUser();
+            $favoriter       = $this->createUser();
+            $sharedRoute     = $this->createFavoritedRoute(Carbon::now()->subHours(2), [$author, $favoriter], ['author_id' => $author->id]);
+            $authorOnlyRoute = $this->createFavoritedRoute(Carbon::now()->subHours(2), [$author], ['author_id' => $author->id]);
+
+            // Act
+            $this->runScan();
+
+            // Assert
+            $sharedRouteMessages = $this->getMessagesForRoute($sharedRoute);
+            self::assertCount(1, $sharedRouteMessages);
+            self::assertSame([$favoriter->id], $this->getRecipientIds($sharedRouteMessages->first()));
+            self::assertCount(0, $this->getMessagesForRoute($authorOnlyRoute));
+        } finally {
+            $this->cleanUp();
+        }
+    }
+
+    /**
+     * @param array<string, mixed> $attributes
+     */
+    #[Test]
+    #[DataProvider('notPubliclyListedRouteProvider')]
+    public function handle_givenRouteThatIsNotPubliclyListed_notifiesNobody(array $attributes): void
+    {
+        try {
+            // Arrange
+            $favoriter   = $this->createUser();
+            $hiddenRoute = $this->createFavoritedRoute(Carbon::now()->subHours(2), [$favoriter], $attributes);
+            $publicRoute = $this->createFavoritedRoute(Carbon::now()->subHours(2), [$favoriter]);
+
+            // Act
+            $this->runScan();
+
+            // Assert
+            self::assertCount(0, $this->getMessagesForRoute($hiddenRoute));
+            self::assertCount(1, $this->getMessagesForRoute($publicRoute));
+        } finally {
+            $this->cleanUp();
+        }
+    }
+
+    /**
+     * @return array<string, array{array<string, mixed>}>
+     */
+    public static function notPubliclyListedRouteProvider(): array
+    {
+        return [
+            'unpublished'     => [['published_state_id' => PublishedState::ALL[PublishedState::UNPUBLISHED]]],
+            'team'            => [['published_state_id' => PublishedState::ALL[PublishedState::TEAM]]],
+            'world with link' => [['published_state_id' => PublishedState::ALL[PublishedState::WORLD_WITH_LINK]]],
+            'sandbox'         => [['expires_at' => Carbon::now()->addHours(2)]],
+            'demo'            => [['demo' => 1]],
+        ];
+    }
+
+    #[Test]
+    public function handle_givenChangesAroundTheLookbackBound_notifiesOnlyTheChangeInsideIt(): void
+    {
+        try {
+            // Arrange
+            $favoriter   = $this->createUser();
+            $insideRoute = $this->createFavoritedRoute(Carbon::now()->subHours(47), [$favoriter]);
+            $beforeRoute = $this->createFavoritedRoute(Carbon::now()->subHours(49), [$favoriter]);
+
+            // Act
+            $this->runScan();
+
+            // Assert
+            self::assertCount(1, $this->getMessagesForRoute($insideRoute));
+            self::assertCount(0, $this->getMessagesForRoute($beforeRoute));
+        } finally {
+            $this->cleanUp();
+        }
+    }
+
+    #[Test]
+    public function handle_givenSecondRunOnTheSameDayWithoutCooldown_createsNoSecondMessage(): void
+    {
+        try {
+            // Arrange - without a cooldown, a change after the first run passes every lookup guard
+            config(['keystoneguru.notifications.favorite_route_cooldown_days' => 0]);
+            $dungeonRoute = $this->createFavoritedRoute(Carbon::now()->subHours(1), [$this->createUser()]);
+            $this->runScan();
+            $this->setUpdatedAt($dungeonRoute, Carbon::now()->addMinutes(5));
+            Carbon::setTestNow(Carbon::now()->addMinutes(40));
+
+            // Act
+            $this->runScan();
+
+            // Assert
+            $notificationMessages = $this->getMessagesForRoute($dungeonRoute);
+            self::assertCount(1, $notificationMessages);
+            self::assertSame(
+                sprintf('favorite_route_changed:%d:%s', $dungeonRoute->id, Carbon::now()->format('Y-m-d')),
+                $notificationMessages->first()->dedupe_key,
+            );
+        } finally {
+            $this->cleanUp();
+        }
+    }
+
+    private function runScan(): void
+    {
+        $this->artisan(ScanFavoriteRouteChanges::class)->assertSuccessful();
+    }
+
+    private function createUser(): User
+    {
+        $user          = User::factory()->create();
+        $this->users[] = $user;
+
+        return $user;
+    }
+
+    /**
+     * @param array<int, User>     $favoriters
+     * @param array<string, mixed> $attributes
+     */
+    private function createFavoritedRoute(Carbon $updatedAt, array $favoriters, array $attributes = []): DungeonRoute
+    {
+        if (!isset($attributes['author_id'])) {
+            $attributes['author_id'] = $this->createUser()->id;
+        }
+
+        $dungeonRoute = DungeonRoute::factory()->create([
+            'published_state_id' => PublishedState::ALL[PublishedState::WORLD],
+            'expires_at'         => null,
+            ...$attributes,
+        ]);
+        $this->dungeonRoutes[] = $dungeonRoute;
+
+        foreach ($favoriters as $favoriter) {
+            DungeonRouteFavorite::create([
+                'dungeon_route_id' => $dungeonRoute->id,
+                'user_id'          => $favoriter->id,
+            ]);
+        }
+
+        $this->setUpdatedAt($dungeonRoute, $updatedAt);
+
+        return $dungeonRoute;
+    }
+
+    private function setUpdatedAt(DungeonRoute $dungeonRoute, Carbon $updatedAt): void
+    {
+        DungeonRoute::query()->whereKey($dungeonRoute->id)->toBase()->update(['updated_at' => $updatedAt->toDateTimeString()]);
+    }
+
+    private function createPreviousMessage(DungeonRoute $dungeonRoute, Carbon $createdAt): void
+    {
+        $notificationMessage = NotificationMessage::factory()->create([
+            'type'       => NotificationType::FavoriteRouteChanged,
+            'body'       => null,
+            'params'     => ['dungeon_route_id' => $dungeonRoute->id, 'title' => $dungeonRoute->title],
+            'created_by' => null,
+        ]);
+
+        NotificationMessage::query()->whereKey($notificationMessage->id)->toBase()->update(['created_at' => $createdAt->toDateTimeString()]);
+    }
+
+    /**
+     * @return EloquentCollection<int, NotificationMessage>
+     */
+    private function getMessagesForRoute(DungeonRoute $dungeonRoute): EloquentCollection
+    {
+        return NotificationMessage::query()
+            ->where('type', NotificationType::FavoriteRouteChanged)
+            ->where('params->dungeon_route_id', $dungeonRoute->id)
+            ->get();
+    }
+
+    /**
+     * @return array<int, int>
+     */
+    private function getRecipientIds(NotificationMessage $notificationMessage): array
+    {
+        return UserNotification::query()
+            ->where('notification_message_id', $notificationMessage->id)
+            ->pluck('user_id')
+            ->map(static fn($userId): int => (int)$userId)
+            ->all();
+    }
+
+    private function cleanUp(): void
+    {
+        Carbon::setTestNow();
+
+        NotificationMessage::query()
+            ->where('id', '>', $this->lastNotificationMessageIdBefore)
+            ->where('type', NotificationType::FavoriteRouteChanged)
+            ->get()
+            ->each(static function (NotificationMessage $notificationMessage): void {
+                UserNotification::query()->where('notification_message_id', $notificationMessage->id)->delete();
+                $notificationMessage->delete();
+            });
+
+        foreach ($this->dungeonRoutes as $dungeonRoute) {
+            DungeonRouteFavorite::query()->where('dungeon_route_id', $dungeonRoute->id)->delete();
+            $dungeonRoute->delete();
+        }
+
+        foreach ($this->users as $user) {
+            UserNotification::query()->where('user_id', $user->id)->delete();
+            $user->delete();
+        }
+    }
+}

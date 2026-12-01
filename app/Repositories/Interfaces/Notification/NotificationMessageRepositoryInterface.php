@@ -2,11 +2,13 @@
 
 namespace App\Repositories\Interfaces\Notification;
 
+use App\Models\Notification\Enums\NotificationType;
 use App\Models\Notification\NotificationMessage;
 use App\Models\User;
 use App\Repositories\BaseRepositoryInterface;
 use App\Service\Notification\Dtos\NotificationVisibility;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 
 /**
@@ -30,6 +32,14 @@ interface NotificationMessageRepositoryInterface extends BaseRepositoryInterface
      * @param array<string, mixed> $attributes
      */
     public function firstOrCreateByDedupeKey(string $dedupeKey, array $attributes): NotificationMessage;
+
+    /**
+     * When each route last got a message of this type, counting only messages created at or after
+     * $since. Routes are identified by the message's `dungeon_route_id` param.
+     *
+     * @return array<int, Carbon> Keyed by dungeon route id.
+     */
+    public function getLastCreatedAtByDungeonRouteId(NotificationType $type, Carbon $since): array;
 
     /**
      * Every site-wide message that has not expired, newest first, as plain arrays so the result can
