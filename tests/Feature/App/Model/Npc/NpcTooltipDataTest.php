@@ -9,7 +9,6 @@ use App\Models\Npc\NpcClassification;
 use App\Models\Npc\NpcHealth;
 use App\Models\Npc\NpcType;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
-use Illuminate\Support\Facades\Auth;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
@@ -24,7 +23,7 @@ use Tests\TestCases\PublicTestCase;
 final class NpcTooltipDataTest extends PublicTestCase
 {
     #[Test]
-    public function tooltipData_givenNpcWithEverything_returnsEveryRow(): void
+    public function getTooltipData_givenNpcWithEverything_returnsEveryRow(): void
     {
         // Arrange
         $npc = $this->makeNpc([
@@ -36,7 +35,7 @@ final class NpcTooltipDataTest extends PublicTestCase
         $this->setCharacteristics($npc, ['Stun', 'Slow']);
 
         // Act
-        $result = $npc->tooltip_data;
+        $result = $npc->getTooltipData($this->retail());
 
         // Assert
         $this->assertSame(__('Forgemaster Garfrost'), $result['name']);
@@ -50,7 +49,7 @@ final class NpcTooltipDataTest extends PublicTestCase
     }
 
     #[Test]
-    public function tooltipData_givenGermanLocale_returnsTheLabelsTheNpcPageShows(): void
+    public function getTooltipData_givenGermanLocale_returnsTheLabelsTheNpcPageShows(): void
     {
         // Arrange - the flags must come from the compendium's own strings; admin strings are not
         // translated for visitors and fell back to English
@@ -70,7 +69,7 @@ final class NpcTooltipDataTest extends PublicTestCase
             app()->setLocale('de_DE_ai');
 
             // Act
-            $result = $npc->tooltip_data;
+            $result = $npc->getTooltipData($this->retail());
         } finally {
             app()->setLocale($originalLocale);
         }
@@ -88,7 +87,7 @@ final class NpcTooltipDataTest extends PublicTestCase
     }
 
     #[Test]
-    public function tooltipData_givenNpcWithoutCharacteristics_omitsCharacteristics(): void
+    public function getTooltipData_givenNpcWithoutCharacteristics_omitsCharacteristics(): void
     {
         // Arrange - an NPC no crowd control was ever observed on. Absence is "not observed" rather
         // than "immune" (#4028), so the tooltip says nothing at all instead of an empty block.
@@ -98,14 +97,14 @@ final class NpcTooltipDataTest extends PublicTestCase
         $this->setCharacteristics($npc, []);
 
         // Act
-        $result = $npc->tooltip_data;
+        $result = $npc->getTooltipData($this->retail());
 
         // Assert
         $this->assertArrayNotHasKey('characteristics', $result);
     }
 
     #[Test]
-    public function tooltipData_givenHealthPercentage_scalesTheHealthByIt(): void
+    public function getTooltipData_givenHealthPercentage_scalesTheHealthByIt(): void
     {
         // Arrange - MDT records a good many creatures as a fraction of a stored base, so the raw
         // column on its own overstates them
@@ -115,14 +114,14 @@ final class NpcTooltipDataTest extends PublicTestCase
         $this->setCharacteristics($npc, []);
 
         // Act
-        $result = $npc->tooltip_data;
+        $result = $npc->getTooltipData($this->retail());
 
         // Assert
         $this->assertSame(300_000, $result['health']);
     }
 
     #[Test]
-    public function tooltipData_givenNoHealthPercentage_treatsItAsAHundred(): void
+    public function getTooltipData_givenNoHealthPercentage_treatsItAsAHundred(): void
     {
         // Arrange
         $npc = $this->makeNpc();
@@ -131,14 +130,14 @@ final class NpcTooltipDataTest extends PublicTestCase
         $this->setCharacteristics($npc, []);
 
         // Act
-        $result = $npc->tooltip_data;
+        $result = $npc->getTooltipData($this->retail());
 
         // Assert
         $this->assertSame(1_000_000, $result['health']);
     }
 
     #[Test]
-    public function tooltipData_givenPlaceholderHealthAndAPercentage_stillOmitsHealth(): void
+    public function getTooltipData_givenPlaceholderHealthAndAPercentage_stillOmitsHealth(): void
     {
         // Arrange - the placeholder is what the column stores, so it is recognised before the
         // percentage turns it into a number that no longer looks like one (#4094)
@@ -148,14 +147,14 @@ final class NpcTooltipDataTest extends PublicTestCase
         $this->setCharacteristics($npc, []);
 
         // Act
-        $result = $npc->tooltip_data;
+        $result = $npc->getTooltipData($this->retail());
 
         // Assert
         $this->assertArrayNotHasKey('health', $result);
     }
 
     #[Test]
-    public function tooltipData_givenPlaceholderHealth_omitsHealth(): void
+    public function getTooltipData_givenPlaceholderHealth_omitsHealth(): void
     {
         // Arrange - a fair few dungeons still carry the placeholder rather than a real health (#4094)
         $npc = $this->makeNpc();
@@ -164,14 +163,14 @@ final class NpcTooltipDataTest extends PublicTestCase
         $this->setCharacteristics($npc, []);
 
         // Act
-        $result = $npc->tooltip_data;
+        $result = $npc->getTooltipData($this->retail());
 
         // Assert
         $this->assertArrayNotHasKey('health', $result);
     }
 
     #[Test]
-    public function tooltipData_givenNpcWithoutHealthForTheGameVersion_omitsHealth(): void
+    public function getTooltipData_givenNpcWithoutHealthForTheGameVersion_omitsHealth(): void
     {
         // Arrange
         $npc = $this->makeNpc();
@@ -180,14 +179,32 @@ final class NpcTooltipDataTest extends PublicTestCase
         $this->setCharacteristics($npc, []);
 
         // Act
-        $result = $npc->tooltip_data;
+        $result = $npc->getTooltipData($this->retail());
 
         // Assert
         $this->assertArrayNotHasKey('health', $result);
     }
 
     #[Test]
-    public function tooltipData_givenNpcWithoutAffixBehaviour_omitsFlags(): void
+    public function getTooltipData_givenGameVersionWithoutHealth_omitsHealth(): void
+    {
+        // Arrange - the NPC only has a retail health; Classic Era neither has one nor inherits retail's
+        $npc = $this->makeNpc();
+
+        $this->setHealth($npc, 1_000_000);
+        $this->setCharacteristics($npc, []);
+
+        // Act
+        $retailResult  = $npc->getTooltipData($this->retail());
+        $classicResult = $npc->getTooltipData(GameVersion::findOrFail(GameVersion::ALL[GameVersion::GAME_VERSION_CLASSIC_ERA]));
+
+        // Assert
+        $this->assertSame(1_000_000, $retailResult['health']);
+        $this->assertArrayNotHasKey('health', $classicResult);
+    }
+
+    #[Test]
+    public function getTooltipData_givenNpcWithoutAffixBehaviour_omitsFlags(): void
     {
         // Arrange
         $npc = $this->makeNpc(['dangerous' => false, 'truesight' => false, 'runs_away_in_fear' => false]);
@@ -196,14 +213,14 @@ final class NpcTooltipDataTest extends PublicTestCase
         $this->setCharacteristics($npc, []);
 
         // Act
-        $result = $npc->tooltip_data;
+        $result = $npc->getTooltipData($this->retail());
 
         // Assert
         $this->assertArrayNotHasKey('flags', $result);
     }
 
     #[Test]
-    public function tooltipData_givenBoss_returnsTheKeyTheBadgeColourIsPickedBy(): void
+    public function getTooltipData_givenBoss_returnsTheKeyTheBadgeColourIsPickedBy(): void
     {
         // Arrange
         $npc = $this->makeNpc([], NpcClassification::NPC_CLASSIFICATION_BOSS);
@@ -212,14 +229,14 @@ final class NpcTooltipDataTest extends PublicTestCase
         $this->setCharacteristics($npc, []);
 
         // Act
-        $result = $npc->tooltip_data;
+        $result = $npc->getTooltipData($this->retail());
 
         // Assert - the JS colours the badge off this key, exactly as the NPC's own page does
         $this->assertSame(NpcClassification::NPC_CLASSIFICATION_BOSS, $result['classificationKey']);
     }
 
     #[Test]
-    public function tooltipData_givenNpcWithoutAClassificationRow_omitsTheBadge(): void
+    public function getTooltipData_givenNpcWithoutAClassificationRow_omitsTheBadge(): void
     {
         // Arrange - a handful of seeded NPCs carry a classification_id that matches no row at all
         $npc = $this->makeNpc();
@@ -229,7 +246,7 @@ final class NpcTooltipDataTest extends PublicTestCase
         $this->setCharacteristics($npc, []);
 
         // Act
-        $result = $npc->tooltip_data;
+        $result = $npc->getTooltipData($this->retail());
 
         // Assert
         $this->assertArrayNotHasKey('classification', $result);
@@ -274,12 +291,17 @@ final class NpcTooltipDataTest extends PublicTestCase
         return $npc;
     }
 
+    private function retail(): GameVersion
+    {
+        return GameVersion::findOrFail(GameVersion::ALL[GameVersion::GAME_VERSION_RETAIL]);
+    }
+
     private function setHealth(Npc $npc, int $health, ?int $percentage = null): void
     {
         $npc->setRelation('npcHealths', new EloquentCollection([
             new NpcHealth([
                 'npc_id'          => $npc->id,
-                'game_version_id' => GameVersion::getUserOrDefaultGameVersion(Auth::user())->id,
+                'game_version_id' => $this->retail()->id,
                 'health'          => $health,
                 'percentage'      => $percentage,
             ]),

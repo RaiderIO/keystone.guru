@@ -18,7 +18,6 @@ use App\Models\Season;
 use App\Models\User;
 use App\Service\Season\SeasonServiceInterface;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Testing\Fakes\QueueFake;
@@ -69,7 +68,7 @@ final class AdminToolsCombatLogControllerTest extends PublicTestCase
         $this->originalAdminMapFacadeStyle = $admin->map_facade_style;
         $admin->update(['map_facade_style' => User::MAP_FACADE_STYLE_SPLIT_FLOORS]);
 
-        // Dungeon::getUserOrDefaultDungeon(Auth::user()), used throughout this class and by the controllers
+        // Dungeon::getUserOrDefaultDungeon(), used throughout this class and by the controllers
         // under test, resolves from the persisted `users.dungeon_id` column - shared, non-refreshed
         // test DB state that many other tests write. Pinning it here to a dungeon guaranteed to have
         // a second active non-facade floor (rather than reading whatever dungeon a prior test left
@@ -107,9 +106,10 @@ final class AdminToolsCombatLogControllerTest extends PublicTestCase
     public function combatLogRouteEnemyFailures_givenAdmin_redirectsToDefaultFloor(): void
     {
         // Arrange
-        $this->be(User::findOrFail(1));
+        $admin = User::findOrFail(1);
+        $this->be($admin);
 
-        $dungeon        = Dungeon::getUserOrDefaultDungeon(Auth::user());
+        $dungeon        = Dungeon::getUserOrDefaultDungeon($admin);
         $mappingVersion = $dungeon->getCurrentMappingVersion();
         /** @var Floor $defaultFloor */
         $defaultFloor = Floor::where('dungeon_id', $dungeon->id)->defaultOrFacade($mappingVersion)->first();
@@ -150,9 +150,10 @@ final class AdminToolsCombatLogControllerTest extends PublicTestCase
     public function combatLogRouteEnemyFailures_givenDungeonIdOtherThanTheDungeonContext_redirectsToTheContextDungeon(): void
     {
         // Arrange
-        $this->be(User::findOrFail(1));
+        $admin = User::findOrFail(1);
+        $this->be($admin);
 
-        $dungeon      = Dungeon::getUserOrDefaultDungeon(Auth::user());
+        $dungeon      = Dungeon::getUserOrDefaultDungeon($admin);
         $otherDungeon = Dungeon::query()->where('id', '!=', $dungeon->id)->firstOrFail();
 
         // Act
@@ -166,9 +167,10 @@ final class AdminToolsCombatLogControllerTest extends PublicTestCase
     public function combatLogRouteEnemyFailures_givenMappingVersionOfOtherDungeon_returns404(): void
     {
         // Arrange
-        $this->be(User::findOrFail(1));
+        $admin = User::findOrFail(1);
+        $this->be($admin);
 
-        $dungeon             = Dungeon::getUserOrDefaultDungeon(Auth::user());
+        $dungeon             = Dungeon::getUserOrDefaultDungeon($admin);
         $otherMappingVersion = MappingVersion::query()->where('dungeon_id', '!=', $dungeon->id)->firstOrFail();
 
         // Act
@@ -185,9 +187,10 @@ final class AdminToolsCombatLogControllerTest extends PublicTestCase
     public function combatLogRouteEnemyFailures_givenMappingVersionId_rendersThatMappingVersionSelected(): void
     {
         // Arrange
-        $this->be(User::findOrFail(1));
+        $admin = User::findOrFail(1);
+        $this->be($admin);
 
-        $dungeon = Dungeon::getUserOrDefaultDungeon(Auth::user());
+        $dungeon = Dungeon::getUserOrDefaultDungeon($admin);
         // Prefer a non-current mapping version so the assertion proves the parameter was honoured, not the default
         $mappingVersion = $dungeon->mappingVersions()->orderBy('version')->firstOrFail();
 
@@ -213,9 +216,10 @@ final class AdminToolsCombatLogControllerTest extends PublicTestCase
 
         try {
             // Arrange
-            $this->be(User::findOrFail(1));
+            $admin = User::findOrFail(1);
+            $this->be($admin);
 
-            $dungeon        = Dungeon::getUserOrDefaultDungeon(Auth::user());
+            $dungeon        = Dungeon::getUserOrDefaultDungeon($admin);
             $mappingVersion = $dungeon->getCurrentMappingVersion();
             $mappedNpcIds   = $mappingVersion->enemies()->reorder('npc_id')->whereNotNull('npc_id')->distinct()->pluck('npc_id');
             /** @var Npc $unmappedNpc */
@@ -276,9 +280,10 @@ final class AdminToolsCombatLogControllerTest extends PublicTestCase
     public function combatLogRouteEnemyFailuresFloor_givenValidFloorIndex_returnsOkForThatFloor(): void
     {
         // Arrange
-        $this->be(User::findOrFail(1));
+        $admin = User::findOrFail(1);
+        $this->be($admin);
 
-        $dungeon        = Dungeon::getUserOrDefaultDungeon(Auth::user());
+        $dungeon        = Dungeon::getUserOrDefaultDungeon($admin);
         $mappingVersion = $dungeon->getCurrentMappingVersion();
         /** @var Floor $floor */
         $floor = $dungeon->floors()->where('facade', 0)->where('index', '!=', 1)->firstOrFail();
@@ -297,9 +302,10 @@ final class AdminToolsCombatLogControllerTest extends PublicTestCase
     public function combatLogRouteEnemyFailuresFloor_givenNonExistentFloorIndex_redirectsToDefaultFloor(): void
     {
         // Arrange
-        $this->be(User::findOrFail(1));
+        $admin = User::findOrFail(1);
+        $this->be($admin);
 
-        $dungeon        = Dungeon::getUserOrDefaultDungeon(Auth::user());
+        $dungeon        = Dungeon::getUserOrDefaultDungeon($admin);
         $mappingVersion = $dungeon->getCurrentMappingVersion();
         /** @var Floor $defaultFloor */
         $defaultFloor = Floor::where('dungeon_id', $dungeon->id)->defaultOrFacade($mappingVersion)->first();
@@ -354,9 +360,10 @@ final class AdminToolsCombatLogControllerTest extends PublicTestCase
     public function combatLogRouteEnemyFailuresFloor_givenDungeonIdOtherThanTheDungeonContext_redirectsToTheContextDungeon(): void
     {
         // Arrange
-        $this->be(User::findOrFail(1));
+        $admin = User::findOrFail(1);
+        $this->be($admin);
 
-        $dungeon      = Dungeon::getUserOrDefaultDungeon(Auth::user());
+        $dungeon      = Dungeon::getUserOrDefaultDungeon($admin);
         $otherDungeon = Dungeon::query()->where('id', '!=', $dungeon->id)->firstOrFail();
 
         // Act
@@ -370,9 +377,10 @@ final class AdminToolsCombatLogControllerTest extends PublicTestCase
     public function combatLogRouteEnemyFailuresFloor_givenMappingVersionOfOtherDungeon_returns404(): void
     {
         // Arrange
-        $this->be(User::findOrFail(1));
+        $admin = User::findOrFail(1);
+        $this->be($admin);
 
-        $dungeon             = Dungeon::getUserOrDefaultDungeon(Auth::user());
+        $dungeon             = Dungeon::getUserOrDefaultDungeon($admin);
         $otherMappingVersion = MappingVersion::query()->where('dungeon_id', '!=', $dungeon->id)->firstOrFail();
 
         // Act
@@ -390,9 +398,10 @@ final class AdminToolsCombatLogControllerTest extends PublicTestCase
     public function combatLogRouteEnemyResolutions_givenAdmin_redirectsToDefaultFloor(): void
     {
         // Arrange
-        $this->be(User::findOrFail(1));
+        $admin = User::findOrFail(1);
+        $this->be($admin);
 
-        $dungeon        = Dungeon::getUserOrDefaultDungeon(Auth::user());
+        $dungeon        = Dungeon::getUserOrDefaultDungeon($admin);
         $mappingVersion = $dungeon->getCurrentMappingVersion();
         /** @var Floor $defaultFloor */
         $defaultFloor = Floor::where('dungeon_id', $dungeon->id)->defaultOrFacade($mappingVersion)->first();
@@ -415,9 +424,10 @@ final class AdminToolsCombatLogControllerTest extends PublicTestCase
     public function combatLogRouteEnemyResolutions_givenSidebarFilters_keepsThemOnTheRedirect(): void
     {
         // Arrange
-        $this->be(User::findOrFail(1));
+        $admin = User::findOrFail(1);
+        $this->be($admin);
 
-        $dungeon        = Dungeon::getUserOrDefaultDungeon(Auth::user());
+        $dungeon        = Dungeon::getUserOrDefaultDungeon($admin);
         $mappingVersion = $dungeon->getCurrentMappingVersion();
         /** @var Floor $defaultFloor */
         $defaultFloor = Floor::where('dungeon_id', $dungeon->id)->defaultOrFacade($mappingVersion)->first();
@@ -444,9 +454,10 @@ final class AdminToolsCombatLogControllerTest extends PublicTestCase
     public function combatLogRouteEnemyResolutions_givenCommaJoinedNpcIds_keepsThemOnTheRedirect(): void
     {
         // Arrange
-        $this->be(User::findOrFail(1));
+        $admin = User::findOrFail(1);
+        $this->be($admin);
 
-        $dungeon        = Dungeon::getUserOrDefaultDungeon(Auth::user());
+        $dungeon        = Dungeon::getUserOrDefaultDungeon($admin);
         $mappingVersion = $dungeon->getCurrentMappingVersion();
         /** @var Floor $defaultFloor */
         $defaultFloor = Floor::where('dungeon_id', $dungeon->id)->defaultOrFacade($mappingVersion)->first();
@@ -520,9 +531,10 @@ final class AdminToolsCombatLogControllerTest extends PublicTestCase
     public function combatLogRouteEnemyResolutions_givenDungeonIdOtherThanTheDungeonContext_redirectsToTheContextDungeon(): void
     {
         // Arrange
-        $this->be(User::findOrFail(1));
+        $admin = User::findOrFail(1);
+        $this->be($admin);
 
-        $dungeon      = Dungeon::getUserOrDefaultDungeon(Auth::user());
+        $dungeon      = Dungeon::getUserOrDefaultDungeon($admin);
         $otherDungeon = Dungeon::query()->where('id', '!=', $dungeon->id)->firstOrFail();
 
         // Act
@@ -536,9 +548,10 @@ final class AdminToolsCombatLogControllerTest extends PublicTestCase
     public function combatLogRouteEnemyResolutions_givenMappingVersionOfOtherDungeon_returns404(): void
     {
         // Arrange
-        $this->be(User::findOrFail(1));
+        $admin = User::findOrFail(1);
+        $this->be($admin);
 
-        $dungeon             = Dungeon::getUserOrDefaultDungeon(Auth::user());
+        $dungeon             = Dungeon::getUserOrDefaultDungeon($admin);
         $otherMappingVersion = MappingVersion::query()->where('dungeon_id', '!=', $dungeon->id)->firstOrFail();
 
         // Act
@@ -555,9 +568,10 @@ final class AdminToolsCombatLogControllerTest extends PublicTestCase
     public function combatLogRouteEnemyResolutions_givenMappingVersionId_rendersThatMappingVersionSelected(): void
     {
         // Arrange
-        $this->be(User::findOrFail(1));
+        $admin = User::findOrFail(1);
+        $this->be($admin);
 
-        $dungeon = Dungeon::getUserOrDefaultDungeon(Auth::user());
+        $dungeon = Dungeon::getUserOrDefaultDungeon($admin);
         // Prefer a non-current mapping version so the assertion proves the parameter was honoured, not the default
         $mappingVersion = $dungeon->mappingVersions()->orderBy('version')->firstOrFail();
 
@@ -579,9 +593,10 @@ final class AdminToolsCombatLogControllerTest extends PublicTestCase
     public function combatLogRouteEnemyResolutions_givenResolutionsForNpc_listsNpcWithItsResolutionCount(): void
     {
         // Arrange
-        $this->be(User::findOrFail(1));
+        $admin = User::findOrFail(1);
+        $this->be($admin);
 
-        $dungeon        = Dungeon::getUserOrDefaultDungeon(Auth::user());
+        $dungeon        = Dungeon::getUserOrDefaultDungeon($admin);
         $mappingVersion = $dungeon->getCurrentMappingVersion();
         /** @var Npc $npc */
         $npc = Npc::query()->firstOrFail();
@@ -612,9 +627,10 @@ final class AdminToolsCombatLogControllerTest extends PublicTestCase
     public function combatLogRouteEnemyResolutionsFloor_givenValidFloorIndex_returnsOkForThatFloor(): void
     {
         // Arrange
-        $this->be(User::findOrFail(1));
+        $admin = User::findOrFail(1);
+        $this->be($admin);
 
-        $dungeon = Dungeon::getUserOrDefaultDungeon(Auth::user());
+        $dungeon = Dungeon::getUserOrDefaultDungeon($admin);
         /** @var Floor $floor */
         $floor = $dungeon->floors()->where('facade', 0)->where('index', '!=', 1)->firstOrFail();
 
@@ -632,9 +648,10 @@ final class AdminToolsCombatLogControllerTest extends PublicTestCase
     public function combatLogRouteEnemyResolutionsFloor_givenNonExistentFloorIndex_redirectsToDefaultFloor(): void
     {
         // Arrange
-        $this->be(User::findOrFail(1));
+        $admin = User::findOrFail(1);
+        $this->be($admin);
 
-        $dungeon        = Dungeon::getUserOrDefaultDungeon(Auth::user());
+        $dungeon        = Dungeon::getUserOrDefaultDungeon($admin);
         $mappingVersion = $dungeon->getCurrentMappingVersion();
         /** @var Floor $defaultFloor */
         $defaultFloor = Floor::where('dungeon_id', $dungeon->id)->defaultOrFacade($mappingVersion)->first();
@@ -710,9 +727,10 @@ final class AdminToolsCombatLogControllerTest extends PublicTestCase
     public function combatLogRouteEnemyResolutionsFloor_givenDungeonIdOtherThanTheDungeonContext_redirectsToTheContextDungeon(): void
     {
         // Arrange
-        $this->be(User::findOrFail(1));
+        $admin = User::findOrFail(1);
+        $this->be($admin);
 
-        $dungeon      = Dungeon::getUserOrDefaultDungeon(Auth::user());
+        $dungeon      = Dungeon::getUserOrDefaultDungeon($admin);
         $otherDungeon = Dungeon::query()->where('id', '!=', $dungeon->id)->firstOrFail();
 
         // Act
@@ -726,9 +744,10 @@ final class AdminToolsCombatLogControllerTest extends PublicTestCase
     public function combatLogRouteEnemyResolutionsFloor_givenMappingVersionOfOtherDungeon_returns404(): void
     {
         // Arrange
-        $this->be(User::findOrFail(1));
+        $admin = User::findOrFail(1);
+        $this->be($admin);
 
-        $dungeon             = Dungeon::getUserOrDefaultDungeon(Auth::user());
+        $dungeon             = Dungeon::getUserOrDefaultDungeon($admin);
         $otherMappingVersion = MappingVersion::query()->where('dungeon_id', '!=', $dungeon->id)->firstOrFail();
 
         // Act

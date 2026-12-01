@@ -152,6 +152,7 @@ class NpcCompendiumController extends Controller
     public function get(NpcCompendiumRequest $request): array
     {
         $mappingVersion = $request->dungeon()->getCurrentMappingVersion();
+        $gameVersion    = GameVersion::getUserOrDefaultGameVersion(Auth::user());
 
         $locale         = app()->getLocale();
         $fallbackLocale = config('app.fallback_locale');
@@ -163,7 +164,14 @@ class NpcCompendiumController extends Controller
             ->with(['spells', 'spells.descriptionTranslation', 'classification', 'type', 'characteristics', 'npcHealths'])
             // tooltip_data is not appended by default - it would land in the map context as well,
             // which renders no tooltips and would carry the text for nothing (see Npc::$appends)
-            ->afterQuery(static fn(EloquentCollection $npcs): EloquentCollection => $npcs->each->append('tooltip_data'))
+            ->afterQuery(static function (EloquentCollection $npcs) use ($gameVersion): EloquentCollection {
+                foreach ($npcs as $npc) {
+                    /** @var Npc $npc */
+                    $npc->setAttribute('tooltip_data', $npc->getTooltipData($gameVersion));
+                }
+
+                return $npcs;
+            })
             ->selectRaw(sprintf(
                 'npcs.*, %s as name, GROUP_CONCAT(DISTINCT %s SEPARATOR ", ") AS dungeon_names',
                 NameColumnHandler::GROUPED_NAME_EXPRESSION,

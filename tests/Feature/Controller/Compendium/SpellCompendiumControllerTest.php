@@ -10,7 +10,6 @@ use App\Models\Spell\SpellTuningChange;
 use App\Models\Translation\Translation;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Support\Facades\Auth;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
@@ -101,10 +100,11 @@ final class SpellCompendiumControllerTest extends PublicTestCase
     {
         // Arrange - two different dungeons, so the URL is provably what decides what is rendered. Both must
         // be ones the filter actually offers, or no option renders as selected and there is nothing to read.
-        $contextDungeon   = $this->dungeonsOfferedByDungeonSelect()->orderBy('id')->firstOrFail();
-        $requestedDungeon = $this->dungeonsOfferedByDungeonSelect()->where('id', '!=', $contextDungeon->id)->orderBy('id')->firstOrFail();
+        $user             = User::findOrFail(1);
+        $gameVersion      = GameVersion::getUserOrDefaultGameVersion($user);
+        $contextDungeon   = $this->dungeonsOfferedByDungeonSelect($gameVersion)->orderBy('id')->firstOrFail();
+        $requestedDungeon = $this->dungeonsOfferedByDungeonSelect($gameVersion)->where('id', '!=', $contextDungeon->id)->orderBy('id')->firstOrFail();
 
-        $user              = User::findOrFail(1);
         $originalDungeonId = $user->dungeon_id;
         $user->dungeon_id  = $contextDungeon->id;
         $user->save();
@@ -129,7 +129,7 @@ final class SpellCompendiumControllerTest extends PublicTestCase
         // Arrange - the dungeon filter only lists dungeons mapped for the visitor's game version, so
         // a dungeon outside it is not among its options. The table must still show the URL's dungeon
         $otherGameVersion = GameVersion::query()
-            ->where('id', '!=', GameVersion::getUserOrDefaultGameVersion(Auth::user())->id)
+            ->where('id', '!=', GameVersion::getUserOrDefaultGameVersion(User::findOrFail(1))->id)
             ->firstOrFail();
         $dungeon = $this->createDungeon(
             ['active' => true],

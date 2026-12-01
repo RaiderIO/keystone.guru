@@ -9,6 +9,7 @@ use App\Logic\Datatables\ColumnHandler\Spell\NameColumnHandler;
 use App\Logic\Datatables\SpellsDatatablesHandler;
 use App\Models\Dungeon;
 use App\Models\GameVersion\GameVersion;
+use App\Models\Npc\Npc;
 use App\Models\Spell\Spell;
 use App\Repositories\Interfaces\Spell\SpellTuningChangeRepositoryInterface;
 use App\Service\Compendium\SpellCompendiumServiceInterface;
@@ -86,7 +87,8 @@ class SpellCompendiumController extends Controller
      */
     public function get(SpellCompendiumRequest $request): array
     {
-        $dungeon = $request->dungeon();
+        $dungeon     = $request->dungeon();
+        $gameVersion = GameVersion::getUserOrDefaultGameVersion(Auth::user());
 
         $locale         = app()->getLocale();
         $fallbackLocale = config('app.fallback_locale');
@@ -103,11 +105,13 @@ class SpellCompendiumController extends Controller
             // (#4096) - which reads these four relations
             // descriptionTranslation is what the spell's own tooltip reads in a non-English locale
             ->with(['descriptionTranslation', 'npcs', 'npcs.classification', 'npcs.type', 'npcs.characteristics', 'npcs.npcHealths'])
-            ->afterQuery(static function (EloquentCollection $spells): EloquentCollection {
+            ->afterQuery(static function (EloquentCollection $spells) use ($gameVersion): EloquentCollection {
                 // tooltip_data is deliberately not appended by default - see Npc::$appends
+                /** @var Spell $spell */
                 foreach ($spells as $spell) {
-                    /** @var Spell $spell */
-                    $spell->npcs->each->append('tooltip_data');
+                    foreach ($spell->npcs as $npc) {
+                        $npc->setAttribute('tooltip_data', $npc->getTooltipData($gameVersion));
+                    }
                 }
 
                 return $spells;
