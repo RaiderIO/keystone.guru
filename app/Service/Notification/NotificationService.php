@@ -181,28 +181,6 @@ class NotificationService implements NotificationServiceInterface
     /**
      * {@inheritDoc}
      */
-    public function getReachableUserIds(NotificationType $type, array $userIds): array
-    {
-        $notificationMessage                       = new NotificationMessage();
-        $notificationMessage->type                 = $type;
-        $notificationMessage->bypasses_preferences = false;
-
-        $eligibleUserIds = $this->filterEligibleUserIds($notificationMessage, $userIds);
-
-        $reachableUserIds = [];
-        foreach ($this->channelsFor($notificationMessage) as $channel) {
-            $reachableUserIds = [
-                ...$reachableUserIds,
-                ...$this->filterUserIdsForChannel($notificationMessage, $channel->channel(), $eligibleUserIds),
-            ];
-        }
-
-        return array_values(array_unique($reachableUserIds));
-    }
-
-    /**
-     * {@inheritDoc}
-     */
     public function getUnreadCount(User $user): int
     {
         // This runs on every page render: the preferences are only read when the cached targeted

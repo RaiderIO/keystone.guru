@@ -133,6 +133,90 @@ final class ScanCreatorRouteChangesTest extends PublicTestCase
         }
     }
 
+    /**
+     * A change still settling when the creator's message went out must not count as covered by it.
+     */
+    #[Test]
+    public function handle_givenARouteStillSettlingWhenTheCreatorNotified_announcesItTheNextDay(): void
+    {
+        try {
+            // Arrange
+            Carbon::setTestNow(Carbon::now()->setTime(11, 0));
+            $creator = $this->createUser();
+            $this->createFollower($creator);
+            $this->createRoute($creator, Carbon::now()->subHour());
+            $this->createRoute($creator, Carbon::now()->subMinutes(10));
+
+            // Act
+            $this->runScan();
+            Carbon::setTestNow(Carbon::now()->setTime(15, 0));
+            $this->runScan();
+            $messagesThatDay = $this->getMessagesForCreator($creator);
+            Carbon::setTestNow(Carbon::now()->addDay()->setTime(0, 30));
+            $this->runScan();
+
+            // Assert
+            $messagesNextDay = $this->getMessagesForCreator($creator);
+            self::assertCount(1, $messagesThatDay);
+            self::assertSame(1, $messagesThatDay->first()->params['route_count']);
+            self::assertCount(2, $messagesNextDay, 'The route that was still settling must be announced the next day');
+            self::assertSame(1, $messagesNextDay->last()->params['route_count']);
+        } finally {
+            $this->cleanUp();
+        }
+    }
+
+    #[Test]
+    public function handle_givenFollowerAlsoFavoritedTheRouteOverTwoPasses_sendsThemOneNotification(): void
+    {
+        try {
+            // Arrange
+            $creator  = $this->createUser();
+            $follower = $this->createFollower($creator);
+            $route    = $this->createRoute($creator, Carbon::now()->subHours(2));
+            DungeonRouteFavorite::create(['dungeon_route_id' => $route->id, 'user_id' => $follower->id]);
+
+            // Act
+            $this->runScan();
+            Carbon::setTestNow(Carbon::now()->addMinutes(30));
+            $this->runScan();
+
+            // Assert
+            self::assertSame(1, $this->countNotificationsFor($follower));
+            self::assertCount(1, $this->getFavoriteMessagesForRoute($route));
+            self::assertCount(0, $this->getMessagesForCreator($creator));
+        } finally {
+            $this->cleanUp();
+        }
+    }
+
+    /**
+     * A favorite notification about an earlier change of the route says nothing about this one.
+     */
+    #[Test]
+    public function handle_givenFollowerGotAFavoriteNotificationAboutAnEarlierChange_sendsThemTheCreatorMessage(): void
+    {
+        try {
+            // Arrange
+            $creator  = $this->createUser();
+            $follower = $this->createFollower($creator);
+            $route    = $this->createRoute($creator, Carbon::now()->subHours(2));
+            $this->createRoute($creator, Carbon::now()->subHours(40));
+            DungeonRouteFavorite::create(['dungeon_route_id' => $route->id, 'user_id' => $follower->id]);
+            $this->createDeliveredFavoriteMessage($route, $follower, Carbon::now()->subHours(30));
+
+            // Act
+            $this->runScan();
+
+            // Assert
+            $creatorMessages = $this->getMessagesForCreator($creator);
+            self::assertCount(1, $creatorMessages);
+            self::assertSame([$follower->id], $this->getRecipientIds($creatorMessages->first()));
+        } finally {
+            $this->cleanUp();
+        }
+    }
+
     #[Test]
     public function handle_givenFollowerAlsoFavoritedOneOfTheRoutes_sendsThemOneNotification(): void
     {
@@ -304,6 +388,22 @@ final class ScanCreatorRouteChangesTest extends PublicTestCase
         DungeonRoute::query()->whereKey($dungeonRoute->id)->toBase()->update(['updated_at' => $updatedAt->toDateTimeString()]);
 
         return $dungeonRoute;
+    }
+
+    private function createDeliveredFavoriteMessage(DungeonRoute $dungeonRoute, User $recipient, Carbon $createdAt): void
+    {
+        $notificationMessage = NotificationMessage::factory()->create([
+            'type'       => NotificationType::FavoriteRouteChanged,
+            'body'       => null,
+            'params'     => ['dungeon_route_id' => $dungeonRoute->id, 'title' => $dungeonRoute->title],
+            'created_by' => null,
+        ]);
+        NotificationMessage::query()->whereKey($notificationMessage->id)->toBase()->update(['created_at' => $createdAt->toDateTimeString()]);
+
+        UserNotification::query()->create([
+            'user_id'                 => $recipient->id,
+            'notification_message_id' => $notificationMessage->id,
+        ]);
     }
 
     /**

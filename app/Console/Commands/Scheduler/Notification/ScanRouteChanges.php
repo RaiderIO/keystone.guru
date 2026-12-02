@@ -15,8 +15,8 @@ class ScanRouteChanges extends SchedulerCommand
     protected $description = 'Notifies users about recent changes to publicly listed routes they favorited, or whose creator they follow.';
 
     /**
-     * The favorites scan runs first: a follower it already told about one of a creator's routes is
-     * left out of that creator's message in the same pass.
+     * The favorites scan runs first, so a follower it tells about one of a creator's routes is left
+     * out of that creator's message in the same pass.
      *
      * @throws Exception
      */
@@ -28,11 +28,11 @@ class ScanRouteChanges extends SchedulerCommand
         return $this->trackTime(function () use ($routeChangeNotificationScanService, $favoriteRouteChangeScanSource, $creatorRouteChangeScanSource) {
             $now = now();
 
-            $favoriteScanResult = $routeChangeNotificationScanService->scan($favoriteRouteChangeScanSource, $now);
-            $creatorScanResult  = $routeChangeNotificationScanService->scan($creatorRouteChangeScanSource, $now, $favoriteScanResult);
+            $notifiedRouteCount   = $routeChangeNotificationScanService->scan($favoriteRouteChangeScanSource, $now);
+            $notifiedCreatorCount = $routeChangeNotificationScanService->scan($creatorRouteChangeScanSource, $now);
 
-            $this->info(sprintf('Sent change notifications for %d favorited route(s)', $favoriteScanResult->notifiedSubjectCount));
-            $this->info(sprintf('Sent change notifications for %d followed creator(s)', $creatorScanResult->notifiedSubjectCount));
+            $this->info(sprintf('Sent change notifications for %d favorited route(s)', $notifiedRouteCount));
+            $this->info(sprintf('Sent change notifications for %d followed creator(s)', $notifiedCreatorCount));
         });
     }
 }

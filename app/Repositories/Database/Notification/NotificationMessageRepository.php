@@ -5,6 +5,7 @@ namespace App\Repositories\Database\Notification;
 use App\Models\Notification\Enums\NotificationAudience;
 use App\Models\Notification\Enums\NotificationType;
 use App\Models\Notification\NotificationMessage;
+use App\Models\Notification\UserNotification;
 use App\Models\User;
 use App\Repositories\Database\DatabaseRepository;
 use App\Repositories\Interfaces\Notification\NotificationMessageRepositoryInterface;
@@ -32,9 +33,9 @@ class NotificationMessageRepository extends DatabaseRepository implements Notifi
     /**
      * {@inheritDoc}
      */
-    public function getLastCreatedAtBySubjectId(NotificationType $type, string $subjectParamKey, Carbon $since): array
+    public function getLatestBySubjectId(NotificationType $type, string $subjectParamKey, Carbon $since): array
     {
-        $lastCreatedAtById = [];
+        $latestBySubjectId = [];
 
         $notificationMessages = NotificationMessage::query()
             ->where('type', $type)
@@ -47,13 +48,53 @@ class NotificationMessageRepository extends DatabaseRepository implements Notifi
                 continue;
             }
 
-            $lastCreatedAt = $lastCreatedAtById[$subjectId] ?? null;
-            if ($lastCreatedAt === null || $notificationMessage->created_at->greaterThan($lastCreatedAt)) {
-                $lastCreatedAtById[$subjectId] = $notificationMessage->created_at;
+            $latest = $latestBySubjectId[$subjectId] ?? null;
+            if ($latest === null || $notificationMessage->created_at->greaterThan($latest->created_at)) {
+                $latestBySubjectId[$subjectId] = $notificationMessage;
             }
         }
 
-        return $lastCreatedAtById;
+        return $latestBySubjectId;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public function getRecipientUserIdsOfCurrentChange(NotificationType $type, array $changedAtByDungeonRouteId): array
+    {
+        if ($changedAtByDungeonRouteId === []) {
+            return [];
+        }
+
+        /** @var Carbon $earliestChangedAt */
+        $earliestChangedAt = collect($changedAtByDungeonRouteId)->min();
+
+        $dungeonRouteIdByMessageId = [];
+        NotificationMessage::query()
+            ->where('type', $type)
+            ->where('created_at', '>=', $earliestChangedAt)
+            ->get(['id', 'params', 'created_at'])
+            ->each(static function (NotificationMessage $notificationMessage) use ($changedAtByDungeonRouteId, &$dungeonRouteIdByMessageId): void {
+                $dungeonRouteId = (int)($notificationMessage->params['dungeon_route_id'] ?? 0);
+                $changedAt      = $changedAtByDungeonRouteId[$dungeonRouteId] ?? null;
+                if ($changedAt !== null && $notificationMessage->created_at->greaterThanOrEqualTo($changedAt)) {
+                    $dungeonRouteIdByMessageId[$notificationMessage->id] = $dungeonRouteId;
+                }
+            });
+
+        if ($dungeonRouteIdByMessageId === []) {
+            return [];
+        }
+
+        $recipientUserIdsByDungeonRouteId = [];
+        UserNotification::query()
+            ->whereIn('notification_message_id', array_keys($dungeonRouteIdByMessageId))
+            ->get(['user_id', 'notification_message_id'])
+            ->each(static function (UserNotification $userNotification) use ($dungeonRouteIdByMessageId, &$recipientUserIdsByDungeonRouteId): void {
+                $recipientUserIdsByDungeonRouteId[$dungeonRouteIdByMessageId[$userNotification->notification_message_id]][] = (int)$userNotification->user_id;
+            });
+
+        return $recipientUserIdsByDungeonRouteId;
     }
 
     /**

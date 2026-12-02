@@ -23,6 +23,12 @@ interface RouteChangeScanSourceInterface
     public function getSubjectParamKey(): string;
 
     /**
+     * A recipient who already received a message of this type about the current change of a route
+     * a message of this source would cover is left out of that message; null to leave nobody out.
+     */
+    public function getSuppressingType(): ?NotificationType;
+
+    /**
      * A subject whose last notification of this type was created at or after this moment does not
      * notify again yet.
      */
@@ -38,7 +44,8 @@ interface RouteChangeScanSourceInterface
 
     /**
      * The params of the message about $candidate, which covers $dungeonRoutes: the candidate's routes
-     * that changed after the subject's previous notification. They must include the subject param.
+     * that changed after what the subject's previous notification covered. They must include the
+     * subject param.
      *
      * @param  Collection<int, DungeonRoute> $dungeonRoutes
      * @return array<string, mixed>

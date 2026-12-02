@@ -33,6 +33,11 @@ class CreatorRouteChangeScanSource implements RouteChangeScanSourceInterface
         return 'creator_user_id';
     }
 
+    public function getSuppressingType(): ?NotificationType
+    {
+        return NotificationType::FavoriteRouteChanged;
+    }
+
     public function getCooldownStartsAt(Carbon $now): Carbon
     {
         return $now->copy()->startOfDay();

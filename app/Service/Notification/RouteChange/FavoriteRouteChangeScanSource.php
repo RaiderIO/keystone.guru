@@ -31,6 +31,11 @@ class FavoriteRouteChangeScanSource implements RouteChangeScanSourceInterface
         return 'dungeon_route_id';
     }
 
+    public function getSuppressingType(): ?NotificationType
+    {
+        return null;
+    }
+
     public function getCooldownStartsAt(Carbon $now): Carbon
     {
         return $now->copy()->subDays((int)config('keystoneguru.notifications.favorite_route_cooldown_days'));

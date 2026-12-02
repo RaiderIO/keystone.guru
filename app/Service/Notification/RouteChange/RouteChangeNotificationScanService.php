@@ -4,13 +4,18 @@ namespace App\Service\Notification\RouteChange;
 
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\Notification\Enums\NotificationType;
+use App\Models\Notification\NotificationMessage;
 use App\Repositories\Interfaces\Notification\NotificationMessageRepositoryInterface;
 use App\Service\Notification\NotificationServiceInterface;
-use App\Service\Notification\RouteChange\Dtos\RouteChangeScanResult;
+use App\Service\Notification\RouteChange\Dtos\RouteChangeCandidate;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 
 class RouteChangeNotificationScanService implements RouteChangeNotificationScanServiceInterface
 {
+    /** The message param holding the settle cutoff the message was sent under. */
+    private const string PARAM_CHANGED_BEFORE = 'changed_before';
+
     public function __construct(
         private readonly NotificationServiceInterface           $notificationService,
         private readonly NotificationMessageRepositoryInterface $notificationMessageRepository,
@@ -20,43 +25,45 @@ class RouteChangeNotificationScanService implements RouteChangeNotificationScanS
     /**
      * {@inheritDoc}
      */
-    public function scan(RouteChangeScanSourceInterface $source, Carbon $now, ?RouteChangeScanResult $previousScan = null): RouteChangeScanResult
+    public function scan(RouteChangeScanSourceInterface $source, Carbon $now): int
     {
-        $type          = $source->getType();
-        $changedBefore = $now->copy()->subMinutes((int)config('keystoneguru.notifications.route_change_settle_minutes'));
+        $settleMinutes = (int)config('keystoneguru.notifications.route_change_settle_minutes');
+        $changedBefore = $now->copy()->subMinutes($settleMinutes);
         $changedAfter  = $now->copy()->subHours((int)config('keystoneguru.notifications.route_change_lookback_hours'));
 
         $candidates = $source->getCandidates($changedAfter, $changedBefore);
         if ($candidates->isEmpty()) {
-            return new RouteChangeScanResult($type, 0, []);
+            return 0;
         }
 
-        $cooldownStartsAt          = $source->getCooldownStartsAt($now);
-        $lastNotifiedAtBySubjectId = $this->notificationMessageRepository->getLastCreatedAtBySubjectId(
+        $type              = $source->getType();
+        $cooldownStartsAt  = $source->getCooldownStartsAt($now);
+        $latestBySubjectId = $this->notificationMessageRepository->getLatestBySubjectId(
             $type,
             $source->getSubjectParamKey(),
             $cooldownStartsAt->lessThan($changedAfter) ? $cooldownStartsAt : $changedAfter,
         );
+        $suppressedUserIdsByDungeonRouteId = $this->getSuppressedUserIdsByDungeonRouteId($source, $candidates);
 
-        $notifiedSubjectCount             = 0;
-        $recipientUserIdsByDungeonRouteId = [];
+        $notifiedSubjectCount = 0;
         foreach ($candidates as $candidate) {
-            $lastNotifiedAt = $lastNotifiedAtBySubjectId[$candidate->subjectId] ?? null;
-            if ($lastNotifiedAt !== null && $lastNotifiedAt->greaterThanOrEqualTo($cooldownStartsAt)) {
+            $latestNotificationMessage = $latestBySubjectId[$candidate->subjectId] ?? null;
+            if ($latestNotificationMessage?->created_at->greaterThanOrEqualTo($cooldownStartsAt)) {
                 continue;
             }
 
-            // A cooldown shorter than the lookback would otherwise announce the same change a second time
+            $coveredUntil  = $latestNotificationMessage === null ? null : $this->getCoveredUntil($latestNotificationMessage, $settleMinutes);
             $dungeonRoutes = $candidate->dungeonRoutes
-                ->filter(static fn(DungeonRoute $dungeonRoute): bool => $lastNotifiedAt === null || $dungeonRoute->updated_at->greaterThan($lastNotifiedAt))
+                ->filter(static fn(DungeonRoute $dungeonRoute): bool => $coveredUntil === null || $dungeonRoute->updated_at->greaterThanOrEqualTo($coveredUntil))
                 ->values();
             if ($dungeonRoutes->isEmpty()) {
                 continue;
             }
 
-            /** @var array<int, int> $dungeonRouteIds */
-            $dungeonRouteIds  = $dungeonRoutes->pluck('id')->all();
-            $recipientUserIds = $this->withoutPreviouslyReached($candidate->recipientUserIds, $dungeonRouteIds, $previousScan);
+            $suppressedUserIds = $dungeonRoutes
+                ->flatMap(static fn(DungeonRoute $dungeonRoute): array => $suppressedUserIdsByDungeonRouteId[$dungeonRoute->id] ?? [])
+                ->all();
+            $recipientUserIds = array_values(array_diff($candidate->recipientUserIds, $suppressedUserIds));
             if ($recipientUserIds === []) {
                 continue;
             }
@@ -64,47 +71,53 @@ class RouteChangeNotificationScanService implements RouteChangeNotificationScanS
             $this->notificationService->notifyUsers(
                 $recipientUserIds,
                 $type,
-                $source->getParams($candidate, $dungeonRoutes),
+                [
+                    ...$source->getParams($candidate, $dungeonRoutes),
+                    self::PARAM_CHANGED_BEFORE => $changedBefore->toIso8601String(),
+                ],
                 $source->getUrl($candidate, $dungeonRoutes),
                 $this->getDedupeKey($type, $candidate->subjectId, $now),
             );
 
-            foreach ($dungeonRouteIds as $dungeonRouteId) {
-                $recipientUserIdsByDungeonRouteId[$dungeonRouteId] = [
-                    ...($recipientUserIdsByDungeonRouteId[$dungeonRouteId] ?? []),
-                    ...$recipientUserIds,
-                ];
-            }
-
             $notifiedSubjectCount++;
         }
 
-        return new RouteChangeScanResult($type, $notifiedSubjectCount, $recipientUserIdsByDungeonRouteId);
+        return $notifiedSubjectCount;
     }
 
     /**
-     * Drops the users whom the previous scan's message actually reached - after their preferences -
-     * about any of these routes.
-     *
-     * @param  array<int, int> $recipientUserIds
-     * @param  array<int, int> $dungeonRouteIds
-     * @return array<int, int>
+     * The settle cutoff a message was sent under: every change before it was either announced or
+     * already covered, every change at or after it was not seen yet. A message without the param
+     * was created by a scan that ran right then, so its cutoff lies one settle window earlier.
      */
-    private function withoutPreviouslyReached(array $recipientUserIds, array $dungeonRouteIds, ?RouteChangeScanResult $previousScan): array
+    private function getCoveredUntil(NotificationMessage $notificationMessage, int $settleMinutes): Carbon
     {
-        if ($previousScan === null) {
-            return $recipientUserIds;
+        $changedBefore = $notificationMessage->params[self::PARAM_CHANGED_BEFORE] ?? null;
+
+        return is_string($changedBefore) ?
+            Carbon::parse($changedBefore) :
+            $notificationMessage->created_at->copy()->subMinutes($settleMinutes);
+    }
+
+    /**
+     * @param  Collection<int, RouteChangeCandidate> $candidates
+     * @return array<int, array<int, int>>           Keyed by dungeon route id.
+     */
+    private function getSuppressedUserIdsByDungeonRouteId(RouteChangeScanSourceInterface $source, Collection $candidates): array
+    {
+        $suppressingType = $source->getSuppressingType();
+        if ($suppressingType === null) {
+            return [];
         }
 
-        $previouslyAddressedUserIds = array_values(array_intersect($recipientUserIds, $previousScan->getRecipientUserIds($dungeonRouteIds)));
-        if ($previouslyAddressedUserIds === []) {
-            return $recipientUserIds;
+        $changedAtByDungeonRouteId = [];
+        foreach ($candidates as $candidate) {
+            foreach ($candidate->dungeonRoutes as $dungeonRoute) {
+                $changedAtByDungeonRouteId[$dungeonRoute->id] = $dungeonRoute->updated_at;
+            }
         }
 
-        return array_values(array_diff(
-            $recipientUserIds,
-            $this->notificationService->getReachableUserIds($previousScan->type, $previouslyAddressedUserIds),
-        ));
+        return $this->notificationMessageRepository->getRecipientUserIdsOfCurrentChange($suppressingType, $changedAtByDungeonRouteId);
     }
 
     private function getDedupeKey(NotificationType $type, int $subjectId, Carbon $now): string

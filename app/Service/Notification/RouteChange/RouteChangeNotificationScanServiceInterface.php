@@ -2,7 +2,6 @@
 
 namespace App\Service\Notification\RouteChange;
 
-use App\Service\Notification\RouteChange\Dtos\RouteChangeScanResult;
 use Illuminate\Support\Carbon;
 
 /**
@@ -13,16 +12,17 @@ use Illuminate\Support\Carbon;
  * this applies the guards every route-change notification shares:
  * - only changes inside the lookback window and older than the settle window are considered;
  * - a subject that notified since the source's cooldown start is skipped, and of the rest only the
- *   routes that changed after the subject's last notification count;
+ *   routes changed at or after the settle cutoff its previous message was sent under count, so a
+ *   change that was still settling then is announced later rather than lost;
+ * - recipients the source's suppressing type already reached about a covered route's current change
+ *   are left out;
  * - each subject gets one message fanned out to all of its recipients, under a per-subject, per-day
  *   dedupe key.
  */
 interface RouteChangeNotificationScanServiceInterface
 {
     /**
-     * @param RouteChangeScanResult|null $previousScan A scan of this same pass whose recipients must not hear about
-     *                                                 the same route twice: a user that scan's message reached about
-     *                                                 any route a message of this scan covers is left out of it.
+     * @return int The number of subjects a notification was sent for.
      */
-    public function scan(RouteChangeScanSourceInterface $source, Carbon $now, ?RouteChangeScanResult $previousScan = null): RouteChangeScanResult;
+    public function scan(RouteChangeScanSourceInterface $source, Carbon $now): int;
 }
