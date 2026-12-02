@@ -14,7 +14,9 @@ use App\Service\Patreon\PatreonService;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\MockObject;
+use RuntimeException;
 use Tests\TestCases\PublicTestCase;
+use Throwable;
 
 /**
  * The OAuth link flow requests the identity.memberships scope, so the identity response carries the user's
@@ -227,17 +229,72 @@ final class PatreonServiceLinkToUserAccountTest extends PublicTestCase
         );
     }
 
+    #[Test]
+    public function linkToUserAccount_givenAnExistingLinkAndAnIdentityResponseCarryingErrors_returnsPatreonErrorAndKeepsTheExistingLink(): void
+    {
+        // Arrange
+        $existingLink = $this->createUserWithExistingLinkAndBenefit();
+
+        $patreonService = $this->createPatreonService([], identityResponse: ['errors' => [['detail' => 'Unauthorized']]]);
+
+        // Act
+        $result = $patreonService->linkToUserAccount($this->user, 'code', 'https://keystone.guru/patreon-link');
+
+        // Assert
+        $this->assertSame(LinkToUserIdResult::PatreonErrorOccurred, $result);
+        $this->assertExistingLinkIsIntact($existingLink);
+    }
+
+    #[Test]
+    public function linkToUserAccount_givenAnExistingLinkAndANullIdentityResponse_returnsInternalErrorAndKeepsTheExistingLink(): void
+    {
+        // Arrange - the exception handler also answers InternalErrorOccurred, so the log call tells the two apart
+        $existingLink = $this->createUserWithExistingLinkAndBenefit();
+
+        $this->log->expects($this->once())->method('linkToUserAccountIdentityEmailNotSet');
+        $this->log->expects($this->never())->method('linkToUserAccountException');
+
+        $patreonService = $this->createPatreonService([], identityResponse: null, identityResponseIsNull: true);
+
+        // Act
+        $result = $patreonService->linkToUserAccount($this->user, 'code', 'https://keystone.guru/patreon-link');
+
+        // Assert
+        $this->assertSame(LinkToUserIdResult::InternalErrorOccurred, $result);
+        $this->assertExistingLinkIsIntact($existingLink);
+    }
+
+    #[Test]
+    public function linkToUserAccount_givenAnExistingLinkAndAnIdentityFetchThatThrows_returnsInternalErrorAndKeepsTheExistingLink(): void
+    {
+        // Arrange
+        $existingLink = $this->createUserWithExistingLinkAndBenefit();
+
+        $this->log->expects($this->once())->method('linkToUserAccountException');
+
+        $patreonService = $this->createPatreonService([], identityException: new RuntimeException('Patreon is unreachable'));
+
+        // Act
+        $result = $patreonService->linkToUserAccount($this->user, 'code', 'https://keystone.guru/patreon-link');
+
+        // Assert
+        $this->assertSame(LinkToUserIdResult::InternalErrorOccurred, $result);
+        $this->assertExistingLinkIsIntact($existingLink);
+    }
+
     /**
      * @param array<int, array<string, mixed>> $memberships
      * @param array<string, mixed>|null        $tokens                 The token response, a successful exchange when null
      * @param array<string, mixed>|null        $identityResponse       The identity response, one carrying the memberships when null
      * @param bool                             $identityResponseIsNull Whether getIdentity() returns null instead
+     * @param Throwable|null                   $identityException      Thrown by getIdentity() instead of returning, when set
      */
     private function createPatreonService(
-        array  $memberships,
-        ?array $tokens = null,
-        ?array $identityResponse = null,
-        bool   $identityResponseIsNull = false,
+        array      $memberships,
+        ?array     $tokens = null,
+        ?array     $identityResponse = null,
+        bool       $identityResponseIsNull = false,
+        ?Throwable $identityException = null,
     ): PatreonService&MockObject {
         $patreonApiService = $this->createMockPublic(PatreonApiServiceInterface::class);
         $patreonApiService->method('getAccessTokenFromCode')->willReturn($tokens ?? [
@@ -247,14 +304,19 @@ final class PatreonServiceLinkToUserAccountTest extends PublicTestCase
             'version'       => 2,
             'expires_in'    => 3600,
         ]);
-        $patreonApiService->method('getIdentity')->willReturn($identityResponseIsNull ? null : $identityResponse ?? [
-            'data'     => ['id' => 'user-1', 'type' => 'user', 'attributes' => ['email' => self::PATRON_EMAIL]],
-            'included' => [
-                ['id' => self::CAMPAIGN_ID, 'type' => 'campaign'],
-                ['id' => self::OTHER_CAMPAIGN_ID, 'type' => 'campaign'],
-                ...$memberships,
-            ],
-        ]);
+        $getIdentity = $patreonApiService->method('getIdentity');
+        if ($identityException !== null) {
+            $getIdentity->willThrowException($identityException);
+        } else {
+            $getIdentity->willReturn($identityResponseIsNull ? null : $identityResponse ?? [
+                'data'     => ['id' => 'user-1', 'type' => 'user', 'attributes' => ['email' => self::PATRON_EMAIL]],
+                'included' => [
+                    ['id' => self::CAMPAIGN_ID, 'type' => 'campaign'],
+                    ['id' => self::OTHER_CAMPAIGN_ID, 'type' => 'campaign'],
+                    ...$memberships,
+                ],
+            ]);
+        }
 
         $patreonService = $this->getMockBuilderPublic(PatreonService::class)
             ->setConstructorArgs([
@@ -277,6 +339,32 @@ final class PatreonServiceLinkToUserAccountTest extends PublicTestCase
         ]);
 
         return $patreonService;
+    }
+
+    private function createUserWithExistingLinkAndBenefit(): PatreonUserLink
+    {
+        $this->user   = User::factory()->create();
+        $existingLink = PatreonUserLink::factory()->create(['user_id' => $this->user->id]);
+        $this->user->update(['patreon_user_link_id' => $existingLink->id]);
+        PatreonUserBenefit::create([
+            'patreon_user_link_id' => $existingLink->id,
+            'patreon_benefit_id'   => PatreonBenefit::ALL[PatreonBenefit::AD_FREE],
+        ]);
+
+        return $existingLink;
+    }
+
+    private function assertExistingLinkIsIntact(PatreonUserLink $existingLink): void
+    {
+        $this->assertSame(
+            [$existingLink->id],
+            PatreonUserLink::query()->where('user_id', $this->user->id)->pluck('id')->all(),
+        );
+        $this->assertDatabaseHas('users', ['id' => $this->user->id, 'patreon_user_link_id' => $existingLink->id]);
+        $this->assertDatabaseHas('patreon_user_benefits', [
+            'patreon_user_link_id' => $existingLink->id,
+            'patreon_benefit_id'   => PatreonBenefit::ALL[PatreonBenefit::AD_FREE],
+        ]);
     }
 
     /**
