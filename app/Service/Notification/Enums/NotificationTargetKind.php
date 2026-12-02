@@ -9,4 +9,6 @@ enum NotificationTargetKind: string
     case Role = 'role';
 
     case Everyone = 'everyone';
+
+    case Filter = 'filter';
 }
