@@ -196,6 +196,41 @@ final class PullTranslationSuggestionsTest extends PublicTestCase
     }
 
     #[Test]
+    public function handle_givenOtherUrlWithoutLangPath_refusesBeforeFetching(): void
+    {
+        // Arrange
+        Http::fake();
+
+        // Act
+        $command = $this->artisan('translation:pullsuggestions', ['--url' => 'https://other-deployment.test']);
+
+        // Assert
+        $command->expectsOutputToContain('--url https://other-deployment.test is not the configured deployment');
+        $command->assertExitCode(1);
+        $command->run();
+        Http::assertNothingSent();
+    }
+
+    #[Test]
+    public function handle_givenOtherUrlWithLangPath_pullsFromThatUrl(): void
+    {
+        // Arrange
+        Http::fake([
+            'https://other-deployment.test/api/v1/translation-suggestions*' => Http::sequence()
+                ->push(['data' => [$this->suggestion(11, 'view_test.title', 'Title', 'Titel')]])
+                ->push(['data' => []]),
+        ]);
+
+        // Act
+        $exitCode = $this->artisan('translation:pullsuggestions', ['--url' => 'https://other-deployment.test', '--lang-path' => $this->langPath])->run();
+
+        // Assert
+        $this->assertSame(0, $exitCode);
+        $this->assertSame(['title' => 'Titel'], File::getRequire(sprintf('%s/de_DE/view_test.php', $this->langPath)));
+        $this->assertSame("11\n", File::get(sprintf('%s/%s', $this->langPath, PullTranslationSuggestions::CURSOR_FILE_NAME)));
+    }
+
+    #[Test]
     public function handle_givenFailingExport_writesNothing(): void
     {
         // Arrange

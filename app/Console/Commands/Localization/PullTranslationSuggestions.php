@@ -30,7 +30,7 @@ class PullTranslationSuggestions extends Command
      * @var string
      */
     protected $signature = 'translation:pullsuggestions
-        {--url= : The deployment to pull from; defaults to TRANSLATION_PULL_URL, production}
+        {--url= : The deployment to pull from; defaults to TRANSLATION_PULL_URL, production. Another deployment needs --lang-path too, so it cannot move the cursor in lang}
         {--lang-path= : The lang directory to write to; defaults to lang}';
 
     /**
@@ -47,7 +47,19 @@ class PullTranslationSuggestions extends Command
             return self::FAILURE;
         }
 
-        $baseUrl    = rtrim((string)($this->option('url') ?? config('keystoneguru.translations.pull_url')), '/');
+        $configuredUrl = rtrim((string)config('keystoneguru.translations.pull_url'), '/');
+        $baseUrl       = rtrim((string)($this->option('url') ?? $configuredUrl), '/');
+        if ($baseUrl !== $configuredUrl && $this->option('lang-path') === null) {
+            $this->error(sprintf(
+                '--url %s is not the configured deployment %s, whose cursor lives in %s; pass --lang-path to pull it into another directory',
+                $baseUrl,
+                $configuredUrl,
+                lang_path(self::CURSOR_FILE_NAME),
+            ));
+
+            return self::FAILURE;
+        }
+
         $langPath   = rtrim((string)($this->option('lang-path') ?? lang_path()), '/');
         $cursorPath = sprintf('%s/%s', $langPath, self::CURSOR_FILE_NAME);
         $cursor     = File::exists($cursorPath) ? (int)trim(File::get($cursorPath)) : 0;
@@ -174,7 +186,7 @@ class PullTranslationSuggestions extends Command
 
     /**
      * @return list<array<string, mixed>>|null Every suggestion after the cursor in ascending id order, or null
-     *                                               (after printing why) when a page could not be fetched.
+     *                                         (after printing why) when a page could not be fetched.
      */
     private function fetchSuggestions(string $baseUrl, string $authorization, string $project, int $cursor): ?array
     {
