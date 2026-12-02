@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Controller\AdminTools;
 
+use App\Http\Controllers\AdminTools\AdminToolsTranslationSuggestionController;
 use App\Models\Translation\Enums\TranslationSuggestionStatus;
 use App\Models\Translation\TranslationSuggestion;
 use App\Models\User;
@@ -137,6 +138,37 @@ final class AdminToolsTranslationSuggestionControllerTest extends PublicTestCase
         $response->assertOk();
         $response->assertSee($this->rowMarker($pending, TranslationSuggestionStatus::Pending), false);
         $response->assertDontSee($this->rowMarker($pulled), false);
+    }
+
+    #[Test]
+    public function index_givenMoreThanOnePageOfPulledSuggestions_hydratesOnlyOnePage(): void
+    {
+        // Arrange
+        $this->be(User::findOrFail(self::ADMIN_USER_ID));
+        $perPage = AdminToolsTranslationSuggestionController::PER_PAGE;
+        for ($i = 0; $i <= $perPage; $i++) {
+            $newest = $this->createSuggestion();
+        }
+        File::put($this->cursorPath(), sprintf("%d\n", $newest->id));
+        $hydrated = 0;
+        TranslationSuggestion::retrieved(static function () use (&$hydrated) {
+            $hydrated++;
+        });
+
+        try {
+            // Act
+            $response = $this->get(route('admin.tools.translation.suggestions.view', [
+                'status' => TranslationSuggestionStatus::Pulled->value,
+            ]));
+        } finally {
+            TranslationSuggestion::flushEventListeners();
+        }
+
+        // Assert
+        $response->assertOk();
+        $response->assertSee($this->rowMarker($newest, TranslationSuggestionStatus::Pulled), false);
+        $this->assertGreaterThan($perPage, $response->viewData('reviewedSuggestions')->total());
+        $this->assertSame($perPage, $hydrated);
     }
 
     #[Test]

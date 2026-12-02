@@ -19,7 +19,7 @@ use Session;
 
 class AdminToolsTranslationSuggestionController extends Controller
 {
-    private const int PER_PAGE = 50;
+    public const int PER_PAGE = 50;
 
     public function index(
         AdminToolsTranslationSuggestionIndexRequest $request,
@@ -32,51 +32,63 @@ class AdminToolsTranslationSuggestionController extends Controller
         /** @var array<string, Collection<string, TranslatableString>> $stringsByLocaleAndGroup */
         $stringsByLocaleAndGroup = [];
 
-        $reviewedSuggestions = $translationSuggestionRepository
-            ->getNewestFirst($translationCatalogService->getProject(), $request->locale(), $request->group())
-            ->map(static function (TranslationSuggestion $suggestion) use ($translationCatalogService, $lastPulledId, &$stringsByLocaleAndGroup) {
-                $group    = Str::before($suggestion->key, '.');
-                $cacheKey = sprintf('%s|%s', $suggestion->locale, $group);
+        $review = static function (TranslationSuggestion $suggestion) use ($translationCatalogService, $lastPulledId, &$stringsByLocaleAndGroup): ReviewedTranslationSuggestion {
+            $group    = Str::before($suggestion->key, '.');
+            $cacheKey = sprintf('%s|%s', $suggestion->locale, $group);
 
-                $stringsByLocaleAndGroup[$cacheKey] ??= $translationCatalogService->getStrings($suggestion->locale, $group);
-                $translatableString = $stringsByLocaleAndGroup[$cacheKey]->get($suggestion->key);
+            $stringsByLocaleAndGroup[$cacheKey] ??= $translationCatalogService->getStrings($suggestion->locale, $group);
+            $translatableString = $stringsByLocaleAndGroup[$cacheKey]->get($suggestion->key);
 
-                return new ReviewedTranslationSuggestion(
-                    $suggestion,
-                    $translatableString,
-                    match (true) {
-                        $suggestion->id <= $lastPulledId                     => TranslationSuggestionStatus::Pulled,
-                        $translatableString?->source !== $suggestion->source => TranslationSuggestionStatus::Outdated,
-                        default                                              => TranslationSuggestionStatus::Pending,
-                    },
-                );
-            })
-            ->when($status !== null, static fn(Collection $reviewed) => $reviewed->filter(
-                static fn(ReviewedTranslationSuggestion $reviewedSuggestion) => $reviewedSuggestion->status === $status,
-            ))
-            ->values();
+            return new ReviewedTranslationSuggestion(
+                $suggestion,
+                $translatableString,
+                match (true) {
+                    $suggestion->id <= $lastPulledId                     => TranslationSuggestionStatus::Pulled,
+                    $translatableString?->source !== $suggestion->source => TranslationSuggestionStatus::Outdated,
+                    default                                              => TranslationSuggestionStatus::Pending,
+                },
+            );
+        };
 
         $filters = array_filter([
             'locale' => $request->locale(),
             'group'  => $request->group(),
             'status' => $status?->value,
         ]);
+        $project = $translationCatalogService->getProject();
 
-        return view('admin.tools.translation.suggestions', [
-            'locales'             => $translationCatalogService->getLocales(),
-            'groups'              => $translationCatalogService->getGroups(),
-            'statuses'            => TranslationSuggestionStatus::cases(),
-            'filters'             => $filters,
-            'reviewedSuggestions' => new LengthAwarePaginator(
-                $reviewedSuggestions->forPage($request->page(), self::PER_PAGE),
-                $reviewedSuggestions->count(),
+        if ($status === null || $status === TranslationSuggestionStatus::Pulled) {
+            $reviewedSuggestions = $translationSuggestionRepository
+                ->paginateNewestFirst($project, $request->locale(), $request->group(), $status === null ? null : $lastPulledId, self::PER_PAGE, $request->page())
+                ->through($review)
+                ->withPath(route('admin.tools.translation.suggestions.view'))
+                ->appends($filters);
+        } else {
+            // Whether a suggestion is outdated depends on the lang files, so the suggestions not pulled yet are told apart in PHP
+            $matchingSuggestions = $translationSuggestionRepository
+                ->getNewestFirstAfterId($project, $request->locale(), $request->group(), $lastPulledId)
+                ->map($review)
+                ->filter(static fn(ReviewedTranslationSuggestion $reviewedSuggestion) => $reviewedSuggestion->status === $status)
+                ->values();
+
+            $reviewedSuggestions = new LengthAwarePaginator(
+                $matchingSuggestions->forPage($request->page(), self::PER_PAGE),
+                $matchingSuggestions->count(),
                 self::PER_PAGE,
                 $request->page(),
                 [
                     'path'  => route('admin.tools.translation.suggestions.view'),
                     'query' => $filters,
                 ],
-            ),
+            );
+        }
+
+        return view('admin.tools.translation.suggestions', [
+            'locales'             => $translationCatalogService->getLocales(),
+            'groups'              => $translationCatalogService->getGroups(),
+            'statuses'            => TranslationSuggestionStatus::cases(),
+            'filters'             => $filters,
+            'reviewedSuggestions' => $reviewedSuggestions,
         ]);
     }
 
