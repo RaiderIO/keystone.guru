@@ -20,7 +20,10 @@ final class AdminToolsTranslationSuggestionControllerTest extends PublicTestCase
     private const string LOCALE = 'de_DE';
     private const string KEY    = 'view_common.layout.footer.developer';
 
-    private const string LAST_PULLED_ID_PATH = 'storage/framework/testing/translation_suggestions_last_pulled_id';
+    /** Where `translation:pullsuggestions` records the id of the last suggestion it pulled */
+    private const string CURSOR_FILE_NAME = '.translation_suggestions_cursor';
+
+    private ?string $originalCursor = null;
 
     /** @var array<int, int> */
     private array $createdIds = [];
@@ -30,8 +33,8 @@ final class AdminToolsTranslationSuggestionControllerTest extends PublicTestCase
     {
         parent::setUp();
 
-        config(['keystoneguru.translations.last_pulled_id_path' => self::LAST_PULLED_ID_PATH]);
-        File::delete(base_path(self::LAST_PULLED_ID_PATH));
+        $this->originalCursor = File::exists($this->cursorPath()) ? File::get($this->cursorPath()) : null;
+        File::delete($this->cursorPath());
     }
 
     #[\Override]
@@ -39,7 +42,11 @@ final class AdminToolsTranslationSuggestionControllerTest extends PublicTestCase
     {
         try {
             TranslationSuggestion::query()->whereIn('id', $this->createdIds)->delete();
-            File::delete(base_path(self::LAST_PULLED_ID_PATH));
+            if ($this->originalCursor === null) {
+                File::delete($this->cursorPath());
+            } else {
+                File::put($this->cursorPath(), $this->originalCursor);
+            }
         } finally {
             parent::tearDown();
         }
@@ -119,8 +126,7 @@ final class AdminToolsTranslationSuggestionControllerTest extends PublicTestCase
         $this->be(User::findOrFail(self::ADMIN_USER_ID));
         $pulled  = $this->createSuggestion();
         $pending = $this->createSuggestion();
-        File::ensureDirectoryExists(dirname(base_path(self::LAST_PULLED_ID_PATH)));
-        File::put(base_path(self::LAST_PULLED_ID_PATH), sprintf("%d\n", $pulled->id));
+        File::put($this->cursorPath(), sprintf("%d\n", $pulled->id));
 
         // Act
         $response = $this->get(route('admin.tools.translation.suggestions.view', [
@@ -172,8 +178,7 @@ final class AdminToolsTranslationSuggestionControllerTest extends PublicTestCase
         $pulled = $this->createSuggestion();
         $this->createSuggestion();
         $this->createSuggestion();
-        File::ensureDirectoryExists(dirname(base_path(self::LAST_PULLED_ID_PATH)));
-        File::put(base_path(self::LAST_PULLED_ID_PATH), (string)$pulled->id);
+        File::put($this->cursorPath(), sprintf("%d\n", $pulled->id));
         $expectedCount = TranslationSuggestion::query()
             ->where('project', config('keystoneguru.translations.project'))
             ->where('id', '>', $pulled->id)
@@ -243,6 +248,11 @@ final class AdminToolsTranslationSuggestionControllerTest extends PublicTestCase
         $this->createdIds[] = $suggestion->id;
 
         return $suggestion;
+    }
+
+    private function cursorPath(): string
+    {
+        return lang_path(self::CURSOR_FILE_NAME);
     }
 
     private function rowMarker(TranslationSuggestion $suggestion, ?TranslationSuggestionStatus $status = null): string
