@@ -207,7 +207,7 @@ final class RouteReadToolsTest extends McpTestCase
                 ->whereNull('dungeon_difficulty')
                 ->whereNull('teeming')
                 ->whereHas('npc', static fn($npc) => $npc->where('classification_id', NpcClassification::ALL[NpcClassification::NPC_CLASSIFICATION_BOSS]))
-                ->exists() ? true : null,
+                ->count() >= 2 ? true : null,
         );
         $user         = $this->actingAsMcpUser($this->createUser());
         $dungeonRoute = $this->createDungeonRoute($user, $dungeon, $mappingVersion);
@@ -223,6 +223,7 @@ final class RouteReadToolsTest extends McpTestCase
             ->whereNull('dungeon_difficulty')
             ->whereNull('teeming')
             ->whereHas('npc', static fn($npc) => $npc->where('classification_id', NpcClassification::ALL[NpcClassification::NPC_CLASSIFICATION_BOSS]))
+            ->whereKeyNot($enemyId)
             ->firstOrFail();
 
         // Act
