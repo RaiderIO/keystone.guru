@@ -195,6 +195,8 @@ use App\Service\Metric\MetricService;
 use App\Service\Metric\MetricServiceInterface;
 use App\Service\Notification\Channel\InternalNotificationChannel;
 use App\Service\Notification\Logging\NotificationServiceLoggingInterface;
+use App\Service\Notification\MappingVersion\MappingVersionNotificationScanService;
+use App\Service\Notification\MappingVersion\MappingVersionNotificationScanServiceInterface;
 use App\Service\Notification\NotificationRenderService;
 use App\Service\Notification\NotificationRenderServiceInterface;
 use App\Service\Notification\NotificationService;
@@ -447,6 +449,7 @@ class KeystoneGuruServiceProvider extends ServiceProvider
             iterator_to_array($app->tagged('notification.channels')),
         ));
         $this->app->bind(RouteChangeNotificationScanServiceInterface::class, RouteChangeNotificationScanService::class);
+        $this->app->bind(MappingVersionNotificationScanServiceInterface::class, MappingVersionNotificationScanService::class);
 
         // Depends on CacheService, CoordinatesService
         $this->app->bind(MDTMappingVersionServiceInterface::class, MDTMappingVersionService::class);

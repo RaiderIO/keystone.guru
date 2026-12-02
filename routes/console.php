@@ -42,6 +42,7 @@ $commands[] = Schedule::command('dungeonroute:publishscheduled')->everyFiveMinut
 $commands[] = Schedule::command('dungeonroute:touch', ['teamId' => config('keystoneguru.raider_io.team_id')])->weeklyOn(3, '0');
 
 $commands[] = Schedule::command('notification:scanroutechanges')->everyThirtyMinutes();
+$commands[] = Schedule::command('notification:scannewmappingversions')->everyFifteenMinutes();
 
 // If thumbnails are needed locally, move this command
 if (!app()->environment('local')) {
