@@ -21,10 +21,14 @@ use App\Models\Npc\NpcClassification;
 use App\Models\Npc\NpcEnemyForces;
 use App\Models\Npc\NpcHealth;
 use App\Models\Npc\NpcSpell;
+use App\Models\Patreon\PatreonBenefit;
+use App\Models\Patreon\PatreonUserBenefit;
+use App\Models\Patreon\PatreonUserLink;
 use App\Models\Spell\Spell;
 use App\Models\Spell\SpellCategory;
 use App\Models\Spell\SpellCooldownSource;
 use App\Models\Spell\SpellSpecialization;
+use App\Models\User;
 use App\Service\Season\SeasonServiceInterface;
 use App\Service\User\ApiTokenScope;
 use Illuminate\Database\Eloquent\Builder;
@@ -43,6 +47,21 @@ use Tests\Fixtures\Traits\CreatesSpell;
 final class GameDataReferenceToolsTest extends McpTestCase
 {
     use CreatesSpell;
+
+    /** @var array<int, PatreonUserLink> */
+    private array $createdPatreonUserLinks = [];
+
+    #[\Override]
+    protected function tearDown(): void
+    {
+        foreach ($this->createdPatreonUserLinks as $patreonUserLink) {
+            PatreonUserBenefit::query()->where('patreon_user_link_id', $patreonUserLink->id)->delete();
+            $patreonUserLink->delete();
+        }
+        $this->createdPatreonUserLinks = [];
+
+        parent::tearDown();
+    }
 
     #[Test]
     public function listClassSpells_givenClass_listsOnlyThatClassesNonPvpSpells(): void
@@ -295,30 +314,21 @@ final class GameDataReferenceToolsTest extends McpTestCase
     }
 
     #[Test]
-    public function getNpc_givenNpcWithSpellsAndCharacteristics_returnsItsEnemyForcesWithoutEither(): void
+    public function getNpc_givenPatronWithoutCompendiumBenefit_returnsEnemyForcesWithoutSpellsOrCharacteristics(): void
     {
         // Arrange - npc_spells and npc_characteristics are filled from combat logs, so the seed holds none
-        /** @var NpcEnemyForces $npcEnemyForces */
-        [$dungeon, $mappingVersion, $npcEnemyForces] = $this->findPackDungeon(
-            resolve: fn(Dungeon $dungeon, MappingVersion $mappingVersion) => NpcEnemyForces::query()
-                ->where('mapping_version_id', $mappingVersion->id)
-                ->whereIn('npc_id', $this->getNpcIds($mappingVersion))
-                ->where('enemy_forces', '>', 0)
-                ->orderBy('npc_id')
-                ->first(),
-        );
-        $npcId               = $npcEnemyForces->npc_id;
-        $expectedEnemyForces = $npcEnemyForces->enemy_forces;
-        $spells              = Spell::query()->orderBy('id')->limit(2)->get();
-        $this->actingAsMcpUser($this->createUser(), [ApiTokenScope::RoutesRead]);
-        $npcSpells         = [];
+        [$dungeon, $npcEnemyForces] = $this->findNpcEnemyForces();
+        $npcId                      = $npcEnemyForces->npc_id;
+        $spell                      = $this->createSpell();
+        $characteristicId           = Characteristic::query()->orderBy('id')->firstOrFail()->id;
+        $otherBenefits              = array_values(array_diff(array_keys(PatreonBenefit::ALL), [PatreonBenefit::NPC_COMPENDIUM_MCP]));
+        $this->actingAsMcpUser($this->createPatreonUser($otherBenefits), [ApiTokenScope::RoutesRead]);
+        $npcSpell          = null;
         $npcCharacteristic = null;
 
         try {
-            foreach ($spells as $spell) {
-                $npcSpells[] = NpcSpell::create(['npc_id' => $npcId, 'spell_id' => $spell->id]);
-            }
-            $npcCharacteristic = NpcCharacteristic::create(['npc_id' => $npcId, 'characteristic_id' => Characteristic::query()->orderBy('id')->firstOrFail()->id]);
+            $npcSpell          = NpcSpell::create(['npc_id' => $npcId, 'spell_id' => $spell->id]);
+            $npcCharacteristic = NpcCharacteristic::create(['npc_id' => $npcId, 'characteristic_id' => $characteristicId]);
 
             // Act
             $response = KeystoneGuruServer::tool(GetNpcTool::class, ['npc_id' => $npcId, 'dungeon' => $dungeon->key]);
@@ -327,14 +337,79 @@ final class GameDataReferenceToolsTest extends McpTestCase
             $response->assertHasNoErrors();
             $content = $this->structuredContent($response);
             $this->assertSame($npcId, $content['id']);
-            $this->assertSame($expectedEnemyForces, $content['enemy_forces']);
+            $this->assertSame($npcEnemyForces->enemy_forces, $content['enemy_forces']);
             $this->assertArrayNotHasKey('spells', $content);
             $this->assertArrayNotHasKey('characteristics', $content);
+        } finally {
+            $npcSpell?->delete();
+            $npcCharacteristic?->delete();
+        }
+    }
+
+    #[Test]
+    public function getNpc_givenPatronWithCompendiumBenefit_returnsSpellsIncludingHiddenOnesAndCharacteristics(): void
+    {
+        // Arrange - npc_spells and npc_characteristics are filled from combat logs, so the seed holds none
+        [$dungeon, $npcEnemyForces] = $this->findNpcEnemyForces();
+        $npcId                      = $npcEnemyForces->npc_id;
+        $visibleSpell               = $this->createSpell();
+        $hiddenSpell                = $this->createSpell(['hidden_on_map' => true]);
+        $characteristic             = Characteristic::query()->orderBy('id')->firstOrFail();
+        $this->actingAsMcpUser($this->createPatreonUser([PatreonBenefit::NPC_COMPENDIUM_MCP]), [ApiTokenScope::RoutesRead]);
+        $npcSpells         = [];
+        $npcCharacteristic = null;
+
+        try {
+            foreach ([$visibleSpell, $hiddenSpell] as $spell) {
+                $npcSpells[] = NpcSpell::create(['npc_id' => $npcId, 'spell_id' => $spell->id]);
+            }
+            $npcCharacteristic = NpcCharacteristic::create(['npc_id' => $npcId, 'characteristic_id' => $characteristic->id]);
+
+            // Act
+            $response = KeystoneGuruServer::tool(GetNpcTool::class, ['npc_id' => $npcId, 'dungeon' => $dungeon->key]);
+
+            // Assert
+            $response->assertHasNoErrors();
+            $content = $this->structuredContent($response);
+            $this->assertSame($npcEnemyForces->enemy_forces, $content['enemy_forces']);
+            $this->assertArrayHasKey('characteristics', $content);
+            $this->assertContains($characteristic->key, $content['characteristics']);
+            $this->assertArrayHasKey('spells', $content);
+            $this->assertArrayNotHasKey('hidden_on_map', $this->findSpell($response, $visibleSpell->id));
+            $this->assertTrue($this->findSpell($response, $hiddenSpell->id)['hidden_on_map'] ?? false);
         } finally {
             foreach ($npcSpells as $npcSpell) {
                 $npcSpell->delete();
             }
             $npcCharacteristic?->delete();
+        }
+    }
+
+    #[Test]
+    public function listDungeonNpcs_givenPatronWithCompendiumBenefit_returnsCharacteristics(): void
+    {
+        // Arrange
+        config(['keystoneguru.api.mcp.npcs_per_page' => 2]);
+        [$dungeon, $mappingVersion] = $this->findPackDungeon();
+        $npcId                      = $this->getNpcIds($mappingVersion)->first();
+        $characteristic             = Characteristic::query()->orderBy('id')->firstOrFail();
+        $this->actingAsMcpUser($this->createPatreonUser([PatreonBenefit::NPC_COMPENDIUM_MCP]), [ApiTokenScope::RoutesRead]);
+        $npcCharacteristic = NpcCharacteristic::create(['npc_id' => $npcId, 'characteristic_id' => $characteristic->id]);
+
+        try {
+            // Act
+            $response = KeystoneGuruServer::tool(ListDungeonNpcsTool::class, ['dungeon' => $dungeon->key]);
+
+            // Assert
+            $response->assertHasNoErrors();
+            /** @var array<int, array<string, mixed>> $npcs */
+            $npcs      = $this->structuredContent($response)['npcs'];
+            $npcOutput = collect($npcs)->firstWhere('id', $npcId);
+            $this->assertNotNull($npcOutput);
+            $this->assertArrayHasKey('characteristics', $npcOutput);
+            $this->assertContains($characteristic->key, $npcOutput['characteristics']);
+        } finally {
+            $npcCharacteristic->delete();
         }
     }
 
@@ -392,6 +467,54 @@ final class GameDataReferenceToolsTest extends McpTestCase
         $response->assertHasNoErrors();
         $this->assertSame(Affix::query()->count(), count($this->structuredContent($response)['affixes']));
         $this->assertContains(Affix::AFFIX_FORTIFIED, array_column($this->structuredContent($response)['affixes'], 'key'));
+    }
+
+    /**
+     * A user linked to Patreon who holds exactly the given benefits.
+     *
+     * @param array<int, string> $benefitKeys PatreonBenefit:: keys
+     */
+    private function createPatreonUser(array $benefitKeys): User
+    {
+        $user            = $this->createUser();
+        $patreonUserLink = PatreonUserLink::create([
+            'user_id'       => $user->id,
+            'email'         => $user->email,
+            'scope'         => 'identity identity[email] identity.memberships campaigns',
+            'access_token'  => PatreonUserLink::PERMANENT_TOKEN,
+            'refresh_token' => PatreonUserLink::PERMANENT_TOKEN,
+            'version'       => '0.0.1',
+            'expires_at'    => PatreonUserLink::PERMANENT_EXPIRES_AT,
+        ]);
+        $this->createdPatreonUserLinks[] = $patreonUserLink;
+
+        foreach ($benefitKeys as $benefitKey) {
+            PatreonUserBenefit::create(['patreon_user_link_id' => $patreonUserLink->id, 'patreon_benefit_id' => PatreonBenefit::ALL[$benefitKey]]);
+        }
+
+        $user->update(['patreon_user_link_id' => $patreonUserLink->id]);
+
+        return $user->refresh();
+    }
+
+    /**
+     * A pack dungeon and the lowest-id NPC of its current mapping that gives enemy forces there.
+     *
+     * @return array{0: Dungeon, 1: NpcEnemyForces}
+     */
+    private function findNpcEnemyForces(): array
+    {
+        /** @var NpcEnemyForces $npcEnemyForces */
+        [$dungeon, $mappingVersion, $npcEnemyForces] = $this->findPackDungeon(
+            resolve: fn(Dungeon $dungeon, MappingVersion $mappingVersion) => NpcEnemyForces::query()
+                ->where('mapping_version_id', $mappingVersion->id)
+                ->whereIn('npc_id', $this->getNpcIds($mappingVersion))
+                ->where('enemy_forces', '>', 0)
+                ->orderBy('npc_id')
+                ->first(),
+        );
+
+        return [$dungeon, $npcEnemyForces];
     }
 
     /**
