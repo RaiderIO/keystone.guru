@@ -31,4 +31,18 @@ class TranslationSuggestionRepository extends DatabaseRepository implements Tran
 
         return $result;
     }
+
+    /**
+     * {@inheritDoc}
+     */
+    public function getAfterId(int $afterId, ?string $project, int $limit): Collection
+    {
+        return TranslationSuggestion::query()
+            ->with('user')
+            ->where('id', '>', $afterId)
+            ->when($project !== null, static fn($query) => $query->where('project', $project))
+            ->orderBy('id')
+            ->limit($limit)
+            ->get();
+    }
 }
