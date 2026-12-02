@@ -917,7 +917,7 @@ return [
     ],
 
     'mdt' => [
-        'version' => 'v6.3.34',
+        'version' => 'v6.3.35',
 
         /**
          * How long the signed MDT export url minted at page render stays valid. Deliberately

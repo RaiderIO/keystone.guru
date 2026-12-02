@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "0b9145d72a6257f73a82535f486baa1a",
+    "content-hash": "a88c03f5bbe0fcb2529e7ca57abf221b",
     "packages": [
         {
             "name": "akaunting/laravel-language",
@@ -6107,15 +6107,15 @@
         },
         {
             "name": "nnoggie/mythicdungeontools",
-            "version": "6.3.34",
+            "version": "6.3.35",
             "source": {
                 "type": "git",
                 "url": "https://github.com/Nnoggie/MythicDungeonTools.git",
-                "reference": "d1ece887ca14d73c741eb53ea4eca5ea3948a673"
+                "reference": "e87130bb520534398467ee6feed66e8de2f9124d"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://github.com/Nnoggie/MythicDungeonTools/archive/d1ece887ca14d73c741eb53ea4eca5ea3948a673.zip"
+                "url": "https://github.com/Nnoggie/MythicDungeonTools/archive/e87130bb520534398467ee6feed66e8de2f9124d.zip"
             },
             "type": "library"
         },
@@ -18985,5 +18985,5 @@
         "ext-zlib": "*"
     },
     "platform-dev": {},
-    "plugin-api-version": "2.9.0"
+    "plugin-api-version": "2.11.0"
 }
