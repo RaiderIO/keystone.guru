@@ -126171,7 +126171,7 @@
     {
         "spell_id": 1297970,
         "locale": "ptBR",
-        "description_format": "D\u00e1 um bote com uma estocada perfurante, provocando sangramento que causa %1$s de dano F\u00edsico e curando o Rei A'akul no equivalente a %% desse dano.",
+        "description_format": "Drena sangue de todos os inimigos que estiverem sangrando, causando %1$s de dano F\u00edsico e curando o Rei A'akul em uma quantidade equivalente ao dano causado.",
         "description_values": [
             {
                 "kind": "value",
