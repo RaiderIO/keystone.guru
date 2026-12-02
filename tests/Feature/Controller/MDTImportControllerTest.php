@@ -5,6 +5,7 @@ namespace Tests\Feature\Controller;
 use App\Http\Requests\MDT\ImportStringFormRequest;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\Laratrust\Role;
+use App\Models\MDTImport;
 use App\Models\Team;
 use App\Models\TeamUser;
 use App\Models\User;
@@ -12,9 +13,11 @@ use App\Service\MDT\MDTExportStringServiceInterface;
 use App\Service\MDT\MDTImportStringServiceInterface;
 use Exception;
 use Illuminate\Support\Facades\Log;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Feature\Traits\GeneratesDungeonRoutes;
+use Tests\Fixtures\MDTPasteFixtures;
 use Tests\TestCases\PublicTestCase;
 
 #[Group('MDT')]
@@ -54,6 +57,81 @@ final class MDTImportControllerTest extends PublicTestCase
         // Assert
         $response->assertBadRequest();
         $response->assertJson(['message' => __('controller.mdtimport.error.mdt_string_parsing_failed')]);
+    }
+
+    #[Test]
+    #[DataProvider('details_givenMangledMdt2String_returnsMessageForThatDefect_Provider')]
+    public function details_givenMangledMdt2String_returnsMessageForThatDefect(string $importString, string $expectedMessageKey): void
+    {
+        // Act
+        $response = $this->withHeader('X-Requested-With', 'XMLHttpRequest')->postJson(route('mdt.details'), [
+            'import_string' => $importString,
+        ]);
+
+        // Assert
+        $response->assertBadRequest();
+        $response->assertJson(['message' => __($expectedMessageKey)]);
+    }
+
+    /**
+     * @return array<string, array{string, string}>
+     */
+    public static function details_givenMangledMdt2String_returnsMessageForThatDefect_Provider(): array
+    {
+        return [
+            'truncated'                => [MDTPasteFixtures::truncatedMdt2String(1000), 'controller.mdtimport.error.mdt_string_looks_truncated'],
+            'pasted into itself'       => [MDTPasteFixtures::mdt2StringPastedIntoItself(), 'controller.mdtimport.error.mdt_string_looks_pasted_twice'],
+            'garbage after the prefix' => [MDTPasteFixtures::mdt2StringWithGarbagePayload(), 'controller.mdtimport.error.mdt_string_parsing_failed'],
+        ];
+    }
+
+    #[Test]
+    #[DataProvider('import_givenMangledMdt2String_returnsMessageForThatDefectAndRecordsTheFailure_Provider')]
+    public function import_givenMangledMdt2String_returnsMessageForThatDefectAndRecordsTheFailure(
+        string $importString,
+        string $expectedMessageKey,
+        string $expectedRecordedError,
+    ): void {
+        try {
+            // Act
+            $response = $this->postJson(route('dungeonroute.new.mdtimport'), [
+                'import_string' => $importString,
+            ]);
+
+            // Assert
+            $response->assertBadRequest();
+            $response->assertJson(['message' => __($expectedMessageKey)]);
+            $this->assertSame(
+                [__($expectedRecordedError)],
+                MDTImport::query()->where('import_string', $importString)->pluck('error')->all(),
+            );
+        } finally {
+            MDTImport::query()->where('import_string', $importString)->delete();
+        }
+    }
+
+    /**
+     * @return array<string, array{string, string, string}>
+     */
+    public static function import_givenMangledMdt2String_returnsMessageForThatDefectAndRecordsTheFailure_Provider(): array
+    {
+        return [
+            'truncated' => [
+                MDTPasteFixtures::truncatedMdt2String(1000),
+                'controller.mdtimport.error.mdt_string_looks_truncated',
+                'MDT string paste defect: truncated',
+            ],
+            'pasted into itself' => [
+                MDTPasteFixtures::mdt2StringPastedIntoItself(),
+                'controller.mdtimport.error.mdt_string_looks_pasted_twice',
+                'MDT string paste defect: pasted_twice',
+            ],
+            'garbage after the prefix' => [
+                MDTPasteFixtures::mdt2StringWithGarbagePayload(),
+                'controller.mdtimport.error.mdt_string_parsing_failed',
+                'services.mdt.io.import_string.unable_to_decode_mdt_import_string',
+            ],
+        ];
     }
 
     #[Test]
