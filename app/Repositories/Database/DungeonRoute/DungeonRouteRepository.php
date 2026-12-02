@@ -10,6 +10,7 @@ use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\DungeonRoute\DungeonRouteAiProvider;
 use App\Models\DungeonRoute\DungeonRouteThumbnailVariant;
 use App\Models\GameServerRegion;
+use App\Models\Mapping\MappingVersion;
 use App\Models\Npc\NpcClassification;
 use App\Models\PublishedState;
 use App\Models\Season;
@@ -817,6 +818,27 @@ class DungeonRouteRepository extends DatabaseRepository implements DungeonRouteR
     }
 
     /**
+     * {@inheritDoc}
+     */
+    public function getAuthorIdsOnOlderMappingVersion(int $dungeonId, int $gameVersionId, int $version): array
+    {
+        return $this->onOlderMappingVersionQuery($dungeonId, $gameVersionId, $version)
+            ->distinct()
+            ->pluck('dungeon_routes.author_id')
+            ->map(static fn($authorId): int => (int)$authorId)
+            ->filter(static fn(int $authorId): bool => $authorId > 0)
+            ->values()
+            ->all();
+    }
+
+    public function countForAuthorOnOlderMappingVersion(int $authorId, int $dungeonId, int $gameVersionId, int $version): int
+    {
+        return $this->onOlderMappingVersionQuery($dungeonId, $gameVersionId, $version)
+            ->where('dungeon_routes.author_id', $authorId)
+            ->count();
+    }
+
+    /**
      * The user's own routes. A route on a team is left out: its teammates can edit it.
      *
      * @return EloquentBuilder<DungeonRoute>
@@ -826,5 +848,21 @@ class DungeonRouteRepository extends DatabaseRepository implements DungeonRouteR
         return DungeonRoute::query()
             ->where('author_id', $user->id)
             ->where(static fn(EloquentBuilder $query) => $query->whereNull('team_id')->orWhere('team_id', '<=', 0));
+    }
+
+    /**
+     * @return EloquentBuilder<DungeonRoute>
+     */
+    private function onOlderMappingVersionQuery(int $dungeonId, int $gameVersionId, int $version): EloquentBuilder
+    {
+        return DungeonRoute::query()
+            ->whereIn('dungeon_routes.mapping_version_id', MappingVersion::query()
+                ->select('mapping_versions.id')
+                ->where('mapping_versions.dungeon_id', $dungeonId)
+                ->where('mapping_versions.game_version_id', $gameVersionId)
+                ->where('mapping_versions.version', '<', $version))
+            ->whereNull('dungeon_routes.expires_at')
+            ->whereNull('dungeon_routes.upgrade_of_dungeon_route_id')
+            ->where('dungeon_routes.demo', false);
     }
 }
