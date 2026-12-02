@@ -212,4 +212,14 @@ class DungeonRouteRepository extends StubRepository implements DungeonRouteRepos
     public function handOverToUser(DungeonRoute $dungeonRoute): void
     {
     }
+
+    public function getAuthorIdsOnOlderMappingVersion(int $dungeonId, int $gameVersionId, int $version): array
+    {
+        return [];
+    }
+
+    public function countForAuthorOnOlderMappingVersion(int $authorId, int $dungeonId, int $gameVersionId, int $version): int
+    {
+        return 0;
+    }
 }

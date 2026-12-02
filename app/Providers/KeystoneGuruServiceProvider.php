@@ -203,6 +203,8 @@ use App\Service\Notification\Renderer\AdminCustomNotificationRenderer;
 use App\Service\Notification\Renderer\CreatorRouteChangedNotificationRenderer;
 use App\Service\Notification\Renderer\FavoriteRouteChangedNotificationRenderer;
 use App\Service\Notification\Renderer\MajorReleaseNotificationRenderer;
+use App\Service\Notification\Renderer\MappingVersionUpgradableNotificationRenderer;
+use App\Service\Notification\Renderer\NewDungeonNotificationRenderer;
 use App\Service\Notification\RouteChange\RouteChangeNotificationScanService;
 use App\Service\Notification\RouteChange\RouteChangeNotificationScanServiceInterface;
 use App\Service\Npc\NpcEncounterMechanicService;
@@ -426,6 +428,8 @@ class KeystoneGuruServiceProvider extends ServiceProvider
             CreatorRouteChangedNotificationRenderer::class,
             MajorReleaseNotificationRenderer::class,
             FavoriteRouteChangedNotificationRenderer::class,
+            MappingVersionUpgradableNotificationRenderer::class,
+            NewDungeonNotificationRenderer::class,
         ], 'notification.renderers');
         $this->app->tag([InternalNotificationChannel::class], 'notification.channels');
         $this->app->bind(NotificationRenderServiceInterface::class, static fn(Application $app): NotificationRenderService => new NotificationRenderService(
@@ -438,6 +442,7 @@ class KeystoneGuruServiceProvider extends ServiceProvider
             $app->make(UserNotificationPreferenceRepositoryInterface::class),
             $app->make(NotificationRenderServiceInterface::class),
             $app->make(CacheServiceInterface::class),
+            $app->make(GameVersionServiceInterface::class),
             $app->make(NotificationServiceLoggingInterface::class),
             iterator_to_array($app->tagged('notification.channels')),
         ));

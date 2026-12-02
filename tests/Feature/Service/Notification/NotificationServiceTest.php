@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Service\Notification;
 
+use App\Models\GameVersion\GameVersion;
 use App\Models\Laratrust\Role;
 use App\Models\Notification\Enums\NotificationAudience;
 use App\Models\Notification\Enums\NotificationChannel;
@@ -11,6 +12,7 @@ use App\Models\Notification\NotificationMessage;
 use App\Models\Notification\UserNotification;
 use App\Models\User;
 use App\Service\Notification\Channel\NotificationChannelInterface;
+use App\Service\Notification\Dtos\RenderedNotification;
 use App\Service\Notification\NotificationService;
 use App\Service\Notification\NotificationServiceInterface;
 use App\Service\Notification\NotificationTarget;
@@ -568,6 +570,57 @@ final class NotificationServiceTest extends PublicTestCase
             self::assertSame(0, $unreadCount);
         } finally {
             $this->travelBack();
+            $this->cleanUp($user);
+        }
+    }
+
+    #[Test]
+    public function getFeed_givenUserWithoutAGameVersion_showsGlobalsOfTheDefaultGameVersion(): void
+    {
+        // Arrange
+        $user = null;
+
+        try {
+            $user          = $this->createRecipient(['game_version_id' => null]);
+            $globalMessage = NotificationMessage::factory()
+                ->globalAudience()
+                ->forGameVersion(GameVersion::getDefaultGameVersion()->id)
+                ->create(['created_by' => self::ADMIN_USER_ID]);
+
+            // Act - resolving the game version stores the default on the user, so each read starts without one
+            $feed = $this->notificationService->getFeed($user->fresh());
+            User::query()->whereKey($user->id)->update(['game_version_id' => null]);
+            $unreadCount = $this->notificationService->getUnreadCount($user->fresh());
+
+            // Assert
+            self::assertSame(1, $unreadCount);
+            self::assertSame([$globalMessage->id], $feed->map(static fn(RenderedNotification $notification): int => $notification->notificationMessageId)->all());
+        } finally {
+            $this->cleanUp($user);
+        }
+    }
+
+    #[Test]
+    public function getFeed_givenGlobalsScopedToTwoGameVersions_showsOnlyTheUsersOwn(): void
+    {
+        // Arrange
+        $user = null;
+
+        try {
+            $userGameVersion  = GameVersion::query()->where('key', GameVersion::GAME_VERSION_RETAIL)->firstOrFail();
+            $otherGameVersion = GameVersion::query()->where('key', GameVersion::GAME_VERSION_CLASSIC_ERA)->firstOrFail();
+            $user             = $this->createRecipient(['game_version_id' => $userGameVersion->id]);
+            $ownMessage       = NotificationMessage::factory()->globalAudience()->forGameVersion($userGameVersion->id)->create(['created_by' => self::ADMIN_USER_ID]);
+            NotificationMessage::factory()->globalAudience()->forGameVersion($otherGameVersion->id)->create(['created_by' => self::ADMIN_USER_ID]);
+
+            // Act
+            $unreadCount = $this->notificationService->getUnreadCount($user->fresh());
+            $feed        = $this->notificationService->getFeed($user->fresh());
+
+            // Assert
+            self::assertSame(1, $unreadCount);
+            self::assertSame([$ownMessage->id], $feed->map(static fn(RenderedNotification $notification): int => $notification->notificationMessageId)->all());
+        } finally {
             $this->cleanUp($user);
         }
     }
