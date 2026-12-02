@@ -15,6 +15,7 @@ use App\Models\Floor\Floor;
 use App\Models\GameServerRegion;
 use App\Models\User;
 use App\Models\UserReport;
+use App\Repositories\Interfaces\DungeonRoute\DungeonRouteRepositoryInterface;
 use App\Service\DungeonRoute\DungeonRouteSaveServiceInterface;
 use App\Service\DungeonRoute\DungeonRouteUpgradeDraftServiceInterface;
 use App\Service\DungeonRoute\Exceptions\UpgradeDraftException;
@@ -293,6 +294,7 @@ class DungeonRouteController extends Controller
      */
     public function migrateToSeasonalType(
         ExpansionServiceInterface        $expansionService,
+        DungeonRouteRepositoryInterface  $dungeonRouteRepository,
         MigrateToSeasonalTypeFormRequest $request,
         Dungeon                          $dungeon,
         DungeonRoute                     $dungeonroute,
@@ -302,6 +304,7 @@ class DungeonRouteController extends Controller
         Gate::authorize('migrate', $dungeonroute);
 
         $dungeonroute->migrateToSeasonalType($expansionService, $seasonalType);
+        $dungeonRouteRepository->handOverToUser($dungeonroute);
 
         return redirect()->route('dungeonroute.edit', [
             'dungeon'      => $dungeonroute->dungeon,
@@ -666,6 +669,7 @@ class DungeonRouteController extends Controller
     public function applyUpgrade(
         Request                                  $request,
         DungeonRouteUpgradeDraftServiceInterface $dungeonRouteUpgradeDraftService,
+        DungeonRouteRepositoryInterface          $dungeonRouteRepository,
         Dungeon                                  $dungeon,
         DungeonRoute                             $dungeonroute,
         ?string                                  $title,
@@ -692,6 +696,8 @@ class DungeonRouteController extends Controller
                 warning: true,
             );
         }
+
+        $dungeonRouteRepository->handOverToUser($original);
 
         return $this->redirectAfterUpgradeDraftAction(
             $request,

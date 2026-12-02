@@ -719,6 +719,9 @@ return [
             /** Routes a single user may create through the MCP server per hour */
             'create_route_per_hour' => 30,
 
+            /** Routes a single user may delete through the MCP server per hour */
+            'delete_route_per_hour' => 30,
+
             /** Pull edits (add, reorder, remove, ...) a single user may make through the MCP server per hour */
             'edit_pull_per_hour' => 600,
 

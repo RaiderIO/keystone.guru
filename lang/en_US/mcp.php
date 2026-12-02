@@ -13,6 +13,8 @@ return [
         'unable_to_save_route'              => 'The route could not be saved.',
         'unable_to_save_pull'               => 'The pull could not be saved.',
         'unable_to_delete_pull'             => 'The pull could not be removed.',
+        'route_not_managed_by_ai'           => 'Route ":route" was not created through the MCP server, or its owner has since changed it on keystone.guru, so it cannot be deleted here. Only its owner can delete it on keystone.guru.',
+        'unable_to_delete_route'            => 'The route could not be deleted.',
         'no_enemies_given'                  => 'Give at least one pack id or enemy id.',
         'unknown_pack_ids'                  => 'These pack ids are not part of the route\'s dungeon mapping: :ids.',
         'unknown_enemy_ids'                 => 'These enemy ids are not part of the route\'s dungeon mapping: :ids.',

@@ -183,10 +183,18 @@ interface DungeonRouteRepositoryInterface extends BaseRepositoryInterface
      */
     public function lockForUpdate(DungeonRoute $dungeonRoute): void;
 
+    /**
+     * Marks a route an AI client just created through the MCP server: its provenance, and that the AI manages it.
+     */
     public function updatePublishedStateAndAiSource(
         DungeonRoute         $dungeonRoute,
         int                  $publishedStateId,
         DungeonRouteAiSource $aiSource,
         ?string              $aiClientName,
     ): void;
+
+    /**
+     * Hands an AI-managed route over to its user, so the MCP server cannot delete it. Its AI provenance is kept.
+     */
+    public function handOverToUser(DungeonRoute $dungeonRoute): void;
 }

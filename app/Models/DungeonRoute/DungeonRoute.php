@@ -87,6 +87,7 @@ use Override;
  * @property int|null                  $upgrade_of_dungeon_route_id
  * @property DungeonRouteAiSource|null $ai_source                       The kind of AI that created the route through the MCP server; set once, never removed, inherited by clones
  * @property string|null               $ai_client_name                  The name the creating OAuth client registered itself with
+ * @property bool                      $ai_managed                      Whether an AI client created this very route through the MCP server and may still delete it; false on clones and upgrade drafts, and cleared once a user changes the route on the website
  * @property string                    $title
  * @property string                    $description
  * @property int|null                  $level_min
@@ -277,6 +278,7 @@ class DungeonRoute extends Model implements TracksPageViewInterface
     {
         return [
             'ai_source'                   => DungeonRouteAiSource::class,
+            'ai_managed'                  => 'boolean',
             'thumbnail_refresh_queued_at' => 'datetime',
             'thumbnail_updated_at'        => 'datetime',
             'last_accessed_at'            => 'datetime',
@@ -1074,6 +1076,16 @@ class DungeonRoute extends Model implements TracksPageViewInterface
     public function isSandbox(): bool
     {
         return $this->expires_at !== null;
+    }
+
+    /**
+     * Whether an AI client created this very route through the MCP server - the only routes the MCP server may delete.
+     * A clone or upgrade draft of such a route, and the route itself once a user changes it on the website, keeps its AI
+     * provenance but is managed by its user.
+     */
+    public function isManagedByAi(): bool
+    {
+        return $this->ai_managed === true;
     }
 
     /**

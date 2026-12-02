@@ -754,7 +754,20 @@ class DungeonRouteRepository extends DatabaseRepository implements DungeonRouteR
             'published_state_id' => $publishedStateId,
             'ai_source'          => $aiSource->value,
             'ai_client_name'     => $aiClientName,
+            'ai_managed'         => true,
         ]);
+    }
+
+    public function handOverToUser(DungeonRoute $dungeonRoute): void
+    {
+        if (!$dungeonRoute->isManagedByAi()) {
+            return;
+        }
+
+        DungeonRoute::query()->whereKey($dungeonRoute->id)->toBase()->update(['ai_managed' => false]);
+
+        $dungeonRoute->ai_managed = false;
+        $dungeonRoute->syncOriginalAttribute('ai_managed');
     }
 
     /**

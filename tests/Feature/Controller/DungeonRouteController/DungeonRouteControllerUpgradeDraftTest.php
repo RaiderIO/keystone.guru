@@ -3,6 +3,7 @@
 namespace Tests\Feature\Controller\DungeonRouteController;
 
 use App\Models\DungeonRoute\DungeonRoute;
+use App\Models\DungeonRoute\DungeonRouteAiSource;
 use App\Models\Enemy;
 use App\Models\KillZone\KillZone;
 use App\Models\KillZone\KillZoneEnemy;
@@ -263,6 +264,43 @@ class DungeonRouteControllerUpgradeDraftTest extends PublicTestCase
     }
 
     #[Test]
+    public function applyUpgrade_givenDraftOfAnAiManagedRoute_handsTheOriginalOverToItsUser(): void
+    {
+        try {
+            // Arrange
+            $owner = $this->createUser();
+            $route = $this->createOutdatedRoute($owner);
+            DungeonRoute::query()->whereKey($route->id)->update([
+                'ai_source'  => DungeonRouteAiSource::Claude->value,
+                'ai_managed' => true,
+            ]);
+            $this->actingAs($owner)->post(route('dungeonroute.upgrade', [
+                'dungeon'      => $route->dungeon,
+                'dungeonroute' => $route,
+                'title'        => $route->getTitleSlug(),
+            ]));
+            $draft = DungeonRoute::query()->where('upgrade_of_dungeon_route_id', $route->id)->firstOrFail();
+            $this->killRequiredEnemiesOn($draft);
+
+            // Act
+            $response = $this->actingAs($owner)->post(route('dungeonroute.upgrade.apply', [
+                'dungeon'      => $draft->dungeon,
+                'dungeonroute' => $draft,
+                'title'        => $draft->getTitleSlug(),
+            ]));
+
+            // Assert
+            $response->assertRedirect();
+            $this->assertNull(DungeonRoute::find($draft->id), 'Apply deletes the draft');
+            $original = DungeonRoute::findOrFail($route->id);
+            $this->assertFalse($original->isManagedByAi());
+            $this->assertSame(DungeonRouteAiSource::Claude, $original->ai_source);
+        } finally {
+            $this->tearDownCleanup();
+        }
+    }
+
+    #[Test]
     public function applyUpgrade_givenDraftMissingRequiredEnemy_redirectsToDraftWithWarningAndDoesNotDeleteDraft(): void
     {
         $newMappingVersionId = null;
@@ -271,6 +309,10 @@ class DungeonRouteControllerUpgradeDraftTest extends PublicTestCase
             // Arrange
             $owner = $this->createUser();
             $route = $this->createOutdatedRoute($owner);
+            DungeonRoute::query()->whereKey($route->id)->update([
+                'ai_source'  => DungeonRouteAiSource::Claude->value,
+                'ai_managed' => true,
+            ]);
             $this->actingAs($owner)->post(route('dungeonroute.upgrade', [
                 'dungeon'      => $route->dungeon,
                 'dungeonroute' => $route,
@@ -308,6 +350,10 @@ class DungeonRouteControllerUpgradeDraftTest extends PublicTestCase
                 PublishedState::ALL[PublishedState::WORLD],
                 DungeonRoute::findOrFail($route->id)->published_state_id,
                 'A rejected Apply must not mutate the original',
+            );
+            $this->assertTrue(
+                DungeonRoute::findOrFail($route->id)->isManagedByAi(),
+                'A rejected Apply must not hand the original over to its user',
             );
         } finally {
             if ($newMappingVersionId !== null) {
