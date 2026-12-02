@@ -4,9 +4,12 @@ namespace App\Mcp\Tools\GameData;
 
 use App\Mcp\Exceptions\McpToolException;
 use App\Mcp\Support\NpcFormatter;
+use App\Mcp\Support\SpellFormatter;
 use App\Mcp\Tools\McpTool;
 use App\Models\Affix;
 use App\Models\GameVersion\GameVersion;
+use App\Models\Patreon\PatreonBenefit;
+use App\Models\Spell\Spell;
 use App\Models\User;
 use App\Repositories\Interfaces\DungeonRepositoryInterface;
 use App\Repositories\Interfaces\DungeonRoute\DungeonRouteRepositoryInterface;
@@ -24,7 +27,10 @@ use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 
 #[Description(<<<'TEXT'
     Returns one NPC by id: name, classification, type, level, base health and combat flags. Give the dungeon for its
-    enemy forces there, and a key level (with affix keys) for its scaled health.
+    enemy forces there, and a key level (with affix keys) for its scaled health. For users with the NPC Compendium
+    Patreon benefit it also returns the NPC's characteristics (e.g. stunnable, incorporeal) and the spells it has been
+    seen casting (name, description, school, dispel type, mechanic, cast time and duration in milliseconds;
+    hidden_on_map marks spells the site does not show on the map).
     TEXT)]
 #[IsReadOnly]
 #[IsIdempotent]
@@ -34,6 +40,7 @@ class GetNpcTool extends McpTool
 
     public function __construct(
         private readonly NpcFormatter                      $npcFormatter,
+        private readonly SpellFormatter                    $spellFormatter,
         private readonly NpcRepositoryInterface            $npcRepository,
         private readonly NpcEnemyForcesRepositoryInterface $npcEnemyForcesRepository,
         DungeonRouteRepositoryInterface                    $dungeonRouteRepository,
@@ -70,7 +77,9 @@ class GetNpcTool extends McpTool
             'affixes.*' => ['string', Rule::exists(Affix::class, 'key')],
         ]);
 
-        $npc = $this->npcRepository->findWithRelations($validated['npc_id'], NpcFormatter::RELATIONS);
+        $includeCompendiumData = $user->hasPatreonBenefit(PatreonBenefit::NPC_COMPENDIUM_MCP);
+
+        $npc = $this->npcRepository->findWithRelations($validated['npc_id'], NpcFormatter::getRelations($includeCompendiumData));
         if ($npc === null) {
             throw new McpToolException(__('mcp.error.npc_not_found', ['npc' => $validated['npc_id']]));
         }
@@ -85,8 +94,22 @@ class GetNpcTool extends McpTool
             }
         }
 
-        return Response::structured(
-            $this->npcFormatter->format($npc, $gameVersion, $npcEnemyForces, $validated['key_level'] ?? null, $validated['affixes'] ?? []),
+        $result = $this->npcFormatter->format(
+            $npc,
+            $gameVersion,
+            $npcEnemyForces,
+            $validated['key_level'] ?? null,
+            $validated['affixes'] ?? [],
+            $includeCompendiumData,
         );
+
+        if ($includeCompendiumData) {
+            $result['spells'] = $npc->spells(false)->with(SpellFormatter::RELATIONS)->get()->map(fn(Spell $spell) => array_merge(
+                $this->spellFormatter->format($spell),
+                $spell->hidden_on_map ? ['hidden_on_map' => true] : [],
+            ))->values()->all();
+        }
+
+        return Response::structured($result);
     }
 }

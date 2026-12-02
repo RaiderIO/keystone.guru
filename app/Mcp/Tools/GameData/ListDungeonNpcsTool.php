@@ -7,6 +7,7 @@ use App\Mcp\Support\NpcFormatter;
 use App\Mcp\Tools\McpTool;
 use App\Models\Affix;
 use App\Models\Npc\Npc;
+use App\Models\Patreon\PatreonBenefit;
 use App\Models\User;
 use App\Repositories\Interfaces\DungeonRepositoryInterface;
 use App\Repositories\Interfaces\DungeonRoute\DungeonRouteRepositoryInterface;
@@ -25,7 +26,8 @@ use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 #[Description(<<<'TEXT'
     Lists every unique NPC in a dungeon's current mapping: name, classification, type, enemy forces, base health and,
     given a key level (and affix keys from list_affixes), the health at that key level, plus combat flags and how
-    many of it the dungeon holds. Paginated.
+    many of it the dungeon holds. For users with the NPC Compendium Patreon benefit also each NPC's characteristics
+    (e.g. stunnable, incorporeal); get_npc then has its spells. Paginated.
     TEXT)]
 #[IsReadOnly]
 #[IsIdempotent]
@@ -89,7 +91,12 @@ class ListDungeonNpcsTool extends McpTool
         $perPage = (int)config('keystoneguru.api.mcp.npcs_per_page');
         $npcIds  = $enemyCountsByNpcId->keys()->map(static fn($id) => (int)$id)->sort()->values();
 
-        $npcs = $this->npcRepository->getByIdsWithRelations($npcIds->forPage($page, $perPage)->all(), NpcFormatter::RELATIONS);
+        $includeCompendiumData = $user->hasPatreonBenefit(PatreonBenefit::NPC_COMPENDIUM_MCP);
+
+        $npcs = $this->npcRepository->getByIdsWithRelations(
+            $npcIds->forPage($page, $perPage)->all(),
+            NpcFormatter::getRelations($includeCompendiumData),
+        );
 
         $npcEnemyForces = $this->npcEnemyForcesRepository->getByMappingVersionKeyedByNpcId($mappingVersion, $npcs->pluck('id'));
 
@@ -102,7 +109,14 @@ class ListDungeonNpcsTool extends McpTool
             'per_page' => $perPage,
             'total'    => $npcIds->count(),
             'npcs'     => $npcs->map(fn(Npc $npc) => array_merge(
-                $this->npcFormatter->format($npc, $mappingVersion->gameVersion, $npcEnemyForces->get($npc->id), $keyLevel, $affixes),
+                $this->npcFormatter->format(
+                    $npc,
+                    $mappingVersion->gameVersion,
+                    $npcEnemyForces->get($npc->id),
+                    $keyLevel,
+                    $affixes,
+                    $includeCompendiumData,
+                ),
                 ['enemy_count' => (int)$enemyCountsByNpcId->get($npc->id)],
             ))->values()->all(),
         ]);
