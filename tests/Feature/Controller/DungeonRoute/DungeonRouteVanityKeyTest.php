@@ -180,7 +180,7 @@ final class DungeonRouteVanityKeyTest extends PublicTestCase
         try {
             // Act
             $channelName = app(MapContextServiceInterface::class)
-                ->createMapContextDungeonRoute($route, User::MAP_FACADE_STYLE_SPLIT_FLOORS)
+                ->createMapContextDungeonRoute($route, User::MAP_FACADE_STYLE_SPLIT_FLOORS, false)
                 ->getEchoChannelName();
 
             // Assert
