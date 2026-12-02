@@ -387,9 +387,6 @@ class PatreonService implements PatreonServiceInterface
 
             if (!isset($tokens['error'])) {
                 // Save new tokens to database
-                // Delete existing patreon data, if any
-                $user->patreonUserLink?->delete();
-
                 $patreonUserLinkAttributes = [
                     'user_id'       => $user->id,
                     'scope'         => $tokens['scope'],
@@ -738,6 +735,9 @@ class PatreonService implements PatreonServiceInterface
      */
     private function createPatreonUserLink(array $attributes, User $user): PatreonUserLink
     {
+        // Delete existing patreon data, if any
+        $user->patreonUserLink?->delete();
+
         $existingPatreonUserLink = PatreonUserLink::where('email', $attributes['email'])->first();
 
         // If the link already exists, remove it entirely. Can't couple the same Patreon account to 2 Keystone.guru accounts
