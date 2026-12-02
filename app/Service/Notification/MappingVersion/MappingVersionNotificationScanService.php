@@ -15,8 +15,10 @@ use App\Repositories\Interfaces\Notification\NotificationScanStateRepositoryInte
 use App\Service\Notification\MappingVersion\Dtos\MappingVersionScanResult;
 use App\Service\Notification\MappingVersion\Enums\MappingVersionScanStatus;
 use App\Service\Notification\NotificationServiceInterface;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
+use Throwable;
 
 class MappingVersionNotificationScanService implements MappingVersionNotificationScanServiceInterface
 {
@@ -32,6 +34,12 @@ class MappingVersionNotificationScanService implements MappingVersionNotificatio
     /** For how long after it was sent a new-dungeon announcement takes on further new dungeons. */
     public const int NEW_DUNGEON_MERGE_WINDOW_HOURS = 6;
 
+    /**
+     * How many route owners one delivery call takes: each call binds its user ids as placeholders,
+     * and MySQL rejects a prepared statement with more than 65,535 of them.
+     */
+    public const int UPGRADABLE_AUTHOR_CHUNK_SIZE = 5000;
+
     public function __construct(
         private readonly NotificationScanStateRepositoryInterface $notificationScanStateRepository,
         private readonly MappingVersionRepositoryInterface        $mappingVersionRepository,
@@ -39,6 +47,7 @@ class MappingVersionNotificationScanService implements MappingVersionNotificatio
         private readonly DungeonRouteRepositoryInterface          $dungeonRouteRepository,
         private readonly NotificationMessageRepositoryInterface   $notificationMessageRepository,
         private readonly NotificationServiceInterface             $notificationService,
+        private readonly int                                      $upgradableAuthorChunkSize = self::UPGRADABLE_AUTHOR_CHUNK_SIZE,
     ) {
     }
 
@@ -94,7 +103,10 @@ class MappingVersionNotificationScanService implements MappingVersionNotificatio
 
         $knownGameVersionIdsByDungeonId = $this->mappingVersionRepository->getGameVersionIdsByDungeonIdUpToId($dungeonIds, $lastSeenId);
 
+        $visibleDungeonIds = $this->getVisibleDungeonIds($dungeonIds);
+
         $upgradableDungeonIds         = [];
+        $firstFailure                 = null;
         $newDungeonIdsByGameVersionId = [];
 
         /** @var Collection<int, MappingVersion> $pairMappingVersions */
@@ -107,8 +119,16 @@ class MappingVersionNotificationScanService implements MappingVersionNotificatio
             $newestMappingVersion = $pairMappingVersions->sortByDesc('version')->first();
 
             if (in_array($newestMappingVersion->game_version_id, $knownGameVersionIdsByDungeonId[$newestMappingVersion->dungeon_id] ?? [], true)) {
-                if ($this->notifyUpgradable($newestMappingVersion)) {
-                    $upgradableDungeonIds[] = $newestMappingVersion->dungeon_id;
+                if (!in_array($newestMappingVersion->dungeon_id, $visibleDungeonIds, true)) {
+                    continue;
+                }
+
+                try {
+                    if ($this->notifyUpgradable($newestMappingVersion)) {
+                        $upgradableDungeonIds[] = $newestMappingVersion->dungeon_id;
+                    }
+                } catch (Throwable $throwable) {
+                    $firstFailure ??= $throwable;
                 }
             } else {
                 $newDungeonIdsByGameVersionId[$newestMappingVersion->game_version_id][] = $newestMappingVersion->dungeon_id;
@@ -117,7 +137,17 @@ class MappingVersionNotificationScanService implements MappingVersionNotificatio
 
         $newDungeonIds = [];
         foreach ($newDungeonIdsByGameVersionId as $gameVersionId => $gameVersionDungeonIds) {
-            $newDungeonIds = [...$newDungeonIds, ...$this->announceNewDungeons($gameVersionId, $gameVersionDungeonIds, $now)];
+            try {
+                $newDungeonIds = [...$newDungeonIds, ...$this->announceNewDungeons($gameVersionId, array_values(array_intersect($gameVersionDungeonIds, $visibleDungeonIds)), $now)];
+            } catch (Throwable $throwable) {
+                $firstFailure ??= $throwable;
+            }
+        }
+
+        // Thrown only after every other dungeon had its turn, so one failing dungeon holds back the
+        // watermark without holding back the rest; the re-run repeats nothing thanks to the dedupe keys
+        if ($firstFailure !== null) {
+            throw $firstFailure;
         }
 
         return new MappingVersionScanResult(MappingVersionScanStatus::Processed, $upgradableDungeonIds, $newDungeonIds);
@@ -139,22 +169,25 @@ class MappingVersionNotificationScanService implements MappingVersionNotificatio
             return false;
         }
 
-        $this->notificationService->notifyUsers(
-            $authorIds,
-            NotificationType::MappingVersionUpgradable,
-            [
-                'dungeon_id'      => $mappingVersion->dungeon_id,
-                'game_version_id' => $mappingVersion->game_version_id,
-                'version'         => $mappingVersion->version,
-            ],
-            route('profile.routes'),
-            sprintf(
-                'mapping_version_upgradable:%d:%d:%d',
-                $mappingVersion->dungeon_id,
-                $mappingVersion->game_version_id,
-                $mappingVersion->version,
-            ),
-        );
+        // Every chunk carries the same dedupe key, so they all deliver to the one message
+        foreach (array_chunk($authorIds, max(1, $this->upgradableAuthorChunkSize)) as $authorIdsChunk) {
+            $this->notificationService->notifyUsers(
+                $authorIdsChunk,
+                NotificationType::MappingVersionUpgradable,
+                [
+                    'dungeon_id'      => $mappingVersion->dungeon_id,
+                    'game_version_id' => $mappingVersion->game_version_id,
+                    'version'         => $mappingVersion->version,
+                ],
+                route('profile.routes'),
+                sprintf(
+                    'mapping_version_upgradable:%d:%d:%d',
+                    $mappingVersion->dungeon_id,
+                    $mappingVersion->game_version_id,
+                    $mappingVersion->version,
+                ),
+            );
+        }
 
         return true;
     }
@@ -176,8 +209,8 @@ class MappingVersionNotificationScanService implements MappingVersionNotificatio
             ->all();
 
         $dungeonIds = $this->dungeonRepository->getByIds($dungeonIds)
-            ->filter(static fn(Dungeon $dungeon): bool => $dungeon->active && !in_array($dungeon->id, $announcedDungeonIds, true))
             ->map(static fn(Dungeon $dungeon): int => $dungeon->id)
+            ->filter(static fn(int $dungeonId): bool => !in_array($dungeonId, $announcedDungeonIds, true))
             ->sort()
             ->values()
             ->all();
@@ -203,10 +236,27 @@ class MappingVersionNotificationScanService implements MappingVersionNotificatio
                 ['dungeon_ids' => $dungeonIds],
                 $gameVersionId,
                 route('dungeon.explore'),
+                sprintf('new_dungeon:%d:%s', $gameVersionId, md5(implode(',', $dungeonIds))),
             );
         }
 
         return $dungeonIds;
+    }
+
+    /**
+     * The dungeons the site shows: active, in an active expansion.
+     *
+     * @param  array<int, int> $dungeonIds
+     * @return array<int, int>
+     */
+    private function getVisibleDungeonIds(array $dungeonIds): array
+    {
+        return EloquentCollection::make($this->dungeonRepository->getByIds($dungeonIds)->all())
+            ->load('expansion')
+            ->filter(static fn(Dungeon $dungeon): bool => $dungeon->active && $dungeon->expansion->active)
+            ->map(static fn(Dungeon $dungeon): int => $dungeon->id)
+            ->values()
+            ->all();
     }
 
     private function saveState(NotificationScanState $state, ?int $lastSeenId, ?int $observedMaxId, ?Carbon $observedAt, Carbon $now): void
