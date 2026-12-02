@@ -2,12 +2,18 @@
 
 namespace Tests\Feature\Controller\AdminTools;
 
+use App\Models\DungeonRoute\DungeonRoute;
+use App\Models\GameVersion\GameVersion;
 use App\Models\Laratrust\Role;
 use App\Models\Notification\Enums\NotificationAudience;
 use App\Models\Notification\GlobalNotificationRead;
 use App\Models\Notification\NotificationMessage;
 use App\Models\Notification\UserNotification;
+use App\Models\Patreon\PatreonBenefit;
+use App\Models\Patreon\PatreonUserLink;
+use App\Models\PublishedState;
 use App\Models\User;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
@@ -172,6 +178,192 @@ final class AdminToolsNotificationControllerTest extends PublicTestCase
     }
 
     #[Test]
+    public function store_givenFilterAudienceWithMinimumPublicRoutes_notifiesOnlyMatchingUsers(): void
+    {
+        // Arrange
+        $this->be(User::findOrFail(self::ADMIN_USER_ID));
+        $atMinimum    = null;
+        $belowMinimum = null;
+
+        try {
+            $atMinimum    = $this->createSodUser();
+            $belowMinimum = $this->createSodUser();
+            $this->createPublicRoute($atMinimum);
+            $this->createPublicRoute($atMinimum);
+            $this->createPublicRoute($belowMinimum);
+
+            // Act
+            $response = $this->post(route('admin.tools.notifications.store'), [
+                'body'                         => 'For prolific SoD authors',
+                'audience'                     => 'filter',
+                'filter_minimum_public_routes' => 2,
+                'filter_game_version_id'       => GameVersion::ALL[GameVersion::GAME_VERSION_SOD],
+            ]);
+
+            // Assert
+            $response->assertRedirect(route('admin.tools.notifications.view'));
+            $notificationMessage = NotificationMessage::query()->where('body', 'For prolific SoD authors')->sole();
+            self::assertSame(NotificationAudience::User, $notificationMessage->audience);
+            self::assertSame(1, UserNotification::query()
+                ->where('notification_message_id', $notificationMessage->id)
+                ->where('user_id', $atMinimum->id)
+                ->count());
+            self::assertSame(0, UserNotification::query()
+                ->where('notification_message_id', $notificationMessage->id)
+                ->where('user_id', $belowMinimum->id)
+                ->count());
+        } finally {
+            $this->cleanUpMessages($atMinimum, $belowMinimum);
+        }
+    }
+
+    /**
+     * The preview and the send build the same query, so the count an admin is shown is the number of
+     * deliveries the send makes - as long as every matched user has notifications on, as these do.
+     */
+    #[Test]
+    public function store_givenFilterAudience_deliversToAsManyUsersAsThePreviewCounted(): void
+    {
+        // Arrange
+        $this->be(User::findOrFail(self::ADMIN_USER_ID));
+        $firstMatch  = null;
+        $secondMatch = null;
+        $nonMatch    = null;
+        $filters     = [
+            'filter_patreon_benefit_id' => PatreonBenefit::ALL[PatreonBenefit::AD_FREE_TEAM_MEMBERS],
+            'filter_game_version_id'    => GameVersion::ALL[GameVersion::GAME_VERSION_SOD],
+        ];
+
+        try {
+            $firstMatch      = $this->createSodUser([PatreonBenefit::ALL[PatreonBenefit::AD_FREE_TEAM_MEMBERS]]);
+            $secondMatch     = $this->createSodUser([PatreonBenefit::ALL[PatreonBenefit::AD_FREE_TEAM_MEMBERS]]);
+            $nonMatch        = $this->createSodUser([PatreonBenefit::ALL[PatreonBenefit::AD_FREE]]);
+            $previewResponse = $this->getJson(route('admin.tools.notifications.preview', $filters));
+            $previewResponse->assertOk();
+
+            // Act
+            $response = $this->post(route('admin.tools.notifications.store'), array_merge([
+                'body'     => 'For SoD team patrons',
+                'audience' => 'filter',
+            ], $filters));
+
+            // Assert
+            $response->assertRedirect(route('admin.tools.notifications.view'));
+            $notificationMessage = NotificationMessage::query()->where('body', 'For SoD team patrons')->sole();
+            $deliveredUserIds    = UserNotification::query()
+                ->where('notification_message_id', $notificationMessage->id)
+                ->pluck('user_id')
+                ->map(static fn($id): int => (int)$id)
+                ->all();
+            self::assertSame($previewResponse->json('count'), count($deliveredUserIds));
+            self::assertContains($firstMatch->id, $deliveredUserIds);
+            self::assertContains($secondMatch->id, $deliveredUserIds);
+            self::assertNotContains($nonMatch->id, $deliveredUserIds);
+        } finally {
+            $this->cleanUpMessages($firstMatch, $secondMatch, $nonMatch);
+        }
+    }
+
+    #[Test]
+    public function store_givenFilterAudienceWithoutAnyFilter_returnsValidationErrorAndSendsNothing(): void
+    {
+        // Arrange
+        $this->be(User::findOrFail(self::ADMIN_USER_ID));
+
+        try {
+            // Act
+            $response = $this->post(route('admin.tools.notifications.store'), [
+                'body'     => 'Should not go to everyone',
+                'audience' => 'filter',
+            ]);
+
+            // Assert
+            $response->assertSessionHasErrors('filter');
+            self::assertSame(0, NotificationMessage::query()->where('body', 'Should not go to everyone')->count());
+        } finally {
+            $this->cleanUpMessages();
+        }
+    }
+
+    #[Test]
+    public function preview_givenNonAdmin_returnsForbidden(): void
+    {
+        // Arrange
+        $this->be(User::findOrFail(self::NON_ADMIN_USER_ID));
+
+        // Act
+        $response = $this->getJson(route('admin.tools.notifications.preview', ['filter_patrons_only' => 1]));
+
+        // Assert
+        $response->assertForbidden();
+    }
+
+    #[Test]
+    public function preview_givenAdmin_returnsTheMatchedUserCount(): void
+    {
+        // Arrange
+        $this->be(User::findOrFail(self::ADMIN_USER_ID));
+        $match = null;
+
+        try {
+            $match         = $this->createSodUser([PatreonBenefit::ALL[PatreonBenefit::AD_FREE_TEAM_MEMBERS]]);
+            $expectedCount = User::query()
+                ->where('game_version_id', GameVersion::ALL[GameVersion::GAME_VERSION_SOD])
+                ->whereHas('patreonUserLink.patreonBenefits', static fn($query) => $query->where('patreon_benefits.id', PatreonBenefit::ALL[PatreonBenefit::AD_FREE_TEAM_MEMBERS]))
+                ->count();
+
+            // Act
+            $response = $this->getJson(route('admin.tools.notifications.preview', [
+                'filter_patreon_benefit_id' => PatreonBenefit::ALL[PatreonBenefit::AD_FREE_TEAM_MEMBERS],
+                'filter_game_version_id'    => GameVersion::ALL[GameVersion::GAME_VERSION_SOD],
+            ]));
+
+            // Assert
+            $response->assertOk();
+            self::assertGreaterThanOrEqual(1, $expectedCount);
+            $response->assertExactJson(['count' => $expectedCount]);
+        } finally {
+            $this->cleanUpMessages($match);
+        }
+    }
+
+    /**
+     * @param array<string, mixed> $filters
+     */
+    #[Test]
+    #[DataProvider('invalidFilterProvider')]
+    public function preview_givenInvalidFilter_returnsValidationError(array $filters, string $expectedErrorField): void
+    {
+        // Arrange
+        $this->be(User::findOrFail(self::ADMIN_USER_ID));
+
+        // Act
+        $response = $this->getJson(route('admin.tools.notifications.preview', $filters));
+
+        // Assert
+        $response->assertUnprocessable();
+        $response->assertJsonValidationErrors([$expectedErrorField]);
+    }
+
+    /**
+     * @return array<string, array{array<string, mixed>, string}>
+     */
+    public static function invalidFilterProvider(): array
+    {
+        return [
+            'no filter at all'         => [[], 'filter'],
+            'zero days'                => [['filter_created_route_days' => 0], 'filter_created_route_days'],
+            'more days than a year'    => [['filter_created_route_days' => 366], 'filter_created_route_days'],
+            'non numeric days'         => [['filter_created_route_days' => 'abc'], 'filter_created_route_days'],
+            'zero public routes'       => [['filter_minimum_public_routes' => 0], 'filter_minimum_public_routes'],
+            'too many public routes'   => [['filter_minimum_public_routes' => 1001], 'filter_minimum_public_routes'],
+            'unknown patreon benefit'  => [['filter_patreon_benefit_id' => 999999], 'filter_patreon_benefit_id'],
+            'unknown game version'     => [['filter_game_version_id' => 999999], 'filter_game_version_id'],
+            'non boolean patrons only' => [['filter_patrons_only' => 'maybe'], 'filter_patrons_only'],
+        ];
+    }
+
+    #[Test]
     public function store_givenUnknownUserName_returnsValidationErrorAndSendsNothing(): void
     {
         // Arrange
@@ -296,6 +488,33 @@ final class AdminToolsNotificationControllerTest extends PublicTestCase
         }
 
         return $user;
+    }
+
+    /**
+     * @param array<int, int> $patreonBenefitIds
+     */
+    private function createSodUser(array $patreonBenefitIds = []): User
+    {
+        $user = $this->createUser();
+        $user->update(['game_version_id' => GameVersion::ALL[GameVersion::GAME_VERSION_SOD]]);
+
+        if ($patreonBenefitIds !== []) {
+            PatreonUserLink::factory()->create(['user_id' => $user->id, 'email' => $user->email])
+                ->patreonBenefits()
+                ->attach($patreonBenefitIds);
+        }
+
+        return $user;
+    }
+
+    private function createPublicRoute(User $author): DungeonRoute
+    {
+        return DungeonRoute::factory()->create([
+            'author_id'          => $author->id,
+            'expires_at'         => null,
+            'demo'               => false,
+            'published_state_id' => PublishedState::ALL[PublishedState::WORLD],
+        ]);
     }
 
     private function cleanUpMessages(?User ...$users): void

@@ -34,9 +34,12 @@ return [
             'new_password_confirm_required' => 'Repeat your new password.',
         ],
         'notification' => [
-            'user_names_required' => 'Name at least one user to send this notification to.',
-            'user_name_unknown'   => 'No user exists with that name.',
-            'role_required'       => 'Choose the role to send this notification to.',
+            'user_names_required'            => 'Name at least one user to send this notification to.',
+            'user_name_unknown'              => 'No user exists with that name.',
+            'role_required'                  => 'Choose the role to send this notification to.',
+            'filter_required'                => 'Fill in at least one filter to narrow the audience.',
+            'filter_patreon_benefit_unknown' => 'No Patreon benefit exists with that id.',
+            'filter_game_version_unknown'    => 'No game version exists with that id.',
         ],
         'bio' => [
             'max' => 'Your bio may not be longer than :max characters.',

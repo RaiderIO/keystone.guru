@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Http\Requests\Traits\ValidatesNotificationUserFilter;
 use App\Logic\Utils\HtmlSanitizer;
 use App\Models\Laratrust\Role;
 use App\Models\User;
@@ -11,12 +12,16 @@ use Auth;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
+use Illuminate\Validation\Validator;
 
 class AdminToolsNotificationStoreRequest extends FormRequest
 {
+    use ValidatesNotificationUserFilter;
+
     public const string AUDIENCE_USERS    = 'users';
     public const string AUDIENCE_ROLE     = 'role';
     public const string AUDIENCE_EVERYONE = 'everyone';
+    public const string AUDIENCE_FILTER   = 'filter';
 
     public function authorize(): bool
     {
@@ -26,25 +31,37 @@ class AdminToolsNotificationStoreRequest extends FormRequest
     /** @return array<string, array<int, object|string>|string> */
     public function rules(): array
     {
-        return [
+        return array_merge([
             'body'         => ['required', 'string', 'max:1000'],
-            'audience'     => ['required', 'string', sprintf('in:%s,%s,%s', self::AUDIENCE_USERS, self::AUDIENCE_ROLE, self::AUDIENCE_EVERYONE)],
+            'audience'     => ['required', 'string', sprintf('in:%s,%s,%s,%s', self::AUDIENCE_USERS, self::AUDIENCE_ROLE, self::AUDIENCE_EVERYONE, self::AUDIENCE_FILTER)],
             'user_names'   => [sprintf('required_if:audience,%s', self::AUDIENCE_USERS), 'nullable', 'array', 'max:500'],
             'user_names.*' => ['required', 'string', 'exists:users,name'],
             'role'         => [sprintf('required_if:audience,%s', self::AUDIENCE_ROLE), 'nullable', 'string', 'exists:roles,name'],
             // Relative paths only - a notification must not be able to send a reader off-site
             'url'        => ['nullable', 'string', 'max:255', new RelativeUrlRule()],
             'expires_at' => ['nullable', 'date', 'after:now'],
-        ];
+        ], $this->notificationUserFilterRules());
     }
 
     /** @return array<string, string> */
     public function messages(): array
     {
-        return [
+        return array_merge([
             'user_names.required_if' => __('validation.custom.notification.user_names_required'),
             'user_names.*.exists'    => __('validation.custom.notification.user_name_unknown'),
             'role.required_if'       => __('validation.custom.notification.role_required'),
+        ], $this->notificationUserFilterMessages());
+    }
+
+    /** @return array<int, callable(Validator): void> */
+    public function after(): array
+    {
+        return [
+            function (Validator $validator): void {
+                if ((string)$this->string('audience') === self::AUDIENCE_FILTER) {
+                    $this->validateNotificationUserFilterIsNotEmpty($validator);
+                }
+            },
         ];
     }
 
@@ -88,6 +105,7 @@ class AdminToolsNotificationStoreRequest extends FormRequest
         return once(fn(): NotificationTarget => match ((string)$this->string('audience')) {
             self::AUDIENCE_EVERYONE => NotificationTarget::everyone(),
             self::AUDIENCE_ROLE     => NotificationTarget::role((string)$this->string('role')),
+            self::AUDIENCE_FILTER   => NotificationTarget::filter($this->getNotificationUserFilter()),
             default                 => NotificationTarget::userIds(
                 User::query()->whereIn('name', (array)$this->input('user_names', []))->pluck('id')->all(),
             ),
