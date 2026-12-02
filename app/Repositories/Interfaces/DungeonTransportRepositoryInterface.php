@@ -25,4 +25,21 @@ interface DungeonTransportRepositoryInterface extends BaseRepositoryInterface
      * @return int The number of transports that were unlinked.
      */
     public function unlinkTransportsLinkedTo(int $dungeonTransportId): int;
+
+    /**
+     * The transport in the mapping version that carries the link key, with its floor; the lowest id when several do.
+     */
+    public function findByLinkKeyInMappingVersion(
+        string $linkKey,
+        int    $mappingVersionId,
+        ?int   $excludeDungeonTransportId = null,
+    ): ?DungeonTransport;
+
+    /**
+     * Every transport in the mapping version that carries one of the link keys, with its floor, ordered by id.
+     *
+     * @param  array<int, string>                $linkKeys
+     * @return Collection<int, DungeonTransport>
+     */
+    public function getByLinkKeysInMappingVersion(array $linkKeys, int $mappingVersionId): Collection;
 }

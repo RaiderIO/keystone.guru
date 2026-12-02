@@ -6,6 +6,7 @@ use App\Http\Requests\DungeonRoute\DungeonRouteBaseUrlFormRequest;
 use App\Models\CombatLog\CombatLogEventDataType;
 use App\Models\CombatLog\CombatLogEventEventType;
 use App\Models\Dungeon;
+use App\Models\DungeonTransport;
 use App\Models\GameServerRegion;
 use App\Service\RaiderIO\Dtos\HeatmapDataFilter;
 use Illuminate\Validation\Rule;
@@ -76,6 +77,7 @@ class HeatmapUrlFormRequest extends DungeonRouteBaseUrlFormRequest
             'minSamplesRequired' => ['nullable', 'integer', ],
             'token'              => ['nullable', 'string', 'max:4096', self::TOKEN_REGEX, ],
             'season'             => ['nullable', 'string', 'regex:/^season-[a-z]+-\d$/i', ],
+            'transport'          => ['nullable', 'integer', Rule::exists(DungeonTransport::class, 'id'), ],
         ], $this->getDungeonKindRules());
         // @formatter:on
     }

@@ -323,6 +323,7 @@ Route::middleware(['viewcachebuster', 'language', 'debugbarmessagelogger', 'read
             Route::get('/', [DungeonExploreController::class, 'getByGameVersion'])->name('dungeon.explore.gameversion');
             Route::get('/select', [DungeonExploreController::class, 'select'])->name('dungeon.explore.gameversion.select');
             Route::get('/start/{dungeonStart}', [DungeonExploreController::class, 'navigateDungeonStart'])->name('dungeon.explore.gameversion.start.navigate');
+            Route::get('/transport/{dungeonTransport}', [DungeonExploreController::class, 'navigateDungeonTransport'])->name('dungeon.explore.gameversion.transport.navigate');
             Route::prefix('{dungeon}')->group(static function () {
                 Route::get('/', [DungeonExploreController::class, 'viewDungeon'])->name('dungeon.explore.gameversion.view');
                 Route::get('/embed', [DungeonExploreController::class, 'embed'])->name('dungeon.explore.gameversion.embed');

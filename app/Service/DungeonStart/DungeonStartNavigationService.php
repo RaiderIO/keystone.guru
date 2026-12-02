@@ -7,15 +7,15 @@ use App\Models\DungeonStart;
 use App\Models\GameVersion\GameVersion;
 use App\Models\Mapping\MappingVersion;
 use App\Repositories\Interfaces\DungeonStartRepositoryInterface;
-use App\Repositories\Interfaces\GameVersion\GameVersionRepositoryInterface;
+use App\Service\Dungeon\DungeonNavigationGameVersionServiceInterface;
 use App\Service\DungeonStart\Dtos\DungeonStartNavigation;
 use Illuminate\Support\Collection;
 
 class DungeonStartNavigationService implements DungeonStartNavigationServiceInterface
 {
     public function __construct(
-        private readonly DungeonStartRepositoryInterface $dungeonStartRepository,
-        private readonly GameVersionRepositoryInterface  $gameVersionRepository,
+        private readonly DungeonStartRepositoryInterface              $dungeonStartRepository,
+        private readonly DungeonNavigationGameVersionServiceInterface $dungeonNavigationGameVersionService,
     ) {
     }
 
@@ -62,7 +62,7 @@ class DungeonStartNavigationService implements DungeonStartNavigationServiceInte
             return null;
         }
 
-        $resolvedGameVersion = $this->resolveGameVersion($targetDungeon, $gameVersion);
+        $resolvedGameVersion = $this->dungeonNavigationGameVersionService->resolveGameVersion($targetDungeon, $gameVersion);
         if ($resolvedGameVersion === null) {
             return null;
         }
@@ -78,7 +78,7 @@ class DungeonStartNavigationService implements DungeonStartNavigationServiceInte
                 continue;
             }
 
-            $resolvedGameVersion = $this->resolveGameVersion($linkingDungeon, $gameVersion);
+            $resolvedGameVersion = $this->dungeonNavigationGameVersionService->resolveGameVersion($linkingDungeon, $gameVersion);
             if ($resolvedGameVersion === null) {
                 continue;
             }
@@ -93,28 +93,5 @@ class DungeonStartNavigationService implements DungeonStartNavigationServiceInte
         }
 
         return null;
-    }
-
-    /**
-     * The game version to open the dungeon in: the one being viewed if the dungeon has mapping there, otherwise the
-     * first game version the dungeon does have mapping in.
-     */
-    private function resolveGameVersion(Dungeon $dungeon, GameVersion $gameVersion): ?GameVersion
-    {
-        if (!$dungeon->active) {
-            return null;
-        }
-
-        if ($dungeon->getCurrentMappingVersionForGameVersion($gameVersion) !== null) {
-            return $gameVersion;
-        }
-
-        $gameVersionIds = $dungeon->loadMappingVersions()->mappingVersions
-            ->pluck('game_version_id')
-            ->unique()
-            ->values()
-            ->all();
-
-        return $this->gameVersionRepository->findFirstInDisplayOrder($gameVersionIds);
     }
 }

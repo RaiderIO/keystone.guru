@@ -8,6 +8,7 @@ use App\Http\Requests\Heatmap\ExploreUrlFormRequest;
 use App\Models\Dungeon;
 use App\Models\DungeonKey;
 use App\Models\DungeonStart;
+use App\Models\DungeonTransport;
 use App\Models\GameServerRegion;
 use App\Models\GameVersion\GameVersion;
 use App\Models\Season;
@@ -15,6 +16,7 @@ use App\Models\User;
 use App\Repositories\Interfaces\EnemyRepositoryInterface;
 use App\Service\Dungeon\DungeonServiceInterface;
 use App\Service\DungeonStart\DungeonStartNavigationServiceInterface;
+use App\Service\DungeonTransport\DungeonTransportNavigationServiceInterface;
 use App\Service\Floor\FloorResolutionServiceInterface;
 use App\Service\GameVersion\GameVersionServiceInterface;
 use App\Service\MapContext\MapContextServiceInterface;
@@ -184,6 +186,20 @@ class DungeonExploreController extends Controller
         DungeonStart                           $dungeonStart,
     ): RedirectResponse {
         $navigation = $dungeonStartNavigationService->resolveNavigation($dungeonStart, $gameVersion);
+
+        if ($navigation === null) {
+            abort(StatusCode::NOT_FOUND);
+        }
+
+        return redirect()->to($navigation->getUrl());
+    }
+
+    public function navigateDungeonTransport(
+        DungeonTransportNavigationServiceInterface $dungeonTransportNavigationService,
+        GameVersion                                $gameVersion,
+        DungeonTransport                           $dungeonTransport,
+    ): RedirectResponse {
+        $navigation = $dungeonTransportNavigationService->resolveNavigation($dungeonTransport, $gameVersion);
 
         if ($navigation === null) {
             abort(StatusCode::NOT_FOUND);
