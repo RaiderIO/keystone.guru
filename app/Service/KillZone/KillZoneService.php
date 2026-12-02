@@ -134,7 +134,7 @@ class KillZoneService implements KillZoneServiceInterface
     /**
      * Whether the submitted location differs from the one the kill zone already holds, i.e. whether
      * the user actually placed or moved the kill area rather than the client echoing back what it
-     * loaded. Compared with a tolerance because the coordinates round-trip through JSON as strings.
+     * loaded.
      *
      * @param array<string, mixed> $data
      */
@@ -144,9 +144,7 @@ class KillZoneService implements KillZoneServiceInterface
             return true;
         }
 
-        return (int)$killZone->floor_id !== (int)$data['floor_id'] ||
-            abs((float)$killZone->lat - (float)$data['lat']) > 0.0001 ||
-            abs((float)$killZone->lng - (float)$data['lng']) > 0.0001;
+        return !$killZone->isAtLocation((int)$data['floor_id'], (float)$data['lat'], (float)$data['lng']);
     }
 
     /**

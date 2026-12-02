@@ -2,6 +2,8 @@
 
 namespace Tests\Feature\Controller\Ajax;
 
+use App\Events\Models\KillZone\KillZoneChangedEvent;
+use App\Logic\Structs\LatLng;
 use App\Models\Dungeon;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\DungeonRoute\DungeonRouteChange;
@@ -12,6 +14,7 @@ use App\Models\KillZone\KillZoneEnemy;
 use App\Models\Mapping\MappingVersion;
 use App\Models\PublishedState;
 use App\Models\User;
+use App\Service\Coordinates\CoordinatesService;
 use App\Service\Coordinates\CoordinatesServiceInterface;
 use App\Service\KillZonePath\KillZonePathServiceInterface;
 use Exception;
@@ -19,6 +22,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Event;
 use Mockery;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Teapot\StatusCode;
@@ -799,24 +803,322 @@ final class AjaxKillZoneControllerTest extends DungeonRouteTestBase
             'mapping_version_id' => $mappingVersion->id,
         ]);
 
+        // The dead space is 0.003% of a facade map, so no seeded location reliably hits it: the
+        // conversion is made to hand the facade location straight back, as it does for dead space
+        $coordinatesService = Mockery::mock(CoordinatesService::class)->makePartial();
+        $coordinatesService->shouldReceive('convertFacadeMapLocationToMapLocation')
+            ->once()
+            ->andReturnUsing(static fn(MappingVersion $mappingVersion, LatLng $latLng): LatLng => $latLng);
+        $this->app->instance(CoordinatesServiceInterface::class, $coordinatesService);
+        // The event carries the coordinates service, and a mock cannot be serialized for the broadcast
+        Event::fake([KillZoneChangedEvent::class]);
+
         try {
-            // Act - far outside the map, so no floor union area can contain it
-            $response = $this->post(sprintf('/ajax/%s/killzone', $dungeonRoute->public_key), [
+            // Act
+            $response = $this->postJson(sprintf('/ajax/%s/killzone', $dungeonRoute->public_key), [
                 'color'    => '#ff0000',
                 'index'    => 1,
                 'floor_id' => $facadeFloor->id,
-                'lat'      => -100000.0,
-                'lng'      => 100000.0,
+                'lat'      => -100.0,
+                'lng'      => 100.0,
                 'enemies'  => [],
                 'spells'   => [],
             ]);
 
             // Assert - refused, and nothing was written
             $response->assertStatus(422);
+            $response->assertJsonMissingValidationErrors(['lat']);
             $this->assertSame(0, $dungeonRoute->killZones()->count());
         } finally {
             $dungeonRoute->killZones()->delete();
             $dungeonRoute->delete();
+        }
+    }
+
+    #[Test]
+    public function store_givenTheKillZonesOwnFacadeLocationThatBelongsToNoRealFloor_dropsTheLocationAndSavesTheOtherChanges(): void
+    {
+        // Arrange
+        [$dungeon, $mappingVersion] = $this->findDungeon(facadeEnabled: true);
+        /** @var Floor $facadeFloor */
+        $facadeFloor = $dungeon->floors()->where('facade', true)->firstOrFail();
+
+        $dungeonRoute = DungeonRoute::factory()->create([
+            'dungeon_id'         => $dungeon->id,
+            'mapping_version_id' => $mappingVersion->id,
+        ]);
+        $killZone = KillZone::factory()->create([
+            'dungeon_route_id' => $dungeonRoute->id,
+            'floor_id'         => $facadeFloor->id,
+            'lat'              => -100.0,
+            'lng'              => 100.0,
+            'color'            => '#000000',
+            'index'            => 1,
+        ]);
+
+        $coordinatesService = Mockery::mock(CoordinatesService::class)->makePartial();
+        $coordinatesService->shouldReceive('convertFacadeMapLocationToMapLocation')
+            ->andReturnUsing(static fn(MappingVersion $mappingVersion, LatLng $latLng): LatLng => $latLng);
+        $this->app->instance(CoordinatesServiceInterface::class, $coordinatesService);
+        // The event carries the coordinates service, and a mock cannot be serialized for the broadcast
+        Event::fake([KillZoneChangedEvent::class]);
+
+        try {
+            // Act
+            $response = $this->putJson(sprintf('/ajax/%s/killzone/%s', $dungeonRoute->public_key, $killZone->id), [
+                'color'    => '#ff0000',
+                'index'    => 1,
+                'floor_id' => $facadeFloor->id,
+                'lat'      => -100.0,
+                'lng'      => 100.0,
+                'enemies'  => [],
+                'spells'   => [],
+            ]);
+
+            // Assert
+            $response->assertSuccessful();
+            $this->assertDatabaseHas('kill_zones', [
+                'id'       => $killZone->id,
+                'color'    => '#ff0000',
+                'floor_id' => null,
+                'lat'      => null,
+                'lng'      => null,
+            ]);
+        } finally {
+            $dungeonRoute->killZones()->delete();
+            $dungeonRoute->delete();
+        }
+    }
+
+    #[Test]
+    public function store_givenANewLocationOutsideTheMap_returnsValidationErrorAndCreatesNothing(): void
+    {
+        // Arrange
+        /** @var Floor $floor */
+        $floor = $this->dungeonRoute->dungeon->floors()->where('facade', false)->firstOrFail();
+
+        try {
+            // Act
+            $response = $this->postJson(sprintf('/ajax/%s/killzone', $this->dungeonRoute->public_key), [
+                'color'    => '#ff0000',
+                'index'    => 1,
+                'floor_id' => $floor->id,
+                'lat'      => -164.69528911935,
+                'lng'      => CoordinatesService::MAP_MAX_LNG + 30.66,
+                'enemies'  => [],
+                'spells'   => [],
+            ]);
+
+            // Assert
+            $response->assertUnprocessable();
+            $response->assertJsonValidationErrors(['lat' => __('controller.killzone.error.location_outside_map')]);
+            $this->assertSame(0, $this->dungeonRoute->killZones()->count());
+        } finally {
+            $this->dungeonRoute->killZones()->delete();
+        }
+    }
+
+    #[Test]
+    #[DataProvider('store_givenALocationOnTheMapsEdge_savesIt_dataProvider')]
+    public function store_givenALocationOnTheMapsEdge_savesIt(float $lat, float $lng): void
+    {
+        // Arrange
+        /** @var Floor $floor */
+        $floor = $this->dungeonRoute->dungeon->floors()->where('facade', false)->firstOrFail();
+
+        try {
+            // Act
+            $response = $this->postJson(sprintf('/ajax/%s/killzone', $this->dungeonRoute->public_key), [
+                'color'    => '#ff0000',
+                'index'    => 1,
+                'floor_id' => $floor->id,
+                'lat'      => $lat,
+                'lng'      => $lng,
+                'enemies'  => [],
+                'spells'   => [],
+            ]);
+
+            // Assert
+            $response->assertSuccessful();
+            $killZone = $this->dungeonRoute->killZones()->firstOrFail();
+            $this->assertSame($floor->id, $killZone->floor_id);
+            $this->assertEqualsWithDelta($lat, $killZone->lat, KillZone::LOCATION_TOLERANCE);
+            $this->assertEqualsWithDelta($lng, $killZone->lng, KillZone::LOCATION_TOLERANCE);
+        } finally {
+            $this->dungeonRoute->killZones()->delete();
+        }
+    }
+
+    /**
+     * @return array<string, array{float, float}>
+     */
+    public static function store_givenALocationOnTheMapsEdge_savesIt_dataProvider(): array
+    {
+        return [
+            'top left corner'     => [0.0, 0.0],
+            'bottom right corner' => [(float)CoordinatesService::MAP_MAX_LAT, (float)CoordinatesService::MAP_MAX_LNG],
+        ];
+    }
+
+    #[Test]
+    public function store_givenTheKillZonesOwnLocationOutsideTheMap_savesTheOtherChanges(): void
+    {
+        // Arrange
+        /** @var Floor $floor */
+        $floor    = $this->dungeonRoute->dungeon->floors()->where('facade', false)->firstOrFail();
+        $lng      = CoordinatesService::MAP_MAX_LNG + 30.66;
+        $killZone = KillZone::factory()->create([
+            'dungeon_route_id' => $this->dungeonRoute->id,
+            'floor_id'         => $floor->id,
+            'lat'              => -100.0,
+            'lng'              => $lng,
+            'color'            => '#000000',
+            'index'            => 1,
+        ]);
+
+        try {
+            // Act
+            $response = $this->putJson(sprintf('/ajax/%s/killzone/%s', $this->dungeonRoute->public_key, $killZone->id), [
+                'color'    => '#ff0000',
+                'index'    => 1,
+                'floor_id' => $floor->id,
+                'lat'      => -100.0,
+                'lng'      => $lng,
+                'enemies'  => [],
+                'spells'   => [],
+            ]);
+
+            // Assert
+            $response->assertSuccessful();
+            $this->assertSame('#ff0000', $killZone->refresh()->color);
+            $this->assertEqualsWithDelta($lng, $killZone->lng, KillZone::LOCATION_TOLERANCE);
+        } finally {
+            KillZone::query()->where('id', $killZone->id)->delete();
+        }
+    }
+
+    /**
+     * @param array<string, float> $submittedLocation
+     */
+    #[Test]
+    #[DataProvider('store_givenOnlyOneCoordinateMovedOutsideTheMap_returnsValidationErrorAndKeepsItsLocation_dataProvider')]
+    public function store_givenOnlyOneCoordinateMovedOutsideTheMap_returnsValidationErrorAndKeepsItsLocation(array $submittedLocation): void
+    {
+        // Arrange
+        /** @var Floor $floor */
+        $floor    = $this->dungeonRoute->dungeon->floors()->where('facade', false)->firstOrFail();
+        $killZone = KillZone::factory()->create([
+            'dungeon_route_id' => $this->dungeonRoute->id,
+            'floor_id'         => $floor->id,
+            'lat'              => -100.0,
+            'lng'              => 100.0,
+            'color'            => '#000000',
+            'index'            => 1,
+        ]);
+
+        try {
+            // Act
+            $response = $this->putJson(sprintf('/ajax/%s/killzone/%s', $this->dungeonRoute->public_key, $killZone->id), [
+                'color'   => '#ff0000',
+                'index'   => 1,
+                'enemies' => [],
+                'spells'  => [],
+                ...$submittedLocation,
+            ]);
+
+            // Assert
+            $response->assertUnprocessable();
+            $response->assertJsonValidationErrors(['lat' => __('controller.killzone.error.location_outside_map')]);
+            $killZone->refresh();
+            $this->assertSame('#000000', $killZone->color);
+            $this->assertEqualsWithDelta(-100.0, $killZone->lat, KillZone::LOCATION_TOLERANCE);
+            $this->assertEqualsWithDelta(100.0, $killZone->lng, KillZone::LOCATION_TOLERANCE);
+        } finally {
+            KillZone::query()->where('id', $killZone->id)->delete();
+        }
+    }
+
+    /**
+     * @return array<string, array{array<string, float>}>
+     */
+    public static function store_givenOnlyOneCoordinateMovedOutsideTheMap_returnsValidationErrorAndKeepsItsLocation_dataProvider(): array
+    {
+        return [
+            'only an off-map lat' => [['lat' => 12.5]],
+            'only an off-map lng' => [['lng' => CoordinatesService::MAP_MAX_LNG + 30.66]],
+        ];
+    }
+
+    #[Test]
+    public function store_givenOnlyAnOnMapCoordinateForALocatedKillZone_savesIt(): void
+    {
+        // Arrange
+        /** @var Floor $floor */
+        $floor    = $this->dungeonRoute->dungeon->floors()->where('facade', false)->firstOrFail();
+        $killZone = KillZone::factory()->create([
+            'dungeon_route_id' => $this->dungeonRoute->id,
+            'floor_id'         => $floor->id,
+            'lat'              => -100.0,
+            'lng'              => 100.0,
+            'color'            => '#000000',
+            'index'            => 1,
+        ]);
+
+        try {
+            // Act
+            $response = $this->putJson(sprintf('/ajax/%s/killzone/%s', $this->dungeonRoute->public_key, $killZone->id), [
+                'color'   => '#ff0000',
+                'index'   => 1,
+                'lat'     => -50.0,
+                'enemies' => [],
+                'spells'  => [],
+            ]);
+
+            // Assert
+            $response->assertSuccessful();
+            $killZone->refresh();
+            $this->assertEqualsWithDelta(-50.0, $killZone->lat, KillZone::LOCATION_TOLERANCE);
+            $this->assertEqualsWithDelta(100.0, $killZone->lng, KillZone::LOCATION_TOLERANCE);
+        } finally {
+            KillZone::query()->where('id', $killZone->id)->delete();
+        }
+    }
+
+    #[Test]
+    public function store_givenAnExistingKillZoneMovedOutsideTheMap_returnsValidationErrorAndKeepsItsLocation(): void
+    {
+        // Arrange
+        /** @var Floor $floor */
+        $floor    = $this->dungeonRoute->dungeon->floors()->where('facade', false)->firstOrFail();
+        $killZone = KillZone::factory()->create([
+            'dungeon_route_id' => $this->dungeonRoute->id,
+            'floor_id'         => $floor->id,
+            'lat'              => -100.0,
+            'lng'              => 100.0,
+            'color'            => '#000000',
+            'index'            => 1,
+        ]);
+
+        try {
+            // Act
+            $response = $this->putJson(sprintf('/ajax/%s/killzone/%s', $this->dungeonRoute->public_key, $killZone->id), [
+                'color'    => '#ff0000',
+                'index'    => 1,
+                'floor_id' => $floor->id,
+                'lat'      => 12.5,
+                'lng'      => 100.0,
+                'enemies'  => [],
+                'spells'   => [],
+            ]);
+
+            // Assert
+            $response->assertUnprocessable();
+            $response->assertJsonValidationErrors(['lat' => __('controller.killzone.error.location_outside_map')]);
+            $killZone->refresh();
+            $this->assertSame('#000000', $killZone->color);
+            $this->assertEqualsWithDelta(-100.0, $killZone->lat, KillZone::LOCATION_TOLERANCE);
+        } finally {
+            KillZone::query()->where('id', $killZone->id)->delete();
         }
     }
 

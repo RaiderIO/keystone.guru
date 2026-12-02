@@ -55,6 +55,8 @@ class KillZone extends Model implements BelongsToDungeonRouteInterface
     /** The size of the description column. */
     public const int DESCRIPTION_MAX_LENGTH = 255;
 
+    public const float LOCATION_TOLERANCE = 0.0001;
+
     public $visible = [
         'id',
         'floor_id',
@@ -139,6 +141,18 @@ class KillZone extends Model implements BelongsToDungeonRouteInterface
     public function hasKillArea(): bool
     {
         return $this->floor_id !== null && $this->lat !== null && $this->lng !== null;
+    }
+
+    /**
+     * Whether the kill area sits at the given location. Compared with a tolerance because the
+     * coordinates round-trip through JSON as strings.
+     */
+    public function isAtLocation(int $floorId, float $lat, float $lng): bool
+    {
+        return $this->hasKillArea() &&
+            $this->floor_id === $floorId &&
+            abs($this->lat - $lat) <= self::LOCATION_TOLERANCE &&
+            abs($this->lng - $lng) <= self::LOCATION_TOLERANCE;
     }
 
     /**
