@@ -152,6 +152,7 @@ return [
     'killzone' => [
         'error' => [
             'facade_location_not_convertible' => 'Unable to place the pull here - this location does not belong to any floor of this dungeon',
+            'location_outside_map'            => 'Unable to place the pull here - this location is outside the map',
             'unable_to_delete_pull'           => 'Unable to delete pull',
         ],
     ],
