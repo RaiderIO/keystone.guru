@@ -41,7 +41,7 @@ $commands[] = Schedule::command('dungeonroute:deleteexpired')->hourly();
 $commands[] = Schedule::command('dungeonroute:publishscheduled')->everyFiveMinutes();
 $commands[] = Schedule::command('dungeonroute:touch', ['teamId' => config('keystoneguru.raider_io.team_id')])->weeklyOn(3, '0');
 
-$commands[] = Schedule::command('notification:scanfavoriteroutechanges')->everyThirtyMinutes();
+$commands[] = Schedule::command('notification:scanroutechanges')->everyThirtyMinutes();
 
 // If thumbnails are needed locally, move this command
 if (!app()->environment('local')) {

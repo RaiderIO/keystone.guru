@@ -198,6 +198,7 @@ use App\Service\Notification\NotificationRenderServiceInterface;
 use App\Service\Notification\NotificationService;
 use App\Service\Notification\NotificationServiceInterface;
 use App\Service\Notification\Renderer\AdminCustomNotificationRenderer;
+use App\Service\Notification\Renderer\CreatorRouteChangedNotificationRenderer;
 use App\Service\Notification\Renderer\FavoriteRouteChangedNotificationRenderer;
 use App\Service\Notification\Renderer\MajorReleaseNotificationRenderer;
 use App\Service\Notification\RouteChange\RouteChangeNotificationScanService;
@@ -419,6 +420,7 @@ class KeystoneGuruServiceProvider extends ServiceProvider
         // a new notification type or delivery channel is one registration here and nothing else
         $this->app->tag([
             AdminCustomNotificationRenderer::class,
+            CreatorRouteChangedNotificationRenderer::class,
             MajorReleaseNotificationRenderer::class,
             FavoriteRouteChangedNotificationRenderer::class,
         ], 'notification.renderers');

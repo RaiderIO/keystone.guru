@@ -1,0 +1,375 @@
+<?php
+
+namespace Tests\Feature\Console\Commands\Scheduler\Notification;
+
+use App\Console\Commands\Scheduler\Notification\ScanRouteChanges;
+use App\Models\Creator\CreatorFollow;
+use App\Models\DungeonRoute\DungeonRoute;
+use App\Models\DungeonRoute\DungeonRouteFavorite;
+use App\Models\Notification\Enums\NotificationChannel;
+use App\Models\Notification\Enums\NotificationType;
+use App\Models\Notification\NotificationMessage;
+use App\Models\Notification\UserNotification;
+use App\Models\Notification\UserNotificationPreference;
+use App\Models\PublishedState;
+use App\Models\User;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
+use Illuminate\Support\Carbon;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\Test;
+use Tests\TestCases\PublicTestCase;
+
+#[Group('Notification')]
+final class ScanCreatorRouteChangesTest extends PublicTestCase
+{
+    private int $lastNotificationMessageIdBefore;
+
+    /** @var array<int, DungeonRoute> */
+    private array $dungeonRoutes = [];
+
+    /** @var array<int, User> */
+    private array $users = [];
+
+    #[\Override]
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->lastNotificationMessageIdBefore = (int)NotificationMessage::query()->max('id');
+
+        Carbon::setTestNow(Carbon::now()->setTime(12, 0));
+    }
+
+    #[Test]
+    public function handle_givenTenRoutesByOneCreatorOnOneDay_sendsOneMessageCountingThem(): void
+    {
+        try {
+            // Arrange
+            $creator  = $this->createUser();
+            $follower = $this->createFollower($creator);
+            for ($i = 0; $i < 10; $i++) {
+                $this->createRoute($creator, Carbon::now()->subHours(2)->subMinutes($i));
+            }
+
+            // Act
+            $this->runScan();
+
+            // Assert
+            $notificationMessages = $this->getMessagesForCreator($creator);
+            self::assertCount(1, $notificationMessages);
+            $notificationMessage = $notificationMessages->first();
+            self::assertSame(10, $notificationMessage->params['route_count']);
+            self::assertSame($creator->name, $notificationMessage->params['name']);
+            self::assertSame(route('profile.view', ['user' => $creator]), $notificationMessage->url);
+            self::assertSame(
+                sprintf('creator_route_changed:%d:%s', $creator->id, Carbon::now()->format('Y-m-d')),
+                $notificationMessage->dedupe_key,
+            );
+            self::assertSame([$follower->id], $this->getRecipientIds($notificationMessage));
+        } finally {
+            $this->cleanUp();
+        }
+    }
+
+    #[Test]
+    public function handle_givenTwoFollowedCreators_sendsOneMessagePerCreator(): void
+    {
+        try {
+            // Arrange
+            $creator      = $this->createUser();
+            $otherCreator = $this->createUser();
+            $follower     = $this->createFollower($creator);
+            CreatorFollow::factory()->forFollower($follower)->forCreator($otherCreator)->create();
+            $this->createRoute($creator, Carbon::now()->subHours(2));
+            $this->createRoute($creator, Carbon::now()->subHours(3));
+            $this->createRoute($otherCreator, Carbon::now()->subHours(2));
+
+            // Act
+            $this->runScan();
+
+            // Assert
+            $creatorMessages      = $this->getMessagesForCreator($creator);
+            $otherCreatorMessages = $this->getMessagesForCreator($otherCreator);
+            self::assertCount(1, $creatorMessages);
+            self::assertSame(2, $creatorMessages->first()->params['route_count']);
+            self::assertCount(1, $otherCreatorMessages);
+            self::assertSame(1, $otherCreatorMessages->first()->params['route_count']);
+        } finally {
+            $this->cleanUp();
+        }
+    }
+
+    #[Test]
+    public function handle_givenCreatorChangesMoreRoutesLaterThatDay_waitsForTheNextDay(): void
+    {
+        try {
+            // Arrange
+            $creator = $this->createUser();
+            $this->createFollower($creator);
+            $this->createRoute($creator, Carbon::now()->subHours(2));
+            $this->runScan();
+            $lateFollower = $this->createFollower($creator);
+            $this->createRoute($creator, Carbon::now()->addHours(1));
+            $this->createRoute($creator, Carbon::now()->addHours(2));
+
+            // Act
+            Carbon::setTestNow(Carbon::now()->addHours(4));
+            $this->runScan();
+            $messagesThatDay          = $this->getMessagesForCreator($creator);
+            $lateFollowerCountThatDay = $this->countNotificationsFor($lateFollower);
+
+            Carbon::setTestNow(Carbon::now()->addDay()->setTime(0, 30));
+            $this->runScan();
+
+            // Assert
+            $messagesNextDay = $this->getMessagesForCreator($creator);
+            self::assertCount(1, $messagesThatDay, 'A creator must notify at most once per day');
+            self::assertSame(0, $lateFollowerCountThatDay, 'Nothing is sent to anybody for that creator until the next day');
+            self::assertCount(2, $messagesNextDay);
+            self::assertSame(2, $messagesNextDay->last()->params['route_count'], 'The next day only counts the routes changed since');
+        } finally {
+            $this->cleanUp();
+        }
+    }
+
+    #[Test]
+    public function handle_givenFollowerAlsoFavoritedOneOfTheRoutes_sendsThemOneNotification(): void
+    {
+        try {
+            // Arrange
+            $creator            = $this->createUser();
+            $favoritingFollower = $this->createFollower($creator);
+            $otherFollower      = $this->createFollower($creator);
+            $favoritedRoute     = $this->createRoute($creator, Carbon::now()->subHours(2));
+            $this->createRoute($creator, Carbon::now()->subHours(3));
+            DungeonRouteFavorite::create(['dungeon_route_id' => $favoritedRoute->id, 'user_id' => $favoritingFollower->id]);
+
+            // Act
+            $this->runScan();
+
+            // Assert
+            self::assertSame(1, $this->countNotificationsFor($favoritingFollower));
+            self::assertSame([$favoritingFollower->id], $this->getRecipientIds($this->getFavoriteMessagesForRoute($favoritedRoute)->first()));
+            self::assertSame([$otherFollower->id], $this->getRecipientIds($this->getMessagesForCreator($creator)->first()));
+        } finally {
+            $this->cleanUp();
+        }
+    }
+
+    /**
+     * Leaving them out of the creator's message too would mean they hear about neither.
+     */
+    #[Test]
+    public function handle_givenFollowerFavoritedARouteButSwitchedFavoriteNotificationsOff_stillSendsThemTheCreatorMessage(): void
+    {
+        try {
+            // Arrange
+            $creator  = $this->createUser();
+            $follower = $this->createFollower($creator);
+            $route    = $this->createRoute($creator, Carbon::now()->subHours(2));
+            DungeonRouteFavorite::create(['dungeon_route_id' => $route->id, 'user_id' => $follower->id]);
+            UserNotificationPreference::factory()->create([
+                'user_id' => $follower->id,
+                'type'    => NotificationType::FavoriteRouteChanged,
+                'channel' => NotificationChannel::Internal,
+                'enabled' => false,
+            ]);
+
+            // Act
+            $this->runScan();
+
+            // Assert
+            $creatorMessages = $this->getMessagesForCreator($creator);
+            self::assertSame([], $this->getRecipientIds($this->getFavoriteMessagesForRoute($route)->first()));
+            self::assertCount(1, $creatorMessages);
+            self::assertSame([$follower->id], $this->getRecipientIds($creatorMessages->first()));
+        } finally {
+            $this->cleanUp();
+        }
+    }
+
+    #[Test]
+    public function handle_givenCreatorFollowingThemself_doesNotNotifyThem(): void
+    {
+        try {
+            // Arrange
+            $creator  = $this->createUser();
+            $follower = $this->createFollower($creator);
+            CreatorFollow::factory()->forFollower($creator)->forCreator($creator)->create();
+            $this->createRoute($creator, Carbon::now()->subHours(2));
+
+            // Act
+            $this->runScan();
+
+            // Assert
+            self::assertSame([$follower->id], $this->getRecipientIds($this->getMessagesForCreator($creator)->first()));
+        } finally {
+            $this->cleanUp();
+        }
+    }
+
+    /**
+     * @param array<string, mixed> $attributes
+     */
+    #[Test]
+    #[DataProvider('notPubliclyListedRouteProvider')]
+    public function handle_givenRouteThatIsNotPubliclyListed_leavesItOut(array $attributes): void
+    {
+        try {
+            // Arrange
+            $creator = $this->createUser();
+            $this->createFollower($creator);
+            $this->createRoute($creator, Carbon::now()->subHours(2), $attributes);
+            $this->createRoute($creator, Carbon::now()->subHours(2));
+
+            // Act
+            $this->runScan();
+
+            // Assert
+            $notificationMessages = $this->getMessagesForCreator($creator);
+            self::assertCount(1, $notificationMessages);
+            self::assertSame(1, $notificationMessages->first()->params['route_count']);
+        } finally {
+            $this->cleanUp();
+        }
+    }
+
+    /**
+     * @return array<string, array{array<string, mixed>}>
+     */
+    public static function notPubliclyListedRouteProvider(): array
+    {
+        return [
+            'unpublished'     => [['published_state_id' => PublishedState::ALL[PublishedState::UNPUBLISHED]]],
+            'team'            => [['published_state_id' => PublishedState::ALL[PublishedState::TEAM]]],
+            'world with link' => [['published_state_id' => PublishedState::ALL[PublishedState::WORLD_WITH_LINK]]],
+            'sandbox'         => [['expires_at' => Carbon::now()->addHours(2)]],
+            'demo'            => [['demo' => 1]],
+        ];
+    }
+
+    #[Test]
+    public function handle_givenCreatorNobodyFollows_sendsNothing(): void
+    {
+        try {
+            // Arrange
+            $creator = $this->createUser();
+            $this->createRoute($creator, Carbon::now()->subHours(2));
+
+            // Act
+            $this->runScan();
+
+            // Assert
+            self::assertCount(0, $this->getMessagesForCreator($creator));
+        } finally {
+            $this->cleanUp();
+        }
+    }
+
+    private function runScan(): void
+    {
+        $this->artisan(ScanRouteChanges::class)->assertSuccessful();
+    }
+
+    private function createUser(): User
+    {
+        $user          = User::factory()->create();
+        $this->users[] = $user;
+
+        return $user;
+    }
+
+    private function createFollower(User $creator): User
+    {
+        $follower = $this->createUser();
+        CreatorFollow::factory()->forFollower($follower)->forCreator($creator)->create();
+
+        return $follower;
+    }
+
+    /**
+     * @param array<string, mixed> $attributes
+     */
+    private function createRoute(User $author, Carbon $updatedAt, array $attributes = []): DungeonRoute
+    {
+        $dungeonRoute = DungeonRoute::factory()->create([
+            'author_id'          => $author->id,
+            'published_state_id' => PublishedState::ALL[PublishedState::WORLD],
+            'expires_at'         => null,
+            ...$attributes,
+        ]);
+        $this->dungeonRoutes[] = $dungeonRoute;
+
+        DungeonRoute::query()->whereKey($dungeonRoute->id)->toBase()->update(['updated_at' => $updatedAt->toDateTimeString()]);
+
+        return $dungeonRoute;
+    }
+
+    /**
+     * @return EloquentCollection<int, NotificationMessage>
+     */
+    private function getMessagesForCreator(User $creator): EloquentCollection
+    {
+        return NotificationMessage::query()
+            ->where('type', NotificationType::CreatorRouteChanged)
+            ->where('params->creator_user_id', $creator->id)
+            ->orderBy('id')
+            ->get();
+    }
+
+    /**
+     * @return EloquentCollection<int, NotificationMessage>
+     */
+    private function getFavoriteMessagesForRoute(DungeonRoute $dungeonRoute): EloquentCollection
+    {
+        return NotificationMessage::query()
+            ->where('type', NotificationType::FavoriteRouteChanged)
+            ->where('params->dungeon_route_id', $dungeonRoute->id)
+            ->get();
+    }
+
+    private function countNotificationsFor(User $user): int
+    {
+        return UserNotification::query()->where('user_id', $user->id)->count();
+    }
+
+    /**
+     * @return array<int, int>
+     */
+    private function getRecipientIds(NotificationMessage $notificationMessage): array
+    {
+        return UserNotification::query()
+            ->where('notification_message_id', $notificationMessage->id)
+            ->orderBy('user_id')
+            ->pluck('user_id')
+            ->map(static fn($userId): int => (int)$userId)
+            ->all();
+    }
+
+    private function cleanUp(): void
+    {
+        Carbon::setTestNow();
+
+        NotificationMessage::query()
+            ->where('id', '>', $this->lastNotificationMessageIdBefore)
+            ->whereIn('type', [NotificationType::CreatorRouteChanged, NotificationType::FavoriteRouteChanged])
+            ->get()
+            ->each(static function (NotificationMessage $notificationMessage): void {
+                UserNotification::query()->where('notification_message_id', $notificationMessage->id)->delete();
+                $notificationMessage->delete();
+            });
+
+        foreach ($this->dungeonRoutes as $dungeonRoute) {
+            DungeonRouteFavorite::query()->where('dungeon_route_id', $dungeonRoute->id)->delete();
+            $dungeonRoute->delete();
+        }
+
+        foreach ($this->users as $user) {
+            CreatorFollow::query()->where('user_id', $user->id)->orWhere('creator_user_id', $user->id)->delete();
+            UserNotificationPreference::query()->where('user_id', $user->id)->delete();
+            UserNotification::query()->where('user_id', $user->id)->delete();
+            $user->delete();
+        }
+    }
+}

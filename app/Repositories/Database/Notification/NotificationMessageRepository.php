@@ -32,7 +32,7 @@ class NotificationMessageRepository extends DatabaseRepository implements Notifi
     /**
      * {@inheritDoc}
      */
-    public function getLastCreatedAtByDungeonRouteId(NotificationType $type, Carbon $since): array
+    public function getLastCreatedAtBySubjectId(NotificationType $type, string $subjectParamKey, Carbon $since): array
     {
         $lastCreatedAtById = [];
 
@@ -42,14 +42,14 @@ class NotificationMessageRepository extends DatabaseRepository implements Notifi
             ->get(['id', 'params', 'created_at']);
 
         foreach ($notificationMessages as $notificationMessage) {
-            $dungeonRouteId = (int)($notificationMessage->params['dungeon_route_id'] ?? 0);
-            if ($dungeonRouteId === 0) {
+            $subjectId = (int)($notificationMessage->params[$subjectParamKey] ?? 0);
+            if ($subjectId === 0) {
                 continue;
             }
 
-            $lastCreatedAt = $lastCreatedAtById[$dungeonRouteId] ?? null;
+            $lastCreatedAt = $lastCreatedAtById[$subjectId] ?? null;
             if ($lastCreatedAt === null || $notificationMessage->created_at->greaterThan($lastCreatedAt)) {
-                $lastCreatedAtById[$dungeonRouteId] = $notificationMessage->created_at;
+                $lastCreatedAtById[$subjectId] = $notificationMessage->created_at;
             }
         }
 

@@ -3,7 +3,7 @@
 namespace Tests\Feature\Console\Commands\Scheduler\Notification;
 
 use App\Console\Commands\Scheduler\DungeonRoute\Touch;
-use App\Console\Commands\Scheduler\Notification\ScanFavoriteRouteChanges;
+use App\Console\Commands\Scheduler\Notification\ScanRouteChanges;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\DungeonRoute\DungeonRouteFavorite;
 use App\Models\Notification\Enums\NotificationType;
@@ -290,7 +290,7 @@ final class ScanFavoriteRouteChangesTest extends PublicTestCase
 
     private function runScan(): void
     {
-        $this->artisan(ScanFavoriteRouteChanges::class)->assertSuccessful();
+        $this->artisan(ScanRouteChanges::class)->assertSuccessful();
     }
 
     private function createUser(): User
