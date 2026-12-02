@@ -113,6 +113,28 @@ final class DungeonExploreControllerNavigateDungeonTransportTest extends PublicT
         $this->assertSame($dungeonTransport->id, $mapContext->toArray()['focusedDungeonTransportId']);
     }
 
+    #[Test]
+    public function viewDungeonFloor_givenUnknownTransportParameter_showsThePage(): void
+    {
+        // Arrange
+        $dungeon            = $this->createClassicDungeon();
+        $unknownTransportId = (int)DungeonTransport::query()->max('id') + 1000;
+
+        // Act
+        $response = $this->get(route('dungeon.explore.gameversion.view.floor', [
+            'gameVersion' => GameVersion::GAME_VERSION_CLASSIC_ERA,
+            'dungeon'     => $dungeon,
+            'floorIndex'  => 1,
+            'transport'   => $unknownTransportId,
+        ]));
+
+        // Assert
+        $response->assertOk();
+        /** @var MapContextDungeonExplore $mapContext */
+        $mapContext = $response->viewData('mapContext');
+        $this->assertSame($unknownTransportId, $mapContext->toArray()['focusedDungeonTransportId']);
+    }
+
     private function createClassicDungeon(): Dungeon
     {
         return $this->createDungeon(['active' => true], mappingVersionAttributes: [
