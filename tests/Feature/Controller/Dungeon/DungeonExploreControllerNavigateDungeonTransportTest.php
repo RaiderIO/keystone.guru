@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Controller\Dungeon;
 
+use App\Logic\MapContext\Map\MapContextDungeonExplore;
 use App\Models\Dungeon;
 use App\Models\DungeonTransport;
 use App\Models\Floor\Floor;
@@ -88,6 +89,28 @@ final class DungeonExploreControllerNavigateDungeonTransportTest extends PublicT
             'floorIndex'  => 1,
             'transport'   => $dungeonTransport->id,
         ]));
+    }
+
+    #[Test]
+    public function viewDungeonFloor_givenTransportParameter_focusesThatTransportInTheMapContext(): void
+    {
+        // Arrange
+        $dungeon          = $this->createClassicDungeon();
+        $dungeonTransport = $this->createTransport($dungeon, null, 'boat-test');
+
+        // Act
+        $response = $this->get(route('dungeon.explore.gameversion.view.floor', [
+            'gameVersion' => GameVersion::GAME_VERSION_CLASSIC_ERA,
+            'dungeon'     => $dungeon,
+            'floorIndex'  => 1,
+            'transport'   => $dungeonTransport->id,
+        ]));
+
+        // Assert
+        $response->assertOk();
+        /** @var MapContextDungeonExplore $mapContext */
+        $mapContext = $response->viewData('mapContext');
+        $this->assertSame($dungeonTransport->id, $mapContext->toArray()['focusedDungeonTransportId']);
     }
 
     private function createClassicDungeon(): Dungeon

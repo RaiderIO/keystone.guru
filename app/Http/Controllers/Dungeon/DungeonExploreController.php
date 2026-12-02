@@ -168,6 +168,7 @@ class DungeonExploreController extends Controller
                     $currentMappingVersion,
                     User::getCurrentUserMapFacadeStyle(),
                     $gameVersion,
+                    $request->validated('transport') !== null ? (int)$request->validated('transport') : null,
                 ),
                 'seasonWeeklyAffixGroups' => $dungeon->hasMappingVersionWithSeasons() && $mostRecentSeason !== null ?
                     $seasonAffixGroupService->getWeeklyAffixGroupsSinceStart($mostRecentSeason, GameServerRegion::getUserOrDefaultRegion()) :

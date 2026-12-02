@@ -59,14 +59,16 @@ interface MapContextServiceInterface
     ): MapContextDungeonRouteSearch;
 
     /**
-     * @param GameVersion|null $dungeonStartNavigationGameVersion The game version being viewed, to make dungeon starts
-     *                                                            navigate between dungeons; null leaves them inert.
+     * @param GameVersion|null $navigationGameVersion     The game version being viewed, to make dungeon starts and
+     *                                                    transports navigate between dungeons; null leaves them inert.
+     * @param int|null         $focusedDungeonTransportId The transport to centre the map on once it has loaded.
      */
     public function createMapContextDungeonExplore(
         Dungeon        $dungeon,
         MappingVersion $mappingVersion,
         string         $mapFacadeStyle,
-        ?GameVersion   $dungeonStartNavigationGameVersion = null,
+        ?GameVersion   $navigationGameVersion = null,
+        ?int           $focusedDungeonTransportId = null,
     ): MapContextDungeonExplore;
 
     public function createMapContextMappingVersionEdit(

@@ -11,6 +11,8 @@ use App\Service\Cache\CacheServiceInterface;
 use App\Service\Coordinates\CoordinatesServiceInterface;
 use App\Service\DungeonStart\Dtos\DungeonStartNavigation;
 use App\Service\DungeonStart\DungeonStartNavigationServiceInterface;
+use App\Service\DungeonTransport\Dtos\DungeonTransportNavigation;
+use App\Service\DungeonTransport\DungeonTransportNavigationServiceInterface;
 use App\Service\Season\Dtos\SeasonWeek;
 use App\Service\Season\SeasonAffixGroupServiceInterface;
 use App\Service\Season\SeasonServiceInterface;
@@ -26,15 +28,17 @@ use Override;
 class MapContextDungeonExplore extends MapContextMappingVersion
 {
     public function __construct(
-        CacheServiceInterface                                   $cacheService,
-        CoordinatesServiceInterface                             $coordinatesService,
-        private readonly SeasonServiceInterface                 $seasonService,
-        private readonly SeasonAffixGroupServiceInterface       $seasonAffixGroupService,
-        private readonly DungeonStartNavigationServiceInterface $dungeonStartNavigationService,
-        Dungeon                                                 $dungeon,
-        MappingVersion                                          $mappingVersion,
-        string                                                  $mapFacadeStyle,
-        private readonly ?GameVersion                           $dungeonStartNavigationGameVersion = null,
+        CacheServiceInterface                                       $cacheService,
+        CoordinatesServiceInterface                                 $coordinatesService,
+        private readonly SeasonServiceInterface                     $seasonService,
+        private readonly SeasonAffixGroupServiceInterface           $seasonAffixGroupService,
+        private readonly DungeonStartNavigationServiceInterface     $dungeonStartNavigationService,
+        private readonly DungeonTransportNavigationServiceInterface $dungeonTransportNavigationService,
+        Dungeon                                                     $dungeon,
+        MappingVersion                                              $mappingVersion,
+        string                                                      $mapFacadeStyle,
+        private readonly ?GameVersion                               $navigationGameVersion = null,
+        private readonly ?int                                       $focusedDungeonTransportId = null,
     ) {
         parent::__construct($cacheService, $coordinatesService, $dungeon, $mappingVersion, $mapFacadeStyle);
     }
@@ -79,9 +83,11 @@ class MapContextDungeonExplore extends MapContextMappingVersion
         $activeSeason = $this->seasonService->getActiveSeasonForDungeon($this->dungeon);
 
         return array_merge(parent::toArray(), [
-            'featuredAffixes'        => $activeSeason == null ? [] : $this->seasonAffixGroupService->getFeaturedAffixes($activeSeason),
-            'seasonWeeks'            => $this->getSeasonWeeks(),
-            'dungeonStartNavigation' => $this->getDungeonStartNavigation(),
+            'featuredAffixes'            => $activeSeason == null ? [] : $this->seasonAffixGroupService->getFeaturedAffixes($activeSeason),
+            'seasonWeeks'                => $this->getSeasonWeeks(),
+            'dungeonStartNavigation'     => $this->getDungeonStartNavigation(),
+            'dungeonTransportNavigation' => $this->getDungeonTransportNavigation(),
+            'focusedDungeonTransportId'  => $this->focusedDungeonTransportId,
         ]);
     }
 
@@ -93,7 +99,7 @@ class MapContextDungeonExplore extends MapContextMappingVersion
      */
     private function getDungeonStartNavigation(): array
     {
-        $gameVersion = $this->dungeonStartNavigationGameVersion;
+        $gameVersion = $this->navigationGameVersion;
         if ($gameVersion === null) {
             return [];
         }
@@ -106,6 +112,31 @@ class MapContextDungeonExplore extends MapContextMappingVersion
                 'url'         => route('dungeon.explore.gameversion.start.navigate', [
                     'gameVersion'  => $gameVersion,
                     'dungeonStart' => $dungeonStartId,
+                ]),
+            ])
+            ->all();
+    }
+
+    /**
+     * Where each transport leading to another dungeon goes, keyed by transport id. The url resolves the destination
+     * again on click, so it is never stale.
+     *
+     * @return array<int, array{dungeonName: string, url: string}>
+     */
+    private function getDungeonTransportNavigation(): array
+    {
+        $gameVersion = $this->navigationGameVersion;
+        if ($gameVersion === null) {
+            return [];
+        }
+
+        return $this->dungeonTransportNavigationService
+            ->getNavigationsForMappingVersion($this->mappingVersion, $gameVersion)
+            ->map(static fn(DungeonTransportNavigation $navigation, int $dungeonTransportId): array => [
+                'dungeonName' => $navigation->dungeon->name,
+                'url'         => route('dungeon.explore.gameversion.transport.navigate', [
+                    'gameVersion'      => $gameVersion,
+                    'dungeonTransport' => $dungeonTransportId,
                 ]),
             ])
             ->all();

@@ -19,6 +19,7 @@ use App\Repositories\Interfaces\DungeonRepositoryInterface;
 use App\Service\Cache\CacheServiceInterface;
 use App\Service\Coordinates\CoordinatesServiceInterface;
 use App\Service\DungeonStart\DungeonStartNavigationServiceInterface;
+use App\Service\DungeonTransport\DungeonTransportNavigationServiceInterface;
 use App\Service\KillZonePath\KillZonePathServiceInterface;
 use App\Service\LiveSession\LiveSessionStateServiceInterface;
 use App\Service\Season\SeasonAffixGroupServiceInterface;
@@ -27,14 +28,15 @@ use App\Service\Season\SeasonServiceInterface;
 readonly class MapContextService implements MapContextServiceInterface
 {
     public function __construct(
-        private CacheServiceInterface                  $cacheService,
-        private CoordinatesServiceInterface            $coordinatesService,
-        private DungeonRepositoryInterface             $dungeonRepository,
-        private DungeonStartNavigationServiceInterface $dungeonStartNavigationService,
-        private KillZonePathServiceInterface           $killZonePathService,
-        private LiveSessionStateServiceInterface       $liveSessionStateService,
-        private SeasonServiceInterface                 $seasonService,
-        private SeasonAffixGroupServiceInterface       $seasonAffixGroupService,
+        private CacheServiceInterface                      $cacheService,
+        private CoordinatesServiceInterface                $coordinatesService,
+        private DungeonRepositoryInterface                 $dungeonRepository,
+        private DungeonStartNavigationServiceInterface     $dungeonStartNavigationService,
+        private DungeonTransportNavigationServiceInterface $dungeonTransportNavigationService,
+        private KillZonePathServiceInterface               $killZonePathService,
+        private LiveSessionStateServiceInterface           $liveSessionStateService,
+        private SeasonServiceInterface                     $seasonService,
+        private SeasonAffixGroupServiceInterface           $seasonAffixGroupService,
     ) {
     }
 
@@ -113,6 +115,7 @@ readonly class MapContextService implements MapContextServiceInterface
             $this->seasonService,
             $this->seasonAffixGroupService,
             $this->dungeonStartNavigationService,
+            $this->dungeonTransportNavigationService,
             $dungeon,
             $mappingVersion,
             $mapFacadeStyle,
@@ -123,7 +126,8 @@ readonly class MapContextService implements MapContextServiceInterface
         Dungeon        $dungeon,
         MappingVersion $mappingVersion,
         string         $mapFacadeStyle,
-        ?GameVersion   $dungeonStartNavigationGameVersion = null,
+        ?GameVersion   $navigationGameVersion = null,
+        ?int           $focusedDungeonTransportId = null,
     ): MapContextDungeonExplore {
         return new MapContextDungeonExplore(
             $this->cacheService,
@@ -131,10 +135,12 @@ readonly class MapContextService implements MapContextServiceInterface
             $this->seasonService,
             $this->seasonAffixGroupService,
             $this->dungeonStartNavigationService,
+            $this->dungeonTransportNavigationService,
             $dungeon,
             $mappingVersion,
             $mapFacadeStyle,
-            $dungeonStartNavigationGameVersion,
+            $navigationGameVersion,
+            $focusedDungeonTransportId,
         );
     }
 

@@ -5,6 +5,7 @@ namespace Tests\Feature\App\Logic\MapContext;
 use App\Models\Dungeon;
 use App\Models\DungeonKey;
 use App\Models\DungeonStart;
+use App\Models\DungeonTransport;
 use App\Models\GameServerRegion;
 use App\Models\GameVersion\GameVersion;
 use App\Models\User;
@@ -177,6 +178,85 @@ final class MapContextDungeonExploreTest extends PublicTestCase
 
         // Assert
         $this->assertSame([], $dungeonStartNavigation);
+    }
+
+    #[Test]
+    public function toArray_givenNavigationGameVersion_returnsDungeonTransportNavigation(): void
+    {
+        // Arrange
+        $gameVersion                                                = GameVersion::query()->where('key', GameVersion::GAME_VERSION_CLASSIC_ERA)->firstOrFail();
+        [$continent, $target, $navigableTransport, $inertTransport] = $this->createContinentWithTransports($gameVersion);
+
+        // Act
+        $dungeonTransportNavigation = app(MapContextServiceInterface::class)
+            ->createMapContextDungeonExplore(
+                $continent,
+                $continent->mappingVersions()->firstOrFail(),
+                User::MAP_FACADE_STYLE_SPLIT_FLOORS,
+                $gameVersion,
+            )
+            ->toArray()['dungeonTransportNavigation'];
+
+        // Assert
+        $this->assertSame([
+            $navigableTransport->id => [
+                'dungeonName' => $target->name,
+                'url'         => route('dungeon.explore.gameversion.transport.navigate', [
+                    'gameVersion'      => $gameVersion,
+                    'dungeonTransport' => $navigableTransport,
+                ]),
+            ],
+        ], $dungeonTransportNavigation);
+        $this->assertArrayNotHasKey($inertTransport->id, $dungeonTransportNavigation);
+    }
+
+    #[Test]
+    public function toArray_givenNoNavigationGameVersion_returnsNoDungeonTransportNavigation(): void
+    {
+        // Arrange
+        $gameVersion = GameVersion::query()->where('key', GameVersion::GAME_VERSION_CLASSIC_ERA)->firstOrFail();
+        [$continent] = $this->createContinentWithTransports($gameVersion);
+
+        // Act
+        $dungeonTransportNavigation = app(MapContextServiceInterface::class)
+            ->createMapContextDungeonExplore(
+                $continent,
+                $continent->mappingVersions()->firstOrFail(),
+                User::MAP_FACADE_STYLE_SPLIT_FLOORS,
+            )
+            ->toArray()['dungeonTransportNavigation'];
+
+        // Assert
+        $this->assertSame([], $dungeonTransportNavigation);
+    }
+
+    /**
+     * A continent with one transport leading to a dungeon and one leading nowhere; all deleted with the test's dungeons.
+     *
+     * @return array{Dungeon, Dungeon, DungeonTransport, DungeonTransport}
+     */
+    private function createContinentWithTransports(GameVersion $gameVersion): array
+    {
+        $continent = $this->createDungeon(['active' => true], mappingVersionAttributes: ['game_version_id' => $gameVersion->id]);
+        $target    = $this->createDungeon(['active' => true], mappingVersionAttributes: ['game_version_id' => $gameVersion->id]);
+
+        $mappingVersionId = $continent->mappingVersions()->firstOrFail()->id;
+        $floorId          = $continent->floors()->firstOrFail()->id;
+
+        $navigableTransport = DungeonTransport::factory()->create([
+            'mapping_version_id' => $mappingVersionId,
+            'floor_id'           => $floorId,
+            'target_dungeon_id'  => $target->id,
+            'link_key'           => 'boat-test',
+        ]);
+        $inertTransport = DungeonTransport::factory()->create([
+            'mapping_version_id' => $mappingVersionId,
+            'floor_id'           => $floorId,
+            'target_dungeon_id'  => null,
+            'link_key'           => null,
+        ]);
+
+        return [$continent, $target, $navigableTransport, $inertTransport];
     }
 
     /**

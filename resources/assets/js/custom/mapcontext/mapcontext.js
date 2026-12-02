@@ -423,6 +423,26 @@ class MapContext extends Signalable {
     }
 
     /**
+     * Where clicking the transport leads in another dungeon, or null when it leads nowhere (or this context does not
+     * navigate).
+     *
+     * @param dungeonTransportId {Number}
+     * @returns {{dungeonName: String, url: String}|null}
+     */
+    getDungeonTransportNavigation(dungeonTransportId) {
+        return this._options.dungeonTransportNavigation?.[dungeonTransportId] ?? null;
+    }
+
+    /**
+     * The transport the page was opened on, to centre the map on once the transports have loaded.
+     *
+     * @returns {Number|null}
+     */
+    getFocusedDungeonTransportId() {
+        return this._options.focusedDungeonTransportId ?? null;
+    }
+
+    /**
      *
      * @returns {[]}
      */
