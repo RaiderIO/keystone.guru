@@ -2,12 +2,18 @@
 
 namespace Tests\Feature\Controller\AdminTools;
 
+use App\Logic\MDT\Exception\MDTStringPasteDefectException;
+use App\Logic\MDT\IO\MDTPasteDefect;
 use App\Models\Dungeon;
+use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\MDTImport;
 use App\Models\Npc\NpcType;
 use App\Models\User;
+use App\Service\MDT\MDTExportStringServiceInterface;
+use App\Service\MDT\MDTImportStringServiceInterface;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Fixtures\MDTPasteFixtures;
 use Tests\Fixtures\Traits\CreatesNpc;
 use Tests\TestCases\PublicTestCase;
 
@@ -83,6 +89,56 @@ final class AdminToolsMdtControllerTest extends PublicTestCase
 
         // Assert
         $response->assertNotFound();
+    }
+
+    #[Test]
+    public function mdtviewsubmit_givenTruncatedMdt2String_returnsTheSameResponseAsAnUndecodableString(): void
+    {
+        // Arrange
+        $this->be(User::findOrFail(self::ADMIN_USER_ID));
+        $undecodableResponse = $this->post(route('admin.tools.mdt.string.submit'), [
+            'import_string' => MDTPasteFixtures::mdt2StringWithGarbagePayload(),
+        ]);
+
+        // Act
+        $response = $this->post(route('admin.tools.mdt.string.submit'), [
+            'import_string' => MDTPasteFixtures::truncatedMdt2String(1000),
+        ]);
+
+        // Assert
+        $undecodableResponse->assertOk();
+        $response->assertOk();
+        $this->assertSame($undecodableResponse->getContent(), $response->getContent());
+    }
+
+    #[Test]
+    public function mdtviewasstringsubmit_givenDecodeFindsAPasteDefect_returnsBadRequestWithTheGenericMessage(): void
+    {
+        // Arrange
+        config(['app.debug' => false]);
+        $this->be(User::findOrFail(self::ADMIN_USER_ID));
+        $dungeonRoute = DungeonRoute::factory()->create();
+
+        $mdtExportStringService = $this->createMock(MDTExportStringServiceInterface::class);
+        $mdtExportStringService->method('setDungeonRoute')->willReturnSelf();
+        $mdtExportStringService->method('getEncodedString')->willReturn(MDTPasteFixtures::truncatedMdt2String(1000));
+        $this->app->instance(MDTExportStringServiceInterface::class, $mdtExportStringService);
+
+        $mdtImportStringService = $this->createMock(MDTImportStringServiceInterface::class);
+        $mdtImportStringService->method('setEncodedString')->willReturnSelf();
+        $mdtImportStringService->method('getDecoded')->willThrowException(new MDTStringPasteDefectException(MDTPasteDefect::Truncated));
+        $this->app->instance(MDTImportStringServiceInterface::class, $mdtImportStringService);
+
+        try {
+            // Act
+            $response = $this->postJson(route('admin.tools.mdt.dungeonroute.viewasstring.submit'), ['public_key' => $dungeonRoute->public_key]);
+
+            // Assert
+            $response->assertBadRequest();
+            $response->assertJson(['message' => __('controller.admintools.error.invalid_mdt_string')]);
+        } finally {
+            $dungeonRoute->delete();
+        }
     }
 
     #[Test]

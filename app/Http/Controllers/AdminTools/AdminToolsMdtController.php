@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Logic\MDT\Data\MDTDungeon;
 use App\Logic\MDT\Exception\ImportWarning;
 use App\Logic\MDT\Exception\InvalidMDTStringException;
+use App\Logic\MDT\Exception\MDTStringPasteDefectException;
 use App\Models\Dungeon;
 use App\Models\GameVersion\GameVersion;
 use App\Models\Mapping\MappingVersion;
@@ -43,11 +44,15 @@ class AdminToolsMdtController extends Controller
         Request                         $request,
         MDTImportStringServiceInterface $mdtImportStringService,
     ): JsonResponse {
-        return response()->json(
-            $mdtImportStringService
+        try {
+            $decoded = $mdtImportStringService
                 ->setEncodedString($request->get('import_string'))
-                ->getDecoded(),
-        );
+                ->getDecoded();
+        } catch (MDTStringPasteDefectException) {
+            $decoded = null;
+        }
+
+        return response()->json($decoded);
     }
 
     public function mdtviewasdungeonroute(): View
