@@ -10,7 +10,7 @@ class PatreonCampaignDiagnostics
     /**
      * @param array<int, PatreonCampaignTierDiagnostics> $tiers
      * @param array<int, string>                         $knownBenefitTitles   Titles the campaign hands out that PatreonBenefit::ALL knows
-     * @param array<int, string>                         $unknownBenefitTitles Titles it hands out that PatreonBenefit::ALL does not - each one blocks every member entitled to it
+     * @param array<int, string>                         $unknownBenefitTitles Titles it hands out that PatreonBenefit::ALL does not - ignored, and revocations are held back for every member entitled to one
      */
     public function __construct(
         public readonly array $tiers,

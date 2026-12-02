@@ -325,6 +325,43 @@ final class PatreonDiagnosticsServiceReconciliationTest extends PublicTestCase
     }
 
     #[Test]
+    public function getBenefitReconciliation_givenExcessOnAMemberWithAnUnknownBenefitTitle_reportsTheRevocationsAsHeld(): void
+    {
+        // Arrange - holds both benefits on the cheaper tier, which now also carries a title the site does not
+        // know. The sync revokes nothing from such a member, so the excess will not correct itself
+        [$campaignBenefits, $campaignTiers] = $this->campaignWithAnUnknownBenefitOnTheCheaperTier();
+
+        $link = $this->createLinkedUser();
+        $this->grantBenefits($link, [PatreonBenefit::AD_FREE, PatreonBenefit::UNLISTED_ROUTES]);
+
+        // Act
+        $reconciliation = $this->reconcile([$this->member($link->email, ['2971576'])], false, $campaignBenefits, $campaignTiers);
+
+        // Assert
+        $holder = $this->findHolder($reconciliation, $link->id);
+        $this->assertNotNull($holder);
+        $this->assertSame(PatreonOverEntitlementReason::RevocationsHeldUnknownBenefits, $holder->reason);
+        $this->assertContains($holder, $reconciliation->blockedHolders);
+    }
+
+    #[Test]
+    public function getBenefitReconciliation_givenNoExcessOnAMemberWithAnUnknownBenefitTitle_leavesItOutOfTheReport(): void
+    {
+        // Arrange - an unknown title alone is not over-entitlement: the known benefits are still granted
+        [$campaignBenefits, $campaignTiers] = $this->campaignWithAnUnknownBenefitOnTheCheaperTier();
+
+        $link = $this->createLinkedUser();
+        $this->grantBenefits($link, [PatreonBenefit::AD_FREE]);
+
+        // Act
+        $reconciliation = $this->reconcile([$this->member($link->email, ['2971576'])], false, $campaignBenefits, $campaignTiers);
+
+        // Assert
+        $this->assertNotNull($reconciliation);
+        $this->assertNull($this->findHolder($reconciliation, $link->id));
+    }
+
+    #[Test]
     public function getBenefitReconciliation_givenALinkHoldingNoBenefits_leavesItOutOfTheReport(): void
     {
         // Arrange - a linked account that never received anything cannot be over-entitled
@@ -355,9 +392,15 @@ final class PatreonDiagnosticsServiceReconciliationTest extends PublicTestCase
 
     /**
      * @param array<int, array<string, mixed>> $members
+     * @param array<int, array<string, mixed>> $campaignBenefits
+     * @param array<int, array<string, mixed>> $campaignTiers
      */
-    private function reconcile(array $members, bool $truncated = false): ?PatreonBenefitReconciliation
-    {
+    private function reconcile(
+        array $members,
+        bool  $truncated = false,
+        array $campaignBenefits = self::CAMPAIGN_BENEFITS,
+        array $campaignTiers = self::CAMPAIGN_TIERS,
+    ): ?PatreonBenefitReconciliation {
         // Only the loaders are replaced - planPaidBenefitsForMember() below is the real one, so the
         // report's member matching cannot drift away from what the hourly sync actually does
         $patreonService = $this->getMockBuilderPublic(PatreonService::class)
@@ -370,8 +413,8 @@ final class PatreonDiagnosticsServiceReconciliationTest extends PublicTestCase
             ->onlyMethods(['loadCampaignBenefits', 'loadCampaignTiers', 'loadCampaignMembers'])
             ->getMock();
 
-        $patreonService->method('loadCampaignBenefits')->willReturn(self::CAMPAIGN_BENEFITS);
-        $patreonService->method('loadCampaignTiers')->willReturn(self::CAMPAIGN_TIERS);
+        $patreonService->method('loadCampaignBenefits')->willReturn($campaignBenefits);
+        $patreonService->method('loadCampaignTiers')->willReturn($campaignTiers);
         $patreonService->method('loadCampaignMembers')->willReturn(
             new PatreonCampaignMembers($members, 1, count($members), $truncated),
         );
@@ -467,5 +510,19 @@ final class PatreonDiagnosticsServiceReconciliationTest extends PublicTestCase
                 'patreon_benefit_id'   => PatreonBenefit::ALL[$benefit],
             ]);
         }
+    }
+
+    /**
+     * @return array{0: array<int, array<string, mixed>>, 1: array<int, array<string, mixed>>}
+     */
+    private function campaignWithAnUnknownBenefitOnTheCheaperTier(): array
+    {
+        $campaignBenefits   = self::CAMPAIGN_BENEFITS;
+        $campaignBenefits[] = ['id' => '111', 'type' => 'benefit', 'attributes' => ['title' => 'brand-new-benefit']];
+
+        $campaignTiers                                           = self::CAMPAIGN_TIERS;
+        $campaignTiers[1]['relationships']['benefits']['data'][] = ['id' => '111', 'type' => 'benefit'];
+
+        return [$campaignBenefits, $campaignTiers];
     }
 }

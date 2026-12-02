@@ -122,10 +122,12 @@ final class PatreonServicePlanTest extends PublicTestCase
     }
 
     #[Test]
-    public function planPaidBenefitsForMember_givenABenefitTitleMissingFromPatreonBenefitAll_returnsUnknownBenefits(): void
+    public function planPaidBenefitsForMember_givenABenefitTitleMissingFromPatreonBenefitAll_addsTheKnownOnesAndRevokesNothing(): void
     {
-        // Arrange - a renamed or newly added benefit on patreon.com (#3748)
+        // Arrange - a renamed or newly added benefit on patreon.com. The account holds animated polylines, which
+        // the tier does not grant: without the unknown title that would be revoked
         $this->createLinkedUser();
+        $this->grantBenefit(PatreonBenefit::ANIMATED_POLYLINES);
 
         $campaignBenefits   = self::CAMPAIGN_BENEFITS;
         $campaignBenefits[] = ['id' => '111', 'type' => 'benefit', 'attributes' => ['title' => 'brand-new-benefit']];
@@ -139,7 +141,27 @@ final class PatreonServicePlanTest extends PublicTestCase
         // Assert
         $this->assertSame(ApplyPaidBenefitsForMemberResult::UnknownBenefits, $plan->result);
         $this->assertSame(['brand-new-benefit'], $plan->unknownBenefits);
+        $this->assertEqualsCanonicalizing(
+            [PatreonBenefit::AD_FREE, PatreonBenefit::UNLISTED_ROUTES],
+            $plan->benefitsToAdd,
+        );
         $this->assertSame([], $plan->benefitsToRevoke);
+    }
+
+    #[Test]
+    public function planPaidBenefitsForMember_givenOnlyKnownBenefitTitles_revokesWhatTheTiersNoLongerGrant(): void
+    {
+        // Arrange
+        $this->createLinkedUser();
+        $this->grantBenefit(PatreonBenefit::ANIMATED_POLYLINES);
+
+        // Act
+        $plan = $this->plan($this->member(['2971575']));
+
+        // Assert
+        $this->assertSame(ApplyPaidBenefitsForMemberResult::Applied, $plan->result);
+        $this->assertSame([], $plan->unknownBenefits);
+        $this->assertSame([PatreonBenefit::ANIMATED_POLYLINES], $plan->benefitsToRevoke);
     }
 
     #[Test]

@@ -3,9 +3,17 @@
 namespace Tests\Feature\Console\Commands\Scheduler\Patreon;
 
 use App\Console\Commands\Scheduler\Patreon\RefreshMembershipStatus;
+use App\Models\Patreon\PatreonBenefit;
 use App\Models\Patreon\PatreonSyncRun;
+use App\Models\Patreon\PatreonUserBenefit;
+use App\Models\Patreon\PatreonUserLink;
+use App\Models\User;
+use App\Repositories\Interfaces\Patreon\PatreonManualGrantRepositoryInterface;
 use App\Service\Patreon\Dtos\ApplyPaidBenefitsForMemberResult;
 use App\Service\Patreon\Dtos\PatreonCampaignMembers;
+use App\Service\Patreon\Logging\PatreonServiceLoggingInterface;
+use App\Service\Patreon\PatreonApiServiceInterface;
+use App\Service\Patreon\PatreonService;
 use App\Service\Patreon\PatreonServiceInterface;
 use Illuminate\Console\Command;
 use Illuminate\Contracts\Debug\ExceptionHandler;
@@ -22,6 +30,9 @@ final class RefreshMembershipStatusTest extends PublicTestCase
 {
     private int $lastPatreonSyncRunIdBeforeTheTest;
 
+    /** @var array<int, PatreonUserLink> */
+    private array $createdLinks = [];
+
     #[\Override]
     protected function setUp(): void
     {
@@ -36,6 +47,12 @@ final class RefreshMembershipStatusTest extends PublicTestCase
         try {
             // Every run of the command under test writes one of these
             PatreonSyncRun::query()->where('id', '>', $this->lastPatreonSyncRunIdBeforeTheTest)->delete();
+
+            foreach ($this->createdLinks as $patreonUserLink) {
+                PatreonUserBenefit::query()->where('patreon_user_link_id', $patreonUserLink->id)->delete();
+                $patreonUserLink->delete();
+                User::query()->whereKey($patreonUserLink->user_id)->delete();
+            }
         } finally {
             parent::tearDown();
         }
@@ -128,9 +145,9 @@ final class RefreshMembershipStatusTest extends PublicTestCase
     }
 
     #[Test]
-    public function handle_givenAMemberWithUnknownBenefits_returnsFailureInsteadOfCountingItAsUpdated(): void
+    public function handle_givenAMemberWithUnknownBenefits_countsItAsUpdatedAndReturnsSuccess(): void
     {
-        // Arrange
+        // Arrange - a perk added on patreon.com before the site knows it must not turn the hourly sync red
         $members = [
             ['id' => 'member-1', 'type' => 'member'],
             ['id' => 'member-2', 'type' => 'member'],
@@ -148,9 +165,71 @@ final class RefreshMembershipStatusTest extends PublicTestCase
 
         // Act & Assert
         $this->artisan(RefreshMembershipStatus::class)
-            ->expectsOutputToContain('Updated memberships of 1 users')
-            ->expectsOutputToContain('member-2')
-            ->assertExitCode(Command::FAILURE);
+            ->expectsOutputToContain('Updated memberships of 2 users')
+            ->assertExitCode(Command::SUCCESS);
+
+        /** @var PatreonSyncRun $syncRun */
+        $syncRun = PatreonSyncRun::query()->latest('id')->firstOrFail();
+        $this->assertSame(1, $syncRun->members_unknown_benefits);
+        $this->assertSame(0, $syncRun->members_failed);
+    }
+
+    #[Test]
+    public function handle_givenACampaignTierCarryingAnUnknownBenefitTitle_syncsEveryMember(): void
+    {
+        // Arrange - only the campaign loaders are replaced, so every member goes through the real sync
+        $campaignBenefits = [
+            ['id' => '10', 'type' => 'benefit', 'attributes' => ['title' => PatreonBenefit::AD_FREE]],
+            ['id' => '11', 'type' => 'benefit', 'attributes' => ['title' => 'a-perk-the-site-does-not-know-yet']],
+        ];
+        $campaignTiers = [
+            ['id' => '1', 'type' => 'tier', 'relationships' => ['benefits' => ['data' => [['id' => '10']]]]],
+            ['id' => '2', 'type' => 'tier', 'relationships' => ['benefits' => ['data' => [['id' => '10'], ['id' => '11']]]]],
+        ];
+
+        $downgradedLink          = $this->createLinkedUser();
+        $unknownBenefitLink      = $this->createLinkedUser();
+        $afterUnknownBenefitLink = $this->createLinkedUser();
+        PatreonUserBenefit::create([
+            'patreon_user_link_id' => $downgradedLink->id,
+            'patreon_benefit_id'   => PatreonBenefit::ALL[PatreonBenefit::ANIMATED_POLYLINES],
+        ]);
+
+        $members = [
+            $this->campaignMember($downgradedLink->email, '1'),
+            $this->campaignMember($unknownBenefitLink->email, '2'),
+            $this->campaignMember($afterUnknownBenefitLink->email, '1'),
+        ];
+
+        $patreonService = $this->getMockBuilderPublic(PatreonService::class)
+            ->setConstructorArgs([
+                $this->createMockPublic(PatreonApiServiceInterface::class),
+                app(PatreonManualGrantRepositoryInterface::class),
+                $this->createMockPublic(PatreonServiceLoggingInterface::class),
+            ])
+            ->onlyMethods(['loadCampaignBenefits', 'loadCampaignTiers', 'loadCampaignMembers'])
+            ->getMock();
+        $patreonService->method('loadCampaignBenefits')->willReturn($campaignBenefits);
+        $patreonService->method('loadCampaignTiers')->willReturn($campaignTiers);
+        $patreonService->method('loadCampaignMembers')->willReturn(new PatreonCampaignMembers($members, 1, count($members), truncated: false));
+        $this->app->instance(PatreonServiceInterface::class, $patreonService);
+
+        // Act
+        $this->artisan(RefreshMembershipStatus::class)->assertExitCode(Command::SUCCESS);
+
+        // Assert
+        foreach ([$downgradedLink, $unknownBenefitLink, $afterUnknownBenefitLink] as $patreonUserLink) {
+            $this->assertSame(
+                [PatreonBenefit::ALL[PatreonBenefit::AD_FREE]],
+                PatreonUserBenefit::query()->where('patreon_user_link_id', $patreonUserLink->id)->pluck('patreon_benefit_id')->all(),
+            );
+        }
+
+        /** @var PatreonSyncRun $syncRun */
+        $syncRun = PatreonSyncRun::query()->latest('id')->firstOrFail();
+        $this->assertSame(2, $syncRun->members_applied);
+        $this->assertSame(1, $syncRun->members_unknown_benefits);
+        $this->assertSame(0, $syncRun->members_failed);
     }
 
     #[Test]
@@ -343,10 +422,10 @@ final class RefreshMembershipStatusTest extends PublicTestCase
         $syncRun = PatreonSyncRun::query()->latest('id')->firstOrFail();
         $this->assertSame(1, $syncRun->members_applied);
         $this->assertSame(1, $syncRun->members_unknown_benefits);
-        $this->assertSame(2, $syncRun->members_failed);
+        $this->assertSame(1, $syncRun->members_failed);
         $this->assertFalse($syncRun->successful);
         $this->assertNotNull($syncRun->finished_at);
-        $this->assertSame('Unable to update the memberships of 2 member(s): member-2, member-3', $syncRun->failure_reason);
+        $this->assertSame('Unable to update the memberships of 1 member(s): member-3', $syncRun->failure_reason);
     }
 
     #[Test]
@@ -400,5 +479,29 @@ final class RefreshMembershipStatusTest extends PublicTestCase
         $this->assertFalse($syncRun->successful);
         $this->assertNotNull($syncRun->finished_at);
         $this->assertSame('The run was interrupted by an unexpected error', $syncRun->failure_reason);
+    }
+
+    private function createLinkedUser(): PatreonUserLink
+    {
+        $user            = User::factory()->create();
+        $patreonUserLink = PatreonUserLink::factory()->create(['user_id' => $user->id]);
+        $user->update(['patreon_user_link_id' => $patreonUserLink->id]);
+
+        $this->createdLinks[] = $patreonUserLink;
+
+        return $patreonUserLink;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function campaignMember(string $email, string $entitledTierId): array
+    {
+        return [
+            'id'            => sprintf('member-%s', $email),
+            'type'          => 'member',
+            'attributes'    => ['email' => $email],
+            'relationships' => ['currently_entitled_tiers' => ['data' => [['id' => $entitledTierId, 'type' => 'tier']]]],
+        ];
     }
 }

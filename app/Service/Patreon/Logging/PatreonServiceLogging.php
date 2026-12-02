@@ -143,11 +143,14 @@ class PatreonServiceLogging extends StructuredLogging implements PatreonServiceL
     }
 
     /**
+     * Below error on purpose: a perk added on patreon.com before the site knows it is expected, and error would
+     * page through Discord and Sentry for every member on every hourly sync.
+     *
      * @param array<int, string> $benefits
      */
     public function applyPaidBenefitsForMemberUnknownPatreonBenefits(array $benefits, string $email): void
     {
-        $this->error(__METHOD__, get_defined_vars());
+        $this->notice(__METHOD__, get_defined_vars());
     }
 
     /**

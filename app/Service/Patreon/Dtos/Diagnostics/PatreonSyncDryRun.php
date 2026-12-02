@@ -11,7 +11,7 @@ class PatreonSyncDryRun
      * @param array<string, int>                   $resultCounts           Keyed by ApplyPaidBenefitsForMemberResult case name
      * @param array<int, PatreonMemberDiagnostics> $membersLosingBenefits  Members a real sync would revoke something from
      * @param array<int, PatreonMemberDiagnostics> $membersGainingBenefits Members a real sync would grant something to
-     * @param array<int, PatreonMemberDiagnostics> $membersBlocked         Members skipped over unknown tiers or benefits
+     * @param array<int, PatreonMemberDiagnostics> $membersBlocked         Members skipped over unknown tiers
      */
     public function __construct(
         public readonly int   $pageCount,
