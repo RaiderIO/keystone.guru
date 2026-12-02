@@ -8,6 +8,8 @@
  * @var Collection<int, Collection<int, DungeonRoute>> $pinnedDungeonRouteCollectionDungeonRoutes Keyed by collection id.
  * @var Collection<int, int>            $pinnedDungeonRouteCollectionCoveredDungeonCounts   Keyed by collection id.
  * @var CreatorStats|null               $creatorStats Set whenever $creatorProfileActive is.
+ * @var bool                            $canFollowCreator
+ * @var bool                            $isFollowingCreator
  */
 
 use App\Models\DungeonRoute\DungeonRoute;
@@ -23,6 +25,8 @@ $pinnedDungeonRoutes  ??= collect();
 $pinnedDungeonRouteCollections ??= collect();
 $pinnedDungeonRouteCollectionDungeonRoutes        ??= collect();
 $pinnedDungeonRouteCollectionCoveredDungeonCounts ??= collect();
+$canFollowCreator     ??= false;
+$isFollowingCreator   ??= false;
 
 $title  = sprintf(__('view_profile.view.title'), $user->name);
 $header = sprintf(__('view_profile.view.header'), $user->name);
@@ -34,7 +38,8 @@ $header = sprintf(__('view_profile.view.header'), $user->name);
 
 @include('common.general.inline', ['path' => 'profile/view', 'options' => [
     'dependencies' => ['dungeonroute/table'],
-    'user' => $user
+    'user' => $user,
+    'followUrl' => $canFollowCreator ? route('ajax.profile.follow', ['user' => $user]) : null,
 ]])
 
 {{-- The creator hero carries the page's h1 --}}
@@ -79,6 +84,22 @@ $header = sprintf(__('view_profile.view.header'), $user->name);
                 @if($socialLinks->isNotEmpty())
                     <div class="col-12 col-sm-auto">
                         @include('creator.socials', ['user' => $user, 'socialLinks' => $socialLinks, 'class' => 'creator_hero_socials'])
+                    </div>
+                @endif
+
+                @if($canFollowCreator)
+                    <div class="col-12 col-sm-auto">
+                        <button type="button" id="creator_follow" class="btn btn-sm btn-primary"
+                                data-following="{{ $isFollowingCreator ? '1' : '0' }}">
+                            <span id="creator_not_following"
+                                  style="display: {{ $isFollowingCreator ? 'none' : 'inherit' }}">
+                                <i class="fas fa-user-plus"></i> {{ __('view_profile.view.follow') }}
+                            </span>
+                            <span id="creator_following"
+                                  style="display: {{ $isFollowingCreator ? 'inherit' : 'none' }}">
+                                <i class="fas fa-user-check"></i> {{ __('view_profile.view.following') }}
+                            </span>
+                        </button>
                     </div>
                 @endif
             </div>

@@ -165,6 +165,8 @@ return [
         'pinned_collections' => 'Pinned collections',
         'pinned_routes'      => 'Pinned routes',
         'all_routes'         => 'All routes',
+        'follow'             => 'Follow',
+        'following'          => 'Following',
         'social_link'        => 'Visit :platform',
         'social_username'    => ':platform: :username',
         'social_link_host'   => ':platform: :host',
