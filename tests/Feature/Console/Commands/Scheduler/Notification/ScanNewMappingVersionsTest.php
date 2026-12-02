@@ -4,6 +4,7 @@ namespace Tests\Feature\Console\Commands\Scheduler\Notification;
 
 use App\Models\Dungeon;
 use App\Models\DungeonRoute\DungeonRoute;
+use App\Models\Expansion;
 use App\Models\GameVersion\GameVersion;
 use App\Models\Mapping\MappingVersion;
 use App\Models\Notification\Enums\NotificationAudience;
@@ -14,9 +15,11 @@ use App\Models\Notification\NotificationScanState;
 use App\Models\Notification\UserNotification;
 use App\Models\User;
 use App\Service\Notification\MappingVersion\MappingVersionNotificationScanService;
+use App\Service\Notification\MappingVersion\MappingVersionNotificationScanServiceInterface;
 use App\Service\Notification\NotificationServiceInterface;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Artisan;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
@@ -114,6 +117,10 @@ final class ScanNewMappingVersionsTest extends PublicTestCase
             self::assertSame(NotificationAudience::Global, $newDungeonMessages->first()->audience);
             self::assertSame(GameVersion::getDefaultGameVersion()->id, $newDungeonMessages->first()->game_version_id);
             self::assertSame(['dungeon_ids' => [$dungeon->id]], $newDungeonMessages->first()->params);
+            self::assertSame(
+                sprintf('new_dungeon:%d:%s', GameVersion::getDefaultGameVersion()->id, md5((string)$dungeon->id)),
+                $newDungeonMessages->first()->dedupe_key,
+            );
             self::assertCount(0, $this->getNewMessages(NotificationType::MappingVersionUpgradable));
         } finally {
             $this->cleanUp();
@@ -421,6 +428,159 @@ final class ScanNewMappingVersionsTest extends PublicTestCase
      * Moves the watermark to the newest mapping version, optionally after giving the test a dungeon
      * whose first mapping version therefore counts as already announced.
      */
+    #[Test]
+    public function handle_givenMoreAuthorsThanOneChunk_notifiesEveryAuthorExactlyOnceInChunks(): void
+    {
+        try {
+            // Arrange
+            $dungeon = $this->createDungeon(['active' => true]);
+            $this->resetWatermark();
+
+            $ownerIds = [];
+            for ($i = 0; $i < 5; $i++) {
+                $owner      = $this->createUser();
+                $ownerIds[] = $owner->id;
+                $this->createRoute($dungeon, $owner);
+            }
+            sort($ownerIds);
+            $this->createNextMappingVersion($dungeon);
+
+            $chunkSizes = $this->recordNotifyUsersChunkSizes();
+            $this->app->bind(
+                MappingVersionNotificationScanServiceInterface::class,
+                static fn($app) => $app->make(MappingVersionNotificationScanService::class, ['upgradableAuthorChunkSize' => 2]),
+            );
+
+            // Act
+            $this->settleAndScan();
+
+            // Assert
+            $upgradableMessages = $this->getNewMessages(NotificationType::MappingVersionUpgradable);
+            self::assertSame([2, 2, 1], $chunkSizes->all());
+            self::assertCount(1, $upgradableMessages, 'Every chunk must deliver to the same message');
+            self::assertSame($ownerIds, $this->getRecipientIds($upgradableMessages->first()));
+        } finally {
+            $this->cleanUp();
+        }
+    }
+
+    #[Test]
+    public function handle_givenOneDungeonFails_stillNotifiesTheOtherDungeonAndKeepsTheWatermark(): void
+    {
+        try {
+            // Arrange
+            $failingDungeon = $this->createDungeon(['active' => true]);
+            $otherDungeon   = $this->createDungeon(['active' => true]);
+            $watermark      = $this->resetWatermark();
+
+            $failingOwner = $this->createUser();
+            $otherOwner   = $this->createUser();
+            $this->createRoute($failingDungeon, $failingOwner);
+            $this->createRoute($otherDungeon, $otherOwner);
+            $this->createNextMappingVersion($failingDungeon);
+            $this->createNextMappingVersion($otherDungeon);
+            $this->scan();
+            Carbon::setTestNow(Carbon::now()->addMinutes(15));
+
+            $this->recordNotifyUsersChunkSizes($failingOwner->id);
+
+            // Act
+            $this->scan(1);
+
+            // Assert
+            $upgradableMessages = $this->getNewMessages(NotificationType::MappingVersionUpgradable);
+            self::assertCount(1, $upgradableMessages, 'The dungeon after the failing one must still be notified');
+            self::assertSame([$otherOwner->id], $this->getRecipientIds($upgradableMessages->first()));
+            self::assertSame($watermark, $this->getScanState()->last_seen_id, 'A pass with a failed dungeon must not move the watermark');
+        } finally {
+            $this->cleanUp();
+        }
+    }
+
+    #[Test]
+    public function handle_givenNewDungeonInInactiveExpansion_announcesOnlyTheVisibleDungeon(): void
+    {
+        try {
+            // Arrange
+            $this->resetWatermark();
+            $this->createDungeon(['active' => true, 'expansion_id' => $this->getInactiveExpansionId()]);
+            $visibleDungeon = $this->createDungeon(['active' => true]);
+
+            // Act
+            $this->settleAndScan();
+
+            // Assert
+            $newDungeonMessages = $this->getNewMessages(NotificationType::NewDungeon);
+            self::assertCount(1, $newDungeonMessages);
+            self::assertSame(['dungeon_ids' => [$visibleDungeon->id]], $newDungeonMessages->first()->params);
+        } finally {
+            $this->cleanUp();
+        }
+    }
+
+    #[Test]
+    public function handle_givenMappingUpdateOfDungeonInInactiveExpansion_notifiesOnlyTheVisibleDungeonsOwners(): void
+    {
+        try {
+            // Arrange
+            $hiddenDungeon  = $this->createDungeon(['active' => true, 'expansion_id' => $this->getInactiveExpansionId()]);
+            $visibleDungeon = $this->createDungeon(['active' => true]);
+            $this->resetWatermark();
+
+            $hiddenOwner  = $this->createUser();
+            $visibleOwner = $this->createUser();
+            $this->createRoute($hiddenDungeon, $hiddenOwner);
+            $this->createRoute($visibleDungeon, $visibleOwner);
+            $this->createNextMappingVersion($hiddenDungeon);
+            $this->createNextMappingVersion($visibleDungeon);
+
+            // Act
+            $this->settleAndScan();
+
+            // Assert
+            $upgradableMessages = $this->getNewMessages(NotificationType::MappingVersionUpgradable);
+            self::assertCount(1, $upgradableMessages);
+            self::assertSame([$visibleOwner->id], $this->getRecipientIds($upgradableMessages->first()));
+        } finally {
+            $this->cleanUp();
+        }
+    }
+
+    private function getInactiveExpansionId(): int
+    {
+        return Expansion::query()->where('active', false)->firstOrFail()->id;
+    }
+
+    /**
+     * Wraps the notification service to record how many users each notifyUsers call was given.
+     *
+     * @param  int|null             $failingUserId A call naming this user throws instead of delivering.
+     * @return Collection<int, int>
+     */
+    private function recordNotifyUsersChunkSizes(?int $failingUserId = null): Collection
+    {
+        $chunkSizes = new Collection();
+
+        /** @var NotificationServiceInterface $notificationService */
+        $notificationService = $this->app->make(NotificationServiceInterface::class);
+
+        $recordingNotificationService = $this->createMock(NotificationServiceInterface::class);
+        $recordingNotificationService->method('notifyUsers')->willReturnCallback(
+            static function (array $userIds, mixed ...$arguments) use ($chunkSizes, $notificationService, $failingUserId): NotificationMessage {
+                if ($failingUserId !== null && in_array($failingUserId, $userIds, true)) {
+                    throw new RuntimeException('Delivery failed');
+                }
+
+                $chunkSizes->push(count($userIds));
+
+                return $notificationService->notifyUsers($userIds, ...$arguments);
+            },
+        );
+        $this->app->instance(NotificationServiceInterface::class, $recordingNotificationService);
+
+        return $chunkSizes;
+    }
+
     private function resetWatermark(bool $withExistingDungeon = false): int
     {
         if ($withExistingDungeon) {
