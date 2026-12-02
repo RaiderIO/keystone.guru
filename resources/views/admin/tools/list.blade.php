@@ -285,6 +285,10 @@
                         <a href="{{ route('admin.tools.bannedipaddresses.view') }}">{{ __('view_admin.tools.list.manage_banned_ip_addresses') }}</a>
                         <small class="text-muted d-block">{{ __('view_admin.tools.list.manage_banned_ip_addresses_description') }}</small>
                     </li>
+                    <li class="list-group-item">
+                        <a href="{{ route('admin.tools.translation.suggestions.view') }}">{{ __('view_admin.tools.list.translation_suggestions') }}</a>
+                        <small class="text-muted d-block">{{ __('view_admin.tools.list.translation_suggestions_description') }}</small>
+                    </li>
                 </ul>
             </div>
         </div>

@@ -29,6 +29,11 @@ interface RequestViewContextInterface
     public function getNumOpenUserReports(): int;
 
     /**
+     * The number of translation suggestions that were not pulled into the lang files yet.
+     */
+    public function getNumUnpulledTranslationSuggestions(): int;
+
+    /**
      * The number of notifications the current user has not read, or 0 for a guest. Rendered into
      * the navigation on every page, so this is memoized per request.
      */

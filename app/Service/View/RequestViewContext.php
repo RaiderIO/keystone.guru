@@ -10,9 +10,11 @@ use App\Models\Laratrust\Role;
 use App\Models\Patreon\PatreonBenefit;
 use App\Models\User;
 use App\Models\UserReport;
+use App\Repositories\Interfaces\Translation\TranslationSuggestionRepositoryInterface;
 use App\Service\Expansion\ExpansionServiceInterface;
 use App\Service\GameVersion\GameVersionServiceInterface;
 use App\Service\Notification\NotificationServiceInterface;
+use App\Service\Translation\TranslationCatalogServiceInterface;
 use Illuminate\Auth\Middleware\RedirectIfAuthenticated;
 use Illuminate\Routing\Route as RoutingRoute;
 use Illuminate\Support\Facades\Auth;
@@ -39,6 +41,8 @@ class RequestViewContext implements RequestViewContextInterface
 
     private ?int $numOpenUserReports = null;
 
+    private ?int $numUnpulledTranslationSuggestions = null;
+
     private ?int $numUnreadNotifications = null;
 
     private ?bool $isKillZonePathWalkGraphAvailable = null;
@@ -46,9 +50,11 @@ class RequestViewContext implements RequestViewContextInterface
     private ?bool $isKillZonePathWalked = null;
 
     public function __construct(
-        private readonly ExpansionServiceInterface    $expansionService,
-        private readonly GameVersionServiceInterface  $gameVersionService,
-        private readonly NotificationServiceInterface $notificationService,
+        private readonly ExpansionServiceInterface                $expansionService,
+        private readonly GameVersionServiceInterface              $gameVersionService,
+        private readonly NotificationServiceInterface             $notificationService,
+        private readonly TranslationCatalogServiceInterface       $translationCatalogService,
+        private readonly TranslationSuggestionRepositoryInterface $translationSuggestionRepository,
     ) {
     }
 
@@ -81,6 +87,14 @@ class RequestViewContext implements RequestViewContextInterface
     public function getNumOpenUserReports(): int
     {
         return $this->numOpenUserReports ??= UserReport::query()->where('status', 0)->count();
+    }
+
+    public function getNumUnpulledTranslationSuggestions(): int
+    {
+        return $this->numUnpulledTranslationSuggestions ??= $this->translationSuggestionRepository->countAfterId(
+            $this->translationCatalogService->getProject(),
+            $this->translationCatalogService->getLastPulledSuggestionId(),
+        );
     }
 
     public function getNumUnreadNotifications(): int

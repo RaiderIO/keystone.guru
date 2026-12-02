@@ -23,6 +23,7 @@ return [
             'notification_retracted'                 => 'Notification retracted successfully',
             'banned_ip_address_added'                => 'IP address banned successfully',
             'banned_ip_address_removed'              => 'Ban removed successfully',
+            'translation_suggestion_deleted'         => 'Translation suggestion deleted',
             'patreon_manual_grant_revoked'           => 'Revoked the manual Patreon grant of :user',
             'patreon_manual_grant_nothing_to_revoke' => ':user has no manually granted Patreon benefits to revoke',
             'message_banner_set_successfully'        => 'Message banner set successfully',

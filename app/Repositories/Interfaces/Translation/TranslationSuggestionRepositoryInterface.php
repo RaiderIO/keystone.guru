@@ -26,4 +26,18 @@ interface TranslationSuggestionRepositoryInterface extends BaseRepositoryInterfa
      * @return Collection<string, TranslationSuggestion> Keyed by translation key.
      */
     public function getLatestByUserForKeys(int $userId, string $project, string $locale, array $keys): Collection;
+
+    /**
+     * Every suggestion of a project, newest first, with its `user` loaded.
+     *
+     * @param  string|null                            $locale Null for every locale.
+     * @param  string|null                            $group  Null for every group, else e.g. view_common.
+     * @return Collection<int, TranslationSuggestion>
+     */
+    public function getNewestFirst(string $project, ?string $locale, ?string $group): Collection;
+
+    /**
+     * How many suggestions of a project have an id above `$afterId`.
+     */
+    public function countAfterId(string $project, int $afterId): int;
 }

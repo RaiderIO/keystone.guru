@@ -6,9 +6,11 @@ use App\Features\WalkGraphKillZonePaths;
 use App\Models\Expansion;
 use App\Models\GameVersion\GameVersion;
 use App\Models\User;
+use App\Repositories\Interfaces\Translation\TranslationSuggestionRepositoryInterface;
 use App\Service\Expansion\ExpansionServiceInterface;
 use App\Service\GameVersion\GameVersionServiceInterface;
 use App\Service\Notification\NotificationServiceInterface;
+use App\Service\Translation\TranslationCatalogServiceInterface;
 use App\Service\View\RequestViewContext;
 use Laravel\Pennant\Feature;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -37,6 +39,8 @@ final class RequestViewContextTest extends PublicTestCase
             $expansionService,
             $gameVersionService,
             $this->createMock(NotificationServiceInterface::class),
+            $this->createMock(TranslationCatalogServiceInterface::class),
+            $this->createMock(TranslationSuggestionRepositoryInterface::class),
         );
 
         // Act
@@ -65,6 +69,8 @@ final class RequestViewContextTest extends PublicTestCase
             $expansionService,
             $gameVersionService,
             $this->createMock(NotificationServiceInterface::class),
+            $this->createMock(TranslationCatalogServiceInterface::class),
+            $this->createMock(TranslationSuggestionRepositoryInterface::class),
         );
 
         // Act
@@ -202,6 +208,8 @@ final class RequestViewContextTest extends PublicTestCase
             $this->createMock(ExpansionServiceInterface::class),
             $this->createMock(GameVersionServiceInterface::class),
             $this->createMock(NotificationServiceInterface::class),
+            $this->createMock(TranslationCatalogServiceInterface::class),
+            $this->createMock(TranslationSuggestionRepositoryInterface::class),
         );
     }
 }

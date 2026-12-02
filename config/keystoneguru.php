@@ -386,6 +386,9 @@ return [
     'translations' => [
         'project' => 'keystone.guru',
 
+        /** Relative to the repository root. Holds the id of the last suggestion that was pulled into the lang files. */
+        'last_pulled_id_path' => 'lang/translation_suggestions_last_pulled_id',
+
         /** Game data and admin-only text: synced from the game client, or not worth a translator's time */
         'excluded_groups' => ['datatables', 'dungeons', 'npcs', 'spells', 'validation', 'view_admin'],
 

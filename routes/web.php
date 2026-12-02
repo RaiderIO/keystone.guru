@@ -36,6 +36,7 @@ use App\Http\Controllers\AdminTools\AdminToolsPatreonGrantsController;
 use App\Http\Controllers\AdminTools\AdminToolsSpellsController;
 use App\Http\Controllers\AdminTools\AdminToolsTelemetryController;
 use App\Http\Controllers\AdminTools\AdminToolsThumbnailsController;
+use App\Http\Controllers\AdminTools\AdminToolsTranslationSuggestionController;
 use App\Http\Controllers\AdminTools\AdminToolsWagoGgController;
 use App\Http\Controllers\AdminToolsController;
 use App\Http\Controllers\AffixController;
@@ -677,6 +678,9 @@ Route::middleware(['viewcachebuster', 'language', 'debugbarmessagelogger', 'read
                 Route::get('bannedipaddresses', [AdminToolsBannedIpAddressController::class, 'index'])->name('admin.tools.bannedipaddresses.view');
                 Route::post('bannedipaddresses', [AdminToolsBannedIpAddressController::class, 'store'])->name('admin.tools.bannedipaddresses.store');
                 Route::delete('bannedipaddresses/{bannedIpAddress}', [AdminToolsBannedIpAddressController::class, 'destroy'])->name('admin.tools.bannedipaddresses.destroy');
+
+                Route::get('translation/suggestions', [AdminToolsTranslationSuggestionController::class, 'index'])->name('admin.tools.translation.suggestions.view');
+                Route::delete('translation/suggestions/{translationSuggestion}', [AdminToolsTranslationSuggestionController::class, 'destroy'])->name('admin.tools.translation.suggestions.destroy');
             });
         });
     });

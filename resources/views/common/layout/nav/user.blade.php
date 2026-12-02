@@ -101,6 +101,12 @@ $user = Auth::user();
                         <span class="badge text-bg-warning rounded-pill">{{ $numUserReports }}</span>
                     @endif
                 </a>
+                <a class="dropdown-item"
+                   href="{{ route('admin.tools.translation.suggestions.view') }}">{{__('view_common.layout.nav.user.view_translation_suggestions') }}
+                    @if($numUnpulledTranslationSuggestions > 0)
+                        <span class="badge text-bg-warning rounded-pill">{{ $numUnpulledTranslationSuggestions }}</span>
+                    @endif
+                </a>
             @endif
             <div class="dropdown-divider"></div>
 

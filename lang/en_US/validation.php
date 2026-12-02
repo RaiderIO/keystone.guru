@@ -69,6 +69,11 @@ return [
         'translation_locale' => [
             'in' => 'This language is not open for translation.',
         ],
+        'translation_suggestion_filter' => [
+            'locale' => 'This language is not open for translation.',
+            'group'  => 'This group is not open for translation.',
+            'status' => 'This is not a status a translation suggestion can have.',
+        ],
         'translation_search' => [
             'max' => 'A search is at most :max characters.',
         ],

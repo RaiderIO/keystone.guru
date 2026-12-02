@@ -21,6 +21,13 @@ class TranslationCatalogService implements TranslationCatalogServiceInterface
         return config('keystoneguru.translations.project');
     }
 
+    public function getLastPulledSuggestionId(): int
+    {
+        $path = base_path(config('keystoneguru.translations.last_pulled_id_path'));
+
+        return File::exists($path) ? (int)trim(File::get($path)) : 0;
+    }
+
     /**
      * {@inheritDoc}
      */

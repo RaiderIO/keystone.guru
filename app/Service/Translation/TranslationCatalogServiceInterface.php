@@ -13,6 +13,11 @@ interface TranslationCatalogServiceInterface
     public function getProject(): string;
 
     /**
+     * The id of the newest suggestion the deployed lang files already contain; 0 when nothing was pulled yet.
+     */
+    public function getLastPulledSuggestionId(): int;
+
+    /**
      * @return Collection<string, string> Locale (de_DE) => its native name.
      */
     public function getLocales(): Collection;
