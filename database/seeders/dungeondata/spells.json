@@ -456948,8 +456948,8 @@
         "mechanic": null,
         "icon_name": "ability_warrior_bloodfrenzy",
         "name": "spells.1297970",
-        "description_template": "Drains blood from any bleeding enemies, inflicting $s2 Physical damage and healing King A'akul for ${$E1*100}% of that amount.",
-        "description_format": "Drains blood from any bleeding enemies, inflicting %1$s Physical damage and healing King A'akul for %% of that amount.",
+        "description_template": "Drains blood from any bleeding enemies, inflicting $s2 Physical damage and healing King A'akul for the same amount.",
+        "description_format": "Drains blood from any bleeding enemies, inflicting %1$s Physical damage and healing King A'akul for the same amount.",
         "description_values": [
             {
                 "kind": "value",

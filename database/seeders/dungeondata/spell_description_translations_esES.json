@@ -126175,7 +126175,7 @@
     {
         "spell_id": 1297970,
         "locale": "esES",
-        "description_format": "Absorbe la sangre de los enemigos con hemorragia, que reciben %1$s p. de da\u00f1o f\u00edsico, adem\u00e1s de sanar al rey A'akul %% p.",
+        "description_format": "Absorbe la sangre de los enemigos con hemorragia, que reciben %1$s p. de da\u00f1o f\u00edsico, adem\u00e1s de sanar al rey A'akul la misma cantidad.",
         "description_values": [
             {
                 "kind": "value",

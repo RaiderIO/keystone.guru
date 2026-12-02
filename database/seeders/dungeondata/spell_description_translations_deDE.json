@@ -126175,7 +126175,7 @@
     {
         "spell_id": 1297970,
         "locale": "deDE",
-        "description_format": "Entzieht blutenden Gegnern Blut, f\u00fcgt ihnen so %1$s k\u00f6rperlichen Schaden zu und heilt K\u00f6nig A'akul um %% dieses Werts.",
+        "description_format": "Entzieht blutenden Gegnern Blut, f\u00fcgt ihnen so %1$s k\u00f6rperlichen Schaden zu und heilt K\u00f6nig A'akul um die gleiche Menge.",
         "description_values": [
             {
                 "kind": "value",

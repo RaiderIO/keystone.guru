@@ -126203,7 +126203,7 @@
     {
         "spell_id": 1297970,
         "locale": "itIT",
-        "description_format": "Risucchia il sangue dei nemici sanguinanti, infliggendo %1$s danni fisici e rigenerando la salute di Re A'akul del %% di quel valore.",
+        "description_format": "Risucchia il sangue dei nemici sanguinanti, infliggendo %1$s danni fisici e rigenerando la salute di Re A'akul di quel valore.",
         "description_values": [
             {
                 "kind": "value",

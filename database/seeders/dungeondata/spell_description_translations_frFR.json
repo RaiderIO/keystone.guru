@@ -126020,7 +126020,7 @@
     {
         "spell_id": 1297970,
         "locale": "frFR",
-        "description_format": "Draine le sang des cibles adverses atteintes de saignement, leur infligeant %1$s\u00a0points de d\u00e9g\u00e2ts physiques et soignant le roi A\u2019akul de \u00a0%% de ce montant.",
+        "description_format": "Draine le sang des adversaires victimes de saignement, leur infligeant %1$s\u00a0points de d\u00e9g\u00e2ts physiques et soignant le roi A\u2019akul du m\u00eame montant.",
         "description_values": [
             {
                 "kind": "value",

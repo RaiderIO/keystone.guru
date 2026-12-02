@@ -126171,7 +126171,7 @@
     {
         "spell_id": 1297970,
         "locale": "esMX",
-        "description_format": "Absorbe el sangrado de cualquier enemigo que est\u00e9 sangrando, lo que inflige %1$s p. de da\u00f1o f\u00edsico y sana al rey A'akul un %% de esa cantidad.",
+        "description_format": "Absorbe la sangre de cualquier enemigo con hemorragia, lo que inflige %1$s p. de da\u00f1o f\u00edsico y sana al rey A'akul por la misma cantidad.",
         "description_values": [
             {
                 "kind": "value",
