@@ -29,6 +29,7 @@ use App\Repositories\Database\CombatLog\CombatLogSpellEventRepository;
 use App\Repositories\Database\CombatLog\CombatLogSpellPropertyObservationRepository;
 use App\Repositories\Database\CombatLog\CombatLogWalkGraphContributionRepository;
 use App\Repositories\Database\CombatLog\ParsedCombatLogRepository;
+use App\Repositories\Database\Creator\CreatorFollowRepository;
 use App\Repositories\Database\DungeonFloorSwitchMarkerRepository;
 use App\Repositories\Database\DungeonRepository;
 use App\Repositories\Database\DungeonRoute\DungeonRouteAffixGroupRepository;
@@ -176,6 +177,7 @@ use App\Repositories\Interfaces\CombatLog\CombatLogSpellEventRepositoryInterface
 use App\Repositories\Interfaces\CombatLog\CombatLogSpellPropertyObservationRepositoryInterface;
 use App\Repositories\Interfaces\CombatLog\CombatLogWalkGraphContributionRepositoryInterface;
 use App\Repositories\Interfaces\CombatLog\ParsedCombatLogRepositoryInterface;
+use App\Repositories\Interfaces\Creator\CreatorFollowRepositoryInterface;
 use App\Repositories\Interfaces\DungeonFloorSwitchMarkerRepositoryInterface;
 use App\Repositories\Interfaces\DungeonRepositoryInterface;
 use App\Repositories\Interfaces\DungeonRoute\DungeonRouteAffixGroupRepositoryInterface;
@@ -328,6 +330,9 @@ class RepositoryServiceProvider extends ServiceProvider
         $this->app->bind(CombatLogSpellPropertyObservationRepositoryInterface::class, CombatLogSpellPropertyObservationRepository::class);
         $this->app->bind(CombatLogWalkGraphContributionRepositoryInterface::class, CombatLogWalkGraphContributionRepository::class);
         $this->app->bind(ParsedCombatLogRepositoryInterface::class, ParsedCombatLogRepository::class);
+
+        // Creator
+        $this->app->bind(CreatorFollowRepositoryInterface::class, CreatorFollowRepository::class);
 
         // DungeonRoute
         $this->app->bind(DungeonRouteAffixGroupRepositoryInterface::class, DungeonRouteAffixGroupRepository::class);
