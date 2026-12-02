@@ -6,6 +6,8 @@ use App\Logic\MDT\Exception\CliWeakaurasParserNotFoundException;
 use App\Logic\MDT\Exception\LegacyMDTDecodeException;
 use App\Logic\MDT\Exception\MDT2DecodeException;
 use App\Logic\MDT\Exception\MDTStringPasteDefectException;
+use App\Logic\MDT\Exception\MDTStringPastedTwiceException;
+use App\Logic\MDT\Exception\MDTStringTruncatedException;
 use App\Logic\MDT\IO\MDTPasteDefect;
 use App\Logic\MDT\IO\MDTStringFormat;
 use App\Service\MDT\Logging\MDTBaseServiceLoggingInterface;
@@ -86,7 +88,10 @@ abstract class MDTBaseService
         } elseif (($pasteDefect = MDTPasteDefect::detect($string)) !== null) {
             $this->log->decodePasteDefectFailed($truncatedString, $throwable::class, $throwable->getMessage(), $pasteDefect->value);
 
-            throw new MDTStringPasteDefectException($pasteDefect);
+            throw match ($pasteDefect) {
+                MDTPasteDefect::Truncated   => new MDTStringTruncatedException(),
+                MDTPasteDefect::PastedTwice => new MDTStringPastedTwiceException(),
+            };
         } else {
             $this->log->decodeFailed($truncatedString, $throwable::class, $throwable->getMessage());
         }

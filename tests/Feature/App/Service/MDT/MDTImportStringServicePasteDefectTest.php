@@ -4,7 +4,8 @@ namespace Tests\Feature\App\Service\MDT;
 
 use App\Logic\MDT\Exception\MDT2DecodeException;
 use App\Logic\MDT\Exception\MDTStringPasteDefectException;
-use App\Logic\MDT\IO\MDTPasteDefect;
+use App\Logic\MDT\Exception\MDTStringPastedTwiceException;
+use App\Logic\MDT\Exception\MDTStringTruncatedException;
 use App\Service\MDT\Logging\MDTImportStringServiceLoggingInterface;
 use App\Service\MDT\MDTBaseService;
 use App\Service\MDT\MDTImportStringServiceInterface;
@@ -22,7 +23,7 @@ use Tests\Fixtures\MDTPasteFixtures;
 class MDTImportStringServicePasteDefectTest extends MDTImportStringServiceTestBase
 {
     #[Test]
-    public function getDecoded_givenTruncatedMdt2String_throwsTruncatedPasteDefectException(): void
+    public function getDecoded_givenTruncatedMdt2String_throwsTruncatedException(): void
     {
         // Arrange
         $logSpy  = $this->bindLogSpy();
@@ -33,13 +34,14 @@ class MDTImportStringServicePasteDefectTest extends MDTImportStringServiceTestBa
         $exception = $this->catchPasteDefectException(static fn() => $service->getDecoded());
 
         // Assert - the levels these events map onto are asserted by MDTBaseServiceLoggingTest
-        $this->assertSame(MDTPasteDefect::Truncated, $exception?->defect);
+        $this->assertInstanceOf(MDTStringTruncatedException::class, $exception);
+        $this->assertSame(__('exceptions.mdt.mdt_string_truncated'), $exception->getMessage());
         $logSpy->shouldHaveReceived('decodePasteDefectFailed')->with(Mockery::any(), MDT2DecodeException::class, Mockery::any(), 'truncated');
         $logSpy->shouldNotHaveReceived('decodeFailed');
     }
 
     #[Test]
-    public function getDecoded_givenMdt2StringPastedIntoItself_throwsPastedTwicePasteDefectException(): void
+    public function getDecoded_givenMdt2StringPastedIntoItself_throwsPastedTwiceException(): void
     {
         // Arrange
         $logSpy  = $this->bindLogSpy();
@@ -50,7 +52,8 @@ class MDTImportStringServicePasteDefectTest extends MDTImportStringServiceTestBa
         $exception = $this->catchPasteDefectException(static fn() => $service->getDecoded());
 
         // Assert
-        $this->assertSame(MDTPasteDefect::PastedTwice, $exception?->defect);
+        $this->assertInstanceOf(MDTStringPastedTwiceException::class, $exception);
+        $this->assertSame(__('exceptions.mdt.mdt_string_pasted_twice'), $exception->getMessage());
         $logSpy->shouldHaveReceived('decodePasteDefectFailed')->with(Mockery::any(), MDT2DecodeException::class, Mockery::any(), 'pasted_twice');
         $logSpy->shouldNotHaveReceived('decodeFailed');
     }

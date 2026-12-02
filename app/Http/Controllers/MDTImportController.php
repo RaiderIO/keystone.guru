@@ -9,7 +9,6 @@ use App\Logic\MDT\Exception\CliWeakaurasParserNotFoundException;
 use App\Logic\MDT\Exception\InvalidMDTStringException;
 use App\Logic\MDT\Exception\MDTStringParseException;
 use App\Logic\MDT\Exception\MDTStringPasteDefectException;
-use App\Logic\MDT\IO\MDTPasteDefect;
 use App\Logic\MDT\IO\MDTStringFormat;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Service\MDT\MDTImportStringServiceInterface;
@@ -47,7 +46,7 @@ class MDTImportController extends Controller
             return $mdtImportStringService->setEncodedString($string)
                 ->getDetails($warnings, $errors);
         } catch (MDTStringPasteDefectException $mdtStringPasteDefectException) {
-            return abort(StatusCode::BAD_REQUEST, $this->getPasteDefectMessage($mdtStringPasteDefectException->defect));
+            return abort(StatusCode::BAD_REQUEST, $mdtStringPasteDefectException->getMessage());
         } catch (MDTStringParseException) {
             return abort(StatusCode::BAD_REQUEST, __('controller.mdtimport.error.mdt_string_parsing_failed'));
         } catch (InvalidMDTStringException) {
@@ -106,7 +105,7 @@ class MDTImportController extends Controller
                     $dungeonRoute->save();
                 }
             } catch (MDTStringPasteDefectException $mdtStringPasteDefectException) {
-                return abort(StatusCode::BAD_REQUEST, $this->getPasteDefectMessage($mdtStringPasteDefectException->defect));
+                return abort(StatusCode::BAD_REQUEST, $mdtStringPasteDefectException->getMessage());
             } catch (MDTStringParseException) {
                 return abort(StatusCode::BAD_REQUEST, __('controller.mdtimport.error.mdt_string_parsing_failed'));
             } catch (InvalidMDTStringException) {
@@ -143,13 +142,5 @@ class MDTImportController extends Controller
         }
 
         return $result;
-    }
-
-    private function getPasteDefectMessage(MDTPasteDefect $mdtPasteDefect): string
-    {
-        return match ($mdtPasteDefect) {
-            MDTPasteDefect::Truncated   => __('controller.mdtimport.error.mdt_string_looks_truncated'),
-            MDTPasteDefect::PastedTwice => __('controller.mdtimport.error.mdt_string_looks_pasted_twice'),
-        };
     }
 }

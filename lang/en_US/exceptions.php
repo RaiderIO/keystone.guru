@@ -11,5 +11,9 @@ return [
         'forbidden'             => 'Forbidden',
         'too_many_requests'     => 'Too many requests',
     ],
+    'mdt' => [
+        'mdt_string_truncated'    => 'This MDT string looks cut off - only part of it was pasted. Copy the whole string from MDT again and paste it.',
+        'mdt_string_pasted_twice' => 'This MDT string looks like it was pasted twice. Clear the box and paste the string from MDT once.',
+    ],
 
 ];

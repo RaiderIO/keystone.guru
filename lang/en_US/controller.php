@@ -186,8 +186,6 @@ return [
         'unknown_dungeon' => 'Unknown dungeon',
         'error'           => [
             'mdt_string_parsing_failed'            => 'MDT string parsing failed. Did you really paste an MDT string?',
-            'mdt_string_looks_truncated'           => 'This MDT string looks cut off - only part of it was pasted. Copy the whole string from MDT again and paste it.',
-            'mdt_string_looks_pasted_twice'        => 'This MDT string looks like it was pasted twice. Clear the box and paste the string from MDT once.',
             'mdt_string_format_not_recognized'     => 'The MDT string format was not recognized.',
             'cli_weakauras_parser_not_found'       => 'cli_weakauras_parser not installed.',
             'invalid_mdt_string_exception'         => 'Invalid MDT string: %s',

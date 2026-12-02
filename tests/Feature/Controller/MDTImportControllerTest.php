@@ -79,8 +79,8 @@ final class MDTImportControllerTest extends PublicTestCase
     public static function details_givenMangledMdt2String_returnsMessageForThatDefect_Provider(): array
     {
         return [
-            'truncated'                => [MDTPasteFixtures::truncatedMdt2String(1000), 'controller.mdtimport.error.mdt_string_looks_truncated'],
-            'pasted into itself'       => [MDTPasteFixtures::mdt2StringPastedIntoItself(), 'controller.mdtimport.error.mdt_string_looks_pasted_twice'],
+            'truncated'                => [MDTPasteFixtures::truncatedMdt2String(1000), 'exceptions.mdt.mdt_string_truncated'],
+            'pasted into itself'       => [MDTPasteFixtures::mdt2StringPastedIntoItself(), 'exceptions.mdt.mdt_string_pasted_twice'],
             'garbage after the prefix' => [MDTPasteFixtures::mdt2StringWithGarbagePayload(), 'controller.mdtimport.error.mdt_string_parsing_failed'],
         ];
     }
@@ -118,13 +118,13 @@ final class MDTImportControllerTest extends PublicTestCase
         return [
             'truncated' => [
                 MDTPasteFixtures::truncatedMdt2String(1000),
-                'controller.mdtimport.error.mdt_string_looks_truncated',
-                'MDT string paste defect: truncated',
+                'exceptions.mdt.mdt_string_truncated',
+                'exceptions.mdt.mdt_string_truncated',
             ],
             'pasted into itself' => [
                 MDTPasteFixtures::mdt2StringPastedIntoItself(),
-                'controller.mdtimport.error.mdt_string_looks_pasted_twice',
-                'MDT string paste defect: pasted_twice',
+                'exceptions.mdt.mdt_string_pasted_twice',
+                'exceptions.mdt.mdt_string_pasted_twice',
             ],
             'garbage after the prefix' => [
                 MDTPasteFixtures::mdt2StringWithGarbagePayload(),

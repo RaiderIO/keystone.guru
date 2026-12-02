@@ -2,8 +2,7 @@
 
 namespace Tests\Feature\Controller\AdminTools;
 
-use App\Logic\MDT\Exception\MDTStringPasteDefectException;
-use App\Logic\MDT\IO\MDTPasteDefect;
+use App\Logic\MDT\Exception\MDTStringTruncatedException;
 use App\Models\Dungeon;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\MDTImport;
@@ -126,7 +125,7 @@ final class AdminToolsMdtControllerTest extends PublicTestCase
 
         $mdtImportStringService = $this->createMock(MDTImportStringServiceInterface::class);
         $mdtImportStringService->method('setEncodedString')->willReturnSelf();
-        $mdtImportStringService->method('getDecoded')->willThrowException(new MDTStringPasteDefectException(MDTPasteDefect::Truncated));
+        $mdtImportStringService->method('getDecoded')->willThrowException(new MDTStringTruncatedException());
         $this->app->instance(MDTImportStringServiceInterface::class, $mdtImportStringService);
 
         try {
