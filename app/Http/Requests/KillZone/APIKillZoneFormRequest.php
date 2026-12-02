@@ -73,15 +73,24 @@ class APIKillZoneFormRequest extends FormRequest
     }
 
     /**
-     * A location outside the map image belongs to no floor. One the kill zone already holds is let
-     * through all the same: the client echoes it back on every save, and refusing it would make
-     * that pull uneditable.
+     * A location outside the map image belongs to no floor. Judged on the location the save would
+     * leave behind - an update writes only the attributes it submits, so one that names a single
+     * coordinate pairs it with the floor and the other coordinate the kill zone already holds.
+     * A location the kill zone already holds is let through all the same: the client echoes it back
+     * on every save, and refusing it would make that pull uneditable.
      */
     private function isLocationOutsideMap(): bool
     {
-        $floorId = $this->input('floor_id');
-        $lat     = $this->input('lat');
-        $lng     = $this->input('lng');
+        if (!$this->hasAny(['floor_id', 'lat', 'lng'])) {
+            return false;
+        }
+
+        $killZone = $this->route('killZone');
+        $killZone = $killZone instanceof KillZone ? $killZone : null;
+
+        $floorId = $this->has('floor_id') ? $this->input('floor_id') : $killZone?->floor_id;
+        $lat     = $this->has('lat') ? $this->input('lat') : $killZone?->lat;
+        $lng     = $this->has('lng') ? $this->input('lng') : $killZone?->lng;
 
         if ($floorId === null || $lat === null || $lng === null) {
             return false;
@@ -97,8 +106,6 @@ class APIKillZoneFormRequest extends FormRequest
             return false;
         }
 
-        $killZone = $this->route('killZone');
-
-        return !($killZone instanceof KillZone) || !$killZone->isAtLocation((int)$floorId, $lat, $lng);
+        return $killZone === null || !$killZone->isAtLocation((int)$floorId, $lat, $lng);
     }
 }
