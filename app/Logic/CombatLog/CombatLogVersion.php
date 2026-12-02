@@ -21,6 +21,7 @@ class CombatLogVersion
     public const int RETAIL_12_0_7      = 22_012_000_007;
     public const int RETAIL_12_1_0      = 22_012_001_000;
     public const int RETAIL_12_1_5      = 22_012_001_005;
+    public const int RETAIL_12_1_7      = 22_012_001_007;
 
     public const array RETAIL_ALL = [
         self::RETAIL_10_1_0 => 2,
@@ -35,6 +36,7 @@ class CombatLogVersion
         self::RETAIL_12_0_7 => 15,
         self::RETAIL_12_1_0 => 16,
         self::RETAIL_12_1_5 => 17,
+        self::RETAIL_12_1_7 => 18,
     ];
 
     public const array ALL = [
@@ -55,6 +57,7 @@ class CombatLogVersion
         self::RETAIL_12_0_7      => 15,
         self::RETAIL_12_1_0      => 16,
         self::RETAIL_12_1_5      => 17,
+        self::RETAIL_12_1_7      => 18,
     ];
 
     public static function getLatestRetail(): int

@@ -63,6 +63,10 @@ final class CombatLogVersionTest extends PublicTestCase
                 '10/13/2026 20:07:54.148-3  COMBAT_LOG_VERSION,22,ADVANCED_LOG_ENABLED,1,BUILD_VERSION,12.1.5,PROJECT_ID,1',
                 CombatLogVersion::RETAIL_12_1_5,
             ],
+            'retail-12-1-7' => [
+                '12/2/2026 13:36:42.59012  COMBAT_LOG_VERSION,22,ADVANCED_LOG_ENABLED,1,BUILD_VERSION,12.1.7,PROJECT_ID,1',
+                CombatLogVersion::RETAIL_12_1_7,
+            ],
         ];
     }
 
