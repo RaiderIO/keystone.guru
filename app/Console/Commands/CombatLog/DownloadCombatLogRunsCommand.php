@@ -41,7 +41,9 @@ class DownloadCombatLogRunsCommand extends Command
         {--limit=20 : Maximum number of runs to search}
         {--offset=0 : Search pagination offset}
         {--output-dir=combatlogs : Directory below storage/app to download into}
-        {--run=* : Explicit run id(s), skips the search}';
+        {--run=* : Explicit run id(s), skips the search}
+        {--season= : Raider.IO season slug to query instead of the current season, e.g. season-mn-2-ptr or mn-2-ptr}
+        {--ptr : Query the PTR season of the upcoming season, or of the season given with --season}';
 
     /**
      * The console command description.
@@ -68,7 +70,8 @@ class DownloadCombatLogRunsCommand extends Command
         }
 
         try {
-            $runIds = $this->resolveRunIds($season);
+            $seasonSlug = $this->resolveSeasonSlugOption($season);
+            $runIds     = $this->resolveRunIds($season);
         } catch (RuntimeException $e) {
             $this->error($e->getMessage());
 
@@ -91,7 +94,7 @@ class DownloadCombatLogRunsCommand extends Command
         $totalBytes      = 0;
 
         foreach ($runIds as $runId) {
-            $segmentsResponse = $this->raiderIOApiService->getCombatLogSegmentsForRun($season, $runId);
+            $segmentsResponse = $this->raiderIOApiService->getCombatLogSegmentsForRun($season, $runId, $seasonSlug);
 
             if ($segmentsResponse === null || empty($segmentsResponse->segments)) {
                 $this->warn(sprintf('Run %d — no combat log segments available, skipping', $runId));

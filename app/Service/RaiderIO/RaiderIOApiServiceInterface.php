@@ -22,6 +22,8 @@ interface RaiderIOApiServiceInterface
 
     /**
      * Returns null if the API returns an invalid response.
+     *
+     * @param ?string $seasonSlug Raider.IO season slug to look the run up in instead of the season's own, e.g. `season-mn-2-ptr`.
      */
-    public function getCombatLogSegmentsForRun(Season $season, int $runId): ?CombatLogSegmentsResponse;
+    public function getCombatLogSegmentsForRun(Season $season, int $runId, ?string $seasonSlug = null): ?CombatLogSegmentsResponse;
 }

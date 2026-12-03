@@ -98,7 +98,7 @@ class RaiderIOKeystoneGuruApiService implements RaiderIOApiServiceInterface
         return new SearchAdvancedRunsResponse($runs, count($runs));
     }
 
-    public function getCombatLogSegmentsForRun(Season $season, int $runId): ?CombatLogSegmentsResponse
+    public function getCombatLogSegmentsForRun(Season $season, int $runId, ?string $seasonSlug = null): ?CombatLogSegmentsResponse
     {
         $zipFiles = $this->getS3ZipFiles();
 

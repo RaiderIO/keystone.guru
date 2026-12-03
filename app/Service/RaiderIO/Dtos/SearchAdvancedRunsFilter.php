@@ -20,6 +20,7 @@ readonly class SearchAdvancedRunsFilter
      * @param int                                           $offset         Pagination offset.
      * @param ?Faction                                      $faction        Restrict to groups where every member is of this faction. Null means no faction filter.
      *                                                                      Note that cross faction groups carry no faction at all and are excluded by any faction filter.
+     * @param ?string                                       $seasonSlug     Raider.IO season slug to search instead of the season's own, e.g. `season-mn-2-ptr`.
      */
     public function __construct(
         public ?Dungeon   $dungeon,
@@ -32,6 +33,7 @@ readonly class SearchAdvancedRunsFilter
         public int        $limit,
         public int        $offset,
         public ?Faction   $faction = null,
+        public ?string    $seasonSlug = null,
     ) {
     }
 }

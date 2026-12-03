@@ -6,6 +6,7 @@ use App\Models\CharacterClass;
 use App\Models\CharacterClassSpecialization;
 use App\Models\Dungeon;
 use App\Models\DungeonKey;
+use App\Models\Expansion;
 use App\Models\Season;
 use App\Service\RaiderIO\Dtos\SearchAdvancedRun;
 use App\Service\RaiderIO\Dtos\SearchAdvancedRunsFilter;
@@ -14,6 +15,7 @@ use App\Service\RaiderIO\RaiderIOApiServiceInterface;
 use App\Service\Season\SeasonServiceInterface;
 use Mockery;
 use Mockery\Expectation;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
@@ -172,6 +174,75 @@ final class SearchCombatLogRunsCommandTest extends PublicTestCase
         // Assert
         $this->assertNotNull($capturedFilter);
         $this->assertSame($dungeon->id, $capturedFilter->dungeon?->id);
+    }
+
+    /**
+     * @param array<string, mixed> $options
+     */
+    #[Test]
+    #[DataProvider('seasonOptionsProvider')]
+    public function handle_givenSeasonOptions_passesTheResolvedSeasonSlugInFilter(array $options, ?string $expectedSeasonSlug): void
+    {
+        // Arrange
+        $this->season->index = 2;
+        $this->season->setRelation('expansion', Expansion::query()->where('key', Expansion::EXPANSION_MIDNIGHT)->firstOrFail());
+
+        $capturedFilters = [];
+
+        $raiderIOServiceMock = Mockery::mock(RaiderIOApiServiceInterface::class);
+        /** @var Expectation $expectation */
+        $expectation = $raiderIOServiceMock->shouldReceive('searchAdvancedRuns');
+        $expectation->once()
+            ->andReturnUsing(static function (SearchAdvancedRunsFilter $filter) use (&$capturedFilters): SearchAdvancedRunsResponse {
+                $capturedFilters[] = $filter;
+
+                return new SearchAdvancedRunsResponse([], 0);
+            });
+
+        /** @var RaiderIOApiServiceInterface $raiderIOService */
+        $raiderIOService = $raiderIOServiceMock;
+        app()->instance(RaiderIOApiServiceInterface::class, $raiderIOService);
+
+        // Act
+        $this->artisan('combatlog:searchruns', $options)
+            ->expectsOutputToContain(sprintf('season=%s ', $expectedSeasonSlug ?? 'season-mn-2'))
+            ->assertSuccessful();
+
+        // Assert
+        $this->assertCount(1, $capturedFilters);
+        $this->assertSame($expectedSeasonSlug, $capturedFilters[0]->seasonSlug);
+    }
+
+    /**
+     * @return array<string, array{0: array<string, mixed>, 1: ?string}>
+     */
+    public static function seasonOptionsProvider(): array
+    {
+        return [
+            'no season options'   => [[], null],
+            '--ptr'               => [['--ptr' => true], 'season-mn-3-ptr'],
+            '--season'            => [['--season' => 'mn-1'], 'season-mn-1'],
+            '--season with --ptr' => [['--season' => 'season-tww-3', '--ptr' => true], 'season-tww-3-ptr'],
+        ];
+    }
+
+    #[Test]
+    public function handle_givenInvalidSeasonOption_returnsFailureWithoutSearching(): void
+    {
+        // Arrange
+        $raiderIOServiceMock = Mockery::mock(RaiderIOApiServiceInterface::class);
+        /** @var Expectation $expectation */
+        $expectation = $raiderIOServiceMock->shouldReceive('searchAdvancedRuns');
+        $expectation->never();
+
+        /** @var RaiderIOApiServiceInterface $raiderIOService */
+        $raiderIOService = $raiderIOServiceMock;
+        app()->instance(RaiderIOApiServiceInterface::class, $raiderIOService);
+
+        // Act + Assert
+        $this->artisan('combatlog:searchruns', ['--season' => 'mn-2&type=characters'])
+            ->expectsOutputToContain('Invalid Raider.IO season slug')
+            ->assertFailed();
     }
 
     #[Test]

@@ -7,15 +7,17 @@ use App\Models\CharacterClassSpecialization;
 use App\Models\Dungeon;
 use App\Models\Season;
 use App\Service\RaiderIO\Dtos\SearchAdvancedRunsFilter;
+use App\Service\RaiderIO\RaiderIOSeasonSlug;
 use Illuminate\Console\Command;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
+use InvalidArgumentException;
 use RuntimeException;
 
 /**
  * Shared filter-resolution logic for `combatlog:searchruns` and `combatlog:downloadruns`: turns the
- * `--dungeon`/`--class`/`--spec`/`--min-level`/`--from-days`/`--limit`/`--offset` options both commands
+ * `--dungeon`/`--class`/`--spec`/`--min-level`/`--from-days`/`--limit`/`--offset`/`--season`/`--ptr` options both commands
  * declare into a {@see SearchAdvancedRunsFilter} ready to hand to `RaiderIOApiServiceInterface::searchAdvancedRuns()`.
  *
  * @mixin Command
@@ -37,7 +39,37 @@ trait ResolvesCombatLogSearchFilter
             mythicLevelMax:  null,
             limit:           (int)$this->option('limit'),
             offset:          (int)$this->option('offset'),
+            seasonSlug:      $this->resolveSeasonSlugOption($season),
         );
+    }
+
+    /**
+     * Resolves --season/--ptr to the Raider.IO season slug to query, or null for the given season's own.
+     * --ptr on its own means the PTR season of the season after the given one; with --season it means the
+     * PTR variant of that season.
+     *
+     * @throws RuntimeException When --season is not a valid Raider.IO season slug.
+     */
+    protected function resolveSeasonSlugOption(Season $season): ?string
+    {
+        $seasonOption = $this->option('season');
+        $ptr          = (bool)$this->option('ptr');
+
+        if ($seasonOption !== null && $seasonOption !== '') {
+            try {
+                return RaiderIOSeasonSlug::normalize((string)$seasonOption, $ptr);
+            } catch (InvalidArgumentException $e) {
+                throw new RuntimeException($e->getMessage(), 0, $e);
+            }
+        }
+
+        if (!$ptr) {
+            return null;
+        }
+
+        $season->loadMissing('expansion');
+
+        return RaiderIOSeasonSlug::forUpcomingPtrSeason($season);
     }
 
     /**

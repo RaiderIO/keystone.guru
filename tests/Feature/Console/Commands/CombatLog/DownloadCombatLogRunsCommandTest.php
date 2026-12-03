@@ -70,7 +70,7 @@ final class DownloadCombatLogRunsCommandTest extends PublicTestCase
         /** @var Expectation $expectation */
         $expectation = $raiderIOServiceMock->shouldReceive('getCombatLogSegmentsForRun');
         $expectation->once()
-            ->with($this->season, $runId)
+            ->with($this->season, $runId, null)
             ->andReturn(new CombatLogSegmentsResponse(sourceUserId: 1, segments: $segments));
 
         /** @var RaiderIOApiServiceInterface $raiderIOService */
@@ -102,6 +102,41 @@ final class DownloadCombatLogRunsCommandTest extends PublicTestCase
     }
 
     #[Test]
+    public function handle_givenExplicitRunWithSeasonOption_requestsTheSegmentsFromThatSeason(): void
+    {
+        // Arrange
+        $runId = 5010;
+
+        $segments = [
+            new CombatLogSegment(id: 1, type: 'part', downloadUrl: 'https://example.test/logs/part1.txt.gz?sig=abc'),
+        ];
+
+        $raiderIOServiceMock = Mockery::mock(RaiderIOApiServiceInterface::class);
+        /** @var Expectation $expectation */
+        $expectation = $raiderIOServiceMock->shouldReceive('getCombatLogSegmentsForRun');
+        $expectation->once()
+            ->with($this->season, $runId, 'season-mn-2-ptr')
+            ->andReturn(new CombatLogSegmentsResponse(sourceUserId: 1, segments: $segments));
+
+        /** @var RaiderIOApiServiceInterface $raiderIOService */
+        $raiderIOService = $raiderIOServiceMock;
+        app()->instance(RaiderIOApiServiceInterface::class, $raiderIOService);
+
+        $command = $this->stubbedDownloadCommand($raiderIOService);
+        app()->instance(DownloadCombatLogRunsCommand::class, $command);
+
+        // Act + Assert
+        $this->artisan('combatlog:downloadruns', [
+            '--run'        => [$runId],
+            '--season'     => 'mn-2',
+            '--ptr'        => true,
+            '--output-dir' => $this->outputDir,
+        ])
+            ->assertSuccessful()
+            ->expectsOutputToContain('runs_ok=1 runs_failed=0 files=1');
+    }
+
+    #[Test]
     public function handle_givenNullSegmentsResponse_warnsAndContinuesWithoutFailingTheCommand(): void
     {
         // Arrange
@@ -111,7 +146,7 @@ final class DownloadCombatLogRunsCommandTest extends PublicTestCase
         /** @var Expectation $expectation */
         $expectation = $raiderIOServiceMock->shouldReceive('getCombatLogSegmentsForRun');
         $expectation->once()
-            ->with($this->season, $runId)
+            ->with($this->season, $runId, null)
             ->andReturn(null);
 
         /** @var RaiderIOApiServiceInterface $raiderIOService */
@@ -201,7 +236,7 @@ final class DownloadCombatLogRunsCommandTest extends PublicTestCase
         /** @var Expectation $expectation */
         $expectation = $raiderIOServiceMock->shouldReceive('getCombatLogSegmentsForRun');
         $expectation->once()
-            ->with($this->season, $runId)
+            ->with($this->season, $runId, null)
             ->andReturn(new CombatLogSegmentsResponse(sourceUserId: 1, segments: $segments));
 
         /** @var RaiderIOApiServiceInterface $raiderIOService */

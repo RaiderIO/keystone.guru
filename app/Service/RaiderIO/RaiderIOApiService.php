@@ -29,10 +29,6 @@ class RaiderIOApiService implements RaiderIOApiServiceInterface
 
     private const string SEGMENTS_URL = 'https://raider.io/api/v1/live-tracking/mythic-plus/combatlog-segments';
 
-    private const array EXPANSION_SHORTNAME_OVERRIDE = [
-        'midnight' => 'mn',
-    ];
-
     use Curl;
 
     public function __construct(
@@ -51,10 +47,7 @@ class RaiderIOApiService implements RaiderIOApiServiceInterface
         if (!$isContinent && $heatmapDataFilter->getSeason() === null) {
             $mostRecentSeason = $this->seasonService->getMostRecentSeasonForDungeon($heatmapDataFilter->getDungeon());
             if ($mostRecentSeason !== null) {
-                $heatmapDataFilter->setSeason($this->buildSeasonString(
-                    $mostRecentSeason->expansion->key,
-                    $mostRecentSeason->index,
-                ));
+                $heatmapDataFilter->setSeason(RaiderIOSeasonSlug::forSeason($mostRecentSeason));
             }
         }
 
@@ -128,7 +121,7 @@ class RaiderIOApiService implements RaiderIOApiServiceInterface
         $params = array_filter([
             'type'         => 'mythic_plus_runs',
             'hasAutoRoute' => [0 => ['eq' => 1]],
-            'season'       => [0 => ['eq' => $this->buildSeasonString($filter->season->expansion->key, $filter->season->index)]],
+            'season'       => [0 => ['eq' => $filter->seasonSlug ?? RaiderIOSeasonSlug::forSeason($filter->season)]],
             'mythicLevel'  => [0 => $mythicLevel],
             'numChests'    => [
                 0 => ['eq' => 1],
@@ -202,12 +195,12 @@ class RaiderIOApiService implements RaiderIOApiServiceInterface
         }
     }
 
-    public function getCombatLogSegmentsForRun(Season $season, int $runId): ?CombatLogSegmentsResponse
+    public function getCombatLogSegmentsForRun(Season $season, int $runId, ?string $seasonSlug = null): ?CombatLogSegmentsResponse
     {
         $this->log->getCombatLogSegmentsForRunStart($runId);
 
         $url = sprintf('%s?%s', self::SEGMENTS_URL, http_build_query([
-            'season'          => $this->buildSeasonString($season->expansion->key, $season->index),
+            'season'          => $seasonSlug ?? RaiderIOSeasonSlug::forSeason($season),
             'keystone_run_id' => $runId,
             'access_key'      => config('keystoneguru.raiderio.api_key'),
         ]));
@@ -250,14 +243,5 @@ class RaiderIOApiService implements RaiderIOApiServiceInterface
         } finally {
             $this->log->getCombatLogSegmentsForRunEnd($runId);
         }
-    }
-
-    private function buildSeasonString(string $expansionShortname, int $seasonIndex): string
-    {
-        return sprintf(
-            'season-%s-%d',
-            self::EXPANSION_SHORTNAME_OVERRIDE[$expansionShortname] ?? $expansionShortname,
-            $seasonIndex,
-        );
     }
 }

@@ -94,6 +94,28 @@ final class RaiderIOApiServiceTest extends PublicTestCase
      * @throws Exception
      */
     #[Test]
+    public function getCombatLogSegmentsForRun_givenSeasonSlug_requestsThatSeasonInsteadOfTheSeasonsOwn(): void
+    {
+        // Arrange
+        $capturedUrl = null;
+        $service     = $this->makeService(function (string $url) use (&$capturedUrl): string {
+            $capturedUrl = $url;
+
+            return json_encode(['sourceUserId' => 1, 'segments' => []], JSON_THROW_ON_ERROR);
+        });
+
+        // Act
+        $service->getCombatLogSegmentsForRun($this->makeSeason(), self::RUN_ID, 'season-mn-2-ptr');
+
+        // Assert
+        parse_str((string)parse_url((string)$capturedUrl, PHP_URL_QUERY), $query);
+        $this->assertSame('season-mn-2-ptr', $query['season']);
+    }
+
+    /**
+     * @throws Exception
+     */
+    #[Test]
     public function getCombatLogSegmentsForRun_givenInvalidResponse_returnsNull(): void
     {
         // Arrange
@@ -304,6 +326,50 @@ final class RaiderIOApiServiceTest extends PublicTestCase
 
         // Assert
         $this->assertStringContainsString('sort[completedAt]=desc', urldecode((string)$capturedUrl));
+    }
+
+    /**
+     * @throws Exception
+     */
+    #[Test]
+    public function searchAdvancedRuns_givenNoSeasonSlug_searchesTheSeasonsOwnSlug(): void
+    {
+        // Arrange
+        $capturedUrl = null;
+        $service     = $this->makeService(function (string $url) use (&$capturedUrl): string {
+            $capturedUrl = $url;
+
+            return json_encode(['total' => 0, 'matches' => []], JSON_THROW_ON_ERROR);
+        });
+
+        // Act
+        $service->searchAdvancedRuns($this->makeSearchFilter(2, 6));
+
+        // Assert
+        parse_str((string)parse_url((string)$capturedUrl, PHP_URL_QUERY), $query);
+        $this->assertSame('season-mn-1', $query['season'][0]['eq']);
+    }
+
+    /**
+     * @throws Exception
+     */
+    #[Test]
+    public function searchAdvancedRuns_givenSeasonSlug_searchesThatSeasonInsteadOfTheSeasonsOwn(): void
+    {
+        // Arrange
+        $capturedUrl = null;
+        $service     = $this->makeService(function (string $url) use (&$capturedUrl): string {
+            $capturedUrl = $url;
+
+            return json_encode(['total' => 0, 'matches' => []], JSON_THROW_ON_ERROR);
+        });
+
+        // Act
+        $service->searchAdvancedRuns($this->makeSearchFilter(2, 6, null, 'season-mn-2-ptr'));
+
+        // Assert
+        parse_str((string)parse_url((string)$capturedUrl, PHP_URL_QUERY), $query);
+        $this->assertSame('season-mn-2-ptr', $query['season'][0]['eq']);
     }
 
     /**
@@ -616,7 +682,7 @@ final class RaiderIOApiServiceTest extends PublicTestCase
         ];
     }
 
-    private function makeSearchFilter(int $mythicLevelMin, ?int $mythicLevelMax, ?Faction $faction = null): SearchAdvancedRunsFilter
+    private function makeSearchFilter(int $mythicLevelMin, ?int $mythicLevelMax, ?Faction $faction = null, ?string $seasonSlug = null): SearchAdvancedRunsFilter
     {
         return new SearchAdvancedRunsFilter(
             dungeon:         null,
@@ -629,6 +695,7 @@ final class RaiderIOApiServiceTest extends PublicTestCase
             limit:           100,
             offset:          0,
             faction:         $faction,
+            seasonSlug:      $seasonSlug,
         );
     }
 
