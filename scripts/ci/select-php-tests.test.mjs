@@ -3,7 +3,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {describe, expect, it} from 'vitest';
 import {
-    appFileToClass,
+    changedRangesFromDiff,
+    fileToClass,
     MODE_FULL,
     MODE_NONE,
     MODE_SELECTED,
@@ -15,35 +16,59 @@ import {
 
 const rootDir = path.resolve(import.meta.dirname, '..', '..');
 const NOW = new Date('2026-12-03T12:00:00Z');
+const BLOB = 'b3d9bbc7f3711e882119cd6b3af051245d859d04';
 
+const ROUTE_SERVICE = 'app/Service/DungeonRoute/DungeonRouteService.php';
+const ROUTE_SERVICE_TEST = 'tests/Feature/Service/DungeonRoute/DungeonRouteServiceTest.php';
+const ROUTE_CONTROLLER_TEST = 'tests/Feature/Controller/DungeonRouteControllerTest.php';
+const PARSER_TEST = 'tests/Feature/Service/CombatLog/CombatLogParserTest.php';
+
+/**
+ * @param {Object<string, {tests: string[], functions?: Array<[number, number, string[]]>, blob?: string}>} files Test files instead of indexes
+ */
 function makeMap(files, generatedAt = '2026-12-03T03:00:00+00:00') {
-    return {version: 1, commit: 'abc', generatedAt, files};
+    const testClasses = [...new Set(Object.values(files).flatMap(entry => [
+        ...entry.tests,
+        ...(entry.functions ?? []).flatMap(fn => fn[2]),
+    ]))].sort().map(fileToClass);
+    const index = testFile => testClasses.indexOf(fileToClass(testFile));
+
+    return {
+        version: 2,
+        commit: 'abc',
+        generatedAt,
+        testClasses,
+        files: Object.fromEntries(Object.entries(files).map(([file, entry]) => [file, {
+            blob: entry.blob ?? BLOB,
+            tests: entry.tests.map(index),
+            functions: (entry.functions ?? []).map(([start, end, tests]) => [start, end, tests.map(index)]),
+        }])),
+    };
 }
 
-function makeRepository({tests = {}, app = {}} = {}) {
-    const existing = new Set([...Object.keys(tests), ...Object.keys(app)]);
+function makeRepository({tests = {}, source = {}, blobs = {}, ranges = {}} = {}) {
+    const existing = new Set([...Object.keys(tests), ...Object.keys(source)]);
 
     return {
         exists: file => existing.has(file),
         testFiles: () => Object.entries(tests).map(([file, content]) => ({path: file, content})),
-        appFiles: () => Object.entries(app).map(([file, content]) => ({path: file, content})),
+        sourceFiles: () => Object.entries(source).map(([file, content]) => ({path: file, content})),
+        baseBlob: file => blobs[file] ?? BLOB,
+        changedRanges: file => ranges[file] ?? null,
     };
 }
-
-const ROUTE_SERVICE = 'app/Service/DungeonRoute/DungeonRouteService.php';
-const ROUTE_SERVICE_TEST = 'tests/Feature/Service/DungeonRoute/DungeonRouteServiceTest.php';
-const PARSER_TEST = 'tests/Feature/Service/CombatLog/CombatLogParserTest.php';
 
 describe('selectTests', () => {
     it('selectTests_givenAppFileInMap_returnsOnlyTheTestsThatExecuteIt', () => {
         // Arrange
+        const parser = 'app/Service/CombatLog/CombatLogParser.php';
         const repository = makeRepository({
             tests: {[ROUTE_SERVICE_TEST]: '', [PARSER_TEST]: ''},
-            app: {[ROUTE_SERVICE]: ''},
+            source: {[ROUTE_SERVICE]: '', [parser]: 'use App\\Service\\DungeonRoute\\DungeonRouteService;'},
         });
         const map = makeMap({
-            [ROUTE_SERVICE]: ['Tests\\Feature\\Service\\DungeonRoute\\DungeonRouteServiceTest'],
-            'app/Service/CombatLog/CombatLogParser.php': ['Tests\\Feature\\Service\\CombatLog\\CombatLogParserTest'],
+            [ROUTE_SERVICE]: {tests: [ROUTE_SERVICE_TEST]},
+            [parser]: {tests: [PARSER_TEST]},
         });
 
         // Act
@@ -53,6 +78,73 @@ describe('selectTests', () => {
         expect(selection.mode).toBe(MODE_SELECTED);
         expect(selection.tests).toEqual([ROUTE_SERVICE_TEST]);
         expect(selection.reasons[ROUTE_SERVICE_TEST]).toEqual([`executes ${ROUTE_SERVICE}`]);
+    });
+
+    it('selectTests_givenChangeInsideOneMethod_returnsOnlyTheTestsThatExecuteThatMethod', () => {
+        // Arrange
+        const repository = makeRepository({
+            tests: {[ROUTE_SERVICE_TEST]: '', [ROUTE_CONTROLLER_TEST]: ''},
+            source: {[ROUTE_SERVICE]: ''},
+            ranges: {[ROUTE_SERVICE]: [[12, 13], [30, 31]]},
+        });
+        const map = makeMap({
+            [ROUTE_SERVICE]: {
+                tests: [ROUTE_SERVICE_TEST, ROUTE_CONTROLLER_TEST],
+                functions: [[5, 8, [ROUTE_CONTROLLER_TEST]], [10, 20, [ROUTE_SERVICE_TEST]], [25, 40, [ROUTE_SERVICE_TEST]]],
+            },
+        });
+
+        // Act
+        const selection = selectTests({changedFiles: [ROUTE_SERVICE], map, now: NOW, repository});
+
+        // Assert
+        expect(selection.mode).toBe(MODE_SELECTED);
+        expect(selection.tests).toEqual([ROUTE_SERVICE_TEST]);
+        expect(selection.reasons[ROUTE_SERVICE_TEST]).toEqual([`executes the changed method(s) of ${ROUTE_SERVICE} (lines 10-20, 25-40)`]);
+    });
+
+    it.each([
+        ['a change outside every method', {ranges: [[2, 3]]}],
+        ['a change spanning two methods', {ranges: [[18, 26]]}],
+        ['an insertion right after a method', {ranges: [[20, 21]]}],
+        ['the file changed since the map was built', {ranges: [[12, 13]], blob: 'f'.repeat(40)}],
+        ['no diff for the file', {ranges: null}],
+    ])('selectTests_given_%s_returnsEveryTestThatExecutesTheFile', (_, {ranges, blob}) => {
+        // Arrange
+        const repository = makeRepository({
+            tests: {[ROUTE_SERVICE_TEST]: '', [ROUTE_CONTROLLER_TEST]: ''},
+            source: {[ROUTE_SERVICE]: ''},
+            ranges: ranges === null ? {} : {[ROUTE_SERVICE]: ranges},
+            blobs: blob === undefined ? {} : {[ROUTE_SERVICE]: blob},
+        });
+        const map = makeMap({
+            [ROUTE_SERVICE]: {
+                tests: [ROUTE_SERVICE_TEST, ROUTE_CONTROLLER_TEST],
+                functions: [[5, 8, [ROUTE_CONTROLLER_TEST]], [10, 20, [ROUTE_SERVICE_TEST]], [25, 40, [ROUTE_SERVICE_TEST]]],
+            },
+        });
+
+        // Act
+        const selection = selectTests({changedFiles: [ROUTE_SERVICE], map, now: NOW, repository});
+
+        // Assert
+        expect(selection.tests).toEqual([ROUTE_CONTROLLER_TEST, ROUTE_SERVICE_TEST]);
+    });
+
+    it('selectTests_givenChangedMethodNoTestExecutes_returnsNone', () => {
+        // Arrange
+        const repository = makeRepository({
+            tests: {[ROUTE_SERVICE_TEST]: ''},
+            source: {[ROUTE_SERVICE]: ''},
+            ranges: {[ROUTE_SERVICE]: [[26, 27]]},
+        });
+        const map = makeMap({[ROUTE_SERVICE]: {tests: [ROUTE_SERVICE_TEST], functions: [[10, 20, [ROUTE_SERVICE_TEST]], [25, 40, []]]}});
+
+        // Act
+        const selection = selectTests({changedFiles: [ROUTE_SERVICE], map, now: NOW, repository});
+
+        // Assert
+        expect(selection.mode).toBe(MODE_NONE);
     });
 
     it('selectTests_givenChangedTestFile_returnsThatTestFile', () => {
@@ -81,13 +173,9 @@ describe('selectTests', () => {
 
     it('selectTests_givenMappedTestClassWhoseFileIsGone_returnsOnlyExistingFiles', () => {
         // Arrange
-        const repository = makeRepository({tests: {[ROUTE_SERVICE_TEST]: ''}, app: {[ROUTE_SERVICE]: ''}});
-        const map = makeMap({
-            [ROUTE_SERVICE]: [
-                'Tests\\Feature\\Service\\DungeonRoute\\DungeonRouteServiceTest',
-                'Tests\\Feature\\Service\\DungeonRoute\\RemovedTest',
-            ],
-        });
+        const removedTest = 'tests/Feature/Service/DungeonRoute/RemovedTest.php';
+        const repository = makeRepository({tests: {[ROUTE_SERVICE_TEST]: ''}, source: {[ROUTE_SERVICE]: ''}});
+        const map = makeMap({[ROUTE_SERVICE]: {tests: [ROUTE_SERVICE_TEST, removedTest]}});
 
         // Act
         const selection = selectTests({changedFiles: [ROUTE_SERVICE], map, now: NOW, repository});
@@ -103,18 +191,15 @@ describe('selectTests', () => {
         ['routes/web.php'],
         ['database/migrations/2026_12_03_000000_add_column.php'],
         ['database/seeders/dungeondata/khaz_algar/the_rookery/npcs.json'],
-        ['lang/en_US/view_common.php'],
+        ['database/data/spell_description/import_state.json'],
         ['resources/views/common/layout/footer.blade.php'],
         ['app/Providers/AppServiceProvider.php'],
-        ['tests/TestCase.php'],
-        ['tests/Fixtures/LoadsJsonFiles.php'],
-        ['tests/CombatLogs/mn_s1/run.zip'],
         ['.github/workflows/php-tests.yml'],
         ['bootstrap/app.php'],
     ])('selectTests_givenGlobalFile_%s_returnsFull', changedFile => {
         // Arrange
-        const repository = makeRepository({tests: {[ROUTE_SERVICE_TEST]: ''}, app: {[ROUTE_SERVICE]: ''}});
-        const map = makeMap({[ROUTE_SERVICE]: ['Tests\\Feature\\Service\\DungeonRoute\\DungeonRouteServiceTest']});
+        const repository = makeRepository({tests: {[ROUTE_SERVICE_TEST]: ''}, source: {[ROUTE_SERVICE]: ''}});
+        const map = makeMap({[ROUTE_SERVICE]: {tests: [ROUTE_SERVICE_TEST]}});
 
         // Act
         const selection = selectTests({changedFiles: [ROUTE_SERVICE, changedFile], map, now: NOW, repository});
@@ -122,6 +207,80 @@ describe('selectTests', () => {
         // Assert
         expect(selection.mode).toBe(MODE_FULL);
         expect(selection.reason).toBe(`${changedFile} can affect every test`);
+    });
+
+    it.each([
+        ['a translation file', 'lang/en_US/controller.php'],
+        ['a factory', 'database/factories/DungeonRoute/DungeonRouteFactory.php'],
+        ['shared test code', 'tests/Feature/Mcp/McpTestCase.php'],
+    ])('selectTests_givenMappedNonAppFile_%s_returnsTheTestsThatExecuteIt', (_, changedFile) => {
+        // Arrange
+        const repository = makeRepository({tests: {[ROUTE_SERVICE_TEST]: '', [PARSER_TEST]: ''}, source: {[changedFile]: ''}});
+        const map = makeMap({[changedFile]: {tests: [ROUTE_SERVICE_TEST]}});
+
+        // Act
+        const selection = selectTests({changedFiles: [changedFile], map, now: NOW, repository});
+
+        // Assert
+        expect(selection.mode).toBe(MODE_SELECTED);
+        expect(selection.tests).toEqual([ROUTE_SERVICE_TEST]);
+    });
+
+    it('selectTests_givenTranslationFileNoTestLoads_returnsNone', () => {
+        // Arrange
+        const repository = makeRepository({tests: {[PARSER_TEST]: ''}, source: {'lang/de_DE/controller.php': ''}});
+
+        // Act
+        const selection = selectTests({changedFiles: ['lang/de_DE/controller.php'], map: makeMap({}), now: NOW, repository});
+
+        // Assert
+        expect(selection.mode).toBe(MODE_NONE);
+    });
+
+    it('selectTests_givenNewSharedTestCode_returnsTheTestsThatUseIt', () => {
+        // Arrange
+        const helper = 'tests/Fixtures/Traits/CreatesRoutes.php';
+        const user = 'tests/Feature/Routes/RouteCreationTest.php';
+        const repository = makeRepository({
+            tests: {[user]: 'use Tests\\Fixtures\\Traits\\CreatesRoutes;', [PARSER_TEST]: ''},
+            source: {[helper]: ''},
+        });
+
+        // Act
+        const selection = selectTests({changedFiles: [helper], map: makeMap({}), now: NOW, repository});
+
+        // Assert
+        expect(selection.mode).toBe(MODE_SELECTED);
+        expect(selection.tests).toEqual([user]);
+    });
+
+    it('selectTests_givenTestDataFileATestNames_returnsThatTest', () => {
+        // Arrange
+        const log = 'tests/CombatLogs/mn_s1/WoWCombatLog-061126_213150_10_pit-of-saron.zip';
+        const reader = 'tests/Feature/Service/CombatLog/PitOfSaronTest.php';
+        const repository = makeRepository({
+            tests: {[reader]: "'CombatLogs/mn_s1/WoWCombatLog-061126_213150_10_pit-of-saron.zip'", [PARSER_TEST]: ''},
+        });
+
+        // Act
+        const selection = selectTests({changedFiles: [log], map: makeMap({}), now: NOW, repository});
+
+        // Assert
+        expect(selection.mode).toBe(MODE_SELECTED);
+        expect(selection.tests).toEqual([reader]);
+    });
+
+    it('selectTests_givenTestDataFileNoTestNames_returnsFull', () => {
+        // Arrange
+        const data = 'tests/Fixtures/CreateRoute/route.json';
+        const repository = makeRepository({tests: {[PARSER_TEST]: ''}});
+
+        // Act
+        const selection = selectTests({changedFiles: [data], map: makeMap({}), now: NOW, repository});
+
+        // Assert
+        expect(selection.mode).toBe(MODE_FULL);
+        expect(selection.reason).toBe(`no test names ${data}, so whichever reads it cannot be told apart`);
     });
 
     it('selectTests_givenUnlistedFile_returnsFull', () => {
@@ -139,7 +298,7 @@ describe('selectTests', () => {
     it('selectTests_givenNewFileInAutoDiscoveredDirectory_returnsFull', () => {
         // Arrange
         const command = 'app/Console/Commands/Test/NewCommand.php';
-        const repository = makeRepository({app: {[command]: ''}});
+        const repository = makeRepository({source: {[command]: ''}});
 
         // Act
         const selection = selectTests({changedFiles: [command], map: makeMap({}), now: NOW, repository});
@@ -153,8 +312,8 @@ describe('selectTests', () => {
         // Arrange
         const command = 'app/Console/Commands/Test/OldCommand.php';
         const commandTest = 'tests/Feature/Console/OldCommandTest.php';
-        const repository = makeRepository({tests: {[commandTest]: ''}, app: {[command]: ''}});
-        const map = makeMap({[command]: ['Tests\\Feature\\Console\\OldCommandTest']});
+        const repository = makeRepository({tests: {[commandTest]: ''}, source: {[command]: ''}});
+        const map = makeMap({[command]: {tests: [commandTest]}});
 
         // Act
         const selection = selectTests({changedFiles: [command], map, now: NOW, repository});
@@ -175,7 +334,7 @@ describe('selectTests', () => {
         const otherTest = 'tests/Feature/OtherServiceTest.php';
         const repository = makeRepository({
             tests: {[enemyTest]: '', [mappingTest]: '', [otherTest]: ''},
-            app: {
+            source: {
                 [constants]: 'class EnemyConstants {}',
                 [enemy]: 'namespace App\\Models\\Enemies; return EnemyConstants::SEASONAL;',
                 [importer]: 'use App\\Models\\Enemies\\EnemyConstants;',
@@ -183,10 +342,10 @@ describe('selectTests', () => {
             },
         });
         const map = makeMap({
-            [constants]: [],
-            [enemy]: ['Tests\\Unit\\App\\Models\\EnemyTest'],
-            [importer]: ['Tests\\Feature\\Mapping\\MappingServiceTest'],
-            [unrelated]: ['Tests\\Feature\\OtherServiceTest'],
+            [constants]: {tests: []},
+            [enemy]: {tests: [enemyTest]},
+            [importer]: {tests: [mappingTest]},
+            [unrelated]: {tests: [otherTest]},
         });
 
         // Act
@@ -202,9 +361,9 @@ describe('selectTests', () => {
         const newService = 'app/Service/DungeonRoute/NewHelper.php';
         const repository = makeRepository({
             tests: {[ROUTE_SERVICE_TEST]: ''},
-            app: {[newService]: '', [ROUTE_SERVICE]: 'use App\\Service\\DungeonRoute\\NewHelper;'},
+            source: {[newService]: '', [ROUTE_SERVICE]: 'use App\\Service\\DungeonRoute\\NewHelper;'},
         });
-        const map = makeMap({[ROUTE_SERVICE]: ['Tests\\Feature\\Service\\DungeonRoute\\DungeonRouteServiceTest']});
+        const map = makeMap({[ROUTE_SERVICE]: {tests: [ROUTE_SERVICE_TEST]}});
 
         // Act
         const selection = selectTests({changedFiles: [newService], map, now: NOW, repository});
@@ -220,11 +379,11 @@ describe('selectTests', () => {
         const mockingTest = 'tests/Unit/App/Http/RouteControllerTest.php';
         const repository = makeRepository({
             tests: {[mockingTest]: 'use App\\Service\\DungeonRoute\\DungeonRouteServiceInterface;'},
-            app: {[contract]: ''},
+            source: {[contract]: ''},
         });
 
         // Act
-        const selection = selectTests({changedFiles: [contract], map: makeMap({[contract]: []}), now: NOW, repository});
+        const selection = selectTests({changedFiles: [contract], map: makeMap({[contract]: {tests: []}}), now: NOW, repository});
 
         // Assert
         expect(selection.mode).toBe(MODE_SELECTED);
@@ -257,7 +416,7 @@ describe('selectTests', () => {
 
         // Act
         const selection = selectTests({
-            changedFiles: ['readme.md', 'resources/assets/js/custom/mapcontext.js', 'package-lock.json'],
+            changedFiles: ['readme.md', 'resources/assets/js/custom/mapcontext.js', 'package-lock.json', '.ai/mcp/mcp.json'],
             map: makeMap({}),
             now: NOW,
             repository,
@@ -269,8 +428,9 @@ describe('selectTests', () => {
 
     it.each([
         ['missing', null, 'no test impact map is available'],
-        ['wrong version', {version: 2, generatedAt: '2026-12-03T03:00:00Z', files: {}}, 'the test impact map has version 2, expected 1'],
-        ['no date', {version: 1, files: {}}, 'the test impact map has no generation date'],
+        ['without test classes', {version: 2, generatedAt: '2026-12-03T03:00:00Z', files: {}}, 'no test impact map is available'],
+        ['wrong version', {version: 1, generatedAt: '2026-12-03T03:00:00Z', testClasses: [], files: {}}, 'the test impact map has version 1, expected 2'],
+        ['no date', {version: 2, testClasses: [], files: {}}, 'the test impact map has no generation date'],
         ['stale', makeMap({}, '2026-11-29T03:00:00Z'), 'the test impact map is 4 days old (max 3)'],
     ])('selectTests_givenMap_%s_returnsFull', (_, map, reason) => {
         // Arrange
@@ -285,13 +445,37 @@ describe('selectTests', () => {
     });
 });
 
+describe('changedRangesFromDiff', () => {
+    it('changedRangesFromDiff_givenHunks_returnsOldFileRanges', () => {
+        // Arrange
+        const diff = [
+            'diff --git a/app/A.php b/app/A.php',
+            '@@ -12 +12 @@ class A',
+            '@@ -20,3 +20,4 @@ class A',
+            '@@ -40,0 +42,2 @@ class A',
+            '@@ -50,2 +53,0 @@ class A',
+        ].join('\n');
+
+        // Act
+        const ranges = changedRangesFromDiff(diff);
+
+        // Assert
+        expect(ranges).toEqual([[12, 12], [20, 22], [40, 41], [50, 51]]);
+    });
+});
+
 describe('class and file names', () => {
     it('testClassToFile_givenTestClass_returnsPsr4Path', () => {
         expect(testClassToFile('Tests\\Feature\\Service\\FooTest')).toBe('tests/Feature/Service/FooTest.php');
     });
 
-    it('appFileToClass_givenAppFile_returnsPsr4Class', () => {
-        expect(appFileToClass('app/Service/Foo/BarService.php')).toBe('App\\Service\\Foo\\BarService');
+    it.each([
+        ['app/Service/Foo/BarService.php', 'App\\Service\\Foo\\BarService'],
+        ['tests/Fixtures/Baz.php', 'Tests\\Fixtures\\Baz'],
+        ['database/factories/UserFactory.php', 'Database\\Factories\\UserFactory'],
+        ['lang/en_US/view.php', null],
+    ])('fileToClass_givenFile_%s_returnsPsr4Class', (file, expected) => {
+        expect(fileToClass(file)).toBe(expected);
     });
 });
 

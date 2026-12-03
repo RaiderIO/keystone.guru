@@ -11,13 +11,13 @@ use RuntimeException;
 final readonly class TestImpactMapWriter implements ExecutionFinishedSubscriber
 {
     /**
-     * @param Closure(): (array<string, array<int, list<string>|null>>|null) $lineCoverage Null when no coverage was collected
+     * @param Closure(): (list<FileCoverage>|null) $fileCoverages Null when no coverage was collected
      */
     public function __construct(
         private string  $outputPath,
         private string  $rootDir,
         private string  $commit,
-        private Closure $lineCoverage,
+        private Closure $fileCoverages,
     ) {
     }
 
@@ -31,12 +31,12 @@ final readonly class TestImpactMapWriter implements ExecutionFinishedSubscriber
      */
     public function write(): void
     {
-        $lineCoverage = ($this->lineCoverage)();
-        if ($lineCoverage === null) {
+        $fileCoverages = ($this->fileCoverages)();
+        if ($fileCoverages === null) {
             throw new RuntimeException('No code coverage was collected: run with a coverage driver and a --coverage-* option');
         }
 
-        $map = new TestImpactMapBuilder()->build($lineCoverage, $this->rootDir, $this->commit, new DateTimeImmutable());
+        $map = new TestImpactMapBuilder()->build($fileCoverages, $this->rootDir, $this->commit, new DateTimeImmutable());
 
         file_put_contents($this->outputPath, json_encode($map, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT));
     }

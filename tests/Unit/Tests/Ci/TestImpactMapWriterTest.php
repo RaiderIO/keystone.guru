@@ -6,6 +6,7 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use Tests\Ci\FileCoverage;
 use Tests\Ci\TestImpactMapWriter;
 
 #[Group('TestImpactMap')]
@@ -22,7 +23,7 @@ class TestImpactMapWriterTest extends TestCase
             $outputPath,
             self::ROOT,
             'abc123',
-            static fn() => [sprintf('%s/app/Foo.php', self::ROOT) => [3 => ['Tests\Unit\FooTest::a_givenB_returnsC']]],
+            static fn() => [new FileCoverage(sprintf('%s/app/Foo.php', self::ROOT), '', [3 => ['Tests\Unit\FooTest::a_givenB_returnsC']], [])],
         );
 
         try {
@@ -32,7 +33,8 @@ class TestImpactMapWriterTest extends TestCase
             // Assert
             $map = json_decode((string)file_get_contents($outputPath), true, flags: JSON_THROW_ON_ERROR);
             $this->assertSame('abc123', $map['commit']);
-            $this->assertSame(['app/Foo.php' => ['Tests\Unit\FooTest']], $map['files']);
+            $this->assertSame(['Tests\Unit\FooTest'], $map['testClasses']);
+            $this->assertSame([0], $map['files']['app/Foo.php']['tests']);
         } finally {
             @unlink($outputPath);
         }

@@ -1,22 +1,23 @@
 // Picks the PHPUnit test files a pull request needs from the test impact map that the nightly
-// php-coverage run builds (scripts/ci/build-test-impact-map.php). Anything the map cannot vouch for
+// php-coverage run writes (tests/Ci/TestImpactMapExtension.php). Anything the map cannot vouch for
 // runs the whole suite; the whole suite also always runs on release tags (release-deploy.yml).
 //
-// Usage: node scripts/ci/select-php-tests.mjs --changed <file> --map <map.json>
+// Usage: node scripts/ci/select-php-tests.mjs --changed <file> --map <map.json> [--base <ref>]
 //            [--phpunit-config <out.xml>] [--github-output <file>] [--summary <file>]
+import {execFileSync} from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 
-export const MAP_VERSION = 1;
+export const MAP_VERSION = 2;
 export const MAX_MAP_AGE_DAYS = 3;
 
 export const MODE_FULL = 'full';
 export const MODE_SELECTED = 'selected';
 export const MODE_NONE = 'none';
 
-// Changes that every test can observe without executing a line of app/: framework boot, schema,
-// seeded data, shared test infrastructure, translations and views.
+// Changes every test can observe without executing a covered line: framework boot, the schema and
+// seeded data the test database is provisioned from, and views (compiled outside the coverage filter).
 const FULL_SUITE_PATTERNS = [
     /^composer\.(json|lock)$/,
     /^phpunit\.xml$/,
@@ -27,12 +28,13 @@ const FULL_SUITE_PATTERNS = [
     /^bootstrap\//,
     /^config\//,
     /^routes\//,
-    /^database\//,
-    /^lang\//,
+    /^database\/(?!factories\/)/,
     /^resources\/views\//,
     /^app\/Providers\//,
-    /^tests\//,
 ];
+
+// PHP the coverage run records, so the map knows which tests executed it.
+const MAP_BACKED_PATTERN = /^(app|lang|database\/factories|tests)\/.+\.php$/;
 
 // app/ files Laravel discovers by location: a new one is wired in without any changed caller.
 const AUTO_DISCOVERED_APP_PATTERNS = [
@@ -47,6 +49,7 @@ const NO_PHP_IMPACT_PATTERNS = [
     /\.md$/,
     /^docs\//,
     /^\.claude\//,
+    /^\.ai\//,
     /^resources\/assets\//,
     /^scripts\/build\//,
     /^sh\//,
@@ -65,14 +68,18 @@ const NO_PHP_IMPACT_PATTERNS = [
 ];
 
 const TEST_FILE_PATTERN = /^tests\/(Feature|Unit)\/.+Test\.php$/;
-const APP_PHP_PATTERN = /^app\/.+\.php$/;
 
 /**
  * @typedef {{
  *     exists: (file: string) => boolean,
  *     testFiles: () => {path: string, content: string}[],
- *     appFiles: () => {path: string, content: string}[],
+ *     sourceFiles: () => {path: string, content: string}[],
+ *     baseBlob: (file: string) => ?string,
+ *     changedRanges: (file: string) => ?Array<[number, number]>,
  * }} Repository
+ *
+ * `baseBlob` is the git blob id of the file before the change; `changedRanges` are the line ranges of
+ * that version the change modifies, an insertion between lines n and n+1 being [n, n+1].
  *
  * @typedef {{mode: string, reason: string, tests: string[], reasons: Object<string, string[]>}} Selection
  */
@@ -98,6 +105,7 @@ export function selectTests({changedFiles, map, now, repository}) {
         }
         selected.get(testFile).add(reason);
     };
+    const testClassNames = indexes => indexes.map(index => map.testClasses[index]);
 
     for (const changedFile of [...new Set(changedFiles)].sort()) {
         if (TEST_FILE_PATTERN.test(changedFile)) {
@@ -109,23 +117,24 @@ export function selectTests({changedFiles, map, now, repository}) {
             return full(`${changedFile} can affect every test`);
         }
 
-        if (APP_PHP_PATTERN.test(changedFile)) {
-            const mappedClasses = map.files[changedFile];
-            if (mappedClasses === undefined
+        if (MAP_BACKED_PATTERN.test(changedFile)) {
+            const entry = map.files[changedFile];
+            if (entry === undefined
                 && repository.exists(changedFile)
                 && AUTO_DISCOVERED_APP_PATTERNS.some(pattern => pattern.test(changedFile))) {
                 return full(`${changedFile} is new in a directory Laravel discovers by location`);
             }
 
-            for (const testClass of mappedClasses ?? []) {
-                add(testClassToFile(testClass), `executes ${changedFile}`);
+            const executed = entry === undefined ? {tests: [], reason: ''} : testsExecutingChange(entry, changedFile, repository);
+            for (const testClass of testClassNames(executed.tests)) {
+                add(testClassToFile(testClass), executed.reason);
             }
 
             // No line of it ran last night: an interface, an enum or a constants holder, or a new file.
             // Its readers did run, so take theirs.
-            if ((mappedClasses ?? []).length === 0) {
-                for (const reader of appFilesReferencing(changedFile, repository)) {
-                    for (const testClass of map.files[reader] ?? []) {
+            if ((entry?.tests ?? []).length === 0) {
+                for (const reader of filesReferencing(changedFile, repository)) {
+                    for (const testClass of testClassNames(map.files[reader]?.tests ?? [])) {
                         add(testClassToFile(testClass), `executes ${reader}, which uses ${changedFile}`);
                     }
                 }
@@ -133,6 +142,17 @@ export function selectTests({changedFiles, map, now, repository}) {
 
             for (const testFile of testsReferencing(changedFile, repository)) {
                 add(testFile, `references ${changedFile}`);
+            }
+            continue;
+        }
+
+        if (changedFile.startsWith('tests/')) {
+            const readers = testsMentioning(changedFile, repository);
+            if (readers.length === 0) {
+                return full(`no test names ${changedFile}, so whichever reads it cannot be told apart`);
+            }
+            for (const testFile of readers) {
+                add(testFile, `reads ${changedFile}`);
             }
             continue;
         }
@@ -163,10 +183,59 @@ export function selectTests({changedFiles, map, now, repository}) {
 }
 
 /**
+ * The tests that executed the changed methods when every change lies inside a method of the version
+ * the map was built from; otherwise every test that executed the file.
+ *
+ * @returns {{tests: number[], reason: string}}
+ */
+export function testsExecutingChange(entry, changedFile, repository) {
+    const wholeFile = {tests: entry.tests, reason: `executes ${changedFile}`};
+    if (repository.baseBlob(changedFile) !== entry.blob) {
+        return wholeFile;
+    }
+
+    const ranges = repository.changedRanges(changedFile);
+    if (ranges === null || ranges.length === 0) {
+        return wholeFile;
+    }
+
+    const tests = new Set();
+    const methods = [];
+    for (const [start, end] of ranges) {
+        const method = entry.functions.find(([methodStart, methodEnd]) => methodStart <= start && end <= methodEnd);
+        if (method === undefined) {
+            return wholeFile;
+        }
+        method[2].forEach(test => tests.add(test));
+        methods.push(`${method[0]}-${method[1]}`);
+    }
+
+    return {
+        tests: [...tests],
+        reason: `executes the changed method(s) of ${changedFile} (lines ${[...new Set(methods)].join(', ')})`,
+    };
+}
+
+/**
+ * Unified diff hunks (`git diff -U0`) => changed line ranges of the old file.
+ */
+export function changedRangesFromDiff(diff) {
+    const ranges = [];
+    for (const match of diff.matchAll(/^@@ -(\d+)(?:,(\d+))? \+\d+(?:,\d+)? @@/gm)) {
+        const start = Number(match[1]);
+        const count = match[2] === undefined ? 1 : Number(match[2]);
+        ranges.push(count === 0 ? [start, start + 1] : [start, start + count - 1]);
+    }
+
+    return ranges;
+}
+
+/**
  * @returns {?string} Why the map cannot be used, or null when it can
  */
 export function validateMap(map, now) {
-    if (map === null || typeof map !== 'object' || typeof map.files !== 'object' || map.files === null) {
+    if (map === null || typeof map !== 'object' || typeof map.files !== 'object' || map.files === null
+        || !Array.isArray(map.testClasses)) {
         return 'no test impact map is available';
     }
     if (map.version !== MAP_VERSION) {
@@ -194,21 +263,38 @@ export function testClassToFile(testClass) {
 }
 
 /**
- * `app/Foo/Bar.php` => `App\Foo\Bar` (PSR-4, composer.json).
+ * `app/Foo/Bar.php` => `App\Foo\Bar`, `tests/Fixtures/Baz.php` => `Tests\Fixtures\Baz` (PSR-4, composer.json);
+ * null for a file that declares no class (a translation file).
  */
-export function appFileToClass(appFile) {
-    return `App\\${appFile.replace(/^app\//, '').replace(/\.php$/, '').replaceAll('/', '\\')}`;
+export function fileToClass(file) {
+    const roots = [['app/', 'App\\'], ['tests/', 'Tests\\'], ['database/factories/', 'Database\\Factories\\']];
+    for (const [directory, namespace] of roots) {
+        if (file.startsWith(directory)) {
+            return `${namespace}${file.slice(directory.length).replace(/\.php$/, '').replaceAll('/', '\\')}`;
+        }
+    }
+
+    return null;
 }
 
-function appFilesReferencing(appFile, repository) {
-    return repository.appFiles()
-        .filter(candidate => candidate.path !== appFile && referencesClass(candidate, appFile))
+function filesReferencing(changedFile, repository) {
+    if (fileToClass(changedFile) === null) {
+        return [];
+    }
+
+    return repository.sourceFiles()
+        .filter(candidate => candidate.path !== changedFile && referencesClass(candidate, changedFile))
         .map(candidate => candidate.path);
 }
 
-function testsReferencing(appFile, repository) {
+function testsReferencing(changedFile, repository) {
+    const fqcn = fileToClass(changedFile);
+    if (fqcn === null) {
+        return [];
+    }
+
     return repository.testFiles()
-        .filter(candidate => mentionsClass(candidate.content, appFileToClass(appFile)))
+        .filter(candidate => mentionsClass(candidate.content, fqcn))
         .map(candidate => candidate.path);
 }
 
@@ -225,15 +311,15 @@ function mentionsClass(content, fqcn) {
  * A file references a class by its fully qualified name (`use` or inline), or by its short name from
  * within the same namespace, which needs no import.
  */
-function referencesClass(candidate, appFile) {
-    if (mentionsClass(candidate.content, appFileToClass(appFile))) {
+function referencesClass(candidate, changedFile) {
+    if (mentionsClass(candidate.content, fileToClass(changedFile))) {
         return true;
     }
-    if (path.posix.dirname(candidate.path) !== path.posix.dirname(appFile)) {
+    if (path.posix.dirname(candidate.path) !== path.posix.dirname(changedFile)) {
         return false;
     }
 
-    const shortName = path.posix.basename(appFile, '.php');
+    const shortName = path.posix.basename(changedFile, '.php');
 
     return new RegExp(`\\b${shortName}\\b`).test(candidate.content);
 }
@@ -286,7 +372,7 @@ export function summaryMarkdown(selection) {
     return `${lines.join('\n')}\n`;
 }
 
-function fileRepository(rootDir) {
+function fileRepository(rootDir, base) {
     const cache = new Map();
     const phpFilesUnder = directory => {
         if (!cache.has(directory)) {
@@ -302,11 +388,30 @@ function fileRepository(rootDir) {
 
         return cache.get(directory);
     };
+    const git = args => execFileSync('git', args, {cwd: rootDir, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore']});
 
     return {
         exists: file => fs.existsSync(path.join(rootDir, file)),
         testFiles: () => phpFilesUnder('tests').filter(file => TEST_FILE_PATTERN.test(file.path)),
-        appFiles: () => phpFilesUnder('app'),
+        sourceFiles: () => [
+            ...phpFilesUnder('app'),
+            ...phpFilesUnder('database/factories'),
+            ...phpFilesUnder('tests').filter(file => !TEST_FILE_PATTERN.test(file.path)),
+        ],
+        baseBlob: file => {
+            try {
+                return git(['rev-parse', `${base}:${file}`]).trim();
+            } catch {
+                return null;
+            }
+        },
+        changedRanges: file => {
+            try {
+                return changedRangesFromDiff(git(['diff', '-U0', '--no-renames', base, 'HEAD', '--', file]));
+            } catch {
+                return null;
+            }
+        },
     };
 }
 
@@ -336,7 +441,7 @@ function main() {
         changedFiles,
         map: readMap(options.map),
         now: new Date(),
-        repository: fileRepository(rootDir),
+        repository: fileRepository(rootDir, options.base ?? 'HEAD^1'),
     });
 
     if (selection.mode === MODE_SELECTED && options['phpunit-config']) {

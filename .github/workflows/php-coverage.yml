@@ -36,14 +36,20 @@ jobs:
       - name: Switch APP_ENV to testing
         run: echo "APP_ENV=testing" >> .env
 
+      # The --coverage-filter directories (on top of phpunit.xml's app/) feed the test impact map: which
+      # tests load a translation file, a factory or shared test code. The coverage figures include them
+      # too. pcov only records under pcov.directory, which defaults to app/ alone.
       - name: Run PHPUnit with coverage
         env:
           TEST_IMPACT_MAP_OUTPUT: test-impact-map.json
         run: |
           set -o pipefail
-          ./vendor/bin/phpunit \
+          php -d pcov.directory=. -d 'pcov.exclude=~/(vendor|storage|node_modules)/~' ./vendor/bin/phpunit \
             --coverage-text \
             --coverage-clover=coverage.xml \
+            --coverage-filter lang \
+            --coverage-filter database/factories \
+            --coverage-filter tests \
             --extension 'Tests\Ci\TestImpactMapExtension' \
             | tee phpunit-output.txt
           echo "## Test Coverage" >> $GITHUB_STEP_SUMMARY
@@ -65,7 +71,7 @@ jobs:
       - name: Check the test impact map
         run: |
           test -s test-impact-map.json
-          jq -r '"Test impact map: \(.files | length) files, \([.files[] | select(length == 0)] | length) executed by no test, \([.files[][]] | unique | length) test classes, commit \(.commit)"' test-impact-map.json | tee -a "$GITHUB_STEP_SUMMARY"
+          jq -r '"Test impact map: \(.files | length) files, \([.files[] | select(.tests | length == 0)] | length) executed by no test, \(.testClasses | length) test classes, commit \(.commit)"' test-impact-map.json | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Save the test impact map
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0

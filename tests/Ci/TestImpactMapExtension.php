@@ -7,6 +7,8 @@ use PHPUnit\Runner\Extension\Extension;
 use PHPUnit\Runner\Extension\Facade;
 use PHPUnit\Runner\Extension\ParameterCollection;
 use PHPUnit\TextUI\Configuration\Configuration;
+use SebastianBergmann\CodeCoverage\Node\Directory;
+use SebastianBergmann\CodeCoverage\Node\File;
 
 /**
  * Writes the test impact map to $TEST_IMPACT_MAP_OUTPUT at the end of a coverage run:
@@ -32,8 +34,41 @@ final class TestImpactMapExtension implements Extension
             static function (): ?array {
                 $coverage = CodeCoverage::instance();
 
-                return $coverage->isActive() ? $coverage->codeCoverage()->getData()->lineCoverage() : null;
+                return $coverage->isActive() ? self::fileCoverages($coverage->codeCoverage()->getReport()) : null;
             },
         ));
+    }
+
+    /**
+     * @return list<FileCoverage>
+     */
+    private static function fileCoverages(Directory $report): array
+    {
+        $fileCoverages = [];
+        foreach ($report as $node) {
+            if (!$node instanceof File) {
+                continue;
+            }
+
+            $functionRanges = [];
+            foreach (array_merge(array_values($node->classes()), array_values($node->traits())) as $classOrTrait) {
+                foreach ($classOrTrait['methods'] as $method) {
+                    $functionRanges[] = [$method['startLine'], $method['endLine']];
+                }
+            }
+
+            foreach ($node->functions() as $function) {
+                $functionRanges[] = [$function['startLine'], $function['endLine']];
+            }
+
+            $fileCoverages[] = new FileCoverage(
+                $node->pathAsString(),
+                (string)file_get_contents($node->pathAsString()),
+                $node->lineCoverageData(),
+                $functionRanges,
+            );
+        }
+
+        return $fileCoverages;
     }
 }
