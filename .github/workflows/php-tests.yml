@@ -12,10 +12,16 @@ name: PHP Tests
 # required php-tests check unreported for a head commit that is otherwise ready.
 # `gh workflow run php-tests.yml --ref <branch>` attaches a fresh php-tests check run to that
 # commit, with no push and no close/reopen cycle.
+#
+# A pull request runs only the tests its changed files can affect, picked from the test impact map
+# the nightly php-coverage run builds (scripts/ci/select-php-tests.mjs). Every other trigger runs the
+# whole suite: workflow_dispatch, and workflow_call from release-deploy.yml, which gates the staging
+# deploy of every release tag on it.
 on:
   pull_request:
     types: [opened, synchronize, reopened]
   workflow_dispatch:
+  workflow_call:
 
 permissions:
   contents: read
@@ -36,14 +42,57 @@ jobs:
 
     steps:
       - name: Checkout for local actions
-        # Shallow on purpose: nothing in CI reads git history (the only git command is
-        # `git rev-parse HEAD` for the version file), and a full fetch of 46 branches + 448 tags
-        # cost 10-15 minutes per job (#4135).
+        # Shallow on purpose: a full fetch of every branch and tag costs 10-15 minutes per job.
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # A pull_request checkout is the merge commit, so depth 2 brings its first parent (the base
+          # branch head) for the changed-files diff below.
+          fetch-depth: ${{ github.event_name == 'pull_request' && 2 || 1 }}
+
+      - name: Restore the test impact map
+        if: github.event_name == 'pull_request'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: test-impact-map.json
+          key: php-test-impact-map-${{ github.run_id }}
+          restore-keys: php-test-impact-map-
+
+      - name: Set up Node
+        if: github.event_name == 'pull_request'
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+
+      - name: Select tests
+        id: select
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          FULL_CI_LABEL: ${{ contains(github.event.pull_request.labels.*.name, 'run full ci') }}
+        run: |
+          reason=""
+          if [ "$EVENT_NAME" != "pull_request" ]; then
+            reason="a ${EVENT_NAME} run always runs the whole suite"
+          elif [ "$FULL_CI_LABEL" = "true" ]; then
+            reason="the pull request carries the 'run full ci' label"
+          fi
+          if [ -n "$reason" ]; then
+            echo "mode=full" >> "$GITHUB_OUTPUT"
+            printf '### PHPUnit test selection\n\n**Mode: full** - %s\n' "$reason" >> "$GITHUB_STEP_SUMMARY"
+            echo "full: $reason"
+            exit 0
+          fi
+          git diff --name-only --no-renames HEAD^1 HEAD > "$RUNNER_TEMP/changed-files.txt"
+          node scripts/ci/select-php-tests.mjs \
+            --changed "$RUNNER_TEMP/changed-files.txt" \
+            --map test-impact-map.json \
+            --phpunit-config phpunit.selected.xml \
+            --github-output "$GITHUB_OUTPUT" \
+            --summary "$GITHUB_STEP_SUMMARY"
 
       # GitHub-hosted runners hand out machines of differing speed on the same image: the same suite
       # takes either ~5 or ~9 minutes in paratest, with every test slower by the same factor.
       - name: Report runner hardware
+        if: steps.select.outputs.mode != 'none'
         run: |
           cpu_model=$(lscpu | sed -n 's/^Model name:[[:space:]]*//p' | head -n 1)
           cores=$(nproc)
@@ -60,6 +109,7 @@ jobs:
       # Pulling and health-checking the MySQL and Redis containers takes ~30s, which overlaps the
       # PHP setup instead of preceding it; php-ci-setup waits for it before touching the database.
       - name: Start services in the background
+        if: steps.select.outputs.mode != 'none'
         run: |
           (
             rc=0
@@ -69,33 +119,40 @@ jobs:
           touch "$RUNNER_TEMP/ci-services.started"
 
       - name: Common PHP/Laravel setup
+        if: steps.select.outputs.mode != 'none'
         uses: ./.github/actions/php-ci-setup
         with:
           parallel-schemas: '4'
 
       - name: Switch APP_ENV to testing
+        if: steps.select.outputs.mode != 'none'
         run: echo "APP_ENV=testing" >> .env
 
       # paratest never reads its workers' stderr, so the stderr log channel writes to a file the
       # leak guard below can grep.
       - name: Run PHPUnit in parallel (paratest, 4 workers)
+        if: steps.select.outputs.mode != 'none'
         env:
           LOG_STDERR_STREAM: ${{ github.workspace }}/phpunit-stderr.log
+          PHPUNIT_CONFIG: ${{ steps.select.outputs.mode == 'selected' && 'phpunit.selected.xml' || 'phpunit.xml' }}
         run: |
           set -o pipefail
-          ./vendor/bin/paratest --processes=4 --exclude-group=Nightly --exclude-group=HoldsTableLock \
+          ./vendor/bin/paratest --configuration "$PHPUNIT_CONFIG" --processes=4 --exclude-group=Nightly --exclude-group=HoldsTableLock \
             --log-junit phpunit-junit.xml 2>&1 | tee phpunit-output.log
 
       - name: Run PHPUnit serially (HoldsTableLock group)
+        if: steps.select.outputs.mode != 'none'
+        env:
+          PHPUNIT_CONFIG: ${{ steps.select.outputs.mode == 'selected' && 'phpunit.selected.xml' || 'phpunit.xml' }}
         run: |
           set -o pipefail
-          ./vendor/bin/phpunit --group=HoldsTableLock --exclude-group=Nightly \
+          ./vendor/bin/phpunit --configuration "$PHPUNIT_CONFIG" --group=HoldsTableLock --exclude-group=Nightly \
             --log-junit phpunit-junit-serial.xml 2>&1 | tee -a phpunit-output.log
 
       # Per-test wall-clock times. Local timings are not a usable proxy - a development test database carries
       # orders of magnitude more rows than CI's freshly-seeded one, so DB-heavy tests are wildly slower locally.
       - name: Upload per-test timings
-        if: always()
+        if: always() && steps.select.outputs.mode != 'none'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: phpunit-junit
@@ -113,6 +170,7 @@ jobs:
       # Skipped when PHPUnit itself fails (the default success() condition), deliberately: a red run has a real
       # failure to fix first, and a failure diff is exactly the kind of output that could match by accident.
       - name: Assert no log lines leaked into the test output
+        if: steps.select.outputs.mode != 'none'
         run: |
           if cat phpunit-output.log phpunit-stderr.log 2>/dev/null | grep -nE '\] [A-Za-z0-9_-]+\.(DEBUG|INFO|NOTICE|WARNING|ERROR|CRITICAL|ALERT|EMERGENCY): '; then
             echo "::error::Log lines leaked into PHPUnit's own output - see #3782"

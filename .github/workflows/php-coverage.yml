@@ -42,6 +42,7 @@ jobs:
           ./vendor/bin/phpunit \
             --coverage-text \
             --coverage-clover=coverage.xml \
+            --coverage-php=coverage.php \
             | tee phpunit-output.txt
           echo "## Test Coverage" >> $GITHUB_STEP_SUMMARY
           echo '```' >> $GITHUB_STEP_SUMMARY
@@ -54,3 +55,22 @@ jobs:
           name: coverage-report
           path: coverage.xml
           if-no-files-found: warn
+
+      # The source file => test classes map php-tests.yml selects a pull request's tests from. Saved
+      # under a fresh key per run: the scheduled run writes it in master's cache scope, which every
+      # pull request can restore, and php-tests.yml restores the newest by prefix.
+      - name: Build the test impact map
+        run: php scripts/ci/build-test-impact-map.php coverage.php test-impact-map.json
+
+      - name: Save the test impact map
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: test-impact-map.json
+          key: php-test-impact-map-${{ github.run_id }}
+
+      - name: Upload the test impact map
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-impact-map
+          path: test-impact-map.json
+          if-no-files-found: error
