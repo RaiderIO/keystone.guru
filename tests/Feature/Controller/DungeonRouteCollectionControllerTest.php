@@ -1699,7 +1699,7 @@ final class DungeonRouteCollectionControllerTest extends PublicTestCase
     }
 
     #[Test]
-    public function edit_givenOwnCollection_namesTheCollectionInTheBreadcrumb(): void
+    public function edit_givenOwnCollection_namesTheCollectionInThePageHeading(): void
     {
         // Arrange
         $creator = $this->createCreator();
@@ -1716,7 +1716,7 @@ final class DungeonRouteCollectionControllerTest extends PublicTestCase
 
             // Assert
             $response->assertOk();
-            $response->assertSee(e(__('breadcrumbs.home.edit_collection', ['name' => 'ZzTestBreadcrumbCollection'])), false);
+            $response->assertSeeInOrder(['<h1', e(sprintf(__('view_collection.edit.title'), 'ZzTestBreadcrumbCollection')), '</h1>'], false);
         } finally {
             $dungeonRouteCollection->delete();
             Feature::for($creator)->forget(CreatorProfiles::class);
@@ -1887,7 +1887,7 @@ final class DungeonRouteCollectionControllerTest extends PublicTestCase
             $response->assertOk();
             $content = (string)$response->getContent();
             $this->assertSame(1, substr_count($content, '<h1'));
-            $this->assertStringContainsString(sprintf('<h1 class="h4">%s</h1>', e(__('view_collection.index.header'))), $content);
+            $this->assertMatchesRegularExpression(sprintf('/<h1 class="[^"]*">%s<\/h1>/', preg_quote(e(__('view_collection.index.header')), '/')), $content);
         } finally {
             Feature::for($creator)->forget(CreatorProfiles::class);
             $creator->delete();

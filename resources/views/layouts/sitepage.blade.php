@@ -92,7 +92,8 @@ $breadcrumbsParams ??= [];
             @if(isset($menuItems))
                 <div class="container mb-4 {{$rootClass}}">
 
-                    @include('common.layout.breadcrumbs', ['breadcrumbs' => $breadcrumbs, 'breadcrumbsParams' => $breadcrumbsParams])
+                    {{-- px-1 lines the header up with the text inside the p-3 menu and content panels below --}}
+                    @include('common.layout.pageheader', ['breadcrumbs' => $breadcrumbs, 'breadcrumbsParams' => $breadcrumbsParams, 'classes' => 'px-1'])
 
                     <div class="row">
                         <div class="col-xl-2 bg-secondary p-3 rounded-start">
@@ -138,26 +139,7 @@ $breadcrumbsParams ??= [];
                 <div
                     class="container-fluid mb-4 {{$rootClass}} {{ $wide ? "flex-fill ps-lg-3 pe-lg-3" : ($disableDefaultRootClasses ? "" :  "col-md-8 offset-md-2") }}">
 
-                    {{-- No mx-2 here: the utility's !important margin overrides the breadcrumb row's negative
-                         gutter, pushing it ~20px right of the content rows (which the header aligns to). --}}
-                    @include('common.layout.breadcrumbs', ['breadcrumbs' => $breadcrumbs, 'breadcrumbsParams' => $breadcrumbsParams])
-
-                    @hasSection('header-title')
-                        <div class="row my-4">
-                            @hasSection('header-addition')
-                                <div class="col text-center">
-                                    <h1 class="h4">@yield('header-title')</h1>
-                                </div>
-                                <div class="ms-auto">
-                                    @yield('header-addition')
-                                </div>
-                            @else
-                                <div class="col-lg-12 text-center">
-                                    <h1 class="h4">@yield('header-title')</h1>
-                                </div>
-                            @endif
-                        </div>
-                    @endif
+                    @include('common.layout.pageheader', ['breadcrumbs' => $breadcrumbs, 'breadcrumbsParams' => $breadcrumbsParams])
 
                     @include('common.general.messages')
 

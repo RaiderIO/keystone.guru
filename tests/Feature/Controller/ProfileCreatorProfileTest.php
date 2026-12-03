@@ -1581,7 +1581,7 @@ final class ProfileCreatorProfileTest extends PublicTestCase
             // Assert
             $response->assertOk();
             $this->assertMatchesRegularExpression(
-                sprintf('/<h1 class="h4">\\s*%s\\s*<\\/h1>/', preg_quote(e(sprintf(__('view_profile.view.header'), $creator->name)), '/')),
+                sprintf('/<h1 class="[^"]*">\\s*%s\\s*<\\/h1>/', preg_quote(e(sprintf(__('view_profile.view.header'), $creator->name)), '/')),
                 (string)$response->getContent(),
             );
         } finally {

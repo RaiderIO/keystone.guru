@@ -100,7 +100,6 @@ final class OAuthAuthorizationTest extends PublicTestCase
         $response->assertSeeInOrder([
             'breadcrumb',
             __('breadcrumbs.home.account_settings'),
-            __('breadcrumbs.home.authorize_application'),
         ]);
         $content = (string)$response->getContent();
         // Approve (POST) and deny (DELETE) share the same URL, so each form is counted by its hidden fields
