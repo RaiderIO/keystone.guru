@@ -7,10 +7,12 @@ use App\Logic\Structs\IngameXY;
 use App\Logic\Structs\LatLng;
 use App\Mcp\Servers\KeystoneGuruServer;
 use App\Mcp\Tools\Route\AddPullTool;
+use App\Models\Dungeon;
 use App\Models\Enemy;
 use App\Models\EnemyPack;
 use App\Models\Faction;
 use App\Models\KillZone\KillZone;
+use App\Models\Mapping\MappingVersion;
 use App\Models\Npc\Npc;
 use App\Models\Npc\NpcClassification;
 use App\Service\Coordinates\CoordinatesServiceInterface;
@@ -69,7 +71,9 @@ final class AddPullToolTest extends McpTestCase
     {
         // Arrange
         Feature::define(WalkGraphAggroReachability::class, true);
-        [$dungeon, $mappingVersion]           = $this->findPackDungeon();
+        // The tool hands over the packs on the pull's floor, so a pack whose enemies sit on another floor than the pack is left out
+        [$dungeon, $mappingVersion] = $this->findPackDungeon(resolve: fn(Dungeon $dungeon, MappingVersion $mappingVersion) => $this->queryPacksWithEnemies($mappingVersion, 3)
+            ->every(static fn(EnemyPack $enemyPack) => $enemyPack->enemies->every(static fn(Enemy $enemy) => $enemy->floor_id === $enemyPack->floor_id)) ?: null);
         $user                                 = $this->actingAsMcpUser($this->createUser());
         $dungeonRoute                         = $this->createDungeonRoute($user, $dungeon, $mappingVersion);
         [$firstPack, $secondPack, $thirdPack] = $this->getPacksWithEnemies($mappingVersion, 3);

@@ -8,7 +8,7 @@ use App\Mcp\Tools\Route\DeleteRouteTool;
 use App\Mcp\Tools\Route\UpdateRouteSettingsTool;
 use App\Models\Dungeon;
 use App\Models\DungeonRoute\DungeonRoute;
-use App\Models\DungeonRoute\DungeonRouteAiSource;
+use App\Models\DungeonRoute\DungeonRouteAiProvider;
 use App\Models\DungeonRoute\DungeonRouteChange;
 use App\Models\KillZone\KillZone;
 use App\Models\Mapping\MappingVersion;
@@ -133,7 +133,7 @@ final class DeleteRouteToolTest extends McpTestCase
         // Assert
         $response->assertHasErrors([__('mcp.error.route_not_managed_by_ai', ['route' => $dungeonRoute->public_key])]);
         $this->assertTrue(DungeonRoute::query()->whereKey($dungeonRoute->id)->exists());
-        $this->assertSame(DungeonRouteAiSource::Claude, $dungeonRoute->fresh()->ai_source);
+        $this->assertSame(DungeonRouteAiProvider::Anthropic, $dungeonRoute->fresh()->ai_provider);
     }
 
     #[Test]
@@ -215,8 +215,8 @@ final class DeleteRouteToolTest extends McpTestCase
     {
         $dungeonRoute = $this->createDungeonRoute($author, $dungeon, $mappingVersion);
         DungeonRoute::query()->whereKey($dungeonRoute->id)->update([
-            'ai_source'  => DungeonRouteAiSource::Claude->value,
-            'ai_managed' => true,
+            'ai_provider' => DungeonRouteAiProvider::Anthropic->value,
+            'ai_managed'  => true,
         ]);
 
         return $dungeonRoute->refresh();

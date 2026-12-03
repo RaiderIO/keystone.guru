@@ -32,7 +32,8 @@ readonly class DungeonRouteFormatter
             'title'           => $dungeonRoute->title,
             'dungeon'         => $dungeonRoute->dungeon->key,
             'published_state' => array_search($dungeonRoute->published_state_id, PublishedState::ALL, true) ?: null,
-            'ai_source'       => $dungeonRoute->ai_source?->value,
+            'ai_provider'     => $dungeonRoute->ai_provider?->value,
+            'ai_model'        => $dungeonRoute->ai_model,
             'url'             => route('dungeonroute.view', [
                 'dungeon'      => $dungeonRoute->dungeon,
                 'dungeonroute' => $dungeonRoute,

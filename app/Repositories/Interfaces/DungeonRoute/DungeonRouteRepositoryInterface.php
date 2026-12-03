@@ -4,7 +4,7 @@ namespace App\Repositories\Interfaces\DungeonRoute;
 
 use App\Models\Dungeon;
 use App\Models\DungeonRoute\DungeonRoute;
-use App\Models\DungeonRoute\DungeonRouteAiSource;
+use App\Models\DungeonRoute\DungeonRouteAiProvider;
 use App\Models\Season;
 use App\Models\User;
 use App\Repositories\BaseRepositoryInterface;
@@ -186,11 +186,12 @@ interface DungeonRouteRepositoryInterface extends BaseRepositoryInterface
     /**
      * Marks a route an AI client just created through the MCP server: its provenance, and that the AI manages it.
      */
-    public function updatePublishedStateAndAiSource(
-        DungeonRoute         $dungeonRoute,
-        int                  $publishedStateId,
-        DungeonRouteAiSource $aiSource,
-        ?string              $aiClientName,
+    public function updatePublishedStateAndAiProvider(
+        DungeonRoute           $dungeonRoute,
+        int                    $publishedStateId,
+        DungeonRouteAiProvider $aiProvider,
+        ?string                $aiModel,
+        ?string                $aiClientName,
     ): void;
 
     /**

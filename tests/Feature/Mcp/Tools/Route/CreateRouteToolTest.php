@@ -7,7 +7,7 @@ use App\Mcp\Tools\Route\CreateRouteTool;
 use App\Models\Dungeon;
 use App\Models\DungeonDifficulty;
 use App\Models\DungeonRoute\DungeonRoute;
-use App\Models\DungeonRoute\DungeonRouteAiSource;
+use App\Models\DungeonRoute\DungeonRouteAiProvider;
 use App\Models\PublishedState;
 use App\Service\User\ApiTokenScope;
 use Laravel\Passport\ClientRepository;
@@ -101,7 +101,7 @@ final class CreateRouteToolTest extends McpTestCase
     }
 
     #[Test]
-    public function handle_givenClaudeClient_marksTheRouteAsCreatedByClaude(): void
+    public function handle_givenClaudeClient_marksTheProviderAnthropic(): void
     {
         // Arrange
         [$dungeon] = $this->findPackDungeon();
@@ -117,17 +117,86 @@ final class CreateRouteToolTest extends McpTestCase
             $content      = $this->structuredContent($response);
             $dungeonRoute = DungeonRoute::query()->where('public_key', $content['public_key'])->firstOrFail();
             $this->assertSame($user->id, $dungeonRoute->author_id);
-            $this->assertSame(DungeonRouteAiSource::Claude, $dungeonRoute->ai_source);
             $this->assertSame('Claude Code (ksg-local)', $dungeonRoute->ai_client_name);
             $this->assertTrue($dungeonRoute->isManagedByAi());
-            $this->assertSame(DungeonRouteAiSource::Claude->value, $content['ai_source']);
+            $this->assertNull(DungeonRoute::query()->whereKey($dungeonRoute->id)->toBase()->value('ai_source'));
+            $this->assertArrayNotHasKey('ai_source', $content);
+            $this->assertSame(DungeonRouteAiProvider::Anthropic, $dungeonRoute->ai_provider);
+            $this->assertNull($dungeonRoute->ai_model);
+            $this->assertSame(DungeonRouteAiProvider::Anthropic->value, $content['ai_provider']);
         } finally {
             $client->delete();
         }
     }
 
     #[Test]
-    public function handle_givenTokenWithoutClient_marksTheRouteAsCreatedByAnotherAi(): void
+    public function handle_givenModel_marksTheRouteWithTheModelsProviderOverTheClients(): void
+    {
+        // Arrange
+        [$dungeon] = $this->findPackDungeon();
+        $client    = app(ClientRepository::class)->createAuthorizationCodeGrantClient('Claude Code (ksg-local)', ['http://localhost/callback']);
+        $this->actingAsMcpUser($this->createUser(), [ApiTokenScope::RoutesWrite], $client);
+
+        try {
+            // Act
+            $response = KeystoneGuruServer::tool(CreateRouteTool::class, ['dungeon' => $dungeon->key, 'title' => 'AI route', 'model' => ' gpt-5 ']);
+
+            // Assert
+            $response->assertHasNoErrors();
+            $content      = $this->structuredContent($response);
+            $dungeonRoute = DungeonRoute::query()->where('public_key', $content['public_key'])->firstOrFail();
+            $this->assertSame(DungeonRouteAiProvider::OpenAi, $dungeonRoute->ai_provider);
+            $this->assertSame('gpt-5', $dungeonRoute->ai_model);
+            $this->assertSame('Claude Code (ksg-local)', $dungeonRoute->ai_client_name);
+            $this->assertSame(DungeonRouteAiProvider::OpenAi->value, $content['ai_provider']);
+            $this->assertSame('gpt-5', $content['ai_model']);
+        } finally {
+            $client->delete();
+        }
+    }
+
+    #[Test]
+    public function handle_givenThirdPartyClientNamingClaudeWithoutModel_marksTheProviderUnknown(): void
+    {
+        // Arrange
+        [$dungeon] = $this->findPackDungeon();
+        $client    = app(ClientRepository::class)->createAuthorizationCodeGrantClient('MCP probe (Claude Code verification)', ['http://localhost/callback']);
+        $this->actingAsMcpUser($this->createUser(), [ApiTokenScope::RoutesWrite], $client);
+
+        try {
+            // Act
+            $response = KeystoneGuruServer::tool(CreateRouteTool::class, ['dungeon' => $dungeon->key, 'title' => 'AI route']);
+
+            // Assert
+            $response->assertHasNoErrors();
+            $dungeonRoute = DungeonRoute::query()->where('public_key', $this->structuredContent($response)['public_key'])->firstOrFail();
+            $this->assertSame(DungeonRouteAiProvider::Unknown, $dungeonRoute->ai_provider);
+            $this->assertNull($dungeonRoute->ai_model);
+        } finally {
+            $client->delete();
+        }
+    }
+
+    #[Test]
+    public function handle_givenModelLongerThanTheColumn_storesItTruncated(): void
+    {
+        // Arrange
+        [$dungeon] = $this->findPackDungeon();
+        $this->actingAsMcpUser($this->createUser());
+        $model = sprintf('claude-%s', str_repeat('x', 200));
+
+        // Act
+        $response = KeystoneGuruServer::tool(CreateRouteTool::class, ['dungeon' => $dungeon->key, 'title' => 'AI route', 'model' => $model]);
+
+        // Assert
+        $response->assertHasNoErrors();
+        $dungeonRoute = DungeonRoute::query()->where('public_key', $this->structuredContent($response)['public_key'])->firstOrFail();
+        $this->assertSame(mb_substr($model, 0, 100), $dungeonRoute->ai_model);
+        $this->assertSame(DungeonRouteAiProvider::Anthropic, $dungeonRoute->ai_provider);
+    }
+
+    #[Test]
+    public function handle_givenTokenWithoutClient_marksTheProviderUnknown(): void
     {
         // Arrange
         [$dungeon] = $this->findPackDungeon();
@@ -139,8 +208,9 @@ final class CreateRouteToolTest extends McpTestCase
         // Assert
         $response->assertHasNoErrors();
         $dungeonRoute = DungeonRoute::query()->where('public_key', $this->structuredContent($response)['public_key'])->firstOrFail();
-        $this->assertSame(DungeonRouteAiSource::Other, $dungeonRoute->ai_source);
         $this->assertNull($dungeonRoute->ai_client_name);
+        $this->assertSame(DungeonRouteAiProvider::Unknown, $dungeonRoute->ai_provider);
+        $this->assertNull($dungeonRoute->ai_model);
     }
 
     #[Test]

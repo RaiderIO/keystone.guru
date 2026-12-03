@@ -4,7 +4,7 @@ namespace App\Repositories\Stub\DungeonRoute;
 
 use App\Models\Dungeon;
 use App\Models\DungeonRoute\DungeonRoute;
-use App\Models\DungeonRoute\DungeonRouteAiSource;
+use App\Models\DungeonRoute\DungeonRouteAiProvider;
 use App\Models\Season;
 use App\Models\User;
 use App\Repositories\Database\DungeonRoute\Dtos\KillZoneEnemyForces;
@@ -183,11 +183,12 @@ class DungeonRouteRepository extends StubRepository implements DungeonRouteRepos
     {
     }
 
-    public function updatePublishedStateAndAiSource(
-        DungeonRoute         $dungeonRoute,
-        int                  $publishedStateId,
-        DungeonRouteAiSource $aiSource,
-        ?string              $aiClientName,
+    public function updatePublishedStateAndAiProvider(
+        DungeonRoute           $dungeonRoute,
+        int                    $publishedStateId,
+        DungeonRouteAiProvider $aiProvider,
+        ?string                $aiModel,
+        ?string                $aiClientName,
     ): void {
     }
 

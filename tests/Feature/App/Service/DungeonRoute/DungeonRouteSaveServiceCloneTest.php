@@ -4,7 +4,7 @@ namespace Tests\Feature\App\Service\DungeonRoute;
 
 use App\Models\CharacterClassSpecialization;
 use App\Models\DungeonRoute\DungeonRoute;
-use App\Models\DungeonRoute\DungeonRouteAiSource;
+use App\Models\DungeonRoute\DungeonRouteAiProvider;
 use App\Models\DungeonRoute\DungeonRoutePlayerSpecialization;
 use App\Models\MapIcon;
 use App\Models\MapIconType;
@@ -99,14 +99,15 @@ final class DungeonRouteSaveServiceCloneTest extends DungeonRouteSaveServiceTest
     }
 
     #[Test]
-    public function cloneRoute_givenAiCreatedSource_keepsTheAiSource(): void
+    public function cloneRoute_givenAiCreatedSource_keepsTheAiProvider(): void
     {
         // Arrange
         Auth::loginUsingId(1);
 
         $source = DungeonRoute::factory()->create([
-            'ai_source'      => DungeonRouteAiSource::Codex,
             'ai_client_name' => 'Codex',
+            'ai_provider'    => DungeonRouteAiProvider::OpenAi,
+            'ai_model'       => 'gpt-5',
         ]);
 
         $thumbnailService = $this->createMockPublic(ThumbnailServiceInterface::class);
@@ -120,8 +121,9 @@ final class DungeonRouteSaveServiceCloneTest extends DungeonRouteSaveServiceTest
             $clone = $service->cloneRoute($source);
 
             // Assert
-            $this->assertSame(DungeonRouteAiSource::Codex, $clone->fresh()->ai_source);
             $this->assertSame('Codex', $clone->fresh()->ai_client_name);
+            $this->assertSame(DungeonRouteAiProvider::OpenAi, $clone->fresh()->ai_provider);
+            $this->assertSame('gpt-5', $clone->fresh()->ai_model);
         } finally {
             Auth::logout();
             if ($clone?->id !== null) {
@@ -138,8 +140,8 @@ final class DungeonRouteSaveServiceCloneTest extends DungeonRouteSaveServiceTest
         Auth::loginUsingId(1);
 
         $source = DungeonRoute::factory()->create([
-            'ai_source'  => DungeonRouteAiSource::Claude,
-            'ai_managed' => true,
+            'ai_provider' => DungeonRouteAiProvider::Anthropic,
+            'ai_managed'  => true,
         ]);
 
         $thumbnailService = $this->createMockPublic(ThumbnailServiceInterface::class);
@@ -154,7 +156,7 @@ final class DungeonRouteSaveServiceCloneTest extends DungeonRouteSaveServiceTest
 
             // Assert
             $this->assertTrue($source->fresh()->isManagedByAi());
-            $this->assertSame(DungeonRouteAiSource::Claude, $clone->fresh()->ai_source);
+            $this->assertSame(DungeonRouteAiProvider::Anthropic, $clone->fresh()->ai_provider);
             $this->assertFalse($clone->fresh()->isManagedByAi());
         } finally {
             Auth::logout();
