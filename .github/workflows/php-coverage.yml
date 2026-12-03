@@ -36,20 +36,29 @@ jobs:
       - name: Switch APP_ENV to testing
         run: echo "APP_ENV=testing" >> .env
 
-      # The --coverage-filter directories (on top of phpunit.xml's app/) feed the test impact map: which
-      # tests load a translation file, a factory or shared test code. The coverage figures include them
-      # too. pcov only records under pcov.directory, which defaults to app/ alone.
+      # The test impact map also needs to know which tests load a translation file, a factory or shared
+      # test code, so this run's coverage source adds those to phpunit.xml's app/ (and the coverage
+      # figures include them). Test classes stay out: recording their own lines exhausts the 2 GB
+      # memory limit. pcov only records under pcov.directory, which defaults to app/ alone.
+      - name: Write the coverage configuration
+        run: |
+          {
+            echo '            <directory suffix=".php">./lang</directory>'
+            echo '            <directory suffix=".php">./database/factories</directory>'
+            find tests -name '*.php' ! -name '*Test.php' ! -path 'tests/Unit/PHPStan/Rules/data/*' | sort | sed 's#.*#            <file>./&</file>#'
+          } > "$RUNNER_TEMP/coverage-includes.xml"
+          sed "\#<directory suffix=\".php\">./app</directory>#r $RUNNER_TEMP/coverage-includes.xml" phpunit.xml > phpunit.coverage.xml
+          grep -c '<file>' phpunit.coverage.xml
+
       - name: Run PHPUnit with coverage
         env:
           TEST_IMPACT_MAP_OUTPUT: test-impact-map.json
         run: |
           set -o pipefail
-          php -d pcov.directory=. -d 'pcov.exclude=~/(vendor|storage|node_modules)/~' ./vendor/bin/phpunit \
+          php -d pcov.directory=. -d 'pcov.exclude=~(/vendor/|/storage/|/node_modules/|Test\.php$)~' ./vendor/bin/phpunit \
+            --configuration phpunit.coverage.xml \
             --coverage-text \
             --coverage-clover=coverage.xml \
-            --coverage-filter lang \
-            --coverage-filter database/factories \
-            --coverage-filter tests \
             --extension 'Tests\Ci\TestImpactMapExtension' \
             | tee phpunit-output.txt
           echo "## Test Coverage" >> $GITHUB_STEP_SUMMARY

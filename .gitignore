@@ -85,3 +85,4 @@ __pycache__/
 /www_main_node_modules_placeholder
 lang/texts_to_translate.json
 /phpunit.selected.xml
+/phpunit.coverage.xml
