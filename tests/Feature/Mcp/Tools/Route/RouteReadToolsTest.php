@@ -201,7 +201,8 @@ final class RouteReadToolsTest extends McpTestCase
             challengeMode: true,
             dungeonActive: true,
             minEnemyPacks: 2,
-            resolve: static fn($dungeon, $mappingVersion) => $mappingVersion->enemies()
+            // A mapping version requiring no enemy forces (e.g. Upper Blackrock Spire) never reports any missing
+            resolve: static fn($dungeon, $mappingVersion) => $mappingVersion->enemy_forces_required > 0 && $mappingVersion->enemies()
                 ->where(self::excludeMdtPlaceholders(...))
                 ->whereNull('seasonal_index')
                 ->whereNull('dungeon_difficulty')
