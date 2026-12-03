@@ -13,6 +13,9 @@ enum NotificationType: string
     /** A free-text message composed by an admin, shown verbatim in the language it was typed in. */
     case AdminCustom = 'admin_custom';
 
+    /** A new major version of Keystone.guru was released; params: `version` (the release tag). */
+    case MajorRelease = 'major_release';
+
     public function titleLangKey(): string
     {
         return sprintf('notifications.%s.title', $this->value);
@@ -26,7 +29,8 @@ enum NotificationType: string
     public function icon(): string
     {
         return match ($this) {
-            self::AdminCustom => 'fa-bullhorn',
+            self::AdminCustom  => 'fa-bullhorn',
+            self::MajorRelease => 'fa-rocket',
         };
     }
 
@@ -36,7 +40,8 @@ enum NotificationType: string
     public function isPlainText(): bool
     {
         return match ($this) {
-            self::AdminCustom => true,
+            self::AdminCustom  => true,
+            self::MajorRelease => false,
         };
     }
 
@@ -52,7 +57,7 @@ enum NotificationType: string
     public function supportedChannels(): array
     {
         return match ($this) {
-            self::AdminCustom => [NotificationChannel::Internal],
+            self::AdminCustom, self::MajorRelease => [NotificationChannel::Internal],
         };
     }
 }

@@ -2,8 +2,13 @@
 
 namespace Tests\Feature\App\Console\Commands\Release;
 
+use App\Models\Notification\Enums\NotificationAudience;
+use App\Models\Notification\Enums\NotificationType;
+use App\Models\Notification\NotificationMessage;
+use App\Models\ReleaseReportLog;
 use App\Repositories\Interfaces\ReleaseReportLogRepositoryInterface;
 use App\Service\Discord\DiscordApiServiceInterface;
+use App\Service\Notification\NotificationServiceInterface;
 use GrahamCampbell\GitHub\Facades\GitHub;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
@@ -67,6 +72,7 @@ final class ReportTest extends PublicTestCase
                 return true;
             });
         app()->instance(DiscordApiServiceInterface::class, $discordApiService);
+        app()->instance(NotificationServiceInterface::class, $this->createMockPublic(NotificationServiceInterface::class));
 
         $releaseReportLogRepository = RepositoryFixtures::getReleaseReportLogRepositoryMock($this);
         app()->instance(ReleaseReportLogRepositoryInterface::class, $releaseReportLogRepository);
@@ -260,6 +266,194 @@ final class ReportTest extends PublicTestCase
 
         // Act & Assert
         $this->artisan('release:report', ['version' => 'v15.3.3'])->assertExitCode(0);
+    }
+
+    #[Test]
+    public function handle_givenMajorRelease_notifiesEveryoneAndLogsItOnlyOnce(): void
+    {
+        // Arrange
+        config()->set('app.type', 'production');
+        [$tag, $previousTag] = $this->uniqueMajorReleaseTags();
+
+        $this->mockGithubReleases([
+            $this->githubRelease($tag, '* #1234 Big new feature.'),
+            $this->githubRelease($previousTag, '* #1230 Some other change.'),
+        ]);
+        $this->mockDiscordApiServiceAccepting();
+
+        try {
+            // Act
+            $this->artisan('release:report', ['version' => $tag])->assertExitCode(0);
+            $this->artisan('release:report', ['version' => $tag])->assertExitCode(0);
+
+            // Assert
+            $notificationMessages = NotificationMessage::query()->where('dedupe_key', sprintf('major_release:%s', $tag))->get();
+            self::assertCount(1, $notificationMessages);
+            $notificationMessage = $notificationMessages->first();
+            self::assertSame(NotificationType::MajorRelease, $notificationMessage->type);
+            self::assertSame(NotificationAudience::Global, $notificationMessage->audience);
+            self::assertSame(['version' => $tag], $notificationMessage->params);
+            self::assertSame(route('release.view', ['version' => $tag], false), $notificationMessage->url);
+
+            self::assertSame(1, $this->countReleaseReportLogs($tag, 'notification'));
+            self::assertSame(1, $this->countReleaseReportLogs($tag, 'discord'));
+        } finally {
+            $this->cleanUpRelease($tag);
+        }
+    }
+
+    #[Test]
+    public function handle_givenMajorReleaseAlreadyReportedOnDiscord_stillNotifiesEveryone(): void
+    {
+        // Arrange
+        config()->set('app.type', 'production');
+        [$tag, $previousTag] = $this->uniqueMajorReleaseTags();
+
+        $this->mockGithubReleases([
+            $this->githubRelease($tag, '* #1234 Big new feature.'),
+            $this->githubRelease($previousTag, '* #1230 Some other change.'),
+        ]);
+
+        $discordApiService = $this->createMockPublic(DiscordApiServiceInterface::class);
+        $discordApiService->expects($this->never())->method('sendEmbeds');
+        app()->instance(DiscordApiServiceInterface::class, $discordApiService);
+
+        ReleaseReportLog::create(['version' => $tag, 'platform' => 'discord']);
+
+        try {
+            // Act
+            $this->artisan('release:report', ['version' => $tag])->assertExitCode(0);
+
+            // Assert
+            self::assertSame(1, NotificationMessage::query()->where('dedupe_key', sprintf('major_release:%s', $tag))->count());
+            self::assertSame(1, $this->countReleaseReportLogs($tag, 'notification'));
+            self::assertSame(1, $this->countReleaseReportLogs($tag, 'discord'));
+        } finally {
+            $this->cleanUpRelease($tag);
+        }
+    }
+
+    #[Test]
+    public function handle_givenMinorRelease_createsNoNotification(): void
+    {
+        // Arrange
+        config()->set('app.type', 'production');
+        [$tag]    = $this->uniqueMajorReleaseTags();
+        $minorTag = str_replace('.0.0', '.1.0', $tag);
+
+        $this->mockGithubReleases([
+            $this->githubRelease($minorTag, '* #1234 Small new feature.'),
+            $this->githubRelease($tag, '* #1230 Some other change.'),
+        ]);
+        $this->mockDiscordApiServiceAccepting();
+
+        try {
+            // Act
+            $this->artisan('release:report', ['version' => $minorTag])->assertExitCode(0);
+
+            // Assert - the Discord report is the control that the command did run for this version
+            self::assertSame(1, $this->countReleaseReportLogs($minorTag, 'discord'));
+            self::assertSame(0, NotificationMessage::query()->where('dedupe_key', sprintf('major_release:%s', $minorTag))->count());
+            self::assertSame(0, $this->countReleaseReportLogs($minorTag, 'notification'));
+        } finally {
+            $this->cleanUpRelease($minorTag);
+        }
+    }
+
+    /**
+     * The oldest release on the page has nothing to compare against, so it cannot be told apart from
+     * a major one and must not reach every user.
+     *
+     * @throws Exception
+     */
+    #[Test]
+    public function handle_givenReleaseWithoutPreviousRelease_createsNoNotification(): void
+    {
+        // Arrange
+        $this->mockGithubReleases([
+            $this->githubRelease('v16.0.0', '* #1234 Big new feature.'),
+        ]);
+        $this->mockDiscordApiServiceAccepting();
+
+        $notificationService = $this->createMockPublic(NotificationServiceInterface::class);
+        $notificationService->expects($this->never())->method('notifyEveryone');
+        app()->instance(NotificationServiceInterface::class, $notificationService);
+
+        $releaseReportLogRepository = RepositoryFixtures::getReleaseReportLogRepositoryMock($this);
+        $releaseReportLogRepository->expects($this->once())->method('create')
+            ->with(['version' => 'v16.0.0', 'platform' => 'discord']);
+        app()->instance(ReleaseReportLogRepositoryInterface::class, $releaseReportLogRepository);
+
+        // Act & Assert
+        $this->artisan('release:report', ['version' => 'v16.0.0'])->assertExitCode(0);
+    }
+
+    /**
+     * Local skips the Discord dedupe so a developer can re-post, but a notification reaches every
+     * user, so it is deduplicated in every environment.
+     *
+     * @throws Exception
+     */
+    #[Test]
+    public function handle_givenLocalAndAlreadyNotifiedMajorRelease_doesNotNotifyAgain(): void
+    {
+        // Arrange
+        config()->set('app.type', 'local');
+
+        $this->mockGithubReleases([
+            $this->githubRelease('v16.0.0', '* #1234 Big new feature.'),
+            $this->githubRelease('v15.3.3', '* #1230 Some other change.'),
+        ]);
+        $this->mockDiscordApiServiceAccepting();
+
+        $notificationService = $this->createMockPublic(NotificationServiceInterface::class);
+        $notificationService->expects($this->never())->method('notifyEveryone');
+        app()->instance(NotificationServiceInterface::class, $notificationService);
+
+        $releaseReportLogRepository = RepositoryFixtures::getReleaseReportLogRepositoryMock($this);
+        $releaseReportLogRepository->expects($this->once())->method('hasReportedVersionOnPlatform')
+            ->with('v16.0.0', 'notification')
+            ->willReturn(true);
+        // Local re-posts on Discord, the control that the run went past the notification step
+        $releaseReportLogRepository->expects($this->once())->method('create')
+            ->with(['version' => 'v16.0.0', 'platform' => 'discord']);
+        app()->instance(ReleaseReportLogRepositoryInterface::class, $releaseReportLogRepository);
+
+        // Act & Assert
+        $this->artisan('release:report', ['version' => 'v16.0.0'])->assertExitCode(0);
+    }
+
+    /**
+     * A major version far beyond any real release, so the dedupe key and log rows are this test's own.
+     *
+     * @return array{0: string, 1: string}
+     */
+    private function uniqueMajorReleaseTags(): array
+    {
+        $major = random_int(100000, 999999);
+
+        return [sprintf('v%d.0.0', $major), sprintf('v%d.4.2', $major - 1)];
+    }
+
+    private function mockDiscordApiServiceAccepting(): void
+    {
+        $discordApiService = $this->createMockPublic(DiscordApiServiceInterface::class);
+        $discordApiService->method('sendEmbeds')->willReturn(true);
+        app()->instance(DiscordApiServiceInterface::class, $discordApiService);
+    }
+
+    private function countReleaseReportLogs(string $version, string $platform): int
+    {
+        return ReleaseReportLog::query()->where('version', $version)->where('platform', $platform)->count();
+    }
+
+    private function cleanUpRelease(string $tag): void
+    {
+        $notificationService = app(NotificationServiceInterface::class);
+        NotificationMessage::query()->where('dedupe_key', sprintf('major_release:%s', $tag))->get()
+            ->each(static fn(NotificationMessage $notificationMessage) => $notificationService->retract($notificationMessage));
+
+        ReleaseReportLog::query()->where('version', $tag)->delete();
     }
 
     /** @param array<int, array<string, mixed>> $githubReleases */

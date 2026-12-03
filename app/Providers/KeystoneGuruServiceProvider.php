@@ -191,6 +191,7 @@ use App\Service\Notification\NotificationRenderServiceInterface;
 use App\Service\Notification\NotificationService;
 use App\Service\Notification\NotificationServiceInterface;
 use App\Service\Notification\Renderer\AdminCustomNotificationRenderer;
+use App\Service\Notification\Renderer\MajorReleaseNotificationRenderer;
 use App\Service\Npc\NpcEncounterMechanicService;
 use App\Service\Npc\NpcEncounterMechanicServiceInterface;
 use App\Service\Npc\NpcService;
@@ -403,7 +404,10 @@ class KeystoneGuruServiceProvider extends ServiceProvider
 
         // Notifications. The renderer and channel lists are tagged rather than injected directly so
         // a new notification type or delivery channel is one registration here and nothing else
-        $this->app->tag([AdminCustomNotificationRenderer::class], 'notification.renderers');
+        $this->app->tag([
+            AdminCustomNotificationRenderer::class,
+            MajorReleaseNotificationRenderer::class,
+        ], 'notification.renderers');
         $this->app->tag([InternalNotificationChannel::class], 'notification.channels');
         $this->app->bind(NotificationRenderServiceInterface::class, static fn(Application $app): NotificationRenderService => new NotificationRenderService(
             iterator_to_array($app->tagged('notification.renderers')),
