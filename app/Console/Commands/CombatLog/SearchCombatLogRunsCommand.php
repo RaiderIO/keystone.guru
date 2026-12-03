@@ -4,6 +4,7 @@ namespace App\Console\Commands\CombatLog;
 
 use App\Models\Dungeon;
 use App\Service\RaiderIO\RaiderIOApiServiceInterface;
+use App\Service\RaiderIO\RaiderIOSeasonSlug;
 use App\Service\Season\SeasonServiceInterface;
 use Illuminate\Console\Command;
 use RuntimeException;
@@ -28,7 +29,9 @@ class SearchCombatLogRunsCommand extends Command
         {--min-level=10 : Minimum mythic level}
         {--from-days=7 : completedAt window start, days ago}
         {--limit=20 : Maximum number of runs to return}
-        {--offset=0 : Search pagination offset}';
+        {--offset=0 : Search pagination offset}
+        {--season= : Raider.IO season slug to query instead of the current season, e.g. season-mn-2-ptr or mn-2-ptr}
+        {--ptr : Query the PTR season of the upcoming season, or of the season given with --season}';
 
     /**
      * The console command description.
@@ -64,6 +67,8 @@ class SearchCombatLogRunsCommand extends Command
 
         $response = $this->raiderIOApiService->searchAdvancedRuns($filter);
 
+        $season->loadMissing('expansion');
+
         /** @var \Illuminate\Support\Collection<int|string, Dungeon> $dungeonsByChallengeModeId */
         $dungeonsByChallengeModeId = Dungeon::query()->whereNotNull('challenge_mode_id')->get()->keyBy('challenge_mode_id');
 
@@ -86,7 +91,8 @@ class SearchCombatLogRunsCommand extends Command
         $this->table(['Run ID', 'Dungeon', 'Level', 'Member Specs'], $rows);
 
         $this->info(sprintf(
-            'combatlog:searchruns — found=%d total=%s',
+            'combatlog:searchruns — season=%s found=%d total=%s',
+            $filter->seasonSlug ?? RaiderIOSeasonSlug::forSeason($season),
             count($response->runs),
             $response->total !== null ? (string)$response->total : 'unknown',
         ));
