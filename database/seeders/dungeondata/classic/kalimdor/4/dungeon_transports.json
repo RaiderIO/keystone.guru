@@ -50,8 +50,8 @@
         "target_dungeon_id": 184,
         "link_key": "boat-auberdine-stormwind",
         "faction": "alliance",
-        "path_vertices_json": "[{\"lat\":-81.0,\"lng\":123.9,\"floor_id\":477},{\"lat\":-57.0,\"lng\":170.0,\"floor_id\":497},{\"lat\":-48.0,\"lng\":178.5,\"floor_id\":497},{\"lat\":-29.0,\"lng\":217.0,\"floor_id\":497},{\"lat\":-36.5,\"lng\":248.0,\"floor_id\":497},{\"lat\":-128.0,\"lng\":384.0,\"floor_id\":497}]",
-        "lat": -81.0,
+        "path_vertices_json": "[{\"lat\":-81.393899,\"lng\":124.193987,\"floor_id\":477},{\"lat\":-58.96875,\"lng\":169.25,\"floor_id\":497},{\"lat\":-50.9375,\"lng\":177.53125,\"floor_id\":497},{\"lat\":-32.5,\"lng\":216.5625,\"floor_id\":497},{\"lat\":-38,\"lng\":247.75,\"floor_id\":497},{\"lat\":-128.424001,\"lng\":384.457606,\"floor_id\":497}]",
+        "lat": -81,
         "lng": 123.9,
         "comment": "Auberdine -> Stormwind Harbor"
     }
