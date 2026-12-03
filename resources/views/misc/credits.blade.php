@@ -38,18 +38,18 @@
 
 
     <h2 class="mt-4">{{ __('view_misc.credits.header_libraries') }}</h2>
-    <h4>
+    <h3 class="h4">
         General
-    </h4>
+    </h3>
     <p>
     <ul>
         <li>{{ html()->a(url('https://datatables.net/'), 'Datatables') }}</li>
         <li>{{ html()->a(url('https://getbootstrap.com/'), 'Bootstrap 4') }}</li>
     </ul>
     </p>
-    <h4>
+    <h3 class="h4">
         Map technology
-    </h4>
+    </h3>
     <p>
     <ul>
         <li>{{ html()->a(url('https://leafletjs.com'), 'Leaflet') }}</li>
@@ -59,9 +59,9 @@
         <li>{{ html()->a(url('https://github.com/maxogden/geojson-js-utils'), 'Geojson Utils') }}</li>
     </ul>
     </p>
-    <h4>
+    <h3 class="h4">
         Server-side
-    </h4>
+    </h3>
     <p>
     <ul>
         <li>{{ html()->a(url('https://laravel.com/'), 'Laravel') }}</li>
@@ -69,44 +69,44 @@
     </p>
 
     <h2 class="mt-4">{{ __('view_misc.credits.header_images') }}</h2>
-    <h4>
+    <h3 class="h4">
         Alliance & Horde icons
-    </h4>
+    </h3>
     <p>
         {{ html()->a(url('https://www.deviantart.com/atriace/art/Alliance-Horde-Faction-Logos-193328658'), 'atriace on DeviantArt') }}
     </p>
 
-    <h4>
+    <h3 class="h4">
         Crossed swords icon
-    </h4>
+    </h3>
     <p>
         {{ html()->a(url('https://thenounproject.com/term/crossed-swords/152699/'), 'The Noun Project') }}
     </p>
 
-    <h4>
+    <h3 class="h4">
         Image upscaling
-    </h4>
+    </h3>
     <p>
         {{ html()->a(url('https://topazlabs.com/gigapixel-ai/'), 'Topaz Gigapixel AI') }}
     </p>
 
-    <h4>
+    <h3 class="h4">
         In-game icon pack
-    </h4>
+    </h3>
     <p>
         {{ html()->a(url('https://barrens.chat/viewtopic.php?f=5&t=63&p=1726#p1726'), 'barrens.chat') }}
     </p>
 
-    <h4>
+    <h3 class="h4">
         Radio icons
-    </h4>
+    </h3>
     <p>
         {{ html()->a(url('https://loading.io/spinner/radio'), url('https://loading.io/spinner/radio')) }}
     </p>
 
-    <h4>
+    <h3 class="h4">
         Enemy type icons
-    </h4>
+    </h3>
     <p>
     <ul>
         <li>
@@ -154,9 +154,9 @@
     </ul>
     </p>
 
-    <h4>
+    <h3 class="h4">
         Truesight icon
-    </h4>
+    </h3>
     <p>
     <ul>
         <li>
@@ -165,9 +165,9 @@
     </ul>
     </p>
 
-    <h4>
+    <h3 class="h4">
         Comment/question mark icon
-    </h4>
+    </h3>
     <p>
     <ul>
         <li>
@@ -177,18 +177,18 @@
     </ul>
     </p>
 
-    <h4>
+    <h3 class="h4">
         Warlords of Draenor artwork by Liang xing (used with permission)
-    </h4>
+    </h3>
     <ul>
         <li>
             <a href="https://www.artstation.com/artwork/QzNqL">https://www.artstation.com/artwork/QzNqL</a>
         </li>
     </ul>
 
-    <h4>
+    <h3 class="h4">
         Class icons
-    </h4>
+    </h3>
     <ul>
         <li>
             <a href="https://twitter.com/keyboardturn/status/1561631145447473153">@keyboardturn on Twitter</a>

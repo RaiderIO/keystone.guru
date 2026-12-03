@@ -72,9 +72,9 @@ $member ??= false;
                 </div>
             </div>
         @else
-            <h1 class="text-primary">
+            <div class="h1 text-primary">
                 <i class="fas fa-ban"></i>
-            </h1>
+            </div>
             <p>
                 {{ __('view_team.invite.invite_not_found') }}
             </p>

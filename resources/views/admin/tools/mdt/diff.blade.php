@@ -69,9 +69,9 @@ use Illuminate\Support\Collection;
 
     @foreach($warnings as $key => $category)
         <div class="mb-3">
-            <h1>
+            <h2 class="h1">
                 {{ $headers[$key] }}
-            </h1>
+            </h2>
             <table class="w-100">
                 <tr>
                     <th width="15%">{{ __('view_admin.tools.mdt.diff.table_header_dungeon') }}</th>

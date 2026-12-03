@@ -13,9 +13,9 @@ use App\Models\TeamUser;
 ?>
 
 <div class="tab-pane fade" id="members" role="tabpanel" aria-labelledby="members-tab">
-    <h4>
+    <h2 class="h4">
         {{ __('view_team.edittabs.members.title') }}
-    </h4>
+    </h2>
     <div class="mb-3">
         @component('common.general.alert', ['type' => 'info', 'name' => 'team-invite-info'])
             {{ __('view_team.edittabs.members.invite_code_share_warning') }}

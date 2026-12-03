@@ -136,13 +136,13 @@ $dungeonSelectId = 'dungeon_id_select';
         <div id="create_route">
             <div class="card">
                 <div class="card-header" id="create_route_advanced_heading">
-                    <h5 class="mb-0">
+                    <h2 class="h5 mb-0">
                         <a href="#" class="btn btn-link" data-bs-toggle="collapse"
                            data-bs-target="#create_route_advanced_collapse"
                            aria-expanded="false" aria-controls="create_route_advanced_collapse">
                             {{ __('view_common.forms.createroute.advanced_options') }}
                         </a>
-                    </h5>
+                    </h2>
                 </div>
 
                 <div id="create_route_advanced_collapse" class="collapse"

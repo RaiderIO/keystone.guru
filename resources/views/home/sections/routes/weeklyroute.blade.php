@@ -13,7 +13,7 @@ use Illuminate\Support\Collection;
 ?>
 <div class="row g-0 my-4 px-2">
     <div class="col">
-        <h4>{{ __('view_home.sections.routes.weeklyroute.header') }}</h4>
+        <h2 class="h4">{{ __('view_home.sections.routes.weeklyroute.header') }}</h2>
         <p>
             {!!
                 __('view_home.sections.routes.weeklyroute.subheader', [

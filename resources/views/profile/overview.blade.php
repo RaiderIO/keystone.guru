@@ -1,4 +1,6 @@
-@extends('layouts.sitepage', ['rootClass' => 'col-xl-10 offset-xl-1', 'wide' => true, 'title' => __('view_profile.overview.title'), 'showAds' => false])
+@extends('layouts.sitepage', ['rootClass' => 'col-xl-10 offset-xl-1', 'wide' => true, 'title' => __('view_profile.overview.title'), 'showAds' => false, 'headerTitleHidden' => true])
+
+@section('header-title', __('view_profile.overview.header'))
 
 <?php
 
@@ -19,9 +21,9 @@ use Illuminate\Support\Collection;
         @if( $currentUserGameVersion->has_seasons )
             <div class="row">
                 <div class="col">
-                    <h3>
+                    <h2 class="h3">
                         {{ __('view_profile.overview.route_coverage') }}
-                    </h3>
+                    </h2>
                 </div>
                 <div class="col-auto">
                     <div class="btn-group" role="group">
@@ -49,9 +51,9 @@ use Illuminate\Support\Collection;
 
         <div class="row align-items-center mb-2">
             <div class="col">
-                <h3 class="mb-0">
+                <h2 class="h3 mb-0">
                     {{ __('view_profile.overview.route_overview') }}
-                </h3>
+                </h2>
             </div>
             @if($hasOwnRoutes)
                 <div class="col-auto">

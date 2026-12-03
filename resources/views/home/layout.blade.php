@@ -18,6 +18,7 @@ use Illuminate\Support\Collection;
 
 ?>
 @extends('layouts.sitepage', [
+    'headerTitleHidden' => true,
     'rootClass' => 'discover col-xl-8 offset-xl-2',
     // Picking a dungeon in the header's context strip is a no-op on the homepage (nothing here
     // is scoped to a dungeon) - send it to that dungeon's browse-routes page instead
@@ -28,6 +29,8 @@ use Illuminate\Support\Collection;
         ])
     ]),
 ])
+
+@section('header-title', __('view_home.header'))
 
 @include('common.general.inline', ['path' => 'home/layout', 'options' => [
 

@@ -8,9 +8,9 @@
         This website, https://keystone.guru/ (the "Website"), is operated by Keystone Guru.
     </p>
 
-    <h5>
+    <h2 class="h5">
         What are cookies?
-    </h5>
+    </h2>
     <p>
         Cookies are a small text files that are stored in your web browser that allows Keystone Guru or a third party to
         recognize you. Cookies can be used to collect, store and share bits of information about your activities across
@@ -41,18 +41,18 @@
         cookie if you asked that we keep you signed in.
     </p>
 
-    <h5>
+    <h2 class="h5">
         How do third parties use cookies on the Keystone Guru Website?
-    </h5>
+    </h2>
     <p>
         Third party companies like analytics companies and ad networks generally use cookies to collect user information
         on an anonymous basis. They may use that information to build a profile of your activities on the Keystone Guru
         Website and other websites that you've visited.
     </p>
 
-    <h5>
+    <h2 class="h5">
         What are your cookies options?
-    </h5>
+    </h2>
     <p>
         If you don't like the idea of cookies or certain types of cookies, you can change your browser's settings to
         delete cookies that have already been set and to not accept new cookies. To learn more about how to do this,
@@ -65,9 +65,9 @@
         properly.
     </p>
 
-    <h5>
+    <h2 class="h5">
         Exact cookies placed for functionality on the site
-    </h5>
+    </h2>
     <p>
         Removal of any of the following cookies will cause certain features to stop working.
     </p>
@@ -337,9 +337,9 @@
 
     </table>
 
-    <h5>
+    <h2 class="h5">
         Where can I find more information about cookies?
-    </h5>
+    </h2>
     <p>
         You can learn more about cookies by visiting the following third party websites:
     </p>

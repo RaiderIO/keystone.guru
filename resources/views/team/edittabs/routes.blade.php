@@ -16,9 +16,9 @@ use App\Models\Team;
     <div class="mb-3">
         <div class="row">
             <div class="col">
-                <h4>
+                <h2 class="h4">
                     {{ __('view_team.edittabs.routes.title') }}
-                </h4>
+                </h2>
             </div>
             <div class="col-auto">
                 @if($userCanAddRoute)

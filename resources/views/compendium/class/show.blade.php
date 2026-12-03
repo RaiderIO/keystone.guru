@@ -51,7 +51,7 @@ use Illuminate\Support\Collection;
              loading="lazy"
              class="compendium_identity_portrait"/>
         <div class="compendium_identity_body">
-            <h2 class="compendium_identity_title">{{ __($characterClass->name) }}</h2>
+            <h1 class="h2 compendium_identity_title">{{ __($characterClass->name) }}</h1>
             <div class="compendium_identity_meta">
                 <span class="compendium_chip">{{ __($contextDungeon->name) }}</span>
             </div>
@@ -149,7 +149,7 @@ use Illuminate\Support\Collection;
                     @endif
                 </div>
                 <div>
-                    <h5 class="mb-2">
+                    <h2 class="h5 mb-2">
                         <img src="{{ ksgAssetImage(sprintf('spells/%s.jpg', $definition->getIconName())) }}"
                              width="20" height="20"
                              loading="lazy"
@@ -160,7 +160,7 @@ use Illuminate\Support\Collection;
                                 {{ __('view_compendium.class.show.counters.racial', ['race' => __($raceName)]) }}
                             </span>
                         @endif
-                    </h5>
+                    </h2>
 
                     @if($counterSpells->isEmpty())
                         <p class="text-muted mb-0">{{ __('view_compendium.class.show.counters.no_spells') }}</p>
@@ -193,13 +193,13 @@ use Illuminate\Support\Collection;
                 </div>
             </div>
             <div>
-                <h5 class="mb-2">
+                <h2 class="h5 mb-2">
                     <img src="{{ ksgAssetImage(sprintf('spells/%s.jpg', $reflectSection['iconName'])) }}"
                          width="20" height="20"
                          loading="lazy"
                          class="rounded me-1"
                          alt="{{ __('view_compendium.class.show.reflect.title') }}"/>{{ __('view_compendium.class.show.reflect.title') }}
-                </h5>
+                </h2>
 
                 @if($reflectSpells->isEmpty())
                     <p class="text-muted mb-0">{{ __('view_compendium.class.show.reflect.no_spells') }}</p>

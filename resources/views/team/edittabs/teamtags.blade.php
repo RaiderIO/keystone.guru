@@ -8,9 +8,9 @@ use App\Models\Tags\TagCategory;
  */
 ?>
 <div class="tab-pane fade" id="team_tags" role="tabpanel" aria-labelledby="team-tags-tab">
-    <h4>
+    <h2 class="h4">
         {{ __('view_team.edittabs.tags.title') }}
-    </h4>
+    </h2>
     <p>
         {{ __('view_team.edittabs.tags.description') }}
     </p>

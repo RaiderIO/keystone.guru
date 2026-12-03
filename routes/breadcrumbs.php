@@ -263,13 +263,12 @@ Breadcrumbs::for('team.invite', static function (Generator $trail, Team $team) {
  */
 Breadcrumbs::for('admin', static function (Generator $trail) {
     $trail->parent('home');
-    $trail->push(__('breadcrumbs.home.admin.admin'));
+    $trail->push(__('breadcrumbs.home.admin.tools.admin_tools'), route('admin.tools'));
 });
 
 // Tools
 Breadcrumbs::for('admin.tools.list', static function (Generator $trail) {
     $trail->parent('admin');
-    $trail->push(__('breadcrumbs.home.admin.tools.admin_tools'), route('admin.tools'));
 });
 Breadcrumbs::for('admin.tools.datadump.viewexporteddungeondata', static function (Generator $trail) {
     $trail->parent('admin.tools.list');

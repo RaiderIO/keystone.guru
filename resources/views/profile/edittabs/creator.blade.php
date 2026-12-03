@@ -46,9 +46,9 @@ $describedBy = static fn(string $errorKey, string $errorId, string $helpId): str
 ));
 ?>
 <div class="tab-pane fade creator_profile_edit" id="creator" role="tabpanel" aria-labelledby="creator-tab">
-    <h4>
+    <h2 class="h4">
         {{ __('view_profile.edit.creator') }}
-    </h4>
+    </h2>
 
     <p class="creator_profile_edit_intro">
         {{ __('view_profile.edit.creator_description') }}
@@ -99,9 +99,9 @@ $describedBy = static fn(string $errorKey, string $errorId, string $helpId): str
         @include('common.forms.form-error', ['key' => 'bio', 'errorId' => 'bio_error'])
     </div>
 
-    <h5 class="mt-4">
+    <h3 class="h5 mt-4">
         {{ __('view_profile.edit.creator_socials') }}
-    </h5>
+    </h3>
     <p id="social_links_help" class="form-text text-muted">
         {{ __('view_profile.edit.creator_socials_help') }}
     </p>
@@ -150,7 +150,7 @@ $describedBy = static fn(string $errorKey, string $errorId, string $helpId): str
 
     <div class="mt-4 mb-3">
         @if($ownDungeonRoutes->isEmpty())
-            <h5>{{ __('view_profile.edit.creator_pinned_routes') }}</h5>
+            <h3 class="h5">{{ __('view_profile.edit.creator_pinned_routes') }}</h3>
             <p class="text-muted">
                 {{ __('view_profile.edit.creator_pinned_routes_none') }}
             </p>
@@ -182,7 +182,7 @@ $describedBy = static fn(string $errorKey, string $errorId, string $helpId): str
 
     <div class="mt-4 mb-3">
         @if($ownDungeonRouteCollections->isEmpty())
-            <h5>{{ __('view_profile.edit.creator_pinned_collections') }}</h5>
+            <h3 class="h5">{{ __('view_profile.edit.creator_pinned_collections') }}</h3>
             <p class="text-muted">
                 {{ __('view_profile.edit.creator_pinned_collections_none') }}
             </p>
@@ -205,9 +205,9 @@ $describedBy = static fn(string $errorKey, string $errorId, string $helpId): str
         @endif
     </div>
 
-    <h5 class="mt-4">
+    <h3 class="h5 mt-4">
         {{ __('view_profile.edit.creator_directory') }}
-    </h5>
+    </h3>
 
     <div class="mb-3{{ $errors->has('hide_from_creator_directory') ? ' has-error' : '' }}">
         <div class="form-check">

@@ -8,9 +8,9 @@ use App\Models\Team;
 ?>
 <div class="tab-pane fade show active" id="overview" role="tabpanel" aria-labelledby="overview-tab">
     <div class="mb-3">
-        <h4>
+        <h2 class="h4">
             {{ sprintf(__('view_team.edittabs.overview.title'), $team->name) }}
-        </h4>
+        </h2>
         @include('common.general.messages')
 
         <div class="row">
@@ -40,7 +40,7 @@ use App\Models\Team;
                             @isset($team->description)
                                 {{ $team->description }}
                             @else
-                                <h1>&nbsp;</h1>
+                                <div class="h1">&nbsp;</div>
                             @endisset
                         </div>
                     @endisset
@@ -53,7 +53,7 @@ use App\Models\Team;
                         {{ __('view_team.edittabs.overview.routes') }}
                     </div>
                     <div class="card-body">
-                        <h1>{{ $team->getVisibleRouteCount() }}</h1>
+                        <div class="h1">{{ $team->getVisibleRouteCount() }}</div>
                     </div>
                 </div>
             </div>
@@ -64,7 +64,7 @@ use App\Models\Team;
                         {{ __('view_team.edittabs.overview.members') }}
                     </div>
                     <div class="card-body">
-                        <h1>{{ $team->members()->count() }}</h1>
+                        <div class="h1">{{ $team->members()->count() }}</div>
                     </div>
                 </div>
             </div>

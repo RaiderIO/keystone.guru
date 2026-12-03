@@ -32,6 +32,8 @@ $rootClass                 ??= '';
 $disableDefaultRootClasses ??= false;
 // Page title
 $title ??= null;
+// Visually hide the page header's h1, for pages whose own hero already names the page
+$headerTitleHidden ??= false;
 // Breadcrumbs
 $breadcrumbs       ??= $viewName ?? 'home';
 $breadcrumbsParams ??= [];
@@ -97,7 +99,11 @@ $breadcrumbsParams ??= [];
 
                     <div class="row">
                         <div class="col-xl-2 bg-secondary p-3 rounded-start">
-                            <h4>{{ $menuTitle }}</h4>
+                            @hasSection('header-title')
+                                <h2 class="h4">{{ $menuTitle }}</h2>
+                            @else
+                                <h1 class="h4">{{ $menuTitle }}</h1>
+                            @endif
                             <hr>
                             @isset($menuModels)
                                 <select id="selected_model_id" class="form-control selectpicker">
@@ -139,7 +145,7 @@ $breadcrumbsParams ??= [];
                 <div
                     class="container-fluid mb-4 {{$rootClass}} {{ $wide ? "flex-fill ps-lg-3 pe-lg-3" : ($disableDefaultRootClasses ? "" :  "col-md-8 offset-md-2") }}">
 
-                    @include('common.layout.pageheader', ['breadcrumbs' => $breadcrumbs, 'breadcrumbsParams' => $breadcrumbsParams])
+                    @include('common.layout.pageheader', ['breadcrumbs' => $breadcrumbs, 'breadcrumbsParams' => $breadcrumbsParams, 'titleHidden' => $headerTitleHidden])
 
                     @include('common.general.messages')
 

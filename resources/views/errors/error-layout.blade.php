@@ -13,8 +13,8 @@
     </div>
     <hr>
     <div class="row">
-        <div class="h3 text-center col">
+        <h1 class="h3 text-center col">
             {{ $message }}
-        </div>
+        </h1>
     </div>
 @endsection

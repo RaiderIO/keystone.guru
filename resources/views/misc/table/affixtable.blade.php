@@ -35,13 +35,13 @@ $now = Carbon::now();
     ?>
     <tr class="table_row text-center bg-dark">
         <td colspan="10">
-            <h5 class="py-2 m-0">
+            <h3 class="h5 py-2 m-0">
                 @if ($isNewSeason)
                     {{ __('view_misc.affixes.header_season_start', ['season' => $season->name_long]) }}
                 @else
                     {{ __('view_misc.affixes.header_season', ['season' => $season->name_long]) }}
                 @endif
-            </h5>
+            </h3>
         </td>
     </tr>
     <tr>

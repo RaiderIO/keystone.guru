@@ -7,6 +7,10 @@ $redirect = old('redirect', $redirect);
 $errors   ??= collect();
 // Set by AuthFormComposer - the home page URL when the current page is guest-only, null otherwise
 $authSuccessUrl ??= null;
+// On the login page the form's title is the page's h1, and its sections sit below it
+$pageHeading ??= false;
+$titleTag    = $pageHeading ? 'h1' : 'h3';
+$sectionTag  = $pageHeading ? 'h2' : 'h3';
 ?>
 
 <div class="row auth-form">
@@ -14,9 +18,9 @@ $authSuccessUrl ??= null;
         <form id="{{ $modalClass }}login_form" method="POST"
               action="{{ route('login', ['redirect' => $redirect]) }}">
             {{ csrf_field() }}
-            <h3 id="{{ $modalClass }}login_heading">
+            <{{ $titleTag }} id="{{ $modalClass }}login_heading" class="h3">
                 {{ __('view_common.forms.login.login') }}
-            </h3>
+            </{{ $titleTag }}>
 
             <div class="mb-3">
                 <label for="{{ $modalClass }}login_email" class="form-label">
@@ -73,9 +77,9 @@ $authSuccessUrl ??= null;
         </form>
     </div>
     <div class="col-12 col-lg-6 auth-form-divider">
-        <h3>
+        <{{ $sectionTag }} class="h3">
             {{ __('view_common.forms.login.login_through_oauth2') }}
-        </h3>
+        </{{ $sectionTag }}>
         @include('common.forms.oauth', ['idPrefix' => $modalClass . 'login_'])
     </div>
 </div>
