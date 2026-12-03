@@ -3,6 +3,12 @@
 namespace App\Service\MDT;
 
 use App\Logic\MDT\Exception\CliWeakaurasParserNotFoundException;
+use App\Logic\MDT\Exception\LegacyMDTDecodeException;
+use App\Logic\MDT\Exception\MDT2DecodeException;
+use App\Logic\MDT\Exception\MDTStringPasteDefectException;
+use App\Logic\MDT\Exception\MDTStringPastedTwiceException;
+use App\Logic\MDT\Exception\MDTStringTruncatedException;
+use App\Logic\MDT\IO\MDTPasteDefect;
 use App\Logic\MDT\IO\MDTStringFormat;
 use App\Service\MDT\Logging\MDTBaseServiceLoggingInterface;
 use Illuminate\Support\Facades\File;
@@ -48,6 +54,7 @@ abstract class MDTBaseService
     /**
      * @return array<int|string, mixed>|null       Null if the string could not be decoded
      * @throws CliWeakaurasParserNotFoundException
+     * @throws MDTStringPasteDefectException       When the string looks like a real export that was truncated or pasted twice
      */
     protected function decode(string $string): ?array
     {
@@ -56,18 +63,37 @@ abstract class MDTBaseService
         } catch (CliWeakaurasParserNotFoundException $cliWeakaurasParserNotFoundException) {
             throw $cliWeakaurasParserNotFoundException;
         } catch (Throwable $throwable) {
-            // Truncated: the input is unvalidated user input of arbitrary size.
-            $truncatedString = substr($string, 0, 2048);
-
-            // Whether the string plausibly claims to be an MDT export string at all decides whether this
-            // is worth alerting on - see the two logging methods for the reasoning behind each level.
-            if (MDTStringFormat::isValid($string)) {
-                $this->log->decodeFailed($truncatedString, $throwable::class, $throwable->getMessage());
-            } else {
-                $this->log->decodeInvalidStringFailed($truncatedString, $throwable::class, $throwable->getMessage());
-            }
+            $this->handleDecodeFailure($string, $throwable);
 
             return null;
+        }
+    }
+
+    /**
+     * Whether the string plausibly claims to be an MDT export string at all, and whether the codec itself
+     * rejected it, decide whether a decode failure is worth alerting on - see the logging methods for the
+     * reasoning behind each level.
+     *
+     * @throws MDTStringPasteDefectException When the string looks like a real export that was truncated or pasted twice
+     */
+    private function handleDecodeFailure(string $string, Throwable $throwable): void
+    {
+        // Truncated: the input is unvalidated user input of arbitrary size.
+        $truncatedString = substr($string, 0, 2048);
+
+        if (!MDTStringFormat::isValid($string)) {
+            $this->log->decodeInvalidStringFailed($truncatedString, $throwable::class, $throwable->getMessage());
+        } elseif (!($throwable instanceof MDT2DecodeException) && !($throwable instanceof LegacyMDTDecodeException)) {
+            $this->log->decodeUnexpectedExceptionFailed($truncatedString, $throwable::class, $throwable->getMessage());
+        } elseif (($pasteDefect = MDTPasteDefect::detect($string)) !== null) {
+            $this->log->decodePasteDefectFailed($truncatedString, $throwable::class, $throwable->getMessage(), $pasteDefect->value);
+
+            throw match ($pasteDefect) {
+                MDTPasteDefect::Truncated   => new MDTStringTruncatedException(),
+                MDTPasteDefect::PastedTwice => new MDTStringPastedTwiceException(),
+            };
+        } else {
+            $this->log->decodeFailed($truncatedString, $throwable::class, $throwable->getMessage());
         }
     }
 }

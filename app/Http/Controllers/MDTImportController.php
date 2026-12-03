@@ -8,6 +8,7 @@ use App\Http\Requests\MDT\ImportStringFormRequest;
 use App\Logic\MDT\Exception\CliWeakaurasParserNotFoundException;
 use App\Logic\MDT\Exception\InvalidMDTStringException;
 use App\Logic\MDT\Exception\MDTStringParseException;
+use App\Logic\MDT\Exception\MDTStringPasteDefectException;
 use App\Logic\MDT\IO\MDTStringFormat;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Service\MDT\MDTImportStringServiceInterface;
@@ -44,6 +45,8 @@ class MDTImportController extends Controller
 
             return $mdtImportStringService->setEncodedString($string)
                 ->getDetails($warnings, $errors);
+        } catch (MDTStringPasteDefectException $mdtStringPasteDefectException) {
+            return abort(StatusCode::BAD_REQUEST, $mdtStringPasteDefectException->getMessage());
         } catch (MDTStringParseException) {
             return abort(StatusCode::BAD_REQUEST, __('controller.mdtimport.error.mdt_string_parsing_failed'));
         } catch (InvalidMDTStringException) {
@@ -101,6 +104,8 @@ class MDTImportController extends Controller
                     $dungeonRoute->team_id = $teamId > 0 ? $teamId : null;
                     $dungeonRoute->save();
                 }
+            } catch (MDTStringPasteDefectException $mdtStringPasteDefectException) {
+                return abort(StatusCode::BAD_REQUEST, $mdtStringPasteDefectException->getMessage());
             } catch (MDTStringParseException) {
                 return abort(StatusCode::BAD_REQUEST, __('controller.mdtimport.error.mdt_string_parsing_failed'));
             } catch (InvalidMDTStringException) {

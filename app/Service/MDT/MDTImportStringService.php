@@ -8,6 +8,7 @@ use App\Logic\MDT\Exception\ImportWarning;
 use App\Logic\MDT\Exception\InvalidMDTDungeonException;
 use App\Logic\MDT\Exception\InvalidMDTStringException;
 use App\Logic\MDT\Exception\MDTStringParseException;
+use App\Logic\MDT\Exception\MDTStringPasteDefectException;
 use App\Models\Affix;
 use App\Models\AffixGroup\AffixGroup;
 use App\Models\Dungeon;
@@ -215,7 +216,13 @@ class MDTImportStringService extends MDTBaseService implements MDTImportStringSe
         try {
             $this->log->getDungeonRouteStart($sandbox, $save, $importAsThisWeek);
 
-            $decoded = $this->decode($this->encodedString);
+            try {
+                $decoded = $this->decode($this->encodedString);
+            } catch (MDTStringPasteDefectException $mdtStringPasteDefectException) {
+                $error = $mdtStringPasteDefectException->getMessage();
+
+                throw $mdtStringPasteDefectException;
+            }
 
             if ($decoded === null) {
                 $error = __('services.mdt.io.import_string.unable_to_decode_mdt_import_string');

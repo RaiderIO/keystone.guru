@@ -82,8 +82,8 @@ class MDTImportStringServiceDecodeTest extends MDTImportStringServiceTestBase
     /**
      * Guards the flip side of #3906: a string that DOES plausibly claim to be a legacy MDT export
      * (matches LegacyMDTCodec::appliesTo()'s character-class check) but fails to actually decode -
-     * e.g. truncated/corrupted in transit - must still be logged at 'error' level, since that's much
-     * more likely a real problem worth investigating than a user pasting arbitrary garbage.
+     * e.g. truncated/corrupted in transit - is logged as the codec's own decode failure, not as input
+     * that never claimed to be an MDT string.
      */
     #[Test]
     #[Group('MDTImportStringServiceDecode')]
