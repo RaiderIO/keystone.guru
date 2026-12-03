@@ -49,6 +49,73 @@ final class GithubWebhookControllerTest extends TestCase
     }
 
     #[Test]
+    public function github_givenSquashMergeMessage_sendsTitleOfOnlyTheSubjectLine(): void
+    {
+        // Arrange
+        $sent    = $this->captureDiscordEmbeds();
+        $subject = '#1234 Fix a thing (#1235)';
+        $message = sprintf("%s\n\n%s", $subject, str_repeat('Body text of the pull request. ', 20));
+
+        // Act
+        $this->postWebhook('refs/heads/master', [array_merge($this->distinctCommit(), ['message' => $message])]);
+
+        // Assert
+        $this->assertSame(sprintf('master: %s', $subject), $sent->embeds[0]['title']);
+    }
+
+    #[Test]
+    public function github_givenSubjectLongerThanDiscordTitleLimit_sendsTitleOfAtMost256Characters(): void
+    {
+        // Arrange
+        $sent = $this->captureDiscordEmbeds();
+
+        // Act
+        $this->postWebhook('refs/heads/a-long-branch-name', [array_merge($this->distinctCommit(), ['message' => str_repeat('x', 300)])]);
+
+        // Assert
+        $this->assertSame(256, mb_strlen($sent->embeds[0]['title']));
+    }
+
+    #[Test]
+    public function github_givenMultiLineMessage_sendsBodyUnescapedAsDescription(): void
+    {
+        // Arrange
+        $sent = $this->captureDiscordEmbeds();
+
+        // Act
+        $this->postWebhook('refs/heads/master', [array_merge($this->distinctCommit(), ['message' => "Subject
+
+Move A -> B"])]);
+
+        // Assert
+        $this->assertSame('Move A -> B', $sent->embeds[0]['description']);
+    }
+
+    #[Test]
+    public function github_givenManyLongCommits_sendsAtMost6000EmbedCharacters(): void
+    {
+        // Arrange
+        $sent    = $this->captureDiscordEmbeds();
+        $commits = [];
+        for ($i = 0; $i < 5; $i++) {
+            $commits[] = array_merge($this->distinctCommit(), [
+                'message' => sprintf("%s\n\n%s", str_repeat('s', 300), str_repeat('b', 3000)),
+            ]);
+        }
+
+        // Act
+        $this->postWebhook('refs/heads/master', $commits);
+
+        // Assert
+        $total = 0;
+        foreach ($sent->embeds as $embed) {
+            $total += mb_strlen($embed['title'] ?? '') + mb_strlen($embed['description'] ?? '') + mb_strlen($embed['footer']['text'] ?? '');
+        }
+        $this->assertGreaterThan(5000, $total);
+        $this->assertLessThanOrEqual(6000, $total);
+    }
+
+    #[Test]
     public function github_givenMappingBranch_doesNotSendDiscordEmbeds(): void
     {
         // Arrange
@@ -267,6 +334,32 @@ final class GithubWebhookControllerTest extends TestCase
         /** @var \Mockery\Expectation $expectation */
         $expectation = $mock->shouldReceive('sendEmbeds');
         $expectation->times($times)->andReturnTrue();
+    }
+
+    /**
+     * Bind a Discord service that records the embeds of the single `sendEmbeds` call it expects.
+     *
+     * @return object{embeds: array<int, array<string, mixed>>}
+     */
+    private function captureDiscordEmbeds(): object
+    {
+        $sent = new class {
+            /** @var array<int, array<string, mixed>> */
+            public array $embeds = [];
+        };
+
+        $mock = Mockery::mock(DiscordApiServiceInterface::class);
+        $this->instance(DiscordApiServiceInterface::class, $mock);
+
+        /** @var \Mockery\Expectation $expectation */
+        $expectation = $mock->shouldReceive('sendEmbeds');
+        $expectation->once()->andReturnUsing(static function (string $url, array $embeds) use ($sent): bool {
+            $sent->embeds = $embeds;
+
+            return true;
+        });
+
+        return $sent;
     }
 
     /**
