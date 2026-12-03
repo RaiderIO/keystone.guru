@@ -132,6 +132,40 @@ final class DungeonRouteSaveServiceCloneTest extends DungeonRouteSaveServiceTest
     }
 
     #[Test]
+    public function cloneRoute_givenAiManagedSource_returnsCloneNotManagedByAi(): void
+    {
+        // Arrange
+        Auth::loginUsingId(1);
+
+        $source = DungeonRoute::factory()->create([
+            'ai_source'  => DungeonRouteAiSource::Claude,
+            'ai_managed' => true,
+        ]);
+
+        $thumbnailService = $this->createMockPublic(ThumbnailServiceInterface::class);
+        $thumbnailService->method('copyThumbnails')->willReturn(null);
+
+        $service = $this->buildService(thumbnailService: $thumbnailService);
+        $clone   = null;
+
+        try {
+            // Act
+            $clone = $service->cloneRoute($source);
+
+            // Assert
+            $this->assertTrue($source->fresh()->isManagedByAi());
+            $this->assertSame(DungeonRouteAiSource::Claude, $clone->fresh()->ai_source);
+            $this->assertFalse($clone->fresh()->isManagedByAi());
+        } finally {
+            Auth::logout();
+            if ($clone?->id !== null) {
+                $this->cleanupRoute($clone);
+            }
+            $this->cleanupRoute($source);
+        }
+    }
+
+    #[Test]
     public function cloneRoute_givenUnpublishedFalse_copiesSourcePublishedState(): void
     {
         // Arrange

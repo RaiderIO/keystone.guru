@@ -11,6 +11,7 @@ use App\Mcp\Tools\GameData\ListDungeonsTool;
 use App\Mcp\Tools\GameData\ListSeasonsTool;
 use App\Mcp\Tools\Route\AddPullTool;
 use App\Mcp\Tools\Route\CreateRouteTool;
+use App\Mcp\Tools\Route\DeleteRouteTool;
 use App\Mcp\Tools\Route\GetRouteOptionsTool;
 use App\Mcp\Tools\Route\GetRouteTool;
 use App\Mcp\Tools\Route\ListMyRoutesTool;
@@ -39,7 +40,8 @@ use Laravel\Mcp\Server\Attributes\Version;
     give each NPC's enemy forces and health at a key level, and for users with the NPC Compendium Patreon benefit its
     spells and characteristics; list_class_spells the party's spells; list_seasons and list_affixes the season's
     affixes. Every route you create is private to you. You only ever see
-    and edit your own routes, and only those on no team.
+    and edit your own routes, and only those on no team. delete_route deletes a route created through these tools,
+    until its owner changes it on keystone.guru, and never one created there (a copy made there included).
     MARKDOWN)]
 class KeystoneGuruServer extends Server
 {
@@ -63,5 +65,6 @@ class KeystoneGuruServer extends Server
         ReorderPullsTool::class,
         RemovePullTool::class,
         ValidateRouteTool::class,
+        DeleteRouteTool::class,
     ];
 }

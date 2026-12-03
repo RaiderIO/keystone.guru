@@ -117,6 +117,7 @@ use App\Http\Controllers\UserController;
 use App\Http\Controllers\UserReportController;
 use App\Http\Controllers\Webhook\GithubWebhookController;
 use App\Http\Controllers\Webhook\WowheadWebhookController;
+use App\Http\Middleware\HandsAiManagedDungeonRouteOverToUser;
 use App\Http\Middleware\WowheadCors;
 use App\Models\DungeonDifficulty;
 use Illuminate\Http\Request;
@@ -845,7 +846,7 @@ Route::middleware(['viewcachebuster', 'language', 'debugbarmessagelogger', 'read
             Route::get('/path/{path}', [AjaxPathController::class, 'show'])->name('ajax.dungeonroute.path.show');
             Route::get('/arrow/{arrow}', [AjaxArrowController::class, 'show'])->name('ajax.dungeonroute.arrow.show');
 
-            Route::middleware('throttle:edit-dungeonroute')->group(static function () {
+            Route::middleware(['throttle:edit-dungeonroute', HandsAiManagedDungeonRouteOverToUser::class])->group(static function () {
                 Route::post('/brushline', [AjaxBrushlineController::class, 'store'])->name('ajax.dungeonroute.brushline.create');
                 Route::put('/brushline/{brushline}', [AjaxBrushlineController::class, 'store'])->name('ajax.dungeonroute.brushline.update');
                 Route::delete('/brushline/{brushline}', [AjaxBrushlineController::class, 'delete'])->name('ajax.dungeonroute.brushline.delete');
@@ -890,21 +891,24 @@ Route::middleware(['viewcachebuster', 'language', 'debugbarmessagelogger', 'read
         // Must be logged in to perform these actions
         Route::middleware(['auth', 'role:user|admin'])->group(static function () {
             Route::prefix('{dungeonRoute}')->group(static function () {
-                Route::patch('/', [AjaxDungeonRouteController::class, 'store'])->name('api.dungeonroute.update');
-                Route::patch('/pullgradient', [AjaxDungeonRouteController::class, 'storePullGradient'])->name('api.dungeonroute.pullgradient.update');
+                Route::middleware(HandsAiManagedDungeonRouteOverToUser::class)->group(static function () {
+                    Route::patch('/', [AjaxDungeonRouteController::class, 'store'])->name('api.dungeonroute.update');
+                    Route::patch('/pullgradient', [AjaxDungeonRouteController::class, 'storePullGradient'])->name('api.dungeonroute.pullgradient.update');
+
+                    Route::post('/publishedState', [AjaxDungeonRouteController::class, 'publishedState'])->name('api.dungeonroute.publishedstate');
+
+                    Route::put('/scheduledPublish', [AjaxDungeonRouteController::class, 'storeScheduledPublish'])->name('api.dungeonroute.scheduledpublish.store');
+                    Route::delete('/scheduledPublish', [AjaxDungeonRouteController::class, 'destroyScheduledPublish'])->name('api.dungeonroute.scheduledpublish.destroy');
+
+                    Route::post('/migrate/{seasonalType}', [AjaxDungeonRouteController::class, 'migrateToSeasonalType']);
+                });
+
                 Route::delete('/', [AjaxDungeonRouteController::class, 'delete'])->name('api.dungeonroute.delete');
                 Route::post('/favorite', [AjaxDungeonRouteController::class, 'favorite'])->name('api.dungeonroute.favorite');
                 Route::delete('/favorite', [AjaxDungeonRouteController::class, 'favoriteDelete'])->name('api.dungeonroute.favorite.delete');
 
-                Route::post('/publishedState', [AjaxDungeonRouteController::class, 'publishedState'])->name('api.dungeonroute.publishedstate');
-
-                Route::put('/scheduledPublish', [AjaxDungeonRouteController::class, 'storeScheduledPublish'])->name('api.dungeonroute.scheduledpublish.store');
-                Route::delete('/scheduledPublish', [AjaxDungeonRouteController::class, 'destroyScheduledPublish'])->name('api.dungeonroute.scheduledpublish.destroy');
-
                 Route::post('/rate', [AjaxDungeonRouteController::class, 'rate'])->name('api.dungeonroute.rate');
                 Route::delete('/rate', [AjaxDungeonRouteController::class, 'rateDelete'])->name('api.dungeonroute.rate.delete');
-
-                Route::post('/migrate/{seasonalType}', [AjaxDungeonRouteController::class, 'migrateToSeasonalType']);
 
                 Route::prefix('/live/{liveSession}')->group(static function () {
                     Route::delete('/', [AjaxLiveSessionController::class, 'delete']);

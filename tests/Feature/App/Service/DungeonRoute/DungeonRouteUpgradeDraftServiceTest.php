@@ -296,6 +296,24 @@ class DungeonRouteUpgradeDraftServiceTest extends DungeonRouteSaveServiceTestCas
     }
 
     #[Test]
+    public function findOrCreateDraft_givenAiManagedRoute_returnsDraftNotManagedByAi(): void
+    {
+        try {
+            // Arrange
+            [$original] = $this->createOutdatedRoute(['ai_source' => DungeonRouteAiSource::Claude, 'ai_managed' => true]);
+
+            // Act
+            $draft = $this->buildUpgradeDraftService()->findOrCreateDraft($original);
+
+            // Assert
+            $this->assertTrue($original->fresh()->isManagedByAi());
+            $this->assertFalse($draft->fresh()->isManagedByAi());
+        } finally {
+            $this->tearDownCleanup();
+        }
+    }
+
+    #[Test]
     public function findOrCreateDraft_givenRouteWithTeamMapIcons_doesNotCopyTeamMapIconsIntoDraft(): void
     {
         $team        = null;

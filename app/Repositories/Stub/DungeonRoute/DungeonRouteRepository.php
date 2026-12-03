@@ -190,4 +190,8 @@ class DungeonRouteRepository extends StubRepository implements DungeonRouteRepos
         ?string              $aiClientName,
     ): void {
     }
+
+    public function handOverToUser(DungeonRoute $dungeonRoute): void
+    {
+    }
 }

@@ -119,6 +119,7 @@ final class CreateRouteToolTest extends McpTestCase
             $this->assertSame($user->id, $dungeonRoute->author_id);
             $this->assertSame(DungeonRouteAiSource::Claude, $dungeonRoute->ai_source);
             $this->assertSame('Claude Code (ksg-local)', $dungeonRoute->ai_client_name);
+            $this->assertTrue($dungeonRoute->isManagedByAi());
             $this->assertSame(DungeonRouteAiSource::Claude->value, $content['ai_source']);
         } finally {
             $client->delete();

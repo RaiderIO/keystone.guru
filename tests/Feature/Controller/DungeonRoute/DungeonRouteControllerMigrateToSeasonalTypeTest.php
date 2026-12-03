@@ -5,6 +5,7 @@ namespace Tests\Feature\Controller\DungeonRoute;
 use App\Models\AffixGroup\AffixGroup;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\DungeonRoute\DungeonRouteAffixGroup;
+use App\Models\DungeonRoute\DungeonRouteAiSource;
 use App\Models\Laratrust\Role;
 use App\Models\PublishedState;
 use App\Models\User;
@@ -38,6 +39,33 @@ final class DungeonRouteControllerMigrateToSeasonalTypeTest extends PublicTestCa
                 'dungeonroute' => $route,
                 'title'        => $route->getTitleSlug(),
             ]));
+        } finally {
+            $this->cleanup($owner, $route);
+        }
+    }
+
+    #[Test]
+    public function migrateToSeasonalType_givenAiManagedRoute_handsTheRouteOverToItsUser(): void
+    {
+        // Arrange
+        $owner = null;
+        $route = null;
+
+        try {
+            [$owner, $route] = $this->createOwnerAndRouteWithAffixGroup();
+            DungeonRoute::query()->whereKey($route->id)->update([
+                'ai_source'  => DungeonRouteAiSource::Claude->value,
+                'ai_managed' => true,
+            ]);
+
+            // Act
+            $response = $this->actingAs($owner)->post($this->migrateUrl($route));
+
+            // Assert
+            $response->assertRedirect();
+            $route->refresh();
+            $this->assertFalse($route->isManagedByAi());
+            $this->assertSame(DungeonRouteAiSource::Claude, $route->ai_source);
         } finally {
             $this->cleanup($owner, $route);
         }
