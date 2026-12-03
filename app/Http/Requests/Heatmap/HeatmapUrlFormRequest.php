@@ -76,6 +76,7 @@ class HeatmapUrlFormRequest extends DungeonRouteBaseUrlFormRequest
             'minSamplesRequired' => ['nullable', 'integer', ],
             'token'              => ['nullable', 'string', 'max:4096', self::TOKEN_REGEX, ],
             'season'             => ['nullable', 'string', 'regex:/^season-[a-z]+-\d$/i', ],
+            'transport'          => ['nullable', 'integer', ],
         ], $this->getDungeonKindRules());
         // @formatter:on
     }

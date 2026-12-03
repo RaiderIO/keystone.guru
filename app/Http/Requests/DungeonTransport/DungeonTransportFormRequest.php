@@ -62,6 +62,7 @@ class DungeonTransportFormRequest extends FormRequest
                 Rule::exists(DungeonTransport::class, 'id')
                     ->where('mapping_version_id', $this->getRouteMappingVersion()->id),
                 Rule::notIn([(int)$this->input('id')]),
+                Rule::prohibitedIf(fn(): bool => $this->input('target_dungeon_id') !== null),
             ],
             'target_dungeon_id' => [
                 'nullable',
@@ -70,6 +71,7 @@ class DungeonTransportFormRequest extends FormRequest
             ],
             'link_key' => [
                 'nullable',
+                'required_with:target_dungeon_id',
                 'string',
                 'max:255',
             ],

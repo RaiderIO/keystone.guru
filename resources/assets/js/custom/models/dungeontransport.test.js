@@ -98,7 +98,7 @@ function makeFakeLayer(lat, lng) {
 /**
  * A fake global state viewing the given floor, recording floor switches.
  */
-function makeFakeState(currentFloorId, facade = false, faction = 'any') {
+function makeFakeState(currentFloorId, facade = false, faction = 'any', navigationById = {}) {
     return {
         floorSwitches: [],
         register() {
@@ -110,6 +110,7 @@ function makeFakeState(currentFloorId, facade = false, faction = 'any') {
             getFloorById: (id) => ({id, name: `floor_${id}`}),
             getMapIconTypeByKey: (key) => ({id: 60, key, name: 'Portal'}),
             getFaction: () => faction,
+            getDungeonTransportNavigation: (id) => navigationById[id] ?? null,
         }),
         setFloorId(floorId, center) {
             this.floorSwitches.push({floorId, center});
@@ -204,6 +205,65 @@ describe('DungeonTransport', () => {
         // Assert
         expect(state.floorSwitches).toEqual([{floorId: 3, center: [-50, 70]}]);
         expect(pans).toEqual([]);
+    });
+
+    describe('cross-dungeon travel', () => {
+        const originalLocation = window.location;
+        let assignedHref;
+
+        afterEach(() => {
+            delete window.location;
+            window.location = originalLocation;
+        });
+
+        beforeEach(() => {
+            // jsdom refuses a real navigation, so stand in for it
+            assignedHref = null;
+
+            delete window.location;
+            window.location = {
+                set href(url) {
+                    assignedHref = url;
+                },
+                get href() {
+                    return assignedHref;
+                },
+            };
+        });
+
+        test('travel_givenNavigationAndNoLinkedTransport_navigatesToUrl', () => {
+            // Arrange
+            const state = makeFakeState(1, false, 'any', {1: {dungeonName: 'Eastern Kingdoms', url: 'https://example.test/transport/1'}});
+            global.getState = () => state;
+            const {transportsById, pans} = makeTransports([
+                {id: 1, floorId: 1, linkedId: null},
+            ]);
+
+            // Act
+            transportsById[1].travel();
+
+            // Assert
+            expect(assignedHref).toBe('https://example.test/transport/1');
+            expect(pans).toEqual([]);
+            expect(state.floorSwitches).toEqual([]);
+        });
+
+        test('travel_givenLinkedTransport_pansInsteadOfNavigating', () => {
+            // Arrange
+            const state = makeFakeState(1, false, 'any', {1: {dungeonName: 'Eastern Kingdoms', url: 'https://example.test/transport/1'}});
+            global.getState = () => state;
+            const {transportsById, pans} = makeTransports([
+                {id: 1, floorId: 1, linkedId: 2},
+                {id: 2, floorId: 1, lat: -50, lng: 70},
+            ]);
+
+            // Act
+            transportsById[1].travel();
+
+            // Assert
+            expect(pans).toEqual([{lat: -50, lng: 70}]);
+            expect(assignedHref).toBeNull();
+        });
     });
 
     test('getDecorator_givenTwoWayPair_onlyTheLowerIdDrawsAPlainLine', () => {
@@ -391,6 +451,28 @@ describe('DungeonTransport', () => {
 
         // Assert
         expect(text).toBe('js.dungeontransport_to_floor_label');
+    });
+
+    test('getDisplayText_givenNavigation_returnsGoToDungeon', () => {
+        // Arrange
+        global.getState = () => makeFakeState(1, false, 'any', {1: {dungeonName: 'dungeons.classic.eastern_kingdoms.name', url: 'https://example.test/transport/1'}});
+        const originalLang = global.lang;
+        const calls = [];
+        global.lang = {get: (key, params = {}) => calls.push({key, params}) && key};
+        const {transportsById} = makeTransports([
+            {id: 1, floorId: 1, linkedId: null},
+        ]);
+
+        try {
+            // Act
+            const text = transportsById[1].getDisplayText();
+
+            // Assert
+            expect(text).toBe('js.dungeontransport_go_to_dungeon_label');
+            expect(calls).toContainEqual({key: 'js.dungeontransport_go_to_dungeon_label', params: {dungeon: 'dungeons.classic.eastern_kingdoms.name'}});
+        } finally {
+            global.lang = originalLang;
+        }
     });
 
     test('getLinkedDungeonTransportSelectValues_givenOtherTransports_listsEveryOtherSavedTransport', () => {

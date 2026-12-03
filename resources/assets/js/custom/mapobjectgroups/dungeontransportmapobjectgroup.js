@@ -3,6 +3,36 @@ class DungeonTransportMapObjectGroup extends MapObjectGroup {
         super(manager, MAP_OBJECT_GROUP_DUNGEON_TRANSPORT, editable);
 
         this.fa_class = 'fa-ship';
+
+        this.register('loadcomplete', this, this._focusDungeonTransport.bind(this));
+    }
+
+    /**
+     * Centres the map on the transport the page was opened on: pans to it on the floor being viewed, switches floors
+     * otherwise. An unknown transport is ignored.
+     *
+     * @private
+     */
+    _focusDungeonTransport() {
+        console.assert(this instanceof DungeonTransportMapObjectGroup, 'this is not a DungeonTransportMapObjectGroup', this);
+
+        let state = getState();
+        let dungeonTransportId = state.getMapContext().getFocusedDungeonTransportId();
+        if (dungeonTransportId === null) {
+            return;
+        }
+
+        let dungeonTransport = this.findMapObjectById(dungeonTransportId);
+        if (dungeonTransport === null || dungeonTransport.layer === null) {
+            return;
+        }
+
+        let latLng = dungeonTransport.layer.getLatLng();
+        if (dungeonTransport.isOnFloor(state.getCurrentFloor())) {
+            this.manager.map.leafletMap.panTo(latLng);
+        } else {
+            state.setFloorId(dungeonTransport.floor_id, [latLng.lat, latLng.lng]);
+        }
     }
 
     /**
