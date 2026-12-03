@@ -2,8 +2,8 @@
 
 return [
     'index' => [
-        'title'       => 'Help translate Keystone.guru',
-        'header'      => 'Help translate Keystone.guru',
+        'title'       => 'Translate',
+        'header'      => 'Translate',
         'description' => 'Most of Keystone.guru is translated by AI. If a translation reads wrong, you can suggest a better one here. Suggestions are reviewed before they become part of the site, so they do not show up right away.',
         'choose'      => 'Choose the language you want to help with:',
     ],

@@ -18,8 +18,8 @@ return [
             'submit'           => 'Submit',
         ],
         'list' => [
-            'title'                 => 'Affix listing',
-            'header'                => 'View affixes',
+            'title'                 => 'Affixes',
+            'header'                => 'Affixes',
             'create_affix'          => 'Create affix',
             'table_header_icon'     => 'Icon',
             'table_header_id'       => 'Id',
@@ -90,8 +90,8 @@ return [
             ],
         ],
         'list' => [
-            'title'                             => 'Dungeon listing',
-            'header'                            => 'View dungeons',
+            'title'                             => 'Dungeons',
+            'header'                            => 'Dungeons',
             'table_header_active'               => 'Active',
             'table_header_expansion'            => 'Exp.',
             'table_header_name'                 => 'Name',
@@ -127,8 +127,8 @@ return [
             'submit'        => 'Submit',
         ],
         'list' => [
-            'title'                => 'Expansion listing',
-            'header'               => 'View expansions',
+            'title'                => 'Expansions',
+            'header'               => 'Expansions',
             'create_expansion'     => 'Create expansion',
             'table_header_active'  => 'Active',
             'table_header_icon'    => 'Icon',
@@ -239,8 +239,8 @@ return [
         ],
         'list' => [
             'all_dungeons'                => 'All',
-            'title'                       => 'Npc listing',
-            'header'                      => 'View NPCs',
+            'title'                       => 'NPCs',
+            'header'                      => 'NPCs',
             'create_npc'                  => 'Create NPC',
             'table_header_id'             => 'Id',
             'table_header_name'           => 'Name',
@@ -378,8 +378,8 @@ return [
             ],
         ],
         'list' => [
-            'title'                          => 'Season listing',
-            'header'                         => 'View seasons',
+            'title'                          => 'Seasons',
+            'header'                         => 'Seasons',
             'create_season'                  => 'Create season',
             'table_header_id'                => 'Id',
             'table_header_expansion'         => 'Expansion',
@@ -412,8 +412,8 @@ return [
             'save_as_new_spell' => 'Save as new spell',
         ],
         'list' => [
-            'title'                => 'Spell listing',
-            'header'               => 'View spells',
+            'title'                => 'Spells',
+            'header'               => 'Spells',
             'create_spell'         => 'Create spell',
             'table_header_icon'    => 'Icon',
             'table_header_id'      => 'Id',
@@ -533,8 +533,8 @@ return [
         ],
         'datadump' => [
             'viewexporteddungeondata' => [
-                'title'   => 'Exported!',
-                'header'  => 'Dumped dungeon data',
+                'title'   => 'Exported dungeon data',
+                'header'  => 'Exported dungeon data',
                 'content' => 'Exported!',
             ],
         ],
@@ -561,8 +561,8 @@ return [
                 'delete_all'            => 'Delete my generated test routes',
             ],
             'view' => [
-                'title'      => 'View dungeonroute',
-                'header'     => 'View dungeonroute',
+                'title'      => 'View dungeon route',
+                'header'     => 'View dungeon route',
                 'public_key' => 'Dungeonroute public key/id',
                 'submit'     => 'Submit',
             ],
@@ -579,8 +579,8 @@ return [
                 'section_debug'                        => 'Debug data',
             ],
             'mappingversions' => [
-                'title'                             => 'View mapping version usage',
-                'header'                            => 'View mapping version usage',
+                'title'                             => 'Mapping version usage',
+                'header'                            => 'Mapping version usage',
                 'table_header_mapping_version_name' => 'Mapping Version',
                 'table_header_count'                => 'Dungeon Route #',
                 'table_header_actions'              => 'Actions',
@@ -599,8 +599,8 @@ return [
             'paste_mennos_export_json' => 'Paste Menno\'s Export Json',
             'submit'                   => 'Submit',
             'recalculate'              => [
-                'title'  => 'Recalculate enemy forces for dungeonroutes of dungeon',
-                'header' => 'Recalculate enemy forces for dungeonroutes of dungeon',
+                'title'  => 'Recalculate enemy forces',
+                'header' => 'Recalculate enemy forces',
                 'submit' => 'Submit',
             ],
         ],
@@ -637,8 +637,8 @@ return [
         ],
         'mdt' => [
             'diff' => [
-                'title'   => 'MDT Diff',
-                'header'  => 'MDT Diff',
+                'title'   => 'MDT diff',
+                'header'  => 'MDT diff',
                 'headers' => [
                     'mismatched_health'               => 'Mismatched health',
                     'mismatched_enemy_count'          => 'Mismatched enemy count',
@@ -657,14 +657,14 @@ return [
                 'apply_mdt_kg'          => 'Apply (MDT -> KG)',
             ],
             'dungeonroute' => [
-                'title'      => 'View dungeonroute as MDT String',
-                'header'     => 'View dungeonroute as MDT String',
+                'title'      => 'View dungeon route as MDT string',
+                'header'     => 'View dungeon route as MDT string',
                 'public_key' => 'Dungeonroute public key/id',
                 'submit'     => 'Submit',
             ],
             'string' => [
-                'title'                        => 'View MDT String Contents',
-                'header'                       => 'View MDT String Contents',
+                'title'                        => 'View MDT string contents',
+                'header'                       => 'View MDT string contents',
                 'paste_your_mdt_export_string' => 'Paste your Mythic Dungeon Tools export string',
                 'submit'                       => 'Submit',
             ],
@@ -681,18 +681,18 @@ return [
                 ],
             ],
             'dungeonmappinghash' => [
-                'title'  => 'View MDT Dungeon Mapping Hash',
-                'header' => 'View MDT Dungeon Mapping Hash',
+                'title'  => 'View MDT dungeon mapping hash',
+                'header' => 'View MDT dungeon mapping hash',
                 'submit' => 'Submit',
             ],
             'dungeonmappingversiontomdtmapping' => [
-                'title'  => 'Convert Dungeon Mapping to MDT Mapping',
-                'header' => 'Convert Dungeon Mapping to MDT Mapping',
+                'title'  => 'Convert dungeon mapping to MDT mapping',
+                'header' => 'Convert dungeon mapping to MDT mapping',
                 'submit' => 'Submit',
             ],
             'dungeonmappingversionaccuracy' => [
-                'title'  => 'View Dungeon Mapping Version Accuracy vs MDT Mapping',
-                'header' => 'View Dungeon Mapping Version Accuracy vs MDT Mapping',
+                'title'  => 'View dungeon mapping version accuracy vs MDT mapping',
+                'header' => 'View dungeon mapping version accuracy vs MDT mapping',
             ],
         ],
         'npc' => [
@@ -703,8 +703,8 @@ return [
                 'submit'                  => 'Submit',
             ],
             'managespellvisibility' => [
-                'title'           => 'Manage NPC Spell Visibility',
-                'header'          => 'Manage NPC Spell Visibility',
+                'title'           => 'Manage NPC spell visibility',
+                'header'          => 'Manage NPC spell visibility',
                 'submit'          => 'Submit',
                 'spell_not_found' => 'Spell not found',
             ],
@@ -977,8 +977,8 @@ return [
     ],
     'user' => [
         'list' => [
-            'title'                                 => 'User list',
-            'header'                                => 'View users',
+            'title'                                 => 'Users',
+            'header'                                => 'Users',
             'table_header_id'                       => 'Id',
             'table_header_name'                     => 'Name',
             'table_header_email'                    => 'Email',
@@ -999,7 +999,7 @@ return [
     'userreport' => [
         'list' => [
             'title'                    => 'User reports',
-            'header'                   => 'View user reports',
+            'header'                   => 'User reports',
             'table_header_id'          => 'Id',
             'table_header_author_name' => 'Author name',
             'table_header_category'    => 'Category',
