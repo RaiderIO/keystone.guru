@@ -37,12 +37,14 @@ jobs:
         run: echo "APP_ENV=testing" >> .env
 
       - name: Run PHPUnit with coverage
+        env:
+          TEST_IMPACT_MAP_OUTPUT: test-impact-map.json
         run: |
           set -o pipefail
           ./vendor/bin/phpunit \
             --coverage-text \
             --coverage-clover=coverage.xml \
-            --coverage-php=coverage.php \
+            --extension 'Tests\Ci\TestImpactMapExtension' \
             | tee phpunit-output.txt
           echo "## Test Coverage" >> $GITHUB_STEP_SUMMARY
           echo '```' >> $GITHUB_STEP_SUMMARY
@@ -56,11 +58,14 @@ jobs:
           path: coverage.xml
           if-no-files-found: warn
 
-      # The source file => test classes map php-tests.yml selects a pull request's tests from. Saved
-      # under a fresh key per run: the scheduled run writes it in master's cache scope, which every
-      # pull request can restore, and php-tests.yml restores the newest by prefix.
-      - name: Build the test impact map
-        run: php scripts/ci/build-test-impact-map.php coverage.php test-impact-map.json
+      # The source file => test classes map php-tests.yml selects a pull request's tests from, written
+      # by the extension above. Saved under a fresh key per run: the scheduled run writes it in master's
+      # cache scope, which every pull request can restore, and php-tests.yml restores the newest by prefix.
+      # PHPUnit reports an exception in an extension as a warning only, hence the explicit check.
+      - name: Check the test impact map
+        run: |
+          test -s test-impact-map.json
+          jq -r '"Test impact map: \(.files | length) files, \([.files[] | select(length == 0)] | length) executed by no test, \([.files[][]] | unique | length) test classes, commit \(.commit)"' test-impact-map.json | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Save the test impact map
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
