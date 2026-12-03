@@ -19,12 +19,12 @@
         "floor_id": 515,
         "map_icon_type_id": 131,
         "linked_dungeon_transport_id": null,
-        "target_dungeon_id": null,
-        "link_key": "419",
+        "target_dungeon_id": 183,
+        "link_key": "boat-auberdine-stormwind",
         "faction": "alliance",
         "path_vertices_json": "[{\"lat\":-96.72707,\"lng\":87.735958,\"floor_id\":515},{\"lat\":-123.745309,\"lng\":-0.146098,\"floor_id\":524}]",
         "lat": -85.5949,
         "lng": 82.9114,
-        "comment": null
+        "comment": "Stormwind Harbor -> Auberdine"
     }
 ]
