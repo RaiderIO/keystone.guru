@@ -118,8 +118,7 @@ class PatreonDiagnosticsService implements PatreonDiagnosticsServiceInterface
 
             $resultCounts[$plan->result->name] = ($resultCounts[$plan->result->name] ?? 0) + 1;
 
-            if ($plan->result === ApplyPaidBenefitsForMemberResult::UnknownTiers ||
-                $plan->result === ApplyPaidBenefitsForMemberResult::UnknownBenefits) {
+            if ($plan->result === ApplyPaidBenefitsForMemberResult::UnknownTiers) {
                 $this->collect($blocked, $plan, $member);
 
                 continue;
@@ -276,12 +275,6 @@ class PatreonDiagnosticsService implements PatreonDiagnosticsServiceInterface
                 continue;
             }
 
-            if ($plan->result === ApplyPaidBenefitsForMemberResult::UnknownBenefits) {
-                $blockedReasonsByLinkId[$patreonUserLink->id] = PatreonOverEntitlementReason::SyncBlockedUnknownBenefits;
-
-                continue;
-            }
-
             // What the matched link itself holds beyond its tiers - which is not the same thing as the
             // plan's revoke list. That list is diffed against the *account's* patreonUserLink pointer,
             // and with duplicate link rows the pointer and the email-matched link are different rows
@@ -291,6 +284,13 @@ class PatreonDiagnosticsService implements PatreonDiagnosticsServiceInterface
             );
 
             if ($excessOnMatchedLink === []) {
+                continue;
+            }
+
+            // The sync still grants this member's known benefits but revokes nothing from them
+            if ($plan->result === ApplyPaidBenefitsForMemberResult::UnknownBenefits) {
+                $blockedReasonsByLinkId[$patreonUserLink->id] = PatreonOverEntitlementReason::RevocationsHeldUnknownBenefits;
+
                 continue;
             }
 

@@ -203,8 +203,8 @@ class DiagnosePatreonSync extends Command
         /** @var array<int, string> $unknown */
         $unknown = $data['unknown_benefit_titles'] ?? [];
         if ($unknown !== []) {
-            $this->error(sprintf(
-                'These benefit titles are missing from PatreonBenefit::ALL, and every member entitled to one is skipped entirely: %s',
+            $this->warn(sprintf(
+                'These benefit titles are missing from PatreonBenefit::ALL. They are ignored, and no benefit is revoked from a member entitled to one: %s',
                 implode(', ', $unknown),
             ));
         }
@@ -248,7 +248,7 @@ class DiagnosePatreonSync extends Command
         }
 
         foreach ([
-            'members_blocked'          => 'Members skipped over unknown tiers or benefits',
+            'members_blocked'          => 'Members skipped over unknown tiers',
             'members_losing_benefits'  => 'Members a sync would revoke benefits from',
             'members_gaining_benefits' => 'Members a sync would grant benefits to',
         ] as $key => $label) {
@@ -299,12 +299,12 @@ class DiagnosePatreonSync extends Command
 
         $this->info(sprintf('%s account(s) hold Patreon benefits (admins and manually granted accounts excluded).', (string)($data['holder_count'] ?? '?')));
         $this->line(sprintf('  %-38s %s', 'Campaign no longer matches them', (string)($data['unmatched_count'] ?? '?')));
-        $this->line(sprintf('  %-38s %s', 'Sync blocked on unknown tiers/benefits', (string)($data['blocked_count'] ?? '?')));
+        $this->line(sprintf('  %-38s %s', 'Revocations held (unknown tier/benefit)', (string)($data['blocked_count'] ?? '?')));
         $this->line(sprintf('  %-38s %s (self-correcting - see --dry-run)', 'Mid-downgrade', (string)($data['downgraded_count'] ?? '?')));
 
         foreach ([
             'unmatched_holders' => 'Holding benefits the campaign no longer matches - nothing will ever revoke these',
-            'blocked_holders'   => 'Holding benefits a sync refuses to touch until the tier or benefit title is resolved',
+            'blocked_holders'   => 'Holding benefits a sync will not revoke until the tier or benefit title is resolved',
         ] as $key => $label) {
             /** @var array<int, array<string, mixed>> $holders */
             $holders = $data[$key] ?? [];
@@ -433,12 +433,10 @@ class DiagnosePatreonSync extends Command
         }
 
         if (($member['unknown_benefits'] ?? []) !== []) {
-            $this->error(sprintf(
-                'Entitled to benefit(s) %s missing from PatreonBenefit::ALL - the member is skipped entirely until those are added.',
+            $this->warn(sprintf(
+                'Entitled to benefit(s) %s missing from PatreonBenefit::ALL - those are ignored, and nothing is revoked from the member until they are added.',
                 implode(', ', (array)$member['unknown_benefits']),
             ));
-
-            return;
         }
 
         if (($member['entitled_tier_ids'] ?? []) === []) {

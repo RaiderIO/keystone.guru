@@ -6,7 +6,7 @@ namespace App\Service\Patreon\Dtos;
  * Why an account holds Patreon benefits the campaign does not currently justify (#4386).
  *
  * The cases are ordered by how much attention they need: the first two are accounts no sync will ever
- * correct on its own, the next two are accounts a sync deliberately refuses to touch, and the last one
+ * correct on its own, the next two are accounts a sync deliberately refuses to revoke from, and the last one
  * corrects itself within the hour.
  */
 enum PatreonOverEntitlementReason: string
@@ -34,11 +34,11 @@ enum PatreonOverEntitlementReason: string
     case SyncBlockedUnknownTiers = 'sync_blocked_unknown_tiers';
 
     /**
-     * The member is entitled to a benefit title missing from PatreonBenefit::ALL, so the sync bails out
-     * rather than revoke the benefit that title was renamed from (#3748). Same shape as the case above:
-     * needs a code change before the account can move.
+     * The member is entitled to a benefit title missing from PatreonBenefit::ALL. The sync still grants
+     * their known benefits, but revokes nothing from them, since the unknown title may be a rename of a
+     * benefit they hold. The excess stays until the title is added to PatreonBenefit::ALL.
      */
-    case SyncBlockedUnknownBenefits = 'sync_blocked_unknown_benefits';
+    case RevocationsHeldUnknownBenefits = 'revocations_held_unknown_benefits';
 
     /**
      * The member is matched and resolvable, but the excess sits on a link the sync will not clear.

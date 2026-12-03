@@ -173,9 +173,9 @@ class PatreonService implements PatreonServiceInterface
                 ]);
             }
 
-            // Anything other than Applied means no trustworthy benefit set could be worked out, so nothing
-            // is written - see the individual enum cases
-            if ($plan->result !== ApplyPaidBenefitsForMemberResult::Applied || $patreonUserLink === null || $plan->manuallyGranted) {
+            // The other results leave no trustworthy benefit set behind, so nothing is written - see the individual
+            // enum cases
+            if (!$plan->result->writesBenefits() || $patreonUserLink === null || $plan->manuallyGranted) {
                 return $plan->result;
             }
 
@@ -219,7 +219,7 @@ class PatreonService implements PatreonServiceInterface
             $this->log->applyPaidBenefitsForMemberEnd();
         }
 
-        return ApplyPaidBenefitsForMemberResult::Applied;
+        return $plan->result;
     }
 
     /**
@@ -334,29 +334,15 @@ class PatreonService implements PatreonServiceInterface
             );
         }
 
-        // The benefit titles come straight from the campaign on patreon.com, so a renamed or newly added benefit
-        // is not necessarily one we know about. Such a title used to fall through into an undefined array key
-        // below, but skipping just that one title is worse than not syncing at all: the diff further down would
-        // then revoke the benefit it was renamed from. Bail out entirely instead and log the unknown title so
-        // it can be added to PatreonBenefit::ALL (#3748)
-        $unknownBenefits = $resolvedBenefits->reject(static fn(string $benefit) => isset(PatreonBenefit::ALL[$benefit]))->values();
+        // The benefit titles come straight from the campaign on patreon.com, so a newly added or renamed benefit is
+        // not necessarily one we know about. Unknown titles are ignored and the known ones are still granted. The
+        // revocations are held back for this member though: a renamed title would make the diff revoke the benefit
+        // under its old title, and an unknown title cannot tell a rename apart from an addition
+        /** @var Collection<int, string> $knownBenefits */
+        $knownBenefits   = $resolvedBenefits->filter(static fn(string $benefit) => isset(PatreonBenefit::ALL[$benefit]))->values();
+        $unknownBenefits = $resolvedBenefits->diff($knownBenefits)->values();
         if ($unknownBenefits->isNotEmpty()) {
             $this->log->applyPaidBenefitsForMemberUnknownPatreonBenefits($unknownBenefits->all(), $user->email);
-
-            return new PatreonMemberSyncPlan(
-                memberId: $memberId,
-                memberEmail: $memberEmail,
-                patreonUserLink: $patreonUserLink,
-                entitledTierIds: $entitledTierIds,
-                unresolvedTierIds: [],
-                resolvedBenefits: $resolvedBenefits->all(),
-                unknownBenefits: $unknownBenefits->all(),
-                currentBenefits: $currentBenefits,
-                benefitsToAdd: [],
-                benefitsToRevoke: [],
-                manuallyGranted: false,
-                result: ApplyPaidBenefitsForMemberResult::UnknownBenefits,
-            );
         }
 
         return new PatreonMemberSyncPlan(
@@ -366,12 +352,12 @@ class PatreonService implements PatreonServiceInterface
             entitledTierIds: $entitledTierIds,
             unresolvedTierIds: [],
             resolvedBenefits: $resolvedBenefits->all(),
-            unknownBenefits: [],
+            unknownBenefits: $unknownBenefits->all(),
             currentBenefits: $currentBenefits,
-            benefitsToAdd: $resolvedBenefits->diff($currentBenefits)->values()->all(),
-            benefitsToRevoke: collect($currentBenefits)->diff($resolvedBenefits)->values()->all(),
+            benefitsToAdd: $knownBenefits->diff($currentBenefits)->values()->all(),
+            benefitsToRevoke: $unknownBenefits->isEmpty() ? collect($currentBenefits)->diff($resolvedBenefits)->values()->all() : [],
             manuallyGranted: false,
-            result: ApplyPaidBenefitsForMemberResult::Applied,
+            result: $unknownBenefits->isEmpty() ? ApplyPaidBenefitsForMemberResult::Applied : ApplyPaidBenefitsForMemberResult::UnknownBenefits,
         );
     }
 

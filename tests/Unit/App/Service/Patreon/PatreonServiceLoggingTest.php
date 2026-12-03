@@ -7,6 +7,7 @@ use App\Service\Patreon\Logging\PatreonServiceLogging;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Psr\Log\AbstractLogger;
+use Psr\Log\LogLevel;
 use Stringable;
 use Tests\TestCases\PublicTestCase;
 
@@ -66,5 +67,45 @@ final class PatreonServiceLoggingTest extends PublicTestCase
             ['scope' => 'identity identity.memberships', 'expires_in' => 2678400],
             $logger->records[0]['context']['tokens'],
         );
+    }
+
+    #[Test]
+    public function applyPaidBenefitsForMemberUnknownPatreonBenefits_givenAnUnknownTitle_logsBelowTheAlertingErrorLevel(): void
+    {
+        // Arrange
+        config(['app.log_level' => 'debug', 'app.type' => 'production']);
+        StructuredLogging::flushConfigCache();
+
+        $logger = new class extends AbstractLogger {
+            /** @var array<int, string> */
+            public array $levels = [];
+
+            public function log($level, string|Stringable $message, array $context = []): void
+            {
+                $this->levels[] = mb_strtolower((string)$level);
+            }
+        };
+
+        $log = new class($logger) extends PatreonServiceLogging {
+            public function __construct(private readonly AbstractLogger $capturingLogger)
+            {
+                parent::__construct();
+            }
+
+            protected function getDefaultLoggers(): array
+            {
+                return [$this->capturingLogger];
+            }
+        };
+
+        try {
+            // Act
+            $log->applyPaidBenefitsForMemberUnknownPatreonBenefits(['a-perk-the-site-does-not-know-yet'], 'patron@example.test');
+        } finally {
+            StructuredLogging::flushConfigCache();
+        }
+
+        // Assert
+        self::assertSame([LogLevel::NOTICE], $logger->levels);
     }
 }

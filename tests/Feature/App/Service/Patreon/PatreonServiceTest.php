@@ -71,9 +71,36 @@ final class PatreonServiceTest extends PublicTestCase
     }
 
     #[Test]
-    public function applyPaidBenefitsForMember_givenAnUnknownBenefitTitle_skipsTheMemberInsteadOfThrowing(): void
+    public function applyPaidBenefitsForMember_givenOnlyKnownBenefitTitles_revokesTheBenefitsTheTierNoLongerGrants(): void
     {
         // Arrange
+        $this->createPatron();
+
+        PatreonUserBenefit::create([
+            'patreon_user_link_id' => $this->patreonUserLink->id,
+            'patreon_benefit_id'   => PatreonBenefit::ALL[PatreonBenefit::ANIMATED_POLYLINES],
+        ]);
+
+        $campaignBenefits = [
+            ['id' => '10', 'type' => 'benefit', 'attributes' => ['title' => PatreonBenefit::AD_FREE]],
+        ];
+        $campaignTiers = $this->campaignTiersWithBenefitIds(['10']);
+
+        // Act
+        $result = $this->applyPaidBenefitsForMember($campaignBenefits, $campaignTiers);
+
+        // Assert
+        $this->assertSame(ApplyPaidBenefitsForMemberResult::Applied, $result);
+        $this->assertDatabaseMissing('patreon_user_benefits', [
+            'patreon_user_link_id' => $this->patreonUserLink->id,
+            'patreon_benefit_id'   => PatreonBenefit::ALL[PatreonBenefit::ANIMATED_POLYLINES],
+        ]);
+    }
+
+    #[Test]
+    public function applyPaidBenefitsForMember_givenKnownAndUnknownBenefitTitles_grantsTheKnownOnes(): void
+    {
+        // Arrange - a perk added on patreon.com before the site knows about it
         $this->createPatron();
 
         $campaignBenefits = [
@@ -87,7 +114,11 @@ final class PatreonServiceTest extends PublicTestCase
 
         // Assert
         $this->assertSame(ApplyPaidBenefitsForMemberResult::UnknownBenefits, $result);
-        $this->assertSame(0, PatreonUserBenefit::query()
+        $this->assertDatabaseHas('patreon_user_benefits', [
+            'patreon_user_link_id' => $this->patreonUserLink->id,
+            'patreon_benefit_id'   => PatreonBenefit::ALL[PatreonBenefit::AD_FREE],
+        ]);
+        $this->assertSame(1, PatreonUserBenefit::query()
             ->where('patreon_user_link_id', $this->patreonUserLink->id)
             ->count());
     }
@@ -116,6 +147,37 @@ final class PatreonServiceTest extends PublicTestCase
         // Assert
         $this->assertSame(ApplyPaidBenefitsForMemberResult::UnknownBenefits, $result);
         $this->assertDatabaseHas('patreon_user_benefits', ['id' => $patreonUserBenefit->id]);
+        $this->assertSame(ApplyPaidBenefitsForMemberResult::UnknownBenefits, $this->patreonUserLink->refresh()->last_sync_result);
+    }
+
+    #[Test]
+    public function applyPaidBenefitsForMember_givenAnUnknownBenefitTitleAlongsideAKnownOne_revokesNothing(): void
+    {
+        // Arrange - the patron holds animated polylines, which the tier does not grant under that title. With an
+        // unknown title in the tier that may be the very same benefit renamed, so it must stay
+        $this->createPatron();
+
+        $patreonUserBenefit = PatreonUserBenefit::create([
+            'patreon_user_link_id' => $this->patreonUserLink->id,
+            'patreon_benefit_id'   => PatreonBenefit::ALL[PatreonBenefit::ANIMATED_POLYLINES],
+        ]);
+
+        $campaignBenefits = [
+            ['id' => '10', 'type' => 'benefit', 'attributes' => ['title' => PatreonBenefit::AD_FREE]],
+            ['id' => '11', 'type' => 'benefit', 'attributes' => ['title' => self::UNKNOWN_BENEFIT]],
+        ];
+        $campaignTiers = $this->campaignTiersWithBenefitIds(['10', '11']);
+
+        // Act
+        $result = $this->applyPaidBenefitsForMember($campaignBenefits, $campaignTiers);
+
+        // Assert
+        $this->assertSame(ApplyPaidBenefitsForMemberResult::UnknownBenefits, $result);
+        $this->assertDatabaseHas('patreon_user_benefits', ['id' => $patreonUserBenefit->id]);
+        $this->assertDatabaseHas('patreon_user_benefits', [
+            'patreon_user_link_id' => $this->patreonUserLink->id,
+            'patreon_benefit_id'   => PatreonBenefit::ALL[PatreonBenefit::AD_FREE],
+        ]);
     }
 
     #[Test]

@@ -110,17 +110,11 @@ class RefreshMembershipStatus extends SchedulerCommand
 
                         $resultCounts[$result->value] = ($resultCounts[$result->value] ?? 0) + 1;
 
-                        // A member without a linked Keystone.guru account is the common case and not a failure, but a
-                        // member whose benefits we cannot compute is - silently counting it as updated would let the
-                        // hourly alert go quiet while benefits stop being applied (#3748)
-                        if ($result === ApplyPaidBenefitsForMemberResult::UnknownBenefits) {
-                            $failedMemberIds[] = $memberId;
-
-                            $this->error(sprintf(
-                                'Member %s is entitled to a benefit that is missing from PatreonBenefit::ALL - see the logged benefit titles',
-                                $memberId,
-                            ));
-                        } elseif ($result === ApplyPaidBenefitsForMemberResult::UnknownTiers) {
+                        // A member without a linked Keystone.guru account is the common case and not a failure, and
+                        // neither is one entitled to a benefit title we do not know yet. A member whose benefits we
+                        // cannot compute is - silently counting it as updated would let the hourly alert go quiet
+                        // while benefits stop being applied
+                        if ($result === ApplyPaidBenefitsForMemberResult::UnknownTiers) {
                             $failedMemberIds[] = $memberId;
 
                             $this->error(sprintf(

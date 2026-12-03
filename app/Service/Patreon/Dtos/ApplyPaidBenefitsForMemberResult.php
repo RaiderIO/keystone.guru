@@ -11,9 +11,11 @@ enum ApplyPaidBenefitsForMemberResult: int
     case MemberNotLinked = 10;
 
     /**
-     * The campaign hands out a benefit title that is missing from PatreonBenefit::ALL, so the benefits we computed
-     * for this member are incomplete and syncing them would revoke benefits the member is still paying for. Needs a
-     * code change - the title has to be added to PatreonBenefit::ALL (#3748).
+     * The member is entitled to a benefit title missing from PatreonBenefit::ALL - typically a perk added on
+     * patreon.com before the site knows about it. The unknown title is ignored and the known benefits are
+     * granted, but nothing is revoked from this member: a renamed title looks exactly like an unknown one, and
+     * revoking would take away the benefit under its old title. Not a failure; adding the title to
+     * PatreonBenefit::ALL makes the member sync fully again.
      */
     case UnknownBenefits = 20;
 
@@ -22,4 +24,12 @@ enum ApplyPaidBenefitsForMemberResult: int
      * computed for them are incomplete and nothing is written.
      */
     case UnknownTiers = 30;
+
+    /**
+     * Whether a sync writes the member's benefits for this result.
+     */
+    public function writesBenefits(): bool
+    {
+        return $this === self::Applied || $this === self::UnknownBenefits;
+    }
 }
