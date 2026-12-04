@@ -11,7 +11,8 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 
 /**
- * Changed publicly listed routes, each addressed to everyone who favorited it except its author.
+ * Changed publicly listed routes, each addressed to everyone who favorited it before its latest change,
+ * except its author.
  */
 class FavoriteRouteChangeScanSource implements RouteChangeScanSourceInterface
 {
@@ -39,6 +40,8 @@ class FavoriteRouteChangeScanSource implements RouteChangeScanSourceInterface
             ->map(static fn(DungeonRoute $dungeonRoute): RouteChangeCandidate => new RouteChangeCandidate(
                 $dungeonRoute,
                 $dungeonRoute->favorites
+                    ->filter(static fn(DungeonRouteFavorite $dungeonRouteFavorite): bool => $dungeonRouteFavorite->created_at === null
+                        || $dungeonRouteFavorite->created_at->lessThan($dungeonRoute->content_updated_at))
                     ->map(static fn(DungeonRouteFavorite $dungeonRouteFavorite): int => $dungeonRouteFavorite->user_id)
                     ->reject(static fn(int $userId): bool => $userId === $dungeonRoute->author_id)
                     ->unique()

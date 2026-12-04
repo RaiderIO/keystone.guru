@@ -13,6 +13,7 @@ use App\Models\PublishedState;
 use App\Models\User;
 use App\Service\MDT\MDTExportStringServiceInterface;
 use Exception;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\URL;
 use Mockery;
@@ -1001,6 +1002,64 @@ final class AjaxDungeonRouteControllerTest extends AjaxPublicTestCase
                 ->where('dungeon_route_id', $dungeonRoute->id)
                 ->where('user_id', $user->id)
                 ->count());
+        } finally {
+            DungeonRouteFavorite::query()->where('dungeon_route_id', $dungeonRoute->id)->delete();
+            $dungeonRoute->delete();
+            $user->delete();
+        }
+    }
+
+    #[Test]
+    public function favorite_givenNewFavorite_recordsWhenItWasMade(): void
+    {
+        // Arrange
+        $user         = $this->createUserWithUserRole();
+        $dungeonRoute = $this->createRouteOwnedByAnotherUser(PublishedState::WORLD);
+        Carbon::setTestNow(Carbon::now()->startOfSecond());
+
+        try {
+            $this->actingAs($user);
+
+            // Act
+            $this->post(sprintf('/ajax/%s/favorite', $dungeonRoute->public_key))->assertNoContent();
+
+            // Assert
+            $dungeonRouteFavorite = DungeonRouteFavorite::query()
+                ->where('dungeon_route_id', $dungeonRoute->id)
+                ->where('user_id', $user->id)
+                ->firstOrFail();
+            $this->assertSame(Carbon::now()->toDateTimeString(), $dungeonRouteFavorite->created_at?->toDateTimeString());
+        } finally {
+            Carbon::setTestNow();
+            DungeonRouteFavorite::query()->where('dungeon_route_id', $dungeonRoute->id)->delete();
+            $dungeonRoute->delete();
+            $user->delete();
+        }
+    }
+
+    #[Test]
+    public function favorite_givenRouteAlreadyFavorited_keepsWhenItWasFirstFavorited(): void
+    {
+        // Arrange
+        $user                 = $this->createUserWithUserRole();
+        $dungeonRoute         = $this->createRouteOwnedByAnotherUser(PublishedState::WORLD);
+        $dungeonRouteFavorite = DungeonRouteFavorite::create(['dungeon_route_id' => $dungeonRoute->id, 'user_id' => $user->id]);
+        $favoritedAt          = Carbon::now()->subDays(3)->startOfSecond();
+        DungeonRouteFavorite::query()->whereKey($dungeonRouteFavorite->id)->toBase()->update(['created_at' => $favoritedAt->toDateTimeString()]);
+
+        try {
+            $this->actingAs($user);
+
+            // Act
+            $this->post(sprintf('/ajax/%s/favorite', $dungeonRoute->public_key))->assertNoContent();
+
+            // Assert
+            $dungeonRouteFavorites = DungeonRouteFavorite::query()
+                ->where('dungeon_route_id', $dungeonRoute->id)
+                ->where('user_id', $user->id)
+                ->get();
+            $this->assertCount(1, $dungeonRouteFavorites);
+            $this->assertSame($favoritedAt->toDateTimeString(), $dungeonRouteFavorites->first()->created_at?->toDateTimeString());
         } finally {
             DungeonRouteFavorite::query()->where('dungeon_route_id', $dungeonRoute->id)->delete();
             $dungeonRoute->delete();
