@@ -44,13 +44,15 @@ class RouteChangeNotificationScanService implements RouteChangeNotificationScanS
             $type,
             $source->getSubjectParamKey(),
             $cooldownStartsAt->lessThan($changedAfter) ? $cooldownStartsAt : $changedAfter,
+            true,
         );
         $suppressedUserIdsByDungeonRouteId = $this->getSuppressedUserIdsByDungeonRouteId($source, $candidates, $settleMinutes);
+        $pendingDedupeKeyBySubjectId       = $this->notificationMessageRepository->getPendingDedupeKeyBySubjectId($type, $source->getSubjectParamKey(), $changedAfter);
 
         $notifiedSubjectCount = 0;
         foreach ($candidates as $candidate) {
             $latestNotificationMessage = $latestBySubjectId[$candidate->subjectId] ?? null;
-            if ($latestNotificationMessage?->created_at->greaterThanOrEqualTo($cooldownStartsAt)) {
+            if ($latestNotificationMessage?->delivered_at?->greaterThanOrEqualTo($cooldownStartsAt)) {
                 continue;
             }
 
@@ -83,7 +85,7 @@ class RouteChangeNotificationScanService implements RouteChangeNotificationScanS
                     self::PARAM_CHANGED_BEFORE => $changedBefore->toIso8601String(),
                 ],
                 $source->getUrl($candidate, $dungeonRoutes),
-                $this->getDedupeKey($type, $candidate->subjectId, $now),
+                $pendingDedupeKeyBySubjectId[$candidate->subjectId] ?? $this->getDedupeKey($type, $candidate->subjectId, $now),
             );
 
             $notifiedSubjectCount++;

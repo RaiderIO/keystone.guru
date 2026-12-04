@@ -34,13 +34,31 @@ interface NotificationMessageRepositoryInterface extends BaseRepositoryInterface
     public function firstOrCreateByDedupeKey(string $dedupeKey, array $attributes): NotificationMessage;
 
     /**
+     * Records when a message reached all of its recipients. A message that already has a delivery
+     * time keeps it, so re-delivering a deduplicated message does not move it.
+     */
+    public function markDelivered(int $notificationMessageId, Carbon $deliveredAt): void;
+
+    /**
      * Each subject's most recent message of this type, counting only messages created at or after
      * $since. A subject is identified by the integer the message carries in its $subjectParamKey
-     * param, e.g. `dungeon_route_id`.
+     * param, e.g. `dungeon_route_id`. With $deliveredOnly, both the $since cut and "most recent" go by
+     * when the message was delivered instead, and a message whose delivery never completed does not
+     * count, so it cannot hold back a retry.
      *
      * @return array<int, NotificationMessage> Keyed by subject id.
      */
-    public function getLatestBySubjectId(NotificationType $type, string $subjectParamKey, Carbon $since): array;
+    public function getLatestBySubjectId(NotificationType $type, string $subjectParamKey, Carbon $since, bool $deliveredOnly = false): array;
+
+    /**
+     * The dedupe key of each subject's newest message of this type whose delivery never completed,
+     * counting only messages created at or after $since; subjects as in getLatestBySubjectId().
+     * Re-sending with that key resumes the message instead of starting a second one its partial
+     * recipients would see twice.
+     *
+     * @return array<int, string> Keyed by subject id.
+     */
+    public function getPendingDedupeKeyBySubjectId(NotificationType $type, string $subjectParamKey, Carbon $since): array;
 
     /**
      * Every site-wide message that has not expired, newest first, as plain arrays so the result can

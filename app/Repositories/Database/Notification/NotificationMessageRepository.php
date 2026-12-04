@@ -32,14 +32,52 @@ class NotificationMessageRepository extends DatabaseRepository implements Notifi
     /**
      * {@inheritDoc}
      */
-    public function getLatestBySubjectId(NotificationType $type, string $subjectParamKey, Carbon $since): array
+    public function getPendingDedupeKeyBySubjectId(NotificationType $type, string $subjectParamKey, Carbon $since): array
     {
-        $latestBySubjectId = [];
+        $dedupeKeyBySubjectId = [];
 
         $notificationMessages = NotificationMessage::query()
             ->where('type', $type)
             ->where('created_at', '>=', $since)
-            ->get(['id', 'type', 'params', 'bypasses_preferences', 'created_at']);
+            ->whereNull('delivered_at')
+            ->whereNotNull('dedupe_key')
+            ->orderBy('id')
+            ->get(['id', 'params', 'dedupe_key']);
+
+        foreach ($notificationMessages as $notificationMessage) {
+            $subjectId = (int)($notificationMessage->params[$subjectParamKey] ?? 0);
+            if ($subjectId !== 0) {
+                $dedupeKeyBySubjectId[$subjectId] = (string)$notificationMessage->dedupe_key;
+            }
+        }
+
+        return $dedupeKeyBySubjectId;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public function markDelivered(int $notificationMessageId, Carbon $deliveredAt): void
+    {
+        NotificationMessage::query()
+            ->whereKey($notificationMessageId)
+            ->whereNull('delivered_at')
+            ->update(['delivered_at' => $deliveredAt]);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public function getLatestBySubjectId(NotificationType $type, string $subjectParamKey, Carbon $since, bool $deliveredOnly = false): array
+    {
+        $latestBySubjectId = [];
+
+        $timeColumn = $deliveredOnly ? 'delivered_at' : 'created_at';
+
+        $notificationMessages = NotificationMessage::query()
+            ->where('type', $type)
+            ->where($timeColumn, '>=', $since)
+            ->get(['id', 'type', 'params', 'bypasses_preferences', 'created_at', 'delivered_at']);
 
         foreach ($notificationMessages as $notificationMessage) {
             $subjectId = (int)($notificationMessage->params[$subjectParamKey] ?? 0);
@@ -48,7 +86,7 @@ class NotificationMessageRepository extends DatabaseRepository implements Notifi
             }
 
             $latest = $latestBySubjectId[$subjectId] ?? null;
-            if ($latest === null || $notificationMessage->created_at->greaterThan($latest->created_at)) {
+            if ($latest === null || $notificationMessage->{$timeColumn}->greaterThan($latest->{$timeColumn})) {
                 $latestBySubjectId[$subjectId] = $notificationMessage;
             }
         }

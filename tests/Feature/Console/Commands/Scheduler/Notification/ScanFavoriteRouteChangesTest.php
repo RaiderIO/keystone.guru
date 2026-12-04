@@ -83,6 +83,73 @@ final class ScanFavoriteRouteChangesTest extends PublicTestCase
         }
     }
 
+    /**
+     * A message whose fan-out never finished must not hold the route back for the cooldown: the
+     * next run picks up the same day's message and delivers it.
+     */
+    #[Test]
+    public function handle_givenTodaysMessageForTheRouteWasNeverDelivered_deliversItOnTheNextRun(): void
+    {
+        try {
+            // Arrange
+            $favoriter       = $this->createUser();
+            $dungeonRoute    = $this->createFavoritedRoute(Carbon::now()->subHours(2), [$favoriter]);
+            $previousMessage = $this->createPreviousMessage(
+                $dungeonRoute,
+                Carbon::now()->subHour(),
+                false,
+                sprintf('%s:%d:%s', NotificationType::FavoriteRouteChanged->value, $dungeonRoute->id, Carbon::now()->format('Y-m-d')),
+            );
+
+            // Act
+            $this->runScan();
+
+            // Assert
+            $notificationMessages = $this->getMessagesForRoute($dungeonRoute);
+            self::assertSame([$previousMessage->id], $notificationMessages->pluck('id')->all());
+            self::assertSame([$favoriter->id], $this->getRecipientIds($previousMessage));
+            self::assertNotNull($previousMessage->fresh()->delivered_at);
+        } finally {
+            $this->cleanUp();
+        }
+    }
+
+    /**
+     * A fan-out still pending at midnight must be resumed under its own key: a second day's message
+     * would reach its partial recipients twice.
+     */
+    #[Test]
+    public function handle_givenYesterdaysMessageForTheRouteWasPartlyDelivered_resumesItInsteadOfSendingANewOne(): void
+    {
+        try {
+            // Arrange
+            $partialRecipient = $this->createUser();
+            $missedRecipient  = $this->createUser();
+            $dungeonRoute     = $this->createFavoritedRoute(Carbon::now()->subHours(20), [$partialRecipient, $missedRecipient]);
+            $previousMessage  = $this->createPreviousMessage(
+                $dungeonRoute,
+                Carbon::now()->subHours(19),
+                false,
+                sprintf('%s:%d:%s', NotificationType::FavoriteRouteChanged->value, $dungeonRoute->id, Carbon::now()->subDay()->format('Y-m-d')),
+            );
+            UserNotification::query()->insert([
+                'notification_message_id' => $previousMessage->id,
+                'user_id'                 => $partialRecipient->id,
+                'created_at'              => Carbon::now()->subHours(19),
+            ]);
+
+            // Act
+            $this->runScan();
+
+            // Assert
+            self::assertSame([$previousMessage->id], $this->getMessagesForRoute($dungeonRoute)->pluck('id')->all());
+            self::assertEqualsCanonicalizing([$partialRecipient->id, $missedRecipient->id], $this->getRecipientIds($previousMessage));
+            self::assertNotNull($previousMessage->fresh()->delivered_at);
+        } finally {
+            $this->cleanUp();
+        }
+    }
+
     #[Test]
     public function handle_givenRouteNotified8DaysAgo_notifiesAgain(): void
     {
@@ -335,16 +402,24 @@ final class ScanFavoriteRouteChangesTest extends PublicTestCase
         DungeonRoute::query()->whereKey($dungeonRoute->id)->toBase()->update(['content_updated_at' => $contentUpdatedAt->toDateTimeString()]);
     }
 
-    private function createPreviousMessage(DungeonRoute $dungeonRoute, Carbon $createdAt): void
-    {
+    private function createPreviousMessage(
+        DungeonRoute $dungeonRoute,
+        Carbon       $createdAt,
+        bool         $delivered = true,
+        ?string      $dedupeKey = null,
+    ): NotificationMessage {
         $notificationMessage = NotificationMessage::factory()->create([
-            'type'       => NotificationType::FavoriteRouteChanged,
-            'body'       => null,
-            'params'     => ['dungeon_route_id' => $dungeonRoute->id, 'title' => $dungeonRoute->title],
-            'created_by' => null,
+            'type'         => NotificationType::FavoriteRouteChanged,
+            'body'         => null,
+            'params'       => ['dungeon_route_id' => $dungeonRoute->id, 'title' => $dungeonRoute->title],
+            'created_by'   => null,
+            'dedupe_key'   => $dedupeKey,
+            'delivered_at' => $delivered ? $createdAt : null,
         ]);
 
         NotificationMessage::query()->whereKey($notificationMessage->id)->toBase()->update(['created_at' => $createdAt->toDateTimeString()]);
+
+        return $notificationMessage;
     }
 
     /**

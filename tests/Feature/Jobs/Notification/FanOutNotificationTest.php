@@ -6,16 +6,20 @@ use App\Jobs\Enums\QueueName;
 use App\Jobs\Notification\FanOutNotification;
 use App\Models\GameVersion\GameVersion;
 use App\Models\Laratrust\Role;
+use App\Models\Notification\Enums\NotificationChannel;
 use App\Models\Notification\NotificationMessage;
 use App\Models\Notification\UserNotification;
 use App\Models\Patreon\PatreonBenefit;
 use App\Models\Patreon\PatreonUserLink;
 use App\Models\User;
+use App\Service\Notification\Channel\NotificationChannelInterface;
 use App\Service\Notification\Dtos\NotificationUserFilter;
+use App\Service\Notification\NotificationService;
 use App\Service\Notification\NotificationServiceInterface;
 use App\Service\Notification\NotificationTarget;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use RuntimeException;
 use Tests\TestCases\PublicTestCase;
 
 #[Group('Jobs')]
@@ -148,6 +152,58 @@ final class FanOutNotificationTest extends PublicTestCase
     }
 
     #[Test]
+    public function handle_givenEveryChunkWritten_marksTheMessageDelivered(): void
+    {
+        // Arrange
+        $user = null;
+
+        try {
+            $user                = $this->createUser(Role::ROLE_USER);
+            $notificationMessage = NotificationMessage::factory()->undelivered()->create(['created_by' => self::ADMIN_USER_ID]);
+
+            // Act
+            app()->call([new FanOutNotification($notificationMessage->id, NotificationTarget::userIds([$user->id])), 'handle']);
+
+            // Assert
+            self::assertNotNull($notificationMessage->fresh()->delivered_at);
+        } finally {
+            $this->cleanUp($user);
+        }
+    }
+
+    /**
+     * A fan-out that dies part-way must not count as sent, or a consumer that cools down on "already
+     * notified" never retries it.
+     */
+    #[Test]
+    public function handle_givenADeliveryThatFails_leavesTheMessageUndelivered(): void
+    {
+        // Arrange
+        $user = null;
+
+        try {
+            $user                = $this->createUser(Role::ROLE_USER);
+            $notificationMessage = NotificationMessage::factory()->undelivered()->create(['created_by' => self::ADMIN_USER_ID]);
+            $this->app->instance(
+                NotificationServiceInterface::class,
+                $this->app->make(NotificationService::class, ['channels' => [$this->createFailingChannel()]]),
+            );
+
+            // Act
+            try {
+                app()->call([new FanOutNotification($notificationMessage->id, NotificationTarget::userIds([$user->id])), 'handle']);
+                self::fail('The failing channel should have thrown');
+            } catch (RuntimeException) {
+            }
+
+            // Assert
+            self::assertNull($notificationMessage->fresh()->delivered_at);
+        } finally {
+            $this->cleanUp($user);
+        }
+    }
+
+    #[Test]
     public function handle_givenADeletedMessage_doesNothing(): void
     {
         // Arrange
@@ -210,6 +266,21 @@ final class FanOutNotificationTest extends PublicTestCase
             patreonBenefitId: PatreonBenefit::ALL[PatreonBenefit::AD_FREE_TEAM_MEMBERS],
             gameVersionId: GameVersion::ALL[GameVersion::GAME_VERSION_SOD],
         ));
+    }
+
+    private function createFailingChannel(): NotificationChannelInterface
+    {
+        return new class implements NotificationChannelInterface {
+            public function channel(): NotificationChannel
+            {
+                return NotificationChannel::Internal;
+            }
+
+            public function deliver(NotificationMessage $notificationMessage, array $userIds): void
+            {
+                throw new RuntimeException('Delivery failed');
+            }
+        };
     }
 
     private function cleanUp(?User ...$users): void

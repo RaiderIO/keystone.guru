@@ -107,6 +107,13 @@ interface NotificationServiceInterface
     public function getDeliverableUserIds(NotificationMessage $notificationMessage, array $userIds): array;
 
     /**
+     * Records that a message reached every recipient it was meant for. Until then, anything that
+     * dedupes or cools down on "already notified" must not count it. Called by the fan-out job once
+     * its last chunk is written.
+     */
+    public function markDelivered(NotificationMessage $notificationMessage): void;
+
+    /**
      * The number of notifications a user has not read yet, counting both the ones addressed to them
      * and the site-wide ones they can still see. Safe to call on every page render.
      */
