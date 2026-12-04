@@ -45,4 +45,15 @@ class TranslationSuggestionRepository extends DatabaseRepository implements Tran
             ->limit($limit)
             ->get();
     }
+
+    /**
+     * {@inheritDoc}
+     */
+    public function deleteUpToId(int $id, string $project): int
+    {
+        return TranslationSuggestion::query()
+            ->where('project', $project)
+            ->where('id', '<=', $id)
+            ->delete();
+    }
 }

@@ -34,4 +34,11 @@ interface TranslationSuggestionRepositoryInterface extends BaseRepositoryInterfa
      * @return Collection<int, TranslationSuggestion>
      */
     public function getAfterId(int $afterId, ?string $project, int $limit): Collection;
+
+    /**
+     * Deletes the suggestions of one project with an id at or below `$id`.
+     *
+     * @return int The number of deleted suggestions.
+     */
+    public function deleteUpToId(int $id, string $project): int;
 }
