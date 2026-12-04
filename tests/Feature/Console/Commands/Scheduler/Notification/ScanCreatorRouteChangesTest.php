@@ -136,6 +136,39 @@ final class ScanCreatorRouteChangesTest extends PublicTestCase
     }
 
     /**
+     * The once-a-day limit runs from when the followers got the message: yesterday's message
+     * delivered today holds back today's changes until tomorrow.
+     */
+    #[Test]
+    public function handle_givenYesterdaysMessageResumedToday_holdsTodaysChangesUntilTomorrow(): void
+    {
+        try {
+            // Arrange
+            $creator  = $this->createUser();
+            $follower = $this->createFollower($creator);
+            $this->createRoute($creator, Carbon::now()->subHours(2));
+            $this->runScan();
+            $yesterdaysMessage = $this->getMessagesForCreator($creator)->sole();
+            UserNotification::query()->where('notification_message_id', $yesterdaysMessage->id)->delete();
+            NotificationMessage::query()->whereKey($yesterdaysMessage->id)->update(['delivered_at' => null]);
+
+            Carbon::setTestNow(Carbon::now()->addDay()->setTime(0, 30));
+            $this->runScan();
+            $this->createRoute($creator, Carbon::now()->addMinutes(10));
+
+            // Act
+            Carbon::setTestNow(Carbon::now()->addHour());
+            $this->runScan();
+
+            // Assert
+            self::assertSame([$yesterdaysMessage->id], $this->getMessagesForCreator($creator)->pluck('id')->all());
+            self::assertSame([$follower->id], $this->getRecipientIds($yesterdaysMessage));
+        } finally {
+            $this->cleanUp();
+        }
+    }
+
+    /**
      * A change still settling when the creator's message went out must not count as covered by it.
      */
     #[Test]

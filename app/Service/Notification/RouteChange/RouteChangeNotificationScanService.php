@@ -52,7 +52,7 @@ class RouteChangeNotificationScanService implements RouteChangeNotificationScanS
         $notifiedSubjectCount = 0;
         foreach ($candidates as $candidate) {
             $latestNotificationMessage = $latestBySubjectId[$candidate->subjectId] ?? null;
-            if ($latestNotificationMessage?->created_at->greaterThanOrEqualTo($cooldownStartsAt)) {
+            if ($latestNotificationMessage?->delivered_at?->greaterThanOrEqualTo($cooldownStartsAt)) {
                 continue;
             }
 

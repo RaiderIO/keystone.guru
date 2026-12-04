@@ -42,8 +42,9 @@ interface NotificationMessageRepositoryInterface extends BaseRepositoryInterface
     /**
      * Each subject's most recent message of this type, counting only messages created at or after
      * $since. A subject is identified by the integer the message carries in its $subjectParamKey
-     * param, e.g. `dungeon_route_id`. With $deliveredOnly, a message whose delivery never completed
-     * does not count, so it cannot hold back a retry.
+     * param, e.g. `dungeon_route_id`. With $deliveredOnly, both the $since cut and "most recent" go by
+     * when the message was delivered instead, and a message whose delivery never completed does not
+     * count, so it cannot hold back a retry.
      *
      * @return array<int, NotificationMessage> Keyed by subject id.
      */

@@ -72,11 +72,12 @@ class NotificationMessageRepository extends DatabaseRepository implements Notifi
     {
         $latestBySubjectId = [];
 
+        $timeColumn = $deliveredOnly ? 'delivered_at' : 'created_at';
+
         $notificationMessages = NotificationMessage::query()
             ->where('type', $type)
-            ->where('created_at', '>=', $since)
-            ->when($deliveredOnly, static fn(Builder $query): Builder => $query->whereNotNull('delivered_at'))
-            ->get(['id', 'type', 'params', 'bypasses_preferences', 'created_at']);
+            ->where($timeColumn, '>=', $since)
+            ->get(['id', 'type', 'params', 'bypasses_preferences', 'created_at', 'delivered_at']);
 
         foreach ($notificationMessages as $notificationMessage) {
             $subjectId = (int)($notificationMessage->params[$subjectParamKey] ?? 0);
@@ -85,7 +86,7 @@ class NotificationMessageRepository extends DatabaseRepository implements Notifi
             }
 
             $latest = $latestBySubjectId[$subjectId] ?? null;
-            if ($latest === null || $notificationMessage->created_at->greaterThan($latest->created_at)) {
+            if ($latest === null || $notificationMessage->{$timeColumn}->greaterThan($latest->{$timeColumn})) {
                 $latestBySubjectId[$subjectId] = $notificationMessage;
             }
         }
