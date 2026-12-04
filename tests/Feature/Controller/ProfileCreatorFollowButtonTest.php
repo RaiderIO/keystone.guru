@@ -35,7 +35,7 @@ final class ProfileCreatorFollowButtonTest extends PublicTestCase
             $response->assertViewHas('isFollowingCreator', false);
             $response->assertSee('id="creator_follow"', false);
             $response->assertSee('data-following="0"', false);
-            $response->assertSee(json_encode(route('ajax.profile.follow', ['user' => $creator])), false);
+            $response->assertSee(json_encode(route('ajax.profile.follow', ['user' => $creator]), JSON_THROW_ON_ERROR), false);
         } finally {
             $this->cleanUp();
         }

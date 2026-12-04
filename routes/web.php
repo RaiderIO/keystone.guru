@@ -734,8 +734,10 @@ Route::middleware(['viewcachebuster', 'language', 'debugbarmessagelogger', 'read
         Route::middleware(['auth', 'role:user|admin'])->group(static function () {
             Route::post('/profile/adfree/{user:public_key}', [AjaxProfileController::class, 'addAdFreeGiveaway']);
             Route::delete('/profile/adfree/{user:public_key}', [AjaxProfileController::class, 'removeAdFreeGiveaway']);
-            Route::post('/profile/{user:public_key}/follow', [AjaxProfileController::class, 'follow'])->name('ajax.profile.follow');
-            Route::delete('/profile/{user:public_key}/follow', [AjaxProfileController::class, 'followDelete'])->name('ajax.profile.follow.delete');
+            Route::middleware('throttle:follow-creator')->group(static function () {
+                Route::post('/profile/{user:public_key}/follow', [AjaxProfileController::class, 'follow'])->name('ajax.profile.follow');
+                Route::delete('/profile/{user:public_key}/follow', [AjaxProfileController::class, 'followDelete'])->name('ajax.profile.follow.delete');
+            });
 
             Route::middleware(sprintf('feature_active:%s', CreatorProfiles::class))
                 ->get('/collections', [AjaxDungeonRouteCollectionController::class, 'forDungeonRoute'])
