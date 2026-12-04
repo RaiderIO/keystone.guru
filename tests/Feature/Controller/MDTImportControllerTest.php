@@ -164,7 +164,7 @@ final class MDTImportControllerTest extends PublicTestCase
     public function details_givenUserOnAnotherGameVersion_readsTheStringAgainstThatGameVersion(): void
     {
         // Arrange
-        $classicEra             = GameVersion::firstWhere('key', GameVersion::GAME_VERSION_CLASSIC_ERA);
+        $classicEra             = GameVersion::query()->where('key', GameVersion::GAME_VERSION_CLASSIC_ERA)->firstOrFail();
         $user                   = User::factory()->create(['game_version_id' => $classicEra->id]);
         $mdtImportStringService = $this->createMock(MDTImportStringServiceInterface::class);
         $mdtImportStringService->method('setEncodedString')->willReturnSelf();
@@ -196,7 +196,7 @@ final class MDTImportControllerTest extends PublicTestCase
     public function import_givenUserOnAnotherGameVersion_buildsTheRouteAgainstThatGameVersion(): void
     {
         // Arrange
-        $classicEra             = GameVersion::firstWhere('key', GameVersion::GAME_VERSION_CLASSIC_ERA);
+        $classicEra             = GameVersion::query()->where('key', GameVersion::GAME_VERSION_CLASSIC_ERA)->firstOrFail();
         $user                   = User::factory()->create(['game_version_id' => $classicEra->id]);
         $mdtImportStringService = $this->createMock(MDTImportStringServiceInterface::class);
         $mdtImportStringService->method('setEncodedString')->willReturnSelf();

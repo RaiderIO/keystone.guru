@@ -23,7 +23,7 @@ final class SiteControllerMappingPageTest extends PublicTestCase
     public function mapping_givenUserOnAnotherGameVersionForDungeonMappedInSeveral_countsTheEnemiesOfThatGameVersionsMapping(): void
     {
         // Arrange
-        $classicEra  = GameVersion::firstWhere('key', GameVersion::GAME_VERSION_CLASSIC_ERA);
+        $classicEra  = GameVersion::query()->where('key', GameVersion::GAME_VERSION_CLASSIC_ERA)->firstOrFail();
         $user        = User::factory()->create(['game_version_id' => $classicEra->id]);
         $dungeonName = sprintf('Mapping Page Dungeon %s', uniqid());
         unset($_COOKIE['game_version']);

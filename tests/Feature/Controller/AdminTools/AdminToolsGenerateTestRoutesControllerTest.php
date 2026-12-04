@@ -158,7 +158,7 @@ final class AdminToolsGenerateTestRoutesControllerTest extends PublicTestCase
     public function generateBatch_givenAdminOnAnotherGameVersionForDungeonMappedInSeveral_generatesOnThatGameVersionsMappingVersion(): void
     {
         // Arrange
-        $classicEra            = GameVersion::firstWhere('key', GameVersion::GAME_VERSION_CLASSIC_ERA);
+        $classicEra            = GameVersion::query()->where('key', GameVersion::GAME_VERSION_CLASSIC_ERA)->firstOrFail();
         $admin                 = User::findOrFail(1);
         $originalGameVersionId = $admin->game_version_id;
         $dungeon               = $this->createDungeon();

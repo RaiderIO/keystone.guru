@@ -302,9 +302,9 @@ class CombatLogEventFilter implements Arrayable
         return $this;
     }
 
-    public function getMappingVersion(): ?MappingVersion
+    public function getMappingVersion(): MappingVersion
     {
-        return $this->mappingVersion ??= $this->getDungeon()->getCurrentMappingVersionOrDefault(null);
+        return $this->mappingVersion ??= $this->getDungeon()->getCurrentMappingVersionOrFail();
     }
 
     public function setMappingVersion(?MappingVersion $mappingVersion): CombatLogEventFilter

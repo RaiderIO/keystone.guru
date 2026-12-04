@@ -21,8 +21,8 @@ final class GetCurrentMappingVersionTest extends PublicTestCase
     public function getCurrentMappingVersion_givenUserWhileAnotherUserIsLoggedIn_returnsThePassedUsersMappingVersion(): void
     {
         // Arrange
-        $classicEra   = GameVersion::firstWhere('key', GameVersion::GAME_VERSION_CLASSIC_ERA);
-        $retail       = GameVersion::firstWhere('key', GameVersion::GAME_VERSION_RETAIL);
+        $classicEra   = GameVersion::query()->where('key', GameVersion::GAME_VERSION_CLASSIC_ERA)->firstOrFail();
+        $retail       = GameVersion::query()->where('key', GameVersion::GAME_VERSION_RETAIL)->firstOrFail();
         $user         = null;
         $loggedInUser = null;
         unset($_COOKIE['game_version']);
@@ -49,7 +49,7 @@ final class GetCurrentMappingVersionTest extends PublicTestCase
     public function getCurrentMappingVersion_givenNullWhileUserIsLoggedIn_returnsTheDefaultGameVersionMappingVersion(): void
     {
         // Arrange
-        $classicEra   = GameVersion::firstWhere('key', GameVersion::GAME_VERSION_CLASSIC_ERA);
+        $classicEra   = GameVersion::query()->where('key', GameVersion::GAME_VERSION_CLASSIC_ERA)->firstOrFail();
         $loggedInUser = null;
         unset($_COOKIE['game_version']);
 
@@ -74,8 +74,8 @@ final class GetCurrentMappingVersionTest extends PublicTestCase
     public function getCurrentMappingVersion_givenUserOnGameVersionWithoutMapping_returnsTheDefaultGameVersionMappingVersion(): void
     {
         // Arrange
-        $classicEra = GameVersion::firstWhere('key', GameVersion::GAME_VERSION_CLASSIC_ERA);
-        $mop        = GameVersion::firstWhere('key', GameVersion::GAME_VERSION_MOP);
+        $classicEra = GameVersion::query()->where('key', GameVersion::GAME_VERSION_CLASSIC_ERA)->firstOrFail();
+        $mop        = GameVersion::query()->where('key', GameVersion::GAME_VERSION_MOP)->firstOrFail();
         $user       = null;
         unset($_COOKIE['game_version']);
 
@@ -100,9 +100,9 @@ final class GetCurrentMappingVersionTest extends PublicTestCase
     public function getCurrentMappingVersion_givenGameVersionWithoutMapping_returnsThePassedUsersMappingVersion(): void
     {
         // Arrange
-        $classicEra   = GameVersion::firstWhere('key', GameVersion::GAME_VERSION_CLASSIC_ERA);
-        $mop          = GameVersion::firstWhere('key', GameVersion::GAME_VERSION_MOP);
-        $retail       = GameVersion::firstWhere('key', GameVersion::GAME_VERSION_RETAIL);
+        $classicEra   = GameVersion::query()->where('key', GameVersion::GAME_VERSION_CLASSIC_ERA)->firstOrFail();
+        $mop          = GameVersion::query()->where('key', GameVersion::GAME_VERSION_MOP)->firstOrFail();
+        $retail       = GameVersion::query()->where('key', GameVersion::GAME_VERSION_RETAIL)->firstOrFail();
         $user         = null;
         $loggedInUser = null;
         unset($_COOKIE['game_version']);
@@ -129,7 +129,7 @@ final class GetCurrentMappingVersionTest extends PublicTestCase
     public function getCurrentMappingVersionOrDefault_givenNullWhileAUserAndAGuestCookieOnAnotherGameVersion_returnsTheDefaultGameVersionMappingVersion(): void
     {
         // Arrange
-        $classicEra              = GameVersion::firstWhere('key', GameVersion::GAME_VERSION_CLASSIC_ERA);
+        $classicEra              = GameVersion::query()->where('key', GameVersion::GAME_VERSION_CLASSIC_ERA)->firstOrFail();
         $loggedInUser            = null;
         $_COOKIE['game_version'] = $classicEra->key;
 
@@ -155,7 +155,7 @@ final class GetCurrentMappingVersionTest extends PublicTestCase
     public function getCurrentMappingVersionOrDefault_givenGameVersionWithMapping_returnsThatGameVersionsMappingVersion(): void
     {
         // Arrange
-        $classicEra = GameVersion::firstWhere('key', GameVersion::GAME_VERSION_CLASSIC_ERA);
+        $classicEra = GameVersion::query()->where('key', GameVersion::GAME_VERSION_CLASSIC_ERA)->firstOrFail();
         unset($_COOKIE['game_version']);
         $dungeon               = $this->createDungeon();
         $classicMappingVersion = $this->createMappingVersion($dungeon, $classicEra);
@@ -171,8 +171,8 @@ final class GetCurrentMappingVersionTest extends PublicTestCase
     public function getCurrentMappingVersionOrDefault_givenGameVersionWithoutMapping_returnsTheDefaultGameVersionMappingVersion(): void
     {
         // Arrange
-        $classicEra = GameVersion::firstWhere('key', GameVersion::GAME_VERSION_CLASSIC_ERA);
-        $mop        = GameVersion::firstWhere('key', GameVersion::GAME_VERSION_MOP);
+        $classicEra = GameVersion::query()->where('key', GameVersion::GAME_VERSION_CLASSIC_ERA)->firstOrFail();
+        $mop        = GameVersion::query()->where('key', GameVersion::GAME_VERSION_MOP)->firstOrFail();
         unset($_COOKIE['game_version']);
         $dungeon               = $this->createDungeon();
         $defaultMappingVersion = $dungeon->mappingVersions()->sole();

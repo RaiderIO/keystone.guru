@@ -123,14 +123,14 @@ final class NotificationServicePreferencesTest extends PublicTestCase
             $this->notificationService->sendCustom('A site-wide message', NotificationTarget::everyone(), self::ADMIN_USER_ID);
 
             // Act
-            $optedOutCount = $this->notificationService->getUnreadCount($optedOutUser->fresh());
-            $optedOutFeed  = $this->notificationService->getFeed($optedOutUser->fresh());
+            $optedOutCount = $this->notificationService->getUnreadCount(self::freshModel($optedOutUser));
+            $optedOutFeed  = $this->notificationService->getFeed(self::freshModel($optedOutUser));
 
             // Assert
             self::assertSame(0, $optedOutCount);
             self::assertCount(0, $optedOutFeed);
-            self::assertSame(1, $this->notificationService->getUnreadCount($otherUser->fresh()));
-            self::assertCount(1, $this->notificationService->getFeed($otherUser->fresh()));
+            self::assertSame(1, $this->notificationService->getUnreadCount(self::freshModel($otherUser)));
+            self::assertCount(1, $this->notificationService->getFeed(self::freshModel($otherUser)));
         } finally {
             $this->cleanUp($optedOutUser, $otherUser);
         }
@@ -149,19 +149,19 @@ final class NotificationServicePreferencesTest extends PublicTestCase
         try {
             $user = $this->createRecipient();
             $this->notificationService->sendCustom('A targeted message', NotificationTarget::user($user), self::ADMIN_USER_ID);
-            self::assertSame(1, $this->notificationService->getUnreadCount($user->fresh()));
+            self::assertSame(1, $this->notificationService->getUnreadCount(self::freshModel($user)));
 
             // Act
-            $this->notificationService->updatePreferences($user->fresh(), true, $this->adminCustomInternal(false));
-            $countWhileOff = $this->notificationService->getUnreadCount($user->fresh());
-            $feedWhileOff  = $this->notificationService->getFeed($user->fresh());
-            $this->notificationService->updatePreferences($user->fresh(), true, $this->adminCustomInternal(true));
+            $this->notificationService->updatePreferences(self::freshModel($user), true, $this->adminCustomInternal(false));
+            $countWhileOff = $this->notificationService->getUnreadCount(self::freshModel($user));
+            $feedWhileOff  = $this->notificationService->getFeed(self::freshModel($user));
+            $this->notificationService->updatePreferences(self::freshModel($user), true, $this->adminCustomInternal(true));
 
             // Assert
             self::assertSame(0, $countWhileOff);
             self::assertCount(0, $feedWhileOff);
-            self::assertSame(1, $this->notificationService->getUnreadCount($user->fresh()));
-            self::assertCount(1, $this->notificationService->getFeed($user->fresh()));
+            self::assertSame(1, $this->notificationService->getUnreadCount(self::freshModel($user)));
+            self::assertCount(1, $this->notificationService->getFeed(self::freshModel($user)));
         } finally {
             $this->cleanUp($user);
         }
@@ -184,11 +184,11 @@ final class NotificationServicePreferencesTest extends PublicTestCase
 
             $user = $this->createRecipient();
             $notificationService->sendCustom('A targeted message', NotificationTarget::user($user), self::ADMIN_USER_ID);
-            self::assertSame(1, $notificationService->getUnreadCount($user->fresh()));
+            self::assertSame(1, $notificationService->getUnreadCount(self::freshModel($user)));
 
             // Act
-            $notificationService->updatePreferences($user->fresh(), true, $this->adminCustomInternal(false));
-            $unreadCount = $notificationService->getUnreadCount($user->fresh());
+            $notificationService->updatePreferences(self::freshModel($user), true, $this->adminCustomInternal(false));
+            $unreadCount = $notificationService->getUnreadCount(self::freshModel($user));
 
             // Assert
             self::assertSame(0, $unreadCount);
@@ -210,13 +210,13 @@ final class NotificationServicePreferencesTest extends PublicTestCase
             $this->notificationService->sendCustom('A site-wide message', NotificationTarget::everyone(), self::ADMIN_USER_ID);
 
             // Act
-            $disabledFeed  = $this->notificationService->getFeed($disabledUser->fresh());
-            $disabledCount = $this->notificationService->getUnreadCount($disabledUser->fresh());
+            $disabledFeed  = $this->notificationService->getFeed(self::freshModel($disabledUser));
+            $disabledCount = $this->notificationService->getUnreadCount(self::freshModel($disabledUser));
 
             // Assert
             self::assertCount(0, $disabledFeed);
             self::assertSame(0, $disabledCount);
-            self::assertCount(1, $this->notificationService->getFeed($otherUser->fresh()));
+            self::assertCount(1, $this->notificationService->getFeed(self::freshModel($otherUser)));
         } finally {
             $this->cleanUp($disabledUser, $otherUser);
         }
@@ -240,8 +240,8 @@ final class NotificationServicePreferencesTest extends PublicTestCase
 
             // Assert
             foreach ([$optedOutUser, $disabledUser] as $user) {
-                self::assertSame(1, $this->notificationService->getUnreadCount($user->fresh()), sprintf('User %d', $user->id));
-                self::assertCount(1, $this->notificationService->getFeed($user->fresh()), sprintf('User %d', $user->id));
+                self::assertSame(1, $this->notificationService->getUnreadCount(self::freshModel($user)), sprintf('User %d', $user->id));
+                self::assertCount(1, $this->notificationService->getFeed(self::freshModel($user)), sprintf('User %d', $user->id));
             }
         } finally {
             $this->cleanUp($optedOutUser, $disabledUser);
@@ -263,8 +263,8 @@ final class NotificationServicePreferencesTest extends PublicTestCase
 
             foreach ([$optedOutUser, $disabledUser] as $user) {
                 // Act
-                $unreadCount = $this->notificationService->getUnreadCount($user->fresh());
-                $feed        = $this->notificationService->getFeed($user->fresh());
+                $unreadCount = $this->notificationService->getUnreadCount(self::freshModel($user));
+                $feed        = $this->notificationService->getFeed(self::freshModel($user));
 
                 // Assert
                 self::assertSame(1, $unreadCount, sprintf('User %d', $user->id));
@@ -287,14 +287,14 @@ final class NotificationServicePreferencesTest extends PublicTestCase
             // Act
             $this->notificationService->updatePreferences($user, false, $this->adminCustomInternal(false));
             $rowsWhileDiverging    = $this->preferenceRows($user);
-            $enabledWhileDiverging = $user->fresh()->notifications_enabled;
+            $enabledWhileDiverging = self::freshModel($user)->notifications_enabled;
             $this->notificationService->updatePreferences($user, true, $this->adminCustomInternal(true));
 
             // Assert
             self::assertSame([[NotificationType::AdminCustom->value, NotificationChannel::Internal->value, false]], $rowsWhileDiverging);
             self::assertFalse($enabledWhileDiverging);
             self::assertSame([], $this->preferenceRows($user));
-            self::assertTrue($user->fresh()->notifications_enabled);
+            self::assertTrue(self::freshModel($user)->notifications_enabled);
         } finally {
             $this->cleanUp($user);
         }
@@ -330,7 +330,7 @@ final class NotificationServicePreferencesTest extends PublicTestCase
     private function createRecipient(array $attributes = []): User
     {
         $user = User::factory()->create($attributes);
-        $user->addRole(Role::firstWhere('name', Role::ROLE_USER));
+        $user->addRole(Role::query()->where('name', Role::ROLE_USER)->firstOrFail());
 
         return $user;
     }

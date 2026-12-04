@@ -24,7 +24,7 @@ final class HasLatLngTest extends PublicTestCase
     public function getCoordinatesData_givenNoMappingVersionOrRouteWhileAUserOnAnotherGameVersionIsLoggedIn_convertsWithTheDefaultMappingVersion(): void
     {
         // Arrange
-        $classicEra              = GameVersion::firstWhere('key', GameVersion::GAME_VERSION_CLASSIC_ERA);
+        $classicEra              = GameVersion::query()->where('key', GameVersion::GAME_VERSION_CLASSIC_ERA)->firstOrFail();
         $loggedInUser            = null;
         $_COOKIE['game_version'] = $classicEra->key;
 

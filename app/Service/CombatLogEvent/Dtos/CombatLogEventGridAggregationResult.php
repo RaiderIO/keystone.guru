@@ -336,11 +336,6 @@ class CombatLogEventGridAggregationResult implements Arrayable
      */
     private function convertIngameLocationToLatLngArray(IngameXY $ingameXY, bool $useFacade): array
     {
-        $dungeon = $this->combatLogEventFilter->getDungeon();
-
-        // Just a little cache to avoid recalculating the mapping version every time
-        $this->currentMappingVersion ??= $this->combatLogEventFilter->getMappingVersion();
-
         $latLng = $this->coordinatesService->calculateMapLocationForIngameLocation($ingameXY);
 
         $latLngArray = ($useFacade ?

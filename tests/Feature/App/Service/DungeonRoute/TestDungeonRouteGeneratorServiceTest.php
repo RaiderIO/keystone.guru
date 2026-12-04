@@ -24,7 +24,7 @@ final class TestDungeonRouteGeneratorServiceTest extends PublicTestCase
     {
         // Arrange
         config(['app.type' => 'local']);
-        $classicEra            = GameVersion::firstWhere('key', GameVersion::GAME_VERSION_CLASSIC_ERA);
+        $classicEra            = GameVersion::query()->where('key', GameVersion::GAME_VERSION_CLASSIC_ERA)->firstOrFail();
         $author                = User::factory()->create(['game_version_id' => $classicEra->id]);
         $dungeon               = $this->createDungeon();
         $defaultMappingVersion = $dungeon->mappingVersions()->sole();

@@ -26,7 +26,7 @@ final class DungeonExploreControllerMappingVersionTest extends PublicTestCase
     public function viewDungeonFloor_givenUserOnAnotherGameVersionForDungeonMappedInSeveral_rendersTheMapOfThatGameVersionsMappingVersion(): void
     {
         // Arrange
-        $classicEra = GameVersion::firstWhere('key', GameVersion::GAME_VERSION_CLASSIC_ERA);
+        $classicEra = GameVersion::query()->where('key', GameVersion::GAME_VERSION_CLASSIC_ERA)->firstOrFail();
         $user       = User::factory()->create(['game_version_id' => $classicEra->id]);
         unset($_COOKIE['game_version']);
 
@@ -57,7 +57,7 @@ final class DungeonExploreControllerMappingVersionTest extends PublicTestCase
     public function viewDungeonFloor_givenGuestOnTheDefaultGameVersionOpeningAnotherGameVersionsPage_rendersTheMapOfThePagesMappingVersion(): void
     {
         // Arrange
-        $classicEra = GameVersion::firstWhere('key', GameVersion::GAME_VERSION_CLASSIC_ERA);
+        $classicEra = GameVersion::query()->where('key', GameVersion::GAME_VERSION_CLASSIC_ERA)->firstOrFail();
         unset($_COOKIE['game_version']);
         $dungeon               = $this->createDungeon(['active' => true, 'abbreviation' => 'TEST']);
         $defaultMappingVersion = $dungeon->mappingVersions()->sole();
