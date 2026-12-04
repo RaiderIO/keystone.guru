@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands\Localization;
 
+use App\Service\Translation\Dtos\TranslationSuggestionCursor;
 use App\Service\Translation\TranslationCatalogServiceInterface;
 use Illuminate\Console\Command;
 use Illuminate\Http\Client\ConnectionException;
@@ -9,6 +10,7 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
+use InvalidArgumentException;
 
 /**
  * Pulls the translations users suggested on a keystone.guru deployment into this checkout's human locale files
@@ -47,9 +49,11 @@ class PullTranslationSuggestions extends Command
             return self::FAILURE;
         }
 
-        $configuredUrl = rtrim((string)config('keystoneguru.translations.pull_url'), '/');
-        $baseUrl       = rtrim((string)($this->option('url') ?? $configuredUrl), '/');
-        if ($baseUrl !== $configuredUrl && $this->option('lang-path') === null) {
+        $configuredUrl     = rtrim((string)config('keystoneguru.translations.pull_url'), '/');
+        $baseUrl           = rtrim((string)($this->option('url') ?? $configuredUrl), '/');
+        $langPath          = rtrim((string)($this->option('lang-path') ?? lang_path()), '/');
+        $isDefaultLangPath = realpath($langPath) === realpath(lang_path());
+        if ($baseUrl !== $configuredUrl && $isDefaultLangPath) {
             $this->error(sprintf(
                 '--url %s is not the configured deployment %s, whose cursor lives in %s; pass --lang-path to pull it into another directory',
                 $baseUrl,
@@ -60,19 +64,46 @@ class PullTranslationSuggestions extends Command
             return self::FAILURE;
         }
 
-        $langPath   = rtrim((string)($this->option('lang-path') ?? lang_path()), '/');
+        $project    = $translationCatalogService->getProject();
         $cursorPath = sprintf('%s/%s', $langPath, self::CURSOR_FILE_NAME);
-        $cursor     = File::exists($cursorPath) ? (int)trim(File::get($cursorPath)) : 0;
 
-        $suggestions = $this->fetchSuggestions($baseUrl, $authorization, $translationCatalogService->getProject(), $cursor);
-        if ($suggestions === null) {
+        try {
+            $cursor = TranslationSuggestionCursor::read($cursorPath);
+        } catch (InvalidArgumentException $exception) {
+            $this->error($exception->getMessage());
+
+            return self::FAILURE;
+        }
+
+        if ($cursor !== null && $cursor->project !== $project) {
+            $this->error(sprintf('The cursor in %s belongs to project %s, not %s', $cursorPath, $cursor->project, $project));
+
+            return self::FAILURE;
+        }
+
+        $afterId = $cursor->id ?? 0;
+        $fetched = $this->fetchSuggestions($baseUrl, $authorization, $project, $afterId);
+        if ($fetched === null) {
             $this->error('No lang files were written');
 
             return self::FAILURE;
         }
 
+        [$deployment, $suggestions] = $fetched;
+        if ($cursor !== null && $cursor->deployment !== $deployment) {
+            $this->error(sprintf(
+                '%s is a %s deployment, but the cursor in %s holds ids of a %s deployment; no lang files were written',
+                $baseUrl,
+                $deployment,
+                $cursorPath,
+                $cursor->deployment,
+            ));
+
+            return self::FAILURE;
+        }
+
         if ($suggestions === []) {
-            $this->info(sprintf('%s has no suggestions after id %d', $baseUrl, $cursor));
+            $this->info(sprintf('%s has no suggestions after id %d', $baseUrl, $afterId));
 
             return self::SUCCESS;
         }
@@ -142,7 +173,7 @@ class PullTranslationSuggestions extends Command
         }
 
         $lastId = (int)$suggestions[count($suggestions) - 1]['id'];
-        File::put($cursorPath, sprintf("%d\n", $lastId));
+        (new TranslationSuggestionCursor($deployment, $project, $lastId))->write($cursorPath);
         $this->info(sprintf('Pulled %d suggestion(s); the next pull starts after id %d', count($suggestions), $lastId));
 
         return self::SUCCESS;
@@ -185,12 +216,14 @@ class PullTranslationSuggestions extends Command
     }
 
     /**
-     * @return list<array<string, mixed>>|null Every suggestion after the cursor in ascending id order, or null
-     *                                         (after printing why) when a page could not be fetched.
+     * @return array{string, list<array<string, mixed>>}|null The `app.type` the deployment reported and every
+     *                                                        suggestion after the cursor in ascending id order, or
+     *                                                        null (after printing why) when a page could not be fetched.
      */
     private function fetchSuggestions(string $baseUrl, string $authorization, string $project, int $cursor): ?array
     {
         $url         = sprintf('%s/api/v1/translation-suggestions', $baseUrl);
+        $deployment  = null;
         $suggestions = [];
 
         for ($page = 0; $page < self::MAX_PAGES; $page++) {
@@ -212,6 +245,15 @@ class PullTranslationSuggestions extends Command
                 return null;
             }
 
+            $pageDeployment = $response->json('deployment');
+            if (!is_string($pageDeployment) || $pageDeployment === '' || ($deployment !== null && $pageDeployment !== $deployment)) {
+                $this->error(sprintf('%s did not answer which deployment it is, or answered another one than on its first page', $url));
+
+                return null;
+            }
+
+            $deployment = $pageDeployment;
+
             if ($data === []) {
                 break;
             }
@@ -230,7 +272,7 @@ class PullTranslationSuggestions extends Command
             }
         }
 
-        return $suggestions;
+        return [$deployment, $suggestions];
     }
 
     /**

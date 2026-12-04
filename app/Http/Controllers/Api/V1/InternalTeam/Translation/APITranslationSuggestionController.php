@@ -22,7 +22,7 @@ class APITranslationSuggestionController extends Controller
      *     @OA\Parameter(name="project", in="query", required=false, @OA\Schema(type="string")),
      *     @OA\Parameter(name="after_id", in="query", required=false, @OA\Schema(type="integer")),
      *
-     *     @OA\Response(response=200, description="Successful operation"),
+     *     @OA\Response(response=200, description="Successful operation; `deployment` is the answering deployment's app type, which the pull cursor records"),
      *     @OA\Response(response=403, description="Not an admin or AI agent"),
      * )
      */

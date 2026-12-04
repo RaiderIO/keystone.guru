@@ -6,6 +6,7 @@ use App\Console\Commands\Localization\PullTranslationSuggestions;
 use App\Models\Telemetry\TelemetryMetric;
 use App\Models\Translation\TranslationSuggestion;
 use App\Models\User;
+use App\Service\Translation\Dtos\TranslationSuggestionCursor;
 use Illuminate\Support\Facades\File;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
@@ -53,7 +54,7 @@ final class PruneSuggestionsTest extends PublicTestCase
         $pulled     = $this->createSuggestion();
         $lastPulled = $this->createSuggestion();
         $notPulled  = $this->createSuggestion();
-        $this->writeCursor((string)$lastPulled->id);
+        $this->writeCursor($lastPulled->id);
 
         // Act
         $exitCode = $this->artisan('translation:prunesuggestions', ['--lang-path' => $this->langPath])->run();
@@ -71,7 +72,7 @@ final class PruneSuggestionsTest extends PublicTestCase
         // Arrange
         $otherProject = $this->createSuggestion('another.project');
         $pulled       = $this->createSuggestion();
-        $this->writeCursor((string)$pulled->id);
+        $this->writeCursor($pulled->id);
 
         // Act
         $exitCode = $this->artisan('translation:prunesuggestions', ['--lang-path' => $this->langPath])->run();
@@ -101,7 +102,37 @@ final class PruneSuggestionsTest extends PublicTestCase
     {
         // Arrange
         $suggestion = $this->createSuggestion();
-        $this->writeCursor('not an id');
+        File::put($this->cursorPath(), "not a cursor\n");
+
+        // Act
+        $exitCode = $this->artisan('translation:prunesuggestions', ['--lang-path' => $this->langPath])->run();
+
+        // Assert
+        $this->assertSame(1, $exitCode);
+        $this->assertDatabaseHas('translation_suggestions', ['id' => $suggestion->id]);
+    }
+
+    #[Test]
+    public function handle_givenCursorOfAnotherDeployment_failsAndDeletesNothing(): void
+    {
+        // Arrange
+        $suggestion = $this->createSuggestion();
+        $this->writeCursor($suggestion->id, 'another-deployment');
+
+        // Act
+        $exitCode = $this->artisan('translation:prunesuggestions', ['--lang-path' => $this->langPath])->run();
+
+        // Assert
+        $this->assertSame(1, $exitCode);
+        $this->assertDatabaseHas('translation_suggestions', ['id' => $suggestion->id]);
+    }
+
+    #[Test]
+    public function handle_givenCursorOfAnotherProject_failsAndDeletesNothing(): void
+    {
+        // Arrange
+        $suggestion = $this->createSuggestion();
+        $this->writeCursor($suggestion->id, project: 'another.project');
 
         // Act
         $exitCode = $this->artisan('translation:prunesuggestions', ['--lang-path' => $this->langPath])->run();
@@ -119,8 +150,17 @@ final class PruneSuggestionsTest extends PublicTestCase
         ]);
     }
 
-    private function writeCursor(string $contents): void
+    private function writeCursor(int $id, ?string $deployment = null, ?string $project = null): void
     {
-        File::put(sprintf('%s/%s', $this->langPath, PullTranslationSuggestions::CURSOR_FILE_NAME), sprintf("%s\n", $contents));
+        (new TranslationSuggestionCursor(
+            $deployment ?? (string)config('app.type'),
+            $project ?? (string)config('keystoneguru.translations.project'),
+            $id,
+        ))->write($this->cursorPath());
+    }
+
+    private function cursorPath(): string
+    {
+        return sprintf('%s/%s', $this->langPath, PullTranslationSuggestions::CURSOR_FILE_NAME);
     }
 }

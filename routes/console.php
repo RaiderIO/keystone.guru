@@ -68,7 +68,7 @@ $commands[] = Schedule::command('telemetry:prune')->daily();
 
 $commands[] = Schedule::command('notifications:prune')->daily();
 
-// The committed pull cursor holds production's suggestion ids; on any other database it would delete unpulled rows.
+// Only production's suggestions are pulled into the committed lang files; elsewhere the cursor would not match.
 if ($appType === 'production') {
     $commands[] = Schedule::command('translation:prunesuggestions')->daily();
 }

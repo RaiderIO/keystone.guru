@@ -10,13 +10,14 @@ use Override;
 class TranslationSuggestionEnvelopeResource extends ResourceCollection
 {
     /**
-     * @return array{data: array<int, TranslationSuggestionResource>}
+     * @return array{deployment: string, data: array<int, TranslationSuggestionResource>}
      */
     #[Override]
     public function toArray(Request $request): array
     {
         return [
-            'data' => $this->collection->map(
+            'deployment' => (string)config('app.type'),
+            'data'       => $this->collection->map(
                 static fn(TranslationSuggestion $translationSuggestion) => new TranslationSuggestionResource($translationSuggestion),
             )->values()->all(),
         ];

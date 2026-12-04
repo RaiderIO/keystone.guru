@@ -85,7 +85,8 @@ final class APITranslationSuggestionControllerTest extends PublicTestCase
         // Assert
         $response->assertStatus(StatusCode::OK);
         $response->assertExactJson([
-            'data' => [
+            'deployment' => config('app.type'),
+            'data'       => [
                 [
                     'id'         => $suggestion->id,
                     'project'    => self::PROJECT,

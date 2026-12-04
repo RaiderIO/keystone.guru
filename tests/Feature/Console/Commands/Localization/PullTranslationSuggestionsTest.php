@@ -3,6 +3,7 @@
 namespace Tests\Feature\Console\Commands\Localization;
 
 use App\Console\Commands\Localization\PullTranslationSuggestions;
+use App\Service\Translation\Dtos\TranslationSuggestionCursor;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
@@ -14,6 +15,8 @@ use Tests\TestCases\PublicTestCase;
 final class PullTranslationSuggestionsTest extends PublicTestCase
 {
     private const string BASE_URL = 'https://translation-suggestions.test';
+
+    private const string DEPLOYMENT = 'production';
 
     private string $tempDir;
 
@@ -170,15 +173,17 @@ final class PullTranslationSuggestionsTest extends PublicTestCase
 
         // Assert
         $this->assertSame(0, $exitCode);
-        $this->assertFileExists(sprintf('%s/%s', $this->langPath, PullTranslationSuggestions::CURSOR_FILE_NAME));
-        $this->assertSame("15\n", File::get(sprintf('%s/%s', $this->langPath, PullTranslationSuggestions::CURSOR_FILE_NAME)));
+        $this->assertEquals(
+            new TranslationSuggestionCursor(self::DEPLOYMENT, (string)config('keystoneguru.translations.project'), 15),
+            TranslationSuggestionCursor::read($this->cursorPath()),
+        );
     }
 
     #[Test]
     public function handle_givenCursor_fetchesOnlyNewerSuggestionsOfThisProject(): void
     {
         // Arrange
-        File::put(sprintf('%s/%s', $this->langPath, PullTranslationSuggestions::CURSOR_FILE_NAME), "11\n");
+        $this->writeCursor(self::DEPLOYMENT, (string)config('keystoneguru.translations.project'), 11);
         $this->fakeExport([
             $this->suggestion(11, 'view_test.title', 'Title', 'Alter Titel'),
             $this->suggestion(12, 'view_test.footer.legal', 'Legal', 'Rechtliches'),
@@ -217,8 +222,8 @@ final class PullTranslationSuggestionsTest extends PublicTestCase
         // Arrange
         Http::fake([
             'https://other-deployment.test/api/v1/translation-suggestions*' => Http::sequence()
-                ->push(['data' => [$this->suggestion(11, 'view_test.title', 'Title', 'Titel')]])
-                ->push(['data' => []]),
+                ->push(['deployment' => 'staging', 'data' => [$this->suggestion(11, 'view_test.title', 'Title', 'Titel')]])
+                ->push(['deployment' => 'staging', 'data' => []]),
         ]);
 
         // Act
@@ -227,7 +232,7 @@ final class PullTranslationSuggestionsTest extends PublicTestCase
         // Assert
         $this->assertSame(0, $exitCode);
         $this->assertSame(['title' => 'Titel'], File::getRequire(sprintf('%s/de_DE/view_test.php', $this->langPath)));
-        $this->assertSame("11\n", File::get(sprintf('%s/%s', $this->langPath, PullTranslationSuggestions::CURSOR_FILE_NAME)));
+        $this->assertSame('staging', TranslationSuggestionCursor::read($this->cursorPath())?->deployment);
     }
 
     #[Test]
@@ -241,8 +246,88 @@ final class PullTranslationSuggestionsTest extends PublicTestCase
 
         // Assert
         $this->assertSame(1, $exitCode);
-        $this->assertFileDoesNotExist(sprintf('%s/%s', $this->langPath, PullTranslationSuggestions::CURSOR_FILE_NAME));
+        $this->assertFileDoesNotExist($this->cursorPath());
         $this->assertDirectoryDoesNotExist(sprintf('%s/de_DE', $this->langPath));
+    }
+
+    #[Test]
+    public function handle_givenOtherUrlWithTheDefaultLangPathSpelledOut_refusesBeforeFetching(): void
+    {
+        // Arrange
+        Http::fake();
+
+        // Act
+        $command = $this->artisan('translation:pullsuggestions', ['--url' => 'https://other-deployment.test', '--lang-path' => sprintf('%s/', lang_path())]);
+
+        // Assert
+        $command->expectsOutputToContain('--url https://other-deployment.test is not the configured deployment');
+        $command->assertExitCode(1);
+        $command->run();
+        Http::assertNothingSent();
+    }
+
+    #[Test]
+    public function handle_givenCursorOfAnotherDeployment_writesNothing(): void
+    {
+        // Arrange
+        $this->writeCursor('staging', (string)config('keystoneguru.translations.project'), 11);
+        $this->fakeExport([$this->suggestion(12, 'view_test.title', 'Title', 'Titel')]);
+
+        // Act
+        $exitCode = $this->artisan('translation:pullsuggestions', ['--lang-path' => $this->langPath])->run();
+
+        // Assert
+        $this->assertSame(1, $exitCode);
+        $this->assertSame('staging', TranslationSuggestionCursor::read($this->cursorPath())?->deployment);
+        $this->assertDirectoryDoesNotExist(sprintf('%s/de_DE', $this->langPath));
+    }
+
+    #[Test]
+    public function handle_givenCursorOfAnotherProject_refusesBeforeFetching(): void
+    {
+        // Arrange
+        Http::fake();
+        $this->writeCursor(self::DEPLOYMENT, 'another.project', 11);
+
+        // Act
+        $command = $this->artisan('translation:pullsuggestions', ['--lang-path' => $this->langPath]);
+
+        // Assert
+        $command->expectsOutputToContain('belongs to project another.project');
+        $command->assertExitCode(1);
+        $command->run();
+        Http::assertNothingSent();
+    }
+
+    #[Test]
+    public function handle_givenExportWithoutDeployment_writesNothing(): void
+    {
+        // Arrange
+        Http::fake([
+            sprintf('%s/api/v1/translation-suggestions*', self::BASE_URL) => Http::sequence()
+                ->push(['data' => [$this->suggestion(11, 'view_test.title', 'Title', 'Titel')]])
+                ->push(['data' => []]),
+        ]);
+
+        // Act
+        $command = $this->artisan('translation:pullsuggestions', ['--lang-path' => $this->langPath]);
+
+        // Assert
+        $command->expectsOutputToContain('did not answer which deployment it is');
+        $command->assertExitCode(1);
+        $command->run();
+        $this->assertFileDoesNotExist($this->cursorPath());
+        $this->assertDirectoryDoesNotExist(sprintf('%s/de_DE', $this->langPath));
+    }
+
+    private function cursorPath(): string
+    {
+        return sprintf('%s/%s', $this->langPath, PullTranslationSuggestions::CURSOR_FILE_NAME);
+    }
+
+    private function writeCursor(string $deployment, string $project, int $id): void
+    {
+        (new TranslationSuggestionCursor($deployment, $project, $id))->write($this->cursorPath());
     }
 
     /**
@@ -254,7 +339,8 @@ final class PullTranslationSuggestionsTest extends PublicTestCase
     {
         Http::fake([
             sprintf('%s/api/v1/translation-suggestions*', self::BASE_URL) => static fn(Request $request) => Http::response([
-                'data' => array_slice(array_values(array_filter(
+                'deployment' => self::DEPLOYMENT,
+                'data'       => array_slice(array_values(array_filter(
                     $suggestions,
                     static fn(array $suggestion): bool => $suggestion['id'] > (int)$request['after_id'],
                 )), 0, 2),
