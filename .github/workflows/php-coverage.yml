@@ -18,7 +18,9 @@ permissions:
 jobs:
   php-coverage:
     runs-on: ubuntu-26.04
-    timeout-minutes: 45
+    # Per-test coverage of app/, lang/, factories and shared test code: ~41 minutes of tests on a
+    # 2026-12 runner, against ~21-31 for app/ alone.
+    timeout-minutes: 90
 
     steps:
       - name: Checkout for local actions
