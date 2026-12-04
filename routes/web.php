@@ -22,6 +22,7 @@ use App\Http\Controllers\AdminTools\AdminToolsBannedIpAddressController;
 use App\Http\Controllers\AdminTools\AdminToolsCombatLogController;
 use App\Http\Controllers\AdminTools\AdminToolsCombatLogCriteriaController;
 use App\Http\Controllers\AdminTools\AdminToolsCombatLogRunDataController;
+use App\Http\Controllers\AdminTools\AdminToolsDatabaseOrphanAuditController;
 use App\Http\Controllers\AdminTools\AdminToolsDataDumpController;
 use App\Http\Controllers\AdminTools\AdminToolsDungeonRouteController;
 use App\Http\Controllers\AdminTools\AdminToolsEnemyForcesController;
@@ -604,6 +605,10 @@ Route::middleware(['viewcachebuster', 'language', 'debugbarmessagelogger', 'read
                 Route::post('combatlog/criteria/thresholds', [AdminToolsCombatLogCriteriaController::class, 'updateThresholds'])->name('admin.tools.combatlog.criteria.thresholds');
                 Route::get('combatlog/rundata', [AdminToolsCombatLogRunDataController::class, 'index'])->name('admin.tools.combatlog.rundata');
                 Route::post('combatlog/rundata/prune-batch', [AdminToolsCombatLogRunDataController::class, 'pruneBatch'])->name('admin.tools.combatlog.rundata.prune_batch');
+
+                // Database
+                Route::get('database/orphan-audit', [AdminToolsDatabaseOrphanAuditController::class, 'index'])->name('admin.tools.database.orphanaudit');
+                Route::post('database/orphan-audit/batch', [AdminToolsDatabaseOrphanAuditController::class, 'batch'])->name('admin.tools.database.orphanaudit.batch');
                 Route::prefix('mdt')->group(static function () {
                     // View string contents
                     Route::get('string', [AdminToolsMdtController::class, 'mdtview'])->name('admin.tools.mdt.string.view');
