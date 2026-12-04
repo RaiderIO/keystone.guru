@@ -12,6 +12,8 @@ $--theme-header: --theme-header;
 $--theme-header-border: --theme-header-border;
 $--theme-link: --theme-link;
 $--theme-link-hover: --theme-link-hover;
+/* A link set straight on the page background - vapor's --theme-link measures 2.4:1 on its #1a0933 page */
+$--theme-link-on-page: --theme-link-on-page;
 $--theme-border-accent: --theme-border-accent;
 /* A structural hairline that must read on both the page background and the raised card/modal
    surface - neither --theme-darker nor --theme-light is visible against both */
@@ -63,6 +65,7 @@ $theme-map-darkly: (
   /* The same as success button */
         $--theme-link: #00bc8c,
         $--theme-link-hover: #007053,
+        $--theme-link-on-page: var($--theme-link),
         $--theme-border-accent: #00bc8c,
         $--theme-border-subtle: #444,
         $--theme-btn-accent: #00bc8c,
@@ -105,6 +108,7 @@ $theme-map-lux: (
   /* The same as success button */
         $--theme-link: #1a1a1a,
         $--theme-link-hover: black,
+        $--theme-link-on-page: var($--theme-link),
         $--theme-border-accent: #1a1a1a,
         $--theme-border-subtle: #dee2e6,
         $--theme-btn-accent: #1a1a1a,
@@ -149,6 +153,7 @@ $theme-map-vapor: (
   // Accent: Void purple (replaces green)
         $--theme-link: #6a2dbd,
         $--theme-link-hover: #4b1f87,
+        $--theme-link-on-page: #a47de6,
         $--theme-border-accent: #6a2dbd,
         $--theme-border-subtle: #444,
         $--theme-btn-accent: #6a2dbd,

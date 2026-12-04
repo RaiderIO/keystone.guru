@@ -85,19 +85,6 @@
     color: var(--theme-light) !important;
   }
 
-  .breadcrumb {
-    background-color: var(--theme-dark);
-    padding: 0.375rem 0.75rem;
-  }
-
-  .breadcrumb-item.active {
-    color: var(--theme-primary);
-  }
-
-  .breadcrumb-item + .breadcrumb-item::before {
-    color: var(--theme-primary);
-  }
-
   .text-muted {
     color: var(--theme-btn-accent-hover) !important;
   }

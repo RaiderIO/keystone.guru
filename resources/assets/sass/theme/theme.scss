@@ -562,6 +562,48 @@ body {
     }
   }
 
+  /* The page header's trail of parent pages: a quiet line above the title, on the page background */
+  .page_header .breadcrumb {
+    --bs-breadcrumb-bg: transparent;
+    --bs-breadcrumb-padding-x: 0;
+    --bs-breadcrumb-padding-y: 0;
+    --bs-breadcrumb-font-size: 0.875rem;
+    --bs-breadcrumb-divider-color: var($--theme-text-muted);
+    --bs-breadcrumb-item-active-color: var($--theme-text-muted);
+    color: var($--theme-text-muted);
+
+    .breadcrumb-item.active,
+    .breadcrumb-item + .breadcrumb-item::before {
+      color: var($--theme-text-muted);
+      text-shadow: none;
+    }
+
+    a {
+      color: var($--theme-link-on-page);
+      text-decoration: none;
+      text-underline-offset: 0.2em;
+    }
+
+    a:hover,
+    a:focus-visible {
+      color: var($--theme-link-on-page);
+      text-decoration: underline;
+    }
+
+    @media (max-width: 575.98px) {
+      .breadcrumb-item {
+        display: inline-flex;
+        align-items: center;
+      }
+
+      a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+      }
+    }
+  }
+
   .fixed-bottom {
     z-index: 1000;
   }
