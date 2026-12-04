@@ -109,10 +109,11 @@ final class NpcCompendiumControllerTest extends PublicTestCase
     {
         // Arrange - two different dungeons, so the URL is provably what decides what is rendered. Both must
         // be ones the filter actually offers, or no option renders as selected and there is nothing to read.
-        $contextDungeon   = $this->dungeonsOfferedByDungeonSelect()->orderBy('id')->firstOrFail();
-        $requestedDungeon = $this->dungeonsOfferedByDungeonSelect()->where('id', '!=', $contextDungeon->id)->orderBy('id')->firstOrFail();
+        $user             = User::findOrFail(1);
+        $gameVersion      = GameVersion::getUserOrDefaultGameVersion($user);
+        $contextDungeon   = $this->dungeonsOfferedByDungeonSelect($gameVersion)->orderBy('id')->firstOrFail();
+        $requestedDungeon = $this->dungeonsOfferedByDungeonSelect($gameVersion)->where('id', '!=', $contextDungeon->id)->orderBy('id')->firstOrFail();
 
-        $user              = User::findOrFail(1);
         $originalDungeonId = $user->dungeon_id;
         $user->dungeon_id  = $contextDungeon->id;
         $user->save();
@@ -137,7 +138,7 @@ final class NpcCompendiumControllerTest extends PublicTestCase
         // Arrange - the dungeon filter only lists dungeons mapped for the visitor's game version, so
         // a dungeon outside it is not among its options. The table must still show the URL's dungeon
         $otherGameVersion = GameVersion::query()
-            ->where('id', '!=', GameVersion::getUserOrDefaultGameVersion()->id)
+            ->where('id', '!=', GameVersion::getUserOrDefaultGameVersion(User::findOrFail(1))->id)
             ->firstOrFail();
         $dungeon = $this->createDungeon(
             ['active' => true],
@@ -172,7 +173,7 @@ final class NpcCompendiumControllerTest extends PublicTestCase
         // has no seasons, so without these two preconditions "unique" would hold for a reason unrelated to
         // the scenario in the name
         $this->assertTrue(
-            (bool)GameVersion::getUserOrDefaultGameVersion()->has_seasons,
+            (bool)GameVersion::getUserOrDefaultGameVersion(User::findOrFail(1))->has_seasons,
             'The visitor game version has no seasons, so the select never builds the season optgroups this test is about',
         );
 

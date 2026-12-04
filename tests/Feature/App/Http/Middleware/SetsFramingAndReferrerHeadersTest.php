@@ -28,8 +28,8 @@ final class SetsFramingAndReferrerHeadersTest extends PublicTestCase
     public function handle_givenEmbedPage_allowsFramingByOtherSites(): void
     {
         // Arrange
-        $gameVersion = GameVersion::getUserOrDefaultGameVersion();
-        $dungeon     = Dungeon::getUserOrDefaultDungeon();
+        $gameVersion = GameVersion::getUserOrDefaultGameVersion(null);
+        $dungeon     = Dungeon::getUserOrDefaultDungeon(null);
 
         // Act
         $response = $this->get(route('dungeon.explore.gameversion.embed.floor', [
@@ -48,8 +48,8 @@ final class SetsFramingAndReferrerHeadersTest extends PublicTestCase
     public function handle_givenEmbedWrapperPage_allowsFramingByOtherSites(): void
     {
         // Arrange
-        $gameVersion = GameVersion::getUserOrDefaultGameVersion();
-        $dungeon     = Dungeon::getUserOrDefaultDungeon();
+        $gameVersion = GameVersion::getUserOrDefaultGameVersion(null);
+        $dungeon     = Dungeon::getUserOrDefaultDungeon(null);
 
         // Act
         $response = $this->get(route('misc.embed.explore', [

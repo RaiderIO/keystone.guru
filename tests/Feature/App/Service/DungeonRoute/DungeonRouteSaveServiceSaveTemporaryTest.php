@@ -43,7 +43,7 @@ final class DungeonRouteSaveServiceSaveTemporaryTest extends DungeonRouteSaveSer
 
         try {
             // Act
-            $result = $service->saveTemporary($route, $validated);
+            $result = $service->saveTemporary($route, $validated, null);
 
             // Assert
             $this->assertTrue($result);
@@ -71,7 +71,7 @@ final class DungeonRouteSaveServiceSaveTemporaryTest extends DungeonRouteSaveSer
 
         try {
             // Act
-            $service->saveTemporary($route, $validated);
+            $service->saveTemporary($route, $validated, null);
 
             // Assert
             $this->assertEquals(1, $route->faction_id, 'Temporary routes must have faction_id = 1');
@@ -102,7 +102,7 @@ final class DungeonRouteSaveServiceSaveTemporaryTest extends DungeonRouteSaveSer
 
         try {
             // Act
-            $result = $service->saveTemporary($route, $validated);
+            $result = $service->saveTemporary($route, $validated, null);
 
             // Assert
             $this->assertTrue($result);
@@ -140,13 +140,85 @@ final class DungeonRouteSaveServiceSaveTemporaryTest extends DungeonRouteSaveSer
         $route   = new DungeonRoute();
 
         try {
-            $this->actingAs($user);
-
             // Act
-            $service->saveTemporary($route, ['dungeon_id' => $dungeon->id]);
+            $service->saveTemporary($route, ['dungeon_id' => $dungeon->id], $user);
 
             // Assert
             $this->assertSame($classicEraMappingVersion->id, $route->mapping_version_id);
+        } finally {
+            if ($route->exists) {
+                $this->cleanupRoute($route);
+            }
+            $user->delete();
+        }
+    }
+
+    #[Test]
+    public function saveTemporary_givenUser_setsAuthorIdToUser(): void
+    {
+        // Arrange
+        $dungeon = $this->getRetailDungeon();
+        $user    = User::factory()->create();
+        $service = $this->buildService(seasonService: $this->noSeasonService());
+        $route   = new DungeonRoute();
+
+        try {
+            // Act
+            $service->saveTemporary($route, ['dungeon_id' => $dungeon->id], $user);
+
+            // Assert
+            $this->assertSame($user->id, $route->author_id);
+        } finally {
+            if ($route->exists) {
+                $this->cleanupRoute($route);
+            }
+            $user->delete();
+        }
+    }
+
+    #[Test]
+    public function saveTemporary_givenNoUser_setsAuthorIdToGuest(): void
+    {
+        // Arrange
+        $dungeon = $this->getRetailDungeon();
+        $service = $this->buildService(seasonService: $this->noSeasonService());
+        $route   = new DungeonRoute();
+
+        try {
+            // Act
+            $service->saveTemporary($route, ['dungeon_id' => $dungeon->id], null);
+
+            // Assert
+            $this->assertSame(-1, $route->author_id);
+        } finally {
+            if ($route->exists) {
+                $this->cleanupRoute($route);
+            }
+        }
+    }
+
+    #[Test]
+    public function saveTemporary_givenUserOnGameVersionWithoutSeasons_leavesSeasonIdNull(): void
+    {
+        // Arrange
+        $dungeon = $this->getRetailDungeon();
+        $season  = Season::find(Season::SEASON_TWW_S3);
+        $this->assertNotNull($season, 'Season TWW S3 must exist in the database');
+
+        $seasonService = $this->createMockPublic(SeasonServiceInterface::class);
+        $seasonService->method('getCurrentSeason')->willReturn($season);
+        $seasonService->method('getMostRecentSeasonForDungeon')->willReturn($season);
+
+        $user    = User::factory()->create(['game_version_id' => GameVersion::ALL[GameVersion::GAME_VERSION_CLASSIC_ERA]]);
+        $service = $this->buildService(seasonService: $seasonService);
+        $route   = new DungeonRoute();
+
+        try {
+            // Act
+            $service->saveTemporary($route, ['dungeon_id' => $dungeon->id], $user);
+
+            // Assert
+            $this->assertNull($route->season_id);
         } finally {
             if ($route->exists) {
                 $this->cleanupRoute($route);

@@ -168,14 +168,16 @@ class Npc extends Model implements MappingModelInterface
      * Deliberately NOT in $appends, unlike the spell one: NPCs are serialized in bulk into the map
      * context, and computing this for every NPC of a dungeon would both lazy-load four relations per
      * NPC and grow that payload with text no map ever renders. Render sites opt in instead, either by
-     * reading $npc->tooltip_data or by appending it to a collection they eager-loaded themselves.
+     * calling this or by setting it as the `tooltip_data` attribute on a collection they eager-loaded themselves.
      *
      * Reads the classification, type, characteristics and npcHealths relations - eager-load all four
      * wherever this is rendered for more than one NPC.
      *
+     * @param GameVersion $gameVersion The game version whose health the tooltip states.
+     *
      * @return array<string, mixed>
      */
-    public function getTooltipDataAttribute(): array
+    public function getTooltipData(GameVersion $gameVersion): array
     {
         return array_filter([
             'name'        => __($this->name),
@@ -184,7 +186,7 @@ class Npc extends Model implements MappingModelInterface
             // so this relation really can come back null - the badge is then left out entirely
             'classification'    => $this->classification === null ? null : __($this->classification->name),
             'classificationKey' => $this->classification?->key,
-            'health'            => $this->getTooltipHealth(),
+            'health'            => $this->getTooltipHealth($gameVersion),
             'type'              => __(sprintf('npctypes.%s', $this->type->type_key)),
             // Mirrors the flags the NPC's own compendium page shows; bursting/bolstering/sanguine are
             // deliberately left out there as well
@@ -570,9 +572,9 @@ class Npc extends Model implements MappingModelInterface
      * a fraction of a stored base (a Blinding Vale add at 30% of its pack leader's health), so the
      * raw column on its own overstates them - the same product calculateHealthForKey() scales from.
      */
-    private function getTooltipHealth(): ?int
+    private function getTooltipHealth(GameVersion $gameVersion): ?int
     {
-        $npcHealth = $this->getHealthByGameVersion(GameVersion::getUserOrDefaultGameVersion());
+        $npcHealth = $this->getHealthByGameVersion($gameVersion);
 
         // A health of exactly the placeholder means we never learned this NPC's health, so it says
         // nothing worth a row - a fair few dungeons still carry those (#4094). Checked before the

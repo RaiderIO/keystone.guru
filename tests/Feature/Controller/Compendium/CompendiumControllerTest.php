@@ -40,7 +40,7 @@ final class CompendiumControllerTest extends PublicTestCase
 
         // Assert
         $response->assertOk();
-        $contextDungeon = Dungeon::getUserOrDefaultDungeon();
+        $contextDungeon = Dungeon::getUserOrDefaultDungeon(User::findOrFail(1));
         $response->assertSee(route('npc.compendium.index.dungeon', ['dungeon' => $contextDungeon]));
         $response->assertSee(route('spell.compendium.index.dungeon', ['dungeon' => $contextDungeon]));
         $response->assertSee(route('compendium.activity.index'));

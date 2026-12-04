@@ -8,6 +8,8 @@ use App\Logic\Datatables\ColumnHandler\Compendium\DungeonColumnHandler;
 use App\Logic\Datatables\ColumnHandler\Spell\NameColumnHandler;
 use App\Logic\Datatables\SpellsDatatablesHandler;
 use App\Models\Dungeon;
+use App\Models\GameVersion\GameVersion;
+use App\Models\Npc\Npc;
 use App\Models\Spell\Spell;
 use App\Repositories\Interfaces\Spell\SpellTuningChangeRepositoryInterface;
 use App\Service\Compendium\SpellCompendiumServiceInterface;
@@ -31,7 +33,7 @@ class SpellCompendiumController extends Controller
     public function index(): RedirectResponse
     {
         return redirect()->route('spell.compendium.index.dungeon', [
-            'dungeon' => Dungeon::getUserOrDefaultDungeon(),
+            'dungeon' => Dungeon::getUserOrDefaultDungeon(Auth::user()),
         ]);
     }
 
@@ -45,7 +47,7 @@ class SpellCompendiumController extends Controller
             'contextDungeon' => $dungeon,
             // HeaderComposer only injects this into the header view itself - the dungeon context
             // links this page overrides are built in the view, so it needs its own copy
-            'gameVersionDungeons' => $dungeonService->getDungeonsForGameVersion(),
+            'gameVersionDungeons' => $dungeonService->getDungeonsForGameVersion(GameVersion::getUserOrDefaultGameVersion(Auth::user())),
             // The dungeon filter's options are dungeon ids; navigating to another dungeon's page
             // needs their slugs
             'dungeonSlugsById' => Dungeon::query()->pluck('slug', 'id'),
@@ -85,7 +87,8 @@ class SpellCompendiumController extends Controller
      */
     public function get(SpellCompendiumRequest $request): array
     {
-        $dungeon = $request->dungeon();
+        $dungeon     = $request->dungeon();
+        $gameVersion = GameVersion::getUserOrDefaultGameVersion(Auth::user());
 
         $locale         = app()->getLocale();
         $fallbackLocale = config('app.fallback_locale');
@@ -102,11 +105,13 @@ class SpellCompendiumController extends Controller
             // (#4096) - which reads these four relations
             // descriptionTranslation is what the spell's own tooltip reads in a non-English locale
             ->with(['descriptionTranslation', 'npcs', 'npcs.classification', 'npcs.type', 'npcs.characteristics', 'npcs.npcHealths'])
-            ->afterQuery(static function (EloquentCollection $spells): EloquentCollection {
+            ->afterQuery(static function (EloquentCollection $spells) use ($gameVersion): EloquentCollection {
                 // tooltip_data is deliberately not appended by default - see Npc::$appends
+                /** @var Spell $spell */
                 foreach ($spells as $spell) {
-                    /** @var Spell $spell */
-                    $spell->npcs->each->append('tooltip_data');
+                    foreach ($spell->npcs as $npc) {
+                        $npc->setAttribute('tooltip_data', $npc->getTooltipData($gameVersion));
+                    }
                 }
 
                 return $spells;

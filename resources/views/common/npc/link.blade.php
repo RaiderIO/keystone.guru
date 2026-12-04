@@ -1,17 +1,19 @@
 <?php
 
+use App\Models\GameVersion\GameVersion;
 use App\Models\Npc\Npc;
 use App\Models\MapIconType;
 
 /**
- * @var Npc $npc
- * @var int $size
+ * @var Npc         $npc
+ * @var int         $size
+ * @var GameVersion $currentUserGameVersion
  */
 $size ??= 20;
 ?>
 {{-- The tooltip payload travels with the link (#4096). It reads the classification, type,
      characteristics and npcHealths relations, so eager-load those wherever a list of NPCs renders. --}}
-<a href="{{ route('npc.compendium.show', $npc) }}" data-npc-tooltip="{{ json_encode($npc->tooltip_data) }}">
+<a href="{{ route('npc.compendium.show', $npc) }}" data-npc-tooltip="{{ json_encode($npc->getTooltipData($currentUserGameVersion)) }}">
     @if($npc->enemy_portrait_url)
         <img src="{{ ksgAsset($npc->enemy_portrait_url) }}"
              width="{{ $size }}" height="{{ $size }}"

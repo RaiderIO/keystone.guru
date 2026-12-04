@@ -68,7 +68,7 @@ readonly class DungeonRouteSaveService implements DungeonRouteSaveServiceInterfa
      *
      * @throws Exception
      */
-    public function saveTemporary(DungeonRoute $dungeonRoute, array $validated): bool
+    public function saveTemporary(DungeonRoute $dungeonRoute, array $validated, ?User $user): bool
     {
         $dungeonId = (int)($validated['dungeon_id'] ?? $dungeonRoute->dungeon_id);
 
@@ -77,7 +77,7 @@ readonly class DungeonRouteSaveService implements DungeonRouteSaveServiceInterfa
         $saveResult = false;
 
         try {
-            $saveResult = (bool)DB::transaction(fn(): bool => $this->persistTemporary($dungeonRoute, $validated, $dungeonId));
+            $saveResult = (bool)DB::transaction(fn(): bool => $this->persistTemporary($dungeonRoute, $validated, $dungeonId, $user));
         } finally {
             $this->log->saveTemporaryEnd($dungeonRoute->public_key ?? '', $saveResult);
         }
@@ -160,7 +160,7 @@ readonly class DungeonRouteSaveService implements DungeonRouteSaveServiceInterfa
         $user    = Auth::user();
         $dungeon = Dungeon::findOrFail($dungeonId);
 
-        $userGameVersion = GameVersion::getUserOrDefaultGameVersion();
+        $userGameVersion = GameVersion::getUserOrDefaultGameVersion($user);
         $activeSeason    = $userGameVersion->has_seasons ? $this->resolveSeasonForEdit($dungeon) : null;
 
         $teamId    = $this->resolveTeamId($dungeonRoute, $validated, $user);
@@ -237,18 +237,18 @@ readonly class DungeonRouteSaveService implements DungeonRouteSaveServiceInterfa
      * @param  array<string, mixed> $validated
      * @throws Exception
      */
-    private function persistTemporary(DungeonRoute $dungeonRoute, array $validated, int $dungeonId): bool
+    private function persistTemporary(DungeonRoute $dungeonRoute, array $validated, int $dungeonId, ?User $user): bool
     {
         $dungeon = Dungeon::findOrFail($dungeonId);
 
-        $userGameVersion = GameVersion::getUserOrDefaultGameVersion();
+        $userGameVersion = GameVersion::getUserOrDefaultGameVersion($user);
         // Can still be null if there are no seasons for this dungeon, like in Classic
         $activeSeason = $userGameVersion->has_seasons ? $this->resolveSeasonForTemporary($userGameVersion, $dungeon) : null;
 
-        $mappingVersionId = $dungeon->getCurrentMappingVersion()->id;
+        $mappingVersionId = $dungeon->getCurrentMappingVersion($userGameVersion)->id;
 
         $attributes = [
-            'author_id'                  => Auth::id() ?? -1,
+            'author_id'                  => $user->id ?? -1,
             'public_key'                 => DungeonRoute::generateRandomPublicKey(),
             'dungeon_id'                 => $dungeonId,
             'mapping_version_id'         => $mappingVersionId,
