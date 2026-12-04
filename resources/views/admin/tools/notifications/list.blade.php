@@ -77,21 +77,21 @@ use Illuminate\Database\Eloquent\Collection;
                     <h5>{{ __('view_admin.tools.notifications.list.filter_header') }}</h5>
                     <small class="text-muted">{{ __('view_admin.tools.notifications.list.filter_help') }}</small>
                     <div class="row g-3 mt-1">
-                        <div class="col-md-3">
+                        <div class="col-md-6">
                             <label class="form-label" for="filter_created_route_days">{{ __('view_admin.tools.notifications.list.filter_created_route_days') }}</label>
                             <input type="number" class="form-control" id="filter_created_route_days" name="filter_created_route_days"
                                    min="1" max="{{ AdminToolsNotificationStoreRequest::FILTER_CREATED_ROUTE_DAYS_MAX }}"
                                    value="{{ old('filter_created_route_days') }}">
                             <small class="text-muted">{{ __('view_admin.tools.notifications.list.filter_created_route_days_help') }}</small>
                         </div>
-                        <div class="col-md-3">
+                        <div class="col-md-6">
                             <label class="form-label" for="filter_minimum_public_routes">{{ __('view_admin.tools.notifications.list.filter_minimum_public_routes') }}</label>
                             <input type="number" class="form-control" id="filter_minimum_public_routes" name="filter_minimum_public_routes"
                                    min="1" max="{{ AdminToolsNotificationStoreRequest::FILTER_MINIMUM_PUBLIC_ROUTES_MAX }}"
                                    value="{{ old('filter_minimum_public_routes') }}">
                             <small class="text-muted">{{ __('view_admin.tools.notifications.list.filter_minimum_public_routes_help') }}</small>
                         </div>
-                        <div class="col-md-3">
+                        <div class="col-md-6">
                             <label class="form-label" for="filter_game_version_id">{{ __('view_admin.tools.notifications.list.filter_game_version') }}</label>
                             <select class="form-control" id="filter_game_version_id" name="filter_game_version_id">
                                 <option value="">{{ __('view_admin.tools.notifications.list.filter_game_version_any') }}</option>
@@ -103,7 +103,7 @@ use Illuminate\Database\Eloquent\Collection;
                             </select>
                             <small class="text-muted">{{ __('view_admin.tools.notifications.list.filter_game_version_help') }}</small>
                         </div>
-                        <div class="col-md-3">
+                        <div class="col-md-6">
                             <label class="form-label" for="filter_patreon_benefit_id">{{ __('view_admin.tools.notifications.list.filter_patreon_benefit') }}</label>
                             <select class="form-control" id="filter_patreon_benefit_id" name="filter_patreon_benefit_id">
                                 <option value="">{{ __('view_admin.tools.notifications.list.filter_patreon_benefit_any') }}</option>
@@ -128,7 +128,7 @@ use Illuminate\Database\Eloquent\Collection;
                         <div><small class="text-muted">{{ __('view_admin.tools.notifications.list.filter_preview_help') }}</small></div>
                     </div>
                 </div>
-                <div class="row g-3 mt-1 align-items-end">
+                <div class="row g-3 mt-1">
                     <div class="col-md-4">
                         <label class="form-label" for="url">{{ __('view_admin.tools.notifications.list.column_url') }}</label>
                         <input type="text" class="form-control" id="url" name="url" value="{{ old('url') }}"
@@ -140,7 +140,9 @@ use Illuminate\Database\Eloquent\Collection;
                         <input type="datetime-local" class="form-control" id="expires_at" name="expires_at"
                                value="{{ old('expires_at') }}">
                     </div>
-                    <div class="col-md-4">
+                </div>
+                <div class="row mt-3">
+                    <div class="col">
                         <button type="submit" class="btn btn-primary">
                             <i class="fas fa-bullhorn"></i> {{ __('view_admin.tools.notifications.list.submit') }}
                         </button>
