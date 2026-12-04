@@ -236,6 +236,10 @@
                         <a href="{{ route('admin.tools.exception.select') }}">{{ __('view_admin.tools.list.throw_an_exception') }}</a>
                         <small class="text-muted d-block">{{ __('view_admin.tools.list.throw_an_exception_description') }}</small>
                     </li>
+                    <li class="list-group-item">
+                        <a href="{{ route('admin.tools.database.orphanaudit') }}">{{ __('view_admin.tools.list.database_orphan_audit') }}</a>
+                        <small class="text-muted d-block">{{ __('view_admin.tools.list.database_orphan_audit_description') }}</small>
+                    </li>
                 </ul>
             </div>
         </div>

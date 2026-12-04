@@ -94,6 +94,7 @@ return [
                 'combat_log_regenerate'                       => 'Mass regenerate ARC routes',
                 'combat_log_criteria'                         => 'NPC Compendium parsing criteria',
                 'combat_log_run_data'                         => 'Prune combat log run data',
+                'database_orphan_audit'                       => 'Orphaned rows audit',
                 'combat_log_route_coverage'                   => 'ARC enemy forces coverage',
                 'telemetry'                                   => 'Telemetry',
                 'notifications'                               => 'Send notification',
