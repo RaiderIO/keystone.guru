@@ -321,6 +321,65 @@ final class DungeonRouteUpgradeDraftServiceMdtImportTest extends MDTImportString
     }
 
     #[Test]
+    public function createDraftFromMdtString_givenRegion_passesRegionToImporter(): void
+    {
+        try {
+            // Arrange
+            [$dungeon, , $otherGameVersionMappingVersion] = $this->findDungeonOnRetailAndOtherGameVersion();
+            $original                                     = $this->createOriginal($dungeon->id, $otherGameVersionMappingVersion->id);
+            $europe                                       = GameServerRegion::query()->findOrFail(GameServerRegion::ALL[GameServerRegion::EUROPE]);
+            $detailsRegions                               = [];
+            $dungeonRouteRegions                          = [];
+
+            $mdtImportStringService = $this->createMockPublic(MDTImportStringServiceInterface::class);
+            $mdtImportStringService->method('setEncodedString')->willReturnSelf();
+            $mdtImportStringService->method('getDetails')->willReturnCallback(
+                function (Collection $warnings, Collection $errors, ?GameServerRegion $region = null, ?GameVersion $gameVersion = null) use ($dungeon, $otherGameVersionMappingVersion, &$detailsRegions): ImportStringDetails {
+                    $detailsRegions[] = $region?->id;
+
+                    return $this->buildImportStringDetails($dungeon, $otherGameVersionMappingVersion, collect());
+                },
+            );
+            $mdtImportStringService->method('getDungeonRoute')->willReturnCallback(
+                function (
+                    Collection        $warnings,
+                    Collection        $errors,
+                    bool              $sandbox = false,
+                    bool              $save = false,
+                    bool              $assignNotesToPulls = true,
+                    bool              $importAsThisWeek = false,
+                    ?User             $user = null,
+                    ?GameServerRegion $region = null,
+                    ?GameVersion      $gameVersion = null,
+                ) use ($dungeon, $original, $otherGameVersionMappingVersion, &$dungeonRouteRegions): DungeonRoute {
+                    $dungeonRouteRegions[] = $region?->id;
+
+                    $importedRoute = DungeonRoute::factory()->create([
+                        'author_id'          => $original->author_id,
+                        'dungeon_id'         => $dungeon->id,
+                        'mapping_version_id' => $otherGameVersionMappingVersion->id,
+                        'expires_at'         => null,
+                        'published_state_id' => PublishedState::ALL[PublishedState::UNPUBLISHED],
+                    ]);
+                    array_unshift($this->cleanup, $importedRoute);
+
+                    return $importedRoute;
+                },
+            );
+
+            // Act
+            $this->buildService(mdtImportStringService: $mdtImportStringService)
+                ->createDraftFromMdtString($original, 'an MDT string', collect(), region: $europe);
+
+            // Assert
+            $this->assertSame([$europe->id], $detailsRegions);
+            $this->assertSame([$europe->id], $dungeonRouteRegions);
+        } finally {
+            $this->tearDownCleanup();
+        }
+    }
+
+    #[Test]
     public function createDraftFromMdtString_givenUser_importsStringAsThatUser(): void
     {
         try {
