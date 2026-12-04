@@ -171,7 +171,8 @@ class Team extends Model
         // Not set
         if ($dungeonRoute->team_id === null) {
             $dungeonRoute->team_id = $this->id;
-            $result                = $dungeonRoute->save();
+            // Joining a team is not an edit of the route
+            $result = DungeonRoute::withoutTimestamps(static fn(): bool => $dungeonRoute->save());
         }
 
         return $result;
@@ -197,7 +198,7 @@ class Team extends Model
             if ($dungeonRoute->published_state_id === PublishedState::ALL[PublishedState::TEAM]) {
                 $dungeonRoute->published_state_id = PublishedState::ALL[PublishedState::UNPUBLISHED];
             }
-            $dungeonRoute->save();
+            DungeonRoute::withoutTimestamps(static fn(): bool => $dungeonRoute->save());
             $result = true;
         }
 
@@ -432,7 +433,8 @@ class Team extends Model
 
                     self::unpublishTeamPublishedRoutes($dungeonRouteIds);
 
-                    DungeonRoute::whereIn('id', $dungeonRouteIds)->update(['team_id' => null]);
+                    // Leaving a team is not an edit of the route
+                    DungeonRoute::withoutTimestamps(static fn() => DungeonRoute::whereIn('id', $dungeonRouteIds)->update(['team_id' => null]));
 
                     // A route leaving the team loses that team's tags with it, the same way
                     // removeRoute() drops them. The update() above bypasses model events, so
@@ -570,9 +572,9 @@ class Team extends Model
      */
     private static function unpublishTeamPublishedRoutes(array $dungeonRouteIds): void
     {
-        DungeonRoute::whereIn('id', $dungeonRouteIds)
+        DungeonRoute::withoutTimestamps(static fn() => DungeonRoute::whereIn('id', $dungeonRouteIds)
             ->where('published_state_id', PublishedState::ALL[PublishedState::TEAM])
-            ->update(['published_state_id' => PublishedState::ALL[PublishedState::UNPUBLISHED]]);
+            ->update(['published_state_id' => PublishedState::ALL[PublishedState::UNPUBLISHED]]));
     }
 
     #[Override]
@@ -608,7 +610,7 @@ class Team extends Model
 
             self::unpublishTeamPublishedRoutes($dungeonRouteIds);
 
-            DungeonRoute::whereIn('id', $dungeonRouteIds)->update(['team_id' => null]);
+            DungeonRoute::withoutTimestamps(static fn() => DungeonRoute::whereIn('id', $dungeonRouteIds)->update(['team_id' => null]));
         });
     }
 }

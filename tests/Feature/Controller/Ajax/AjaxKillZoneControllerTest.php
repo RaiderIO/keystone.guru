@@ -19,6 +19,7 @@ use App\Service\Coordinates\CoordinatesServiceInterface;
 use App\Service\KillZonePath\KillZonePathServiceInterface;
 use Exception;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Event;
 use Mockery;
@@ -1409,6 +1410,122 @@ final class AjaxKillZoneControllerTest extends DungeonRouteTestBase
         }
 
         return $killZone;
+    }
+
+    #[Test]
+    public function store_givenAnExistingKillZone_movesTheRoutesContentUpdatedAt(): void
+    {
+        // Arrange
+        $killZone = $this->createKillZoneOnRoute($this->dungeonRoute);
+        $this->backdateRouteTimestamps();
+
+        try {
+            // Act
+            $response = $this->put(sprintf('/ajax/%s/killzone/%s', $this->dungeonRoute->public_key, $killZone->id), [
+                'color'   => '#ff0000',
+                'index'   => 1,
+                'enemies' => [],
+                'spells'  => [],
+            ]);
+
+            // Assert
+            $response->assertSuccessful();
+            $this->assertDatabaseHas('kill_zones', ['id' => $killZone->id, 'color' => '#ff0000']);
+            $this->assertRouteContentUpdatedNow();
+        } finally {
+            Carbon::setTestNow();
+            $this->deleteKillZones();
+        }
+    }
+
+    #[Test]
+    public function storeAll_givenAnExistingKillZone_movesTheRoutesContentUpdatedAt(): void
+    {
+        // Arrange
+        $killZone = $this->createKillZoneOnRoute($this->dungeonRoute);
+        $this->backdateRouteTimestamps();
+
+        try {
+            // Act
+            $response = $this->put(sprintf('/ajax/%s/killzone/mass', $this->dungeonRoute->public_key), [
+                'killzones' => [
+                    [
+                        'id'    => $killZone->id,
+                        'color' => '#ff0000',
+                        'index' => 1,
+                    ],
+                ],
+            ]);
+
+            // Assert
+            $response->assertOk();
+            $this->assertDatabaseHas('kill_zones', ['id' => $killZone->id, 'color' => '#ff0000']);
+            $this->assertRouteContentUpdatedNow();
+        } finally {
+            Carbon::setTestNow();
+            $this->deleteKillZones();
+        }
+    }
+
+    #[Test]
+    public function delete_givenAnExistingKillZone_movesTheRoutesContentUpdatedAt(): void
+    {
+        // Arrange
+        $killZone = $this->createKillZoneOnRoute($this->dungeonRoute);
+        $this->backdateRouteTimestamps();
+
+        try {
+            // Act
+            $response = $this->delete(sprintf('/ajax/%s/killzone/%s', $this->dungeonRoute->public_key, $killZone->id));
+
+            // Assert
+            $response->assertSuccessful();
+            $this->assertDatabaseMissing('kill_zones', ['id' => $killZone->id]);
+            $this->assertRouteContentUpdatedNow();
+        } finally {
+            Carbon::setTestNow();
+            $this->deleteKillZones();
+        }
+    }
+
+    #[Test]
+    public function deleteAll_givenAnExistingKillZone_movesTheRoutesContentUpdatedAt(): void
+    {
+        // Arrange
+        $killZone = $this->createKillZoneOnRoute($this->dungeonRoute);
+        $this->backdateRouteTimestamps();
+
+        try {
+            // Act
+            $response = $this->delete(sprintf('/ajax/%s/killzone', $this->dungeonRoute->public_key), [
+                'confirm' => 'yes',
+            ]);
+
+            // Assert
+            $response->assertSuccessful();
+            $this->assertDatabaseMissing('kill_zones', ['id' => $killZone->id]);
+            $this->assertRouteContentUpdatedNow();
+        } finally {
+            Carbon::setTestNow();
+            $this->deleteKillZones();
+        }
+    }
+
+    private function backdateRouteTimestamps(): void
+    {
+        DungeonRoute::query()->whereKey($this->dungeonRoute->id)->toBase()->update([
+            'updated_at'         => '2026-01-01 00:00:00',
+            'content_updated_at' => '2026-01-01 00:00:00',
+        ]);
+        Carbon::setTestNow(Carbon::parse('2026-06-01 12:00:00'));
+    }
+
+    private function assertRouteContentUpdatedNow(): void
+    {
+        $this->assertSame(
+            '2026-06-01 12:00:00',
+            DungeonRoute::query()->findOrFail($this->dungeonRoute->id)->content_updated_at?->toDateTimeString(),
+        );
     }
 
     private function createKillZoneOnRoute(DungeonRoute $dungeonRoute): KillZone

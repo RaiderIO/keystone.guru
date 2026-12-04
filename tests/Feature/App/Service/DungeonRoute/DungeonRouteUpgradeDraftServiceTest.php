@@ -28,6 +28,7 @@ use App\Service\DungeonRoute\Exceptions\UpgradeDraftGoneException;
 use App\Service\DungeonRoute\Logging\DungeonRouteUpgradeDraftServiceLoggingInterface;
 use App\Service\DungeonRoute\ThumbnailServiceInterface;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use PHPUnit\Framework\Attributes\Group;
@@ -464,6 +465,30 @@ class DungeonRouteUpgradeDraftServiceTest extends DungeonRouteSaveServiceTestCas
             $this->assertSame($newMappingVersion->id, $applied->mapping_version_id);
             $this->assertSame('Repaired in the draft', $applied->title, 'Route settings are applied too');
         } finally {
+            $this->tearDownCleanup();
+        }
+    }
+
+    #[Test]
+    public function apply_givenDraft_movesTheOriginalsContentUpdatedAt(): void
+    {
+        try {
+            // Arrange
+            [$original] = $this->createOutdatedRoute();
+
+            $service = $this->buildUpgradeDraftService();
+            $draft   = $service->findOrCreateDraft($original);
+            $this->killRequiredEnemiesOn($draft);
+            DungeonRoute::query()->whereKey($original->id)->toBase()->update(['content_updated_at' => '2026-01-01 00:00:00']);
+            Carbon::setTestNow(Carbon::parse('2026-06-01 12:00:00'));
+
+            // Act
+            $applied = $service->apply($draft);
+
+            // Assert
+            $this->assertSame('2026-06-01 12:00:00', $applied->fresh()->content_updated_at?->toDateTimeString());
+        } finally {
+            Carbon::setTestNow();
             $this->tearDownCleanup();
         }
     }

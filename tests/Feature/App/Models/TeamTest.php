@@ -18,6 +18,8 @@ use Tests\TestCases\PublicTestCase;
 #[Group('Team')]
 final class TeamTest extends PublicTestCase
 {
+    private const string BACKDATED_AT = '2026-01-01 00:00:00';
+
     #[Test]
     public function getAvailableTags_givenOwnTeamsTaggedRoute_returnsTheTag(): void
     {
@@ -539,6 +541,146 @@ final class TeamTest extends PublicTestCase
     }
 
     #[Test]
+    public function addRoute_givenARouteWithoutATeam_leavesItsTimestamps(): void
+    {
+        $author = null;
+        $team   = null;
+        $route  = null;
+
+        try {
+            // Arrange
+            $author = User::factory()->create();
+            $team   = $this->createTeam();
+            $route  = DungeonRoute::factory()->create(['author_id' => $author->id, 'team_id' => null]);
+            $this->backdateTimestamps($route);
+
+            // Act
+            $team->addRoute($route);
+
+            // Assert
+            $fresh = $route->fresh();
+            $this->assertSame($team->id, $fresh->team_id);
+            $this->assertBackdatedTimestamps($fresh);
+        } finally {
+            $this->cleanUp(null, $route, $team, $author);
+        }
+    }
+
+    #[Test]
+    public function removeRoute_givenATeamPublishedRoute_leavesItsTimestamps(): void
+    {
+        $author = null;
+        $team   = null;
+        $route  = null;
+
+        try {
+            // Arrange
+            $author = User::factory()->create();
+            $team   = $this->createTeam();
+            $route  = DungeonRoute::factory()->create([
+                'author_id'          => $author->id,
+                'team_id'            => $team->id,
+                'published_state_id' => PublishedState::ALL[PublishedState::TEAM],
+            ]);
+            $this->backdateTimestamps($route);
+
+            // Act
+            $team->removeRoute($route);
+
+            // Assert
+            $fresh = $route->fresh();
+            $this->assertNull($fresh->team_id);
+            $this->assertBackdatedTimestamps($fresh);
+        } finally {
+            $this->cleanUp(null, $route, $team, $author);
+        }
+    }
+
+    #[Test]
+    public function removeMember_givenTheirOwnRoutes_leavesTheirTimestamps(): void
+    {
+        $author     = null;
+        $team       = null;
+        $worldRoute = null;
+        $teamRoute  = null;
+
+        try {
+            // Arrange
+            $author = User::factory()->create();
+            $team   = $this->createTeam();
+            $team->addMember($author, TeamUser::ROLE_MEMBER);
+            $worldRoute = DungeonRoute::factory()->create([
+                'author_id'          => $author->id,
+                'team_id'            => $team->id,
+                'published_state_id' => PublishedState::ALL[PublishedState::WORLD],
+            ]);
+            $teamRoute = DungeonRoute::factory()->create([
+                'author_id'          => $author->id,
+                'team_id'            => $team->id,
+                'published_state_id' => PublishedState::ALL[PublishedState::TEAM],
+            ]);
+            $this->backdateTimestamps($worldRoute);
+            $this->backdateTimestamps($teamRoute);
+
+            // Act
+            $team->removeMember($author);
+
+            // Assert
+            $freshWorldRoute = $worldRoute->fresh();
+            $freshTeamRoute  = $teamRoute->fresh();
+            $this->assertNull($freshWorldRoute->team_id);
+            $this->assertSame(PublishedState::ALL[PublishedState::UNPUBLISHED], $freshTeamRoute->published_state_id);
+            $this->assertBackdatedTimestamps($freshWorldRoute);
+            $this->assertBackdatedTimestamps($freshTeamRoute);
+        } finally {
+            $this->cleanUp(null, $teamRoute, null, null);
+            $this->cleanUp(null, $worldRoute, $team, $author);
+        }
+    }
+
+    #[Test]
+    public function deleting_givenATeamWithRoutes_leavesTheirTimestamps(): void
+    {
+        $author     = null;
+        $team       = null;
+        $worldRoute = null;
+        $teamRoute  = null;
+
+        try {
+            // Arrange
+            $author = User::factory()->create();
+            $team   = $this->createTeam();
+            $team->addMember($author, TeamUser::ROLE_MEMBER);
+            $worldRoute = DungeonRoute::factory()->create([
+                'author_id'          => $author->id,
+                'team_id'            => $team->id,
+                'published_state_id' => PublishedState::ALL[PublishedState::WORLD],
+            ]);
+            $teamRoute = DungeonRoute::factory()->create([
+                'author_id'          => $author->id,
+                'team_id'            => $team->id,
+                'published_state_id' => PublishedState::ALL[PublishedState::TEAM],
+            ]);
+            $this->backdateTimestamps($worldRoute);
+            $this->backdateTimestamps($teamRoute);
+
+            // Act
+            $team->delete();
+
+            // Assert
+            $freshWorldRoute = $worldRoute->fresh();
+            $freshTeamRoute  = $teamRoute->fresh();
+            $this->assertNull($freshWorldRoute->team_id);
+            $this->assertSame(PublishedState::ALL[PublishedState::UNPUBLISHED], $freshTeamRoute->published_state_id);
+            $this->assertBackdatedTimestamps($freshWorldRoute);
+            $this->assertBackdatedTimestamps($freshTeamRoute);
+        } finally {
+            $this->cleanUp(null, $teamRoute, null, null);
+            $this->cleanUp(null, $worldRoute, $team, $author);
+        }
+    }
+
+    #[Test]
     public function removeMember_givenGiveawayFromTheFirstListedMember_revokesTheGiveaway(): void
     {
         // Collection::search() returns the index of the match, so a giver at index 0 reads as falsy
@@ -752,6 +894,20 @@ final class TeamTest extends PublicTestCase
             'name'            => sprintf('test-team-tag-def-%s', fake()->uuid()),
             'color'           => null,
         ]);
+    }
+
+    private function backdateTimestamps(DungeonRoute $dungeonRoute): void
+    {
+        DungeonRoute::query()->whereKey($dungeonRoute->id)->toBase()->update([
+            'updated_at'         => self::BACKDATED_AT,
+            'content_updated_at' => self::BACKDATED_AT,
+        ]);
+    }
+
+    private function assertBackdatedTimestamps(DungeonRoute $dungeonRoute): void
+    {
+        $this->assertSame(self::BACKDATED_AT, $dungeonRoute->updated_at->toDateTimeString());
+        $this->assertSame(self::BACKDATED_AT, $dungeonRoute->content_updated_at?->toDateTimeString());
     }
 
     private function createTeam(): Team

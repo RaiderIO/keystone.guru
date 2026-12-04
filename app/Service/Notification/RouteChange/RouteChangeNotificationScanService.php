@@ -73,7 +73,7 @@ class RouteChangeNotificationScanService implements RouteChangeNotificationScanS
     private function isAlreadyNotified(DungeonRoute $dungeonRoute, ?Carbon $lastNotifiedAt, Carbon $cooldownStartsAt): bool
     {
         return $lastNotifiedAt !== null
-            && ($lastNotifiedAt->greaterThanOrEqualTo($cooldownStartsAt) || $lastNotifiedAt->greaterThanOrEqualTo($dungeonRoute->updated_at));
+            && ($lastNotifiedAt->greaterThanOrEqualTo($cooldownStartsAt) || $lastNotifiedAt->greaterThanOrEqualTo($dungeonRoute->content_updated_at));
     }
 
     private function getDedupeKey(NotificationType $type, int $dungeonRouteId, Carbon $now): string

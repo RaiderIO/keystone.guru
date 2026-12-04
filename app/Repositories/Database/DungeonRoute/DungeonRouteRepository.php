@@ -159,12 +159,12 @@ class DungeonRouteRepository extends DatabaseRepository implements DungeonRouteR
     public function getFavoritedPublicRoutesChangedBetween(Carbon $changedAfter, Carbon $changedBefore): Collection
     {
         return DungeonRoute::query()
-            ->select(['id', 'public_key', 'dungeon_id', 'author_id', 'title', 'updated_at'])
+            ->select(['id', 'public_key', 'dungeon_id', 'author_id', 'title', 'content_updated_at'])
             ->with(['dungeon', 'favorites:id,dungeon_route_id,user_id'])
             ->where('published_state_id', PublishedState::ALL[PublishedState::WORLD])
             ->whereNull('expires_at')
-            ->where('updated_at', '>=', $changedAfter->toDateTimeString())
-            ->where('updated_at', '<', $changedBefore->toDateTimeString())
+            ->where('content_updated_at', '>=', $changedAfter->toDateTimeString())
+            ->where('content_updated_at', '<', $changedBefore->toDateTimeString())
             ->where('demo', false)
             ->whereHas('favorites', static function (EloquentBuilder $builder) {
                 $builder->whereColumn('dungeon_route_favorites.user_id', '!=', 'dungeon_routes.author_id');

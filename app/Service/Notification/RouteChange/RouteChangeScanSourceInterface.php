@@ -21,7 +21,7 @@ interface RouteChangeScanSourceInterface
     public function getCooldownDays(): int;
 
     /**
-     * The routes whose `updated_at` lies in [$changedAfter, $changedBefore), each with its recipients.
+     * The routes whose `content_updated_at` lies in [$changedAfter, $changedBefore), each with its recipients.
      * The route's `dungeon` relation must be loaded.
      *
      * @return Collection<int, RouteChangeCandidate>

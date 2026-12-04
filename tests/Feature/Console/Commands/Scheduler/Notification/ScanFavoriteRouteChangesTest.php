@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Console\Commands\Scheduler\Notification;
 
+use App\Console\Commands\Scheduler\DungeonRoute\Touch;
 use App\Console\Commands\Scheduler\Notification\ScanFavoriteRouteChanges;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\DungeonRoute\DungeonRouteFavorite;
@@ -9,6 +10,7 @@ use App\Models\Notification\Enums\NotificationType;
 use App\Models\Notification\NotificationMessage;
 use App\Models\Notification\UserNotification;
 use App\Models\PublishedState;
+use App\Models\Team;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Carbon;
@@ -236,7 +238,7 @@ final class ScanFavoriteRouteChangesTest extends PublicTestCase
             config(['keystoneguru.notifications.favorite_route_cooldown_days' => 0]);
             $dungeonRoute = $this->createFavoritedRoute(Carbon::now()->subHours(1), [$this->createUser()]);
             $this->runScan();
-            $this->setUpdatedAt($dungeonRoute, Carbon::now()->addMinutes(5));
+            $this->setContentUpdatedAt($dungeonRoute, Carbon::now()->addMinutes(5));
             Carbon::setTestNow(Carbon::now()->addMinutes(40));
 
             // Act
@@ -249,6 +251,38 @@ final class ScanFavoriteRouteChangesTest extends PublicTestCase
                 sprintf('favorite_route_changed:%d:%s', $dungeonRoute->id, Carbon::now()->format('Y-m-d')),
                 $notificationMessages->first()->dedupe_key,
             );
+        } finally {
+            $this->cleanUp();
+        }
+    }
+
+    /**
+     * dungeonroute:touch moves updated_at of every route of a team each week without anyone editing them.
+     */
+    #[Test]
+    public function handle_givenRouteOnlyTouchedForItsTeam_skipsIt(): void
+    {
+        try {
+            // Arrange
+            $teamId       = (int)Team::query()->max('id') + 1000;
+            $favoriter    = $this->createUser();
+            $touchedRoute = $this->createFavoritedRoute(Carbon::now()->subDays(10), [$favoriter], ['team_id' => $teamId]);
+            $editedRoute  = $this->createFavoritedRoute(Carbon::now()->subHours(2), [$favoriter]);
+            Carbon::setTestNow(Carbon::now()->subHours(2));
+            $this->artisan(Touch::class, ['teamId' => $teamId])->assertSuccessful();
+            Carbon::setTestNow(Carbon::now()->addHours(2));
+
+            // Act
+            $this->runScan();
+
+            // Assert
+            self::assertSame(
+                Carbon::now()->subHours(2)->toDateTimeString(),
+                DungeonRoute::query()->findOrFail($touchedRoute->id)->updated_at->toDateTimeString(),
+                'The touch must have moved updated_at into the scanned window',
+            );
+            self::assertCount(0, $this->getMessagesForRoute($touchedRoute));
+            self::assertCount(1, $this->getMessagesForRoute($editedRoute));
         } finally {
             $this->cleanUp();
         }
@@ -271,7 +305,7 @@ final class ScanFavoriteRouteChangesTest extends PublicTestCase
      * @param array<int, User>     $favoriters
      * @param array<string, mixed> $attributes
      */
-    private function createFavoritedRoute(Carbon $updatedAt, array $favoriters, array $attributes = []): DungeonRoute
+    private function createFavoritedRoute(Carbon $contentUpdatedAt, array $favoriters, array $attributes = []): DungeonRoute
     {
         if (!isset($attributes['author_id'])) {
             $attributes['author_id'] = $this->createUser()->id;
@@ -291,14 +325,14 @@ final class ScanFavoriteRouteChangesTest extends PublicTestCase
             ]);
         }
 
-        $this->setUpdatedAt($dungeonRoute, $updatedAt);
+        $this->setContentUpdatedAt($dungeonRoute, $contentUpdatedAt);
 
         return $dungeonRoute;
     }
 
-    private function setUpdatedAt(DungeonRoute $dungeonRoute, Carbon $updatedAt): void
+    private function setContentUpdatedAt(DungeonRoute $dungeonRoute, Carbon $contentUpdatedAt): void
     {
-        DungeonRoute::query()->whereKey($dungeonRoute->id)->toBase()->update(['updated_at' => $updatedAt->toDateTimeString()]);
+        DungeonRoute::query()->whereKey($dungeonRoute->id)->toBase()->update(['content_updated_at' => $contentUpdatedAt->toDateTimeString()]);
     }
 
     private function createPreviousMessage(DungeonRoute $dungeonRoute, Carbon $createdAt): void

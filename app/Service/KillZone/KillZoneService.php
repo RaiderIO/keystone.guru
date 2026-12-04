@@ -244,6 +244,14 @@ class KillZoneService implements KillZoneServiceInterface
             }
 
             if ($recalculateEnemyForces) {
+                // Query builder rather than touch(): $dungeonroute outlives the caller's retried transaction,
+                // and Eloquent would find it clean on a retry and write nothing
+                $now = Carbon::now();
+                DungeonRoute::query()->whereKey($dungeonroute->id)->update([
+                    'updated_at'         => $now,
+                    'content_updated_at' => $now,
+                ]);
+
                 // afterCommit: the caller wraps this in a transaction, and a queue worker that picks
                 // the job up before it commits would recalculate the enemy forces from pre-commit
                 // state - or from state that a retried attempt rolled back entirely
@@ -330,9 +338,11 @@ class KillZoneService implements KillZoneServiceInterface
 
             // Query builder, timestamp included rather than touch(): $dungeonRoute outlives
             // this closure, so on a retry Eloquent would find it clean and write nothing
+            $now = Carbon::now();
             DungeonRoute::query()->whereKey($dungeonRoute->id)->update([
-                'enemy_forces' => $enemyForces,
-                'updated_at'   => Carbon::now(),
+                'enemy_forces'       => $enemyForces,
+                'updated_at'         => $now,
+                'content_updated_at' => $now,
             ]);
             $dungeonRoute->setAttribute('enemy_forces', $enemyForces);
 

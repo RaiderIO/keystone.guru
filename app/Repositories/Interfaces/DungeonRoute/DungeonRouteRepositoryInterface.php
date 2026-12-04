@@ -58,7 +58,7 @@ interface DungeonRouteRepositoryInterface extends BaseRepositoryInterface
     public function stampLastHeroAt(Collection $dungeonRouteIds): int;
 
     /**
-     * Publicly listed, non-sandbox, non-demo routes whose updated_at lies in [$changedAfter, $changedBefore)
+     * Publicly listed, non-sandbox, non-demo routes whose content_updated_at lies in [$changedAfter, $changedBefore)
      * and that somebody other than their author favorited, with `dungeon` and `favorites` loaded.
      *
      * @return Collection<int, DungeonRoute>

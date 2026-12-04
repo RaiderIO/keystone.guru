@@ -269,9 +269,11 @@ class AjaxKillZoneController extends Controller
                 // touch(): $dungeonRoute outlives this closure, so on a retry Eloquent would find
                 // the instance clean after the rolled-back first attempt and issue no SQL at all
                 // (#4250)
+                $now = Carbon::now();
                 DungeonRoute::query()->whereKey($dungeonRoute->id)->update([
-                    'enemy_forces' => $enemyForces,
-                    'updated_at'   => Carbon::now(),
+                    'enemy_forces'       => $enemyForces,
+                    'updated_at'         => $now,
+                    'content_updated_at' => $now,
                 ]);
 
                 return $enemyForces;
@@ -404,9 +406,11 @@ class AjaxKillZoneController extends Controller
 
                     // Query builder, timestamp included rather than touch(): $dungeonRoute outlives
                     // this closure, so on a retry Eloquent would find it clean and write nothing (#4250)
+                    $now = Carbon::now();
                     DungeonRoute::query()->whereKey($dungeonRoute->id)->update([
-                        'enemy_forces' => 0,
-                        'updated_at'   => Carbon::now(),
+                        'enemy_forces'       => 0,
+                        'updated_at'         => $now,
+                        'content_updated_at' => $now,
                     ]);
                     $dungeonRoute->setAttribute('enemy_forces', 0);
                 }, 3);
