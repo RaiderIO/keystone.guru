@@ -19,6 +19,7 @@ use Illuminate\Http\Response;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Teapot\StatusCode;
+use UnexpectedValueException;
 
 class WowheadWebhookController extends Controller
 {
@@ -41,7 +42,8 @@ class WowheadWebhookController extends Controller
 
         $spellId = $matches[1] ?? null;
 
-        $retail = GameVersion::firstWhere('key', GameVersion::GAME_VERSION_RETAIL);
+        $retail = GameVersion::where('key', GameVersion::GAME_VERSION_RETAIL)->first()
+            ?? throw new UnexpectedValueException('The retail game version does not exist');
 
         $spell = Spell::find($spellId) ?? Spell::create([
             'id'              => $spellId,
@@ -53,6 +55,9 @@ class WowheadWebhookController extends Controller
             (int)$spellId,
             $validated['html'],
         );
+        if ($spellDataResult === null) {
+            abort(Response::HTTP_UNPROCESSABLE_ENTITY, sprintf('Unable to find data for spell %d on the page', (int)$spellId));
+        }
 
         $spellAttributes                    = $spellDataResult->toArray();
         $spellAttributes['game_version_id'] = $gameVersion->id;
@@ -82,7 +87,8 @@ class WowheadWebhookController extends Controller
 
         $npcId = $matches[1] ?? null;
 
-        $retail = GameVersion::firstWhere('key', GameVersion::GAME_VERSION_RETAIL);
+        $retail = GameVersion::where('key', GameVersion::GAME_VERSION_RETAIL)->first()
+            ?? throw new UnexpectedValueException('The retail game version does not exist');
 
         $npc = Npc::find($npcId);
         if ($npc === null) {

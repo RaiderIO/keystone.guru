@@ -122,7 +122,7 @@ class PackDistanceService implements PackDistanceServiceInterface
 
         $markerPositions = $markers->map(fn(DungeonFloorSwitchMarker $marker) => $this->coordinatesService->calculateIngameLocationForMapLocation(
             new LatLng($marker->lat, $marker->lng, $marker->floor),
-        ));
+        ))->all();
         $markersByFloor = $markers->groupBy('floor_id');
 
         $packMarkerWalkDistances = $this->enemyPackFloorSwitchWalkDistanceRepository->getByMappingVersionId($mappingVersion->id)

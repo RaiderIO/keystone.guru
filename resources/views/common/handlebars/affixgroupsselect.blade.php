@@ -17,7 +17,7 @@ use App\Models\AffixGroup\AffixGroup;
  */
 
 if (!isset($affixgroups)) {
-    $affixgroups = $seasonService->getCurrentSeason(null, $userOrDefaultRegion)->affixGroups()->with('affixes')->get();
+    $affixgroups = $seasonService->getCurrentSeason(null, $userOrDefaultRegion)?->affixGroups()->with('affixes')->get() ?? collect();
 }
 
 $id ??= 'Affixes';

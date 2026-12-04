@@ -26,7 +26,7 @@ final class DungeonRouteAiProviderStaysTest extends PublicTestCase
             $dungeonRoute->update(['ai_client_name' => null, 'ai_provider' => null, 'ai_model' => null, 'title' => 'Renamed']);
 
             // Assert
-            $fresh = $dungeonRoute->fresh();
+            $fresh = self::freshModel($dungeonRoute);
             $this->assertSame('Renamed', $fresh->title);
             $this->assertSame('Claude Code', $fresh->ai_client_name);
             $this->assertSame(DungeonRouteAiProvider::Anthropic, $fresh->ai_provider);
@@ -50,7 +50,7 @@ final class DungeonRouteAiProviderStaysTest extends PublicTestCase
             $dungeonRoute->update(['ai_provider' => DungeonRouteAiProvider::OpenAi, 'ai_model' => 'gpt-5']);
 
             // Assert
-            $fresh = $dungeonRoute->fresh();
+            $fresh = self::freshModel($dungeonRoute);
             $this->assertSame(DungeonRouteAiProvider::Google, $fresh->ai_provider);
             $this->assertSame('gemini-2.5-pro', $fresh->ai_model);
         } finally {
@@ -69,7 +69,7 @@ final class DungeonRouteAiProviderStaysTest extends PublicTestCase
             $dungeonRoute->update(['ai_provider' => DungeonRouteAiProvider::OpenAi, 'ai_model' => 'gpt-5']);
 
             // Assert
-            $fresh = $dungeonRoute->fresh();
+            $fresh = self::freshModel($dungeonRoute);
             $this->assertSame(DungeonRouteAiProvider::OpenAi, $fresh->ai_provider);
             $this->assertSame('gpt-5', $fresh->ai_model);
         } finally {

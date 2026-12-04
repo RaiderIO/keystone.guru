@@ -28,11 +28,11 @@ class DevDiscoverService extends BaseDiscoverService
             ->join('dungeons', 'dungeon_routes.dungeon_id', '=', 'dungeons.id')
             ->join('mapping_versions', 'mapping_versions.id', 'dungeon_routes.mapping_version_id')
             ->when($this->season === null, function (Builder $builder) {
-                $this->gameVersionRepository->whereMappingVersionIsUsable($this->gameVersion, $builder);
+                $this->gameVersionRepository->whereMappingVersionIsUsable($this->getGameVersion(), $builder);
             })
             ->when($this->season !== null, function (Builder $builder) {
                 $builder->join('season_dungeons', 'season_dungeons.dungeon_id', '=', 'dungeons.id')
-                    ->where('season_dungeons.season_id', $this->season->id);
+                    ->where('season_dungeons.season_id', $this->season?->id);
             })
 //            ->where('dungeon_routes.published_state_id', PublishedState::ALL[PublishedState::WORLD])
             ->whereNull('dungeon_routes.expires_at')
@@ -55,11 +55,11 @@ class DevDiscoverService extends BaseDiscoverService
             ->join('dungeons', 'dungeon_routes.dungeon_id', '=', 'dungeons.id')
             ->join('mapping_versions', 'mapping_versions.id', 'dungeon_routes.mapping_version_id')
             ->when($this->season === null, function (Builder $builder) {
-                $this->gameVersionRepository->whereMappingVersionIsUsable($this->gameVersion, $builder);
+                $this->gameVersionRepository->whereMappingVersionIsUsable($this->getGameVersion(), $builder);
             })
             ->when($this->season !== null, function (Builder $builder) {
                 $builder->join('season_dungeons', 'season_dungeons.dungeon_id', '=', 'dungeons.id')
-                    ->where('season_dungeons.season_id', $this->season->id);
+                    ->where('season_dungeons.season_id', $this->season?->id);
             })
 //            ->where('dungeon_routes.published_state_id', PublishedState::ALL[PublishedState::WORLD])
             ->whereNull('dungeon_routes.expires_at')

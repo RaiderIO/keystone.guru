@@ -73,7 +73,7 @@ final class FloorControllerDisplayOrderTest extends PublicTestCase
             // Assert
             $response->assertOk();
             $response->assertSessionHasNoErrors();
-            $this->assertSame(7, $floor->fresh()->display_order);
+            $this->assertSame(7, self::freshModel($floor)->display_order);
         } finally {
             $floor?->delete();
         }
@@ -98,7 +98,7 @@ final class FloorControllerDisplayOrderTest extends PublicTestCase
             // Assert
             $response->assertOk();
             $response->assertSessionHasNoErrors();
-            $this->assertSame(0, $floor->fresh()->display_order);
+            $this->assertSame(0, self::freshModel($floor)->display_order);
         } finally {
             $floor?->delete();
         }
@@ -122,7 +122,7 @@ final class FloorControllerDisplayOrderTest extends PublicTestCase
 
             // Assert
             $response->assertSessionHasErrors('display_order');
-            $this->assertSame(7, $floor->fresh()->display_order);
+            $this->assertSame(7, self::freshModel($floor)->display_order);
         } finally {
             $floor?->delete();
         }

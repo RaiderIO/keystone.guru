@@ -70,7 +70,7 @@ final class TeamControllerTest extends PublicTestCase
 
         // Assert
         $response->assertSessionHasErrors(['description']);
-        $this->assertSame('', $this->team->fresh()->description);
+        $this->assertSame('', self::freshModel($this->team)->description);
     }
 
     #[Test]
@@ -98,6 +98,7 @@ final class TeamControllerTest extends PublicTestCase
             // Assert
             $response->assertForbidden();
             $team = $this->team->fresh();
+            self::assertNotNull($team);
             $this->assertSame('', $team->description);
             $this->assertSame($inviteCode, $team->invite_code);
         } finally {
@@ -129,7 +130,7 @@ final class TeamControllerTest extends PublicTestCase
 
             // Assert
             $response->assertOk();
-            $this->assertSame('Changed by a moderator', $this->team->fresh()->description);
+            $this->assertSame('Changed by a moderator', self::freshModel($this->team)->description);
         } finally {
             $teamUser?->delete();
             $moderator?->delete();
@@ -153,6 +154,7 @@ final class TeamControllerTest extends PublicTestCase
         // Assert
         $response->assertOk();
         $team = $this->team->fresh();
+        self::assertNotNull($team);
         $this->assertSame('New description', $team->description);
         $this->assertSame($inviteCode, $team->invite_code);
         $this->assertSame($iconFileId, $team->icon_file_id);

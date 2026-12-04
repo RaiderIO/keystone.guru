@@ -48,7 +48,9 @@ final class NpcCompendiumControllerActivityTest extends PublicTestCase
         // redirects away from anything else. Taking the highest season id instead breaks as soon as an
         // upcoming season is seeded ahead of its start date, which is exactly what happens every time a
         // new season's mapping is prepared in advance.
-        $this->dungeon = app(SeasonServiceInterface::class)->getCurrentSeason()->dungeons()->first();
+        $currentSeason = app(SeasonServiceInterface::class)->getCurrentSeason();
+        $this->assertNotNull($currentSeason);
+        $this->dungeon = $currentSeason->dungeons()->firstOrFail();
     }
 
     #[Test]
@@ -62,7 +64,7 @@ final class NpcCompendiumControllerActivityTest extends PublicTestCase
 
         try {
             // Act
-            $response = $this->actingAs($user->fresh())->get(route('compendium.activity.index'));
+            $response = $this->actingAs(self::freshModel($user))->get(route('compendium.activity.index'));
 
             // Assert
             $response->assertRedirect(route('compendium.activity', ['dungeon' => $this->dungeon]));
@@ -84,7 +86,7 @@ final class NpcCompendiumControllerActivityTest extends PublicTestCase
 
         try {
             // Act
-            $response = $this->actingAs($user->fresh())->get(route('compendium.activity', $dungeonOutsideSeason));
+            $response = $this->actingAs(self::freshModel($user))->get(route('compendium.activity', $dungeonOutsideSeason));
 
             // Assert
             $response->assertRedirect(route('compendium.activity', ['dungeon' => $this->dungeon]));
@@ -117,7 +119,7 @@ final class NpcCompendiumControllerActivityTest extends PublicTestCase
 
         try {
             // Act
-            $response = $this->actingAs($user->fresh())->get(route('compendium.activity', $this->dungeon));
+            $response = $this->actingAs(self::freshModel($user))->get(route('compendium.activity', $this->dungeon));
 
             // Assert
             $response->assertOk();
@@ -141,7 +143,7 @@ final class NpcCompendiumControllerActivityTest extends PublicTestCase
 
         try {
             // Act
-            $response = $this->actingAs($user->fresh())->get(route('compendium.activity.day', [
+            $response = $this->actingAs(self::freshModel($user))->get(route('compendium.activity.day', [
                 'dungeon' => $this->dungeon,
                 'date'    => '2025-01-15',
             ]));

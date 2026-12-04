@@ -79,7 +79,7 @@ final class LiveSessionBufferProcessingServiceEnemyResolutionTest extends Public
             $creatorEnemies   = $this->toEnemyKeys($creatorKillZones->flatMap(static fn(KillZone $killZone) => $killZone->enemies));
 
             foreach ([1, self::CHUNK_COUNT] as $chunkCount) {
-                $liveSessions[$chunkCount] = $this->createLiveSessionWithKillZone($dungeon->getCurrentMappingVersion(null, null), $creatorKillZones->first()->enemies);
+                $liveSessions[$chunkCount] = $this->createLiveSessionWithKillZone($dungeon->getCurrentMappingVersionOrFail(), $creatorKillZones->firstOrFail()->enemies);
             }
 
             // Act
@@ -387,7 +387,7 @@ final class LiveSessionBufferProcessingServiceEnemyResolutionTest extends Public
         Event::fake([LiveSessionStateChangedEvent::class]);
 
         $dungeon        = Dungeon::query()->where('key', DungeonKey::TEMPLE_OF_SETHRALISS->value)->firstOrFail();
-        $mappingVersion = $dungeon->getCurrentMappingVersion(null, null)->load('dungeon');
+        $mappingVersion = $dungeon->getCurrentMappingVersionOrFail()->load('dungeon');
         $spy            = $this->createOverpullDetectionSpy();
         $liveSession    = null;
         $galvazztGuid   = sprintf('Creature-0-2085-%d-1001-%d-000008A185', $dungeon->map_id, NpcId::GALVAZZT_RESTORED->value);
@@ -487,7 +487,7 @@ final class LiveSessionBufferProcessingServiceEnemyResolutionTest extends Public
     private function findTwoEnemiesAloneInTheirGroup(): array
     {
         $dungeon        = Dungeon::query()->where('key', DungeonKey::PIT_OF_SARON->value)->firstOrFail();
-        $mappingVersion = $dungeon->getCurrentMappingVersion(null, null)->load('dungeon');
+        $mappingVersion = $dungeon->getCurrentMappingVersionOrFail()->load('dungeon');
         $validNpcIds    = app(NpcRepositoryInterface::class)->getInUseNpcIds($mappingVersion);
 
         $pair = Enemy::query()
@@ -497,13 +497,15 @@ final class LiveSessionBufferProcessingServiceEnemyResolutionTest extends Public
             ->whereNull('teeming')
             ->whereNull('seasonal_type')
             ->get()
-            ->filter(static fn(Enemy $enemy): bool => $validNpcIds->contains($enemy->npc_id) && !$enemy->npc->isBoss())
-            ->groupBy(static fn(Enemy $enemy): string => sprintf('%d-%d', $enemy->enemyPack->group, $enemy->npc_id))
+            ->filter(static fn(Enemy $enemy): bool => $enemy->npc_id !== null && $validNpcIds->contains($enemy->npc_id) && $enemy->npc?->isBoss() === false)
+            ->groupBy(static fn(Enemy $enemy): string => sprintf('%d-%d', $enemy->enemyPack?->group, $enemy->npc_id))
             ->first(static fn(Collection $enemies): bool => $enemies->count() === 2 && $enemies->pluck('floor_id')->unique()->count() === 1);
 
         $this->assertNotNull($pair, 'Pit of Saron must have a pack group holding exactly two enemies of one npc');
 
-        return [$mappingVersion, $pair->first(), $pair->last()];
+        [$firstEnemy, $secondEnemy] = $pair->values()->all();
+
+        return [$mappingVersion, $firstEnemy, $secondEnemy];
     }
 
     /**
@@ -573,6 +575,7 @@ final class LiveSessionBufferProcessingServiceEnemyResolutionTest extends Public
     {
         $checkpoint = LiveSessionCombatLogBuffer::query()->where('live_session_id', $liveSession->id)->firstOrFail();
 
+        $this->assertNotNull($checkpoint->buffer);
         $buffer = gzdecode($checkpoint->buffer);
         $this->assertIsString($buffer);
 
@@ -661,6 +664,9 @@ final class LiveSessionBufferProcessingServiceEnemyResolutionTest extends Public
             new LatLng($location->lat, $location->lng, $location->floor),
         );
 
+        $this->assertNotNull($npcEnemy->npc_id);
+        $this->assertNotNull($location->floor->ui_map_id);
+
         return $this->logLine($time, $this->spellDamageEvent(
             $this->creatureGuid($npcEnemy, $spawnUid),
             $npcEnemy->npc_id,
@@ -671,6 +677,8 @@ final class LiveSessionBufferProcessingServiceEnemyResolutionTest extends Public
 
     private function diedLine(string $time, Enemy $npcEnemy, string $spawnUid): string
     {
+        $this->assertNotNull($npcEnemy->npc_id);
+
         return $this->logLine($time, $this->unitDiedEvent($this->creatureGuid($npcEnemy, $spawnUid), $npcEnemy->npc_id));
     }
 

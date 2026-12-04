@@ -80,6 +80,7 @@ final class ResultEventDungeonRouteServiceTempleOfSethralissTest extends ResultE
 
         // Assert
         $lastKillZone = $this->getKillZones($dungeonRoute)->last();
+        $this->assertNotNull($lastKillZone);
 
         $this->assertEquals(
             [NpcId::AVATAR_OF_SETHRALISS->value],
@@ -105,6 +106,7 @@ final class ResultEventDungeonRouteServiceTempleOfSethralissTest extends ResultE
 
         // Assert
         $lastKillZone = $this->getKillZones($dungeonRoute)->last();
+        $this->assertNotNull($lastKillZone);
 
         $this->assertEquals(
             [NpcId::AVATAR_OF_SETHRALISS->value],

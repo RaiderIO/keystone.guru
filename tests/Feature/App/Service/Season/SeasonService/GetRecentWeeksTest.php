@@ -50,10 +50,11 @@ final class GetRecentWeeksTest extends PublicTestCase
             [$expectedCurrentPeriod - 2, $expectedCurrentPeriod - 1, $expectedCurrentPeriod],
             $result->map(static fn(SeasonWeek $seasonWeek) => $seasonWeek->period)->values()->all(),
         );
+        $this->assertNotNull($result->last());
         $this->assertSame($expectedCurrentWeekStart, $result->last()->start->toDateTimeString());
         $this->assertSame(
             Carbon::parse($expectedCurrentWeekStart, 'UTC')->subWeeks(2)->toDateTimeString(),
-            $result->first()->start->toDateTimeString(),
+            $result->firstOrFail()->start->toDateTimeString(),
         );
     }
 

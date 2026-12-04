@@ -143,7 +143,7 @@ class CombatLogRouteDungeonRouteService implements CombatLogRouteDungeonRouteSer
         // failure anywhere below leaves it exactly as it was and the regeneration can simply be retried (#4194).
         // findCombatLogRouteByPublicKey() only matches routes that have a run. Whether the caller may regenerate the
         // route is not checked here: the API authorizes it (DungeonRoutePolicy::regenerateFromCombatLog()) first.
-        $existingDungeonRoute = $this->dungeonRouteRepository->findCombatLogRouteByPublicKey($combatLogRoute->settings->publicKey);
+        $existingDungeonRoute = $this->dungeonRouteRepository->findCombatLogRouteByPublicKey($combatLogRoute->getSettings()->publicKey);
 
         if ($existingDungeonRoute !== null) {
             // Only one draft may exist per route (dungeon_routes_upgrade_of_unique), and a regeneration takes over
@@ -189,21 +189,21 @@ class CombatLogRouteDungeonRouteService implements CombatLogRouteDungeonRouteSer
             $dungeonRoute = $builder->build();
 
             if ($existingDungeonRoute === null) {
-                $this->combatLogRouteEnemyRecordingsBuilder->buildAndSave($dungeonRoute->mappingVersion, $combatLogRoute, $dungeonRoute);
+                $this->combatLogRouteEnemyRecordingsBuilder->buildAndSave($dungeonRoute->getMappingVersionOrFail(), $combatLogRoute, $dungeonRoute);
             } else {
                 // Worked out against the mapping version this generation was built on, and before apply() touches
                 // the original. A regeneration's recordings belong to the original, which keeps its id through apply().
                 $enemyRecordings = $this->combatLogRouteEnemyRecordingsBuilder->build(
-                    $dungeonRoute->mappingVersion,
+                    $dungeonRoute->getMappingVersionOrFail(),
                     $combatLogRoute,
                     $dungeonRoute,
                     $existingDungeonRoute->id,
                 );
             }
 
-            if ($combatLogRoute->settings->debugIcons) {
+            if ($combatLogRoute->getSettings()->debugIcons) {
                 $this->generateMapIcons(
-                    $dungeonRoute->mappingVersion,
+                    $dungeonRoute->getMappingVersionOrFail(),
                     $combatLogRoute,
                     $dungeonRoute,
                 );
@@ -413,8 +413,8 @@ class CombatLogRouteDungeonRouteService implements CombatLogRouteDungeonRouteSer
                     true,
                     $milliseconds,
                     $milliseconds,
-                    $dungeonRoute->mappingVersion->timer_max_seconds === 0 ?
-                        1 : $milliseconds / ($dungeonRoute->mappingVersion->timer_max_seconds * 1000),
+                    $dungeonRoute->getMappingVersionOrFail()->timer_max_seconds === 0 ?
+                        1 : $milliseconds / ($dungeonRoute->getMappingVersionOrFail()->timer_max_seconds * 1000),
                     $dungeonRoute->dungeon->challenge_mode_id,
                     random_int(2, 20),
                     0,
@@ -431,12 +431,12 @@ class CombatLogRouteDungeonRouteService implements CombatLogRouteDungeonRouteSer
                 /** @var ChallengeModeStartSpecialEvent $challengeModeStartEvent */
                 $challengeModeStartEvent = $resultEvents->filter(static fn(
                     BaseResultEvent $resultEvent,
-                ) => $resultEvent instanceof ChallengeModeStartResultEvent)->first()->getChallengeModeStartEvent();
+                ) => $resultEvent instanceof ChallengeModeStartResultEvent)->firstOrFail()->getChallengeModeStartEvent();
 
                 /** @var ChallengeModeEndSpecialEvent $challengeModeEndEvent */
                 $challengeModeEndEvent = $resultEvents->filter(static fn(
                     BaseResultEvent $resultEvent,
-                ) => $resultEvent instanceof ChallengeModeEndResultEvent)->first()->getChallengeModeEndEvent();
+                ) => $resultEvent instanceof ChallengeModeEndResultEvent)->firstOrFail()->getChallengeModeEndEvent();
 
                 $playerDeathEvents = $resultEvents->filter(static fn(
                     BaseResultEvent $resultEvent,
@@ -447,8 +447,8 @@ class CombatLogRouteDungeonRouteService implements CombatLogRouteDungeonRouteSer
 
                 // A combat log does not carry the dungeon's par time, but the mapping does - and without it parTimeMs
                 // would claim every run finished exactly on the timer.
-                $parTimeMs = $dungeonRoute->mappingVersion->timer_max_seconds === 0 ?
-                    $challengeModeEndEvent->getTotalTimeMS() : $dungeonRoute->mappingVersion->timer_max_seconds * 1000;
+                $parTimeMs = $dungeonRoute->getMappingVersionOrFail()->timer_max_seconds === 0 ?
+                    $challengeModeEndEvent->getTotalTimeMS() : $dungeonRoute->getMappingVersionOrFail()->timer_max_seconds * 1000;
 
                 $challengeMode = new CombatLogRouteChallengeModeRequestDto(
                     $runStart->format(CombatLogRouteRequestDto::DATE_TIME_FORMAT),
@@ -456,8 +456,8 @@ class CombatLogRouteDungeonRouteService implements CombatLogRouteDungeonRouteSer
                     (bool)$challengeModeEndEvent->getSuccess(),
                     $challengeModeEndEvent->getTotalTimeMS(),
                     $parTimeMs,
-                    $dungeonRoute->mappingVersion->timer_max_seconds === 0 ?
-                        1 : $challengeModeEndEvent->getTotalTimeMS() / ($dungeonRoute->mappingVersion->timer_max_seconds * 1000),
+                    $dungeonRoute->getMappingVersionOrFail()->timer_max_seconds === 0 ?
+                        1 : $challengeModeEndEvent->getTotalTimeMS() / ($dungeonRoute->getMappingVersionOrFail()->timer_max_seconds * 1000),
                     $challengeModeStartEvent->getChallengeModeID(),
                     $challengeModeStartEvent->getKeystoneLevel(),
                     $playerDeathEvents->count(),
@@ -466,7 +466,7 @@ class CombatLogRouteDungeonRouteService implements CombatLogRouteDungeonRouteSer
             }
 
             // #1818 Filter out any NPC ids that are invalid
-            $validNpcIds = $this->npcRepository->getInUseNpcIds($dungeonRoute->mappingVersion);
+            $validNpcIds = $this->npcRepository->getInUseNpcIds($dungeonRoute->getMappingVersionOrFail());
 
 //            dd($validNpcIds->pluck('id')->toArray());
 
@@ -534,7 +534,7 @@ class CombatLogRouteDungeonRouteService implements CombatLogRouteDungeonRouteSer
                         new CombatLogRouteSpellRequestDto(
                             $resultEvent->getSpellId(),
                             // We use the owner guid if available (in case a pet cast this), otherwise we use the info guid (which is the owner/caster)
-                            $advancedData->getOwnerGuid()?->getGuid() ?? $advancedData->getInfoGuid()->getGuid(),
+                            $advancedData->getOwnerGuid()?->getGuid() ?? $advancedData->getInfoGuid()?->getGuid(),
                             $resultEvent->getBaseEvent()->getTimestamp()->format(CombatLogRouteRequestDto::DATE_TIME_FORMAT),
                             new CombatLogRouteCoordRequestDto(
                                 $advancedData->getPositionX(),
@@ -585,7 +585,7 @@ class CombatLogRouteDungeonRouteService implements CombatLogRouteDungeonRouteSer
 
             return new CombatLogRouteRequestDto(
                 $this->getCombatLogRouteMetadata($dungeonRoute, $runStart, $wowInstanceId),
-                new CombatLogRouteSettingsRequestDto(true, $debugIcons, $dungeonRoute->mappingVersion->version),
+                new CombatLogRouteSettingsRequestDto(true, $debugIcons, $dungeonRoute->getMappingVersionOrFail()->version),
                 $challengeMode,
                 new CombatLogRouteRosterRequestDto(
                     $mostRecentCombatantInfo->count(),
@@ -674,15 +674,15 @@ class CombatLogRouteDungeonRouteService implements CombatLogRouteDungeonRouteSer
         $challengeModeRun = ChallengeModeRun::create([
             'dungeon_id'       => $dungeonRoute->dungeon_id,
             'dungeon_route_id' => $dungeonRoute->id,
-            'level'            => $combatLogRoute->challengeMode->level,
-            'success'          => $combatLogRoute->challengeMode->success ?? false,
-            'total_time_ms'    => $combatLogRoute->challengeMode->durationMs,
+            'level'            => $combatLogRoute->getChallengeMode()->level,
+            'success'          => $combatLogRoute->getChallengeMode()->success ?? false,
+            'total_time_ms'    => $combatLogRoute->getChallengeMode()->durationMs,
             'created_at'       => $now,
         ]);
 
         ChallengeModeRunData::create([
             'challenge_mode_run_id' => $challengeModeRun->id,
-            'run_id'                => $combatLogRoute->metadata->runId,
+            'run_id'                => $combatLogRoute->getMetadata()->runId,
             'correlation_id'        => correlationId(),
             'post_body'             => json_encode($combatLogRoute),
         ]);
@@ -691,7 +691,7 @@ class CombatLogRouteDungeonRouteService implements CombatLogRouteDungeonRouteSer
     private function generateMapIcons(
         MappingVersion           $mappingVersion,
         CombatLogRouteRequestDto $combatLogRoute,
-        ?DungeonRoute            $dungeonRoute = null,
+        DungeonRoute             $dungeonRoute,
     ): void {
         $now                 = now();
         $mapIconAttributes   = [];
@@ -699,13 +699,13 @@ class CombatLogRouteDungeonRouteService implements CombatLogRouteDungeonRouteSer
         $brushlineAttributes = [];
 
         /** @var \Illuminate\Database\Eloquent\Collection<int, Npc> $npcs */
-        $npcs = $this->npcRepository->getInUseNpcs($dungeonRoute->mappingVersion)->keyBy('id');
+        $npcs = $this->npcRepository->getInUseNpcs($dungeonRoute->getMappingVersionOrFail())->keyBy('id');
         /** @var Collection<int, int> $validNpcIds */
-        $validNpcIds = $this->npcRepository->getInUseNpcIds($dungeonRoute->mappingVersion);
+        $validNpcIds = $this->npcRepository->getInUseNpcIds($dungeonRoute->getMappingVersionOrFail());
         /** @var Floor|null $previousFloor */
         $previousFloor = $dungeonRoute->dungeon->floors()->firstWhere('default', 1);
         $latLngs       = [];
-        foreach ($combatLogRoute->npcs as $combatLogRouteNpc) {
+        foreach ($combatLogRoute->getNpcs() as $combatLogRouteNpc) {
             $currentFloor = $combatLogRouteNpc->getResolvedEnemy()?->floor ?? $previousFloor; // @phpstan-ignore nullsafe.neverNull
 
             if ($currentFloor === null) {
@@ -719,8 +719,8 @@ class CombatLogRouteDungeonRouteService implements CombatLogRouteDungeonRouteSer
             try {
                 $latLng = $this->coordinatesService->calculateMapLocationForIngameLocation(
                     new IngameXY(
-                        $combatLogRouteNpc->coord->x,
-                        $combatLogRouteNpc->coord->y,
+                        $combatLogRouteNpc->getCoord()->getX(),
+                        $combatLogRouteNpc->getCoord()->getY(),
                         $currentFloor,
                     ),
                 );
@@ -742,7 +742,7 @@ class CombatLogRouteDungeonRouteService implements CombatLogRouteDungeonRouteSer
                 'floor_id'           => $currentFloor->id,
                 'dungeon_route_id'   => $dungeonRoute->id,
                 'team_id'            => null,
-                'map_icon_type_id'   => MapIconType::ALL[$hasResolvedEnemy && $validNpcIds->search($combatLogRouteNpc->npcId) !== false ?
+                'map_icon_type_id'   => MapIconType::ALL[$hasResolvedEnemy && $validNpcIds->search($combatLogRouteNpc->getNpcId()) !== false ?
                     MapIconType::MAP_ICON_TYPE_DOT_YELLOW :
                     MapIconType::MAP_ICON_TYPE_NEONBUTTON_RED],
                 'comment'           => $comment,
@@ -751,7 +751,7 @@ class CombatLogRouteDungeonRouteService implements CombatLogRouteDungeonRouteSer
 
             if ($hasResolvedEnemy) {
                 $brushlineAttributes[] = [
-                    'dungeon_route_id' => $dungeonRoute?->id ?? null, // @phpstan-ignore nullsafe.neverNull
+                    'dungeon_route_id' => $dungeonRoute->id,
                     'floor_id'         => $currentFloor->id,
                     'polyline_id'      => -1,
                     'created_at'       => $now,
@@ -801,7 +801,7 @@ class CombatLogRouteDungeonRouteService implements CombatLogRouteDungeonRouteSer
 
         $polyLineIndex = 0;
         foreach ($dungeonRoute->brushlines as $brushline) {
-            $brushline->update(['polyline_id' => $polyLines->get($polyLineIndex)->id]);
+            $brushline->update(['polyline_id' => $polyLines->get($polyLineIndex)?->id]);
 
             $polyLineIndex++;
         }

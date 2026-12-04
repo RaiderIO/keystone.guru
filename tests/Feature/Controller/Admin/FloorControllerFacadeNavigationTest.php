@@ -72,7 +72,7 @@ final class FloorControllerFacadeNavigationTest extends PublicTestCase
 
             // Assert
             $response->assertOk();
-            $this->assertSame(1, $floor->fresh()->facade_navigation);
+            $this->assertSame(1, self::freshModel($floor)->facade_navigation);
         } finally {
             $floor?->delete();
         }
@@ -96,7 +96,7 @@ final class FloorControllerFacadeNavigationTest extends PublicTestCase
 
             // Assert
             $response->assertOk();
-            $this->assertSame(0, $floor->fresh()->facade_navigation);
+            $this->assertSame(0, self::freshModel($floor)->facade_navigation);
         } finally {
             $floor?->delete();
         }

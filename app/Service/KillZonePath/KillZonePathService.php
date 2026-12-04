@@ -416,7 +416,7 @@ class KillZonePathService implements KillZonePathServiceInterface
             foreach ($segment as $latLng) {
                 if ($useFacade) {
                     $latLng = $this->coordinatesService->convertMapLocationToFacadeMapLocation(
-                        $dungeonRoute->mappingVersion,
+                        $dungeonRoute->getMappingVersionOrFail(),
                         $latLng,
                     );
                 }

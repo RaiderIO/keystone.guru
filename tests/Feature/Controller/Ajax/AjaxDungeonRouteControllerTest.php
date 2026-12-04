@@ -388,7 +388,7 @@ final class AjaxDungeonRouteControllerTest extends AjaxPublicTestCase
     {
         // Arrange
         $dungeonRoute          = $this->createDungeonRouteForActiveDungeon();
-        $currentMappingVersion = $dungeonRoute->dungeon->getCurrentMappingVersion(null, null);
+        $currentMappingVersion = self::currentMappingVersion($dungeonRoute->dungeon);
 
         $newerMappingVersion = MappingVersion::create([
             'game_version_id'                 => $currentMappingVersion->game_version_id,
@@ -422,7 +422,7 @@ final class AjaxDungeonRouteControllerTest extends AjaxPublicTestCase
     {
         // Arrange
         $dungeonRoute          = $this->createDungeonRouteForActiveDungeon();
-        $currentMappingVersion = $dungeonRoute->dungeon->getCurrentMappingVersion(null, null);
+        $currentMappingVersion = self::currentMappingVersion($dungeonRoute->dungeon);
 
         // Some dungeons have mapping versions for multiple game versions (e.g. retail and classic);
         // a higher id for a DIFFERENT game version must not be treated as "newer" for this route,
@@ -462,7 +462,7 @@ final class AjaxDungeonRouteControllerTest extends AjaxPublicTestCase
     {
         // Arrange
         $dungeonRoute          = $this->createDungeonRouteForActiveDungeon();
-        $currentMappingVersion = $dungeonRoute->dungeon->getCurrentMappingVersion(null, null);
+        $currentMappingVersion = self::currentMappingVersion($dungeonRoute->dungeon);
 
         try {
             // Act + Assert

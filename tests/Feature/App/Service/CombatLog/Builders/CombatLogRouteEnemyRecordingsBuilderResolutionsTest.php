@@ -50,7 +50,7 @@ final class CombatLogRouteEnemyRecordingsBuilderResolutionsTest extends PublicTe
             $resolutions = CombatLogRouteEnemyResolution::query()->where('dungeon_route_id', $dungeonRoute->id)->get();
             $this->assertCount(1, $resolutions);
 
-            $resolution = $resolutions->first();
+            $resolution = $resolutions->firstOrFail();
             $this->assertSame($enemy->id, $resolution->enemy_id);
             $this->assertSame($enemy->npc_id, $resolution->npc_id);
             $this->assertSame($enemy->floor_id, $resolution->floor_id);
@@ -306,7 +306,8 @@ final class CombatLogRouteEnemyRecordingsBuilderResolutionsTest extends PublicTe
 
             $builder = app(CombatLogRouteEnemyRecordingsBuilder::class);
 
-            $secondDistance  = self::FAR_DISTANCE + 25;
+            $secondDistance = self::FAR_DISTANCE + 25;
+            $this->assertNotNull($dungeonRoute->mappingVersion);
             $enemyRecordings = $builder->build(
                 $dungeonRoute->mappingVersion,
                 $this->createCombatLogRoute($enemy, $secondDistance),
@@ -320,7 +321,7 @@ final class CombatLogRouteEnemyRecordingsBuilderResolutionsTest extends PublicTe
             // Assert
             $resolutions = CombatLogRouteEnemyResolution::query()->where('dungeon_route_id', $dungeonRoute->id)->get();
             $this->assertCount(1, $resolutions);
-            $this->assertEqualsWithDelta($secondDistance, $resolutions->first()->distance, 0.001);
+            $this->assertEqualsWithDelta($secondDistance, $resolutions->firstOrFail()->distance, 0.001);
         } finally {
             $this->cleanUp($dungeonRoute);
         }
@@ -454,6 +455,7 @@ final class CombatLogRouteEnemyRecordingsBuilderResolutionsTest extends PublicTe
 
     private function saveEnemyRecordings(DungeonRoute $dungeonRoute, CombatLogRouteRequestDto $combatLogRoute): void
     {
+        $this->assertNotNull($dungeonRoute->mappingVersion);
         app(CombatLogRouteEnemyRecordingsBuilder::class)
             ->buildAndSave($dungeonRoute->mappingVersion, $combatLogRoute, $dungeonRoute);
     }

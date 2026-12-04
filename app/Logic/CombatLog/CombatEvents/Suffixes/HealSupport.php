@@ -8,7 +8,7 @@ use Override;
 
 class HealSupport extends Heal
 {
-    private Guid $supportGuid;
+    private ?Guid $supportGuid = null;
 
     public function getSupportGuid(): ?Guid
     {

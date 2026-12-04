@@ -44,11 +44,11 @@ class DungeonRouteSummaryResource extends JsonResource
     {
         return [
             'dungeonId'           => $this->dungeon_id,
-            'mappingVersion'      => $this->mappingVersion->version,
+            'mappingVersion'      => $this->getMappingVersionOrFail()->version,
             'publicKey'           => $this->public_key,
             'title'               => $this->title,
             'enemyForces'         => $this->enemy_forces,
-            'enemyForcesRequired' => $this->mappingVersion->enemy_forces_required,
+            'enemyForcesRequired' => $this->getMappingVersionOrFail()->enemy_forces_required,
             'expiresAt'           => $this->expires_at,
             'pullCount'           => $this->killZones->count(),
             'author'              => new UserResource($this->author),

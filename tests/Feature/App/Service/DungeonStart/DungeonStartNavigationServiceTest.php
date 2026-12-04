@@ -191,6 +191,7 @@ final class DungeonStartNavigationServiceTest extends PublicTestCase
 
         // Assert
         $this->assertSame([$navigableStart->id], $navigations->keys()->all());
+        $this->assertNotNull($navigations->get($navigableStart->id));
         $this->assertSame($target->id, $navigations->get($navigableStart->id)->dungeon->id);
         $this->assertFalse($navigations->has($inactiveTargetStart->id));
         $this->assertFalse($navigations->has($untargetedStart->id));
@@ -213,7 +214,9 @@ final class DungeonStartNavigationServiceTest extends PublicTestCase
 
         // Assert
         $this->assertSame([$dungeonStart->id], $navigations->keys()->all());
+        $this->assertNotNull($navigations->get($dungeonStart->id));
         $this->assertTrue($navigations->get($dungeonStart->id)->isBackLink);
+        $this->assertNotNull($navigations->get($dungeonStart->id));
         $this->assertSame($continent->id, $navigations->get($dungeonStart->id)->dungeon->id);
     }
 

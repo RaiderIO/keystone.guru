@@ -22,7 +22,7 @@ final class DungeonMappingVersionsTest extends PublicTestCase
     public function getCurrentMappingVersionForGameVersion_givenLoadedMappingVersions_returnsTheNewestWithoutAQuery(): void
     {
         // Arrange
-        $gameVersion   = GameVersion::firstWhere('key', GameVersion::GAME_VERSION_RETAIL);
+        $gameVersion   = GameVersion::query()->where('key', GameVersion::GAME_VERSION_RETAIL)->firstOrFail();
         $dungeon       = $this->findDungeonWithMultipleMappingVersionsFor($gameVersion);
         $expected      = $this->newestMappingVersion($dungeon, $gameVersion);
         $loadedDungeon = Dungeon::findOrFail($dungeon->id)->loadMappingVersions();
@@ -34,17 +34,18 @@ final class DungeonMappingVersionsTest extends PublicTestCase
 
         // Act
         $mappingVersion = $loadedDungeon->getCurrentMappingVersionForGameVersion($gameVersion);
+        $this->assertNotNull($mappingVersion);
 
         // Assert
         $this->assertSame(0, $queries);
-        $this->assertSame($expected->id, $mappingVersion?->id);
+        $this->assertSame($expected->id, $mappingVersion->id);
     }
 
     #[Test]
     public function getCurrentMappingVersionForGameVersion_givenUnloadedMappingVersions_loadsTheRelationAndReturnsTheNewest(): void
     {
         // Arrange
-        $gameVersion  = GameVersion::firstWhere('key', GameVersion::GAME_VERSION_RETAIL);
+        $gameVersion  = GameVersion::query()->where('key', GameVersion::GAME_VERSION_RETAIL)->firstOrFail();
         $dungeon      = $this->findDungeonWithMultipleMappingVersionsFor($gameVersion);
         $expected     = $this->newestMappingVersion($dungeon, $gameVersion);
         $freshDungeon = Dungeon::findOrFail($dungeon->id);
@@ -52,17 +53,18 @@ final class DungeonMappingVersionsTest extends PublicTestCase
 
         // Act
         $mappingVersion = $freshDungeon->getCurrentMappingVersionForGameVersion($gameVersion);
+        $this->assertNotNull($mappingVersion);
 
         // Assert
         $this->assertTrue($freshDungeon->relationLoaded('mappingVersions'));
-        $this->assertSame($expected->id, $mappingVersion?->id);
+        $this->assertSame($expected->id, $mappingVersion->id);
     }
 
     #[Test]
     public function getCurrentMappingVersionForGameVersion_givenMultipleMappingVersions_returnsAModelThatMayLazyLoad(): void
     {
         // Arrange
-        $gameVersion  = GameVersion::firstWhere('key', GameVersion::GAME_VERSION_RETAIL);
+        $gameVersion  = GameVersion::query()->where('key', GameVersion::GAME_VERSION_RETAIL)->firstOrFail();
         $dungeon      = $this->findDungeonWithMultipleMappingVersionsFor($gameVersion);
         $freshDungeon = Dungeon::findOrFail($dungeon->id);
 
@@ -77,11 +79,12 @@ final class DungeonMappingVersionsTest extends PublicTestCase
     public function getCurrentMappingVersionForGameVersion_givenRepeatedCalls_runsNoFurtherQueries(): void
     {
         // Arrange
-        $retail       = GameVersion::firstWhere('key', GameVersion::GAME_VERSION_RETAIL);
-        $classicEra   = GameVersion::firstWhere('key', GameVersion::GAME_VERSION_CLASSIC_ERA);
+        $retail       = GameVersion::query()->where('key', GameVersion::GAME_VERSION_RETAIL)->firstOrFail();
+        $classicEra   = GameVersion::query()->where('key', GameVersion::GAME_VERSION_CLASSIC_ERA)->firstOrFail();
         [$dungeon]    = $this->findDungeon(gameVersion: $retail);
         $freshDungeon = Dungeon::findOrFail($dungeon->id);
         $expected     = $freshDungeon->getCurrentMappingVersionForGameVersion($retail);
+        $this->assertNotNull($expected);
 
         $queries = 0;
         DB::listen(static function () use (&$queries): void {
@@ -91,17 +94,18 @@ final class DungeonMappingVersionsTest extends PublicTestCase
         // Act
         $freshDungeon->getCurrentMappingVersionForGameVersion($classicEra);
         $mappingVersion = $freshDungeon->getCurrentMappingVersionForGameVersion($retail);
+        $this->assertNotNull($mappingVersion);
 
         // Assert
         $this->assertSame(0, $queries);
-        $this->assertSame($expected?->id, $mappingVersion?->id);
+        $this->assertSame($expected->id, $mappingVersion->id);
     }
 
     #[Test]
     public function getCurrentMappingVersionForGameVersion_givenNoMappingVersionForGameVersion_returnsNull(): void
     {
         // Arrange
-        $gameVersion = GameVersion::firstWhere('key', GameVersion::GAME_VERSION_RETAIL);
+        $gameVersion = GameVersion::query()->where('key', GameVersion::GAME_VERSION_RETAIL)->firstOrFail();
         [$dungeon]   = $this->findDungeon(
             constraint: static fn(Builder $query) => $query->whereDoesntHave(
                 'mappingVersions',
@@ -143,7 +147,7 @@ final class DungeonMappingVersionsTest extends PublicTestCase
     public function reloadMappingVersions_givenMappingVersionWrittenAfterLoading_returnsIt(): void
     {
         // Arrange
-        $gameVersion   = GameVersion::firstWhere('key', GameVersion::GAME_VERSION_RETAIL);
+        $gameVersion   = GameVersion::query()->where('key', GameVersion::GAME_VERSION_RETAIL)->firstOrFail();
         [$dungeon]     = $this->findDungeon(gameVersion: $gameVersion);
         $loadedDungeon = Dungeon::findOrFail($dungeon->id)->loadMappingVersions();
         $current       = $loadedDungeon->getCurrentMappingVersionForGameVersion($gameVersion);
@@ -167,12 +171,14 @@ final class DungeonMappingVersionsTest extends PublicTestCase
             ]);
 
             // Act
-            $staleMappingVersion    = $loadedDungeon->getCurrentMappingVersionForGameVersion($gameVersion);
+            $staleMappingVersion = $loadedDungeon->getCurrentMappingVersionForGameVersion($gameVersion);
+            $this->assertNotNull($staleMappingVersion);
             $reloadedMappingVersion = $loadedDungeon->reloadMappingVersions()->getCurrentMappingVersionForGameVersion($gameVersion);
+            $this->assertNotNull($reloadedMappingVersion);
 
             // Assert
-            $this->assertSame($current->id, $staleMappingVersion?->id);
-            $this->assertSame($newMappingVersionId, $reloadedMappingVersion?->id);
+            $this->assertSame($current->id, $staleMappingVersion->id);
+            $this->assertSame($newMappingVersionId, $reloadedMappingVersion->id);
         } finally {
             if ($newMappingVersionId !== null) {
                 MappingVersion::query()->whereKey($newMappingVersionId)->delete();

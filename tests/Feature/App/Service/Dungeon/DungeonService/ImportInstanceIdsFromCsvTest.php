@@ -37,7 +37,7 @@ final class ImportInstanceIdsFromCsvTest extends PublicTestCase
 
             // Assert
             $this->assertTrue($result);
-            $this->assertSame(self::INSTANCE_ID_FOR_MAP_ID_ZERO, $easternKingdoms->fresh()->instance_id);
+            $this->assertSame(self::INSTANCE_ID_FOR_MAP_ID_ZERO, self::freshModel($easternKingdoms)->instance_id);
             $this->assertFalse(Dungeon::query()->where('instance_id', self::INSTANCE_ID_FOR_EMPTY_MAP_ID)->exists());
         } finally {
             Dungeon::query()

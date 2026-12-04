@@ -50,8 +50,8 @@ use Override;
  * @property Carbon $updated_at
  * @property Carbon $created_at
  *
- * @property GameVersion  $gameVersion
- * @property Dungeon|null $dungeon
+ * @property GameVersion $gameVersion
+ * @property Dungeon     $dungeon
  *
  * @property EloquentCollection<int, DungeonRoute>             $dungeonRoutes
  * @property EloquentCollection<int, DungeonFloorSwitchMarker> $dungeonFloorSwitchMarkers
@@ -394,6 +394,10 @@ class MappingVersion extends Model
 
         if ($this->facade_enabled && $useFacade) {
             $enemyPatrols = $enemyPatrols->map(function (EnemyPatrol $enemyPatrol) use ($coordinatesService) {
+                if ($enemyPatrol->polyline === null) {
+                    return $enemyPatrol;
+                }
+
                 $newFloor = $coordinatesService->convertVerticesForFacade($this, $enemyPatrol->polyline, $enemyPatrol->floor);
                 $enemyPatrol->setRelation('floor', $newFloor);
                 $enemyPatrol->floor_id = $newFloor->id;
@@ -588,7 +592,7 @@ class MappingVersion extends Model
 
         // If we create a new mapping version, we must create a complete copy of the previous mapping and re-save that to the database.
         static::created(static function (MappingVersion $newMappingVersion) {
-            if ($newMappingVersion->dungeon === null) {
+            if ($newMappingVersion->dungeon === null) { // @phpstan-ignore identical.alwaysFalse (no foreign keys: the dungeon row can be missing)
                 return;
             }
             // Scope by game_version_id - `version` is only unique per game version, so a dungeon with
@@ -669,12 +673,12 @@ class MappingVersion extends Model
                 ]);
             }
             // Change enemy packs of new enemies
-            foreach ($idMapping->get(Enemy::class) as $enemyRelationCoupling) {
+            foreach ($idMapping->get(Enemy::class) ?? [] as $enemyRelationCoupling) {
                 /** @var array{oldModel: Enemy, newModel: Enemy} $enemyRelationCoupling */
                 $oldEnemyPackId = $enemyRelationCoupling['oldModel']->enemy_pack_id;
 
                 // Find the new ID of the pack
-                foreach ($idMapping->get(EnemyPack::class) as $enemyPackRelationCoupling) {
+                foreach ($idMapping->get(EnemyPack::class) ?? [] as $enemyPackRelationCoupling) {
                     /** @var array{oldModel: EnemyPack, newModel: EnemyPack} $enemyPackRelationCoupling */
                     if ($enemyPackRelationCoupling['oldModel']->id === $oldEnemyPackId) {
                         $enemyRelationCoupling['newModel']->enemy_pack_id = $enemyPackRelationCoupling['newModel']->id;
@@ -686,7 +690,7 @@ class MappingVersion extends Model
                 $oldEnemyForcesCheckpointId = $enemyRelationCoupling['oldModel']->enemy_forces_checkpoint_id;
                 if ($oldEnemyForcesCheckpointId !== null) {
                     // Find the new ID of the enemy forces checkpoint
-                    foreach ($idMapping->get(EnemyForcesCheckpoint::class) as $enemyForcesCheckpointRelationCoupling) {
+                    foreach ($idMapping->get(EnemyForcesCheckpoint::class) ?? [] as $enemyForcesCheckpointRelationCoupling) {
                         /** @var array{oldModel: EnemyForcesCheckpoint, newModel: EnemyForcesCheckpoint} $enemyForcesCheckpointRelationCoupling */
                         if ($enemyForcesCheckpointRelationCoupling['oldModel']->id === $oldEnemyForcesCheckpointId) {
                             $enemyRelationCoupling['newModel']->update([
@@ -700,7 +704,7 @@ class MappingVersion extends Model
                 $oldEnemyPatrolId = $enemyRelationCoupling['oldModel']->enemy_patrol_id;
                 if ($oldEnemyPatrolId !== null) {
                     // Find the new ID of the enemy patrol
-                    foreach ($idMapping->get(EnemyPatrol::class) as $enemyPatrolRelationCoupling) {
+                    foreach ($idMapping->get(EnemyPatrol::class) ?? [] as $enemyPatrolRelationCoupling) {
                         /** @var array{oldModel: EnemyPatrol, newModel: EnemyPatrol} $enemyPatrolRelationCoupling */
                         if ($enemyPatrolRelationCoupling['oldModel']->id === $oldEnemyPatrolId) {
                             $enemyRelationCoupling['newModel']->update([
@@ -712,7 +716,7 @@ class MappingVersion extends Model
                 }
             }
             // Change linked dungeon floor switch markers to point at their new sibling clone
-            foreach ($idMapping->get(DungeonFloorSwitchMarker::class) as $dungeonFloorSwitchMarkerRelationCoupling) {
+            foreach ($idMapping->get(DungeonFloorSwitchMarker::class) ?? [] as $dungeonFloorSwitchMarkerRelationCoupling) {
                 /** @var array{oldModel: DungeonFloorSwitchMarker, newModel: DungeonFloorSwitchMarker} $dungeonFloorSwitchMarkerRelationCoupling */
                 $oldLinkedDungeonFloorSwitchMarkerId = $dungeonFloorSwitchMarkerRelationCoupling['oldModel']->linked_dungeon_floor_switch_marker_id;
                 if ($oldLinkedDungeonFloorSwitchMarkerId === null) {
@@ -737,11 +741,11 @@ class MappingVersion extends Model
                 ]);
             }
             // Change linked dungeon transports to point at their new sibling clone
-            $newDungeonTransportIds = $idMapping->get(DungeonTransport::class)->mapWithKeys(
+            $newDungeonTransportIds = ($idMapping->get(DungeonTransport::class) ?? collect())->mapWithKeys(
                 /** @param array{oldModel: DungeonTransport, newModel: DungeonTransport} $coupling */
                 static fn(array $coupling) => [$coupling['oldModel']->id => $coupling['newModel']->id],
             );
-            foreach ($idMapping->get(DungeonTransport::class) as $dungeonTransportRelationCoupling) {
+            foreach ($idMapping->get(DungeonTransport::class) ?? [] as $dungeonTransportRelationCoupling) {
                 /** @var array{oldModel: DungeonTransport, newModel: DungeonTransport} $dungeonTransportRelationCoupling */
                 $oldLinkedDungeonTransportId = $dungeonTransportRelationCoupling['oldModel']->linked_dungeon_transport_id;
                 if ($oldLinkedDungeonTransportId === null) {
@@ -753,12 +757,12 @@ class MappingVersion extends Model
                 ]);
             }
             // Change floor unions of floor union areas
-            foreach ($idMapping->get(FloorUnionArea::class) as $floorUnionAreaRelationCoupling) {
+            foreach ($idMapping->get(FloorUnionArea::class) ?? [] as $floorUnionAreaRelationCoupling) {
                 /** @var array{oldModel: FloorUnionArea, newModel: FloorUnionArea} $floorUnionAreaRelationCoupling */
                 $oldFloorUnionId = $floorUnionAreaRelationCoupling['oldModel']->floor_union_id;
 
                 // Find the new ID of the floor union
-                foreach ($idMapping->get(FloorUnion::class) as $floorUnionRelationCoupling) {
+                foreach ($idMapping->get(FloorUnion::class) ?? [] as $floorUnionRelationCoupling) {
                     /** @var array{oldModel: FloorUnion, newModel: FloorUnion} $floorUnionRelationCoupling */
                     if ($floorUnionRelationCoupling['oldModel']->id === $oldFloorUnionId) {
                         $floorUnionAreaRelationCoupling['newModel']->update([

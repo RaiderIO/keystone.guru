@@ -85,7 +85,7 @@ abstract class McpTestCase extends PublicTestCase
     protected function createUser(string $role = Role::ROLE_USER, bool $mcpActive = true): User
     {
         $user = User::factory()->create();
-        $user->addRole(Role::firstWhere('name', $role));
+        $user->addRole(Role::query()->where('name', $role)->firstOrFail());
         $this->createdUsers[] = $user;
 
         if ($mcpActive) {
@@ -132,14 +132,14 @@ abstract class McpTestCase extends PublicTestCase
      * pack's own floor, with those enemies loaded - so a pull of the whole pack kills exactly the enemies loaded, and
      * stands on the pack's floor.
      *
-     * @return EloquentCollection<int, EnemyPack>
+     * @return list<EnemyPack>
      */
-    protected function getPacksWithEnemies(MappingVersion $mappingVersion, int $count, int $minEnemies = 1): EloquentCollection
+    protected function getPacksWithEnemies(MappingVersion $mappingVersion, int $count, int $minEnemies = 1): array
     {
         $enemyPacks = $this->queryPacksWithEnemies($mappingVersion, $count, $minEnemies);
         $this->assertCount($count, $enemyPacks, 'The picked dungeon lacks packs with enemies');
 
-        return $enemyPacks;
+        return array_values($enemyPacks->all());
     }
 
     /**

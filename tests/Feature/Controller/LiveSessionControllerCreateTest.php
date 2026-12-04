@@ -71,7 +71,7 @@ final class LiveSessionControllerCreateTest extends PublicTestCase
     private function createOwnerWithRoute(): array
     {
         $owner = User::factory()->create();
-        $owner->addRole(Role::firstWhere('name', Role::ROLE_USER));
+        $owner->addRole(Role::query()->where('name', Role::ROLE_USER)->firstOrFail());
 
         $route = DungeonRoute::factory()->create([
             'author_id'          => $owner->id,

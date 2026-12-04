@@ -46,6 +46,7 @@ final class UserControllerGrantAllBenefitsTest extends PublicTestCase
 
             $user->refresh();
             $this->assertNotNull($user->patreon_user_link_id);
+            self::assertNotNull($user->patreonUserLink);
             $this->assertSame(PatreonUserLink::PERMANENT_TOKEN, $user->patreonUserLink->refresh_token);
             $this->assertSame(count(PatreonBenefit::ALL), PatreonUserBenefit::query()
                 ->where('patreon_user_link_id', $user->patreon_user_link_id)
@@ -201,7 +202,7 @@ final class UserControllerGrantAllBenefitsTest extends PublicTestCase
     {
         // Arrange
         $user = User::factory()->create();
-        $user->addRole(Role::firstWhere('name', Role::ROLE_USER));
+        $user->addRole(Role::query()->where('name', Role::ROLE_USER)->firstOrFail());
         $this->be($user);
 
         try {

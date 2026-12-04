@@ -27,7 +27,7 @@ class AuditOrphans extends Command
                 }
 
                 foreach ($filters as $filter) {
-                    if (str_contains($relation->getKey(), $filter)) {
+                    if ($filter !== null && str_contains($relation->getKey(), $filter)) {
                         return true;
                     }
                 }

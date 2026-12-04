@@ -92,8 +92,8 @@ final class AjaxEnemyControllerStoreTest extends AjaxPublicTestCase
 
             // Assert
             $response->assertForbidden();
-            $this->assertEquals($enemy->lat, $enemy->fresh()->lat);
-            $this->assertEquals($enemy->lng, $enemy->fresh()->lng);
+            $this->assertEquals($enemy->lat, self::freshModel($enemy)->lat);
+            $this->assertEquals($enemy->lng, self::freshModel($enemy)->lng);
         } finally {
             Enemy::query()->whereKey($enemy->id)->update(['lat' => $enemy->lat, 'lng' => $enemy->lng]);
             MappingChangeLog::query()->where('id', '>', $lastMappingChangeLogId)->delete();
@@ -120,7 +120,7 @@ final class AjaxEnemyControllerStoreTest extends AjaxPublicTestCase
 
             // Assert
             $response->assertSuccessful();
-            $this->assertSame($dungeonDifficulty->value, $enemy->fresh()->dungeon_difficulty);
+            $this->assertSame($dungeonDifficulty->value, self::freshModel($enemy)->dungeon_difficulty);
         } finally {
             Enemy::query()->whereKey($enemy->id)->update(['dungeon_difficulty' => $enemy->dungeon_difficulty]);
             MappingChangeLog::query()->where('id', '>', $lastMappingChangeLogId)->delete();
@@ -159,7 +159,7 @@ final class AjaxEnemyControllerStoreTest extends AjaxPublicTestCase
             // Assert
             $response->assertUnprocessable();
             $response->assertOnlyJsonValidationErrors(['dungeon_difficulty']);
-            $this->assertSame($enemy->dungeon_difficulty, $enemy->fresh()->dungeon_difficulty);
+            $this->assertSame($enemy->dungeon_difficulty, self::freshModel($enemy)->dungeon_difficulty);
         } finally {
             Enemy::query()->whereKey($enemy->id)->update(['dungeon_difficulty' => $enemy->dungeon_difficulty]);
             MappingChangeLog::query()->where('id', '>', $lastMappingChangeLogId)->delete();

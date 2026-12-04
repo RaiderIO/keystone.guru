@@ -94,6 +94,10 @@ class CombatLogDataExtractionService implements CombatLogDataExtractionServiceIn
                 $onProcessLine($lineNr, $parsedEvent);
             }
 
+            if ($parsedEvent === null) {
+                return null;
+            }
+
             // This shouldn't be called - it throws an exception before when this happens?
             if ($combatLogEntry->getParsedTimestamp() === null) {
                 $this->log->extractDataTimestampNotSet();
@@ -234,7 +238,7 @@ class CombatLogDataExtractionService implements CombatLogDataExtractionServiceIn
 
                 $combatLogAnalyze->update([
                     'percent_completed' => 100,
-                    'result'            => json_encode($result->toArray()),
+                    'result'            => json_encode($result?->toArray()),
                     'status'            => CombatLogAnalyzeStatus::Completed,
                 ]);
             } catch (Throwable $e) {

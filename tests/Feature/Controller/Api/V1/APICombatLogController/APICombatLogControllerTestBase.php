@@ -22,6 +22,6 @@ abstract class APICombatLogControllerTestBase extends APIPublicTestCase
     {
         parent::setUp();
 
-        $this->dungeon = Dungeon::where('key', $this->getDungeonKey())->first();
+        $this->dungeon = Dungeon::where('key', $this->getDungeonKey())->firstOrFail();
     }
 }

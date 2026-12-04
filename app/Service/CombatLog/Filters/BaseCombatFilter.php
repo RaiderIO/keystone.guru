@@ -140,6 +140,12 @@ abstract class BaseCombatFilter implements CombatLogParserInterface
                         // Found, now construct the GUID and continue as if this was a normal death
                         $destGuid = $enemyEngagedEvent->getGenericData()->getDestGuid();
 
+                        if ($destGuid === null) {
+                            $this->log->parseInvalidCombatLogEvent($lineNr);
+
+                            return false;
+                        }
+
                         $this->log->parseEncounterEndBossFoundAndKilled($lineNr, $destGuid->getGuid());
                     } else {
                         $this->log->parseEncounterEndNpcNotInCombat($lineNr, $npc->id);
@@ -224,7 +230,9 @@ abstract class BaseCombatFilter implements CombatLogParserInterface
         if ($this->isPlayerCombatLogEntry($combatLogEvent)) {
             /** @var AdvancedCombatLogEvent $combatLogEvent */
             $sourceGuid = $combatLogEvent->getGenericData()->getSourceGuid();
-            $this->lastKnownPlayerPositions->put($sourceGuid->getGuid(), $combatLogEvent);
+            if ($sourceGuid !== null) {
+                $this->lastKnownPlayerPositions->put($sourceGuid->getGuid(), $combatLogEvent);
+            }
         }
 
         if ($combatLogEvent instanceof CombatLogEvent) {
@@ -232,7 +240,7 @@ abstract class BaseCombatFilter implements CombatLogParserInterface
                 $destGuid = $combatLogEvent->getGenericData()->getDestGuid();
                 if ($destGuid instanceof Creature && in_array($destGuid->getId(), self::SUMMONED_NPC_ID_WHITELIST)) {
                     $this->log->parseUnitSummonedInWhitelist($lineNr, $destGuid->getGuid());
-                } else {
+                } elseif ($destGuid !== null) {
                     // Specially handle summoned enemies
                     $this->summonedEnemies->push($destGuid->getGuid());
                     $this->log->parseUnitSummoned($lineNr, $destGuid->getGuid());

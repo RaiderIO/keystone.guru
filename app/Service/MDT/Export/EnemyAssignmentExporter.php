@@ -49,7 +49,7 @@ class EnemyAssignmentExporter
         foreach ($enemyRaidMarkers as $enemyRaidMarker) {
             $mdtNpcIndex = $this->findMdtNpcIndex($mdtEnemies, $enemyRaidMarker->npc_id, $enemyRaidMarker->mdt_id, $enemyRaidMarker->enemy?->floor_id);
 
-            if ($mdtNpcIndex === -1) {
+            if ($mdtNpcIndex === -1 || $enemyRaidMarker->mdt_id === null) {
                 $warnings->push(new ImportWarning(
                     __('services.mdt.io.export_string.category.raid_markers'),
                     sprintf(

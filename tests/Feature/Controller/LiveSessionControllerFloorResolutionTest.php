@@ -53,7 +53,7 @@ final class LiveSessionControllerFloorResolutionTest extends PublicTestCase
         // Arrange
         [$owner, $route, $liveSession] = $this->createLiveSession();
         /** @var Floor $floor */
-        $floor = Floor::where('dungeon_id', $route->dungeon_id)->defaultOrFacade($route->mappingVersion)->first();
+        $floor = Floor::where('dungeon_id', $route->dungeon_id)->defaultOrFacade($route->getMappingVersionOrFail())->firstOrFail();
 
         try {
             $this->be($owner);
@@ -141,7 +141,7 @@ final class LiveSessionControllerFloorResolutionTest extends PublicTestCase
         // Arrange
         [$owner, $route, $liveSession] = $this->createLiveSession();
         /** @var Floor $defaultFloor */
-        $defaultFloor = Floor::where('dungeon_id', $route->dungeon_id)->defaultOrFacade($route->mappingVersion)->first();
+        $defaultFloor = Floor::where('dungeon_id', $route->dungeon_id)->defaultOrFacade($route->getMappingVersionOrFail())->firstOrFail();
 
         try {
             $this->be($owner);
@@ -173,7 +173,7 @@ final class LiveSessionControllerFloorResolutionTest extends PublicTestCase
     private function createLiveSession(): array
     {
         $owner = User::factory()->create();
-        $owner->addRole(Role::firstWhere('name', Role::ROLE_USER));
+        $owner->addRole(Role::query()->where('name', Role::ROLE_USER)->firstOrFail());
 
         [$dungeon] = $this->findDungeon(facadeEnabled: false, minActiveFloors: 1, requireDefaultFloor: true);
 

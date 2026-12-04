@@ -40,9 +40,9 @@ final class DungeonTransportMappingVersionTest extends PublicTestCase
             // Assert
             $clones = $this->findSentinelTransports($newMappingVersion);
             $this->assertCount(3, $clones);
-            $cloneA      = $clones->firstWhere('lng', 10.0);
-            $cloneB      = $clones->firstWhere('lng', 20.0);
-            $cloneOneWay = $clones->firstWhere('lng', 30.0);
+            $cloneA      = $clones->firstOrFail('lng', 10.0);
+            $cloneB      = $clones->firstOrFail('lng', 20.0);
+            $cloneOneWay = $clones->firstOrFail('lng', 30.0);
 
             $this->assertNotSame($transportA->id, $cloneA->id, 'The clone must be a new row.');
             $this->assertSame($cloneB->id, $cloneA->linked_dungeon_transport_id);
@@ -74,9 +74,9 @@ final class DungeonTransportMappingVersionTest extends PublicTestCase
             // Assert
             $copies = $this->findSentinelTransports($targetMappingVersion);
             $this->assertCount(3, $copies);
-            $copyA      = $copies->firstWhere('lng', 10.0);
-            $copyB      = $copies->firstWhere('lng', 20.0);
-            $copyOneWay = $copies->firstWhere('lng', 30.0);
+            $copyA      = $copies->firstOrFail('lng', 10.0);
+            $copyB      = $copies->firstOrFail('lng', 20.0);
+            $copyOneWay = $copies->firstOrFail('lng', 30.0);
 
             $this->assertSame($copyB->id, $copyA->linked_dungeon_transport_id);
             $this->assertSame($copyA->id, $copyB->linked_dungeon_transport_id);
@@ -122,10 +122,12 @@ final class DungeonTransportMappingVersionTest extends PublicTestCase
             resolve:       static fn($dungeon, MappingVersion $mappingVersion) => self::findConvertibleFacadeLocation($coordinatesService, $mappingVersion),
         )[2];
         [$mappingVersion, $facadeFloor, $facadeLatLng, $floorLatLng] = $location;
+        $floorLatLngFloor                                            = $floorLatLng->getFloor();
+        $this->assertNotNull($floorLatLngFloor);
 
         $dungeonTransport = DungeonTransport::factory()->create([
             'mapping_version_id' => $mappingVersion->id,
-            'floor_id'           => $floorLatLng->getFloor()->id,
+            'floor_id'           => $floorLatLngFloor->id,
             'lat'                => $floorLatLng->getLat(),
             'lng'                => $floorLatLng->getLng(),
         ]);
@@ -144,7 +146,7 @@ final class DungeonTransportMappingVersionTest extends PublicTestCase
 
             /** @var DungeonTransport $onFloor */
             $onFloor = $floorTransports->firstWhere('id', $dungeonTransport->id);
-            $this->assertSame($floorLatLng->getFloor()->id, $onFloor->floor_id);
+            $this->assertSame($floorLatLngFloor->id, $onFloor->floor_id);
             $this->assertEqualsWithDelta($floorLatLng->getLat(), $onFloor->lat, 0.0001);
         } finally {
             $dungeonTransport->delete();
@@ -163,8 +165,10 @@ final class DungeonTransportMappingVersionTest extends PublicTestCase
             resolve:       static fn($dungeon, MappingVersion $mappingVersion) => self::findConvertibleFacadeLocation($coordinatesService, $mappingVersion),
         )[2];
         [$mappingVersion, $facadeFloor, $facadeLatLng, $floorLatLng] = $location;
+        $floorLatLngFloor                                            = $floorLatLng->getFloor();
+        $this->assertNotNull($floorLatLngFloor);
 
-        $pathFloor     = $floorLatLng->getFloor();
+        $pathFloor     = $floorLatLngFloor;
         $endpointFloor = $mappingVersion->dungeon->floors->firstWhere(static fn(Floor $floor) => $floor->id !== $pathFloor->id && !$floor->facade);
         $pathVertex    = ['lat' => $floorLatLng->getLat(6), 'lng' => $floorLatLng->getLng(6), 'floor_id' => $pathFloor->id];
 
@@ -209,11 +213,13 @@ final class DungeonTransportMappingVersionTest extends PublicTestCase
             resolve:       static fn($dungeon, MappingVersion $mappingVersion) => self::findConvertibleFacadeLocation($coordinatesService, $mappingVersion),
         )[2];
         [$mappingVersion, $facadeFloor, $facadeLatLng, $floorLatLng] = $location;
+        $floorLatLngFloor                                            = $floorLatLng->getFloor();
+        $this->assertNotNull($floorLatLngFloor);
 
-        $pathVertex       = ['lat' => $floorLatLng->getLat(6), 'lng' => $floorLatLng->getLng(6), 'floor_id' => $floorLatLng->getFloor()->id];
+        $pathVertex       = ['lat' => $floorLatLng->getLat(6), 'lng' => $floorLatLng->getLng(6), 'floor_id' => $floorLatLngFloor->id];
         $dungeonTransport = DungeonTransport::factory()->create([
             'mapping_version_id' => $mappingVersion->id,
-            'floor_id'           => $floorLatLng->getFloor()->id,
+            'floor_id'           => $floorLatLngFloor->id,
             'path_vertices_json' => json_encode([$pathVertex, $pathVertex]),
         ]);
 
@@ -286,10 +292,12 @@ final class DungeonTransportMappingVersionTest extends PublicTestCase
     {
         $floors          = $mappingVersion->dungeon->floors;
         $targetDungeonId = $mappingVersion->dungeon_id;
+        $lastFloor       = $floors->last();
+        self::assertNotNull($lastFloor);
 
         $transportA = DungeonTransport::factory()->create([
             'mapping_version_id' => $mappingVersion->id,
-            'floor_id'           => $floors->first()->id,
+            'floor_id'           => $floors->firstOrFail()->id,
             'target_dungeon_id'  => $targetDungeonId,
             'link_key'           => 'boat-a-b',
             'lat'                => self::SENTINEL_LAT,
@@ -297,7 +305,7 @@ final class DungeonTransportMappingVersionTest extends PublicTestCase
         ]);
         $transportB = DungeonTransport::factory()->create([
             'mapping_version_id'          => $mappingVersion->id,
-            'floor_id'                    => $floors->last()->id,
+            'floor_id'                    => $lastFloor->id,
             'linked_dungeon_transport_id' => $transportA->id,
             'lat'                         => self::SENTINEL_LAT,
             'lng'                         => 20.0,
@@ -305,7 +313,7 @@ final class DungeonTransportMappingVersionTest extends PublicTestCase
         $transportA->update(['linked_dungeon_transport_id' => $transportB->id]);
         $oneWay = DungeonTransport::factory()->create([
             'mapping_version_id'          => $mappingVersion->id,
-            'floor_id'                    => $floors->first()->id,
+            'floor_id'                    => $floors->firstOrFail()->id,
             'linked_dungeon_transport_id' => $transportA->id,
             'lat'                         => self::SENTINEL_LAT,
             'lng'                         => 30.0,

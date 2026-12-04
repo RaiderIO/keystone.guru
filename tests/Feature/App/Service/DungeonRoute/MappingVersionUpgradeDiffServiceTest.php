@@ -387,8 +387,8 @@ final class MappingVersionUpgradeDiffServiceTest extends DungeonRouteSaveService
 
             // Assert
             $this->assertCount(1, $diff->movedPullEnemies);
-            $this->assertTrue($diff->movedPullEnemies->first()->hasChangedFloor());
-            $this->assertNull($diff->movedPullEnemies->first()->distance);
+            $this->assertTrue($diff->movedPullEnemies->firstOrFail()->hasChangedFloor());
+            $this->assertNull($diff->movedPullEnemies->firstOrFail()->distance);
         } finally {
             $this->tearDownCleanup();
         }
@@ -610,7 +610,7 @@ final class MappingVersionUpgradeDiffServiceTest extends DungeonRouteSaveService
             ]);
 
             // Act
-            $diff = $this->service()->diffForUpgradeDraft($draft->fresh());
+            $diff = $this->service()->diffForUpgradeDraft(self::freshModel($draft));
 
             // Assert
             $this->assertNotNull($diff);
@@ -633,7 +633,7 @@ final class MappingVersionUpgradeDiffServiceTest extends DungeonRouteSaveService
             $draft->update(['upgrade_of_dungeon_route_id' => 0]);
 
             // Act
-            $diff = $this->service()->diffForUpgradeDraft($draft->fresh());
+            $diff = $this->service()->diffForUpgradeDraft(self::freshModel($draft));
 
             // Assert
             $this->assertNull($diff);

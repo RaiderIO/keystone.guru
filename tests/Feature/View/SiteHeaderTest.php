@@ -49,7 +49,7 @@ final class SiteHeaderTest extends PublicTestCase
     {
         // Arrange
         $this->actingAsGuest();
-        $retail = GameVersion::firstWhere('key', GameVersion::GAME_VERSION_RETAIL);
+        $retail = GameVersion::query()->where('key', GameVersion::GAME_VERSION_RETAIL)->firstOrFail();
 
         // Act
         $response = $this->withHeader('User-Agent', self::DESKTOP_USER_AGENT)->get('/');
@@ -67,7 +67,7 @@ final class SiteHeaderTest extends PublicTestCase
     {
         // Arrange
         $this->actingAsGuest();
-        $mop                     = GameVersion::firstWhere('key', GameVersion::GAME_VERSION_MOP);
+        $mop                     = GameVersion::query()->where('key', GameVersion::GAME_VERSION_MOP)->firstOrFail();
         $_COOKIE['game_version'] = GameVersion::GAME_VERSION_MOP;
 
         try {
@@ -180,7 +180,7 @@ final class SiteHeaderTest extends PublicTestCase
 
         try {
             $user = User::factory()->create();
-            $user->addRole(Role::firstWhere('name', Role::ROLE_USER));
+            $user->addRole(Role::query()->where('name', Role::ROLE_USER)->firstOrFail());
 
             // Act
             $response = $this->actingAs($user)
@@ -469,7 +469,7 @@ final class SiteHeaderTest extends PublicTestCase
     {
         // Arrange
         $this->actingAsGuest();
-        $retail = GameVersion::firstWhere('key', GameVersion::GAME_VERSION_RETAIL);
+        $retail = GameVersion::query()->where('key', GameVersion::GAME_VERSION_RETAIL)->firstOrFail();
         /** @var Dungeon|null $dungeon */
         $dungeon = Dungeon::query()->where('active', true)->get()
             ->first(static fn(Dungeon $dungeon) => $dungeon->getCurrentMappingVersionForGameVersion($retail) !== null);

@@ -70,7 +70,7 @@ class Polyline extends Model implements HasVerticesInterface, ConvertsVerticesIn
         $clone         = clone $this;
         $clone->exists = false;
         unset($clone->id);
-        $clone->model_id = $newParent->getKey();
+        $clone->model_id = $newParent?->getKey();
         $clone->save();
 
         return $clone;

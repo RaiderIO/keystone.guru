@@ -44,7 +44,7 @@ class AssignMDTIDs extends Command
         $totalCount = 0;
 
         foreach ($mappingVersions as $mappingVersion) {
-            if ($mappingVersion->dungeon === null) {
+            if ($mappingVersion->dungeon === null) { // @phpstan-ignore identical.alwaysFalse (no foreign keys: the dungeon row can be missing)
                 // Dangling mapping_version (no foreign keys in this app) - nothing sensible to report
                 continue;
             }

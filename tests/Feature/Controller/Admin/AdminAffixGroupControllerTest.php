@@ -128,12 +128,12 @@ final class AdminAffixGroupControllerTest extends PublicTestCase
         $response = $this->post(route('admin.affixgroup.savenew', ['season' => $this->season]), [
             'seasonal_index' => 0,
             'confirmed'      => 1,
-            'affix_id_1'     => $affixes->get(0)->id,
+            'affix_id_1'     => self::itemAt($affixes, 0)->id,
             'key_level_1'    => 2,
-            'affix_id_2'     => $affixes->get(1)->id,
+            'affix_id_2'     => self::itemAt($affixes, 1)->id,
             'key_level_2'    => 4,
             'affix_id_3'     => -1,
-            'affix_id_4'     => $affixes->get(2)->id,
+            'affix_id_4'     => self::itemAt($affixes, 2)->id,
             'key_level_4'    => 10,
         ]);
 
@@ -147,9 +147,9 @@ final class AdminAffixGroupControllerTest extends PublicTestCase
         $couplings = $affixGroup->affixGroupCouplings()->orderBy('id')->get(['affix_id', 'key_level']);
         $this->assertSame(
             [
-                ['affix_id' => $affixes->get(0)->id, 'key_level' => 2],
-                ['affix_id' => $affixes->get(1)->id, 'key_level' => 4],
-                ['affix_id' => $affixes->get(2)->id, 'key_level' => 10],
+                ['affix_id' => self::itemAt($affixes, 0)->id, 'key_level' => 2],
+                ['affix_id' => self::itemAt($affixes, 1)->id, 'key_level' => 4],
+                ['affix_id' => self::itemAt($affixes, 2)->id, 'key_level' => 10],
             ],
             $couplings->map(fn($coupling) => ['affix_id' => $coupling->affix_id, 'key_level' => $coupling->key_level])->toArray(),
         );
@@ -163,9 +163,9 @@ final class AdminAffixGroupControllerTest extends PublicTestCase
 
         // Act
         $response = $this->post(route('admin.affixgroup.savenew', ['season' => $this->season]), [
-            'affix_id_1'  => $affixes->get(0)->id,
+            'affix_id_1'  => self::itemAt($affixes, 0)->id,
             'key_level_1' => 2,
-            'affix_id_2'  => $affixes->get(1)->id,
+            'affix_id_2'  => self::itemAt($affixes, 1)->id,
         ]);
 
         // Assert
@@ -221,7 +221,7 @@ final class AdminAffixGroupControllerTest extends PublicTestCase
 
             // Assert
             $response->assertNotFound();
-            $this->assertTrue((bool)$affixGroup->fresh()->confirmed);
+            $this->assertTrue((bool)self::freshModel($affixGroup)->confirmed);
             $this->assertSame(0, $affixGroup->affixGroupCouplings()->count());
         } finally {
             $otherSeason?->delete();
@@ -249,7 +249,7 @@ final class AdminAffixGroupControllerTest extends PublicTestCase
 
         // Assert
         $response->assertOk();
-        $this->assertFalse((bool)$affixGroup->fresh()->confirmed);
+        $this->assertFalse((bool)self::freshModel($affixGroup)->confirmed);
     }
 
     #[Test]

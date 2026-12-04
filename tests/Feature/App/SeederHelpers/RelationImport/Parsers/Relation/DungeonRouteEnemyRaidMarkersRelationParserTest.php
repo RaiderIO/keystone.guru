@@ -98,9 +98,9 @@ final class DungeonRouteEnemyRaidMarkersRelationParserTest extends PublicTestCas
 
             $enemyRaidMarkers = DungeonRouteEnemyRaidMarker::where('dungeon_route_id', $dungeonRoute->id)->get();
             $this->assertCount(1, $enemyRaidMarkers);
-            $this->assertSame(RaidMarker::ALL['cross'], $enemyRaidMarkers->first()->raid_marker_id);
-            $this->assertSame($enemy->getMdtNpcId(), $enemyRaidMarkers->first()->npc_id);
-            $this->assertSame($enemy->mdt_id, $enemyRaidMarkers->first()->mdt_id);
+            $this->assertSame(RaidMarker::ALL['cross'], $enemyRaidMarkers->firstOrFail()->raid_marker_id);
+            $this->assertSame($enemy->getMdtNpcId(), $enemyRaidMarkers->firstOrFail()->npc_id);
+            $this->assertSame($enemy->mdt_id, $enemyRaidMarkers->firstOrFail()->mdt_id);
         } finally {
             DungeonRouteEnemyRaidMarker::where('dungeon_route_id', $dungeonRoute->id)->delete();
             $dungeonRoute->delete();

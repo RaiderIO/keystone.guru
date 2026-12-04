@@ -10,7 +10,7 @@ use App\Models\User;
 
 /** @var User|null $user */
 $user = Auth::user();
-$currentUserLocale = Auth::check() ? $user->locale : config('app.locale');
+$currentUserLocale = $user !== null ? $user->locale : config('app.locale');
 /** @var array<int, array<string, mixed>> $allLanguagesConfig */
 $allLanguagesConfig = config('language.all', []);
 $allLanguages       = collect($allLanguagesConfig)->keyBy('long');

@@ -10,7 +10,7 @@ use Override;
 
 class DamageSupportV20 extends DamageV20 implements DamageSupportInterface
 {
-    private Guid $supportGuid;
+    private ?Guid $supportGuid = null;
 
     public function getSupportGuid(): ?Guid
     {

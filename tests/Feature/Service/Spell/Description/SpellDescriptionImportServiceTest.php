@@ -150,7 +150,9 @@ final class SpellDescriptionImportServiceTest extends PublicTestCase
             // Assert
             $this->assertSame(1, $secondResult->updatedCount);
             // 30 coefficient / 10 x the spell's 1.5 damage multiplier, rounded - the first run stored 4
-            $this->assertSame('5', $spell->fresh()->description_values[0]['text']);
+            $descriptionValues = self::freshModel($spell)->description_values;
+            $this->assertNotNull($descriptionValues);
+            $this->assertSame('5', $descriptionValues[0]['text']);
         } finally {
             $this->deleteTranslations();
             $spell?->delete();
@@ -184,6 +186,7 @@ final class SpellDescriptionImportServiceTest extends PublicTestCase
             // The German client's own sentence, with the number lifted out of it as the English one is
             $this->assertSame('deDE inflicts %1$s Fire damage for %2$s.', $german->description_format);
             // 25 coefficient / 10 x the spell's 1.5 damage multiplier, rounded
+            $this->assertNotNull($german->description_values);
             $this->assertSame('4', $german->description_values[0]['text']);
             // The duration unit comes from that locale's own GlobalStrings, not from an English literal
             $this->assertSame('8 sec deDE', $german->description_values[1]['text']);
@@ -268,8 +271,8 @@ final class SpellDescriptionImportServiceTest extends PublicTestCase
             $this->import();
 
             // Assert
-            $this->assertTrue($talentSpell->fresh()->is_pvp_talent);
-            $this->assertFalse($overriddenSpell->fresh()->is_pvp_talent);
+            $this->assertTrue(self::freshModel($talentSpell)->is_pvp_talent);
+            $this->assertFalse(self::freshModel($overriddenSpell)->is_pvp_talent);
         } finally {
             $this->deleteTranslations();
             $talentSpell?->delete();

@@ -113,7 +113,7 @@ class CombatLogEntry
         if ($mayParseEvent) {
             $parameters = CombatLogStringParser::parseCombatLogLine($eventData);
 
-            $eventName = array_shift($parameters);
+            $eventName = array_shift($parameters) ?? '';
 
             try {
                 if (in_array($eventName, SpecialEvent::SPECIAL_EVENT_ALL)) {
@@ -162,7 +162,10 @@ class CombatLogEntry
         // If we had a previous date format, try to parse with that format first
         if (self::$previousDateFormat !== null) {
             try {
-                return Carbon::createFromFormat(self::DATE_FORMATS[self::$previousDateFormat], $timestamp);
+                $parsedTimestamp = Carbon::createFromFormat(self::DATE_FORMATS[self::$previousDateFormat], $timestamp);
+                if ($parsedTimestamp !== null) {
+                    return $parsedTimestamp;
+                }
             } catch (InvalidFormatException) {
                 // Ignore, we'll try the other formats
             }

@@ -89,9 +89,9 @@ final class NpcEncounterMechanicServiceTest extends PublicTestCase
         $rows = $this->getRows();
         $this->assertSame(['boss' => 1], $result->rowCountsByType);
         $this->assertCount(1, $rows);
-        $this->assertSame($boss->id, $rows->first()->npc_id);
-        $this->assertSame(self::RUN_COUNT, $rows->first()->run_count);
-        $this->assertSame(self::RUN_COUNT, $rows->first()->total_run_count);
+        $this->assertSame($boss->id, $rows->firstOrFail()->npc_id);
+        $this->assertSame(self::RUN_COUNT, $rows->firstOrFail()->run_count);
+        $this->assertSame(self::RUN_COUNT, $rows->firstOrFail()->total_run_count);
     }
 
     #[Test]
@@ -207,8 +207,8 @@ final class NpcEncounterMechanicServiceTest extends PublicTestCase
             // Assert
             $rows = $this->getRows();
             $this->assertCount(1, $rows);
-            $this->assertNotSame($existing->id, $rows->first()->id);
-            $this->assertSame(NpcEncounterMechanicType::Boss, $rows->first()->type);
+            $this->assertNotSame($existing->id, $rows->firstOrFail()->id);
+            $this->assertSame(NpcEncounterMechanicType::Boss, $rows->firstOrFail()->type);
             $this->assertTrue(NpcEncounterMechanic::query()->whereKey($otherEncounter->id)->exists());
         } finally {
             $otherEncounter->delete();
@@ -471,7 +471,7 @@ final class NpcEncounterMechanicServiceTest extends PublicTestCase
         // Assert
         $rows = $this->getRows()->filter(static fn(NpcEncounterMechanic $row) => $row->type === NpcEncounterMechanicType::SharedHealth);
         $this->assertCount(1, $rows);
-        $row = $rows->first();
+        $row = $rows->firstOrFail();
         $this->assertSame($bossA->id, $row->npc_id);
         $this->assertSame(3, $row->count);
         $this->assertSame(3, $row->run_count);
@@ -520,7 +520,7 @@ final class NpcEncounterMechanicServiceTest extends PublicTestCase
         // Assert
         $rows = $this->getRows()->filter(static fn(NpcEncounterMechanic $row) => $row->type === NpcEncounterMechanicType::Movement);
         $this->assertCount(1, $rows);
-        $row = $rows->first();
+        $row = $rows->firstOrFail();
         $this->assertSame(1222100, $row->spell_id);
         $this->assertSame(15_200, $row->first_ms);
         $this->assertSame(35_000, $row->cooldown_ms);
@@ -568,7 +568,7 @@ final class NpcEncounterMechanicServiceTest extends PublicTestCase
         // Assert
         $rows = $this->getRows()->filter(static fn(NpcEncounterMechanic $row) => $row->type === NpcEncounterMechanicType::Movement);
         $this->assertCount(1, $rows);
-        $row = $rows->first();
+        $row = $rows->firstOrFail();
         $this->assertSame(self::SLAM_SPELL_ID, $row->spell_id);
         $this->assertSame(15_200, $row->first_ms);
         $this->assertSame(35_000, $row->cooldown_ms);
@@ -600,7 +600,7 @@ final class NpcEncounterMechanicServiceTest extends PublicTestCase
         // Assert
         $rows = $this->getRows()->filter(static fn(NpcEncounterMechanic $row) => $row->type === NpcEncounterMechanicType::Movement);
         $this->assertSame([self::SLAM_SPELL_ID], $rows->pluck('spell_id')->values()->all());
-        $this->assertSame(20_000, $rows->first()->first_ms);
+        $this->assertSame(20_000, $rows->firstOrFail()->first_ms);
     }
 
     #[Test]
@@ -705,7 +705,7 @@ final class NpcEncounterMechanicServiceTest extends PublicTestCase
         // Assert
         $rows = $this->getRows()->filter(static fn(NpcEncounterMechanic $row) => $row->type === NpcEncounterMechanicType::AffixExempt);
         $this->assertCount(1, $rows);
-        $row = $rows->first();
+        $row = $rows->firstOrFail();
         $this->assertSame($exempt->id, $row->npc_id);
         $this->assertSame(4, $row->run_count);
         $this->assertEquals(['ratio' => 1.0, 'key_level_run_count' => 4], $row->data);
@@ -745,7 +745,7 @@ final class NpcEncounterMechanicServiceTest extends PublicTestCase
 
         $this->createdNpcHealths[] = NpcHealth::query()->create([
             'npc_id'          => $npc->id,
-            'game_version_id' => $this->dungeon->getCurrentMappingVersion(null, null)->game_version_id,
+            'game_version_id' => $this->dungeon->getCurrentMappingVersionOrFail()->game_version_id,
             'health'          => $health,
             'percentage'      => null,
         ]);

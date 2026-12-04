@@ -645,7 +645,8 @@ class ThumbnailService implements ThumbnailServiceInterface
 
             // Fetch the file from the disk
             try {
-                $thumbnailData = Storage::disk($thumbnail->file->disk)->get($thumbnail->file->path);
+                $file          = $thumbnail->file ?? throw new RuntimeException(sprintf('Thumbnail %d has no file', $thumbnail->id));
+                $thumbnailData = Storage::disk($file->disk)->get($file->path);
 
                 if ($thumbnailData === null) {
                     // File was linked but contained no data?

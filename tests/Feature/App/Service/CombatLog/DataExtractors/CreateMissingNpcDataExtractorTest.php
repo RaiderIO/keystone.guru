@@ -340,6 +340,9 @@ final class CreateMissingNpcDataExtractorTest extends PublicTestCase
 
     private function parsedEvent(string $rawEvent): BaseEvent
     {
-        return new CombatLogEntry($rawEvent)->parseEvent([], CombatLogVersion::RETAIL_11_0_5);
+        $baseEvent = new CombatLogEntry($rawEvent)->parseEvent([], CombatLogVersion::RETAIL_11_0_5);
+        self::assertNotNull($baseEvent);
+
+        return $baseEvent;
     }
 }

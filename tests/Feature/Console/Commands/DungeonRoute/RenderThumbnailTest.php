@@ -59,11 +59,12 @@ final class RenderThumbnailTest extends PublicTestCase
     public function handle_givenDiskOption_forcesDefaultFilesystemDiskBeforeRendering(): void
     {
         // Arrange
-        $dungeon      = $this->getDungeonWithNonFacadeFloor();
-        $floor        = $dungeon->floors()->where('facade', false)->first();
+        $dungeon = $this->getDungeonWithNonFacadeFloor();
+        $floor   = $dungeon->floors()->where('facade', false)->first();
+        self::assertNotNull($floor);
         $dungeonRoute = DungeonRoute::factory()->create([
             'dungeon_id'         => $dungeon->id,
-            'mapping_version_id' => $dungeon->getCurrentMappingVersion(null, null)->id,
+            'mapping_version_id' => self::currentMappingVersion($dungeon)->id,
         ]);
 
         $capturedDisk     = null;
@@ -102,11 +103,12 @@ final class RenderThumbnailTest extends PublicTestCase
         // Arrange - a remote (S3) --disk defeats this command's isolation guarantee: without this
         // guard, ThumbnailService would silently redirect the write onto the shared public disk
         // instead of the requested one (see #3623).
-        $dungeon      = $this->getDungeonWithNonFacadeFloor();
-        $floor        = $dungeon->floors()->where('facade', false)->first();
+        $dungeon = $this->getDungeonWithNonFacadeFloor();
+        $floor   = $dungeon->floors()->where('facade', false)->first();
+        self::assertNotNull($floor);
         $dungeonRoute = DungeonRoute::factory()->create([
             'dungeon_id'         => $dungeon->id,
-            'mapping_version_id' => $dungeon->getCurrentMappingVersion(null, null)->id,
+            'mapping_version_id' => self::currentMappingVersion($dungeon)->id,
         ]);
 
         $thumbnailService = $this->createMockPublic(ThumbnailServiceInterface::class);
@@ -134,7 +136,7 @@ final class RenderThumbnailTest extends PublicTestCase
         $floor        = $dungeon->floors()->where('facade', false)->first();
         $dungeonRoute = DungeonRoute::factory()->create([
             'dungeon_id'         => $dungeon->id,
-            'mapping_version_id' => $dungeon->getCurrentMappingVersion(null, null)->id,
+            'mapping_version_id' => self::currentMappingVersion($dungeon)->id,
         ]);
 
         // The fake render mirrors the real pipeline: it persists a thumbnail row AND writes the

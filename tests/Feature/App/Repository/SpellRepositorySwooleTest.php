@@ -104,7 +104,7 @@ final class SpellRepositorySwooleTest extends PublicTestCase
 
         // Assert - the exact same collection instance, not a rebuilt copy
         $this->assertSame($firstCatalog, $secondCatalog);
-        $this->assertTrue($firstCatalog->first()->relationLoaded('spellDungeons'));
+        $this->assertTrue($firstCatalog->firstOrFail()->relationLoaded('spellDungeons'));
     }
 
     #[Test]

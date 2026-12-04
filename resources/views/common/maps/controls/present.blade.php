@@ -19,7 +19,7 @@ use Illuminate\Support\Collection;
             @if($dungeonroute->affixes->isNotEmpty())
                     <?php
                     /** @var AffixGroup $affixGroup */
-                    $affixGroup = $dungeonroute->affixes->first()
+                    $affixGroup = $dungeonroute?->affixes->first()
                     ?>
 
                 @foreach($affixGroup->affixes as $affix)

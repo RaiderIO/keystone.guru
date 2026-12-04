@@ -36,7 +36,7 @@ final class KalimdorMappingTest extends TestCase
         // Assert
         $this->assertCount(23, $realFloors);
         $this->assertCount(1, $facadeFloors);
-        $this->assertSame('dungeons.classic.kalimdor.floors.the_barrens', $dungeon->floors->firstWhere('default', true)->name);
+        $this->assertSame('dungeons.classic.kalimdor.floors.the_barrens', $dungeon->floors->where('default', true)->firstOrFail()->name);
         $this->assertSame($realFloors->count(), $realFloors->pluck('ui_map_id')->unique()->count());
         foreach ($dungeon->floors as $floor) {
             /** @var Floor $floor */
@@ -98,7 +98,7 @@ final class KalimdorMappingTest extends TestCase
     public function calculateMapLocationForIngameLocation_givenZonesOnFacade_returnsNorthUpEastRight(): void
     {
         // Arrange
-        $facade = $this->getKalimdor()->floors->firstWhere('facade', true);
+        $facade = $this->getKalimdor()->floors->where('facade', true)->firstOrFail();
 
         // Act
         $teldrassil = $this->getFloorCenterOn($this->getFloor('teldrassil'), $facade);
@@ -117,7 +117,7 @@ final class KalimdorMappingTest extends TestCase
         // Arrange
         $coordinatesService = app(CoordinatesServiceInterface::class);
         $dungeon            = $this->getKalimdor();
-        $facade             = $dungeon->floors->firstWhere('facade', true);
+        $facade             = $dungeon->floors->where('facade', true)->firstOrFail();
         $mappingVersion     = $this->getMappingVersion();
 
         /** @var Floor $floor */
@@ -139,6 +139,7 @@ final class KalimdorMappingTest extends TestCase
                 );
 
                 // Assert
+                self::assertNotNull($viaFloorUnion->getFloor());
                 $this->assertSame($facade->id, $viaFloorUnion->getFloor()->id, $floor->name);
                 $this->assertEqualsWithDelta($direct->getLat(), $viaFloorUnion->getLat(), 0.1, $floor->name);
                 $this->assertEqualsWithDelta($direct->getLng(), $viaFloorUnion->getLng(), 0.1, $floor->name);
@@ -164,7 +165,9 @@ final class KalimdorMappingTest extends TestCase
         $result = $coordinatesService->convertFacadeMapLocationToMapLocation($mappingVersion, $facadeLatLng);
 
         // Assert
+        self::assertNotNull($facadeLatLng->getFloor());
         $this->assertTrue((bool)$facadeLatLng->getFloor()->facade);
+        self::assertNotNull($result->getFloor());
         $this->assertSame($zone->id, $result->getFloor()->id);
         $this->assertEqualsWithDelta($latLng->getLat(), $result->getLat(), 0.01);
         $this->assertEqualsWithDelta($latLng->getLng(), $result->getLng(), 0.01);
@@ -209,7 +212,7 @@ final class KalimdorMappingTest extends TestCase
     {
         // Arrange
         $mappingVersion = $this->getMappingVersion();
-        $facade         = $this->getKalimdor()->floors->firstWhere('facade', true);
+        $facade         = $this->getKalimdor()->floors->where('facade', true)->firstOrFail();
 
         // Act
         $markers = DungeonFloorSwitchMarker::query()
@@ -267,12 +270,15 @@ final class KalimdorMappingTest extends TestCase
     {
         $gameVersion = GameVersion::query()->where('key', GameVersion::GAME_VERSION_FOREVER)->firstOrFail();
 
-        return $this->getKalimdor()->getCurrentMappingVersionForGameVersion($gameVersion);
+        $mappingVersion = $this->getKalimdor()->getCurrentMappingVersionForGameVersion($gameVersion);
+        $this->assertNotNull($mappingVersion);
+
+        return $mappingVersion;
     }
 
     private function getFloor(string $zoneKey): Floor
     {
-        return $this->getKalimdor()->floors->firstWhere('name', sprintf('dungeons.classic.kalimdor.floors.%s', $zoneKey));
+        return $this->getKalimdor()->floors->where('name', sprintf('dungeons.classic.kalimdor.floors.%s', $zoneKey))->firstOrFail();
     }
 
     private function getFloorCenterOn(Floor $floor, Floor $onFloor): LatLng

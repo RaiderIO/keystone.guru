@@ -65,6 +65,7 @@ class DungeonRouteUpgradeDraftServiceTest extends DungeonRouteSaveServiceTestCas
     {
         $dungeon        = $this->getDungeonWithNonFacadeFloor();
         $mappingVersion = $dungeon->getCurrentMappingVersion(null, null);
+        $this->assertNotNull($mappingVersion);
 
         // Make the route's mapping version outdated by creating a newer one for the same dungeon
         $newMappingVersion = $this->createNewerMappingVersion($dungeon, $mappingVersion);
@@ -293,9 +294,9 @@ class DungeonRouteUpgradeDraftServiceTest extends DungeonRouteSaveServiceTestCas
             $draft = $this->buildUpgradeDraftService()->findOrCreateDraft($original);
 
             // Assert
-            $this->assertSame('claude.ai', $draft->fresh()->ai_client_name);
-            $this->assertSame(DungeonRouteAiProvider::Anthropic, $draft->fresh()->ai_provider);
-            $this->assertSame('claude-opus-5-5', $draft->fresh()->ai_model);
+            $this->assertSame('claude.ai', self::freshModel($draft)->ai_client_name);
+            $this->assertSame(DungeonRouteAiProvider::Anthropic, self::freshModel($draft)->ai_provider);
+            $this->assertSame('claude-opus-5-5', self::freshModel($draft)->ai_model);
         } finally {
             $this->tearDownCleanup();
         }
@@ -312,8 +313,8 @@ class DungeonRouteUpgradeDraftServiceTest extends DungeonRouteSaveServiceTestCas
             $draft = $this->buildUpgradeDraftService()->findOrCreateDraft($original);
 
             // Assert
-            $this->assertTrue($original->fresh()->isManagedByAi());
-            $this->assertFalse($draft->fresh()->isManagedByAi());
+            $this->assertTrue(self::freshModel($original)->isManagedByAi());
+            $this->assertFalse(self::freshModel($draft)->isManagedByAi());
         } finally {
             $this->tearDownCleanup();
         }
@@ -486,7 +487,7 @@ class DungeonRouteUpgradeDraftServiceTest extends DungeonRouteSaveServiceTestCas
             $applied = $service->apply($draft);
 
             // Assert
-            $this->assertSame('2026-06-01 12:00:00', $applied->fresh()->content_updated_at?->toDateTimeString());
+            $this->assertSame('2026-06-01 12:00:00', self::freshModel($applied)->content_updated_at?->toDateTimeString());
         } finally {
             Carbon::setTestNow();
             $this->tearDownCleanup();
@@ -602,7 +603,7 @@ class DungeonRouteUpgradeDraftServiceTest extends DungeonRouteSaveServiceTestCas
             [$original] = $this->createOutdatedRoute();
             $rater      = User::factory()->create();
 
-            $tagCategory = TagCategory::firstWhere('key', TagCategory::DUNGEON_ROUTE_PERSONAL);
+            $tagCategory = TagCategory::query()->where('key', TagCategory::DUNGEON_ROUTE_PERSONAL)->firstOrFail();
             $tag         = Tag::create([
                 'tag_category_id' => $tagCategory->id,
                 'model_id'        => $original->id,
@@ -707,7 +708,7 @@ class DungeonRouteUpgradeDraftServiceTest extends DungeonRouteSaveServiceTestCas
             // same invariant DungeonRoutePolicy::publish() enforces
             Enemy::create([
                 'mapping_version_id' => $newMappingVersion->id,
-                'floor_id'           => $newMappingVersion->dungeon->floors->first()->id,
+                'floor_id'           => $newMappingVersion->dungeon->floors->firstOrFail()->id,
                 'npc_id'             => null,
                 'teeming'            => null,
                 'required'           => true,
@@ -763,7 +764,7 @@ class DungeonRouteUpgradeDraftServiceTest extends DungeonRouteSaveServiceTestCas
 
             Enemy::create([
                 'mapping_version_id' => $newMappingVersion->id,
-                'floor_id'           => $newMappingVersion->dungeon->floors->first()->id,
+                'floor_id'           => $newMappingVersion->dungeon->floors->firstOrFail()->id,
                 'npc_id'             => null,
                 'teeming'            => null,
                 'required'           => true,

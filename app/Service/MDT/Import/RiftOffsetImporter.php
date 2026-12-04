@@ -244,7 +244,7 @@ class RiftOffsetImporter
         // Assign the polylines back to the brushlines/paths
         $polyLineIndex = 0;
         foreach ($paths as $path) {
-            $path->update(['polyline_id' => $polyLines->get($polyLineIndex)->id]);
+            $path->update(['polyline_id' => $polyLines->get($polyLineIndex)?->id]);
 
             $polyLineIndex++;
         }

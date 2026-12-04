@@ -133,7 +133,7 @@ final class DeleteRouteToolTest extends McpTestCase
         // Assert
         $response->assertHasErrors([__('mcp.error.route_not_managed_by_ai', ['route' => $dungeonRoute->public_key])]);
         $this->assertTrue(DungeonRoute::query()->whereKey($dungeonRoute->id)->exists());
-        $this->assertSame(DungeonRouteAiProvider::Anthropic, $dungeonRoute->fresh()->ai_provider);
+        $this->assertSame(DungeonRouteAiProvider::Anthropic, self::freshModel($dungeonRoute)->ai_provider);
     }
 
     #[Test]

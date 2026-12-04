@@ -110,7 +110,7 @@ class ViewService implements ViewServiceInterface
     public function getDemoRouteMapping(): Collection
     {
         return $this->cachedGlobal('demo_route_mapping', fn() => $this->getDemoRouteDungeons()
-            ->mapWithKeys(fn(Dungeon $dungeon) => [$dungeon->id => $this->getDemoRoutes()->where('dungeon_id', $dungeon->id)->first()->public_key]));
+            ->mapWithKeys(fn(Dungeon $dungeon) => [$dungeon->id => $this->getDemoRoutes()->where('dungeon_id', $dungeon->id)->first()?->public_key]));
     }
 
     /**
@@ -333,7 +333,7 @@ class ViewService implements ViewServiceInterface
             ->pluck('expansion_id', 'id')->mapWithKeys(fn(
                 int $expansionId,
                 int $dungeonId,
-            ) => [$dungeonId => $this->getAllExpansions()->where('id', $expansionId)->first()->key]));
+            ) => [$dungeonId => $this->getAllExpansions()->where('id', $expansionId)->first()?->key]));
     }
 
     /**

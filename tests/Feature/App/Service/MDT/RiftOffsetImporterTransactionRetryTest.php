@@ -39,6 +39,7 @@ final class RiftOffsetImporterTransactionRetryTest extends PublicTestCase
             // Arrange
             $dungeon        = Dungeon::where('key', self::DUNGEON_KEY_UNPACKED_ONLY)->firstOrFail();
             $mappingVersion = $dungeon->getCurrentMappingVersion(null, null);
+            $this->assertNotNull($mappingVersion);
 
             /** @var RiftOffsetImporter $importer */
             $importer = app(RiftOffsetImporter::class);

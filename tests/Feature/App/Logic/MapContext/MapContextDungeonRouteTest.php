@@ -105,7 +105,7 @@ final class MapContextDungeonRouteTest extends PublicTestCase
         try {
             // Act
             $mapContext = app(MapContextServiceInterface::class)
-                ->createMapContextDungeonRoute($dungeonRoute->fresh(), User::MAP_FACADE_STYLE_SPLIT_FLOORS, false)
+                ->createMapContextDungeonRoute(self::freshModel($dungeonRoute), User::MAP_FACADE_STYLE_SPLIT_FLOORS, false)
                 ->toArray();
 
             // Assert
@@ -133,7 +133,7 @@ final class MapContextDungeonRouteTest extends PublicTestCase
         try {
             // Act
             $mapContext = app(MapContextServiceInterface::class)
-                ->createMapContextDungeonRoute($dungeonRoute->fresh(), User::MAP_FACADE_STYLE_SPLIT_FLOORS, false)
+                ->createMapContextDungeonRoute(self::freshModel($dungeonRoute), User::MAP_FACADE_STYLE_SPLIT_FLOORS, false)
                 ->toArray();
 
             // Assert
@@ -148,7 +148,8 @@ final class MapContextDungeonRouteTest extends PublicTestCase
     public function toArray_givenFacadeStyle_returnsKillZonePathsOnlyFacadeConvertedWhenFacadeEnabled(bool $facadeEnabled): void
     {
         // Arrange
-        $dungeonRoute                                 = $this->createDungeonRoute();
+        $dungeonRoute = $this->createDungeonRoute();
+        $this->assertNotNull($dungeonRoute->mappingVersion);
         $dungeonRoute->mappingVersion->facade_enabled = $facadeEnabled;
 
         try {

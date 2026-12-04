@@ -71,7 +71,8 @@ final class MDTMappingImportGameVersionScopingTest extends PublicTestCase
 
         $dungeon = $this->getMdtDungeonWithRetailCheckpointAndNoMappingForGameVersion($targetGameVersion, $retailGameVersion);
 
-        $retailMappingVersion  = $dungeon->getCurrentMappingVersionForGameVersion($retailGameVersion);
+        $retailMappingVersion = $dungeon->getCurrentMappingVersionForGameVersion($retailGameVersion);
+        $this->assertNotNull($retailMappingVersion);
         $retailCheckpointCount = $retailMappingVersion->enemyForcesCheckpoints()->count();
 
         $this->restoreNpcsImportedFromMdtAfterTheTest(app(MDTDungeon::class, [

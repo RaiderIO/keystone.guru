@@ -30,7 +30,7 @@ final class GetAffixGroupIndexAtTest extends PublicTestCase
     {
         // Arrange
         $region = GameServerRegion::where('key', GameServerRegion::AMERICAS)->firstOrFail();
-        $date   = Carbon::create(2017, 1, 1, 0, 0, 0, 'UTC');
+        $date   = Carbon::createStrict(2017, 1, 1, 0, 0, 0, 'UTC');
 
         $seasonService = $this->createMock(SeasonServiceInterface::class);
         $seasonService->method('getSeasonAt')->willReturn(null);
@@ -56,7 +56,7 @@ final class GetAffixGroupIndexAtTest extends PublicTestCase
         $region = GameServerRegion::where('key', GameServerRegion::AMERICAS)->firstOrFail();
 
         $season = new Season([
-            'start'                   => Carbon::create(2020, 1, 20, 0, 0, 0, 'UTC'),
+            'start'                   => Carbon::createStrict(2020, 1, 20, 0, 0, 0, 'UTC'),
             'start_affix_group_index' => 3,
             'affix_group_count'       => 12,
         ]);
@@ -67,7 +67,7 @@ final class GetAffixGroupIndexAtTest extends PublicTestCase
         $service = new SeasonAffixGroupService($seasonService);
 
         // Date is exactly at season start (2020-01-21 15:00 UTC = 0 weeks elapsed)
-        $date = Carbon::create(2020, 1, 21, 16, 0, 0, 'UTC');
+        $date = Carbon::createStrict(2020, 1, 21, 16, 0, 0, 'UTC');
 
         // Act
         $result = $service->getAffixGroupIndexAt($date, $region);
@@ -88,7 +88,7 @@ final class GetAffixGroupIndexAtTest extends PublicTestCase
         $region = GameServerRegion::where('key', GameServerRegion::AMERICAS)->firstOrFail();
 
         $season = new Season([
-            'start'                   => Carbon::create(2020, 1, 20, 0, 0, 0, 'UTC'),
+            'start'                   => Carbon::createStrict(2020, 1, 20, 0, 0, 0, 'UTC'),
             'start_affix_group_index' => 0,
             'affix_group_count'       => 12,
         ]);
@@ -99,7 +99,7 @@ final class GetAffixGroupIndexAtTest extends PublicTestCase
         $service = new SeasonAffixGroupService($seasonService);
 
         // Date is 2 weeks after season start
-        $date = Carbon::create(2020, 2, 4, 16, 0, 0, 'UTC');
+        $date = Carbon::createStrict(2020, 2, 4, 16, 0, 0, 'UTC');
 
         // Act
         $result = $service->getAffixGroupIndexAt($date, $region);
@@ -120,7 +120,7 @@ final class GetAffixGroupIndexAtTest extends PublicTestCase
         $region = GameServerRegion::where('key', GameServerRegion::AMERICAS)->firstOrFail();
 
         $season = new Season([
-            'start'                   => Carbon::create(2020, 1, 20, 0, 0, 0, 'UTC'),
+            'start'                   => Carbon::createStrict(2020, 1, 20, 0, 0, 0, 'UTC'),
             'start_affix_group_index' => 0,
             'affix_group_count'       => 12,
         ]);
@@ -131,7 +131,7 @@ final class GetAffixGroupIndexAtTest extends PublicTestCase
         $service = new SeasonAffixGroupService($seasonService);
 
         // Date is 13 weeks after season start: (0 + 13) % 12 = 1
-        $date = Carbon::create(2020, 4, 21, 16, 0, 0, 'UTC');
+        $date = Carbon::createStrict(2020, 4, 21, 16, 0, 0, 'UTC');
 
         // Act
         $result = $service->getAffixGroupIndexAt($date, $region);
@@ -151,7 +151,7 @@ final class GetAffixGroupIndexAtTest extends PublicTestCase
         $region = GameServerRegion::where('key', GameServerRegion::AMERICAS)->firstOrFail();
 
         $season = new Season([
-            'start'                   => Carbon::create(2020, 2, 1, 0, 0, 0, 'UTC'),
+            'start'                   => Carbon::createStrict(2020, 2, 1, 0, 0, 0, 'UTC'),
             'start_affix_group_index' => 0,
             'affix_group_count'       => 12,
         ]);
@@ -163,7 +163,7 @@ final class GetAffixGroupIndexAtTest extends PublicTestCase
         $service = new SeasonAffixGroupService($seasonService);
 
         // Date is before the season's regional start (2020-01-28 15:00 UTC)
-        $date = Carbon::create(2020, 1, 1, 0, 0, 0, 'UTC');
+        $date = Carbon::createStrict(2020, 1, 1, 0, 0, 0, 'UTC');
 
         // Act & Assert
         $this->expectException(Exception::class);
@@ -187,7 +187,7 @@ final class GetAffixGroupIndexAtTest extends PublicTestCase
             'start_affix_group_index' => 5,
             'affix_group_count'       => 8,
         ]);
-        $date = Carbon::create(2030, 1, 7, 0, 0, 0, 'UTC')
+        $date = Carbon::createStrict(2030, 1, 7, 0, 0, 0, 'UTC')
             ->addDays($usRegion->reset_day_offset)
             ->addHours($usRegion->reset_hours_offset);
 

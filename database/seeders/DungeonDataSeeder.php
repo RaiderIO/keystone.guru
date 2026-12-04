@@ -154,7 +154,7 @@ class DungeonDataSeeder extends Seeder implements TableSeederInterface
 
             $result = $this->parseRawFile($rootDirChild);
             if ($result !== null) {
-                $this->command->info(sprintf('- Imported %d %s', $result['count'], $this->humanizeFileName($result['fileName'])));
+                $this->command?->info(sprintf('- Imported %d %s', $result['count'], $this->humanizeFileName($result['fileName'])));
             }
         }
 
@@ -170,12 +170,12 @@ class DungeonDataSeeder extends Seeder implements TableSeederInterface
             $rootDirChildBaseName = basename($rootDirChild);
             // Only folders which have the correct expansion key
             if ($this->findExpansionForDungeonDataDirectory($rootDirChildBaseName) === null) {
-                $this->command->warn(sprintf('- Unable to find expansion %s', $rootDirChildBaseName));
+                $this->command?->warn(sprintf('- Unable to find expansion %s', $rootDirChildBaseName));
 
                 continue;
             }
 
-            $this->command->info('Expansion ' . $rootDirChildBaseName);
+            $this->command?->info('Expansion ' . $rootDirChildBaseName);
             $expansionDirIterator = new FilesystemIterator($rootDirChild);
 
             // For each dungeon inside an expansion dir
@@ -221,7 +221,7 @@ class DungeonDataSeeder extends Seeder implements TableSeederInterface
                     $this->accumulateImportCount($counts, $this->parseRawFile($floorDirFile));
                 }
 
-                $this->command->info(sprintf('- %s: %s', basename($dungeonKeyDir), $this->buildImportSummary($counts)));
+                $this->command?->info(sprintf('- %s: %s', basename($dungeonKeyDir), $this->buildImportSummary($counts)));
             }
         }
     }
@@ -263,7 +263,7 @@ class DungeonDataSeeder extends Seeder implements TableSeederInterface
                 }
 
                 if ($count > 0) {
-                    $this->command->info(sprintf('- %s: %d dungeon routes', basename($dungeonKeyDir), $count));
+                    $this->command?->info(sprintf('- %s: %d dungeon routes', basename($dungeonKeyDir), $count));
                 }
             }
         }
@@ -319,7 +319,7 @@ class DungeonDataSeeder extends Seeder implements TableSeederInterface
                 continue;
             }
 
-            $this->command->info(sprintf('- Saving %d %s', $models->count(), $class));
+            $this->command?->info(sprintf('- Saving %d %s', $models->count(), $class));
 
             $models->chunk(1000)->each(function (Collection $chunkedModels) use ($class) {
                 $class::from(DatabaseSeeder::getTempTableName($class))->insert($chunkedModels->toArray());
@@ -344,7 +344,7 @@ class DungeonDataSeeder extends Seeder implements TableSeederInterface
             }
         }
 
-        $this->command->error('Unable to find table->model mapping for file ' . $filePath);
+        $this->command?->error('Unable to find table->model mapping for file ' . $filePath);
 
         return null;
     }
@@ -459,7 +459,7 @@ class DungeonDataSeeder extends Seeder implements TableSeederInterface
                 }
             }
 
-            // $this->command->info("Creating model " . json_encode($modelData));
+            // $this->command?->info("Creating model " . json_encode($modelData));
             // Create and save a new instance to the database
 
             /** @var Model $createdModel */
@@ -520,13 +520,13 @@ class DungeonDataSeeder extends Seeder implements TableSeederInterface
             $this->importedModels[$mapping->getClass()] = $importedModels->merge($modelsToSave);
         }
 
-        // $this->command->info('OK _loadModelsFromFile ' . $filePath . ' ' . $modelClassName);
+        // $this->command?->info('OK _loadModelsFromFile ' . $filePath . ' ' . $modelClassName);
         return $updatedModels;
     }
 
     protected function rollback(): void
     {
-        $this->command->warn('Truncating all relevant data...');
+        $this->command?->warn('Truncating all relevant data...');
 
         // Can DEFINITELY NOT truncate DungeonRoute table here. That'd wipe the entire instance, not good.
         /** @var Collection<int, DungeonRoute> $demoRoutes */
@@ -545,7 +545,7 @@ class DungeonDataSeeder extends Seeder implements TableSeederInterface
             try {
                 $demoRoute->delete();
             } catch (Exception $ex) {
-                $this->command->error(sprintf('%s: Exception deleting demo dungeonroute', $ex->getMessage()));
+                $this->command?->error(sprintf('%s: Exception deleting demo dungeonroute', $ex->getMessage()));
             }
         }
         // Delete all map icons that are always there

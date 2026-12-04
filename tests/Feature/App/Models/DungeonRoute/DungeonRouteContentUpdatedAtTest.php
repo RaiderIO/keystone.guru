@@ -27,7 +27,7 @@ final class DungeonRouteContentUpdatedAtTest extends PublicTestCase
             $dungeonRoute->update(['title' => 'An edited title']);
 
             // Assert
-            $fresh = $dungeonRoute->fresh();
+            $fresh = self::freshModel($dungeonRoute);
             $this->assertSame('2026-06-01 12:00:00', $fresh->updated_at->toDateTimeString());
             $this->assertSame('2026-06-01 12:00:00', $fresh->content_updated_at?->toDateTimeString());
         } finally {
@@ -50,7 +50,7 @@ final class DungeonRouteContentUpdatedAtTest extends PublicTestCase
             $dungeonRoute->touch();
 
             // Assert
-            $fresh = $dungeonRoute->fresh();
+            $fresh = self::freshModel($dungeonRoute);
             $this->assertSame('2026-06-01 12:00:00', $fresh->updated_at->toDateTimeString());
             $this->assertSame('2026-06-01 12:00:00', $fresh->content_updated_at?->toDateTimeString());
         } finally {
@@ -67,6 +67,6 @@ final class DungeonRouteContentUpdatedAtTest extends PublicTestCase
             'content_updated_at' => self::BACKDATED_AT,
         ]);
 
-        return $dungeonRoute->fresh();
+        return self::freshModel($dungeonRoute);
     }
 }

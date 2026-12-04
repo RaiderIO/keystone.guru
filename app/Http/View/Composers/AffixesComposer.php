@@ -18,8 +18,8 @@ readonly class AffixesComposer implements ViewComposerInterface
     {
         $gameServerRegion = $this->requestViewContext->getUserOrDefaultRegion();
 
-        $currentSeason = $this->viewService->getCurrentSeasonForRegion($gameServerRegion)->load(['dungeons', 'dungeons.floors']);
-        $currentSeason->dungeons->makeHidden(['floors']);
+        $currentSeason = $this->viewService->getCurrentSeasonForRegion($gameServerRegion)?->load(['dungeons', 'dungeons.floors']);
+        $currentSeason?->dungeons->makeHidden(['floors']);
         $view->with('allExpansions', $this->viewService->getAllExpansions()->pluck('id', 'key'));
         $view->with('dungeonExpansions', $this->viewService->getDungeonExpansions());
         $view->with('affixes', $this->viewService->getAllAffixes());

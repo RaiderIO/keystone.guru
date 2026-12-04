@@ -53,8 +53,8 @@ class LiveSessionStateService implements LiveSessionStateServiceInterface
         );
 
         return [
-            'killed'     => self::encodeEnemyIds($enemyIdsPerState->get(LiveSessionEnemyStateType::Killed->value)),
-            'in_combat'  => self::encodeEnemyIds($enemyIdsPerState->get(LiveSessionEnemyStateType::InCombat->value)),
+            'killed'     => self::encodeEnemyIds($enemyIdsPerState->get(LiveSessionEnemyStateType::Killed->value) ?? collect()),
+            'in_combat'  => self::encodeEnemyIds($enemyIdsPerState->get(LiveSessionEnemyStateType::InCombat->value) ?? collect()),
             'obsolete'   => self::encodeEnemyIds($this->overpulledEnemyService->getRouteCorrection($liveSession)->getObsoleteEnemies()),
             'overpulled' => $this->getOverpulledEnemies($liveSession),
             'players'    => $this->getPlayers($liveSession),

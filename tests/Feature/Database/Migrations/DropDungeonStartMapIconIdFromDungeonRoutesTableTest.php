@@ -70,7 +70,7 @@ final class DropDungeonStartMapIconIdFromDungeonRoutesTableTest extends PublicTe
             $result = $this->backfill();
 
             // Assert
-            $this->assertSame(self::JSON_DUNGEON_START_ID, $route->fresh()->dungeon_start_id);
+            $this->assertSame(self::JSON_DUNGEON_START_ID, self::freshModel($route)->dungeon_start_id);
             $this->assertGreaterThanOrEqual(1, $result['updated']);
         } finally {
             $mapIcon->delete();
@@ -150,7 +150,7 @@ final class DropDungeonStartMapIconIdFromDungeonRoutesTableTest extends PublicTe
             $this->backfill();
 
             // Assert
-            $this->assertNull($route->fresh()->dungeon_start_id);
+            $this->assertNull(self::freshModel($route)->dungeon_start_id);
         } finally {
             $mapIcon->delete();
             $route->delete();
@@ -171,7 +171,7 @@ final class DropDungeonStartMapIconIdFromDungeonRoutesTableTest extends PublicTe
             $this->backfill();
 
             // Assert
-            $this->assertNull($route->fresh()->dungeon_start_id);
+            $this->assertNull(self::freshModel($route)->dungeon_start_id);
         } finally {
             $mapIcon->delete();
             $route->delete();
@@ -192,7 +192,7 @@ final class DropDungeonStartMapIconIdFromDungeonRoutesTableTest extends PublicTe
             $this->backfill();
 
             // Assert
-            $this->assertNull($route->fresh()->dungeon_start_id);
+            $this->assertNull(self::freshModel($route)->dungeon_start_id);
         } finally {
             $mapIcon->delete();
             $route->delete();
@@ -213,7 +213,7 @@ final class DropDungeonStartMapIconIdFromDungeonRoutesTableTest extends PublicTe
             $this->backfill();
 
             // Assert
-            $this->assertNull($route->fresh()->dungeon_start_id);
+            $this->assertNull(self::freshModel($route)->dungeon_start_id);
         } finally {
             $mapIcon->delete();
             $route->delete();
@@ -233,7 +233,7 @@ final class DropDungeonStartMapIconIdFromDungeonRoutesTableTest extends PublicTe
             $this->backfill();
 
             // Assert
-            $this->assertNull($route->fresh()->dungeon_start_id);
+            $this->assertNull(self::freshModel($route)->dungeon_start_id);
         } finally {
             $route->delete();
         }
@@ -253,7 +253,7 @@ final class DropDungeonStartMapIconIdFromDungeonRoutesTableTest extends PublicTe
             $this->backfill();
 
             // Assert
-            $this->assertSame(42, $route->fresh()->dungeon_start_id);
+            $this->assertSame(42, self::freshModel($route)->dungeon_start_id);
         } finally {
             $mapIcon->delete();
             $route->delete();
@@ -283,7 +283,7 @@ final class DropDungeonStartMapIconIdFromDungeonRoutesTableTest extends PublicTe
     ): MapIcon {
         return MapIcon::create([
             'mapping_version_id' => $route->mapping_version_id,
-            'floor_id'           => $route->dungeon->floors->first()->id,
+            'floor_id'           => $route->dungeon->floors->firstOrFail()->id,
             'dungeon_route_id'   => null,
             'team_id'            => null,
             'map_icon_type_id'   => $mapIconTypeId,
@@ -302,7 +302,7 @@ final class DropDungeonStartMapIconIdFromDungeonRoutesTableTest extends PublicTe
         File::put(sprintf('%s/dungeon_starts.json', $floorDir), json_encode([[
             'id'                 => self::JSON_DUNGEON_START_ID,
             'mapping_version_id' => $mappingVersionId ?? $route->mapping_version_id,
-            'floor_id'           => $route->dungeon->floors->first()->id,
+            'floor_id'           => $route->dungeon->floors->firstOrFail()->id,
             'target_dungeon_id'  => null,
             'lat'                => $lat,
             'lng'                => $lng,

@@ -84,7 +84,7 @@ final class SpellTuningChangeRepositoryTest extends PublicTestCase
 
             // Assert
             $this->assertSame([$spellIn->id], $scoped->pluck('spell_id')->all());
-            $this->assertTrue($scoped->first()->relationLoaded('spell'));
+            $this->assertTrue($scoped->firstOrFail()->relationLoaded('spell'));
             // Unscoped: biggest swing first
             $this->assertSame([$spellOut->id, $spellIn->id], $all->pluck('spell_id')->all());
         } finally {
@@ -106,8 +106,9 @@ final class SpellTuningChangeRepositoryTest extends PublicTestCase
             $stale              = SpellTuningChange::factory()->create(['to_build' => self::NEW_BUILD, 'to_build_number' => 13]);
             $row                = $stale->only(['game_version_id', 'spell_id', 'from_build', 'to_build', 'to_build_number', 'value_index', 'old_coefficient', 'new_coefficient', 'old_text', 'new_text', 'delta']);
             $row['change_type'] = $stale->change_type->value;
-            $row['kind']        = $stale->kind->value;
-            $row['new_text']    = 'replaced';
+            $this->assertNotNull($stale->kind);
+            $row['kind']     = $stale->kind->value;
+            $row['new_text'] = 'replaced';
 
             // Act
             $inserted = $this->repository->replaceForBuild($stale->game_version_id, self::NEW_BUILD, [$row, $row]);
@@ -143,8 +144,9 @@ final class SpellTuningChangeRepositoryTest extends PublicTestCase
             $created->push($otherGameVersion);
             $row                = $stale->only(['game_version_id', 'spell_id', 'from_build', 'to_build', 'to_build_number', 'value_index', 'old_coefficient', 'new_coefficient', 'old_text', 'new_text', 'delta']);
             $row['change_type'] = $stale->change_type->value;
-            $row['kind']        = $stale->kind->value;
-            $row['new_text']    = 'replaced';
+            $this->assertNotNull($stale->kind);
+            $row['kind']     = $stale->kind->value;
+            $row['new_text'] = 'replaced';
 
             // Act
             $this->repository->replaceForBuild($stale->game_version_id, self::NEW_BUILD, [$row]);

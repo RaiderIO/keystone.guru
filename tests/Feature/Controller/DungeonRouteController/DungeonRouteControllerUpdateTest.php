@@ -23,13 +23,13 @@ final class DungeonRouteControllerUpdateTest extends DungeonRouteControllerCreat
     {
         // Arrange
         $user = User::factory()->create();
-        $user->addRole(Role::firstWhere('name', Role::ROLE_USER));
+        $user->addRole(Role::query()->where('name', Role::ROLE_USER)->firstOrFail());
 
         $dungeon = $this->getActiveDungeon();
         $route   = DungeonRoute::factory()->create([
             'author_id'          => $user->id,
             'dungeon_id'         => $dungeon->id,
-            'mapping_version_id' => $dungeon->getCurrentMappingVersion(null, null)->id,
+            'mapping_version_id' => self::currentMappingVersion($dungeon)->id,
             'published_state_id' => PublishedState::ALL[PublishedState::WORLD],
             'expires_at'         => null,
             'title'              => 'Original title',

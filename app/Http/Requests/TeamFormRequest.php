@@ -34,7 +34,7 @@ class TeamFormRequest extends FormRequest
     public function rules(): array
     {
         /** @var Team|null $team */
-        $team = $this->route()->parameter('team');
+        $team = $this->route('team');
 
         if ($team === null) {
             $nameRules = 'required|string|max:32|unique:teams';

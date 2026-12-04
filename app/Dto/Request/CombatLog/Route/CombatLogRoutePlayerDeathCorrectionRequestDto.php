@@ -25,4 +25,9 @@ class CombatLogRoutePlayerDeathCorrectionRequestDto extends CombatLogRoutePlayer
     ) {
         parent::__construct($characterId, $classId, $specId, $itemLevel, $diedAt, $coord);
     }
+
+    public function getGridCoord(): CombatLogRouteCoordRequestDto
+    {
+        return $this->requireValue($this->gridCoord, 'gridCoord');
+    }
 }

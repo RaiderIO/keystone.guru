@@ -147,7 +147,7 @@ class UpdatePullTool extends McpTool
         return Response::structured([
             'pull'                  => $this->dungeonRouteFormatter->formatPull($savedKillZone),
             'route_enemy_forces'    => $dungeonRoute->getEnemyForces(),
-            'enemy_forces_required' => $dungeonRoute->mappingVersion->enemy_forces_required,
+            'enemy_forces_required' => $dungeonRoute->getMappingVersionOrFail()->enemy_forces_required,
         ]);
     }
 

@@ -28,7 +28,7 @@ final class APIDungeonRouteControllerTest extends APIPublicTestCase
 
         try {
             $user = User::factory()->create();
-            $user->addRole(Role::firstWhere('name', Role::ROLE_USER));
+            $user->addRole(Role::query()->where('name', Role::ROLE_USER)->firstOrFail());
             $dungeonRoute = DungeonRoute::factory()->create([
                 'author_id'  => $user->id,
                 'expires_at' => null,
@@ -58,7 +58,7 @@ final class APIDungeonRouteControllerTest extends APIPublicTestCase
 
         try {
             $user = User::factory()->create();
-            $user->addRole(Role::firstWhere('name', Role::ROLE_USER));
+            $user->addRole(Role::query()->where('name', Role::ROLE_USER)->firstOrFail());
             $ownRoute = DungeonRoute::factory()->create([
                 'author_id'  => $user->id,
                 'expires_at' => null,
@@ -93,7 +93,7 @@ final class APIDungeonRouteControllerTest extends APIPublicTestCase
 
         try {
             $user = User::factory()->create();
-            $user->addRole(Role::firstWhere('name', Role::ROLE_USER));
+            $user->addRole(Role::query()->where('name', Role::ROLE_USER)->firstOrFail());
             $routeInA = DungeonRoute::factory()->create([
                 'author_id'  => $user->id,
                 'expires_at' => null,
@@ -104,10 +104,11 @@ final class APIDungeonRouteControllerTest extends APIPublicTestCase
                 ->whereHas('floors')
                 ->get()
                 ->first(static fn(Dungeon $dungeon) => $dungeon->getCurrentMappingVersion(null, null) !== null);
+            self::assertNotNull($dungeonB);
             $routeInB = DungeonRoute::factory()->create([
                 'author_id'          => $user->id,
                 'dungeon_id'         => $dungeonB->id,
-                'mapping_version_id' => $dungeonB->getCurrentMappingVersion(null, null)->id,
+                'mapping_version_id' => self::currentMappingVersion($dungeonB)->id,
                 'expires_at'         => null,
             ]);
 
@@ -132,7 +133,7 @@ final class APIDungeonRouteControllerTest extends APIPublicTestCase
 
         try {
             $user = User::factory()->create();
-            $user->addRole(Role::firstWhere('name', Role::ROLE_USER));
+            $user->addRole(Role::query()->where('name', Role::ROLE_USER)->firstOrFail());
 
             // Act
             $response = $this->actingAs($user)->getJson(route('api.v1.route.index', ['dungeon_id' => (Dungeon::max('id') ?? 0) + 1000]));
@@ -187,7 +188,7 @@ final class APIDungeonRouteControllerTest extends APIPublicTestCase
                 'published_state_id' => PublishedState::ALL[PublishedState::UNPUBLISHED],
             ]);
             $viewer = User::factory()->create();
-            $viewer->addRole(Role::firstWhere('name', Role::ROLE_USER));
+            $viewer->addRole(Role::query()->where('name', Role::ROLE_USER)->firstOrFail());
 
             // Act
             $response = $this->actingAs($viewer)->getJson(route('api.v1.route.show', ['dungeonRoute' => $dungeonRoute]));

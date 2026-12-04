@@ -43,7 +43,7 @@ class APICombatLogController extends Controller
     ): DungeonRouteResource {
         $validated      = $request->validated();
         $combatLogRoute = CombatLogRouteRequestDto::createFromArray($validated);
-        $routeToReplace = $dungeonRouteRepository->findCombatLogRouteByPublicKey($combatLogRoute->settings->publicKey);
+        $routeToReplace = $dungeonRouteRepository->findCombatLogRouteByPublicKey($combatLogRoute->getSettings()->publicKey);
 
         if ($routeToReplace !== null) {
             Gate::authorize('regenerateFromCombatLog', $routeToReplace);

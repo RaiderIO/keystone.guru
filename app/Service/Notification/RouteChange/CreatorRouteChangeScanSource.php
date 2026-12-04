@@ -10,6 +10,7 @@ use App\Repositories\Interfaces\DungeonRoute\DungeonRouteRepositoryInterface;
 use App\Service\Notification\RouteChange\Dtos\RouteChangeCandidate;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
+use UnexpectedValueException;
 
 /**
  * Changed publicly listed routes grouped by their author: each creator is one subject, addressed to
@@ -99,6 +100,7 @@ class CreatorRouteChangeScanSource implements RouteChangeScanSourceInterface
         /** @var DungeonRoute $dungeonRoute */
         $dungeonRoute = $dungeonRoutes->first();
 
-        return $dungeonRoute->author;
+        return $dungeonRoute->author
+            ?? throw new UnexpectedValueException(sprintf('Followed-creator route %d has no author', $dungeonRoute->id));
     }
 }

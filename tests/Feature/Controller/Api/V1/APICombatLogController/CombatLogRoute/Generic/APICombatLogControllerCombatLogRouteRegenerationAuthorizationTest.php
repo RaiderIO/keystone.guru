@@ -105,7 +105,7 @@ class APICombatLogControllerCombatLogRouteRegenerationAuthorizationTest extends 
             // Assert
             $response->assertOk();
             $this->assertSame($original->public_key, $response->json('data.publicKey'));
-            $this->assertSame($author->id, $original->fresh()->author_id);
+            $this->assertSame($author->id, self::freshModel($original)->author_id);
         } finally {
             $author?->delete();
         }

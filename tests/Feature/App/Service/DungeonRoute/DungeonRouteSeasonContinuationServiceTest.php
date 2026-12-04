@@ -57,7 +57,7 @@ final class DungeonRouteSeasonContinuationServiceTest extends DungeonRouteSaveSe
             $this->assertSame($source->public_key, $continuation->clone_of);
             $this->assertSame($source->title, $continuation->title);
             $this->assertSame(PublishedState::ALL[PublishedState::UNPUBLISHED], $continuation->published_state_id);
-            $this->assertSame($olderSeason->id, $source->fresh()->season_id);
+            $this->assertSame($olderSeason->id, self::freshModel($source)->season_id);
         } finally {
             $continuation?->delete();
             $source->delete();
@@ -80,7 +80,7 @@ final class DungeonRouteSeasonContinuationServiceTest extends DungeonRouteSaveSe
             $continuation = $this->service()->continueInNewerSeason($source);
 
             // Assert
-            $this->assertSame($team->id, $continuation->fresh()->team_id);
+            $this->assertSame($team->id, self::freshModel($continuation)->team_id);
         } finally {
             // Logging out after the delete would save the user's remember token, inserting the row again
             Auth::logout();
@@ -156,9 +156,10 @@ final class DungeonRouteSeasonContinuationServiceTest extends DungeonRouteSaveSe
         // Arrange
         [$dungeon, $olderSeason] = $this->findDungeonInSeveralSeasons();
         $existingMappingVersion  = $dungeon->getCurrentMappingVersion(null, null);
-        $source                  = $this->createDungeonRouteInSeason($dungeon, $olderSeason);
-        $newerMappingVersion     = $this->createNewerMappingVersion($dungeon, $existingMappingVersion);
-        $continuation            = null;
+        $this->assertNotNull($existingMappingVersion);
+        $source              = $this->createDungeonRouteInSeason($dungeon, $olderSeason);
+        $newerMappingVersion = $this->createNewerMappingVersion($dungeon, $existingMappingVersion);
+        $continuation        = null;
 
         try {
             // Act
@@ -166,7 +167,7 @@ final class DungeonRouteSeasonContinuationServiceTest extends DungeonRouteSaveSe
 
             // Assert
             $this->assertSame($newerMappingVersion->id, $continuation->mapping_version_id);
-            $this->assertSame($existingMappingVersion->id, $source->fresh()->mapping_version_id);
+            $this->assertSame($existingMappingVersion->id, self::freshModel($source)->mapping_version_id);
         } finally {
             $continuation?->delete();
             $source->delete();
@@ -229,6 +230,7 @@ final class DungeonRouteSeasonContinuationServiceTest extends DungeonRouteSaveSe
 
             // Assert
             $this->assertSame([$olderRoute->id], $result->keys()->all());
+            $this->assertNotNull($result->get($olderRoute->id));
             $this->assertSame($newestSeason->id, $result->get($olderRoute->id)->id);
         } finally {
             $olderRoute->delete();

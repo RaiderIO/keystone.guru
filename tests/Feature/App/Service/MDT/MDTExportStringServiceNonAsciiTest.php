@@ -41,6 +41,7 @@ final class MDTExportStringServiceNonAsciiTest extends MDTExportStringServiceTes
 
             // Assert
             $decoded = $this->decode($encodedString);
+            $this->assertNotNull($decoded);
             $this->assertSame(self::NON_ASCII_TITLE, $decoded['text']);
             $this->assertCount(1, $decoded['objects']);
             $this->assertSame(self::NON_ASCII_COMMENT, $decoded['objects'][0]['d'][4]);

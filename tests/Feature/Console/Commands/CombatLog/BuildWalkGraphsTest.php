@@ -2,17 +2,19 @@
 
 namespace Tests\Feature\Console\Commands\CombatLog;
 
-use App\Logic\WalkGraph\WalkGrid;
 use App\Models\CombatLog\CombatLogWalkGraphContribution;
 use App\Models\WalkGraph\WalkGraph;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Feature\Traits\CreatesWalkGraphEdgeKeys;
 use Tests\TestCases\PublicTestCase;
 
 #[Group('CombatLog')]
 #[Group('WalkGraph')]
 final class BuildWalkGraphsTest extends PublicTestCase
 {
+    use CreatesWalkGraphEdgeKeys;
+
     private const int UI_MAP_ID = 9_990_701;
 
     #[\Override]
@@ -38,7 +40,7 @@ final class BuildWalkGraphsTest extends PublicTestCase
     {
         // Arrange
         CombatLogWalkGraphContribution::factory()
-            ->withEdgeKeys([WalkGrid::edgeKey(0, 0, 1, 0), WalkGrid::edgeKey(1, 0, 2, 0)])
+            ->withEdgeKeys([$this->edgeKey(0, 0, 1, 0), $this->edgeKey(1, 0, 2, 0)])
             ->create(['ui_map_id' => self::UI_MAP_ID]);
 
         // Act
@@ -57,7 +59,7 @@ final class BuildWalkGraphsTest extends PublicTestCase
     {
         // Arrange
         CombatLogWalkGraphContribution::factory()
-            ->withEdgeKeys([WalkGrid::edgeKey(0, 0, 1, 0)])
+            ->withEdgeKeys([$this->edgeKey(0, 0, 1, 0)])
             ->create(['ui_map_id' => self::UI_MAP_ID]);
 
         // Act

@@ -65,7 +65,7 @@ readonly class CombatLogRouteEnemyRecordingsBuilder
             true,
         );
 
-        foreach ($combatLogRoute->npcs as $combatLogRouteNpc) {
+        foreach ($combatLogRoute->getNpcs() as $combatLogRouteNpc) {
             $resolvedEnemy = $combatLogRouteNpc->getResolvedEnemy();
             $currentFloor  = $resolvedEnemy?->floor ?? $previousFloor; // @phpstan-ignore nullsafe.neverNull
 
@@ -281,8 +281,8 @@ readonly class CombatLogRouteEnemyRecordingsBuilder
         try {
             return $this->coordinatesService->calculateMapLocationForIngameLocation(
                 new IngameXY(
-                    $combatLogRouteNpc->coord->x,
-                    $combatLogRouteNpc->coord->y,
+                    $combatLogRouteNpc->getCoord()->getX(),
+                    $combatLogRouteNpc->getCoord()->getY(),
                     $currentFloor,
                 ),
             );
@@ -305,7 +305,7 @@ readonly class CombatLogRouteEnemyRecordingsBuilder
 
         try {
             return $this->coordinatesService->distanceIngameXYToPath(
-                new IngameXY($combatLogRouteNpc->coord->x, $combatLogRouteNpc->coord->y),
+                new IngameXY($combatLogRouteNpc->getCoord()->getX(), $combatLogRouteNpc->getCoord()->getY()),
                 $this->coordinatesService->calculateIngameLocationsForPolyline($enemy->enemyPatrol->polyline, $enemy->floor),
             );
         } catch (InvalidArgumentException) {

@@ -153,9 +153,13 @@ final class SpellPropertyObservationMergedUpsertTest extends PublicTestCase
             $this->assertTrue($observation->updated_at->greaterThan($earlierTimestamp));
         }
 
+        $this->assertNotNull($observations->get(SpellProperty::CounterVanish->value));
         $this->assertSame($existing->id, $observations->get(SpellProperty::CounterVanish->value)->id);
+        $this->assertNotNull($observations->get(SpellProperty::CounterVanish->value));
         $this->assertTrue($earlierTimestamp->equalTo($observations->get(SpellProperty::CounterVanish->value)->created_at));
+        $this->assertNotNull($observations->get(SpellProperty::Aura->value));
         $this->assertTrue($observations->get(SpellProperty::Aura->value)->created_at->greaterThan($earlierTimestamp));
+        $this->assertNotNull($observations->get(SpellProperty::BypassDivineShield->value));
         $this->assertTrue($observations->get(SpellProperty::BypassDivineShield->value)->created_at->greaterThan($earlierTimestamp));
     }
 
@@ -166,7 +170,7 @@ final class SpellPropertyObservationMergedUpsertTest extends PublicTestCase
     private function runExtract(Collection $extractors, array $events): void
     {
         $result         = new ExtractedDataResult();
-        $currentDungeon = new DataExtractionCurrentDungeon(Dungeon::first());
+        $currentDungeon = new DataExtractionCurrentDungeon(Dungeon::firstOrFail());
 
         foreach ($extractors as $extractor) {
             $extractor->beforeExtract($result, self::COMBAT_LOG_PATH);
@@ -211,7 +215,7 @@ final class SpellPropertyObservationMergedUpsertTest extends PublicTestCase
 
     private function timestamp(int $offsetMs): string
     {
-        return sprintf('%s-4', Carbon::create(2024, 8, 2, 16, 24, 18)->addMilliseconds($offsetMs)->format('n/j/Y H:i:s.v'));
+        return sprintf('%s-4', Carbon::createStrict(2024, 8, 2, 16, 24, 18)->addMilliseconds($offsetMs)->format('n/j/Y H:i:s.v'));
     }
 
     private function actorFields(?string $guid): string
@@ -237,6 +241,9 @@ final class SpellPropertyObservationMergedUpsertTest extends PublicTestCase
 
     private function parse(string $rawEvent): BaseEvent
     {
-        return new CombatLogEntry($rawEvent)->parseEvent([], CombatLogVersion::RETAIL_11_0_5);
+        $baseEvent = new CombatLogEntry($rawEvent)->parseEvent([], CombatLogVersion::RETAIL_11_0_5);
+        self::assertNotNull($baseEvent);
+
+        return $baseEvent;
     }
 }

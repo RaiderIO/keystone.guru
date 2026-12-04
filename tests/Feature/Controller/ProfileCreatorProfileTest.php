@@ -862,10 +862,10 @@ final class ProfileCreatorProfileTest extends PublicTestCase
 
             // The blank YouTube field must not be stored as an empty link
             $this->assertSame(1, $creator->socialLinks()->count());
-            $this->assertSame('https://twitch.tv/someone', $creator->socialLinks()->first()->url);
+            $this->assertSame('https://twitch.tv/someone', $creator->socialLinks()->firstOrFail()->url);
 
             $this->assertSame(1, $creator->pinnedDungeonRoutes()->count());
-            $this->assertSame($route->id, $creator->pinnedDungeonRoutes()->first()->dungeon_route_id);
+            $this->assertSame($route->id, $creator->pinnedDungeonRoutes()->firstOrFail()->dungeon_route_id);
         } finally {
             Feature::for($creator)->forget(CreatorProfiles::class);
             UserSocialLink::where('user_id', $creator->id)->delete();

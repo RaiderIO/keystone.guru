@@ -13,6 +13,7 @@ use App\Service\Season\Dtos\SeasonWeek;
 use App\Traits\UserCurrentTime;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
+use UnexpectedValueException;
 
 /**
  * This service provides functionality for reading the current laravel echo service and parsing its contents.
@@ -36,7 +37,7 @@ class SeasonService implements SeasonServiceInterface
     /** @var Collection<int, Collection<int, Season>> Seasons of an expansion, keyed by expansion id */
     private Collection $seasonsPerExpansionCache;
 
-    /** @var array<string, Season> Active season of a dungeon, keyed by dungeon id and region key */
+    /** @var array<string, Season|null> Active season of a dungeon, keyed by dungeon id and region key */
     private array $activeSeasonForDungeonCache = [];
 
     public function __construct(
@@ -75,7 +76,7 @@ class SeasonService implements SeasonServiceInterface
         if ($this->firstSeasonCache === null) {
             $this->firstSeasonCache = Season::query()
                 ->orderBy('start')
-                ->first();
+                ->first() ?? throw new UnexpectedValueException('No seasons exist');
         }
 
         return $this->firstSeasonCache;
@@ -220,24 +221,23 @@ class SeasonService implements SeasonServiceInterface
      */
     private function getSeasonsOfExpansion(Expansion $expansion): Collection
     {
-        if (!$this->seasonsPerExpansionCache->has($expansion->id)) {
+        $seasons = $this->seasonsPerExpansionCache->get($expansion->id);
+        if ($seasons === null) {
             // The header resolves the current season on every page. Kept out of Redis on purpose: the
             // serialized tree is ~340 KB, which made it the largest single source of Redis traffic.
-            $this->seasonsPerExpansionCache->put(
-                $expansion->id,
-                $this->rememberLocal(
-                    sprintf('season_service:seasons_of_expansion:%d', $expansion->id),
-                    config('keystoneguru.cache.seasons_of_expansion.ttl'),
-                    static fn(): Collection => Season::where('expansion_id', $expansion->id)
-                        ->with(['expansion', 'affixGroups', 'dungeons'])
-                        ->orderBy('start')
-                        ->get(),
-                    config('keystoneguru.cache.seasons_of_expansion.enabled'),
-                ),
+            $seasons = $this->rememberLocal(
+                sprintf('season_service:seasons_of_expansion:%d', $expansion->id),
+                config('keystoneguru.cache.seasons_of_expansion.ttl'),
+                static fn(): Collection => Season::where('expansion_id', $expansion->id)
+                    ->with(['expansion', 'affixGroups', 'dungeons'])
+                    ->orderBy('start')
+                    ->get(),
+                config('keystoneguru.cache.seasons_of_expansion.enabled'),
             );
+            $this->seasonsPerExpansionCache->put($expansion->id, $seasons);
         }
 
-        return $this->seasonsPerExpansionCache->get($expansion->id);
+        return $seasons;
     }
 
     /**

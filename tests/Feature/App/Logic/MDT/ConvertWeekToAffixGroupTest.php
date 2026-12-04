@@ -134,6 +134,7 @@ final class ConvertWeekToAffixGroupTest extends TestCase
 
         // Assert - week 0 wraps to the end of the rotation, the week before week 1
         $this->assertNotNull($affixGroup);
+        $this->assertNotNull($season->affixGroups->last());
         $this->assertEquals($season->affixGroups->last()->id, $affixGroup->id);
     }
 
@@ -160,6 +161,7 @@ final class ConvertWeekToAffixGroupTest extends TestCase
 
         // Assert
         $this->assertNotNull($affixGroup);
+        $this->assertNotNull($season->affixGroups->get($season->start_affix_group_index));
         $this->assertEquals($season->affixGroups->get($season->start_affix_group_index)->id, $affixGroup->id);
     }
 
@@ -186,6 +188,7 @@ final class ConvertWeekToAffixGroupTest extends TestCase
 
         // Assert
         $this->assertNotNull($affixGroup);
+        $this->assertNotNull($season->affixGroups->get($season->start_affix_group_index));
         $this->assertEquals($season->affixGroups->get($season->start_affix_group_index)->id, $affixGroup->id);
     }
 
@@ -298,7 +301,9 @@ final class ConvertWeekToAffixGroupTest extends TestCase
         $season        = Season::with('affixGroups')->findOrFail($seasonId);
         $count         = $season->affixGroups->count();
         $startingGroup = $season->affixGroups->get($season->start_affix_group_index);
+        $this->assertNotNull($startingGroup);
         $previousGroup = $season->affixGroups->get(($season->start_affix_group_index + $count - 1) % $count);
+        $this->assertNotNull($previousGroup);
 
         // Act
         $startingWeek = Conversion::convertAffixGroupToWeek(AffixGroup::findOrFail($startingGroup->id));
@@ -351,7 +356,7 @@ final class ConvertWeekToAffixGroupTest extends TestCase
     public function convertAffixGroupToWeek_givenSeasonRelationNotLoaded_returnsWeekWithoutLazyLoading(): void
     {
         // Arrange
-        $affixGroupId = Season::with('affixGroups')->findOrFail(Season::SEASON_SL_S4)->affixGroups->first()->id;
+        $affixGroupId = Season::with('affixGroups')->findOrFail(Season::SEASON_SL_S4)->affixGroups->firstOrFail()->id;
         $affixGroup   = AffixGroup::findOrFail($affixGroupId);
         $this->assertFalse($affixGroup->relationLoaded('season'));
 

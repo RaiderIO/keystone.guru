@@ -56,14 +56,16 @@ final class TravelDelayCalibrationServiceTest extends PublicTestCase
         // Assert
         $this->assertCount(1, $transitions, 'The first pull has no pull before it to travel from');
         /** @var TravelDelayTransition $transition */
-        $transition = $transitions->first();
+        $transition = $transitions->firstOrFail();
         $this->assertSame('some_dungeon', $transition->dungeonKey);
         $this->assertSame(2, $transition->pullIndex);
         $this->assertSame(20, $transition->predictedSeconds);
         $this->assertEqualsWithDelta(12.5, $transition->observedSeconds, 0.0001);
         $this->assertNull($transition->exclusion, 'A player death after the gap must not exclude it');
         $this->assertEqualsWithDelta(140.5, $transition->predictedYards, 0.0001);
+        $this->assertNotNull($transition->previousPullEndedAt);
         $this->assertTrue($transition->previousPullEndedAt->equalTo($runStart->copy()->addSeconds(30)));
+        $this->assertNotNull($transition->pullStartedAt);
         $this->assertTrue($transition->pullStartedAt->equalTo($runStart->copy()->addMilliseconds(42500)));
     }
 
@@ -86,8 +88,8 @@ final class TravelDelayCalibrationServiceTest extends PublicTestCase
 
         // Assert
         $this->assertCount(1, $transitions);
-        $this->assertEqualsWithDelta(-5.0, $transitions->first()->observedSeconds, 0.0001);
-        $this->assertSame(TravelDelayExclusion::Overlap, $transitions->first()->exclusion);
+        $this->assertEqualsWithDelta(-5.0, $transitions->firstOrFail()->observedSeconds, 0.0001);
+        $this->assertSame(TravelDelayExclusion::Overlap, $transitions->firstOrFail()->exclusion);
     }
 
     #[Test]
@@ -109,7 +111,7 @@ final class TravelDelayCalibrationServiceTest extends PublicTestCase
 
         // Assert
         $this->assertCount(1, $transitions);
-        $this->assertSame(TravelDelayExclusion::PlayerDeath, $transitions->first()->exclusion);
+        $this->assertSame(TravelDelayExclusion::PlayerDeath, $transitions->firstOrFail()->exclusion);
     }
 
     #[Test]
@@ -176,7 +178,7 @@ final class TravelDelayCalibrationServiceTest extends PublicTestCase
             $transitions->map(static fn(TravelDelayTransition $transition): int => $transition->pullIndex)->all(),
             'Every pull after the first gets one transition, in pull order',
         );
-        $this->assertSame('ara_karacityofechoes', $transitions->first()->dungeonKey);
+        $this->assertSame('ara_karacityofechoes', $transitions->firstOrFail()->dungeonKey);
         $this->assertTrue(
             $transitions->contains(static fn(TravelDelayTransition $transition): bool => $transition->predictedSeconds > 0),
             'The route must have been pathed, or every predicted delay is 0',
@@ -199,7 +201,7 @@ final class TravelDelayCalibrationServiceTest extends PublicTestCase
             $this->getJsonData(self::FIXTURE_NAME, self::FIXTURE_ROOT_PATH),
         );
         $loggedDeathTimes = collect($combatLogRoute->npcs)
-            ->map(static fn(CombatLogRouteNpcRequestDto $npc): string => Carbon::createFromFormat(CombatLogRouteRequestDto::DATE_TIME_FORMAT, $npc->diedAt)->format('Y-m-d H:i:s.v'))
+            ->map(static fn(CombatLogRouteNpcRequestDto $npc): string => $npc->getDiedAt()->format('Y-m-d H:i:s.v'))
             ->all();
 
         // Act
@@ -208,6 +210,7 @@ final class TravelDelayCalibrationServiceTest extends PublicTestCase
         // Assert
         $this->assertGreaterThan(1, $transitions->count());
         foreach ($transitions as $transition) {
+            $this->assertNotNull($transition->previousPullEndedAt);
             $this->assertContains(
                 $transition->previousPullEndedAt->format('Y-m-d H:i:s.v'),
                 $loggedDeathTimes,

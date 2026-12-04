@@ -124,7 +124,7 @@ final class MapContextDungeonExploreTest extends PublicTestCase
             resolve:       static fn(Dungeon $dungeon) => $seasonService->getMostRecentSeasonForDungeon($dungeon),
         );
 
-        $firstSeasonWeek = $seasonService->getSeasonWeeks($season, $region)->first();
+        $firstSeasonWeek = $seasonService->getSeasonWeeks($season, $region)->firstOrFail();
 
         // Act
         $seasonWeeks = app(MapContextServiceInterface::class)
@@ -144,7 +144,8 @@ final class MapContextDungeonExploreTest extends PublicTestCase
         config(['keystoneguru.heatmap.continent.week_count' => 4]);
         $dungeon        = Dungeon::where('key', DungeonKey::KALIMDOR->value)->firstOrFail();
         $mappingVersion = $dungeon->getCurrentMappingVersion(null, null);
-        $expected       = app(SeasonServiceInterface::class)->getRecentWeeks(GameServerRegion::getUserOrDefaultRegion(null), 4)
+        $this->assertNotNull($mappingVersion);
+        $expected = app(SeasonServiceInterface::class)->getRecentWeeks(GameServerRegion::getUserOrDefaultRegion(null), 4)
             ->map(static fn(SeasonWeek $seasonWeek): array => [
                 'week'   => $seasonWeek->week,
                 'period' => $seasonWeek->period,

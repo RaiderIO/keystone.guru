@@ -43,6 +43,10 @@ class RaidEventsCollection implements RaidEventOutputInterface, RaidEventsCollec
             foreach ($pathsToKillZones as $path) {
                 foreach ($path as $pathStep) {
                     $floor = $pathStep->latLng->getFloor();
+                    if ($floor === null) {
+                        continue;
+                    }
+
                     $floor->setRelation(
                         'mountableAreas',
                         $mountableAreasCache->get(
@@ -136,6 +140,6 @@ class RaidEventsCollection implements RaidEventOutputInterface, RaidEventsCollec
         $result .= implode(PHP_EOL, $pullStrings);
 
         // Trims all individual lines: https://stackoverflow.com/a/1655181/771270
-        return preg_replace('/^\s+|\s+$/m', '', $result);
+        return preg_replace('/^\s+|\s+$/m', '', $result) ?? $result;
     }
 }

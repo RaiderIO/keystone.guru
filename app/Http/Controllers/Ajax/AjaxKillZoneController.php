@@ -45,7 +45,7 @@ class AjaxKillZoneController extends Controller
         RequestViewContextInterface  $requestViewContext,
         DungeonRoute                 $dungeonRoute,
     ): array {
-        $useFacade = $dungeonRoute->mappingVersion->facade_enabled &&
+        $useFacade = $dungeonRoute->getMappingVersionOrFail()->facade_enabled &&
             User::getCurrentUserMapFacadeStyle() === User::MAP_FACADE_STYLE_FACADE;
 
         return $killZonePathService->calculateForRoute(
@@ -219,7 +219,7 @@ class AjaxKillZoneController extends Controller
 
                 // Save enemy data at once and not one by one - it's slow
                 $killZoneEnemies = [];
-                $enemies         = $dungeonRoute->mappingVersion->enemies->keyBy('id');
+                $enemies         = $dungeonRoute->getMappingVersionOrFail()->enemies->keyBy('id');
                 $validEnemyIds   = $enemies->pluck('id')->toArray();
 
                 $killZoneIds = $killZones->pluck('id')->values()->toArray();
@@ -239,7 +239,11 @@ class AjaxKillZoneController extends Controller
 
                             // Assign kill zone to each passed enemy
                             foreach ($killZoneDataEnemies as $killZoneDataEnemyId) {
-                                $enemy             = $enemies->get($killZoneDataEnemyId);
+                                $enemy = $enemies->get($killZoneDataEnemyId);
+                                if ($enemy === null) {
+                                    continue;
+                                }
+
                                 $killZoneEnemies[] = [
                                     'kill_zone_id' => $killZoneId,
                                     'npc_id'       => $enemy->mdt_npc_id ?? $enemy->npc_id,

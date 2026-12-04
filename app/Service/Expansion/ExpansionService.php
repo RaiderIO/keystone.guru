@@ -10,6 +10,7 @@ use App\Service\Season\SeasonAffixGroupServiceInterface;
 use Exception;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
+use UnexpectedValueException;
 
 class ExpansionService implements ExpansionServiceInterface
 {
@@ -55,14 +56,14 @@ class ExpansionService implements ExpansionServiceInterface
 
         // Called from all over a single request - the controller, the repositories and the view
         // composers each asked the database again for the same row (#4587)
-        if (!$this->currentExpansionCache->has($gameServerRegion->key)) {
-            $this->currentExpansionCache->put(
-                $gameServerRegion->key,
-                $this->getExpansionAt(Carbon::now(), $gameServerRegion),
-            );
+        $currentExpansion = $this->currentExpansionCache->get($gameServerRegion->key);
+        if ($currentExpansion === null) {
+            $currentExpansion = $this->getExpansionAt(Carbon::now(), $gameServerRegion)
+                ?? throw new UnexpectedValueException(sprintf('No expansion is current in region %s', $gameServerRegion->key));
+            $this->currentExpansionCache->put($gameServerRegion->key, $currentExpansion);
         }
 
-        return $this->currentExpansionCache->get($gameServerRegion->key);
+        return $currentExpansion;
     }
 
     public function getNextExpansion(?GameServerRegion $gameServerRegion = null): ?Expansion
@@ -79,9 +80,9 @@ class ExpansionService implements ExpansionServiceInterface
     public function getData(
         SeasonAffixGroupServiceInterface $seasonAffixGroupService,
         Expansion                        $expansion,
-        ?GameServerRegion                $gameServerRegion = null,
+        GameServerRegion                 $gameServerRegion,
     ): ExpansionData {
-        return new ExpansionData($this, $seasonAffixGroupService, $expansion, $gameServerRegion ?? GameServerRegion::getDefaultRegion());
+        return new ExpansionData($this, $seasonAffixGroupService, $expansion, $gameServerRegion);
     }
 
     /**
@@ -123,9 +124,8 @@ class ExpansionService implements ExpansionServiceInterface
      *
      * @throws Exception
      */
-    public function getCurrentAffixGroup(Expansion $expansion, ?GameServerRegion $gameServerRegion = null): ?AffixGroup
+    public function getCurrentAffixGroup(Expansion $expansion, GameServerRegion $gameServerRegion): ?AffixGroup
     {
-        $gameServerRegion ??= GameServerRegion::getDefaultRegion();
         $season = $this->getCurrentSeason($expansion, $gameServerRegion);
 
         return $season !== null ? resolve(SeasonAffixGroupServiceInterface::class)->getCurrentAffixGroupInRegion($season, $gameServerRegion) : null;

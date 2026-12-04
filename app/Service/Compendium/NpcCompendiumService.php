@@ -154,7 +154,7 @@ class NpcCompendiumService implements NpcCompendiumServiceInterface
         /** @var Collection<int, string> $dates */
         $dates = collect([$dateString]);
 
-        return $this->getEventsForDates($dates, $dungeon)->get($dateString);
+        return $this->getEventsForDates($dates, $dungeon)->get($dateString) ?? collect();
     }
 
     public function getEventsForDates(Collection $dates, ?Dungeon $dungeon = null): Collection

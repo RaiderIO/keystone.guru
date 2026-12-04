@@ -78,13 +78,16 @@ final class PackDistanceServiceTest extends PublicTestCase
 
             // Assert
             $firstToSecond = collect($neighbours[$first->id])->firstWhere('enemy_pack_id', $second->id);
+            self::assertNotNull($firstToSecond);
             $this->assertSame(12345.6, $firstToSecond['distance']);
             $this->assertFalse($firstToSecond['unverified']);
 
             $secondToFirst = collect($neighbours[$second->id])->firstWhere('enemy_pack_id', $first->id);
+            self::assertNotNull($secondToFirst);
             $this->assertSame(12345.6, $secondToFirst['distance'], 'A pair is stored once and must read from both ends');
 
             $firstToThird = collect($neighbours[$first->id])->firstWhere('enemy_pack_id', $third->id);
+            self::assertNotNull($firstToThird);
             $this->assertTrue($firstToThird['unverified']);
             $this->assertEqualsWithDelta(
                 app(CoordinatesServiceInterface::class)->distanceIngameXY($centroids[$first->id], $centroids[$third->id]),

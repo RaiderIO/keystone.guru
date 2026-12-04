@@ -23,18 +23,18 @@ class LaratrustSeeder extends Seeder implements TableSeederInterface
     public function run(): void
     {
         if (config('app.type') !== 'local') {
-            $this->command->error('You are not allowed to run this seeder on non-local development environments!');
+            $this->command?->error('You are not allowed to run this seeder on non-local development environments!');
 
             return;
         }
 
         if (User::count() > 0) {
-            $this->command->error('You are not allowed to run this seeder when there\'s already users!');
+            $this->command?->error('You are not allowed to run this seeder when there\'s already users!');
 
             return;
         }
 
-        $this->command->info('Truncating User, Role and Permission tables');
+        $this->command?->info('Truncating User, Role and Permission tables');
         $this->truncateLaratrustTables();
 
         $config = config('laratrust_seeder.roles_structure');
@@ -52,7 +52,7 @@ class LaratrustSeeder extends Seeder implements TableSeederInterface
             ]);
             $permissions = [];
 
-            $this->command->info('Creating Role ' . strtoupper($key));
+            $this->command?->info('Creating Role ' . strtoupper($key));
 
             // Reading role permission modules
             foreach ($modules as $module => $value) {
@@ -65,7 +65,7 @@ class LaratrustSeeder extends Seeder implements TableSeederInterface
                         'description'  => ucfirst($permissionValue) . ' ' . ucfirst($module),
                     ])->id;
 
-                    $this->command->info('Creating Permission to ' . $permissionValue . ' for ' . $module);
+                    $this->command?->info('Creating Permission to ' . $permissionValue . ' for ' . $module);
                 }
             }
 
@@ -73,7 +73,7 @@ class LaratrustSeeder extends Seeder implements TableSeederInterface
             $role->permissions()->sync($permissions);
 
             if (Config::get('laratrust_seeder.create_users')) {
-                $this->command->info("Creating '{$key}' user");
+                $this->command?->info("Creating '{$key}' user");
                 // Create default user for each role
                 $user = User::create([
                     'name'                  => ucwords(str_replace('_', ' ', $key)),

@@ -109,11 +109,16 @@ readonly class CombatLogRouteEnemyResolutionAnalysisService implements CombatLog
         $groups = [];
         foreach ($pointsPerGroup as $groupKey => $points) {
             $floorId = (int)explode('|', $groupKey)[0];
+            $floor   = $floors->get($floorId);
+            if ($floor === null) {
+                continue;
+            }
+
             /** @var Enemy|null $firstEnemy */
             $firstEnemy = $enemies->get($points[0]['enemy_id']);
 
             $groups[] = $this->buildGroup(
-                $floors->get($floorId),
+                $floor,
                 str_contains($groupKey, '|pack|') ? $firstEnemy : null,
                 $points,
                 $npcs,

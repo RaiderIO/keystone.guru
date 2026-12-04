@@ -104,7 +104,7 @@ class EnemyPatrolImporter
                         }
                     }
 
-                    $verticesAttributes = $existingEnemyPatrol?->polyline->getAttributes() ?? null;
+                    $verticesAttributes = $existingEnemyPatrol?->polyline?->getAttributes() ?? null;
                     if (empty($verticesAttributes)) {
                         $vertices = [];
                         foreach ($mdtNpcClone['patrol'] as $xy) {

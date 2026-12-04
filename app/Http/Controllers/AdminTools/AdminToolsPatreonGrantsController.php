@@ -26,7 +26,7 @@ class AdminToolsPatreonGrantsController extends Controller
         User                    $user,
         PatreonServiceInterface $patreonService,
     ): RedirectResponse {
-        if ($patreonService->revokeManualGrant($user, auth()->user())) {
+        if ($patreonService->revokeManualGrant($user, auth()->user() ?? abort(403))) {
             Session::flash('status', __('controller.admintools.flash.patreon_manual_grant_revoked', ['user' => $user->name]));
         } else {
             Session::flash('warning', __('controller.admintools.flash.patreon_manual_grant_nothing_to_revoke', ['user' => $user->name]));
@@ -78,6 +78,10 @@ class AdminToolsPatreonGrantsController extends Controller
             ->get();
 
         foreach ($legacyLinks as $legacyLink) {
+            if ($legacyLink->user === null) {
+                continue;
+            }
+
             $rows->push(new ManualGrantOverviewRow(
                 user:      $legacyLink->user,
                 grantedAt: $legacyLink->created_at,

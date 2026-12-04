@@ -26,7 +26,7 @@ final class FloorMappingVersionRelationsTest extends PublicTestCase
     public function relation_givenNoMappingVersionWhileAUserAndAGuestCookieOnAnotherGameVersion_scopesToTheDefaultMappingVersion(string $relation): void
     {
         // Arrange
-        $classicEra              = GameVersion::firstWhere('key', GameVersion::GAME_VERSION_CLASSIC_ERA);
+        $classicEra              = GameVersion::query()->where('key', GameVersion::GAME_VERSION_CLASSIC_ERA)->firstOrFail();
         $loggedInUser            = null;
         $_COOKIE['game_version'] = $classicEra->key;
 
@@ -55,7 +55,7 @@ final class FloorMappingVersionRelationsTest extends PublicTestCase
     public function relation_givenMappingVersion_scopesToThatMappingVersion(string $relation): void
     {
         // Arrange
-        $classicEra = GameVersion::firstWhere('key', GameVersion::GAME_VERSION_CLASSIC_ERA);
+        $classicEra = GameVersion::query()->where('key', GameVersion::GAME_VERSION_CLASSIC_ERA)->firstOrFail();
         unset($_COOKIE['game_version']);
         $dungeon               = $this->createDungeon();
         $defaultMappingVersion = $dungeon->mappingVersions()->sole();

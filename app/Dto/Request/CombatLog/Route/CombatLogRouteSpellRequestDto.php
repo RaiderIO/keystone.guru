@@ -29,6 +29,16 @@ class CombatLogRouteSpellRequestDto extends RequestDto implements Arrayable
     public function getCastAt(): Carbon
     {
         return $this->castAtCarbon ??
-            $this->castAtCarbon = Carbon::createFromFormat(CombatLogRouteRequestDto::DATE_TIME_FORMAT, $this->castAt);
+            $this->castAtCarbon = $this->parseDateTime(CombatLogRouteRequestDto::DATE_TIME_FORMAT, $this->castAt, 'castAt');
+    }
+
+    public function getCoord(): CombatLogRouteCoordRequestDto
+    {
+        return $this->requireValue($this->coord, 'coord');
+    }
+
+    public function getSpellId(): int
+    {
+        return $this->requireValue($this->spellId, 'spellId');
     }
 }

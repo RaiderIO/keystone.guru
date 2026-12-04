@@ -41,17 +41,19 @@ final class FloorControllerMappingTest extends PublicTestCase
         }
 
         $dungeon = $contextDungeons->first();
-        $floor   = $dungeon->floors()->firstOrFail();
+        self::assertNotNull($dungeon);
+        $floor = $dungeon->floors()->firstOrFail();
 
-        $otherDungeon                     = $contextDungeons->get(1);
+        $otherDungeon = $contextDungeons->get(1);
+        self::assertNotNull($otherDungeon);
         $otherDungeonNewestFloor          = $otherDungeon->floors()->firstOrFail();
-        $otherDungeonNewestMappingVersion = $otherDungeon->getCurrentMappingVersion(null, null);
+        $otherDungeonNewestMappingVersion = self::currentMappingVersion($otherDungeon);
 
         // Act
         $response = $this->get(route('admin.floor.edit.mapping', [
             'dungeon'         => $dungeon,
             'floor'           => $floor,
-            'mapping_version' => $dungeon->getCurrentMappingVersion(null, null),
+            'mapping_version' => self::currentMappingVersion($dungeon),
         ]));
 
         // Assert
@@ -76,7 +78,7 @@ final class FloorControllerMappingTest extends PublicTestCase
         $response = $this->get(route('admin.floor.edit.mapping', [
             'dungeon'         => $dungeon,
             'floor'           => $floor,
-            'mapping_version' => $dungeon->getCurrentMappingVersion(null, null),
+            'mapping_version' => self::currentMappingVersion($dungeon),
         ]));
 
         // Assert

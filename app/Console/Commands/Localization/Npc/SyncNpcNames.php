@@ -36,7 +36,7 @@ class SyncNpcNames extends BaseSyncCommand
     public function handle(WowheadTranslationServiceInterface $wowheadService): void
     {
         $gameVersionKey = $this->argument('gameVersion');
-        $gameVersion    = GameVersion::firstWhere('key', $gameVersionKey);
+        $gameVersion    = GameVersion::where('key', $gameVersionKey)->firstOrFail();
 
         $npcNamesByLocale = $wowheadService->getNpcNames($gameVersion);
         $englishNpcNames  = __('npcs', [], 'en_US');

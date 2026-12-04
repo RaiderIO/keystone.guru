@@ -56,7 +56,7 @@ final class SpeedrunRequiredNpcsTest extends PublicTestCase
 
         try {
             // Act
-            $rendered = $this->renderPartial($floor->fresh());
+            $rendered = $this->renderPartial(self::freshModel($floor));
 
             // Assert
             $this->assertStringContainsString('admin_speedrun_required_npcs_10_man_tab', $rendered);

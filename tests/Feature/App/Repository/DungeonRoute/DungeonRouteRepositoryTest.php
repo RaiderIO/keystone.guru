@@ -89,6 +89,7 @@ final class DungeonRouteRepositoryTest extends PublicTestCase
         ]);
 
         try {
+            $this->assertNotNull($dungeonRoute->mappingVersion);
             $filter = new DungeonRouteSearchFilter(
                 mappingVersion: $dungeonRoute->mappingVersion,
                 title: 'UniqueTestRouteTitle12345',
@@ -138,6 +139,7 @@ final class DungeonRouteRepositoryTest extends PublicTestCase
         ]);
 
         try {
+            $this->assertNotNull($dungeonRoute->mappingVersion);
             $filter = new DungeonRouteSearchFilter(
                 mappingVersion: $dungeonRoute->mappingVersion,
                 title: $title,
@@ -189,6 +191,7 @@ final class DungeonRouteRepositoryTest extends PublicTestCase
         ]);
 
         try {
+            $this->assertNotNull($dungeonRoute->mappingVersion);
             $filter = new DungeonRouteSearchFilter(
                 mappingVersion: $dungeonRoute->mappingVersion,
                 title: $title,
@@ -487,6 +490,7 @@ final class DungeonRouteRepositoryTest extends PublicTestCase
             // Assert
             $dungeonRoute->refresh();
             $this->assertSame(1, $result);
+            $this->assertNotNull($dungeonRoute->last_accessed_at);
             $this->assertTrue($dungeonRoute->last_accessed_at->isToday());
             $this->assertSame($updatedAt, $dungeonRoute->updated_at->toDateTimeString());
         } finally {
@@ -522,6 +526,7 @@ final class DungeonRouteRepositoryTest extends PublicTestCase
             // Assert
             $dungeonRoute->refresh();
             $this->assertSame(0, $result);
+            $this->assertNotNull($dungeonRoute->last_accessed_at);
             $this->assertSame($lastAccessedAt, $dungeonRoute->last_accessed_at->toDateTimeString());
         } finally {
             $dungeonRoute?->delete();

@@ -38,7 +38,7 @@ trait GeneratesDungeonRoutes
 
         return DungeonRoute::factory()->create([
             'dungeon_id'         => $dungeon->id,
-            'mapping_version_id' => $dungeon->getCurrentMappingVersion(null, null)->id,
+            'mapping_version_id' => self::currentMappingVersion($dungeon)->id,
         ]);
     }
 
@@ -60,7 +60,7 @@ trait GeneratesDungeonRoutes
 
             if (
                 !Conversion::hasMDTDungeonName($dungeonRoute->dungeon->key) ||
-                $dungeonRoute->mappingVersion->facade_enabled
+                $dungeonRoute->getMappingVersionOrFail()->facade_enabled
             ) {
                 $dungeonRoute = null;
             }
@@ -97,7 +97,7 @@ trait GeneratesDungeonRoutes
 
             if (
                 !Conversion::hasMDTDungeonName($dungeonRoute->dungeon->key) ||
-                $dungeonRoute->mappingVersion->facade_enabled ||
+                $dungeonRoute->getMappingVersionOrFail()->facade_enabled ||
                 $this->getSafeMdtEnemies($dungeonRoute, $enemyCount, $enemyFilter)->count() < $enemyCount
             ) {
                 $dungeonRoute = null;
@@ -130,7 +130,7 @@ trait GeneratesDungeonRoutes
             'cacheService'       => app(CacheServiceInterface::class),
             'coordinatesService' => app(CoordinatesServiceInterface::class),
             'dungeon'            => $dungeonRoute->dungeon,
-        ])->getClonesAsEnemies($dungeonRoute->mappingVersion, $dungeonRoute->dungeon->floors);
+        ])->getClonesAsEnemies($dungeonRoute->getMappingVersionOrFail(), $dungeonRoute->dungeon->floors);
 
         // Lookup: "effectiveNpcId_mdt_id" => MDT clone (used to find mdt_npc_index per enemy)
         $mdtCloneByPair = $mdtClones->keyBy(
@@ -146,12 +146,15 @@ trait GeneratesDungeonRoutes
         $mdtClonesByNpcIndex = $mdtClones->groupBy('mdt_npc_index');
 
         // Lookup: "effectiveNpcId_mdt_id" => every enemy of the mapping version the import could match to it
+        self::assertNotNull($dungeonRoute->mappingVersion);
         $enemiesByImportPair = $dungeonRoute->mappingVersion->enemies()
             ->whereNotNull('mdt_id')
             ->get()
             ->groupBy(static fn(Enemy $enemy): string => sprintf('%d_%d', $enemy->mdt_npc_id ?? $enemy->npc_id, $enemy->mdt_id));
 
         $dungeon = $dungeonRoute->dungeon;
+
+        self::assertNotNull($dungeonRoute->mappingVersion);
 
         return $dungeonRoute->mappingVersion->enemies()
             ->whereNotNull('mdt_id')
@@ -185,7 +188,7 @@ trait GeneratesDungeonRoutes
 
                 $importedEnemies = $enemiesByImportPair->get(sprintf('%d_%d', $importedMdtClone->npc_id, $importedMdtClone->mdt_id));
 
-                return $importedEnemies?->count() === 1 && $importedEnemies->first()->id === $enemy->id;
+                return $importedEnemies?->count() === 1 && $importedEnemies->first()?->id === $enemy->id;
             })
             ->filter(static fn(Enemy $enemy): bool => $enemyFilter === null || $enemyFilter($enemy))
             ->shuffle()

@@ -28,7 +28,7 @@ use Override;
  * @property string   $faction
  *
  * @property MappingVersion $mappingVersion
- * @property Floor|null     $floor
+ * @property Floor          $floor
  * @property Polyline|null  $polyline
  * @property Polyline|null  $mdtPolyline
  *
@@ -104,7 +104,7 @@ class EnemyPatrol extends Model implements HasPolylineInterface, MappingModelClo
 
     public function getDungeonId(): ?int
     {
-        return $this->floor?->dungeon_id;
+        return $this->floor->dungeon_id;
     }
 
     public function cloneForNewMappingVersion(

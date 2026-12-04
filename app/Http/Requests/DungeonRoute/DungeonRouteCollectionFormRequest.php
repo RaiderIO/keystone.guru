@@ -308,6 +308,8 @@ class DungeonRouteCollectionFormRequest extends FormRequest
             ->filter();
         [$keptDungeonRoutes, $joiningDungeonRoutes] = $submittedDungeonRoutes
             ->partition(static fn(DungeonRoute $dungeonRoute): bool => in_array($dungeonRoute->id, $memberIds, true));
+        /** @var Collection<int, DungeonRoute> $keptDungeonRoutes partition() always returns two collections */
+        /** @var Collection<int, DungeonRoute> $joiningDungeonRoutes partition() always returns two collections */
 
         $overLimitDungeonRoutes = app(DungeonRouteCollectionServiceInterface::class)
             ->getDungeonRoutesOverDungeonLimit($joiningDungeonRoutes, $keptDungeonRoutes);

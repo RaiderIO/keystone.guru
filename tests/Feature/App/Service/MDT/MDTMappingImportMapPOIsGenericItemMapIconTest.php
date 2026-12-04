@@ -138,8 +138,8 @@ final class MDTMappingImportMapPOIsGenericItemMapIconTest extends PublicTestCase
             $this->fail('No non-facade dungeon found with a floor with no mdt_sub_level override.');
         }
 
-        $mappingVersion = $dungeon->mappingVersions->sortByDesc('id')->first();
-        $floor          = $dungeon->floors->first(fn(Floor $floor) => $floor->mdt_sub_level === null && $floor->active);
+        $mappingVersion = $dungeon->mappingVersions->sortByDesc('id')->firstOrFail();
+        $floor          = $dungeon->floors->firstOrFail(fn(Floor $floor) => $floor->mdt_sub_level === null && $floor->active);
 
         return [$dungeon, $mappingVersion, $floor];
     }

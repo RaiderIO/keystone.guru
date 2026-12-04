@@ -26,7 +26,7 @@ class DungeonRouteUpgradeDraftServiceLogging extends StructuredLogging implement
         $this->end(__METHOD__, get_defined_vars());
     }
 
-    public function applyStart(int $draftDungeonRouteId, int $originalDungeonRouteId): void
+    public function applyStart(int $draftDungeonRouteId, ?int $originalDungeonRouteId): void
     {
         $this->start(__METHOD__, get_defined_vars());
     }

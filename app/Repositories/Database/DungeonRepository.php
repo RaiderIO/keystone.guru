@@ -143,7 +143,7 @@ class DungeonRepository extends DatabaseRepository implements DungeonRepositoryI
             ->where('expansions.active', true)
             ->where('dungeons.active', true)
             ->when($expansionKey !== null, static fn(Builder $query) => $query->where('expansions.key', $expansionKey))
-            ->when($gameVersion !== null, static fn(Builder $query) => $query->forGameVersion($gameVersion))
+            ->when($gameVersion, static fn(Builder $query, GameVersion $gameVersion) => $query->forGameVersion($gameVersion))
             ->with(['expansion', 'floors', 'dungeonSpeedrunDifficulties'])
             ->orderBy('dungeons.id')
             ->get();

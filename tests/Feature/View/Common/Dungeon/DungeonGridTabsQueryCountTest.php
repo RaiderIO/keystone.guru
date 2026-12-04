@@ -87,7 +87,7 @@ final class DungeonGridTabsQueryCountTest extends PublicTestCase
     public function select_givenGameVersionWithManyExpansions_queriesDungeonListOnce(string $routeName): void
     {
         // Arrange
-        $gameVersion = GameVersion::firstWhere('key', GameVersion::GAME_VERSION_RETAIL);
+        $gameVersion = GameVersion::query()->where('key', GameVersion::GAME_VERSION_RETAIL)->firstOrFail();
         $this->assertGreaterThan(1, app(ViewServiceInterface::class)->getActiveExpansions()->count());
         $url = route($routeName, ['gameVersion' => $gameVersion]);
 
@@ -98,6 +98,7 @@ final class DungeonGridTabsQueryCountTest extends PublicTestCase
         });
 
         // Assert
+        $this->assertNotNull($response);
         $response->assertOk();
         $this->assertCount(1, $dungeonListQueries, implode(PHP_EOL, $dungeonListQueries));
     }
@@ -118,7 +119,7 @@ final class DungeonGridTabsQueryCountTest extends PublicTestCase
     public function render_givenGameVersion_rendersEachExpansionsActiveInstancesInNameOrder(string $gameVersionKey): void
     {
         // Arrange
-        $gameVersion = GameVersion::firstWhere('key', $gameVersionKey);
+        $gameVersion = GameVersion::query()->where('key', $gameVersionKey)->firstOrFail();
         $initialTabs = $this->expectedExpansionTabs($gameVersion);
         $this->assertNotEmpty($initialTabs);
         $firstTab = reset($initialTabs);

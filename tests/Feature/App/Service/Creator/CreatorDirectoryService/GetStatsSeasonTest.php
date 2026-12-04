@@ -17,7 +17,7 @@ final class GetStatsSeasonTest extends PublicTestCase
     public function getStatsSeason_givenGameVersionWithSeasons_returnsTheCurrentSeason(): void
     {
         // Arrange
-        $retail = GameVersion::firstWhere('key', GameVersion::GAME_VERSION_RETAIL);
+        $retail = GameVersion::query()->where('key', GameVersion::GAME_VERSION_RETAIL)->firstOrFail();
         $this->assertTrue((bool)$retail->has_seasons, 'Fixture assumption changed - retail must have seasons.');
         $currentSeason = app(SeasonServiceInterface::class)->getCurrentSeason();
         $this->assertNotNull($currentSeason, 'Expected a current season to be seeded.');
@@ -33,7 +33,7 @@ final class GetStatsSeasonTest extends PublicTestCase
     public function getStatsSeason_givenGameVersionWithoutSeasons_returnsNull(): void
     {
         // Arrange
-        $classicEra = GameVersion::firstWhere('key', GameVersion::GAME_VERSION_CLASSIC_ERA);
+        $classicEra = GameVersion::query()->where('key', GameVersion::GAME_VERSION_CLASSIC_ERA)->firstOrFail();
         $this->assertFalse((bool)$classicEra->has_seasons, 'Fixture assumption changed - classic era must have no seasons.');
         $this->assertTrue((bool)GameVersion::getDefaultGameVersion()->has_seasons, 'Fixture assumption changed - the default game version must have seasons.');
 

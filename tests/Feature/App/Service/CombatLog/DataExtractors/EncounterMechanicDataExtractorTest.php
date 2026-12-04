@@ -129,7 +129,7 @@ final class EncounterMechanicDataExtractorTest extends PublicTestCase
         // Assert
         $observations = CombatLogEncounterObservation::query()->where('combat_log_path', self::COMBAT_LOG_PATH)->get();
         $this->assertSame([self::ENCOUNTER_ID], $observations->pluck('encounter_id')->all());
-        $observation = $observations->first();
+        $observation = $observations->firstOrFail();
         $this->assertSame(10_000, $observation->duration_ms);
         $this->assertSame(1, $observation->data['npcs'][self::BOSS_NPC_ID]['player_damage_events']);
     }
@@ -929,7 +929,7 @@ final class EncounterMechanicDataExtractorTest extends PublicTestCase
     private function parse(int $offsetMs, string $eventData): ?BaseEvent
     {
         // Carbon's addMilliseconds() drops the milliseconds when the addition crosses a minute
-        $timestamp = Carbon::createFromTimestampMs(Carbon::create(2026, 11, 21, 17, 17, 53)->getTimestampMs() + $offsetMs)->format('m/d/Y H:i:s.v');
+        $timestamp = Carbon::createFromTimestampMs(Carbon::createStrict(2026, 11, 21, 17, 17, 53)->getTimestampMs() + $offsetMs)->format('m/d/Y H:i:s.v');
 
         return new CombatLogEntry(sprintf('%s2  %s', $timestamp, $eventData))->parseEvent();
     }

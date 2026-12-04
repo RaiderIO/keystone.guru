@@ -6,6 +6,7 @@ use App\Logic\Structs\LatLng;
 use App\Models\Floor\Floor;
 use App\Models\User;
 use App\Service\Coordinates\CoordinatesServiceInterface;
+use LogicException;
 
 /**
  * @property float|null $lat
@@ -21,14 +22,14 @@ trait HasLatLng
 
     public function getLatLng(): LatLng
     {
-        return new LatLng($this->lat, $this->lng, $this->floor);
+        return self::createLatLng($this->lat, $this->lng, $this->floor);
     }
 
     public function setLatLng(LatLng $latLng): self
     {
-        $this->lat      = $latLng->getLat();
-        $this->lng      = $latLng->getLng();
-        $this->floor_id = $latLng->getFloor()?->id;
+        $this->lat = $latLng->getLat();
+        $this->lng = $latLng->getLng();
+        $this->setAttribute('floor_id', $latLng->getFloor()?->id);
 
         return $this;
     }
@@ -48,13 +49,13 @@ trait HasLatLng
             $facadeLatLng      = $splitFloorsLatLng;
             $splitFloorsLatLng = $coordinatesService->convertFacadeMapLocationToMapLocation(
                 // Use the direct mapping version, otherwise proxy through dungeonRoute, finally as a fallback use the dungeon's current mapping version
-                $this->mappingVersion ?? $this->dungeonRoute->mappingVersion ?? $this->floor->dungeon->getCurrentMappingVersionOrDefault(null),
+                $this->mappingVersion ?? $this->dungeonRoute->mappingVersion ?? self::requireFloor($this->floor)->dungeon->getCurrentMappingVersionOrFail(),
                 $facadeLatLng,
             );
         } else {
             $facadeLatLng = $coordinatesService->convertMapLocationToFacadeMapLocation(
                 // Use the direct mapping version, otherwise proxy through dungeonRoute, finally as a fallback use the dungeon's current mapping version
-                $this->mappingVersion ?? $this->dungeonRoute->mappingVersion ?? $this->floor->dungeon->getCurrentMappingVersionOrDefault(null),
+                $this->mappingVersion ?? $this->dungeonRoute->mappingVersion ?? self::requireFloor($this->floor)->dungeon->getCurrentMappingVersionOrFail(),
                 $splitFloorsLatLng,
             );
         }
@@ -65,5 +66,19 @@ trait HasLatLng
                 User::MAP_FACADE_STYLE_FACADE       => $facadeLatLng->toArrayWithFloor(),
             ],
         ];
+    }
+
+    private static function createLatLng(?float $lat, ?float $lng, ?Floor $floor): LatLng
+    {
+        if ($lat === null || $lng === null) {
+            throw new LogicException('The model has no location');
+        }
+
+        return new LatLng($lat, $lng, $floor);
+    }
+
+    private static function requireFloor(?Floor $floor): Floor
+    {
+        return $floor ?? throw new LogicException('The model has no floor');
     }
 }

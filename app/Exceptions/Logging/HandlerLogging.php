@@ -9,7 +9,7 @@ class HandlerLogging extends StructuredLogging implements HandlerLoggingInterfac
 {
     public function tooManyRequests(
         string    $ip,
-        string    $url,
+        ?string   $url,
         ?int      $userId,
         ?string   $username,
         Throwable $throwable,
@@ -23,7 +23,7 @@ class HandlerLogging extends StructuredLogging implements HandlerLoggingInterfac
      */
     public function invalidSignature(
         string  $ip,
-        string  $url,
+        ?string $url,
         ?int    $userId,
         ?string $username,
         bool    $hasSignature,
@@ -39,8 +39,8 @@ class HandlerLogging extends StructuredLogging implements HandlerLoggingInterfac
      *                                                          out again - see SkipsExceptionMirrorsHandler.
      */
     public function uncaughtException(
-        string  $ip,
-        string  $url,
+        ?string $ip,
+        ?string $url,
         ?int    $userId,
         ?string $username,
         ?array  $body,

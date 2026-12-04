@@ -19,6 +19,9 @@ use Override;
  */
 class CombatLogRouteEnemyResolutionEnvelopeResource extends ResourceCollection
 {
+    /** @var Collection<int, mixed> Always set by the ResourceCollection constructor */
+    public $collection;
+
     /**
      * @param Collection<int, CombatLogRouteEnemyResolution> $resource
      * @param array<int, string>                             $dungeonRoutePublicKeysById dungeon_route_id => public_key

@@ -41,7 +41,7 @@ final class MappingVersionControllerAtomicityTest extends PublicTestCase
             $this->fail('No dungeon with enemies found for testing MappingVersion clone atomicity.');
         }
 
-        $existingMappingVersion    = $dungeon->getCurrentMappingVersion(null, null);
+        $existingMappingVersion    = self::currentMappingVersion($dungeon);
         $mappingVersionCountBefore = $dungeon->mappingVersions()
             ->where('game_version_id', $existingMappingVersion->game_version_id)
             ->count();
@@ -98,7 +98,7 @@ final class MappingVersionControllerAtomicityTest extends PublicTestCase
             $this->fail('No dungeon with enemy packs and map icons found for testing MappingVersion delete atomicity.');
         }
 
-        $existingMappingVersion = $dungeon->getCurrentMappingVersion(null, null);
+        $existingMappingVersion = self::currentMappingVersion($dungeon);
 
         $newMappingVersion = MappingVersion::create([
             'game_version_id'                 => $existingMappingVersion->game_version_id,

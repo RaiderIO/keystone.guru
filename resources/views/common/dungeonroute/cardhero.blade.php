@@ -22,7 +22,7 @@ $archetype ??= null;
 // When a route is promoted into the hero band without a Raider.IO archetype, its popularity rank
 // (1-based) labels the card instead ("#1 community route"); null falls back to the generic label.
 $heroRank ??= null;
-$isAdmin   = Auth::check() && Auth::user()->hasRole(Role::ROLE_ADMIN);
+$isAdmin   = Auth::user()?->hasRole(Role::ROLE_ADMIN) ?? false;
 $pullForcesResolver ??= null;
 // Generate a unique string so each card on the page has a stable, unique id
 $uniqueString = uniqid();
@@ -42,7 +42,7 @@ use (
 
 {
     $enemyForcesPercentage = $dungeonroute->getEnemyForcesPercentage();
-    $enemyForcesWarning    = $dungeonroute->enemy_forces < $dungeonroute->mappingVersion->enemy_forces_required || $enemyForcesPercentage >= 105;
+    $enemyForcesWarning    = $dungeonroute->enemy_forces < $dungeonroute->getMappingVersionOrFail()->enemy_forces_required || $enemyForcesPercentage >= 105;
     // The map is demoted to a cinematic background: prefer the dedicated hero-sized render
     $backgroundUrl = $dungeonroute->getHeroThumbnailUrl() ?? $dungeonroute->dungeon->getImageTransparentUrl();
     $ratingCount = $dungeonroute->rating_count;

@@ -111,7 +111,7 @@ class LiveSessionBufferProcessingService implements LiveSessionBufferProcessingS
                     throw new RuntimeException(sprintf('Unable to write the combat log of live session %d to %s', $liveSession->id, $tmpFile));
                 }
 
-                $mappingVersion = $liveSession->dungeonRoute->mappingVersion;
+                $mappingVersion = $liveSession->dungeonRoute->getMappingVersionOrFail();
 
                 $validNpcIds                 = $this->npcRepository->getInUseNpcIds($mappingVersion);
                 $combatLogDungeonRouteFilter = new CombatLogDungeonRouteFilter();
@@ -280,6 +280,8 @@ class LiveSessionBufferProcessingService implements LiveSessionBufferProcessingS
         [$unsequencedBatches, $sequencedBatches] = $pendingBatches->partition(
             static fn(LiveSessionCombatLogBatch $batch): bool => $batch->sequence === null,
         );
+        /** @var Collection<int, LiveSessionCombatLogBatch> $unsequencedBatches partition() always returns two collections */
+        /** @var Collection<int, LiveSessionCombatLogBatch> $sequencedBatches partition() always returns two collections */
 
         /** @var Collection<int, LiveSessionCombatLogBatch> $consumableBatches */
         $consumableBatches = $unsequencedBatches->values();

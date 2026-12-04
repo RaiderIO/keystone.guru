@@ -131,7 +131,7 @@ class CombatLogRouteDungeonRouteBuilder extends DungeonRouteBuilder
     {
         $lastDiedNpc = null;
 
-        $filteredNpcs = $this->combatLogRoute->npcs->filter(fn(
+        $filteredNpcs = $this->combatLogRoute->getNpcs()->filter(fn(
             CombatLogRouteNpcRequestDto $npc,
         ) => $this->validNpcIds->search((int)$npc->npcId) !== false);
 
@@ -174,16 +174,16 @@ class CombatLogRouteDungeonRouteBuilder extends DungeonRouteBuilder
         $totalSpellsAssigned = 0;
         foreach ($npcEngagedAndDiedEvents as $event) {
             /** @var array{type: string, timestamp: Carbon, npc: CombatLogRouteNpcRequestDto} $event */
-            $realUiMapId = Floor::UI_MAP_ID_MAPPING[$event['npc']->coord->uiMapId] ?? $event['npc']->coord->uiMapId;
+            $realUiMapId = Floor::UI_MAP_ID_MAPPING[$event['npc']->getCoord()->getUiMapId()] ?? $event['npc']->getCoord()->getUiMapId();
             if ($this->currentFloor === null || $realUiMapId !== $this->currentFloor->ui_map_id) {
-                $newFloor = $this->findFloorByUiMapIdInVisitOrder($event['npc']->coord->uiMapId);
+                $newFloor = $this->findFloorByUiMapIdInVisitOrder($event['npc']->getCoord()->getUiMapId());
 
                 if ($newFloor === null) {
                     // First floor ever, can't find it? Assign the default floor
                     if ($this->currentFloor === null) {
                         $this->currentFloor = $this->floorRepository->getDefaultFloorForDungeon($this->dungeonRoute->dungeon_id);
 
-                        $this->log->buildKillZonesFloorAssigningDefaultFloor($this->currentFloor->id);
+                        $this->log->buildKillZonesFloorAssigningDefaultFloor($this->currentFloor?->id);
                     }
                 } else {
                     $this->currentFloor = $newFloor;
@@ -238,7 +238,7 @@ class CombatLogRouteDungeonRouteBuilder extends DungeonRouteBuilder
                 // that the enemies are not on the same floor as the original enemies that you already killed.
                 // So what we do here is forcibly yoink the originally killed enemy (that you sent me) to the new floor.
                 if ($this->dungeonRoute->dungeon->key === DungeonKey::DARKFLAME_CLEFT->value) {
-                    $event['npc']->coord->uiMapId = $resolvedEnemy->floor->ui_map_id;
+                    $event['npc']->getCoord()->uiMapId = $resolvedEnemy->floor->ui_map_id;
                 }
 
                 $this->log->buildKillZonesEnemyEngaged($uniqueUid, $event['npc']->getEngagedAt()->toDateTimeString());
@@ -279,7 +279,7 @@ class CombatLogRouteDungeonRouteBuilder extends DungeonRouteBuilder
                         if (!$firstActivePullCompleted) {
                             // Chain pulls are NEVER completed before the original pull! If they ARE, then it wasn't a
                             // chain pull but more like a delayed pull into a big one
-                            $firstActivePull->merge($activePull);
+                            $firstActivePull?->merge($activePull);
                         } else {
                             $totalSpellsAssigned += $this->assignSpellsCastBetweenToActivePull($activePull, $event['npc']->getDiedAt());
 
@@ -305,8 +305,8 @@ class CombatLogRouteDungeonRouteBuilder extends DungeonRouteBuilder
             $this->createPull($activePull);
         }
 
-        if ($totalSpellsAssigned !== $this->combatLogRoute->spells->count()) {
-            $this->log->buildKillZonesNotAllSpellsAssigned($totalSpellsAssigned, $this->combatLogRoute->spells->count());
+        if ($totalSpellsAssigned !== $this->combatLogRoute->getSpells()->count()) {
+            $this->log->buildKillZonesNotAllSpellsAssigned($totalSpellsAssigned, $this->combatLogRoute->getSpells()->count());
         }
     }
 
@@ -325,7 +325,7 @@ class CombatLogRouteDungeonRouteBuilder extends DungeonRouteBuilder
             );
         }
 
-        return $this->floorRepository->pickFloorInVisitOrder($this->floorsByDungeonAndUiMapId->get($key), $this->currentFloor);
+        return $this->floorRepository->pickFloorInVisitOrder($this->floorsByDungeonAndUiMapId->get($key) ?? collect(), $this->currentFloor);
     }
 
     /**
@@ -362,25 +362,25 @@ class CombatLogRouteDungeonRouteBuilder extends DungeonRouteBuilder
         }
 
         // Determine the spells that were cast during this pull
-        foreach ($this->combatLogRoute->spells as $spell) {
+        foreach ($this->combatLogRoute->getSpells() as $spell) {
             if ($lastDiedAt !== null) {
-                if ($spell->getCastAt()->between($firstEngagedAt, $lastDiedAt)) {
-                    if (!$this->validSpellsById->has($spell->spellId)) {
-                        $this->log->determineSpellsCastBetweenInvalidSpellIdBetween($spell->spellId);
+                if ($spell->getCastAt()->between($firstEngagedAt ?? Carbon::now(), $lastDiedAt)) {
+                    if (!$this->validSpellsById->has($spell->getSpellId())) {
+                        $this->log->determineSpellsCastBetweenInvalidSpellIdBetween($spell->getSpellId());
 
                         continue;
                     }
-                    $activePull->addSpell($spell->spellId);
+                    $activePull->addSpell($spell->getSpellId());
                     $assignedSpells++;
                 }
             } elseif ($firstEngagedAt !== null && $spell->getCastAt()->isAfter($firstEngagedAt)) {
-                if (!$this->validSpellsById->has($spell->spellId)) {
-                    $this->log->determineSpellsCastBetweenInvalidSpellIdAfter($spell->spellId);
+                if (!$this->validSpellsById->has($spell->getSpellId())) {
+                    $this->log->determineSpellsCastBetweenInvalidSpellIdAfter($spell->getSpellId());
 
                     continue;
                 }
 
-                $activePull->addSpell($spell->spellId);
+                $activePull->addSpell($spell->getSpellId());
                 $assignedSpells++;
             }
         }
@@ -392,9 +392,9 @@ class CombatLogRouteDungeonRouteBuilder extends DungeonRouteBuilder
     {
         return new ActivePullEnemy(
             $npc->getUniqueId(),
-            $npc->npcId,
-            $npc->coord->x,
-            $npc->coord->y,
+            $npc->getNpcId(),
+            $npc->getCoord()->getX(),
+            $npc->getCoord()->getY(),
             $npc->getEngagedAt(),
             $npc->getDiedAt(),
         );

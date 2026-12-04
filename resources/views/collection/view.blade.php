@@ -37,7 +37,7 @@ $coveredDungeonRouteGroups = $dungeonRouteGroups
 
 $uncoveredDungeonNames = $dungeonRouteGroups
     ->filter(static fn(DungeonRouteCollectionGroup $dungeonRouteGroup): bool => $dungeonRouteGroup->dungeonRoutes->isEmpty() && $dungeonRouteGroup->dungeon !== null)
-    ->map(static fn(DungeonRouteCollectionGroup $dungeonRouteGroup): string => __($dungeonRouteGroup->dungeon->name));
+    ->map(static fn(DungeonRouteCollectionGroup $dungeonRouteGroup): string => __($dungeonRouteGroup->dungeon->name ?? ''));
 ?>
 @extends('layouts.sitepage', [
     'title' => $title,

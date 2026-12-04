@@ -33,7 +33,7 @@ final class RouteReadToolsTest extends McpTestCase
         $dungeonRoute               = $this->createDungeonRoute($user, $dungeon, $mappingVersion);
         [$pack]                     = $this->getPacksWithEnemies($mappingVersion, 1);
         /** @var Enemy $enemy */
-        $enemy    = $pack->enemies->first()->load('floor');
+        $enemy    = $pack->enemies->firstOrFail()->load('floor');
         $killZone = $this->createPull($dungeonRoute, 1, [$enemy->id], '#abcdef');
         $killZone->update(['floor_id' => $enemy->floor_id, 'lat' => $enemy->lat, 'lng' => $enemy->lng]);
         $expectedXY = app(CoordinatesServiceInterface::class)->calculateIngameLocationForMapLocation(
@@ -214,7 +214,7 @@ final class RouteReadToolsTest extends McpTestCase
         $dungeonRoute = $this->createDungeonRoute($user, $dungeon, $mappingVersion);
         $dungeonRoute->update(['teeming' => false, 'seasonal_index' => 0, 'dungeon_difficulty' => null]);
         [$pack]     = $this->getPacksWithEnemies($mappingVersion, 1);
-        $enemyId    = $pack->enemies->first()->id;
+        $enemyId    = $pack->enemies->firstOrFail()->id;
         $firstPull  = $this->createPull($dungeonRoute, 1, [$enemyId]);
         $secondPull = $this->createPull($dungeonRoute, 2, [$enemyId]);
         $emptyPull  = $this->createPull($dungeonRoute, 3, []);

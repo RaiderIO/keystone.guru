@@ -83,6 +83,7 @@ final class SentryConfigTest extends PublicTestCase
 
         // Act
         $result = ScheduledCommandFingerprint::apply($event, $hint);
+        self::assertNotNull($result);
 
         // Assert - the php/artisan binary tokens are stripped, leaving just the command
         self::assertSame(['schedule-run-command-failed', 'combatlog:detectstaledata'], $result->getFingerprint());
@@ -105,6 +106,7 @@ final class SentryConfigTest extends PublicTestCase
 
         // Act
         $result = ScheduledCommandFingerprint::apply($event, $hint);
+        self::assertNotNull($result);
 
         // Assert
         self::assertSame(['schedule-run-command-failed', 'dungeonroute:touch teamId=5'], $result->getFingerprint());
@@ -119,11 +121,13 @@ final class SentryConfigTest extends PublicTestCase
                 "Scheduled command ['/usr/local/bin/php' 'artisan' combatlog:detectstaledata] failed with exit code [1].",
             ),
         ]));
+        self::assertNotNull($firstEvent);
         $secondEvent = ScheduledCommandFingerprint::apply(Event::createEvent(), EventHint::fromArray([
             'exception' => new Exception(
                 "Scheduled command ['/usr/local/bin/php' 'artisan' patreon:refreshmembers] failed with exit code [1].",
             ),
         ]));
+        self::assertNotNull($secondEvent);
 
         // Assert
         self::assertNotSame($firstEvent->getFingerprint(), $secondEvent->getFingerprint());
@@ -138,6 +142,7 @@ final class SentryConfigTest extends PublicTestCase
 
         // Act
         $result = ScheduledCommandFingerprint::apply($event, $hint);
+        self::assertNotNull($result);
 
         // Assert - Sentry's default (trace-based) grouping applies; no custom fingerprint set
         self::assertSame([], $result->getFingerprint());
@@ -205,6 +210,7 @@ final class SentryConfigTest extends PublicTestCase
 
         // Act
         $result = ExceptionLevelOverride::apply($event, $hint);
+        self::assertNotNull($result);
 
         // Assert
         self::assertSame($event->getLevel(), $result->getLevel());

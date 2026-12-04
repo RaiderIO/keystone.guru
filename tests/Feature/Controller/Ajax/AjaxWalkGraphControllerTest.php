@@ -459,7 +459,7 @@ final class AjaxWalkGraphControllerTest extends PublicTestCase
     private function createUser(string $roleName): User
     {
         $user = User::factory()->create();
-        $user->addRole(Role::firstWhere('name', $roleName));
+        $user->addRole(Role::query()->where('name', $roleName)->firstOrFail());
 
         return $user;
     }

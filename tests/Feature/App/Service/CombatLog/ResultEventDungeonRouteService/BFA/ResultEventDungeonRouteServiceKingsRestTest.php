@@ -136,7 +136,7 @@ final class ResultEventDungeonRouteServiceKingsRestTest extends ResultEventDunge
         $this->assertCount(1, $killZones);
         $this->assertEquals(
             [NpcId::MINION_OF_ZUL_EARLY_DUNGEON->value],
-            $killZones->first()->enemies->pluck('npc_id')->all(),
+            $killZones->firstOrFail()->enemies->pluck('npc_id')->all(),
         );
     }
 }

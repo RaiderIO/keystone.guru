@@ -48,7 +48,7 @@ final class DungeonRoutePresentSerialisationTest extends PublicTestCase
             'processed'             => false,
         ]);
         /** @var Floor $floor */
-        $floor = Floor::where('dungeon_id', $route->dungeon_id)->defaultOrFacade($route->mappingVersion)->first();
+        $floor = Floor::where('dungeon_id', $route->dungeon_id)->defaultOrFacade($route->getMappingVersionOrFail())->firstOrFail();
 
         try {
             // Act
@@ -64,7 +64,8 @@ final class DungeonRoutePresentSerialisationTest extends PublicTestCase
             $response->assertSee('"dungeonroute":{"affixes":', false);
             $response->assertViewHas(
                 'dungeonroute',
-                static fn(DungeonRoute $viewRoute) => $viewRoute->challengeModeRun->id === $challengeModeRun->id
+                static fn(DungeonRoute $viewRoute) => $viewRoute->challengeModeRun !== null
+                    && $viewRoute->challengeModeRun->id === $challengeModeRun->id
                     && !$viewRoute->challengeModeRun->relationLoaded('challengeModeRunData'),
             );
             $response->assertDontSee($postBodyMarker, false);

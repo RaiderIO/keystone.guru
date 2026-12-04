@@ -14,7 +14,7 @@ class ExpansionFormRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return Auth::user()->hasRole(Role::ROLE_ADMIN);
+        return Auth::user()?->hasRole(Role::ROLE_ADMIN) ?? false;
     }    /**
      * @return array<string, array<int, string|Rule>|string|Rule>
      */
@@ -23,11 +23,11 @@ class ExpansionFormRequest extends FormRequest
         return [
             'name' => [
                 'required',
-                Rule::unique('expansions')->ignore($this->route()->parameter('expansion')),
+                Rule::unique('expansions')->ignore($this->route('expansion')),
             ],
             'key' => [
                 'required',
-                Rule::unique('expansions')->ignore($this->route()->parameter('expansion')),
+                Rule::unique('expansions')->ignore($this->route('expansion')),
             ],
             'color' => 'required',
         ];

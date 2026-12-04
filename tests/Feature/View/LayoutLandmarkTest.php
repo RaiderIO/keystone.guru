@@ -53,7 +53,7 @@ final class LayoutLandmarkTest extends PublicTestCase
         $user = User::factory()->create(['locale' => $locale]);
 
         try {
-            $user->addRole(Role::firstWhere('name', Role::ROLE_USER));
+            $user->addRole(Role::query()->where('name', Role::ROLE_USER)->firstOrFail());
 
             // Act
             $response = $this->actingAs($user)->get(route('profile.edit'));

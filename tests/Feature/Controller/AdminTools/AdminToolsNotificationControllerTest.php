@@ -484,7 +484,7 @@ final class AdminToolsNotificationControllerTest extends PublicTestCase
         $user = User::factory()->create();
 
         if ($role !== null) {
-            $user->addRole(Role::firstWhere('name', $role));
+            $user->addRole(Role::query()->where('name', $role)->firstOrFail());
         }
 
         return $user;

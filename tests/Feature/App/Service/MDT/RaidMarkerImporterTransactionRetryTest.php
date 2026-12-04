@@ -38,11 +38,14 @@ final class RaidMarkerImporterTransactionRetryTest extends PublicTestCase
             // Arrange
             $dungeonRoute = $this->createNonFacadeDungeonRouteWithEnemies();
 
+            $this->assertNotNull($dungeonRoute->mappingVersion);
             /** @var Enemy $enemy */
             $enemy = $dungeonRoute->mappingVersion->enemies()->firstOrFail();
+            $this->assertNotNull($enemy->npc_id);
             /** @var RaidMarker $raidMarker */
             $raidMarker = RaidMarker::query()->firstOrFail();
 
+            $this->assertNotNull($dungeonRoute->mappingVersion);
             $importStringRaidMarkers = new ImportStringRaidMarkers(
                 warnings:            new Collection(),
                 dungeon:             $dungeonRoute->dungeon,
@@ -66,7 +69,7 @@ final class RaidMarkerImporterTransactionRetryTest extends PublicTestCase
             // Assert - the import completed despite the transient lock, with no row duplicated by
             // the rolled-back first attempt
             $this->assertEquals(1, $dungeonRoute->enemyRaidMarkers()->count());
-            $this->assertEquals($raidMarker->id, $dungeonRoute->enemyRaidMarkers()->first()->raid_marker_id);
+            $this->assertEquals($raidMarker->id, $dungeonRoute->enemyRaidMarkers()->firstOrFail()->raid_marker_id);
         } finally {
             /** @var DungeonRoute|null $dungeonRoute */
             $dungeonRoute?->delete();

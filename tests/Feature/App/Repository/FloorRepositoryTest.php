@@ -95,7 +95,8 @@ final class FloorRepositoryTest extends PublicTestCase
         $dungeon      = $this->getDungeon(DungeonKey::DARKFLAME_CLEFT);
         $floors       = $dungeon->floors()->where('facade', false)->get();
         $currentFloor = $floors->last();
-        $expected     = $this->repository->findByUiMapId(self::UI_MAP_ID_DARKFLAME_CLEFT, $dungeon->id);
+        $this->assertNotNull($currentFloor);
+        $expected = $this->repository->findByUiMapId(self::UI_MAP_ID_DARKFLAME_CLEFT, $dungeon->id);
 
         $this->assertNotNull($expected);
         $this->assertGreaterThan($expected->index, $currentFloor->index, 'Precondition: the party is past the floor it walks back onto');

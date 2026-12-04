@@ -16,7 +16,7 @@ final class DungeonGridTabsTest extends PublicTestCase
 {
     private function classicEra(): GameVersion
     {
-        return GameVersion::firstWhere('key', GameVersion::GAME_VERSION_CLASSIC_ERA);
+        return GameVersion::query()->where('key', GameVersion::GAME_VERSION_CLASSIC_ERA)->firstOrFail();
     }
 
     /**
@@ -25,7 +25,8 @@ final class DungeonGridTabsTest extends PublicTestCase
     private function instanceIds(string $expansionShortname, bool $raid): Collection
     {
         $expansion = Expansion::firstWhere('key', $expansionShortname);
-        $relation  = $raid ? $expansion->raids() : $expansion->dungeons();
+        self::assertNotNull($expansion);
+        $relation = $raid ? $expansion->raids() : $expansion->dungeons();
 
         return $relation->forGameVersion($this->classicEra())->pluck('dungeons.id');
     }

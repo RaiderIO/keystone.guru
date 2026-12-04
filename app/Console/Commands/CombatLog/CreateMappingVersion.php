@@ -33,7 +33,7 @@ class CreateMappingVersion extends BaseCombatLogCommand
         $mappingVersionId = $this->option('mappingVersion');
         $enemyConnections = (bool)$this->option('enemyConnections');
 
-        $gameVersion    = GameVersion::firstWhere('key', $gameVersionKey);
+        $gameVersion    = GameVersion::where('key', $gameVersionKey)->firstOrFail();
         $mappingVersion = null;
         if (is_numeric($mappingVersionId)) {
             $mappingVersion = MappingVersion::findOrFail($mappingVersionId);

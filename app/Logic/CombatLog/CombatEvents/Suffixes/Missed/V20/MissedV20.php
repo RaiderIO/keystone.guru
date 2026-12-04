@@ -6,6 +6,7 @@ use App\Logic\CombatLog\CombatEvents\Interfaces\HasParameters;
 use App\Logic\CombatLog\CombatEvents\Suffixes\Missed\MissedInterface;
 use App\Logic\CombatLog\CombatEvents\Suffixes\Suffix;
 use App\Logic\CombatLog\Guid\Guid;
+use InvalidArgumentException;
 use Override;
 
 class MissedV20 extends Suffix implements MissedInterface
@@ -55,7 +56,7 @@ class MissedV20 extends Suffix implements MissedInterface
     {
         parent::setParameters($parameters);
 
-        $this->missType = Guid::createFromGuidString($parameters[0]);
+        $this->missType = Guid::createFromGuidString($parameters[0]) ?? throw new InvalidArgumentException(sprintf('Unknown miss type %s', $parameters[0]));
         $this->offhand  = $parameters[1] !== 'nil';
         // May be set for absorbs, blocks
         $this->amountMissed = $parameters[2] ?? 0;

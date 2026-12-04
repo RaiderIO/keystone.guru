@@ -21,11 +21,11 @@ class DiscoverService extends BaseDiscoverService
         $this->ensureGameVersion();
 
         if ($this->season !== null) {
-            return sprintf('discover:%s:season-%d-%d:t-%d:%s:%d', $this->gameVersion->key, $this->season->index, $this->season->id, $this->excludeTeam?->id ?? 0, $key, $this->limit); // @phpstan-ignore nullsafe.neverNull
+            return sprintf('discover:%s:season-%d-%d:t-%d:%s:%d', $this->getGameVersion()->key, $this->season->index, $this->season->id, $this->excludeTeam?->id ?? 0, $key, $this->limit); // @phpstan-ignore nullsafe.neverNull
         } elseif ($this->expansion !== null) {
             return sprintf('discover:expansion-%s:t-%d:%s:%d', $this->expansion->key, $this->excludeTeam?->id ?? 0, $key, $this->limit); // @phpstan-ignore nullsafe.neverNull
         } else {
-            return sprintf('discover:%s:t-%d:%s:%d', $this->gameVersion->key, $this->excludeTeam?->id ?? 0, $key, $this->limit); // @phpstan-ignore nullsafe.neverNull
+            return sprintf('discover:%s:t-%d:%s:%d', $this->getGameVersion()->key, $this->excludeTeam?->id ?? 0, $key, $this->limit); // @phpstan-ignore nullsafe.neverNull
         }
     }
 
@@ -42,7 +42,7 @@ class DiscoverService extends BaseDiscoverService
     {
         $this->ensureGameVersion();
 
-        $expansion = $this->expansion ?? $this->gameVersion->expansion;
+        $expansion = $this->expansion ?? $this->getGameVersion()->expansion;
 //        $currentSeasonAffixGroups = collect();
 //        // Grab affixes from either the set season, the current season of the expansion, or otherwise empty
 //        if ($expansion !== null) {
@@ -80,7 +80,7 @@ class DiscoverService extends BaseDiscoverService
                 if ($this->expansion !== null) {
                     $builder->where('dungeons.expansion_id', $this->expansion->id);
                 } else {
-                    $this->gameVersionRepository->whereMappingVersionIsUsable($this->gameVersion, $builder);
+                    $this->gameVersionRepository->whereMappingVersionIsUsable($this->getGameVersion(), $builder);
                 }
                 $builder->orderBy('dungeon_routes.popularity', 'desc');
             })
@@ -90,17 +90,17 @@ class DiscoverService extends BaseDiscoverService
                         '
                             `dungeon_routes`.`popularity` * IF(`dungeon_routes`.`season_id` = ?, 1, ?) as weightedPopularity',
                         [
-                            $this->season->id,
+                            $this->season?->id,
                             (int)config('keystoneguru.discover.service.popular_wrong_season_penalty'),
                         ],
                     )
                     ->orderBy('weightedPopularity', 'desc')
                     ->join('season_dungeons', 'season_dungeons.dungeon_id', '=', 'dungeons.id')
-                    ->where('season_dungeons.season_id', $this->season->id);
+                    ->where('season_dungeons.season_id', $this->season?->id);
             })
             ->when($this->excludeTeam !== null, function (Builder $builder) {
                 $builder->where(function (Builder $builder) {
-                    $builder->where('dungeon_routes.team_id', '!=', $this->excludeTeam->id)
+                    $builder->where('dungeon_routes.team_id', '!=', $this->excludeTeam?->id)
                         ->orWhereNull('dungeon_routes.team_id');
                 });
             })
@@ -132,12 +132,12 @@ class DiscoverService extends BaseDiscoverService
                 if ($this->expansion !== null) {
                     $builder->where('dungeons.expansion_id', $this->expansion->id);
                 } else {
-                    $this->gameVersionRepository->whereMappingVersionIsUsable($this->gameVersion, $builder);
+                    $this->gameVersionRepository->whereMappingVersionIsUsable($this->getGameVersion(), $builder);
                 }
             })
             ->when($this->season !== null, function (Builder $builder) {
                 $builder->join('season_dungeons', 'season_dungeons.dungeon_id', 'dungeons.id')
-                    ->where('season_dungeons.season_id', $this->season->id);
+                    ->where('season_dungeons.season_id', $this->season?->id);
             })
             ->where('dungeons.active', true)
             ->where('dungeon_routes.published_state_id', PublishedState::ALL[PublishedState::WORLD])
@@ -197,7 +197,7 @@ class DiscoverService extends BaseDiscoverService
                 $result = collect();
 
                 /** @var Collection<int, Dungeon> $activeDungeons */
-                $activeDungeons = ($this->season !== null ? $this->season->dungeons() : ($this->expansion ?? $this->gameVersion->expansion)->dungeonsAndRaids())->active()->get();
+                $activeDungeons = ($this->season !== null ? $this->season->dungeons() : ($this->expansion ?? $this->getGameVersion()->expansion)->dungeonsAndRaids())->active()->get();
                 foreach ($activeDungeons as $dungeon) {
                     // Limit the amount of results of our queries
                     $result = $result->merge(
@@ -246,7 +246,7 @@ class DiscoverService extends BaseDiscoverService
                 $result = collect();
 
                 /** @var Collection<int, Dungeon> $activeDungeons */
-                $activeDungeons = ($this->season !== null ? $this->season->dungeons() : ($this->expansion ?? $this->gameVersion->expansion)->dungeonsAndRaids())->active()->get();
+                $activeDungeons = ($this->season !== null ? $this->season->dungeons() : ($this->expansion ?? $this->getGameVersion()->expansion)->dungeonsAndRaids())->active()->get();
                 foreach ($activeDungeons as $dungeon) {
                     // Limit the amount of results of our queries
                     $result = $result->merge(

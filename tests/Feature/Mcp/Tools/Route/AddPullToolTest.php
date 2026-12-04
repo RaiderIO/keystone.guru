@@ -81,7 +81,7 @@ final class AddPullToolTest extends McpTestCase
 
         $coordinatesService = app(CoordinatesServiceInterface::class);
         $secondPack->enemies->load('floor');
-        $expectedFloorId = $secondPack->enemies->countBy('floor_id')->sortDesc()->keys()->first();
+        $expectedFloorId = $secondPack->enemies->countBy('floor_id')->sortDesc()->keys()->firstOrFail();
         $floorEnemies    = $secondPack->enemies->where('floor_id', $expectedFloorId);
         $expectedXYs     = $floorEnemies->map(static fn(Enemy $enemy) => $coordinatesService->calculateIngameLocationForMapLocation(
             new LatLng($enemy->lat, $enemy->lng, $enemy->floor),
@@ -117,12 +117,13 @@ final class AddPullToolTest extends McpTestCase
         ], $content['reachable_packs']);
 
         /** @var array{from: IngameXY, enemyPacks: Collection<int, EnemyPack>, standingEnemies: Collection<int, Enemy>} $captured */
+        $this->assertNotNull($captured['from']->getFloor());
         $this->assertSame($expectedFloorId, $captured['from']->getFloor()->id);
         $this->assertEqualsWithDelta($expectedXYs->avg(static fn(IngameXY $xy) => $xy->getX()), $captured['from']->getX(), 0.01);
         $this->assertEqualsWithDelta($expectedXYs->avg(static fn(IngameXY $xy) => $xy->getY()), $captured['from']->getY(), 0.01);
 
         $standingEnemyIds = $captured['standingEnemies']->pluck('id')->all();
-        $this->assertContains($thirdPack->enemies->first()->id, $standingEnemyIds);
+        $this->assertContains($thirdPack->enemies->firstOrFail()->id, $standingEnemyIds);
         foreach ($firstPack->enemies->merge($secondPack->enemies) as $pulledEnemy) {
             $this->assertNotContains($pulledEnemy->id, $standingEnemyIds);
         }
@@ -145,7 +146,7 @@ final class AddPullToolTest extends McpTestCase
         $dungeonRoute->update(['faction_id' => Faction::ALL[Faction::FACTION_HORDE]]);
         [$pulledPack, $standingPack] = $this->getPacksWithEnemies($mappingVersion, 2);
         /** @var Enemy $factionEnemy */
-        $factionEnemy    = $standingPack->enemies->first();
+        $factionEnemy    = $standingPack->enemies->firstOrFail();
         $originalFaction = $factionEnemy->faction;
         Enemy::query()->whereKey($factionEnemy->id)->update(['faction' => $enemyFaction]);
 
@@ -284,7 +285,7 @@ final class AddPullToolTest extends McpTestCase
         $dungeonRoute               = $this->createDungeonRoute($user, $dungeon, $mappingVersion);
         [$pack]                     = $this->getPacksWithEnemies($mappingVersion, 1);
         /** @var Enemy $placeholder */
-        $placeholder          = $pack->enemies->first();
+        $placeholder          = $pack->enemies->firstOrFail();
         $originalSeasonalType = $placeholder->seasonal_type;
         $placeholder->update(['seasonal_type' => Enemy::SEASONAL_TYPE_MDT_PLACEHOLDER]);
 
@@ -312,7 +313,7 @@ final class AddPullToolTest extends McpTestCase
         $dungeonRoute               = $this->createDungeonRoute($user, $dungeon, $mappingVersion);
         [$pack]                     = $this->getPacksWithEnemies($mappingVersion, 1, 2);
         /** @var Enemy $placeholder */
-        $placeholder          = $pack->enemies->first();
+        $placeholder          = $pack->enemies->firstOrFail();
         $originalSeasonalType = $placeholder->seasonal_type;
         $placeholder->update(['seasonal_type' => Enemy::SEASONAL_TYPE_MDT_PLACEHOLDER]);
 
@@ -369,7 +370,7 @@ final class AddPullToolTest extends McpTestCase
         $dungeonRoute               = $this->createDungeonRoute($user, $dungeon, $mappingVersion);
         [$pack]                     = $this->getPacksWithEnemies($mappingVersion, 1);
         /** @var Enemy $encryptedEnemy */
-        $encryptedEnemy       = $pack->enemies->first();
+        $encryptedEnemy       = $pack->enemies->firstOrFail();
         $originalSeasonalType = $encryptedEnemy->seasonal_type;
         $encryptedEnemy->update(['seasonal_type' => Enemy::SEASONAL_TYPE_ENCRYPTED]);
 
@@ -397,7 +398,7 @@ final class AddPullToolTest extends McpTestCase
         $user                             = $this->actingAsMcpUser($this->createUser());
         $dungeonRoute                     = $this->createDungeonRoute($user, $dungeon, $mappingVersion);
         [$pack]                           = $this->getPacksWithEnemies($mappingVersion, 1, 2);
-        [$awakenedEnemy, $finalBossEnemy] = [$pack->enemies->get(0), $pack->enemies->get(1)];
+        [$awakenedEnemy, $finalBossEnemy] = [self::itemAt($pack->enemies, 0), self::itemAt($pack->enemies, 1)];
         $this->assertNotNull(Npc::find(self::AWAKENED_NPC_ID), 'The awakened NPC is not seeded');
         $finalBossNpcId = Npc::query()
             ->where('classification_id', NpcClassification::ALL[NpcClassification::NPC_CLASSIFICATION_FINAL_BOSS])
@@ -478,7 +479,7 @@ final class AddPullToolTest extends McpTestCase
         $user                       = $this->actingAsMcpUser($this->createUser());
         $dungeonRoute               = $this->createDungeonRoute($user, $dungeon, $mappingVersion);
         [$pack]                     = $this->getPacksWithEnemies($mappingVersion, 1);
-        $pulledEnemy                = $pack->enemies->first();
+        $pulledEnemy                = $pack->enemies->firstOrFail();
         $this->createPull($dungeonRoute, 1, [$pulledEnemy->id]);
 
         // Act

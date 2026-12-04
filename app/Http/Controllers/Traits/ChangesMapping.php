@@ -21,8 +21,8 @@ trait ChangesMapping
         }
 
         MappingChangeLog::create([
-            'dungeon_id'   => $beforeModel?->getDungeonId() ?? $afterModel->getDungeonId(),
-            'model_id'     => $beforeModel?->getKey() ?? $afterModel->getKey(),
+            'dungeon_id'   => $beforeModel?->getDungeonId() ?? $afterModel?->getDungeonId(),
+            'model_id'     => $beforeModel?->getKey() ?? $afterModel?->getKey(),
             'model_class'  => ($beforeModel ?? $afterModel)::class,
             'before_model' => $beforeModel !== null ? json_encode($beforeModel->toArray()) : null,
             'after_model'  => $afterModel !== null ? json_encode($afterModel->toArray()) : null,

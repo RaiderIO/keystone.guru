@@ -24,7 +24,7 @@ class AdminToolsWagoGgController extends Controller
         // Parse all UI Map Assignment TABLE data and convert them to a workable format
         $uiMapAssignmentTable                   = $request->get('ui_map_assignment_table_csv');
         $uiMapAssignmentTableParsed             = str_getcsv_assoc($uiMapAssignmentTable);
-        $uiMapAssignmentTableHeaders            = array_shift($uiMapAssignmentTableParsed);
+        $uiMapAssignmentTableHeaders            = array_shift($uiMapAssignmentTableParsed) ?? [];
         $uiMapAssignmentTableHeaderIndexUiMapId = array_search('UiMapID', $uiMapAssignmentTableHeaders, true);
         $uiMapAssignmentTableHeaderIndexMinX    = array_search('Region_0', $uiMapAssignmentTableHeaders, true);
         $uiMapAssignmentTableHeaderIndexMinY    = array_search('Region_1', $uiMapAssignmentTableHeaders, true);

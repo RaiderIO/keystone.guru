@@ -6,6 +6,7 @@ use App\Models\Dungeon;
 use App\Models\GameVersion\GameVersion;
 use App\Models\Npc\Npc;
 use App\Models\Npc\NpcHealth;
+use App\Service\CombatLog\Dtos\DataExtraction\NpcHealthChange;
 use App\Service\CombatLog\Dtos\DataExtraction\NpcHealthObservation;
 use App\Service\CombatLog\NpcHealthExtractionServiceInterface;
 use Illuminate\Support\Collection;
@@ -46,7 +47,7 @@ final class NpcHealthExtractionServiceTest extends PublicTestCase
             ->firstOrFail();
 
         $this->npc     = $npcHealth->npc;
-        $this->dungeon = $this->npc->dungeons->first();
+        $this->dungeon = $this->npc->dungeons->firstOrFail();
         $this->assertFalse($this->npc->isBoss());
     }
 
@@ -54,7 +55,7 @@ final class NpcHealthExtractionServiceTest extends PublicTestCase
     public function compareNpcHealths_givenObservationOfDungeonNpc_reversesTheScalingFactor(): void
     {
         // Arrange - an NPC seen at +2 with twice the health the factor predicts for its stored base
-        $existingHealth = $this->npc->getHealthByGameVersion($this->gameVersion)->health;
+        $existingHealth = $this->npcHealth()->health;
         $factor         = $this->npc->getScalingFactor(2, []);
         $observations   = $this->observations($this->npc->id, 2, (int)round($existingHealth * 2 * $factor));
 
@@ -63,7 +64,7 @@ final class NpcHealthExtractionServiceTest extends PublicTestCase
 
         // Assert
         $this->assertCount(1, $changes);
-        $change = $changes->get($this->npc->id);
+        $change = $this->changeFor($changes);
         $this->assertSame($factor, $change->scalingFactor);
         $this->assertEqualsWithDelta($existingHealth * 2, $change->newHealth, 1);
         $this->assertSame($change->newHealth, $change->observedBaseHealth);
@@ -78,11 +79,11 @@ final class NpcHealthExtractionServiceTest extends PublicTestCase
     public function compareNpcHealths_givenObservationMatchingTheStoredHealth_isUnchanged(): void
     {
         // Arrange
-        $existingHealth = $this->npc->getHealthByGameVersion($this->gameVersion)->health;
+        $existingHealth = $this->npcHealth()->health;
         $observations   = $this->observations($this->npc->id, 5, (int)round($existingHealth * $this->npc->getScalingFactor(5, [])));
 
         // Act
-        $change = $this->service->compareNpcHealths($observations, $this->dungeon, $this->gameVersion)->get($this->npc->id);
+        $change = $this->changeFor($this->service->compareNpcHealths($observations, $this->dungeon, $this->gameVersion));
 
         // Assert
         $this->assertTrue($change->isUnchanged());
@@ -110,7 +111,7 @@ final class NpcHealthExtractionServiceTest extends PublicTestCase
             ->merge($this->observations($this->npc->id, 2, 1_000_000));
 
         // Act
-        $change = $this->service->compareNpcHealths($observations, $this->dungeon, $this->gameVersion)->get($this->npc->id);
+        $change = $this->changeFor($this->service->compareNpcHealths($observations, $this->dungeon, $this->gameVersion));
 
         // Assert
         $this->assertSame(2, $change->observation->keyLevel);
@@ -120,7 +121,7 @@ final class NpcHealthExtractionServiceTest extends PublicTestCase
     public function compareNpcHealths_givenRowWithPercentage_newHealthRoundTripsThroughCalculateHealthForKey(): void
     {
         // Arrange - temporarily give the row a percentage
-        $npcHealth = $this->npc->getHealthByGameVersion($this->gameVersion);
+        $npcHealth = $this->npcHealth();
         $original  = ['health' => $npcHealth->health, 'percentage' => $npcHealth->percentage];
 
         try {
@@ -130,7 +131,7 @@ final class NpcHealthExtractionServiceTest extends PublicTestCase
             $observations  = $this->observations($this->npc->id, 6, $observedMaxHp);
 
             // Act
-            $change = $this->service->compareNpcHealths($observations, $this->dungeon, $this->gameVersion)->get($this->npc->id);
+            $change = $this->changeFor($this->service->compareNpcHealths($observations, $this->dungeon, $this->gameVersion));
 
             // Assert - health * 40% * factor must give back what the log showed
             $this->assertSame((int)round($observedMaxHp / $change->scalingFactor), $change->observedBaseHealth);
@@ -148,14 +149,14 @@ final class NpcHealthExtractionServiceTest extends PublicTestCase
     public function applyNpcHealths_givenPlaceholderRow_writesWithoutOverwrite(): void
     {
         // Arrange
-        $npcHealth = $this->npc->getHealthByGameVersion($this->gameVersion);
+        $npcHealth = $this->npcHealth();
         $original  = ['health' => $npcHealth->health, 'percentage' => $npcHealth->percentage];
 
         try {
             $npcHealth->update(['health' => NpcHealth::HEALTH_PLACEHOLDER]);
             $this->refreshNpc();
             $changes = $this->service->compareNpcHealths($this->observations($this->npc->id, 2, 2_140_000), $this->dungeon, $this->gameVersion);
-            $this->assertTrue($changes->get($this->npc->id)->isPlaceholder());
+            $this->assertTrue($this->changeFor($changes)->isPlaceholder());
 
             // Act
             $written = $this->service->applyNpcHealths($changes, $this->gameVersion, false);
@@ -163,7 +164,7 @@ final class NpcHealthExtractionServiceTest extends PublicTestCase
             // Assert
             $this->assertSame(1, $written);
             $this->assertSame(
-                $changes->get($this->npc->id)->newHealth,
+                $this->changeFor($changes)->newHealth,
                 $this->storedHealth($this->gameVersion),
             );
         } finally {
@@ -175,10 +176,10 @@ final class NpcHealthExtractionServiceTest extends PublicTestCase
     public function applyNpcHealths_givenRealRow_writesOnlyWithOverwrite(): void
     {
         // Arrange
-        $npcHealth = $this->npc->getHealthByGameVersion($this->gameVersion);
+        $npcHealth = $this->npcHealth();
         $original  = ['health' => $npcHealth->health, 'percentage' => $npcHealth->percentage];
         $changes   = $this->service->compareNpcHealths($this->observations($this->npc->id, 2, 2_140_000), $this->dungeon, $this->gameVersion);
-        $this->assertFalse($changes->get($this->npc->id)->isUnchanged());
+        $this->assertFalse($this->changeFor($changes)->isUnchanged());
 
         try {
             // Act
@@ -191,7 +192,7 @@ final class NpcHealthExtractionServiceTest extends PublicTestCase
             $this->assertSame(0, $writtenWithoutOverwrite);
             $this->assertSame($original['health'], $healthWithoutOverwrite);
             $this->assertSame(1, $writtenWithOverwrite);
-            $this->assertSame($changes->get($this->npc->id)->newHealth, $healthWithOverwrite);
+            $this->assertSame($this->changeFor($changes)->newHealth, $healthWithOverwrite);
         } finally {
             NpcHealth::query()->where('npc_id', $this->npc->id)->where('game_version_id', $this->gameVersion->id)->update($original);
         }
@@ -204,7 +205,7 @@ final class NpcHealthExtractionServiceTest extends PublicTestCase
         $otherGameVersion = GameVersion::query()->where('id', '!=', $this->gameVersion->id)->firstOrFail();
         $this->assertNull($this->npc->getHealthByGameVersion($otherGameVersion));
         $changes = $this->service->compareNpcHealths($this->observations($this->npc->id, 2, 2_140_000), $this->dungeon, $otherGameVersion);
-        $this->assertTrue($changes->get($this->npc->id)->isMissing());
+        $this->assertTrue($this->changeFor($changes)->isMissing());
 
         try {
             // Act
@@ -213,7 +214,7 @@ final class NpcHealthExtractionServiceTest extends PublicTestCase
             // Assert
             $this->assertSame(1, $written);
             $this->assertSame(
-                $changes->get($this->npc->id)->newHealth,
+                $this->changeFor($changes)->newHealth,
                 $this->storedHealth($otherGameVersion),
             );
         } finally {
@@ -245,9 +246,9 @@ final class NpcHealthExtractionServiceTest extends PublicTestCase
             $written = $this->service->applyNpcHealths($changes, $tbc, false);
 
             // Assert
-            $this->assertTrue($changes->get($this->npc->id)->isMissing());
+            $this->assertTrue($this->changeFor($changes)->isMissing());
             $this->assertSame(1, $written);
-            $this->assertSame($changes->get($this->npc->id)->newHealth, $this->storedHealth($tbc));
+            $this->assertSame($this->changeFor($changes)->newHealth, $this->storedHealth($tbc));
             $this->assertSame(1_000_000, $this->storedHealth($classicEra));
         } finally {
             NpcHealth::query()->where('npc_id', $this->npc->id)->whereIn('game_version_id', [$classicEra->id, $tbc->id])->delete();
@@ -263,7 +264,7 @@ final class NpcHealthExtractionServiceTest extends PublicTestCase
 
         $original = $this->storedHealth($this->gameVersion);
         $changes  = $this->service->compareNpcHealths($this->observations($this->npc->id, 6, 2_140_000), $this->dungeon, $this->gameVersion);
-        $change   = $changes->get($this->npc->id);
+        $change   = $this->changeFor($changes);
         $this->assertFalse($change->isUnchanged(), 'The observation must differ from the stored health, or this test proves nothing.');
 
         try {
@@ -286,7 +287,7 @@ final class NpcHealthExtractionServiceTest extends PublicTestCase
         // Arrange - curation beats even the placeholder rule, which normally writes without --overwrite
         config()->set('keystoneguru.npc.curated_npc_data_npc_ids', [$this->npc->id]);
 
-        $npcHealth = $this->npc->getHealthByGameVersion($this->gameVersion);
+        $npcHealth = $this->npcHealth();
         $original  = ['health' => $npcHealth->health, 'percentage' => $npcHealth->percentage];
 
         try {
@@ -298,7 +299,7 @@ final class NpcHealthExtractionServiceTest extends PublicTestCase
             $written = $this->service->applyNpcHealths($changes, $this->gameVersion, false);
 
             // Assert
-            $this->assertTrue($changes->get($this->npc->id)->isPlaceholder());
+            $this->assertTrue($this->changeFor($changes)->isPlaceholder());
             $this->assertSame(0, $written);
             $this->assertSame(NpcHealth::HEALTH_PLACEHOLDER, $this->storedHealth($this->gameVersion));
         } finally {
@@ -324,6 +325,25 @@ final class NpcHealthExtractionServiceTest extends PublicTestCase
 
         // Assert
         $this->assertSame($expected, $curatedNpcIds);
+    }
+
+    private function npcHealth(): NpcHealth
+    {
+        $npcHealth = $this->npc->getHealthByGameVersion($this->gameVersion);
+        $this->assertNotNull($npcHealth);
+
+        return $npcHealth;
+    }
+
+    /**
+     * @param Collection<int, NpcHealthChange> $changes
+     */
+    private function changeFor(Collection $changes): NpcHealthChange
+    {
+        $change = $changes->get($this->npc->id);
+        $this->assertNotNull($change);
+
+        return $change;
     }
 
     private function refreshNpc(): void

@@ -41,6 +41,7 @@ use Laratrust\Traits\HasRolesAndPermissions;
 use Laravel\Passport\Contracts\OAuthenticatable;
 use Laravel\Passport\HasApiTokens;
 use Override;
+use UnexpectedValueException;
 
 /**
  * @property int         $id
@@ -473,7 +474,7 @@ class User extends Authenticatable implements LaratrustUser, OAuthenticatable
     public function getAdFreeGiveawayUser(): ?User
     {
         /** @var User|null $user */
-        $user = PatreonAdFreeGiveaway::where('receiver_user_id', $this->id)->first()->giver;
+        $user = PatreonAdFreeGiveaway::where('receiver_user_id', $this->id)->first()?->giver;
 
         return $user;
     }
@@ -651,7 +652,10 @@ class User extends Authenticatable implements LaratrustUser, OAuthenticatable
                     $newAdmin = $team->getNewAdminUponAdminAccountDeletion($user);
                     if ($newAdmin !== null) {
                         // Appoint someone else admin
-                        $team->changeRole(User::find($newAdmin->id), TeamUser::ROLE_ADMIN);
+                        $team->changeRole(
+                            User::find($newAdmin->id) ?? throw new UnexpectedValueException(sprintf('User %d to appoint as team admin does not exist', $newAdmin->id)),
+                            TeamUser::ROLE_ADMIN,
+                        );
                     } else {
                         // There's no new admin to be appointed - delete the team instead
                         $team->delete();

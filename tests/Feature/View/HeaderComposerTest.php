@@ -121,7 +121,7 @@ final class HeaderComposerTest extends PublicTestCase
         try {
             $upcomingSeason = $this->createUpcomingSeason(Carbon::now()->addWeek(), active: true);
 
-            $classicEra = GameVersion::firstWhere('key', GameVersion::GAME_VERSION_CLASSIC_ERA);
+            $classicEra = GameVersion::query()->where('key', GameVersion::GAME_VERSION_CLASSIC_ERA)->firstOrFail();
 
             $this->assertFalse((bool)$classicEra->has_seasons, 'Classic Era must be a game version without seasons');
 
@@ -159,7 +159,7 @@ final class HeaderComposerTest extends PublicTestCase
     public function compose_givenGuestWithGameVersionCookie_setsTheCookieGameVersionDungeons(): void
     {
         // Arrange
-        $classicEra = GameVersion::firstWhere('key', GameVersion::GAME_VERSION_CLASSIC_ERA);
+        $classicEra = GameVersion::query()->where('key', GameVersion::GAME_VERSION_CLASSIC_ERA)->firstOrFail();
 
         $_COOKIE['game_version'] = GameVersion::GAME_VERSION_CLASSIC_ERA;
 
@@ -186,7 +186,7 @@ final class HeaderComposerTest extends PublicTestCase
     public function compose_givenGuestOnForever_setsTheDungeonsOnlyForeverMaps(): void
     {
         // Arrange
-        $forever = GameVersion::firstWhere('key', GameVersion::GAME_VERSION_FOREVER);
+        $forever = GameVersion::query()->where('key', GameVersion::GAME_VERSION_FOREVER)->firstOrFail();
 
         $_COOKIE['game_version'] = GameVersion::GAME_VERSION_FOREVER;
 
@@ -199,7 +199,7 @@ final class HeaderComposerTest extends PublicTestCase
             // Assert
             $data = $view->getData();
 
-            $this->assertContains(Dungeon::firstWhere('key', 'the_hall_of_thanes')->id, $data['dungeonContextExclusiveDungeonIds']);
+            $this->assertContains(Dungeon::query()->where('key', 'the_hall_of_thanes')->firstOrFail()->id, $data['dungeonContextExclusiveDungeonIds']);
             $this->assertEquals(
                 app(DungeonServiceInterface::class)->getExclusiveDungeonIds($forever, $data['gameVersionDungeons']),
                 $data['dungeonContextExclusiveDungeonIds'],
@@ -286,7 +286,7 @@ final class HeaderComposerTest extends PublicTestCase
     {
         // Arrange
         $_COOKIE['game_version'] = GameVersion::GAME_VERSION_RETAIL;
-        $retail                  = GameVersion::firstWhere('key', GameVersion::GAME_VERSION_RETAIL);
+        $retail                  = GameVersion::query()->where('key', GameVersion::GAME_VERSION_RETAIL)->firstOrFail();
         $request                 = Request::create($path);
         $request->setRouteResolver(static fn() => app('router')->getRoutes()->match($request));
         $originalRequest = app('request');
@@ -342,8 +342,9 @@ final class HeaderComposerTest extends PublicTestCase
     public function compose_givenAContextDungeonTheGameVersionDoesNotMap_selectsTheGameVersionsFirstDungeon(): void
     {
         // Arrange - the game version was switched away from the one the context dungeon belongs to
-        $retailDungeon              = $this->getRetailDungeonOutsideClassicEra();
-        $expectedDungeon            = $this->getClassicEraDungeons()->first();
+        $retailDungeon   = $this->getRetailDungeonOutsideClassicEra();
+        $expectedDungeon = $this->getClassicEraDungeons()->first();
+        self::assertNotNull($expectedDungeon);
         $_COOKIE['game_version']    = GameVersion::GAME_VERSION_CLASSIC_ERA;
         $_COOKIE['dungeon_context'] = $retailDungeon->key;
         $view                       = view('common.layout.header');
@@ -446,7 +447,7 @@ final class HeaderComposerTest extends PublicTestCase
             $this->assertNotNull($strip);
             $this->assertTrue(preg_match('/list_dungeon--off_season.*?<a href="([^"]*)"/s', $strip, $matches) === 1);
             $this->assertSame(route('dungeon.changecontext', ['dungeon' => $retailDungeon]), html_entity_decode($matches[1]));
-            $this->assertStringContainsString(sprintf('https://example.test/%s', $this->getRetailSeasonDungeons()->first()->key), $strip);
+            $this->assertStringContainsString(sprintf('https://example.test/%s', $this->getRetailSeasonDungeons()->firstOrFail()->key), $strip);
         } finally {
             unset($_COOKIE['game_version'], $_COOKIE['dungeon_context']);
         }
@@ -457,7 +458,7 @@ final class HeaderComposerTest extends PublicTestCase
     {
         // Arrange
         $_COOKIE['game_version'] = GameVersion::GAME_VERSION_RETAIL;
-        $expectedLink            = e(route('dungeon.explore.gameversion.select', ['gameVersion' => GameVersion::firstWhere('key', GameVersion::GAME_VERSION_RETAIL)]));
+        $expectedLink            = e(route('dungeon.explore.gameversion.select', ['gameVersion' => GameVersion::query()->where('key', GameVersion::GAME_VERSION_RETAIL)->firstOrFail()]));
 
         try {
             // Act
@@ -731,14 +732,14 @@ final class HeaderComposerTest extends PublicTestCase
      */
     private function getClassicEraDungeons(): Collection
     {
-        return app(DungeonServiceInterface::class)->getDungeonsForGameVersion(GameVersion::firstWhere('key', GameVersion::GAME_VERSION_CLASSIC_ERA));
+        return app(DungeonServiceInterface::class)->getDungeonsForGameVersion(GameVersion::query()->where('key', GameVersion::GAME_VERSION_CLASSIC_ERA)->firstOrFail());
     }
 
     private function getRetailDungeonOutsideClassicEra(): Dungeon
     {
         $classicEraDungeonIds = $this->getClassicEraDungeons()->pluck('id');
         /** @var Dungeon|null $dungeon */
-        $dungeon = app(DungeonServiceInterface::class)->getDungeonsForGameVersion(GameVersion::firstWhere('key', GameVersion::GAME_VERSION_RETAIL))
+        $dungeon = app(DungeonServiceInterface::class)->getDungeonsForGameVersion(GameVersion::query()->where('key', GameVersion::GAME_VERSION_RETAIL)->firstOrFail())
             ->first(static fn(Dungeon $dungeon) => !$classicEraDungeonIds->contains($dungeon->id));
         $this->assertNotNull($dungeon, 'Need a seeded retail dungeon that Classic Era does not list');
 
@@ -750,7 +751,7 @@ final class HeaderComposerTest extends PublicTestCase
      */
     private function getRetailSeasonDungeons(): Collection
     {
-        $dungeons = app(DungeonServiceInterface::class)->getDungeonsForGameVersion(GameVersion::firstWhere('key', GameVersion::GAME_VERSION_RETAIL));
+        $dungeons = app(DungeonServiceInterface::class)->getDungeonsForGameVersion(GameVersion::query()->where('key', GameVersion::GAME_VERSION_RETAIL)->firstOrFail());
         $this->assertNotEmpty($dungeons, 'Need a seeded current retail season with dungeons');
 
         return $dungeons;
@@ -766,7 +767,7 @@ final class HeaderComposerTest extends PublicTestCase
 
     private function getRetailDungeonOutsideTheCurrentSeason(): Dungeon
     {
-        $retailGameVersion = GameVersion::firstWhere('key', GameVersion::GAME_VERSION_RETAIL);
+        $retailGameVersion = GameVersion::query()->where('key', GameVersion::GAME_VERSION_RETAIL)->firstOrFail();
         $retailDungeonIds  = app(DungeonServiceInterface::class)->getDungeonsForGameVersion($retailGameVersion)->pluck('id');
         /** @var Dungeon|null $dungeon */
         $dungeon = Dungeon::active()
@@ -856,6 +857,7 @@ final class HeaderComposerTest extends PublicTestCase
     private function createUpcomingSeason(Carbon $start, bool $active): Season
     {
         $expansion = Expansion::firstWhere('key', Expansion::EXPANSION_MIDNIGHT);
+        self::assertNotNull($expansion);
 
         return Season::create([
             'expansion_id'            => $expansion->id,

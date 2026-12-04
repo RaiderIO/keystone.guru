@@ -18,6 +18,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Str;
+use RuntimeException;
 use Throwable;
 
 class ChallengeModeSplitter extends CombatLogSplitter
@@ -43,9 +44,9 @@ class ChallengeModeSplitter extends CombatLogSplitter
     private ?Carbon $lastTimestamp                                = null;
     /** @var Collection<int, ChallengeMode> */
     private Collection $challengeModes;
-    /** @var Collection<int, string>|null */
-    private ?Collection $result = null;
-    private ?string $filePath   = null;
+    /** @var Collection<int, string> */
+    private Collection $result;
+    private string $filePath    = '';
     private bool $isInWrongZone = false;
 
     public function __construct(
@@ -54,6 +55,8 @@ class ChallengeModeSplitter extends CombatLogSplitter
         $log = App::make(ChallengeModeSplitterLoggingInterface::class);
         /** @var ChallengeModeSplitterLoggingInterface $log */
         $this->log = $log;
+
+        $this->result = collect();
 
         parent::__construct($this->log);
     }
@@ -157,7 +160,7 @@ class ChallengeModeSplitter extends CombatLogSplitter
 
             // If the zone changes again, and it matches up, log that we're capturing again and reset the flag
             if ($parsedEvent instanceof ZoneChangeEvent &&
-                $parsedEvent->getZoneId() === $this->currentDungeon->map_id &&
+                $parsedEvent->getZoneId() === $this->currentDungeon?->map_id &&
                 $this->isInWrongZone) {
                 // Reset the flag
                 $this->isInWrongZone = false;
@@ -170,7 +173,7 @@ class ChallengeModeSplitter extends CombatLogSplitter
             // Did someone hearth out in the middle of a run?
             if ($this->lastZoneChangeEvent instanceof ZoneChangeEvent &&
                 // This is correct - zoneID in the combatlog is mapID in the database/in WCDB stuff
-                $this->lastZoneChangeEvent->getZoneId() !== $this->currentDungeon->map_id) {
+                $this->lastZoneChangeEvent->getZoneId() !== $this->currentDungeon?->map_id) {
                 // Don't spam this to death - just log this once
                 if (!$this->isInWrongZone) {
                     $this->isInWrongZone = true;
@@ -178,8 +181,8 @@ class ChallengeModeSplitter extends CombatLogSplitter
                     $this->log->parseCombatLogEventZoneChangeMismatch(
                         $this->lastZoneChangeEvent->getZoneId(),
                         $this->lastZoneChangeEvent->getZoneName(),
-                        $this->currentDungeon->zone_id,
-                        __($this->currentDungeon->name, [], 'en_US'),
+                        $this->currentDungeon?->zone_id,
+                        __($this->currentDungeon->name ?? '', [], 'en_US'),
                     );
                 }
 
@@ -214,7 +217,11 @@ class ChallengeModeSplitter extends CombatLogSplitter
             $this->log->parseCombatLogEventChallengeModeStartEvent();
 
             $this->lastChallengeModeStartEvent = $parsedEvent;
-            $this->currentDungeon              = Dungeon::firstWhere('challenge_mode_id', $parsedEvent->getChallengeModeID());
+            $this->currentDungeon              = Dungeon::where('challenge_mode_id', $parsedEvent->getChallengeModeID())->firstOrFail();
+
+            if ($this->lastCombatLogVersionEvent === null || $this->lastMapChangeEvent === null || $this->lastZoneChangeEvent === null) {
+                throw new RuntimeException('Challenge mode started before the combat log version, map change and zone change events');
+            }
 
             $this->rawEvents->push($this->lastCombatLogVersionEvent->getRawEvent());
             $this->rawEvents->push($this->lastMapChangeEvent->getRawEvent());
@@ -262,9 +269,9 @@ class ChallengeModeSplitter extends CombatLogSplitter
     {
         return sprintf(
             '%s_%d_%s%s',
-            pathinfo((string)$this->filePath, PATHINFO_FILENAME),
-            $this->lastChallengeModeStartEvent->getKeystoneLevel(),
-            Str::slug($this->lastChallengeModeStartEvent->getZoneName()),
+            pathinfo($this->filePath, PATHINFO_FILENAME),
+            $this->lastChallengeModeStartEvent?->getKeystoneLevel(),
+            Str::slug($this->lastChallengeModeStartEvent?->getZoneName() ?? ''),
             $countStr,
         );
     }

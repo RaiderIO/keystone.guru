@@ -25,7 +25,7 @@ class ChallengeModeSplitterLogging extends CombatLogSplitterLogging implements C
     public function parseCombatLogEventZoneChangeMismatch(
         int    $zoneId,
         string $zoneName,
-        int    $dungeonZoneId,
+        ?int   $dungeonZoneId,
         string $dungeonName,
     ): void {
         $this->warning(__METHOD__, get_defined_vars());

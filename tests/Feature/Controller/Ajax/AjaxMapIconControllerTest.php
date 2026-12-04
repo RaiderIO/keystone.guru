@@ -299,7 +299,7 @@ final class AjaxMapIconControllerTest extends DungeonRouteTestBase
             // Assert
             $response->assertNotFound();
             $this->assertDatabaseHas('map_icons', ['id' => $mapIcon->id, 'dungeon_route_id' => $otherDungeonRoute->id]);
-            $this->assertNotEquals('Updated by a guest through another dungeon route', $mapIcon->fresh()->comment);
+            $this->assertNotEquals('Updated by a guest through another dungeon route', self::freshModel($mapIcon)->comment);
         } finally {
             $mapIcon->delete();
             DungeonRouteChange::query()->where('dungeon_route_id', $otherDungeonRoute->id)->delete();

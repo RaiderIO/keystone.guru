@@ -43,8 +43,8 @@ final class LiveSessionDeleteTest extends PublicTestCase
             LiveSessionCombatLogBuffer::query()->whereIn('live_session_id', [$liveSession->id, $otherLiveSession->id])->delete();
             LiveSessionCombatLogBatch::query()->whereIn('live_session_id', [$liveSession->id, $otherLiveSession->id])->delete();
             LiveSession::query()->whereIn('id', [$liveSession->id, $otherLiveSession->id])->delete();
-            $liveSession->dungeonRoute?->delete();
-            $otherLiveSession->dungeonRoute?->delete();
+            $liveSession->dungeonRoute->delete();
+            $otherLiveSession->dungeonRoute->delete();
         }
     }
 
@@ -105,8 +105,8 @@ final class LiveSessionDeleteTest extends PublicTestCase
         } finally {
             $liveSession->delete();
             $otherLiveSession->delete();
-            $liveSession->dungeonRoute?->delete();
-            $otherLiveSession->dungeonRoute?->delete();
+            $liveSession->dungeonRoute->delete();
+            $otherLiveSession->dungeonRoute->delete();
         }
     }
 }
