@@ -30,7 +30,7 @@ class NewDungeonNotificationRenderer implements NotificationRendererInterface
     {
         $type = $notificationMessage->type;
 
-        $dungeonIds = array_map('intval', $notificationMessage->params['dungeon_ids'] ?? []);
+        $dungeonIds = array_values(array_map('intval', $notificationMessage->params['dungeon_ids'] ?? []));
 
         $dungeonNames = $this->dungeonRepository->getByIds($dungeonIds)
             ->sortBy(static fn(Dungeon $dungeon): int|false => array_search($dungeon->id, $dungeonIds, true))
