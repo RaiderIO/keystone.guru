@@ -27,6 +27,7 @@ final class TestImpactMapExtension implements Extension
             return;
         }
 
+        $facade->registerSubscriber(new MemoryLimitRestorer((string)ini_get('memory_limit')));
         $facade->registerSubscriber(new TestImpactMapWriter(
             $outputPath,
             dirname(__DIR__, 2),
