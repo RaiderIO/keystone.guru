@@ -18,7 +18,9 @@ permissions:
 jobs:
   php-coverage:
     runs-on: ubuntu-26.04
-    timeout-minutes: 45
+    # Per-test coverage of app/, lang/, factories and shared test code: ~41 minutes of tests on a
+    # 2026-12 runner, against ~21-31 for app/ alone.
+    timeout-minutes: 90
 
     steps:
       - name: Checkout for local actions
@@ -36,12 +38,31 @@ jobs:
       - name: Switch APP_ENV to testing
         run: echo "APP_ENV=testing" >> .env
 
+      # The test impact map also needs to know which tests load a translation file, a factory or shared
+      # test code, so this run's coverage source adds those to phpunit.xml's app/ (and the coverage
+      # figures include them). Test classes stay out of it: recording their own lines too is wasted
+      # memory. pcov only records under pcov.directory, which defaults to app/ alone.
+      - name: Write the coverage configuration
+        run: |
+          {
+            echo '            <directory suffix=".php">./lang</directory>'
+            echo '            <directory suffix=".php">./database/factories</directory>'
+            find tests -name '*.php' ! -name '*Test.php' ! -path 'tests/Unit/PHPStan/Rules/data/*' | sort | sed 's#.*#            <file>./&</file>#'
+          } > "$RUNNER_TEMP/coverage-includes.xml"
+          sed "\#<directory suffix=\".php\">./app</directory>#r $RUNNER_TEMP/coverage-includes.xml" phpunit.xml > phpunit.coverage.xml
+          grep -c '<file>' phpunit.coverage.xml
+
       - name: Run PHPUnit with coverage
+        env:
+          TEST_IMPACT_MAP_OUTPUT: test-impact-map.json
         run: |
           set -o pipefail
-          ./vendor/bin/phpunit \
+          # Per-test coverage of app/ alone peaks at 1.8 GB; with the map's extra sources it passes 2 GB.
+          php -d memory_limit=6G -d pcov.directory=. -d 'pcov.exclude=~(/vendor/|/storage/|/node_modules/|Test\.php$)~' ./vendor/bin/phpunit \
+            --configuration phpunit.coverage.xml \
             --coverage-text \
             --coverage-clover=coverage.xml \
+            --extension 'Tests\Ci\TestImpactMapExtension' \
             | tee phpunit-output.txt
           echo "## Test Coverage" >> $GITHUB_STEP_SUMMARY
           echo '```' >> $GITHUB_STEP_SUMMARY
@@ -54,3 +75,25 @@ jobs:
           name: coverage-report
           path: coverage.xml
           if-no-files-found: warn
+
+      # The source file => test classes map php-tests.yml selects a pull request's tests from, written
+      # by the extension above. Saved under a fresh key per run: the scheduled run writes it in master's
+      # cache scope, which every pull request can restore, and php-tests.yml restores the newest by prefix.
+      # PHPUnit reports an exception in an extension as a warning only, hence the explicit check.
+      - name: Check the test impact map
+        run: |
+          test -s test-impact-map.json
+          jq -r '"Test impact map: \(.files | length) files, \([.files[] | select(.tests | length == 0)] | length) executed by no test, \(.testClasses | length) test classes, commit \(.commit)"' test-impact-map.json | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Save the test impact map
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: test-impact-map.json
+          key: php-test-impact-map-${{ github.run_id }}
+
+      - name: Upload the test impact map
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-impact-map
+          path: test-impact-map.json
+          if-no-files-found: error

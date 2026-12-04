@@ -15,6 +15,11 @@ env:
   ECR_REGISTRY: 868970774940.dkr.ecr.us-east-1.amazonaws.com
 
 jobs:
+  # Pull requests run only the tests their changes can affect, so a release is the first point at
+  # which the whole merged suite is guaranteed to have run: staging waits for it.
+  php-tests:
+    uses: ./.github/workflows/php-tests.yml
+
   # Frontend assets are keyed by the release tag (e.g. v15.2.2) so they land at
   # compiled/<tag>/... — matching the `version` file baked into the app image.
   # Runs in parallel with the image build; deploy jobs wait on it.
@@ -265,7 +270,7 @@ jobs:
   # cross-repo).
   deploy-staging:
     name: Deploy to Staging
-    needs: [build-push-images, build-assets, build-map-context-priority]
+    needs: [php-tests, build-push-images, build-assets, build-map-context-priority]
     runs-on: ubuntu-26.04
     steps:
       - name: Dispatch staging deploy to keystoneguru-infra
