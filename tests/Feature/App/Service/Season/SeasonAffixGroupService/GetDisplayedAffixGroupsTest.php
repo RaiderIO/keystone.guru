@@ -202,9 +202,11 @@ final class GetDisplayedAffixGroupsTest extends PublicTestCase
 
         // Assert - the full iteration plus a spillover week each side, anchored on the season's first week
         $this->assertCount($season->affix_group_count + 2, $result);
+        $secondRow = $result->get(1);
+        $this->assertNotNull($secondRow);
         $this->assertTrue(
-            $result->get(1)['date_start']->equalTo($season->start($europe)),
-            sprintf('Expected the iteration to start at %s, got %s', $season->start($europe), $result->get(1)['date_start']),
+            $secondRow['date_start']->equalTo($season->start($europe)),
+            sprintf('Expected the iteration to start at %s, got %s', $season->start($europe), $secondRow['date_start']),
         );
     }
 

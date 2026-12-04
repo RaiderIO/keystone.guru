@@ -476,7 +476,7 @@ final class GameDataReferenceToolsTest extends McpTestCase
         $this->assertSame(GameServerRegion::EUROPE, $content['region']);
         $this->assertSame(
             $currentSeason->start($europe)->toIso8601String(),
-            collect($seasonRows)->firstWhere('id', $currentSeason->id)['start'],
+            collect($seasonRows)->where('id', $currentSeason->id)->firstOrFail()['start'],
         );
     }
 

@@ -82,7 +82,7 @@ class ExpansionService implements ExpansionServiceInterface
         Expansion                        $expansion,
         GameServerRegion                 $gameServerRegion,
     ): ExpansionData {
-        return new ExpansionData($this, $seasonAffixGroupService, $expansion, $gameServerRegion ?? GameServerRegion::getDefaultRegion());
+        return new ExpansionData($this, $seasonAffixGroupService, $expansion, $gameServerRegion);
     }
 
     /**
@@ -126,7 +126,6 @@ class ExpansionService implements ExpansionServiceInterface
      */
     public function getCurrentAffixGroup(Expansion $expansion, GameServerRegion $gameServerRegion): ?AffixGroup
     {
-        $gameServerRegion ??= GameServerRegion::getDefaultRegion();
         $season = $this->getCurrentSeason($expansion, $gameServerRegion);
 
         return $season !== null ? resolve(SeasonAffixGroupServiceInterface::class)->getCurrentAffixGroupInRegion($season, $gameServerRegion) : null;

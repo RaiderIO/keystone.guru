@@ -254,7 +254,9 @@ final class AjaxHeatmapControllerTest extends DungeonRouteTestBase
 
             // Assert
             $response->assertStatus(StatusCode::INTERNAL_SERVER_ERROR);
-            $this->assertSame($classicMappingVersion->id, $captured['filter']->getMappingVersion()?->id);
+            $filter = $captured['filter'] ?? null;
+            $this->assertNotNull($filter);
+            $this->assertSame($classicMappingVersion->id, $filter->getMappingVersion()?->id);
         } finally {
             $user->delete();
         }
@@ -280,7 +282,9 @@ final class AjaxHeatmapControllerTest extends DungeonRouteTestBase
 
             // Assert
             $response->assertStatus(StatusCode::INTERNAL_SERVER_ERROR);
-            $this->assertSame($classicMappingVersion->id, $captured['filter']->getMappingVersion()?->id);
+            $filter = $captured['filter'] ?? null;
+            $this->assertNotNull($filter);
+            $this->assertSame($classicMappingVersion->id, $filter->getMappingVersion()?->id);
         } finally {
             unset($_COOKIE['game_version']);
         }
