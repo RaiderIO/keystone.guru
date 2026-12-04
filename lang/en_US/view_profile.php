@@ -12,6 +12,7 @@ return [
         'reports'                      => 'Reports',
         'api_tokens'                   => 'API tokens',
         'notifications'                => 'Notifications',
+        'subscriptions'                => 'Subscriptions',
         'menu_title'                   => '%s\'s profile',
         'avatar'                       => 'Avatar',
         'avatar_alt'                   => 'User avatar',
@@ -99,6 +100,14 @@ return [
         'creator_public_profile_url_help'  => 'This address follows your username. Changing your username changes it, and links that use the old address stop working.',
     ],
     'edittabs' => [
+        'subscriptions' => [
+            'title'                       => 'Subscriptions',
+            'description'                 => 'The creators you follow. You get a notification when they publish or change a route.',
+            'empty'                       => 'You do not follow any creators yet. Follow one from their profile page.',
+            'table_header_creator'        => 'Creator',
+            'table_header_followed_since' => 'Following since',
+            'unfollow'                    => 'Unfollow',
+        ],
         'apitokens' => [
             'title'                   => 'API tokens',
             'description'             => 'Personal access tokens let your own scripts and tools use the Keystone.guru API on your behalf. Send one as an "Authorization: Bearer <token>" header.',

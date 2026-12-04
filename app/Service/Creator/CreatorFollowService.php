@@ -5,6 +5,7 @@ namespace App\Service\Creator;
 use App\Models\Creator\CreatorFollow;
 use App\Models\User;
 use App\Repositories\Interfaces\Creator\CreatorFollowRepositoryInterface;
+use Illuminate\Support\Collection;
 
 class CreatorFollowService implements CreatorFollowServiceInterface
 {
@@ -26,5 +27,13 @@ class CreatorFollowService implements CreatorFollowServiceInterface
     public function isFollowing(?User $follower, User $creator): bool
     {
         return $follower !== null && $this->creatorFollowRepository->isFollowing($follower->id, $creator->id);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public function getFollows(User $follower): Collection
+    {
+        return $this->creatorFollowRepository->getFollowsWithCreatorForUser($follower->id);
     }
 }

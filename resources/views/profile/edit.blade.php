@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\CharacterClass;
+use App\Models\Creator\CreatorFollow;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\DungeonRoute\DungeonRouteCollection;
 use App\Models\GameServerRegion;
@@ -22,6 +23,7 @@ use Illuminate\Support\Collection;
  * @var bool                              $notificationsActive
  * @var array<string, array<string, bool>> $notificationPreferences
  * @var array<int, NotificationChannel>   $availableNotificationChannels
+ * @var Collection<int, CreatorFollow>    $creatorFollows
  */
 
 $user      = Auth::getUser();
@@ -40,6 +42,7 @@ if (!$isOAuth) {
 if ($creatorProfileActive) {
     $user->load(['socialLinks', 'pinnedDungeonRoutes', 'pinnedDungeonRouteCollections']);
     $menuItems[] = ['icon' => 'fa-star', 'text' => __('view_profile.edit.creator'), 'target' => '#creator'];
+    $menuItems[] = ['icon' => 'fa-user-check', 'text' => __('view_profile.edit.subscriptions'), 'target' => '#subscriptions'];
 }
 
 if ($apiTokensTabVisible) {
@@ -72,6 +75,9 @@ $menuTitle = sprintf(__('view_profile.edit.menu_title'), $user->name);
     'classColorSelector' => '.profile_class_color',
     'publicProfileUrlSelector' => '#creator_public_profile_url',
     'publicProfileUrlCopyToClipboardSelector' => '#creator_public_profile_url_copy_to_clipboard',
+    'subscriptionsTableSelector' => '#profile_subscriptions_table',
+    'subscriptionsEmptySelector' => '#profile_subscriptions_empty',
+    'subscriptionUnfollowSelector' => '.profile_subscription_unfollow',
 ]])
 
 @section('scripts')
@@ -109,6 +115,8 @@ $menuTitle = sprintf(__('view_profile.edit.menu_title'), $user->name);
                 'ownDungeonRouteCollections' => $ownDungeonRouteCollections,
                 'pinnedDungeonRouteCollectionIds' => $pinnedDungeonRouteCollectionIds,
             ])
+
+            @include('profile.edittabs.subscriptions', ['creatorFollows' => $creatorFollows])
         @endif
 
         @if(!$isOAuth)

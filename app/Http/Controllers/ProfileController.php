@@ -67,10 +67,17 @@ class ProfileController extends Controller
     /**
      * @return View
      */
-    public function edit(Request $request, NotificationServiceInterface $notificationService): View
-    {
+    public function edit(
+        Request                       $request,
+        NotificationServiceInterface  $notificationService,
+        CreatorFollowServiceInterface $creatorFollowService,
+    ): View {
+        /** @var User $user */
+        $user = Auth::user();
+
         return view('profile.edit', [
             ...$this->creatorProfileEditViewData(),
+            'creatorFollows' => Feature::active(CreatorProfiles::class) ? $creatorFollowService->getFollows($user) : collect(),
             ...$this->apiTokensEditViewData(),
             ...$this->notificationPreferencesEditViewData($notificationService),
         ]);
