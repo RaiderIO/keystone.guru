@@ -20,7 +20,7 @@ use Illuminate\Support\Facades\Log;
  * The job carries the audience as a {@see NotificationTarget} description and rebuilds the query
  * itself, so its payload stays a few bytes whether it covers ten users or a hundred thousand, and a
  * retry after a partial failure simply re-runs - the unique index on the delivery table makes
- * repeating a chunk a no-op.
+ * repeating a chunk a no-op. The message only counts as delivered once the last chunk is written.
  */
 class FanOutNotification implements ShouldQueue
 {
@@ -60,5 +60,7 @@ class FanOutNotification implements ShouldQueue
             'users.id',
             'id',
         );
+
+        $notificationService->markDelivered($notificationMessage);
     }
 }

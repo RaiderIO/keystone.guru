@@ -32,13 +32,25 @@ class NotificationMessageRepository extends DatabaseRepository implements Notifi
     /**
      * {@inheritDoc}
      */
-    public function getLatestBySubjectId(NotificationType $type, string $subjectParamKey, Carbon $since): array
+    public function markDelivered(int $notificationMessageId, Carbon $deliveredAt): void
+    {
+        NotificationMessage::query()
+            ->whereKey($notificationMessageId)
+            ->whereNull('delivered_at')
+            ->update(['delivered_at' => $deliveredAt]);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public function getLatestBySubjectId(NotificationType $type, string $subjectParamKey, Carbon $since, bool $deliveredOnly = false): array
     {
         $latestBySubjectId = [];
 
         $notificationMessages = NotificationMessage::query()
             ->where('type', $type)
             ->where('created_at', '>=', $since)
+            ->when($deliveredOnly, static fn(Builder $query): Builder => $query->whereNotNull('delivered_at'))
             ->get(['id', 'type', 'params', 'bypasses_preferences', 'created_at']);
 
         foreach ($notificationMessages as $notificationMessage) {

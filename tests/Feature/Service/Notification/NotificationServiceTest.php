@@ -4,17 +4,21 @@ namespace Tests\Feature\Service\Notification;
 
 use App\Models\Laratrust\Role;
 use App\Models\Notification\Enums\NotificationAudience;
+use App\Models\Notification\Enums\NotificationChannel;
 use App\Models\Notification\Enums\NotificationType;
 use App\Models\Notification\GlobalNotificationRead;
 use App\Models\Notification\NotificationMessage;
 use App\Models\Notification\UserNotification;
 use App\Models\User;
+use App\Service\Notification\Channel\NotificationChannelInterface;
+use App\Service\Notification\NotificationService;
 use App\Service\Notification\NotificationServiceInterface;
 use App\Service\Notification\NotificationTarget;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use RuntimeException;
 use Tests\TestCases\PublicTestCase;
 
 #[Group('Notification')]
@@ -83,6 +87,61 @@ final class NotificationServiceTest extends PublicTestCase
             self::assertSame(NotificationAudience::Global, $notificationMessage->audience);
             self::assertSame(0, UserNotification::query()->where('notification_message_id', $notificationMessage->id)->count());
             self::assertSame(1, $this->notificationService->getUnreadCount($user->fresh()));
+            self::assertNotNull($notificationMessage->fresh()->delivered_at);
+        } finally {
+            $this->cleanUp($user);
+        }
+    }
+
+    #[Test]
+    public function notifyEveryone_givenMessage_marksItDelivered(): void
+    {
+        // Arrange
+        $dedupeKey = sprintf('test_dedupe:%s', uniqid('', true));
+
+        try {
+            // Act
+            $notificationMessage = $this->notificationService->notifyEveryone(NotificationType::AdminCustom, [], null, null, $dedupeKey);
+
+            // Assert
+            self::assertNotNull($notificationMessage->fresh()->delivered_at);
+        } finally {
+            $this->cleanUp();
+        }
+    }
+
+    /**
+     * A message must never exist without its deliveries: a scan that cools down on "already
+     * notified" would otherwise skip the users who never got it.
+     */
+    #[Test]
+    public function notifyUser_givenADeliveryThatFails_leavesNoMessageAndARetryDeliversIt(): void
+    {
+        // Arrange
+        $user      = null;
+        $dedupeKey = sprintf('test_dedupe:%s', uniqid('', true));
+
+        try {
+            $user           = $this->createRecipient();
+            $failingService = app()->make(NotificationService::class, ['channels' => [$this->createFailingChannel()]]);
+
+            // Act
+            try {
+                $failingService->notifyUser($user, NotificationType::AdminCustom, [], null, $dedupeKey);
+                self::fail('The failing channel should have thrown');
+            } catch (RuntimeException) {
+            }
+
+            $messageCountAfterFailure = NotificationMessage::query()->where('dedupe_key', $dedupeKey)->count();
+            $notificationMessage      = $this->notificationService->notifyUser($user, NotificationType::AdminCustom, [], null, $dedupeKey);
+
+            // Assert
+            self::assertSame(0, $messageCountAfterFailure, 'A failed delivery must roll its message back');
+            self::assertSame(1, UserNotification::query()
+                ->where('notification_message_id', $notificationMessage->id)
+                ->where('user_id', $user->id)
+                ->count());
+            self::assertNotNull($notificationMessage->fresh()->delivered_at);
         } finally {
             $this->cleanUp($user);
         }
@@ -522,6 +581,21 @@ final class NotificationServiceTest extends PublicTestCase
         $user->addRole(Role::firstWhere('name', Role::ROLE_USER));
 
         return $user;
+    }
+
+    private function createFailingChannel(): NotificationChannelInterface
+    {
+        return new class implements NotificationChannelInterface {
+            public function channel(): NotificationChannel
+            {
+                return NotificationChannel::Internal;
+            }
+
+            public function deliver(NotificationMessage $notificationMessage, array $userIds): void
+            {
+                throw new RuntimeException('Delivery failed');
+            }
+        };
     }
 
     private function cleanUp(?User ...$users): void

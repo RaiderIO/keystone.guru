@@ -44,6 +44,7 @@ class RouteChangeNotificationScanService implements RouteChangeNotificationScanS
             $type,
             $source->getSubjectParamKey(),
             $cooldownStartsAt->lessThan($changedAfter) ? $cooldownStartsAt : $changedAfter,
+            true,
         );
         $suppressedUserIdsByDungeonRouteId = $this->getSuppressedUserIdsByDungeonRouteId($source, $candidates, $settleMinutes);
 

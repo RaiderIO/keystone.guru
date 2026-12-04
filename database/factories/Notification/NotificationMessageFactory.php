@@ -7,6 +7,7 @@ use App\Models\Notification\Enums\NotificationType;
 use App\Models\Notification\NotificationMessage;
 use DateTimeInterface;
 use Illuminate\Database\Eloquent\Factories\Factory;
+use Illuminate\Support\Carbon;
 
 /**
  * @extends Factory<NotificationMessage>
@@ -31,6 +32,7 @@ class NotificationMessageFactory extends Factory
             'created_by'           => 1, // seeded admin user
             'dedupe_key'           => null,
             'expires_at'           => null,
+            'delivered_at'         => Carbon::now(),
         ];
     }
 
@@ -52,6 +54,13 @@ class NotificationMessageFactory extends Factory
     {
         return $this->state(fn(array $attributes) => [
             'expires_at' => $expiresAt,
+        ]);
+    }
+
+    public function undelivered(): self
+    {
+        return $this->state(fn(array $attributes) => [
+            'delivered_at' => null,
         ]);
     }
 

@@ -94,16 +94,12 @@ class NotificationService implements NotificationServiceInterface
             return $this->notifyEveryone($type, $params, null, $url, $dedupeKey);
         }
 
-        $notificationMessage = $this->createMessage([
+        return $this->createAndDeliver([
             'type'     => $type,
             'audience' => NotificationAudience::User,
             'params'   => $params === [] ? null : $params,
             'url'      => $url,
-        ], $dedupeKey);
-
-        $this->deliver($notificationMessage, $target);
-
-        return $notificationMessage;
+        ], $dedupeKey, $target);
     }
 
     /**
@@ -122,6 +118,7 @@ class NotificationService implements NotificationServiceInterface
             'params'          => $params === [] ? null : $params,
             'url'             => $url,
             'game_version_id' => $gameVersionId,
+            'delivered_at'    => Carbon::now(),
         ], $dedupeKey);
 
         $this->refreshActiveGlobalsCache();
@@ -139,22 +136,27 @@ class NotificationService implements NotificationServiceInterface
         ?string            $url = null,
         ?Carbon            $expiresAt = null,
     ): NotificationMessage {
-        $isGlobal = $target->kind === NotificationTargetKind::Everyone;
-
-        $notificationMessage = $this->createMessage([
+        $attributes = [
             'type'       => NotificationType::AdminCustom,
-            'audience'   => $isGlobal ? NotificationAudience::Global : NotificationAudience::User,
+            'audience'   => NotificationAudience::User,
             'body'       => $body,
             'url'        => $url,
             'created_by' => $createdBy,
             'expires_at' => $expiresAt,
+        ];
+
+        if ($target->kind !== NotificationTargetKind::Everyone) {
+            return $this->createAndDeliver($attributes, null, $target);
+        }
+
+        // The one stored row is the whole delivery of a site-wide message
+        $notificationMessage = $this->createMessage([
+            ...$attributes,
+            'audience'     => NotificationAudience::Global,
+            'delivered_at' => Carbon::now(),
         ], null);
 
-        if ($isGlobal) {
-            $this->refreshActiveGlobalsCache();
-        } else {
-            $this->deliver($notificationMessage, $target);
-        }
+        $this->refreshActiveGlobalsCache();
 
         return $notificationMessage;
     }
@@ -172,21 +174,19 @@ class NotificationService implements NotificationServiceInterface
      */
     public function deliverToUserIds(NotificationMessage $notificationMessage, array $userIds): void
     {
-        $eligibleUserIds = $this->filterEligibleUserIds($notificationMessage, $userIds);
+        $this->forgetUnreadCounts($this->deliverToChannels($notificationMessage, $userIds));
+    }
 
-        if ($eligibleUserIds === []) {
-            return;
-        }
+    /**
+     * {@inheritDoc}
+     */
+    public function markDelivered(NotificationMessage $notificationMessage): void
+    {
+        $deliveredAt = Carbon::now();
 
-        foreach ($this->channelsFor($notificationMessage) as $channel) {
-            $channelUserIds = $this->filterUserIdsForChannel($notificationMessage, $channel->channel(), $eligibleUserIds);
+        $this->notificationMessageRepository->markDelivered($notificationMessage->id, $deliveredAt);
 
-            if ($channelUserIds !== []) {
-                $channel->deliver($notificationMessage, $channelUserIds);
-            }
-        }
-
-        $this->forgetUnreadCounts($eligibleUserIds);
+        $notificationMessage->delivered_at ??= $deliveredAt;
     }
 
     /**
@@ -472,24 +472,71 @@ class NotificationService implements NotificationServiceInterface
         return $notificationMessage;
     }
 
-    private function deliver(NotificationMessage $notificationMessage, NotificationTarget $target): void
+    /**
+     * Creates a message and delivers it to a target. Inline, the message and its deliveries commit
+     * together, so a failure leaves no message behind that claims to have been sent. Queued, the
+     * message stays undelivered until the fan-out writes its last chunk.
+     *
+     * @param array<string, mixed> $attributes
+     */
+    private function createAndDeliver(array $attributes, ?string $dedupeKey, NotificationTarget $target): NotificationMessage
     {
         $userCount = $this->countTargetedUsers($target);
 
         if ($userCount > self::INLINE_DELIVERY_THRESHOLD) {
-            FanOutNotification::dispatch($notificationMessage->id, $target);
+            $notificationMessage = $this->createMessage($attributes, $dedupeKey);
+
+            FanOutNotification::dispatch($notificationMessage->id, $target)->afterCommit();
 
             $this->log->deliverDispatchedToQueue(notificationMessageId: $notificationMessage->id, userCount: $userCount);
 
-            return;
+            return $notificationMessage;
         }
 
-        $this->log->deliverInline(notificationMessageId: $notificationMessage->id, userCount: $userCount);
+        $deliveredUserIds = [];
 
-        $this->deliverToUserIds(
-            $notificationMessage,
-            $target->newUserIdQuery()->pluck('users.id')->map(static fn($id): int => (int)$id)->all(),
-        );
+        $notificationMessage = DB::transaction(function () use ($attributes, $dedupeKey, $target, $userCount, &$deliveredUserIds): NotificationMessage {
+            $notificationMessage = $this->createMessage($attributes, $dedupeKey);
+
+            $this->log->deliverInline(notificationMessageId: $notificationMessage->id, userCount: $userCount);
+
+            $deliveredUserIds = $this->deliverToChannels(
+                $notificationMessage,
+                $target->newUserIdQuery()->pluck('users.id')->map(static fn($id): int => (int)$id)->all(),
+            );
+
+            $this->markDelivered($notificationMessage);
+
+            return $notificationMessage;
+        });
+
+        // Only after the commit: a count recomputed before it would cache the old number
+        $this->forgetUnreadCounts($deliveredUserIds);
+
+        return $notificationMessage;
+    }
+
+    /**
+     * @param  array<int, int> $userIds
+     * @return array<int, int> The users it was delivered to, whose unread counts are now stale.
+     */
+    private function deliverToChannels(NotificationMessage $notificationMessage, array $userIds): array
+    {
+        $eligibleUserIds = $this->filterEligibleUserIds($notificationMessage, $userIds);
+
+        if ($eligibleUserIds === []) {
+            return [];
+        }
+
+        foreach ($this->channelsFor($notificationMessage) as $channel) {
+            $channelUserIds = $this->filterUserIdsForChannel($notificationMessage, $channel->channel(), $eligibleUserIds);
+
+            if ($channelUserIds !== []) {
+                $channel->deliver($notificationMessage, $channelUserIds);
+            }
+        }
+
+        return $eligibleUserIds;
     }
 
     /**

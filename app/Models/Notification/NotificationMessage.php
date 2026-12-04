@@ -33,6 +33,7 @@ use Illuminate\Support\Carbon;
  * @property int|null                  $created_by
  * @property string|null               $dedupe_key
  * @property Carbon|null               $expires_at
+ * @property Carbon|null               $delivered_at         When every recipient had been delivered to; null while a fan-out is pending or after it failed.
  *
  * @property Carbon $created_at
  * @property Carbon $updated_at
@@ -59,6 +60,7 @@ class NotificationMessage extends Model
         'created_by',
         'dedupe_key',
         'expires_at',
+        'delivered_at',
     ];
 
     protected function casts(): array
@@ -69,6 +71,7 @@ class NotificationMessage extends Model
             'params'               => 'array',
             'bypasses_preferences' => 'boolean',
             'expires_at'           => 'datetime',
+            'delivered_at'         => 'datetime',
         ];
     }
 
