@@ -8,6 +8,7 @@ use App\Repositories\Interfaces\Notification\UserNotificationRepositoryInterface
 use App\Service\Notification\Dtos\NotificationVisibility;
 use Illuminate\Contracts\Database\Query\Builder as QueryBuilder;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Carbon;
 
 class UserNotificationRepository extends DatabaseRepository implements UserNotificationRepositoryInterface
@@ -106,5 +107,61 @@ class UserNotificationRepository extends DatabaseRepository implements UserNotif
         return UserNotification::query()
             ->where('notification_message_id', $notificationMessageId)
             ->delete();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public function deleteReadBefore(Carbon $cutoff, int $chunkSize): int
+    {
+        return $this->deleteInChunks(
+            UserNotification::query()->where('read_at', '<', $cutoff),
+            $chunkSize,
+        );
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public function deleteUnreadCreatedBefore(Carbon $cutoff, int $chunkSize): int
+    {
+        return $this->deleteInChunks(
+            UserNotification::query()->whereNull('read_at')->where('created_at', '<', $cutoff),
+            $chunkSize,
+        );
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public function deleteOrphaned(int $chunkSize): int
+    {
+        return $this->deleteInChunks(
+            UserNotification::query()->whereDoesntHave('notificationMessage'),
+            $chunkSize,
+        );
+    }
+
+    /**
+     * Neither read_at nor created_at leads an index, so the matching ids are found with a plain
+     * read walking the primary key and each delete only locks the rows it removes. The delete
+     * re-applies the query's own conditions, so a delivery read between the two statements
+     * survives.
+     *
+     * @param Builder<UserNotification> $query
+     */
+    private function deleteInChunks(Builder $query, int $chunkSize): int
+    {
+        $totalDeleted = 0;
+
+        $query->clone()
+            ->select(['id'])
+            ->chunkById($chunkSize, static function (EloquentCollection $userNotifications) use ($query, &$totalDeleted): void {
+                $totalDeleted += $query->clone()
+                    ->whereIn('id', $userNotifications->pluck('id'))
+                    ->delete();
+            });
+
+        return $totalDeleted;
     }
 }

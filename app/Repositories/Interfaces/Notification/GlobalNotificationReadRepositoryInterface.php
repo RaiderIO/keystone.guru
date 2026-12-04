@@ -31,4 +31,9 @@ interface GlobalNotificationReadRepositoryInterface extends BaseRepositoryInterf
     public function getReadMessageIdsForUser(int $userId, array $notificationMessageIds): array;
 
     public function deleteForMessage(int $notificationMessageId): int;
+
+    /**
+     * Deletes, in chunks, every read marker whose message does not exist. Returns the number deleted.
+     */
+    public function deleteOrphaned(int $chunkSize): int;
 }

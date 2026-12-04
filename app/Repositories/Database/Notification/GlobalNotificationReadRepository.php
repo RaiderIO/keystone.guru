@@ -5,6 +5,7 @@ namespace App\Repositories\Database\Notification;
 use App\Models\Notification\GlobalNotificationRead;
 use App\Repositories\Database\DatabaseRepository;
 use App\Repositories\Interfaces\Notification\GlobalNotificationReadRepositoryInterface;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Carbon;
 
 class GlobalNotificationReadRepository extends DatabaseRepository implements GlobalNotificationReadRepositoryInterface
@@ -52,5 +53,25 @@ class GlobalNotificationReadRepository extends DatabaseRepository implements Glo
         return GlobalNotificationRead::query()
             ->where('notification_message_id', $notificationMessageId)
             ->delete();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public function deleteOrphaned(int $chunkSize): int
+    {
+        $totalDeleted = 0;
+
+        $orphanedQuery = GlobalNotificationRead::query()->whereDoesntHave('notificationMessage');
+
+        $orphanedQuery->clone()
+            ->select(['id'])
+            ->chunkById($chunkSize, static function (Collection $globalNotificationReads) use ($orphanedQuery, &$totalDeleted): void {
+                $totalDeleted += $orphanedQuery->clone()
+                    ->whereIn('id', $globalNotificationReads->pluck('id'))
+                    ->delete();
+            });
+
+        return $totalDeleted;
     }
 }

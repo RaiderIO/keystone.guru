@@ -3,7 +3,9 @@
 namespace App\Models\Notification;
 
 use App\Models\User;
+use Database\Factories\Notification\UserNotificationFactory;
 use Eloquent;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
@@ -27,6 +29,9 @@ use Illuminate\Support\Carbon;
  */
 class UserNotification extends Model
 {
+    /** @use HasFactory<UserNotificationFactory> */
+    use HasFactory;
+
     public const UPDATED_AT = null;
 
     protected $fillable = [

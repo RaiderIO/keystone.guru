@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Repositories\BaseRepositoryInterface;
 use App\Service\Notification\Dtos\NotificationVisibility;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 
 /**
@@ -60,4 +61,10 @@ interface NotificationMessageRepositoryInterface extends BaseRepositoryInterface
      * @return EloquentCollection<int, NotificationMessage>
      */
     public function getRecentWithDeliveryCounts(int $limit): EloquentCollection;
+
+    /**
+     * Deletes, in chunks, every message that expired at or before the given moment. Its deliveries
+     * and read markers are left behind as orphans. Returns the number deleted.
+     */
+    public function deleteExpired(Carbon $now, int $chunkSize): int;
 }
