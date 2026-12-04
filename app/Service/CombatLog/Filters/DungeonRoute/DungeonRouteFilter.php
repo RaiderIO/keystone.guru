@@ -72,7 +72,7 @@ class DungeonRouteFilter implements CombatLogParserInterface
                 }
             }
 
-            $currentMappingVersion = $dungeon->getCurrentMappingVersion();
+            $currentMappingVersion = $dungeon->getCurrentMappingVersionOrDefault(null);
             $mostRecentSeason      = $this->seasonService->getMostRecentSeasonForDungeon($dungeon);
 
             $this->dungeonRoute = DungeonRoute::create([

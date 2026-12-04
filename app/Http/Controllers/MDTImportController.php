@@ -12,6 +12,7 @@ use App\Logic\MDT\Exception\MDTStringPasteDefectException;
 use App\Logic\MDT\IO\MDTStringFormat;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\GameServerRegion;
+use App\Models\GameVersion\GameVersion;
 use App\Service\MDT\MDTImportStringServiceInterface;
 use App\Service\MDT\Models\ImportStringDetails;
 use Exception;
@@ -45,7 +46,12 @@ class MDTImportController extends Controller
             $errors   = collect();
 
             return $mdtImportStringService->setEncodedString($string)
-                ->getDetails($warnings, $errors, GameServerRegion::getUserOrDefaultRegion($request->user()));
+                ->getDetails(
+                    $warnings,
+                    $errors,
+                    GameServerRegion::getUserOrDefaultRegion($request->user()),
+                    GameVersion::getUserOrDefaultGameVersion($request->user()),
+                );
         } catch (MDTStringPasteDefectException $mdtStringPasteDefectException) {
             return abort(StatusCode::BAD_REQUEST, $mdtStringPasteDefectException->getMessage());
         } catch (MDTStringParseException) {
@@ -104,6 +110,7 @@ class MDTImportController extends Controller
                         $validated['import_as_this_week'] ?? false,
                         $user,
                         GameServerRegion::getUserOrDefaultRegion($user),
+                        GameVersion::getUserOrDefaultGameVersion($user),
                     );
 
                 // Ensure team_id is set. -1 is the "no team" sentinel the import form's select

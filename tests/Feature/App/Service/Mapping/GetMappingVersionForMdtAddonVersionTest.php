@@ -299,18 +299,34 @@ final class GetMappingVersionForMdtAddonVersionTest extends PublicTestCase
     }
 
     #[Test]
-    public function getMappingVersionForMdtAddonVersion_givenUserOnChildGameVersionAndNoGameVersion_returnsParentMappingVersion(): void
+    public function getMappingVersionForMdtAddonVersion_givenChildGameVersionAndNoAddonVersion_returnsParentMappingVersion(): void
     {
         // Arrange
         $classicEra = GameVersion::query()->where('key', GameVersion::GAME_VERSION_CLASSIC_ERA)->firstOrFail();
+        $sod        = GameVersion::query()->where('key', GameVersion::GAME_VERSION_SOD)->firstOrFail();
         $expected   = $this->createMappingVersion(1, 5014, '2024-09-28 00:00:00', gameVersion: $classicEra);
         $this->createMappingVersion(2, 6115, '2026-06-08 00:00:00');
-        $user = User::factory()->create(['game_version_id' => GameVersion::ALL[GameVersion::GAME_VERSION_SOD]]);
+
+        // Act
+        $result = $this->mappingService->getMappingVersionForMdtAddonVersion($this->reloadDungeon(), null, $sod);
+
+        // Assert
+        $this->assertSame($expected->id, $result?->id);
+    }
+
+    #[Test]
+    public function getMappingVersionForMdtAddonVersion_givenNoGameVersionWhileAUserOnAnotherGameVersionIsLoggedIn_returnsTheDefaultGameVersionsMappingVersion(): void
+    {
+        // Arrange
+        $classicEra = GameVersion::query()->where('key', GameVersion::GAME_VERSION_CLASSIC_ERA)->firstOrFail();
+        $this->createMappingVersion(1, 5014, '2024-09-28 00:00:00', gameVersion: $classicEra);
+        $expected = $this->createMappingVersion(2, 6115, '2026-06-08 00:00:00');
+        $user     = User::factory()->create(['game_version_id' => $classicEra->id]);
 
         try {
             $this->actingAs($user);
 
-            // Act - the MDT importer resolves without a game version, i.e. through the user's
+            // Act
             $result = $this->mappingService->getMappingVersionForMdtAddonVersion($this->reloadDungeon(), null);
 
             // Assert

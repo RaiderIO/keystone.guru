@@ -3,7 +3,9 @@
 namespace Tests\Feature\Controller\AdminTools;
 
 use App\Models\DungeonRoute\DungeonRoute;
+use App\Models\GameVersion\GameVersion;
 use App\Models\Laratrust\Role;
+use App\Models\Mapping\MappingVersion;
 use App\Models\PublishedState;
 use App\Models\User;
 use App\Service\DungeonRoute\TestDungeonRouteGeneratorServiceInterface;
@@ -147,9 +149,48 @@ final class AdminToolsGenerateTestRoutesControllerTest extends PublicTestCase
         // Assert
         $response->assertUnprocessable();
         $response->assertExactJson([
-            'message' => sprintf('Dungeon %s has no enemies on mapping version %d', $dungeon->key, $dungeon->getCurrentMappingVersion()->id),
+            'message' => sprintf('Dungeon %s has no enemies on mapping version %d', $dungeon->key, $dungeon->getCurrentMappingVersion(null, null)->id),
         ]);
         $this->assertSame($before, DungeonRoute::query()->count());
+    }
+
+    #[Test]
+    public function generateBatch_givenAdminOnAnotherGameVersionForDungeonMappedInSeveral_generatesOnThatGameVersionsMappingVersion(): void
+    {
+        // Arrange
+        $classicEra            = GameVersion::firstWhere('key', GameVersion::GAME_VERSION_CLASSIC_ERA);
+        $admin                 = User::findOrFail(1);
+        $originalGameVersionId = $admin->game_version_id;
+        $dungeon               = $this->createDungeon();
+        $classicMappingVersion = MappingVersion::create([
+            'game_version_id'       => $classicEra->id,
+            'dungeon_id'            => $dungeon->id,
+            'version'               => 2,
+            'enemy_forces_required' => 100,
+            'timer_max_seconds'     => 1800,
+            'facade_enabled'        => false,
+            'mdt_changes_pending'   => false,
+        ]);
+
+        try {
+            $admin->update(['game_version_id' => $classicEra->id]);
+            $this->be($admin);
+
+            // Act
+            $response = $this->postJson(route('admin.tools.dungeonroute.generatetestroutes.generate_batch'), [
+                'dungeon_id'      => $dungeon->id,
+                'count'           => 1,
+                'published_state' => PublishedState::WORLD,
+            ]);
+
+            // Assert
+            $response->assertUnprocessable();
+            $response->assertExactJson([
+                'message' => sprintf('Dungeon %s has no enemies on mapping version %d', $dungeon->key, $classicMappingVersion->id),
+            ]);
+        } finally {
+            $admin->update(['game_version_id' => $originalGameVersionId]);
+        }
     }
 
     #[Test]

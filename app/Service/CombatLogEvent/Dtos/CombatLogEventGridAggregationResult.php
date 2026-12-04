@@ -35,7 +35,7 @@ class CombatLogEventGridAggregationResult implements Arrayable
         private readonly int                         $runCount,
         private readonly bool                        $floorsAsArray = false,
     ) {
-        $this->currentMappingVersion = $combatLogEventFilter->getDungeon()->getCurrentMappingVersion();
+        $this->currentMappingVersion = $combatLogEventFilter->getMappingVersion();
         $this->useFacade             = User::shouldUseFacadeMapStyle($this->currentMappingVersion);
         $this->useFacadeNavigation   = $this->useFacade && User::shouldUseFacadeNavigation($this->currentMappingVersion);
     }
@@ -339,7 +339,7 @@ class CombatLogEventGridAggregationResult implements Arrayable
         $dungeon = $this->combatLogEventFilter->getDungeon();
 
         // Just a little cache to avoid recalculating the mapping version every time
-        $this->currentMappingVersion ??= $dungeon->getCurrentMappingVersion();
+        $this->currentMappingVersion ??= $this->combatLogEventFilter->getMappingVersion();
 
         $latLng = $this->coordinatesService->calculateMapLocationForIngameLocation($ingameXY);
 

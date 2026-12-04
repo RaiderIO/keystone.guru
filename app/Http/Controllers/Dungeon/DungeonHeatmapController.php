@@ -161,6 +161,7 @@ class DungeonHeatmapController extends Controller
 
             return view('dungeon.heatmap.gameversion.view', array_merge($this->getFilterSettings($dungeon, $mostRecentSeason), [
                 'gameVersion'             => $gameVersion,
+                'mappingVersion'          => $currentMappingVersion,
                 'season'                  => $mostRecentSeason,
                 'dungeon'                 => $dungeon,
                 'floor'                   => $floor,
@@ -257,6 +258,7 @@ class DungeonHeatmapController extends Controller
 
         return view('dungeon.heatmap.gameversion.embed', array_merge($this->getFilterSettings($dungeon, $mostRecentSeason), [
             'gameVersion'             => $gameVersion,
+            'mappingVersion'          => $currentMappingVersion,
             'season'                  => $mostRecentSeason,
             'dungeon'                 => $dungeon,
             'floor'                   => $floor,

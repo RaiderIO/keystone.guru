@@ -5,12 +5,14 @@ use App\Logic\MapContext\Map\MapContextBase;
 use App\Models\Dungeon;
 use App\Models\DungeonDifficulty;
 use App\Models\Floor\Floor;
+use App\Models\Mapping\MappingVersion;
 use App\Service\Season\Dtos\WeeklyAffixGroup;
 use Illuminate\Support\Collection;
 
 /**
  * @var Dungeon                           $dungeon
  * @var Floor                             $floor
+ * @var MappingVersion                    $mappingVersion
  * @var string                            $title
  * @var MapContextBase                    $mapContext
  * @var int                               $keyLevelMin
@@ -40,7 +42,7 @@ use Illuminate\Support\Collection;
     <div class="wrapper">
         @include('common.maps.map', [
             'dungeon' => $dungeon,
-            'mappingVersion' => $dungeon->getCurrentMappingVersion(),
+            'mappingVersion' => $mappingVersion,
             'floor' => $floor,
             'edit' => false,
             'canvasEnemyRendererAllowed' => true,

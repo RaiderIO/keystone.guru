@@ -85,6 +85,7 @@ class AdminToolsMdtController extends Controller
                     collect(),
                     user: $request->user(),
                     region: GameServerRegion::getUserOrDefaultRegion($request->user()),
+                    gameVersion: GameVersion::getUserOrDefaultGameVersion($request->user()),
                 );
             $dungeonRoute->makeVisible([
                 'affixes',
@@ -409,7 +410,7 @@ class AdminToolsMdtController extends Controller
                 ]);
                 break;
             case 'mismatched_enemy_forces':
-                $npc->setEnemyForces($value, $dungeon->getCurrentMappingVersion());
+                $npc->setEnemyForces($value, $dungeon->getCurrentMappingVersion(null, $request->user()));
 
                 break;
                 // Teeming is deprecated pretty much

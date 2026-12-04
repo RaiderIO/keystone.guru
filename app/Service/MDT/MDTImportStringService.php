@@ -16,6 +16,7 @@ use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\DungeonRoute\DungeonRouteAffixGroup;
 use App\Models\Faction;
 use App\Models\GameServerRegion;
+use App\Models\GameVersion\GameVersion;
 use App\Models\MDTImport;
 use App\Models\PublishedState;
 use App\Models\User;
@@ -107,8 +108,12 @@ class MDTImportStringService extends MDTBaseService implements MDTImportStringSe
      * @throws InvalidMDTStringException
      * @throws MDTStringParseException
      */
-    public function getDetails(Collection $warnings, Collection $errors, ?GameServerRegion $region = null): ImportStringDetails
-    {
+    public function getDetails(
+        Collection        $warnings,
+        Collection        $errors,
+        ?GameServerRegion $region = null,
+        ?GameVersion      $gameVersion = null,
+    ): ImportStringDetails {
         try {
             $this->log->getDetailsStart();
 
@@ -134,6 +139,7 @@ class MDTImportStringService extends MDTBaseService implements MDTImportStringSe
             $mappingVersion = $this->mappingService->getMappingVersionForMdtAddonVersion(
                 $dungeon,
                 isset($decoded['addonVersion']) ? (int)$decoded['addonVersion'] : null,
+                $gameVersion,
             );
 
             /** @var AffixGroup|null $affixGroup */
@@ -207,6 +213,7 @@ class MDTImportStringService extends MDTBaseService implements MDTImportStringSe
         bool              $importAsThisWeek = false,
         ?User             $user = null,
         ?GameServerRegion $region = null,
+        ?GameVersion      $gameVersion = null,
     ): DungeonRoute {
         $error = null;
 
@@ -249,6 +256,7 @@ class MDTImportStringService extends MDTBaseService implements MDTImportStringSe
             $currentMappingVersion = $this->mappingService->getMappingVersionForMdtAddonVersion(
                 $dungeon,
                 isset($decoded['addonVersion']) ? (int)$decoded['addonVersion'] : null,
+                $gameVersion,
             );
 
             // Create a dungeon route

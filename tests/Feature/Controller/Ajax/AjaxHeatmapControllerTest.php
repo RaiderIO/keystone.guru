@@ -10,6 +10,8 @@ use App\Models\CombatLog\CombatLogEventEventType;
 use App\Models\Dungeon;
 use App\Models\DungeonKey;
 use App\Models\Floor\Floor;
+use App\Models\GameVersion\GameVersion;
+use App\Models\Mapping\MappingVersion;
 use App\Models\User;
 use App\Service\CombatLogEvent\CombatLogEventServiceInterface;
 use App\Service\CombatLogEvent\Dtos\CombatLogEventFilter;
@@ -20,6 +22,8 @@ use App\Service\RaiderIO\Dtos\HeatmapDataFilter;
 use App\Service\RaiderIO\Exceptions\InvalidApiResponseException;
 use App\Service\RaiderIO\RaiderIOApiServiceInterface;
 use App\Service\Season\SeasonServiceInterface;
+use ArrayObject;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\File;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -228,6 +232,57 @@ final class AjaxHeatmapControllerTest extends DungeonRouteTestBase
     }
 
     #[Test]
+    public function getData_givenUserOnAnotherGameVersionForDungeonMappedInSeveral_passesThatGameVersionsMappingVersion(): void
+    {
+        // Arrange
+        $dungeon               = $this->createDungeon();
+        $classicMappingVersion = $this->createClassicMappingVersion($dungeon);
+        $user                  = User::factory()->create(['game_version_id' => $classicMappingVersion->game_version_id]);
+        $captured              = $this->captureHeatmapDataFilter();
+
+        try {
+            // Act
+            $response = $this->actingAs($user)->getJson(route('ajax.heatmap.data', [
+                'type'      => self::EVENT_TYPE->value,
+                'dataType'  => self::DATA_TYPE->value,
+                'dungeonId' => $dungeon->id,
+            ]));
+
+            // Assert
+            $response->assertStatus(StatusCode::INTERNAL_SERVER_ERROR);
+            $this->assertSame($classicMappingVersion->id, $captured['filter']->getMappingVersion()?->id);
+        } finally {
+            $user->delete();
+        }
+    }
+
+    #[Test]
+    public function getData_givenGuestCookieOnAnotherGameVersionForDungeonMappedInSeveral_passesThatGameVersionsMappingVersion(): void
+    {
+        // Arrange
+        $dungeon                 = $this->createDungeon();
+        $classicMappingVersion   = $this->createClassicMappingVersion($dungeon);
+        $captured                = $this->captureHeatmapDataFilter();
+        $_COOKIE['game_version'] = GameVersion::GAME_VERSION_CLASSIC_ERA;
+        Auth::logout();
+
+        try {
+            // Act
+            $response = $this->getJson(route('ajax.heatmap.data', [
+                'type'      => self::EVENT_TYPE->value,
+                'dataType'  => self::DATA_TYPE->value,
+                'dungeonId' => $dungeon->id,
+            ]));
+
+            // Assert
+            $response->assertStatus(StatusCode::INTERNAL_SERVER_ERROR);
+            $this->assertSame($classicMappingVersion->id, $captured['filter']->getMappingVersion()?->id);
+        } finally {
+            unset($_COOKIE['game_version']);
+        }
+    }
+
+    #[Test]
     #[DataProvider('continentProvider')]
     public function getData_givenContinentOnSplitFloors_returnsEveryZoneOnItsOwnFloor(DungeonKey $dungeonKey): void
     {
@@ -355,7 +410,7 @@ final class AjaxHeatmapControllerTest extends DungeonRouteTestBase
         $this->assertLessThan(array_sum(array_map('count', $gridsByFloor)) / 3, count($facadeData['lat_lngs']));
 
         $facadeLatLng = app(CoordinatesServiceInterface::class)->convertMapLocationToFacadeMapLocation(
-            $dungeon->getCurrentMappingVersion(),
+            $dungeon->getCurrentMappingVersion(null, null),
             $this->getZoneLatLng($dungeon, $firstFloorId, $firstGrid),
         );
         $this->assertSame($facadeFloor->id, $facadeLatLng->getFloor()->id);
@@ -931,5 +986,42 @@ final class AjaxHeatmapControllerTest extends DungeonRouteTestBase
                 )->setUseFacade($useFacade),
             );
         app()->bind(CombatLogEventServiceInterface::class, fn() => $combatLogEventService);
+    }
+
+    private function createClassicMappingVersion(Dungeon $dungeon): MappingVersion
+    {
+        $mappingVersion = MappingVersion::create([
+            'game_version_id'       => GameVersion::ALL[GameVersion::GAME_VERSION_CLASSIC_ERA],
+            'dungeon_id'            => $dungeon->id,
+            'version'               => 2,
+            'enemy_forces_required' => 100,
+            'timer_max_seconds'     => 1800,
+            'facade_enabled'        => false,
+            'mdt_changes_pending'   => false,
+        ]);
+
+        $dungeon->unsetRelation('mappingVersions');
+
+        return $mappingVersion;
+    }
+
+    /**
+     * @return ArrayObject<string, HeatmapDataFilter> Holds the filter the service received under 'filter'
+     */
+    private function captureHeatmapDataFilter(): ArrayObject
+    {
+        /** @var ArrayObject<string, HeatmapDataFilter> $captured */
+        $captured           = new ArrayObject();
+        $raiderIOApiService = $this->createMock(RaiderIOApiServiceInterface::class);
+        $raiderIOApiService->expects($this->once())
+            ->method('getHeatmapData')
+            ->willReturnCallback(static function (HeatmapDataFilter $filter) use ($captured): never {
+                $captured['filter'] = $filter;
+
+                throw new InvalidApiResponseException('Invalid response from Raider.IO API');
+            });
+        app()->instance(RaiderIOApiServiceInterface::class, $raiderIOApiService);
+
+        return $captured;
     }
 }

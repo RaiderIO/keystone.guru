@@ -40,6 +40,7 @@ interface MappingServiceInterface
      * Resolves the mapping version that best matches an imported MDT string's `addonVersion`, so a route
      * imported from an older MDT string is attached to the mapping version of that MDT era (#3380). Falls
      * back to the dungeon's current mapping version when the string carries no/unknown/newer addonVersion.
+     * A null $gameVersion means the default game version, never the viewer's.
      */
     public function getMappingVersionForMdtAddonVersion(Dungeon $dungeon, ?int $addonVersion, ?GameVersion $gameVersion = null): ?MappingVersion;
 
