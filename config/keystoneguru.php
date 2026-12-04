@@ -293,6 +293,22 @@ return [
         'read_retention_days' => 90,
         /** The number of days a delivered notification that was never read is kept, before `notifications:prune` deletes it. */
         'unread_retention_days' => 365,
+
+        /**
+         * How long a route has to go without a change before a route-change scan notifies about it, so
+         * a route that is being edited right now is picked up once the editing session ends.
+         */
+        'route_change_settle_minutes' => (int)env('NOTIFICATIONS_ROUTE_CHANGE_SETTLE_MINUTES', 30),
+
+        /**
+         * How far back a route-change scan looks for changes. The scans keep no state of their own, so
+         * this is what stops a first run from notifying about every route ever changed; it has to be
+         * comfortably longer than the scan interval so a missed run is still caught by the next one.
+         */
+        'route_change_lookback_hours' => (int)env('NOTIFICATIONS_ROUTE_CHANGE_LOOKBACK_HOURS', 48),
+
+        /** The number of days after a favorited route's change notification before that route notifies again. */
+        'favorite_route_cooldown_days' => (int)env('NOTIFICATIONS_FAVORITE_ROUTE_COOLDOWN_DAYS', 7),
     ],
 
     'telemetry' => [
@@ -941,24 +957,6 @@ return [
     'combat_log_route_regeneration' => [
         'user'     => env('COMBAT_LOG_ROUTE_REGENERATION_USER'),
         'password' => env('COMBAT_LOG_ROUTE_REGENERATION_PASSWORD'),
-    ],
-
-    'notifications' => [
-        /**
-         * How long a route has to go without a change before a route-change scan notifies about it, so
-         * a route that is being edited right now is picked up once the editing session ends.
-         */
-        'route_change_settle_minutes' => (int)env('NOTIFICATIONS_ROUTE_CHANGE_SETTLE_MINUTES', 30),
-
-        /**
-         * How far back a route-change scan looks for changes. The scans keep no state of their own, so
-         * this is what stops a first run from notifying about every route ever changed; it has to be
-         * comfortably longer than the scan interval so a missed run is still caught by the next one.
-         */
-        'route_change_lookback_hours' => (int)env('NOTIFICATIONS_ROUTE_CHANGE_LOOKBACK_HOURS', 48),
-
-        /** The number of days after a favorited route's change notification before that route notifies again. */
-        'favorite_route_cooldown_days' => (int)env('NOTIFICATIONS_FAVORITE_ROUTE_COOLDOWN_DAYS', 7),
     ],
 
     'combat_log_staleness' => [
