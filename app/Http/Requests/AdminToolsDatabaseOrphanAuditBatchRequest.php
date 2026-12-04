@@ -9,12 +9,13 @@ use Auth;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Collection;
 use Illuminate\Validation\Rule;
+use UnexpectedValueException;
 
 class AdminToolsDatabaseOrphanAuditBatchRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return Auth::user()->hasRole(Role::ROLE_ADMIN);
+        return Auth::user()?->hasRole(Role::ROLE_ADMIN) ?? false;
     }
 
     /** @return array<string, array<int, mixed>> */
@@ -27,7 +28,10 @@ class AdminToolsDatabaseOrphanAuditBatchRequest extends FormRequest
 
     public function getRelation(): OrphanAuditRelation
     {
-        return $this->getRelations()->get($this->validated('relation'));
+        $key = $this->validated('relation');
+
+        return $this->getRelations()->get($key)
+            ?? throw new UnexpectedValueException(sprintf('The validated orphan audit relation %s does not exist', $key));
     }
 
     /**

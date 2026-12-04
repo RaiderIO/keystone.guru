@@ -77,7 +77,7 @@ class VanityKeyRule implements ValidationRule
     {
         return $this->modelClass::query()
             ->where($column, $value)
-            ->when($this->ignoreModel?->exists, fn($builder) => $builder->whereKeyNot($this->ignoreModel->getKey()))
+            ->when($this->ignoreModel?->exists, fn($builder) => $builder->whereKeyNot($this->ignoreModel?->getKey()))
             ->exists();
     }
 }

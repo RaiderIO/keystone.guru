@@ -562,7 +562,7 @@ final class TeamTest extends PublicTestCase
             $team->addRoute($route);
 
             // Assert
-            $fresh = $route->fresh();
+            $fresh = self::freshModel($route);
             $this->assertSame($team->id, $fresh->team_id);
             $this->assertBackdatedTimestamps($fresh);
         } finally {
@@ -592,7 +592,7 @@ final class TeamTest extends PublicTestCase
             $team->removeRoute($route);
 
             // Assert
-            $fresh = $route->fresh();
+            $fresh = self::freshModel($route);
             $this->assertNull($fresh->team_id);
             $this->assertBackdatedTimestamps($fresh);
         } finally {
@@ -630,8 +630,8 @@ final class TeamTest extends PublicTestCase
             $team->removeMember($author);
 
             // Assert
-            $freshWorldRoute = $worldRoute->fresh();
-            $freshTeamRoute  = $teamRoute->fresh();
+            $freshWorldRoute = self::freshModel($worldRoute);
+            $freshTeamRoute  = self::freshModel($teamRoute);
             $this->assertNull($freshWorldRoute->team_id);
             $this->assertSame(PublishedState::ALL[PublishedState::UNPUBLISHED], $freshTeamRoute->published_state_id);
             $this->assertBackdatedTimestamps($freshWorldRoute);
@@ -672,8 +672,8 @@ final class TeamTest extends PublicTestCase
             $team->delete();
 
             // Assert
-            $freshWorldRoute = $worldRoute->fresh();
-            $freshTeamRoute  = $teamRoute->fresh();
+            $freshWorldRoute = self::freshModel($worldRoute);
+            $freshTeamRoute  = self::freshModel($teamRoute);
             $this->assertNull($freshWorldRoute->team_id);
             $this->assertSame(PublishedState::ALL[PublishedState::UNPUBLISHED], $freshTeamRoute->published_state_id);
             $this->assertBackdatedTimestamps($freshWorldRoute);

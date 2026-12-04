@@ -165,7 +165,7 @@ final class FanOutNotificationTest extends PublicTestCase
             app()->call([new FanOutNotification($notificationMessage->id, NotificationTarget::userIds([$user->id])), 'handle']);
 
             // Assert
-            self::assertNotNull($notificationMessage->fresh()->delivered_at);
+            self::assertNotNull(self::freshModel($notificationMessage)->delivered_at);
         } finally {
             $this->cleanUp($user);
         }
@@ -197,7 +197,7 @@ final class FanOutNotificationTest extends PublicTestCase
             }
 
             // Assert
-            self::assertNull($notificationMessage->fresh()->delivered_at);
+            self::assertNull(self::freshModel($notificationMessage)->delivered_at);
         } finally {
             $this->cleanUp($user);
         }

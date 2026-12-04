@@ -32,7 +32,7 @@ final class RefreshEnemyForcesTest extends PublicTestCase
             new RefreshEnemyForces($dungeonRoute->id)->handle();
 
             // Assert
-            $fresh = $dungeonRoute->fresh();
+            $fresh = self::freshModel($dungeonRoute);
             $this->assertSame(0, $fresh->enemy_forces);
             $this->assertSame(self::BACKDATED_AT, $fresh->updated_at->toDateTimeString());
             $this->assertSame(self::BACKDATED_AT, $fresh->content_updated_at?->toDateTimeString());

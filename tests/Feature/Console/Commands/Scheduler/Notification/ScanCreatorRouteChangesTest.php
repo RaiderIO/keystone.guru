@@ -60,9 +60,9 @@ final class ScanCreatorRouteChangesTest extends PublicTestCase
             // Assert
             $notificationMessages = $this->getMessagesForCreator($creator);
             self::assertCount(1, $notificationMessages);
-            $notificationMessage = $notificationMessages->first();
-            self::assertSame(10, $notificationMessage->params['route_count']);
-            self::assertSame($creator->name, $notificationMessage->params['name']);
+            $notificationMessage = $notificationMessages->firstOrFail();
+            self::assertSame(10, $notificationMessage->params['route_count'] ?? null);
+            self::assertSame($creator->name, $notificationMessage->params['name'] ?? null);
             self::assertSame(route('profile.view', ['user' => $creator]), $notificationMessage->url);
             self::assertSame(
                 sprintf('creator_route_changed:%d:%s', $creator->id, Carbon::now()->format('Y-m-d')),
@@ -94,9 +94,9 @@ final class ScanCreatorRouteChangesTest extends PublicTestCase
             $creatorMessages      = $this->getMessagesForCreator($creator);
             $otherCreatorMessages = $this->getMessagesForCreator($otherCreator);
             self::assertCount(1, $creatorMessages);
-            self::assertSame(2, $creatorMessages->first()->params['route_count']);
+            self::assertSame(2, $creatorMessages->firstOrFail()->params['route_count'] ?? null);
             self::assertCount(1, $otherCreatorMessages);
-            self::assertSame(1, $otherCreatorMessages->first()->params['route_count']);
+            self::assertSame(1, $otherCreatorMessages->firstOrFail()->params['route_count'] ?? null);
         } finally {
             $this->cleanUp();
         }
@@ -129,7 +129,7 @@ final class ScanCreatorRouteChangesTest extends PublicTestCase
             self::assertCount(1, $messagesThatDay, 'A creator must notify at most once per day');
             self::assertSame(0, $lateFollowerCountThatDay, 'Nothing is sent to anybody for that creator until the next day');
             self::assertCount(2, $messagesNextDay);
-            self::assertSame(2, $messagesNextDay->last()->params['route_count'], 'The next day only counts the routes changed since');
+            self::assertSame(2, self::itemAt($messagesNextDay, 1)->params['route_count'] ?? null, 'The next day only counts the routes changed since');
         } finally {
             $this->cleanUp();
         }
@@ -193,9 +193,9 @@ final class ScanCreatorRouteChangesTest extends PublicTestCase
             // Assert
             $messagesNextDay = $this->getMessagesForCreator($creator);
             self::assertCount(1, $messagesThatDay);
-            self::assertSame(1, $messagesThatDay->first()->params['route_count']);
+            self::assertSame(1, $messagesThatDay->firstOrFail()->params['route_count'] ?? null);
             self::assertCount(2, $messagesNextDay, 'The route that was still settling must be announced the next day');
-            self::assertSame(1, $messagesNextDay->last()->params['route_count']);
+            self::assertSame(1, self::itemAt($messagesNextDay, 1)->params['route_count'] ?? null);
         } finally {
             $this->cleanUp();
         }
@@ -250,7 +250,7 @@ final class ScanCreatorRouteChangesTest extends PublicTestCase
             // Assert
             Queue::assertPushed(FanOutNotification::class, 1);
             self::assertCount(1, $this->getFavoriteMessagesForRoute($route));
-            self::assertSame([$otherFollower->id], $this->getRecipientIds($this->getMessagesForCreator($creator)->first()));
+            self::assertSame([$otherFollower->id], $this->getRecipientIds($this->getMessagesForCreator($creator)->firstOrFail()));
         } finally {
             $this->cleanUp();
         }
@@ -277,7 +277,7 @@ final class ScanCreatorRouteChangesTest extends PublicTestCase
             self::assertCount(1, $this->getFavoriteMessagesForRoute($route), 'The favorite scan is still in its cooldown');
             $creatorMessages = $this->getMessagesForCreator($creator);
             self::assertCount(1, $creatorMessages);
-            self::assertSame([$follower->id], $this->getRecipientIds($creatorMessages->first()));
+            self::assertSame([$follower->id], $this->getRecipientIds($creatorMessages->firstOrFail()));
         } finally {
             $this->cleanUp();
         }
@@ -302,7 +302,7 @@ final class ScanCreatorRouteChangesTest extends PublicTestCase
             $this->runScan();
 
             // Assert
-            self::assertSame([$otherFollower->id], $this->getRecipientIds($this->getMessagesForCreator($creator)->first()));
+            self::assertSame([$otherFollower->id], $this->getRecipientIds($this->getMessagesForCreator($creator)->firstOrFail()));
         } finally {
             $this->cleanUp();
         }
@@ -329,7 +329,7 @@ final class ScanCreatorRouteChangesTest extends PublicTestCase
             // Assert
             $creatorMessages = $this->getMessagesForCreator($creator);
             self::assertCount(1, $creatorMessages);
-            self::assertSame([$follower->id], $this->getRecipientIds($creatorMessages->first()));
+            self::assertSame([$follower->id], $this->getRecipientIds($creatorMessages->firstOrFail()));
         } finally {
             $this->cleanUp();
         }
@@ -354,10 +354,10 @@ final class ScanCreatorRouteChangesTest extends PublicTestCase
             $this->runScan();
 
             // Assert
-            self::assertSame([$favoritingFollower->id], $this->getRecipientIds($this->getFavoriteMessagesForRoute($favoritedRoute)->first()));
+            self::assertSame([$favoritingFollower->id], $this->getRecipientIds($this->getFavoriteMessagesForRoute($favoritedRoute)->firstOrFail()));
             self::assertEqualsCanonicalizing(
                 [$favoritingFollower->id, $otherFollower->id],
-                $this->getRecipientIds($this->getMessagesForCreator($creator)->first()),
+                $this->getRecipientIds($this->getMessagesForCreator($creator)->firstOrFail()),
             );
         } finally {
             $this->cleanUp();
@@ -382,7 +382,7 @@ final class ScanCreatorRouteChangesTest extends PublicTestCase
 
             // Assert
             self::assertSame(2, $this->countNotificationsFor($favoritingFollower));
-            self::assertSame([$otherFollower->id], $this->getRecipientIds($this->getMessagesForCreator($creator)->first()));
+            self::assertSame([$otherFollower->id], $this->getRecipientIds($this->getMessagesForCreator($creator)->firstOrFail()));
         } finally {
             $this->cleanUp();
         }
@@ -402,7 +402,7 @@ final class ScanCreatorRouteChangesTest extends PublicTestCase
             $this->runScan();
 
             // Assert
-            self::assertSame([$oldFollower->id], $this->getRecipientIds($this->getMessagesForCreator($creator)->first()));
+            self::assertSame([$oldFollower->id], $this->getRecipientIds($this->getMessagesForCreator($creator)->firstOrFail()));
         } finally {
             $this->cleanUp();
         }
@@ -424,7 +424,7 @@ final class ScanCreatorRouteChangesTest extends PublicTestCase
             // Assert
             $creatorMessages = $this->getMessagesForCreator($creator);
             self::assertCount(1, $creatorMessages);
-            self::assertSame([$newFollower->id], $this->getRecipientIds($creatorMessages->first()));
+            self::assertSame([$newFollower->id], $this->getRecipientIds($creatorMessages->firstOrFail()));
         } finally {
             $this->cleanUp();
         }
@@ -450,7 +450,7 @@ final class ScanCreatorRouteChangesTest extends PublicTestCase
             self::assertCount(0, $this->getMessagesForCreator($goneCreator));
             $creatorMessages = $this->getMessagesForCreator($creator);
             self::assertCount(1, $creatorMessages);
-            self::assertSame([$follower->id], $this->getRecipientIds($creatorMessages->first()));
+            self::assertSame([$follower->id], $this->getRecipientIds($creatorMessages->firstOrFail()));
         } finally {
             $this->cleanUp();
         }
@@ -480,9 +480,9 @@ final class ScanCreatorRouteChangesTest extends PublicTestCase
 
             // Assert
             $creatorMessages = $this->getMessagesForCreator($creator);
-            self::assertSame([], $this->getRecipientIds($this->getFavoriteMessagesForRoute($route)->first()));
+            self::assertSame([], $this->getRecipientIds($this->getFavoriteMessagesForRoute($route)->firstOrFail()));
             self::assertCount(1, $creatorMessages);
-            self::assertSame([$follower->id], $this->getRecipientIds($creatorMessages->first()));
+            self::assertSame([$follower->id], $this->getRecipientIds($creatorMessages->firstOrFail()));
         } finally {
             $this->cleanUp();
         }
@@ -502,7 +502,7 @@ final class ScanCreatorRouteChangesTest extends PublicTestCase
             $this->runScan();
 
             // Assert
-            self::assertSame([$follower->id], $this->getRecipientIds($this->getMessagesForCreator($creator)->first()));
+            self::assertSame([$follower->id], $this->getRecipientIds($this->getMessagesForCreator($creator)->firstOrFail()));
         } finally {
             $this->cleanUp();
         }
@@ -531,7 +531,7 @@ final class ScanCreatorRouteChangesTest extends PublicTestCase
             // Assert
             $notificationMessages = $this->getMessagesForCreator($creator);
             self::assertCount(1, $notificationMessages);
-            self::assertSame(1, $notificationMessages->first()->params['route_count']);
+            self::assertSame(1, $notificationMessages->firstOrFail()->params['route_count'] ?? null);
         } finally {
             $this->cleanUp();
         }
@@ -557,7 +557,7 @@ final class ScanCreatorRouteChangesTest extends PublicTestCase
             // Assert
             $notificationMessages = $this->getMessagesForCreator($creator);
             self::assertCount(1, $notificationMessages);
-            self::assertSame(1, $notificationMessages->first()->params['route_count']);
+            self::assertSame(1, $notificationMessages->firstOrFail()->params['route_count'] ?? null);
         } finally {
             $this->cleanUp();
         }
