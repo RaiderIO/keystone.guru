@@ -4,4 +4,7 @@
  * @var array<int, string>   $lines
  **/
 ?>
-{!! implode("\n", $lines) !!}
+@if(!empty($lines) > 0)
+    {!! implode("\n", $lines) !!}
+
+@endisset

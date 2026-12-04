@@ -92,6 +92,22 @@ Move A -> B"])]);
     }
 
     #[Test]
+    public function commitView_givenBodyLines_rendersLinesFollowedByBlankLine(): void
+    {
+        // Arrange
+        $lines = ['Line one', '  - indented item', 'Move A -> B'];
+
+        // Act
+        $rendered = view('app.commit.commit', [
+            'commit' => $this->distinctCommit(),
+            'lines'  => $lines,
+        ])->render();
+
+        // Assert
+        $this->assertSame("Line one\n  - indented item\nMove A -> B\n\n", $rendered);
+    }
+
+    #[Test]
     public function github_givenManyLongCommits_sendsAtMost6000EmbedCharacters(): void
     {
         // Arrange
