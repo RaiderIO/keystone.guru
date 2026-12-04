@@ -3,6 +3,7 @@
 namespace App\Service\Notification;
 
 use App\Models\User;
+use App\Service\Notification\Dtos\NotificationUserFilter;
 use App\Service\Notification\Enums\NotificationTargetKind;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -19,9 +20,10 @@ readonly class NotificationTarget
      * @param array<int, int> $userIds
      */
     private function __construct(
-        public NotificationTargetKind $kind,
-        public array                  $userIds = [],
-        public ?string                $role = null,
+        public NotificationTargetKind  $kind,
+        public array                   $userIds = [],
+        public ?string                 $role = null,
+        public ?NotificationUserFilter $filter = null,
     ) {
     }
 
@@ -48,6 +50,11 @@ readonly class NotificationTarget
         return new self(NotificationTargetKind::Everyone);
     }
 
+    public static function filter(NotificationUserFilter $filter): self
+    {
+        return new self(NotificationTargetKind::Filter, filter: $filter);
+    }
+
     /**
      * A fresh query selecting only the ids of the users this target covers.
      *
@@ -61,6 +68,10 @@ readonly class NotificationTarget
             NotificationTargetKind::UserIds  => $query->whereIn('users.id', $this->userIds === [] ? [0] : $this->userIds),
             NotificationTargetKind::Role     => $query->whereHas('roles', fn($roleQuery) => $roleQuery->where('name', $this->role)),
             NotificationTargetKind::Everyone => $query,
+            // An empty filter narrows nothing; matching nobody keeps it from silently becoming a per-user send to everyone
+            NotificationTargetKind::Filter => $this->filter === null || $this->filter->isEmpty()
+                ? $query->whereIn('users.id', [0])
+                : $this->filter->applyTo($query),
         };
     }
 }

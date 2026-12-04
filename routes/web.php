@@ -672,6 +672,7 @@ Route::middleware(['viewcachebuster', 'language', 'debugbarmessagelogger', 'read
                 // Notifications
                 Route::get('notifications', [AdminToolsNotificationController::class, 'index'])->name('admin.tools.notifications.view');
                 Route::post('notifications', [AdminToolsNotificationController::class, 'store'])->name('admin.tools.notifications.store');
+                Route::get('notifications/preview', [AdminToolsNotificationController::class, 'preview'])->name('admin.tools.notifications.preview');
                 Route::delete('notifications/{notificationMessage}', [AdminToolsNotificationController::class, 'destroy'])->name('admin.tools.notifications.destroy');
 
                 Route::get('bannedipaddresses', [AdminToolsBannedIpAddressController::class, 'index'])->name('admin.tools.bannedipaddresses.view');

@@ -83,6 +83,13 @@ interface NotificationServiceInterface
     ): NotificationMessage;
 
     /**
+     * How many users a target covers right now, before notification preferences drop anyone. The
+     * same query decides who a send reaches, so a preview of this number matches the send it precedes
+     * as long as nobody's account changes in between.
+     */
+    public function countTargetedUsers(NotificationTarget $target): int;
+
+    /**
      * Delivers an existing message to a known set of users over every channel its type allows.
      * Called directly by the fan-out job, chunk by chunk.
      *

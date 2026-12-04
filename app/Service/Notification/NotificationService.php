@@ -162,6 +162,14 @@ class NotificationService implements NotificationServiceInterface
     /**
      * {@inheritDoc}
      */
+    public function countTargetedUsers(NotificationTarget $target): int
+    {
+        return $target->newUserIdQuery()->count();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
     public function deliverToUserIds(NotificationMessage $notificationMessage, array $userIds): void
     {
         $eligibleUserIds = $this->filterEligibleUserIds($notificationMessage, $userIds);
@@ -444,7 +452,7 @@ class NotificationService implements NotificationServiceInterface
 
     private function deliver(NotificationMessage $notificationMessage, NotificationTarget $target): void
     {
-        $userCount = $target->newUserIdQuery()->count();
+        $userCount = $this->countTargetedUsers($target);
 
         if ($userCount > self::INLINE_DELIVERY_THRESHOLD) {
             FanOutNotification::dispatch($notificationMessage->id, $target);

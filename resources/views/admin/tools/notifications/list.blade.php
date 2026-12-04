@@ -1,13 +1,17 @@
 <?php
 
 use App\Http\Requests\AdminToolsNotificationStoreRequest;
+use App\Models\GameVersion\GameVersion;
 use App\Models\Laratrust\Role;
 use App\Models\Notification\NotificationMessage;
+use App\Models\Patreon\PatreonBenefit;
 use Illuminate\Database\Eloquent\Collection;
 
 /**
  * @var Collection<int, NotificationMessage> $notificationMessages
  * @var Collection<int, Role>                $roles
+ * @var Collection<int, PatreonBenefit>      $patreonBenefits
+ * @var Collection<int, GameVersion>         $gameVersions
  */
 ?>
 @extends('layouts.sitepage', ['showAds' => false, 'title' => __('view_admin.tools.notifications.list.title')])
@@ -44,6 +48,10 @@ use Illuminate\Database\Eloquent\Collection;
                                     @selected(old('audience') === AdminToolsNotificationStoreRequest::AUDIENCE_EVERYONE)>
                                 {{ __('view_admin.tools.notifications.list.audience_everyone') }}
                             </option>
+                            <option value="{{ AdminToolsNotificationStoreRequest::AUDIENCE_FILTER }}"
+                                    @selected(old('audience') === AdminToolsNotificationStoreRequest::AUDIENCE_FILTER)>
+                                {{ __('view_admin.tools.notifications.list.audience_filter') }}
+                            </option>
                         </select>
                     </div>
                     <div class="col-md-4">
@@ -64,7 +72,63 @@ use Illuminate\Database\Eloquent\Collection;
                         </select>
                     </div>
                 </div>
-                <div class="row g-3 mt-1 align-items-end">
+                <div id="notification_filters" class="mt-3"
+                     style="{{ old('audience') === AdminToolsNotificationStoreRequest::AUDIENCE_FILTER ? '' : 'display: none;' }}">
+                    <h5>{{ __('view_admin.tools.notifications.list.filter_header') }}</h5>
+                    <small class="text-muted">{{ __('view_admin.tools.notifications.list.filter_help') }}</small>
+                    <div class="row g-3 mt-1">
+                        <div class="col-md-6">
+                            <label class="form-label" for="filter_created_route_days">{{ __('view_admin.tools.notifications.list.filter_created_route_days') }}</label>
+                            <input type="number" class="form-control" id="filter_created_route_days" name="filter_created_route_days"
+                                   min="1" max="{{ AdminToolsNotificationStoreRequest::FILTER_CREATED_ROUTE_DAYS_MAX }}"
+                                   value="{{ old('filter_created_route_days') }}">
+                            <small class="text-muted">{{ __('view_admin.tools.notifications.list.filter_created_route_days_help') }}</small>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="filter_minimum_public_routes">{{ __('view_admin.tools.notifications.list.filter_minimum_public_routes') }}</label>
+                            <input type="number" class="form-control" id="filter_minimum_public_routes" name="filter_minimum_public_routes"
+                                   min="1" max="{{ AdminToolsNotificationStoreRequest::FILTER_MINIMUM_PUBLIC_ROUTES_MAX }}"
+                                   value="{{ old('filter_minimum_public_routes') }}">
+                            <small class="text-muted">{{ __('view_admin.tools.notifications.list.filter_minimum_public_routes_help') }}</small>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="filter_game_version_id">{{ __('view_admin.tools.notifications.list.filter_game_version') }}</label>
+                            <select class="form-control" id="filter_game_version_id" name="filter_game_version_id">
+                                <option value="">{{ __('view_admin.tools.notifications.list.filter_game_version_any') }}</option>
+                                @foreach($gameVersions as $gameVersion)
+                                    <option value="{{ $gameVersion->id }}" @selected((int)old('filter_game_version_id') === $gameVersion->id)>
+                                        {{ __($gameVersion->name) }}
+                                    </option>
+                                @endforeach
+                            </select>
+                            <small class="text-muted">{{ __('view_admin.tools.notifications.list.filter_game_version_help') }}</small>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="filter_patreon_benefit_id">{{ __('view_admin.tools.notifications.list.filter_patreon_benefit') }}</label>
+                            <select class="form-control" id="filter_patreon_benefit_id" name="filter_patreon_benefit_id">
+                                <option value="">{{ __('view_admin.tools.notifications.list.filter_patreon_benefit_any') }}</option>
+                                @foreach($patreonBenefits as $patreonBenefit)
+                                    <option value="{{ $patreonBenefit->id }}" @selected((int)old('filter_patreon_benefit_id') === $patreonBenefit->id)>
+                                        {{ __($patreonBenefit->name) }}
+                                    </option>
+                                @endforeach
+                            </select>
+                            <div class="form-check mt-2">
+                                <input type="checkbox" class="form-check-input" id="filter_patrons_only" name="filter_patrons_only"
+                                       value="1" @checked(old('filter_patrons_only'))>
+                                <label class="form-check-label" for="filter_patrons_only">{{ __('view_admin.tools.notifications.list.filter_patrons_only') }}</label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-2">
+                        <button type="button" id="notification_filter_preview" class="btn btn-secondary btn-sm">
+                            <i class="fas fa-users"></i> {{ __('view_admin.tools.notifications.list.filter_preview') }}
+                        </button>
+                        <span id="notification_filter_preview_result" class="ms-2 fw-bold"></span>
+                        <div><small class="text-muted">{{ __('view_admin.tools.notifications.list.filter_preview_help') }}</small></div>
+                    </div>
+                </div>
+                <div class="row g-3 mt-1">
                     <div class="col-md-4">
                         <label class="form-label" for="url">{{ __('view_admin.tools.notifications.list.column_url') }}</label>
                         <input type="text" class="form-control" id="url" name="url" value="{{ old('url') }}"
@@ -76,7 +140,9 @@ use Illuminate\Database\Eloquent\Collection;
                         <input type="datetime-local" class="form-control" id="expires_at" name="expires_at"
                                value="{{ old('expires_at') }}">
                     </div>
-                    <div class="col-md-4">
+                </div>
+                <div class="row mt-3">
+                    <div class="col">
                         <button type="submit" class="btn btn-primary">
                             <i class="fas fa-bullhorn"></i> {{ __('view_admin.tools.notifications.list.submit') }}
                         </button>
@@ -142,6 +208,15 @@ use Illuminate\Database\Eloquent\Collection;
         </table>
     @endif
 @endsection
+
+@include('common.general.inline', ['path' => 'admin/tools/notifications/list', 'options' => [
+    'audienceSelector'       => '#audience',
+    'filterAudience'         => AdminToolsNotificationStoreRequest::AUDIENCE_FILTER,
+    'filtersSelector'        => '#notification_filters',
+    'previewButtonSelector'  => '#notification_filter_preview',
+    'previewResultSelector'  => '#notification_filter_preview_result',
+    'previewUrl'             => route('admin.tools.notifications.preview'),
+]])
 
 @section('scripts')
     @parent

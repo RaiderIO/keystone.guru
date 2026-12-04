@@ -762,4 +762,7 @@ return [
     'dungeon_strip_view_share'  => ':percent% of top views',
 
     'notification_bell_load_error' => 'Could not load your notifications - please try again',
+
+    'admin_notification_filter_preview_count' => ':count users match these filters',
+    'admin_notification_filter_preview_error' => 'Could not count the matching users - check the filters',
 ];
