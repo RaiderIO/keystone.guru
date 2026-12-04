@@ -20,6 +20,7 @@ use Illuminate\Support\Collection;
  */
 ?>
 @extends('layouts.sitepage', [
+    'headerTitleHidden' => true,
     'rootClass' => 'discover col-xl-8 offset-xl-2',
     'disableDefaultRootClasses' => true,
     'breadcrumbsParams' => [$gameVersion, $dungeon],
@@ -31,6 +32,8 @@ use Illuminate\Support\Collection;
         ])
     ]),
 ])
+
+@section('header-title', sprintf('%s routes', __($dungeon->name)))
 
 @include('common.general.inline', ['path' => 'dungeonroute/discover/discover',
         'options' =>  [
@@ -71,12 +74,12 @@ use Illuminate\Support\Collection;
         @if($weeklyRoutes->isNotEmpty())
             <div class="row mt-4 align-items-center discover_section_header">
                 <div class="col">
-                    <h5 class="mb-0 text-center">
+                    <h2 class="h5 mb-0 text-center">
                         <a href="{{ config('keystoneguru.raider_io.weekly_route.url') }}" target="_blank">
                             {{ __('view_dungeonroute.discover.dungeon.overview.weekly_routes') }}
                             <i class="fas fa-external-link-alt"></i>
                         </a>
-                    </h5>
+                    </h2>
                 </div>
             </div>
             <div class="row g-3 mt-0 discover_hero_band">
@@ -125,9 +128,9 @@ use Illuminate\Support\Collection;
     @if($leaderboardRoutes->isNotEmpty() || $heroRouteIds->isEmpty())
         <div class="row mt-5 align-items-center discover_section_header">
             <div class="col">
-                <h5 class="mb-0 text-center">
+                <h2 class="h5 mb-0 text-center">
                     {{ __('view_dungeonroute.discover.dungeon.overview.community_routes') }}
-                </h5>
+                </h2>
             </div>
         </div>
         <div class="row mt-2">

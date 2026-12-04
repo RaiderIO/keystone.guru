@@ -9,9 +9,9 @@ use App\Models\UserReport;
 ?>
     <!--suppress HtmlDeprecatedAttribute -->
 <div class="tab-pane fade" id="privacy" role="tabpanel" aria-labelledby="privacy-tab">
-    <h4>
+    <h2 class="h4">
         {{ __('view_profile.edit.privacy') }}
-    </h4>
+    </h2>
 
     @include('common.general.messages')
 
@@ -27,9 +27,9 @@ use App\Models\UserReport;
 </div>
 
 <div class="tab-pane fade" id="reports" role="tabpanel" aria-labelledby="reports-tab">
-    <h4>
+    <h2 class="h4">
         {{ __('view_profile.edit.reports') }}
-    </h4>
+    </h2>
     <p>
         {{ __('view_profile.edit.reports_description') }}
     </p>

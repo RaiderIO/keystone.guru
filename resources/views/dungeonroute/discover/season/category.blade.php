@@ -17,11 +17,14 @@ $title      ??= sprintf('%s routes', __($season->name));
 $affixgroup ??= null;
 ?>
 @extends('layouts.sitepage', [
+    'headerTitleHidden' => true,
     'rootClass' => 'discover col-xl-8 offset-xl-2',
     'disableDefaultRootClasses' => true,
     'breadcrumbsParams' => [$gameVersion, $season],
     'title' => $title
 ])
+
+@section('header-title', $title)
 
 @include('common.general.inline', ['path' => 'dungeonroute/discover/discover'])
 

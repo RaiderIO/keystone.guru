@@ -15,11 +15,14 @@ use Illuminate\Support\Collection;
 $affixgroup ??= null;
 ?>
 @extends('layouts.sitepage', [
+    'headerTitleHidden' => true,
     'rootClass' => 'discover col-xl-8 offset-xl-2',
     'disableDefaultRootClasses' => true,
     'title' => $title,
     'breadcrumbsParams' => [$gameVersion],
 ])
+
+@section('header-title', $title)
 
 @include('common.general.inline', ['path' => 'dungeonroute/discover/discover'])
 

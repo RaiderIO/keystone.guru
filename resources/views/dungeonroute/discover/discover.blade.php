@@ -1,10 +1,13 @@
 @extends('layouts.sitepage', [
+    'headerTitleHidden' => true,
     'rootClass' => 'discover col-xl-8 offset-xl-2',
     'disableDefaultRootClasses' => true,
     'breadcrumbs' => $breadcrumbs,
     'breadcrumbsParams' => $breadcrumbsParams,
     'title' => __('view_dungeonroute.discover.discover.title'),
 ])
+
+@section('header-title', __('view_dungeonroute.discover.discover.title'))
 <?php
 
 use App\Models\AffixGroup\AffixGroup;

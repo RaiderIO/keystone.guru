@@ -2,6 +2,6 @@
 
 @section('content')
     <div class="pt-4">
-        @include('common.forms.login')
+        @include('common.forms.login', ['pageHeading' => true])
     </div>
 @endsection

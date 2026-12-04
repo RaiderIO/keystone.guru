@@ -21,9 +21,9 @@ use Laravel\Passport\Scope;
 
 @section('content')
     <div class="container text-center">
-        <h1 class="text-primary">
+        <div class="h1 text-primary">
             <i class="fas fa-plug"></i>
-        </h1>
+        </div>
         <p>
             {{ __('view_oauth.authorize.description', ['client' => $client->name, 'user' => $user->name]) }}
         </p>

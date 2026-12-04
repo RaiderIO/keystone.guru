@@ -135,6 +135,7 @@ return [
     ],
     'overview' => [
         'title'          => 'Overview',
+        'header'         => 'My routes',
         'route_coverage' => 'Route coverage',
         'route_overview' => 'Route overview',
         'delete_routes'  => 'Delete routes…',

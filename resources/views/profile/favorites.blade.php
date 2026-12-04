@@ -5,6 +5,8 @@
     'showAds' => false,
 ])
 
+@section('header-title', __('view_profile.favorites.title'))
+
 @section('content')
     @include('common.dungeonroute.table', ['view' => 'favorites'])
 @endsection

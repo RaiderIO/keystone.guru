@@ -1,9 +1,12 @@
 @extends('layouts.sitepage', [
+    'headerTitleHidden' => true,
     'rootClass' => 'discover col-xl-8 offset-xl-2',
     'disableDefaultRootClasses' => true,
     'showLegalModal' => false,
     'title' => __('view_misc.affixes.title'),
 ])
+
+@section('header-title', __('view_misc.affixes.title'))
 <?php
 
 use App\Models\AffixGroup\AffixGroup;
@@ -60,9 +63,9 @@ try {
     <div class="discover_panel px-xl-2">
         <div class="card">
             <div class="card-body">
-                <h5 class="card-title text-center">
+                <h2 class="h5 card-title text-center">
                     {{ sprintf(__('view_misc.affixes.header'), __($userOrDefaultRegion->name)) }}
-                </h5>
+                </h2>
                 @foreach ($affixGroupsBySeason as $seasonId => $affixGroups)
                     @include('misc.table.affixtable', [
                         'seasonService' => $seasonService,

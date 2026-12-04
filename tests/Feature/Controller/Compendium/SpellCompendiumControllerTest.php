@@ -580,7 +580,7 @@ final class SpellCompendiumControllerTest extends PublicTestCase
 
         // Assert
         $response->assertOk();
-        $response->assertSee(sprintf('<h2 class="compendium_identity_title">%s</h2>', $expectedName), false);
+        $response->assertSee(sprintf('<h1 class="h2 compendium_identity_title">%s</h1>', $expectedName), false);
     }
 
     #[Test]

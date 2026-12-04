@@ -12,7 +12,7 @@ $findRouteLink = route('dungeonroutes.gameVersion', ['gameVersion' => $userOrDef
 ?>
 <div class="row my-4 px-2">
     <div class="col-12">
-        <h4>{{ __('view_home.sections.featured.title') }}</h4>
+        <h2 class="h4">{{ __('view_home.sections.featured.title') }}</h2>
     </div>
     <div class="col-12">
         <div class="row g-0">

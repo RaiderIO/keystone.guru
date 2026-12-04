@@ -365,6 +365,9 @@ return [
         ],
     ],
     'layout' => [
+        'breadcrumbs' => [
+            'aria_label' => 'breadcrumb',
+        ],
         'footer' => [
             'developer'                       => 'Developer',
             'api_documentation'               => 'API documentation',

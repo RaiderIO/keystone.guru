@@ -3,7 +3,7 @@
 @section('header-title', __('view_legal.terms.header'))
 
 @section('content')
-    <h5>Welcome to Keystone Guru</h5>
+    <h2 class="h5">Welcome to Keystone Guru</h2>
     <p>These terms and conditions outline the rules and regulations for the use of Keystone Guru's Website.</p>
     <p>By accessing this website we assume you accept these terms and conditions in full. Do not continue to use
         Keystone Guru's website
@@ -18,12 +18,12 @@
         of provision of the Company’s stated services/products, in accordance with and subject to, prevailing law
         of . Any use of the above terminology or other words in the singular, plural,
         capitalisation and/or he/she or they, are taken as interchangeable and therefore as referring to same.</p>
-    <h5>Cookies</h5>
+    <h2 class="h5">Cookies</h2>
     <p>We employ the use of cookies. By using Keystone Guru's website you consent to the use of cookies
         in accordance with Keystone Guru’s privacy policy.</p><p>Most of the modern day interactive web sites
         use cookies to enable us to retrieve user details for each visit. Cookies are used in some areas of our site
         to enable the functionality of this area and ease of use for those people visiting. Some of our
-        affiliate / advertising partners may also use cookies.</p><h5>License</h5>
+        affiliate / advertising partners may also use cookies.</p><h2 class="h5">License</h2>
     <p>Unless otherwise stated, Keystone Guru and/or it’s licensors own the intellectual property rights for
         all material on Keystone Guru. All intellectual property rights are reserved. You may view and/or print
         pages from https://keystone.guru for your own personal use subject to restrictions set in these terms and
@@ -35,7 +35,7 @@
         <li>Reproduce, duplicate or copy material from https://keystone.guru</li>
     </ol>
     <p>Redistribute content from Keystone Guru (unless content is specifically made for redistribution).</p>
-    <h5>User Comments</h5>
+    <h2 class="h5">User Comments</h2>
     <ol>
         <li>This Agreement shall begin on the date hereof.</li>
         <li>Certain parts of this website offer the opportunity for users to post and exchange opinions, information,
@@ -75,7 +75,7 @@
             or media.
         </li>
     </ol>
-    <h5>Hyperlinking to our Content</h5>
+    <h2 class="h5">Hyperlinking to our Content</h2>
     <ol>
         <li>The following organizations may link to our Web site without prior written approval:
             <ol>
@@ -144,27 +144,27 @@
     </ol>
     <p>No use of Keystone Guru’s logo or other artwork will be allowed for linking absent a trademark license
         agreement.</p>
-    <h5>Reservation of Rights</h5>
+    <h2 class="h5">Reservation of Rights</h2>
     <p>We reserve the right at any time and in its sole discretion to request that you remove all links or any
         particular
         link to our Web site. You agree to immediately remove all links to our Web site upon such request. We also
         reserve the right to amend these terms and conditions and its linking policy at any time. By continuing
         to link to our Web site, you agree to be bound to and abide by these linking terms and conditions.</p>
-    <h5>Removal of links from our website</h5>
+    <h2 class="h5">Removal of links from our website</h2>
     <p>If you find any link on our Web site or any linked web site objectionable for any reason, you may contact
         us about this. We will consider requests to remove links but will have no obligation to do so or to respond
         directly to you.</p>
     <p>Whilst we endeavour to ensure that the information on this website is correct, we do not warrant its completeness
         or accuracy; nor do we commit to ensuring that the website remains available or that the material on the
         website is kept up to date.</p>
-    <h5>Content Liability</h5>
+    <h2 class="h5">Content Liability</h2>
     <p>We shall have no responsibility or liability for any content appearing on your Web site. You agree to indemnify
         and defend us against all claims arising out of or based upon your Website. No link(s) may appear on any
         page on your Web site or within any context containing content or materials that may be interpreted as
         libelous, obscene or criminal, or which infringes, otherwise violates, or advocates the infringement or
         other violation of, any third party rights.</p>
 
-    <h5>Disclaimer</h5>
+    <h2 class="h5">Disclaimer</h2>
     <p>To the maximum extent permitted by applicable law, we exclude all representations, warranties and conditions
         relating to our website and the use of this website (including, without limitation, any warranties implied by
         law in respect of satisfactory quality, fitness for purpose and/or the use of reasonable care and skill).
@@ -181,9 +181,9 @@
         (including negligence) and for breach of statutory duty.</p>
     <p>To the extent that the website and the information and services on the website are provided free of charge,
         we will not be liable for any loss or damage of any nature.</p>
-    <h5></h5>
+    <h2 class="h5"></h2>
     <p></p>
-    <h5>Credit & Contact Information</h5>
+    <h2 class="h5">Credit & Contact Information</h2>
     <p>This Terms and conditions page was created at <a style="color:inherit;text-decoration:none;cursor:text;"
                                                         href="https://termsandconditionstemplate.com">termsandconditionstemplate.com</a>
         generator. If you have

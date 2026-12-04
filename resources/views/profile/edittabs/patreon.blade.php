@@ -10,9 +10,9 @@ use App\Models\User;
  */
 ?>
 <div class="tab-pane fade" id="patreon" role="tabpanel" aria-labelledby="patreon-tab">
-    <h4>
+    <h2 class="h4">
         {{ __('view_profile.edit.patreon') }}
-    </h4>
+    </h2>
 
     @include('common.general.messages')
 
@@ -71,9 +71,9 @@ use App\Models\User;
 
         @php($patreonBenefits = $user->getPatreonBenefits())
         @if($patreonBenefits->contains(PatreonBenefit::AD_FREE_TEAM_MEMBERS) || $user->is_admin)
-            <h4 class="mt-4">
+            <h2 class="h4 mt-4">
                 {{ __('view_profile.edit.ad_free_giveaway.title') }}
-            </h4>
+            </h2>
 
             <div class="mb-3">
                 @php($maxAdFreeGiveaways = config('keystoneguru.patreon.ad_free_giveaways'))

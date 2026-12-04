@@ -10,18 +10,11 @@ use Illuminate\Support\Collection;
 
 @extends('layouts.sitepage', ['showAds' => false, 'title' => __('view_admin.affix.list.title')])
 
-@section('header-title')
-    <div class="row">
-        <div class="col-lg">
-            <h4>{{ __('view_admin.affix.list.header') }}</h4>
-        </div>
-        <div class="ms-auto">
-            <a href="{{ route('admin.affix.new') }}" class="btn btn-success text-white float-end ms-auto"
-               role="button">
-                <i class="fas fa-plus"></i> {{ __('view_admin.affix.list.create_affix') }}
-            </a>
-        </div>
-    </div>
+@section('header-title', __('view_admin.affix.list.header'))
+@section('header-addition')
+    <a href="{{ route('admin.affix.new') }}" class="btn btn-success text-white" role="button">
+        <i class="fas fa-plus"></i> {{ __('view_admin.affix.list.create_affix') }}
+    </a>
 @endsection
 
 @section('scripts')

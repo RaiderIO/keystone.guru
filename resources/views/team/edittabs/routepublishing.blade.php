@@ -8,9 +8,9 @@ use App\Models\Team;
  */
 ?>
 <div class="tab-pane fade" id="route_publishing" role="tabpanel" aria-labelledby="route-publishing-tab">
-    <h4>
+    <h2 class="h4">
         {{ __('view_team.edittabs.routepublishing.title') }}
-    </h4>
+    </h2>
     <div class="mb-3">
         {{ __('view_team.edittabs.routepublishing.description') }}
     </div>

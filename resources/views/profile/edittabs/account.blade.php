@@ -9,9 +9,9 @@ use App\Models\User;
 $deleteConsequences = $user->getDeleteConsequences();
 ?>
 <div class="tab-pane fade" id="account" role="tabpanel" aria-labelledby="account-tab">
-    <h4>
+    <h2 class="h4">
         {{ __('view_profile.edit.account') }}
-    </h4>
+    </h2>
 
     @include('common.general.messages')
 
@@ -20,9 +20,9 @@ $deleteConsequences = $user->getDeleteConsequences();
     </div>
     @if( !empty($deleteConsequences['dungeonroutes']) && $deleteConsequences['dungeonroutes']['delete_count'] > 0 )
         <div class="mb-3">
-            <h5>
+            <h3 class="h5">
                 {{ __('view_profile.edit.account_delete_consequence_routes') }}
-            </h5>
+            </h3>
             <ul>
                 <li>
                     {{ sprintf(__('view_profile.edit.account_delete_consequence_routes_delete'), $deleteConsequences['dungeonroutes']['delete_count']) }}
@@ -32,9 +32,9 @@ $deleteConsequences = $user->getDeleteConsequences();
     @endif
     @if( !empty($deleteConsequences['teams']) )
         <div class="mb-3">
-            <h5>
+            <h3 class="h5">
                 {{ __('view_profile.edit.account_delete_consequence_teams') }}
-            </h5>
+            </h3>
             <ul>
                     <?php foreach ($deleteConsequences['teams'] as $teamName => $consequence) { ?>
                 <li>
@@ -60,9 +60,9 @@ $deleteConsequences = $user->getDeleteConsequences();
     @endif
     @if( !empty($deleteConsequences['patreon']) && $deleteConsequences['patreon']['unlinked'] )
         <div class="mb-3">
-            <h5>
+            <h3 class="h5">
                 {{ __('view_profile.edit.patreon') }}
-            </h5>
+            </h3>
             <ul>
                 <li>
                     {{ __('view_profile.edit.account_delete_consequence_patreon') }}
@@ -72,9 +72,9 @@ $deleteConsequences = $user->getDeleteConsequences();
     @endif
     @if( !empty($deleteConsequences['reports']))
         <div class="mb-3">
-            <h5>
+            <h3 class="h5">
                 {{ __('view_profile.edit.reports') }}
-            </h5>
+            </h3>
             <ul>
                 <li>
                     {{ sprintf(__('view_profile.edit.account_delete_consequence_reports_unresolved'), $deleteConsequences['reports']['delete_count']) }}

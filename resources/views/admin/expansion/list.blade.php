@@ -1,17 +1,10 @@
 @extends('layouts.sitepage', ['showAds' => false, 'title' => __('view_admin.expansion.list.title')])
 
-@section('header-title')
-    <div class="row">
-        <div class="col-lg">
-            <h4>{{ __('view_admin.expansion.list.header') }}</h4>
-        </div>
-        <div class="ms-auto">
-            <a href="{{ route('admin.expansion.new') }}" class="btn btn-success text-white float-end ms-auto"
-               role="button">
-                <i class="fas fa-plus"></i> {{ __('view_admin.expansion.list.create_expansion') }}
-            </a>
-        </div>
-    </div>
+@section('header-title', __('view_admin.expansion.list.header'))
+@section('header-addition')
+    <a href="{{ route('admin.expansion.new') }}" class="btn btn-success text-white" role="button">
+        <i class="fas fa-plus"></i> {{ __('view_admin.expansion.list.create_expansion') }}
+    </a>
 @endsection
 
 @section('scripts')

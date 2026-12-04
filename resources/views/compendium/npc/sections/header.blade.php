@@ -31,7 +31,7 @@ foreach (['dangerous', 'truesight', /*'bursting', 'bolstering', 'sanguine',*/ 'r
          loading="lazy"
          class="compendium_identity_portrait"/>
     <div class="compendium_identity_body">
-        <h2 class="compendium_identity_title">{{ __($npc->name) }}</h2>
+        <h1 class="h2 compendium_identity_title">{{ __($npc->name) }}</h1>
         <div class="compendium_identity_meta">
             @if($npc->classification)
                 <span class="badge {{ $classificationBadge }}">

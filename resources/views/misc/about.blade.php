@@ -3,9 +3,9 @@
 @section('header-title', __('view_misc.about.header'))
 
 @section('content')
-    <h5>
+    <h2 class="h5">
         Hello!
-    </h5>
+    </h2>
     <p>
         My name is Wouter from the Netherlands, author of Keystone.guru. I'm a software developer with some 10 years
         experience
@@ -21,9 +21,9 @@
         bunch of (RL) friends. The guild is always looking for new members, so feel free to check out the website.
         <a href="https://worldofwarcraft.com/en-gb/character/eu/tarren-mill/Laroni%C3%A1">Check me out</a> as well!
     </p>
-    <h5>
+    <h2 class="h5">
         Some history
-    </h5>
+    </h2>
     <p>
         At the start of Legion the Mythic Plus system was introduced and as a fan of a challenge, I was hooked quickly.
         Together with guildies and friends, we poured ourselves on the dungeons and started whacking away. We weren't
@@ -63,9 +63,9 @@
         to be done, so I hope I wrap it all up in-time for a proper release. And that my poor web server handles the
         traffic.
     </p>
-    <h5>
+    <h2 class="h5">
         Now
-    </h5>
+    </h2>
     <p>
         When the website is finished, I hope it fills a gap that I currently think exists in the (for now, casual)
         Mythic Plus scene: being able to share pre-made routes between your friends and random people so that everyone
@@ -82,18 +82,18 @@
         fit
         casual people best, but I'm looking to include features down the line which more hardcore players find useful.
     </p>
-    <h5>
+    <h2 class="h5">
         Acquisition by Raider.io
-    </h5>
+    </h2>
     <p>
         In July 2023 Keystone.guru was acquired by Raider.io. I am still the main developer of the website, with the
         backing of Raider.io I can work on projects that I could otherwise never do on my own. This will in the end
         make for a much better site for the community. I am very excited about this and I hope you are too!
     </p>
 
-    <h5>
+    <h2 class="h5">
         Can I help?
-    </h5>
+    </h2>
     <p>
         Your feedback is important to me!
         No really, it is. If you got any questions or suggestions, please pop in our discord, or make a ticket on

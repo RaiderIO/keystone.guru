@@ -12,9 +12,9 @@ use Laravel\Passport\Token;
 $apiTokenPlainText = session('api_token_plain_text');
 ?>
 <div class="tab-pane fade" id="api-tokens" role="tabpanel" aria-labelledby="api-tokens-tab">
-    <h4>
+    <h2 class="h4">
         {{ __('view_profile.edittabs.apitokens.title') }}
-    </h4>
+    </h2>
     <p>
         {{ __('view_profile.edittabs.apitokens.description') }}
         <a href="{{ route('l5-swagger.public.api') }}">{{ __('view_profile.edittabs.apitokens.documentation') }}</a>
@@ -30,7 +30,7 @@ $apiTokenPlainText = session('api_token_plain_text');
     @endif
 
     @if($apiTokensActive)
-        <h5 class="mt-4">{{ __('view_profile.edittabs.apitokens.create_title') }}</h5>
+        <h3 class="h5 mt-4">{{ __('view_profile.edittabs.apitokens.create_title') }}</h3>
         {{ html()->form('POST', route('profile.apitoken.store'))->open() }}
         <div class="mb-3{{ $errors->has('name') ? ' has-error' : '' }}">
             {{ html()->label(__('view_profile.edittabs.apitokens.name'), 'api_token_name')->class('form-label') }}
@@ -49,7 +49,7 @@ $apiTokenPlainText = session('api_token_plain_text');
         {{ html()->form()->close() }}
     @endif
 
-    <h5 class="mt-4">{{ __('view_profile.edittabs.apitokens.active_title') }}</h5>
+    <h3 class="h5 mt-4">{{ __('view_profile.edittabs.apitokens.active_title') }}</h3>
     @if($apiTokens->isEmpty())
         <p>{{ __('view_profile.edittabs.apitokens.none') }}</p>
     @else

@@ -7,9 +7,9 @@ use App\Models\User;
  */
 ?>
 <div class="tab-pane fade" id="change-password" role="tabpanel" aria-labelledby="change-password-tab">
-    <h4>
+    <h2 class="h4">
         {{ __('view_profile.edit.change_password') }}
-    </h4>
+    </h2>
 
     @include('common.general.messages')
 

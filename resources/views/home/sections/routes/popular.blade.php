@@ -11,7 +11,7 @@ use App\Models\DungeonRoute\DungeonRoute;
 ?>
 <div class="row my-4 px-2">
     <div class="col-12">
-        <h4>{{ __('view_home.sections.routes.popular.title') }}</h4>
+        <h2 class="h4">{{ __('view_home.sections.routes.popular.title') }}</h2>
     </div>
     <?php
     // w-100 is required to make the cardlist show up properly - to limit the width of the container to just the screen

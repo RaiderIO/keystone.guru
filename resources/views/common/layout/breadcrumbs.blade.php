@@ -11,13 +11,13 @@ use Illuminate\Support\Collection;
 $parents = $breadcrumbs->slice(0, -1);
 ?>
 @if($parents->count() > 1)
-    <nav aria-label="breadcrumb">
+    <nav aria-label="{{ __('view_common.layout.breadcrumbs.aria_label') }}">
         <ol class="breadcrumb mb-0">
             @foreach($parents as $breadcrumb)
                 @if($breadcrumb->url)
                     <li class="breadcrumb-item"><a href="{{ $breadcrumb->url }}">{{ $breadcrumb->title }}</a></li>
                 @else
-                    <li class="breadcrumb-item active" aria-current="page">{{ $breadcrumb->title }}</li>
+                    <li class="breadcrumb-item">{{ $breadcrumb->title }}</li>
                 @endif
             @endforeach
         </ol>
