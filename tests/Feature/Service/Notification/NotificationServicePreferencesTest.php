@@ -54,7 +54,7 @@ final class NotificationServicePreferencesTest extends PublicTestCase
             }
 
             self::assertSame($expected, $preferences);
-            self::assertSame([NotificationChannel::Internal->value => true], $preferences[NotificationType::AdminCustom->value]);
+            self::assertSame([NotificationChannel::Internal->value => true], $preferences[NotificationType::AdminCustom->value] ?? null);
         } finally {
             $this->cleanUp($user);
         }
