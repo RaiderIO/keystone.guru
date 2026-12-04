@@ -46,7 +46,15 @@ final class NotificationServicePreferencesTest extends PublicTestCase
             $preferences = $this->notificationService->getPreferences($user);
 
             // Assert
-            self::assertSame([NotificationType::AdminCustom->value => [NotificationChannel::Internal->value => true]], $preferences);
+            $expected = [];
+            foreach (NotificationType::cases() as $type) {
+                foreach ($type->supportedChannels() as $channel) {
+                    $expected[$type->value][$channel->value] = $channel->isEnabledByDefault();
+                }
+            }
+
+            self::assertSame($expected, $preferences);
+            self::assertSame([NotificationChannel::Internal->value => true], $preferences[NotificationType::AdminCustom->value]);
         } finally {
             $this->cleanUp($user);
         }
