@@ -38,8 +38,8 @@ jobs:
 
       # The test impact map also needs to know which tests load a translation file, a factory or shared
       # test code, so this run's coverage source adds those to phpunit.xml's app/ (and the coverage
-      # figures include them). Test classes stay out: recording their own lines exhausts the 2 GB
-      # memory limit. pcov only records under pcov.directory, which defaults to app/ alone.
+      # figures include them). Test classes stay out of it: recording their own lines too is wasted
+      # memory. pcov only records under pcov.directory, which defaults to app/ alone.
       - name: Write the coverage configuration
         run: |
           {
@@ -55,7 +55,8 @@ jobs:
           TEST_IMPACT_MAP_OUTPUT: test-impact-map.json
         run: |
           set -o pipefail
-          php -d pcov.directory=. -d 'pcov.exclude=~(/vendor/|/storage/|/node_modules/|Test\.php$)~' ./vendor/bin/phpunit \
+          # Per-test coverage of app/ alone peaks at 1.8 GB; with the map's extra sources it passes 2 GB.
+          php -d memory_limit=6G -d pcov.directory=. -d 'pcov.exclude=~(/vendor/|/storage/|/node_modules/|Test\.php$)~' ./vendor/bin/phpunit \
             --configuration phpunit.coverage.xml \
             --coverage-text \
             --coverage-clover=coverage.xml \
