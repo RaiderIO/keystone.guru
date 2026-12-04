@@ -37,7 +37,7 @@ final class TeamControllerVanityKeyTest extends PublicTestCase
         parent::setUp();
 
         $this->owner = User::factory()->create();
-        $this->owner->addRole(Role::firstWhere('name', Role::ROLE_USER));
+        $this->owner->addRole(Role::query()->where('name', Role::ROLE_USER)->firstOrFail());
 
         $this->team = $this->createTeam();
 

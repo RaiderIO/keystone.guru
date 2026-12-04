@@ -216,7 +216,7 @@ final class DungeonRouteVanityKeyTest extends PublicTestCase
     {
         // Arrange
         $owner = User::factory()->create();
-        $owner->addRole(Role::firstWhere('name', Role::ROLE_USER));
+        $owner->addRole(Role::query()->where('name', Role::ROLE_USER)->firstOrFail());
         $this->grantPatreonBenefit($owner, PatreonBenefit::CUSTOM_URLS);
         $route = $this->createRoute($owner, null);
 
@@ -238,7 +238,7 @@ final class DungeonRouteVanityKeyTest extends PublicTestCase
     {
         // Arrange
         $owner = User::factory()->create();
-        $owner->addRole(Role::firstWhere('name', Role::ROLE_USER));
+        $owner->addRole(Role::query()->where('name', Role::ROLE_USER)->firstOrFail());
         $route = $this->createRoute($owner, null);
 
         try {
@@ -279,7 +279,7 @@ final class DungeonRouteVanityKeyTest extends PublicTestCase
     private function viewFloorUrl(DungeonRoute $route, string $key): string
     {
         $defaultFloor = app(FloorResolutionServiceInterface::class)
-            ->resolveDefaultFloor($route->dungeon, $route->mappingVersion);
+            ->resolveDefaultFloor($route->dungeon, $route->getMappingVersionOrFail());
 
         return route('dungeonroute.view.floor', [
             'dungeon'      => $route->dungeon,

@@ -53,7 +53,7 @@ readonly class NotificationUserFilter
             ->when($this->createdRouteWithinDays !== null, fn(Builder $query): Builder => $query->whereHas(
                 'dungeonRoutes',
                 fn(Builder $dungeonRouteQuery): Builder => $this->whereCountsAsRealRoute($dungeonRouteQuery)
-                    ->where('dungeon_routes.created_at', '>=', Carbon::now()->subDays($this->createdRouteWithinDays)),
+                    ->where('dungeon_routes.created_at', '>=', Carbon::now()->subDays($this->createdRouteWithinDays ?? 0)),
             ))
             ->when($this->patronsOnly || $this->patreonBenefitId !== null, fn(Builder $query): Builder => $query->whereHas(
                 'patreonUserLink.patreonUserBenefits',

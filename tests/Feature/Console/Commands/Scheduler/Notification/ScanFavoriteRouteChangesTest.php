@@ -59,7 +59,7 @@ final class ScanFavoriteRouteChangesTest extends PublicTestCase
             $messagesAfterSettling = $this->getMessagesForRoute($dungeonRoute);
             self::assertCount(0, $messagesWhileEditing, 'A route changed inside the settle window must not notify yet');
             self::assertCount(1, $messagesAfterSettling, 'A settled route must notify on the next run');
-            self::assertSame([$favoriter->id], $this->getRecipientIds($messagesAfterSettling->first()));
+            self::assertSame([$favoriter->id], $this->getRecipientIds($messagesAfterSettling->firstOrFail()));
         } finally {
             $this->cleanUp();
         }
@@ -108,7 +108,7 @@ final class ScanFavoriteRouteChangesTest extends PublicTestCase
             $notificationMessages = $this->getMessagesForRoute($dungeonRoute);
             self::assertSame([$previousMessage->id], $notificationMessages->pluck('id')->all());
             self::assertSame([$favoriter->id], $this->getRecipientIds($previousMessage));
-            self::assertNotNull($previousMessage->fresh()->delivered_at);
+            self::assertNotNull(self::freshModel($previousMessage)->delivered_at);
         } finally {
             $this->cleanUp();
         }
@@ -144,7 +144,7 @@ final class ScanFavoriteRouteChangesTest extends PublicTestCase
             // Assert
             self::assertSame([$previousMessage->id], $this->getMessagesForRoute($dungeonRoute)->pluck('id')->all());
             self::assertEqualsCanonicalizing([$partialRecipient->id, $missedRecipient->id], $this->getRecipientIds($previousMessage));
-            self::assertNotNull($previousMessage->fresh()->delivered_at);
+            self::assertNotNull(self::freshModel($previousMessage)->delivered_at);
         } finally {
             $this->cleanUp();
         }
@@ -204,12 +204,12 @@ final class ScanFavoriteRouteChangesTest extends PublicTestCase
             // Assert
             $notificationMessages = $this->getMessagesForRoute($dungeonRoute);
             self::assertCount(1, $notificationMessages);
-            $notificationMessage = $notificationMessages->first();
+            $notificationMessage = $notificationMessages->firstOrFail();
             self::assertEqualsCanonicalizing(
                 array_map(static fn(User $user): int => $user->id, $favoriters),
                 $this->getRecipientIds($notificationMessage),
             );
-            self::assertSame($dungeonRoute->title, $notificationMessage->params['title']);
+            self::assertSame($dungeonRoute->title, $notificationMessage->params['title'] ?? null);
             self::assertStringContainsString($dungeonRoute->public_key, (string)$notificationMessage->url);
         } finally {
             $this->cleanUp();
@@ -232,7 +232,7 @@ final class ScanFavoriteRouteChangesTest extends PublicTestCase
             // Assert
             $sharedRouteMessages = $this->getMessagesForRoute($sharedRoute);
             self::assertCount(1, $sharedRouteMessages);
-            self::assertSame([$favoriter->id], $this->getRecipientIds($sharedRouteMessages->first()));
+            self::assertSame([$favoriter->id], $this->getRecipientIds($sharedRouteMessages->firstOrFail()));
             self::assertCount(0, $this->getMessagesForRoute($authorOnlyRoute));
         } finally {
             $this->cleanUp();
@@ -316,7 +316,7 @@ final class ScanFavoriteRouteChangesTest extends PublicTestCase
             self::assertCount(1, $notificationMessages);
             self::assertSame(
                 sprintf('favorite_route_changed:%d:%s', $dungeonRoute->id, Carbon::now()->format('Y-m-d')),
-                $notificationMessages->first()->dedupe_key,
+                $notificationMessages->firstOrFail()->dedupe_key,
             );
         } finally {
             $this->cleanUp();

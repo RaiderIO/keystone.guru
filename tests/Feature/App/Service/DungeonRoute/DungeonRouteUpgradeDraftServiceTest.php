@@ -487,7 +487,7 @@ class DungeonRouteUpgradeDraftServiceTest extends DungeonRouteSaveServiceTestCas
             $applied = $service->apply($draft);
 
             // Assert
-            $this->assertSame('2026-06-01 12:00:00', $applied->fresh()->content_updated_at?->toDateTimeString());
+            $this->assertSame('2026-06-01 12:00:00', self::freshModel($applied)->content_updated_at?->toDateTimeString());
         } finally {
             Carbon::setTestNow();
             $this->tearDownCleanup();
