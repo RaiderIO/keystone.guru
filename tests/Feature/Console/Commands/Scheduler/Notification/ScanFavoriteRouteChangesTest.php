@@ -114,6 +114,42 @@ final class ScanFavoriteRouteChangesTest extends PublicTestCase
         }
     }
 
+    /**
+     * A fan-out still pending at midnight must be resumed under its own key: a second day's message
+     * would reach its partial recipients twice.
+     */
+    #[Test]
+    public function handle_givenYesterdaysMessageForTheRouteWasPartlyDelivered_resumesItInsteadOfSendingANewOne(): void
+    {
+        try {
+            // Arrange
+            $partialRecipient = $this->createUser();
+            $missedRecipient  = $this->createUser();
+            $dungeonRoute     = $this->createFavoritedRoute(Carbon::now()->subHours(20), [$partialRecipient, $missedRecipient]);
+            $previousMessage  = $this->createPreviousMessage(
+                $dungeonRoute,
+                Carbon::now()->subHours(19),
+                false,
+                sprintf('%s:%d:%s', NotificationType::FavoriteRouteChanged->value, $dungeonRoute->id, Carbon::now()->subDay()->format('Y-m-d')),
+            );
+            UserNotification::query()->insert([
+                'notification_message_id' => $previousMessage->id,
+                'user_id'                 => $partialRecipient->id,
+                'created_at'              => Carbon::now()->subHours(19),
+            ]);
+
+            // Act
+            $this->runScan();
+
+            // Assert
+            self::assertSame([$previousMessage->id], $this->getMessagesForRoute($dungeonRoute)->pluck('id')->all());
+            self::assertEqualsCanonicalizing([$partialRecipient->id, $missedRecipient->id], $this->getRecipientIds($previousMessage));
+            self::assertNotNull($previousMessage->fresh()->delivered_at);
+        } finally {
+            $this->cleanUp();
+        }
+    }
+
     #[Test]
     public function handle_givenRouteNotified8DaysAgo_notifiesAgain(): void
     {

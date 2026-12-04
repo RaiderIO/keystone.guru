@@ -32,6 +32,31 @@ class NotificationMessageRepository extends DatabaseRepository implements Notifi
     /**
      * {@inheritDoc}
      */
+    public function getPendingDedupeKeyBySubjectId(NotificationType $type, string $subjectParamKey, Carbon $since): array
+    {
+        $dedupeKeyBySubjectId = [];
+
+        $notificationMessages = NotificationMessage::query()
+            ->where('type', $type)
+            ->where('created_at', '>=', $since)
+            ->whereNull('delivered_at')
+            ->whereNotNull('dedupe_key')
+            ->orderBy('id')
+            ->get(['id', 'params', 'dedupe_key']);
+
+        foreach ($notificationMessages as $notificationMessage) {
+            $subjectId = (int)($notificationMessage->params[$subjectParamKey] ?? 0);
+            if ($subjectId !== 0) {
+                $dedupeKeyBySubjectId[$subjectId] = (string)$notificationMessage->dedupe_key;
+            }
+        }
+
+        return $dedupeKeyBySubjectId;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
     public function markDelivered(int $notificationMessageId, Carbon $deliveredAt): void
     {
         NotificationMessage::query()

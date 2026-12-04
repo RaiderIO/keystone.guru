@@ -50,6 +50,16 @@ interface NotificationMessageRepositoryInterface extends BaseRepositoryInterface
     public function getLatestBySubjectId(NotificationType $type, string $subjectParamKey, Carbon $since, bool $deliveredOnly = false): array;
 
     /**
+     * The dedupe key of each subject's newest message of this type whose delivery never completed,
+     * counting only messages created at or after $since; subjects as in getLatestBySubjectId().
+     * Re-sending with that key resumes the message instead of starting a second one its partial
+     * recipients would see twice.
+     *
+     * @return array<int, string> Keyed by subject id.
+     */
+    public function getPendingDedupeKeyBySubjectId(NotificationType $type, string $subjectParamKey, Carbon $since): array;
+
+    /**
      * Every site-wide message that has not expired, newest first, as plain arrays so the result can
      * be cached.
      *
