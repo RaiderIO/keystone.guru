@@ -21,6 +21,14 @@ enum NotificationType: string
         return sprintf('notifications.%s.title', $this->value);
     }
 
+    /**
+     * The label of this type's row in the user's notification preferences.
+     */
+    public function preferenceLangKey(): string
+    {
+        return sprintf('notifications.%s.preference', $this->value);
+    }
+
     public function bodyLangKey(): string
     {
         return sprintf('notifications.%s.body', $this->value);

@@ -4,19 +4,23 @@ namespace App\Service\Notification;
 
 use App\Jobs\Notification\FanOutNotification;
 use App\Models\Notification\Enums\NotificationAudience;
+use App\Models\Notification\Enums\NotificationChannel;
 use App\Models\Notification\Enums\NotificationType;
 use App\Models\Notification\NotificationMessage;
 use App\Models\User;
 use App\Repositories\Interfaces\Notification\GlobalNotificationReadRepositoryInterface;
 use App\Repositories\Interfaces\Notification\NotificationMessageRepositoryInterface;
+use App\Repositories\Interfaces\Notification\UserNotificationPreferenceRepositoryInterface;
 use App\Repositories\Interfaces\Notification\UserNotificationRepositoryInterface;
 use App\Service\Cache\CacheServiceInterface;
 use App\Service\Notification\Channel\NotificationChannelInterface;
+use App\Service\Notification\Dtos\NotificationVisibility;
 use App\Service\Notification\Dtos\RenderedNotification;
 use App\Service\Notification\Enums\NotificationTargetKind;
 use App\Service\Notification\Logging\NotificationServiceLoggingInterface;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 
 class NotificationService implements NotificationServiceInterface
 {
@@ -36,13 +40,14 @@ class NotificationService implements NotificationServiceInterface
      * @param array<int, NotificationChannelInterface> $channels
      */
     public function __construct(
-        private readonly NotificationMessageRepositoryInterface    $notificationMessageRepository,
-        private readonly UserNotificationRepositoryInterface       $userNotificationRepository,
-        private readonly GlobalNotificationReadRepositoryInterface $globalNotificationReadRepository,
-        private readonly NotificationRenderServiceInterface        $notificationRenderService,
-        private readonly CacheServiceInterface                     $cacheService,
-        private readonly NotificationServiceLoggingInterface       $log,
-        private readonly array                                     $channels,
+        private readonly NotificationMessageRepositoryInterface        $notificationMessageRepository,
+        private readonly UserNotificationRepositoryInterface           $userNotificationRepository,
+        private readonly GlobalNotificationReadRepositoryInterface     $globalNotificationReadRepository,
+        private readonly UserNotificationPreferenceRepositoryInterface $userNotificationPreferenceRepository,
+        private readonly NotificationRenderServiceInterface            $notificationRenderService,
+        private readonly CacheServiceInterface                         $cacheService,
+        private readonly NotificationServiceLoggingInterface           $log,
+        private readonly array                                         $channels,
     ) {
     }
 
@@ -163,7 +168,11 @@ class NotificationService implements NotificationServiceInterface
         }
 
         foreach ($this->channelsFor($notificationMessage) as $channel) {
-            $channel->deliver($notificationMessage, $eligibleUserIds);
+            $channelUserIds = $this->filterUserIdsForChannel($notificationMessage, $channel->channel(), $eligibleUserIds);
+
+            if ($channelUserIds !== []) {
+                $channel->deliver($notificationMessage, $channelUserIds);
+            }
         }
 
         $this->forgetUnreadCounts($eligibleUserIds);
@@ -174,23 +183,26 @@ class NotificationService implements NotificationServiceInterface
      */
     public function getUnreadCount(User $user): int
     {
-        if (!$user->hasNotificationsEnabled()) {
-            return 0;
-        }
+        // This runs on every page render: the preferences are only read when the cached targeted
+        // count misses or a site-wide message is live, and then once
+        $visibility    = null;
+        $getVisibility = function () use ($user, &$visibility): NotificationVisibility {
+            return $visibility ??= $this->getVisibility($user);
+        };
 
         $targeted = $this->cacheService->remember(
             sprintf(self::UNREAD_COUNT_CACHE_KEY_FORMAT, $user->id),
-            fn(): int => $this->userNotificationRepository->countUnreadForUser($user->id),
+            fn(): int => $this->userNotificationRepository->countUnreadForUser($user->id, $getVisibility()),
             self::CACHE_TTL_SECONDS,
         );
 
-        // This runs on every page render, so a cache handing back something other than the int we
-        // wrote must fall back to a direct read rather than report a wrong count
+        // A cache handing back something other than the int we wrote must fall back to a direct
+        // read rather than report a wrong count
         if (!is_int($targeted)) {
-            $targeted = $this->userNotificationRepository->countUnreadForUser($user->id);
+            $targeted = $this->userNotificationRepository->countUnreadForUser($user->id, $getVisibility());
         }
 
-        return $targeted + count($this->getUnreadGlobalMessageIds($user));
+        return $targeted + count($this->getUnreadGlobalMessageIds($user, $getVisibility));
     }
 
     /**
@@ -198,16 +210,14 @@ class NotificationService implements NotificationServiceInterface
      */
     public function getFeed(User $user, int $limit = 20, ?int $beforeMessageId = null): Collection
     {
-        if (!$user->hasNotificationsEnabled()) {
-            return collect();
-        }
+        $visibility = $this->getVisibility($user);
 
         $cursor = $beforeMessageId === null ? null : $this->notificationMessageRepository->find($beforeMessageId);
 
         // Targeted and site-wide notifications live in different shapes, so a page is the newest
         // $limit of each, merged and cut back down to $limit
-        $messages = $this->notificationMessageRepository->getTargetedFeedPage($user->id, $limit, $cursor)
-            ->concat($this->notificationMessageRepository->getGlobalFeedPage($user, $limit, $cursor))
+        $messages = $this->notificationMessageRepository->getTargetedFeedPage($user->id, $visibility, $limit, $cursor)
+            ->concat($this->notificationMessageRepository->getGlobalFeedPage($user, $visibility, $limit, $cursor))
             ->sortByDesc(static fn(NotificationMessage $message): array => [$message->created_at->getTimestamp(), $message->id])
             ->take($limit)
             ->values();
@@ -312,6 +322,75 @@ class NotificationService implements NotificationServiceInterface
     }
 
     /**
+     * {@inheritDoc}
+     */
+    public function getPreferences(User $user): array
+    {
+        $stored = [];
+        foreach ($this->userNotificationPreferenceRepository->getForUser($user->id) as $preference) {
+            $stored[$preference->type->value][$preference->channel->value] = $preference->enabled;
+        }
+
+        $preferences = [];
+        foreach (NotificationType::cases() as $type) {
+            foreach ($type->supportedChannels() as $channel) {
+                $preferences[$type->value][$channel->value] = $stored[$type->value][$channel->value] ?? $channel->isEnabledByDefault();
+            }
+        }
+
+        return $preferences;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public function isChannelAvailable(NotificationChannel $notificationChannel): bool
+    {
+        foreach ($this->channels as $channel) {
+            if ($channel->channel() === $notificationChannel) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public function updatePreferences(User $user, bool $notificationsEnabled, array $preferences): void
+    {
+        DB::transaction(function () use ($user, $notificationsEnabled, $preferences): void {
+            User::query()->whereKey($user->id)->update(['notifications_enabled' => $notificationsEnabled]);
+
+            foreach ($preferences as $typeValue => $channelPreferences) {
+                $type = NotificationType::tryFrom($typeValue);
+                if ($type === null) {
+                    continue;
+                }
+
+                foreach ($channelPreferences as $channelValue => $enabled) {
+                    $channel = NotificationChannel::tryFrom($channelValue);
+                    if ($channel === null || !$this->isChannelAvailable($channel) || !in_array($channel, $type->supportedChannels(), true)) {
+                        continue;
+                    }
+
+                    // Sparse: only a divergence from the channel's default is stored
+                    if ($enabled === $channel->isEnabledByDefault()) {
+                        $this->userNotificationPreferenceRepository->deleteForUser($user->id, $type, $channel);
+                    } else {
+                        $this->userNotificationPreferenceRepository->setForUser($user->id, $type, $channel, $enabled);
+                    }
+                }
+            }
+        });
+
+        $user->notifications_enabled = $notificationsEnabled;
+
+        $this->forgetUnreadCounts([$user->id]);
+    }
+
+    /**
      * @param array<string, mixed> $attributes
      */
     private function createMessage(array $attributes, ?string $dedupeKey): NotificationMessage
@@ -374,6 +453,48 @@ class NotificationService implements NotificationServiceInterface
     }
 
     /**
+     * Narrows the users to those who want this message's type on this channel: on an opt-out channel
+     * everybody but those who switched it off, on an opt-in channel only those who switched it on.
+     *
+     * @param  array<int, int> $userIds
+     * @return array<int, int>
+     */
+    private function filterUserIdsForChannel(NotificationMessage $notificationMessage, NotificationChannel $channel, array $userIds): array
+    {
+        if ($notificationMessage->bypasses_preferences) {
+            return $userIds;
+        }
+
+        if ($channel->isEnabledByDefault()) {
+            return array_values(array_diff($userIds, $this->userNotificationPreferenceRepository->getUserIdsWithPreference(
+                $userIds,
+                $notificationMessage->type,
+                $channel,
+                false,
+            )));
+        }
+
+        return array_values(array_intersect($userIds, $this->userNotificationPreferenceRepository->getUserIdsWithPreference(
+            $userIds,
+            $notificationMessage->type,
+            $channel,
+            true,
+        )));
+    }
+
+    private function getVisibility(User $user): NotificationVisibility
+    {
+        if (!$user->hasNotificationsEnabled()) {
+            return new NotificationVisibility(true, []);
+        }
+
+        return new NotificationVisibility(
+            false,
+            $this->userNotificationPreferenceRepository->getTypeValuesForUser($user->id, NotificationChannel::Internal, false),
+        );
+    }
+
+    /**
      * The channels this message may actually go out on: the ones its type allows that are also
      * registered in this application.
      *
@@ -409,11 +530,12 @@ class NotificationService implements NotificationServiceInterface
     }
 
     /**
-     * The site-wide messages a user can still see and has not read.
+     * The site-wide messages a user can still see, wants to see and has not read.
      *
+     * @param  callable(): NotificationVisibility $getVisibility
      * @return array<int, int>
      */
-    private function getUnreadGlobalMessageIds(User $user): array
+    private function getUnreadGlobalMessageIds(User $user, callable $getVisibility): array
     {
         $candidateIds = [];
 
@@ -423,7 +545,11 @@ class NotificationService implements NotificationServiceInterface
                 continue;
             }
 
-            if ($this->isGlobalVisible($user, Carbon::parse($globalMessage['created_at']), $globalMessage['game_version_id'], true)) {
+            if (!$this->isGlobalVisible($user, Carbon::parse($globalMessage['created_at']), $globalMessage['game_version_id'], true)) {
+                continue;
+            }
+
+            if ($getVisibility()->isVisible($globalMessage['type'], $globalMessage['bypasses_preferences'])) {
                 $candidateIds[] = (int)$globalMessage['id'];
             }
         }
@@ -479,7 +605,7 @@ class NotificationService implements NotificationServiceInterface
     }
 
     /**
-     * @return array<int, array{id: int, created_at: string, game_version_id: int|null, expires_at: string|null}>
+     * @return array<int, array{id: int, type: string, bypasses_preferences: bool, created_at: string, game_version_id: int|null, expires_at: string|null}>
      */
     private function getActiveGlobalMessages(): array
     {

@@ -11,6 +11,7 @@ use App\Models\Floor\Floor;
 use App\Models\GameVersion\GameVersion;
 use App\Models\Laratrust\Role;
 use App\Models\Mapping\MappingVersion;
+use App\Models\Notification\UserNotificationPreference;
 use App\Models\Patreon\PatreonAdFreeGiveaway;
 use App\Models\Patreon\PatreonBenefit;
 use App\Models\Patreon\PatreonUserLink;
@@ -101,6 +102,7 @@ use Override;
  * @property EloquentCollection<int, UserPinnedDungeonRoute>           $pinnedDungeonRoutes
  * @property EloquentCollection<int, UserPinnedDungeonRouteCollection> $pinnedDungeonRouteCollections
  * @property EloquentCollection<int, DungeonRouteCollection>           $dungeonRouteCollections
+ * @property EloquentCollection<int, UserNotificationPreference>       $notificationPreferences
  *
  * @mixin Eloquent
  */
@@ -343,6 +345,12 @@ class User extends Authenticatable implements LaratrustUser, OAuthenticatable
     public function ipAddresses(): HasMany
     {
         return $this->hasMany(UserIpAddress::class);
+    }
+
+    /** @return HasMany<UserNotificationPreference, $this> */
+    public function notificationPreferences(): HasMany
+    {
+        return $this->hasMany(UserNotificationPreference::class);
     }
 
     /** @return HasMany<UserSocialLink, $this> */
@@ -623,6 +631,7 @@ class User extends Authenticatable implements LaratrustUser, OAuthenticatable
 
             // UserReport has no deleting hook, so a mass delete is fine here
             $user->reports()->delete();
+            $user->notificationPreferences()->delete();
 
             // Same as the dungeon routes above - PatreonUserLink::deleting drops the user's patreon benefits
             $user->patreonUserLink()->first()?->delete();

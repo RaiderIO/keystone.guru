@@ -35,6 +35,23 @@ final class NotificationTypeTest extends PublicTestCase
     }
 
     #[Test]
+    public function preferenceLangKey_givenEveryType_resolvesToATranslation(): void
+    {
+        // Arrange
+        $cases = NotificationType::cases();
+        self::assertNotEmpty($cases);
+
+        foreach ($cases as $type) {
+            // Act
+            $key   = $type->preferenceLangKey();
+            $label = __($key);
+
+            // Assert - a missing line makes __() hand back the key itself
+            self::assertNotSame($key, $label, sprintf('Notification type %s has no preference label translation', $type->value));
+        }
+    }
+
+    #[Test]
     public function bodyLangKey_givenEveryTranslatableType_resolvesToATranslation(): void
     {
         // Arrange

@@ -6,10 +6,14 @@ use App\Email\EmailChangedEmail;
 use App\Email\PasswordChangedEmail;
 use App\Events\UserColorChangedEvent;
 use App\Features\CreatorProfiles;
+use App\Features\Notifications;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\GameServerRegion;
 use App\Models\Laratrust\Role;
 use App\Models\LiveSession\LiveSession;
+use App\Models\Notification\Enums\NotificationChannel;
+use App\Models\Notification\Enums\NotificationType;
+use App\Models\Notification\UserNotificationPreference;
 use App\Models\PublishedState;
 use App\Models\Season;
 use App\Models\Tags\Tag;
@@ -632,6 +636,139 @@ final class ProfileControllerTest extends PublicTestCase
         } finally {
             $victim?->delete();
             $attacker?->delete();
+        }
+    }
+
+    #[Test]
+    public function updateNotificationPreferences_givenSelf_storesThePreferences(): void
+    {
+        $user = null;
+
+        try {
+            // Arrange
+            $user = $this->userWithUserRole();
+            Feature::for($user)->activate(Notifications::class);
+
+            // Act
+            $response = $this->actingAs($user)->patch(sprintf('/profile/%d/notifications', $user->id), [
+                'notifications_enabled' => 0,
+                'preferences'           => [
+                    NotificationType::AdminCustom->value => [NotificationChannel::Internal->value => 0],
+                ],
+            ]);
+
+            // Assert
+            $response->assertRedirect(sprintf('%s#notifications', route('profile.edit')));
+            $response->assertSessionHasNoErrors();
+            $this->assertFalse($user->refresh()->notifications_enabled);
+            $this->assertSame(1, UserNotificationPreference::query()
+                ->where('user_id', $user->id)
+                ->where('type', NotificationType::AdminCustom)
+                ->where('channel', NotificationChannel::Internal)
+                ->where('enabled', false)
+                ->count());
+        } finally {
+            $user?->delete();
+        }
+    }
+
+    #[Test]
+    public function updateNotificationPreferences_givenAnotherUser_returnsForbidden(): void
+    {
+        $attacker = null;
+        $victim   = null;
+
+        try {
+            // Arrange
+            $attacker = $this->userWithUserRole();
+            $victim   = $this->userWithUserRole();
+            Feature::for($attacker)->activate(Notifications::class);
+
+            // Act
+            $response = $this->actingAs($attacker)->patch(sprintf('/profile/%d/notifications', $victim->id), [
+                'notifications_enabled' => 0,
+                'preferences'           => [
+                    NotificationType::AdminCustom->value => [NotificationChannel::Internal->value => 0],
+                ],
+            ]);
+
+            // Assert
+            $response->assertForbidden();
+            $this->assertTrue($victim->refresh()->notifications_enabled);
+            $this->assertSame(0, UserNotificationPreference::query()->where('user_id', $victim->id)->count());
+        } finally {
+            $victim?->delete();
+            $attacker?->delete();
+        }
+    }
+
+    #[Test]
+    public function updateNotificationPreferences_givenUnknownType_returnsValidationError(): void
+    {
+        $user = null;
+
+        try {
+            // Arrange
+            $user = $this->userWithUserRole();
+            Feature::for($user)->activate(Notifications::class);
+
+            // Act
+            $response = $this->actingAs($user)->patch(sprintf('/profile/%d/notifications', $user->id), [
+                'notifications_enabled' => 1,
+                'preferences'           => [
+                    'not_a_type' => [NotificationChannel::Internal->value => 0],
+                ],
+            ]);
+
+            // Assert
+            $response->assertSessionHasErrors(['preferences']);
+            $this->assertSame(0, UserNotificationPreference::query()->where('user_id', $user->id)->count());
+        } finally {
+            $user?->delete();
+        }
+    }
+
+    #[Test]
+    public function edit_givenNotificationsActive_rendersThePreferenceMatrix(): void
+    {
+        $user = null;
+
+        try {
+            // Arrange
+            $user = $this->userWithUserRole();
+            Feature::for($user)->activate(Notifications::class);
+
+            // Act
+            $response = $this->actingAs($user)->get(route('profile.edit'));
+
+            // Assert
+            $response->assertOk();
+            $response->assertSee('href="#notifications"', false);
+            $response->assertSee(sprintf('name="preferences[%s][%s]"', NotificationType::AdminCustom->value, NotificationChannel::Internal->value), false);
+        } finally {
+            $user?->delete();
+        }
+    }
+
+    #[Test]
+    public function edit_givenNotificationsInactive_rendersNoNotificationsTab(): void
+    {
+        $user = null;
+
+        try {
+            // Arrange
+            $user = $this->userWithUserRole();
+            Feature::for($user)->deactivate(Notifications::class);
+
+            // Act
+            $response = $this->actingAs($user)->get(route('profile.edit'));
+
+            // Assert
+            $response->assertOk();
+            $response->assertSee('href="#privacy"', false);
+            $response->assertDontSee('href="#notifications"', false);
+        } finally {
+            $user?->delete();
         }
     }
 

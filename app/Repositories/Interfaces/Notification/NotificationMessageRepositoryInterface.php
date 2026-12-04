@@ -5,6 +5,7 @@ namespace App\Repositories\Interfaces\Notification;
 use App\Models\Notification\NotificationMessage;
 use App\Models\User;
 use App\Repositories\BaseRepositoryInterface;
+use App\Service\Notification\Dtos\NotificationVisibility;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
 
@@ -34,24 +35,24 @@ interface NotificationMessageRepositoryInterface extends BaseRepositoryInterface
      * Every site-wide message that has not expired, newest first, as plain arrays so the result can
      * be cached.
      *
-     * @return array<int, array{id: int, created_at: string, game_version_id: int|null, expires_at: string|null}>
+     * @return array<int, array{id: int, type: string, bypasses_preferences: bool, created_at: string, game_version_id: int|null, expires_at: string|null}>
      */
     public function getActiveGlobalMessages(): array;
 
     /**
-     * One page of the messages addressed to a user, newest first. Each model carries the user's own
-     * read state as a `delivery_read_at` attribute.
+     * One page of the messages addressed to a user that their preferences let through, newest first.
+     * Each model carries the user's own read state as a `delivery_read_at` attribute.
      *
      * @return EloquentCollection<int, NotificationMessage>
      */
-    public function getTargetedFeedPage(int $userId, int $limit, ?NotificationMessage $cursor): EloquentCollection;
+    public function getTargetedFeedPage(int $userId, NotificationVisibility $visibility, int $limit, ?NotificationMessage $cursor): EloquentCollection;
 
     /**
-     * One page of the site-wide messages a user can see, newest first.
+     * One page of the site-wide messages a user can see and their preferences let through, newest first.
      *
      * @return EloquentCollection<int, NotificationMessage>
      */
-    public function getGlobalFeedPage(User $user, int $limit, ?NotificationMessage $cursor): EloquentCollection;
+    public function getGlobalFeedPage(User $user, NotificationVisibility $visibility, int $limit, ?NotificationMessage $cursor): EloquentCollection;
 
     /**
      * The most recently sent messages, with their delivery and read counts, for the admin overview.
