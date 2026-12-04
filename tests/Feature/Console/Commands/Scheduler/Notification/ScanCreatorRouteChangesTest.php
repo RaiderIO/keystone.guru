@@ -3,6 +3,7 @@
 namespace Tests\Feature\Console\Commands\Scheduler\Notification;
 
 use App\Console\Commands\Scheduler\Notification\ScanRouteChanges;
+use App\Jobs\Notification\FanOutNotification;
 use App\Models\Creator\CreatorFollow;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\DungeonRoute\DungeonRouteFavorite;
@@ -15,6 +16,7 @@ use App\Models\PublishedState;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Queue;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
@@ -185,6 +187,89 @@ final class ScanCreatorRouteChangesTest extends PublicTestCase
             self::assertSame(1, $this->countNotificationsFor($follower));
             self::assertCount(1, $this->getFavoriteMessagesForRoute($route));
             self::assertCount(0, $this->getMessagesForCreator($creator));
+        } finally {
+            $this->cleanUp();
+        }
+    }
+
+    /**
+     * Above the inline threshold the favorite message is delivered by a queued job, which may not have run yet.
+     */
+    #[Test]
+    public function handle_givenFavoriteMessageStillQueuedForFanOut_leavesTheFavoritingFollowerOutOfTheCreatorMessage(): void
+    {
+        try {
+            // Arrange
+            Queue::fake([FanOutNotification::class]);
+            $creator            = $this->createUser();
+            $favoritingFollower = $this->createFollower($creator);
+            $otherFollower      = $this->createFollower($creator);
+            $route              = $this->createRoute($creator, Carbon::now()->subHours(2));
+            DungeonRouteFavorite::create(['dungeon_route_id' => $route->id, 'user_id' => $favoritingFollower->id]);
+            foreach (User::factory()->count(200)->create() as $otherFavoriter) {
+                $this->users[] = $otherFavoriter;
+                DungeonRouteFavorite::create(['dungeon_route_id' => $route->id, 'user_id' => $otherFavoriter->id]);
+            }
+
+            // Act
+            $this->runScan();
+
+            // Assert
+            Queue::assertPushed(FanOutNotification::class, 1);
+            self::assertCount(1, $this->getFavoriteMessagesForRoute($route));
+            self::assertSame([$otherFollower->id], $this->getRecipientIds($this->getMessagesForCreator($creator)->first()));
+        } finally {
+            $this->cleanUp();
+        }
+    }
+
+    /**
+     * A favorite message covers the changes made before its settle cutoff, not those made before it was sent.
+     */
+    #[Test]
+    public function handle_givenRouteChangedInTheSettleWindowOfTheFavoriteMessage_sendsTheFollowerTheCreatorMessage(): void
+    {
+        try {
+            // Arrange
+            $creator  = $this->createUser();
+            $follower = $this->createFollower($creator);
+            $route    = $this->createRoute($creator, Carbon::now()->subHours(2)->subMinutes(10));
+            DungeonRouteFavorite::create(['dungeon_route_id' => $route->id, 'user_id' => $follower->id]);
+            $this->createDeliveredFavoriteMessage($route, $follower, Carbon::now()->subHours(2), Carbon::now()->subHours(2)->subMinutes(30));
+
+            // Act
+            $this->runScan();
+
+            // Assert
+            self::assertCount(1, $this->getFavoriteMessagesForRoute($route), 'The favorite scan is still in its cooldown');
+            $creatorMessages = $this->getMessagesForCreator($creator);
+            self::assertCount(1, $creatorMessages);
+            self::assertSame([$follower->id], $this->getRecipientIds($creatorMessages->first()));
+        } finally {
+            $this->cleanUp();
+        }
+    }
+
+    /**
+     * The favorite message's settle cutoff lies after the change, so it announced it.
+     */
+    #[Test]
+    public function handle_givenRouteChangedBeforeTheCutoffOfTheFavoriteMessage_leavesTheFollowerOut(): void
+    {
+        try {
+            // Arrange
+            $creator       = $this->createUser();
+            $follower      = $this->createFollower($creator);
+            $otherFollower = $this->createFollower($creator);
+            $route         = $this->createRoute($creator, Carbon::now()->subHours(3));
+            DungeonRouteFavorite::create(['dungeon_route_id' => $route->id, 'user_id' => $follower->id]);
+            $this->createDeliveredFavoriteMessage($route, $follower, Carbon::now()->subHours(2), Carbon::now()->subHours(2)->subMinutes(30));
+
+            // Act
+            $this->runScan();
+
+            // Assert
+            self::assertSame([$otherFollower->id], $this->getRecipientIds($this->getMessagesForCreator($creator)->first()));
         } finally {
             $this->cleanUp();
         }
@@ -528,12 +613,17 @@ final class ScanCreatorRouteChangesTest extends PublicTestCase
         return $dungeonRoute;
     }
 
-    private function createDeliveredFavoriteMessage(DungeonRoute $dungeonRoute, User $recipient, Carbon $createdAt): void
+    private function createDeliveredFavoriteMessage(DungeonRoute $dungeonRoute, User $recipient, Carbon $createdAt, ?Carbon $changedBefore = null): void
     {
+        $params = ['dungeon_route_id' => $dungeonRoute->id, 'title' => $dungeonRoute->title];
+        if ($changedBefore !== null) {
+            $params['changed_before'] = $changedBefore->toIso8601String();
+        }
+
         $notificationMessage = NotificationMessage::factory()->create([
             'type'       => NotificationType::FavoriteRouteChanged,
             'body'       => null,
-            'params'     => ['dungeon_route_id' => $dungeonRoute->id, 'title' => $dungeonRoute->title],
+            'params'     => $params,
             'created_by' => null,
         ]);
         NotificationMessage::query()->whereKey($notificationMessage->id)->toBase()->update(['created_at' => $createdAt->toDateTimeString()]);

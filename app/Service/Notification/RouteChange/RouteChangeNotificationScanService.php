@@ -5,6 +5,7 @@ namespace App\Service\Notification\RouteChange;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\Notification\Enums\NotificationType;
 use App\Models\Notification\NotificationMessage;
+use App\Repositories\Interfaces\DungeonRoute\DungeonRouteFavoriteRepositoryInterface;
 use App\Repositories\Interfaces\Notification\NotificationMessageRepositoryInterface;
 use App\Service\Notification\NotificationServiceInterface;
 use App\Service\Notification\RouteChange\Dtos\RouteChangeCandidate;
@@ -17,8 +18,9 @@ class RouteChangeNotificationScanService implements RouteChangeNotificationScanS
     private const string PARAM_CHANGED_BEFORE = 'changed_before';
 
     public function __construct(
-        private readonly NotificationServiceInterface           $notificationService,
-        private readonly NotificationMessageRepositoryInterface $notificationMessageRepository,
+        private readonly NotificationServiceInterface            $notificationService,
+        private readonly NotificationMessageRepositoryInterface  $notificationMessageRepository,
+        private readonly DungeonRouteFavoriteRepositoryInterface $dungeonRouteFavoriteRepository,
     ) {
     }
 
@@ -43,7 +45,7 @@ class RouteChangeNotificationScanService implements RouteChangeNotificationScanS
             $source->getSubjectParamKey(),
             $cooldownStartsAt->lessThan($changedAfter) ? $cooldownStartsAt : $changedAfter,
         );
-        $suppressedUserIdsByDungeonRouteId = $this->getSuppressedUserIdsByDungeonRouteId($source, $candidates);
+        $suppressedUserIdsByDungeonRouteId = $this->getSuppressedUserIdsByDungeonRouteId($source, $candidates, $settleMinutes);
 
         $notifiedSubjectCount = 0;
         foreach ($candidates as $candidate) {
@@ -118,10 +120,15 @@ class RouteChangeNotificationScanService implements RouteChangeNotificationScanS
     }
 
     /**
+     * Who a message of the suppressing type already covers each route's current change for. That is
+     * read from the message and the route's favorites rather than from its deliveries, which a large
+     * audience only gets once the queued fan-out has run. A user who favorited the route after that
+     * message favorited it after the change, so they have seen it too.
+     *
      * @param  Collection<int, RouteChangeCandidate> $candidates
      * @return array<int, array<int, true>>          Keyed by dungeon route id, then user id.
      */
-    private function getSuppressedUserIdsByDungeonRouteId(RouteChangeScanSourceInterface $source, Collection $candidates): array
+    private function getSuppressedUserIdsByDungeonRouteId(RouteChangeScanSourceInterface $source, Collection $candidates, int $settleMinutes): array
     {
         $suppressingType = $source->getSuppressingType();
         if ($suppressingType === null) {
@@ -135,10 +142,28 @@ class RouteChangeNotificationScanService implements RouteChangeNotificationScanS
             }
         }
 
-        return array_map(
-            static fn(array $userIds): array => array_fill_keys($userIds, true),
-            $this->notificationMessageRepository->getRecipientUserIdsOfCurrentChange($suppressingType, $changedAtByDungeonRouteId),
-        );
+        /** @var Carbon $earliestChangedAt */
+        $earliestChangedAt      = collect($changedAtByDungeonRouteId)->min();
+        $latestByDungeonRouteId = $this->notificationMessageRepository->getLatestBySubjectId($suppressingType, 'dungeon_route_id', $earliestChangedAt);
+
+        $coveringByDungeonRouteId = [];
+        foreach ($latestByDungeonRouteId as $dungeonRouteId => $notificationMessage) {
+            $changedAt = $changedAtByDungeonRouteId[$dungeonRouteId] ?? null;
+            if ($changedAt !== null && $this->getCoveredUntil($notificationMessage, $settleMinutes)->greaterThan($changedAt)) {
+                $coveringByDungeonRouteId[$dungeonRouteId] = $notificationMessage;
+            }
+        }
+
+        $favoriteUserIdsByDungeonRouteId   = $this->dungeonRouteFavoriteRepository->getUserIdsByDungeonRouteId(array_keys($coveringByDungeonRouteId));
+        $suppressedUserIdsByDungeonRouteId = [];
+        foreach ($coveringByDungeonRouteId as $dungeonRouteId => $notificationMessage) {
+            $suppressedUserIdsByDungeonRouteId[$dungeonRouteId] = array_fill_keys(
+                $this->notificationService->getDeliverableUserIds($notificationMessage, $favoriteUserIdsByDungeonRouteId[$dungeonRouteId] ?? []),
+                true,
+            );
+        }
+
+        return $suppressedUserIdsByDungeonRouteId;
     }
 
     private function getDedupeKey(NotificationType $type, int $subjectId, Carbon $now): string

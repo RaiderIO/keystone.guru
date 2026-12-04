@@ -19,4 +19,9 @@ use Illuminate\Support\Collection;
  */
 interface DungeonRouteFavoriteRepositoryInterface extends BaseRepositoryInterface
 {
+    /**
+     * @param  array<int, int>             $dungeonRouteIds
+     * @return array<int, array<int, int>> The ids of the users who favorited each route, keyed by dungeon route id.
+     */
+    public function getUserIdsByDungeonRouteId(array $dungeonRouteIds): array;
 }

@@ -43,16 +43,6 @@ interface NotificationMessageRepositoryInterface extends BaseRepositoryInterface
     public function getLatestBySubjectId(NotificationType $type, string $subjectParamKey, Carbon $since): array;
 
     /**
-     * Who received a message of this type about a route's current change: a message whose
-     * `dungeon_route_id` param is the route and that was created at or after the route's change.
-     * Only actual deliveries count, so a user whose preferences dropped the message is not listed.
-     *
-     * @param  array<int, Carbon>          $changedAtByDungeonRouteId
-     * @return array<int, array<int, int>> User ids, keyed by dungeon route id.
-     */
-    public function getRecipientUserIdsOfCurrentChange(NotificationType $type, array $changedAtByDungeonRouteId): array;
-
-    /**
      * Every site-wide message that has not expired, newest first, as plain arrays so the result can
      * be cached.
      *

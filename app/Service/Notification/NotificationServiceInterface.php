@@ -90,6 +90,15 @@ interface NotificationServiceInterface
     public function deliverToUserIds(NotificationMessage $notificationMessage, array $userIds): void;
 
     /**
+     * The users who receive the message on at least one channel when it is delivered to $userIds,
+     * whether that delivery has happened yet or not.
+     *
+     * @param  array<int, int> $userIds
+     * @return array<int, int>
+     */
+    public function getDeliverableUserIds(NotificationMessage $notificationMessage, array $userIds): array;
+
+    /**
      * The number of notifications a user has not read yet, counting both the ones addressed to them
      * and the site-wide ones they can still see. Safe to call on every page render.
      */
