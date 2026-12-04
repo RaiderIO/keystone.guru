@@ -5,6 +5,6 @@
  **/
 ?>
 @if(!empty($lines) > 0)
-    {{ implode('\n', $lines) }}
+    {!! implode("\n", $lines) !!}
 
 @endisset

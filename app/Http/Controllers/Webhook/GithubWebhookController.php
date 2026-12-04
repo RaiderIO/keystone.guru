@@ -63,6 +63,7 @@ class GithubWebhookController extends Controller
 
             // https://discord.com/developers/docs/resources/message#embed-object
             $maxEmbedsPerMessage      = 10;
+            $maxTitleCharacters       = 256;
             $maxDescriptionCharacters = 4096;
 
             foreach ($commits as $commit) {
@@ -82,21 +83,25 @@ class GithubWebhookController extends Controller
                     break;
                 }
 
-                $lines = explode('\\n', (string)$commit['message']);
+                $lines = preg_split('/\R/', (string)$commit['message']) ?: [];
 
-                $commitDescription = substr(trim(view('app.commit.commit', [
+                $title = mb_substr(
+                    sprintf('%s: %s', $branch, array_shift($lines) ?? ''),
+                    0,
+                    min($maxTitleCharacters, $remainingBudget),
+                );
+                $totalCharacterCount += mb_strlen($title);
+                $remainingBudget = $totalEmbedCharacterLimit - $totalCharacterCount;
+
+                $commitDescription = mb_substr(trim(view('app.commit.commit', [
                     'commit' => $commit,
                     'lines'  => $lines,
-                ])->render()), 0, min($maxDescriptionCharacters, $remainingBudget));
+                ])->render()), 0, min($maxDescriptionCharacters, max(0, $remainingBudget)));
 
-                $totalCharacterCount += strlen($commitDescription);
+                $totalCharacterCount += mb_strlen($commitDescription);
 
                 $embeds[] = [
-                    'title' => sprintf(
-                        '%s: %s',
-                        $branch,
-                        substr(array_shift($lines), 0, 256),
-                    ),
+                    'title'       => $title,
                     'description' => $commitDescription,
                     'url'         => $commit['url'],
                 ];
@@ -104,10 +109,10 @@ class GithubWebhookController extends Controller
                 $remainingBudget = $totalEmbedCharacterLimit - $totalCharacterCount;
 
                 if (!empty($commit['added']) && $remainingBudget > 0 && count($embeds) < $maxEmbedsPerMessage) {
-                    $addedDescription = substr(trim(view('app.commit.added', [
+                    $addedDescription = mb_substr(trim(view('app.commit.added', [
                         'added' => $commit['added'],
                     ])->render()), 0, min($maxDescriptionCharacters, $remainingBudget));
-                    $totalCharacterCount += strlen($addedDescription);
+                    $totalCharacterCount += mb_strlen($addedDescription);
 
                     $embeds[] = [
                         'color' => 2328118,
@@ -119,10 +124,10 @@ class GithubWebhookController extends Controller
                 }
 
                 if (!empty($commit['modified']) && $remainingBudget > 0 && count($embeds) < $maxEmbedsPerMessage) {
-                    $modifiedDescription = substr(trim(view('app.commit.modified', [
+                    $modifiedDescription = mb_substr(trim(view('app.commit.modified', [
                         'modified' => $commit['modified'],
                     ])->render()), 0, min($maxDescriptionCharacters, $remainingBudget));
-                    $totalCharacterCount += strlen($modifiedDescription);
+                    $totalCharacterCount += mb_strlen($modifiedDescription);
 
                     $embeds[] = [
                         'color' => 25284,
@@ -134,10 +139,10 @@ class GithubWebhookController extends Controller
                 }
 
                 if (!empty($commit['removed']) && $remainingBudget > 0 && count($embeds) < $maxEmbedsPerMessage) {
-                    $removedDescription = substr(trim(view('app.commit.removed', [
+                    $removedDescription = mb_substr(trim(view('app.commit.removed', [
                         'removed' => $commit['removed'],
                     ])->render()), 0, min($maxDescriptionCharacters, $remainingBudget));
-                    $totalCharacterCount += strlen($removedDescription);
+                    $totalCharacterCount += mb_strlen($removedDescription);
 
                     $embeds[] = [
                         'color' => 14300723,
