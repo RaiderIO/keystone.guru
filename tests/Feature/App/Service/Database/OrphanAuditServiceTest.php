@@ -103,6 +103,33 @@ final class OrphanAuditServiceTest extends PublicTestCase
     }
 
     #[Test]
+    public function auditRelation_givenMoreDanglingValuesThanItLists_countsEveryOrphan(): void
+    {
+        // Arrange
+        $service  = app(OrphanAuditServiceInterface::class);
+        $relation = $this->findRelation($service->discoverRelations(false), 'kill_zones', 'dungeon_route_id');
+        $before   = $service->auditRelation($relation, 60);
+
+        $killZoneIds = [];
+
+        try {
+            for ($i = 1; $i <= 7; $i++) {
+                $killZoneIds[] = KillZone::factory()->create(['dungeon_route_id' => self::MISSING_DUNGEON_ROUTE_ID + $i])->id;
+            }
+
+            // Act
+            $result = $service->auditRelation($relation, 60);
+
+            // Assert
+            $this->assertSame(OrphanAuditResult::STATUS_OK, $result->status);
+            $this->assertSame(7, $result->orphanCount - $before->orphanCount);
+            $this->assertCount(5, $result->topOrphanValues);
+        } finally {
+            KillZone::query()->whereIn('id', $killZoneIds)->delete();
+        }
+    }
+
+    #[Test]
     public function auditRelation_givenColumnMissingFromSchema_returnsSchemaMismatch(): void
     {
         // Arrange

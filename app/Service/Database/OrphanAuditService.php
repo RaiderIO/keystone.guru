@@ -68,8 +68,7 @@ class OrphanAuditService implements OrphanAuditServiceInterface
         try {
             $this->log->auditRelationStart($relation->getKey(), $timeoutSeconds);
 
-            $countSql = $this->buildOrphanCountSql($relation, $timeoutSeconds);
-            if ($countSql === null) {
+            if (!$this->canJoin($relation)) {
                 $result = $this->createResult(
                     $relation,
                     OrphanAuditResult::STATUS_SKIPPED,
@@ -81,8 +80,7 @@ class OrphanAuditService implements OrphanAuditServiceInterface
                 $estimatedRows = $this->getEstimatedRows($connection, $relation->childTable);
 
                 try {
-                    $orphanCount     = (int)$connection->selectOne($countSql)->orphans;
-                    $topOrphanValues = $orphanCount > 0 ? $this->getTopOrphanValues($relation, $timeoutSeconds) : [];
+                    [$orphanCount, $topOrphanValues] = $this->countOrphans($relation, $timeoutSeconds);
 
                     $result = $this->createResult(
                         $relation,
@@ -168,15 +166,18 @@ class OrphanAuditService implements OrphanAuditServiceInterface
     }
 
     /**
-     * @return array<int, array{value: string, orphans: int}>
+     * One statement, so one MAX_EXECUTION_TIME covers the whole relation: the window total is computed over every
+     * dangling value before LIMIT keeps the most common ones.
+     *
+     * @return array{int, array<int, array{value: string, orphans: int}>}
      */
-    private function getTopOrphanValues(OrphanAuditRelation $relation, int $timeoutSeconds): array
+    private function countOrphans(OrphanAuditRelation $relation, int $timeoutSeconds): array
     {
         $connection = DB::connection($relation->childConnection);
         $grammar    = $connection->getQueryGrammar();
 
         $rows = $connection->select(sprintf(
-            'SELECT %s%s AS value, COUNT(*) AS orphans %s GROUP BY %s ORDER BY orphans DESC LIMIT %d',
+            'SELECT %s%s AS value, COUNT(*) AS orphans, SUM(COUNT(*)) OVER () AS total %s GROUP BY %s ORDER BY orphans DESC LIMIT %d',
             $this->buildTimeoutHint($timeoutSeconds),
             $grammar->wrap(sprintf('c.%s', $relation->childKey)),
             $this->buildOrphanFromClause($relation),
@@ -184,10 +185,13 @@ class OrphanAuditService implements OrphanAuditServiceInterface
             self::TOP_ORPHAN_VALUES_LIMIT,
         ));
 
-        return array_map(static fn(object $row): array => [
-            'value'   => (string)data_get($row, 'value'),
-            'orphans' => (int)data_get($row, 'orphans'),
-        ], $rows);
+        return [
+            empty($rows) ? 0 : (int)data_get($rows[0], 'total'),
+            array_map(static fn(object $row): array => [
+                'value'   => (string)data_get($row, 'value'),
+                'orphans' => (int)data_get($row, 'orphans'),
+            ], $rows),
+        ];
     }
 
     private function buildOrphanFromClause(OrphanAuditRelation $relation): string

@@ -52,6 +52,8 @@ class AdminToolsDatabaseOrphanaudit extends InlineCodeAjaxBatchProcessor {
         this._currentIndex = 0;
         /** @type {OrphanAuditResult[]} */
         this._results      = [];
+        this._inFlight     = false;
+        this._generation   = 0;
 
         super.activate();
     }
@@ -65,6 +67,8 @@ class AdminToolsDatabaseOrphanaudit extends InlineCodeAjaxBatchProcessor {
         this._currentIndex = 0;
         this._results      = [];
         this._state        = 'running';
+        this._inFlight     = false;
+        this._generation++;
 
         this._renderResults();
         this._setButtonState('running');
@@ -75,7 +79,11 @@ class AdminToolsDatabaseOrphanaudit extends InlineCodeAjaxBatchProcessor {
 
     _resume() {
         super._resume();
-        this._runNext();
+
+        // A request still running from before the pause continues the queue from its own callback
+        if (!this._inFlight) {
+            this._runNext();
+        }
     }
 
     _complete() {
@@ -111,12 +119,14 @@ class AdminToolsDatabaseOrphanaudit extends InlineCodeAjaxBatchProcessor {
             return;
         }
 
-        let self     = this;
-        let relation = this._queue[this._currentIndex];
+        let self       = this;
+        let relation   = this._queue[this._currentIndex];
+        let generation = this._generation;
 
         this._setProgress(Math.round((this._currentIndex / this._queue.length) * 100), this._currentIndex + ' / ' + this._queue.length);
         this._setRemainingCount(this._queue.length - this._currentIndex);
 
+        this._inFlight = true;
         $.ajax({
             type: 'POST',
             url: this.options.batchUrl,
@@ -125,6 +135,10 @@ class AdminToolsDatabaseOrphanaudit extends InlineCodeAjaxBatchProcessor {
                 relation: relation.key,
             },
             success: function (result) {
+                if (generation !== self._generation) {
+                    return;
+                }
+                self._inFlight = false;
                 self._results.push(result);
                 self._renderResults();
 
@@ -136,6 +150,10 @@ class AdminToolsDatabaseOrphanaudit extends InlineCodeAjaxBatchProcessor {
                 self._runNext();
             },
             error: function (xhr) {
+                if (generation !== self._generation) {
+                    return;
+                }
+                self._inFlight = false;
                 let msg = xhr.responseJSON ? (xhr.responseJSON.message || xhr.responseText) : xhr.responseText;
                 self._onError(relation.key + ': ' + msg);
             }
