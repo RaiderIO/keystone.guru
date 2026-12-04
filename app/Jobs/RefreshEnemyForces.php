@@ -35,7 +35,8 @@ class RefreshEnemyForces implements ShouldQueue
             Log::channel('scheduler')->info(
                 sprintf('Refreshing enemy forces for route %s (%d)', $dungeonRoute->public_key, $this->dungeonRouteId),
             );
-            $dungeonRoute->update(['enemy_forces' => $dungeonRoute->getEnemyForces()]);
+            // A recalculation after the fact, not an edit of the route: the edit that caused it moved the timestamps
+            DungeonRoute::withoutTimestamps(static fn(): bool => $dungeonRoute->update(['enemy_forces' => $dungeonRoute->getEnemyForces()]));
         }
     }
 }

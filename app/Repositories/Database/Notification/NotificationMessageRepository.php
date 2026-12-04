@@ -3,6 +3,7 @@
 namespace App\Repositories\Database\Notification;
 
 use App\Models\Notification\Enums\NotificationAudience;
+use App\Models\Notification\Enums\NotificationType;
 use App\Models\Notification\NotificationMessage;
 use App\Models\User;
 use App\Repositories\Database\DatabaseRepository;
@@ -26,6 +27,33 @@ class NotificationMessageRepository extends DatabaseRepository implements Notifi
     public function firstOrCreateByDedupeKey(string $dedupeKey, array $attributes): NotificationMessage
     {
         return NotificationMessage::query()->firstOrCreate(['dedupe_key' => $dedupeKey], $attributes);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public function getLastCreatedAtByDungeonRouteId(NotificationType $type, Carbon $since): array
+    {
+        $lastCreatedAtById = [];
+
+        $notificationMessages = NotificationMessage::query()
+            ->where('type', $type)
+            ->where('created_at', '>=', $since)
+            ->get(['id', 'params', 'created_at']);
+
+        foreach ($notificationMessages as $notificationMessage) {
+            $dungeonRouteId = (int)($notificationMessage->params['dungeon_route_id'] ?? 0);
+            if ($dungeonRouteId === 0) {
+                continue;
+            }
+
+            $lastCreatedAt = $lastCreatedAtById[$dungeonRouteId] ?? null;
+            if ($lastCreatedAt === null || $notificationMessage->created_at->greaterThan($lastCreatedAt)) {
+                $lastCreatedAtById[$dungeonRouteId] = $notificationMessage->created_at;
+            }
+        }
+
+        return $lastCreatedAtById;
     }
 
     /**

@@ -11,6 +11,7 @@ use App\Service\DungeonRoute\Exceptions\UpgradeDraftException;
 use App\Service\DungeonRoute\Exceptions\UpgradeDraftGoneException;
 use App\Service\DungeonRoute\Logging\DungeonRouteUpgradeDraftServiceLoggingInterface;
 use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Override;
 use Throwable;
@@ -174,7 +175,10 @@ readonly class DungeonRouteUpgradeDraftService implements DungeonRouteUpgradeDra
                 // rollback, so on a retried transaction the save would silently become a no-op (#4250).
                 // The transaction below is deliberately not retried for the same family of reasons, but
                 // this keeps the write correct regardless of who calls it.
-                DungeonRoute::query()->whereKey($original->id)->update($this->applyAttributes($lockedDraft));
+                DungeonRoute::query()->whereKey($original->id)->update([
+                    ...$this->applyAttributes($lockedDraft),
+                    'content_updated_at' => Carbon::now(),
+                ]);
 
                 $original->refresh();
 

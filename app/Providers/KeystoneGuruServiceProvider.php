@@ -196,7 +196,10 @@ use App\Service\Notification\NotificationRenderServiceInterface;
 use App\Service\Notification\NotificationService;
 use App\Service\Notification\NotificationServiceInterface;
 use App\Service\Notification\Renderer\AdminCustomNotificationRenderer;
+use App\Service\Notification\Renderer\FavoriteRouteChangedNotificationRenderer;
 use App\Service\Notification\Renderer\MajorReleaseNotificationRenderer;
+use App\Service\Notification\RouteChange\RouteChangeNotificationScanService;
+use App\Service\Notification\RouteChange\RouteChangeNotificationScanServiceInterface;
 use App\Service\Npc\NpcEncounterMechanicService;
 use App\Service\Npc\NpcEncounterMechanicServiceInterface;
 use App\Service\Npc\NpcService;
@@ -414,6 +417,7 @@ class KeystoneGuruServiceProvider extends ServiceProvider
         $this->app->tag([
             AdminCustomNotificationRenderer::class,
             MajorReleaseNotificationRenderer::class,
+            FavoriteRouteChangedNotificationRenderer::class,
         ], 'notification.renderers');
         $this->app->tag([InternalNotificationChannel::class], 'notification.channels');
         $this->app->bind(NotificationRenderServiceInterface::class, static fn(Application $app): NotificationRenderService => new NotificationRenderService(
@@ -429,6 +433,7 @@ class KeystoneGuruServiceProvider extends ServiceProvider
             $app->make(NotificationServiceLoggingInterface::class),
             iterator_to_array($app->tagged('notification.channels')),
         ));
+        $this->app->bind(RouteChangeNotificationScanServiceInterface::class, RouteChangeNotificationScanService::class);
 
         // Depends on CacheService, CoordinatesService
         $this->app->bind(MDTMappingVersionServiceInterface::class, MDTMappingVersionService::class);

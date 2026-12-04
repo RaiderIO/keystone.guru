@@ -118,6 +118,7 @@ use Override;
  * @property Carbon|null                 $last_accessed_at
  * @property Carbon|null                 $last_hero_at
  * @property Carbon                      $updated_at
+ * @property Carbon|null                 $content_updated_at
  * @property Carbon                      $created_at
  * @property Carbon                      $published_at
  * @property Carbon|null                 $expires_at
@@ -219,6 +220,7 @@ class DungeonRoute extends Model implements TracksPageViewInterface
         'ratings',
         'created_at',
         'updated_at',
+        'content_updated_at',
         'expires_at',
         'thumbnail_refresh_queued_at',
         'thumbnail_updated_at',
@@ -293,6 +295,7 @@ class DungeonRoute extends Model implements TracksPageViewInterface
             'expires_at'                  => 'datetime',
             'created_at'                  => 'datetime',
             'updated_at'                  => 'datetime',
+            'content_updated_at'          => 'datetime',
             'enemy_forces'                => 'integer',
             'demo'                        => 'integer',
             'level_min'                   => 'integer',
@@ -888,12 +891,37 @@ class DungeonRoute extends Model implements TracksPageViewInterface
         $avg   = round((float)($this->ratings()->avg('rating') ?? 0), 2);
         $count = $this->ratings()->count();
 
-        $this->update([
-            'rating'       => $avg,
-            'rating_count' => $count,
-        ]);
+        // A rating is not an edit of the route, so it moves neither updated_at nor content_updated_at
+        $usesTimestamps   = $this->timestamps;
+        $this->timestamps = false;
+
+        try {
+            $this->update([
+                'rating'       => $avg,
+                'rating_count' => $count,
+            ]);
+        } finally {
+            $this->timestamps = $usesTimestamps;
+        }
 
         return $avg;
+    }
+
+    /**
+     * content_updated_at follows every timestamped save and touch(), so a write that is not an edit of the route
+     * runs without timestamps. Query-builder writes do not pass through here and set it themselves.
+     */
+    #[Override]
+    public function updateTimestamps(): static
+    {
+        parent::updateTimestamps();
+
+        $updatedAtColumn = $this->getUpdatedAtColumn();
+        if ($updatedAtColumn !== null) {
+            $this->content_updated_at = $this->getAttribute($updatedAtColumn);
+        }
+
+        return $this;
     }
 
     public function getHasThumbnailAttribute(): bool
