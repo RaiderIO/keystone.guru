@@ -50,6 +50,9 @@
         <button id="orphanaudit_stop_btn" class="btn btn-secondary d-none">
             <i class="fas fa-stop"></i> {{ __('view_admin.tools.database.orphanaudit.stop') }}
         </button>
+        <button id="orphanaudit_download_btn" class="btn btn-outline-light ms-auto" disabled>
+            <i class="fas fa-download"></i> {{ __('view_admin.tools.database.orphanaudit.download') }}
+        </button>
     </div>
 
     <div class="table-responsive">
@@ -86,6 +89,7 @@
     'pauseBtnSelector'        => '#orphanaudit_pause_btn',
     'resumeBtnSelector'       => '#orphanaudit_resume_btn',
     'stopBtnSelector'         => '#orphanaudit_stop_btn',
+    'downloadBtnSelector'     => '#orphanaudit_download_btn',
     'timerSelector'           => '#orphanaudit_timer',
     'remainingCountSelector'  => '#orphanaudit_remaining_count',
 ]])

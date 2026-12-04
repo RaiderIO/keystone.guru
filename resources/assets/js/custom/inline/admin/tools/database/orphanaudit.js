@@ -37,6 +37,7 @@
  * @property {string} pauseBtnSelector
  * @property {string} resumeBtnSelector
  * @property {string} stopBtnSelector
+ * @property {string} downloadBtnSelector
  * @property {string} timerSelector
  * @property {string} remainingCountSelector
  */
@@ -54,12 +55,19 @@ class AdminToolsDatabaseOrphanaudit extends InlineCodeAjaxBatchProcessor {
         this._results      = [];
         this._inFlight     = false;
         this._generation   = 0;
+        this._includeCombatLog = false;
 
         super.activate();
+
+        let self = this;
+        $(this.options.downloadBtnSelector).on('click', function () {
+            self._download();
+        });
     }
 
     _start() {
         let includeCombatLog = $(this.options.includeCombatLogSelector).is(':checked');
+        this._includeCombatLog = includeCombatLog;
 
         this._queue = this.options.relations.filter(function (relation) {
             return includeCombatLog || !relation.combatlog;
@@ -188,11 +196,44 @@ class AdminToolsDatabaseOrphanaudit extends InlineCodeAjaxBatchProcessor {
             return a.relation.key.localeCompare(b.relation.key);
         });
 
+        $(this.options.downloadBtnSelector).prop('disabled', this._results.length === 0);
+
         let $tbody = $(this.options.resultsSelector).empty();
 
         for (let index in sorted) {
             $tbody.append(this._renderRow(sorted[index]));
         }
+    }
+
+    /**
+     * Everything audited so far, including a stopped or paused run's partial results.
+     * @returns {Object}
+     * @private
+     */
+    _buildExport() {
+        return {
+            exported_at: new Date().toISOString(),
+            page_url: window.location.href,
+            include_combatlog: this._includeCombatLog,
+            relations_queued: this._queue.length,
+            relations_audited: this._results.length,
+            complete: this._results.length === this._queue.length,
+            results: this._results,
+        };
+    }
+
+    /**
+     * @private
+     */
+    _download() {
+        let blob = new Blob([JSON.stringify(this._buildExport(), null, 2)], {type: 'application/json'});
+        let url  = URL.createObjectURL(blob);
+        let $a   = $('<a>').attr({href: url, download: 'orphan-audit-' + new Date().toISOString().replace(/[:.]/g, '-') + '.json'});
+
+        $('body').append($a);
+        $a[0].click();
+        $a.remove();
+        URL.revokeObjectURL(url);
     }
 
     /**

@@ -985,6 +985,7 @@ return [
                 'pause'                    => 'Pause',
                 'resume'                   => 'Resume',
                 'stop'                     => 'Stop',
+                'download'                 => 'Download results (JSON)',
                 'column_relation'          => 'Relation',
                 'column_declared_by'       => 'Declared by',
                 'column_status'            => 'Status',
