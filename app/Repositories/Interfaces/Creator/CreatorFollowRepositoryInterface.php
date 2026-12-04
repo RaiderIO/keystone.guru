@@ -4,6 +4,7 @@ namespace App\Repositories\Interfaces\Creator;
 
 use App\Models\Creator\CreatorFollow;
 use App\Repositories\BaseRepositoryInterface;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 
@@ -39,4 +40,12 @@ interface CreatorFollowRepositoryInterface extends BaseRepositoryInterface
      * @return array<int, array<int, Carbon|null>> Keyed by creator user id, then by follower user id.
      */
     public function getFollowedAtByCreatorUserId(array $creatorUserIds): array;
+
+    /**
+     * Every follow of the user whose creator still exists, newest first, with the creator and their
+     * avatar loaded.
+     *
+     * @return EloquentCollection<int, CreatorFollow>
+     */
+    public function getFollowsWithCreatorForUser(int $userId): EloquentCollection;
 }

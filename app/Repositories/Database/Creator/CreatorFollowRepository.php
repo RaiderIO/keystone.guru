@@ -5,6 +5,7 @@ namespace App\Repositories\Database\Creator;
 use App\Models\Creator\CreatorFollow;
 use App\Repositories\Database\DatabaseRepository;
 use App\Repositories\Interfaces\Creator\CreatorFollowRepositoryInterface;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 
 class CreatorFollowRepository extends DatabaseRepository implements CreatorFollowRepositoryInterface
 {
@@ -33,6 +34,20 @@ class CreatorFollowRepository extends DatabaseRepository implements CreatorFollo
             ->where('user_id', $userId)
             ->where('creator_user_id', $creatorUserId)
             ->delete();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public function getFollowsWithCreatorForUser(int $userId): EloquentCollection
+    {
+        return CreatorFollow::query()
+            ->where('user_id', $userId)
+            ->whereHas('creator')
+            ->with(['creator.iconfile', 'creator.roles'])
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
+            ->get();
     }
 
     public function isFollowing(int $userId, int $creatorUserId): bool
