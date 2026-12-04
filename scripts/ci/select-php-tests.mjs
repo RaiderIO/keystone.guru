@@ -5,6 +5,7 @@
 // Usage: node scripts/ci/select-php-tests.mjs --changed <file> --map <map.json> [--base <ref>]
 //            [--phpunit-config <out.xml>] [--github-output <file>] [--summary <file>]
 import {execFileSync} from 'node:child_process';
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -31,6 +32,7 @@ const FULL_SUITE_PATTERNS = [
     /^database\/(?!factories\/)/,
     /^resources\/views\//,
     /^app\/Providers\//,
+    /^tests\/(TestCase|Bootstrap|Shutdown)\.php$/,
 ];
 
 // PHP the coverage run records, so the map knows which tests executed it.
@@ -49,7 +51,8 @@ const NO_PHP_IMPACT_PATTERNS = [
     /\.md$/,
     /^docs\//,
     /^\.claude\//,
-    /^\.ai\//,
+    /^\.(ai|junie)\//,
+    /^\.mcp\.json$/,
     /^resources\/assets\//,
     /^scripts\/build\//,
     /^sh\//,
@@ -68,6 +71,10 @@ const NO_PHP_IMPACT_PATTERNS = [
 ];
 
 const TEST_FILE_PATTERN = /^tests\/(Feature|Unit)\/.+Test\.php$/;
+
+// PHPUnit attributes coverage to a test only while its method runs: shared test code also runs in
+// setUpBeforeClass, data providers and hooks, so its methods are not trusted with a narrower set.
+const ATTRIBUTED_PER_FILE_PATTERN = /^tests\//;
 
 /**
  * @typedef {{
@@ -134,8 +141,8 @@ export function selectTests({changedFiles, map, now, repository}) {
             // Its readers did run, so take theirs.
             if ((entry?.tests ?? []).length === 0) {
                 for (const reader of filesReferencing(changedFile, repository)) {
-                    for (const testClass of testClassNames(map.files[reader]?.tests ?? [])) {
-                        add(testClassToFile(testClass), `executes ${reader}, which uses ${changedFile}`);
+                    for (const testClass of testClassNames(testsExecutingUse(map.files[reader.path], reader, changedFile))) {
+                        add(testClassToFile(testClass), `executes ${reader.path}, which uses ${changedFile}`);
                     }
                 }
             }
@@ -190,7 +197,7 @@ export function selectTests({changedFiles, map, now, repository}) {
  */
 export function testsExecutingChange(entry, changedFile, repository) {
     const wholeFile = {tests: entry.tests, reason: `executes ${changedFile}`};
-    if (repository.baseBlob(changedFile) !== entry.blob) {
+    if (ATTRIBUTED_PER_FILE_PATTERN.test(changedFile) || repository.baseBlob(changedFile) !== entry.blob) {
         return wholeFile;
     }
 
@@ -277,14 +284,79 @@ export function fileToClass(file) {
     return null;
 }
 
+// A provider binding an interface runs for every test without exercising the interface.
+const NOT_A_READER_PATTERN = /^app\/Providers\//;
+
 function filesReferencing(changedFile, repository) {
     if (fileToClass(changedFile) === null) {
         return [];
     }
 
     return repository.sourceFiles()
-        .filter(candidate => candidate.path !== changedFile && referencesClass(candidate, changedFile))
-        .map(candidate => candidate.path);
+        .filter(candidate => candidate.path !== changedFile
+            && !NOT_A_READER_PATTERN.test(candidate.path)
+            && referencesClass(candidate, changedFile));
+}
+
+/**
+ * The tests that executed the methods of `reader` naming the class in `changedFile`; every test that
+ * executed `reader` when it differs from the version the map was built from, or names the class
+ * outside a method (a property type, a constant, an attribute).
+ *
+ * @returns {number[]}
+ */
+export function testsExecutingUse(entry, reader, changedFile) {
+    if (entry === undefined) {
+        return [];
+    }
+    if (ATTRIBUTED_PER_FILE_PATTERN.test(reader.path) || gitBlobHash(reader.content) !== entry.blob) {
+        return entry.tests;
+    }
+
+    const names = namesOfClass(reader.content, reader.path, changedFile);
+    const tests = new Set();
+    const lines = reader.content.split('\n');
+    for (let index = 0; index < lines.length; index++) {
+        const line = lines[index];
+        if (/^\s*(use|namespace)\s/.test(line) || !names.some(name => name.test(line))) {
+            continue;
+        }
+
+        const lineNumber = index + 1;
+        const method = entry.functions.find(([start, end]) => start <= lineNumber && lineNumber <= end);
+        if (method === undefined) {
+            return entry.tests;
+        }
+        method[2].forEach(test => tests.add(test));
+    }
+
+    return [...tests];
+}
+
+/**
+ * The patterns the class in `changedFile` goes by inside `content`: its fully qualified name, its
+ * short name when imported or in the same namespace, and an import alias.
+ */
+function namesOfClass(content, contentPath, changedFile) {
+    const fqcn = fileToClass(changedFile);
+    const escapedFqcn = fqcn.replaceAll('\\', '\\\\');
+    const shortName = path.posix.basename(changedFile, '.php');
+    const names = [new RegExp(`${escapedFqcn}(?![\\w\\\\])`)];
+
+    const importMatch = content.match(new RegExp(`^use\\s+\\\\?${escapedFqcn}(?:\\s+as\\s+(\\w+))?\\s*;`, 'm'));
+    if (importMatch !== null) {
+        names.push(new RegExp(`\\b${importMatch[1] ?? shortName}\\b`));
+    } else if (path.posix.dirname(contentPath) === path.posix.dirname(changedFile)) {
+        names.push(new RegExp(`\\b${shortName}\\b`));
+    }
+
+    return names;
+}
+
+function gitBlobHash(content) {
+    const buffer = Buffer.from(content, 'utf8');
+
+    return crypto.createHash('sha1').update(`blob ${buffer.length}\0`).update(buffer).digest('hex');
 }
 
 function testsReferencing(changedFile, repository) {

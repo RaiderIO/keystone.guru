@@ -1,4 +1,5 @@
 // @vitest-environment node
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import {describe, expect, it} from 'vitest';
@@ -15,6 +16,7 @@ import {
 } from './select-php-tests.mjs';
 
 const rootDir = path.resolve(import.meta.dirname, '..', '..');
+const blobOf = content => crypto.createHash('sha1').update(`blob ${Buffer.byteLength(content)}\0`).update(content).digest('hex');
 const NOW = new Date('2026-12-03T12:00:00Z');
 const BLOB = 'b3d9bbc7f3711e882119cd6b3af051245d859d04';
 
@@ -131,6 +133,46 @@ describe('selectTests', () => {
         expect(selection.tests).toEqual([ROUTE_CONTROLLER_TEST, ROUTE_SERVICE_TEST]);
     });
 
+    it('selectTests_givenChangeInsideAMethodOfSharedTestCode_returnsEveryTestThatExecutesTheFile', () => {
+        // Arrange
+        const testCase = 'tests/Feature/Mcp/McpTestCase.php';
+        const repository = makeRepository({
+            tests: {[ROUTE_SERVICE_TEST]: '', [ROUTE_CONTROLLER_TEST]: ''},
+            source: {[testCase]: ''},
+            ranges: {[testCase]: [[12, 13]]},
+        });
+        const map = makeMap({
+            [testCase]: {tests: [ROUTE_SERVICE_TEST, ROUTE_CONTROLLER_TEST], functions: [[10, 20, [ROUTE_SERVICE_TEST]]]},
+        });
+
+        // Act
+        const selection = selectTests({changedFiles: [testCase], map, now: NOW, repository});
+
+        // Assert
+        expect(selection.tests).toEqual([ROUTE_CONTROLLER_TEST, ROUTE_SERVICE_TEST]);
+    });
+
+    it('selectTests_givenSharedTestCodeNamingAnUnexecutedClassInsideAMethod_returnsEveryTestOfThatCode', () => {
+        // Arrange
+        const model = 'app/Models/Patreon/PatreonBenefit.php';
+        const trait = 'tests/Traits/DetectsLeakedRows.php';
+        const traitContent = ['<?php', 'use App\\Models\\Patreon\\PatreonBenefit;', 'trait DetectsLeakedRows', '{', '    function a() {', '        PatreonBenefit::class;', '    }', '}'].join('\n');
+        const repository = makeRepository({
+            tests: {[ROUTE_SERVICE_TEST]: '', [ROUTE_CONTROLLER_TEST]: ''},
+            source: {[model]: '', [trait]: traitContent},
+        });
+        const map = makeMap({
+            [model]: {tests: []},
+            [trait]: {tests: [ROUTE_SERVICE_TEST, ROUTE_CONTROLLER_TEST], functions: [[5, 7, [ROUTE_SERVICE_TEST]]], blob: blobOf(traitContent)},
+        });
+
+        // Act
+        const selection = selectTests({changedFiles: [model], map, now: NOW, repository});
+
+        // Assert
+        expect(selection.tests).toEqual([ROUTE_CONTROLLER_TEST, ROUTE_SERVICE_TEST]);
+    });
+
     it('selectTests_givenChangedMethodNoTestExecutes_returnsNone', () => {
         // Arrange
         const repository = makeRepository({
@@ -196,6 +238,8 @@ describe('selectTests', () => {
         ['app/Providers/AppServiceProvider.php'],
         ['.github/workflows/php-tests.yml'],
         ['bootstrap/app.php'],
+        ['tests/TestCase.php'],
+        ['tests/Shutdown.php'],
     ])('selectTests_givenGlobalFile_%s_returnsFull', changedFile => {
         // Arrange
         const repository = makeRepository({tests: {[ROUTE_SERVICE_TEST]: ''}, source: {[ROUTE_SERVICE]: ''}});
@@ -356,6 +400,81 @@ describe('selectTests', () => {
         expect(selection.tests).toEqual([mappingTest, enemyTest]);
     });
 
+    describe('files using an unexecuted class', () => {
+        const contract = 'app/Service/RaiderIO/RaiderIOApiServiceInterface.php';
+        const consumer = 'app/Console/Commands/CombatLog/DownloadRunsCommand.php';
+        const downloadTest = 'tests/Feature/Console/DownloadRunsTest.php';
+        const otherTest = 'tests/Feature/Console/OtherTest.php';
+        const consumerContent = [
+            '<?php',
+            'namespace App\\Console\\Commands\\CombatLog;',
+            'use App\\Service\\RaiderIO\\RaiderIOApiServiceInterface as RaiderIO;',
+            'class DownloadRunsCommand',
+            '{',
+            '    public function handle(RaiderIO $api): void',
+            '    {',
+            '        $api->runs();',
+            '    }',
+            '    public function other(): void',
+            '    {',
+            '    }',
+            '}',
+        ].join('\n');
+
+        function arrange(content, functions) {
+            const repository = makeRepository({
+                tests: {[downloadTest]: '', [otherTest]: '', [ROUTE_SERVICE_TEST]: ''},
+                source: {
+                    [contract]: '',
+                    [consumer]: content,
+                    'app/Providers/RaiderIOServiceProvider.php': 'use App\\Service\\RaiderIO\\RaiderIOApiServiceInterface;',
+                },
+            });
+            const map = makeMap({
+                [contract]: {tests: []},
+                [consumer]: {tests: [downloadTest, otherTest], functions, blob: blobOf(consumerContent)},
+                'app/Providers/RaiderIOServiceProvider.php': {tests: [ROUTE_SERVICE_TEST, downloadTest, otherTest]},
+            });
+
+            return {repository, map};
+        }
+
+        it('selectTests_givenUnchangedUserNamingItInsideAMethod_returnsOnlyThatMethodsTests', () => {
+            // Arrange
+            const {repository, map} = arrange(consumerContent, [[6, 9, [downloadTest]], [10, 12, [otherTest]]]);
+
+            // Act
+            const selection = selectTests({changedFiles: [contract], map, now: NOW, repository});
+
+            // Assert
+            expect(selection.mode).toBe(MODE_SELECTED);
+            expect(selection.tests).toEqual([downloadTest]);
+        });
+
+        it('selectTests_givenUserNamingItOutsideAMethod_returnsEveryTestOfTheUser', () => {
+            // Arrange
+            const {repository, map} = arrange(consumerContent, [[7, 9, [downloadTest]], [10, 12, [otherTest]]]);
+
+            // Act
+            const selection = selectTests({changedFiles: [contract], map, now: NOW, repository});
+
+            // Assert
+            expect(selection.tests).toEqual([downloadTest, otherTest]);
+        });
+
+        it('selectTests_givenUserChangedSinceTheMap_returnsEveryTestOfTheUser', () => {
+            // Arrange
+            const {repository, map} = arrange(consumerContent, [[6, 9, [downloadTest]], [10, 12, [otherTest]]]);
+            repository.sourceFiles = () => [{path: consumer, content: `${consumerContent}\n`}];
+
+            // Act
+            const selection = selectTests({changedFiles: [contract], map, now: NOW, repository});
+
+            // Assert
+            expect(selection.tests).toEqual([downloadTest, otherTest]);
+        });
+    });
+
     it('selectTests_givenNewAppFile_returnsTestsOfFilesUsingIt', () => {
         // Arrange
         const newService = 'app/Service/DungeonRoute/NewHelper.php';
@@ -416,7 +535,7 @@ describe('selectTests', () => {
 
         // Act
         const selection = selectTests({
-            changedFiles: ['readme.md', 'resources/assets/js/custom/mapcontext.js', 'package-lock.json', '.ai/mcp/mcp.json'],
+            changedFiles: ['readme.md', 'resources/assets/js/custom/mapcontext.js', 'package-lock.json', '.ai/mcp/mcp.json', '.junie/mcp/mcp.json', '.mcp.json'],
             map: makeMap({}),
             now: NOW,
             repository,
