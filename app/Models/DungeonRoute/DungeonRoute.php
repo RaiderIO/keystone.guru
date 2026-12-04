@@ -73,52 +73,53 @@ use Illuminate\Support\Str;
 use Override;
 
 /**
- * @property int                       $id
- * @property string                    $public_key
- * @property int                       $author_id
- * @property int                       $dungeon_id
- * @property int|null                  $mapping_version_id
- * @property int|null                  $season_id
- * @property int                       $faction_id
- * @property int|null                  $team_id
- * @property int                       $published_state_id
- * @property int|null                  $dungeon_start_id
- * @property string|null               $clone_of
- * @property int|null                  $upgrade_of_dungeon_route_id
- * @property DungeonRouteAiSource|null $ai_source                       The kind of AI that created the route through the MCP server; set once, never removed, inherited by clones
- * @property string|null               $ai_client_name                  The name the creating OAuth client registered itself with
- * @property bool                      $ai_managed                      Whether an AI client created this very route through the MCP server and may still delete it; false on clones and upgrade drafts, and cleared once a user changes the route on the website
- * @property string                    $title
- * @property string                    $description
- * @property int|null                  $level_min
- * @property int|null                  $level_max
- * @property string                    $difficulty
- * @property int                       $seasonal_index
- * @property int                       $enemy_forces
- * @property bool                      $teeming
- * @property bool                      $demo
- * @property array<string, mixed>      $setup                           Attribute
- * @property bool                      $is_upgrade_draft                Attribute
- * @property bool                      $has_upgrade_draft               Attribute
- * @property bool                      $has_thumbnail                   Attribute
- * @property int                       $has_enemy_forces                Computed column added by CoverageService::selectRaw()
- * @property int                       $mapping_version_game_version_id Computed column added by AjaxDungeonRouteController::get()'s selectRaw()
- * @property string                    $pull_gradient
- * @property bool                      $pull_gradient_apply_always
- * @property int                       $dungeon_difficulty
- * @property int                       $views
- * @property int                       $views_embed
- * @property int                       $popularity
- * @property float                     $rating
- * @property int                       $rating_count
- * @property Carbon                    $thumbnail_refresh_queued_at
- * @property Carbon                    $thumbnail_updated_at
- * @property Carbon|null               $last_accessed_at
- * @property Carbon|null               $last_hero_at
- * @property Carbon                    $updated_at
- * @property Carbon                    $created_at
- * @property Carbon                    $published_at
- * @property Carbon|null               $expires_at
+ * @property int                         $id
+ * @property string                      $public_key
+ * @property int                         $author_id
+ * @property int                         $dungeon_id
+ * @property int|null                    $mapping_version_id
+ * @property int|null                    $season_id
+ * @property int                         $faction_id
+ * @property int|null                    $team_id
+ * @property int                         $published_state_id
+ * @property int|null                    $dungeon_start_id
+ * @property string|null                 $clone_of
+ * @property int|null                    $upgrade_of_dungeon_route_id
+ * @property string|null                 $ai_client_name                  The name the creating OAuth client registered itself with
+ * @property DungeonRouteAiProvider|null $ai_provider                     The provider of the model that created the route through the MCP server; set once, never removed, inherited by clones
+ * @property string|null                 $ai_model                        The model id the creating agent reported
+ * @property bool                        $ai_managed                      Whether an AI client created this very route through the MCP server and may still delete it; false on clones and upgrade drafts, and cleared once a user changes the route on the website
+ * @property string                      $title
+ * @property string                      $description
+ * @property int|null                    $level_min
+ * @property int|null                    $level_max
+ * @property string                      $difficulty
+ * @property int                         $seasonal_index
+ * @property int                         $enemy_forces
+ * @property bool                        $teeming
+ * @property bool                        $demo
+ * @property array<string, mixed>        $setup                           Attribute
+ * @property bool                        $is_upgrade_draft                Attribute
+ * @property bool                        $has_upgrade_draft               Attribute
+ * @property bool                        $has_thumbnail                   Attribute
+ * @property int                         $has_enemy_forces                Computed column added by CoverageService::selectRaw()
+ * @property int                         $mapping_version_game_version_id Computed column added by AjaxDungeonRouteController::get()'s selectRaw()
+ * @property string                      $pull_gradient
+ * @property bool                        $pull_gradient_apply_always
+ * @property int                         $dungeon_difficulty
+ * @property int                         $views
+ * @property int                         $views_embed
+ * @property int                         $popularity
+ * @property float                       $rating
+ * @property int                         $rating_count
+ * @property Carbon                      $thumbnail_refresh_queued_at
+ * @property Carbon                      $thumbnail_updated_at
+ * @property Carbon|null                 $last_accessed_at
+ * @property Carbon|null                 $last_hero_at
+ * @property Carbon                      $updated_at
+ * @property Carbon                      $created_at
+ * @property Carbon                      $published_at
+ * @property Carbon|null                 $expires_at
  *
  * @property MappingVersion|null               $mappingVersion
  * @property Dungeon                           $dungeon
@@ -183,6 +184,8 @@ class DungeonRoute extends Model implements TracksPageViewInterface
 
     public const int TITLE_MAX_LENGTH = 80;
 
+    public const int AI_MODEL_MAX_LENGTH = 100;
+
     /**
      * The accessors to append to the model's array form.
      *
@@ -243,8 +246,9 @@ class DungeonRoute extends Model implements TracksPageViewInterface
         'public_key',
         'clone_of',
         'upgrade_of_dungeon_route_id',
-        'ai_source',
         'ai_client_name',
+        'ai_provider',
+        'ai_model',
         'author_id',
         'dungeon_id',
         'mapping_version_id',
@@ -277,7 +281,7 @@ class DungeonRoute extends Model implements TracksPageViewInterface
     protected function casts(): array
     {
         return [
-            'ai_source'                   => DungeonRouteAiSource::class,
+            'ai_provider'                 => DungeonRouteAiProvider::class,
             'ai_managed'                  => 'boolean',
             'thumbnail_refresh_queued_at' => 'datetime',
             'thumbnail_updated_at'        => 'datetime',
@@ -1089,6 +1093,14 @@ class DungeonRoute extends Model implements TracksPageViewInterface
     }
 
     /**
+     * @return bool True if an AI agent created this route (or the route it was cloned from) through the MCP server.
+     */
+    public function isAgentCreated(): bool
+    {
+        return $this->ai_provider !== null;
+    }
+
+    /**
      * Clone relations of this dungeon route into another dungeon route.
      *
      * @param DungeonRoute $dungeonRoute The RECEIVER of the target $relations
@@ -1707,9 +1719,10 @@ class DungeonRoute extends Model implements TracksPageViewInterface
             }
 
             // Once a route is marked as AI-created it stays marked, whatever a later save sends
-            if ($dungeonRoute->exists && $dungeonRoute->getRawOriginal('ai_source') !== null) {
-                $dungeonRoute->ai_source      = DungeonRouteAiSource::from($dungeonRoute->getRawOriginal('ai_source'));
+            if ($dungeonRoute->exists && $dungeonRoute->getRawOriginal('ai_provider') !== null) {
                 $dungeonRoute->ai_client_name = $dungeonRoute->getRawOriginal('ai_client_name');
+                $dungeonRoute->ai_provider    = DungeonRouteAiProvider::tryFrom($dungeonRoute->getRawOriginal('ai_provider') ?? '');
+                $dungeonRoute->ai_model       = $dungeonRoute->getRawOriginal('ai_model');
             }
         });
 

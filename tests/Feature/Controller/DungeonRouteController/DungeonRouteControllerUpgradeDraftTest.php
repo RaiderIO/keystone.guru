@@ -3,7 +3,7 @@
 namespace Tests\Feature\Controller\DungeonRouteController;
 
 use App\Models\DungeonRoute\DungeonRoute;
-use App\Models\DungeonRoute\DungeonRouteAiSource;
+use App\Models\DungeonRoute\DungeonRouteAiProvider;
 use App\Models\Enemy;
 use App\Models\KillZone\KillZone;
 use App\Models\KillZone\KillZoneEnemy;
@@ -271,8 +271,8 @@ class DungeonRouteControllerUpgradeDraftTest extends PublicTestCase
             $owner = $this->createUser();
             $route = $this->createOutdatedRoute($owner);
             DungeonRoute::query()->whereKey($route->id)->update([
-                'ai_source'  => DungeonRouteAiSource::Claude->value,
-                'ai_managed' => true,
+                'ai_provider' => DungeonRouteAiProvider::Anthropic->value,
+                'ai_managed'  => true,
             ]);
             $this->actingAs($owner)->post(route('dungeonroute.upgrade', [
                 'dungeon'      => $route->dungeon,
@@ -294,7 +294,7 @@ class DungeonRouteControllerUpgradeDraftTest extends PublicTestCase
             $this->assertNull(DungeonRoute::find($draft->id), 'Apply deletes the draft');
             $original = DungeonRoute::findOrFail($route->id);
             $this->assertFalse($original->isManagedByAi());
-            $this->assertSame(DungeonRouteAiSource::Claude, $original->ai_source);
+            $this->assertSame(DungeonRouteAiProvider::Anthropic, $original->ai_provider);
         } finally {
             $this->tearDownCleanup();
         }
@@ -310,8 +310,8 @@ class DungeonRouteControllerUpgradeDraftTest extends PublicTestCase
             $owner = $this->createUser();
             $route = $this->createOutdatedRoute($owner);
             DungeonRoute::query()->whereKey($route->id)->update([
-                'ai_source'  => DungeonRouteAiSource::Claude->value,
-                'ai_managed' => true,
+                'ai_provider' => DungeonRouteAiProvider::Anthropic->value,
+                'ai_managed'  => true,
             ]);
             $this->actingAs($owner)->post(route('dungeonroute.upgrade', [
                 'dungeon'      => $route->dungeon,

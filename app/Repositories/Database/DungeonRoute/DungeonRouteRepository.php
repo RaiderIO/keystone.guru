@@ -6,7 +6,7 @@ use App\Models\Affix;
 use App\Models\CombatLog\ChallengeModeRun;
 use App\Models\Dungeon;
 use App\Models\DungeonRoute\DungeonRoute;
-use App\Models\DungeonRoute\DungeonRouteAiSource;
+use App\Models\DungeonRoute\DungeonRouteAiProvider;
 use App\Models\DungeonRoute\DungeonRouteThumbnailVariant;
 use App\Models\Npc\NpcClassification;
 use App\Models\PublishedState;
@@ -744,16 +744,18 @@ class DungeonRouteRepository extends DatabaseRepository implements DungeonRouteR
         DungeonRoute::query()->whereKey($dungeonRoute->id)->lockForUpdate()->first();
     }
 
-    public function updatePublishedStateAndAiSource(
-        DungeonRoute         $dungeonRoute,
-        int                  $publishedStateId,
-        DungeonRouteAiSource $aiSource,
-        ?string              $aiClientName,
+    public function updatePublishedStateAndAiProvider(
+        DungeonRoute           $dungeonRoute,
+        int                    $publishedStateId,
+        DungeonRouteAiProvider $aiProvider,
+        ?string                $aiModel,
+        ?string                $aiClientName,
     ): void {
         DungeonRoute::query()->whereKey($dungeonRoute->id)->update([
             'published_state_id' => $publishedStateId,
-            'ai_source'          => $aiSource->value,
             'ai_client_name'     => $aiClientName,
+            'ai_provider'        => $aiProvider->value,
+            'ai_model'           => $aiModel,
             'ai_managed'         => true,
         ]);
     }

@@ -8,7 +8,7 @@ use App\Mcp\Support\DungeonRouteFormatter;
 use App\Mcp\Tools\McpTool;
 use App\Models\DungeonDifficulty;
 use App\Models\DungeonRoute\DungeonRoute;
-use App\Models\DungeonRoute\DungeonRouteAiSource;
+use App\Models\DungeonRoute\DungeonRouteAiProvider;
 use App\Models\Faction;
 use App\Models\PublishedState;
 use App\Models\User;
@@ -56,6 +56,7 @@ class CreateRouteTool extends McpTool
                 'The speedrun difficulty (raid size), for dungeons that have one: %s. list_dungeons lists the difficulties of each dungeon.',
                 implode(', ', array_map(static fn(DungeonDifficulty $difficulty) => sprintf('%d = %s', $difficulty->value, $difficulty->translatedName()), DungeonDifficulty::cases())),
             )),
+            'model' => $schema->string()->max(255)->description('The id of the model you are, as precisely as you know it (e.g. "claude-opus-5-5", "gpt-5", "gemini-2.5-pro"). Recorded on the route so its owner can see which AI planned it.'),
         ];
     }
 
@@ -76,6 +77,7 @@ class CreateRouteTool extends McpTool
             'affix_group_ids'    => ['nullable', 'array'],
             'affix_group_ids.*'  => ['integer'],
             'dungeon_difficulty' => ['nullable', 'integer'],
+            'model'              => ['nullable', 'string', 'max:255'],
         ]);
 
         if (Gate::forUser($user)->denies('create', DungeonRoute::class)) {
@@ -112,10 +114,13 @@ class CreateRouteTool extends McpTool
         }
 
         $clientName = $this->getOAuthClientName($user);
-        $this->dungeonRouteRepository->updatePublishedStateAndAiSource(
+        $model      = trim($validated['model'] ?? '');
+        $model      = $model === '' ? null : mb_substr($model, 0, DungeonRoute::AI_MODEL_MAX_LENGTH);
+        $this->dungeonRouteRepository->updatePublishedStateAndAiProvider(
             $dungeonRoute,
             PublishedState::ALL[PublishedState::UNPUBLISHED],
-            DungeonRouteAiSource::fromClientName($clientName),
+            DungeonRouteAiProvider::resolve($model, $clientName),
+            $model,
             $clientName === null ? null : mb_substr($clientName, 0, 255),
         );
 

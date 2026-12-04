@@ -3,7 +3,6 @@
 namespace Tests\Feature\Database\Migrations;
 
 use App\Models\DungeonRoute\DungeonRoute;
-use App\Models\DungeonRoute\DungeonRouteAiSource;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use PHPUnit\Framework\Attributes\Group;
@@ -18,13 +17,13 @@ final class AddAiManagedToDungeonRoutesTableTest extends PublicTestCase
     public function up_givenMcpCreatedRouteAndItsCloneAndDraft_marksOnlyTheMcpCreatedRouteAiManaged(): void
     {
         // Arrange
-        $mcpRoute = DungeonRoute::factory()->create(['ai_source' => DungeonRouteAiSource::Claude]);
+        $mcpRoute = DungeonRoute::factory()->create(['ai_source' => 'claude']);
         $clone    = DungeonRoute::factory()->create([
-            'ai_source' => DungeonRouteAiSource::Claude,
+            'ai_source' => 'claude',
             'clone_of'  => $mcpRoute->public_key,
         ]);
         $draft = DungeonRoute::factory()->create([
-            'ai_source'                   => DungeonRouteAiSource::Claude,
+            'ai_source'                   => 'claude',
             'upgrade_of_dungeon_route_id' => $mcpRoute->id,
         ]);
         $handMadeRoute = DungeonRoute::factory()->create(['ai_source' => null]);

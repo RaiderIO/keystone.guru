@@ -136,7 +136,20 @@ abstract class McpTestCase extends PublicTestCase
      */
     protected function getPacksWithEnemies(MappingVersion $mappingVersion, int $count, int $minEnemies = 1): EloquentCollection
     {
-        $enemyPacks = $mappingVersion->enemyPacks()
+        $enemyPacks = $this->queryPacksWithEnemies($mappingVersion, $count, $minEnemies);
+        $this->assertCount($count, $enemyPacks, 'The picked dungeon lacks packs with enemies');
+
+        return $enemyPacks;
+    }
+
+    /**
+     * The packs getPacksWithEnemies() returns, without asserting there are enough - for a findPackDungeon() resolver.
+     *
+     * @return EloquentCollection<int, EnemyPack>
+     */
+    protected function queryPacksWithEnemies(MappingVersion $mappingVersion, int $count, int $minEnemies = 1): EloquentCollection
+    {
+        return $mappingVersion->enemyPacks()
             ->whereHas('enemies', null, '>=', $minEnemies)
             ->whereDoesntHave('enemies', static fn(Builder $builder) => $builder->whereNot(self::alwaysPullable(...)))
             ->whereDoesntHave('enemies', static fn(Builder $builder) => $builder->whereColumn('enemies.floor_id', '<>', 'enemy_packs.floor_id'))
@@ -144,9 +157,6 @@ abstract class McpTestCase extends PublicTestCase
             ->orderBy('id')
             ->limit($count)
             ->get();
-        $this->assertCount($count, $enemyPacks, 'The picked dungeon lacks packs with enemies');
-
-        return $enemyPacks;
     }
 
     protected function createDungeonRoute(User $author, Dungeon $dungeon, MappingVersion $mappingVersion): DungeonRoute

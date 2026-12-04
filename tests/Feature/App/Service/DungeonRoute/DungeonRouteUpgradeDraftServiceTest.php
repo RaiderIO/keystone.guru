@@ -5,7 +5,7 @@ namespace Tests\Feature\App\Service\DungeonRoute;
 use App\Events\LiveSession\RouteReplacedEvent;
 use App\Models\Dungeon;
 use App\Models\DungeonRoute\DungeonRoute;
-use App\Models\DungeonRoute\DungeonRouteAiSource;
+use App\Models\DungeonRoute\DungeonRouteAiProvider;
 use App\Models\DungeonRoute\DungeonRouteFavorite;
 use App\Models\DungeonRoute\DungeonRoutePlayerSpecialization;
 use App\Models\DungeonRoute\DungeonRouteRating;
@@ -278,18 +278,23 @@ class DungeonRouteUpgradeDraftServiceTest extends DungeonRouteSaveServiceTestCas
     }
 
     #[Test]
-    public function findOrCreateDraft_givenAiCreatedRoute_keepsTheAiSourceOnDraft(): void
+    public function findOrCreateDraft_givenAiCreatedRoute_keepsTheAiProviderOnDraft(): void
     {
         try {
             // Arrange
-            [$original] = $this->createOutdatedRoute(['ai_source' => DungeonRouteAiSource::Claude, 'ai_client_name' => 'claude.ai']);
+            [$original] = $this->createOutdatedRoute([
+                'ai_client_name' => 'claude.ai',
+                'ai_provider'    => DungeonRouteAiProvider::Anthropic,
+                'ai_model'       => 'claude-opus-5-5',
+            ]);
 
             // Act
             $draft = $this->buildUpgradeDraftService()->findOrCreateDraft($original);
 
             // Assert
-            $this->assertSame(DungeonRouteAiSource::Claude, $draft->fresh()->ai_source);
             $this->assertSame('claude.ai', $draft->fresh()->ai_client_name);
+            $this->assertSame(DungeonRouteAiProvider::Anthropic, $draft->fresh()->ai_provider);
+            $this->assertSame('claude-opus-5-5', $draft->fresh()->ai_model);
         } finally {
             $this->tearDownCleanup();
         }
@@ -300,7 +305,7 @@ class DungeonRouteUpgradeDraftServiceTest extends DungeonRouteSaveServiceTestCas
     {
         try {
             // Arrange
-            [$original] = $this->createOutdatedRoute(['ai_source' => DungeonRouteAiSource::Claude, 'ai_managed' => true]);
+            [$original] = $this->createOutdatedRoute(['ai_provider' => DungeonRouteAiProvider::Anthropic, 'ai_managed' => true]);
 
             // Act
             $draft = $this->buildUpgradeDraftService()->findOrCreateDraft($original);

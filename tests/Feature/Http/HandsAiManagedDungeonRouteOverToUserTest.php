@@ -3,7 +3,7 @@
 namespace Tests\Feature\Http;
 
 use App\Models\DungeonRoute\DungeonRoute;
-use App\Models\DungeonRoute\DungeonRouteAiSource;
+use App\Models\DungeonRoute\DungeonRouteAiProvider;
 use App\Models\DungeonRoute\DungeonRouteChange;
 use App\Models\DungeonRoute\DungeonRouteFavorite;
 use App\Models\KillZone\KillZone;
@@ -95,7 +95,7 @@ final class HandsAiManagedDungeonRouteOverToUserTest extends PublicTestCase
         $dungeonRoute->refresh();
         $this->assertSame('Renamed by its user', $dungeonRoute->title);
         $this->assertFalse($dungeonRoute->isManagedByAi());
-        $this->assertSame(DungeonRouteAiSource::Claude, $dungeonRoute->ai_source);
+        $this->assertSame(DungeonRouteAiProvider::Anthropic, $dungeonRoute->ai_provider);
         $this->assertSame(self::AI_CLIENT_NAME, $dungeonRoute->ai_client_name);
     }
 
@@ -242,7 +242,7 @@ final class HandsAiManagedDungeonRouteOverToUserTest extends PublicTestCase
         $this->createdDungeonRoutes[] = $dungeonRoute;
 
         DungeonRoute::query()->whereKey($dungeonRoute->id)->update([
-            'ai_source'      => DungeonRouteAiSource::Claude->value,
+            'ai_provider'    => DungeonRouteAiProvider::Anthropic->value,
             'ai_client_name' => self::AI_CLIENT_NAME,
             'ai_managed'     => true,
         ]);
