@@ -268,7 +268,12 @@ class AjaxDungeonRouteController extends Controller
             // Handles any searching/filtering based on dungeon
             new DungeonColumnHandler($dtHandler),
             // Handles any searching/filtering based on DR Affixes
-            new DungeonRouteAffixesColumnHandler($dtHandler, $seasonService, $seasonAffixGroupService),
+            new DungeonRouteAffixesColumnHandler(
+                $dtHandler,
+                $seasonService,
+                $seasonAffixGroupService,
+                GameServerRegion::getUserOrDefaultRegion($request->user()),
+            ),
             // Sort by the amount of attributes
             new DungeonRouteAttributesColumnHandler($dtHandler),
             // Allow sorting by author name
@@ -377,7 +382,7 @@ class AjaxDungeonRouteController extends Controller
         if ($request->has('expansion')) {
             $expansion = Expansion::where('key', $request->get('expansion'))->first();
         } else {
-            $expansion = $expansionService->getCurrentExpansion(GameServerRegion::getUserOrDefaultRegion());
+            $expansion = $expansionService->getCurrentExpansion(GameServerRegion::getUserOrDefaultRegion($request->user()));
         }
 
         // Apply an offset and a limit by default for all subsequent queries
@@ -396,7 +401,7 @@ class AjaxDungeonRouteController extends Controller
             $discoverService = $discoverService->withExpansion($expansion);
         }
 
-        $region = GameServerRegion::getUserOrDefaultRegion();
+        $region = GameServerRegion::getUserOrDefaultRegion($request->user());
 
         $currentAffixGroup = $expansion !== null ? $expansionService->getCurrentAffixGroup($expansion, $region) : null;
 
@@ -662,6 +667,7 @@ class AjaxDungeonRouteController extends Controller
      * @throws Throwable
      */
     public function continueInNewerSeason(
+        Request                                        $request,
         DungeonRouteSeasonContinuationServiceInterface $seasonContinuationService,
         DungeonRoute                                   $dungeonRoute,
     ): Response {
@@ -670,7 +676,10 @@ class AjaxDungeonRouteController extends Controller
         abort_unless(Gate::allows('create', DungeonRoute::class), Http::FORBIDDEN, __('controller.dungeonroute.continue_in_newer_season.limit_reached'));
 
         try {
-            $continuation = $seasonContinuationService->continueInNewerSeason($dungeonRoute);
+            $continuation = $seasonContinuationService->continueInNewerSeason(
+                $dungeonRoute,
+                GameServerRegion::getUserOrDefaultRegion($request->user()),
+            );
         } catch (SeasonContinuationException) {
             abort(422, __('controller.dungeonroute.continue_in_newer_season.no_newer_season'));
         }
@@ -691,7 +700,7 @@ class AjaxDungeonRouteController extends Controller
     ): Response {
         Gate::authorize('migrate', $dungeonRoute);
 
-        $dungeonRoute->migrateToSeasonalType($expansionService, $seasonalType);
+        $dungeonRoute->migrateToSeasonalType($expansionService, GameServerRegion::getUserOrDefaultRegion($request->user()), $seasonalType);
 
         return response('', Http::NO_CONTENT);
     }

@@ -61,6 +61,7 @@ class DungeonHeatmapController extends Controller
         $user = Auth::user();
 
         $userOrDefaultGameVersion = $gameVersionService->getGameVersion($user);
+        $userOrDefaultRegion      = GameServerRegion::getUserOrDefaultRegion($user);
         if ($gameVersion->id !== $userOrDefaultGameVersion->id) {
             return redirect()->route('dungeon.heatmap.gameversion', [
                 'gameVersion' => $userOrDefaultGameVersion,
@@ -70,7 +71,7 @@ class DungeonHeatmapController extends Controller
         $contextDungeon = $dungeonService->getDungeonContextForGameVersion(
             $gameVersion,
             $user,
-            static fn(Dungeon $dungeon): bool => $dungeon->heatmap_enabled && $seasonService->getActiveSeasonForDungeon($dungeon) !== null,
+            static fn(Dungeon $dungeon): bool => $dungeon->heatmap_enabled && $seasonService->getActiveSeasonForDungeon($dungeon, $userOrDefaultRegion) !== null,
         );
         if ($contextDungeon === null) {
             return redirect()->route('dungeon.heatmap.gameversion.select', [
@@ -93,7 +94,7 @@ class DungeonHeatmapController extends Controller
     ): RedirectResponse {
         $currentMappingVersion = $dungeon->getCurrentMappingVersionForGameVersion($gameVersion);
 
-        $redirect = $this->guardAgainstInvalidAccess($gameVersion, $dungeon, $currentMappingVersion, $seasonService->getActiveSeasonForDungeon($dungeon));
+        $redirect = $this->guardAgainstInvalidAccess($gameVersion, $dungeon, $currentMappingVersion, $seasonService->getActiveSeasonForDungeon($dungeon, GameServerRegion::getUserOrDefaultRegion($request->user())));
         if ($redirect instanceof RedirectResponse) {
             return $redirect;
         }
@@ -133,7 +134,7 @@ class DungeonHeatmapController extends Controller
 
         $seasonString     = $request->get('season');
         $mostRecentSeason = $seasonService->getSeasonFromShortString($seasonString) ??
-            $seasonService->getActiveSeasonForDungeon($dungeon);
+            $seasonService->getActiveSeasonForDungeon($dungeon, GameServerRegion::getUserOrDefaultRegion($request->user()));
 
         $redirect = $this->guardAgainstInvalidAccess($gameVersion, $dungeon, $currentMappingVersion, $mostRecentSeason);
         if ($redirect instanceof RedirectResponse) {
@@ -164,12 +165,12 @@ class DungeonHeatmapController extends Controller
                 'dungeon'                 => $dungeon,
                 'floor'                   => $floor,
                 'title'                   => __($dungeon->name),
-                'mapContext'              => $mapContextService->createMapContextDungeonExplore($dungeon, $currentMappingVersion, User::getCurrentUserMapFacadeStyle()),
+                'mapContext'              => $mapContextService->createMapContextDungeonExplore($dungeon, $currentMappingVersion, User::getCurrentUserMapFacadeStyle(), GameServerRegion::getUserOrDefaultRegion($request->user())),
                 'seasonWeeklyAffixGroups' => $dungeon->hasMappingVersionWithSeasons() && $mostRecentSeason !== null ?
-                    $seasonAffixGroupService->getWeeklyAffixGroupsSinceStart($mostRecentSeason, GameServerRegion::getUserOrDefaultRegion()) :
+                    $seasonAffixGroupService->getWeeklyAffixGroupsSinceStart($mostRecentSeason, GameServerRegion::getUserOrDefaultRegion($request->user())) :
                     collect(),
-                'continentWeeks'      => $this->getContinentWeeks($seasonService, $dungeon),
-                'gameVersionDungeons' => $dungeonService->getDungeonsForGameVersion($gameVersion)->filter(fn(Dungeon $dungeon) => $dungeon->heatmap_enabled),
+                'continentWeeks'      => $this->getContinentWeeks($seasonService, $dungeon, $request->user()),
+                'gameVersionDungeons' => $dungeonService->getDungeonsForGameVersion($gameVersion, GameServerRegion::getUserOrDefaultRegion($request->user()))->filter(fn(Dungeon $dungeon) => $dungeon->heatmap_enabled),
             ]));
         }
     }
@@ -203,7 +204,7 @@ class DungeonHeatmapController extends Controller
             config('language.short_to_long')[$locale] ?? $locale,
         );
 
-        $unsupported = $this->guardAgainstInvalidAccess($gameVersion, $dungeon, $currentMappingVersion, $seasonService->getActiveSeasonForDungeon($dungeon), embed: true);
+        $unsupported = $this->guardAgainstInvalidAccess($gameVersion, $dungeon, $currentMappingVersion, $seasonService->getActiveSeasonForDungeon($dungeon, GameServerRegion::getUserOrDefaultRegion($request->user())), embed: true);
         if ($unsupported !== null) {
             return $unsupported;
         }
@@ -248,7 +249,7 @@ class DungeonHeatmapController extends Controller
             $validated['defaultZoom'],
         );
 
-        $mostRecentSeason = $seasonService->getActiveSeasonForDungeon($dungeon);
+        $mostRecentSeason = $seasonService->getActiveSeasonForDungeon($dungeon, GameServerRegion::getUserOrDefaultRegion($request->user()));
 
         $heatmapActive = $dungeon->heatmap_enabled || isset($validated['token']);
 
@@ -261,12 +262,12 @@ class DungeonHeatmapController extends Controller
             'floor'                   => $floor,
             'title'                   => __($dungeon->name),
             'mapFacadeStyle'          => $mapFacadeStyle,
-            'mapContext'              => $mapContextService->createMapContextDungeonExplore($dungeon, $currentMappingVersion, $mapFacadeStyle),
+            'mapContext'              => $mapContextService->createMapContextDungeonExplore($dungeon, $currentMappingVersion, $mapFacadeStyle, GameServerRegion::getUserOrDefaultRegion($request->user())),
             'showHeatmapSearch'       => $heatmapActive,
             'seasonWeeklyAffixGroups' => $dungeon->hasMappingVersionWithSeasons() ?
-                $seasonAffixGroupService->getWeeklyAffixGroupsSinceStart($mostRecentSeason, GameServerRegion::getUserOrDefaultRegion()) :
+                $seasonAffixGroupService->getWeeklyAffixGroupsSinceStart($mostRecentSeason, GameServerRegion::getUserOrDefaultRegion($request->user())) :
                 collect(),
-            'continentWeeks' => $this->getContinentWeeks($seasonService, $dungeon),
+            'continentWeeks' => $this->getContinentWeeks($seasonService, $dungeon, $request->user()),
             'parameters'     => $validated,
             'defaultZoom'    => $defaultZoom,
             'embedOptions'   => [
@@ -311,14 +312,14 @@ class DungeonHeatmapController extends Controller
      *
      * @return Collection<int, SeasonWeek>
      */
-    private function getContinentWeeks(SeasonServiceInterface $seasonService, Dungeon $dungeon): Collection
+    private function getContinentWeeks(SeasonServiceInterface $seasonService, Dungeon $dungeon, ?User $user): Collection
     {
         if (!$dungeon->isContinent()) {
             return collect();
         }
 
         return $seasonService->getRecentWeeks(
-            GameServerRegion::getUserOrDefaultRegion(),
+            GameServerRegion::getUserOrDefaultRegion($user),
             config('keystoneguru.heatmap.continent.week_count'),
         );
     }

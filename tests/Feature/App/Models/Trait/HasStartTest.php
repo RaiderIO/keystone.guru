@@ -4,6 +4,7 @@ namespace Tests\Feature\App\Models\Trait;
 
 use App\Models\GameServerRegion;
 use App\Models\Season;
+use App\Models\User;
 use Illuminate\Support\Carbon;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
@@ -53,5 +54,27 @@ final class HasStartTest extends PublicTestCase
         // Assert
         $this->assertSame('2026-03-03', $americasStart->toDateString());
         $this->assertSame('2026-03-04', $europeStart->toDateString());
+    }
+
+    #[Test]
+    public function start_givenNoRegionWhileAEuropeanUserIsLoggedIn_resolvesToTheDefaultRegionsResetDay(): void
+    {
+        // Arrange - 2026-03-02 is a Monday; the default region (Americas) resets on Tuesday, Europe on Wednesday
+        $season = new Season([
+            'start' => Carbon::create(2026, 3, 2, 0, 0, 0, 'UTC'),
+        ]);
+        $europeanUser = User::factory()->create(['game_server_region_id' => GameServerRegion::ALL[GameServerRegion::EUROPE]]);
+
+        try {
+            $this->actingAs($europeanUser);
+
+            // Act
+            $start = $season->start(null);
+
+            // Assert
+            $this->assertSame('2026-03-03', $start->copy()->setTimezone('UTC')->toDateString());
+        } finally {
+            $europeanUser->delete();
+        }
     }
 }

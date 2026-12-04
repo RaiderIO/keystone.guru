@@ -9,6 +9,7 @@ use App\Logic\MDT\Exception\InvalidMDTDungeonException;
 use App\Logic\MDT\Exception\InvalidMDTStringException;
 use App\Logic\MDT\Exception\MDTStringParseException;
 use App\Models\DungeonRoute\DungeonRoute;
+use App\Models\GameServerRegion;
 use App\Models\User;
 use App\Service\MDT\Models\ImportStringDetails;
 use Illuminate\Support\Collection;
@@ -26,22 +27,25 @@ interface MDTImportStringServiceInterface
      * @throws InvalidMDTDungeonException
      * @throws InvalidMDTStringException
      * @throws MDTStringParseException
+     * @param  GameServerRegion|null               $region   The region whose current affix group counts; null for the default region.
      * @throws CliWeakaurasParserNotFoundException
      */
-    public function getDetails(Collection $warnings, Collection $errors): ImportStringDetails;
+    public function getDetails(Collection $warnings, Collection $errors, ?GameServerRegion $region = null): ImportStringDetails;
 
     /**
      * @param Collection<int, ImportWarning> $warnings
      * @param Collection<int, ImportError>   $errors
+     * @param GameServerRegion|null          $region   The region whose current affix group counts; null for the default region.
      */
     public function getDungeonRoute(
-        Collection $warnings,
-        Collection $errors,
-        bool       $sandbox = false,
-        bool       $save = false,
-        bool       $assignNotesToPulls = true,
-        bool       $importAsThisWeek = false,
-        ?User      $user = null,
+        Collection        $warnings,
+        Collection        $errors,
+        bool              $sandbox = false,
+        bool              $save = false,
+        bool              $assignNotesToPulls = true,
+        bool              $importAsThisWeek = false,
+        ?User             $user = null,
+        ?GameServerRegion $region = null,
     ): DungeonRoute;
 
     public function setEncodedString(string $encodedString): self;

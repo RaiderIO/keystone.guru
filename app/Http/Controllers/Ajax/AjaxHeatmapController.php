@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Ajax;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Heatmap\AjaxGetDataFormRequest;
+use App\Models\GameServerRegion;
 use App\Service\CombatLogEvent\Exceptions\MappingVersionMissingTimerException;
 use App\Service\RaiderIO\Dtos\HeatmapDataFilter;
 use App\Service\RaiderIO\Exceptions\InvalidApiResponseException;
@@ -33,7 +34,8 @@ class AjaxHeatmapController extends Controller
         try {
             return response()->json(
                 $raiderIOApiService->getHeatmapData(
-                    HeatmapDataFilter::fromArray($request->validated()),
+                    HeatmapDataFilter::fromArray($request->validated())
+                        ->setPeriodRegion(GameServerRegion::getUserOrDefaultRegion($request->user())),
                     $request->user(),
                 )->toArray(),
                 StatusCode::OK,

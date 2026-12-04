@@ -4,6 +4,7 @@ namespace App\Service\DungeonRoute;
 
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\DungeonRoute\DungeonRouteAffixGroup;
+use App\Models\GameServerRegion;
 use App\Models\Season;
 use App\Models\User;
 use App\Repositories\Interfaces\DungeonRoute\DungeonRouteRepositoryInterface;
@@ -80,7 +81,7 @@ readonly class DungeonRouteSeasonContinuationService implements DungeonRouteSeas
     }
 
     #[Override]
-    public function continueInNewerSeason(DungeonRoute $source): DungeonRoute
+    public function continueInNewerSeason(DungeonRoute $source, ?GameServerRegion $region = null): DungeonRoute
     {
         $this->log->continueInNewerSeasonStart($source->id);
 
@@ -102,7 +103,7 @@ readonly class DungeonRouteSeasonContinuationService implements DungeonRouteSeas
             $continuation = $this->dungeonRouteSaveService->cloneRoute($source);
 
             try {
-                DB::transaction(function () use ($source, $continuation, $season): void {
+                DB::transaction(function () use ($source, $continuation, $season, $region): void {
                     $this->dungeonRouteRepository->update($continuation, [
                         'season_id' => $season->id,
                         'title'     => $source->title,
@@ -114,7 +115,7 @@ readonly class DungeonRouteSeasonContinuationService implements DungeonRouteSeas
                         ->delete();
 
                     if ($season->affixGroups()->exists()) {
-                        $continuation->ensureAffixGroup($season);
+                        $continuation->ensureAffixGroup($season, $region);
                     }
 
                     /** @var User|null $user */

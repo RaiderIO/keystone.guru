@@ -85,11 +85,13 @@ class HeatmapDataFilter implements Arrayable
     private Collection $includePlayerDeathClassIds;
     /** @var Collection<int, CharacterClassSpecialization> */
     private Collection $includePlayerDeathSpecIds;
-    private ?int $minPeriod          = null;
-    private ?int $maxPeriod          = null;
-    private ?float $timerFractionMin = null;
-    private ?float $timerFractionMax = null;
-    private ?int $minSamplesRequired = null;
+    private ?int $minPeriod = null;
+    private ?int $maxPeriod = null;
+    /** The region whose leaderboard periods minPeriod/maxPeriod are counted in; null for the default region */
+    private ?GameServerRegion $periodRegion = null;
+    private ?float $timerFractionMin        = null;
+    private ?float $timerFractionMax        = null;
+    private ?int $minSamplesRequired        = null;
 
     // Passthroughs
     private ?string $excludeAffixIds            = null;
@@ -368,6 +370,18 @@ class HeatmapDataFilter implements Arrayable
     public function setMaxPeriod(?int $maxPeriod): void
     {
         $this->maxPeriod = $maxPeriod;
+    }
+
+    public function getPeriodRegion(): ?GameServerRegion
+    {
+        return $this->periodRegion;
+    }
+
+    public function setPeriodRegion(?GameServerRegion $periodRegion): HeatmapDataFilter
+    {
+        $this->periodRegion = $periodRegion;
+
+        return $this;
     }
 
     public function getTimerFractionMin(): ?float

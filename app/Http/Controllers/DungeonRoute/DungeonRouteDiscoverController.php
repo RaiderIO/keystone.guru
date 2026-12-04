@@ -5,6 +5,7 @@ namespace App\Http\Controllers\DungeonRoute;
 use App\Http\Controllers\Controller;
 use App\Models\Dungeon;
 use App\Models\Expansion;
+use App\Models\GameServerRegion;
 use App\Models\GameVersion\GameVersion;
 use App\Models\Season;
 use App\Models\Team;
@@ -46,7 +47,10 @@ class DungeonRouteDiscoverController extends Controller
         if ($gameVersion->has_seasons) {
             return redirect()->route('dungeonroutes.season', [
                 'gameVersion' => $gameVersion,
-                'season'      => $seasonService->getCurrentSeason($gameVersion->expansion)->index,
+                'season'      => $seasonService->getCurrentSeason(
+                    $gameVersion->expansion,
+                    GameServerRegion::getUserOrDefaultRegion(Auth::user()),
+                )->index,
             ]);
         } else {
             return redirect()->route('dungeonroutes.gameVersion', [
@@ -252,7 +256,8 @@ class DungeonRouteDiscoverController extends Controller
             ->withGameVersion($gameVersion)
             ->excludeTeam(Team::getRaiderIOTeam());
 
-        $currentSeason = $seasonService->getCurrentSeason();
+        $userOrDefaultRegion = GameServerRegion::getUserOrDefaultRegion(Auth::user());
+        $currentSeason       = $seasonService->getCurrentSeason(null, $userOrDefaultRegion);
 
         // The popular ordering is season-scoped when the dungeon belongs to the current season.
         if ($currentSeason->hasDungeon($dungeon)) {
@@ -260,7 +265,7 @@ class DungeonRouteDiscoverController extends Controller
         }
 
         // Weekly routes keep their WeeklyRoute DTOs so the overview can read the archetype (WeeklyRoute->type)
-        $dungeonWeeklyRoutes = $dungeonRouteRepository->getWeeklyRoutes($dungeon)[$dungeon->key] ?? collect();
+        $dungeonWeeklyRoutes = $dungeonRouteRepository->getWeeklyRoutes($dungeon, region: $userOrDefaultRegion)[$dungeon->key] ?? collect();
         $weeklyRoutes        = $dungeonWeeklyRoutes
             ->filter(fn(WeeklyRoute $weeklyRoute) => $weeklyRoute->dungeonRoute !== null)
             ->values();
@@ -285,7 +290,7 @@ class DungeonRouteDiscoverController extends Controller
             'dungeon'             => $dungeon,
             'weeklyRoutes'        => $weeklyRoutes,
             'paginator'           => $paginator,
-            'gameVersionDungeons' => $dungeonService->getDungeonsForGameVersion($gameVersion),
+            'gameVersionDungeons' => $dungeonService->getDungeonsForGameVersion($gameVersion, $userOrDefaultRegion),
         ]);
     }
 

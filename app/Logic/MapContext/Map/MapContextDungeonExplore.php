@@ -37,6 +37,7 @@ class MapContextDungeonExplore extends MapContextMappingVersion
         Dungeon                                                     $dungeon,
         MappingVersion                                              $mappingVersion,
         string                                                      $mapFacadeStyle,
+        private readonly GameServerRegion                           $region,
         private readonly ?GameVersion                               $navigationGameVersion = null,
         private readonly ?int                                       $focusedDungeonTransportId = null,
     ) {
@@ -80,7 +81,7 @@ class MapContextDungeonExplore extends MapContextMappingVersion
     #[Override]
     public function toArray(): array
     {
-        $activeSeason = $this->seasonService->getActiveSeasonForDungeon($this->dungeon);
+        $activeSeason = $this->seasonService->getActiveSeasonForDungeon($this->dungeon, $this->region);
 
         return array_merge(parent::toArray(), [
             'featuredAffixes'            => $activeSeason == null ? [] : $this->seasonAffixGroupService->getFeaturedAffixes($activeSeason),
@@ -152,7 +153,7 @@ class MapContextDungeonExplore extends MapContextMappingVersion
      */
     private function getSeasonWeeks(): array
     {
-        $region = GameServerRegion::getUserOrDefaultRegion();
+        $region = $this->region;
 
         if ($this->dungeon->isContinent()) {
             $weeks = $this->seasonService->getRecentWeeks($region, config('keystoneguru.heatmap.continent.week_count'));

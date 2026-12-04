@@ -51,11 +51,13 @@ class CombatLogEventFilter implements Arrayable
 
     /** @var Collection<int, CharacterClassSpecialization> */
     private Collection $specializationsPlayerDeaths;
-    private ?int $periodMin          = null;
-    private ?int $periodMax          = null;
-    private ?int $durationMin        = null;
-    private ?int $durationMax        = null;
-    private ?int $minSamplesRequired = null;
+    private ?int $periodMin = null;
+    private ?int $periodMax = null;
+    /** The region whose leaderboard periods periodMin/periodMax are counted in; null for the default region */
+    private ?GameServerRegion $periodRegion = null;
+    private ?int $durationMin               = null;
+    private ?int $durationMax               = null;
+    private ?int $minSamplesRequired        = null;
 
     public function __construct(
         private readonly SeasonServiceInterface  $seasonService,
@@ -284,6 +286,18 @@ class CombatLogEventFilter implements Arrayable
         $this->periodMax = $periodMax;
     }
 
+    public function getPeriodRegion(): ?GameServerRegion
+    {
+        return $this->periodRegion;
+    }
+
+    public function setPeriodRegion(?GameServerRegion $periodRegion): CombatLogEventFilter
+    {
+        $this->periodRegion = $periodRegion;
+
+        return $this;
+    }
+
     public function getDurationMin(): ?int
     {
         return $this->durationMin;
@@ -452,7 +466,7 @@ class CombatLogEventFilter implements Arrayable
             if ($mostRecentSeason !== null) {
                 $seasonWeeks = $this->seasonService->getSeasonWeeks(
                     $mostRecentSeason,
-                    GameServerRegion::getUserOrDefaultRegion(),
+                    $this->periodRegion ?? GameServerRegion::getDefaultRegion(),
                 );
 
                 $minSeasonWeek = $seasonWeeks->firstWhere(fn(SeasonWeek $seasonWeek): bool => $seasonWeek->period === $this->getPeriodMin());
@@ -507,6 +521,7 @@ class CombatLogEventFilter implements Arrayable
         $combatLogEventFilter->setClassesPlayerDeaths($heatmapDataFilter->getIncludePlayerDeathClassIds());
         $combatLogEventFilter->setPeriodMin($heatmapDataFilter->getMinPeriod());
         $combatLogEventFilter->setPeriodMax($heatmapDataFilter->getMaxPeriod());
+        $combatLogEventFilter->setPeriodRegion($heatmapDataFilter->getPeriodRegion());
 
         if ($heatmapDataFilter->getTimerFractionMin() !== null && $heatmapDataFilter->getTimerFractionMax() !== null) {
             $timerSeconds = $heatmapDataFilter->getDungeon()->getCurrentMappingVersion()->timer_max_seconds;

@@ -36,7 +36,7 @@ class SeasonService implements SeasonServiceInterface
     /** @var Collection<int, Collection<int, Season>> Seasons of an expansion, keyed by expansion id */
     private Collection $seasonsPerExpansionCache;
 
-    /** @var array<int, Season> Active season of a dungeon, keyed by dungeon id */
+    /** @var array<string, Season> Active season of a dungeon, keyed by dungeon id and region key */
     private array $activeSeasonForDungeonCache = [];
 
     public function __construct(
@@ -54,7 +54,7 @@ class SeasonService implements SeasonServiceInterface
     public function getSeasons(?Expansion $expansion = null, ?GameServerRegion $region = null): Collection
     {
         $expansion ??= $this->expansionService->getCurrentExpansion(
-            $region ?? GameServerRegion::getUserOrDefaultRegion(),
+            $region ?? GameServerRegion::getDefaultRegion(),
         );
 
         return $this->getAllSeasons()->where('expansion_id', $expansion->id);
@@ -198,7 +198,7 @@ class SeasonService implements SeasonServiceInterface
      */
     public function getSeasonAt(Carbon $date, ?Expansion $expansion = null, ?GameServerRegion $region = null): ?Season
     {
-        $region ??= GameServerRegion::getUserOrDefaultRegion();
+        $region ??= GameServerRegion::getDefaultRegion();
         $expansion ??= $this->expansionService->getCurrentExpansion($region);
 
         // An expansion has a handful of seasons and they never change during a request, while callers
@@ -246,7 +246,7 @@ class SeasonService implements SeasonServiceInterface
      */
     public function getCurrentSeason(?Expansion $expansion = null, ?GameServerRegion $region = null): ?Season
     {
-        $region ??= GameServerRegion::getUserOrDefaultRegion();
+        $region ??= GameServerRegion::getDefaultRegion();
         $expansion ??= $this->expansionService->getCurrentExpansion($region);
 
         return $this->getSeasonAt(Carbon::now(), $expansion, $region);
@@ -254,7 +254,7 @@ class SeasonService implements SeasonServiceInterface
 
     public function getNextSeasonOfExpansion(?Expansion $expansion = null, ?GameServerRegion $region = null): ?Season
     {
-        $region ??= GameServerRegion::getUserOrDefaultRegion();
+        $region ??= GameServerRegion::getDefaultRegion();
         $expansion ??= $this->expansionService->getCurrentExpansion($region);
 
         return $expansion->nextSeason($region);
@@ -278,13 +278,13 @@ class SeasonService implements SeasonServiceInterface
         return $this->seasonRepository->getUpcomingSeasonForDungeon($dungeon);
     }
 
-    public function getCurrentSeasonForDungeon(Dungeon $dungeon): ?Season
+    public function getCurrentSeasonForDungeon(Dungeon $dungeon, ?GameServerRegion $region = null): ?Season
     {
         if (!$dungeon->hasMappingVersionWithSeasons()) {
             return null;
         }
 
-        $currentSeason = $this->getCurrentSeason();
+        $currentSeason = $this->getCurrentSeason(null, $region);
         if ($currentSeason === null) {
             return null;
         }
@@ -294,11 +294,13 @@ class SeasonService implements SeasonServiceInterface
             : null;
     }
 
-    public function getActiveSeasonForDungeon(Dungeon $dungeon): ?Season
+    public function getActiveSeasonForDungeon(Dungeon $dungeon, ?GameServerRegion $region = null): ?Season
     {
-        return $this->activeSeasonForDungeonCache[$dungeon->id] ??= $this->getUpcomingSeasonForDungeon($dungeon) ??
+        $region ??= GameServerRegion::getDefaultRegion();
+
+        return $this->activeSeasonForDungeonCache[sprintf('%d-%s', $dungeon->id, $region->key)] ??= $this->getUpcomingSeasonForDungeon($dungeon) ??
             $this->getMostRecentSeasonForDungeon($dungeon) ??
-            $this->getCurrentSeason($dungeon->expansion);
+            $this->getCurrentSeason($dungeon->expansion, $region);
     }
 
     public function getSeasonFromShortString(?string $season): ?Season

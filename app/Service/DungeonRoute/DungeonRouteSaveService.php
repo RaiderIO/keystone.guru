@@ -13,6 +13,7 @@ use App\Models\DungeonRoute\DungeonRouteAttribute;
 use App\Models\DungeonRoute\DungeonRoutePlayerClass;
 use App\Models\DungeonRoute\DungeonRoutePlayerRace;
 use App\Models\DungeonRoute\DungeonRoutePlayerSpecialization;
+use App\Models\GameServerRegion;
 use App\Models\GameVersion\GameVersion;
 use App\Models\Laratrust\Role;
 use App\Models\PublishedState;
@@ -218,7 +219,13 @@ readonly class DungeonRouteSaveService implements DungeonRouteSaveServiceInterfa
         }
 
         $this->syncRequestRelations($dungeonRoute, $validated, $new);
-        $this->applySelectedAffixGroups($dungeonRoute, $validated['route_select_affixes'] ?? [], $activeSeason, $new);
+        $this->applySelectedAffixGroups(
+            $dungeonRoute,
+            $validated['route_select_affixes'] ?? [],
+            $activeSeason,
+            $new,
+            GameServerRegion::getUserOrDefaultRegion($user),
+        );
 
         // Instantly generate a placeholder thumbnail for new routes.
         if ($new) {
@@ -242,9 +249,10 @@ readonly class DungeonRouteSaveService implements DungeonRouteSaveServiceInterfa
     {
         $dungeon = Dungeon::findOrFail($dungeonId);
 
-        $userGameVersion = GameVersion::getUserOrDefaultGameVersion($user);
+        $userGameVersion     = GameVersion::getUserOrDefaultGameVersion($user);
+        $userOrDefaultRegion = GameServerRegion::getUserOrDefaultRegion($user);
         // Can still be null if there are no seasons for this dungeon, like in Classic
-        $activeSeason = $userGameVersion->has_seasons ? $this->resolveSeasonForTemporary($userGameVersion, $dungeon) : null;
+        $activeSeason = $userGameVersion->has_seasons ? $this->resolveSeasonForTemporary($userGameVersion, $dungeon, $userOrDefaultRegion) : null;
 
         $mappingVersionId = $dungeon->getCurrentMappingVersion($userGameVersion)->id;
 
@@ -272,7 +280,7 @@ readonly class DungeonRouteSaveService implements DungeonRouteSaveServiceInterfa
         }
 
         if ($activeSeason !== null) {
-            $dungeonRoute->ensureAffixGroup($activeSeason);
+            $dungeonRoute->ensureAffixGroup($activeSeason, $userOrDefaultRegion);
         }
 
         return true;
@@ -412,11 +420,16 @@ readonly class DungeonRouteSaveService implements DungeonRouteSaveServiceInterfa
      *
      * @param array<int, mixed> $newAffixes
      */
-    private function applySelectedAffixGroups(DungeonRoute $dungeonRoute, array $newAffixes, ?Season $activeSeason, bool $new): void
-    {
+    private function applySelectedAffixGroups(
+        DungeonRoute     $dungeonRoute,
+        array            $newAffixes,
+        ?Season          $activeSeason,
+        bool             $new,
+        GameServerRegion $region,
+    ): void {
         if (empty($newAffixes)) {
             if ($new && $activeSeason !== null) {
-                $dungeonRoute->ensureAffixGroup($activeSeason);
+                $dungeonRoute->ensureAffixGroup($activeSeason, $region);
             }
 
             return;
@@ -569,9 +582,9 @@ readonly class DungeonRouteSaveService implements DungeonRouteSaveServiceInterfa
             ?? $this->seasonService->getMostRecentSeasonForDungeon($dungeon);
     }
 
-    private function resolveSeasonForTemporary(GameVersion $gameVersion, Dungeon $dungeon): ?Season
+    private function resolveSeasonForTemporary(GameVersion $gameVersion, Dungeon $dungeon, GameServerRegion $region): ?Season
     {
-        return $this->seasonService->getCurrentSeason($gameVersion->expansion)
+        return $this->seasonService->getCurrentSeason($gameVersion->expansion, $region)
             ?? $this->seasonService->getMostRecentSeasonForDungeon($dungeon);
     }
 

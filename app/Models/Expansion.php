@@ -135,7 +135,7 @@ class Expansion extends Model
 
     public function currentSeason(?GameServerRegion $gameServerRegion = null): ?Season
     {
-        $gameServerRegion ??= GameServerRegion::getUserOrDefaultRegion();
+        $gameServerRegion ??= GameServerRegion::getDefaultRegion();
 
         if ($this->currentSeasonCache === null) {
             $this->currentSeasonCache = collect();
@@ -166,7 +166,7 @@ class Expansion extends Model
 
     public function nextSeason(?GameServerRegion $gameServerRegion = null): ?Season
     {
-        $gameServerRegion ??= GameServerRegion::getUserOrDefaultRegion();
+        $gameServerRegion ??= GameServerRegion::getDefaultRegion();
 
         if ($this->nextSeasonCache === null) {
             $this->nextSeasonCache = collect();

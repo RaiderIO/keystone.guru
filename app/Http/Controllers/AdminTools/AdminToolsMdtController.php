@@ -8,6 +8,7 @@ use App\Logic\MDT\Exception\ImportWarning;
 use App\Logic\MDT\Exception\InvalidMDTStringException;
 use App\Logic\MDT\Exception\MDTStringPasteDefectException;
 use App\Models\Dungeon;
+use App\Models\GameServerRegion;
 use App\Models\GameVersion\GameVersion;
 use App\Models\Mapping\MappingVersion;
 use App\Models\Npc\Npc;
@@ -79,7 +80,12 @@ class AdminToolsMdtController extends Controller
         try {
             $dungeonRoute = $mdtImportStringService
                 ->setEncodedString($request->get('import_string'))
-                ->getDungeonRoute(collect(), collect(), user: $request->user());
+                ->getDungeonRoute(
+                    collect(),
+                    collect(),
+                    user: $request->user(),
+                    region: GameServerRegion::getUserOrDefaultRegion($request->user()),
+                );
             $dungeonRoute->makeVisible([
                 'affixes',
                 'killZones',

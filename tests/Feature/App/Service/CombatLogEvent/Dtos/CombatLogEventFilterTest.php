@@ -101,7 +101,7 @@ final class CombatLogEventFilterTest extends PublicTestCase
     {
         // Arrange
         $seasonService = App::make(SeasonServiceInterface::class);
-        $region        = GameServerRegion::getUserOrDefaultRegion();
+        $region        = GameServerRegion::getUserOrDefaultRegion(null);
 
         [$dungeon, , $seasonWeeks] = $this->findDungeonWithSeasonWeeks($seasonService, $region);
 
@@ -135,7 +135,7 @@ final class CombatLogEventFilterTest extends PublicTestCase
     {
         // Arrange
         $seasonService = App::make(SeasonServiceInterface::class);
-        $region        = GameServerRegion::getUserOrDefaultRegion();
+        $region        = GameServerRegion::getUserOrDefaultRegion(null);
 
         [$dungeon, , $seasonWeeks] = $this->findDungeonWithSeasonWeeks($seasonService, $region);
 
@@ -155,6 +155,65 @@ final class CombatLogEventFilterTest extends PublicTestCase
 
         // Assert
         $this->assertNull($range);
+    }
+
+    /**
+     * Periods are counted from a region's own epoch and reset, so the week a period covers is that of the region the
+     * viewer picked it in - not the default region's.
+     */
+    #[Test]
+    public function toOpensearchQuery_givenAPeriodRegion_filtersOnTheWeeksOfThatRegion(): void
+    {
+        // Arrange
+        $seasonService = App::make(SeasonServiceInterface::class);
+        $europe        = GameServerRegion::where('key', GameServerRegion::EUROPE)->firstOrFail();
+
+        [$dungeon, , $europeSeasonWeeks] = $this->findDungeonWithSeasonWeeks($seasonService, $europe);
+
+        $firstSeasonWeek  = $europeSeasonWeeks->first();
+        $secondSeasonWeek = $europeSeasonWeeks->skip(1)->first();
+
+        $combatLogEventFilter = new CombatLogEventFilter(
+            $seasonService,
+            $dungeon,
+            CombatLogEventEventType::NpcDeath,
+            CombatLogEventDataType::PlayerPosition,
+        );
+        $combatLogEventFilter->setPeriodRegion($europe);
+        $combatLogEventFilter->setPeriodMin($firstSeasonWeek->period);
+        $combatLogEventFilter->setPeriodMax($secondSeasonWeek->period);
+
+        // Act
+        $range = $this->findStartRange($combatLogEventFilter);
+
+        // Assert
+        $this->assertNotNull($range, 'Expected a start date range for the requested period range');
+        $this->assertSame($firstSeasonWeek->start->getTimestamp(), $range['gte']);
+        $this->assertSame($secondSeasonWeek->start->copy()->addWeek()->getTimestamp(), $range['lte']);
+    }
+
+    #[Test]
+    public function fromHeatmapDataFilter_givenAPeriodRegion_carriesItOver(): void
+    {
+        // Arrange
+        [$dungeon] = $this->findDungeon(challengeMode: true);
+        $europe    = GameServerRegion::where('key', GameServerRegion::EUROPE)->firstOrFail();
+
+        $heatmapDataFilter = new HeatmapDataFilter(
+            $dungeon,
+            CombatLogEventEventType::NpcDeath,
+            CombatLogEventDataType::PlayerPosition,
+        );
+        $heatmapDataFilter->setPeriodRegion($europe);
+
+        // Act
+        $combatLogEventFilter = CombatLogEventFilter::fromHeatmapDataFilter(
+            App::make(SeasonServiceInterface::class),
+            $heatmapDataFilter,
+        );
+
+        // Assert
+        $this->assertSame(GameServerRegion::EUROPE, $combatLogEventFilter->getPeriodRegion()?->key);
     }
 
     #[Test]

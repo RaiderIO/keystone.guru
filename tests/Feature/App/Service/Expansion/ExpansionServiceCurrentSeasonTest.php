@@ -5,6 +5,7 @@ namespace Tests\Feature\App\Service\Expansion;
 use App\Models\Expansion;
 use App\Models\GameServerRegion;
 use App\Models\Season;
+use App\Models\User;
 use App\Service\Expansion\ExpansionService;
 use Illuminate\Support\Carbon;
 use PHPUnit\Framework\Attributes\Group;
@@ -49,6 +50,32 @@ final class ExpansionServiceCurrentSeasonTest extends PublicTestCase
             $this->assertSame($season->id, $americasSeason?->id);
             $this->assertSame($previousSeason->id, $europeSeason?->id);
         } finally {
+            Carbon::setTestNow();
+        }
+    }
+
+    #[Test]
+    public function getCurrentExpansion_givenNoRegionWhileAEuropeanUserIsLoggedIn_returnsTheDefaultRegionsExpansion(): void
+    {
+        // Arrange - Tuesday 2026-03-03 20:00 UTC: Midnight is out in the Americas (the default region), not in Europe
+        Carbon::setTestNow(Carbon::create(2026, 3, 3, 20, 0, 0, 'UTC'));
+
+        $europe       = GameServerRegion::query()->findOrFail(GameServerRegion::ALL[GameServerRegion::EUROPE]);
+        $europeanUser = User::factory()->create(['game_server_region_id' => $europe->id]);
+
+        try {
+            $this->assertSame(Expansion::EXPANSION_TWW, new ExpansionService()->getCurrentExpansion($europe)->key);
+
+            $this->actingAs($europeanUser);
+            $expansionService = new ExpansionService();
+
+            // Act
+            $expansion = $expansionService->getCurrentExpansion();
+
+            // Assert
+            $this->assertSame(Expansion::EXPANSION_MIDNIGHT, $expansion->key);
+        } finally {
+            $europeanUser->delete();
             Carbon::setTestNow();
         }
     }

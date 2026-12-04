@@ -28,17 +28,17 @@ class SeasonAffixGroupServiceStub implements SeasonAffixGroupServiceInterface
         return null;
     }
 
-    public function getWeeksSinceStartAt(Season $season, Carbon $date): int
+    public function getWeeksSinceStartAt(Season $season, Carbon $date, ?GameServerRegion $region = null): int
     {
         return 0;
     }
 
-    public function getAffixGroupIterations(Season $season): int
+    public function getAffixGroupIterations(Season $season, ?GameServerRegion $region = null): int
     {
         return 0;
     }
 
-    public function getAffixGroupIterationsAt(Season $season, Carbon $date): int
+    public function getAffixGroupIterationsAt(Season $season, Carbon $date, ?GameServerRegion $region = null): int
     {
         return 0;
     }
@@ -53,22 +53,22 @@ class SeasonAffixGroupServiceStub implements SeasonAffixGroupServiceInterface
         return null;
     }
 
-    public function getCurrentAffixGroup(Season $season): ?AffixGroup
+    public function getCurrentAffixGroup(Season $season, ?GameServerRegion $region = null): ?AffixGroup
     {
         return null;
     }
 
-    public function getNextAffixGroup(Season $season): ?AffixGroup
+    public function getNextAffixGroup(Season $season, ?GameServerRegion $region = null): ?AffixGroup
     {
         return null;
     }
 
-    public function getPresetForAffixGroup(Season $season, AffixGroup $affixGroup): int
+    public function getPresetForAffixGroup(Season $season, AffixGroup $affixGroup, ?GameServerRegion $region = null): int
     {
         return 0;
     }
 
-    public function getPresetAtDate(Season $season, Carbon $date): int
+    public function getPresetAtDate(Season $season, Carbon $date, ?GameServerRegion $region = null): int
     {
         return 0;
     }
@@ -78,7 +78,7 @@ class SeasonAffixGroupServiceStub implements SeasonAffixGroupServiceInterface
         return collect();
     }
 
-    public function getDisplayedAffixGroups(int $iterationOffset): Collection
+    public function getDisplayedAffixGroups(GameServerRegion $region, int $iterationOffset): Collection
     {
         return collect();
     }

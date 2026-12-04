@@ -6,6 +6,7 @@ use App\Http\Controllers\Traits\ChangesDungeonRoute;
 use App\Models\Dungeon;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\DungeonRoute\DungeonRouteCollection;
+use App\Models\GameServerRegion;
 use App\Models\GameVersion\GameVersion;
 use App\Models\Laratrust\Role;
 use App\Models\PublishedState;
@@ -159,11 +160,11 @@ class DungeonRouteCollectionService implements DungeonRouteCollectionServiceInte
         ];
     }
 
-    public function sortForOverview(Collection $dungeonRouteCollections): Collection
+    public function sortForOverview(Collection $dungeonRouteCollections, ?GameServerRegion $region = null): Collection
     {
         return $dungeonRouteCollections
             ->sortBy([
-                fn(DungeonRouteCollection $a, DungeonRouteCollection $b): int => $this->getOverviewRank($a) <=> $this->getOverviewRank($b),
+                fn(DungeonRouteCollection $a, DungeonRouteCollection $b): int => $this->getOverviewRank($a, $region) <=> $this->getOverviewRank($b, $region),
                 static fn(DungeonRouteCollection $a, DungeonRouteCollection $b): int => $b->updated_at <=> $a->updated_at,
             ])
             ->values();
@@ -178,22 +179,22 @@ class DungeonRouteCollectionService implements DungeonRouteCollectionServiceInte
         return $this->seasonRepository->getActiveSeasonsForExpansion($gameVersion->expansion);
     }
 
-    public function getCurrentSeason(GameVersion $gameVersion): ?Season
+    public function getCurrentSeason(GameVersion $gameVersion, ?GameServerRegion $region = null): ?Season
     {
         if (!$gameVersion->has_seasons) {
             return null;
         }
 
-        return $this->seasonService->getCurrentSeason($gameVersion->expansion);
+        return $this->seasonService->getCurrentSeason($gameVersion->expansion, $region);
     }
 
-    private function getOverviewRank(DungeonRouteCollection $dungeonRouteCollection): int
+    private function getOverviewRank(DungeonRouteCollection $dungeonRouteCollection, ?GameServerRegion $region): int
     {
         if (!$dungeonRouteCollection->isSeasonSet()) {
             return self::OVERVIEW_RANK_FREE_FORM;
         }
 
-        $currentSeason = $this->getCurrentSeason($dungeonRouteCollection->gameVersion);
+        $currentSeason = $this->getCurrentSeason($dungeonRouteCollection->gameVersion, $region);
 
         return $currentSeason !== null && $currentSeason->id === $dungeonRouteCollection->season_id
             ? self::OVERVIEW_RANK_CURRENT_SEASON

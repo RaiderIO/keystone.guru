@@ -2,13 +2,20 @@
 
 namespace Tests\Feature\Controller;
 
+use App\Models\AffixGroup\AffixGroupBase;
 use App\Models\Dungeon;
+use App\Models\Expansion;
 use App\Models\GameServerRegion;
 use App\Models\GameVersion\GameVersion;
 use App\Models\Laratrust\Role;
+use App\Models\Season;
 use App\Models\User;
+use App\Service\DungeonRoute\DiscoverServiceInterface;
 use App\Service\Season\SeasonAffixGroupServiceInterface;
+use App\Service\Season\SeasonServiceInterface;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Redis;
+use Mockery\MockInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
@@ -307,7 +314,7 @@ final class SiteControllerTest extends PublicTestCase
     {
         // Arrange
         $this->actingAsGuest();
-        $expectedRowCount = app(SeasonAffixGroupServiceInterface::class)->getDisplayedAffixGroups(0)->count();
+        $expectedRowCount = app(SeasonAffixGroupServiceInterface::class)->getDisplayedAffixGroups(GameServerRegion::getUserOrDefaultRegion(null), 0)->count();
 
         // Act
         $response = $this->get(route('misc.affixes'));
@@ -324,7 +331,7 @@ final class SiteControllerTest extends PublicTestCase
     {
         // Arrange
         $this->actingAsGuest();
-        $region      = GameServerRegion::getUserOrDefaultRegion();
+        $region      = GameServerRegion::getUserOrDefaultRegion(null);
         $englishName = __($region->name, [], 'en_US');
         $this->assertIsString($englishName);
         // Loads the whole group first: addLines() on a group that was never loaded would stand in for all of it
@@ -353,5 +360,103 @@ final class SiteControllerTest extends PublicTestCase
             'translated'   => ['Testregion Amerika', false],
             'untranslated' => ['', true],
         ];
+    }
+
+    /**
+     * Midnight S2 starts on the Americas' Tuesday reset and on Europe's Wednesday reset, so in between a European
+     * visitor is still in Midnight S1.
+     */
+    #[Test]
+    public function index_givenEuropeanUserBetweenTheAmericasAndEuropeSeasonStarts_showsEuropesCurrentSeason(): void
+    {
+        // Arrange - Tuesday 2026-08-11 20:00 UTC
+        $this->travelTo(Carbon::create(2026, 8, 11, 20, 0, 0, 'UTC'));
+
+        $europe       = GameServerRegion::where('key', GameServerRegion::EUROPE)->firstOrFail();
+        $europeanUser = User::factory()->create(['game_server_region_id' => $europe->id]);
+        $expansion    = GameVersion::getUserOrDefaultGameVersion($europeanUser)->expansion;
+
+        $seasonService = app(SeasonServiceInterface::class);
+        $europeSeason  = $seasonService->getCurrentSeason($expansion, $europe);
+        $defaultSeason = $seasonService->getCurrentSeason($expansion, GameServerRegion::getDefaultRegion());
+        $this->assertNotSame($defaultSeason?->id, $europeSeason?->id, 'The regions should be in different seasons at this time');
+
+        try {
+            // Act
+            $response = $this->actingAs($europeanUser)->get(route('home'));
+
+            // Assert
+            $response->assertOk();
+            $this->assertSame($europeSeason?->id, $response->viewData('currentSeason')?->id);
+        } finally {
+            $europeanUser->delete();
+        }
+    }
+
+    /**
+     * Midnight releases on the Americas' Tuesday reset and on Europe's Wednesday reset, so in between a European
+     * visitor is still in The War Within.
+     */
+    #[Test]
+    public function affixes_givenEuropeanUserBetweenTheAmericasAndEuropeExpansionReleases_showsEuropesCurrentExpansion(): void
+    {
+        // Arrange - Tuesday 2026-03-03 20:00 UTC
+        $this->travelTo(Carbon::create(2026, 3, 3, 20, 0, 0, 'UTC'));
+
+        $europeanUser = User::factory()->create(['game_server_region_id' => GameServerRegion::ALL[GameServerRegion::EUROPE]]);
+
+        try {
+            // Act
+            $response = $this->actingAs($europeanUser)->get(route('misc.affixes'));
+
+            // Assert
+            $response->assertOk();
+            $this->assertSame(Expansion::EXPANSION_TWW, $response->viewData('expansion')->key);
+        } finally {
+            $europeanUser->delete();
+        }
+    }
+
+    #[Test]
+    public function affixes_givenEuropeanUserBetweenTheAmericasAndEuropeResets_listsRoutesOfEuropesAffixGroups(): void
+    {
+        // Arrange - Tuesday 2026-09-15 20:00 UTC: the Americas have reset, Europe has not
+        $this->travelTo(Carbon::create(2026, 9, 15, 20, 0, 0, 'UTC'));
+
+        $europe       = GameServerRegion::where('key', GameServerRegion::EUROPE)->firstOrFail();
+        $europeanUser = User::factory()->create(['game_server_region_id' => $europe->id]);
+
+        $seasonAffixGroupService = app(SeasonAffixGroupServiceInterface::class);
+        $midnightS2              = Season::findOrFail(Season::SEASON_MIDNIGHT_S2);
+        $europeAffixGroupIds     = [
+            $seasonAffixGroupService->getCurrentAffixGroup($midnightS2, $europe)?->id,
+            $seasonAffixGroupService->getNextAffixGroup($midnightS2, $europe)?->id,
+        ];
+        $defaultAffixGroupIds = [
+            $seasonAffixGroupService->getCurrentAffixGroup($midnightS2, GameServerRegion::getDefaultRegion())?->id,
+            $seasonAffixGroupService->getNextAffixGroup($midnightS2, GameServerRegion::getDefaultRegion())?->id,
+        ];
+        $this->assertNotSame($defaultAffixGroupIds, $europeAffixGroupIds, 'The regions should be a week apart at this time');
+
+        $listedAffixGroupIds = [];
+        $this->mock(DiscoverServiceInterface::class, static function (MockInterface $mock) use (&$listedAffixGroupIds): void {
+            $mock->shouldReceive('withLimit')->andReturnSelf();
+            $mock->shouldReceive('popularByAffixGroup')->andReturnUsing(static function (AffixGroupBase $affixGroup) use (&$listedAffixGroupIds) {
+                $listedAffixGroupIds[] = $affixGroup->id;
+
+                return collect();
+            });
+        });
+
+        try {
+            // Act
+            $response = $this->actingAs($europeanUser)->get(route('misc.affixes'));
+
+            // Assert
+            $response->assertOk();
+            $this->assertSame($europeAffixGroupIds, $listedAffixGroupIds);
+        } finally {
+            $europeanUser->delete();
+        }
     }
 }

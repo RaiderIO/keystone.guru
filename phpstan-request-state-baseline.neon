@@ -67,18 +67,6 @@ parameters:
 			path: app/Models/Expansion.php
 
 		-
-			message: '#^Calling Illuminate\\Support\\Facades\\Auth\:\:check\(\) is forbidden, reads request state below the request layer, see \.claude/CLAUDE\.md "Request state stays in the request layer"\. \[Illuminate\\Support\\Facades\\Auth\:\:check\(\) matches Illuminate\\Support\\Facades\\Auth\:\:\*\(\)\]$#'
-			identifier: requestState.facade
-			count: 1
-			path: app/Models/GameServerRegion.php
-
-		-
-			message: '#^Calling Illuminate\\Support\\Facades\\Auth\:\:user\(\) is forbidden, reads request state below the request layer, see \.claude/CLAUDE\.md "Request state stays in the request layer"\. \[Illuminate\\Support\\Facades\\Auth\:\:user\(\) matches Illuminate\\Support\\Facades\\Auth\:\:\*\(\)\]$#'
-			identifier: requestState.facade
-			count: 1
-			path: app/Models/GameServerRegion.php
-
-		-
 			message: '#^Calling Illuminate\\Support\\Facades\\Auth\:\:id\(\) is forbidden, reads request state below the request layer, see \.claude/CLAUDE\.md "Request state stays in the request layer"\. \[Illuminate\\Support\\Facades\\Auth\:\:id\(\) matches Illuminate\\Support\\Facades\\Auth\:\:\*\(\)\]$#'
 			identifier: requestState.facade
 			count: 1

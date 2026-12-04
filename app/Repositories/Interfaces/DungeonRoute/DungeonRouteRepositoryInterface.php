@@ -5,6 +5,7 @@ namespace App\Repositories\Interfaces\DungeonRoute;
 use App\Models\Dungeon;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\DungeonRoute\DungeonRouteAiProvider;
+use App\Models\GameServerRegion;
 use App\Models\Season;
 use App\Models\User;
 use App\Repositories\BaseRepositoryInterface;
@@ -72,8 +73,12 @@ interface DungeonRouteRepositoryInterface extends BaseRepositoryInterface
      */
     public function resetThumbnailTimestamps(Collection $dungeonRouteIds): int;
 
-    /** @return Collection<string, Collection<int, WeeklyRoute>> */
-    public function getWeeklyRoutes(?Dungeon $dungeon = null, ?Season $season = null): Collection;
+    /**
+     * @param  Season|null                                      $season Defaults to the current season in $region.
+     * @param  GameServerRegion|null                            $region Null for the default region.
+     * @return Collection<string, Collection<int, WeeklyRoute>>
+     */
+    public function getWeeklyRoutes(?Dungeon $dungeon = null, ?Season $season = null, ?GameServerRegion $region = null): Collection;
 
     /** @return Collection<int, SimilarDungeonRoute> */
     public function findSimilarRoutes(DungeonRoute $dungeonRoute, int $limit = 5): Collection;

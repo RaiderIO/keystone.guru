@@ -4,6 +4,7 @@ namespace Tests\Feature\App\Service\Season\SeasonService;
 use App\Models\Expansion;
 use App\Models\GameServerRegion;
 use App\Models\Season;
+use App\Models\User;
 use App\Service\Season\SeasonServiceInterface;
 use Illuminate\Support\Carbon;
 use PHPUnit\Framework\Attributes\Group;
@@ -142,5 +143,33 @@ final class GetCurrentSeasonTest extends PublicTestCase
         // Assert
         $this->assertNotNull($result);
         $this->assertEquals(Season::SEASON_MIDNIGHT_S1, $result->id);
+    }
+
+    #[Test]
+    public function getCurrentSeason_givenNoRegionWhileAEuropeanUserIsLoggedIn_returnsTheDefaultRegionsSeason(): void
+    {
+        // Arrange - Tuesday 2026-08-11 20:00 UTC: Midnight S2 has started in the Americas (the default region), not in Europe
+        $this->travelTo(Carbon::create(2026, 8, 11, 20, 0, 0, 'UTC'));
+
+        $service      = app(SeasonServiceInterface::class);
+        $europe       = GameServerRegion::where('key', GameServerRegion::EUROPE)->firstOrFail();
+        $europeanUser = User::factory()->create(['game_server_region_id' => $europe->id]);
+
+        $defaultSeason = $service->getCurrentSeason(null, GameServerRegion::getDefaultRegion());
+        $europeSeason  = $service->getCurrentSeason(null, $europe);
+        $this->assertNotSame($defaultSeason?->id, $europeSeason?->id, 'The regions should be in different seasons at this time');
+
+        try {
+            $this->actingAs($europeanUser);
+
+            // Act
+            $result = $service->getCurrentSeason();
+
+            // Assert
+            $this->assertNotNull($result);
+            $this->assertSame($defaultSeason?->id, $result->id);
+        } finally {
+            $europeanUser->delete();
+        }
     }
 }

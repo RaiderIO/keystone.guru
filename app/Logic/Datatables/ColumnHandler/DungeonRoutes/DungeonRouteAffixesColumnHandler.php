@@ -10,6 +10,7 @@ namespace App\Logic\Datatables\ColumnHandler\DungeonRoutes;
 
 use App\Logic\Datatables\ColumnHandler\DatatablesColumnHandler;
 use App\Logic\Datatables\DatatablesHandler;
+use App\Models\GameServerRegion;
 use App\Service\Season\SeasonAffixGroupServiceInterface;
 use App\Service\Season\SeasonServiceInterface;
 use Illuminate\Database\Eloquent\Builder;
@@ -20,6 +21,7 @@ class DungeonRouteAffixesColumnHandler extends DatatablesColumnHandler
         DatatablesHandler                                 $dtHandler,
         private readonly SeasonServiceInterface           $seasonService,
         private readonly SeasonAffixGroupServiceInterface $seasonAffixGroupService,
+        private readonly GameServerRegion                 $region,
     ) {
         parent::__construct($dtHandler, 'affixes.id');
     }
@@ -46,13 +48,13 @@ class DungeonRouteAffixesColumnHandler extends DatatablesColumnHandler
 
         // Only order
         if ($order !== null) {
-            $currentSeason = $this->seasonService->getCurrentSeason();
+            $currentSeason = $this->seasonService->getCurrentSeason(null, $this->region);
             if ($currentSeason === null) {
                 return;
             }
 
             // Order by the current affix on top, otherwise by ID
-            $currentAffixId = $this->seasonAffixGroupService->getCurrentAffixGroup($currentSeason)?->id;
+            $currentAffixId = $this->seasonAffixGroupService->getCurrentAffixGroup($currentSeason, $this->region)?->id;
             if ($currentAffixId === null) {
                 return;
             }

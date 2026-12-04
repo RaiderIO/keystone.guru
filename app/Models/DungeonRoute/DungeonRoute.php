@@ -1163,8 +1163,11 @@ class DungeonRoute extends Model implements TracksPageViewInterface
         }
     }
 
-    public function migrateToSeasonalType(ExpansionServiceInterface $expansionService, string $seasonalType): bool
-    {
+    public function migrateToSeasonalType(
+        ExpansionServiceInterface $expansionService,
+        GameServerRegion          $gameServerRegion,
+        string                    $seasonalType,
+    ): bool {
         // Remove all seasonal type enemies that were assigned to pulls before
         foreach ($this->killZones as $killZone) {
             // We have to load the enemies before we re-assign the ID - this is no longer done lazily for us
@@ -1182,8 +1185,6 @@ class DungeonRoute extends Model implements TracksPageViewInterface
                 }
             }
         }
-
-        $gameServerRegion = GameServerRegion::getUserOrDefaultRegion();
 
         // Remove all affixes of the route
         $this->affixgroups()->delete();
@@ -1441,11 +1442,12 @@ class DungeonRoute extends Model implements TracksPageViewInterface
 
     /**
      * Returns a single affix group from the list of affix groups attached to this dungeon route and returns the most relevant
-     * one based on what the current affix is. By default, will return the first affix group.
+     * one based on what the current affix is in the given region (null for the default region). By default, will return
+     * the first affix group.
      *
      * @throws Exception
      */
-    public function getMostRelevantAffixGroup(): ?AffixGroup
+    public function getMostRelevantAffixGroup(?GameServerRegion $region = null): ?AffixGroup
     {
         /** @var AffixGroup|null $result */
         $result = null;
@@ -1455,8 +1457,8 @@ class DungeonRoute extends Model implements TracksPageViewInterface
 
             /** @var SeasonService $seasonService */
             $seasonService     = App::make(SeasonServiceInterface::class);
-            $currentSeason     = $seasonService->getCurrentSeason();
-            $currentAffixGroup = $currentSeason !== null ? resolve(SeasonAffixGroupServiceInterface::class)->getCurrentAffixGroup($currentSeason) : null;
+            $currentSeason     = $seasonService->getCurrentSeason(null, $region);
+            $currentAffixGroup = $currentSeason !== null ? resolve(SeasonAffixGroupServiceInterface::class)->getCurrentAffixGroup($currentSeason, $region) : null;
 
             if ($currentAffixGroup !== null) {
                 foreach ($this->affixes as $affixGroup) {
@@ -1548,12 +1550,13 @@ class DungeonRoute extends Model implements TracksPageViewInterface
      * @throws Exception
      */
     public function ensureAffixGroup(
-        Season $activeSeason,
+        Season            $activeSeason,
+        ?GameServerRegion $region = null,
     ): void {
         if ($this->affixgroups()->count() === 0) {
             // Make sure this route is at least assigned to an affix so that in the case of claiming we already have an affix which is required
             DungeonRouteAffixGroup::create([
-                'affix_group_id' => resolve(SeasonAffixGroupServiceInterface::class)->getCurrentAffixGroup($activeSeason)?->id ?? // @phpstan-ignore nullsafe.neverNull
+                'affix_group_id' => resolve(SeasonAffixGroupServiceInterface::class)->getCurrentAffixGroup($activeSeason, $region)?->id ?? // @phpstan-ignore nullsafe.neverNull
                     $activeSeason->affixGroups->first()->id,
                 'dungeon_route_id' => $this->id,
             ]);

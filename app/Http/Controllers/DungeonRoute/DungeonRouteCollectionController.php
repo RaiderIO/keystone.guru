@@ -10,6 +10,7 @@ use App\Http\Requests\DungeonRoute\DungeonRouteCollectionFormRequest;
 use App\Http\Requests\DungeonRoute\DungeonRouteCollectionIndexFormRequest;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\DungeonRoute\DungeonRouteCollection;
+use App\Models\GameServerRegion;
 use App\Models\GameVersion\GameVersion;
 use App\Models\PublishedState;
 use App\Models\Season;
@@ -61,7 +62,10 @@ class DungeonRouteCollectionController extends Controller
             ->when($request->isFreeFormOnly(), static fn(Builder $query) => $query->whereNull('season_id'))
             ->get();
 
-        $dungeonRouteCollections = $dungeonRouteCollectionService->sortForOverview($dungeonRouteCollections);
+        $dungeonRouteCollections = $dungeonRouteCollectionService->sortForOverview(
+            $dungeonRouteCollections,
+            GameServerRegion::getUserOrDefaultRegion($user),
+        );
 
         return view('collection.index', [
             'dungeonRouteCollections' => $dungeonRouteCollections,
@@ -114,7 +118,7 @@ class DungeonRouteCollectionController extends Controller
         } elseif ($request->dungeonRoute() !== null) {
             $season = $request->season();
         } else {
-            $season = $dungeonRouteCollectionService->getCurrentSeason($gameVersion);
+            $season = $dungeonRouteCollectionService->getCurrentSeason($gameVersion, GameServerRegion::getUserOrDefaultRegion($user));
         }
         $season?->load(['expansion', 'dungeons']);
 
@@ -475,7 +479,7 @@ class DungeonRouteCollectionController extends Controller
             'search'                  => $search,
             'categories'              => $dungeonRouteCollectionCategoryRepository->all(),
             'selectedCategory'        => $category,
-            'dungeons'                => $dungeonService->getDungeonsForGameVersion($gameVersion),
+            'dungeons'                => $dungeonService->getDungeonsForGameVersion($gameVersion, GameServerRegion::getUserOrDefaultRegion($request->user())),
             'selectedDungeon'         => $dungeon,
         ]);
     }

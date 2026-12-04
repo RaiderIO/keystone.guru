@@ -138,7 +138,9 @@ final class GetDungeonContextTest extends PublicTestCase
 
         /** @var MockObject&User $user */
         $user = $this->createPartialMockPublic(User::class, ['getAttribute']);
-        $user->expects($this->atLeastOnce())->method('getAttribute')->with('dungeon')->willReturn($expectedDungeon);
+        $user->expects($this->atLeastOnce())->method('getAttribute')->willReturnCallback(
+            static fn(string $key) => $key === 'dungeon' ? $expectedDungeon : null,
+        );
 
         $gameVersionService = $this->createMockPublic(GameVersionServiceInterface::class);
         $gameVersionService->expects($this->atLeastOnce())->method('getGameVersion')->with($user)->willReturn($retailGameVersion);

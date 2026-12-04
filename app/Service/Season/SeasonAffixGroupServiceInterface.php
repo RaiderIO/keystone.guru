@@ -12,6 +12,10 @@ use Exception;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 
+/**
+ * Every nullable `$region` means the system default region when null, never the viewer's; callers serving a request
+ * resolve the viewer's region and pass it in.
+ */
 interface SeasonAffixGroupServiceInterface
 {
     /**
@@ -24,11 +28,11 @@ interface SeasonAffixGroupServiceInterface
      */
     public function getAffixGroupIndexAt(Carbon $date, ?GameServerRegion $region = null, ?Expansion $expansion = null): ?int;
 
-    public function getWeeksSinceStartAt(Season $season, Carbon $date): int;
+    public function getWeeksSinceStartAt(Season $season, Carbon $date, ?GameServerRegion $region = null): int;
 
-    public function getAffixGroupIterations(Season $season): int;
+    public function getAffixGroupIterations(Season $season, ?GameServerRegion $region = null): int;
 
-    public function getAffixGroupIterationsAt(Season $season, Carbon $date): int;
+    public function getAffixGroupIterationsAt(Season $season, Carbon $date, ?GameServerRegion $region = null): int;
 
     /**
      * @throws Exception
@@ -43,19 +47,19 @@ interface SeasonAffixGroupServiceInterface
     /**
      * @throws Exception
      */
-    public function getCurrentAffixGroup(Season $season): ?AffixGroup;
+    public function getCurrentAffixGroup(Season $season, ?GameServerRegion $region = null): ?AffixGroup;
 
     /**
      * @throws Exception
      */
-    public function getNextAffixGroup(Season $season): ?AffixGroup;
+    public function getNextAffixGroup(Season $season, ?GameServerRegion $region = null): ?AffixGroup;
 
     /**
      * @throws Exception
      */
-    public function getPresetForAffixGroup(Season $season, AffixGroup $affixGroup): int;
+    public function getPresetForAffixGroup(Season $season, AffixGroup $affixGroup, ?GameServerRegion $region = null): int;
 
-    public function getPresetAtDate(Season $season, Carbon $date): int;
+    public function getPresetAtDate(Season $season, Carbon $date, ?GameServerRegion $region = null): int;
 
     /**
      * @return Collection<int, Affix>
@@ -66,7 +70,7 @@ interface SeasonAffixGroupServiceInterface
      * @return Collection<int, array{date_start: Carbon, affix_group: AffixGroup}>
      * @throws Exception
      */
-    public function getDisplayedAffixGroups(int $iterationOffset): Collection;
+    public function getDisplayedAffixGroups(GameServerRegion $region, int $iterationOffset): Collection;
 
     /**
      * Every week of the given season with its affix group, from the season's start up to the season's end, or up to
