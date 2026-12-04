@@ -154,6 +154,38 @@ final class OrphanAuditServiceTest extends PublicTestCase
     }
 
     #[Test]
+    public function buildOrphanCountSql_givenDatabaseNameWithDots_quotesItAsOneIdentifier(): void
+    {
+        // Arrange
+        $service = app(OrphanAuditServiceInterface::class);
+        config(['database.connections.orphan_audit_dotted' => [
+            ...config(sprintf('database.connections.%s', config('database.default'))),
+            'database' => 'keystone.guru.dotted',
+        ]]);
+        $relation = new OrphanAuditRelation(
+            OrphanAuditRelation::KIND_BELONGS_TO,
+            ['Test::dotted'],
+            'orphan_audit_dotted',
+            'kill_zones',
+            'dungeon_route_id',
+            'orphan_audit_dotted',
+            'dungeon_routes',
+            'id',
+        );
+
+        try {
+            // Act
+            $sql = $service->buildOrphanCountSql($relation);
+
+            // Assert
+            $this->assertStringContainsString('FROM `keystone.guru.dotted`.`kill_zones` AS c', (string)$sql);
+            $this->assertStringContainsString('LEFT JOIN `keystone.guru.dotted`.`dungeon_routes` AS p', (string)$sql);
+        } finally {
+            DB::purge('orphan_audit_dotted');
+        }
+    }
+
+    #[Test]
     public function buildAuditSql_givenRelations_returnsOneStatementWithARowPerJoinableRelation(): void
     {
         // Arrange

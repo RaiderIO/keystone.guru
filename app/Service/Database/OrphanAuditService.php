@@ -215,9 +215,17 @@ class OrphanAuditService implements OrphanAuditServiceInterface
 
     private function qualifiedTable(string $connectionName, string $table): string
     {
-        $connection = DB::connection($connectionName);
+        // Not wrapTable(): it splits on every dot, and database names such as `keystone.guru.dev_2` contain dots
+        return sprintf(
+            '%s.%s',
+            $this->quoteIdentifier(DB::connection($connectionName)->getDatabaseName()),
+            $this->quoteIdentifier($table),
+        );
+    }
 
-        return $connection->getQueryGrammar()->wrapTable(sprintf('%s.%s', $connection->getDatabaseName(), $table));
+    private function quoteIdentifier(string $identifier): string
+    {
+        return sprintf('`%s`', str_replace('`', '``', $identifier));
     }
 
     private function canJoin(OrphanAuditRelation $relation): bool
