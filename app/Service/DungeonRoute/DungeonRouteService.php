@@ -40,6 +40,7 @@ readonly class DungeonRouteService implements DungeonRouteServiceInterface
     {
         $updatedRouteCount = 0;
 
+
         try {
             $this->log->updatePopularityStart();
 
