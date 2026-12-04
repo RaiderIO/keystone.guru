@@ -46,15 +46,19 @@ readonly class NotificationVisibility
     public function applyTo(Builder|QueryBuilder $query): Builder|QueryBuilder
     {
         if ($this->bypassingOnly) {
-            return $query->where('notification_messages.bypasses_preferences', true);
+            $query->where('notification_messages.bypasses_preferences', true);
+
+            return $query;
         }
 
         if ($this->hiddenTypeValues === []) {
             return $query;
         }
 
-        return $query->where(fn(Builder|QueryBuilder $visibleQuery) => $visibleQuery
+        $query->where(fn(Builder|QueryBuilder $visibleQuery) => $visibleQuery
             ->whereNotIn('notification_messages.type', $this->hiddenTypeValues)
             ->orWhere('notification_messages.bypasses_preferences', true));
+
+        return $query;
     }
 }
