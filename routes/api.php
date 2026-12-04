@@ -9,6 +9,7 @@ use App\Http\Controllers\Api\V1\InternalTeam\Combatlog\APICombatLogRouteControll
 use App\Http\Controllers\Api\V1\InternalTeam\Combatlog\APICombatLogRunController;
 use App\Http\Controllers\Api\V1\InternalTeam\Combatlog\APILiveSessionCombatLogController;
 use App\Http\Controllers\Api\V1\InternalTeam\Patreon\APIPatreonDiagnosticsController;
+use App\Http\Controllers\Api\V1\InternalTeam\Translation\APITranslationSuggestionController;
 use App\Http\Controllers\Api\V1\InternalTeam\WalkGraph\APIWalkGraphController;
 use App\Http\Controllers\Api\V1\Public\Dungeon\APIDungeonController;
 use App\Http\Controllers\Api\V1\Public\Route\APIDungeonRouteController;
@@ -80,6 +81,10 @@ Route::prefix('v1')->group(static function () {
     Route::middleware(['api_role:admin|ai_agent', 'api_scope:admin', 'throttle:api-walkgraphs'])->prefix('walkgraphs')->group(static function () {
         Route::get('/', [APIWalkGraphController::class, 'index'])->name('api.v1.walkgraphs.index');
         Route::get('{uiMapId}', [APIWalkGraphController::class, 'show'])->whereNumber('uiMapId')->name('api.v1.walkgraphs.show');
+    });
+
+    Route::middleware(['api_role:admin|ai_agent', 'api_scope:admin'])->prefix('translation-suggestions')->group(static function () {
+        Route::get('/', [APITranslationSuggestionController::class, 'index'])->name('api.v1.translation_suggestions.index');
     });
 
     Route::middleware(['api_role:admin', 'api_scope:admin'])->prefix('cache')->group(static function () {

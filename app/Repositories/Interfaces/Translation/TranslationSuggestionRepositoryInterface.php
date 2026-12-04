@@ -26,4 +26,19 @@ interface TranslationSuggestionRepositoryInterface extends BaseRepositoryInterfa
      * @return Collection<string, TranslationSuggestion> Keyed by translation key.
      */
     public function getLatestByUserForKeys(int $userId, string $project, string $locale, array $keys): Collection;
+
+    /**
+     * One page of the suggestions with an id above `$afterId`, in ascending id order, with their `user` loaded.
+     *
+     * @param  string|null                            $project Null for every project.
+     * @return Collection<int, TranslationSuggestion>
+     */
+    public function getAfterId(int $afterId, ?string $project, int $limit): Collection;
+
+    /**
+     * Deletes the suggestions of one project with an id at or below `$id`.
+     *
+     * @return int The number of deleted suggestions.
+     */
+    public function deleteUpToId(int $id, string $project): int;
 }

@@ -68,6 +68,11 @@ $commands[] = Schedule::command('telemetry:prune')->daily();
 
 $commands[] = Schedule::command('notifications:prune')->daily();
 
+// Only production's suggestions are pulled into the committed lang files; elsewhere the cursor would not match.
+if ($appType === 'production') {
+    $commands[] = Schedule::command('translation:prunesuggestions')->daily();
+}
+
 // Raider.IO publishes the open-world deadly-NPC list daily; skips itself while no bucket is configured. In the
 // background, as its Wowhead lookups can take minutes and would hold up every task due after it.
 $commands[] = Schedule::command('openworldnpc:sync')->dailyAt('06:00')->runInBackground()->withoutOverlapping()->onOneServer();

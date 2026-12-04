@@ -410,6 +410,15 @@ return [
         'strings_per_page' => 50,
 
         'max_suggestion_length' => 5000,
+
+        /** The deployment `translation:pullsuggestions` fetches from, through its `api/v1/translation-suggestions` export. */
+        'pull_url' => env('TRANSLATION_PULL_URL') ?: (env('KSG_REMOTE_PRODUCTION_URL') ?: 'https://keystone.guru'),
+
+        /** Holds an Authorization header value ("Bearer <token>") or one "user:password" line of an admin. */
+        'pull_credentials_path' => env('TRANSLATION_PULL_CREDENTIALS_PATH') ?: '~/.config/keystone-guru/combatlog-production-basic-auth',
+
+        /** Suggestions per page of the export */
+        'pull_page_size' => 500,
     ],
 
     /**
