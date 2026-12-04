@@ -256,7 +256,7 @@ return [
     ],
     'tuning' => [
         'index' => [
-            'title'                    => 'Spell Tuning - Compendium',
+            'title'                    => 'Spell Tuning',
             'header'                   => 'Spell Tuning',
             'header_dungeon'           => 'Spell Tuning - :dungeon',
             'intro'                    => 'What each game patch changed about NPC spells, in the numbers players actually see. Only changes to the numbers count - a reworded description with the same numbers is not listed.',
@@ -272,8 +272,8 @@ return [
     ],
     'class' => [
         'index' => [
-            'title'  => 'Compendium - By Class',
-            'header' => 'By Class',
+            'title'  => 'Class Compendium',
+            'header' => 'Class Compendium',
         ],
         'show' => [
             'title'                       => ':name - By Class',

@@ -3,7 +3,7 @@
 return [
     'about' => [
         'title'  => 'About',
-        'header' => 'About Keystone.guru',
+        'header' => 'About',
     ],
     'affixes' => [
         'title'                             => 'Affixes',
@@ -32,10 +32,10 @@ return [
     ],
     'health' => [
         'title'  => 'Health calculation',
-        'header' => 'Health',
+        'header' => 'Health calculation',
     ],
     'mapping' => [
-        'title'                         => 'Mapping',
+        'title'                         => 'Mapping progress',
         'header'                        => 'Mapping progress',
         'enemy_forces_mapping_progress' => 'Enemy forces mapping progress',
         'dungeon'                       => 'Dungeon',
