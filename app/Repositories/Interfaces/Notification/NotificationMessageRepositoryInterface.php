@@ -34,12 +34,13 @@ interface NotificationMessageRepositoryInterface extends BaseRepositoryInterface
     public function firstOrCreateByDedupeKey(string $dedupeKey, array $attributes): NotificationMessage;
 
     /**
-     * When each route last got a message of this type, counting only messages created at or after
-     * $since. Routes are identified by the message's `dungeon_route_id` param.
+     * Each subject's most recent message of this type, counting only messages created at or after
+     * $since. A subject is identified by the integer the message carries in its $subjectParamKey
+     * param, e.g. `dungeon_route_id`.
      *
-     * @return array<int, Carbon> Keyed by dungeon route id.
+     * @return array<int, NotificationMessage> Keyed by subject id.
      */
-    public function getLastCreatedAtByDungeonRouteId(NotificationType $type, Carbon $since): array;
+    public function getLatestBySubjectId(NotificationType $type, string $subjectParamKey, Carbon $since): array;
 
     /**
      * Every site-wide message that has not expired, newest first, as plain arrays so the result can

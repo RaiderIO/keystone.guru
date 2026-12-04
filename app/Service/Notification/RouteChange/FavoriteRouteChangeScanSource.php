@@ -11,7 +11,8 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 
 /**
- * Changed publicly listed routes, each addressed to everyone who favorited it except its author.
+ * Changed publicly listed routes, each its own subject, addressed to everyone who favorited it except
+ * its author.
  */
 class FavoriteRouteChangeScanSource implements RouteChangeScanSourceInterface
 {
@@ -25,9 +26,19 @@ class FavoriteRouteChangeScanSource implements RouteChangeScanSourceInterface
         return NotificationType::FavoriteRouteChanged;
     }
 
-    public function getCooldownDays(): int
+    public function getSubjectParamKey(): string
     {
-        return (int)config('keystoneguru.notifications.favorite_route_cooldown_days');
+        return 'dungeon_route_id';
+    }
+
+    public function getSuppressingType(): ?NotificationType
+    {
+        return null;
+    }
+
+    public function getCooldownStartsAt(Carbon $now): Carbon
+    {
+        return $now->copy()->subDays((int)config('keystoneguru.notifications.favorite_route_cooldown_days'));
     }
 
     /**
@@ -37,7 +48,8 @@ class FavoriteRouteChangeScanSource implements RouteChangeScanSourceInterface
     {
         return $this->dungeonRouteRepository->getFavoritedPublicRoutesChangedBetween($changedAfter, $changedBefore)
             ->map(static fn(DungeonRoute $dungeonRoute): RouteChangeCandidate => new RouteChangeCandidate(
-                $dungeonRoute,
+                $dungeonRoute->id,
+                collect([$dungeonRoute]),
                 $dungeonRoute->favorites
                     ->map(static fn(DungeonRouteFavorite $dungeonRouteFavorite): int => $dungeonRouteFavorite->user_id)
                     ->reject(static fn(int $userId): bool => $userId === $dungeonRoute->author_id)
@@ -46,5 +58,34 @@ class FavoriteRouteChangeScanSource implements RouteChangeScanSourceInterface
                     ->all(),
             ))
             ->values();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public function getParams(RouteChangeCandidate $candidate, Collection $dungeonRoutes): array
+    {
+        /** @var DungeonRoute $dungeonRoute */
+        $dungeonRoute = $dungeonRoutes->first();
+
+        return [
+            'dungeon_route_id' => $dungeonRoute->id,
+            'title'            => $dungeonRoute->title,
+        ];
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public function getUrl(RouteChangeCandidate $candidate, Collection $dungeonRoutes): string
+    {
+        /** @var DungeonRoute $dungeonRoute */
+        $dungeonRoute = $dungeonRoutes->first();
+
+        return route('dungeonroute.view', [
+            'dungeon'      => $dungeonRoute->dungeon,
+            'dungeonroute' => $dungeonRoute,
+            'title'        => $dungeonRoute->getTitleSlug(),
+        ]);
     }
 }

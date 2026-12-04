@@ -4,6 +4,7 @@ namespace App\Repositories\Database\DungeonRoute;
 
 use App\Models\Affix;
 use App\Models\CombatLog\ChallengeModeRun;
+use App\Models\Creator\CreatorFollow;
 use App\Models\Dungeon;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\DungeonRoute\DungeonRouteAiProvider;
@@ -169,6 +170,29 @@ class DungeonRouteRepository extends DatabaseRepository implements DungeonRouteR
             ->whereHas('favorites', static function (EloquentBuilder $builder) {
                 $builder->whereColumn('dungeon_route_favorites.user_id', '!=', 'dungeon_routes.author_id');
             })
+            ->get();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public function getFollowedCreatorPublicRoutesChangedBetween(Carbon $changedAfter, Carbon $changedBefore): Collection
+    {
+        return DungeonRoute::query()
+            ->select(['id', 'public_key', 'dungeon_id', 'author_id', 'title', 'content_updated_at'])
+            ->with(['dungeon', 'author'])
+            ->where('published_state_id', PublishedState::ALL[PublishedState::WORLD])
+            ->whereNull('expires_at')
+            ->where('content_updated_at', '>=', $changedAfter->toDateTimeString())
+            ->where('content_updated_at', '<', $changedBefore->toDateTimeString())
+            ->where('demo', false)
+            ->whereExists(
+                CreatorFollow::query()
+                    ->select('creator_follows.id')
+                    ->whereColumn('creator_follows.creator_user_id', 'dungeon_routes.author_id')
+                    ->whereColumn('creator_follows.user_id', '!=', 'dungeon_routes.author_id')
+                    ->toBase(),
+            )
             ->get();
     }
 

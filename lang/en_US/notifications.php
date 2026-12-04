@@ -15,4 +15,9 @@ return [
         'body'       => ':title was changed by its author.',
         'preference' => 'Changes to routes you favorited',
     ],
+    'creator_route_changed' => [
+        'title'      => 'A creator you follow updated their routes',
+        'body'       => ':name published or updated a route.|:name published or updated :count routes.',
+        'preference' => 'Routes published or updated by creators you follow',
+    ],
 ];

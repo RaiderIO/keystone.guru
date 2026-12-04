@@ -19,6 +19,9 @@ enum NotificationType: string
     /** Edits landed on a publicly listed route the recipient favorited; params: `dungeon_route_id`, `title`. */
     case FavoriteRouteChanged = 'favorite_route_changed';
 
+    /** A creator the recipient follows published or edited publicly listed routes; params: `creator_user_id`, `name`, `route_count`. */
+    case CreatorRouteChanged = 'creator_route_changed';
+
     public function titleLangKey(): string
     {
         return sprintf('notifications.%s.title', $this->value);
@@ -43,6 +46,7 @@ enum NotificationType: string
             self::AdminCustom          => 'fa-bullhorn',
             self::MajorRelease         => 'fa-rocket',
             self::FavoriteRouteChanged => 'fa-star',
+            self::CreatorRouteChanged  => 'fa-user-check',
         };
     }
 
@@ -55,6 +59,7 @@ enum NotificationType: string
             self::AdminCustom          => true,
             self::MajorRelease         => false,
             self::FavoriteRouteChanged => false,
+            self::CreatorRouteChanged  => false,
         };
     }
 
@@ -70,7 +75,7 @@ enum NotificationType: string
     public function supportedChannels(): array
     {
         return match ($this) {
-            self::AdminCustom, self::MajorRelease, self::FavoriteRouteChanged => [NotificationChannel::Internal],
+            self::AdminCustom, self::MajorRelease, self::FavoriteRouteChanged, self::CreatorRouteChanged => [NotificationChannel::Internal],
         };
     }
 }

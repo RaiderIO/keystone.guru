@@ -3,6 +3,7 @@
 namespace Tests\Feature\App\Models;
 
 use App\Models\CombatLog\ChallengeModeRun;
+use App\Models\Creator\CreatorFollow;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\DungeonRoute\DungeonRouteThumbnail;
 use App\Models\DungeonRoute\DungeonRouteThumbnailVariant;
@@ -128,6 +129,31 @@ final class UserTest extends PublicTestCase
             File::query()->where('id', $file->id)->delete();
             DungeonRoute::query()->where('id', $dungeonRoute->id)->delete();
             User::query()->where('id', $user->id)->delete();
+        }
+    }
+
+    #[Test]
+    public function delete_givenUserFollowingAndFollowedByCreators_deletesOnlyTheirFollows(): void
+    {
+        // Arrange
+        $user            = User::factory()->create();
+        $creator         = User::factory()->create();
+        $follower        = User::factory()->create();
+        $followedCreator = CreatorFollow::factory()->forFollower($user)->forCreator($creator)->create();
+        $followedUser    = CreatorFollow::factory()->forFollower($follower)->forCreator($user)->create();
+        $unrelated       = CreatorFollow::factory()->forFollower($follower)->forCreator($creator)->create();
+
+        try {
+            // Act
+            $user->delete();
+
+            // Assert
+            $this->assertDatabaseMissing('creator_follows', ['id' => $followedCreator->id]);
+            $this->assertDatabaseMissing('creator_follows', ['id' => $followedUser->id]);
+            $this->assertDatabaseHas('creator_follows', ['id' => $unrelated->id]);
+        } finally {
+            CreatorFollow::query()->whereKey([$followedCreator->id, $followedUser->id, $unrelated->id])->delete();
+            User::query()->whereKey([$user->id, $creator->id, $follower->id])->delete();
         }
     }
 

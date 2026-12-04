@@ -35,6 +35,7 @@ use App\Repositories\Interfaces\UserPinnedDungeonRouteRepositoryInterface;
 use App\Repositories\Interfaces\UserRepositoryInterface;
 use App\Repositories\Interfaces\UserSocialLinkRepositoryInterface;
 use App\Service\Creator\CreatorDirectoryServiceInterface;
+use App\Service\Creator\CreatorFollowServiceInterface;
 use App\Service\DungeonRoute\CoverageServiceInterface;
 use App\Service\DungeonRoute\DungeonRouteCollectionServiceInterface;
 use App\Service\DungeonRoute\ThumbnailServiceInterface;
@@ -81,6 +82,7 @@ class ProfileController extends Controller
         ThumbnailServiceInterface              $thumbnailService,
         DungeonRouteCollectionServiceInterface $dungeonRouteCollectionService,
         CreatorDirectoryServiceInterface       $creatorDirectoryService,
+        CreatorFollowServiceInterface          $creatorFollowService,
     ): View|RedirectResponse {
         // The slug column's collation matches /user/Wotuu to the stored `wotuu`; send those to the one canonical URL
         if ($request->route()?->originalParameter('user') !== $user->slug) {
@@ -100,6 +102,8 @@ class ProfileController extends Controller
         /** @var Collection<int, int> $pinnedDungeonRouteCollectionCoveredDungeonCounts Keyed by collection id. */
         $pinnedDungeonRouteCollectionCoveredDungeonCounts = collect();
         $creatorStats                                     = null;
+        $canFollowCreator                                 = false;
+        $isFollowingCreator                               = false;
 
         if ($creatorProfileActive) {
             $creatorStats = $creatorDirectoryService->getCreatorStats(
@@ -117,6 +121,9 @@ class ProfileController extends Controller
             $socialLinks = $user->socialLinks;
 
             $viewer = Auth::user();
+
+            $canFollowCreator   = Gate::allows('follow', $user);
+            $isFollowingCreator = $creatorFollowService->isFollowing($viewer, $user);
 
             // A pin only records intent - the viewer's own visibility rules still decide what is
             // actually shown, so pinning an unpublished route does not expose it
@@ -147,6 +154,8 @@ class ProfileController extends Controller
             'pinnedDungeonRouteCollectionDungeonRoutes'        => $pinnedDungeonRouteCollectionDungeonRoutes,
             'pinnedDungeonRouteCollectionCoveredDungeonCounts' => $pinnedDungeonRouteCollectionCoveredDungeonCounts,
             'creatorStats'                                     => $creatorStats,
+            'canFollowCreator'                                 => $canFollowCreator,
+            'isFollowingCreator'                               => $isFollowingCreator,
         ]);
     }
 

@@ -105,6 +105,8 @@ use App\Service\Coordinates\CoordinatesService;
 use App\Service\Coordinates\CoordinatesServiceInterface;
 use App\Service\Creator\CreatorDirectoryService;
 use App\Service\Creator\CreatorDirectoryServiceInterface;
+use App\Service\Creator\CreatorFollowService;
+use App\Service\Creator\CreatorFollowServiceInterface;
 use App\Service\Discord\DiscordApiService;
 use App\Service\Discord\DiscordApiServiceInterface;
 use App\Service\Dungeon\DungeonNavigationGameVersionService;
@@ -196,6 +198,7 @@ use App\Service\Notification\NotificationRenderServiceInterface;
 use App\Service\Notification\NotificationService;
 use App\Service\Notification\NotificationServiceInterface;
 use App\Service\Notification\Renderer\AdminCustomNotificationRenderer;
+use App\Service\Notification\Renderer\CreatorRouteChangedNotificationRenderer;
 use App\Service\Notification\Renderer\FavoriteRouteChangedNotificationRenderer;
 use App\Service\Notification\Renderer\MajorReleaseNotificationRenderer;
 use App\Service\Notification\RouteChange\RouteChangeNotificationScanService;
@@ -298,6 +301,7 @@ class KeystoneGuruServiceProvider extends ServiceProvider
         $this->app->bind(AdProviderServiceInterface::class, AdProviderService::class);
         $this->app->bind(UrlThreatServiceInterface::class, UrlThreatService::class);
         $this->app->bind(CreatorDirectoryServiceInterface::class, CreatorDirectoryService::class);
+        $this->app->bind(CreatorFollowServiceInterface::class, CreatorFollowService::class);
         $this->app->bind(WowheadServiceInterface::class, WowheadService::class);
         $this->app->bind(WowheadTranslationServiceInterface::class, WowheadTranslationService::class);
         if (
@@ -416,6 +420,7 @@ class KeystoneGuruServiceProvider extends ServiceProvider
         // a new notification type or delivery channel is one registration here and nothing else
         $this->app->tag([
             AdminCustomNotificationRenderer::class,
+            CreatorRouteChangedNotificationRenderer::class,
             MajorReleaseNotificationRenderer::class,
             FavoriteRouteChangedNotificationRenderer::class,
         ], 'notification.renderers');

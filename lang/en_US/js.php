@@ -495,6 +495,8 @@ return [
     'route_continue_in_season_successful'      => 'Route continued in the new season - you can find the copy in your routes',
     'dungeonroute_favorite_added_success'      => 'Route added to your favorites',
     'dungeonroute_favorite_removed_success'    => 'Route removed from your favorites',
+    'creator_follow_added_success'             => 'You now follow this creator',
+    'creator_follow_removed_success'           => 'You no longer follow this creator',
     'thumbnail_carousel_label'                 => 'Route thumbnails',
     'thumbnail_carousel_previous'              => 'Previous thumbnail',
     'thumbnail_carousel_next'                  => 'Next thumbnail',

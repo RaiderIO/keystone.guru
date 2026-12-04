@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Email\CustomPasswordResetEmail;
 use App\Logic\Utils\HtmlSanitizer;
+use App\Models\Creator\CreatorFollow;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\DungeonRoute\DungeonRouteCollection;
 use App\Models\Feature\Feature;
@@ -632,6 +633,7 @@ class User extends Authenticatable implements LaratrustUser, OAuthenticatable
             // UserReport has no deleting hook, so a mass delete is fine here
             $user->reports()->delete();
             $user->notificationPreferences()->delete();
+            CreatorFollow::query()->where('user_id', $user->id)->orWhere('creator_user_id', $user->id)->delete();
 
             // Same as the dungeon routes above - PatreonUserLink::deleting drops the user's patreon benefits
             $user->patreonUserLink()->first()?->delete();

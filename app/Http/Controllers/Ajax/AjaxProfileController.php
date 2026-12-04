@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Patreon\PatreonAdFreeGiveaway;
 use App\Models\Patreon\PatreonBenefit;
 use App\Models\User;
+use App\Service\Creator\CreatorFollowServiceInterface;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -63,6 +64,33 @@ class AjaxProfileController extends Controller
         Gate::authorize('revokeAdFreeGiveaway', $user);
 
         $user->patreonAdFreeGiveaway->delete();
+
+        return response()->noContent();
+    }
+
+    /**
+     * @throws AuthorizationException
+     */
+    public function follow(Request $request, User $user, CreatorFollowServiceInterface $creatorFollowService): Response
+    {
+        Gate::authorize('follow', $user);
+
+        /** @var User $follower */
+        $follower = Auth::user();
+
+        $creatorFollowService->follow($follower, $user);
+
+        return response()->noContent();
+    }
+
+    public function followDelete(Request $request, User $user, CreatorFollowServiceInterface $creatorFollowService): Response
+    {
+        // Deliberately not gated like follow() is: a creator profile may stop being viewable after it was
+        // followed, and the user must still be able to stop following it afterwards
+        /** @var User $follower */
+        $follower = Auth::user();
+
+        $creatorFollowService->unfollow($follower, $user);
 
         return response()->noContent();
     }

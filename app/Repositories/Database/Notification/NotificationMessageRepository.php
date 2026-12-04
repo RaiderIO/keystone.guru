@@ -32,28 +32,28 @@ class NotificationMessageRepository extends DatabaseRepository implements Notifi
     /**
      * {@inheritDoc}
      */
-    public function getLastCreatedAtByDungeonRouteId(NotificationType $type, Carbon $since): array
+    public function getLatestBySubjectId(NotificationType $type, string $subjectParamKey, Carbon $since): array
     {
-        $lastCreatedAtById = [];
+        $latestBySubjectId = [];
 
         $notificationMessages = NotificationMessage::query()
             ->where('type', $type)
             ->where('created_at', '>=', $since)
-            ->get(['id', 'params', 'created_at']);
+            ->get(['id', 'type', 'params', 'bypasses_preferences', 'created_at']);
 
         foreach ($notificationMessages as $notificationMessage) {
-            $dungeonRouteId = (int)($notificationMessage->params['dungeon_route_id'] ?? 0);
-            if ($dungeonRouteId === 0) {
+            $subjectId = (int)($notificationMessage->params[$subjectParamKey] ?? 0);
+            if ($subjectId === 0) {
                 continue;
             }
 
-            $lastCreatedAt = $lastCreatedAtById[$dungeonRouteId] ?? null;
-            if ($lastCreatedAt === null || $notificationMessage->created_at->greaterThan($lastCreatedAt)) {
-                $lastCreatedAtById[$dungeonRouteId] = $notificationMessage->created_at;
+            $latest = $latestBySubjectId[$subjectId] ?? null;
+            if ($latest === null || $notificationMessage->created_at->greaterThan($latest->created_at)) {
+                $latestBySubjectId[$subjectId] = $notificationMessage;
             }
         }
 
-        return $lastCreatedAtById;
+        return $latestBySubjectId;
     }
 
     /**

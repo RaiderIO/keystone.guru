@@ -2,10 +2,12 @@
 
 namespace App\Policies;
 
+use App\Features\CreatorProfiles;
 use App\Models\Laratrust\Role;
 use App\Models\User;
 use Illuminate\Auth\Access\HandlesAuthorization;
 use Illuminate\Auth\Access\Response;
+use Laravel\Pennant\Feature;
 
 class UserPolicy
 {
@@ -18,6 +20,24 @@ class UserPolicy
     {
         // A user may only ever update their own settings
         return $user->id === $target->id;
+    }
+
+    /**
+     * Determine whether the user can see the target's creator profile: the bio, socials and pinned
+     * routes that {@see CreatorProfiles} puts on top of the plain profile page.
+     */
+    public function viewCreatorProfile(User $user, User $target): bool
+    {
+        return Feature::for($user)->active(CreatorProfiles::class);
+    }
+
+    /**
+     * Determine whether the user can start following the target as a creator. Never consulted when
+     * unfollowing: a follow stays removable after the profile stopped being viewable.
+     */
+    public function follow(User $user, User $target): bool
+    {
+        return $user->id !== $target->id && $this->viewCreatorProfile($user, $target);
     }
 
     /**
