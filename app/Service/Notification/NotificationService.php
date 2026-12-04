@@ -24,7 +24,7 @@ use Illuminate\Support\Facades\DB;
 
 class NotificationService implements NotificationServiceInterface
 {
-    private const string ACTIVE_GLOBALS_CACHE_KEY = 'notifications:globals:active:v2';
+    private const string ACTIVE_GLOBALS_CACHE_KEY = 'notifications:globals:active';
 
     private const string UNREAD_COUNT_CACHE_KEY_FORMAT = 'notifications:unread:%d';
 
