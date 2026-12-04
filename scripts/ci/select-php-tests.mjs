@@ -83,10 +83,12 @@ const ATTRIBUTED_PER_FILE_PATTERN = /^tests\//;
  *     sourceFiles: () => {path: string, content: string}[],
  *     baseBlob: (file: string) => ?string,
  *     changedRanges: (file: string) => ?Array<[number, number]>,
+ *     filesChangedSince: (commit: string) => ?string[],
  * }} Repository
  *
  * `baseBlob` is the git blob id of the file before the change; `changedRanges` are the line ranges of
- * that version the change modifies, an insertion between lines n and n+1 being [n, n+1].
+ * that version the change modifies, an insertion between lines n and n+1 being [n, n+1];
+ * `filesChangedSince` lists what changed between a commit and that base, null when it cannot tell.
  *
  * @typedef {{mode: string, reason: string, tests: string[], reasons: Object<string, string[]>}} Selection
  */
@@ -99,6 +101,11 @@ export function selectTests({changedFiles, map, now, repository}) {
     const mapProblem = validateMap(map, now);
     if (mapProblem !== null) {
         return full(mapProblem);
+    }
+
+    const changedOnMaster = repository.filesChangedSince(map.commit);
+    if (changedOnMaster === null) {
+        return full(`the test impact map's commit ${map.commit} cannot be compared with this pull request's base`);
     }
 
     /** @type {Map<string, Set<string>>} */
@@ -114,6 +121,30 @@ export function selectTests({changedFiles, map, now, repository}) {
     };
     const testClassNames = indexes => indexes.map(index => map.testClasses[index]);
 
+    // A reader nothing executed either (an interface extending another) is followed to its own readers.
+    const addReaderTests = (unexecutedFile, visited) => {
+        for (const reader of filesReferencing(unexecutedFile, repository)) {
+            if (visited.has(reader.path)) {
+                continue;
+            }
+            visited.add(reader.path);
+
+            const readerEntry = map.files[reader.path];
+            if ((readerEntry?.tests ?? []).length === 0) {
+                for (const testFile of testsReferencing(reader.path, repository)) {
+                    add(testFile, `references ${reader.path}, which uses ${unexecutedFile}`);
+                }
+                addReaderTests(reader.path, visited);
+                continue;
+            }
+
+            for (const testClass of testClassNames(testsExecutingUse(readerEntry, reader, unexecutedFile))) {
+                add(testClassToFile(testClass), `executes ${reader.path}, which uses ${unexecutedFile}`);
+            }
+        }
+    };
+    const mapBackedChanges = [];
+
     for (const changedFile of [...new Set(changedFiles)].sort()) {
         if (TEST_FILE_PATTERN.test(changedFile)) {
             add(changedFile, `${changedFile} changed`);
@@ -125,6 +156,7 @@ export function selectTests({changedFiles, map, now, repository}) {
         }
 
         if (MAP_BACKED_PATTERN.test(changedFile)) {
+            mapBackedChanges.push(changedFile);
             const entry = map.files[changedFile];
             if (entry === undefined
                 && repository.exists(changedFile)
@@ -140,11 +172,7 @@ export function selectTests({changedFiles, map, now, repository}) {
             // No line of it ran last night: an interface, an enum or a constants holder, or a new file.
             // Its readers did run, so take theirs.
             if ((entry?.tests ?? []).length === 0) {
-                for (const reader of filesReferencing(changedFile, repository)) {
-                    for (const testClass of testClassNames(testsExecutingUse(map.files[reader.path], reader, changedFile))) {
-                        add(testClassToFile(testClass), `executes ${reader.path}, which uses ${changedFile}`);
-                    }
-                }
+                addReaderTests(changedFile, new Set([changedFile]));
             }
 
             for (const testFile of testsReferencing(changedFile, repository)) {
@@ -172,6 +200,28 @@ export function selectTests({changedFiles, map, now, repository}) {
         }
 
         return full(`${changedFile} is not covered by the test impact map`);
+    }
+
+    // The map predates what master merged since: a new test, or a caller that now reaches a changed
+    // file, is not in it yet.
+    if (mapBackedChanges.length > 0) {
+        for (const masterFile of changedOnMaster) {
+            if (TEST_FILE_PATTERN.test(masterFile)) {
+                add(masterFile, `${masterFile} changed on master since the test impact map was built`);
+                continue;
+            }
+
+            const source = repository.sourceFiles().find(candidate => candidate.path === masterFile);
+            if (source === undefined || !mapBackedChanges.some(changed => fileToClass(changed) !== null && referencesClass(source, changed))) {
+                continue;
+            }
+            for (const testClass of testClassNames(map.files[masterFile]?.tests ?? [])) {
+                add(testClassToFile(testClass), `executes ${masterFile}, which changed on master since the map and uses a changed file`);
+            }
+            for (const testFile of testsReferencing(masterFile, repository)) {
+                add(testFile, `references ${masterFile}, which changed on master since the map and uses a changed file`);
+            }
+        }
     }
 
     const tests = [...selected.keys()].sort();
@@ -480,6 +530,21 @@ function fileRepository(rootDir, base) {
         changedRanges: file => {
             try {
                 return changedRangesFromDiff(git(['diff', '-U0', '--no-renames', base, 'HEAD', '--', file]));
+            } catch {
+                return null;
+            }
+        },
+        filesChangedSince: commit => {
+            const diff = () => git(['diff', '--name-only', '--no-renames', commit, base]).split('\n').filter(Boolean);
+            try {
+                return diff();
+            } catch {
+                // The checkout is shallow: the map's commit has to be fetched before it can be diffed.
+            }
+            try {
+                git(['fetch', '--quiet', '--no-tags', '--depth=1', 'origin', commit]);
+
+                return diff();
             } catch {
                 return null;
             }

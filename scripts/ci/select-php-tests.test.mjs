@@ -48,7 +48,7 @@ function makeMap(files, generatedAt = '2026-12-03T03:00:00+00:00') {
     };
 }
 
-function makeRepository({tests = {}, source = {}, blobs = {}, ranges = {}} = {}) {
+function makeRepository({tests = {}, source = {}, blobs = {}, ranges = {}, changedOnMaster = []} = {}) {
     const existing = new Set([...Object.keys(tests), ...Object.keys(source)]);
 
     return {
@@ -57,6 +57,7 @@ function makeRepository({tests = {}, source = {}, blobs = {}, ranges = {}} = {})
         sourceFiles: () => Object.entries(source).map(([file, content]) => ({path: file, content})),
         baseBlob: file => blobs[file] ?? BLOB,
         changedRanges: file => ranges[file] ?? null,
+        filesChangedSince: () => changedOnMaster,
     };
 }
 
@@ -472,6 +473,116 @@ describe('selectTests', () => {
 
             // Assert
             expect(selection.tests).toEqual([downloadTest, otherTest]);
+        });
+    });
+
+    it('selectTests_givenInterfaceExtendedByAnotherUnexecutedInterface_returnsTestsOfTheInnerInterfacesUsers', () => {
+        // Arrange
+        const parent = 'app/Logging/StructuredLoggingInterface.php';
+        const child = 'app/Service/CombatLog/Logging/ZoneChangeSplitterLoggingInterface.php';
+        const implementer = 'app/Service/CombatLog/Logging/ZoneChangeSplitterLogging.php';
+        const splitterTest = 'tests/Unit/App/Service/CombatLog/ZoneChangeSplitterTest.php';
+        const repository = makeRepository({
+            tests: {[splitterTest]: '', [PARSER_TEST]: ''},
+            source: {
+                [parent]: 'interface StructuredLoggingInterface {}',
+                [child]: 'use App\\Logging\\StructuredLoggingInterface;\ninterface ZoneChangeSplitterLoggingInterface extends StructuredLoggingInterface {}',
+                [implementer]: 'class ZoneChangeSplitterLogging implements ZoneChangeSplitterLoggingInterface {}',
+            },
+        });
+        const map = makeMap({[parent]: {tests: []}, [child]: {tests: []}, [implementer]: {tests: [splitterTest]}});
+
+        // Act
+        const selection = selectTests({changedFiles: [parent], map, now: NOW, repository});
+
+        // Assert
+        expect(selection.mode).toBe(MODE_SELECTED);
+        expect(selection.tests).toEqual([splitterTest]);
+    });
+
+    it('selectTests_givenReadersReferencingEachOther_returnsWithoutLooping', () => {
+        // Arrange
+        const a = 'app/Contracts/A.php';
+        const b = 'app/Contracts/B.php';
+        const c = 'app/Contracts/C.php';
+        const repository = makeRepository({source: {[a]: 'interface A {}', [b]: 'interface B extends A, C {}', [c]: 'interface C extends B {}'}});
+        const map = makeMap({[a]: {tests: []}, [b]: {tests: []}, [c]: {tests: []}});
+
+        // Act
+        const selection = selectTests({changedFiles: [a], map, now: NOW, repository});
+
+        // Assert
+        expect(selection.mode).toBe(MODE_NONE);
+    });
+
+    describe('changes merged on master since the map', () => {
+        const newControllerTest = 'tests/Feature/Controller/NewRouteControllerTest.php';
+
+        it('selectTests_givenMapCommitThatCannotBeCompared_returnsFull', () => {
+            // Arrange
+            const repository = makeRepository({tests: {[ROUTE_SERVICE_TEST]: ''}, source: {[ROUTE_SERVICE]: ''}});
+            repository.filesChangedSince = () => null;
+
+            // Act
+            const selection = selectTests({changedFiles: [ROUTE_SERVICE], map: makeMap({[ROUTE_SERVICE]: {tests: [ROUTE_SERVICE_TEST]}}), now: NOW, repository});
+
+            // Assert
+            expect(selection.mode).toBe(MODE_FULL);
+            expect(selection.reason).toBe("the test impact map's commit abc cannot be compared with this pull request's base");
+        });
+
+        it('selectTests_givenTestMergedSinceTheMap_returnsItAlongsideTheMappedTests', () => {
+            // Arrange
+            const repository = makeRepository({
+                tests: {[ROUTE_SERVICE_TEST]: '', [newControllerTest]: ''},
+                source: {[ROUTE_SERVICE]: ''},
+                changedOnMaster: [newControllerTest, 'readme.md'],
+            });
+
+            // Act
+            const selection = selectTests({changedFiles: [ROUTE_SERVICE], map: makeMap({[ROUTE_SERVICE]: {tests: [ROUTE_SERVICE_TEST]}}), now: NOW, repository});
+
+            // Assert
+            expect(selection.tests).toEqual([newControllerTest, ROUTE_SERVICE_TEST]);
+        });
+
+        it('selectTests_givenOnlyFilesPhpunitNeverLoads_returnsNoneDespiteTestsMergedSinceTheMap', () => {
+            // Arrange
+            const repository = makeRepository({tests: {[newControllerTest]: ''}, changedOnMaster: [newControllerTest]});
+
+            // Act
+            const selection = selectTests({changedFiles: ['readme.md'], map: makeMap({}), now: NOW, repository});
+
+            // Assert
+            expect(selection.mode).toBe(MODE_NONE);
+        });
+
+        it('selectTests_givenCallerChangedOnMasterThatUsesTheChangedFile_returnsTheCallersTests', () => {
+            // Arrange
+            const caller = 'app/Http/Controllers/RouteController.php';
+            const unrelated = 'app/Http/Controllers/OtherController.php';
+            const callerTest = 'tests/Feature/Controller/RouteControllerTest.php';
+            const otherTest = 'tests/Feature/Controller/OtherControllerTest.php';
+            const repository = makeRepository({
+                tests: {[ROUTE_SERVICE_TEST]: '', [callerTest]: '', [otherTest]: ''},
+                source: {
+                    [ROUTE_SERVICE]: '',
+                    [caller]: 'use App\\Service\\DungeonRoute\\DungeonRouteService;',
+                    [unrelated]: 'use App\\Service\\Other\\OtherService;',
+                },
+                changedOnMaster: [caller, unrelated],
+            });
+            const map = makeMap({
+                [ROUTE_SERVICE]: {tests: [ROUTE_SERVICE_TEST]},
+                [caller]: {tests: [callerTest]},
+                [unrelated]: {tests: [otherTest]},
+            });
+
+            // Act
+            const selection = selectTests({changedFiles: [ROUTE_SERVICE], map, now: NOW, repository});
+
+            // Assert
+            expect(selection.tests).toEqual([callerTest, ROUTE_SERVICE_TEST]);
         });
     });
 
