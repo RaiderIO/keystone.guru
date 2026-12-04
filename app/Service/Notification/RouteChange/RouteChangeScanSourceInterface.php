@@ -35,7 +35,7 @@ interface RouteChangeScanSourceInterface
     public function getCooldownStartsAt(Carbon $now): Carbon;
 
     /**
-     * The subjects with at least one route whose `updated_at` lies in [$changedAfter, $changedBefore),
+     * The subjects with at least one route whose `content_updated_at` lies in [$changedAfter, $changedBefore),
      * each with those routes and its recipients. Each route's `dungeon` relation must be loaded.
      *
      * @return Collection<int, RouteChangeCandidate>

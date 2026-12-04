@@ -54,7 +54,7 @@ class RouteChangeNotificationScanService implements RouteChangeNotificationScanS
 
             $coveredUntil  = $latestNotificationMessage === null ? null : $this->getCoveredUntil($latestNotificationMessage, $settleMinutes);
             $dungeonRoutes = $candidate->dungeonRoutes
-                ->filter(static fn(DungeonRoute $dungeonRoute): bool => $coveredUntil === null || $dungeonRoute->updated_at->greaterThanOrEqualTo($coveredUntil))
+                ->filter(static fn(DungeonRoute $dungeonRoute): bool => $coveredUntil === null || $dungeonRoute->content_updated_at->greaterThanOrEqualTo($coveredUntil))
                 ->values();
             if ($dungeonRoutes->isEmpty()) {
                 continue;
@@ -113,7 +113,7 @@ class RouteChangeNotificationScanService implements RouteChangeNotificationScanS
         $changedAtByDungeonRouteId = [];
         foreach ($candidates as $candidate) {
             foreach ($candidate->dungeonRoutes as $dungeonRoute) {
-                $changedAtByDungeonRouteId[$dungeonRoute->id] = $dungeonRoute->updated_at;
+                $changedAtByDungeonRouteId[$dungeonRoute->id] = $dungeonRoute->content_updated_at;
             }
         }
 

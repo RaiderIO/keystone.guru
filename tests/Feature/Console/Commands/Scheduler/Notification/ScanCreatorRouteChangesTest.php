@@ -294,6 +294,35 @@ final class ScanCreatorRouteChangesTest extends PublicTestCase
     }
 
     /**
+     * dungeonroute:touch, a team change or an enemy forces refresh moves updated_at without anyone editing the route.
+     */
+    #[Test]
+    public function handle_givenRouteWhoseUpdatedAtMovedWithoutAnEdit_leavesItOut(): void
+    {
+        try {
+            // Arrange
+            $creator = $this->createUser();
+            $this->createFollower($creator);
+            $untouchedRoute = $this->createRoute($creator, Carbon::now()->subDays(10));
+            $editedRoute    = $this->createRoute($creator, Carbon::now()->subHours(2));
+            DungeonRoute::query()
+                ->whereKey([$untouchedRoute->id, $editedRoute->id])
+                ->toBase()
+                ->update(['updated_at' => Carbon::now()->subHours(2)->toDateTimeString()]);
+
+            // Act
+            $this->runScan();
+
+            // Assert
+            $notificationMessages = $this->getMessagesForCreator($creator);
+            self::assertCount(1, $notificationMessages);
+            self::assertSame(1, $notificationMessages->first()->params['route_count']);
+        } finally {
+            $this->cleanUp();
+        }
+    }
+
+    /**
      * @param array<string, mixed> $attributes
      */
     #[Test]
@@ -375,7 +404,7 @@ final class ScanCreatorRouteChangesTest extends PublicTestCase
     /**
      * @param array<string, mixed> $attributes
      */
-    private function createRoute(User $author, Carbon $updatedAt, array $attributes = []): DungeonRoute
+    private function createRoute(User $author, Carbon $contentUpdatedAt, array $attributes = []): DungeonRoute
     {
         $dungeonRoute = DungeonRoute::factory()->create([
             'author_id'          => $author->id,
@@ -385,7 +414,7 @@ final class ScanCreatorRouteChangesTest extends PublicTestCase
         ]);
         $this->dungeonRoutes[] = $dungeonRoute;
 
-        DungeonRoute::query()->whereKey($dungeonRoute->id)->toBase()->update(['updated_at' => $updatedAt->toDateTimeString()]);
+        DungeonRoute::query()->whereKey($dungeonRoute->id)->toBase()->update(['content_updated_at' => $contentUpdatedAt->toDateTimeString()]);
 
         return $dungeonRoute;
     }

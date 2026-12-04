@@ -66,7 +66,7 @@ interface DungeonRouteRepositoryInterface extends BaseRepositoryInterface
     public function getFavoritedPublicRoutesChangedBetween(Carbon $changedAfter, Carbon $changedBefore): Collection;
 
     /**
-     * Publicly listed, non-sandbox, non-demo routes whose updated_at lies in [$changedAfter, $changedBefore)
+     * Publicly listed, non-sandbox, non-demo routes whose content_updated_at lies in [$changedAfter, $changedBefore)
      * and whose author somebody follows, with `dungeon` and `author` loaded.
      *
      * @return Collection<int, DungeonRoute>

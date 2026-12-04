@@ -179,12 +179,12 @@ class DungeonRouteRepository extends DatabaseRepository implements DungeonRouteR
     public function getFollowedCreatorPublicRoutesChangedBetween(Carbon $changedAfter, Carbon $changedBefore): Collection
     {
         return DungeonRoute::query()
-            ->select(['id', 'public_key', 'dungeon_id', 'author_id', 'title', 'updated_at'])
+            ->select(['id', 'public_key', 'dungeon_id', 'author_id', 'title', 'content_updated_at'])
             ->with(['dungeon', 'author'])
             ->where('published_state_id', PublishedState::ALL[PublishedState::WORLD])
             ->whereNull('expires_at')
-            ->where('updated_at', '>=', $changedAfter->toDateTimeString())
-            ->where('updated_at', '<', $changedBefore->toDateTimeString())
+            ->where('content_updated_at', '>=', $changedAfter->toDateTimeString())
+            ->where('content_updated_at', '<', $changedBefore->toDateTimeString())
             ->where('demo', false)
             ->whereExists(
                 CreatorFollow::query()
