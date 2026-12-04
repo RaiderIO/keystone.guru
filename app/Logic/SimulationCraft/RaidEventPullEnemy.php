@@ -7,6 +7,7 @@ use App\Models\Npc\Npc;
 use App\Models\Npc\NpcClassification;
 use App\Models\SimulationCraft\SimulationCraftRaidEventsOptions;
 use Illuminate\Support\Str;
+use RuntimeException;
 
 class RaidEventPullEnemy implements RaidEventOutputInterface, RaidEventPullEnemyInterface
 {
@@ -39,7 +40,7 @@ class RaidEventPullEnemy implements RaidEventOutputInterface, RaidEventPullEnemy
     {
         $name = sprintf('%s_%s', self::getNpcSlug($this->enemy->npc), $this->enemyIndexInPull);
 
-        if ($this->enemy->npc->classification_id === NpcClassification::ALL[NpcClassification::NPC_CLASSIFICATION_BOSS]) {
+        if ($this->enemy->npc?->classification_id === NpcClassification::ALL[NpcClassification::NPC_CLASSIFICATION_BOSS]) {
             $name = sprintf('BOSS_%s', $name);
         }
 
@@ -51,7 +52,7 @@ class RaidEventPullEnemy implements RaidEventOutputInterface, RaidEventPullEnemy
      */
     public function toString(): string
     {
-        $health = $this->calculateHealth($this->options, $this->enemy->npc);
+        $health = $this->calculateHealth($this->options, $this->enemy->npc ?? throw new RuntimeException(sprintf('Enemy %d has no npc', $this->enemy->id)));
 
         return sprintf('"%s":%d', $this->getName(), $health);
     }
@@ -64,7 +65,7 @@ class RaidEventPullEnemy implements RaidEventOutputInterface, RaidEventPullEnemy
     public static function calculateNpcHealth(SimulationCraftRaidEventsOptions $options, Npc $npc, bool $affixExempt = false): int
     {
         return (int)($npc->calculateHealthForKey(
-            $options->dungeonRoute->mappingVersion->gameVersion,
+            $options->dungeonRoute->getMappingVersionOrFail()->gameVersion,
             $options->key_level,
             $options->getAffixes(),
             $affixExempt,
@@ -74,8 +75,8 @@ class RaidEventPullEnemy implements RaidEventOutputInterface, RaidEventPullEnemy
     /**
      * The name an NPC goes by in a SimulationCraft pull - different NPC ids may share one.
      */
-    public static function getNpcSlug(Npc $npc): string
+    public static function getNpcSlug(?Npc $npc): string
     {
-        return Str::slug(__($npc->name));
+        return $npc === null ? '' : Str::slug(__($npc->name));
     }
 }

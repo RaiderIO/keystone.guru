@@ -169,11 +169,11 @@ final class APIPatreonDiagnosticsControllerTest extends PublicTestCase
         $this->mockPatreonService([$this->campaignMember(self::CAMPAIGN_EMAIL, ['2971575'])]);
 
         // Act
-        $response = $this->getJson(route('api.v1.patreon.user', ['user_id' => $this->user->id]));
+        $response = $this->getJson(route('api.v1.patreon.user', ['user_id' => $this->linkedUser()->id]));
 
         // Assert
         $response->assertOk();
-        $response->assertJsonPath('data.user_id', $this->user->id);
+        $response->assertJsonPath('data.user_id', $this->linkedUser()->id);
         $response->assertJsonPath('data.member.result', ApplyPaidBenefitsForMemberResult::Applied->name);
         $response->assertJsonPath('data.member.benefits_to_add', [PatreonBenefit::AD_FREE]);
 
@@ -190,20 +190,20 @@ final class APIPatreonDiagnosticsControllerTest extends PublicTestCase
         // them and has reported MemberNotLinked ever since, which looks exactly like never having linked
         $this->actingAsAdmin();
         $this->createLinkedUser('stale-link-email-4373@other-provider.test');
-        $this->mockPatreonService([$this->campaignMember($this->user->email, ['2971575'])]);
+        $this->mockPatreonService([$this->campaignMember($this->linkedUser()->email, ['2971575'])]);
 
         // Act
-        $response = $this->getJson(route('api.v1.patreon.user', ['user_id' => $this->user->id]));
+        $response = $this->getJson(route('api.v1.patreon.user', ['user_id' => $this->linkedUser()->id]));
 
         // Assert
         $response->assertOk();
         $response->assertJsonPath('data.member', null);
         $driftCandidate = (string)$response->json('data.email_drift_candidate');
         $this->assertNotSame('', $driftCandidate);
-        $this->assertStringNotContainsString($this->user->email, $driftCandidate);
+        $this->assertStringNotContainsString($this->linkedUser()->email, $driftCandidate);
 
         // The domain survives masking, which is what makes the drift readable against the link's email
-        $emailDomain = mb_strstr($this->user->email, '@');
+        $emailDomain = mb_strstr($this->linkedUser()->email, '@');
         $this->assertIsString($emailDomain);
         $this->assertTrue($emailDomain !== '');
         $this->assertStringEndsWith($emailDomain, $driftCandidate);
@@ -216,14 +216,14 @@ final class APIPatreonDiagnosticsControllerTest extends PublicTestCase
         // Arrange - the truncation fingerprint: the sync ran, but never got to this patron's page
         $this->actingAsAdmin();
         $this->createLinkedUser(self::CAMPAIGN_EMAIL);
-        $this->patreonUserLink->update(['last_seen_at' => now()->subHours(6)]);
+        $this->linkedPatreonUserLink()->update(['last_seen_at' => now()->subHours(6)]);
         // The endpoint compares against the single most recent run in the schema, so this one has to win
         // that comparison outright - subMinutes(5) loses it to any run another test left behind since
         $this->createSyncRun(['started_at' => $this->afterEveryRecordedSyncRun()]);
         $this->mockPatreonService();
 
         // Act
-        $response = $this->getJson(route('api.v1.patreon.user', ['user_id' => $this->user->id]));
+        $response = $this->getJson(route('api.v1.patreon.user', ['user_id' => $this->linkedUser()->id]));
 
         // Assert
         $response->assertOk();
@@ -322,7 +322,7 @@ final class APIPatreonDiagnosticsControllerTest extends PublicTestCase
         $this->actingAsAdmin();
         $this->createLinkedUser(self::CAMPAIGN_EMAIL);
         PatreonUserBenefit::create([
-            'patreon_user_link_id' => $this->patreonUserLink->id,
+            'patreon_user_link_id' => $this->linkedPatreonUserLink()->id,
             'patreon_benefit_id'   => PatreonBenefit::ALL[PatreonBenefit::AD_FREE],
         ]);
         $this->mockPatreonService([$this->campaignMember('somebody-else@example.test', ['2971575'])]);
@@ -335,7 +335,7 @@ final class APIPatreonDiagnosticsControllerTest extends PublicTestCase
         $response->assertJsonPath('data.needs_attention', true);
         // Located by link id rather than asserted at index 0: the list covers every benefit-holding link in
         // the schema in no defined order, so any other such link decides what sits at index 0
-        $holder = $this->findUnmatchedHolder($response->json('data.unmatched_holders'), $this->patreonUserLink->id);
+        $holder = $this->findUnmatchedHolder($response->json('data.unmatched_holders'), $this->linkedPatreonUserLink()->id);
         $this->assertNotNull($holder, 'this test\'s link must be reported as unmatched');
         $this->assertSame('no_campaign_member', $holder['reason']);
         $this->assertSame([PatreonBenefit::AD_FREE], $holder['stored_benefits']);
@@ -489,6 +489,20 @@ final class APIPatreonDiagnosticsControllerTest extends PublicTestCase
             'email'   => $linkEmail,
         ]);
         $this->user->update(['patreon_user_link_id' => $this->patreonUserLink->id]);
+    }
+
+    private function linkedUser(): User
+    {
+        $this->assertNotNull($this->user);
+
+        return $this->user;
+    }
+
+    private function linkedPatreonUserLink(): PatreonUserLink
+    {
+        $this->assertNotNull($this->patreonUserLink);
+
+        return $this->patreonUserLink;
     }
 
     private function actingAsAdmin(): void

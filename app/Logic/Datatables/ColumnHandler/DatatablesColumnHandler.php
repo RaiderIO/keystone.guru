@@ -51,9 +51,9 @@ abstract class DatatablesColumnHandler
     }
 
     /**
-     * @return string|null Gets the column name of the handler.
+     * @return string Gets the column name of the handler.
      */
-    public function getColumnData(): ?string
+    public function getColumnData(): string
     {
         return $this->columnData;
     }

@@ -273,8 +273,8 @@ class StructuredLoggingTest extends PublicTestCase
 
         // Assert
         self::assertSame(['INFO', 'ERROR', 'INFO'], array_column($lines->getArrayCopy(), 'level'));
-        self::assertStringContainsString('already started', $lines[1]['message']);
-        self::assertSame('first', $lines[1]['context']['targetKey']);
+        self::assertStringContainsString('already started', self::itemAt($lines->getArrayCopy(), 1)['message']);
+        self::assertSame('first', self::itemAt($lines->getArrayCopy(), 1)['context']['targetKey']);
     }
 
     /**
@@ -295,8 +295,8 @@ class StructuredLoggingTest extends PublicTestCase
 
         // Assert
         self::assertSame(['INFO', 'ERROR'], array_column($lines->getArrayCopy(), 'level'));
-        self::assertStringContainsString("wasn't started", $lines[1]['message']);
-        self::assertSame('never', $lines[1]['context']['targetKey']);
+        self::assertStringContainsString("wasn't started", self::itemAt($lines->getArrayCopy(), 1)['message']);
+        self::assertSame('never', self::itemAt($lines->getArrayCopy(), 1)['context']['targetKey']);
     }
 
     /**
@@ -371,9 +371,9 @@ class StructuredLoggingTest extends PublicTestCase
 
         // Assert
         self::assertSame(['firstStart', 'log', 'firstEnd'], array_column($lines->getArrayCopy(), 'message'));
-        self::assertArrayHasKey('once', $lines[0]['context']);
-        self::assertArrayNotHasKey('once', $lines[1]['context']);
-        self::assertArrayNotHasKey('once', $lines[2]['context']);
+        self::assertArrayHasKey('once', self::itemAt($lines->getArrayCopy(), 0)['context']);
+        self::assertArrayNotHasKey('once', self::itemAt($lines->getArrayCopy(), 1)['context']);
+        self::assertArrayNotHasKey('once', self::itemAt($lines->getArrayCopy(), 2)['context']);
     }
 
     /**

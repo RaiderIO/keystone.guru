@@ -47,7 +47,7 @@ class FloorUnionArea extends Model implements HasVerticesInterface, ConvertsVert
     ];
 
     /**
-     * @var array<int, mixed>|null
+     * @var array<int, array{lat: float, lng: float}>|null
      */
     private ?array $cachedVertices = null;
 
@@ -86,8 +86,10 @@ class FloorUnionArea extends Model implements HasVerticesInterface, ConvertsVert
 
     public function containsPoint(CoordinatesServiceInterface $coordinatesService, LatLng $latLng): bool
     {
-        if (!is_array($this->cachedVertices)) {
-            $this->cachedVertices = json_decode($this->vertices_json, true);
+        if ($this->cachedVertices === null) {
+            /** @var array<int, array{lat: float, lng: float}> $vertices vertices_json holds a list of lat/lng pairs */
+            $vertices             = json_decode($this->vertices_json, true);
+            $this->cachedVertices = $vertices;
         }
 
         return $coordinatesService->polygonContainsPoint($latLng, $this->cachedVertices);

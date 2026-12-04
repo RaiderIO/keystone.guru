@@ -139,7 +139,7 @@ final class MapContextStaticDataTest extends PublicTestCase
             $this->createTranslation(GameLocale::French, 'Frappe le sol pendant 8 s.');
 
             // Act
-            $tooltipData = $this->getSelectableSpells('en_US')->firstWhere('id', self::SPELL_ID)['tooltip_data'];
+            $tooltipData = $this->getSelectableSpells('en_US')->where('id', self::SPELL_ID)->firstOrFail()['tooltip_data'];
 
             // Assert
             $this->assertSame('Slams the ground for 8 sec.', $tooltipData['format']);
@@ -162,7 +162,7 @@ final class MapContextStaticDataTest extends PublicTestCase
             $this->createTranslation(GameLocale::French, 'Frappe le sol pendant 8 s.');
 
             // Act
-            $tooltipData = $this->getSelectableSpells('fr_FR_ai')->firstWhere('id', self::SPELL_ID)['tooltip_data'];
+            $tooltipData = $this->getSelectableSpells('fr_FR_ai')->where('id', self::SPELL_ID)->firstOrFail()['tooltip_data'];
 
             // Assert
             $this->assertSame('Frappe le sol pendant 8 s.', $tooltipData['format']);
@@ -187,7 +187,7 @@ final class MapContextStaticDataTest extends PublicTestCase
             $this->createTranslation(GameLocale::French, 'Frappe le sol pendant 8 s.');
 
             // Act
-            $tooltipData = $this->getSelectableSpells('de_DE_ai')->firstWhere('id', self::SPELL_ID)['tooltip_data'];
+            $tooltipData = $this->getSelectableSpells('de_DE_ai')->where('id', self::SPELL_ID)->firstOrFail()['tooltip_data'];
 
             // Assert
             $this->assertSame('Slams the ground for 8 sec.', $tooltipData['format']);
@@ -209,6 +209,7 @@ final class MapContextStaticDataTest extends PublicTestCase
 
             // Act
             $serialized = $this->getSelectableSpells('fr_FR_ai')->firstWhere('id', self::SPELL_ID);
+            $this->assertNotNull($serialized);
 
             // Assert
             $this->assertArrayNotHasKey('description_translations', $serialized);
@@ -230,7 +231,7 @@ final class MapContextStaticDataTest extends PublicTestCase
             $this->createNameTranslations('Test Slam', 'Testschlag');
 
             // Act
-            $name = $this->getSelectableSpells('de_DE_ai')->firstWhere('id', self::SPELL_ID)['name'];
+            $name = $this->getSelectableSpells('de_DE_ai')->where('id', self::SPELL_ID)->firstOrFail()['name'];
 
             // Assert
             $this->assertSame('Testschlag', $name);
@@ -251,7 +252,7 @@ final class MapContextStaticDataTest extends PublicTestCase
             $this->createNameTranslations('Test Slam', '');
 
             // Act
-            $name = $this->getSelectableSpells('de_DE_ai')->firstWhere('id', self::SPELL_ID)['name'];
+            $name = $this->getSelectableSpells('de_DE_ai')->where('id', self::SPELL_ID)->firstOrFail()['name'];
 
             // Assert
             $this->assertSame('Test Slam', $name);
@@ -272,7 +273,7 @@ final class MapContextStaticDataTest extends PublicTestCase
             $this->createNameTranslations('Test Slam', null);
 
             // Act
-            $name = $this->getSelectableSpells('de_DE_ai')->firstWhere('id', self::SPELL_ID)['name'];
+            $name = $this->getSelectableSpells('de_DE_ai')->where('id', self::SPELL_ID)->firstOrFail()['name'];
 
             // Assert
             $this->assertSame('Test Slam', $name);

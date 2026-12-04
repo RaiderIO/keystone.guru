@@ -66,7 +66,7 @@ class SetLocaleFixed
     {
         $user = auth()->user();
 
-        if ($user->locale) {
+        if ($user?->locale) {
             $this->setLocale($user->locale);
         } else {
             $this->setDefaultLocale();

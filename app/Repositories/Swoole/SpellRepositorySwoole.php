@@ -83,8 +83,9 @@ class SpellRepositorySwoole extends SpellRepository implements SpellRepositorySw
 
         foreach ($spellIds as $spellId) {
             // Sometimes the spell may still not be found so ensure to guard against it.
-            if ($this->allSpellsById->has($spellId)) {
-                $result->put($spellId, clone $this->allSpellsById->get($spellId));
+            $spell = $this->allSpellsById->get($spellId);
+            if ($spell !== null) {
+                $result->put($spellId, clone $spell);
             }
         }
 

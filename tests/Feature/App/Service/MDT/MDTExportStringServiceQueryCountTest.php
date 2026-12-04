@@ -42,7 +42,9 @@ final class MDTExportStringServiceQueryCountTest extends MDTImportStringServiceT
 
             // Assert
             $this->assertSame(1, $killZoneEnemyQueries);
-            $this->assertCount(self::PULL_COUNT, $this->decode($encodedString)['value']['pulls']);
+            $decoded = $this->decode($encodedString);
+            $this->assertNotNull($decoded);
+            $this->assertCount(self::PULL_COUNT, $decoded['value']['pulls']);
         } finally {
             $dungeonRoute?->delete();
         }

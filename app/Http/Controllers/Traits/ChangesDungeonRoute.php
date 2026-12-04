@@ -58,7 +58,7 @@ trait ChangesDungeonRoute
                 'user_id'          => $user?->id,
                 'team_id'          => $dungeonRoute->team_id,
                 'team_role'        => $teamRole === null ? null : TeamUser::ALL_ROLES[$teamRole],
-                'model_id'         => $beforeModel?->getKey() ?? $afterModel->getKey(),
+                'model_id'         => $beforeModel?->getKey() ?? $afterModel?->getKey(),
                 'model_class'      => ($beforeModel ?? $afterModel)::class,
                 'before'           => $beforeModel !== null ? json_encode(array_intersect_key($beforeAttributes, $changedKeys)) : null,
                 'after'            => $afterModel !== null ? json_encode(array_intersect_key($afterAttributes, $changedKeys)) : null,

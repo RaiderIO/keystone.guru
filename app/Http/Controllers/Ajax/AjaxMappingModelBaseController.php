@@ -24,6 +24,7 @@ use Illuminate\Broadcasting\BroadcastException;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
 use Throwable;
+use UnexpectedValueException;
 
 /**
  * Base class for all models that are mapping versionable
@@ -184,10 +185,12 @@ abstract class AjaxMappingModelBaseController extends Controller
             if (Auth::check()) {
                 /** @var Floor|null $floor */
                 $floor       = $model->getAttribute('floor');
-                $echoContext = $dungeonRoute ?? $floor?->dungeon;
+                $echoContext = $dungeonRoute ?? $floor->dungeon ?? throw new UnexpectedValueException(
+                    sprintf('%s %s has no dungeon route or floor to broadcast to', $model::class, $model->getKey()),
+                );
 
                 try {
-                    broadcast($this->getModelChangedEvent($coordinatesService, $echoContext, Auth::user(), $model));
+                    broadcast($this->getModelChangedEvent($coordinatesService, $echoContext, (Auth::user() ?? abort(403)), $model));
                 } catch (BroadcastException) {
                     // Ignore broadcast failures
                 }

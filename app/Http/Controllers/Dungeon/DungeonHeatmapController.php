@@ -99,6 +99,7 @@ class DungeonHeatmapController extends Controller
             return $redirect;
         }
 
+        /** @var MappingVersion $currentMappingVersion guardAgainstInvalidAccess() rejects a missing mapping version */
         $defaultFloor = $floorResolutionService->resolveDefaultFloor($dungeon, $currentMappingVersion);
 
         return redirect()->route('dungeon.heatmap.gameversion.view.floor', [
@@ -141,6 +142,7 @@ class DungeonHeatmapController extends Controller
             return $redirect;
         }
 
+        /** @var MappingVersion $currentMappingVersion guardAgainstInvalidAccess() rejects a missing mapping version */
         $resolvedFloor = $floorResolutionService->resolveRequestedFloor($dungeon, $currentMappingVersion, $floorIndex);
 
         if (!$resolvedFloor->isCanonical) {
@@ -210,6 +212,7 @@ class DungeonHeatmapController extends Controller
             return $unsupported;
         }
 
+        /** @var MappingVersion $currentMappingVersion guardAgainstInvalidAccess() rejects a missing mapping version */
         // Ensure that User::getCurrentUserMapFacadeStyle() returns the wanted map facade style
         $mapFacadeStyle = $request->get('mapFacadeStyle', User::getCurrentUserMapFacadeStyle());
         User::forceMapFacadeStyle($mapFacadeStyle);
@@ -266,7 +269,7 @@ class DungeonHeatmapController extends Controller
             'mapFacadeStyle'          => $mapFacadeStyle,
             'mapContext'              => $mapContextService->createMapContextDungeonExplore($dungeon, $currentMappingVersion, $mapFacadeStyle, GameServerRegion::getUserOrDefaultRegion($request->user())),
             'showHeatmapSearch'       => $heatmapActive,
-            'seasonWeeklyAffixGroups' => $dungeon->hasMappingVersionWithSeasons() ?
+            'seasonWeeklyAffixGroups' => $dungeon->hasMappingVersionWithSeasons() && $mostRecentSeason !== null ?
                 $seasonAffixGroupService->getWeeklyAffixGroupsSinceStart($mostRecentSeason, GameServerRegion::getUserOrDefaultRegion($request->user())) :
                 collect(),
             'continentWeeks' => $this->getContinentWeeks($seasonService, $dungeon, $request->user()),

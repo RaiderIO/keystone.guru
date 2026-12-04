@@ -150,6 +150,7 @@ final class LiveSessionStateServiceTest extends PublicTestCase
         // Arrange
         $dungeon        = Dungeon::query()->where('challenge_mode_id', self::PIT_OF_SARON_CHALLENGE_MODE_ID)->firstOrFail();
         $mappingVersion = $dungeon->getCurrentMappingVersion(null, null);
+        $this->assertNotNull($mappingVersion);
         $this->assertTrue($dungeon->floors()->where('facade', 1)->exists(), 'Pit of Saron needs a facade floor');
 
         /** @var Enemy $enemy */
@@ -181,6 +182,9 @@ final class LiveSessionStateServiceTest extends PublicTestCase
                 new LatLng($enemy->lat, $enemy->lng, $enemy->floor),
             );
 
+            $expectedFacadeFloor = $expectedFacade->getFloor();
+            $this->assertNotNull($expectedFacadeFloor);
+
             // Act
             $state = $this->getService()->getState($liveSession);
 
@@ -194,7 +198,7 @@ final class LiveSessionStateServiceTest extends PublicTestCase
             $this->assertNotNull($player['specialization_icon_url']);
             $this->assertSame([round($enemy->lat, 2), round($enemy->lng, 2), $enemy->floor_id], $player['split_floors']);
             $this->assertSame(
-                [round($expectedFacade->getLat(), 2), round($expectedFacade->getLng(), 2), $expectedFacade->getFloor()->id],
+                [round($expectedFacade->getLat(), 2), round($expectedFacade->getLng(), 2), $expectedFacadeFloor->id],
                 $player['facade'],
             );
             $this->assertTrue((bool)Floor::findOrFail($player['facade'][2])->facade);
@@ -216,7 +220,7 @@ final class LiveSessionStateServiceTest extends PublicTestCase
             $enemies     = $this->uniquelyMatchedEnemies($dungeonRoute->mappingVersion, 3);
             $this->assertCount(3, $enemies, 'The route needs three enemies with a unique npc_id/mdt_id pair');
 
-            [$killedEnemy, $inCombatEnemy, $dismissedEnemy] = $enemies->all();
+            [$killedEnemy, $inCombatEnemy, $dismissedEnemy] = $enemies;
             $this->storeEnemyState($liveSession, LiveSessionEnemyStateType::Killed, $killedEnemy);
             $this->storeEnemyState($liveSession, LiveSessionEnemyStateType::InCombat, $inCombatEnemy);
             $this->storeEnemyState($liveSession, LiveSessionEnemyStateType::OverpullDismissed, $dismissedEnemy);
@@ -472,7 +476,7 @@ final class LiveSessionStateServiceTest extends PublicTestCase
 
         try {
             $liveSession = LiveSession::factory()->create(['dungeon_route_id' => $dungeonRoute->id]);
-            $enemy       = $this->uniquelyMatchedEnemies($dungeonRoute->mappingVersion, 1)->first();
+            $enemy       = $this->uniquelyMatchedEnemies($dungeonRoute->mappingVersion, 1)[0];
             $this->getService()->broadcastStateIfChanged($liveSession, $liveSession->user);
             $this->storeEnemyState($liveSession, LiveSessionEnemyStateType::Killed, $enemy);
 
@@ -589,7 +593,7 @@ final class LiveSessionStateServiceTest extends PublicTestCase
 
         try {
             $liveSession = LiveSession::factory()->create(['dungeon_route_id' => $dungeonRoute->id]);
-            $enemy       = $this->uniquelyMatchedEnemies($dungeonRoute->mappingVersion, 1)->firstOrFail();
+            $enemy       = $this->uniquelyMatchedEnemies($dungeonRoute->mappingVersion, 1)[0];
             $this->whileTheServiceHoldsTheBroadcastLock(
                 fn() => $this->storeEnemyState($liveSession, LiveSessionEnemyStateType::Killed, $enemy),
             );
@@ -733,10 +737,12 @@ final class LiveSessionStateServiceTest extends PublicTestCase
      * Enemies whose npc_id/mdt_id pair matches no other enemy of the mapping version, so a row stored for one of
      * them resolves back to exactly that enemy.
      *
-     * @return Collection<int, Enemy>
+     * @return array<int, Enemy>
      */
-    private function uniquelyMatchedEnemies(MappingVersion $mappingVersion, int $count): Collection
+    private function uniquelyMatchedEnemies(?MappingVersion $mappingVersion, int $count): array
     {
+        $this->assertNotNull($mappingVersion);
+
         return Enemy::query()
             ->where('mapping_version_id', $mappingVersion->id)
             ->whereNotNull('floor_id')
@@ -744,9 +750,10 @@ final class LiveSessionStateServiceTest extends PublicTestCase
             ->get()
             ->groupBy(static fn(Enemy $enemy): string => sprintf('%d-%d', $enemy->npc_id, $enemy->mdt_id))
             ->filter(static fn(Collection $enemies): bool => $enemies->count() === 1)
-            ->flatten(1)
+            ->map(static fn(Collection $enemies): Enemy => $enemies->firstOrFail())
             ->take($count)
-            ->values();
+            ->values()
+            ->all();
     }
 
     private function getBroadcastLock(LiveSession $liveSession): Lock

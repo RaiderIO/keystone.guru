@@ -14,6 +14,7 @@ use App\Service\Wowhead\WowheadTranslationServiceInterface;
 use Exception;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
+use UnexpectedValueException;
 
 class SyncZoneNames extends BaseSyncCommand
 {
@@ -370,8 +371,8 @@ class SyncZoneNames extends BaseSyncCommand
     ): array {
         $continentNamesByLocale = $wowheadTranslationService->getContinentNames();
         $zoneNamesBySource      = [
-            $wowheadTranslationService->getZoneNames(GameVersion::firstWhere('key', GameVersion::GAME_VERSION_RETAIL)),
-            $wowheadTranslationService->getZoneNames(GameVersion::firstWhere('key', GameVersion::GAME_VERSION_CLASSIC_ERA)),
+            $wowheadTranslationService->getZoneNames(GameVersion::where('key', GameVersion::GAME_VERSION_RETAIL)->first() ?? throw new UnexpectedValueException('The retail game version does not exist')),
+            $wowheadTranslationService->getZoneNames(GameVersion::where('key', GameVersion::GAME_VERSION_CLASSIC_ERA)->first() ?? throw new UnexpectedValueException('The classic era game version does not exist')),
         ];
 
         $continentDungeons = Dungeon::with(['expansion', 'floors'])

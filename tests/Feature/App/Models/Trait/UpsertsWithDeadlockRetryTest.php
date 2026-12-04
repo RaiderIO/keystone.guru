@@ -150,7 +150,7 @@ final class UpsertsWithDeadlockRetryTest extends PublicTestCase
         // Assert
         $observations = CombatLogSpellPropertyObservation::query()->where('spell_id', self::SPELL_ID_LOW)->get();
         $this->assertCount(1, $observations);
-        $this->assertSame(self::UPDATED_PATH, $observations->first()->combat_log_path);
+        $this->assertSame(self::UPDATED_PATH, $observations->firstOrFail()->combat_log_path);
     }
 
     /**

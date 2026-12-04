@@ -259,7 +259,8 @@ class SpellServiceGetCategoryNameFromRowClassNameTest extends PublicTestCase
         $rowClassName = 'Tinker Explosivist';
 
         // Just make up a new class here
-        $characterClassTinker       = $this->characterClasses->first();
+        $characterClassTinker = $this->characterClasses->first();
+        self::assertNotNull($characterClassTinker);
         $characterClassTinker->name = 'classes.tinker';
 
         $log          = LoggingFixtures::createSpellServiceLogging($this);

@@ -28,7 +28,7 @@ class MDTImportStringServicePullsTest extends MDTImportStringServiceTestBase
             $randomEnemies = $this->getSafeMdtEnemies($dungeonRoute, 3);
 
             foreach (range(1, 3) as $index) {
-                KillZone::factory()->withEnemies($randomEnemies->get($index - 1))->create([
+                KillZone::factory()->withEnemies($randomEnemies->values()->all()[$index - 1])->create([
                     'dungeon_route_id' => $dungeonRoute->id,
                     'index'            => $index,
                     'description'      => null,
@@ -75,7 +75,7 @@ class MDTImportStringServicePullsTest extends MDTImportStringServiceTestBase
 
             // Assert
             $this->assertCount(1, $importedRoute->killZones);
-            $this->assertCount(2, $importedRoute->killZones->first()->killZoneEnemies);
+            $this->assertCount(2, $importedRoute->killZones->firstOrFail()->killZoneEnemies);
         } finally {
             $importedRoute?->delete();
             $dungeonRoute?->delete();
@@ -109,7 +109,7 @@ class MDTImportStringServicePullsTest extends MDTImportStringServiceTestBase
 
             // Assert
             $this->assertCount(1, $importedRoute->killZones);
-            $importedColor = $importedRoute->killZones->first()->color;
+            $importedColor = $importedRoute->killZones->firstOrFail()->color;
             $this->assertMatchesRegularExpression('/^#[a-f0-9]{6}$/i', $importedColor);
             if ($expectedColor !== null) {
                 $this->assertSame($expectedColor, $importedColor);
@@ -188,7 +188,7 @@ class MDTImportStringServicePullsTest extends MDTImportStringServiceTestBase
 
             // Assert
             $this->assertCount(1, $importedRoute->killZones);
-            $this->assertCount(1, $importedRoute->killZones->first()->killZoneEnemies);
+            $this->assertCount(1, $importedRoute->killZones->firstOrFail()->killZoneEnemies);
             $this->assertSame($npcEnemyForces->enemy_forces, $importedRoute->enemy_forces);
         } finally {
             $npcEnemyForces?->update(['enemy_forces_teeming' => $originalEnemyForcesTeeming]);
@@ -248,7 +248,7 @@ class MDTImportStringServicePullsTest extends MDTImportStringServiceTestBase
             $importedRoute->load(['killZones.killZoneEnemies']);
 
             // Assert
-            $this->assertCount(1, $importedRoute->killZones->first()->killZoneEnemies);
+            $this->assertCount(1, $importedRoute->killZones->firstOrFail()->killZoneEnemies);
             $this->assertSame(0, $importedRoute->enemy_forces);
         } finally {
             if ($npcEnemyForcesAttributes !== null) {
@@ -274,6 +274,7 @@ class MDTImportStringServicePullsTest extends MDTImportStringServiceTestBase
             // Arrange
             $dungeonRoute = $this->createDungeonRouteForCurrentMappingVersion($dungeonKey);
 
+            $this->assertNotNull($dungeonRoute->mappingVersion);
             /** @var Enemy $enemy */
             $enemy = $dungeonRoute->mappingVersion->enemies()
                 ->where('npc_id', $npcId)
@@ -296,7 +297,7 @@ class MDTImportStringServicePullsTest extends MDTImportStringServiceTestBase
             // Assert
             $this->assertEmpty($warnings);
             $this->assertCount(1, $importedRoute->killZones);
-            $this->assertSame([$enemy->id], $importedRoute->killZones->first()->killZoneEnemies->pluck('enemy_id')->all());
+            $this->assertSame([$enemy->id], $importedRoute->killZones->firstOrFail()->killZoneEnemies->pluck('enemy_id')->all());
         } finally {
             $importedRoute?->delete();
             $dungeonRoute?->delete();

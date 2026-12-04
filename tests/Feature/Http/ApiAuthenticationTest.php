@@ -232,7 +232,7 @@ final class ApiAuthenticationTest extends PublicTestCase
     private function createUser(string $roleName): User
     {
         $user = User::factory()->create(['password' => Hash::make(self::PASSWORD)]);
-        $user->addRole(Role::firstWhere('name', $roleName));
+        $user->addRole(Role::query()->where('name', $roleName)->firstOrFail());
 
         $this->createdUsers[] = $user;
 

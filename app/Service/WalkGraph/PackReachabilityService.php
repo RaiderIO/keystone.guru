@@ -18,6 +18,7 @@ use App\Service\Cache\CacheServiceInterface;
 use App\Service\Coordinates\CoordinatesServiceInterface;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
+use InvalidArgumentException;
 
 class PackReachabilityService implements PackReachabilityServiceInterface
 {
@@ -41,7 +42,7 @@ class PackReachabilityService implements PackReachabilityServiceInterface
         $result = [];
         foreach ($enemyPacksByFloor as $floorEnemyPacks) {
             /** @var Floor $floor */
-            $floor   = $floorEnemyPacks->first()->floor;
+            $floor   = $floorEnemyPacks->firstOrFail()->floor;
             $sources = [];
             foreach ($floorEnemyPacks as $enemyPack) {
                 $sources[$enemyPack->id] = ['position' => $centroids[$enemyPack->id], 'enemyPackId' => $enemyPack->id];
@@ -75,7 +76,7 @@ class PackReachabilityService implements PackReachabilityServiceInterface
         $result = [];
         foreach ($dungeonStarts->groupBy('floor_id') as $floorDungeonStarts) {
             /** @var Floor $floor */
-            $floor   = $floorDungeonStarts->first()->floor;
+            $floor   = $floorDungeonStarts->firstOrFail()->floor;
             $targets = $this->getTargets($enemyPacks->where('floor_id', $floor->id), $centroids);
 
             $sources = [];
@@ -105,7 +106,7 @@ class PackReachabilityService implements PackReachabilityServiceInterface
 
     public function getReachablePacksFrom(IngameXY $from, Collection $enemyPacks, Collection $standingEnemies, int $packCount): array
     {
-        $floor     = $from->getFloor();
+        $floor     = $from->getFloor() ?? throw new InvalidArgumentException('The source location has no floor');
         $centroids = $this->packDistanceService->getPackCentroids($enemyPacks->where('floor_id', $floor->id));
         $targets   = $this->getTargets($enemyPacks->where('floor_id', $floor->id), $centroids);
 
@@ -277,7 +278,7 @@ class PackReachabilityService implements PackReachabilityServiceInterface
      */
     private function calculateFloorReachability(Floor $floor, array $sources, array $targets, array $blockerPoints): ?array
     {
-        $walkGridGraph = $this->walkGraphService->getGridGraphForUiMapId($floor->ui_map_id);
+        $walkGridGraph = $floor->ui_map_id !== null ? $this->walkGraphService->getGridGraphForUiMapId($floor->ui_map_id) : null;
         if ($walkGridGraph === null) {
             return null;
         }

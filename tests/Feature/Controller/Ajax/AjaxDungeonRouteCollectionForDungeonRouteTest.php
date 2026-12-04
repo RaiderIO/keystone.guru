@@ -163,7 +163,7 @@ final class AjaxDungeonRouteCollectionForDungeonRouteTest extends PublicTestCase
 
         // Assert
         $response->assertOk();
-        $rows = collect($this->collectionsOf($response))->keyBy('public_key');
+        $rows = collect($this->collectionsOf($response))->keyBy('public_key')->all();
         $this->assertSame(
             DungeonRouteCollectionServiceInterface::ADD_BLOCKED_DUNGEON_FULL,
             $rows[$dungeonRouteCollection->public_key]['blocked_reason'],
@@ -193,7 +193,7 @@ final class AjaxDungeonRouteCollectionForDungeonRouteTest extends PublicTestCase
 
         // Assert
         $response->assertOk();
-        $rows = collect($this->collectionsOf($response))->keyBy('public_key');
+        $rows = collect($this->collectionsOf($response))->keyBy('public_key')->all();
         $this->assertCount(5, $rows);
 
         $this->assertTrue($rows[$member->public_key]['contains_dungeon_route']);
@@ -231,7 +231,7 @@ final class AjaxDungeonRouteCollectionForDungeonRouteTest extends PublicTestCase
 
         // Assert
         $response->assertOk();
-        $rows = collect($this->collectionsOf($response))->keyBy('public_key');
+        $rows = collect($this->collectionsOf($response))->keyBy('public_key')->all();
 
         $this->assertSame($season->name, $rows[$seasonSet->public_key]['season']['name']);
         $this->assertSame($season->name_long, $rows[$seasonSet->public_key]['season']['name_long']);

@@ -33,8 +33,9 @@ class ObjectImporterTransactionRetryTest extends MDTImportStringServiceTestBase
         try {
             // Arrange
             $dungeonRoute = $this->getMDTCompatibleNonFacadeDungeonRoute();
-            $floor        = $dungeonRoute->dungeon->floors()->first();
+            $floor        = $dungeonRoute->dungeon->floors()->firstOrFail();
 
+            $this->assertNotNull($dungeonRoute->mappingVersion);
             $importStringObjects = new ImportStringObjects(
                 new Collection(),
                 new Collection(),
@@ -68,7 +69,7 @@ class ObjectImporterTransactionRetryTest extends MDTImportStringServiceTestBase
             // attempt left no duplicate arrow behind
             $dungeonRoute->load('arrows');
             $this->assertEquals(1, $dungeonRoute->arrows()->count());
-            $this->assertNotEquals(-1, $dungeonRoute->arrows()->first()->polyline_id);
+            $this->assertNotEquals(-1, $dungeonRoute->arrows()->firstOrFail()->polyline_id);
         } finally {
             /** @var DungeonRoute|null $dungeonRoute */
             $dungeonRoute?->delete();

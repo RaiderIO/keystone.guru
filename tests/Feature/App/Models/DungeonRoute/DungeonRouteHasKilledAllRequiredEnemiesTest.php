@@ -33,7 +33,7 @@ final class DungeonRouteHasKilledAllRequiredEnemiesTest extends PublicTestCase
             $this->createEnemy($route->mappingVersion, required: false);
 
             // Act
-            $result = $route->fresh()->hasKilledAllRequiredEnemies();
+            $result = self::freshModel($route)->hasKilledAllRequiredEnemies();
 
             // Assert
             $this->assertTrue($result);
@@ -52,7 +52,7 @@ final class DungeonRouteHasKilledAllRequiredEnemiesTest extends PublicTestCase
             $this->createEnemy($route->mappingVersion, required: true);
 
             // Act
-            $result = $route->fresh()->hasKilledAllRequiredEnemies();
+            $result = self::freshModel($route)->hasKilledAllRequiredEnemies();
 
             // Assert
             $this->assertFalse($result);
@@ -74,7 +74,7 @@ final class DungeonRouteHasKilledAllRequiredEnemiesTest extends PublicTestCase
                 ->create(['dungeon_route_id' => $route->id, 'floor_id' => $enemy->floor_id]);
 
             // Act
-            $result = $route->fresh()->hasKilledAllRequiredEnemies();
+            $result = self::freshModel($route)->hasKilledAllRequiredEnemies();
 
             // Assert
             $this->assertTrue($result);
@@ -97,7 +97,7 @@ final class DungeonRouteHasKilledAllRequiredEnemiesTest extends PublicTestCase
                 ->create(['dungeon_route_id' => $route->id, 'floor_id' => $killedEnemy->floor_id]);
 
             // Act
-            $result = $route->fresh()->hasKilledAllRequiredEnemies();
+            $result = self::freshModel($route)->hasKilledAllRequiredEnemies();
 
             // Assert
             $this->assertFalse($result);
@@ -118,7 +118,7 @@ final class DungeonRouteHasKilledAllRequiredEnemiesTest extends PublicTestCase
             $this->createEnemy($otherMappingVersion, required: true);
 
             // Act
-            $result = $route->fresh()->hasKilledAllRequiredEnemies();
+            $result = self::freshModel($route)->hasKilledAllRequiredEnemies();
 
             // Assert
             $this->assertTrue($result);
@@ -139,7 +139,7 @@ final class DungeonRouteHasKilledAllRequiredEnemiesTest extends PublicTestCase
             $this->createEnemy($route->mappingVersion, required: true, teeming: Enemy::TEEMING_VISIBLE);
 
             // Act
-            $result = $route->fresh()->hasKilledAllRequiredEnemies();
+            $result = self::freshModel($route)->hasKilledAllRequiredEnemies();
 
             // Assert
             $this->assertTrue($result);
@@ -158,7 +158,7 @@ final class DungeonRouteHasKilledAllRequiredEnemiesTest extends PublicTestCase
             $this->createEnemy($route->mappingVersion, required: true, teeming: Enemy::TEEMING_VISIBLE);
 
             // Act
-            $result = $route->fresh()->hasKilledAllRequiredEnemies();
+            $result = self::freshModel($route)->hasKilledAllRequiredEnemies();
 
             // Assert
             $this->assertFalse($result);
@@ -179,7 +179,7 @@ final class DungeonRouteHasKilledAllRequiredEnemiesTest extends PublicTestCase
             $this->createEnemy($route->mappingVersion, required: true, teeming: Enemy::TEEMING_HIDDEN);
 
             // Act
-            $result = $route->fresh()->hasKilledAllRequiredEnemies();
+            $result = self::freshModel($route)->hasKilledAllRequiredEnemies();
 
             // Assert
             $this->assertTrue($result);
@@ -201,7 +201,7 @@ final class DungeonRouteHasKilledAllRequiredEnemiesTest extends PublicTestCase
             MappingVersion::query()->where('id', $mappingVersionId)->delete();
 
             // Act
-            $result = $route->fresh()->hasKilledAllRequiredEnemies();
+            $result = self::freshModel($route)->hasKilledAllRequiredEnemies();
 
             // Assert
             $this->assertTrue($result);
@@ -222,7 +222,7 @@ final class DungeonRouteHasKilledAllRequiredEnemiesTest extends PublicTestCase
 
         $route->update(['mapping_version_id' => $this->createMappingVersion($route)->id]);
 
-        return $route->fresh();
+        return self::freshModel($route);
     }
 
     /**
@@ -236,7 +236,8 @@ final class DungeonRouteHasKilledAllRequiredEnemiesTest extends PublicTestCase
     private function createMappingVersion(DungeonRoute $route): MappingVersion
     {
         $current = $route->mappingVersion;
-        $now     = Carbon::now()->toDateTimeString();
+        $this->assertNotNull($current);
+        $now = Carbon::now()->toDateTimeString();
 
         $id = MappingVersion::insertGetId([
             'game_version_id'                 => $current->game_version_id,
@@ -254,11 +255,13 @@ final class DungeonRouteHasKilledAllRequiredEnemiesTest extends PublicTestCase
         return MappingVersion::findOrFail($id);
     }
 
-    private function createEnemy(MappingVersion $mappingVersion, bool $required, ?string $teeming = null): Enemy
+    private function createEnemy(?MappingVersion $mappingVersion, bool $required, ?string $teeming = null): Enemy
     {
+        $this->assertNotNull($mappingVersion);
+
         return Enemy::create([
             'mapping_version_id' => $mappingVersion->id,
-            'floor_id'           => $mappingVersion->dungeon->floors->first()->id,
+            'floor_id'           => $mappingVersion->dungeon->floors->firstOrFail()->id,
             'npc_id'             => null,
             'teeming'            => $teeming,
             'required'           => $required,

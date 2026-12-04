@@ -104,6 +104,7 @@ final class WalkGraphServiceTest extends PublicTestCase
 
         // Act
         $walkGraph = $this->walkGraphService->buildGraph(self::UI_MAP_ID);
+        $this->assertNotNull($walkGraph);
 
         // Assert
         $this->assertSame(2, $walkGraph->run_count);
@@ -123,6 +124,7 @@ final class WalkGraphServiceTest extends PublicTestCase
 
         // Act
         $walkGraph = $this->walkGraphService->buildGraph(self::UI_MAP_ID);
+        $this->assertNotNull($walkGraph);
 
         // Assert
         $this->assertSame(2, $walkGraph->run_count);
@@ -446,8 +448,11 @@ final class WalkGraphServiceTest extends PublicTestCase
             ->where('enemy_pack_id', $pack->id)
             ->get()
             ->keyBy('dungeon_floor_switch_marker_id');
+        $this->assertNotNull($packDistances[$walkedMarker->id]);
         $this->assertEqualsWithDelta(6.0, $packDistances[$walkedMarker->id]->walk_distance, 0.05);
+        $this->assertNotNull($packDistances[$unsnappableMarker->id]);
         $this->assertEqualsWithDelta(hypot(6, 30), $packDistances[$unsnappableMarker->id]->straight_distance, 0.05);
+        $this->assertNotNull($packDistances[$unsnappableMarker->id]);
         $this->assertNull($packDistances[$unsnappableMarker->id]->walk_distance);
 
         $markerDistance = FloorSwitchMarkerWalkDistance::query()->where('mapping_version_id', $mappingVersion->id)->sole();
@@ -594,7 +599,7 @@ final class WalkGraphServiceTest extends PublicTestCase
         // Assert
         $distances = EnemyPackWalkDistance::query()->where('mapping_version_id', $mappingVersion->id)->get();
         $this->assertCount(1, $distances);
-        $this->assertEqualsWithDelta(6.0, $distances->first()->walk_distance, 0.05);
+        $this->assertEqualsWithDelta(6.0, $distances->firstOrFail()->walk_distance, 0.05);
         $this->assertSame(WalkGraphSource::Seeder, WalkGraph::query()->where('ui_map_id', self::UI_MAP_ID)->sole()->source);
     }
 
@@ -971,7 +976,7 @@ final class WalkGraphServiceTest extends PublicTestCase
         $floorRing = $this->walkGraphService->getFloorArea($floor)['rings'][0];
 
         // Act
-        $result = $this->walkGraphService->getFacadeFloorArea($mappingVersion->fresh(), $facadeFloor);
+        $result = $this->walkGraphService->getFacadeFloorArea(self::freshModel($mappingVersion), $facadeFloor);
 
         // Assert
         $this->assertCount(1, $result['rings']);
@@ -1008,7 +1013,7 @@ final class WalkGraphServiceTest extends PublicTestCase
         $floorUnion->update(['lat' => -150, 'lng' => 250]);
 
         // Act
-        $result = $this->walkGraphService->getFacadeFloorArea($mappingVersion->fresh(), $facadeFloor);
+        $result = $this->walkGraphService->getFacadeFloorArea(self::freshModel($mappingVersion), $facadeFloor);
 
         // Assert
         $this->assertSame($firstRings, $result['rings']);

@@ -110,7 +110,7 @@ final class AdminToolsCombatLogControllerTest extends PublicTestCase
         $this->be($admin);
 
         $dungeon        = Dungeon::getUserOrDefaultDungeon($admin);
-        $mappingVersion = $dungeon->getCurrentMappingVersion(null, $admin);
+        $mappingVersion = $dungeon->getCurrentMappingVersionOrFail(null, $admin);
         /** @var Floor $defaultFloor */
         $defaultFloor = Floor::where('dungeon_id', $dungeon->id)->defaultOrFacade($mappingVersion)->first();
 
@@ -220,7 +220,7 @@ final class AdminToolsCombatLogControllerTest extends PublicTestCase
             $this->be($admin);
 
             $dungeon        = Dungeon::getUserOrDefaultDungeon($admin);
-            $mappingVersion = $dungeon->getCurrentMappingVersion(null, $admin);
+            $mappingVersion = $dungeon->getCurrentMappingVersionOrFail(null, $admin);
             $mappedNpcIds   = $mappingVersion->enemies()->reorder('npc_id')->whereNotNull('npc_id')->distinct()->pluck('npc_id');
             /** @var Npc $unmappedNpc */
             $unmappedNpc = Npc::query()->whereNotIn('id', $mappedNpcIds)->firstOrFail();
@@ -284,7 +284,7 @@ final class AdminToolsCombatLogControllerTest extends PublicTestCase
         $this->be($admin);
 
         $dungeon        = Dungeon::getUserOrDefaultDungeon($admin);
-        $mappingVersion = $dungeon->getCurrentMappingVersion(null, $admin);
+        $mappingVersion = $dungeon->getCurrentMappingVersionOrFail(null, $admin);
         /** @var Floor $floor */
         $floor = $dungeon->floors()->where('facade', 0)->where('index', '!=', 1)->firstOrFail();
 
@@ -306,7 +306,7 @@ final class AdminToolsCombatLogControllerTest extends PublicTestCase
         $this->be($admin);
 
         $dungeon        = Dungeon::getUserOrDefaultDungeon($admin);
-        $mappingVersion = $dungeon->getCurrentMappingVersion(null, $admin);
+        $mappingVersion = $dungeon->getCurrentMappingVersionOrFail(null, $admin);
         /** @var Floor $defaultFloor */
         $defaultFloor = Floor::where('dungeon_id', $dungeon->id)->defaultOrFacade($mappingVersion)->first();
 
@@ -402,7 +402,7 @@ final class AdminToolsCombatLogControllerTest extends PublicTestCase
         $this->be($admin);
 
         $dungeon        = Dungeon::getUserOrDefaultDungeon($admin);
-        $mappingVersion = $dungeon->getCurrentMappingVersion(null, $admin);
+        $mappingVersion = $dungeon->getCurrentMappingVersionOrFail(null, $admin);
         /** @var Floor $defaultFloor */
         $defaultFloor = Floor::where('dungeon_id', $dungeon->id)->defaultOrFacade($mappingVersion)->first();
 
@@ -428,7 +428,7 @@ final class AdminToolsCombatLogControllerTest extends PublicTestCase
         $this->be($admin);
 
         $dungeon        = Dungeon::getUserOrDefaultDungeon($admin);
-        $mappingVersion = $dungeon->getCurrentMappingVersion(null, $admin);
+        $mappingVersion = $dungeon->getCurrentMappingVersionOrFail(null, $admin);
         /** @var Floor $defaultFloor */
         $defaultFloor = Floor::where('dungeon_id', $dungeon->id)->defaultOrFacade($mappingVersion)->first();
 
@@ -458,7 +458,7 @@ final class AdminToolsCombatLogControllerTest extends PublicTestCase
         $this->be($admin);
 
         $dungeon        = Dungeon::getUserOrDefaultDungeon($admin);
-        $mappingVersion = $dungeon->getCurrentMappingVersion(null, $admin);
+        $mappingVersion = $dungeon->getCurrentMappingVersionOrFail(null, $admin);
         /** @var Floor $defaultFloor */
         $defaultFloor = Floor::where('dungeon_id', $dungeon->id)->defaultOrFacade($mappingVersion)->first();
 
@@ -597,7 +597,7 @@ final class AdminToolsCombatLogControllerTest extends PublicTestCase
         $this->be($admin);
 
         $dungeon        = Dungeon::getUserOrDefaultDungeon($admin);
-        $mappingVersion = $dungeon->getCurrentMappingVersion(null, $admin);
+        $mappingVersion = $dungeon->getCurrentMappingVersionOrFail(null, $admin);
         /** @var Npc $npc */
         $npc = Npc::query()->firstOrFail();
 
@@ -652,7 +652,7 @@ final class AdminToolsCombatLogControllerTest extends PublicTestCase
         $this->be($admin);
 
         $dungeon        = Dungeon::getUserOrDefaultDungeon($admin);
-        $mappingVersion = $dungeon->getCurrentMappingVersion(null, $admin);
+        $mappingVersion = $dungeon->getCurrentMappingVersionOrFail(null, $admin);
         /** @var Floor $defaultFloor */
         $defaultFloor = Floor::where('dungeon_id', $dungeon->id)->defaultOrFacade($mappingVersion)->first();
 
@@ -824,12 +824,12 @@ final class AdminToolsCombatLogControllerTest extends PublicTestCase
 
         [$season, $dungeons] = $this->findSeasonWithDungeons();
 
-        $includedDungeonRoute = $this->createDungeonRouteWithChallengeModeRun($dungeons->get(0), $season->id);
-        $excludedDungeonRoute = $this->createDungeonRouteWithChallengeModeRun($dungeons->get(1), $season->id);
+        $includedDungeonRoute = $this->createDungeonRouteWithChallengeModeRun(self::itemAt($dungeons, 0), $season->id);
+        $excludedDungeonRoute = $this->createDungeonRouteWithChallengeModeRun(self::itemAt($dungeons, 1), $season->id);
 
         // Act
         $response = $this->post(route('admin.tools.combatlog.regenerate.submit'), [
-            'dungeon_id' => $dungeons->get(0)->id,
+            'dungeon_id' => self::itemAt($dungeons, 0)->id,
         ]);
 
         // Assert
@@ -849,8 +849,8 @@ final class AdminToolsCombatLogControllerTest extends PublicTestCase
 
         [$season, $dungeons] = $this->findSeasonWithDungeons();
 
-        $firstDungeonRoute  = $this->createDungeonRouteWithChallengeModeRun($dungeons->get(0), $season->id);
-        $secondDungeonRoute = $this->createDungeonRouteWithChallengeModeRun($dungeons->get(1), $season->id);
+        $firstDungeonRoute  = $this->createDungeonRouteWithChallengeModeRun(self::itemAt($dungeons, 0), $season->id);
+        $secondDungeonRoute = $this->createDungeonRouteWithChallengeModeRun(self::itemAt($dungeons, 1), $season->id);
 
         // Act
         $response = $this->post(route('admin.tools.combatlog.regenerate.submit'), [
@@ -875,12 +875,12 @@ final class AdminToolsCombatLogControllerTest extends PublicTestCase
         [$season, $dungeons] = $this->findSeasonWithDungeons();
         $otherSeason         = Season::query()->where('id', '!=', $season->id)->orderByDesc('id')->firstOrFail();
 
-        $includedDungeonRoute = $this->createDungeonRouteWithChallengeModeRun($dungeons->get(0), $season->id);
-        $excludedDungeonRoute = $this->createDungeonRouteWithChallengeModeRun($dungeons->get(0), $otherSeason->id);
+        $includedDungeonRoute = $this->createDungeonRouteWithChallengeModeRun(self::itemAt($dungeons, 0), $season->id);
+        $excludedDungeonRoute = $this->createDungeonRouteWithChallengeModeRun(self::itemAt($dungeons, 0), $otherSeason->id);
 
         // Act
         $response = $this->post(route('admin.tools.combatlog.regenerate.submit'), [
-            'dungeon_id' => $dungeons->get(0)->id,
+            'dungeon_id' => self::itemAt($dungeons, 0)->id,
             'season_id'  => $season->id,
         ]);
 
@@ -901,12 +901,12 @@ final class AdminToolsCombatLogControllerTest extends PublicTestCase
 
         [$season, $periods, $dungeons] = $this->findSeasonWithWeeklyPeriods();
 
-        $includedDungeonRoute = $this->createDungeonRouteWithChallengeModeRun($dungeons->get(0), $season->id, $periods->first());
-        $excludedDungeonRoute = $this->createDungeonRouteWithChallengeModeRun($dungeons->get(0), $season->id, $periods->get(1));
+        $includedDungeonRoute = $this->createDungeonRouteWithChallengeModeRun(self::itemAt($dungeons, 0), $season->id, $periods->firstOrFail());
+        $excludedDungeonRoute = $this->createDungeonRouteWithChallengeModeRun(self::itemAt($dungeons, 0), $season->id, self::itemAt($periods, 1));
 
         // Act
         $response = $this->post(route('admin.tools.combatlog.regenerate.submit'), [
-            'dungeon_id' => $dungeons->get(0)->id,
+            'dungeon_id' => self::itemAt($dungeons, 0)->id,
             'periods'    => [$periods->first()],
         ]);
 
@@ -927,12 +927,12 @@ final class AdminToolsCombatLogControllerTest extends PublicTestCase
 
         [$season, $periods, $dungeons] = $this->findSeasonWithWeeklyPeriods();
 
-        $prunedDungeonRoute   = $this->createDungeonRouteWithChallengeModeRun($dungeons->get(0), $season->id);
-        $includedDungeonRoute = $this->createDungeonRouteWithChallengeModeRun($dungeons->get(0), $season->id, $periods->first());
+        $prunedDungeonRoute   = $this->createDungeonRouteWithChallengeModeRun(self::itemAt($dungeons, 0), $season->id);
+        $includedDungeonRoute = $this->createDungeonRouteWithChallengeModeRun(self::itemAt($dungeons, 0), $season->id, $periods->firstOrFail());
 
         // Act
         $response = $this->post(route('admin.tools.combatlog.regenerate.submit'), [
-            'dungeon_id' => $dungeons->get(0)->id,
+            'dungeon_id' => self::itemAt($dungeons, 0)->id,
             'periods'    => [$periods->first()],
         ]);
 
@@ -953,12 +953,12 @@ final class AdminToolsCombatLogControllerTest extends PublicTestCase
 
         [$season, $periods, $dungeons] = $this->findSeasonWithWeeklyPeriods();
 
-        $firstDungeonRoute  = $this->createDungeonRouteWithChallengeModeRun($dungeons->get(0), $season->id, $periods->first());
-        $secondDungeonRoute = $this->createDungeonRouteWithChallengeModeRun($dungeons->get(0), $season->id, $periods->get(1));
+        $firstDungeonRoute  = $this->createDungeonRouteWithChallengeModeRun(self::itemAt($dungeons, 0), $season->id, $periods->firstOrFail());
+        $secondDungeonRoute = $this->createDungeonRouteWithChallengeModeRun(self::itemAt($dungeons, 0), $season->id, self::itemAt($periods, 1));
 
         // Act
         $response = $this->post(route('admin.tools.combatlog.regenerate.submit'), [
-            'dungeon_id' => $dungeons->get(0)->id,
+            'dungeon_id' => self::itemAt($dungeons, 0)->id,
         ]);
 
         // Assert
@@ -980,7 +980,7 @@ final class AdminToolsCombatLogControllerTest extends PublicTestCase
 
         // Act
         $response = $this->post(route('admin.tools.combatlog.regenerate.submit'), [
-            'dungeon_id' => $dungeons->get(0)->id,
+            'dungeon_id' => self::itemAt($dungeons, 0)->id,
             'season_id'  => $season->id,
             'periods'    => [$periods->max() + 1],
         ]);
@@ -1000,7 +1000,7 @@ final class AdminToolsCombatLogControllerTest extends PublicTestCase
 
         // Act
         $response = $this->post(route('admin.tools.combatlog.regenerate.submit'), [
-            'dungeon_id' => $dungeons->get(0)->id,
+            'dungeon_id' => self::itemAt($dungeons, 0)->id,
             'season_id'  => $season->id,
             'periods'    => [$periods->first()],
         ]);
@@ -1029,12 +1029,12 @@ final class AdminToolsCombatLogControllerTest extends PublicTestCase
 
             [$season, $periods, $dungeons] = $this->findSeasonWithWeeklyPeriods($region);
 
-            $includedDungeonRoute = $this->createDungeonRouteWithChallengeModeRun($dungeons->get(0), $season->id, $periods->first());
-            $excludedDungeonRoute = $this->createDungeonRouteWithChallengeModeRun($dungeons->get(0), $season->id, $periods->get(1));
+            $includedDungeonRoute = $this->createDungeonRouteWithChallengeModeRun(self::itemAt($dungeons, 0), $season->id, $periods->firstOrFail());
+            $excludedDungeonRoute = $this->createDungeonRouteWithChallengeModeRun(self::itemAt($dungeons, 0), $season->id, self::itemAt($periods, 1));
 
             // Act
             $response = $this->post(route('admin.tools.combatlog.regenerate.submit'), [
-                'dungeon_id' => $dungeons->get(0)->id,
+                'dungeon_id' => self::itemAt($dungeons, 0)->id,
                 'season_id'  => $season->id,
                 'periods'    => [$periods->first()],
             ]);
@@ -1083,7 +1083,7 @@ final class AdminToolsCombatLogControllerTest extends PublicTestCase
 
         // Act
         $response = $this->post(route('admin.tools.combatlog.regenerate.submit'), [
-            'dungeon_id' => $dungeons->get(0)->id,
+            'dungeon_id' => self::itemAt($dungeons, 0)->id,
             'periods'    => ['not-a-period'],
         ]);
 
@@ -1151,11 +1151,11 @@ final class AdminToolsCombatLogControllerTest extends PublicTestCase
         Queue::fake();
 
         [$season, $dungeons] = $this->findSeasonWithDungeons();
-        $failure             = $this->createEnemyFailureForDungeon($dungeons->get(0));
+        $failure             = $this->createEnemyFailureForDungeon(self::itemAt($dungeons, 0));
 
         // Act
         $response = $this->post(route('admin.tools.combatlog.regenerate.submit'), [
-            'dungeon_id' => $dungeons->get(0)->id,
+            'dungeon_id' => self::itemAt($dungeons, 0)->id,
         ]);
 
         // Assert
@@ -1171,12 +1171,12 @@ final class AdminToolsCombatLogControllerTest extends PublicTestCase
         Queue::fake();
 
         [$season, $dungeons] = $this->findSeasonWithDungeons();
-        $includedFailure     = $this->createEnemyFailureForDungeon($dungeons->get(0));
-        $excludedFailure     = $this->createEnemyFailureForDungeon($dungeons->get(1));
+        $includedFailure     = $this->createEnemyFailureForDungeon(self::itemAt($dungeons, 0));
+        $excludedFailure     = $this->createEnemyFailureForDungeon(self::itemAt($dungeons, 1));
 
         // Act
         $response = $this->post(route('admin.tools.combatlog.regenerate.submit'), [
-            'dungeon_id'            => $dungeons->get(0)->id,
+            'dungeon_id'            => self::itemAt($dungeons, 0)->id,
             'delete_enemy_failures' => 1,
         ]);
 
@@ -1194,8 +1194,8 @@ final class AdminToolsCombatLogControllerTest extends PublicTestCase
         Queue::fake();
 
         [$season, $dungeons] = $this->findSeasonWithDungeons();
-        $firstFailure        = $this->createEnemyFailureForDungeon($dungeons->get(0));
-        $secondFailure       = $this->createEnemyFailureForDungeon($dungeons->get(1));
+        $firstFailure        = $this->createEnemyFailureForDungeon(self::itemAt($dungeons, 0));
+        $secondFailure       = $this->createEnemyFailureForDungeon(self::itemAt($dungeons, 1));
 
         // Act
         $response = $this->post(route('admin.tools.combatlog.regenerate.submit'), [
@@ -1220,7 +1220,7 @@ final class AdminToolsCombatLogControllerTest extends PublicTestCase
         // A dungeon of our own is outside every season, which is what proves the scoping
         $otherDungeon = $this->createDungeon();
 
-        $includedFailure = $this->createEnemyFailureForDungeon($dungeons->get(0));
+        $includedFailure = $this->createEnemyFailureForDungeon(self::itemAt($dungeons, 0));
         $excludedFailure = $this->createEnemyFailureForDungeon($otherDungeon);
 
         // Act
@@ -1266,7 +1266,7 @@ final class AdminToolsCombatLogControllerTest extends PublicTestCase
     {
         $dungeonRoute = DungeonRoute::factory()->create([
             'dungeon_id'         => $dungeon->id,
-            'mapping_version_id' => $dungeon->getCurrentMappingVersion(null, null)->id,
+            'mapping_version_id' => self::currentMappingVersion($dungeon)->id,
             'season_id'          => $seasonId,
         ]);
 
@@ -1325,7 +1325,7 @@ final class AdminToolsCombatLogControllerTest extends PublicTestCase
 
     private function createEnemyFailureForDungeon(Dungeon $dungeon): CombatLogRouteEnemyFailure
     {
-        $mappingVersion = $dungeon->getCurrentMappingVersion(null, null);
+        $mappingVersion = self::currentMappingVersion($dungeon);
         /** @var Floor $floor */
         $floor = $dungeon->floors()->where('facade', 0)->firstOrFail();
         /** @var Npc $npc */
@@ -1347,7 +1347,7 @@ final class AdminToolsCombatLogControllerTest extends PublicTestCase
 
     private function createEnemyResolutionForDungeon(Dungeon $dungeon, ?int $npcId = null): CombatLogRouteEnemyResolution
     {
-        $mappingVersion = $dungeon->getCurrentMappingVersion(null, null);
+        $mappingVersion = self::currentMappingVersion($dungeon);
         /** @var Floor $floor */
         $floor = $dungeon->floors()->where('facade', 0)->firstOrFail();
 

@@ -44,7 +44,7 @@ final class ForeverDungeonsMappingTest extends TestCase
         $this->assertCount($expectedFloorCount, $dungeon->floors);
         $defaultFloors = $dungeon->floors->filter(static fn($floor) => (bool)$floor->default);
         $this->assertCount(1, $defaultFloors);
-        $this->assertSame(sprintf('dungeons.classic.%s.floors.%s', $key, $expectedDefaultFloorKey), $defaultFloors->first()->name);
+        $this->assertSame(sprintf('dungeons.classic.%s.floors.%s', $key, $expectedDefaultFloorKey), $defaultFloors->firstOrFail()->name);
     }
 
     /**

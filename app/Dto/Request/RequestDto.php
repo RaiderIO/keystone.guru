@@ -2,9 +2,11 @@
 
 namespace App\Dto\Request;
 
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use ReflectionNamedType;
 use ReflectionProperty;
+use UnexpectedValueException;
 
 abstract class RequestDto
 {
@@ -84,6 +86,36 @@ abstract class RequestDto
         }
 
         return $object;
+    }
+
+    /**
+     * @template T
+     *
+     * @param T|null $value
+     *
+     * @return T
+     */
+    protected function requireValue(mixed $value, string $property): mixed
+    {
+        if ($value === null) {
+            throw new UnexpectedValueException(sprintf('%s::$%s is not set', static::class, $property));
+        }
+
+        return $value;
+    }
+
+    protected function parseDateTime(string $format, ?string $value, string $property): Carbon
+    {
+        $result = Carbon::createFromFormat(
+            $format,
+            $this->requireValue($value, $property),
+        );
+
+        if ($result === null) {
+            throw new UnexpectedValueException(sprintf('%s::$%s is not a valid date time', static::class, $property));
+        }
+
+        return $result;
     }
 
     /**

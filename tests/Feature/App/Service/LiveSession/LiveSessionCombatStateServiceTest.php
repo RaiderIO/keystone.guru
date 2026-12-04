@@ -174,9 +174,9 @@ final class LiveSessionCombatStateServiceTest extends PublicTestCase
         try {
             /** @var Enemy $enemy */
             $enemy = $enemies->firstOrFail();
-            $this->service->setKilledEnemy($otherLiveSession, $enemy->npc_id, $enemy->mdt_id);
+            $this->service->setKilledEnemy($otherLiveSession, $this->npcIdOf($enemy), $this->mdtIdOf($enemy));
             $this->service->replaceEnemies($otherLiveSession, LiveSessionEnemyStateType::InCombat, collect([$enemy]));
-            $this->service->setOverpullDismissed($otherLiveSession, $enemy->npc_id, $enemy->mdt_id);
+            $this->service->setOverpullDismissed($otherLiveSession, $this->npcIdOf($enemy), $this->mdtIdOf($enemy));
 
             foreach (LiveSessionEnemyStateType::cases() as $state) {
                 // Act
@@ -202,9 +202,9 @@ final class LiveSessionCombatStateServiceTest extends PublicTestCase
             $this->assertCount(4, $enemies, 'The route needs four distinct enemies');
             [$killedEnemy, $inCombatEnemy, $otherSessionsEnemy] = $enemies->take(3)->all();
 
-            $this->service->setKilledEnemy($liveSession, $killedEnemy->npc_id, $killedEnemy->mdt_id);
+            $this->service->setKilledEnemy($liveSession, $this->npcIdOf($killedEnemy), $this->mdtIdOf($killedEnemy));
             $this->service->replaceEnemies($liveSession, LiveSessionEnemyStateType::InCombat, collect([$inCombatEnemy]));
-            $this->service->setKilledEnemy($otherLiveSession, $otherSessionsEnemy->npc_id, $otherSessionsEnemy->mdt_id);
+            $this->service->setKilledEnemy($otherLiveSession, $this->npcIdOf($otherSessionsEnemy), $this->mdtIdOf($otherSessionsEnemy));
 
             // Act
             $killedEnemyIds   = $this->service->getEnemyIds($liveSession, LiveSessionEnemyStateType::Killed);
@@ -233,7 +233,7 @@ final class LiveSessionCombatStateServiceTest extends PublicTestCase
                 'npc_id' => $killedEnemy->npc_id,
                 'mdt_id' => $killedEnemy->mdt_id,
             ]);
-            $this->service->setKilledEnemy($liveSession, $killedEnemy->npc_id, $killedEnemy->mdt_id);
+            $this->service->setKilledEnemy($liveSession, $this->npcIdOf($killedEnemy), $this->mdtIdOf($killedEnemy));
 
             // Act
             $result = $this->service->getEnemyIds($liveSession, LiveSessionEnemyStateType::Killed);
@@ -256,10 +256,10 @@ final class LiveSessionCombatStateServiceTest extends PublicTestCase
             $this->assertCount(4, $enemies, 'The route needs four distinct enemies');
             [$killedEnemy, $inCombatEnemy, $dismissedEnemy, $otherSessionsEnemy] = $enemies->all();
 
-            $this->service->setKilledEnemy($liveSession, $killedEnemy->npc_id, $killedEnemy->mdt_id);
+            $this->service->setKilledEnemy($liveSession, $this->npcIdOf($killedEnemy), $this->mdtIdOf($killedEnemy));
             $this->service->replaceEnemies($liveSession, LiveSessionEnemyStateType::InCombat, collect([$inCombatEnemy]));
-            $this->service->setOverpullDismissed($liveSession, $dismissedEnemy->npc_id, $dismissedEnemy->mdt_id);
-            $this->service->setKilledEnemy($otherLiveSession, $otherSessionsEnemy->npc_id, $otherSessionsEnemy->mdt_id);
+            $this->service->setOverpullDismissed($liveSession, $this->npcIdOf($dismissedEnemy), $this->mdtIdOf($dismissedEnemy));
+            $this->service->setKilledEnemy($otherLiveSession, $this->npcIdOf($otherSessionsEnemy), $this->mdtIdOf($otherSessionsEnemy));
             $this->service->replaceEnemies($otherLiveSession, LiveSessionEnemyStateType::InCombat, collect([$otherSessionsEnemy]));
 
             // Act
@@ -287,7 +287,7 @@ final class LiveSessionCombatStateServiceTest extends PublicTestCase
         try {
             /** @var Enemy $killedEnemy */
             $killedEnemy = $enemies->firstOrFail();
-            $this->service->setKilledEnemy($liveSession, $killedEnemy->npc_id, $killedEnemy->mdt_id);
+            $this->service->setKilledEnemy($liveSession, $this->npcIdOf($killedEnemy), $this->mdtIdOf($killedEnemy));
 
             // Act
             $result = $this->service->getEnemyIdsPerState(
@@ -299,7 +299,7 @@ final class LiveSessionCombatStateServiceTest extends PublicTestCase
             $this->assertSame([LiveSessionEnemyStateType::Killed->value, LiveSessionEnemyStateType::InCombat->value], $result->keys()->all());
             $this->assertInstanceOf(Collection::class, $result->get(LiveSessionEnemyStateType::InCombat->value));
             $this->assertTrue($result->get(LiveSessionEnemyStateType::InCombat->value)->isEmpty());
-            $this->assertSame([$killedEnemy->id], $result->get(LiveSessionEnemyStateType::Killed->value)->all());
+            $this->assertSame([$killedEnemy->id], $result->get(LiveSessionEnemyStateType::Killed->value, collect())->all());
         } finally {
             $this->cleanupSession($liveSession, $otherLiveSession);
         }
@@ -691,5 +691,19 @@ final class LiveSessionCombatStateServiceTest extends PublicTestCase
 
         DungeonRoute::query()->whereIn('id', array_unique($dungeonRouteIds))->get()
             ->each(static fn(DungeonRoute $dungeonRoute) => $dungeonRoute->delete());
+    }
+
+    private function npcIdOf(Enemy $enemy): int
+    {
+        $this->assertNotNull($enemy->npc_id);
+
+        return $enemy->npc_id;
+    }
+
+    private function mdtIdOf(Enemy $enemy): int
+    {
+        $this->assertNotNull($enemy->mdt_id);
+
+        return $enemy->mdt_id;
     }
 }

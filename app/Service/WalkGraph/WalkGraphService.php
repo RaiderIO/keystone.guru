@@ -226,15 +226,28 @@ class WalkGraphService implements WalkGraphServiceInterface
 
         $walkPaths = [];
         foreach ($toKeysByFromKey as $fromKey => $toKeys) {
-            $from          = $snappedPoints[$fromKey];
+            $from     = $snappedPoints[$fromKey];
+            $fromNode = $from['node'];
+            if ($fromNode === null) {
+                continue;
+            }
+
             $shortestPaths = $walkGridGraph->getShortestPathsFrom(
-                $from['node'],
+                $fromNode,
                 $maxWalkDistance,
-                array_values(array_map(static fn($toKey): int => $snappedPoints[$toKey]['node'], $toKeys)),
+                array_values(array_filter(
+                    array_map(static fn($toKey): ?int => $snappedPoints[$toKey]['node'], $toKeys),
+                    static fn(?int $node): bool => $node !== null,
+                )),
             );
 
             foreach ($toKeys as $toKey) {
-                $to           = $snappedPoints[$toKey];
+                $to     = $snappedPoints[$toKey];
+                $toNode = $to['node'];
+                if ($toNode === null) {
+                    continue;
+                }
+
                 $walkDistance = $this->getWalkDistance(
                     $from,
                     $shortestPaths['distances'],
@@ -250,7 +263,7 @@ class WalkGraphService implements WalkGraphServiceInterface
                     PolylineSimplifier::simplify([
                         [$from['x'], $from['y']],
                         ...$walkGridGraph->getNodePositions(
-                            $walkGridGraph->getNodePath($shortestPaths['previous'], $from['node'], $to['node']),
+                            $walkGridGraph->getNodePath($shortestPaths['previous'], $fromNode, $toNode),
                         ),
                         [$to['x'], $to['y']],
                     ], $walkGridGraph->getCellSize()),
@@ -613,7 +626,7 @@ class WalkGraphService implements WalkGraphServiceInterface
         }
 
         return array_merge($empty, [
-            'run_count' => $runCount,
+            'run_count' => $runCount ?? 0,
             'rings'     => $facadeRings,
         ]);
     }

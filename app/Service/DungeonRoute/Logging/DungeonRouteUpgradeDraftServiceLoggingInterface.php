@@ -12,7 +12,7 @@ interface DungeonRouteUpgradeDraftServiceLoggingInterface
 
     public function findOrCreateDraftEnd(int $draftDungeonRouteId): void;
 
-    public function applyStart(int $draftDungeonRouteId, int $originalDungeonRouteId): void;
+    public function applyStart(int $draftDungeonRouteId, ?int $originalDungeonRouteId): void;
 
     public function applyPublishInvariantBypassed(int $draftDungeonRouteId, int $originalDungeonRouteId): void;
 

@@ -114,7 +114,7 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
         } finally {
             $this->cleanupCombatLog($liveSession->id);
             $liveSession->delete();
-            $liveSession->dungeonRoute?->delete();
+            $liveSession->dungeonRoute->delete();
         }
     }
 
@@ -137,11 +137,11 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
             app()->make(LiveSessionBufferProcessingServiceInterface::class)->processBuffer($liveSession);
 
             // Assert
-            $this->assertSame($checkpoint->buffer, $checkpoint->fresh()->buffer);
+            $this->assertSame($checkpoint->buffer, self::freshModel($checkpoint)->buffer);
         } finally {
             $this->cleanupCombatLog($liveSession->id);
             $liveSession->delete();
-            $liveSession->dungeonRoute?->delete();
+            $liveSession->dungeonRoute->delete();
         }
     }
 
@@ -166,7 +166,7 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
             LiveSessionPlayerPosition::query()->where('live_session_id', $liveSession->id)->delete();
             $this->cleanupCombatLog($liveSession->id);
             $liveSession->delete();
-            $liveSession->dungeonRoute?->delete();
+            $liveSession->dungeonRoute->delete();
         }
     }
 
@@ -767,7 +767,7 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
         } finally {
             $this->cleanupCombatLog($liveSession->id);
             $liveSession->delete();
-            $liveSession->dungeonRoute?->delete();
+            $liveSession->dungeonRoute->delete();
         }
     }
 
@@ -789,7 +789,7 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
         } finally {
             $this->cleanupCombatLog($liveSession->id);
             $liveSession->delete();
-            $liveSession->dungeonRoute?->delete();
+            $liveSession->dungeonRoute->delete();
         }
     }
 
@@ -817,7 +817,7 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
         } finally {
             $this->cleanupCombatLog($liveSession->id);
             $liveSession->delete();
-            $liveSession->dungeonRoute?->delete();
+            $liveSession->dungeonRoute->delete();
         }
     }
 
@@ -837,13 +837,13 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
 
             // Assert
             $this->assertTrue($result->isBroadcastFailed);
-            $this->assertNotNull($batch->fresh()->consumed_at);
+            $this->assertNotNull(self::freshModel($batch)->consumed_at);
         } finally {
             $this->cleanupLiveSessionEnemyState($liveSession->id, []);
             LiveSessionPlayerPosition::query()->where('live_session_id', $liveSession->id)->delete();
             $this->cleanupCombatLog($liveSession->id);
             $liveSession->delete();
-            $liveSession->dungeonRoute?->delete();
+            $liveSession->dungeonRoute->delete();
         }
     }
 
@@ -870,7 +870,7 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
             // Assert — expectations above
         } finally {
             $liveSession->delete();
-            $liveSession->dungeonRoute?->delete();
+            $liveSession->dungeonRoute->delete();
         }
     }
 
@@ -912,7 +912,7 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
             $job->assertReleased(21);
         } finally {
             $liveSession->delete();
-            $liveSession->dungeonRoute?->delete();
+            $liveSession->dungeonRoute->delete();
         }
     }
 
@@ -937,7 +937,7 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
             $job->assertNotReleased();
         } finally {
             $liveSession->delete();
-            $liveSession->dungeonRoute?->delete();
+            $liveSession->dungeonRoute->delete();
         }
     }
 
@@ -964,7 +964,7 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
             $job->assertReleased(ProcessLiveSessionCombatLogBuffer::BROADCAST_RETRY_SECONDS);
         } finally {
             $liveSession->delete();
-            $liveSession->dungeonRoute?->delete();
+            $liveSession->dungeonRoute->delete();
         }
     }
 
@@ -993,7 +993,7 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
             $job->assertReleased($expectedReleaseSeconds);
         } finally {
             $liveSession->delete();
-            $liveSession->dungeonRoute?->delete();
+            $liveSession->dungeonRoute->delete();
         }
     }
 
@@ -1071,7 +1071,7 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
             $this->assertSame(2, $service->passCount);
         } finally {
             $liveSession->delete();
-            $liveSession->dungeonRoute?->delete();
+            $liveSession->dungeonRoute->delete();
         }
     }
 
@@ -1098,7 +1098,7 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
             $this->assertFalse($runs[2]->isReleased(), 'A failed job is not released again');
         } finally {
             $liveSession->delete();
-            $liveSession->dungeonRoute?->delete();
+            $liveSession->dungeonRoute->delete();
         }
     }
 
@@ -1136,7 +1136,7 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
             LiveSessionPlayerPosition::query()->where('live_session_id', $liveSession->id)->delete();
             $this->cleanupCombatLog($liveSession->id);
             $liveSession->delete();
-            $liveSession->dungeonRoute?->delete();
+            $liveSession->dungeonRoute->delete();
         }
     }
 
@@ -1194,7 +1194,7 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
             LiveSessionPlayerPosition::query()->where('live_session_id', $liveSession->id)->delete();
             $this->cleanupCombatLog($liveSession->id);
             $liveSession->delete();
-            $liveSession->dungeonRoute?->delete();
+            $liveSession->dungeonRoute->delete();
         }
     }
 
@@ -1233,21 +1233,21 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
             // Act
             app()->make(LiveSessionBufferProcessingService::class, ['liveSessionCombatLogBatchRepository' => $batchRepository])
                 ->processBuffer($liveSession);
-            $lateBatchAfterFirstRun = $batchRepository->lateBatch->fresh();
+            $lateBatchAfterFirstRun = self::freshModel($batchRepository->lateBatch);
 
             app()->make(LiveSessionBufferProcessingServiceInterface::class)->processBuffer($liveSession);
 
             // Assert
-            $this->assertNotNull($readBatch->fresh()->consumed_at, 'The batch the run read must be consumed');
+            $this->assertNotNull(self::freshModel($readBatch)->consumed_at, 'The batch the run read must be consumed');
             $this->assertNull($lateBatchAfterFirstRun->consumed_at, 'A batch stored after the read must stay pending');
             $this->assertNotNull($lateBatchAfterFirstRun->lines, 'A batch stored after the read must keep its lines');
-            $this->assertNotNull($batchRepository->lateBatch->fresh()->consumed_at, 'The next run must consume the late batch');
+            $this->assertNotNull(self::freshModel($batchRepository->lateBatch)->consumed_at, 'The next run must consume the late batch');
         } finally {
             $this->cleanupLiveSessionEnemyState($liveSession->id, []);
             LiveSessionPlayerPosition::query()->where('live_session_id', $liveSession->id)->delete();
             $this->cleanupCombatLog($liveSession->id);
             $liveSession->delete();
-            $liveSession->dungeonRoute?->delete();
+            $liveSession->dungeonRoute->delete();
         }
     }
 
@@ -1280,7 +1280,7 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
             LiveSessionPlayerPosition::query()->where('live_session_id', $liveSession->id)->delete();
             $this->cleanupCombatLog($liveSession->id);
             $liveSession->delete();
-            $liveSession->dungeonRoute?->delete();
+            $liveSession->dungeonRoute->delete();
         }
     }
 
@@ -1348,8 +1348,8 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
             $heldUntil = app()->make(LiveSessionBufferProcessingServiceInterface::class)->processBuffer($liveSession)->heldUntil;
 
             // Assert
-            $this->assertNotNull($first->fresh()->consumed_at, 'The batches before the gap must be consumed');
-            $this->assertNotNull($second->fresh()->consumed_at, 'The batches before the gap must be consumed');
+            $this->assertNotNull(self::freshModel($first)->consumed_at, 'The batches before the gap must be consumed');
+            $this->assertNotNull(self::freshModel($second)->consumed_at, 'The batches before the gap must be consumed');
             $held->refresh();
             $this->assertNull($held->consumed_at, 'The batch behind the gap must stay pending');
             $this->assertSame([$heldLine], explode("\n", $this->decodeGzip($held->lines)), 'The batch behind the gap must keep its lines');
@@ -1362,7 +1362,7 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
             LiveSessionPlayerPosition::query()->where('live_session_id', $liveSession->id)->delete();
             $this->cleanupCombatLog($liveSession->id);
             $liveSession->delete();
-            $liveSession->dungeonRoute?->delete();
+            $liveSession->dungeonRoute->delete();
         }
     }
 
@@ -1385,14 +1385,14 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
             // Act
             $this->travel(29)->seconds();
             $heldUntilWithinGrace = $service->processBuffer($liveSession)->heldUntil;
-            $consumedWithinGrace  = $held->fresh()->consumed_at;
+            $consumedWithinGrace  = self::freshModel($held)->consumed_at;
             $this->travel(2)->seconds();
             $heldUntilAfterGrace = $service->processBuffer($liveSession)->heldUntil;
 
             // Assert
             $this->assertNotNull($heldUntilWithinGrace);
             $this->assertNull($consumedWithinGrace, 'The gap must hold the batch within the grace period');
-            $this->assertNotNull($held->fresh()->consumed_at, 'The gap must be skipped once the grace period lapsed');
+            $this->assertNotNull(self::freshModel($held)->consumed_at, 'The gap must be skipped once the grace period lapsed');
             $this->assertNull($heldUntilAfterGrace);
 
             $checkpoint = LiveSessionCombatLogBuffer::query()->where('live_session_id', $liveSession->id)->firstOrFail();
@@ -1402,7 +1402,7 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
             LiveSessionPlayerPosition::query()->where('live_session_id', $liveSession->id)->delete();
             $this->cleanupCombatLog($liveSession->id);
             $liveSession->delete();
-            $liveSession->dungeonRoute?->delete();
+            $liveSession->dungeonRoute->delete();
         }
     }
 
@@ -1423,15 +1423,15 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
             $heldUntil = app()->make(LiveSessionBufferProcessingServiceInterface::class)->processBuffer($liveSession)->heldUntil;
 
             // Assert
-            $this->assertNotNull($first->fresh()->consumed_at);
-            $this->assertNotNull($second->fresh()->consumed_at);
+            $this->assertNotNull(self::freshModel($first)->consumed_at);
+            $this->assertNotNull(self::freshModel($second)->consumed_at);
             $this->assertNull($heldUntil);
         } finally {
             $this->cleanupLiveSessionEnemyState($liveSession->id, []);
             LiveSessionPlayerPosition::query()->where('live_session_id', $liveSession->id)->delete();
             $this->cleanupCombatLog($liveSession->id);
             $liveSession->delete();
-            $liveSession->dungeonRoute?->delete();
+            $liveSession->dungeonRoute->delete();
         }
     }
 
@@ -1461,12 +1461,12 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
             $heldUntil = app()->make(LiveSessionBufferProcessingServiceInterface::class)->processBuffer($liveSession)->heldUntil;
 
             // Assert
-            $this->assertNull($held->fresh()->consumed_at, 'Sequence 5 as the lowest pending one leaves 1 to 4 missing');
+            $this->assertNull(self::freshModel($held)->consumed_at, 'Sequence 5 as the lowest pending one leaves 1 to 4 missing');
             $this->assertNotNull($heldUntil);
         } finally {
             $this->cleanupCombatLog($liveSession->id);
             $liveSession->delete();
-            $liveSession->dungeonRoute?->delete();
+            $liveSession->dungeonRoute->delete();
         }
     }
 
@@ -1488,13 +1488,13 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
 
             // Assert
             $this->assertNotNull($heldUntil);
-            $this->assertNull($held->fresh()->consumed_at);
-            $this->assertSame($checkpoint->buffer, $checkpoint->fresh()->buffer);
+            $this->assertNull(self::freshModel($held)->consumed_at);
+            $this->assertSame($checkpoint->buffer, self::freshModel($checkpoint)->buffer);
             Event::assertDispatchedTimes(LiveSessionStateChangedEvent::class, 1);
         } finally {
             $this->cleanupCombatLog($liveSession->id);
             $liveSession->delete();
-            $liveSession->dungeonRoute?->delete();
+            $liveSession->dungeonRoute->delete();
         }
     }
 
@@ -1515,9 +1515,9 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
             app()->make(LiveSessionBufferProcessingServiceInterface::class)->processBuffer($liveSession);
 
             // Assert
-            $this->assertNotNull($first->fresh()->consumed_at, 'An unsequenced batch has no gap to wait for');
-            $this->assertNotNull($second->fresh()->consumed_at, 'An unsequenced batch has no gap to wait for');
-            $this->assertNull($held->fresh()->consumed_at);
+            $this->assertNotNull(self::freshModel($first)->consumed_at, 'An unsequenced batch has no gap to wait for');
+            $this->assertNotNull(self::freshModel($second)->consumed_at, 'An unsequenced batch has no gap to wait for');
+            $this->assertNull(self::freshModel($held)->consumed_at);
 
             $checkpoint = LiveSessionCombatLogBuffer::query()->where('live_session_id', $liveSession->id)->firstOrFail();
             $this->assertSame([$firstLine, $secondLine], explode("\n", $this->decodeGzip($checkpoint->buffer)), 'Unsequenced batches replay by arrival');
@@ -1526,7 +1526,7 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
             LiveSessionPlayerPosition::query()->where('live_session_id', $liveSession->id)->delete();
             $this->cleanupCombatLog($liveSession->id);
             $liveSession->delete();
-            $liveSession->dungeonRoute?->delete();
+            $liveSession->dungeonRoute->delete();
         }
     }
 
@@ -1547,14 +1547,14 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
             $heldUntil = app()->make(LiveSessionBufferProcessingServiceInterface::class)->processBuffer($liveSession)->heldUntil;
 
             // Assert
-            $this->assertNotNull($late->fresh()->consumed_at);
+            $this->assertNotNull(self::freshModel($late)->consumed_at);
             $this->assertNull($heldUntil);
         } finally {
             $this->cleanupLiveSessionEnemyState($liveSession->id, []);
             LiveSessionPlayerPosition::query()->where('live_session_id', $liveSession->id)->delete();
             $this->cleanupCombatLog($liveSession->id);
             $liveSession->delete();
-            $liveSession->dungeonRoute?->delete();
+            $liveSession->dungeonRoute->delete();
         }
     }
 
@@ -1644,8 +1644,8 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
 
             // Assert
             $this->assertNull($parseException, 'An unparsable line must not fail the pass');
-            $this->assertNotNull($unparsableBatch->fresh()->consumed_at, 'The batch with the unparsable line must be consumed');
-            $this->assertNotNull($validBatch->fresh()->consumed_at, 'The batch after it must be consumed');
+            $this->assertNotNull(self::freshModel($unparsableBatch)->consumed_at, 'The batch with the unparsable line must be consumed');
+            $this->assertNotNull(self::freshModel($validBatch)->consumed_at, 'The batch after it must be consumed');
             $this->assertGreaterThan(
                 0,
                 $liveSession->enemyStates()->where('state', LiveSessionEnemyStateType::Killed)->count(),
@@ -1694,7 +1694,7 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
 
             // Assert
             $this->assertNull($parseException, 'An unparsable line must not fail the pass');
-            $this->assertNotNull($invalidBatch->fresh()->consumed_at, 'The batch must be consumed');
+            $this->assertNotNull(self::freshModel($invalidBatch)->consumed_at, 'The batch must be consumed');
 
             $cleanKillCount = $cleanSession->enemyStates()->where('state', LiveSessionEnemyStateType::Killed)->count();
             $this->assertGreaterThan(0, $cleanKillCount);
@@ -1744,7 +1744,7 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
             LiveSessionPlayerPosition::query()->where('live_session_id', $liveSession->id)->delete();
             $this->cleanupCombatLog($liveSession->id);
             $liveSession->delete();
-            $liveSession->dungeonRoute?->delete();
+            $liveSession->dungeonRoute->delete();
         }
     }
 
@@ -1998,7 +1998,7 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
         /** @var DungeonRoute $dungeonRoute */
         $dungeonRoute = DungeonRoute::factory()->create([
             'dungeon_id'         => $dungeon->id,
-            'mapping_version_id' => $dungeon->getCurrentMappingVersion(null, null)->id,
+            'mapping_version_id' => self::currentMappingVersion($dungeon)->id,
         ]);
 
         /** @var LiveSession $liveSession */
@@ -2092,8 +2092,9 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
         return $contents;
     }
 
-    private function decodeGzip(string $data): string
+    private function decodeGzip(?string $data): string
     {
+        $this->assertNotNull($data);
         $decoded = gzdecode($data);
         $this->assertIsString($decoded);
 

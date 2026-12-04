@@ -179,7 +179,7 @@ class ThumbnailServiceLogging extends StructuredLogging implements ThumbnailServ
         ?int    $fileId,
         ?string $fileDisk,
         ?string $filePath,
-        bool    $deleteResult,
+        ?bool   $deleteResult,
     ): void {
         $this->debug(__METHOD__, get_defined_vars());
     }

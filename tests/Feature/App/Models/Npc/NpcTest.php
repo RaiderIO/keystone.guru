@@ -59,7 +59,7 @@ final class NpcTest extends PublicTestCase
             $dungeonId = $npc->getDungeonId();
 
             // Assert
-            $this->assertSame($dungeons->first()->id, $dungeonId);
+            $this->assertSame($dungeons->firstOrFail()->id, $dungeonId);
         } finally {
             NpcDungeon::query()->where('npc_id', 900000)->delete();
             $npc?->delete();
@@ -100,7 +100,8 @@ final class NpcTest extends PublicTestCase
             // Assert
             /** @var MappingChangeLog $mappingChangeLog */
             $mappingChangeLog = MappingChangeLog::query()->where('model_id', 900001)->where('model_class', Npc::class)->sole();
-            $this->assertSame($dungeons->first()->id, $mappingChangeLog->dungeon_id);
+            $this->assertSame($dungeons->firstOrFail()->id, $mappingChangeLog->dungeon_id);
+            $this->assertNotNull($mappingChangeLog->after_model);
             $this->assertArrayNotHasKey('dungeons', json_decode($mappingChangeLog->after_model, true));
         } finally {
             MappingChangeLog::query()->where('model_id', 900001)->where('model_class', Npc::class)->delete();

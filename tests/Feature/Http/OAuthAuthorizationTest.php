@@ -146,7 +146,7 @@ final class OAuthAuthorizationTest extends PublicTestCase
     private function createUser(bool $featureActive): User
     {
         $user = User::factory()->create();
-        $user->addRole(Role::firstWhere('name', Role::ROLE_USER));
+        $user->addRole(Role::query()->where('name', Role::ROLE_USER)->firstOrFail());
 
         $this->createdUsers[] = $user;
 

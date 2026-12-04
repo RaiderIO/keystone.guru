@@ -95,13 +95,13 @@ final class NpcCompendiumServiceActivityTest extends PublicTestCase
             $this->assertSame(['2000-01-03', '2000-01-02', '2000-01-04'], $eventsByDate->keys()->all());
             $this->assertSame(
                 [$eventIds['2000-01-03 12:00:00']],
-                $eventsByDate->get('2000-01-03')->where('npc_id', self::TEST_NPC_ID)->pluck('id')->values()->all(),
+                $eventsByDate->get('2000-01-03', collect())->where('npc_id', self::TEST_NPC_ID)->pluck('id')->values()->all(),
             );
             $this->assertSame(
                 [$eventIds['2000-01-02 13:00:00'], $eventIds['2000-01-02 12:00:00']],
-                $eventsByDate->get('2000-01-02')->where('npc_id', self::TEST_NPC_ID)->pluck('id')->values()->all(),
+                $eventsByDate->get('2000-01-02', collect())->where('npc_id', self::TEST_NPC_ID)->pluck('id')->values()->all(),
             );
-            $this->assertTrue($eventsByDate->get('2000-01-04')->where('npc_id', self::TEST_NPC_ID)->isEmpty());
+            $this->assertTrue($eventsByDate->get('2000-01-04', collect())->where('npc_id', self::TEST_NPC_ID)->isEmpty());
         } finally {
             CombatLogNpcEvent::query()->whereIn('id', $eventIds)->delete();
         }
@@ -113,7 +113,7 @@ final class NpcCompendiumServiceActivityTest extends PublicTestCase
         // Arrange
         $today            = Carbon::today();
         $characteristicId = Characteristic::orderBy('id')->value('id');
-        $gameVersion      = GameVersion::first();
+        $gameVersion      = GameVersion::firstOrFail();
 
         $spell = Spell::create([
             'id'              => self::TEST_SPELL_ID,
@@ -168,7 +168,7 @@ final class NpcCompendiumServiceActivityTest extends PublicTestCase
     {
         // Arrange
         $today       = Carbon::today();
-        $gameVersion = GameVersion::first();
+        $gameVersion = GameVersion::firstOrFail();
 
         $hiddenSpell = Spell::create([
             'id'              => self::TEST_SPELL_ID,
@@ -215,7 +215,7 @@ final class NpcCompendiumServiceActivityTest extends PublicTestCase
         // Arrange — a PropertyChanged event on a hidden spell used to render on the activity page
         // because only the NPC events were checked for hidden_on_map (#4356).
         $today       = Carbon::today();
-        $gameVersion = GameVersion::first();
+        $gameVersion = GameVersion::firstOrFail();
 
         $hiddenSpell = $this->createTestSpell($gameVersion->id, 'TestHiddenSpellEvent', true);
 
@@ -244,7 +244,7 @@ final class NpcCompendiumServiceActivityTest extends PublicTestCase
     {
         // Arrange
         $today       = Carbon::today();
-        $gameVersion = GameVersion::first();
+        $gameVersion = GameVersion::firstOrFail();
 
         $visibleSpell = $this->createTestSpell($gameVersion->id, 'TestVisibleSpellEvent', false);
 
@@ -272,7 +272,7 @@ final class NpcCompendiumServiceActivityTest extends PublicTestCase
     public function buildEventFeed_givenHiddenSpellEvent_filtersItOut(): void
     {
         // Arrange — same asymmetry as getEventsForDate(), on the per-NPC feed (#4356).
-        $gameVersion = GameVersion::first();
+        $gameVersion = GameVersion::firstOrFail();
 
         $npc = $this->createTestNpc();
         $this->createTestSpell($gameVersion->id, 'TestHiddenFeedSpell', true);
@@ -306,7 +306,7 @@ final class NpcCompendiumServiceActivityTest extends PublicTestCase
     public function buildEventFeed_givenVisibleSpellEvent_returnsIt(): void
     {
         // Arrange
-        $gameVersion = GameVersion::first();
+        $gameVersion = GameVersion::firstOrFail();
 
         $npc = $this->createTestNpc();
         $this->createTestSpell($gameVersion->id, 'TestVisibleFeedSpell', false);
@@ -342,7 +342,7 @@ final class NpcCompendiumServiceActivityTest extends PublicTestCase
         // Arrange — before #4356 the date survived the (post-hoc, events-only) hidden filter and
         // paginated as a day that then rendered zero events.
         $uniqueDate  = '2000-01-02';
-        $gameVersion = GameVersion::first();
+        $gameVersion = GameVersion::firstOrFail();
 
         $hiddenSpell = $this->createTestSpell($gameVersion->id, 'TestHiddenOnlyDaySpell', true);
 
@@ -375,7 +375,7 @@ final class NpcCompendiumServiceActivityTest extends PublicTestCase
         // asserts an absence, so nothing would catch the whereNotIn over-filtering and dropping
         // legitimate spell-only activity dates.
         $uniqueDate  = '2000-01-06';
-        $gameVersion = GameVersion::first();
+        $gameVersion = GameVersion::firstOrFail();
 
         $visibleSpell = $this->createTestSpell($gameVersion->id, 'TestVisibleOnlyDaySpell', false);
 
@@ -406,7 +406,7 @@ final class NpcCompendiumServiceActivityTest extends PublicTestCase
     {
         // Arrange — the same for the NPC side, where a SpellAssigned points at a hidden spell.
         $uniqueDate  = '2000-01-03';
-        $gameVersion = GameVersion::first();
+        $gameVersion = GameVersion::firstOrFail();
 
         $hiddenSpell = $this->createTestSpell($gameVersion->id, 'TestHiddenOnlyDayNpcSpell', true);
 
@@ -439,7 +439,7 @@ final class NpcCompendiumServiceActivityTest extends PublicTestCase
         // Arrange — 50 newer hidden-spell events plus one older visible one. Filtering after the
         // query's limit(50) would return only the hidden burst and drop the visible event entirely;
         // filtering in the query keeps it.
-        $gameVersion = GameVersion::first();
+        $gameVersion = GameVersion::firstOrFail();
 
         $npc = $this->createTestNpc();
         $this->createTestSpell($gameVersion->id, 'TestBurstHiddenSpell', true);
@@ -488,7 +488,7 @@ final class NpcCompendiumServiceActivityTest extends PublicTestCase
     public function getEventsForDate_givenSpellAssignedEventsForAHiddenAndAVisibleSpell_returnsOnlyTheVisibleOne(): void
     {
         // Arrange
-        $gameVersion = GameVersion::first();
+        $gameVersion = GameVersion::firstOrFail();
 
         $hiddenSpell     = $this->createTestSpell($gameVersion->id, 'TestHiddenAssignedSpell', true);
         $visibleSpell    = $this->createTestSpell($gameVersion->id, 'TestVisibleAssignedSpell', false, self::TEST_VISIBLE_SPELL_ID);
@@ -515,7 +515,7 @@ final class NpcCompendiumServiceActivityTest extends PublicTestCase
     public function buildEventFeed_givenSpellAssignedEventsForAHiddenAndAVisibleSpell_returnsOnlyTheVisibleOne(): void
     {
         // Arrange
-        $gameVersion = GameVersion::first();
+        $gameVersion = GameVersion::firstOrFail();
 
         $npc = $this->createTestNpc();
         $this->createTestSpell($gameVersion->id, 'TestHiddenAssignedFeedSpell', true);
@@ -544,7 +544,7 @@ final class NpcCompendiumServiceActivityTest extends PublicTestCase
     {
         // Arrange
         $uniqueDate  = '2000-01-07';
-        $gameVersion = GameVersion::first();
+        $gameVersion = GameVersion::firstOrFail();
 
         $visibleSpell = $this->createTestSpell($gameVersion->id, 'TestVisibleOnlyDayNpcSpell', false, self::TEST_VISIBLE_SPELL_ID);
         $npcEvent     = $this->createSpellAssignedNpcEvent(self::TEST_VISIBLE_SPELL_ID);

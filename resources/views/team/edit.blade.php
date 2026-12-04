@@ -59,7 +59,7 @@ foreach ($team->teamUsers as $teamUser) {
         'assignable_roles'                     => $team->getAssignableRoles($user, $teamUser->user),
         'has_ad_free'                          => $teamUser->user->hasPatreonBenefit(PatreonBenefit::AD_FREE),
         'has_ad_free_giveaway'                 => $hasAdFreeGiveaway,
-        'has_ad_free_giveaway_by_current_user' => $hasAdFreeGiveaway && $teamUser->user->getAdFreeGiveawayUser()->id === $user->id,
+        'has_ad_free_giveaway_by_current_user' => $hasAdFreeGiveaway && $teamUser->user->getAdFreeGiveawayUser()?->id === $user->id,
     ];
 }
 ?>

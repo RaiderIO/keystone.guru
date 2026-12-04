@@ -35,7 +35,7 @@ final class AuthFormAccessibilityTest extends PublicTestCase
         $heading = $document->getElementById($headingId);
         $this->assertNotNull($heading, sprintf('aria-labelledby points at #%s, which does not exist', $headingId));
         $this->assertTrue($modal->contains($heading), 'The heading naming the dialog must live inside it');
-        $this->assertSame(__($headingTranslationKey), trim($heading->textContent));
+        $this->assertSame(__($headingTranslationKey), trim((string)$heading->textContent));
     }
 
     /**
@@ -184,7 +184,7 @@ final class AuthFormAccessibilityTest extends PublicTestCase
 
                 $hint = $document->getElementById((string)$link->getAttribute('aria-describedby'));
                 $this->assertNotNull($hint, 'A new-tab link must describe that it opens a new tab');
-                $this->assertSame(__('view_common.forms.register.opens_in_new_tab'), trim($hint->textContent));
+                $this->assertSame(__('view_common.forms.register.opens_in_new_tab'), trim((string)$hint->textContent));
             }
         }
 
@@ -211,7 +211,7 @@ final class AuthFormAccessibilityTest extends PublicTestCase
             $help  = $document->getElementById((string)$input?->getAttribute('aria-describedby'));
             $this->assertNotNull($help, sprintf('The %s input is not described by any help text', $name));
             $this->assertTrue($help->classList->contains('form-text'));
-            $this->assertSame(__($translationKey), trim($help->textContent));
+            $this->assertSame(__($translationKey), trim((string)$help->textContent));
         }
     }
 
@@ -287,7 +287,7 @@ final class AuthFormAccessibilityTest extends PublicTestCase
         $this->assertSame(2, $buttons->length);
 
         foreach ($buttons as $button) {
-            $this->assertNotSame('', trim($button->textContent), 'An OAuth button needs visible text as its name');
+            $this->assertNotSame('', trim((string)$button->textContent), 'An OAuth button needs visible text as its name');
             foreach ($button->querySelectorAll('i') as $icon) {
                 $this->assertSame('true', $icon->getAttribute('aria-hidden'));
             }
@@ -305,6 +305,7 @@ final class AuthFormAccessibilityTest extends PublicTestCase
         $this->assertSame(1, $links->length);
 
         $link = $links->item(0);
+        self::assertNotNull($link);
         $this->assertSame(route('login.google'), $link->getAttribute('href'));
 
         $expected = [

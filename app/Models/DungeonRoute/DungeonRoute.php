@@ -33,6 +33,7 @@ use App\Models\Mapping\MappingVersion;
 use App\Models\MDTImport;
 use App\Models\PageView;
 use App\Models\Path;
+use App\Models\Polyline;
 use App\Models\PublishedState;
 use App\Models\RouteAttribute;
 use App\Models\Season;
@@ -71,6 +72,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Override;
+use UnexpectedValueException;
 
 /**
  * @property int                         $id
@@ -401,6 +403,13 @@ class DungeonRoute extends Model implements TracksPageViewInterface
         return $this->belongsTo(MappingVersion::class);
     }
 
+    public function getMappingVersionOrFail(): MappingVersion
+    {
+        return $this->mappingVersion ?? throw new UnexpectedValueException(
+            sprintf('Dungeon route %d has no mapping version', $this->id),
+        );
+    }
+
     /** @return BelongsTo<Dungeon, $this> */
     public function dungeon(): BelongsTo
     {
@@ -692,7 +701,7 @@ class DungeonRoute extends Model implements TracksPageViewInterface
         /** @var Collection<int, KillZone> $killZones */
         $killZones = $this->loadMissing(['killZones.enemies.floor', 'killZones.enemies.npc', 'killZones.floor'])->killZones;
 
-        if ($this->mappingVersion->facade_enabled && $useFacade) {
+        if ($this->getMappingVersionOrFail()->facade_enabled && $useFacade) {
             // The facade conversion rewrites each kill zone's location - leave the route's own kill zones untouched
             $killZones = $killZones->map(static fn(KillZone $killZone): KillZone => clone $killZone);
 
@@ -703,7 +712,7 @@ class DungeonRoute extends Model implements TracksPageViewInterface
                 }
 
                 $convertedLatLng = $coordinatesService->convertMapLocationToFacadeMapLocation(
-                    $this->mappingVersion,
+                    $this->getMappingVersionOrFail(),
                     $killZone->getLatLng(),
                 );
 
@@ -722,10 +731,10 @@ class DungeonRoute extends Model implements TracksPageViewInterface
             ->with(['floor'])
             ->get();
 
-        if ($this->mappingVersion->facade_enabled && $useFacade) {
+        if ($this->getMappingVersionOrFail()->facade_enabled && $useFacade) {
             foreach ($mapIcons as $mapIcon) {
                 $convertedLatLng = $coordinatesService->convertMapLocationToFacadeMapLocation(
-                    $this->mappingVersion,
+                    $this->getMappingVersionOrFail(),
                     $mapIcon->getLatLng(),
                 );
 
@@ -748,7 +757,9 @@ class DungeonRoute extends Model implements TracksPageViewInterface
                 ->filter(static fn(Brushline $brushline) => $brushline->polyline !== null)->map(function (
                     Brushline $brushline,
                 ) use ($coordinatesService) {
-                    $newFloor = $coordinatesService->convertVerticesForFacade($this->mappingVersion, $brushline->polyline, $brushline->floor);
+                    /** @var Polyline $polyline Models without a polyline are filtered out above */
+                    $polyline = $brushline->polyline;
+                    $newFloor = $coordinatesService->convertVerticesForFacade($this->getMappingVersionOrFail(), $polyline, $brushline->floor);
                     $brushline->setRelation('floor', $newFloor);
                     $brushline->floor_id = $newFloor->id;
 
@@ -770,7 +781,9 @@ class DungeonRoute extends Model implements TracksPageViewInterface
                 // #2177 Sometimes paths don't have a polyline
                 ->filter(static fn(Path $path) => $path->polyline !== null)
                 ->map(function (Path $path) use ($coordinatesService) {
-                    $newFloor = $coordinatesService->convertVerticesForFacade($this->mappingVersion, $path->polyline, $path->floor);
+                    /** @var Polyline $polyline Models without a polyline are filtered out above */
+                    $polyline = $path->polyline;
+                    $newFloor = $coordinatesService->convertVerticesForFacade($this->getMappingVersionOrFail(), $polyline, $path->floor);
                     $path->setRelation('floor', $newFloor);
                     $path->floor_id = $newFloor->id;
 
@@ -792,7 +805,9 @@ class DungeonRoute extends Model implements TracksPageViewInterface
                 ->filter(static fn(Arrow $arrow) => $arrow->polyline !== null)->map(function (
                     Arrow $arrow,
                 ) use ($coordinatesService) {
-                    $newFloor = $coordinatesService->convertVerticesForFacade($this->mappingVersion, $arrow->polyline, $arrow->floor);
+                    /** @var Polyline $polyline Models without a polyline are filtered out above */
+                    $polyline = $arrow->polyline;
+                    $newFloor = $coordinatesService->convertVerticesForFacade($this->getMappingVersionOrFail(), $polyline, $arrow->floor);
                     $arrow->setRelation('floor', $newFloor);
                     $arrow->floor_id = $newFloor->id;
 
@@ -1061,8 +1076,8 @@ class DungeonRoute extends Model implements TracksPageViewInterface
 
     public function getEnemyForcesPercentage(): int
     {
-        if ($this->mappingVersion->enemy_forces_required > 0) {
-            return (int)(($this->enemy_forces / $this->mappingVersion->enemy_forces_required) * 100);
+        if ($this->getMappingVersionOrFail()->enemy_forces_required > 0) {
+            return (int)(($this->enemy_forces / $this->getMappingVersionOrFail()->enemy_forces_required) * 100);
         } else {
             return 0;
         }
@@ -1072,7 +1087,7 @@ class DungeonRoute extends Model implements TracksPageViewInterface
     {
         return max(
             0,
-            $this->enemy_forces - ($this->teeming ? $this->mappingVersion->enemy_forces_required_teeming : $this->mappingVersion->enemy_forces_required),
+            $this->enemy_forces - ($this->teeming ? $this->getMappingVersionOrFail()->enemy_forces_required_teeming : $this->getMappingVersionOrFail()->enemy_forces_required),
         );
     }
 
@@ -1198,14 +1213,17 @@ class DungeonRoute extends Model implements TracksPageViewInterface
                     // It's not technically a brushline, but all other polyline using structs have the same auto complete
                     // Save a new polyline
                     /** @var Brushline $model */
-                    $model->polyline->id       = 0;
-                    $model->polyline->exists   = false;
-                    $model->polyline->model_id = $model->id;
-                    $model->polyline->save();
+                    $polyline = $model->polyline;
+                    if ($polyline !== null) {
+                        $polyline->id       = 0;
+                        $polyline->exists   = false;
+                        $polyline->model_id = $model->id;
+                        $polyline->save();
 
-                    // Write the polyline back to the model
-                    $model->polyline_id = $model->polyline->id;
-                    $model->save();
+                        // Write the polyline back to the model
+                        $model->polyline_id = $polyline->id;
+                        $model->save();
+                    }
                 }
             }
         }
@@ -1553,7 +1571,7 @@ class DungeonRoute extends Model implements TracksPageViewInterface
         } elseif ($this->isSandbox()) {
             $subTitle = __('models.dungeonroute.subtitle_temporary_route');
         } else {
-            $subTitle = sprintf(__('models.dungeonroute.subtitle_author'), $this->author->name);
+            $subTitle = sprintf(__('models.dungeonroute.subtitle_author'), $this->author?->name);
         }
 
         return $subTitle;
@@ -1605,7 +1623,7 @@ class DungeonRoute extends Model implements TracksPageViewInterface
             // Make sure this route is at least assigned to an affix so that in the case of claiming we already have an affix which is required
             DungeonRouteAffixGroup::create([
                 'affix_group_id' => resolve(SeasonAffixGroupServiceInterface::class)->getCurrentAffixGroup($activeSeason, $region)?->id ?? // @phpstan-ignore nullsafe.neverNull
-                    $activeSeason->affixGroups->first()->id,
+                    $activeSeason->affixGroups->first()?->id,
                 'dungeon_route_id' => $this->id,
             ]);
 

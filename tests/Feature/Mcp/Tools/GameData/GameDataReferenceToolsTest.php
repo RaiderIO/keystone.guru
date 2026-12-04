@@ -446,11 +446,11 @@ final class GameDataReferenceToolsTest extends McpTestCase
         $this->assertSame([$currentSeason->id], $seasons->where('is_current', true)->pluck('id')->values()->all());
         $this->assertSame(
             $currentSeason->dungeons()->pluck('key')->all(),
-            $seasons->firstWhere('id', $currentSeason->id)['dungeons'],
+            $seasons->where('id', $currentSeason->id)->firstOrFail()['dungeons'],
         );
         $this->assertSame(
             $currentSeason->start(GameServerRegion::getUserOrDefaultRegion(null))->toIso8601String(),
-            $seasons->firstWhere('id', $currentSeason->id)['start'],
+            $seasons->where('id', $currentSeason->id)->firstOrFail()['start'],
         );
     }
 

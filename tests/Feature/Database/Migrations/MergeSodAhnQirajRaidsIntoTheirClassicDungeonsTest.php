@@ -65,8 +65,8 @@ final class MergeSodAhnQirajRaidsIntoTheirClassicDungeonsTest extends PublicTest
             $this->runMigration();
 
             // Assert
-            $this->assertSame($target->id, $dungeonRoute->fresh()->dungeon_id);
-            $this->assertSame($this->getTargetFloor($target)->id, $killZone->fresh()->floor_id);
+            $this->assertSame($target->id, self::freshModel($dungeonRoute)->dungeon_id);
+            $this->assertSame($this->getTargetFloor($target)->id, self::freshModel($killZone)->floor_id);
         } finally {
             DB::rollBack();
         }
@@ -87,7 +87,7 @@ final class MergeSodAhnQirajRaidsIntoTheirClassicDungeonsTest extends PublicTest
             $this->runMigration();
 
             // Assert
-            $this->assertSame($target->id, $mappingVersion->fresh()->dungeon_id);
+            $this->assertSame($target->id, self::freshModel($mappingVersion)->dungeon_id);
         } finally {
             DB::rollBack();
         }
@@ -134,7 +134,7 @@ final class MergeSodAhnQirajRaidsIntoTheirClassicDungeonsTest extends PublicTest
             $this->runMigration();
 
             // Assert
-            $this->assertSame($target->id, $sourceFloor->fresh()->dungeon_id);
+            $this->assertSame($target->id, self::freshModel($sourceFloor)->dungeon_id);
         } finally {
             DB::rollBack();
         }
@@ -155,6 +155,7 @@ final class MergeSodAhnQirajRaidsIntoTheirClassicDungeonsTest extends PublicTest
 
             // Assert
             $mergedTarget = DB::table('dungeons')->where('id', $target->id)->first();
+            self::assertNotNull($mergedTarget);
             $this->assertSame(self::SOURCE_ZONE_ID, $mergedTarget->zone_id);
             $this->assertSame(self::SOURCE_MAP_ID, $mergedTarget->map_id);
             $this->assertSame(self::SOURCE_INSTANCE_ID, $mergedTarget->instance_id);

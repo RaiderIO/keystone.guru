@@ -308,7 +308,7 @@ final class DungeonRouteCreateContractTest extends PublicTestCase
         // docblock); if none exists at all in the seeded data we fall back to the single icon so the fixture is
         // still exercised (with a lone icon instead of a real "multiple" choice).
         $this->assertNotEmpty($startIcons, 'Chosen dungeon must have at least one dungeon start icon.');
-        $startIconId = $startIcons->first()->id;
+        $startIconId = $startIcons->firstOrFail()->id;
 
         $fields = $this->loadFixture('retail-multiple-start-icons', [
             'dungeon_id'       => $dungeon->id,
@@ -342,7 +342,7 @@ final class DungeonRouteCreateContractTest extends PublicTestCase
     {
         // Arrange
         Queue::fake();
-        $classicGameVersion = GameVersion::firstWhere('key', GameVersion::GAME_VERSION_CLASSIC_ERA);
+        $classicGameVersion = GameVersion::query()->where('key', GameVersion::GAME_VERSION_CLASSIC_ERA)->firstOrFail();
         $user               = User::factory()->create(['game_version_id' => $classicGameVersion->id]);
         $dungeon            = $this->classicNonSpeedrunDungeon($classicGameVersion);
 
@@ -374,7 +374,7 @@ final class DungeonRouteCreateContractTest extends PublicTestCase
     {
         // Arrange
         Queue::fake();
-        $classicGameVersion = GameVersion::firstWhere('key', GameVersion::GAME_VERSION_CLASSIC_ERA);
+        $classicGameVersion = GameVersion::query()->where('key', GameVersion::GAME_VERSION_CLASSIC_ERA)->firstOrFail();
         $user               = User::factory()->create(['game_version_id' => $classicGameVersion->id]);
         // Judgment call: not literally Serpentshrine Cavern - the seeded DB's SSC only has 25-man enabled.
         // Any classic speedrun dungeon with both 10-man and 25-man enabled exercises the same "first enabled
@@ -409,7 +409,7 @@ final class DungeonRouteCreateContractTest extends PublicTestCase
     {
         // Arrange
         Queue::fake();
-        $classicGameVersion = GameVersion::firstWhere('key', GameVersion::GAME_VERSION_CLASSIC_ERA);
+        $classicGameVersion = GameVersion::query()->where('key', GameVersion::GAME_VERSION_CLASSIC_ERA)->firstOrFail();
         $user               = User::factory()->create(['game_version_id' => $classicGameVersion->id]);
         $dungeon            = $this->classicSpeedrunDungeonWithDifficulties($classicGameVersion, [1, 2]);
 
@@ -441,7 +441,7 @@ final class DungeonRouteCreateContractTest extends PublicTestCase
     {
         // Arrange
         Queue::fake();
-        $classicGameVersion = GameVersion::firstWhere('key', GameVersion::GAME_VERSION_CLASSIC_ERA);
+        $classicGameVersion = GameVersion::query()->where('key', GameVersion::GAME_VERSION_CLASSIC_ERA)->firstOrFail();
         $user               = User::factory()->create(['game_version_id' => $classicGameVersion->id]);
         // Judgment call: not literally Tempest Keep - the seeded DB's actual Tempest Keep/SSC dungeons only have
         // 25-man enabled too (same as the -like standin below), so this simply picks a dungeon with only
@@ -476,7 +476,7 @@ final class DungeonRouteCreateContractTest extends PublicTestCase
     {
         // Arrange
         Queue::fake();
-        $classicGameVersion = GameVersion::firstWhere('key', GameVersion::GAME_VERSION_CLASSIC_ERA);
+        $classicGameVersion = GameVersion::query()->where('key', GameVersion::GAME_VERSION_CLASSIC_ERA)->firstOrFail();
         $user               = User::factory()->create(['game_version_id' => $classicGameVersion->id]);
         // The target dungeon after switching away from the speedrun dungeon - itself non-speedrun.
         $dungeon = $this->classicNonSpeedrunDungeon($classicGameVersion);
@@ -514,7 +514,7 @@ final class DungeonRouteCreateContractTest extends PublicTestCase
         // Arrange - the browser clears the stale value itself (classic-speedrun-then-switch.json); this posts
         // the value an older client would still send, which the save service has to discard on its own
         Queue::fake();
-        $classicGameVersion = GameVersion::firstWhere('key', GameVersion::GAME_VERSION_CLASSIC_ERA);
+        $classicGameVersion = GameVersion::query()->where('key', GameVersion::GAME_VERSION_CLASSIC_ERA)->firstOrFail();
         $user               = User::factory()->create(['game_version_id' => $classicGameVersion->id]);
         $dungeon            = $this->classicNonSpeedrunDungeon($classicGameVersion);
 
@@ -734,7 +734,7 @@ final class DungeonRouteCreateContractTest extends PublicTestCase
      */
     private function substitutePlaceholders(string $value, array $substitutions, string $fixtureName): string
     {
-        return preg_replace_callback('/\{\{(\w+)}}/', function (array $matches) use ($substitutions, $fixtureName): string {
+        $substituted = preg_replace_callback('/\{\{(\w+)}}/', function (array $matches) use ($substitutions, $fixtureName): string {
             $token = $matches[1];
 
             if (!array_key_exists($token, $substitutions)) {
@@ -743,6 +743,9 @@ final class DungeonRouteCreateContractTest extends PublicTestCase
 
             return (string)$substitutions[$token];
         }, $value);
+        $this->assertNotNull($substituted);
+
+        return $substituted;
     }
 
     /**

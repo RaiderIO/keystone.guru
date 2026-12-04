@@ -242,7 +242,7 @@ final class AjaxUserReportControllerTest extends AjaxPublicTestCase
 
             // Assert
             $response->assertOk();
-            $this->assertEquals(1, $userReport->fresh()->status);
+            $this->assertEquals(1, self::freshModel($userReport)->status);
         } finally {
             $userReport->delete();
         }
@@ -270,7 +270,7 @@ final class AjaxUserReportControllerTest extends AjaxPublicTestCase
 
             // Assert
             $response->assertOk();
-            $this->assertEquals(0, $userReport->fresh()->status);
+            $this->assertEquals(0, self::freshModel($userReport)->status);
         } finally {
             $userReport->delete();
         }

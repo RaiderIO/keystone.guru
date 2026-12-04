@@ -37,8 +37,8 @@ final class TracksUserIpAddressTest extends PublicTestCase
             // Assert
             $userIpAddresses = UserIpAddress::query()->where('user_id', $user->id)->get();
             $this->assertCount(1, $userIpAddresses);
-            $this->assertSame(self::IP_ADDRESS, $userIpAddresses->first()->ip_address);
-            $this->assertSame(1, $userIpAddresses->first()->count);
+            $this->assertSame(self::IP_ADDRESS, $userIpAddresses->firstOrFail()->ip_address);
+            $this->assertSame(1, $userIpAddresses->firstOrFail()->count);
         } finally {
             $this->deleteUser($user);
         }

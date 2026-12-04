@@ -18,6 +18,7 @@ use Closure;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
+use UnexpectedValueException;
 
 class DungeonService implements DungeonServiceInterface
 {
@@ -51,8 +52,8 @@ class DungeonService implements DungeonServiceInterface
 
             $headers = array_shift($csv);
 
-            $indexId    = array_search('ID', $headers);
-            $indexMapId = array_search('MapID', $headers);
+            $indexId    = array_search('ID', $headers ?? []);
+            $indexMapId = array_search('MapID', $headers ?? []);
 
             $dungeons = Dungeon::whereNotNull('map_id')->get()->keyBy('map_id');
 
@@ -123,7 +124,8 @@ class DungeonService implements DungeonServiceInterface
 
         $fallbackDungeon = $gameVersionDungeons->first(static fn(Dungeon $gameVersionDungeon): bool => $gameVersionDungeon->active)
             ?? $dungeon
-            ?? Dungeon::active()->firstWhere('expansion_id', $gameVersion->expansion_id);
+            ?? Dungeon::active()->where('expansion_id', $gameVersion->expansion_id)->first()
+            ?? throw new UnexpectedValueException(sprintf('Expansion %d has no active dungeons', $gameVersion->expansion_id));
 
         if ($fallbackDungeon->id !== $dungeon?->id) {
             $this->setDungeonContext($fallbackDungeon, $user);

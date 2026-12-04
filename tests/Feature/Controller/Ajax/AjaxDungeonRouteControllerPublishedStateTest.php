@@ -45,7 +45,7 @@ final class AjaxDungeonRouteControllerPublishedStateTest extends DungeonRouteTes
 
         // Assert
         $response->assertNoContent();
-        $this->assertSame(PublishedState::ALL[PublishedState::UNPUBLISHED], $this->dungeonRoute->fresh()->published_state_id);
+        $this->assertSame(PublishedState::ALL[PublishedState::UNPUBLISHED], self::freshModel($this->dungeonRoute)->published_state_id);
     }
 
     #[Test]
@@ -61,6 +61,6 @@ final class AjaxDungeonRouteControllerPublishedStateTest extends DungeonRouteTes
 
         // Assert
         $response->assertJsonValidationErrors(['published_state']);
-        $this->assertSame(PublishedState::ALL[PublishedState::TEAM], $this->dungeonRoute->fresh()->published_state_id);
+        $this->assertSame(PublishedState::ALL[PublishedState::TEAM], self::freshModel($this->dungeonRoute)->published_state_id);
     }
 }

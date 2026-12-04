@@ -34,7 +34,7 @@ use stdClass;
  * @property float|null $lat
  * @property float|null $lng
  *
- * @property DungeonRoute|null                      $dungeonRoute
+ * @property DungeonRoute                           $dungeonRoute
  * @property Floor                                  $floor
  * @property EloquentCollection<int, Enemy>         $enemies         Enemy models via BelongsToMany; serialized to integer IDs in toArray()
  * @property EloquentCollection<int, KillZoneEnemy> $killZoneEnemies
@@ -138,6 +138,11 @@ class KillZone extends Model implements BelongsToDungeonRouteInterface
         return $this->belongsTo(Floor::class);
     }
 
+    /**
+     * @phpstan-assert-if-true !null $this->floor_id
+     * @phpstan-assert-if-true !null $this->lat
+     * @phpstan-assert-if-true !null $this->lng
+     */
     public function hasKillArea(): bool
     {
         return $this->floor_id !== null && $this->lat !== null && $this->lng !== null;

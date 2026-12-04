@@ -176,7 +176,7 @@ class PullImporter
             $mdtEnemy   = null;
             $isEmissary = false;
             if ($mdtEnemiesByMdtNpcIndex->has($npcIndex)) {
-                foreach ($mdtEnemiesByMdtNpcIndex->get($npcIndex) as $mdtEnemyCandidate) {
+                foreach ($mdtEnemiesByMdtNpcIndex->get($npcIndex) ?? [] as $mdtEnemyCandidate) {
                     // Skip Emissaries (Season 3), season is over
                     if ($isEmissary = in_array($mdtEnemyCandidate->npc_id, [
                         155432,
@@ -213,8 +213,8 @@ class PullImporter
             // our own enemy. Thus, try to find the enemy in our list which has the same npc_id and mdt_id.
             $enemy = null;
             // Only if we have the npc assigned at all
-            if ($enemiesByNpcId->has($mdtEnemy->npc_id)) {
-                foreach ($enemiesByNpcId->get($mdtEnemy->npc_id) as $enemyCandidate) {
+            if ($mdtEnemy->npc_id !== null && $enemiesByNpcId->has($mdtEnemy->npc_id)) {
+                foreach ($enemiesByNpcId->get($mdtEnemy->npc_id) ?? [] as $enemyCandidate) {
                     /** @var Enemy $enemyCandidate */
                     if ($enemyCandidate->mdt_id === $mdtEnemy->mdt_id) {
                         $enemy = $enemyCandidate;
@@ -236,7 +236,7 @@ class PullImporter
                         sprintf(
                             __('services.mdt.io.import_string.unable_to_find_kg_equivalent_for_mdt_enemy'),
                             $mdtEnemy->mdt_id,
-                            __($mdtEnemy->npc->name),
+                            __($mdtEnemy->npc->name ?? ''),
                             $mdtEnemy->npc_id,
                         ),
                         ['details' => __('services.mdt.io.import_string.unable_to_find_kg_equivalent_for_mdt_enemy_details')],
@@ -278,7 +278,7 @@ class PullImporter
                 $importStringPulls->addEnemyForces($importStringPulls->getMappingVersion()->enemy_forces_shrouded_zul_gamux);
             } else {
                 /** @var NpcEnemyForces|null $npcEnemyForces */
-                $npcEnemyForces = $enemyForcesByNpcIds->get($enemy->npc->id);
+                $npcEnemyForces = $enemyForcesByNpcIds->get($enemy->npc?->id);
 
                 if ($npcEnemyForces !== null) {
                     // enemy_forces_teeming may be null (no teeming-specific override for this NPC) - fall back
@@ -290,7 +290,7 @@ class PullImporter
                             $npcEnemyForces->enemy_forces,
                     );
                 } else {
-                    $this->log->parseMdtNpcClonesInPullEnemyForcesNotFound($enemy->npc->id);
+                    $this->log->parseMdtNpcClonesInPullEnemyForcesNotFound($enemy->npc?->id);
                 }
             }
 

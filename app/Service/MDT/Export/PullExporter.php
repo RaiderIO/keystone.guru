@@ -59,12 +59,12 @@ class PullExporter
                 $mdtNpcIndex = $this->findMdtNpcIndex($mdtEnemies, $enemy->getMdtNpcId(), $enemy->mdt_id, $enemy->floor_id);
 
                 // If we couldn't find the enemy in MDT..
-                if ($mdtNpcIndex === -1) {
+                if ($mdtNpcIndex === -1 || $enemy->mdt_id === null) {
                     // Add a warning as long as it's not a boss - we don't particularly care since they have 0 count anyways
-                    if (!$enemy->npc->isBoss()) {
+                    if (!$enemy->npc?->isBoss()) {
                         $warnings->push(new ImportWarning(
                             sprintf(__('services.mdt.io.export_string.category.pull'), $pullIndex),
-                            sprintf(__('services.mdt.io.export_string.unable_to_find_mdt_enemy_for_kg_enemy'), __($enemy->npc->name), $enemy->id, $enemy->getMdtNpcId()),
+                            sprintf(__('services.mdt.io.export_string.unable_to_find_mdt_enemy_for_kg_enemy'), __($enemy->npc->name ?? ''), $enemy->id, $enemy->getMdtNpcId()),
                             ['details' => __('services.mdt.io.export_string.unable_to_find_mdt_enemy_for_kg_enemy_details')],
                         ));
                     }

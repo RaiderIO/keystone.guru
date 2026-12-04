@@ -23,7 +23,7 @@ class AdminToolsCombatLogRegenerateRequest extends FormRequest
 
     public function authorize(): bool
     {
-        return Auth::user()->hasRole(Role::ROLE_ADMIN);
+        return Auth::user()?->hasRole(Role::ROLE_ADMIN) ?? false;
     }
 
     /**

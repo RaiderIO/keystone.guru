@@ -137,8 +137,9 @@ final class AjaxKillZoneControllerTest extends DungeonRouteTestBase
     public function storeAll_givenMultipleNewKillZonesWithEnemies_attachesTheEnemiesToTheirOwnKillZone(): void
     {
         // Arrange
-        $enemies       = $this->getRouteEnemies(2);
-        $firstEnemyId  = $enemies->first()->id;
+        $enemies      = $this->getRouteEnemies(2);
+        $firstEnemyId = $enemies->firstOrFail()->id;
+        self::assertNotNull($enemies->last());
         $secondEnemyId = $enemies->last()->id;
 
         try {
@@ -164,8 +165,8 @@ final class AjaxKillZoneControllerTest extends DungeonRouteTestBase
             $this->assertCount(2, $killZones);
             $this->assertSame($killZones->pluck('id')->toArray(), $response->json('killzone_ids'));
 
-            $this->assertSame([$firstEnemyId], KillZoneEnemy::where('kill_zone_id', $killZones->get(0)->id)->pluck('enemy_id')->toArray());
-            $this->assertSame([$secondEnemyId], KillZoneEnemy::where('kill_zone_id', $killZones->get(1)->id)->pluck('enemy_id')->toArray());
+            $this->assertSame([$firstEnemyId], KillZoneEnemy::where('kill_zone_id', self::itemAt($killZones, 0)->id)->pluck('enemy_id')->toArray());
+            $this->assertSame([$secondEnemyId], KillZoneEnemy::where('kill_zone_id', self::itemAt($killZones, 1)->id)->pluck('enemy_id')->toArray());
         } finally {
             $this->deleteKillZones();
         }
@@ -403,7 +404,7 @@ final class AjaxKillZoneControllerTest extends DungeonRouteTestBase
 
             // Assert
             $response->assertStatus(StatusCode::NOT_FOUND);
-            $this->assertSame('#000000', $otherKillZone->fresh()->color);
+            $this->assertSame('#000000', self::freshModel($otherKillZone)->color);
         } finally {
             $otherKillZone->delete();
             $otherRoute->delete();
@@ -722,6 +723,7 @@ final class AjaxKillZoneControllerTest extends DungeonRouteTestBase
                     /** @var Enemy $enemy */
                     $facadeLatLng = $coordinatesService->convertMapLocationToFacadeMapLocation($mappingVersion, $enemy->getLatLng());
 
+                    self::assertNotNull($facadeLatLng->getFloor());
                     if ((bool)$facadeLatLng->getFloor()->facade) {
                         return $enemy;
                     }
@@ -751,7 +753,7 @@ final class AjaxKillZoneControllerTest extends DungeonRouteTestBase
         $user                   = User::findOrFail(1);
         $originalMapFacadeStyle = $user->map_facade_style;
         $user->update(['map_facade_style' => User::MAP_FACADE_STYLE_SPLIT_FLOORS]);
-        $this->actingAs($user->fresh());
+        $this->actingAs(self::freshModel($user));
 
         try {
             // Act
@@ -1136,6 +1138,7 @@ final class AjaxKillZoneControllerTest extends DungeonRouteTestBase
         // exactly the shape of a row corrupted before this fix
         /** @var Floor $foreignFacadeFloor */
         $foreignFacadeFloor = Floor::where('facade', true)->firstOrFail();
+        self::assertNotNull($this->dungeonRoute->mappingVersion);
         $this->assertFalse((bool)$this->dungeonRoute->mappingVersion->facade_enabled);
 
         $killZone = KillZone::factory()->create([
@@ -1198,7 +1201,7 @@ final class AjaxKillZoneControllerTest extends DungeonRouteTestBase
             $response = $this->put(sprintf('/ajax/%s/killzone/%s', $this->dungeonRoute->public_key, $killZone->id), [
                 'color'   => '#ff0000',
                 'index'   => 1,
-                'enemies' => [$enemies->get(2)->id],
+                'enemies' => [self::itemAt($enemies, 2)->id],
                 'spells'  => [],
             ]);
 
@@ -1208,7 +1211,7 @@ final class AjaxKillZoneControllerTest extends DungeonRouteTestBase
                 $enemies->take(2)->pluck('id')->all(),
                 KillZoneEnemy::query()->where('kill_zone_id', $killZone->id)->pluck('enemy_id')->all(),
             );
-            $this->assertSame('#000000', $killZone->fresh()->color);
+            $this->assertSame('#000000', self::freshModel($killZone)->color);
         } finally {
             // Remove only the listener registered above - flushEventListeners() would also wipe the
             // model's own boot() listeners for the rest of the PHPUnit process
@@ -1252,8 +1255,8 @@ final class AjaxKillZoneControllerTest extends DungeonRouteTestBase
 
             // Assert - the whole batch is rolled back, not just the pull that failed
             $response->assertStatus(StatusCode::NOT_FOUND);
-            $this->assertSame('#000000', $firstKillZone->fresh()->color);
-            $this->assertSame('#000000', $secondKillZone->fresh()->color);
+            $this->assertSame('#000000', self::freshModel($firstKillZone)->color);
+            $this->assertSame('#000000', self::freshModel($secondKillZone)->color);
         } finally {
             Event::forget('eloquent.creating: ' . DungeonRouteChange::class);
             $this->deleteKillZones();

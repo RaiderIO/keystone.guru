@@ -123,8 +123,8 @@ class MDTExportStringService extends MDTBaseService implements MDTExportStringSe
                         'riftOffsets' => [
 
                         ],
-                        'pulls'            => $this->pullExporter->export($this->dungeonRoute, $this->dungeonRoute->mappingVersion, $warnings),
-                        'enemyAssignments' => $this->enemyAssignmentExporter->export($this->dungeonRoute, $this->dungeonRoute->mappingVersion, $warnings),
+                        'pulls'            => $this->pullExporter->export($this->dungeonRoute, $this->dungeonRoute->getMappingVersionOrFail(), $warnings),
+                        'enemyAssignments' => $this->enemyAssignmentExporter->export($this->dungeonRoute, $this->dungeonRoute->getMappingVersionOrFail(), $warnings),
                         'currentSublevel'  => 1,
                     ],
                     'text' => $this->dungeonRoute->title,

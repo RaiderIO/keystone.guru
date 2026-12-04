@@ -290,6 +290,7 @@ final class ReportTest extends PublicTestCase
             $notificationMessages = NotificationMessage::query()->where('dedupe_key', sprintf('major_release:%s', $tag))->get();
             self::assertCount(1, $notificationMessages);
             $notificationMessage = $notificationMessages->first();
+            self::assertNotNull($notificationMessage);
             self::assertSame(NotificationType::MajorRelease, $notificationMessage->type);
             self::assertSame(NotificationAudience::Global, $notificationMessage->audience);
             self::assertSame(['version' => $tag], $notificationMessage->params);

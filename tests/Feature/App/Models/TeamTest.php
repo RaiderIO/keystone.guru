@@ -165,7 +165,7 @@ final class TeamTest extends PublicTestCase
             $team->removeMember($author);
 
             // Assert - the route leaves the team, and the team's tag leaves with it
-            $this->assertNull($route->fresh()->team_id);
+            $this->assertNull(self::freshModel($route)->team_id);
             $this->assertDatabaseMissing('tags', ['id' => $tag->id]);
         } finally {
             $this->cleanUp($tag, $route, $team, $author);
@@ -204,7 +204,7 @@ final class TeamTest extends PublicTestCase
             // Assert
             $this->assertDatabaseMissing('tags', ['id' => $ownTag->id]);
             $this->assertDatabaseHas('tags', ['id' => $themTag->id]);
-            $this->assertSame($team->id, $themRoute->fresh()->team_id);
+            $this->assertSame($team->id, self::freshModel($themRoute)->team_id);
         } finally {
             $this->cleanUp($ownTag, $ownRoute, null, $leaver);
             $this->cleanUp($themTag, $themRoute, $team, $staying);
@@ -400,6 +400,7 @@ final class TeamTest extends PublicTestCase
 
             // Assert
             $fresh = $route->fresh();
+            $this->assertNotNull($fresh);
             $this->assertNull($fresh->team_id);
             $this->assertSame(PublishedState::ALL[PublishedState::UNPUBLISHED], $fresh->published_state_id);
         } finally {
@@ -432,6 +433,7 @@ final class TeamTest extends PublicTestCase
 
             // Assert
             $fresh = $route->fresh();
+            $this->assertNotNull($fresh);
             $this->assertNull($fresh->team_id);
             $this->assertSame(PublishedState::ALL[PublishedState::WORLD], $fresh->published_state_id);
         } finally {
@@ -462,6 +464,7 @@ final class TeamTest extends PublicTestCase
 
             // Assert
             $fresh = $route->fresh();
+            $this->assertNotNull($fresh);
             $this->assertNull($fresh->team_id);
             $this->assertSame(PublishedState::ALL[PublishedState::UNPUBLISHED], $fresh->published_state_id);
         } finally {
@@ -502,8 +505,8 @@ final class TeamTest extends PublicTestCase
             $team->removeMember($leaver);
 
             // Assert
-            $this->assertSame(PublishedState::ALL[PublishedState::UNPUBLISHED], $ownRoute->fresh()->published_state_id);
-            $this->assertSame(PublishedState::ALL[PublishedState::TEAM], $themRoute->fresh()->published_state_id);
+            $this->assertSame(PublishedState::ALL[PublishedState::UNPUBLISHED], self::freshModel($ownRoute)->published_state_id);
+            $this->assertSame(PublishedState::ALL[PublishedState::TEAM], self::freshModel($themRoute)->published_state_id);
         } finally {
             $this->cleanUp(null, $ownRoute, null, $leaver);
             $this->cleanUp(null, $themRoute, $team, $staying);
@@ -533,6 +536,7 @@ final class TeamTest extends PublicTestCase
 
             // Assert
             $fresh = $route->fresh();
+            $this->assertNotNull($fresh);
             $this->assertNull($fresh->team_id);
             $this->assertSame(PublishedState::ALL[PublishedState::UNPUBLISHED], $fresh->published_state_id);
         } finally {
@@ -698,7 +702,7 @@ final class TeamTest extends PublicTestCase
             $team->addMember($receiver, TeamUser::ROLE_MEMBER);
             $giveaway = $this->createAdFreeGiveaway($giver, $receiver);
 
-            $this->assertSame($giver->id, $team->members->first()->id, 'Arrange failed: the giver must be listed first');
+            $this->assertSame($giver->id, $team->members->firstOrFail()->id, 'Arrange failed: the giver must be listed first');
 
             // Act
             $team->removeMember($receiver);
@@ -729,7 +733,7 @@ final class TeamTest extends PublicTestCase
             $team->addMember($receiver, TeamUser::ROLE_MEMBER);
             $giveaway = $this->createAdFreeGiveaway($giver, $receiver);
 
-            $this->assertSame($giver->id, $team->members->first()->id, 'Arrange failed: the giver must be listed first');
+            $this->assertSame($giver->id, $team->members->firstOrFail()->id, 'Arrange failed: the giver must be listed first');
 
             // Act
             $team->delete();

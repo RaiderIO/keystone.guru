@@ -115,7 +115,7 @@ class AddPullTool extends McpTool
         $output = [
             'pull'                  => $this->dungeonRouteFormatter->formatPull($killZone),
             'route_enemy_forces'    => $dungeonRoute->getEnemyForces(),
-            'enemy_forces_required' => $dungeonRoute->mappingVersion->enemy_forces_required,
+            'enemy_forces_required' => $dungeonRoute->getMappingVersionOrFail()->enemy_forces_required,
         ];
 
         if (Feature::for($user)->active(WalkGraphAggroReachability::class)) {
@@ -165,7 +165,7 @@ class AddPullTool extends McpTool
             $sumY += $ingameXY->getY();
         }
 
-        $enemyPacks = $dungeonRoute->mappingVersion->enemyPacks()->where('floor_id', $floorId)->with('floor')->get();
+        $enemyPacks = $dungeonRoute->getMappingVersionOrFail()->enemyPacks()->where('floor_id', $floorId)->with('floor')->get();
         foreach ($enemyPacks as $enemyPack) {
             /** @var EnemyPack $enemyPack */
             $enemyPack->setRelation('enemies', $standingEnemies->where('enemy_pack_id', $enemyPack->id)->values());

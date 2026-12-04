@@ -4,7 +4,7 @@ namespace App\Service\CombatLog\Builders\Logging;
 
 class CombatLogRouteCombatLogEventsBuilderLogging extends CombatLogRouteDungeonRouteBuilderLogging implements CombatLogRouteCombatLogEventsBuilderLoggingInterface
 {
-    public function getCombatLogEventsStart(string $runId): void
+    public function getCombatLogEventsStart(?string $runId): void
     {
         $this->start(__METHOD__, get_defined_vars());
     }

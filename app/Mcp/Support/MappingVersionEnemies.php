@@ -122,7 +122,7 @@ class MappingVersionEnemies
         return $this->enemies
             ->pluck('npc')
             ->filter()
-            ->when($npcIds !== null, static fn(Collection $npcs) => $npcs->whereIn('id', $npcIds))
+            ->when($npcIds !== null, static fn(Collection $npcs) => $npcs->whereIn('id', $npcIds ?? []))
             ->unique('id')
             ->sortBy('id')
             ->mapWithKeys(fn(Npc $npc) => [

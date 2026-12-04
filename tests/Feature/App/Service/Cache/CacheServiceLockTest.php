@@ -25,7 +25,8 @@ final class CacheServiceLockTest extends PublicTestCase
         $this->assertInstanceOf(ArrayStore::class, $store, 'The test reads the lock owner from the array cache store');
 
         try {
-            $lapsedHolderOwner = $cacheService->lock(self::LOCK_KEY, static fn(): string => $store->locks[self::LOCK_KEY]['owner'], 0);
+            $lapsedHolderOwner = $cacheService->lock(self::LOCK_KEY, static fn(): ?string => $store->locks[self::LOCK_KEY]['owner'], 0);
+            $this->assertNotNull($lapsedHolderOwner);
 
             // Act
             [$isReleasedByLapsedHolder, $isStillHeld] = $cacheService->lock(self::LOCK_KEY, static fn(): array => [

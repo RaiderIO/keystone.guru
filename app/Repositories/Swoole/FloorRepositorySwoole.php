@@ -59,8 +59,9 @@ class FloorRepositorySwoole extends FloorRepository implements FloorRepositorySw
     #[Override]
     public function getDefaultFloorForDungeon(int $dungeonId): ?Floor
     {
-        if ($this->defaultFloorByDungeonId->has($dungeonId)) {
-            return clone $this->defaultFloorByDungeonId->get($dungeonId);
+        $defaultFloor = $this->defaultFloorByDungeonId->get($dungeonId);
+        if ($defaultFloor !== null) {
+            return clone $defaultFloor;
         } // If we DID have entries - we just didn't have the one we were looking for, return null
         elseif ($this->defaultFloorByDungeonId->isNotEmpty()) {
             return null;
@@ -74,6 +75,8 @@ class FloorRepositorySwoole extends FloorRepository implements FloorRepositorySw
             $this->defaultFloorByDungeonId->put(12, Floor::find(37));
         }
 
-        return clone $this->defaultFloorByDungeonId->get($dungeonId);
+        $defaultFloor = $this->defaultFloorByDungeonId->get($dungeonId);
+
+        return $defaultFloor !== null ? clone $defaultFloor : null;
     }
 }

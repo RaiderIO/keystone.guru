@@ -546,7 +546,7 @@ final class EnemyForcesDb2ServiceTest extends PublicTestCase
 
         $report = $enemyForcesDb2Service->diffEnemyForces(
             'wow',
-            GameVersion::firstWhere('key', GameVersion::GAME_VERSION_RETAIL),
+            GameVersion::query()->where('key', GameVersion::GAME_VERSION_RETAIL)->firstOrFail(),
             self::BUILD,
             $dungeon,
         );

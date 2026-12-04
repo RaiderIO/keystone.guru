@@ -17,7 +17,7 @@ return new class extends Migration {
             ->with(['floor', 'dungeonRoute.mappingVersion'])
             ->select('kill_zones.*')
             ->each(function (KillZone $killZone) use ($coordinatesService): void {
-                $mappingVersion = $killZone->dungeonRoute->mappingVersion;
+                $mappingVersion = $killZone->dungeonRoute->getMappingVersionOrFail();
 
                 $convertedLatLng = $coordinatesService->convertFacadeMapLocationToMapLocation($mappingVersion, $killZone->getLatLng());
 

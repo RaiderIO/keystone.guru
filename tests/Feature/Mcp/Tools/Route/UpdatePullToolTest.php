@@ -100,6 +100,8 @@ final class UpdatePullToolTest extends McpTestCase
         $response->assertHasNoErrors();
         $killZone->refresh();
         $this->assertSame($floor->id, $killZone->floor_id);
+        $this->assertNotNull($killZone->lat);
+        $this->assertNotNull($killZone->lng);
         $roundTrip = app(CoordinatesServiceInterface::class)->calculateIngameLocationForMapLocation(
             new LatLng($killZone->lat, $killZone->lng, $floor),
         );
@@ -129,7 +131,7 @@ final class UpdatePullToolTest extends McpTestCase
 
         // Assert
         $response->assertHasErrors([__('mcp.error.unknown_floor', ['floor' => $foreignFloor->id])]);
-        $this->assertNull($killZone->fresh()->floor_id);
+        $this->assertNull(self::freshModel($killZone)->floor_id);
     }
 
     #[Test]
@@ -141,7 +143,7 @@ final class UpdatePullToolTest extends McpTestCase
         $dungeonRoute               = $this->createDungeonRoute($user, $dungeon, $mappingVersion);
         [$pack]                     = $this->getPacksWithEnemies($mappingVersion, 1);
         $killZone                   = $this->createPull($dungeonRoute, 1, $pack->enemies->pluck('id')->all());
-        $enemy                      = $pack->enemies->first();
+        $enemy                      = $pack->enemies->firstOrFail();
         $killZone->update(['floor_id' => $enemy->floor_id, 'lat' => $enemy->lat, 'lng' => $enemy->lng]);
 
         // Act
@@ -167,7 +169,7 @@ final class UpdatePullToolTest extends McpTestCase
         $dungeonRoute               = $this->createDungeonRoute($user, $dungeon, $mappingVersion);
         [$firstPack, $secondPack]   = $this->getPacksWithEnemies($mappingVersion, 2);
         $killZone                   = $this->createPull($dungeonRoute, 1, $firstPack->enemies->pluck('id')->all());
-        $removedEnemyId             = $firstPack->enemies->first()->id;
+        $removedEnemyId             = $firstPack->enemies->firstOrFail()->id;
 
         // Act
         $response = KeystoneGuruServer::tool(UpdatePullTool::class, [
@@ -195,7 +197,7 @@ final class UpdatePullToolTest extends McpTestCase
         $dungeonRoute               = $this->createDungeonRoute($user, $dungeon, $mappingVersion);
         [$firstPack, $secondPack]   = $this->getPacksWithEnemies($mappingVersion, 2);
         $killZone                   = $this->createPull($dungeonRoute, 1, $firstPack->enemies->pluck('id')->all());
-        $otherEnemyId               = $secondPack->enemies->first()->id;
+        $otherEnemyId               = $secondPack->enemies->firstOrFail()->id;
         $this->createPull($dungeonRoute, 2, [$otherEnemyId]);
 
         // Act
@@ -230,6 +232,6 @@ final class UpdatePullToolTest extends McpTestCase
 
         // Assert
         $response->assertHasErrors([__('mcp.error.pull_not_found', ['pull' => $otherPull->id])]);
-        $this->assertSame('#000000', $otherPull->fresh()->color);
+        $this->assertSame('#000000', self::freshModel($otherPull)->color);
     }
 }

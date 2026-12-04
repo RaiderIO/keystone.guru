@@ -67,14 +67,14 @@ interface PatreonServiceLoggingInterface
 
     public function applyPaidBenefitsForMemberRemovedAllBenefits(): void;
 
-    public function applyPaidBenefitsAddedPatreonBenefit(string $benefit, string $email): void;
+    public function applyPaidBenefitsAddedPatreonBenefit(string $benefit, ?string $email): void;
 
-    public function applyPaidBenefitsRevokedPatreonBenefit(string $removedBenefit, string $email): void;
+    public function applyPaidBenefitsRevokedPatreonBenefit(string $removedBenefit, ?string $email): void;
 
     /**
      * @param array<int, string> $benefits
      */
-    public function applyPaidBenefitsForMemberUnknownPatreonBenefits(array $benefits, string $email): void;
+    public function applyPaidBenefitsForMemberUnknownPatreonBenefits(array $benefits, ?string $email): void;
 
     /**
      * @param array<int, string> $tierIds

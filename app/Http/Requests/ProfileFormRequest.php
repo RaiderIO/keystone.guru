@@ -27,7 +27,7 @@ class ProfileFormRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        $user = $this->route()->parameter('user');
+        $user = $this->route('user');
 
         return $user instanceof User && Gate::allows('update', $user);
     }
@@ -36,7 +36,7 @@ class ProfileFormRequest extends FormRequest
     public function rules(): array
     {
         /** @var User $user */
-        $user = $this->route()->parameter('user');
+        $user = $this->route('user');
 
         $rules = [
             'avatar' => [

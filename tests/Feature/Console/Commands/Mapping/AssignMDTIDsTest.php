@@ -21,7 +21,7 @@ final class AssignMDTIDsTest extends PublicTestCase
     {
         // Arrange
         $dungeon        = $this->getDungeonWithNonFacadeFloor();
-        $mappingVersion = $dungeon->getCurrentMappingVersion(null, null);
+        $mappingVersion = self::currentMappingVersion($dungeon);
         $floorId        = $dungeon->floors()->where('facade', false)->value('id');
 
         $npcId         = 999999001;
@@ -37,10 +37,10 @@ final class AssignMDTIDsTest extends PublicTestCase
             // Assert - the two enemies missing an mdt_id for npc 999999001 get incrementing
             // values continuing from the existing max (5), the pre-existing one is untouched,
             // and a different npc_id gets its own independent sequence starting at 1
-            $this->assertEquals(5, $existingEnemy->fresh()->mdt_id);
-            $this->assertEquals(6, $missingEnemyA->fresh()->mdt_id);
-            $this->assertEquals(7, $missingEnemyB->fresh()->mdt_id);
-            $this->assertEquals(1, $otherNpcEnemy->fresh()->mdt_id);
+            $this->assertEquals(5, self::freshModel($existingEnemy)->mdt_id);
+            $this->assertEquals(6, self::freshModel($missingEnemyA)->mdt_id);
+            $this->assertEquals(7, self::freshModel($missingEnemyB)->mdt_id);
+            $this->assertEquals(1, self::freshModel($otherNpcEnemy)->mdt_id);
         } finally {
             Enemy::whereIn('id', [$existingEnemy->id, $missingEnemyA->id, $missingEnemyB->id, $otherNpcEnemy->id])->delete();
         }
@@ -53,9 +53,9 @@ final class AssignMDTIDsTest extends PublicTestCase
         $dungeons                       = $this->getTwoDungeonsWithNonFacadeFloors();
         [$targetDungeon, $otherDungeon] = $dungeons;
 
-        $targetMappingVersion = $targetDungeon->getCurrentMappingVersion(null, null);
+        $targetMappingVersion = self::currentMappingVersion($targetDungeon);
         $targetFloorId        = $targetDungeon->floors()->where('facade', false)->value('id');
-        $otherMappingVersion  = $otherDungeon->getCurrentMappingVersion(null, null);
+        $otherMappingVersion  = self::currentMappingVersion($otherDungeon);
         $otherFloorId         = $otherDungeon->floors()->where('facade', false)->value('id');
 
         $targetEnemy = $this->createEnemy($targetMappingVersion->id, $targetFloorId, 999999003, null);
@@ -66,8 +66,8 @@ final class AssignMDTIDsTest extends PublicTestCase
             $this->artisan(AssignMDTIDs::class, ['--dungeon' => $targetDungeon->key])->assertSuccessful();
 
             // Assert
-            $this->assertNotNull($targetEnemy->fresh()->mdt_id);
-            $this->assertNull($otherEnemy->fresh()->mdt_id);
+            $this->assertNotNull(self::freshModel($targetEnemy)->mdt_id);
+            $this->assertNull(self::freshModel($otherEnemy)->mdt_id);
         } finally {
             Enemy::whereIn('id', [$targetEnemy->id, $otherEnemy->id])->delete();
         }

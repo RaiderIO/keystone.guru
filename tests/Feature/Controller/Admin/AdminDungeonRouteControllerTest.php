@@ -170,7 +170,7 @@ final class AdminDungeonRouteControllerTest extends PublicTestCase
     {
         // Arrange
         $user = User::factory()->create();
-        $user->addRole(Role::firstWhere('name', Role::ROLE_USER));
+        $user->addRole(Role::query()->where('name', Role::ROLE_USER)->firstOrFail());
         $this->be($user);
 
         try {
@@ -212,7 +212,7 @@ final class AdminDungeonRouteControllerTest extends PublicTestCase
 
         // Assert
         $response->assertRedirect(route('admin.dungeonroute.edit', ['dungeonRoute' => $this->dungeonRoute->id]));
-        $this->assertEquals($newStateId, $this->dungeonRoute->fresh()->published_state_id);
+        $this->assertEquals($newStateId, self::freshModel($this->dungeonRoute)->published_state_id);
     }
 
     #[Test]
@@ -228,7 +228,7 @@ final class AdminDungeonRouteControllerTest extends PublicTestCase
         // Assert
         $response->assertRedirect();
         $response->assertSessionHasErrors('published_state_id');
-        $this->assertEquals(PublishedState::ALL[PublishedState::WORLD], $this->dungeonRoute->fresh()->published_state_id);
+        $this->assertEquals(PublishedState::ALL[PublishedState::WORLD], self::freshModel($this->dungeonRoute)->published_state_id);
     }
 
     #[Test]
@@ -262,6 +262,6 @@ final class AdminDungeonRouteControllerTest extends PublicTestCase
 
         // Assert
         $response->assertRedirect(route('admin.dungeonroute.edit', ['dungeonRoute' => $this->dungeonRoute->id]));
-        $this->assertEquals($adminUser->id, $this->dungeonRoute->fresh()->author_id);
+        $this->assertEquals($adminUser->id, self::freshModel($this->dungeonRoute)->author_id);
     }
 }

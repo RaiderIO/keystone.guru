@@ -78,8 +78,9 @@ final class DungeonRouteEnemyRaidMarkerMappingVersionTest extends DungeonRouteSa
         // has mapping versions on more than one game version (e.g. Timewalking dungeons).
         $dungeon    = $this->getRetailDungeon();
         $existingMV = $dungeon->getCurrentMappingVersion(null, null);
-        $floorId    = $dungeon->floors()->where('facade', false)->value('id');
-        $npcId      = 999999999;
+        $this->assertNotNull($existingMV);
+        $floorId = $dungeon->floors()->where('facade', false)->value('id');
+        $npcId   = 999999999;
 
         // $enemy is created directly on $existingMV - the dungeon's real, shared, seeded current
         // mapping version - so its creation and cleanup both live inside the try/finally: leaving
@@ -250,7 +251,7 @@ final class DungeonRouteEnemyRaidMarkerMappingVersionTest extends DungeonRouteSa
                 }
 
                 /** @var Enemy|null $enemy */
-                $enemy = $query->orderBy('id')->first();
+                $enemy = $query->orderBy('id')->firstOrFail();
 
                 return $enemy;
             },

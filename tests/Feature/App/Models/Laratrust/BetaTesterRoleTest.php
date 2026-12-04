@@ -39,7 +39,7 @@ final class BetaTesterRoleTest extends PublicTestCase
     {
         // Arrange
         $migration          = require base_path(self::MIGRATION);
-        $originalRole       = DB::table('roles')->where('name', Role::ROLE_BETA_TESTER)->first();
+        $originalRole       = DB::table('roles')->where('name', Role::ROLE_BETA_TESTER)->firstOrFail();
         $originalRoleId     = (int)$originalRole->id;
         $originalPermIds    = DB::table('permission_role')->where('role_id', $originalRoleId)->pluck('permission_id')->all();
         $internalTeamRoleId = (int)DB::table('roles')->where('name', Role::ROLE_INTERNAL_TEAM)->value('id');

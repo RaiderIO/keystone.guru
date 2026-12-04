@@ -22,6 +22,7 @@ use Codeart\OpensearchLaravel\Search\SearchQueries\Types\MatchOne;
 use Codeart\OpensearchLaravel\Search\SearchQueries\Types\Range;
 use Illuminate\Contracts\Support\Arrayable;
 use Illuminate\Support\Collection;
+use InvalidArgumentException;
 
 /**
  * This class is used as a filter to extract CombatLogEvents from Opensearch.
@@ -393,7 +394,7 @@ class CombatLogEventFilter implements Arrayable
     {
         $dungeon = $this->getDungeon();
 
-        $must[] = MatchOne::make('challenge_mode_id', $dungeon->challenge_mode_id);
+        $must[] = MatchOne::make('challenge_mode_id', $dungeon->challenge_mode_id ?? throw new InvalidArgumentException(sprintf('Dungeon %s has no challenge mode id', $dungeon->key)));
         $must[] = MatchOne::make('event_type', $this->eventType->value);
         // These are raider.io region IDs
         if ($this->region !== GameServerRegion::WORLD) {

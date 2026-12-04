@@ -613,9 +613,9 @@ class Team extends Model
             foreach ($team->members->filter(fn(User $member) => $member->patreonAdFreeGiveaway !== null) as $teamMember) {
                 /** @var User $teamMember */
                 // If the giver of the patreon ad-free giveaway was part of this team
-                if ($team->members->contains('id', $teamMember->patreonAdFreeGiveaway->giver_user_id)) {
+                if ($team->members->contains('id', $teamMember->patreonAdFreeGiveaway?->giver_user_id)) {
                     // The team connection no longer exists, and this user LOSES their ad-free giveaway connection
-                    $teamMember->patreonAdFreeGiveaway->delete();
+                    $teamMember->patreonAdFreeGiveaway?->delete();
                 }
             }
             // Delete this team's tags by context rather than by the routes it currently holds: a

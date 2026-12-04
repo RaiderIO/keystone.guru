@@ -58,7 +58,7 @@ trait ProvidesDungeonInSeveralSeasons
     {
         return DungeonRoute::factory()->create(array_merge([
             'dungeon_id'         => $dungeon->id,
-            'mapping_version_id' => $dungeon->getCurrentMappingVersion(null, null)->id,
+            'mapping_version_id' => self::currentMappingVersion($dungeon)->id,
             'season_id'          => $season?->id,
         ], $attributes));
     }

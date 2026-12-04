@@ -22,9 +22,10 @@ final class DungeonRouteMapContextMapIconsTest extends PublicTestCase
 
         try {
             // Arrange
-            $route                                 = DungeonRoute::factory()->create();
+            $route = DungeonRoute::factory()->create();
+            $this->assertNotNull($route->mappingVersion);
             $route->mappingVersion->facade_enabled = true;
-            $floor                                 = $route->dungeon->floors->first();
+            $floor                                 = $route->dungeon->floors->firstOrFail();
             $mapIcon                               = $this->createMapIcon($route, $floor->id);
 
             $coordinatesService = $this->createMockPublic(CoordinatesServiceInterface::class);
@@ -36,8 +37,8 @@ final class DungeonRouteMapContextMapIconsTest extends PublicTestCase
 
             // Assert
             $this->assertCount(1, $mapIcons);
-            $this->assertEquals(-50.0, $mapIcons->first()->lat);
-            $this->assertEquals(50.0, $mapIcons->first()->lng);
+            $this->assertEquals(-50.0, $mapIcons->firstOrFail()->lat);
+            $this->assertEquals(50.0, $mapIcons->firstOrFail()->lng);
         } finally {
             $mapIcon?->delete();
             $route?->delete();
@@ -52,9 +53,10 @@ final class DungeonRouteMapContextMapIconsTest extends PublicTestCase
 
         try {
             // Arrange
-            $route                                 = DungeonRoute::factory()->create();
+            $route = DungeonRoute::factory()->create();
+            $this->assertNotNull($route->mappingVersion);
             $route->mappingVersion->facade_enabled = false;
-            $floor                                 = $route->dungeon->floors->first();
+            $floor                                 = $route->dungeon->floors->firstOrFail();
             $mapIcon                               = $this->createMapIcon($route, $floor->id);
 
             $coordinatesService = $this->createMockPublic(CoordinatesServiceInterface::class);
@@ -66,9 +68,9 @@ final class DungeonRouteMapContextMapIconsTest extends PublicTestCase
 
             // Assert
             $this->assertCount(1, $mapIcons);
-            $this->assertEquals(-100.0, $mapIcons->first()->lat);
-            $this->assertEquals(100.0, $mapIcons->first()->lng);
-            $this->assertSame($floor->id, $mapIcons->first()->floor_id);
+            $this->assertEquals(-100.0, $mapIcons->firstOrFail()->lat);
+            $this->assertEquals(100.0, $mapIcons->firstOrFail()->lng);
+            $this->assertSame($floor->id, $mapIcons->firstOrFail()->floor_id);
         } finally {
             $mapIcon?->delete();
             $route?->delete();

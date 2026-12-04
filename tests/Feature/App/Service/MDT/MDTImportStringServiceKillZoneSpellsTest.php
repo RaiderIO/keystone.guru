@@ -38,7 +38,7 @@ final class MDTImportStringServiceKillZoneSpellsTest extends MDTImportStringServ
         try {
             // Arrange
             $dungeonRoute = $this->getMDTCompatibleDungeonRouteWithSafeEnemies();
-            $this->createKillZone($dungeonRoute, 1, [KnownSpell::Bloodlust->value], $this->getSafeMdtEnemies($dungeonRoute)->first());
+            $this->createKillZone($dungeonRoute, 1, [KnownSpell::Bloodlust->value], $this->getSafeMdtEnemies($dungeonRoute)->firstOrFail());
 
             $encodedString = $this->exportDungeonRouteToString($dungeonRoute);
 
@@ -64,8 +64,8 @@ final class MDTImportStringServiceKillZoneSpellsTest extends MDTImportStringServ
             // Arrange
             $dungeonRoute = $this->getMDTCompatibleDungeonRouteWithSafeEnemies(enemyCount: 2);
             $enemies      = $this->getSafeMdtEnemies($dungeonRoute, limit: 2);
-            $this->createKillZone($dungeonRoute, 1, [KnownSpell::TimeWarp->value, KnownSpell::Heroism->value], $enemies->get(0));
-            $this->createKillZone($dungeonRoute, 2, [], $enemies->get(1));
+            $this->createKillZone($dungeonRoute, 1, [KnownSpell::TimeWarp->value, KnownSpell::Heroism->value], $enemies->firstOrFail());
+            $this->createKillZone($dungeonRoute, 2, [], $enemies->slice(1)->firstOrFail());
 
             $encodedString = $this->exportDungeonRouteToString($dungeonRoute);
 
@@ -94,7 +94,7 @@ final class MDTImportStringServiceKillZoneSpellsTest extends MDTImportStringServ
         try {
             // Arrange
             $dungeonRoute = $this->getMDTCompatibleDungeonRouteWithSafeEnemies();
-            $this->createKillZone($dungeonRoute, 1, [KnownSpell::Bloodlust->value], $this->getSafeMdtEnemies($dungeonRoute)->first());
+            $this->createKillZone($dungeonRoute, 1, [KnownSpell::Bloodlust->value], $this->getSafeMdtEnemies($dungeonRoute)->firstOrFail());
 
             app()->setLocale('de_DE');
             $encodedString = $this->exportDungeonRouteToString($dungeonRoute);
@@ -121,7 +121,7 @@ final class MDTImportStringServiceKillZoneSpellsTest extends MDTImportStringServ
         try {
             // Arrange
             $dungeonRoute = $this->getMDTCompatibleDungeonRouteWithSafeEnemies();
-            $this->createKillZone($dungeonRoute, 1, [KnownSpell::Bloodlust->value], $this->getSafeMdtEnemies($dungeonRoute)->first());
+            $this->createKillZone($dungeonRoute, 1, [KnownSpell::Bloodlust->value], $this->getSafeMdtEnemies($dungeonRoute)->firstOrFail());
 
             $importedRoute = $this->importStringToDungeonRoute($this->exportDungeonRouteToString($dungeonRoute));
 
@@ -148,7 +148,7 @@ final class MDTImportStringServiceKillZoneSpellsTest extends MDTImportStringServ
         try {
             // Arrange
             $dungeonRoute = $this->getMDTCompatibleDungeonRouteWithSafeEnemies();
-            $enemy        = $this->getSafeMdtEnemies($dungeonRoute)->first();
+            $enemy        = $this->getSafeMdtEnemies($dungeonRoute)->firstOrFail();
             $this->createKillZone($dungeonRoute, 1, [], $enemy);
             $this->createCommentMapIcon($dungeonRoute, $comment, $this->getFloor($enemy->floor_id), $enemy->lat, $enemy->lng);
 
@@ -197,7 +197,7 @@ final class MDTImportStringServiceKillZoneSpellsTest extends MDTImportStringServ
                 ->firstOrFail(static fn(Spell $spell): bool => __($spell->name, [], 'en_US') !== $spell->name);
 
             $dungeonRoute = $this->getMDTCompatibleDungeonRouteWithSafeEnemies();
-            $enemy        = $this->getSafeMdtEnemies($dungeonRoute)->first();
+            $enemy        = $this->getSafeMdtEnemies($dungeonRoute)->firstOrFail();
             $this->createKillZone($dungeonRoute, 1, [], $enemy);
             $this->createCommentMapIcon($dungeonRoute, __($spell->name, [], 'en_US'), $this->getFloor($enemy->floor_id), $enemy->lat, $enemy->lng);
 
@@ -228,7 +228,7 @@ final class MDTImportStringServiceKillZoneSpellsTest extends MDTImportStringServ
         try {
             // Arrange
             $dungeonRoute = $this->getMDTCompatibleDungeonRouteWithSafeEnemies();
-            $enemy        = $this->getSafeMdtEnemies($dungeonRoute)->first();
+            $enemy        = $this->getSafeMdtEnemies($dungeonRoute)->firstOrFail();
             $this->createKillZone($dungeonRoute, 1, [KnownSpell::Bloodlust->value], $enemy);
             $this->createCommentMapIcon($dungeonRoute, 'Bloodlust', $this->getFloor($enemy->floor_id), $enemy->lat, $enemy->lng);
 
@@ -255,7 +255,7 @@ final class MDTImportStringServiceKillZoneSpellsTest extends MDTImportStringServ
         try {
             // Arrange
             $dungeonRoute = $this->getMDTCompatibleDungeonRouteWithSafeEnemies();
-            $enemy        = $this->getSafeMdtEnemies($dungeonRoute)->first();
+            $enemy        = $this->getSafeMdtEnemies($dungeonRoute)->firstOrFail();
             $this->createKillZone($dungeonRoute, 1, [], $enemy);
             $this->createCommentMapIcon($dungeonRoute, "Bloodlust\nthen run to the boss", $this->getFloor($enemy->floor_id), $enemy->lat, $enemy->lng);
 
@@ -282,7 +282,7 @@ final class MDTImportStringServiceKillZoneSpellsTest extends MDTImportStringServ
         try {
             // Arrange
             $dungeonRoute = $this->getMDTCompatibleDungeonRouteWithSafeEnemies();
-            $enemy        = $this->getSafeMdtEnemies($dungeonRoute)->first();
+            $enemy        = $this->getSafeMdtEnemies($dungeonRoute)->firstOrFail();
             $this->createKillZone($dungeonRoute, 1, [], $enemy);
             $this->createCommentMapIcon($dungeonRoute, 'Stun the caster', $this->getFloor($enemy->floor_id), $enemy->lat, $enemy->lng);
 
@@ -310,7 +310,7 @@ final class MDTImportStringServiceKillZoneSpellsTest extends MDTImportStringServ
         try {
             // Arrange
             $dungeonRoute = $this->getMDTCompatibleDungeonRouteWithSafeEnemies();
-            $enemy        = $this->getSafeMdtEnemies($dungeonRoute)->first();
+            $enemy        = $this->getSafeMdtEnemies($dungeonRoute)->firstOrFail();
             $note         = str_repeat('Stun the caster. ', 20);
             $this->createKillZone($dungeonRoute, 1, [], $enemy);
             $this->createCommentMapIcon($dungeonRoute, $note, $this->getFloor($enemy->floor_id), $enemy->lat, $enemy->lng);
@@ -340,10 +340,10 @@ final class MDTImportStringServiceKillZoneSpellsTest extends MDTImportStringServ
         try {
             // Arrange
             $dungeonRoute = $this->getMDTCompatibleDungeonRouteWithSafeEnemies(enemyFilter: $this->hasAFarAwayPoint(...));
-            $enemy        = $this->getSafeMdtEnemies($dungeonRoute, enemyFilter: $this->hasAFarAwayPoint(...))->first();
+            $enemy        = $this->getSafeMdtEnemies($dungeonRoute, enemyFilter: $this->hasAFarAwayPoint(...))->firstOrFail();
             $this->createKillZone($dungeonRoute, 1, [], $enemy);
             $farAwayLatLng = $this->getFarAwayLatLng($enemy);
-            $this->createCommentMapIcon($dungeonRoute, 'Bloodlust', $farAwayLatLng->getFloor(), $farAwayLatLng->getLat(), $farAwayLatLng->getLng());
+            $this->createCommentMapIcon($dungeonRoute, 'Bloodlust', $this->getFloor($enemy->floor_id), $farAwayLatLng->getLat(), $farAwayLatLng->getLng());
 
             $encodedString = $this->exportDungeonRouteToString($dungeonRoute);
 

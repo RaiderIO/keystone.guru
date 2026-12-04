@@ -46,7 +46,7 @@ final class DungeonRouteGetDominantAffixTest extends PublicTestCase
             $route->affixes()->attach($affixGroup->id);
 
             // Act
-            $result = $route->fresh()->getDominantAffix();
+            $result = self::freshModel($route)->getDominantAffix();
 
             // Assert
             $this->assertSame(Affix::AFFIX_TYRANNICAL, $result);
@@ -78,7 +78,7 @@ final class DungeonRouteGetDominantAffixTest extends PublicTestCase
             $route->affixes()->attach($affixGroup->id);
 
             // Act
-            $result = $route->fresh()->getDominantAffix();
+            $result = self::freshModel($route)->getDominantAffix();
 
             // Assert
             $this->assertSame(Affix::AFFIX_TYRANNICAL, $result);
@@ -97,7 +97,7 @@ final class DungeonRouteGetDominantAffixTest extends PublicTestCase
             $route->affixes()->attach($this->getDragonflightS4AffixGroupWithOnly(Affix::AFFIX_FORTIFIED)->id);
 
             // Act
-            $result = $route->fresh()->getDominantAffix();
+            $result = self::freshModel($route)->getDominantAffix();
 
             // Assert
             $this->assertSame(Affix::AFFIX_FORTIFIED, $result);
@@ -119,7 +119,7 @@ final class DungeonRouteGetDominantAffixTest extends PublicTestCase
             ]);
 
             // Act
-            $result = $route->fresh()->getDominantAffix();
+            $result = self::freshModel($route)->getDominantAffix();
 
             // Assert
             $this->assertNull($result);
@@ -147,7 +147,7 @@ final class DungeonRouteGetDominantAffixTest extends PublicTestCase
             ]);
 
             // Act
-            $result = $route->fresh()->getDominantAffix();
+            $result = self::freshModel($route)->getDominantAffix();
 
             // Assert
             $this->assertSame(Affix::AFFIX_FORTIFIED, $result);

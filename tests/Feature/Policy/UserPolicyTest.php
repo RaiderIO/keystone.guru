@@ -323,7 +323,7 @@ final class UserPolicyTest extends PublicTestCase
 
         try {
             // Act & Assert
-            $this->assertTrue($this->policy->revokeAdFreeGiveaway($giver, $receiver->fresh())->allowed());
+            $this->assertTrue($this->policy->revokeAdFreeGiveaway($giver, self::freshModel($receiver))->allowed());
         } finally {
             $giveaway->delete();
             $receiver->delete();
@@ -345,8 +345,8 @@ final class UserPolicyTest extends PublicTestCase
 
         try {
             // Act & Assert - not even an admin may revoke somebody else's giveaway
-            $this->assertTrue($this->policy->revokeAdFreeGiveaway($bystander, $receiver->fresh())->denied());
-            $this->assertTrue($this->policy->revokeAdFreeGiveaway($this->adminUser(), $receiver->fresh())->denied());
+            $this->assertTrue($this->policy->revokeAdFreeGiveaway($bystander, self::freshModel($receiver))->denied());
+            $this->assertTrue($this->policy->revokeAdFreeGiveaway($this->adminUser(), self::freshModel($receiver))->denied());
         } finally {
             $giveaway->delete();
             $bystander->delete();

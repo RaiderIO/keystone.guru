@@ -114,7 +114,7 @@ final class EnemyForcesCheckpointMappingVersionTest extends PublicTestCase
             // would keep pointing at a checkpoint that no longer exists - and the next checkpoint handed this
             // auto-increment id would silently inherit it.
             $this->assertNull(
-                $enemy->fresh()->enemy_forces_checkpoint_id,
+                self::freshModel($enemy)->enemy_forces_checkpoint_id,
                 'Deleting a checkpoint must release its member enemies.',
             );
         } finally {

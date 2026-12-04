@@ -63,7 +63,7 @@ final class AjaxDungeonRouteSearchControllerTest extends AjaxPublicTestCase
                 ->create(['dungeon_route_id' => $route->id, 'floor_id' => $enemy->floor_id, 'index' => 1]);
 
             // Act
-            $response = $this->post($this->searchUrl($route->mappingVersion), ['title' => $title]);
+            $response = $this->post($this->searchUrl($route->getMappingVersionOrFail()), ['title' => $title]);
 
             // Assert
             $response->assertOk();
@@ -79,8 +79,8 @@ final class AjaxDungeonRouteSearchControllerTest extends AjaxPublicTestCase
                 'rating'                        => 7,
                 'rating_count'                  => 3,
                 'enemy_forces'                  => 250,
-                'enemy_forces_required'         => $route->mappingVersion->enemy_forces_required,
-                'enemy_forces_required_teeming' => $route->mappingVersion->enemy_forces_required_teeming,
+                'enemy_forces_required'         => $route->getMappingVersionOrFail()->enemy_forces_required,
+                'enemy_forces_required_teeming' => $route->getMappingVersionOrFail()->enemy_forces_required_teeming,
                 'has_thumbnail'                 => false,
                 'thumbnails'                    => [],
                 'url'                           => route('dungeonroute.view', [
@@ -140,7 +140,7 @@ final class AjaxDungeonRouteSearchControllerTest extends AjaxPublicTestCase
             ]);
 
             // Act
-            $response = $this->post($this->searchUrl($route->mappingVersion), ['title' => $route->title]);
+            $response = $this->post($this->searchUrl($route->getMappingVersionOrFail()), ['title' => $route->title]);
 
             // Assert
             $response->assertNoContent();

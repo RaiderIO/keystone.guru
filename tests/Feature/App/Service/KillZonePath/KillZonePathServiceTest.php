@@ -57,6 +57,7 @@ final class KillZonePathServiceTest extends PublicTestCase
         }
 
         $existingMV = $dungeon->getCurrentMappingVersion(null, null);
+        $this->assertNotNull($existingMV);
 
         // Create an isolated mapping version with no seeded DFSMs
         $freshMappingVersion = MappingVersion::create([

@@ -68,6 +68,8 @@ final class AddSlugToUsersTableTest extends PublicTestCase
 
             // Assert
             [$firstSlug, $secondSlug] = $this->slugsOf($users);
+            $this->assertNotNull($firstSlug);
+            $this->assertNotNull($secondSlug);
             $this->assertMatchesRegularExpression('/^user(-\d+)?$/', $firstSlug);
             $this->assertMatchesRegularExpression('/^user-\d+$/', $secondSlug);
             $this->assertNotSame($firstSlug, $secondSlug);

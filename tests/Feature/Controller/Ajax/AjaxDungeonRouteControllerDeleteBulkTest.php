@@ -372,7 +372,7 @@ final class AjaxDungeonRouteControllerDeleteBulkTest extends PublicTestCase
 
         DungeonRouteThumbnail::create([
             'dungeon_route_id' => $dungeonRoute->id,
-            'floor_id'         => $dungeonRoute->dungeon->floors->first()->id,
+            'floor_id'         => $dungeonRoute->dungeon->floors->firstOrFail()->id,
             'file_id'          => $file->id,
             'custom'           => false,
             'variant'          => DungeonRouteThumbnailVariant::Standard,
@@ -393,7 +393,7 @@ final class AjaxDungeonRouteControllerDeleteBulkTest extends PublicTestCase
         $dungeonRoute = DungeonRoute::factory()->create([
             'author_id'          => $author->id,
             'dungeon_id'         => $dungeon->id,
-            'mapping_version_id' => $dungeon->getCurrentMappingVersion(null, null)->id,
+            'mapping_version_id' => self::currentMappingVersion($dungeon)->id,
             'team_id'            => $teamId,
             'expires_at'         => null,
         ]);

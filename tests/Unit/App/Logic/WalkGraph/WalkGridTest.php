@@ -7,22 +7,25 @@ use PHPUnit\Framework\Assert;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Feature\Traits\CreatesWalkGraphEdgeKeys;
 use Tests\TestCases\PublicTestCase;
 
 #[Group('WalkGraph')]
 final class WalkGridTest extends PublicTestCase
 {
+    use CreatesWalkGraphEdgeKeys;
+
     #[Test]
     #[DataProvider('edgeKey_givenNeighbourCellsInEitherOrder_returnsSameKey_DataProvider')]
     public function edgeKey_givenNeighbourCellsInEitherOrder_returnsSameKey(int $cellX, int $cellY, int $otherCellX, int $otherCellY): void
     {
         // Arrange & Act
-        $edgeKey      = WalkGrid::edgeKey($cellX, $cellY, $otherCellX, $otherCellY);
-        $reversedKey  = WalkGrid::edgeKey($otherCellX, $otherCellY, $cellX, $cellY);
+        $edgeKey     = WalkGrid::edgeKey($cellX, $cellY, $otherCellX, $otherCellY);
+        $reversedKey = WalkGrid::edgeKey($otherCellX, $otherCellY, $cellX, $cellY);
+        Assert::assertNotNull($edgeKey);
         $decodedCells = WalkGrid::decodeEdgeKey($edgeKey);
 
         // Assert
-        Assert::assertNotNull($edgeKey);
         Assert::assertSame($edgeKey, $reversedKey);
         $decodedPairs = [[$decodedCells[0], $decodedCells[1]], [$decodedCells[2], $decodedCells[3]]];
         Assert::assertEqualsCanonicalizing([[$cellX, $cellY], [$otherCellX, $otherCellY]], $decodedPairs);
@@ -132,7 +135,7 @@ final class WalkGridTest extends PublicTestCase
     public function decodeEdgeKeys_givenEncodedEdgeKeys_returnsTheSameEdgeKeys(): void
     {
         // Arrange
-        $edgeKeys = [WalkGrid::edgeKey(0, 0, 0, 1), WalkGrid::edgeKey(-3, -3, -2, -2)];
+        $edgeKeys = [$this->edgeKey(0, 0, 0, 1), $this->edgeKey(-3, -3, -2, -2)];
 
         // Act
         $decoded = WalkGrid::decodeEdgeKeys(WalkGrid::encodeEdgeKeys($edgeKeys));

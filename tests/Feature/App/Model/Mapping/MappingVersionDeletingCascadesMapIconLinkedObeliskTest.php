@@ -27,6 +27,7 @@ final class MappingVersionDeletingCascadesMapIconLinkedObeliskTest extends Publi
         $dungeon = Dungeon::whereNotNull('challenge_mode_id')->firstOrFail();
 
         $existingMappingVersion = $dungeon->getCurrentMappingVersion(null, null);
+        $this->assertNotNull($existingMappingVersion);
 
         $mappingVersion = MappingVersion::create([
             'game_version_id'                 => $existingMappingVersion->game_version_id,
@@ -43,7 +44,7 @@ final class MappingVersionDeletingCascadesMapIconLinkedObeliskTest extends Publi
         $mapIcon = MapIcon::factory()->create([
             'mapping_version_id' => $mappingVersion->id,
             'dungeon_route_id'   => null,
-            'floor_id'           => $dungeon->floors->first()->id,
+            'floor_id'           => $dungeon->floors->firstOrFail()->id,
             'map_icon_type_id'   => MapIconType::ALL[MapIconType::MAP_ICON_TYPE_AWAKENED_OBELISK_ENTROPIC],
         ]);
 

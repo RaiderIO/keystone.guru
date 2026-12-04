@@ -37,9 +37,9 @@ class Copy extends Command
         $sourceDungeonKey = $this->argument('sourceDungeon');
         $targetDungeonKey = $this->argument('targetDungeon');
 
-        $gameVersion   = GameVersion::firstWhere('key', $gameVersionKey);
-        $sourceDungeon = Dungeon::firstWhere('key', $sourceDungeonKey);
-        $targetDungeon = Dungeon::firstWhere('key', $targetDungeonKey);
+        $gameVersion   = GameVersion::where('key', $gameVersionKey)->firstOrFail();
+        $sourceDungeon = Dungeon::where('key', $sourceDungeonKey)->firstOrFail();
+        $targetDungeon = Dungeon::where('key', $targetDungeonKey)->firstOrFail();
 
         if ($sourceDungeonKey !== $targetDungeonKey) {
             if ($sourceDungeon->floors()->count() !== $targetDungeon->floors()->count()) {

@@ -115,7 +115,7 @@ class RaidEventPullBossMechanics
     ): ?RaidEventPullAdds {
         $npc = $mechanic->npc;
         if (($mechanic->data['attackable'] ?? false) !== true || $npc === null ||
-            $npc->getHealthByGameVersion($options->dungeonRoute->mappingVersion->gameVersion) === null) {
+            $npc->getHealthByGameVersion($options->dungeonRoute->getMappingVersionOrFail()->gameVersion) === null) {
             return null;
         }
 

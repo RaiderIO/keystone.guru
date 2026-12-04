@@ -36,11 +36,11 @@ class KillZoneEnemyResource extends JsonResource
     public function toArray(Request $request): array
     {
         /** @var NpcEnemyForces|null $enemyForces */
-        $enemyForces = $this->npc->enemyForcesByMappingVersion($this->mappingVersion->id);
+        $enemyForces = $this->npc?->enemyForcesByMappingVersion($this->mappingVersion->id);
 
         return [
             'npcId'       => $this->npc_id,
-            'enemyForces' => $enemyForces?->enemy_forces ?? 0, // @phpstan-ignore nullsafe.neverNull
+            'enemyForces' => $enemyForces->enemy_forces ?? 0,
         ];
     }
 }

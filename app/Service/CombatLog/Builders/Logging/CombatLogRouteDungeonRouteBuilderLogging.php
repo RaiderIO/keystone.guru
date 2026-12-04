@@ -4,12 +4,12 @@ namespace App\Service\CombatLog\Builders\Logging;
 
 class CombatLogRouteDungeonRouteBuilderLogging extends DungeonRouteBuilderLogging implements CombatLogRouteDungeonRouteBuilderLoggingInterface
 {
-    public function buildKillZonesFloorAssigningDefaultFloor(int $currentFloorId): void
+    public function buildKillZonesFloorAssigningDefaultFloor(?int $currentFloorId): void
     {
         $this->info(__METHOD__, get_defined_vars());
     }
 
-    public function buildKillZonesNewCurrentFloor(int $floorId, int $uiMapId): void
+    public function buildKillZonesNewCurrentFloor(int $floorId, ?int $uiMapId): void
     {
         $this->debug(__METHOD__, get_defined_vars());
     }

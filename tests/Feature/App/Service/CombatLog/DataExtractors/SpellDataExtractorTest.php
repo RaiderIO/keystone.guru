@@ -74,7 +74,7 @@ final class SpellDataExtractorTest extends PublicTestCase
         );
 
         $this->result         = new ExtractedDataResult();
-        $dungeon              = Dungeon::first();
+        $dungeon              = Dungeon::firstOrFail();
         $this->currentDungeon = new DataExtractionCurrentDungeon($dungeon);
     }
 
@@ -179,7 +179,10 @@ final class SpellDataExtractorTest extends PublicTestCase
 
     private function parsedEvent(string $rawEvent): BaseEvent
     {
-        return new CombatLogEntry($rawEvent)->parseEvent([], CombatLogVersion::RETAIL_11_0_5);
+        $baseEvent = new CombatLogEntry($rawEvent)->parseEvent([], CombatLogVersion::RETAIL_11_0_5);
+        self::assertNotNull($baseEvent);
+
+        return $baseEvent;
     }
 
     /**

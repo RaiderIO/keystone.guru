@@ -72,7 +72,7 @@ final class DungeonRouteControllerClaimTest extends PublicTestCase
     private function createUserAndSandboxRoute(): array
     {
         $user = User::factory()->create();
-        $user->addRole(Role::firstWhere('name', Role::ROLE_USER));
+        $user->addRole(Role::query()->where('name', Role::ROLE_USER)->firstOrFail());
 
         $route = DungeonRoute::factory()->create([
             'author_id'  => 1,

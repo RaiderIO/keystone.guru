@@ -31,7 +31,7 @@ final class SpellTuningSnapshotLoaderTest extends PublicTestCase
         parent::setUp();
 
         $this->loader        = app(SpellTuningSnapshotLoaderInterface::class);
-        $this->gameVersionId = GameVersion::firstWhere('key', GameVersion::GAME_VERSION_RETAIL)->id;
+        $this->gameVersionId = GameVersion::query()->where('key', GameVersion::GAME_VERSION_RETAIL)->firstOrFail()->id;
 
         $this->captureSpellDescriptionImportState($this->gameVersionId);
     }

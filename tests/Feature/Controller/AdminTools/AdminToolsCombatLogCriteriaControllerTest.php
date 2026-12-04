@@ -144,7 +144,7 @@ final class AdminToolsCombatLogCriteriaControllerTest extends PublicTestCase
 
             // Assert
             $response->assertRedirect(route('admin.tools.combatlog.criteria.view'));
-            $this->assertSame(42, $criterion->fresh()->threshold);
+            $this->assertSame(42, self::freshModel($criterion)->threshold);
         } finally {
             $criterion->delete();
         }
@@ -165,7 +165,7 @@ final class AdminToolsCombatLogCriteriaControllerTest extends PublicTestCase
 
             // Assert
             $response->assertSessionHasErrors(sprintf('thresholds.%d', $criterion->id));
-            $this->assertSame($originalThreshold, $criterion->fresh()->threshold);
+            $this->assertSame($originalThreshold, self::freshModel($criterion)->threshold);
         } finally {
             $criterion->delete();
         }
@@ -195,7 +195,7 @@ final class AdminToolsCombatLogCriteriaControllerTest extends PublicTestCase
 
             // Assert
             $response->assertRedirect(route('admin.tools.combatlog.criteria.view'));
-            $this->assertEquals(0, $criterion->fresh()->count);
+            $this->assertEquals(0, self::freshModel($criterion)->count);
         } finally {
             $criterion->delete();
         }

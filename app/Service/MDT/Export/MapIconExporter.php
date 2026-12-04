@@ -30,9 +30,9 @@ class MapIconExporter implements MDTObjectExporterInterface
         foreach ($dungeonRoute->mapicons()->with(['floor'])->get() as $mapIcon) {
             /** @var MapIcon $mapIcon */
             $latLng = $mapIcon->getLatLng();
-            if ($dungeonRoute->mappingVersion->facade_enabled) {
+            if ($dungeonRoute->getMappingVersionOrFail()->facade_enabled) {
                 $latLng = $this->coordinatesService->convertMapLocationToFacadeMapLocation(
-                    $dungeonRoute->mappingVersion,
+                    $dungeonRoute->getMappingVersionOrFail(),
                     $latLng,
                 );
             }
@@ -44,7 +44,7 @@ class MapIconExporter implements MDTObjectExporterInterface
                 'd' => [
                     1 => $mdtCoordinates['x'],
                     2 => $mdtCoordinates['y'],
-                    3 => $latLng->getFloor()->mdt_sub_level ?? $latLng->getFloor()->index,
+                    3 => $latLng->getFloor()->mdt_sub_level ?? $latLng->getFloor()?->index,
                     4 => true,
                     5 => $this->convertHtmlToMdtComment($mapIcon->comment ?? __($mapIcon->mapIconType?->name) ?? ''), // @phpstan-ignore nullsafe.neverNull, nullCoalesce.expr
                 ],

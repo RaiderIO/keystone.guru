@@ -94,9 +94,14 @@ class SeasonRepository extends DatabaseRepository implements SeasonRepositoryInt
             ->orderBy('seasons.start')
             ->get()
             ->groupBy(static fn(Season $season): int => (int)$season->getAttribute('season_dungeon_id'))
-            ->map(static fn(Collection $seasons): Season => ($seasons->first(
-                static fn(Season $season): bool => $season->start->greaterThan($now),
-            ) ?? $seasons->last())->makeHidden(['season_dungeon_id']));
+            ->map(static function (Collection $seasons) use ($now): Season {
+                /** @var Season $season groupBy() never yields an empty group */
+                $season = $seasons->first(
+                    static fn(Season $season): bool => $season->start->greaterThan($now),
+                ) ?? $seasons->last();
+
+                return $season->makeHidden(['season_dungeon_id']);
+            });
     }
 
     public function getSeasonsByIds(Collection $seasonIds): Collection

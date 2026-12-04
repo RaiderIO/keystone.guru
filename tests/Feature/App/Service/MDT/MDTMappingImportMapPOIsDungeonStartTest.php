@@ -42,9 +42,9 @@ final class MDTMappingImportMapPOIsDungeonStartTest extends PublicTestCase
             // Assert
             $dungeonStarts = DungeonStart::query()->where('mapping_version_id', $newMappingVersion->id)->get();
             $this->assertCount(1, $dungeonStarts);
-            $this->assertSame($floor->id, $dungeonStarts->first()->floor_id);
-            $this->assertEqualsWithDelta($latLng->getLat(), $dungeonStarts->first()->lat, 0.1);
-            $this->assertEqualsWithDelta($latLng->getLng(), $dungeonStarts->first()->lng, 0.1);
+            $this->assertSame($floor->id, $dungeonStarts->firstOrFail()->floor_id);
+            $this->assertEqualsWithDelta($latLng->getLat(), $dungeonStarts->firstOrFail()->lat, 0.1);
+            $this->assertEqualsWithDelta($latLng->getLng(), $dungeonStarts->firstOrFail()->lng, 0.1);
             $this->assertFalse(
                 MapIcon::query()->where('mapping_version_id', $newMappingVersion->id)->exists(),
                 'A dungeon entrance must not become a map icon.',
@@ -128,8 +128,8 @@ final class MDTMappingImportMapPOIsDungeonStartTest extends PublicTestCase
             $this->fail('No non-facade dungeon found with a floor with no mdt_sub_level override.');
         }
 
-        $mappingVersion = $dungeon->mappingVersions->sortByDesc('id')->first();
-        $floor          = $dungeon->floors->first(static fn(Floor $floor) => $floor->mdt_sub_level === null && $floor->active);
+        $mappingVersion = $dungeon->mappingVersions->sortByDesc('id')->firstOrFail();
+        $floor          = $dungeon->floors->firstOrFail(static fn(Floor $floor) => $floor->mdt_sub_level === null && $floor->active);
 
         return [$dungeon, $mappingVersion, $floor];
     }

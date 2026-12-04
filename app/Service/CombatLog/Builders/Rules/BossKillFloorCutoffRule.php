@@ -41,7 +41,7 @@ class BossKillFloorCutoffRule extends AbstractDungeonRouteBuilderRule
     public function onEnemyDied(int $npcId, ?Enemy $resolvedEnemy): array
     {
         // The boss may not have been resolved to a mapped enemy at all - then we have no floor to work with
-        if ($resolvedEnemy === null || !$resolvedEnemy->npc->isBoss() || $resolvedEnemy->floor->facade) {
+        if ($resolvedEnemy === null || !$resolvedEnemy->npc?->isBoss() || $resolvedEnemy->floor->facade) {
             return [];
         }
 

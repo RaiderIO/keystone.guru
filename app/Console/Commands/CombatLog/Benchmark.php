@@ -299,7 +299,14 @@ class Benchmark extends BaseCombatLogCommand
                     continue;
                 }
 
-                File::put(sprintf('%s/%s', $corpusDirPath, $fileName), $s3Disk->get($s3Path));
+                $contents = $s3Disk->get($s3Path);
+                if ($contents === null) {
+                    $this->error(sprintf('Corpus segment %s could not be read from the S3 benchmark corpus mirror.', $s3Path));
+
+                    continue;
+                }
+
+                File::put(sprintf('%s/%s', $corpusDirPath, $fileName), $contents);
             }
         }
 

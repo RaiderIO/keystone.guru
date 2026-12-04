@@ -211,7 +211,7 @@ class GameVersion extends Model
     {
         return $this->mappingVersions->filter(fn(
             MappingVersion $mappingVersion,
-        ) => $mappingVersion->dungeon !== null && $mappingVersion->dungeon->heatmap_enabled);
+        ) => $mappingVersion->dungeon !== null && $mappingVersion->dungeon->heatmap_enabled); // @phpstan-ignore notIdentical.alwaysTrue (no foreign keys: the dungeon row can be missing)
     }
 
     /**

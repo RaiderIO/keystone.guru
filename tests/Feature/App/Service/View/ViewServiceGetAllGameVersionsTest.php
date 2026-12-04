@@ -32,7 +32,7 @@ final class ViewServiceGetAllGameVersionsTest extends PublicTestCase
             $gameVersions = ServiceFixtures::getViewServiceMock($this)->getAllGameVersions();
 
             // Assert
-            $this->assertSame(GameVersion::GAME_VERSION_MOP, $gameVersions->first()->key);
+            $this->assertSame(GameVersion::GAME_VERSION_MOP, $gameVersions->firstOrFail()->key);
             $this->assertSame($gameVersions->sortBy('display_order')->pluck('key')->all(), $gameVersions->pluck('key')->all());
         } finally {
             GameVersion::query()->whereKey($mop->id)->update(['display_order' => $originalDisplayOrder]);

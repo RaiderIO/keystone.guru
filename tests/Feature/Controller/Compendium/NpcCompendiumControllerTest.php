@@ -93,7 +93,7 @@ final class NpcCompendiumControllerTest extends PublicTestCase
 
         try {
             // Act
-            $response = $this->actingAs($user->fresh())->get(route('npc.compendium.index'));
+            $response = $this->actingAs(self::freshModel($user))->get(route('npc.compendium.index'));
 
             // Assert - a 302, not a 301: the target depends on the visitor's own context dungeon
             $response->assertRedirect(route('npc.compendium.index.dungeon', ['dungeon' => $dungeon]));
@@ -120,7 +120,7 @@ final class NpcCompendiumControllerTest extends PublicTestCase
 
         try {
             // Act
-            $response = $this->actingAs($user->fresh())->get(route('npc.compendium.index.dungeon', ['dungeon' => $requestedDungeon]));
+            $response = $this->actingAs(self::freshModel($user))->get(route('npc.compendium.index.dungeon', ['dungeon' => $requestedDungeon]));
 
             // Assert
             $response->assertOk();
@@ -487,7 +487,8 @@ final class NpcCompendiumControllerTest extends PublicTestCase
     public function get_givenNameSearch_returnsValidResponse(): void
     {
         // Arrange
-        $dungeon                   = Dungeon::active()->first();
+        $dungeon = Dungeon::active()->first();
+        self::assertNotNull($dungeon);
         $params                    = array_merge($this->datatableParams, ['dungeon_id' => $dungeon->id]);
         $params['search']['value'] = 'a';
 

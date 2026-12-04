@@ -171,7 +171,7 @@ final class AdminToolsMdtControllerTest extends PublicTestCase
 
         // Assert
         $response->assertOk();
-        $this->assertSame(NpcType::UNDEAD, $npc->fresh()->npc_type_id);
+        $this->assertSame(NpcType::UNDEAD, self::freshModel($npc)->npc_type_id);
     }
 
     #[Test]

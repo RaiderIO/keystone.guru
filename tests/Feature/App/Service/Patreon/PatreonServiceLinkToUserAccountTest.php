@@ -238,7 +238,7 @@ final class PatreonServiceLinkToUserAccountTest extends PublicTestCase
         $patreonService = $this->createPatreonService([], identityResponse: ['errors' => [['detail' => 'Unauthorized']]]);
 
         // Act
-        $result = $patreonService->linkToUserAccount($this->user, 'code', 'https://keystone.guru/patreon-link');
+        $result = $patreonService->linkToUserAccount($this->user(), 'code', 'https://keystone.guru/patreon-link');
 
         // Assert
         $this->assertSame(LinkToUserIdResult::PatreonErrorOccurred, $result);
@@ -257,7 +257,7 @@ final class PatreonServiceLinkToUserAccountTest extends PublicTestCase
         $patreonService = $this->createPatreonService([], identityResponse: null, identityResponseIsNull: true);
 
         // Act
-        $result = $patreonService->linkToUserAccount($this->user, 'code', 'https://keystone.guru/patreon-link');
+        $result = $patreonService->linkToUserAccount($this->user(), 'code', 'https://keystone.guru/patreon-link');
 
         // Assert
         $this->assertSame(LinkToUserIdResult::InternalErrorOccurred, $result);
@@ -275,7 +275,7 @@ final class PatreonServiceLinkToUserAccountTest extends PublicTestCase
         $patreonService = $this->createPatreonService([], identityException: new RuntimeException('Patreon is unreachable'));
 
         // Act
-        $result = $patreonService->linkToUserAccount($this->user, 'code', 'https://keystone.guru/patreon-link');
+        $result = $patreonService->linkToUserAccount($this->user(), 'code', 'https://keystone.guru/patreon-link');
 
         // Assert
         $this->assertSame(LinkToUserIdResult::InternalErrorOccurred, $result);
@@ -358,9 +358,9 @@ final class PatreonServiceLinkToUserAccountTest extends PublicTestCase
     {
         $this->assertSame(
             [$existingLink->id],
-            PatreonUserLink::query()->where('user_id', $this->user->id)->pluck('id')->all(),
+            PatreonUserLink::query()->where('user_id', $this->user()->id)->pluck('id')->all(),
         );
-        $this->assertDatabaseHas('users', ['id' => $this->user->id, 'patreon_user_link_id' => $existingLink->id]);
+        $this->assertDatabaseHas('users', ['id' => $this->user()->id, 'patreon_user_link_id' => $existingLink->id]);
         $this->assertDatabaseHas('patreon_user_benefits', [
             'patreon_user_link_id' => $existingLink->id,
             'patreon_benefit_id'   => PatreonBenefit::ALL[PatreonBenefit::AD_FREE],
@@ -383,5 +383,12 @@ final class PatreonServiceLinkToUserAccountTest extends PublicTestCase
                 'currently_entitled_tiers' => ['data' => [['id' => $tierId, 'type' => 'tier']]],
             ],
         ];
+    }
+
+    private function user(): User
+    {
+        $this->assertNotNull($this->user);
+
+        return $this->user;
     }
 }

@@ -220,6 +220,7 @@ final class DiscoverServiceTest extends PublicTestCase
             : Dungeon::findOrFail($dungeonId);
         $this->assertNotNull($dungeon, 'Expected an active dungeon with a mapping version in the current season');
         $mappingVersion = $dungeon->getCurrentMappingVersion(null, null);
+        $this->assertNotNull($mappingVersion);
 
         return DungeonRoute::factory()->create(array_merge([
             'dungeon_id'         => $dungeon->id,

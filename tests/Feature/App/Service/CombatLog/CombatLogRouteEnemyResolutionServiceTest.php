@@ -50,9 +50,11 @@ final class CombatLogRouteEnemyResolutionServiceTest extends PublicTestCase
 
         $this->service = app(CombatLogRouteEnemyResolutionServiceInterface::class);
 
-        $this->dungeon        = $this->createDungeon();
-        $this->floor          = $this->dungeon->floors()->firstOrFail();
-        $this->mappingVersion = $this->dungeon->getCurrentMappingVersion(null, null);
+        $this->dungeon  = $this->createDungeon();
+        $this->floor    = $this->dungeon->floors()->firstOrFail();
+        $mappingVersion = $this->dungeon->getCurrentMappingVersion(null, null);
+        self::assertNotNull($mappingVersion);
+        $this->mappingVersion = $mappingVersion;
     }
 
     #[Override]

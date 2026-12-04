@@ -39,7 +39,7 @@ final class RepairBrokenThumbnailsTest extends PublicTestCase
     private function createDungeonRoute(): DungeonRoute
     {
         $dungeon        = $this->getDungeonWithNonFacadeFloor();
-        $mappingVersion = $dungeon->getCurrentMappingVersion(null, null);
+        $mappingVersion = self::currentMappingVersion($dungeon);
 
         return DungeonRoute::factory()->create([
             'dungeon_id'         => $dungeon->id,
@@ -50,6 +50,7 @@ final class RepairBrokenThumbnailsTest extends PublicTestCase
     private function createThumbnail(DungeonRoute $dungeonRoute, bool $withFile, bool $missingFileRow = false, bool $custom = false): DungeonRouteThumbnail
     {
         $floor = $dungeonRoute->dungeon->floors()->where('facade', false)->first();
+        self::assertNotNull($floor);
 
         $thumbnail = DungeonRouteThumbnail::create([
             'dungeon_route_id' => $dungeonRoute->id,
@@ -113,6 +114,7 @@ final class RepairBrokenThumbnailsTest extends PublicTestCase
         $missingFileThumbnail = $this->createThumbnail($dungeonRoute, true, true);
         $validThumbnail       = $this->createThumbnail($dungeonRoute, true);
         // The valid thumbnail's disk object must exist so it is not treated as disk-missing.
+        self::assertNotNull($validThumbnail->file);
         Storage::disk(config('filesystems.default'))->put($validThumbnail->file->path, 'fake-image-bytes');
 
         try {

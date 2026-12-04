@@ -108,7 +108,7 @@ final class NotificationControllerTest extends PublicTestCase
 
             // Assert
             $response->assertRedirect(route('notifications.index'));
-            self::assertSame(0, $this->notificationService->getUnreadCount($user->fresh()));
+            self::assertSame(0, $this->notificationService->getUnreadCount(self::freshModel($user)));
         } finally {
             $this->forgetFeature($user);
             $this->cleanUp($user);
@@ -137,7 +137,7 @@ final class NotificationControllerTest extends PublicTestCase
 
             // Assert
             $response->assertNotFound();
-            self::assertSame(1, $this->notificationService->getUnreadCount($recipient->fresh()));
+            self::assertSame(1, $this->notificationService->getUnreadCount(self::freshModel($recipient)));
         } finally {
             $this->forgetFeature($outsider);
             $this->cleanUp($recipient, $outsider);
@@ -161,7 +161,7 @@ final class NotificationControllerTest extends PublicTestCase
 
             // Assert
             $response->assertRedirect(route('notifications.index'));
-            self::assertSame(0, $this->notificationService->getUnreadCount($user->fresh()));
+            self::assertSame(0, $this->notificationService->getUnreadCount(self::freshModel($user)));
         } finally {
             $this->forgetFeature($user);
             $this->cleanUp($user);
@@ -193,7 +193,7 @@ final class NotificationControllerTest extends PublicTestCase
 
             // Assert
             $response->assertMethodNotAllowed();
-            self::assertSame(1, $this->notificationService->getUnreadCount($user->fresh()));
+            self::assertSame(1, $this->notificationService->getUnreadCount(self::freshModel($user)));
         } finally {
             $this->forgetFeature($user);
             $this->cleanUp($user);
@@ -221,7 +221,7 @@ final class NotificationControllerTest extends PublicTestCase
 
             // Assert
             $response->assertRedirect('/discover');
-            self::assertSame(0, $this->notificationService->getUnreadCount($user->fresh()));
+            self::assertSame(0, $this->notificationService->getUnreadCount(self::freshModel($user)));
         } finally {
             $this->forgetFeature($user);
             $this->cleanUp($user);
@@ -254,7 +254,7 @@ final class NotificationControllerTest extends PublicTestCase
 
             // Assert
             $response->assertRedirect(route('notifications.index'));
-            self::assertSame(0, $this->notificationService->getUnreadCount($user->fresh()));
+            self::assertSame(0, $this->notificationService->getUnreadCount(self::freshModel($user)));
         } finally {
             $this->forgetFeature($user);
             $this->cleanUp($user);
@@ -317,7 +317,7 @@ final class NotificationControllerTest extends PublicTestCase
             // Assert
             $response->assertOk();
             $response->assertDontSee('Already expired');
-            self::assertSame(0, $this->notificationService->getUnreadCount($user->fresh()));
+            self::assertSame(0, $this->notificationService->getUnreadCount(self::freshModel($user)));
             // And it cannot be marked read either, since there is nothing of it to see
             $this->post(route('notifications.read', ['notificationMessage' => $notificationMessage->id]))
                 ->assertNotFound();
@@ -542,7 +542,7 @@ final class NotificationControllerTest extends PublicTestCase
     private function createUser(bool $featureActive = false): User
     {
         $user = User::factory()->create();
-        $user->addRole(Role::firstWhere('name', Role::ROLE_USER));
+        $user->addRole(Role::query()->where('name', Role::ROLE_USER)->firstOrFail());
 
         if ($featureActive) {
             Feature::for($user)->activate(Notifications::class);

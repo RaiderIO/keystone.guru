@@ -77,7 +77,7 @@ class HtmlSanitizer
 
         $wrapper = $dom->getElementsByTagName('div')->item(0);
         if ($wrapper instanceof DOMElement) {
-            $this->sanitizeNode($wrapper, $allowedTags, $allowedDomains);
+            $this->sanitizeNode($dom, $wrapper, $allowedTags, $allowedDomains);
 
             // Extract the content from the wrapper
             $output = '';
@@ -92,11 +92,12 @@ class HtmlSanitizer
     }
 
     /**
+     * @param DOMDocument        $dom
      * @param DOMNode            $element
      * @param array<int, string> $allowedTags
      * @param array<int, string> $allowedDomains
      */
-    private function sanitizeNode(DOMNode $element, array $allowedTags, array $allowedDomains): void
+    private function sanitizeNode(DOMDocument $dom, DOMNode $element, array $allowedTags, array $allowedDomains): void
     {
         $childNodes = iterator_to_array($element->childNodes);
         /** @var DOMNode $child */
@@ -106,7 +107,7 @@ class HtmlSanitizer
 
                 if (!in_array($tagName, $allowedTags)) {
                     // Replace element with its text content
-                    $textNode = $element->ownerDocument->createTextNode($child->textContent);
+                    $textNode = $dom->createTextNode($child->textContent);
                     $element->replaceChild($textNode, $child);
                 } else {
                     // Allowed tag, now check attributes
@@ -114,7 +115,7 @@ class HtmlSanitizer
                         $href = $child->getAttribute('href');
                         if (!empty($href) && !$this->isHrefAllowed($href, $allowedDomains)) {
                             // Disallowed link target, replace with text
-                            $textNode = $element->ownerDocument->createTextNode($child->textContent);
+                            $textNode = $dom->createTextNode($child->textContent);
                             $element->replaceChild($textNode, $child);
                             continue;
                         }
@@ -129,7 +130,7 @@ class HtmlSanitizer
                     }
 
                     // Recursively sanitize children
-                    $this->sanitizeNode($child, $allowedTags, $allowedDomains);
+                    $this->sanitizeNode($dom, $child, $allowedTags, $allowedDomains);
                 }
             }
         }

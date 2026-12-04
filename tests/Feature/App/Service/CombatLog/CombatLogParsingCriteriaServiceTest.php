@@ -690,9 +690,13 @@ final class CombatLogParsingCriteriaServiceTest extends PublicTestCase
             ->keyBy(fn(CombatLogParsingCriterion $criterion): string => $criterion->getBandName());
 
         $this->assertCount(2, $rows);
+        $this->assertNotNull($rows->get('17+'));
         $this->assertEquals(2, $rows->get('17+')->count);
+        $this->assertNotNull($rows->get('17+'));
         $this->assertEquals(0, $rows->get('17+')->threshold);
+        $this->assertNotNull($rows->get('17-18'));
         $this->assertEquals(1, $rows->get('17-18')->count);
+        $this->assertNotNull($rows->get('17-18'));
         $this->assertEquals(
             (int)config('keystoneguru.raider_io.combat_log_polling.bands.default_threshold'),
             $rows->get('17-18')->threshold,

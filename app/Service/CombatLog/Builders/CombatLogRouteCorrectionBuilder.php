@@ -109,7 +109,7 @@ class CombatLogRouteCorrectionBuilder extends CombatLogRouteDungeonRouteBuilder
             // Keep track of when we switch to the shadow realm in Darkflame Cleft for additional corrections
             $darkflameCleftShadowRealmSwitchTime = null;
 
-            foreach ($this->combatLogRoute->npcs as $npc) {
+            foreach ($this->combatLogRoute->getNpcs() as $npc) {
                 $resolvedEnemy = $npc->getResolvedEnemy();
 
                 if ($resolvedEnemy === null) {
@@ -128,7 +128,7 @@ class CombatLogRouteCorrectionBuilder extends CombatLogRouteDungeonRouteBuilder
 
                 // Catch the time at which we should switch floors to the Shadow Realm, so we can perform proper
                 // corrections for spells and deaths that happen in the Shadow Realm
-                if ($npc->coord->uiMapId === Floor::DARKFLAME_CLEFT_SHADOW_REALM_UI_MAP_ID) {
+                if ($npc->getCoord()->getUiMapId() === Floor::DARKFLAME_CLEFT_SHADOW_REALM_UI_MAP_ID) {
                     if ($darkflameCleftShadowRealmSwitchTime === null ||
                         $darkflameCleftShadowRealmSwitchTime->isAfter($npc->getEngagedAt())) {
                         $darkflameCleftShadowRealmSwitchTime = $npc->getEngagedAt();
@@ -137,10 +137,10 @@ class CombatLogRouteCorrectionBuilder extends CombatLogRouteDungeonRouteBuilder
 
                 $gridLocation = $this->coordinatesService->calculateGridLocationForIngameLocation(
                     new IngameXY(
-                        $npc->coord->x,
-                        $npc->coord->y,
+                        $npc->getCoord()->getX(),
+                        $npc->getCoord()->getY(),
                         // Fallback on the enemy's floor just in case
-                        $this->floorRepository->findByUiMapId($npc->coord->uiMapId, $this->dungeonRoute->dungeon_id) ?? $resolvedEnemy->floor,
+                        $this->floorRepository->findByUiMapId($npc->getCoord()->getUiMapId(), $this->dungeonRoute->dungeon_id) ?? $resolvedEnemy->floor,
                     ),
                     config('keystoneguru.heatmap.service.data.player.size_x'),
                     config('keystoneguru.heatmap.service.data.player.size_y'),
@@ -158,9 +158,9 @@ class CombatLogRouteCorrectionBuilder extends CombatLogRouteDungeonRouteBuilder
                         $npc->engagedAt,
                         $npc->diedAt,
                         new CombatLogRouteCoordRequestDto(
-                            $npc->coord->x,
-                            $npc->coord->y,
-                            $npc->coord->uiMapId,
+                            $npc->getCoord()->getX(),
+                            $npc->getCoord()->getY(),
+                            $npc->getCoord()->getUiMapId(),
                         ),
                         new CombatLogRouteCoordRequestDto(
                             $ingameXY->getX(2),
@@ -170,7 +170,7 @@ class CombatLogRouteCorrectionBuilder extends CombatLogRouteDungeonRouteBuilder
                         new CombatLogRouteCoordRequestDto(
                             $gridLocation->getX(2),
                             $gridLocation->getY(2),
-                            $npc->coord->uiMapId,
+                            $npc->getCoord()->getUiMapId(),
                         ),
                         new CombatLogRouteCoordRequestDto(
                             $gridLocationEnemy->getX(2),
@@ -181,25 +181,25 @@ class CombatLogRouteCorrectionBuilder extends CombatLogRouteDungeonRouteBuilder
                 );
             }
 
-            foreach ($this->combatLogRoute->spells as $spell) {
-                $floor = $this->floorRepository->findByUiMapId($spell->coord->uiMapId, $this->dungeonRoute->dungeon_id);
+            foreach ($this->combatLogRoute->getSpells() as $spell) {
+                $floor = $this->floorRepository->findByUiMapId($spell->getCoord()->getUiMapId(), $this->dungeonRoute->dungeon_id);
                 if ($floor === null) {
-                    if (!Floor::isUiMapIdOpenWorld($spell->coord->uiMapId)) {
-                        $this->log->getCombatLogRouteSpellFloorNotFound($spell->coord->uiMapId);
+                    if (!Floor::isUiMapIdOpenWorld($spell->getCoord()->getUiMapId())) {
+                        $this->log->getCombatLogRouteSpellFloorNotFound($spell->getCoord()->getUiMapId());
                     }
                     continue;
                 }
 
                 if ($darkflameCleftShadowRealmSwitchTime !== null &&
                     $spell->getCastAt()->isAfter($darkflameCleftShadowRealmSwitchTime)) {
-                    $floor                 = $this->floorRepository->findByUiMapId(Floor::DARKFLAME_CLEFT_SHADOW_REALM_UI_MAP_ID, $this->dungeonRoute->dungeon_id);
-                    $spell->coord->uiMapId = Floor::DARKFLAME_CLEFT_SHADOW_REALM_UI_MAP_ID;
+                    $floor                      = $this->floorRepository->findByUiMapId(Floor::DARKFLAME_CLEFT_SHADOW_REALM_UI_MAP_ID, $this->dungeonRoute->dungeon_id);
+                    $spell->getCoord()->uiMapId = Floor::DARKFLAME_CLEFT_SHADOW_REALM_UI_MAP_ID;
                 }
 
                 $gridLocation = $this->coordinatesService->calculateGridLocationForIngameLocation(
                     new IngameXY(
-                        $spell->coord->x,
-                        $spell->coord->y,
+                        $spell->getCoord()->getX(),
+                        $spell->getCoord()->getY(),
                         $floor,
                     ),
                     config('keystoneguru.heatmap.service.data.player.size_x'),
@@ -215,31 +215,31 @@ class CombatLogRouteCorrectionBuilder extends CombatLogRouteDungeonRouteBuilder
                         new CombatLogRouteCoordRequestDto(
                             $gridLocation->getX(2),
                             $gridLocation->getY(2),
-                            $spell->coord->uiMapId,
+                            $spell->getCoord()->getUiMapId(),
                         ),
                     ),
                 );
             }
 
-            foreach ($this->combatLogRoute->playerDeaths ?? [] as $playerDeath) {
-                $floor = $this->floorRepository->findByUiMapId($playerDeath->coord->uiMapId, $this->dungeonRoute->dungeon_id);
+            foreach ($this->combatLogRoute->getPlayerDeaths() as $playerDeath) {
+                $floor = $this->floorRepository->findByUiMapId($playerDeath->getCoord()->getUiMapId(), $this->dungeonRoute->dungeon_id);
                 if ($floor === null) {
-                    if (!Floor::isUiMapIdOpenWorld($playerDeath->coord->uiMapId)) {
-                        $this->log->getCombatLogRoutePlayerDeathFloorNotFound($playerDeath->coord->uiMapId);
+                    if (!Floor::isUiMapIdOpenWorld($playerDeath->getCoord()->getUiMapId())) {
+                        $this->log->getCombatLogRoutePlayerDeathFloorNotFound($playerDeath->getCoord()->getUiMapId());
                     }
                     continue;
                 }
 
                 if ($darkflameCleftShadowRealmSwitchTime !== null &&
                     $playerDeath->getDiedAt()->isAfter($darkflameCleftShadowRealmSwitchTime)) {
-                    $floor                       = $this->floorRepository->findByUiMapId(Floor::DARKFLAME_CLEFT_SHADOW_REALM_UI_MAP_ID, $this->dungeonRoute->dungeon_id);
-                    $playerDeath->coord->uiMapId = Floor::DARKFLAME_CLEFT_SHADOW_REALM_UI_MAP_ID;
+                    $floor                            = $this->floorRepository->findByUiMapId(Floor::DARKFLAME_CLEFT_SHADOW_REALM_UI_MAP_ID, $this->dungeonRoute->dungeon_id);
+                    $playerDeath->getCoord()->uiMapId = Floor::DARKFLAME_CLEFT_SHADOW_REALM_UI_MAP_ID;
                 }
 
                 $gridLocation = $this->coordinatesService->calculateGridLocationForIngameLocation(
                     new IngameXY(
-                        $playerDeath->coord->x,
-                        $playerDeath->coord->y,
+                        $playerDeath->getCoord()->getX(),
+                        $playerDeath->getCoord()->getY(),
                         $floor,
                     ),
                     config('keystoneguru.heatmap.service.data.player.size_x'),
@@ -257,7 +257,7 @@ class CombatLogRouteCorrectionBuilder extends CombatLogRouteDungeonRouteBuilder
                         new CombatLogRouteCoordRequestDto(
                             $gridLocation->getX(2),
                             $gridLocation->getY(2),
-                            $playerDeath->coord->uiMapId,
+                            $playerDeath->getCoord()->getUiMapId(),
                         ),
                     ),
                 );
@@ -266,31 +266,31 @@ class CombatLogRouteCorrectionBuilder extends CombatLogRouteDungeonRouteBuilder
             $result = new CombatLogRouteCorrectionRequestDto(
                 // For now no changes in these, but making copies regardless
                 new CombatLogRouteMetadataRequestDto(
-                    $this->combatLogRoute->metadata->runId,
-                    $this->combatLogRoute->metadata->keystoneRunId,
-                    $this->combatLogRoute->metadata->loggedRunId,
-                    $this->combatLogRoute->metadata->period,
-                    $this->combatLogRoute->metadata->season,
-                    $this->combatLogRoute->metadata->regionId,
-                    $this->combatLogRoute->metadata->realmType,
-                    $this->combatLogRoute->metadata->wowInstanceId,
+                    $this->combatLogRoute->getMetadata()->runId,
+                    $this->combatLogRoute->getMetadata()->keystoneRunId,
+                    $this->combatLogRoute->getMetadata()->loggedRunId,
+                    $this->combatLogRoute->getMetadata()->period,
+                    $this->combatLogRoute->getMetadata()->season,
+                    $this->combatLogRoute->getMetadata()->regionId,
+                    $this->combatLogRoute->getMetadata()->realmType,
+                    $this->combatLogRoute->getMetadata()->wowInstanceId,
                 ),
                 new CombatLogRouteSettingsRequestDto(
-                    $this->combatLogRoute->settings->temporary,
-                    $this->combatLogRoute->settings->debugIcons,
-                    $this->combatLogRoute->settings->mappingVersion,
+                    $this->combatLogRoute->getSettings()->temporary,
+                    $this->combatLogRoute->getSettings()->debugIcons,
+                    $this->combatLogRoute->getSettings()->mappingVersion,
                 ),
                 new CombatLogRouteChallengeModeRequestDto(
-                    $this->combatLogRoute->challengeMode->start,
-                    $this->combatLogRoute->challengeMode->end,
-                    $this->combatLogRoute->challengeMode->success,
-                    $this->combatLogRoute->challengeMode->durationMs,
-                    $this->combatLogRoute->challengeMode->parTimeMs,
-                    $this->combatLogRoute->challengeMode->timerFraction,
-                    $this->combatLogRoute->challengeMode->challengeModeId,
-                    $this->combatLogRoute->challengeMode->level,
-                    $this->combatLogRoute->challengeMode->numDeaths,
-                    $this->combatLogRoute->challengeMode->affixes,
+                    $this->combatLogRoute->getChallengeMode()->start,
+                    $this->combatLogRoute->getChallengeMode()->end,
+                    $this->combatLogRoute->getChallengeMode()->success,
+                    $this->combatLogRoute->getChallengeMode()->durationMs,
+                    $this->combatLogRoute->getChallengeMode()->parTimeMs,
+                    $this->combatLogRoute->getChallengeMode()->timerFraction,
+                    $this->combatLogRoute->getChallengeMode()->challengeModeId,
+                    $this->combatLogRoute->getChallengeMode()->level,
+                    $this->combatLogRoute->getChallengeMode()->numDeaths,
+                    $this->combatLogRoute->getChallengeMode()->affixes,
                 ),
                 new CombatLogRouteRosterRequestDto(
                     $this->combatLogRoute->roster?->numMembers,

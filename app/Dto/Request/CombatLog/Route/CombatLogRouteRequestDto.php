@@ -18,6 +18,7 @@ use Illuminate\Contracts\Support\Arrayable;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Override;
+use UnexpectedValueException;
 
 /**
  * @OA\Schema(schema="CombatLogRouteRequest")
@@ -68,14 +69,15 @@ class CombatLogRouteRequestDto extends RequestDto implements Arrayable
         // Combat-log-derived route creation (the Auto Route Creator) only ever runs on retail - the
         // combat log payload carries no game version of its own, and `version` is only unique per
         // game_version_id (see #3720/#3754), so retail is used explicitly rather than left ambiguous.
-        $retailGameVersion = GameVersion::firstWhere('key', GameVersion::GAME_VERSION_RETAIL);
+        $retailGameVersion = GameVersion::where('key', GameVersion::GAME_VERSION_RETAIL)->first()
+            ?? throw new UnexpectedValueException('The retail game version does not exist');
 
         try {
-            $dungeon = $dungeonRepository->getByMappingVersion($this->challengeMode->challengeModeId, $retailGameVersion, $this->settings->mappingVersion) ??
-                $dungeonRepository->getByChallengeModeIdOrFail($this->challengeMode->challengeModeId);
+            $dungeon = $dungeonRepository->getByMappingVersion($this->getChallengeMode()->getChallengeModeId(), $retailGameVersion, $this->getSettings()->mappingVersion) ??
+                $dungeonRepository->getByChallengeModeIdOrFail($this->getChallengeMode()->getChallengeModeId());
         } catch (Exception) {
             throw new DungeonNotSupportedException(
-                sprintf('Dungeon with challengeModeId %d not found', $this->challengeMode->challengeModeId),
+                sprintf('Dungeon with challengeModeId %d not found', $this->getChallengeMode()->challengeModeId),
             );
         }
 
@@ -84,16 +86,16 @@ class CombatLogRouteRequestDto extends RequestDto implements Arrayable
         $dungeon->loadMissing('floors');
 
         // In case there was a mapping version override, we need to find the correct mapping version
-        if ($this->settings->mappingVersion !== null) {
+        if ($this->getSettings()->mappingVersion !== null) {
             $mappingVersion = $dungeonRepository->getMappingVersionByVersion(
                 $dungeon,
                 $retailGameVersion,
-                $this->settings->mappingVersion,
+                $this->getSettings()->mappingVersion,
             );
         }
 
         // Fallback if not set or not found
-        $mappingVersion ??= $dungeon->getCurrentMappingVersionOrDefault($retailGameVersion);
+        $mappingVersion ??= $dungeon->getCurrentMappingVersionOrFail($retailGameVersion);
 
         $currentSeasonForDungeon = $seasonService->getActiveSeasonForDungeon($dungeon);
 
@@ -112,9 +114,9 @@ class CombatLogRouteRequestDto extends RequestDto implements Arrayable
             'faction_id'         => Faction::ALL[Faction::FACTION_UNSPECIFIED],
             'published_state_id' => PublishedState::ALL[PublishedState::WORLD_WITH_LINK],
             'title'              => __($dungeon->name),
-            'level_min'          => $this->challengeMode->level,
-            'level_max'          => $this->challengeMode->level,
-            'expires_at'         => $this->settings->temporary ? Carbon::now()->addHours(
+            'level_min'          => $this->getChallengeMode()->level,
+            'level_max'          => $this->getChallengeMode()->level,
+            'expires_at'         => $this->getSettings()->temporary ? Carbon::now()->addHours(
                 config('keystoneguru.sandbox_dungeon_route_expires_hours'),
             )->toDateTimeString() : null,
         ]);
@@ -126,10 +128,10 @@ class CombatLogRouteRequestDto extends RequestDto implements Arrayable
 
         // Determine the affix group by timestamp — avoids failure when a dungeon only has a partial
         // set of affixes active (e.g. a single Fortified for non-max-level dungeons).
-        if ($currentSeasonForDungeon !== null && $this->challengeMode->start !== null) {
+        if ($currentSeasonForDungeon !== null && $this->getChallengeMode()->start !== null) {
             $affixGroup = $seasonAffixGroupService->getAffixGroupAt(
                 $currentSeasonForDungeon,
-                Carbon::parse($this->challengeMode->start),
+                Carbon::parse($this->getChallengeMode()->start),
                 // Region is unknown here; null defaults to US, which is a best-guess approximation.
             );
 
@@ -142,6 +144,45 @@ class CombatLogRouteRequestDto extends RequestDto implements Arrayable
         }
 
         return $dungeonRoute;
+    }
+
+    public function getMetadata(): CombatLogRouteMetadataRequestDto
+    {
+        return $this->requireValue($this->metadata, 'metadata');
+    }
+
+    public function getSettings(): CombatLogRouteSettingsRequestDto
+    {
+        return $this->requireValue($this->settings, 'settings');
+    }
+
+    public function getChallengeMode(): CombatLogRouteChallengeModeRequestDto
+    {
+        return $this->requireValue($this->challengeMode, 'challengeMode');
+    }
+
+    /**
+     * @return Collection<int, CombatLogRouteNpcRequestDto>
+     */
+    public function getNpcs(): Collection
+    {
+        return $this->npcs ?? collect();
+    }
+
+    /**
+     * @return Collection<int, CombatLogRouteSpellRequestDto>
+     */
+    public function getSpells(): Collection
+    {
+        return $this->spells ?? collect();
+    }
+
+    /**
+     * @return Collection<int, CombatLogRoutePlayerDeathRequestDto>
+     */
+    public function getPlayerDeaths(): Collection
+    {
+        return $this->playerDeaths ?? collect();
     }
 
     #[Override]

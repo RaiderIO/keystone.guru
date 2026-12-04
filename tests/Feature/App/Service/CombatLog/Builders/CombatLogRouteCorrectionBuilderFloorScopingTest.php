@@ -60,7 +60,7 @@ final class CombatLogRouteCorrectionBuilderFloorScopingTest extends PublicTestCa
         $result = $builder->getCombatLogRoute();
 
         // Assert
-        $this->assertNotNull($combatLogRoute->npcs->first()?->getResolvedEnemy(), 'Precondition: the npc resolves to an enemy');
+        $this->assertNotNull($combatLogRoute->getNpcs()->first()?->getResolvedEnemy(), 'Precondition: the npc resolves to an enemy');
         $this->assertCount(1, $result->spells);
         $this->assertCount(1, $result->playerDeaths);
         $this->assertSame(

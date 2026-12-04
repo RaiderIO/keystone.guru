@@ -232,11 +232,11 @@ final class AdminToolsThumbnailsControllerTest extends PublicTestCase
         try {
             $routeWithout = DungeonRoute::factory()->create([
                 'dungeon_id'         => $dungeon->id,
-                'mapping_version_id' => $dungeon->getCurrentMappingVersion(null, null)->id,
+                'mapping_version_id' => self::currentMappingVersion($dungeon)->id,
             ]);
             $routeWith = DungeonRoute::factory()->create([
                 'dungeon_id'         => $dungeon->id,
-                'mapping_version_id' => $dungeon->getCurrentMappingVersion(null, null)->id,
+                'mapping_version_id' => self::currentMappingVersion($dungeon)->id,
             ]);
             $thumbnail = DungeonRouteThumbnail::create([
                 'dungeon_route_id' => $routeWith->id,
@@ -281,7 +281,7 @@ final class AdminToolsThumbnailsControllerTest extends PublicTestCase
         $dungeonRoute = $this->createRouteWithNewerThumbnailTimestamp();
 
         $thumbnails = $dungeonRoute->dungeon
-            ->floorsForMapFacade($dungeonRoute->mappingVersion, true)->active()->get()
+            ->floorsForMapFacade($dungeonRoute->getMappingVersionOrFail(), true)->active()->get()
             ->map(function (Floor $floor) use ($dungeonRoute, $fresh): DungeonRouteThumbnail {
                 $thumbnail = DungeonRouteThumbnail::create([
                     'dungeon_route_id' => $dungeonRoute->id,
@@ -323,7 +323,7 @@ final class AdminToolsThumbnailsControllerTest extends PublicTestCase
 
         return DungeonRoute::factory()->create([
             'dungeon_id'           => $dungeon->id,
-            'mapping_version_id'   => $dungeon->getCurrentMappingVersion(null, null)->id,
+            'mapping_version_id'   => self::currentMappingVersion($dungeon)->id,
             'thumbnail_updated_at' => Carbon::now()->addDay(),
         ]);
     }

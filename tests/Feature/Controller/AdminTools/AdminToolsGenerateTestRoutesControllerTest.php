@@ -149,7 +149,7 @@ final class AdminToolsGenerateTestRoutesControllerTest extends PublicTestCase
         // Assert
         $response->assertUnprocessable();
         $response->assertExactJson([
-            'message' => sprintf('Dungeon %s has no enemies on mapping version %d', $dungeon->key, $dungeon->getCurrentMappingVersion(null, null)->id),
+            'message' => sprintf('Dungeon %s has no enemies on mapping version %d', $dungeon->key, self::currentMappingVersion($dungeon)->id),
         ]);
         $this->assertSame($before, DungeonRoute::query()->count());
     }
@@ -222,7 +222,7 @@ final class AdminToolsGenerateTestRoutesControllerTest extends PublicTestCase
 
         try {
             $user = User::factory()->create();
-            $user->addRole(Role::firstWhere('name', Role::ROLE_USER));
+            $user->addRole(Role::query()->where('name', Role::ROLE_USER)->firstOrFail());
             $this->be($user);
 
             // Act
@@ -252,8 +252,8 @@ final class AdminToolsGenerateTestRoutesControllerTest extends PublicTestCase
         try {
             $admin      = User::factory()->create();
             $otherAdmin = User::factory()->create();
-            $admin->addRole(Role::firstWhere('name', Role::ROLE_ADMIN));
-            $otherAdmin->addRole(Role::firstWhere('name', Role::ROLE_ADMIN));
+            $admin->addRole(Role::query()->where('name', Role::ROLE_ADMIN)->firstOrFail());
+            $otherAdmin->addRole(Role::query()->where('name', Role::ROLE_ADMIN)->firstOrFail());
             $ownRoutes     = $service->generate($dungeon, $admin, 1, PublishedState::ALL[PublishedState::UNPUBLISHED]);
             $otherRoutes   = $service->generate($dungeon, $otherAdmin, 1, PublishedState::ALL[PublishedState::UNPUBLISHED]);
             $dungeonRoutes = $ownRoutes->concat($otherRoutes);
@@ -265,8 +265,8 @@ final class AdminToolsGenerateTestRoutesControllerTest extends PublicTestCase
             // Assert
             $response->assertOk();
             $response->assertExactJson(['processed' => 1, 'remaining' => 0]);
-            $this->assertFalse(DungeonRoute::query()->whereKey($ownRoutes->first()->id)->exists());
-            $this->assertTrue(DungeonRoute::query()->whereKey($otherRoutes->first()->id)->exists(), 'Another admin\'s generated route must survive');
+            $this->assertFalse(DungeonRoute::query()->whereKey($ownRoutes->firstOrFail()->id)->exists());
+            $this->assertTrue(DungeonRoute::query()->whereKey($otherRoutes->firstOrFail()->id)->exists(), 'Another admin\'s generated route must survive');
         } finally {
             DungeonRoute::query()->whereIn('id', $dungeonRoutes->pluck('id'))->get()->each->delete();
             $admin?->delete();

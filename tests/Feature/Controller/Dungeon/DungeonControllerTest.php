@@ -66,7 +66,7 @@ final class DungeonControllerTest extends PublicTestCase
             $response->assertOk();
             $this->assertEqualsCanonicalizing(
                 $expected,
-                $dungeon->fresh()->getEnabledSpeedrunDifficulties(),
+                self::freshModel($dungeon)->getEnabledSpeedrunDifficulties(),
             );
         } finally {
             $this->restoreDungeon($dungeon, $originalAttributes, $originalDifficulties);
@@ -94,7 +94,7 @@ final class DungeonControllerTest extends PublicTestCase
             // Assert — only the last set remains
             $this->assertEqualsCanonicalizing(
                 [DungeonDifficulty::TWENTY_MAN->value],
-                $dungeon->fresh()->getEnabledSpeedrunDifficulties(),
+                self::freshModel($dungeon)->getEnabledSpeedrunDifficulties(),
             );
         } finally {
             $this->restoreDungeon($dungeon, $originalAttributes, $originalDifficulties);
@@ -139,6 +139,7 @@ final class DungeonControllerTest extends PublicTestCase
             $response->assertOk();
             $response->assertSessionHasNoErrors();
             $fresh = $dungeon->fresh();
+            self::assertNotNull($fresh);
             $this->assertSame(13, $fresh->min_suggested_level);
             $this->assertSame(18, $fresh->max_suggested_level);
         } finally {
@@ -165,6 +166,7 @@ final class DungeonControllerTest extends PublicTestCase
             $response->assertOk();
             $response->assertSessionHasNoErrors();
             $fresh = $dungeon->fresh();
+            self::assertNotNull($fresh);
             $this->assertNull($fresh->min_suggested_level);
             $this->assertSame(60, $fresh->max_suggested_level);
         } finally {
@@ -190,7 +192,7 @@ final class DungeonControllerTest extends PublicTestCase
             // Assert
             $response->assertOk();
             $response->assertSessionHasNoErrors();
-            $this->assertNull($dungeon->fresh()->map_id);
+            $this->assertNull(self::freshModel($dungeon)->map_id);
         } finally {
             $this->restoreDungeon($dungeon, $originalAttributes, $originalDifficulties);
         }
@@ -215,6 +217,7 @@ final class DungeonControllerTest extends PublicTestCase
             // Assert
             $response->assertOk();
             $fresh = $dungeon->fresh();
+            self::assertNotNull($fresh);
             $this->assertNull($fresh->min_suggested_level);
             $this->assertNull($fresh->max_suggested_level);
         } finally {
@@ -240,7 +243,7 @@ final class DungeonControllerTest extends PublicTestCase
             // Assert
             $response->assertSessionHasErrors('max_suggested_level');
             $response->assertSessionDoesntHaveErrors('min_suggested_level');
-            $this->assertSame($originalAttributes['max_suggested_level'], $dungeon->fresh()->max_suggested_level);
+            $this->assertSame($originalAttributes['max_suggested_level'], self::freshModel($dungeon)->max_suggested_level);
         } finally {
             $this->restoreDungeon($dungeon, $originalAttributes, $originalDifficulties);
         }

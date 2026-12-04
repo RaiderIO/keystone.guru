@@ -207,7 +207,7 @@ final class AdminToolsControllerTest extends PublicTestCase
         $toggleService = app()->make(ThumbnailGenerationToggleServiceInterface::class);
 
         try {
-            $user->addRole(Role::firstWhere('name', Role::ROLE_USER));
+            $user->addRole(Role::query()->where('name', Role::ROLE_USER)->firstOrFail());
             $this->be($user);
 
             // Act

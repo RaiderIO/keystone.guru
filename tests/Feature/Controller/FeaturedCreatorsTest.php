@@ -198,7 +198,7 @@ final class FeaturedCreatorsTest extends PublicTestCase
     private function dungeonRouteListUrl(Dungeon $dungeon): string
     {
         return route('dungeonroutes.discoverdungeon', [
-            'gameVersion' => GameVersion::findOrFail($dungeon->getCurrentMappingVersion(null, null)->game_version_id),
+            'gameVersion' => GameVersion::findOrFail(self::currentMappingVersion($dungeon)->game_version_id),
             'dungeon'     => $dungeon,
         ]);
     }

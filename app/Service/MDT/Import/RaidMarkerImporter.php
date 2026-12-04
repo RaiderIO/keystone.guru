@@ -89,7 +89,7 @@ class RaidMarkerImporter
 
                 $mdtEnemy = null;
                 if ($mdtEnemiesByMdtNpcIndex->has($npcIndex)) {
-                    foreach ($mdtEnemiesByMdtNpcIndex->get($npcIndex) as $mdtEnemyCandidate) {
+                    foreach ($mdtEnemiesByMdtNpcIndex->get($npcIndex) ?? [] as $mdtEnemyCandidate) {
                         /** @var Enemy $mdtEnemyCandidate */
                         if ($mdtEnemyCandidate->mdt_id === $cloneIndex) {
                             $mdtEnemy = $mdtEnemyCandidate;
@@ -110,8 +110,8 @@ class RaidMarkerImporter
                 }
 
                 $enemy = null;
-                if ($enemiesByNpcId->has($mdtEnemy->npc_id)) {
-                    foreach ($enemiesByNpcId->get($mdtEnemy->npc_id) as $enemyCandidate) {
+                if ($mdtEnemy->npc_id !== null && $enemiesByNpcId->has($mdtEnemy->npc_id)) {
+                    foreach ($enemiesByNpcId->get($mdtEnemy->npc_id) ?? [] as $enemyCandidate) {
                         /** @var Enemy $enemyCandidate */
                         if ($enemyCandidate->mdt_id === $mdtEnemy->mdt_id) {
                             $enemy = $enemyCandidate;
@@ -127,7 +127,7 @@ class RaidMarkerImporter
                         sprintf(
                             __('services.mdt.io.import_string.unable_to_find_kg_equivalent_for_mdt_enemy'),
                             $mdtEnemy->mdt_id,
-                            __($mdtEnemy->npc->name),
+                            __($mdtEnemy->npc->name ?? ''),
                             $mdtEnemy->npc_id,
                         ),
                         ['details' => __('services.mdt.io.import_string.unable_to_find_kg_equivalent_for_mdt_enemy_details')],

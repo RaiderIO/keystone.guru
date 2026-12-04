@@ -141,6 +141,7 @@ final class KillZonePathServiceTransportTest extends PublicTestCase
 
             // Assert
             $this->assertSame([false, false, true, false], $this->getArrivedByTransport($result[$killZone->id]));
+            $this->assertNotNull($result[$killZone->id][2]->latLng->getFloor());
             $this->assertSame($otherFloor->id, $result[$killZone->id][2]->latLng->getFloor()->id);
         } finally {
             $dungeonRoute->delete();

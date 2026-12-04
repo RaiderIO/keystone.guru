@@ -127,7 +127,7 @@ final class DungeonExploreControllerTest extends PublicTestCase
             // Assert
             $response->assertOk();
             $response->assertSee(
-                sprintf('data-id="%d"', Dungeon::firstWhere('key', DungeonKey::ARA_KARA_CITY_OF_ECHOES->value)->id),
+                sprintf('data-id="%d"', Dungeon::query()->where('key', DungeonKey::ARA_KARA_CITY_OF_ECHOES->value)->firstOrFail()->id),
                 false,
             );
             $response->assertDontSee(sprintf('data-id="%d"', $inactiveDungeon->id), false);
@@ -167,6 +167,7 @@ final class DungeonExploreControllerTest extends PublicTestCase
     private function createUpcomingSeason(): Season
     {
         $expansion = Expansion::firstWhere('key', Expansion::EXPANSION_MIDNIGHT);
+        self::assertNotNull($expansion);
 
         $season = Season::create([
             'expansion_id'            => $expansion->id,
@@ -184,7 +185,7 @@ final class DungeonExploreControllerTest extends PublicTestCase
 
         SeasonDungeon::create([
             'season_id'  => $season->id,
-            'dungeon_id' => Dungeon::firstWhere('key', DungeonKey::ARA_KARA_CITY_OF_ECHOES->value)->id,
+            'dungeon_id' => Dungeon::query()->where('key', DungeonKey::ARA_KARA_CITY_OF_ECHOES->value)->firstOrFail()->id,
         ]);
 
         return $season;

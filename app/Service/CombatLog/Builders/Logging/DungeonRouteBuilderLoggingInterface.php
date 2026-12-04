@@ -44,7 +44,7 @@ interface DungeonRouteBuilderLoggingInterface
     public function findUnkilledEnemyForNpcAtIngameLocationEnemyFoundInPreferredGroup(
         int   $id,
         float $distanceBetweenEnemies,
-        int   $group,
+        ?int  $group,
     ): void;
 
     public function findUnkilledEnemyForNpcAtIngameLocationEnemyFoundInPreferredFloor(
@@ -65,10 +65,10 @@ interface DungeonRouteBuilderLoggingInterface
     ): void;
 
     public function applyBossKillFloorCutoffMinimumFloorIndexRaised(
-        int $enemyId,
-        int $npcId,
-        int $floorId,
-        int $minimumFloorIndex,
+        int  $enemyId,
+        ?int $npcId,
+        int  $floorId,
+        int  $minimumFloorIndex,
     ): void;
 
     /**
@@ -121,7 +121,7 @@ interface DungeonRouteBuilderLoggingInterface
 
     public function findClosestEnemyInPreferredGroupsEnd(): void;
 
-    public function findClosestEnemyInPreferredFloorStart(int $floorId): void;
+    public function findClosestEnemyInPreferredFloorStart(?int $floorId): void;
 
     public function findClosestEnemyInPreferredFloorEnd(): void;
 

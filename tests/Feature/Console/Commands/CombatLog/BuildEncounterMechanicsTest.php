@@ -78,10 +78,10 @@ final class BuildEncounterMechanicsTest extends PublicTestCase
         // Assert
         $rows = NpcEncounterMechanic::query()->whereIn('dungeon_id', [$dungeon->id, $otherDungeon->id])->get();
         $this->assertCount(1, $rows);
-        $this->assertSame($dungeon->id, $rows->first()->dungeon_id);
-        $this->assertSame(self::ENCOUNTER_ID, $rows->first()->encounter_id);
-        $this->assertSame(NpcEncounterMechanicType::Boss, $rows->first()->type);
-        $this->assertSame($boss->id, $rows->first()->npc_id);
+        $this->assertSame($dungeon->id, $rows->firstOrFail()->dungeon_id);
+        $this->assertSame(self::ENCOUNTER_ID, $rows->firstOrFail()->encounter_id);
+        $this->assertSame(NpcEncounterMechanicType::Boss, $rows->firstOrFail()->type);
+        $this->assertSame($boss->id, $rows->firstOrFail()->npc_id);
     }
 
     #[Test]

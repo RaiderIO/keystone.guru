@@ -22,7 +22,7 @@ final class AjaxDungeonStartControllerTest extends AjaxPublicTestCase
     {
         // Arrange
         $mappingVersion = $this->getNonFacadeMappingVersion();
-        $floorId        = $mappingVersion->dungeon->floors->first()->id;
+        $floorId        = $mappingVersion->dungeon->floors->firstOrFail()->id;
         $dungeonStartId = null;
 
         try {
@@ -65,7 +65,7 @@ final class AjaxDungeonStartControllerTest extends AjaxPublicTestCase
             $response = $this->postJson(route('ajax.admin.dungeonstart.create', ['mappingVersion' => $mappingVersion]), [
                 'id'                 => -1,
                 'mapping_version_id' => $mappingVersion->id,
-                'floor_id'           => $mappingVersion->dungeon->floors->first()->id,
+                'floor_id'           => $mappingVersion->dungeon->floors->firstOrFail()->id,
                 'lat'                => -100.5,
                 'lng'                => 150.5,
             ]);
@@ -87,7 +87,7 @@ final class AjaxDungeonStartControllerTest extends AjaxPublicTestCase
     {
         // Arrange
         $mappingVersion = $this->getNonFacadeMappingVersion();
-        $floorId        = $mappingVersion->dungeon->floors->first()->id;
+        $floorId        = $mappingVersion->dungeon->floors->firstOrFail()->id;
         $dungeonStart   = DungeonStart::factory()->create([
             'mapping_version_id' => $mappingVersion->id,
             'floor_id'           => $floorId,
@@ -140,7 +140,7 @@ final class AjaxDungeonStartControllerTest extends AjaxPublicTestCase
     {
         // Arrange
         $mappingVersion = $this->getNonFacadeMappingVersion();
-        $floorId        = $mappingVersion->dungeon->floors->first()->id;
+        $floorId        = $mappingVersion->dungeon->floors->firstOrFail()->id;
         /** @var Dungeon $targetDungeon */
         $targetDungeon  = Dungeon::query()->whereKeyNot($mappingVersion->dungeon_id)->firstOrFail();
         $dungeonStartId = null;
@@ -171,7 +171,7 @@ final class AjaxDungeonStartControllerTest extends AjaxPublicTestCase
     {
         // Arrange
         $mappingVersion = $this->getNonFacadeMappingVersion();
-        $floorId        = $mappingVersion->dungeon->floors->first()->id;
+        $floorId        = $mappingVersion->dungeon->floors->firstOrFail()->id;
         /** @var Dungeon $targetDungeon */
         $targetDungeon = Dungeon::query()->whereKeyNot($mappingVersion->dungeon_id)->firstOrFail();
         $dungeonStart  = DungeonStart::factory()->create([
@@ -208,7 +208,7 @@ final class AjaxDungeonStartControllerTest extends AjaxPublicTestCase
         // Act
         $response = $this->postJson(route('ajax.admin.dungeonstart.create', ['mappingVersion' => $mappingVersion]), [
             'mapping_version_id' => $mappingVersion->id,
-            'floor_id'           => $mappingVersion->dungeon->floors->first()->id,
+            'floor_id'           => $mappingVersion->dungeon->floors->firstOrFail()->id,
             'target_dungeon_id'  => (int)Dungeon::query()->max('id') + 1,
             'lat'                => -100.5,
             'lng'                => 150.5,
@@ -234,7 +234,7 @@ final class AjaxDungeonStartControllerTest extends AjaxPublicTestCase
             // Act
             $response = $this->post(route('ajax.admin.dungeonstart.create', ['mappingVersion' => $mappingVersion]), [
                 'mapping_version_id' => $mappingVersion->id,
-                'floor_id'           => $mappingVersion->dungeon->floors->first()->id,
+                'floor_id'           => $mappingVersion->dungeon->floors->firstOrFail()->id,
                 'target_dungeon_id'  => $targetDungeon->id,
                 'lat'                => -100.5,
                 'lng'                => 150.5,
@@ -276,7 +276,7 @@ final class AjaxDungeonStartControllerTest extends AjaxPublicTestCase
             // Act
             $response = $this->post(route('ajax.admin.dungeonstart.create', ['mappingVersion' => $mappingVersion]), [
                 'mapping_version_id' => $mappingVersion->id,
-                'floor_id'           => $mappingVersion->dungeon->floors->first()->id,
+                'floor_id'           => $mappingVersion->dungeon->floors->firstOrFail()->id,
                 'target_dungeon_id'  => $targetRaid->id,
                 'lat'                => -100.5,
                 'lng'                => 150.5,
@@ -316,7 +316,7 @@ final class AjaxDungeonStartControllerTest extends AjaxPublicTestCase
             // Act
             $response = $this->post(route('ajax.admin.dungeonstart.create', ['mappingVersion' => $mappingVersion]), [
                 'mapping_version_id' => $mappingVersion->id,
-                'floor_id'           => $mappingVersion->dungeon->floors->first()->id,
+                'floor_id'           => $mappingVersion->dungeon->floors->firstOrFail()->id,
                 'target_dungeon_id'  => $targetDungeon->id,
                 'lat'                => -100.5,
                 'lng'                => 150.5,
@@ -348,7 +348,7 @@ final class AjaxDungeonStartControllerTest extends AjaxPublicTestCase
             // Act
             $response = $this->post(route('ajax.admin.dungeonstart.create', ['mappingVersion' => $mappingVersion]), [
                 'mapping_version_id' => $mappingVersion->id,
-                'floor_id'           => $mappingVersion->dungeon->floors->first()->id,
+                'floor_id'           => $mappingVersion->dungeon->floors->firstOrFail()->id,
                 'target_dungeon_id'  => $targetDungeon->id,
                 'lat'                => -100.5,
                 'lng'                => 150.5,
@@ -384,7 +384,7 @@ final class AjaxDungeonStartControllerTest extends AjaxPublicTestCase
         $mappingVersion = $this->getNonFacadeMappingVersion();
         $dungeonStart   = DungeonStart::factory()->create([
             'mapping_version_id' => $mappingVersion->id,
-            'floor_id'           => $mappingVersion->dungeon->floors->first()->id,
+            'floor_id'           => $mappingVersion->dungeon->floors->firstOrFail()->id,
         ]);
 
         try {
@@ -409,7 +409,7 @@ final class AjaxDungeonStartControllerTest extends AjaxPublicTestCase
             ->orderByDesc('id')
             ->first();
 
-        if ($mappingVersion === null || !$mappingVersion->dungeon instanceof Dungeon) {
+        if ($mappingVersion === null) {
             $this->fail('No non-facade mapping version of an active dungeon found for testing.');
         }
 

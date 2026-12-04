@@ -39,8 +39,9 @@ final class CreateMissingFloorsTest extends TestCase
             $floors = Floor::query()->where('dungeon_id', $dungeon->id)->orderBy('index')->get();
             $this->assertCount(24, $floors);
             $this->assertSame(['dungeons.classic.kalimdor.floors.kalimdor'], $floors->where('facade', true)->pluck('name')->all());
+            self::assertNotNull($floors->last());
             $this->assertSame(0, $floors->last()->ui_map_id);
-            $this->assertTrue((bool)$floors->first()->default);
+            $this->assertTrue((bool)$floors->firstOrFail()->default);
         } finally {
             Floor::query()->where('dungeon_id', $dungeon->id)->delete();
             Dungeon::query()->whereKey($dungeon->id)->delete();
@@ -62,9 +63,9 @@ final class CreateMissingFloorsTest extends TestCase
             // Assert
             $floors = Floor::query()->where('dungeon_id', $dungeon->id)->get();
             $this->assertCount(1, $floors);
-            $this->assertSame('dungeons.classic.ragefire_chasm.floors.ragefire_chasm', $floors->first()->name);
-            $this->assertFalse((bool)$floors->first()->facade);
-            $this->assertTrue((bool)$floors->first()->default);
+            $this->assertSame('dungeons.classic.ragefire_chasm.floors.ragefire_chasm', $floors->firstOrFail()->name);
+            $this->assertFalse((bool)$floors->firstOrFail()->facade);
+            $this->assertTrue((bool)$floors->firstOrFail()->default);
         } finally {
             $this->deleteDungeonAndFloors($dungeon);
         }

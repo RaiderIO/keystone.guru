@@ -83,7 +83,7 @@ final class SeasonRepositoryTest extends PublicTestCase
         // Arrange - a dungeon of our own, so the season attached here is unambiguously its only upcoming one
         $dungeon        = $this->createDungeon();
         $upcomingSeason = $this->createSeason([
-            'expansion_id' => Expansion::firstWhere('key', Expansion::EXPANSION_MIDNIGHT)->id,
+            'expansion_id' => Expansion::query()->where('key', Expansion::EXPANSION_MIDNIGHT)->firstOrFail()->id,
             'start'        => now()->addYears(2)->toDateTimeString(),
         ], [$dungeon->id]);
 
@@ -122,7 +122,7 @@ final class SeasonRepositoryTest extends PublicTestCase
     public function getUpcomingSeasonForDungeon_givenTwoUpcomingSeasons_returnsTheNextOne(): void
     {
         // Arrange - the later season is created first, so neither id order nor insertion order picks the right one
-        $midnightExpansionId = Expansion::firstWhere('key', Expansion::EXPANSION_MIDNIGHT)->id;
+        $midnightExpansionId = Expansion::query()->where('key', Expansion::EXPANSION_MIDNIGHT)->firstOrFail()->id;
         $dungeon             = $this->createDungeon();
         $this->createSeason([
             'expansion_id' => $midnightExpansionId,
@@ -164,7 +164,7 @@ final class SeasonRepositoryTest extends PublicTestCase
         $dungeon    = $this->createDungeon();
         $pastSeason = $this->createSeason(['start' => now()->subYear()->toDateTimeString()], [$dungeon->id]);
         $this->createSeason([
-            'expansion_id' => Expansion::firstWhere('key', Expansion::EXPANSION_MIDNIGHT)->id,
+            'expansion_id' => Expansion::query()->where('key', Expansion::EXPANSION_MIDNIGHT)->firstOrFail()->id,
             'start'        => now()->addMonth()->toDateTimeString(),
         ], [$dungeon->id]);
 
@@ -180,7 +180,7 @@ final class SeasonRepositoryTest extends PublicTestCase
     public function getUpcomingSeasonForDungeon_givenAnotherDungeonWithALaterUpcomingSeason_returnsItsOwnSeason(): void
     {
         // Arrange
-        $midnightExpansionId = Expansion::firstWhere('key', Expansion::EXPANSION_MIDNIGHT)->id;
+        $midnightExpansionId = Expansion::query()->where('key', Expansion::EXPANSION_MIDNIGHT)->firstOrFail()->id;
         $dungeon             = $this->createDungeon();
         $otherDungeon        = $this->createDungeon();
         $ownSeason           = $this->createSeason([
@@ -204,7 +204,7 @@ final class SeasonRepositoryTest extends PublicTestCase
     public function getNewestSeasonsForDungeons_givenTwoUpcomingSeasons_returnsTheNextOne(): void
     {
         // Arrange - the later season is created first, so neither id order nor insertion order picks the right one
-        $midnightExpansionId = Expansion::firstWhere('key', Expansion::EXPANSION_MIDNIGHT)->id;
+        $midnightExpansionId = Expansion::query()->where('key', Expansion::EXPANSION_MIDNIGHT)->firstOrFail()->id;
         $dungeon             = $this->createDungeon();
         $this->createSeason(['start' => now()->subYear()->toDateTimeString()], [$dungeon->id]);
         $this->createSeason([
@@ -221,6 +221,7 @@ final class SeasonRepositoryTest extends PublicTestCase
 
         // Assert
         $this->assertSame([$dungeon->id], $result->keys()->all());
+        $this->assertNotNull($result->get($dungeon->id));
         $this->assertSame($nextSeason->id, $result->get($dungeon->id)->id);
     }
 
@@ -237,6 +238,7 @@ final class SeasonRepositoryTest extends PublicTestCase
 
         // Assert
         $this->assertSame([$dungeon->id], $result->keys()->all());
+        $this->assertNotNull($result->get($dungeon->id));
         $this->assertSame($mostRecentSeason->id, $result->get($dungeon->id)->id);
     }
 }

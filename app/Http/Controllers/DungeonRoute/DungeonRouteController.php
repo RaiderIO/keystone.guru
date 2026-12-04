@@ -71,7 +71,7 @@ class DungeonRouteController extends Controller
 
         $this->useBoundDungeon($dungeonroute, $dungeon);
 
-        $defaultFloor = $floorResolutionService->resolveDefaultFloor($dungeonroute->dungeon, $dungeonroute->mappingVersion);
+        $defaultFloor = $floorResolutionService->resolveDefaultFloor($dungeonroute->dungeon, $dungeonroute->getMappingVersionOrFail());
 
         return redirect()->route('dungeonroute.view.floor', [
             'dungeon'      => $dungeonroute->dungeon,
@@ -132,7 +132,7 @@ class DungeonRouteController extends Controller
 
         $dungeonroute->trackPageView(DungeonRoute::PAGE_VIEW_SOURCE_VIEW_ROUTE);
 
-        $resolvedFloor = $floorResolutionService->resolveRequestedFloor($dungeonroute->dungeon, $dungeonroute->mappingVersion, $floorIndex);
+        $resolvedFloor = $floorResolutionService->resolveRequestedFloor($dungeonroute->dungeon, $dungeonroute->getMappingVersionOrFail(), $floorIndex);
 
         if (!$resolvedFloor->isCanonical) {
             return redirect()->route('dungeonroute.view.floor', [
@@ -172,7 +172,7 @@ class DungeonRouteController extends Controller
     ): RedirectResponse {
         Gate::authorize('present', $dungeonroute);
 
-        $defaultFloor = $floorResolutionService->resolveDefaultFloor($dungeonroute->dungeon, $dungeonroute->mappingVersion);
+        $defaultFloor = $floorResolutionService->resolveDefaultFloor($dungeonroute->dungeon, $dungeonroute->getMappingVersionOrFail());
 
         return redirect()->route('dungeonroute.present.floor', [
             'dungeon'      => $dungeonroute->dungeon,
@@ -216,7 +216,7 @@ class DungeonRouteController extends Controller
 
         $dungeonroute->trackPageView(DungeonRoute::PAGE_VIEW_SOURCE_PRESENT_ROUTE);
 
-        $resolvedFloor = $floorResolutionService->resolveRequestedFloor($dungeonroute->dungeon, $dungeonroute->mappingVersion, $floorIndex);
+        $resolvedFloor = $floorResolutionService->resolveRequestedFloor($dungeonroute->dungeon, $dungeonroute->getMappingVersionOrFail(), $floorIndex);
 
         if (!$resolvedFloor->isCanonical) {
             return redirect()->route('dungeonroute.present.floor', [
@@ -419,7 +419,7 @@ class DungeonRouteController extends Controller
     ): RedirectResponse {
         Gate::authorize('edit', $dungeonroute);
 
-        $defaultFloor = $floorResolutionService->resolveDefaultFloor($dungeonroute->dungeon, $dungeonroute->mappingVersion);
+        $defaultFloor = $floorResolutionService->resolveDefaultFloor($dungeonroute->dungeon, $dungeonroute->getMappingVersionOrFail());
 
         // This action only ever redirects on to the floor URL, so flash data aimed at the editor - the status of
         // an upgrade, a warning - would expire here, one request short of the page that renders it
@@ -465,7 +465,7 @@ class DungeonRouteController extends Controller
             ] + $request->validated());
         }
 
-        $resolvedFloor = $floorResolutionService->resolveRequestedFloor($dungeonroute->dungeon, $dungeonroute->mappingVersion, $floorIndex);
+        $resolvedFloor = $floorResolutionService->resolveRequestedFloor($dungeonroute->dungeon, $dungeonroute->getMappingVersionOrFail(), $floorIndex);
 
         if (!$resolvedFloor->isCanonical) {
             return redirect()->route('dungeonroute.edit.floor', [
@@ -527,7 +527,7 @@ class DungeonRouteController extends Controller
         $mapFacadeStyle = $request->get('mapFacadeStyle', User::getCurrentUserMapFacadeStyle());
         User::forceMapFacadeStyle($mapFacadeStyle);
 
-        $floor = $floorResolutionService->resolveRequestedFloor($dungeonroute->dungeon, $dungeonroute->mappingVersion, $floorIndex)->floor;
+        $floor = $floorResolutionService->resolveRequestedFloor($dungeonroute->dungeon, $dungeonroute->getMappingVersionOrFail(), $floorIndex)->floor;
 
         $validated = $request->validated();
 

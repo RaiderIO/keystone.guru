@@ -81,7 +81,7 @@ final class ImmunityBypassDataExtractorTest extends PublicTestCase
         $this->extractor = new ImmunityBypassDataExtractor();
         $this->result    = new ExtractedDataResult();
 
-        $dungeon              = Dungeon::first();
+        $dungeon              = Dungeon::firstOrFail();
         $this->currentDungeon = new DataExtractionCurrentDungeon($dungeon);
     }
 
@@ -1087,11 +1087,14 @@ final class ImmunityBypassDataExtractorTest extends PublicTestCase
 
     private function timestamp(int $offsetMs): string
     {
-        return sprintf('%s-4', Carbon::create(2024, 8, 2, 16, 24, 18)->addMilliseconds($offsetMs)->format('n/j/Y H:i:s.v'));
+        return sprintf('%s-4', Carbon::createStrict(2024, 8, 2, 16, 24, 18)->addMilliseconds($offsetMs)->format('n/j/Y H:i:s.v'));
     }
 
     private function parse(string $rawEvent): BaseEvent
     {
-        return new CombatLogEntry($rawEvent)->parseEvent([], CombatLogVersion::RETAIL_11_0_5);
+        $baseEvent = new CombatLogEntry($rawEvent)->parseEvent([], CombatLogVersion::RETAIL_11_0_5);
+        self::assertNotNull($baseEvent);
+
+        return $baseEvent;
     }
 }

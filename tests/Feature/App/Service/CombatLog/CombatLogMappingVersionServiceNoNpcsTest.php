@@ -35,7 +35,7 @@ final class CombatLogMappingVersionServiceNoNpcsTest extends PublicTestCase
     {
         // Arrange
         $service       = $this->app->make(CombatLogMappingVersionServiceInterface::class);
-        $gameVersion   = GameVersion::firstWhere('key', GameVersion::GAME_VERSION_RETAIL);
+        $gameVersion   = GameVersion::query()->where('key', GameVersion::GAME_VERSION_RETAIL)->firstOrFail();
         $combatLogPath = $this->createZoneChangeCombatLog(self::TEST_MAP_ID);
 
         /** @var Dungeon|null $dungeon */
@@ -83,7 +83,7 @@ final class CombatLogMappingVersionServiceNoNpcsTest extends PublicTestCase
     {
         // Arrange
         $service       = $this->app->make(CombatLogMappingVersionServiceInterface::class);
-        $gameVersion   = GameVersion::firstWhere('key', GameVersion::GAME_VERSION_RETAIL);
+        $gameVersion   = GameVersion::query()->where('key', GameVersion::GAME_VERSION_RETAIL)->firstOrFail();
         $combatLogPath = $this->createZoneChangeCombatLog(self::TEST_MAP_ID);
 
         /** @var Dungeon|null $dungeon */

@@ -4,6 +4,7 @@ namespace App\Dto\Request\CombatLog\Route;
 
 use App\Dto\Request\RequestDto;
 use Illuminate\Contracts\Support\Arrayable;
+use Illuminate\Support\Carbon;
 
 /**
  * @OA\Schema(schema="CombatLogRouteChallengeMode",required={"start","end","success","durationMs","timerFraction","challengeModeId","level","affixes"})
@@ -36,5 +37,20 @@ class CombatLogRouteChallengeModeRequestDto extends RequestDto implements Arraya
         public ?int    $numDeaths = null,
         public ?array  $affixes = null,
     ) {
+    }
+
+    public function getStartCarbon(): Carbon
+    {
+        return $this->parseDateTime(CombatLogRouteRequestDto::DATE_TIME_FORMAT, $this->start, 'start');
+    }
+
+    public function getEndCarbon(): Carbon
+    {
+        return $this->parseDateTime(CombatLogRouteRequestDto::DATE_TIME_FORMAT, $this->end, 'end');
+    }
+
+    public function getChallengeModeId(): int
+    {
+        return $this->requireValue($this->challengeModeId, 'challengeModeId');
     }
 }

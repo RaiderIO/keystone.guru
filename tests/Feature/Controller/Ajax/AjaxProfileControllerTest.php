@@ -46,7 +46,7 @@ final class AjaxProfileControllerTest extends PublicTestCase
 
             // Assert
             $response->assertNoContent();
-            $this->assertSame(1, $roleLessUser->fresh()->legal_agreed);
+            $this->assertSame(1, self::freshModel($roleLessUser)->legal_agreed);
         } finally {
             $roleLessUser->delete();
         }
@@ -118,7 +118,7 @@ final class AjaxProfileControllerTest extends PublicTestCase
                     ->where('receiver_user_id', $target->id)
                     ->exists(),
             );
-            $this->assertTrue($target->fresh()->hasAdFreeGiveaway());
+            $this->assertTrue(self::freshModel($target)->hasAdFreeGiveaway());
         } finally {
             PatreonAdFreeGiveaway::query()->where('receiver_user_id', $target->id)->delete();
             $target->delete();

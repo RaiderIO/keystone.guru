@@ -54,6 +54,7 @@ final class FixDanglingGameServerRegionIdOnUsersTableTest extends PublicTestCase
 
             // Assert
             $row = User::query()->where('id', $user->id)->toBase()->first();
+            self::assertNotNull($row);
 
             $this->assertSame(
                 GameServerRegion::ALL[GameServerRegion::DEFAULT_REGION],

@@ -76,7 +76,7 @@ final class DungeonRouteDeletingCascadesMassDeleteSkippedHooksTest extends Publi
         $mapIcon = MapIcon::factory()->create([
             'mapping_version_id' => null,
             'dungeon_route_id'   => $dungeonRoute->id,
-            'floor_id'           => $dungeonRoute->dungeon->floors->first()->id,
+            'floor_id'           => $dungeonRoute->dungeon->floors->firstOrFail()->id,
             'map_icon_type_id'   => MapIconType::ALL[MapIconType::MAP_ICON_TYPE_AWAKENED_OBELISK_ENTROPIC],
         ]);
 

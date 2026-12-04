@@ -146,6 +146,7 @@ final class HttpRateLimitCeilingTest extends TestCase
         // Arrange
         $this->overrideHttpRateLimit(null);
         $limiter = app(RateLimiter::class)->limiter($limiterName);
+        $this->assertNotNull($limiter);
 
         // Act
         $getLimit  = $limiter(Request::create('/', 'GET', server: ['REMOTE_ADDR' => '203.0.113.10']));
@@ -159,6 +160,7 @@ final class HttpRateLimitCeilingTest extends TestCase
     private function resolveLimit(string $name, ?User $user = null): Limit
     {
         $limiter = app(RateLimiter::class)->limiter($name);
+        $this->assertNotNull($limiter);
         $request = Request::create('/', 'POST', server: ['REMOTE_ADDR' => '203.0.113.10']);
         $request->setUserResolver(static fn() => $user);
 

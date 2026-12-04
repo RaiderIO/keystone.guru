@@ -96,9 +96,9 @@ class AjaxArrowController extends AjaxMappingModelBaseController
         Gate::authorize('view', $dungeonRoute);
 
         return [
-            'model_data' => $arrow->polyline->getCoordinatesData(
+            'model_data' => $arrow->polyline?->getCoordinatesData(
                 $coordinatesService,
-                $dungeonRoute->mappingVersion,
+                $dungeonRoute->getMappingVersionOrFail(),
                 $arrow->floor,
             ),
         ];

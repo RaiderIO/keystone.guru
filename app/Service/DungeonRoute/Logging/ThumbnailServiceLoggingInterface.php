@@ -91,7 +91,7 @@ interface ThumbnailServiceLoggingInterface
         ?int    $fileId,
         ?string $fileDisk,
         ?string $filePath,
-        bool    $deleteResult,
+        ?bool   $deleteResult,
     ): void;
 
     public function attachThumbnailToDungeonRouteSuccess(string $target, bool $fileExists): void;

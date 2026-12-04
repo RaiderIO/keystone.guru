@@ -54,7 +54,7 @@ class TestRoutePullPlanner
         $this->forces         = 0;
 
         $candidatesByFloor = $pullCandidates
-            ->groupBy(static fn(Collection $enemies) => $enemies->first()->floor_id)
+            ->groupBy(static fn(Collection $enemies) => (int)$enemies->first()?->floor_id)
             ->sortKeys()
             ->sortBy(static fn(Collection $floorCandidates, int $floorId) => $floorIndexByFloorId->get($floorId, PHP_INT_MAX));
 
@@ -120,6 +120,8 @@ class TestRoutePullPlanner
     private function shuffleCandidates(Collection $candidates): Collection
     {
         [$skipped, $firstPass] = $candidates->partition(static fn() => random_int(1, 100) <= self::SKIP_PULL_CANDIDATE_PERCENTAGE);
+        /** @var Collection<int, Collection<int, Enemy>> $skipped partition() always returns two collections */
+        /** @var Collection<int, Collection<int, Enemy>> $firstPass partition() always returns two collections */
 
         return $firstPass->concat($skipped)->values();
     }
@@ -215,7 +217,7 @@ class TestRoutePullPlanner
             ->groupBy(static fn(Enemy $enemy) => (string)self::getEnemyKey($enemy))
             ->map(static fn(Collection $sharingKey) => (int)round($sharingKey->avg(
                 static fn(Enemy $enemy) => (int)($enemy->enemy_forces_override ?? $npcEnemyForcesByNpcId->get($enemy->mdt_npc_id ?? $enemy->npc_id, 0)),
-            )));
+            ) ?? 0));
     }
 
     /**

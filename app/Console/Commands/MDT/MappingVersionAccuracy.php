@@ -41,7 +41,7 @@ class MappingVersionAccuracy extends Command
         }
 
         if ($jitter) {
-            $floor = Floor::firstWhere('id', $jitter);
+            $floor = Floor::findOrFail($jitter);
             /** @var FloorUnion $floorUnion */
             $floorUnion = $mappingVersion->getFloorUnionsForFloor($floor)->first();
             $step       = 0.1;
@@ -64,8 +64,8 @@ class MappingVersionAccuracy extends Command
             }
         } else {
             $accuracyByFloor = $mdtMappingVersionService->getMappingVersionAccuracy($mappingVersion);
-            foreach ($accuracyByFloor as $floorId => $accuracy) {
-                $floor = Floor::firstWhere('id', $floorId);
+            foreach ($accuracyByFloor ?? [] as $floorId => $accuracy) {
+                $floor = Floor::findOrFail($floorId);
 
                 $this->info(
                     sprintf(

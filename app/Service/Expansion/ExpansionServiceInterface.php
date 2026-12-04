@@ -26,13 +26,13 @@ interface ExpansionServiceInterface
     /**
      * @param  SeasonAffixGroupServiceInterface $seasonAffixGroupService Required to prevent circular dependencies
      * @param  Expansion                        $expansion
-     * @param  GameServerRegion|null            $gameServerRegion
+     * @param  GameServerRegion                 $gameServerRegion
      * @return ExpansionData
      */
     public function getData(
         SeasonAffixGroupServiceInterface $seasonAffixGroupService,
         Expansion                        $expansion,
-        ?GameServerRegion                $gameServerRegion = null,
+        GameServerRegion                 $gameServerRegion,
     ): ExpansionData;
 
     public function getCurrentSeason(Expansion $expansion, ?GameServerRegion $gameServerRegion = null): ?Season;
@@ -44,7 +44,7 @@ interface ExpansionServiceInterface
      */
     public function getActiveDungeons(Expansion $expansion): Collection;
 
-    public function getCurrentAffixGroup(Expansion $expansion, ?GameServerRegion $gameServerRegion = null): ?AffixGroup;
+    public function getCurrentAffixGroup(Expansion $expansion, GameServerRegion $gameServerRegion): ?AffixGroup;
 
     public function getNextAffixGroup(Expansion $expansion, ?GameServerRegion $gameServerRegion = null): ?AffixGroup;
 

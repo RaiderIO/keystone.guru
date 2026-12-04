@@ -21,7 +21,7 @@ class MDTImportStringServiceDetailsTest extends MDTImportStringServiceTestBase
         try {
             // Arrange
             $dungeonRoute = $this->getMDTCompatibleDungeonRouteWithSafeEnemies();
-            $randomEnemy  = $this->getSafeMdtEnemies($dungeonRoute)->first();
+            $randomEnemy  = $this->getSafeMdtEnemies($dungeonRoute)->firstOrFail();
 
             foreach (range(1, 3) as $index) {
                 KillZone::factory()->withEnemies($randomEnemy)->create([
@@ -54,7 +54,7 @@ class MDTImportStringServiceDetailsTest extends MDTImportStringServiceTestBase
         try {
             // Arrange
             $dungeonRoute = $this->getMDTCompatibleNonFacadeDungeonRoute();
-            $floor        = $dungeonRoute->dungeon->floors()->first();
+            $floor        = $dungeonRoute->dungeon->floors()->firstOrFail();
 
             MapIcon::factory()->create([
                 'dungeon_route_id' => $dungeonRoute->id,

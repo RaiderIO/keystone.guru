@@ -126,10 +126,10 @@ final class AjaxEnemyPatrolControllerTest extends AjaxPublicTestCase
 
             // Assert
             $response->assertOk();
-            $this->assertSame($polylineId, $enemyPatrol->fresh()->mdt_polyline_id);
+            $this->assertSame($polylineId, self::freshModel($enemyPatrol)->mdt_polyline_id);
 
             /** @var Polyline $storedPolyline */
-            $storedPolyline = Polyline::query()->findOrFail($enemyPatrol->fresh()->polyline_id);
+            $storedPolyline = Polyline::query()->findOrFail(self::freshModel($enemyPatrol)->polyline_id);
             $this->assertSame('#25e433', $storedPolyline->color);
             $this->assertSame($newVerticesJson, $storedPolyline->vertices_json);
         } finally {

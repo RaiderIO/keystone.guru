@@ -38,7 +38,7 @@ final class NpcControllerTest extends PublicTestCase
         $dungeon = $this->getDungeonWithCurrentMappingVersionWithEnemies();
 
         /** @var Enemy $templateEnemy */
-        $templateEnemy  = $dungeon->getCurrentMappingVersion(null, null)->enemies()->firstOrFail();
+        $templateEnemy  = self::currentMappingVersion($dungeon)->enemies()->firstOrFail();
         $templateNpc    = Npc::query()->firstOrFail();
         $mappingVersion = $templateEnemy->mapping_version_id;
 
@@ -424,7 +424,7 @@ final class NpcControllerTest extends PublicTestCase
             $changeLog = MappingChangeLog::query()->where('model_class', Npc::class)->where('model_id', $npcId)->latest('id')->firstOrFail();
             /** @var array{dungeons: list<array{id: int, floor_count: int}>} $afterModel */
             $afterModel    = json_decode((string)$changeLog->after_model, true);
-            $afterDungeons = collect($afterModel['dungeons'])->keyBy('id');
+            $afterDungeons = collect($afterModel['dungeons'])->keyBy('id')->all();
             $this->assertSame($dungeonA->floors()->count(), $afterDungeons[$dungeonA->id]['floor_count']);
             $this->assertSame($dungeonB->floors()->count(), $afterDungeons[$dungeonB->id]['floor_count']);
         } finally {

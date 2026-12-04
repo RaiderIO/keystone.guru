@@ -132,12 +132,12 @@ class PatreonServiceLogging extends StructuredLogging implements PatreonServiceL
         $this->info(__METHOD__, get_defined_vars());
     }
 
-    public function applyPaidBenefitsAddedPatreonBenefit(string $benefit, string $email): void
+    public function applyPaidBenefitsAddedPatreonBenefit(string $benefit, ?string $email): void
     {
         $this->info(__METHOD__, get_defined_vars());
     }
 
-    public function applyPaidBenefitsRevokedPatreonBenefit(string $removedBenefit, string $email): void
+    public function applyPaidBenefitsRevokedPatreonBenefit(string $removedBenefit, ?string $email): void
     {
         $this->info(__METHOD__, get_defined_vars());
     }
@@ -148,7 +148,7 @@ class PatreonServiceLogging extends StructuredLogging implements PatreonServiceL
      *
      * @param array<int, string> $benefits
      */
-    public function applyPaidBenefitsForMemberUnknownPatreonBenefits(array $benefits, string $email): void
+    public function applyPaidBenefitsForMemberUnknownPatreonBenefits(array $benefits, ?string $email): void
     {
         $this->notice(__METHOD__, get_defined_vars());
     }

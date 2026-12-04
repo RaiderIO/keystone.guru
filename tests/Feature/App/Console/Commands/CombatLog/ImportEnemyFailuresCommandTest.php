@@ -112,7 +112,7 @@ final class ImportEnemyFailuresCommandTest extends PublicTestCase
         $this->assertNotNull(CombatLogRouteEnemyFailure::find($local->id));
         $this->assertNotNull(CombatLogRouteEnemyFailure::find($staging->id));
         $this->assertSame([501, 502, 503], $imported->pluck('npc_id')->all());
-        $this->assertSame($this->floor->id, $imported->first()->floor_id);
+        $this->assertSame($this->floor->id, $imported->firstOrFail()->floor_id);
 
         Http::assertSentCount(2);
         Http::assertSent(static fn(Request $request) => $request->hasHeader('Authorization') && ($request->data()['after_id'] ?? null) === 11);

@@ -135,7 +135,7 @@ final class ClassCompendiumControllerTest extends PublicTestCase
 
         try {
             // Act
-            $response = $this->actingAs($user->fresh())->get(route('compendium.class.show', $characterClass));
+            $response = $this->actingAs(self::freshModel($user))->get(route('compendium.class.show', $characterClass));
 
             // Assert - a 302, not a 301: the target depends on the visitor's own context dungeon
             $response->assertRedirect(route('compendium.class.show.dungeon', [
@@ -164,7 +164,7 @@ final class ClassCompendiumControllerTest extends PublicTestCase
 
         try {
             // Act
-            $response = $this->actingAs($user->fresh())->get(route('compendium.class.show.dungeon', [
+            $response = $this->actingAs(self::freshModel($user))->get(route('compendium.class.show.dungeon', [
                 'characterClass' => $characterClass,
                 'dungeon'        => $requestedDungeon,
             ]));
@@ -228,7 +228,7 @@ final class ClassCompendiumControllerTest extends PublicTestCase
         // what this class brings to one; the normal spell alongside it proves the table is rendered
         $characterClass = CharacterClass::where('key', CharacterClass::CHARACTER_CLASS_MAGE)->firstOrFail();
         $dungeon        = Dungeon::getUserOrDefaultDungeon(User::findOrFail(1));
-        $gameVersionId  = $dungeon->getCurrentMappingVersion(null, null)->game_version_id;
+        $gameVersionId  = self::currentMappingVersion($dungeon)->game_version_id;
 
         $classSpell = $this->createSpell([
             'game_version_id'   => $gameVersionId,
@@ -375,6 +375,7 @@ final class ClassCompendiumControllerTest extends PublicTestCase
         $user->dungeon_id  = $dungeon->id;
         $user->save();
         $user = $user->fresh();
+        self::assertNotNull($user);
 
         $spellDungeon = null;
         $npcSpell     = null;
@@ -740,7 +741,7 @@ final class ClassCompendiumControllerTest extends PublicTestCase
         return [
             'characterClass'        => $characterClass,
             'dungeon'               => $dungeon,
-            'user'                  => $user->fresh(),
+            'user'                  => self::freshModel($user),
             'characteristicIds'     => $usableCharacteristicIds->take(2)->all(),
             'tauntCharacteristicId' => $tauntCharacteristicId,
             'spells'                => $classSpells,
@@ -939,6 +940,7 @@ final class ClassCompendiumControllerTest extends PublicTestCase
         $user->dungeon_id  = $dungeon->id;
         $user->save();
         $user = $user->fresh();
+        self::assertNotNull($user);
 
         $spellDungeon = null;
         $npcSpells    = [];
@@ -996,7 +998,7 @@ final class ClassCompendiumControllerTest extends PublicTestCase
         // Arrange
         $characterClass = CharacterClass::where('key', CharacterClass::CHARACTER_CLASS_MAGE)->firstOrFail();
         $dungeon        = Dungeon::getUserOrDefaultDungeon(User::findOrFail(1));
-        $gameVersionId  = $dungeon->getCurrentMappingVersion(null, null)->game_version_id;
+        $gameVersionId  = self::currentMappingVersion($dungeon)->game_version_id;
         $otherVersionId = GameVersion::query()->where('id', '!=', $gameVersionId)->firstOrFail()->id;
 
         $classSpell = $this->createSpell([
@@ -1030,7 +1032,7 @@ final class ClassCompendiumControllerTest extends PublicTestCase
         // Arrange
         $characterClass = CharacterClass::where('key', CharacterClass::CHARACTER_CLASS_WARRIOR)->firstOrFail();
         $dungeon        = Dungeon::getUserOrDefaultDungeon(User::findOrFail(1));
-        $gameVersionId  = $dungeon->getCurrentMappingVersion(null, null)->game_version_id;
+        $gameVersionId  = self::currentMappingVersion($dungeon)->game_version_id;
         $otherVersionId = GameVersion::query()->where('id', '!=', $gameVersionId)->firstOrFail()->id;
 
         $reflectedSpell = $this->createSpell([
@@ -1087,7 +1089,7 @@ final class ClassCompendiumControllerTest extends PublicTestCase
         // Arrange
         $characterClass = CharacterClass::where('key', CharacterClass::CHARACTER_CLASS_ROGUE)->firstOrFail();
         $dungeon        = Dungeon::getUserOrDefaultDungeon(User::findOrFail(1));
-        $gameVersionId  = $dungeon->getCurrentMappingVersion(null, null)->game_version_id;
+        $gameVersionId  = self::currentMappingVersion($dungeon)->game_version_id;
         $otherVersionId = GameVersion::query()->where('id', '!=', $gameVersionId)->firstOrFail()->id;
         $vanishBit      = new VanishSpellCounterDefinition()->getCounterBit();
 

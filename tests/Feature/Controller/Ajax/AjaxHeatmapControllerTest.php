@@ -55,6 +55,7 @@ final class AjaxHeatmapControllerTest extends DungeonRouteTestBase
         $rowCountPerFloor = 10;
         $runCount         = 20;
         $dungeon          = Dungeon::firstWhere('key', DungeonKey::THE_STONEVAULT->value);
+        self::assertNotNull($dungeon);
         $this->setUpTestForDungeon($dungeon, $rowCountPerFloor, $runCount);
 
         // Act
@@ -87,6 +88,7 @@ final class AjaxHeatmapControllerTest extends DungeonRouteTestBase
         $rowCountPerFloor = 10;
         $runCount         = 20;
         $dungeon          = Dungeon::firstWhere('key', DungeonKey::THE_NECROTIC_WAKE->value);
+        self::assertNotNull($dungeon);
         $this->setUpTestForDungeon($dungeon, $rowCountPerFloor, $runCount, true);
 
         // Act
@@ -163,7 +165,8 @@ final class AjaxHeatmapControllerTest extends DungeonRouteTestBase
     public function getData_givenFilterValueWithQuerySeparators_returnsUnprocessableEntity(string $field, string $value): void
     {
         // Arrange
-        $dungeon            = Dungeon::firstWhere('key', DungeonKey::THE_STONEVAULT->value);
+        $dungeon = Dungeon::firstWhere('key', DungeonKey::THE_STONEVAULT->value);
+        self::assertNotNull($dungeon);
         $raiderIOApiService = $this->createMock(RaiderIOApiServiceInterface::class);
         $raiderIOApiService->expects($this->never())->method('getHeatmapData');
         app()->instance(RaiderIOApiServiceInterface::class, $raiderIOApiService);
@@ -200,7 +203,8 @@ final class AjaxHeatmapControllerTest extends DungeonRouteTestBase
     public function getData_givenWellFormedPassThroughFilters_passesThemToTheService(): void
     {
         // Arrange
-        $dungeon            = Dungeon::firstWhere('key', DungeonKey::THE_STONEVAULT->value);
+        $dungeon = Dungeon::firstWhere('key', DungeonKey::THE_STONEVAULT->value);
+        self::assertNotNull($dungeon);
         $token              = 'eyJtYXhUaW1lckZyYWN0aW9uIjo5OTl9+/_-==';
         $raiderIOApiService = $this->createMock(RaiderIOApiServiceInterface::class);
         $raiderIOApiService->expects($this->once())
@@ -410,9 +414,10 @@ final class AjaxHeatmapControllerTest extends DungeonRouteTestBase
         $this->assertLessThan(array_sum(array_map('count', $gridsByFloor)) / 3, count($facadeData['lat_lngs']));
 
         $facadeLatLng = app(CoordinatesServiceInterface::class)->convertMapLocationToFacadeMapLocation(
-            $dungeon->getCurrentMappingVersion(null, null),
+            self::currentMappingVersion($dungeon),
             $this->getZoneLatLng($dungeon, $firstFloorId, $firstGrid),
         );
+        self::assertNotNull($facadeLatLng->getFloor());
         $this->assertSame($facadeFloor->id, $facadeLatLng->getFloor()->id);
         $expectedCellLat = (floor($facadeLatLng->getLat() / CoordinatesService::MAP_MAX_LAT * $gridSizeX) + 0.5) / $gridSizeX * CoordinatesService::MAP_MAX_LAT;
         $expectedCellLng = (floor($facadeLatLng->getLng() / CoordinatesService::MAP_MAX_LNG * $gridSizeY) + 0.5) / $gridSizeY * CoordinatesService::MAP_MAX_LNG;
@@ -435,6 +440,7 @@ final class AjaxHeatmapControllerTest extends DungeonRouteTestBase
         // Arrange
         $rowCountPerFloor = 10;
         $dungeon          = Dungeon::firstWhere('key', DungeonKey::THE_NECROTIC_WAKE->value);
+        self::assertNotNull($dungeon);
         $this->setUpTestForDungeon($dungeon, $rowCountPerFloor, 20, true);
         config([
             'keystoneguru.heatmap.continent.facade_grid_size_x' => 1,
@@ -539,6 +545,7 @@ final class AjaxHeatmapControllerTest extends DungeonRouteTestBase
     {
         // Arrange
         $dungeon = Dungeon::firstWhere('key', DungeonKey::THE_STONEVAULT->value);
+        self::assertNotNull($dungeon);
         $this->setUpTestForDungeon($dungeon, 10, 20);
 
         // Act

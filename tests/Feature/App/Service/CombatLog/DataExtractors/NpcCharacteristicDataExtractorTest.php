@@ -75,7 +75,7 @@ final class NpcCharacteristicDataExtractorTest extends PublicTestCase
         $this->extractor = new NpcCharacteristicDataExtractor(new SpellRepositorySwoole());
         $this->result    = new ExtractedDataResult();
 
-        $dungeon              = Dungeon::first();
+        $dungeon              = Dungeon::firstOrFail();
         $this->currentDungeon = new DataExtractionCurrentDungeon($dungeon);
     }
 
@@ -112,7 +112,10 @@ final class NpcCharacteristicDataExtractorTest extends PublicTestCase
 
     private function parsedEvent(): BaseEvent
     {
-        return new CombatLogEntry(self::RAW_EVENT)->parseEvent([], CombatLogVersion::RETAIL_11_0_5);
+        $baseEvent = new CombatLogEntry(self::RAW_EVENT)->parseEvent([], CombatLogVersion::RETAIL_11_0_5);
+        self::assertNotNull($baseEvent);
+
+        return $baseEvent;
     }
 
     private function parsedEventForSpell(int $spellId, string $spellName): BaseEvent
@@ -123,7 +126,10 @@ final class NpcCharacteristicDataExtractorTest extends PublicTestCase
             self::RAW_EVENT,
         );
 
-        return new CombatLogEntry($rawEvent)->parseEvent([], CombatLogVersion::RETAIL_11_0_5);
+        $baseEvent = new CombatLogEntry($rawEvent)->parseEvent([], CombatLogVersion::RETAIL_11_0_5);
+        self::assertNotNull($baseEvent);
+
+        return $baseEvent;
     }
 
     /**
@@ -294,6 +300,7 @@ final class NpcCharacteristicDataExtractorTest extends PublicTestCase
         $this->createTestNpc();
         $rawEvent    = '8/2/2024 16:24:18.477-4  SPELL_AURA_APPLIED,Player-4184-005B8B04,"TestPlayer",0x512,0x0,Creature-0-2085-2290-22744-9995011-00012D4051,"TestNpc",0xa48,0x0,9999999,"Unknown",0x1,DEBUFF';
         $parsedEvent = new CombatLogEntry($rawEvent)->parseEvent([], CombatLogVersion::RETAIL_11_0_5);
+        $this->assertNotNull($parsedEvent);
 
         // Act
         $this->runExtract([$parsedEvent]);
@@ -324,6 +331,7 @@ final class NpcCharacteristicDataExtractorTest extends PublicTestCase
         // Destination is a Player GUID, not a Creature
         $rawEvent    = '8/2/2024 16:24:18.477-4  SPELL_AURA_APPLIED,Player-4184-005B8B04,"Caster",0x512,0x0,Player-4184-00AABBCC,"Target",0x512,0x0,118,"Polymorph",0x40,DEBUFF';
         $parsedEvent = new CombatLogEntry($rawEvent)->parseEvent([], CombatLogVersion::RETAIL_11_0_5);
+        $this->assertNotNull($parsedEvent);
 
         // Act
         $this->runExtract([$parsedEvent]);
@@ -339,6 +347,7 @@ final class NpcCharacteristicDataExtractorTest extends PublicTestCase
         $this->createTestNpc();
         $rawEvent    = str_replace('Creature-0-2085-2290-22744-9995011-00012D4051', 'Vehicle-0-2085-2290-22744-9995011-00012D4051', self::RAW_EVENT);
         $parsedEvent = new CombatLogEntry($rawEvent)->parseEvent([], CombatLogVersion::RETAIL_11_0_5);
+        $this->assertNotNull($parsedEvent);
 
         // Act
         $this->runExtract([$parsedEvent]);
@@ -531,9 +540,14 @@ final class NpcCharacteristicDataExtractorTest extends PublicTestCase
         }
 
         $events = array_map(
-            static fn(int $npcId) => new CombatLogEntry(
-                str_replace(sprintf('-%d-', self::NPC_ID), sprintf('-%d-', $npcId), self::RAW_EVENT),
-            )->parseEvent([], CombatLogVersion::RETAIL_11_0_5),
+            static function (int $npcId): BaseEvent {
+                $parsedEvent = new CombatLogEntry(
+                    str_replace(sprintf('-%d-', self::NPC_ID), sprintf('-%d-', $npcId), self::RAW_EVENT),
+                )->parseEvent([], CombatLogVersion::RETAIL_11_0_5);
+                self::assertNotNull($parsedEvent);
+
+                return $parsedEvent;
+            },
             $npcIds,
         );
 

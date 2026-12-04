@@ -1,5 +1,5 @@
 <?php
-$hasAdvancedSimulation = Auth::check() && Auth::user()->hasPatreonBenefit(\App\Models\Patreon\PatreonBenefit::ADVANCED_SIMULATION);
+$hasAdvancedSimulation = (Auth::user()?->hasPatreonBenefit(\App\Models\Patreon\PatreonBenefit::ADVANCED_SIMULATION) ?? false);
 ?>
 <div class="mb-3">
     <div id="simulate_route">
