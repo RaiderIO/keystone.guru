@@ -195,6 +195,8 @@ use App\Service\Metric\MetricService;
 use App\Service\Metric\MetricServiceInterface;
 use App\Service\Notification\Channel\InternalNotificationChannel;
 use App\Service\Notification\Logging\NotificationServiceLoggingInterface;
+use App\Service\Notification\MappingVersion\MappingVersionNotificationScanService;
+use App\Service\Notification\MappingVersion\MappingVersionNotificationScanServiceInterface;
 use App\Service\Notification\NotificationRenderService;
 use App\Service\Notification\NotificationRenderServiceInterface;
 use App\Service\Notification\NotificationService;
@@ -203,6 +205,8 @@ use App\Service\Notification\Renderer\AdminCustomNotificationRenderer;
 use App\Service\Notification\Renderer\CreatorRouteChangedNotificationRenderer;
 use App\Service\Notification\Renderer\FavoriteRouteChangedNotificationRenderer;
 use App\Service\Notification\Renderer\MajorReleaseNotificationRenderer;
+use App\Service\Notification\Renderer\MappingVersionUpgradableNotificationRenderer;
+use App\Service\Notification\Renderer\NewDungeonNotificationRenderer;
 use App\Service\Notification\RouteChange\RouteChangeNotificationScanService;
 use App\Service\Notification\RouteChange\RouteChangeNotificationScanServiceInterface;
 use App\Service\Npc\NpcEncounterMechanicService;
@@ -426,6 +430,8 @@ class KeystoneGuruServiceProvider extends ServiceProvider
             CreatorRouteChangedNotificationRenderer::class,
             MajorReleaseNotificationRenderer::class,
             FavoriteRouteChangedNotificationRenderer::class,
+            MappingVersionUpgradableNotificationRenderer::class,
+            NewDungeonNotificationRenderer::class,
         ], 'notification.renderers');
         $this->app->tag([InternalNotificationChannel::class], 'notification.channels');
         $this->app->bind(NotificationRenderServiceInterface::class, static fn(Application $app): NotificationRenderService => new NotificationRenderService(
@@ -438,10 +444,12 @@ class KeystoneGuruServiceProvider extends ServiceProvider
             $app->make(UserNotificationPreferenceRepositoryInterface::class),
             $app->make(NotificationRenderServiceInterface::class),
             $app->make(CacheServiceInterface::class),
+            $app->make(GameVersionServiceInterface::class),
             $app->make(NotificationServiceLoggingInterface::class),
             iterator_to_array($app->tagged('notification.channels')),
         ));
         $this->app->bind(RouteChangeNotificationScanServiceInterface::class, RouteChangeNotificationScanService::class);
+        $this->app->bind(MappingVersionNotificationScanServiceInterface::class, MappingVersionNotificationScanService::class);
 
         // Depends on CacheService, CoordinatesService
         $this->app->bind(MDTMappingVersionServiceInterface::class, MDTMappingVersionService::class);

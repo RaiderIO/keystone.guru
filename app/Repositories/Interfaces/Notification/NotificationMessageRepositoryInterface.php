@@ -79,9 +79,18 @@ interface NotificationMessageRepositoryInterface extends BaseRepositoryInterface
     /**
      * One page of the site-wide messages a user can see and their preferences let through, newest first.
      *
+     * @param int $gameVersionId The game version the user plays; messages scoped to another one are left out.
+     *
      * @return EloquentCollection<int, NotificationMessage>
      */
-    public function getGlobalFeedPage(User $user, NotificationVisibility $visibility, int $limit, ?NotificationMessage $cursor): EloquentCollection;
+    public function getGlobalFeedPage(User $user, int $gameVersionId, NotificationVisibility $visibility, int $limit, ?NotificationMessage $cursor): EloquentCollection;
+
+    /**
+     * The site-wide messages of one type scoped to one game version, newest first.
+     *
+     * @return EloquentCollection<int, NotificationMessage>
+     */
+    public function getGlobalsOfTypeForGameVersion(NotificationType $type, int $gameVersionId): EloquentCollection;
 
     /**
      * The most recently sent messages, with their delivery and read counts, for the admin overview.

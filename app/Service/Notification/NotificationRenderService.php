@@ -4,8 +4,10 @@ namespace App\Service\Notification;
 
 use App\Models\Notification\Enums\NotificationType;
 use App\Models\Notification\NotificationMessage;
+use App\Models\User;
 use App\Service\Notification\Dtos\RenderedNotification;
 use App\Service\Notification\Renderer\NotificationRendererInterface;
+use App\Service\Notification\Renderer\ReaderAwareNotificationRendererInterface;
 use RuntimeException;
 
 class NotificationRenderService implements NotificationRenderServiceInterface
@@ -21,9 +23,13 @@ class NotificationRenderService implements NotificationRenderServiceInterface
     /**
      * {@inheritDoc}
      */
-    public function render(NotificationMessage $notificationMessage, string $locale, bool $read): RenderedNotification
+    public function render(NotificationMessage $notificationMessage, string $locale, bool $read, ?User $reader = null): RenderedNotification
     {
-        $content = $this->rendererFor($notificationMessage->type)->render($notificationMessage, $locale);
+        $renderer = $this->rendererFor($notificationMessage->type);
+
+        $content = $reader !== null && $renderer instanceof ReaderAwareNotificationRendererInterface
+            ? $renderer->renderForReader($notificationMessage, $locale, $reader)
+            : $renderer->render($notificationMessage, $locale);
 
         return new RenderedNotification(
             $notificationMessage->id,

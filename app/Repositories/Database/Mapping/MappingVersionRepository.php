@@ -51,4 +51,47 @@ class MappingVersionRepository extends DatabaseRepository implements MappingVers
 
         return $result;
     }
+
+    public function getMaxId(): ?int
+    {
+        $maxId = MappingVersion::query()->max('id');
+
+        return $maxId === null ? null : (int)$maxId;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public function getInIdRange(int $afterId, int $upToId): Collection
+    {
+        return MappingVersion::query()
+            ->without('gameVersion')
+            ->where('id', '>', $afterId)
+            ->where('id', '<=', $upToId)
+            ->orderBy('id')
+            ->get()
+            ->toBase();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public function getGameVersionIdsByDungeonIdUpToId(array $dungeonIds, int $upToId): array
+    {
+        if ($dungeonIds === []) {
+            return [];
+        }
+
+        $result = [];
+        foreach (MappingVersion::query()
+            ->whereIn('dungeon_id', $dungeonIds)
+            ->where('id', '<=', $upToId)
+            ->distinct()
+            ->toBase()
+            ->get(['dungeon_id', 'game_version_id']) as $row) {
+            $result[(int)$row->dungeon_id][] = (int)$row->game_version_id;
+        }
+
+        return $result;
+    }
 }

@@ -22,6 +22,15 @@ enum NotificationType: string
     /** A creator the recipient follows published or edited publicly listed routes; params: `creator_user_id`, `name`, `route_count`. */
     case CreatorRouteChanged = 'creator_route_changed';
 
+    /**
+     * A newer mapping version of a dungeon makes some of the recipient's routes upgradable; params:
+     * `dungeon_id`, `game_version_id`, `version`.
+     */
+    case MappingVersionUpgradable = 'mapping_version_upgradable';
+
+    /** One or more dungeons were added, announced site-wide per game version; params: `dungeon_ids`. */
+    case NewDungeon = 'new_dungeon';
+
     public function titleLangKey(): string
     {
         return sprintf('notifications.%s.title', $this->value);
@@ -43,10 +52,12 @@ enum NotificationType: string
     public function icon(): string
     {
         return match ($this) {
-            self::AdminCustom          => 'fa-bullhorn',
-            self::MajorRelease         => 'fa-rocket',
-            self::FavoriteRouteChanged => 'fa-star',
-            self::CreatorRouteChanged  => 'fa-user-check',
+            self::AdminCustom              => 'fa-bullhorn',
+            self::MajorRelease             => 'fa-rocket',
+            self::FavoriteRouteChanged     => 'fa-star',
+            self::CreatorRouteChanged      => 'fa-user-check',
+            self::MappingVersionUpgradable => 'fa-sync',
+            self::NewDungeon               => 'fa-dungeon',
         };
     }
 
@@ -56,10 +67,12 @@ enum NotificationType: string
     public function isPlainText(): bool
     {
         return match ($this) {
-            self::AdminCustom          => true,
-            self::MajorRelease         => false,
-            self::FavoriteRouteChanged => false,
-            self::CreatorRouteChanged  => false,
+            self::AdminCustom              => true,
+            self::MajorRelease             => false,
+            self::FavoriteRouteChanged     => false,
+            self::CreatorRouteChanged      => false,
+            self::MappingVersionUpgradable => false,
+            self::NewDungeon               => false,
         };
     }
 
@@ -75,7 +88,7 @@ enum NotificationType: string
     public function supportedChannels(): array
     {
         return match ($this) {
-            self::AdminCustom, self::MajorRelease, self::FavoriteRouteChanged, self::CreatorRouteChanged => [NotificationChannel::Internal],
+            self::AdminCustom, self::MajorRelease, self::FavoriteRouteChanged, self::CreatorRouteChanged, self::MappingVersionUpgradable, self::NewDungeon => [NotificationChannel::Internal],
         };
     }
 }
