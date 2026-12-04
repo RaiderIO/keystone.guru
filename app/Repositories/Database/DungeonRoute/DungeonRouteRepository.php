@@ -160,7 +160,7 @@ class DungeonRouteRepository extends DatabaseRepository implements DungeonRouteR
     {
         return DungeonRoute::query()
             ->select(['id', 'public_key', 'dungeon_id', 'author_id', 'title', 'content_updated_at'])
-            ->with(['dungeon', 'favorites:id,dungeon_route_id,user_id'])
+            ->with(['dungeon', 'favorites:id,dungeon_route_id,user_id,created_at'])
             ->where('published_state_id', PublishedState::ALL[PublishedState::WORLD])
             ->whereNull('expires_at')
             ->where('content_updated_at', '>=', $changedAfter->toDateTimeString())

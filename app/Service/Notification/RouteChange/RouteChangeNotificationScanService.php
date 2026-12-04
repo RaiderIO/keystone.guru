@@ -21,8 +21,11 @@ class RouteChangeNotificationScanService implements RouteChangeNotificationScanS
      */
     public function scan(RouteChangeScanSourceInterface $source, Carbon $now): int
     {
-        $changedBefore = $now->copy()->subMinutes((int)config('keystoneguru.notifications.route_change_settle_minutes'));
-        $changedAfter  = $now->copy()->subHours((int)config('keystoneguru.notifications.route_change_lookback_hours'));
+        $cooldownStartsAt = $now->copy()->subDays($source->getCooldownDays());
+        $changedBefore    = $now->copy()->subMinutes((int)config('keystoneguru.notifications.route_change_settle_minutes'));
+        // A change made right after a notification is held back by the cooldown, so it must still be in
+        // the window once the cooldown ends
+        $changedAfter = $cooldownStartsAt->copy()->subHours((int)config('keystoneguru.notifications.route_change_lookback_hours'));
 
         $candidates = $source->getCandidates($changedAfter, $changedBefore);
         if ($candidates->isEmpty()) {
@@ -30,11 +33,7 @@ class RouteChangeNotificationScanService implements RouteChangeNotificationScanS
         }
 
         $type               = $source->getType();
-        $cooldownStartsAt   = $now->copy()->subDays($source->getCooldownDays());
-        $lastNotifiedAtById = $this->notificationMessageRepository->getLastCreatedAtByDungeonRouteId(
-            $type,
-            $cooldownStartsAt->lessThan($changedAfter) ? $cooldownStartsAt : $changedAfter,
-        );
+        $lastNotifiedAtById = $this->notificationMessageRepository->getLastCreatedAtByDungeonRouteId($type, $changedAfter);
 
         $notifiedRouteCount = 0;
         foreach ($candidates as $candidate) {
@@ -67,8 +66,8 @@ class RouteChangeNotificationScanService implements RouteChangeNotificationScanS
     }
 
     /**
-     * Whether the route notified inside the cooldown, or notified after its latest change, which a
-     * cooldown shorter than the lookback would otherwise announce a second time.
+     * Whether the route notified inside the cooldown, or notified after its latest change, which the
+     * window reaching back past the cooldown would otherwise announce a second time.
      */
     private function isAlreadyNotified(DungeonRoute $dungeonRoute, ?Carbon $lastNotifiedAt, Carbon $cooldownStartsAt): bool
     {

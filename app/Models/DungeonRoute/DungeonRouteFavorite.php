@@ -6,11 +6,14 @@ use App\Models\User;
 use Eloquent;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 
 /**
  * @property int          $id
  * @property int          $dungeon_route_id
  * @property int          $user_id
+ * @property Carbon|null  $created_at       NULL for favorites made before the model kept timestamps
+ * @property Carbon|null  $updated_at
  * @property DungeonRoute $dungeonRoute
  * @property User         $user
  *
@@ -22,8 +25,6 @@ class DungeonRouteFavorite extends Model
         'dungeon_route_id',
         'user_id',
     ];
-
-    public $timestamps = false;
 
     /** @return BelongsTo<DungeonRoute, $this> */
     public function dungeonRoute(): BelongsTo
