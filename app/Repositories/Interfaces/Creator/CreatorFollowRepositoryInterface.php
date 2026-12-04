@@ -4,6 +4,7 @@ namespace App\Repositories\Interfaces\Creator;
 
 use App\Models\Creator\CreatorFollow;
 use App\Repositories\BaseRepositoryInterface;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 
 /**
@@ -32,10 +33,10 @@ interface CreatorFollowRepositoryInterface extends BaseRepositoryInterface
     public function isFollowing(int $userId, int $creatorUserId): bool;
 
     /**
-     * Who follows each of the given creators. A creator nobody follows has no entry.
+     * Who follows each of the given creators, and since when. A creator nobody follows has no entry.
      *
-     * @param  array<int, int>             $creatorUserIds
-     * @return array<int, array<int, int>> Follower user ids, keyed by creator user id.
+     * @param  array<int, int>                     $creatorUserIds
+     * @return array<int, array<int, Carbon|null>> Keyed by creator user id, then by follower user id.
      */
-    public function getFollowerUserIdsByCreatorUserId(array $creatorUserIds): array;
+    public function getFollowedAtByCreatorUserId(array $creatorUserIds): array;
 }

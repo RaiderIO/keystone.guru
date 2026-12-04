@@ -23,7 +23,7 @@ interface RouteChangeScanSourceInterface
     public function getSubjectParamKey(): string;
 
     /**
-     * A recipient who already received a message of this type about the current change of a route
+     * A recipient who already received a message of this type about the current change of every route
      * a message of this source would cover is left out of that message; null to leave nobody out.
      */
     public function getSuppressingType(): ?NotificationType;

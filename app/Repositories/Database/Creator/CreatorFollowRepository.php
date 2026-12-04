@@ -46,20 +46,20 @@ class CreatorFollowRepository extends DatabaseRepository implements CreatorFollo
     /**
      * {@inheritDoc}
      */
-    public function getFollowerUserIdsByCreatorUserId(array $creatorUserIds): array
+    public function getFollowedAtByCreatorUserId(array $creatorUserIds): array
     {
         if ($creatorUserIds === []) {
             return [];
         }
 
-        $followerUserIdsByCreatorUserId = [];
+        $followedAtByCreatorUserId = [];
         CreatorFollow::query()
             ->whereIn('creator_user_id', $creatorUserIds)
-            ->get(['user_id', 'creator_user_id'])
-            ->each(static function (CreatorFollow $creatorFollow) use (&$followerUserIdsByCreatorUserId): void {
-                $followerUserIdsByCreatorUserId[$creatorFollow->creator_user_id][] = $creatorFollow->user_id;
+            ->get(['user_id', 'creator_user_id', 'created_at'])
+            ->each(static function (CreatorFollow $creatorFollow) use (&$followedAtByCreatorUserId): void {
+                $followedAtByCreatorUserId[$creatorFollow->creator_user_id][$creatorFollow->user_id] = $creatorFollow->created_at;
             });
 
-        return $followerUserIdsByCreatorUserId;
+        return $followedAtByCreatorUserId;
     }
 }

@@ -80,7 +80,7 @@ final class ScanCreatorRouteChangesTest extends PublicTestCase
             $creator      = $this->createUser();
             $otherCreator = $this->createUser();
             $follower     = $this->createFollower($creator);
-            CreatorFollow::factory()->forFollower($follower)->forCreator($otherCreator)->create();
+            $this->createFollow($follower, $otherCreator);
             $this->createRoute($creator, Carbon::now()->subHours(2));
             $this->createRoute($creator, Carbon::now()->subHours(3));
             $this->createRoute($otherCreator, Carbon::now()->subHours(2));
@@ -217,8 +217,11 @@ final class ScanCreatorRouteChangesTest extends PublicTestCase
         }
     }
 
+    /**
+     * The favorite message only told them about one of the routes the creator message covers.
+     */
     #[Test]
-    public function handle_givenFollowerAlsoFavoritedOneOfTheRoutes_sendsThemOneNotification(): void
+    public function handle_givenFollowerAlsoFavoritedOneOfTheRoutes_sendsThemTheCreatorMessageToo(): void
     {
         try {
             // Arrange
@@ -233,9 +236,103 @@ final class ScanCreatorRouteChangesTest extends PublicTestCase
             $this->runScan();
 
             // Assert
-            self::assertSame(1, $this->countNotificationsFor($favoritingFollower));
             self::assertSame([$favoritingFollower->id], $this->getRecipientIds($this->getFavoriteMessagesForRoute($favoritedRoute)->first()));
+            self::assertEqualsCanonicalizing(
+                [$favoritingFollower->id, $otherFollower->id],
+                $this->getRecipientIds($this->getMessagesForCreator($creator)->first()),
+            );
+        } finally {
+            $this->cleanUp();
+        }
+    }
+
+    #[Test]
+    public function handle_givenFollowerFavoritedEveryRouteTheMessageCovers_sendsThemOnlyTheFavoriteMessages(): void
+    {
+        try {
+            // Arrange
+            $creator            = $this->createUser();
+            $favoritingFollower = $this->createFollower($creator);
+            $otherFollower      = $this->createFollower($creator);
+            foreach ([2, 3] as $hoursAgo) {
+                $route = $this->createRoute($creator, Carbon::now()->subHours($hoursAgo));
+                DungeonRouteFavorite::create(['dungeon_route_id' => $route->id, 'user_id' => $favoritingFollower->id]);
+            }
+
+            // Act
+            $this->runScan();
+
+            // Assert
+            self::assertSame(2, $this->countNotificationsFor($favoritingFollower));
             self::assertSame([$otherFollower->id], $this->getRecipientIds($this->getMessagesForCreator($creator)->first()));
+        } finally {
+            $this->cleanUp();
+        }
+    }
+
+    #[Test]
+    public function handle_givenFollowerWhoFollowedAfterEveryChange_leavesThemOut(): void
+    {
+        try {
+            // Arrange
+            $creator     = $this->createUser();
+            $oldFollower = $this->createFollower($creator);
+            $this->createFollower($creator, Carbon::now()->subHour());
+            $this->createRoute($creator, Carbon::now()->subHours(2));
+
+            // Act
+            $this->runScan();
+
+            // Assert
+            self::assertSame([$oldFollower->id], $this->getRecipientIds($this->getMessagesForCreator($creator)->first()));
+        } finally {
+            $this->cleanUp();
+        }
+    }
+
+    #[Test]
+    public function handle_givenFollowerWhoFollowedBetweenTwoChanges_sendsThemTheMessage(): void
+    {
+        try {
+            // Arrange
+            $creator     = $this->createUser();
+            $newFollower = $this->createFollower($creator, Carbon::now()->subHours(2));
+            $this->createRoute($creator, Carbon::now()->subHours(3));
+            $this->createRoute($creator, Carbon::now()->subHour());
+
+            // Act
+            $this->runScan();
+
+            // Assert
+            $creatorMessages = $this->getMessagesForCreator($creator);
+            self::assertCount(1, $creatorMessages);
+            self::assertSame([$newFollower->id], $this->getRecipientIds($creatorMessages->first()));
+        } finally {
+            $this->cleanUp();
+        }
+    }
+
+    #[Test]
+    public function handle_givenRouteWhoseAuthorRowIsGone_stillNotifiesForTheOtherCreators(): void
+    {
+        try {
+            // Arrange
+            $goneCreator = $this->createUser();
+            $creator     = $this->createUser();
+            $follower    = $this->createFollower($goneCreator);
+            $this->createFollow($follower, $creator);
+            $this->createRoute($goneCreator, Carbon::now()->subHours(2));
+            $this->createRoute($creator, Carbon::now()->subHours(2));
+            User::query()->whereKey($goneCreator->id)->toBase()->delete();
+
+            // Act
+            $this->runScan();
+
+            // Assert
+            self::assertCount(0, $this->getMessagesForCreator($goneCreator));
+            $creatorMessages = $this->getMessagesForCreator($creator);
+            self::assertCount(1, $creatorMessages);
+            self::assertSame([$follower->id], $this->getRecipientIds($creatorMessages->first()));
         } finally {
             $this->cleanUp();
         }
@@ -280,7 +377,7 @@ final class ScanCreatorRouteChangesTest extends PublicTestCase
             // Arrange
             $creator  = $this->createUser();
             $follower = $this->createFollower($creator);
-            CreatorFollow::factory()->forFollower($creator)->forCreator($creator)->create();
+            $this->createFollow($creator, $creator);
             $this->createRoute($creator, Carbon::now()->subHours(2));
 
             // Act
@@ -393,12 +490,24 @@ final class ScanCreatorRouteChangesTest extends PublicTestCase
         return $user;
     }
 
-    private function createFollower(User $creator): User
+    /**
+     * @param Carbon|null $followedAt Defaults to well before any route a test changes.
+     */
+    private function createFollower(User $creator, ?Carbon $followedAt = null): User
     {
         $follower = $this->createUser();
-        CreatorFollow::factory()->forFollower($follower)->forCreator($creator)->create();
+        $this->createFollow($follower, $creator, $followedAt);
 
         return $follower;
+    }
+
+    private function createFollow(User $follower, User $creator, ?Carbon $followedAt = null): void
+    {
+        $creatorFollow = CreatorFollow::factory()->forFollower($follower)->forCreator($creator)->create();
+        CreatorFollow::query()
+            ->whereKey($creatorFollow->id)
+            ->toBase()
+            ->update(['created_at' => ($followedAt ?? Carbon::now()->subDays(7))->toDateTimeString()]);
     }
 
     /**

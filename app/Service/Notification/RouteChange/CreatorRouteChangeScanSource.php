@@ -49,22 +49,25 @@ class CreatorRouteChangeScanSource implements RouteChangeScanSourceInterface
     public function getCandidates(Carbon $changedAfter, Carbon $changedBefore): Collection
     {
         $dungeonRoutesByAuthorId = $this->dungeonRouteRepository->getFollowedCreatorPublicRoutesChangedBetween($changedAfter, $changedBefore)
+            ->filter(static fn(DungeonRoute $dungeonRoute): bool => $dungeonRoute->author !== null)
             ->groupBy('author_id');
 
-        $followerUserIdsByCreatorUserId = $this->creatorFollowRepository->getFollowerUserIdsByCreatorUserId(
+        $followedAtByCreatorUserId = $this->creatorFollowRepository->getFollowedAtByCreatorUserId(
             $dungeonRoutesByAuthorId->keys()->map(static fn($authorId): int => (int)$authorId)->all(),
         );
 
         return $dungeonRoutesByAuthorId
-            ->map(static fn(Collection $dungeonRoutes, int $authorId): RouteChangeCandidate => new RouteChangeCandidate(
-                $authorId,
-                $dungeonRoutes->values(),
-                collect($followerUserIdsByCreatorUserId[$authorId] ?? [])
-                    ->reject(static fn(int $userId): bool => $userId === $authorId)
-                    ->unique()
-                    ->values()
-                    ->all(),
-            ))
+            ->map(static function (Collection $dungeonRoutes, int $authorId) use ($followedAtByCreatorUserId): RouteChangeCandidate {
+                $followedAtByUserId = $followedAtByCreatorUserId[$authorId] ?? [];
+                unset($followedAtByUserId[$authorId]);
+
+                return new RouteChangeCandidate(
+                    $authorId,
+                    $dungeonRoutes->values(),
+                    array_keys($followedAtByUserId),
+                    array_filter($followedAtByUserId, static fn(?Carbon $followedAt): bool => $followedAt !== null),
+                );
+            })
             ->values();
     }
 

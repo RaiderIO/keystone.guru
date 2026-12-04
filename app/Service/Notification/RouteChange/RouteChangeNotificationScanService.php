@@ -60,10 +60,15 @@ class RouteChangeNotificationScanService implements RouteChangeNotificationScanS
                 continue;
             }
 
-            $suppressedUserIds = $dungeonRoutes
-                ->flatMap(static fn(DungeonRoute $dungeonRoute): array => $suppressedUserIdsByDungeonRouteId[$dungeonRoute->id] ?? [])
-                ->all();
-            $recipientUserIds = array_values(array_diff($candidate->recipientUserIds, $suppressedUserIds));
+            $recipientUserIds = array_values(array_filter(
+                $candidate->recipientUserIds,
+                fn(int $userId): bool => $this->hasRouteNewTo(
+                    $userId,
+                    $candidate->recipientSinceByUserId[$userId] ?? null,
+                    $dungeonRoutes,
+                    $suppressedUserIdsByDungeonRouteId,
+                ),
+            ));
             if ($recipientUserIds === []) {
                 continue;
             }
@@ -100,8 +105,21 @@ class RouteChangeNotificationScanService implements RouteChangeNotificationScanS
     }
 
     /**
+     * Whether the message covering $dungeonRoutes tells the user about at least one change they have not
+     * heard of: one made at or after $since, and not already announced to them through the suppressing type.
+     *
+     * @param Collection<int, DungeonRoute> $dungeonRoutes
+     * @param array<int, array<int, true>>  $suppressedUserIdsByDungeonRouteId Keyed by dungeon route id, then user id.
+     */
+    private function hasRouteNewTo(int $userId, ?Carbon $since, Collection $dungeonRoutes, array $suppressedUserIdsByDungeonRouteId): bool
+    {
+        return $dungeonRoutes->contains(static fn(DungeonRoute $dungeonRoute): bool => !isset($suppressedUserIdsByDungeonRouteId[$dungeonRoute->id][$userId])
+            && ($since === null || $dungeonRoute->content_updated_at?->greaterThanOrEqualTo($since) === true));
+    }
+
+    /**
      * @param  Collection<int, RouteChangeCandidate> $candidates
-     * @return array<int, array<int, int>>           Keyed by dungeon route id.
+     * @return array<int, array<int, true>>          Keyed by dungeon route id, then user id.
      */
     private function getSuppressedUserIdsByDungeonRouteId(RouteChangeScanSourceInterface $source, Collection $candidates): array
     {
@@ -117,7 +135,10 @@ class RouteChangeNotificationScanService implements RouteChangeNotificationScanS
             }
         }
 
-        return $this->notificationMessageRepository->getRecipientUserIdsOfCurrentChange($suppressingType, $changedAtByDungeonRouteId);
+        return array_map(
+            static fn(array $userIds): array => array_fill_keys($userIds, true),
+            $this->notificationMessageRepository->getRecipientUserIdsOfCurrentChange($suppressingType, $changedAtByDungeonRouteId),
+        );
     }
 
     private function getDedupeKey(NotificationType $type, int $subjectId, Carbon $now): string
