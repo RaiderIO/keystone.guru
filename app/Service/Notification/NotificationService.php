@@ -13,7 +13,6 @@ use App\Repositories\Interfaces\Notification\NotificationMessageRepositoryInterf
 use App\Repositories\Interfaces\Notification\UserNotificationPreferenceRepositoryInterface;
 use App\Repositories\Interfaces\Notification\UserNotificationRepositoryInterface;
 use App\Service\Cache\CacheServiceInterface;
-use App\Service\GameVersion\GameVersionServiceInterface;
 use App\Service\Notification\Channel\NotificationChannelInterface;
 use App\Service\Notification\Dtos\NotificationPruneResult;
 use App\Service\Notification\Dtos\NotificationVisibility;
@@ -50,7 +49,6 @@ class NotificationService implements NotificationServiceInterface
         private readonly UserNotificationPreferenceRepositoryInterface $userNotificationPreferenceRepository,
         private readonly NotificationRenderServiceInterface            $notificationRenderService,
         private readonly CacheServiceInterface                         $cacheService,
-        private readonly GameVersionServiceInterface                   $gameVersionService,
         private readonly NotificationServiceLoggingInterface           $log,
         private readonly array                                         $channels,
     ) {
@@ -224,10 +222,6 @@ class NotificationService implements NotificationServiceInterface
         $getVisibility = function () use ($user, &$visibility): NotificationVisibility {
             return $visibility ??= $this->getVisibility($user);
         };
-        $gameVersionId    = null;
-        $getGameVersionId = function () use ($user, &$gameVersionId): int {
-            return $gameVersionId ??= $this->gameVersionService->getGameVersion($user)->id;
-        };
 
         $targeted = $this->cacheService->remember(
             sprintf(self::UNREAD_COUNT_CACHE_KEY_FORMAT, $user->id),
@@ -241,7 +235,7 @@ class NotificationService implements NotificationServiceInterface
             $targeted = $this->userNotificationRepository->countUnreadForUser($user->id, $getVisibility());
         }
 
-        return $targeted + count($this->getUnreadGlobalMessageIds($user, $getVisibility, $getGameVersionId));
+        return $targeted + count($this->getUnreadGlobalMessageIds($user, $getVisibility));
     }
 
     /**
@@ -256,13 +250,7 @@ class NotificationService implements NotificationServiceInterface
         // Targeted and site-wide notifications live in different shapes, so a page is the newest
         // $limit of each, merged and cut back down to $limit
         $messages = $this->notificationMessageRepository->getTargetedFeedPage($user->id, $visibility, $limit, $cursor)
-            ->concat($this->notificationMessageRepository->getGlobalFeedPage(
-                $user,
-                $this->gameVersionService->getGameVersion($user)->id,
-                $visibility,
-                $limit,
-                $cursor,
-            ))
+            ->concat($this->notificationMessageRepository->getGlobalFeedPage($user, $visibility, $limit, $cursor))
             ->sortByDesc(static fn(NotificationMessage $message): array => [$message->created_at->getTimestamp(), $message->id])
             ->take($limit)
             ->values();
@@ -654,10 +642,9 @@ class NotificationService implements NotificationServiceInterface
      * The site-wide messages a user can still see, wants to see and has not read.
      *
      * @param  callable(): NotificationVisibility $getVisibility
-     * @param  callable(): int                    $getGameVersionId
      * @return array<int, int>
      */
-    private function getUnreadGlobalMessageIds(User $user, callable $getVisibility, callable $getGameVersionId): array
+    private function getUnreadGlobalMessageIds(User $user, callable $getVisibility): array
     {
         $candidateIds = [];
 
@@ -667,7 +654,7 @@ class NotificationService implements NotificationServiceInterface
                 continue;
             }
 
-            if (!$this->isGlobalVisible($user, Carbon::parse($globalMessage['created_at']), $globalMessage['game_version_id'], $getGameVersionId, true)) {
+            if (!$this->isGlobalVisible($user, Carbon::parse($globalMessage['created_at']), $globalMessage['game_version_id'], true)) {
                 continue;
             }
 
@@ -705,19 +692,10 @@ class NotificationService implements NotificationServiceInterface
 
     private function isGlobalVisibleTo(User $user, NotificationMessage $notificationMessage): bool
     {
-        return $this->isGlobalVisible(
-            $user,
-            $notificationMessage->created_at,
-            $notificationMessage->game_version_id,
-            fn(): int => $this->gameVersionService->getGameVersion($user)->id,
-            false,
-        );
+        return $this->isGlobalVisible($user, $notificationMessage->created_at, $notificationMessage->game_version_id, false);
     }
 
-    /**
-     * @param callable(): int $getUserGameVersionId Only called for a message scoped to a game version.
-     */
-    private function isGlobalVisible(User $user, Carbon $createdAt, ?int $gameVersionId, callable $getUserGameVersionId, bool $unreadOnly): bool
+    private function isGlobalVisible(User $user, Carbon $createdAt, ?int $gameVersionId, bool $unreadOnly): bool
     {
         // A site-wide announcement is news, not history: an account created after it was sent never
         // sees it. Timestamps are second-precision, so the boundary is inclusive - signing up in
@@ -726,7 +704,7 @@ class NotificationService implements NotificationServiceInterface
             return false;
         }
 
-        if ($gameVersionId !== null && $gameVersionId !== $getUserGameVersionId()) {
+        if ($gameVersionId !== null && $gameVersionId !== (int)$user->game_version_id) {
             return false;
         }
 

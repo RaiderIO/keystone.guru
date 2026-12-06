@@ -213,7 +213,7 @@ class DungeonRouteRepository extends StubRepository implements DungeonRouteRepos
     {
     }
 
-    public function getAuthorIdsOnOlderMappingVersion(int $dungeonId, int $gameVersionId, int $version): array
+    public function getAuthorIdsOnOlderMappingVersion(int $dungeonId, int $gameVersionId, int $version, Carbon $updatedSince): array
     {
         return [];
     }

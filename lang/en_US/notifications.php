@@ -26,14 +26,4 @@ return [
         'body_without_reader' => 'The mapping of :dungeon was updated; routes on its previous mapping can be upgraded.',
         'preference'          => 'Mapping updates for dungeons you have routes in',
     ],
-    'new_dungeon' => [
-        'title'      => 'New dungeons available',
-        'body'       => ':dungeons has been added to Keystone.guru.',
-        'preference' => 'New dungeons added to Keystone.guru',
-    ],
-    'new_dungeons' => [
-        'body'           => ':dungeons have been added to Keystone.guru.',
-        'separator'      => ', ',
-        'last_separator' => ' and ',
-    ],
 ];

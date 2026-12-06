@@ -39,21 +39,11 @@ interface MappingVersionRepositoryInterface extends BaseRepositoryInterface
      */
     public function getGameVersionKeysByDungeonId(Collection $dungeonIds): Collection;
 
-    public function getMaxId(): ?int;
-
     /**
-     * The mapping versions with an id above $afterId, up to and including $upToId, oldest first.
+     * The newest mapping version of every (dungeon, game version) pair whose dungeon the site shows:
+     * the dungeon and its expansion are active.
      *
      * @return Collection<int, MappingVersion>
      */
-    public function getInIdRange(int $afterId, int $upToId): Collection;
-
-    /**
-     * For each of the given dungeons, the game versions it had a mapping version for among the
-     * mapping versions with an id up to and including $upToId.
-     *
-     * @param  array<int, int>             $dungeonIds
-     * @return array<int, array<int, int>> dungeon id => game version ids
-     */
-    public function getGameVersionIdsByDungeonIdUpToId(array $dungeonIds, int $upToId): array;
+    public function getNewestOfVisibleDungeons(): Collection;
 }

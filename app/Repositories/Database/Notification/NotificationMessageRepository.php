@@ -54,6 +54,11 @@ class NotificationMessageRepository extends DatabaseRepository implements Notifi
         return $dedupeKeyBySubjectId;
     }
 
+    public function existsByDedupeKey(string $dedupeKey): bool
+    {
+        return NotificationMessage::query()->where('dedupe_key', $dedupeKey)->exists();
+    }
+
     /**
      * {@inheritDoc}
      */
@@ -137,7 +142,7 @@ class NotificationMessageRepository extends DatabaseRepository implements Notifi
     /**
      * {@inheritDoc}
      */
-    public function getGlobalFeedPage(User $user, int $gameVersionId, NotificationVisibility $visibility, int $limit, ?NotificationMessage $cursor): EloquentCollection
+    public function getGlobalFeedPage(User $user, NotificationVisibility $visibility, int $limit, ?NotificationMessage $cursor): EloquentCollection
     {
         $query = NotificationMessage::query()
             ->select('notification_messages.*')
@@ -149,26 +154,12 @@ class NotificationMessageRepository extends DatabaseRepository implements Notifi
             ->where('notification_messages.created_at', '>=', $user->created_at)
             ->where(static fn(Builder|QueryBuilder $gameVersionQuery) => $gameVersionQuery
                 ->whereNull('notification_messages.game_version_id')
-                ->orWhere('notification_messages.game_version_id', $gameVersionId));
+                ->orWhere('notification_messages.game_version_id', $user->game_version_id));
 
         return $this->applyCursor($visibility->applyTo($query), $cursor)
             ->orderByDesc('notification_messages.created_at')
             ->orderByDesc('notification_messages.id')
             ->limit($limit)
-            ->get();
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    public function getGlobalsOfTypeForGameVersion(NotificationType $type, int $gameVersionId): EloquentCollection
-    {
-        return NotificationMessage::query()
-            ->where('audience', NotificationAudience::Global)
-            ->where('type', $type)
-            ->where('game_version_id', $gameVersionId)
-            ->orderByDesc('created_at')
-            ->orderByDesc('id')
             ->get();
     }
 

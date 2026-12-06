@@ -90,7 +90,6 @@ use App\Repositories\Database\Metrics\MetricRepository;
 use App\Repositories\Database\MountableAreaRepository;
 use App\Repositories\Database\Notification\GlobalNotificationReadRepository;
 use App\Repositories\Database\Notification\NotificationMessageRepository;
-use App\Repositories\Database\Notification\NotificationScanStateRepository;
 use App\Repositories\Database\Notification\UserNotificationPreferenceRepository;
 use App\Repositories\Database\Notification\UserNotificationRepository;
 use App\Repositories\Database\Npc\NpcBolsteringWhitelistRepository;
@@ -239,7 +238,6 @@ use App\Repositories\Interfaces\Metrics\MetricRepositoryInterface;
 use App\Repositories\Interfaces\MountableAreaRepositoryInterface;
 use App\Repositories\Interfaces\Notification\GlobalNotificationReadRepositoryInterface;
 use App\Repositories\Interfaces\Notification\NotificationMessageRepositoryInterface;
-use App\Repositories\Interfaces\Notification\NotificationScanStateRepositoryInterface;
 use App\Repositories\Interfaces\Notification\UserNotificationPreferenceRepositoryInterface;
 use App\Repositories\Interfaces\Notification\UserNotificationRepositoryInterface;
 use App\Repositories\Interfaces\Npc\NpcBolsteringWhitelistRepositoryInterface;
@@ -443,7 +441,6 @@ class RepositoryServiceProvider extends ServiceProvider
         // Notifications
         $this->app->bind(GlobalNotificationReadRepositoryInterface::class, GlobalNotificationReadRepository::class);
         $this->app->bind(NotificationMessageRepositoryInterface::class, NotificationMessageRepository::class);
-        $this->app->bind(NotificationScanStateRepositoryInterface::class, NotificationScanStateRepository::class);
         $this->app->bind(UserNotificationPreferenceRepositoryInterface::class, UserNotificationPreferenceRepository::class);
         $this->app->bind(UserNotificationRepositoryInterface::class, UserNotificationRepository::class);
 

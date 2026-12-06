@@ -28,9 +28,6 @@ enum NotificationType: string
      */
     case MappingVersionUpgradable = 'mapping_version_upgradable';
 
-    /** One or more dungeons were added, announced site-wide per game version; params: `dungeon_ids`. */
-    case NewDungeon = 'new_dungeon';
-
     public function titleLangKey(): string
     {
         return sprintf('notifications.%s.title', $this->value);
@@ -57,7 +54,6 @@ enum NotificationType: string
             self::FavoriteRouteChanged     => 'fa-star',
             self::CreatorRouteChanged      => 'fa-user-check',
             self::MappingVersionUpgradable => 'fa-sync',
-            self::NewDungeon               => 'fa-dungeon',
         };
     }
 
@@ -72,7 +68,6 @@ enum NotificationType: string
             self::FavoriteRouteChanged     => false,
             self::CreatorRouteChanged      => false,
             self::MappingVersionUpgradable => false,
-            self::NewDungeon               => false,
         };
     }
 
@@ -88,7 +83,7 @@ enum NotificationType: string
     public function supportedChannels(): array
     {
         return match ($this) {
-            self::AdminCustom, self::MajorRelease, self::FavoriteRouteChanged, self::CreatorRouteChanged, self::MappingVersionUpgradable, self::NewDungeon => [NotificationChannel::Internal],
+            self::AdminCustom, self::MajorRelease, self::FavoriteRouteChanged, self::CreatorRouteChanged, self::MappingVersionUpgradable => [NotificationChannel::Internal],
         };
     }
 }

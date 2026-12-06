@@ -820,9 +820,10 @@ class DungeonRouteRepository extends DatabaseRepository implements DungeonRouteR
     /**
      * {@inheritDoc}
      */
-    public function getAuthorIdsOnOlderMappingVersion(int $dungeonId, int $gameVersionId, int $version): array
+    public function getAuthorIdsOnOlderMappingVersion(int $dungeonId, int $gameVersionId, int $version, Carbon $updatedSince): array
     {
         return $this->onOlderMappingVersionQuery($dungeonId, $gameVersionId, $version)
+            ->where('dungeon_routes.updated_at', '>=', $updatedSince)
             ->distinct()
             ->pluck('dungeon_routes.author_id')
             ->map(static fn($authorId): int => (int)$authorId)
