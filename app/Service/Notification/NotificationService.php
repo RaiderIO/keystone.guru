@@ -268,6 +268,7 @@ class NotificationService implements NotificationServiceInterface
             $message,
             $locale,
             $this->isRead($user, $message, $readGlobalIds),
+            $user,
         ));
     }
 

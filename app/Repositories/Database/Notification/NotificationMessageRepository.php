@@ -54,6 +54,11 @@ class NotificationMessageRepository extends DatabaseRepository implements Notifi
         return $dedupeKeyBySubjectId;
     }
 
+    public function findByDedupeKey(string $dedupeKey): ?NotificationMessage
+    {
+        return NotificationMessage::query()->where('dedupe_key', $dedupeKey)->first();
+    }
+
     /**
      * {@inheritDoc}
      */

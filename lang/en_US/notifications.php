@@ -20,4 +20,10 @@ return [
         'body'       => ':name published or updated a route.|:name published or updated :count routes.',
         'preference' => 'Routes published or updated by creators you follow',
     ],
+    'mapping_version_upgradable' => [
+        'title'               => 'A mapping update is available',
+        'body'                => '{0} All your :dungeon routes are on the latest mapping.|{1} :count of your :dungeon routes can be upgraded to the latest mapping.|[2,*] :count of your :dungeon routes can be upgraded to the latest mapping.',
+        'body_without_reader' => 'The mapping of :dungeon was updated; routes on its previous mapping can be upgraded.',
+        'preference'          => 'Mapping updates for dungeons you have routes in',
+    ],
 ];

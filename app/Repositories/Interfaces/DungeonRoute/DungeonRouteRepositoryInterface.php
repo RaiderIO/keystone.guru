@@ -219,4 +219,18 @@ interface DungeonRouteRepositoryInterface extends BaseRepositoryInterface
      * Hands an AI-managed route over to its user, so the MCP server cannot delete it. Its AI provenance is kept.
      */
     public function handOverToUser(DungeonRoute $dungeonRoute): void;
+
+    /**
+     * The authors of the routes that a newer mapping version of their dungeon makes upgradable:
+     * routes on a mapping version of that dungeon and game version below $version, edited since
+     * $updatedSince, leaving out sandbox routes, demo routes and upgrade drafts.
+     *
+     * @return array<int, int>
+     */
+    public function getAuthorIdsOnOlderMappingVersion(int $dungeonId, int $gameVersionId, int $version, Carbon $updatedSince): array;
+
+    /**
+     * How many of one user's routes {@see self::getAuthorIdsOnOlderMappingVersion()} counts them for.
+     */
+    public function countForAuthorOnOlderMappingVersion(int $authorId, int $dungeonId, int $gameVersionId, int $version): int;
 }
