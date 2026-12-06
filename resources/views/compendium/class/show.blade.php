@@ -181,9 +181,9 @@ use Illuminate\Support\Collection;
     @if($reflectSection !== null)
         <?php
         /** @var Collection<int, Spell> $reflectSpells */
-        $reflectSpells = $reflectSection['spells'];
+        $reflectSpells = $reflectSection['spells'] ?? collect();
         /** @var Collection<int, Collection<int, Npc>> $reflectNpcsBySpellId */
-        $reflectNpcsBySpellId = $reflectSection['npcsBySpellId'];
+        $reflectNpcsBySpellId = $reflectSection['npcsBySpellId'] ?? collect();
         ?>
         <div class="compendium_record_section">
             <div class="compendium_record_label">

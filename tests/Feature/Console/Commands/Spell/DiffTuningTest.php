@@ -48,7 +48,7 @@ final class DiffTuningTest extends PublicTestCase
     {
         parent::setUp();
 
-        $this->gameVersionId = GameVersion::firstWhere('key', GameVersion::GAME_VERSION_RETAIL)->id;
+        $this->gameVersionId = GameVersion::query()->where('key', GameVersion::GAME_VERSION_RETAIL)->firstOrFail()->id;
 
         // Never ask the real wago.tools when a build went live
         $this->wagoToolsService = $this->createMockPublic(WagoToolsServiceInterface::class);
@@ -94,23 +94,23 @@ final class DiffTuningTest extends PublicTestCase
         $changes = SpellTuningChange::query()->where('to_build', self::TO_BUILD)->orderBy('spell_id')->orderBy('value_index')->get();
         $this->assertCount(3, $changes);
 
-        $this->assertSame(self::SPELL_ID_CHANGED, $changes[0]->spell_id);
-        $this->assertSame(SpellTuningChangeType::ValueChanged, $changes[0]->change_type);
-        $this->assertSame(self::FROM_BUILD, $changes[0]->from_build);
-        $this->assertSame(2, $changes[0]->to_build_number);
-        $this->assertSame(3.0, $changes[0]->old_coefficient);
-        $this->assertSame(4.0, $changes[0]->new_coefficient);
-        $this->assertEqualsWithDelta(1 / 3, $changes[0]->delta, 1e-9);
+        $this->assertSame(self::SPELL_ID_CHANGED, self::itemAt($changes, 0)->spell_id);
+        $this->assertSame(SpellTuningChangeType::ValueChanged, self::itemAt($changes, 0)->change_type);
+        $this->assertSame(self::FROM_BUILD, self::itemAt($changes, 0)->from_build);
+        $this->assertSame(2, self::itemAt($changes, 0)->to_build_number);
+        $this->assertSame(3.0, self::itemAt($changes, 0)->old_coefficient);
+        $this->assertSame(4.0, self::itemAt($changes, 0)->new_coefficient);
+        $this->assertEqualsWithDelta(1 / 3, self::itemAt($changes, 0)->delta, 1e-9);
 
-        $this->assertSame(self::SPELL_ID_CHANGED, $changes[1]->spell_id);
-        $this->assertSame('10 sec', $changes[1]->old_text);
-        $this->assertSame('25 sec', $changes[1]->new_text);
-        $this->assertNull($changes[1]->delta);
+        $this->assertSame(self::SPELL_ID_CHANGED, self::itemAt($changes, 1)->spell_id);
+        $this->assertSame('10 sec', self::itemAt($changes, 1)->old_text);
+        $this->assertSame('25 sec', self::itemAt($changes, 1)->new_text);
+        $this->assertNull(self::itemAt($changes, 1)->delta);
 
-        $this->assertSame(self::SPELL_ID_REWRITTEN, $changes[2]->spell_id);
-        $this->assertSame(SpellTuningChangeType::DescriptionRewritten, $changes[2]->change_type);
-        $this->assertSame('Stuns for 3 sec.', $changes[2]->old_text);
-        $this->assertSame('Stuns for 3 sec and deals 9,698 damage.', $changes[2]->new_text);
+        $this->assertSame(self::SPELL_ID_REWRITTEN, self::itemAt($changes, 2)->spell_id);
+        $this->assertSame(SpellTuningChangeType::DescriptionRewritten, self::itemAt($changes, 2)->change_type);
+        $this->assertSame('Stuns for 3 sec.', self::itemAt($changes, 2)->old_text);
+        $this->assertSame('Stuns for 3 sec and deals 9,698 damage.', self::itemAt($changes, 2)->new_text);
     }
 
     #[Test]

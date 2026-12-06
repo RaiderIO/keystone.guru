@@ -64,7 +64,7 @@ abstract class DatabaseRepository extends BaseRepository
 
     public function delete(Model $model): bool
     {
-        return $model->delete();
+        return (bool)$model->delete();
     }
 
     /**

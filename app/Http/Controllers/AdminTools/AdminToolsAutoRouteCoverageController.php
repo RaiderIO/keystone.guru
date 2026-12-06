@@ -314,7 +314,7 @@ class AdminToolsAutoRouteCoverageController extends Controller
         int               $enemyFailureCount,
         ?int              $enemyResolutionCount,
     ): array {
-        $required   = $dungeonRoute->mappingVersion->enemy_forces_required;
+        $required   = $dungeonRoute->getMappingVersionOrFail()->enemy_forces_required;
         $percentage = $required > 0 ? round(($dungeonRoute->enemy_forces / $required) * 100, 2) : null;
 
         return [

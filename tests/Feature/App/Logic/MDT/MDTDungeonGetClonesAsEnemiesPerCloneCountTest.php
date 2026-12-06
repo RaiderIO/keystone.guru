@@ -31,6 +31,7 @@ final class MDTDungeonGetClonesAsEnemiesPerCloneCountTest extends PublicTestCase
         // Arrange
         $dungeon        = Dungeon::query()->where('key', 'templeofsethraliss')->firstOrFail();
         $mappingVersion = $dungeon->getCurrentMappingVersion(null, null);
+        $this->assertNotNull($mappingVersion);
 
         $mdtDungeon = app(MDTDungeon::class, [
             'cacheService'       => app(CacheServiceInterface::class),

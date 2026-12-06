@@ -201,7 +201,7 @@ class ProfileController extends Controller
         $season ??= $seasonService->getCurrentSeason(null, GameServerRegion::getUserOrDefaultRegion($user));
 
         return view('profile.overview', [
-            'dungeonRoutes' => $coverageService->getForUser($user, $season),
+            'dungeonRoutes' => $season !== null ? $coverageService->getForUser($user, $season) : collect(),
             'hasOwnRoutes'  => $dungeonRouteRepository->hasNonSandboxRoutesByAuthor($user),
         ]);
     }

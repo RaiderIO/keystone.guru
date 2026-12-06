@@ -26,6 +26,7 @@ use Illuminate\Validation\ValidationException;
 use Random\RandomException;
 use Session;
 use Teapot\StatusCode;
+use UnexpectedValueException;
 
 class RegisterController extends Controller implements HasMiddleware
 {
@@ -96,7 +97,8 @@ class RegisterController extends Controller implements HasMiddleware
     protected function create(array $data): User
     {
         // Attach User role to any new user
-        $userRole = Role::firstWhere('name', Role::ROLE_USER);
+        $userRole = Role::where('name', Role::ROLE_USER)->first()
+            ?? throw new UnexpectedValueException(sprintf('The %s role does not exist', Role::ROLE_USER));
 
         /** @var User $user */
         $user = User::create([

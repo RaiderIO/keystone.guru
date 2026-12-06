@@ -124,13 +124,14 @@ final class ProfileApiTokenControllerTest extends PublicTestCase
         // Arrange
         $user  = $this->createUser(Role::ROLE_USER, featureActive: true);
         $token = $user->createToken('mine', [ApiTokenScope::RoutesRead->value])->getToken();
+        self::assertNotNull($token);
 
         // Act
         $response = $this->actingAs($user)->delete(route('profile.apitoken.destroy', ['tokenId' => $token->id]));
 
         // Assert
         $response->assertRedirect();
-        $this->assertTrue((bool)$token->fresh()->revoked);
+        $this->assertTrue((bool)self::freshModel($token)->revoked);
     }
 
     #[Test]
@@ -139,21 +140,23 @@ final class ProfileApiTokenControllerTest extends PublicTestCase
         // Arrange - a grant that outlived the feature being switched off for its owner
         $user  = $this->createUser(Role::ROLE_USER, featureActive: false);
         $token = $user->createToken('granted earlier', [ApiTokenScope::RoutesRead->value])->getToken();
+        self::assertNotNull($token);
 
         // Act
         $response = $this->actingAs($user)->delete(route('profile.apitoken.destroy', ['tokenId' => $token->id]));
 
         // Assert
         $response->assertRedirect();
-        $this->assertTrue((bool)$token->fresh()->revoked);
+        $this->assertTrue((bool)self::freshModel($token)->revoked);
     }
 
     #[Test]
     public function destroy_givenRefreshTokenRevocationFails_leavesTheAccessTokenListed(): void
     {
         // Arrange - a refresh token table that cannot be written, so the second of the two revocations fails
-        $user                = $this->createUser(Role::ROLE_USER, featureActive: true);
-        $token               = $user->createToken('mine', [ApiTokenScope::RoutesRead->value])->getToken();
+        $user  = $this->createUser(Role::ROLE_USER, featureActive: true);
+        $token = $user->createToken('mine', [ApiTokenScope::RoutesRead->value])->getToken();
+        self::assertNotNull($token);
         $unwritableRefreshes = new class extends RefreshToken {
             protected $table = 'oauth_refresh_tokens_that_do_not_exist';
         };
@@ -165,7 +168,7 @@ final class ProfileApiTokenControllerTest extends PublicTestCase
 
             // Assert - still listed, so the user can retry revoking it
             $response->assertStatus(StatusCode::INTERNAL_SERVER_ERROR);
-            $this->assertFalse((bool)$token->fresh()->revoked);
+            $this->assertFalse((bool)self::freshModel($token)->revoked);
         } finally {
             Passport::useRefreshTokenModel(RefreshToken::class);
         }
@@ -178,13 +181,14 @@ final class ProfileApiTokenControllerTest extends PublicTestCase
         $owner    = $this->createUser(Role::ROLE_USER, featureActive: true);
         $attacker = $this->createUser(Role::ROLE_USER, featureActive: true);
         $token    = $owner->createToken('theirs', [ApiTokenScope::RoutesRead->value])->getToken();
+        self::assertNotNull($token);
 
         // Act
         $response = $this->actingAs($attacker)->delete(route('profile.apitoken.destroy', ['tokenId' => $token->id]));
 
         // Assert
         $response->assertStatus(StatusCode::NOT_FOUND);
-        $this->assertFalse((bool)$token->fresh()->revoked);
+        $this->assertFalse((bool)self::freshModel($token)->revoked);
     }
 
     #[Test]
@@ -284,7 +288,7 @@ final class ProfileApiTokenControllerTest extends PublicTestCase
     private function createUser(string $roleName, bool $featureActive): User
     {
         $user = User::factory()->create();
-        $user->addRole(Role::firstWhere('name', $roleName));
+        $user->addRole(Role::query()->where('name', $roleName)->firstOrFail());
 
         $this->createdUsers[] = $user;
 

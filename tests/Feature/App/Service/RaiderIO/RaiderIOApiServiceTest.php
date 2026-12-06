@@ -78,6 +78,7 @@ final class RaiderIOApiServiceTest extends PublicTestCase
         $result = $service->getCombatLogSegmentsForRun($this->makeSeason(), self::RUN_ID);
 
         // Assert
+        $this->assertNotNull($capturedUrl);
         $this->assertStringContainsString('season=season-mn-1', $capturedUrl);
         $this->assertStringContainsString(sprintf('keystone_run_id=%d', self::RUN_ID), $capturedUrl);
         $this->assertStringContainsString(sprintf('access_key=%s', self::ACCESS_KEY), $capturedUrl);
@@ -561,6 +562,7 @@ final class RaiderIOApiServiceTest extends PublicTestCase
         $service->getHeatmapData(new HeatmapDataFilter($dungeon, CombatLogEventEventType::PlayerDeath, CombatLogEventDataType::PlayerPosition));
 
         // Assert
+        $this->assertNotNull($capturedUrl);
         $this->assertStringStartsWith(sprintf('%s?', self::GRID_URL), $capturedUrl);
         $this->assertStringContainsString(sprintf('challengeModeId=%d', $dungeon->challenge_mode_id), $capturedUrl);
         $this->assertStringContainsString('season=season-mn-1', $capturedUrl);
@@ -596,6 +598,7 @@ final class RaiderIOApiServiceTest extends PublicTestCase
         $service->getHeatmapData(new HeatmapDataFilter($dungeon, CombatLogEventEventType::PlayerDeath, CombatLogEventDataType::PlayerPosition));
 
         // Assert
+        $this->assertNotNull($capturedUrl);
         $this->assertStringStartsWith(sprintf('%s?', self::CONTINENT_GRID_URL), $capturedUrl);
         $this->assertStringContainsString(sprintf('%s=1', HeatmapDataFilter::CONTINENT_IDENTIFIER_PARAMETER), $capturedUrl);
         $this->assertStringNotContainsString('season=', $capturedUrl);
@@ -733,6 +736,7 @@ final class RaiderIOApiServiceTest extends PublicTestCase
         $this->getHeatmapDataIgnoringInvalidResponse($service, $heatmapDataFilter);
 
         // Assert
+        $this->assertNotNull($capturedUrl);
         $this->assertStringStartsWith('https://raider.io/api/v1/live-tracking/heatmaps/grid?', $capturedUrl);
         $this->assertSame([
             'challengeModeId'            => (string)self::CHALLENGE_MODE_ID,
@@ -771,6 +775,7 @@ final class RaiderIOApiServiceTest extends PublicTestCase
         $this->getHeatmapDataIgnoringInvalidResponse($service, $heatmapDataFilter);
 
         // Assert
+        $this->assertNotNull($capturedUrl);
         $query = $this->parseQuery($capturedUrl);
         $this->assertSame('3&challengeModeId=1&injected=yes', $query['excludeAffixIds']);
         $this->assertSame('abc&season=season-tww-1', $query['token']);

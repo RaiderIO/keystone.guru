@@ -191,12 +191,15 @@ class SiteController extends Controller
 
         $currentSeason = $seasonService->getCurrentSeason($currentExpansion, $userOrDefaultRegion);
 
-        $thisWeekDungeonRoutes = $discoverService
+        $currentAffixGroup = $currentSeason !== null ? $seasonAffixGroupService->getCurrentAffixGroup($currentSeason, $userOrDefaultRegion) : null;
+        $nextAffixGroup    = $currentSeason !== null ? $seasonAffixGroupService->getNextAffixGroup($currentSeason, $userOrDefaultRegion) : null;
+
+        $thisWeekDungeonRoutes = $currentAffixGroup === null ? collect() : $discoverService
             ->withLimit(config('keystoneguru.discover.limits.affix_overview'))
-            ->popularByAffixGroup($currentSeason !== null ? $seasonAffixGroupService->getCurrentAffixGroup($currentSeason, $userOrDefaultRegion) : null);
-        $nextWeekDungeonRoutes = $discoverService
+            ->popularByAffixGroup($currentAffixGroup);
+        $nextWeekDungeonRoutes = $nextAffixGroup === null ? collect() : $discoverService
             ->withLimit(config('keystoneguru.discover.limits.affix_overview'))
-            ->popularByAffixGroup($currentSeason !== null ? $seasonAffixGroupService->getNextAffixGroup($currentSeason, $userOrDefaultRegion) : null);
+            ->popularByAffixGroup($nextAffixGroup);
         $thumbnailService->dungeonRoutesDisplayed($thisWeekDungeonRoutes->merge($nextWeekDungeonRoutes));
 
         return view('misc.affixes', [

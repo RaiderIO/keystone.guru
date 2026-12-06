@@ -107,11 +107,17 @@ final class CombatLogEntryTest extends PublicTestCase
         $parseEventResult = $combatLogEntry->parseEvent();
 
         // Assert
+        self::assertNotNull($combatLogEntry->getParsedTimestamp());
         Assert::assertEquals($expectedDay, $combatLogEntry->getParsedTimestamp()->day);
+        self::assertNotNull($combatLogEntry->getParsedTimestamp());
         Assert::assertEquals($expectedMonth, $combatLogEntry->getParsedTimestamp()->month);
+        self::assertNotNull($combatLogEntry->getParsedTimestamp());
         Assert::assertEquals($expectedHour, $combatLogEntry->getParsedTimestamp()->hour);
+        self::assertNotNull($combatLogEntry->getParsedTimestamp());
         Assert::assertEquals($expectedMinute, $combatLogEntry->getParsedTimestamp()->minute);
+        self::assertNotNull($combatLogEntry->getParsedTimestamp());
         Assert::assertEquals($expectedSecond, $combatLogEntry->getParsedTimestamp()->second);
+        self::assertNotNull($combatLogEntry->getParsedTimestamp());
         Assert::assertEquals($expectedMilliseconds, $combatLogEntry->getParsedTimestamp()->millisecond);
     }
 

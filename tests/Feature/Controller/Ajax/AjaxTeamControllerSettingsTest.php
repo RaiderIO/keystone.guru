@@ -70,7 +70,7 @@ final class AjaxTeamControllerSettingsTest extends AjaxPublicTestCase
 
         // Assert
         $response->assertNoContent();
-        $this->assertSame($role, $this->team->fresh()->default_role);
+        $this->assertSame($role, self::freshModel($this->team)->default_role);
     }
 
     /**
@@ -97,7 +97,7 @@ final class AjaxTeamControllerSettingsTest extends AjaxPublicTestCase
 
         // Assert
         $response->assertForbidden();
-        $this->assertSame(TeamUser::ROLE_MEMBER, $this->team->fresh()->default_role);
+        $this->assertSame(TeamUser::ROLE_MEMBER, self::freshModel($this->team)->default_role);
     }
 
     #[Test]
@@ -110,7 +110,7 @@ final class AjaxTeamControllerSettingsTest extends AjaxPublicTestCase
 
         // Assert
         $response->assertNoContent();
-        $this->assertSame(TeamUser::ROLE_COLLABORATOR, $this->team->fresh()->default_role);
+        $this->assertSame(TeamUser::ROLE_COLLABORATOR, self::freshModel($this->team)->default_role);
     }
 
     #[Test]
@@ -128,7 +128,7 @@ final class AjaxTeamControllerSettingsTest extends AjaxPublicTestCase
 
             // Assert
             $response->assertForbidden();
-            $this->assertSame(TeamUser::ROLE_MEMBER, $this->team->fresh()->default_role);
+            $this->assertSame(TeamUser::ROLE_MEMBER, self::freshModel($this->team)->default_role);
         } finally {
             $outsider->delete();
         }
@@ -150,7 +150,7 @@ final class AjaxTeamControllerSettingsTest extends AjaxPublicTestCase
         // Assert
         $response->assertUnprocessable();
         $response->assertJsonValidationErrors(['default_role']);
-        $this->assertSame(TeamUser::ROLE_MEMBER, $this->team->fresh()->default_role);
+        $this->assertSame(TeamUser::ROLE_MEMBER, self::freshModel($this->team)->default_role);
     }
 
     /**
@@ -191,7 +191,7 @@ final class AjaxTeamControllerSettingsTest extends AjaxPublicTestCase
 
         // Assert
         $response->assertOk();
-        $newInviteCode = $this->team->fresh()->invite_code;
+        $newInviteCode = self::freshModel($this->team)->invite_code;
         $this->assertNotSame($oldInviteCode, $newInviteCode);
         $response->assertExactJson(['new_invite_link' => route('team.invite', ['invitecode' => $newInviteCode])]);
     }
@@ -219,7 +219,7 @@ final class AjaxTeamControllerSettingsTest extends AjaxPublicTestCase
 
         // Assert
         $response->assertMethodNotAllowed();
-        $this->assertSame($oldInviteCode, $this->team->fresh()->invite_code);
+        $this->assertSame($oldInviteCode, self::freshModel($this->team)->invite_code);
     }
 
     #[Test]
@@ -233,7 +233,7 @@ final class AjaxTeamControllerSettingsTest extends AjaxPublicTestCase
 
         // Assert
         $response->assertForbidden();
-        $this->assertSame($this->team->invite_code, $this->team->fresh()->invite_code);
+        $this->assertSame($this->team->invite_code, self::freshModel($this->team)->invite_code);
     }
 
     #[Test]
@@ -247,7 +247,7 @@ final class AjaxTeamControllerSettingsTest extends AjaxPublicTestCase
 
         // Assert
         $response->assertOk();
-        $this->assertNotSame($oldInviteCode, $this->team->fresh()->invite_code);
+        $this->assertNotSame($oldInviteCode, self::freshModel($this->team)->invite_code);
     }
 
     #[Test]
@@ -265,7 +265,7 @@ final class AjaxTeamControllerSettingsTest extends AjaxPublicTestCase
 
             // Assert
             $response->assertForbidden();
-            $this->assertSame($this->team->invite_code, $this->team->fresh()->invite_code);
+            $this->assertSame($this->team->invite_code, self::freshModel($this->team)->invite_code);
         } finally {
             $outsider->delete();
         }
@@ -282,7 +282,7 @@ final class AjaxTeamControllerSettingsTest extends AjaxPublicTestCase
 
         // Assert
         $response->assertUnauthorized();
-        $this->assertSame($this->team->invite_code, $this->team->fresh()->invite_code);
+        $this->assertSame($this->team->invite_code, self::freshModel($this->team)->invite_code);
     }
 
     private function createTeamMember(string $role): User

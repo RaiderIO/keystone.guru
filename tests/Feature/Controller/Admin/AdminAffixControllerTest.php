@@ -39,7 +39,7 @@ final class AdminAffixControllerTest extends PublicTestCase
     {
         // Arrange
         $user = User::factory()->create();
-        $user->addRole(Role::firstWhere('name', Role::ROLE_USER));
+        $user->addRole(Role::query()->where('name', Role::ROLE_USER)->firstOrFail());
         $this->be($user);
 
         try {
@@ -199,7 +199,7 @@ final class AdminAffixControllerTest extends PublicTestCase
 
             // Assert
             $response->assertSessionHasErrors('key');
-            $this->assertSame('Original name', $affix->fresh()->name);
+            $this->assertSame('Original name', self::freshModel($affix)->name);
         } finally {
             $affix?->delete();
         }

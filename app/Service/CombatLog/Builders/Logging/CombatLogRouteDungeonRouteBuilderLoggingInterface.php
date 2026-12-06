@@ -4,9 +4,9 @@ namespace App\Service\CombatLog\Builders\Logging;
 
 interface CombatLogRouteDungeonRouteBuilderLoggingInterface extends DungeonRouteBuilderLoggingInterface
 {
-    public function buildKillZonesFloorAssigningDefaultFloor(int $currentFloorId): void;
+    public function buildKillZonesFloorAssigningDefaultFloor(?int $currentFloorId): void;
 
-    public function buildKillZonesNewCurrentFloor(int $floorId, int $uiMapId): void;
+    public function buildKillZonesNewCurrentFloor(int $floorId, ?int $uiMapId): void;
 
     public function buildKillZonesNewCurrentFloorFromResolvedEnemy(int $enemyId, int $floorId, int $uiMapId): void;
 

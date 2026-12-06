@@ -453,7 +453,7 @@ final class DungeonRouteSaveServiceSaveTest extends DungeonRouteSaveServiceTestC
 
             // Assert
             $this->assertTrue($result);
-            $this->assertFalse((bool)$route->fresh()->demo);
+            $this->assertFalse((bool)self::freshModel($route)->demo);
         } finally {
             Auth::logout();
             if ($route->exists) {
@@ -693,7 +693,9 @@ final class DungeonRouteSaveServiceSaveTest extends DungeonRouteSaveServiceTestC
         $this->assertGreaterThanOrEqual(2, $affixGroups->count(), 'Need at least 2 non-teeming affix groups for this test');
 
         $oldAffixGroup = $affixGroups->get(0);
+        $this->assertNotNull($oldAffixGroup);
         $newAffixGroup = $affixGroups->get(1);
+        $this->assertNotNull($newAffixGroup);
 
         DungeonRouteAffixGroup::create([
             'dungeon_route_id' => $route->id,
@@ -881,7 +883,7 @@ final class DungeonRouteSaveServiceSaveTest extends DungeonRouteSaveServiceTestC
         );
         $demoRoute = DungeonRoute::factory()->create([
             'dungeon_id'         => $dungeon->id,
-            'mapping_version_id' => $dungeon->getCurrentMappingVersion(null, null)->id,
+            'mapping_version_id' => $dungeon->getCurrentMappingVersionOrFail()->id,
             'demo'               => true,
             'teeming'            => false,
         ]);
@@ -981,7 +983,7 @@ final class DungeonRouteSaveServiceSaveTest extends DungeonRouteSaveServiceTestC
 
             // Assert
             $this->assertTrue($result);
-            $this->assertEquals('Updated Title', $route->fresh()->title);
+            $this->assertEquals('Updated Title', self::freshModel($route)->title);
         } finally {
             $this->cleanupRoute($route);
         }
@@ -1038,7 +1040,7 @@ final class DungeonRouteSaveServiceSaveTest extends DungeonRouteSaveServiceTestC
             $this->assertTrue($result);
             $this->assertEquals(
                 Season::SEASON_TWW_S2,
-                $route->fresh()->season_id,
+                self::freshModel($route)->season_id,
                 'Editing a route must not move it to a newer season',
             );
         } finally {
@@ -1065,7 +1067,7 @@ final class DungeonRouteSaveServiceSaveTest extends DungeonRouteSaveServiceTestC
 
             // Assert
             $this->assertTrue($result);
-            $this->assertEquals(Season::SEASON_TWW_S3, $route->fresh()->season_id);
+            $this->assertEquals(Season::SEASON_TWW_S3, self::freshModel($route)->season_id);
         } finally {
             $this->cleanupRoute($route);
         }
@@ -1094,7 +1096,7 @@ final class DungeonRouteSaveServiceSaveTest extends DungeonRouteSaveServiceTestC
 
             // Assert
             $this->assertTrue($result);
-            $this->assertEquals(Season::SEASON_TWW_S3, $route->fresh()->season_id);
+            $this->assertEquals(Season::SEASON_TWW_S3, self::freshModel($route)->season_id);
         } finally {
             $this->cleanupRoute($route);
         }
@@ -1109,7 +1111,7 @@ final class DungeonRouteSaveServiceSaveTest extends DungeonRouteSaveServiceTestC
     {
         // Arrange — a dungeon start belonging to the dungeon's current mapping version
         $dungeon      = $this->getRetailDungeon();
-        $dungeonStart = $this->createDungeonStart($dungeon->getCurrentMappingVersion(null, null)->id, $dungeon->floors->first()->id);
+        $dungeonStart = $this->createDungeonStart($dungeon->getCurrentMappingVersionOrFail()->id, $dungeon->floors->firstOrFail()->id);
         $service      = $this->buildService(seasonService: $this->noSeasonService(), thumbnailService: $this->thumbnailServiceAllowingRefresh());
         $route        = new DungeonRoute();
         $validated    = [
@@ -1165,11 +1167,12 @@ final class DungeonRouteSaveServiceSaveTest extends DungeonRouteSaveServiceTestC
     {
         // Arrange — an existing route on a now-outdated mapping version. The chosen start belongs to
         // the route's own mapping version, so it must be validated against that (not the current one).
-        $dungeon      = $this->getRetailDungeon();
-        $existingMV   = $dungeon->getCurrentMappingVersion(null, null);
+        $dungeon    = $this->getRetailDungeon();
+        $existingMV = $dungeon->getCurrentMappingVersion(null, null);
+        $this->assertNotNull($existingMV);
         $newerMV      = $this->createNewerMappingVersion($dungeon, $existingMV);
         $route        = DungeonRoute::factory()->create(['dungeon_id' => $dungeon->id, 'mapping_version_id' => $existingMV->id]);
-        $dungeonStart = $this->createDungeonStart($existingMV->id, $dungeon->floors->first()->id);
+        $dungeonStart = $this->createDungeonStart($existingMV->id, $dungeon->floors->firstOrFail()->id);
 
         $service   = $this->buildService(seasonService: $this->noSeasonService());
         $validated = [

@@ -25,20 +25,20 @@ final class PullOrderToolsTest extends McpTestCase
         $user                       = $this->actingAsMcpUser($this->createUser());
         $dungeonRoute               = $this->createDungeonRoute($user, $dungeon, $mappingVersion);
         $packs                      = $this->getPacksWithEnemies($mappingVersion, 3);
-        $pulls                      = $packs->values()->map(fn($pack, int $i) => $this->createPull($dungeonRoute, $i + 1, $pack->enemies->pluck('id')->all()));
+        $pulls                      = collect($packs)->map(fn($pack, int $i) => $this->createPull($dungeonRoute, $i + 1, $pack->enemies->pluck('id')->all()));
 
         // Act
         $response = KeystoneGuruServer::tool(ReorderPullsTool::class, [
             'route'    => $dungeonRoute->public_key,
-            'pull_ids' => [$pulls[2]->id, $pulls[0]->id, $pulls[1]->id],
+            'pull_ids' => [self::itemAt($pulls, 2)->id, self::itemAt($pulls, 0)->id, self::itemAt($pulls, 1)->id],
         ]);
 
         // Assert
         $response->assertHasNoErrors();
-        $this->assertSame(1, $pulls[2]->fresh()->index);
-        $this->assertSame(2, $pulls[0]->fresh()->index);
-        $this->assertSame(3, $pulls[1]->fresh()->index);
-        $this->assertSame([$pulls[2]->id, $pulls[0]->id, $pulls[1]->id], array_column($this->structuredContent($response)['pulls'], 'id'));
+        $this->assertSame(1, self::freshModel(self::itemAt($pulls, 2))->index);
+        $this->assertSame(2, self::freshModel(self::itemAt($pulls, 0))->index);
+        $this->assertSame(3, self::freshModel(self::itemAt($pulls, 1))->index);
+        $this->assertSame([self::itemAt($pulls, 2)->id, self::itemAt($pulls, 0)->id, self::itemAt($pulls, 1)->id], array_column($this->structuredContent($response)['pulls'], 'id'));
     }
 
     #[Test]
@@ -61,8 +61,8 @@ final class PullOrderToolsTest extends McpTestCase
 
         // Assert
         $response->assertHasNoErrors();
-        $this->assertSame(1, $secondPull->fresh()->index);
-        $this->assertSame(2, $firstPull->fresh()->index);
+        $this->assertSame(1, self::freshModel($secondPull)->index);
+        $this->assertSame(2, self::freshModel($firstPull)->index);
     }
 
     #[Test]
@@ -84,8 +84,8 @@ final class PullOrderToolsTest extends McpTestCase
 
         // Assert
         $response->assertHasErrors(['every pull id']);
-        $this->assertSame(1, $firstPull->fresh()->index);
-        $this->assertSame(2, $secondPull->fresh()->index);
+        $this->assertSame(1, self::freshModel($firstPull)->index);
+        $this->assertSame(2, self::freshModel($secondPull)->index);
     }
 
     #[Test]
@@ -107,7 +107,7 @@ final class PullOrderToolsTest extends McpTestCase
 
         // Assert
         $response->assertHasErrors([__('mcp.error.route_not_found', ['route' => $dungeonRoute->public_key])]);
-        $this->assertSame(1, $firstPull->fresh()->index);
+        $this->assertSame(1, self::freshModel($firstPull)->index);
     }
 
     #[Test]
@@ -118,19 +118,19 @@ final class PullOrderToolsTest extends McpTestCase
         $user                       = $this->actingAsMcpUser($this->createUser());
         $dungeonRoute               = $this->createDungeonRoute($user, $dungeon, $mappingVersion);
         $packs                      = $this->getPacksWithEnemies($mappingVersion, 3);
-        $pulls                      = $packs->values()->map(fn($pack, int $i) => $this->createPull($dungeonRoute, $i + 1, $pack->enemies->pluck('id')->all()));
+        $pulls                      = collect($packs)->map(fn($pack, int $i) => $this->createPull($dungeonRoute, $i + 1, $pack->enemies->pluck('id')->all()));
 
         // Act
         $response = KeystoneGuruServer::tool(RemovePullTool::class, [
             'route'   => $dungeonRoute->public_key,
-            'pull_id' => $pulls[1]->id,
+            'pull_id' => self::itemAt($pulls, 1)->id,
         ]);
 
         // Assert
         $response->assertHasNoErrors();
-        $this->assertNull(KillZone::find($pulls[1]->id));
-        $this->assertSame(1, $pulls[0]->fresh()->index);
-        $this->assertSame(2, $pulls[2]->fresh()->index);
+        $this->assertNull(KillZone::find(self::itemAt($pulls, 1)->id));
+        $this->assertSame(1, self::freshModel(self::itemAt($pulls, 0))->index);
+        $this->assertSame(2, self::freshModel(self::itemAt($pulls, 2))->index);
         $this->assertSame(2, $this->structuredContent($response)['pull_count']);
     }
 

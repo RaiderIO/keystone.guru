@@ -242,7 +242,7 @@ final class FanOutNotificationTest extends PublicTestCase
     private function createUser(string $role): User
     {
         $user = User::factory()->create();
-        $user->addRole(Role::firstWhere('name', $role));
+        $user->addRole(Role::query()->where('name', $role)->firstOrFail());
 
         return $user;
     }

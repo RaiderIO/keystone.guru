@@ -44,7 +44,7 @@ abstract class MDTImportStringServiceTestBase extends MDTExportStringServiceTest
 
     protected function createBrushlineForRoute(DungeonRoute $dungeonRoute): Brushline
     {
-        $floor = $dungeonRoute->dungeon->floors()->first();
+        $floor = $dungeonRoute->dungeon->floors()->firstOrFail();
 
         $brushline = Brushline::create([
             'dungeon_route_id' => $dungeonRoute->id,
@@ -70,7 +70,7 @@ abstract class MDTImportStringServiceTestBase extends MDTExportStringServiceTest
 
     protected function createArrowForRoute(DungeonRoute $dungeonRoute): Arrow
     {
-        $floor = $dungeonRoute->dungeon->floors()->first();
+        $floor = $dungeonRoute->dungeon->floors()->firstOrFail();
 
         $arrow = Arrow::create([
             'dungeon_route_id' => $dungeonRoute->id,

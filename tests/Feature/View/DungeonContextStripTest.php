@@ -71,7 +71,7 @@ final class DungeonContextStripTest extends PublicTestCase
     {
         // Arrange
         $this->actingAsGuest();
-        $mop      = GameVersion::firstWhere('key', GameVersion::GAME_VERSION_MOP);
+        $mop      = GameVersion::query()->where('key', GameVersion::GAME_VERSION_MOP)->firstOrFail();
         $dungeons = $this->getDungeons(GameVersion::GAME_VERSION_MOP);
         /** @var Dungeon|null $dungeon */
         $dungeon                 = $dungeons->first(static fn(Dungeon $dungeon) => $dungeon->getCurrentMappingVersionForGameVersion($mop) !== null);
@@ -109,6 +109,7 @@ final class DungeonContextStripTest extends PublicTestCase
         $dungeons = $this->getDungeons(GameVersion::GAME_VERSION_CLASSIC_ERA);
         $raid     = $dungeons->first(static fn(Dungeon $dungeon) => $dungeon->raid);
         $dungeon  = $dungeons->first(static fn(Dungeon $dungeon) => !$dungeon->raid);
+        self::assertNotNull($dungeon);
 
         $this->assertNotNull($raid, 'Need a seeded Classic Era raid');
 
@@ -287,7 +288,7 @@ final class DungeonContextStripTest extends PublicTestCase
             $html,
         );
         $this->assertMatchesRegularExpression(
-            $this->getViewsChipPattern($dungeons->get(3), __('view_common.dungeon.list.chips.not_viewed'), '0%', '0'),
+            $this->getViewsChipPattern(self::itemAt($dungeons, 3), __('view_common.dungeon.list.chips.not_viewed'), '0%', '0'),
             $html,
         );
     }
@@ -297,7 +298,7 @@ final class DungeonContextStripTest extends PublicTestCase
     {
         // Arrange
         $dungeons   = $this->getDungeons(GameVersion::GAME_VERSION_CLASSIC_ERA);
-        $viewShares = collect([$dungeons->get(1)->id => 1.0, $dungeons->get(2)->id => 0.001, $dungeons->get(3)->id => 0.999]);
+        $viewShares = collect([self::itemAt($dungeons, 1)->id => 1.0, self::itemAt($dungeons, 2)->id => 0.001, self::itemAt($dungeons, 3)->id => 0.999]);
 
         // Act
         $html = $this->renderList(GameVersion::GAME_VERSION_CLASSIC_ERA, $dungeons, null, $viewShares);
@@ -316,7 +317,7 @@ final class DungeonContextStripTest extends PublicTestCase
         $dungeons = $this->getDungeons(GameVersion::GAME_VERSION_CLASSIC_ERA);
         /** @var Dungeon $selected */
         $selected   = $dungeons->get(1);
-        $viewShares = collect([$dungeons->first()->id => 1.0, $selected->id => 0.5]);
+        $viewShares = collect([$dungeons->firstOrFail()->id => 1.0, $selected->id => 0.5]);
         $views      = e(__('view_common.dungeon.list.chips.view_share', ['percent' => 50]));
 
         // Act
@@ -334,7 +335,7 @@ final class DungeonContextStripTest extends PublicTestCase
         $dungeons = $this->getDungeons(GameVersion::GAME_VERSION_CLASSIC_ERA);
 
         // Act
-        $html = $this->renderList(GameVersion::GAME_VERSION_CLASSIC_ERA, $dungeons, $dungeons->first()->key);
+        $html = $this->renderList(GameVersion::GAME_VERSION_CLASSIC_ERA, $dungeons, $dungeons->firstOrFail()->key);
 
         // Assert
         $this->assertStringContainsString('class="dungeon_strip_chip"', $html);
@@ -574,7 +575,7 @@ final class DungeonContextStripTest extends PublicTestCase
 
         // Act
         $html = view('common.dungeon.list', [
-            'gameVersion'       => GameVersion::firstWhere('key', GameVersion::GAME_VERSION_RETAIL),
+            'gameVersion'       => GameVersion::query()->where('key', GameVersion::GAME_VERSION_RETAIL)->firstOrFail(),
             'dungeons'          => $dungeons,
             'useAbbreviation'   => true,
             'links'             => collect(),
@@ -665,16 +666,16 @@ final class DungeonContextStripTest extends PublicTestCase
     public function render_givenForever_tintsItsOwnDungeonsAndListsThemFirstInTheirGroup(): void
     {
         // Arrange
-        $forever             = GameVersion::firstWhere('key', GameVersion::GAME_VERSION_FOREVER);
+        $forever             = GameVersion::query()->where('key', GameVersion::GAME_VERSION_FOREVER)->firstOrFail();
         $dungeons            = $this->getDungeons(GameVersion::GAME_VERSION_FOREVER);
         $exclusiveDungeonIds = app(DungeonServiceInterface::class)->getExclusiveDungeonIds($forever, $dungeons);
         /** @var Dungeon|null $exclusiveDungeon */
         $exclusiveDungeon = $dungeons->firstWhere('key', 'the_hall_of_thanes');
+        $this->assertNotNull($exclusiveDungeon, 'Need the seeded Forever dungeon The Hall of Thanes');
         /** @var Dungeon|null $inheritedDungeon */
         $inheritedDungeon = $dungeons->first(static fn(Dungeon $dungeon) => !$exclusiveDungeonIds->contains($dungeon->id) && !$dungeon->raid);
         $exclusiveCount   = $dungeons->filter(static fn(Dungeon $dungeon) => $exclusiveDungeonIds->contains($dungeon->id) && !$dungeon->raid && $dungeon->getSelectorGroup() === $exclusiveDungeon->getSelectorGroup())->count();
 
-        $this->assertNotNull($exclusiveDungeon, 'Need the seeded Forever dungeon The Hall of Thanes');
         $this->assertNotNull($inheritedDungeon, 'Need a seeded dungeon Forever inherits from Classic Era');
 
         // Act
@@ -699,7 +700,7 @@ final class DungeonContextStripTest extends PublicTestCase
     public function renderSheet_givenForever_tintsItsOwnDungeonsAndListsThemFirstInTheirGroup(): void
     {
         // Arrange
-        $forever             = GameVersion::firstWhere('key', GameVersion::GAME_VERSION_FOREVER);
+        $forever             = GameVersion::query()->where('key', GameVersion::GAME_VERSION_FOREVER)->firstOrFail();
         $dungeons            = $this->getDungeons(GameVersion::GAME_VERSION_FOREVER);
         $exclusiveDungeonIds = app(DungeonServiceInterface::class)->getExclusiveDungeonIds($forever, $dungeons);
         /** @var Dungeon|null $exclusiveDungeon */
@@ -726,7 +727,7 @@ final class DungeonContextStripTest extends PublicTestCase
      */
     private function getDungeons(string $gameVersionKey): Collection
     {
-        return app(DungeonServiceInterface::class)->getDungeonsForGameVersion(GameVersion::firstWhere('key', $gameVersionKey));
+        return app(DungeonServiceInterface::class)->getDungeonsForGameVersion(GameVersion::query()->where('key', $gameVersionKey)->firstOrFail());
     }
 
     /**
@@ -738,7 +739,7 @@ final class DungeonContextStripTest extends PublicTestCase
     {
         return view('common.dungeon.list', [
             'exclusiveDungeonIds' => $exclusiveDungeonIds ?? collect(),
-            'gameVersion'         => GameVersion::firstWhere('key', $gameVersionKey),
+            'gameVersion'         => GameVersion::query()->where('key', $gameVersionKey)->firstOrFail(),
             'dungeons'            => $dungeons,
             'useAbbreviation'     => true,
             'selected'            => $selected,
@@ -756,7 +757,7 @@ final class DungeonContextStripTest extends PublicTestCase
     {
         return view('common.layout.nav.dungeoncontext', [
             'exclusiveDungeonIds' => $exclusiveDungeonIds ?? collect(),
-            'gameVersion'         => GameVersion::firstWhere('key', $gameVersionKey),
+            'gameVersion'         => GameVersion::query()->where('key', $gameVersionKey)->firstOrFail(),
             'dungeons'            => $dungeons,
             'selectedDungeon'     => null,
             'links'               => $dungeons->mapWithKeys(static fn(Dungeon $dungeon) => [$dungeon->key => sprintf('/link/%s', $dungeon->key)]),

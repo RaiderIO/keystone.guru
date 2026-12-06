@@ -63,7 +63,7 @@ final class NpcHealthDataExtractorTest extends PublicTestCase
         // Assert
         $observations = $extractor->getObservations();
         $this->assertCount(1, $observations);
-        $observation = $observations->first();
+        $observation = $observations->firstOrFail();
         $this->assertSame(self::NPC_ID, $observation->npcId);
         $this->assertSame($this->dungeon->id, $observation->dungeonId);
         $this->assertSame(7, $observation->keyLevel);
@@ -160,7 +160,7 @@ final class NpcHealthDataExtractorTest extends PublicTestCase
 
         // Assert
         $this->assertCount(1, $extractor->getObservations());
-        $this->assertSame(694_057, $extractor->getObservations()->first()->getMostObservedMaxHp());
+        $this->assertSame(694_057, $extractor->getObservations()->firstOrFail()->getMostObservedMaxHp());
     }
 
     #[Test]
@@ -171,6 +171,7 @@ final class NpcHealthDataExtractorTest extends PublicTestCase
         $currentDungeon = new DataExtractionCurrentDungeon($this->dungeon, 2);
         $parsedEvent    = new CombatLogEntry('8/2/2024 16:24:18.477-4  ZONE_CHANGE,2652,"The Stonevault",23')
             ->parseEvent([], CombatLogVersion::RETAIL_11_0_5);
+        $this->assertNotNull($parsedEvent);
 
         // Act
         $extractor->extractData($this->result, $currentDungeon, $parsedEvent);
@@ -192,7 +193,7 @@ final class NpcHealthDataExtractorTest extends PublicTestCase
         $extractor->extractData($this->result, $currentDungeon, $this->parsedEvent(self::CREATURE_GUID, self::NO_OWNER_GUID, 1_000_000));
 
         // Assert
-        $observation = $extractor->getObservations()->first();
+        $observation = $extractor->getObservations()->firstOrFail();
         $this->assertSame(3, $observation->getSampleCount());
         $this->assertSame(1_000_000, $observation->getMostObservedMaxHp());
     }
@@ -209,7 +210,7 @@ final class NpcHealthDataExtractorTest extends PublicTestCase
         $extractor->extractData($this->result, $currentDungeon, $this->parsedEvent(self::CREATURE_GUID, self::NO_OWNER_GUID, 1_000_000));
 
         // Assert - a buff only ever raises max HP, so the lower value is the unbuffed one
-        $this->assertSame(1_000_000, $extractor->getObservations()->first()->getMostObservedMaxHp());
+        $this->assertSame(1_000_000, $extractor->getObservations()->firstOrFail()->getMostObservedMaxHp());
     }
 
     #[Test]
@@ -229,7 +230,7 @@ final class NpcHealthDataExtractorTest extends PublicTestCase
 
         // Assert
         $this->assertCount(1, $extractor->getObservations());
-        $this->assertSame(2, $extractor->getObservations()->first()->getSampleCount());
+        $this->assertSame(2, $extractor->getObservations()->firstOrFail()->getSampleCount());
     }
 
     #[Test]
@@ -286,7 +287,10 @@ final class NpcHealthDataExtractorTest extends PublicTestCase
 
     private function parsedEvent(string $infoGuid, string $ownerGuid, int $maxHp): BaseEvent
     {
-        return new CombatLogEntry(sprintf(self::RAW_EVENT_TEMPLATE, $infoGuid, $ownerGuid, $maxHp))
+        $baseEvent = new CombatLogEntry(sprintf(self::RAW_EVENT_TEMPLATE, $infoGuid, $ownerGuid, $maxHp))
             ->parseEvent([], CombatLogVersion::RETAIL_11_0_5);
+        self::assertNotNull($baseEvent);
+
+        return $baseEvent;
     }
 }

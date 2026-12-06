@@ -18,7 +18,7 @@ $existingGameVersions = $npc->npcHealths->keyBy('game_version_id');
 $gameVersionsSelect   = $allGameVersions
     ->mapWithKeys(static fn(GameVersion $gameVersion) => [$gameVersion->id => __($gameVersion->name)])
     // When editing, we want the game version of the npc health to be available still
-    ->when($npcHealth !== null, static function (Collection $collection) use ($npcHealth, $existingGameVersions) {
+    ->when($npcHealth, static function (Collection $collection, NpcHealth $npcHealth) use ($existingGameVersions) {
         // Remove it from the existing game versions so it can be selected again
         unset($existingGameVersions[$npcHealth->game_version_id]);
 

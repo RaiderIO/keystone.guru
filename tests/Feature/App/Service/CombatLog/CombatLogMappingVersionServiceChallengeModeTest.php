@@ -223,7 +223,7 @@ final class CombatLogMappingVersionServiceChallengeModeTest extends PublicTestCa
 
     private function getRetailGameVersion(): GameVersion
     {
-        return GameVersion::firstWhere('key', GameVersion::GAME_VERSION_RETAIL);
+        return GameVersion::query()->where('key', GameVersion::GAME_VERSION_RETAIL)->firstOrFail();
     }
 
     /**

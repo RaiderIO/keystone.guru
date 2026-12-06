@@ -116,7 +116,7 @@ final class PatreonServicePlanTest extends PublicTestCase
         $this->assertSame(ApplyPaidBenefitsForMemberResult::UnknownTiers, $result);
         $this->assertSame(
             1,
-            PatreonUserBenefit::query()->where('patreon_user_link_id', $this->patreonUserLink->id)->count(),
+            PatreonUserBenefit::query()->where('patreon_user_link_id', $this->patreonUserLink()->id)->count(),
             'An unresolvable tier must never revoke a benefit the patron is still paying for',
         );
     }
@@ -180,7 +180,7 @@ final class PatreonServicePlanTest extends PublicTestCase
 
         // Assert
         $this->assertSame(ApplyPaidBenefitsForMemberResult::Applied, $result);
-        $this->assertSame(0, PatreonUserBenefit::query()->where('patreon_user_link_id', $this->patreonUserLink->id)->count());
+        $this->assertSame(0, PatreonUserBenefit::query()->where('patreon_user_link_id', $this->patreonUserLink()->id)->count());
     }
 
     #[Test]
@@ -198,13 +198,13 @@ final class PatreonServicePlanTest extends PublicTestCase
 
         // Assert
         $this->assertSame(ApplyPaidBenefitsForMemberResult::Applied, $result);
-        $this->assertSame(2, PatreonUserBenefit::query()->where('patreon_user_link_id', $this->patreonUserLink->id)->count());
+        $this->assertSame(2, PatreonUserBenefit::query()->where('patreon_user_link_id', $this->patreonUserLink()->id)->count());
 
         // Without the stamp there is no way to tell "the sync decided nothing had to change" from
         // "the sync never reached this patron"
-        $this->patreonUserLink->refresh();
-        $this->assertNotNull($this->patreonUserLink->last_seen_at);
-        $this->assertSame(ApplyPaidBenefitsForMemberResult::Applied, $this->patreonUserLink->last_sync_result);
+        $this->patreonUserLink()->refresh();
+        $this->assertNotNull($this->patreonUserLink()->last_seen_at);
+        $this->assertSame(ApplyPaidBenefitsForMemberResult::Applied, $this->patreonUserLink()->last_sync_result);
     }
 
     #[Test]
@@ -276,7 +276,7 @@ final class PatreonServicePlanTest extends PublicTestCase
         return [
             'id'            => 'member-1',
             'type'          => 'member',
-            'attributes'    => ['email' => $this->patreonUserLink === null ? 'nobody@example.test' : $this->patreonUserLink->email],
+            'attributes'    => ['email' => $this->patreonUserLink === null ? 'nobody@example.test' : $this->patreonUserLink()->email],
             'relationships' => ['currently_entitled_tiers' => ['data' => array_map(
                 static fn(string $tierId): array => ['id' => $tierId, 'type' => 'tier'],
                 $entitledTierIds,
@@ -292,14 +292,21 @@ final class PatreonServicePlanTest extends PublicTestCase
         $this->patreonUserLink = ($manuallyGranted ? $factory->manuallyGranted() : $factory)
             ->create(['user_id' => $this->user->id]);
 
-        $this->user->update(['patreon_user_link_id' => $this->patreonUserLink->id]);
+        $this->user->update(['patreon_user_link_id' => $this->patreonUserLink()->id]);
     }
 
     private function grantBenefit(string $benefit): void
     {
         PatreonUserBenefit::create([
-            'patreon_user_link_id' => $this->patreonUserLink->id,
+            'patreon_user_link_id' => $this->patreonUserLink()->id,
             'patreon_benefit_id'   => PatreonBenefit::ALL[$benefit],
         ]);
+    }
+
+    private function patreonUserLink(): PatreonUserLink
+    {
+        $this->assertNotNull($this->patreonUserLink);
+
+        return $this->patreonUserLink;
     }
 }

@@ -18,7 +18,7 @@ final class GetExclusiveDungeonIdsTest extends PublicTestCase
     {
         // Arrange
         $service            = app(DungeonServiceInterface::class);
-        $forever            = GameVersion::firstWhere('key', GameVersion::GAME_VERSION_FOREVER);
+        $forever            = GameVersion::query()->where('key', GameVersion::GAME_VERSION_FOREVER)->firstOrFail();
         $dungeons           = $service->getDungeonsForGameVersion($forever);
         $foreverOnlyDungeon = $dungeons->firstWhere('key', 'the_hall_of_thanes');
         $inheritedDungeon   = $dungeons->first(static fn(Dungeon $dungeon) => $dungeon->mappingVersions()
@@ -41,7 +41,7 @@ final class GetExclusiveDungeonIdsTest extends PublicTestCase
     {
         // Arrange
         $service    = app(DungeonServiceInterface::class);
-        $classicEra = GameVersion::firstWhere('key', GameVersion::GAME_VERSION_CLASSIC_ERA);
+        $classicEra = GameVersion::query()->where('key', GameVersion::GAME_VERSION_CLASSIC_ERA)->firstOrFail();
         $dungeons   = $service->getDungeonsForGameVersion($classicEra);
 
         $this->assertNull($classicEra->parent_game_version_id);

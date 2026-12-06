@@ -171,6 +171,7 @@ final class MDTMappingImportMapPOIsFloorSwitchMarkerTest extends PublicTestCase
 
         $mappingVersion = $dungeon->mappingVersions()->orderByDesc('id')->without('dungeon')->firstOrFail();
         $marker         = $this->findEligibleFloorSwitchMarker($dungeon);
+        $this->assertNotNull($marker);
 
         return [$dungeon, $mappingVersion, $marker->floor, $marker->targetFloor];
     }

@@ -11,7 +11,7 @@ class CombatLogRouteCorrectionBuilderLogging extends StructuredLogging implement
         $this->start(__METHOD__);
     }
 
-    public function getCombatLogRouteEnemyCouldNotBeResolved(int $npcId, string $spawnUid): void
+    public function getCombatLogRouteEnemyCouldNotBeResolved(?int $npcId, ?string $spawnUid): void
     {
         $this->debug(__METHOD__, get_defined_vars());
     }

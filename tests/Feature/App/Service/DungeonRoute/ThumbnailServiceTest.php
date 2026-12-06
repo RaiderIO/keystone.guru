@@ -69,7 +69,7 @@ final class ThumbnailServiceTest extends PublicTestCase
         $dungeon      = $this->getDungeonWithNonFacadeFloor();
         $dungeonRoute = DungeonRoute::factory()->create([
             'dungeon_id'         => $dungeon->id,
-            'mapping_version_id' => $dungeon->getCurrentMappingVersion(null, null)->id,
+            'mapping_version_id' => $dungeon->getCurrentMappingVersionOrFail()->id,
             'author_id'          => 1,
             'expires_at'         => null,
         ]);
@@ -452,7 +452,8 @@ final class ThumbnailServiceTest extends PublicTestCase
 
         $dungeon        = $this->getDungeonWithNonFacadeFloor();
         $mappingVersion = $dungeon->getCurrentMappingVersion(null, null);
-        $dungeonRoute   = DungeonRoute::factory()->create([
+        $this->assertNotNull($mappingVersion);
+        $dungeonRoute = DungeonRoute::factory()->create([
             'dungeon_id'         => $dungeon->id,
             'mapping_version_id' => $mappingVersion->id,
         ]);
@@ -490,7 +491,8 @@ final class ThumbnailServiceTest extends PublicTestCase
 
         $dungeon        = $this->getDungeonWithNonFacadeFloor();
         $mappingVersion = $dungeon->getCurrentMappingVersion(null, null);
-        $dungeonRoute   = DungeonRoute::factory()->create([
+        $this->assertNotNull($mappingVersion);
+        $dungeonRoute = DungeonRoute::factory()->create([
             'dungeon_id'         => $dungeon->id,
             'mapping_version_id' => $mappingVersion->id,
         ]);
@@ -529,7 +531,8 @@ final class ThumbnailServiceTest extends PublicTestCase
 
         $dungeon        = $this->getDungeonWithNonFacadeFloor();
         $mappingVersion = $dungeon->getCurrentMappingVersion(null, null);
-        $dungeonRoute   = DungeonRoute::factory()->create([
+        $this->assertNotNull($mappingVersion);
+        $dungeonRoute = DungeonRoute::factory()->create([
             'dungeon_id'         => $dungeon->id,
             'mapping_version_id' => $mappingVersion->id,
         ]);
@@ -561,7 +564,8 @@ final class ThumbnailServiceTest extends PublicTestCase
 
         $dungeon        = $this->getDungeonWithNonFacadeFloor();
         $mappingVersion = $dungeon->getCurrentMappingVersion(null, null);
-        $floor          = $dungeon->floors()->where('facade', false)->first();
+        $this->assertNotNull($mappingVersion);
+        $floor = $dungeon->floors()->where('facade', false)->firstOrFail();
 
         $dungeonRoute = DungeonRoute::factory()->create([
             'dungeon_id'         => $dungeon->id,
@@ -620,7 +624,8 @@ final class ThumbnailServiceTest extends PublicTestCase
 
         $dungeon        = $this->getDungeonWithNonFacadeFloor();
         $mappingVersion = $dungeon->getCurrentMappingVersion(null, null);
-        $floor          = $dungeon->floors()->where('facade', false)->first();
+        $this->assertNotNull($mappingVersion);
+        $floor = $dungeon->floors()->where('facade', false)->firstOrFail();
 
         $dungeonRoute = DungeonRoute::factory()->create([
             'dungeon_id'         => $dungeon->id,
@@ -683,7 +688,8 @@ final class ThumbnailServiceTest extends PublicTestCase
 
         $dungeon        = $this->getDungeonWithNonFacadeFloor();
         $mappingVersion = $dungeon->getCurrentMappingVersion(null, null);
-        $floor          = $dungeon->floors()->where('facade', false)->first();
+        $this->assertNotNull($mappingVersion);
+        $floor = $dungeon->floors()->where('facade', false)->firstOrFail();
 
         $dungeonRoute = DungeonRoute::factory()->create([
             'dungeon_id'         => $dungeon->id,
@@ -731,7 +737,8 @@ final class ThumbnailServiceTest extends PublicTestCase
 
         $dungeon        = $this->getDungeonWithNonFacadeFloor();
         $mappingVersion = $dungeon->getCurrentMappingVersion(null, null);
-        $floor          = $dungeon->floors()->where('facade', false)->first();
+        $this->assertNotNull($mappingVersion);
+        $floor = $dungeon->floors()->where('facade', false)->firstOrFail();
 
         $dungeonRoute = DungeonRoute::factory()->create([
             'dungeon_id'         => $dungeon->id,
@@ -796,7 +803,7 @@ final class ThumbnailServiceTest extends PublicTestCase
         $dungeon      = $this->getDungeonWithNonFacadeFloor();
         $dungeonRoute = DungeonRoute::factory()->create([
             'dungeon_id'         => $dungeon->id,
-            'mapping_version_id' => $dungeon->getCurrentMappingVersion(null, null)->id,
+            'mapping_version_id' => $dungeon->getCurrentMappingVersionOrFail()->id,
         ]);
 
         $service = $this->buildService($this->createMockPublic(ThumbnailServiceLoggingInterface::class), true);
@@ -844,7 +851,8 @@ final class ThumbnailServiceTest extends PublicTestCase
         Queue::fake();
         $dungeon        = $this->getDungeonWithNonFacadeFloor();
         $mappingVersion = $dungeon->getCurrentMappingVersion(null, null);
-        $dungeonRoute   = DungeonRoute::factory()->create([
+        $this->assertNotNull($mappingVersion);
+        $dungeonRoute = DungeonRoute::factory()->create([
             'dungeon_id'         => $dungeon->id,
             'mapping_version_id' => $mappingVersion->id,
         ]);
@@ -871,8 +879,9 @@ final class ThumbnailServiceTest extends PublicTestCase
         Queue::fake();
         $dungeon        = $this->getDungeonWithExactlyOneNonFacadeFloor();
         $mappingVersion = $dungeon->getCurrentMappingVersion(null, null);
-        $floor          = $dungeon->floors()->where('facade', false)->first();
-        $dungeonRoute   = DungeonRoute::factory()->create([
+        $this->assertNotNull($mappingVersion);
+        $floor        = $dungeon->floors()->where('facade', false)->firstOrFail();
+        $dungeonRoute = DungeonRoute::factory()->create([
             'dungeon_id'         => $dungeon->id,
             'mapping_version_id' => $mappingVersion->id,
         ]);
@@ -909,8 +918,9 @@ final class ThumbnailServiceTest extends PublicTestCase
         Queue::fake();
         $dungeon        = $this->getDungeonWithExactlyOneNonFacadeFloor();
         $mappingVersion = $dungeon->getCurrentMappingVersion(null, null);
-        $floor          = $dungeon->floors()->where('facade', false)->first();
-        $dungeonRoute   = DungeonRoute::factory()->create([
+        $this->assertNotNull($mappingVersion);
+        $floor        = $dungeon->floors()->where('facade', false)->firstOrFail();
+        $dungeonRoute = DungeonRoute::factory()->create([
             'dungeon_id'         => $dungeon->id,
             'mapping_version_id' => $mappingVersion->id,
         ]);
@@ -949,8 +959,9 @@ final class ThumbnailServiceTest extends PublicTestCase
         Queue::fake();
         $dungeon        = $this->getDungeonWithMultipleNonFacadeFloors();
         $mappingVersion = $dungeon->getCurrentMappingVersion(null, null);
-        $floors         = $dungeon->floors()->where('facade', false)->where('active', true)->get();
-        $dungeonRoute   = DungeonRoute::factory()->create([
+        $this->assertNotNull($mappingVersion);
+        $floors       = $dungeon->floors()->where('facade', false)->where('active', true)->get();
+        $dungeonRoute = DungeonRoute::factory()->create([
             'dungeon_id'         => $dungeon->id,
             'mapping_version_id' => $mappingVersion->id,
         ]);
@@ -999,7 +1010,8 @@ final class ThumbnailServiceTest extends PublicTestCase
         // Arrange
         $dungeon        = $this->getDungeonWithNonFacadeFloor();
         $mappingVersion = $dungeon->getCurrentMappingVersion(null, null);
-        $dungeonRoute   = DungeonRoute::factory()->create([
+        $this->assertNotNull($mappingVersion);
+        $dungeonRoute = DungeonRoute::factory()->create([
             'dungeon_id'         => $dungeon->id,
             'mapping_version_id' => $mappingVersion->id,
         ]);
@@ -1040,7 +1052,8 @@ final class ThumbnailServiceTest extends PublicTestCase
         try {
             $dungeonRoute = $this->createRouteWithFreshThumbnailTimestamps();
             $updatedAt    = $dungeonRoute->updated_at->toDateTimeString();
-            $floorCount   = $dungeonRoute->dungeon->floorsForMapFacade($dungeonRoute->mappingVersion, true)->active()->count();
+            $this->assertNotNull($dungeonRoute->mappingVersion);
+            $floorCount = $dungeonRoute->dungeon->floorsForMapFacade($dungeonRoute->mappingVersion, true)->active()->count();
 
             $service = $this->buildServiceWithRealRepositories();
 
@@ -1053,6 +1066,7 @@ final class ThumbnailServiceTest extends PublicTestCase
             Queue::assertPushed(ProcessRouteFloorThumbnail::class, $floorCount);
             // Its thumbnail_updated_at looks fresh, so only a forced job gets past the job's own freshness gate
             Queue::assertPushed(ProcessRouteFloorThumbnail::class, static fn(ProcessRouteFloorThumbnail $job): bool => (fn(): bool => $this->force)->call($job));
+            $this->assertNotNull($dungeonRoute->last_accessed_at);
             $this->assertTrue($dungeonRoute->last_accessed_at->isToday());
             $this->assertSame($updatedAt, $dungeonRoute->updated_at->toDateTimeString());
         } finally {
@@ -1181,7 +1195,8 @@ final class ThumbnailServiceTest extends PublicTestCase
 
         $dungeon        = $this->getDungeonWithFacadeFloor();
         $mappingVersion = $dungeon->getCurrentMappingVersion(null, null);
-        $facadeFloor    = $dungeon->floors()->where('facade', true)->first();
+        $this->assertNotNull($mappingVersion);
+        $facadeFloor = $dungeon->floors()->where('facade', true)->firstOrFail();
 
         $dungeonRoute = DungeonRoute::factory()->create([
             'dungeon_id'         => $dungeon->id,
@@ -1236,8 +1251,8 @@ final class ThumbnailServiceTest extends PublicTestCase
                 ->where('dungeon_route_id', $dungeonRoute->id)
                 ->get();
             $this->assertCount(1, $remaining);
-            $this->assertNotNull($remaining->first()->file);
-            $this->assertTrue($dungeonRoute->fresh()->has_thumbnail);
+            $this->assertNotNull($remaining->firstOrFail()->file);
+            $this->assertTrue(self::freshModel($dungeonRoute)->has_thumbnail);
         } finally {
             DungeonRouteThumbnail::where('dungeon_route_id', $dungeonRoute->id)->get()->each->delete();
             $dungeonRoute->delete();

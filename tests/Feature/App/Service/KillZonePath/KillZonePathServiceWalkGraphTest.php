@@ -265,7 +265,9 @@ final class KillZonePathServiceWalkGraphTest extends PublicTestCase
                 $this->cellLocation($otherFloor, 0, 0),
                 $this->cellLocation($otherFloor, 5, 0),
             ], $this->toLocations($result[$killZone->id]));
+            $this->assertNotNull($result[$killZone->id][3]->latLng->getFloor());
             $this->assertSame($marker->floor_id, $result[$killZone->id][3]->latLng->getFloor()->id);
+            $this->assertNotNull($result[$killZone->id][4]->latLng->getFloor());
             $this->assertSame($otherMarker->floor_id, $result[$killZone->id][4]->latLng->getFloor()->id);
         } finally {
             $dungeonRoute->delete();
@@ -499,11 +501,16 @@ final class KillZonePathServiceWalkGraphTest extends PublicTestCase
     private function toLocations(array $path): array
     {
         return array_map(
-            static fn(PathStep $pathStep): array => [
-                $pathStep->latLng->getFloor()->id,
-                round($pathStep->latLng->getLat(), 4),
-                round($pathStep->latLng->getLng(), 4),
-            ],
+            static function (PathStep $pathStep): array {
+                $floor = $pathStep->latLng->getFloor();
+                self::assertNotNull($floor);
+
+                return [
+                    $floor->id,
+                    round($pathStep->latLng->getLat(), 4),
+                    round($pathStep->latLng->getLng(), 4),
+                ];
+            },
             $path,
         );
     }

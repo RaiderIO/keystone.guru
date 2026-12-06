@@ -42,7 +42,7 @@ final class AffixTest extends PublicTestCase
 
             // Assert
             $this->assertSame(90000, $affix->id);
-            $this->assertSame(90000, $affix->fresh()->id);
+            $this->assertSame(90000, self::freshModel($affix)->id);
         } finally {
             $affix?->delete();
         }

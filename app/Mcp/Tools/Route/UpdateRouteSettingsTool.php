@@ -26,6 +26,7 @@ use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\ResponseFactory;
 use Laravel\Mcp\Server\Attributes\Description;
+use UnexpectedValueException;
 
 #[Description(<<<'TEXT'
     Changes the settings of one of your routes, like the route editor's settings tab: title, description, key level
@@ -112,7 +113,7 @@ class UpdateRouteSettingsTool extends McpTool
         $dungeonRoute = $this->findOwnDungeonRoute($user, $validated['route'], 'edit');
 
         if (isset($validated['dungeon_start_id']) &&
-            !$dungeonRoute->mappingVersion->dungeonStarts()->whereKey($validated['dungeon_start_id'])->exists()) {
+            !$dungeonRoute->getMappingVersionOrFail()->dungeonStarts()->whereKey($validated['dungeon_start_id'])->exists()) {
             throw new McpToolException(__('mcp.error.unknown_dungeon_start', ['start' => $validated['dungeon_start_id']]));
         }
 
@@ -170,7 +171,7 @@ class UpdateRouteSettingsTool extends McpTool
 
         $this->dungeonRouteChanged($dungeonRoute, $beforeDungeonRoute, $dungeonRoute);
 
-        return Response::structured($this->dungeonRouteFormatter->formatRoute($dungeonRoute->fresh(), $user));
+        return Response::structured($this->dungeonRouteFormatter->formatRoute($dungeonRoute->fresh() ?? throw new UnexpectedValueException(sprintf('Dungeon route %d disappeared after saving it', $dungeonRoute->id)), $user));
     }
 
     /**

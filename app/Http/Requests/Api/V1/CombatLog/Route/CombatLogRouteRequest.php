@@ -9,7 +9,7 @@ use App\Rules\CombatLogRouteNpcChronologicalRule;
 use Illuminate\Validation\Rule;
 
 /**
- * @method CombatLogRouteRequestDto|null getDto()
+ * @method CombatLogRouteRequestDto getDto()
  */
 class CombatLogRouteRequest extends APIFormRequest
 {

@@ -33,7 +33,7 @@ class DungeonRouteDiscoverExpansionSeasonController extends Controller
         $gameVersion = GameVersion::active()->firstWhere('expansion_id', $expansion->id) ?? GameVersion::getDefaultGameVersion();
 
         $season = Season::where('expansion_id', $expansion->id)
-            ->where('index', $seasonIndex)->first();
+            ->where('index', $seasonIndex)->firstOrFail();
 
         Gate::authorize('view', $gameVersion);
         Gate::authorize('view', $expansion);
@@ -80,7 +80,7 @@ class DungeonRouteDiscoverExpansionSeasonController extends Controller
             return redirect()->route('dungeonroutes');
         }
 
-        $season = Season::where('expansion_id', $gameVersion->expansion_id)->where('index', $seasonIndex)->first();
+        $season = Season::where('expansion_id', $gameVersion->expansion_id)->where('index', $seasonIndex)->firstOrFail();
 
         Gate::authorize('view', $gameVersion);
         Gate::authorize('view', [Season::class, $season]);
@@ -121,7 +121,7 @@ class DungeonRouteDiscoverExpansionSeasonController extends Controller
             return redirect()->route('dungeonroutes');
         }
 
-        $season = Season::where('expansion_id', $gameVersion->expansion_id)->where('index', $seasonIndex)->first();
+        $season = Season::where('expansion_id', $gameVersion->expansion_id)->where('index', $seasonIndex)->firstOrFail();
 
         Gate::authorize('view', $gameVersion);
         Gate::authorize('view', [Season::class, $season]);

@@ -188,7 +188,8 @@ final class AjaxPathControllerTest extends DungeonRouteTestBase
 
         $randomInvalidId    = $allFloors->pluck('id')->diff($validIds)->random();
         $randomInvalidFloor = $allFloors->get($randomInvalidId);
-        $polyline           = PolylineFixtures::createPolyline($randomInvalidFloor);
+        self::assertNotNull($randomInvalidFloor);
+        $polyline = PolylineFixtures::createPolyline($randomInvalidFloor);
 
         // Act
         $response = $this->post(route('ajax.dungeonroute.path.create', ['dungeonRoute' => $this->dungeonRoute]), [
@@ -454,6 +455,7 @@ final class AjaxPathControllerTest extends DungeonRouteTestBase
             $response->assertNotFound();
             $path = Path::query()->findOrFail($pathId);
             $this->assertSame($otherRoute->id, $path->dungeon_route_id);
+            self::assertNotNull($path->polyline);
             $this->assertSame('#111111', $path->polyline->color);
         } finally {
             $this->deleteRoute($otherRoute);
@@ -524,7 +526,9 @@ final class AjaxPathControllerTest extends DungeonRouteTestBase
 
         // Assert
         $response->assertOk();
-        $this->assertSame('#222222', Path::query()->findOrFail($pathId)->polyline->color);
+        $polyline = Path::query()->findOrFail($pathId)->polyline;
+        $this->assertNotNull($polyline);
+        $this->assertSame('#222222', $polyline->color);
     }
 
     #[Test]

@@ -171,9 +171,8 @@ readonly class DungeonRouteService implements DungeonRouteServiceInterface
      */
     public function upgradeMappingVersion(DungeonRoute $dungeonRoute): void
     {
-        $newMappingVersionId = $dungeonRoute->dungeon->getCurrentMappingVersion(
-            $dungeonRoute->mappingVersion->gameVersion,
-            null,
+        $newMappingVersionId = $dungeonRoute->dungeon->getCurrentMappingVersionOrFail(
+            $dungeonRoute->getMappingVersionOrFail()->gameVersion,
         )->id;
 
         // Carry the chosen dungeon start over to the new mapping version (matched by comment)

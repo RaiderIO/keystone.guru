@@ -30,7 +30,7 @@ class ImportStringFormRequest extends FormRequest
             // May be -1 (unset) or must be one of the user's teams it may add routes to
             'team_id' => [
                 Rule::in(
-                    array_merge(Auth::check() ? Auth::user()->getTeamsUserCanAddRoutesTo()->pluck('id')->toArray() : [], [
+                    array_merge(Auth::user()?->getTeamsUserCanAddRoutesTo()->pluck('id')->toArray() ?? [], [
                         null,
                         -1,
                     ]),

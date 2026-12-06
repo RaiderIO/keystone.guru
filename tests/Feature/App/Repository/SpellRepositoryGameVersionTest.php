@@ -32,6 +32,7 @@ final class SpellRepositoryGameVersionTest extends PublicTestCase
             // Assert
             $this->assertTrue($result->has($inDungeon->id));
             $this->assertFalse($result->has($inOtherDungeon->id));
+            $this->assertNotNull($result->get($inDungeon->id));
             $this->assertTrue($result->get($inDungeon->id)->relationLoaded('gameVersion'));
         } finally {
             SpellDungeon::query()->whereIn('spell_id', [$inDungeon->id, $inOtherDungeon->id])->delete();

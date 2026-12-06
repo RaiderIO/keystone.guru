@@ -41,6 +41,7 @@ final class RiftOffsetImporterTest extends PublicTestCase
         // Arrange
         $dungeon        = Dungeon::where('key', self::DUNGEON_KEY_UNPACKED_ONLY)->firstOrFail();
         $mappingVersion = $dungeon->getCurrentMappingVersion(null, null);
+        $this->assertNotNull($mappingVersion);
 
         // Pin the test's premise explicitly, so a future data/query change fails loudly here with
         // the reason, instead of as a confusing assertion failure a few lines down.
@@ -98,7 +99,8 @@ final class RiftOffsetImporterTest extends PublicTestCase
         // Arrange
         $dungeon        = Dungeon::where('key', self::DUNGEON_KEY_MULTI_FLOOR)->firstOrFail();
         $mappingVersion = $dungeon->getCurrentMappingVersion(null, null);
-        $floorIds       = $dungeon->floors->pluck('id');
+        $this->assertNotNull($mappingVersion);
+        $floorIds = $dungeon->floors->pluck('id');
 
         // Mirror parseRiftOffsets()'s own seasonal_index predicate: with no import string season
         // set, this dungeon has more than one Brutal obelisk icon on the current mapping version's
@@ -183,6 +185,7 @@ final class RiftOffsetImporterTest extends PublicTestCase
         // Arrange
         $dungeon        = Dungeon::where('key', self::DUNGEON_KEY_NO_ENEMY)->firstOrFail();
         $mappingVersion = $dungeon->getCurrentMappingVersion(null, null);
+        $this->assertNotNull($mappingVersion);
 
         // Pin the test's premise explicitly, so a future data/query change that makes this NPC
         // resolvable again fails loudly here with the reason, instead of as a confusing
@@ -245,6 +248,7 @@ final class RiftOffsetImporterTest extends PublicTestCase
         // Arrange
         $dungeon        = Dungeon::where('key', self::DUNGEON_KEY_UNPACKED_ONLY)->firstOrFail();
         $mappingVersion = $dungeon->getCurrentMappingVersion(null, null);
+        $this->assertNotNull($mappingVersion);
 
         $importStringRiftOffsets = new ImportStringRiftOffsets(
             warnings:       new Collection(),
@@ -278,6 +282,7 @@ final class RiftOffsetImporterTest extends PublicTestCase
         // Arrange
         $dungeon        = Dungeon::where('key', self::DUNGEON_KEY_UNPACKED_ONLY)->firstOrFail();
         $mappingVersion = $dungeon->getCurrentMappingVersion(null, null);
+        $this->assertNotNull($mappingVersion);
 
         $importStringRiftOffsets = new ImportStringRiftOffsets(
             warnings:       new Collection(),
@@ -324,6 +329,7 @@ final class RiftOffsetImporterTest extends PublicTestCase
             // Arrange
             $dungeon        = Dungeon::where('key', self::DUNGEON_KEY_UNPACKED_ONLY)->firstOrFail();
             $mappingVersion = $dungeon->getCurrentMappingVersion(null, null);
+            $this->assertNotNull($mappingVersion);
 
             /** @var RiftOffsetImporter $importer */
             $importer = app(RiftOffsetImporter::class);
@@ -356,7 +362,7 @@ final class RiftOffsetImporterTest extends PublicTestCase
             $this->assertEquals(1, $dungeonRoute->mapicons()->count());
             $this->assertEquals(1, $dungeonRoute->paths()->count());
 
-            $path = $dungeonRoute->paths()->first();
+            $path = $dungeonRoute->paths()->firstOrFail();
             $this->assertNotEquals(-1, $path->polyline_id, 'The path was never linked back to its polyline');
             $this->assertNotNull(Polyline::find($path->polyline_id));
             $this->assertSame(
@@ -416,7 +422,7 @@ final class RiftOffsetImporterTest extends PublicTestCase
             new ImportStringRiftOffsets(
                 warnings:       new Collection(),
                 dungeon:        $dungeon,
-                mappingVersion: $dungeon->getCurrentMappingVersion(null, null),
+                mappingVersion: $dungeon->getCurrentMappingVersionOrFail(),
                 seasonalIndex:  null,
                 riftOffsets:    [1 => [self::BRUTAL_NPC_ID => ['x' => 50.0, 'y' => 50.0]]],
                 week:           1,

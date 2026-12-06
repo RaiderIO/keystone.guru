@@ -132,7 +132,9 @@ final class DungeonToolsTest extends McpTestCase
             ->first(static fn(Dungeon $dungeon) => $dungeon->getCurrentMappingVersionForGameVersion($mop)?->enemy_forces_required
                 !== $dungeon->getCurrentMappingVersionForGameVersion($retail)?->enemy_forces_required);
         $this->assertNotNull($dungeon, 'The seed has no dungeon mapped differently for retail and mop');
-        $expectedEnemyForces = $dungeon->getCurrentMappingVersionForGameVersion($mop)->enemy_forces_required;
+        $mopMappingVersion = $dungeon->getCurrentMappingVersionForGameVersion($mop);
+        $this->assertNotNull($mopMappingVersion);
+        $expectedEnemyForces = $mopMappingVersion->enemy_forces_required;
 
         // Act
         $response = KeystoneGuruServer::tool(ListDungeonsTool::class, [
@@ -279,6 +281,7 @@ final class DungeonToolsTest extends McpTestCase
         sort($keys);
         $this->assertSame($expectedKeys, $keys);
         $dungeonOutput = collect($dungeons)->firstWhere('key', $dungeon->key);
+        self::assertNotNull($dungeonOutput);
         $this->assertNotEmpty($dungeonOutput['floors']);
     }
 
@@ -290,7 +293,7 @@ final class DungeonToolsTest extends McpTestCase
         $this->actingAsMcpUser($this->createUser(), [ApiTokenScope::RoutesRead]);
         [$pack] = $this->getPacksWithEnemies($mappingVersion, 1);
         /** @var Enemy $enemy */
-        $enemy      = $pack->enemies->first()->load('floor');
+        $enemy      = $pack->enemies->firstOrFail()->load('floor');
         $expectedXY = app(CoordinatesServiceInterface::class)->calculateIngameLocationForMapLocation(
             new LatLng($enemy->lat, $enemy->lng, $enemy->floor),
         );
@@ -312,6 +315,7 @@ final class DungeonToolsTest extends McpTestCase
         /** @var array<int, array<string, mixed>> $packEnemies */
         $packEnemies = $packOutput['enemies'];
         $enemyOutput = collect($packEnemies)->firstWhere('id', $enemy->id);
+        self::assertNotNull($enemyOutput);
         $this->assertEqualsWithDelta($expectedXY->getX(), $enemyOutput['x'], 0.1);
         $this->assertEqualsWithDelta($expectedXY->getY(), $enemyOutput['y'], 0.1);
         $this->assertArrayNotHasKey('lat', $enemyOutput);
@@ -350,7 +354,7 @@ final class DungeonToolsTest extends McpTestCase
         $this->actingAsMcpUser($this->createUser(), [ApiTokenScope::RoutesRead]);
         [$pack] = $this->getPacksWithEnemies($mappingVersion, 1);
         /** @var Enemy $enemy */
-        $enemy                      = $pack->enemies->first();
+        $enemy                      = $pack->enemies->firstOrFail();
         $originalEnemyForces        = $enemy->enemy_forces_override;
         $originalEnemyForcesTeeming = $enemy->enemy_forces_override_teeming;
         $enemy->update(['enemy_forces_override' => 3, 'enemy_forces_override_teeming' => 3]);
@@ -361,8 +365,9 @@ final class DungeonToolsTest extends McpTestCase
 
             // Assert
             $response->assertHasNoErrors();
-            $packOutput  = collect(self::getList($this->structuredContent($response), 'packs'))->firstWhere('id', $pack->id);
+            $packOutput  = collect(self::getList($this->structuredContent($response), 'packs'))->where('id', $pack->id)->firstOrFail();
             $enemyOutput = collect(self::getList($packOutput, 'enemies'))->firstWhere('id', $enemy->id);
+            self::assertNotNull($enemyOutput);
             $this->assertSame(3, $enemyOutput['enemy_forces']);
             $this->assertArrayNotHasKey('enemy_forces_teeming', $enemyOutput);
         } finally {
@@ -381,7 +386,7 @@ final class DungeonToolsTest extends McpTestCase
         $this->actingAsMcpUser($this->createUser(), [ApiTokenScope::RoutesRead]);
         [$pack] = $this->getPacksWithEnemies($mappingVersion, 1);
         /** @var Enemy $enemy */
-        $enemy                      = $pack->enemies->first();
+        $enemy                      = $pack->enemies->firstOrFail();
         $originalEnemyForces        = $enemy->enemy_forces_override;
         $originalEnemyForcesTeeming = $enemy->enemy_forces_override_teeming;
         $enemy->update(['enemy_forces_override' => 3, 'enemy_forces_override_teeming' => 5]);
@@ -392,8 +397,9 @@ final class DungeonToolsTest extends McpTestCase
 
             // Assert
             $response->assertHasNoErrors();
-            $packOutput  = collect(self::getList($this->structuredContent($response), 'packs'))->firstWhere('id', $pack->id);
+            $packOutput  = collect(self::getList($this->structuredContent($response), 'packs'))->where('id', $pack->id)->firstOrFail();
             $enemyOutput = collect(self::getList($packOutput, 'enemies'))->firstWhere('id', $enemy->id);
+            self::assertNotNull($enemyOutput);
             $this->assertSame(3, $enemyOutput['enemy_forces']);
             $this->assertSame(5, $enemyOutput['enemy_forces_teeming']);
         } finally {
@@ -462,7 +468,7 @@ final class DungeonToolsTest extends McpTestCase
         $this->actingAsMcpUser($this->createUser(), [ApiTokenScope::RoutesRead]);
         [$pack] = $this->getPacksWithEnemies($mappingVersion, 1);
         /** @var Enemy $placeholder */
-        $placeholder          = $pack->enemies->first();
+        $placeholder          = $pack->enemies->firstOrFail();
         $originalSeasonalType = $placeholder->seasonal_type;
         $placeholder->update(['seasonal_type' => Enemy::SEASONAL_TYPE_MDT_PLACEHOLDER]);
 
@@ -561,6 +567,7 @@ final class DungeonToolsTest extends McpTestCase
         $this->assertTrue($content['dungeon']['aggro_aware'] ?? false);
 
         $packOutput = collect(self::getList($content, 'packs'))->firstWhere('id', $pack->id);
+        self::assertNotNull($packOutput);
         $this->assertSame([['id' => $otherPack->id, 'distance' => 87.5, 'detour_ratio' => 1.6]], $packOutput['neighbours']);
 
         $dungeonStartOutput = collect(self::getList($content, 'dungeon_starts'))->firstWhere('id', $dungeonStart->id);
@@ -611,6 +618,7 @@ final class DungeonToolsTest extends McpTestCase
         $response->assertHasNoErrors();
         $content    = $this->structuredContent($response);
         $packOutput = collect(self::getList($content, 'packs'))->firstWhere('id', $pack->id);
+        self::assertNotNull($packOutput);
         $this->assertSame([
             ['id' => $thirdPack->id, 'distance' => 30.5],
             ['id' => $otherPack->id, 'distance' => 70.5, 'via' => [$marker->id]],

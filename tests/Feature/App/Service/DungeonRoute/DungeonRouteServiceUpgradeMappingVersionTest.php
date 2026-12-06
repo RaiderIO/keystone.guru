@@ -25,8 +25,9 @@ final class DungeonRouteServiceUpgradeMappingVersionTest extends DungeonRouteSav
         // Arrange
         $dungeon    = $this->getDungeonWithNonFacadeFloor(fn(Builder $query) => $query->whereNotNull('challenge_mode_id'));
         $existingMV = $dungeon->getCurrentMappingVersion(null, null);
-        $newMV      = $this->createNewerMappingVersion($dungeon, $existingMV);
-        $floorId    = $dungeon->floors()->where('facade', false)->value('id');
+        $this->assertNotNull($existingMV);
+        $newMV   = $this->createNewerMappingVersion($dungeon, $existingMV);
+        $floorId = $dungeon->floors()->where('facade', false)->value('id');
 
         $route    = DungeonRoute::factory()->create(['dungeon_id' => $dungeon->id, 'mapping_version_id' => $existingMV->id]);
         $oldStart = $this->createDungeonStart($existingMV->id, $floorId, 'mapping.start.east');
@@ -39,6 +40,7 @@ final class DungeonRouteServiceUpgradeMappingVersionTest extends DungeonRouteSav
 
             // Assert
             $fresh = $route->fresh();
+            $this->assertNotNull($fresh);
             $this->assertEquals($newMV->id, $fresh->mapping_version_id);
             $this->assertEquals($newStart->id, $fresh->dungeon_start_id);
         } finally {
@@ -55,8 +57,9 @@ final class DungeonRouteServiceUpgradeMappingVersionTest extends DungeonRouteSav
         // Arrange
         $dungeon    = $this->getDungeonWithNonFacadeFloor(fn(Builder $query) => $query->whereNotNull('challenge_mode_id'));
         $existingMV = $dungeon->getCurrentMappingVersion(null, null);
-        $newMV      = $this->createNewerMappingVersion($dungeon, $existingMV);
-        $floorId    = $dungeon->floors()->where('facade', false)->value('id');
+        $this->assertNotNull($existingMV);
+        $newMV   = $this->createNewerMappingVersion($dungeon, $existingMV);
+        $floorId = $dungeon->floors()->where('facade', false)->value('id');
 
         $route    = DungeonRoute::factory()->create(['dungeon_id' => $dungeon->id, 'mapping_version_id' => $existingMV->id]);
         $oldStart = $this->createDungeonStart($existingMV->id, $floorId, 'mapping.start.east');
@@ -69,6 +72,7 @@ final class DungeonRouteServiceUpgradeMappingVersionTest extends DungeonRouteSav
 
             // Assert
             $fresh = $route->fresh();
+            $this->assertNotNull($fresh);
             $this->assertEquals($newMV->id, $fresh->mapping_version_id);
             $this->assertNull($fresh->dungeon_start_id);
         } finally {
@@ -85,7 +89,8 @@ final class DungeonRouteServiceUpgradeMappingVersionTest extends DungeonRouteSav
         // Arrange
         $dungeon    = $this->getDungeonWithNonFacadeFloor(fn(Builder $query) => $query->whereNotNull('challenge_mode_id'));
         $existingMV = $dungeon->getCurrentMappingVersion(null, null);
-        $newMV      = $this->createNewerMappingVersion($dungeon, $existingMV);
+        $this->assertNotNull($existingMV);
+        $newMV = $this->createNewerMappingVersion($dungeon, $existingMV);
 
         $route = DungeonRoute::factory()->create([
             'dungeon_id'         => $dungeon->id,
@@ -99,6 +104,7 @@ final class DungeonRouteServiceUpgradeMappingVersionTest extends DungeonRouteSav
 
             // Assert
             $fresh = $route->fresh();
+            $this->assertNotNull($fresh);
             $this->assertEquals($newMV->id, $fresh->mapping_version_id);
             $this->assertNull($fresh->dungeon_start_id);
         } finally {

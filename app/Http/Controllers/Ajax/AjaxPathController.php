@@ -99,9 +99,9 @@ class AjaxPathController extends AjaxMappingModelBaseController
         Gate::authorize('view', $dungeonRoute);
 
         return [
-            'model_data' => $path->polyline->getCoordinatesData(
+            'model_data' => $path->polyline?->getCoordinatesData(
                 $coordinatesService,
-                $dungeonRoute->mappingVersion,
+                $dungeonRoute->getMappingVersionOrFail(),
                 $path->floor,
             ),
         ];

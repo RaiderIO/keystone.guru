@@ -40,6 +40,7 @@ final class MDTMappingImportEnemyForcesCheckpointTest extends PublicTestCase
 
         $dungeon              = $this->getDungeonWithoutEnemyForcesCheckpoints();
         $sourceMappingVersion = $dungeon->getCurrentMappingVersion(null, null);
+        $this->assertNotNull($sourceMappingVersion);
 
         [$survivingEnemy, $removedEnemy] = $this->getTwoEnemiesWithDistinctUniqueKeys($sourceMappingVersion);
 
@@ -147,7 +148,8 @@ final class MDTMappingImportEnemyForcesCheckpointTest extends PublicTestCase
 
         $dungeon              = $this->getDungeonWithoutEnemyForcesCheckpoints();
         $sourceMappingVersion = $dungeon->getCurrentMappingVersion(null, null);
-        $floor                = $dungeon->floors()->active()->firstOrFail();
+        $this->assertNotNull($sourceMappingVersion);
+        $floor = $dungeon->floors()->active()->firstOrFail();
 
         // Never assigned any enemy - exactly what "Add bare mapping version" produces before the mapper
         // re-assigns members.
@@ -247,7 +249,7 @@ final class MDTMappingImportEnemyForcesCheckpointTest extends PublicTestCase
             $this->fail('Need at least two enemies with distinct unique keys.');
         }
 
-        return [$enemies[0], $enemies[1]];
+        return [$enemies->firstOrFail(), $enemies->slice(1)->firstOrFail()];
     }
 
     /**

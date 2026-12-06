@@ -5,6 +5,7 @@ namespace App\Http\Resources\DungeonRoute;
 use App\Models\DungeonRoute\DungeonRoute;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\ResourceCollection;
+use Illuminate\Support\Collection;
 use Override;
 
 /**
@@ -15,6 +16,9 @@ use Override;
  */
 class DungeonRouteSummaryEnvelopeResource extends ResourceCollection
 {
+    /** @var Collection<int, mixed> Always set by the ResourceCollection constructor */
+    public $collection;
+
     /**
      * Transform the resource into an array.
      *

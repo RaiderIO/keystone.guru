@@ -8,7 +8,7 @@ interface HandlerLoggingInterface
 {
     public function tooManyRequests(
         string    $ip,
-        string    $url,
+        ?string   $url,
         ?int      $userId,
         ?string   $username,
         Throwable $throwable,
@@ -21,7 +21,7 @@ interface HandlerLoggingInterface
      */
     public function invalidSignature(
         string  $ip,
-        string  $url,
+        ?string $url,
         ?int    $userId,
         ?string $username,
         bool    $hasSignature,
@@ -36,8 +36,8 @@ interface HandlerLoggingInterface
      *                                                          same failure twice, the second time strictly worse.
      */
     public function uncaughtException(
-        string  $ip,
-        string  $url,
+        ?string $ip,
+        ?string $url,
         ?int    $userId,
         ?string $username,
         ?array  $body,

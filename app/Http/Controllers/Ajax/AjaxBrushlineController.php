@@ -96,9 +96,9 @@ class AjaxBrushlineController extends AjaxMappingModelBaseController
         Gate::authorize('view', $dungeonRoute);
 
         return [
-            'model_data' => $brushline->polyline->getCoordinatesData(
+            'model_data' => $brushline->polyline?->getCoordinatesData(
                 $coordinatesService,
-                $dungeonRoute->mappingVersion,
+                $dungeonRoute->getMappingVersionOrFail(),
                 $brushline->floor,
             ),
         ];

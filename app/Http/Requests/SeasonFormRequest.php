@@ -18,7 +18,7 @@ class SeasonFormRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return Auth::user()->hasRole(Role::ROLE_ADMIN);
+        return Auth::user()?->hasRole(Role::ROLE_ADMIN) ?? false;
     }
 
     /**
@@ -26,7 +26,7 @@ class SeasonFormRequest extends FormRequest
      */
     public function rules(): array
     {
-        $isCreate = $this->route()->parameter('season') === null;
+        $isCreate = $this->route('season') === null;
 
         return [
             // Only settable on create - a season's id is one of the declared Season::SEASON_*

@@ -20,7 +20,7 @@ final class ImportFloorUnionAreasTest extends PublicTestCase
 {
     private const string DUNGEON_KEY = 'siege_of_niu_zao_temple';
 
-    private ?MappingVersion $mappingVersion = null;
+    private MappingVersion $mappingVersion;
 
     private Floor $facadeFloor;
 
@@ -41,7 +41,7 @@ final class ImportFloorUnionAreasTest extends PublicTestCase
 
         /** @var Dungeon $dungeon */
         $dungeon               = Dungeon::query()->where('key', self::DUNGEON_KEY)->firstOrFail();
-        $currentMappingVersion = $dungeon->getCurrentMappingVersion(null, null);
+        $currentMappingVersion = self::currentMappingVersion($dungeon);
 
         $this->mappingVersion = MappingVersion::create([
             'game_version_id'                 => $currentMappingVersion->game_version_id,
@@ -59,7 +59,7 @@ final class ImportFloorUnionAreasTest extends PublicTestCase
         $this->mappingVersion->floorUnions()->delete();
 
         $floors                                 = $dungeon->floors()->orderBy('index')->get();
-        $this->facadeFloor                      = $floors->firstWhere('facade', true);
+        $this->facadeFloor                      = $floors->where('facade', true)->firstOrFail();
         [$this->firstFloor, $this->secondFloor] = $floors->where('facade', false)->values()->all();
 
         $this->firstFloorUnion  = $this->createFloorUnion($this->firstFloor, -100, 100, 50, 0);
@@ -69,7 +69,9 @@ final class ImportFloorUnionAreasTest extends PublicTestCase
     protected function tearDown(): void
     {
         try {
-            $this->mappingVersion?->delete();
+            if (isset($this->mappingVersion)) {
+                $this->mappingVersion->delete();
+            }
             foreach ($this->files as $file) {
                 @unlink($file);
             }
@@ -110,13 +112,13 @@ final class ImportFloorUnionAreasTest extends PublicTestCase
 
         $areas = FloorUnionArea::query()->where('floor_union_id', $this->firstFloorUnion->id)->orderBy('id')->get();
         $this->assertCount(2, $areas);
-        $this->assertSame($this->facadeFloor->id, $areas[0]->floor_id);
-        $this->assertSame($this->mappingVersion->id, $areas[0]->mapping_version_id);
+        $this->assertSame($this->facadeFloor->id, self::itemAt($areas, 0)->floor_id);
+        $this->assertSame($this->mappingVersion->id, self::itemAt($areas, 0)->mapping_version_id);
         $this->assertSame([
             ['lat' => -64, 'lng' => 192],
             ['lat' => -64, 'lng' => 288],
             ['lat' => -128, 'lng' => 288],
-        ], json_decode($areas[0]->vertices_json, true));
+        ], json_decode(self::itemAt($areas, 0)->vertices_json, true));
     }
 
     #[Test]

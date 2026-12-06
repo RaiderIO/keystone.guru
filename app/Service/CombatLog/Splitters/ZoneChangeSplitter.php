@@ -33,10 +33,10 @@ class ZoneChangeSplitter extends CombatLogSplitter
 
     private ?ZoneChangeEvent $lastZoneChangeEvent = null;
 
-    /** @var Collection<int, string>|null */
-    private ?Collection $result = null;
+    /** @var Collection<int, string> */
+    private Collection $result;
 
-    private ?string $filePath = null;
+    private string $filePath = '';
 
     public function __construct(
         private readonly CombatLogServiceInterface  $combatLogService,
@@ -45,6 +45,8 @@ class ZoneChangeSplitter extends CombatLogSplitter
         $log = App::make(ZoneChangeSplitterLoggingInterface::class);
         /** @var ZoneChangeSplitterLoggingInterface $log */
         $this->log = $log;
+
+        $this->result = collect();
 
         parent::__construct($this->log);
 
@@ -130,7 +132,7 @@ class ZoneChangeSplitter extends CombatLogSplitter
 
                 $this->lastZoneChangeEvent = $parsedEvent;
 
-                $this->rawEvents->push($this->lastCombatLogVersion);
+                $this->rawEvents->push($this->lastCombatLogVersion ?? '');
                 $this->rawEvents->push($rawEvent);
             }
         }
@@ -184,8 +186,8 @@ class ZoneChangeSplitter extends CombatLogSplitter
     {
         return sprintf(
             '%s_%s%s',
-            pathinfo((string)$this->filePath, PATHINFO_FILENAME),
-            Str::slug($this->lastZoneChangeEvent->getZoneName()),
+            pathinfo($this->filePath, PATHINFO_FILENAME),
+            Str::slug($this->lastZoneChangeEvent?->getZoneName() ?? ''),
             $countStr,
         );
     }

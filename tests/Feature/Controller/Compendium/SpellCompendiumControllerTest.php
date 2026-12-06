@@ -84,7 +84,7 @@ final class SpellCompendiumControllerTest extends PublicTestCase
 
         try {
             // Act
-            $response = $this->actingAs($user->fresh())->get(route('spell.compendium.index'));
+            $response = $this->actingAs(self::freshModel($user))->get(route('spell.compendium.index'));
 
             // Assert - a 302, not a 301: the target depends on the visitor's own context dungeon
             $response->assertRedirect(route('spell.compendium.index.dungeon', ['dungeon' => $dungeon]));
@@ -111,7 +111,7 @@ final class SpellCompendiumControllerTest extends PublicTestCase
 
         try {
             // Act
-            $response = $this->actingAs($user->fresh())->get(route('spell.compendium.index.dungeon', ['dungeon' => $requestedDungeon]));
+            $response = $this->actingAs(self::freshModel($user))->get(route('spell.compendium.index.dungeon', ['dungeon' => $requestedDungeon]));
 
             // Assert
             $response->assertOk();

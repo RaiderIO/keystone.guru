@@ -86,8 +86,7 @@ trait SavesPolylines
             'model_id'       => $ownerModel->getKey(),
             'model_class'    => $ownerModel::class,
             'color'          => $data['color'],
-            'color_animated' => Auth::check() &&
-                Auth::user()->hasPatreonBenefit(PatreonBenefit::ANIMATED_POLYLINES) ?
+            'color_animated' => Auth::user()?->hasPatreonBenefit(PatreonBenefit::ANIMATED_POLYLINES) ?
                     $data['color_animated'] : null,
             'weight'        => (int)($data['weight'] ?? 3),
             'vertices_json' => $data['vertices_json'],

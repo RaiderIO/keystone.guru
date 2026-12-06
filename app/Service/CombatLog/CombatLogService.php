@@ -301,9 +301,9 @@ readonly class CombatLogService implements CombatLogServiceInterface
                         &$combatLogDungeonRouteFilter
                     ) {
                         // If parsing was successful, it generated a dungeonroute, so then construct our filter
-                        if ($dungeonRouteFilter->parse($baseEvent, $lineNr)) {
+                        if ($dungeonRouteFilter->parse($baseEvent, $lineNr) && ($dungeonRoute = $dungeonRouteFilter->getDungeonRoute()) !== null) {
                             $combatLogDungeonRouteFilter->setValidNpcIds(
-                                $this->npcRepository->getInUseNpcIds($dungeonRouteFilter->getDungeonRoute()->mappingVersion),
+                                $this->npcRepository->getInUseNpcIds($dungeonRoute->getMappingVersionOrFail()),
                             );
                         }
 

@@ -125,6 +125,7 @@ abstract class APICombatLogControllerCombatLogRouteTestBase extends APICombatLog
         $mappingVersion = MappingVersion::where('version', $responseArr['data']['mappingVersion'])
             ->where('dungeon_id', $this->dungeon->id)
             ->first();
+        self::assertNotNull($mappingVersion);
         $this->assertEquals($mappingVersion->enemy_forces_required, $responseArr['data']['enemyForcesRequired']);
     }
 

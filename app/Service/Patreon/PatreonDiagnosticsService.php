@@ -153,7 +153,7 @@ class PatreonDiagnosticsService implements PatreonDiagnosticsServiceInterface
         /** @var array<int, int> $duplicateLinkIds */
         $duplicateLinkIds = PatreonUserLink::query()
             ->where('user_id', $user->id)
-            ->when($patreonUserLink !== null, static fn($builder) => $builder->whereKeyNot($patreonUserLink->id))
+            ->when($patreonUserLink !== null, static fn($builder) => $builder->whereKeyNot($patreonUserLink?->id))
             ->pluck('id')
             ->all();
 

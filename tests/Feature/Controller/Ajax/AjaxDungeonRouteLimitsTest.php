@@ -93,7 +93,7 @@ final class AjaxDungeonRouteLimitsTest extends DungeonRouteTestBase
 
         // Act
         $response = $this->post(sprintf('/ajax/%s/arrow', $this->dungeonRoute->public_key), [
-            'floor_id' => $this->dungeonRoute->dungeon->floors->first()->id,
+            'floor_id' => $this->dungeonRoute->dungeon->floors->firstOrFail()->id,
             'polyline' => [
                 'color'          => '#ff0000',
                 'color_animated' => null,

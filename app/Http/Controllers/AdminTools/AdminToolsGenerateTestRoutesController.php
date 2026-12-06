@@ -68,7 +68,7 @@ class AdminToolsGenerateTestRoutesController extends Controller
                 'url'          => route('dungeonroute.view', ['dungeon' => $dungeon, 'dungeonroute' => $dungeonRoute, 'title' => $dungeonRoute->getTitleSlug()]),
                 'enemy_forces' => $dungeonRoute->enemy_forces,
             ])->values(),
-            'enemy_forces_required' => $dungeonRoutes->first()?->mappingVersion->enemy_forces_required,
+            'enemy_forces_required' => $dungeonRoutes->first()?->mappingVersion?->enemy_forces_required,
             'generated_count'       => $testDungeonRouteGeneratorService->countGenerated($user),
         ]);
     }

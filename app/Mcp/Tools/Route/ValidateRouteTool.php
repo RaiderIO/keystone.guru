@@ -61,7 +61,7 @@ class ValidateRouteTool extends McpTool
         $dungeonRoute = $this->findOwnDungeonRoute($user, $validated['route'], 'view');
         $dungeonRoute->load(['mappingVersion', 'killZones.killZoneEnemies']);
 
-        $mappingVersion        = $dungeonRoute->mappingVersion;
+        $mappingVersion        = $dungeonRoute->getMappingVersionOrFail();
         $mappingVersionEnemies = new MappingVersionEnemies($this->coordinatesService, $this->npcEnemyForcesRepository, $mappingVersion);
 
         $enemyForces         = $dungeonRoute->getEnemyForces();

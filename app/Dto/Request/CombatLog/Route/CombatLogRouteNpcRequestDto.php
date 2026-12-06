@@ -38,13 +38,13 @@ class CombatLogRouteNpcRequestDto extends RequestDto implements Arrayable
     public function getEngagedAt(): Carbon
     {
         return $this->engagedAtCarbon ??
-            $this->engagedAtCarbon = Carbon::createFromFormat(CombatLogRouteRequestDto::DATE_TIME_FORMAT, $this->engagedAt);
+            $this->engagedAtCarbon = $this->parseDateTime(CombatLogRouteRequestDto::DATE_TIME_FORMAT, $this->engagedAt, 'engagedAt');
     }
 
     public function getDiedAt(): Carbon
     {
         return $this->diedAtCarbon ??
-            $this->diedAtCarbon = Carbon::createFromFormat(CombatLogRouteRequestDto::DATE_TIME_FORMAT, $this->diedAt);
+            $this->diedAtCarbon = $this->parseDateTime(CombatLogRouteRequestDto::DATE_TIME_FORMAT, $this->diedAt, 'diedAt');
     }
 
     public function getUniqueId(): string
@@ -77,5 +77,15 @@ class CombatLogRouteNpcRequestDto extends RequestDto implements Arrayable
         $this->resolvedEnemyDistance = $resolvedEnemyDistance;
 
         return $this;
+    }
+
+    public function getCoord(): CombatLogRouteCoordRequestDto
+    {
+        return $this->requireValue($this->coord, 'coord');
+    }
+
+    public function getNpcId(): int
+    {
+        return $this->requireValue($this->npcId, 'npcId');
     }
 }

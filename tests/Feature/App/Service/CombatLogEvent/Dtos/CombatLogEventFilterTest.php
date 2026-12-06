@@ -108,8 +108,8 @@ final class CombatLogEventFilterTest extends PublicTestCase
 
         [$dungeon, , $seasonWeeks] = $this->findDungeonWithSeasonWeeks($seasonService, $region);
 
-        $firstSeasonWeek  = $seasonWeeks->first();
-        $secondSeasonWeek = $seasonWeeks->skip(1)->first();
+        $firstSeasonWeek  = $seasonWeeks->firstOrFail();
+        $secondSeasonWeek = $seasonWeeks->skip(1)->firstOrFail();
 
         $combatLogEventFilter = new CombatLogEventFilter(
             $seasonService,
@@ -142,6 +142,7 @@ final class CombatLogEventFilterTest extends PublicTestCase
 
         [$dungeon, , $seasonWeeks] = $this->findDungeonWithSeasonWeeks($seasonService, $region);
 
+        $this->assertNotNull($seasonWeeks->last());
         $outsidePeriod = $seasonWeeks->last()->period + 1000;
 
         $combatLogEventFilter = new CombatLogEventFilter(

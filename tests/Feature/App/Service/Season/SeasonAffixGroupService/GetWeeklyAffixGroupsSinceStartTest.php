@@ -133,6 +133,8 @@ final class GetWeeklyAffixGroupsSinceStartTest extends PublicTestCase
         $this->assertGreaterThanOrEqual($twwS2->affix_group_count, $result->count());
         for ($week = 1; $week <= $twwS2->affix_group_count; $week++) {
             $expectedAffixGroup = $twwS2->affixGroups[($twwS2->start_affix_group_index + $week - 1) % $twwS2->affix_group_count];
+            $this->assertNotNull($expectedAffixGroup);
+            $this->assertNotNull($result[$week - 1]);
             $this->assertSame(
                 $expectedAffixGroup->id,
                 $result[$week - 1]->affixGroup->id,
@@ -162,11 +164,14 @@ final class GetWeeklyAffixGroupsSinceStartTest extends PublicTestCase
 
         // Assert
         $this->assertNotEmpty($result);
+        $this->assertNotNull($result->last());
         $this->assertSame($result->count(), $result->last()->week);
+        $this->assertNotNull($result->last());
         $this->assertTrue(
             $result->last()->date->lessThan($nextSeasonStart),
             sprintf('The last week (%s) must start before the next season does (%s)', $result->last()->date, $nextSeasonStart),
         );
+        $this->assertNotNull($result->last());
         $this->assertTrue(
             $result->last()->date->copy()->addWeek()->greaterThanOrEqualTo($nextSeasonStart),
             sprintf('The last week (%s) must be the one the next season starts after (%s)', $result->last()->date, $nextSeasonStart),
@@ -209,11 +214,14 @@ final class GetWeeklyAffixGroupsSinceStartTest extends PublicTestCase
 
         // Assert
         $this->assertNotEmpty($result);
+        $this->assertNotNull($result->last());
         $this->assertSame($result->count(), $result->last()->week);
+        $this->assertNotNull($result->last());
         $this->assertTrue(
             $result->last()->date->lessThanOrEqualTo($now),
             sprintf('The last week (%s) must have started by now (%s)', $result->last()->date, $now),
         );
+        $this->assertNotNull($result->last());
         $this->assertTrue(
             $result->last()->date->copy()->addWeek()->greaterThan($now),
             sprintf('The last week (%s) must be the current week (%s)', $result->last()->date, $now),

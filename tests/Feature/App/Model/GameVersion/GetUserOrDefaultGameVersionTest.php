@@ -16,7 +16,7 @@ final class GetUserOrDefaultGameVersionTest extends PublicTestCase
     public function getUserOrDefaultGameVersion_givenGuestWithGameVersionCookie_returnsTheCookieGameVersion(): void
     {
         // Arrange
-        $classicEra              = GameVersion::firstWhere('key', GameVersion::GAME_VERSION_CLASSIC_ERA);
+        $classicEra              = GameVersion::query()->where('key', GameVersion::GAME_VERSION_CLASSIC_ERA)->firstOrFail();
         $_COOKIE['game_version'] = GameVersion::GAME_VERSION_CLASSIC_ERA;
 
         try {
@@ -64,7 +64,7 @@ final class GetUserOrDefaultGameVersionTest extends PublicTestCase
     public function getUserOrDefaultGameVersion_givenUserWithGameVersionAndDifferentCookie_returnsTheUserGameVersion(): void
     {
         // Arrange
-        $classicEra = GameVersion::firstWhere('key', GameVersion::GAME_VERSION_CLASSIC_ERA);
+        $classicEra = GameVersion::query()->where('key', GameVersion::GAME_VERSION_CLASSIC_ERA)->firstOrFail();
         $user       = User::factory()->create(['game_version_id' => $classicEra->id]);
 
         $_COOKIE['game_version'] = GameVersion::GAME_VERSION_RETAIL;
@@ -123,7 +123,7 @@ final class GetUserOrDefaultGameVersionTest extends PublicTestCase
     public function getUserOrDefaultGameVersion_givenUserWithRetiredGameVersion_returnsTheDefaultGameVersion(): void
     {
         // Arrange
-        $wrath = GameVersion::firstWhere('key', GameVersion::GAME_VERSION_WRATH);
+        $wrath = GameVersion::query()->where('key', GameVersion::GAME_VERSION_WRATH)->firstOrFail();
         $this->assertTrue($wrath->isRetired(), 'Fixture assumption changed - Wrath must still be a retired game version.');
         $user = User::factory()->create(['game_version_id' => $wrath->id]);
 
@@ -142,8 +142,8 @@ final class GetUserOrDefaultGameVersionTest extends PublicTestCase
     public function getUserOrDefaultGameVersion_givenUserWhileAnotherUserIsLoggedIn_returnsThePassedUserGameVersion(): void
     {
         // Arrange
-        $classicEra   = GameVersion::firstWhere('key', GameVersion::GAME_VERSION_CLASSIC_ERA);
-        $retail       = GameVersion::firstWhere('key', GameVersion::GAME_VERSION_RETAIL);
+        $classicEra   = GameVersion::query()->where('key', GameVersion::GAME_VERSION_CLASSIC_ERA)->firstOrFail();
+        $retail       = GameVersion::query()->where('key', GameVersion::GAME_VERSION_RETAIL)->firstOrFail();
         $user         = null;
         $loggedInUser = null;
 
@@ -167,8 +167,8 @@ final class GetUserOrDefaultGameVersionTest extends PublicTestCase
     public function getUserOrDefaultGameVersion_givenNullWhileUserIsLoggedIn_returnsTheCookieGameVersion(): void
     {
         // Arrange
-        $classicEra   = GameVersion::firstWhere('key', GameVersion::GAME_VERSION_CLASSIC_ERA);
-        $retail       = GameVersion::firstWhere('key', GameVersion::GAME_VERSION_RETAIL);
+        $classicEra   = GameVersion::query()->where('key', GameVersion::GAME_VERSION_CLASSIC_ERA)->firstOrFail();
+        $retail       = GameVersion::query()->where('key', GameVersion::GAME_VERSION_RETAIL)->firstOrFail();
         $loggedInUser = null;
 
         $_COOKIE['game_version'] = GameVersion::GAME_VERSION_CLASSIC_ERA;

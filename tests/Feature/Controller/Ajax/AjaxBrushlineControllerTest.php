@@ -166,7 +166,8 @@ final class AjaxBrushlineControllerTest extends DungeonRouteTestBase
 
         $randomInvalidId    = $allFloors->pluck('id')->diff($validIds)->random();
         $randomInvalidFloor = $allFloors->get($randomInvalidId);
-        $polyline           = PolylineFixtures::createPolyline($randomInvalidFloor);
+        self::assertNotNull($randomInvalidFloor);
+        $polyline = PolylineFixtures::createPolyline($randomInvalidFloor);
 
         // Act
         $response = $this->post(route('ajax.dungeonroute.brushline.create', ['dungeonRoute' => $this->dungeonRoute]), [
@@ -371,6 +372,7 @@ final class AjaxBrushlineControllerTest extends DungeonRouteTestBase
         // Assert
         $response->assertOk();
         $this->assertEquals(1, $this->dungeonRoute->brushlines()->count());
+        self::assertNotNull($this->dungeonRoute->brushlines()->firstOrFail()->polyline);
         $this->assertSame('#222222', $this->dungeonRoute->brushlines()->firstOrFail()->polyline->color);
     }
 
@@ -462,6 +464,7 @@ final class AjaxBrushlineControllerTest extends DungeonRouteTestBase
             $response->assertNotFound();
             $brushline = Brushline::query()->findOrFail($brushlineId);
             $this->assertSame($otherRoute->id, $brushline->dungeon_route_id);
+            self::assertNotNull($brushline->polyline);
             $this->assertSame('#111111', $brushline->polyline->color);
         } finally {
             $this->deleteRoute($otherRoute);
@@ -532,7 +535,9 @@ final class AjaxBrushlineControllerTest extends DungeonRouteTestBase
 
         // Assert
         $response->assertOk();
-        $this->assertSame('#222222', Brushline::query()->findOrFail($brushlineId)->polyline->color);
+        $polyline = Brushline::query()->findOrFail($brushlineId)->polyline;
+        $this->assertNotNull($polyline);
+        $this->assertSame('#222222', $polyline->color);
     }
 
     #[Test]

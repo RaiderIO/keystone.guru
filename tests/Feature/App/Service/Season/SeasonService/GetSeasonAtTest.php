@@ -25,7 +25,7 @@ final class GetSeasonAtTest extends PublicTestCase
         $bfaExpansion = Expansion::where('key', Expansion::EXPANSION_BFA)->firstOrFail();
         $usRegion     = GameServerRegion::where('key', GameServerRegion::AMERICAS)->firstOrFail();
         // BFA S1 started 2018-09-04, BFA S2 started 2019-01-23
-        $date = Carbon::create(2018, 11, 1, 0, 0, 0, 'UTC');
+        $date = Carbon::createStrict(2018, 11, 1, 0, 0, 0, 'UTC');
 
         // Act
         $result = $service->getSeasonAt($date, $bfaExpansion, $usRegion);
@@ -42,7 +42,7 @@ final class GetSeasonAtTest extends PublicTestCase
         $service      = app(SeasonServiceInterface::class);
         $bfaExpansion = Expansion::where('key', Expansion::EXPANSION_BFA)->firstOrFail();
         $usRegion     = GameServerRegion::where('key', GameServerRegion::AMERICAS)->firstOrFail();
-        $date         = Carbon::create(2017, 1, 1, 0, 0, 0, 'UTC');
+        $date         = Carbon::createStrict(2017, 1, 1, 0, 0, 0, 'UTC');
 
         // Act
         $result = $service->getSeasonAt($date, $bfaExpansion, $usRegion);
@@ -59,7 +59,7 @@ final class GetSeasonAtTest extends PublicTestCase
         $bfaExpansion = Expansion::where('key', Expansion::EXPANSION_BFA)->firstOrFail();
         $usRegion     = GameServerRegion::where('key', GameServerRegion::AMERICAS)->firstOrFail();
         // BFA S2 started 2019-01-23, BFA S3 started after
-        $date = Carbon::create(2019, 3, 15, 0, 0, 0, 'UTC');
+        $date = Carbon::createStrict(2019, 3, 15, 0, 0, 0, 'UTC');
 
         // Act
         $result = $service->getSeasonAt($date, $bfaExpansion, $usRegion);
@@ -78,7 +78,7 @@ final class GetSeasonAtTest extends PublicTestCase
         $usRegion     = GameServerRegion::where('key', GameServerRegion::AMERICAS)->firstOrFail();
         // US region: reset_day_offset=1, reset_hours_offset=15
         // BFA S1 start='2018-09-04', a Tuesday: Monday 2018-09-03 after offsets => 2018-09-04 15:00:00 UTC
-        $date = Carbon::create(2018, 9, 4)
+        $date = Carbon::createStrict(2018, 9, 4)
             ->addDays($usRegion->reset_day_offset)->addHours($usRegion->reset_hours_offset + 1);
 
         // Act
@@ -98,7 +98,7 @@ final class GetSeasonAtTest extends PublicTestCase
         $twwExpansion = Expansion::where('key', Expansion::EXPANSION_TWW)->firstOrFail();
         // Wednesday 2030-01-09: its first reset is counted from Monday 2030-01-07
         $season = $this->createSeason(['expansion_id' => $twwExpansion->id, 'start' => '2030-01-09 00:00:00']);
-        $date   = Carbon::create(2030, 1, 7, 0, 0, 0, 'UTC')
+        $date   = Carbon::createStrict(2030, 1, 7, 0, 0, 0, 'UTC')
             ->addDays($usRegion->reset_day_offset)
             ->addHours($usRegion->reset_hours_offset);
 
@@ -117,7 +117,7 @@ final class GetSeasonAtTest extends PublicTestCase
         $usRegion     = GameServerRegion::where('key', GameServerRegion::AMERICAS)->firstOrFail();
         $twwExpansion = Expansion::where('key', Expansion::EXPANSION_TWW)->firstOrFail();
         $season       = $this->createSeason(['expansion_id' => $twwExpansion->id, 'start' => '2030-01-09 00:00:00']);
-        $date         = Carbon::create(2030, 1, 7, 0, 0, 0, 'UTC')
+        $date         = Carbon::createStrict(2030, 1, 7, 0, 0, 0, 'UTC')
             ->addDays($usRegion->reset_day_offset)
             ->addHours($usRegion->reset_hours_offset)
             ->subSecond();

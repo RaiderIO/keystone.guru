@@ -185,7 +185,7 @@ class TestDungeonRouteGeneratorService implements TestDungeonRouteGeneratorServi
     private function generatedQuery(?User $author): Builder
     {
         return DungeonRoute::query()
-            ->when($author !== null, static fn(Builder $query) => $query->where('author_id', $author->id))
+            ->when($author !== null, static fn(Builder $query) => $query->where('author_id', $author?->id))
             ->whereExists(static fn($query) => $query
                 ->select(DB::raw(1))
                 ->from('tags')
@@ -204,7 +204,7 @@ class TestDungeonRouteGeneratorService implements TestDungeonRouteGeneratorServi
     {
         $killZone = KillZone::create([
             'dungeon_route_id' => $dungeonRoute->id,
-            'floor_id'         => $enemies->first()->floor_id,
+            'floor_id'         => $enemies->firstOrFail()->floor_id,
             'color'            => sprintf('#%06X', random_int(0, 0xFFFFFF)),
             'description'      => '',
             'index'            => $index,
@@ -239,6 +239,8 @@ class TestDungeonRouteGeneratorService implements TestDungeonRouteGeneratorServi
             ->get();
 
         [$packed, $unpacked] = $enemies->partition(static fn(Enemy $enemy) => $enemy->enemy_pack_id !== null);
+        /** @var Collection<int, Enemy> $packed partition() always returns two collections */
+        /** @var Collection<int, Enemy> $unpacked partition() always returns two collections */
 
         return $packed->groupBy('enemy_pack_id')
             ->sortKeys()

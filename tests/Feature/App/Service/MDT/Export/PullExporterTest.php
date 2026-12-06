@@ -29,7 +29,7 @@ final class PullExporterTest extends MDTExportStringServiceTestBase
             $dungeonRoute = $this->getMDTCompatibleDungeonRouteWithSafeEnemies();
 
             /** @var Enemy $enemy */
-            $enemy = $this->getSafeMdtEnemies($dungeonRoute)->first();
+            $enemy = $this->getSafeMdtEnemies($dungeonRoute)->firstOrFail();
             KillZone::factory()
                 ->withEnemies($enemy)
                 ->create([
@@ -44,6 +44,7 @@ final class PullExporterTest extends MDTExportStringServiceTestBase
             $warnings = collect();
 
             // Act
+            $this->assertNotNull($dungeonRoute->mappingVersion);
             $pulls = app(PullExporter::class)->export($dungeonRoute, $dungeonRoute->mappingVersion, $warnings);
 
             // Assert - Lua is 1 based, so the first pull sits at index 1
@@ -68,7 +69,7 @@ final class PullExporterTest extends MDTExportStringServiceTestBase
             $dungeonRoute = $this->getMDTCompatibleDungeonRouteWithSafeEnemies();
 
             /** @var Enemy $enemy */
-            $enemy = $this->getSafeMdtEnemies($dungeonRoute)->first();
+            $enemy = $this->getSafeMdtEnemies($dungeonRoute)->firstOrFail();
             KillZone::factory()
                 ->withEnemies($enemy)
                 ->create([
@@ -82,6 +83,7 @@ final class PullExporterTest extends MDTExportStringServiceTestBase
                 ]);
 
             // Act
+            $this->assertNotNull($dungeonRoute->mappingVersion);
             $pulls = app(PullExporter::class)->export($dungeonRoute, $dungeonRoute->mappingVersion, collect());
 
             // Assert
@@ -100,6 +102,7 @@ final class PullExporterTest extends MDTExportStringServiceTestBase
             // Arrange - Tol Dagor's second MDT npc index for npc 131112 starts at mdt_id 3 for its clone 1
             $dungeonRoute = $this->createDungeonRouteForCurrentMappingVersion(DungeonKey::TOL_DAGOR);
 
+            $this->assertNotNull($dungeonRoute->mappingVersion);
             /** @var Enemy $enemy */
             $enemy = $dungeonRoute->mappingVersion->enemies()
                 ->where('npc_id', 131112)
@@ -119,6 +122,7 @@ final class PullExporterTest extends MDTExportStringServiceTestBase
             $warnings = collect();
 
             // Act
+            $this->assertNotNull($dungeonRoute->mappingVersion);
             $pulls = app(PullExporter::class)->export($dungeonRoute, $dungeonRoute->mappingVersion, $warnings);
 
             // Assert
@@ -139,6 +143,7 @@ final class PullExporterTest extends MDTExportStringServiceTestBase
             // floors: npc index 11 on the first floor, npc index 7 on the second, where this enemy is
             $dungeonRoute = $this->createDungeonRouteForCurrentMappingVersion(DungeonKey::TOL_DAGOR);
 
+            $this->assertNotNull($dungeonRoute->mappingVersion);
             /** @var Enemy $enemy */
             $enemy = $dungeonRoute->mappingVersion->enemies()
                 ->where('npc_id', 131112)
@@ -158,6 +163,7 @@ final class PullExporterTest extends MDTExportStringServiceTestBase
             $warnings = collect();
 
             // Act
+            $this->assertNotNull($dungeonRoute->mappingVersion);
             $pulls = app(PullExporter::class)->export($dungeonRoute, $dungeonRoute->mappingVersion, $warnings);
 
             // Assert
@@ -176,11 +182,12 @@ final class PullExporterTest extends MDTExportStringServiceTestBase
 
         try {
             // Arrange
-            $isNotABoss   = static fn(Enemy $enemy): bool => !$enemy->npc->isBoss();
+            $isNotABoss   = static fn(Enemy $enemy): bool => $enemy->npc?->isBoss() === false;
             $dungeonRoute = $this->getMDTCompatibleDungeonRouteWithSafeEnemies(enemyFilter: $isNotABoss);
 
             /** @var Enemy $knownEnemy */
-            $knownEnemy   = $this->getSafeMdtEnemies($dungeonRoute, enemyFilter: $isNotABoss)->first();
+            $knownEnemy = $this->getSafeMdtEnemies($dungeonRoute, enemyFilter: $isNotABoss)->firstOrFail();
+            $this->assertNotNull($knownEnemy->npc_id);
             $unknownEnemy = $this->createEnemyUnknownToMdt($dungeonRoute, $knownEnemy->npc_id, $knownEnemy->floor_id);
 
             $this->createKillZone($dungeonRoute, 1, $unknownEnemy);
@@ -189,9 +196,11 @@ final class PullExporterTest extends MDTExportStringServiceTestBase
             $warnings = collect();
 
             // Act
+            $this->assertNotNull($dungeonRoute->mappingVersion);
             $pulls = app(PullExporter::class)->export($dungeonRoute, $dungeonRoute->mappingVersion, $warnings);
 
             // Assert - the empty pull is left out, so the next pull takes its index
+            $this->assertNotNull($knownEnemy->npc);
             $this->assertSame([
                 [sprintf(__('services.mdt.io.export_string.category.pull'), 1), sprintf(
                     __('services.mdt.io.export_string.unable_to_find_mdt_enemy_for_kg_enemy'),
@@ -220,7 +229,7 @@ final class PullExporterTest extends MDTExportStringServiceTestBase
             $dungeonRoute = $this->getMDTCompatibleDungeonRouteWithSafeEnemies();
 
             /** @var Enemy $knownEnemy */
-            $knownEnemy = $this->getSafeMdtEnemies($dungeonRoute)->first();
+            $knownEnemy = $this->getSafeMdtEnemies($dungeonRoute)->firstOrFail();
 
             /** @var Npc $bossNpc */
             $bossNpc = Npc::query()
@@ -233,6 +242,7 @@ final class PullExporterTest extends MDTExportStringServiceTestBase
             $warnings = collect();
 
             // Act
+            $this->assertNotNull($dungeonRoute->mappingVersion);
             $pulls = app(PullExporter::class)->export($dungeonRoute, $dungeonRoute->mappingVersion, $warnings);
 
             // Assert
@@ -257,6 +267,7 @@ final class PullExporterTest extends MDTExportStringServiceTestBase
             $warnings = collect();
 
             // Act
+            $this->assertNotNull($dungeonRoute->mappingVersion);
             $pulls = app(PullExporter::class)->export($dungeonRoute, $dungeonRoute->mappingVersion, $warnings);
 
             // Assert

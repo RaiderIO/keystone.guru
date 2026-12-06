@@ -101,7 +101,7 @@ final class DungeonRouteMapToolRailTest extends PublicTestCase
     {
         // Arrange
         $owner = User::factory()->create();
-        $owner->addRole(Role::firstWhere('name', Role::ROLE_USER));
+        $owner->addRole(Role::query()->where('name', Role::ROLE_USER)->firstOrFail());
         $route       = $this->createRoute($owner);
         $liveSession = LiveSession::create([
             'dungeon_route_id' => $route->id,

@@ -222,7 +222,7 @@ class DungeonRouteCollectionService implements DungeonRouteCollectionServiceInte
         $otherGroups = $dungeonRoutesPerDungeon
             ->reject(static fn(Collection $group, int $dungeonId): bool => in_array($dungeonId, $poolDungeonIds, true))
             ->map(static fn(Collection $group): DungeonRouteCollectionGroup => new DungeonRouteCollectionGroup(
-                $group->first()->dungeon,
+                $group->firstOrFail()->dungeon,
                 $group->values(),
             ));
 

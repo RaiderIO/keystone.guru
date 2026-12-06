@@ -59,9 +59,9 @@ class RaiderIOKeystoneGuruApiService implements RaiderIOApiServiceInterface
         }
 
         return HeatmapDataResponse::fromArray(
-            $this->combatLogEventService->getGridAggregation(
+            ($this->combatLogEventService->getGridAggregation(
                 CombatLogEventFilter::fromHeatmapDataFilter($this->seasonService, $heatmapDataFilter),
-            )->toArray(),
+            ) ?? throw new RuntimeException('Unable to aggregate the heatmap data'))->toArray(),
         );
     }
 

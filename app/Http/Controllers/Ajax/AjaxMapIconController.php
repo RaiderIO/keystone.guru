@@ -169,7 +169,7 @@ class AjaxMapIconController extends AjaxMappingModelBaseController
                 // Broadcast only once the delete is committed, so no listener can read pre-commit state
                 if (Auth::check()) {
                     try {
-                        broadcast(new MapIconDeletedEvent($dungeonRoute ?? $mapIcon->floor->dungeon, Auth::user(), $mapIcon));
+                        broadcast(new MapIconDeletedEvent($dungeonRoute ?? $mapIcon->floor->dungeon, (Auth::user() ?? abort(403)), $mapIcon));
                     } catch (BroadcastException) {
                         // Ignore broadcast failures
                     }

@@ -80,7 +80,7 @@ class DungeonRouteBuilderLogging extends StructuredLogging implements DungeonRou
     public function findUnkilledEnemyForNpcAtIngameLocationEnemyFoundInPreferredGroup(
         int   $id,
         float $distanceBetweenEnemies,
-        int   $group,
+        ?int  $group,
     ): void {
         $this->debug(__METHOD__, get_defined_vars());
     }
@@ -106,7 +106,7 @@ class DungeonRouteBuilderLogging extends StructuredLogging implements DungeonRou
         $this->end(__METHOD__);
     }
 
-    public function findClosestEnemyInPreferredFloorStart(int $floorId): void
+    public function findClosestEnemyInPreferredFloorStart(?int $floorId): void
     {
         $this->start(__METHOD__, get_defined_vars());
     }
@@ -164,10 +164,10 @@ class DungeonRouteBuilderLogging extends StructuredLogging implements DungeonRou
     }
 
     public function applyBossKillFloorCutoffMinimumFloorIndexRaised(
-        int $enemyId,
-        int $npcId,
-        int $floorId,
-        int $minimumFloorIndex,
+        int  $enemyId,
+        ?int $npcId,
+        int  $floorId,
+        int  $minimumFloorIndex,
     ): void {
         $this->debug(__METHOD__, get_defined_vars());
     }

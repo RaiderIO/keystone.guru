@@ -35,7 +35,7 @@ class DungeonController extends Controller
         $validated = $request->validated();
 
         $validated['expansion_id'] = $expansionRepository->getByKeyOrFail(
-            Dungeon::findExpansionByKey($validated['key']),
+            Dungeon::findExpansionByKey($validated['key']) ?? abort(422, sprintf('Unknown dungeon key %s', $validated['key'])),
         )->id;
         $validated['active'] ??= 0;
         $validated['raid'] ??= 0;

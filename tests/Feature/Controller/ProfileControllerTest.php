@@ -1260,8 +1260,10 @@ final class ProfileControllerTest extends PublicTestCase
 
         try {
             // Arrange
-            $user                                       = $this->userWithUserRole();
-            $cookieSeason                               = Season::query()->where('id', '!=', app(SeasonServiceInterface::class)->getCurrentSeason()->id)->firstOrFail();
+            $user          = $this->userWithUserRole();
+            $currentSeason = app(SeasonServiceInterface::class)->getCurrentSeason();
+            $this->assertNotNull($currentSeason);
+            $cookieSeason                               = Season::query()->where('id', '!=', $currentSeason->id)->firstOrFail();
             $_COOKIE['dungeonroute_coverage_season_id'] = (string)$cookieSeason->id;
 
             $this->mock(CoverageServiceInterface::class, static function (MockInterface $mock) use ($user, $cookieSeason): void {

@@ -20,4 +20,19 @@ class CombatLogRouteCoordRequestDto extends RequestDto implements Arrayable
         public ?int   $uiMapId = null,
     ) {
     }
+
+    public function getX(): float
+    {
+        return $this->requireValue($this->x, 'x');
+    }
+
+    public function getY(): float
+    {
+        return $this->requireValue($this->y, 'y');
+    }
+
+    public function getUiMapId(): int
+    {
+        return $this->requireValue($this->uiMapId, 'uiMapId');
+    }
 }

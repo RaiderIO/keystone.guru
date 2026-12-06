@@ -61,7 +61,7 @@ class NpcImporter
                 $npc->classification_id ??= $mdtNpc->isBoss() ?
                     NpcClassification::ALL[NpcClassification::NPC_CLASSIFICATION_BOSS] :
                     NpcClassification::ALL[NpcClassification::NPC_CLASSIFICATION_ELITE];
-                $npc->name        = $mdtNpc->getName();
+                $npc->name        = $mdtNpc->getName() ?? '';
                 $npc->level       = $mdtNpc->getLevel();
                 $npc->mdt_scale   = $mdtNpc->getScale();
                 $npc->npc_type_id = NpcType::ALL[$mdtNpc->getCreatureType()] ?? NpcType::UNCATEGORIZED;

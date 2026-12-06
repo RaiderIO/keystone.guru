@@ -71,8 +71,8 @@ final class KillZoneSkippableEnemyForcesTest extends PublicTestCase
 
             // Assert
             $this->assertCount(1, $skippableEnemyForces);
-            $this->assertSame($enemy->id, (int)$skippableEnemyForces->first()->enemy_id);
-            $this->assertSame(7, (int)$skippableEnemyForces->first()->enemy_forces);
+            $this->assertSame($enemy->id, (int)$skippableEnemyForces->firstOrFail()->enemy_id);
+            $this->assertSame(7, (int)$skippableEnemyForces->firstOrFail()->enemy_forces);
         } finally {
             $dungeonRoute?->delete();
             $npcEnemyForces?->delete();

@@ -73,7 +73,7 @@ final class MDTNpcMappingCoverageTest extends PublicTestCase
             $mappingVersion = $dungeon->mappingVersions
                 ->where('game_version_id', GameVersion::ALL[GameVersion::GAME_VERSION_RETAIL])
                 ->sortByDesc('id')
-                ->first();
+                ->firstOrFail();
 
             $mdtClones = app(MDTDungeon::class, [
                 'cacheService'       => app(CacheServiceInterface::class),

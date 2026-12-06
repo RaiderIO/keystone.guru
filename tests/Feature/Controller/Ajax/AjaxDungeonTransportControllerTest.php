@@ -31,7 +31,7 @@ final class AjaxDungeonTransportControllerTest extends AjaxPublicTestCase
     {
         // Arrange
         $mappingVersion     = $this->getNonFacadeMappingVersion();
-        $floorId            = $mappingVersion->dungeon->floors->first()->id;
+        $floorId            = $mappingVersion->dungeon->floors->firstOrFail()->id;
         $partner            = $this->createTransport($mappingVersion);
         $dungeonTransportId = null;
 
@@ -434,7 +434,7 @@ final class AjaxDungeonTransportControllerTest extends AjaxPublicTestCase
 
             // Assert
             $response->assertOk();
-            $floorId = $mappingVersion->dungeon->floors->first()->id;
+            $floorId = $mappingVersion->dungeon->floors->firstOrFail()->id;
             $this->assertSame([
                 ['lat' => -10.5, 'lng' => 20.5, 'floor_id' => $floorId],
                 ['lat' => -30.5, 'lng' => 40.5, 'floor_id' => $floorId],
@@ -611,8 +611,9 @@ final class AjaxDungeonTransportControllerTest extends AjaxPublicTestCase
             resolve:       static fn($dungeon, MappingVersion $mappingVersion) => self::findConvertibleFacadeLocation($coordinatesService, $mappingVersion),
         );
         [$facadeFloor, $facadeLatLng, $floorLatLng] = $location;
-        $dungeonTransport                           = $this->createTransport($mappingVersion);
-        $facadeVertex                               = [
+        $this->assertNotNull($floorLatLng->getFloor());
+        $dungeonTransport = $this->createTransport($mappingVersion);
+        $facadeVertex     = [
             'lat'      => $facadeLatLng->getLat(DungeonTransport::PATH_VERTEX_PRECISION),
             'lng'      => $facadeLatLng->getLng(DungeonTransport::PATH_VERTEX_PRECISION),
             'floor_id' => $facadeFloor->id,
@@ -640,6 +641,7 @@ final class AjaxDungeonTransportControllerTest extends AjaxPublicTestCase
 
             $storedVertices = $dungeonTransport->refresh()->getPathVertices();
             $this->assertCount(2, $storedVertices);
+            self::assertNotNull($floorLatLng->getFloor());
             $this->assertSame($floorLatLng->getFloor()->id, $storedVertices[0]['floor_id']);
             $this->assertEqualsWithDelta($floorLatLng->getLat(), $storedVertices[0]['lat'], 0.0001);
             $this->assertEqualsWithDelta($floorLatLng->getLng(), $storedVertices[0]['lng'], 0.0001);
@@ -661,8 +663,9 @@ final class AjaxDungeonTransportControllerTest extends AjaxPublicTestCase
             resolve:       static fn($dungeon, MappingVersion $mappingVersion) => self::findConvertibleFacadeLocation($coordinatesService, $mappingVersion),
         );
         [$facadeFloor, $facadeLatLng, $floorLatLng] = $location;
-        $dungeonTransport                           = $this->createTransport($mappingVersion);
-        $floorVertex                                = [
+        $this->assertNotNull($floorLatLng->getFloor());
+        $dungeonTransport = $this->createTransport($mappingVersion);
+        $floorVertex      = [
             'lat'      => $floorLatLng->getLat(DungeonTransport::PATH_VERTEX_PRECISION),
             'lng'      => $floorLatLng->getLng(DungeonTransport::PATH_VERTEX_PRECISION),
             'floor_id' => $floorLatLng->getFloor()->id,
@@ -753,14 +756,14 @@ final class AjaxDungeonTransportControllerTest extends AjaxPublicTestCase
     {
         return DungeonTransport::factory()->create([
             'mapping_version_id' => $mappingVersion->id,
-            'floor_id'           => $mappingVersion->dungeon->floors->first()->id,
+            'floor_id'           => $mappingVersion->dungeon->floors->firstOrFail()->id,
             ...$attributes,
         ]);
     }
 
     private function pathOnFirstFloor(MappingVersion $mappingVersion): string
     {
-        $floorId = $mappingVersion->dungeon->floors->first()->id;
+        $floorId = $mappingVersion->dungeon->floors->firstOrFail()->id;
 
         return json_encode([
             ['lat' => -10.5, 'lng' => 20.5, 'floor_id' => $floorId],
@@ -811,7 +814,7 @@ final class AjaxDungeonTransportControllerTest extends AjaxPublicTestCase
     {
         return [
             'mapping_version_id' => $mappingVersion->id,
-            'floor_id'           => $mappingVersion->dungeon->floors->first()->id,
+            'floor_id'           => $mappingVersion->dungeon->floors->firstOrFail()->id,
             'map_icon_type_id'   => MapIconType::ALL[MapIconType::MAP_ICON_TYPE_PORTAL_BLUE],
             'lat'                => -100.5,
             'lng'                => 150.5,
@@ -836,7 +839,7 @@ final class AjaxDungeonTransportControllerTest extends AjaxPublicTestCase
             ->orderByDesc('id')
             ->first();
 
-        if ($mappingVersion === null || !$mappingVersion->dungeon instanceof Dungeon) {
+        if ($mappingVersion === null) {
             $this->fail('No non-facade mapping version of an active dungeon found for testing.');
         }
 

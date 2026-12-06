@@ -23,7 +23,7 @@ final class GetGameVersionTest extends PublicTestCase
     public function getGameVersion_givenGuestCookieForAnActiveGameVersion_readsNoGameVersions(): void
     {
         // Arrange
-        $retail  = GameVersion::firstWhere('key', GameVersion::GAME_VERSION_RETAIL);
+        $retail  = GameVersion::query()->where('key', GameVersion::GAME_VERSION_RETAIL)->firstOrFail();
         $service = $this->buildService(collect([$retail]));
 
         $_COOKIE['game_version'] = GameVersion::GAME_VERSION_RETAIL;
@@ -37,6 +37,7 @@ final class GetGameVersionTest extends PublicTestCase
 
             // Assert
             $this->assertSame(0, $gameVersionQueries);
+            $this->assertNotNull($result);
             $this->assertSame($retail->id, $result->id);
         } finally {
             unset($_COOKIE['game_version']);
@@ -48,7 +49,7 @@ final class GetGameVersionTest extends PublicTestCase
     {
         // Arrange
         // Not the default game version, so a cookie that is ignored cannot pass
-        $classicEra = GameVersion::firstWhere('key', GameVersion::GAME_VERSION_CLASSIC_ERA);
+        $classicEra = GameVersion::query()->where('key', GameVersion::GAME_VERSION_CLASSIC_ERA)->firstOrFail();
         $this->assertNotSame(GameVersion::getDefaultGameVersion()->id, $classicEra->id);
         $service = $this->buildService(collect());
 
@@ -167,8 +168,8 @@ final class GetGameVersionTest extends PublicTestCase
     public function getGameVersion_givenUserWithAnActiveGameVersionAndAGameVersionCookie_returnsTheUsersGameVersion(): void
     {
         // Arrange
-        $classicEra = GameVersion::firstWhere('key', GameVersion::GAME_VERSION_CLASSIC_ERA);
-        $retail     = GameVersion::firstWhere('key', GameVersion::GAME_VERSION_RETAIL);
+        $classicEra = GameVersion::query()->where('key', GameVersion::GAME_VERSION_CLASSIC_ERA)->firstOrFail();
+        $retail     = GameVersion::query()->where('key', GameVersion::GAME_VERSION_RETAIL)->firstOrFail();
         $this->assertNotSame(GameVersion::getDefaultGameVersion()->id, $classicEra->id);
         $service = $this->buildService(collect([$classicEra, $retail]));
         $user    = User::factory()->create(['game_version_id' => $classicEra->id]);

@@ -27,6 +27,7 @@ final class OAuthRateLimitTest extends PublicTestCase
     {
         // Arrange
         $route = app('router')->getRoutes()->getByName($routeName);
+        self::assertNotNull($route);
 
         // Act
         $middleware = $route->gatherMiddleware();
@@ -77,7 +78,7 @@ final class OAuthRateLimitTest extends PublicTestCase
     {
         // Arrange - a plain user, the internal roles are exempt from the limiter
         $user = User::factory()->create();
-        $user->addRole(Role::firstWhere('name', Role::ROLE_USER));
+        $user->addRole(Role::query()->where('name', Role::ROLE_USER)->firstOrFail());
 
         $patreonService = $this->createMockPublic(PatreonServiceInterface::class);
         $patreonService->expects($this->never())->method('linkToUserAccount');

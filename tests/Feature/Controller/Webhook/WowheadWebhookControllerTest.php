@@ -80,7 +80,7 @@ final class WowheadWebhookControllerTest extends TestCase
 
         // Assert
         $response->assertOk();
-        $this->assertSame(424242, $npc->fresh()->display_id);
+        $this->assertSame(424242, self::freshModel($npc)->display_id);
     }
 
     #[Test]
@@ -109,7 +109,7 @@ final class WowheadWebhookControllerTest extends TestCase
             $this->assertSame(118999, $npc->display_id);
             $this->assertSame(NpcClassification::ALL[NpcClassification::NPC_CLASSIFICATION_BOSS], $npc->classification_id);
             $this->assertSame(NpcType::UNDEAD, $npc->npc_type_id);
-            $this->assertSame(GameVersion::firstWhere('key', GameVersion::GAME_VERSION_RETAIL)->id, $npc->game_version_id);
+            $this->assertSame(GameVersion::query()->where('key', GameVersion::GAME_VERSION_RETAIL)->firstOrFail()->id, $npc->game_version_id);
             $this->assertContains($dungeon->id, $npc->npcDungeons->pluck('dungeon_id')->all());
             $this->assertSame([NpcHealth::HEALTH_PLACEHOLDER], $npc->npcHealths->pluck('health')->all());
         } finally {
@@ -156,6 +156,7 @@ final class WowheadWebhookControllerTest extends TestCase
         // Assert
         $response->assertOk();
         $npc = $npc->fresh();
+        self::assertNotNull($npc);
         $this->assertSame(118999, $npc->display_id);
         $this->assertSame('Curated Name', $npc->name);
     }

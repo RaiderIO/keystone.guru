@@ -10,7 +10,7 @@ use Monolog\Level;
  * @method void getFailedRedisConnection(string $key, \Throwable $e)
  * @method void rememberFailedToSetCache(string $key, \Throwable $e)
  * @method void rememberFailedToAcquireLock(string $key, \Throwable $e)
- * @method void deleteKeysByPatternStart(string $connection, ?int $seconds)
+ * @method void deleteKeysByPatternStart(?string $connection, ?int $seconds)
  * @method void deleteKeysByPatternScanFailed(int $nextKey)
  * @method void deleteKeysByPatternRegexError(string $regex, string $redisKey)
  * @method void deleteKeysByPatternFailedToDeleteAllKeys(int $amount, int $total)

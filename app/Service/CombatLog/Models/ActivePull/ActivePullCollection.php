@@ -30,7 +30,7 @@ class ActivePullCollection extends Collection
             foreach ($activePull->getEnemiesInCombat() as $enemyInCombat) {
                 /** @var ActivePullEnemy $enemyInCombat */
                 $resolvedEnemy = $enemyInCombat->getResolvedEnemy();
-                if ($resolvedEnemy !== null && $resolvedEnemy->enemy_pack_id !== null) {
+                if ($resolvedEnemy !== null && $resolvedEnemy->enemy_pack_id !== null && $resolvedEnemy->enemyPack !== null) {
                     $result->put($resolvedEnemy->enemyPack->group, true);
                 }
             }

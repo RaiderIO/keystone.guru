@@ -19,7 +19,7 @@ final class GetCurrentSeasonTest extends PublicTestCase
     public function getCurrentSeason_GivenMidnightExpansion_ShouldReturnMidnightS1(): void
     {
         // Arrange - Midnight S1 started 2026-03-02, today is 2026-05-28
-        $this->travelTo(Carbon::create(2026, 05, 28));
+        $this->travelTo(Carbon::createStrict(2026, 05, 28));
 
         $service           = app(SeasonServiceInterface::class);
         $midnightExpansion = Expansion::where('key', Expansion::EXPANSION_MIDNIGHT)->firstOrFail();
@@ -73,7 +73,7 @@ final class GetCurrentSeasonTest extends PublicTestCase
         $twwExpansion = Expansion::where('key', Expansion::EXPANSION_TWW)->firstOrFail();
         $usRegion     = GameServerRegion::where('key', GameServerRegion::AMERICAS)->firstOrFail();
         $this->travelTo(
-            Carbon::create(2025, 03, 03)
+            Carbon::createStrict(2025, 03, 03)
                 ->addDays($usRegion->reset_day_offset)->addHours($usRegion->reset_hours_offset)->subMinute(),
         );
 
@@ -93,7 +93,7 @@ final class GetCurrentSeasonTest extends PublicTestCase
         $twwExpansion = Expansion::where('key', Expansion::EXPANSION_TWW)->firstOrFail();
         $usRegion     = GameServerRegion::where('key', GameServerRegion::AMERICAS)->firstOrFail();
         $this->travelTo(
-            Carbon::create(2025, 03, 03)
+            Carbon::createStrict(2025, 03, 03)
                 ->addDays($usRegion->reset_day_offset)->addHours($usRegion->reset_hours_offset)->addMinute(),
         );
 
@@ -113,7 +113,7 @@ final class GetCurrentSeasonTest extends PublicTestCase
         $twwExpansion = Expansion::where('key', Expansion::EXPANSION_TWW)->firstOrFail();
         $usRegion     = GameServerRegion::where('key', GameServerRegion::AMERICAS)->firstOrFail();
         $this->travelTo(
-            Carbon::create(2026, 03, 02)
+            Carbon::createStrict(2026, 03, 02)
                 ->addDays($usRegion->reset_day_offset)->addHours($usRegion->reset_hours_offset)->subMinute(),
         );
 
@@ -133,7 +133,7 @@ final class GetCurrentSeasonTest extends PublicTestCase
         $midnightExpansion = Expansion::where('key', Expansion::EXPANSION_MIDNIGHT)->firstOrFail();
         $usRegion          = GameServerRegion::where('key', GameServerRegion::AMERICAS)->firstOrFail();
         $this->travelTo(
-            Carbon::create(2026, 03, 02)
+            Carbon::createStrict(2026, 03, 02)
                 ->addDays($usRegion->reset_day_offset)->addHours($usRegion->reset_hours_offset)->addMinute(),
         );
 

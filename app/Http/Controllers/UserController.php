@@ -55,7 +55,7 @@ class UserController extends Controller
         PatreonServiceInterface         $patreonService,
     ): RedirectResponse {
         try {
-            $patreonService->grantAllBenefits($user, $request->user(), $request->reason());
+            $patreonService->grantAllBenefits($user, ($request->user() ?? abort(403)), $request->reason());
 
             Session::flash('status', __('controller.user.flash.all_benefits_granted_successfully'));
         } catch (Exception) {

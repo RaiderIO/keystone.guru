@@ -151,8 +151,10 @@ final class DetectStaleCombatLogDataCommandTest extends PublicTestCase
 
     private function getCurrentSeasonDungeonId(): int
     {
-        return app(SeasonServiceInterface::class)
-            ->getCurrentSeason()
+        $currentSeason = app(SeasonServiceInterface::class)->getCurrentSeason();
+        $this->assertNotNull($currentSeason);
+
+        return $currentSeason
             ->seasonDungeons()
             ->value('dungeon_id');
     }

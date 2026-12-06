@@ -55,7 +55,7 @@ trait WritesEnemyForcesDb2Tables
         $this->assertNotNull($dungeon, sprintf('The seeded database has no %s', self::DUNGEON_KEY));
 
         $mappingVersion = $dungeon->getCurrentMappingVersionForGameVersion(
-            GameVersion::firstWhere('key', GameVersion::GAME_VERSION_RETAIL),
+            GameVersion::query()->where('key', GameVersion::GAME_VERSION_RETAIL)->firstOrFail(),
         );
         $this->assertNotNull($mappingVersion);
 

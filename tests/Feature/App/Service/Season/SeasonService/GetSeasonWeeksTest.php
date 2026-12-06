@@ -34,9 +34,10 @@ final class GetSeasonWeeksTest extends PublicTestCase
         $this->assertSame(1, $result->keys()->first());
         $this->assertSame(
             $usRegion->getKeystoneLeaderboardPeriod($season->start($usRegion)->addDays(3)),
-            $result->first()->period,
+            $result->firstOrFail()->period,
         );
         // The last week of the season must fall before the week the next season starts in
+        $this->assertNotNull($result->last());
         $this->assertLessThan(
             $usRegion->getKeystoneLeaderboardPeriod($nextSeasonStart->addDays(3)),
             $result->last()->period,
@@ -55,7 +56,7 @@ final class GetSeasonWeeksTest extends PublicTestCase
         $result = $service->getSeasonWeeks($season, $usRegion);
 
         // Assert
-        $firstPeriod = $result->first()->period;
+        $firstPeriod = $result->firstOrFail()->period;
 
         foreach ($result as $week => $seasonWeek) {
             $this->assertSame($week, $seasonWeek->week);

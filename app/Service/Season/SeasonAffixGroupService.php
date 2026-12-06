@@ -215,9 +215,9 @@ class SeasonAffixGroupService implements SeasonAffixGroupServiceInterface
         $startIndex = $season->affixGroups->search(
             static fn(AffixGroup $g) => $startAffix !== null && $g->id === $startAffix->id,
         );
-        $affixGroupIndex = $season->affixGroups->search($season->affixGroups->filter(static fn(
+        $affixGroupIndex = $season->affixGroups->search(static fn(
             AffixGroup $affixGroupCandidate,
-        ) => $affixGroupCandidate->id === $affixGroup->id)->first());
+        ) => $affixGroupCandidate->id === $affixGroup->id);
 
         return $season->presets !== 0 ? ($startIndex + $affixGroupIndex % $season->affixGroups->count()) % $season->presets + 1 : 0;
     }

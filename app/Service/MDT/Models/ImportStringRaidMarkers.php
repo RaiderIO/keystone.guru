@@ -54,7 +54,7 @@ class ImportStringRaidMarkers
     }
 
     /**
-     * @param array{npc_id: int, mdt_id: int|null, enemy_id: int, raid_marker_id: int} $attributes
+     * @param array{npc_id: int|null, mdt_id: int|null, enemy_id: int, raid_marker_id: int} $attributes
      */
     public function addRaidMarkerAttributes(array $attributes): self
     {

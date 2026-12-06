@@ -143,8 +143,9 @@ final class GetDisplayedAffixGroupsTest extends PublicTestCase
 
         // Assert - iteration 0 spans weeks 0..count-1, so the spillover is week -1 and week count
         $iterationStart = $season->start($region);
-        $first          = $result->first();
+        $first          = $result->firstOrFail();
         $last           = $result->last();
+        $this->assertNotNull($last);
 
         $this->assertTrue(
             $first['date_start']->equalTo($iterationStart->copy()->subWeek()),
@@ -174,6 +175,7 @@ final class GetDisplayedAffixGroupsTest extends PublicTestCase
         $currentWeek = $result->first(
             static fn(array $entry): bool => $entry['date_start']->equalTo($currentWeekStart),
         );
+        $this->assertNotNull($currentWeek);
 
         // Assert - the displayed current week equals the authoritative "current affix" shown on the page
         $currentAffixGroup = $service->getCurrentAffixGroup($season);
@@ -227,9 +229,11 @@ final class GetDisplayedAffixGroupsTest extends PublicTestCase
         $weekZero = $result->first(
             static fn(array $entry): bool => $entry['date_start']->equalTo($weekZeroStart),
         );
+        $this->assertNotNull($weekZero);
 
         // Assert
         $expectedAffixGroup = $season->affixGroups[$season->start_affix_group_index];
+        $this->assertNotNull($expectedAffixGroup);
         $this->assertSame($expectedAffixGroup->id, $weekZero['affix_group']->id);
     }
 
@@ -248,7 +252,7 @@ final class GetDisplayedAffixGroupsTest extends PublicTestCase
 
         // Act
         $result   = $service->getDisplayedAffixGroups($region, 0);
-        $firstRow = $result->first();
+        $firstRow = $result->firstOrFail();
 
         // Assert - the spillover week before this season's first week belongs to the previous season
         $this->assertTrue($firstRow['date_start']->lt($season->start($region)));
@@ -296,7 +300,7 @@ final class GetDisplayedAffixGroupsTest extends PublicTestCase
         $resultNext    = $service->getDisplayedAffixGroups($region, 1);
 
         // Assert
-        $this->assertTrue($resultNext->first()['date_start']->gt($resultCurrent->first()['date_start']));
+        $this->assertTrue($resultNext->firstOrFail()['date_start']->gt($resultCurrent->firstOrFail()['date_start']));
     }
 
     /**
@@ -320,6 +324,7 @@ final class GetDisplayedAffixGroupsTest extends PublicTestCase
         $currentWeek = $result->first(
             static fn(array $entry): bool => $entry['date_start']->equalTo($currentWeekStart),
         );
+        $this->assertNotNull($currentWeek);
 
         // Assert
         $this->assertCount($season->affix_group_count + 2, $result);
@@ -351,7 +356,7 @@ final class GetDisplayedAffixGroupsTest extends PublicTestCase
 
         // Act - the row-0 spillover week falls in the previous (different-count) season
         $result   = $service->getDisplayedAffixGroups($region, 0);
-        $firstRow = $result->first();
+        $firstRow = $result->firstOrFail();
 
         // Assert - the spillover affix is resolved against the previous season using its own count
         $this->assertSame($previousSeason->id, $firstRow['affix_group']->season_id);
@@ -359,6 +364,7 @@ final class GetDisplayedAffixGroupsTest extends PublicTestCase
         $elapsedWeeks       = (int)$previousSeason->start($region)->diffInWeeks($firstRow['date_start'], true);
         $expectedIndex      = ($previousSeason->start_affix_group_index + $elapsedWeeks) % $previousSeason->affix_group_count;
         $expectedAffixGroup = $previousSeason->affixGroups[$expectedIndex];
+        $this->assertNotNull($expectedAffixGroup);
         $this->assertSame($expectedAffixGroup->id, $firstRow['affix_group']->id);
     }
 

@@ -83,7 +83,7 @@ final class UserTest extends PublicTestCase
 
         $thumbnail = DungeonRouteThumbnail::create([
             'dungeon_route_id' => $dungeonRoute->id,
-            'floor_id'         => $dungeonRoute->dungeon->floors->first()->id,
+            'floor_id'         => $dungeonRoute->dungeon->floors->firstOrFail()->id,
             'file_id'          => $file->id,
             'custom'           => false,
             'variant'          => DungeonRouteThumbnailVariant::Standard,

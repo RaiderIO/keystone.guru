@@ -19,7 +19,7 @@ class NotificationController extends Controller
 
     public function index(Request $request, NotificationServiceInterface $notificationService): View
     {
-        $user            = Auth::user();
+        $user            = Auth::user() ?? abort(403);
         $beforeMessageId = $request->integer('before') === 0 ? null : $request->integer('before');
 
         $notifications = $notificationService->getFeed($user, self::FEED_PAGE_SIZE, $beforeMessageId);
@@ -29,7 +29,7 @@ class NotificationController extends Controller
             // Only offer an older page when this one filled up; the feed merges two sources, so
             // there is no total to count against
             'olderBeforeId' => $notifications->count() === self::FEED_PAGE_SIZE
-                ? $notifications->last()->notificationMessageId
+                ? $notifications->last()?->notificationMessageId
                 : null,
         ]);
     }
@@ -39,7 +39,7 @@ class NotificationController extends Controller
      */
     public function popover(NotificationServiceInterface $notificationService): View
     {
-        $user = Auth::user();
+        $user = Auth::user() ?? abort(403);
 
         return view('notification.popover', [
             'notifications' => $notificationService->getFeed($user, self::POPOVER_SIZE),
@@ -49,7 +49,7 @@ class NotificationController extends Controller
 
     public function read(NotificationMessage $notificationMessage, NotificationServiceInterface $notificationService): RedirectResponse
     {
-        if (!$notificationService->markRead(Auth::user(), $notificationMessage->id)) {
+        if (!$notificationService->markRead((Auth::user() ?? abort(403)), $notificationMessage->id)) {
             abort(404);
         }
 
@@ -58,7 +58,7 @@ class NotificationController extends Controller
 
     public function readAll(NotificationServiceInterface $notificationService): RedirectResponse
     {
-        $notificationService->markAllRead(Auth::user());
+        $notificationService->markAllRead((Auth::user() ?? abort(403)));
 
         Session::flash('status', __('controller.notification.flash.all_marked_read'));
 
@@ -70,7 +70,7 @@ class NotificationController extends Controller
      */
     public function go(NotificationMessage $notificationMessage, NotificationServiceInterface $notificationService): RedirectResponse
     {
-        if (!$notificationService->markRead(Auth::user(), $notificationMessage->id)) {
+        if (!$notificationService->markRead((Auth::user() ?? abort(403)), $notificationMessage->id)) {
             abort(404);
         }
 

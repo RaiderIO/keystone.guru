@@ -67,7 +67,8 @@ final class CombatLogRouteEnemyResolutionAnalysisServiceTest extends PublicTestC
         $this->centerX = ($this->floor->ingame_min_x + $this->floor->ingame_max_x) / 2;
         $this->centerY = ($this->floor->ingame_min_y + $this->floor->ingame_max_y) / 2;
 
-        $current              = $this->dungeon->getCurrentMappingVersion(null, null);
+        $current = $this->dungeon->getCurrentMappingVersion(null, null);
+        $this->assertNotNull($current);
         $this->mappingVersion = MappingVersion::findOrFail(MappingVersion::insertGetId([
             'game_version_id'                 => $current->game_version_id,
             'dungeon_id'                      => $this->dungeon->id,
@@ -228,6 +229,7 @@ final class CombatLogRouteEnemyResolutionAnalysisServiceTest extends PublicTestC
 
         // Assert
         $rareGroup = collect($groups)->first(static fn(EnemyResolutionGroup $group) => $group->enemyIds === [$rare->id]);
+        $this->assertNotNull($rareGroup);
         $this->assertSame(5, $rareGroup->routeCount);
         $this->assertEqualsWithDelta(5 / 110, $rareGroup->routeShare, 0.001);
         $this->assertTrue($rareGroup->lowVolume);

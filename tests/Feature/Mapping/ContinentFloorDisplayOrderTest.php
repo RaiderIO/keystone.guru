@@ -54,6 +54,7 @@ final class ContinentFloorDisplayOrderTest extends TestCase
         // Arrange
         $dungeon     = $this->getDungeon($dungeonKey);
         $facadeFloor = $dungeon->floors->firstWhere('facade', true);
+        self::assertNotNull($facadeFloor);
         $expectedIds = $dungeon->floors()->displayOrdered()->active()->pluck('id')->all();
 
         // Act
@@ -122,6 +123,9 @@ final class ContinentFloorDisplayOrderTest extends TestCase
     {
         $gameVersion = GameVersion::query()->where('key', GameVersion::GAME_VERSION_FOREVER)->firstOrFail();
 
-        return $dungeon->getCurrentMappingVersionForGameVersion($gameVersion);
+        $mappingVersion = $dungeon->getCurrentMappingVersionForGameVersion($gameVersion);
+        $this->assertNotNull($mappingVersion);
+
+        return $mappingVersion;
     }
 }

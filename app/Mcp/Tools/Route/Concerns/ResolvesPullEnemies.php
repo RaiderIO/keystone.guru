@@ -68,7 +68,7 @@ trait ResolvesPullEnemies
     {
         $dungeonRoute->loadMissing('affixes.affixes');
 
-        $enemies = $dungeonRoute->mappingVersion->enemies()->with('npc')->get();
+        $enemies = $dungeonRoute->getMappingVersionOrFail()->enemies()->with('npc')->get();
 
         /** @var array<int, true> $finalBossPackIds */
         $finalBossPackIds = $enemies

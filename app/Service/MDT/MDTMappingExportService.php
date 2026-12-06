@@ -519,7 +519,7 @@ MDT.mapPOIs[dungeonIndex] = {};
                 if ($enemy->enemy_pack_id === null) {
                     $group = null;
                 } elseif ($hasGroupsAlready) {
-                    $group = $enemy->enemyPack->group;
+                    $group = $enemy->enemyPack?->group;
                 } elseif (!$enemyPackGroups->has($enemy->enemy_pack_id)) {
                     $enemyPackGroups->put($enemy->enemy_pack_id, $enemy->enemyPack->group ?? $group);
                 } else {
@@ -554,12 +554,13 @@ MDT.mapPOIs[dungeonIndex] = {};
                 ]);
 
                 // Add patrol if any
-                if ($enemy->enemy_patrol_id !== null && $this->isEnemyPatrolOwner($enemy, $savedEnemyPatrols)) {
+                $enemyPatrol = $enemy->enemy_patrol_id !== null ? $enemy->enemyPatrol : null;
+                if ($enemyPatrol !== null && $this->isEnemyPatrolOwner($enemy, $enemyPatrol, $savedEnemyPatrols)) {
                     $patrolVertices = [];
                     $vertexIndex    = 0;
                     // Prefer the mdt polyline if it exists (it was introduced later), otherwise use the regular polyline
-                    if (!$forceEnemyPatrols && $enemy->enemyPatrol->mdtPolyline !== null) {
-                        $polylineMdtXYs = $enemy->enemyPatrol->mdtPolyline
+                    if (!$forceEnemyPatrols && $enemyPatrol->mdtPolyline !== null) {
+                        $polylineMdtXYs = $enemyPatrol->mdtPolyline
                             ->getDecodedLatLngs($enemy->floor);
                         foreach ($polylineMdtXYs as $vertexMdtLatLng) {
                             // $vertexMdtLatLng actually contains the x and y in the lng and lat keys
@@ -570,8 +571,8 @@ MDT.mapPOIs[dungeonIndex] = {};
                         }
                     } else {
                         // Fall back to the regular polyline that may be adjusted by us
-                        $polylineLatLngs = $enemy->enemyPatrol->polyline
-                            ->getDecodedLatLngs($enemy->floor);
+                        $polylineLatLngs = $enemyPatrol->polyline
+                            ?->getDecodedLatLngs($enemy->floor) ?? [];
 
                         foreach ($polylineLatLngs as $vertexLatLng) {
                             $convertedVertexLatLng = $this->coordinatesService->convertMapLocationToFacadeMapLocation($mappingVersion, $vertexLatLng);
@@ -589,7 +590,7 @@ MDT.mapPOIs[dungeonIndex] = {};
 
                     $dungeonEnemy['clones'][$enemyCloneIndex]['patrol'] = $patrolVertices;
 
-                    $savedEnemyPatrols->put($enemy->enemy_patrol_id, $enemy->enemyPatrol);
+                    $savedEnemyPatrols->put($enemy->enemy_patrol_id, $enemyPatrol);
                 } elseif (isset($preservedCloneExtras['patrol'])) {
                     // We could not produce a patrol for this enemy, but MDT has one - dropping it would delete
                     // a patrol from MDT that we simply failed to round trip
@@ -616,10 +617,8 @@ MDT.mapPOIs[dungeonIndex] = {};
      *
      * @param Collection<int, EnemyPatrol> $savedEnemyPatrols The patrols exported so far, keyed by their ID.
      */
-    private function isEnemyPatrolOwner(Enemy $enemy, Collection $savedEnemyPatrols): bool
+    private function isEnemyPatrolOwner(Enemy $enemy, EnemyPatrol $enemyPatrol, Collection $savedEnemyPatrols): bool
     {
-        $enemyPatrol = $enemy->enemyPatrol;
-
         if ($enemyPatrol->mdt_npc_id === null || $enemyPatrol->mdt_id === null) {
             return !$savedEnemyPatrols->has($enemyPatrol->id);
         }
@@ -656,6 +655,6 @@ MDT.mapPOIs[dungeonIndex] = {};
 
     private function convertStringToTranslationKey(string $str): string
     {
-        return preg_replace('/[^A-Za-z0-9 ]/', '', Str::studly($str));
+        return preg_replace('/[^A-Za-z0-9 ]/', '', Str::studly($str)) ?? '';
     }
 }

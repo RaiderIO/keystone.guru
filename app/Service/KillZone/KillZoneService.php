@@ -73,7 +73,7 @@ class KillZoneService implements KillZoneServiceInterface
         // on one - it is a bad location echoed back by a client that loaded an already-corrupted row
         // (convertFacadeMapLocationToMapLocation() would hand it straight back unconverted anyway).
         // Drop it so the save still succeeds: failing here would make every such pull uneditable.
-        if (!$dungeonRoute->mappingVersion->facade_enabled) {
+        if (!$dungeonRoute->getMappingVersionOrFail()->facade_enabled) {
             $data['floor_id'] = null;
             $data['lat']      = null;
             $data['lng']      = null;
@@ -84,7 +84,7 @@ class KillZoneService implements KillZoneServiceInterface
         $submittedLatLng = new LatLng((float)$data['lat'], (float)$data['lng'], $submittedFloor);
 
         $convertedLatLng = $this->coordinatesService->convertFacadeMapLocationToMapLocation(
-            $dungeonRoute->mappingVersion,
+            $dungeonRoute->getMappingVersionOrFail(),
             $submittedLatLng,
         );
 
@@ -117,7 +117,7 @@ class KillZoneService implements KillZoneServiceInterface
                 'Facade location (%s, %s) could not be converted to a real floor for mapping version %d, submitted floor %d',
                 $data['lat'],
                 $data['lng'],
-                $dungeonRoute->mappingVersion->id,
+                $dungeonRoute->getMappingVersionOrFail()->id,
                 $submittedFloor->id,
             )));
 
@@ -201,7 +201,7 @@ class KillZoneService implements KillZoneServiceInterface
                 // Store them, but only if the enemies are part of the same dungeon as the dungeonroute
                 $validEnemyIds   = [];
                 $killZoneEnemies = [];
-                $enemyModels     = $dungeonroute->mappingVersion->enemies()->whereIn('id', $enemyIds)->get();
+                $enemyModels     = $dungeonroute->getMappingVersionOrFail()->enemies()->whereIn('id', $enemyIds)->get();
                 foreach ($enemyIds as $enemyId) {
                     /** @var Enemy|null $enemy */
                     $enemy = $enemyModels->where('id', $enemyId)->first();
@@ -271,7 +271,7 @@ class KillZoneService implements KillZoneServiceInterface
             if ($submittedFacadeLatLng !== null) {
                 $killZone->setAttribute('lat', $submittedFacadeLatLng->getLat());
                 $killZone->setAttribute('lng', $submittedFacadeLatLng->getLng());
-                $killZone->setAttribute('floor_id', $submittedFacadeLatLng->getFloor()->id);
+                $killZone->setAttribute('floor_id', $submittedFacadeLatLng->getFloor()?->id);
                 $killZone->setRelation('floor', $submittedFacadeLatLng->getFloor());
             }
 

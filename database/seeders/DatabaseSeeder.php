@@ -95,7 +95,7 @@ class DatabaseSeeder extends Seeder
             /** @var class-string<TableSeederInterface> $seederClass */
             $affectedEnvironments = $seederClass::getAffectedEnvironments();
             if ($affectedEnvironments !== null && !in_array(app()->environment(), $affectedEnvironments)) {
-                $this->command->info(
+                $this->command?->info(
                     sprintf(
                         'Skipping %s because it is not meant for this environment (%s vs %s).',
                         $seederClass,
@@ -134,7 +134,7 @@ class DatabaseSeeder extends Seeder
                     throw new SeederStepFailedException($seederClass, 'Applying');
                 }
             } catch (Exception $e) {
-                $this->command->error($e->getMessage());
+                $this->command?->error($e->getMessage());
 
                 throw $e;
             } finally {
@@ -144,7 +144,7 @@ class DatabaseSeeder extends Seeder
                 );
 
                 if ($cleanupFailed) {
-                    $this->command->error(sprintf('Cleaning up temp table for %s failed!', $seederClass));
+                    $this->command?->error(sprintf('Cleaning up temp table for %s failed!', $seederClass));
                 }
             }
         }

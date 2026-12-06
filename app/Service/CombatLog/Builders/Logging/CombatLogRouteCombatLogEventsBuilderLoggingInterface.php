@@ -4,7 +4,7 @@ namespace App\Service\CombatLog\Builders\Logging;
 
 interface CombatLogRouteCombatLogEventsBuilderLoggingInterface extends CombatLogRouteDungeonRouteBuilderLoggingInterface
 {
-    public function getCombatLogEventsStart(string $runId): void;
+    public function getCombatLogEventsStart(?string $runId): void;
 
     public function getCombatLogEventsEnemyNotFound(int $npcId, int $mdtId): void;
 

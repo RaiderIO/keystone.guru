@@ -19,5 +19,5 @@ interface MDTImportStringServiceLoggingInterface extends MDTBaseServiceLoggingIn
 
     public function setEncodedStringEncodedString(string $encodedString): void;
 
-    public function parseMdtNpcClonesInPullEnemyForcesNotFound(int $npcId): void;
+    public function parseMdtNpcClonesInPullEnemyForcesNotFound(?int $npcId): void;
 }

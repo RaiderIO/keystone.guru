@@ -65,7 +65,7 @@ final class PatreonServiceTest extends PublicTestCase
         // Assert
         $this->assertSame(ApplyPaidBenefitsForMemberResult::Applied, $result);
         $this->assertDatabaseHas('patreon_user_benefits', [
-            'patreon_user_link_id' => $this->patreonUserLink->id,
+            'patreon_user_link_id' => $this->patreonUserLink()->id,
             'patreon_benefit_id'   => PatreonBenefit::ALL[PatreonBenefit::AD_FREE],
         ]);
     }
@@ -77,7 +77,7 @@ final class PatreonServiceTest extends PublicTestCase
         $this->createPatron();
 
         PatreonUserBenefit::create([
-            'patreon_user_link_id' => $this->patreonUserLink->id,
+            'patreon_user_link_id' => $this->patreonUserLink()->id,
             'patreon_benefit_id'   => PatreonBenefit::ALL[PatreonBenefit::ANIMATED_POLYLINES],
         ]);
 
@@ -92,7 +92,7 @@ final class PatreonServiceTest extends PublicTestCase
         // Assert
         $this->assertSame(ApplyPaidBenefitsForMemberResult::Applied, $result);
         $this->assertDatabaseMissing('patreon_user_benefits', [
-            'patreon_user_link_id' => $this->patreonUserLink->id,
+            'patreon_user_link_id' => $this->patreonUserLink()->id,
             'patreon_benefit_id'   => PatreonBenefit::ALL[PatreonBenefit::ANIMATED_POLYLINES],
         ]);
     }
@@ -115,11 +115,11 @@ final class PatreonServiceTest extends PublicTestCase
         // Assert
         $this->assertSame(ApplyPaidBenefitsForMemberResult::UnknownBenefits, $result);
         $this->assertDatabaseHas('patreon_user_benefits', [
-            'patreon_user_link_id' => $this->patreonUserLink->id,
+            'patreon_user_link_id' => $this->patreonUserLink()->id,
             'patreon_benefit_id'   => PatreonBenefit::ALL[PatreonBenefit::AD_FREE],
         ]);
         $this->assertSame(1, PatreonUserBenefit::query()
-            ->where('patreon_user_link_id', $this->patreonUserLink->id)
+            ->where('patreon_user_link_id', $this->patreonUserLink()->id)
             ->count());
     }
 
@@ -130,7 +130,7 @@ final class PatreonServiceTest extends PublicTestCase
         $this->createPatron();
 
         $patreonUserBenefit = PatreonUserBenefit::create([
-            'patreon_user_link_id' => $this->patreonUserLink->id,
+            'patreon_user_link_id' => $this->patreonUserLink()->id,
             'patreon_benefit_id'   => PatreonBenefit::ALL[PatreonBenefit::AD_FREE],
         ]);
 
@@ -147,7 +147,7 @@ final class PatreonServiceTest extends PublicTestCase
         // Assert
         $this->assertSame(ApplyPaidBenefitsForMemberResult::UnknownBenefits, $result);
         $this->assertDatabaseHas('patreon_user_benefits', ['id' => $patreonUserBenefit->id]);
-        $this->assertSame(ApplyPaidBenefitsForMemberResult::UnknownBenefits, $this->patreonUserLink->refresh()->last_sync_result);
+        $this->assertSame(ApplyPaidBenefitsForMemberResult::UnknownBenefits, $this->patreonUserLink()->refresh()->last_sync_result);
     }
 
     #[Test]
@@ -158,7 +158,7 @@ final class PatreonServiceTest extends PublicTestCase
         $this->createPatron();
 
         $patreonUserBenefit = PatreonUserBenefit::create([
-            'patreon_user_link_id' => $this->patreonUserLink->id,
+            'patreon_user_link_id' => $this->patreonUserLink()->id,
             'patreon_benefit_id'   => PatreonBenefit::ALL[PatreonBenefit::ANIMATED_POLYLINES],
         ]);
 
@@ -175,7 +175,7 @@ final class PatreonServiceTest extends PublicTestCase
         $this->assertSame(ApplyPaidBenefitsForMemberResult::UnknownBenefits, $result);
         $this->assertDatabaseHas('patreon_user_benefits', ['id' => $patreonUserBenefit->id]);
         $this->assertDatabaseHas('patreon_user_benefits', [
-            'patreon_user_link_id' => $this->patreonUserLink->id,
+            'patreon_user_link_id' => $this->patreonUserLink()->id,
             'patreon_benefit_id'   => PatreonBenefit::ALL[PatreonBenefit::AD_FREE],
         ]);
     }
@@ -189,12 +189,12 @@ final class PatreonServiceTest extends PublicTestCase
         $this->createPatron();
 
         $patreonUserBenefit = PatreonUserBenefit::create([
-            'patreon_user_link_id' => $this->patreonUserLink->id,
+            'patreon_user_link_id' => $this->patreonUserLink()->id,
             'patreon_benefit_id'   => PatreonBenefit::ALL[PatreonBenefit::ANIMATED_POLYLINES],
         ]);
 
         PatreonManualGrant::factory()->create([
-            'user_id' => $this->user->id,
+            'user_id' => $this->user()->id,
             'reason'  => 'Bought the top tier but it never applied',
         ]);
 
@@ -212,7 +212,7 @@ final class PatreonServiceTest extends PublicTestCase
         $this->assertSame(ApplyPaidBenefitsForMemberResult::Applied, $result);
         $this->assertDatabaseHas('patreon_user_benefits', ['id' => $patreonUserBenefit->id]);
         $this->assertSame(1, PatreonUserBenefit::query()
-            ->where('patreon_user_link_id', $this->patreonUserLink->id)
+            ->where('patreon_user_link_id', $this->patreonUserLink()->id)
             ->count());
     }
 
@@ -224,11 +224,11 @@ final class PatreonServiceTest extends PublicTestCase
         $this->createPatron();
 
         PatreonUserBenefit::create([
-            'patreon_user_link_id' => $this->patreonUserLink->id,
+            'patreon_user_link_id' => $this->patreonUserLink()->id,
             'patreon_benefit_id'   => PatreonBenefit::ALL[PatreonBenefit::ANIMATED_POLYLINES],
         ]);
 
-        PatreonManualGrant::factory()->revoked()->create(['user_id' => $this->user->id]);
+        PatreonManualGrant::factory()->revoked()->create(['user_id' => $this->user()->id]);
 
         $campaignBenefits = [
             ['id' => '10', 'type' => 'benefit', 'attributes' => ['title' => PatreonBenefit::AD_FREE]],
@@ -241,11 +241,11 @@ final class PatreonServiceTest extends PublicTestCase
         // Assert
         $this->assertSame(ApplyPaidBenefitsForMemberResult::Applied, $result);
         $this->assertDatabaseHas('patreon_user_benefits', [
-            'patreon_user_link_id' => $this->patreonUserLink->id,
+            'patreon_user_link_id' => $this->patreonUserLink()->id,
             'patreon_benefit_id'   => PatreonBenefit::ALL[PatreonBenefit::AD_FREE],
         ]);
         $this->assertDatabaseMissing('patreon_user_benefits', [
-            'patreon_user_link_id' => $this->patreonUserLink->id,
+            'patreon_user_link_id' => $this->patreonUserLink()->id,
             'patreon_benefit_id'   => PatreonBenefit::ALL[PatreonBenefit::ANIMATED_POLYLINES],
         ]);
     }
@@ -276,7 +276,7 @@ final class PatreonServiceTest extends PublicTestCase
         $this->user = User::factory()->create();
 
         $this->patreonUserLink = PatreonUserLink::create([
-            'user_id'       => $this->user->id,
+            'user_id'       => $this->user()->id,
             'email'         => self::PATRON_EMAIL,
             'scope'         => 'identity',
             'access_token'  => 'access-token',
@@ -284,7 +284,7 @@ final class PatreonServiceTest extends PublicTestCase
             'version'       => 2,
             'expires_at'    => Carbon::now()->addDay()->toDateTimeString(),
         ]);
-        $this->user->update(['patreon_user_link_id' => $this->patreonUserLink->id]);
+        $this->user()->update(['patreon_user_link_id' => $this->patreonUserLink()->id]);
     }
 
     /**
@@ -321,5 +321,19 @@ final class PatreonServiceTest extends PublicTestCase
         $patreonService = $this->app->make(PatreonServiceInterface::class);
 
         return $patreonService->applyPaidBenefitsForMember($campaignBenefits, $campaignTiers, $member);
+    }
+
+    private function patreonUserLink(): PatreonUserLink
+    {
+        $this->assertNotNull($this->patreonUserLink);
+
+        return $this->patreonUserLink;
+    }
+
+    private function user(): User
+    {
+        $this->assertNotNull($this->user);
+
+        return $this->user;
     }
 }

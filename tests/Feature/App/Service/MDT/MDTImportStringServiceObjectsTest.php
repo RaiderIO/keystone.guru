@@ -20,7 +20,7 @@ class MDTImportStringServiceObjectsTest extends MDTImportStringServiceTestBase
         try {
             // Arrange
             $dungeonRoute = $this->getMDTCompatibleNonFacadeDungeonRoute();
-            $floor        = $dungeonRoute->dungeon->floors()->first();
+            $floor        = $dungeonRoute->dungeon->floors()->firstOrFail();
 
             MapIcon::factory()->create([
                 'dungeon_route_id' => $dungeonRoute->id,

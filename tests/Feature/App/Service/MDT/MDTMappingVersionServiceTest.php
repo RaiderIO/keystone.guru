@@ -51,12 +51,13 @@ final class MDTMappingVersionServiceTest extends PublicTestCase
             );
 
             // Act
+            $this->assertNotNull($dungeonRoute->mappingVersion);
             $service->getFloorAccuracy($dungeonRoute->mappingVersion, $enemy->floor);
 
             // Assert
             $this->assertContains([$enemy->getMdtNpcId(), self::MISSING_MDT_CLONE_INDEX], $loggedMissingClones);
         } finally {
-            if ($originalMdtId !== null) {
+            if ($enemy !== null && $originalMdtId !== null) {
                 Enemy::query()->whereKey($enemy->id)->update(['mdt_id' => $originalMdtId]);
             }
             $dungeonRoute?->delete();

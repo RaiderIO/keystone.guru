@@ -34,10 +34,10 @@ final class AddAiManagedToDungeonRoutesTableTest extends PublicTestCase
             (require base_path('database/migrations/2026_12_01_000001_add_ai_managed_to_dungeon_routes_table.php'))->up();
 
             // Assert
-            $this->assertTrue($mcpRoute->fresh()->isManagedByAi());
-            $this->assertFalse($clone->fresh()->isManagedByAi());
-            $this->assertFalse($draft->fresh()->isManagedByAi());
-            $this->assertFalse($handMadeRoute->fresh()->isManagedByAi());
+            $this->assertTrue(self::freshModel($mcpRoute)->isManagedByAi());
+            $this->assertFalse(self::freshModel($clone)->isManagedByAi());
+            $this->assertFalse(self::freshModel($draft)->isManagedByAi());
+            $this->assertFalse(self::freshModel($handMadeRoute)->isManagedByAi());
         } finally {
             foreach ($dungeonRoutes as $dungeonRoute) {
                 $dungeonRoute->fresh()?->delete();
@@ -64,9 +64,9 @@ final class AddAiManagedToDungeonRoutesTableTest extends PublicTestCase
             (require base_path('database/migrations/2026_12_01_000001_add_ai_managed_to_dungeon_routes_table.php'))->up();
 
             // Assert
-            $this->assertTrue($mcpRoute->fresh()->isManagedByAi());
-            $this->assertFalse($clone->fresh()->isManagedByAi());
-            $this->assertFalse($handMadeRoute->fresh()->isManagedByAi());
+            $this->assertTrue(self::freshModel($mcpRoute)->isManagedByAi());
+            $this->assertFalse(self::freshModel($clone)->isManagedByAi());
+            $this->assertFalse(self::freshModel($handMadeRoute)->isManagedByAi());
         } finally {
             foreach ($dungeonRoutes as $dungeonRoute) {
                 $dungeonRoute->fresh()?->delete();

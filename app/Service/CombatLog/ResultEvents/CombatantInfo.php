@@ -7,6 +7,7 @@ use App\Logic\CombatLog\Guid\Player;
 use App\Logic\CombatLog\SpecialEvents\CombatantInfo\CombatantInfoInterface as CombatantInfoEvent;
 use App\Models\CharacterClass;
 use App\Models\CharacterClassSpecialization;
+use RuntimeException;
 
 class CombatantInfo extends BaseResultEvent
 {
@@ -27,7 +28,7 @@ class CombatantInfo extends BaseResultEvent
 
     public function getGuid(): Player
     {
-        return $this->getCombatantInfoEvent()->getPlayerGuid();
+        return $this->getCombatantInfoEvent()->getPlayerGuid() ?? throw new RuntimeException('Combatant info event has no player guid');
     }
 
     public function getClass(): CharacterClass

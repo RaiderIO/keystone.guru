@@ -31,7 +31,7 @@ class SpellService implements SpellServiceInterface
 
         $csv = str_getcsv_assoc($csvContents);
 
-        $headers = array_shift($csv);
+        $headers = array_shift($csv) ?? [];
 
         $indexClassSpellId   = array_search('Class Spell ID', $headers);
         $indexCooldownGroup  = array_search('Cooldown Group', $headers);
@@ -81,9 +81,7 @@ class SpellService implements SpellServiceInterface
         $updated = $inserted = 0;
         foreach ($spellsAttributes as $spellId => $spellAttributes) {
             if ($spellsById->has($spellId)) {
-                $spell = $spellsById->get($spellId);
-
-                $spell->update($spellAttributes);
+                $spellsById->get($spellId)?->update($spellAttributes);
                 $updated++;
             } else {
                 if (Spell::create($spellAttributes)) { // @phpstan-ignore if.alwaysTrue

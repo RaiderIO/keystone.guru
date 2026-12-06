@@ -62,7 +62,7 @@ final class MDTMappingImportPreservesExistingClassificationTest extends PublicTe
         $this->assertSame([], $failures, 'The import itself must not have failed for any NPC.');
         $this->assertSame(
             NpcClassification::ALL[NpcClassification::NPC_CLASSIFICATION_FINAL_BOSS],
-            $npc->fresh()->classification_id,
+            self::freshModel($npc)->classification_id,
             'Re-importing must not overwrite an already-curated classification_id.',
         );
     }

@@ -36,7 +36,7 @@ class SyncSpellNames extends BaseSyncCommand
     public function handle(WowheadTranslationServiceInterface $wowheadTranslationService): void
     {
         $gameVersionKey = $this->argument('gameVersion');
-        $gameVersion    = GameVersion::firstWhere('key', $gameVersionKey);
+        $gameVersion    = GameVersion::where('key', $gameVersionKey)->firstOrFail();
 
         $spellNamesByLocale = $wowheadTranslationService->getSpellNames($gameVersion);
 

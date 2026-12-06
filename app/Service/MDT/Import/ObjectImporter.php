@@ -483,11 +483,11 @@ class ObjectImporter
 
         $importStringObjects->getMapIcons()->push(array_merge([
             'mapping_version_id' => null,
-            'floor_id'           => $latLng->getFloor()->id,
+            'floor_id'           => $latLng->getFloor()?->id,
             'map_icon_type_id'   => MapIconType::ALL[MapIconType::MAP_ICON_TYPE_COMMENT],
             'permanent_tooltip'  => 0,
             // Bulk-inserted past MapIcon::setCommentAttribute()'s own stripping
-            'comment' => mb_substr(new HtmlSanitizer()->stripAllTags((string)$details[4]), 0, MapIcon::COMMENT_MAX_LENGTH),
+            'comment' => mb_substr(new HtmlSanitizer()->stripAllTags((string)$details[4]) ?? '', 0, MapIcon::COMMENT_MAX_LENGTH),
         ], $latLng->toArray()));
     }
 
@@ -506,7 +506,7 @@ class ObjectImporter
             foreach ($killZoneAttribute['killZoneEnemies'] as $killZoneEnemy) {
                 /** @var Enemy $enemy */
                 $enemy = $killZoneEnemy['enemy'];
-                if ($enemy->floor_id !== $floor->id) {
+                if ($enemy->floor_id !== $floor?->id) {
                     continue;
                 }
 
@@ -723,7 +723,7 @@ class ObjectImporter
         $polyLineIndex = 0;
         foreach ($typedObjects as $type) {
             foreach ($dungeonRoute->getRelation($type['relation']) as $model) {
-                $model->update(['polyline_id' => $polyLines->get($polyLineIndex)->id]);
+                $model->update(['polyline_id' => $polyLines->get($polyLineIndex)?->id]);
                 $polyLineIndex++;
             }
         }

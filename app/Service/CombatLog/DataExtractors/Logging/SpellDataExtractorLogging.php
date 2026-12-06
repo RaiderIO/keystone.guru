@@ -36,7 +36,7 @@ class SpellDataExtractorLogging extends StructuredLogging implements SpellDataEx
         $this->info(__METHOD__, get_defined_vars());
     }
 
-    public function createMissingSpellCreatedSpell(string $name, int $spellId): void
+    public function createMissingSpellCreatedSpell(?string $name, int $spellId): void
     {
         $this->debug(__METHOD__, get_defined_vars());
     }

@@ -35,6 +35,11 @@ class CombatLogRoutePlayerDeathRequestDto extends RequestDto implements Arrayabl
     public function getDiedAt(): Carbon
     {
         return $this->diedAtCarbon ??
-            $this->diedAtCarbon = Carbon::createFromFormat(CombatLogRouteRequestDto::DATE_TIME_FORMAT, $this->diedAt);
+            $this->diedAtCarbon = $this->parseDateTime(CombatLogRouteRequestDto::DATE_TIME_FORMAT, $this->diedAt, 'diedAt');
+    }
+
+    public function getCoord(): CombatLogRouteCoordRequestDto
+    {
+        return $this->requireValue($this->coord, 'coord');
     }
 }

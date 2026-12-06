@@ -62,6 +62,7 @@ final class MetricServiceTest extends PublicTestCase
 
             // Assert
             $aggregation = $this->getAggregation(self::TAG_A);
+            self::assertNotNull($aggregation);
             $this->assertSame(2, (int)$aggregation->value);
             $this->assertSame(self::BACKDATED_AT, $aggregation->updated_at);
         } finally {
@@ -87,10 +88,12 @@ final class MetricServiceTest extends PublicTestCase
 
             // Assert
             $changedAggregation = $this->getAggregation(self::TAG_A);
+            self::assertNotNull($changedAggregation);
             $this->assertSame(2, (int)$changedAggregation->value);
             $this->assertNotSame(self::BACKDATED_AT, $changedAggregation->updated_at);
 
             $unchangedAggregation = $this->getAggregation(self::TAG_B);
+            self::assertNotNull($unchangedAggregation);
             $this->assertSame(1, (int)$unchangedAggregation->value);
             $this->assertSame(self::BACKDATED_AT, $unchangedAggregation->updated_at);
         } finally {

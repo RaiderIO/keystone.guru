@@ -158,4 +158,9 @@ abstract class BaseDiscoverService implements DiscoverServiceInterface
 
         return $heroRoutes->unique('id')->values();
     }
+
+    protected function getGameVersion(): GameVersion
+    {
+        return $this->gameVersion ??= GameVersion::getDefaultGameVersion();
+    }
 }

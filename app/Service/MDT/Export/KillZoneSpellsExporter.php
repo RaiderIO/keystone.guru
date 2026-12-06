@@ -88,7 +88,7 @@ class KillZoneSpellsExporter implements MDTObjectExporterInterface
                 'd' => [
                     1 => $mdtCoordinates['x'],
                     2 => $mdtCoordinates['y'],
-                    3 => $floor->mdt_sub_level ?? $floor->index,
+                    3 => $floor->mdt_sub_level ?? $floor?->index,
                     4 => true,
                     5 => $killZone->spells
                         ->map(static fn(Spell $spell): string => __($spell->name))
@@ -220,7 +220,7 @@ class KillZoneSpellsExporter implements MDTObjectExporterInterface
      */
     private function convertKillZoneSpellsNoteLatLngToExportedLatLng(DungeonRoute $dungeonRoute, LatLng $latLng, LatLng $anchorLatLng): LatLng
     {
-        $mappingVersion = $dungeonRoute->mappingVersion;
+        $mappingVersion = $dungeonRoute->getMappingVersionOrFail();
 
         if (!$mappingVersion->facade_enabled || $latLng->getFloor()?->facade) {
             return $latLng;
@@ -250,7 +250,7 @@ class KillZoneSpellsExporter implements MDTObjectExporterInterface
 
         if ($importedLatLng->getFloor()?->facade) {
             $importedLatLng = $this->coordinatesService->convertFacadeMapLocationToMapLocation(
-                $dungeonRoute->mappingVersion,
+                $dungeonRoute->getMappingVersionOrFail(),
                 $importedLatLng,
             );
 

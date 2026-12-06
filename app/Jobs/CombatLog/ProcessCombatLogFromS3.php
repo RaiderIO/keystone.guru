@@ -12,6 +12,7 @@ use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Storage;
+use RuntimeException;
 use Throwable;
 
 class ProcessCombatLogFromS3 implements ShouldQueue
@@ -44,7 +45,8 @@ class ProcessCombatLogFromS3 implements ShouldQueue
         $result   = false;
 
         try {
-            $resource = Storage::disk($this->diskName)->readStream($this->s3FilePath);
+            $resource = Storage::disk($this->diskName)->readStream($this->s3FilePath)
+                ?? throw new RuntimeException(sprintf('Unable to read %s', $this->s3FilePath));
             if ($this->writeResourceToDisk($resource, $tempPath) !== false) {
                 $log->handleDownloaded($tempPath);
 

@@ -70,7 +70,11 @@ $eventEvidenceKey = static fn(CombatLogNpcEvent|CombatLogSpellEvent $event): str
     $event instanceof CombatLogNpcEvent ? 'npc' : 'spell',
 );
 
-$spellPropertyName = static function (SpellProperty $property): string {
+$spellPropertyName = static function (?SpellProperty $property): string {
+    if ($property === null) {
+        return '';
+    }
+
     // Aura and debuff are boolean columns rather than mask bits, so no spell enum names them
     return __($property->translationKey() ?? sprintf('view_compendium.event.property.%s', $property->value));
 };

@@ -34,6 +34,7 @@ final class SpellTest extends PublicTestCase
 
         // Act
         $tooltipData = $spell->tooltip_data;
+        self::assertNotNull($tooltipData);
 
         // Assert
         $this->assertSame('Magic', $tooltipData['dispelType']);
@@ -109,6 +110,7 @@ final class SpellTest extends PublicTestCase
 
         // Act
         $tooltipData = $spell->getTooltipData('de_DE_ai');
+        self::assertNotNull($tooltipData);
 
         // Assert
         $this->assertSame('English Name', $tooltipData['name']);
@@ -141,6 +143,7 @@ final class SpellTest extends PublicTestCase
         $tooltipData = $spell->tooltip_data;
 
         // Assert
+        $this->assertNotNull($tooltipData);
         $this->assertArrayNotHasKey('dispelType', $tooltipData);
     }
 

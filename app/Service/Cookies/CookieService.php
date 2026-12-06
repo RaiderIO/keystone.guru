@@ -20,7 +20,7 @@ class CookieService implements CookieServiceInterface
             [
                 'expires'  => $expires,
                 'path'     => $path,
-                'domain'   => $domain,
+                'domain'   => $domain ?? '',
                 'secure'   => config('app.env') === 'local' ? false : $secure,
                 'httponly' => $httponly,
             ],

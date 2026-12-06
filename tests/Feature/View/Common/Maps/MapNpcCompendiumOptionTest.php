@@ -26,7 +26,7 @@ final class MapNpcCompendiumOptionTest extends PublicTestCase
     public function explore_givenUserOnRetail_passesTheNpcCompendiumUrl(): void
     {
         // Arrange
-        $gameVersion = GameVersion::firstWhere('key', GameVersion::GAME_VERSION_RETAIL);
+        $gameVersion = GameVersion::query()->where('key', GameVersion::GAME_VERSION_RETAIL)->firstOrFail();
         $user        = User::factory()->create(['game_version_id' => $gameVersion->id]);
 
         try {
@@ -46,7 +46,7 @@ final class MapNpcCompendiumOptionTest extends PublicTestCase
     public function explore_givenUserOnClassicEra_passesNoNpcCompendiumUrl(): void
     {
         // Arrange
-        $gameVersion = GameVersion::firstWhere('key', GameVersion::GAME_VERSION_CLASSIC_ERA);
+        $gameVersion = GameVersion::query()->where('key', GameVersion::GAME_VERSION_CLASSIC_ERA)->firstOrFail();
         $user        = User::factory()->create(['game_version_id' => $gameVersion->id]);
 
         try {

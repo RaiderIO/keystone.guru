@@ -222,7 +222,7 @@ final class AjaxTeamControllerTest extends AjaxPublicTestCase
         ]);
 
         try {
-            $this->assertSame($this->moderator->id, $this->team->members->first()->id, 'Arrange failed: the giver must be listed first');
+            $this->assertSame($this->moderator->id, $this->team->members->firstOrFail()->id, 'Arrange failed: the giver must be listed first');
             $this->team->unsetRelation('members');
 
             // Act

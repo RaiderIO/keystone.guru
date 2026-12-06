@@ -226,7 +226,7 @@ final class DungeonRouteCollectionControllerKindTest extends PublicTestCase
     {
         // Arrange
         $creator      = $this->creator();
-        $dungeonRoute = $this->createRoute($this->retailMappingVersions()->first());
+        $dungeonRoute = $this->createRoute($this->retailMappingVersions()->firstOrFail());
         DungeonRoute::query()->whereKey($dungeonRoute->id)->update(['mapping_version_id' => null]);
 
         // Act
@@ -247,7 +247,7 @@ final class DungeonRouteCollectionControllerKindTest extends PublicTestCase
         $creator       = $this->creator();
         $currentSeason = $this->currentRetailSeason();
         $otherSeason   = $this->createSeason(['expansion_id' => $this->retail()->expansion_id]);
-        $dungeonRoute  = $this->createRoute($this->retailMappingVersions()->first(), $otherSeason);
+        $dungeonRoute  = $this->createRoute($this->retailMappingVersions()->firstOrFail(), $otherSeason);
 
         // Act
         $response = $this->actingAs($creator)->post(route('collection.savenew'), [
@@ -268,7 +268,7 @@ final class DungeonRouteCollectionControllerKindTest extends PublicTestCase
         // Arrange
         $creator                = $this->creator();
         $season                 = $this->createSeason(['expansion_id' => $this->retail()->expansion_id]);
-        $dungeonRoute           = $this->createRoute($this->retailMappingVersions()->first(), $season);
+        $dungeonRoute           = $this->createRoute($this->retailMappingVersions()->firstOrFail(), $season);
         $dungeonRouteCollection = $this->createCollection(DungeonRouteCollection::factory()->seasonSet($season));
 
         // Act
@@ -290,7 +290,7 @@ final class DungeonRouteCollectionControllerKindTest extends PublicTestCase
         // Arrange
         $creator                = $this->creator();
         $season                 = $this->createSeason(['expansion_id' => $this->retail()->expansion_id]);
-        $dungeonRoute           = $this->createRoute($this->retailMappingVersions()->first());
+        $dungeonRoute           = $this->createRoute($this->retailMappingVersions()->firstOrFail());
         $dungeonRouteCollection = $this->createCollection(DungeonRouteCollection::factory()->seasonSet($season));
 
         // Act
@@ -389,7 +389,7 @@ final class DungeonRouteCollectionControllerKindTest extends PublicTestCase
         // Arrange
         $creator                = $this->creator();
         $season                 = $this->createSeason(['expansion_id' => $this->retail()->expansion_id]);
-        $dungeonRoute           = $this->createRoute($this->retailMappingVersions()->first(), $season);
+        $dungeonRoute           = $this->createRoute($this->retailMappingVersions()->firstOrFail(), $season);
         $dungeonRouteCollection = $this->createCollection(DungeonRouteCollection::factory()->seasonSet($season));
         $this->addRoutes($dungeonRouteCollection, [$dungeonRoute]);
 
@@ -436,7 +436,7 @@ final class DungeonRouteCollectionControllerKindTest extends PublicTestCase
     {
         // Arrange
         $creator                = $this->creator();
-        $mappingVersion         = $this->retailMappingVersions()->first();
+        $mappingVersion         = $this->retailMappingVersions()->firstOrFail();
         $season                 = $this->createSeason(['expansion_id' => $this->gameVersionWithoutSeasons()->expansion_id], [$mappingVersion->dungeon_id]);
         $dungeonRoute           = $this->createRoute($mappingVersion, $season);
         $dungeonRouteCollection = $this->createCollection(DungeonRouteCollection::factory()->seasonSet($season));
@@ -537,7 +537,8 @@ final class DungeonRouteCollectionControllerKindTest extends PublicTestCase
         $creator = $this->creator();
         $creator->update(['game_version_id' => $this->retail()->id]);
         $mappingVersion = $this->retailMappingVersions()->first();
-        $season         = $this->createSeason(['expansion_id' => $this->retail()->expansion_id, 'active' => true], [$mappingVersion->dungeon_id]);
+        self::assertNotNull($mappingVersion);
+        $season = $this->createSeason(['expansion_id' => $this->retail()->expansion_id, 'active' => true], [$mappingVersion->dungeon_id]);
 
         // Act
         $response = $this->actingAs($creator)->get(route('collection.new', [
@@ -656,8 +657,8 @@ final class DungeonRouteCollectionControllerKindTest extends PublicTestCase
         $creator                = $this->creator();
         $mappingVersions        = $this->retailMappingVersions()->take(2)->values();
         $season                 = $this->createSeason(['expansion_id' => $this->retail()->expansion_id], $mappingVersions->pluck('dungeon_id')->all());
-        $first                  = $this->createRoute($mappingVersions->get(0), $season);
-        $second                 = $this->createRoute($mappingVersions->get(0), $season);
+        $first                  = $this->createRoute(self::itemAt($mappingVersions, 0), $season);
+        $second                 = $this->createRoute(self::itemAt($mappingVersions, 0), $season);
         $dungeonRouteCollection = $this->createCollection(DungeonRouteCollection::factory()->seasonSet($season));
         $this->addRoutes($dungeonRouteCollection, [$first, $second]);
 
@@ -667,8 +668,8 @@ final class DungeonRouteCollectionControllerKindTest extends PublicTestCase
         // Assert
         $response->assertOk();
         $content = (string)$response->getContent();
-        $this->assertMatchesRegularExpression(sprintf('/id="dungeon_routes_%d_count"[^>]*>\s*2\s*</', $mappingVersions->get(0)->dungeon_id), $content);
-        $this->assertMatchesRegularExpression(sprintf('/id="dungeon_routes_%d_count"[^>]*>\s*0\s*</', $mappingVersions->get(1)->dungeon_id), $content);
+        $this->assertMatchesRegularExpression(sprintf('/id="dungeon_routes_%d_count"[^>]*>\s*2\s*</', self::itemAt($mappingVersions, 0)->dungeon_id), $content);
+        $this->assertMatchesRegularExpression(sprintf('/id="dungeon_routes_%d_count"[^>]*>\s*0\s*</', self::itemAt($mappingVersions, 1)->dungeon_id), $content);
         $this->assertMatchesRegularExpression(
             sprintf('/id="collection_routes_count"[^>]*>\s*%s\s*</', preg_quote(__('view_common.collection.routes.count', ['count' => 2, 'max' => DungeonRouteCollection::MAX_ROUTES]), '/')),
             $content,
@@ -714,9 +715,9 @@ final class DungeonRouteCollectionControllerKindTest extends PublicTestCase
         $mappingVersions        = $this->retailMappingVersions()->take(3)->values();
         $poolDungeonIds         = $mappingVersions->pluck('dungeon_id')->all();
         $season                 = $this->createSeason(['expansion_id' => $this->retail()->expansion_id], $poolDungeonIds);
-        $secondSlotFirst        = $this->createRoute($mappingVersions->get(1), $season, 'ZzTestSecondSlotFirst');
-        $thirdSlot              = $this->createRoute($mappingVersions->get(2), $season, 'ZzTestThirdSlot');
-        $secondSlotSecond       = $this->createRoute($mappingVersions->get(1), $season, 'ZzTestSecondSlotSecond');
+        $secondSlotFirst        = $this->createRoute(self::itemAt($mappingVersions, 1), $season, 'ZzTestSecondSlotFirst');
+        $thirdSlot              = $this->createRoute(self::itemAt($mappingVersions, 2), $season, 'ZzTestThirdSlot');
+        $secondSlotSecond       = $this->createRoute(self::itemAt($mappingVersions, 1), $season, 'ZzTestSecondSlotSecond');
         $dungeonRouteCollection = $this->createCollection(DungeonRouteCollection::factory()->seasonSet($season));
         $this->addRoutes($dungeonRouteCollection, [$thirdSlot, $secondSlotFirst, $secondSlotSecond]);
 
@@ -728,9 +729,9 @@ final class DungeonRouteCollectionControllerKindTest extends PublicTestCase
         /** @var Collection<int, DungeonRouteCollectionGroup> $groups */
         $groups = $response->viewData('dungeonRouteGroups');
         $this->assertSame($poolDungeonIds, $groups->map(static fn(DungeonRouteCollectionGroup $group): ?int => $group->dungeon?->id)->all());
-        $this->assertSame([], $groups->get(0)->dungeonRoutes->pluck('id')->all());
-        $this->assertSame([$secondSlotFirst->id, $secondSlotSecond->id], $groups->get(1)->dungeonRoutes->pluck('id')->all());
-        $this->assertSame([$thirdSlot->id], $groups->get(2)->dungeonRoutes->pluck('id')->all());
+        $this->assertSame([], self::itemAt($groups, 0)->dungeonRoutes->pluck('id')->all());
+        $this->assertSame([$secondSlotFirst->id, $secondSlotSecond->id], self::itemAt($groups, 1)->dungeonRoutes->pluck('id')->all());
+        $this->assertSame([$thirdSlot->id], self::itemAt($groups, 2)->dungeonRoutes->pluck('id')->all());
         $response->assertSeeInOrder([
             sprintf('id="collection_dungeon_%d"', $poolDungeonIds[1]),
             'ZzTestSecondSlotFirst',
@@ -746,9 +747,9 @@ final class DungeonRouteCollectionControllerKindTest extends PublicTestCase
         // Arrange
         $this->creator();
         $mappingVersions        = $this->retailMappingVersions()->take(2)->values();
-        $firstDungeonA          = $this->createRoute($mappingVersions->get(1), null, 'ZzTestFirstDungeonA');
-        $secondDungeon          = $this->createRoute($mappingVersions->get(0), null, 'ZzTestSecondDungeon');
-        $firstDungeonB          = $this->createRoute($mappingVersions->get(1), null, 'ZzTestFirstDungeonB');
+        $firstDungeonA          = $this->createRoute(self::itemAt($mappingVersions, 1), null, 'ZzTestFirstDungeonA');
+        $secondDungeon          = $this->createRoute(self::itemAt($mappingVersions, 0), null, 'ZzTestSecondDungeon');
+        $firstDungeonB          = $this->createRoute(self::itemAt($mappingVersions, 1), null, 'ZzTestFirstDungeonB');
         $dungeonRouteCollection = $this->createCollection(DungeonRouteCollection::factory()->freeForm($this->retail()));
         $this->addRoutes($dungeonRouteCollection, [$firstDungeonA, $secondDungeon, $firstDungeonB]);
 
@@ -760,11 +761,11 @@ final class DungeonRouteCollectionControllerKindTest extends PublicTestCase
         /** @var Collection<int, DungeonRouteCollectionGroup> $groups */
         $groups = $response->viewData('dungeonRouteGroups');
         $this->assertSame(
-            [$mappingVersions->get(1)->dungeon_id, $mappingVersions->get(0)->dungeon_id],
+            [self::itemAt($mappingVersions, 1)->dungeon_id, self::itemAt($mappingVersions, 0)->dungeon_id],
             $groups->map(static fn(DungeonRouteCollectionGroup $group): ?int => $group->dungeon?->id)->all(),
         );
-        $this->assertSame([$firstDungeonA->id, $firstDungeonB->id], $groups->get(0)->dungeonRoutes->pluck('id')->all());
-        $this->assertSame([$secondDungeon->id], $groups->get(1)->dungeonRoutes->pluck('id')->all());
+        $this->assertSame([$firstDungeonA->id, $firstDungeonB->id], self::itemAt($groups, 0)->dungeonRoutes->pluck('id')->all());
+        $this->assertSame([$secondDungeon->id], self::itemAt($groups, 1)->dungeonRoutes->pluck('id')->all());
         $response->assertSeeText(trans_choice('view_collection.kind.free_form', 2, ['game_version' => __($this->retail()->name), 'count' => 2]));
     }
 
@@ -824,7 +825,7 @@ final class DungeonRouteCollectionControllerKindTest extends PublicTestCase
         $this->creator();
         $mappingVersions        = $this->retailMappingVersions()->take(3)->values()->each->load('dungeon');
         $season                 = $this->createSeason(['expansion_id' => $this->retail()->expansion_id], $mappingVersions->pluck('dungeon_id')->all());
-        $coveredRoute           = $this->createRoute($mappingVersions->get(1), $season, 'ZzTestCoveredRoute');
+        $coveredRoute           = $this->createRoute(self::itemAt($mappingVersions, 1), $season, 'ZzTestCoveredRoute');
         $dungeonRouteCollection = $this->createCollection(DungeonRouteCollection::factory()->seasonSet($season));
         $this->addRoutes($dungeonRouteCollection, [$coveredRoute]);
 
@@ -833,15 +834,15 @@ final class DungeonRouteCollectionControllerKindTest extends PublicTestCase
 
         // Assert
         $response->assertOk();
-        $response->assertSee(sprintf('id="collection_dungeon_%d"', $mappingVersions->get(1)->dungeon_id), false);
-        $response->assertDontSee(sprintf('id="collection_dungeon_%d"', $mappingVersions->get(0)->dungeon_id), false);
-        $response->assertDontSee(sprintf('id="collection_dungeon_%d"', $mappingVersions->get(2)->dungeon_id), false);
+        $response->assertSee(sprintf('id="collection_dungeon_%d"', self::itemAt($mappingVersions, 1)->dungeon_id), false);
+        $response->assertDontSee(sprintf('id="collection_dungeon_%d"', self::itemAt($mappingVersions, 0)->dungeon_id), false);
+        $response->assertDontSee(sprintf('id="collection_dungeon_%d"', self::itemAt($mappingVersions, 2)->dungeon_id), false);
         $response->assertSeeInOrder([
             'ZzTestCoveredRoute',
             __('view_collection.view.not_covered', ['dungeons' => sprintf(
                 '%s, %s',
-                __($mappingVersions->get(0)->dungeon->name),
-                __($mappingVersions->get(2)->dungeon->name),
+                __(self::itemAt($mappingVersions, 0)->dungeon->name),
+                __(self::itemAt($mappingVersions, 2)->dungeon->name),
             )]),
         ]);
     }
@@ -853,8 +854,8 @@ final class DungeonRouteCollectionControllerKindTest extends PublicTestCase
         $this->creator();
         $mappingVersions        = $this->retailMappingVersions()->take(2)->values();
         $season                 = $this->createSeason(['expansion_id' => $this->retail()->expansion_id], $mappingVersions->pluck('dungeon_id')->all());
-        $firstRoute             = $this->createRoute($mappingVersions->get(0), $season, 'ZzTestFirstCovered');
-        $secondRoute            = $this->createRoute($mappingVersions->get(1), $season, 'ZzTestSecondCovered');
+        $firstRoute             = $this->createRoute(self::itemAt($mappingVersions, 0), $season, 'ZzTestFirstCovered');
+        $secondRoute            = $this->createRoute(self::itemAt($mappingVersions, 1), $season, 'ZzTestSecondCovered');
         $dungeonRouteCollection = $this->createCollection(DungeonRouteCollection::factory()->seasonSet($season));
         $this->addRoutes($dungeonRouteCollection, [$firstRoute, $secondRoute]);
 
@@ -875,7 +876,7 @@ final class DungeonRouteCollectionControllerKindTest extends PublicTestCase
         $this->creator();
         $mappingVersions        = $this->retailMappingVersions()->take(3)->values();
         $season                 = $this->createSeason(['expansion_id' => $this->retail()->expansion_id], $mappingVersions->pluck('dungeon_id')->all());
-        $coveredRoute           = $this->createRoute($mappingVersions->get(0), $season);
+        $coveredRoute           = $this->createRoute(self::itemAt($mappingVersions, 0), $season);
         $dungeonRouteCollection = $this->createCollection(DungeonRouteCollection::factory()->seasonSet($season));
         $this->addRoutes($dungeonRouteCollection, [$coveredRoute]);
 
@@ -895,7 +896,7 @@ final class DungeonRouteCollectionControllerKindTest extends PublicTestCase
         $creator                = $this->creator();
         $mappingVersions        = $this->retailMappingVersions()->take(3)->values();
         $season                 = $this->createSeason(['expansion_id' => $this->retail()->expansion_id], $mappingVersions->pluck('dungeon_id')->all());
-        $coveredRoute           = $this->createRoute($mappingVersions->get(0), $season);
+        $coveredRoute           = $this->createRoute(self::itemAt($mappingVersions, 0), $season);
         $dungeonRouteCollection = $this->createCollection(DungeonRouteCollection::factory()->seasonSet($season));
         $this->addRoutes($dungeonRouteCollection, [$coveredRoute]);
 
@@ -913,7 +914,7 @@ final class DungeonRouteCollectionControllerKindTest extends PublicTestCase
     {
         // Arrange
         $this->creator();
-        $mappingVersion         = $this->retailMappingVersions()->first();
+        $mappingVersion         = $this->retailMappingVersions()->firstOrFail();
         $dungeonRoute           = $this->createRoute($mappingVersion, null, 'ZzTestOnlyRoute');
         $dungeonRouteCollection = $this->createCollection(DungeonRouteCollection::factory()->freeForm($this->retail()));
         $this->addRoutes($dungeonRouteCollection, [$dungeonRoute]);
@@ -933,7 +934,7 @@ final class DungeonRouteCollectionControllerKindTest extends PublicTestCase
     {
         // Arrange
         $this->creator();
-        $mappingVersion         = $this->retailMappingVersions()->first();
+        $mappingVersion         = $this->retailMappingVersions()->firstOrFail();
         $firstRoute             = $this->createRoute($mappingVersion, null, 'ZzTestFirstInOrder');
         $secondRoute            = $this->createRoute($mappingVersion, null, 'ZzTestSecondInOrder');
         $dungeonRouteCollection = $this->createCollection(DungeonRouteCollection::factory()->freeForm($this->retail()));
@@ -993,9 +994,9 @@ final class DungeonRouteCollectionControllerKindTest extends PublicTestCase
         $creator         = $this->creator();
         $mappingVersions = $this->retailMappingVersions()->take(2)->values();
         $season          = $this->createSeason(['expansion_id' => $this->retail()->expansion_id], $mappingVersions->pluck('dungeon_id')->all());
-        $inSlot          = $this->createRoute($mappingVersions->get(1), $season, 'ZzTestInSlot');
-        $this->createRoute($mappingVersions->get(0), $season, 'ZzTestOffered');
-        $this->createRoute($mappingVersions->get(0), null, 'ZzTestNotOfTheSeason');
+        $inSlot          = $this->createRoute(self::itemAt($mappingVersions, 1), $season, 'ZzTestInSlot');
+        $this->createRoute(self::itemAt($mappingVersions, 0), $season, 'ZzTestOffered');
+        $this->createRoute(self::itemAt($mappingVersions, 0), null, 'ZzTestNotOfTheSeason');
         $dungeonRouteCollection = $this->createCollection(DungeonRouteCollection::factory()->seasonSet($season));
         $this->addRoutes($dungeonRouteCollection, [$inSlot]);
 
@@ -1075,10 +1076,11 @@ final class DungeonRouteCollectionControllerKindTest extends PublicTestCase
         // Arrange
         $creator        = $this->creator();
         $mappingVersion = $this->retailMappingVersions()->first(static fn(MappingVersion $mappingVersion): bool => $mappingVersion->enemy_forces_required > 1);
-        $season         = $this->createSeason(['expansion_id' => $this->retail()->expansion_id], [$mappingVersion->dungeon_id]);
-        $enough         = $this->createRoute($mappingVersion, $season, 'ZzTestEnough');
-        $short          = $this->createRoute($mappingVersion, $season, 'ZzTestShort');
-        $required       = $mappingVersion->enemy_forces_required;
+        self::assertNotNull($mappingVersion);
+        $season   = $this->createSeason(['expansion_id' => $this->retail()->expansion_id], [$mappingVersion->dungeon_id]);
+        $enough   = $this->createRoute($mappingVersion, $season, 'ZzTestEnough');
+        $short    = $this->createRoute($mappingVersion, $season, 'ZzTestShort');
+        $required = $mappingVersion->enemy_forces_required;
         DungeonRoute::query()->whereKey($enough->id)->update(['enemy_forces' => $required + 2]);
         DungeonRoute::query()->whereKey($short->id)->update(['enemy_forces' => $required - 1]);
         $dungeonRouteCollection = $this->createCollection(DungeonRouteCollection::factory()->seasonSet($season));
@@ -1155,7 +1157,7 @@ final class DungeonRouteCollectionControllerKindTest extends PublicTestCase
     {
         // Arrange
         $creator                = $this->creator();
-        $mappingVersion         = $this->retailMappingVersions()->first();
+        $mappingVersion         = $this->retailMappingVersions()->firstOrFail();
         $season                 = $this->createSeason(['expansion_id' => $this->retail()->expansion_id], [$mappingVersion->dungeon_id]);
         $dungeonRouteCollection = $this->createCollection(DungeonRouteCollection::factory()->seasonSet($season));
 
@@ -1185,7 +1187,7 @@ final class DungeonRouteCollectionControllerKindTest extends PublicTestCase
         // Arrange
         $creator = $this->creator();
         $creator->update(['game_version_id' => $this->retail()->id]);
-        $mappingVersion         = $this->retailMappingVersions()->first();
+        $mappingVersion         = $this->retailMappingVersions()->firstOrFail();
         $season                 = $this->createSeason(['expansion_id' => $this->retail()->expansion_id, 'active' => true], [$mappingVersion->dungeon_id]);
         $dungeonRouteCollection = $this->createCollection(DungeonRouteCollection::factory()->seasonSet($season));
 
@@ -1217,7 +1219,7 @@ final class DungeonRouteCollectionControllerKindTest extends PublicTestCase
     {
         // Arrange
         $creator                = $this->creator();
-        $mappingVersion         = $this->retailMappingVersions()->first();
+        $mappingVersion         = $this->retailMappingVersions()->firstOrFail();
         $season                 = $this->createSeason(['expansion_id' => $this->retail()->expansion_id], [$mappingVersion->dungeon_id]);
         $dungeonRouteCollection = $this->createCollection(DungeonRouteCollection::factory()->seasonSet($season));
 
@@ -1277,8 +1279,9 @@ final class DungeonRouteCollectionControllerKindTest extends PublicTestCase
         $creator = $this->creator();
         $creator->update(['game_version_id' => $this->retail()->id]);
         $mappingVersion = $this->retailMappingVersions()->first();
-        $season         = $this->createSeason(['expansion_id' => $this->retail()->expansion_id, 'active' => true], [$mappingVersion->dungeon_id]);
-        $dungeonRoute   = $this->createRoute($mappingVersion, $season, 'ZzTestSubmitted');
+        self::assertNotNull($mappingVersion);
+        $season       = $this->createSeason(['expansion_id' => $this->retail()->expansion_id, 'active' => true], [$mappingVersion->dungeon_id]);
+        $dungeonRoute = $this->createRoute($mappingVersion, $season, 'ZzTestSubmitted');
 
         // Act - no name, so validation fails and the form comes back holding the submitted route
         $response = $this->actingAs($creator)
@@ -1313,7 +1316,7 @@ final class DungeonRouteCollectionControllerKindTest extends PublicTestCase
         // Arrange
         $creator = $this->creator();
         $creator->update(['game_version_id' => $this->retail()->id]);
-        $mappingVersion         = $this->retailMappingVersions()->first();
+        $mappingVersion         = $this->retailMappingVersions()->firstOrFail();
         $season                 = $this->createSeason(['expansion_id' => $this->retail()->expansion_id, 'active' => true], [$mappingVersion->dungeon_id]);
         $dungeonRouteCollection = $this->createCollection(DungeonRouteCollection::factory()->seasonSet($season));
 
@@ -1340,9 +1343,10 @@ final class DungeonRouteCollectionControllerKindTest extends PublicTestCase
         $creator = $this->creator();
         $creator->update(['game_version_id' => $this->retail()->id]);
         $mappingVersion = $this->retailMappingVersions()->first(static fn(MappingVersion $mappingVersion): bool => $mappingVersion->enemy_forces_required > 1);
-        $season         = $this->createSeason(['expansion_id' => $this->retail()->expansion_id, 'active' => true], [$mappingVersion->dungeon_id]);
-        $offered        = $this->createRoute($mappingVersion, $season, 'ZzTestOffered');
-        $required       = $mappingVersion->enemy_forces_required;
+        self::assertNotNull($mappingVersion);
+        $season   = $this->createSeason(['expansion_id' => $this->retail()->expansion_id, 'active' => true], [$mappingVersion->dungeon_id]);
+        $offered  = $this->createRoute($mappingVersion, $season, 'ZzTestOffered');
+        $required = $mappingVersion->enemy_forces_required;
         DungeonRoute::query()->whereKey($offered->id)->update(['enemy_forces' => $required - 1]);
 
         // Act - no name, so validation fails and the form comes back holding the submitted route
@@ -1482,7 +1486,7 @@ final class DungeonRouteCollectionControllerKindTest extends PublicTestCase
         $creator                = $this->creator();
         $mappingVersions        = $this->retailMappingVersions()->take(2)->values();
         $season                 = $this->createSeason(['expansion_id' => $this->retail()->expansion_id], $mappingVersions->pluck('dungeon_id')->all());
-        $dungeonRoute           = $this->createRoute($mappingVersions->get(0), $season);
+        $dungeonRoute           = $this->createRoute(self::itemAt($mappingVersions, 0), $season);
         $dungeonRouteCollection = $this->createCollection(DungeonRouteCollection::factory()->seasonSet($season));
         $this->addRoutes($dungeonRouteCollection, [$dungeonRoute]);
 

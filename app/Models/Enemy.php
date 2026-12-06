@@ -210,7 +210,7 @@ class Enemy extends Model implements MappingModelCloneableInterface, MappingMode
             : self::DISPLAY_TYPE_DEFAULT;
     }
 
-    public function getMdtNpcId(): int
+    public function getMdtNpcId(): ?int
     {
         return $this->mdt_npc_id ?? $this->npc_id;
     }

@@ -62,7 +62,9 @@ class LiveSessionOverpullDetectionService implements LiveSessionOverpullDetectio
         $offRouteKills = [];
         foreach ($resolvedKillsInOrder as $enemy) {
             if ($enemyIdToKillZone->has($enemy->id)) {
-                $this->combatStateService->setKilledEnemy($liveSession, $enemy->npc_id, $enemy->mdt_id);
+                if ($enemy->npc_id !== null && $enemy->mdt_id !== null) {
+                    $this->combatStateService->setKilledEnemy($liveSession, $enemy->npc_id, $enemy->mdt_id);
+                }
                 $currentPullKillZone = $enemyIdToKillZone->get($enemy->id);
             } else {
                 $attributionKz = $currentPullKillZone ?? $firstKillZone;

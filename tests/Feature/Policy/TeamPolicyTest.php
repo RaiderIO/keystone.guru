@@ -49,7 +49,7 @@ final class TeamPolicyTest extends PublicTestCase
 
         try {
             // Act & Assert
-            $this->assertSame($expected, $this->policy->changeRole($actor, $team->fresh(), $target, $newRole));
+            $this->assertSame($expected, $this->policy->changeRole($actor, self::freshModel($team), $target, $newRole));
         } finally {
             $team->delete();
             $target->delete();
@@ -84,7 +84,7 @@ final class TeamPolicyTest extends PublicTestCase
         try {
             // Act & Assert
             $this->assertFalse(
-                $this->policy->changeRole($outsider, $team->fresh(), $target, TeamUser::ROLE_MODERATOR),
+                $this->policy->changeRole($outsider, self::freshModel($team), $target, TeamUser::ROLE_MODERATOR),
             );
         } finally {
             $team->delete();
@@ -113,7 +113,7 @@ final class TeamPolicyTest extends PublicTestCase
 
         try {
             // Act
-            $result = $this->policy->changeRole($siteAdmin, $team->fresh(), $target, $newRole);
+            $result = $this->policy->changeRole($siteAdmin, self::freshModel($team), $target, $newRole);
 
             // Assert
             $this->assertSame($expected, $result);
@@ -150,7 +150,7 @@ final class TeamPolicyTest extends PublicTestCase
 
         try {
             // Act
-            $result = $this->policy->removeMember($siteAdmin, $team->fresh(), $target);
+            $result = $this->policy->removeMember($siteAdmin, self::freshModel($team), $target);
 
             // Assert
             $this->assertTrue($result);
@@ -171,7 +171,7 @@ final class TeamPolicyTest extends PublicTestCase
 
         try {
             // Act
-            $result = $this->policy->removeMember($siteAdmin, $team->fresh(), $target);
+            $result = $this->policy->removeMember($siteAdmin, self::freshModel($team), $target);
 
             // Assert
             $this->assertFalse($result);
@@ -195,7 +195,7 @@ final class TeamPolicyTest extends PublicTestCase
 
         try {
             // Act
-            $result = $this->policy->removeRoute($user, $team->fresh(), $dungeonRoute);
+            $result = $this->policy->removeRoute($user, self::freshModel($team), $dungeonRoute);
 
             // Assert
             $this->assertTrue($result);
@@ -218,7 +218,7 @@ final class TeamPolicyTest extends PublicTestCase
 
         try {
             // Act
-            $result = $this->policy->removeRoute($user, $team->fresh(), $dungeonRoute);
+            $result = $this->policy->removeRoute($user, self::freshModel($team), $dungeonRoute);
 
             // Assert
             $this->assertTrue($result);
@@ -242,7 +242,7 @@ final class TeamPolicyTest extends PublicTestCase
 
         try {
             // Act
-            $result = $this->policy->removeRoute($user, $team->fresh(), $dungeonRoute);
+            $result = $this->policy->removeRoute($user, self::freshModel($team), $dungeonRoute);
 
             // Assert
             $this->assertFalse($result);
@@ -264,7 +264,7 @@ final class TeamPolicyTest extends PublicTestCase
 
         try {
             // Act
-            $result = $this->policy->removeRoute($user, $team->fresh(), $dungeonRoute);
+            $result = $this->policy->removeRoute($user, self::freshModel($team), $dungeonRoute);
 
             // Assert
             $this->assertFalse($result);
@@ -286,7 +286,7 @@ final class TeamPolicyTest extends PublicTestCase
 
         try {
             // Act
-            $result = $this->policy->removeRoute($user, $team->fresh(), $dungeonRoute);
+            $result = $this->policy->removeRoute($user, self::freshModel($team), $dungeonRoute);
 
             // Assert
             $this->assertTrue($result);
@@ -310,7 +310,7 @@ final class TeamPolicyTest extends PublicTestCase
 
         try {
             // Act
-            $result = $this->policy->removeRoute($user, $team->fresh(), $dungeonRoute);
+            $result = $this->policy->removeRoute($user, self::freshModel($team), $dungeonRoute);
 
             // Assert
             $this->assertFalse($result);
@@ -335,7 +335,7 @@ final class TeamPolicyTest extends PublicTestCase
 
         try {
             // Act
-            $result = $this->policy->removeRoute($user, $team->fresh(), $dungeonRoute);
+            $result = $this->policy->removeRoute($user, self::freshModel($team), $dungeonRoute);
 
             // Assert
             $this->assertTrue($result);
@@ -361,7 +361,7 @@ final class TeamPolicyTest extends PublicTestCase
 
         try {
             // Act
-            $result = $this->policy->addRoute($user, $team->fresh());
+            $result = $this->policy->addRoute($user, self::freshModel($team));
 
             // Assert
             $this->assertSame($expected, $result);
@@ -380,7 +380,7 @@ final class TeamPolicyTest extends PublicTestCase
 
         try {
             // Act
-            $result = $this->policy->addRoute($user, $team->fresh());
+            $result = $this->policy->addRoute($user, self::freshModel($team));
 
             // Assert
             $this->assertFalse($result);
@@ -399,7 +399,7 @@ final class TeamPolicyTest extends PublicTestCase
 
         try {
             // Act
-            $result = $this->policy->addRoute($user, $team->fresh());
+            $result = $this->policy->addRoute($user, self::freshModel($team));
 
             // Assert
             $this->assertFalse($result);
@@ -419,7 +419,7 @@ final class TeamPolicyTest extends PublicTestCase
 
         try {
             // Act
-            $result = $this->policy->addRoute($user, $team->fresh());
+            $result = $this->policy->addRoute($user, self::freshModel($team));
 
             // Assert
             $this->assertTrue($result);
@@ -438,7 +438,7 @@ final class TeamPolicyTest extends PublicTestCase
 
         try {
             // Act
-            $result = $this->policy->edit($user, $team->fresh());
+            $result = $this->policy->edit($user, self::freshModel($team));
 
             // Assert
             $this->assertTrue($result);
@@ -505,7 +505,7 @@ final class TeamPolicyTest extends PublicTestCase
 
         try {
             // Act
-            $result = $this->policy->delete($user, $team->fresh());
+            $result = $this->policy->delete($user, self::freshModel($team));
 
             // Assert
             $this->assertSame($expected, $result);
@@ -527,7 +527,7 @@ final class TeamPolicyTest extends PublicTestCase
 
         try {
             // Act
-            $result = $this->policy->changeDefaultRole($user, $team->fresh());
+            $result = $this->policy->changeDefaultRole($user, self::freshModel($team));
 
             // Assert
             $this->assertSame($expected, $result);
@@ -550,7 +550,7 @@ final class TeamPolicyTest extends PublicTestCase
 
         try {
             // Act
-            $result = $this->policy->refreshInviteLink($user, $team->fresh());
+            $result = $this->policy->refreshInviteLink($user, self::freshModel($team));
 
             // Assert
             $this->assertSame($expected, $result);
@@ -574,7 +574,7 @@ final class TeamPolicyTest extends PublicTestCase
 
         try {
             // Act
-            $result = $this->policy->update($user, $team->fresh());
+            $result = $this->policy->update($user, self::freshModel($team));
 
             // Assert
             $this->assertSame($expected, $result);
@@ -595,7 +595,7 @@ final class TeamPolicyTest extends PublicTestCase
 
         try {
             // Act
-            $result = $this->policy->update($user, $team->fresh());
+            $result = $this->policy->update($user, self::freshModel($team));
 
             // Assert
             $this->assertTrue($result);
@@ -616,8 +616,8 @@ final class TeamPolicyTest extends PublicTestCase
 
         try {
             // Act
-            $memberResult   = $this->policy->edit($member, $team->fresh());
-            $outsiderResult = $this->policy->edit($outsider, $team->fresh());
+            $memberResult   = $this->policy->edit($member, self::freshModel($team));
+            $outsiderResult = $this->policy->edit($outsider, self::freshModel($team));
 
             // Assert
             $this->assertTrue($memberResult);
@@ -642,7 +642,7 @@ final class TeamPolicyTest extends PublicTestCase
 
         try {
             // Act
-            $result = $this->policy->removeMember($actor, $team->fresh(), $target);
+            $result = $this->policy->removeMember($actor, self::freshModel($team), $target);
 
             // Assert
             $this->assertSame($expected, $result);
@@ -677,7 +677,7 @@ final class TeamPolicyTest extends PublicTestCase
 
         try {
             // Act
-            $result = $this->policy->removeMember($user, $team->fresh(), $user);
+            $result = $this->policy->removeMember($user, self::freshModel($team), $user);
 
             // Assert
             $this->assertTrue($result);
@@ -698,7 +698,7 @@ final class TeamPolicyTest extends PublicTestCase
 
         try {
             // Act
-            $result = $this->policy->removeMember($outsider, $team->fresh(), $target);
+            $result = $this->policy->removeMember($outsider, self::freshModel($team), $target);
 
             // Assert
             $this->assertFalse($result);

@@ -46,9 +46,9 @@ class KillZoneDescriptionExporter implements MDTObjectExporterInterface
                 continue;
             }
 
-            if ($dungeonRoute->mappingVersion->facade_enabled) {
+            if ($dungeonRoute->getMappingVersionOrFail()->facade_enabled) {
                 $latLng = $this->coordinatesService->convertMapLocationToFacadeMapLocation(
-                    $dungeonRoute->mappingVersion,
+                    $dungeonRoute->getMappingVersionOrFail(),
                     $latLng,
                 );
             }
@@ -60,7 +60,7 @@ class KillZoneDescriptionExporter implements MDTObjectExporterInterface
                 'd' => [
                     1 => $mdtCoordinates['x'],
                     2 => $mdtCoordinates['y'],
-                    3 => $floor->mdt_sub_level ?? $floor->index,
+                    3 => $floor->mdt_sub_level ?? $floor?->index,
                     4 => true,
                     5 => $this->convertHtmlToMdtComment($killZone->description),
                     // MDT does not support HTML tags - get rid of them.

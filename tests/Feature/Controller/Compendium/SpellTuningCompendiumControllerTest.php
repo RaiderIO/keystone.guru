@@ -183,7 +183,7 @@ final class SpellTuningCompendiumControllerTest extends PublicTestCase
         $this->actingAsGuest();
         [$spellIn, $spellOut] = Spell::query()
             ->where('hidden_on_map', false)
-            ->where('game_version_id', GameVersion::firstWhere('key', GameVersion::GAME_VERSION_RETAIL)->id)
+            ->where('game_version_id', GameVersion::query()->where('key', GameVersion::GAME_VERSION_RETAIL)->firstOrFail()->id)
             ->orderBy('id')
             ->limit(2)
             ->get()
@@ -302,7 +302,7 @@ final class SpellTuningCompendiumControllerTest extends PublicTestCase
         $this->actingAsGuest();
         [$spellA, $spellB] = Spell::query()
             ->where('hidden_on_map', false)
-            ->where('game_version_id', GameVersion::firstWhere('key', GameVersion::GAME_VERSION_RETAIL)->id)
+            ->where('game_version_id', GameVersion::query()->where('key', GameVersion::GAME_VERSION_RETAIL)->firstOrFail()->id)
             ->orderBy('id')
             ->limit(2)
             ->get()
@@ -351,7 +351,7 @@ final class SpellTuningCompendiumControllerTest extends PublicTestCase
     private function createBuild(?string $releasedAt = null): SpellTuningBuild
     {
         return SpellTuningBuild::factory()->create([
-            'game_version_id'      => GameVersion::firstWhere('key', GameVersion::GAME_VERSION_RETAIL)->id,
+            'game_version_id'      => GameVersion::query()->where('key', GameVersion::GAME_VERSION_RETAIL)->firstOrFail()->id,
             'from_build'           => self::FROM_BUILD,
             'to_build'             => self::TO_BUILD,
             'to_build_number'      => self::TO_BUILD_NUMBER,
@@ -390,7 +390,7 @@ final class SpellTuningCompendiumControllerTest extends PublicTestCase
     {
         return Spell::query()
             ->where('hidden_on_map', false)
-            ->where('game_version_id', GameVersion::firstWhere('key', GameVersion::GAME_VERSION_RETAIL)->id)
+            ->where('game_version_id', GameVersion::query()->where('key', GameVersion::GAME_VERSION_RETAIL)->firstOrFail()->id)
             ->orderBy('id')
             ->firstOrFail();
     }

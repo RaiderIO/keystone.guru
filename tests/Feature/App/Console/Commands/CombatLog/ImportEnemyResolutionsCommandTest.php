@@ -122,14 +122,14 @@ final class ImportEnemyResolutionsCommandTest extends PublicTestCase
         $this->assertNotNull(CombatLogRouteEnemyResolution::find($local->id));
         $this->assertNotNull(CombatLogRouteEnemyResolution::find($staging->id));
         $this->assertSame([501, 502, 503], $imported->pluck('npc_id')->all());
-        $this->assertSame($this->floor->id, $imported->first()->floor_id);
+        $this->assertSame($this->floor->id, $imported->firstOrFail()->floor_id);
 
         // The columns the failure import does not carry come across as well
-        $this->assertSame($this->enemy->id, $imported->first()->enemy_id);
-        $this->assertSame(-14.5, $imported->first()->enemy_lat);
-        $this->assertSame(36.75, $imported->first()->enemy_lng);
-        $this->assertSame(55.5, $imported->first()->distance);
-        $this->assertSame(66.5, $imported->first()->weighted_distance);
+        $this->assertSame($this->enemy->id, $imported->firstOrFail()->enemy_id);
+        $this->assertSame(-14.5, $imported->firstOrFail()->enemy_lat);
+        $this->assertSame(36.75, $imported->firstOrFail()->enemy_lng);
+        $this->assertSame(55.5, $imported->firstOrFail()->distance);
+        $this->assertSame(66.5, $imported->firstOrFail()->weighted_distance);
 
         Http::assertSentCount(2);
         Http::assertSent(static fn(Request $request) => $request->hasHeader('Authorization') && ($request->data()['after_id'] ?? null) === 11);

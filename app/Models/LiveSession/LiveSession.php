@@ -29,7 +29,7 @@ use Override;
  * @property string $public_key
  *
  * @property User                                                $user
- * @property DungeonRoute|null                                   $dungeonRoute
+ * @property DungeonRoute                                        $dungeonRoute
  * @property LiveSessionCombatLogBuffer|null                     $combatLogBuffer
  * @property EloquentCollection<int, LiveSessionCombatLogBatch>  $combatLogBatches
  * @property EloquentCollection<int, LiveSessionOverpulledEnemy> $overpulledEnemies

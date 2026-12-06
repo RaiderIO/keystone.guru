@@ -77,7 +77,7 @@ class MapDrawingService implements MapDrawingServiceInterface
 
             $attributes = [
                 'dungeon_route_id' => $dungeonRoute->id,
-                'floor_id'         => $latLng->getFloor()->id,
+                'floor_id'         => $latLng->getFloor()?->id,
                 'polyline_id'      => $polyLine->id,
             ];
 

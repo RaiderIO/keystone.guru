@@ -73,7 +73,7 @@ final class FloorControllerEnemyPackMarginTest extends PublicTestCase
 
             // Assert
             $response->assertOk();
-            $this->assertSame(1.5, $floor->fresh()->enemy_pack_margin);
+            $this->assertSame(1.5, self::freshModel($floor)->enemy_pack_margin);
         } finally {
             $floor?->delete();
         }
@@ -97,7 +97,7 @@ final class FloorControllerEnemyPackMarginTest extends PublicTestCase
 
             // Assert
             $response->assertOk();
-            $this->assertNull($floor->fresh()->enemy_pack_margin);
+            $this->assertNull(self::freshModel($floor)->enemy_pack_margin);
         } finally {
             $floor?->delete();
         }

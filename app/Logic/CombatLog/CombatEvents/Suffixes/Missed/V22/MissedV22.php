@@ -8,6 +8,7 @@ use App\Logic\CombatLog\CombatEvents\Suffixes\Suffix;
 use App\Logic\CombatLog\Guid\Guid;
 use App\Logic\CombatLog\Guid\MissType\Block;
 use App\Logic\CombatLog\Guid\MissType\Resist;
+use InvalidArgumentException;
 use Override;
 
 /**
@@ -67,7 +68,7 @@ class MissedV22 extends Suffix implements MissedInterface
     {
         parent::setParameters($parameters);
 
-        $this->missType = Guid::createFromGuidString($parameters[0]);
+        $this->missType = Guid::createFromGuidString($parameters[0]) ?? throw new InvalidArgumentException(sprintf('Unknown miss type %s', $parameters[0]));
         $this->offHand  = $parameters[1] !== 'nil';
 
         // It was an immune of sorts apparently. But the parameter CAN be optional if it's a SWING instead of a SPELL..

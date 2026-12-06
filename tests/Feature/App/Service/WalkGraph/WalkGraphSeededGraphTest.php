@@ -93,7 +93,7 @@ final class WalkGraphSeededGraphTest extends PublicTestCase
         $this->assertSame($seededEdgeCounts, WalkGrid::decodeEdgeCounts($walkGraph->edges));
         $distances = EnemyPackWalkDistance::query()->where('mapping_version_id', $mappingVersion->id)->get();
         $this->assertCount(1, $distances);
-        $this->assertEqualsWithDelta(6.0, $distances->first()->walk_distance, 0.05);
+        $this->assertEqualsWithDelta(6.0, $distances->firstOrFail()->walk_distance, 0.05);
     }
 
     /**

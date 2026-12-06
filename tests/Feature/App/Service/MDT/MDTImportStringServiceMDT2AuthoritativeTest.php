@@ -125,11 +125,11 @@ final class MDTImportStringServiceMDT2AuthoritativeTest extends MDTImportStringS
     {
         // Arrange
         $encodedString = self::readFixture($fixture);
+        $decoded       = app()->make(MDTImportStringServiceInterface::class)->setEncodedString($encodedString)->getDecoded();
+        $this->assertNotNull($decoded);
 
-        // Act - decode the real client string and hand the resulting array straight back to our encoder
-        $reEncoded = (new MDT2Codec())->encode(
-            app()->make(MDTImportStringServiceInterface::class)->setEncodedString($encodedString)->getDecoded(),
-        );
+        // Act - hand the decoded real client string straight back to our encoder
+        $reEncoded = (new MDT2Codec())->encode($decoded);
 
         // Assert - byte identity is the strongest available proof that every type choice the encoder
         // makes matches Blizzard's SerializeCBOR: byte strings over text strings for Lua strings, the
@@ -166,6 +166,7 @@ final class MDTImportStringServiceMDT2AuthoritativeTest extends MDTImportStringS
         $decoded = app()->make(MDTImportStringServiceInterface::class)
             ->setEncodedString(self::readFixture($fixture))
             ->getDecoded();
+        $this->assertNotNull($decoded);
         $dungeon               = $this->dungeonFor($decoded);
         $currentMappingVersion = $dungeon->getCurrentMappingVersion(null, null);
 

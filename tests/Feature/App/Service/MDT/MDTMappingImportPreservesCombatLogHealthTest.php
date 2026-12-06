@@ -125,8 +125,8 @@ final class MDTMappingImportPreservesCombatLogHealthTest extends PublicTestCase
                 ->where('game_version_id', $retailGameVersion->id)
                 ->get();
             $this->assertCount(1, $createdNpcHealths);
-            $this->assertSame(NpcHealth::HEALTH_PLACEHOLDER, $createdNpcHealths->first()->health);
-            $this->assertNull($createdNpcHealths->first()->percentage);
+            $this->assertSame(NpcHealth::HEALTH_PLACEHOLDER, $createdNpcHealths->firstOrFail()->health);
+            $this->assertNull($createdNpcHealths->firstOrFail()->percentage);
         } finally {
             NpcHealth::query()
                 ->where('npc_id', self::XATHUUX_NPC_ID)

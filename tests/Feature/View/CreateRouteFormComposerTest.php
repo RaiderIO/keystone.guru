@@ -103,7 +103,7 @@ final class CreateRouteFormComposerTest extends PublicTestCase
     {
         // Arrange
         $expectedDungeon = app(DungeonServiceInterface::class)
-            ->getDungeonsForGameVersion(GameVersion::firstWhere('key', GameVersion::GAME_VERSION_CLASSIC_ERA))
+            ->getDungeonsForGameVersion(GameVersion::query()->where('key', GameVersion::GAME_VERSION_CLASSIC_ERA)->firstOrFail())
             ->get(1);
         $this->assertNotNull($expectedDungeon, 'Need at least two Classic Era dungeons in the DB');
 
@@ -135,9 +135,11 @@ final class CreateRouteFormComposerTest extends PublicTestCase
         // dungeons), and not the first one in that list, or the pre-fix default would pass by luck
         $currentSeason = app(ViewServiceInterface::class)
             ->getCurrentSeasonForRegion(app(RequestViewContextInterface::class)->getUserOrDefaultRegion());
+        self::assertNotNull($currentSeason);
         $seasonDungeons = $currentSeason->dungeons()->active()->get();
         $this->assertGreaterThan(1, $seasonDungeons->count(), 'Need at least two active current-season dungeons');
         $expectedDungeon = $seasonDungeons->last();
+        self::assertNotNull($expectedDungeon);
 
         $user = User::factory()->create(['dungeon_id' => $expectedDungeon->id]);
 
@@ -166,8 +168,9 @@ final class CreateRouteFormComposerTest extends PublicTestCase
     {
         // Arrange
         $currentSeason = app(ViewServiceInterface::class)
-            ->getCurrentSeasonForRegion(app(RequestViewContextInterface::class)->getUserOrDefaultRegion())
-            ->load(['dungeons.floors']);
+            ->getCurrentSeasonForRegion(app(RequestViewContextInterface::class)->getUserOrDefaultRegion());
+        $this->assertNotNull($currentSeason);
+        $currentSeason->load(['dungeons.floors']);
 
         $this->instance(ViewServiceInterface::class, Mockery::mock(ViewServiceInterface::class, static function (MockInterface $mock) use ($currentSeason): void {
             $mock->shouldReceive('getCurrentSeasonForRegion')->andReturn($currentSeason);
@@ -204,6 +207,7 @@ final class CreateRouteFormComposerTest extends PublicTestCase
     private function createUpcomingSeason(Carbon $start, bool $active): Season
     {
         $expansion = Expansion::firstWhere('key', Expansion::EXPANSION_MIDNIGHT);
+        self::assertNotNull($expansion);
 
         return Season::create([
             'expansion_id'            => $expansion->id,

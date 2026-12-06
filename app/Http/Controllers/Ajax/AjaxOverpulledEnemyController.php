@@ -76,7 +76,9 @@ class AjaxOverpulledEnemyController extends Controller
                         throw new Exception('Unable to save overpulled enemy!');
                     }
 
-                    $combatStateService->clearOverpullDismissed($liveSession, $enemy->npc_id, $enemy->mdt_id);
+                    if ($enemy->npc_id !== null && $enemy->mdt_id !== null) {
+                        $combatStateService->clearOverpullDismissed($liveSession, $enemy->npc_id, $enemy->mdt_id);
+                    }
                 }
             }));
         } catch (LockTimeoutException) {
@@ -128,7 +130,7 @@ class AjaxOverpulledEnemyController extends Controller
                         ->where('mdt_id', $enemy->mdt_id)
                         ->first();
 
-                    if ($overpulledEnemy === null) {
+                    if ($overpulledEnemy === null || $enemy->npc_id === null || $enemy->mdt_id === null) {
                         continue;
                     }
 

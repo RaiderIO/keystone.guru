@@ -18,6 +18,7 @@ use Laravel\Mcp\Response;
 use Laravel\Mcp\ResponseFactory;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
+use UnexpectedValueException;
 
 #[Description('Puts the pulls of one of your routes in a new kill order. Give every pull id of the route (from get_route) exactly once, in the desired new order.')]
 #[IsIdempotent]
@@ -78,6 +79,6 @@ class ReorderPullsTool extends McpTool
 
         $this->savePullOrder($dungeonRoute, $user, $killZones, $pullIds);
 
-        return Response::structured($this->dungeonRouteFormatter->formatRoute($dungeonRoute->fresh(), $user));
+        return Response::structured($this->dungeonRouteFormatter->formatRoute($dungeonRoute->fresh() ?? throw new UnexpectedValueException(sprintf('Dungeon route %d disappeared after saving it', $dungeonRoute->id)), $user));
     }
 }

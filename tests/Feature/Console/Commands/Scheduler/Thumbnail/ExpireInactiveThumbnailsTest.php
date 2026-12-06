@@ -53,6 +53,7 @@ final class ExpireInactiveThumbnailsTest extends PublicTestCase
             foreach ($thumbnails as $thumbnail) {
                 $this->assertDatabaseMissing('dungeon_route_thumbnails', ['id' => $thumbnail->id]);
                 $this->assertDatabaseMissing('files', ['id' => $thumbnail->file_id]);
+                self::assertNotNull($thumbnail->file);
                 Storage::disk(config('filesystems.default'))->assertMissing($thumbnail->file->path);
             }
 
@@ -93,6 +94,7 @@ final class ExpireInactiveThumbnailsTest extends PublicTestCase
                     $this->assertDatabaseMissing('dungeon_route_thumbnails', ['id' => $thumbnail->id]);
                 } else {
                     $this->assertDatabaseHas('dungeon_route_thumbnails', ['id' => $thumbnail->id]);
+                    self::assertNotNull($thumbnail->file);
                     Storage::disk(config('filesystems.default'))->assertExists($thumbnail->file->path);
                 }
             }
@@ -118,7 +120,7 @@ final class ExpireInactiveThumbnailsTest extends PublicTestCase
             $this->artisan(ExpireInactiveThumbnails::class)->assertSuccessful();
 
             // Assert
-            $this->assertDatabaseHas('dungeon_route_thumbnails', ['id' => $thumbnails->first()->id]);
+            $this->assertDatabaseHas('dungeon_route_thumbnails', ['id' => $thumbnails->firstOrFail()->id]);
             $this->assertNotSame(
                 self::NEVER_RENDERED_UPDATED_AT,
                 $dungeonRoute->refresh()->thumbnail_updated_at->toDateTimeString(),
@@ -146,7 +148,7 @@ final class ExpireInactiveThumbnailsTest extends PublicTestCase
             $this->artisan(ExpireInactiveThumbnails::class)->assertSuccessful();
 
             // Assert
-            $this->assertDatabaseHas('dungeon_route_thumbnails', ['id' => $thumbnails->first()->id]);
+            $this->assertDatabaseHas('dungeon_route_thumbnails', ['id' => $thumbnails->firstOrFail()->id]);
         } finally {
             $this->deleteRoute($dungeonRoute, $thumbnails);
         }
@@ -170,7 +172,7 @@ final class ExpireInactiveThumbnailsTest extends PublicTestCase
             $this->artisan(ExpireInactiveThumbnails::class)->assertSuccessful();
 
             // Assert
-            $this->assertDatabaseHas('dungeon_route_thumbnails', ['id' => $thumbnails->first()->id]);
+            $this->assertDatabaseHas('dungeon_route_thumbnails', ['id' => $thumbnails->firstOrFail()->id]);
         } finally {
             $this->deleteRoute($dungeonRoute, $thumbnails);
         }
@@ -195,8 +197,9 @@ final class ExpireInactiveThumbnailsTest extends PublicTestCase
                 ->assertSuccessful();
 
             // Assert
-            $this->assertDatabaseHas('dungeon_route_thumbnails', ['id' => $thumbnails->first()->id]);
-            Storage::disk(config('filesystems.default'))->assertExists($thumbnails->first()->file->path);
+            $this->assertDatabaseHas('dungeon_route_thumbnails', ['id' => $thumbnails->firstOrFail()->id]);
+            self::assertNotNull($thumbnails->firstOrFail()->file);
+            Storage::disk(config('filesystems.default'))->assertExists($thumbnails->firstOrFail()->file->path);
             $this->assertNotSame(
                 self::NEVER_RENDERED_UPDATED_AT,
                 $dungeonRoute->refresh()->thumbnail_updated_at->toDateTimeString(),
@@ -225,7 +228,7 @@ final class ExpireInactiveThumbnailsTest extends PublicTestCase
                 ->assertSuccessful();
 
             // Assert
-            $this->assertDatabaseHas('dungeon_route_thumbnails', ['id' => $thumbnails->first()->id]);
+            $this->assertDatabaseHas('dungeon_route_thumbnails', ['id' => $thumbnails->firstOrFail()->id]);
         } finally {
             $this->deleteRoute($dungeonRoute, $thumbnails);
         }
@@ -252,6 +255,7 @@ final class ExpireInactiveThumbnailsTest extends PublicTestCase
             // Assert
             $this->assertTrue($result);
             Queue::assertPushed(ProcessRouteFloorThumbnail::class);
+            self::assertNotNull($dungeonRoute->refresh()->last_accessed_at);
             $this->assertTrue($dungeonRoute->refresh()->last_accessed_at->isToday());
         } finally {
             $this->deleteRoute($dungeonRoute, $thumbnails);
@@ -272,6 +276,7 @@ final class ExpireInactiveThumbnailsTest extends PublicTestCase
                 inactiveDays: 120,
             );
             // The second thumbnail's stored object cannot be deleted, as when a storage call fails
+            self::assertNotNull($thumbnails->last());
             File::query()->whereKey($thumbnails->last()->file_id)->update(['disk' => 'disk-that-does-not-exist']);
 
             // Act
@@ -280,6 +285,7 @@ final class ExpireInactiveThumbnailsTest extends PublicTestCase
 
             // Assert
             $this->assertSame(self::NEVER_RENDERED_UPDATED_AT, $dungeonRoute->thumbnail_updated_at->toDateTimeString());
+            self::assertNotNull($thumbnails->last());
             $this->assertDatabaseHas('dungeon_route_thumbnails', ['id' => $thumbnails->last()->id]);
             $this->assertTrue($result);
             Queue::assertPushed(ProcessRouteFloorThumbnail::class);
@@ -303,6 +309,7 @@ final class ExpireInactiveThumbnailsTest extends PublicTestCase
         // Assert
         $this->assertCount(1, $events);
         $event = $events->first();
+        self::assertNotNull($event);
         $this->assertSame('0 * * * *', $event->expression);
         $this->assertTrue($event->withoutOverlapping);
         $this->assertTrue($event->onOneServer);

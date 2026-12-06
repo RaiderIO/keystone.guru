@@ -69,6 +69,8 @@ final class AjaxOverpulledEnemyControllerTest extends DungeonRouteTestBase
         // Arrange
         Event::fake([LiveSessionStateChangedEvent::class]);
 
+        self::assertNotNull($this->dungeonRoute->mappingVersion);
+
         /** @var Enemy|null $enemy */
         $enemy = $this->dungeonRoute->mappingVersion->enemies()->first();
 
@@ -104,6 +106,8 @@ final class AjaxOverpulledEnemyControllerTest extends DungeonRouteTestBase
     {
         // Arrange
         Event::fake([LiveSessionStateChangedEvent::class]);
+
+        self::assertNotNull($this->dungeonRoute->mappingVersion);
 
         /** @var Enemy|null $enemy */
         $enemy = $this->dungeonRoute->mappingVersion->enemies()->first();
@@ -149,6 +153,8 @@ final class AjaxOverpulledEnemyControllerTest extends DungeonRouteTestBase
     {
         // Arrange - the state must be broadcast once after the delete loop, not once per enemy inside it
         Event::fake([LiveSessionStateChangedEvent::class]);
+
+        self::assertNotNull($this->dungeonRoute->mappingVersion);
 
         /** @var \Illuminate\Support\Collection<int, Enemy> $enemies */
         $enemies = $this->dungeonRoute->mappingVersion->enemies()->limit(2)->get();
@@ -224,8 +230,8 @@ final class AjaxOverpulledEnemyControllerTest extends DungeonRouteTestBase
         LiveSessionOverpulledEnemy::create([
             'live_session_id' => $otherSession->id,
             'kill_zone_id'    => $otherKillZone->id,
-            'npc_id'          => $enemies->first()->npc_id,
-            'mdt_id'          => $enemies->first()->mdt_id,
+            'npc_id'          => $enemies->firstOrFail()->npc_id,
+            'mdt_id'          => $enemies->firstOrFail()->mdt_id,
         ]);
 
         try {
@@ -365,7 +371,7 @@ final class AjaxOverpulledEnemyControllerTest extends DungeonRouteTestBase
         $response->assertOk();
         $response->assertJsonStructure(['obsolete_enemy_ids', 'enemy_forces']);
         $this->assertEquals(
-            [$enemies->last()->mdt_id],
+            [$enemies->reverse()->firstOrFail()->mdt_id],
             LiveSessionOverpulledEnemy::query()->where('live_session_id', $this->liveSession->id)->pluck('mdt_id')->toArray(),
         );
     }
@@ -658,6 +664,8 @@ final class AjaxOverpulledEnemyControllerTest extends DungeonRouteTestBase
     {
         // The controller keys overpulled enemies on (npc_id, mdt_id), so two enemies sharing that
         // pair would collapse into a single row and make the counts meaningless
+        self::assertNotNull($this->dungeonRoute->mappingVersion);
+
         return $this->dungeonRoute->mappingVersion->enemies()
             ->get()
             ->unique(static fn(Enemy $enemy) => sprintf('%d-%d', $enemy->npc_id, $enemy->mdt_id))

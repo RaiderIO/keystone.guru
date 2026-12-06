@@ -46,6 +46,7 @@ final class CombatLogEventSearchResultTest extends PublicTestCase
         $dungeon->unsetRelation('floors');
 
         $mappingVersion = $dungeon->getCurrentMappingVersion(null, null);
+        $this->assertNotNull($mappingVersion);
         FloorUnion::create([
             'mapping_version_id' => $mappingVersion->id,
             'floor_id'           => $facadeFloor->id,

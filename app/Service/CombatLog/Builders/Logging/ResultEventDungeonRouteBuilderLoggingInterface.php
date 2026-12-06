@@ -16,7 +16,7 @@ interface ResultEventDungeonRouteBuilderLoggingInterface extends DungeonRouteBui
 
     public function buildEnemyNotInValidNpcIds(string $guid): void;
 
-    public function buildSpellCast(string $guid, int $spellId): void;
+    public function buildSpellCast(?string $guid, int $spellId): void;
 
     /**
      * @param array<int, string> $guids

@@ -38,8 +38,8 @@ final class IngestCombatLogRouteJsonTest extends PublicTestCase
             // Assert
             $created = DungeonRoute::query()->where('id', '>', $maxIdBefore)->get();
             $this->assertCount(1, $created);
-            $this->assertSame(1, $created->first()->author_id);
-            $this->assertNull($created->first()->expires_at);
+            $this->assertSame(1, $created->firstOrFail()->author_id);
+            $this->assertNull($created->firstOrFail()->expires_at);
         } finally {
             foreach ($created as $route) {
                 $runIds = ChallengeModeRun::where('dungeon_route_id', $route->id)->pluck('id');

@@ -222,6 +222,9 @@ readonly class TravelDelayCalibrationService implements TravelDelayCalibrationSe
             // Parsed from the raw strings: building the route shifts the cached getDiedAt() Carbon in place
             $engagedAt = Carbon::createFromFormat(CombatLogRouteRequestDto::DATE_TIME_FORMAT, $npc->engagedAt);
             $diedAt    = Carbon::createFromFormat(CombatLogRouteRequestDto::DATE_TIME_FORMAT, $npc->diedAt);
+            if ($engagedAt === null || $diedAt === null) {
+                continue;
+            }
 
             $timing = $result[$pullIndex] ?? ['start' => null, 'end' => null];
             if ($timing['start'] === null || $engagedAt->isBefore($timing['start'])) {

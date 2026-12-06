@@ -121,9 +121,9 @@ final class DungeonRouteSaveServiceCloneTest extends DungeonRouteSaveServiceTest
             $clone = $service->cloneRoute($source);
 
             // Assert
-            $this->assertSame('Codex', $clone->fresh()->ai_client_name);
-            $this->assertSame(DungeonRouteAiProvider::OpenAi, $clone->fresh()->ai_provider);
-            $this->assertSame('gpt-5', $clone->fresh()->ai_model);
+            $this->assertSame('Codex', self::freshModel($clone)->ai_client_name);
+            $this->assertSame(DungeonRouteAiProvider::OpenAi, self::freshModel($clone)->ai_provider);
+            $this->assertSame('gpt-5', self::freshModel($clone)->ai_model);
         } finally {
             Auth::logout();
             if ($clone?->id !== null) {
@@ -155,9 +155,9 @@ final class DungeonRouteSaveServiceCloneTest extends DungeonRouteSaveServiceTest
             $clone = $service->cloneRoute($source);
 
             // Assert
-            $this->assertTrue($source->fresh()->isManagedByAi());
-            $this->assertSame(DungeonRouteAiProvider::Anthropic, $clone->fresh()->ai_provider);
-            $this->assertFalse($clone->fresh()->isManagedByAi());
+            $this->assertTrue(self::freshModel($source)->isManagedByAi());
+            $this->assertSame(DungeonRouteAiProvider::Anthropic, self::freshModel($clone)->ai_provider);
+            $this->assertFalse(self::freshModel($clone)->isManagedByAi());
         } finally {
             Auth::logout();
             if ($clone?->id !== null) {
@@ -259,7 +259,7 @@ final class DungeonRouteSaveServiceCloneTest extends DungeonRouteSaveServiceTest
             // Assert
             $cloneMapIcons = MapIcon::query()->where('dungeon_route_id', $clone->id)->get();
             $this->assertCount(1, $cloneMapIcons, 'The clone must only get the route\'s own map icon, not the team-wide one');
-            $this->assertEquals($routeMapIcon->comment, $cloneMapIcons->first()->comment);
+            $this->assertEquals($routeMapIcon->comment, $cloneMapIcons->firstOrFail()->comment);
         } finally {
             Auth::logout();
             if ($clone?->id !== null) {
@@ -300,7 +300,7 @@ final class DungeonRouteSaveServiceCloneTest extends DungeonRouteSaveServiceTest
             // Assert - re-query, cloneRelationsInto() mutates the source's loaded instances in place
             $cloneSpecializations = DungeonRoutePlayerSpecialization::query()->where('dungeon_route_id', $clone->id)->get();
             $this->assertCount(1, $cloneSpecializations, 'The clone must keep the source\'s player specializations');
-            $this->assertEquals($specialization->id, $cloneSpecializations->first()->character_class_specialization_id);
+            $this->assertEquals($specialization->id, $cloneSpecializations->firstOrFail()->character_class_specialization_id);
         } finally {
             Auth::logout();
             if ($clone?->id !== null) {

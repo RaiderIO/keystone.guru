@@ -34,7 +34,7 @@ class ResultEventDungeonRouteBuilderLogging extends DungeonRouteBuilderLogging i
         $this->debug(__METHOD__, get_defined_vars());
     }
 
-    public function buildSpellCast(string $guid, int $spellId): void
+    public function buildSpellCast(?string $guid, int $spellId): void
     {
         $this->debug(__METHOD__, get_defined_vars());
     }

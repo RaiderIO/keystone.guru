@@ -187,7 +187,7 @@ final class DungeonRouteDiscoverCategoryTest extends PublicTestCase
 
         $this->assertNotNull($dungeon, 'Expected an active dungeon with a mapping version in the seeded database');
 
-        $mappingVersion = $dungeon->getCurrentMappingVersion(null, null);
+        $mappingVersion = self::currentMappingVersion($dungeon);
         $gameVersion    = GameVersion::findOrFail($mappingVersion->game_version_id);
 
         return [$gameVersion, $dungeon];
@@ -202,7 +202,7 @@ final class DungeonRouteDiscoverCategoryTest extends PublicTestCase
     {
         [$gameVersion, $dungeon] = $this->activeDungeon();
 
-        $mappingVersion = $dungeon->getCurrentMappingVersion(null, null);
+        $mappingVersion = self::currentMappingVersion($dungeon);
         $activeSeason   = app(SeasonServiceInterface::class)->getActiveSeasonForDungeon($dungeon);
 
         $routes = DungeonRoute::factory()->count($count)->create([

@@ -670,7 +670,7 @@ class HeatmapDataFilter implements Arrayable
      */
     public static function fromArray(array $requestArray): HeatmapDataFilter
     {
-        $dungeon = Dungeon::firstWhere('id', $requestArray['dungeonId']);
+        $dungeon = Dungeon::findOrFail((int)$requestArray['dungeonId']);
 
         $heatmapDataFilter = new HeatmapDataFilter(
             dungeon: $dungeon,

@@ -82,8 +82,8 @@ final class CombatLogRouteDungeonRouteServiceRegenerationTest extends PublicTest
             $originalKillZoneIds = KillZone::where('dungeon_route_id', $original->id)->pluck('id');
             $this->assertNotEmpty($originalKillZoneIds, 'Precondition: the original must have pulls to replace');
 
-            $regeneration                      = $this->getCombatLogRouteRequestDto();
-            $regeneration->settings->publicKey = $original->public_key;
+            $regeneration                           = $this->getCombatLogRouteRequestDto();
+            $regeneration->getSettings()->publicKey = $original->public_key;
 
             // Act
             $regenerated = $this->service->convertCombatLogRouteToDungeonRoute($regeneration);
@@ -111,7 +111,7 @@ final class CombatLogRouteDungeonRouteServiceRegenerationTest extends PublicTest
 
             $runs = ChallengeModeRun::where('dungeon_route_id', $original->id)->get();
             $this->assertCount(1, $runs, 'The route must still have exactly one run');
-            $this->assertSame($originalRun->id, $runs->first()->id, 'The existing run must be left alone, not re-created or moved');
+            $this->assertSame($originalRun->id, $runs->firstOrFail()->id, 'The existing run must be left alone, not re-created or moved');
             $this->assertSame(
                 $originalRunData->post_body,
                 ChallengeModeRunData::where('challenge_mode_run_id', $originalRun->id)->firstOrFail()->post_body,
@@ -146,8 +146,8 @@ final class CombatLogRouteDungeonRouteServiceRegenerationTest extends PublicTest
             DungeonRouteFavorite::create(['dungeon_route_id' => $original->id, 'user_id' => $user->id]);
             UserPinnedDungeonRoute::create(['dungeon_route_id' => $original->id, 'user_id' => $user->id, 'order' => 0]);
 
-            $regeneration                      = $this->getCombatLogRouteRequestDto();
-            $regeneration->settings->publicKey = $original->public_key;
+            $regeneration                           = $this->getCombatLogRouteRequestDto();
+            $regeneration->getSettings()->publicKey = $original->public_key;
 
             // Act
             $regenerated = $this->service->convertCombatLogRouteToDungeonRoute($regeneration);
@@ -193,8 +193,8 @@ final class CombatLogRouteDungeonRouteServiceRegenerationTest extends PublicTest
             ]);
             $createdRouteIds[] = $abandonedDraft->id;
 
-            $regeneration                      = $this->getCombatLogRouteRequestDto();
-            $regeneration->settings->publicKey = $original->public_key;
+            $regeneration                           = $this->getCombatLogRouteRequestDto();
+            $regeneration->getSettings()->publicKey = $original->public_key;
 
             // Act
             $regenerated = $this->service->convertCombatLogRouteToDungeonRoute($regeneration);
@@ -224,11 +224,12 @@ final class CombatLogRouteDungeonRouteServiceRegenerationTest extends PublicTest
         $npcEnemyForcesId = null;
 
         try {
-            $previousGeneration                           = $this->getCombatLogRouteRequestDto();
-            $previousGeneration->settings->mappingVersion = self::FIXTURE_MAPPING_VERSION - 1;
-            $original                                     = $this->service->convertCombatLogRouteToDungeonRoute($previousGeneration);
-            $createdRouteIds[]                            = $original->id;
-            $previousMappingVersionId                     = $original->mapping_version_id;
+            $previousGeneration                                = $this->getCombatLogRouteRequestDto();
+            $previousGeneration->getSettings()->mappingVersion = self::FIXTURE_MAPPING_VERSION - 1;
+            $original                                          = $this->service->convertCombatLogRouteToDungeonRoute($previousGeneration);
+            $createdRouteIds[]                                 = $original->id;
+            $previousMappingVersionId                          = $original->mapping_version_id;
+            $this->assertNotNull($original->mappingVersion);
             $this->assertSame(
                 self::FIXTURE_MAPPING_VERSION - 1,
                 $original->mappingVersion->version,
@@ -239,22 +240,23 @@ final class CombatLogRouteDungeonRouteServiceRegenerationTest extends PublicTest
             $previousFailure = CombatLogRouteEnemyFailure::create([
                 'dungeon_route_id'   => $original->id,
                 'dungeon_id'         => $original->dungeon_id,
-                'floor_id'           => $original->dungeon->floors()->firstWhere('default', 1)->id,
+                'floor_id'           => $original->dungeon->floors()->where('default', 1)->firstOrFail()->id,
                 'mapping_version_id' => $previousMappingVersionId,
                 'npc_id'             => self::UNRESOLVABLE_NPC_ID,
                 'lat'                => 1.0,
                 'lng'                => 1.0,
             ]);
 
-            $regeneration                      = $this->getCombatLogRouteRequestDto();
-            $regeneration->settings->publicKey = $original->public_key;
+            $regeneration                           = $this->getCombatLogRouteRequestDto();
+            $regeneration->getSettings()->publicKey = $original->public_key;
             // An npc that resolves to no enemy at all is what this table records
-            $regeneration->npcs->push(new CombatLogRouteNpcRequestDto(
+            $regeneration->getNpcs()->push(new CombatLogRouteNpcRequestDto(
                 npcId: self::UNRESOLVABLE_NPC_ID,
                 coord: new CombatLogRouteCoordRequestDto(1.0, 1.0),
             ));
 
             // Only failures of npcs worth enemy forces in the version the route is built on are recorded at all
+            $this->assertNotNull($original->mappingVersion);
             $newMappingVersion = MappingVersion::query()
                 ->where('dungeon_id', $original->dungeon_id)
                 ->where('game_version_id', $original->mappingVersion->game_version_id)
@@ -315,7 +317,7 @@ final class CombatLogRouteDungeonRouteServiceRegenerationTest extends PublicTest
             $previousFailure = CombatLogRouteEnemyFailure::create([
                 'dungeon_route_id'   => $original->id,
                 'dungeon_id'         => $original->dungeon_id,
-                'floor_id'           => $original->dungeon->floors()->firstWhere('default', 1)->id,
+                'floor_id'           => $original->dungeon->floors()->where('default', 1)->firstOrFail()->id,
                 'mapping_version_id' => $original->mapping_version_id,
                 'npc_id'             => self::UNRESOLVABLE_NPC_ID,
                 'lat'                => 1.0,
@@ -328,8 +330,8 @@ final class CombatLogRouteDungeonRouteServiceRegenerationTest extends PublicTest
             /** @var CombatLogRouteDungeonRouteServiceInterface $failingService */
             $failingService = app(CombatLogRouteDungeonRouteServiceInterface::class);
 
-            $regeneration                      = $this->getCombatLogRouteRequestDto();
-            $regeneration->settings->publicKey = $original->public_key;
+            $regeneration                           = $this->getCombatLogRouteRequestDto();
+            $regeneration->getSettings()->publicKey = $original->public_key;
 
             $routeCountBefore = DungeonRoute::count();
 
@@ -384,18 +386,18 @@ final class CombatLogRouteDungeonRouteServiceRegenerationTest extends PublicTest
                 'Precondition: both routes share the same run_id',
             );
 
-            $regeneration                      = $this->getCombatLogRouteRequestDto();
-            $regeneration->settings->publicKey = $regenerated->public_key;
+            $regeneration                           = $this->getCombatLogRouteRequestDto();
+            $regeneration->getSettings()->publicKey = $regenerated->public_key;
 
             // Act
             $replacement       = $this->service->convertCombatLogRouteToDungeonRoute($regeneration);
             $createdRouteIds[] = $replacement->id;
 
             // Assert
-            $this->assertSame($bystander->id, $bystanderRun->fresh()->dungeon_route_id, 'The bystander must keep its run');
+            $this->assertSame($bystander->id, self::freshModel($bystanderRun)->dungeon_route_id, 'The bystander must keep its run');
             $this->assertSame(1, ChallengeModeRun::where('dungeon_route_id', $bystander->id)->count());
             $this->assertSame($regenerated->id, $replacement->id, 'A regeneration replaces the route\'s contents in place');
-            $this->assertSame($regenerated->id, $regeneratedRun->fresh()->dungeon_route_id, 'The regenerated route\'s own run must stay where it is');
+            $this->assertSame($regenerated->id, self::freshModel($regeneratedRun)->dungeon_route_id, 'The regenerated route\'s own run must stay where it is');
             $this->assertSame(1, ChallengeModeRun::where('dungeon_route_id', $replacement->id)->count());
         } finally {
             $this->deleteDungeonRoutes($createdRouteIds);
@@ -415,10 +417,10 @@ final class CombatLogRouteDungeonRouteServiceRegenerationTest extends PublicTest
         try {
             $routeWithoutRun   = $this->service->convertCombatLogRouteToDungeonRoute($this->getCombatLogRouteRequestDto());
             $createdRouteIds[] = $routeWithoutRun->id;
-            ChallengeModeRun::where('dungeon_route_id', $routeWithoutRun->id)->first()->delete();
+            ChallengeModeRun::where('dungeon_route_id', $routeWithoutRun->id)->firstOrFail()->delete();
 
-            $regeneration                      = $this->getCombatLogRouteRequestDto();
-            $regeneration->settings->publicKey = $routeWithoutRun->public_key;
+            $regeneration                           = $this->getCombatLogRouteRequestDto();
+            $regeneration->getSettings()->publicKey = $routeWithoutRun->public_key;
 
             // Act
             $newRoute          = $this->service->convertCombatLogRouteToDungeonRoute($regeneration);
@@ -456,8 +458,8 @@ final class CombatLogRouteDungeonRouteServiceRegenerationTest extends PublicTest
             /** @var CombatLogRouteDungeonRouteServiceInterface $failingService */
             $failingService = app(CombatLogRouteDungeonRouteServiceInterface::class);
 
-            $regeneration                      = $this->getCombatLogRouteRequestDto();
-            $regeneration->settings->publicKey = $original->public_key;
+            $regeneration                           = $this->getCombatLogRouteRequestDto();
+            $regeneration->getSettings()->publicKey = $original->public_key;
 
             $routeCountBefore = DungeonRoute::count();
 
@@ -475,7 +477,7 @@ final class CombatLogRouteDungeonRouteServiceRegenerationTest extends PublicTest
             $this->assertSame('Simulated build failure', $thrown->getMessage());
             $this->assertNotNull(DungeonRoute::find($original->id), 'The original route must survive a failed regeneration');
             $this->assertSame($original->public_key, DungeonRoute::findOrFail($original->id)->public_key);
-            $this->assertSame($original->id, $originalRun->fresh()->dungeon_route_id, 'The run must still point at the original route');
+            $this->assertSame($original->id, self::freshModel($originalRun)->dungeon_route_id, 'The run must still point at the original route');
             $this->assertNotNull(ChallengeModeRunData::where('challenge_mode_run_id', $originalRun->id)->first(), 'The run data must survive');
             $this->assertSame($routeCountBefore, DungeonRoute::count(), 'The half-built route must be cleaned up');
             $this->assertNull(
@@ -529,8 +531,8 @@ final class CombatLogRouteDungeonRouteServiceRegenerationTest extends PublicTest
             /** @var CombatLogRouteDungeonRouteServiceInterface $losingService */
             $losingService = app(CombatLogRouteDungeonRouteServiceInterface::class);
 
-            $regeneration                      = $this->getCombatLogRouteRequestDto();
-            $regeneration->settings->publicKey = $original->public_key;
+            $regeneration                           = $this->getCombatLogRouteRequestDto();
+            $regeneration->getSettings()->publicKey = $original->public_key;
 
             // Act
             $thrown = null;
@@ -543,7 +545,7 @@ final class CombatLogRouteDungeonRouteServiceRegenerationTest extends PublicTest
 
             // Assert
             $this->assertNotNull($thrown, 'Losing the race for the draft must be reported to the caller');
-            $this->assertSame($original->id, $originalRun->fresh()->dungeon_route_id, 'The run must stay where it was');
+            $this->assertSame($original->id, self::freshModel($originalRun)->dungeon_route_id, 'The run must stay where it was');
             $this->assertNotNull(DungeonRoute::find($original->id), 'The loser must leave the route it lost alone');
             $this->assertSame(
                 1,
@@ -579,8 +581,8 @@ final class CombatLogRouteDungeonRouteServiceRegenerationTest extends PublicTest
             /** @var CombatLogRouteDungeonRouteServiceInterface $losingService */
             $losingService = app(CombatLogRouteDungeonRouteServiceInterface::class);
 
-            $regeneration                      = $this->getCombatLogRouteRequestDto();
-            $regeneration->settings->publicKey = $original->public_key;
+            $regeneration                           = $this->getCombatLogRouteRequestDto();
+            $regeneration->getSettings()->publicKey = $original->public_key;
 
             $routeCountBefore    = DungeonRoute::count();
             $killZoneCountBefore = KillZone::count();
@@ -597,7 +599,7 @@ final class CombatLogRouteDungeonRouteServiceRegenerationTest extends PublicTest
             // Assert
             $this->assertNotNull($thrown, 'Losing the race must be reported to the caller');
             $this->assertNotNull(DungeonRoute::find($original->id), 'The loser must not touch the route it lost');
-            $this->assertSame($original->id, $originalRun->fresh()->dungeon_route_id, 'The run must stay where it was');
+            $this->assertSame($original->id, self::freshModel($originalRun)->dungeon_route_id, 'The run must stay where it was');
             $this->assertNotNull(ChallengeModeRunData::where('challenge_mode_run_id', $originalRun->id)->first(), 'The run data must survive');
             $this->assertSame($routeCountBefore, DungeonRoute::count(), 'The loser\'s draft must be discarded');
             $this->assertSame($killZoneCountBefore, KillZone::count(), 'The loser\'s pulls must be cleaned up, not orphaned');

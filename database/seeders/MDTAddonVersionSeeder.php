@@ -28,7 +28,7 @@ class MDTAddonVersionSeeder extends Seeder implements TableSeederInterface
     {
         $path = database_path(self::RELATIVE_DATA_PATH);
         if (!File::exists($path)) {
-            $this->command->error(sprintf('MDT addon version map not found at %s', $path));
+            $this->command?->error(sprintf('MDT addon version map not found at %s', $path));
 
             return;
         }
@@ -45,7 +45,7 @@ class MDTAddonVersionSeeder extends Seeder implements TableSeederInterface
         }
 
         if ($rows === []) {
-            $this->command->warn('MDT addon version map is empty - nothing to seed.');
+            $this->command?->warn('MDT addon version map is empty - nothing to seed.');
 
             return;
         }

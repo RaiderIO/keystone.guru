@@ -718,7 +718,7 @@ class AjaxDungeonRouteController extends Controller
 
         $value = $request->get('rating', -1);
         if ($value > 0) {
-            $user = Auth::user();
+            $user = Auth::user() ?? abort(403);
 
             /** @var DungeonRouteRating $dungeonRouteRating */
             $dungeonRouteRating = DungeonRouteRating::firstOrNew([
@@ -744,7 +744,7 @@ class AjaxDungeonRouteController extends Controller
         Gate::authorize('view', $dungeonRoute);
         Gate::authorize('rate', $dungeonRoute);
 
-        $user = Auth::user();
+        $user = Auth::user() ?? abort(403);
 
         /** @var DungeonRouteRating $dungeonRouteRating */
         $dungeonRouteRating = DungeonRouteRating::query()
@@ -766,7 +766,7 @@ class AjaxDungeonRouteController extends Controller
     {
         Gate::authorize('view', $dungeonRoute);
 
-        $user = Auth::user();
+        $user = Auth::user() ?? abort(403);
 
         /** @var DungeonRouteFavorite $dungeonRouteFavorite */
         $dungeonRouteFavorite = DungeonRouteFavorite::firstOrNew([
@@ -785,7 +785,7 @@ class AjaxDungeonRouteController extends Controller
     {
         // Deliberately not gated on 'view' like favorite() is: a route may become unpublished after it was
         // favorited, and the user must still be able to remove it from their favorites afterwards
-        $user = Auth::user();
+        $user = Auth::user() ?? abort(403);
 
         /** @var DungeonRouteFavorite $dungeonRouteFavorite */
         $dungeonRouteFavorite = DungeonRouteFavorite::query()

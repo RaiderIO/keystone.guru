@@ -18,7 +18,7 @@ class TextareaEscapingHtml extends Html
     #[Override]
     public function textarea($name = null, $value = null): Textarea
     {
-        $value = $this->old($name, $value);
+        $value = $name !== null ? $this->old($name, $value) : $value;
 
         return parent::textarea($name)->value(e($value ?? ''));
     }

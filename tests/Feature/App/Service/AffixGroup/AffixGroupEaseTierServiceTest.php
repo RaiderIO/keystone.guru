@@ -373,6 +373,7 @@ final class AffixGroupEaseTierServiceTest extends PublicTestCase
         $this->assertGreaterThan(1, $affixGroupsWithTheSameAffixes->count());
 
         $currentAffixGroup = $affixGroupsWithTheSameAffixes->last();
+        $this->assertNotNull($currentAffixGroup);
 
         $affixGroupEaseTierService = ServiceFixtures::getAffixGroupEaseTierServiceMock(
             $this,
@@ -386,6 +387,7 @@ final class AffixGroupEaseTierServiceTest extends PublicTestCase
         $result = $affixGroupEaseTierService->getAffixGroupByString(
             $currentAffixGroup->affixes->pluck('key')->join(', '),
         );
+        $this->assertNotNull($result);
 
         // Assert
         $this->assertInstanceOf(AffixGroup::class, $result);
@@ -406,7 +408,7 @@ final class AffixGroupEaseTierServiceTest extends PublicTestCase
         $currentAffixGroup = $this->getAffixGroupsWithTheSameAffixes(
             Season::SEASON_MIDNIGHT_S1,
             "Lindormi's Guidance, Fortified, Tyrannical, Xal'atath's Bargain: Devour, Xal'atath's Guile",
-        )->first();
+        )->firstOrFail();
 
         $affixGroupEaseTierService = ServiceFixtures::getAffixGroupEaseTierServiceMock(
             $this,
@@ -539,7 +541,7 @@ final class AffixGroupEaseTierServiceTest extends PublicTestCase
         $currentAffixGroup = $this->getAffixGroupsWithTheSameAffixes(
             Season::SEASON_DF_S3,
             'Fortified, Incorporeal, Sanguine',
-        )->first();
+        )->firstOrFail();
         $this->assertInstanceOf(AffixGroup::class, $currentAffixGroup);
 
         $log                       = LoggingFixtures::createAffixGroupEaseTierServiceLogging($this);

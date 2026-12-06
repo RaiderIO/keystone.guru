@@ -17,7 +17,7 @@ interface ChallengeModeSplitterLoggingInterface extends CombatLogSplitterLogging
     public function parseCombatLogEventZoneChangeMismatch(
         int    $zoneId,
         string $zoneName,
-        int    $dungeonZoneId,
+        ?int   $dungeonZoneId,
         string $dungeonName,
     ): void;
 

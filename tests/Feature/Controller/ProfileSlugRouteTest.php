@@ -20,6 +20,7 @@ final class ProfileSlugRouteTest extends PublicTestCase
 
         try {
             $user = User::factory()->create(['name' => sprintf('Wotuu%d', random_int(100000, 999999))]);
+            $this->assertNotNull($user->slug);
 
             // Act
             $response = $this->get(sprintf('/user/%s', $user->slug));
@@ -41,6 +42,7 @@ final class ProfileSlugRouteTest extends PublicTestCase
 
         try {
             $user = User::factory()->create(['name' => sprintf('Wotuu%d', random_int(100000, 999999))]);
+            $this->assertNotNull($user->slug);
 
             // Act
             $response = $this->get(sprintf('/user/%s?tab=routes', mb_strtoupper($user->slug)));
@@ -61,6 +63,7 @@ final class ProfileSlugRouteTest extends PublicTestCase
 
         try {
             $user = User::factory()->create(['name' => sprintf('Вотуу%d', random_int(100000, 999999))]);
+            $this->assertNotNull($user->slug);
 
             // Act
             $response = $this->get(route('profile.view', ['user' => $user]));
@@ -192,6 +195,7 @@ final class ProfileSlugRouteTest extends PublicTestCase
 
         try {
             $user = User::factory()->create(['name' => sprintf('Wotuu%d', random_int(100000, 999999))]);
+            $this->assertNotNull($user->slug);
             User::query()->whereKey($user->id)->update(['slug' => sprintf('custom-%d', $user->id)]);
             $partialUser = User::query()->select(['id'])->findOrFail($user->id);
 

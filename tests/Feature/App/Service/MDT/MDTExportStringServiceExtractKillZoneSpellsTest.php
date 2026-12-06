@@ -35,7 +35,7 @@ final class MDTExportStringServiceExtractKillZoneSpellsTest extends MDTExportStr
         try {
             // Arrange
             $dungeonRoute = $this->getMDTCompatibleDungeonRouteWithSafeEnemies(enemyFilter: $this->isNotAtTheBottomOfTheMap(...));
-            $enemy        = $this->getSafeMdtEnemies($dungeonRoute, enemyFilter: $this->isNotAtTheBottomOfTheMap(...))->first();
+            $enemy        = $this->getSafeMdtEnemies($dungeonRoute, enemyFilter: $this->isNotAtTheBottomOfTheMap(...))->firstOrFail();
             $this->createKillZone($dungeonRoute, 1, [KnownSpell::Bloodlust->value], $enemy);
 
             $warnings = collect();
@@ -61,7 +61,7 @@ final class MDTExportStringServiceExtractKillZoneSpellsTest extends MDTExportStr
         try {
             // Arrange
             $dungeonRoute = $this->getMDTCompatibleDungeonRouteWithSafeEnemies();
-            $enemy        = $this->getSafeMdtEnemies($dungeonRoute)->first();
+            $enemy        = $this->getSafeMdtEnemies($dungeonRoute)->firstOrFail();
             $this->createKillZone($dungeonRoute, 1, [KnownSpell::TimeWarp->value, KnownSpell::Bloodlust->value], $enemy);
 
             // Act
@@ -83,7 +83,7 @@ final class MDTExportStringServiceExtractKillZoneSpellsTest extends MDTExportStr
         try {
             // Arrange
             $dungeonRoute = $this->getMDTCompatibleDungeonRouteWithSafeEnemies();
-            $enemy        = $this->getSafeMdtEnemies($dungeonRoute)->first();
+            $enemy        = $this->getSafeMdtEnemies($dungeonRoute)->firstOrFail();
             $this->createKillZone($dungeonRoute, 1, [], $enemy);
 
             // Act
@@ -127,7 +127,7 @@ final class MDTExportStringServiceExtractKillZoneSpellsTest extends MDTExportStr
         try {
             // Arrange
             $dungeonRoute = $this->getMDTCompatibleDungeonRouteWithSafeEnemies(enemyFilter: $this->isNotAtTheBottomOfTheMap(...));
-            $enemy        = $this->getSafeMdtEnemies($dungeonRoute, enemyFilter: $this->isNotAtTheBottomOfTheMap(...))->first();
+            $enemy        = $this->getSafeMdtEnemies($dungeonRoute, enemyFilter: $this->isNotAtTheBottomOfTheMap(...))->firstOrFail();
             $this->createKillZone($dungeonRoute, 1, [KnownSpell::Bloodlust->value], $enemy, ['description' => 'Pull the pack']);
 
             // Act
@@ -217,7 +217,7 @@ final class MDTExportStringServiceExtractKillZoneSpellsTest extends MDTExportStr
 
             // Assert
             $this->assertCount(1, $objects);
-            $this->assertNoteIsBelowEnemy($objects[0], $majorityFloorEnemies->sortBy('lat')->first());
+            $this->assertNoteIsBelowEnemy($objects[0], $majorityFloorEnemies->sortBy('lat')->firstOrFail());
         } finally {
             $dungeonRoute?->delete();
         }
@@ -242,7 +242,7 @@ final class MDTExportStringServiceExtractKillZoneSpellsTest extends MDTExportStr
 
             // Assert
             $this->assertCount(1, $objects);
-            $this->assertNoteIsBelowEnemy($objects[0], $majorityFloorEnemies->sortBy('lat')->first());
+            $this->assertNoteIsBelowEnemy($objects[0], $majorityFloorEnemies->sortBy('lat')->firstOrFail());
         } finally {
             $dungeonRoute?->delete();
         }
@@ -306,7 +306,9 @@ final class MDTExportStringServiceExtractKillZoneSpellsTest extends MDTExportStr
 
             // Assert
             $this->assertCount(1, $objects);
+            $this->assertNotNull($facadeLatLng->getFloor());
             $this->assertTrue((bool)$facadeLatLng->getFloor()->facade);
+            $this->assertNotNull($facadeLatLng->getFloor());
             $this->assertSame($facadeLatLng->getFloor()->mdt_sub_level ?? $facadeLatLng->getFloor()->index, (int)$objects[0]['d'][2]);
             $this->assertNotEquals(
                 [$facadeMdtCoordinates['x'], $facadeMdtCoordinates['y']],
@@ -320,6 +322,7 @@ final class MDTExportStringServiceExtractKillZoneSpellsTest extends MDTExportStr
                     $facadeLatLng->getFloor(),
                 ),
             );
+            $this->assertNotNull($noteLatLng->getFloor());
             $this->assertSame($enemy->floor_id, $noteLatLng->getFloor()->id);
             $this->assertLessThan(
                 self::IMPORT_NOTE_AS_KILL_ZONE_FEATURE_YARDS,
@@ -342,7 +345,7 @@ final class MDTExportStringServiceExtractKillZoneSpellsTest extends MDTExportStr
         try {
             // Arrange
             $dungeonRoute = $this->getMDTCompatibleDungeonRouteWithSafeEnemies();
-            $enemy        = $this->getSafeMdtEnemies($dungeonRoute)->first();
+            $enemy        = $this->getSafeMdtEnemies($dungeonRoute)->firstOrFail();
             $this->createKillZone($dungeonRoute, 1, [KnownSpell::Bloodlust->value, KnownSpell::Heroism->value], $enemy);
 
             app()->setLocale('de_DE');
@@ -382,8 +385,12 @@ final class MDTExportStringServiceExtractKillZoneSpellsTest extends MDTExportStr
                 ->getEncodedString(collect());
 
             // Assert
-            $this->assertSame('Kampfrausch', array_values($this->decode($germanEncodedString)['objects'])[0]['d'][4]);
-            $this->assertSame('Bloodlust', array_values($this->decode($englishEncodedString)['objects'])[0]['d'][4]);
+            $germanDecoded  = $this->decode($germanEncodedString);
+            $englishDecoded = $this->decode($englishEncodedString);
+            $this->assertNotNull($germanDecoded);
+            $this->assertNotNull($englishDecoded);
+            $this->assertSame('Kampfrausch', array_values($germanDecoded['objects'])[0]['d'][4]);
+            $this->assertSame('Bloodlust', array_values($englishDecoded['objects'])[0]['d'][4]);
         } finally {
             app()->setLocale($locale);
             $dungeonRoute?->delete();
@@ -398,7 +405,7 @@ final class MDTExportStringServiceExtractKillZoneSpellsTest extends MDTExportStr
         try {
             // Arrange
             $dungeonRoute = $this->getMDTCompatibleDungeonRouteWithSafeEnemies(enemyFilter: $this->isNotAtTheBottomOfTheMap(...));
-            $enemy        = $this->getSafeMdtEnemies($dungeonRoute, enemyFilter: $this->isNotAtTheBottomOfTheMap(...))->first();
+            $enemy        = $this->getSafeMdtEnemies($dungeonRoute, enemyFilter: $this->isNotAtTheBottomOfTheMap(...))->firstOrFail();
             $this->createKillZone($dungeonRoute, 1, [KnownSpell::Heroism->value], null, [
                 'floor_id' => $enemy->floor_id,
                 'lat'      => -100.5,
@@ -514,7 +521,7 @@ final class MDTExportStringServiceExtractKillZoneSpellsTest extends MDTExportStr
                     ->sortByDesc(static fn(Collection $enemies): int => $enemies->count())
                     ->values();
 
-                return $enemiesByFloor->count() >= 2 && $enemiesByFloor->first()->count() >= 2 ? $enemiesByFloor : null;
+                return $enemiesByFloor->count() >= 2 && $enemiesByFloor->firstOrFail()->count() >= 2 ? $enemiesByFloor : null;
             },
         );
 

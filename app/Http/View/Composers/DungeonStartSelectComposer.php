@@ -24,7 +24,7 @@ readonly class DungeonStartSelectComposer implements ViewComposerInterface
         // Edit mode: the route may use an older mapping version than the dungeon's current one, so source the
         // options from the route's own mapping version to ensure the stored value is present and selectable.
         if ($dungeonroute !== null) {
-            $routeStarts = $dungeonroute->mappingVersion->dungeonStarts()
+            $routeStarts = $dungeonroute->getMappingVersionOrFail()->dungeonStarts()
                 ->get(['id', 'comment'])
                 ->values()
                 ->map(static fn(DungeonStart $dungeonStart, int $index) => [

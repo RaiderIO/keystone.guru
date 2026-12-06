@@ -32,6 +32,7 @@ final class SentrySensitiveDataScrubberTest extends PublicTestCase
 
         // Act
         $result = SensitiveDataScrubber::apply($event, null);
+        self::assertNotNull($result);
 
         // Assert
         $value = $result->getExceptions()[0]->getValue();
@@ -53,6 +54,7 @@ final class SentrySensitiveDataScrubberTest extends PublicTestCase
 
         // Act
         $result = SensitiveDataScrubber::apply($event, null);
+        self::assertNotNull($result);
 
         // Assert
         self::assertSame([
@@ -81,6 +83,7 @@ final class SentrySensitiveDataScrubberTest extends PublicTestCase
 
         // Act
         $result = SensitiveDataScrubber::apply($event, null);
+        self::assertNotNull($result);
 
         // Assert
         self::assertSame([
@@ -106,6 +109,7 @@ final class SentrySensitiveDataScrubberTest extends PublicTestCase
 
         // Act
         $result = SensitiveDataScrubber::apply($event, null);
+        self::assertNotNull($result);
 
         // Assert
         self::assertSame(
@@ -145,6 +149,7 @@ final class SentrySensitiveDataScrubberTest extends PublicTestCase
 
         // Act
         $result = SensitiveDataScrubber::apply($event, null);
+        self::assertNotNull($result);
 
         // Assert
         self::assertSame([
@@ -190,6 +195,7 @@ final class SentrySensitiveDataScrubberTest extends PublicTestCase
 
         // Act
         $result = SensitiveDataScrubber::apply($event, null);
+        self::assertNotNull($result);
 
         // Assert
         $breadcrumb = $result->getBreadcrumbs()[0];
@@ -210,6 +216,7 @@ final class SentrySensitiveDataScrubberTest extends PublicTestCase
 
         // Act
         $result = SensitiveDataScrubber::apply($event, null);
+        self::assertNotNull($result);
 
         // Assert
         self::assertSame('Request to https://keystone.guru/x?signature=[Filtered] failed', $result->getMessage());
@@ -235,6 +242,7 @@ final class SentrySensitiveDataScrubberTest extends PublicTestCase
 
         // Act
         $result = SensitiveDataScrubber::apply($event, null);
+        self::assertNotNull($result);
 
         // Assert
         self::assertSame([
@@ -332,6 +340,7 @@ final class SentrySensitiveDataScrubberTest extends PublicTestCase
 
         // Act
         $result = SensitiveDataScrubber::apply($event, null);
+        self::assertNotNull($result);
 
         // Assert
         $user = $result->getUser();

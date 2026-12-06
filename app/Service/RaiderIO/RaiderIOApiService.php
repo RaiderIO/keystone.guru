@@ -87,7 +87,7 @@ class RaiderIOApiService implements RaiderIOApiServiceInterface
                     $json['numRuns'],
                     $json['maxSamplesInGrid'],
                     $url,
-                    $heatmapDataFilter->getFloorsAsArray(),
+                    $heatmapDataFilter->getFloorsAsArray() ?? false,
                     $user,
                 )->setHotspots($this->heatmapHotspotService, $json['hotspotsByFloor'] ?? null)->toArray(),
             );

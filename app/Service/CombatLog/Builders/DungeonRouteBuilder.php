@@ -119,10 +119,10 @@ abstract class DungeonRouteBuilder
         private readonly DungeonRouteBuilderLoggingInterface $log,
     ) {
         $this->currentFloor     = null;
-        $this->availableEnemies = $enemyRepository->getAvailableEnemiesForDungeonRouteBuilder($this->dungeonRoute->mappingVersion);
+        $this->availableEnemies = $enemyRepository->getAvailableEnemiesForDungeonRouteBuilder($this->dungeonRoute->getMappingVersionOrFail());
 
         // #1818 Filter out any NPC ids that are invalid
-        $this->validNpcIds = $this->npcRepository->getInUseNpcIds($this->dungeonRoute->mappingVersion);
+        $this->validNpcIds = $this->npcRepository->getInUseNpcIds($this->dungeonRoute->getMappingVersionOrFail());
 
         $this->activePullCollection = new ActivePullCollection();
 
@@ -200,7 +200,7 @@ abstract class DungeonRouteBuilder
 
         // Direct update doesn't work.. no clue why
         $enemyForces = $this->dungeonRoute->getEnemyForces();
-        $this->dungeonRouteRepository->find($this->dungeonRoute->id)->update(['enemy_forces' => $enemyForces]);
+        $this->dungeonRouteRepository->find($this->dungeonRoute->id)?->update(['enemy_forces' => $enemyForces]);
         $this->dungeonRoute->enemy_forces = $enemyForces;
     }
 
@@ -411,7 +411,7 @@ abstract class DungeonRouteBuilder
             // I have to exclude them in the below check, but every dungeon has these issues, so we simply cannot do this.
             // Annoying, but that's what it is.
             if (in_array($availableEnemy->floor->dungeon->key, self::DUNGEON_ENEMY_FLOOR_CHECK_ENABLED) &&
-                $availableEnemy->floor_id !== $this->currentFloor->id) {
+                $availableEnemy->floor_id !== $this->currentFloor?->id) {
                 return false;
             }
 
@@ -442,7 +442,7 @@ abstract class DungeonRouteBuilder
             $this->log->findUnkilledEnemyForNpcAtIngameLocationEnemyFoundInPreferredGroup(
                 $closestEnemy->getEnemy()->id,
                 $closestEnemy->getDistanceBetweenEnemies(),
-                $closestEnemy->getEnemy()->enemyPack->group,
+                $closestEnemy->getEnemy()->enemyPack?->group,
             );
         } elseif ($this->currentFloor !== null && $this->isPreferredFloorEnabled()) {
             $this->findClosestEnemyInPreferredFloor(
@@ -626,7 +626,7 @@ abstract class DungeonRouteBuilder
             // Build a list of potential enemies which will always take precedence since they're in a group that we have aggroed.
             // Therefore, these enemies should be in combat with us regardless
             /** @var Collection<int, Enemy> $preferredEnemiesInEngagedGroups */
-            $preferredEnemiesInEngagedGroups = $filteredEnemies->filter(static fn(Enemy $availableEnemy) => $availableEnemy->enemy_pack_id !== null && $preferredGroups->has($availableEnemy->enemyPack->group));
+            $preferredEnemiesInEngagedGroups = $filteredEnemies->filter(static fn(Enemy $availableEnemy) => $availableEnemy->enemy_pack_id !== null && $availableEnemy->enemyPack !== null && $preferredGroups->has($availableEnemy->enemyPack->group));
 
             if ($preferredEnemiesInEngagedGroups->isNotEmpty()) {
                 $this->findClosestEnemyAndDistanceFromList(
@@ -651,12 +651,12 @@ abstract class DungeonRouteBuilder
         ClosestEnemy    $closestEnemy,
     ): void {
         try {
-            $this->log->findClosestEnemyInPreferredFloorStart($this->currentFloor->id);
+            $this->log->findClosestEnemyInPreferredFloorStart($this->currentFloor?->id);
 
             /** @var Collection<int, Enemy> $preferredEnemiesOnCurrentFloor */
             $preferredEnemiesOnCurrentFloor = $filteredEnemies->filter(
                 fn(Enemy $availableEnemy) => // Only if we have floor checks enabled for this dungeon
-                    $availableEnemy->floor_id == $this->currentFloor->id,
+                    $availableEnemy->floor_id == $this->currentFloor?->id,
             );
 
             if ($preferredEnemiesOnCurrentFloor->isNotEmpty()) {
@@ -750,7 +750,7 @@ abstract class DungeonRouteBuilder
         // For each group of enemies
         foreach ($enemies as $availableEnemy) {
             if ($considerPatrols) {
-                if (!($availableEnemy->enemyPatrol instanceof EnemyPatrol)) {
+                if (!($availableEnemy->enemyPatrol instanceof EnemyPatrol) || $availableEnemy->enemyPatrol->polyline === null) {
                     continue;
                 }
 

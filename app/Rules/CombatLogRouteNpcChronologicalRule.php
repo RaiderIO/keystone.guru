@@ -33,7 +33,7 @@ class CombatLogRouteNpcChronologicalRule implements ValidationRule
             $engagedAtCarbon = Carbon::createFromFormat(CombatLogRouteRequestDto::DATE_TIME_FORMAT, $engagedAt);
             $diedAtCarbon    = Carbon::createFromFormat(CombatLogRouteRequestDto::DATE_TIME_FORMAT, $diedAt);
 
-            if ($diedAtCarbon->isBefore($engagedAtCarbon)) {
+            if ($diedAtCarbon !== null && $engagedAtCarbon !== null && $diedAtCarbon->isBefore($engagedAtCarbon)) {
                 $this->failedNpcIndices[] = $index;
             }
         }

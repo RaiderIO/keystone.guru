@@ -154,6 +154,7 @@ class WagoToolsService implements WagoToolsServiceInterface
                 throw new WagoToolsDownloadException(sprintf('DB2 table %s for build %s is empty', $table, $build));
             }
 
+            $header      = array_map(strval(...), $header);
             $columnCount = count($header);
 
             while (($row = fgetcsv($handle, escape: '')) !== false) {
@@ -163,7 +164,7 @@ class WagoToolsService implements WagoToolsServiceInterface
                     continue;
                 }
 
-                yield array_combine($header, $row);
+                yield array_combine($header, array_map(strval(...), $row));
             }
         } finally {
             fclose($handle);

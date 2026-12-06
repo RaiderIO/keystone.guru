@@ -227,7 +227,7 @@ class NpcRepository extends DatabaseRepository implements NpcRepositoryInterface
             ->join('enemies', 'enemies.npc_id', '=', 'npcs.id')
             ->join('mapping_versions', 'enemies.mapping_version_id', '=', 'mapping_versions.id')
             ->where('mapping_versions.dungeon_id', $dungeon->id)
-            ->when($mappingVersion !== null, static fn($q) => $q->where('mapping_versions.id', $mappingVersion->id))
+            ->when($mappingVersion !== null, static fn($q) => $q->where('mapping_versions.id', $mappingVersion?->id))
             ->whereIn('npc_characteristics.characteristic_id', $characteristicIds)
             ->select('npcs.*', 'npc_characteristics.characteristic_id')
             // classification/type/characteristics/npcHealths are what the NPC links' hover
@@ -249,7 +249,7 @@ class NpcRepository extends DatabaseRepository implements NpcRepositoryInterface
             ->join('enemies', 'enemies.npc_id', '=', 'npcs.id')
             ->join('mapping_versions', 'enemies.mapping_version_id', '=', 'mapping_versions.id')
             ->where('mapping_versions.dungeon_id', $dungeon->id)
-            ->when($mappingVersion !== null, static fn($q) => $q->where('mapping_versions.id', $mappingVersion->id))
+            ->when($mappingVersion !== null, static fn($q) => $q->where('mapping_versions.id', $mappingVersion?->id))
             ->whereIn('npc_spells.spell_id', $spellIds)
             ->select('npcs.*', 'npc_spells.spell_id')
             // classification/type/characteristics/npcHealths are what the NPC links' hover tooltips
@@ -285,7 +285,7 @@ class NpcRepository extends DatabaseRepository implements NpcRepositoryInterface
     {
         return Npc::when($dungeon !== null, fn(Builder $builder) => $builder->join('npc_dungeons', 'npc_dungeons.npc_id', '=', 'npcs.id')
             ->select('npcs.*')
-            ->where('npc_dungeons.dungeon_id', $dungeon->id))->with('npcSpells')
+            ->where('npc_dungeons.dungeon_id', $dungeon?->id))->with('npcSpells')
             ->has('npcSpells')
             ->paginate($perPage);
     }

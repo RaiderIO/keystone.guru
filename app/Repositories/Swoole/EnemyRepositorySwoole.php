@@ -43,13 +43,12 @@ class EnemyRepositorySwoole extends EnemyRepository implements EnemyRepositorySw
     #[Override]
     public function getAvailableEnemiesForDungeonRouteBuilder(MappingVersion $mappingVersion): Collection
     {
-        if (!$this->availableEnemiesByMappingVersion->has($mappingVersion->id)) {
+        $availableEnemies = $this->availableEnemiesByMappingVersion->get($mappingVersion->id);
+        if ($availableEnemies === null) {
             $availableEnemies = parent::getAvailableEnemiesForDungeonRouteBuilder($mappingVersion);
 
             $this->availableEnemiesByMappingVersion->put($mappingVersion->id, $availableEnemies);
         }
-
-        $availableEnemies = $this->availableEnemiesByMappingVersion->get($mappingVersion->id);
 
         return $this->cloneCollection($availableEnemies);
     }

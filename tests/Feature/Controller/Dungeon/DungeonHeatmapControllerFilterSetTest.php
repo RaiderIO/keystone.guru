@@ -210,7 +210,9 @@ final class DungeonHeatmapControllerFilterSetTest extends PublicTestCase
 
         // Assert
         $response->assertRedirect();
-        parse_str((string)parse_url($response->headers->get('Location'), PHP_URL_QUERY), $redirectParameters);
+        $location = $response->headers->get('Location');
+        $this->assertNotNull($location);
+        parse_str((string)parse_url($location, PHP_URL_QUERY), $redirectParameters);
         $this->assertSame(self::CONTINENT_PARAMETERS, $redirectParameters);
     }
 
@@ -233,7 +235,9 @@ final class DungeonHeatmapControllerFilterSetTest extends PublicTestCase
 
         // Assert
         $response->assertRedirect();
-        parse_str((string)parse_url($response->headers->get('Location'), PHP_URL_QUERY), $redirectParameters);
+        $location = $response->headers->get('Location');
+        $this->assertNotNull($location);
+        parse_str((string)parse_url($location, PHP_URL_QUERY), $redirectParameters);
         $this->assertEqualsCanonicalizing($expectedParameters, $redirectParameters);
     }
 
@@ -367,7 +371,7 @@ final class DungeonHeatmapControllerFilterSetTest extends PublicTestCase
         /** @var Floor $facadeFloor */
         $facadeFloor = $dungeon->floors()->where('facade', true)->firstOrFail();
 
-        return [$dungeon, $dungeon->getCurrentMappingVersion(null, null)->gameVersion, $facadeFloor];
+        return [$dungeon, self::currentMappingVersion($dungeon)->gameVersion, $facadeFloor];
     }
 
     /**

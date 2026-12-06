@@ -63,7 +63,7 @@ readonly class DungeonRouteFormatter
             'killZones.floor',
         ]);
 
-        $mappingVersion = $dungeonRoute->mappingVersion;
+        $mappingVersion = $dungeonRoute->getMappingVersionOrFail();
 
         return array_merge($this->formatSummary($dungeonRoute), [
             'description'                => $dungeonRoute->description,

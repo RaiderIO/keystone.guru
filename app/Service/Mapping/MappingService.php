@@ -11,6 +11,7 @@ use App\Models\GameVersion\GameVersion;
 use App\Models\Mapping\MappingVersion;
 use App\Service\MDT\MDTAddonVersionServiceInterface;
 use Illuminate\Support\Carbon;
+use UnexpectedValueException;
 
 class MappingService implements MappingServiceInterface
 {
@@ -111,7 +112,8 @@ class MappingService implements MappingServiceInterface
             'updated_at'          => $now,
         ]);
 
-        $newMappingVersion = MappingVersion::find($id);
+        $newMappingVersion = MappingVersion::find($id)
+            ?? throw new UnexpectedValueException(sprintf('Mapping version %d was not found right after inserting it', $id));
 
         if ($currentMappingVersion === null) {
             // Checkpoints/enemies stay empty for a genuinely first-ever import of this game version - there is
@@ -237,7 +239,7 @@ class MappingService implements MappingServiceInterface
             if ($match === null) {
                 $match     = $candidate;
                 $matchDate = $candidateDate;
-            } elseif ($candidateDate->equalTo($matchDate)) {
+            } elseif ($matchDate !== null && $candidateDate->equalTo($matchDate)) {
                 // Same imported-from date, higher version (candidates are ordered version asc) wins.
                 $match = $candidate;
             } else {
@@ -290,7 +292,8 @@ class MappingService implements MappingServiceInterface
             'updated_at'     => $now,
         ]);
 
-        return MappingVersion::find($id);
+        return MappingVersion::find($id)
+            ?? throw new UnexpectedValueException(sprintf('Mapping version %d was not found right after inserting it', $id));
     }
 
     public function copyMappingVersionContentsToDungeon(

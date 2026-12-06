@@ -135,7 +135,7 @@ final class CardPosterTest extends PublicTestCase
         Storage::fake(config('filesystems.default'));
 
         $dungeonroute = DungeonRoute::factory()->create();
-        $floorId      = $dungeonroute->dungeon->floors->first()->id;
+        $floorId      = $dungeonroute->dungeon->floors->firstOrFail()->id;
 
         $this->createThumbnailFile($dungeonroute, $floorId, DungeonRouteThumbnailVariant::Standard, '/thumbnails/standard.jpg');
         $frontPageFile = $this->createThumbnailFile($dungeonroute, $floorId, DungeonRouteThumbnailVariant::FrontPage, '/thumbnails/front_page.jpg');
@@ -163,7 +163,7 @@ final class CardPosterTest extends PublicTestCase
         Storage::fake(config('filesystems.default'));
 
         $dungeonroute = DungeonRoute::factory()->create();
-        $floorId      = $dungeonroute->dungeon->floors->first()->id;
+        $floorId      = $dungeonroute->dungeon->floors->firstOrFail()->id;
 
         $standardFile = $this->createThumbnailFile($dungeonroute, $floorId, DungeonRouteThumbnailVariant::Standard, '/thumbnails/standard.jpg');
 

@@ -100,10 +100,12 @@ final class PatreonDiagnosticsServiceReconciliationTest extends PublicTestCase
         // A link holding no benefit rows is not a holder, so this measures the rest of the schema with
         // everything else about this test already in place
         $baseline = $this->reconcile([$this->member($link->email, ['2971575'])]);
+        $this->assertNotNull($baseline);
         $this->grantBenefits($link, [PatreonBenefit::AD_FREE, PatreonBenefit::UNLISTED_ROUTES]);
 
         // Act
         $reconciliation = $this->reconcile([$this->member($link->email, ['2971575'])]);
+        $this->assertNotNull($reconciliation);
 
         // Assert - as deltas against the baseline, and scoped to this test's own links. The counts (and so
         // needsAttention()) are true totals over every benefit-holding link in the schema, so a leftover from
@@ -128,6 +130,7 @@ final class PatreonDiagnosticsServiceReconciliationTest extends PublicTestCase
 
         // Act - a campaign that lists somebody else entirely
         $reconciliation = $this->reconcile([$this->member('someone-else@example.test', ['2971575'])]);
+        $this->assertNotNull($reconciliation);
 
         // Assert
         $holder = $this->findHolder($reconciliation, $link->id);
@@ -254,7 +257,7 @@ final class PatreonDiagnosticsServiceReconciliationTest extends PublicTestCase
         // the exclusion every admin reads as maximally over-entitled and buries the real findings
         $link = $this->createLinkedUser();
         $this->grantBenefits($link, [PatreonBenefit::AD_FREE]);
-        User::query()->whereKey($link->user_id)->first()->addRole(Role::firstWhere('name', Role::ROLE_ADMIN));
+        User::query()->whereKey($link->user_id)->firstOrFail()->addRole(Role::query()->where('name', Role::ROLE_ADMIN)->firstOrFail());
 
         // Act
         $reconciliation = $this->reconcile([]);
@@ -273,6 +276,7 @@ final class PatreonDiagnosticsServiceReconciliationTest extends PublicTestCase
 
         // Act
         $reconciliation = $this->reconcile([$this->member($link->email, ['2971576'])]);
+        $this->assertNotNull($reconciliation);
 
         // Assert
         $this->assertSame(1, $reconciliation->downgradedCount);
@@ -295,6 +299,7 @@ final class PatreonDiagnosticsServiceReconciliationTest extends PublicTestCase
 
         // Act - entitled to the cheaper tier, which grants ad-free only
         $reconciliation = $this->reconcile([$this->member($matchedLink->email, ['2971576'])]);
+        $this->assertNotNull($reconciliation);
 
         // Assert - reported by name, not swallowed as a self-correcting downgrade
         $holder = $this->findHolder($reconciliation, $matchedLink->id);
@@ -315,6 +320,7 @@ final class PatreonDiagnosticsServiceReconciliationTest extends PublicTestCase
 
         // Act
         $reconciliation = $this->reconcile([$this->member($link->email, ['9999999'])]);
+        $this->assertNotNull($reconciliation);
 
         // Assert
         $holder = $this->findHolder($reconciliation, $link->id);
@@ -341,6 +347,7 @@ final class PatreonDiagnosticsServiceReconciliationTest extends PublicTestCase
         $holder = $this->findHolder($reconciliation, $link->id);
         $this->assertNotNull($holder);
         $this->assertSame(PatreonOverEntitlementReason::RevocationsHeldUnknownBenefits, $holder->reason);
+        $this->assertNotNull($reconciliation);
         $this->assertContains($holder, $reconciliation->blockedHolders);
     }
 

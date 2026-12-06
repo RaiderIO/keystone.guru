@@ -108,7 +108,7 @@ final class DungeonRouteCollectionControllerBrowseTest extends PublicTestCase
             // Assert
             $response->assertOk();
             $this->assertSame(
-                [$dungeonRouteCollections->get(PublishedState::WORLD)->id],
+                [self::itemAt($dungeonRouteCollections, PublishedState::WORLD)->id],
                 $this->listedCollectionIds($response),
             );
         } finally {
@@ -175,7 +175,7 @@ final class DungeonRouteCollectionControllerBrowseTest extends PublicTestCase
             $tileDungeonRoutes = $response->viewData('tileDungeonRoutes');
             $this->assertSame(
                 [$publishedRoute->id],
-                $tileDungeonRoutes->get($dungeonRouteCollection->id)->pluck('id')->all(),
+                self::itemAt($tileDungeonRoutes, $dungeonRouteCollection->id)->pluck('id')->all(),
             );
         } finally {
             $this->deleteCollection($dungeonRouteCollection);
@@ -478,7 +478,7 @@ final class DungeonRouteCollectionControllerBrowseTest extends PublicTestCase
             ->unique('dungeon_id')
             ->values();
 
-        return [$mappingVersions->get(0), $mappingVersions->get(1)];
+        return [self::itemAt($mappingVersions, 0), self::itemAt($mappingVersions, 1)];
     }
 
     /**

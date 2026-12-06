@@ -94,6 +94,7 @@ final class MDTMappingExportServiceFormatTest extends PublicTestCase
         // without get(), so it is worth pinning that it now emits something in MDT's shape
         $dungeon        = $this->getDungeon();
         $mappingVersion = $dungeon->getCurrentMappingVersion(null, null);
+        $this->assertNotNull($mappingVersion);
 
         // Act
         $lua = app(MDTMappingExportServiceInterface::class)->getMDTMappingAsLuaString(
@@ -140,6 +141,7 @@ final class MDTMappingExportServiceFormatTest extends PublicTestCase
     {
         $dungeon        = $this->getDungeon();
         $mappingVersion = $dungeon->getCurrentMappingVersion(null, null);
+        $this->assertNotNull($mappingVersion);
 
         return app(MDTMappingExportServiceInterface::class)
             ->getMDTMappingAsLuaString($mappingVersion, excludeTranslations: true);

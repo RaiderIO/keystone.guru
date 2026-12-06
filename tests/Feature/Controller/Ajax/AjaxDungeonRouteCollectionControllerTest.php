@@ -143,9 +143,9 @@ final class AjaxDungeonRouteCollectionControllerTest extends PublicTestCase
         // Arrange
         $owner                  = $this->createUser();
         $mappingVersions        = $this->retailMappingVersions()->take(2)->values();
-        $existing               = $this->createRoute($owner, $mappingVersions->get(0));
-        $alpha                  = $this->createRoute($owner, $mappingVersions->get(0));
-        $bravo                  = $this->createRoute($owner, $mappingVersions->get(1));
+        $existing               = $this->createRoute($owner, self::itemAt($mappingVersions, 0));
+        $alpha                  = $this->createRoute($owner, self::itemAt($mappingVersions, 0));
+        $bravo                  = $this->createRoute($owner, self::itemAt($mappingVersions, 1));
         $dungeonRouteCollection = $this->createFreeFormCollection($owner, [$existing]);
 
         // Act
@@ -160,6 +160,7 @@ final class AjaxDungeonRouteCollectionControllerTest extends PublicTestCase
         $response->assertJsonPath('dungeon_routes.0.dungeon_id', $bravo->dungeon_id);
         // The page fills the route's new row from this, so it reads like the rows the server rendered
         $response->assertJsonPath('dungeon_routes.0.enemy_forces', $bravo->enemy_forces);
+        self::assertNotNull($bravo->mappingVersion);
         $response->assertJsonPath('dungeon_routes.0.enemy_forces_required', $bravo->mappingVersion->enemy_forces_required);
         $response->assertJsonPath('dungeon_routes.1.public_key', $alpha->public_key);
     }
@@ -196,11 +197,11 @@ final class AjaxDungeonRouteCollectionControllerTest extends PublicTestCase
         $mappingVersions = $this->retailMappingVersions();
         // One place left for the first dungeon
         $members = collect(range(1, DungeonRouteCollection::MAX_ROUTES_PER_DUNGEON - 1))
-            ->map(fn(): DungeonRoute => $this->createRoute($owner, $mappingVersions->get(0)))
+            ->map(fn(): DungeonRoute => $this->createRoute($owner, self::itemAt($mappingVersions, 0)))
             ->all();
-        $fits                   = $this->createRoute($owner, $mappingVersions->get(0));
-        $otherDungeon           = $this->createRoute($owner, $mappingVersions->get(1));
-        $doesNotFit             = $this->createRoute($owner, $mappingVersions->get(0));
+        $fits                   = $this->createRoute($owner, self::itemAt($mappingVersions, 0));
+        $otherDungeon           = $this->createRoute($owner, self::itemAt($mappingVersions, 1));
+        $doesNotFit             = $this->createRoute($owner, self::itemAt($mappingVersions, 0));
         $dungeonRouteCollection = $this->createFreeFormCollection($owner, $members);
 
         // Act
@@ -220,9 +221,9 @@ final class AjaxDungeonRouteCollectionControllerTest extends PublicTestCase
         $owner           = $this->createUser();
         $mappingVersions = $this->retailMappingVersions();
         $members         = collect(range(1, DungeonRouteCollection::MAX_ROUTES_PER_DUNGEON + 1))
-            ->map(fn(): DungeonRoute => $this->createRoute($owner, $mappingVersions->get(0)))
+            ->map(fn(): DungeonRoute => $this->createRoute($owner, self::itemAt($mappingVersions, 0)))
             ->all();
-        $otherDungeon           = $this->createRoute($owner, $mappingVersions->get(1));
+        $otherDungeon           = $this->createRoute($owner, self::itemAt($mappingVersions, 1));
         $dungeonRouteCollection = $this->createFreeFormCollection($owner, $members);
 
         // Act
@@ -572,9 +573,10 @@ final class AjaxDungeonRouteCollectionControllerTest extends PublicTestCase
         // Spread over the dungeons, so no dungeon goes past its own cap first
         $mappingVersions = $this->retailMappingVersions();
         $dungeonRoutes   = collect(range(0, DungeonRouteCollection::MAX_ROUTES - 1))
-            ->map(fn(int $index): DungeonRoute => $this->createRoute($owner, $mappingVersions->get($index % $mappingVersions->count())));
-        $members                = $dungeonRoutes->slice(0, -1)->all();
-        $last                   = $dungeonRoutes->last();
+            ->map(fn(int $index): DungeonRoute => $this->createRoute($owner, self::itemAt($mappingVersions, $index % $mappingVersions->count())));
+        $members = $dungeonRoutes->slice(0, -1)->all();
+        $last    = $dungeonRoutes->last();
+        self::assertNotNull($last);
         $dungeonRouteCollection = $this->createFreeFormCollection($owner, $members);
 
         // Act
@@ -703,7 +705,7 @@ final class AjaxDungeonRouteCollectionControllerTest extends PublicTestCase
         $mappingVersion         = $this->retailMappingVersion();
         $existing               = $this->createRoute($owner, $mappingVersion);
         $alpha                  = $this->createRoute($owner, $mappingVersion);
-        $bravo                  = $this->createRoute($owner, $this->retailMappingVersions()->get(1));
+        $bravo                  = $this->createRoute($owner, self::itemAt($this->retailMappingVersions(), 1));
         $dungeonRouteCollection = $this->createFreeFormCollection($owner, [$existing]);
         $this->actingAs($owner)->ajax('postJson', $this->storeUrl($dungeonRouteCollection), [$alpha, $bravo])->assertOk();
 
@@ -723,7 +725,7 @@ final class AjaxDungeonRouteCollectionControllerTest extends PublicTestCase
         $mappingVersion         = $this->retailMappingVersion();
         $alpha                  = $this->createRoute($owner, $mappingVersion);
         $bravo                  = $this->createRoute($owner, $mappingVersion);
-        $charlie                = $this->createRoute($owner, $this->retailMappingVersions()->get(1));
+        $charlie                = $this->createRoute($owner, self::itemAt($this->retailMappingVersions(), 1));
         $dungeonRouteCollection = $this->createFreeFormCollection($owner, [$alpha, $bravo, $charlie]);
         $this->actingAs($owner)->ajax('deleteJson', $this->deleteUrl($dungeonRouteCollection), [$alpha])->assertOk();
 

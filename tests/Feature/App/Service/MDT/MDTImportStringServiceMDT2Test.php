@@ -85,7 +85,7 @@ final class MDTImportStringServiceMDT2Test extends MDTImportStringServiceTestBas
             // Arrange - a runtime-generated route WITH actual pulls, exported through the existing
             // (legacy) export path - empty routes would make the pull/enemy assertions below vacuous
             $dungeonRoute = $this->getMDTCompatibleDungeonRouteWithSafeEnemies();
-            $randomEnemy  = $this->getSafeMdtEnemies($dungeonRoute)->first();
+            $randomEnemy  = $this->getSafeMdtEnemies($dungeonRoute)->firstOrFail();
 
             foreach (range(1, 3) as $index) {
                 KillZone::factory()->withEnemies($randomEnemy)->create([
@@ -102,6 +102,7 @@ final class MDTImportStringServiceMDT2Test extends MDTImportStringServiceTestBas
             $decoded = $importStringService
                 ->setEncodedString($legacyString)
                 ->getDecoded();
+            $this->assertNotNull($decoded);
 
             // Act - re-encode the same preset into the MDT2 format and run both through the full pipeline
             $mdt2String = (new MDT2Codec())->encode($decoded);

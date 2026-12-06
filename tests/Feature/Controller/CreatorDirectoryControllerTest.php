@@ -632,10 +632,11 @@ final class CreatorDirectoryControllerTest extends PublicTestCase
         $viewer   = User::factory()->create();
         $dungeons = $this->statsSeason()->dungeons;
         $dungeon  = $dungeons[0];
-        $maker    = $this->createSearchableCreator();
-        $other    = $this->createSearchableCreator();
-        $routes   = $this->createRoutesFor($maker, $dungeon, $this->minPublishedRoutes());
-        $routes->push(...$this->createRoutesFor($other, $dungeons[1], $this->minPublishedRoutes()));
+        self::assertNotNull($dungeon);
+        $maker  = $this->createSearchableCreator();
+        $other  = $this->createSearchableCreator();
+        $routes = $this->createRoutesFor($maker, $dungeon, $this->minPublishedRoutes());
+        $routes->push(...$this->createRoutesFor($other, self::itemAt($dungeons, 1), $this->minPublishedRoutes()));
         $routes->push(...$this->createRoutesFor($other, $dungeon, 1, PublishedState::WORLD_WITH_LINK));
         $routes->push(...$this->createRoutesFor($other, $dungeon, 1, PublishedState::UNPUBLISHED));
 
@@ -665,8 +666,9 @@ final class CreatorDirectoryControllerTest extends PublicTestCase
     {
         // Arrange - the less popular creator has more routes, so a route-count ordering would flip them
         config(['keystoneguru.creators.per_page' => PHP_INT_MAX]);
-        $viewer    = User::factory()->create();
-        $dungeon   = $this->statsSeason()->dungeons[0];
+        $viewer  = User::factory()->create();
+        $dungeon = $this->statsSeason()->dungeons[0];
+        self::assertNotNull($dungeon);
         $popular   = $this->createSearchableCreator();
         $unpopular = $this->createSearchableCreator();
         $routes    = $this->createRoutesFor($popular, $dungeon, $this->minPublishedRoutes(), PublishedState::WORLD, ['popularity' => 50]);
@@ -701,6 +703,7 @@ final class CreatorDirectoryControllerTest extends PublicTestCase
         // Arrange
         $viewer  = User::factory()->create();
         $dungeon = $this->statsSeason()->dungeons[0];
+        self::assertNotNull($dungeon);
         Feature::for($viewer)->activate(CreatorProfiles::class);
 
         try {

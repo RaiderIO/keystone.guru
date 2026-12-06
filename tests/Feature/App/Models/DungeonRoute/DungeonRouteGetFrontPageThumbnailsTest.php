@@ -43,18 +43,18 @@ final class DungeonRouteGetFrontPageThumbnailsTest extends PublicTestCase
         Storage::fake(config('filesystems.default'));
 
         $dungeonRoute = DungeonRoute::factory()->create();
-        $floorId      = $dungeonRoute->dungeon->floors->first()->id;
+        $floorId      = $dungeonRoute->dungeon->floors->firstOrFail()->id;
 
         $this->createThumbnailFile($dungeonRoute, $floorId, DungeonRouteThumbnailVariant::Standard, '/thumbnails/standard.jpg');
         $frontPageFile = $this->createThumbnailFile($dungeonRoute, $floorId, DungeonRouteThumbnailVariant::FrontPage, '/thumbnails/front_page.jpg');
 
         try {
             // Act
-            $result = $dungeonRoute->fresh()->getFrontPageThumbnails();
+            $result = self::freshModel($dungeonRoute)->getFrontPageThumbnails();
 
             // Assert
             $this->assertCount(1, $result);
-            $this->assertSame($frontPageFile->getURL(), $result->first()->getURL());
+            $this->assertSame($frontPageFile->getURL(), $result->firstOrFail()->getURL());
         } finally {
             $dungeonRoute->dungeonRouteThumbnails()->get()->each->delete();
             $dungeonRoute->delete();
@@ -68,17 +68,17 @@ final class DungeonRouteGetFrontPageThumbnailsTest extends PublicTestCase
         Storage::fake(config('filesystems.default'));
 
         $dungeonRoute = DungeonRoute::factory()->create();
-        $floorId      = $dungeonRoute->dungeon->floors->first()->id;
+        $floorId      = $dungeonRoute->dungeon->floors->firstOrFail()->id;
 
         $standardFile = $this->createThumbnailFile($dungeonRoute, $floorId, DungeonRouteThumbnailVariant::Standard, '/thumbnails/standard.jpg');
 
         try {
             // Act
-            $result = $dungeonRoute->fresh()->getFrontPageThumbnails();
+            $result = self::freshModel($dungeonRoute)->getFrontPageThumbnails();
 
             // Assert
             $this->assertCount(1, $result);
-            $this->assertSame($standardFile->getURL(), $result->first()->getURL());
+            $this->assertSame($standardFile->getURL(), $result->firstOrFail()->getURL());
         } finally {
             $dungeonRoute->dungeonRouteThumbnails()->get()->each->delete();
             $dungeonRoute->delete();
@@ -98,7 +98,7 @@ final class DungeonRouteGetFrontPageThumbnailsTest extends PublicTestCase
 
         $dungeonRoute = DungeonRoute::factory()->create([
             'dungeon_id'         => $dungeon->id,
-            'mapping_version_id' => $dungeon->getCurrentMappingVersion(null, null)->id,
+            'mapping_version_id' => $dungeon->getCurrentMappingVersionOrFail()->id,
         ]);
 
         $frontPageFileFloor1 = $this->createThumbnailFile($dungeonRoute, $floor1->id, DungeonRouteThumbnailVariant::FrontPage, '/thumbnails/front_page_1.jpg');
@@ -107,7 +107,7 @@ final class DungeonRouteGetFrontPageThumbnailsTest extends PublicTestCase
 
         try {
             // Act
-            $result = $dungeonRoute->fresh()->getFrontPageThumbnails();
+            $result = self::freshModel($dungeonRoute)->getFrontPageThumbnails();
 
             // Assert - floor 1 prefers its front-page render, floor 2 falls back to its standard one
             $urls = $result->map->getURL()->all();
@@ -127,17 +127,17 @@ final class DungeonRouteGetFrontPageThumbnailsTest extends PublicTestCase
         // Arrange - the hero variant is created first, so it would be the floor's first thumbnail
         Storage::fake(config('filesystems.default'));
         $dungeonRoute = DungeonRoute::factory()->create();
-        $floorId      = $dungeonRoute->dungeon->floors->first()->id;
+        $floorId      = $dungeonRoute->dungeon->floors->firstOrFail()->id;
         $this->createThumbnailFile($dungeonRoute, $floorId, DungeonRouteThumbnailVariant::Hero, '/thumbnails/hero.jpg');
         $standardFile = $this->createThumbnailFile($dungeonRoute, $floorId, DungeonRouteThumbnailVariant::Standard, '/thumbnails/standard.jpg');
 
         try {
             // Act
-            $result = $dungeonRoute->fresh()->getFrontPageThumbnails();
+            $result = self::freshModel($dungeonRoute)->getFrontPageThumbnails();
 
             // Assert
             $this->assertCount(1, $result);
-            $this->assertSame($standardFile->getURL(), $result->first()->getURL());
+            $this->assertSame($standardFile->getURL(), $result->firstOrFail()->getURL());
         } finally {
             $dungeonRoute->dungeonRouteThumbnails()->get()->each->delete();
             $dungeonRoute->delete();
@@ -152,7 +152,7 @@ final class DungeonRouteGetFrontPageThumbnailsTest extends PublicTestCase
 
         try {
             // Act
-            $result = $dungeonRoute->fresh()->getFrontPageThumbnails();
+            $result = self::freshModel($dungeonRoute)->getFrontPageThumbnails();
 
             // Assert
             $this->assertCount(0, $result);

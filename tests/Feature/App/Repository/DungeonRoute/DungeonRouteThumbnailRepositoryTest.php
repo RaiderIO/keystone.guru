@@ -36,8 +36,9 @@ final class DungeonRouteThumbnailRepositoryTest extends PublicTestCase
         // Arrange - a fresh thumbnail of another variant must not count towards this one
         $dungeon        = $this->getDungeonWithExactlyOneNonFacadeFloor();
         $mappingVersion = $dungeon->getCurrentMappingVersion(null, null);
-        $floor          = $dungeon->floors()->where('facade', false)->first();
-        $dungeonRoute   = DungeonRoute::factory()->create([
+        $this->assertNotNull($mappingVersion);
+        $floor        = $dungeon->floors()->where('facade', false)->firstOrFail();
+        $dungeonRoute = DungeonRoute::factory()->create([
             'dungeon_id'         => $dungeon->id,
             'mapping_version_id' => $mappingVersion->id,
         ]);
@@ -87,8 +88,9 @@ final class DungeonRouteThumbnailRepositoryTest extends PublicTestCase
         // check (one thumbnail == one floor) doesn't flake on dungeons with several floors.
         $dungeon        = $this->getDungeonWithExactlyOneNonFacadeFloor();
         $mappingVersion = $dungeon->getCurrentMappingVersion(null, null);
-        $floor          = $dungeon->floors()->where('facade', false)->first();
-        $dungeonRoute   = DungeonRoute::factory()->create([
+        $this->assertNotNull($mappingVersion);
+        $floor        = $dungeon->floors()->where('facade', false)->firstOrFail();
+        $dungeonRoute = DungeonRoute::factory()->create([
             'dungeon_id'         => $dungeon->id,
             'mapping_version_id' => $mappingVersion->id,
         ]);
@@ -119,8 +121,9 @@ final class DungeonRouteThumbnailRepositoryTest extends PublicTestCase
         // Arrange
         $dungeon        = $this->getDungeonWithExactlyOneNonFacadeFloor();
         $mappingVersion = $dungeon->getCurrentMappingVersion(null, null);
-        $floor          = $dungeon->floors()->where('facade', false)->first();
-        $dungeonRoute   = DungeonRoute::factory()->create([
+        $this->assertNotNull($mappingVersion);
+        $floor        = $dungeon->floors()->where('facade', false)->firstOrFail();
+        $dungeonRoute = DungeonRoute::factory()->create([
             'dungeon_id'         => $dungeon->id,
             'mapping_version_id' => $mappingVersion->id,
         ]);
@@ -151,8 +154,9 @@ final class DungeonRouteThumbnailRepositoryTest extends PublicTestCase
         // Arrange
         $dungeon        = $this->getDungeonWithExactlyOneNonFacadeFloor();
         $mappingVersion = $dungeon->getCurrentMappingVersion(null, null);
-        $floor          = $dungeon->floors()->where('facade', false)->first();
-        $dungeonRoute   = DungeonRoute::factory()->create([
+        $this->assertNotNull($mappingVersion);
+        $floor        = $dungeon->floors()->where('facade', false)->firstOrFail();
+        $dungeonRoute = DungeonRoute::factory()->create([
             'dungeon_id'         => $dungeon->id,
             'mapping_version_id' => $mappingVersion->id,
         ]);
@@ -189,7 +193,7 @@ final class DungeonRouteThumbnailRepositoryTest extends PublicTestCase
         // more floors would return false on that short-circuit and the staleness check this test is
         // about would never run.
         [$dungeon, $mappingVersion] = $this->findDungeon(facadeEnabled: false, maxActiveFloors: 2);
-        $floor                      = $dungeon->floors()->where('facade', false)->first();
+        $floor                      = $dungeon->floors()->where('facade', false)->firstOrFail();
         $dungeonRoute               = DungeonRoute::factory()->create([
             'dungeon_id'         => $dungeon->id,
             'mapping_version_id' => $mappingVersion->id,
@@ -235,8 +239,9 @@ final class DungeonRouteThumbnailRepositoryTest extends PublicTestCase
         // no updated_at to be caught as stale by the min() check, so it needs its own row-count check.
         $dungeon        = $this->getDungeonWithMultipleNonFacadeFloors();
         $mappingVersion = $dungeon->getCurrentMappingVersion(null, null);
-        $floors         = $dungeon->floors()->where('facade', false)->where('active', true)->get();
-        $dungeonRoute   = DungeonRoute::factory()->create([
+        $this->assertNotNull($mappingVersion);
+        $floors       = $dungeon->floors()->where('facade', false)->where('active', true)->get();
+        $dungeonRoute = DungeonRoute::factory()->create([
             'dungeon_id'         => $dungeon->id,
             'mapping_version_id' => $mappingVersion->id,
         ]);
@@ -272,8 +277,9 @@ final class DungeonRouteThumbnailRepositoryTest extends PublicTestCase
         // fresh row, so the route must be reported as fresh.
         $dungeon        = $this->getDungeonWithMultipleNonFacadeFloors();
         $mappingVersion = $dungeon->getCurrentMappingVersion(null, null);
-        $floors         = $dungeon->floors()->where('facade', false)->where('active', true)->get();
-        $dungeonRoute   = DungeonRoute::factory()->create([
+        $this->assertNotNull($mappingVersion);
+        $floors       = $dungeon->floors()->where('facade', false)->where('active', true)->get();
+        $dungeonRoute = DungeonRoute::factory()->create([
             'dungeon_id'         => $dungeon->id,
             'mapping_version_id' => $mappingVersion->id,
         ]);
@@ -306,7 +312,8 @@ final class DungeonRouteThumbnailRepositoryTest extends PublicTestCase
     {
         $dungeon        = $this->getDungeonWithNonFacadeFloor();
         $mappingVersion = $dungeon->getCurrentMappingVersion(null, null);
-        $floor          = $dungeon->floors()->where('facade', false)->first();
+        $this->assertNotNull($mappingVersion);
+        $floor = $dungeon->floors()->where('facade', false)->firstOrFail();
 
         $dungeonRoute = DungeonRoute::factory()->create([
             'dungeon_id'         => $dungeon->id,

@@ -312,7 +312,7 @@ class DungeonRouteDeleteContentRelationsTest extends PublicTestCase
             $this->assertCount(2, $routes, 'Both rows must come back, or preventLazyLoading is not armed');
 
             // Act
-            $routes->firstWhere('id', $originalId)->delete();
+            $routes->where('id', $originalId)->firstOrFail()->delete();
 
             // Assert
             $this->assertNull(DungeonRoute::find($originalId));
@@ -344,7 +344,7 @@ class DungeonRouteDeleteContentRelationsTest extends PublicTestCase
             ]);
             $routeId = $route->id;
 
-            $tagCategory = TagCategory::firstWhere('key', TagCategory::DUNGEON_ROUTE_PERSONAL);
+            $tagCategory = TagCategory::query()->where('key', TagCategory::DUNGEON_ROUTE_PERSONAL)->firstOrFail();
             $tag         = Tag::create([
                 'tag_category_id' => $tagCategory->id,
                 'model_id'        => $route->id,

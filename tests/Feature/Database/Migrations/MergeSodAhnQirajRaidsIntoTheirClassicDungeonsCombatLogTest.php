@@ -36,7 +36,7 @@ final class MergeSodAhnQirajRaidsIntoTheirClassicDungeonsCombatLogTest extends P
             $this->runMigration();
 
             // Assert
-            $this->assertSame(self::CLASSIC_TEMPLE_DUNGEON_ID, $challengeModeRun->fresh()->dungeon_id);
+            $this->assertSame(self::CLASSIC_TEMPLE_DUNGEON_ID, self::freshModel($challengeModeRun)->dungeon_id);
         } finally {
             $challengeModeRun->delete();
         }

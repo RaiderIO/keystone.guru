@@ -33,6 +33,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\View\View;
 use Throwable;
+use UnexpectedValueException;
 
 class AdminToolsMdtController extends Controller
 {
@@ -252,8 +253,10 @@ class AdminToolsMdtController extends Controller
         DungeonRepositoryInterface     $dungeonRepository,
         GameVersionRepositoryInterface $gameVersionRepository,
     ): View {
-        $warnings = new Collection();
-        $npcs     = $npcRepository->getAllWithMdtDiffRelations();
+        $warnings          = new Collection();
+        $npcs              = $npcRepository->getAllWithMdtDiffRelations();
+        $retailGameVersion = $gameVersionRepository->findByKey(GameVersion::GAME_VERSION_RETAIL)
+            ?? throw new UnexpectedValueException('The retail game version does not exist');
 
         // For each dungeon
         foreach ($dungeonRepository->all() as $dungeon) {
@@ -286,16 +289,16 @@ class AdminToolsMdtController extends Controller
                 } // Found, compare
                 else {
                     // Match health
-                    $npcHealth = $npc->getHealthByGameVersion($gameVersionRepository->findByKey(GameVersion::GAME_VERSION_RETAIL));
+                    $npcHealth = $npc->getHealthByGameVersion($retailGameVersion);
                     if ($npcHealth?->health !== $mdtNpc->getHealth()) {
                         $warnings->push(
                             new ImportWarning(
                                 'mismatched_health',
-                                sprintf(__('controller.admintools.error.mdt_mismatched_health'), $mdtNpc->getId(), $mdtNpc->getHealth(), $npcHealth->health),
+                                sprintf(__('controller.admintools.error.mdt_mismatched_health'), $mdtNpc->getId(), $mdtNpc->getHealth(), $npcHealth?->health),
                                 [
                                     'mdt_npc' => (object)$mdtNpc->getRawMdtNpc(),
                                     'npc'     => $npc,
-                                    'old'     => $npcHealth->health,
+                                    'old'     => $npcHealth?->health,
                                     'new'     => $mdtNpc->getHealth(),
                                 ],
                             ),
@@ -404,13 +407,13 @@ class AdminToolsMdtController extends Controller
         switch ($category) {
             case 'mismatched_health':
                 $npc->getHealthByGameVersion(
-                    $gameVersionRepository->findByKey(GameVersion::GAME_VERSION_RETAIL),
+                    $gameVersionRepository->findByKey(GameVersion::GAME_VERSION_RETAIL) ?? throw new UnexpectedValueException('The retail game version does not exist'),
                 )?->update([
                     'health' => $value,
                 ]);
                 break;
             case 'mismatched_enemy_forces':
-                $npc->setEnemyForces($value, $dungeon->getCurrentMappingVersion(null, $request->user()));
+                $npc->setEnemyForces($value, $dungeon->getCurrentMappingVersionOrFail(null, $request->user()));
 
                 break;
                 // Teeming is deprecated pretty much
@@ -419,7 +422,7 @@ class AdminToolsMdtController extends Controller
             //                $npc->enemyForces->save();
             //                break;
             case 'mismatched_enemy_type':
-                $npcType          = $npcTypeRepository->findByType($value);
+                $npcType          = $npcTypeRepository->findByType($value) ?? abort(422, sprintf('Unknown npc type %s', $value));
                 $npc->npc_type_id = $npcType->id;
                 $npc->save();
                 break;

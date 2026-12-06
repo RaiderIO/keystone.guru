@@ -62,7 +62,7 @@ final class DiffEnemyForcesTest extends PublicTestCase
 
         /** @var MappingVersion $mappingVersion */
         $mappingVersion = $dungeon->getCurrentMappingVersionForGameVersion(
-            GameVersion::firstWhere('key', GameVersion::GAME_VERSION_RETAIL),
+            GameVersion::query()->where('key', GameVersion::GAME_VERSION_RETAIL)->firstOrFail(),
         );
 
         $this->writeDb2Tables(enemyForcesRequired: $mappingVersion->enemy_forces_required + 31);
@@ -117,7 +117,7 @@ final class DiffEnemyForcesTest extends PublicTestCase
 
         /** @var MappingVersion $mappingVersion */
         $mappingVersion = $dungeon->getCurrentMappingVersionForGameVersion(
-            GameVersion::firstWhere('key', GameVersion::GAME_VERSION_RETAIL),
+            GameVersion::query()->where('key', GameVersion::GAME_VERSION_RETAIL)->firstOrFail(),
         );
 
         $criteriaTreeRows = [

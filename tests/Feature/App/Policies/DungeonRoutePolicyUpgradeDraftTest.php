@@ -17,7 +17,7 @@ class DungeonRoutePolicyUpgradeDraftTest extends PublicTestCase
     private function createUser(): User
     {
         $user = User::factory()->create();
-        $user->addRole(Role::firstWhere('name', Role::ROLE_USER));
+        $user->addRole(Role::query()->where('name', Role::ROLE_USER)->firstOrFail());
 
         return $user;
     }

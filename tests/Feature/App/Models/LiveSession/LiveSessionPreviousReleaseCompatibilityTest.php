@@ -52,7 +52,7 @@ final class LiveSessionPreviousReleaseCompatibilityTest extends PublicTestCase
     {
         // Arrange
         $overpulledEnemy = new LiveSessionOverpulledEnemy([
-            'live_session_id' => $this->liveSession->id,
+            'live_session_id' => $this->liveSession()->id,
             'kill_zone_id'    => 111,
             'npc_id'          => self::NPC_ID,
             'mdt_id'          => 1,
@@ -63,7 +63,7 @@ final class LiveSessionPreviousReleaseCompatibilityTest extends PublicTestCase
 
         // Assert
         $this->assertDatabaseHas('overpulled_enemies', [
-            'live_session_id' => $this->liveSession->id,
+            'live_session_id' => $this->liveSession()->id,
             'kill_zone_id'    => 111,
             'npc_id'          => self::NPC_ID,
             'mdt_id'          => 1,
@@ -76,14 +76,14 @@ final class LiveSessionPreviousReleaseCompatibilityTest extends PublicTestCase
     {
         // Arrange
         $enemy = Enemy::factory()->create([
-            'mapping_version_id' => $this->liveSession->dungeonRoute->mapping_version_id,
+            'mapping_version_id' => $this->liveSession()->dungeonRoute->mapping_version_id,
             'npc_id'             => self::NPC_ID,
             'mdt_id'             => 1,
         ]);
 
         try {
             $overpulledEnemy = new LiveSessionOverpulledEnemy([
-                'live_session_id' => $this->liveSession->id,
+                'live_session_id' => $this->liveSession()->id,
                 'kill_zone_id'    => 111,
                 'npc_id'          => self::NPC_ID,
                 'mdt_id'          => 1,
@@ -94,7 +94,7 @@ final class LiveSessionPreviousReleaseCompatibilityTest extends PublicTestCase
 
             // Assert
             $this->assertDatabaseHas('overpulled_enemies', [
-                'live_session_id' => $this->liveSession->id,
+                'live_session_id' => $this->liveSession()->id,
                 'npc_id'          => self::NPC_ID,
                 'mdt_id'          => 1,
                 'enemy_id'        => $enemy->id,
@@ -109,7 +109,7 @@ final class LiveSessionPreviousReleaseCompatibilityTest extends PublicTestCase
     {
         // Arrange
         $overpulledEnemy = LiveSessionOverpulledEnemy::query()->create([
-            'live_session_id' => $this->liveSession->id,
+            'live_session_id' => $this->liveSession()->id,
             'kill_zone_id'    => 111,
             'npc_id'          => self::NPC_ID,
             'mdt_id'          => 1,
@@ -120,7 +120,7 @@ final class LiveSessionPreviousReleaseCompatibilityTest extends PublicTestCase
 
         // Assert
         $legacyKillZoneIds = OverpulledEnemy::query()
-            ->where('live_session_id', $this->liveSession->id)
+            ->where('live_session_id', $this->liveSession()->id)
             ->pluck('kill_zone_id')
             ->all();
         $this->assertSame([222], $legacyKillZoneIds);
@@ -131,13 +131,13 @@ final class LiveSessionPreviousReleaseCompatibilityTest extends PublicTestCase
     {
         // Arrange
         $deleted = LiveSessionOverpulledEnemy::query()->create([
-            'live_session_id' => $this->liveSession->id,
+            'live_session_id' => $this->liveSession()->id,
             'kill_zone_id'    => 111,
             'npc_id'          => self::NPC_ID,
             'mdt_id'          => 1,
         ]);
         LiveSessionOverpulledEnemy::query()->create([
-            'live_session_id' => $this->liveSession->id,
+            'live_session_id' => $this->liveSession()->id,
             'kill_zone_id'    => 111,
             'npc_id'          => self::NPC_ID,
             'mdt_id'          => 2,
@@ -148,7 +148,7 @@ final class LiveSessionPreviousReleaseCompatibilityTest extends PublicTestCase
 
         // Assert
         $legacyMdtIds = OverpulledEnemy::query()
-            ->where('live_session_id', $this->liveSession->id)
+            ->where('live_session_id', $this->liveSession()->id)
             ->pluck('mdt_id')
             ->all();
         $this->assertSame([2], $legacyMdtIds);
@@ -159,7 +159,7 @@ final class LiveSessionPreviousReleaseCompatibilityTest extends PublicTestCase
     {
         // Arrange
         OverpulledEnemy::query()->insert([
-            'live_session_id' => $this->liveSession->id,
+            'live_session_id' => $this->liveSession()->id,
             'kill_zone_id'    => 111,
             'npc_id'          => self::NPC_ID,
             'mdt_id'          => 1,
@@ -167,10 +167,10 @@ final class LiveSessionPreviousReleaseCompatibilityTest extends PublicTestCase
         ]);
 
         // Act
-        $this->liveSession->delete();
+        $this->liveSession()->delete();
 
         // Assert
-        $this->assertDatabaseMissing('overpulled_enemies', ['live_session_id' => $this->liveSession->id]);
+        $this->assertDatabaseMissing('overpulled_enemies', ['live_session_id' => $this->liveSession()->id]);
     }
 
     #[Test]
@@ -179,7 +179,7 @@ final class LiveSessionPreviousReleaseCompatibilityTest extends PublicTestCase
         // Arrange
         $this->assertTrue(class_exists('App\\Models\\LiveSession'), 'The previous release\'s LiveSession class must still exist.');
         $previousClass   = 'App\\Models\\LiveSession';
-        $previousSession = $previousClass::query()->findOrFail($this->liveSession->id);
+        $previousSession = $previousClass::query()->findOrFail($this->liveSession()->id);
         $payload         = serialize(new StopEvent($previousSession, User::query()->findOrFail(1)));
 
         // Act
@@ -189,8 +189,15 @@ final class LiveSessionPreviousReleaseCompatibilityTest extends PublicTestCase
         // Assert
         $channelNames = array_map(static fn($channel) => $channel->name, $event->broadcastOn());
         $this->assertContains(
-            sprintf('presence-%s-live-session.%s', config('app.type'), $this->liveSession->getRouteKey()),
+            sprintf('presence-%s-live-session.%s', config('app.type'), $this->liveSession()->getRouteKey()),
             $channelNames,
         );
+    }
+
+    private function liveSession(): LiveSession
+    {
+        $this->assertNotNull($this->liveSession);
+
+        return $this->liveSession;
     }
 }

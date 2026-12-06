@@ -47,8 +47,8 @@ $enemyForcesDetails = $collectionDungeonRoutes
     ->filter(static fn(DungeonRoute $dungeonRoute): bool => $dungeonRoute->mappingVersion?->enemy_forces_required > 0)
     ->mapWithKeys(static fn(DungeonRoute $dungeonRoute): array => [
         $dungeonRoute->public_key => [
-            'text'      => sprintf('%d / %d', $dungeonRoute->enemy_forces, $dungeonRoute->mappingVersion->enemy_forces_required),
-            'isWarning' => $dungeonRoute->enemy_forces < $dungeonRoute->mappingVersion->enemy_forces_required,
+            'text'      => sprintf('%d / %d', $dungeonRoute->enemy_forces, $dungeonRoute->getMappingVersionOrFail()->enemy_forces_required),
+            'isWarning' => $dungeonRoute->enemy_forces < $dungeonRoute->getMappingVersionOrFail()->enemy_forces_required,
         ],
     ])
     ->all();

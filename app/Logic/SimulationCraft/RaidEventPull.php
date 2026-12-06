@@ -301,7 +301,7 @@ class RaidEventPull implements RaidEventOutputInterface, RaidEventPullInterface
 
         $this->assertStretchOnOneFloor($stretch);
 
-        $floor = $stretch[0]->getFloor();
+        $floor = $stretch[0]->getFloor() ?? throw new InvalidArgumentException('Stretch has no floor');
 
         /** @var MountableArea|null $startMountableArea The mountable area that we started in - can be null if not started inside a mountable area */
         $startMountableArea = null;
