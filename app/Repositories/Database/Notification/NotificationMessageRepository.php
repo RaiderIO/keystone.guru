@@ -54,9 +54,9 @@ class NotificationMessageRepository extends DatabaseRepository implements Notifi
         return $dedupeKeyBySubjectId;
     }
 
-    public function existsByDedupeKey(string $dedupeKey): bool
+    public function findByDedupeKey(string $dedupeKey): ?NotificationMessage
     {
-        return NotificationMessage::query()->where('dedupe_key', $dedupeKey)->exists();
+        return NotificationMessage::query()->where('dedupe_key', $dedupeKey)->first();
     }
 
     /**

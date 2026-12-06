@@ -12,7 +12,7 @@ interface MappingVersionNotificationServiceInterface
 {
     /**
      * Notifies, for the newest mapping version of every visible dungeon and game version that was not
-     * announced before, the authors of routes on an older one that were edited within the last
+     * announced more than {@see MappingVersionNotificationService::RESUME_DAYS} days ago, the authors of routes on an older one that were edited within the last
      * {@see MappingVersionNotificationService::RECENTLY_EDITED_MONTHS} months.
      *
      * @return array<int, int> The ids of the mapping versions whose route owners were notified.

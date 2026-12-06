@@ -3,11 +3,13 @@
 namespace App\Service\Notification\Renderer;
 
 use App\Models\Dungeon;
+use App\Models\Mapping\MappingVersion;
 use App\Models\Notification\Enums\NotificationType;
 use App\Models\Notification\NotificationMessage;
 use App\Models\User;
 use App\Repositories\Interfaces\DungeonRepositoryInterface;
 use App\Repositories\Interfaces\DungeonRoute\DungeonRouteRepositoryInterface;
+use App\Repositories\Interfaces\Mapping\MappingVersionRepositoryInterface;
 use App\Service\Notification\Dtos\NotificationContent;
 
 /**
@@ -19,8 +21,9 @@ class MappingVersionUpgradableNotificationRenderer implements ReaderAwareNotific
     private const array SUPPORTED_TYPES = [NotificationType::MappingVersionUpgradable];
 
     public function __construct(
-        private readonly DungeonRepositoryInterface      $dungeonRepository,
-        private readonly DungeonRouteRepositoryInterface $dungeonRouteRepository,
+        private readonly DungeonRepositoryInterface        $dungeonRepository,
+        private readonly DungeonRouteRepositoryInterface   $dungeonRouteRepository,
+        private readonly MappingVersionRepositoryInterface $mappingVersionRepository,
     ) {
     }
 
@@ -46,11 +49,20 @@ class MappingVersionUpgradableNotificationRenderer implements ReaderAwareNotific
         $type   = $notificationMessage->type;
         $params = $notificationMessage->params ?? [];
 
+        $dungeonId     = (int)($params['dungeon_id'] ?? 0);
+        $gameVersionId = (int)($params['game_version_id'] ?? 0);
+
+        // Counted against the current mapping version, so an older notice never calls a route that a
+        // later version made outdated again up to date
+        $currentVersion = $this->mappingVersionRepository->getNewestPerGameVersion($dungeonId)
+            ->first(static fn(MappingVersion $mappingVersion): bool => $mappingVersion->game_version_id === $gameVersionId)
+            ?->version;
+
         $upgradableRouteCount = $this->dungeonRouteRepository->countForAuthorOnOlderMappingVersion(
             $reader->id,
-            (int)($params['dungeon_id'] ?? 0),
-            (int)($params['game_version_id'] ?? 0),
-            (int)($params['version'] ?? 0),
+            $dungeonId,
+            $gameVersionId,
+            max((int)($params['version'] ?? 0), (int)$currentVersion),
         );
 
         return new NotificationContent(

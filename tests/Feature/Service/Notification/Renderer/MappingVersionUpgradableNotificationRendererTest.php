@@ -60,6 +60,31 @@ final class MappingVersionUpgradableNotificationRendererTest extends PublicTestC
     }
 
     #[Test]
+    public function renderForReader_givenNewerMappingVersionSinceTheNotice_countsAgainstTheCurrentVersion(): void
+    {
+        $reader = null;
+
+        try {
+            // Arrange
+            $dungeon          = $this->createDungeon(['name' => 'The Test Vault']);
+            $announcedVersion = $this->createNextMappingVersion($this->getMappingVersion($dungeon));
+            $reader           = User::factory()->create();
+            $this->createRoute($reader, $announcedVersion);
+            $notificationMessage = $this->makeMessage($announcedVersion);
+            $this->createNextMappingVersion($announcedVersion);
+            $renderer = app(MappingVersionUpgradableNotificationRenderer::class);
+
+            // Act
+            $body = $renderer->renderForReader($notificationMessage, self::LOCALE, $reader)->body;
+
+            // Assert
+            self::assertSame('1 of your The Test Vault routes can be upgraded to the latest mapping.', $body);
+        } finally {
+            $this->cleanUp($reader);
+        }
+    }
+
+    #[Test]
     public function renderForReader_givenNoOutdatedRoutesLeft_saysTheyAreUpToDate(): void
     {
         $reader = null;

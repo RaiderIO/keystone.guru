@@ -33,7 +33,7 @@ interface NotificationMessageRepositoryInterface extends BaseRepositoryInterface
      */
     public function firstOrCreateByDedupeKey(string $dedupeKey, array $attributes): NotificationMessage;
 
-    public function existsByDedupeKey(string $dedupeKey): bool;
+    public function findByDedupeKey(string $dedupeKey): ?NotificationMessage;
 
     /**
      * Records when a message reached all of its recipients. A message that already has a delivery

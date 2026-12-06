@@ -17,6 +17,13 @@ class MappingVersionNotificationService implements MappingVersionNotificationSer
     public const int RECENTLY_EDITED_MONTHS = 6;
 
     /**
+     * For how long after its message was created a mapping version is delivered again, so a run that
+     * stopped halfway is completed by the next deploy. Deliveries are only pruned after 90 days, so
+     * within this window a re-delivery skips everyone who already has it.
+     */
+    public const int RESUME_DAYS = 7;
+
+    /**
      * How many route owners one delivery call takes: each call binds its user ids as placeholders,
      * and MySQL rejects a prepared statement with more than 65,535 of them.
      */
@@ -37,13 +44,14 @@ class MappingVersionNotificationService implements MappingVersionNotificationSer
     public function notifyUpgradableRouteOwners(Carbon $now): array
     {
         $updatedSince = $now->copy()->subMonths(self::RECENTLY_EDITED_MONTHS);
+        $resumeSince  = $now->copy()->subDays(self::RESUME_DAYS);
 
         $notifiedMappingVersionIds = [];
         $firstFailure              = null;
 
         foreach ($this->mappingVersionRepository->getNewestOfVisibleDungeons() as $mappingVersion) {
             try {
-                if ($this->notifyUpgradable($mappingVersion, $updatedSince)) {
+                if ($this->notifyUpgradable($mappingVersion, $updatedSince, $resumeSince)) {
                     $notifiedMappingVersionIds[] = $mappingVersion->id;
                 }
             } catch (Throwable $throwable) {
@@ -59,7 +67,7 @@ class MappingVersionNotificationService implements MappingVersionNotificationSer
         return $notifiedMappingVersionIds;
     }
 
-    private function notifyUpgradable(MappingVersion $mappingVersion, Carbon $updatedSince): bool
+    private function notifyUpgradable(MappingVersion $mappingVersion, Carbon $updatedSince, Carbon $resumeSince): bool
     {
         $dedupeKey = sprintf(
             'mapping_version_upgradable:%d:%d:%d',
@@ -69,7 +77,8 @@ class MappingVersionNotificationService implements MappingVersionNotificationSer
         );
 
         // The message outlives its pruned deliveries, so it is what remembers this version was announced
-        if ($this->notificationMessageRepository->existsByDedupeKey($dedupeKey)) {
+        $existingMessage = $this->notificationMessageRepository->findByDedupeKey($dedupeKey);
+        if ($existingMessage !== null && $existingMessage->created_at->lessThan($resumeSince)) {
             return false;
         }
 

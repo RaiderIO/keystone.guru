@@ -110,7 +110,7 @@ final class NotifyUpgradableRouteOwnersTest extends PublicTestCase
     }
 
     #[Test]
-    public function handle_givenVersionAnnouncedBeforeAndItsDeliveriesPruned_notifiesNobodyAgain(): void
+    public function handle_givenVersionAnnouncedOverAWeekAgoAndItsDeliveriesPruned_notifiesNobodyAgain(): void
     {
         try {
             // Arrange
@@ -121,6 +121,7 @@ final class NotifyUpgradableRouteOwnersTest extends PublicTestCase
             $this->notify();
             $firstMessage = $this->getNewMessages([$dungeon])->first();
             UserNotification::query()->where('notification_message_id', $firstMessage->id)->delete();
+            Carbon::setTestNow(Carbon::now()->addDays(MappingVersionNotificationService::RESUME_DAYS)->addMinute());
 
             // Act
             $this->notify();
@@ -128,6 +129,43 @@ final class NotifyUpgradableRouteOwnersTest extends PublicTestCase
             // Assert
             self::assertCount(1, $this->getNewMessages([$dungeon]));
             self::assertSame([], $this->getRecipientIds($firstMessage), 'A later deploy must not deliver the same version again');
+        } finally {
+            $this->cleanUp();
+        }
+    }
+
+    #[Test]
+    public function handle_givenEarlierRunStoppedHalfway_nextRunDeliversTheRestOnce(): void
+    {
+        try {
+            // Arrange
+            $dungeon  = $this->createDungeon(['active' => true]);
+            $ownerIds = [];
+            for ($i = 0; $i < 3; $i++) {
+                $owner      = $this->createUser();
+                $ownerIds[] = $owner->id;
+                $this->createRoute($dungeon, $owner);
+            }
+            sort($ownerIds);
+            $this->createNextMappingVersion($dungeon);
+            $this->app->bind(
+                MappingVersionNotificationServiceInterface::class,
+                static fn($app) => $app->make(MappingVersionNotificationService::class, ['authorChunkSize' => 2]),
+            );
+            $this->recordNotifyUsersChunkSizes($ownerIds, $ownerIds[2]);
+            $this->notify(expectFailure: true);
+            $recipientsAfterFailure = $this->getRecipientIds($this->getNewMessages([$dungeon])->first());
+            $this->app->forgetInstance(NotificationServiceInterface::class);
+            Carbon::setTestNow(Carbon::now()->addDays(MappingVersionNotificationService::RESUME_DAYS)->subMinute());
+
+            // Act
+            $this->notify();
+
+            // Assert
+            $messages = $this->getNewMessages([$dungeon]);
+            self::assertSame([$ownerIds[0], $ownerIds[1]], $recipientsAfterFailure);
+            self::assertCount(1, $messages);
+            self::assertSame($ownerIds, $this->getRecipientIds($messages->first()));
         } finally {
             $this->cleanUp();
         }
