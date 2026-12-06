@@ -13,6 +13,7 @@ use App\Models\MDTImport;
 use App\Models\PublishedState;
 use App\Models\User;
 use App\Repositories\Interfaces\DungeonStartRepositoryInterface;
+use App\Service\DungeonRoute\Exceptions\DraftMissesRequiredEnemiesException;
 use App\Service\DungeonRoute\Exceptions\PendingUpgradeDraftException;
 use App\Service\DungeonRoute\Exceptions\StaleUpgradeDraftException;
 use App\Service\DungeonRoute\Exceptions\UpgradeDraftException;
@@ -300,11 +301,7 @@ readonly class DungeonRouteUpgradeDraftService implements DungeonRouteUpgradeDra
                     && !$lockedDraft->hasKilledAllRequiredEnemies()
                 ) {
                     if ($enforcePublishInvariant) {
-                        throw new UpgradeDraftException(
-                            $lockedDraft->getEffectiveDraftSource() === DungeonRouteDraftSource::MdtImport
-                                ? __('policy.apply_mdt_import_draft_not_all_required_enemies_killed')
-                                : __('policy.apply_upgrade_draft_not_all_required_enemies_killed'),
-                        );
+                        throw new DraftMissesRequiredEnemiesException();
                     }
 
                     $this->log->applyPublishInvariantBypassed($lockedDraft->id, $original->id);

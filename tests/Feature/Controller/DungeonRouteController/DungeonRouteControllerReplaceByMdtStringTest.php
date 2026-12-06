@@ -24,8 +24,8 @@ use Tests\Fixtures\MDTPasteFixtures;
 #[Group('Controller')]
 #[Group('DungeonRoute')]
 #[Group('UsesLua')]
-#[Group('DungeonRouteControllerImportMdtString')]
-final class DungeonRouteControllerImportMdtStringTest extends MDTImportStringServiceTestBase
+#[Group('DungeonRouteControllerReplaceByMdtString')]
+final class DungeonRouteControllerReplaceByMdtStringTest extends MDTImportStringServiceTestBase
 {
     /**
      * Every model created by a test, torn down in order.
@@ -35,7 +35,7 @@ final class DungeonRouteControllerImportMdtStringTest extends MDTImportStringSer
     private array $cleanup = [];
 
     #[Test]
-    public function importMdtString_givenGuest_returnsUnauthorized(): void
+    public function replaceByMdtString_givenGuest_returnsUnauthorized(): void
     {
         try {
             // Arrange
@@ -53,7 +53,7 @@ final class DungeonRouteControllerImportMdtStringTest extends MDTImportStringSer
     }
 
     #[Test]
-    public function importMdtString_givenNonOwner_returnsForbidden(): void
+    public function replaceByMdtString_givenNonOwner_returnsForbidden(): void
     {
         try {
             // Arrange
@@ -72,7 +72,7 @@ final class DungeonRouteControllerImportMdtStringTest extends MDTImportStringSer
     }
 
     #[Test]
-    public function importMdtString_givenOwner_returnsRedirectToDraftEditPage(): void
+    public function replaceByMdtString_givenOwner_returnsRedirectToDraftEditPage(): void
     {
         try {
             // Arrange
@@ -102,7 +102,7 @@ final class DungeonRouteControllerImportMdtStringTest extends MDTImportStringSer
     }
 
     #[Test]
-    public function importMdtString_givenOwner_importsAsActingUser(): void
+    public function replaceByMdtString_givenOwner_importsAsActingUser(): void
     {
         try {
             // Arrange
@@ -134,7 +134,7 @@ final class DungeonRouteControllerImportMdtStringTest extends MDTImportStringSer
     }
 
     #[Test]
-    public function importMdtString_givenTeamCollaborator_returnsRedirectToDraftEditPage(): void
+    public function replaceByMdtString_givenTeamCollaborator_returnsRedirectToDraftEditPage(): void
     {
         try {
             // Arrange
@@ -161,7 +161,7 @@ final class DungeonRouteControllerImportMdtStringTest extends MDTImportStringSer
     }
 
     #[Test]
-    public function importMdtString_givenPlainTeamMember_returnsForbidden(): void
+    public function replaceByMdtString_givenPlainTeamMember_returnsForbidden(): void
     {
         try {
             // Arrange
@@ -183,7 +183,7 @@ final class DungeonRouteControllerImportMdtStringTest extends MDTImportStringSer
     }
 
     #[Test]
-    public function importMdtString_givenMissingString_returnsValidationError(): void
+    public function replaceByMdtString_givenMissingString_returnsValidationError(): void
     {
         try {
             // Arrange
@@ -202,7 +202,7 @@ final class DungeonRouteControllerImportMdtStringTest extends MDTImportStringSer
     }
 
     #[Test]
-    public function importMdtString_givenStringForOtherDungeon_returnsBadRequest(): void
+    public function replaceByMdtString_givenStringForOtherDungeon_returnsBadRequest(): void
     {
         try {
             // Arrange
@@ -230,8 +230,8 @@ final class DungeonRouteControllerImportMdtStringTest extends MDTImportStringSer
     }
 
     #[Test]
-    #[DataProvider('importMdtString_givenMangledMdt2String_returnsMessageForThatDefect_Provider')]
-    public function importMdtString_givenMangledMdt2String_returnsMessageForThatDefect(string $importString, string $expectedMessageKey): void
+    #[DataProvider('replaceByMdtString_givenMangledMdt2String_returnsMessageForThatDefect_Provider')]
+    public function replaceByMdtString_givenMangledMdt2String_returnsMessageForThatDefect(string $importString, string $expectedMessageKey): void
     {
         try {
             // Arrange
@@ -253,7 +253,7 @@ final class DungeonRouteControllerImportMdtStringTest extends MDTImportStringSer
     /**
      * @return array<string, array{string, string}>
      */
-    public static function importMdtString_givenMangledMdt2String_returnsMessageForThatDefect_Provider(): array
+    public static function replaceByMdtString_givenMangledMdt2String_returnsMessageForThatDefect_Provider(): array
     {
         return [
             'truncated'                => [MDTPasteFixtures::truncatedMdt2String(1000), 'exceptions.mdt.mdt_string_truncated'],
@@ -263,7 +263,7 @@ final class DungeonRouteControllerImportMdtStringTest extends MDTImportStringSer
     }
 
     #[Test]
-    public function importMdtString_givenPendingDraftWithoutConfirmation_returnsConflict(): void
+    public function replaceByMdtString_givenPendingDraftWithoutConfirmation_returnsConflict(): void
     {
         try {
             // Arrange
@@ -284,7 +284,7 @@ final class DungeonRouteControllerImportMdtStringTest extends MDTImportStringSer
     }
 
     #[Test]
-    public function importMdtString_givenPendingDraftWithConfirmation_replacesDraft(): void
+    public function replaceByMdtString_givenPendingDraftWithConfirmation_replacesDraft(): void
     {
         try {
             // Arrange
@@ -309,7 +309,7 @@ final class DungeonRouteControllerImportMdtStringTest extends MDTImportStringSer
     }
 
     #[Test]
-    public function importMdtString_givenConfirmationForReplacedDraft_returnsConflictAndKeepsCurrentDraft(): void
+    public function replaceByMdtString_givenConfirmationForReplacedDraft_returnsConflictAndKeepsCurrentDraft(): void
     {
         try {
             // Arrange
@@ -340,7 +340,7 @@ final class DungeonRouteControllerImportMdtStringTest extends MDTImportStringSer
     }
 
     #[Test]
-    public function importMdtString_givenNonIntegerDraftId_returnsUnprocessable(): void
+    public function replaceByMdtString_givenNonIntegerDraftId_returnsUnprocessable(): void
     {
         try {
             // Arrange
@@ -362,7 +362,7 @@ final class DungeonRouteControllerImportMdtStringTest extends MDTImportStringSer
     }
 
     #[Test]
-    public function importMdtString_givenAuthorAtRouteLimit_returnsForbiddenWithLimitMessage(): void
+    public function replaceByMdtString_givenAuthorAtRouteLimit_returnsForbiddenWithLimitMessage(): void
     {
         try {
             // Arrange
@@ -385,7 +385,7 @@ final class DungeonRouteControllerImportMdtStringTest extends MDTImportStringSer
     }
 
     #[Test]
-    public function importMdtString_givenAuthorAtRouteLimitReplacingPendingDraft_replacesDraft(): void
+    public function replaceByMdtString_givenAuthorAtRouteLimitReplacingPendingDraft_replacesDraft(): void
     {
         try {
             // Arrange
@@ -413,7 +413,7 @@ final class DungeonRouteControllerImportMdtStringTest extends MDTImportStringSer
     }
 
     #[Test]
-    public function importMdtString_givenAuthorAtRouteLimitWithDraftIdOfOtherRoute_returnsForbiddenWithLimitMessage(): void
+    public function replaceByMdtString_givenAuthorAtRouteLimitWithDraftIdOfOtherRoute_returnsForbiddenWithLimitMessage(): void
     {
         try {
             // Arrange
@@ -459,7 +459,7 @@ final class DungeonRouteControllerImportMdtStringTest extends MDTImportStringSer
 
             // Assert
             $response->assertOk();
-            $response->assertJson(['status' => __('controller.dungeonroute.flash.mdt_import_applied')]);
+            $response->assertJson(['status' => __('controller.dungeonroute.flash.draft_applied')]);
         } finally {
             $this->tearDownCleanup();
         }
@@ -483,7 +483,7 @@ final class DungeonRouteControllerImportMdtStringTest extends MDTImportStringSer
 
             // Assert
             $response->assertOk();
-            $response->assertJson(['status' => __('controller.dungeonroute.flash.mdt_import_discarded')]);
+            $response->assertJson(['status' => __('controller.dungeonroute.flash.draft_discarded')]);
         } finally {
             $this->tearDownCleanup();
         }
@@ -545,7 +545,7 @@ final class DungeonRouteControllerImportMdtStringTest extends MDTImportStringSer
 
     private function importUrl(DungeonRoute $original): string
     {
-        return route('dungeonroute.upgrade.mdtimport', [
+        return route('dungeonroute.upgrade.replacebymdtstring', [
             'dungeon'      => $original->dungeon,
             'dungeonroute' => $original,
             'title'        => $original->getTitleSlug(),
@@ -567,7 +567,7 @@ final class DungeonRouteControllerImportMdtStringTest extends MDTImportStringSer
             'name'         => sprintf('Import test %s', uniqid()),
             'public_key'   => Team::generateRandomPublicKey(),
             'invite_code'  => Team::generateRandomPublicKey(12, 'invite_code'),
-            'description'  => 'Created by DungeonRouteControllerImportMdtStringTest',
+            'description'  => 'Created by DungeonRouteControllerReplaceByMdtStringTest',
             'icon_file_id' => -1,
             'default_role' => TeamUser::ROLE_MEMBER,
         ]);

@@ -23,7 +23,7 @@ $hasPendingDraft = $pendingDraftId !== null;
     'submitSelector' => '#mdt_import_overwrite_submit',
     'pendingDraftId' => $pendingDraftId,
     'detailsUrl' => route('mdt.details'),
-    'importUrl' => route('dungeonroute.upgrade.mdtimport', [
+    'importUrl' => route('dungeonroute.upgrade.replacebymdtstring', [
         'dungeon' => $dungeonroute->dungeon,
         'dungeonroute' => $dungeonroute,
         'title' => $dungeonroute->getTitleSlug(),

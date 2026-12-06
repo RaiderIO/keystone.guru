@@ -26,7 +26,7 @@ function renderDiffButtonColumn(data) {
 
 test('template_givenUpgradeDraft_padsDiffButtonAwayFromNotice', () => {
     // Arrange / Act
-    const $diffButtonColumn = renderDiffButtonColumn({});
+    const $diffButtonColumn = renderDiffButtonColumn({has_upgrade_diff: true});
 
     // Assert
     expect($diffButtonColumn.hasClass('col-auto')).toBe(true);
@@ -39,9 +39,20 @@ test('template_givenUpgradeOfUrl_stillPadsDiffButtonAwayFromNoticeLink', () => {
     // Arrange / Act
     const $diffButtonColumn = renderDiffButtonColumn({
         upgrade_of_url: 'https://example.com/route/edit',
+        has_upgrade_diff: true,
     });
 
     // Assert
     expect($diffButtonColumn.prev().find('a').attr('href')).toBe('https://example.com/route/edit');
     expect($diffButtonColumn.hasClass('ps-2')).toBe(true);
+});
+
+test('template_givenNoUpgradeDiff_offersApplyAndDiscardWithoutDiffButton', () => {
+    // Arrange / Act
+    const $diffButtonColumn = renderDiffButtonColumn({has_upgrade_diff: false});
+
+    // Assert
+    expect($diffButtonColumn).toHaveLength(0);
+    expect($('.upgrade_draft_apply')).toHaveLength(1);
+    expect($('.upgrade_draft_discard')).toHaveLength(1);
 });

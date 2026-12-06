@@ -5,8 +5,8 @@ namespace App\Http\Controllers\DungeonRoute;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\DungeonRoute\DungeonRouteBaseUrlFormRequest;
 use App\Http\Requests\DungeonRoute\DungeonRouteEmbedUrlFormRequest;
-use App\Http\Requests\DungeonRoute\DungeonRouteImportMdtStringFormRequest;
 use App\Http\Requests\DungeonRoute\DungeonRoutePreviewUrlFormRequest;
+use App\Http\Requests\DungeonRoute\DungeonRouteReplaceByMdtStringFormRequest;
 use App\Http\Requests\DungeonRoute\DungeonRouteSubmitFormRequest;
 use App\Http\Requests\DungeonRoute\DungeonRouteSubmitTemporaryFormRequest;
 use App\Http\Requests\DungeonRoute\MigrateToSeasonalTypeFormRequest;
@@ -17,7 +17,6 @@ use App\Logic\MDT\Exception\MDTStringPasteDefectException;
 use App\Logic\MDT\IO\MDTStringFormat;
 use App\Models\Dungeon;
 use App\Models\DungeonRoute\DungeonRoute;
-use App\Models\DungeonRoute\DungeonRouteDraftSource;
 use App\Models\Floor\Floor;
 use App\Models\GameServerRegion;
 use App\Models\User;
@@ -696,8 +695,6 @@ class DungeonRouteController extends Controller
     ): RedirectResponse|JsonResponse {
         Gate::authorize('applyUpgrade', $dungeonroute);
 
-        $draftSource = $dungeonroute->getEffectiveDraftSource();
-
         try {
             $original = $dungeonRouteUpgradeDraftService->apply($dungeonroute, user: $request->user());
         } catch (UpgradeDraftException $upgradeDraftException) {
@@ -728,9 +725,7 @@ class DungeonRouteController extends Controller
                 'dungeonroute' => $original,
                 'title'        => $original->getTitleSlug(),
             ]),
-            $draftSource === DungeonRouteDraftSource::MdtImport
-                ? __('controller.dungeonroute.flash.mdt_import_applied')
-                : __('controller.dungeonroute.flash.upgrade_applied'),
+            __('controller.dungeonroute.flash.draft_applied'),
         );
     }
 
@@ -751,9 +746,7 @@ class DungeonRouteController extends Controller
     ): RedirectResponse|JsonResponse {
         Gate::authorize('discardUpgrade', $dungeonroute);
 
-        $original    = $dungeonroute->upgradeOfDungeonRoute;
-        $draftSource = $dungeonroute->getEffectiveDraftSource();
-
+        $original = $dungeonroute->upgradeOfDungeonRoute;
         $dungeonRouteUpgradeDraftService->discard($dungeonroute);
 
         // The original can be gone if it was deleted while the draft was open - deleting an original
@@ -769,9 +762,7 @@ class DungeonRouteController extends Controller
         return $this->redirectAfterUpgradeDraftAction(
             $request,
             $redirectUrl,
-            $draftSource === DungeonRouteDraftSource::MdtImport
-                ? __('controller.dungeonroute.flash.mdt_import_discarded')
-                : __('controller.dungeonroute.flash.upgrade_discarded'),
+            __('controller.dungeonroute.flash.draft_discarded'),
         );
     }
 
@@ -782,12 +773,12 @@ class DungeonRouteController extends Controller
      * @throws AuthorizationException
      * @throws Throwable
      */
-    public function importMdtString(
-        DungeonRouteImportMdtStringFormRequest   $request,
-        DungeonRouteUpgradeDraftServiceInterface $dungeonRouteUpgradeDraftService,
-        Dungeon                                  $dungeon,
-        DungeonRoute                             $dungeonroute,
-        ?string                                  $title,
+    public function replaceByMdtString(
+        DungeonRouteReplaceByMdtStringFormRequest $request,
+        DungeonRouteUpgradeDraftServiceInterface  $dungeonRouteUpgradeDraftService,
+        Dungeon                                   $dungeon,
+        DungeonRoute                              $dungeonroute,
+        ?string                                   $title,
     ): JsonResponse {
         Gate::authorize('edit', $dungeonroute);
 

@@ -730,7 +730,7 @@ class DungeonRouteUpgradeDraftServiceTest extends DungeonRouteSaveServiceTestCas
             } catch (UpgradeDraftException $upgradeDraftException) {
                 // Assert
                 $this->assertSame(
-                    __('policy.apply_upgrade_draft_not_all_required_enemies_killed'),
+                    __('policy.apply_draft_not_all_required_enemies_killed'),
                     $upgradeDraftException->getMessage(),
                 );
             }

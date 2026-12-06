@@ -363,9 +363,9 @@ Route::middleware(['viewcachebuster', 'language', 'debugbarmessagelogger', 'read
                 Route::post('upgrade/apply', [DungeonRouteController::class, 'applyUpgrade'])->name('dungeonroute.upgrade.apply');
                 Route::post('upgrade/discard', [DungeonRouteController::class, 'discardUpgrade'])->name('dungeonroute.upgrade.discard');
                 // Import an MDT string as a draft of this route - takes the ORIGINAL as its route model
-                Route::post('upgrade/mdtimport', [DungeonRouteController::class, 'importMdtString'])
+                Route::post('upgrade/replacebymdtstring', [DungeonRouteController::class, 'replaceByMdtString'])
                     ->middleware('throttle:mdt-details')
-                    ->name('dungeonroute.upgrade.mdtimport');
+                    ->name('dungeonroute.upgrade.replacebymdtstring');
             });
         });
     });
