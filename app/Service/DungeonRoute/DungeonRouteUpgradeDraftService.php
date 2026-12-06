@@ -183,7 +183,7 @@ readonly class DungeonRouteUpgradeDraftService implements DungeonRouteUpgradeDra
 
             // Resolved against the original's game version rather than the acting user's, since Apply moves the
             // original onto the draft's mapping version
-            $gameVersion = $original->mappingVersion->gameVersion;
+            $gameVersion = $original->getMappingVersionOrFail()->gameVersion;
 
             // Only parses - nothing is persisted until the string is known to fit this route
             $details = $this->mdtImportStringService->setEncodedString($mdtString)->getDetails(collect(), collect(), $region, $gameVersion);
@@ -209,7 +209,7 @@ readonly class DungeonRouteUpgradeDraftService implements DungeonRouteUpgradeDra
                 $draft->refresh();
 
                 // The string is on the newest mapping version MDT ships, but keystone.guru is ahead of MDT
-                $currentMappingVersion = $draft->dungeon->getCurrentMappingVersion($draft->mappingVersion->gameVersion, null);
+                $currentMappingVersion = $draft->dungeon->getCurrentMappingVersion($draft->getMappingVersionOrFail()->gameVersion, null);
                 if ($currentMappingVersion !== null && $currentMappingVersion->id !== $draft->mapping_version_id) {
                     $this->log->createDraftFromMdtStringUpgradingMappingVersion($draft->id, $currentMappingVersion->id);
                     $this->dungeonRouteService->upgradeMappingVersion($draft);
@@ -436,7 +436,7 @@ readonly class DungeonRouteUpgradeDraftService implements DungeonRouteUpgradeDra
             return;
         }
 
-        if ($stringMappingVersion->game_version_id !== $original->mappingVersion->game_version_id) {
+        if ($stringMappingVersion->game_version_id !== $original->getMappingVersionOrFail()->game_version_id) {
             throw new UpgradeDraftException(__('services.dungeonroute.upgrade_draft.mdt_import_other_game_version'));
         }
 
@@ -508,7 +508,7 @@ readonly class DungeonRouteUpgradeDraftService implements DungeonRouteUpgradeDra
 
         return $this->dungeonStartRepository->findMatchingDungeonStartIdInMappingVersion(
             $original->dungeon_start_id,
-            $draft->mapping_version_id,
+            $draft->getMappingVersionOrFail()->id,
         );
     }
 

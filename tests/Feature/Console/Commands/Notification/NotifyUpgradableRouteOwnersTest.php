@@ -76,10 +76,10 @@ final class NotifyUpgradableRouteOwnersTest extends PublicTestCase
             self::assertCount(1, $messages, 'A dungeon without a newer mapping version notifies nobody');
             self::assertSame(
                 sprintf('mapping_version_upgradable:%d:%d:%d', $dungeon->id, $newMappingVersion->game_version_id, $newMappingVersion->version),
-                $messages->first()->dedupe_key,
+                $messages->firstOrFail()->dedupe_key,
             );
-            self::assertSame([$owner->id], $this->getRecipientIds($messages->first()));
-            self::assertSame(route('profile.routes'), $messages->first()->url);
+            self::assertSame([$owner->id], $this->getRecipientIds($messages->firstOrFail()));
+            self::assertSame(route('profile.routes'), $messages->firstOrFail()->url);
         } finally {
             $this->cleanUp();
         }
@@ -103,7 +103,7 @@ final class NotifyUpgradableRouteOwnersTest extends PublicTestCase
             // Assert
             $messages = $this->getNewMessages([$dungeon]);
             self::assertCount(1, $messages);
-            self::assertSame([$activeOwner->id], $this->getRecipientIds($messages->first()));
+            self::assertSame([$activeOwner->id], $this->getRecipientIds($messages->firstOrFail()));
         } finally {
             $this->cleanUp();
         }
@@ -119,7 +119,7 @@ final class NotifyUpgradableRouteOwnersTest extends PublicTestCase
             $this->createRoute($dungeon, $owner);
             $this->createNextMappingVersion($dungeon);
             $this->notify();
-            $firstMessage = $this->getNewMessages([$dungeon])->first();
+            $firstMessage = $this->getNewMessages([$dungeon])->firstOrFail();
             UserNotification::query()->where('notification_message_id', $firstMessage->id)->delete();
             Carbon::setTestNow(Carbon::now()->addDays(MappingVersionNotificationService::RESUME_DAYS)->addMinute());
 
@@ -154,7 +154,7 @@ final class NotifyUpgradableRouteOwnersTest extends PublicTestCase
             );
             $this->recordNotifyUsersChunkSizes($ownerIds, $ownerIds[2]);
             $this->notify(expectFailure: true);
-            $recipientsAfterFailure = $this->getRecipientIds($this->getNewMessages([$dungeon])->first());
+            $recipientsAfterFailure = $this->getRecipientIds($this->getNewMessages([$dungeon])->firstOrFail());
             $this->app->forgetInstance(NotificationServiceInterface::class);
             Carbon::setTestNow(Carbon::now()->addDays(MappingVersionNotificationService::RESUME_DAYS)->subMinute());
 
@@ -165,7 +165,7 @@ final class NotifyUpgradableRouteOwnersTest extends PublicTestCase
             $messages = $this->getNewMessages([$dungeon]);
             self::assertSame([$ownerIds[0], $ownerIds[1]], $recipientsAfterFailure);
             self::assertCount(1, $messages);
-            self::assertSame($ownerIds, $this->getRecipientIds($messages->first()));
+            self::assertSame($ownerIds, $this->getRecipientIds($messages->firstOrFail()));
         } finally {
             $this->cleanUp();
         }
@@ -189,7 +189,7 @@ final class NotifyUpgradableRouteOwnersTest extends PublicTestCase
             // Assert
             $messages = $this->getNewMessages([$dungeon]);
             self::assertCount(2, $messages);
-            self::assertSame([$owner->id], $this->getRecipientIds($messages->last()));
+            self::assertSame([$owner->id], $this->getRecipientIds(self::itemAt($messages, 1)));
         } finally {
             $this->cleanUp();
         }
@@ -212,7 +212,7 @@ final class NotifyUpgradableRouteOwnersTest extends PublicTestCase
             // Assert
             $messages = $this->getNewMessages([$dungeon]);
             self::assertCount(1, $messages);
-            self::assertSame($newestMappingVersion->version, $messages->first()->params['version']);
+            self::assertSame($newestMappingVersion->version, $messages->firstOrFail()->params['version'] ?? null);
         } finally {
             $this->cleanUp();
         }
@@ -241,7 +241,7 @@ final class NotifyUpgradableRouteOwnersTest extends PublicTestCase
             // Assert
             $messages = $this->getNewMessages([$inactiveDungeon, $inactiveExpansionDungeon, $visibleDungeon]);
             self::assertCount(1, $messages);
-            self::assertSame([$visibleOwner->id], $this->getRecipientIds($messages->first()));
+            self::assertSame([$visibleOwner->id], $this->getRecipientIds($messages->firstOrFail()));
         } finally {
             $this->cleanUp();
         }
@@ -275,7 +275,7 @@ final class NotifyUpgradableRouteOwnersTest extends PublicTestCase
             $messages = $this->getNewMessages([$dungeon]);
             self::assertSame([2, 2, 1], $chunkSizes->all());
             self::assertCount(1, $messages, 'Every chunk must deliver to the same message');
-            self::assertSame($ownerIds, $this->getRecipientIds($messages->first()));
+            self::assertSame($ownerIds, $this->getRecipientIds($messages->firstOrFail()));
         } finally {
             $this->cleanUp();
         }
@@ -304,7 +304,7 @@ final class NotifyUpgradableRouteOwnersTest extends PublicTestCase
 
             // Assert
             self::assertCount(1, $messagesAfterFailure, 'The dungeon after the failing one must still be notified');
-            self::assertSame([$otherOwner->id], $this->getRecipientIds($messagesAfterFailure->first()));
+            self::assertSame([$otherOwner->id], $this->getRecipientIds($messagesAfterFailure->firstOrFail()));
             self::assertCount(1, $this->getNewMessages([$failingDungeon]), 'The next run must notify the dungeon that failed');
             self::assertCount(1, $this->getNewMessages([$otherDungeon]));
         } finally {

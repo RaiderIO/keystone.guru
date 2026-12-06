@@ -84,10 +84,10 @@ final class DungeonRoutePolicyTeamDraftTest extends PublicTestCase
             // Arrange
             [$original, $draft] = $this->createTeamRouteWithDraft();
             $collaborator       = $this->createUser();
-            $this->addMember($original->team, $collaborator, TeamUser::ROLE_COLLABORATOR);
+            $this->addMember(self::freshModel($original->team), $collaborator, TeamUser::ROLE_COLLABORATOR);
 
             // Act
-            $mayEdit = new DungeonRoutePolicy()->edit($collaborator, $draft->fresh());
+            $mayEdit = new DungeonRoutePolicy()->edit($collaborator, self::freshModel($draft));
 
             // Assert
             $this->assertTrue($mayEdit);
@@ -103,10 +103,10 @@ final class DungeonRoutePolicyTeamDraftTest extends PublicTestCase
             // Arrange
             [$original, $draft] = $this->createTeamRouteWithDraft();
             $member             = $this->createUser();
-            $this->addMember($original->team, $member, TeamUser::ROLE_MEMBER);
+            $this->addMember(self::freshModel($original->team), $member, TeamUser::ROLE_MEMBER);
 
             // Act
-            $mayEdit = new DungeonRoutePolicy()->edit($member, $draft->fresh());
+            $mayEdit = new DungeonRoutePolicy()->edit($member, self::freshModel($draft));
 
             // Assert
             $this->assertFalse($mayEdit);
@@ -122,10 +122,10 @@ final class DungeonRoutePolicyTeamDraftTest extends PublicTestCase
             // Arrange
             [$original, $draft] = $this->createTeamRouteWithDraft(PublishedState::UNPUBLISHED);
             $collaborator       = $this->createUser();
-            $this->addMember($original->team, $collaborator, TeamUser::ROLE_COLLABORATOR);
+            $this->addMember(self::freshModel($original->team), $collaborator, TeamUser::ROLE_COLLABORATOR);
 
             // Act
-            $mayEdit = new DungeonRoutePolicy()->edit($collaborator, $draft->fresh());
+            $mayEdit = new DungeonRoutePolicy()->edit($collaborator, self::freshModel($draft));
 
             // Assert
             $this->assertFalse($mayEdit, 'A draft is never editable by someone who may not edit its original');
