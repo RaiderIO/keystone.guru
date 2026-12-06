@@ -5,12 +5,14 @@
             <a href="{{ upgrade_of_url }}">{{ t 'upgrade_draft_of_label' }}</a>
         {{/if}}
     </div>
+    {{#if has_upgrade_diff}}
     <div class="col-auto ps-2">
         <a class="btn btn-sm btn-info cursor-pointer" data-bs-toggle="modal"
            data-bs-target="#mapping_version_upgrade_diff_modal">
             <i class="fa fa-list"></i> {{ t 'mapping_version_upgrade_diff_label' }}
         </a>
     </div>
+    {{/if}}
     <div class="col-auto ms-3">
         <a class="btn btn-sm btn-success cursor-pointer upgrade_draft_apply">
             <i class="fa fa-check"></i> {{ t 'mapping_version_upgrade_apply_label' }}

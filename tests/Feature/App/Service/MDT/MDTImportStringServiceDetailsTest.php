@@ -74,4 +74,33 @@ class MDTImportStringServiceDetailsTest extends MDTImportStringServiceTestBase
             $dungeonRoute?->delete();
         }
     }
+
+    #[Test]
+    #[Group('MDTImportStringServiceDetails')]
+    public function getDetails_givenValidString_returnsMappingVersionTheImportUses(): void
+    {
+        $dungeonRoute = null;
+        $imported     = null;
+
+        try {
+            // Arrange
+            $dungeonRoute  = $this->getMDTCompatibleNonFacadeDungeonRoute();
+            $encodedString = $this->exportDungeonRouteToString($dungeonRoute);
+            $imported      = app()->make(MDTImportStringServiceInterface::class)
+                ->setEncodedString($encodedString)
+                ->getDungeonRoute(collect(), collect(), sandbox: true, save: false);
+
+            // Act
+            $details = app()->make(MDTImportStringServiceInterface::class)
+                ->setEncodedString($encodedString)
+                ->getDetails(collect(), collect());
+
+            // Assert
+            $this->assertNotNull($imported->mapping_version_id);
+            $this->assertSame($imported->mapping_version_id, $details->getMappingVersion()?->id);
+        } finally {
+            $imported?->delete();
+            $dungeonRoute?->delete();
+        }
+    }
 }

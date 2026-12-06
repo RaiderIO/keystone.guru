@@ -70,7 +70,9 @@ class DungeonMap extends Signalable {
                 let template = Handlebars.templates['map_controls_snackbar_mapping_version_upgrade_draft'];
 
                 let data = $.extend({}, getHandlebarsDefaultVariables(), {
-                    'upgrade_of_url': mapContext.getUpgradeOfDungeonRouteEditUrl()
+                    'upgrade_of_url': mapContext.getUpgradeOfDungeonRouteEditUrl(),
+                    // The server renders the diff modal only for drafts that a mapping version upgrade produced
+                    'has_upgrade_diff': $('#mapping_version_upgrade_diff_modal').length > 0
                 });
 
                 state.addSnackbar(template(data));

@@ -6,9 +6,15 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\DungeonRoute\DungeonRouteBaseUrlFormRequest;
 use App\Http\Requests\DungeonRoute\DungeonRouteEmbedUrlFormRequest;
 use App\Http\Requests\DungeonRoute\DungeonRoutePreviewUrlFormRequest;
+use App\Http\Requests\DungeonRoute\DungeonRouteReplaceByMdtStringFormRequest;
 use App\Http\Requests\DungeonRoute\DungeonRouteSubmitFormRequest;
 use App\Http\Requests\DungeonRoute\DungeonRouteSubmitTemporaryFormRequest;
 use App\Http\Requests\DungeonRoute\MigrateToSeasonalTypeFormRequest;
+use App\Logic\MDT\Exception\ImportWarning;
+use App\Logic\MDT\Exception\InvalidMDTStringException;
+use App\Logic\MDT\Exception\MDTStringParseException;
+use App\Logic\MDT\Exception\MDTStringPasteDefectException;
+use App\Logic\MDT\IO\MDTStringFormat;
 use App\Models\Dungeon;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\Floor\Floor;
@@ -18,6 +24,7 @@ use App\Models\UserReport;
 use App\Repositories\Interfaces\DungeonRoute\DungeonRouteRepositoryInterface;
 use App\Service\DungeonRoute\DungeonRouteSaveServiceInterface;
 use App\Service\DungeonRoute\DungeonRouteUpgradeDraftServiceInterface;
+use App\Service\DungeonRoute\Exceptions\PendingUpgradeDraftException;
 use App\Service\DungeonRoute\Exceptions\UpgradeDraftException;
 use App\Service\DungeonRoute\ThumbnailServiceInterface;
 use App\Service\Expansion\ExpansionServiceInterface;
@@ -39,9 +46,11 @@ use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Log;
 use Illuminate\View\View;
 use Psr\SimpleCache\InvalidArgumentException;
 use Session;
+use Teapot\StatusCode;
 use Throwable;
 
 class DungeonRouteController extends Controller
@@ -716,7 +725,7 @@ class DungeonRouteController extends Controller
                 'dungeonroute' => $original,
                 'title'        => $original->getTitleSlug(),
             ]),
-            __('controller.dungeonroute.flash.upgrade_applied'),
+            __('controller.dungeonroute.flash.draft_applied'),
         );
     }
 
@@ -738,7 +747,6 @@ class DungeonRouteController extends Controller
         Gate::authorize('discardUpgrade', $dungeonroute);
 
         $original = $dungeonroute->upgradeOfDungeonRoute;
-
         $dungeonRouteUpgradeDraftService->discard($dungeonroute);
 
         // The original can be gone if it was deleted while the draft was open - deleting an original
@@ -754,8 +762,87 @@ class DungeonRouteController extends Controller
         return $this->redirectAfterUpgradeDraftAction(
             $request,
             $redirectUrl,
-            __('controller.dungeonroute.flash.upgrade_discarded'),
+            __('controller.dungeonroute.flash.draft_discarded'),
         );
+    }
+
+    /**
+     * Imports an MDT string as a draft of the route, so that applying the draft replaces the route's contents
+     * while it keeps its link, audience and metadata. Ajax only: answers with the draft's edit page.
+     *
+     * @throws AuthorizationException
+     * @throws Throwable
+     */
+    public function replaceByMdtString(
+        DungeonRouteReplaceByMdtStringFormRequest $request,
+        DungeonRouteUpgradeDraftServiceInterface  $dungeonRouteUpgradeDraftService,
+        Dungeon                                   $dungeon,
+        DungeonRoute                              $dungeonroute,
+        ?string                                   $title,
+    ): JsonResponse {
+        Gate::authorize('edit', $dungeonroute);
+
+        // The draft is a route of the original's author until it is applied, so it counts against their limit -
+        // unless it replaces the original's pending draft, which leaves the author's route count unchanged
+        $author                 = $dungeonroute->author;
+        $discardExistingDraftId = $request->getDiscardExistingDraftId();
+        $replacesExistingDraft  = $discardExistingDraftId !== null && DungeonRoute::query()
+            ->whereKey($discardExistingDraftId)
+            ->where('upgrade_of_dungeon_route_id', $dungeonroute->id)
+            ->exists();
+        if ($author === null || (!$replacesExistingDraft && Gate::forUser($author)->denies('create', DungeonRoute::class))) {
+            abort(StatusCode::FORBIDDEN, sprintf(
+                __('view_dungeonroute.limitreached.limit_reached_description'),
+                config('keystoneguru.registered_user_dungeonroute_limit'),
+            ));
+        }
+
+        $importString = $request->validated('import_string');
+        /** @var \Illuminate\Support\Collection<int, ImportWarning> $warnings */
+        $warnings = collect();
+
+        try {
+            $draft = $dungeonRouteUpgradeDraftService->createDraftFromMdtString(
+                $dungeonroute,
+                $importString,
+                $warnings,
+                $discardExistingDraftId,
+                $request->user(),
+                GameServerRegion::getUserOrDefaultRegion($request->user()),
+            );
+        } catch (PendingUpgradeDraftException $pendingUpgradeDraftException) {
+            abort(StatusCode::CONFLICT, $pendingUpgradeDraftException->getMessage());
+        } catch (UpgradeDraftException $upgradeDraftException) {
+            abort(StatusCode::BAD_REQUEST, $upgradeDraftException->getMessage());
+        } catch (MDTStringPasteDefectException $mdtStringPasteDefectException) {
+            abort(StatusCode::BAD_REQUEST, $mdtStringPasteDefectException->getMessage());
+        } catch (MDTStringParseException) {
+            abort(StatusCode::BAD_REQUEST, __('controller.mdtimport.error.mdt_string_parsing_failed'));
+        } catch (InvalidMDTStringException) {
+            abort(StatusCode::BAD_REQUEST, __('controller.mdtimport.error.mdt_string_format_not_recognized'));
+        } catch (Exception $exception) {
+            // We're not interested if the string was 100% not an MDT string - it will never work then
+            if (MDTStringFormat::isValid($importString)) {
+                report($exception);
+            }
+
+            Log::error($exception->getMessage());
+
+            abort(StatusCode::BAD_REQUEST, sprintf(__('controller.mdtimport.error.invalid_mdt_string_exception'), $exception->getMessage()));
+        }
+
+        session()->flash('status', __('controller.dungeonroute.flash.mdt_import_draft_created'));
+        if ($warnings->isNotEmpty()) {
+            session()->flash('mdt_import_warnings', $warnings->map(static fn(ImportWarning $warning): string => $warning->getMessage())->values()->all());
+        }
+
+        return response()->json([
+            'redirect_url' => route('dungeonroute.edit', [
+                'dungeon'      => $draft->dungeon,
+                'dungeonroute' => $draft,
+                'title'        => $draft->getTitleSlug(),
+            ]),
+        ]);
     }
 
     /**

@@ -504,7 +504,7 @@ class DungeonRouteControllerUpgradeDraftTest extends PublicTestCase
                     'dungeonroute' => $original,
                     'title'        => $original->getTitleSlug(),
                 ]),
-                'status' => __('controller.dungeonroute.flash.upgrade_applied'),
+                'status' => __('controller.dungeonroute.flash.draft_applied'),
             ]);
             $this->assertNull(DungeonRoute::find($draft->id), 'Apply deletes the draft');
         } finally {
