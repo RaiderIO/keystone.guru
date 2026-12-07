@@ -53,23 +53,43 @@ final class TestImpactMapExtension implements Extension
 
             $functionRanges = [];
             foreach (array_merge(array_values($node->classes()), array_values($node->traits())) as $classOrTrait) {
-                foreach ($classOrTrait['methods'] as $method) {
-                    $functionRanges[] = [$method['startLine'], $method['endLine']];
+                foreach ($classOrTrait->methods as $method) {
+                    $functionRanges[] = [$method->startLine, $method->endLine];
                 }
             }
 
             foreach ($node->functions() as $function) {
-                $functionRanges[] = [$function['startLine'], $function['endLine']];
+                $functionRanges[] = [$function->startLine, $function->endLine];
             }
 
             $fileCoverages[] = new FileCoverage(
                 $node->pathAsString(),
                 (string)file_get_contents($node->pathAsString()),
-                $node->lineCoverageData(),
+                self::lineCoverageByTestId($node),
                 $functionRanges,
             );
         }
 
         return $fileCoverages;
+    }
+
+    /**
+     * The report keys each line's tests by an index into the file's test data; resolve them to test ids.
+     *
+     * @return array<int, list<string>|null>
+     */
+    private static function lineCoverageByTestId(File $node): array
+    {
+        $testData = $node->testData();
+
+        $lineCoverage = [];
+        foreach ($node->lineCoverageData() as $line => $hitsByTestIndex) {
+            $lineCoverage[$line] = $hitsByTestIndex === null ? null : array_map(
+                static fn(int $testIndex): string => $testData[$testIndex]['name'],
+                array_keys($hitsByTestIndex),
+            );
+        }
+
+        return $lineCoverage;
     }
 }

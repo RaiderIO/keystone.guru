@@ -4,7 +4,7 @@
          bootstrap="bootstrap/autoload.php"
          colors="true"
          processIsolation="false"
-         xsi:noNamespaceSchemaLocation="https://schema.phpunit.de/10.5/phpunit.xsd"
+         xsi:noNamespaceSchemaLocation="https://schema.phpunit.de/13.5/phpunit.xsd"
          cacheDirectory=".phpunit.cache"
          backupStaticProperties="false">
     <testsuites>
