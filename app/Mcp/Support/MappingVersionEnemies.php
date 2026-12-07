@@ -6,7 +6,6 @@ use App\Logic\Structs\LatLng;
 use App\Models\Enemy;
 use App\Models\Mapping\MappingVersion;
 use App\Models\Npc\Npc;
-use App\Models\Npc\NpcClassification;
 use App\Models\Npc\NpcEnemyForces;
 use App\Repositories\Interfaces\Npc\NpcEnemyForcesRepositoryInterface;
 use App\Service\Coordinates\CoordinatesServiceInterface;
@@ -68,10 +67,7 @@ class MappingVersionEnemies
 
     public function isBoss(Enemy $enemy): bool
     {
-        return $enemy->npc !== null && in_array($enemy->npc->classification_id, [
-            NpcClassification::ALL[NpcClassification::NPC_CLASSIFICATION_BOSS],
-            NpcClassification::ALL[NpcClassification::NPC_CLASSIFICATION_FINAL_BOSS],
-        ], true);
+        return $enemy->npc?->isBoss() ?? false;
     }
 
     /**

@@ -77,7 +77,7 @@ class NpcEncounterMechanicService implements NpcEncounterMechanicServiceInterfac
 
     /**
      * @param  Collection<int, Npc> $npcs
-     * @return array<int, float>
+     * @return array<int, int>
      */
     private function getBaseHealthByNpcId(int $dungeonId, int $encounterId, Collection $npcs): array
     {
@@ -90,9 +90,9 @@ class NpcEncounterMechanicService implements NpcEncounterMechanicServiceInterfac
 
         $result = [];
         foreach ($npcs as $npc) {
-            $npcHealth = $npc->getHealthByGameVersion($gameVersion);
-            if ($npcHealth !== null) {
-                $result[$npc->id] = $npcHealth->health * ($npcHealth->percentage ?? 100) / 100;
+            $baseHealth = $npc->getBaseHealth($gameVersion);
+            if ($baseHealth !== null) {
+                $result[$npc->id] = $baseHealth;
             }
         }
 
