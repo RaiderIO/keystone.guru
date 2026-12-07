@@ -8,7 +8,7 @@ return [
     'animated-polylines'      => 'Animierte Polylinien',
     'advanced-simulation'     => 'Erweiterte Simulation',
     'ad-free-team-members'    => 'Werbefrei für Teammitglieder',
-    'npc-compendium-mcp'      => '',
-    'custom-urls'             => '',
+    'npc-compendium-mcp'      => 'NPC-Kompendium-Daten in KI-Assistenten (MCP)',
+    'custom-urls'             => 'Eigene URLs',
 
 ];

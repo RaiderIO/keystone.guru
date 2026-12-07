@@ -3,7 +3,7 @@
 return [
     'about' => [
         'title'  => 'Über',
-        'header' => 'Über Keystone.guru',
+        'header' => 'Über',
     ],
     'affixes' => [
         'title'                             => 'Affixe',
@@ -32,10 +32,10 @@ return [
     ],
     'health' => [
         'title'  => 'Gesundheitsberechnung',
-        'header' => 'Gesundheit',
+        'header' => 'Gesundheitsberechnung',
     ],
     'mapping' => [
-        'title'                         => 'Zuweisung',
+        'title'                         => 'Zuweisungsfortschritt',
         'header'                        => 'Zuweisungsfortschritt',
         'enemy_forces_mapping_progress' => 'Fortschritt der Zuweisung feindlicher Kräfte',
         'dungeon'                       => 'Dungeon',

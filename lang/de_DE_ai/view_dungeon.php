@@ -22,8 +22,8 @@ return [
     'explore' => [
         'gameversion' => [
             'list' => [
-                'title'             => 'Erkunden',
-                'header'            => 'Dungeon erkunden',
+                'title'             => 'Dungeons erkunden',
+                'header'            => 'Dungeons erkunden',
                 'description'       => 'Das Erkunden eines Dungeons ermöglicht es dir, das Layout des Dungeons und die vorhandenen Feinde zu sehen. Ideal, um den Dungeon einfach anzusehen, ohne eine Route zu erstellen.',
                 'heatmap_available' => 'Heatmap für Dungeon verfügbar',
             ],
@@ -42,7 +42,7 @@ return [
         'gameversion' => [
             'list' => [
                 'title'             => 'Heatmaps',
-                'header'            => 'Dungeon-Heatmaps',
+                'header'            => 'Heatmaps',
                 'raider_io'         => 'Raider.IO',
                 'description'       => 'Angetrieben von :raiderIO liefern dir Heatmaps wertvolle Informationen darüber, welche Gegner Spieler töten, wo Spieler sterben und wo sie bestimmte Zauber wirken. Filter für Schlüsselstufe, Gegenstandsstufe, Gruppenzusammensetzung und viele mehr ermöglichen es dir, dich auf die für deine Bedürfnisse relevanten Daten zu konzentrieren.',
                 'heatmap_available' => 'Heatmap für Dungeon verfügbar',

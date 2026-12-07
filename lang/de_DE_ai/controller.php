@@ -108,9 +108,9 @@ return [
             'route_updated'             => 'Route aktualisiert',
             'route_created'             => 'Route erstellt',
             'upgrade_draft_created'     => 'Ein Upgrade-Entwurf wurde erstellt. Repariere ihn hier – die ursprüngliche Route zeigt weiterhin ihren alten Inhalt, bis du deine Änderungen anwendest.',
-            'draft_applied'             => '',
-            'draft_discarded'           => '',
-            'mdt_import_draft_created'  => '',
+            'draft_applied'             => 'Der Entwurf wurde auf deine Route angewendet.',
+            'draft_discarded'           => 'Der Entwurf wurde verworfen. Deine Route bleibt unverändert.',
+            'mdt_import_draft_created'  => 'Dein MDT-String wurde als Entwurf deiner Route importiert. Prüfe ihn hier – die Route zeigt weiterhin ihren aktuellen Inhalt, bis du den Entwurf anwendest.',
         ],
         'continue_in_newer_season' => [
             'limit_reached'   => 'Du hast die maximale Anzahl an Routen erreicht, die du erstellen kannst.',
@@ -134,7 +134,7 @@ return [
     ],
     'translation' => [
         'flash' => [
-            'suggestion_saved' => '',
+            'suggestion_saved' => 'Danke! Dein Vorschlag wurde gespeichert und wird geprüft.',
         ],
     ],
     'expansion' => [
@@ -153,7 +153,7 @@ return [
     'killzone' => [
         'error' => [
             'facade_location_not_convertible' => 'Der Pull kann hier nicht platziert werden - diese Position gehört zu keiner Etage dieses Dungeons',
-            'location_outside_map'            => '',
+            'location_outside_map'            => 'Der Pull kann hier nicht platziert werden - diese Position liegt außerhalb der Karte',
             'unable_to_delete_pull'           => 'Pull kann nicht gelöscht werden',
         ],
     ],
@@ -169,7 +169,7 @@ return [
     ],
     'overpulledenemy' => [
         'error' => [
-            'live_session_busy' => '',
+            'live_session_busy' => 'Die Live-Sitzung wird gerade aktualisiert. Bitte versuche es erneut.',
         ],
     ],
     'register' => [
@@ -230,7 +230,7 @@ return [
             'profile_updated'                  => 'Profil aktualisiert',
             'unexpected_error_when_saving'     => 'Ein unerwarteter Fehler ist aufgetreten, als versucht wurde, dein Profil zu speichern',
             'privacy_settings_updated'         => 'Datenschutzeinstellungen aktualisiert',
-            'notification_preferences_updated' => '',
+            'notification_preferences_updated' => 'Benachrichtigungseinstellungen aktualisiert',
             'creator_profile_updated'          => 'Creator-Profil aktualisiert',
             'password_changed'                 => 'Passwort geändert',
             'new_password_equals_old_password' => 'Neues Passwort entspricht dem alten Passwort',
@@ -305,8 +305,8 @@ return [
 
     'api' => [
         'live_session_combat_log' => [
-            'stored'          => '',
-            'duplicate_batch' => '',
+            'stored'          => 'Combat-Log-Zeilen erfolgreich gespeichert.',
+            'duplicate_batch' => 'Doppelte Batch-Sequenznummer, übersprungen.',
         ],
     ],
 

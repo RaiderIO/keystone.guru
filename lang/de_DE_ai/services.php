@@ -58,14 +58,14 @@ return [
     ],
     'dungeonroute' => [
         'upgrade_draft' => [
-            'mdt_import_route_is_draft'     => '',
-            'mdt_import_route_is_sandbox'   => '',
-            'mdt_import_pending_draft'      => '',
-            'mdt_import_draft_changed'      => '',
-            'mdt_import_other_dungeon'      => '',
-            'mdt_import_string_has_errors'  => '',
-            'mdt_import_other_game_version' => '',
-            'mdt_import_outdated_mapping'   => '',
+            'mdt_import_route_is_draft'     => 'Ein MDT-String kann nicht in einen Entwurf importiert werden. Importiere ihn stattdessen in die Route, zu der dieser Entwurf gehört.',
+            'mdt_import_route_is_sandbox'   => 'Ein MDT-String kann nicht in eine temporäre Route importiert werden. Speichere die Route zuerst oder importiere den String als neue Route.',
+            'mdt_import_pending_draft'      => 'Diese Route hat bereits einen Entwurf. Verwirf ihn, um den MDT-String zu importieren, oder wende den Entwurf zuerst an bzw. verwirf ihn.',
+            'mdt_import_draft_changed'      => 'Der Entwurf dieser Route wurde ersetzt, nachdem du ihn verwerfen wolltest, daher wurde nichts geändert. Lade die Seite neu, um den aktuellen Entwurf zu prüfen, bevor du erneut importierst.',
+            'mdt_import_other_dungeon'      => 'Dieser MDT-String ist für :stringDungeon, diese Route aber für :routeDungeon. Importiere stattdessen einen String für :routeDungeon.',
+            'mdt_import_string_has_errors'  => 'Dieser MDT-String kann nicht importiert werden: :errors Es wurde nichts geändert.',
+            'mdt_import_other_game_version' => 'Dieser MDT-String konnte nicht der Spielversion dieser Route zugeordnet werden, daher wurde nichts geändert.',
+            'mdt_import_outdated_mapping'   => 'Dieser MDT-String wurde mit einer veralteten Version von Mythic Dungeon Tools erstellt. Importiere ihn in ein aktuelles Mythic Dungeon Tools, korrigiere die Route dort und exportiere sie erneut.',
         ],
     ],
     'combatlogservice' => [

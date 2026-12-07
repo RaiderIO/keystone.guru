@@ -11,7 +11,7 @@ return [
     'publish_route_is_upgrade_draft'              => 'Ein Upgrade-Entwurf kann nicht allein geteilt werden. Wende ihn auf die Route an, die er aktualisiert, um deine Änderungen zu veröffentlichen.',
     'apply_upgrade_route_not_upgrade_draft'       => 'Diese Route ist kein Upgrade-Entwurf, es gibt also nichts anzuwenden.',
     'apply_upgrade_original_route_deleted'        => 'Die Route, die dieser Entwurf aktualisiert, existiert nicht mehr.',
-    'apply_draft_not_all_required_enemies_killed' => '',
+    'apply_draft_not_all_required_enemies_killed' => 'Dieser Entwurf kann nicht angewendet werden: Deine Route ist veröffentlicht, und der Entwurf tötet nicht alle Gegner, die dieser Dungeon erfordert. Töte die fehlenden Gegner im Entwurf, bevor du ihn anwendest, oder verwirf den Entwurf.',
     'discard_upgrade_route_not_upgrade_draft'     => 'Diese Route ist kein Upgrade-Entwurf, es gibt also nichts zu verwerfen.',
     'add_kill_zone_limit_reached'                 => 'Es können nicht mehr als :limit Pulls zu einer einzigen Route hinzugefügt werden.',
     'add_brushline_limit_reached'                 => 'Es können nicht mehr als :limit freigezeichnete Linien zu einer einzigen Route hinzugefügt werden.',
