@@ -9,9 +9,11 @@ use App\Logic\CombatLog\CombatEvents\AdvancedCombatLogEvent;
 use App\Logic\CombatLog\CombatEvents\GenericData\GenericDataInterface;
 use App\Logic\CombatLog\Guid\Guid;
 use App\Models\Dungeon;
+use App\Models\DungeonKey;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\Enemies\OverpulledEnemy;
 use App\Models\Enemy;
+use App\Models\Floor\Floor;
 use App\Models\KillZone\KillZone;
 use App\Models\KillZone\KillZoneEnemy;
 use App\Models\LiveSession\LiveSession;
@@ -21,6 +23,7 @@ use App\Models\LiveSession\LiveSessionEnemyState;
 use App\Models\LiveSession\LiveSessionEnemyStateType;
 use App\Models\LiveSession\LiveSessionOverpulledEnemy;
 use App\Models\LiveSession\LiveSessionPlayerPosition;
+use App\Models\Mapping\MappingVersion;
 use App\Models\Spell\Spell;
 use App\Models\User;
 use App\Repositories\Database\LiveSession\LiveSessionCombatLogBatchRepository;
@@ -32,6 +35,7 @@ use App\Service\LiveSession\LiveSessionBufferProcessingService;
 use App\Service\LiveSession\LiveSessionBufferProcessingServiceInterface;
 use App\Service\LiveSession\LiveSessionStateServiceInterface;
 use App\Service\LiveSession\Logging\LiveSessionBufferProcessingServiceLoggingInterface;
+use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Database\QueryException;
 use Illuminate\Queue\Jobs\FakeJob;
 use Illuminate\Queue\Worker;
@@ -39,6 +43,7 @@ use Illuminate\Queue\WorkerOptions;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
@@ -82,6 +87,14 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
 
     /** Power Word: Shield, which is not selectable and so not retained */
     private const int UNRETAINED_SPELL_ID = 17;
+
+    /** The Dragon Isles zone map, which Floor::UI_MAP_ID_MAPPING aliases to Ruby Life Pools' Ruby Overlook */
+    private const int RUBY_LIFE_POOLS_ALIASED_UI_MAP_ID = 1978;
+
+    private const int RUBY_LIFE_POOLS_RUBY_OVERLOOK_UI_MAP_ID = 2095;
+
+    /** Aliased by Floor::UI_MAP_ID_MAPPING to the main floor, though the Headteacher's Enclave is a floor of its own */
+    private const int ALGETH_AR_ACADEMY_HEADTEACHERS_ENCLAVE_UI_MAP_ID = 2099;
 
     // -------------------------------------------------------------------------
     // Job dispatch
@@ -1825,6 +1838,83 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
         }
     }
 
+    #[Test]
+    public function processPlayerPositions_givenAnAliasedUiMapId_storesThePositionOnTheAliasTargetFloor(): void
+    {
+        // Arrange
+        [$dungeonRoute, $liveSession, $mappingVersion] = $this->arrangeSessionInDungeon(DungeonKey::RUBY_LIFE_POOLS);
+        $this->assertSame(self::RUBY_LIFE_POOLS_RUBY_OVERLOOK_UI_MAP_ID, Floor::UI_MAP_ID_MAPPING[self::RUBY_LIFE_POOLS_ALIASED_UI_MAP_ID]);
+        $rubyOverlook = $this->findFloorByUiMapId($mappingVersion, self::RUBY_LIFE_POOLS_RUBY_OVERLOOK_UI_MAP_ID);
+        $this->assertNotSame($mappingVersion->dungeon->floors->firstWhere('default', 1)?->id, $rubyOverlook->id);
+
+        try {
+            // Act
+            $this->invokeProcessPlayerPositions($liveSession, $mappingVersion, [
+                'Player-1403-0A000001' => self::RUBY_LIFE_POOLS_ALIASED_UI_MAP_ID,
+            ]);
+
+            // Assert
+            $this->assertSame(
+                $rubyOverlook->id,
+                LiveSessionPlayerPosition::query()->where('live_session_id', $liveSession->id)->sole()->floor_id,
+            );
+        } finally {
+            $this->cleanupPlayerPositionSession($dungeonRoute, $liveSession);
+        }
+    }
+
+    #[Test]
+    public function processPlayerPositions_givenAnAliasedUiMapIdWithAFloorOfItsOwn_storesThePositionOnItsOwnFloor(): void
+    {
+        // Arrange
+        [$dungeonRoute, $liveSession, $mappingVersion] = $this->arrangeSessionInDungeon(DungeonKey::ALGETH_AR_ACADEMY_MIDNIGHT);
+        $this->assertArrayHasKey(self::ALGETH_AR_ACADEMY_HEADTEACHERS_ENCLAVE_UI_MAP_ID, Floor::UI_MAP_ID_MAPPING);
+        $headteachersEnclave = $this->findFloorByUiMapId($mappingVersion, self::ALGETH_AR_ACADEMY_HEADTEACHERS_ENCLAVE_UI_MAP_ID);
+
+        try {
+            // Act
+            $this->invokeProcessPlayerPositions($liveSession, $mappingVersion, [
+                'Player-1403-0A000001' => self::ALGETH_AR_ACADEMY_HEADTEACHERS_ENCLAVE_UI_MAP_ID,
+            ]);
+
+            // Assert
+            $this->assertSame(
+                $headteachersEnclave->id,
+                LiveSessionPlayerPosition::query()->where('live_session_id', $liveSession->id)->sole()->floor_id,
+            );
+        } finally {
+            $this->cleanupPlayerPositionSession($dungeonRoute, $liveSession);
+        }
+    }
+
+    #[Test]
+    public function processPlayerPositions_givenPlayersOnTheSameAliasedUiMapId_queriesItsFloorOnce(): void
+    {
+        // Arrange
+        [$dungeonRoute, $liveSession, $mappingVersion] = $this->arrangeSessionInDungeon(DungeonKey::RUBY_LIFE_POOLS);
+        $uiMapIdQueryCount                             = 0;
+        DB::listen(static function (QueryExecuted $query) use (&$uiMapIdQueryCount): void {
+            if (str_contains($query->sql, 'ui_map_id')) {
+                $uiMapIdQueryCount++;
+            }
+        });
+
+        try {
+            // Act
+            $this->invokeProcessPlayerPositions($liveSession, $mappingVersion, [
+                'Player-1403-0A000001' => self::RUBY_LIFE_POOLS_ALIASED_UI_MAP_ID,
+                'Player-1403-0A000002' => self::RUBY_LIFE_POOLS_ALIASED_UI_MAP_ID,
+                'Player-1403-0A000003' => self::RUBY_LIFE_POOLS_ALIASED_UI_MAP_ID,
+            ]);
+
+            // Assert
+            $this->assertSame(3, LiveSessionPlayerPosition::query()->where('live_session_id', $liveSession->id)->count());
+            $this->assertSame(1, $uiMapIdQueryCount);
+        } finally {
+            $this->cleanupPlayerPositionSession($dungeonRoute, $liveSession);
+        }
+    }
+
     // -------------------------------------------------------------------------
     // Service: player position owner
     // -------------------------------------------------------------------------
@@ -2194,6 +2284,72 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
     private function invokeResolvePlayerPositionOwner(AdvancedCombatLogEvent $event): ?array
     {
         return new ReflectionMethod(LiveSessionBufferProcessingService::class, 'resolvePlayerPositionOwner')->invoke(null, $event);
+    }
+
+    /**
+     * @return array{DungeonRoute, LiveSession, MappingVersion}
+     */
+    private function arrangeSessionInDungeon(DungeonKey $dungeonKey): array
+    {
+        $dungeon        = Dungeon::where('key', $dungeonKey->value)->firstOrFail();
+        $mappingVersion = $dungeon->getCurrentMappingVersion(null, null);
+        $this->assertInstanceOf(MappingVersion::class, $mappingVersion);
+        $mappingVersion->load('dungeon.floors');
+
+        /** @var DungeonRoute $dungeonRoute */
+        $dungeonRoute = DungeonRoute::factory()->create([
+            'dungeon_id'         => $dungeon->id,
+            'mapping_version_id' => $mappingVersion->id,
+        ]);
+
+        /** @var LiveSession $liveSession */
+        $liveSession = LiveSession::factory()->create([
+            'dungeon_route_id' => $dungeonRoute->id,
+        ]);
+
+        return [$dungeonRoute, $liveSession, $mappingVersion];
+    }
+
+    private function cleanupPlayerPositionSession(DungeonRoute $dungeonRoute, LiveSession $liveSession): void
+    {
+        LiveSessionPlayerPosition::query()->where('live_session_id', $liveSession->id)->delete();
+        $liveSession->delete();
+        $dungeonRoute->delete();
+    }
+
+    private function findFloorByUiMapId(MappingVersion $mappingVersion, int $uiMapId): Floor
+    {
+        $floor = $mappingVersion->dungeon->floors->firstWhere('ui_map_id', $uiMapId);
+        $this->assertInstanceOf(Floor::class, $floor);
+
+        return $floor;
+    }
+
+    /**
+     * @param array<string, int> $uiMapIdByPlayerGuid
+     */
+    private function invokeProcessPlayerPositions(LiveSession $liveSession, MappingVersion $mappingVersion, array $uiMapIdByPlayerGuid): void
+    {
+        $lastKnownPlayerPositions = collect();
+        foreach ($uiMapIdByPlayerGuid as $playerGuid => $uiMapId) {
+            $advancedData = $this->createMock(AdvancedDataInterface::class);
+            $advancedData->method('getUiMapId')->willReturn($uiMapId);
+            $advancedData->method('getPositionX')->willReturn(100.0);
+            $advancedData->method('getPositionY')->willReturn(200.0);
+
+            $event = $this->createMock(AdvancedCombatLogEvent::class);
+            $event->method('getAdvancedData')->willReturn($advancedData);
+
+            $lastKnownPlayerPositions->put($playerGuid, ['event' => $event, 'characterName' => 'Healzor']);
+        }
+
+        new ReflectionMethod(LiveSessionBufferProcessingService::class, 'processPlayerPositions')->invoke(
+            app()->make(LiveSessionBufferProcessingService::class),
+            $liveSession,
+            $mappingVersion,
+            $lastKnownPlayerPositions,
+            collect(),
+        );
     }
 
     private function makeAdvancedEvent(

@@ -9,11 +9,13 @@ use App\Logic\CombatLog\Guid\Player;
 use App\Logic\Structs\IngameXY;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\Enemy;
+use App\Models\Floor\Floor;
 use App\Models\LiveSession\LiveSession;
 use App\Models\LiveSession\LiveSessionCombatLogBatch;
 use App\Models\LiveSession\LiveSessionCombatLogBuffer;
 use App\Models\Mapping\MappingVersion;
 use App\Repositories\Interfaces\EnemyRepositoryInterface;
+use App\Repositories\Interfaces\Floor\FloorRepositoryInterface;
 use App\Repositories\Interfaces\LiveSession\LiveSessionCombatLogBatchRepositoryInterface;
 use App\Repositories\Interfaces\LiveSession\LiveSessionCombatLogBufferRepositoryInterface;
 use App\Repositories\Interfaces\Npc\NpcRepositoryInterface;
@@ -56,6 +58,7 @@ class LiveSessionBufferProcessingService implements LiveSessionBufferProcessingS
         private readonly CombatLogServiceInterface                          $combatLogService,
         private readonly NpcRepositoryInterface                             $npcRepository,
         private readonly EnemyRepositoryInterface                           $enemyRepository,
+        private readonly FloorRepositoryInterface                           $floorRepository,
         private readonly LiveSessionCombatLogBatchRepositoryInterface       $liveSessionCombatLogBatchRepository,
         private readonly LiveSessionCombatLogBufferRepositoryInterface      $liveSessionCombatLogBufferRepository,
         private readonly CoordinatesServiceInterface                        $coordinatesService,
@@ -452,13 +455,26 @@ class LiveSessionBufferProcessingService implements LiveSessionBufferProcessingS
 
         $dungeonFloors = $mappingVersion->dungeon->floors->keyBy('ui_map_id');
         $defaultFloor  = $mappingVersion->dungeon->floors->firstWhere('default', 1);
+        /** @var array<int, Floor|null> $aliasedFloorsByUiMapId */
+        $aliasedFloorsByUiMapId = [];
 
         foreach ($lastKnownPlayerPositions as $guidStr => $data) {
             /** @var AdvancedCombatLogEvent $event */
             $event        = $data['event'];
             $advancedData = $event->getAdvancedData();
+            $uiMapId      = $advancedData->getUiMapId();
 
-            $floor = $dungeonFloors->get($advancedData->getUiMapId()) ?? $defaultFloor;
+            // The dungeon's own floor wins: Floor::UI_MAP_ID_MAPPING also aliases ui maps that have a floor of their
+            // own, such as Algeth'ar Academy's Headteacher's Enclave
+            $floor = $dungeonFloors->get($uiMapId);
+            if ($floor === null) {
+                if (!array_key_exists($uiMapId, $aliasedFloorsByUiMapId)) {
+                    $aliasedFloorsByUiMapId[$uiMapId] = $this->floorRepository->findByUiMapId($uiMapId, $mappingVersion->dungeon_id);
+                }
+
+                $floor = $aliasedFloorsByUiMapId[$uiMapId] ?? $defaultFloor;
+            }
+
             if ($floor === null) {
                 continue;
             }
