@@ -4,6 +4,7 @@ namespace App\Service\MapContext;
 
 use App\Logic\MapContext\Map\MapContextDungeonExplore;
 use App\Logic\MapContext\Map\MapContextDungeonRoute;
+use App\Logic\MapContext\Map\MapContextDungeonRouteCompare;
 use App\Logic\MapContext\Map\MapContextDungeonRouteSearch;
 use App\Logic\MapContext\Map\MapContextLiveSession;
 use App\Logic\MapContext\Map\MapContextMappingVersionEdit;
@@ -18,6 +19,7 @@ use App\Models\LiveSession\LiveSession;
 use App\Models\Mapping\MapFacadeStyle;
 use App\Models\Mapping\MappingVersion;
 use App\Service\KillZonePath\KillZonePathServiceInterface;
+use Illuminate\Support\Collection;
 
 interface MapContextServiceInterface
 {
@@ -64,6 +66,20 @@ interface MapContextServiceInterface
         MapFacadeStyle   $mapFacadeStyle,
         GameServerRegion $region,
     ): MapContextDungeonRouteSearch;
+
+    /**
+     * @param Collection<int, DungeonRoute> $dungeonRoutes               All on the given dungeon and mapping version, in
+     *                                                                   the order to draw them in
+     * @param bool                          $followKillZonePathWalkGraph see {@see KillZonePathServiceInterface::calculateForRoute()}
+     */
+    public function createMapContextDungeonRouteCompare(
+        Dungeon          $dungeon,
+        MappingVersion   $mappingVersion,
+        Collection       $dungeonRoutes,
+        MapFacadeStyle   $mapFacadeStyle,
+        GameServerRegion $region,
+        bool             $followKillZonePathWalkGraph,
+    ): MapContextDungeonRouteCompare;
 
     /**
      * @param GameVersion|null $navigationGameVersion     The game version being viewed, to make dungeon starts and

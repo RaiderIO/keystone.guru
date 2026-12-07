@@ -4,6 +4,7 @@ namespace App\Service\MapContext;
 
 use App\Logic\MapContext\Map\MapContextDungeonExplore;
 use App\Logic\MapContext\Map\MapContextDungeonRoute;
+use App\Logic\MapContext\Map\MapContextDungeonRouteCompare;
 use App\Logic\MapContext\Map\MapContextDungeonRouteSearch;
 use App\Logic\MapContext\Map\MapContextLiveSession;
 use App\Logic\MapContext\Map\MapContextMappingVersionEdit;
@@ -26,6 +27,7 @@ use App\Service\KillZonePath\KillZonePathServiceInterface;
 use App\Service\LiveSession\LiveSessionStateServiceInterface;
 use App\Service\Season\SeasonAffixGroupServiceInterface;
 use App\Service\Season\SeasonServiceInterface;
+use Illuminate\Support\Collection;
 
 readonly class MapContextService implements MapContextServiceInterface
 {
@@ -127,6 +129,31 @@ readonly class MapContextService implements MapContextServiceInterface
             $mappingVersion,
             $mapFacadeStyle,
             $region,
+        );
+    }
+
+    public function createMapContextDungeonRouteCompare(
+        Dungeon          $dungeon,
+        MappingVersion   $mappingVersion,
+        Collection       $dungeonRoutes,
+        MapFacadeStyle   $mapFacadeStyle,
+        GameServerRegion $region,
+        bool             $followKillZonePathWalkGraph,
+    ): MapContextDungeonRouteCompare {
+        return new MapContextDungeonRouteCompare(
+            $this->cacheService,
+            $this->coordinatesService,
+            $this->seasonService,
+            $this->seasonAffixGroupService,
+            $this->dungeonStartNavigationService,
+            $this->dungeonTransportNavigationService,
+            $this->killZonePathService,
+            $dungeon,
+            $mappingVersion,
+            $dungeonRoutes,
+            $mapFacadeStyle,
+            $region,
+            $followKillZonePathWalkGraph,
         );
     }
 

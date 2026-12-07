@@ -482,6 +482,9 @@ return [
         ],
     ],
     'maps' => [
+        'sessionwarning' => [
+            'close' => 'Close',
+        ],
         'controls' => [
             'draw' => [
                 'admin'           => 'Admin',
@@ -495,6 +498,10 @@ return [
                 'key_level'      => 'Key level',
                 'title'          => 'Title',
                 'username'       => 'Username',
+                'compare'        => [
+                    'link'       => 'Compare selected',
+                    'link_title' => 'Open the ticked routes together on a page of their own, to share',
+                ],
             ],
             'elements' => [
                 'dungeonrouteinfo' => [

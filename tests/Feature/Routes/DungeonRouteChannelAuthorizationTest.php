@@ -199,53 +199,6 @@ final class DungeonRouteChannelAuthorizationTest extends PublicTestCase
     }
 
     #[Test]
-    public function routeCompareChannel_givenOneRouteTheUserMayNotView_returnsFalse(): void
-    {
-        // Arrange
-        $owner     = User::factory()->create();
-        $outsider  = $this->createUserWithUserRole();
-        $published = $this->createRoute($owner, PublishedState::WORLD);
-        $draft     = $this->createRoute($owner, PublishedState::UNPUBLISHED);
-
-        try {
-            // Act
-            $result = $this->getChannelCallback($this->routeCompareChannel())($outsider, $published, $draft);
-
-            // Assert
-            $this->assertFalse($result);
-        } finally {
-            $draft->delete();
-            $published->delete();
-            $outsider->delete();
-            $owner->delete();
-        }
-    }
-
-    #[Test]
-    public function routeCompareChannel_givenTwoWorldPublishedRoutes_grantsAccess(): void
-    {
-        // Arrange
-        $owner    = User::factory()->create();
-        $outsider = $this->createUserWithUserRole();
-        $routeA   = $this->createRoute($owner, PublishedState::WORLD);
-        $routeB   = $this->createRoute($owner, PublishedState::WORLD);
-
-        try {
-            // Act
-            $result = $this->getChannelCallback($this->routeCompareChannel())($outsider, $routeA, $routeB);
-
-            // Assert - only that access is granted; this channel collapses the two presence payloads into a
-            // single boolean, which is not asserted on here
-            $this->assertNotFalse($result);
-        } finally {
-            $routeB->delete();
-            $routeA->delete();
-            $outsider->delete();
-            $owner->delete();
-        }
-    }
-
-    #[Test]
     public function routeEditChannel_givenAnAnonymousViewerOfSomeoneElsesRoute_hidesTheirName(): void
     {
         // Arrange
@@ -397,11 +350,6 @@ final class DungeonRouteChannelAuthorizationTest extends PublicTestCase
     private function liveSessionChannel(): string
     {
         return sprintf('%s-live-session.{liveSession}', config('app.type'));
-    }
-
-    private function routeCompareChannel(): string
-    {
-        return sprintf('%s-route-compare.{dungeonRouteA}-{dungeonRouteB}', config('app.type'));
     }
 
     private function mappingVersionEditChannel(): string

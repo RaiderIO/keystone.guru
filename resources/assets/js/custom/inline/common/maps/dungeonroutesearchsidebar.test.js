@@ -27,6 +27,7 @@ globalThis.SearchFilterTitle           = class {};
 globalThis.SearchFilterUser            = class {};
 globalThis.SearchFilterIncludedEnemies = class {};
 globalThis.SearchFilterExcludedEnemies = class {};
+globalThis.CommonMapsDungeonroutecompare = require('./dungeonroutecompare').CommonMapsDungeonroutecompare;
 
 const {CommonMapsDungeonroutesearchsidebar} = require('./dungeonroutesearchsidebar');
 
@@ -48,6 +49,15 @@ const MESSAGES = {
         dungeonroute_search_compare_other_mapping_version: 'Another map version',
     },
     'en.dungeons': {ara_kara: 'Ara-Kara'},
+};
+
+const ROUTE_COMPARE = {
+    maxRoutes:            5,
+    mappingVersionId:     7,
+    compareUrl:           'https://keystone.guru/compare/arakara/_routekeys_',
+    compareUrlRouteKeys:  '_routekeys_',
+    hiddenQueryParameter: 'hidden',
+    compareLinkSelector:  '#dungeonroute_search_compare_link',
 };
 
 const OPTIONS = {
@@ -85,14 +95,29 @@ function route(publicKey) {
 }
 
 /**
- * Records which routes the sidebar hands it and whether it draws them.
+ * Records which routes the sidebar hands it and whether it draws them. A route takes the lowest free slot, as in the
+ * real manager, so the slot order can differ from the order the routes were added in.
  */
 class FakeRouteOverlayManager {
     constructor(map, maxRoutes) {
         this.map       = map;
         this.maxRoutes = maxRoutes;
-        this.routes    = [];
+        this.slots     = [];
+        this.hidden    = [];
         this.enabled   = true;
+        this.listeners = [];
+    }
+
+    get routes() {
+        return this.slots.filter(dungeonRoute => dungeonRoute !== null);
+    }
+
+    register(name, listener, fn) {
+        this.listeners.push({name, listener, fn});
+    }
+
+    unregister(name, listener) {
+        this.listeners = this.listeners.filter(entry => entry.name !== name || entry.listener !== listener);
     }
 
     has(publicKey) {
@@ -100,15 +125,31 @@ class FakeRouteOverlayManager {
     }
 
     add(dungeonRoute) {
-        this.routes.push(dungeonRoute);
+        let slot = this.slots.indexOf(null);
+        if (slot === -1) {
+            this.slots.push(dungeonRoute);
+        } else {
+            this.slots[slot] = dungeonRoute;
+        }
+        this._changed('added');
     }
 
     remove(publicKey) {
-        this.routes = this.routes.filter(dungeonRoute => dungeonRoute.publicKey !== publicKey);
+        this.slots = this.slots.map(dungeonRoute => dungeonRoute?.publicKey === publicKey ? null : dungeonRoute);
+        this.hidden = this.hidden.filter(hiddenPublicKey => hiddenPublicKey !== publicKey);
+        this._changed('removed');
+    }
+
+    setVisible(publicKey, visible) {
+        this.hidden = this.hidden.filter(hiddenPublicKey => hiddenPublicKey !== publicKey).concat(visible ? [] : [publicKey]);
+        this._changed('visibility');
     }
 
     getOverlays() {
-        return this.routes.map(dungeonRoute => ({getPublicKey: () => dungeonRoute.publicKey}));
+        return this.routes.map(dungeonRoute => ({
+            getPublicKey: () => dungeonRoute.publicKey,
+            isVisible:    () => !this.hidden.includes(dungeonRoute.publicKey),
+        }));
     }
 
     setEnabled(enabled) {
@@ -117,6 +158,10 @@ class FakeRouteOverlayManager {
 
     getShownPublicKeys() {
         return this.enabled ? this.routes.map(dungeonRoute => dungeonRoute.publicKey) : [];
+    }
+
+    _changed(change) {
+        this.listeners.forEach(entry => entry.fn({data: {change: change}}));
     }
 }
 
@@ -514,8 +559,9 @@ describe('CommonMapsDungeonroutesearchsidebar', () => {
 
             sidebar = new CommonMapsDungeonroutesearchsidebar(
                 'sidebar', 'common/maps/dungeonroutesearchsidebar',
-                Object.assign({}, OPTIONS, {routeCompare: {maxRoutes: 5, mappingVersionId: 7}}),
+                Object.assign({}, OPTIONS, {routeCompare: ROUTE_COMPARE}),
             );
+            jQuery('body').append('<a id="dungeonroute_search_compare_link" href="#" hidden></a>');
             activateWithToggle(true);
             manager = sidebar.routeOverlayManager;
         });
@@ -737,6 +783,96 @@ describe('CommonMapsDungeonroutesearchsidebar', () => {
             ]);
             expect(manager.getShownPublicKeys().sort()).toEqual(['a', 'b']);
             expect(mapContext.getDungeonRoute()).toBeNull();
+        });
+
+        it('compareLink_givenOneTickedRoute_staysHidden', () => {
+            // Arrange
+            sidebar._renderSearchResults([route('a'), route('b')]);
+
+            // Act
+            tick('a');
+
+            // Assert
+            expect(jQuery('#dungeonroute_search_compare_link').prop('hidden')).toBe(true);
+        });
+
+        it('compareLink_givenTwoTickedRoutes_pointsAtTheirComparePage', () => {
+            // Arrange
+            sidebar._renderSearchResults([route('a'), route('b')]);
+
+            // Act
+            tick('a');
+            tick('b');
+
+            // Assert
+            const $link = jQuery('#dungeonroute_search_compare_link');
+            expect($link.prop('hidden')).toBe(false);
+            expect($link.attr('href')).toBe('https://keystone.guru/compare/arakara/a,b');
+        });
+
+        it('compareLink_givenARouteTickedIntoAFreedSlot_listsTheRoutesInSlotOrder', () => {
+            // Arrange
+            sidebar._renderSearchResults([route('a'), route('b'), route('c'), route('d')]);
+            tick('a');
+            tick('b');
+            tick('c');
+            tick('a');
+
+            // Act
+            tick('d');
+
+            // Assert
+            expect(jQuery('#dungeonroute_search_compare_link').attr('href')).toBe('https://keystone.guru/compare/arakara/d,b,c');
+        });
+
+        it('compareLink_givenATickedRouteStillLoading_listsItLast', () => {
+            // Arrange
+            sidebar._renderSearchResults([route('a'), route('b'), route('c'), route('d')]);
+            tick('a');
+            tick('b');
+            tick('c');
+            tick('a');
+
+            // Act
+            row('d').find('.route_picker_checkbox').trigger('click');
+
+            // Assert
+            expect(jQuery('#dungeonroute_search_compare_link').attr('href')).toBe('https://keystone.guru/compare/arakara/b,c,d');
+        });
+
+        it('compareLink_givenARouteSwitchedOffInTheLegend_namesItAsHidden', () => {
+            // Arrange
+            sidebar._renderSearchResults([route('a'), route('b'), route('c')]);
+            tick('a');
+            tick('b');
+            tick('c');
+
+            // Act
+            manager.setVisible('b', false);
+
+            // Assert
+            expect(jQuery('#dungeonroute_search_compare_link').attr('href')).toBe('https://keystone.guru/compare/arakara/a,b,c?hidden=b');
+        });
+
+        it('compareLink_givenUntickedBackToOneRoute_hidesAgain', () => {
+            // Arrange
+            sidebar._renderSearchResults([route('a'), route('b')]);
+            tick('a');
+            tick('b');
+
+            // Act
+            tick('b');
+
+            // Assert
+            expect(jQuery('#dungeonroute_search_compare_link').prop('hidden')).toBe(true);
+        });
+
+        it('cleanup_givenRouteCompare_stopsFollowingTheManager', () => {
+            // Act
+            sidebar.cleanup();
+
+            // Assert
+            expect(manager.listeners).toEqual([]);
         });
     });
 

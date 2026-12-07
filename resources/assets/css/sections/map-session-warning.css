@@ -1,0 +1,10 @@
+/* A flashed warning over the top centre of a map page, below its header */
+.map_session_warning {
+    position: fixed;
+    top: calc(var(--ksg-header-height, 0px) + 0.5rem);
+    left: 50%;
+    z-index: 2001;
+    width: max-content;
+    max-width: min(40rem, calc(100vw - 2rem));
+    transform: translateX(-50%);
+}

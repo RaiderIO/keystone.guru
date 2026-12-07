@@ -117,6 +117,13 @@ return [
             'no_newer_season' => 'This route cannot be continued in a newer season: its dungeon is not part of one, or you already continued it there.',
         ],
     ],
+    'dungeonroutecompare' => [
+        'flash' => [
+            'too_many_routes'            => 'At most :max routes can be compared at once, so only the first :max are shown.',
+            'different_dungeons'         => 'These routes cannot be compared: they are not all routes of this dungeon.',
+            'different_mapping_versions' => 'These routes cannot be compared: they were made on different versions of the map.',
+        ],
+    ],
     'dungeonroutediscover' => [
         'popular' => 'Popular routes',
         'new'     => 'New',

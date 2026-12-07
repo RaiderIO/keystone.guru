@@ -74,10 +74,6 @@ Broadcast::channel(
     sprintf('%s-live-session.{liveSession}', config('app.type')),
     static fn(?User $user, LiveSession $liveSession) => $dungeonRouteChannelCallback($user, $liveSession->dungeonRoute),
 );
-Broadcast::channel(
-    sprintf('%s-route-compare.{dungeonRouteA}-{dungeonRouteB}', config('app.type')),
-    static fn(?User $user, DungeonRoute $dungeonRouteA, DungeonRoute $dungeonRouteB) => $dungeonRouteChannelCallback($user, $dungeonRouteA) && $dungeonRouteChannelCallback($user, $dungeonRouteB),
-);
 
 Broadcast::channel(sprintf('%s-mapping-version-edit.{dungeon}', config('app.type')), static function (User $user, Dungeon $dungeon) {
     $result = false;

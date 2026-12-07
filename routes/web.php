@@ -13,6 +13,7 @@
 
 use App\Features\ApiTokens;
 use App\Features\CreatorProfiles;
+use App\Features\DungeonRouteCompare;
 use App\Features\Notifications;
 use App\Features\WalkGraphLayer;
 use App\Http\Controllers\Admin\AdminDungeonRouteController;
@@ -89,6 +90,7 @@ use App\Http\Controllers\Dungeon\DungeonExploreController;
 use App\Http\Controllers\Dungeon\DungeonHeatmapController;
 use App\Http\Controllers\Dungeon\MappingVersionController;
 use App\Http\Controllers\DungeonRoute\DungeonRouteCollectionController;
+use App\Http\Controllers\DungeonRoute\DungeonRouteCompareController;
 use App\Http\Controllers\DungeonRoute\DungeonRouteController;
 use App\Http\Controllers\DungeonRoute\DungeonRouteDiscoverController;
 use App\Http\Controllers\DungeonRoute\DungeonRouteDiscoverExpansionSeasonController;
@@ -334,6 +336,13 @@ Route::middleware(['viewcachebuster', 'language', 'debugbarmessagelogger', 'read
             });
         });
     });
+
+    // Several routes of one dungeon on one map, routeKeys being their public keys separated by commas
+    Route::middleware(sprintf('feature_active:%s', DungeonRouteCompare::class))
+        ->prefix('compare/{dungeon}/{routeKeys}')->group(static function () {
+            Route::get('/', [DungeonRouteCompareController::class, 'view'])->name('dungeonroute.compare');
+            Route::get('{floorIndex}', [DungeonRouteCompareController::class, 'viewFloor'])->name('dungeonroute.compare.floor');
+        });
 
     // May be accessed without being logged in
     Route::get('team/invite/{invitecode}', [TeamController::class, 'invite'])->name('team.invite');

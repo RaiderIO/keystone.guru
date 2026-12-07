@@ -30,8 +30,18 @@
  *
  * @property {String[]} filterCollapseNames
  *
- * @property {{maxRoutes: Number, mappingVersionId: Number}} [routeCompare] Present when several routes may be shown
- * together; only routes on the page's mapping version may be
+ * @property {DungeonRouteSearchRouteCompareOptions} [routeCompare] Present when several routes may be shown together
+ */
+
+/**
+ * @typedef {Object} DungeonRouteSearchRouteCompareOptions
+ * @property {Number} maxRoutes
+ * @property {Number} mappingVersionId Only routes on the page's mapping version may be shown together
+ * @property {String} compareUrl The compare page, with compareUrlRouteKeys in place of the routes' public keys
+ * @property {String} compareUrlRouteKeys
+ * @property {String} hiddenQueryParameter The compare page's query parameter naming the routes switched off
+ * @property {String} compareLinkSelector The link to the compare page of the ticked routes, hidden while fewer than
+ * two are ticked
  */
 
 /**
@@ -65,7 +75,7 @@ class CommonMapsDungeonroutesearchsidebar extends SearchInlineBase {
         /** @type {Boolean} Whether the picked route is shown on the map */
         this.enabled = true;
 
-        /** @type {{maxRoutes: Number, mappingVersionId: Number}|null} */
+        /** @type {DungeonRouteSearchRouteCompareOptions|null} */
         this.routeCompare = this.options.routeCompare ?? null;
         /** @type {String[]} While several routes may be shown: the picked ones, in the order they were picked */
         this.selectedPublicKeys = [];
@@ -118,6 +128,7 @@ class CommonMapsDungeonroutesearchsidebar extends SearchInlineBase {
         if (this.routeCompare !== null) {
             this.routeOverlayManager = new RouteOverlayManager(this.map, this.routeCompare.maxRoutes);
             this.map.routeOverlayManager = this.routeOverlayManager;
+            this.routeOverlayManager.register('routeoverlaymanager:changed', this, this._refreshCompareLink.bind(this));
         }
 
         let self = this;
@@ -421,6 +432,7 @@ class CommonMapsDungeonroutesearchsidebar extends SearchInlineBase {
                 }
             }
         }
+        this._refreshCompareLink();
 
         if (!this.enabled) {
             manager?.setEnabled(false);
@@ -444,6 +456,43 @@ class CommonMapsDungeonroutesearchsidebar extends SearchInlineBase {
             manager?.setEnabled(false);
             mapContext.setDungeonRoute(publicKeys.length === 1 ? (this.dungeonRouteCache[publicKeys[0]] ?? null) : null);
         }
+    }
+
+    /**
+     * Points the compare link at the ticked routes, or hides it while fewer than two are ticked.
+     *
+     * @private
+     */
+    _refreshCompareLink() {
+        let url = this._getCompareUrl();
+
+        $(this.routeCompare.compareLinkSelector)
+            .prop('hidden', url === null)
+            .attr('href', url ?? '#');
+    }
+
+    /**
+     * @returns {String|null} The compare page of the ticked routes, in the order of their colours, with the ones
+     * switched off in the legend named as hidden; null while fewer than two are ticked
+     * @private
+     */
+    _getCompareUrl() {
+        let selectedPublicKeys = this.selectedPublicKeys;
+        if (selectedPublicKeys.length < 2) {
+            return null;
+        }
+
+        let overlays = (this.routeOverlayManager?.getOverlays() ?? [])
+            .filter(overlay => selectedPublicKeys.includes(overlay.getPublicKey()));
+        let overlayPublicKeys = overlays.map(overlay => overlay.getPublicKey());
+        // A route still being fetched has no colour yet, and goes last
+        let publicKeys = overlayPublicKeys.concat(selectedPublicKeys.filter(publicKey => !overlayPublicKeys.includes(publicKey)));
+
+        let url = this.routeCompare.compareUrl.replace(this.routeCompare.compareUrlRouteKeys, publicKeys.join(','));
+        let hiddenPublicKeys = overlays.filter(overlay => !overlay.isVisible()).map(overlay => overlay.getPublicKey());
+
+        return hiddenPublicKeys.length === 0 ? url :
+            CommonMapsDungeonroutecompare.getUrlWithHiddenPublicKeys(url, this.routeCompare.hiddenQueryParameter, hiddenPublicKeys);
     }
 
     /**
@@ -477,6 +526,7 @@ class CommonMapsDungeonroutesearchsidebar extends SearchInlineBase {
     cleanup() {
         console.assert(this instanceof CommonMapsDungeonroutesearchsidebar, 'this is not a CommonMapsDungeonroutesearchsidebar', this);
 
+        this.routeOverlayManager?.unregister('routeoverlaymanager:changed', this);
     }
 
     /**

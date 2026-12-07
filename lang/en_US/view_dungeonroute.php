@@ -68,6 +68,10 @@ return [
         'title'  => 'New temporary route',
         'header' => 'New temporary route',
     ],
+    'compare' => [
+        'title'                   => 'Compare routes - :dungeon',
+        'linkpreview_description' => 'Compare :count M+ routes for :dungeon on one map.',
+    ],
     'view' => [
         'any'                                     => 'Any',
         'linkpreview_title'                       => '%s',
