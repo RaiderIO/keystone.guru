@@ -927,9 +927,23 @@ class StateManager extends Signalable {
     sendMetricForDungeonRoute(category, tag, value = 1) {
         console.assert(this instanceof StateManager, 'this is not a StateManager', this);
 
+        this.sendMetricForPublicKey(this._mapContext.getPublicKey(), category, tag, value);
+    }
+
+    /**
+     * Sends a metric for one route of a page that shows several.
+     *
+     * @param {String} publicKey
+     * @param {String} category
+     * @param {String} tag
+     * @param {Number} value
+     */
+    sendMetricForPublicKey(publicKey, category, tag, value = 1) {
+        console.assert(this instanceof StateManager, 'this is not a StateManager', this);
+
         $.ajax({
             type: 'POST',
-            url: `/ajax/metric/route/${this._mapContext.getPublicKey()}`,
+            url: `/ajax/metric/route/${publicKey}`,
             dataType: 'json',
             data: {
                 category: category,
