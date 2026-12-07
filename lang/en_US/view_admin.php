@@ -827,9 +827,6 @@ return [
             'show_missing_spell_info_description'                     => 'List spells that are missing damage, icon, or other metadata.',
             'download_spells_seeder'                                  => 'Download spells.json',
             'download_spells_seeder_description'                      => 'Download the behavior-stripped spells.json seeder file, matching mapping:save output.',
-            'subheader_artisan_commands'                              => 'Artisan Commands',
-            'backfill_kill_zone_enemy_id'                             => 'Backfill kill zone enemy IDs',
-            'backfill_kill_zone_enemy_id_description'                 => 'One-time backfill of enemy_id on kill_zone_enemies for records where it is NULL.',
             'subheader_telemetry'                                     => 'Telemetry',
             'view_telemetry'                                          => 'Telemetry dashboard',
             'view_telemetry_description'                              => 'Graphs of scheduled command run times and the site gauges sampled every five minutes.',
@@ -850,22 +847,6 @@ return [
             'resume_thumbnail_generation'                             => 'Resume thumbnail generation',
             'toggle_thumbnail_generation_description'                 => 'Stop queueing and rendering new route thumbnails - useful during a deploy. Existing thumbnails keep being served. Jobs already on the queue are skipped rather than drained; use Horizon to drain them. The state lives in the cache, so dropping the caches resumes generation.',
             'thumbnail_generation_paused_state'                       => 'Thumbnail generation is currently paused.',
-        ],
-        'artisancommands' => [
-            'backfillkillzoneenemyid' => [
-                'title'          => 'Backfill kill zone enemy IDs',
-                'header'         => 'Backfill kill zone enemy IDs',
-                'description'    => 'Populates enemy_id on kill_zone_enemies for all existing NULL rows. Run once after deploying the migration. Keep this page open — each chunk is processed as a separate request and the progress bar updates as you go.',
-                'start'          => 'Start backfill',
-                'pause'          => 'Pause',
-                'stop'           => 'Stop',
-                'resume'         => 'Resume',
-                'nothing_to_do'  => 'All rows already have enemy_id set. Nothing to do.',
-                'rows_remaining' => ':count rows remaining (IDs :min – :max)',
-                'completed'      => 'Backfill complete.',
-                'elapsed'        => 'Elapsed',
-                'eta'            => 'ETA',
-            ],
         ],
         'thumbnails' => [
             'regenerate' => [

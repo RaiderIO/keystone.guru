@@ -49,7 +49,7 @@ abstract class StructuredLogging implements StructuredLoggingInterface
     private bool $isContextCached = false;
 
     /** @var array<string, string> When logging, we make conversions like this:
-     * App\Service\WowTools\Logging\WowToolsServiceLogging::getDisplayIdRequestError to WowToolsServiceLogging::getDisplayIdRequestError
+     * App\Service\Patreon\Logging\PatreonServiceLogging::loadCampaignBenefitsStart to PatreonServiceLogging::loadCampaignBenefitsStart
      * This array caches these conversions to make it quicker to log
      */
     private array $cachedConvertedFunctionNames = [];
@@ -234,7 +234,7 @@ abstract class StructuredLogging implements StructuredLoggingInterface
         // Cache the following operation - it's pretty slow
         $cacheKey = sprintf('%d-%s', $prettyPrint ? $groupedContextCount : 0, $functionName);
         if (!isset($this->cachedConvertedFunctionNames[$cacheKey])) {
-            // Convert App\Service\WowTools\Logging\WowToolsServiceLogging::getDisplayIdRequestError to WowToolsServiceLogging::getDisplayIdRequestError
+            // Convert App\Service\Patreon\Logging\PatreonServiceLogging::loadCampaignBenefitsStart to PatreonServiceLogging::loadCampaignBenefitsStart
             $shortFunctionName = array_reverse(explode('\\', $functionName))[0];
 
             // Locally the depth is baked into the message for pretty, indented output - everywhere else the message
