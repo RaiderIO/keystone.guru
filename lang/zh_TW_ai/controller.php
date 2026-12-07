@@ -108,8 +108,9 @@ return [
             'route_updated'             => '路線已更新',
             'route_created'             => '路線已創建',
             'upgrade_draft_created'     => '',
-            'upgrade_applied'           => '',
-            'upgrade_discarded'         => '',
+            'draft_applied'             => '',
+            'draft_discarded'           => '',
+            'mdt_import_draft_created'  => '',
         ],
         'continue_in_newer_season' => [
             'limit_reached'   => '',
@@ -131,6 +132,11 @@ return [
             'npc_deleted_successfully' => '成功移除所需的速通 NPC',
         ],
     ],
+    'translation' => [
+        'flash' => [
+            'suggestion_saved' => '',
+        ],
+    ],
     'expansion' => [
         'flash' => [
             'unable_to_save_expansion' => '無法保存擴展包',
@@ -147,6 +153,7 @@ return [
     'killzone' => [
         'error' => [
             'facade_location_not_convertible' => '',
+            'location_outside_map'            => '',
             'unable_to_delete_pull'           => '',
         ],
     ],
@@ -158,6 +165,11 @@ return [
             'email_not_verified'      => '',
             'permission_denied'       => '無法註冊 - 請求被拒絕。請再試一次。',
             'read_only_mode_enabled'  => '已啟用唯讀模式。您目前無法註冊。',
+        ],
+    ],
+    'overpulledenemy' => [
+        'error' => [
+            'live_session_busy' => '',
         ],
     ],
     'register' => [
@@ -218,6 +230,7 @@ return [
             'profile_updated'                  => '個人資料已更新',
             'unexpected_error_when_saving'     => '嘗試保存個人資料時發生意外錯誤',
             'privacy_settings_updated'         => '隱私設置已更新',
+            'notification_preferences_updated' => '',
             'creator_profile_updated'          => '',
             'password_changed'                 => '密碼已更改',
             'new_password_equals_old_password' => '新密碼與舊密碼相同',
@@ -289,4 +302,12 @@ return [
             'all_marked_read' => '',
         ],
     ],
+
+    'api' => [
+        'live_session_combat_log' => [
+            'stored'          => '',
+            'duplicate_batch' => '',
+        ],
+    ],
+
 ];

@@ -108,8 +108,9 @@ return [
             'route_updated'             => '路线已更新',
             'route_created'             => '路线已创建',
             'upgrade_draft_created'     => '已创建升级草稿。请在此处修复它——在您应用更改之前，原路线仍会显示其旧内容。',
-            'upgrade_applied'           => '升级已应用到您的路线。',
-            'upgrade_discarded'         => '已放弃该升级草稿。',
+            'draft_applied'             => '',
+            'draft_discarded'           => '',
+            'mdt_import_draft_created'  => '',
         ],
         'continue_in_newer_season' => [
             'limit_reached'   => '您创建的路线已达到上限。',
@@ -131,6 +132,11 @@ return [
             'npc_deleted_successfully' => '成功移除NPC',
         ],
     ],
+    'translation' => [
+        'flash' => [
+            'suggestion_saved' => '',
+        ],
+    ],
     'expansion' => [
         'flash' => [
             'unable_to_save_expansion' => '无法保存扩展',
@@ -147,6 +153,7 @@ return [
     'killzone' => [
         'error' => [
             'facade_location_not_convertible' => '无法在此处放置拉怪——该位置不属于此地下城的任何楼层',
+            'location_outside_map'            => '',
             'unable_to_delete_pull'           => '无法删除该次拉怪',
         ],
     ],
@@ -158,6 +165,11 @@ return [
             'email_not_verified'      => '您的电子邮件地址尚未验证。请在您用于登录的服务（例如 Discord）中完成验证后重试。',
             'permission_denied'       => '无法注册 - 请求被拒绝。请再试一次。',
             'read_only_mode_enabled'  => '只读模式已启用。您当前无法注册。',
+        ],
+    ],
+    'overpulledenemy' => [
+        'error' => [
+            'live_session_busy' => '',
         ],
     ],
     'register' => [
@@ -218,6 +230,7 @@ return [
             'profile_updated'                  => '个人资料已更新',
             'unexpected_error_when_saving'     => '保存您的个人资料时发生意外错误',
             'privacy_settings_updated'         => '隐私设置已更新',
+            'notification_preferences_updated' => '',
             'creator_profile_updated'          => '创作者资料已更新',
             'password_changed'                 => '密码已更改',
             'new_password_equals_old_password' => '新密码与旧密码相同',
@@ -289,4 +302,12 @@ return [
             'all_marked_read' => '已将所有通知标记为已读',
         ],
     ],
+
+    'api' => [
+        'live_session_combat_log' => [
+            'stored'          => '',
+            'duplicate_batch' => '',
+        ],
+    ],
+
 ];

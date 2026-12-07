@@ -7,6 +7,11 @@ return [
         'range_too_broad' => 'Этот диапазон слишком широк - максимально допустимый диапазон /:min.',
         'self_lockout'    => 'Вы не можете заблокировать диапазон, который включает ваш собственный IP-адрес.',
     ],
+    'translation_keeps_markup_rule' => [
+        'placeholders' => '',
+        'tags'         => '',
+        'plural_forms' => '',
+    ],
     'create_route_npc_chronological_rule' => [
         'message' => 'Npc(s) :npcs diedAt должен быть раньше engagedAt!',
     ],
@@ -28,5 +33,11 @@ return [
     ],
     'relative_url_rule' => [
         'not_relative' => 'Ссылка должна быть путем на этом сайте и начинаться с одной косой черты.',
+    ],
+    'vanity_key_rule' => [
+        'invalid'  => '',
+        'length'   => '',
+        'reserved' => '',
+        'taken'    => '',
     ],
 ];

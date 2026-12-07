@@ -11,6 +11,8 @@ return [
         'privacy'                      => 'Confidentialité',
         'reports'                      => 'Rapports',
         'api_tokens'                   => 'Jetons d\'API',
+        'notifications'                => '',
+        'subscriptions'                => '',
         'menu_title'                   => 'Profil de %s',
         'avatar'                       => 'Avatar',
         'avatar_alt'                   => 'Avatar de l\'utilisateur',
@@ -98,6 +100,14 @@ return [
         'creator_public_profile_url_help'  => 'Cette adresse suit votre nom d\'utilisateur. Si vous changez de nom d\'utilisateur, elle change aussi, et les liens qui utilisent l\'ancienne adresse cessent de fonctionner.',
     ],
     'edittabs' => [
+        'subscriptions' => [
+            'title'                       => '',
+            'description'                 => '',
+            'empty'                       => '',
+            'table_header_creator'        => '',
+            'table_header_followed_since' => '',
+            'unfollow'                    => '',
+        ],
         'apitokens' => [
             'title'                   => 'Jetons d\'API',
             'description'             => 'Les jetons d\'accès personnels permettent à vos propres scripts et outils d\'utiliser l\'API Keystone.guru en votre nom. Envoyez-en un dans un en-tête "Authorization: Bearer <token>".',
@@ -115,6 +125,18 @@ return [
             'table_header_expires_at' => 'Expire le',
             'revoke'                  => 'Révoquer',
         ],
+        'notifications' => [
+            'title'                      => '',
+            'description'                => '',
+            'notifications_enabled'      => '',
+            'notifications_enabled_help' => '',
+            'table_header_type'          => '',
+            'channel_internal'           => '',
+            'channel_email'              => '',
+            'channel_unavailable'        => '',
+            'channel_unsupported'        => '',
+            'submit'                     => '',
+        ],
     ],
 
     'favorites' => [
@@ -122,6 +144,7 @@ return [
     ],
     'overview' => [
         'title'          => 'Aperçu',
+        'header'         => '',
         'route_coverage' => 'Couverture de l\'itinéraire',
         'route_overview' => 'Aperçu de l\'itinéraire',
         'delete_routes'  => 'Supprimer des itinéraires…',
@@ -152,6 +175,8 @@ return [
         'pinned_collections' => 'Collections épinglées',
         'pinned_routes'      => 'Itinéraires épinglés',
         'all_routes'         => 'Tous les itinéraires',
+        'follow'             => '',
+        'following'          => '',
         'social_link'        => 'Visiter :platform',
         'social_username'    => ':platform: :username',
         'social_link_host'   => ':platform: :host',

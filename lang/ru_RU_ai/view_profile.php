@@ -11,6 +11,8 @@ return [
         'privacy'                      => 'Конфиденциальность',
         'reports'                      => 'Жалобы',
         'api_tokens'                   => 'API-токены',
+        'notifications'                => '',
+        'subscriptions'                => '',
         'menu_title'                   => '%s\'s профиль',
         'avatar'                       => 'Аватар',
         'avatar_alt'                   => 'Аватар пользователя',
@@ -98,6 +100,14 @@ return [
         'creator_public_profile_url_help'  => 'Этот адрес зависит от Вашего имени пользователя. Если Вы смените имя пользователя, адрес изменится, а ссылки со старым адресом перестанут работать.',
     ],
     'edittabs' => [
+        'subscriptions' => [
+            'title'                       => '',
+            'description'                 => '',
+            'empty'                       => '',
+            'table_header_creator'        => '',
+            'table_header_followed_since' => '',
+            'unfollow'                    => '',
+        ],
         'apitokens' => [
             'title'                   => 'API-токены',
             'description'             => 'Персональные токены доступа позволяют Вашим собственным скриптам и инструментам использовать API Keystone.guru от Вашего имени. Передавайте токен в заголовке "Authorization: Bearer <token>".',
@@ -115,6 +125,18 @@ return [
             'table_header_expires_at' => 'Срок действия',
             'revoke'                  => 'Отозвать',
         ],
+        'notifications' => [
+            'title'                      => '',
+            'description'                => '',
+            'notifications_enabled'      => '',
+            'notifications_enabled_help' => '',
+            'table_header_type'          => '',
+            'channel_internal'           => '',
+            'channel_email'              => '',
+            'channel_unavailable'        => '',
+            'channel_unsupported'        => '',
+            'submit'                     => '',
+        ],
     ],
 
     'favorites' => [
@@ -122,6 +144,7 @@ return [
     ],
     'overview' => [
         'title'          => 'Обзор',
+        'header'         => '',
         'route_coverage' => 'Таблица готовности маршрутов',
         'route_overview' => 'Список маршрутов',
         'delete_routes'  => 'Удалить маршруты…',
@@ -150,6 +173,8 @@ return [
         'pinned_collections' => 'Закрепленные коллекции',
         'pinned_routes'      => 'Закрепленные маршруты',
         'all_routes'         => 'Все маршруты',
+        'follow'             => '',
+        'following'          => '',
         'social_link'        => 'Посетить :platform',
         'social_username'    => ':platform: :username',
         'social_link_host'   => ':platform: :host',

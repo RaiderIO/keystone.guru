@@ -11,6 +11,8 @@ return [
         'privacy'                                          => '隱私',
         'reports'                                          => '報告',
         'api_tokens'                                       => '',
+        'notifications'                                    => '',
+        'subscriptions'                                    => '',
         'menu_title'                                       => '%s 的個人資料',
         'avatar'                                           => '頭像',
         'avatar_alt'                                       => '用戶頭像',
@@ -97,6 +99,14 @@ return [
         'creator_public_profile_url_help'  => '',
     ],
     'edittabs' => [
+        'subscriptions' => [
+            'title'                       => '',
+            'description'                 => '',
+            'empty'                       => '',
+            'table_header_creator'        => '',
+            'table_header_followed_since' => '',
+            'unfollow'                    => '',
+        ],
         'apitokens' => [
             'title'                   => '',
             'description'             => '',
@@ -114,6 +124,18 @@ return [
             'table_header_expires_at' => '',
             'revoke'                  => '',
         ],
+        'notifications' => [
+            'title'                      => '',
+            'description'                => '',
+            'notifications_enabled'      => '',
+            'notifications_enabled_help' => '',
+            'table_header_type'          => '',
+            'channel_internal'           => '',
+            'channel_email'              => '',
+            'channel_unavailable'        => '',
+            'channel_unsupported'        => '',
+            'submit'                     => '',
+        ],
     ],
 
     'favorites' => [
@@ -121,6 +143,7 @@ return [
     ],
     'overview' => [
         'title'          => '概覽',
+        'header'         => '',
         'route_coverage' => '路線覆蓋',
         'route_overview' => '路線概覽',
         'delete_routes'  => '',
@@ -149,6 +172,8 @@ return [
         'pinned_collections' => '',
         'pinned_routes'      => '',
         'all_routes'         => '',
+        'follow'             => '',
+        'following'          => '',
         'social_link'        => '',
         'social_username'    => '',
         'social_link_host'   => '',

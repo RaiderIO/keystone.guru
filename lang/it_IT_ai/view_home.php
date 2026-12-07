@@ -5,6 +5,7 @@ return [
     'ie_not_supported' => 'Sembra che stai navigando su Keystone.guru utilizzando Internet Explorer. Purtroppo Internet Explorer non è
 un browser supportato. Davvero, non funziona affatto. Per favore prova con Google Chrome, Mozilla
 Firefox o Microsoft Edge.',
+    'header'                          => '',
     'tagline'                         => 'Percorsi M+ resi facili',
     'tagline_description'             => 'Pianifica percorsi online in modo cooperativo con il tuo team o scopri percorsi che si adattano al tuo stile di gioco e livello di abilità. Keystone.guru è l\'unico posto per gestire e condividere i tuoi percorsi M+.',
     'discover_routes'                 => 'Scopri percorsi',

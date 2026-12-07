@@ -13,6 +13,8 @@ return [
         'unable_to_save_route'              => 'Die Route konnte nicht gespeichert werden.',
         'unable_to_save_pull'               => 'Der Pull konnte nicht gespeichert werden.',
         'unable_to_delete_pull'             => 'Der Pull konnte nicht entfernt werden.',
+        'route_not_managed_by_ai'           => '',
+        'unable_to_delete_route'            => '',
         'no_enemies_given'                  => 'Gib mindestens eine Pack-ID oder Gegner-ID an.',
         'unknown_pack_ids'                  => 'Diese Pack-IDs gehören nicht zum Dungeon-Mapping der Route: :ids.',
         'unknown_enemy_ids'                 => 'Diese Gegner-IDs gehören nicht zum Dungeon-Mapping der Route: :ids.',

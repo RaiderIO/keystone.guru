@@ -7,6 +7,11 @@ return [
         'range_too_broad' => '此范围过大——允许的最大范围是 /:min。',
         'self_lockout'    => '您不能封禁包含您自己 IP 地址的范围。',
     ],
+    'translation_keeps_markup_rule' => [
+        'placeholders' => '',
+        'tags'         => '',
+        'plural_forms' => '',
+    ],
     'create_route_npc_chronological_rule' => [
         'message' => 'Npc(s) :npcs 的 diedAt 必须在 engagedAt 之前！',
     ],
@@ -28,5 +33,11 @@ return [
     ],
     'relative_url_rule' => [
         'not_relative' => '链接必须是本站的路径，并以单个斜杠开头。',
+    ],
+    'vanity_key_rule' => [
+        'invalid'  => '',
+        'length'   => '',
+        'reserved' => '',
+        'taken'    => '',
     ],
 ];

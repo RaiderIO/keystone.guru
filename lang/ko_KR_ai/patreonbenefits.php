@@ -8,5 +8,7 @@ return [
     'animated-polylines'      => '애니메이션 폴리라인',
     'advanced-simulation'     => '고급 시뮬레이션',
     'ad-free-team-members'    => '팀 멤버에게 광고 없음',
+    'npc-compendium-mcp'      => '',
+    'custom-urls'             => '',
 
 ];

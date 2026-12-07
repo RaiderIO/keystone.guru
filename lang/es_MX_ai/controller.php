@@ -108,8 +108,9 @@ return [
             'route_updated'             => 'Ruta actualizada',
             'route_created'             => 'Ruta creada',
             'upgrade_draft_created'     => 'Se creó un borrador de actualización. Repáralo aquí: la ruta original sigue mostrando su contenido anterior hasta que apliques tus cambios.',
-            'upgrade_applied'           => 'La actualización se aplicó a tu ruta.',
-            'upgrade_discarded'         => 'Se descartó el borrador de actualización.',
+            'draft_applied'             => '',
+            'draft_discarded'           => '',
+            'mdt_import_draft_created'  => '',
         ],
         'continue_in_newer_season' => [
             'limit_reached'   => 'Alcanzaste el número máximo de rutas que puedes crear.',
@@ -131,6 +132,11 @@ return [
             'npc_deleted_successfully' => 'NPC eliminado con éxito',
         ],
     ],
+    'translation' => [
+        'flash' => [
+            'suggestion_saved' => '',
+        ],
+    ],
     'expansion' => [
         'flash' => [
             'unable_to_save_expansion' => 'No se puede guardar la expansión',
@@ -147,6 +153,7 @@ return [
     'killzone' => [
         'error' => [
             'facade_location_not_convertible' => 'No se pudo colocar el pull aquí: esta ubicación no pertenece a ningún piso de esta mazmorra',
+            'location_outside_map'            => '',
             'unable_to_delete_pull'           => 'No se pudo eliminar el pull',
         ],
     ],
@@ -158,6 +165,11 @@ return [
             'email_not_verified'      => 'Tu dirección de correo electrónico aún no ha sido verificada. Verifícala en el servicio con el que iniciaste sesión (p. ej., Discord) e inténtalo de nuevo.',
             'permission_denied'       => 'No se puede registrar: la solicitud fue denegada. Por favor, inténtalo de nuevo.',
             'read_only_mode_enabled'  => 'El modo de solo lectura está habilitado. No puedes registrarte en este momento.',
+        ],
+    ],
+    'overpulledenemy' => [
+        'error' => [
+            'live_session_busy' => '',
         ],
     ],
     'register' => [
@@ -218,6 +230,7 @@ return [
             'profile_updated'                  => 'Perfil actualizado',
             'unexpected_error_when_saving'     => 'Ocurrió un error inesperado al intentar guardar tu perfil',
             'privacy_settings_updated'         => 'Configuración de privacidad actualizada',
+            'notification_preferences_updated' => '',
             'creator_profile_updated'          => 'Perfil de creador actualizado',
             'password_changed'                 => 'Contraseña cambiada',
             'new_password_equals_old_password' => 'La nueva contraseña es igual a la contraseña antigua',
@@ -289,4 +302,12 @@ return [
             'all_marked_read' => 'Todas las notificaciones se marcaron como leídas',
         ],
     ],
+
+    'api' => [
+        'live_session_combat_log' => [
+            'stored'          => '',
+            'duplicate_batch' => '',
+        ],
+    ],
+
 ];

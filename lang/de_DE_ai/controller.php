@@ -108,8 +108,9 @@ return [
             'route_updated'             => 'Route aktualisiert',
             'route_created'             => 'Route erstellt',
             'upgrade_draft_created'     => 'Ein Upgrade-Entwurf wurde erstellt. Repariere ihn hier – die ursprüngliche Route zeigt weiterhin ihren alten Inhalt, bis du deine Änderungen anwendest.',
-            'upgrade_applied'           => 'Das Upgrade wurde auf deine Route angewendet.',
-            'upgrade_discarded'         => 'Der Upgrade-Entwurf wurde verworfen.',
+            'draft_applied'             => '',
+            'draft_discarded'           => '',
+            'mdt_import_draft_created'  => '',
         ],
         'continue_in_newer_season' => [
             'limit_reached'   => 'Du hast die maximale Anzahl an Routen erreicht, die du erstellen kannst.',
@@ -131,6 +132,11 @@ return [
             'npc_deleted_successfully' => 'NPC erfolgreich entfernt',
         ],
     ],
+    'translation' => [
+        'flash' => [
+            'suggestion_saved' => '',
+        ],
+    ],
     'expansion' => [
         'flash' => [
             'unable_to_save_expansion' => 'Erweiterung konnte nicht gespeichert werden',
@@ -147,6 +153,7 @@ return [
     'killzone' => [
         'error' => [
             'facade_location_not_convertible' => 'Der Pull kann hier nicht platziert werden - diese Position gehört zu keiner Etage dieses Dungeons',
+            'location_outside_map'            => '',
             'unable_to_delete_pull'           => 'Pull kann nicht gelöscht werden',
         ],
     ],
@@ -158,6 +165,11 @@ return [
             'email_not_verified'      => 'Deine E-Mail-Adresse wurde noch nicht bestätigt. Bitte bestätige sie bei dem Dienst, mit dem du dich angemeldet hast (z. B. Discord), und versuche es erneut.',
             'permission_denied'       => 'Registrierung nicht möglich - die Anfrage wurde abgelehnt. Bitte versuche es erneut.',
             'read_only_mode_enabled'  => 'Schreibgeschützter Modus ist aktiviert. Du kannst dich derzeit nicht registrieren.',
+        ],
+    ],
+    'overpulledenemy' => [
+        'error' => [
+            'live_session_busy' => '',
         ],
     ],
     'register' => [
@@ -218,6 +230,7 @@ return [
             'profile_updated'                  => 'Profil aktualisiert',
             'unexpected_error_when_saving'     => 'Ein unerwarteter Fehler ist aufgetreten, als versucht wurde, dein Profil zu speichern',
             'privacy_settings_updated'         => 'Datenschutzeinstellungen aktualisiert',
+            'notification_preferences_updated' => '',
             'creator_profile_updated'          => 'Creator-Profil aktualisiert',
             'password_changed'                 => 'Passwort geändert',
             'new_password_equals_old_password' => 'Neues Passwort entspricht dem alten Passwort',
@@ -289,4 +302,12 @@ return [
             'all_marked_read' => 'Alle Benachrichtigungen als gelesen markiert',
         ],
     ],
+
+    'api' => [
+        'live_session_combat_log' => [
+            'stored'          => '',
+            'duplicate_batch' => '',
+        ],
+    ],
+
 ];

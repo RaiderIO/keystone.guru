@@ -13,6 +13,8 @@ return [
         'unable_to_save_route'              => '경로를 저장하지 못했습니다.',
         'unable_to_save_pull'               => '풀을 저장하지 못했습니다.',
         'unable_to_delete_pull'             => '풀을 제거하지 못했습니다.',
+        'route_not_managed_by_ai'           => '',
+        'unable_to_delete_route'            => '',
         'no_enemies_given'                  => '묶음 ID 또는 적 ID를 하나 이상 입력하세요.',
         'unknown_pack_ids'                  => '다음 묶음 ID는 경로의 던전 매핑에 속하지 않습니다: :ids.',
         'unknown_enemy_ids'                 => '다음 적 ID는 경로의 던전 매핑에 속하지 않습니다: :ids.',

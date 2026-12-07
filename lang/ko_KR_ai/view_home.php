@@ -3,6 +3,7 @@
 return [
 
     'ie_not_supported'                => 'Internet Explorer를 사용하여 Keystone.guru를 검색 중인 것 같습니다. 불행히도 Internet Explorer는 지원되지 않는 브라우저입니다. 정말로 작동하지 않습니다. Google Chrome, Mozilla Firefox 또는 Microsoft Edge를 사용해 보십시오.',
+    'header'                          => '',
     'tagline'                         => 'M+ 경로 쉽게 만들기',
     'tagline_description'             => '팀과 함께 온라인으로 협력하여 경로를 계획하거나 자신의 플레이 스타일과 실력 수준에 맞는 경로를 발견하세요. Keystone.guru는 M+ 경로를 관리하고 공유할 수 있는 유일한 장소입니다.',
     'discover_routes'                 => '경로 발견',

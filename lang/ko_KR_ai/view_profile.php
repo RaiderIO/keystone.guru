@@ -11,6 +11,8 @@ return [
         'privacy'                      => '개인정보',
         'reports'                      => '보고서',
         'api_tokens'                   => 'API 토큰',
+        'notifications'                => '',
+        'subscriptions'                => '',
         'menu_title'                   => '%s의 프로필',
         'avatar'                       => '아바타',
         'avatar_alt'                   => '사용자 아바타',
@@ -98,6 +100,14 @@ return [
         'creator_public_profile_url_help'  => '이 주소는 사용자 이름을 따릅니다. 사용자 이름을 변경하면 주소도 바뀌며, 이전 주소를 사용하는 링크는 더 이상 작동하지 않습니다.',
     ],
     'edittabs' => [
+        'subscriptions' => [
+            'title'                       => '',
+            'description'                 => '',
+            'empty'                       => '',
+            'table_header_creator'        => '',
+            'table_header_followed_since' => '',
+            'unfollow'                    => '',
+        ],
         'apitokens' => [
             'title'                   => 'API 토큰',
             'description'             => '개인 액세스 토큰을 사용하면 직접 만든 스크립트와 도구에서 사용자를 대신하여 Keystone.guru API를 사용할 수 있습니다. "Authorization: Bearer <token>" 헤더로 전송하세요.',
@@ -115,6 +125,18 @@ return [
             'table_header_expires_at' => '만료일',
             'revoke'                  => '취소',
         ],
+        'notifications' => [
+            'title'                      => '',
+            'description'                => '',
+            'notifications_enabled'      => '',
+            'notifications_enabled_help' => '',
+            'table_header_type'          => '',
+            'channel_internal'           => '',
+            'channel_email'              => '',
+            'channel_unavailable'        => '',
+            'channel_unsupported'        => '',
+            'submit'                     => '',
+        ],
     ],
 
     'favorites' => [
@@ -122,6 +144,7 @@ return [
     ],
     'overview' => [
         'title'          => '개요',
+        'header'         => '',
         'route_coverage' => '경로 커버리지',
         'route_overview' => '경로 개요',
         'delete_routes'  => '경로 삭제…',
@@ -151,6 +174,8 @@ return [
         'pinned_collections' => '고정된 컬렉션',
         'pinned_routes'      => '고정된 경로',
         'all_routes'         => '모든 경로',
+        'follow'             => '',
+        'following'          => '',
         'social_link'        => ':platform 방문하기',
         'social_username'    => ':platform: :username',
         'social_link_host'   => ':platform: :host',

@@ -7,6 +7,11 @@ return [
         'range_too_broad' => 'Cette plage est trop large - la plage maximale autorisée est /:min.',
         'self_lockout'    => 'Vous ne pouvez pas bannir une plage qui inclut votre propre adresse IP.',
     ],
+    'translation_keeps_markup_rule' => [
+        'placeholders' => '',
+        'tags'         => '',
+        'plural_forms' => '',
+    ],
     'create_route_npc_chronological_rule' => [
         'message' => 'Npc(s) :npcs diedAt doit être avant engagedAt !',
     ],
@@ -28,5 +33,11 @@ return [
     ],
     'relative_url_rule' => [
         'not_relative' => 'Le lien doit être un chemin de ce site commençant par une seule barre oblique.',
+    ],
+    'vanity_key_rule' => [
+        'invalid'  => '',
+        'length'   => '',
+        'reserved' => '',
+        'taken'    => '',
     ],
 ];

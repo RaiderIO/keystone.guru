@@ -8,5 +8,7 @@ return [
     'animated-polylines'      => 'Animierte Polylinien',
     'advanced-simulation'     => 'Erweiterte Simulation',
     'ad-free-team-members'    => 'Werbefrei für Teammitglieder',
+    'npc-compendium-mcp'      => '',
+    'custom-urls'             => '',
 
 ];

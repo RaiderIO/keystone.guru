@@ -8,5 +8,7 @@ return [
     'animated-polylines'      => '动画折线',
     'advanced-simulation'     => '高级模拟',
     'ad-free-team-members'    => '团队成员无广告',
+    'npc-compendium-mcp'      => '',
+    'custom-urls'             => '',
 
 ];

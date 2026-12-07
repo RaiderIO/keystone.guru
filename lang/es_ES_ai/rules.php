@@ -7,6 +7,11 @@ return [
         'range_too_broad' => 'Este rango es demasiado amplio - el rango más amplio permitido es /:min.',
         'self_lockout'    => 'No puedes bloquear un rango que incluya tu propia dirección IP.',
     ],
+    'translation_keeps_markup_rule' => [
+        'placeholders' => '',
+        'tags'         => '',
+        'plural_forms' => '',
+    ],
     'create_route_npc_chronological_rule' => [
         'message' => '¡Npc(s) :npcs diedAt debe ser antes de engagedAt!',
     ],
@@ -28,5 +33,11 @@ return [
     ],
     'relative_url_rule' => [
         'not_relative' => 'El enlace debe ser una dirección de este sitio que empiece por una sola barra.',
+    ],
+    'vanity_key_rule' => [
+        'invalid'  => '',
+        'length'   => '',
+        'reserved' => '',
+        'taken'    => '',
     ],
 ];

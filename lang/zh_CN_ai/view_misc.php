@@ -1,12 +1,6 @@
 <?php
 
 return [
-
-    'table' => [
-        'affixrowtable' => [
-            'expansion_timewalking' => '%s 时光漫游',
-        ],
-    ],
     'about' => [
         'title'  => '关于',
         'header' => '关于 Keystone.guru',

@@ -4,6 +4,7 @@ return [
 
     'ie_not_supported' => 'Похоже, вы просматриваете Keystone.guru с помощью Internet Explorer. К сожалению, Internet Explorer
               не поддерживаемый браузер. Попробуйте Google Chrome, Mozilla Firefox или Microsoft Edge.',
+    'header'                          => '',
     'tagline'                         => 'Маршруты M+ делают прохождение подземелья проще',
     'tagline_description'             => 'Планируйте маршруты онлайн вместе со своей командой или находите маршруты, которые соответствуют вашему стилю игры и уровню навыков. Keystone.guru - это единственное место, где можно управлять своими M+ маршрутами и делиться ими.',
     'discover_routes'                 => 'Найти маршрут',

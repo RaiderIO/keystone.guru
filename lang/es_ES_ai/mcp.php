@@ -13,6 +13,8 @@ return [
         'unable_to_save_route'              => 'No se ha podido guardar la ruta.',
         'unable_to_save_pull'               => 'No se ha podido guardar el pull.',
         'unable_to_delete_pull'             => 'No se ha podido eliminar el pull.',
+        'route_not_managed_by_ai'           => '',
+        'unable_to_delete_route'            => '',
         'no_enemies_given'                  => 'Indica al menos un ID de pack o un ID de enemigo.',
         'unknown_pack_ids'                  => 'Estos IDs de pack no forman parte del mapeo de la mazmorra de la ruta: :ids.',
         'unknown_enemy_ids'                 => 'Estos IDs de enemigo no forman parte del mapeo de la mazmorra de la ruta: :ids.',

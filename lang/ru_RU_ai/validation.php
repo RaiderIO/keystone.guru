@@ -34,9 +34,12 @@ return [
             'new_password_confirm_required' => '',
         ],
         'notification' => [
-            'user_names_required' => '',
-            'user_name_unknown'   => '',
-            'role_required'       => '',
+            'user_names_required'            => '',
+            'user_name_unknown'              => '',
+            'role_required'                  => '',
+            'filter_required'                => '',
+            'filter_patreon_benefit_unknown' => '',
+            'filter_game_version_unknown'    => '',
         ],
         'bio' => [
             'max' => '',
@@ -56,6 +59,25 @@ return [
         ],
         'periods' => [
             'not_in_season' => '',
+        ],
+        'live_session_combat_log_lines' => [
+            'max' => '',
+        ],
+        'live_session_combat_log_line' => [
+            'max' => '',
+        ],
+        'translation_key' => [
+            'exists' => '',
+        ],
+        'translation_locale' => [
+            'in' => '',
+        ],
+        'translation_search' => [
+            'max' => '',
+        ],
+        'translation_suggestion' => [
+            'required' => '',
+            'max'      => '',
         ],
         'creator_search' => [
             'max' => '',
@@ -90,6 +112,10 @@ return [
         'dungeon_transport_linked_dungeon_transport_id' => [
             'exists' => '',
             'not_in' => '',
+        ],
+        'mdt_import_string' => [
+            'required' => '',
+            'max'      => '',
         ],
         'patreon_grant_reason' => [
             'required' => '',
@@ -138,6 +164,9 @@ return [
             'no_seasons' => '',
             'expansion'  => '',
             'fixed'      => '',
+        ],
+        'vanity_key' => [
+            'prohibited' => '',
         ],
         'collection_tag' => [
             'exists' => '',

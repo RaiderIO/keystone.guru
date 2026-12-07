@@ -13,6 +13,8 @@ return [
         'unable_to_save_route'              => 'Не удалось сохранить маршрут.',
         'unable_to_save_pull'               => 'Не удалось сохранить пул.',
         'unable_to_delete_pull'             => 'Не удалось удалить пул.',
+        'route_not_managed_by_ai'           => '',
+        'unable_to_delete_route'            => '',
         'no_enemies_given'                  => 'Укажите хотя бы один ID пака или ID врага.',
         'unknown_pack_ids'                  => 'Эти ID паков не входят в карту подземелья маршрута: :ids.',
         'unknown_enemy_ids'                 => 'Эти ID врагов не входят в карту подземелья маршрута: :ids.',

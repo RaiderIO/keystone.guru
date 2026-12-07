@@ -13,6 +13,8 @@ return [
         'unable_to_save_route'              => '无法保存路线。',
         'unable_to_save_pull'               => '无法保存拉怪。',
         'unable_to_delete_pull'             => '无法移除拉怪。',
+        'route_not_managed_by_ai'           => '',
+        'unable_to_delete_route'            => '',
         'no_enemies_given'                  => '请至少提供一个包 ID 或敌人 ID。',
         'unknown_pack_ids'                  => '这些包 ID 不属于该路线的地下城映射：:ids。',
         'unknown_enemy_ids'                 => '这些敌人 ID 不属于该路线的地下城映射：:ids。',

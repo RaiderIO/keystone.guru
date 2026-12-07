@@ -56,6 +56,18 @@ return [
     'npcservice' => [
         'all_dungeons' => 'Tous les donjons',
     ],
+    'dungeonroute' => [
+        'upgrade_draft' => [
+            'mdt_import_route_is_draft'     => '',
+            'mdt_import_route_is_sandbox'   => '',
+            'mdt_import_pending_draft'      => '',
+            'mdt_import_draft_changed'      => '',
+            'mdt_import_other_dungeon'      => '',
+            'mdt_import_string_has_errors'  => '',
+            'mdt_import_other_game_version' => '',
+            'mdt_import_outdated_mapping'   => '',
+        ],
+    ],
     'combatlogservice' => [
         'analyze_combat_log' => [
             'verify_error'     => 'Impossible de vérifier le journal de combat : :error',

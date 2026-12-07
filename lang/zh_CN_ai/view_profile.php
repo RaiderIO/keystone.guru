@@ -11,6 +11,8 @@ return [
         'privacy'                      => '隐私',
         'reports'                      => '报告',
         'api_tokens'                   => 'API 令牌',
+        'notifications'                => '',
+        'subscriptions'                => '',
         'menu_title'                   => '%s 的个人资料',
         'avatar'                       => '头像',
         'avatar_alt'                   => '用户头像',
@@ -98,6 +100,14 @@ return [
         'creator_public_profile_url_help'  => '此地址跟随您的用户名。更改用户名会改变此地址，使用旧地址的链接将失效。',
     ],
     'edittabs' => [
+        'subscriptions' => [
+            'title'                       => '',
+            'description'                 => '',
+            'empty'                       => '',
+            'table_header_creator'        => '',
+            'table_header_followed_since' => '',
+            'unfollow'                    => '',
+        ],
         'apitokens' => [
             'title'                   => 'API 令牌',
             'description'             => '个人访问令牌可让您自己的脚本和工具代表您使用 Keystone.guru API。请将令牌放在 "Authorization: Bearer <token>" 请求头中发送。',
@@ -115,6 +125,18 @@ return [
             'table_header_expires_at' => '过期时间',
             'revoke'                  => '撤销',
         ],
+        'notifications' => [
+            'title'                      => '',
+            'description'                => '',
+            'notifications_enabled'      => '',
+            'notifications_enabled_help' => '',
+            'table_header_type'          => '',
+            'channel_internal'           => '',
+            'channel_email'              => '',
+            'channel_unavailable'        => '',
+            'channel_unsupported'        => '',
+            'submit'                     => '',
+        ],
     ],
 
     'favorites' => [
@@ -122,6 +144,7 @@ return [
     ],
     'overview' => [
         'title'          => '概览',
+        'header'         => '',
         'route_coverage' => '路线覆盖',
         'route_overview' => '路线概览',
         'delete_routes'  => '删除路线…',
@@ -152,6 +175,8 @@ return [
         'pinned_collections' => '置顶合集',
         'pinned_routes'      => '置顶路线',
         'all_routes'         => '所有路线',
+        'follow'             => '',
+        'following'          => '',
         'social_link'        => '访问 :platform',
         'social_username'    => ':platform：:username',
         'social_link_host'   => ':platform：:host',

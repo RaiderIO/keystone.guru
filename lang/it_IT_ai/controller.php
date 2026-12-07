@@ -108,8 +108,9 @@ return [
             'route_updated'             => 'Percorso aggiornato',
             'route_created'             => 'Percorso creato',
             'upgrade_draft_created'     => 'È stata creata una bozza di aggiornamento. Sistemala qui: il percorso originale continua a mostrare il suo contenuto precedente finché non applichi le tue modifiche.',
-            'upgrade_applied'           => 'L\'aggiornamento è stato applicato al tuo percorso.',
-            'upgrade_discarded'         => 'La bozza di aggiornamento è stata scartata.',
+            'draft_applied'             => '',
+            'draft_discarded'           => '',
+            'mdt_import_draft_created'  => '',
         ],
         'continue_in_newer_season' => [
             'limit_reached'   => 'Hai raggiunto il numero massimo di percorsi che puoi creare.',
@@ -131,6 +132,11 @@ return [
             'npc_deleted_successfully' => 'NPC rimosso con successo',
         ],
     ],
+    'translation' => [
+        'flash' => [
+            'suggestion_saved' => '',
+        ],
+    ],
     'expansion' => [
         'flash' => [
             'unable_to_save_expansion' => 'Impossibile salvare l\'espansione',
@@ -147,6 +153,7 @@ return [
     'killzone' => [
         'error' => [
             'facade_location_not_convertible' => 'Impossibile posizionare il pull qui - questa posizione non appartiene a nessun piano di questo dungeon',
+            'location_outside_map'            => '',
             'unable_to_delete_pull'           => 'Impossibile eliminare il pull',
         ],
     ],
@@ -158,6 +165,11 @@ return [
             'email_not_verified'      => 'Il tuo indirizzo e-mail non è ancora stato verificato. Verificalo con il servizio con cui hai effettuato l\'accesso (ad es. Discord) e riprova.',
             'permission_denied'       => 'Impossibile registrarsi - la richiesta è stata negata. Per favore riprova.',
             'read_only_mode_enabled'  => 'La modalità di sola lettura è abilitata. Non puoi registrarti in questo momento.',
+        ],
+    ],
+    'overpulledenemy' => [
+        'error' => [
+            'live_session_busy' => '',
         ],
     ],
     'register' => [
@@ -218,6 +230,7 @@ return [
             'profile_updated'                  => 'Profilo aggiornato',
             'unexpected_error_when_saving'     => 'Si è verificato un errore inaspettato provando a salvare il tuo profilo',
             'privacy_settings_updated'         => 'Impostazioni sulla privacy aggiornate',
+            'notification_preferences_updated' => '',
             'creator_profile_updated'          => 'Profilo creatore aggiornato',
             'password_changed'                 => 'Password cambiata',
             'new_password_equals_old_password' => 'La nuova password è uguale a quella vecchia',
@@ -289,4 +302,12 @@ return [
             'all_marked_read' => 'Tutte le notifiche sono state segnate come lette',
         ],
     ],
+
+    'api' => [
+        'live_session_combat_log' => [
+            'stored'          => '',
+            'duplicate_batch' => '',
+        ],
+    ],
+
 ];

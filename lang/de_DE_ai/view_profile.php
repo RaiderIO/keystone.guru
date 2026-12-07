@@ -11,6 +11,8 @@ return [
         'privacy'                      => 'Datenschutz',
         'reports'                      => 'Berichte',
         'api_tokens'                   => 'API-Tokens',
+        'notifications'                => '',
+        'subscriptions'                => '',
         'menu_title'                   => '%s\'s Profil',
         'avatar'                       => 'Avatar',
         'avatar_alt'                   => 'Benutzeravatar',
@@ -98,6 +100,14 @@ return [
         'creator_public_profile_url_help'  => 'Diese Adresse richtet sich nach deinem Benutzernamen. Änderst du deinen Benutzernamen, ändert sie sich mit, und Links mit der alten Adresse funktionieren nicht mehr.',
     ],
     'edittabs' => [
+        'subscriptions' => [
+            'title'                       => '',
+            'description'                 => '',
+            'empty'                       => '',
+            'table_header_creator'        => '',
+            'table_header_followed_since' => '',
+            'unfollow'                    => '',
+        ],
         'apitokens' => [
             'title'                   => 'API-Tokens',
             'description'             => 'Mit persönlichen Zugriffstokens können deine eigenen Skripte und Tools die Keystone.guru-API in deinem Namen nutzen. Sende einen davon als "Authorization: Bearer <token>"-Header.',
@@ -115,6 +125,18 @@ return [
             'table_header_expires_at' => 'Läuft ab am',
             'revoke'                  => 'Widerrufen',
         ],
+        'notifications' => [
+            'title'                      => '',
+            'description'                => '',
+            'notifications_enabled'      => '',
+            'notifications_enabled_help' => '',
+            'table_header_type'          => '',
+            'channel_internal'           => '',
+            'channel_email'              => '',
+            'channel_unavailable'        => '',
+            'channel_unsupported'        => '',
+            'submit'                     => '',
+        ],
     ],
 
     'favorites' => [
@@ -122,6 +144,7 @@ return [
     ],
     'overview' => [
         'title'          => 'Übersicht',
+        'header'         => '',
         'route_coverage' => 'Routenabdeckung',
         'route_overview' => 'Routenübersicht',
         'delete_routes'  => 'Routen löschen…',
@@ -152,6 +175,8 @@ return [
         'pinned_collections' => 'Angeheftete Sammlungen',
         'pinned_routes'      => 'Angeheftete Routen',
         'all_routes'         => 'Alle Routen',
+        'follow'             => '',
+        'following'          => '',
         'social_link'        => ':platform besuchen',
         'social_username'    => ':platform: :username',
         'social_link_host'   => ':platform: :host',

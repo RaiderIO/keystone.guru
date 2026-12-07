@@ -13,6 +13,8 @@ return [
         'unable_to_save_route'              => '',
         'unable_to_save_pull'               => '',
         'unable_to_delete_pull'             => '',
+        'route_not_managed_by_ai'           => '',
+        'unable_to_delete_route'            => '',
         'no_enemies_given'                  => '',
         'unknown_pack_ids'                  => '',
         'unknown_enemy_ids'                 => '',
