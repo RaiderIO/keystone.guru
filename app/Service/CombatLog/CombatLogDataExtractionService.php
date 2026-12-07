@@ -11,6 +11,7 @@ use App\Models\CombatLog\CombatLogAnalyze;
 use App\Models\CombatLog\CombatLogAnalyzeStatus;
 use App\Models\CombatLog\ParsedCombatLog;
 use App\Models\Dungeon;
+use App\Models\GameServerRegion;
 use App\Repositories\Interfaces\CombatLog\ParsedCombatLogRepositoryInterface;
 use App\Service\CombatLog\DataExtractors\DataExtractorFactoryInterface;
 use App\Service\CombatLog\DataExtractors\DataExtractorInterface;
@@ -159,7 +160,7 @@ class CombatLogDataExtractionService implements CombatLogDataExtractionServiceIn
             }
 
             $affixGroup = null;
-            $season     = $this->seasonService->getActiveSeasonForDungeon($dungeon);
+            $season     = $this->seasonService->getActiveSeasonForDungeon($dungeon, GameServerRegion::getDefaultRegion());
             if ($season !== null && $affixIds !== null) {
                 /** @var AffixGroup|null $affixGroup */
                 $affixGroup = AffixGroup::findMatchingAffixGroupsForAffixIds($season, collect($affixIds)->values())->first();

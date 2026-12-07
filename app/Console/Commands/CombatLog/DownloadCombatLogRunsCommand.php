@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands\CombatLog;
 
+use App\Models\GameServerRegion;
 use App\Models\Season;
 use App\Service\RaiderIO\Dtos\CombatLogSegment;
 use App\Service\RaiderIO\Dtos\SearchAdvancedRun;
@@ -61,7 +62,7 @@ class DownloadCombatLogRunsCommand extends Command
 
     public function handle(): int
     {
-        $season = $this->seasonService->getCurrentSeason();
+        $season = $this->seasonService->getCurrentSeason(GameServerRegion::getDefaultRegion());
 
         if ($season === null) {
             $this->warn('combatlog:downloadruns — no current season found, skipping');

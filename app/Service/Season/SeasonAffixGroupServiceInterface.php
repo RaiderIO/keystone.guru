@@ -13,26 +13,26 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 
 /**
- * Every nullable `$region` means the system default region when null, never the viewer's; callers serving a request
- * resolve the viewer's region and pass it in.
+ * Every `$region` is required: callers serving a request pass the viewer's region, console commands and jobs pass
+ * `GameServerRegion::getDefaultRegion()`.
  */
 interface SeasonAffixGroupServiceInterface
 {
     /**
      * @throws Exception
      */
-    public function getAffixGroupAt(Season $season, Carbon $date, ?GameServerRegion $region = null): ?AffixGroup;
+    public function getAffixGroupAt(Season $season, Carbon $date, GameServerRegion $region): ?AffixGroup;
 
     /**
      * @throws Exception
      */
-    public function getAffixGroupIndexAt(Carbon $date, ?GameServerRegion $region = null, ?Expansion $expansion = null): ?int;
+    public function getAffixGroupIndexAt(Carbon $date, GameServerRegion $region, ?Expansion $expansion = null): ?int;
 
-    public function getWeeksSinceStartAt(Season $season, Carbon $date, ?GameServerRegion $region = null): int;
+    public function getWeeksSinceStartAt(Season $season, Carbon $date, GameServerRegion $region): int;
 
-    public function getAffixGroupIterations(Season $season, ?GameServerRegion $region = null): int;
+    public function getAffixGroupIterations(Season $season, GameServerRegion $region): int;
 
-    public function getAffixGroupIterationsAt(Season $season, Carbon $date, ?GameServerRegion $region = null): int;
+    public function getAffixGroupIterationsAt(Season $season, Carbon $date, GameServerRegion $region): int;
 
     /**
      * @throws Exception
@@ -42,24 +42,24 @@ interface SeasonAffixGroupServiceInterface
     /**
      * @throws Exception
      */
-    public function getNextAffixGroupInRegion(Season $season, ?GameServerRegion $region = null): ?AffixGroup;
+    public function getNextAffixGroupInRegion(Season $season, GameServerRegion $region): ?AffixGroup;
 
     /**
      * @throws Exception
      */
-    public function getCurrentAffixGroup(Season $season, ?GameServerRegion $region = null): ?AffixGroup;
+    public function getCurrentAffixGroup(Season $season, GameServerRegion $region): ?AffixGroup;
 
     /**
      * @throws Exception
      */
-    public function getNextAffixGroup(Season $season, ?GameServerRegion $region = null): ?AffixGroup;
+    public function getNextAffixGroup(Season $season, GameServerRegion $region): ?AffixGroup;
 
     /**
      * @throws Exception
      */
-    public function getPresetForAffixGroup(Season $season, AffixGroup $affixGroup, ?GameServerRegion $region = null): int;
+    public function getPresetForAffixGroup(Season $season, AffixGroup $affixGroup, GameServerRegion $region): int;
 
-    public function getPresetAtDate(Season $season, Carbon $date, ?GameServerRegion $region = null): int;
+    public function getPresetAtDate(Season $season, Carbon $date, GameServerRegion $region): int;
 
     /**
      * @return Collection<int, Affix>

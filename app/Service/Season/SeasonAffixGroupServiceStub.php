@@ -18,27 +18,27 @@ use Illuminate\Support\Collection;
  */
 class SeasonAffixGroupServiceStub implements SeasonAffixGroupServiceInterface
 {
-    public function getAffixGroupAt(Season $season, Carbon $date, ?GameServerRegion $region = null): ?AffixGroup
+    public function getAffixGroupAt(Season $season, Carbon $date, GameServerRegion $region): ?AffixGroup
     {
         return null;
     }
 
-    public function getAffixGroupIndexAt(Carbon $date, ?GameServerRegion $region = null, ?Expansion $expansion = null): ?int
+    public function getAffixGroupIndexAt(Carbon $date, GameServerRegion $region, ?Expansion $expansion = null): ?int
     {
         return null;
     }
 
-    public function getWeeksSinceStartAt(Season $season, Carbon $date, ?GameServerRegion $region = null): int
+    public function getWeeksSinceStartAt(Season $season, Carbon $date, GameServerRegion $region): int
     {
         return 0;
     }
 
-    public function getAffixGroupIterations(Season $season, ?GameServerRegion $region = null): int
+    public function getAffixGroupIterations(Season $season, GameServerRegion $region): int
     {
         return 0;
     }
 
-    public function getAffixGroupIterationsAt(Season $season, Carbon $date, ?GameServerRegion $region = null): int
+    public function getAffixGroupIterationsAt(Season $season, Carbon $date, GameServerRegion $region): int
     {
         return 0;
     }
@@ -48,27 +48,27 @@ class SeasonAffixGroupServiceStub implements SeasonAffixGroupServiceInterface
         return null;
     }
 
-    public function getNextAffixGroupInRegion(Season $season, ?GameServerRegion $region = null): ?AffixGroup
+    public function getNextAffixGroupInRegion(Season $season, GameServerRegion $region): ?AffixGroup
     {
         return null;
     }
 
-    public function getCurrentAffixGroup(Season $season, ?GameServerRegion $region = null): ?AffixGroup
+    public function getCurrentAffixGroup(Season $season, GameServerRegion $region): ?AffixGroup
     {
         return null;
     }
 
-    public function getNextAffixGroup(Season $season, ?GameServerRegion $region = null): ?AffixGroup
+    public function getNextAffixGroup(Season $season, GameServerRegion $region): ?AffixGroup
     {
         return null;
     }
 
-    public function getPresetForAffixGroup(Season $season, AffixGroup $affixGroup, ?GameServerRegion $region = null): int
+    public function getPresetForAffixGroup(Season $season, AffixGroup $affixGroup, GameServerRegion $region): int
     {
         return 0;
     }
 
-    public function getPresetAtDate(Season $season, Carbon $date, ?GameServerRegion $region = null): int
+    public function getPresetAtDate(Season $season, Carbon $date, GameServerRegion $region): int
     {
         return 0;
     }

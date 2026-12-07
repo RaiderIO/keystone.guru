@@ -178,7 +178,7 @@ final class GetDisplayedAffixGroupsTest extends PublicTestCase
         $this->assertNotNull($currentWeek);
 
         // Assert - the displayed current week equals the authoritative "current affix" shown on the page
-        $currentAffixGroup = $service->getCurrentAffixGroup($season);
+        $currentAffixGroup = $service->getCurrentAffixGroup($season, GameServerRegion::getDefaultRegion());
         $this->assertNotNull($currentAffixGroup);
         $this->assertSame($currentAffixGroup->id, $currentWeek['affix_group']->id);
     }
@@ -330,7 +330,7 @@ final class GetDisplayedAffixGroupsTest extends PublicTestCase
 
         // Assert
         $this->assertCount($season->affix_group_count + 2, $result);
-        $currentAffixGroup = $service->getCurrentAffixGroup($season);
+        $currentAffixGroup = $service->getCurrentAffixGroup($season, GameServerRegion::getDefaultRegion());
         $this->assertNotNull($currentAffixGroup);
         $this->assertSame($currentAffixGroup->id, $currentWeek['affix_group']->id);
     }

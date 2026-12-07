@@ -51,7 +51,7 @@ class AdminToolsAutoRouteCoverageController extends Controller
         KillZoneEnemyRepositoryInterface              $killZoneEnemyRepository,
     ): View {
         $days   = $request->getDays();
-        $season = $seasonService->getCurrentSeason(null, GameServerRegion::getUserOrDefaultRegion($request->user()));
+        $season = $seasonService->getCurrentSeason(GameServerRegion::getUserOrDefaultRegion($request->user()));
 
         if ($season === null) {
             return view('admin.tools.combatlog.route.coverage', [

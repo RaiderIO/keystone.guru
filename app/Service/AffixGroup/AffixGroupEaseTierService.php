@@ -7,6 +7,7 @@ use App\Models\AffixGroup\AffixGroup;
 use App\Models\AffixGroup\AffixGroupEaseTier;
 use App\Models\AffixGroup\AffixGroupEaseTierPull;
 use App\Models\Dungeon;
+use App\Models\GameServerRegion;
 use App\Service\AffixGroup\Logging\AffixGroupEaseTierServiceLoggingInterface;
 use App\Service\Season\SeasonAffixGroupServiceInterface;
 use App\Service\Season\SeasonServiceInterface;
@@ -86,17 +87,17 @@ class AffixGroupEaseTierService implements AffixGroupEaseTierServiceInterface
      * @param  array<string, mixed> $tierListsResponse
      * @throws Exception
      */
-    public function parseTierList(array $tierListsResponse): ?AffixGroupEaseTierPull
+    public function parseTierList(array $tierListsResponse, GameServerRegion $region): ?AffixGroupEaseTierPull
     {
         $lastEaseTierPull = AffixGroupEaseTierPull::latest()->first();
 
         $affixGroupString = $tierListsResponse['encounterTierList']['label'];
         // TWW S1 _kinda_ did away with affixes, but I still have them, Archon removed them
         // so I'm just subbing them with the current affix group if not set
-        $currentSeason = $this->seasonService->getCurrentSeason();
+        $currentSeason = $this->seasonService->getCurrentSeason($region);
         $affixGroup    = $affixGroupString === null
-            ? ($currentSeason !== null ? $this->seasonAffixGroupService->getCurrentAffixGroup($currentSeason) : null)
-            : $this->getAffixGroupByString($affixGroupString);
+            ? ($currentSeason !== null ? $this->seasonAffixGroupService->getCurrentAffixGroup($currentSeason, $region) : null)
+            : $this->getAffixGroupByString($affixGroupString, $region);
 
         if ($affixGroup === null) {
             $this->log->parseTierListUnknownAffixGroup(affixGroupString: $affixGroupString);
@@ -239,9 +240,9 @@ class AffixGroupEaseTierService implements AffixGroupEaseTierServiceInterface
     /**
      * {@inheritdoc}
      */
-    public function getAffixGroupByString(string $easeTierAffixString): ?AffixGroup
+    public function getAffixGroupByString(string $easeTierAffixString, GameServerRegion $region): ?AffixGroup
     {
-        $currentSeason = $this->seasonService->getCurrentSeason();
+        $currentSeason = $this->seasonService->getCurrentSeason($region);
         if ($currentSeason === null) {
             return null;
         }
@@ -280,7 +281,7 @@ class AffixGroupEaseTierService implements AffixGroupEaseTierServiceInterface
         // active - which no affix string can tell apart. Ease tiers are stored and read per affix group, so picking
         // the wrong one hides them entirely. The tier list is always that of the current week, so prefer the affix
         // group of the current week whenever it has the given affixes.
-        $currentAffixGroup = $this->seasonAffixGroupService->getCurrentAffixGroup($currentSeason);
+        $currentAffixGroup = $this->seasonAffixGroupService->getCurrentAffixGroup($currentSeason, $region);
 
         // The current affix group may belong to another season than the one resolved here
         if ($currentAffixGroup !== null &&

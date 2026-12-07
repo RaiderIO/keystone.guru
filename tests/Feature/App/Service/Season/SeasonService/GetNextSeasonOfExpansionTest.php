@@ -23,7 +23,7 @@ final class GetNextSeasonOfExpansionTest extends PublicTestCase
         $usRegion     = GameServerRegion::where('key', GameServerRegion::AMERICAS)->firstOrFail();
 
         // Act
-        $result = $service->getNextSeasonOfExpansion($bfaExpansion, $usRegion);
+        $result = $service->getNextSeasonOfExpansion($usRegion, $bfaExpansion);
 
         // Assert
         $this->assertNull($result);
@@ -42,7 +42,7 @@ final class GetNextSeasonOfExpansionTest extends PublicTestCase
         );
 
         // Act
-        $result = $service->getNextSeasonOfExpansion($twwExpansion, $usRegion);
+        $result = $service->getNextSeasonOfExpansion($usRegion, $twwExpansion);
 
         // Assert
         $this->assertNotNull($result);

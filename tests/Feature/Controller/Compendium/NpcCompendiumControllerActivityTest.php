@@ -9,6 +9,7 @@ use App\Models\CombatLog\CombatLogSpellEvent;
 use App\Models\CombatLog\CombatLogSpellEventType;
 use App\Models\CombatLog\SpellProperty;
 use App\Models\Dungeon;
+use App\Models\GameServerRegion;
 use App\Models\GameVersion\GameVersion;
 use App\Models\Npc\NpcSpell;
 use App\Models\Spell\Spell;
@@ -48,7 +49,7 @@ final class NpcCompendiumControllerActivityTest extends PublicTestCase
         // redirects away from anything else. Taking the highest season id instead breaks as soon as an
         // upcoming season is seeded ahead of its start date, which is exactly what happens every time a
         // new season's mapping is prepared in advance.
-        $currentSeason = app(SeasonServiceInterface::class)->getCurrentSeason();
+        $currentSeason = app(SeasonServiceInterface::class)->getCurrentSeason(GameServerRegion::getDefaultRegion());
         $this->assertNotNull($currentSeason);
         $this->dungeon = $currentSeason->dungeons()->firstOrFail();
     }

@@ -198,7 +198,7 @@ class ProfileController extends Controller
         /** @var User $user */
         $user = Auth::user();
 
-        $season ??= $seasonService->getCurrentSeason(null, GameServerRegion::getUserOrDefaultRegion($user));
+        $season ??= $seasonService->getCurrentSeason(GameServerRegion::getUserOrDefaultRegion($user));
 
         return view('profile.overview', [
             'dungeonRoutes' => $season !== null ? $coverageService->getForUser($user, $season) : collect(),

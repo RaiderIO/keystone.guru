@@ -9,6 +9,7 @@ use App\Models\CharacterRace;
 use App\Models\CombatLog\CombatLogParsingCriterion;
 use App\Models\CombatLog\ParsedCombatLog;
 use App\Models\Dungeon;
+use App\Models\GameServerRegion;
 use App\Models\Interfaces\CombatLogCriterionModelInterface;
 use App\Models\Season;
 use App\Service\CombatLog\CombatLogParsingCriteriaServiceInterface;
@@ -48,7 +49,7 @@ class PollCombatLogRunsCommand extends Command
 
     public function handle(): int
     {
-        $season = $this->seasonService->getCurrentSeason();
+        $season = $this->seasonService->getCurrentSeason(GameServerRegion::getDefaultRegion());
 
         if ($season === null) {
             $this->warn('combatlog:pollruns — no current season found, skipping');

@@ -3,6 +3,7 @@
 namespace Tests\Feature\App\Service\MDT;
 
 use App\Logic\MDT\IO\MDT2Codec;
+use App\Models\GameServerRegion;
 use App\Models\KillZone\KillZone;
 use App\Models\MDTImport;
 use App\Service\MDT\MDTImportStringServiceInterface;
@@ -108,8 +109,8 @@ final class MDTImportStringServiceMDT2Test extends MDTImportStringServiceTestBas
             $mdt2String = (new MDT2Codec())->encode($decoded);
 
             // getDetails also proves the natively-decoded PHP array marshals into Lua's ValidateImportPreset
-            $legacyDetails = $importStringService->setEncodedString($legacyString)->getDetails(collect(), collect());
-            $mdt2Details   = $importStringService->setEncodedString($mdt2String)->getDetails(collect(), collect());
+            $legacyDetails = $importStringService->setEncodedString($legacyString)->getDetails(collect(), collect(), GameServerRegion::getDefaultRegion());
+            $mdt2Details   = $importStringService->setEncodedString($mdt2String)->getDetails(collect(), collect(), GameServerRegion::getDefaultRegion());
 
             $legacyImportedRoute = $this->importStringToDungeonRoute($legacyString);
             $mdt2ImportedRoute   = $this->importStringToDungeonRoute($mdt2String);

@@ -30,10 +30,9 @@ interface DungeonRouteSeasonContinuationServiceInterface
      * Copies the route into its continuation season: the copy moves to the dungeon's latest mapping version and
      * keeps only the affix groups of that season, the original is left as it is.
      *
-     * @param GameServerRegion|null $region The region whose current affix group the copy defaults to; null for the
-     *                                      default region.
+     * @param GameServerRegion $region The region whose current affix group the copy defaults to.
      *
      * @throws SeasonContinuationException
      */
-    public function continueInNewerSeason(DungeonRoute $source, ?GameServerRegion $region = null): DungeonRoute;
+    public function continueInNewerSeason(DungeonRoute $source, GameServerRegion $region): DungeonRoute;
 }

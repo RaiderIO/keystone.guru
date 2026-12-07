@@ -29,10 +29,8 @@ class ExpansionService implements ExpansionServiceInterface
     /**
      * {@inheritDoc}
      */
-    public function getExpansionAt(Carbon $carbon, ?GameServerRegion $gameServerRegion = null): ?Expansion
+    public function getExpansionAt(Carbon $carbon, GameServerRegion $gameServerRegion): ?Expansion
     {
-        $gameServerRegion ??= GameServerRegion::getDefaultRegion();
-
         /** @var Expansion|null $expansion */
         $expansion = Expansion::whereRaw(
             'DATE_ADD(DATE_ADD(`released_at`, INTERVAL ? day), INTERVAL ? hour) < ?',
@@ -50,10 +48,8 @@ class ExpansionService implements ExpansionServiceInterface
     /**
      * {@inheritDoc}
      */
-    public function getCurrentExpansion(?GameServerRegion $gameServerRegion = null): Expansion
+    public function getCurrentExpansion(GameServerRegion $gameServerRegion): Expansion
     {
-        $gameServerRegion ??= GameServerRegion::getDefaultRegion();
-
         // Called from all over a single request - the controller, the repositories and the view
         // composers each asked the database again for the same row (#4587)
         $currentExpansion = $this->currentExpansionCache->get($gameServerRegion->key);
@@ -66,7 +62,7 @@ class ExpansionService implements ExpansionServiceInterface
         return $currentExpansion;
     }
 
-    public function getNextExpansion(?GameServerRegion $gameServerRegion = null): ?Expansion
+    public function getNextExpansion(GameServerRegion $gameServerRegion): ?Expansion
     {
         $currentExpansion = $this->getCurrentExpansion($gameServerRegion);
         $nextExpansion    = $this->getExpansionAt(Carbon::now()->addWeeks(12), $gameServerRegion);
@@ -88,10 +84,8 @@ class ExpansionService implements ExpansionServiceInterface
     /**
      * {@inheritDoc}
      */
-    public function getCurrentSeason(Expansion $expansion, ?GameServerRegion $gameServerRegion = null): ?Season
+    public function getCurrentSeason(Expansion $expansion, GameServerRegion $gameServerRegion): ?Season
     {
-        $gameServerRegion ??= GameServerRegion::getDefaultRegion();
-
         // Expansion::currentSeason() memoises on the model instance, and a request holds several
         // instances of the same expansion row because of the default eager loads (#4587)
         $key = sprintf('%d-%s', $expansion->id, $gameServerRegion->key);
@@ -106,7 +100,7 @@ class ExpansionService implements ExpansionServiceInterface
     /**
      * {@inheritDoc}
      */
-    public function getNextSeason(Expansion $expansion, ?GameServerRegion $gameServerRegion = null): ?Season
+    public function getNextSeason(Expansion $expansion, GameServerRegion $gameServerRegion): ?Season
     {
         return $expansion->nextSeason($gameServerRegion);
     }
@@ -136,7 +130,7 @@ class ExpansionService implements ExpansionServiceInterface
      *
      * @throws Exception
      */
-    public function getNextAffixGroup(Expansion $expansion, ?GameServerRegion $gameServerRegion = null): ?AffixGroup
+    public function getNextAffixGroup(Expansion $expansion, GameServerRegion $gameServerRegion): ?AffixGroup
     {
         $season = $this->getCurrentSeason($expansion, $gameServerRegion);
 
@@ -147,8 +141,8 @@ class ExpansionService implements ExpansionServiceInterface
      * {@inheritDoc}
      */
     public function getCurrentSeasonAffixGroups(
-        Expansion         $expansion,
-        ?GameServerRegion $gameServerRegion = null,
+        Expansion        $expansion,
+        GameServerRegion $gameServerRegion,
     ): Collection {
         $currentSeason = $this->getCurrentSeason($expansion, $gameServerRegion);
 

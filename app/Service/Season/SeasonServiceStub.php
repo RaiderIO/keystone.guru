@@ -18,7 +18,7 @@ use Illuminate\Support\Collection;
  */
 class SeasonServiceStub implements SeasonServiceInterface
 {
-    public function getSeasons(?Expansion $expansion = null, ?GameServerRegion $region = null): Collection
+    public function getSeasons(GameServerRegion $region, ?Expansion $expansion = null): Collection
     {
         return collect();
     }
@@ -33,7 +33,7 @@ class SeasonServiceStub implements SeasonServiceInterface
         return new Season();
     }
 
-    public function getNextSeason(Season $season, ?GameServerRegion $region = null): ?Season
+    public function getNextSeason(Season $season, GameServerRegion $region): ?Season
     {
         return null;
     }
@@ -48,17 +48,17 @@ class SeasonServiceStub implements SeasonServiceInterface
         return null;
     }
 
-    public function getSeasonAt(Carbon $date, ?Expansion $expansion = null, ?GameServerRegion $region = null): ?Season
+    public function getSeasonAt(Carbon $date, GameServerRegion $region, ?Expansion $expansion = null): ?Season
     {
         return null;
     }
 
-    public function getCurrentSeason(?Expansion $expansion = null, ?GameServerRegion $region = null): ?Season
+    public function getCurrentSeason(GameServerRegion $region, ?Expansion $expansion = null): ?Season
     {
         return null;
     }
 
-    public function getNextSeasonOfExpansion(?Expansion $expansion = null, ?GameServerRegion $region = null): ?Season
+    public function getNextSeasonOfExpansion(GameServerRegion $region, ?Expansion $expansion = null): ?Season
     {
         return null;
     }
@@ -73,12 +73,12 @@ class SeasonServiceStub implements SeasonServiceInterface
         return null;
     }
 
-    public function getCurrentSeasonForDungeon(Dungeon $dungeon, ?GameServerRegion $region = null): ?Season
+    public function getCurrentSeasonForDungeon(Dungeon $dungeon, GameServerRegion $region): ?Season
     {
         return null;
     }
 
-    public function getActiveSeasonForDungeon(Dungeon $dungeon, ?GameServerRegion $region = null): ?Season
+    public function getActiveSeasonForDungeon(Dungeon $dungeon, GameServerRegion $region): ?Season
     {
         return null;
     }

@@ -53,10 +53,10 @@ class SiteController extends Controller
         Request                         $request,
     ): View {
         $userOrDefaultRegion = GameServerRegion::getUserOrDefaultRegion($request->user());
-        $weeklyRoutes        = $dungeonRouteRepository->getWeeklyRoutes(region: $userOrDefaultRegion);
+        $weeklyRoutes        = $dungeonRouteRepository->getWeeklyRoutes($userOrDefaultRegion);
 
         $userOrDefaultGameVersion = GameVersion::getUserOrDefaultGameVersion($request->user());
-        $season                   = $seasonService->getCurrentSeason($userOrDefaultGameVersion->expansion, $userOrDefaultRegion);
+        $season                   = $seasonService->getCurrentSeason($userOrDefaultRegion, $userOrDefaultGameVersion->expansion);
 
         $popularDungeonRoutesByDungeon = $discoverService
             ->withSeason($season)
@@ -189,7 +189,7 @@ class SiteController extends Controller
         $offset    = (int)$request->get('offset', 0);
         $offset    = max(min($offset, $maxOffset), $minOffset);
 
-        $currentSeason = $seasonService->getCurrentSeason($currentExpansion, $userOrDefaultRegion);
+        $currentSeason = $seasonService->getCurrentSeason($userOrDefaultRegion, $currentExpansion);
 
         $currentAffixGroup = $currentSeason !== null ? $seasonAffixGroupService->getCurrentAffixGroup($currentSeason, $userOrDefaultRegion) : null;
         $nextAffixGroup    = $currentSeason !== null ? $seasonAffixGroupService->getNextAffixGroup($currentSeason, $userOrDefaultRegion) : null;

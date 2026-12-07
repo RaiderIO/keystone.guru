@@ -6,6 +6,7 @@ use App\Http\View\Composers\HeaderComposer;
 use App\Models\AffixGroup\AffixGroup;
 use App\Models\Dungeon;
 use App\Models\DungeonKey;
+use App\Models\GameServerRegion;
 use App\Models\GameVersion\GameVersion;
 use App\Models\PageViewCount;
 use App\Service\Dungeon\DungeonServiceInterface;
@@ -727,7 +728,7 @@ final class DungeonContextStripTest extends PublicTestCase
      */
     private function getDungeons(string $gameVersionKey): Collection
     {
-        return app(DungeonServiceInterface::class)->getDungeonsForGameVersion(GameVersion::query()->where('key', $gameVersionKey)->firstOrFail());
+        return app(DungeonServiceInterface::class)->getDungeonsForGameVersion(GameVersion::query()->where('key', $gameVersionKey)->firstOrFail(), GameServerRegion::getDefaultRegion());
     }
 
     /**

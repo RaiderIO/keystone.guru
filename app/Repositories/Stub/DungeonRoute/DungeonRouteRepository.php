@@ -92,7 +92,7 @@ class DungeonRouteRepository extends StubRepository implements DungeonRouteRepos
     /**
      * @return Collection<string, Collection<int, WeeklyRoute>>
      */
-    public function getWeeklyRoutes(?Dungeon $dungeon = null, ?Season $season = null, ?GameServerRegion $region = null): Collection
+    public function getWeeklyRoutes(GameServerRegion $region, ?Dungeon $dungeon = null, ?Season $season = null): Collection
     {
         return collect();
     }

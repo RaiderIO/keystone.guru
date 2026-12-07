@@ -5,6 +5,7 @@ namespace App\Console\Commands\Scheduler\Discover;
 use App\Console\Commands\Scheduler\SchedulerCommand;
 use App\Jobs\RefreshDiscoverCache;
 use App\Models\Expansion;
+use App\Models\GameServerRegion;
 use App\Models\Season;
 use App\Service\DungeonRoute\DiscoverServiceInterface;
 use App\Service\Expansion\ExpansionServiceInterface;
@@ -51,11 +52,12 @@ class Cache extends SchedulerCommand
 
             // Disable cache so that we may refresh it
             $discoverService = $discoverService->withCache(false);
+            $region          = GameServerRegion::getDefaultRegion();
 
             $expansions = array_filter([
-                $expansionService->getCurrentExpansion(),
+                $expansionService->getCurrentExpansion($region),
                 // Next expansion is usually going to be empty, unless we're actively approaching a new expansion
-                $expansionService->getNextExpansion(),
+                $expansionService->getNextExpansion($region),
             ]);
 
             // Refresh caches for all categories
@@ -75,8 +77,8 @@ class Cache extends SchedulerCommand
                 // In theory this can lead to cache misses when we're in the process of switching seasons, but I'll take it
                 /** @var Season[] $seasons */
                 $seasons = array_filter([
-                    $expansionService->getCurrentSeason($expansion),
-                    $expansionService->getNextSeason($expansion),
+                    $expansionService->getCurrentSeason($expansion, $region),
+                    $expansionService->getNextSeason($expansion, $region),
                 ]);
 
                 // Now, if this expansion has a current season, re-build all the pages as if they're viewing the
@@ -89,8 +91,8 @@ class Cache extends SchedulerCommand
                     // Only cache the current and next affix groups
                     // The other affix groups are not queried as often so they can miss the cache
                     $affixGroups = array_filter([
-                        $seasonAffixGroupService->getCurrentAffixGroup($season),
-                        $seasonAffixGroupService->getNextAffixGroup($season),
+                        $seasonAffixGroupService->getCurrentAffixGroup($season, $region),
+                        $seasonAffixGroupService->getNextAffixGroup($season, $region),
                     ]);
 
                     foreach ($affixGroups as $affixGroup) {

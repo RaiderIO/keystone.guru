@@ -5,6 +5,7 @@ namespace Tests\Feature\Controller\DungeonRoute;
 use App\Models\Dungeon;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\DungeonRoute\DungeonRouteAffixGroup;
+use App\Models\GameServerRegion;
 use App\Models\GameVersion\GameVersion;
 use App\Models\PublishedState;
 use App\Models\Season;
@@ -109,7 +110,7 @@ final class DungeonRouteDiscoverDisplayedRoutesTest extends PublicTestCase
     {
         // Arrange
         $gameVersion = GameVersion::getDefaultGameVersion();
-        $season      = app(SeasonServiceInterface::class)->getCurrentSeason($gameVersion->expansion);
+        $season      = app(SeasonServiceInterface::class)->getCurrentSeason(GameServerRegion::getDefaultRegion(), $gameVersion->expansion);
         self::assertNotNull($season);
         $dungeon    = $season->dungeons()->active()->firstOrFail();
         $parameters = collect([
@@ -207,7 +208,7 @@ final class DungeonRouteDiscoverDisplayedRoutesTest extends PublicTestCase
         $dungeonRoute = DungeonRoute::factory()->create([
             'dungeon_id'         => $dungeon->id,
             'mapping_version_id' => $mappingVersion->id,
-            'season_id'          => app(SeasonServiceInterface::class)->getActiveSeasonForDungeon($dungeon)?->id,
+            'season_id'          => app(SeasonServiceInterface::class)->getActiveSeasonForDungeon($dungeon, GameServerRegion::getDefaultRegion())?->id,
             'team_id'            => null,
             'published_state_id' => PublishedState::ALL[PublishedState::WORLD],
             'teeming'            => false,
@@ -216,7 +217,7 @@ final class DungeonRouteDiscoverDisplayedRoutesTest extends PublicTestCase
             'published_at'       => Carbon::now(),
         ]);
 
-        $currentAffixGroup = app(SeasonAffixGroupServiceInterface::class)->getCurrentAffixGroup($season);
+        $currentAffixGroup = app(SeasonAffixGroupServiceInterface::class)->getCurrentAffixGroup($season, GameServerRegion::getDefaultRegion());
         $this->assertNotNull($currentAffixGroup, 'Expected the current season to have an affix group this week');
         DungeonRouteAffixGroup::create([
             'dungeon_route_id' => $dungeonRoute->id,
@@ -248,7 +249,7 @@ final class DungeonRouteDiscoverDisplayedRoutesTest extends PublicTestCase
         $dungeonRoute = DungeonRoute::factory()->create([
             'dungeon_id'         => $dungeon->id,
             'mapping_version_id' => $mappingVersion->id,
-            'season_id'          => app(SeasonServiceInterface::class)->getActiveSeasonForDungeon($dungeon)?->id,
+            'season_id'          => app(SeasonServiceInterface::class)->getActiveSeasonForDungeon($dungeon, GameServerRegion::getDefaultRegion())?->id,
             'team_id'            => null,
             'published_state_id' => PublishedState::ALL[PublishedState::WORLD],
             'teeming'            => false,

@@ -36,10 +36,10 @@ interface DungeonServiceInterface
     /**
      * The first dungeon of the game version's dungeon list that is usable in it and passes $filter.
      *
+     * @param GameServerRegion            $region The region whose current season decides the list.
      * @param Closure(Dungeon): bool|null $filter
-     * @param GameServerRegion|null       $region The region whose current season decides the list; null for the default region.
      */
-    public function getDefaultDungeon(GameVersion $gameVersion, ?Closure $filter = null, ?GameServerRegion $region = null): ?Dungeon;
+    public function getDefaultDungeon(GameVersion $gameVersion, GameServerRegion $region, ?Closure $filter = null): ?Dungeon;
 
     /**
      * Whether $dungeon is active and has a mapping for $gameVersion (or its parent game version).
@@ -52,12 +52,12 @@ interface DungeonServiceInterface
     ): void;
 
     /**
-     * The dungeons of the current season in $region (null for the default region) of the game version's expansion, or
-     * all of the game version's dungeons when it has no current season.
+     * The dungeons of the current season in $region of the game version's expansion, or all of the game version's
+     * dungeons when it has no current season.
      *
      * @return Collection<int, Dungeon>
      */
-    public function getDungeonsForGameVersion(GameVersion $gameVersion, ?GameServerRegion $region = null): Collection;
+    public function getDungeonsForGameVersion(GameVersion $gameVersion, GameServerRegion $region): Collection;
 
     /**
      * The dungeons of $dungeons that only $gameVersion maps, none of them inherited from its parent game version.

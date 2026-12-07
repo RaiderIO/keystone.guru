@@ -11,15 +11,15 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 
 /**
- * Every nullable `$region` means the system default region when null, never the viewer's; callers serving a request
- * resolve the viewer's region and pass it in.
+ * Every `$region` is required: callers serving a request pass the viewer's region, console commands and jobs pass
+ * `GameServerRegion::getDefaultRegion()`.
  */
 interface SeasonServiceInterface
 {
     /**
      * @return Collection<int, Season>
      */
-    public function getSeasons(?Expansion $expansion = null, ?GameServerRegion $region = null): Collection;
+    public function getSeasons(GameServerRegion $region, ?Expansion $expansion = null): Collection;
 
     /**
      * @return Collection<int, Season>
@@ -28,9 +28,9 @@ interface SeasonServiceInterface
 
     public function getFirstSeason(): Season;
 
-    public function getSeasonAt(Carbon $date, ?Expansion $expansion = null, ?GameServerRegion $region = null): ?Season;
+    public function getSeasonAt(Carbon $date, GameServerRegion $region, ?Expansion $expansion = null): ?Season;
 
-    public function getNextSeason(Season $season, ?GameServerRegion $region = null): ?Season;
+    public function getNextSeason(Season $season, GameServerRegion $region): ?Season;
 
     /**
      * Every week of the given season that has already started, keyed by its week number. Week 1 is the week the
@@ -47,9 +47,9 @@ interface SeasonServiceInterface
      */
     public function getSeasonEnd(Season $season, GameServerRegion $region): ?Carbon;
 
-    public function getCurrentSeason(?Expansion $expansion = null, ?GameServerRegion $region = null): ?Season;
+    public function getCurrentSeason(GameServerRegion $region, ?Expansion $expansion = null): ?Season;
 
-    public function getNextSeasonOfExpansion(?Expansion $expansion = null, ?GameServerRegion $region = null): ?Season;
+    public function getNextSeasonOfExpansion(GameServerRegion $region, ?Expansion $expansion = null): ?Season;
 
     public function getMostRecentSeasonForDungeon(Dungeon $dungeon): ?Season;
 
@@ -59,13 +59,13 @@ interface SeasonServiceInterface
      * The current season, but only if the given dungeon is part of it. Returns null for dungeons
      * that are not in the currently active season (such as legacy dungeons).
      */
-    public function getCurrentSeasonForDungeon(Dungeon $dungeon, ?GameServerRegion $region = null): ?Season;
+    public function getCurrentSeasonForDungeon(Dungeon $dungeon, GameServerRegion $region): ?Season;
 
     /**
      * The season that is active for the given dungeon right now: its upcoming season when the current and next
      * season overlap, else its most recent season, else the current season of its expansion (timewalking).
      */
-    public function getActiveSeasonForDungeon(Dungeon $dungeon, ?GameServerRegion $region = null): ?Season;
+    public function getActiveSeasonForDungeon(Dungeon $dungeon, GameServerRegion $region): ?Season;
 
     public function getSeasonFromShortString(string $season): ?Season;
 

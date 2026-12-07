@@ -1,6 +1,7 @@
 <?php
 
 namespace Tests\Feature\App\Service\Season\SeasonService;
+use App\Models\GameServerRegion;
 use App\Models\Season;
 use App\Service\Season\SeasonServiceInterface;
 use PHPUnit\Framework\Attributes\Group;
@@ -19,7 +20,7 @@ final class GetNextSeasonTest extends PublicTestCase
         $bfaS1   = Season::findOrFail(Season::SEASON_BFA_S1);
 
         // Act
-        $result = $service->getNextSeason($bfaS1);
+        $result = $service->getNextSeason($bfaS1, GameServerRegion::getDefaultRegion());
 
         // Assert
         $this->assertNotNull($result);
@@ -35,7 +36,7 @@ final class GetNextSeasonTest extends PublicTestCase
         $bfaS2   = Season::findOrFail(Season::SEASON_BFA_S2);
 
         // Act
-        $result = $service->getNextSeason($bfaS2);
+        $result = $service->getNextSeason($bfaS2, GameServerRegion::getDefaultRegion());
 
         // Assert
         $this->assertNotNull($result);
@@ -50,7 +51,7 @@ final class GetNextSeasonTest extends PublicTestCase
         $bfaS4   = Season::findOrFail(Season::SEASON_BFA_S4);
 
         // Act
-        $result = $service->getNextSeason($bfaS4);
+        $result = $service->getNextSeason($bfaS4, GameServerRegion::getDefaultRegion());
 
         // Assert - BFA S4 is the last BFA season, there is no next season within BFA
         $this->assertNull($result);

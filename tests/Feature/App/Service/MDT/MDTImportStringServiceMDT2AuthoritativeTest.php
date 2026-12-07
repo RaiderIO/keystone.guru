@@ -5,6 +5,7 @@ namespace Tests\Feature\App\Service\MDT;
 use App\Logic\MDT\Conversion;
 use App\Logic\MDT\IO\MDT2Codec;
 use App\Models\Dungeon;
+use App\Models\GameServerRegion;
 use App\Models\Mapping\MappingVersion;
 use App\Models\MDTImport;
 use App\Service\Mapping\MappingServiceInterface;
@@ -207,8 +208,8 @@ final class MDTImportStringServiceMDT2AuthoritativeTest extends MDTImportStringS
 
         try {
             // Act
-            $mdt2Details   = $importStringService->setEncodedString($mdt2String)->getDetails(new Collection(), new Collection());
-            $legacyDetails = $importStringService->setEncodedString($legacyString)->getDetails(new Collection(), new Collection());
+            $mdt2Details   = $importStringService->setEncodedString($mdt2String)->getDetails(new Collection(), new Collection(), GameServerRegion::getDefaultRegion());
+            $legacyDetails = $importStringService->setEncodedString($legacyString)->getDetails(new Collection(), new Collection(), GameServerRegion::getDefaultRegion());
 
             $mdt2Route   = $this->importStringToDungeonRoute($mdt2String);
             $legacyRoute = $this->importStringToDungeonRoute($legacyString);

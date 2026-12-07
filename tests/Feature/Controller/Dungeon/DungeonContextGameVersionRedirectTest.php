@@ -3,6 +3,7 @@
 namespace Tests\Feature\Controller\Dungeon;
 
 use App\Models\Dungeon;
+use App\Models\GameServerRegion;
 use App\Models\GameVersion\GameVersion;
 use App\Service\Dungeon\DungeonServiceInterface;
 use App\Service\Season\SeasonServiceInterface;
@@ -71,8 +72,8 @@ final class DungeonContextGameVersionRedirectTest extends PublicTestCase
         // Arrange - mapped for retail, so a fine context everywhere but on the heatmap
         $retailGameVersion = $this->getGameVersion(GameVersion::GAME_VERSION_RETAIL);
         $seasonService     = app(SeasonServiceInterface::class);
-        $expectedDungeon   = app(DungeonServiceInterface::class)->getDungeonsForGameVersion($retailGameVersion)->first(
-            static fn(Dungeon $dungeon): bool => $dungeon->heatmap_enabled && $seasonService->getActiveSeasonForDungeon($dungeon) !== null,
+        $expectedDungeon   = app(DungeonServiceInterface::class)->getDungeonsForGameVersion($retailGameVersion, GameServerRegion::getDefaultRegion())->first(
+            static fn(Dungeon $dungeon): bool => $dungeon->heatmap_enabled && $seasonService->getActiveSeasonForDungeon($dungeon, GameServerRegion::getDefaultRegion()) !== null,
         );
         $this->assertNotNull($expectedDungeon, 'Need a seeded retail dungeon with a heatmap');
         $this->useContext(GameVersion::GAME_VERSION_RETAIL, $this->createDungeon(['active' => true, 'heatmap_enabled' => false]));
@@ -128,7 +129,7 @@ final class DungeonContextGameVersionRedirectTest extends PublicTestCase
 
     private function getFirstDungeon(GameVersion $gameVersion): Dungeon
     {
-        $dungeon = app(DungeonServiceInterface::class)->getDungeonsForGameVersion($gameVersion)->first();
+        $dungeon = app(DungeonServiceInterface::class)->getDungeonsForGameVersion($gameVersion, GameServerRegion::getDefaultRegion())->first();
         $this->assertNotNull($dungeon, sprintf('Need a seeded %s dungeon', $gameVersion->key));
 
         return $dungeon;

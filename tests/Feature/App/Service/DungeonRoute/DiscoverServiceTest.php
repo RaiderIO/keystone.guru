@@ -5,6 +5,7 @@ namespace Tests\Feature\App\Service\DungeonRoute;
 use App\Models\Dungeon;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\Expansion;
+use App\Models\GameServerRegion;
 use App\Models\GameVersion\GameVersion;
 use App\Models\Mapping\MappingVersion;
 use App\Models\PublishedState;
@@ -39,7 +40,7 @@ final class DiscoverServiceTest extends PublicTestCase
             $this->bindWeeklyRoutes($weeklyRoute);
 
             // Act
-            $heroRoutes = app(DiscoverServiceInterface::class)->withCache(false)->heroRoutes($season, 1);
+            $heroRoutes = app(DiscoverServiceInterface::class)->withCache(false)->heroRoutes($season, GameServerRegion::getDefaultRegion(), 1);
 
             // Assert
             $this->assertSame(1, $heroRoutes->where('id', $weeklyRoute->id)->count(), 'The weekly route must be in the hero routes exactly once');
@@ -70,7 +71,7 @@ final class DiscoverServiceTest extends PublicTestCase
             $this->bindWeeklyRoutes($weeklyRoute);
 
             // Act
-            $heroRoutes = app(DiscoverServiceInterface::class)->withCache(false)->heroRoutes($season, 1);
+            $heroRoutes = app(DiscoverServiceInterface::class)->withCache(false)->heroRoutes($season, GameServerRegion::getDefaultRegion(), 1);
 
             // Assert
             $this->assertSame(1, $heroRoutes->where('id', $weeklyRoute->id)->count(), 'The weekly route must be in the hero routes exactly once');
@@ -201,7 +202,7 @@ final class DiscoverServiceTest extends PublicTestCase
 
     private function getCurrentSeason(): Season
     {
-        $season = app(SeasonServiceInterface::class)->getCurrentSeason();
+        $season = app(SeasonServiceInterface::class)->getCurrentSeason(GameServerRegion::getDefaultRegion());
         $this->assertNotNull($season, 'Expected a current season in the seeded test database');
 
         return $season;

@@ -493,7 +493,7 @@ class Conversion
         SeasonServiceInterface $seasonService,
         Dungeon                $dungeon,
         ?int                   $mdtWeek,
-        ?GameServerRegion      $region = null,
+        GameServerRegion       $region,
     ): ?AffixGroup {
         // Some MDT strings don't carry a week at all (e.g. exported without an affix week
         // selected) - callers already fall back to the current affix group when this returns null.

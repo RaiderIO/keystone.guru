@@ -99,12 +99,12 @@ class MDTImportController extends Controller
                     ->getDungeonRoute(
                         collect(),
                         collect(),
+                        GameServerRegion::getUserOrDefaultRegion($user),
                         $sandbox,
                         true,
                         $validated['assign_notes_to_pulls'] ?? false,
                         $validated['import_as_this_week'] ?? false,
                         $user,
-                        GameServerRegion::getUserOrDefaultRegion($user),
                         GameVersion::getUserOrDefaultGameVersion($user),
                     );
 

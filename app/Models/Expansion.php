@@ -5,7 +5,6 @@ namespace App\Models;
 use App\Models\GameVersion\GameVersion;
 use App\Models\Mapping\MappingVersion;
 use App\Models\Traits\SeederModel;
-use App\Traits\UserCurrentTime;
 use Eloquent;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
@@ -40,7 +39,6 @@ use Override;
 class Expansion extends Model
 {
     use SeederModel;
-    use UserCurrentTime;
 
     public $fillable = [
         'key',
@@ -133,10 +131,8 @@ class Expansion extends Model
         return $this->hasMany(Season::class);
     }
 
-    public function currentSeason(?GameServerRegion $gameServerRegion = null): ?Season
+    public function currentSeason(GameServerRegion $gameServerRegion): ?Season
     {
-        $gameServerRegion ??= GameServerRegion::getDefaultRegion();
-
         if ($this->currentSeasonCache === null) {
             $this->currentSeasonCache = collect();
         }
@@ -164,10 +160,8 @@ class Expansion extends Model
         return $season;
     }
 
-    public function nextSeason(?GameServerRegion $gameServerRegion = null): ?Season
+    public function nextSeason(GameServerRegion $gameServerRegion): ?Season
     {
-        $gameServerRegion ??= GameServerRegion::getDefaultRegion();
-
         if ($this->nextSeasonCache === null) {
             $this->nextSeasonCache = collect();
         }

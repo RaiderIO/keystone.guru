@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands\Scheduler;
 
+use App\Models\GameServerRegion;
 use App\Service\AffixGroup\AffixGroupEaseTierServiceInterface;
 use App\Service\AffixGroup\ArchonApiServiceInterface;
 use App\Service\AffixGroup\Exceptions\InvalidResponseException;
@@ -46,7 +47,7 @@ class RefreshAffixGroupEaseTiers extends SchedulerCommand
                 return 0;
             }
 
-            $affixGroupEaseTierService->parseTierList($tierLists);
+            $affixGroupEaseTierService->parseTierList($tierLists, GameServerRegion::getDefaultRegion());
 
             return 0;
         });

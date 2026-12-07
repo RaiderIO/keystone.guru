@@ -123,7 +123,7 @@ final class DungeonRouteControllerReplaceByMdtStringTest extends MDTImportString
             $dungeonRouteUpgradeDraftService = $this->createMock(DungeonRouteUpgradeDraftServiceInterface::class);
             $dungeonRouteUpgradeDraftService->method('createDraftFromMdtString')->willReturnCallback(
                 static function (...$arguments) use (&$importedAsUser): never {
-                    $importedAsUser = $arguments[4] ?? null;
+                    $importedAsUser = $arguments[5] ?? null;
 
                     throw new UpgradeDraftException('Stop after capturing the acting user');
                 },

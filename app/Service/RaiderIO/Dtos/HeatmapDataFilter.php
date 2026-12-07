@@ -42,8 +42,6 @@ class HeatmapDataFilter implements Arrayable
     private Collection $includePlayerDeathSpecIds;
     private ?int $minPeriod = null;
     private ?int $maxPeriod = null;
-    /** The region whose leaderboard periods minPeriod/maxPeriod are counted in; null for the default region */
-    private ?GameServerRegion $periodRegion = null;
     /** The mapping version whose map the results are placed on; null for the dungeon's default */
     private ?MappingVersion $mappingVersion = null;
     private ?float $timerFractionMin        = null;
@@ -59,10 +57,14 @@ class HeatmapDataFilter implements Arrayable
     private ?string $token                      = null;
     private ?string $season                     = null;
 
+    /**
+     * @param GameServerRegion $periodRegion The region whose leaderboard periods minPeriod/maxPeriod are counted in.
+     */
     public function __construct(
         private readonly Dungeon                 $dungeon,
         private readonly CombatLogEventEventType $eventType,
         private readonly CombatLogEventDataType  $dataType,
+        private readonly GameServerRegion        $periodRegion,
     ) {
         $this->includePlayerSpellIds      = collect();
         $this->includeAffixIds            = collect();
@@ -305,16 +307,9 @@ class HeatmapDataFilter implements Arrayable
         $this->maxPeriod = $maxPeriod;
     }
 
-    public function getPeriodRegion(): ?GameServerRegion
+    public function getPeriodRegion(): GameServerRegion
     {
         return $this->periodRegion;
-    }
-
-    public function setPeriodRegion(?GameServerRegion $periodRegion): HeatmapDataFilter
-    {
-        $this->periodRegion = $periodRegion;
-
-        return $this;
     }
 
     public function getMappingVersion(): ?MappingVersion
@@ -572,7 +567,7 @@ class HeatmapDataFilter implements Arrayable
      * @param  array<string, mixed> $requestArray
      * @return HeatmapDataFilter
      */
-    public static function fromArray(array $requestArray): HeatmapDataFilter
+    public static function fromArray(array $requestArray, GameServerRegion $periodRegion): HeatmapDataFilter
     {
         $dungeon = Dungeon::findOrFail((int)$requestArray['dungeonId']);
 
@@ -580,6 +575,7 @@ class HeatmapDataFilter implements Arrayable
             dungeon: $dungeon,
             eventType: CombatLogEventEventType::from($requestArray['type'] ?? CombatLogEventEventType::NpcDeath->value),
             dataType: CombatLogEventDataType::from($requestArray['dataType'] ?? CombatLogEventDataType::PlayerPosition->value),
+            periodRegion: $periodRegion,
         );
 
         $heatmapDataFilter->setIncludePlayerSpellIds(isset($requestArray['includePlayerSpellIds']) ?

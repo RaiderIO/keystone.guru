@@ -81,7 +81,7 @@ readonly class DungeonRouteSeasonContinuationService implements DungeonRouteSeas
     }
 
     #[Override]
-    public function continueInNewerSeason(DungeonRoute $source, ?GameServerRegion $region = null): DungeonRoute
+    public function continueInNewerSeason(DungeonRoute $source, GameServerRegion $region): DungeonRoute
     {
         $this->log->continueInNewerSeasonStart($source->id);
 

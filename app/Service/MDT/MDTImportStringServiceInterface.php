@@ -28,33 +28,33 @@ interface MDTImportStringServiceInterface
      * @throws InvalidMDTDungeonException
      * @throws InvalidMDTStringException
      * @throws MDTStringParseException
-     * @param  GameServerRegion|null               $region      The region whose current affix group counts; null for the default region.
+     * @param  GameServerRegion                    $region      The region whose current affix group counts.
      * @param  GameVersion|null                    $gameVersion The game version whose mapping the string is read against; null for the default.
      * @throws CliWeakaurasParserNotFoundException
      */
     public function getDetails(
-        Collection        $warnings,
-        Collection        $errors,
-        ?GameServerRegion $region = null,
-        ?GameVersion      $gameVersion = null,
+        Collection       $warnings,
+        Collection       $errors,
+        GameServerRegion $region,
+        ?GameVersion     $gameVersion = null,
     ): ImportStringDetails;
 
     /**
      * @param Collection<int, ImportWarning> $warnings
      * @param Collection<int, ImportError>   $errors
-     * @param GameServerRegion|null          $region      The region whose current affix group counts; null for the default region.
+     * @param GameServerRegion               $region      The region whose current affix group counts.
      * @param GameVersion|null               $gameVersion The game version whose mapping the route is built on; null for the default.
      */
     public function getDungeonRoute(
-        Collection        $warnings,
-        Collection        $errors,
-        bool              $sandbox = false,
-        bool              $save = false,
-        bool              $assignNotesToPulls = true,
-        bool              $importAsThisWeek = false,
-        ?User             $user = null,
-        ?GameServerRegion $region = null,
-        ?GameVersion      $gameVersion = null,
+        Collection       $warnings,
+        Collection       $errors,
+        GameServerRegion $region,
+        bool             $sandbox = false,
+        bool             $save = false,
+        bool             $assignNotesToPulls = true,
+        bool             $importAsThisWeek = false,
+        ?User            $user = null,
+        ?GameVersion     $gameVersion = null,
     ): DungeonRoute;
 
     public function setEncodedString(string $encodedString): self;

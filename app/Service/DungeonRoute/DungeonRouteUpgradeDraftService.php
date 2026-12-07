@@ -156,12 +156,12 @@ readonly class DungeonRouteUpgradeDraftService implements DungeonRouteUpgradeDra
 
     #[Override]
     public function createDraftFromMdtString(
-        DungeonRoute      $original,
-        string            $mdtString,
-        Collection        $warnings,
-        ?int              $discardExistingDraftId = null,
-        ?User             $user = null,
-        ?GameServerRegion $region = null,
+        DungeonRoute     $original,
+        string           $mdtString,
+        Collection       $warnings,
+        GameServerRegion $region,
+        ?int             $discardExistingDraftId = null,
+        ?User            $user = null,
     ): DungeonRoute {
         $this->log->createDraftFromMdtStringStart($original->id, $discardExistingDraftId);
 

@@ -216,7 +216,7 @@ class NpcCompendiumController extends Controller
     ): ?Dungeon {
         $result = null;
 
-        $currentSeason = $seasonService->getCurrentSeason(null, GameServerRegion::getUserOrDefaultRegion(Auth::user()));
+        $currentSeason = $seasonService->getCurrentSeason(GameServerRegion::getUserOrDefaultRegion(Auth::user()));
 
         if ($currentSeason !== null) {
             if ($dungeon !== null && $currentSeason->hasDungeon($dungeon)) {

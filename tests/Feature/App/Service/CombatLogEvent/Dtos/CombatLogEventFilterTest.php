@@ -48,6 +48,7 @@ final class CombatLogEventFilterTest extends PublicTestCase
             $dungeon,
             CombatLogEventEventType::NpcDeath,
             CombatLogEventDataType::PlayerPosition,
+            GameServerRegion::getDefaultRegion(),
         );
         $heatmapDataFilter->setTimerFractionMin(0.0);
         $heatmapDataFilter->setTimerFractionMax(1.0);
@@ -78,6 +79,7 @@ final class CombatLogEventFilterTest extends PublicTestCase
             $dungeon,
             CombatLogEventEventType::NpcDeath,
             CombatLogEventDataType::PlayerPosition,
+            GameServerRegion::getDefaultRegion(),
         );
         $heatmapDataFilter->setTimerFractionMin(0.25);
         $heatmapDataFilter->setTimerFractionMax(0.75);
@@ -116,6 +118,7 @@ final class CombatLogEventFilterTest extends PublicTestCase
             $dungeon,
             CombatLogEventEventType::NpcDeath,
             CombatLogEventDataType::PlayerPosition,
+            GameServerRegion::getDefaultRegion(),
         );
         $combatLogEventFilter->setPeriodMin($firstSeasonWeek->period);
         $combatLogEventFilter->setPeriodMax($secondSeasonWeek->period);
@@ -150,6 +153,7 @@ final class CombatLogEventFilterTest extends PublicTestCase
             $dungeon,
             CombatLogEventEventType::NpcDeath,
             CombatLogEventDataType::PlayerPosition,
+            GameServerRegion::getDefaultRegion(),
         );
         $combatLogEventFilter->setPeriodMin($outsidePeriod);
         $combatLogEventFilter->setPeriodMax($outsidePeriod + 1);
@@ -182,8 +186,8 @@ final class CombatLogEventFilterTest extends PublicTestCase
             $dungeon,
             CombatLogEventEventType::NpcDeath,
             CombatLogEventDataType::PlayerPosition,
+            $europe,
         );
-        $combatLogEventFilter->setPeriodRegion($europe);
         $combatLogEventFilter->setPeriodMin($firstSeasonWeek->period);
         $combatLogEventFilter->setPeriodMax($secondSeasonWeek->period);
 
@@ -207,8 +211,8 @@ final class CombatLogEventFilterTest extends PublicTestCase
             $dungeon,
             CombatLogEventEventType::NpcDeath,
             CombatLogEventDataType::PlayerPosition,
+            $europe,
         );
-        $heatmapDataFilter->setPeriodRegion($europe);
 
         // Act
         $combatLogEventFilter = CombatLogEventFilter::fromHeatmapDataFilter(
@@ -217,7 +221,7 @@ final class CombatLogEventFilterTest extends PublicTestCase
         );
 
         // Assert
-        $this->assertSame(GameServerRegion::EUROPE, $combatLogEventFilter->getPeriodRegion()?->key);
+        $this->assertSame(GameServerRegion::EUROPE, $combatLogEventFilter->getPeriodRegion()->key);
     }
 
     #[Test]
@@ -231,6 +235,7 @@ final class CombatLogEventFilterTest extends PublicTestCase
             $dungeon,
             CombatLogEventEventType::NpcDeath,
             CombatLogEventDataType::PlayerPosition,
+            GameServerRegion::getDefaultRegion(),
         );
         $heatmapDataFilter->setMappingVersion($classicMappingVersion);
 
@@ -255,6 +260,7 @@ final class CombatLogEventFilterTest extends PublicTestCase
             $dungeon,
             CombatLogEventEventType::NpcDeath,
             CombatLogEventDataType::PlayerPosition,
+            GameServerRegion::getDefaultRegion(),
         );
         $heatmapDataFilter->setMappingVersion($classicMappingVersion);
         $heatmapDataFilter->setTimerFractionMin(0.0);
@@ -286,6 +292,7 @@ final class CombatLogEventFilterTest extends PublicTestCase
                 $dungeon,
                 CombatLogEventEventType::NpcDeath,
                 CombatLogEventDataType::PlayerPosition,
+                GameServerRegion::getDefaultRegion(),
             );
 
             // Act
@@ -431,6 +438,7 @@ final class CombatLogEventFilterTest extends PublicTestCase
             $dungeon,
             CombatLogEventEventType::NpcDeath,
             CombatLogEventDataType::PlayerPosition,
+            GameServerRegion::getDefaultRegion(),
         );
     }
 

@@ -28,7 +28,7 @@ final class GetSeasonAtTest extends PublicTestCase
         $date = Carbon::createStrict(2018, 11, 1, 0, 0, 0, 'UTC');
 
         // Act
-        $result = $service->getSeasonAt($date, $bfaExpansion, $usRegion);
+        $result = $service->getSeasonAt($date, $usRegion, $bfaExpansion);
 
         // Assert
         $this->assertNotNull($result);
@@ -45,7 +45,7 @@ final class GetSeasonAtTest extends PublicTestCase
         $date         = Carbon::createStrict(2017, 1, 1, 0, 0, 0, 'UTC');
 
         // Act
-        $result = $service->getSeasonAt($date, $bfaExpansion, $usRegion);
+        $result = $service->getSeasonAt($date, $usRegion, $bfaExpansion);
 
         // Assert
         $this->assertNull($result);
@@ -62,7 +62,7 @@ final class GetSeasonAtTest extends PublicTestCase
         $date = Carbon::createStrict(2019, 3, 15, 0, 0, 0, 'UTC');
 
         // Act
-        $result = $service->getSeasonAt($date, $bfaExpansion, $usRegion);
+        $result = $service->getSeasonAt($date, $usRegion, $bfaExpansion);
 
         // Assert
         $this->assertNotNull($result);
@@ -82,7 +82,7 @@ final class GetSeasonAtTest extends PublicTestCase
             ->addDays($usRegion->reset_day_offset)->addHours($usRegion->reset_hours_offset + 1);
 
         // Act
-        $result = $service->getSeasonAt($date, $bfaExpansion, $usRegion);
+        $result = $service->getSeasonAt($date, $usRegion, $bfaExpansion);
 
         // Assert
         $this->assertNotNull($result);
@@ -103,7 +103,7 @@ final class GetSeasonAtTest extends PublicTestCase
             ->addHours($usRegion->reset_hours_offset);
 
         // Act
-        $result = $service->getSeasonAt($date, $season->expansion, $usRegion);
+        $result = $service->getSeasonAt($date, $usRegion, $season->expansion);
 
         // Assert
         $this->assertSame($season->id, $result?->id);
@@ -123,7 +123,7 @@ final class GetSeasonAtTest extends PublicTestCase
             ->subSecond();
 
         // Act
-        $result = $service->getSeasonAt($date, $season->expansion, $usRegion);
+        $result = $service->getSeasonAt($date, $usRegion, $season->expansion);
 
         // Assert
         $this->assertNotNull($result);

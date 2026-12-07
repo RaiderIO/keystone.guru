@@ -6,6 +6,7 @@ use App\Models\Dungeon;
 use App\Models\DungeonKey;
 use App\Models\DungeonSelectorGroup;
 use App\Models\Expansion;
+use App\Models\GameServerRegion;
 use App\Models\GameVersion\GameVersion;
 use App\Models\Mapping\MappingVersion;
 use App\Models\Season;
@@ -144,7 +145,7 @@ final class GetDungeonsForGameVersionTest extends PublicTestCase
         $gameVersion = GameVersion::query()->where('key', GameVersion::GAME_VERSION_RETAIL)->firstOrFail();
 
         // Act
-        $dungeons = $this->buildService($seasonService)->getDungeonsForGameVersion($gameVersion);
+        $dungeons = $this->buildService($seasonService)->getDungeonsForGameVersion($gameVersion, GameServerRegion::getDefaultRegion());
 
         // Assert
         $this->assertEqualsCanonicalizing(
@@ -170,7 +171,7 @@ final class GetDungeonsForGameVersionTest extends PublicTestCase
         $gameVersion = GameVersion::query()->where('key', GameVersion::GAME_VERSION_RETAIL)->firstOrFail();
 
         // Act
-        $dungeons = $this->buildService($seasonService)->getDungeonsForGameVersion($gameVersion);
+        $dungeons = $this->buildService($seasonService)->getDungeonsForGameVersion($gameVersion, GameServerRegion::getDefaultRegion());
 
         // Assert
         $this->assertEqualsCanonicalizing(
@@ -202,7 +203,7 @@ final class GetDungeonsForGameVersionTest extends PublicTestCase
         });
 
         // Act
-        $dungeons = $service->getDungeonsForGameVersion($gameVersion);
+        $dungeons = $service->getDungeonsForGameVersion($gameVersion, GameServerRegion::getDefaultRegion());
 
         // Assert
         $this->assertSame(0, $dungeonQueries);
@@ -223,7 +224,7 @@ final class GetDungeonsForGameVersionTest extends PublicTestCase
         $expected    = Dungeon::query()->active()->forGameVersion($gameVersion)->pluck('id')->all();
 
         // Act
-        $dungeons = $this->buildService($this->createSeasonlessSeasonService())->getDungeonsForGameVersion($gameVersion);
+        $dungeons = $this->buildService($this->createSeasonlessSeasonService())->getDungeonsForGameVersion($gameVersion, GameServerRegion::getDefaultRegion());
 
         // Assert
         $this->assertEqualsCanonicalizing($expected, $dungeons->pluck('id')->all());
@@ -245,7 +246,7 @@ final class GetDungeonsForGameVersionTest extends PublicTestCase
             $gameVersion = GameVersion::query()->where('key', GameVersion::GAME_VERSION_CLASSIC_ERA)->firstOrFail();
 
             // Act
-            $dungeons = $this->buildService($this->createSeasonlessSeasonService())->getDungeonsForGameVersion($gameVersion);
+            $dungeons = $this->buildService($this->createSeasonlessSeasonService())->getDungeonsForGameVersion($gameVersion, GameServerRegion::getDefaultRegion());
 
             // Assert
             $this->assertNotContains($dungeon->id, $dungeons->pluck('id')->all());
@@ -271,7 +272,7 @@ final class GetDungeonsForGameVersionTest extends PublicTestCase
         $this->assertNotEmpty($unmappedDungeons, 'Need a Classic Era dungeon without a Classic Era mapping version');
 
         // Act
-        $dungeons = $this->buildService($this->createSeasonlessSeasonService())->getDungeonsForGameVersion($gameVersion);
+        $dungeons = $this->buildService($this->createSeasonlessSeasonService())->getDungeonsForGameVersion($gameVersion, GameServerRegion::getDefaultRegion());
 
         // Assert
         $this->assertNotEmpty($dungeons);
@@ -290,7 +291,7 @@ final class GetDungeonsForGameVersionTest extends PublicTestCase
             $deactivatedDungeon->update(['active' => false]);
 
             // Act
-            $dungeons = $this->buildService($this->createSeasonlessSeasonService())->getDungeonsForGameVersion($gameVersion);
+            $dungeons = $this->buildService($this->createSeasonlessSeasonService())->getDungeonsForGameVersion($gameVersion, GameServerRegion::getDefaultRegion());
 
             // Assert
             $this->assertNotEmpty($dungeons);
@@ -307,7 +308,7 @@ final class GetDungeonsForGameVersionTest extends PublicTestCase
         $gameVersion = GameVersion::query()->where('key', GameVersion::GAME_VERSION_CLASSIC_ERA)->firstOrFail();
 
         // Act
-        $dungeons = $this->buildService($this->createSeasonlessSeasonService())->getDungeonsForGameVersion($gameVersion);
+        $dungeons = $this->buildService($this->createSeasonlessSeasonService())->getDungeonsForGameVersion($gameVersion, GameServerRegion::getDefaultRegion());
 
         // Assert
         $this->assertSame(range(0, $dungeons->count() - 1), $dungeons->keys()->all());
@@ -335,7 +336,7 @@ final class GetDungeonsForGameVersionTest extends PublicTestCase
         );
 
         // Act
-        $dungeons = $this->buildService($this->createSeasonlessSeasonService())->getDungeonsForGameVersion($gameVersion);
+        $dungeons = $this->buildService($this->createSeasonlessSeasonService())->getDungeonsForGameVersion($gameVersion, GameServerRegion::getDefaultRegion());
 
         // Assert
         $this->assertSame(DungeonSelectorGroup::WORLD, $dungeons->firstOrFail()->getSelectorGroup());
@@ -359,8 +360,8 @@ final class GetDungeonsForGameVersionTest extends PublicTestCase
         $service = $this->buildService($this->createSeasonlessSeasonService());
 
         // Act
-        $foreverDungeonIds = $service->getDungeonsForGameVersion($foreverGameVersion)->pluck('id')->all();
-        $tbcDungeonIds     = $service->getDungeonsForGameVersion($tbcGameVersion)->pluck('id')->all();
+        $foreverDungeonIds = $service->getDungeonsForGameVersion($foreverGameVersion, GameServerRegion::getDefaultRegion())->pluck('id')->all();
+        $tbcDungeonIds     = $service->getDungeonsForGameVersion($tbcGameVersion, GameServerRegion::getDefaultRegion())->pluck('id')->all();
 
         // Assert
         $this->assertNotEmpty($foreverDungeonIds);
@@ -380,7 +381,7 @@ final class GetDungeonsForGameVersionTest extends PublicTestCase
             $this->createMappingVersion($dungeon, $gameVersion);
 
             // Act
-            $dungeons = $this->buildService($this->createSeasonlessSeasonService())->getDungeonsForGameVersion($gameVersion);
+            $dungeons = $this->buildService($this->createSeasonlessSeasonService())->getDungeonsForGameVersion($gameVersion, GameServerRegion::getDefaultRegion());
 
             // Assert
             $this->assertContains($dungeon->id, $dungeons->pluck('id')->all());
@@ -409,8 +410,8 @@ final class GetDungeonsForGameVersionTest extends PublicTestCase
             $service = $this->buildService($this->createSeasonlessSeasonService());
 
             // Act
-            $classicDungeons = $service->getDungeonsForGameVersion($classicGameVersion);
-            $foreverDungeons = $service->getDungeonsForGameVersion($foreverGameVersion);
+            $classicDungeons = $service->getDungeonsForGameVersion($classicGameVersion, GameServerRegion::getDefaultRegion());
+            $foreverDungeons = $service->getDungeonsForGameVersion($foreverGameVersion, GameServerRegion::getDefaultRegion());
 
             // Assert
             $this->assertNotContains($dungeon->id, $classicDungeons->pluck('id')->all());
@@ -462,7 +463,7 @@ final class GetDungeonsForGameVersionTest extends PublicTestCase
             ]);
 
             // Act - resolved after seeding the season so the season service starts with a cold cache
-            $dungeons = app(DungeonServiceInterface::class)->getDungeonsForGameVersion($gameVersion);
+            $dungeons = app(DungeonServiceInterface::class)->getDungeonsForGameVersion($gameVersion, GameServerRegion::getDefaultRegion());
 
             // Assert
             $this->assertEqualsCanonicalizing(

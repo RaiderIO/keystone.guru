@@ -3,6 +3,7 @@
 namespace App\Console\Commands\DungeonRoute;
 
 use App\Models\Dungeon;
+use App\Models\GameServerRegion;
 use App\Models\PublishedState;
 use App\Models\Season;
 use App\Models\User;
@@ -124,7 +125,7 @@ class GenerateTestRoutes extends Command
         }
 
         if ($seasonId !== null) {
-            $season = $seasonId === 'current' ? $seasonService->getCurrentSeason() : Season::find((int)$seasonId);
+            $season = $seasonId === 'current' ? $seasonService->getCurrentSeason(GameServerRegion::getDefaultRegion()) : Season::find((int)$seasonId);
             if ($season === null) {
                 $this->warn(sprintf('Unknown season %s, skipping.', $seasonId));
             } else {

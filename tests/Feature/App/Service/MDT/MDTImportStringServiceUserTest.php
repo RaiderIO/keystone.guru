@@ -3,6 +3,7 @@
 namespace Tests\Feature\App\Service\MDT;
 
 use App\Models\DungeonRoute\DungeonRoute;
+use App\Models\GameServerRegion;
 use App\Models\MDTImport;
 use App\Models\User;
 use App\Service\MDT\MDTImportStringServiceInterface;
@@ -76,6 +77,7 @@ final class MDTImportStringServiceUserTest extends MDTImportStringServiceTestBas
                 sandbox: false,
                 save: false,
                 user: $user,
+                region: GameServerRegion::getDefaultRegion(),
             );
     }
 }

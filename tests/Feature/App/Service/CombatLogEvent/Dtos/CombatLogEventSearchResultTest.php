@@ -6,6 +6,7 @@ use App\Models\CombatLog\CombatLogEventDataType;
 use App\Models\CombatLog\CombatLogEventEventType;
 use App\Models\Floor\Floor;
 use App\Models\Floor\FloorUnion;
+use App\Models\GameServerRegion;
 use App\Models\User;
 use App\Service\CombatLogEvent\Dtos\CombatLogEventFilter;
 use App\Service\CombatLogEvent\Dtos\CombatLogEventSearchResult;
@@ -69,6 +70,7 @@ final class CombatLogEventSearchResultTest extends PublicTestCase
                 $dungeon,
                 CombatLogEventEventType::NpcDeath,
                 CombatLogEventDataType::PlayerPosition,
+                GameServerRegion::getDefaultRegion(),
             );
 
             $event = $this->createCombatLogEvent([

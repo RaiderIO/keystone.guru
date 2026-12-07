@@ -5,6 +5,7 @@ namespace Tests\Feature\App\Service\CombatLogEvent\Dtos;
 use App\Models\CombatLog\CombatLogEventDataType;
 use App\Models\CombatLog\CombatLogEventEventType;
 use App\Models\Floor\Floor;
+use App\Models\GameServerRegion;
 use App\Models\User;
 use App\Service\CombatLogEvent\Dtos\CombatLogEventFilter;
 use App\Service\CombatLogEvent\Dtos\CombatLogEventGridAggregationResult;
@@ -56,6 +57,7 @@ final class CombatLogEventGridAggregationResultTest extends PublicTestCase
                 $dungeon,
                 CombatLogEventEventType::NpcDeath,
                 CombatLogEventDataType::PlayerPosition,
+                GameServerRegion::getDefaultRegion(),
             );
 
             $results = $this->createGridAggregationResult($dungeon, 2);
@@ -86,6 +88,7 @@ final class CombatLogEventGridAggregationResultTest extends PublicTestCase
             $dungeon,
             CombatLogEventEventType::NpcDeath,
             CombatLogEventDataType::PlayerPosition,
+            GameServerRegion::getDefaultRegion(),
         );
 
         $results = $this->createGridAggregationResult($dungeon, 2);
@@ -121,6 +124,7 @@ final class CombatLogEventGridAggregationResultTest extends PublicTestCase
             $dungeon,
             CombatLogEventEventType::NpcDeath,
             CombatLogEventDataType::PlayerPosition,
+            GameServerRegion::getDefaultRegion(),
         );
 
         $results = $this->createGridAggregationResult($dungeon, 2);

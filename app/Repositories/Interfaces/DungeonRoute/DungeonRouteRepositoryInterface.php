@@ -91,10 +91,9 @@ interface DungeonRouteRepositoryInterface extends BaseRepositoryInterface
 
     /**
      * @param  Season|null                                      $season Defaults to the current season in $region.
-     * @param  GameServerRegion|null                            $region Null for the default region.
      * @return Collection<string, Collection<int, WeeklyRoute>>
      */
-    public function getWeeklyRoutes(?Dungeon $dungeon = null, ?Season $season = null, ?GameServerRegion $region = null): Collection;
+    public function getWeeklyRoutes(GameServerRegion $region, ?Dungeon $dungeon = null, ?Season $season = null): Collection;
 
     /** @return Collection<int, SimilarDungeonRoute> */
     public function findSimilarRoutes(DungeonRoute $dungeonRoute, int $limit = 5): Collection;

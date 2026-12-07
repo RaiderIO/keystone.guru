@@ -7,6 +7,7 @@ use App\Models\CombatLog\CombatLogEventDataType;
 use App\Models\CombatLog\CombatLogEventEventType;
 use App\Models\Dungeon;
 use App\Models\DungeonKey;
+use App\Models\GameServerRegion;
 use App\Models\GameVersion\GameVersion;
 use App\Models\Mapping\MappingVersion;
 use App\Models\User;
@@ -357,6 +358,7 @@ final class AjaxHeatmapControllerTest extends DungeonRouteTestBase
             $dungeon,
             self::EVENT_TYPE,
             self::DATA_TYPE,
+            GameServerRegion::getDefaultRegion(),
         );
 
         $coordinatesService = ServiceFixtures::getCoordinatesServiceMock($this);

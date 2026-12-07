@@ -6,6 +6,7 @@ use App\Models\AffixGroup\AffixGroup;
 use App\Models\AffixGroup\AffixGroupEaseTier;
 use App\Models\AffixGroup\AffixGroupEaseTierPull;
 use App\Models\Dungeon;
+use App\Models\GameServerRegion;
 use App\Models\Season;
 use App\Service\AffixGroup\AffixGroupEaseTierServiceInterface;
 use App\Service\Season\SeasonAffixGroupServiceInterface;
@@ -60,7 +61,7 @@ final class AffixGroupEaseTierServiceTest extends PublicTestCase
         try {
             // Should not be needed if we use repositories, but we're not at the moment..
             DB::transaction(function () use (&$result, $affixGroupEaseTierService, $response) {
-                $result = $affixGroupEaseTierService->parseTierList($response);
+                $result = $affixGroupEaseTierService->parseTierList($response, GameServerRegion::getDefaultRegion());
             });
         } finally {
             // If it was successful, delete the entry again, so we have a clean database.
@@ -77,6 +78,44 @@ final class AffixGroupEaseTierServiceTest extends PublicTestCase
         // 8 dungeons
         $this->assertSame(8, $loggedEvents->count('parseTierListSavedDungeonTier'));
         $this->assertSame(4, $loggedEvents->count('parseTierListParseTierEnd'));
+    }
+
+    /**
+     * @throws Exception
+     * @throws Throwable
+     */
+    #[Test]
+    #[Group('AffixGroupEaseTierService')]
+    public function parseTierList_givenARegion_matchesTheTierListsAffixesInThatRegion(): void
+    {
+        // Arrange
+        $affixGroup = AffixGroup::findOrFail(124);
+        $europe     = GameServerRegion::where('key', GameServerRegion::EUROPE)->firstOrFail();
+        $response   = $this->getJsonData('response');
+
+        $affixGroupEaseTierService = ServiceFixtures::getAffixGroupEaseTierServiceMock(
+            $this,
+            null,
+            LoggingFixtures::createAffixGroupEaseTierServiceLogging($this),
+            ['getAffixGroupByString'],
+        );
+        $affixGroupEaseTierService->method('getAffixGroupByString')
+            ->willReturnCallback(static fn(string $affixString, GameServerRegion $region): ?AffixGroup => $region->key === GameServerRegion::EUROPE ? $affixGroup : null);
+
+        // Act
+        $result = null;
+
+        try {
+            DB::transaction(function () use (&$result, $affixGroupEaseTierService, $response, $europe) {
+                $result = $affixGroupEaseTierService->parseTierList($response, $europe);
+            });
+        } finally {
+            $result?->delete();
+        }
+
+        // Assert
+        $this->assertInstanceOf(AffixGroupEaseTierPull::class, $result);
+        $this->assertSame($affixGroup->id, $result->affix_group_id);
     }
 
     /**
@@ -109,7 +148,7 @@ final class AffixGroupEaseTierServiceTest extends PublicTestCase
         $result = null;
 
         try {
-            $result = $affixGroupEaseTierService->parseTierList($response);
+            $result = $affixGroupEaseTierService->parseTierList($response, GameServerRegion::getDefaultRegion());
         } finally {
             // If it was successful, delete the entry again, so we have a clean database.
             $result?->delete();
@@ -152,7 +191,7 @@ final class AffixGroupEaseTierServiceTest extends PublicTestCase
 
         try {
             DB::transaction(function () use (&$result, $affixGroupEaseTierService, $response) {
-                $result = $affixGroupEaseTierService->parseTierList($response);
+                $result = $affixGroupEaseTierService->parseTierList($response, GameServerRegion::getDefaultRegion());
             });
         } finally {
             $result?->delete();
@@ -189,7 +228,7 @@ final class AffixGroupEaseTierServiceTest extends PublicTestCase
         $result = null;
 
         try {
-            $result = $affixGroupEaseTierService->parseTierList($response);
+            $result = $affixGroupEaseTierService->parseTierList($response, GameServerRegion::getDefaultRegion());
         } finally {
             // If it was successful, delete the entry again, so we have a clean database.
             $result?->delete();
@@ -222,8 +261,8 @@ final class AffixGroupEaseTierServiceTest extends PublicTestCase
         $previousAffixGroupEaseTierPull = null;
 
         try {
-            $previousAffixGroupEaseTierPull = $affixGroupEaseTierService->parseTierList($response);
-            $result                         = $affixGroupEaseTierService->parseTierList($responseDifferentAffix);
+            $previousAffixGroupEaseTierPull = $affixGroupEaseTierService->parseTierList($response, GameServerRegion::getDefaultRegion());
+            $result                         = $affixGroupEaseTierService->parseTierList($responseDifferentAffix, GameServerRegion::getDefaultRegion());
         } finally {
             // If it was successful, delete the entry again, so we have a clean database.
             $previousAffixGroupEaseTierPull?->delete();
@@ -262,7 +301,7 @@ final class AffixGroupEaseTierServiceTest extends PublicTestCase
         $loggedEvents = LoggingFixtures::recordEvents($log);
 
         // Act
-        $result = $affixGroupEaseTierService->parseTierList($responseDifferentAffix);
+        $result = $affixGroupEaseTierService->parseTierList($responseDifferentAffix, GameServerRegion::getDefaultRegion());
 
         // Assert
         $this->assertNull($result);
@@ -291,8 +330,8 @@ final class AffixGroupEaseTierServiceTest extends PublicTestCase
         $previousAffixGroupEaseTierPull = null;
 
         try {
-            $previousAffixGroupEaseTierPull = $affixGroupEaseTierService->parseTierList($response);
-            $result                         = $affixGroupEaseTierService->parseTierList($response);
+            $previousAffixGroupEaseTierPull = $affixGroupEaseTierService->parseTierList($response, GameServerRegion::getDefaultRegion());
+            $result                         = $affixGroupEaseTierService->parseTierList($response, GameServerRegion::getDefaultRegion());
         } finally {
             // If it was successful, delete the entry again, so we have a clean database.
             $previousAffixGroupEaseTierPull?->delete();
@@ -326,7 +365,7 @@ final class AffixGroupEaseTierServiceTest extends PublicTestCase
         );
 
         // Act
-        $result = $affixGroupEaseTierService->getAffixGroupByString($affixString);
+        $result = $affixGroupEaseTierService->getAffixGroupByString($affixString, GameServerRegion::getDefaultRegion());
 
         // Assert
         // Multiple affix groups of a season have the exact same affixes, so assert the affixes of the affix group we
@@ -386,12 +425,64 @@ final class AffixGroupEaseTierServiceTest extends PublicTestCase
         // Act
         $result = $affixGroupEaseTierService->getAffixGroupByString(
             $currentAffixGroup->affixes->pluck('key')->join(', '),
+            GameServerRegion::getDefaultRegion(),
         );
         $this->assertNotNull($result);
 
         // Assert
         $this->assertInstanceOf(AffixGroup::class, $result);
         $this->assertSame($currentAffixGroup->id, $result->id);
+    }
+
+    /**
+     * The current season and the current week's affix group differ per region between the Americas and European
+     * resets, so both must be looked up in the region the tier list is matched for.
+     *
+     * @throws Exception
+     */
+    #[Test]
+    #[Group('AffixGroupEaseTierService')]
+    public function getAffixGroupByString_givenARegion_prefersTheCurrentAffixGroupOfThatRegion(): void
+    {
+        // Arrange
+        $europe                        = GameServerRegion::where('key', GameServerRegion::EUROPE)->firstOrFail();
+        $season                        = Season::findOrFail(Season::SEASON_MIDNIGHT_S1);
+        $affixGroupsWithTheSameAffixes = $this->getAffixGroupsWithTheSameAffixes(
+            Season::SEASON_MIDNIGHT_S1,
+            "Lindormi's Guidance, Fortified, Tyrannical, Xal'atath's Bargain: Devour, Xal'atath's Guile",
+        );
+        $this->assertGreaterThan(1, $affixGroupsWithTheSameAffixes->count());
+
+        $europeCurrentAffixGroup = $affixGroupsWithTheSameAffixes->last();
+        $otherCurrentAffixGroup  = $affixGroupsWithTheSameAffixes->first();
+        $this->assertNotNull($europeCurrentAffixGroup);
+        $this->assertNotNull($otherCurrentAffixGroup);
+
+        $seasonService = ServiceFixtures::getSeasonServiceMock($this, null, ['getCurrentSeason'], collect([$season]));
+        $seasonService->method('getCurrentSeason')
+            ->willReturnCallback(static fn(GameServerRegion $region): ?Season => $region->key === GameServerRegion::EUROPE ? $season : null);
+
+        $seasonAffixGroupService = ServiceFixtures::getSeasonAffixGroupServiceMock($this, null, ['getCurrentAffixGroup']);
+        $seasonAffixGroupService->method('getCurrentAffixGroup')
+            ->willReturnCallback(static fn(Season $season, GameServerRegion $region): AffixGroup => $region->key === GameServerRegion::EUROPE ? $europeCurrentAffixGroup : $otherCurrentAffixGroup);
+
+        $affixGroupEaseTierService = ServiceFixtures::getAffixGroupEaseTierServiceMock(
+            $this,
+            $seasonService,
+            LoggingFixtures::createAffixGroupEaseTierServiceLogging($this),
+            [],
+            $seasonAffixGroupService,
+        );
+
+        // Act
+        $result = $affixGroupEaseTierService->getAffixGroupByString(
+            $europeCurrentAffixGroup->affixes->pluck('key')->join(', '),
+            $europe,
+        );
+
+        // Assert
+        $this->assertInstanceOf(AffixGroup::class, $result);
+        $this->assertSame($europeCurrentAffixGroup->id, $result->id);
     }
 
     /**
@@ -419,7 +510,7 @@ final class AffixGroupEaseTierServiceTest extends PublicTestCase
         );
 
         // Act
-        $result = $affixGroupEaseTierService->getAffixGroupByString($affixString);
+        $result = $affixGroupEaseTierService->getAffixGroupByString($affixString, GameServerRegion::getDefaultRegion());
 
         // Assert
         $this->assertInstanceOf(AffixGroup::class, $result);
@@ -463,7 +554,7 @@ final class AffixGroupEaseTierServiceTest extends PublicTestCase
         // Act
         // None of Midnight S1's affix groups have Entangling or Bolstering, so without the season_id guard this
         // would incorrectly short-circuit to $currentAffixGroupOfADifferentSeason instead of falling through
-        $result = $affixGroupEaseTierService->getAffixGroupByString('Fortified, Entangling, Bolstering');
+        $result = $affixGroupEaseTierService->getAffixGroupByString('Fortified, Entangling, Bolstering', GameServerRegion::getDefaultRegion());
 
         // Assert
         $this->assertNull($result);
@@ -487,7 +578,7 @@ final class AffixGroupEaseTierServiceTest extends PublicTestCase
         );
 
         // Act
-        $result = $affixGroupEaseTierService->getAffixGroupByString("Fortified, Xal'atath's Bargain: Devour");
+        $result = $affixGroupEaseTierService->getAffixGroupByString("Fortified, Xal'atath's Bargain: Devour", GameServerRegion::getDefaultRegion());
 
         // Assert
         // Only the affix groups of the Devour weeks have both affixes, and they all have the exact same affixes
@@ -519,7 +610,7 @@ final class AffixGroupEaseTierServiceTest extends PublicTestCase
 
         // Act
         // Five affix groups of DF S3 have Tyrannical, all with different other affixes
-        $result = $affixGroupEaseTierService->getAffixGroupByString('Tyrannical');
+        $result = $affixGroupEaseTierService->getAffixGroupByString('Tyrannical', GameServerRegion::getDefaultRegion());
 
         // Assert
         $this->assertNull($result);
@@ -558,7 +649,7 @@ final class AffixGroupEaseTierServiceTest extends PublicTestCase
         // Act
         // Five affix groups of DF S3 have Tyrannical, all with different other affixes; the current affix group
         // (Fortified, Incorporeal, Sanguine) is not one of them
-        $result = $affixGroupEaseTierService->getAffixGroupByString('Tyrannical');
+        $result = $affixGroupEaseTierService->getAffixGroupByString('Tyrannical', GameServerRegion::getDefaultRegion());
 
         // Assert
         $this->assertNull($result);
@@ -587,6 +678,7 @@ final class AffixGroupEaseTierServiceTest extends PublicTestCase
         // Act
         $result = $affixGroupEaseTierService->getAffixGroupByString(
             "Xal'atath's Bargain: Devour, Xal'atath's Bargain: Pulsar",
+            GameServerRegion::getDefaultRegion(),
         );
 
         // Assert
@@ -612,7 +704,7 @@ final class AffixGroupEaseTierServiceTest extends PublicTestCase
         $loggedEvents = LoggingFixtures::recordEvents($log);
 
         // Act
-        $result = $affixGroupEaseTierService->getAffixGroupByString('Fortified, Breaking');
+        $result = $affixGroupEaseTierService->getAffixGroupByString('Fortified, Breaking', GameServerRegion::getDefaultRegion());
 
         // Assert
         $this->assertNull($result);
@@ -639,7 +731,7 @@ final class AffixGroupEaseTierServiceTest extends PublicTestCase
         $loggedEvents = LoggingFixtures::recordEvents($log);
 
         // Act
-        $result = $affixGroupEaseTierService->getAffixGroupByString($affixString);
+        $result = $affixGroupEaseTierService->getAffixGroupByString($affixString, GameServerRegion::getDefaultRegion());
 
         // Assert
         $this->assertNull($result);
@@ -673,7 +765,7 @@ final class AffixGroupEaseTierServiceTest extends PublicTestCase
         );
 
         // Act
-        $result = $affixGroupEaseTierService->getAffixGroupByString('Fortified, Entangling, Bolstering');
+        $result = $affixGroupEaseTierService->getAffixGroupByString('Fortified, Entangling, Bolstering', GameServerRegion::getDefaultRegion());
 
         // Assert
         $this->assertNull($result);
@@ -694,7 +786,7 @@ final class AffixGroupEaseTierServiceTest extends PublicTestCase
 
         try {
             // Act
-            $result = $affixGroupEaseTierService->parseTierList($response);
+            $result = $affixGroupEaseTierService->parseTierList($response, GameServerRegion::getDefaultRegion());
 
             // Assert
             $this->assertInstanceOf(AffixGroupEaseTierPull::class, $result);
@@ -731,8 +823,8 @@ final class AffixGroupEaseTierServiceTest extends PublicTestCase
 
         try {
             // Act
-            $previousAffixGroupEaseTierPull = $affixGroupEaseTierService->parseTierList($response);
-            $result                         = $affixGroupEaseTierService->parseTierList($response);
+            $previousAffixGroupEaseTierPull = $affixGroupEaseTierService->parseTierList($response, GameServerRegion::getDefaultRegion());
+            $result                         = $affixGroupEaseTierService->parseTierList($response, GameServerRegion::getDefaultRegion());
 
             // Assert
             $this->assertInstanceOf(AffixGroupEaseTierPull::class, $previousAffixGroupEaseTierPull);
@@ -763,8 +855,8 @@ final class AffixGroupEaseTierServiceTest extends PublicTestCase
 
         try {
             // Act
-            $previousAffixGroupEaseTierPull = $affixGroupEaseTierService->parseTierList($response);
-            $result                         = $affixGroupEaseTierService->parseTierList($responseDifferentTiers);
+            $previousAffixGroupEaseTierPull = $affixGroupEaseTierService->parseTierList($response, GameServerRegion::getDefaultRegion());
+            $result                         = $affixGroupEaseTierService->parseTierList($responseDifferentTiers, GameServerRegion::getDefaultRegion());
 
             // Assert
             $this->assertInstanceOf(AffixGroupEaseTierPull::class, $previousAffixGroupEaseTierPull);

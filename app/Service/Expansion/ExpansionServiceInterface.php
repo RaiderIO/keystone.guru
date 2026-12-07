@@ -12,16 +12,16 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 
 /**
- * Every nullable `$gameServerRegion` means the system default region when null, never the viewer's; callers serving a
- * request resolve the viewer's region and pass it in.
+ * Every `$gameServerRegion` is required: callers serving a request pass the viewer's region, console commands and jobs
+ * pass `GameServerRegion::getDefaultRegion()`.
  */
 interface ExpansionServiceInterface
 {
-    public function getExpansionAt(Carbon $carbon, ?GameServerRegion $gameServerRegion = null): ?Expansion;
+    public function getExpansionAt(Carbon $carbon, GameServerRegion $gameServerRegion): ?Expansion;
 
-    public function getCurrentExpansion(?GameServerRegion $gameServerRegion = null): Expansion;
+    public function getCurrentExpansion(GameServerRegion $gameServerRegion): Expansion;
 
-    public function getNextExpansion(?GameServerRegion $gameServerRegion = null): ?Expansion;
+    public function getNextExpansion(GameServerRegion $gameServerRegion): ?Expansion;
 
     /**
      * @param  SeasonAffixGroupServiceInterface $seasonAffixGroupService Required to prevent circular dependencies
@@ -35,9 +35,9 @@ interface ExpansionServiceInterface
         GameServerRegion                 $gameServerRegion,
     ): ExpansionData;
 
-    public function getCurrentSeason(Expansion $expansion, ?GameServerRegion $gameServerRegion = null): ?Season;
+    public function getCurrentSeason(Expansion $expansion, GameServerRegion $gameServerRegion): ?Season;
 
-    public function getNextSeason(Expansion $expansion, ?GameServerRegion $gameServerRegion = null): ?Season;
+    public function getNextSeason(Expansion $expansion, GameServerRegion $gameServerRegion): ?Season;
 
     /**
      * @return Collection<int, Dungeon>
@@ -46,13 +46,13 @@ interface ExpansionServiceInterface
 
     public function getCurrentAffixGroup(Expansion $expansion, GameServerRegion $gameServerRegion): ?AffixGroup;
 
-    public function getNextAffixGroup(Expansion $expansion, ?GameServerRegion $gameServerRegion = null): ?AffixGroup;
+    public function getNextAffixGroup(Expansion $expansion, GameServerRegion $gameServerRegion): ?AffixGroup;
 
     /**
      * @return Collection<int, AffixGroup>
      */
     public function getCurrentSeasonAffixGroups(
-        Expansion         $expansion,
-        ?GameServerRegion $gameServerRegion = null,
+        Expansion        $expansion,
+        GameServerRegion $gameServerRegion,
     ): Collection;
 }

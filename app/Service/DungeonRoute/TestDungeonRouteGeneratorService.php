@@ -7,6 +7,7 @@ use App\Models\Dungeon;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\Enemy;
 use App\Models\Faction;
+use App\Models\GameServerRegion;
 use App\Models\GameVersion\GameVersion;
 use App\Models\KillZone\KillZone;
 use App\Models\KillZone\KillZoneEnemy;
@@ -77,7 +78,7 @@ class TestDungeonRouteGeneratorService implements TestDungeonRouteGeneratorServi
 
         $enemyForcesByKey    = $this->getEnemyForcesByKey($mappingVersion);
         $floorIndexByFloorId = $dungeon->floors()->pluck('index', 'id');
-        $season              = $this->seasonService->getActiveSeasonForDungeon($dungeon);
+        $season              = $this->seasonService->getActiveSeasonForDungeon($dungeon, GameServerRegion::getDefaultRegion());
         $keyLevelMin         = $season === null ? (int)config('keystoneguru.keystone.levels.default_min') : $season->key_level_min;
         $keyLevelMax         = $season === null ? (int)config('keystoneguru.keystone.levels.default_max') : $season->key_level_max;
 
@@ -142,7 +143,7 @@ class TestDungeonRouteGeneratorService implements TestDungeonRouteGeneratorServi
             'author_id'          => $author->id,
             'dungeon_id'         => $dungeon->id,
             'mapping_version_id' => $mappingVersion->id,
-            'season_id'          => $this->seasonService->getActiveSeasonForDungeon($dungeon)?->id,
+            'season_id'          => $this->seasonService->getActiveSeasonForDungeon($dungeon, GameServerRegion::getDefaultRegion())?->id,
             'faction_id'         => Faction::ALL[Faction::FACTION_UNSPECIFIED],
             'published_state_id' => $publishedStateId,
             'title'              => $title,

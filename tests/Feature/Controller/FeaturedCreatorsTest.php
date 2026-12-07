@@ -5,6 +5,7 @@ namespace Tests\Feature\Controller;
 use App\Features\CreatorProfiles;
 use App\Models\Dungeon;
 use App\Models\DungeonRoute\DungeonRoute;
+use App\Models\GameServerRegion;
 use App\Models\GameVersion\GameVersion;
 use App\Models\PublishedState;
 use App\Models\User;
@@ -33,7 +34,7 @@ final class FeaturedCreatorsTest extends PublicTestCase
         try {
             // Act - a generous limit, because the featured rail is ranked by popularity for the
             // dungeon and a brand new creator sits below the established ones
-            $featured = app(CreatorDirectoryServiceInterface::class)->getFeaturedCreators($dungeon, PHP_INT_MAX);
+            $featured = app(CreatorDirectoryServiceInterface::class)->getFeaturedCreators($dungeon, GameServerRegion::getDefaultRegion(), PHP_INT_MAX);
 
             // Assert
             $this->assertTrue(
@@ -65,7 +66,7 @@ final class FeaturedCreatorsTest extends PublicTestCase
 
         try {
             // Act
-            $featured = app(CreatorDirectoryServiceInterface::class)->getFeaturedCreators($dungeon, PHP_INT_MAX);
+            $featured = app(CreatorDirectoryServiceInterface::class)->getFeaturedCreators($dungeon, GameServerRegion::getDefaultRegion(), PHP_INT_MAX);
 
             // Assert
             $this->assertTrue($featured->pluck('id')->contains($other->id), 'The eligible creator must be featured');
@@ -94,7 +95,7 @@ final class FeaturedCreatorsTest extends PublicTestCase
 
         try {
             // Act
-            $featured = app(CreatorDirectoryServiceInterface::class)->getFeaturedCreators($dungeon, 2);
+            $featured = app(CreatorDirectoryServiceInterface::class)->getFeaturedCreators($dungeon, GameServerRegion::getDefaultRegion(), 2);
 
             // Assert
             $this->assertCount(2, $featured, 'The limit must be respected');
@@ -114,7 +115,7 @@ final class FeaturedCreatorsTest extends PublicTestCase
 
         try {
             // Act
-            $featured = app(CreatorDirectoryServiceInterface::class)->getFeaturedCreators($dungeon, PHP_INT_MAX);
+            $featured = app(CreatorDirectoryServiceInterface::class)->getFeaturedCreators($dungeon, GameServerRegion::getDefaultRegion(), PHP_INT_MAX);
 
             // Assert
             $this->assertTrue($featured->isEmpty(), 'The rail must hide itself below the minimum number of creators');
@@ -137,7 +138,7 @@ final class FeaturedCreatorsTest extends PublicTestCase
             // The rail is truncated to featured_count and ranked by popularity, so the creators
             // arranged above aren't guaranteed a spot on a seeded database. Assert against whoever
             // the service actually features instead of assuming it is them.
-            $featuredCreator = app(CreatorDirectoryServiceInterface::class)->getFeaturedCreators($dungeon)->first();
+            $featuredCreator = app(CreatorDirectoryServiceInterface::class)->getFeaturedCreators($dungeon, GameServerRegion::getDefaultRegion())->first();
             $this->assertNotNull($featuredCreator, 'Expected at least one listed creator to feature');
 
             // Act
@@ -228,7 +229,7 @@ final class FeaturedCreatorsTest extends PublicTestCase
     {
         $routes = new EloquentCollection();
         // The rail counts the dungeon's routes of the season it is in now, whatever the factory would pick
-        $season = app(SeasonServiceInterface::class)->getCurrentSeasonForDungeon($dungeon);
+        $season = app(SeasonServiceInterface::class)->getCurrentSeasonForDungeon($dungeon, GameServerRegion::getDefaultRegion());
 
         for ($i = 0; $i < $count; $i++) {
             $routes->push(DungeonRoute::factory()->create([

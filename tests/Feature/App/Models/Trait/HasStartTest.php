@@ -57,7 +57,7 @@ final class HasStartTest extends PublicTestCase
     }
 
     #[Test]
-    public function start_givenNoRegionWhileAEuropeanUserIsLoggedIn_resolvesToTheDefaultRegionsResetDay(): void
+    public function start_givenTheDefaultRegionWhileAEuropeanUserIsLoggedIn_resolvesToTheDefaultRegionsResetDay(): void
     {
         // Arrange - 2026-03-02 is a Monday; the default region (Americas) resets on Tuesday, Europe on Wednesday
         $season = new Season([
@@ -69,7 +69,7 @@ final class HasStartTest extends PublicTestCase
             $this->actingAs($europeanUser);
 
             // Act
-            $start = $season->start(null);
+            $start = $season->start(GameServerRegion::getDefaultRegion());
 
             // Assert
             $this->assertSame('2026-03-03', $start->copy()->setTimezone('UTC')->toDateString());

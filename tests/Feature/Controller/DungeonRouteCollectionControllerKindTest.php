@@ -8,6 +8,7 @@ use App\Http\Requests\DungeonRoute\DungeonRouteCollectionIndexFormRequest;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\DungeonRoute\DungeonRouteCollection;
 use App\Models\DungeonRoute\DungeonRouteCollectionRoute;
+use App\Models\GameServerRegion;
 use App\Models\GameVersion\GameVersion;
 use App\Models\Laratrust\Role;
 use App\Models\Mapping\MappingVersion;
@@ -1531,7 +1532,7 @@ final class DungeonRouteCollectionControllerKindTest extends PublicTestCase
 
     private function currentRetailSeason(): Season
     {
-        $season = app(SeasonServiceInterface::class)->getCurrentSeason($this->retail()->expansion);
+        $season = app(SeasonServiceInterface::class)->getCurrentSeason(GameServerRegion::getDefaultRegion(), $this->retail()->expansion);
         $this->assertNotNull($season, 'Retail must have a current season (seed the database).');
 
         return $season;

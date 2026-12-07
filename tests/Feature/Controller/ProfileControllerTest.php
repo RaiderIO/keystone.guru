@@ -1261,7 +1261,7 @@ final class ProfileControllerTest extends PublicTestCase
         try {
             // Arrange
             $user          = $this->userWithUserRole();
-            $currentSeason = app(SeasonServiceInterface::class)->getCurrentSeason();
+            $currentSeason = app(SeasonServiceInterface::class)->getCurrentSeason(GameServerRegion::getDefaultRegion());
             $this->assertNotNull($currentSeason);
             $cookieSeason                               = Season::query()->where('id', '!=', $currentSeason->id)->firstOrFail();
             $_COOKIE['dungeonroute_coverage_season_id'] = (string)$cookieSeason->id;

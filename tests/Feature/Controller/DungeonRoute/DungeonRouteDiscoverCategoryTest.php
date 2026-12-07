@@ -4,6 +4,7 @@ namespace Tests\Feature\Controller\DungeonRoute;
 
 use App\Models\Dungeon;
 use App\Models\DungeonRoute\DungeonRoute;
+use App\Models\GameServerRegion;
 use App\Models\GameVersion\GameVersion;
 use App\Models\PublishedState;
 use App\Service\Season\SeasonServiceInterface;
@@ -203,7 +204,7 @@ final class DungeonRouteDiscoverCategoryTest extends PublicTestCase
         [$gameVersion, $dungeon] = $this->activeDungeon();
 
         $mappingVersion = self::currentMappingVersion($dungeon);
-        $activeSeason   = app(SeasonServiceInterface::class)->getActiveSeasonForDungeon($dungeon);
+        $activeSeason   = app(SeasonServiceInterface::class)->getActiveSeasonForDungeon($dungeon, GameServerRegion::getDefaultRegion());
 
         $routes = DungeonRoute::factory()->count($count)->create([
             'dungeon_id'         => $dungeon->id,

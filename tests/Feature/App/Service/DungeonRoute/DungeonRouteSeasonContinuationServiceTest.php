@@ -5,6 +5,7 @@ namespace Tests\Feature\App\Service\DungeonRoute;
 use App\Models\AffixGroup\AffixGroup;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\DungeonRoute\DungeonRouteAffixGroup;
+use App\Models\GameServerRegion;
 use App\Models\Laratrust\Role;
 use App\Models\PublishedState;
 use App\Models\Team;
@@ -50,7 +51,7 @@ final class DungeonRouteSeasonContinuationServiceTest extends DungeonRouteSaveSe
 
         try {
             // Act
-            $continuation = $this->service()->continueInNewerSeason($source);
+            $continuation = $this->service()->continueInNewerSeason($source, GameServerRegion::getDefaultRegion());
 
             // Assert
             $this->assertSame($newestSeason->id, $continuation->season_id);
@@ -77,7 +78,7 @@ final class DungeonRouteSeasonContinuationServiceTest extends DungeonRouteSaveSe
 
         try {
             // Act
-            $continuation = $this->service()->continueInNewerSeason($source);
+            $continuation = $this->service()->continueInNewerSeason($source, GameServerRegion::getDefaultRegion());
 
             // Assert
             $this->assertSame($team->id, self::freshModel($continuation)->team_id);
@@ -104,7 +105,7 @@ final class DungeonRouteSeasonContinuationServiceTest extends DungeonRouteSaveSe
 
         try {
             // Act
-            $continuation = $this->service()->continueInNewerSeason($source);
+            $continuation = $this->service()->continueInNewerSeason($source, GameServerRegion::getDefaultRegion());
 
             // Assert
             $this->assertNotNull($continuation->fresh());
@@ -133,7 +134,7 @@ final class DungeonRouteSeasonContinuationServiceTest extends DungeonRouteSaveSe
 
         try {
             // Act
-            $continuation = $this->service()->continueInNewerSeason($source);
+            $continuation = $this->service()->continueInNewerSeason($source, GameServerRegion::getDefaultRegion());
 
             // Assert
             $continuationAffixGroups = $continuation->affixes()->get();
@@ -163,7 +164,7 @@ final class DungeonRouteSeasonContinuationServiceTest extends DungeonRouteSaveSe
 
         try {
             // Act
-            $continuation = $this->service()->continueInNewerSeason($source);
+            $continuation = $this->service()->continueInNewerSeason($source, GameServerRegion::getDefaultRegion());
 
             // Assert
             $this->assertSame($newerMappingVersion->id, $continuation->mapping_version_id);
@@ -187,7 +188,7 @@ final class DungeonRouteSeasonContinuationServiceTest extends DungeonRouteSaveSe
             $this->expectException(SeasonContinuationException::class);
 
             // Act
-            $this->service()->continueInNewerSeason($source);
+            $this->service()->continueInNewerSeason($source, GameServerRegion::getDefaultRegion());
         } finally {
             $this->assertSame(0, DungeonRoute::query()->where('clone_of', $source->public_key)->count());
             $source->delete();
@@ -200,14 +201,14 @@ final class DungeonRouteSeasonContinuationServiceTest extends DungeonRouteSaveSe
         // Arrange
         [$dungeon, $olderSeason] = $this->findDungeonInSeveralSeasons();
         $source                  = $this->createDungeonRouteInSeason($dungeon, $olderSeason);
-        $continuation            = $this->service()->continueInNewerSeason($source);
+        $continuation            = $this->service()->continueInNewerSeason($source, GameServerRegion::getDefaultRegion());
 
         try {
             // Assert
             $this->expectException(SeasonContinuationException::class);
 
             // Act
-            $this->service()->continueInNewerSeason($source);
+            $this->service()->continueInNewerSeason($source, GameServerRegion::getDefaultRegion());
         } finally {
             $this->assertSame(1, DungeonRoute::query()->where('clone_of', $source->public_key)->count());
             $continuation->delete();

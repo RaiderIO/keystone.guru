@@ -10,6 +10,7 @@ use App\Models\Dungeon;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\DungeonRoute\DungeonRouteAffixGroup;
 use App\Models\Faction;
+use App\Models\GameServerRegion;
 use App\Models\PublishedState;
 use App\Service\CombatLog\Exceptions\AdvancedLogNotEnabledException;
 use App\Service\CombatLog\Exceptions\DungeonNotSupportedException;
@@ -96,12 +97,14 @@ class DungeonRouteFilter implements CombatLogParserInterface
 
             // Determine the affix group by timestamp — avoids failure when a dungeon only has a partial
             // set of affixes active (e.g. a single Fortified for non-max-level dungeons).
-            $currentSeasonForDungeon = $this->seasonService->getActiveSeasonForDungeon($dungeon);
+            // The run's region is unknown here; the default region is a best-guess approximation.
+            $region                  = GameServerRegion::getDefaultRegion();
+            $currentSeasonForDungeon = $this->seasonService->getActiveSeasonForDungeon($dungeon, $region);
             if ($currentSeasonForDungeon !== null && $combatLogEvent instanceof ChallengeModeStart) {
                 $affixGroup = $this->seasonAffixGroupService->getAffixGroupAt(
                     $currentSeasonForDungeon,
                     $combatLogEvent->getTimestamp(),
-                    // Region is unknown here; null defaults to US, which is a best-guess approximation.
+                    $region,
                 );
 
                 if ($affixGroup !== null) {

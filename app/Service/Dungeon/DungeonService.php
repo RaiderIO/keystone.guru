@@ -145,10 +145,10 @@ class DungeonService implements DungeonServiceInterface
             return $contextDungeon;
         }
 
-        return $this->getDefaultDungeon($gameVersion, $filter, GameServerRegion::getUserOrDefaultRegion($user));
+        return $this->getDefaultDungeon($gameVersion, GameServerRegion::getUserOrDefaultRegion($user), $filter);
     }
 
-    public function getDefaultDungeon(GameVersion $gameVersion, ?Closure $filter = null, ?GameServerRegion $region = null): ?Dungeon
+    public function getDefaultDungeon(GameVersion $gameVersion, GameServerRegion $region, ?Closure $filter = null): ?Dungeon
     {
         return $this->getDungeonsForGameVersion($gameVersion, $region)->first(
             fn(Dungeon $dungeon): bool => $this->isUsableInGameVersion($dungeon, $gameVersion) && ($filter === null || $filter($dungeon)),
@@ -160,13 +160,13 @@ class DungeonService implements DungeonServiceInterface
         return $dungeon->active && $dungeon->getCurrentMappingVersionForGameVersion($gameVersion) !== null;
     }
 
-    public function getDungeonsForGameVersion(GameVersion $gameVersion, ?GameServerRegion $region = null): Collection
+    public function getDungeonsForGameVersion(GameVersion $gameVersion, GameServerRegion $region): Collection
     {
         // Only ever the current season - a season is seeded weeks ahead of its start for review and QA
         // (#3739), and until it starts its dungeons are not playable, so they must not push the current
         // season's dungeons out of the selector (#3761). The upcoming season gets its own entry point
         // instead: the "next season" card that HeaderComposer adds to the dungeon context bar.
-        $currentSeason = $this->seasonService->getCurrentSeason($gameVersion->expansion, $region);
+        $currentSeason = $this->seasonService->getCurrentSeason($region, $gameVersion->expansion);
 
         return $currentSeason === null ? $this->getGameVersionDungeons($gameVersion) : $this->getSeasonDungeons($currentSeason);
     }

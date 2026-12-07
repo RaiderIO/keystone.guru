@@ -5,6 +5,7 @@ namespace Tests\Feature\Controller\Admin;
 use App\Models\Dungeon;
 use App\Models\Floor\Floor;
 use App\Models\Floor\FloorCoupling;
+use App\Models\GameServerRegion;
 use App\Models\GameVersion\GameVersion;
 use App\Models\Mapping\MappingVersion;
 use App\Models\User;
@@ -32,7 +33,7 @@ final class FloorControllerMappingTest extends PublicTestCase
         // Arrange
         // The dungeon-context strip only shows dungeons for the user's current game version - pick
         // from that same set, or the expected link would never appear in the header regardless of fix.
-        $contextDungeons = app(DungeonServiceInterface::class)->getDungeonsForGameVersion(GameVersion::getUserOrDefaultGameVersion(User::findOrFail(1)))
+        $contextDungeons = app(DungeonServiceInterface::class)->getDungeonsForGameVersion(GameVersion::getUserOrDefaultGameVersion(User::findOrFail(1)), GameServerRegion::getDefaultRegion())
             ->filter(static fn(Dungeon $dungeon): bool => $dungeon->floors()->exists() && $dungeon->getCurrentMappingVersion(null, User::findOrFail(1)) !== null)
             ->values();
 

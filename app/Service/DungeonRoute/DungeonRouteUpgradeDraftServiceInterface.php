@@ -47,10 +47,10 @@ interface DungeonRouteUpgradeDraftServiceInterface
      * so a failure leaves the pending draft untouched.
      *
      * @param  Collection<int, ImportWarning> $warnings               Receives the import's warnings.
+     * @param  GameServerRegion               $region                 The region whose affix groups the string's week resolves against.
      * @param  int|null                       $discardExistingDraftId The id of the pending draft of $original the author
      *                                                                confirmed may be discarded to make room for this one.
      * @param  User|null                      $user                   The acting user the import's user-dependent objects are created for.
-     * @param  GameServerRegion|null          $region                 The region whose affix groups the string's week resolves against; null for the default region.
      * @return DungeonRoute                   The new draft.
      *
      * @throws PendingUpgradeDraftException When $original already has a draft and $discardExistingDraftId is null.
@@ -63,12 +63,12 @@ interface DungeonRouteUpgradeDraftServiceInterface
      * @throws Throwable
      */
     public function createDraftFromMdtString(
-        DungeonRoute      $original,
-        string            $mdtString,
-        Collection        $warnings,
-        ?int              $discardExistingDraftId = null,
-        ?User             $user = null,
-        ?GameServerRegion $region = null,
+        DungeonRoute     $original,
+        string           $mdtString,
+        Collection       $warnings,
+        GameServerRegion $region,
+        ?int             $discardExistingDraftId = null,
+        ?User            $user = null,
     ): DungeonRoute;
 
     /**

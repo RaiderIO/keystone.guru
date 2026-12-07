@@ -9,6 +9,7 @@ use App\Models\CombatLog\CombatLogNpcEventType;
 use App\Models\CombatLog\CombatLogSpellEventType;
 use App\Models\CombatLog\CombatLogSpellPropertyObservation;
 use App\Models\CombatLog\SpellProperty;
+use App\Models\GameServerRegion;
 use App\Models\Npc\Npc;
 use App\Models\Npc\NpcCharacteristic;
 use App\Models\Npc\NpcDungeon;
@@ -151,7 +152,7 @@ final class DetectStaleCombatLogDataCommandTest extends PublicTestCase
 
     private function getCurrentSeasonDungeonId(): int
     {
-        $currentSeason = app(SeasonServiceInterface::class)->getCurrentSeason();
+        $currentSeason = app(SeasonServiceInterface::class)->getCurrentSeason(GameServerRegion::getDefaultRegion());
         $this->assertNotNull($currentSeason);
 
         return $currentSeason

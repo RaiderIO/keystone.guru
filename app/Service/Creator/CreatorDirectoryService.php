@@ -28,12 +28,12 @@ class CreatorDirectoryService implements CreatorDirectoryServiceInterface
     /** @return LengthAwarePaginator<int, User> */
     public function paginateCreators(
         GameVersion          $gameVersion,
+        GameServerRegion     $region,
         ?string              $search = null,
         ?int                 $categoryId = null,
         ?Dungeon             $dungeon = null,
         CreatorDirectorySort $sort = CreatorDirectorySort::ActiveThisSeason,
         ?int                 $perPage = null,
-        ?GameServerRegion    $region = null,
     ): LengthAwarePaginator {
         $perPage ??= (int)config('keystoneguru.creators.per_page');
         $statsSeasonId = $this->getStatsSeason($gameVersion, $region)?->id;
@@ -69,7 +69,7 @@ class CreatorDirectoryService implements CreatorDirectoryServiceInterface
      *
      * @return Collection<int, User>
      */
-    public function getFeaturedCreators(Dungeon $dungeon, ?int $limit = null, ?GameServerRegion $region = null): Collection
+    public function getFeaturedCreators(Dungeon $dungeon, GameServerRegion $region, ?int $limit = null): Collection
     {
         $limit ??= (int)config('keystoneguru.creators.featured_count');
         $season = $this->seasonService->getCurrentSeasonForDungeon($dungeon, $region);
@@ -90,7 +90,7 @@ class CreatorDirectoryService implements CreatorDirectoryServiceInterface
         );
     }
 
-    public function getCreatorStats(User $user, GameVersion $gameVersion, ?GameServerRegion $region = null): CreatorStats
+    public function getCreatorStats(User $user, GameVersion $gameVersion, GameServerRegion $region): CreatorStats
     {
         $season = $this->getStatsSeason($gameVersion, $region);
 
@@ -100,10 +100,10 @@ class CreatorDirectoryService implements CreatorDirectoryServiceInterface
         );
     }
 
-    public function getStatsSeason(GameVersion $gameVersion, ?GameServerRegion $region = null): ?Season
+    public function getStatsSeason(GameVersion $gameVersion, GameServerRegion $region): ?Season
     {
         return $gameVersion->has_seasons
-            ? $this->seasonService->getCurrentSeason(null, $region)
+            ? $this->seasonService->getCurrentSeason($region)
             : null;
     }
 }

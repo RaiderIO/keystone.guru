@@ -55,19 +55,21 @@ class CombatLogEventFilter implements Arrayable
     private Collection $specializationsPlayerDeaths;
     private ?int $periodMin = null;
     private ?int $periodMax = null;
-    /** The region whose leaderboard periods periodMin/periodMax are counted in; null for the default region */
-    private ?GameServerRegion $periodRegion = null;
     /** The mapping version whose map the results are placed on; null for the dungeon's default */
     private ?MappingVersion $mappingVersion = null;
     private ?int $durationMin               = null;
     private ?int $durationMax               = null;
     private ?int $minSamplesRequired        = null;
 
+    /**
+     * @param GameServerRegion $periodRegion The region whose leaderboard periods periodMin/periodMax are counted in.
+     */
     public function __construct(
         private readonly SeasonServiceInterface  $seasonService,
         private readonly Dungeon                 $dungeon,
         private readonly CombatLogEventEventType $eventType,
         private readonly CombatLogEventDataType  $dataType,
+        private readonly GameServerRegion        $periodRegion,
     ) {
         $this->affixes                     = collect();
         $this->classes                     = collect();
@@ -290,16 +292,9 @@ class CombatLogEventFilter implements Arrayable
         $this->periodMax = $periodMax;
     }
 
-    public function getPeriodRegion(): ?GameServerRegion
+    public function getPeriodRegion(): GameServerRegion
     {
         return $this->periodRegion;
-    }
-
-    public function setPeriodRegion(?GameServerRegion $periodRegion): CombatLogEventFilter
-    {
-        $this->periodRegion = $periodRegion;
-
-        return $this;
     }
 
     public function getMappingVersion(): MappingVersion
@@ -482,7 +477,7 @@ class CombatLogEventFilter implements Arrayable
             if ($mostRecentSeason !== null) {
                 $seasonWeeks = $this->seasonService->getSeasonWeeks(
                     $mostRecentSeason,
-                    $this->periodRegion ?? GameServerRegion::getDefaultRegion(),
+                    $this->periodRegion,
                 );
 
                 $minSeasonWeek = $seasonWeeks->firstWhere(fn(SeasonWeek $seasonWeek): bool => $seasonWeek->period === $this->getPeriodMin());
@@ -520,6 +515,7 @@ class CombatLogEventFilter implements Arrayable
             $heatmapDataFilter->getDungeon(),
             $heatmapDataFilter->getEventType(),
             $heatmapDataFilter->getDataType(),
+            $heatmapDataFilter->getPeriodRegion(),
         );
 
         $combatLogEventFilter->setRegion($heatmapDataFilter->getRegion());
@@ -537,7 +533,6 @@ class CombatLogEventFilter implements Arrayable
         $combatLogEventFilter->setClassesPlayerDeaths($heatmapDataFilter->getIncludePlayerDeathClassIds());
         $combatLogEventFilter->setPeriodMin($heatmapDataFilter->getMinPeriod());
         $combatLogEventFilter->setPeriodMax($heatmapDataFilter->getMaxPeriod());
-        $combatLogEventFilter->setPeriodRegion($heatmapDataFilter->getPeriodRegion());
         $combatLogEventFilter->setMappingVersion($heatmapDataFilter->getMappingVersion());
 
         if ($heatmapDataFilter->getTimerFractionMin() !== null && $heatmapDataFilter->getTimerFractionMax() !== null) {
