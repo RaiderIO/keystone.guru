@@ -58,14 +58,14 @@ return [
     ],
     'dungeonroute' => [
         'upgrade_draft' => [
-            'mdt_import_route_is_draft'     => '',
-            'mdt_import_route_is_sandbox'   => '',
-            'mdt_import_pending_draft'      => '',
-            'mdt_import_draft_changed'      => '',
-            'mdt_import_other_dungeon'      => '',
-            'mdt_import_string_has_errors'  => '',
-            'mdt_import_other_game_version' => '',
-            'mdt_import_outdated_mapping'   => '',
+            'mdt_import_route_is_draft'     => '초안에는 MDT 문자열을 가져올 수 없습니다. 대신 이 초안이 속한 경로로 가져오세요.',
+            'mdt_import_route_is_sandbox'   => '임시 경로에는 MDT 문자열을 가져올 수 없습니다. 먼저 경로를 저장하거나, 문자열을 새 경로로 가져오세요.',
+            'mdt_import_pending_draft'      => '이 경로에는 이미 초안이 있습니다. MDT 문자열을 가져오려면 초안을 폐기하거나, 먼저 초안을 적용 또는 폐기하세요.',
+            'mdt_import_draft_changed'      => '폐기를 선택한 후 이 경로의 초안이 교체되었으므로 아무것도 변경되지 않았습니다. 다시 가져오기 전에 페이지를 새로 고쳐 현재 초안을 검토하세요.',
+            'mdt_import_other_dungeon'      => '이 MDT 문자열은 :stringDungeon용이지만 이 경로는 :routeDungeon용입니다. 대신 :routeDungeon용 문자열을 가져오세요.',
+            'mdt_import_string_has_errors'  => '이 MDT 문자열을 가져올 수 없습니다: :errors 아무것도 변경되지 않았습니다.',
+            'mdt_import_other_game_version' => '이 MDT 문자열을 이 경로의 게임 버전과 일치시킬 수 없어 아무것도 변경되지 않았습니다.',
+            'mdt_import_outdated_mapping'   => '이 MDT 문자열은 오래된 버전의 Mythic Dungeon Tools로 만들어졌습니다. 최신 Mythic Dungeon Tools로 가져와서 경로를 수정한 다음 다시 내보내세요.',
         ],
     ],
     'combatlogservice' => [

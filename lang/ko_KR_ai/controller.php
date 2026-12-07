@@ -108,9 +108,9 @@ return [
             'route_updated'             => '경로 업데이트됨',
             'route_created'             => '경로 생성됨',
             'upgrade_draft_created'     => '업그레이드 초안이 생성되었습니다. 여기서 수정하세요. 변경 사항을 적용하기 전까지 원본 경로는 기존 내용을 그대로 보여줍니다.',
-            'draft_applied'             => '',
-            'draft_discarded'           => '',
-            'mdt_import_draft_created'  => '',
+            'draft_applied'             => '초안이 경로에 적용되었습니다.',
+            'draft_discarded'           => '초안이 폐기되었습니다. 경로는 그대로 유지되었습니다.',
+            'mdt_import_draft_created'  => 'MDT 문자열을 경로의 초안으로 가져왔습니다. 여기에서 검토하세요. 초안을 적용하기 전까지 경로에는 현재 내용이 그대로 표시됩니다.',
         ],
         'continue_in_newer_season' => [
             'limit_reached'   => '만들 수 있는 경로의 최대 개수에 도달했습니다.',
@@ -134,7 +134,7 @@ return [
     ],
     'translation' => [
         'flash' => [
-            'suggestion_saved' => '',
+            'suggestion_saved' => '감사합니다! 제안이 저장되었으며 검토될 예정입니다.',
         ],
     ],
     'expansion' => [
@@ -153,7 +153,7 @@ return [
     'killzone' => [
         'error' => [
             'facade_location_not_convertible' => '이 위치에는 풀을 배치할 수 없습니다 - 이 위치는 이 던전의 어떤 층에도 속하지 않습니다',
-            'location_outside_map'            => '',
+            'location_outside_map'            => '이곳에 풀을 배치할 수 없습니다. 이 위치는 지도 밖에 있습니다.',
             'unable_to_delete_pull'           => '풀을 삭제할 수 없습니다',
         ],
     ],
@@ -169,7 +169,7 @@ return [
     ],
     'overpulledenemy' => [
         'error' => [
-            'live_session_busy' => '',
+            'live_session_busy' => '지금 라이브 세션이 업데이트되고 있습니다. 다시 시도하세요.',
         ],
     ],
     'register' => [
@@ -230,7 +230,7 @@ return [
             'profile_updated'                  => '프로필이 업데이트되었습니다',
             'unexpected_error_when_saving'     => '프로필을 저장하는 동안 예상치 못한 오류가 발생했습니다',
             'privacy_settings_updated'         => '개인정보 설정이 업데이트되었습니다',
-            'notification_preferences_updated' => '',
+            'notification_preferences_updated' => '알림 설정이 업데이트되었습니다',
             'creator_profile_updated'          => '제작자 프로필이 업데이트되었습니다',
             'password_changed'                 => '비밀번호가 변경되었습니다',
             'new_password_equals_old_password' => '새 비밀번호가 이전 비밀번호와 같습니다',
@@ -305,8 +305,8 @@ return [
 
     'api' => [
         'live_session_combat_log' => [
-            'stored'          => '',
-            'duplicate_batch' => '',
+            'stored'          => '전투 기록 줄이 저장되었습니다.',
+            'duplicate_batch' => '중복된 배치 순번이므로 건너뛰었습니다.',
         ],
     ],
 

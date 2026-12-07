@@ -11,7 +11,7 @@ return [
     'publish_route_is_upgrade_draft'              => '업그레이드 초안은 단독으로 공유할 수 없습니다. 변경 사항을 게시하려면 업그레이드 대상 경로에 적용하세요.',
     'apply_upgrade_route_not_upgrade_draft'       => '이 경로는 업그레이드 초안이 아니므로 적용할 것이 없습니다.',
     'apply_upgrade_original_route_deleted'        => '이 초안이 업그레이드하는 경로가 더 이상 존재하지 않습니다.',
-    'apply_draft_not_all_required_enemies_killed' => '',
+    'apply_draft_not_all_required_enemies_killed' => '이 초안을 적용할 수 없습니다. 경로가 게시된 상태인데 초안이 이 던전에 필요한 적을 모두 처치하지 않습니다. 적용하기 전에 초안에서 누락된 적을 처치하거나, 초안을 폐기하세요.',
     'discard_upgrade_route_not_upgrade_draft'     => '이 경로는 업그레이드 초안이 아니므로 폐기할 것이 없습니다.',
     'add_kill_zone_limit_reached'                 => '단일 경로에 :limit개 이상의 풀을 추가할 수 없습니다.',
     'add_brushline_limit_reached'                 => '단일 경로에 :limit개 이상의 자유형 선을 추가할 수 없습니다.',

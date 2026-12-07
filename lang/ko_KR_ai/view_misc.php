@@ -3,7 +3,7 @@
 return [
     'about' => [
         'title'  => '소개',
-        'header' => 'Keystone.guru에 대하여',
+        'header' => '소개',
     ],
     'affixes' => [
         'title'                             => '속성',
@@ -32,10 +32,10 @@ return [
     ],
     'health' => [
         'title'  => '건강 계산',
-        'header' => '건강',
+        'header' => '건강 계산',
     ],
     'mapping' => [
-        'title'                         => '매핑',
+        'title'                         => '매핑 진행',
         'header'                        => '매핑 진행',
         'enemy_forces_mapping_progress' => '적군 전력 매핑 진행',
         'dungeon'                       => '던전',

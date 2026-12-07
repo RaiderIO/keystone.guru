@@ -8,9 +8,9 @@ return [
         'self_lockout'    => '자신의 IP 주소가 포함된 범위는 차단할 수 없습니다.',
     ],
     'translation_keeps_markup_rule' => [
-        'placeholders' => '',
-        'tags'         => '',
-        'plural_forms' => '',
+        'placeholders' => '영어 텍스트의 플레이스홀더를 그대로 유지하세요: :placeholders.',
+        'tags'         => '영어 텍스트의 HTML 태그를 그대로 유지하고, 새로 추가하지 마세요.',
+        'plural_forms' => '| 로 구분된 형식의 수를 영어 텍스트와 동일하게 유지하세요.',
     ],
     'create_route_npc_chronological_rule' => [
         'message' => 'Npc(s) :npcs diedAt는 engagedAt보다 이전이어야 합니다!',
@@ -35,9 +35,9 @@ return [
         'not_relative' => '링크는 슬래시 하나로 시작하는 이 사이트의 주소여야 합니다.',
     ],
     'vanity_key_rule' => [
-        'invalid'  => '',
-        'length'   => '',
-        'reserved' => '',
-        'taken'    => '',
+        'invalid'  => '사용자 지정 URL에는 영문 소문자, 숫자, 대시만 사용할 수 있습니다.',
+        'length'   => '사용자 지정 URL은 :min~:max자여야 합니다.',
+        'reserved' => '해당 사용자 지정 URL은 예약되어 있습니다.',
+        'taken'    => '해당 사용자 지정 URL은 이미 사용 중입니다.',
     ],
 ];
