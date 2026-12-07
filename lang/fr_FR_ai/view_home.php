@@ -3,7 +3,7 @@
 return [
 
     'ie_not_supported'                => 'Il semble que vous naviguez sur Keystone.guru en utilisant Internet Explorer. Malheureusement, Internet Explorer n\'est pas un navigateur pris en charge. Non vraiment, cela ne fonctionne vraiment pas du tout. Veuillez essayer soit Google Chrome, Mozilla Firefox ou Microsoft Edge.',
-    'header'                          => '',
+    'header'                          => 'Keystone.guru',
     'tagline'                         => 'Itinéraires M+ simplifiés',
     'tagline_description'             => 'Planifiez des itinéraires en ligne en coopération avec votre équipe ou découvrez des itinéraires adaptés à votre style de jeu et à votre niveau de compétence. Keystone.guru est l\'endroit unique pour gérer et partager vos itinéraires M+.',
     'discover_routes'                 => 'Découvrez des routes',

@@ -11,7 +11,7 @@ return [
     'publish_route_is_upgrade_draft'              => 'Un brouillon de mise à niveau ne peut pas être partagé seul. Appliquez-le à la route qu\'il met à niveau pour publier vos modifications.',
     'apply_upgrade_route_not_upgrade_draft'       => 'Cette route n\'est pas un brouillon de mise à niveau, il n\'y a donc rien à appliquer.',
     'apply_upgrade_original_route_deleted'        => 'La route que ce brouillon met à niveau n\'existe plus.',
-    'apply_draft_not_all_required_enemies_killed' => '',
+    'apply_draft_not_all_required_enemies_killed' => 'Impossible d\'appliquer ce brouillon : votre route est publiée et le brouillon ne tue pas tous les ennemis requis par ce donjon. Tuez les ennemis manquants dans le brouillon avant de l\'appliquer, ou abandonnez le brouillon.',
     'discard_upgrade_route_not_upgrade_draft'     => 'Cette route n\'est pas un brouillon de mise à niveau, il n\'y a donc rien à abandonner.',
     'add_kill_zone_limit_reached'                 => 'Impossible d\'ajouter plus de :limit zones de combat à un seul itinéraire.',
     'add_brushline_limit_reached'                 => 'Impossible d\'ajouter plus de :limit lignes dessinées à main levée à un seul itinéraire.',
