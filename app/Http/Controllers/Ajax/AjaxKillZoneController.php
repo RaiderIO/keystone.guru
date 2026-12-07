@@ -52,6 +52,7 @@ class AjaxKillZoneController extends Controller
             $dungeonRoute,
             $useFacade,
             $requestViewContext->shouldFollowKillZonePathWalkGraph(),
+            $requestViewContext->shouldKillZonePathAvoidAggro(),
         );
     }
 

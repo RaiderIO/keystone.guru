@@ -10,28 +10,32 @@ use App\Logic\Structs\PathStep;
 use App\Models\DungeonFloorSwitchMarker;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\DungeonTransport;
+use App\Models\Enemy;
 use App\Models\Faction;
 use App\Models\Floor\Floor;
+use App\Models\KillZone\KillZone;
 use App\Service\Coordinates\CoordinatesServiceInterface;
 use App\Service\PathFinding\PathFindingServiceInterface;
+use App\Service\WalkGraph\PackReachabilityServiceInterface;
 use App\Service\WalkGraph\WalkGraphServiceInterface;
 use Illuminate\Support\Collection;
 
 class KillZonePathService implements KillZonePathServiceInterface
 {
     public function __construct(
-        private readonly CoordinatesServiceInterface $coordinatesService,
-        private readonly PathFindingServiceInterface $pathFindingService,
-        private readonly WalkGraphServiceInterface   $walkGraphService,
+        private readonly CoordinatesServiceInterface      $coordinatesService,
+        private readonly PathFindingServiceInterface      $pathFindingService,
+        private readonly WalkGraphServiceInterface        $walkGraphService,
+        private readonly PackReachabilityServiceInterface $packReachabilityService,
     ) {
     }
 
     /**
      * {@inheritDoc}
      */
-    public function calculateForRoute(DungeonRoute $dungeonRoute, bool $useFacade, bool $followWalkGraph): array
+    public function calculateForRoute(DungeonRoute $dungeonRoute, bool $useFacade, bool $followWalkGraph, bool $avoidAggro = false): array
     {
-        [$nodes, $edges, $killZoneNodeIds, $transports] = $this->loadAndBuildGraph($dungeonRoute, $followWalkGraph);
+        [$nodes, $edges, $killZoneNodeIds, $transports] = $this->loadAndBuildGraph($dungeonRoute, $followWalkGraph, $followWalkGraph && $avoidAggro);
 
         if (empty($killZoneNodeIds)) {
             return [];
@@ -86,10 +90,12 @@ class KillZonePathService implements KillZonePathServiceInterface
      *
      * @param bool $useWalkGraph Weight same-floor edges by the floor's walk graph where it connects both nodes, and
      *                           route them along the walked path. Otherwise every same-floor edge is a straight line.
+     * @param bool $avoidAggro   With $useWalkGraph, walk each same-floor leg of the route around the enemies still
+     *                           standing when it is walked, where the walk graph has a way around them.
      *
      * @return array{array<string, PathNode>, PathEdge[], array<int, string>, Collection<int, DungeonTransport>}
      */
-    private function loadAndBuildGraph(DungeonRoute $dungeonRoute, bool $useWalkGraph): array
+    private function loadAndBuildGraph(DungeonRoute $dungeonRoute, bool $useWalkGraph, bool $avoidAggro = false): array
     {
         $dungeonRoute->loadMissing(['dungeon', 'mappingVersion', 'faction']);
 
@@ -204,6 +210,10 @@ class KillZonePathService implements KillZonePathServiceInterface
                 $routeLegs[$routeNodeIds[$i]][$routeNodeIds[$i - 1]] = true;
             }
 
+            $standingEnemiesByKillZoneNodeId = $useWalkGraph && $avoidAggro ?
+                $this->getStandingEnemiesByKillZoneNodeId($dungeonRoute, $killZones) :
+                [];
+
             $maxDetourRatio      = (float)config('keystoneguru.walk_graph.max_detour_ratio');
             $straightLinePenalty = (float)config('keystoneguru.walk_graph.straight_line_penalty');
             foreach ($nodesByFloor as $floorNodes) {
@@ -220,6 +230,9 @@ class KillZonePathService implements KillZonePathServiceInterface
 
                 // Searching the walk graph for every pair instead cost ~220 ms on a 78 pull route
                 $walkPaths = $useWalkGraph ? $this->getWalkPaths($floorNodes, $legs) : [];
+                $detours   = $walkPaths !== [] && $standingEnemiesByKillZoneNodeId !== [] ?
+                    $this->getAggroFreeDetours($floorNodes, $routeNodeIds, $standingEnemiesByKillZoneNodeId) :
+                    [];
 
                 for ($i = 0; $i < $count; $i++) {
                     for ($j = $i + 1; $j < $count; $j++) {
@@ -236,6 +249,10 @@ class KillZonePathService implements KillZonePathServiceInterface
                         // A walk far longer than the straight line means the graph misses a way through, not a detour
                         if ($walkPath !== null && $walkPath['distance'] > $straightDistance * $maxDetourRatio) {
                             $walkPath = null;
+                        }
+
+                        if ($walkPath !== null) {
+                            $walkPath = $detours[$a->id][$b->id] ?? $walkPath;
                         }
 
                         if ($walkPath === null) {
@@ -289,6 +306,89 @@ class KillZonePathService implements KillZonePathServiceInterface
         }
 
         return [$nodes, $edges, $killZoneNodeIds, $transports];
+    }
+
+    /**
+     * @param  Collection<int, KillZone>             $killZones the route's kill zones in index order, with their enemies loaded
+     * @return array<string, Collection<int, Enemy>> kill-zone node id => the enemies of the route that still stand once that pull is
+     *                                               made: on the route's faction, affixes, teeming and difficulty, and not killed in it
+     *                                               or an earlier pull
+     */
+    private function getStandingEnemiesByKillZoneNodeId(DungeonRoute $dungeonRoute, Collection $killZones): array
+    {
+        $dungeonRoute->loadMissing(['affixes.affixes']);
+
+        $enemies = Enemy::query()
+            ->where('mapping_version_id', $dungeonRoute->mapping_version_id)
+            ->with('npc')
+            ->get();
+
+        /** @var array<int, true> $killedEnemyIds */
+        $killedEnemyIds = [];
+        foreach ($killZones as $killZone) {
+            foreach ($killZone->enemies as $enemy) {
+                $killedEnemyIds[$enemy->id] = true;
+            }
+        }
+
+        /** @var array<int, true> $finalBossPackIds */
+        $finalBossPackIds = $enemies
+            ->filter(static fn(Enemy $enemy) => $enemy->enemy_pack_id !== null && $enemy->npc?->isFinalBoss())
+            ->mapWithKeys(static fn(Enemy $enemy) => [$enemy->enemy_pack_id => true])
+            ->all();
+        $factionKeys = [null, '', Faction::FACTION_ANY, $dungeonRoute->faction->key];
+
+        $routeEnemies = $enemies->filter(static fn(Enemy $enemy) => in_array($enemy->faction, $factionKeys, true) &&
+            $dungeonRoute->isEnemyVisibleForTeeming($enemy) &&
+            !$enemy->isIgnoredOnDungeonRoute(
+                $dungeonRoute,
+                $enemy->enemy_pack_id !== null && isset($finalBossPackIds[$enemy->enemy_pack_id]),
+                isset($killedEnemyIds[$enemy->id]),
+            ));
+
+        $result              = [];
+        $killedSoFarEnemyIds = [];
+        foreach ($killZones as $killZone) {
+            foreach ($killZone->enemies as $enemy) {
+                $killedSoFarEnemyIds[$enemy->id] = true;
+            }
+
+            $result[sprintf('kz_%d', $killZone->id)] = $routeEnemies->reject(
+                static fn(Enemy $enemy) => isset($killedSoFarEnemyIds[$enemy->id]),
+            );
+        }
+
+        return $result;
+    }
+
+    /**
+     * @param  PathNode[]                                                                 $floorNodes                      nodes that are all on the same floor
+     * @param  list<string>                                                               $routeNodeIds                    the route's nodes in walking order
+     * @param  array<string, Collection<int, Enemy>>                                      $standingEnemiesByKillZoneNodeId
+     * @return array<string, array<string, array{distance: float, path: list<IngameXY>}>> node id => node id => the walk around the enemies standing on that leg
+     */
+    private function getAggroFreeDetours(array $floorNodes, array $routeNodeIds, array $standingEnemiesByKillZoneNodeId): array
+    {
+        $floor = $floorNodes[0]->latLng->getFloor();
+        if ($floor === null) {
+            return [];
+        }
+
+        $points = [];
+        foreach ($floorNodes as $node) {
+            $points[$node->id] = $node->ingameXY;
+        }
+
+        $legs = [];
+        for ($i = 1; $i < count($routeNodeIds); $i++) {
+            $fromId = $routeNodeIds[$i - 1];
+            $toId   = $routeNodeIds[$i];
+            if (isset($points[$fromId], $points[$toId], $standingEnemiesByKillZoneNodeId[$toId])) {
+                $legs[] = [$fromId, $toId, $standingEnemiesByKillZoneNodeId[$toId]];
+            }
+        }
+
+        return $this->packReachabilityService->getAggroFreeDetours($floor, $points, $legs);
     }
 
     /**

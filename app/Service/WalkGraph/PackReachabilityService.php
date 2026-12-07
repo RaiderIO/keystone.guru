@@ -4,6 +4,7 @@ namespace App\Service\WalkGraph;
 
 use App\Logic\Structs\IngameXY;
 use App\Logic\Structs\LatLng;
+use App\Logic\WalkGraph\PolylineSimplifier;
 use App\Logic\WalkGraph\WalkGridGraph;
 use App\Models\DungeonStart;
 use App\Models\Enemy;
@@ -123,6 +124,120 @@ class PackReachabilityService implements PackReachabilityServiceInterface
             $reachability['from'] ?? null,
             $packCount,
         );
+    }
+
+    public function getAggroFreeDetours(Floor $floor, array $points, array $legs): array
+    {
+        if ($floor->facade || $floor->ui_map_id === null || $legs === []) {
+            return [];
+        }
+
+        $walkGraph = $this->walkGraphRepository->findSummaryByUiMapId($floor->ui_map_id);
+        if ($walkGraph === null || $walkGraph->run_count < (int)config('keystoneguru.walk_graph.min_runs')) {
+            return [];
+        }
+
+        $walkGridGraph = $this->walkGraphService->getGridGraphForUiMapId($floor->ui_map_id);
+        if ($walkGridGraph === null) {
+            return [];
+        }
+
+        $aggroRadius     = (float)config('keystoneguru.walk_graph.aggro.radius');
+        $maxDetourRatio  = (float)config('keystoneguru.walk_graph.aggro.max_detour_ratio');
+        $minDetour       = (float)config('keystoneguru.walk_graph.aggro.min_detour');
+        $snapRadius      = (float)config('keystoneguru.walk_graph.snap_radius');
+        $maxWalkDistance = (float)config('keystoneguru.walk_graph.max_walk_distance');
+
+        /** @var array<int, Enemy> $enemiesById */
+        $enemiesById = [];
+        foreach ($legs as [, , $standingEnemies]) {
+            foreach ($standingEnemies as $enemy) {
+                $enemiesById[$enemy->id] = $enemy;
+            }
+        }
+
+        /** @var array<int, array<int, true>> $nodeSetsByEnemyId enemy id => the nodes its aggro radius covers */
+        $nodeSetsByEnemyId = [];
+        /** @var array<int, string> $blockerKeysByEnemyId */
+        $blockerKeysByEnemyId = [];
+        foreach ($this->getEnemyBlockerPoints($floor, collect($enemiesById)) as $enemyId => $enemyBlockerPoints) {
+            $blockerKeysByEnemyId[$enemyId] = $enemyBlockerPoints['blockerKey'];
+            $nodeSetsByEnemyId[$enemyId]    = [];
+            foreach ([$enemyBlockerPoints['position'], ...$enemyBlockerPoints['patrol']] as [$x, $y]) {
+                foreach ($walkGridGraph->getNodesWithinRadius($x, $y, $aggroRadius) as $node) {
+                    $nodeSetsByEnemyId[$enemyId][$node] = true;
+                }
+            }
+        }
+
+        $result = [];
+        foreach ($legs as [$fromKey, $toKey, $standingEnemies]) {
+            $from = $points[$fromKey] ?? null;
+            $to   = $points[$toKey] ?? null;
+            if ($from === null || $to === null) {
+                continue;
+            }
+
+            $snappedFrom = $walkGridGraph->snapWithDistance($from->getX(), $from->getY(), $snapRadius);
+            $snappedTo   = $walkGridGraph->snapWithDistance($to->getX(), $to->getY(), $snapRadius);
+            if ($snappedFrom === null || $snappedTo === null) {
+                continue;
+            }
+
+            $fromNode = $snappedFrom['node'];
+            $toNode   = $snappedTo['node'];
+
+            $standingEnemyIds = [];
+            $endBlockerKeys   = [];
+            foreach ($standingEnemies as $enemy) {
+                if (!isset($nodeSetsByEnemyId[$enemy->id])) {
+                    continue;
+                }
+
+                $standingEnemyIds[] = $enemy->id;
+                if (isset($nodeSetsByEnemyId[$enemy->id][$fromNode]) || isset($nodeSetsByEnemyId[$enemy->id][$toNode])) {
+                    $endBlockerKeys[$blockerKeysByEnemyId[$enemy->id]] = true;
+                }
+            }
+
+            $terminalNodes = [];
+            foreach ($standingEnemyIds as $enemyId) {
+                if (!isset($endBlockerKeys[$blockerKeysByEnemyId[$enemyId]])) {
+                    $terminalNodes += $nodeSetsByEnemyId[$enemyId];
+                }
+            }
+
+            if ($terminalNodes === []) {
+                continue;
+            }
+
+            $directDistances = $walkGridGraph->getShortestPathsFrom($fromNode, $maxWalkDistance, [$toNode])['distances'];
+            $aggroPaths      = $walkGridGraph->getShortestPathsFrom($fromNode, $maxWalkDistance, [$toNode], $terminalNodes);
+            if (!isset($directDistances[$toNode], $aggroPaths['distances'][$toNode])) {
+                continue;
+            }
+
+            $straightDistance = hypot($to->getX() - $from->getX(), $to->getY() - $from->getY());
+            $directWalk       = WalkGridGraph::getWalkDistance($straightDistance, $snappedFrom['snapDistance'], $directDistances[$toNode], $snappedTo['snapDistance']);
+            $aggroWalk        = WalkGridGraph::getWalkDistance($straightDistance, $snappedFrom['snapDistance'], $aggroPaths['distances'][$toNode], $snappedTo['snapDistance']);
+            if ($aggroWalk - $directWalk <= $minDetour || $aggroWalk > $directWalk * $maxDetourRatio) {
+                continue;
+            }
+
+            $path = array_map(
+                static fn(array $position): IngameXY => new IngameXY($position[0], $position[1], $floor),
+                PolylineSimplifier::simplify([
+                    [$from->getX(), $from->getY()],
+                    ...$walkGridGraph->getNodePositions($walkGridGraph->getNodePath($aggroPaths['previous'], $fromNode, $toNode)),
+                    [$to->getX(), $to->getY()],
+                ], $walkGridGraph->getCellSize()),
+            );
+
+            $result[$fromKey][$toKey] = ['distance' => $aggroWalk, 'path' => $path];
+            $result[$toKey][$fromKey] = ['distance' => $aggroWalk, 'path' => array_reverse($path)];
+        }
+
+        return $result;
     }
 
     /**
@@ -405,6 +520,35 @@ class PackReachabilityService implements PackReachabilityServiceInterface
      */
     private function getBlockerPoints(Floor $floor, Collection $blockingEnemies): array
     {
+        $points        = [];
+        $walkedPatrols = [];
+        foreach ($this->getEnemyBlockerPoints($floor, $blockingEnemies) as $enemyBlockerPoints) {
+            $blockerKey = $enemyBlockerPoints['blockerKey'];
+            $points[]   = [$blockerKey, ...$enemyBlockerPoints['position']];
+
+            $enemyPatrolId = $enemyBlockerPoints['enemyPatrolId'];
+            if ($enemyPatrolId === null || isset($walkedPatrols[$blockerKey][$enemyPatrolId])) {
+                continue;
+            }
+
+            $walkedPatrols[$blockerKey][$enemyPatrolId] = true;
+
+            foreach ($enemyBlockerPoints['patrol'] as $patrolPoint) {
+                $points[] = [$blockerKey, ...$patrolPoint];
+            }
+        }
+
+        return $points;
+    }
+
+    /**
+     * {@see self::getBlockerPoints()}, per enemy: every enemy of a patrol walks all of it.
+     *
+     * @param  Collection<int, Enemy>                                                                                                           $blockingEnemies
+     * @return array<int, array{blockerKey: string, position: array{float, float}, enemyPatrolId: int|null, patrol: list<array{float, float}>}> enemy id => where it may stand, in enemy id order
+     */
+    private function getEnemyBlockerPoints(Floor $floor, Collection $blockingEnemies): array
+    {
         $floorEnemies = $blockingEnemies->where('floor_id', $floor->id)->sortBy('id');
 
         $patrolIds = $floorEnemies->pluck('enemy_patrol_id')->filter()->unique()->values();
@@ -417,31 +561,34 @@ class PackReachabilityService implements PackReachabilityServiceInterface
 
         $patrolSpacing = (float)config('keystoneguru.walk_graph.aggro.radius') / 2;
 
-        $points        = [];
-        $walkedPatrols = [];
+        /** @var array<int, list<array{float, float}>> $patrolPointsById */
+        $patrolPointsById = [];
+        $result           = [];
         foreach ($floorEnemies as $enemy) {
-            $blockerKey = $enemy->enemy_pack_id === null ?
-                sprintf('enemy:%d', $enemy->id) :
-                self::getPackBlockerKey($enemy->enemy_pack_id);
-
             $ingameXY = $this->coordinatesService->calculateIngameLocationForMapLocation(
                 new LatLng($enemy->lat, $enemy->lng, $floor),
             );
-            $points[] = [$blockerKey, round($ingameXY->getX(), 1), round($ingameXY->getY(), 1)];
 
             $enemyPatrol = $enemyPatrols->get($enemy->enemy_patrol_id);
-            if ($enemyPatrol?->polyline === null || isset($walkedPatrols[$blockerKey][$enemyPatrol->id])) {
-                continue;
+            if ($enemyPatrol?->polyline !== null && !isset($patrolPointsById[$enemyPatrol->id])) {
+                $patrolPointsById[$enemyPatrol->id] = array_map(
+                    static fn(IngameXY $patrolPoint): array => [round($patrolPoint->getX(), 1), round($patrolPoint->getY(), 1)],
+                    $this->coordinatesService->calculateIngameLocationsForPolyline($enemyPatrol->polyline, $floor, $patrolSpacing),
+                );
             }
 
-            $walkedPatrols[$blockerKey][$enemyPatrol->id] = true;
-
-            foreach ($this->coordinatesService->calculateIngameLocationsForPolyline($enemyPatrol->polyline, $floor, $patrolSpacing) as $patrolPoint) {
-                $points[] = [$blockerKey, round($patrolPoint->getX(), 1), round($patrolPoint->getY(), 1)];
-            }
+            $enemyPatrolId      = $enemyPatrol?->polyline === null ? null : $enemyPatrol->id;
+            $result[$enemy->id] = [
+                'blockerKey' => $enemy->enemy_pack_id === null ?
+                    sprintf('enemy:%d', $enemy->id) :
+                    self::getPackBlockerKey($enemy->enemy_pack_id),
+                'position'      => [round($ingameXY->getX(), 1), round($ingameXY->getY(), 1)],
+                'enemyPatrolId' => $enemyPatrolId,
+                'patrol'        => $enemyPatrolId === null ? [] : $patrolPointsById[$enemyPatrolId],
+            ];
         }
 
-        return $points;
+        return $result;
     }
 
     private static function getPackBlockerKey(int $enemyPackId): string

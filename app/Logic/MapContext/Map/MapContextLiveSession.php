@@ -26,6 +26,7 @@ class MapContextLiveSession extends MapContextDungeonRoute
         private readonly LiveSession                      $liveSession,
         string                                            $mapFacadeStyle,
         bool                                              $followKillZonePathWalkGraph,
+        bool                                              $avoidKillZonePathAggro = false,
     ) {
         parent::__construct(
             $cacheService,
@@ -34,6 +35,7 @@ class MapContextLiveSession extends MapContextDungeonRoute
             $this->liveSession->dungeonRoute,
             $mapFacadeStyle,
             $followKillZonePathWalkGraph,
+            $avoidKillZonePathAggro,
         );
     }
 

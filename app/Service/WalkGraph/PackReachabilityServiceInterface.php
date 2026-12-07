@@ -6,6 +6,7 @@ use App\Logic\Structs\IngameXY;
 use App\Models\DungeonStart;
 use App\Models\Enemy;
 use App\Models\EnemyPack;
+use App\Models\Floor\Floor;
 use App\Models\Mapping\MappingVersion;
 use Illuminate\Support\Collection;
 
@@ -53,4 +54,16 @@ interface PackReachabilityServiceInterface
      * @return list<array{enemy_pack_id: int, distance: float, unverified: bool, detour_ratio: float|null}>
      */
     public function getReachablePacksFrom(IngameXY $from, Collection $enemyPacks, Collection $standingEnemies, int $packCount): array;
+
+    /**
+     * The walk around the enemies that stand during each leg, for the legs where the direct walk would pull one of
+     * them: it stays out of their aggro radius, except for those whose radius covers either end of the leg, where the
+     * walk starts or ends next to them anyway. Legs whose direct walk pulls nothing extra, that have no walk around
+     * within the maximum detour ratio, or that the walk graph does not connect, are left out. Not cached.
+     *
+     * @param  array<string, IngameXY>                                                    $points key => position on the floor
+     * @param  list<array{string, string, Collection<int, Enemy>}>                        $legs   [from key, to key, the enemies standing during the leg]
+     * @return array<string, array<string, array{distance: float, path: list<IngameXY>}>> from key => to key => the walk around, and the other way round; the path includes both ends
+     */
+    public function getAggroFreeDetours(Floor $floor, array $points, array $legs): array;
 }
