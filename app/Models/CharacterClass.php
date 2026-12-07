@@ -81,6 +81,14 @@ class CharacterClass extends Model
         self::CHARACTER_CLASS_EVOKER,
     ];
 
+    /** Classes without a tank or healer specialization */
+    public const array DAMAGE_DEALER_ONLY = [
+        self::CHARACTER_CLASS_HUNTER,
+        self::CHARACTER_CLASS_MAGE,
+        self::CHARACTER_CLASS_ROGUE,
+        self::CHARACTER_CLASS_WARLOCK,
+    ];
+
     /**
      * https://stackoverflow.com/a/34485411/771270
      */
@@ -88,6 +96,11 @@ class CharacterClass extends Model
     public function getRouteKeyName(): string
     {
         return 'slug';
+    }
+
+    public function isDamageDealerOnly(): bool
+    {
+        return in_array($this->key, self::DAMAGE_DEALER_ONLY, true);
     }
 
     /**

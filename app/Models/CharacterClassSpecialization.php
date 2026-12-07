@@ -28,6 +28,27 @@ class CharacterClassSpecialization extends Model implements CombatLogCriterionMo
     use HasCombatLogCriterion;
     use SeederModel;
 
+    /** Blizzard specialization IDs of the tank specializations */
+    public const array TANK_SPECIALIZATION_IDS = [
+        250, // Blood Death Knight
+        581, // Vengeance Demon Hunter
+        104, // Guardian Druid
+        268, // Brewmaster Monk
+        66,  // Protection Paladin
+        73,  // Protection Warrior
+    ];
+
+    /** Blizzard specialization IDs of the healer specializations */
+    public const array HEALER_SPECIALIZATION_IDS = [
+        105,  // Restoration Druid
+        1468, // Preservation Evoker
+        270,  // Mistweaver Monk
+        65,   // Holy Paladin
+        256,  // Discipline Priest
+        257,  // Holy Priest
+        264,  // Restoration Shaman
+    ];
+
     public $timestamps = false;
 
     public $hidden = [
@@ -59,6 +80,12 @@ class CharacterClassSpecialization extends Model implements CombatLogCriterionMo
     public function getName(): string
     {
         return sprintf('%s - %s', __($this->class->name), __($this->name));
+    }
+
+    public function isDamageDealer(): bool
+    {
+        return !in_array((int)$this->specialization_id, self::TANK_SPECIALIZATION_IDS, true) &&
+            !in_array((int)$this->specialization_id, self::HEALER_SPECIALIZATION_IDS, true);
     }
 
     public function getImageLink(): ?string
