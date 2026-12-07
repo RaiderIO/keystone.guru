@@ -2,9 +2,11 @@
 
 namespace Tests\Feature\Console\Commands\Notification;
 
+use App\Features\Notifications;
 use App\Models\Dungeon;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\Expansion;
+use App\Models\Laratrust\Role;
 use App\Models\Mapping\MappingVersion;
 use App\Models\Notification\Enums\NotificationType;
 use App\Models\Notification\NotificationMessage;
@@ -17,6 +19,7 @@ use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Artisan;
+use Laravel\Pennant\Feature;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use RuntimeException;
@@ -79,7 +82,32 @@ final class NotifyUpgradableRouteOwnersTest extends PublicTestCase
                 $messages->firstOrFail()->dedupe_key,
             );
             self::assertSame([$owner->id], $this->getRecipientIds($messages->firstOrFail()));
-            self::assertSame(route('profile.routes'), $messages->firstOrFail()->url);
+            self::assertSame(route('profile.routes', [], false), $messages->firstOrFail()->url);
+        } finally {
+            $this->cleanUp();
+        }
+    }
+
+    #[Test]
+    public function go_givenMappingVersionUpgradableNotification_redirectsToTheOwnersRoutes(): void
+    {
+        try {
+            // Arrange
+            $dungeon = $this->createDungeon(['active' => true]);
+            $owner   = $this->createUser();
+            $owner->addRole(Role::query()->where('name', Role::ROLE_USER)->firstOrFail());
+            Feature::for($owner)->activate(Notifications::class);
+            $this->createRoute($dungeon, $owner);
+            $this->createNextMappingVersion($dungeon);
+            $this->notify();
+            $notificationMessage = $this->getNewMessages([$dungeon])->firstOrFail();
+            $this->be($owner);
+
+            // Act
+            $response = $this->post(route('notifications.go', ['notificationMessage' => $notificationMessage->id]));
+
+            // Assert
+            $response->assertRedirect(route('profile.routes'));
         } finally {
             $this->cleanUp();
         }
@@ -455,6 +483,7 @@ final class NotifyUpgradableRouteOwnersTest extends PublicTestCase
 
         foreach ($this->users as $user) {
             UserNotification::query()->where('user_id', $user->id)->delete();
+            Feature::for($user)->forget(Notifications::class);
             $user->delete();
         }
     }

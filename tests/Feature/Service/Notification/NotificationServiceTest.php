@@ -331,6 +331,53 @@ final class NotificationServiceTest extends PublicTestCase
         }
     }
 
+    #[Test]
+    public function notifyUser_givenAbsoluteUrlOnThisSite_storesItsPathQueryAndFragment(): void
+    {
+        // Arrange
+        $user      = null;
+        $dedupeKey = sprintf('test_dedupe:%s', uniqid('', true));
+        $url       = sprintf('%s/profile/routes?page=2#outdated', rtrim((string)config('app.url'), '/'));
+
+        try {
+            $user = $this->createRecipient();
+
+            // Act
+            $notificationMessage = $this->notificationService->notifyUser($user, NotificationType::AdminCustom, [], $url, $dedupeKey);
+
+            // Assert
+            self::assertSame('/profile/routes?page=2#outdated', $notificationMessage->refresh()->url);
+        } finally {
+            $this->cleanUp($user);
+        }
+    }
+
+    #[Test]
+    public function notifyUser_givenAbsoluteUrlOnAnotherSite_storesItUnchanged(): void
+    {
+        // Arrange
+        $user      = null;
+        $dedupeKey = sprintf('test_dedupe:%s', uniqid('', true));
+
+        try {
+            $user = $this->createRecipient();
+
+            // Act
+            $notificationMessage = $this->notificationService->notifyUser(
+                $user,
+                NotificationType::AdminCustom,
+                [],
+                'https://evil.example.com/profile/routes',
+                $dedupeKey,
+            );
+
+            // Assert
+            self::assertSame('https://evil.example.com/profile/routes', $notificationMessage->refresh()->url);
+        } finally {
+            $this->cleanUp($user);
+        }
+    }
+
     /**
      * A retried fan-out re-delivers chunks it already wrote, so delivering twice must not double up.
      */
