@@ -3,8 +3,8 @@
 return [
 
     'cookies' => [
-        'title'  => 'Cookies 政策',
-        'header' => 'Cookies 政策',
+        'title'  => 'Cookie 政策',
+        'header' => 'Cookie 政策',
     ],
     'privacy' => [
         'title'  => '隐私政策',

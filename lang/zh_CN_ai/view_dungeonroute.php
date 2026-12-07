@@ -64,7 +64,7 @@ return [
         'title' => '新路线',
     ],
     'newtemporary' => [
-        'title'  => '创建临时路线',
+        'title'  => '新建临时路线',
         'header' => '新临时路线',
     ],
     'view' => [

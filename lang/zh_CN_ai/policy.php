@@ -11,7 +11,7 @@ return [
     'publish_route_is_upgrade_draft'              => '升级草稿无法单独分享。请将它应用到它所升级的路线，以发布您的更改。',
     'apply_upgrade_route_not_upgrade_draft'       => '此路线不是升级草稿，因此没有可应用的内容。',
     'apply_upgrade_original_route_deleted'        => '此草稿所升级的路线已不存在。',
-    'apply_draft_not_all_required_enemies_killed' => '',
+    'apply_draft_not_all_required_enemies_killed' => '无法应用此草稿：您的路线已发布，而此草稿没有击杀该地下城要求的所有敌人。请在应用之前在草稿中击杀缺少的敌人，或放弃此草稿。',
     'discard_upgrade_route_not_upgrade_draft'     => '此路线不是升级草稿，因此没有可放弃的内容。',
     'add_kill_zone_limit_reached'                 => '无法在单一路线上添加超过 :limit 个击杀区域。',
     'add_brushline_limit_reached'                 => '无法在单一路线上添加超过 :limit 条手绘线。',

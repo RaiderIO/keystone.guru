@@ -8,7 +8,7 @@ return [
     'animated-polylines'      => '动画折线',
     'advanced-simulation'     => '高级模拟',
     'ad-free-team-members'    => '团队成员无广告',
-    'npc-compendium-mcp'      => '',
-    'custom-urls'             => '',
+    'npc-compendium-mcp'      => 'AI 助手中的 NPC 图鉴数据（MCP）',
+    'custom-urls'             => '自定义 URL',
 
 ];

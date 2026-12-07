@@ -5,7 +5,7 @@ return [
     'ie_not_supported' => '看起来您正在使用 Internet Explorer 浏览 Keystone.guru。不幸的是，Internet Explorer 是
              不支持的浏览器。真的，它完全无法工作。请尝试使用 Google Chrome、Mozilla
              Firefox 或 Microsoft Edge。',
-    'header'                          => '',
+    'header'                          => 'Keystone.guru',
     'tagline'                         => 'M+ 路线轻松规划',
     'tagline_description'             => '与您的团队在线协作规划路线或发现适合您游戏风格和技能水平的路线。Keystone.guru 是管理和分享您的 M+ 路线的唯一地方。',
     'discover_routes'                 => '发现路线',

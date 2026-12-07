@@ -108,9 +108,9 @@ return [
             'route_updated'             => '路线已更新',
             'route_created'             => '路线已创建',
             'upgrade_draft_created'     => '已创建升级草稿。请在此处修复它——在您应用更改之前，原路线仍会显示其旧内容。',
-            'draft_applied'             => '',
-            'draft_discarded'           => '',
-            'mdt_import_draft_created'  => '',
+            'draft_applied'             => '草稿已应用到您的路线。',
+            'draft_discarded'           => '草稿已放弃。您的路线未受影响。',
+            'mdt_import_draft_created'  => '您的 MDT 字符串已作为您路线的草稿导入。请在此处检查——在您应用草稿之前，该路线仍会显示其当前内容。',
         ],
         'continue_in_newer_season' => [
             'limit_reached'   => '您创建的路线已达到上限。',
@@ -134,7 +134,7 @@ return [
     ],
     'translation' => [
         'flash' => [
-            'suggestion_saved' => '',
+            'suggestion_saved' => '谢谢！您的建议已保存，将会被审核。',
         ],
     ],
     'expansion' => [
@@ -153,7 +153,7 @@ return [
     'killzone' => [
         'error' => [
             'facade_location_not_convertible' => '无法在此处放置拉怪——该位置不属于此地下城的任何楼层',
-            'location_outside_map'            => '',
+            'location_outside_map'            => '无法在此处放置拉怪——该位置在地图之外',
             'unable_to_delete_pull'           => '无法删除该次拉怪',
         ],
     ],
@@ -169,7 +169,7 @@ return [
     ],
     'overpulledenemy' => [
         'error' => [
-            'live_session_busy' => '',
+            'live_session_busy' => '实时会话正在更新中。请重试。',
         ],
     ],
     'register' => [
@@ -230,7 +230,7 @@ return [
             'profile_updated'                  => '个人资料已更新',
             'unexpected_error_when_saving'     => '保存您的个人资料时发生意外错误',
             'privacy_settings_updated'         => '隐私设置已更新',
-            'notification_preferences_updated' => '',
+            'notification_preferences_updated' => '通知偏好已更新',
             'creator_profile_updated'          => '创作者资料已更新',
             'password_changed'                 => '密码已更改',
             'new_password_equals_old_password' => '新密码与旧密码相同',
@@ -305,8 +305,8 @@ return [
 
     'api' => [
         'live_session_combat_log' => [
-            'stored'          => '',
-            'duplicate_batch' => '',
+            'stored'          => '战斗日志行已成功存储。',
+            'duplicate_batch' => '批次序号重复，已跳过。',
         ],
     ],
 
