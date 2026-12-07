@@ -2,9 +2,9 @@
 
 return [
 
-    'unpublished'     => '',
-    'team'            => '',
-    'world_with_link' => '',
-    'world'           => '',
+    'unpublished'     => 'No publicada',
+    'team'            => 'Solo equipo',
+    'world_with_link' => 'Pública con enlace',
+    'world'           => 'Pública',
 
 ];

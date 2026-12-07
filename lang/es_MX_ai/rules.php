@@ -8,9 +8,9 @@ return [
         'self_lockout'    => 'No puedes bloquear un rango que incluya tu propia dirección IP.',
     ],
     'translation_keeps_markup_rule' => [
-        'placeholders' => '',
-        'tags'         => '',
-        'plural_forms' => '',
+        'placeholders' => 'Conserva los marcadores de posición del texto en inglés tal como están: :placeholders.',
+        'tags'         => 'Conserva las etiquetas HTML del texto en inglés tal como están, y no agregues ninguna.',
+        'plural_forms' => 'Conserva la misma cantidad de formas separadas por | que el texto en inglés.',
     ],
     'create_route_npc_chronological_rule' => [
         'message' => '¡Npc(s) :npcs diedAt debe estar antes de engagedAt!',
@@ -35,9 +35,9 @@ return [
         'not_relative' => 'El enlace debe ser una dirección de este sitio que empiece con una sola diagonal.',
     ],
     'vanity_key_rule' => [
-        'invalid'  => '',
-        'length'   => '',
-        'reserved' => '',
-        'taken'    => '',
+        'invalid'  => 'Una URL personalizada solo puede contener letras minúsculas, números y guiones.',
+        'length'   => 'Una URL personalizada debe tener entre :min y :max caracteres.',
+        'reserved' => 'Esa URL personalizada está reservada.',
+        'taken'    => 'Esa URL personalizada ya está en uso.',
     ],
 ];

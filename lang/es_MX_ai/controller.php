@@ -108,9 +108,9 @@ return [
             'route_updated'             => 'Ruta actualizada',
             'route_created'             => 'Ruta creada',
             'upgrade_draft_created'     => 'Se creó un borrador de actualización. Repáralo aquí: la ruta original sigue mostrando su contenido anterior hasta que apliques tus cambios.',
-            'draft_applied'             => '',
-            'draft_discarded'           => '',
-            'mdt_import_draft_created'  => '',
+            'draft_applied'             => 'El borrador se aplicó a tu ruta.',
+            'draft_discarded'           => 'El borrador se descartó. Tu ruta no se modificó.',
+            'mdt_import_draft_created'  => 'Tu cadena MDT se importó como borrador de tu ruta. Revísalo aquí: la ruta sigue mostrando su contenido actual hasta que apliques el borrador.',
         ],
         'continue_in_newer_season' => [
             'limit_reached'   => 'Alcanzaste el número máximo de rutas que puedes crear.',
@@ -134,7 +134,7 @@ return [
     ],
     'translation' => [
         'flash' => [
-            'suggestion_saved' => '',
+            'suggestion_saved' => '¡Gracias! Tu sugerencia se guardó y será revisada.',
         ],
     ],
     'expansion' => [
@@ -153,7 +153,7 @@ return [
     'killzone' => [
         'error' => [
             'facade_location_not_convertible' => 'No se pudo colocar el pull aquí: esta ubicación no pertenece a ningún piso de esta mazmorra',
-            'location_outside_map'            => '',
+            'location_outside_map'            => 'No se pudo colocar el pull aquí: esta ubicación está fuera del mapa',
             'unable_to_delete_pull'           => 'No se pudo eliminar el pull',
         ],
     ],
@@ -169,7 +169,7 @@ return [
     ],
     'overpulledenemy' => [
         'error' => [
-            'live_session_busy' => '',
+            'live_session_busy' => 'La sesión en vivo se está actualizando en este momento. Intenta de nuevo.',
         ],
     ],
     'register' => [
@@ -230,7 +230,7 @@ return [
             'profile_updated'                  => 'Perfil actualizado',
             'unexpected_error_when_saving'     => 'Ocurrió un error inesperado al intentar guardar tu perfil',
             'privacy_settings_updated'         => 'Configuración de privacidad actualizada',
-            'notification_preferences_updated' => '',
+            'notification_preferences_updated' => 'Preferencias de notificaciones actualizadas',
             'creator_profile_updated'          => 'Perfil de creador actualizado',
             'password_changed'                 => 'Contraseña cambiada',
             'new_password_equals_old_password' => 'La nueva contraseña es igual a la contraseña antigua',
@@ -305,8 +305,8 @@ return [
 
     'api' => [
         'live_session_combat_log' => [
-            'stored'          => '',
-            'duplicate_batch' => '',
+            'stored'          => 'Las líneas del registro de combate se guardaron correctamente.',
+            'duplicate_batch' => 'Número de secuencia de lote duplicado; se omitió.',
         ],
     ],
 
