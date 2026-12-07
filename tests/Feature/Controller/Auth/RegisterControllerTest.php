@@ -217,7 +217,7 @@ final class RegisterControllerTest extends PublicTestCase
     {
         // Arrange
         $postData   = $this->validRegistrationData();
-        $controller = $this->createPartialMockPublic(RegisterController::class, ['create']);
+        $controller = $this->createPartialStubPublic(RegisterController::class, ['create']);
         $controller->method('create')->willThrowException(new UniqueConstraintViolationException(
             'mysql',
             'insert into `users` ...',
@@ -239,7 +239,7 @@ final class RegisterControllerTest extends PublicTestCase
     {
         // Arrange
         $postData   = $this->validRegistrationData();
-        $controller = $this->createPartialMockPublic(RegisterController::class, ['create']);
+        $controller = $this->createPartialStubPublic(RegisterController::class, ['create']);
         $controller->method('create')->willThrowException(new UniqueConstraintViolationException(
             'mysql',
             'insert into `users` ...',
@@ -269,7 +269,7 @@ final class RegisterControllerTest extends PublicTestCase
             ->invoke(new RegisterController(), $this->validCreateData());
 
         try {
-            $controller = $this->createPartialMockPublic(RegisterController::class, ['create']);
+            $controller = $this->createPartialStubPublic(RegisterController::class, ['create']);
             $controller->method('create')->willThrowException(new UniqueConstraintViolationException(
                 'mysql',
                 'insert into `users` ...',
@@ -298,7 +298,7 @@ final class RegisterControllerTest extends PublicTestCase
         // Arrange - the colliding row lands between validation and create(), so only the re-run validator can see it
         $postData      = $this->validRegistrationData();
         $collidingUser = null;
-        $controller    = $this->createPartialMockPublic(RegisterController::class, ['create']);
+        $controller    = $this->createPartialStubPublic(RegisterController::class, ['create']);
         $controller->method('create')->willReturnCallback(static function () use ($postData, &$collidingUser): never {
             $collidingUser = User::factory()->create(['name' => $postData['name']]);
 

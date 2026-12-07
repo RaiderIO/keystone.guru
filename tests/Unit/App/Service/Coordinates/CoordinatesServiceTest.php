@@ -986,7 +986,7 @@ final class CoordinatesServiceTest extends PublicTestCase
     {
         $floorUnionCollection = new EloquentCollection($floorUnions);
 
-        $mappingVersion = $this->createPartialMockPublic(MappingVersion::class, [
+        $mappingVersion = $this->createPartialStubPublic(MappingVersion::class, [
             'getFloorUnionsOnFloor',
             'getFloorUnionsForFloor',
         ]);

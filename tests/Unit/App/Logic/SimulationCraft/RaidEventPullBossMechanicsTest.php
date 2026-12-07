@@ -435,7 +435,7 @@ final class RaidEventPullBossMechanicsTest extends TestCase
      */
     private function makeRaidEventPullNumbered(?int $pullNumber, ?Collection $mechanics, Npc ...$npcs): RaidEventPull
     {
-        $killZone        = $this->getMockBuilder(KillZone::class)->onlyMethods(['getEnemies'])->getMock();
+        $killZone        = $this->getStubBuilder(KillZone::class)->onlyMethods(['getEnemies'])->getStub();
         $killZone->id    = 1;
         $killZone->index = self::PULL_INDEX;
         $killZone->method('getEnemies')->willReturn(new EloquentCollection(array_map(static function (Npc $npc): Enemy {

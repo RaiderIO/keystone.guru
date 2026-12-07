@@ -62,10 +62,10 @@ final class DungeonRouteDiscoverDisplayedRoutesTest extends PublicTestCase
             // Unpublished, so it can only be reported through the weekly slot and never through the leaderboard
             $weeklyDungeonRoute->update(['published_state_id' => PublishedState::ALL[PublishedState::UNPUBLISHED]]);
 
-            $dungeonRouteRepository = $this->getMockBuilderPublic(DungeonRouteRepository::class)
+            $dungeonRouteRepository = $this->getStubBuilderPublic(DungeonRouteRepository::class)
                 ->setConstructorArgs([app()->make(SeasonServiceInterface::class)])
                 ->onlyMethods(['getWeeklyRoutes'])
-                ->getMock();
+                ->getStub();
             $dungeonRouteRepository->method('getWeeklyRoutes')->willReturn(collect([
                 $dungeon->key => collect([new WeeklyRoute('weekly', $weeklyDungeonRoute)]),
             ]));

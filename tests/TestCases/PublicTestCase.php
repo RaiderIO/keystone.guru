@@ -5,6 +5,7 @@ namespace Tests\TestCases;
 use PHPUnit\Framework\MockObject\MockBuilder;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\MockObject\Stub;
+use PHPUnit\Framework\MockObject\TestStubBuilder;
 use Tests\TestCase;
 
 abstract class PublicTestCase extends TestCase
@@ -41,6 +42,23 @@ abstract class PublicTestCase extends TestCase
     }
 
     /**
+     * The stub counterpart of createPartialMockPublic(): PHPUnit has no createPartialStub().
+     *
+     * @template T of object
+     * @param  class-string<T>        $originalClassName
+     * @param  list<non-empty-string> $methods
+     * @return Stub&T
+     */
+    public function createPartialStubPublic(string $originalClassName, array $methods): Stub
+    {
+        return parent::getStubBuilder($originalClassName)
+            ->disableOriginalConstructor()
+            ->disableOriginalClone()
+            ->onlyMethods($methods)
+            ->getStub();
+    }
+
+    /**
      * @template T of object
      * @param  class-string<T> $originalClassName
      * @return MockBuilder<T>
@@ -48,5 +66,15 @@ abstract class PublicTestCase extends TestCase
     public function getMockBuilderPublic(string $originalClassName): MockBuilder
     {
         return parent::getMockBuilder($originalClassName);
+    }
+
+    /**
+     * @template T of object
+     * @param  class-string<T>    $originalClassName
+     * @return TestStubBuilder<T>
+     */
+    public function getStubBuilderPublic(string $originalClassName): TestStubBuilder
+    {
+        return parent::getStubBuilder($originalClassName);
     }
 }

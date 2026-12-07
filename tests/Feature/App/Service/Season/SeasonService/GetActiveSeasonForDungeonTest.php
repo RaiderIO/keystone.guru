@@ -124,7 +124,7 @@ final class GetActiveSeasonForDungeonTest extends PublicTestCase
     private function createDungeon(): Dungeon
     {
         /** @var MockObject&Dungeon $dungeon */
-        $dungeon = $this->createPartialMockPublic(Dungeon::class, ['hasMappingVersionWithSeasons']);
+        $dungeon = $this->createPartialStubPublic(Dungeon::class, ['hasMappingVersionWithSeasons']);
         $dungeon->method('hasMappingVersionWithSeasons')->willReturn(true);
         $dungeon->id = 4321;
 

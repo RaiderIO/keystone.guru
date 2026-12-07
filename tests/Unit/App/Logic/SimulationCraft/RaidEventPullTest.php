@@ -68,7 +68,7 @@ final class RaidEventPullTest extends TestCase
      *
      * @param list<non-empty-string> $methodsToMock
      *
-     * @return RaidEventPull&MockObject
+     * @return RaidEventPull&Stub
      */
     private function makeRaidEventPullOverDistance(float $ingameDistance, int $rangedPullCompensationYards, array $methodsToMock = []): RaidEventPull
     {
@@ -85,17 +85,17 @@ final class RaidEventPullTest extends TestCase
             'use_mounts'                     => false,
         ]);
 
-        return $this->getMockBuilder(RaidEventPull::class)
+        return $this->getStubBuilder(RaidEventPull::class)
             ->setConstructorArgs([$this->coordinatesService, $options])
             ->onlyMethods($methodsToMock)
-            ->getMock();
+            ->getStub();
     }
 
     /**
      * A pull over real geometry: map coordinates are scaled by 10 into in-game yards, walked at 7 yards per second,
      * ridden at 14, with a 1.5 second mount cast.
      *
-     * @return RaidEventPull&MockObject
+     * @return RaidEventPull&Stub
      */
     private function makeRaidEventPullOverGeometry(int $rangedPullCompensationYards, bool $useMounts): RaidEventPull
     {
@@ -122,10 +122,10 @@ final class RaidEventPullTest extends TestCase
             'use_mounts'                     => $useMounts,
         ]);
 
-        return $this->getMockBuilder(RaidEventPull::class)
+        return $this->getStubBuilder(RaidEventPull::class)
             ->setConstructorArgs([$this->coordinatesService, $options])
             ->onlyMethods([])
-            ->getMock();
+            ->getStub();
     }
 
     /**
@@ -162,7 +162,7 @@ final class RaidEventPullTest extends TestCase
         $enemy = new Enemy();
         $enemy->setRelation('npc', $npc);
 
-        $killZone = $this->getMockBuilder(KillZone::class)->onlyMethods(['getEnemies'])->getMock();
+        $killZone = $this->getStubBuilder(KillZone::class)->onlyMethods(['getEnemies'])->getStub();
         $killZone->method('getEnemies')->willReturn(new EloquentCollection([$enemy]));
 
         return $killZone;
@@ -564,7 +564,7 @@ final class RaidEventPullTest extends TestCase
             return $enemy;
         };
 
-        $killZone        = $this->getMockBuilder(KillZone::class)->onlyMethods(['getEnemies'])->getMock();
+        $killZone        = $this->getStubBuilder(KillZone::class)->onlyMethods(['getEnemies'])->getStub();
         $killZone->index = 1;
         $killZone->method('getEnemies')->willReturn(new EloquentCollection([
             $makeEnemy(241816, 'Keen-Eyed Striker'),

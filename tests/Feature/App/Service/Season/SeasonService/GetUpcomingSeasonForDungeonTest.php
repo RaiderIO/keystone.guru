@@ -28,7 +28,7 @@ final class GetUpcomingSeasonForDungeonTest extends PublicTestCase
         $service = app(SeasonServiceInterface::class);
 
         /** @var MockObject&Dungeon $dungeon */
-        $dungeon = $this->createPartialMockPublic(Dungeon::class, ['hasMappingVersionWithSeasons']);
+        $dungeon = $this->createPartialStubPublic(Dungeon::class, ['hasMappingVersionWithSeasons']);
         $dungeon->method('hasMappingVersionWithSeasons')->willReturn(false);
 
         // Act
@@ -48,7 +48,7 @@ final class GetUpcomingSeasonForDungeonTest extends PublicTestCase
         $expectedSeason = Season::findOrFail(Season::SEASON_BFA_S4);
 
         /** @var MockObject&Dungeon $dungeon */
-        $dungeon = $this->createPartialMockPublic(Dungeon::class, ['hasMappingVersionWithSeasons']);
+        $dungeon = $this->createPartialStubPublic(Dungeon::class, ['hasMappingVersionWithSeasons']);
         $dungeon->method('hasMappingVersionWithSeasons')->willReturn(true);
 
         // Use full mock (no onlyMethods — avoids unimplemented abstract methods from BaseRepositoryInterface)
@@ -59,13 +59,13 @@ final class GetUpcomingSeasonForDungeonTest extends PublicTestCase
             ->willReturn($expectedSeason);
 
         /** @var MockObject&SeasonService $service */
-        $service = $this->getMockBuilderPublic(SeasonService::class)
+        $service = $this->getStubBuilderPublic(SeasonService::class)
             ->setConstructorArgs([
                 ServiceFixtures::getExpansionServiceMock($this),
                 $seasonRepository,
             ])
             ->onlyMethods([])
-            ->getMock();
+            ->getStub();
 
         // Act
         $result = $service->getUpcomingSeasonForDungeon($dungeon);
@@ -83,20 +83,20 @@ final class GetUpcomingSeasonForDungeonTest extends PublicTestCase
     {
         // Arrange
         /** @var MockObject&Dungeon $dungeon */
-        $dungeon = $this->createPartialMockPublic(Dungeon::class, ['hasMappingVersionWithSeasons']);
+        $dungeon = $this->createPartialStubPublic(Dungeon::class, ['hasMappingVersionWithSeasons']);
         $dungeon->method('hasMappingVersionWithSeasons')->willReturn(true);
 
         $seasonRepository = RepositoryFixtures::getSeasonRepositoryMock($this);
         $seasonRepository->method('getUpcomingSeasonForDungeon')->willReturn(null);
 
         /** @var MockObject&SeasonService $service */
-        $service = $this->getMockBuilderPublic(SeasonService::class)
+        $service = $this->getStubBuilderPublic(SeasonService::class)
             ->setConstructorArgs([
                 ServiceFixtures::getExpansionServiceMock($this),
                 $seasonRepository,
             ])
             ->onlyMethods([])
-            ->getMock();
+            ->getStub();
 
         // Act
         $result = $service->getUpcomingSeasonForDungeon($dungeon);
@@ -113,7 +113,7 @@ final class GetUpcomingSeasonForDungeonTest extends PublicTestCase
     {
         // Arrange
         /** @var MockObject&Dungeon $dungeon */
-        $dungeon = $this->createPartialMockPublic(Dungeon::class, ['hasMappingVersionWithSeasons']);
+        $dungeon = $this->createPartialStubPublic(Dungeon::class, ['hasMappingVersionWithSeasons']);
         $dungeon->method('hasMappingVersionWithSeasons')->willReturn(false);
 
         $seasonRepository = RepositoryFixtures::getSeasonRepositoryMock($this);

@@ -201,14 +201,14 @@ final class RefreshMembershipStatusTest extends PublicTestCase
             $this->campaignMember($afterUnknownBenefitLink->email, '1'),
         ];
 
-        $patreonService = $this->getMockBuilderPublic(PatreonService::class)
+        $patreonService = $this->getStubBuilderPublic(PatreonService::class)
             ->setConstructorArgs([
                 $this->createStubPublic(PatreonApiServiceInterface::class),
                 app(PatreonManualGrantRepositoryInterface::class),
                 $this->createStubPublic(PatreonServiceLoggingInterface::class),
             ])
             ->onlyMethods(['loadCampaignBenefits', 'loadCampaignTiers', 'loadCampaignMembers'])
-            ->getMock();
+            ->getStub();
         $patreonService->method('loadCampaignBenefits')->willReturn($campaignBenefits);
         $patreonService->method('loadCampaignTiers')->willReturn($campaignTiers);
         $patreonService->method('loadCampaignMembers')->willReturn(new PatreonCampaignMembers($members, 1, count($members), truncated: false));

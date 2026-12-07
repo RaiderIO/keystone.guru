@@ -17,6 +17,7 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\Exception;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use Tests\Feature\Traits\LoadsJsonFiles;
 use Tests\Fixtures\LoggingFixtures;
 use Tests\Fixtures\ServiceFixtures;
@@ -821,10 +822,10 @@ final class AffixGroupEaseTierServiceTest extends PublicTestCase
 
     /**
      * @param  int|null                          $seasonId Which season should act as the current season, DF S4 by default
-     * @return SeasonServiceInterface&MockObject
+     * @return SeasonServiceInterface&Stub
      * @throws Exception
      */
-    private function getSeasonService(?int $seasonId = Season::SEASON_DF_S4): MockObject&SeasonServiceInterface
+    private function getSeasonService(?int $seasonId = Season::SEASON_DF_S4): Stub&SeasonServiceInterface
     {
         // Hard code a season that fits the affix groups for the response, DF S4
         $season        = $seasonId === null ? null : Season::findOrFail($seasonId);
@@ -857,12 +858,12 @@ final class AffixGroupEaseTierServiceTest extends PublicTestCase
 
     /**
      * @param  AffixGroup|null                             $currentAffixGroup Which affix group is active this week
-     * @return SeasonAffixGroupServiceInterface&MockObject
+     * @return SeasonAffixGroupServiceInterface&Stub
      * @throws Exception
      */
     private function getSeasonAffixGroupService(
         ?AffixGroup $currentAffixGroup,
-    ): MockObject&SeasonAffixGroupServiceInterface {
+    ): Stub&SeasonAffixGroupServiceInterface {
         $seasonAffixGroupService = ServiceFixtures::getSeasonAffixGroupServiceMock(
             $this,
             null,

@@ -57,12 +57,12 @@ final class MDTMappingImportCrashRecoveryTest extends PublicTestCase
 
         // Partial mock of the concrete MappingService: only copyEnemyForcesCheckpointsToMappingVersion()
         // is mocked to throw, every other method falls through to the real implementation.
-        $throwingMappingService = $this->getMockBuilderPublic(MappingService::class)
+        $throwingMappingService = $this->getStubBuilderPublic(MappingService::class)
             ->setConstructorArgs([
                 $this->app->make(MDTAddonVersionServiceInterface::class),
             ])
             ->onlyMethods(['copyEnemyForcesCheckpointsToMappingVersion'])
-            ->getMock();
+            ->getStub();
 
         $throwingMappingService
             ->method('copyEnemyForcesCheckpointsToMappingVersion')
@@ -139,7 +139,7 @@ final class MDTMappingImportCrashRecoveryTest extends PublicTestCase
 
         $expectedHash = $this->app->make(MDTMappingImportServiceInterface::class)->getMDTMappingHash($dungeon);
 
-        $mappingImportService = $this->getMockBuilderPublic(MDTMappingImportService::class)
+        $mappingImportService = $this->getStubBuilderPublic(MDTMappingImportService::class)
             ->setConstructorArgs([
                 $this->app->make(CacheServiceInterface::class),
                 $this->app->make(CoordinatesServiceInterface::class),
@@ -147,7 +147,7 @@ final class MDTMappingImportCrashRecoveryTest extends PublicTestCase
                 $this->app->make(MDTMappingImportServiceLoggingInterface::class),
             ])
             ->onlyMethods(['importNpcsDataFromMDT'])
-            ->getMock();
+            ->getStub();
 
         // importDungeon() writes dungeons.mdt_id - the only side effect left outside the new mapping
         // version once importNpcsDataFromMDT() is stubbed out - so it can be restored below.
@@ -185,7 +185,7 @@ final class MDTMappingImportCrashRecoveryTest extends PublicTestCase
 
         $mappingService = $this->app->make(MappingServiceInterface::class);
 
-        $mappingImportService = $this->getMockBuilderPublic(MDTMappingImportService::class)
+        $mappingImportService = $this->getStubBuilderPublic(MDTMappingImportService::class)
             ->setConstructorArgs([
                 $this->app->make(CacheServiceInterface::class),
                 $this->app->make(CoordinatesServiceInterface::class),
@@ -193,7 +193,7 @@ final class MDTMappingImportCrashRecoveryTest extends PublicTestCase
                 $this->app->make(MDTMappingImportServiceLoggingInterface::class),
             ])
             ->onlyMethods(['importNpcsDataFromMDT'])
-            ->getMock();
+            ->getStub();
 
         $originalDungeonMdtId = $dungeon->mdt_id;
 
@@ -259,7 +259,7 @@ final class MDTMappingImportCrashRecoveryTest extends PublicTestCase
         $mockLog->method('importNpcsUpdateExistingNpc')
             ->willThrowException(new RuntimeException($forcedFailureMessage));
 
-        $mappingImportService = $this->getMockBuilderPublic(MDTMappingImportService::class)
+        $mappingImportService = $this->getStubBuilderPublic(MDTMappingImportService::class)
             ->setConstructorArgs([
                 $this->app->make(CacheServiceInterface::class),
                 $this->app->make(CoordinatesServiceInterface::class),
@@ -267,7 +267,7 @@ final class MDTMappingImportCrashRecoveryTest extends PublicTestCase
                 $mockLog,
             ])
             ->onlyMethods(['importNpcsDataFromMDT'])
-            ->getMock();
+            ->getStub();
 
         // importDungeon() writes dungeons.mdt_id - the only side effect left outside the new mapping version
         // once importNpcsDataFromMDT() is stubbed out - so it can be restored below.

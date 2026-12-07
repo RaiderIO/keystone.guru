@@ -8,6 +8,7 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\Exception;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use Tests\Fixtures\CurlTraitConsumer;
 use Tests\TestCases\PublicTestCase;
 
@@ -218,13 +219,13 @@ final class CurlTest extends PublicTestCase
      * Build a trait consumer with its single network-touching method stubbed out.
      *
      * @throws Exception
-     * @return CurlTraitConsumer&MockObject
+     * @return CurlTraitConsumer&Stub
      */
-    private function getConsumerWithResponse(string|bool $body, int $httpCode, int $errorNumber): MockObject
+    private function getConsumerWithResponse(string|bool $body, int $httpCode, int $errorNumber): Stub
     {
-        $consumer = $this->getMockBuilder(CurlTraitConsumer::class)
+        $consumer = $this->getStubBuilder(CurlTraitConsumer::class)
             ->onlyMethods(['curlGetResponse'])
-            ->getMock();
+            ->getStub();
 
         $consumer->method('curlGetResponse')
             ->willReturn([

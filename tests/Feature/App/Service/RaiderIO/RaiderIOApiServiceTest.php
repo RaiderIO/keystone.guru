@@ -23,6 +23,7 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\Exception;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use Teapot\StatusCode\Http;
 use Tests\TestCases\PublicTestCase;
 
@@ -720,14 +721,14 @@ final class RaiderIOApiServiceTest extends PublicTestCase
     private function makeService(
         callable                $curlCallback,
         ?SeasonServiceInterface $seasonService = null,
-    ): RaiderIOApiService&MockObject {
+    ): RaiderIOApiService&Stub {
         /** @var MockObject&CoordinatesServiceInterface $coordinatesService */
         $coordinatesService = $this->createStubPublic(CoordinatesServiceInterface::class);
         $seasonService ??= $this->createStubPublic(SeasonServiceInterface::class);
-        $service = $this->getMockBuilder(RaiderIOApiService::class)
+        $service = $this->getStubBuilder(RaiderIOApiService::class)
             ->setConstructorArgs([$coordinatesService, $seasonService, $this->log])
             ->onlyMethods(['curlGet'])
-            ->getMock();
+            ->getStub();
 
         $service->method('curlGet')->willReturnCallback($curlCallback);
 

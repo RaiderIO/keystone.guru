@@ -669,13 +669,13 @@ final class DungeonRouteUpgradeDraftServiceMdtImportTest extends MDTImportString
             $existingDraft        = $this->createExistingDraft($original);
             $this->createBrushlineForRoute($existingDraft);
 
-            $objectImporter = $this->getMockBuilder(ObjectImporter::class)
+            $objectImporter = $this->getStubBuilder(ObjectImporter::class)
                 ->setConstructorArgs([
                     app(CoordinatesServiceInterface::class),
                     app(MDTImportStringServiceLoggingInterface::class),
                 ])
                 ->onlyMethods(['applyObjectsToDungeonRoute'])
-                ->getMock();
+                ->getStub();
             $objectImporter->method('applyObjectsToDungeonRoute')->willThrowException(new RuntimeException('Object persistence failed'));
             $mdtImportStringService = app()->make(MDTImportStringService::class, ['objectImporter' => $objectImporter]);
             $maxRouteId             = DungeonRoute::query()->max('id');

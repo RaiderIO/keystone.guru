@@ -146,10 +146,10 @@ final class ProcessCombatLogSegmentsTest extends PublicTestCase
         $log = $this->createStubPublic(ProcessCombatLogSegmentsLoggingInterface::class);
         app()->instance(ProcessCombatLogSegmentsLoggingInterface::class, $log);
 
-        $job = $this->getMockBuilder(ProcessCombatLogSegments::class)
+        $job = $this->getStubBuilder(ProcessCombatLogSegments::class)
             ->setConstructorArgs([new Season(), self::RUN_ID, self::COMBAT_LOG_VERSION])
             ->onlyMethods(['curlDownloadToFile'])
-            ->getMock();
+            ->getStub();
         $job->method('curlDownloadToFile')->willReturnCallback($this->writeSegmentContents(...));
 
         // Act
@@ -206,10 +206,10 @@ final class ProcessCombatLogSegmentsTest extends PublicTestCase
         $log->expects($this->once())->method('handleEnd')->with(self::RUN_ID, false);
         app()->instance(ProcessCombatLogSegmentsLoggingInterface::class, $log);
 
-        $job = $this->getMockBuilder(ProcessCombatLogSegments::class)
+        $job = $this->getStubBuilder(ProcessCombatLogSegments::class)
             ->setConstructorArgs([new Season(), self::RUN_ID, self::COMBAT_LOG_VERSION])
             ->onlyMethods(['curlDownloadToFile'])
-            ->getMock();
+            ->getStub();
         $job->method('curlDownloadToFile')->willReturnCallback($this->writeSegmentContents(...));
 
         // Act
@@ -599,10 +599,10 @@ final class ProcessCombatLogSegmentsTest extends PublicTestCase
             });
         app()->instance(ProcessCombatLogSegmentsLoggingInterface::class, $log);
 
-        $job = $this->getMockBuilder(ProcessCombatLogSegments::class)
+        $job = $this->getStubBuilder(ProcessCombatLogSegments::class)
             ->setConstructorArgs([new Season(), self::RUN_ID, self::COMBAT_LOG_VERSION])
             ->onlyMethods(['curlDownloadToFile'])
-            ->getMock();
+            ->getStub();
         $job->method('curlDownloadToFile')->willReturn(self::downloadResult(false, 500));
 
         // Act
@@ -646,10 +646,10 @@ final class ProcessCombatLogSegmentsTest extends PublicTestCase
         $log->expects($this->once())->method('handleEnd')->with(self::RUN_ID, false);
         app()->instance(ProcessCombatLogSegmentsLoggingInterface::class, $log);
 
-        $job = $this->getMockBuilder(ProcessCombatLogSegments::class)
+        $job = $this->getStubBuilder(ProcessCombatLogSegments::class)
             ->setConstructorArgs([new Season(), self::RUN_ID, self::COMBAT_LOG_VERSION])
             ->onlyMethods(['curlDownloadToFile'])
-            ->getMock();
+            ->getStub();
 
         $job->method('curlDownloadToFile')
             ->willReturnCallback(function (string $url, string $tempPath) use ($body): CurlDownloadResult {
@@ -688,10 +688,10 @@ final class ProcessCombatLogSegmentsTest extends PublicTestCase
         $log->expects($this->never())->method('handleParseError');
         app()->instance(ProcessCombatLogSegmentsLoggingInterface::class, $log);
 
-        $job = $this->getMockBuilder(ProcessCombatLogSegments::class)
+        $job = $this->getStubBuilder(ProcessCombatLogSegments::class)
             ->setConstructorArgs([new Season(), self::RUN_ID, self::COMBAT_LOG_VERSION])
             ->onlyMethods(['curlDownloadToFile'])
-            ->getMock();
+            ->getStub();
         $job->method('curlDownloadToFile')->willReturnCallback($this->writeSegmentContents(...));
 
         // Assert + Act
@@ -799,10 +799,10 @@ final class ProcessCombatLogSegmentsTest extends PublicTestCase
             ->with(CombatLogPollingFailureReason::ParseFailed);
         app()->instance(CombatLogPollingHealthServiceInterface::class, $healthService);
 
-        $job = $this->getMockBuilder(ProcessCombatLogSegments::class)
+        $job = $this->getStubBuilder(ProcessCombatLogSegments::class)
             ->setConstructorArgs([new Season(), self::RUN_ID, self::COMBAT_LOG_VERSION, null, $this->criteria(), self::CRITERIA_DATE])
             ->onlyMethods(['curlDownloadToFile'])
-            ->getMock();
+            ->getStub();
         $job->method('curlDownloadToFile')->willReturnCallback($this->writeSegmentContents(...));
 
         // Act
@@ -838,10 +838,10 @@ final class ProcessCombatLogSegmentsTest extends PublicTestCase
         $healthService->expects($this->never())->method('recordFailure');
         app()->instance(CombatLogPollingHealthServiceInterface::class, $healthService);
 
-        $job = $this->getMockBuilder(ProcessCombatLogSegments::class)
+        $job = $this->getStubBuilder(ProcessCombatLogSegments::class)
             ->setConstructorArgs([new Season(), self::RUN_ID, self::COMBAT_LOG_VERSION, null, $this->criteria(), self::CRITERIA_DATE])
             ->onlyMethods(['curlDownloadToFile'])
-            ->getMock();
+            ->getStub();
         $job->method('curlDownloadToFile')->willReturnCallback($this->writeSegmentContents(...));
 
         // Act

@@ -162,7 +162,7 @@ final class GetDungeonContextTest extends PublicTestCase
         $classicGameVersion = GameVersion::query()->where('key', GameVersion::GAME_VERSION_CLASSIC_ERA)->firstOrFail();
 
         /** @var MockObject&User $user */
-        $user = $this->createPartialMockPublic(User::class, ['getAttribute']);
+        $user = $this->createPartialStubPublic(User::class, ['getAttribute']);
         $user->method('getAttribute')->willReturnCallback(
             static fn(string $key) => $key === 'dungeon' ? null : null,
         );
