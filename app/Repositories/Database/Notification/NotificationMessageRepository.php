@@ -195,6 +195,85 @@ class NotificationMessageRepository extends DatabaseRepository implements Notifi
     }
 
     /**
+     * {@inheritDoc}
+     */
+    public function getTargetedVolumeByDay(Carbon $from, Carbon $until, ?NotificationType $type): array
+    {
+        return NotificationMessage::query()
+            ->leftJoin('user_notifications', 'user_notifications.notification_message_id', '=', 'notification_messages.id')
+            ->where('notification_messages.audience', NotificationAudience::User)
+            ->where($this->createdWithin($from, $until, $type))
+            ->selectRaw('DATE(notification_messages.created_at) AS day')
+            ->addSelect('notification_messages.type')
+            ->selectRaw('COUNT(DISTINCT notification_messages.id) AS message_count')
+            ->selectRaw('COUNT(user_notifications.id) AS delivery_count')
+            ->selectRaw('COUNT(user_notifications.read_at) AS read_count')
+            ->groupByRaw('DATE(notification_messages.created_at), notification_messages.type')
+            ->toBase()
+            ->get()
+            ->map(static fn(object $row): array => [
+                'date'       => (string)$row->day,
+                'type'       => (string)$row->type,
+                'messages'   => (int)$row->message_count,
+                'deliveries' => (int)$row->delivery_count,
+                'reads'      => (int)$row->read_count,
+            ])
+            ->values()
+            ->all();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public function getGlobalVolumeByDay(Carbon $from, Carbon $until, ?NotificationType $type): array
+    {
+        $userCount = User::query()->count();
+
+        $userCountByGameVersion = User::query()
+            ->select('game_version_id')
+            ->selectRaw('COUNT(*) AS user_count')
+            ->groupBy('game_version_id');
+
+        return NotificationMessage::query()
+            ->leftJoinSub($userCountByGameVersion, 'game_version_users', 'game_version_users.game_version_id', '=', 'notification_messages.game_version_id')
+            ->where('notification_messages.audience', NotificationAudience::Global)
+            ->where($this->createdWithin($from, $until, $type))
+            ->selectRaw('DATE(notification_messages.created_at) AS day')
+            ->addSelect('notification_messages.type')
+            ->selectRaw('COUNT(*) AS message_count')
+            ->selectRaw(
+                'SUM(CASE WHEN notification_messages.game_version_id IS NULL THEN ? ELSE COALESCE(game_version_users.user_count, 0) END) AS audience_count',
+                [$userCount],
+            )
+            ->groupByRaw('DATE(notification_messages.created_at), notification_messages.type')
+            ->toBase()
+            ->get()
+            ->map(static fn(object $row): array => [
+                'date'     => (string)$row->day,
+                'type'     => (string)$row->type,
+                'messages' => (int)$row->message_count,
+                'audience' => (int)$row->audience_count,
+            ])
+            ->values()
+            ->all();
+    }
+
+    /**
+     * @return \Closure(Builder<NotificationMessage>|QueryBuilder): void
+     */
+    private function createdWithin(Carbon $from, Carbon $until, ?NotificationType $type): \Closure
+    {
+        return static function (Builder|QueryBuilder $query) use ($from, $until, $type): void {
+            if ($type !== null) {
+                $query->where('notification_messages.type', $type);
+            }
+
+            $query->where('notification_messages.created_at', '>=', $from)
+                ->where('notification_messages.created_at', '<', $until);
+        };
+    }
+
+    /**
      * @param  Builder<NotificationMessage> $query
      * @return Builder<NotificationMessage>
      */

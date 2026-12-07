@@ -200,6 +200,8 @@ use App\Service\Notification\NotificationRenderService;
 use App\Service\Notification\NotificationRenderServiceInterface;
 use App\Service\Notification\NotificationService;
 use App\Service\Notification\NotificationServiceInterface;
+use App\Service\Notification\NotificationVolumeService;
+use App\Service\Notification\NotificationVolumeServiceInterface;
 use App\Service\Notification\Renderer\AdminCustomNotificationRenderer;
 use App\Service\Notification\Renderer\CreatorRouteChangedNotificationRenderer;
 use App\Service\Notification\Renderer\FavoriteRouteChangedNotificationRenderer;
@@ -429,6 +431,7 @@ class KeystoneGuruServiceProvider extends ServiceProvider
         ));
         $this->app->bind(RouteChangeNotificationScanServiceInterface::class, RouteChangeNotificationScanService::class);
         $this->app->bind(MappingVersionNotificationServiceInterface::class, MappingVersionNotificationService::class);
+        $this->app->bind(NotificationVolumeServiceInterface::class, NotificationVolumeService::class);
 
         // Depends on CacheService, CoordinatesService
         $this->app->bind(MDTMappingVersionServiceInterface::class, MDTMappingVersionService::class);

@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\V1\InternalTeam\Combatlog\APICombatLogObservationCo
 use App\Http\Controllers\Api\V1\InternalTeam\Combatlog\APICombatLogRouteController;
 use App\Http\Controllers\Api\V1\InternalTeam\Combatlog\APICombatLogRunController;
 use App\Http\Controllers\Api\V1\InternalTeam\Combatlog\APILiveSessionCombatLogController;
+use App\Http\Controllers\Api\V1\InternalTeam\Notification\APINotificationVolumeController;
 use App\Http\Controllers\Api\V1\InternalTeam\Patreon\APIPatreonDiagnosticsController;
 use App\Http\Controllers\Api\V1\InternalTeam\Translation\APITranslationSuggestionController;
 use App\Http\Controllers\Api\V1\InternalTeam\WalkGraph\APIWalkGraphController;
@@ -76,6 +77,10 @@ Route::prefix('v1')->group(static function () {
             Route::get('sync-dry-run', [APIPatreonDiagnosticsController::class, 'syncDryRun'])->name('api.v1.patreon.sync_dry_run');
             Route::get('benefit-reconciliation', [APIPatreonDiagnosticsController::class, 'benefitReconciliation'])->name('api.v1.patreon.benefit_reconciliation');
         });
+    });
+
+    Route::middleware(['api_role:admin|ai_agent', 'api_scope:admin'])->prefix('notifications')->group(static function () {
+        Route::get('volume', [APINotificationVolumeController::class, 'volume'])->name('api.v1.notifications.volume');
     });
 
     Route::middleware(['api_role:admin|ai_agent', 'api_scope:admin', 'throttle:api-walkgraphs'])->prefix('walkgraphs')->group(static function () {

@@ -2,6 +2,7 @@
 
 namespace App\Repositories\Interfaces\Notification;
 
+use App\Models\Notification\Enums\NotificationType;
 use App\Models\Notification\GlobalNotificationRead;
 use App\Repositories\BaseRepositoryInterface;
 use Illuminate\Support\Carbon;
@@ -36,4 +37,12 @@ interface GlobalNotificationReadRepositoryInterface extends BaseRepositoryInterf
      * Deletes, in chunks, every read marker whose message does not exist. Returns the number deleted.
      */
     public function deleteOrphaned(int $chunkSize): int;
+
+    /**
+     * Per day (by the message's created_at, in the database's time zone) and type: how many read markers exist
+     * for the site-wide messages created at or after $from and before $until.
+     *
+     * @return array<int, array{date: string, type: string, reads: int}>
+     */
+    public function getReadCountsByDay(Carbon $from, Carbon $until, ?NotificationType $type): array;
 }
