@@ -10,6 +10,7 @@
  * @property [badges] {Array.<{box: EnemyCanvasBoxStyle, left: Number, top: Number}>} Positioned from the top
  *           left corner of the enemy's outer circle, drawn on top of everything else.
  * @property [selection] {EnemyCanvasBoxStyle|null} The halo around a selectable enemy, centred on it.
+ * @property [ring] {{width: Number, colors: String[]}|null} The route overlay ring, just outside the border.
  */
 
 /**
@@ -178,6 +179,11 @@ let EnemyPath = L.CircleMarker.extend({
             ctx.stroke();
         }
 
+        let ring = appearance.ring ?? null;
+        if (ring !== null) {
+            RouteOverlayRing.drawOnCanvas(ctx, x, y, radius, ring.width, ring.colors);
+        }
+
         let selection = appearance.selection ?? null;
         if (selection !== null && selection.borderWidth > 0 && selection.borderColor !== null) {
             let halfWidth = selection.width / 2 - selection.borderWidth / 2;
@@ -217,7 +223,8 @@ let EnemyPath = L.CircleMarker.extend({
  */
 EnemyPath.getDrawnRadius = function (appearance) {
     let radius = appearance.outerDiameter / 2;
-    let reach = radius;
+    let ring = appearance.ring ?? null;
+    let reach = ring !== null && ring.colors.length > 0 ? radius + ring.width : radius;
 
     let selection = appearance.selection ?? null;
     if (selection !== null) {

@@ -29,6 +29,9 @@
  * @property {String} edit
  *
  * @property {String[]} filterCollapseNames
+ *
+ * @property {{maxRoutes: Number, mappingVersionId: Number}} [routeCompare] Present when several routes may be shown
+ * together; only routes on the page's mapping version may be
  */
 
 /**
@@ -61,6 +64,15 @@ class CommonMapsDungeonroutesearchsidebar extends SearchInlineBase {
         this.selectedPublicKey = null;
         /** @type {Boolean} Whether the picked route is shown on the map */
         this.enabled = true;
+
+        /** @type {{maxRoutes: Number, mappingVersionId: Number}|null} */
+        this.routeCompare = this.options.routeCompare ?? null;
+        /** @type {String[]} While several routes may be shown: the picked ones, in the order they were picked */
+        this.selectedPublicKeys = [];
+        /** @type {RouteOverlayManager|null} Draws the picked routes once more than one is picked */
+        this.routeOverlayManager = null;
+        /** @type {Object.<String, Boolean>} The routes whose map context is being fetched */
+        this._loadingPublicKeys = {};
 
         this._setupFilterCollapseCookies();
     }
@@ -102,6 +114,11 @@ class CommonMapsDungeonroutesearchsidebar extends SearchInlineBase {
         console.assert(this instanceof CommonMapsDungeonroutesearchsidebar, 'this is not a CommonMapsDungeonroutesearchsidebar', this);
 
         this.map = getState().getDungeonMap();
+
+        if (this.routeCompare !== null) {
+            this.routeOverlayManager = new RouteOverlayManager(this.map, this.routeCompare.maxRoutes);
+            this.map.routeOverlayManager = this.routeOverlayManager;
+        }
 
         let self = this;
 
@@ -197,6 +214,11 @@ class CommonMapsDungeonroutesearchsidebar extends SearchInlineBase {
 
         Cookies.set(this.options.enabledStateCookie, (enabled ? 1 : 0) + '', cookieDefaultAttributes);
 
+        if (this.routeCompare !== null) {
+            this._showSelectedRoutes();
+            return;
+        }
+
         if (this.selectedPublicKey === null) {
             return;
         }
@@ -225,7 +247,8 @@ class CommonMapsDungeonroutesearchsidebar extends SearchInlineBase {
     }
 
     /**
-     * Renders the found routes as the rows of the route picker, with a radio to show one of them on the map.
+     * Renders the found routes as the rows of the route picker, with a radio to show one of them on the map, or a
+     * checkbox per route when several may be shown together.
      *
      * @param {Object[]|null} rows The found routes, shaped as /ajax/routes rows; null when none were found.
      * @private
@@ -240,15 +263,16 @@ class CommonMapsDungeonroutesearchsidebar extends SearchInlineBase {
             template($.extend({}, getHandlebarsDefaultVariables(), {
                 search_results: rows === null ? false : rows.map(function (row) {
                     return rowTemplate($.extend({}, getHandlebarsDefaultVariables(),
-                        new PickerDungeonRoute(row).toTemplateData(self.options.fallbackImageBaseUrl), {
-                            is_radio: true,
-                            input_name: 'dungeonroute_search_route',
-                        }));
+                        new PickerDungeonRoute(row).toTemplateData(self.options.fallbackImageBaseUrl),
+                        self._getRowInputTemplateData(row)));
                 }).join(''),
             }))
         );
 
-        if (rows === null) {
+        if (rows === null && this.routeCompare !== null) {
+            this.selectedPublicKeys = [];
+            this._showSelectedRoutes();
+        } else if (rows === null) {
             this._loadDungeonRoute(null);
         } else {
             this._activateSearchResults($searchResultsContainer);
@@ -265,6 +289,12 @@ class CommonMapsDungeonroutesearchsidebar extends SearchInlineBase {
         console.assert(this instanceof CommonMapsDungeonroutesearchsidebar, 'this is not a CommonMapsDungeonroutesearchsidebar', this);
 
         let self = this;
+
+        if (this.routeCompare !== null) {
+            this._activateSelectableSearchResults($searchResultsContainer);
+            return;
+        }
+
         $searchResultsContainer.find('.route_picker_checkbox').on('click', function () {
             self._loadDungeonRoute($(this).closest('.route_picker_row'));
         });
@@ -281,6 +311,164 @@ class CommonMapsDungeonroutesearchsidebar extends SearchInlineBase {
             // Force to re-select the route (and not unselect it again)
             this._loadDungeonRoute($currentlySelectedRoute, true);
         }
+    }
+
+    /**
+     * @param {Object} row One of the found routes
+     * @returns {Object} The variables of the row's input in the dungeonroute_picker_row template
+     * @private
+     */
+    _getRowInputTemplateData(row) {
+        if (this.routeCompare === null) {
+            return {is_radio: true, input_name: 'dungeonroute_search_route'};
+        }
+
+        let isOtherMappingVersion = row.mapping_version_id !== this.routeCompare.mappingVersionId;
+
+        return {
+            is_radio: false,
+            input_name: 'dungeonroute_search_route',
+            is_disabled: isOtherMappingVersion,
+            disabled_title: isOtherMappingVersion ? lang.get('js.dungeonroute_search_compare_other_mapping_version') : '',
+        };
+    }
+
+    /**
+     * Lets each row be picked on its own, and keeps the picked routes that were found again.
+     *
+     * @param $searchResultsContainer {jQuery}
+     * @private
+     */
+    _activateSelectableSearchResults($searchResultsContainer) {
+        let self = this;
+
+        $searchResultsContainer.find('.route_picker_checkbox:not(:disabled)').on('click', function (event) {
+            self._toggleSelectedRoute($(this).closest('.route_picker_row'), event);
+        });
+
+        let listedPublicKeys = $searchResultsContainer.find('.route_picker_row').filter(function () {
+            return !$(this).find('.route_picker_checkbox').prop('disabled');
+        }).map(function () {
+            return $(this).attr('data-public-key');
+        }).get();
+
+        this.selectedPublicKeys = this.selectedPublicKeys.filter(publicKey => listedPublicKeys.includes(publicKey));
+        this._refreshSelectedRows();
+        this._showSelectedRoutes();
+    }
+
+    /**
+     * @param $row {jQuery}
+     * @param event {Event} The click on the row's checkbox
+     * @private
+     */
+    _toggleSelectedRoute($row, event) {
+        let publicKey = $row.attr('data-public-key');
+        let index = this.selectedPublicKeys.indexOf(publicKey);
+
+        if (index !== -1) {
+            this.selectedPublicKeys.splice(index, 1);
+        } else if (this.selectedPublicKeys.length >= this._getMaxRoutes()) {
+            event.preventDefault();
+            this._refreshSelectedRows();
+            showWarningNotification(lang.get('js.dungeonroute_search_compare_max_routes', {max: this._getMaxRoutes()}));
+            return;
+        } else {
+            this.selectedPublicKeys.push(publicKey);
+        }
+
+        this._refreshSelectedRows();
+        this._showSelectedRoutes();
+    }
+
+    /**
+     * @returns {Number}
+     * @private
+     */
+    _getMaxRoutes() {
+        return Math.min(this.routeCompare.maxRoutes, c.map.routeOverlay.slots.length);
+    }
+
+    /**
+     * @private
+     */
+    _refreshSelectedRows() {
+        let selectedPublicKeys = this.selectedPublicKeys;
+
+        $(this.options.sidebarSearchResultSelector).find('.route_picker_row').each(function () {
+            let isSelected = selectedPublicKeys.includes($(this).attr('data-public-key'));
+            $(this).toggleClass('route_picker_row_selected', isSelected);
+            $(this).find('.route_picker_checkbox').prop('checked', isSelected);
+        });
+    }
+
+    /**
+     * Shows the picked routes: one as the map's own route, as a single pick always was, two or more as overlays in
+     * their own colours. Fetches the map context of a route the first time, and is called again once it is in.
+     *
+     * @private
+     */
+    _showSelectedRoutes() {
+        let mapContext = getState().getMapContext();
+        let manager = this.routeOverlayManager;
+        let publicKeys = this.selectedPublicKeys;
+
+        if (manager !== null) {
+            let overlays = manager.getOverlays();
+            for (let i = 0; i < overlays.length; i++) {
+                if (!publicKeys.includes(overlays[i].getPublicKey())) {
+                    manager.remove(overlays[i].getPublicKey());
+                }
+            }
+        }
+
+        if (!this.enabled) {
+            manager?.setEnabled(false);
+            mapContext.setDungeonRoute(null);
+            return;
+        }
+
+        for (let i = 0; i < publicKeys.length; i++) {
+            let dungeonRoute = this.dungeonRouteCache[publicKeys[i]] ?? null;
+            if (dungeonRoute === null) {
+                this._fetchDungeonRoute(publicKeys[i]);
+            } else if (manager !== null && !manager.has(publicKeys[i])) {
+                manager.add(dungeonRoute);
+            }
+        }
+
+        if (publicKeys.length >= 2) {
+            mapContext.setDungeonRoute(null);
+            manager?.setEnabled(true);
+        } else {
+            manager?.setEnabled(false);
+            mapContext.setDungeonRoute(publicKeys.length === 1 ? (this.dungeonRouteCache[publicKeys[0]] ?? null) : null);
+        }
+    }
+
+    /**
+     * @param {String} publicKey
+     * @private
+     */
+    _fetchDungeonRoute(publicKey) {
+        if (this._loadingPublicKeys[publicKey]) {
+            return;
+        }
+        this._loadingPublicKeys[publicKey] = true;
+
+        let self = this;
+        $.ajax({
+            type: 'GET',
+            url: `/ajax/dungeonroute/${publicKey}/mapcontext`,
+            success: function (json) {
+                delete self._loadingPublicKeys[publicKey];
+                self.dungeonRouteCache[publicKey] = json;
+                self._showSelectedRoutes();
+            },
+            error: function () {
+                delete self._loadingPublicKeys[publicKey];
+            },
+        });
     }
 
     /**

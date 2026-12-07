@@ -44,6 +44,8 @@ const MESSAGES = {
         dungeonroute_picker_views:             ':count views',
         dungeonroute_picker_votes:             ':count votes',
         dungeonroute_picker_view_route_label:  'Open route in a new tab',
+        dungeonroute_search_compare_max_routes:           'At most :max routes',
+        dungeonroute_search_compare_other_mapping_version: 'Another map version',
     },
     'en.dungeons': {ara_kara: 'Ara-Kara'},
 };
@@ -78,7 +80,44 @@ function route(publicKey) {
         has_thumbnail:                 false,
         thumbnails:                    [],
         dungeon:                       {id: 3, name: 'dungeons.ara_kara', key: 'arakara', expansion: {key: 'tww'}},
+        mapping_version_id:            7,
     };
+}
+
+/**
+ * Records which routes the sidebar hands it and whether it draws them.
+ */
+class FakeRouteOverlayManager {
+    constructor(map, maxRoutes) {
+        this.map       = map;
+        this.maxRoutes = maxRoutes;
+        this.routes    = [];
+        this.enabled   = true;
+    }
+
+    has(publicKey) {
+        return this.routes.some(dungeonRoute => dungeonRoute.publicKey === publicKey);
+    }
+
+    add(dungeonRoute) {
+        this.routes.push(dungeonRoute);
+    }
+
+    remove(publicKey) {
+        this.routes = this.routes.filter(dungeonRoute => dungeonRoute.publicKey !== publicKey);
+    }
+
+    getOverlays() {
+        return this.routes.map(dungeonRoute => ({getPublicKey: () => dungeonRoute.publicKey}));
+    }
+
+    setEnabled(enabled) {
+        this.enabled = enabled;
+    }
+
+    getShownPublicKeys() {
+        return this.enabled ? this.routes.map(dungeonRoute => dungeonRoute.publicKey) : [];
+    }
 }
 
 describe('CommonMapsDungeonroutesearchsidebar', () => {
@@ -461,6 +500,244 @@ describe('CommonMapsDungeonroutesearchsidebar', () => {
 
         // Assert
         expect(toggled.sort()).toEqual([...expectedToggled].sort());
+    });
+
+    describe('with several routes shown together', () => {
+        let manager;
+        let warnings;
+
+        beforeEach(() => {
+            globalThis.RouteOverlayManager = FakeRouteOverlayManager;
+            globalThis.c = {map: {routeOverlay: {slots: [{}, {}, {}, {}, {}]}}};
+            warnings = [];
+            globalThis.showWarningNotification = (message) => warnings.push(message);
+
+            sidebar = new CommonMapsDungeonroutesearchsidebar(
+                'sidebar', 'common/maps/dungeonroutesearchsidebar',
+                Object.assign({}, OPTIONS, {routeCompare: {maxRoutes: 5, mappingVersionId: 7}}),
+            );
+            activateWithToggle(true);
+            manager = sidebar.routeOverlayManager;
+        });
+
+        /**
+         * Ticks a row's checkbox and answers its map context request, if it made one.
+         * @param {string} publicKey
+         */
+        function tick(publicKey) {
+            const requestCount = ajaxCalls.length;
+            row(publicKey).find('.route_picker_checkbox').trigger('click');
+            if (ajaxCalls.length > requestCount) {
+                respondWithMapContext(publicKey);
+            }
+        }
+
+        it('activate_givenRouteCompare_hangsADisabledManagerOnTheMap', () => {
+            // Assert
+            expect(manager).toBeInstanceOf(FakeRouteOverlayManager);
+            expect(manager.maxRoutes).toBe(5);
+            expect(manager.enabled).toBe(false);
+            expect(getState().getDungeonMap().routeOverlayManager).toBe(manager);
+        });
+
+        it('_renderSearchResults_givenRoutes_rendersACheckboxPerRoute', () => {
+            // Act
+            sidebar._renderSearchResults([route('a'), route('b')]);
+
+            // Assert
+            const $inputs = jQuery('.route_picker_row .route_picker_checkbox');
+            expect($inputs.toArray().map(input => input.type)).toEqual(['checkbox', 'checkbox']);
+            expect($inputs.toArray().map(input => input.disabled)).toEqual([false, false]);
+        });
+
+        it('_renderSearchResults_givenARouteOnAnotherMappingVersion_disablesItWithTheReason', () => {
+            // Arrange
+            const otherVersion = Object.assign(route('b'), {mapping_version_id: 6});
+
+            // Act
+            sidebar._renderSearchResults([route('a'), otherVersion]);
+
+            // Assert
+            expect(row('b').find('.route_picker_checkbox').prop('disabled')).toBe(true);
+            expect(row('b').attr('title')).toBe('Another map version');
+            expect(row('b').hasClass('route_picker_row_disabled')).toBe(true);
+            expect(row('a').attr('title')).toBeUndefined();
+        });
+
+        it('clickingARow_givenItIsOnAnotherMappingVersion_loadsNothing', () => {
+            // Arrange
+            sidebar._renderSearchResults([Object.assign(route('a'), {mapping_version_id: 6})]);
+
+            // Act
+            row('a').find('.route_picker_checkbox').trigger('click');
+
+            // Assert
+            expect(ajaxCalls.length).toBe(0);
+            expect(sidebar.selectedPublicKeys).toEqual([]);
+        });
+
+        it('clickingOneRow_givenNothingShown_showsItAsTheMapsOwnRoute', () => {
+            // Arrange
+            sidebar._renderSearchResults([route('a'), route('b')]);
+
+            // Act
+            tick('a');
+
+            // Assert
+            expect(mapContext.getDungeonRoute()).toEqual({publicKey: 'a'});
+            expect(manager.getShownPublicKeys()).toEqual([]);
+            expect(row('a').hasClass('route_picker_row_selected')).toBe(true);
+            expect(row('a').find('.route_picker_checkbox').prop('checked')).toBe(true);
+        });
+
+        it('clickingASecondRow_givenOneShown_showsBothAsOverlaysInsteadOfTheMapsOwnRoute', () => {
+            // Arrange
+            sidebar._renderSearchResults([route('a'), route('b')]);
+            tick('a');
+
+            // Act
+            tick('b');
+
+            // Assert
+            expect(mapContext.getDungeonRoute()).toBeNull();
+            expect(manager.getShownPublicKeys()).toEqual(['a', 'b']);
+            expect(row('a').find('.route_picker_checkbox').prop('checked')).toBe(true);
+            expect(row('b').find('.route_picker_checkbox').prop('checked')).toBe(true);
+        });
+
+        it('unticking_givenTwoShown_showsTheOtherAsTheMapsOwnRouteAgain', () => {
+            // Arrange
+            sidebar._renderSearchResults([route('a'), route('b')]);
+            tick('a');
+            tick('b');
+            const requestCount = ajaxCalls.length;
+
+            // Act
+            tick('a');
+
+            // Assert
+            expect(mapContext.getDungeonRoute()).toEqual({publicKey: 'b'});
+            expect(manager.getShownPublicKeys()).toEqual([]);
+            expect(manager.has('a')).toBe(false);
+            expect(row('a').find('.route_picker_checkbox').prop('checked')).toBe(false);
+            expect(ajaxCalls.length).toBe(requestCount);
+        });
+
+        it('clickingASixthRow_givenFiveShown_refusesItWithANotice', () => {
+            // Arrange
+            const keys = ['a', 'b', 'c', 'd', 'e', 'f'];
+            sidebar._renderSearchResults(keys.map(route));
+            keys.slice(0, 5).forEach(tick);
+            const requestCount = ajaxCalls.length;
+
+            // Act
+            row('f').find('.route_picker_checkbox').trigger('click');
+
+            // Assert
+            expect(warnings).toEqual(['At most 5 routes']);
+            expect(row('f').find('.route_picker_checkbox').prop('checked')).toBe(false);
+            expect(row('f').hasClass('route_picker_row_selected')).toBe(false);
+            expect(ajaxCalls.length).toBe(requestCount);
+            expect(manager.getShownPublicKeys()).toEqual(['a', 'b', 'c', 'd', 'e']);
+        });
+
+        it('clickingARow_givenFourShown_acceptsTheFifth', () => {
+            // Arrange
+            const keys = ['a', 'b', 'c', 'd', 'e'];
+            sidebar._renderSearchResults(keys.map(route));
+            keys.slice(0, 4).forEach(tick);
+
+            // Act
+            tick('e');
+
+            // Assert
+            expect(warnings).toEqual([]);
+            expect(manager.getShownPublicKeys()).toEqual(keys);
+        });
+
+        it('changingTheToggle_givenTwoShownAndSwitchedOff_takesThemOffTheMapButKeepsThePicks', () => {
+            // Arrange
+            sidebar._renderSearchResults([route('a'), route('b')]);
+            tick('a');
+            tick('b');
+
+            // Act
+            jQuery('#dungeonroute_search_toggle').prop('checked', false).trigger('change');
+
+            // Assert
+            expect(manager.getShownPublicKeys()).toEqual([]);
+            expect(mapContext.getDungeonRoute()).toBeNull();
+            expect(sidebar.selectedPublicKeys).toEqual(['a', 'b']);
+            expect(row('b').find('.route_picker_checkbox').prop('checked')).toBe(true);
+        });
+
+        it('changingTheToggle_givenTwoPickedAndSwitchedBackOn_showsThemAgainWithoutFetching', () => {
+            // Arrange
+            sidebar._renderSearchResults([route('a'), route('b')]);
+            tick('a');
+            tick('b');
+            jQuery('#dungeonroute_search_toggle').prop('checked', false).trigger('change');
+            const requestCount = ajaxCalls.length;
+
+            // Act
+            jQuery('#dungeonroute_search_toggle').prop('checked', true).trigger('change');
+
+            // Assert
+            expect(manager.getShownPublicKeys()).toEqual(['a', 'b']);
+            expect(ajaxCalls.length).toBe(requestCount);
+        });
+
+        it('_renderSearchResults_givenAPickedRouteNoLongerListed_dropsItFromTheMap', () => {
+            // Arrange
+            sidebar._renderSearchResults([route('a'), route('b'), route('c')]);
+            tick('a');
+            tick('b');
+            tick('c');
+
+            // Act
+            sidebar._renderSearchResults([route('a'), route('c')]);
+
+            // Assert
+            expect(sidebar.selectedPublicKeys).toEqual(['a', 'c']);
+            expect(manager.getShownPublicKeys()).toEqual(['a', 'c']);
+            expect(row('c').find('.route_picker_checkbox').prop('checked')).toBe(true);
+        });
+
+        it('_renderSearchResults_givenNull_clearsEveryPick', () => {
+            // Arrange
+            sidebar._renderSearchResults([route('a'), route('b')]);
+            tick('a');
+            tick('b');
+
+            // Act
+            sidebar._renderSearchResults(null);
+
+            // Assert
+            expect(sidebar.selectedPublicKeys).toEqual([]);
+            expect(manager.routes).toEqual([]);
+            expect(mapContext.getDungeonRoute()).toBeNull();
+        });
+
+        it('respondingWithARoute_givenTwoRequestedAtOnce_fetchesEachOnceAndShowsBoth', () => {
+            // Arrange
+            sidebar._renderSearchResults([route('a'), route('b')]);
+            row('a').find('.route_picker_checkbox').trigger('click');
+            const routeARequest = ajaxCalls[ajaxCalls.length - 1];
+            row('b').find('.route_picker_checkbox').trigger('click');
+            const routeBRequest = ajaxCalls[ajaxCalls.length - 1];
+
+            // Act
+            routeBRequest.success({publicKey: 'b'});
+            routeARequest.success({publicKey: 'a'});
+
+            // Assert
+            expect(ajaxCalls.map(call => call.url)).toEqual([
+                '/ajax/dungeonroute/a/mapcontext',
+                '/ajax/dungeonroute/b/mapcontext',
+            ]);
+            expect(manager.getShownPublicKeys().sort()).toEqual(['a', 'b']);
+            expect(mapContext.getDungeonRoute()).toBeNull();
+        });
     });
 
     it('_renderSearchResults_givenTheShownRouteIsNoLongerListed_clearsTheShownRoute', () => {

@@ -160,6 +160,12 @@ export const customScripts = [
     'resources/assets/js/custom/killzonevisuals/killzonevisual.js',
     'resources/assets/js/custom/models/killzone.js',
     'resources/assets/js/custom/models/livesessionkillzone.js',
+    // Other routes drawn read-only over the map, through the pull visuals above
+    'resources/assets/js/custom/routeoverlay/routeoverlayring.js',
+    'resources/assets/js/custom/routeoverlay/routeoverlaypolyline.js',
+    'resources/assets/js/custom/routeoverlay/routeoverlaypull.js',
+    'resources/assets/js/custom/routeoverlay/routeoverlay.js',
+    'resources/assets/js/custom/routeoverlay/routeoverlaymanager.js',
     'resources/assets/js/custom/models/killzonepath.js',
     'resources/assets/js/custom/models/icon.js',
     'resources/assets/js/custom/models/mapicon.js',

@@ -51,6 +51,15 @@
     opacity: 0.6;
 }
 
+.route_picker .route_picker_row_disabled .route_picker_row_label {
+    cursor: not-allowed;
+}
+
+.route_picker .route_picker_row_disabled .route_picker_thumbnail,
+.route_picker .route_picker_row_disabled .leaderboard_main {
+    opacity: 0.6;
+}
+
 .route_picker .route_picker_checkbox {
     width: 1.25rem;
     height: 1.25rem;

@@ -44,6 +44,8 @@ class EnemyVisual extends Signalable {
 
         // Can be set to force the building of a visual when it's shown again
         this._forceBuildVisualOnShow = false;
+        // Whether the DOM visual holds a route overlay ring, which refreshSize() keeps outside the border
+        this._hasRouteOverlayRing = false;
 
         // Default visual (after modifiers!)
         this.setVisualType(getState().getEnemyDisplayType());
@@ -568,10 +570,12 @@ class EnemyVisual extends Signalable {
 
             let killZone = this.enemy.getKillZone() ?? this.enemy.getOverpulledKillZone();
             let hasKillZone = killZone instanceof KillZone;
+            let routeOverlayRingColors = this._getRouteOverlayRingColors();
+            let hasRouteOverlayRing = routeOverlayRingColors.length > 0;
             if (hasKillZone) {
                 // Either no border or a solid border in the color of the killzone
                 border = `${borderThickness}px solid ${killZone.color}`;
-            } else if (!this._highlighted && !this.enemy.is_mdt && !isSelectable) {
+            } else if (!this._highlighted && !this.enemy.is_mdt && !isSelectable && !hasRouteOverlayRing) {
                 // If not selected in a killzone, fade the enemy
                 data.root_classes = 'map_enemy_visual_fade';
             }
@@ -581,7 +585,7 @@ class EnemyVisual extends Signalable {
             // }
 
             let opacity = 100;
-            if (this.isHighlighted() || hasKillZone || this.enemy.getStateOverlay() !== null) {
+            if (this.isHighlighted() || hasKillZone || hasRouteOverlayRing || this.enemy.getStateOverlay() !== null) {
                 opacity = 100;
             } else if (this.enemy.isImportant()) {
                 data.root_classes += ' important';
@@ -594,6 +598,11 @@ class EnemyVisual extends Signalable {
             this._canvasOpacity = opacity / 100;
 
             data.outer_border = border;
+
+            this._hasRouteOverlayRing = hasRouteOverlayRing;
+            if (hasRouteOverlayRing) {
+                data.route_overlay_ring_style = RouteOverlayRing.getDomStyle(routeOverlayRingColors, c.map.routeOverlay.ringWidth);
+            }
 
             if (isSelectable) {
                 data.selection_classes_base += ' leaflet-edit-marker-selected selected_enemy_icon';
@@ -795,10 +804,14 @@ class EnemyVisual extends Signalable {
 
         this._$mainVisualOuter[0].style.width = outerWidthStr;
         this._$mainVisualOuter[0].style.height = outerHeightStr;
-        if (this.enemy.getKillZone() instanceof KillZone || this.enemy.getOverpulledKillZoneId() !== null) {
-            this._$mainVisualOuter[0].style.borderWidth = `${getState().getMapZoomLevel()}px`;
-        } else {
-            this._$mainVisualOuter[0].style.borderWidth = `1px`;
+        let outerBorderWidth = this.enemy.getKillZone() instanceof KillZone || this.enemy.getOverpulledKillZoneId() !== null ?
+            getState().getMapZoomLevel() : 1;
+        this._$mainVisualOuter[0].style.borderWidth = `${outerBorderWidth}px`;
+        if (this._hasRouteOverlayRing) {
+            let ring = this._$mainVisualOuter[0].querySelector('.route_overlay_ring');
+            if (ring !== null) {
+                ring.style.inset = RouteOverlayRing.getDomInset(c.map.routeOverlay.ringWidth, outerBorderWidth);
+            }
         }
 
         this._$mainVisualInner[0].style.width = innerSizeStr;
@@ -923,6 +936,7 @@ class EnemyVisual extends Signalable {
         }
 
         let {isSelectable, isDeletable} = this._getSelectionState();
+        let routeOverlayRingColors = this._getRouteOverlayRingColors();
 
         canvasPath.setAppearance({
             outerDiameter: outerDiameter,
@@ -933,6 +947,10 @@ class EnemyVisual extends Signalable {
             opacity: this._canvasOpacity,
             sprite: sprite,
             badges: badges,
+            ring: routeOverlayRingColors.length > 0 ? {
+                width: c.map.routeOverlay.ringWidth,
+                colors: routeOverlayRingColors,
+            } : null,
             selection: isSelectable ? {
                 ...styleProbe.readBox(`selected_enemy_icon leaflet-edit-marker-selected${isDeletable ? ' delete' : ''}`),
                 // Sized inline by refreshSize(): 4px of halo on every side of the enemy
@@ -940,6 +958,27 @@ class EnemyVisual extends Signalable {
                 height: outerDiameter + 8,
             } : null,
         });
+    }
+
+    /**
+     * Draws the route overlay ring anew: right away when the enemy is on the map, otherwise when it is shown again.
+     */
+    refreshRouteOverlayRing() {
+        if (this.map.mapObjectGroupManager.getEnemyMapObjectGroup().isMapObjectVisible(this.enemy)) {
+            this.buildVisual();
+        } else {
+            this._forceBuildVisualOnShow = true;
+        }
+    }
+
+    /**
+     * @returns {String[]} The colours of the route overlays on the map that pull this enemy, in slot order
+     * @private
+     */
+    _getRouteOverlayRingColors() {
+        let routeOverlayManager = this.map.routeOverlayManager ?? null;
+
+        return routeOverlayManager === null ? [] : routeOverlayManager.getEnemyRingColors(this.enemy.id);
     }
 
     /**

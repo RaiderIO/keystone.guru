@@ -2,8 +2,11 @@
 
 namespace Tests\Feature\Controller\DungeonRoute;
 
+use App\Features\DungeonRouteCompare;
 use App\Models\Floor\Floor;
 use App\Models\GameVersion\GameVersion;
+use App\Models\User;
+use Laravel\Pennant\Feature;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Feature\Traits\ProvidesDungeon;
@@ -35,6 +38,66 @@ final class DungeonRouteSearchControllerTest extends PublicTestCase
         // Assert
         $response->assertOk();
         $response->assertViewHas('floor', static fn(Floor $floor) => $floor->id === $expectedFloor->id);
+    }
+
+    #[Test]
+    public function searchByDungeon_givenDungeonRouteCompareActive_passesTheRouteLimitAndMappingVersionToTheSidebar(): void
+    {
+        // Arrange
+        [$dungeon, $mappingVersion] = $this->findDungeon(facadeEnabled: false, requireDefaultFloor: true);
+        $gameVersion                = GameVersion::findOrFail($mappingVersion->game_version_id);
+        $viewer                     = User::factory()->create();
+        Feature::for($viewer)->activate(DungeonRouteCompare::class);
+
+        try {
+            // Act
+            $response = $this->actingAs($viewer)->get(route('dungeon.dungeonroute.search.gameversion.dungeon', [
+                'gameVersion' => $gameVersion,
+                'dungeon'     => $dungeon,
+            ]));
+
+            // Assert
+            $response->assertOk();
+            $response->assertViewHas('routeCompare', [
+                'maxRoutes'        => config('keystoneguru.dungeon_route_compare.max_routes'),
+                'mappingVersionId' => $mappingVersion->id,
+            ]);
+            $response->assertSee(sprintf(
+                '"routeCompare":{"maxRoutes":%d,"mappingVersionId":%d}',
+                config('keystoneguru.dungeon_route_compare.max_routes'),
+                $mappingVersion->id,
+            ), false);
+        } finally {
+            Feature::for($viewer)->forget(DungeonRouteCompare::class);
+            $viewer->delete();
+        }
+    }
+
+    #[Test]
+    public function searchByDungeon_givenDungeonRouteCompareInactive_leavesTheSidebarPickingOneRoute(): void
+    {
+        // Arrange
+        [$dungeon, $mappingVersion] = $this->findDungeon(facadeEnabled: false, requireDefaultFloor: true);
+        $gameVersion                = GameVersion::findOrFail($mappingVersion->game_version_id);
+        $viewer                     = User::factory()->create();
+        Feature::for($viewer)->deactivate(DungeonRouteCompare::class);
+
+        try {
+            // Act
+            $response = $this->actingAs($viewer)->get(route('dungeon.dungeonroute.search.gameversion.dungeon', [
+                'gameVersion' => $gameVersion,
+                'dungeon'     => $dungeon,
+            ]));
+
+            // Assert
+            $response->assertOk();
+            $response->assertViewHas('routeCompare', null);
+            $response->assertDontSee('"routeCompare"', false);
+            $response->assertSee('"enabledStateSelector"', false);
+        } finally {
+            Feature::for($viewer)->forget(DungeonRouteCompare::class);
+            $viewer->delete();
+        }
     }
 
     #[Test]

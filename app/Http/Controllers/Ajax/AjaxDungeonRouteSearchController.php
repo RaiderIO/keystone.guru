@@ -96,6 +96,7 @@ class AjaxDungeonRouteSearchController extends Controller
     {
         return [
             'public_key'                    => $dungeonRoute->public_key,
+            'mapping_version_id'            => $dungeonRoute->mapping_version_id,
             'title'                         => $dungeonRoute->title,
             'published'                     => $dungeonRoute->published,
             'level_min'                     => $dungeonRoute->level_min,

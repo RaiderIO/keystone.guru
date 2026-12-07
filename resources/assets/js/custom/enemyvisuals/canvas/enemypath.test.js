@@ -25,6 +25,7 @@ global.L = {
     point: (x, y) => ({x, y}),
 };
 global.EnemyCanvasSpriteCache = require('./enemycanvasspritecache').EnemyCanvasSpriteCache;
+global.RouteOverlayRing = require('../../routeoverlay/routeoverlayring').RouteOverlayRing;
 
 const {EnemyPath, EnemyCanvasRenderer, EnemyCanvasLayerGroup} = require('./enemypath');
 
@@ -226,6 +227,46 @@ test('_updatePath_givenNoAppearance_drawsNothing', () => {
 
     // Assert
     expect(ctx.calls).toHaveLength(0);
+});
+
+test('_updatePath_givenARouteOverlayRing_strokesItJustOutsideTheBorderBeforeTheBadges', () => {
+    // Arrange
+    const appearance = makeAppearance({
+        ring: {width: 3, colors: ['#56B4E9', '#F0E442']},
+        badges: [{box: {width: 16, height: 16}, left: -8, top: 24}],
+    });
+    const {path, ctx} = makePath(appearance);
+
+    // Act
+    path._updatePath();
+
+    // Assert: 40px outer, so the 3px ring is centred on 21.5
+    const names = ctx.calls.map(call => call[0] === 'drawImage' ? call[1] : call[0]);
+    const ringStart = ctx.calls.findIndex(call => call[0] === 'arc' && call[3] === 21.5);
+    expect(ctx.calls.slice(ringStart, ringStart + 5)).toEqual([
+        ['arc', 100, 200, 21.5, -Math.PI / 2, Math.PI / 2],
+        ['stroke', '#56B4E9', 3],
+        ['beginPath'],
+        ['arc', 100, 200, 21.5, Math.PI / 2, Math.PI * 1.5],
+        ['stroke', '#F0E442', 3],
+    ]);
+    expect(ringStart).toBeGreaterThan(ctx.calls.findIndex(call => call[0] === 'stroke' && call[1] === 'black'));
+    expect(names.indexOf('badge')).toBeGreaterThan(ringStart);
+});
+
+test('getDrawnRadius_givenARouteOverlayRing_reachesItsOuterEdge', () => {
+    // Arrange
+    const appearance = makeAppearance({ring: {width: 3, colors: ['#56B4E9']}});
+
+    // Act
+    const radius = EnemyPath.getDrawnRadius(appearance);
+
+    // Assert
+    expect(radius).toBe(23);
+});
+
+test('getDrawnRadius_givenARingWithoutColours_returnsOuterRadius', () => {
+    expect(EnemyPath.getDrawnRadius(makeAppearance({ring: {width: 3, colors: []}}))).toBe(20);
 });
 
 test('getDrawnRadius_givenNothingOutside_returnsOuterRadius', () => {

@@ -123,6 +123,8 @@ class DungeonMap extends Signalable {
         this.liveSessionStateManager = getState().getMapContext() instanceof MapContextLiveSession
             ? new LiveSessionStateManager(this)
             : null;
+        /** @type {RouteOverlayManager|null} Set by the page when it draws other routes over the map */
+        this.routeOverlayManager = null;
 
         // Keep track of all objects that are added to the groups through whatever means; put them in the mapObjects array
         for (let i = 0; i < this.mapObjectGroupManager.mapObjectGroups.length; i++) {

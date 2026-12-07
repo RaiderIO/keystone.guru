@@ -7,7 +7,10 @@
     {{/each}}
     <div id="map_enemy_visual_{{id}}" class="{{selection_classes_base}} {{selection_classes}}">
         <div id="map_enemy_visual_{{id}}_outer" class="outer {{main_visual_outer_classes}}"
-             style="border: {{outer_border}};">
+             style="border: {{outer_border}};{{#if route_overlay_ring_style}} position: relative;{{/if}}">
+            {{#if route_overlay_ring_style}}
+                <div class="route_overlay_ring" style="{{route_overlay_ring_style}}"></div>
+            {{/if}}
             <div id="map_enemy_visual_{{id}}_inner" class="inner {{main_visual_inner_classes}}"
                  style="margin: {{margin}}px; {{main_visual_inner_style}}">
                 {{{main_visual_html}}}

@@ -270,6 +270,14 @@ return [
     ],
 
     /**
+     * Showing several routes of one dungeon together on one map (the DungeonRouteCompare feature).
+     */
+    'dungeon_route_compare' => [
+        // Each route gets one of the map's overlay colours, of which there are five
+        'max_routes' => 5,
+    ],
+
+    /**
      * The amount of dungeon routes that a normal registered user can make (1 for each dungeon, teeming + non-teeming).
      */
     'registered_user_dungeonroute_limit' => 999,
