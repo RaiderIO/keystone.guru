@@ -4,8 +4,10 @@ namespace Tests\Feature\Console\Commands\Scheduler\Notification;
 
 use App\Console\Commands\Scheduler\DungeonRoute\Touch;
 use App\Console\Commands\Scheduler\Notification\ScanRouteChanges;
+use App\Features\Notifications;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\DungeonRoute\DungeonRouteFavorite;
+use App\Models\Laratrust\Role;
 use App\Models\Notification\Enums\NotificationType;
 use App\Models\Notification\NotificationMessage;
 use App\Models\Notification\UserNotification;
@@ -14,6 +16,7 @@ use App\Models\Team;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Carbon;
+use Laravel\Pennant\Feature;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
@@ -217,6 +220,32 @@ final class ScanFavoriteRouteChangesTest extends PublicTestCase
     }
 
     #[Test]
+    public function go_givenFavoriteRouteChangedNotification_redirectsToTheRoute(): void
+    {
+        try {
+            // Arrange
+            $favoriter = $this->createUser();
+            $this->allowNotifications($favoriter);
+            $dungeonRoute = $this->createFavoritedRoute(Carbon::now()->subHours(2), [$favoriter]);
+            $this->runScan();
+            $notificationMessage = $this->getMessagesForRoute($dungeonRoute)->firstOrFail();
+            $this->be($favoriter);
+
+            // Act
+            $response = $this->post(route('notifications.go', ['notificationMessage' => $notificationMessage->id]));
+
+            // Assert
+            $response->assertRedirect(route('dungeonroute.view', [
+                'dungeon'      => $dungeonRoute->dungeon,
+                'dungeonroute' => $dungeonRoute,
+                'title'        => $dungeonRoute->getTitleSlug(),
+            ]));
+        } finally {
+            $this->cleanUp();
+        }
+    }
+
+    #[Test]
     public function handle_givenAuthorFavoritedTheirOwnRoute_doesNotNotifyTheAuthor(): void
     {
         try {
@@ -368,6 +397,12 @@ final class ScanFavoriteRouteChangesTest extends PublicTestCase
         return $user;
     }
 
+    private function allowNotifications(User $user): void
+    {
+        $user->addRole(Role::query()->where('name', Role::ROLE_USER)->firstOrFail());
+        Feature::for($user)->activate(Notifications::class);
+    }
+
     /**
      * @param array<int, User>     $favoriters
      * @param array<string, mixed> $attributes
@@ -465,6 +500,7 @@ final class ScanFavoriteRouteChangesTest extends PublicTestCase
 
         foreach ($this->users as $user) {
             UserNotification::query()->where('user_id', $user->id)->delete();
+            Feature::for($user)->forget(Notifications::class);
             $user->delete();
         }
     }

@@ -3,10 +3,12 @@
 namespace Tests\Feature\Console\Commands\Scheduler\Notification;
 
 use App\Console\Commands\Scheduler\Notification\ScanRouteChanges;
+use App\Features\Notifications;
 use App\Jobs\Notification\FanOutNotification;
 use App\Models\Creator\CreatorFollow;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\DungeonRoute\DungeonRouteFavorite;
+use App\Models\Laratrust\Role;
 use App\Models\Notification\Enums\NotificationChannel;
 use App\Models\Notification\Enums\NotificationType;
 use App\Models\Notification\NotificationMessage;
@@ -17,6 +19,7 @@ use App\Models\User;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Queue;
+use Laravel\Pennant\Feature;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
@@ -63,12 +66,35 @@ final class ScanCreatorRouteChangesTest extends PublicTestCase
             $notificationMessage = $notificationMessages->firstOrFail();
             self::assertSame(10, $notificationMessage->params['route_count'] ?? null);
             self::assertSame($creator->name, $notificationMessage->params['name'] ?? null);
-            self::assertSame(route('profile.view', ['user' => $creator]), $notificationMessage->url);
+            self::assertSame(route('profile.view', ['user' => $creator], false), $notificationMessage->url);
             self::assertSame(
                 sprintf('creator_route_changed:%d:%s', $creator->id, Carbon::now()->format('Y-m-d')),
                 $notificationMessage->dedupe_key,
             );
             self::assertSame([$follower->id], $this->getRecipientIds($notificationMessage));
+        } finally {
+            $this->cleanUp();
+        }
+    }
+
+    #[Test]
+    public function go_givenCreatorRouteChangedNotification_redirectsToTheCreatorsProfile(): void
+    {
+        try {
+            // Arrange
+            $creator  = $this->createUser();
+            $follower = $this->createFollower($creator);
+            $this->allowNotifications($follower);
+            $this->createRoute($creator, Carbon::now()->subHours(2));
+            $this->runScan();
+            $notificationMessage = $this->getMessagesForCreator($creator)->firstOrFail();
+            $this->be($follower);
+
+            // Act
+            $response = $this->post(route('notifications.go', ['notificationMessage' => $notificationMessage->id]));
+
+            // Assert
+            $response->assertRedirect(route('profile.view', ['user' => $creator]));
         } finally {
             $this->cleanUp();
         }
@@ -608,6 +634,12 @@ final class ScanCreatorRouteChangesTest extends PublicTestCase
         return $user;
     }
 
+    private function allowNotifications(User $user): void
+    {
+        $user->addRole(Role::query()->where('name', Role::ROLE_USER)->firstOrFail());
+        Feature::for($user)->activate(Notifications::class);
+    }
+
     /**
      * @param Carbon|null $followedAt Defaults to well before any route a test changes.
      */
@@ -730,6 +762,7 @@ final class ScanCreatorRouteChangesTest extends PublicTestCase
             CreatorFollow::query()->where('user_id', $user->id)->orWhere('creator_user_id', $user->id)->delete();
             UserNotificationPreference::query()->where('user_id', $user->id)->delete();
             UserNotification::query()->where('user_id', $user->id)->delete();
+            Feature::for($user)->forget(Notifications::class);
             $user->delete();
         }
     }

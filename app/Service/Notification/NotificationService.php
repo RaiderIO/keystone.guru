@@ -12,6 +12,7 @@ use App\Repositories\Interfaces\Notification\GlobalNotificationReadRepositoryInt
 use App\Repositories\Interfaces\Notification\NotificationMessageRepositoryInterface;
 use App\Repositories\Interfaces\Notification\UserNotificationPreferenceRepositoryInterface;
 use App\Repositories\Interfaces\Notification\UserNotificationRepositoryInterface;
+use App\Rules\RelativeUrlRule;
 use App\Service\Cache\CacheServiceInterface;
 use App\Service\Notification\Channel\NotificationChannelInterface;
 use App\Service\Notification\Dtos\NotificationPruneResult;
@@ -457,6 +458,8 @@ class NotificationService implements NotificationServiceInterface
      */
     private function createMessage(array $attributes, ?string $dedupeKey): NotificationMessage
     {
+        $attributes['url'] = $this->toSiteRelativeUrl($attributes['url'] ?? null);
+
         if ($dedupeKey === null) {
             return $this->notificationMessageRepository->create($attributes);
         }
@@ -471,6 +474,33 @@ class NotificationService implements NotificationServiceInterface
         }
 
         return $notificationMessage;
+    }
+
+    /**
+     * Reduces an absolute url on this site to its path, query and fragment, since following a
+     * notification only redirects to a relative url. Any other url is returned unchanged.
+     */
+    private function toSiteRelativeUrl(?string $url): ?string
+    {
+        if ($url === null || RelativeUrlRule::isRelativeUrl($url)) {
+            return $url;
+        }
+
+        $urlParts = parse_url($url);
+        $siteHost = parse_url((string)config('app.url'), PHP_URL_HOST);
+
+        if (!is_array($urlParts) || !isset($urlParts['host']) || !is_string($siteHost) || strcasecmp($urlParts['host'], $siteHost) !== 0) {
+            return $url;
+        }
+
+        $relativeUrl = sprintf(
+            '%s%s%s',
+            $urlParts['path'] ?? '/',
+            isset($urlParts['query']) ? sprintf('?%s', $urlParts['query']) : '',
+            isset($urlParts['fragment']) ? sprintf('#%s', $urlParts['fragment']) : '',
+        );
+
+        return RelativeUrlRule::isRelativeUrl($relativeUrl) ? $relativeUrl : $url;
     }
 
     /**
