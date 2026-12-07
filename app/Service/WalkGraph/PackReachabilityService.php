@@ -307,25 +307,22 @@ class PackReachabilityService implements PackReachabilityServiceInterface
 
         $snappedTargets = [];
         foreach ($targets as $enemyPackId => $centroid) {
-            $node = $walkGridGraph->snap($centroid->getX(), $centroid->getY(), $snapRadius);
-            if ($node !== null) {
-                $snappedTargets[$enemyPackId] = [
-                    'node'         => $node,
-                    'snapDistance' => self::getNodeDistance($walkGridGraph, $node, $centroid->getX(), $centroid->getY()),
-                ];
+            $snappedTarget = $walkGridGraph->snapWithDistance($centroid->getX(), $centroid->getY(), $snapRadius);
+            if ($snappedTarget !== null) {
+                $snappedTargets[$enemyPackId] = $snappedTarget;
             }
         }
 
         $result = [];
         foreach ($sources as $sourceKey => $source) {
-            $position = $source['position'];
-            $node     = $walkGridGraph->snap($position->getX(), $position->getY(), $snapRadius);
-            if ($node === null) {
+            $position      = $source['position'];
+            $snappedSource = $walkGridGraph->snapWithDistance($position->getX(), $position->getY(), $snapRadius);
+            if ($snappedSource === null) {
                 continue;
             }
 
-            $sourceSnapDistance = self::getNodeDistance($walkGridGraph, $node, $position->getX(), $position->getY());
-            $ownBlockerKey      = $source['enemyPackId'] === null ? null : self::getPackBlockerKey($source['enemyPackId']);
+            $node          = $snappedSource['node'];
+            $ownBlockerKey = $source['enemyPackId'] === null ? null : self::getPackBlockerKey($source['enemyPackId']);
 
             // The killed pack blocks nothing: its aggro radius only stops a walk where someone else's covers it too
             $terminalNodes = $blockerKeysByNode;
@@ -346,16 +343,18 @@ class PackReachabilityService implements PackReachabilityServiceInterface
 
                 $centroid     = $targets[$enemyPackId];
                 $blockerKey   = self::getPackBlockerKey($enemyPackId);
-                $walkDistance = max(
+                $walkDistance = WalkGridGraph::getWalkDistance(
                     hypot($centroid->getX() - $position->getX(), $centroid->getY() - $position->getY()),
-                    $sourceSnapDistance + $directDistances[$snappedTarget['node']] + $snappedTarget['snapDistance'],
+                    $snappedSource['snapDistance'],
+                    $directDistances[$snappedTarget['node']],
+                    $snappedTarget['snapDistance'],
                 );
 
                 // Both walks end where they first get into the pack's aggro radius, then go straight for its centre
                 $directApproach = INF;
                 $aggroApproach  = INF;
                 foreach ($nodesByBlockerKey[$blockerKey] ?? [$snappedTarget['node']] as $zoneNode) {
-                    $toCentroid = self::getNodeDistance($walkGridGraph, $zoneNode, $centroid->getX(), $centroid->getY());
+                    $toCentroid = $walkGridGraph->getNodeDistance($zoneNode, $centroid->getX(), $centroid->getY());
                     if (isset($directDistances[$zoneNode])) {
                         $directApproach = min($directApproach, $directDistances[$zoneNode] + $toCentroid);
                     }
@@ -448,12 +447,5 @@ class PackReachabilityService implements PackReachabilityServiceInterface
     private static function getPackBlockerKey(int $enemyPackId): string
     {
         return sprintf('pack:%d', $enemyPackId);
-    }
-
-    private static function getNodeDistance(WalkGridGraph $walkGridGraph, int $node, float $x, float $y): float
-    {
-        [$nodeX, $nodeY] = $walkGridGraph->getNodePosition($node);
-
-        return hypot($nodeX - $x, $nodeY - $y);
     }
 }

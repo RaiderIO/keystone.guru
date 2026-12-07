@@ -10,7 +10,7 @@ use App\Logic\WalkGraph\WalkGridArea;
 use App\Logic\WalkGraph\WalkGridGraph;
 use App\Logic\WalkGraph\WalkGridSegments;
 use App\Models\DungeonFloorSwitchMarker;
-use App\Models\Enemy;
+use App\Models\EnemyPack;
 use App\Models\Floor\Floor;
 use App\Models\Floor\FloorUnion;
 use App\Models\Mapping\MappingVersion;
@@ -47,6 +47,7 @@ class WalkGraphService implements WalkGraphServiceInterface
         private readonly FloorSwitchMarkerWalkDistanceRepositoryInterface    $floorSwitchMarkerWalkDistanceRepository,
         private readonly MappingVersionRepositoryInterface                   $mappingVersionRepository,
         private readonly CoordinatesServiceInterface                         $coordinatesService,
+        private readonly PackDistanceServiceInterface                        $packDistanceService,
         private readonly CacheServiceInterface                               $cacheService,
         private readonly WalkGraphServiceLoggingInterface                    $log,
     ) {
@@ -724,14 +725,14 @@ class WalkGraphService implements WalkGraphServiceInterface
     {
         $snappedPoints = [];
         foreach ($points as $id => [$x, $y]) {
-            $node         = $walkGridGraph->snap($x, $y, $snapRadius);
-            $snapDistance = 0.0;
-            if ($node !== null) {
-                [$nodeX, $nodeY] = $walkGridGraph->getNodePosition($node);
-                $snapDistance    = hypot($nodeX - $x, $nodeY - $y);
-            }
+            $snapped = $walkGridGraph->snapWithDistance($x, $y, $snapRadius);
 
-            $snappedPoints[$id] = ['x' => $x, 'y' => $y, 'node' => $node, 'snapDistance' => $snapDistance];
+            $snappedPoints[$id] = [
+                'x'            => $x,
+                'y'            => $y,
+                'node'         => $snapped['node'] ?? null,
+                'snapDistance' => $snapped['snapDistance'] ?? 0.0,
+            ];
         }
 
         ksort($snappedPoints);
@@ -762,8 +763,12 @@ class WalkGraphService implements WalkGraphServiceInterface
             return null;
         }
 
-        // The snap offsets are walked too; walking is never shorter than the straight line
-        return max($straightDistance, $from['snapDistance'] + $nodeDistances[$to['node']] + $to['snapDistance']);
+        return WalkGridGraph::getWalkDistance(
+            $straightDistance,
+            $from['snapDistance'],
+            $nodeDistances[$to['node']],
+            $to['snapDistance'],
+        );
     }
 
     /**
@@ -792,35 +797,27 @@ class WalkGraphService implements WalkGraphServiceInterface
     }
 
     /**
-     * The in-game centroid of each pack's enemies on the floor.
+     * The in-game centroid of each pack on the floor.
      *
      * @return array<int, array{float, float}> enemy pack id => [x, y]
      */
     private function getPackCentroids(MappingVersion $mappingVersion, Floor $floor): array
     {
-        /** @var Collection<int, Enemy> $enemies */
-        $enemies = Enemy::query()
+        /** @var Collection<int, EnemyPack> $enemyPacks */
+        $enemyPacks = EnemyPack::query()
+            ->with('enemies:id,enemy_pack_id,floor_id,lat,lng')
             ->where('mapping_version_id', $mappingVersion->id)
             ->where('floor_id', $floor->id)
-            ->whereNotNull('enemy_pack_id')
-            ->get(['id', 'enemy_pack_id', 'lat', 'lng']);
+            ->get(['id', 'floor_id']);
 
-        $centroids = [];
-        foreach ($enemies->groupBy('enemy_pack_id') as $enemyPackId => $packEnemies) {
-            $sumX = 0.0;
-            $sumY = 0.0;
-            foreach ($packEnemies as $enemy) {
-                $ingameXY = $this->coordinatesService->calculateIngameLocationForMapLocation(
-                    new LatLng($enemy->lat, $enemy->lng, $floor),
-                );
-                $sumX += $ingameXY->getX();
-                $sumY += $ingameXY->getY();
-            }
-
-            $centroids[(int)$enemyPackId] = [$sumX / $packEnemies->count(), $sumY / $packEnemies->count()];
+        foreach ($enemyPacks as $enemyPack) {
+            $enemyPack->setRelation('floor', $floor);
         }
 
-        return $centroids;
+        return array_map(
+            static fn(IngameXY $centroid): array => [$centroid->getX(), $centroid->getY()],
+            $this->packDistanceService->getPackCentroids($enemyPacks),
+        );
     }
 
     /**

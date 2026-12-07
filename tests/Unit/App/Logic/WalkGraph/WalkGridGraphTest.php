@@ -258,6 +258,54 @@ final class WalkGridGraphTest extends PublicTestCase
     }
 
     #[Test]
+    public function snapWithDistance_givenPositionOffTheCellCentre_returnsTheNodeAndTheDistanceToIt(): void
+    {
+        // Arrange
+        $graph = $this->createGraph([[[0, 0], [1, 0]]]);
+
+        // Act - (4.5, 5.5) is 4 yd above the centre of cell (1, 0)
+        $snapped = $graph->snapWithDistance(4.5, 5.5, 15.0);
+
+        // Assert
+        Assert::assertNotNull($snapped);
+        Assert::assertSame([4.5, 1.5], $graph->getNodePosition($snapped['node']));
+        Assert::assertEqualsWithDelta(4.0, $snapped['snapDistance'], 0.0001);
+    }
+
+    #[Test]
+    public function snapWithDistance_givenNoNodeWithinTheRadius_returnsNull(): void
+    {
+        // Arrange
+        $graph = $this->createGraph([[[0, 0], [1, 0]]]);
+
+        // Act
+        $snapped = $graph->snapWithDistance(14.5, 14.5, 15.0);
+
+        // Assert
+        Assert::assertNull($snapped);
+    }
+
+    #[Test]
+    public function getWalkDistance_givenSnapOffsets_walksThemOnTopOfTheGraphDistance(): void
+    {
+        // Arrange & Act
+        $walkDistance = WalkGridGraph::getWalkDistance(10.0, 2.0, 30.0, 3.0);
+
+        // Assert
+        Assert::assertSame(35.0, $walkDistance);
+    }
+
+    #[Test]
+    public function getWalkDistance_givenWalkShorterThanTheStraightLine_returnsTheStraightLine(): void
+    {
+        // Arrange & Act
+        $walkDistance = WalkGridGraph::getWalkDistance(40.0, 2.0, 30.0, 3.0);
+
+        // Assert
+        Assert::assertSame(40.0, $walkDistance);
+    }
+
+    #[Test]
     public function construct_givenEdges_countsNodesEdgesAndTheLargestComponent(): void
     {
         // Arrange & Act

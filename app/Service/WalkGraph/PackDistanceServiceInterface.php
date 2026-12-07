@@ -14,7 +14,7 @@ use Illuminate\Support\Collection;
 interface PackDistanceServiceInterface
 {
     /**
-     * The in-game centroid of each pack's enemies.
+     * The in-game centroid of each pack's enemies on the pack's own floor; a pack with no enemy there gets none.
      *
      * @param  Collection<int, EnemyPack> $enemyPacks with their enemies and floor loaded
      * @return array<int, IngameXY>       enemy pack id => centroid

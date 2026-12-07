@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Service\WalkGraph;
 
+use App\Logic\Structs\IngameXY;
 use App\Logic\Structs\LatLng;
 use App\Models\DungeonFloorSwitchMarker;
 use App\Models\Enemy;
@@ -256,6 +257,60 @@ final class PackDistanceServiceTest extends PublicTestCase
         $this->assertSame([$stairs->id], $neighbours[$pack->id][0]['floor_switch_marker_ids']);
     }
 
+    #[Test]
+    public function getPackCentroids_givenPackWithAnEnemyOnAnotherFloor_leavesThatEnemyOut(): void
+    {
+        // Arrange - the pack's second enemy stands on the other floor
+        $this->createFloors(2);
+        $pack = $this->createPack(0, -100.0, 100.0);
+        $this->createEnemy($pack, 1, -150.0, 200.0);
+        $expected = app(CoordinatesServiceInterface::class)->calculateIngameLocationForMapLocation(
+            new LatLng(-100.0, 100.0, $this->floors[0]),
+        );
+
+        // Act
+        $centroids = $this->getPackCentroids();
+
+        // Assert
+        $this->assertArrayHasKey($pack->id, $centroids);
+        $this->assertEqualsWithDelta($expected->getX(), $centroids[$pack->id]->getX(), 0.001);
+        $this->assertEqualsWithDelta($expected->getY(), $centroids[$pack->id]->getY(), 0.001);
+    }
+
+    #[Test]
+    public function getPackCentroids_givenPackWithEnemiesOnlyOnAnotherFloor_givesItNoCentroid(): void
+    {
+        // Arrange
+        $this->createFloors(2);
+        $pack           = $this->createPack(0, -100.0, 100.0);
+        $otherFloorPack = EnemyPack::create([
+            'mapping_version_id' => $this->mappingVersion->id,
+            'floor_id'           => $this->floors[0]->id,
+            'group'              => 2,
+            'label'              => 'Pack distance test pack',
+            'teeming'            => null,
+            'faction'            => 'any',
+            'vertices_json'      => '[]',
+        ]);
+        $this->createEnemy($otherFloorPack, 1, -150.0, 200.0);
+
+        // Act
+        $centroids = $this->getPackCentroids();
+
+        // Assert
+        $this->assertSame([$pack->id], array_keys($centroids));
+    }
+
+    /**
+     * @return array<int, IngameXY>
+     */
+    private function getPackCentroids(): array
+    {
+        return app(PackDistanceServiceInterface::class)->getPackCentroids(
+            $this->mappingVersion->enemyPacks()->with(['enemies', 'floor'])->orderBy('id')->get(),
+        );
+    }
+
     /**
      * @return array<int, list<array{enemy_pack_id: int, distance: float, unverified: bool, floor_switch_marker_ids: list<int>}>>
      */
@@ -308,6 +363,13 @@ final class PackDistanceServiceTest extends PublicTestCase
             'vertices_json'      => '[]',
         ]);
 
+        $this->createEnemy($enemyPack, $floorIndex, $lat, $lng);
+
+        return $enemyPack;
+    }
+
+    private function createEnemy(EnemyPack $enemyPack, int $floorIndex, float $lat, float $lng): void
+    {
         Enemy::create([
             'mapping_version_id' => $this->mappingVersion->id,
             'enemy_pack_id'      => $enemyPack->id,
@@ -319,8 +381,6 @@ final class PackDistanceServiceTest extends PublicTestCase
             'lat'                => $lat,
             'lng'                => $lng,
         ]);
-
-        return $enemyPack;
     }
 
     /**
