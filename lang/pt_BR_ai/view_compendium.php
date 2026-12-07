@@ -145,7 +145,7 @@ return [
                 'npc_list'           => ':npcs e :last',
                 'adds'               => 'Invoca :countx :npc aos :first, depois a cada :cooldown',
                 'adds_once'          => 'Invoca :countx :npc aos :first',
-                'adds_health'        => 'Invoca :countx :npc com :health% de vida',
+                'adds_health'        => 'Invoca :countx :npc quando o chefe chega a :health% de vida',
                 'invulnerable'       => 'Fica imune durante :spell aos :first, depois a cada :cooldown, por cerca de :duration s',
                 'invulnerable_once'  => 'Fica imune durante :spell aos :first, por cerca de :duration s',
                 'shared_health'      => 'Compartilha a vida com :npcs',
