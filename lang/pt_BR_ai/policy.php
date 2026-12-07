@@ -11,7 +11,7 @@ return [
     'publish_route_is_upgrade_draft'              => 'Um rascunho de atualização não pode ser compartilhado sozinho. Aplique-o à rota que ele atualiza para publicar suas alterações.',
     'apply_upgrade_route_not_upgrade_draft'       => 'Esta rota não é um rascunho de atualização, então não há nada a aplicar.',
     'apply_upgrade_original_route_deleted'        => 'A rota que este rascunho atualiza não existe mais.',
-    'apply_draft_not_all_required_enemies_killed' => '',
+    'apply_draft_not_all_required_enemies_killed' => 'Não foi possível aplicar este rascunho: sua rota está publicada e o rascunho não mata todos os inimigos que esta masmorra exige. Mate os inimigos que faltam no rascunho antes de aplicá-lo, ou descarte o rascunho.',
     'discard_upgrade_route_not_upgrade_draft'     => 'Esta rota não é um rascunho de atualização, então não há nada a descartar.',
     'add_kill_zone_limit_reached'                 => 'Não é possível adicionar mais de :limit grupos a uma única rota.',
     'add_brushline_limit_reached'                 => 'Não é possível adicionar mais de :limit linhas desenhadas livremente a uma única rota.',

@@ -58,14 +58,14 @@ return [
     ],
     'dungeonroute' => [
         'upgrade_draft' => [
-            'mdt_import_route_is_draft'     => '',
-            'mdt_import_route_is_sandbox'   => '',
-            'mdt_import_pending_draft'      => '',
-            'mdt_import_draft_changed'      => '',
-            'mdt_import_other_dungeon'      => '',
-            'mdt_import_string_has_errors'  => '',
-            'mdt_import_other_game_version' => '',
-            'mdt_import_outdated_mapping'   => '',
+            'mdt_import_route_is_draft'     => 'Uma string MDT não pode ser importada em um rascunho. Importe-a na rota à qual este rascunho pertence.',
+            'mdt_import_route_is_sandbox'   => 'Uma string MDT não pode ser importada em uma rota temporária. Salve a rota primeiro ou importe a string como uma nova rota.',
+            'mdt_import_pending_draft'      => 'Esta rota já tem um rascunho. Descarte-o para importar a string MDT, ou aplique ou descarte o rascunho primeiro.',
+            'mdt_import_draft_changed'      => 'O rascunho desta rota foi substituído depois que você escolheu descartá-lo, então nada foi alterado. Recarregue a página para revisar o rascunho atual antes de importar novamente.',
+            'mdt_import_other_dungeon'      => 'Esta string MDT é para :stringDungeon, mas esta rota é para :routeDungeon. Importe uma string para :routeDungeon.',
+            'mdt_import_string_has_errors'  => 'Esta string MDT não pode ser importada: :errors Nada foi alterado.',
+            'mdt_import_other_game_version' => 'Não foi possível associar esta string MDT à versão do jogo desta rota, então nada foi alterado.',
+            'mdt_import_outdated_mapping'   => 'Esta string MDT foi criada com uma versão desatualizada do Mythic Dungeon Tools. Importe-a em um Mythic Dungeon Tools atualizado, corrija a rota lá e exporte-a novamente.',
         ],
     ],
     'combatlogservice' => [
