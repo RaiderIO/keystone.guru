@@ -19,6 +19,11 @@ enum NotificationType: string
     /** Edits landed on a publicly listed route the recipient favorited; params: `dungeon_route_id`, `title`. */
     case FavoriteRouteChanged = 'favorite_route_changed';
 
+    /**
+     * A route the recipient favorited was deleted, or unpublished so that the recipient cannot open it; params: `dungeon_route_id`, `title`, `reason` (a {@see FavoriteRouteUnavailableReason} value).
+     */
+    case FavoriteRouteUnavailable = 'favorite_route_unavailable';
+
     /** A creator the recipient follows published or edited publicly listed routes; params: `creator_user_id`, `name`, `route_count`. */
     case CreatorRouteChanged = 'creator_route_changed';
 
@@ -52,6 +57,7 @@ enum NotificationType: string
             self::AdminCustom              => 'fa-bullhorn',
             self::MajorRelease             => 'fa-rocket',
             self::FavoriteRouteChanged     => 'fa-star',
+            self::FavoriteRouteUnavailable => 'fa-heart-broken',
             self::CreatorRouteChanged      => 'fa-user-check',
             self::MappingVersionUpgradable => 'fa-sync',
         };
@@ -66,6 +72,7 @@ enum NotificationType: string
             self::AdminCustom              => true,
             self::MajorRelease             => false,
             self::FavoriteRouteChanged     => false,
+            self::FavoriteRouteUnavailable => false,
             self::CreatorRouteChanged      => false,
             self::MappingVersionUpgradable => false,
         };
@@ -83,7 +90,7 @@ enum NotificationType: string
     public function supportedChannels(): array
     {
         return match ($this) {
-            self::AdminCustom, self::MajorRelease, self::FavoriteRouteChanged, self::CreatorRouteChanged, self::MappingVersionUpgradable => [NotificationChannel::Internal],
+            self::AdminCustom, self::MajorRelease, self::FavoriteRouteChanged, self::FavoriteRouteUnavailable, self::CreatorRouteChanged, self::MappingVersionUpgradable => [NotificationChannel::Internal],
         };
     }
 }

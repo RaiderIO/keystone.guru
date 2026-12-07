@@ -122,6 +122,7 @@ use UnexpectedValueException;
  * @property Carbon|null                  $last_hero_at
  * @property Carbon                       $updated_at
  * @property Carbon|null                  $content_updated_at
+ * @property Carbon|null                  $made_private_at
  * @property Carbon                       $created_at
  * @property Carbon                       $published_at
  * @property Carbon|null                  $expires_at
@@ -190,6 +191,12 @@ class DungeonRoute extends Model implements TracksPageViewInterface
     public const int TITLE_MAX_LENGTH = 80;
 
     public const int AI_MODEL_MAX_LENGTH = 100;
+
+    /** The published states in which anyone, not only the author and their team, can open the route. */
+    public const array OPEN_TO_ANYONE_PUBLISHED_STATE_IDS = [
+        PublishedState::ALL[PublishedState::WORLD_WITH_LINK],
+        PublishedState::ALL[PublishedState::WORLD],
+    ];
 
     /**
      * The accessors to append to the model's array form.
@@ -300,6 +307,7 @@ class DungeonRoute extends Model implements TracksPageViewInterface
             'created_at'                  => 'datetime',
             'updated_at'                  => 'datetime',
             'content_updated_at'          => 'datetime',
+            'made_private_at'             => 'datetime',
             'enemy_forces'                => 'integer',
             'demo'                        => 'integer',
             'level_min'                   => 'integer',
@@ -1808,6 +1816,12 @@ class DungeonRoute extends Model implements TracksPageViewInterface
         static::saving(static function (DungeonRoute $dungeonRoute): void {
             if ($dungeonRoute->upgrade_of_dungeon_route_id !== null) {
                 $dungeonRoute->published_state_id = PublishedState::ALL[PublishedState::UNPUBLISHED];
+            }
+
+            if ($dungeonRoute->exists && $dungeonRoute->isDirty('published_state_id')
+                && in_array((int)$dungeonRoute->getOriginal('published_state_id'), self::OPEN_TO_ANYONE_PUBLISHED_STATE_IDS, true)
+                && !in_array((int)$dungeonRoute->published_state_id, self::OPEN_TO_ANYONE_PUBLISHED_STATE_IDS, true)) {
+                $dungeonRoute->made_private_at = now();
             }
 
             // Once a route is marked as AI-created it stays marked, whatever a later save sends

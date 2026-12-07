@@ -20,6 +20,7 @@ use App\Models\Tags\Tag;
 use App\Models\Traits\GeneratesPublicKey;
 use App\Models\Traits\HasIconFile;
 use App\Models\Traits\HasTags;
+use App\Service\Notification\FavoriteRoute\FavoriteRouteUnavailableNotificationServiceInterface;
 use App\Service\User\UserSlugServiceInterface;
 use BackedEnum;
 use Eloquent;
@@ -623,7 +624,9 @@ class User extends Authenticatable implements LaratrustUser, OAuthenticatable
             // (and their files on disk), thumbnail jobs, challenge mode run, tags and all mapping objects.
             // lazyById() rather than get() so a user at the route cap doesn't hydrate every route at once -
             // it pages on id > lastSeen, which stays correct while the rows are being deleted underneath it
+            $favoriteRouteUnavailableNotificationService = app(FavoriteRouteUnavailableNotificationServiceInterface::class);
             foreach ($user->dungeonRoutes()->lazyById() as $dungeonRoute) {
+                $favoriteRouteUnavailableNotificationService->notifyDeleted($dungeonRoute, null);
                 $dungeonRoute->delete();
             }
 

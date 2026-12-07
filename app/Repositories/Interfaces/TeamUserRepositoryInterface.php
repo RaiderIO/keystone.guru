@@ -19,4 +19,8 @@ use Illuminate\Support\Collection;
  */
 interface TeamUserRepositoryInterface extends BaseRepositoryInterface
 {
+    /**
+     * @return array<int, int>
+     */
+    public function getUserIdsByTeamId(int $teamId): array;
 }

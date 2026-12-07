@@ -193,6 +193,8 @@ use App\Service\MessageBanner\MessageBannerServiceInterface;
 use App\Service\Metric\MetricService;
 use App\Service\Metric\MetricServiceInterface;
 use App\Service\Notification\Channel\InternalNotificationChannel;
+use App\Service\Notification\FavoriteRoute\FavoriteRouteUnavailableNotificationService;
+use App\Service\Notification\FavoriteRoute\FavoriteRouteUnavailableNotificationServiceInterface;
 use App\Service\Notification\Logging\NotificationServiceLoggingInterface;
 use App\Service\Notification\MappingVersion\MappingVersionNotificationService;
 use App\Service\Notification\MappingVersion\MappingVersionNotificationServiceInterface;
@@ -203,6 +205,7 @@ use App\Service\Notification\NotificationServiceInterface;
 use App\Service\Notification\Renderer\AdminCustomNotificationRenderer;
 use App\Service\Notification\Renderer\CreatorRouteChangedNotificationRenderer;
 use App\Service\Notification\Renderer\FavoriteRouteChangedNotificationRenderer;
+use App\Service\Notification\Renderer\FavoriteRouteUnavailableNotificationRenderer;
 use App\Service\Notification\Renderer\MajorReleaseNotificationRenderer;
 use App\Service\Notification\Renderer\MappingVersionUpgradableNotificationRenderer;
 use App\Service\Notification\RouteChange\RouteChangeNotificationScanService;
@@ -411,6 +414,7 @@ class KeystoneGuruServiceProvider extends ServiceProvider
             CreatorRouteChangedNotificationRenderer::class,
             MajorReleaseNotificationRenderer::class,
             FavoriteRouteChangedNotificationRenderer::class,
+            FavoriteRouteUnavailableNotificationRenderer::class,
             MappingVersionUpgradableNotificationRenderer::class,
         ], 'notification.renderers');
         $this->app->tag([InternalNotificationChannel::class], 'notification.channels');
@@ -429,6 +433,7 @@ class KeystoneGuruServiceProvider extends ServiceProvider
         ));
         $this->app->bind(RouteChangeNotificationScanServiceInterface::class, RouteChangeNotificationScanService::class);
         $this->app->bind(MappingVersionNotificationServiceInterface::class, MappingVersionNotificationService::class);
+        $this->app->bind(FavoriteRouteUnavailableNotificationServiceInterface::class, FavoriteRouteUnavailableNotificationService::class);
 
         // Depends on CacheService, CoordinatesService
         $this->app->bind(MDTMappingVersionServiceInterface::class, MDTMappingVersionService::class);

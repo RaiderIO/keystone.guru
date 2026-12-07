@@ -15,6 +15,12 @@ return [
         'body'       => ':title was changed by its author.',
         'preference' => 'Changes to routes you favorited',
     ],
+    'favorite_route_unavailable' => [
+        'title'            => 'A route you favorited is no longer available',
+        'body'             => ':title was deleted.',
+        'body_unpublished' => ':title is no longer shared with you.',
+        'preference'       => 'Routes you favorited being deleted or unpublished',
+    ],
     'creator_route_changed' => [
         'title'      => 'A creator you follow updated their routes',
         'body'       => ':name published or updated a route.|:name published or updated :count routes.',
