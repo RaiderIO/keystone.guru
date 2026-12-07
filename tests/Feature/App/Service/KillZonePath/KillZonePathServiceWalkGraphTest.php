@@ -480,9 +480,9 @@ final class KillZonePathServiceWalkGraphTest extends PublicTestCase
     }
 
     /**
-     * @param array<int, array<int, array{lat: float, lng: float, floor_id: int|null}>> $segments
+     * @param array<int, array<mixed>> $segments walked segments only
      *
-     * @return array<int, array<int, array{lat: float, lng: float, floor_id: int|null}>>
+     * @return array<int, array<int, array{lat: float, lng: float, floor_id: mixed}>>
      */
     private function roundPoints(array $segments): array
     {

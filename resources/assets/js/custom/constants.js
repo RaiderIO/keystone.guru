@@ -600,6 +600,7 @@ let c = {
                 color: '#F00',
                 colorAnimated: '#F00',
                 weight: 5,
+                transportDashArray: '10, 10',
             },
         },
         brushline: {

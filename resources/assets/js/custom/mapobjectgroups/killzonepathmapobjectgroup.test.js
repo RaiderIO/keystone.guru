@@ -13,12 +13,13 @@ globalThis.LEAFLET_PANE_TOOLTIP = 'tooltipPane';
 globalThis.LEAFLET_PANE_OVERLAY = 'overlayPane';
 // The colour is a pure function of the segment's position in the route.
 globalThis.pickHexFromHandlers = (handlers, progress) => `#${Math.round(progress)}`;
-globalThis.c = {map: {killZonePath: {defaultHandlers: []}}};
+globalThis.c = {map: {killZonePath: {defaultHandlers: []}, polyline: {killzonepath: {transportDashArray: '10, 10'}}}};
 
 const {KillZonePathMapObjectGroup} = require('./killzonepathmapobjectgroup');
 
 const point = (floorId, lat, lng) => ({floor_id: floorId, lat: lat, lng: lng});
 const segment = (floorId, offset) => [point(floorId, offset, offset), point(floorId, offset + 1, offset + 1)];
+const transportSegment = (points) => ({points: points, transport: true});
 
 /**
  * A group wired up just enough to run refresh(): Object.create bypasses the MapObjectGroup
@@ -179,6 +180,58 @@ describe('KillZonePathMapObjectGroup.refresh', () => {
 
         expect(group.clear).toHaveBeenCalledOnce();
         expect(group.createNewPath).toHaveBeenCalledTimes(2);
+    });
+});
+
+describe('KillZonePathMapObjectGroup transport rides', () => {
+    it('draws a transport ride as a transport path in its place in the colour gradient', () => {
+        const group = buildGroup();
+
+        group.refresh([segment(1, 0), transportSegment(segment(1, 10)), segment(1, 20)]);
+
+        expect(group.createNewPath.mock.calls).toEqual([
+            [segment(1, 0), {polyline: {color: '#0'}}],
+            [segment(1, 10), {polyline: {color: '#50'}, transport: true}],
+            [segment(1, 20), {polyline: {color: '#100'}}],
+        ]);
+    });
+
+    it('draws each run of a transport ride that leaves the floor and comes back', () => {
+        const group = buildGroup(1);
+
+        group.refresh([transportSegment([
+            point(1, 0, 0), point(1, 1, 1), point(2, 2, 2), point(1, 3, 3), point(1, 4, 4),
+        ])]);
+
+        expect(group.createNewPath.mock.calls.map((call) => call[0])).toEqual([
+            [point(1, 0, 0), point(1, 1, 1)],
+            [point(1, 3, 3), point(1, 4, 4)],
+        ]);
+    });
+
+    it('recreates a segment that turned into a transport ride with the same points', () => {
+        const group = buildGroup();
+        group.refresh([segment(1, 0), segment(1, 10)]);
+        forgetCalls(group);
+
+        group.refresh([segment(1, 0), transportSegment(segment(1, 10))]);
+
+        expect(group.createNewPath.mock.calls).toEqual([[segment(1, 10), {polyline: {color: '#100'}, transport: true}]]);
+    });
+
+    it.each([
+        [true, '10, 10'],
+        [false, undefined],
+    ])('dashes the layer of a transport path: transport %s', (transport, expectedDashArray) => {
+        const group = buildGroup();
+        group.manager = {map: {options: {noUI: false}}};
+        group._restorePoints = () => [];
+        globalThis.L = {polyline: vi.fn((latLngs, options) => options)};
+
+        const options = group._createLayer({transport: transport});
+
+        expect(options.dashArray).toBe(expectedDashArray);
+        expect(options.pane).toBe('overlayPane');
     });
 });
 
