@@ -10,6 +10,8 @@ use Illuminate\Support\Collection;
  * @var DungeonRoute|null      $dungeonroute
  * @var bool                   $showAds
  * @var bool                   $facadeEnabled
+ * @var string|null            $mappingFacadeToggleUrl
+ * @var bool                   $useFacade
  */
 ?>
 <nav
@@ -68,6 +70,11 @@ use Illuminate\Support\Collection;
         <div id="edit_route_misc_actions_container">
             @if($facadeEnabled && isset($dungeonroute))
                 @include('common.maps.controls.elements.facadetoggle')
+            @elseif($isAdmin && $mappingFacadeToggleUrl !== null)
+                @include('common.maps.controls.elements.mappingfacadetoggle', [
+                    'url' => $mappingFacadeToggleUrl,
+                    'useFacade' => $useFacade,
+                ])
             @endif
 
             @include('common.maps.controls.elements.labeltoggle')

@@ -72,4 +72,56 @@ describe('MapContextMappingVersionEdit', () => {
         expect(getSelectValues).not.toThrow();
         expect(selectValues).toEqual([]);
     });
+
+    test('getFloorById_givenFloorOutsideTheVisibleFloors_returnsThatFloor', () => {
+        // Arrange
+        const mapContext = new MapContextMappingVersionEdit({
+            dungeon: {id: 1},
+            visibleFloors: [{id: 10, name: 'floors.facade', facade: 1}],
+            floors: [{id: 10, name: 'floors.facade', facade: 1}, {id: 11, name: 'floors.upper', facade: 0}],
+        });
+
+        // Act
+        const floor = mapContext.getFloorById(11);
+
+        // Assert
+        expect(floor).toEqual({id: 11, name: 'floors.upper', facade: 0});
+    });
+
+    test('getFloorById_givenUnknownFloor_returnsFalse', () => {
+        // Arrange
+        const mapContext = new MapContextMappingVersionEdit({
+            dungeon: {id: 1},
+            visibleFloors: [{id: 10, name: 'floors.facade', facade: 1}],
+            floors: [{id: 10, name: 'floors.facade', facade: 1}],
+        });
+
+        // Act
+        const floor = mapContext.getFloorById(99);
+
+        // Assert
+        expect(floor).toBe(false);
+    });
+
+    test('getFloorSelectValues_givenFacadeOnlyVisible_returnsEveryOtherFloorOfTheDungeon', () => {
+        // Arrange
+        const mapContext = new MapContextMappingVersionEdit({
+            dungeon: {id: 1},
+            visibleFloors: [{id: 10, name: 'floors.facade', facade: 1}],
+            floors: [
+                {id: 10, name: 'floors.facade', facade: 1},
+                {id: 11, name: 'floors.upper', facade: 0},
+                {id: 12, name: 'floors.lower', facade: 0},
+            ],
+        });
+
+        // Act
+        const selectValues = mapContext.getFloorSelectValues(10);
+
+        // Assert
+        expect(selectValues).toEqual([
+            {id: 11, name: 'floors.upper'},
+            {id: 12, name: 'floors.lower'},
+        ]);
+    });
 });

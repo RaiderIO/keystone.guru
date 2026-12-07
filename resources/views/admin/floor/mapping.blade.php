@@ -14,7 +14,17 @@ use Illuminate\Support\Facades\Auth;
  * @var MapContextMappingVersion $mapContext
  * @var MappingVersion           $mappingVersion
  * @var Collection<int, Dungeon> $gameVersionDungeons
+ * @var string                   $mapFacadeStyle
+ * @var Collection<int, Floor>   $floorSwitchFloors
+ * @var bool                     $facadeToggleAvailable
  */
+
+$mappingFacadeToggleUrl = $facadeToggleAvailable ? route('admin.floor.edit.mapping', array_filter([
+    'dungeon'         => $floor->dungeon,
+    'floor'           => $floor,
+    'mapping_version' => $mappingVersion->id,
+    'facade'          => $mapFacadeStyle === User::MAP_FACADE_STYLE_FACADE ? null : 1,
+])) : null;
 ?>
 
 @extends('layouts.map', [
@@ -44,8 +54,9 @@ use Illuminate\Support\Facades\Auth;
             'edit' => true,
             'mapContext' => $mapContext,
             'headerTitle' => $headerTitle,
-            // Always show split floors for admin mapping
-            'mapFacadeStyle' => User::MAP_FACADE_STYLE_SPLIT_FLOORS,
+            'mapFacadeStyle' => $mapFacadeStyle,
+            'mappingFacadeToggleUrl' => $mappingFacadeToggleUrl,
+            'floorSwitchFloors' => $floorSwitchFloors,
             'floor' => $floor,
             'walkGraphLayerStyle' => WalkGraphLayer::STYLE_SEGMENTS,
             'hiddenMapObjectGroups' => [

@@ -42,6 +42,8 @@ use Laravel\Pennant\Feature;
  * @var string                     $tilesBaseUrl
  * @var array<string, mixed>|null  $parameters
  * @var Collection<string, string> $dungeonContextLinks
+ * @var Collection<int, Floor>|null $floorSwitchFloors      The floors to offer in the floor switch, instead of the default ones
+ * @var string|null                $mappingFacadeToggleUrl The mapping version editor page in the other facade style
  */
 
 $user = Auth::user();
@@ -200,7 +202,9 @@ if ($isAdmin) {
     ];
 }
 
-$getFloorSwitchFloors = static fn() => ($isAdmin ? $dungeon->floors() : $dungeon->floorsForMapFacade($mappingVersion, $useFacade, true)->active())
+$floorSwitchFloors      ??= null;
+$mappingFacadeToggleUrl ??= null;
+$getFloorSwitchFloors = static fn() => $floorSwitchFloors ?? ($isAdmin ? $dungeon->floors() : $dungeon->floorsForMapFacade($mappingVersion, $useFacade, true)->active())
     ->displayOrdered()
     ->get();
 ?>
@@ -344,6 +348,8 @@ $getFloorSwitchFloors = static fn() => ($isAdmin ? $dungeon->floors() : $dungeon
             'isMobile' => $isMobile,
             'showAds' => $showAds && !$adFree,
             'facadeEnabled' => $mappingVersion->facade_enabled,
+            'mappingFacadeToggleUrl' => $mappingFacadeToggleUrl,
+            'useFacade' => $useFacade,
         ])
     @elseif(isset($show['controls']['liveSession']) && $show['controls']['liveSession'])
         @include('common.maps.controls.livesession', [

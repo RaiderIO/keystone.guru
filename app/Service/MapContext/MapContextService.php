@@ -16,6 +16,7 @@ use App\Models\GameServerRegion;
 use App\Models\GameVersion\GameVersion;
 use App\Models\LiveSession\LiveSession;
 use App\Models\Mapping\MappingVersion;
+use App\Models\User;
 use App\Repositories\Interfaces\DungeonRepositoryInterface;
 use App\Service\Cache\CacheServiceInterface;
 use App\Service\Coordinates\CoordinatesServiceInterface;
@@ -152,6 +153,7 @@ readonly class MapContextService implements MapContextServiceInterface
     public function createMapContextMappingVersionEdit(
         Dungeon        $dungeon,
         MappingVersion $mappingVersion,
+        string         $mapFacadeStyle = User::MAP_FACADE_STYLE_SPLIT_FLOORS,
     ): MapContextMappingVersionEdit {
         return new MapContextMappingVersionEdit(
             $this->cacheService,
@@ -159,6 +161,7 @@ readonly class MapContextService implements MapContextServiceInterface
             $this->dungeonRepository,
             $dungeon,
             $mappingVersion,
+            $mapFacadeStyle,
         );
     }
 }

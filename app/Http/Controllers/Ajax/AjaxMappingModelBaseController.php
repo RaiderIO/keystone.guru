@@ -23,6 +23,7 @@ use Exception;
 use Illuminate\Broadcasting\BroadcastException;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\ValidationException;
 use Throwable;
 use UnexpectedValueException;
 
@@ -96,10 +97,13 @@ abstract class AjaxMappingModelBaseController extends Controller
         // The mapping version whose facade the incoming coordinates may be expressed in. Admin endpoints
         // pass the mapping version directly, route scoped endpoints inherit it from the route
         $facadeMappingVersion = $mappingVersion ?? $dungeonRoute?->mappingVersion;
+        // Mapping edits made on the facade must land on a real floor; route scoped edits keep whatever the facade gives them
+        $requireRealFloor = $mappingVersion !== null;
 
         return DB::transaction(function () use (
             $coordinatesService,
             $facadeMappingVersion,
+            $requireRealFloor,
             $dungeonRoute,
             $validated,
             $modelClass,
@@ -113,11 +117,14 @@ abstract class AjaxMappingModelBaseController extends Controller
             $facadeFloor = $facadeMappingVersion === null || !$this->shouldConvertFacadeCoordinates() ?
                 null : $this->getFacadeFloor($validated);
             $facadeLatLng = null;
+            $storedFloor  = $facadeFloor === null ? null : $this->getStoredFloor($model);
 
             if ($facadeFloor !== null && is_a($modelClass, HasLatLngInterface::class, true)) {
                 $facadeLatLng = new LatLng((float)$validated['lat'], (float)$validated['lng'], $facadeFloor);
 
-                $latLng = $coordinatesService->convertFacadeMapLocationToMapLocation($facadeMappingVersion, $facadeLatLng);
+                $latLng = $requireRealFloor ?
+                    $this->convertFacadeLocationOntoRealFloor($coordinatesService, $facadeMappingVersion, $facadeLatLng, $storedFloor) :
+                    $coordinatesService->convertFacadeMapLocationToMapLocation($facadeMappingVersion, $facadeLatLng);
 
                 $validated['lat']      = $latLng->getLat();
                 $validated['lng']      = $latLng->getLng();
@@ -149,6 +156,8 @@ abstract class AjaxMappingModelBaseController extends Controller
                     Polyline::findOrNew($polylineId),
                     $model,
                     $validated['polyline'],
+                    $requireRealFloor,
+                    $storedFloor,
                 );
             }
 
@@ -198,6 +207,50 @@ abstract class AjaxMappingModelBaseController extends Controller
 
             return $model;
         });
+    }
+
+    /**
+     * A point outside every floor union area stays on the facade floor when converted. An existing model shown on the
+     * facade from a floor with a single floor union can lie outside that union's areas, so it keeps its own floor.
+     *
+     * @throws ValidationException When the location belongs to no floor other than the facade
+     */
+    private function convertFacadeLocationOntoRealFloor(
+        CoordinatesServiceInterface $coordinatesService,
+        MappingVersion              $mappingVersion,
+        LatLng                      $facadeLatLng,
+        ?Floor                      $storedFloor,
+    ): LatLng {
+        $latLng = $coordinatesService->convertFacadeMapLocationToMapLocation($mappingVersion, $facadeLatLng);
+
+        if ($latLng->getFloor()?->facade && $storedFloor !== null) {
+            $latLng = $coordinatesService->convertFacadeMapLocationToMapLocation($mappingVersion, $facadeLatLng, $storedFloor);
+        }
+
+        if ($latLng->getFloor()?->facade) {
+            throw ValidationException::withMessages([
+                'lat' => __('validation.custom.facade_location.outside_floor_union_areas'),
+            ]);
+        }
+
+        return $latLng;
+    }
+
+    /**
+     * The real floor an existing model is stored on in the database, null for a new model.
+     */
+    private function getStoredFloor(?Model $model): ?Floor
+    {
+        /** @var int|null $floorId */
+        $floorId = $model?->getOriginal('floor_id');
+        if ($floorId === null) {
+            return null;
+        }
+
+        /** @var Floor|null $floor */
+        $floor = Floor::find($floorId);
+
+        return $floor?->facade ? null : $floor;
     }
 
     /**

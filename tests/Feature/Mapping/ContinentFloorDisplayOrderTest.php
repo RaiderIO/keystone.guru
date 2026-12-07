@@ -77,7 +77,11 @@ final class ContinentFloorDisplayOrderTest extends TestCase
         $this->be(User::findOrFail(1));
         $dungeon        = $this->getDungeon($dungeonKey);
         $mappingVersion = $this->getMappingVersion($dungeon);
-        $expectedIds    = $dungeon->floors()->displayOrdered()->pluck('id')->all();
+        // Without the facade toggle the editor offers every floor but the facade
+        $expectedIds = $dungeon->floors()->displayOrdered()
+            ->when($mappingVersion->facade_enabled, static fn($query) => $query->where('facade', 0))
+            ->pluck('id')
+            ->all();
 
         // Act
         $response = $this->get(route('admin.floor.edit.mapping', [

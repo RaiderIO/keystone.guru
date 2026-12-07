@@ -44,6 +44,10 @@ return [
         'bio' => [
             'max' => 'Your bio may not be longer than :max characters.',
         ],
+        'facade_location' => [
+            'outside_floor_union_areas'   => 'This location is outside every floor union area, so it belongs to no floor. Place it inside a floor union area.',
+            'straddles_floor_union_areas' => 'This shape lies in the floor union areas of more than one floor. Keep it within the area of a single floor.',
+        ],
         'pinned_dungeon_routes' => [
             'max'    => 'You may pin at most :max routes to your profile.',
             'exists' => 'You can only pin routes that you created yourself.',
