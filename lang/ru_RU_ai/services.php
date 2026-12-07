@@ -58,14 +58,14 @@ return [
     ],
     'dungeonroute' => [
         'upgrade_draft' => [
-            'mdt_import_route_is_draft'     => '',
-            'mdt_import_route_is_sandbox'   => '',
-            'mdt_import_pending_draft'      => '',
-            'mdt_import_draft_changed'      => '',
-            'mdt_import_other_dungeon'      => '',
-            'mdt_import_string_has_errors'  => '',
-            'mdt_import_other_game_version' => '',
-            'mdt_import_outdated_mapping'   => '',
+            'mdt_import_route_is_draft'     => 'Строку MDT нельзя импортировать в черновик. Импортируйте ее в маршрут, к которому относится этот черновик.',
+            'mdt_import_route_is_sandbox'   => 'Строку MDT нельзя импортировать во временный маршрут. Сначала сохраните маршрут или импортируйте строку как новый маршрут.',
+            'mdt_import_pending_draft'      => 'У этого маршрута уже есть черновик. Удалите его, чтобы импортировать строку MDT, или сначала примените либо удалите черновик.',
+            'mdt_import_draft_changed'      => 'Черновик этого маршрута был заменен после того, как Вы решили его удалить, поэтому ничего не изменилось. Перезагрузите страницу, чтобы проверить текущий черновик, прежде чем импортировать снова.',
+            'mdt_import_other_dungeon'      => 'Эта строка MDT предназначена для подземелья «:stringDungeon», а этот маршрут — для подземелья «:routeDungeon». Импортируйте строку для подземелья «:routeDungeon».',
+            'mdt_import_string_has_errors'  => 'Эту строку MDT нельзя импортировать: :errors Ничего не изменено.',
+            'mdt_import_other_game_version' => 'Не удалось сопоставить эту строку MDT с версией игры этого маршрута, поэтому ничего не изменено.',
+            'mdt_import_outdated_mapping'   => 'Эта строка MDT создана в устаревшей версии Mythic Dungeon Tools. Импортируйте ее в актуальную версию Mythic Dungeon Tools, исправьте там маршрут и экспортируйте его снова.',
         ],
     ],
     'combatlogservice' => [

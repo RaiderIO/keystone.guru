@@ -108,9 +108,9 @@ return [
             'route_updated'             => 'Маршрут обновлен',
             'route_created'             => 'Маршрут создан',
             'upgrade_draft_created'     => 'Черновик обновления создан. Исправьте его здесь — исходный маршрут продолжает показывать прежнее содержимое, пока Вы не примените свои изменения.',
-            'draft_applied'             => '',
-            'draft_discarded'           => '',
-            'mdt_import_draft_created'  => '',
+            'draft_applied'             => 'Черновик применен к Вашему маршруту.',
+            'draft_discarded'           => 'Черновик удален. Ваш маршрут остался без изменений.',
+            'mdt_import_draft_created'  => 'Ваша строка MDT импортирована как черновик Вашего маршрута. Проверьте его здесь — маршрут продолжает показывать текущее содержимое, пока Вы не примените черновик.',
         ],
         'continue_in_newer_season' => [
             'limit_reached'   => 'Вы достигли максимального количества маршрутов, которое можете создать.',
@@ -134,7 +134,7 @@ return [
     ],
     'translation' => [
         'flash' => [
-            'suggestion_saved' => '',
+            'suggestion_saved' => 'Спасибо! Ваше предложение сохранено и будет рассмотрено.',
         ],
     ],
     'expansion' => [
@@ -153,7 +153,7 @@ return [
     'killzone' => [
         'error' => [
             'facade_location_not_convertible' => 'Не удалось разместить пул здесь - это местоположение не принадлежит ни одному этажу этого подземелья',
-            'location_outside_map'            => '',
+            'location_outside_map'            => 'Не удалось разместить пул здесь — это место находится за пределами карты',
             'unable_to_delete_pull'           => 'Не удалось удалить пул',
         ],
     ],
@@ -169,7 +169,7 @@ return [
     ],
     'overpulledenemy' => [
         'error' => [
-            'live_session_busy' => '',
+            'live_session_busy' => 'Живая сессия сейчас обновляется. Пожалуйста, попробуйте еще раз.',
         ],
     ],
     'register' => [
@@ -230,7 +230,7 @@ return [
             'profile_updated'                  => 'Профиль обновлен',
             'unexpected_error_when_saving'     => 'Произошла непредвиденная ошибка при попытке сохранить ваш профиль.',
             'privacy_settings_updated'         => 'Настройки конфиденциальности обновлены',
-            'notification_preferences_updated' => '',
+            'notification_preferences_updated' => 'Настройки уведомлений обновлены',
             'creator_profile_updated'          => 'Профиль создателя обновлен',
             'password_changed'                 => 'Пароль изменен',
             'new_password_equals_old_password' => 'Новый пароль совпадает со старым паролем',
@@ -305,8 +305,8 @@ return [
 
     'api' => [
         'live_session_combat_log' => [
-            'stored'          => '',
-            'duplicate_batch' => '',
+            'stored'          => 'Строки боевого журнала успешно сохранены.',
+            'duplicate_batch' => 'Повторный порядковый номер пакета данных, пропущено.',
         ],
     ],
 
