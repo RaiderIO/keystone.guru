@@ -7,6 +7,7 @@ use App\Models\Expansion;
 use App\Models\Season;
 use App\Repositories\Interfaces\SeasonRepositoryInterface;
 use App\Service\Season\SeasonService;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\Exception;
@@ -17,6 +18,7 @@ use Tests\TestCases\PublicTestCase;
 
 #[Group('SeasonService')]
 #[Group('GetActiveSeasonForDungeon')]
+#[AllowMockObjectsWithoutExpectations]
 final class GetActiveSeasonForDungeonTest extends PublicTestCase
 {
     /**

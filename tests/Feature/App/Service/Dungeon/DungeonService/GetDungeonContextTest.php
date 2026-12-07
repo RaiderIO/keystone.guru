@@ -17,6 +17,7 @@ use App\Service\GameVersion\GameVersionServiceInterface;
 use App\Service\Season\SeasonServiceInterface;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Support\Facades\DB;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -25,6 +26,7 @@ use Tests\TestCases\PublicTestCase;
 
 #[Group('DungeonService')]
 #[Group('GetDungeonContext')]
+#[AllowMockObjectsWithoutExpectations]
 final class GetDungeonContextTest extends PublicTestCase
 {
     use CreatesDungeon;

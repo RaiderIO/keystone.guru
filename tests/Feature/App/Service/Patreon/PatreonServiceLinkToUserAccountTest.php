@@ -11,6 +11,7 @@ use App\Service\Patreon\Dtos\LinkToUserIdResult;
 use App\Service\Patreon\Logging\PatreonServiceLoggingInterface;
 use App\Service\Patreon\PatreonApiServiceInterface;
 use App\Service\Patreon\PatreonService;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -24,6 +25,7 @@ use Throwable;
  * membership of every creator they support - not just ours.
  */
 #[Group('Patreon')]
+#[AllowMockObjectsWithoutExpectations]
 final class PatreonServiceLinkToUserAccountTest extends PublicTestCase
 {
     private const string CAMPAIGN_ID = '2102279';

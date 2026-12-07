@@ -19,6 +19,7 @@ use App\Service\RaiderIO\RaiderIOApiService;
 use App\Service\Season\SeasonServiceInterface;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Sleep;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\Exception;
@@ -29,6 +30,7 @@ use Tests\TestCases\PublicTestCase;
 
 #[Group('RaiderIO')]
 #[Group('RaiderIOApiService')]
+#[AllowMockObjectsWithoutExpectations]
 final class RaiderIOApiServiceTest extends PublicTestCase
 {
     private const int RUN_ID            = 37830910;

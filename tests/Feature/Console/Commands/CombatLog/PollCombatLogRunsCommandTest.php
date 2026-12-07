@@ -26,6 +26,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\DB;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\Exception;
@@ -36,6 +37,7 @@ use Tests\TestCases\PublicTestCase;
 
 #[Group('Console')]
 #[Group('CombatLog')]
+#[AllowMockObjectsWithoutExpectations]
 final class PollCombatLogRunsCommandTest extends PublicTestCase
 {
     private Dungeon $dungeon;

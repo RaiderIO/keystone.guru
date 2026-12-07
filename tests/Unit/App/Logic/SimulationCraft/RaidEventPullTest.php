@@ -19,6 +19,7 @@ use App\Service\Coordinates\CoordinatesServiceInterface;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use InvalidArgumentException;
 use PHPUnit\Framework\Assert;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
@@ -27,6 +28,7 @@ use PHPUnit\Framework\MockObject\Stub;
 use Tests\TestCase;
 
 #[Group('SimulationCraft')]
+#[AllowMockObjectsWithoutExpectations]
 final class RaidEventPullTest extends TestCase
 {
     private CoordinatesServiceInterface&Stub $coordinatesService;
