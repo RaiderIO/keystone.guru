@@ -61,5 +61,12 @@
         "to_build": "12.1.7.71240",
         "to_build_number": 71240,
         "to_build_released_at": "2026-12-02 03:33:02"
+    },
+    {
+        "game_version_id": 1,
+        "from_build": "12.1.7.71240",
+        "to_build": "12.1.7.71319",
+        "to_build_number": 71319,
+        "to_build_released_at": "2026-12-05 02:44:02"
     }
 ]
