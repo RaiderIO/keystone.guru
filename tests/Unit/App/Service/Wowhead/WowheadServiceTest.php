@@ -74,23 +74,6 @@ final class WowheadServiceTest extends TestCase
     }
 
     #[Test]
-    public function getNpcDisplayIdByNpcId_givenNpcPage_returnsItsDisplayId(): void
-    {
-        // Arrange
-        $gameVersion = new GameVersion()->forceFill([
-            'id'  => GameVersion::ALL[GameVersion::GAME_VERSION_RETAIL],
-            'key' => GameVersion::GAME_VERSION_RETAIL,
-        ]);
-        $wowheadService = app(WowheadService::class);
-
-        // Act
-        $displayId = $wowheadService->getNpcDisplayIdByNpcId($gameVersion, 210269, 'Hired Muscle', self::npcPageHtml(210269, '{"name":"Hired Muscle"}'));
-
-        // Assert
-        $this->assertSame(118999, $displayId);
-    }
-
-    #[Test]
     public function getNpcData_givenNpcPage_returnsTheParsedNpcData(): void
     {
         // Arrange

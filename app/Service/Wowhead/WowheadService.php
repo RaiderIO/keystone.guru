@@ -194,11 +194,6 @@ class WowheadService implements WowheadServiceInterface
         return $this->parseNpcDisplayId($html ?? $this->getNpcPageHtml($gameVersion, $npc));
     }
 
-    public function getNpcDisplayIdByNpcId(GameVersion $gameVersion, int $npcId, string $npcName, ?string $html = null): ?int
-    {
-        return $this->parseNpcDisplayId($html ?? $this->getNpcPageHtmlByNpcId($gameVersion, $npcId, $npcName));
-    }
-
     public function getNpcData(int $npcId, string $html): ?NpcDataResult
     {
         if (!preg_match(sprintf(self::IDENTIFYING_REGEX_NPC_DATA, $npcId), $html, $matches)) {
