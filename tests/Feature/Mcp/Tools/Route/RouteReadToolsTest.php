@@ -10,9 +10,11 @@ use App\Mcp\Tools\Route\ValidateRouteTool;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\Enemy;
 use App\Models\Faction;
+use App\Models\Mapping\MappingVersion;
 use App\Models\Npc\NpcClassification;
 use App\Models\PublishedState;
 use App\Service\Coordinates\CoordinatesServiceInterface;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Feature\Mcp\McpTestCase;
@@ -238,6 +240,55 @@ final class RouteReadToolsTest extends McpTestCase
         $this->assertContains($boss->id, array_column($content['missing_bosses'], 'enemy_id'));
         $this->assertSame([['pull_id' => $emptyPull->id, 'index' => 3]], $content['empty_pulls']);
         $this->assertSame([['enemy_id' => $enemyId, 'pull_indices' => [$firstPull->index, $secondPull->index]]], $content['overlapping_enemies']);
+    }
+
+    /**
+     * @param array<string, mixed> $bossAttributes
+     * @param array<string, mixed> $routeAttributes
+     */
+    #[Test]
+    #[DataProvider('bossNotOnTheRouteProvider')]
+    public function validateRoute_givenUnpulledBossNotOnTheRoute_leavesItOutOfMissingBosses(array $bossAttributes, array $routeAttributes): void
+    {
+        // Arrange
+        $bossQuery = static fn(MappingVersion $mappingVersion) => $mappingVersion->enemies()
+            ->where(self::alwaysPullable(...))
+            ->whereNull('seasonal_index')
+            ->whereNull('teeming')
+            ->whereHas('npc', static fn($npc) => $npc->where('classification_id', NpcClassification::ALL[NpcClassification::NPC_CLASSIFICATION_BOSS]));
+        [$dungeon, $mappingVersion] = $this->findPackDungeon(
+            resolve: static fn($dungeon, MappingVersion $mappingVersion) => $bossQuery($mappingVersion)->count() >= 2 ? true : null,
+        );
+        $user         = $this->actingAsMcpUser($this->createUser());
+        $dungeonRoute = $this->createDungeonRoute($user, $dungeon, $mappingVersion);
+        $dungeonRoute->update($routeAttributes);
+        [$hiddenBoss, $boss] = $bossQuery($mappingVersion)->orderBy('id')->limit(2)->get()->all();
+        $originalAttributes  = $hiddenBoss->only(array_keys($bossAttributes));
+        Enemy::query()->whereKey($hiddenBoss->id)->update($bossAttributes);
+
+        try {
+            // Act
+            $response = KeystoneGuruServer::tool(ValidateRouteTool::class, ['route' => $dungeonRoute->public_key]);
+
+            // Assert
+            $response->assertHasNoErrors();
+            $missingBossIds = array_column($this->structuredContent($response)['missing_bosses'], 'enemy_id');
+            $this->assertContains($boss->id, $missingBossIds);
+            $this->assertNotContains($hiddenBoss->id, $missingBossIds);
+        } finally {
+            Enemy::query()->whereKey($hiddenBoss->id)->update($originalAttributes);
+        }
+    }
+
+    /** @return array<string, array{0: array<string, mixed>, 1: array<string, mixed>}> */
+    public static function bossNotOnTheRouteProvider(): array
+    {
+        return [
+            'seasonal affix the route lacks'   => [['seasonal_type' => Enemy::SEASONAL_TYPE_ENCRYPTED], []],
+            'other seasonal index'             => [['seasonal_index' => 1], ['seasonal_index' => 0]],
+            'teeming only, route not teeming'  => [['teeming' => Enemy::TEEMING_VISIBLE], ['teeming' => false]],
+            'hidden by teeming, route teeming' => [['teeming' => Enemy::TEEMING_HIDDEN], ['teeming' => true]],
+        ];
     }
 
     #[Test]
