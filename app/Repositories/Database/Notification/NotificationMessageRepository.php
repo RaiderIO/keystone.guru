@@ -90,8 +90,15 @@ class NotificationMessageRepository extends DatabaseRepository implements Notifi
                 continue;
             }
 
-            $latest = $latestBySubjectId[$subjectId] ?? null;
-            if ($latest === null || $notificationMessage->{$timeColumn}->greaterThan($latest->{$timeColumn})) {
+            /** @var Carbon|null $time */
+            $time = $notificationMessage->{$timeColumn};
+            if ($time === null) {
+                continue;
+            }
+
+            /** @var Carbon|null $latestTime */
+            $latestTime = ($latestBySubjectId[$subjectId] ?? null)?->{$timeColumn};
+            if ($latestTime === null || $time->greaterThan($latestTime)) {
                 $latestBySubjectId[$subjectId] = $notificationMessage;
             }
         }

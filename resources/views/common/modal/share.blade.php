@@ -3,8 +3,8 @@
 use App\Models\DungeonRoute\DungeonRoute;
 
 /**
- * @var DungeonRoute|null $dungeonroute
- * @var int|null          $modalId
+ * @var DungeonRoute $dungeonroute
+ * @var int|null     $modalId
  */
 
 

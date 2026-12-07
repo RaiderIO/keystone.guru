@@ -223,16 +223,18 @@ class MDTDungeon
 
                             $clone = array_merge($clone, $latLng->toArray());
 
+                            $latLngFloorId = ($latLng->getFloor() ?? $floor)->id;
+
                             // Gets funky here. There's instances where MDT has defined an NPC with the same NPC_ID twice
                             // This fucks with the assignment below this if, because it'll overwrite the NPCs there.
                             // We don't want this; instead append it at the end of the current array at the proper index
                             // We calculate that at the hand of the current index in the second array ($cloneCount).
-                            if (isset($npcClones[$npcId][$latLng->getFloor()->id][$mdtCloneIndex])) {
-                                $mdtCloneIndex += (count($npcClones[$npcId][$latLng->getFloor()->id]) - $cloneCount);
+                            if (isset($npcClones[$npcId][$latLngFloorId][$mdtCloneIndex])) {
+                                $mdtCloneIndex += (count($npcClones[$npcId][$latLngFloorId]) - $cloneCount);
                             }
 
                             // Append this clone to the array
-                            $npcClones[$npcId][$latLng->getFloor()->id][$mdtCloneIndex] = $clone;
+                            $npcClones[$npcId][$latLngFloorId][$mdtCloneIndex] = $clone;
                         }
                     }
 
@@ -273,24 +275,22 @@ class MDTDungeon
 
                         $enemy->setRelation('floor', $floors->get($floorId));
                         // We don't care for the npc's relationships here - just want to know if the NPC exists or not
-                        $enemy->setRelation(
-                            'npc',
-                            $this->dungeon->npcs->firstWhere('id', $enemy->npc_id) ??
+                        $npc = $this->dungeon->npcs->firstWhere('id', $enemy->npc_id) ??
                             new Npc([
                                 'name' => 'UNABLE TO FIND NPC!',
                                 'id'   => $npcId,
-                            ]),
-                        );
+                            ]);
+                        $enemy->setRelation('npc', $npc);
 
-                        if ($enemy->npc->isEmissary()) {
+                        if ($npc->isEmissary()) {
                             $enemy->seasonal_type = Enemy::SEASONAL_TYPE_BEGUILING;
                         }
 
-                        if ($enemy->npc->isAwakened()) {
+                        if ($npc->isAwakened()) {
                             $enemy->seasonal_type = Enemy::SEASONAL_TYPE_AWAKENED;
                         }
 
-                        if ($enemy->npc->isEncrypted()) {
+                        if ($npc->isEncrypted()) {
                             $enemy->seasonal_type = Enemy::SEASONAL_TYPE_ENCRYPTED;
                         }
 
@@ -400,7 +400,7 @@ class MDTDungeon
             $lua->eval($eval);
         }
 
-        return $lua;
+        return $lua ?? throw new InvalidMDTDungeonException(sprintf('Unable to load MDT data for dungeon key %s!', $this->dungeon->key));
     }
 
     private function getFileContentsWithoutBOM(string $filename): ?string

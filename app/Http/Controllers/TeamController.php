@@ -92,7 +92,7 @@ class TeamController extends Controller
     {
         Gate::authorize('edit', $team);
 
-        if (($request->route()->originalParameters()['team'] ?? '') !== $team->getRouteKey()) {
+        if (($request->route()?->originalParameters()['team'] ?? '') !== $team->getRouteKey()) {
             return redirect(route('team.edit', $team), 301);
         }
 
@@ -166,7 +166,7 @@ class TeamController extends Controller
      */
     public function get(): View
     {
-        $user = Auth::user();
+        $user = Auth::user() ?? abort(403);
 
         return view('team.list', ['models' => $user->teams]);
     }

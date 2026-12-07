@@ -171,7 +171,7 @@ final class DungeonRouteCollectionQueriesTest extends PublicTestCase
         app(DungeonRouteCollectionRepositoryInterface::class)->touchUpdatedAt($collection);
 
         // Assert
-        $this->assertTrue($collection->fresh()->updated_at->isAfter(now()->subMinute()));
+        $this->assertTrue(self::freshModel($collection)->updated_at->isAfter(now()->subMinute()));
     }
 
     #[Test]

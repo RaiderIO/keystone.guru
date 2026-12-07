@@ -64,6 +64,7 @@ final class UserControllerPatreonBenefitsTest extends PublicTestCase
             // Assert
             $response->assertNoContent();
 
+            $this->assertNotNull($user->patreonUserLink);
             $this->assertTrue(
                 $user->patreonUserLink->patreonBenefits()->where('patreon_benefits.id', PatreonBenefit::ALL[PatreonBenefit::AD_FREE])->exists(),
             );
@@ -78,6 +79,7 @@ final class UserControllerPatreonBenefitsTest extends PublicTestCase
     {
         // Arrange
         $user = $this->createPatreonLinkedUser();
+        self::assertNotNull($user->patreonUserLink);
         $user->patreonUserLink->patreonBenefits()->attach(PatreonBenefit::ALL[PatreonBenefit::AD_FREE]);
 
         try {
@@ -107,6 +109,7 @@ final class UserControllerPatreonBenefitsTest extends PublicTestCase
     {
         // Arrange
         $user = $this->createPatreonLinkedUser();
+        self::assertNotNull($user->patreonUserLink);
         $user->patreonUserLink->patreonBenefits()->attach(PatreonBenefit::ALL[PatreonBenefit::AD_FREE]);
 
         try {
@@ -136,6 +139,7 @@ final class UserControllerPatreonBenefitsTest extends PublicTestCase
     {
         // Arrange
         $user = $this->createPatreonLinkedUser();
+        self::assertNotNull($user->patreonUserLink);
         $user->patreonUserLink->patreonBenefits()->attach(PatreonBenefit::ALL[PatreonBenefit::AD_FREE]);
 
         try {
@@ -175,7 +179,7 @@ final class UserControllerPatreonBenefitsTest extends PublicTestCase
     {
         // Arrange
         $user = User::factory()->create();
-        $user->addRole(Role::firstWhere('name', Role::ROLE_USER));
+        $user->addRole(Role::query()->where('name', Role::ROLE_USER)->firstOrFail());
         $this->be($user);
 
         try {
@@ -197,19 +201,21 @@ final class UserControllerPatreonBenefitsTest extends PublicTestCase
         // Arrange - method_exists() is case insensitive, so reading the relation under a casing that does not
         // match the one PatreonUserLink::$with eager-loads still returns the right benefits (#4386)
         $user = $this->createPatreonLinkedUser();
+        self::assertNotNull($user->patreonUserLink);
         $user->patreonUserLink->patreonBenefits()->attach(PatreonBenefit::ALL[PatreonBenefit::AD_FREE]);
 
         try {
             // Act
-            $users                = User::query()->whereKey($user->id)->with(['patreonUserLink'])->get();
-            $patreonUserLink      = $users->first()->patreonUserLink;
+            $users           = User::query()->whereKey($user->id)->with(['patreonUserLink'])->get();
+            $patreonUserLink = $users->firstOrFail()->patreonUserLink;
+            self::assertNotNull($patreonUserLink);
             $eagerLoadedRelations = array_keys($patreonUserLink->getRelations());
 
-            $result = $users->first()->getPatreonBenefits();
+            $result = $users->firstOrFail()->getPatreonBenefits();
 
             // Assert
             $this->assertSame([PatreonBenefit::AD_FREE], $result->values()->all());
-            $this->assertTrue($users->first()->hasPatreonBenefit(PatreonBenefit::AD_FREE));
+            $this->assertTrue($users->firstOrFail()->hasPatreonBenefit(PatreonBenefit::AD_FREE));
 
             $this->assertSame(
                 $eagerLoadedRelations,
@@ -228,6 +234,7 @@ final class UserControllerPatreonBenefitsTest extends PublicTestCase
         // Arrange - the admin users table renders its Patreon column from these keys; a key it does not
         // recognise empties the column without any error (#4386)
         $user = $this->createPatreonLinkedUser();
+        self::assertNotNull($user->patreonUserLink);
         $user->patreonUserLink->patreonBenefits()->attach(PatreonBenefit::ALL[PatreonBenefit::AD_FREE]);
 
         try {

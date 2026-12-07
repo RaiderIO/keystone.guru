@@ -342,6 +342,7 @@ final class SyncOpenWorldNpcsTest extends PublicTestCase
         // Assert
         $this->assertCount(1, $events);
         $event = $events->first();
+        self::assertNotNull($event);
         $this->assertSame('0 6 * * *', $event->expression);
         $this->assertTrue($event->runInBackground);
         $this->assertTrue($event->withoutOverlapping);

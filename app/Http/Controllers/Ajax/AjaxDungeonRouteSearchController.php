@@ -32,10 +32,12 @@ class AjaxDungeonRouteSearchController extends Controller
         DungeonRouteSearchServiceInterface   $dungeonRouteSearchService,
         DungeonRouteKillZoneServiceInterface $dungeonRouteKillZoneService,
     ): Response {
+        $mappingVersion = $dungeon->getCurrentMappingVersionForGameVersion($gameVersion) ?? abort(404);
+
         try {
             $result = $dungeonRouteSearchService->search(
                 DungeonRouteSearchFilter::fromArray(
-                    $dungeon->getCurrentMappingVersionForGameVersion($gameVersion),
+                    $mappingVersion,
                     $request->validated(),
                 ),
             );
@@ -99,8 +101,8 @@ class AjaxDungeonRouteSearchController extends Controller
             'rating'                        => $dungeonRoute->rating,
             'rating_count'                  => $dungeonRoute->rating_count,
             'enemy_forces'                  => $dungeonRoute->enemy_forces,
-            'enemy_forces_required'         => $dungeonRoute->mappingVersion->enemy_forces_required,
-            'enemy_forces_required_teeming' => $dungeonRoute->mappingVersion->enemy_forces_required_teeming,
+            'enemy_forces_required'         => $dungeonRoute->getMappingVersionOrFail()->enemy_forces_required,
+            'enemy_forces_required_teeming' => $dungeonRoute->getMappingVersionOrFail()->enemy_forces_required_teeming,
             'has_thumbnail'                 => $dungeonRoute->has_thumbnail,
             'thumbnails'                    => $dungeonRoute->thumbnails
                 ->map(static fn(File $file): array => ['url' => $file->getURL()])

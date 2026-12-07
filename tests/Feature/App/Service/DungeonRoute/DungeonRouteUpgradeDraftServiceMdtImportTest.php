@@ -59,7 +59,7 @@ final class DungeonRouteUpgradeDraftServiceMdtImportTest extends MDTImportString
         try {
             // Arrange
             [$source, $mdtString] = $this->createSourceRouteAndString();
-            $original             = $this->createOriginal($source->dungeon_id, $source->mapping_version_id);
+            $original             = $this->createOriginal($source->dungeon_id, $source->getMappingVersionOrFail()->id);
             $this->createBrushlineForRoute($original);
             $originalAffixGroupIds = $original->affixGroups()->pluck('affix_group_id')->sort()->values()->all();
             $warnings              = collect();
@@ -98,7 +98,7 @@ final class DungeonRouteUpgradeDraftServiceMdtImportTest extends MDTImportString
         try {
             // Arrange
             [$source, $mdtString] = $this->createSourceRouteAndString();
-            $original             = $this->createOriginal($source->dungeon_id, $source->mapping_version_id);
+            $original             = $this->createOriginal($source->dungeon_id, $source->getMappingVersionOrFail()->id);
             $this->createBrushlineForRoute($original);
             $previousMdtImport = MDTImport::create([
                 'dungeon_route_id' => $original->id,
@@ -137,8 +137,8 @@ final class DungeonRouteUpgradeDraftServiceMdtImportTest extends MDTImportString
         try {
             // Arrange
             [$source, $mdtString] = $this->createSourceRouteAndString();
-            $dungeonStart         = $this->createDungeonStart($source->mappingVersion, 'Chosen start');
-            $original             = $this->createOriginal($source->dungeon_id, $source->mapping_version_id, [
+            $dungeonStart         = $this->createDungeonStart($source->getMappingVersionOrFail(), 'Chosen start');
+            $original             = $this->createOriginal($source->dungeon_id, $source->getMappingVersionOrFail()->id, [
                 'dungeon_start_id' => $dungeonStart->id,
             ]);
             $service = $this->buildService();
@@ -161,11 +161,11 @@ final class DungeonRouteUpgradeDraftServiceMdtImportTest extends MDTImportString
         try {
             // Arrange
             [$source, $mdtString] = $this->createSourceRouteAndString();
-            $dungeonStart         = $this->createDungeonStart($source->mappingVersion, 'Chosen start');
-            $original             = $this->createOriginal($source->dungeon_id, $source->mapping_version_id, [
+            $dungeonStart         = $this->createDungeonStart($source->getMappingVersionOrFail(), 'Chosen start');
+            $original             = $this->createOriginal($source->dungeon_id, $source->getMappingVersionOrFail()->id, [
                 'dungeon_start_id' => $dungeonStart->id,
             ]);
-            $siteMappingVersion = $this->createNewerMappingVersion($source->dungeon, $source->mappingVersion, mdtChangesPending: true);
+            $siteMappingVersion = $this->createNewerMappingVersion($source->dungeon, $source->getMappingVersionOrFail(), mdtChangesPending: true);
             array_unshift($this->cleanup, $siteMappingVersion);
             // Created by the new mapping version cloning the previous one's starts
             $siteDungeonStart = DungeonStart::query()
@@ -195,7 +195,7 @@ final class DungeonRouteUpgradeDraftServiceMdtImportTest extends MDTImportString
                 ->where('id', '!=', $source->dungeon_id)
                 ->whereHas('mappingVersions')
                 ->firstOrFail();
-            $original       = $this->createOriginal($otherDungeon->id, $otherDungeon->getCurrentMappingVersion(null, null)->id);
+            $original       = $this->createOriginal($otherDungeon->id, $otherDungeon->getCurrentMappingVersionOrFail()->id);
             $maxRouteId     = DungeonRoute::query()->max('id');
             $maxMdtImportId = MDTImport::query()->max('id');
 
@@ -225,7 +225,7 @@ final class DungeonRouteUpgradeDraftServiceMdtImportTest extends MDTImportString
             // Arrange
             [$source]               = $this->createSourceRouteAndString();
             $dungeon                = $source->dungeon;
-            $outdatedMappingVersion = $source->mappingVersion;
+            $outdatedMappingVersion = $source->getMappingVersionOrFail();
             // A newer mapping version that MDT ships too, so the string's is outdated relative to it
             $this->cleanup[] = $this->createNewerMappingVersion($dungeon, $outdatedMappingVersion, mdtChangesPending: false);
             $original        = $this->createOriginal($dungeon->id, $outdatedMappingVersion->id);
@@ -276,7 +276,7 @@ final class DungeonRouteUpgradeDraftServiceMdtImportTest extends MDTImportString
             [$dungeon, , $otherGameVersionMappingVersion] = $this->findDungeonOnRetailAndOtherGameVersion();
             $original                                     = $this->createOriginal($dungeon->id, $otherGameVersionMappingVersion->id);
             // Resolves the way the real import does: the given game version, otherwise the acting user's (retail)
-            $resolveMappingVersion = static fn(?GameVersion $gameVersion): MappingVersion => $dungeon->getCurrentMappingVersion($gameVersion, null);
+            $resolveMappingVersion = static fn(?GameVersion $gameVersion): MappingVersion => $dungeon->getCurrentMappingVersion($gameVersion, null) ?? self::fail('The dungeon has no mapping version');
 
             $mdtImportStringService = $this->createMockPublic(MDTImportStringServiceInterface::class);
             $mdtImportStringService->method('setEncodedString')->willReturnSelf();
@@ -385,7 +385,7 @@ final class DungeonRouteUpgradeDraftServiceMdtImportTest extends MDTImportString
         try {
             // Arrange
             [$source]   = $this->createSourceRouteAndString();
-            $original   = $this->createOriginal($source->dungeon_id, $source->mapping_version_id);
+            $original   = $this->createOriginal($source->dungeon_id, $source->getMappingVersionOrFail()->id);
             $actingUser = User::factory()->create();
             array_unshift($this->cleanup, $actingUser);
             $importedAsUser = null;
@@ -393,7 +393,7 @@ final class DungeonRouteUpgradeDraftServiceMdtImportTest extends MDTImportString
             $mdtImportStringService = $this->createMockPublic(MDTImportStringServiceInterface::class);
             $mdtImportStringService->method('setEncodedString')->willReturnSelf();
             $mdtImportStringService->method('getDetails')->willReturn(
-                $this->buildImportStringDetails($source->dungeon, $source->mappingVersion, collect()),
+                $this->buildImportStringDetails($source->dungeon, $source->getMappingVersionOrFail(), collect()),
             );
             $mdtImportStringService->method('getDungeonRoute')->willReturnCallback(
                 function (
@@ -410,7 +410,7 @@ final class DungeonRouteUpgradeDraftServiceMdtImportTest extends MDTImportString
                     $importedRoute  = DungeonRoute::factory()->create([
                         'author_id'          => $original->author_id,
                         'dungeon_id'         => $source->dungeon_id,
-                        'mapping_version_id' => $source->mapping_version_id,
+                        'mapping_version_id' => $source->getMappingVersionOrFail()->id,
                         'expires_at'         => null,
                         'published_state_id' => PublishedState::ALL[PublishedState::UNPUBLISHED],
                     ]);
@@ -473,9 +473,9 @@ final class DungeonRouteUpgradeDraftServiceMdtImportTest extends MDTImportString
         try {
             // Arrange
             [$source, $mdtString] = $this->createSourceRouteAndString();
-            $original             = $this->createOriginal($source->dungeon_id, $source->mapping_version_id);
+            $original             = $this->createOriginal($source->dungeon_id, $source->getMappingVersionOrFail()->id);
             // A mapping version keystone.guru made that MDT does not ship (yet)
-            $siteMappingVersion = $this->createNewerMappingVersion($source->dungeon, $source->mappingVersion, mdtChangesPending: true);
+            $siteMappingVersion = $this->createNewerMappingVersion($source->dungeon, $source->getMappingVersionOrFail(), mdtChangesPending: true);
             array_unshift($this->cleanup, $siteMappingVersion);
 
             // Act
@@ -496,7 +496,7 @@ final class DungeonRouteUpgradeDraftServiceMdtImportTest extends MDTImportString
         try {
             // Arrange
             [$source, $mdtString] = $this->createSourceRouteAndString();
-            $original             = $this->createOriginal($source->dungeon_id, $source->mapping_version_id);
+            $original             = $this->createOriginal($source->dungeon_id, $source->getMappingVersionOrFail()->id);
             $existingDraft        = $this->createExistingDraft($original);
 
             // Act
@@ -522,7 +522,7 @@ final class DungeonRouteUpgradeDraftServiceMdtImportTest extends MDTImportString
         try {
             // Arrange
             [$source, $mdtString] = $this->createSourceRouteAndString();
-            $original             = $this->createOriginal($source->dungeon_id, $source->mapping_version_id);
+            $original             = $this->createOriginal($source->dungeon_id, $source->getMappingVersionOrFail()->id);
             $existingDraft        = $this->createExistingDraft($original);
             $this->createBrushlineForRoute($existingDraft);
 
@@ -547,7 +547,7 @@ final class DungeonRouteUpgradeDraftServiceMdtImportTest extends MDTImportString
         try {
             // Arrange
             [$source, $mdtString] = $this->createSourceRouteAndString();
-            $original             = $this->createOriginal($source->dungeon_id, $source->mapping_version_id);
+            $original             = $this->createOriginal($source->dungeon_id, $source->getMappingVersionOrFail()->id);
             $draftA               = $this->createExistingDraft($original);
             $service              = $this->buildService();
             $draftB               = $service->createDraftFromMdtString($original, $mdtString, collect(), discardExistingDraftId: $draftA->id);
@@ -584,7 +584,7 @@ final class DungeonRouteUpgradeDraftServiceMdtImportTest extends MDTImportString
         try {
             // Arrange
             [$source, $mdtString] = $this->createSourceRouteAndString();
-            $original             = $this->createOriginal($source->dungeon_id, $source->mapping_version_id);
+            $original             = $this->createOriginal($source->dungeon_id, $source->getMappingVersionOrFail()->id);
             $draftA               = $this->createExistingDraft($original);
             $maxRouteId           = DungeonRoute::query()->max('id');
             $draftB               = null;
@@ -597,7 +597,7 @@ final class DungeonRouteUpgradeDraftServiceMdtImportTest extends MDTImportString
             });
             array_unshift(
                 $this->cleanup,
-                $this->createNewerMappingVersion($source->dungeon, $source->mappingVersion, mdtChangesPending: true),
+                $this->createNewerMappingVersion($source->dungeon, $source->getMappingVersionOrFail(), mdtChangesPending: true),
             );
 
             // Act
@@ -629,14 +629,14 @@ final class DungeonRouteUpgradeDraftServiceMdtImportTest extends MDTImportString
         try {
             // Arrange
             [$source]      = $this->createSourceRouteAndString();
-            $original      = $this->createOriginal($source->dungeon_id, $source->mapping_version_id);
+            $original      = $this->createOriginal($source->dungeon_id, $source->getMappingVersionOrFail()->id);
             $existingDraft = $this->createExistingDraft($original);
             $this->createBrushlineForRoute($existingDraft);
 
             $mdtImportStringService = $this->createMockPublic(MDTImportStringServiceInterface::class);
             $mdtImportStringService->method('setEncodedString')->willReturnSelf();
             $mdtImportStringService->method('getDetails')->willReturn(
-                $this->buildImportStringDetails($source->dungeon, $source->mappingVersion, collect()),
+                $this->buildImportStringDetails($source->dungeon, $source->getMappingVersionOrFail(), collect()),
             );
             $mdtImportStringService->method('getDungeonRoute')->willThrowException(new RuntimeException('Import failed'));
 
@@ -665,7 +665,7 @@ final class DungeonRouteUpgradeDraftServiceMdtImportTest extends MDTImportString
         try {
             // Arrange
             [$source, $mdtString] = $this->createSourceRouteAndString();
-            $original             = $this->createOriginal($source->dungeon_id, $source->mapping_version_id);
+            $original             = $this->createOriginal($source->dungeon_id, $source->getMappingVersionOrFail()->id);
             $existingDraft        = $this->createExistingDraft($original);
             $this->createBrushlineForRoute($existingDraft);
 
@@ -714,12 +714,12 @@ final class DungeonRouteUpgradeDraftServiceMdtImportTest extends MDTImportString
         try {
             // Arrange
             [$source, $mdtString] = $this->createSourceRouteAndString();
-            $original             = $this->createOriginal($source->dungeon_id, $source->mapping_version_id);
+            $original             = $this->createOriginal($source->dungeon_id, $source->getMappingVersionOrFail()->id);
             $existingDraft        = $this->createExistingDraft($original);
             $this->createBrushlineForRoute($existingDraft);
             array_unshift(
                 $this->cleanup,
-                $this->createNewerMappingVersion($source->dungeon, $source->mappingVersion, mdtChangesPending: true),
+                $this->createNewerMappingVersion($source->dungeon, $source->getMappingVersionOrFail(), mdtChangesPending: true),
             );
             $dungeonRouteService = $this->createMockPublic(DungeonRouteServiceInterface::class);
             $dungeonRouteService->method('upgradeMappingVersion')->willThrowException(new RuntimeException('Upgrade failed'));
@@ -754,7 +754,7 @@ final class DungeonRouteUpgradeDraftServiceMdtImportTest extends MDTImportString
         try {
             // Arrange
             [$source]      = $this->createSourceRouteAndString();
-            $original      = $this->createOriginal($source->dungeon_id, $source->mapping_version_id);
+            $original      = $this->createOriginal($source->dungeon_id, $source->getMappingVersionOrFail()->id);
             $existingDraft = $this->createExistingDraft($original);
             $this->createBrushlineForRoute($existingDraft);
 
@@ -762,7 +762,7 @@ final class DungeonRouteUpgradeDraftServiceMdtImportTest extends MDTImportString
             $mdtImportStringService->method('setEncodedString')->willReturnSelf();
             $mdtImportStringService->method('getDetails')->willReturn($this->buildImportStringDetails(
                 $source->dungeon,
-                $source->mappingVersion,
+                $source->getMappingVersionOrFail(),
                 collect([new ImportError('pulls', 'Unable to find the enemy.')]),
             ));
             $mdtImportStringService->expects($this->never())->method('getDungeonRoute');
@@ -793,7 +793,7 @@ final class DungeonRouteUpgradeDraftServiceMdtImportTest extends MDTImportString
         try {
             // Arrange
             [$source, $mdtString] = $this->createSourceRouteAndString();
-            $original             = $this->createOriginal($source->dungeon_id, $source->mapping_version_id, [
+            $original             = $this->createOriginal($source->dungeon_id, $source->getMappingVersionOrFail()->id, [
                 'expires_at' => now()->addHour(),
             ]);
 
@@ -813,7 +813,7 @@ final class DungeonRouteUpgradeDraftServiceMdtImportTest extends MDTImportString
         try {
             // Arrange
             [$source, $mdtString] = $this->createSourceRouteAndString();
-            $original             = $this->createOriginal($source->dungeon_id, $source->mapping_version_id);
+            $original             = $this->createOriginal($source->dungeon_id, $source->getMappingVersionOrFail()->id);
             $existingDraft        = $this->createExistingDraft($original);
 
             // Assert
@@ -832,10 +832,10 @@ final class DungeonRouteUpgradeDraftServiceMdtImportTest extends MDTImportString
         try {
             // Arrange
             [$source, $mdtString] = $this->createSourceRouteAndString();
-            $original             = $this->createOriginal($source->dungeon_id, $source->mapping_version_id);
+            $original             = $this->createOriginal($source->dungeon_id, $source->getMappingVersionOrFail()->id);
             array_unshift(
                 $this->cleanup,
-                $this->createNewerMappingVersion($source->dungeon, $source->mappingVersion, mdtChangesPending: true),
+                $this->createNewerMappingVersion($source->dungeon, $source->getMappingVersionOrFail(), mdtChangesPending: true),
             );
             $dungeonRouteService = $this->createMockPublic(DungeonRouteServiceInterface::class);
             $dungeonRouteService->method('upgradeMappingVersion')->willThrowException(new RuntimeException('Upgrade failed'));
@@ -884,7 +884,7 @@ final class DungeonRouteUpgradeDraftServiceMdtImportTest extends MDTImportString
                 'user_id' => $collaborator->id,
                 'role'    => TeamUser::ROLE_COLLABORATOR,
             ]);
-            $original = $this->createOriginal($source->dungeon_id, $source->mapping_version_id, [
+            $original = $this->createOriginal($source->dungeon_id, $source->getMappingVersionOrFail()->id, [
                 'team_id'            => $team->id,
                 'published_state_id' => PublishedState::ALL[PublishedState::TEAM],
             ]);
@@ -946,7 +946,7 @@ final class DungeonRouteUpgradeDraftServiceMdtImportTest extends MDTImportString
 
         $enemies = $this->getSafeMdtEnemies($source, 2);
         foreach ([1, 2] as $index) {
-            KillZone::factory()->withEnemies($enemies->get($index - 1))->create([
+            KillZone::factory()->withEnemies(self::itemAt($enemies, $index - 1))->create([
                 'dungeon_route_id' => $source->id,
                 'index'            => $index,
                 'description'      => null,
@@ -1078,8 +1078,8 @@ final class DungeonRouteUpgradeDraftServiceMdtImportTest extends MDTImportString
 
         return [
             $dungeon,
-            $dungeon->getCurrentMappingVersionForGameVersion($retail),
-            $dungeon->getCurrentMappingVersionForGameVersion($otherGameVersionMappingVersion->gameVersion),
+            $dungeon->getCurrentMappingVersionForGameVersion($retail) ?? self::fail('The dungeon has no retail mapping version'),
+            $dungeon->getCurrentMappingVersionForGameVersion($otherGameVersionMappingVersion->gameVersion) ?? self::fail('The dungeon has no mapping version for the other game version'),
         ];
     }
 

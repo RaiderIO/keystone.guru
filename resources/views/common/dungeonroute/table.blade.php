@@ -23,7 +23,7 @@ use Laravel\Pennant\Feature;
  */
 
 if (!isset($affixgroups)) {
-    $affixgroups = $seasonService->getCurrentSeason(null, $userOrDefaultRegion)->affixGroups()->with('affixes')->get();
+    $affixgroups = $seasonService->getCurrentSeason(null, $userOrDefaultRegion)?->affixGroups()->with('affixes')->get() ?? collect();
 }
 
 // Ok if it's not set - it's just a random default then
@@ -56,7 +56,7 @@ if ($team !== null) {
     $searchTags = $team->tags;
 } else if (Auth::check()) {
     $tagCategoryId = TagCategory::ALL[TagCategory::DUNGEON_ROUTE_PERSONAL];
-    $searchTags    = Auth::user()->tags($tagCategoryId)->unique($tagCategoryId)->get();
+    $searchTags    = Auth::user()?->tags($tagCategoryId)->unique($tagCategoryId)->get() ?? collect();
 } else {
     $searchTags = collect();
 }
@@ -66,7 +66,7 @@ $autoCompleteTags = collect();
 
 if (Auth::check()) {
     if ($team === null) {
-        $autoCompleteTags = Auth::user()->tags()->unique(TagCategory::ALL[TagCategory::DUNGEON_ROUTE_PERSONAL])->get();
+        $autoCompleteTags = Auth::user()?->tags()->unique(TagCategory::ALL[TagCategory::DUNGEON_ROUTE_PERSONAL])->get() ?? collect();
     } else {
         $autoCompleteTags = $team->getAvailableTags();
     }

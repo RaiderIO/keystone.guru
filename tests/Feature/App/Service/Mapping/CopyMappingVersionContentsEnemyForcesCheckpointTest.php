@@ -28,8 +28,9 @@ final class CopyMappingVersionContentsEnemyForcesCheckpointTest extends PublicTe
         // Arrange
         $mappingService = $this->app->make(MappingServiceInterface::class);
 
-        $dungeon               = $this->getDungeonWithoutEnemyForcesCheckpoints();
-        $sourceMappingVersion  = $dungeon->getCurrentMappingVersion(null, null);
+        $dungeon              = $this->getDungeonWithoutEnemyForcesCheckpoints();
+        $sourceMappingVersion = $dungeon->getCurrentMappingVersion(null, null);
+        $this->assertNotNull($sourceMappingVersion);
         $enemyForcesCheckpoint = $this->createEnemyForcesCheckpoint($sourceMappingVersion, 'Test corridor');
 
         $targetMappingVersion = null;

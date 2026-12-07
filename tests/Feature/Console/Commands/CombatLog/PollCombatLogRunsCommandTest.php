@@ -50,6 +50,8 @@ final class PollCombatLogRunsCommandTest extends PublicTestCase
 
     private CharacterRace $nightElf;
 
+    private int $challengeModeId;
+
     /** @var SearchAdvancedRunsFilter[] */
     private array $capturedFilters = [];
 
@@ -67,12 +69,14 @@ final class PollCombatLogRunsCommandTest extends PublicTestCase
     {
         parent::setUp();
 
-        $this->dungeon    = Dungeon::query()->whereNotNull('challenge_mode_id')->first();
-        $this->spec       = CharacterClassSpecialization::query()->first();
-        $this->season     = Season::query()->first();
-        $this->nightElf   = CharacterRace::query()->with('faction')->where('key', CharacterRace::CHARACTER_RACE_NIGHT_ELF)->firstOrFail();
-        $this->spreadBand = new KeyLevelBand(12, 16);
-        $this->topBand    = new KeyLevelBand(22, null);
+        $this->dungeon = Dungeon::query()->whereNotNull('challenge_mode_id')->firstOrFail();
+        self::assertNotNull($this->dungeon->challenge_mode_id);
+        $this->challengeModeId = $this->dungeon->challenge_mode_id;
+        $this->spec            = CharacterClassSpecialization::query()->firstOrFail();
+        $this->season          = Season::query()->firstOrFail();
+        $this->nightElf        = CharacterRace::query()->with('faction')->where('key', CharacterRace::CHARACTER_RACE_NIGHT_ELF)->firstOrFail();
+        $this->spreadBand      = new KeyLevelBand(12, 16);
+        $this->topBand         = new KeyLevelBand(22, null);
 
         $seasonService = $this->createMockPublic(SeasonServiceInterface::class);
         $seasonService->method('getCurrentSeason')->willReturn($this->season);
@@ -95,7 +99,7 @@ final class PollCombatLogRunsCommandTest extends PublicTestCase
         // Arrange
         Bus::fake();
 
-        $run = $this->makeRun(1001, $this->dungeon->challenge_mode_id);
+        $run = $this->makeRun(1001, $this->challengeModeId);
 
         $criteriaService = $this->makeCriteriaService(eligibleDungeons: collect([$this->dungeon]));
         $criteriaService->method('shouldParse')->willReturn(true);
@@ -124,7 +128,7 @@ final class PollCombatLogRunsCommandTest extends PublicTestCase
         // Arrange - the job needs both to give the budget back if the run turns out to yield nothing (#4173)
         Bus::fake();
 
-        $run = $this->makeRun(1002, $this->dungeon->challenge_mode_id);
+        $run = $this->makeRun(1002, $this->challengeModeId);
 
         $criteriaService = $this->makeCriteriaService(eligibleDungeons: collect([$this->dungeon]));
         $criteriaService->method('shouldParse')->willReturn(true);
@@ -214,7 +218,7 @@ final class PollCombatLogRunsCommandTest extends PublicTestCase
         Bus::fake();
 
         $runId = 9001;
-        $run   = $this->makeRun($runId, $this->dungeon->challenge_mode_id);
+        $run   = $this->makeRun($runId, $this->challengeModeId);
 
         $criteriaService = $this->makeCriteriaService(eligibleDungeons: collect([$this->dungeon]));
         $criteriaService->method('shouldParse')->willReturn(true);
@@ -252,7 +256,7 @@ final class PollCombatLogRunsCommandTest extends PublicTestCase
         Bus::fake();
 
         $runId = 9002;
-        $run   = $this->makeRun($runId, $this->dungeon->challenge_mode_id);
+        $run   = $this->makeRun($runId, $this->challengeModeId);
 
         $criteriaService = $this->makeCriteriaService(eligibleDungeons: collect([$this->dungeon]));
         $criteriaService->method('shouldParse')->willReturnCallback(static function () use ($runId): bool {
@@ -297,7 +301,7 @@ final class PollCombatLogRunsCommandTest extends PublicTestCase
         Bus::fake();
 
         $runId = 9003;
-        $run   = $this->makeRun($runId, $this->dungeon->challenge_mode_id);
+        $run   = $this->makeRun($runId, $this->challengeModeId);
 
         $criteriaService = $this->makeCriteriaService(eligibleDungeons: collect([$this->dungeon]));
         $criteriaService->method('shouldParse')->willReturn(true);
@@ -339,7 +343,7 @@ final class PollCombatLogRunsCommandTest extends PublicTestCase
     {
         // Arrange
         $runId = 9004;
-        $run   = $this->makeRun($runId, $this->dungeon->challenge_mode_id);
+        $run   = $this->makeRun($runId, $this->challengeModeId);
 
         $recordedCriteria = null;
         $recordedDate     = null;
@@ -403,7 +407,7 @@ final class PollCombatLogRunsCommandTest extends PublicTestCase
         // Arrange
         Bus::fake();
 
-        $run = $this->makeRun(2001, $this->dungeon->challenge_mode_id, [$this->spec->specialization_id]);
+        $run = $this->makeRun(2001, $this->challengeModeId, [$this->spec->specialization_id]);
 
         $criteriaService = $this->makeCriteriaService(eligibleSpecs: collect([$this->spec]));
         $criteriaService->method('shouldParse')->willReturn(true);
@@ -455,8 +459,8 @@ final class PollCombatLogRunsCommandTest extends PublicTestCase
         // Arrange
         Bus::fake();
 
-        $run1 = $this->makeRun(3001, $this->dungeon->challenge_mode_id);
-        $run2 = $this->makeRun(3002, $this->dungeon->challenge_mode_id);
+        $run1 = $this->makeRun(3001, $this->challengeModeId);
+        $run2 = $this->makeRun(3002, $this->challengeModeId);
 
         $criteriaService = $this->makeCriteriaService(eligibleDungeons: collect([$this->dungeon]));
         // Pre-check passes, but inner check fails after first run is processed
@@ -537,7 +541,7 @@ final class PollCombatLogRunsCommandTest extends PublicTestCase
         // Arrange
         Bus::fake();
 
-        $run = $this->makeRun(4001, $this->dungeon->challenge_mode_id, mythicLevel: 23);
+        $run = $this->makeRun(4001, $this->challengeModeId, mythicLevel: 23);
 
         $criteriaService = $this->makeCriteriaService(eligibleDungeons: collect([$this->dungeon]));
         $criteriaService->method('shouldParse')->willReturn(false);
@@ -568,7 +572,7 @@ final class PollCombatLogRunsCommandTest extends PublicTestCase
         // Arrange
         Bus::fake();
 
-        $run = $this->makeRun(4002, $this->dungeon->challenge_mode_id, mythicLevel: 23);
+        $run = $this->makeRun(4002, $this->challengeModeId, mythicLevel: 23);
 
         /** @var array<int, CombatLogParsingCriterionCheck> $recordedCriteria */
         $recordedCriteria = [];
@@ -614,10 +618,10 @@ final class PollCombatLogRunsCommandTest extends PublicTestCase
         config(['keystoneguru.raider_io.combat_log_polling.limit' => 2]);
 
         $parsedRuns = [
-            $this->makeRun(4101, $this->dungeon->challenge_mode_id, mythicLevel: 23),
-            $this->makeRun(4102, $this->dungeon->challenge_mode_id, mythicLevel: 23),
+            $this->makeRun(4101, $this->challengeModeId, mythicLevel: 23),
+            $this->makeRun(4102, $this->challengeModeId, mythicLevel: 23),
         ];
-        $freshRun = $this->makeRun(4103, $this->dungeon->challenge_mode_id, mythicLevel: 23);
+        $freshRun = $this->makeRun(4103, $this->challengeModeId, mythicLevel: 23);
 
         $criteriaService = $this->makeCriteriaService();
         $criteriaService->method('shouldParse')->willReturn(false);
@@ -661,8 +665,8 @@ final class PollCombatLogRunsCommandTest extends PublicTestCase
         ]);
 
         $parsedRuns = [
-            $this->makeRun(4111, $this->dungeon->challenge_mode_id, mythicLevel: 23),
-            $this->makeRun(4112, $this->dungeon->challenge_mode_id, mythicLevel: 23),
+            $this->makeRun(4111, $this->challengeModeId, mythicLevel: 23),
+            $this->makeRun(4112, $this->challengeModeId, mythicLevel: 23),
         ];
 
         $criteriaService = $this->makeCriteriaService();
@@ -702,8 +706,8 @@ final class PollCombatLogRunsCommandTest extends PublicTestCase
         config(['keystoneguru.raider_io.combat_log_polling.limit' => 2]);
 
         $freshRuns = [
-            $this->makeRun(4121, $this->dungeon->challenge_mode_id, mythicLevel: 23),
-            $this->makeRun(4122, $this->dungeon->challenge_mode_id, mythicLevel: 23),
+            $this->makeRun(4121, $this->challengeModeId, mythicLevel: 23),
+            $this->makeRun(4122, $this->challengeModeId, mythicLevel: 23),
         ];
 
         $criteriaService = $this->makeCriteriaService();
@@ -738,7 +742,7 @@ final class PollCombatLogRunsCommandTest extends PublicTestCase
         // Arrange
         Bus::fake();
 
-        $run = $this->makeRun(4201, $this->dungeon->challenge_mode_id, mythicLevel: 23);
+        $run = $this->makeRun(4201, $this->challengeModeId, mythicLevel: 23);
 
         $criteriaService = $this->makeCriteriaService();
         $criteriaService->method('shouldParse')->willReturn(false);
@@ -769,7 +773,7 @@ final class PollCombatLogRunsCommandTest extends PublicTestCase
         // Arrange
         Bus::fake();
 
-        $run = $this->makeRun(4202, $this->dungeon->challenge_mode_id, mythicLevel: 23);
+        $run = $this->makeRun(4202, $this->challengeModeId, mythicLevel: 23);
 
         $criteriaService = $this->makeCriteriaService();
         $criteriaService->method('shouldParse')->willReturn(false);
@@ -831,7 +835,7 @@ final class PollCombatLogRunsCommandTest extends PublicTestCase
         // Arrange
         Bus::fake();
 
-        $run = $this->makeRun(5001, $this->dungeon->challenge_mode_id, mythicLevel: 23);
+        $run = $this->makeRun(5001, $this->challengeModeId, mythicLevel: 23);
 
         $criteriaService = $this->makeCriteriaService(eligibleDungeons: collect([$this->dungeon]));
         $criteriaService->method('shouldParse')->willReturn(true);
@@ -864,7 +868,7 @@ final class PollCombatLogRunsCommandTest extends PublicTestCase
         // Arrange
         Bus::fake();
 
-        $run = $this->makeRun(5003, $this->dungeon->challenge_mode_id, mythicLevel: 23);
+        $run = $this->makeRun(5003, $this->challengeModeId, mythicLevel: 23);
 
         $criteriaService = $this->makeCriteriaService(eligibleDungeons: collect([$this->dungeon]));
         $criteriaService->method('shouldParse')->willReturn(true);
@@ -907,7 +911,7 @@ final class PollCombatLogRunsCommandTest extends PublicTestCase
         // Arrange
         Bus::fake();
 
-        $run = $this->makeRun(5002, $this->dungeon->challenge_mode_id);
+        $run = $this->makeRun(5002, $this->challengeModeId);
 
         $criteriaService = $this->makeCriteriaService(eligibleDungeons: collect([$this->dungeon]));
         $criteriaService->method('shouldParse')->willReturn(true);
@@ -984,7 +988,7 @@ final class PollCombatLogRunsCommandTest extends PublicTestCase
         // Arrange
         Bus::fake();
 
-        $run = $this->makeRun(1101, $this->dungeon->challenge_mode_id, faction: 0);
+        $run = $this->makeRun(1101, $this->challengeModeId, faction: 0);
 
         $criteriaService = $this->makeCriteriaService(eligibleDungeons: collect([$this->dungeon]));
         $criteriaService->method('shouldParse')->willReturn(true);
@@ -1021,7 +1025,7 @@ final class PollCombatLogRunsCommandTest extends PublicTestCase
         // Arrange
         Bus::fake();
 
-        $run = $this->makeRun(1102, $this->dungeon->challenge_mode_id, faction: null);
+        $run = $this->makeRun(1102, $this->challengeModeId, faction: null);
 
         $criteriaService = $this->makeCriteriaService(eligibleDungeons: collect([$this->dungeon]));
         $criteriaService->method('shouldParse')->willReturn(true);
@@ -1053,7 +1057,7 @@ final class PollCombatLogRunsCommandTest extends PublicTestCase
         // Arrange
         Bus::fake();
 
-        $run = $this->makeRun(1103, $this->dungeon->challenge_mode_id, faction: 1);
+        $run = $this->makeRun(1103, $this->challengeModeId, faction: 1);
 
         $criteriaService = $this->makeCriteriaService(eligibleDungeons: collect([$this->dungeon]));
         $criteriaService->method('shouldParse')->willReturn(true);
@@ -1113,7 +1117,7 @@ final class PollCombatLogRunsCommandTest extends PublicTestCase
         $bandService->method('getBudgetWindowForBand')->willReturn($budgetWindow);
         app()->instance(CombatLogPollingBandServiceInterface::class, $bandService);
 
-        $run = $this->makeRun(1050, $this->dungeon->challenge_mode_id);
+        $run = $this->makeRun(1050, $this->challengeModeId);
 
         $criteriaService = $this->makeCriteriaService(eligibleDungeons: collect([$this->dungeon]));
         $criteriaService->expects($this->atLeastOnce())->method('shouldParse')
@@ -1204,7 +1208,7 @@ final class PollCombatLogRunsCommandTest extends PublicTestCase
         Bus::fake();
         Carbon::setTestNow(Carbon::now()->startOfDay()->addHours(23)->addMinutes(59)->addSeconds(59));
 
-        $run = $this->makeRun(1051, $this->dungeon->challenge_mode_id);
+        $run = $this->makeRun(1051, $this->challengeModeId);
 
         $raiderIOApiService = $this->createMockPublic(RaiderIOApiServiceInterface::class);
         $raiderIOApiService->method('searchAdvancedRuns')->willReturnCallback(

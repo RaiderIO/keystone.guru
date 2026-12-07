@@ -29,7 +29,7 @@ class MapContextDungeonRoute extends MapContextBase
         string                                        $mapFacadeStyle,
         private readonly bool                         $followKillZonePathWalkGraph,
     ) {
-        parent::__construct($cacheService, $coordinatesService, $dungeonRoute->dungeon, $dungeonRoute->mappingVersion, $mapFacadeStyle);
+        parent::__construct($cacheService, $coordinatesService, $dungeonRoute->dungeon, $dungeonRoute->getMappingVersionOrFail(), $mapFacadeStyle);
     }
 
     /**
@@ -38,7 +38,7 @@ class MapContextDungeonRoute extends MapContextBase
     public function getVisibleFloors(): array
     {
         return $this->dungeonRoute->dungeon->floorsForMapFacade(
-            $this->dungeonRoute->mappingVersion,
+            $this->dungeonRoute->getMappingVersionOrFail(),
             $this->mapFacadeStyle === User::MAP_FACADE_STYLE_FACADE,
             true,
         )->active()->displayOrdered()->get()->toArray();
@@ -133,7 +133,7 @@ class MapContextDungeonRoute extends MapContextBase
             // Relations
             'killZonePaths' => $this->killZonePathService->calculateForRoute(
                 $this->dungeonRoute,
-                $this->dungeonRoute->mappingVersion->facade_enabled && $useFacade,
+                $this->dungeonRoute->getMappingVersionOrFail()->facade_enabled && $useFacade,
                 $this->followKillZonePathWalkGraph,
             ),
             'killZones'        => $this->dungeonRoute->mapContextKillZones($this->coordinatesService, $useFacade),

@@ -176,7 +176,7 @@ readonly class DungeonRouteSaveService implements DungeonRouteSaveServiceInterfa
         }
 
         // New routes get the dungeon's current mapping version; existing routes keep their own
-        $mappingVersionId = $new ? $dungeon->getCurrentMappingVersion(null, $user)->id : $dungeonRoute->mapping_version_id;
+        $mappingVersionId = $new ? $dungeon->getCurrentMappingVersionOrFail(null, $user)->id : $dungeonRoute->mapping_version_id;
 
         $attributes = [
             'dungeon_id' => $dungeonId,
@@ -201,7 +201,7 @@ readonly class DungeonRouteSaveService implements DungeonRouteSaveServiceInterfa
         if ($new) {
             $attributes['author_id']          = $user?->id ?? -1; // @phpstan-ignore nullsafe.neverNull
             $attributes['public_key']         = DungeonRoute::generateRandomPublicKey();
-            $attributes['mapping_version_id'] = $dungeon->getCurrentMappingVersion(null, $user)->id;
+            $attributes['mapping_version_id'] = $dungeon->getCurrentMappingVersionOrFail(null, $user)->id;
         }
 
         if ($userGameVersion->has_seasons) {
@@ -259,7 +259,7 @@ readonly class DungeonRouteSaveService implements DungeonRouteSaveServiceInterfa
         // Can still be null if there are no seasons for this dungeon, like in Classic
         $activeSeason = $userGameVersion->has_seasons ? $this->resolveSeasonForTemporary($userGameVersion, $dungeon, $userOrDefaultRegion) : null;
 
-        $mappingVersionId = $dungeon->getCurrentMappingVersion($userGameVersion, $user)->id;
+        $mappingVersionId = $dungeon->getCurrentMappingVersionOrFail($userGameVersion, $user)->id;
 
         $attributes = [
             'author_id'                  => $user->id ?? -1,
@@ -544,9 +544,9 @@ readonly class DungeonRouteSaveService implements DungeonRouteSaveServiceInterfa
      * Anything else (another dungeon's start, a stale mapping version) resolves to null, which later falls back
      * to the first start.
      */
-    private function resolveDungeonStartId(int $mappingVersionId, mixed $id): ?int
+    private function resolveDungeonStartId(?int $mappingVersionId, mixed $id): ?int
     {
-        if ($id === null) {
+        if ($id === null || $mappingVersionId === null) {
             return null;
         }
 

@@ -6,7 +6,7 @@ use App\Dto\Request\Route\DungeonRouteThumbnailRequestDto;
 use App\Http\Requests\Api\V1\APIFormRequest;
 
 /**
- * @method DungeonRouteThumbnailRequestDto|null getDto()
+ * @method DungeonRouteThumbnailRequestDto getDto()
  */
 class DungeonRouteThumbnailRequest extends APIFormRequest
 {

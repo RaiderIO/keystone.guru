@@ -78,8 +78,8 @@ use (
     // Attempt a default value if there's only one affix set
     $tierAffixGroup        = $tierAffixGroup ?? $dungeonroute->affixes->count() === 1 ?: null;
     $enemyForcesPercentage = $dungeonroute->getEnemyForcesPercentage();
-    $enemyForcesWarning    = $dungeonroute->enemy_forces < $dungeonroute->mappingVersion->enemy_forces_required || $enemyForcesPercentage >= 105;
-    $activeFloors          = $dungeonroute->dungeon->floorsForMapFacade($dungeonroute->mappingVersion, true)->get();
+    $enemyForcesWarning    = $dungeonroute->enemy_forces < $dungeonroute->getMappingVersionOrFail()->enemy_forces_required || $enemyForcesPercentage >= 105;
+    $activeFloors          = $dungeonroute->dungeon->floorsForMapFacade($dungeonroute->getMappingVersionOrFail(), true)->get();
     $owlClass              = $dungeonroute->has_thumbnail && $activeFloors->count() > 1 ? 'multiple' : 'single';
     ob_start();
     ?>

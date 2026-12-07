@@ -15,7 +15,7 @@ class AffixFormRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return Auth::user()->hasRole(Role::ROLE_ADMIN);
+        return Auth::user()?->hasRole(Role::ROLE_ADMIN) ?? false;
     }
 
     /**
@@ -23,7 +23,7 @@ class AffixFormRequest extends FormRequest
      */
     public function rules(): array
     {
-        $isCreate = $this->route()->parameter('affix') === null;
+        $isCreate = $this->route('affix') === null;
 
         return [
             // Only settable on create - an affix's id is one of Affix::ALL's values, not an
@@ -31,7 +31,7 @@ class AffixFormRequest extends FormRequest
             'id'  => [Rule::requiredIf($isCreate), Rule::in(Affix::getAvailableIds())],
             'key' => [
                 'required',
-                Rule::unique(Affix::class, 'key')->ignore($this->route()->parameter('affix')),
+                Rule::unique(Affix::class, 'key')->ignore($this->route('affix')),
             ],
             'name'        => 'required|string',
             'description' => 'required|string',

@@ -26,7 +26,7 @@ class DungeonTransportNavigationService implements DungeonTransportNavigationSer
             return null;
         }
 
-        [$resolvedGameVersion, $targetMappingVersion] = $target;
+        [$resolvedGameVersion, $targetMappingVersion, $targetDungeon] = $target;
 
         $partner = $dungeonTransport->link_key === null || $targetMappingVersion === null ?
             null :
@@ -36,7 +36,7 @@ class DungeonTransportNavigationService implements DungeonTransportNavigationSer
                 $dungeonTransport->id,
             );
 
-        return new DungeonTransportNavigation($resolvedGameVersion, $dungeonTransport->targetDungeon, $partner);
+        return new DungeonTransportNavigation($resolvedGameVersion, $targetDungeon, $partner);
     }
 
     public function getNavigationsForMappingVersion(MappingVersion $mappingVersion, GameVersion $gameVersion): Collection
@@ -46,7 +46,7 @@ class DungeonTransportNavigationService implements DungeonTransportNavigationSer
             ->with(['targetDungeon.mappingVersions'])
             ->get();
 
-        /** @var array<int, array{0: GameVersion, 1: MappingVersion|null}|null> $targetByDungeonId */
+        /** @var array<int, array{0: GameVersion, 1: MappingVersion|null, 2: Dungeon}|null> $targetByDungeonId */
         $targetByDungeonId = [];
         /** @var array<int, array<int, string>> $linkKeysByMappingVersionId */
         $linkKeysByMappingVersionId = [];
@@ -77,7 +77,7 @@ class DungeonTransportNavigationService implements DungeonTransportNavigationSer
                 continue;
             }
 
-            [$resolvedGameVersion, $targetMappingVersion] = $target;
+            [$resolvedGameVersion, $targetMappingVersion, $targetDungeon] = $target;
 
             $partner = $dungeonTransport->link_key === null || $targetMappingVersion === null ?
                 null :
@@ -88,7 +88,7 @@ class DungeonTransportNavigationService implements DungeonTransportNavigationSer
 
             $result->put($dungeonTransport->id, new DungeonTransportNavigation(
                 $resolvedGameVersion,
-                $dungeonTransport->targetDungeon,
+                $targetDungeon,
                 $partner,
             ));
         }
@@ -97,9 +97,9 @@ class DungeonTransportNavigationService implements DungeonTransportNavigationSer
     }
 
     /**
-     * The game version to open the target dungeon in and its current mapping version there.
+     * The game version to open the target dungeon in, its current mapping version there and the dungeon itself.
      *
-     * @return array{0: GameVersion, 1: MappingVersion|null}|null
+     * @return array{0: GameVersion, 1: MappingVersion|null, 2: Dungeon}|null
      */
     private function resolveTarget(?Dungeon $targetDungeon, GameVersion $gameVersion): ?array
     {
@@ -112,6 +112,6 @@ class DungeonTransportNavigationService implements DungeonTransportNavigationSer
             return null;
         }
 
-        return [$resolvedGameVersion, $targetDungeon->getCurrentMappingVersionForGameVersion($resolvedGameVersion)];
+        return [$resolvedGameVersion, $targetDungeon->getCurrentMappingVersionForGameVersion($resolvedGameVersion), $targetDungeon];
     }
 }

@@ -52,7 +52,7 @@ final class GetDungeonsForGameVersionTest extends PublicTestCase
 
         $seasons = Season::query()->whereKey([$currentSeasonId, $nextSeasonId])->get()->keyBy('id');
 
-        return [$seasons->get($currentSeasonId), $seasons->get($nextSeasonId)];
+        return [$seasons->only([$currentSeasonId])->sole(), $seasons->only([$nextSeasonId])->sole()];
     }
 
     /**
@@ -141,7 +141,7 @@ final class GetDungeonsForGameVersionTest extends PublicTestCase
         $seasonService->method('getCurrentSeason')->willReturn($currentSeason);
         $seasonService->method('getNextSeason')->willReturn($nextSeason);
 
-        $gameVersion = GameVersion::firstWhere('key', GameVersion::GAME_VERSION_RETAIL);
+        $gameVersion = GameVersion::query()->where('key', GameVersion::GAME_VERSION_RETAIL)->firstOrFail();
 
         // Act
         $dungeons = $this->buildService($seasonService)->getDungeonsForGameVersion($gameVersion);
@@ -167,7 +167,7 @@ final class GetDungeonsForGameVersionTest extends PublicTestCase
         $seasonService->method('getCurrentSeason')->willReturn($currentSeason);
         $seasonService->method('getNextSeason')->willReturn(null);
 
-        $gameVersion = GameVersion::firstWhere('key', GameVersion::GAME_VERSION_RETAIL);
+        $gameVersion = GameVersion::query()->where('key', GameVersion::GAME_VERSION_RETAIL)->firstOrFail();
 
         // Act
         $dungeons = $this->buildService($seasonService)->getDungeonsForGameVersion($gameVersion);
@@ -191,7 +191,7 @@ final class GetDungeonsForGameVersionTest extends PublicTestCase
         $seasonService = $this->createMockPublic(SeasonServiceInterface::class);
         $seasonService->method('getCurrentSeason')->willReturn($currentSeason);
 
-        $gameVersion = GameVersion::firstWhere('key', GameVersion::GAME_VERSION_RETAIL);
+        $gameVersion = GameVersion::query()->where('key', GameVersion::GAME_VERSION_RETAIL)->firstOrFail();
         $service     = $this->buildService($seasonService);
 
         $dungeonQueries = 0;
@@ -219,7 +219,7 @@ final class GetDungeonsForGameVersionTest extends PublicTestCase
     public function getDungeonsForGameVersion_givenNoCurrentSeason_returnsEveryActiveDungeonAndRaidMappedForTheGameVersion(): void
     {
         // Arrange
-        $gameVersion = GameVersion::firstWhere('key', GameVersion::GAME_VERSION_CLASSIC_ERA);
+        $gameVersion = GameVersion::query()->where('key', GameVersion::GAME_VERSION_CLASSIC_ERA)->firstOrFail();
         $expected    = Dungeon::query()->active()->forGameVersion($gameVersion)->pluck('id')->all();
 
         // Act
@@ -242,7 +242,7 @@ final class GetDungeonsForGameVersionTest extends PublicTestCase
         try {
             // Arrange
             $dungeon     = $this->createClassicDungeon();
-            $gameVersion = GameVersion::firstWhere('key', GameVersion::GAME_VERSION_CLASSIC_ERA);
+            $gameVersion = GameVersion::query()->where('key', GameVersion::GAME_VERSION_CLASSIC_ERA)->firstOrFail();
 
             // Act
             $dungeons = $this->buildService($this->createSeasonlessSeasonService())->getDungeonsForGameVersion($gameVersion);
@@ -262,7 +262,7 @@ final class GetDungeonsForGameVersionTest extends PublicTestCase
     public function getDungeonsForGameVersion_givenNoCurrentSeason_excludesDungeonsWithoutAMappingVersionForTheGameVersion(): void
     {
         // Arrange
-        $gameVersion      = GameVersion::firstWhere('key', GameVersion::GAME_VERSION_CLASSIC_ERA);
+        $gameVersion      = GameVersion::query()->where('key', GameVersion::GAME_VERSION_CLASSIC_ERA)->firstOrFail();
         $unmappedDungeons = $gameVersion->expansion->dungeons()
             ->whereDoesntHave('mappingVersions', static fn($query) => $query->where('game_version_id', $gameVersion->id))
             ->pluck('id')
@@ -282,7 +282,7 @@ final class GetDungeonsForGameVersionTest extends PublicTestCase
     public function getDungeonsForGameVersion_givenNoCurrentSeason_excludesInactiveDungeons(): void
     {
         // Arrange
-        $gameVersion = GameVersion::firstWhere('key', GameVersion::GAME_VERSION_CLASSIC_ERA);
+        $gameVersion = GameVersion::query()->where('key', GameVersion::GAME_VERSION_CLASSIC_ERA)->firstOrFail();
         /** @var Dungeon $deactivatedDungeon */
         $deactivatedDungeon = Dungeon::query()->active()->forGameVersion($gameVersion)->orderBy('id')->firstOrFail();
 
@@ -304,7 +304,7 @@ final class GetDungeonsForGameVersionTest extends PublicTestCase
     public function getDungeonsForGameVersion_givenNoCurrentSeason_ordersBySelectorGroupThenByName(): void
     {
         // Arrange
-        $gameVersion = GameVersion::firstWhere('key', GameVersion::GAME_VERSION_CLASSIC_ERA);
+        $gameVersion = GameVersion::query()->where('key', GameVersion::GAME_VERSION_CLASSIC_ERA)->firstOrFail();
 
         // Act
         $dungeons = $this->buildService($this->createSeasonlessSeasonService())->getDungeonsForGameVersion($gameVersion);
@@ -326,8 +326,8 @@ final class GetDungeonsForGameVersionTest extends PublicTestCase
     public function getDungeonsForGameVersion_givenNoCurrentSeasonAndAMappedContinent_listsTheContinentFirst(): void
     {
         // Arrange
-        $gameVersion = GameVersion::firstWhere('key', GameVersion::GAME_VERSION_FOREVER);
-        $kalimdor    = Dungeon::firstWhere('key', DungeonKey::KALIMDOR->value);
+        $gameVersion = GameVersion::query()->where('key', GameVersion::GAME_VERSION_FOREVER)->firstOrFail();
+        $kalimdor    = Dungeon::query()->where('key', DungeonKey::KALIMDOR->value)->firstOrFail();
 
         $this->assertTrue(
             $kalimdor->active && $kalimdor->getCurrentMappingVersionForGameVersion($gameVersion) !== null,
@@ -338,7 +338,7 @@ final class GetDungeonsForGameVersionTest extends PublicTestCase
         $dungeons = $this->buildService($this->createSeasonlessSeasonService())->getDungeonsForGameVersion($gameVersion);
 
         // Assert
-        $this->assertSame(DungeonSelectorGroup::WORLD, $dungeons->first()->getSelectorGroup());
+        $this->assertSame(DungeonSelectorGroup::WORLD, $dungeons->firstOrFail()->getSelectorGroup());
         $this->assertContains($kalimdor->id, $dungeons->pluck('id')->all());
     }
 
@@ -346,8 +346,8 @@ final class GetDungeonsForGameVersionTest extends PublicTestCase
     public function getDungeonsForGameVersion_givenForeverAndTbcClassic_listsTheTbcRaidsUnderTbcClassicOnly(): void
     {
         // Arrange
-        $foreverGameVersion = GameVersion::firstWhere('key', GameVersion::GAME_VERSION_FOREVER);
-        $tbcGameVersion     = GameVersion::firstWhere('key', GameVersion::GAME_VERSION_TBC);
+        $foreverGameVersion = GameVersion::query()->where('key', GameVersion::GAME_VERSION_FOREVER)->firstOrFail();
+        $tbcGameVersion     = GameVersion::query()->where('key', GameVersion::GAME_VERSION_TBC)->firstOrFail();
         $tbcRaidIds         = Dungeon::query()
             ->active()
             ->where('raid', true)
@@ -376,7 +376,7 @@ final class GetDungeonsForGameVersionTest extends PublicTestCase
         try {
             // Arrange
             $dungeon     = $this->createClassicDungeon();
-            $gameVersion = GameVersion::firstWhere('key', GameVersion::GAME_VERSION_CLASSIC_ERA);
+            $gameVersion = GameVersion::query()->where('key', GameVersion::GAME_VERSION_CLASSIC_ERA)->firstOrFail();
             $this->createMappingVersion($dungeon, $gameVersion);
 
             // Act
@@ -401,8 +401,8 @@ final class GetDungeonsForGameVersionTest extends PublicTestCase
         try {
             // Arrange
             $dungeon            = $this->createClassicDungeon();
-            $classicGameVersion = GameVersion::firstWhere('key', GameVersion::GAME_VERSION_CLASSIC_ERA);
-            $foreverGameVersion = GameVersion::firstWhere('key', GameVersion::GAME_VERSION_FOREVER);
+            $classicGameVersion = GameVersion::query()->where('key', GameVersion::GAME_VERSION_CLASSIC_ERA)->firstOrFail();
+            $foreverGameVersion = GameVersion::query()->where('key', GameVersion::GAME_VERSION_FOREVER)->firstOrFail();
             $this->assertSame($classicGameVersion->expansion_id, $foreverGameVersion->expansion_id);
             $this->createMappingVersion($dungeon, $foreverGameVersion);
 
@@ -432,11 +432,11 @@ final class GetDungeonsForGameVersionTest extends PublicTestCase
         // 2026-08-17) so this test's assumption that S1 is current holds regardless of real wall-clock time
         $this->travelTo(Carbon::create(2026, 5, 28));
 
-        $gameVersion   = GameVersion::firstWhere('key', GameVersion::GAME_VERSION_RETAIL);
+        $gameVersion   = GameVersion::query()->where('key', GameVersion::GAME_VERSION_RETAIL)->firstOrFail();
         $currentSeason = Season::findOrFail(Season::SEASON_MIDNIGHT_S1);
-        $expansion     = Expansion::firstWhere('key', Expansion::EXPANSION_MIDNIGHT);
+        $expansion     = Expansion::query()->where('key', Expansion::EXPANSION_MIDNIGHT)->firstOrFail();
         // A dungeon that is not part of the current season, so the assert below can tell the two apart
-        $futureSeasonDungeon = Dungeon::firstWhere('key', DungeonKey::ARA_KARA_CITY_OF_ECHOES->value);
+        $futureSeasonDungeon = Dungeon::query()->where('key', DungeonKey::ARA_KARA_CITY_OF_ECHOES->value)->firstOrFail();
 
         // Created inside the try so a failure halfway through still cleans up
         $futureSeason = null;

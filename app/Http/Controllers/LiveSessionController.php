@@ -48,6 +48,10 @@ class LiveSessionController extends Controller
         // If the team is set for this route, invite all team members that are currently viewing this route to join
         /** @var User|null $user */
         $user = Auth::user();
+        if ($user === null) {
+            abort(403);
+        }
+
         if ($dungeonroute->team instanceof Team && $dungeonroute->team->isUserMember($user)) {
             try {
                 // Propagate changes to the channel that the user came from
@@ -116,7 +120,7 @@ class LiveSessionController extends Controller
             $dungeonroute,
             $title,
             $liveSession,
-            (string)$defaultFloor->index,
+            (string)$defaultFloor?->index,
         );
     }
 
@@ -150,12 +154,12 @@ class LiveSessionController extends Controller
         }
 
         // It's broken - get rid of it
-        if ($liveSession->dungeonRoute === null) {
+        if ($liveSession->dungeonRoute === null) { // @phpstan-ignore identical.alwaysFalse (no foreign keys: the route row can be missing)
             $liveSession->delete();
             abort(404);
         }
 
-        $resolvedFloor = $floorResolutionService->resolveRequestedFloor($dungeonroute->dungeon, $dungeonroute->mappingVersion, $floorIndex);
+        $resolvedFloor = $floorResolutionService->resolveRequestedFloor($dungeonroute->dungeon, $dungeonroute->getMappingVersionOrFail(), $floorIndex);
 
         // Note: this does NOT redirect to a canonical URL when the resolved floor merely doesn't
         // match the requested index (unlike DungeonExploreController/DungeonHeatmapController/

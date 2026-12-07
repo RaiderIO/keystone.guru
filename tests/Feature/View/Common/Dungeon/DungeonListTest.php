@@ -33,7 +33,7 @@ final class DungeonListTest extends PublicTestCase
     private function baseParams(): array
     {
         return [
-            'gameVersion'     => GameVersion::firstWhere('key', GameVersion::GAME_VERSION_RETAIL),
+            'gameVersion'     => GameVersion::query()->where('key', GameVersion::GAME_VERSION_RETAIL)->firstOrFail(),
             'dungeons'        => collect(),
             'useAbbreviation' => true,
             'selectable'      => true,

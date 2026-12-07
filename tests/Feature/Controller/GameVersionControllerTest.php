@@ -77,17 +77,17 @@ final class GameVersionControllerTest extends PublicTestCase
         $_COOKIE['game_version'] = GameVersion::GAME_VERSION_RETAIL;
 
         return $this->withHeader('referer', $referer)->get(route('gameversion.update', [
-            'gameVersion' => GameVersion::firstWhere('key', GameVersion::GAME_VERSION_CLASSIC_ERA),
+            'gameVersion' => GameVersion::query()->where('key', GameVersion::GAME_VERSION_CLASSIC_ERA)->firstOrFail(),
         ]));
     }
 
     private function getRetailGameVersion(): GameVersion
     {
-        return GameVersion::firstWhere('key', GameVersion::GAME_VERSION_RETAIL);
+        return GameVersion::query()->where('key', GameVersion::GAME_VERSION_RETAIL)->firstOrFail();
     }
 
     private function getRetailDungeon(): Dungeon
     {
-        return app(DungeonServiceInterface::class)->getDungeonsForGameVersion($this->getRetailGameVersion())->first();
+        return app(DungeonServiceInterface::class)->getDungeonsForGameVersion($this->getRetailGameVersion())->firstOrFail();
     }
 }

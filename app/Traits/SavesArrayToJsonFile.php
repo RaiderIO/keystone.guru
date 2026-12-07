@@ -28,7 +28,9 @@ trait SavesArrayToJsonFile
                 throw new Exception(sprintf('Unable to create file %s', $filePath));
             }
         } finally {
-            fclose($file);
+            if (is_resource($file)) {
+                fclose($file);
+            }
         }
     }
 }

@@ -285,8 +285,8 @@ final class AjaxDungeonRouteScheduledPublishControllerTest extends DungeonRouteT
                 1,
                 DungeonRouteScheduledPublish::where('dungeon_route_id', $this->dungeonRoute->id)->count(),
             );
-            $this->assertSame(PublishedState::WORLD, $existing->fresh()->published_state);
-            $this->assertTrue($existing->fresh()->publish_at->greaterThan(Carbon::now()->addDay()->addHour()));
+            $this->assertSame(PublishedState::WORLD, self::freshModel($existing)->published_state);
+            $this->assertTrue(self::freshModel($existing)->publish_at->greaterThan(Carbon::now()->addDay()->addHour()));
         } finally {
             DungeonRouteScheduledPublish::where('dungeon_route_id', $this->dungeonRoute->id)->delete();
         }

@@ -35,15 +35,14 @@ class NpcRepositorySwoole extends NpcRepository implements NpcRepositorySwooleIn
     #[Override]
     public function getInUseNpcs(MappingVersion $mappingVersion): Collection
     {
-        if (!$this->inUseNpcsByMappingVersionId->has($mappingVersion->id)) {
+        $inUseNpcs = $this->inUseNpcsByMappingVersionId->get($mappingVersion->id);
+        if ($inUseNpcs === null) {
             $inUseNpcs = parent::getInUseNpcs($mappingVersion);
 
             $this->inUseNpcsByMappingVersionId->put($mappingVersion->id, $inUseNpcs);
         }
 
-        return $this->cloneCollection(
-            $this->inUseNpcsByMappingVersionId->get($mappingVersion->id),
-        );
+        return $this->cloneCollection($inUseNpcs);
     }
 
     /**
@@ -52,16 +51,15 @@ class NpcRepositorySwoole extends NpcRepository implements NpcRepositorySwooleIn
      * @return Collection<int, int>
      */
     #[Override]
-    public function getInUseNpcIds(?MappingVersion $mappingVersion = null, ?Collection $inUseNpcs = null): Collection
+    public function getInUseNpcIds(MappingVersion $mappingVersion, ?Collection $inUseNpcs = null): Collection
     {
-        if (!$this->inUseNpcIdsByMappingVersionId->has($mappingVersion->id)) {
+        $inUseNpcIds = $this->inUseNpcIdsByMappingVersionId->get($mappingVersion->id);
+        if ($inUseNpcIds === null) {
             $inUseNpcIds = parent::getInUseNpcIds($mappingVersion, $inUseNpcs);
 
             $this->inUseNpcIdsByMappingVersionId->put($mappingVersion->id, $inUseNpcIds);
         }
 
-        return $this->copyCollection(
-            $this->inUseNpcIdsByMappingVersionId->get($mappingVersion->id),
-        );
+        return $this->copyCollection($inUseNpcIds);
     }
 }

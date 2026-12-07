@@ -17,6 +17,6 @@ class AiLocaleMessageSelector extends BaseMessageSelector
     #[Override]
     public function getPluralIndex($locale, $number): int
     {
-        return parent::getPluralIndex(preg_replace('/_ai$/', '', (string)$locale), $number);
+        return parent::getPluralIndex(preg_replace('/_ai$/', '', (string)$locale) ?? (string)$locale, $number);
     }
 }

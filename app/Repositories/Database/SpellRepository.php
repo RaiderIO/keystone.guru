@@ -97,7 +97,7 @@ class SpellRepository extends DatabaseRepository implements SpellRepositoryInter
             ->where('is_pvp_talent', false)
             // What the spell links' hover tooltips read in a non-English locale
             ->with('descriptionTranslation')
-            ->when($mappingVersion !== null, static fn($q) => $q->where('game_version_id', $mappingVersion->game_version_id))
+            ->when($mappingVersion !== null, static fn($q) => $q->where('game_version_id', $mappingVersion?->game_version_id))
             ->with('characteristic')
             ->get();
     }
@@ -109,7 +109,7 @@ class SpellRepository extends DatabaseRepository implements SpellRepositoryInter
             // What the spell links' hover tooltips read in a non-English locale
             ->with('descriptionTranslation')
             ->whereRaw('counters_mask & ? != 0', [$counterBit])
-            ->when($mappingVersion !== null, static fn($q) => $q->where('game_version_id', $mappingVersion->game_version_id))
+            ->when($mappingVersion !== null, static fn($q) => $q->where('game_version_id', $mappingVersion?->game_version_id))
             ->whereIn('id', static function ($query) use ($dungeon): void {
                 $query->select('spell_id')->from('spell_dungeons')->where('dungeon_id', $dungeon->id);
             })
@@ -122,7 +122,7 @@ class SpellRepository extends DatabaseRepository implements SpellRepositoryInter
             ->visible()
             ->with('descriptionTranslation')
             ->whereRaw('miss_types_mask & ? != 0', [SpellMissType::Reflect->value])
-            ->when($mappingVersion !== null, static fn($q) => $q->where('game_version_id', $mappingVersion->game_version_id))
+            ->when($mappingVersion !== null, static fn($q) => $q->where('game_version_id', $mappingVersion?->game_version_id))
             ->whereIn('id', static function ($query) use ($dungeon): void {
                 $query->select('spell_id')->from('spell_dungeons')->where('dungeon_id', $dungeon->id);
             })
@@ -137,7 +137,7 @@ class SpellRepository extends DatabaseRepository implements SpellRepositoryInter
         return Spell::with('gameVersion')
             ->when(
                 $dungeon !== null,
-                fn(Builder $builder) => $builder->whereRelation('spellDungeons', 'dungeon_id', $dungeon->id),
+                fn(Builder $builder) => $builder->whereRelation('spellDungeons', 'dungeon_id', $dungeon?->id),
             )
             ->get()
             ->keyBy('id');

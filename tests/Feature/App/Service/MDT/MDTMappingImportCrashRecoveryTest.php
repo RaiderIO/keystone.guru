@@ -48,10 +48,10 @@ final class MDTMappingImportCrashRecoveryTest extends PublicTestCase
         // Arrange
         /** @var Dungeon $dungeon */
         $dungeon     = Dungeon::query()->where('key', 'throne_of_the_tides')->firstOrFail();
-        $gameVersion = GameVersion::query()->findOrFail($dungeon->getCurrentMappingVersion(null, null)->game_version_id);
+        $gameVersion = GameVersion::query()->findOrFail($dungeon->getCurrentMappingVersionOrFail()->game_version_id);
 
         $mappingVersionIdsBefore       = MappingVersion::query()->where('dungeon_id', $dungeon->id)->pluck('id')->sort()->values()->all();
-        $currentMappingVersionIdBefore = $dungeon->getCurrentMappingVersion($gameVersion, null)->id;
+        $currentMappingVersionIdBefore = $dungeon->getCurrentMappingVersionOrFail($gameVersion)->id;
 
         $mappingImportService = $this->app->make(MDTMappingImportServiceInterface::class);
 
@@ -84,7 +84,7 @@ final class MDTMappingImportCrashRecoveryTest extends PublicTestCase
 
             $this->assertSame(
                 $currentMappingVersionIdBefore,
-                $freshDungeon->getCurrentMappingVersion($gameVersion, null)->id,
+                $freshDungeon->getCurrentMappingVersionOrFail($gameVersion)->id,
                 'A crashed import must not change the dungeon\'s current mapping version.',
             );
 
@@ -133,7 +133,7 @@ final class MDTMappingImportCrashRecoveryTest extends PublicTestCase
         // Arrange
         /** @var Dungeon $dungeon */
         $dungeon     = Dungeon::query()->where('key', 'throne_of_the_tides')->firstOrFail();
-        $gameVersion = GameVersion::query()->findOrFail($dungeon->getCurrentMappingVersion(null, null)->game_version_id);
+        $gameVersion = GameVersion::query()->findOrFail($dungeon->getCurrentMappingVersionOrFail()->game_version_id);
 
         $mappingService = $this->app->make(MappingServiceInterface::class);
 
@@ -162,7 +162,7 @@ final class MDTMappingImportCrashRecoveryTest extends PublicTestCase
             // Assert
             $this->assertSame(
                 $expectedHash,
-                $newMappingVersion->fresh()->mdt_mapping_hash,
+                self::freshModel($newMappingVersion)->mdt_mapping_hash,
                 'A successful import must stamp the new mapping version with the freshly computed MDT hash.',
             );
         } finally {
@@ -181,7 +181,7 @@ final class MDTMappingImportCrashRecoveryTest extends PublicTestCase
         // Arrange
         /** @var Dungeon $dungeon */
         $dungeon     = Dungeon::query()->where('key', 'throne_of_the_tides')->firstOrFail();
-        $gameVersion = GameVersion::query()->findOrFail($dungeon->getCurrentMappingVersion(null, null)->game_version_id);
+        $gameVersion = GameVersion::query()->findOrFail($dungeon->getCurrentMappingVersionOrFail()->game_version_id);
 
         $mappingService = $this->app->make(MappingServiceInterface::class);
 
@@ -245,7 +245,7 @@ final class MDTMappingImportCrashRecoveryTest extends PublicTestCase
         // Arrange
         /** @var Dungeon $dungeon */
         $dungeon     = Dungeon::query()->where('key', 'throne_of_the_tides')->firstOrFail();
-        $gameVersion = GameVersion::query()->findOrFail($dungeon->getCurrentMappingVersion(null, null)->game_version_id);
+        $gameVersion = GameVersion::query()->findOrFail($dungeon->getCurrentMappingVersionOrFail()->game_version_id);
 
         $mappingVersionIdsBefore       = MappingVersion::query()->where('dungeon_id', $dungeon->id)->pluck('id')->sort()->values()->all();
         $currentMappingVersionIdBefore = $this->highestVersionMappingVersionId($dungeon, $gameVersion);

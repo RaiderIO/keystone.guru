@@ -54,13 +54,13 @@ class ArrowExporter implements MDTObjectExporterInterface
             $previousMdtCoordinates = null;
 
             foreach ($verticesLatLngs as $vertexLatLng) {
-                if ($dungeonRoute->mappingVersion->facade_enabled) {
+                if ($dungeonRoute->getMappingVersionOrFail()->facade_enabled) {
                     $vertexLatLng = $this->coordinatesService->convertMapLocationToFacadeMapLocation(
-                        $dungeonRoute->mappingVersion,
+                        $dungeonRoute->getMappingVersionOrFail(),
                         $vertexLatLng,
                     );
 
-                    $mdtLine['d'][3] = $vertexLatLng->getFloor()->mdt_sub_level ?? $vertexLatLng->getFloor()->index;
+                    $mdtLine['d'][3] = $vertexLatLng->getFloor()->mdt_sub_level ?? $vertexLatLng->getFloor()?->index;
                 }
 
                 $mdtCoordinates = Conversion::convertLatLngToMDTCoordinateString($vertexLatLng);

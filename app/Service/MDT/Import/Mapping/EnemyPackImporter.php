@@ -101,6 +101,10 @@ class EnemyPackImporter
                     $this->log->importEnemyPacksCoupleEnemyToPackStart($enemyPack->id);
 
                     foreach ($mdtEnemiesWithGroupsByEnemyPack as $enemyWithGroup) {
+                        if ($enemyWithGroup->npc_id === null || $enemyWithGroup->mdt_id === null) {
+                            continue;
+                        }
+
                         // In the list of enemies that we saved to the database, find the enemy that still had the group intact.
                         // Write the saved enemy's enemy pack back to the database
                         $savedEnemy = $this->findSavedEnemyFromCloneEnemy($savedEnemies, $enemyWithGroup->npc_id, $enemyWithGroup->mdt_id);

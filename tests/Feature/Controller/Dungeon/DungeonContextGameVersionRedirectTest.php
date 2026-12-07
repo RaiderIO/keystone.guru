@@ -123,7 +123,7 @@ final class DungeonContextGameVersionRedirectTest extends PublicTestCase
 
     private function getGameVersion(string $key): GameVersion
     {
-        return GameVersion::firstWhere('key', $key);
+        return GameVersion::query()->where('key', $key)->firstOrFail();
     }
 
     private function getFirstDungeon(GameVersion $gameVersion): Dungeon

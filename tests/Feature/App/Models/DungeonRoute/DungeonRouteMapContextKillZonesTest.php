@@ -24,9 +24,10 @@ final class DungeonRouteMapContextKillZonesTest extends PublicTestCase
 
         try {
             // Arrange
-            $route                                 = DungeonRoute::factory()->create();
+            $route = DungeonRoute::factory()->create();
+            $this->assertNotNull($route->mappingVersion);
             $route->mappingVersion->facade_enabled = true;
-            $floor                                 = $route->dungeon->floors->first();
+            $floor                                 = $route->dungeon->floors->firstOrFail();
             KillZone::create([
                 'dungeon_route_id' => $route->id,
                 'floor_id'         => $floor->id,
@@ -45,10 +46,10 @@ final class DungeonRouteMapContextKillZonesTest extends PublicTestCase
             $killZones = $route->mapContextKillZones($coordinatesService, true);
 
             // Assert
-            $this->assertEquals(-50.0, $killZones->first()->lat);
-            $this->assertEquals(50.0, $killZones->first()->lng);
-            $this->assertEquals(-100.0, $route->killZones->first()->lat);
-            $this->assertEquals(100.0, $route->killZones->first()->lng);
+            $this->assertEquals(-50.0, $killZones->firstOrFail()->lat);
+            $this->assertEquals(50.0, $killZones->firstOrFail()->lng);
+            $this->assertEquals(-100.0, $route->killZones->firstOrFail()->lat);
+            $this->assertEquals(100.0, $route->killZones->firstOrFail()->lng);
         } finally {
             $route?->delete();
         }
@@ -61,9 +62,10 @@ final class DungeonRouteMapContextKillZonesTest extends PublicTestCase
 
         try {
             // Arrange
-            $route                                 = DungeonRoute::factory()->create();
+            $route = DungeonRoute::factory()->create();
+            $this->assertNotNull($route->mappingVersion);
             $route->mappingVersion->facade_enabled = false;
-            $floor                                 = $route->dungeon->floors->first();
+            $floor                                 = $route->dungeon->floors->firstOrFail();
             KillZone::create([
                 'dungeon_route_id' => $route->id,
                 'floor_id'         => $floor->id,
@@ -83,9 +85,9 @@ final class DungeonRouteMapContextKillZonesTest extends PublicTestCase
 
             // Assert
             $this->assertCount(1, $killZones);
-            $this->assertEquals(-100.0, $killZones->first()->lat);
-            $this->assertEquals(100.0, $killZones->first()->lng);
-            $this->assertSame($floor->id, $killZones->first()->floor_id);
+            $this->assertEquals(-100.0, $killZones->firstOrFail()->lat);
+            $this->assertEquals(100.0, $killZones->firstOrFail()->lng);
+            $this->assertSame($floor->id, $killZones->firstOrFail()->floor_id);
         } finally {
             $route?->delete();
         }
@@ -99,6 +101,7 @@ final class DungeonRouteMapContextKillZonesTest extends PublicTestCase
         try {
             // Arrange
             $route = DungeonRoute::factory()->create();
+            $this->assertNotNull($route->mappingVersion);
             foreach ([1, 2] as $index) {
                 KillZone::create([
                     'dungeon_route_id' => $route->id,

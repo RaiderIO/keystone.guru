@@ -51,9 +51,9 @@ final class APILiveSessionCombatLogControllerTest extends PublicTestCase
 
             $batches = $this->getBatches($liveSession);
             $this->assertCount(1, $batches);
-            $this->assertNull($batches->first()->sequence);
+            $this->assertNull($batches->firstOrFail()->sequence);
 
-            $lines = $this->decodeLines($batches->first());
+            $lines = $this->decodeLines($batches->firstOrFail());
             $this->assertCount(2, $lines);
             $this->assertSame('6/11/2026 22:23:00.0652  SPELL_CAST_START,Creature-0-3770-658-65522-229227-00002B191E,"Xal\'atath",0xa48,0x80000000,0000000000000000,nil,0x80000000,0x80000000,461870,"Xal\'atath\'s Bargain",0x20', $lines[0]);
             $this->assertSame('6/11/2026 22:23:06.5252  SPELL_CAST_START,Creature-0-3770-658-65522-252567-00052B191E,"Gloombound Shadebringer",0xa48,0x80000000,0000000000000000,nil,0x80000000,0x80000000,1258431,"Shadow Bolt",0x20', $lines[1]);
@@ -62,7 +62,7 @@ final class APILiveSessionCombatLogControllerTest extends PublicTestCase
         } finally {
             LiveSessionCombatLogBatch::query()->where('live_session_id', $liveSession->id)->delete();
             $liveSession->delete();
-            $liveSession->dungeonRoute?->delete();
+            $liveSession->dungeonRoute->delete();
         }
     }
 
@@ -88,7 +88,7 @@ final class APILiveSessionCombatLogControllerTest extends PublicTestCase
             $response->assertStatus(StatusCode::FORBIDDEN);
         } finally {
             $liveSession->delete();
-            $liveSession->dungeonRoute?->delete();
+            $liveSession->dungeonRoute->delete();
         }
     }
 
@@ -128,7 +128,7 @@ final class APILiveSessionCombatLogControllerTest extends PublicTestCase
             $response->assertStatus(StatusCode::FORBIDDEN);
         } finally {
             $liveSession->delete();
-            $liveSession->dungeonRoute?->delete();
+            $liveSession->dungeonRoute->delete();
         }
     }
 
@@ -155,7 +155,7 @@ final class APILiveSessionCombatLogControllerTest extends PublicTestCase
             $response->assertJsonStructure(['data' => ['lines']]);
         } finally {
             $liveSession->delete();
-            $liveSession->dungeonRoute?->delete();
+            $liveSession->dungeonRoute->delete();
         }
     }
 
@@ -182,7 +182,7 @@ final class APILiveSessionCombatLogControllerTest extends PublicTestCase
             $response->assertJsonStructure(['data' => ['lines']]);
         } finally {
             $liveSession->delete();
-            $liveSession->dungeonRoute?->delete();
+            $liveSession->dungeonRoute->delete();
         }
     }
 
@@ -220,14 +220,14 @@ final class APILiveSessionCombatLogControllerTest extends PublicTestCase
 
             $batches = $this->getBatches($liveSession);
             $this->assertCount(2, $batches);
-            $this->assertSame(1, $batches[0]->sequence);
-            $this->assertSame($firstBatch, $this->decodeLines($batches[0]));
-            $this->assertSame(2, $batches[1]->sequence);
-            $this->assertSame($secondBatch, $this->decodeLines($batches[1]));
+            $this->assertSame(1, self::itemAt($batches, 0)->sequence);
+            $this->assertSame($firstBatch, $this->decodeLines(self::itemAt($batches, 0)));
+            $this->assertSame(2, self::itemAt($batches, 1)->sequence);
+            $this->assertSame($secondBatch, $this->decodeLines(self::itemAt($batches, 1)));
         } finally {
             LiveSessionCombatLogBatch::query()->where('live_session_id', $liveSession->id)->delete();
             $liveSession->delete();
-            $liveSession->dungeonRoute?->delete();
+            $liveSession->dungeonRoute->delete();
         }
     }
 
@@ -264,7 +264,7 @@ final class APILiveSessionCombatLogControllerTest extends PublicTestCase
         } finally {
             LiveSessionCombatLogBatch::query()->where('live_session_id', $liveSession->id)->delete();
             $liveSession->delete();
-            $liveSession->dungeonRoute?->delete();
+            $liveSession->dungeonRoute->delete();
         }
     }
 
@@ -303,11 +303,11 @@ final class APILiveSessionCombatLogControllerTest extends PublicTestCase
 
             $batches = $this->getBatches($liveSession);
             $this->assertCount(1, $batches);
-            $this->assertSame(['6/1 12:00:00.000  SPELL_CAST_START,Player-1-000'], $this->decodeLines($batches->first()));
+            $this->assertSame(['6/1 12:00:00.000  SPELL_CAST_START,Player-1-000'], $this->decodeLines($batches->firstOrFail()));
         } finally {
             LiveSessionCombatLogBatch::query()->where('live_session_id', $liveSession->id)->delete();
             $liveSession->delete();
-            $liveSession->dungeonRoute?->delete();
+            $liveSession->dungeonRoute->delete();
         }
     }
 
@@ -344,12 +344,12 @@ final class APILiveSessionCombatLogControllerTest extends PublicTestCase
 
             $batches = $this->getBatches($liveSession);
             $this->assertCount(1, $batches);
-            $this->assertSame($consumedBatch->id, $batches->first()->id);
-            $this->assertNull($batches->first()->lines);
+            $this->assertSame($consumedBatch->id, $batches->firstOrFail()->id);
+            $this->assertNull($batches->firstOrFail()->lines);
         } finally {
             LiveSessionCombatLogBatch::query()->where('live_session_id', $liveSession->id)->delete();
             $liveSession->delete();
-            $liveSession->dungeonRoute?->delete();
+            $liveSession->dungeonRoute->delete();
         }
     }
 
@@ -390,7 +390,7 @@ final class APILiveSessionCombatLogControllerTest extends PublicTestCase
         } finally {
             LiveSessionCombatLogBatch::query()->where('live_session_id', $liveSession->id)->delete();
             $liveSession->delete();
-            $liveSession->dungeonRoute?->delete();
+            $liveSession->dungeonRoute->delete();
         }
     }
 
@@ -424,7 +424,7 @@ final class APILiveSessionCombatLogControllerTest extends PublicTestCase
         } finally {
             LiveSessionCombatLogBatch::query()->where('live_session_id', $liveSession->id)->delete();
             $liveSession->delete();
-            $liveSession->dungeonRoute?->delete();
+            $liveSession->dungeonRoute->delete();
         }
     }
 
@@ -454,7 +454,7 @@ final class APILiveSessionCombatLogControllerTest extends PublicTestCase
         } finally {
             LiveSessionCombatLogBatch::query()->where('live_session_id', $liveSession->id)->delete();
             $liveSession->delete();
-            $liveSession->dungeonRoute?->delete();
+            $liveSession->dungeonRoute->delete();
             $owner->delete();
         }
     }
@@ -488,7 +488,7 @@ final class APILiveSessionCombatLogControllerTest extends PublicTestCase
         } finally {
             LiveSessionCombatLogBatch::query()->where('live_session_id', $liveSession->id)->delete();
             $liveSession->delete();
-            $liveSession->dungeonRoute?->delete();
+            $liveSession->dungeonRoute->delete();
             $viewer->delete();
             $owner->delete();
         }
@@ -523,7 +523,7 @@ final class APILiveSessionCombatLogControllerTest extends PublicTestCase
         } finally {
             LiveSessionCombatLogBatch::query()->where('live_session_id', $liveSession->id)->delete();
             $liveSession->delete();
-            $liveSession->dungeonRoute?->delete();
+            $liveSession->dungeonRoute->delete();
         }
     }
 
@@ -553,7 +553,7 @@ final class APILiveSessionCombatLogControllerTest extends PublicTestCase
         } finally {
             LiveSessionCombatLogBatch::query()->where('live_session_id', $liveSession->id)->delete();
             $liveSession->delete();
-            $liveSession->dungeonRoute?->delete();
+            $liveSession->dungeonRoute->delete();
         }
     }
 
@@ -585,7 +585,7 @@ final class APILiveSessionCombatLogControllerTest extends PublicTestCase
         } finally {
             LiveSessionCombatLogBatch::query()->where('live_session_id', $liveSession->id)->delete();
             $liveSession->delete();
-            $liveSession->dungeonRoute?->delete();
+            $liveSession->dungeonRoute->delete();
         }
     }
 
@@ -605,6 +605,7 @@ final class APILiveSessionCombatLogControllerTest extends PublicTestCase
      */
     private function decodeLines(LiveSessionCombatLogBatch $batch): array
     {
+        $this->assertNotNull($batch->lines);
         $decoded = gzdecode($batch->lines);
         $this->assertNotFalse($decoded);
 

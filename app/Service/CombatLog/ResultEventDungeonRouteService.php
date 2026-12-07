@@ -31,6 +31,7 @@ use Exception;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use InvalidArgumentException;
+use RuntimeException;
 
 class ResultEventDungeonRouteService implements ResultEventDungeonRouteServiceInterface
 {
@@ -122,7 +123,7 @@ class ResultEventDungeonRouteService implements ResultEventDungeonRouteServiceIn
 
             if (config('app.debug')) {
                 $this->generateMapIconsFromEvents(
-                    $dungeonRoute->mappingVersion,
+                    $dungeonRoute->getMappingVersionOrFail(),
                     $resultEvents,
                     $dungeonRoute,
                 );
@@ -151,6 +152,10 @@ class ResultEventDungeonRouteService implements ResultEventDungeonRouteServiceIn
             } elseif ($resultEvent instanceof ChallengeModeEndResultEvent) {
                 $challengeModeEnd = $resultEvent;
             }
+        }
+
+        if ($challengeModeStart === null || $challengeModeEnd === null) {
+            throw new RuntimeException('Result events are missing the challenge mode start or end event');
         }
 
         ChallengeModeRun::create([

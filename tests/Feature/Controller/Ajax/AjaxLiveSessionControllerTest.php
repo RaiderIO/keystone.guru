@@ -50,7 +50,7 @@ final class AjaxLiveSessionControllerTest extends AjaxPublicTestCase
 
             // Assert - the session must still be running
             $response->assertStatus(StatusCode::FORBIDDEN);
-            $this->assertNull($liveSession->fresh()->expires_at);
+            $this->assertNull(self::freshModel($liveSession)->expires_at);
         } finally {
             $this->deleteLiveSession($liveSession);
             $nonOwner->delete();
@@ -74,7 +74,7 @@ final class AjaxLiveSessionControllerTest extends AjaxPublicTestCase
             // Assert
             $response->assertOk();
             $response->assertJsonStructure(['expires_in']);
-            $this->assertNotNull($liveSession->fresh()->expires_at);
+            $this->assertNotNull(self::freshModel($liveSession)->expires_at);
         } finally {
             $this->deleteLiveSession($liveSession);
             $owner->delete();
@@ -100,7 +100,7 @@ final class AjaxLiveSessionControllerTest extends AjaxPublicTestCase
             // Assert
             $response->assertOk();
             $response->assertJsonPath('expires_in', 600);
-            $this->assertEquals($expiresAt->toDateTimeString(), Carbon::parse($liveSession->fresh()->expires_at)->toDateTimeString());
+            $this->assertEquals($expiresAt->toDateTimeString(), Carbon::parse(self::freshModel($liveSession)->expires_at)->toDateTimeString());
         } finally {
             $this->deleteLiveSession($liveSession);
             $owner->delete();
@@ -125,7 +125,7 @@ final class AjaxLiveSessionControllerTest extends AjaxPublicTestCase
 
             // Assert - the session must still be running
             $response->assertStatus(StatusCode::FORBIDDEN);
-            $this->assertNull($liveSession->fresh()->expires_at);
+            $this->assertNull(self::freshModel($liveSession)->expires_at);
         } finally {
             $this->deleteLiveSession($liveSession);
             $sessionCreator->delete();
@@ -151,7 +151,7 @@ final class AjaxLiveSessionControllerTest extends AjaxPublicTestCase
             // Assert
             $response->assertOk();
             $response->assertJsonStructure(['expires_in']);
-            $this->assertNotNull($liveSession->fresh()->expires_at);
+            $this->assertNotNull(self::freshModel($liveSession)->expires_at);
         } finally {
             $this->deleteLiveSession($liveSession);
             $sessionCreator->delete();
@@ -179,7 +179,7 @@ final class AjaxLiveSessionControllerTest extends AjaxPublicTestCase
             // Assert
             $response->assertOk();
             $response->assertJsonStructure(['expires_in']);
-            $this->assertNotNull($liveSession->fresh()->expires_at);
+            $this->assertNotNull(self::freshModel($liveSession)->expires_at);
         } finally {
             $this->deleteLiveSession($liveSession);
             $sessionCreator->delete();
@@ -200,10 +200,10 @@ final class AjaxLiveSessionControllerTest extends AjaxPublicTestCase
         $liveSession = $this->createLiveSessionOnARouteWithEnemies($owner, PublishedState::WORLD);
 
         try {
-            $enemies = $this->uniquelyMatchedEnemies($liveSession->dungeonRoute, 2);
+            $enemies = $this->uniquelyMatchedEnemies($this->dungeonRouteOf($liveSession), 2);
             $this->assertCount(2, $enemies, 'The route needs two enemies with a unique npc_id/mdt_id pair');
-            $this->storeEnemyState($liveSession, LiveSessionEnemyStateType::Killed, $enemies[0]);
-            $this->storeEnemyState($liveSession, LiveSessionEnemyStateType::InCombat, $enemies[1]);
+            $this->storeEnemyState($liveSession, LiveSessionEnemyStateType::Killed, self::itemAt($enemies, 0));
+            $this->storeEnemyState($liveSession, LiveSessionEnemyStateType::InCombat, self::itemAt($enemies, 1));
 
             $mapContextState = app(MapContextServiceInterface::class)
                 ->createMapContextLiveSession($liveSession, User::MAP_FACADE_STYLE_SPLIT_FLOORS, false)
@@ -215,8 +215,8 @@ final class AjaxLiveSessionControllerTest extends AjaxPublicTestCase
 
             // Assert
             $response->assertOk();
-            $this->assertSame([$enemies[0]->id], $response->json('killed'));
-            $this->assertSame([$enemies[1]->id], $response->json('in_combat'));
+            $this->assertSame([self::itemAt($enemies, 0)->id], $response->json('killed'));
+            $this->assertSame([self::itemAt($enemies, 1)->id], $response->json('in_combat'));
             $this->assertSame($mapContextState, $response->json());
             $this->assertSame(app(LiveSessionStateServiceInterface::class)->getState($liveSession), $response->json());
         } finally {
@@ -286,7 +286,7 @@ final class AjaxLiveSessionControllerTest extends AjaxPublicTestCase
             // Act
             $response = $this->get(sprintf(
                 '/ajax/%s/live/%s/state',
-                $otherSession->dungeonRoute->public_key,
+                $this->dungeonRouteOf($otherSession)->public_key,
                 $liveSession->public_key,
             ));
 
@@ -350,7 +350,7 @@ final class AjaxLiveSessionControllerTest extends AjaxPublicTestCase
     private function createUserWithUserRole(): User
     {
         $user = User::factory()->create();
-        $user->addRole(Role::firstWhere('name', Role::ROLE_USER));
+        $user->addRole(Role::query()->where('name', Role::ROLE_USER)->firstOrFail());
 
         return $user;
     }
@@ -391,6 +391,11 @@ final class AjaxLiveSessionControllerTest extends AjaxPublicTestCase
         ]);
     }
 
+    private function dungeonRouteOf(LiveSession $liveSession): DungeonRoute
+    {
+        return $liveSession->dungeonRoute;
+    }
+
     /**
      * @return Collection<int, Enemy>
      */
@@ -421,7 +426,7 @@ final class AjaxLiveSessionControllerTest extends AjaxPublicTestCase
     {
         return sprintf(
             '/ajax/%s/live/%s/state',
-            $liveSession->dungeonRoute->public_key,
+            $this->dungeonRouteOf($liveSession)->public_key,
             $liveSession->public_key,
         );
     }
@@ -430,7 +435,7 @@ final class AjaxLiveSessionControllerTest extends AjaxPublicTestCase
     {
         return sprintf(
             '/ajax/%s/live/%s',
-            $liveSession->dungeonRoute->public_key,
+            $this->dungeonRouteOf($liveSession)->public_key,
             $liveSession->public_key,
         );
     }
@@ -442,6 +447,6 @@ final class AjaxLiveSessionControllerTest extends AjaxPublicTestCase
         // Mass delete on purpose: LiveSession's "deleting" hook cascades into overpulled_enemies,
         // a table no migration creates, so $liveSession->delete() throws on a migrated database.
         LiveSession::query()->whereKey($liveSession->id)->delete();
-        $route?->delete();
+        $route->delete();
     }
 }

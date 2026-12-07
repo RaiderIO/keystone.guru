@@ -41,8 +41,8 @@ final class PageHeadingStructureTest extends PublicTestCase
         // Assert
         $headings = $document->querySelectorAll('h1');
         $this->assertCount(1, $headings);
-        $this->assertSame(__($expectedHeading), trim($headings->item(0)->textContent));
-        $this->assertSame('visually-hidden', $headings->item(0)->getAttribute('class'));
+        $this->assertSame(__($expectedHeading), trim((string)$headings->item(0)?->textContent));
+        $this->assertSame('visually-hidden', $headings->item(0)?->getAttribute('class'));
     }
 
     /**
@@ -69,7 +69,7 @@ final class PageHeadingStructureTest extends PublicTestCase
             ->get()
             ->first(static fn(Dungeon $dungeon) => $dungeon->getCurrentMappingVersion(null, null) !== null);
         $url = route('dungeonroutes.discoverdungeon', [
-            'gameVersion' => GameVersion::findOrFail($dungeon->getCurrentMappingVersion(null, null)->game_version_id),
+            'gameVersion' => GameVersion::findOrFail(self::currentMappingVersion($dungeon)->game_version_id),
             'dungeon'     => $dungeon,
         ]);
 
@@ -79,8 +79,8 @@ final class PageHeadingStructureTest extends PublicTestCase
         // Assert
         $headings = $document->querySelectorAll('h1');
         $this->assertCount(1, $headings);
-        $this->assertSame(sprintf('%s routes', __($dungeon->name)), trim($headings->item(0)->textContent));
-        $this->assertSame('visually-hidden', $headings->item(0)->getAttribute('class'));
+        $this->assertSame(sprintf('%s routes', __($dungeon->name)), trim((string)$headings->item(0)?->textContent));
+        $this->assertSame('visually-hidden', $headings->item(0)?->getAttribute('class'));
     }
 
     #[Test]
@@ -102,7 +102,7 @@ final class PageHeadingStructureTest extends PublicTestCase
         // Assert
         $headings = $document->querySelectorAll('h1');
         $this->assertCount(1, $headings);
-        $this->assertSame($name, trim($headings->item(0)->textContent));
+        $this->assertSame($name, trim((string)$headings->item(0)?->textContent));
         $this->assertNoSkippedHeadingLevel($document);
     }
 
@@ -129,7 +129,7 @@ final class PageHeadingStructureTest extends PublicTestCase
         // Assert
         $headings = $document->querySelectorAll('h1');
         $this->assertCount(1, $headings);
-        $this->assertSame('login_heading', $headings->item(0)->getAttribute('id'));
+        $this->assertSame('login_heading', $headings->item(0)?->getAttribute('id'));
         $this->assertNoSkippedHeadingLevel($document);
     }
 
@@ -190,7 +190,7 @@ final class PageHeadingStructureTest extends PublicTestCase
             // Assert
             $headings = $document->querySelectorAll('h1');
             $this->assertCount(1, $headings);
-            $this->assertSame(sprintf(__($expectedHeading), $user->name), trim($headings->item(0)->textContent));
+            $this->assertSame(sprintf(__($expectedHeading), $user->name), trim((string)$headings->item(0)?->textContent));
         } finally {
             $user->delete();
         }
@@ -231,7 +231,7 @@ final class PageHeadingStructureTest extends PublicTestCase
             // Assert
             $headings = $document->querySelectorAll('h1');
             $this->assertCount(1, $headings);
-            $this->assertSame(sprintf(__('view_team.edit.title'), $team->name), trim($headings->item(0)->textContent));
+            $this->assertSame(sprintf(__('view_team.edit.title'), $team->name), trim((string)$headings->item(0)?->textContent));
         } finally {
             TeamUser::query()->where('team_id', $team->id)->delete();
             $team->delete();
@@ -254,10 +254,11 @@ final class PageHeadingStructureTest extends PublicTestCase
             $headings = $document->querySelectorAll('h1');
             $this->assertCount(1, $headings);
             $heading = $headings->item(0);
+            $this->assertNotNull($heading);
             $this->assertSame(0, $heading->childElementCount);
-            $this->assertSame(__(sprintf('view_admin.%s.list.header', $model)), trim($heading->textContent));
+            $this->assertSame(__(sprintf('view_admin.%s.list.header', $model)), trim((string)$heading->textContent));
 
-            $action = $heading->parentElement->querySelector(sprintf('a[href="%s"]', route(sprintf('admin.%s.new', $model))));
+            $action = $heading->parentElement?->querySelector(sprintf('a[href="%s"]', route(sprintf('admin.%s.new', $model))));
             $this->assertNotNull($action, 'The create action belongs in the page header next to the h1');
         } finally {
             $admin->delete();
@@ -291,7 +292,7 @@ final class PageHeadingStructureTest extends PublicTestCase
             $this->assertNotNull($trail);
             $adminCrumb = null;
             foreach ($trail->querySelectorAll('.breadcrumb-item') as $item) {
-                if (trim($item->textContent) === __('breadcrumbs.home.admin.tools.admin_tools')) {
+                if (trim((string)$item->textContent) === __('breadcrumbs.home.admin.tools.admin_tools')) {
                     $adminCrumb = $item;
                 }
             }
@@ -339,7 +340,7 @@ final class PageHeadingStructureTest extends PublicTestCase
         // Assert
         $items = $document->querySelectorAll('.breadcrumb-item');
         $this->assertCount(2, $items);
-        $this->assertSame('ZzSection', trim($items->item(1)->textContent));
+        $this->assertSame('ZzSection', trim((string)$items->item(1)?->textContent));
         $this->assertCount(0, $document->querySelectorAll('[aria-current]'));
         $this->assertCount(0, $document->querySelectorAll('.breadcrumb-item.active'));
     }
@@ -387,7 +388,7 @@ final class PageHeadingStructureTest extends PublicTestCase
             $this->assertLessThanOrEqual(
                 $previous + 1,
                 $level,
-                sprintf('"%s" (h%d) follows an h%d', trim($heading->textContent), $level, $previous),
+                sprintf('"%s" (h%d) follows an h%d', trim((string)$heading->textContent), $level, $previous),
             );
             $previous = $level;
         }

@@ -40,14 +40,14 @@ final class DungeonRouteGetHeroThumbnailUrlTest extends PublicTestCase
         Storage::fake(config('filesystems.default'));
 
         $dungeonRoute = DungeonRoute::factory()->create();
-        $floorId      = $dungeonRoute->dungeon->floors->first()->id;
+        $floorId      = $dungeonRoute->dungeon->floors->firstOrFail()->id;
 
         $this->createThumbnailFile($dungeonRoute, $floorId, DungeonRouteThumbnailVariant::Standard, '/thumbnails/standard.jpg');
         $heroFile = $this->createThumbnailFile($dungeonRoute, $floorId, DungeonRouteThumbnailVariant::Hero, '/thumbnails/hero.jpg');
 
         try {
             // Act
-            $result = $dungeonRoute->fresh()->getHeroThumbnailUrl();
+            $result = self::freshModel($dungeonRoute)->getHeroThumbnailUrl();
 
             // Assert
             $this->assertSame($heroFile->getURL(), $result);
@@ -64,13 +64,13 @@ final class DungeonRouteGetHeroThumbnailUrlTest extends PublicTestCase
         Storage::fake(config('filesystems.default'));
 
         $dungeonRoute = DungeonRoute::factory()->create();
-        $floorId      = $dungeonRoute->dungeon->floors->first()->id;
+        $floorId      = $dungeonRoute->dungeon->floors->firstOrFail()->id;
 
         $standardFile = $this->createThumbnailFile($dungeonRoute, $floorId, DungeonRouteThumbnailVariant::Standard, '/thumbnails/standard.jpg');
 
         try {
             // Act
-            $result = $dungeonRoute->fresh()->getHeroThumbnailUrl();
+            $result = self::freshModel($dungeonRoute)->getHeroThumbnailUrl();
 
             // Assert
             $this->assertSame($standardFile->getURL(), $result);
@@ -88,7 +88,7 @@ final class DungeonRouteGetHeroThumbnailUrlTest extends PublicTestCase
 
         try {
             // Act
-            $result = $dungeonRoute->fresh()->getHeroThumbnailUrl();
+            $result = self::freshModel($dungeonRoute)->getHeroThumbnailUrl();
 
             // Assert
             $this->assertNull($result);

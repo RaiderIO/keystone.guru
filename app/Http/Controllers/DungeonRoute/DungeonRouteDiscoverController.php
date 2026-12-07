@@ -47,10 +47,7 @@ class DungeonRouteDiscoverController extends Controller
         if ($gameVersion->has_seasons) {
             return redirect()->route('dungeonroutes.season', [
                 'gameVersion' => $gameVersion,
-                'season'      => $seasonService->getCurrentSeason(
-                    $gameVersion->expansion,
-                    GameServerRegion::getUserOrDefaultRegion(Auth::user()),
-                )->index,
+                'season'      => $seasonService->getCurrentSeason($gameVersion->expansion, GameServerRegion::getUserOrDefaultRegion(Auth::user()))?->index,
             ]);
         } else {
             return redirect()->route('dungeonroutes.gameVersion', [
@@ -76,7 +73,7 @@ class DungeonRouteDiscoverController extends Controller
             return redirect()->route('dungeonroutes');
         }
 
-        $season = Season::where('expansion_id', $gameVersion->expansion_id)->where('index', $seasonIndex)->first();
+        $season = Season::where('expansion_id', $gameVersion->expansion_id)->where('index', $seasonIndex)->firstOrFail();
 
         Gate::authorize('view', $gameVersion);
         Gate::authorize('view', [Season::class, $season]);
@@ -121,7 +118,7 @@ class DungeonRouteDiscoverController extends Controller
             return redirect()->route('dungeonroutes');
         }
 
-        $season = Season::where('expansion_id', $gameVersion->expansion_id)->where('index', $seasonIndex)->first();
+        $season = Season::where('expansion_id', $gameVersion->expansion_id)->where('index', $seasonIndex)->firstOrFail();
 
         Gate::authorize('view', $gameVersion);
         Gate::authorize('view', [Season::class, $season]);
@@ -162,7 +159,7 @@ class DungeonRouteDiscoverController extends Controller
             return redirect()->route('dungeonroutes');
         }
 
-        $season = Season::where('expansion_id', $gameVersion->expansion_id)->where('index', $seasonIndex)->first();
+        $season = Season::where('expansion_id', $gameVersion->expansion_id)->where('index', $seasonIndex)->firstOrFail();
 
         Gate::authorize('view', $gameVersion);
         Gate::authorize('view', [Season::class, $season]);
@@ -260,7 +257,7 @@ class DungeonRouteDiscoverController extends Controller
         $currentSeason       = $seasonService->getCurrentSeason(null, $userOrDefaultRegion);
 
         // The popular ordering is season-scoped when the dungeon belongs to the current season.
-        if ($currentSeason->hasDungeon($dungeon)) {
+        if ($currentSeason?->hasDungeon($dungeon)) {
             $discoverService = $discoverService->withSeason($currentSeason);
         }
 

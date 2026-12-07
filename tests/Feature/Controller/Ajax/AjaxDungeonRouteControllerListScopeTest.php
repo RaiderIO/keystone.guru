@@ -49,6 +49,7 @@ final class AjaxDungeonRouteControllerListScopeTest extends AjaxPublicTestCase
             $this->actingAs($user);
 
             // Act
+            self::assertNotNull($route->mappingVersion);
             $response = $this->get($this->mineQuery(['game_version_id' => $route->mappingVersion->game_version_id]));
 
             // Assert
@@ -72,7 +73,7 @@ final class AjaxDungeonRouteControllerListScopeTest extends AjaxPublicTestCase
             $route = $this->createOwnRoute($user);
             /** @var GameVersion $otherGameVersion */
             $otherGameVersion = GameVersion::query()
-                ->where('id', '!=', $route->mappingVersion->game_version_id)
+                ->where('id', '!=', $route->getMappingVersionOrFail()->game_version_id)
                 ->firstOrFail();
             $this->actingAs($user);
 
@@ -286,7 +287,7 @@ final class AjaxDungeonRouteControllerListScopeTest extends AjaxPublicTestCase
 
             // Act
             $response = $this->get($this->mineQuery([
-                'game_version_id' => $route->mappingVersion->game_version_id,
+                'game_version_id' => $route->getMappingVersionOrFail()->game_version_id,
                 'season_id'       => $season->id,
                 'dungeon_ids'     => [$route->dungeon_id],
             ]));
@@ -332,7 +333,7 @@ final class AjaxDungeonRouteControllerListScopeTest extends AjaxPublicTestCase
             $response = $this->get(sprintf(
                 '/ajax/routes?%s',
                 http_build_query(array_merge($this->dataTablesParameters($route->title), [
-                    'game_version_id' => $route->mappingVersion->game_version_id,
+                    'game_version_id' => $route->getMappingVersionOrFail()->game_version_id,
                     'dungeon_ids'     => [$route->dungeon_id],
                 ])),
             ));

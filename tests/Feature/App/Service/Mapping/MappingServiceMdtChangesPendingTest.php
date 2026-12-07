@@ -41,7 +41,7 @@ final class MappingServiceMdtChangesPendingTest extends PublicTestCase
             ]);
 
             // Assert
-            $this->assertTrue($newMappingVersion->fresh()->mdt_changes_pending);
+            $this->assertTrue(self::freshModel($newMappingVersion)->mdt_changes_pending);
         } finally {
             $newMappingVersion?->delete();
         }
@@ -151,7 +151,7 @@ final class MappingServiceMdtChangesPendingTest extends PublicTestCase
 
             // Act - MDT accepted the change and shipped it, so the next import is MDT-derived again
             $newMappingVersion = $mappingService->createNewMappingVersionFromMDTMapping(
-                $dungeon->fresh(),
+                self::freshModel($dungeon),
                 $gameVersion,
                 $pendingMappingVersion,
             );

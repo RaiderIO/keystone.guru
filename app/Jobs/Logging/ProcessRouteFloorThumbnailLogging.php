@@ -9,7 +9,7 @@ class ProcessRouteFloorThumbnailLogging extends StructuredLogging implements Pro
     public function handleStart(
         string $publicKey,
         int    $dungeonRouteId,
-        int    $mappingVersionId,
+        ?int   $mappingVersionId,
         int    $floorIndex,
         int    $attempts,
     ): void {

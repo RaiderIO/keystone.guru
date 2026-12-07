@@ -65,7 +65,7 @@ class SpellCompendiumController extends Controller
             abort(404);
         }
 
-        if (($request->route()->originalParameters()['spell'] ?? '') !== $spell->getRouteKey()) {
+        if (($request->route()?->originalParameters()['spell'] ?? '') !== $spell->getRouteKey()) {
             return redirect(route('spell.compendium.show', $spell), 301);
         }
 

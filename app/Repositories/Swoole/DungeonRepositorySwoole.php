@@ -7,6 +7,7 @@ use App\Models\GameVersion\GameVersion;
 use App\Models\Mapping\MappingVersion;
 use App\Repositories\Database\DungeonRepository;
 use App\Repositories\Swoole\Interfaces\DungeonRepositorySwooleInterface;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Collection;
 use Override;
 
@@ -42,8 +43,8 @@ class DungeonRepositorySwoole extends DungeonRepository implements DungeonReposi
             }
         }
 
-        /** @var Dungeon $dungeon */
-        $dungeon = clone $this->dungeonsByChallengeModeId->get($challengeModeId);
+        $dungeon = clone ($this->dungeonsByChallengeModeId->get($challengeModeId)
+            ?? throw (new ModelNotFoundException())->setModel(Dungeon::class, [$challengeModeId]));
 
         return $dungeon;
     }

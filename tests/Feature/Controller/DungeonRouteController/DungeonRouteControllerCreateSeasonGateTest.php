@@ -82,7 +82,8 @@ final class DungeonRouteControllerCreateSeasonGateTest extends DungeonRouteContr
     private function createUpcomingSeason(bool $active): Season
     {
         $expansion = Expansion::firstWhere('key', Expansion::EXPANSION_MIDNIGHT);
-        $dungeon   = $this->getActiveDungeon();
+        self::assertNotNull($expansion);
+        $dungeon = $this->getActiveDungeon();
 
         $season = Season::create([
             'expansion_id'      => $expansion->id,

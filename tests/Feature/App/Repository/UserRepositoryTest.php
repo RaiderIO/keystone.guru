@@ -354,7 +354,7 @@ final class UserRepositoryTest extends PublicTestCase
             // Assert
             $ids = $featured->pluck('id');
             $this->assertLessThan($ids->search($unpopularCreator->id), $ids->search($popularCreator->id));
-            $this->assertEquals($this->minPublishedRoutes() + 1, $featured->firstWhere('id', $unpopularCreator->id)->dungeon_route_count);
+            $this->assertEquals($this->minPublishedRoutes() + 1, $featured->where('id', $unpopularCreator->id)->firstOrFail()->dungeon_route_count);
         } finally {
             $this->deleteAll($popularRoutes);
             $this->deleteAll($unpopularRoutes);

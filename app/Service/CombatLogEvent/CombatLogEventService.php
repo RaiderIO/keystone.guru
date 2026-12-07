@@ -182,6 +182,10 @@ class CombatLogEventService implements CombatLogEventServiceInterface
             // Repeat this query for each floor
             foreach ($filters->getDungeon()->floors()->where('facade', false)->get() as $floor) {
                 /** @var Floor $floor */
+                if ($floor->ui_map_id === null) {
+                    continue;
+                }
+
                 $filterQuery = $filters->toOpensearchQuery([
                     MatchOne::make('ui_map_id', $floor->ui_map_id),
                 ]);
@@ -411,11 +415,10 @@ class CombatLogEventService implements CombatLogEventServiceInterface
                 ->size(0)
                 ->get();
 
-            $result = new CarbonPeriod(
-                Carbon::createFromTimestamp((int)$runCountSearchResult['aggregations']['min_date']['value_as_string'])->toDate(),
-                Carbon::createFromTimestamp((int)$runCountSearchResult['aggregations']['max_date']['value_as_string'])->toDate(),
-            );
-            $this->log->getAvailableDateRangeResult($result->start->getTimestamp(), $result->end->getTimestamp());
+            $start  = Carbon::createFromTimestamp((int)$runCountSearchResult['aggregations']['min_date']['value_as_string']);
+            $end    = Carbon::createFromTimestamp((int)$runCountSearchResult['aggregations']['max_date']['value_as_string']);
+            $result = new CarbonPeriod($start->toDate(), $end->toDate());
+            $this->log->getAvailableDateRangeResult($start->getTimestamp(), $end->getTimestamp());
         } catch (Exception $e) {
             $this->log->getAvailableDateRangeException($e);
         }
@@ -453,7 +456,7 @@ class CombatLogEventService implements CombatLogEventServiceInterface
             $dungeon ??= $season->dungeons->random();
             /** @var Dungeon $dungeon */
             // Cannot load directly on the relation - need to fix
-            $currentMappingVersion = $dungeon->getCurrentMappingVersionOrDefault(null)
+            $currentMappingVersion = $dungeon->getCurrentMappingVersionOrFail()
                 ->load('enemies');
 
             $runId         = random_int(1000, 100000000);
@@ -521,7 +524,7 @@ class CombatLogEventService implements CombatLogEventServiceInterface
                     'par_time_ms'        => $runDurationMs,
                     'timer_fraction'     => $timerFraction,
                     'num_deaths'         => 0,
-                    'ui_map_id'          => $enemyIngameXY->getFloor()->ui_map_id,
+                    'ui_map_id'          => $enemyIngameXY->getFloor()?->ui_map_id,
                     'pos_x'              => $enemyIngameXY->getX(2),
                     'pos_y'              => $enemyIngameXY->getY(2),
                     'pos_grid_x'         => $enemyGridIngameXY->getX(2),

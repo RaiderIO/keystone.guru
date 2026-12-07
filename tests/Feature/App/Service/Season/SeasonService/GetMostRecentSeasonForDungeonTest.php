@@ -69,6 +69,7 @@ final class GetMostRecentSeasonForDungeonTest extends PublicTestCase
 
         // Act
         $result = $service->getMostRecentSeasonForDungeon($dungeon);
+        $this->assertNotNull($result);
 
         // Assert
         $this->assertEquals($expectedSeason->id, $result->id);

@@ -144,10 +144,10 @@ class GameServerRegion extends Model
     /**
      * Get the epoch date for a region based on the given date.
      *
-     * @param  Carbon      $dateTime
-     * @return Carbon|null
+     * @param  Carbon $dateTime
+     * @return Carbon
      */
-    public function getRegionEpochByDate(Carbon $dateTime): ?Carbon
+    public function getRegionEpochByDate(Carbon $dateTime): Carbon
     {
         if ($this->key === self::EUROPE && $dateTime >= Carbon::parse(self::EU_EPOCH_CHANGE_STARTED_AT_DATE)) {
             return Carbon::parse(self::EU_EPOCH_CHANGE_DATE);

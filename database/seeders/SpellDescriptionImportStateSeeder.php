@@ -25,7 +25,7 @@ class SpellDescriptionImportStateSeeder extends Seeder implements TableSeederInt
     {
         $path = database_path(self::RELATIVE_DATA_PATH);
         if (!File::exists($path)) {
-            $this->command->warn('Spell description import state file not found - nothing to seed.');
+            $this->command?->warn('Spell description import state file not found - nothing to seed.');
 
             return;
         }
@@ -44,7 +44,7 @@ class SpellDescriptionImportStateSeeder extends Seeder implements TableSeederInt
         }
 
         if ($rows === []) {
-            $this->command->warn('Spell description import state file is empty - nothing to seed.');
+            $this->command?->warn('Spell description import state file is empty - nothing to seed.');
 
             return;
         }

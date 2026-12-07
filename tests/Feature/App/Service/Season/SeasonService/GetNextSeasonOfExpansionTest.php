@@ -37,7 +37,7 @@ final class GetNextSeasonOfExpansionTest extends PublicTestCase
         $twwExpansion = Expansion::where('key', Expansion::EXPANSION_TWW)->firstOrFail();
         $usRegion     = GameServerRegion::where('key', GameServerRegion::AMERICAS)->firstOrFail();
         $this->travelTo(
-            Carbon::create(2025)
+            Carbon::createStrict(2025)
                 ->addDays($usRegion->reset_day_offset)->addHours($usRegion->reset_hours_offset)->subMinute(),
         );
 

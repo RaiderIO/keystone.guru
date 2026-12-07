@@ -18,7 +18,7 @@ use Illuminate\Support\Carbon;
  *      forces query for every card on the page instead of one per card - see leaderboard.blade.php.
  */
 
-$isAdmin           = Auth::check() && Auth::user()->hasRole(Role::ROLE_ADMIN);
+$isAdmin           = Auth::user()?->hasRole(Role::ROLE_ADMIN) ?? false;
 $pullForcesResolver ??= null;
 $rank ??= null;
 ?>
@@ -31,9 +31,9 @@ $cacheFn = static function () use (
     $pullForcesResolver,
 ) {
     $enemyForcesPercentage = $dungeonroute->getEnemyForcesPercentage();
-    $enemyForcesWarning    = $dungeonroute->enemy_forces < $dungeonroute->mappingVersion->enemy_forces_required || $enemyForcesPercentage >= 105;
+    $enemyForcesWarning    = $dungeonroute->enemy_forces < $dungeonroute->getMappingVersionOrFail()->enemy_forces_required || $enemyForcesPercentage >= 105;
     $backgroundUrl         = $dungeonroute->has_thumbnail
-        ? $dungeonroute->thumbnails->first()->getURL()
+        ? $dungeonroute->thumbnails->first()?->getURL()
         : $dungeonroute->dungeon->getImageTransparentUrl();
     $ratingCount = $dungeonroute->rating_count;
     // The favorites count is only present when the route was loaded with withCount('favorites'); never trigger a query

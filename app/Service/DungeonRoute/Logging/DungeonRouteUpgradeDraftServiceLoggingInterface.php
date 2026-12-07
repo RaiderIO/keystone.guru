@@ -22,7 +22,7 @@ interface DungeonRouteUpgradeDraftServiceLoggingInterface
 
     public function createDraftFromMdtStringEnd(int $draftDungeonRouteId): void;
 
-    public function applyStart(int $draftDungeonRouteId, int $originalDungeonRouteId): void;
+    public function applyStart(int $draftDungeonRouteId, ?int $originalDungeonRouteId): void;
 
     public function applyPublishInvariantBypassed(int $draftDungeonRouteId, int $originalDungeonRouteId): void;
 

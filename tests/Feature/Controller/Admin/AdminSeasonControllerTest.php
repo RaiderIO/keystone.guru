@@ -56,7 +56,7 @@ final class AdminSeasonControllerTest extends PublicTestCase
     {
         // Arrange
         $user = User::factory()->create();
-        $user->addRole(Role::firstWhere('name', Role::ROLE_USER));
+        $user->addRole(Role::query()->where('name', Role::ROLE_USER)->firstOrFail());
         $this->be($user);
 
         try {
@@ -162,7 +162,7 @@ final class AdminSeasonControllerTest extends PublicTestCase
 
             // Assert
             $response->assertOk();
-            $this->assertSame($affix->affix_id, $season->fresh()->seasonal_affix_id);
+            $this->assertSame($affix->affix_id, self::freshModel($season)->seasonal_affix_id);
             $response->assertSee(sprintf('value="%d" selected="selected"', $affix->affix_id), false);
         } finally {
             $season->delete();
@@ -420,7 +420,7 @@ final class AdminSeasonControllerTest extends PublicTestCase
 
             // Assert
             $response->assertOk();
-            $this->assertFalse($season->fresh()->active);
+            $this->assertFalse(self::freshModel($season)->active);
         } finally {
             $season->delete();
         }
@@ -459,7 +459,7 @@ final class AdminSeasonControllerTest extends PublicTestCase
 
             // Assert
             $response->assertOk();
-            $this->assertTrue($season->fresh()->active);
+            $this->assertTrue(self::freshModel($season)->active);
         } finally {
             $season->delete();
         }
@@ -482,7 +482,7 @@ final class AdminSeasonControllerTest extends PublicTestCase
             'key_level_min'           => 2,
             'key_level_max'           => 30,
         ]);
-        $season->syncDungeons([$dungeons->first()->id]);
+        $season->syncDungeons([$dungeons->firstOrFail()->id]);
 
         try {
             $newDungeonIds = $dungeons->skip(1)->pluck('id')->toArray();

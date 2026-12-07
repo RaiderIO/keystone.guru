@@ -33,6 +33,7 @@ use Illuminate\Database\Query\JoinClause;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\App;
 use Override;
+use UnexpectedValueException;
 
 /**
  * @property int      $id                  The ID of this Dungeon.
@@ -276,6 +277,22 @@ class Dungeon extends Model implements CombatLogCriterionModelInterface, Mapping
             ?? $this->mappingVersions()->orderByDesc('id')->first();
     }
 
+    /**
+     * @param  GameVersion|null $gameVersion The game version to look for first; null to go straight to the fallback.
+     * @param  User|null        $user        The user whose game version is the fallback; null for the system default.
+     * @return MappingVersion
+     */
+    public function getCurrentMappingVersionOrFail(?GameVersion $gameVersion = null, ?User $user = null): MappingVersion
+    {
+        $mappingVersion = $user === null ?
+            $this->getCurrentMappingVersionOrDefault($gameVersion) :
+            $this->getCurrentMappingVersion($gameVersion, $user);
+
+        return $mappingVersion ?? throw new UnexpectedValueException(
+            sprintf('Dungeon %d has no mapping version', $this->id),
+        );
+    }
+
     public function hasMappingVersionForGameVersion(GameVersion $gameVersion): bool
     {
         return $this->mappingVersions()->where('game_version_id', $gameVersion->id)->exists();
@@ -498,8 +515,8 @@ class Dungeon extends Model implements CombatLogCriterionModelInterface, Mapping
             ->first();
 
         return [
-            (int)$result->min_health > 0 ? (int)$result->min_health : 10000,
-            (int)$result->max_health > 0 ? (int)$result->max_health : 10000,
+            (int)$result?->min_health > 0 ? (int)$result?->min_health : 10000,
+            (int)$result?->max_health > 0 ? (int)$result?->max_health : 10000,
         ];
     }
 

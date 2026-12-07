@@ -22,9 +22,9 @@ final class APIWalkGraphControllerTest extends PublicTestCase
 {
     use CreatesWalkGraphEdgeKeys;
 
-    private ?WalkGraph $walkGraph = null;
+    private WalkGraph $walkGraph;
 
-    private ?Floor $floor = null;
+    private Floor $floor;
 
     private ?User $user = null;
 
@@ -32,8 +32,12 @@ final class APIWalkGraphControllerTest extends PublicTestCase
     protected function tearDown(): void
     {
         try {
-            $this->walkGraph?->delete();
-            $this->floor?->delete();
+            if (isset($this->walkGraph)) {
+                $this->walkGraph->delete();
+            }
+            if (isset($this->floor)) {
+                $this->floor->delete();
+            }
             $this->user?->delete();
         } finally {
             parent::tearDown();

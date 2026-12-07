@@ -48,7 +48,9 @@ final class ResolvesMapContextScopeTest extends PublicTestCase
         // season already receives traffic before it goes fully active, so it must be
         // included alongside the current one).
         $currentSeason = Season::find(Season::SEASON_TWW_S1);
-        $nextSeason    = Season::find(Season::SEASON_TWW_S2);
+        self::assertNotNull($currentSeason);
+        $nextSeason = Season::find(Season::SEASON_TWW_S2);
+        self::assertNotNull($nextSeason);
 
         $seasonServiceMock = Mockery::mock(SeasonServiceInterface::class);
         $seasonServiceMock->shouldReceive('getCurrentSeason')->andReturn($currentSeason);
@@ -77,8 +79,10 @@ final class ResolvesMapContextScopeTest extends PublicTestCase
     {
         // Arrange - every active game version's expansion gets a season from the stub; only the ones on a
         // game version with seasons may count. TWW S1/S2 have disjoint dungeon rosters.
-        $seasonalSeason    = Season::find(Season::SEASON_TWW_S1);
+        $seasonalSeason = Season::find(Season::SEASON_TWW_S1);
+        self::assertNotNull($seasonalSeason);
         $nonSeasonalSeason = Season::find(Season::SEASON_TWW_S2);
+        self::assertNotNull($nonSeasonalSeason);
 
         $activeGameVersions        = GameVersion::active()->get();
         $seasonalExpansionIds      = $activeGameVersions->where('has_seasons', true)->pluck('expansion_id');

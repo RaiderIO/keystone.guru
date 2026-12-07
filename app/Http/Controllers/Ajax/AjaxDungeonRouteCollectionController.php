@@ -88,6 +88,8 @@ class AjaxDungeonRouteCollectionController extends Controller
         });
 
         [$available, $blocked] = $rows->partition(static fn(array $row): bool => $row['contains_dungeon_route'] || $row['blocked_reason'] === null);
+        /** @var Collection<int, array<string, mixed>> $available partition() always returns two collections */
+        /** @var Collection<int, array<string, mixed>> $blocked partition() always returns two collections */
 
         return response()->json([
             'collections'      => $available->concat($blocked)->values(),
@@ -149,7 +151,7 @@ class AjaxDungeonRouteCollectionController extends Controller
                 // The list the route joins shows its enemy forces against the requirement, so the row
                 // it gets reads the same as the ones already rendered by the server
                 'enemy_forces'          => $dungeonRoute->enemy_forces,
-                'enemy_forces_required' => $dungeonRoute->mappingVersion->enemy_forces_required,
+                'enemy_forces_required' => $dungeonRoute->getMappingVersionOrFail()->enemy_forces_required,
             ])->values(),
         ]);
     }

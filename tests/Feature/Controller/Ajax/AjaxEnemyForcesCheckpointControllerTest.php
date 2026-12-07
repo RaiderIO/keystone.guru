@@ -186,7 +186,7 @@ final class AjaxEnemyForcesCheckpointControllerTest extends AjaxPublicTestCase
 
             $this->assertDatabaseMissing('enemy_forces_checkpoints', ['id' => $enemyForcesCheckpoint->id]);
             $this->assertNull(
-                $enemy->fresh()->enemy_forces_checkpoint_id,
+                self::freshModel($enemy)->enemy_forces_checkpoint_id,
                 'Deleting a checkpoint must release its member enemies - there are no FK constraints to do it.',
             );
         } finally {
@@ -265,7 +265,7 @@ final class AjaxEnemyForcesCheckpointControllerTest extends AjaxPublicTestCase
 
             // Assert
             $response->assertSuccessful();
-            $this->assertSame($enemyForcesCheckpoint->id, $enemy->fresh()->enemy_forces_checkpoint_id);
+            $this->assertSame($enemyForcesCheckpoint->id, self::freshModel($enemy)->enemy_forces_checkpoint_id);
         } finally {
             Enemy::where('id', $enemy->id)->update(['enemy_forces_checkpoint_id' => null]);
             EnemyForcesCheckpoint::where('id', $enemyForcesCheckpoint->id)->delete();

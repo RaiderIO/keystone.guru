@@ -208,7 +208,11 @@ class NpcCharacteristicDataExtractor implements DataExtractorInterface
             $npcId = $sighting['npc_id'];
             $spell = $sighting['spell'];
 
-            $characteristicId  = $spell->characteristic_id;
+            $characteristicId = $spell->characteristic_id;
+            if ($characteristicId === null) {
+                continue;
+            }
+
             $characteristicKey = array_flip(Characteristic::ALL)[$characteristicId] ?? (string)$characteristicId;
 
             /** @var Npc|null $npc */

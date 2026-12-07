@@ -78,7 +78,7 @@ final class AdminToolsDatabaseOrphanAuditControllerTest extends PublicTestCase
         $user        = User::factory()->create();
 
         try {
-            $user->addRole(Role::firstWhere('name', Role::ROLE_USER));
+            $user->addRole(Role::query()->where('name', Role::ROLE_USER)->firstOrFail());
             $this->be($user);
 
             // Act

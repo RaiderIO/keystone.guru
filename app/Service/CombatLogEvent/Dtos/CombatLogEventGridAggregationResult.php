@@ -23,7 +23,7 @@ class CombatLogEventGridAggregationResult implements Arrayable
 
     private bool $useFacadeNavigation;
 
-    private ?MappingVersion $currentMappingVersion = null;
+    private MappingVersion $currentMappingVersion;
 
     /**
      * @param array<int, array<int|string, int>> $results
@@ -292,7 +292,7 @@ class CombatLogEventGridAggregationResult implements Arrayable
      */
     private function getIngameToLatLngTransform(Floor $floor, bool $useFacade): callable
     {
-        if ($useFacade && $this->currentMappingVersion?->getFloorUnionsForFloor($floor)->count() > 1) {
+        if ($useFacade && $this->currentMappingVersion->getFloorUnionsForFloor($floor)->count() > 1) {
             return function (float $x, float $y) use ($floor): array {
                 $latLng = $this->convertIngameLocationToLatLng(new IngameXY($x, $y, $floor), true);
 
@@ -336,11 +336,6 @@ class CombatLogEventGridAggregationResult implements Arrayable
      */
     private function convertIngameLocationToLatLngArray(IngameXY $ingameXY, bool $useFacade): array
     {
-        $dungeon = $this->combatLogEventFilter->getDungeon();
-
-        // Just a little cache to avoid recalculating the mapping version every time
-        $this->currentMappingVersion ??= $this->combatLogEventFilter->getMappingVersion();
-
         $latLng = $this->coordinatesService->calculateMapLocationForIngameLocation($ingameXY);
 
         $latLngArray = ($useFacade ?

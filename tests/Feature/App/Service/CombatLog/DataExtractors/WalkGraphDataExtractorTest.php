@@ -213,7 +213,7 @@ final class WalkGraphDataExtractorTest extends PublicTestCase
      */
     private function createPositionEvent(string $infoGuid, int $offsetMs, float $x, float $y, int $uiMapId): BaseEvent
     {
-        $timestamp = sprintf('%s-4', Carbon::create(2024, 8, 2, 16, 24, 18)->addMilliseconds($offsetMs)->format('n/j/Y H:i:s.v'));
+        $timestamp = sprintf('%s-4', Carbon::createStrict(2024, 8, 2, 16, 24, 18)->addMilliseconds($offsetMs)->format('n/j/Y H:i:s.v'));
         $unit      = str_starts_with($infoGuid, 'Player-') ?
             sprintf('%s,"Jaxeek-TarrenMill-EU",0x511,0x80000000', $infoGuid) :
             sprintf('%s,"Dread Raven",0xa48,0x80000000', $infoGuid);
@@ -229,7 +229,10 @@ final class WalkGraphDataExtractorTest extends PublicTestCase
             $uiMapId,
         );
 
-        return new CombatLogEntry($rawEvent)->parseEvent([], CombatLogVersion::RETAIL_11_0_5);
+        $baseEvent = new CombatLogEntry($rawEvent)->parseEvent([], CombatLogVersion::RETAIL_11_0_5);
+        self::assertNotNull($baseEvent);
+
+        return $baseEvent;
     }
 
     private function cleanUpTestData(): void

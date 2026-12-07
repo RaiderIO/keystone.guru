@@ -3,10 +3,15 @@
 namespace Tests;
 
 use App\Logging\StructuredLogging;
+use App\Models\Dungeon;
+use App\Models\GameVersion\GameVersion;
+use App\Models\Mapping\MappingVersion;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Contracts\Console\Kernel as ConsoleKernelContract;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Console\Kernel as ConsoleKernel;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\PendingCommand;
 use PHPUnit\Event;
@@ -214,6 +219,46 @@ abstract class TestCase extends BaseTestCase
         }
 
         return false;
+    }
+
+    protected static function currentMappingVersion(Dungeon $dungeon, ?GameVersion $gameVersion = null): MappingVersion
+    {
+        $mappingVersion = $dungeon->getCurrentMappingVersion($gameVersion, null);
+        self::assertNotNull($mappingVersion);
+
+        return $mappingVersion;
+    }
+
+    /**
+     * @template TModel of Model
+     *
+     * @param  TModel|null          $model
+     * @param  array<string>|string $with
+     * @return TModel
+     */
+    protected static function freshModel(?Model $model, array|string $with = []): Model
+    {
+        self::assertNotNull($model);
+        $freshModel = $model->fresh($with);
+        self::assertNotNull($freshModel);
+
+        return $freshModel;
+    }
+
+    /**
+     * @template TKey of array-key
+     * @template TValue
+     *
+     * @param  Collection<TKey, TValue>|array<TKey, TValue> $items
+     * @param  TKey                                         $key
+     * @return TValue
+     */
+    protected static function itemAt(Collection|array $items, int|string $key): mixed
+    {
+        $item = $items instanceof Collection ? $items->get($key) : ($items[$key] ?? null);
+        self::assertNotNull($item, sprintf('No item at key %s', $key));
+
+        return $item;
     }
 
     //    protected function tearDown(): void

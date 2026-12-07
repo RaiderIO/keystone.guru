@@ -50,7 +50,14 @@ class MigrateThumbnailDisk extends Command
                 continue;
             }
 
-            Storage::disk('public')->put($path, Storage::disk('local')->get($path));
+            $contents = Storage::disk('local')->get($path);
+            if ($contents === null) {
+                $this->warn(sprintf('File #%d: %s could not be read from the local disk, skipping.', $file->id, $path));
+
+                continue;
+            }
+
+            Storage::disk('public')->put($path, $contents);
 
             $file->update([
                 'disk' => 'public',

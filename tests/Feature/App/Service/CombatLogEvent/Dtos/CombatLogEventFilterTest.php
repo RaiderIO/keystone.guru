@@ -108,8 +108,8 @@ final class CombatLogEventFilterTest extends PublicTestCase
 
         [$dungeon, , $seasonWeeks] = $this->findDungeonWithSeasonWeeks($seasonService, $region);
 
-        $firstSeasonWeek  = $seasonWeeks->first();
-        $secondSeasonWeek = $seasonWeeks->skip(1)->first();
+        $firstSeasonWeek  = $seasonWeeks->firstOrFail();
+        $secondSeasonWeek = $seasonWeeks->skip(1)->firstOrFail();
 
         $combatLogEventFilter = new CombatLogEventFilter(
             $seasonService,
@@ -142,6 +142,7 @@ final class CombatLogEventFilterTest extends PublicTestCase
 
         [$dungeon, , $seasonWeeks] = $this->findDungeonWithSeasonWeeks($seasonService, $region);
 
+        $this->assertNotNull($seasonWeeks->last());
         $outsidePeriod = $seasonWeeks->last()->period + 1000;
 
         $combatLogEventFilter = new CombatLogEventFilter(
@@ -173,8 +174,8 @@ final class CombatLogEventFilterTest extends PublicTestCase
 
         [$dungeon, , $europeSeasonWeeks] = $this->findDungeonWithSeasonWeeks($seasonService, $europe);
 
-        $firstSeasonWeek  = $europeSeasonWeeks->first();
-        $secondSeasonWeek = $europeSeasonWeeks->skip(1)->first();
+        $firstSeasonWeek  = $europeSeasonWeeks->firstOrFail();
+        $secondSeasonWeek = $europeSeasonWeeks->skip(1)->firstOrFail();
 
         $combatLogEventFilter = new CombatLogEventFilter(
             $seasonService,
@@ -240,7 +241,7 @@ final class CombatLogEventFilterTest extends PublicTestCase
         );
 
         // Assert
-        $this->assertSame($classicMappingVersion->id, $combatLogEventFilter->getMappingVersion()?->id);
+        $this->assertSame($classicMappingVersion->id, $combatLogEventFilter->getMappingVersion()->id);
     }
 
     #[Test]
@@ -291,7 +292,7 @@ final class CombatLogEventFilterTest extends PublicTestCase
             $result = $combatLogEventFilter->getMappingVersion();
 
             // Assert
-            $this->assertSame($defaultMappingVersion->id, $result?->id);
+            $this->assertSame($defaultMappingVersion->id, $result->id);
         } finally {
             $user->delete();
         }

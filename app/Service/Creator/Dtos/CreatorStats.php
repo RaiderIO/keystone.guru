@@ -46,6 +46,9 @@ readonly class CreatorStats
         );
     }
 
+    /**
+     * @phpstan-assert-if-true !null $this->ratingAverage
+     */
     public function hasEnoughRatingsToShow(): bool
     {
         return $this->ratingAverage !== null

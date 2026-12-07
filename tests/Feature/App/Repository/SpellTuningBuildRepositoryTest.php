@@ -102,7 +102,7 @@ final class SpellTuningBuildRepositoryTest extends PublicTestCase
             $created->push($this->createBuild($gameVersionId, self::MID_BUILD, self::NEW_BUILD, 13, '2001-02-03 04:05:06'));
 
             // Act
-            $builds = collect($this->getTestBuilds($gameVersionId))->keyBy('to_build');
+            $builds = collect($this->getTestBuilds($gameVersionId))->keyBy('to_build')->all();
 
             // Assert
             $this->assertInstanceOf(Carbon::class, $builds[self::NEW_BUILD]->to_build_released_at);

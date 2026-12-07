@@ -150,8 +150,8 @@ final class LiveSessionOverpullDetectionServiceTest extends PublicTestCase
         ]);
         KillZoneEnemy::query()->create([
             'kill_zone_id' => $killZone2->id,
-            'npc_id'       => Enemy::find(self::ON_ROUTE_ENEMY_ID)->npc_id,
-            'mdt_id'       => Enemy::find(self::ON_ROUTE_ENEMY_ID)->mdt_id,
+            'npc_id'       => Enemy::findOrFail(self::ON_ROUTE_ENEMY_ID)->npc_id,
+            'mdt_id'       => Enemy::findOrFail(self::ON_ROUTE_ENEMY_ID)->mdt_id,
             'enemy_id'     => self::ON_ROUTE_ENEMY_ID,
         ]);
 
@@ -311,6 +311,8 @@ final class LiveSessionOverpullDetectionServiceTest extends PublicTestCase
         /** @var LiveSession $otherLiveSession */
         $otherLiveSession = LiveSession::factory()->create(['dungeon_route_id' => $dungeonRoute->id]);
         $offRouteEnemy    = Enemy::findOrFail(self::OFF_ROUTE_ENEMY_ID);
+        $this->assertNotNull($offRouteEnemy->npc_id);
+        $this->assertNotNull($offRouteEnemy->mdt_id);
 
         try {
             app(LiveSessionCombatStateServiceInterface::class)->setOverpullDismissed($otherLiveSession, $offRouteEnemy->npc_id, $offRouteEnemy->mdt_id);

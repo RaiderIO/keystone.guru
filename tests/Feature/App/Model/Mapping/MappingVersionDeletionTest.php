@@ -32,6 +32,7 @@ final class MappingVersionDeletionTest extends PublicTestCase
         }
 
         $existingMappingVersion = $dungeon->getCurrentMappingVersion(null, null);
+        $this->assertNotNull($existingMappingVersion);
 
         $newMappingVersion = MappingVersion::create([
             'game_version_id'                 => $existingMappingVersion->game_version_id,
@@ -89,7 +90,8 @@ final class MappingVersionDeletionTest extends PublicTestCase
         }
 
         $existingMappingVersion = $dungeon->getCurrentMappingVersion(null, null);
-        $existingPolylines      = $existingMappingVersion->enemyPacks()->with('polyline')->get()
+        $this->assertNotNull($existingMappingVersion);
+        $existingPolylines = $existingMappingVersion->enemyPacks()->with('polyline')->get()
             ->map(static fn(EnemyPack $enemyPack) => sprintf('%s %s', $enemyPack->polyline?->color, $enemyPack->polyline?->vertices_json))
             ->sort()
             ->values();
@@ -206,7 +208,10 @@ final class MappingVersionDeletionTest extends PublicTestCase
             $this->fail('No dungeon with mountable areas found for testing MappingVersion cloning and deletion.');
         }
 
-        return $dungeon->getCurrentMappingVersion(null, null);
+        $mappingVersionResult = $dungeon->getCurrentMappingVersion(null, null);
+        self::assertNotNull($mappingVersionResult);
+
+        return $mappingVersionResult;
     }
 
     private function createNextMappingVersion(MappingVersion $existingMappingVersion): MappingVersion

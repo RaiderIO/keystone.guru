@@ -6,7 +6,7 @@ use App\Models\DungeonRoute\DungeonRoute;
  * @var DungeonRoute|null $dungeonRoute
  */
 
-$challengeModeRun = $dungeonRoute->getChallengeModeRun();
+$challengeModeRun = $dungeonRoute?->getChallengeModeRun();
 ?>
 <h3 class="card-title">{{ __('view_common.modal.routeadminsettings.title') }}</h3>
 

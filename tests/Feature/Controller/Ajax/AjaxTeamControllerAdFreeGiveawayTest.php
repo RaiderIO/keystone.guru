@@ -82,7 +82,7 @@ final class AjaxTeamControllerAdFreeGiveawayTest extends AjaxPublicTestCase
             'giver_user_id'    => $this->giver->id,
             'receiver_user_id' => $this->receiver->id,
         ]);
-        $this->assertTrue($this->receiver->fresh()->hasAdFreeGiveaway());
+        $this->assertTrue(self::freshModel($this->receiver)->hasAdFreeGiveaway());
     }
 
     #[Test]
@@ -96,7 +96,7 @@ final class AjaxTeamControllerAdFreeGiveawayTest extends AjaxPublicTestCase
 
         // Assert
         $response->assertUnprocessable();
-        $this->assertFalse($this->receiver->fresh()->hasAdFreeGiveaway());
+        $this->assertFalse(self::freshModel($this->receiver)->hasAdFreeGiveaway());
     }
 
     #[Test]
@@ -116,7 +116,7 @@ final class AjaxTeamControllerAdFreeGiveawayTest extends AjaxPublicTestCase
 
             // Assert
             $response->assertUnprocessable();
-            $this->assertFalse($this->receiver->fresh()->hasAdFreeGiveaway());
+            $this->assertFalse(self::freshModel($this->receiver)->hasAdFreeGiveaway());
         } finally {
             PatreonAdFreeGiveaway::query()->where('receiver_user_id', $earlierReceiver->id)->delete();
             $earlierReceiver->delete();
@@ -175,7 +175,7 @@ final class AjaxTeamControllerAdFreeGiveawayTest extends AjaxPublicTestCase
 
         // Assert
         $response->assertUnprocessable();
-        $this->assertFalse($this->receiver->fresh()->hasAdFreeGiveaway());
+        $this->assertFalse(self::freshModel($this->receiver)->hasAdFreeGiveaway());
     }
 
     #[Test]
@@ -220,7 +220,7 @@ final class AjaxTeamControllerAdFreeGiveawayTest extends AjaxPublicTestCase
 
             // Assert
             $response->assertForbidden();
-            $this->assertFalse($this->receiver->fresh()->hasAdFreeGiveaway());
+            $this->assertFalse(self::freshModel($this->receiver)->hasAdFreeGiveaway());
         } finally {
             $outsider->delete();
         }
@@ -237,7 +237,7 @@ final class AjaxTeamControllerAdFreeGiveawayTest extends AjaxPublicTestCase
 
         // Assert
         $response->assertUnauthorized();
-        $this->assertFalse($this->receiver->fresh()->hasAdFreeGiveaway());
+        $this->assertFalse(self::freshModel($this->receiver)->hasAdFreeGiveaway());
     }
 
     #[Test]
@@ -252,7 +252,7 @@ final class AjaxTeamControllerAdFreeGiveawayTest extends AjaxPublicTestCase
 
         // Assert
         $response->assertNoContent();
-        $this->assertFalse($this->receiver->fresh()->hasAdFreeGiveaway());
+        $this->assertFalse(self::freshModel($this->receiver)->hasAdFreeGiveaway());
     }
 
     #[Test]
@@ -270,7 +270,7 @@ final class AjaxTeamControllerAdFreeGiveawayTest extends AjaxPublicTestCase
 
             // Assert
             $response->assertForbidden();
-            $this->assertTrue($this->receiver->fresh()->hasAdFreeGiveaway());
+            $this->assertTrue(self::freshModel($this->receiver)->hasAdFreeGiveaway());
         } finally {
             PatreonAdFreeGiveaway::query()->where('giver_user_id', $otherGiver->id)->delete();
             $otherGiver->delete();
@@ -306,7 +306,7 @@ final class AjaxTeamControllerAdFreeGiveawayTest extends AjaxPublicTestCase
 
             // Assert
             $response->assertForbidden();
-            $this->assertTrue($this->receiver->fresh()->hasAdFreeGiveaway());
+            $this->assertTrue(self::freshModel($this->receiver)->hasAdFreeGiveaway());
         } finally {
             PatreonAdFreeGiveaway::query()->where('giver_user_id', $outsideGiver->id)->delete();
             $outsideGiver->delete();

@@ -57,6 +57,7 @@ final class MdtExportRateLimitTest extends TestCase
     private function resolveLimit(string $name): \Illuminate\Cache\RateLimiting\Limit
     {
         $limiter = app(RateLimiter::class)->limiter($name);
+        $this->assertNotNull($limiter);
 
         return $limiter(Request::create('/', 'GET', server: ['REMOTE_ADDR' => '203.0.113.10']));
     }

@@ -67,7 +67,7 @@ final class RepointDungeonRoutesOffRemovedRetailMappingVersionsTest extends Publ
             // Assert
             $this->assertSame(
                 $expectedMappingVersion->id,
-                $dungeonRoute->fresh()->mapping_version_id,
+                self::freshModel($dungeonRoute)->mapping_version_id,
                 'The route should have been repointed onto the current Legion Remix mapping version.',
             );
         } finally {
@@ -102,6 +102,7 @@ final class RepointDungeonRoutesOffRemovedRetailMappingVersionsTest extends Publ
             MappingVersion::query()->where('dungeon_id', $dungeon->id)->update(['game_version_id' => $legionRemix->id]);
 
             $currentMappingVersion = $dungeon->reloadMappingVersions()->getCurrentMappingVersionForGameVersion($legionRemix);
+            self::assertNotNull($currentMappingVersion);
             /** @var MappingVersion $olderMappingVersion */
             $olderMappingVersion = MappingVersion::query()
                 ->where('dungeon_id', $dungeon->id)
@@ -127,15 +128,15 @@ final class RepointDungeonRoutesOffRemovedRetailMappingVersionsTest extends Publ
             $migration->up();
 
             // Assert
-            $this->assertSame($currentMappingVersion->id, $routeWithoutVersion->fresh()->mapping_version_id);
+            $this->assertSame($currentMappingVersion->id, self::freshModel($routeWithoutVersion)->mapping_version_id);
             $this->assertSame(
                 $olderMappingVersion->id,
-                $routeOnOlderVersion->fresh()->mapping_version_id,
+                self::freshModel($routeOnOlderVersion)->mapping_version_id,
                 'A route on a surviving mapping version keeps it.',
             );
             $this->assertSame(
                 $removedMappingVersionId,
-                $routeOnOtherDungeon->fresh()->mapping_version_id,
+                self::freshModel($routeOnOtherDungeon)->mapping_version_id,
                 'Routes on other dungeons are left alone.',
             );
         } finally {

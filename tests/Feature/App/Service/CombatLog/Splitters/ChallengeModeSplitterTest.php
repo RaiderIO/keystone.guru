@@ -42,7 +42,7 @@ final class ChallengeModeSplitterTest extends PublicTestCase
 
             // Assert
             $this->assertCount(1, $result);
-            $this->assertFileExists($result->first());
+            $this->assertFileExists($result->firstOrFail());
             $this->assertSame([$combatLogPath], $parsedFilePaths->getArrayCopy());
         } finally {
             File::deleteDirectory($directory);

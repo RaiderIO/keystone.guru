@@ -152,11 +152,12 @@ final class MDTMappingImportEnemyForcesOverrideTest extends PublicTestCase
         }
 
         $mappingVersion = $dungeon->getCurrentMappingVersion(null, null);
+        $this->assertNotNull($mappingVersion);
 
         /** @var Collection<int, Enemy> $enemies */
         $enemies = $mappingVersion->enemies()->get();
 
-        return [$dungeon, $mappingVersion, $enemies->first()];
+        return [$dungeon, $mappingVersion, $enemies->firstOrFail()];
     }
 
     /**

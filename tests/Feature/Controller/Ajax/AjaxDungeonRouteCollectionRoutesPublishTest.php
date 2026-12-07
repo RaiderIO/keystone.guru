@@ -83,7 +83,7 @@ final class AjaxDungeonRouteCollectionRoutesPublishTest extends PublicTestCase
 
         // Assert
         $response->assertUnauthorized();
-        $this->assertSame(PublishedState::ALL[PublishedState::UNPUBLISHED], $dungeonRoute->fresh()->published_state_id);
+        $this->assertSame(PublishedState::ALL[PublishedState::UNPUBLISHED], self::freshModel($dungeonRoute)->published_state_id);
     }
 
     #[Test]
@@ -100,7 +100,7 @@ final class AjaxDungeonRouteCollectionRoutesPublishTest extends PublicTestCase
 
         // Assert
         $response->assertForbidden();
-        $this->assertSame(PublishedState::ALL[PublishedState::UNPUBLISHED], $dungeonRoute->fresh()->published_state_id);
+        $this->assertSame(PublishedState::ALL[PublishedState::UNPUBLISHED], self::freshModel($dungeonRoute)->published_state_id);
     }
 
     #[Test]
@@ -125,10 +125,10 @@ final class AjaxDungeonRouteCollectionRoutesPublishTest extends PublicTestCase
         $response->assertOk();
         $response->assertJsonPath('raised_count', 2);
         $response->assertJsonPath('skipped_count', 0);
-        $this->assertSame(PublishedState::ALL[PublishedState::WORLD], $unpublished->fresh()->published_state_id);
-        $this->assertSame(PublishedState::ALL[PublishedState::WORLD], $team->fresh()->published_state_id);
-        $this->assertTrue($unpublished->fresh()->published_at->greaterThanOrEqualTo($beforePublish));
-        $this->assertSame(PublishedState::ALL[PublishedState::WORLD], $alreadyWorld->fresh()->published_state_id);
+        $this->assertSame(PublishedState::ALL[PublishedState::WORLD], self::freshModel($unpublished)->published_state_id);
+        $this->assertSame(PublishedState::ALL[PublishedState::WORLD], self::freshModel($team)->published_state_id);
+        $this->assertTrue(self::freshModel($unpublished)->published_at->greaterThanOrEqualTo($beforePublish));
+        $this->assertSame(PublishedState::ALL[PublishedState::WORLD], self::freshModel($alreadyWorld)->published_state_id);
     }
 
     #[Test]
@@ -151,8 +151,8 @@ final class AjaxDungeonRouteCollectionRoutesPublishTest extends PublicTestCase
         $response->assertOk();
         $response->assertJsonPath('raised_count', 1);
         $response->assertJsonPath('skipped_count', 1);
-        $this->assertSame(PublishedState::ALL[PublishedState::WORLD], $ownRoute->fresh()->published_state_id);
-        $this->assertSame(PublishedState::ALL[PublishedState::UNPUBLISHED], $foreignRoute->fresh()->published_state_id);
+        $this->assertSame(PublishedState::ALL[PublishedState::WORLD], self::freshModel($ownRoute)->published_state_id);
+        $this->assertSame(PublishedState::ALL[PublishedState::UNPUBLISHED], self::freshModel($foreignRoute)->published_state_id);
     }
 
     #[Test]
@@ -170,8 +170,8 @@ final class AjaxDungeonRouteCollectionRoutesPublishTest extends PublicTestCase
         // Assert
         $response->assertOk();
         $response->assertJson(['raised_count' => 2, 'skipped_count' => 0]);
-        $this->assertSame(PublishedState::ALL[PublishedState::WORLD], $firstDungeonRoute->fresh()->published_state_id);
-        $this->assertSame(PublishedState::ALL[PublishedState::WORLD], $secondDungeonRoute->fresh()->published_state_id);
+        $this->assertSame(PublishedState::ALL[PublishedState::WORLD], self::freshModel($firstDungeonRoute)->published_state_id);
+        $this->assertSame(PublishedState::ALL[PublishedState::WORLD], self::freshModel($secondDungeonRoute)->published_state_id);
     }
 
     #[Test]
@@ -188,7 +188,7 @@ final class AjaxDungeonRouteCollectionRoutesPublishTest extends PublicTestCase
         // Assert
         $response->assertOk();
         $response->assertJson(['raised_count' => 0, 'skipped_count' => 1]);
-        $this->assertSame(PublishedState::ALL[PublishedState::UNPUBLISHED], $dungeonRoute->fresh()->published_state_id);
+        $this->assertSame(PublishedState::ALL[PublishedState::UNPUBLISHED], self::freshModel($dungeonRoute)->published_state_id);
     }
 
     #[Test]
@@ -229,7 +229,7 @@ final class AjaxDungeonRouteCollectionRoutesPublishTest extends PublicTestCase
         // Assert
         $response->assertOk();
         $response->assertJson(['raised_count' => 0, 'skipped_count' => 1]);
-        $this->assertSame(PublishedState::ALL[PublishedState::UNPUBLISHED], $dungeonRoute->fresh()->published_state_id);
+        $this->assertSame(PublishedState::ALL[PublishedState::UNPUBLISHED], self::freshModel($dungeonRoute)->published_state_id);
     }
 
     #[Test]
@@ -247,7 +247,7 @@ final class AjaxDungeonRouteCollectionRoutesPublishTest extends PublicTestCase
         $response->assertOk();
         $response->assertJsonPath('raised_count', 0);
         $response->assertJsonPath('skipped_count', 0);
-        $this->assertSame(PublishedState::ALL[PublishedState::WORLD], $alreadyWorld->fresh()->published_state_id);
+        $this->assertSame(PublishedState::ALL[PublishedState::WORLD], self::freshModel($alreadyWorld)->published_state_id);
     }
 
     #[Test]
@@ -268,7 +268,7 @@ final class AjaxDungeonRouteCollectionRoutesPublishTest extends PublicTestCase
             // Assert
             $response->assertOk();
             $response->assertJsonPath('raised_count', 1);
-            $this->assertSame(PublishedState::ALL[PublishedState::WORLD], $unpublished->fresh()->published_state_id);
+            $this->assertSame(PublishedState::ALL[PublishedState::WORLD], self::freshModel($unpublished)->published_state_id);
         } finally {
             Feature::for($admin)->forget(CreatorProfiles::class);
         }
@@ -310,11 +310,12 @@ final class AjaxDungeonRouteCollectionRoutesPublishTest extends PublicTestCase
             ->whereHas('floors')
             ->get()
             ->first(static fn(Dungeon $dungeon): bool => $dungeon->getCurrentMappingVersion(null, null) !== null);
+        self::assertNotNull($dungeon);
 
         $dungeonRoute = DungeonRoute::factory()->create([
             'author_id'          => $author->id,
             'dungeon_id'         => $dungeon->id,
-            'mapping_version_id' => $dungeon->getCurrentMappingVersion(null, null)->id,
+            'mapping_version_id' => self::currentMappingVersion($dungeon)->id,
             // -1 makes dungeonRouteChanged() skip its own change log entirely; null (the factory default) does not
             'team_id'            => $teamId,
             'expires_at'         => null,
@@ -323,7 +324,8 @@ final class AjaxDungeonRouteCollectionRoutesPublishTest extends PublicTestCase
         $this->createdDungeonRoutes[] = $dungeonRoute;
 
         $current = $dungeonRoute->mappingVersion;
-        $now     = Carbon::now()->toDateTimeString();
+        self::assertNotNull($current);
+        $now = Carbon::now()->toDateTimeString();
 
         // Inserted quietly, as MappingService::copyMappingVersionToDungeon() does - the model's mutators would
         // otherwise touch fields this test does not care about

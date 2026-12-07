@@ -21,4 +21,9 @@ class CombatLogRouteSpellCorrectionRequestDto extends CombatLogRouteSpellRequest
     ) {
         parent::__construct($spellId, $playerUid, $castAt, $coord);
     }
+
+    public function getGridCoord(): CombatLogRouteCoordRequestDto
+    {
+        return $this->requireValue($this->gridCoord, 'gridCoord');
+    }
 }

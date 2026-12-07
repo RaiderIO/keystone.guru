@@ -123,7 +123,7 @@ final class MappingVersionUpgradableNotificationRendererTest extends PublicTestC
             $notificationService->notifyUser(
                 $reader,
                 NotificationType::MappingVersionUpgradable,
-                $this->makeMessage($newMappingVersion)->params,
+                $this->makeMessage($newMappingVersion)->params ?? [],
                 dedupeKey: sprintf('%s%d', self::DEDUPE_KEY_PREFIX, $newMappingVersion->id),
             );
 
@@ -132,7 +132,7 @@ final class MappingVersionUpgradableNotificationRendererTest extends PublicTestC
 
             // Assert
             self::assertCount(1, $feed);
-            self::assertSame('1 of your The Test Vault routes can be upgraded to the latest mapping.', $feed->first()->body);
+            self::assertSame('1 of your The Test Vault routes can be upgraded to the latest mapping.', $feed->firstOrFail()->body);
         } finally {
             $this->cleanUp($reader);
         }

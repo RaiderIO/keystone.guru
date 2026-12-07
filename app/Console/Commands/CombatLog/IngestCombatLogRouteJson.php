@@ -104,7 +104,7 @@ class IngestCombatLogRouteJson extends Command
                     $dungeonRoute->public_key,
                     __($dungeonRoute->dungeon->name, [], 'en_US'),
                     $dungeonRoute->getEnemyForces(),
-                    $dungeonRoute->mappingVersion->enemy_forces_required,
+                    $dungeonRoute->getMappingVersionOrFail()->enemy_forces_required,
                     $dungeonRoute->killZones->count(),
                 ),
             );

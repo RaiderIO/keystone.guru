@@ -52,7 +52,7 @@ class CreateDungeonRoutes extends BaseCombatLogCommand
                     $dungeonRoute->public_key,
                     __($dungeonRoute->dungeon->name),
                     $dungeonRoute->enemy_forces,
-                    $dungeonRoute->mappingVersion->enemy_forces_required,
+                    $dungeonRoute->getMappingVersionOrFail()->enemy_forces_required,
                 ),
             );
         }

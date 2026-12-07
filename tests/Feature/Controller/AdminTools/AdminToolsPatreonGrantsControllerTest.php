@@ -62,7 +62,7 @@ final class AdminToolsPatreonGrantsControllerTest extends PublicTestCase
     {
         // Arrange
         $user = User::factory()->create();
-        $user->addRole(Role::firstWhere('name', Role::ROLE_USER));
+        $user->addRole(Role::query()->where('name', Role::ROLE_USER)->firstOrFail());
         $this->be($user);
 
         try {
@@ -184,7 +184,7 @@ final class AdminToolsPatreonGrantsControllerTest extends PublicTestCase
         $nonAdmin        = User::factory()->create();
 
         try {
-            $nonAdmin->addRole(Role::firstWhere('name', Role::ROLE_USER));
+            $nonAdmin->addRole(Role::query()->where('name', Role::ROLE_USER)->firstOrFail());
             $this->be($nonAdmin);
 
             // Act

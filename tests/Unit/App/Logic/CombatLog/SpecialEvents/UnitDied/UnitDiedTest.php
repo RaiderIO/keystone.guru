@@ -26,6 +26,7 @@ final class UnitDiedTest extends PublicTestCase
         $combatLogEntry->parseEvent([], CombatLogVersion::RETAIL_12_0_1);
 
         // Assert
+        Assert::assertNotNull($combatLogEntry->getParsedEvent());
         Assert::assertSame(UnitDied::class, $combatLogEntry->getParsedEvent()::class);
     }
 

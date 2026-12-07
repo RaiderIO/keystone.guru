@@ -39,6 +39,7 @@ final class ApiAuthenticationThrottleTest extends PublicTestCase
         // Arrange - the middleware groups are registered while the http kernel handles a request, not on boot
         $this->get(route('api.v1.combatlog.dungeon.index'));
         $route = app('router')->getRoutes()->getByName('api.v1.combatlog.dungeon.index');
+        $this->assertNotNull($route);
 
         // Act - gatherRouteMiddleware() returns the stack sorted by the priority list, which is what actually runs
         $middleware = array_values(app('router')->gatherRouteMiddleware($route));

@@ -53,4 +53,19 @@ class CombatLogRouteNpcCorrectionRequestDto extends CombatLogRouteNpcRequestDto
             $coord,
         );
     }
+
+    public function getCoordEnemy(): CombatLogRouteCoordRequestDto
+    {
+        return $this->requireValue($this->coordEnemy, 'coordEnemy');
+    }
+
+    public function getGridCoord(): CombatLogRouteCoordRequestDto
+    {
+        return $this->requireValue($this->gridCoord, 'gridCoord');
+    }
+
+    public function getGridCoordEnemy(): CombatLogRouteCoordRequestDto
+    {
+        return $this->requireValue($this->gridCoordEnemy, 'gridCoordEnemy');
+    }
 }

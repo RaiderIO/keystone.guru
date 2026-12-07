@@ -59,7 +59,7 @@ class NpcCompendiumController extends Controller
 
     public function show(Npc $npc, NpcCompendiumServiceInterface $npcCompendiumService, Request $request): View|RedirectResponse
     {
-        if (($request->route()->originalParameters()['npc'] ?? '') !== $npc->getRouteKey()) {
+        if (($request->route()?->originalParameters()['npc'] ?? '') !== $npc->getRouteKey()) {
             return redirect(route('npc.compendium.show', $npc), 301);
         }
 

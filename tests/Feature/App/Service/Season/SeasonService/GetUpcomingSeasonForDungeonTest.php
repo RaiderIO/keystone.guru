@@ -69,6 +69,7 @@ final class GetUpcomingSeasonForDungeonTest extends PublicTestCase
 
         // Act
         $result = $service->getUpcomingSeasonForDungeon($dungeon);
+        $this->assertNotNull($result);
 
         // Assert
         $this->assertEquals($expectedSeason->id, $result->id);

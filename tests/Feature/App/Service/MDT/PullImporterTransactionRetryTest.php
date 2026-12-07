@@ -37,9 +37,11 @@ final class PullImporterTransactionRetryTest extends PublicTestCase
             // Arrange
             $dungeonRoute = $this->createNonFacadeDungeonRouteWithEnemies();
 
+            $this->assertNotNull($dungeonRoute->mappingVersion);
             /** @var Enemy $enemy */
             $enemy = $dungeonRoute->mappingVersion->enemies()->firstOrFail();
 
+            $this->assertNotNull($dungeonRoute->mappingVersion);
             $importStringPulls = new ImportStringPulls(
                 warnings:       new Collection(),
                 errors:         new Collection(),
@@ -79,7 +81,7 @@ final class PullImporterTransactionRetryTest extends PublicTestCase
             // the rolled-back first attempt
             $dungeonRoute->refresh();
             $this->assertEquals(1, $dungeonRoute->killZones()->count());
-            $this->assertEquals(1, $dungeonRoute->killZones()->first()->killZoneEnemies()->count());
+            $this->assertEquals(1, $dungeonRoute->killZones()->firstOrFail()->killZoneEnemies()->count());
 
             // The enemy_forces update happens before the lock is hit, so this also proves the
             // rolled-back attempt's write was re-applied rather than silently lost

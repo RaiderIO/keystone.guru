@@ -140,7 +140,7 @@ class MDTImportStringService extends MDTBaseService implements MDTImportStringSe
                 $dungeon,
                 isset($decoded['addonVersion']) ? (int)$decoded['addonVersion'] : null,
                 $gameVersion,
-            );
+            ) ?? throw new InvalidMDTStringException(sprintf('No mapping version found for dungeon %s', $dungeon->key));
 
             /** @var AffixGroup|null $affixGroup */
             $affixGroup = $this->parseAffixes($warnings, $decoded, $dungeon, region: $region);
@@ -258,7 +258,7 @@ class MDTImportStringService extends MDTBaseService implements MDTImportStringSe
                 $dungeon,
                 isset($decoded['addonVersion']) ? (int)$decoded['addonVersion'] : null,
                 $gameVersion,
-            );
+            ) ?? throw new InvalidMDTStringException(sprintf('No mapping version found for dungeon %s', $dungeon->key));
 
             // Create a dungeon route
             $titleSlug   = Str::slug($decoded['text']);
@@ -314,7 +314,7 @@ class MDTImportStringService extends MDTBaseService implements MDTImportStringSe
                 $warnings,
                 $errors,
                 $dungeonRoute->dungeon,
-                $dungeonRoute->mappingVersion,
+                $dungeonRoute->getMappingVersionOrFail(),
                 $dungeonRoute->teeming,
                 $dungeonRoute->seasonal_index,
                 $decoded['value']['pulls'],
@@ -325,7 +325,7 @@ class MDTImportStringService extends MDTBaseService implements MDTImportStringSe
                 $warnings,
                 $errors,
                 $dungeonRoute->dungeon,
-                $dungeonRoute->mappingVersion,
+                $dungeonRoute->getMappingVersionOrFail(),
                 $importStringPulls->getKillZoneAttributes(),
                 $decoded['objects'],
             ), $assignNotesToPulls);
@@ -336,7 +336,7 @@ class MDTImportStringService extends MDTBaseService implements MDTImportStringSe
                 $importStringRaidMarkers = $this->raidMarkerImporter->parseEnemyAssignments(new ImportStringRaidMarkers(
                     $warnings,
                     $dungeonRoute->dungeon,
-                    $dungeonRoute->mappingVersion,
+                    $dungeonRoute->getMappingVersionOrFail(),
                     $decoded['value']['enemyAssignments'],
                 ));
             }

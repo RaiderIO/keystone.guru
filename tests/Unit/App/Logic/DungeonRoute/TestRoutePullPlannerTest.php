@@ -256,7 +256,7 @@ final class TestRoutePullPlannerTest extends TestCase
         foreach ($pulls as $pull) {
             $this->assertCount(1, $pull->pluck('floor_id')->unique(), 'A pull must stay on one floor');
 
-            $floorIndex = $floorIndexByFloorId->get($pull->first()->floor_id);
+            $floorIndex = $floorIndexByFloorId->get($pull->firstOrFail()->floor_id);
             $this->assertGreaterThanOrEqual($previousFloorIndex, $floorIndex, 'Floors must be visited in index order');
             $previousFloorIndex = $floorIndex;
         }
@@ -344,7 +344,9 @@ final class TestRoutePullPlannerTest extends TestCase
         ]);
         $enemy->setRelation('npc', $npc);
 
-        $this->enemyForcesByKey->put(TestRoutePullPlanner::getEnemyKey($enemy), $forces);
+        $enemyKey = TestRoutePullPlanner::getEnemyKey($enemy);
+        $this->assertNotNull($enemyKey);
+        $this->enemyForcesByKey->put($enemyKey, $forces);
 
         return $enemy;
     }

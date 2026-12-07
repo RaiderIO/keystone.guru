@@ -83,6 +83,7 @@ final class DropShroudedBountyTypeAndThunderingClearSecondsFromSimulationCraftRa
             $this->assertSame(['type' => 'varchar(255)', 'null' => 'NO', 'default' => 'none'], $columns['shrouded_bounty_type']);
             $this->assertSame(['type' => 'int', 'null' => 'YES', 'default' => null], $columns['thundering_clear_seconds']);
             $row = DB::table(self::TABLE)->first();
+            self::assertNotNull($row);
             $this->assertSame('none', $row->shrouded_bounty_type);
             $this->assertNull($row->thundering_clear_seconds);
         } finally {

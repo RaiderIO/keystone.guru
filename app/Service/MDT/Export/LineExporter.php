@@ -34,13 +34,18 @@ class LineExporter implements MDTObjectExporterInterface
 
         foreach ($lines as $line) {
             /** @var Path|Brushline $line */
+            $polyline = $line->polyline;
+            if ($polyline === null) {
+                continue;
+            }
+
             $mdtLine = [
                 'd' => [
-                    1 => $line->polyline->weight,
+                    1 => $polyline->weight,
                     2 => 1,
                     3 => $line->floor->mdt_sub_level ?? $line->floor->index,
                     4 => true,
-                    5 => str_starts_with($line->polyline->color, '#') ? substr($line->polyline->color, 1) : $line->polyline->color,
+                    5 => str_starts_with($polyline->color, '#') ? substr($polyline->color, 1) : $polyline->color,
                     6 => -8,
                     7 => true,
                 ],
@@ -52,18 +57,18 @@ class LineExporter implements MDTObjectExporterInterface
             }
 
             $vertexIndex            = 1;
-            $verticesLatLngs        = $line->polyline->getDecodedLatLngs($line->floor);
+            $verticesLatLngs        = $polyline->getDecodedLatLngs($line->floor);
             $previousMdtCoordinates = null;
 
             foreach ($verticesLatLngs as $vertexLatLng) {
-                if ($dungeonRoute->mappingVersion->facade_enabled) {
+                if ($dungeonRoute->getMappingVersionOrFail()->facade_enabled) {
                     $vertexLatLng = $this->coordinatesService->convertMapLocationToFacadeMapLocation(
-                        $dungeonRoute->mappingVersion,
+                        $dungeonRoute->getMappingVersionOrFail(),
                         $vertexLatLng,
                     );
 
                     // The floor of the line should be updated too
-                    $mdtLine['d'][3] = $vertexLatLng->getFloor()->mdt_sub_level ?? $vertexLatLng->getFloor()->index;
+                    $mdtLine['d'][3] = $vertexLatLng->getFloor()->mdt_sub_level ?? $vertexLatLng->getFloor()?->index;
                 }
 
                 $mdtCoordinates = Conversion::convertLatLngToMDTCoordinateString($vertexLatLng);

@@ -28,12 +28,16 @@ final class MDTImportStringServiceColumnLimitsTest extends MDTImportStringServic
 
         try {
             // Arrange
-            $dungeonRoute          = $this->getMDTCompatibleDungeonRouteWithSafeEnemies();
-            $decoded               = $this->decode($this->exportDungeonRouteToString($dungeonRoute));
+            $dungeonRoute = $this->getMDTCompatibleDungeonRouteWithSafeEnemies();
+            $decoded      = $this->decode($this->exportDungeonRouteToString($dungeonRoute));
+            $this->assertNotNull($decoded);
             $decoded['difficulty'] = 99999999999;
 
+            $encodedString = $this->encode($decoded);
+            $this->assertNotNull($encodedString);
+
             // Act - the legacy format, since the MDT2 codec only encodes 32-bit integers
-            $importedRoute = $this->importStringToDungeonRoute($this->encode($decoded));
+            $importedRoute = $this->importStringToDungeonRoute($encodedString);
 
             // Assert - the seed does not promise the dungeon a season, and without one the import uses +2
             $season = app(SeasonServiceInterface::class)->getMostRecentSeasonForDungeon($dungeonRoute->dungeon);
@@ -136,6 +140,7 @@ final class MDTImportStringServiceColumnLimitsTest extends MDTImportStringServic
                 'comment'          => 'placeholder',
             ]);
             $decoded = $this->decode($this->exportDungeonRouteToString($dungeonRoute));
+            $this->assertNotNull($decoded);
             foreach ($decoded['objects'] as $index => $object) {
                 if (!isset($object['l'])) {
                     $decoded['objects'][$index]['d'][4] = $comment;
@@ -168,6 +173,7 @@ final class MDTImportStringServiceColumnLimitsTest extends MDTImportStringServic
             $this->createBrushlineForRoute($dungeonRoute);
             $this->createBrushlineForRoute($dungeonRoute);
             $decoded = $this->decode($this->exportDungeonRouteToString($dungeonRoute));
+            $this->assertNotNull($decoded);
 
             $lineIndexes = [];
             foreach ($decoded['objects'] as $index => $object) {

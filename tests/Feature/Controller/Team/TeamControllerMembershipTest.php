@@ -92,7 +92,9 @@ final class TeamControllerMembershipTest extends PublicTestCase
             $this->actingAs($outsider);
 
             // Act
-            $response = $this->get(route('team.invite', ['invitecode' => $this->team->invite_code]));
+            $response  = $this->get(route('team.invite', ['invitecode' => $this->team->invite_code]));
+            $csrfToken = csrf_token();
+            $this->assertNotNull($csrfToken);
 
             // Assert
             $response->assertOk();
@@ -101,7 +103,7 @@ final class TeamControllerMembershipTest extends PublicTestCase
                 sprintf(
                     '/<form method="POST"\s+action="%s"[^>]*>\s*<input type="hidden" name="_token" value="%s"/',
                     preg_quote(route('team.invite.accept', ['invitecode' => $this->team->invite_code]), '/'),
-                    preg_quote(csrf_token(), '/'),
+                    preg_quote($csrfToken, '/'),
                 ),
                 (string)$response->getContent(),
             );
@@ -313,7 +315,7 @@ final class TeamControllerMembershipTest extends PublicTestCase
         // Assert
         $response->assertOk();
         $response->assertSessionHas('status', __('controller.team.flash.team_updated'));
-        $this->assertSame('Updated description', $this->team->fresh()->description);
+        $this->assertSame('Updated description', self::freshModel($this->team)->description);
     }
 
     #[Test]
@@ -332,7 +334,7 @@ final class TeamControllerMembershipTest extends PublicTestCase
 
             // Assert
             $response->assertForbidden();
-            $this->assertSame('Created by TeamControllerMembershipTest', $this->team->fresh()->description);
+            $this->assertSame('Created by TeamControllerMembershipTest', self::freshModel($this->team)->description);
         } finally {
             $outsider->delete();
         }
@@ -363,7 +365,7 @@ final class TeamControllerMembershipTest extends PublicTestCase
 
             // Assert
             $response->assertSessionHasErrors(['name']);
-            $this->assertSame('Created by TeamControllerMembershipTest', $this->team->fresh()->description);
+            $this->assertSame('Created by TeamControllerMembershipTest', self::freshModel($this->team)->description);
         } finally {
             $otherTeam?->delete();
         }

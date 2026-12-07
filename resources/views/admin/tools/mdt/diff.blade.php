@@ -110,7 +110,7 @@ use Illuminate\Support\Collection;
                             @if( $key === 'mismatched_health' || $key === 'mismatched_enemy_forces' || $key === 'mismatched_enemy_forces_teeming' || $key === 'mismatched_enemy_type')
                                     <?php
                                     /** @var Dungeon $dungeon */
-                                    $dungeon = $data['npc']->dungeons->first();
+                                    $dungeon = $data['npc']?->dungeons->first();
                                     ?>
                                 <button class="btn btn-primary apply_btn"
                                         data-id="{{ $mdtNpc->id }}"

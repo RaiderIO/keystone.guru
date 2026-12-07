@@ -108,6 +108,7 @@ final class AdminToolsBannedIpAddressControllerTest extends PublicTestCase
             $response->assertRedirect(route('admin.tools.bannedipaddresses.view'));
             $bannedIpAddress = BannedIpAddress::query()->where('ip_address', '203.0.113.33')->firstOrFail();
             $this->assertNull($bannedIpAddress->reason);
+            $this->assertNotNull($bannedIpAddress->expires_at);
             $this->assertTrue($expiresAt->equalTo($bannedIpAddress->expires_at));
         } finally {
             BannedIpAddress::query()->where('ip_address', '203.0.113.33')->delete();

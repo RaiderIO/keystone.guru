@@ -25,7 +25,7 @@ class MDTRaidMarkerTest extends MDTImportStringServiceTestBase
         try {
             // Arrange
             $dungeonRoute = $this->getMDTCompatibleDungeonRouteWithSafeEnemies();
-            $enemy        = $this->getSafeMdtEnemies($dungeonRoute)->first();
+            $enemy        = $this->getSafeMdtEnemies($dungeonRoute)->firstOrFail();
 
             DungeonRouteEnemyRaidMarker::create([
                 'dungeon_route_id' => $dungeonRoute->id,
@@ -65,6 +65,7 @@ class MDTRaidMarkerTest extends MDTImportStringServiceTestBase
             // Arrange
             $dungeonRoute = $this->createDungeonRouteForCurrentMappingVersion(DungeonKey::TOL_DAGOR);
 
+            $this->assertNotNull($dungeonRoute->mappingVersion);
             /** @var Enemy $enemy */
             $enemy = $dungeonRoute->mappingVersion->enemies()
                 ->where('npc_id', 131112)
@@ -87,8 +88,8 @@ class MDTRaidMarkerTest extends MDTImportStringServiceTestBase
             // Assert
             $importedRaidMarkers = $importedRoute->enemyRaidMarkers()->get();
             $this->assertCount(1, $importedRaidMarkers);
-            $this->assertSame($enemy->mdt_id, $importedRaidMarkers->first()->mdt_id);
-            $this->assertSame(RaidMarker::ALL['skull'], $importedRaidMarkers->first()->raid_marker_id);
+            $this->assertSame($enemy->mdt_id, $importedRaidMarkers->firstOrFail()->mdt_id);
+            $this->assertSame(RaidMarker::ALL['skull'], $importedRaidMarkers->firstOrFail()->raid_marker_id);
         } finally {
             $importedRoute?->enemyRaidMarkers()->delete();
             $importedRoute?->delete();
@@ -114,8 +115,11 @@ class MDTRaidMarkerTest extends MDTImportStringServiceTestBase
             ]);
             $warnings = collect();
 
+            $mappingVersion = $dungeonRoute->mappingVersion;
+            $this->assertNotNull($mappingVersion);
+
             // Act
-            $result = app(EnemyAssignmentExporter::class)->export($dungeonRoute->fresh(), $dungeonRoute->mappingVersion, $warnings);
+            $result = app(EnemyAssignmentExporter::class)->export(self::freshModel($dungeonRoute), $mappingVersion, $warnings);
 
             // Assert
             $this->assertSame([], $result);

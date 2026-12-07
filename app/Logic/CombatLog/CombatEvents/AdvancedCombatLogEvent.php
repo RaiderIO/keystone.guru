@@ -8,6 +8,7 @@ use App\Logic\CombatLog\CombatEvents\GenericData\GenericDataBuilder;
 use App\Logic\CombatLog\CombatEvents\Prefixes\Prefix;
 use App\Logic\CombatLog\CombatEvents\Suffixes\Suffix;
 use Exception;
+use LogicException;
 use Override;
 
 class AdvancedCombatLogEvent extends CombatLogEvent
@@ -42,6 +43,6 @@ class AdvancedCombatLogEvent extends CombatLogEvent
 
     public function getAdvancedData(): AdvancedDataInterface
     {
-        return $this->advancedData;
+        return $this->advancedData ?? throw new LogicException('Advanced data is only available after setParameters()');
     }
 }

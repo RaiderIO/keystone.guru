@@ -92,7 +92,7 @@ final class FloorDisplayOrderTest extends PublicTestCase
 
         // Act
         $visibleFloors = app(MapContextServiceInterface::class)
-            ->createMapContextMappingVersionEdit($dungeon->fresh(), $mappingVersion)
+            ->createMapContextMappingVersionEdit(self::freshModel($dungeon), $mappingVersion)
             ->getVisibleFloors();
 
         // Assert

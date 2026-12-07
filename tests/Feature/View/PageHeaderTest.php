@@ -30,7 +30,8 @@ final class PageHeaderTest extends PublicTestCase
         $headings = $document->querySelectorAll('h1');
         $this->assertCount(1, $headings);
         $heading = $headings->item(0);
-        $this->assertSame(__('view_legal.terms.header'), trim($heading->textContent));
+        $this->assertNotNull($heading);
+        $this->assertSame(__('view_legal.terms.header'), trim((string)$heading->textContent));
         $this->assertContains('h3', $this->classesOf($heading));
         $this->assertNotNull($heading->closest('.page_header'));
         $this->assertNoCenteredAncestor($heading);
@@ -48,15 +49,17 @@ final class PageHeaderTest extends PublicTestCase
         // Assert
         $trails = $document->querySelectorAll('nav[aria-label="breadcrumb"]');
         $this->assertCount(1, $trails);
+        $trail = $trails->item(0);
+        $this->assertNotNull($trail);
         $crumbs = array_map(
-            static fn(Element $item) => trim($item->textContent),
-            iterator_to_array($trails->item(0)->querySelectorAll('.breadcrumb-item')),
+            static fn(Element $item) => trim((string)$item->textContent),
+            iterator_to_array($trail->querySelectorAll('.breadcrumb-item')),
         );
         $this->assertSame([
             __('breadcrumbs.home.front_page'),
             __('breadcrumbs.home.compendium.npc'),
         ], $crumbs);
-        $this->assertNull($trails->item(0)->querySelector('[aria-current="page"]'));
+        $this->assertNull($trail->querySelector('[aria-current="page"]'));
     }
 
     #[Test]
@@ -73,10 +76,11 @@ final class PageHeaderTest extends PublicTestCase
             // Assert
             $heading = $document->querySelector('h1');
             $this->assertNotNull($heading);
-            $this->assertSame(__('view_team.list.header'), trim($heading->textContent));
+            $this->assertSame(__('view_team.list.header'), trim((string)$heading->textContent));
             $this->assertContains('me-auto', $this->classesOf($heading));
 
             $header = $heading->parentElement;
+            $this->assertNotNull($header);
             $this->assertContains('page_header', $this->classesOf($header));
             $this->assertContains('d-flex', $this->classesOf($header));
             $action = $header->querySelector(sprintf('a[href="%s"]', route('team.new')));

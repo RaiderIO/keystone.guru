@@ -267,9 +267,12 @@ class AdminToolsCombatLogController extends Controller
                 $challengeModes = $challengeModeRunRepository->getByDungeonRouteIds($dungeonRoutes->keys(), $periods);
 
                 foreach ($challengeModes as $challengeMode) {
-                    RegenerateCombatLogRoute::dispatch(
-                        $dungeonRoutes->get($challengeMode->dungeon_route_id)->id,
-                    );
+                    $dungeonRoute = $dungeonRoutes->get($challengeMode->dungeon_route_id);
+                    if ($dungeonRoute === null) {
+                        continue;
+                    }
+
+                    RegenerateCombatLogRoute::dispatch($dungeonRoute->id);
                     $count++;
                 }
             },

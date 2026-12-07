@@ -56,6 +56,7 @@ final class MDTImportStringMappingVersionTest extends PublicTestCase
         $decoded = app()->make(MDTImportStringServiceInterface::class)
             ->setEncodedString($encodedString)
             ->getDecoded();
+        $this->assertNotNull($decoded);
 
         /** @var Dungeon $dungeon */
         $dungeon = Conversion::convertMDTDungeonIDToDungeon($decoded['value']['currentDungeonIdx']);
@@ -73,7 +74,7 @@ final class MDTImportStringMappingVersionTest extends PublicTestCase
             'An MDT string from an older addon version must resolve to a non-latest mapping version.',
         );
         $this->assertLessThan(
-            $dungeon->getCurrentMappingVersion(null, null)->version,
+            $dungeon->getCurrentMappingVersionOrFail()->version,
             $selected->version,
             'The selected mapping version must be older than the current one.',
         );

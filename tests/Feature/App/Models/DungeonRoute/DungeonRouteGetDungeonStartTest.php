@@ -11,8 +11,10 @@ use Tests\TestCases\PublicTestCase;
 #[Group('DungeonRoute')]
 final class DungeonRouteGetDungeonStartTest extends PublicTestCase
 {
-    private function createDungeonStart(int $mappingVersionId, int $floorId, string $comment): DungeonStart
+    private function createDungeonStart(?int $mappingVersionId, int $floorId, string $comment): DungeonStart
     {
+        $this->assertNotNull($mappingVersionId);
+
         return DungeonStart::factory()->create([
             'mapping_version_id' => $mappingVersionId,
             'floor_id'           => $floorId,
@@ -28,14 +30,14 @@ final class DungeonRouteGetDungeonStartTest extends PublicTestCase
         // Arrange — an explicitly chosen start of the route's own mapping version is returned as-is, even when
         // the mapping version has a start with a lower id that the fallback would pick instead
         $route   = DungeonRoute::factory()->create();
-        $floorId = $route->dungeon->floors->first()->id;
+        $floorId = $route->dungeon->floors->firstOrFail()->id;
         $other   = $this->createDungeonStart($route->mapping_version_id, $floorId, 'mapping.start.west');
         $chosen  = $this->createDungeonStart($route->mapping_version_id, $floorId, 'mapping.start.east');
         $route->update(['dungeon_start_id' => $chosen->id]);
 
         try {
             // Act
-            $result = $route->fresh()->getDungeonStart();
+            $result = self::freshModel($route)->getDungeonStart();
 
             // Assert
             $this->assertNotNull($result);
@@ -52,7 +54,7 @@ final class DungeonRouteGetDungeonStartTest extends PublicTestCase
     {
         // Arrange
         $route   = DungeonRoute::factory()->create(['dungeon_start_id' => null]);
-        $floorId = $route->dungeon->floors->first()->id;
+        $floorId = $route->dungeon->floors->firstOrFail()->id;
         $start   = $this->createDungeonStart($route->mapping_version_id, $floorId, 'mapping.start.east');
 
         try {
@@ -73,7 +75,7 @@ final class DungeonRouteGetDungeonStartTest extends PublicTestCase
     {
         // Arrange
         $route   = DungeonRoute::factory()->create(['dungeon_start_id' => null]);
-        $floorId = $route->dungeon->floors->first()->id;
+        $floorId = $route->dungeon->floors->firstOrFail()->id;
         $start   = $this->createDungeonStart($route->mapping_version_id, $floorId, 'mapping.start.east');
 
         try {
@@ -100,7 +102,7 @@ final class DungeonRouteGetDungeonStartTest extends PublicTestCase
 
         try {
             // Act
-            $result = $route->fresh()->getDungeonStart();
+            $result = self::freshModel($route)->getDungeonStart();
 
             // Assert
             $this->assertNull($result);

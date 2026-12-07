@@ -113,7 +113,7 @@ final class AjaxDungeonRouteControllerSortTest extends AjaxPublicTestCase
         $affixGroups = AffixGroup::query()->orderBy('id')->limit(3)->get();
         $this->assertCount(3, $affixGroups, 'The seeded database must hold at least three affix groups');
 
-        return [$affixGroups[0], $affixGroups[1], $affixGroups[2]];
+        return [self::itemAt($affixGroups, 0), self::itemAt($affixGroups, 1), self::itemAt($affixGroups, 2)];
     }
 
     /**

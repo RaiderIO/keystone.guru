@@ -170,7 +170,7 @@ final class AjaxDungeonRouteVanityKeyTest extends AjaxPublicTestCase
     private function createRouteAuthor(bool $entitled): User
     {
         $user = User::factory()->create();
-        $user->addRole(Role::firstWhere('name', Role::ROLE_USER));
+        $user->addRole(Role::query()->where('name', Role::ROLE_USER)->firstOrFail());
 
         if ($entitled) {
             $this->grantPatreonBenefit($user, PatreonBenefit::CUSTOM_URLS);

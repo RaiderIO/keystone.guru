@@ -176,7 +176,7 @@ final class RouteSettingsToolsTest extends McpTestCase
 
         // Assert
         $response->assertHasNoErrors();
-        $this->assertSame('A better title', $dungeonRoute->fresh()->title);
+        $this->assertSame('A better title', self::freshModel($dungeonRoute)->title);
     }
 
     #[Test]
@@ -198,7 +198,7 @@ final class RouteSettingsToolsTest extends McpTestCase
 
         // Assert
         $response->assertHasErrors([__('mcp.error.unknown_dungeon_start', ['start' => $foreignStartId])]);
-        $this->assertNotSame('Not saved', $dungeonRoute->fresh()->title);
+        $this->assertNotSame('Not saved', self::freshModel($dungeonRoute)->title);
     }
 
     #[Test]
@@ -218,7 +218,7 @@ final class RouteSettingsToolsTest extends McpTestCase
 
         // Assert
         $response->assertHasErrors([__('mcp.error.route_not_found', ['route' => $dungeonRoute->public_key])]);
-        $this->assertSame($originalTitle, $dungeonRoute->fresh()->title);
+        $this->assertSame($originalTitle, self::freshModel($dungeonRoute)->title);
     }
 
     #[Test]

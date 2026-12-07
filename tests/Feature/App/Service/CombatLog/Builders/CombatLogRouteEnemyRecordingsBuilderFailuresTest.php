@@ -107,13 +107,14 @@ final class CombatLogRouteEnemyRecordingsBuilderFailuresTest extends PublicTestC
             $builder = app(CombatLogRouteEnemyRecordingsBuilder::class);
 
             // Act
+            $this->assertNotNull($dungeonRoute->mappingVersion);
             $builder->buildAndSave($dungeonRoute->mappingVersion, $combatLogRoute, $dungeonRoute);
 
             // Assert - no exception, exactly one failure recorded (npc4, on the floor with real coordinates)
             $failures = CombatLogRouteEnemyFailure::where('dungeon_route_id', $dungeonRoute->id)->get();
             $this->assertCount(1, $failures);
-            $this->assertSame(-2, $failures->first()->npc_id);
-            $this->assertSame($goodEnemy->floor_id, $failures->first()->floor_id);
+            $this->assertSame(-2, $failures->firstOrFail()->npc_id);
+            $this->assertSame($goodEnemy->floor_id, $failures->firstOrFail()->floor_id);
         } finally {
             $floor->update($originalCoords);
 
@@ -190,12 +191,13 @@ final class CombatLogRouteEnemyRecordingsBuilderFailuresTest extends PublicTestC
             $builder = app(CombatLogRouteEnemyRecordingsBuilder::class);
 
             // Act
+            $this->assertNotNull($dungeonRoute->mappingVersion);
             $builder->buildAndSave($dungeonRoute->mappingVersion, $combatLogRoute, $dungeonRoute);
 
             // Assert
             $failures = CombatLogRouteEnemyFailure::where('dungeon_route_id', $dungeonRoute->id)->get();
             $this->assertCount(1, $failures);
-            $this->assertSame($worthForcesNpcId, $failures->first()->npc_id);
+            $this->assertSame($worthForcesNpcId, $failures->firstOrFail()->npc_id);
         } finally {
             if ($dungeonRoute !== null) {
                 CombatLogRouteEnemyFailure::where('dungeon_route_id', $dungeonRoute->id)->delete();
@@ -253,12 +255,13 @@ final class CombatLogRouteEnemyRecordingsBuilderFailuresTest extends PublicTestC
             $builder = app(CombatLogRouteEnemyRecordingsBuilder::class);
 
             // Act
+            $this->assertNotNull($dungeonRoute->mappingVersion);
             $builder->buildAndSave($dungeonRoute->mappingVersion, $combatLogRoute, $dungeonRoute);
 
             // Assert
             $failures = CombatLogRouteEnemyFailure::where('dungeon_route_id', $dungeonRoute->id)->get();
             $this->assertCount(1, $failures);
-            $this->assertNull($failures->first()->npc_id);
+            $this->assertNull($failures->firstOrFail()->npc_id);
         } finally {
             if ($dungeonRoute !== null) {
                 CombatLogRouteEnemyFailure::where('dungeon_route_id', $dungeonRoute->id)->delete();

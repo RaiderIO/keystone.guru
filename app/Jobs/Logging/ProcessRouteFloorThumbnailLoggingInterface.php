@@ -7,7 +7,7 @@ interface ProcessRouteFloorThumbnailLoggingInterface
     public function handleStart(
         string $publicKey,
         int    $dungeonRouteId,
-        int    $mappingVersionId,
+        ?int   $mappingVersionId,
         int    $floorIndex,
         int    $attempts,
     ): void;

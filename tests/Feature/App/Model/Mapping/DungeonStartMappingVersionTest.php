@@ -24,7 +24,7 @@ final class DungeonStartMappingVersionTest extends PublicTestCase
     {
         // Arrange
         $existingMappingVersion = $this->getMappingVersionThatWillBeCloned();
-        $floorId                = $existingMappingVersion->dungeon->floors->first()->id;
+        $floorId                = $existingMappingVersion->dungeon->floors->firstOrFail()->id;
         $targetDungeonId        = Dungeon::query()->where('id', '!=', $existingMappingVersion->dungeon_id)->value('id');
 
         $dungeonStart = DungeonStart::factory()->create([
@@ -98,7 +98,7 @@ final class DungeonStartMappingVersionTest extends PublicTestCase
 
         $dungeonStart = DungeonStart::factory()->create([
             'mapping_version_id' => $mappingVersion->id,
-            'floor_id'           => $dungeon->floors->first()->id,
+            'floor_id'           => $dungeon->floors->firstOrFail()->id,
             'target_dungeon_id'  => $targetDungeonId,
             'lat'                => self::SENTINEL_LAT,
             'lng'                => 100.0,
@@ -150,7 +150,7 @@ final class DungeonStartMappingVersionTest extends PublicTestCase
 
         $dungeonStart = DungeonStart::factory()->create([
             'mapping_version_id' => $mappingVersion->id,
-            'floor_id'           => $dungeon->floors->first()->id,
+            'floor_id'           => $dungeon->floors->firstOrFail()->id,
             'target_dungeon_id'  => $targetDungeonId,
             'lat'                => self::SENTINEL_LAT,
             'lng'                => 100.0,
@@ -200,7 +200,7 @@ final class DungeonStartMappingVersionTest extends PublicTestCase
 
         $dungeonStart = DungeonStart::factory()->create([
             'mapping_version_id' => $mappingVersion->id,
-            'floor_id'           => $dungeon->floors->first()->id,
+            'floor_id'           => $dungeon->floors->firstOrFail()->id,
             'target_dungeon_id'  => $targetDungeon->id,
             'lat'                => self::SENTINEL_LAT,
             'lng'                => 100.0,
@@ -229,7 +229,7 @@ final class DungeonStartMappingVersionTest extends PublicTestCase
             ->where('raid', $raid)
             ->whereHas('mappingVersions')
             ->whereHas('floors')
-            ->first();
+            ->firstOrFail();
 
         if ($dungeon === null) {
             $this->fail(sprintf('No %s with a mapping version found for testing.', $raid ? 'raid' : 'dungeon'));
@@ -245,7 +245,7 @@ final class DungeonStartMappingVersionTest extends PublicTestCase
             ->get()
             ->first(static function (Dungeon $dungeon): bool {
                 /** @var MappingVersion|null $mappingVersion */
-                $mappingVersion = $dungeon->mappingVersions()->first();
+                $mappingVersion = $dungeon->mappingVersions()->firstOrFail();
 
                 return $mappingVersion !== null && $mappingVersion->dungeonStarts()->exists();
             });

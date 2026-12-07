@@ -17,7 +17,7 @@ use App\Service\Cache\CacheServiceInterface;
 $showDungeonImage      ??= false;
 $useFrontPageThumbnail ??= false;
 $titleHeadingLevel     ??= 4;
-$isAdmin          = Auth::check() && Auth::user()->hasRole(Role::ROLE_ADMIN);
+$isAdmin          = Auth::user()?->hasRole(Role::ROLE_ADMIN) ?? false;
 // Generate a unique string so each card on the page has a stable, unique id
 $uniqueString = uniqid();
 ?>
@@ -35,11 +35,11 @@ use (
 
 {
     $enemyForcesPercentage = $dungeonroute->getEnemyForcesPercentage();
-    $enemyForcesWarning    = $dungeonroute->enemy_forces < $dungeonroute->mappingVersion->enemy_forces_required || $enemyForcesPercentage >= 105;
+    $enemyForcesWarning    = $dungeonroute->enemy_forces < $dungeonroute->getMappingVersionOrFail()->enemy_forces_required || $enemyForcesPercentage >= 105;
     // The map is demoted to a background texture: always a single image, never a carousel. Falls back
     // to the standard thumbnail when the thinner-lined front-page variant hasn't been generated yet.
     $backgroundUrl = $dungeonroute->has_thumbnail
-        ? ($useFrontPageThumbnail ? $dungeonroute->getFrontPageThumbnails() : $dungeonroute->thumbnails)->first()->getURL()
+        ? ($useFrontPageThumbnail ? $dungeonroute->getFrontPageThumbnails() : $dungeonroute->thumbnails)->first()?->getURL()
         : $dungeonroute->dungeon->getImageTransparentUrl();
     // favorites_count is only present when the route was loaded through the discover builders (withCount).
     // Weekly (Raider.IO) routes bypass those builders, so guard against a missing count.

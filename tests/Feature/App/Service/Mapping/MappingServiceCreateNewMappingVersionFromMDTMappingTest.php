@@ -53,7 +53,8 @@ final class MappingServiceCreateNewMappingVersionFromMDTMappingTest extends Publ
             $facadeDisabledGameVersion,
         );
 
-        $retailMappingVersion         = $dungeon->getCurrentMappingVersionForGameVersion($retailGameVersion);
+        $retailMappingVersion = $dungeon->getCurrentMappingVersionForGameVersion($retailGameVersion);
+        $this->assertNotNull($retailMappingVersion);
         $facadeDisabledMappingVersion = $this->createFacadeDisabledMappingVersion($dungeon, $facadeDisabledGameVersion);
 
         // An authenticated user browsing under $facadeDisabledGameVersion. Dungeon::getCurrentMappingVersion(null, null)'s
@@ -141,6 +142,7 @@ final class MappingServiceCreateNewMappingVersionFromMDTMappingTest extends Publ
         );
 
         $retailMappingVersion = $dungeon->getCurrentMappingVersionForGameVersion($retailGameVersion);
+        $this->assertNotNull($retailMappingVersion);
 
         // Same immunity-to-ambient-resolution setup as the sibling test above.
         $user = User::factory()->create(['game_version_id' => $facadeDisabledGameVersion->id]);
@@ -441,8 +443,9 @@ final class MappingServiceCreateNewMappingVersionFromMDTMappingTest extends Publ
         }
 
         $currentMappingVersion = $dungeon->getCurrentMappingVersion(null, null);
-        $gameVersion           = $currentMappingVersion->gameVersion;
-        $newMappingVersion     = null;
+        $this->assertNotNull($currentMappingVersion);
+        $gameVersion       = $currentMappingVersion->gameVersion;
+        $newMappingVersion = null;
 
         try {
             // Act

@@ -116,7 +116,7 @@ class AffixGroupEaseTierService implements AffixGroupEaseTierServiceInterface
         }
 
         if ($lastEaseTierPull === null ||
-            $lastEaseTierPull->created_at->isBefore($lastUpdatedAt) ||
+            $lastEaseTierPull->created_at->isBefore($lastUpdatedAt ?? Carbon::now()) ||
             $lastEaseTierPull->affix_group_id !== $affixGroup->id ||
             $lastEaseTierPull->tiers_hash !== $tiersHash) {
             $affixGroupString       = $affixGroup->text;

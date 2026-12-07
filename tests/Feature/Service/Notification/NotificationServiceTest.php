@@ -57,7 +57,7 @@ final class NotificationServiceTest extends PublicTestCase
             // Assert
             self::assertSame(NotificationAudience::User, $notificationMessage->audience);
             self::assertSame(1, UserNotification::query()->where('notification_message_id', $notificationMessage->id)->count());
-            self::assertSame(1, $this->notificationService->getUnreadCount($user->fresh()));
+            self::assertSame(1, $this->notificationService->getUnreadCount(self::freshModel($user)));
         } finally {
             $this->cleanUp($user);
         }
@@ -86,8 +86,8 @@ final class NotificationServiceTest extends PublicTestCase
             // Assert
             self::assertSame(NotificationAudience::Global, $notificationMessage->audience);
             self::assertSame(0, UserNotification::query()->where('notification_message_id', $notificationMessage->id)->count());
-            self::assertSame(1, $this->notificationService->getUnreadCount($user->fresh()));
-            self::assertNotNull($notificationMessage->fresh()->delivered_at);
+            self::assertSame(1, $this->notificationService->getUnreadCount(self::freshModel($user)));
+            self::assertNotNull(self::freshModel($notificationMessage)->delivered_at);
         } finally {
             $this->cleanUp($user);
         }
@@ -104,7 +104,7 @@ final class NotificationServiceTest extends PublicTestCase
             $notificationMessage = $this->notificationService->notifyEveryone(NotificationType::AdminCustom, [], null, null, $dedupeKey);
 
             // Assert
-            self::assertNotNull($notificationMessage->fresh()->delivered_at);
+            self::assertNotNull(self::freshModel($notificationMessage)->delivered_at);
         } finally {
             $this->cleanUp();
         }
@@ -141,7 +141,7 @@ final class NotificationServiceTest extends PublicTestCase
                 ->where('notification_message_id', $notificationMessage->id)
                 ->where('user_id', $user->id)
                 ->count());
-            self::assertNotNull($notificationMessage->fresh()->delivered_at);
+            self::assertNotNull(self::freshModel($notificationMessage)->delivered_at);
         } finally {
             $this->cleanUp($user);
         }
@@ -163,11 +163,11 @@ final class NotificationServiceTest extends PublicTestCase
             $user = $this->createRecipient(['created_at' => Carbon::now()->addMinute()]);
 
             // Act
-            $unreadCount = $this->notificationService->getUnreadCount($user->fresh());
+            $unreadCount = $this->notificationService->getUnreadCount(self::freshModel($user));
 
             // Assert
             self::assertSame(0, $unreadCount);
-            self::assertCount(0, $this->notificationService->getFeed($user->fresh()));
+            self::assertCount(0, $this->notificationService->getFeed(self::freshModel($user)));
         } finally {
             $this->cleanUp($user);
         }
@@ -188,7 +188,7 @@ final class NotificationServiceTest extends PublicTestCase
             );
 
             // Act
-            $marked = $this->notificationService->markRead($user->fresh(), $notificationMessage->id);
+            $marked = $this->notificationService->markRead(self::freshModel($user), $notificationMessage->id);
 
             // Assert
             self::assertTrue($marked);
@@ -196,7 +196,7 @@ final class NotificationServiceTest extends PublicTestCase
                 ->where('user_id', $user->id)
                 ->where('notification_message_id', $notificationMessage->id)
                 ->count());
-            self::assertSame(0, $this->notificationService->getUnreadCount($user->fresh()));
+            self::assertSame(0, $this->notificationService->getUnreadCount(self::freshModel($user)));
         } finally {
             $this->cleanUp($user);
         }
@@ -223,13 +223,13 @@ final class NotificationServiceTest extends PublicTestCase
             );
 
             // Act
-            $marked = $this->notificationService->markRead($outsider->fresh(), $notificationMessage->id);
+            $marked = $this->notificationService->markRead(self::freshModel($outsider), $notificationMessage->id);
 
             // Assert
             self::assertFalse($marked);
-            self::assertSame(0, $this->notificationService->getUnreadCount($outsider->fresh()));
+            self::assertSame(0, $this->notificationService->getUnreadCount(self::freshModel($outsider)));
             // The recipient's own notification is untouched
-            self::assertSame(1, $this->notificationService->getUnreadCount($recipient->fresh()));
+            self::assertSame(1, $this->notificationService->getUnreadCount(self::freshModel($recipient)));
         } finally {
             $this->cleanUp($recipient, $outsider);
         }
@@ -245,13 +245,13 @@ final class NotificationServiceTest extends PublicTestCase
             $user = $this->createRecipient();
             $this->notificationService->sendCustom('Targeted', NotificationTarget::user($user), self::ADMIN_USER_ID);
             $this->notificationService->sendCustom('Site-wide', NotificationTarget::everyone(), self::ADMIN_USER_ID);
-            self::assertSame(2, $this->notificationService->getUnreadCount($user->fresh()));
+            self::assertSame(2, $this->notificationService->getUnreadCount(self::freshModel($user)));
 
             // Act
-            $this->notificationService->markAllRead($user->fresh());
+            $this->notificationService->markAllRead(self::freshModel($user));
 
             // Assert - and no read row per announcement was needed to get there
-            self::assertSame(0, $this->notificationService->getUnreadCount($user->fresh()));
+            self::assertSame(0, $this->notificationService->getUnreadCount(self::freshModel($user)));
             self::assertSame(0, GlobalNotificationRead::query()->where('user_id', $user->id)->count());
         } finally {
             $this->cleanUp($user);
@@ -269,11 +269,11 @@ final class NotificationServiceTest extends PublicTestCase
             $this->notificationService->sendCustom('Site-wide', NotificationTarget::everyone(), self::ADMIN_USER_ID);
 
             // Act
-            $unreadCount = $this->notificationService->getUnreadCount($user->fresh());
+            $unreadCount = $this->notificationService->getUnreadCount(self::freshModel($user));
 
             // Assert
             self::assertSame(0, $unreadCount);
-            self::assertCount(0, $this->notificationService->getFeed($user->fresh()));
+            self::assertCount(0, $this->notificationService->getFeed(self::freshModel($user)));
         } finally {
             $this->cleanUp($user);
         }
@@ -353,7 +353,7 @@ final class NotificationServiceTest extends PublicTestCase
 
             // Assert
             self::assertSame(1, UserNotification::query()->where('notification_message_id', $notificationMessage->id)->count());
-            self::assertSame(1, $this->notificationService->getUnreadCount($user->fresh()));
+            self::assertSame(1, $this->notificationService->getUnreadCount(self::freshModel($user)));
         } finally {
             $this->cleanUp($user);
         }
@@ -378,14 +378,14 @@ final class NotificationServiceTest extends PublicTestCase
             );
 
             // Act
-            $feed = $this->notificationService->getFeed($user->fresh());
+            $feed = $this->notificationService->getFeed(self::freshModel($user));
 
             // Assert
             self::assertCount(1, $feed);
-            self::assertSame('notifications.admin_custom.title', $feed->first()->body);
+            self::assertSame('notifications.admin_custom.title', $feed->firstOrFail()->body);
             // The title, unlike the body, is translated
-            self::assertSame(__('notifications.admin_custom.title'), $feed->first()->title);
-            self::assertFalse($feed->first()->read);
+            self::assertSame(__('notifications.admin_custom.title'), $feed->firstOrFail()->title);
+            self::assertFalse($feed->firstOrFail()->read);
         } finally {
             $this->cleanUp($user);
         }
@@ -404,16 +404,18 @@ final class NotificationServiceTest extends PublicTestCase
             $newest = $this->notificationService->sendCustom('Newest', NotificationTarget::user($user), self::ADMIN_USER_ID);
 
             // Act
-            $firstPage  = $this->notificationService->getFeed($user->fresh(), 2);
-            $secondPage = $this->notificationService->getFeed($user->fresh(), 2, $firstPage->last()->notificationMessageId);
+            $firstPage = $this->notificationService->getFeed(self::freshModel($user), 2);
+            self::assertNotNull($firstPage->last());
+            $secondPage = $this->notificationService->getFeed(self::freshModel($user), 2, $firstPage->last()->notificationMessageId);
 
             // Assert
             self::assertCount(2, $firstPage);
-            self::assertSame($newest->id, $firstPage->first()->notificationMessageId);
-            self::assertSame('Newest', $firstPage->first()->body);
+            self::assertSame($newest->id, $firstPage->firstOrFail()->notificationMessageId);
+            self::assertSame('Newest', $firstPage->firstOrFail()->body);
+            self::assertNotNull($firstPage->last());
             self::assertSame('Middle', $firstPage->last()->body);
             self::assertCount(1, $secondPage);
-            self::assertSame('Oldest', $secondPage->first()->body);
+            self::assertSame('Oldest', $secondPage->firstOrFail()->body);
         } finally {
             $this->cleanUp($user);
         }
@@ -440,7 +442,7 @@ final class NotificationServiceTest extends PublicTestCase
             // Assert
             self::assertNull(NotificationMessage::query()->find($notificationMessageId));
             self::assertSame(0, UserNotification::query()->where('notification_message_id', $notificationMessageId)->count());
-            self::assertSame(0, $this->notificationService->getUnreadCount($user->fresh()));
+            self::assertSame(0, $this->notificationService->getUnreadCount(self::freshModel($user)));
         } finally {
             $this->cleanUp($user);
         }
@@ -464,7 +466,7 @@ final class NotificationServiceTest extends PublicTestCase
                 self::ADMIN_USER_ID,
             );
             $notificationMessageId = $notificationMessage->id;
-            self::assertSame(1, $this->notificationService->getUnreadCount($user->fresh()));
+            self::assertSame(1, $this->notificationService->getUnreadCount(self::freshModel($user)));
 
             // Act - the message goes, the delivery row is re-created by the job that was still running
             NotificationMessage::query()->whereKey($notificationMessageId)->delete();
@@ -476,8 +478,8 @@ final class NotificationServiceTest extends PublicTestCase
             ]);
 
             // Assert
-            self::assertSame(0, $this->notificationService->getUnreadCount($user->fresh()));
-            self::assertCount(0, $this->notificationService->getFeed($user->fresh()));
+            self::assertSame(0, $this->notificationService->getUnreadCount(self::freshModel($user)));
+            self::assertCount(0, $this->notificationService->getFeed(self::freshModel($user)));
         } finally {
             $this->cleanUp($user);
         }
@@ -496,15 +498,15 @@ final class NotificationServiceTest extends PublicTestCase
                 NotificationTarget::user($user),
                 self::ADMIN_USER_ID,
             );
-            self::assertSame(1, $this->notificationService->getUnreadCount($user->fresh()));
+            self::assertSame(1, $this->notificationService->getUnreadCount(self::freshModel($user)));
 
             // Act
             NotificationMessage::query()->whereKey($notificationMessage->id)
                 ->update(['expires_at' => Carbon::now()->subMinute()]);
 
             // Assert - the count and the feed agree
-            self::assertSame(0, $this->notificationService->getUnreadCount($user->fresh()));
-            self::assertCount(0, $this->notificationService->getFeed($user->fresh()));
+            self::assertSame(0, $this->notificationService->getUnreadCount(self::freshModel($user)));
+            self::assertCount(0, $this->notificationService->getFeed(self::freshModel($user)));
         } finally {
             $this->cleanUp($user);
         }
@@ -557,11 +559,11 @@ final class NotificationServiceTest extends PublicTestCase
                 null,
                 Carbon::now()->addMinute(),
             );
-            self::assertSame(1, $this->notificationService->getUnreadCount($user->fresh()));
+            self::assertSame(1, $this->notificationService->getUnreadCount(self::freshModel($user)));
 
             // Act - past the expiry, but well within the cache's lifetime
             $this->travel(2)->minutes();
-            $unreadCount = $this->notificationService->getUnreadCount($user->fresh());
+            $unreadCount = $this->notificationService->getUnreadCount(self::freshModel($user));
 
             // Assert
             self::assertNotNull(Cache::get(self::ACTIVE_GLOBALS_CACHE_KEY));
@@ -578,7 +580,7 @@ final class NotificationServiceTest extends PublicTestCase
     private function createRecipient(array $attributes = []): User
     {
         $user = User::factory()->create($attributes);
-        $user->addRole(Role::firstWhere('name', Role::ROLE_USER));
+        $user->addRole(Role::query()->where('name', Role::ROLE_USER)->firstOrFail());
 
         return $user;
     }

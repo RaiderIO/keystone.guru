@@ -100,7 +100,7 @@ final class AdminToolsArtisanCommandsControllerTest extends PublicTestCase
 
         try {
             $user = User::factory()->create();
-            $user->addRole(Role::firstWhere('name', Role::ROLE_USER));
+            $user->addRole(Role::query()->where('name', Role::ROLE_USER)->firstOrFail());
             $this->be($user);
 
             // Act

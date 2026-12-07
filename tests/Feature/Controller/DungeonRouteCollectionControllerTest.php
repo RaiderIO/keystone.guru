@@ -1117,7 +1117,7 @@ final class DungeonRouteCollectionControllerTest extends PublicTestCase
                 'published_state' => PublishedState::WORLD,
             ]);
             // Only offered, never raised on save itself - the user still has to confirm
-            $this->assertSame(PublishedState::ALL[PublishedState::UNPUBLISHED], $route->fresh()->published_state_id);
+            $this->assertSame(PublishedState::ALL[PublishedState::UNPUBLISHED], self::freshModel($route)->published_state_id);
         } finally {
             $dungeonRouteCollection->delete();
             $route->delete();
@@ -2042,7 +2042,8 @@ final class DungeonRouteCollectionControllerTest extends PublicTestCase
         ]);
 
         $current = $route->mappingVersion;
-        $now     = Carbon::now()->toDateTimeString();
+        self::assertNotNull($current);
+        $now = Carbon::now()->toDateTimeString();
 
         // Inserted quietly, as MappingService::copyMappingVersionToDungeon() does - the model's mutators would
         // otherwise touch fields this test does not care about

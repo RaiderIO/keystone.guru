@@ -278,7 +278,7 @@ final class AjaxTagControllerTest extends PublicTestCase
             // Assert
             $response->assertUnprocessable();
             $response->assertJsonValidationErrors(['name']);
-            $this->assertSame($tag->name, $tag->fresh()->name);
+            $this->assertSame($tag->name, self::freshModel($tag)->name);
         } finally {
             $this->cleanUp(tag: $tag, route: $route, users: [$author]);
         }
@@ -306,7 +306,7 @@ final class AjaxTagControllerTest extends PublicTestCase
             // Assert
             $response->assertUnprocessable();
             $response->assertJsonValidationErrors(['color']);
-            $this->assertSame($tag->color, $tag->fresh()->color);
+            $this->assertSame($tag->color, self::freshModel($tag)->color);
         } finally {
             $this->cleanUp(tag: $tag, route: $route, users: [$author]);
         }
@@ -335,7 +335,7 @@ final class AjaxTagControllerTest extends PublicTestCase
             // Assert
             $response->assertUnprocessable();
             $response->assertJsonValidationErrors(['color']);
-            $this->assertSame($tag->color, $tag->fresh()->color);
+            $this->assertSame($tag->color, self::freshModel($tag)->color);
         } finally {
             $this->cleanUp(tag: $tag, route: $route, users: [$author]);
         }
@@ -375,7 +375,7 @@ final class AjaxTagControllerTest extends PublicTestCase
 
             // Assert
             $response->assertNoContent();
-            $this->assertSame('#AbC', $tag->fresh()->color);
+            $this->assertSame('#AbC', self::freshModel($tag)->color);
         } finally {
             $this->cleanUp(tag: $tag, route: $route, users: [$author]);
         }

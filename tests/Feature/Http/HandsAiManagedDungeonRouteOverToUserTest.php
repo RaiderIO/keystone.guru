@@ -117,7 +117,7 @@ final class HandsAiManagedDungeonRouteOverToUserTest extends PublicTestCase
         // Assert
         $response->assertSuccessful();
         $this->assertSame(1, $dungeonRoute->killZones()->count());
-        $this->assertFalse($dungeonRoute->fresh()->isManagedByAi());
+        $this->assertFalse(self::freshModel($dungeonRoute)->isManagedByAi());
     }
 
     #[Test]
@@ -160,7 +160,7 @@ final class HandsAiManagedDungeonRouteOverToUserTest extends PublicTestCase
         // Assert
         $response->assertSuccessful();
         $this->assertSame(1, $dungeonRoute->killZones()->count());
-        $this->assertFalse($dungeonRoute->fresh()->isManagedByAi());
+        $this->assertFalse(self::freshModel($dungeonRoute)->isManagedByAi());
     }
 
     #[Test]
@@ -182,7 +182,7 @@ final class HandsAiManagedDungeonRouteOverToUserTest extends PublicTestCase
         // Assert
         $response->assertForbidden();
         $this->assertSame(0, $dungeonRoute->killZones()->count());
-        $this->assertTrue($dungeonRoute->fresh()->isManagedByAi());
+        $this->assertTrue(self::freshModel($dungeonRoute)->isManagedByAi());
     }
 
     #[Test]
@@ -199,7 +199,7 @@ final class HandsAiManagedDungeonRouteOverToUserTest extends PublicTestCase
 
         // Assert
         $response->assertJsonValidationErrors(['published_state']);
-        $this->assertTrue($dungeonRoute->fresh()->isManagedByAi());
+        $this->assertTrue(self::freshModel($dungeonRoute)->isManagedByAi());
     }
 
     #[Test]
@@ -215,13 +215,13 @@ final class HandsAiManagedDungeonRouteOverToUserTest extends PublicTestCase
         // Assert
         $response->assertSuccessful();
         $this->assertTrue(DungeonRouteFavorite::query()->where('dungeon_route_id', $dungeonRoute->id)->exists());
-        $this->assertTrue($dungeonRoute->fresh()->isManagedByAi());
+        $this->assertTrue(self::freshModel($dungeonRoute)->isManagedByAi());
     }
 
     private function createUser(): User
     {
         $user = User::factory()->create();
-        $user->addRole(Role::firstWhere('name', Role::ROLE_USER));
+        $user->addRole(Role::query()->where('name', Role::ROLE_USER)->firstOrFail());
         $this->createdUsers[] = $user;
 
         return $user;

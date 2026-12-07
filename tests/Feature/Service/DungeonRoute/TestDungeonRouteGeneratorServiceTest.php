@@ -85,7 +85,7 @@ final class TestDungeonRouteGeneratorServiceTest extends PublicTestCase
             $dungeonRoutes = $this->service->generate($dungeon, User::findOrFail(1), 1, PublishedState::ALL[PublishedState::WORLD]);
 
             // Assert
-            $this->assertGeneratedRoute($dungeonRoutes->first(), $mappingVersion);
+            $this->assertGeneratedRoute($dungeonRoutes->firstOrFail(), $mappingVersion);
         } finally {
             $dungeonRoutes->each->delete();
         }
@@ -261,7 +261,7 @@ final class TestDungeonRouteGeneratorServiceTest extends PublicTestCase
         $npcEnemyForces = NpcEnemyForces::query()->where('mapping_version_id', $mappingVersion->id)->pluck('enemy_forces', 'npc_id');
         $keyOf          = static fn(Enemy $enemy) => $enemy->mdt_id === null ? '' : sprintf('%d-%d', $enemy->mdt_npc_id ?? $enemy->npc_id, $enemy->mdt_id);
 
-        $forcesByKey = $enemies->groupBy($keyOf)->map(static fn($sharingKey) => (int)round($sharingKey->avg(
+        $forcesByKey = $enemies->groupBy($keyOf)->map(static fn($sharingKey) => (int)round((float)$sharingKey->avg(
             static fn(Enemy $enemy) => (int)($enemy->enemy_forces_override ?? $npcEnemyForces->get($enemy->mdt_npc_id ?? $enemy->npc_id, 0)),
         )));
 

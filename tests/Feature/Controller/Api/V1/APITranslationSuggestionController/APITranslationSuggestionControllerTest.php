@@ -78,6 +78,8 @@ final class APITranslationSuggestionControllerTest extends PublicTestCase
     {
         // Arrange
         $suggestion = $this->createSuggestion(['key' => 'view_common.layout.footer.developer', 'source' => 'Developer', 'suggestion' => 'Entwickler']);
+        $author     = $suggestion->user;
+        $this->assertNotNull($author);
 
         // Act
         $response = $this->getJson(route('api.v1.translation_suggestions.index', ['project' => self::PROJECT]), $this->bearerOf(Role::ROLE_ADMIN));
@@ -94,7 +96,7 @@ final class APITranslationSuggestionControllerTest extends PublicTestCase
                     'key'        => 'view_common.layout.footer.developer',
                     'source'     => 'Developer',
                     'suggestion' => 'Entwickler',
-                    'author'     => ['id' => $suggestion->user_id, 'name' => $suggestion->user->name],
+                    'author'     => ['id' => $suggestion->user_id, 'name' => $author->name],
                     'created_at' => $suggestion->created_at->toIso8601String(),
                 ],
             ],
@@ -182,7 +184,7 @@ final class APITranslationSuggestionControllerTest extends PublicTestCase
     private function bearerOf(string $roleName): array
     {
         $user = User::factory()->create();
-        $user->addRole(Role::firstWhere('name', $roleName));
+        $user->addRole(Role::query()->where('name', $roleName)->firstOrFail());
         $this->createdUsers[] = $user;
 
         return ['Authorization' => sprintf('Bearer %s', $user->createToken('test', [ApiTokenScope::Admin->value])->accessToken)];

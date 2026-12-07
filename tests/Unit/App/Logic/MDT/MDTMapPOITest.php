@@ -46,6 +46,8 @@ final class MDTMapPOITest extends TestCase
         $this->assertSame('RIGHT', $poi->getTextAnchor());
         $this->assertSame('LEFT', $poi->getTextAnchorTo());
         $this->assertSame('QuestSkull', $poi->getSubType());
+        $this->assertNotNull($poi->getInfo());
+        $this->assertNotNull($poi->getInfo());
         $this->assertSame('Witherbark Prisoner', $poi->getInfo()['name']);
     }
 
@@ -133,8 +135,14 @@ final class MDTMapPOITest extends TestCase
 
         // Assert
         $this->assertSame(MDTMapPOIType::GenericItem, $poi->getType());
+        $this->assertNotNull($poi->getInfo());
+        $this->assertNotNull($poi->getInfo());
         $this->assertSame(135740, $poi->getInfo()['texture']);
+        $this->assertNotNull($poi->getInfo());
+        $this->assertNotNull($poi->getInfo());
         $this->assertSame(1254550, $poi->getInfo()['spellId']);
+        $this->assertNotNull($poi->getInfo());
+        $this->assertNotNull($poi->getInfo());
         $this->assertSame(20, $poi->getInfo()['size']);
         $this->assertNull($poi->getSubType());
         $this->assertNull($poi->getSizeMult());

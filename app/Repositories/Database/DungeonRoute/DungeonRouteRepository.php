@@ -85,7 +85,7 @@ class DungeonRouteRepository extends DatabaseRepository implements DungeonRouteR
                     });
             })
             ->where('updated_at', '<', now()->subMinutes(config('keystoneguru.thumbnail.refresh_min'))->toDateTimeString())
-            ->when($dungeonRoutes, function (EloquentBuilder $builder) use ($dungeonRoutes) {
+            ->when($dungeonRoutes, function (EloquentBuilder $builder, Collection $dungeonRoutes) {
                 // If we have a specific set of routes to refresh, only select those
                 $builder->whereIn('id', $dungeonRoutes->pluck('id'))
                     ->withExists(['dungeonRouteThumbnails as has_standard_thumbnail' => static function (EloquentBuilder $builder) {
@@ -288,11 +288,11 @@ class DungeonRouteRepository extends DatabaseRepository implements DungeonRouteR
                 'tags' => $tagsFilterFn,
             ])
             ->withCount('favorites')
-            ->when($dungeon, fn(EloquentBuilder $query) => $query->where('dungeon_id', $dungeon->id))
+            ->when($dungeon, fn(EloquentBuilder $query) => $query->where('dungeon_id', $dungeon?->id))
             ->whereRelation(
                 'dungeon.seasonDungeons',
                 'season_id',
-                $season->id,
+                $season?->id,
             )
             ->whereRelation('tags', $tagsFilterFn)
             ->orderBy('dungeon_id')
@@ -321,7 +321,7 @@ class DungeonRouteRepository extends DatabaseRepository implements DungeonRouteR
         $limit = 5;
 
         $candidateRoutesSql = $this->findRoutesBuilder(
-            new DungeonRouteSearchFilter($dungeonRoute->mappingVersion),
+            new DungeonRouteSearchFilter($dungeonRoute->getMappingVersionOrFail()),
             $dungeonRoute,
         )->selectRaw('id, public_key, title, popularity')
             // Need to add a popularity check so that we don't get all garbage routes as suggestions
@@ -419,6 +419,8 @@ class DungeonRouteRepository extends DatabaseRepository implements DungeonRouteR
         [$shroudedRoutes, $nonShroudedRoutes] = $existingRoutes->partition(
             static fn(DungeonRoute $dungeonRoute) => $dungeonRoute->getSeasonalAffix()?->key === Affix::AFFIX_SHROUDED,
         );
+        /** @var Collection<int, DungeonRoute> $shroudedRoutes partition() always returns two collections */
+        /** @var Collection<int, DungeonRoute> $nonShroudedRoutes partition() always returns two collections */
 
         return $this->queryEnemyForcesPerKillZoneForRouteIds($nonShroudedRoutes->pluck('id'), false)
             ->union($this->queryEnemyForcesPerKillZoneForRouteIds($shroudedRoutes->pluck('id'), true));
@@ -573,7 +575,7 @@ class DungeonRouteRepository extends DatabaseRepository implements DungeonRouteR
     public function chunkBySeasonAndDungeonIds(?Season $season, ?Collection $dungeonIds, int $chunkSize, Closure $callback): void
     {
         DungeonRoute::query()
-            ->when($season !== null, static fn(EloquentBuilder $builder) => $builder->where('season_id', $season->id))
+            ->when($season !== null, static fn(EloquentBuilder $builder) => $builder->where('season_id', $season?->id))
             ->when($dungeonIds !== null, static fn(EloquentBuilder $builder) => $builder->whereIn('dungeon_id', $dungeonIds))
             ->chunkById($chunkSize, $callback);
     }
@@ -599,7 +601,7 @@ class DungeonRouteRepository extends DatabaseRepository implements DungeonRouteR
                 $filter->username !== null,
                 fn(EloquentBuilder $query) => $query->whereRelation('author', 'name', 'LIKE', '%' . $filter->username . '%'),
             )
-            ->when($excludeDungeonRoute !== null, fn(EloquentBuilder $query) => $query->where('id', '!=', $excludeDungeonRoute->id))
+            ->when($excludeDungeonRoute !== null, fn(EloquentBuilder $query) => $query->where('id', '!=', $excludeDungeonRoute?->id))
             ->when($filter->title !== null, fn(EloquentBuilder $query) => $query->where('title', 'like', '%' . $filter->title . '%'))
             ->when($filter->minKeyLevel !== null, fn(EloquentBuilder $query) => $query->where('level_min', '>=', $filter->minKeyLevel))
             ->when($filter->maxKeyLevel !== null, fn(EloquentBuilder $query) => $query->where('level_max', '<=', $filter->maxKeyLevel))
@@ -778,7 +780,7 @@ class DungeonRouteRepository extends DatabaseRepository implements DungeonRouteR
     {
         return $this->ownedOutsideTeamQuery($user)
             ->with('dungeon')
-            ->when($dungeon !== null, static fn(EloquentBuilder $query) => $query->where('dungeon_id', $dungeon->id))
+            ->when($dungeon !== null, static fn(EloquentBuilder $query) => $query->where('dungeon_id', $dungeon?->id))
             ->orderByDesc('updated_at')
             ->orderByDesc('id')
             ->paginate($perPage, ['*'], 'page', $page);

@@ -14,10 +14,10 @@ trait FindsMdtNpcIndex
      *
      * @param Collection<int, Enemy> $mdtEnemies
      */
-    private function findMdtNpcIndex(Collection $mdtEnemies, int $npcId, ?int $mdtId, ?int $floorId): int
+    private function findMdtNpcIndex(Collection $mdtEnemies, ?int $npcId, ?int $mdtId, ?int $floorId): int
     {
         $mdtNpcIndex = -1;
-        if ($mdtId === null) {
+        if ($mdtId === null || $npcId === null) {
             return $mdtNpcIndex;
         }
 

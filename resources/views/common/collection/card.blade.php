@@ -22,7 +22,7 @@ $showAuthor ??= false;
 $coverUrls = $dungeonRoutes
     ->take(4)
     ->map(static fn(DungeonRoute $dungeonRoute): string => $dungeonRoute->has_thumbnail
-        ? $dungeonRoute->thumbnails->first()->getURL()
+        ? ($dungeonRoute->thumbnails->first()?->getURL() ?? $dungeonRoute->dungeon->getImage32Url())
         : $dungeonRoute->dungeon->getImage32Url())
     ->values();
 ?>

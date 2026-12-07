@@ -39,7 +39,8 @@ final class HeatmapDataRateLimitTest extends PublicTestCase
     {
         // Arrange - one request per hour is enough to prove the throttle is applied to the route
         $this->overrideHttpRateLimit(1);
-        $dungeon   = Dungeon::firstWhere('key', DungeonKey::THE_STONEVAULT->value);
+        $dungeon = Dungeon::firstWhere('key', DungeonKey::THE_STONEVAULT->value);
+        self::assertNotNull($dungeon);
         $eventType = CombatLogEventEventType::NpcDeath;
         $dataType  = CombatLogEventDataType::PlayerPosition;
         $this->stubGridAggregation($dungeon, $eventType, $dataType);

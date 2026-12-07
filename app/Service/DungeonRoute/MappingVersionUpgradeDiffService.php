@@ -45,7 +45,7 @@ readonly class MappingVersionUpgradeDiffService implements MappingVersionUpgrade
         MappingVersion $newMappingVersion,
         ?DungeonRoute  $upgradedDungeonRoute = null,
     ): MappingVersionUpgradeDiff {
-        $oldMappingVersion = $original->mappingVersion;
+        $oldMappingVersion = $original->getMappingVersionOrFail();
         $teeming           = (bool)$original->teeming;
 
         $oldEnemies = $this->loadEnemies($oldMappingVersion);
@@ -54,7 +54,7 @@ readonly class MappingVersionUpgradeDiffService implements MappingVersionUpgrade
         $oldEnemiesById      = $oldEnemies->keyBy('id');
         $newEnemiesByPullKey = $newEnemies
             ->filter(static fn(Enemy $enemy): bool => MappingVersionUpgradeMatchKey::forEnemyAsPullEnemy($enemy) !== null)
-            ->groupBy(static fn(Enemy $enemy): string => MappingVersionUpgradeMatchKey::forEnemyAsPullEnemy($enemy));
+            ->groupBy(static fn(Enemy $enemy): string => (string)MappingVersionUpgradeMatchKey::forEnemyAsPullEnemy($enemy));
 
         $original->loadMissing('killZones.killZoneEnemies.npc');
 

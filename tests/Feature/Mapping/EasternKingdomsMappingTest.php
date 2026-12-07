@@ -36,8 +36,8 @@ final class EasternKingdomsMappingTest extends TestCase
         $this->assertSame('dungeons.classic.eastern_kingdoms.abbreviation', $dungeon->abbreviation);
         $this->assertCount(26, $realFloors);
         $this->assertCount(1, $facadeFloors);
-        $this->assertSame('dungeons.classic.eastern_kingdoms.floors.elwynn_forest', $dungeon->floors->firstWhere('default', true)->name);
-        $this->assertSame(27, $facadeFloors->first()->index);
+        $this->assertSame('dungeons.classic.eastern_kingdoms.floors.elwynn_forest', $dungeon->floors->where('default', true)->firstOrFail()->name);
+        $this->assertSame(27, $facadeFloors->firstOrFail()->index);
         $this->assertSame($realFloors->count(), $realFloors->pluck('ui_map_id')->unique()->count());
         foreach ($dungeon->floors as $floor) {
             /** @var Floor $floor */
@@ -113,7 +113,7 @@ final class EasternKingdomsMappingTest extends TestCase
     public function calculateMapLocationForIngameLocation_givenZonesOnFacade_returnsNorthUpEastRight(): void
     {
         // Arrange
-        $facade = $this->getEasternKingdoms()->floors->firstWhere('facade', true);
+        $facade = $this->getEasternKingdoms()->floors->where('facade', true)->firstOrFail();
 
         // Act
         $tirisfalGlades     = $this->getFloorCenterOn($this->getFloor('tirisfal_glades'), $facade);
@@ -132,7 +132,7 @@ final class EasternKingdomsMappingTest extends TestCase
         // Arrange
         $coordinatesService = app(CoordinatesServiceInterface::class);
         $dungeon            = $this->getEasternKingdoms();
-        $facade             = $dungeon->floors->firstWhere('facade', true);
+        $facade             = $dungeon->floors->where('facade', true)->firstOrFail();
         $mappingVersion     = $this->getMappingVersion();
 
         /** @var Floor $floor */
@@ -154,6 +154,7 @@ final class EasternKingdomsMappingTest extends TestCase
                 );
 
                 // Assert
+                self::assertNotNull($viaFloorUnion->getFloor());
                 $this->assertSame($facade->id, $viaFloorUnion->getFloor()->id, $floor->name);
                 $this->assertEqualsWithDelta($direct->getLat(), $viaFloorUnion->getLat(), 0.1, $floor->name);
                 $this->assertEqualsWithDelta($direct->getLng(), $viaFloorUnion->getLng(), 0.1, $floor->name);
@@ -179,7 +180,9 @@ final class EasternKingdomsMappingTest extends TestCase
         $result = $coordinatesService->convertFacadeMapLocationToMapLocation($mappingVersion, $facadeLatLng);
 
         // Assert
+        self::assertNotNull($facadeLatLng->getFloor());
         $this->assertTrue((bool)$facadeLatLng->getFloor()->facade);
+        self::assertNotNull($result->getFloor());
         $this->assertSame($zone->id, $result->getFloor()->id);
         $this->assertEqualsWithDelta($latLng->getLat(), $result->getLat(), 0.01);
         $this->assertEqualsWithDelta($latLng->getLng(), $result->getLng(), 0.01);
@@ -228,7 +231,7 @@ final class EasternKingdomsMappingTest extends TestCase
         // Arrange
         $mappingVersion = $this->getMappingVersion();
         $dungeon        = $this->getEasternKingdoms();
-        $facade         = $dungeon->floors->firstWhere('facade', true);
+        $facade         = $dungeon->floors->where('facade', true)->firstOrFail();
 
         // Act
         $markers = DungeonFloorSwitchMarker::query()
@@ -270,12 +273,15 @@ final class EasternKingdomsMappingTest extends TestCase
     {
         $gameVersion = GameVersion::query()->where('key', GameVersion::GAME_VERSION_FOREVER)->firstOrFail();
 
-        return $this->getEasternKingdoms()->getCurrentMappingVersionForGameVersion($gameVersion);
+        $mappingVersion = $this->getEasternKingdoms()->getCurrentMappingVersionForGameVersion($gameVersion);
+        $this->assertNotNull($mappingVersion);
+
+        return $mappingVersion;
     }
 
     private function getFloor(string $zoneKey): Floor
     {
-        return $this->getEasternKingdoms()->floors->firstWhere('name', sprintf('dungeons.classic.eastern_kingdoms.floors.%s', $zoneKey));
+        return $this->getEasternKingdoms()->floors->where('name', sprintf('dungeons.classic.eastern_kingdoms.floors.%s', $zoneKey))->firstOrFail();
     }
 
     private function getFloorCenterOn(Floor $floor, Floor $onFloor): LatLng

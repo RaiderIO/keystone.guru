@@ -81,31 +81,31 @@ class CombatLogRouteCombatLogEventsBuilder extends CombatLogRouteCorrectionBuild
         $result = collect();
 
         try {
-            $this->log->getCombatLogEventsStart($this->combatLogRoute->metadata->runId);
+            $this->log->getCombatLogEventsStart($this->combatLogRoute->getMetadata()->runId);
 
             $correctedCombatLogRoute = $this->getCombatLogRoute();
 
             $now   = Carbon::now();
-            $start = Carbon::createFromFormat(CombatLogRouteRequestDto::DATE_TIME_FORMAT, $correctedCombatLogRoute->challengeMode->start);
-            $end   = Carbon::createFromFormat(CombatLogRouteRequestDto::DATE_TIME_FORMAT, $correctedCombatLogRoute->challengeMode->end);
+            $start = $correctedCombatLogRoute->getChallengeMode()->getStartCarbon();
+            $end   = $correctedCombatLogRoute->getChallengeMode()->getEndCarbon();
 
             foreach ($correctedCombatLogRoute->npcs as $npc) {
                 $result->push(new CombatLogEvent(array_merge(
-                    $this->getBaseCombatLogEventAttributes($correctedCombatLogRoute, $now, $start, $end, $npc->coord->uiMapId),
+                    $this->getBaseCombatLogEventAttributes($correctedCombatLogRoute, $now, $start, $end, $npc->getCoord()->getUiMapId()),
                     [
                         // Original event location
-                        'pos_x'      => round($npc->coord->x, 2),
-                        'pos_y'      => round($npc->coord->y, 2),
-                        'pos_grid_x' => $npc->gridCoord->x,
-                        'pos_grid_y' => $npc->gridCoord->y,
+                        'pos_x'      => round($npc->getCoord()->getX(), 2),
+                        'pos_y'      => round($npc->getCoord()->getY(), 2),
+                        'pos_grid_x' => $npc->getGridCoord()->x,
+                        'pos_grid_y' => $npc->getGridCoord()->y,
                         'event_type' => CombatLogEventEventType::NpcDeath->value,
                         'context'    => json_encode([
                             '@timestamp' => $npc->getDiedAt(),
                             // Resolved enemy location
-                            'pos_enemy_x'      => $npc->coordEnemy->x,
-                            'pos_enemy_y'      => $npc->coordEnemy->y,
-                            'pos_enemy_grid_x' => $npc->gridCoordEnemy->x,
-                            'pos_enemy_grid_y' => $npc->gridCoordEnemy->y,
+                            'pos_enemy_x'      => $npc->getCoordEnemy()->x,
+                            'pos_enemy_y'      => $npc->getCoordEnemy()->y,
+                            'pos_enemy_grid_x' => $npc->getGridCoordEnemy()->x,
+                            'pos_enemy_grid_y' => $npc->getGridCoordEnemy()->y,
                         ]),
                     ],
                 )));
@@ -113,13 +113,13 @@ class CombatLogRouteCombatLogEventsBuilder extends CombatLogRouteCorrectionBuild
 
             foreach ($correctedCombatLogRoute->spells as $spell) {
                 $result->push(new CombatLogEvent(array_merge(
-                    $this->getBaseCombatLogEventAttributes($correctedCombatLogRoute, $now, $start, $end, $spell->coord->uiMapId),
+                    $this->getBaseCombatLogEventAttributes($correctedCombatLogRoute, $now, $start, $end, $spell->getCoord()->getUiMapId()),
                     [
                         // Original event location
-                        'pos_x'      => round($spell->coord->x, 2),
-                        'pos_y'      => round($spell->coord->y, 2),
-                        'pos_grid_x' => $spell->gridCoord->x,
-                        'pos_grid_y' => $spell->gridCoord->y,
+                        'pos_x'      => round($spell->getCoord()->getX(), 2),
+                        'pos_y'      => round($spell->getCoord()->getY(), 2),
+                        'pos_grid_x' => $spell->getGridCoord()->x,
+                        'pos_grid_y' => $spell->getGridCoord()->y,
                         'event_type' => CombatLogEventEventType::PlayerSpell->value,
                         'context'    => json_encode([
                             '@timestamp' => $spell->getCastAt(),
@@ -131,13 +131,13 @@ class CombatLogRouteCombatLogEventsBuilder extends CombatLogRouteCorrectionBuild
 
             foreach ($correctedCombatLogRoute->playerDeaths ?? [] as $playerDeath) { // @phpstan-ignore nullCoalesce.property
                 $result->push(new CombatLogEvent(array_merge(
-                    $this->getBaseCombatLogEventAttributes($correctedCombatLogRoute, $now, $start, $end, $playerDeath->coord->uiMapId),
+                    $this->getBaseCombatLogEventAttributes($correctedCombatLogRoute, $now, $start, $end, $playerDeath->getCoord()->getUiMapId()),
                     [
                         // Original event location
-                        'pos_x'      => round($playerDeath->coord->x, 2),
-                        'pos_y'      => round($playerDeath->coord->y, 2),
-                        'pos_grid_x' => $playerDeath->gridCoord->x,
-                        'pos_grid_y' => $playerDeath->gridCoord->y,
+                        'pos_x'      => round($playerDeath->getCoord()->getX(), 2),
+                        'pos_y'      => round($playerDeath->getCoord()->getY(), 2),
+                        'pos_grid_x' => $playerDeath->getGridCoord()->x,
+                        'pos_grid_y' => $playerDeath->getGridCoord()->y,
                         'event_type' => CombatLogEventEventType::PlayerDeath->value,
                         'context'    => json_encode([
                             '@timestamp'   => $playerDeath->getDiedAt(),
@@ -168,24 +168,24 @@ class CombatLogRouteCombatLogEventsBuilder extends CombatLogRouteCorrectionBuild
     ): array {
         // The metadata and challenge mode fields defaulted here are still optional in the combat log route request
         return [
-            'run_id'             => $correctedCombatLogRoute->metadata->runId,
-            'keystone_run_id'    => $correctedCombatLogRoute->metadata->keystoneRunId,
-            'logged_run_id'      => $correctedCombatLogRoute->metadata->loggedRunId,
-            'period'             => $correctedCombatLogRoute->metadata->period ?? 0,
-            'season'             => $correctedCombatLogRoute->metadata->season ?? '',
-            'region_id'          => $correctedCombatLogRoute->metadata->regionId,
-            'realm_type'         => $correctedCombatLogRoute->metadata->realmType ?? '',
-            'wow_instance_id'    => $correctedCombatLogRoute->metadata->wowInstanceId,
-            'challenge_mode_id'  => $correctedCombatLogRoute->challengeMode->challengeModeId,
-            'level'              => $correctedCombatLogRoute->challengeMode->level,
-            'affix_ids'          => json_encode($correctedCombatLogRoute->challengeMode->affixes),
-            'success'            => $correctedCombatLogRoute->challengeMode->success,
+            'run_id'             => $correctedCombatLogRoute->getMetadata()->runId,
+            'keystone_run_id'    => $correctedCombatLogRoute->getMetadata()->keystoneRunId,
+            'logged_run_id'      => $correctedCombatLogRoute->getMetadata()->loggedRunId,
+            'period'             => $correctedCombatLogRoute->getMetadata()->period ?? 0,
+            'season'             => $correctedCombatLogRoute->getMetadata()->season ?? '',
+            'region_id'          => $correctedCombatLogRoute->getMetadata()->regionId,
+            'realm_type'         => $correctedCombatLogRoute->getMetadata()->realmType ?? '',
+            'wow_instance_id'    => $correctedCombatLogRoute->getMetadata()->wowInstanceId,
+            'challenge_mode_id'  => $correctedCombatLogRoute->getChallengeMode()->challengeModeId,
+            'level'              => $correctedCombatLogRoute->getChallengeMode()->level,
+            'affix_ids'          => json_encode($correctedCombatLogRoute->getChallengeMode()->affixes),
+            'success'            => $correctedCombatLogRoute->getChallengeMode()->success,
             'start'              => $start,
             'end'                => $end,
-            'duration_ms'        => $correctedCombatLogRoute->challengeMode->durationMs,
-            'par_time_ms'        => $correctedCombatLogRoute->challengeMode->parTimeMs ?? 0,
-            'timer_fraction'     => $correctedCombatLogRoute->challengeMode->timerFraction ?? 0,
-            'num_deaths'         => $correctedCombatLogRoute->challengeMode->numDeaths ?? 0,
+            'duration_ms'        => $correctedCombatLogRoute->getChallengeMode()->durationMs,
+            'par_time_ms'        => $correctedCombatLogRoute->getChallengeMode()->parTimeMs ?? 0,
+            'timer_fraction'     => $correctedCombatLogRoute->getChallengeMode()->timerFraction ?? 0,
+            'num_deaths'         => $correctedCombatLogRoute->getChallengeMode()->numDeaths ?? 0,
             'ui_map_id'          => $uiMapId,
             'num_members'        => $correctedCombatLogRoute->roster?->numMembers ?? 0, // @phpstan-ignore nullsafe.neverNull
             'average_item_level' => $correctedCombatLogRoute->roster?->averageItemLevel ?? 0, // @phpstan-ignore nullsafe.neverNull

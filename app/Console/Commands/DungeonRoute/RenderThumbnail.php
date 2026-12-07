@@ -110,7 +110,7 @@ class RenderThumbnail extends Command
 
         // Mirror queueThumbnailRefresh: render exactly the floor(s) the map facade would show.
         return $dungeonRoute->dungeon
-            ->floorsForMapFacade($dungeonRoute->mappingVersion, true)
+            ->floorsForMapFacade($dungeonRoute->getMappingVersionOrFail(), true)
             ->active()
             ->get();
     }

@@ -35,7 +35,7 @@ class DungeonRouteControllerUpgradeDraftTest extends PublicTestCase
     private function createUser(): User
     {
         $user = User::factory()->create();
-        $user->addRole(Role::firstWhere('name', Role::ROLE_USER));
+        $user->addRole(Role::query()->where('name', Role::ROLE_USER)->firstOrFail());
 
         $this->cleanup[] = $user;
 
@@ -49,7 +49,7 @@ class DungeonRouteControllerUpgradeDraftTest extends PublicTestCase
     private function createOutdatedRoute(User $owner): DungeonRoute
     {
         $dungeon        = $this->findDungeon(facadeEnabled: false, requireDefaultFloor: true)[0];
-        $mappingVersion = $dungeon->getCurrentMappingVersion(null, null);
+        $mappingVersion = self::currentMappingVersion($dungeon);
 
         $newMappingVersion = MappingVersion::create([
             'game_version_id'                 => $mappingVersion->game_version_id,
@@ -323,7 +323,7 @@ class DungeonRouteControllerUpgradeDraftTest extends PublicTestCase
 
             Enemy::create([
                 'mapping_version_id' => $newMappingVersionId,
-                'floor_id'           => $draft->dungeon->floors->first()->id,
+                'floor_id'           => $draft->dungeon->floors->firstOrFail()->id,
                 'npc_id'             => null,
                 'teeming'            => null,
                 'required'           => true,

@@ -49,7 +49,7 @@ class Random extends Command
         DungeonRouteServiceInterface         $dungeonRouteService,
         RaiderIOApiServiceInterface          $raiderIOApiService,
     ): int {
-        $season = Season::first();
+        $season = Season::firstOrFail();
         $job    = new ProcessCombatLogSegments(
             $season,
             0,

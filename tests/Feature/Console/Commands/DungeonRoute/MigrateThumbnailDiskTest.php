@@ -21,8 +21,9 @@ final class MigrateThumbnailDiskTest extends PublicTestCase
     private function createThumbnailWithFile(string $disk, string $path): DungeonRouteThumbnail
     {
         $dungeon        = $this->getDungeonWithNonFacadeFloor();
-        $mappingVersion = $dungeon->getCurrentMappingVersion(null, null);
+        $mappingVersion = self::currentMappingVersion($dungeon);
         $floor          = $dungeon->floors()->where('facade', false)->first();
+        self::assertNotNull($floor);
 
         $dungeonRoute = DungeonRoute::factory()->create([
             'dungeon_id'         => $dungeon->id,
@@ -59,8 +60,11 @@ final class MigrateThumbnailDiskTest extends PublicTestCase
             $this->artisan(MigrateThumbnailDisk::class)->assertSuccessful();
 
             // Assert
+            self::assertNotNull($thumbnail->file);
             $thumbnail->file->refresh();
+            self::assertNotNull($thumbnail->file);
             $this->assertSame('public', $thumbnail->file->disk);
+            self::assertNotNull($thumbnail->file);
             $this->assertSame('thumbnails/KEY1234/file.jpg', $thumbnail->file->path);
             Storage::disk('public')->assertExists('thumbnails/KEY1234/file.jpg');
         } finally {
@@ -83,7 +87,9 @@ final class MigrateThumbnailDiskTest extends PublicTestCase
             $this->artisan(MigrateThumbnailDisk::class)->assertSuccessful();
 
             // Assert
+            self::assertNotNull($thumbnail->file);
             $thumbnail->file->refresh();
+            self::assertNotNull($thumbnail->file);
             $this->assertSame('local', $thumbnail->file->disk);
             Storage::disk('public')->assertMissing('thumbnails/MISSING/file.jpg');
         } finally {
@@ -110,7 +116,9 @@ final class MigrateThumbnailDiskTest extends PublicTestCase
             $this->artisan(MigrateThumbnailDisk::class)->assertFailed();
 
             // Assert
+            self::assertNotNull($thumbnail->file);
             $thumbnail->file->refresh();
+            self::assertNotNull($thumbnail->file);
             $this->assertSame('local', $thumbnail->file->disk);
             Storage::disk('public')->assertMissing('thumbnails/KEY5678/file.jpg');
         } finally {

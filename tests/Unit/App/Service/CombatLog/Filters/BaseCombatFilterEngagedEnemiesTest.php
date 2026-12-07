@@ -45,7 +45,7 @@ final class BaseCombatFilterEngagedEnemiesTest extends PublicTestCase
         $this->assertSame([self::ALIVE_GUID], $engagedEnemies->keys()->all());
         $this->assertSame(
             '2026-03-07 21:14:55',
-            $engagedEnemies->get(self::ALIVE_GUID)->getTimestamp()->toDateTimeString(),
+            self::itemAt($engagedEnemies, self::ALIVE_GUID)->getTimestamp()->toDateTimeString(),
             'The engaged enemy must carry the event it was first seen in, as its EnemyEngaged would',
         );
     }

@@ -35,7 +35,7 @@ class ExpansionSeasonAffixGroups
 
         if ($season !== null) {
             $this->featuredAffixes = $seasonAffixGroupService->getFeaturedAffixes($season);
-            $this->allAffixGroups  = $expansionSeason->getSeason()->affixGroups()
+            $this->allAffixGroups  = $season->affixGroups()
                 ->with(['affixes:affixes.id,affixes.key,affixes.name,affixes.description'])
                 ->get();
         } else {

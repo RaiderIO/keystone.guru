@@ -58,7 +58,7 @@ final class MDTMappingImportPreservesExistingGameVersionTest extends PublicTestC
         $this->assertSame([], $failures, 'The import itself must not have failed for any NPC.');
         $this->assertSame(
             GameVersion::ALL[GameVersion::GAME_VERSION_MOP],
-            $npc->fresh()->game_version_id,
+            self::freshModel($npc)->game_version_id,
             'Re-importing must not overwrite an already-curated game_version_id.',
         );
     }

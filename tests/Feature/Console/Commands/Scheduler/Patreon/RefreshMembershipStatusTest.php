@@ -453,6 +453,7 @@ final class RefreshMembershipStatusTest extends PublicTestCase
         $syncRun = PatreonSyncRun::query()->latest('id')->firstOrFail();
         $this->assertSame(40, $syncRun->members_failed);
         $this->assertNotNull($syncRun->finished_at);
+        $this->assertNotNull($syncRun->failure_reason);
         $this->assertSame(255, mb_strlen($syncRun->failure_reason));
         $this->assertStringStartsWith('Unable to update the memberships of 40 member(s): member-1, member-2, ', $syncRun->failure_reason);
     }

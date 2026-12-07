@@ -235,7 +235,7 @@ final class AjaxMapEditorFacadeCoordinatesTest extends AjaxPublicTestCase
         $originalMapStyle = $user->map_facade_style;
         $user->update(['map_facade_style' => User::MAP_FACADE_STYLE_SPLIT_FLOORS]);
         // The authenticated instance is what getCurrentUserMapFacadeStyle() reads, so re-auth it
-        $this->actingAs($user->fresh());
+        $this->actingAs(self::freshModel($user));
 
         try {
             // Act
@@ -326,6 +326,7 @@ final class AjaxMapEditorFacadeCoordinatesTest extends AjaxPublicTestCase
             /** @var EnemyPack $storedEnemyPack */
             $storedEnemyPack = EnemyPack::query()->findOrFail($enemyPackId);
             $this->assertEquals($realFloor->id, $storedEnemyPack->floor_id);
+            self::assertNotNull($storedEnemyPack->polyline);
             $this->assertEquals($verticesJson, $storedEnemyPack->polyline->vertices_json);
         } finally {
             $this->deleteEnemyPack($enemyPackId);
@@ -361,12 +362,14 @@ final class AjaxMapEditorFacadeCoordinatesTest extends AjaxPublicTestCase
             /** @var EnemyPack $storedEnemyPack */
             $storedEnemyPack = EnemyPack::query()->findOrFail($enemyPackId);
             $this->assertEquals($expectedFloor->id, $storedEnemyPack->floor_id);
+            self::assertNotNull($storedEnemyPack->polyline);
             $this->assertNotEquals($verticesJson, $storedEnemyPack->polyline->vertices_json);
 
             // ... and the facade map context converts them back to what was drawn
             $mapContextEnemyPack = $mappingVersion->mapContextEnemyPacks(app(CoordinatesServiceInterface::class), true)
                 ->firstOrFail(static fn(EnemyPack $enemyPack) => $enemyPack->id === $enemyPackId);
             $this->assertEquals($facadeFloor->id, $mapContextEnemyPack->floor_id);
+            self::assertNotNull($mapContextEnemyPack->polyline);
             foreach (json_decode($mapContextEnemyPack->polyline->vertices_json, true) as $vertex) {
                 $this->assertEqualsWithDelta($facadeLatLng->getLat(), $vertex['lat'], 0.0001);
                 $this->assertEqualsWithDelta($facadeLatLng->getLng(), $vertex['lng'], 0.0001);
@@ -400,6 +403,7 @@ final class AjaxMapEditorFacadeCoordinatesTest extends AjaxPublicTestCase
             /** @var MountableArea $storedMountableArea */
             $storedMountableArea = MountableArea::query()->findOrFail($mountableAreaId);
             $this->assertEquals($realFloor->id, $storedMountableArea->floor_id);
+            self::assertNotNull($storedMountableArea->polyline);
             $this->assertEquals($verticesJson, $storedMountableArea->polyline->vertices_json);
         } finally {
             $this->deleteMountableArea($mountableAreaId);
@@ -434,12 +438,14 @@ final class AjaxMapEditorFacadeCoordinatesTest extends AjaxPublicTestCase
             /** @var MountableArea $storedMountableArea */
             $storedMountableArea = MountableArea::query()->findOrFail($mountableAreaId);
             $this->assertEquals($expectedFloor->id, $storedMountableArea->floor_id);
+            self::assertNotNull($storedMountableArea->polyline);
             $this->assertNotEquals($verticesJson, $storedMountableArea->polyline->vertices_json);
 
             // ... and the facade map context converts them back to what was drawn
             $mapContextMountableArea = $mappingVersion->mapContextMountableAreas(app(CoordinatesServiceInterface::class), true)
                 ->firstOrFail(static fn(MountableArea $mountableArea) => $mountableArea->id === $mountableAreaId);
             $this->assertEquals($facadeFloor->id, $mapContextMountableArea->floor_id);
+            self::assertNotNull($mapContextMountableArea->polyline);
             foreach (json_decode($mapContextMountableArea->polyline->vertices_json, true) as $vertex) {
                 $this->assertEqualsWithDelta($facadeLatLng->getLat(), $vertex['lat'], 0.0001);
                 $this->assertEqualsWithDelta($facadeLatLng->getLng(), $vertex['lng'], 0.0001);

@@ -143,7 +143,7 @@ final class CreateMappingVersionTest extends PublicTestCase
             ]);
 
             /** @var GameVersion $gameVersion */
-            $gameVersion = GameVersion::firstWhere('key', GameVersion::GAME_VERSION_RETAIL);
+            $gameVersion = GameVersion::query()->where('key', GameVersion::GAME_VERSION_RETAIL)->firstOrFail();
 
             $mappingVersion = MappingVersion::create([
                 'dungeon_id'            => $dungeon->id,

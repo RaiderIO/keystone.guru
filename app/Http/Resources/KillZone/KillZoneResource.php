@@ -33,7 +33,7 @@ class KillZoneResource extends JsonResource
         return [
             'description' => $this->description,
             'spells'      => $this->spells->map(fn(Spell $spell) => $spell->id)->toArray(),
-            'enemies'     => $this->killZoneEnemies->map(fn(KillZoneEnemy $enemy) => new KillZoneEnemyResource($enemy, $this->dungeonRoute->mappingVersion))->toArray(),
+            'enemies'     => $this->killZoneEnemies->map(fn(KillZoneEnemy $enemy) => new KillZoneEnemyResource($enemy, $this->dungeonRoute->getMappingVersionOrFail()))->toArray(),
         ];
     }
 }

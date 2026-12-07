@@ -29,7 +29,7 @@ final class SeasonsOfExpansionCacheTest extends PublicTestCase
 
         $expansion = Expansion::findOrFail(Expansion::ALL[Expansion::EXPANSION_SHADOWLANDS]);
         $region    = GameServerRegion::getUserOrDefaultRegion(null);
-        $date      = Carbon::create(2022, 9, 1);
+        $date      = Carbon::createStrict(2022, 9, 1);
 
         try {
             $this->newSeasonService()->getSeasonAt($date, $expansion, $region);
@@ -57,7 +57,7 @@ final class SeasonsOfExpansionCacheTest extends PublicTestCase
 
         $expansion = Expansion::findOrFail(Expansion::ALL[Expansion::EXPANSION_SHADOWLANDS]);
         $region    = GameServerRegion::getUserOrDefaultRegion(null);
-        $date      = Carbon::create(2022, 9, 1);
+        $date      = Carbon::createStrict(2022, 9, 1);
 
         try {
             $this->newSeasonService()->getSeasonAt($date, $expansion, $region);
@@ -89,10 +89,10 @@ final class SeasonsOfExpansionCacheTest extends PublicTestCase
         $region    = GameServerRegion::getUserOrDefaultRegion(null);
 
         try {
-            $seasonS3 = $this->newSeasonService()->getSeasonAt(Carbon::create(2022, 5, 1), $expansion, $region);
+            $seasonS3 = $this->newSeasonService()->getSeasonAt(Carbon::createStrict(2022, 5, 1), $expansion, $region);
 
             // Act
-            $seasonS4 = $this->newSeasonService()->getSeasonAt(Carbon::create(2022, 9, 1), $expansion, $region);
+            $seasonS4 = $this->newSeasonService()->getSeasonAt(Carbon::createStrict(2022, 9, 1), $expansion, $region);
 
             // Assert
             $this->assertSame(Season::SEASON_SL_S3, $seasonS3?->id);

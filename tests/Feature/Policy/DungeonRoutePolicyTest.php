@@ -297,7 +297,7 @@ final class DungeonRoutePolicyTest extends PublicTestCase
             // $route->mappingVersion), so hasKilledAllRequiredEnemies()'s loadMissing() would silently keep using
             // the stale, pre-swap mapping version without this - see the sibling
             // publish_givenOwnerOfRouteMissingRequiredEnemies_returnsDenied test for the same pattern.
-            $result = $this->policy->publish($owner, $route->fresh());
+            $result = $this->policy->publish($owner, self::freshModel($route));
 
             // Assert
             $this->assertTrue($result->allowed());
@@ -322,7 +322,7 @@ final class DungeonRoutePolicyTest extends PublicTestCase
             $mappingVersionId = $this->giveRouteAnUnkilledRequiredEnemy($route);
 
             // Act
-            $result = $this->policy->publish($owner, $route->fresh(), PublishedState::WORLD);
+            $result = $this->policy->publish($owner, self::freshModel($route), PublishedState::WORLD);
 
             // Assert
             $this->assertTrue($result->denied());
@@ -345,7 +345,7 @@ final class DungeonRoutePolicyTest extends PublicTestCase
             $mappingVersionId = $this->giveRouteAnUnkilledRequiredEnemy($route);
 
             // Act
-            $result = $this->policy->publish($owner, $route->fresh(), PublishedState::UNPUBLISHED);
+            $result = $this->policy->publish($owner, self::freshModel($route), PublishedState::UNPUBLISHED);
 
             // Assert
             $this->assertTrue($result->allowed());
@@ -369,7 +369,7 @@ final class DungeonRoutePolicyTest extends PublicTestCase
             $mappingVersionId = $this->giveRouteAnEmptyMappingVersion($route);
 
             // Act
-            $result = $this->policy->publish($nonOwner, $route->fresh());
+            $result = $this->policy->publish($nonOwner, self::freshModel($route));
 
             // Assert
             $this->assertTrue($result->denied());
@@ -396,7 +396,7 @@ final class DungeonRoutePolicyTest extends PublicTestCase
             $mappingVersionId = $this->giveRouteAnEmptyMappingVersion($route);
 
             // Act
-            $result = $this->policy->publish($admin, $route->fresh());
+            $result = $this->policy->publish($admin, self::freshModel($route));
 
             // Assert
             $this->assertTrue($result->allowed());
@@ -968,7 +968,8 @@ final class DungeonRoutePolicyTest extends PublicTestCase
     private function giveRouteAnEmptyMappingVersion(DungeonRoute $route): int
     {
         $current = $route->mappingVersion;
-        $now     = Carbon::now()->toDateTimeString();
+        self::assertNotNull($current);
+        $now = Carbon::now()->toDateTimeString();
 
         // Inserted quietly, as MappingService::copyMappingVersionToDungeon() does - see
         // giveRouteAnUnkilledRequiredEnemy() below for why.
@@ -997,7 +998,8 @@ final class DungeonRoutePolicyTest extends PublicTestCase
     private function giveRouteAnUnkilledRequiredEnemy(DungeonRoute $route): int
     {
         $current = $route->mappingVersion;
-        $now     = Carbon::now()->toDateTimeString();
+        self::assertNotNull($current);
+        $now = Carbon::now()->toDateTimeString();
 
         // Inserted quietly, as MappingService::copyMappingVersionToDungeon() does - MappingVersion's `created` hook
         // clones the entire previous mapping into the new version, which would drag the dungeon's own seeded
@@ -1017,7 +1019,7 @@ final class DungeonRoutePolicyTest extends PublicTestCase
 
         Enemy::create([
             'mapping_version_id' => $mappingVersion->id,
-            'floor_id'           => $mappingVersion->dungeon->floors->first()->id,
+            'floor_id'           => $mappingVersion->dungeon->floors->firstOrFail()->id,
             'npc_id'             => null,
             'teeming'            => null,
             'required'           => true,

@@ -24,7 +24,7 @@ final class DungeonRepositoryTest extends PublicTestCase
         parent::setUp();
 
         $this->repository        = new DungeonRepository();
-        $this->retailGameVersion = GameVersion::firstWhere('key', GameVersion::GAME_VERSION_RETAIL);
+        $this->retailGameVersion = GameVersion::query()->where('key', GameVersion::GAME_VERSION_RETAIL)->firstOrFail();
     }
 
     #[Test]
@@ -57,7 +57,8 @@ final class DungeonRepositoryTest extends PublicTestCase
     {
         // Arrange
         /** @var Dungeon $dungeon */
-        $dungeon = Dungeon::whereNotNull('challenge_mode_id')->first();
+        $dungeon = Dungeon::whereNotNull('challenge_mode_id')->firstOrFail();
+        $this->assertNotNull($dungeon->challenge_mode_id);
 
         // Act
         $result = $this->repository->getByChallengeModeIdOrFail($dungeon->challenge_mode_id);
@@ -83,6 +84,7 @@ final class DungeonRepositoryTest extends PublicTestCase
         // Arrange
         /** @var Dungeon $dungeon */
         $dungeon = Dungeon::whereNotNull('challenge_mode_id')->firstOrFail();
+        $this->assertNotNull($dungeon->challenge_mode_id);
         /** @var MappingVersion $mappingVersion */
         $mappingVersion = $dungeon->mappingVersions()
             ->where('game_version_id', $this->retailGameVersion->id)
@@ -101,7 +103,8 @@ final class DungeonRepositoryTest extends PublicTestCase
     {
         // Arrange
         /** @var Dungeon $dungeon */
-        $dungeon = Dungeon::whereNotNull('challenge_mode_id')->first();
+        $dungeon = Dungeon::whereNotNull('challenge_mode_id')->firstOrFail();
+        $this->assertNotNull($dungeon->challenge_mode_id);
 
         // Act
         $result = $this->repository->getMappingVersionByVersion($dungeon, $this->retailGameVersion, PHP_INT_MAX);
@@ -120,6 +123,7 @@ final class DungeonRepositoryTest extends PublicTestCase
         // Arrange
         /** @var Dungeon $dungeon */
         $dungeon = Dungeon::whereNotNull('challenge_mode_id')->firstOrFail();
+        $this->assertNotNull($dungeon->challenge_mode_id);
 
         /** @var GameVersion $otherGameVersion */
         $otherGameVersion = GameVersion::query()
@@ -161,7 +165,8 @@ final class DungeonRepositoryTest extends PublicTestCase
     {
         // Arrange
         /** @var Dungeon $dungeon */
-        $dungeon = Dungeon::whereNotNull('instance_id')->first();
+        $dungeon = Dungeon::whereNotNull('instance_id')->firstOrFail();
+        $this->assertNotNull($dungeon->instance_id);
 
         // Act
         $result = $this->repository->getByInstanceId($dungeon->instance_id);
@@ -186,7 +191,8 @@ final class DungeonRepositoryTest extends PublicTestCase
     {
         // Arrange
         /** @var Dungeon $dungeon */
-        $dungeon = Dungeon::whereNotNull('challenge_mode_id')->first();
+        $dungeon = Dungeon::whereNotNull('challenge_mode_id')->firstOrFail();
+        $this->assertNotNull($dungeon->challenge_mode_id);
 
         // Act
         $result = $this->repository->getByMappingVersion($dungeon->challenge_mode_id, $this->retailGameVersion, null);
@@ -201,6 +207,7 @@ final class DungeonRepositoryTest extends PublicTestCase
         // Arrange
         /** @var Dungeon $dungeon */
         $dungeon = Dungeon::whereNotNull('challenge_mode_id')->firstOrFail();
+        $this->assertNotNull($dungeon->challenge_mode_id);
         /** @var MappingVersion $mappingVersion */
         $mappingVersion = $dungeon->mappingVersions()
             ->where('game_version_id', $this->retailGameVersion->id)
@@ -226,6 +233,7 @@ final class DungeonRepositoryTest extends PublicTestCase
         // Arrange
         /** @var Dungeon $dungeon */
         $dungeon = Dungeon::whereNotNull('challenge_mode_id')->firstOrFail();
+        $this->assertNotNull($dungeon->challenge_mode_id);
         // The dungeon must already have SOME retail mapping version for the "two independent EXISTS
         // clauses" bug to be exercised at all.
         $dungeon->mappingVersions()->where('game_version_id', $this->retailGameVersion->id)->firstOrFail();
@@ -267,7 +275,7 @@ final class DungeonRepositoryTest extends PublicTestCase
     public function getByIds_givenIds_returnsOnlyThoseDungeons(): void
     {
         // Arrange
-        $dungeons = Dungeon::query()->orderBy('id')->limit(3)->get();
+        $dungeons = Dungeon::query()->orderBy('id')->limit(3)->get()->all();
 
         // Act
         $result = $this->repository->getByIds([$dungeons[0]->id, $dungeons[1]->id]);

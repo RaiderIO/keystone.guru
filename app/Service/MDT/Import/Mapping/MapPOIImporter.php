@@ -15,7 +15,9 @@ use App\Models\Mapping\MappingVersion;
 use App\Service\Coordinates\CoordinatesServiceInterface;
 use App\Service\MDT\Logging\MDTMappingImportServiceLoggingInterface;
 use Exception;
+use InvalidArgumentException;
 use Str;
+use UnexpectedValueException;
 
 class MapPOIImporter
 {
@@ -146,7 +148,7 @@ class MapPOIImporter
                             $dungeonFloorSwitchMarker = DungeonFloorSwitchMarker::create(array_merge([
                                 'mapping_version_id' => $newMappingVersion->id,
                                 'floor_id'           => $floor->id,
-                                'target_floor_id'    => $this->findFloorByMdtSubLevel($dungeon, $newMappingVersion, $mdtMapPOI->getTarget())->id,
+                                'target_floor_id'    => $this->findFloorByMdtSubLevel($dungeon, $newMappingVersion, $mdtMapPOI->getTarget() ?? throw new InvalidArgumentException('Floor switch marker has no target'))->id,
                             ], $latLng->toArray()));
                             $this->log->importMapPOIsNewDungeonFloorSwitchMarkerOK(
                                 $dungeonFloorSwitchMarker->id,
@@ -193,7 +195,7 @@ class MapPOIImporter
             Floor $floor,
         ) => $floor->mdt_sub_level === $mdtSubLevel) ?? $activeFloors->first(static fn(
             Floor $floor,
-        ) => $floor->index === $mdtSubLevel);
+        ) => $floor->index === $mdtSubLevel) ?? throw new UnexpectedValueException(sprintf('No active floor matches MDT sub level %d', $mdtSubLevel));
     }
 
     /**

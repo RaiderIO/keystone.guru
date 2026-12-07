@@ -99,8 +99,11 @@ class APICombatLogControllerCombatLogRouteMappingVersionTest extends APICombatLo
 
     private function getCurrentMappingVersion(): MappingVersion
     {
-        return $this->dungeon->getCurrentMappingVersionForGameVersion(
-            GameVersion::firstWhere('key', GameVersion::GAME_VERSION_RETAIL),
+        $mappingVersion = $this->dungeon->getCurrentMappingVersionForGameVersion(
+            GameVersion::query()->where('key', GameVersion::GAME_VERSION_RETAIL)->firstOrFail(),
         );
+        $this->assertNotNull($mappingVersion);
+
+        return $mappingVersion;
     }
 }

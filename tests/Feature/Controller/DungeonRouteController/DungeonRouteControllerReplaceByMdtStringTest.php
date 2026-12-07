@@ -214,7 +214,7 @@ final class DungeonRouteControllerReplaceByMdtStringTest extends MDTImportString
                 ->firstOrFail();
             $original = $this->createOriginal($owner, null, [
                 'dungeon_id'         => $otherDungeon->id,
-                'mapping_version_id' => $otherDungeon->getCurrentMappingVersion(null, null)->id,
+                'mapping_version_id' => $otherDungeon->getCurrentMappingVersionOrFail()->id,
             ]);
 
             // Act
@@ -555,7 +555,7 @@ final class DungeonRouteControllerReplaceByMdtStringTest extends MDTImportString
     private function createUser(): User
     {
         $user = User::factory()->create();
-        $user->addRole(Role::firstWhere('name', Role::ROLE_USER));
+        $user->addRole(Role::query()->where('name', Role::ROLE_USER)->firstOrFail());
         $this->cleanup[] = $user;
 
         return $user;
@@ -592,7 +592,7 @@ final class DungeonRouteControllerReplaceByMdtStringTest extends MDTImportString
 
         $enemies = $this->getSafeMdtEnemies($source, 2);
         foreach ([1, 2] as $index) {
-            KillZone::factory()->withEnemies($enemies->get($index - 1))->create([
+            KillZone::factory()->withEnemies(self::itemAt($enemies, $index - 1))->create([
                 'dungeon_route_id' => $source->id,
                 'index'            => $index,
                 'description'      => null,

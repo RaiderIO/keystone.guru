@@ -14,7 +14,7 @@ interface SpellDataExtractorLoggingInterface
 
     public function afterExtractDungeonStart(string $dungeonName): void;
 
-    public function createMissingSpellCreatedSpell(string $name, int $spellId): void;
+    public function createMissingSpellCreatedSpell(?string $name, int $spellId): void;
 
     public function ensureSpellExistsRepairedSchoolsMask(int $spellId, int $schoolsMask): void;
 

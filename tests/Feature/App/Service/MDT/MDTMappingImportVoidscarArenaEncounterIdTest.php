@@ -59,8 +59,8 @@ final class MDTMappingImportVoidscarArenaEncounterIdTest extends PublicTestCase
 
         // Assert
         $this->assertSame([], $failures, 'The import itself must not have failed for any NPC.');
-        $this->assertSame(2791, $tazrah->fresh()->encounter_id, "Taz'Rah's encounter_id must come from MDT.");
-        $this->assertSame(2792, $atroxus->fresh()->encounter_id, "Atroxus's encounter_id must come from MDT, not collide with Taz'Rah's.");
-        $this->assertSame(2793, $charonus->fresh()->encounter_id, "Charonus's encounter_id must come from MDT, not collide with the other two bosses.");
+        $this->assertSame(2791, self::freshModel($tazrah)->encounter_id, "Taz'Rah's encounter_id must come from MDT.");
+        $this->assertSame(2792, self::freshModel($atroxus)->encounter_id, "Atroxus's encounter_id must come from MDT, not collide with Taz'Rah's.");
+        $this->assertSame(2793, self::freshModel($charonus)->encounter_id, "Charonus's encounter_id must come from MDT, not collide with the other two bosses.");
     }
 }

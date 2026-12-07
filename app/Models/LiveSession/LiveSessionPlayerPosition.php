@@ -92,7 +92,7 @@ class LiveSessionPlayerPosition extends Model implements HasLatLngInterface
      */
     public function getMappingVersionAttribute(): ?MappingVersion
     {
-        return $this->liveSession->dungeonRoute?->mappingVersion;
+        return $this->liveSession->dungeonRoute?->mappingVersion; // @phpstan-ignore nullsafe.neverNull (no foreign keys: the route row can be missing)
     }
 
     /** @return BelongsTo<LiveSession, $this> */

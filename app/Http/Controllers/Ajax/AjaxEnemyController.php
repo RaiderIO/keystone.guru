@@ -50,9 +50,8 @@ class AjaxEnemyController extends AjaxMappingModelBaseController
         $previousFloor = null;
         if ($enemy !== null) {
             // Load the enemy from database - don't use the given enemy's floor since that'll be the new floor potentially
-            /** @var Enemy|null $previousEnemy */
-            $previousEnemy = optional(Enemy::with(['floor'])->find($enemy->id));
-            $previousFloor = $previousEnemy->floor;
+            $previousEnemy = Enemy::with(['floor'])->find($enemy->id);
+            $previousFloor = $previousEnemy?->floor;
         }
 
         $validated['kill_priority'] = in_array((int)$validated['kill_priority'], [

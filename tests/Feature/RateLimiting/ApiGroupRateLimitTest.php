@@ -28,6 +28,7 @@ final class ApiGroupRateLimitTest extends PublicTestCase
         // Arrange - the middleware groups are registered while the http kernel handles a request, not on boot
         $this->get(route('api.v1.combatlog.dungeon.index'));
         $route = app('router')->getRoutes()->getByName('api.v1.combatlog.dungeon.index');
+        $this->assertNotNull($route);
 
         // Act - gatherRouteMiddleware() returns the stack sorted by the priority list, which is what actually runs
         $middleware = array_values(app('router')->gatherRouteMiddleware($route));
@@ -49,6 +50,7 @@ final class ApiGroupRateLimitTest extends PublicTestCase
 
         // Act
         $limiter = app(RateLimiter::class)->limiter('api-general');
+        $this->assertNotNull($limiter);
         /** @var Limit $limit */
         $limit = $limiter(Request::create('/api/v1/dungeon', 'GET', server: ['REMOTE_ADDR' => '203.0.113.10']));
 
@@ -110,7 +112,7 @@ final class ApiGroupRateLimitTest extends PublicTestCase
     {
         // Arrange
         $administrator = User::factory()->create(['password' => Hash::make(self::PASSWORD)]);
-        $administrator->addRole(Role::firstWhere('name', Role::ROLE_ADMIN));
+        $administrator->addRole(Role::query()->where('name', Role::ROLE_ADMIN)->firstOrFail());
         $this->overrideApiRateLimit(1);
         $this->pretendNotRunningUnitTests();
 
@@ -125,7 +127,7 @@ final class ApiGroupRateLimitTest extends PublicTestCase
         } finally {
             $this->pretendRunningUnitTests();
             $this->overrideApiRateLimit(null);
-            $administrator->removeRole(Role::firstWhere('name', Role::ROLE_ADMIN));
+            $administrator->removeRole(Role::query()->where('name', Role::ROLE_ADMIN)->firstOrFail());
             $administrator->delete();
         }
     }

@@ -24,7 +24,7 @@ final class McpTest extends PublicTestCase
     {
         // Arrange
         $user = User::factory()->create();
-        $user->addRole(Role::firstWhere('name', $role));
+        $user->addRole(Role::query()->where('name', $role)->firstOrFail());
 
         $scope         = sprintf('%s|%d', User::class, Feature::ADMIN_USER_ID);
         $existingValue = Feature::query()->where('name', Mcp::class)->where('scope', $scope)->value('value');

@@ -66,7 +66,7 @@ final class EnemyRepositoryTest extends PublicTestCase
 
         // Assert — collection must be keyed by enemy ID
         $this->assertNotEmpty($result);
-        $firstEnemy = $result->first();
+        $firstEnemy = $result->firstOrFail();
         $this->assertEquals($firstEnemy->id, $result->keys()->first());
     }
 

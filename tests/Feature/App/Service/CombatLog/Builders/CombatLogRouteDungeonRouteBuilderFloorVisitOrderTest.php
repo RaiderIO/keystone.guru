@@ -72,13 +72,13 @@ final class CombatLogRouteDungeonRouteBuilderFloorVisitOrderTest extends PublicT
 
         // Assert
         $voidPhaseTerraceNpcs = $this->getResolvedNpcsInEngagedOrder($combatLogRoute)
-            ->skipUntil(static fn(CombatLogRouteNpcRequestDto $npc) => $npc->coord->uiMapId === self::UI_MAP_ID_GRAND_MAGISTER_ASYLUM)
-            ->filter(static fn(CombatLogRouteNpcRequestDto $npc) => $npc->coord->uiMapId === self::UI_MAP_ID_MAGISTERS_TERRACE);
+            ->skipUntil(static fn(CombatLogRouteNpcRequestDto $npc) => $npc->getCoord()->uiMapId === self::UI_MAP_ID_GRAND_MAGISTER_ASYLUM)
+            ->filter(static fn(CombatLogRouteNpcRequestDto $npc) => $npc->getCoord()->uiMapId === self::UI_MAP_ID_MAGISTERS_TERRACE);
 
         $this->assertGreaterThan(20, $voidPhaseTerraceNpcs->count(), 'Precondition: the fixture kills its way back through the terrace in the Void phase');
 
         $npcsOffTheVoidTerrace = $voidPhaseTerraceNpcs
-            ->filter(static fn(CombatLogRouteNpcRequestDto $npc) => $npc->getResolvedEnemy()->floor_id !== $voidTerraceFloor->id)
+            ->filter(static fn(CombatLogRouteNpcRequestDto $npc) => $npc->getResolvedEnemy()?->floor_id !== $voidTerraceFloor->id)
             ->map(fn(CombatLogRouteNpcRequestDto $npc) => $this->describeResolution($npc))
             ->values()
             ->all();
@@ -102,7 +102,7 @@ final class CombatLogRouteDungeonRouteBuilderFloorVisitOrderTest extends PublicT
         $this->assertGreaterThan(150, $resolvedNpcs->count(), 'Precondition: most of the fixture\'s kills resolve to an enemy');
 
         $npcsOnAnotherUiMapId = $resolvedNpcs
-            ->filter(static fn(CombatLogRouteNpcRequestDto $npc) => $npc->getResolvedEnemy()->floor->ui_map_id !== $npc->coord->uiMapId)
+            ->filter(static fn(CombatLogRouteNpcRequestDto $npc) => $npc->getResolvedEnemy()?->floor?->ui_map_id !== $npc->getCoord()->uiMapId)
             ->map(fn(CombatLogRouteNpcRequestDto $npc) => $this->describeResolution($npc))
             ->values()
             ->all();
@@ -187,7 +187,7 @@ final class CombatLogRouteDungeonRouteBuilderFloorVisitOrderTest extends PublicT
         $this->assertNull($thrown, sprintf('Building the route threw: %s', $thrown?->getMessage()));
         $this->assertSame(
             $enemies->pluck('id')->all(),
-            $combatLogRoute->npcs->map(static fn(CombatLogRouteNpcRequestDto $npc) => $npc->getResolvedEnemy()?->id)->all(),
+            $combatLogRoute->getNpcs()->map(static fn(CombatLogRouteNpcRequestDto $npc) => $npc->getResolvedEnemy()?->id)->all(),
         );
     }
 
@@ -296,7 +296,7 @@ final class CombatLogRouteDungeonRouteBuilderFloorVisitOrderTest extends PublicT
      */
     private function getResolvedNpcsInEngagedOrder(CombatLogRouteRequestDto $combatLogRoute): Collection
     {
-        return $combatLogRoute->npcs
+        return $combatLogRoute->getNpcs()
             ->sortBy(static fn(CombatLogRouteNpcRequestDto $npc) => $npc->getEngagedAt()->getTimestampMs())
             ->filter(static fn(CombatLogRouteNpcRequestDto $npc) => $npc->getResolvedEnemy() !== null)
             ->values();
@@ -304,12 +304,13 @@ final class CombatLogRouteDungeonRouteBuilderFloorVisitOrderTest extends PublicT
 
     private function describeResolution(CombatLogRouteNpcRequestDto $npc): string
     {
+        $this->assertNotNull($npc->getResolvedEnemy());
         $resolvedFloor = $npc->getResolvedEnemy()->floor;
 
         return sprintf(
             '%s logged on ui_map_id %d resolved onto floor %d (index %d, ui_map_id %d)',
             $npc->getUniqueId(),
-            $npc->coord->uiMapId,
+            $npc->getCoord()->uiMapId,
             $resolvedFloor->id,
             $resolvedFloor->index,
             $resolvedFloor->ui_map_id,

@@ -23,6 +23,7 @@ use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\ResponseFactory;
 use Laravel\Mcp\Server\Attributes\Description;
+use UnexpectedValueException;
 
 #[Description('Creates a new, empty route for a dungeon on the dungeon\'s current mapping. The route is always private (unpublished), belongs to no team and is marked as created by an AI; whether it is ever published is up to its owner on keystone.guru, not to these tools. Returns the route, including its public_key for the other tools.')]
 class CreateRouteTool extends McpTool
@@ -124,6 +125,6 @@ class CreateRouteTool extends McpTool
             $clientName === null ? null : mb_substr($clientName, 0, 255),
         );
 
-        return Response::structured($this->dungeonRouteFormatter->formatRoute($dungeonRoute->fresh(), $user));
+        return Response::structured($this->dungeonRouteFormatter->formatRoute($dungeonRoute->fresh() ?? throw new UnexpectedValueException(sprintf('Dungeon route %d disappeared after saving it', $dungeonRoute->id)), $user));
     }
 }

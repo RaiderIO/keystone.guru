@@ -322,7 +322,8 @@ final class TranslationControllerTest extends PublicTestCase
     {
         $strings = app(TranslationCatalogServiceInterface::class)->getStrings(self::LOCALE, self::GROUP)->values();
         $first   = $strings->first();
-        $second  = $strings->first(static fn(TranslatableString $string) => !str_contains($string->key, $first->key)
+        self::assertNotNull($first);
+        $second = $strings->first(static fn(TranslatableString $string) => !str_contains($string->key, $first->key)
             && !str_contains($first->key, $string->key)
             && !str_contains($string->source, $first->key)
             && !str_contains($string->currentTranslation(), $first->key));

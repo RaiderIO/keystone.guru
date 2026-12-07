@@ -103,7 +103,7 @@ final class AdminToolsCombatLogRunDataControllerTest extends PublicTestCase
         $user                      = User::factory()->create();
 
         try {
-            $user->addRole(Role::firstWhere('name', Role::ROLE_USER));
+            $user->addRole(Role::query()->where('name', Role::ROLE_USER)->firstOrFail());
             $this->be($user);
 
             // Act
@@ -115,7 +115,7 @@ final class AdminToolsCombatLogRunDataControllerTest extends PublicTestCase
 
             // Assert
             $response->assertForbidden();
-            $this->assertNotEmpty($runData->fresh()->post_body);
+            $this->assertNotEmpty(self::freshModel($runData)->post_body);
         } finally {
             $user->delete();
         }
@@ -165,9 +165,9 @@ final class AdminToolsCombatLogRunDataControllerTest extends PublicTestCase
 
         // Assert
         $response->assertOk()->assertExactJson(['pruned' => 1]);
-        $this->assertNotEmpty($keepSeason->fresh()->post_body);
-        $this->assertNotEmpty($ptrRow->fresh()->post_body);
-        $this->assertEmpty($pruneRow->fresh()->post_body);
+        $this->assertNotEmpty(self::freshModel($keepSeason)->post_body);
+        $this->assertNotEmpty(self::freshModel($ptrRow)->post_body);
+        $this->assertEmpty(self::freshModel($pruneRow)->post_body);
     }
 
     #[Test]
@@ -204,8 +204,8 @@ final class AdminToolsCombatLogRunDataControllerTest extends PublicTestCase
 
         // Assert
         $response->assertOk()->assertExactJson(['pruned' => 1]);
-        $this->assertNotEmpty($parentRow->fresh()->post_body);
-        $this->assertEmpty($ptrRow->fresh()->post_body);
+        $this->assertNotEmpty(self::freshModel($parentRow)->post_body);
+        $this->assertEmpty(self::freshModel($ptrRow)->post_body);
     }
 
     #[Test]
@@ -239,8 +239,8 @@ final class AdminToolsCombatLogRunDataControllerTest extends PublicTestCase
 
         // Assert
         $response->assertOk()->assertExactJson(['pruned' => 1]);
-        $this->assertEmpty($inRangeRow->fresh()->post_body);
-        $this->assertNotEmpty($outOfRangeRow->fresh()->post_body);
+        $this->assertEmpty(self::freshModel($inRangeRow)->post_body);
+        $this->assertNotEmpty(self::freshModel($outOfRangeRow)->post_body);
     }
 
     #[Test]
@@ -265,6 +265,6 @@ final class AdminToolsCombatLogRunDataControllerTest extends PublicTestCase
 
         // Assert
         $response->assertOk()->assertJsonStructure(['pruned']);
-        $this->assertSame(null, $nullBodyRow->fresh()->post_body);
+        $this->assertSame(null, self::freshModel($nullBodyRow)->post_body);
     }
 }

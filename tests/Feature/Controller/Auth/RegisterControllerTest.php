@@ -192,6 +192,7 @@ final class RegisterControllerTest extends PublicTestCase
         $method = new ReflectionMethod(RegisterController::class, 'create');
         $data   = $this->validCreateData();
         $user   = null;
+        $this->assertNotNull($data['email']);
 
         try {
             $user = $method->invoke(new RegisterController(), $data);
