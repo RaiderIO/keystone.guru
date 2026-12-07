@@ -6,7 +6,9 @@ use App\Models\Enemies\OverpulledEnemy;
 use App\Models\Enemy;
 use App\Models\KillZone\KillZone;
 use App\Models\Npc\Npc;
+use Database\Factories\LiveSession\LiveSessionOverpulledEnemyFactory;
 use Eloquent;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Query\JoinClause;
@@ -28,6 +30,9 @@ use Override;
  */
 class LiveSessionOverpulledEnemy extends Model
 {
+    /** @use HasFactory<LiveSessionOverpulledEnemyFactory> */
+    use HasFactory;
+
     protected $fillable = [
         'live_session_id',
         'kill_zone_id',

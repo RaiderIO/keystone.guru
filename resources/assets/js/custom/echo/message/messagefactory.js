@@ -64,6 +64,9 @@ class MessageFactory {
             case LiveSessionStopMessage.getName():
                 result = new LiveSessionStopMessage(props);
                 break;
+            case LiveSessionRouteReplacedMessage.getName():
+                result = new LiveSessionRouteReplacedMessage(props);
+                break;
             case LiveSessionStateMessage.getName():
                 result = new LiveSessionStateMessage(props);
                 break;

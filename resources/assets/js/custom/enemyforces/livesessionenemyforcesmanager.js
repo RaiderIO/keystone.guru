@@ -10,8 +10,6 @@ class LiveSessionEnemyForcesManager extends EnemyForcesManager {
         this.map.register('map:mapobjectgroupsloaded', this, function () {
             let enemyMapObjectGroup = self.map.mapObjectGroupManager.getByName(MAP_OBJECT_GROUP_ENEMY);
 
-            console.log(`[EnemyForces] LiveSession map:mapobjectgroupsloaded - attaching listeners`, {enemyCount: Object.keys(enemyMapObjectGroup.objects).length, baseEnemyForces: self.enemyForces});
-
             // Attach to enemies that may be added later
             enemyMapObjectGroup.register('object:add', self, function (addEvent) {
                 addEvent.data.object.register(['overpulled:changed', 'obsolete:changed'], self,
@@ -44,8 +42,6 @@ class LiveSessionEnemyForcesManager extends EnemyForcesManager {
 
         let overpulledEnemyForces = 0;
         let obsoleteEnemyForces = 0;
-        let overpulledEnemyIds = [];
-        let obsoleteEnemyIds = [];
 
         for (let key in enemyMapObjectGroup.objects) {
             if (enemyMapObjectGroup.objects.hasOwnProperty(key)) {
@@ -54,27 +50,15 @@ class LiveSessionEnemyForcesManager extends EnemyForcesManager {
 
                 if (enemy.getOverpulledKillZoneId() !== null) {
                     overpulledEnemyForces += enemy.getEnemyForces();
-                    overpulledEnemyIds.push({id: enemy.id, forces: enemy.getEnemyForces()});
                 }
 
                 if (enemy.isObsolete()) {
                     obsoleteEnemyForces += enemy.getEnemyForces();
-                    obsoleteEnemyIds.push({id: enemy.id, forces: enemy.getEnemyForces()});
                 }
             }
         }
 
         let override = this.enemyForces + overpulledEnemyForces - obsoleteEnemyForces;
-
-        console.log(`[EnemyForces] _recalculateEnemyForcesOverride`, {
-            base: this.enemyForces,
-            overpulledEnemyForces: overpulledEnemyForces,
-            obsoleteEnemyForces: obsoleteEnemyForces,
-            computedOverride: override,
-            willSetOverride: override === this.enemyForces ? null : override,
-            overpulledEnemies: overpulledEnemyIds,
-            obsoleteEnemies: obsoleteEnemyIds
-        });
 
         // When the state returns to baseline, clear the override so the route shows its planned value again
         this.setEnemyForcesOverride(override === this.enemyForces ? null : override);
@@ -94,4 +78,10 @@ class LiveSessionEnemyForcesManager extends EnemyForcesManager {
             }
         }
     }
+}
+
+// Guarded export for the test runner (Vitest). This is a no-op in the browser,
+// where `module` is undefined, so it does not affect the concatenated bundle.
+if (typeof module !== 'undefined' && module.exports) {
+    module.exports = LiveSessionEnemyForcesManager;
 }

@@ -7,7 +7,7 @@ global.DungeonMap = class DungeonMap {
 };
 
 const handlerClassNames = [
-    'InviteHandler', 'StopHandler', 'LiveSessionStateHandler',
+    'InviteHandler', 'StopHandler', 'RouteReplacedHandler', 'LiveSessionStateHandler',
     'BrushlineChangedHandler', 'BrushlineDeletedHandler',
     'ArrowChangedHandler', 'ArrowDeletedHandler',
     'KillZoneChangedHandler', 'KillZoneDeletedHandler',

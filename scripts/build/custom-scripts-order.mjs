@@ -90,6 +90,7 @@ export const customScripts = [
     'resources/assets/js/custom/echo/message/message.js',
     'resources/assets/js/custom/echo/message/modelmessage.js',
     'resources/assets/js/custom/echo/message/listen/livesession/invite.js',
+    'resources/assets/js/custom/echo/message/listen/livesession/routereplaced.js',
     'resources/assets/js/custom/echo/message/listen/livesession/state.js',
     'resources/assets/js/custom/echo/message/listen/livesession/stop.js',
     'resources/assets/js/custom/echo/message/listen/models/brushline/changed.js',
@@ -112,6 +113,7 @@ export const customScripts = [
     // Echo message handlers
     'resources/assets/js/custom/echo/messagehandler/messagehandler.js',
     'resources/assets/js/custom/echo/messagehandler/listen/livesession/invite.js',
+    'resources/assets/js/custom/echo/messagehandler/listen/livesession/routereplaced.js',
     'resources/assets/js/custom/echo/messagehandler/listen/livesession/state.js',
     'resources/assets/js/custom/echo/messagehandler/listen/livesession/stop.js',
     'resources/assets/js/custom/echo/messagehandler/listen/models/basemodelhandler.js',

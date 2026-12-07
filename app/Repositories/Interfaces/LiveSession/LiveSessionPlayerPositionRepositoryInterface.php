@@ -2,6 +2,7 @@
 
 namespace App\Repositories\Interfaces\LiveSession;
 
+use App\Models\LiveSession\LiveSession;
 use App\Models\LiveSession\LiveSessionPlayerPosition;
 use App\Repositories\BaseRepositoryInterface;
 use Illuminate\Support\Collection;
@@ -19,4 +20,17 @@ use Illuminate\Support\Collection;
  */
 interface LiveSessionPlayerPositionRepositoryInterface extends BaseRepositoryInterface
 {
+    /**
+     * Writes the player's position row of this session, creating it on the player's first position.
+     *
+     * @param array<string, mixed> $attributes
+     */
+    public function updateOrCreateByPlayerGuid(LiveSession $liveSession, string $playerGuid, array $attributes): LiveSessionPlayerPosition;
+
+    /**
+     * Every player position of the session with its floor loaded, ordered by player GUID.
+     *
+     * @return Collection<int, LiveSessionPlayerPosition>
+     */
+    public function getByLiveSessionWithFloor(LiveSession $liveSession): Collection;
 }

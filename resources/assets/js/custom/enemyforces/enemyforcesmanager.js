@@ -50,21 +50,16 @@ class EnemyForcesManager extends Signalable {
 
         let previousEnemyForces = this.enemyForces;
 
-        console.log(`[EnemyForces] _setEnemyForces`, {previousEnemyForces: previousEnemyForces, value: value, override: this.enemyForcesOverride});
-
         if (previousEnemyForces !== value) {
             this.enemyForces = value;
 
             // If there's an override, we don't fire this. We don't want to fire an event for incorrect values.
             // It's still valid to set the above in case the override is removed again later.
             if (this.enemyForcesOverride === null) {
-                console.log(`[EnemyForces] _setEnemyForces signalling enemyforces:changed`, {previousEnemyForces: previousEnemyForces, currentEnemyForces: this.enemyForces});
                 this.signal('enemyforces:changed', {
                     previousEnemyForces: previousEnemyForces,
                     currentEnemyForces: this.enemyForces
                 });
-            } else {
-                console.log(`[EnemyForces] _setEnemyForces NOT signalling (override active)`, {override: this.enemyForcesOverride, base: this.enemyForces});
             }
         }
     }
@@ -77,8 +72,6 @@ class EnemyForcesManager extends Signalable {
         console.assert(this instanceof EnemyForcesManager, 'this is not EnemyForcesManager', this);
 
         let previousEnemyForces = this.getEnemyForces();
-
-        console.log(`[EnemyForces] setEnemyForcesOverride`, {previousOverride: this.enemyForcesOverride, newOverride: value, base: this.enemyForces});
 
         this.enemyForcesOverride = value;
 

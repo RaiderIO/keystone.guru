@@ -123,21 +123,6 @@ class LiveSessionKillZone extends KillZone {
     /**
      * @inheritDoc
      */
-    _addOrRemoveEnemy(enemy, removed, isOverpulled) {
-        if (isOverpulled) {
-            if (removed) {
-                this.removeOverpulledEnemy(enemy);
-            } else {
-                this.addOverpulledEnemy(enemy);
-            }
-        } else {
-            super._addOrRemoveEnemy(enemy, removed, isOverpulled);
-        }
-    }
-
-    /**
-     * @inheritDoc
-     */
     removeExistingConnectionsToEnemies() {
         if (this.enemyConnectionsLayerGroup !== null && this.overpulledEnemiesLayer !== null) {
             this.enemyConnectionsLayerGroup.removeLayer(this.overpulledEnemiesLayer);
