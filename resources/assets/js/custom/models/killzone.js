@@ -44,16 +44,12 @@ class KillZone extends MapObject {
         this.color = '#000'; // This is just a default that should never be used anywhere
         this.description = '';
         this.index = 0;
-        // May be changed based on the amount of enemies in our pull (see redrawConnectionsToEnemies())
-        this.indexLabelDirection = 'center';
         // List of IDs of selected enemies
         this.enemies = [];
         this.spellIds = [];
         this.spells = [];
-        // Temporary list of enemies when we received them from the server
-        this.enemyConnectionsLayerGroup = null;
-        // Layer that is shown to the user and that he/she can click on to make adjustments to this killzone. May be null
-        this.enemiesLayer = null;
+        /** @type {KillZoneVisual} */
+        this.visual = new KillZoneVisual(map, this);
         this._isBulkUpdating = false;
         // Bumped on every change to this.enemies
         this._enemiesRevision = 0;
@@ -660,6 +656,20 @@ class KillZone extends MapObject {
     }
 
     /**
+     * The points the outline of this pull wraps around for the given enemies on the current floor.
+     * @param enemyIds {Number[]}
+     * @returns {{latLngs: Array, labelDirection: String}}
+     * @private
+     */
+    _getVisiblePoints(enemyIds) {
+        let killArea = this.layer !== null && this.floor_id !== null ?
+            {floorId: this.floor_id, lat: this.layer.getLatLng().lat, lng: this.layer.getLatLng().lng} :
+            null;
+
+        return KillZoneGeometry.getPoints(this.map, enemyIds, getState().getCurrentFloor().id, killArea);
+    }
+
+    /**
      * Get the LatLngs of all enemies that are visible on the current floor.
      * @param enemyIds {Array}
      * @returns {[]}
@@ -667,107 +677,58 @@ class KillZone extends MapObject {
      */
     _getVisibleEntitiesLatLngs(enemyIds) {
         console.assert(this instanceof KillZone, 'this is not a KillZone', this);
-        let self = this;
 
-        let enemyMapObjectGroup = this.map.mapObjectGroupManager.getEnemyMapObjectGroup();
+        return this._getVisiblePoints(enemyIds).latLngs;
+    }
 
-        let latLngs = [];
-        let otherFloorsWithEnemies = [];
-        let currentFloorId = getState().getCurrentFloor().id;
-        $.each(enemyIds, function (i, id) {
-            /** @type {Enemy} */
-            let enemy = enemyMapObjectGroup.findMapObjectById(id);
+    /**
+     * @returns {L.LayerGroup}
+     */
+    getVisualLayerGroup() {
+        return this.map.mapObjectGroupManager.getKillZoneMapObjectGroup().layerGroup;
+    }
 
-            if (enemy !== null) {
-                if (enemy.floor_id === currentFloorId) {
-                    let latLng = enemy.layer.getLatLng();
-                    latLngs.push([latLng.lat, latLng.lng]);
-                }
-                // The enemy was not on this floor; add its floor to the 'add floor switch as part of pack' list
-                else if (!otherFloorsWithEnemies.includes(enemy.floor_id)) {
-                    otherFloorsWithEnemies.push(enemy.floor_id);
-                }
-            } else {
-                console.warn('Unable to find enemy with id ' + id + ' for KZ ' + self.id + ' on floor ' + self.floor_id + ', ' +
-                    'cannot draw connection, this enemy was probably removed during a migration?');
-            }
-        });
+    /**
+     * @returns {{latLngs: Array, labelDirection: String}}
+     */
+    getVisualPoints() {
+        return this._getVisiblePoints(this.enemies);
+    }
 
-        // Alpha shapes
-        if (this.layer !== null && this.floor_id !== null) {
-            // Killzone not on this floor, draw a line to the floor that it is
-            if (currentFloorId !== this.floor_id && this.floor_id !== null) {
-                otherFloorsWithEnemies.push(this.floor_id);
-            }
-            // Killzone on this floor, include the lat/lng in our bounds
-            else {
-                let selfLatLng = this.layer.getLatLng();
-                latLngs.unshift([selfLatLng.lat, selfLatLng.lng]);
-            }
-        }
+    /**
+     * @returns {Number}
+     */
+    getVisualMargin() {
+        return c.map.killzone.margin;
+    }
 
-        // If there are other floors with enemies AND enemies on this floor..
-        if (otherFloorsWithEnemies.length > 0 && latLngs.length > 0) {
-            console.info(`Pull ${this.index} has enemies on other floors`, otherFloorsWithEnemies);
-            let floorSwitchMapObjectGroup = self.map.mapObjectGroupManager.getDungeonFloorSwitchMarkerMapObjectGroup();
-            if (_.size(floorSwitchMapObjectGroup.objects) > 0) {
-                $.each(otherFloorsWithEnemies, function (i, floorId) {
-                    // Build a list of eligible floor switchers to the floor ID we want (there may be multiple!)
-                    // In the case of Waycrest, we want to select the closest floor switch marker, not the 1st index which
-                    // may be really far away. We also only want floor switches that are on _our_ floor.
-                    let floorSwitchMarkerCandidates = [];
-                    $.each(floorSwitchMapObjectGroup.objects, function (j, floorSwitchMapObject) {
-                        if (floorSwitchMapObject.floor_id === currentFloorId &&
-                            floorSwitchMapObject.target_floor_id === floorId) {
-                            floorSwitchMarkerCandidates.push(floorSwitchMapObject);
-                        }
-                    });
+    /**
+     * @returns {Object}
+     */
+    getVisualPolygonOptions() {
+        return $.extend({}, c.map.killzone.polygonOptions, {color: this.color, fillColor: this.color});
+    }
 
-                    if (floorSwitchMarkerCandidates.length === 0) {
-                        console.info(`Could not find a floor switch marker from floor_id ${currentFloorId} -> target_floor_id ${floorId}`);
-                        return false;
-                    }
+    /**
+     * The pull number, followed by the cumulative enemy forces when zoomed in far enough.
+     * @returns {{text: String, color: String, spells: Spell[]}}
+     */
+    getVisualLabel() {
+        let text = this.index + '';
+        let state = getState();
 
-                    // Calculate a rough center of our bounds
-                    let ourCenterLatLng = latLngs.length === 1 ? latLngs[0] : getCenteroid(latLngs);
-                    let closestFloorSwitchMarker = null;
-                    let closestDistance = 999999999999999;
-
-                    // console.log('ourCenterLatLng', ourCenterLatLng);
-                    //
-                    // console.log('floorSwitchMarkerCandidates', floorSwitchMarkerCandidates);
-                    // Find the closest floor switch marker
-                    $.each(floorSwitchMarkerCandidates, function (j, floorSwitchMapObject) {
-                        let distance = floorSwitchMapObject.layer.getLatLng().distanceTo(ourCenterLatLng);
-                        // console.log(closestDistance, distance);
-                        if (closestDistance > distance) {
-                            closestDistance = distance;
-                            closestFloorSwitchMarker = floorSwitchMapObject;
-                        }
-                    });
-                    console.assert(closestFloorSwitchMarker instanceof DungeonFloorSwitchMarker,
-                        'closestFloorSwitchMarker is not a DungeonFloorSwitchMarker', closestFloorSwitchMarker);
-
-                    // Add its location to the list!
-                    let latLng = closestFloorSwitchMarker.layer.getLatLng();
-                    latLngs.push([latLng.lat, latLng.lng]);
-                });
+        // For speedruns, stop here and don't add anything else
+        if (!state.getMapContext().isDungeonSpeedrunEnabled() &&
+            state.getMapZoomLevel() >= c.map.killzone.getCurrentFloorPercentageDisplayZoom()) {
+            if (state.getKillZonesNumberStyle() === NUMBER_STYLE_PERCENTAGE) {
+                let enemyForcesCumulativePercent = getFormattedPercentage(this.getEnemyForcesCumulative(), this.map.enemyForcesManager.getEnemyForcesRequired());
+                text += ` - ${enemyForcesCumulativePercent}%`;
+            } else if (state.getKillZonesNumberStyle() === NUMBER_STYLE_ENEMY_FORCES) {
+                text += ` - ${this.getEnemyForcesCumulative()}/${this.map.enemyForcesManager.getEnemyForcesRequired()}`;
             }
         }
 
-        // If finally we only have one enemy and that's it, add a dummy location so that the pull index will be shown on the layer
-        if (latLngs.length === 1) {
-            latLngs.push([
-                latLngs[0][0] + 0.1,
-                latLngs[0][1] + 0.1,
-            ]);
-
-            this.indexLabelDirection = 'right';
-        } else {
-            this.indexLabelDirection = 'center';
-        }
-
-        return latLngs;
+        return {text: text, color: this.color, spells: this.spells};
     }
 
     /**
@@ -1000,20 +961,7 @@ class KillZone extends MapObject {
     removeExistingConnectionsToEnemies() {
         console.assert(this instanceof KillZone, 'this is not a KillZone', this);
 
-        // Remove previous layers if it's needed
-        if (this.enemyConnectionsLayerGroup !== null) {
-            // Remove layers we no longer need from the layer group
-            if (this.enemiesLayer !== null) {
-                this.enemyConnectionsLayerGroup.removeLayer(this.enemiesLayer);
-                this.enemiesLayer = null;
-            }
-
-            // And finally remove the layer group from the KZ layer group
-            let killZoneMapObjectGroup = this.map.mapObjectGroupManager.getByName(MAP_OBJECT_GROUP_KILLZONE);
-            killZoneMapObjectGroup.layerGroup.removeLayer(this.enemyConnectionsLayerGroup);
-
-            this.enemyConnectionsLayerGroup = null;
-        }
+        this.visual.remove();
     }
 
     /**
@@ -1022,81 +970,10 @@ class KillZone extends MapObject {
     redrawConnectionsToEnemies() {
         console.assert(this instanceof KillZone, 'this is not a KillZone', this);
 
-        let self = this;
-
+        // Subclasses remove what they draw along with the outline here
         this.removeExistingConnectionsToEnemies();
 
-        // Create & add new layer
-        this.enemyConnectionsLayerGroup = new L.LayerGroup();
-
-        let killZoneMapObjectGroup = self.map.mapObjectGroupManager.getKillZoneMapObjectGroup();
-        killZoneMapObjectGroup.layerGroup.addLayer(this.enemyConnectionsLayerGroup);
-
-        // Add connections from each enemy to our location
-        let latLngs = this._getVisibleEntitiesLatLngs(this.enemies);
-
-        let p = hull(latLngs, 100);
-        let opts = $.extend({}, c.map.killzone.polygonOptions, {color: this.color, fillColor: this.color});
-
-        // Only if we can actually make an offset
-        if (latLngs.length > 1 && p.length > 1) {
-            try {
-                p = createOffsetPolygon(
-                    p.map(point => ({lat: point[0], lng: point[1]})),
-                    c.map.killzone.margin,
-                    c.map.killzone.arcSegments(p.length)
-                );
-            } catch (error) {
-                // May be thrown if 'vertices overlap'
-                console.warn(`Vertices overlap!`, p);
-            }
-
-            if (this.map.getMapState() instanceof EnemySelection && this.map.getMapState().getMapObject()?.id === this.id) {
-                opts = $.extend(opts, c.map.killzone.polygonOptionsSelected);
-                // Change the pulse color to be dark or light depending on the KZ color
-                opts.pulseColor = isColorDark(this.color) ? opts.pulseColorLight : opts.pulseColorDark;
-                this.enemiesLayer = L.polyline.antPath(p, opts);
-                this.enemiesLayer._map = this.map;
-            } else {
-                this.enemiesLayer = L.polygon(p, opts);
-            }
-
-
-            // do not prevent clicking on anything else
-            this.enemyConnectionsLayerGroup.setZIndex(-1000);
-
-            this.enemyConnectionsLayerGroup.addLayer(this.enemiesLayer);
-
-            this.bindTooltip();
-
-            // Only add popup to the killzone
-            this.enemiesLayer.on('click', function () {
-                // We're now selecting this killzone
-                let currentMapState = self.map.getMapState();
-                let newMapState = currentMapState;
-
-                if (!(currentMapState instanceof EditMapState) &&
-                    !(currentMapState instanceof DeleteMapState) &&
-                    !(currentMapState instanceof RaidMarkerSelectMapState)) {
-                    // If we're already being selected..
-                    if (currentMapState instanceof EnemySelection && currentMapState.getMapObject()?.id === self.id) {
-                        newMapState = null;
-                    } else if (getState().getMapContext() instanceof MapContextLiveSession) {
-                        newMapState = new SelectKillZoneEnemySelectionOverpull(self.map, self);
-                    } else if (self.map.options.edit) {
-                        newMapState = new EditKillZoneEnemySelection(self.map, self);
-                    } else {
-                        newMapState = new ViewKillZoneEnemySelection(self.map, self);
-                    }
-                }
-
-                // Only if there would be a change
-                if (newMapState !== currentMapState) {
-                    // Set to null or not
-                    self.map.setMapState(newMapState);
-                }
-            });
-        }
+        this.visual.redraw();
     }
 
     /**
@@ -1161,7 +1038,7 @@ class KillZone extends MapObject {
      */
     isVisibleOnScreen() {
         let result = false;
-        if (this.isVisible() && this.enemiesLayer !== null) {
+        if (this.isVisible() && this.visual.enemiesLayer !== null) {
             result = this.map.leafletMap.getBounds().contains(this.getLayerCenteroid())
         }
         return result;
@@ -1170,44 +1047,7 @@ class KillZone extends MapObject {
     bindTooltip() {
         super.bindTooltip();
 
-        if (!this.map.options.noUI && this.enemiesLayer !== null) {
-            this.enemiesLayer.unbindTooltip();
-
-            // Only when NOT currently editing the layer
-            if (!(this.map.getMapState() instanceof EnemySelection && this.map.getMapState().getMapObject()?.id === this.id)) {
-                let tooltipText = this.index + '';
-                let state = getState();
-
-                // For speedruns, stop here and don't add anything else
-                if (!state.getMapContext().isDungeonSpeedrunEnabled() &&
-                    state.getMapZoomLevel() >= c.map.killzone.getCurrentFloorPercentageDisplayZoom()) {
-                    if (state.getKillZonesNumberStyle() === NUMBER_STYLE_PERCENTAGE) {
-                        let enemyForcesCumulativePercent = getFormattedPercentage(this.getEnemyForcesCumulative(), this.map.enemyForcesManager.getEnemyForcesRequired());
-                        tooltipText += ` - ${enemyForcesCumulativePercent}%`;
-                    } else if (state.getKillZonesNumberStyle() === NUMBER_STYLE_ENEMY_FORCES) {
-                        tooltipText += ` - ${this.getEnemyForcesCumulative()}/${this.map.enemyForcesManager.getEnemyForcesRequired()}`;
-                    }
-                }
-
-                try {
-                    let spellTemplate = Handlebars.templates['map_killzone_tooltip'];
-
-                    let data = $.extend({}, getHandlebarsDefaultVariables(), {
-                        tooltipText: tooltipText,
-                        pull_color: this.color,
-                        spells: this.spells,
-                    });
-
-                    this.enemiesLayer.bindTooltip(spellTemplate(data), {
-                        direction: this.indexLabelDirection,
-                        className: 'leaflet-tooltip-killzone-index',
-                        permanent: true
-                    });
-                } catch (error) {
-                    console.warn('Too fast adding new pulls - couldn\'t add tooltip to killzone because previous was not actually added to map yet!');
-                }
-            }
-        }
+        this.visual.bindTooltip();
     }
 
     // To be overridden by any implementing classes
