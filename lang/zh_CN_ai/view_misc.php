@@ -32,7 +32,7 @@ return [
     ],
     'health' => [
         'title'  => '健康计算',
-        'header' => '健康计算',
+        'header' => '生命值计算',
     ],
     'mapping' => [
         'title'                         => '映射进度',

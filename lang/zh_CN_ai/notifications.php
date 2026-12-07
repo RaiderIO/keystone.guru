@@ -17,7 +17,7 @@ return [
     ],
     'creator_route_changed' => [
         'title'      => '您关注的创作者更新了路线',
-        'body'       => ':name 发布或更新了一条路线。|:name 发布或更新了 :count 条路线。',
+        'body'       => ':name 发布或更新了路线。|:name 发布或更新了 :count 条路线。',
         'preference' => '您关注的创作者发布或更新的路线',
     ],
     'mapping_version_upgradable' => [
