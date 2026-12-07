@@ -2,16 +2,14 @@
 
 namespace App\Mcp\Tools\Route;
 
-use App\Mcp\Support\MappingVersionEnemies;
 use App\Mcp\Tools\McpTool;
-use App\Models\DungeonRoute\DungeonRoute;
+use App\Mcp\Tools\Route\Concerns\ResolvesPullEnemies;
 use App\Models\Enemy;
 use App\Models\KillZone\KillZone;
 use App\Models\User;
 use App\Repositories\Interfaces\DungeonRepositoryInterface;
 use App\Repositories\Interfaces\DungeonRoute\DungeonRouteRepositoryInterface;
-use App\Repositories\Interfaces\Npc\NpcEnemyForcesRepositoryInterface;
-use App\Service\Coordinates\CoordinatesServiceInterface;
+use App\Repositories\Interfaces\KillZone\KillZoneEnemyRepositoryInterface;
 use App\Service\User\ApiTokenScope;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
@@ -26,13 +24,14 @@ use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 #[IsIdempotent]
 class ValidateRouteTool extends McpTool
 {
+    use ResolvesPullEnemies;
+
     protected string $name = 'validate_route';
 
     public function __construct(
-        private readonly CoordinatesServiceInterface       $coordinatesService,
-        private readonly NpcEnemyForcesRepositoryInterface $npcEnemyForcesRepository,
-        DungeonRouteRepositoryInterface                    $dungeonRouteRepository,
-        DungeonRepositoryInterface                         $dungeonRepository,
+        private readonly KillZoneEnemyRepositoryInterface $killZoneEnemyRepository,
+        DungeonRouteRepositoryInterface                   $dungeonRouteRepository,
+        DungeonRepositoryInterface                        $dungeonRepository,
     ) {
         parent::__construct($dungeonRouteRepository, $dungeonRepository);
     }
@@ -61,8 +60,7 @@ class ValidateRouteTool extends McpTool
         $dungeonRoute = $this->findOwnDungeonRoute($user, $validated['route'], 'view');
         $dungeonRoute->load(['mappingVersion', 'killZones.killZoneEnemies']);
 
-        $mappingVersion        = $dungeonRoute->getMappingVersionOrFail();
-        $mappingVersionEnemies = new MappingVersionEnemies($this->coordinatesService, $this->npcEnemyForcesRepository, $mappingVersion);
+        $mappingVersion = $dungeonRoute->getMappingVersionOrFail();
 
         $enemyForces         = $dungeonRoute->getEnemyForces();
         $enemyForcesRequired = $dungeonRoute->teeming ? $mappingVersion->enemy_forces_required_teeming : $mappingVersion->enemy_forces_required;
@@ -88,10 +86,8 @@ class ValidateRouteTool extends McpTool
             }
         }
 
-        $missingBosses = $mappingVersionEnemies->getEnemies()
-            ->filter(fn(Enemy $enemy) => $mappingVersionEnemies->isBoss($enemy) &&
-                $this->appearsInRoute($enemy, $dungeonRoute) &&
-                !isset($pullIndicesByEnemyId[$enemy->id]))
+        $missingBosses = $this->getPullableEnemies($dungeonRoute)
+            ->filter(static fn(Enemy $enemy) => $enemy->npc?->isBoss() && !isset($pullIndicesByEnemyId[$enemy->id]))
             ->map(static fn(Enemy $enemy) => [
                 'enemy_id' => $enemy->id,
                 'npc_id'   => $enemy->npc_id,
@@ -112,26 +108,5 @@ class ValidateRouteTool extends McpTool
             'empty_pulls'           => $emptyPulls,
             'overlapping_enemies'   => $overlappingEnemies,
         ]);
-    }
-
-    /**
-     * Whether the enemy exists in the route's version of the dungeon: the right difficulty, seasonal rotation and
-     * teeming state.
-     */
-    private function appearsInRoute(Enemy $enemy, DungeonRoute $dungeonRoute): bool
-    {
-        if ($enemy->dungeon_difficulty !== null && $enemy->dungeon_difficulty !== $dungeonRoute->dungeon_difficulty) {
-            return false;
-        }
-
-        if ($enemy->seasonal_index !== null && $enemy->seasonal_index !== $dungeonRoute->seasonal_index) {
-            return false;
-        }
-
-        if ($enemy->teeming === Enemy::TEEMING_VISIBLE && !$dungeonRoute->teeming) {
-            return false;
-        }
-
-        return !($enemy->teeming === Enemy::TEEMING_HIDDEN && $dungeonRoute->teeming);
     }
 }
