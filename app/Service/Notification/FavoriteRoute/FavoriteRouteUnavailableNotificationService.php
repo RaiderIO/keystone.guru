@@ -38,9 +38,8 @@ class FavoriteRouteUnavailableNotificationService implements FavoriteRouteUnavai
 
         $favoriterUserIds = $this->dungeonRouteFavoriteRepository->getUserIdsByDungeonRouteId([$dungeonRoute->id])[$dungeonRoute->id] ?? [];
 
-        $settleStartsAt = now()->subMinutes($this->getSettleMinutes());
         $isOpenToAnyone = in_array((int)$dungeonRoute->published_state_id, DungeonRoute::OPEN_TO_ANYONE_PUBLISHED_STATE_IDS, true)
-            || $dungeonRoute->made_private_at?->greaterThanOrEqualTo($settleStartsAt) === true;
+            || $this->isUnpublishNoticePending($dungeonRoute);
 
         if (!$isOpenToAnyone) {
             if (!$this->isSharedWithTeam($dungeonRoute)) {
@@ -68,20 +67,14 @@ class FavoriteRouteUnavailableNotificationService implements FavoriteRouteUnavai
      */
     public function notifyMadePrivate(Carbon $now): int
     {
-        $madePrivateBefore = $now->copy()->subMinutes($this->getSettleMinutes());
-        $madePrivateAfter  = $now->copy()->subHours((int)config('keystoneguru.notifications.route_change_lookback_hours'));
+        $madePrivateBefore = $now->copy()->subMinutes((int)config('keystoneguru.notifications.route_change_settle_minutes'));
+        $madePrivateAfter  = $this->getLookbackStartsAt($now);
 
         $notifiedRouteCount = 0;
         foreach ($this->dungeonRouteRepository->getFavoritedRoutesMadePrivateBetween($madePrivateAfter, $madePrivateBefore) as $dungeonRoute) {
             /** @var Carbon $madePrivateAt */
             $madePrivateAt = $dungeonRoute->made_private_at;
-            $dedupeKey     = sprintf(
-                '%s:%d:%s:%s',
-                NotificationType::FavoriteRouteUnavailable->value,
-                $dungeonRoute->id,
-                FavoriteRouteUnavailableReason::Unpublished->value,
-                $madePrivateAt->format('Y-m-d'),
-            );
+            $dedupeKey     = $this->getUnpublishedDedupeKey($dungeonRoute->id, $madePrivateAt);
 
             // Every run inside the lookback sees the route again; it is announced once per day it was made private
             if ($this->notificationMessageRepository->findByDedupeKey($dedupeKey) !== null) {
@@ -146,8 +139,33 @@ class FavoriteRouteUnavailableNotificationService implements FavoriteRouteUnavai
         return array_values(array_unique(array_diff($userIds, array_filter($excludedUserIds, static fn(?int $userId): bool => $userId !== null))));
     }
 
-    private function getSettleMinutes(): int
+    /**
+     * Whether the scan would still announce the route's last unpublish: it lies inside the scan's lookback and no
+     * notice went out for it yet. Deleting the route takes it out of the scan, so the delete has to tell those favoriters.
+     */
+    private function isUnpublishNoticePending(DungeonRoute $dungeonRoute): bool
     {
-        return (int)config('keystoneguru.notifications.route_change_settle_minutes');
+        $madePrivateAt = $dungeonRoute->made_private_at;
+        if ($madePrivateAt === null || $madePrivateAt->lessThan($this->getLookbackStartsAt(now()))) {
+            return false;
+        }
+
+        return $this->notificationMessageRepository->findByDedupeKey($this->getUnpublishedDedupeKey($dungeonRoute->id, $madePrivateAt)) === null;
+    }
+
+    private function getUnpublishedDedupeKey(int $dungeonRouteId, Carbon $madePrivateAt): string
+    {
+        return sprintf(
+            '%s:%d:%s:%s',
+            NotificationType::FavoriteRouteUnavailable->value,
+            $dungeonRouteId,
+            FavoriteRouteUnavailableReason::Unpublished->value,
+            $madePrivateAt->format('Y-m-d'),
+        );
+    }
+
+    private function getLookbackStartsAt(Carbon $now): Carbon
+    {
+        return $now->copy()->subHours((int)config('keystoneguru.notifications.route_change_lookback_hours'));
     }
 }

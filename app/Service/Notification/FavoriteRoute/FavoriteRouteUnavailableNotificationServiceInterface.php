@@ -15,9 +15,9 @@ interface FavoriteRouteUnavailableNotificationServiceInterface
 {
     /**
      * Notifies the favoriters who can open $dungeonRoute that it is deleted. Call it right before the delete, in
-     * the same transaction where there is one: the delete removes the favorites this reads. A route that stopped
-     * being open to anyone within the settle window still counts as open, since the unpublish notice for it would
-     * otherwise never go out. Sandbox and demo routes notify nobody, and neither does a delete by a system clean-up,
+     * the same transaction where there is one: the delete removes the favorites this reads. A route whose unpublish
+     * has not been announced yet still counts as open, since the deleted route drops out of the scan that would
+     * announce it. Sandbox and demo routes notify nobody, and neither does a delete by a system clean-up,
      * which simply does not call this.
      *
      * @param User|null $deletedBy The user deleting the route, who is not told about it; null when that is the

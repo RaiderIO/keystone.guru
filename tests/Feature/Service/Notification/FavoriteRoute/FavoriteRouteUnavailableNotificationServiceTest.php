@@ -75,15 +75,14 @@ final class FavoriteRouteUnavailableNotificationServiceTest extends PublicTestCa
     }
 
     #[Test]
-    public function notifyDeleted_givenRouteUnpublishedInsideTheSettleWindow_stillNotifiesItsFavoriters(): void
+    #[DataProvider('notifyDeleted_givenUnpublishNotAnnouncedYet_stillNotifiesItsFavoriters_dataProvider')]
+    public function notifyDeleted_givenUnpublishNotAnnouncedYet_stillNotifiesItsFavoriters(int $unpublishedMinutesAgo): void
     {
         // Arrange
         $author       = $this->createFavoritedRouteUser();
         $favoriter    = $this->createFavoritedRouteUser();
         $dungeonRoute = $this->createFavoritedRoute($author, [$favoriter]);
-        Carbon::setTestNow(Carbon::now()->subMinutes(10));
-        $this->unpublish($dungeonRoute);
-        Carbon::setTestNow();
+        $this->unpublishMinutesAgo($dungeonRoute, $unpublishedMinutesAgo);
 
         // Act
         $this->getService()->notifyDeleted($dungeonRoute, $author);
@@ -92,6 +91,18 @@ final class FavoriteRouteUnavailableNotificationServiceTest extends PublicTestCa
         $notificationMessages = $this->getFavoriteRouteUnavailableMessages($dungeonRoute->id);
         self::assertCount(1, $notificationMessages);
         self::assertSame([$favoriter->id], $this->getFavoriteRouteUnavailableRecipientIds($notificationMessages->firstOrFail()));
+        self::assertSame(FavoriteRouteUnavailableReason::Deleted->value, $notificationMessages->firstOrFail()->params['reason'] ?? null);
+    }
+
+    /**
+     * @return array<string, array{0: int}>
+     */
+    public static function notifyDeleted_givenUnpublishNotAnnouncedYet_stillNotifiesItsFavoriters_dataProvider(): array
+    {
+        return [
+            'inside the settle window'          => [10],
+            'settled, before the next scan ran' => [35],
+        ];
     }
 
     /**
@@ -99,38 +110,52 @@ final class FavoriteRouteUnavailableNotificationServiceTest extends PublicTestCa
      */
     #[Test]
     #[DataProvider('notifyDeleted_givenRouteNoFavoriterCanOpen_notifiesNobody_dataProvider')]
-    public function notifyDeleted_givenRouteNoFavoriterCanOpen_notifiesNobody(array $attributes, bool $unpublishAnHourAgo): void
+    public function notifyDeleted_givenRouteNoFavoriterCanOpen_notifiesNobody(array $attributes, ?int $unpublishedMinutesAgo, bool $announceUnpublish): void
     {
         // Arrange
         $author       = $this->createFavoritedRouteUser();
         $favoriter    = $this->createFavoritedRouteUser();
         $dungeonRoute = $this->createFavoritedRoute($author, [$favoriter], $attributes);
         $controlRoute = $this->createFavoritedRoute($author, [$favoriter]);
-        if ($unpublishAnHourAgo) {
-            Carbon::setTestNow(Carbon::now()->subHour());
-            $this->unpublish($dungeonRoute);
-            Carbon::setTestNow();
+        if ($unpublishedMinutesAgo !== null) {
+            $this->unpublishMinutesAgo($dungeonRoute, $unpublishedMinutesAgo);
         }
+
+        if ($announceUnpublish) {
+            $this->getService()->notifyMadePrivate(Carbon::now());
+        }
+
+        $messageCountBeforeDelete = $this->getFavoriteRouteUnavailableMessages($dungeonRoute->id)->count();
 
         // Act
         $this->getService()->notifyDeleted($dungeonRoute, $author);
         $this->getService()->notifyDeleted($controlRoute, $author);
 
         // Assert
-        self::assertCount(0, $this->getFavoriteRouteUnavailableMessages($dungeonRoute->id));
+        self::assertSame($announceUnpublish ? 1 : 0, $messageCountBeforeDelete, 'Only the unpublish notice exists before the delete');
+        self::assertCount($messageCountBeforeDelete, $this->getFavoriteRouteUnavailableMessages($dungeonRoute->id), 'The delete adds no message');
         self::assertCount(1, $this->getFavoriteRouteUnavailableMessages($controlRoute->id), 'The same favoriter of a public route is notified');
     }
 
     /**
-     * @return array<string, array{0: array<string, mixed>, 1: bool}>
+     * @return array<string, array{0: array<string, mixed>, 1: int|null, 2: bool}>
      */
     public static function notifyDeleted_givenRouteNoFavoriterCanOpen_notifiesNobody_dataProvider(): array
     {
         return [
-            'unpublished an hour ago' => [[], true],
-            'sandbox'                 => [['expires_at' => Carbon::now()->addHour()], false],
-            'demo'                    => [['demo' => 1], false],
+            'unpublished and announced'       => [[], 60, true],
+            'unpublished before the lookback' => [[], 49 * 60, false],
+            'sandbox'                         => [['expires_at' => Carbon::now()->addHour()], null, false],
+            'demo'                            => [['demo' => 1], null, false],
         ];
+    }
+
+    private function unpublishMinutesAgo(DungeonRoute $dungeonRoute, int $minutesAgo): void
+    {
+        $now = Carbon::now();
+        Carbon::setTestNow($now->copy()->subMinutes($minutesAgo));
+        $this->unpublish($dungeonRoute);
+        Carbon::setTestNow($now);
     }
 
     private function unpublish(DungeonRoute $dungeonRoute): void
