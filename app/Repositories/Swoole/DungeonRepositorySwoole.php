@@ -39,7 +39,7 @@ class DungeonRepositorySwoole extends DungeonRepository implements DungeonReposi
 
             foreach ($this->dungeonsByChallengeModeId as $dungeon) {
                 // Build the cache
-                $dungeon->getCurrentMappingVersion(null, null);
+                $dungeon->getCurrentMappingVersionOrDefault(null);
             }
         }
 

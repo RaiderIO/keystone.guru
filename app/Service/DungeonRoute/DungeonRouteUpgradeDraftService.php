@@ -209,7 +209,7 @@ readonly class DungeonRouteUpgradeDraftService implements DungeonRouteUpgradeDra
                 $draft->refresh();
 
                 // The string is on the newest mapping version MDT ships, but keystone.guru is ahead of MDT
-                $currentMappingVersion = $draft->dungeon->getCurrentMappingVersion($draft->getMappingVersionOrFail()->gameVersion, null);
+                $currentMappingVersion = $draft->dungeon->getCurrentMappingVersionOrDefault($draft->getMappingVersionOrFail()->gameVersion);
                 if ($currentMappingVersion !== null && $currentMappingVersion->id !== $draft->mapping_version_id) {
                     $this->log->createDraftFromMdtStringUpgradingMappingVersion($draft->id, $currentMappingVersion->id);
                     $this->dungeonRouteService->upgradeMappingVersion($draft);

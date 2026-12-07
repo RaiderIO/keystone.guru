@@ -37,7 +37,7 @@ class DungeonRouteFactory extends Factory
             }
 
             $dungeon               = Dungeon::whereNotNull('challenge_mode_id')->inRandomOrder()->firstOrFail();
-            $currentMappingVersion = $dungeon->getCurrentMappingVersion(null, null);
+            $currentMappingVersion = $dungeon->getCurrentMappingVersionOrDefault(null);
             $count++;
         } while ($currentMappingVersion === null || $dungeon->floors->isEmpty());
 
