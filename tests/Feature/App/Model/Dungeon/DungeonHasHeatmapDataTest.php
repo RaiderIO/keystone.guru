@@ -18,12 +18,11 @@ final class DungeonHasHeatmapDataTest extends PublicTestCase
     #[DataProvider('hasHeatmapData_givenDungeonAndSeason_DataProvider')]
     public function hasHeatmapData_givenDungeonAndSeason_returnsWhetherThereIsData(
         string $key,
-        ?int   $mapId,
         bool   $withSeason,
         bool   $expected,
     ): void {
         // Arrange
-        $dungeon = new Dungeon(['key' => $key, 'map_id' => $mapId]);
+        $dungeon = new Dungeon(['key' => $key]);
         $season  = $withSeason ? new Season() : null;
 
         // Act
@@ -34,45 +33,24 @@ final class DungeonHasHeatmapDataTest extends PublicTestCase
     }
 
     /**
-     * @return array<string, array{key: string, mapId: int|null, withSeason: bool, expected: bool}>
+     * @return array<string, array{key: string, withSeason: bool, expected: bool}>
      */
     public static function hasHeatmapData_givenDungeonAndSeason_DataProvider(): array
     {
         return [
             'instance with a season' => [
                 'key'        => DungeonKey::THE_ROOKERY->value,
-                'mapId'      => 2648,
                 'withSeason' => true,
                 'expected'   => true,
             ],
             'instance without a season' => [
                 'key'        => DungeonKey::THE_ROOKERY->value,
-                'mapId'      => 2648,
                 'withSeason' => false,
                 'expected'   => false,
             ],
             'continent without a season' => [
                 'key'        => DungeonKey::KALIMDOR->value,
-                'mapId'      => 1,
                 'withSeason' => false,
-                'expected'   => true,
-            ],
-            'continent with map id 0 without a season' => [
-                'key'        => DungeonKey::EASTERN_KINGDOMS->value,
-                'mapId'      => 0,
-                'withSeason' => false,
-                'expected'   => true,
-            ],
-            'continent without a map id' => [
-                'key'        => DungeonKey::KALIMDOR->value,
-                'mapId'      => null,
-                'withSeason' => false,
-                'expected'   => false,
-            ],
-            'continent without a map id with a season' => [
-                'key'        => DungeonKey::KALIMDOR->value,
-                'mapId'      => null,
-                'withSeason' => true,
                 'expected'   => false,
             ],
         ];

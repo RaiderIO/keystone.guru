@@ -598,9 +598,6 @@ return [
         // Local envs hit the real production RaiderIO API by default. Set this to true to use the
         // local opensearch-backed mock service instead (requires a running local opensearch node).
         'use_local_mock_service' => env('RAIDERIO_USE_LOCAL_MOCK_SERVICE', false),
-        // Where the mock reads its continent heatmap fixtures (heatmap_grid_map_<map_id>.json) from. Point it at the
-        // output of raiderio:generatecontinentheatmapfixture to measure with a full size continent.
-        'mock_continent_heatmap_fixture_directory' => env('RAIDERIO_MOCK_CONTINENT_HEATMAP_FIXTURE_DIRECTORY') ?: database_path('data/raiderio_mock'),
     ],
 
     // Other deployments of keystone.guru that local tooling (e.g. combatlog:importenemyfailures) may pull data from,
@@ -686,41 +683,8 @@ return [
             /** The Raider.IO endpoint that returns the heatmap grid for a dungeon */
             'grid_url' => env('RAIDERIO_HEATMAP_GRID_URL') ?: 'https://raider.io/api/v1/live-tracking/heatmaps/grid',
 
-            /** The Raider.IO endpoint that returns the open-world heatmap grid for a continent */
-            'continent_grid_url' => env('RAIDERIO_HEATMAP_CONTINENT_GRID_URL') ?: 'https://raider.io/api/v1/live-tracking/heatmaps/grid',
         ],
 
-        /** The open-world filter set of a continent's heatmap, which has no season to take its bounds from */
-        'continent' => [
-            /** How many of the most recent weeks the week filter offers */
-            'week_count' => 12,
-            /** The bounds of the item level filter: the whole range a character in the open world can have */
-            'item_level_min' => 1,
-            'item_level_max' => 400,
-            /** The bounds of the character level filter: level 1 up to the current retail level cap */
-            'character_level_min' => 1,
-            'character_level_max' => 90,
-            /**
-             * On a continent's facade every zone's cells are summed onto one grid spanning the whole facade map, X along
-             * lat and Y along lng like the zone grid. 256 x 384 makes square cells of one map unit, which is finer than
-             * the heat layer's own screen buckets until well past the facade's default zoom.
-             */
-            'facade_grid_size_x' => 256,
-            'facade_grid_size_y' => 384,
-        ],
-
-        /** The deadly-NPC areas Raider.IO sends along with an open-world grid */
-        'hotspots' => [
-            /** How many of a hotspot's NPCs, most deadly first, are sent to the browser for its breakdown */
-            'max_npcs' => 3,
-
-            /**
-             * On the facade a hotspot is left out when its in-game area is less than this fraction of the facade
-             * floor's in-game area; it still shows on its own zone floor. 0.0001 of a continent is a square of about
-             * 300 yards a side, a few pixels wide at the continent's default zoom.
-             */
-            'facade_min_area_fraction' => 0.0001,
-        ],
     ],
 
     'api' => [

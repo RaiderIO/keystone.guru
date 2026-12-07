@@ -35,16 +35,13 @@ class RaiderIOApiService implements RaiderIOApiServiceInterface
         private readonly CoordinatesServiceInterface        $coordinatesService,
         private readonly SeasonServiceInterface             $seasonService,
         private readonly RaiderIOApiServiceLoggingInterface $log,
-        private readonly HeatmapHotspotServiceInterface     $heatmapHotspotService,
     ) {
     }
 
     public function getHeatmapData(HeatmapDataFilter $heatmapDataFilter, ?User $user = null): HeatmapDataResponse
     {
-        $isContinent = $heatmapDataFilter->getDungeon()->isContinent();
-
-        // Ensure a season is set, even if it wasn't passed - a continent has no season
-        if (!$isContinent && $heatmapDataFilter->getSeason() === null) {
+        // Ensure a season is set, even if it wasn't passed
+        if ($heatmapDataFilter->getSeason() === null) {
             $mostRecentSeason = $this->seasonService->getMostRecentSeasonForDungeon($heatmapDataFilter->getDungeon());
             if ($mostRecentSeason !== null) {
                 $heatmapDataFilter->setSeason(RaiderIOSeasonSlug::forSeason($mostRecentSeason));
@@ -58,7 +55,7 @@ class RaiderIOApiService implements RaiderIOApiServiceInterface
 
         $url = sprintf(
             '%s?%s',
-            config($isContinent ? 'keystoneguru.heatmap.api.continent_grid_url' : 'keystoneguru.heatmap.api.grid_url'),
+            config('keystoneguru.heatmap.api.grid_url'),
             http_build_query($parameters),
         );
 
@@ -89,7 +86,7 @@ class RaiderIOApiService implements RaiderIOApiServiceInterface
                     $url,
                     $heatmapDataFilter->getFloorsAsArray() ?? false,
                     $user,
-                )->setHotspots($this->heatmapHotspotService, $json['hotspotsByFloor'] ?? null)->toArray(),
+                )->toArray(),
             );
         } finally {
             $this->log->getHeatmapDataEnd();
