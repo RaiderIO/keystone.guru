@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\DungeonRoute;
 
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\Traits\HandlesMDTStringExceptions;
 use App\Http\Requests\DungeonRoute\DungeonRouteBaseUrlFormRequest;
 use App\Http\Requests\DungeonRoute\DungeonRouteEmbedUrlFormRequest;
 use App\Http\Requests\DungeonRoute\DungeonRoutePreviewUrlFormRequest;
@@ -11,10 +12,6 @@ use App\Http\Requests\DungeonRoute\DungeonRouteSubmitFormRequest;
 use App\Http\Requests\DungeonRoute\DungeonRouteSubmitTemporaryFormRequest;
 use App\Http\Requests\DungeonRoute\MigrateToSeasonalTypeFormRequest;
 use App\Logic\MDT\Exception\ImportWarning;
-use App\Logic\MDT\Exception\InvalidMDTStringException;
-use App\Logic\MDT\Exception\MDTStringParseException;
-use App\Logic\MDT\Exception\MDTStringPasteDefectException;
-use App\Logic\MDT\IO\MDTStringFormat;
 use App\Models\Dungeon;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\Floor\Floor;
@@ -55,6 +52,8 @@ use Throwable;
 
 class DungeonRouteController extends Controller
 {
+    use HandlesMDTStringExceptions;
+
     public function create(): View
     {
         return view('dungeonroute.new');
@@ -814,17 +813,9 @@ class DungeonRouteController extends Controller
             abort(StatusCode::CONFLICT, $pendingUpgradeDraftException->getMessage());
         } catch (UpgradeDraftException $upgradeDraftException) {
             abort(StatusCode::BAD_REQUEST, $upgradeDraftException->getMessage());
-        } catch (MDTStringPasteDefectException $mdtStringPasteDefectException) {
-            abort(StatusCode::BAD_REQUEST, $mdtStringPasteDefectException->getMessage());
-        } catch (MDTStringParseException) {
-            abort(StatusCode::BAD_REQUEST, __('controller.mdtimport.error.mdt_string_parsing_failed'));
-        } catch (InvalidMDTStringException) {
-            abort(StatusCode::BAD_REQUEST, __('controller.mdtimport.error.mdt_string_format_not_recognized'));
         } catch (Exception $exception) {
-            // We're not interested if the string was 100% not an MDT string - it will never work then
-            if (MDTStringFormat::isValid($importString)) {
-                report($exception);
-            }
+            $this->abortOnMDTStringException($exception);
+            $this->reportMDTImportException($exception, $importString);
 
             Log::error($exception->getMessage());
 
