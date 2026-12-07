@@ -3,9 +3,12 @@
 namespace Tests\Feature\Http;
 
 use App\Models\Laratrust\Role;
+use App\Models\LiveSession\LiveSession;
+use App\Models\LiveSession\LiveSessionCombatLogBatch;
 use App\Models\User;
 use App\Service\User\ApiTokenScope;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Queue;
 use Laravel\Passport\Passport;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
@@ -192,6 +195,60 @@ final class ApiAuthenticationTest extends PublicTestCase
 
         // Assert
         $response->assertStatus(StatusCode::FORBIDDEN);
+    }
+
+    #[Test]
+    public function apiScope_givenRoutesReadTokenOfTheOwnerOnLiveSessionEvents_returnsForbidden(): void
+    {
+        // Arrange - the owner passes the ingest policy, so only the missing scope can refuse this
+        $user        = $this->createUser(Role::ROLE_USER);
+        $token       = $user->createToken('test', [ApiTokenScope::RoutesRead->value])->accessToken;
+        $liveSession = LiveSession::factory()->create(['user_id' => $user->id]);
+
+        try {
+            // Act
+            $response = $this->postJson(
+                route('api.v1.combatlog.livesession.events.store', ['liveSession' => $liveSession->public_key]),
+                ['lines' => ['6/1 12:00:00.000  SPELL_CAST_START,Player-1-000']],
+                $this->bearer($token),
+            );
+
+            // Assert
+            $response->assertStatus(StatusCode::FORBIDDEN);
+            $response->assertJsonFragment(['error' => __('exceptions.handler.missing_scope', ['scopes' => ApiTokenScope::CombatLogWrite->value])]);
+            $this->assertSame(0, LiveSessionCombatLogBatch::query()->where('live_session_id', $liveSession->id)->count());
+        } finally {
+            LiveSessionCombatLogBatch::query()->where('live_session_id', $liveSession->id)->delete();
+            $liveSession->delete();
+            $liveSession->dungeonRoute->delete();
+        }
+    }
+
+    #[Test]
+    public function apiScope_givenCombatLogWriteTokenOfTheOwnerOnLiveSessionEvents_returnsOk(): void
+    {
+        // Arrange - positive control for the missing-scope case on the same endpoint
+        Queue::fake();
+        $user        = $this->createUser(Role::ROLE_USER);
+        $token       = $user->createToken('test', [ApiTokenScope::CombatLogWrite->value])->accessToken;
+        $liveSession = LiveSession::factory()->create(['user_id' => $user->id]);
+
+        try {
+            // Act
+            $response = $this->postJson(
+                route('api.v1.combatlog.livesession.events.store', ['liveSession' => $liveSession->public_key]),
+                ['lines' => ['6/1 12:00:00.000  SPELL_CAST_START,Player-1-000']],
+                $this->bearer($token),
+            );
+
+            // Assert
+            $response->assertOk();
+            $this->assertSame(1, LiveSessionCombatLogBatch::query()->where('live_session_id', $liveSession->id)->count());
+        } finally {
+            LiveSessionCombatLogBatch::query()->where('live_session_id', $liveSession->id)->delete();
+            $liveSession->delete();
+            $liveSession->dungeonRoute->delete();
+        }
     }
 
     #[Test]
