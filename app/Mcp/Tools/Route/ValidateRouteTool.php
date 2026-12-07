@@ -4,6 +4,7 @@ namespace App\Mcp\Tools\Route;
 
 use App\Mcp\Tools\McpTool;
 use App\Mcp\Tools\Route\Concerns\ResolvesPullEnemies;
+use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\Enemy;
 use App\Models\KillZone\KillZone;
 use App\Models\User;
@@ -87,7 +88,9 @@ class ValidateRouteTool extends McpTool
         }
 
         $missingBosses = $this->getPullableEnemies($dungeonRoute)
-            ->filter(static fn(Enemy $enemy) => $enemy->npc?->isBoss() && !isset($pullIndicesByEnemyId[$enemy->id]))
+            ->filter(fn(Enemy $enemy) => $enemy->npc?->isBoss() &&
+                $this->isInRouteRotation($enemy, $dungeonRoute) &&
+                !isset($pullIndicesByEnemyId[$enemy->id]))
             ->map(static fn(Enemy $enemy) => [
                 'enemy_id' => $enemy->id,
                 'npc_id'   => $enemy->npc_id,
@@ -108,5 +111,22 @@ class ValidateRouteTool extends McpTool
             'empty_pulls'           => $emptyPulls,
             'overlapping_enemies'   => $overlappingEnemies,
         ]);
+    }
+
+    /**
+     * Whether the enemy is in the route's seasonal rotation and teeming state. The route editor hides the others on the
+     * map, but Enemy::isIgnoredOnDungeonRoute() does not leave them out, so add_pull would still accept them.
+     */
+    private function isInRouteRotation(Enemy $enemy, DungeonRoute $dungeonRoute): bool
+    {
+        if ($enemy->seasonal_index !== null && $enemy->seasonal_index !== $dungeonRoute->seasonal_index) {
+            return false;
+        }
+
+        if ($enemy->teeming === Enemy::TEEMING_VISIBLE && !$dungeonRoute->teeming) {
+            return false;
+        }
+
+        return !($enemy->teeming === Enemy::TEEMING_HIDDEN && $dungeonRoute->teeming);
     }
 }
