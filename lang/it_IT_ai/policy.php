@@ -11,7 +11,7 @@ return [
     'publish_route_is_upgrade_draft'              => 'Una bozza di aggiornamento non può essere condivisa da sola. Applicala al percorso che aggiorna per pubblicare le tue modifiche.',
     'apply_upgrade_route_not_upgrade_draft'       => 'Questo percorso non è una bozza di aggiornamento, quindi non c\'è nulla da applicare.',
     'apply_upgrade_original_route_deleted'        => 'Il percorso che questa bozza aggiorna non esiste più.',
-    'apply_draft_not_all_required_enemies_killed' => '',
+    'apply_draft_not_all_required_enemies_killed' => 'Impossibile applicare questa bozza: il tuo percorso è pubblicato e la bozza non uccide tutti i nemici richiesti da questo dungeon. Uccidi i nemici mancanti nella bozza prima di applicarla, oppure scarta la bozza.',
     'discard_upgrade_route_not_upgrade_draft'     => 'Questo percorso non è una bozza di aggiornamento, quindi non c\'è nulla da scartare.',
     'add_kill_zone_limit_reached'                 => 'Impossibile aggiungere più di :limit gruppi a un singolo percorso.',
     'add_brushline_limit_reached'                 => 'Impossibile aggiungere più di :limit linee disegnate a mano libera a un singolo percorso.',

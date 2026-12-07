@@ -58,14 +58,14 @@ return [
     ],
     'dungeonroute' => [
         'upgrade_draft' => [
-            'mdt_import_route_is_draft'     => '',
-            'mdt_import_route_is_sandbox'   => '',
-            'mdt_import_pending_draft'      => '',
-            'mdt_import_draft_changed'      => '',
-            'mdt_import_other_dungeon'      => '',
-            'mdt_import_string_has_errors'  => '',
-            'mdt_import_other_game_version' => '',
-            'mdt_import_outdated_mapping'   => '',
+            'mdt_import_route_is_draft'     => 'Una stringa MDT non può essere importata in una bozza. Importala invece nel percorso a cui appartiene questa bozza.',
+            'mdt_import_route_is_sandbox'   => 'Una stringa MDT non può essere importata in un percorso temporaneo. Salva prima il percorso, oppure importa la stringa come nuovo percorso.',
+            'mdt_import_pending_draft'      => 'Questo percorso ha già una bozza. Scartala per importare la stringa MDT, oppure applica o scarta prima la bozza.',
+            'mdt_import_draft_changed'      => 'La bozza di questo percorso è stata sostituita dopo che hai scelto di scartarla, quindi non è stato modificato nulla. Ricarica la pagina per esaminare la bozza attuale prima di importare di nuovo.',
+            'mdt_import_other_dungeon'      => 'Questa stringa MDT è per :stringDungeon, ma questo percorso è per :routeDungeon. Importa invece una stringa per :routeDungeon.',
+            'mdt_import_string_has_errors'  => 'Questa stringa MDT non può essere importata: :errors Non è stato modificato nulla.',
+            'mdt_import_other_game_version' => 'Non è stato possibile associare questa stringa MDT alla versione di gioco di questo percorso, quindi non è stato modificato nulla.',
+            'mdt_import_outdated_mapping'   => 'Questa stringa MDT è stata creata con una versione obsoleta di Mythic Dungeon Tools. Importala in una versione aggiornata di Mythic Dungeon Tools, correggi lì il percorso ed esportalo di nuovo.',
         ],
     ],
     'combatlogservice' => [

@@ -2,13 +2,13 @@
 
 return [
 
-    'star'     => '',
-    'circle'   => '',
-    'diamond'  => '',
-    'triangle' => '',
-    'moon'     => '',
-    'square'   => '',
-    'cross'    => '',
-    'skull'    => '',
+    'star'     => 'Stella',
+    'circle'   => 'Cerchio',
+    'diamond'  => 'Diamante',
+    'triangle' => 'Triangolo',
+    'moon'     => 'Luna',
+    'square'   => 'Quadrato',
+    'cross'    => 'Croce',
+    'skull'    => 'Teschio',
 
 ];

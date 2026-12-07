@@ -108,9 +108,9 @@ return [
             'route_updated'             => 'Percorso aggiornato',
             'route_created'             => 'Percorso creato',
             'upgrade_draft_created'     => 'È stata creata una bozza di aggiornamento. Sistemala qui: il percorso originale continua a mostrare il suo contenuto precedente finché non applichi le tue modifiche.',
-            'draft_applied'             => '',
-            'draft_discarded'           => '',
-            'mdt_import_draft_created'  => '',
+            'draft_applied'             => 'La bozza è stata applicata al tuo percorso.',
+            'draft_discarded'           => 'La bozza è stata scartata. Il tuo percorso non è stato modificato.',
+            'mdt_import_draft_created'  => 'La tua stringa MDT è stata importata come bozza del tuo percorso. Controllala qui: il percorso continua a mostrare il contenuto attuale finché non applichi la bozza.',
         ],
         'continue_in_newer_season' => [
             'limit_reached'   => 'Hai raggiunto il numero massimo di percorsi che puoi creare.',
@@ -134,7 +134,7 @@ return [
     ],
     'translation' => [
         'flash' => [
-            'suggestion_saved' => '',
+            'suggestion_saved' => 'Grazie! Il tuo suggerimento è stato salvato e verrà esaminato.',
         ],
     ],
     'expansion' => [
@@ -153,7 +153,7 @@ return [
     'killzone' => [
         'error' => [
             'facade_location_not_convertible' => 'Impossibile posizionare il pull qui - questa posizione non appartiene a nessun piano di questo dungeon',
-            'location_outside_map'            => '',
+            'location_outside_map'            => 'Impossibile posizionare il pull qui - questa posizione è fuori dalla mappa',
             'unable_to_delete_pull'           => 'Impossibile eliminare il pull',
         ],
     ],
@@ -169,7 +169,7 @@ return [
     ],
     'overpulledenemy' => [
         'error' => [
-            'live_session_busy' => '',
+            'live_session_busy' => 'La sessione live è in fase di aggiornamento in questo momento. Riprova.',
         ],
     ],
     'register' => [
@@ -230,7 +230,7 @@ return [
             'profile_updated'                  => 'Profilo aggiornato',
             'unexpected_error_when_saving'     => 'Si è verificato un errore inaspettato provando a salvare il tuo profilo',
             'privacy_settings_updated'         => 'Impostazioni sulla privacy aggiornate',
-            'notification_preferences_updated' => '',
+            'notification_preferences_updated' => 'Preferenze di notifica aggiornate',
             'creator_profile_updated'          => 'Profilo creatore aggiornato',
             'password_changed'                 => 'Password cambiata',
             'new_password_equals_old_password' => 'La nuova password è uguale a quella vecchia',
@@ -305,8 +305,8 @@ return [
 
     'api' => [
         'live_session_combat_log' => [
-            'stored'          => '',
-            'duplicate_batch' => '',
+            'stored'          => 'Righe del log di combattimento salvate con successo.',
+            'duplicate_batch' => 'Numero di sequenza del batch duplicato, ignorato.',
         ],
     ],
 
