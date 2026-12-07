@@ -160,6 +160,24 @@ final class TravelDelayCalibrationServiceTest extends PublicTestCase
     }
 
     #[Test]
+    public function summarize_givenOnlyExcludedTransitions_returnsZeroMediansAndNoRatio(): void
+    {
+        // Arrange
+        $transitions = collect([
+            new TravelDelayTransition('some_dungeon', 2, 10, 300.0, TravelDelayExclusion::PlayerDeath),
+        ]);
+
+        // Act
+        $summary = $this->service->summarize($transitions);
+
+        // Assert
+        $this->assertSame(0, $summary->includedCount);
+        $this->assertSame(0.0, $summary->medianPredictedSeconds);
+        $this->assertSame(0.0, $summary->medianObservedSeconds);
+        $this->assertNull($summary->medianRatio);
+    }
+
+    #[Test]
     public function measureCombatLogRoute_givenCombatLogRoute_returnsTransitionsAndPersistsNothing(): void
     {
         // Arrange

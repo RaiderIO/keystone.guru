@@ -3,6 +3,8 @@
 namespace App\Repositories\Database;
 
 use App\Repositories\BaseRepository;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 
@@ -81,5 +83,30 @@ abstract class DatabaseRepository extends BaseRepository
     public function all(): Collection
     {
         return $this->class::all();
+    }
+
+    /**
+     * Deletes every row the query matches, $chunkSize at a time: the matching ids are found with a plain read walking the
+     * primary key, so each delete only locks the rows it removes. The delete re-applies the query's own conditions, so a
+     * row that stopped matching between the two statements survives.
+     *
+     * @template TModel of Model
+     *
+     * @param  Builder<TModel> $query
+     * @return int             The number of rows deleted.
+     */
+    protected function deleteInChunks(Builder $query, int $chunkSize): int
+    {
+        $totalDeleted = 0;
+
+        $query->clone()
+            ->select(['id'])
+            ->chunkById($chunkSize, static function (EloquentCollection $models) use ($query, &$totalDeleted): void {
+                $totalDeleted += $query->clone()
+                    ->whereIn('id', $models->pluck('id'))
+                    ->delete();
+            });
+
+        return $totalDeleted;
     }
 }

@@ -6,6 +6,7 @@ use App\Dto\Request\CombatLog\Route\CombatLogRoutePlayerDeathRequestDto;
 use App\Dto\Request\CombatLog\Route\CombatLogRouteRequestDto;
 use App\Logic\SimulationCraft\RaidEventPull;
 use App\Logic\SimulationCraft\RaidEventsCollection;
+use App\Logic\Utils\Statistics;
 use App\Models\SimulationCraft\SimulationCraftRaidEventsOptions;
 use App\Repositories\Interfaces\DungeonRepositoryInterface;
 use App\Repositories\Interfaces\DungeonRoute\DungeonRouteAffixGroupRepositoryInterface;
@@ -193,11 +194,11 @@ readonly class TravelDelayCalibrationService implements TravelDelayCalibrationSe
         return new TravelDelayCalibrationSummary(
             $included->count(),
             $transitions->count() - $included->count(),
-            $this->median($predicted) ?? 0.0,
-            $this->median($observed) ?? 0.0,
+            $predicted === [] ? 0.0 : Statistics::median($predicted),
+            $observed === [] ? 0.0 : Statistics::median($observed),
             array_sum($predicted),
             array_sum($observed),
-            $this->median($ratios),
+            $ratios === [] ? null : Statistics::median($ratios),
             $slope,
             $intercept,
         );
@@ -238,22 +239,6 @@ readonly class TravelDelayCalibrationService implements TravelDelayCalibrationSe
 
         /** @var array<int, array{start: Carbon, end: Carbon}> $result */
         return $result;
-    }
-
-    /**
-     * @param list<float> $values
-     */
-    private function median(array $values): ?float
-    {
-        if (empty($values)) {
-            return null;
-        }
-
-        sort($values);
-        $count  = count($values);
-        $middle = intdiv($count, 2);
-
-        return $count % 2 === 0 ? ($values[$middle - 1] + $values[$middle]) / 2 : $values[$middle];
     }
 
     /**

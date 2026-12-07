@@ -8,11 +8,11 @@ use App\Http\Requests\Team\TeamChangeRoleFormRequest;
 use App\Http\Requests\Team\TeamDefaultRoleFormRequest;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\Patreon\PatreonAdFreeGiveaway;
-use App\Models\Patreon\PatreonBenefit;
 use App\Models\Team;
 use App\Models\TeamUser;
 use App\Models\User;
 use App\Repositories\Interfaces\TeamRepositoryInterface;
+use App\Service\Patreon\PatreonServiceInterface;
 use Exception;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Contracts\Foundation\Application;
@@ -224,7 +224,7 @@ class AjaxTeamController extends Controller
      *
      * @throws AuthorizationException
      */
-    public function addAdFreeGiveaway(Request $request, Team $team, User $user): PatreonAdFreeGiveaway
+    public function addAdFreeGiveaway(Request $request, Team $team, User $user, PatreonServiceInterface $patreonService): PatreonAdFreeGiveaway
     {
         Gate::authorize('can-ad-free-giveaway', $team);
 
@@ -233,24 +233,7 @@ class AjaxTeamController extends Controller
         /** @var User $currentUser */
         $currentUser = Auth::user();
 
-        return PatreonAdFreeGiveaway::createWhileLocked($currentUser, $user, static function () use ($currentUser, $user): PatreonAdFreeGiveaway {
-            if (PatreonAdFreeGiveaway::getCountLeft($currentUser) <= 0) {
-                abort(422, 'Unable to add more ad-free giveaways. Limit reached.');
-            }
-
-            if ($user->hasPatreonBenefit(PatreonBenefit::AD_FREE)) {
-                abort(422, 'Unable to add ad-free giveaways, user is already ad-free through their own Patreon subscription.');
-            }
-
-            if ($user->hasAdFreeGiveaway()) {
-                abort(422, 'Unable to add ad-free giveaways, user is already ad-free through an existing giveaway.');
-            }
-
-            return PatreonAdFreeGiveaway::create([
-                'giver_user_id'    => $currentUser->id,
-                'receiver_user_id' => $user->id,
-            ]);
-        });
+        return $patreonService->grantAdFreeGiveaway($currentUser, $user);
     }
 
     /**

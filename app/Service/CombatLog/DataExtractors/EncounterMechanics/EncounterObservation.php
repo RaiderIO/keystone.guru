@@ -2,6 +2,8 @@
 
 namespace App\Service\CombatLog\DataExtractors\EncounterMechanics;
 
+use App\Logic\Utils\Statistics;
+
 /**
  * Everything one boss encounter attempt showed about its units, from ENCOUNTER_START to ENCOUNTER_END. Units are
  * tracked per GUID on raw strings only (no Guid objects, no models) and reduced to per-NPC facts in
@@ -633,7 +635,7 @@ class EncounterObservation
                 't'               => $startMs,
                 'duration_ms'     => ($window['last'] + self::MOVEMENT_SPAN_SECONDS - $window['first']) * 1000,
                 'players'         => count($window['distances']),
-                'median_distance' => round(self::median($window['distances']), 1),
+                'median_distance' => round(Statistics::median($window['distances']), 1),
                 'cast_spell_ids'  => array_values($castSpellIds),
             ];
         }
@@ -683,17 +685,6 @@ class EncounterObservation
         uksort($castCounts, static fn(int $a, int $b) => [$castCounts[$b], $a] <=> [$castCounts[$a], $b]);
 
         return array_slice($castCounts, 0, self::MAX_CAST_COUNT_SPELLS, true);
-    }
-
-    /**
-     * @param list<float> $sortedValues
-     */
-    private static function median(array $sortedValues): float
-    {
-        $count  = count($sortedValues);
-        $middle = intdiv($count, 2);
-
-        return $count % 2 === 1 ? $sortedValues[$middle] : ($sortedValues[$middle - 1] + $sortedValues[$middle]) / 2;
     }
 
     /**

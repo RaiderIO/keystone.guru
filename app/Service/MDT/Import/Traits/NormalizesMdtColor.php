@@ -19,6 +19,6 @@ trait NormalizesMdtColor
             $color = sprintf('#%s', $color);
         }
 
-        return preg_match('/^#([a-f0-9]{6}|[a-f0-9]{3})$/i', $color) === 1 ? $color : $fallback;
+        return isHexColor($color) ? $color : $fallback;
     }
 }

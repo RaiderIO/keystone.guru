@@ -2,6 +2,7 @@
 
 namespace App\Logic\EncounterMechanics;
 
+use App\Logic\Utils\Statistics;
 use App\Models\Npc\Npc;
 use App\Models\Npc\NpcEncounterMechanicType;
 use App\Service\CombatLog\DataExtractors\EncounterMechanics\EncounterObservation;
@@ -140,7 +141,7 @@ class EncounterMechanicAggregator
             }
 
             $firstTimes = array_map(static fn(array $waves) => $waves[0]['t'], $wavesPerRun);
-            $firstMs    = self::median($firstTimes);
+            $firstMs    = Statistics::median($firstTimes);
             if ($firstMs < $this->addsMinFirstMs) {
                 continue;
             }
@@ -168,8 +169,8 @@ class EncounterMechanicAggregator
                 firstMs: $firstMs === null ? null : (int)round($firstMs),
                 firstHealthPct: $firstHealthPct,
                 cooldownMs: $this->getCooldownMs($wavesPerRun),
-                durationMs: $lifetimes === [] ? null : (int)round(self::median($lifetimes)),
-                count: (int)round(self::median(array_merge(...array_map(
+                durationMs: $lifetimes === [] ? null : (int)round(Statistics::median($lifetimes)),
+                count: (int)round(Statistics::median(array_merge(...array_map(
                     static fn(array $waves) => array_map(static fn(array $wave) => $wave['count'], $waves),
                     $wavesPerRun,
                 )))),
@@ -319,7 +320,7 @@ class EncounterMechanicAggregator
                     continue;
                 }
 
-                $medianWindowsPerRun = self::median(array_values($windowCountByRun));
+                $medianWindowsPerRun = Statistics::median(array_values($windowCountByRun));
                 $medianCastsPerRun   = $this->getMedianCastsPerRun($spellId, array_keys($windowCountByRun));
                 if ($medianCastsPerRun !== null && $medianCastsPerRun > $this->movementMaxCastsPerWindow * $medianWindowsPerRun + self::EPSILON) {
                     continue;
@@ -355,7 +356,7 @@ class EncounterMechanicAggregator
             if ($row !== null) {
                 $medianCastsPerRun = $candidatesBySpellId[$spellId]['median_casts_per_run'];
                 $row['data']       = [
-                    'median_distance'      => round(self::median(array_column($spellWindows, 'median_distance')), 1),
+                    'median_distance'      => round(Statistics::median(array_column($spellWindows, 'median_distance')), 1),
                     'median_casts_per_run' => $medianCastsPerRun === null ? null : round($medianCastsPerRun, 1),
                 ];
                 $rows[] = $row;
@@ -417,7 +418,7 @@ class EncounterMechanicAggregator
             }
         }
 
-        return $castCounts === [] ? null : self::median($castCounts);
+        return $castCounts === [] ? null : Statistics::median($castCounts);
     }
 
     /**
@@ -476,7 +477,7 @@ class EncounterMechanicAggregator
                 NpcEncounterMechanicType::AffixExempt,
                 count($matchingRatios),
                 npcId: $npcId,
-                data: ['ratio' => round(self::median($ratios), 3), 'key_level_run_count' => count($ratios)],
+                data: ['ratio' => round(Statistics::median($ratios), 3), 'key_level_run_count' => count($ratios)],
             );
         }
 
@@ -509,7 +510,7 @@ class EncounterMechanicAggregator
         unset($runWindows);
 
         $firstTimes = array_map(static fn(array $runWindows) => $runWindows[0]['t'], array_values($windowsByRun));
-        $firstMs    = self::median($firstTimes);
+        $firstMs    = Statistics::median($firstTimes);
         if (!$this->firstTimesAgree($firstTimes, $firstMs, count($firstTimes))) {
             return null;
         }
@@ -520,7 +521,7 @@ class EncounterMechanicAggregator
             spellId: $spellId,
             firstMs: (int)round($firstMs),
             cooldownMs: $this->getCooldownMs(array_values($windowsByRun)),
-            durationMs: (int)round(self::median(array_column($windows, 'duration_ms'))),
+            durationMs: (int)round(Statistics::median(array_column($windows, 'duration_ms'))),
         );
     }
 
@@ -531,7 +532,7 @@ class EncounterMechanicAggregator
      */
     private function getCooldownMs(array $occurrencesPerRun): ?int
     {
-        if (self::median(array_map(count(...), $occurrencesPerRun)) <= 1) {
+        if (Statistics::median(array_map(count(...), $occurrencesPerRun)) <= 1) {
             return null;
         }
 
@@ -542,7 +543,7 @@ class EncounterMechanicAggregator
             }
         }
 
-        return $gaps === [] ? null : (int)round(self::median($gaps));
+        return $gaps === [] ? null : (int)round(Statistics::median($gaps));
     }
 
     /**
@@ -558,7 +559,7 @@ class EncounterMechanicAggregator
             return null;
         }
 
-        $median   = self::median($firstHealthPcts);
+        $median   = Statistics::median($firstHealthPcts);
         $agreeing = count(array_filter($firstHealthPcts, fn(float $healthPct) => abs($healthPct - $median) <= $this->firstHealthTolerancePct + self::EPSILON));
 
         return $this->isRecurringShare($agreeing, $runCount) ? round($median, 1) : null;
@@ -651,17 +652,5 @@ class EncounterMechanicAggregator
             (float)config('keystoneguru.combat_log_encounter_observations.mechanics.affix_exempt_tolerance'),
             (int)config('keystoneguru.keystone.affix_scaling_factor_both_min_key_level'),
         );
-    }
-
-    /**
-     * @param list<int|float> $values
-     */
-    private static function median(array $values): float
-    {
-        sort($values);
-        $count  = count($values);
-        $middle = intdiv($count, 2);
-
-        return $count % 2 === 1 ? (float)$values[$middle] : ($values[$middle - 1] + $values[$middle]) / 2;
     }
 }

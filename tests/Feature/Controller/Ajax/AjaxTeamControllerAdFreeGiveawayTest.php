@@ -100,6 +100,24 @@ final class AjaxTeamControllerAdFreeGiveawayTest extends AjaxPublicTestCase
     }
 
     #[Test]
+    public function addAdFreeGiveaway_givenGiverWithNonEnglishLocale_returnsTheErrorInTheirLanguage(): void
+    {
+        // Arrange
+        $this->giver->locale = 'pt_BR_ai';
+        $this->giver->save();
+        $translated = trans('controller.profile.error.add_ad_free_giveaway_limit_reached', [], 'pt_BR_ai');
+        $this->assertNotSame(trans('controller.profile.error.add_ad_free_giveaway_limit_reached', [], 'en_US'), $translated);
+        $this->actingAs($this->giver);
+
+        // Act
+        $response = $this->postJson($this->adFreeUrl($this->receiver));
+
+        // Assert
+        $response->assertUnprocessable();
+        $response->assertJson(['message' => $translated]);
+    }
+
+    #[Test]
     public function addAdFreeGiveaway_givenGiverAtTheGiveawayLimit_returnsUnprocessableAndCreatesNothing(): void
     {
         // Arrange - one giveaway allowed, and it is already spent on someone else

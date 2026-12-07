@@ -4,9 +4,9 @@ namespace App\Http\Controllers\Ajax;
 
 use App\Http\Controllers\Controller;
 use App\Models\Patreon\PatreonAdFreeGiveaway;
-use App\Models\Patreon\PatreonBenefit;
 use App\Models\User;
 use App\Service\Creator\CreatorFollowServiceInterface;
+use App\Service\Patreon\PatreonServiceInterface;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -26,29 +26,12 @@ class AjaxProfileController extends Controller
         return response()->noContent();
     }
 
-    public function addAdFreeGiveaway(Request $request, User $user): PatreonAdFreeGiveaway
+    public function addAdFreeGiveaway(Request $request, User $user, PatreonServiceInterface $patreonService): PatreonAdFreeGiveaway
     {
         /** @var User $currentUser */
         $currentUser = Auth::user();
 
-        return PatreonAdFreeGiveaway::createWhileLocked($currentUser, $user, static function () use ($currentUser, $user): PatreonAdFreeGiveaway {
-            if (PatreonAdFreeGiveaway::getCountLeft($currentUser) <= 0) {
-                abort(422, __('controller.profile.error.add_ad_free_giveaway_limit_reached'));
-            }
-
-            if ($user->hasPatreonBenefit(PatreonBenefit::AD_FREE)) {
-                abort(422, __('controller.profile.error.add_ad_free_giveaway_already_ad_free'));
-            }
-
-            if ($user->hasAdFreeGiveaway()) {
-                abort(422, __('controller.profile.error.add_ad_free_giveaway_already_has_giveaway'));
-            }
-
-            return PatreonAdFreeGiveaway::create([
-                'giver_user_id'    => $currentUser->id,
-                'receiver_user_id' => $user->id,
-            ]);
-        });
+        return $patreonService->grantAdFreeGiveaway($currentUser, $user);
     }
 
     /**

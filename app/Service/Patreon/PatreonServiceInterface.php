@@ -2,12 +2,14 @@
 
 namespace App\Service\Patreon;
 
+use App\Models\Patreon\PatreonAdFreeGiveaway;
 use App\Models\Patreon\PatreonManualGrant;
 use App\Models\User;
 use App\Service\Patreon\Dtos\ApplyPaidBenefitsForMemberResult;
 use App\Service\Patreon\Dtos\LinkToUserIdResult;
 use App\Service\Patreon\Dtos\PatreonCampaignMembers;
 use App\Service\Patreon\Dtos\PatreonMemberSyncPlan;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 
 interface PatreonServiceInterface
 {
@@ -56,4 +58,12 @@ interface PatreonServiceInterface
      * @return bool Whether anything was actually revoked.
      */
     public function revokeManualGrant(User $user, User $revokedBy): bool;
+
+    /**
+     * Gives the receiver one of the giver's ad-free giveaways, holding row locks on both so concurrent requests cannot
+     * exceed the giver's limit or hand the receiver two.
+     *
+     * @throws HttpException 422 when the giver has no giveaways left, or the receiver is already ad-free.
+     */
+    public function grantAdFreeGiveaway(User $giver, User $receiver): PatreonAdFreeGiveaway;
 }
