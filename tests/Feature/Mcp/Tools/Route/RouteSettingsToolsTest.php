@@ -119,7 +119,10 @@ final class RouteSettingsToolsTest extends McpTestCase
         $user                       = $this->actingAsMcpUser($this->createUser());
         $dungeonRoute               = $this->createDungeonRoute($user, $dungeon, $mappingVersion);
         $routeAttribute             = RouteAttribute::query()->orderBy('id')->firstOrFail();
-        DungeonRoutePlayerClass::create(['dungeon_route_id' => $dungeonRoute->id, 'character_class_id' => CharacterClass::query()->value('id')]);
+        $specialization             = CharacterClassSpecialization::query()->orderBy('id')->firstOrFail();
+        DungeonRoutePlayerClass::create(['dungeon_route_id' => $dungeonRoute->id, 'character_class_id' => $specialization->character_class_id]);
+        DungeonRoutePlayerSpecialization::create(['dungeon_route_id' => $dungeonRoute->id, 'character_class_specialization_id' => $specialization->id]);
+        DungeonRoutePlayerRace::create(['dungeon_route_id' => $dungeonRoute->id, 'character_race_id' => CharacterRace::query()->orderBy('id')->value('id')]);
         DungeonRouteAttribute::create(['dungeon_route_id' => $dungeonRoute->id, 'route_attribute_id' => $routeAttribute->id]);
 
         // Act
@@ -132,7 +135,34 @@ final class RouteSettingsToolsTest extends McpTestCase
         // Assert
         $response->assertHasNoErrors();
         $this->assertSame(0, DungeonRoutePlayerClass::query()->where('dungeon_route_id', $dungeonRoute->id)->count());
+        $this->assertSame(0, DungeonRoutePlayerSpecialization::query()->where('dungeon_route_id', $dungeonRoute->id)->count());
+        $this->assertSame(0, DungeonRoutePlayerRace::query()->where('dungeon_route_id', $dungeonRoute->id)->count());
         $this->assertSame(0, DungeonRouteAttribute::query()->where('dungeon_route_id', $dungeonRoute->id)->count());
+    }
+
+    #[Test]
+    public function updateRouteSettings_givenAttributeIds_replacesTheAttributesOncePerId(): void
+    {
+        // Arrange
+        [$dungeon, $mappingVersion] = $this->findPackDungeon();
+        $user                       = $this->actingAsMcpUser($this->createUser());
+        $dungeonRoute               = $this->createDungeonRoute($user, $dungeon, $mappingVersion);
+        $routeAttributes            = RouteAttribute::query()->orderBy('id')->limit(3)->pluck('id')->map(static fn($id) => (int)$id);
+        $this->assertCount(3, $routeAttributes, 'The seed holds fewer than three route attributes');
+        DungeonRouteAttribute::create(['dungeon_route_id' => $dungeonRoute->id, 'route_attribute_id' => $routeAttributes[0]]);
+
+        // Act
+        $response = KeystoneGuruServer::tool(UpdateRouteSettingsTool::class, [
+            'route'         => $dungeonRoute->public_key,
+            'attribute_ids' => [$routeAttributes[1], $routeAttributes[2], $routeAttributes[1]],
+        ]);
+
+        // Assert
+        $response->assertHasNoErrors();
+        $this->assertEqualsCanonicalizing(
+            [$routeAttributes[1], $routeAttributes[2]],
+            DungeonRouteAttribute::query()->where('dungeon_route_id', $dungeonRoute->id)->pluck('route_attribute_id')->map(static fn($id) => (int)$id)->all(),
+        );
     }
 
     #[Test]
