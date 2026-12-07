@@ -2,11 +2,14 @@
 
 namespace Tests\Feature\View;
 
+use App\Features\CreatorProfiles;
+use App\Models\DungeonRoute\DungeonRouteCollection;
 use App\Models\Laratrust\Role;
 use App\Models\Npc\Npc;
 use App\Models\User;
 use Dom\Element;
 use Dom\HTMLDocument;
+use Laravel\Pennant\Feature;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
@@ -88,6 +91,39 @@ final class PageHeaderTest extends PublicTestCase
             $this->assertSame($header, $action->parentElement?->parentElement);
             $this->assertNoCenteredAncestor($heading);
         } finally {
+            $user->delete();
+        }
+    }
+
+    #[Test]
+    public function collectionEdit_givenOwner_rendersTheActionsAsAFlexGroupInReadingOrder(): void
+    {
+        // Arrange
+        $user = User::factory()->create(['legal_agreed' => true]);
+        $user->addRole(Role::ROLE_USER);
+        Feature::for($user)->activate(CreatorProfiles::class);
+        $dungeonRouteCollection = DungeonRouteCollection::factory()->create(['user_id' => $user->id]);
+
+        try {
+            // Act
+            $document = $this->renderDocument(route('collection.edit', ['dungeonRouteCollection' => $dungeonRouteCollection]), $user);
+
+            // Assert
+            $actions = $document->querySelector('.page_header .page_header_actions');
+            $this->assertNotNull($actions);
+            $this->assertContains('d-flex', $this->classesOf($actions));
+
+            $buttons = iterator_to_array($actions->querySelectorAll('.btn'));
+            $this->assertSame([
+                __('view_collection.edit.view_collection'),
+                __('view_collection.edit.duplicate'),
+            ], array_map(static fn(Element $button) => trim((string)$button->textContent), $buttons));
+            foreach ($buttons as $button) {
+                $this->assertNotContains('float-end', $this->classesOf($button), 'Floats reverse the visual order of the actions');
+            }
+        } finally {
+            $dungeonRouteCollection->delete();
+            Feature::for($user)->forget(CreatorProfiles::class);
             $user->delete();
         }
     }

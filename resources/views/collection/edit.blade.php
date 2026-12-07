@@ -43,15 +43,15 @@ $publishRoutesConfirmState = $publishRoutesConfirm !== null
 
 @section('header-title', $title)
 @section('header-addition')
+    <a href="{{ route('collection.view', ['dungeonRouteCollection' => $dungeonRouteCollection]) }}"
+       class="btn btn-primary" role="button">
+        <i class="fas fa-external-link-alt" aria-hidden="true"></i> {{ __('view_collection.edit.view_collection') }}
+    </a>
     @if($mayDuplicate)
-        <button type="button" class="btn btn-secondary float-end ms-2" data-bs-toggle="modal" data-bs-target="#duplicate_collection_modal">
+        <button type="button" class="btn btn-secondary" data-bs-toggle="modal" data-bs-target="#duplicate_collection_modal">
             <i class="fas fa-clone" aria-hidden="true"></i> {{ __('view_collection.edit.duplicate') }}
         </button>
     @endif
-    <a href="{{ route('collection.view', ['dungeonRouteCollection' => $dungeonRouteCollection]) }}"
-       class="btn btn-primary float-end" role="button">
-        <i class="fas fa-external-link-alt" aria-hidden="true"></i> {{ __('view_collection.edit.view_collection') }}
-    </a>
 @endsection
 
 @section('content')

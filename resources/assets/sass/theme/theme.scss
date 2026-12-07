@@ -562,6 +562,26 @@ body {
     }
   }
 
+  /* The basis, not the title's own width, decides whether the actions fit beside it, so a long title wraps its
+     text instead of pushing the actions to a row of their own in one theme and not in another */
+  .page_header h1 {
+    flex: 1 1 20rem;
+    text-wrap: balance;
+    overflow-wrap: break-word;
+  }
+
+  /* On phones the actions take their own row, whether or not the theme's title would leave room beside it */
+  @media (max-width: 575.98px) {
+    .page_header_actions {
+      flex-basis: 100%;
+    }
+
+    /* The trail's 44px touch targets overhang the header so they do not push the trail and title apart */
+    .page_header nav {
+      margin-block: -0.75rem;
+    }
+  }
+
   /* The page header's trail of parent pages: a quiet line above the title, on the page background */
   .page_header .breadcrumb {
     --bs-breadcrumb-bg: transparent;

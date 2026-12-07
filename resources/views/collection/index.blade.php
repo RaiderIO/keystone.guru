@@ -29,11 +29,11 @@ $seasonOptions = ['' => __('view_collection.index.filter_season_all')]
 @section('header-title', __('view_collection.index.header'))
 @section('header-addition')
     @if($mayCreateCollection)
-        <a href="{{ route('collection.new') }}" class="btn btn-primary float-end" role="button">
+        <a href="{{ route('collection.new') }}" class="btn btn-primary" role="button">
             <i class="fas fa-plus" aria-hidden="true"></i> {{ __('view_collection.index.create_collection') }}
         </a>
     @else
-        <button type="button" class="btn btn-primary float-end" disabled aria-describedby="collections_max_collections">
+        <button type="button" class="btn btn-primary" disabled aria-describedby="collections_max_collections">
             <i class="fas fa-plus" aria-hidden="true"></i> {{ __('view_collection.index.create_collection') }}
         </button>
     @endif
