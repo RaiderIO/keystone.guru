@@ -307,13 +307,13 @@ final class ScanFavoriteRouteChangesTest extends PublicTestCase
     }
 
     #[Test]
-    public function handle_givenChangesAroundTheLookbackBound_notifiesOnlyTheChangeInsideIt(): void
+    public function handle_givenChangesAroundTheLookbackBeforeTheCooldown_notifiesOnlyTheChangeInsideIt(): void
     {
         try {
             // Arrange
             $favoriter   = $this->createUser();
-            $insideRoute = $this->createFavoritedRoute(Carbon::now()->subHours(47), [$favoriter]);
-            $beforeRoute = $this->createFavoritedRoute(Carbon::now()->subHours(49), [$favoriter]);
+            $insideRoute = $this->createFavoritedRoute(Carbon::now()->subDays(7)->subHours(47), [$favoriter]);
+            $beforeRoute = $this->createFavoritedRoute(Carbon::now()->subDays(7)->subHours(49), [$favoriter]);
 
             // Act
             $this->runScan();
@@ -321,6 +321,102 @@ final class ScanFavoriteRouteChangesTest extends PublicTestCase
             // Assert
             self::assertCount(1, $this->getMessagesForRoute($insideRoute));
             self::assertCount(0, $this->getMessagesForRoute($beforeRoute));
+        } finally {
+            $this->cleanUp();
+        }
+    }
+
+    /**
+     * The route notified a little over 7 days ago and was edited two days later, inside its cooldown
+     * and long before the lookback of the run that ends the cooldown.
+     */
+    #[Test]
+    public function handle_givenRouteEditedDuringItsCooldown_announcesTheEditOnceTheCooldownEnds(): void
+    {
+        try {
+            // Arrange
+            $favoriter    = $this->createUser();
+            $dungeonRoute = $this->createFavoritedRoute(Carbon::now()->subDays(5), [$favoriter]);
+            $this->createPreviousMessage($dungeonRoute, Carbon::now()->subDays(7)->subHour());
+            $now = Carbon::now();
+
+            // Act
+            Carbon::setTestNow($now->copy()->subHours(2));
+            $this->runScan();
+            $messagesDuringCooldown = $this->getMessagesForRoute($dungeonRoute);
+
+            Carbon::setTestNow($now);
+            $this->runScan();
+
+            // Assert
+            $messagesAfterCooldown = $this->getMessagesForRoute($dungeonRoute);
+            self::assertCount(1, $messagesDuringCooldown, 'The route is still cooling down');
+            self::assertCount(2, $messagesAfterCooldown, 'The edit made during the cooldown must be announced once it ends');
+            $newMessage = $messagesAfterCooldown->sortByDesc('id')->firstOrFail();
+            self::assertSame([$favoriter->id], $this->getRecipientIds($newMessage));
+        } finally {
+            $this->cleanUp();
+        }
+    }
+
+    /**
+     * A favorite without a timestamp was made before favorites were timestamped, so before any change
+     * the scan can still see.
+     */
+    #[Test]
+    public function handle_givenFavoritesMadeBeforeAndAfterTheChange_notifiesOnlyThoseFromBeforeIt(): void
+    {
+        try {
+            // Arrange
+            $earlyFavoriter     = $this->createUser();
+            $lateFavoriter      = $this->createUser();
+            $untimedFavoriter   = $this->createUser();
+            $dungeonRoute       = $this->createFavoritedRoute(Carbon::now()->subHours(2), []);
+            $lateFavoritedRoute = $this->createFavoritedRoute(Carbon::now()->subHours(2), []);
+            $this->createFavorite($dungeonRoute, $earlyFavoriter, Carbon::now()->subHours(3));
+            $this->createFavorite($dungeonRoute, $lateFavoriter, Carbon::now()->subHour());
+            $this->createFavorite($dungeonRoute, $untimedFavoriter, null);
+            $this->createFavorite($lateFavoritedRoute, $lateFavoriter, Carbon::now()->subHour());
+
+            // Act
+            $this->runScan();
+
+            // Assert
+            $notificationMessages = $this->getMessagesForRoute($dungeonRoute);
+            self::assertCount(1, $notificationMessages);
+            self::assertEqualsCanonicalizing(
+                [$earlyFavoriter->id, $untimedFavoriter->id],
+                $this->getRecipientIds($notificationMessages->firstOrFail()),
+            );
+            self::assertCount(0, $this->getMessagesForRoute($lateFavoritedRoute));
+        } finally {
+            $this->cleanUp();
+        }
+    }
+
+    #[Test]
+    public function favorite_givenRouteFavorited_recordsWhenItWasFavorited(): void
+    {
+        try {
+            // Arrange
+            $favoriter    = $this->createUser();
+            $dungeonRoute = $this->createFavoritedRoute(Carbon::now()->subHours(2), []);
+            $favoriter->addRole(Role::query()->where('name', Role::ROLE_USER)->firstOrFail());
+
+            // Act
+            $response = $this->actingAs($favoriter)->post(route('api.dungeonroute.favorite', ['dungeonRoute' => $dungeonRoute]), [], ['X-Requested-With' => 'XMLHttpRequest']);
+
+            // Assert
+            $response->assertNoContent();
+            self::assertSame(
+                Carbon::now()->toDateTimeString(),
+                DungeonRouteFavorite::query()
+                    ->where('dungeon_route_id', $dungeonRoute->id)
+                    ->where('user_id', $favoriter->id)
+                    ->firstOrFail()
+                    ->created_at
+                    ?->toDateTimeString(),
+            );
         } finally {
             $this->cleanUp();
         }
@@ -421,15 +517,25 @@ final class ScanFavoriteRouteChangesTest extends PublicTestCase
         $this->dungeonRoutes[] = $dungeonRoute;
 
         foreach ($favoriters as $favoriter) {
-            DungeonRouteFavorite::create([
-                'dungeon_route_id' => $dungeonRoute->id,
-                'user_id'          => $favoriter->id,
-            ]);
+            $this->createFavorite($dungeonRoute, $favoriter, Carbon::now()->subDays(30));
         }
 
         $this->setContentUpdatedAt($dungeonRoute, $contentUpdatedAt);
 
         return $dungeonRoute;
+    }
+
+    private function createFavorite(DungeonRoute $dungeonRoute, User $user, ?Carbon $favoritedAt): void
+    {
+        $dungeonRouteFavorite = DungeonRouteFavorite::create([
+            'dungeon_route_id' => $dungeonRoute->id,
+            'user_id'          => $user->id,
+        ]);
+
+        DungeonRouteFavorite::query()->whereKey($dungeonRouteFavorite->id)->toBase()->update([
+            'created_at' => $favoritedAt?->toDateTimeString(),
+            'updated_at' => $favoritedAt?->toDateTimeString(),
+        ]);
     }
 
     private function setContentUpdatedAt(DungeonRoute $dungeonRoute, Carbon $contentUpdatedAt): void

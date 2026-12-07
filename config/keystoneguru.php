@@ -301,7 +301,8 @@ return [
         'route_change_settle_minutes' => (int)env('NOTIFICATIONS_ROUTE_CHANGE_SETTLE_MINUTES', 30),
 
         /**
-         * How far back a route-change scan looks for changes. The scans keep no state of their own, so
+         * How far back a route-change scan looks for changes, counted from the start of the source's
+         * cooldown. The scans keep no state of their own, so
          * this is what stops a first run from notifying about every route ever changed; it has to be
          * comfortably longer than the scan interval so a missed run is still caught by the next one.
          */
