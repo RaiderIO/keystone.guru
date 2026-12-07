@@ -74,6 +74,15 @@ interface DungeonRouteRepositoryInterface extends BaseRepositoryInterface
     public function getFollowedCreatorPublicRoutesChangedBetween(Carbon $changedAfter, Carbon $changedBefore): Collection;
 
     /**
+     * Non-sandbox, non-demo routes that are unpublished or shared with their team only, whose made_private_at lies
+     * in [$madePrivateAfter, $madePrivateBefore) and that somebody other than their author favorited, with
+     * `favorites` loaded.
+     *
+     * @return Collection<int, DungeonRoute>
+     */
+    public function getFavoritedRoutesMadePrivateBetween(Carbon $madePrivateAfter, Carbon $madePrivateBefore): Collection;
+
+    /**
      * The IDs of routes that have a standard or front page thumbnail while neither their last edit nor their
      * last display is more recent than $inactiveSince. Custom (API) thumbnails do not count.
      *

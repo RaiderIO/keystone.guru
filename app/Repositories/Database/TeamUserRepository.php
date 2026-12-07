@@ -11,4 +11,16 @@ class TeamUserRepository extends DatabaseRepository implements TeamUserRepositor
     {
         parent::__construct(TeamUser::class);
     }
+
+    /**
+     * {@inheritDoc}
+     */
+    public function getUserIdsByTeamId(int $teamId): array
+    {
+        return TeamUser::query()
+            ->where('team_id', $teamId)
+            ->pluck('user_id')
+            ->map(static fn($userId): int => (int)$userId)
+            ->all();
+    }
 }

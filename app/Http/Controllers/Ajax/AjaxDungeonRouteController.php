@@ -49,6 +49,7 @@ use App\Service\DungeonRoute\Exceptions\SeasonContinuationException;
 use App\Service\DungeonRoute\ThumbnailServiceInterface;
 use App\Service\Expansion\ExpansionServiceInterface;
 use App\Service\MDT\MDTExportStringServiceInterface;
+use App\Service\Notification\FavoriteRoute\FavoriteRouteUnavailableNotificationServiceInterface;
 use App\Service\Season\SeasonAffixGroupServiceInterface;
 use App\Service\Season\SeasonServiceInterface;
 use App\Service\SimulationCraft\RaidEventsServiceInterface;
@@ -499,11 +500,36 @@ class AjaxDungeonRouteController extends Controller
     /**
      * @throws Exception
      */
-    public function delete(Request $request, DungeonRoute $dungeonRoute): Response
-    {
+    public function delete(
+        Request                                              $request,
+        FavoriteRouteUnavailableNotificationServiceInterface $favoriteRouteUnavailableNotificationService,
+        DungeonRoute                                         $dungeonRoute,
+    ): Response {
         Gate::authorize('delete', $dungeonRoute);
 
-        if (!$dungeonRoute->delete()) {
+        /** @var User $user */
+        $user = $request->user();
+
+        // The notification is written before the delete, which removes the favorites it is addressed to; a failed
+        // delete takes it back with it
+        DB::beginTransaction();
+
+        try {
+            $favoriteRouteUnavailableNotificationService->notifyDeleted($dungeonRoute, $user);
+
+            $deleted = $dungeonRoute->delete();
+            if ($deleted) {
+                DB::commit();
+            } else {
+                DB::rollBack();
+            }
+        } catch (Throwable $throwable) {
+            DB::rollBack();
+
+            throw $throwable;
+        }
+
+        if (!$deleted) {
             abort(500, 'Unable to delete dungeonroute');
         }
 
@@ -517,9 +543,14 @@ class AjaxDungeonRouteController extends Controller
      *
      * @throws Exception
      */
-    public function deleteBulk(AjaxDungeonRouteDeleteBulkFormRequest $request): JsonResponse
-    {
+    public function deleteBulk(
+        AjaxDungeonRouteDeleteBulkFormRequest                $request,
+        FavoriteRouteUnavailableNotificationServiceInterface $favoriteRouteUnavailableNotificationService,
+    ): JsonResponse {
         $dungeonRoutes = $request->dungeonRoutes();
+
+        /** @var User $user */
+        $user = $request->user();
 
         // Every route is authorized before any of them is deleted, so a request holding one route the caller
         // may not delete deletes nothing at all
@@ -536,6 +567,8 @@ class AjaxDungeonRouteController extends Controller
             DB::beginTransaction();
 
             try {
+                $favoriteRouteUnavailableNotificationService->notifyDeleted($dungeonRoute, $user);
+
                 if (!$dungeonRoute->delete()) {
                     throw new Exception('Unable to delete dungeonroute');
                 }

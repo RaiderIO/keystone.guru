@@ -200,6 +200,28 @@ class DungeonRouteRepository extends DatabaseRepository implements DungeonRouteR
     /**
      * {@inheritDoc}
      */
+    public function getFavoritedRoutesMadePrivateBetween(Carbon $madePrivateAfter, Carbon $madePrivateBefore): Collection
+    {
+        return DungeonRoute::query()
+            ->select(['id', 'author_id', 'team_id', 'title', 'published_state_id', 'made_private_at'])
+            ->with(['favorites:id,dungeon_route_id,user_id'])
+            ->where('made_private_at', '>=', $madePrivateAfter->toDateTimeString())
+            ->where('made_private_at', '<', $madePrivateBefore->toDateTimeString())
+            ->whereIn('published_state_id', [
+                PublishedState::ALL[PublishedState::UNPUBLISHED],
+                PublishedState::ALL[PublishedState::TEAM],
+            ])
+            ->whereNull('expires_at')
+            ->where('demo', false)
+            ->whereHas('favorites', static function (EloquentBuilder $builder) {
+                $builder->whereColumn('dungeon_route_favorites.user_id', '!=', 'dungeon_routes.author_id');
+            })
+            ->get();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
     public function getDungeonRouteIdsWithInactiveThumbnails(Carbon $inactiveSince, int $limit): Collection
     {
         return DungeonRoute::query()

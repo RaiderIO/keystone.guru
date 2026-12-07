@@ -6,6 +6,9 @@ use App\Http\Controllers\Traits\ChangesDungeonRoute;
 use App\Mcp\Exceptions\McpToolException;
 use App\Mcp\Tools\McpTool;
 use App\Models\User;
+use App\Repositories\Interfaces\DungeonRepositoryInterface;
+use App\Repositories\Interfaces\DungeonRoute\DungeonRouteRepositoryInterface;
+use App\Service\Notification\FavoriteRoute\FavoriteRouteUnavailableNotificationServiceInterface;
 use App\Service\User\ApiTokenScope;
 use Exception;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -23,6 +26,14 @@ class DeleteRouteTool extends McpTool
     use ChangesDungeonRoute;
 
     protected string $name = 'delete_route';
+
+    public function __construct(
+        private readonly FavoriteRouteUnavailableNotificationServiceInterface $favoriteRouteUnavailableNotificationService,
+        DungeonRouteRepositoryInterface                                       $dungeonRouteRepository,
+        DungeonRepositoryInterface                                            $dungeonRepository,
+    ) {
+        parent::__construct($dungeonRouteRepository, $dungeonRepository);
+    }
 
     /**
      * @return array<string, mixed>
@@ -56,7 +67,9 @@ class DeleteRouteTool extends McpTool
         // The deleting hook removes the route's pulls, settings and drafts first; a failure further on must not leave
         // a route stripped of its content behind
         try {
-            DB::transaction(function () use ($dungeonRoute): void {
+            DB::transaction(function () use ($dungeonRoute, $user): void {
+                $this->favoriteRouteUnavailableNotificationService->notifyDeleted($dungeonRoute, $user);
+
                 if (!$dungeonRoute->delete()) {
                     throw new Exception(sprintf('Unable to delete dungeon route %d', $dungeonRoute->id));
                 }

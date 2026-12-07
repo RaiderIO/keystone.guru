@@ -10,8 +10,14 @@ use App\Models\Dungeon;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\DungeonRoute\DungeonRouteAiProvider;
 use App\Models\DungeonRoute\DungeonRouteChange;
+use App\Models\DungeonRoute\DungeonRouteFavorite;
 use App\Models\KillZone\KillZone;
 use App\Models\Mapping\MappingVersion;
+use App\Models\Notification\Enums\FavoriteRouteUnavailableReason;
+use App\Models\Notification\Enums\NotificationType;
+use App\Models\Notification\NotificationMessage;
+use App\Models\Notification\UserNotification;
+use App\Models\PublishedState;
 use App\Models\User;
 use App\Service\DungeonRoute\DungeonRouteSaveServiceInterface;
 use App\Service\User\ApiTokenScope;
@@ -49,6 +55,49 @@ final class DeleteRouteToolTest extends McpTestCase
             $this->assertFalse(KillZone::query()->whereKey($killZone->id)->exists());
         } finally {
             DungeonRouteChange::query()->where('dungeon_route_id', $dungeonRoute->id)->delete();
+        }
+    }
+
+    #[Test]
+    public function deleteRoute_givenOwnAiCreatedRouteSomeoneFavorited_notifiesTheFavoriter(): void
+    {
+        // Arrange
+        [$dungeon, $mappingVersion] = $this->findPackDungeon();
+        $user                       = $this->actingAsMcpUser($this->createUser());
+        $favoriter                  = $this->createUser();
+        $dungeonRoute               = $this->createAiDungeonRoute($user, $dungeon, $mappingVersion);
+        DungeonRoute::query()->whereKey($dungeonRoute->id)->update(['published_state_id' => PublishedState::ALL[PublishedState::WORLD]]);
+        DungeonRouteFavorite::create(['dungeon_route_id' => $dungeonRoute->id, 'user_id' => $favoriter->id]);
+        $lastNotificationMessageId = (int)NotificationMessage::query()->max('id');
+
+        try {
+            // Act
+            $response = KeystoneGuruServer::tool(DeleteRouteTool::class, ['route' => $dungeonRoute->public_key]);
+
+            // Assert
+            $response->assertHasNoErrors();
+            $notificationMessages = NotificationMessage::query()
+                ->where('type', NotificationType::FavoriteRouteUnavailable)
+                ->where('params->dungeon_route_id', $dungeonRoute->id)
+                ->get();
+            $this->assertCount(1, $notificationMessages);
+            $notificationMessage = $notificationMessages->firstOrFail();
+            $this->assertSame(FavoriteRouteUnavailableReason::Deleted->value, $notificationMessage->params['reason'] ?? null);
+            $this->assertSame(
+                [$favoriter->id],
+                UserNotification::query()->where('notification_message_id', $notificationMessage->id)->pluck('user_id')->map(static fn($userId): int => (int)$userId)->all(),
+            );
+        } finally {
+            DungeonRouteChange::query()->where('dungeon_route_id', $dungeonRoute->id)->delete();
+            DungeonRouteFavorite::query()->where('dungeon_route_id', $dungeonRoute->id)->delete();
+            NotificationMessage::query()
+                ->where('id', '>', $lastNotificationMessageId)
+                ->where('type', NotificationType::FavoriteRouteUnavailable)
+                ->get()
+                ->each(static function (NotificationMessage $notificationMessage): void {
+                    UserNotification::query()->where('notification_message_id', $notificationMessage->id)->delete();
+                    $notificationMessage->delete();
+                });
         }
     }
 
