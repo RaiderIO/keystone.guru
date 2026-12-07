@@ -51,4 +51,9 @@ class NpcHealth extends Model
     {
         return $this->belongsTo(GameVersion::class);
     }
+
+    public function getHealthWithPercentage(): float
+    {
+        return $this->health * (($this->percentage ?? 100) / 100);
+    }
 }

@@ -186,7 +186,7 @@ class Npc extends Model implements MappingModelInterface
             // so this relation really can come back null - the badge is then left out entirely
             'classification'    => $this->classification === null ? null : __($this->classification->name),
             'classificationKey' => $this->classification?->key,
-            'health'            => $this->getTooltipHealth($gameVersion),
+            'health'            => $this->getBaseHealth($gameVersion),
             'type'              => __(sprintf('npctypes.%s', $this->type->type_key)),
             // Mirrors the flags the NPC's own compendium page shows; bursting/bolstering/sanguine are
             // deliberately left out there as well
@@ -511,6 +511,27 @@ class Npc extends Model implements MappingModelInterface
     }
 
     /**
+     * The NPC's base health with its percentage applied, or null when we never learned it.
+     *
+     * `percentage` is part of the answer, not a footnote to it: MDT records a good many creatures as
+     * a fraction of a stored base (a Blinding Vale add at 30% of its pack leader's health), so the
+     * raw column on its own overstates them - the same product calculateHealthForKey() scales from.
+     */
+    public function getBaseHealth(GameVersion $gameVersion): ?int
+    {
+        $npcHealth = $this->getHealthByGameVersion($gameVersion);
+
+        // A health of exactly the placeholder means we never learned this NPC's health, so it says
+        // nothing worth a row - a fair few dungeons still carry those. Checked before the
+        // percentage is applied, since the placeholder is what the column stores, not what it means.
+        if ($npcHealth === null || $npcHealth->health === NpcHealth::HEALTH_PLACEHOLDER) {
+            return null;
+        }
+
+        return (int)round($npcHealth->getHealthWithPercentage());
+    }
+
+    /**
      * @param array<int, string> $affixes     A list of Affix:: string constants
      * @param bool               $affixExempt Leave Fortified and Tyrannical out, see {@see getScalingFactor()}
      */
@@ -521,7 +542,7 @@ class Npc extends Model implements MappingModelInterface
             return 123456; // This is a placeholder value, should never happen
         }
 
-        return round($health->health * (($health->percentage ?? 100) / 100) * $this->getScalingFactor($keyLevel, $affixes, $affixExempt));
+        return round($health->getHealthWithPercentage() * $this->getScalingFactor($keyLevel, $affixes, $affixExempt));
     }
 
     /**
@@ -563,27 +584,6 @@ class Npc extends Model implements MappingModelInterface
         // model means it gets serialized by mappingChanged()'s toArray(), which lazy-loads each
         // Dungeon's floors relation (via the floor_count append) and throws (#4250).
         return $this->dungeons()->value('dungeons.id');
-    }
-
-    /**
-     * The NPC's base health as the tooltip states it, or null when we have nothing worth stating.
-     *
-     * `percentage` is part of the answer, not a footnote to it: MDT records a good many creatures as
-     * a fraction of a stored base (a Blinding Vale add at 30% of its pack leader's health), so the
-     * raw column on its own overstates them - the same product calculateHealthForKey() scales from.
-     */
-    private function getTooltipHealth(GameVersion $gameVersion): ?int
-    {
-        $npcHealth = $this->getHealthByGameVersion($gameVersion);
-
-        // A health of exactly the placeholder means we never learned this NPC's health, so it says
-        // nothing worth a row - a fair few dungeons still carry those (#4094). Checked before the
-        // percentage is applied, since the placeholder is what the column stores, not what it means.
-        if ($npcHealth === null || $npcHealth->health === NpcHealth::HEALTH_PLACEHOLDER) {
-            return null;
-        }
-
-        return (int)round($npcHealth->health * (($npcHealth->percentage ?? 100) / 100));
     }
 
     /**

@@ -729,6 +729,27 @@ final class NpcEncounterMechanicServiceTest extends PublicTestCase
         $this->assertNull($this->findRow(NpcEncounterMechanicType::AffixExempt));
     }
 
+    #[Test]
+    public function buildEncounter_givenAnNpcAtThePlaceholderHealthTimesTheKeyLevelFactor_writesNoAffixExemptRow(): void
+    {
+        // Arrange
+        $boss        = $this->createBoss();
+        $exempt      = $this->createNpcWithBaseHealth(810_814);
+        $placeholder = $this->createNpcWithBaseHealth(NpcHealth::HEALTH_PLACEHOLDER);
+        $this->observeRuns(fn() => ['npcs' => [
+            $boss->id        => $this->npc(),
+            $exempt->id      => $this->npc(maxHp: (int)round(810_814 * Npc::getKeyLevelScalingFactor(16))),
+            $placeholder->id => $this->npc(maxHp: (int)round(NpcHealth::HEALTH_PLACEHOLDER * Npc::getKeyLevelScalingFactor(16))),
+        ]], attributes: ['key_level' => 16]);
+
+        // Act
+        $this->buildEncounter();
+
+        // Assert
+        $rows = $this->getRows()->filter(static fn(NpcEncounterMechanic $row) => $row->type === NpcEncounterMechanicType::AffixExempt);
+        $this->assertSame([$exempt->id], $rows->pluck('npc_id')->values()->all());
+    }
+
     private function buildEncounter(): NpcEncounterMechanicBuildResult
     {
         return app(NpcEncounterMechanicServiceInterface::class)->buildEncounter($this->dungeon->id, $this->encounterId);

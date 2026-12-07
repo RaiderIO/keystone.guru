@@ -6,7 +6,6 @@ use App\Models\Characteristic;
 use App\Models\GameVersion\GameVersion;
 use App\Models\Npc\Npc;
 use App\Models\Npc\NpcEnemyForces;
-use App\Models\Npc\NpcHealth;
 
 /**
  * Formats an NPC for MCP tool output, with its health scaled to a key level through Npc::calculateHealthForKey() - the
@@ -49,11 +48,7 @@ class NpcFormatter
         array           $affixes,
         bool            $includeCompendiumData,
     ): array {
-        $npcHealth = $npc->getHealthByGameVersion($gameVersion);
-        // A stored health of exactly the placeholder means its real health was never learned
-        $baseHealth = $npcHealth === null || $npcHealth->health === NpcHealth::HEALTH_PLACEHOLDER ?
-            null :
-            (int)round($npcHealth->health * (($npcHealth->percentage ?? 100) / 100));
+        $baseHealth = $npc->getBaseHealth($gameVersion);
 
         return array_filter([
             'id'                   => $npc->id,
