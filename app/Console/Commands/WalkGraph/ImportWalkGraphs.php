@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands\WalkGraph;
 
+use App\Console\Commands\Traits\ReadsAuthorizationCredentials;
 use Database\Seeders\WalkGraphSeeder;
 use Illuminate\Console\Command;
 use Illuminate\Http\Client\ConnectionException;
@@ -19,6 +20,8 @@ use Throwable;
  */
 class ImportWalkGraphs extends Command
 {
+    use ReadsAuthorizationCredentials;
+
     /** An entry's keys, in the order they are written so a refresh only changes the values. */
     private const array FILE_KEYS = [
         'ui_map_id',
@@ -144,41 +147,13 @@ class ImportWalkGraphs extends Command
                 return null;
             }
 
-            $credentialsSource = 'stdin';
-            $credentials       = trim((string)stream_get_contents(STDIN));
-        } else {
-            $credentialsPath = (string)config('keystoneguru.walk_graph.import_credentials_path');
-            if (str_starts_with($credentialsPath, '~/')) {
-                $credentialsPath = sprintf('%s%s', getenv('HOME') ?: '', substr($credentialsPath, 1));
-            }
-
-            if (!is_file($credentialsPath) || !is_readable($credentialsPath)) {
-                $this->error(sprintf(
-                    'Credentials file %s does not exist or is not readable; point WALK_GRAPH_IMPORT_CREDENTIALS_PATH at it, or pipe it in with --credentials-stdin',
-                    $credentialsPath,
-                ));
-
-                return null;
-            }
-
-            $credentialsSource = sprintf('Credentials file %s', $credentialsPath);
-            $credentials       = trim(File::get($credentialsPath));
+            return $this->toAuthorization((string)stream_get_contents(STDIN), 'stdin');
         }
 
-        if (preg_match('/^(Basic|Bearer)\s+\S+$/i', $credentials) === 1) {
-            return $credentials;
-        }
-
-        if (str_contains($credentials, ':') && preg_match('/[\r\n]/', $credentials) !== 1) {
-            return sprintf('Basic %s', base64_encode($credentials));
-        }
-
-        $this->error(sprintf(
-            '%s must hold an Authorization header value ("Bearer <token>") or one "user:password" line',
-            ucfirst($credentialsSource),
-        ));
-
-        return null;
+        return $this->readAuthorizationFromFile(
+            (string)config('keystoneguru.walk_graph.import_credentials_path'),
+            'point WALK_GRAPH_IMPORT_CREDENTIALS_PATH at it, or pipe it in with --credentials-stdin',
+        );
     }
 
     /**

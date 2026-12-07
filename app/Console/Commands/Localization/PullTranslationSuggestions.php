@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands\Localization;
 
+use App\Console\Commands\Traits\ReadsAuthorizationCredentials;
 use App\Service\Translation\Dtos\TranslationSuggestionCursor;
 use App\Service\Translation\TranslationCatalogServiceInterface;
 use Illuminate\Console\Command;
@@ -19,6 +20,8 @@ use InvalidArgumentException;
  */
 class PullTranslationSuggestions extends Command
 {
+    use ReadsAuthorizationCredentials;
+
     public const string CURSOR_FILE_NAME = '.translation_suggestions_cursor';
 
     private const string PATH_SEGMENT_PATTERN = '/^[A-Za-z0-9_-]+$/';
@@ -44,7 +47,10 @@ class PullTranslationSuggestions extends Command
 
     public function handle(TranslationCatalogServiceInterface $translationCatalogService): int
     {
-        $authorization = $this->readAuthorization();
+        $authorization = $this->readAuthorizationFromFile(
+            (string)config('keystoneguru.translations.pull_credentials_path'),
+            'point TRANSLATION_PULL_CREDENTIALS_PATH at it',
+        );
         if ($authorization === null) {
             return self::FAILURE;
         }
@@ -177,42 +183,6 @@ class PullTranslationSuggestions extends Command
         $this->info(sprintf('Pulled %d suggestion(s); the next pull starts after id %d', count($suggestions), $lastId));
 
         return self::SUCCESS;
-    }
-
-    /**
-     * @return string|null The `Authorization` header value, or null (after printing why) when there is none.
-     */
-    private function readAuthorization(): ?string
-    {
-        $credentialsPath = (string)config('keystoneguru.translations.pull_credentials_path');
-        if (str_starts_with($credentialsPath, '~/')) {
-            $credentialsPath = sprintf('%s%s', getenv('HOME') ?: '', substr($credentialsPath, 1));
-        }
-
-        if (!is_file($credentialsPath) || !is_readable($credentialsPath)) {
-            $this->error(sprintf(
-                'Credentials file %s does not exist or is not readable; point TRANSLATION_PULL_CREDENTIALS_PATH at it',
-                $credentialsPath,
-            ));
-
-            return null;
-        }
-
-        $credentials = trim(File::get($credentialsPath));
-        if (preg_match('/^(Basic|Bearer)\s+\S+$/i', $credentials) === 1) {
-            return $credentials;
-        }
-
-        if (str_contains($credentials, ':') && preg_match('/[\r\n]/', $credentials) !== 1) {
-            return sprintf('Basic %s', base64_encode($credentials));
-        }
-
-        $this->error(sprintf(
-            'Credentials file %s must hold an Authorization header value ("Bearer <token>") or one "user:password" line',
-            $credentialsPath,
-        ));
-
-        return null;
     }
 
     /**

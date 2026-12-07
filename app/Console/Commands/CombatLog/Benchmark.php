@@ -3,6 +3,7 @@
 namespace App\Console\Commands\CombatLog;
 
 use App\Logging\StructuredLogging;
+use App\Logic\Utils\Statistics;
 use App\Models\CombatLog\CombatLogNpcEvent;
 use App\Models\CombatLog\CombatLogSpellEvent;
 use App\Models\Npc\Npc;
@@ -147,7 +148,7 @@ class Benchmark extends BaseCombatLogCommand
 
         $steadyState  = $this->isSteadyState($measuredRuns);
         $wallMsValues = array_map(static fn(array $run) => $run['wallNanos'] / 1e6, $measuredRuns);
-        $medianWallMs = self::median($wallMsValues);
+        $medianWallMs = Statistics::median($wallMsValues);
         $spreadPct    = $medianWallMs > 0 ? ((max($wallMsValues) - min($wallMsValues)) / $medianWallMs) * 100 : 0.0;
         $highVariance = $spreadPct > self::HIGH_VARIANCE_THRESHOLD_PCT;
 
@@ -167,7 +168,7 @@ class Benchmark extends BaseCombatLogCommand
                 'medianWallMs'          => round($medianWallMs, 2),
                 'totalLines'            => $totalLines,
                 'linesPerSecond'        => $medianWallMs > 0 ? (int)($totalLines / ($medianWallMs / 1000)) : 0,
-                'medianPeakMemoryBytes' => (int)self::median(array_map(static fn(array $run) => $run['peakMemoryBytes'], $measuredRuns)),
+                'medianPeakMemoryBytes' => (int)Statistics::median(array_map(static fn(array $run) => $run['peakMemoryBytes'], $measuredRuns)),
                 'measuredRuns'          => array_map(static fn(array $run) => [
                     'wallMs'          => round($run['wallNanos'] / 1e6, 2),
                     'peakMemoryBytes' => $run['peakMemoryBytes'],
@@ -605,7 +606,7 @@ class Benchmark extends BaseCombatLogCommand
         foreach (array_keys($corpus) as $label) {
             $corpusRunWallMsValues = array_map(static fn(array $measuredRun) => $measuredRun['corpusRuns'][$label]['wallMs'], $phaseA['measuredRuns']);
             $lines                 = array_sum(array_map(static fn(array $corpusFile) => $corpusFile['lines'], $corpus[$label]['files']));
-            $medianWallMs          = self::median($corpusRunWallMsValues);
+            $medianWallMs          = Statistics::median($corpusRunWallMsValues);
 
             $rows[] = [
                 $label,
@@ -785,18 +786,5 @@ class Benchmark extends BaseCombatLogCommand
         }
 
         return $lines;
-    }
-
-    /**
-     * @param array<int, float|int> $values
-     */
-    private static function median(array $values): float
-    {
-        sort($values);
-        $count = count($values);
-
-        return $count % 2 === 1
-            ? (float)$values[intdiv($count, 2)]
-            : ($values[intdiv($count, 2) - 1] + $values[intdiv($count, 2)]) / 2;
     }
 }

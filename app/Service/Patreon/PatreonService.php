@@ -2,6 +2,7 @@
 
 namespace App\Service\Patreon;
 
+use App\Models\Patreon\PatreonAdFreeGiveaway;
 use App\Models\Patreon\PatreonBenefit;
 use App\Models\Patreon\PatreonManualGrant;
 use App\Models\Patreon\PatreonUserBenefit;
@@ -527,6 +528,28 @@ class PatreonService implements PatreonServiceInterface
             $this->log->revokeManualGrant($user->id, $revokedBy->id, $revokedGrants);
 
             return $revokedGrants > 0 || $patreonUserLink !== null;
+        });
+    }
+
+    public function grantAdFreeGiveaway(User $giver, User $receiver): PatreonAdFreeGiveaway
+    {
+        return PatreonAdFreeGiveaway::createWhileLocked($giver, $receiver, static function () use ($giver, $receiver): PatreonAdFreeGiveaway {
+            if (PatreonAdFreeGiveaway::getCountLeft($giver) <= 0) {
+                abort(422, __('controller.profile.error.add_ad_free_giveaway_limit_reached'));
+            }
+
+            if ($receiver->hasPatreonBenefit(PatreonBenefit::AD_FREE)) {
+                abort(422, __('controller.profile.error.add_ad_free_giveaway_already_ad_free'));
+            }
+
+            if ($receiver->hasAdFreeGiveaway()) {
+                abort(422, __('controller.profile.error.add_ad_free_giveaway_already_has_giveaway'));
+            }
+
+            return PatreonAdFreeGiveaway::create([
+                'giver_user_id'    => $giver->id,
+                'receiver_user_id' => $receiver->id,
+            ]);
         });
     }
 
