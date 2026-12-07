@@ -137,6 +137,27 @@ return [
                 'title' => 'Actividad reciente',
                 'empty' => 'Todavía no se ha registrado actividad.',
             ],
+            'encounter_mechanics' => [
+                'title'              => 'Mecánicas de jefe',
+                'tooltip'            => 'Obtenido de los registros de combate de partidas reales. Los tiempos son aproximados.',
+                'empty'              => 'No se han registrado mecánicas de jefe.',
+                'evidence'           => 'visto en :count de :total partidas',
+                'npc_list'           => ':npcs y :last',
+                'adds'               => 'Invoca :countx :npc a los :first y después cada :cooldown',
+                'adds_once'          => 'Invoca :countx :npc a los :first',
+                'adds_health'        => 'Invoca :countx :npc al :health% de salud',
+                'invulnerable'       => 'Se vuelve inmune durante :spell a los :first y después cada :cooldown, durante unos :duration s',
+                'invulnerable_once'  => 'Se vuelve inmune durante :spell a los :first, durante unos :duration s',
+                'shared_health'      => 'Comparte la salud con :npcs',
+                'shared_health_same' => ':countx :npc comparten una misma reserva de salud',
+                'movement'           => 'Obliga al grupo a moverse con :spell a los :first y después cada :cooldown',
+                'movement_once'      => 'Obliga al grupo a moverse con :spell a los :first',
+                'friendly'           => ':npc lucha junto al grupo',
+                'affix_exempt'       => ':npc no se ve afectado por Fortificado ni Tiránico',
+                'npc_adds'           => 'Invocado durante el encuentro con :boss',
+                'npc_friendly'       => 'Lucha junto al grupo durante el encuentro con :boss',
+                'npc_affix_exempt'   => 'No le afectan Fortificado ni Tiránico',
+            ],
         ],
     ],
     'spell' => [
@@ -235,7 +256,7 @@ return [
     ],
     'tuning' => [
         'index' => [
-            'title'                    => 'Ajustes de hechizos - Compendio',
+            'title'                    => 'Ajustes de hechizos',
             'header'                   => 'Ajustes de hechizos',
             'header_dungeon'           => 'Ajustes de hechizos - :dungeon',
             'intro'                    => 'Los cambios que cada parche del juego introdujo en los hechizos de los NPCs, expresados con las cifras que los jugadores ven de verdad. Solo se incluyen los cambios en las cifras: una descripción reformulada con las mismas cifras no aparece aquí.',
@@ -251,8 +272,8 @@ return [
     ],
     'class' => [
         'index' => [
-            'title'  => 'Compendio - Por clase',
-            'header' => 'Por clase',
+            'title'  => 'Compendio de clases',
+            'header' => 'Compendio de clases',
         ],
         'show' => [
             'title'                       => ':name - Por clase',

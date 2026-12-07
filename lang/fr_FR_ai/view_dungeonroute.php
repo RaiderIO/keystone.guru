@@ -64,7 +64,7 @@ return [
         'title' => 'Nouvelle route',
     ],
     'newtemporary' => [
-        'title'  => 'Créer une route temporaire',
+        'title'  => 'Nouvelle route temporaire',
         'header' => 'Nouvelle route temporaire',
     ],
     'view' => [

@@ -64,7 +64,7 @@ return [
         'title' => 'Nuovo percorso',
     ],
     'newtemporary' => [
-        'title'  => 'Crea percorso temporaneo',
+        'title'  => 'Nuovo percorso temporaneo',
         'header' => 'Nuovo percorso temporaneo',
     ],
     'view' => [

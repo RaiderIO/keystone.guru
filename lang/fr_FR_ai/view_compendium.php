@@ -137,6 +137,27 @@ return [
                 'title' => 'Activité récente',
                 'empty' => 'Aucune activité enregistrée pour le moment.',
             ],
+            'encounter_mechanics' => [
+                'title'              => 'Mécaniques des boss',
+                'tooltip'            => 'Déduites des journaux de combat de runs réels. Les temps indiqués sont approximatifs.',
+                'empty'              => 'Aucune mécanique de boss enregistrée.',
+                'evidence'           => 'observé dans :count des :total runs',
+                'npc_list'           => ':npcs et :last',
+                'adds'               => 'Invoque :countx :npc à :first, puis toutes les :cooldown',
+                'adds_once'          => 'Invoque :countx :npc à :first',
+                'adds_health'        => 'Invoque :countx :npc à :health% de santé',
+                'invulnerable'       => 'Devient immunisé durant :spell à :first, puis toutes les :cooldown, pendant environ :duration s',
+                'invulnerable_once'  => 'Devient immunisé durant :spell à :first, pendant environ :duration s',
+                'shared_health'      => 'Partage sa santé avec :npcs',
+                'shared_health_same' => ':countx :npc partagent une même réserve de santé',
+                'movement'           => 'Force le groupe à se déplacer avec :spell à :first, puis toutes les :cooldown',
+                'movement_once'      => 'Force le groupe à se déplacer avec :spell à :first',
+                'friendly'           => ':npc combat aux côtés du groupe',
+                'affix_exempt'       => ':npc n\'est affecté ni par Fortifié ni par Tyrannique',
+                'npc_adds'           => 'Invoqué pendant la rencontre contre :boss',
+                'npc_friendly'       => 'Combat aux côtés du groupe pendant la rencontre contre :boss',
+                'npc_affix_exempt'   => 'N\'est affecté ni par Fortifié ni par Tyrannique',
+            ],
         ],
     ],
     'spell' => [
@@ -235,7 +256,7 @@ return [
     ],
     'tuning' => [
         'index' => [
-            'title'                    => 'Ajustements des sorts - Compendium',
+            'title'                    => 'Ajustements des sorts',
             'header'                   => 'Ajustements des sorts',
             'header_dungeon'           => 'Ajustements des sorts - :dungeon',
             'intro'                    => 'Les modifications apportées par chaque patch aux sorts des PNJ, d\'après les valeurs que les joueurs voient réellement. Seules les modifications de valeurs sont prises en compte : une description reformulée sans changement de valeur n\'est pas répertoriée.',
@@ -251,8 +272,8 @@ return [
     ],
     'class' => [
         'index' => [
-            'title'  => 'Compendium - Par classe',
-            'header' => 'Par classe',
+            'title'  => 'Compendium des classes',
+            'header' => 'Compendium des classes',
         ],
         'show' => [
             'title'                       => ':name - Par classe',

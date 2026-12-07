@@ -22,8 +22,8 @@ return [
     'explore' => [
         'gameversion' => [
             'list' => [
-                'title'             => 'Explorer',
-                'header'            => 'Explorer le donjon',
+                'title'             => 'Explorer les donjons',
+                'header'            => 'Explorer les donjons',
                 'description'       => 'Explorer un donjon vous permet de voir la disposition du donjon et les ennemis présents. Idéal pour simplement visualiser le donjon sans créer d\'itinéraire.',
                 'heatmap_available' => 'Carte de chaleur disponible pour le donjon',
             ],
@@ -42,7 +42,7 @@ return [
         'gameversion' => [
             'list' => [
                 'title'             => 'Cartes de chaleur',
-                'header'            => 'Cartes de chaleur du donjon',
+                'header'            => 'Cartes de chaleur',
                 'raider_io'         => 'Raider.IO',
                 'description'       => 'Propulsé par :raiderIO, les cartes de chaleur peuvent vous montrer des informations inestimables sur quels ennemis sont tués par les joueurs, où ils se font tuer ou lancent certains sorts. Des filtres pour le niveau de clé, le niveau d\'objet, la composition de l\'équipe et bien d\'autres vous permettent de vous concentrer sur les données pertinentes pour vos besoins.',
                 'heatmap_available' => 'Carte de chaleur disponible pour le donjon',

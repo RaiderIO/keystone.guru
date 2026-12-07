@@ -64,7 +64,7 @@ return [
         'title' => '새 경로',
     ],
     'newtemporary' => [
-        'title'  => '임시 경로 생성',
+        'title'  => '새 임시 경로',
         'header' => '새 임시 경로',
     ],
     'view' => [

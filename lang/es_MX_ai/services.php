@@ -56,6 +56,18 @@ return [
     'npcservice' => [
         'all_dungeons' => 'Todas las mazmorras',
     ],
+    'dungeonroute' => [
+        'upgrade_draft' => [
+            'mdt_import_route_is_draft'     => 'No se puede importar una cadena MDT en un borrador. Mejor impórtala en la ruta a la que pertenece este borrador.',
+            'mdt_import_route_is_sandbox'   => 'No se puede importar una cadena MDT en una ruta temporal. Primero guarda la ruta, o importa la cadena como una ruta nueva.',
+            'mdt_import_pending_draft'      => 'Esta ruta ya tiene un borrador. Descártalo para importar la cadena MDT, o primero aplica o descarta el borrador.',
+            'mdt_import_draft_changed'      => 'El borrador de esta ruta fue reemplazado después de que elegiste descartarlo, así que no se cambió nada. Recarga la página para revisar el borrador actual antes de volver a importar.',
+            'mdt_import_other_dungeon'      => 'Esta cadena MDT es para :stringDungeon, pero esta ruta es para :routeDungeon. Mejor importa una cadena para :routeDungeon.',
+            'mdt_import_string_has_errors'  => 'No se puede importar esta cadena MDT: :errors No se cambió nada.',
+            'mdt_import_other_game_version' => 'No se pudo asociar esta cadena MDT a la versión del juego de esta ruta, así que no se cambió nada.',
+            'mdt_import_outdated_mapping'   => 'Esta cadena MDT se creó con una versión desactualizada de Mythic Dungeon Tools. Impórtala en un Mythic Dungeon Tools actualizado, corrige la ruta ahí y vuelve a exportarla.',
+        ],
+    ],
     'combatlogservice' => [
         'analyze_combat_log' => [
             'verify_error'     => 'No se puede verificar el registro de combate: :error',

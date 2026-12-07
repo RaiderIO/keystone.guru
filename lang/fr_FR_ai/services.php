@@ -56,6 +56,18 @@ return [
     'npcservice' => [
         'all_dungeons' => 'Tous les donjons',
     ],
+    'dungeonroute' => [
+        'upgrade_draft' => [
+            'mdt_import_route_is_draft'     => 'Une chaîne MDT ne peut pas être importée dans un brouillon. Importez-la plutôt dans la route à laquelle appartient ce brouillon.',
+            'mdt_import_route_is_sandbox'   => 'Une chaîne MDT ne peut pas être importée dans une route temporaire. Enregistrez d\'abord la route, ou importez la chaîne comme nouvelle route.',
+            'mdt_import_pending_draft'      => 'Cette route a déjà un brouillon. Abandonnez-le pour importer la chaîne MDT, ou appliquez ou abandonnez d\'abord le brouillon.',
+            'mdt_import_draft_changed'      => 'Le brouillon de cette route a été remplacé après que vous avez choisi de l\'abandonner, donc rien n\'a été modifié. Rechargez la page pour examiner le brouillon actuel avant d\'importer à nouveau.',
+            'mdt_import_other_dungeon'      => 'Cette chaîne MDT concerne :stringDungeon, mais cette route concerne :routeDungeon. Importez plutôt une chaîne pour :routeDungeon.',
+            'mdt_import_string_has_errors'  => 'Cette chaîne MDT ne peut pas être importée : :errors Rien n\'a été modifié.',
+            'mdt_import_other_game_version' => 'Cette chaîne MDT n\'a pas pu être associée à la version du jeu de cette route, donc rien n\'a été modifié.',
+            'mdt_import_outdated_mapping'   => 'Cette chaîne MDT a été créée avec une version obsolète de Mythic Dungeon Tools. Importez-la dans une version à jour de Mythic Dungeon Tools, corrigez-y la route et exportez-la à nouveau.',
+        ],
+    ],
     'combatlogservice' => [
         'analyze_combat_log' => [
             'verify_error'     => 'Impossible de vérifier le journal de combat : :error',

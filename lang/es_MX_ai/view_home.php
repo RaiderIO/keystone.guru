@@ -3,6 +3,7 @@
 return [
 
     'ie_not_supported'                => 'Parece que estás navegando en Keystone.guru usando Internet Explorer. Desafortunadamente, Internet Explorer no es un navegador compatible. No, en serio, realmente no funciona en absoluto. Por favor, prueba con Google Chrome, Mozilla Firefox o Microsoft Edge.',
+    'header'                          => 'Keystone.guru',
     'tagline'                         => 'Rutas M+ fáciles',
     'tagline_description'             => 'Planifica rutas en línea cooperativamente con tu equipo o descubre rutas que se adapten a tu estilo de juego y nivel de habilidad. Keystone.guru es el lugar ideal para gestionar y compartir tus rutas M+.',
     'discover_routes'                 => 'Descubrir rutas',

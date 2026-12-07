@@ -108,8 +108,9 @@ return [
             'route_updated'             => 'Itinéraire mis à jour',
             'route_created'             => 'Itinéraire créé',
             'upgrade_draft_created'     => 'Un brouillon de mise à niveau a été créé. Réparez-le ici : la route d\'origine continue d\'afficher son ancien contenu jusqu\'à ce que vous appliquiez vos modifications.',
-            'upgrade_applied'           => 'La mise à niveau a été appliquée à votre route.',
-            'upgrade_discarded'         => 'Le brouillon de mise à niveau a été abandonné.',
+            'draft_applied'             => 'Le brouillon a été appliqué à votre route.',
+            'draft_discarded'           => 'Le brouillon a été abandonné. Votre route n\'a pas été modifiée.',
+            'mdt_import_draft_created'  => 'Votre chaîne MDT a été importée comme brouillon de votre route. Examinez-le ici : la route continue d\'afficher son contenu actuel jusqu\'à ce que vous appliquiez le brouillon.',
         ],
         'continue_in_newer_season' => [
             'limit_reached'   => 'Vous avez atteint le nombre maximal d\'itinéraires que vous pouvez créer.',
@@ -131,6 +132,11 @@ return [
             'npc_deleted_successfully' => 'PNJ supprimé avec succès',
         ],
     ],
+    'translation' => [
+        'flash' => [
+            'suggestion_saved' => 'Merci ! Votre suggestion a été enregistrée et sera examinée.',
+        ],
+    ],
     'expansion' => [
         'flash' => [
             'unable_to_save_expansion' => 'Impossible de sauvegarder l\'extension',
@@ -147,6 +153,7 @@ return [
     'killzone' => [
         'error' => [
             'facade_location_not_convertible' => 'Impossible de placer le pull ici - cet emplacement n\'appartient à aucun étage de ce donjon',
+            'location_outside_map'            => 'Impossible de placer le pull ici - cet emplacement est en dehors de la carte',
             'unable_to_delete_pull'           => 'Impossible de supprimer le pull',
         ],
     ],
@@ -158,6 +165,11 @@ return [
             'email_not_verified'      => 'Votre adresse e-mail n\'a pas encore été vérifiée. Veuillez la vérifier auprès du service avec lequel vous vous êtes connecté (par ex. Discord), puis réessayez.',
             'permission_denied'       => 'Impossible de s\'inscrire - la demande a été refusée. Veuillez réessayer.',
             'read_only_mode_enabled'  => 'Le mode lecture seule est activé. Vous ne pouvez pas vous inscrire pour le moment.',
+        ],
+    ],
+    'overpulledenemy' => [
+        'error' => [
+            'live_session_busy' => 'La session en direct est en cours de mise à jour. Veuillez réessayer.',
         ],
     ],
     'register' => [
@@ -218,6 +230,7 @@ return [
             'profile_updated'                  => 'Profil mis à jour',
             'unexpected_error_when_saving'     => 'Une erreur inattendue s\'est produite lors de la tentative de sauvegarde de votre profil',
             'privacy_settings_updated'         => 'Paramètres de confidentialité mis à jour',
+            'notification_preferences_updated' => 'Préférences de notification mises à jour',
             'creator_profile_updated'          => 'Profil de créateur mis à jour',
             'password_changed'                 => 'Mot de passe modifié',
             'new_password_equals_old_password' => 'Le nouveau mot de passe est identique à l\'ancien mot de passe',
@@ -289,4 +302,12 @@ return [
             'all_marked_read' => 'Toutes les notifications ont été marquées comme lues',
         ],
     ],
+
+    'api' => [
+        'live_session_combat_log' => [
+            'stored'          => 'Lignes du journal de combat enregistrées avec succès.',
+            'duplicate_batch' => 'Numéro de séquence de lot en double, ignoré.',
+        ],
+    ],
+
 ];

@@ -11,6 +11,8 @@ return [
         'privacy'                      => 'Privacidade',
         'reports'                      => 'Relatórios',
         'api_tokens'                   => 'Tokens de API',
+        'notifications'                => 'Notificações',
+        'subscriptions'                => 'Inscrições',
         'menu_title'                   => 'Perfil de %s',
         'avatar'                       => 'Avatar',
         'avatar_alt'                   => 'Avatar do usuário',
@@ -98,6 +100,14 @@ return [
         'creator_public_profile_url_help'  => 'Este endereço acompanha o seu nome de usuário. Se você mudar o nome de usuário, ele muda também, e os links que usam o endereço antigo deixam de funcionar.',
     ],
     'edittabs' => [
+        'subscriptions' => [
+            'title'                       => 'Inscrições',
+            'description'                 => 'Os criadores que você segue. Você recebe uma notificação quando eles publicam ou alteram uma rota.',
+            'empty'                       => 'Você ainda não segue nenhum criador. Siga um pela página de perfil dele.',
+            'table_header_creator'        => 'Criador',
+            'table_header_followed_since' => 'Seguindo desde',
+            'unfollow'                    => 'Deixar de seguir',
+        ],
         'apitokens' => [
             'title'                   => 'Tokens de API',
             'description'             => 'Os tokens de acesso pessoal permitem que seus próprios scripts e ferramentas usem a API do Keystone.guru em seu nome. Envie um como cabeçalho "Authorization: Bearer <token>".',
@@ -115,6 +125,18 @@ return [
             'table_header_expires_at' => 'Expira em',
             'revoke'                  => 'Revogar',
         ],
+        'notifications' => [
+            'title'                      => 'Notificações',
+            'description'                => 'Escolha quais notificações você recebe e onde.',
+            'notifications_enabled'      => 'Receber notificações',
+            'notifications_enabled_help' => 'Desativar esta opção interrompe todas as notificações abaixo. Apenas mensagens raras e importantes sobre sua conta ou o site ainda chegarão até você.',
+            'table_header_type'          => 'Notificação',
+            'channel_internal'           => 'No site',
+            'channel_email'              => 'E-mail',
+            'channel_unavailable'        => 'Ainda não disponível',
+            'channel_unsupported'        => 'Não enviada por este meio',
+            'submit'                     => 'Salvar',
+        ],
     ],
 
     'favorites' => [
@@ -122,6 +144,7 @@ return [
     ],
     'overview' => [
         'title'          => 'Visão geral',
+        'header'         => 'Minhas rotas',
         'route_coverage' => 'Cobertura de rota',
         'route_overview' => 'Visão geral da rota',
         'delete_routes'  => 'Excluir rotas…',
@@ -152,6 +175,8 @@ return [
         'pinned_collections' => 'Coleções fixadas',
         'pinned_routes'      => 'Rotas fixadas',
         'all_routes'         => 'Todas as rotas',
+        'follow'             => 'Seguir',
+        'following'          => 'Seguindo',
         'social_link'        => 'Visitar :platform',
         'social_username'    => ':platform: :username',
         'social_link_host'   => ':platform: :host',

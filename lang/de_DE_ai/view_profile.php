@@ -11,6 +11,8 @@ return [
         'privacy'                      => 'Datenschutz',
         'reports'                      => 'Berichte',
         'api_tokens'                   => 'API-Tokens',
+        'notifications'                => 'Benachrichtigungen',
+        'subscriptions'                => 'Abonnements',
         'menu_title'                   => '%s\'s Profil',
         'avatar'                       => 'Avatar',
         'avatar_alt'                   => 'Benutzeravatar',
@@ -98,6 +100,14 @@ return [
         'creator_public_profile_url_help'  => 'Diese Adresse richtet sich nach deinem Benutzernamen. Änderst du deinen Benutzernamen, ändert sie sich mit, und Links mit der alten Adresse funktionieren nicht mehr.',
     ],
     'edittabs' => [
+        'subscriptions' => [
+            'title'                       => 'Abonnements',
+            'description'                 => 'Die Creator, denen du folgst. Du erhältst eine Benachrichtigung, wenn sie eine Route veröffentlichen oder ändern.',
+            'empty'                       => 'Du folgst noch keinem Creator. Folge einem über seine Profilseite.',
+            'table_header_creator'        => 'Creator',
+            'table_header_followed_since' => 'Gefolgt seit',
+            'unfollow'                    => 'Entfolgen',
+        ],
         'apitokens' => [
             'title'                   => 'API-Tokens',
             'description'             => 'Mit persönlichen Zugriffstokens können deine eigenen Skripte und Tools die Keystone.guru-API in deinem Namen nutzen. Sende einen davon als "Authorization: Bearer <token>"-Header.',
@@ -115,6 +125,18 @@ return [
             'table_header_expires_at' => 'Läuft ab am',
             'revoke'                  => 'Widerrufen',
         ],
+        'notifications' => [
+            'title'                      => 'Benachrichtigungen',
+            'description'                => 'Wähle, welche Benachrichtigungen du erhältst und wo.',
+            'notifications_enabled'      => 'Benachrichtigungen erhalten',
+            'notifications_enabled_help' => 'Wenn du dies ausschaltest, werden alle unten stehenden Benachrichtigungen gestoppt. Nur seltene, wichtige Nachrichten zu deinem Konto oder zur Website erreichen dich weiterhin.',
+            'table_header_type'          => 'Benachrichtigung',
+            'channel_internal'           => 'Auf der Website',
+            'channel_email'              => 'E-Mail',
+            'channel_unavailable'        => 'Noch nicht verfügbar',
+            'channel_unsupported'        => 'Wird auf diesem Weg nicht gesendet',
+            'submit'                     => 'Speichern',
+        ],
     ],
 
     'favorites' => [
@@ -122,6 +144,7 @@ return [
     ],
     'overview' => [
         'title'          => 'Übersicht',
+        'header'         => 'Meine Routen',
         'route_coverage' => 'Routenabdeckung',
         'route_overview' => 'Routenübersicht',
         'delete_routes'  => 'Routen löschen…',
@@ -152,6 +175,8 @@ return [
         'pinned_collections' => 'Angeheftete Sammlungen',
         'pinned_routes'      => 'Angeheftete Routen',
         'all_routes'         => 'Alle Routen',
+        'follow'             => 'Folgen',
+        'following'          => 'Folge ich',
         'social_link'        => ':platform besuchen',
         'social_username'    => ':platform: :username',
         'social_link_host'   => ':platform: :host',

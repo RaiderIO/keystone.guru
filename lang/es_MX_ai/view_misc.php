@@ -1,15 +1,9 @@
 <?php
 
 return [
-
-    'table' => [
-        'affixrowtable' => [
-            'expansion_timewalking' => '%s caminata temporal',
-        ],
-    ],
     'about' => [
         'title'  => 'Acerca de',
-        'header' => 'Acerca de Keystone.guru',
+        'header' => 'Acerca de',
     ],
     'affixes' => [
         'title'                             => 'Afijos',
@@ -38,10 +32,10 @@ return [
     ],
     'health' => [
         'title'  => 'Cálculo de salud',
-        'header' => 'Salud',
+        'header' => 'Cálculo de salud',
     ],
     'mapping' => [
-        'title'                         => 'Mapeo',
+        'title'                         => 'Progreso de mapeo',
         'header'                        => 'Progreso de mapeo',
         'enemy_forces_mapping_progress' => 'Progreso de mapeo de fuerzas enemigas',
         'dungeon'                       => 'Mazmorra',

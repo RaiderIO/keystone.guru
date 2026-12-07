@@ -56,6 +56,18 @@ return [
     'npcservice' => [
         'all_dungeons' => '所有地下城',
     ],
+    'dungeonroute' => [
+        'upgrade_draft' => [
+            'mdt_import_route_is_draft'     => '无法将 MDT 字符串导入到草稿中。请改为导入到此草稿所属的路线。',
+            'mdt_import_route_is_sandbox'   => '无法将 MDT 字符串导入到临时路线中。请先保存路线，或将字符串导入为新路线。',
+            'mdt_import_pending_draft'      => '此路线已有一份草稿。请放弃它以导入 MDT 字符串，或先应用或放弃该草稿。',
+            'mdt_import_draft_changed'      => '在您选择放弃此路线的草稿后，该草稿已被替换，因此没有进行任何更改。请重新加载页面查看当前草稿，然后再重新导入。',
+            'mdt_import_other_dungeon'      => '此 MDT 字符串适用于 :stringDungeon，但此路线适用于 :routeDungeon。请改为导入适用于 :routeDungeon 的字符串。',
+            'mdt_import_string_has_errors'  => '无法导入此 MDT 字符串：:errors 未做任何更改。',
+            'mdt_import_other_game_version' => '无法将此 MDT 字符串与此路线的游戏版本匹配，因此未做任何更改。',
+            'mdt_import_outdated_mapping'   => '此 MDT 字符串是用过时版本的 Mythic Dungeon Tools 创建的。请将其导入最新版本的 Mythic Dungeon Tools，在那里修复路线后重新导出。',
+        ],
+    ],
     'combatlogservice' => [
         'analyze_combat_log' => [
             'verify_error'     => '无法验证战斗日志：:error',

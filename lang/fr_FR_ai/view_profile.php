@@ -11,6 +11,8 @@ return [
         'privacy'                      => 'Confidentialité',
         'reports'                      => 'Rapports',
         'api_tokens'                   => 'Jetons d\'API',
+        'notifications'                => 'Notifications',
+        'subscriptions'                => 'Abonnements',
         'menu_title'                   => 'Profil de %s',
         'avatar'                       => 'Avatar',
         'avatar_alt'                   => 'Avatar de l\'utilisateur',
@@ -98,6 +100,14 @@ return [
         'creator_public_profile_url_help'  => 'Cette adresse suit votre nom d\'utilisateur. Si vous changez de nom d\'utilisateur, elle change aussi, et les liens qui utilisent l\'ancienne adresse cessent de fonctionner.',
     ],
     'edittabs' => [
+        'subscriptions' => [
+            'title'                       => 'Abonnements',
+            'description'                 => 'Les créateurs que vous suivez. Vous recevez une notification lorsqu\'ils publient ou modifient un itinéraire.',
+            'empty'                       => 'Vous ne suivez encore aucun créateur. Suivez-en un depuis sa page de profil.',
+            'table_header_creator'        => 'Créateur',
+            'table_header_followed_since' => 'Suivi depuis',
+            'unfollow'                    => 'Ne plus suivre',
+        ],
         'apitokens' => [
             'title'                   => 'Jetons d\'API',
             'description'             => 'Les jetons d\'accès personnels permettent à vos propres scripts et outils d\'utiliser l\'API Keystone.guru en votre nom. Envoyez-en un dans un en-tête "Authorization: Bearer <token>".',
@@ -115,6 +125,18 @@ return [
             'table_header_expires_at' => 'Expire le',
             'revoke'                  => 'Révoquer',
         ],
+        'notifications' => [
+            'title'                      => 'Notifications',
+            'description'                => 'Choisissez les notifications que vous recevez, et où.',
+            'notifications_enabled'      => 'Recevoir des notifications',
+            'notifications_enabled_help' => 'Désactiver cette option arrête toutes les notifications ci-dessous. Seuls les messages rares et importants concernant votre compte ou le site vous parviendront encore.',
+            'table_header_type'          => 'Notification',
+            'channel_internal'           => 'Sur le site',
+            'channel_email'              => 'E-mail',
+            'channel_unavailable'        => 'Pas encore disponible',
+            'channel_unsupported'        => 'Non envoyée par ce moyen',
+            'submit'                     => 'Enregistrer',
+        ],
     ],
 
     'favorites' => [
@@ -122,6 +144,7 @@ return [
     ],
     'overview' => [
         'title'          => 'Aperçu',
+        'header'         => 'Mes itinéraires',
         'route_coverage' => 'Couverture de l\'itinéraire',
         'route_overview' => 'Aperçu de l\'itinéraire',
         'delete_routes'  => 'Supprimer des itinéraires…',
@@ -152,6 +175,8 @@ return [
         'pinned_collections' => 'Collections épinglées',
         'pinned_routes'      => 'Itinéraires épinglés',
         'all_routes'         => 'Tous les itinéraires',
+        'follow'             => 'Suivre',
+        'following'          => 'Abonné',
         'social_link'        => 'Visiter :platform',
         'social_username'    => ':platform: :username',
         'social_link_host'   => ':platform: :host',

@@ -137,6 +137,27 @@ return [
                 'title' => 'Attività recente',
                 'empty' => 'Nessuna attività registrata ancora.',
             ],
+            'encounter_mechanics' => [
+                'title'              => 'Meccaniche dei boss',
+                'tooltip'            => 'Ricavate dai log di combattimento di run reali. I tempi sono approssimativi.',
+                'empty'              => 'Nessuna meccanica dei boss registrata.',
+                'evidence'           => 'rilevato in :count delle :total run',
+                'npc_list'           => ':npcs e :last',
+                'adds'               => 'Evoca :countx :npc a :first, poi ogni :cooldown',
+                'adds_once'          => 'Evoca :countx :npc a :first',
+                'adds_health'        => 'Evoca :countx :npc al :health% di salute',
+                'invulnerable'       => 'Diventa immune durante :spell a :first, poi ogni :cooldown, per circa :duration s',
+                'invulnerable_once'  => 'Diventa immune durante :spell a :first, per circa :duration s',
+                'shared_health'      => 'Condivide la salute con :npcs',
+                'shared_health_same' => ':countx :npc condividono un\'unica riserva di salute',
+                'movement'           => 'Costringe il gruppo a spostarsi con :spell a :first, poi ogni :cooldown',
+                'movement_once'      => 'Costringe il gruppo a spostarsi con :spell a :first',
+                'friendly'           => ':npc combatte al fianco del gruppo',
+                'affix_exempt'       => ':npc non è influenzato da Fortificato né da Tirannico',
+                'npc_adds'           => 'Evocato durante lo scontro con :boss',
+                'npc_friendly'       => 'Combatte al fianco del gruppo durante lo scontro con :boss',
+                'npc_affix_exempt'   => 'Non influenzato da Fortificato né da Tirannico',
+            ],
         ],
     ],
     'spell' => [
@@ -235,7 +256,7 @@ return [
     ],
     'tuning' => [
         'index' => [
-            'title'                    => 'Bilanciamento degli incantesimi - Compendio',
+            'title'                    => 'Bilanciamento degli incantesimi',
             'header'                   => 'Bilanciamento degli incantesimi',
             'header_dungeon'           => 'Bilanciamento degli incantesimi - :dungeon',
             'intro'                    => 'Le modifiche apportate da ogni patch di gioco agli incantesimi degli NPC, espresse con i valori che i giocatori vedono davvero. Sono elencate solo le variazioni numeriche: una descrizione riformulata senza variazioni non compare.',
@@ -251,8 +272,8 @@ return [
     ],
     'class' => [
         'index' => [
-            'title'  => 'Compendio - Per classe',
-            'header' => 'Per classe',
+            'title'  => 'Compendio classi',
+            'header' => 'Compendio classi',
         ],
         'show' => [
             'title'                       => ':name - Per classe',

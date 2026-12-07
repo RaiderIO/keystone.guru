@@ -1,15 +1,9 @@
 <?php
 
 return [
-
-    'table' => [
-        'affixrowtable' => [
-            'expansion_timewalking' => '%s 时光漫游',
-        ],
-    ],
     'about' => [
         'title'  => '关于',
-        'header' => '关于 Keystone.guru',
+        'header' => '关于',
     ],
     'affixes' => [
         'title'                             => '词缀',
@@ -38,10 +32,10 @@ return [
     ],
     'health' => [
         'title'  => '健康计算',
-        'header' => '健康',
+        'header' => '生命值计算',
     ],
     'mapping' => [
-        'title'                         => '映射',
+        'title'                         => '映射进度',
         'header'                        => '映射进度',
         'enemy_forces_mapping_progress' => '敌方部队映射进度',
         'dungeon'                       => '地下城',

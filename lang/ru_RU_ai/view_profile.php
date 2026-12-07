@@ -11,6 +11,8 @@ return [
         'privacy'                      => 'Конфиденциальность',
         'reports'                      => 'Жалобы',
         'api_tokens'                   => 'API-токены',
+        'notifications'                => 'Уведомления',
+        'subscriptions'                => 'Подписки',
         'menu_title'                   => '%s\'s профиль',
         'avatar'                       => 'Аватар',
         'avatar_alt'                   => 'Аватар пользователя',
@@ -98,6 +100,14 @@ return [
         'creator_public_profile_url_help'  => 'Этот адрес зависит от Вашего имени пользователя. Если Вы смените имя пользователя, адрес изменится, а ссылки со старым адресом перестанут работать.',
     ],
     'edittabs' => [
+        'subscriptions' => [
+            'title'                       => 'Подписки',
+            'description'                 => 'Создатели, на которых Вы подписаны. Вы получаете уведомление, когда они публикуют или изменяют маршрут.',
+            'empty'                       => 'Вы пока ни на кого не подписаны. Подпишитесь на создателя на странице его профиля.',
+            'table_header_creator'        => 'Создатель',
+            'table_header_followed_since' => 'Подписка с',
+            'unfollow'                    => 'Отписаться',
+        ],
         'apitokens' => [
             'title'                   => 'API-токены',
             'description'             => 'Персональные токены доступа позволяют Вашим собственным скриптам и инструментам использовать API Keystone.guru от Вашего имени. Передавайте токен в заголовке "Authorization: Bearer <token>".',
@@ -115,6 +125,18 @@ return [
             'table_header_expires_at' => 'Срок действия',
             'revoke'                  => 'Отозвать',
         ],
+        'notifications' => [
+            'title'                      => 'Уведомления',
+            'description'                => 'Выберите, какие уведомления Вы получаете и куда.',
+            'notifications_enabled'      => 'Получать уведомления',
+            'notifications_enabled_help' => 'Если отключить эту настройку, все уведомления ниже перестанут приходить. Вы будете получать только редкие важные сообщения о Вашем аккаунте или о сайте.',
+            'table_header_type'          => 'Уведомление',
+            'channel_internal'           => 'На сайте',
+            'channel_email'              => 'Электронная почта',
+            'channel_unavailable'        => 'Пока недоступно',
+            'channel_unsupported'        => 'Не отправляется этим способом',
+            'submit'                     => 'Сохранить',
+        ],
     ],
 
     'favorites' => [
@@ -122,6 +144,7 @@ return [
     ],
     'overview' => [
         'title'          => 'Обзор',
+        'header'         => 'Мои маршруты',
         'route_coverage' => 'Таблица готовности маршрутов',
         'route_overview' => 'Список маршрутов',
         'delete_routes'  => 'Удалить маршруты…',
@@ -150,6 +173,8 @@ return [
         'pinned_collections' => 'Закрепленные коллекции',
         'pinned_routes'      => 'Закрепленные маршруты',
         'all_routes'         => 'Все маршруты',
+        'follow'             => 'Подписаться',
+        'following'          => 'Вы подписаны',
         'social_link'        => 'Посетить :platform',
         'social_username'    => ':platform: :username',
         'social_link_host'   => ':platform: :host',

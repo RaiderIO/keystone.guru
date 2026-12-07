@@ -22,8 +22,8 @@ return [
     'explore' => [
         'gameversion' => [
             'list' => [
-                'title'             => 'Explorar',
-                'header'            => 'Explorar calabozo',
+                'title'             => 'Explorar mazmorras',
+                'header'            => 'Explorar mazmorras',
                 'description'       => 'Explorar un calabozo te permite ver la disposición del calabozo y los enemigos que están presentes. Ideal para simplemente ver el calabozo sin crear una ruta.',
                 'heatmap_available' => 'Mapa de calor disponible para el calabozo',
             ],
@@ -42,7 +42,7 @@ return [
         'gameversion' => [
             'list' => [
                 'title'             => 'Mapas de calor',
-                'header'            => 'Mapas de calor del calabozo',
+                'header'            => 'Mapas de calor',
                 'raider_io'         => 'Raider.IO',
                 'description'       => 'Impulsado por :raiderIO, los mapas de calor pueden mostrarte información invaluable sobre qué enemigos son eliminados por los jugadores, dónde se están matando o lanzando ciertos hechizos. Los filtros para nivel de llave, nivel de objeto, composición del equipo y muchos más te permiten centrarte en los datos que son relevantes para tus necesidades.',
                 'heatmap_available' => 'Mapa de calor disponible para el calabozo',

@@ -11,6 +11,8 @@ return [
         'privacy'                      => 'Privacy',
         'reports'                      => 'Segnalazioni',
         'api_tokens'                   => 'Token API',
+        'notifications'                => 'Notifiche',
+        'subscriptions'                => 'Iscrizioni',
         'menu_title'                   => 'Profilo di %s',
         'avatar'                       => 'Avatar',
         'avatar_alt'                   => 'Avatar utente',
@@ -98,6 +100,14 @@ return [
         'creator_public_profile_url_help'  => 'Questo indirizzo segue il tuo nome utente. Se cambi nome utente cambia anche l\'indirizzo, e i link che usano quello vecchio smettono di funzionare.',
     ],
     'edittabs' => [
+        'subscriptions' => [
+            'title'                       => 'Iscrizioni',
+            'description'                 => 'I creatori che segui. Ricevi una notifica quando pubblicano o modificano un percorso.',
+            'empty'                       => 'Non segui ancora nessun creatore. Seguine uno dalla sua pagina del profilo.',
+            'table_header_creator'        => 'Creatore',
+            'table_header_followed_since' => 'Lo segui dal',
+            'unfollow'                    => 'Smetti di seguire',
+        ],
         'apitokens' => [
             'title'                   => 'Token API',
             'description'             => 'I token di accesso personali permettono ai tuoi script e strumenti di usare l\'API di Keystone.guru per tuo conto. Inviane uno come header "Authorization: Bearer <token>".',
@@ -115,6 +125,18 @@ return [
             'table_header_expires_at' => 'Scade il',
             'revoke'                  => 'Revoca',
         ],
+        'notifications' => [
+            'title'                      => 'Notifiche',
+            'description'                => 'Scegli quali notifiche ricevere e dove.',
+            'notifications_enabled'      => 'Ricevi notifiche',
+            'notifications_enabled_help' => 'Disattivandolo interrompi tutte le notifiche qui sotto. Ti raggiungeranno solo i messaggi rari e importanti sul tuo account o sul sito.',
+            'table_header_type'          => 'Notifica',
+            'channel_internal'           => 'Sul sito',
+            'channel_email'              => 'Email',
+            'channel_unavailable'        => 'Non ancora disponibile',
+            'channel_unsupported'        => 'Non inviata in questo modo',
+            'submit'                     => 'Salva',
+        ],
     ],
 
     'favorites' => [
@@ -122,6 +144,7 @@ return [
     ],
     'overview' => [
         'title'          => 'Panoramica',
+        'header'         => 'I miei percorsi',
         'route_coverage' => 'Copertura del percorso',
         'route_overview' => 'Panoramica del percorso',
         'delete_routes'  => 'Elimina percorsi…',
@@ -152,6 +175,8 @@ return [
         'pinned_collections' => 'Raccolte appuntate',
         'pinned_routes'      => 'Percorsi appuntati',
         'all_routes'         => 'Tutti i percorsi',
+        'follow'             => 'Segui',
+        'following'          => 'Segui già',
         'social_link'        => 'Visita :platform',
         'social_username'    => ':platform: :username',
         'social_link_host'   => ':platform: :host',

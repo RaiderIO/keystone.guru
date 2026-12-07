@@ -13,6 +13,8 @@ return [
         'unable_to_save_route'              => 'Non è stato possibile salvare il percorso.',
         'unable_to_save_pull'               => 'Non è stato possibile salvare il pull.',
         'unable_to_delete_pull'             => 'Non è stato possibile rimuovere il pull.',
+        'route_not_managed_by_ai'           => 'Il percorso ":route" non è stato creato tramite il server MCP, oppure il suo proprietario l\'ha modificato in seguito su keystone.guru, quindi non può essere eliminato qui. Solo il suo proprietario può eliminarlo su keystone.guru.',
+        'unable_to_delete_route'            => 'Non è stato possibile eliminare il percorso.',
         'no_enemies_given'                  => 'Indica almeno un ID pacchetto o un ID nemico.',
         'unknown_pack_ids'                  => 'Questi ID pacchetto non fanno parte della mappatura del dungeon del percorso: :ids.',
         'unknown_enemy_ids'                 => 'Questi ID nemico non fanno parte della mappatura del dungeon del percorso: :ids.',

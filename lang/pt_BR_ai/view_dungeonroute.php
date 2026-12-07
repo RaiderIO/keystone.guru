@@ -64,7 +64,7 @@ return [
         'title' => 'Nova rota',
     ],
     'newtemporary' => [
-        'title'  => 'Criar rota temporária',
+        'title'  => 'Nova rota temporária',
         'header' => 'Nova rota temporária',
     ],
     'view' => [

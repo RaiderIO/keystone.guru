@@ -11,6 +11,8 @@ return [
         'privacy'                      => '개인정보',
         'reports'                      => '보고서',
         'api_tokens'                   => 'API 토큰',
+        'notifications'                => '알림',
+        'subscriptions'                => '구독',
         'menu_title'                   => '%s의 프로필',
         'avatar'                       => '아바타',
         'avatar_alt'                   => '사용자 아바타',
@@ -98,6 +100,14 @@ return [
         'creator_public_profile_url_help'  => '이 주소는 사용자 이름을 따릅니다. 사용자 이름을 변경하면 주소도 바뀌며, 이전 주소를 사용하는 링크는 더 이상 작동하지 않습니다.',
     ],
     'edittabs' => [
+        'subscriptions' => [
+            'title'                       => '구독',
+            'description'                 => '팔로우하는 제작자입니다. 제작자가 경로를 게시하거나 변경하면 알림을 받습니다.',
+            'empty'                       => '아직 팔로우하는 제작자가 없습니다. 제작자의 프로필 페이지에서 팔로우하세요.',
+            'table_header_creator'        => '제작자',
+            'table_header_followed_since' => '팔로우 시작일',
+            'unfollow'                    => '언팔로우',
+        ],
         'apitokens' => [
             'title'                   => 'API 토큰',
             'description'             => '개인 액세스 토큰을 사용하면 직접 만든 스크립트와 도구에서 사용자를 대신하여 Keystone.guru API를 사용할 수 있습니다. "Authorization: Bearer <token>" 헤더로 전송하세요.',
@@ -115,6 +125,18 @@ return [
             'table_header_expires_at' => '만료일',
             'revoke'                  => '취소',
         ],
+        'notifications' => [
+            'title'                      => '알림',
+            'description'                => '받을 알림과 받는 방법을 선택하세요.',
+            'notifications_enabled'      => '알림 받기',
+            'notifications_enabled_help' => '이 설정을 끄면 아래의 모든 알림이 중지됩니다. 계정이나 사이트에 관한 드물고 중요한 메시지만 계속 전달됩니다.',
+            'table_header_type'          => '알림',
+            'channel_internal'           => '사이트 내',
+            'channel_email'              => '이메일',
+            'channel_unavailable'        => '아직 사용할 수 없음',
+            'channel_unsupported'        => '이 방법으로는 발송되지 않음',
+            'submit'                     => '저장',
+        ],
     ],
 
     'favorites' => [
@@ -122,6 +144,7 @@ return [
     ],
     'overview' => [
         'title'          => '개요',
+        'header'         => '내 경로',
         'route_coverage' => '경로 커버리지',
         'route_overview' => '경로 개요',
         'delete_routes'  => '경로 삭제…',
@@ -151,6 +174,8 @@ return [
         'pinned_collections' => '고정된 컬렉션',
         'pinned_routes'      => '고정된 경로',
         'all_routes'         => '모든 경로',
+        'follow'             => '팔로우',
+        'following'          => '팔로우 중',
         'social_link'        => ':platform 방문하기',
         'social_username'    => ':platform: :username',
         'social_link_host'   => ':platform: :host',

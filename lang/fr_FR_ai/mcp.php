@@ -13,6 +13,8 @@ return [
         'unable_to_save_route'              => 'L\'itinéraire n\'a pas pu être enregistré.',
         'unable_to_save_pull'               => 'Le pull n\'a pas pu être enregistré.',
         'unable_to_delete_pull'             => 'Le pull n\'a pas pu être supprimé.',
+        'route_not_managed_by_ai'           => 'L\'itinéraire ":route" n\'a pas été créé via le serveur MCP, ou son propriétaire l\'a modifié depuis sur keystone.guru ; il ne peut donc pas être supprimé ici. Seul son propriétaire peut le supprimer sur keystone.guru.',
+        'unable_to_delete_route'            => 'L\'itinéraire n\'a pas pu être supprimé.',
         'no_enemies_given'                  => 'Indiquez au moins un ID de pack ou un ID d\'ennemi.',
         'unknown_pack_ids'                  => 'Ces ID de pack ne font pas partie du mapping du donjon de l\'itinéraire : :ids.',
         'unknown_enemy_ids'                 => 'Ces ID d\'ennemi ne font pas partie du mapping du donjon de l\'itinéraire : :ids.',

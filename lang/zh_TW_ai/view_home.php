@@ -3,6 +3,7 @@
 return [
 
     'ie_not_supported'                             => '看來您正在使用 Internet Explorer 瀏覽 Keystone.guru。不幸的是，Internet Explorer 不被支持。真的，它完全不工作。請嘗試使用 Google Chrome、Mozilla Firefox 或 Microsoft Edge。',
+    'header'                                       => '',
     'tagline'                                      => 'M+ 路線輕鬆製作',
     'tagline_description'                          => '與您的團隊一起在線協作規劃路線，或發現適合您的遊戲風格和技能水平的路線。Keystone.guru 是管理和分享您的 M+ 路線的唯一地方。',
     'discover_routes'                              => '探索路線',

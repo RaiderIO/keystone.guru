@@ -13,6 +13,8 @@ return [
         'unable_to_save_route'              => 'Não foi possível salvar a rota.',
         'unable_to_save_pull'               => 'Não foi possível salvar o pull.',
         'unable_to_delete_pull'             => 'Não foi possível remover o pull.',
+        'route_not_managed_by_ai'           => 'A rota ":route" não foi criada pelo servidor MCP, ou o dono dela a alterou desde então no keystone.guru, então ela não pode ser excluída aqui. Apenas o dono pode excluí-la no keystone.guru.',
+        'unable_to_delete_route'            => 'Não foi possível excluir a rota.',
         'no_enemies_given'                  => 'Informe pelo menos um ID de pacote ou um ID de inimigo.',
         'unknown_pack_ids'                  => 'Estes IDs de pacote não fazem parte do mapeamento da masmorra da rota: :ids.',
         'unknown_enemy_ids'                 => 'Estes IDs de inimigo não fazem parte do mapeamento da masmorra da rota: :ids.',

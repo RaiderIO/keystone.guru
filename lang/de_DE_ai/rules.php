@@ -7,6 +7,11 @@ return [
         'range_too_broad' => 'Diese Range ist zu weit gefasst - die größte erlaubte Range ist /:min.',
         'self_lockout'    => 'Du kannst keine Range sperren, die deine eigene IP-Adresse enthält.',
     ],
+    'translation_keeps_markup_rule' => [
+        'placeholders' => 'Übernimm die Platzhalter des englischen Textes genau so, wie sie sind: :placeholders.',
+        'tags'         => 'Übernimm die HTML-Tags des englischen Textes genau so, wie sie sind, und füge keine hinzu.',
+        'plural_forms' => 'Behalte dieselbe Anzahl an durch | getrennten Formen wie im englischen Text bei.',
+    ],
     'create_route_npc_chronological_rule' => [
         'message' => 'Npc(s) :npcs diedAt muss vor engagedAt sein!',
     ],
@@ -28,5 +33,11 @@ return [
     ],
     'relative_url_rule' => [
         'not_relative' => 'Der Link muss ein Pfad auf dieser Website sein, der mit einem einzelnen Schrägstrich beginnt.',
+    ],
+    'vanity_key_rule' => [
+        'invalid'  => 'Eine eigene URL darf nur Kleinbuchstaben, Zahlen und Bindestriche enthalten.',
+        'length'   => 'Eine eigene URL muss zwischen :min und :max Zeichen lang sein.',
+        'reserved' => 'Diese eigene URL ist reserviert.',
+        'taken'    => 'Diese eigene URL ist bereits vergeben.',
     ],
 ];

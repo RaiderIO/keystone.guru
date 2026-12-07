@@ -7,6 +7,11 @@ return [
         'range_too_broad' => 'Questo intervallo è troppo ampio - l\'intervallo più ampio consentito è /:min.',
         'self_lockout'    => 'Non puoi bannare un intervallo che include il tuo indirizzo IP.',
     ],
+    'translation_keeps_markup_rule' => [
+        'placeholders' => 'Mantieni i segnaposto del testo inglese esattamente come sono: :placeholders.',
+        'tags'         => 'Mantieni i tag HTML del testo inglese esattamente come sono, senza aggiungerne altri.',
+        'plural_forms' => 'Mantieni lo stesso numero di forme separate da | del testo inglese.',
+    ],
     'create_route_npc_chronological_rule' => [
         'message' => 'Npc(s) :npcs diedAt deve essere prima di engagedAt!',
     ],
@@ -28,5 +33,11 @@ return [
     ],
     'relative_url_rule' => [
         'not_relative' => 'Il link deve essere un indirizzo di questo sito che inizia con una singola barra.',
+    ],
+    'vanity_key_rule' => [
+        'invalid'  => 'Un URL personalizzato può contenere solo lettere minuscole, numeri e trattini.',
+        'length'   => 'Un URL personalizzato deve essere lungo tra :min e :max caratteri.',
+        'reserved' => 'Questo URL personalizzato è riservato.',
+        'taken'    => 'Questo URL personalizzato è già in uso.',
     ],
 ];

@@ -137,6 +137,27 @@ return [
                 'title' => 'Neueste Aktivität',
                 'empty' => 'Noch keine Aktivität erfasst.',
             ],
+            'encounter_mechanics' => [
+                'title'              => 'Boss-Mechaniken',
+                'tooltip'            => 'Abgeleitet aus den Combat Logs echter Läufe. Die Zeitangaben sind ungefähr.',
+                'empty'              => 'Keine Boss-Mechaniken erfasst.',
+                'evidence'           => 'gesehen in :count von :total Läufen',
+                'npc_list'           => ':npcs und :last',
+                'adds'               => 'Beschwört :countx :npc bei :first, danach alle :cooldown',
+                'adds_once'          => 'Beschwört :countx :npc bei :first',
+                'adds_health'        => 'Beschwört :countx :npc bei :health% Gesundheit',
+                'invulnerable'       => 'Wird während :spell bei :first immun, danach alle :cooldown, für etwa :duration Sek.',
+                'invulnerable_once'  => 'Wird während :spell bei :first immun, für etwa :duration Sek.',
+                'shared_health'      => 'Teilt sich die Gesundheit mit :npcs',
+                'shared_health_same' => ':countx :npc teilen sich einen Gesundheitspool',
+                'movement'           => 'Zwingt die Gruppe mit :spell bei :first zur Bewegung, danach alle :cooldown',
+                'movement_once'      => 'Zwingt die Gruppe mit :spell bei :first zur Bewegung',
+                'friendly'           => ':npc kämpft an der Seite der Gruppe',
+                'affix_exempt'       => ':npc ist nicht von Verstärkt oder Tyrannisch betroffen',
+                'npc_adds'           => 'Wird während des Bosskampfs gegen :boss beschworen',
+                'npc_friendly'       => 'Kämpft während des Bosskampfs gegen :boss an der Seite der Gruppe',
+                'npc_affix_exempt'   => 'Nicht von Verstärkt oder Tyrannisch betroffen',
+            ],
         ],
     ],
     'spell' => [
@@ -235,7 +256,7 @@ return [
     ],
     'tuning' => [
         'index' => [
-            'title'                    => 'Zauber-Anpassungen - Kompendium',
+            'title'                    => 'Zauber-Anpassungen',
             'header'                   => 'Zauber-Anpassungen',
             'header_dungeon'           => 'Zauber-Anpassungen - :dungeon',
             'intro'                    => 'Was jeder Spielpatch an NPC-Zaubern geändert hat, dargestellt anhand der Werte, die Spieler tatsächlich sehen. Berücksichtigt werden nur Änderungen an den Werten - eine neu formulierte Beschreibung mit denselben Werten wird nicht aufgeführt.',
@@ -251,8 +272,8 @@ return [
     ],
     'class' => [
         'index' => [
-            'title'  => 'Kompendium - Nach Klasse',
-            'header' => 'Nach Klasse',
+            'title'  => 'Klassen-Kompendium',
+            'header' => 'Klassen-Kompendium',
         ],
         'show' => [
             'title'                       => ':name - Nach Klasse',

@@ -11,6 +11,8 @@ return [
         'privacy'                      => '隐私',
         'reports'                      => '报告',
         'api_tokens'                   => 'API 令牌',
+        'notifications'                => '通知',
+        'subscriptions'                => '订阅',
         'menu_title'                   => '%s 的个人资料',
         'avatar'                       => '头像',
         'avatar_alt'                   => '用户头像',
@@ -98,6 +100,14 @@ return [
         'creator_public_profile_url_help'  => '此地址跟随您的用户名。更改用户名会改变此地址，使用旧地址的链接将失效。',
     ],
     'edittabs' => [
+        'subscriptions' => [
+            'title'                       => '订阅',
+            'description'                 => '您关注的创作者。当他们发布或修改路线时，您会收到通知。',
+            'empty'                       => '您还没有关注任何创作者。请在创作者的个人资料页面关注他们。',
+            'table_header_creator'        => '创作者',
+            'table_header_followed_since' => '关注时间',
+            'unfollow'                    => '取消关注',
+        ],
         'apitokens' => [
             'title'                   => 'API 令牌',
             'description'             => '个人访问令牌可让您自己的脚本和工具代表您使用 Keystone.guru API。请将令牌放在 "Authorization: Bearer <token>" 请求头中发送。',
@@ -115,6 +125,18 @@ return [
             'table_header_expires_at' => '过期时间',
             'revoke'                  => '撤销',
         ],
+        'notifications' => [
+            'title'                      => '通知',
+            'description'                => '选择您要接收哪些通知以及接收方式。',
+            'notifications_enabled'      => '接收通知',
+            'notifications_enabled_help' => '关闭此项将停止下方的所有通知。只有关于您账户或本站的少数重要消息仍会发送给您。',
+            'table_header_type'          => '通知',
+            'channel_internal'           => '站内',
+            'channel_email'              => '电子邮件',
+            'channel_unavailable'        => '暂不可用',
+            'channel_unsupported'        => '不通过此方式发送',
+            'submit'                     => '保存',
+        ],
     ],
 
     'favorites' => [
@@ -122,6 +144,7 @@ return [
     ],
     'overview' => [
         'title'          => '概览',
+        'header'         => '我的路线',
         'route_coverage' => '路线覆盖',
         'route_overview' => '路线概览',
         'delete_routes'  => '删除路线…',
@@ -152,6 +175,8 @@ return [
         'pinned_collections' => '置顶合集',
         'pinned_routes'      => '置顶路线',
         'all_routes'         => '所有路线',
+        'follow'             => '关注',
+        'following'          => '已关注',
         'social_link'        => '访问 :platform',
         'social_username'    => ':platform：:username',
         'social_link_host'   => ':platform：:host',
