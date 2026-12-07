@@ -7,7 +7,7 @@ class SearchHandlerHeatmap extends SearchHandler {
 
                 state.removeSnackbar(currentSnackbarId);
 
-                // jQuery already parsed a successful response; parsing a continent's again costs as much as the first time
+                // jQuery already parsed a successful response; parsing a large response again costs as much as the first time
                 let json = jqXHR?.responseJSON ?? JSON.parse(response);
                 let data = $.extend({}, getHandlebarsDefaultVariables());
                 let template = null;

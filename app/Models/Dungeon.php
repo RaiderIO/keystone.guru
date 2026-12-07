@@ -606,15 +606,10 @@ class Dungeon extends Model implements CombatLogCriterionModelInterface, Mapping
     }
 
     /**
-     * True if Raider.IO has heatmap data for this dungeon. An instance's data is collected per Mythic+ season, so it
-     * needs one; a continent's open-world data has no season and is requested by its map_id instead.
+     * True if Raider.IO has heatmap data for this dungeon: its data is collected per Mythic+ season, so it needs one.
      */
     public function hasHeatmapData(?Season $season): bool
     {
-        if ($this->isContinent()) {
-            return $this->map_id !== null;
-        }
-
         return $season !== null;
     }
 

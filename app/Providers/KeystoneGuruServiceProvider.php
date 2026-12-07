@@ -11,7 +11,6 @@ use App\Http\View\Composers\AffixesComposer;
 use App\Http\View\Composers\AppLayoutComposer;
 use App\Http\View\Composers\AuthFormComposer;
 use App\Http\View\Composers\CompositionComposer;
-use App\Http\View\Composers\ContinentHeatmapSearchComposer;
 use App\Http\View\Composers\CreateRouteFormComposer;
 use App\Http\View\Composers\DiscoverAffixGroupComposer;
 use App\Http\View\Composers\DungeonDifficultySelectComposer;
@@ -224,8 +223,6 @@ use App\Service\Patreon\PatreonDiagnosticsService;
 use App\Service\Patreon\PatreonDiagnosticsServiceInterface;
 use App\Service\Patreon\PatreonService;
 use App\Service\Patreon\PatreonServiceInterface;
-use App\Service\RaiderIO\HeatmapHotspotService;
-use App\Service\RaiderIO\HeatmapHotspotServiceInterface;
 use App\Service\RaiderIO\RaiderIOApiService;
 use App\Service\RaiderIO\RaiderIOApiServiceInterface;
 use App\Service\RaiderIO\RaiderIOKeystoneGuruApiService;
@@ -388,8 +385,6 @@ class KeystoneGuruServiceProvider extends ServiceProvider
         // Depends on CoordinatesService
         $this->app->bind(RaidEventsServiceInterface::class, RaidEventsService::class);
         $this->app->bind(TravelDelayCalibrationServiceInterface::class, TravelDelayCalibrationService::class);
-        // Depends on CoordinatesService
-        $this->app->bind(HeatmapHotspotServiceInterface::class, HeatmapHotspotService::class);
         // Depends on CoordinatesService
         $this->app->bind(KillZoneServiceInterface::class, KillZoneService::class);
 
@@ -598,8 +593,6 @@ class KeystoneGuruServiceProvider extends ServiceProvider
 
         // Maps
         view()->composer('common.maps.controls.heatmapsearch', HeatmapSearchComposer::class);
-
-        view()->composer('common.maps.controls.continentheatmapsearch', ContinentHeatmapSearchComposer::class);
 
         view()->composer('common.maps.controls.pulls', PullsComposer::class);
 

@@ -133,11 +133,9 @@ class CommonMapsEmbedmessageapi extends InlineCode {
      * @private
      */
     _setFilters(data) {
-        /** @type SearchInlineHeatmapBase|undefined */
-        let heatmapSearchSidebar = ['common/maps/heatmapsearchsidebar', 'common/maps/continentheatmapsearchsidebar']
-            .map(bladePath => _inlineManager.getInlineCode(bladePath))
-            .find(inlineCode => inlineCode instanceof InlineCode);
-        if (heatmapSearchSidebar === undefined) {
+        /** @type CommonMapsHeatmapsearchsidebar|InlineCode[] */
+        let heatmapSearchSidebar = _inlineManager.getInlineCode('common/maps/heatmapsearchsidebar');
+        if (!(heatmapSearchSidebar instanceof InlineCode)) {
             console.error('Unable to find sidebar!');
             return;
         }

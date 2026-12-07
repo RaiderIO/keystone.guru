@@ -82,7 +82,7 @@ class HeatPlugin extends MapPlugin {
 
     /**
      * The weight of a cell, or for a cell without data the distance weighted average of the cells around it.
-     * Computed on demand: precomputing it for every cell of every floor stalls the page on a continent's many floors.
+     * Computed on demand: precomputing it for every cell of every floor stalls the page on a map with many floors.
      */
     _getWeightAt(floorId, x, y, radius) {
         const grid = this.weightByFloorIdGrid[floorId];
@@ -290,7 +290,7 @@ class HeatPlugin extends MapPlugin {
 
     /**
      * A floor's data may carry its own grid_size_x/grid_size_y and weight_max when it was aggregated on a grid of its
-     * own (a continent's facade); every other floor uses the grid size and weight max given here.
+     * own; every other floor uses the grid size and weight max given here.
      *
      * @param rawLatLngsPerFloor {Object}
      * @param dataType {String}

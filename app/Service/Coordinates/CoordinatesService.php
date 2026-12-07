@@ -371,18 +371,6 @@ class CoordinatesService implements CoordinatesServiceInterface
         );
     }
 
-    /**
-     * @param list<IngameXY> $polygon
-     */
-    public function polygonContainsIngameXY(IngameXY $ingameXY, array $polygon): bool
-    {
-        return $this->polygonContainsXY(
-            $ingameXY->getX(),
-            $ingameXY->getY(),
-            array_map(static fn(IngameXY $vertex): array => ['x' => $vertex->getX(), 'y' => $vertex->getY()], $polygon),
-        );
-    }
-
     public function calculateGridLocationForIngameLocation(IngameXY $ingameXY, int $gridSizeX, int $gridSizeY): IngameXY
     {
         $floor = $ingameXY->getFloor();
