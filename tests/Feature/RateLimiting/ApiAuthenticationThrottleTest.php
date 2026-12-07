@@ -467,6 +467,43 @@ final class ApiAuthenticationThrottleTest extends PublicTestCase
         }
     }
 
+    #[Test]
+    public function handle_givenRejectedBearerTokensFromAddressesInOneIpv6Network_stopsPassingThemOnForTheWholeNetwork(): void
+    {
+        // Arrange - every failure comes from a different address inside 2001:db8:1:2::/64
+        $maxAttempts     = $this->maxFailedBearerAttempts();
+        $timesReached    = 0;
+        $middleware      = $this->middleware();
+        $rejectingKernel = static function () use (&$timesReached): Response {
+            ++$timesReached;
+
+            return new Response(status: StatusCode::UNAUTHORIZED);
+        };
+
+        RateLimiter::clear('api-authentication-bearer:2001:db8:1:2::/64');
+        RateLimiter::clear('api-authentication-bearer:2001:db8:1:3::/64');
+
+        try {
+            for ($attempt = 0; $attempt < $maxAttempts; ++$attempt) {
+                $middleware->handle($this->bearerRequest(sprintf('2001:db8:1:2::%x', $attempt + 1)), $rejectingKernel);
+            }
+
+            // Act
+            $sameNetworkStatus  = $middleware->handle($this->bearerRequest('2001:db8:1:2:ffff::1'), $rejectingKernel)->getStatusCode();
+            $timesReachedBefore = $timesReached;
+            $otherNetworkStatus = $middleware->handle($this->bearerRequest('2001:db8:1:3::1'), $rejectingKernel)->getStatusCode();
+
+            // Assert - the network that used up its attempts is stopped, a neighbouring network is not
+            $this->assertSame(StatusCode::UNAUTHORIZED, $sameNetworkStatus);
+            $this->assertSame($maxAttempts, $timesReachedBefore);
+            $this->assertSame(StatusCode::UNAUTHORIZED, $otherNetworkStatus);
+            $this->assertSame($maxAttempts + 1, $timesReached);
+        } finally {
+            RateLimiter::clear('api-authentication-bearer:2001:db8:1:2::/64');
+            RateLimiter::clear('api-authentication-bearer:2001:db8:1:3::/64');
+        }
+    }
+
     private function middleware(): ApiAuthenticationThrottle
     {
         $userService = $this->createMockPublic(UserServiceInterface::class);
@@ -510,10 +547,10 @@ final class ApiAuthenticationThrottleTest extends PublicTestCase
         return sprintf('api-authentication-ip:%s', self::IP);
     }
 
-    private function bearerRequest(): Request
+    private function bearerRequest(string $ipAddress = self::IP): Request
     {
         return Request::create('/api/v1/dungeon', 'GET', server: [
-            'REMOTE_ADDR'        => self::IP,
+            'REMOTE_ADDR'        => $ipAddress,
             'HTTP_AUTHORIZATION' => 'Bearer not-a-real-token',
         ]);
     }

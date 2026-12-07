@@ -85,7 +85,7 @@ class ApiAuthenticationThrottle
 
     private function handleBearer(Request $request, Closure $next): Response
     {
-        $throttleKey = sprintf('api-authentication-bearer:%s', $request->ip());
+        $throttleKey = sprintf('api-authentication-bearer:%s', IpAddress::rateLimitKey($request->ip()));
 
         if (RateLimiter::tooManyAttempts($throttleKey, self::MAX_FAILED_BEARER_ATTEMPTS_PER_IP)) {
             return response()->json(['error' => __('exceptions.handler.unauthenticated')], StatusCode::UNAUTHORIZED);
