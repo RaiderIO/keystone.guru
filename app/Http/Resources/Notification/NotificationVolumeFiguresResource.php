@@ -14,6 +14,11 @@ use Illuminate\Http\Resources\Json\JsonResource;
  * read markers of site-wide messages; a user who cleared a site-wide message with "mark all as read" writes no
  * marker and is not counted.
  *
+ * Every figure counts the rows that still exist: the notification prune deletes read deliveries after
+ * `notifications.read_retention_days`, unread ones after `notifications.unread_retention_days`, and expired
+ * messages with all their rows, so a day older than the read retention undercounts deliveries, reads and the
+ * email upper bound.
+ *
  * @property NotificationVolumeFigures $resource
  */
 class NotificationVolumeFiguresResource extends JsonResource

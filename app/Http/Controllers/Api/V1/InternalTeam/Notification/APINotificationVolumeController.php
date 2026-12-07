@@ -17,6 +17,7 @@ class APINotificationVolumeController extends Controller
      *     operationId="getNotificationVolume",
      *     path="/api/v1/notifications/volume",
      *     summary="Notifications sent per day and type, with the email volume they would have caused",
+     *     description="Counts the rows that still exist: read deliveries are pruned after notifications.read_retention_days (90), so older days undercount.",
      *     tags={"Notification"},
      *
      *     @OA\Parameter(name="from", in="query", required=false, description="First day, Y-m-d (default: 29 days before `to`)", @OA\Schema(type="string", format="date")),
