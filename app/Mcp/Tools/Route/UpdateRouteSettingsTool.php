@@ -12,10 +12,6 @@ use App\Models\Faction;
 use App\Models\User;
 use App\Repositories\Interfaces\CharacterClassSpecializationRepositoryInterface;
 use App\Repositories\Interfaces\DungeonRepositoryInterface;
-use App\Repositories\Interfaces\DungeonRoute\DungeonRouteAttributeRepositoryInterface;
-use App\Repositories\Interfaces\DungeonRoute\DungeonRoutePlayerClassRepositoryInterface;
-use App\Repositories\Interfaces\DungeonRoute\DungeonRoutePlayerRaceRepositoryInterface;
-use App\Repositories\Interfaces\DungeonRoute\DungeonRoutePlayerSpecializationRepositoryInterface;
 use App\Repositories\Interfaces\DungeonRoute\DungeonRouteRepositoryInterface;
 use App\Service\DungeonRoute\DungeonRouteSaveServiceInterface;
 use App\Service\User\ApiTokenScope;
@@ -43,15 +39,11 @@ class UpdateRouteSettingsTool extends McpTool
     protected string $name = 'update_route_settings';
 
     public function __construct(
-        private readonly DungeonRouteSaveServiceInterface                    $dungeonRouteSaveService,
-        private readonly DungeonRouteFormatter                               $dungeonRouteFormatter,
-        private readonly DungeonRouteAttributeRepositoryInterface            $dungeonRouteAttributeRepository,
-        private readonly DungeonRoutePlayerClassRepositoryInterface          $dungeonRoutePlayerClassRepository,
-        private readonly DungeonRoutePlayerSpecializationRepositoryInterface $dungeonRoutePlayerSpecializationRepository,
-        private readonly DungeonRoutePlayerRaceRepositoryInterface           $dungeonRoutePlayerRaceRepository,
-        private readonly CharacterClassSpecializationRepositoryInterface     $characterClassSpecializationRepository,
-        DungeonRouteRepositoryInterface                                      $dungeonRouteRepository,
-        DungeonRepositoryInterface                                           $dungeonRepository,
+        private readonly DungeonRouteSaveServiceInterface                $dungeonRouteSaveService,
+        private readonly DungeonRouteFormatter                           $dungeonRouteFormatter,
+        private readonly CharacterClassSpecializationRepositoryInterface $characterClassSpecializationRepository,
+        DungeonRouteRepositoryInterface                                  $dungeonRouteRepository,
+        DungeonRepositoryInterface                                       $dungeonRepository,
     ) {
         parent::__construct($dungeonRouteRepository, $dungeonRepository);
     }
@@ -151,21 +143,20 @@ class UpdateRouteSettingsTool extends McpTool
 
         $beforeDungeonRoute = clone $dungeonRoute;
         DB::transaction(function () use ($dungeonRoute, $validatedFormData, $validated, $party): void {
-            if (!$this->dungeonRouteSaveService->save($dungeonRoute, $validatedFormData)) {
-                throw new McpToolException(__('mcp.error.unable_to_save_route'));
-            }
-
-            // The save service leaves a collection untouched when it is empty, so a call that replaces the party or
-            // the attributes with fewer (or no) entries is written here
-            if (array_key_exists('attribute_ids', $validated) && $validated['attribute_ids'] !== null) {
-                $this->dungeonRouteAttributeRepository->replaceForDungeonRoute($dungeonRoute, $validated['attribute_ids']);
+            // The save service leaves a collection untouched when it is empty, so the ones this call replaces are
+            // cleared first and the save writes whatever entries remain
+            if (isset($validated['attribute_ids'])) {
+                $dungeonRoute->routeattributesraw()->delete();
             }
 
             if ($party !== null) {
-                // Unique like the editor's save stores them; races keep one row per party slot
-                $this->dungeonRoutePlayerClassRepository->replaceForDungeonRoute($dungeonRoute, array_unique($this->partyColumn($party, 'class_id')));
-                $this->dungeonRoutePlayerSpecializationRepository->replaceForDungeonRoute($dungeonRoute, array_unique($this->partyColumn($party, 'specialization_id')));
-                $this->dungeonRoutePlayerRaceRepository->replaceForDungeonRoute($dungeonRoute, $this->partyColumn($party, 'race_id'));
+                $dungeonRoute->playerclasses()->delete();
+                $dungeonRoute->playerspecializations()->delete();
+                $dungeonRoute->playerraces()->delete();
+            }
+
+            if (!$this->dungeonRouteSaveService->save($dungeonRoute, $validatedFormData)) {
+                throw new McpToolException(__('mcp.error.unable_to_save_route'));
             }
         });
 
