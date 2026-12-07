@@ -658,7 +658,6 @@ Route::middleware(['viewcachebuster', 'language', 'debugbarmessagelogger', 'read
                 Route::post('features/forget', [AdminToolsFeaturesController::class, 'forgetFeature'])->name('admin.tools.features.forget');
 
                 // Artisan commands
-                Route::get('artisan-commands/backfill-kill-zone-enemy-id', [AdminToolsArtisanCommandsController::class, 'backfillKillZoneEnemyId'])->name('admin.tools.artisancommands.backfillkillzoneenemyid.view');
                 Route::post('artisan-commands/run', [AdminToolsArtisanCommandsController::class, 'run'])->name('admin.tools.artisancommands.run');
 
                 // Exception thrower

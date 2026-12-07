@@ -5,7 +5,7 @@ namespace Tests\Unit\App\Providers;
 use App\Exceptions\Logging\HandlerLoggingInterface;
 use App\Providers\LoggingServiceProvider;
 use App\Service\CombatLog\Filters\Logging\BaseCombatFilterLoggingInterface;
-use App\Service\WowTools\Logging\WowToolsServiceLoggingInterface;
+use App\Service\Patreon\Logging\PatreonServiceLoggingInterface;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
@@ -23,7 +23,7 @@ class LoggingServiceProviderTest extends PublicTestCase
         // Assert
         // One interface per directory depth that occurs in the codebase - a glob pattern regression would drop one of these
         self::assertContains(HandlerLoggingInterface::class, $loggingInterfaces);
-        self::assertContains(WowToolsServiceLoggingInterface::class, $loggingInterfaces);
+        self::assertContains(PatreonServiceLoggingInterface::class, $loggingInterfaces);
         self::assertContains(BaseCombatFilterLoggingInterface::class, $loggingInterfaces);
     }
 

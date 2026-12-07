@@ -272,8 +272,6 @@ use App\Service\Wowhead\WowheadService;
 use App\Service\Wowhead\WowheadServiceInterface;
 use App\Service\Wowhead\WowheadTranslationService;
 use App\Service\Wowhead\WowheadTranslationServiceInterface;
-use App\Service\WowTools\WowToolsService;
-use App\Service\WowTools\WowToolsServiceInterface;
 use Illuminate\Foundation\Application;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Blade;
@@ -292,7 +290,6 @@ class KeystoneGuruServiceProvider extends ServiceProvider
         $this->app->bind(DiscordApiServiceInterface::class, DiscordApiService::class);
         $this->app->bind(ArchonApiServiceInterface::class, ArchonApiService::class);
         $this->app->bind(PatreonApiServiceInterface::class, PatreonApiService::class);
-        $this->app->bind(WowToolsServiceInterface::class, WowToolsService::class);
         $this->app->bind(WagoToolsServiceInterface::class, WagoToolsService::class);
         $this->app->bind(AdProviderServiceInterface::class, AdProviderService::class);
         $this->app->bind(UrlThreatServiceInterface::class, UrlThreatService::class);

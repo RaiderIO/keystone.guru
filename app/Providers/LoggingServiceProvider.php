@@ -8,7 +8,7 @@ use Override;
 class LoggingServiceProvider extends ServiceProvider
 {
     /**
-     * Logging directories occur at varying depths below app/, e.g. app/Jobs/Logging, app/Service/WowTools/Logging
+     * Logging directories occur at varying depths below app/, e.g. app/Jobs/Logging, app/Service/Patreon/Logging
      * and app/Service/CombatLog/Builders/Logging.
      */
     private const array LOGGING_DIRECTORY_DEPTHS = ['*', '*/*', '*/*/*', '*/*/*/*'];

@@ -2,7 +2,7 @@
 
 namespace Tests\Feature\Controller\AdminTools;
 
-use App\Models\KillZone\KillZoneEnemy;
+use App\Http\Controllers\AdminTools\AdminToolsArtisanCommandsController;
 use App\Models\Laratrust\Role;
 use App\Models\User;
 use Illuminate\Support\Facades\Artisan;
@@ -14,6 +14,8 @@ use Tests\TestCases\PublicTestCase;
 #[Group('AdminTools')]
 final class AdminToolsArtisanCommandsControllerTest extends PublicTestCase
 {
+    public const string WHITELISTED_COMMAND = 'ksg:whitelisted-test-command';
+
     #[\Override]
     protected function setUp(): void
     {
@@ -23,49 +25,16 @@ final class AdminToolsArtisanCommandsControllerTest extends PublicTestCase
     }
 
     #[Test]
-    public function backfillKillZoneEnemyId_givenAuthenticatedAdmin_returnsOk(): void
-    {
-        // Arrange
-
-        // Act
-        $response = $this->get(route('admin.tools.artisancommands.backfillkillzoneenemyid.view'));
-
-        // Assert
-        $response->assertOk();
-    }
-
-    #[Test]
-    public function backfillKillZoneEnemyId_givenKillZoneEnemyWithoutEnemyId_countsItAndEndsTheRangeAtIt(): void
-    {
-        // Arrange
-        $killZoneEnemy = null;
-
-        try {
-            $killZoneEnemy = KillZoneEnemy::factory()->create(['enemy_id' => null]);
-
-            // Act
-            $response = $this->get(route('admin.tools.artisancommands.backfillkillzoneenemyid.view'));
-
-            // Assert
-            $response->assertOk();
-            $response->assertViewHas('count', KillZoneEnemy::query()->whereNull('enemy_id')->count());
-            $response->assertViewHas('minId', (int)KillZoneEnemy::query()->whereNull('enemy_id')->min('id'));
-            $response->assertViewHas('maxId', $killZoneEnemy->id);
-        } finally {
-            $killZoneEnemy?->delete();
-        }
-    }
-
-    #[Test]
     public function run_givenWhitelistedCommand_returnsJsonWithOutput(): void
     {
         // Arrange
-        Artisan::shouldReceive('call')->once()->with('ksg:backfill-kill-zone-enemy-id', ['--min' => '1', '--max' => '100'])->andReturn(0);
+        $this->whitelistTestCommand();
+        Artisan::shouldReceive('call')->once()->with(self::WHITELISTED_COMMAND, ['--min' => '1', '--max' => '100'])->andReturn(0);
         Artisan::shouldReceive('output')->once()->andReturn('Updated: 100 rows');
 
         // Act
         $response = $this->post(route('admin.tools.artisancommands.run'), [
-            'command' => 'ksg:backfill-kill-zone-enemy-id',
+            'command' => self::WHITELISTED_COMMAND,
             'options' => ['--min' => '1', '--max' => '100'],
         ]);
 
@@ -96,6 +65,7 @@ final class AdminToolsArtisanCommandsControllerTest extends PublicTestCase
     {
         // Arrange
         $user = null;
+        $this->whitelistTestCommand();
         Artisan::shouldReceive('call')->never();
 
         try {
@@ -105,7 +75,7 @@ final class AdminToolsArtisanCommandsControllerTest extends PublicTestCase
 
             // Act
             $response = $this->post(route('admin.tools.artisancommands.run'), [
-                'command' => 'ksg:backfill-kill-zone-enemy-id',
+                'command' => self::WHITELISTED_COMMAND,
                 'options' => [],
             ]);
 
@@ -114,5 +84,12 @@ final class AdminToolsArtisanCommandsControllerTest extends PublicTestCase
         } finally {
             $user?->delete();
         }
+    }
+
+    private function whitelistTestCommand(): void
+    {
+        $this->app->instance(AdminToolsArtisanCommandsController::class, new class() extends AdminToolsArtisanCommandsController {
+            protected const array ALLOWED_COMMANDS = [AdminToolsArtisanCommandsControllerTest::WHITELISTED_COMMAND];
+        });
     }
 }
