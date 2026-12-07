@@ -366,7 +366,7 @@ return [
     ],
     'layout' => [
         'breadcrumbs' => [
-            'aria_label' => 'briciole di pane',
+            'aria_label' => 'percorso di navigazione',
         ],
         'footer' => [
             'developer'                       => 'Sviluppatore',
