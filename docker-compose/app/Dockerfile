@@ -11,7 +11,7 @@ RUN cargo --version && rustc --version
 RUN cargo install --git https://codeberg.org/Velithris/cli-weakauras-parser.git --rev febb57faeaa805a79c9c2e0425c804e441a0e969 --locked
 
 # Its own stage so Dependabot, which only reads FROM lines, keeps the version current.
-FROM composer:2.11.2 AS composer-bin
+FROM composer:2.11.3 AS composer-bin
 
 ### ---- PHP extension builder ----
 # Compiles every PHP extension (and the Lua modules) with the full toolchain and
