@@ -8,6 +8,7 @@ class FakeRouteOverlay {
         this.style = style;
         this._visible = true;
         this._active = active;
+        this._emphasis = null;
         this.cleanedUp = false;
     }
 
@@ -29,6 +30,10 @@ class FakeRouteOverlay {
 
     getAuthorName() {
         return this.dungeonRoute.authorName;
+    }
+
+    getUrl() {
+        return this.dungeonRoute.url;
     }
 
     getPullCount() {
@@ -59,6 +64,14 @@ class FakeRouteOverlay {
         this._active = active;
     }
 
+    getEmphasis() {
+        return this._emphasis;
+    }
+
+    setEmphasis(emphasis) {
+        this._emphasis = emphasis;
+    }
+
     cleanup() {
         this.cleanedUp = true;
         this._active = false;
@@ -76,6 +89,8 @@ global.c = {
                 {color: '#333333', dashArray: '3 3', chipAngle: 30},
                 {color: '#444444', dashArray: '4 4', chipAngle: 40},
             ],
+            dimmedRingOpacity: 0.25,
+            neutralRingColor: '#888888',
         },
     },
 };
@@ -114,10 +129,27 @@ function makeRoute(publicKey, enemyIds = []) {
         publicKey: publicKey,
         title: `Route ${publicKey}`,
         authorName: 'Author',
+        url: `https://keystone.guru/route/${publicKey}`,
         enemyForces: 100,
         killZones: [{}, {}],
         enemyIds: enemyIds,
     };
+}
+
+/**
+ * @param color {String}
+ * @returns {RouteOverlayRingArc}
+ */
+function full(color) {
+    return {color: color, opacity: 1};
+}
+
+/**
+ * @param color {String}
+ * @returns {RouteOverlayRingArc}
+ */
+function dimmed(color) {
+    return {color: color, opacity: 0.25};
 }
 
 /**
@@ -287,11 +319,13 @@ describe('RouteOverlayManager visibility', () => {
         expect(entries).toEqual([
             {
                 slot: 0, publicKey: 'a', color: '#000000', dashArray: null, title: 'Route a',
-                authorName: 'Author', pullCount: 2, enemyForces: 100, visible: true,
+                authorName: 'Author', url: 'https://keystone.guru/route/a', pullCount: 2, enemyForces: 100, visible: true, emphasised: false,
+                onlyHereCount: null,
             },
             {
                 slot: 1, publicKey: 'b', color: '#111111', dashArray: '1 1', title: 'Route b',
-                authorName: 'Author', pullCount: 2, enemyForces: 100, visible: false,
+                authorName: 'Author', url: 'https://keystone.guru/route/b', pullCount: 2, enemyForces: 100, visible: false, emphasised: false,
+                onlyHereCount: null,
             },
         ]);
     });
@@ -316,7 +350,7 @@ describe('RouteOverlayManager visibility', () => {
 });
 
 describe('RouteOverlayManager enemy index', () => {
-    it('getEnemyRingColors_givenRoutesSharingAnEnemy_returnsTheirColoursInSlotOrder', () => {
+    it('getEnemyRingArcs_givenRoutesSharingAnEnemy_returnsTheirColoursInSlotOrderAtFullStrength', () => {
         // Arrange
         const manager = new RouteOverlayManager(makeFakeMap().map, 5);
         manager.add(makeRoute('a', [1, 2]));
@@ -324,10 +358,15 @@ describe('RouteOverlayManager enemy index', () => {
         manager.add(makeRoute('c', [2]));
 
         // Act
-        const colors = [1, 2, 3, 4].map(enemyId => manager.getEnemyRingColors(enemyId));
+        const arcs = [1, 2, 3, 4].map(enemyId => manager.getEnemyRingArcs(enemyId));
 
         // Assert
-        expect(colors).toEqual([['#000000'], ['#000000', '#111111', '#222222'], ['#111111'], []]);
+        expect(arcs).toEqual([
+            [full('#000000')],
+            [full('#000000'), full('#111111'), full('#222222')],
+            [full('#111111')],
+            [],
+        ]);
     });
 
     it('getEnemySlots_givenAHiddenRoute_leavesItOut', () => {
@@ -420,6 +459,202 @@ describe('RouteOverlayManager enemy index', () => {
     });
 });
 
+describe('RouteOverlayManager emphasis', () => {
+    /**
+     * @param manager {RouteOverlayManager}
+     * @returns {(String|null)[]} The emphasis of every route, in slot order
+     */
+    function emphases(manager) {
+        return manager.getOverlays().map(overlay => overlay.getEmphasis());
+    }
+
+    it('setEmphasis_givenARoute_emphasisesItAndDimsTheOthersUntilCleared', () => {
+        // Arrange
+        const manager = new RouteOverlayManager(makeFakeMap().map, 5);
+        manager.add(makeRoute('a'));
+        manager.add(makeRoute('b'));
+        manager.add(makeRoute('c'));
+
+        // Act
+        manager.setEmphasis('b');
+        const whileEmphasised = emphases(manager);
+        manager.setEmphasis(null);
+
+        // Assert
+        expect(whileEmphasised).toEqual(['dimmed', 'emphasised', 'dimmed']);
+        expect(emphases(manager)).toEqual([null, null, null]);
+    });
+
+    it('getEnemyRingArcs_givenAnEmphasisedRoute_dimsTheArcsOfTheOthers', () => {
+        // Arrange
+        const manager = new RouteOverlayManager(makeFakeMap().map, 5);
+        manager.add(makeRoute('a', [1, 2]));
+        manager.add(makeRoute('b', [2]));
+
+        // Act
+        manager.setEmphasis('b');
+
+        // Assert
+        expect(manager.getEnemyRingArcs(1)).toEqual([dimmed('#000000')]);
+        expect(manager.getEnemyRingArcs(2)).toEqual([dimmed('#000000'), full('#111111')]);
+    });
+
+    it('setEmphasis_givenAHiddenRoute_dimsNothingUntilItIsShown', () => {
+        // Arrange
+        const manager = new RouteOverlayManager(makeFakeMap().map, 5);
+        manager.add(makeRoute('a', [1]));
+        manager.add(makeRoute('b', [1]));
+        manager.setVisible('b', false);
+
+        // Act
+        manager.setEmphasis('b');
+        const whileHidden = {emphases: emphases(manager), arcs: manager.getEnemyRingArcs(1)};
+        manager.setVisible('b', true);
+
+        // Assert
+        expect(whileHidden).toEqual({emphases: [null, null], arcs: [full('#000000')]});
+        expect(emphases(manager)).toEqual(['dimmed', 'emphasised']);
+    });
+
+    it('remove_givenTheEmphasisedRoute_restoresTheOthers', () => {
+        // Arrange
+        const manager = new RouteOverlayManager(makeFakeMap().map, 5);
+        manager.add(makeRoute('a', [1]));
+        manager.add(makeRoute('b', [1]));
+        manager.setEmphasis('b');
+
+        // Act
+        manager.remove('b');
+
+        // Assert
+        expect(emphases(manager)).toEqual([null]);
+        expect(manager.getEmphasis()).toBeNull();
+        expect(manager.getEnemyRingArcs(1)).toEqual([full('#000000')]);
+    });
+
+    it('setEmphasis_givenARoute_refreshesOnlyTheEnemiesWhoseRingChanged', () => {
+        // Arrange
+        const {map, refreshed} = makeFakeMap();
+        const manager = new RouteOverlayManager(map, 5);
+        manager.add(makeRoute('a', [1, 2]));
+        manager.add(makeRoute('b', [2, 3]));
+        refreshed.length = 0;
+        const signals = recordSignals(manager, 'routeoverlaymanager:enemyindexchanged');
+
+        // Act
+        manager.setEmphasis('a');
+
+        // Assert: enemy 1 only had a's arc, which stays at full strength
+        expect(refreshed.sort()).toEqual([2, 3]);
+        expect(signals.map(data => data.enemyIds.sort())).toEqual([[2, 3]]);
+    });
+
+    it('getLegendEntries_givenAnEmphasisedRoute_marksItsEntry', () => {
+        // Arrange
+        const manager = new RouteOverlayManager(makeFakeMap().map, 5);
+        manager.add(makeRoute('a'));
+        manager.add(makeRoute('b'));
+
+        // Act
+        manager.setEmphasis('b');
+
+        // Assert
+        expect(manager.getLegendEntries().map(entry => entry.emphasised)).toEqual([false, true]);
+    });
+});
+
+describe('RouteOverlayManager differences', () => {
+    it('getEnemyRingArcs_givenTheDifferencesShown_ringsTheEnemiesEveryShownRoutePullsNeutral', () => {
+        // Arrange
+        const manager = new RouteOverlayManager(makeFakeMap().map, 5);
+        manager.add(makeRoute('a', [1, 2, 4]));
+        manager.add(makeRoute('b', [2, 3, 4]));
+        manager.add(makeRoute('c', [4]));
+        manager.setVisible('c', false);
+
+        // Act
+        manager.setDifferences(true);
+
+        // Assert: the hidden route does not count
+        expect([1, 2, 3, 4].map(enemyId => manager.getEnemyRingArcs(enemyId))).toEqual([
+            [full('#000000')],
+            [full('#888888')],
+            [full('#111111')],
+            [full('#888888')],
+        ]);
+        expect(manager.isShowingDifferences()).toBe(true);
+    });
+
+    it('getEnemyRingArcs_givenTheDifferencesAndAnEmphasis_keepsTheNeutralRingAndDimsTheRest', () => {
+        // Arrange
+        const manager = new RouteOverlayManager(makeFakeMap().map, 5);
+        manager.add(makeRoute('a', [1, 2]));
+        manager.add(makeRoute('b', [2, 3]));
+        manager.setDifferences(true);
+
+        // Act
+        manager.setEmphasis('a');
+
+        // Assert
+        expect([1, 2, 3].map(enemyId => manager.getEnemyRingArcs(enemyId))).toEqual([
+            [full('#000000')],
+            [full('#888888')],
+            [dimmed('#111111')],
+        ]);
+    });
+
+    it('setDifferences_givenOneRouteShown_cannotShowThemAndRingsInColour', () => {
+        // Arrange
+        const manager = new RouteOverlayManager(makeFakeMap().map, 5);
+        manager.add(makeRoute('a', [1]));
+        manager.add(makeRoute('b', [1]));
+        manager.setVisible('b', false);
+
+        // Act
+        manager.setDifferences(true);
+
+        // Assert
+        expect(manager.isDifferences()).toBe(true);
+        expect(manager.canShowDifferences()).toBe(false);
+        expect(manager.isShowingDifferences()).toBe(false);
+        expect(manager.getEnemyRingArcs(1)).toEqual([full('#000000')]);
+    });
+
+    it('getLegendEntries_givenTheDifferencesShown_countsTheEnemiesOnlyEachShownRoutePulls', () => {
+        // Arrange
+        const manager = new RouteOverlayManager(makeFakeMap().map, 5);
+        manager.add(makeRoute('a', [1, 2, 3]));
+        manager.add(makeRoute('b', [3, 4]));
+        manager.add(makeRoute('c', [5, 6]));
+        manager.add(makeRoute('d', [7]));
+        manager.setVisible('d', false);
+
+        // Act
+        manager.setDifferences(true);
+
+        // Assert
+        expect(manager.getLegendEntries().map(entry => entry.onlyHereCount)).toEqual([2, 1, 2, null]);
+    });
+
+    it('setVisible_givenTheDifferencesShown_refreshesTheEnemiesThatBecomeShared', () => {
+        // Arrange
+        const {map, refreshed} = makeFakeMap();
+        const manager = new RouteOverlayManager(map, 5);
+        manager.add(makeRoute('a', [1]));
+        manager.add(makeRoute('b', [1]));
+        manager.add(makeRoute('c', [2]));
+        manager.setDifferences(true);
+        refreshed.length = 0;
+
+        // Act
+        manager.setVisible('c', false);
+
+        // Assert: enemy 1 is pulled by the same routes as before, but now by every one shown
+        expect(refreshed.sort()).toEqual([1, 2]);
+        expect(manager.getEnemyRingArcs(1)).toEqual([full('#888888')]);
+    });
+});
+
 describe('RouteOverlayManager change signals', () => {
     it('changes_givenEveryKindOfChange_signalEachOnce', () => {
         // Arrange
@@ -432,6 +667,10 @@ describe('RouteOverlayManager change signals', () => {
         manager.setVisible('a', false);
         manager.setEnabled(false);
         manager.setEnabled(false);
+        manager.setEmphasis('a');
+        manager.setEmphasis('a');
+        manager.setDifferences(true);
+        manager.setDifferences(true);
         manager.remove('a');
 
         // Assert
@@ -439,6 +678,8 @@ describe('RouteOverlayManager change signals', () => {
             {change: 'added', overlay: a},
             {change: 'visibility', overlay: a},
             {change: 'enabled', overlay: null},
+            {change: 'emphasis', overlay: a},
+            {change: 'differences', overlay: null},
             {change: 'removed', overlay: a},
         ]);
     });

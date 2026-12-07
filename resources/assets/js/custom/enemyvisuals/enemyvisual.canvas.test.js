@@ -98,7 +98,7 @@ function makeFakeThis({
             },
         },
         _getSelectionState: EnemyVisual.prototype._getSelectionState,
-        _getRouteOverlayRingColors: EnemyVisual.prototype._getRouteOverlayRingColors,
+        _getRouteOverlayRingArcs: EnemyVisual.prototype._getRouteOverlayRingArcs,
     };
 
     return fakeThis;
@@ -234,20 +234,34 @@ test('_refreshCanvasPath_givenKillZone_drawsBorderInItsColourAtZoomWidth', () =>
 
 test('_refreshCanvasPath_givenRoutesPullingTheEnemy_ringsItInTheirColours', () => {
     // Arrange
-    const routeOverlayManager = {getEnemyRingColors: (enemyId) => enemyId === 42 ? ['#56B4E9', '#F0E442'] : []};
+    const arcs = [{color: '#56B4E9', opacity: 1}, {color: '#F0E442', opacity: 0.25}];
+    const routeOverlayManager = {getEnemyRingArcs: (enemyId) => enemyId === 42 ? arcs : []};
     const fakeThis = makeFakeThis({killZone: new KillZone('#ff0000'), enemyOverrides: {id: 42}, routeOverlayManager});
 
     // Act
     const appearance = refresh(fakeThis);
 
-    // Assert: next to, not instead of, the border of the enemy's own pull
-    expect(appearance.ring).toEqual({width: 3, colors: ['#56B4E9', '#F0E442']});
+    // Assert: next to, not instead of, the border of the enemy's own pull, the dimmed arc still dimmed
+    expect(appearance.ring).toEqual({width: 3, arcs: arcs});
     expect(appearance.borderColor).toBe('#ff0000');
+});
+
+test('_refreshCanvasPath_givenAnEnemyEveryRoutePullsWhileShowingDifferences_ringsItNeutralWithoutFading', () => {
+    // Arrange
+    const arcs = [{color: '#A0A5AD', opacity: 1}];
+    const routeOverlayManager = {getEnemyRingArcs: (enemyId) => enemyId === 42 ? arcs : []};
+    const fakeThis = makeFakeThis({enemyOverrides: {id: 42}, routeOverlayManager});
+
+    // Act
+    const appearance = refresh(fakeThis);
+
+    // Assert
+    expect(appearance.ring).toEqual({width: 3, arcs: arcs});
 });
 
 test('_refreshCanvasPath_givenNoRoutePullingTheEnemy_drawsNoRing', () => {
     // Arrange
-    const routeOverlayManager = {getEnemyRingColors: () => []};
+    const routeOverlayManager = {getEnemyRingArcs: () => []};
     const fakeThis = makeFakeThis({enemyOverrides: {id: 42}, routeOverlayManager});
 
     // Act

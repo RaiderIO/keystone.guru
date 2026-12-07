@@ -57,7 +57,7 @@ class RouteOverlayPull {
             fill: false,
             dashArray: style.dashArray,
             interactive: false,
-            pane: c.map.routeOverlay.pane,
+            pane: this.overlay.getPane(),
         };
     }
 
@@ -79,6 +79,7 @@ class RouteOverlayPull {
             direction: 'center',
             offset: [Math.round(Math.cos(angle) * distance), Math.round(Math.sin(angle) * distance)],
             className: 'leaflet-tooltip-route-overlay-chip',
+            pane: this.overlay.getLabelPane(),
         };
     }
 

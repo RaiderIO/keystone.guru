@@ -615,6 +615,14 @@ return [
     'dungeonroute_search_compare_max_routes'            => 'At most :max routes can be shown together. Untick one to show another.',
     'dungeonroute_search_compare_other_mapping_version' => 'This route was made on another version of the map, so it cannot be shown together with these routes.',
 
+    // The legend of the routes shown together on one map
+    'route_legend_hide_route'      => 'Hide route :title',
+    'route_legend_show_route'      => 'Show route :title',
+    'route_legend_open_route'      => 'Open route :title in a new tab',
+    'route_legend_author'          => 'by :name',
+    'route_legend_only_here'       => ':count only here',
+    'route_legend_only_here_title' => 'Enemies that none of the other shown routes pull',
+
     // MDT import
     'import_notes_label'              => 'Import notes',
     'import_errors_label'             => 'Import errors',

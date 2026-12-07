@@ -35,6 +35,8 @@ function makeFakeOverlay(slot = 2, chipAngle = 0) {
         layerGroup: {id: 'layerGroup'},
         getSlot: () => slot,
         getStyle: () => style,
+        getPane: () => `routeoverlay${slot}`,
+        getLabelPane: () => `routeoverlaylabel${slot}`,
     };
 }
 
@@ -132,7 +134,7 @@ describe('RouteOverlayPull', () => {
             fill: false,
             dashArray: '1 6',
             interactive: false,
-            pane: 'routeoverlay',
+            pane: 'routeoverlay2',
         });
     });
 
@@ -159,6 +161,7 @@ describe('RouteOverlayPull', () => {
             direction: 'center',
             offset: [0, -16],
             className: 'leaflet-tooltip-route-overlay-chip',
+            pane: 'routeoverlaylabel0',
         });
     });
 });

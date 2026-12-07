@@ -684,8 +684,15 @@ let c = {
                 {color: '#F5F5F5', dashArray: '12 5 2 5', chipAngle: 126},
                 {color: '#A05CFF', dashArray: '18 6', chipAngle: 198},
             ],
-            // The Leaflet pane every overlay line and outline is drawn in, above the map's own pulls and paths
+            // Each slot draws its lines and outlines in the Leaflet pane `${pane}${slot}`, above the map's own pulls
+            // and paths, and its pull chips and map icons in `${labelPane}${slot}`, above the enemies
             pane: 'routeoverlay',
+            labelPane: 'routeoverlaylabel',
+            // The arcs of the routes that are not emphasised, while one is
+            dimmedRingOpacity: 0.25,
+            // The ring of an enemy every visible route pulls, while the differences are shown. Apart from every slot
+            // colour, the white of slot 3 included.
+            neutralRingColor: '#A0A5AD',
             outlineWeight: 3,
             // In map units, like c.map.killzone.margin: the outline of slot n lies margin + n * marginStep out, all
             // of them outside the outline of the enemy pack (c.map.enemypack.margin)

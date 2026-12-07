@@ -184,6 +184,11 @@ final class AjaxDungeonRouteSearchControllerTest extends AjaxPublicTestCase
             $response->assertJsonPath('publicKey', $route->public_key);
             $response->assertJsonPath('title', $route->title);
             $response->assertJsonPath('authorName', $user->name);
+            $response->assertJsonPath('url', route('dungeonroute.view', [
+                'dungeon'      => $route->dungeon,
+                'dungeonroute' => $route,
+                'title'        => $route->getTitleSlug(),
+            ]));
         } finally {
             $route?->delete();
             $user?->delete();
