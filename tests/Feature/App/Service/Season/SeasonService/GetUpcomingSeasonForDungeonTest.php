@@ -3,6 +3,7 @@
 namespace Tests\Feature\App\Service\Season\SeasonService;
 use App\Models\Dungeon;
 use App\Models\Season;
+use App\Repositories\Interfaces\SeasonRepositoryInterface;
 use App\Service\Expansion\ExpansionService;
 use App\Service\Season\SeasonService;
 use App\Service\Season\SeasonServiceInterface;
@@ -86,7 +87,7 @@ final class GetUpcomingSeasonForDungeonTest extends PublicTestCase
         $dungeon = $this->createPartialStubPublic(Dungeon::class, ['hasMappingVersionWithSeasons']);
         $dungeon->method('hasMappingVersionWithSeasons')->willReturn(true);
 
-        $seasonRepository = RepositoryFixtures::getSeasonRepositoryMock($this);
+        $seasonRepository = $this->createStubPublic(SeasonRepositoryInterface::class);
         $seasonRepository->method('getUpcomingSeasonForDungeon')->willReturn(null);
 
         /** @var MockObject&SeasonService $service */

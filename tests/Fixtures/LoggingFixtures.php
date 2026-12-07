@@ -33,6 +33,18 @@ class LoggingFixtures
     }
 
     /**
+     * @throws Exception
+     */
+    public static function createLogManagerStub(
+        PublicTestCase $testCase,
+    ): Stub&LogManager {
+        $logManager = $testCase->createStubPublic(LogManager::class);
+        $logManager->method('channel')->willReturnSelf();
+
+        return $logManager;
+    }
+
+    /**
      * Records the events logged on a mocked EventStructuredLogging interface; assert on the result after acting.
      */
     public static function recordEvents(Stub&EventStructuredLoggingInterface $log): LoggedEvents

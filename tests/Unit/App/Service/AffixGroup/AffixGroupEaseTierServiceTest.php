@@ -15,7 +15,7 @@ final class AffixGroupEaseTierServiceTest extends PublicTestCase
     {
         // Arrange
         $response                  = $this->getResponse();
-        $affixGroupEaseTierService = ServiceFixtures::getAffixGroupEaseTierServiceMock($this);
+        $affixGroupEaseTierService = ServiceFixtures::getAffixGroupEaseTierServiceStub($this);
 
         // Act
         $hash = $affixGroupEaseTierService->getTiersHash($response, []);
@@ -30,7 +30,7 @@ final class AffixGroupEaseTierServiceTest extends PublicTestCase
     {
         // Arrange
         $response                  = $this->getResponse('response_unsorted_dungeon_names');
-        $affixGroupEaseTierService = ServiceFixtures::getAffixGroupEaseTierServiceMock($this);
+        $affixGroupEaseTierService = ServiceFixtures::getAffixGroupEaseTierServiceStub($this);
 
         // Act
         $hash = $affixGroupEaseTierService->getTiersHash($response, []);
@@ -45,7 +45,7 @@ final class AffixGroupEaseTierServiceTest extends PublicTestCase
     {
         // Arrange
         $response                  = $this->getResponse();
-        $affixGroupEaseTierService = ServiceFixtures::getAffixGroupEaseTierServiceMock($this);
+        $affixGroupEaseTierService = ServiceFixtures::getAffixGroupEaseTierServiceStub($this);
 
         // Act
         $hash = $affixGroupEaseTierService->getTiersHash($response, ['Waycrest Manor' => 'WM']);
@@ -60,7 +60,7 @@ final class AffixGroupEaseTierServiceTest extends PublicTestCase
     {
         // Arrange
         $response                  = $this->getResponse('response_different_tiers');
-        $affixGroupEaseTierService = ServiceFixtures::getAffixGroupEaseTierServiceMock($this);
+        $affixGroupEaseTierService = ServiceFixtures::getAffixGroupEaseTierServiceStub($this);
 
         // Act
         $hash = $affixGroupEaseTierService->getTiersHash($response, []);

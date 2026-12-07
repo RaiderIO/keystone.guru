@@ -11,6 +11,7 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\Exception;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use Psr\Log\LogLevel;
 use Tests\Fixtures\LoggingFixtures;
 use Tests\TestCases\PublicTestCase;
@@ -95,7 +96,7 @@ class EventStructuredLoggingTest extends PublicTestCase
     {
         // Arrange
         config(['app.log_level' => 'debug', 'app.type' => 'production', 'app.debug' => true]);
-        [$logger, $log] = $this->createLog();
+        [$logger, $log] = $this->createStubbedLog();
 
         $alertLevels = [];
         $logger
@@ -123,7 +124,7 @@ class EventStructuredLoggingTest extends PublicTestCase
     {
         // Arrange
         config(['app.log_level' => 'debug', 'app.type' => 'production', 'app.debug' => true]);
-        [$logger, $log] = $this->createLog();
+        [$logger, $log] = $this->createStubbedLog();
 
         $logged = [];
         $logger
@@ -155,7 +156,7 @@ class EventStructuredLoggingTest extends PublicTestCase
     {
         // Arrange
         config(['app.log_level' => 'debug', 'app.type' => 'production', 'app.debug' => true]);
-        [$logger, $log] = $this->createLog();
+        [$logger, $log] = $this->createStubbedLog();
 
         $inBetweenContext = null;
         $logger
@@ -183,7 +184,7 @@ class EventStructuredLoggingTest extends PublicTestCase
     {
         // Arrange
         config(['app.log_level' => 'debug', 'app.type' => 'production', 'app.debug' => true]);
-        [, $log] = $this->createLog();
+        [, $log] = $this->createStubbedLog();
 
         // Assert
         $this->expectException(BadMethodCallException::class);
@@ -200,7 +201,7 @@ class EventStructuredLoggingTest extends PublicTestCase
     {
         // Arrange
         config(['app.log_level' => 'debug', 'app.type' => 'production', 'app.debug' => true]);
-        [, $log] = $this->createLog();
+        [, $log] = $this->createStubbedLog();
 
         // Assert
         $this->expectException(BadMethodCallException::class);
@@ -241,6 +242,18 @@ class EventStructuredLoggingTest extends PublicTestCase
     private function createLog(): array
     {
         $logger = LoggingFixtures::createLogManager($this);
+
+        return [$logger, new TestableEventLogging($logger)];
+    }
+
+    /**
+     * @return array{Stub&LogManager, TestableEventLogging}
+     *
+     * @throws Exception
+     */
+    private function createStubbedLog(): array
+    {
+        $logger = LoggingFixtures::createLogManagerStub($this);
 
         return [$logger, new TestableEventLogging($logger)];
     }

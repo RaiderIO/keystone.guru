@@ -29,7 +29,7 @@ final class GetActiveSeasonForDungeonTest extends PublicTestCase
         $upcomingSeason   = Season::findOrFail(Season::SEASON_SL_S4);
         $mostRecentSeason = Season::findOrFail(Season::SEASON_BFA_S4);
 
-        $seasonRepository = RepositoryFixtures::getSeasonRepositoryMock($this);
+        $seasonRepository = $this->createStubPublic(SeasonRepositoryInterface::class);
         $seasonRepository->method('getUpcomingSeasonForDungeon')->willReturn($upcomingSeason);
         $seasonRepository->method('getMostRecentSeasonForDungeon')->willReturn($mostRecentSeason);
 
@@ -51,7 +51,7 @@ final class GetActiveSeasonForDungeonTest extends PublicTestCase
         // Arrange
         $mostRecentSeason = Season::findOrFail(Season::SEASON_BFA_S4);
 
-        $seasonRepository = RepositoryFixtures::getSeasonRepositoryMock($this);
+        $seasonRepository = $this->createStubPublic(SeasonRepositoryInterface::class);
         $seasonRepository->method('getUpcomingSeasonForDungeon')->willReturn(null);
         $seasonRepository->method('getMostRecentSeasonForDungeon')->willReturn($mostRecentSeason);
 
@@ -74,7 +74,7 @@ final class GetActiveSeasonForDungeonTest extends PublicTestCase
         $expansion     = new Expansion()->forceFill(['id' => 1234]);
         $currentSeason = Season::findOrFail(Season::SEASON_SL_S4);
 
-        $seasonRepository = RepositoryFixtures::getSeasonRepositoryMock($this);
+        $seasonRepository = $this->createStubPublic(SeasonRepositoryInterface::class);
         $seasonRepository->method('getUpcomingSeasonForDungeon')->willReturn(null);
         $seasonRepository->method('getMostRecentSeasonForDungeon')->willReturn(null);
 
