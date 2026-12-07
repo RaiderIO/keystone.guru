@@ -9,8 +9,8 @@ use App\Jobs\LiveSession\ProcessLiveSessionCombatLogBuffer;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\Enemy;
 use App\Models\LiveSession\LiveSession;
-use App\Models\LiveSession\LiveSessionOverpulledEnemy;
 use App\Models\User;
+use App\Repositories\Interfaces\LiveSession\LiveSessionOverpulledEnemyRepositoryInterface;
 use App\Service\LiveSession\Dtos\LiveSessionStateBroadcastResult;
 use App\Service\LiveSession\LiveSessionCombatStateServiceInterface;
 use App\Service\LiveSession\LiveSessionStateServiceInterface;
@@ -38,12 +38,13 @@ class AjaxOverpulledEnemyController extends Controller
      * @deprecated Overpulls are detected from the combat log by {@see \App\Service\LiveSession\LiveSessionOverpullDetectionService}.
      */
     public function store(
-        OverpulledEnemyServiceInterface        $overpulledEnemyService,
-        LiveSessionStateServiceInterface       $liveSessionStateService,
-        LiveSessionCombatStateServiceInterface $combatStateService,
-        OverpulledEnemyFormRequest             $request,
-        DungeonRoute                           $dungeonRoute,
-        LiveSession                            $liveSession,
+        OverpulledEnemyServiceInterface               $overpulledEnemyService,
+        LiveSessionStateServiceInterface              $liveSessionStateService,
+        LiveSessionCombatStateServiceInterface        $combatStateService,
+        LiveSessionOverpulledEnemyRepositoryInterface $liveSessionOverpulledEnemyRepository,
+        OverpulledEnemyFormRequest                    $request,
+        DungeonRoute                                  $dungeonRoute,
+        LiveSession                                   $liveSession,
     ) {
         $this->abortUnlessBelongsToDungeonRoute($dungeonRoute, $liveSession);
 
@@ -57,20 +58,9 @@ class AjaxOverpulledEnemyController extends Controller
         $enemies = Enemy::whereIn('id', $validated['enemy_ids'])->get();
 
         try {
-            $overpulledEnemyService->withOverpullLock($liveSession, static fn() => DB::transaction(static function () use ($enemies, $liveSession, $killZoneId, $combatStateService): void {
+            $overpulledEnemyService->withOverpullLock($liveSession, static fn() => DB::transaction(static function () use ($enemies, $liveSession, $killZoneId, $combatStateService, $liveSessionOverpulledEnemyRepository): void {
                 foreach ($enemies as $enemy) {
-                    /** @var LiveSessionOverpulledEnemy $overpulledEnemy */
-                    $overpulledEnemy = LiveSessionOverpulledEnemy::where('live_session_id', $liveSession->id)
-                        ->where('npc_id', $enemy->npc_id)
-                        ->where('mdt_id', $enemy->mdt_id)
-                        ->firstOrNew([
-                            'live_session_id' => $liveSession->id,
-                            'kill_zone_id'    => $killZoneId,
-                            'npc_id'          => $enemy->npc_id,
-                            'mdt_id'          => $enemy->mdt_id,
-                        ], [
-                            'enemy_id' => $enemy->id,
-                        ]);
+                    $overpulledEnemy = $liveSessionOverpulledEnemyRepository->firstOrNewByEnemy($liveSession, $enemy, $killZoneId);
 
                     if (!$overpulledEnemy->save()) {
                         throw new Exception('Unable to save overpulled enemy!');
@@ -99,12 +89,13 @@ class AjaxOverpulledEnemyController extends Controller
      * @deprecated Overpulls are detected from the combat log by {@see \App\Service\LiveSession\LiveSessionOverpullDetectionService}.
      */
     public function delete(
-        OverpulledEnemyServiceInterface        $overpulledEnemyService,
-        LiveSessionStateServiceInterface       $liveSessionStateService,
-        LiveSessionCombatStateServiceInterface $combatStateService,
-        OverpulledEnemyFormRequest             $request,
-        DungeonRoute                           $dungeonRoute,
-        LiveSession                            $liveSession,
+        OverpulledEnemyServiceInterface               $overpulledEnemyService,
+        LiveSessionStateServiceInterface              $liveSessionStateService,
+        LiveSessionCombatStateServiceInterface        $combatStateService,
+        LiveSessionOverpulledEnemyRepositoryInterface $liveSessionOverpulledEnemyRepository,
+        OverpulledEnemyFormRequest                    $request,
+        DungeonRoute                                  $dungeonRoute,
+        LiveSession                                   $liveSession,
     ) {
         $this->abortUnlessBelongsToDungeonRoute($dungeonRoute, $liveSession);
 
@@ -122,13 +113,9 @@ class AjaxOverpulledEnemyController extends Controller
             // The whole batch is one user action - undoing an overpull. Without a transaction a
             // failure on the third enemy committed the first two, leaving the live session showing
             // half a pull while the client was told the request failed
-            $overpulledEnemyService->withOverpullLock($liveSession, static fn() => DB::transaction(static function () use ($enemies, $liveSession, $combatStateService): void {
+            $overpulledEnemyService->withOverpullLock($liveSession, static fn() => DB::transaction(static function () use ($enemies, $liveSession, $combatStateService, $liveSessionOverpulledEnemyRepository): void {
                 foreach ($enemies as $enemy) {
-                    /** @var LiveSessionOverpulledEnemy|null $overpulledEnemy */
-                    $overpulledEnemy = LiveSessionOverpulledEnemy::where('live_session_id', $liveSession->id)
-                        ->where('npc_id', $enemy->npc_id)
-                        ->where('mdt_id', $enemy->mdt_id)
-                        ->first();
+                    $overpulledEnemy = $liveSessionOverpulledEnemyRepository->findByEnemy($liveSession, $enemy);
 
                     if ($overpulledEnemy === null || $enemy->npc_id === null || $enemy->mdt_id === null) {
                         continue;

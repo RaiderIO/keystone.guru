@@ -207,6 +207,39 @@ describe('EnemyForcesManager.setEnemyForcesOverride', () => {
     });
 });
 
+describe('EnemyForcesManager console output', () => {
+    it('_setEnemyForces_givenNewValue_writesNothingToTheConsole', () => {
+        // Arrange
+        const log = vi.spyOn(console, 'log').mockImplementation(() => {
+        });
+        const manager = createSignallingManager({enemyForces: 10});
+        const overriddenManager = createSignallingManager({enemyForces: 10, enemyForcesOverride: 50});
+
+        // Act
+        manager._setEnemyForces(25);
+        overriddenManager._setEnemyForces(25);
+
+        // Assert
+        expect(manager.signal).toHaveBeenCalledTimes(1);
+        expect(overriddenManager.enemyForces).toBe(25);
+        expect(log).not.toHaveBeenCalled();
+    });
+
+    it('setEnemyForcesOverride_givenValue_writesNothingToTheConsole', () => {
+        // Arrange
+        const log = vi.spyOn(console, 'log').mockImplementation(() => {
+        });
+        const manager = createSignallingManager({enemyForces: 10});
+
+        // Act
+        manager.setEnemyForcesOverride(50);
+
+        // Assert
+        expect(manager.getEnemyForcesOverride()).toBe(50);
+        expect(log).not.toHaveBeenCalled();
+    });
+});
+
 describe('EnemyForcesManager.getEnemyForcesRequired', () => {
     const originalGetState = global.getState;
 

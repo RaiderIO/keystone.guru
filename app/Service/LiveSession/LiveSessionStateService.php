@@ -6,8 +6,8 @@ use App\Events\LiveSession\LiveSessionStateChangedEvent;
 use App\Models\Enemy;
 use App\Models\LiveSession\LiveSession;
 use App\Models\LiveSession\LiveSessionEnemyStateType;
-use App\Models\LiveSession\LiveSessionPlayerPosition;
 use App\Models\User;
+use App\Repositories\Interfaces\LiveSession\LiveSessionPlayerPositionRepositoryInterface;
 use App\Service\Cache\CacheServiceInterface;
 use App\Service\Coordinates\CoordinatesServiceInterface;
 use App\Service\LiveSession\Dtos\LiveSessionStateBroadcastResult;
@@ -34,11 +34,12 @@ class LiveSessionStateService implements LiveSessionStateServiceInterface
     private const int BROADCAST_HASH_TTL_SECONDS = 86400;
 
     public function __construct(
-        private readonly LiveSessionCombatStateServiceInterface  $combatStateService,
-        private readonly OverpulledEnemyServiceInterface         $overpulledEnemyService,
-        private readonly CoordinatesServiceInterface             $coordinatesService,
-        private readonly CacheServiceInterface                   $cacheService,
-        private readonly LiveSessionStateServiceLoggingInterface $log,
+        private readonly LiveSessionCombatStateServiceInterface       $combatStateService,
+        private readonly OverpulledEnemyServiceInterface              $overpulledEnemyService,
+        private readonly CoordinatesServiceInterface                  $coordinatesService,
+        private readonly CacheServiceInterface                        $cacheService,
+        private readonly LiveSessionPlayerPositionRepositoryInterface $liveSessionPlayerPositionRepository,
+        private readonly LiveSessionStateServiceLoggingInterface      $log,
     ) {
     }
 
@@ -157,11 +158,7 @@ class LiveSessionStateService implements LiveSessionStateServiceInterface
      */
     private function getPlayers(LiveSession $liveSession): array
     {
-        /** @var Collection<int, LiveSessionPlayerPosition> $playerPositions */
-        $playerPositions = $liveSession->playerPositions()
-            ->with('floor')
-            ->orderBy('player_guid')
-            ->get();
+        $playerPositions = $this->liveSessionPlayerPositionRepository->getByLiveSessionWithFloor($liveSession);
 
         $players = [];
         foreach ($playerPositions as $playerPosition) {

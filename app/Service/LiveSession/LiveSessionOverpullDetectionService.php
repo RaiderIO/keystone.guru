@@ -6,14 +6,15 @@ use App\Models\Enemy;
 use App\Models\KillZone\KillZone;
 use App\Models\LiveSession\LiveSession;
 use App\Models\LiveSession\LiveSessionEnemyStateType;
-use App\Models\LiveSession\LiveSessionOverpulledEnemy;
+use App\Repositories\Interfaces\LiveSession\LiveSessionOverpulledEnemyRepositoryInterface;
 use Illuminate\Support\Collection;
 
 class LiveSessionOverpullDetectionService implements LiveSessionOverpullDetectionServiceInterface
 {
     public function __construct(
-        private readonly LiveSessionCombatStateServiceInterface $combatStateService,
-        private readonly OverpulledEnemyServiceInterface        $overpulledEnemyService,
+        private readonly LiveSessionCombatStateServiceInterface        $combatStateService,
+        private readonly OverpulledEnemyServiceInterface               $overpulledEnemyService,
+        private readonly LiveSessionOverpulledEnemyRepositoryInterface $liveSessionOverpulledEnemyRepository,
     ) {
     }
 
@@ -132,13 +133,6 @@ class LiveSessionOverpullDetectionService implements LiveSessionOverpullDetectio
 
     private function processOffRouteKill(LiveSession $liveSession, Enemy $enemy, KillZone $attributionKz): void
     {
-        LiveSessionOverpulledEnemy::query()->firstOrCreate(
-            [
-                'live_session_id' => $liveSession->id,
-                'npc_id'          => $enemy->npc_id,
-                'mdt_id'          => $enemy->mdt_id,
-            ],
-            ['kill_zone_id' => $attributionKz->id],
-        );
+        $this->liveSessionOverpulledEnemyRepository->firstOrCreateByEnemy($liveSession, $enemy, $attributionKz->id);
     }
 }

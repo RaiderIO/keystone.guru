@@ -6,12 +6,14 @@ use App\Models\LiveSession\LiveSession;
 use App\Models\LiveSession\LiveSessionEnemyStateType;
 use App\Models\LiveSession\LiveSessionPlayerPosition;
 use App\Repositories\Interfaces\LiveSession\LiveSessionEnemyStateRepositoryInterface;
+use App\Repositories\Interfaces\LiveSession\LiveSessionPlayerPositionRepositoryInterface;
 use Illuminate\Support\Collection;
 
 class LiveSessionCombatStateService implements LiveSessionCombatStateServiceInterface
 {
     public function __construct(
-        private readonly LiveSessionEnemyStateRepositoryInterface $liveSessionEnemyStateRepository,
+        private readonly LiveSessionEnemyStateRepositoryInterface     $liveSessionEnemyStateRepository,
+        private readonly LiveSessionPlayerPositionRepositoryInterface $liveSessionPlayerPositionRepository,
     ) {
     }
 
@@ -76,27 +78,21 @@ class LiveSessionCombatStateService implements LiveSessionCombatStateServiceInte
         ?int        $classId = null,
         ?int        $specializationId = null,
     ): LiveSessionPlayerPosition {
-        $model = LiveSessionPlayerPosition::query()->updateOrCreate(
-            [
-                'live_session_id' => $liveSession->id,
-                'player_guid'     => $playerGuid,
-            ],
-            [
-                'character_name' => $characterName,
-                'lat'            => $lat,
-                'lng'            => $lng,
-                'floor_id'       => $floorId,
-                'updated_at'     => now(),
-                // Only overwrite the class/spec when we actually resolved them from a COMBATANT_INFO, so
-                // a later position update without one never wipes a specialization resolved earlier. The
-                // explicit null check (not array_filter()'s falsy-stripping default) matters here too -
-                // class/spec ids of 0 must not be treated the same as "not resolved".
-                ...array_filter([
-                    'class_id'          => $classId,
-                    'specialization_id' => $specializationId,
-                ], static fn(?int $value): bool => $value !== null),
-            ],
-        );
+        $model = $this->liveSessionPlayerPositionRepository->updateOrCreateByPlayerGuid($liveSession, $playerGuid, [
+            'character_name' => $characterName,
+            'lat'            => $lat,
+            'lng'            => $lng,
+            'floor_id'       => $floorId,
+            'updated_at'     => now(),
+            // Only overwrite the class/spec when we actually resolved them from a COMBATANT_INFO, so
+            // a later position update without one never wipes a specialization resolved earlier. The
+            // explicit null check (not array_filter()'s falsy-stripping default) matters here too -
+            // class/spec ids of 0 must not be treated the same as "not resolved".
+            ...array_filter([
+                'class_id'          => $classId,
+                'specialization_id' => $specializationId,
+            ], static fn(?int $value): bool => $value !== null),
+        ]);
 
         $model->setRelation('liveSession', $liveSession);
 

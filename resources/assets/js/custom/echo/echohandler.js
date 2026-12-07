@@ -23,6 +23,7 @@ class EchoHandler extends Signalable {
             // Live Session
             new InviteHandler(this),
             new StopHandler(this),
+            new RouteReplacedHandler(this),
             new LiveSessionStateHandler(this),
 
             // Brushline
