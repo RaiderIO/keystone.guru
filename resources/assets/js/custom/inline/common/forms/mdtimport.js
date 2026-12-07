@@ -8,6 +8,14 @@
  * @property {FormsMdtImportOptions} options
  */
 class CommonFormsMdtimport extends InlineCode {
+
+    constructor(id, bladePath, options) {
+        super(id, bladePath, options);
+
+        /** @type {number} Bumped on every paste and reset, so a details answer for an earlier paste is ignored */
+        this._previewGeneration = 0;
+    }
+
     /**
      *
      */
@@ -50,6 +58,7 @@ class CommonFormsMdtimport extends InlineCode {
      **/
     _importStringPasted(typedEvent) {
         let self = this;
+        let generation = ++this._previewGeneration;
         // https://stackoverflow.com/questions/686995/catch-paste-input
 
         // Ugly, but needed since otherwise the field would be disabled prior to the value being actually assigned
@@ -69,9 +78,15 @@ class CommonFormsMdtimport extends InlineCode {
                 self.$loader.show();
             },
             complete: function () {
-                self.$loader.hide();
+                if (generation === self._previewGeneration) {
+                    self.$loader.hide();
+                }
             },
             success: function (responseData) {
+                if (generation !== self._previewGeneration) {
+                    return;
+                }
+
                 let detailsTemplate = Handlebars.templates['import_string_details_template'];
 
                 let details = [];
@@ -120,6 +135,10 @@ class CommonFormsMdtimport extends InlineCode {
 
                 self.$resetBtn.show();
             }, error: function (xhr, textStatus, errorThrown) {
+                if (generation !== self._previewGeneration) {
+                    return;
+                }
+
                 self._resetMdtModal();
 
                 defaultAjaxErrorFn(xhr, textStatus, errorThrown);
@@ -131,6 +150,7 @@ class CommonFormsMdtimport extends InlineCode {
      * Reset the MDT modal to accept pastes again
      */
     _resetMdtModal() {
+        this._previewGeneration++;
         this.$importStringTextArea.removeAttr('disabled').val('');
 
         this.$details.html('');
@@ -139,4 +159,10 @@ class CommonFormsMdtimport extends InlineCode {
 
         this.$submitBtn.prop('disabled', true);
     }
+}
+
+// Guarded export for the test runner (Vitest). This is a no-op in the browser,
+// where `module` is undefined, so it does not affect the concatenated bundle.
+if (typeof module !== 'undefined' && module.exports) {
+    module.exports = {CommonFormsMdtimport};
 }

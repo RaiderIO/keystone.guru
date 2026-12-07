@@ -3,7 +3,10 @@
 namespace Tests\Feature\Controller;
 
 use App\Http\Requests\MDT\ImportStringFormRequest;
+use App\Logic\MDT\Exception\CliWeakaurasParserNotFoundException;
 use App\Logic\MDT\Exception\InvalidMDTStringException;
+use App\Logic\MDT\Exception\MDTStringParseException;
+use App\Logic\MDT\Exception\MDTStringTruncatedException;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\GameVersion\GameVersion;
 use App\Models\Laratrust\Role;
@@ -14,6 +17,7 @@ use App\Models\User;
 use App\Service\MDT\MDTExportStringServiceInterface;
 use App\Service\MDT\MDTImportStringServiceInterface;
 use Exception;
+use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\Log;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -27,6 +31,8 @@ use Tests\TestCases\PublicTestCase;
 final class MDTImportControllerTest extends PublicTestCase
 {
     use GeneratesDungeonRoutes;
+
+    private const string EXCEPTION_MESSAGE = 'Thrown by the mocked import';
 
     #[Test]
     public function import_givenImportStringOverSizeLimit_returnsUnprocessableWithFieldError(): void
@@ -158,6 +164,145 @@ final class MDTImportControllerTest extends PublicTestCase
         $response->assertJson(['message' => __('controller.mdtimport.error.invalid_mdt_string')]);
         $this->assertStringNotContainsString('secret_column', $response->content());
         $logSpy->shouldHaveReceived('error', [$exceptionMessage]);
+    }
+
+    /**
+     * @param class-string<Exception> $exceptionClass
+     */
+    #[Test]
+    #[DataProvider('details_givenTheServiceThrows_returnsTheResponseForThatException_Provider')]
+    public function details_givenTheServiceThrows_returnsTheResponseForThatException(
+        string  $exceptionClass,
+        bool    $debug,
+        string  $expectedMessageKey,
+        ?string $expectedMessageArgument,
+    ): void {
+        // Arrange
+        config(['app.debug' => $debug]);
+        $mdtImportStringService = $this->createMock(MDTImportStringServiceInterface::class);
+        $mdtImportStringService->method('setEncodedString')->willReturnSelf();
+        $mdtImportStringService->method('getDetails')->willThrowException(new $exceptionClass(self::EXCEPTION_MESSAGE));
+        $this->app->instance(MDTImportStringServiceInterface::class, $mdtImportStringService);
+
+        // Act
+        $response = $this->withHeader('X-Requested-With', 'XMLHttpRequest')->postJson(route('mdt.details'), [
+            'import_string' => 'not-an-mdt-string',
+        ]);
+
+        // Assert
+        $response->assertBadRequest();
+        $response->assertJson(['message' => $this->expectedMessage($expectedMessageKey, $expectedMessageArgument)]);
+    }
+
+    /**
+     * @return array<string, array{class-string<Exception>, bool, string, string|null}>
+     */
+    public static function details_givenTheServiceThrows_returnsTheResponseForThatException_Provider(): array
+    {
+        return [
+            'paste defect'                      => [MDTStringTruncatedException::class, false, 'exceptions.mdt.mdt_string_truncated', null],
+            'parse failure'                     => [MDTStringParseException::class, false, 'controller.mdtimport.error.mdt_string_parsing_failed', null],
+            'unrecognised format'               => [InvalidMDTStringException::class, false, 'controller.mdtimport.error.mdt_string_format_not_recognized', null],
+            'missing cli parser'                => [CliWeakaurasParserNotFoundException::class, false, 'controller.mdtimport.error.cli_weakauras_parser_not_found', null],
+            'any other exception, in debug'     => [Exception::class, true, 'controller.mdtimport.error.invalid_mdt_string_exception', self::EXCEPTION_MESSAGE],
+            'any other exception, not in debug' => [Exception::class, false, 'controller.admintools.error.invalid_mdt_string', null],
+        ];
+    }
+
+    /**
+     * @param class-string<Exception> $exceptionClass
+     */
+    #[Test]
+    #[DataProvider('import_givenTheServiceThrowsAnMdtStringException_returnsTheMessageForThatException_Provider')]
+    public function import_givenTheServiceThrowsAnMdtStringException_returnsTheMessageForThatException(
+        string $exceptionClass,
+        string $expectedMessageKey,
+    ): void {
+        // Arrange
+        config(['app.debug' => false]);
+        $mdtImportStringService = $this->createMock(MDTImportStringServiceInterface::class);
+        $mdtImportStringService->method('setEncodedString')->willReturnSelf();
+        $mdtImportStringService->method('getDungeonRoute')->willThrowException(new $exceptionClass(self::EXCEPTION_MESSAGE));
+        $this->app->instance(MDTImportStringServiceInterface::class, $mdtImportStringService);
+
+        // Act
+        $response = $this->postJson(route('dungeonroute.new.mdtimport'), [
+            'import_string' => 'not-an-mdt-string',
+        ]);
+
+        // Assert
+        $response->assertBadRequest();
+        $response->assertJson(['message' => __($expectedMessageKey)]);
+    }
+
+    /**
+     * @return array<string, array{class-string<Exception>, string}>
+     */
+    public static function import_givenTheServiceThrowsAnMdtStringException_returnsTheMessageForThatException_Provider(): array
+    {
+        return [
+            'paste defect'        => [MDTStringTruncatedException::class, 'exceptions.mdt.mdt_string_truncated'],
+            'parse failure'       => [MDTStringParseException::class, 'controller.mdtimport.error.mdt_string_parsing_failed'],
+            'unrecognised format' => [InvalidMDTStringException::class, 'controller.mdtimport.error.mdt_string_format_not_recognized'],
+        ];
+    }
+
+    #[Test]
+    public function import_givenTheImportThrowsInDebugMode_rethrowsTheException(): void
+    {
+        // Arrange
+        config(['app.debug' => true]);
+        $mdtImportStringService = $this->createMock(MDTImportStringServiceInterface::class);
+        $mdtImportStringService->method('setEncodedString')->willReturnSelf();
+        $mdtImportStringService->method('getDungeonRoute')->willThrowException(new Exception(self::EXCEPTION_MESSAGE));
+        $this->app->instance(MDTImportStringServiceInterface::class, $mdtImportStringService);
+
+        // Act
+        $response = $this->postJson(route('dungeonroute.new.mdtimport'), [
+            'import_string' => 'not-an-mdt-string',
+        ]);
+
+        // Assert
+        $response->assertInternalServerError();
+        $response->assertJson(['message' => self::EXCEPTION_MESSAGE, 'exception' => Exception::class]);
+    }
+
+    #[Test]
+    #[DataProvider('import_givenTheImportThrows_reportsTheExceptionOnlyForAnMdtString_Provider')]
+    public function import_givenTheImportThrows_reportsTheExceptionOnlyForAnMdtString(string $importString, bool $expectedReported): void
+    {
+        // Arrange
+        config(['app.debug' => false]);
+        Exceptions::fake();
+        $mdtImportStringService = $this->createMock(MDTImportStringServiceInterface::class);
+        $mdtImportStringService->method('setEncodedString')->willReturnSelf();
+        $mdtImportStringService->method('getDungeonRoute')->willThrowException(new Exception(self::EXCEPTION_MESSAGE));
+        $this->app->instance(MDTImportStringServiceInterface::class, $mdtImportStringService);
+
+        // Act
+        $response = $this->postJson(route('dungeonroute.new.mdtimport'), [
+            'import_string' => $importString,
+        ]);
+
+        // Assert
+        $response->assertBadRequest();
+        $isTheMockedException = static fn(Exception $exception): bool => $exception->getMessage() === self::EXCEPTION_MESSAGE;
+        if ($expectedReported) {
+            Exceptions::assertReported($isTheMockedException);
+        } else {
+            Exceptions::assertNotReported($isTheMockedException);
+        }
+    }
+
+    /**
+     * @return array<string, array{string, bool}>
+     */
+    public static function import_givenTheImportThrows_reportsTheExceptionOnlyForAnMdtString_Provider(): array
+    {
+        return [
+            'an mdt string'     => ['!~MDT2~abc', true],
+            'not an mdt string' => ['not-an-mdt-string', false],
+        ];
     }
 
     #[Test]
@@ -395,5 +540,10 @@ final class MDTImportControllerTest extends PublicTestCase
         return app()->make(MDTExportStringServiceInterface::class)
             ->setDungeonRoute($dungeonRoute)
             ->getEncodedString(collect());
+    }
+
+    private function expectedMessage(string $key, ?string $argument): string
+    {
+        return $argument === null ? __($key) : sprintf(__($key), $argument);
     }
 }

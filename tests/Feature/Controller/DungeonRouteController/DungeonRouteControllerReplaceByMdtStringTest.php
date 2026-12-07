@@ -2,6 +2,9 @@
 
 namespace Tests\Feature\Controller\DungeonRouteController;
 
+use App\Logic\MDT\Exception\InvalidMDTStringException;
+use App\Logic\MDT\Exception\MDTStringParseException;
+use App\Logic\MDT\Exception\MDTStringTruncatedException;
 use App\Models\Dungeon;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\DungeonRoute\DungeonRouteDraftSource;
@@ -12,12 +15,16 @@ use App\Models\Team;
 use App\Models\TeamUser;
 use App\Models\User;
 use App\Service\DungeonRoute\DungeonRouteUpgradeDraftServiceInterface;
+use App\Service\DungeonRoute\Exceptions\PendingUpgradeDraftException;
 use App\Service\DungeonRoute\Exceptions\UpgradeDraftException;
+use Exception;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\Exceptions;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use Teapot\StatusCode;
 use Tests\Feature\App\Service\MDT\MDTImportStringServiceTestBase;
 use Tests\Fixtures\MDTPasteFixtures;
 
@@ -27,6 +34,8 @@ use Tests\Fixtures\MDTPasteFixtures;
 #[Group('DungeonRouteControllerReplaceByMdtString')]
 final class DungeonRouteControllerReplaceByMdtStringTest extends MDTImportStringServiceTestBase
 {
+    private const string EXCEPTION_MESSAGE = 'Thrown by the mocked import';
+
     /**
      * Every model created by a test, torn down in order.
      *
@@ -259,6 +268,94 @@ final class DungeonRouteControllerReplaceByMdtStringTest extends MDTImportString
             'truncated'                => [MDTPasteFixtures::truncatedMdt2String(1000), 'exceptions.mdt.mdt_string_truncated'],
             'pasted into itself'       => [MDTPasteFixtures::mdt2StringPastedIntoItself(), 'exceptions.mdt.mdt_string_pasted_twice'],
             'garbage after the prefix' => [MDTPasteFixtures::mdt2StringWithGarbagePayload(), 'controller.mdtimport.error.mdt_string_parsing_failed'],
+        ];
+    }
+
+    /**
+     * @param class-string<Exception> $exceptionClass
+     */
+    #[Test]
+    #[DataProvider('replaceByMdtString_givenTheImportThrows_returnsTheResponseForThatException_Provider')]
+    public function replaceByMdtString_givenTheImportThrows_returnsTheResponseForThatException(
+        string  $exceptionClass,
+        bool    $debug,
+        int     $expectedStatus,
+        string  $expectedMessageKey,
+        ?string $expectedMessageArgument,
+    ): void {
+        try {
+            // Arrange
+            config(['app.debug' => $debug]);
+            $owner    = $this->createUser();
+            $original = $this->createOriginal($owner);
+            $this->mockDraftServiceThrowing(new $exceptionClass(self::EXCEPTION_MESSAGE));
+
+            // Act
+            $response = $this->actingAs($owner)->postJson($this->importUrl($original), ['import_string' => 'not-an-mdt-string']);
+
+            // Assert
+            $response->assertStatus($expectedStatus);
+            $response->assertJson([
+                'message' => $expectedMessageArgument === null ? __($expectedMessageKey) : sprintf(__($expectedMessageKey), $expectedMessageArgument),
+            ]);
+        } finally {
+            $this->tearDownCleanup();
+        }
+    }
+
+    /**
+     * The draft exceptions answer with their own message, which no translation key matches.
+     *
+     * @return array<string, array{class-string<Exception>, bool, int, string, string|null}>
+     */
+    public static function replaceByMdtString_givenTheImportThrows_returnsTheResponseForThatException_Provider(): array
+    {
+        return [
+            'pending draft'                     => [PendingUpgradeDraftException::class, false, StatusCode::CONFLICT, self::EXCEPTION_MESSAGE, null],
+            'draft refused'                     => [UpgradeDraftException::class, false, StatusCode::BAD_REQUEST, self::EXCEPTION_MESSAGE, null],
+            'paste defect'                      => [MDTStringTruncatedException::class, false, StatusCode::BAD_REQUEST, 'exceptions.mdt.mdt_string_truncated', null],
+            'parse failure'                     => [MDTStringParseException::class, false, StatusCode::BAD_REQUEST, 'controller.mdtimport.error.mdt_string_parsing_failed', null],
+            'unrecognised format'               => [InvalidMDTStringException::class, false, StatusCode::BAD_REQUEST, 'controller.mdtimport.error.mdt_string_format_not_recognized', null],
+            'any other exception, in debug'     => [Exception::class, true, StatusCode::BAD_REQUEST, 'controller.mdtimport.error.invalid_mdt_string_exception', self::EXCEPTION_MESSAGE],
+            'any other exception, not in debug' => [Exception::class, false, StatusCode::BAD_REQUEST, 'controller.mdtimport.error.invalid_mdt_string_exception', self::EXCEPTION_MESSAGE],
+        ];
+    }
+
+    #[Test]
+    #[DataProvider('replaceByMdtString_givenTheImportThrows_reportsTheExceptionOnlyForAnMdtString_Provider')]
+    public function replaceByMdtString_givenTheImportThrows_reportsTheExceptionOnlyForAnMdtString(string $importString, bool $expectedReported): void
+    {
+        try {
+            // Arrange
+            Exceptions::fake();
+            $owner    = $this->createUser();
+            $original = $this->createOriginal($owner);
+            $this->mockDraftServiceThrowing(new Exception(self::EXCEPTION_MESSAGE));
+
+            // Act
+            $response = $this->actingAs($owner)->postJson($this->importUrl($original), ['import_string' => $importString]);
+
+            // Assert
+            $response->assertBadRequest();
+            $isTheMockedException = static fn(Exception $exception): bool => $exception->getMessage() === self::EXCEPTION_MESSAGE;
+            if ($expectedReported) {
+                Exceptions::assertReported($isTheMockedException);
+            } else {
+                Exceptions::assertNotReported($isTheMockedException);
+            }
+        } finally {
+            $this->tearDownCleanup();
+        }
+    }
+
+    /**
+     * @return array<string, array{string, bool}>
+     */
+    public static function replaceByMdtString_givenTheImportThrows_reportsTheExceptionOnlyForAnMdtString_Provider(): array
+    {
+        return [
+            'an mdt string'     => ['!~MDT2~abc', true],
+            'not an mdt string' => ['not-an-mdt-string', false],
         ];
     }
 
@@ -541,6 +638,13 @@ final class DungeonRouteControllerReplaceByMdtStringTest extends MDTImportString
         } finally {
             $this->tearDownCleanup();
         }
+    }
+
+    private function mockDraftServiceThrowing(Exception $exception): void
+    {
+        $dungeonRouteUpgradeDraftService = $this->createMock(DungeonRouteUpgradeDraftServiceInterface::class);
+        $dungeonRouteUpgradeDraftService->method('createDraftFromMdtString')->willThrowException($exception);
+        $this->app->instance(DungeonRouteUpgradeDraftServiceInterface::class, $dungeonRouteUpgradeDraftService);
     }
 
     private function importUrl(DungeonRoute $original): string
