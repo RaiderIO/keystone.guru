@@ -10,7 +10,7 @@ return [
     'locale' => [
         'title'       => 'Traducir: :language',
         'header'      => 'Traducir: :language',
-        'description' => 'Los textos del sitio están divididos en secciones. Elige la que quieras trabajar.',
+        'description' => 'Los textos del sitio están divididos en secciones. Elige la sección en la que quieras trabajar.',
     ],
     'group' => [
         'title'              => ':group - :language',

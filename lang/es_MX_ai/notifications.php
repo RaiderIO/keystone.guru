@@ -17,7 +17,7 @@ return [
     ],
     'creator_route_changed' => [
         'title'      => 'Un creador que sigues actualizó sus rutas',
-        'body'       => ':name publicó o actualizó una o varias rutas.|:name publicó o actualizó :count rutas.',
+        'body'       => ':name publicó o actualizó una ruta.|:name publicó o actualizó :count rutas.',
         'preference' => 'Rutas publicadas o actualizadas por creadores que sigues',
     ],
     'mapping_version_upgradable' => [
