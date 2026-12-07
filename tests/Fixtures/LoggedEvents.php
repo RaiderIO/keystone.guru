@@ -4,7 +4,6 @@ namespace Tests\Fixtures;
 
 use App\Logging\EventStructuredLoggingInterface;
 use OutOfBoundsException;
-use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\MockObject\Stub;
 
 /**

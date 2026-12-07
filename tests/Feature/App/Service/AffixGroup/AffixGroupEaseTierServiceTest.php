@@ -821,7 +821,7 @@ final class AffixGroupEaseTierServiceTest extends PublicTestCase
     }
 
     /**
-     * @param  int|null                          $seasonId Which season should act as the current season, DF S4 by default
+     * @param  int|null                    $seasonId Which season should act as the current season, DF S4 by default
      * @return SeasonServiceInterface&Stub
      * @throws Exception
      */
@@ -857,7 +857,7 @@ final class AffixGroupEaseTierServiceTest extends PublicTestCase
     }
 
     /**
-     * @param  AffixGroup|null                             $currentAffixGroup Which affix group is active this week
+     * @param  AffixGroup|null                       $currentAffixGroup Which affix group is active this week
      * @return SeasonAffixGroupServiceInterface&Stub
      * @throws Exception
      */
