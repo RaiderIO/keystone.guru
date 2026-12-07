@@ -455,7 +455,7 @@ return [
     'mapping_version_upgrade_continue_label'       => 'Upgrade-Entwurf fortsetzen',
     'mapping_version_upgrade_diff_label'           => 'Was hat sich geändert?',
     'upgrade_draft_badge_label'                    => 'Entwurf',
-    'upgrade_draft_badge_title'                    => 'Dies ist ein Entwurf einer anderen Route. Er kann nicht allein geteilt werden – wende ihn auf diese Route an, um deine Änderungen zu veröffentlichen.',
+    'upgrade_draft_badge_title'                    => 'Dies ist ein Entwurf einer anderen Route. Er kann nicht allein geteilt werden – wende ihn auf die ursprüngliche Route an, um deine Änderungen zu veröffentlichen.',
     'upgrade_draft_in_progress_badge_label'        => 'Entwurf in Arbeit',
     'upgrade_draft_in_progress_badge_title'        => 'Für diese Route wird gerade an einem Entwurf gearbeitet. Diese Route zeigt weiterhin ihren aktuellen Inhalt, bis der Entwurf angewendet wird.',
     'upgrade_draft_of_label'                       => 'Deine Route ansehen',
