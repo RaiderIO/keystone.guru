@@ -34,7 +34,7 @@ Route::prefix('v1')->group(static function () {
         Route::middleware(['api_scope:combatlog:write', 'throttle:api-combatlog-correct-event'])->prefix('event')->group(static function () {
             Route::post('correct', [APICombatLogController::class, 'correctEvents'])->name('api.v1.combatlog.event.correct');
         });
-        Route::middleware('throttle:api-combatlog-live-session-events')->prefix('livesession/{liveSession}')->group(static function () {
+        Route::middleware(['api_scope:combatlog:write', 'throttle:api-combatlog-live-session-events'])->prefix('livesession/{liveSession}')->group(static function () {
             Route::post('events', [APILiveSessionCombatLogController::class, 'store'])->name('api.v1.combatlog.livesession.events.store');
         });
 

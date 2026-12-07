@@ -39,7 +39,7 @@ class APILiveSessionCombatLogController extends Controller
      *         )
      *     ),
      *
-     *     @OA\Response(response=403, description="Not the owner of the live session, or the live session has expired"),
+     *     @OA\Response(response=403, description="Not the owner of the live session, the live session has expired, or the access token lacks the combatlog:write scope"),
      *     @OA\Response(response=422, description="Validation errors")
      * )
      */
