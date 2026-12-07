@@ -30,13 +30,15 @@ class PackDistanceService implements PackDistanceServiceInterface
     {
         $centroids = [];
         foreach ($enemyPacks as $enemyPack) {
-            if ($enemyPack->enemies->isEmpty()) {
+            // Map locations only convert to in-game ones through their own floor
+            $floorEnemies = $enemyPack->enemies->where('floor_id', $enemyPack->floor_id);
+            if ($floorEnemies->isEmpty()) {
                 continue;
             }
 
             $sumX = 0.0;
             $sumY = 0.0;
-            foreach ($enemyPack->enemies as $enemy) {
+            foreach ($floorEnemies as $enemy) {
                 $ingameXY = $this->coordinatesService->calculateIngameLocationForMapLocation(
                     new LatLng($enemy->lat, $enemy->lng, $enemyPack->floor),
                 );
@@ -44,7 +46,7 @@ class PackDistanceService implements PackDistanceServiceInterface
                 $sumY += $ingameXY->getY();
             }
 
-            $enemyCount                = $enemyPack->enemies->count();
+            $enemyCount                = $floorEnemies->count();
             $centroids[$enemyPack->id] = new IngameXY($sumX / $enemyCount, $sumY / $enemyCount, $enemyPack->floor);
         }
 

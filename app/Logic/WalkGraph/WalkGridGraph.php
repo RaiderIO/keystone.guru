@@ -125,6 +125,28 @@ final class WalkGridGraph
     }
 
     /**
+     * {@see self::snap()}, plus how far the position lies from the node it snapped to.
+     *
+     * @return array{node: int, snapDistance: float}|null
+     */
+    public function snapWithDistance(float $x, float $y, float $radius): ?array
+    {
+        $node = $this->snap($x, $y, $radius);
+
+        return $node === null ? null : ['node' => $node, 'snapDistance' => $this->getNodeDistance($node, $x, $y)];
+    }
+
+    /**
+     * The straight-line distance from the node's cell centre to the position.
+     */
+    public function getNodeDistance(int $node, float $x, float $y): float
+    {
+        [$nodeX, $nodeY] = $this->getNodePosition($node);
+
+        return hypot($nodeX - $x, $nodeY - $y);
+    }
+
+    /**
      * Every node, of any component, whose cell centre lies within the radius of the position.
      *
      * @return list<int>
@@ -310,5 +332,18 @@ final class WalkGridGraph
 
             $component++;
         }
+    }
+
+    /**
+     * The walk between two positions snapped onto the graph: the snap offsets are walked too, and walking is never
+     * shorter than the straight line.
+     */
+    public static function getWalkDistance(
+        float $straightDistance,
+        float $fromSnapDistance,
+        float $nodeDistance,
+        float $toSnapDistance,
+    ): float {
+        return max($straightDistance, $fromSnapDistance + $nodeDistance + $toSnapDistance);
     }
 }

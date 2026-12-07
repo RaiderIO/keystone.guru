@@ -362,6 +362,52 @@ final class WalkGraphServiceTest extends PublicTestCase
     }
 
     #[Test]
+    public function calculatePackWalkDistances_givenPackWithAnEnemyOnAnotherFloor_measuresFromItsEnemiesOnItsOwnFloor(): void
+    {
+        // Arrange - the first pack has a second enemy on the other floor, 30 yd up
+        [$floor, $mappingVersion, $baseCellX, $baseCellY] = $this->createFloor();
+        $otherFloor                                       = $this->createFloorOnTheSameUiMap($floor);
+        $this->createWalkedPaths([[[0, 0], [1, 0], [2, 0]]], $baseCellX, $baseCellY);
+        $this->walkGraphService->buildGraph(self::UI_MAP_ID);
+        $pack = $this->createPackAtCell($mappingVersion, $floor, $baseCellX, $baseCellY);
+        $this->createEnemyAtCell($pack, $otherFloor, $baseCellX, $baseCellY + 10);
+        $this->createPackAtCell($mappingVersion, $floor, $baseCellX + 2, $baseCellY);
+
+        // Act
+        $this->walkGraphService->calculatePackWalkDistances($mappingVersion, $floor);
+
+        // Assert
+        $distance = EnemyPackWalkDistance::query()->where('mapping_version_id', $mappingVersion->id)->sole();
+        $this->assertEqualsWithDelta(6.0, $distance->straight_distance, 0.05);
+        $this->assertEqualsWithDelta(6.0, $distance->walk_distance, 0.05);
+    }
+
+    #[Test]
+    public function calculatePackWalkDistances_givenPackOfAnotherFloorWithAnEnemyOnThisOne_writesNothingForIt(): void
+    {
+        // Arrange - the pack belongs to the other floor, but one of its enemies stands among this floor's packs
+        [$otherFloor, $mappingVersion, $baseCellX, $baseCellY] = $this->createFloor();
+        $floor                                                 = $this->createFloorOnTheSameUiMap($otherFloor);
+        $this->createWalkedPaths([[[0, 0], [1, 0], [2, 0]]], $baseCellX, $baseCellY);
+        $this->walkGraphService->buildGraph(self::UI_MAP_ID);
+        $otherFloorPack = $this->createPackAtCell($mappingVersion, $otherFloor, $baseCellX, $baseCellY);
+        $this->createEnemyAtCell($otherFloorPack, $floor, $baseCellX, $baseCellY);
+        $pack      = $this->createPackAtCell($mappingVersion, $floor, $baseCellX + 1, $baseCellY);
+        $otherPack = $this->createPackAtCell($mappingVersion, $floor, $baseCellX + 2, $baseCellY);
+
+        // Act
+        $this->walkGraphService->calculatePackWalkDistances($mappingVersion, $floor);
+
+        // Assert
+        $pairs = EnemyPackWalkDistance::query()
+            ->where('mapping_version_id', $mappingVersion->id)
+            ->get()
+            ->map(static fn(EnemyPackWalkDistance $distance) => [$distance->enemy_pack_id, $distance->other_enemy_pack_id])
+            ->all();
+        $this->assertSame([[$pack->id, $otherPack->id]], $pairs);
+    }
+
+    #[Test]
     public function calculatePackWalkDistances_givenGraphWithTooFewRuns_removesTheFloorsDistances(): void
     {
         // Arrange - distances from an earlier build exist, but the graph now has fewer runs than required
@@ -1104,12 +1150,19 @@ final class WalkGraphServiceTest extends PublicTestCase
             'vertices_json'      => '[]',
         ]);
 
+        $this->createEnemyAtCell($enemyPack, $floor, $cellX, $cellY);
+
+        return $enemyPack;
+    }
+
+    private function createEnemyAtCell(EnemyPack $enemyPack, Floor $floor, int $cellX, int $cellY): void
+    {
         $latLng = app(CoordinatesServiceInterface::class)->calculateMapLocationForIngameLocation(
             new IngameXY(($cellX + 0.5) * self::CELL_SIZE, ($cellY + 0.5) * self::CELL_SIZE, $floor),
         );
 
         Enemy::create([
-            'mapping_version_id' => $mappingVersion->id,
+            'mapping_version_id' => $enemyPack->mapping_version_id,
             'enemy_pack_id'      => $enemyPack->id,
             'floor_id'           => $floor->id,
             'npc_id'             => 0,
@@ -1118,8 +1171,24 @@ final class WalkGraphServiceTest extends PublicTestCase
             'lat'                => $latLng->getLat(),
             'lng'                => $latLng->getLng(),
         ]);
+    }
 
-        return $enemyPack;
+    /**
+     * A second floor of the floor's dungeon, on the same ui map and with the same in-game bounds.
+     */
+    private function createFloorOnTheSameUiMap(Floor $floor): Floor
+    {
+        return FloorFactory::new()->createOne([
+            'dungeon_id'   => $floor->dungeon_id,
+            'index'        => 2,
+            'name'         => 'Other test floor',
+            'default'      => false,
+            'ui_map_id'    => self::UI_MAP_ID,
+            'ingame_min_x' => $floor->ingame_min_x,
+            'ingame_max_x' => $floor->ingame_max_x,
+            'ingame_min_y' => $floor->ingame_min_y,
+            'ingame_max_y' => $floor->ingame_max_y,
+        ]);
     }
 
     private function createMarkerAtCell(MappingVersion $mappingVersion, Floor $floor, int $cellX, int $cellY): DungeonFloorSwitchMarker
