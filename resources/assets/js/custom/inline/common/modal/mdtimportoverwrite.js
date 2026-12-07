@@ -221,6 +221,7 @@ class CommonModalMdtimportoverwrite extends InlineCode {
         this._previewedImportString = null;
         this._submitting = false;
 
+        $(this.options.loaderSelector).hide();
         $(this.options.importStringTextAreaSelector).removeAttr('disabled').val('');
         $(this.options.detailsSelector).html('');
         $(this.options.warningsSelector).html('');

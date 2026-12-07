@@ -158,6 +158,29 @@ test('importStringPasted_givenEarlierRequestCompletingWhileNewerIsPending_keepsL
     }
 });
 
+test('importStringPasted_givenDetailsFailing_hidesLoader', () => {
+    // Arrange
+    const form     = makeForm();
+    const requests = [];
+    const ajax     = $.ajax;
+    $.ajax         = (options) => requests.push(options);
+    global.defaultAjaxErrorFn = () => {};
+
+    try {
+        form._importStringPasted(pasteEvent('!~MDT2~A'));
+        requests[0].beforeSend();
+
+        // Act
+        requests[0].error({}, 'error', 'Bad Request');
+        requests[0].complete();
+
+        // Assert
+        expect($('.import_mdt_string_loader').css('display')).toBe('none');
+    } finally {
+        $.ajax = ajax;
+    }
+});
+
 test('importStringPasted_givenEarlierDetailsFailingAfterResetAndNewPaste_keepsLatestDetails', () => {
     // Arrange
     const form     = makeForm();

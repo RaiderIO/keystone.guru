@@ -151,6 +151,7 @@ class CommonFormsMdtimport extends InlineCode {
      */
     _resetMdtModal() {
         this._previewGeneration++;
+        this.$loader.hide();
         this.$importStringTextArea.removeAttr('disabled').val('');
 
         this.$details.html('');

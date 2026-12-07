@@ -140,6 +140,31 @@ test('importStringPasted_givenEarlierPreviewAnsweringAfterResetAndNewPaste_submi
     }
 });
 
+test('importStringPasted_givenPreviewFailing_hidesLoader', () => {
+    // Arrange
+    const modal = makeModal(null);
+    $('body').append('<div id="loader"></div>');
+    modal.options.loaderSelector = '#loader';
+    const requests = [];
+    const ajax     = $.ajax;
+    $.ajax         = (options) => requests.push(options);
+    global.defaultAjaxErrorFn = () => {};
+
+    try {
+        modal._importStringPasted('!~MDT2~A');
+        requests[0].beforeSend();
+
+        // Act
+        requests[0].error({}, 'error', 'Bad Request');
+        requests[0].complete();
+
+        // Assert
+        expect($('#loader').css('display')).toBe('none');
+    } finally {
+        $.ajax = ajax;
+    }
+});
+
 test('importStringPasted_givenPreviewAnsweringAfterReset_keepsSubmitDisabled', () => {
     // Arrange
     const modal    = makeModal(null);
