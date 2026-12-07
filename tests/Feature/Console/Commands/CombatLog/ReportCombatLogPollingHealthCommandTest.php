@@ -109,7 +109,7 @@ final class ReportCombatLogPollingHealthCommandTest extends PublicTestCase
         Carbon::setTestNow(Carbon::parse('2026-08-20 15:10:00'));
 
         $reportedHour  = null;
-        $healthService = $this->createMockPublic(CombatLogPollingHealthServiceInterface::class);
+        $healthService = $this->createStubPublic(CombatLogPollingHealthServiceInterface::class);
         $healthService->method('getSummary')->willReturnCallback(function (Carbon $endHour) use (&$reportedHour): CombatLogPollingHealthSummary {
             $reportedHour = $endHour->format('Y-m-d-H');
 

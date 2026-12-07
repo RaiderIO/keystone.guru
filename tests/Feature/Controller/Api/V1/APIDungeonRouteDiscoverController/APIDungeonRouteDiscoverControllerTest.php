@@ -263,7 +263,7 @@ final class APIDungeonRouteDiscoverControllerTest extends PublicTestCase
         $dungeon       = Dungeon::firstOrFail();
         $dungeonRoutes = new Collection();
 
-        $discoverService = $this->createMockPublic(DiscoverServiceInterface::class);
+        $discoverService = $this->createStubPublic(DiscoverServiceInterface::class);
         $discoverService->method('withCache')->willReturnSelf();
         $discoverService->method('withLimit')->willReturnSelf();
         $discoverService->method('withGameVersion')->willReturnSelf();

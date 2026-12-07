@@ -355,7 +355,7 @@ final class NotifyUpgradableRouteOwnersTest extends PublicTestCase
         /** @var NotificationServiceInterface $notificationService */
         $notificationService = $this->app->make(NotificationServiceInterface::class);
 
-        $recordingNotificationService = $this->createMock(NotificationServiceInterface::class);
+        $recordingNotificationService = $this->createStub(NotificationServiceInterface::class);
         $recordingNotificationService->method('notifyUsers')->willReturnCallback(
             static function (array $chunkUserIds, mixed ...$arguments) use ($chunkSizes, $notificationService, $userIds, $failingUserId): NotificationMessage {
                 if ($failingUserId !== null && in_array($failingUserId, $chunkUserIds, true)) {

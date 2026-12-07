@@ -278,7 +278,7 @@ final class DungeonRouteUpgradeDraftServiceMdtImportTest extends MDTImportString
             // Resolves the way the real import does: the given game version, otherwise the acting user's (retail)
             $resolveMappingVersion = static fn(?GameVersion $gameVersion): MappingVersion => $dungeon->getCurrentMappingVersion($gameVersion, null) ?? self::fail('The dungeon has no mapping version');
 
-            $mdtImportStringService = $this->createMockPublic(MDTImportStringServiceInterface::class);
+            $mdtImportStringService = $this->createStubPublic(MDTImportStringServiceInterface::class);
             $mdtImportStringService->method('setEncodedString')->willReturnSelf();
             $mdtImportStringService->method('getDetails')->willReturnCallback(
                 fn(Collection $warnings, Collection $errors, ?GameServerRegion $region = null, ?GameVersion $gameVersion = null): ImportStringDetails => $this->buildImportStringDetails($dungeon, $resolveMappingVersion($gameVersion), collect()),
@@ -331,7 +331,7 @@ final class DungeonRouteUpgradeDraftServiceMdtImportTest extends MDTImportString
             $detailsRegions                               = [];
             $dungeonRouteRegions                          = [];
 
-            $mdtImportStringService = $this->createMockPublic(MDTImportStringServiceInterface::class);
+            $mdtImportStringService = $this->createStubPublic(MDTImportStringServiceInterface::class);
             $mdtImportStringService->method('setEncodedString')->willReturnSelf();
             $mdtImportStringService->method('getDetails')->willReturnCallback(
                 function (Collection $warnings, Collection $errors, ?GameServerRegion $region = null, ?GameVersion $gameVersion = null) use ($dungeon, $otherGameVersionMappingVersion, &$detailsRegions): ImportStringDetails {
@@ -390,7 +390,7 @@ final class DungeonRouteUpgradeDraftServiceMdtImportTest extends MDTImportString
             array_unshift($this->cleanup, $actingUser);
             $importedAsUser = null;
 
-            $mdtImportStringService = $this->createMockPublic(MDTImportStringServiceInterface::class);
+            $mdtImportStringService = $this->createStubPublic(MDTImportStringServiceInterface::class);
             $mdtImportStringService->method('setEncodedString')->willReturnSelf();
             $mdtImportStringService->method('getDetails')->willReturn(
                 $this->buildImportStringDetails($source->dungeon, $source->getMappingVersionOrFail(), collect()),
@@ -590,7 +590,7 @@ final class DungeonRouteUpgradeDraftServiceMdtImportTest extends MDTImportString
             $draftB               = null;
 
             // Another collaborator's replacement lands between this import's pre-check and its swap
-            $dungeonRouteService = $this->createMockPublic(DungeonRouteServiceInterface::class);
+            $dungeonRouteService = $this->createStubPublic(DungeonRouteServiceInterface::class);
             $dungeonRouteService->method('upgradeMappingVersion')->willReturnCallback(function () use ($draftA, $original, &$draftB): void {
                 $draftA->delete();
                 $draftB = $this->createExistingDraft($original);
@@ -633,7 +633,7 @@ final class DungeonRouteUpgradeDraftServiceMdtImportTest extends MDTImportString
             $existingDraft = $this->createExistingDraft($original);
             $this->createBrushlineForRoute($existingDraft);
 
-            $mdtImportStringService = $this->createMockPublic(MDTImportStringServiceInterface::class);
+            $mdtImportStringService = $this->createStubPublic(MDTImportStringServiceInterface::class);
             $mdtImportStringService->method('setEncodedString')->willReturnSelf();
             $mdtImportStringService->method('getDetails')->willReturn(
                 $this->buildImportStringDetails($source->dungeon, $source->getMappingVersionOrFail(), collect()),
@@ -721,7 +721,7 @@ final class DungeonRouteUpgradeDraftServiceMdtImportTest extends MDTImportString
                 $this->cleanup,
                 $this->createNewerMappingVersion($source->dungeon, $source->getMappingVersionOrFail(), mdtChangesPending: true),
             );
-            $dungeonRouteService = $this->createMockPublic(DungeonRouteServiceInterface::class);
+            $dungeonRouteService = $this->createStubPublic(DungeonRouteServiceInterface::class);
             $dungeonRouteService->method('upgradeMappingVersion')->willThrowException(new RuntimeException('Upgrade failed'));
             $maxRouteId = DungeonRoute::query()->max('id');
 
@@ -837,7 +837,7 @@ final class DungeonRouteUpgradeDraftServiceMdtImportTest extends MDTImportString
                 $this->cleanup,
                 $this->createNewerMappingVersion($source->dungeon, $source->getMappingVersionOrFail(), mdtChangesPending: true),
             );
-            $dungeonRouteService = $this->createMockPublic(DungeonRouteServiceInterface::class);
+            $dungeonRouteService = $this->createStubPublic(DungeonRouteServiceInterface::class);
             $dungeonRouteService->method('upgradeMappingVersion')->willThrowException(new RuntimeException('Upgrade failed'));
             $maxRouteId = DungeonRoute::query()->max('id');
 
@@ -925,8 +925,8 @@ final class DungeonRouteUpgradeDraftServiceMdtImportTest extends MDTImportString
     ): DungeonRouteUpgradeDraftService {
         return new DungeonRouteUpgradeDraftService(
             $dungeonRouteService ?? app(DungeonRouteServiceInterface::class),
-            $this->createMockPublic(ThumbnailServiceInterface::class),
-            $this->createMockPublic(DungeonRouteUpgradeDraftServiceLoggingInterface::class),
+            $this->createStubPublic(ThumbnailServiceInterface::class),
+            $this->createStubPublic(DungeonRouteUpgradeDraftServiceLoggingInterface::class),
             $mdtImportStringService ?? app(MDTImportStringServiceInterface::class),
             app(MappingServiceInterface::class),
             app(DungeonStartRepositoryInterface::class),

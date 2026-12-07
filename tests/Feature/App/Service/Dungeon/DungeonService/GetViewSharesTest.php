@@ -83,7 +83,7 @@ final class GetViewSharesTest extends PublicTestCase
         // Arrange
         config(['keystoneguru.page_views.dungeon_views_days' => 14]);
         $since                   = null;
-        $pageViewCountRepository = $this->createMockPublic(PageViewCountRepositoryInterface::class);
+        $pageViewCountRepository = $this->createStubPublic(PageViewCountRepositoryInterface::class);
         $pageViewCountRepository->method('getViewsPerDungeon')->willReturnCallback(static function (Carbon $from) use (&$since): Collection {
             $since = $from;
 
@@ -117,7 +117,7 @@ final class GetViewSharesTest extends PublicTestCase
      */
     private function buildService(Collection $viewsPerDungeon): DungeonService
     {
-        $pageViewCountRepository = $this->createMockPublic(PageViewCountRepositoryInterface::class);
+        $pageViewCountRepository = $this->createStubPublic(PageViewCountRepositoryInterface::class);
         $pageViewCountRepository->method('getViewsPerDungeon')->willReturn($viewsPerDungeon);
 
         return $this->buildServiceWith($pageViewCountRepository);
@@ -125,15 +125,15 @@ final class GetViewSharesTest extends PublicTestCase
 
     private function buildServiceWith(PageViewCountRepositoryInterface $pageViewCountRepository): DungeonService
     {
-        $cacheService = $this->createMockPublic(CacheServiceInterface::class);
+        $cacheService = $this->createStubPublic(CacheServiceInterface::class);
         $cacheService->method('remember')->willReturnCallback(static fn(string $key, mixed $value) => $value());
 
         return new DungeonService(
-            $this->createMockPublic(CookieServiceInterface::class),
-            $this->createMockPublic(SeasonServiceInterface::class),
-            $this->createMockPublic(DungeonServiceLoggingInterface::class),
-            $this->createMockPublic(GameVersionServiceInterface::class),
-            $this->createMockPublic(DungeonRepositoryInterface::class),
+            $this->createStubPublic(CookieServiceInterface::class),
+            $this->createStubPublic(SeasonServiceInterface::class),
+            $this->createStubPublic(DungeonServiceLoggingInterface::class),
+            $this->createStubPublic(GameVersionServiceInterface::class),
+            $this->createStubPublic(DungeonRepositoryInterface::class),
             $pageViewCountRepository,
             $cacheService,
         );

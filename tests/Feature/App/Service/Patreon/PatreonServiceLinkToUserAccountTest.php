@@ -296,7 +296,7 @@ final class PatreonServiceLinkToUserAccountTest extends PublicTestCase
         bool       $identityResponseIsNull = false,
         ?Throwable $identityException = null,
     ): PatreonService&MockObject {
-        $patreonApiService = $this->createMockPublic(PatreonApiServiceInterface::class);
+        $patreonApiService = $this->createStubPublic(PatreonApiServiceInterface::class);
         $patreonApiService->method('getAccessTokenFromCode')->willReturn($tokens ?? [
             'scope'         => 'identity identity[email] identity.memberships campaigns',
             'access_token'  => 'access-token',

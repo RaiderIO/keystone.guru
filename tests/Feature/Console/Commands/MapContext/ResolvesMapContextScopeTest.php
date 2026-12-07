@@ -90,7 +90,7 @@ final class ResolvesMapContextScopeTest extends PublicTestCase
         $this->assertNotEmpty($seasonalExpansionIds);
         $this->assertNotEmpty($nonSeasonalGameVersionIds, 'Precondition: an active game version without seasons exists.');
 
-        $seasonService = $this->createMockPublic(SeasonServiceInterface::class);
+        $seasonService = $this->createStubPublic(SeasonServiceInterface::class);
         $seasonService->method('getCurrentSeason')->willReturnCallback(
             static fn(Expansion $expansion): Season => $seasonalExpansionIds->contains($expansion->id) ? $seasonalSeason : $nonSeasonalSeason,
         );

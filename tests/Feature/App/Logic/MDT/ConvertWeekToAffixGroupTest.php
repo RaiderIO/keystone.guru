@@ -122,7 +122,7 @@ final class ConvertWeekToAffixGroupTest extends TestCase
 
         $this->assertEquals(0, $season->start_affix_group_index, 'Fixture assumption: SL S4 starts at rotation index 0');
 
-        $seasonService = $this->createMock(SeasonServiceInterface::class);
+        $seasonService = $this->createStub(SeasonServiceInterface::class);
         $seasonService->method('getCurrentSeasonForDungeon')->willReturn($season);
         $seasonService->method('getUpcomingSeasonForDungeon')->willReturn($season);
         $seasonService->method('getMostRecentSeasonForDungeon')->willReturn($season);
@@ -151,7 +151,7 @@ final class ConvertWeekToAffixGroupTest extends TestCase
         $dungeon = Dungeon::where('key', 'mechagonjunkyard')->firstOrFail();
         $season  = Season::with('affixGroups')->findOrFail(Season::SEASON_SL_S4);
 
-        $seasonService = $this->createMock(SeasonServiceInterface::class);
+        $seasonService = $this->createStub(SeasonServiceInterface::class);
         $seasonService->method('getCurrentSeasonForDungeon')->willReturn($season);
         $seasonService->method('getUpcomingSeasonForDungeon')->willReturn($season);
         $seasonService->method('getMostRecentSeasonForDungeon')->willReturn($season);
@@ -178,7 +178,7 @@ final class ConvertWeekToAffixGroupTest extends TestCase
         $dungeon = Dungeon::where('key', 'mechagonjunkyard')->firstOrFail();
         $season  = Season::with('affixGroups')->findOrFail(Season::SEASON_TWW_S1);
 
-        $seasonService = $this->createMock(SeasonServiceInterface::class);
+        $seasonService = $this->createStub(SeasonServiceInterface::class);
         $seasonService->method('getCurrentSeasonForDungeon')->willReturn($season);
         $seasonService->method('getUpcomingSeasonForDungeon')->willReturn($season);
         $seasonService->method('getMostRecentSeasonForDungeon')->willReturn($season);
@@ -205,7 +205,7 @@ final class ConvertWeekToAffixGroupTest extends TestCase
         $dungeon = Dungeon::where('key', 'mechagonjunkyard')->firstOrFail();
         $season  = Season::with('affixGroups')->findOrFail(Season::SEASON_SL_S4);
 
-        $seasonService = $this->createMock(SeasonServiceInterface::class);
+        $seasonService = $this->createStub(SeasonServiceInterface::class);
         $seasonService->method('getCurrentSeasonForDungeon')->willReturn($season);
         $seasonService->method('getUpcomingSeasonForDungeon')->willReturn($season);
         $seasonService->method('getMostRecentSeasonForDungeon')->willReturn($season);
@@ -470,7 +470,7 @@ final class ConvertWeekToAffixGroupTest extends TestCase
         $this->assertTrue($dungeon->hasMappingVersionWithSeasons(), 'Fixture assumption: the default game version has seasons');
         $this->assertFalse($dungeon->seasonDungeons()->exists());
 
-        $seasonService = $this->createMock(SeasonServiceInterface::class);
+        $seasonService = $this->createStub(SeasonServiceInterface::class);
         $seasonService->method('getCurrentSeasonForDungeon')->willReturn(null);
         $seasonService->method('getUpcomingSeasonForDungeon')->willReturn(null);
         $seasonService->method('getMostRecentSeasonForDungeon')->willReturn(null);
@@ -513,7 +513,7 @@ final class ConvertWeekToAffixGroupTest extends TestCase
      */
     private function createSeasonServicePinnedTo(Season $season): SeasonServiceInterface
     {
-        $seasonService = $this->createMock(SeasonServiceInterface::class);
+        $seasonService = $this->createStub(SeasonServiceInterface::class);
         $seasonService->method('getCurrentSeasonForDungeon')->willReturn($season);
         $seasonService->method('getUpcomingSeasonForDungeon')->willReturn($season);
         $seasonService->method('getMostRecentSeasonForDungeon')->willReturn($season);

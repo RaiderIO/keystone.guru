@@ -491,7 +491,7 @@ final class SyncZoneNamesTest extends PublicTestCase
      */
     private function createWowheadTranslationService(): WowheadTranslationServiceInterface
     {
-        $service = $this->createMock(WowheadTranslationServiceInterface::class);
+        $service = $this->createStub(WowheadTranslationServiceInterface::class);
         $service->method('getContinentNames')->willReturn(collect([
             'en_US' => ['POSTMASTER_PIPE_KALIMDOR' => 'Kalimdor', 'POSTMASTER_PIPE_EASTERNKINGDOMS' => 'Eastern Kingdoms'],
             'de_DE' => ['POSTMASTER_PIPE_KALIMDOR' => 'Kalimdor', 'POSTMASTER_PIPE_EASTERNKINGDOMS' => 'Östliche Königreiche'],

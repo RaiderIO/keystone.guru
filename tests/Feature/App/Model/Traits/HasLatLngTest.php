@@ -51,7 +51,7 @@ final class HasLatLngTest extends PublicTestCase
             $mapIcon->setRelation('dungeonRoute', null);
 
             $convertedWithMappingVersionId = null;
-            $coordinatesService            = $this->createMock(CoordinatesServiceInterface::class);
+            $coordinatesService            = $this->createStub(CoordinatesServiceInterface::class);
             $coordinatesService->method('convertMapLocationToFacadeMapLocation')
                 ->willReturnCallback(static function (MappingVersion $mappingVersion, LatLng $latLng) use (&$convertedWithMappingVersionId): LatLng {
                     $convertedWithMappingVersionId = $mappingVersion->id;

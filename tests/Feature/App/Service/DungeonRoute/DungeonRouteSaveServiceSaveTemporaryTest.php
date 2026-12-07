@@ -13,6 +13,7 @@ use App\Service\Season\SeasonServiceInterface;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use Tests\Fixtures\Traits\CreatesDungeon;
 
 #[Group('DungeonRouteSaveService')]
@@ -21,11 +22,11 @@ final class DungeonRouteSaveServiceSaveTemporaryTest extends DungeonRouteSaveSer
     use CreatesDungeon;
 
     /**
-     * @return MockObject&SeasonServiceInterface
+     * @return Stub&SeasonServiceInterface
      */
-    private function noSeasonService(): MockObject
+    private function noSeasonService(): Stub
     {
-        $seasonService = $this->createMockPublic(SeasonServiceInterface::class);
+        $seasonService = $this->createStubPublic(SeasonServiceInterface::class);
         $seasonService->method('getCurrentSeason')->willReturn(null);
         $seasonService->method('getMostRecentSeasonForDungeon')->willReturn(null);
 
@@ -93,7 +94,7 @@ final class DungeonRouteSaveServiceSaveTemporaryTest extends DungeonRouteSaveSer
         $season  = Season::with('affixGroups.affixes')->find(Season::SEASON_TWW_S3);
         $this->assertNotNull($season, 'Season TWW S3 must exist in the database');
 
-        $seasonService = $this->createMockPublic(SeasonServiceInterface::class);
+        $seasonService = $this->createStubPublic(SeasonServiceInterface::class);
         $seasonService->method('getCurrentSeason')->willReturn($season);
 
         $service   = $this->buildService(seasonService: $seasonService);
@@ -205,7 +206,7 @@ final class DungeonRouteSaveServiceSaveTemporaryTest extends DungeonRouteSaveSer
         $season  = Season::find(Season::SEASON_TWW_S3);
         $this->assertNotNull($season, 'Season TWW S3 must exist in the database');
 
-        $seasonService = $this->createMockPublic(SeasonServiceInterface::class);
+        $seasonService = $this->createStubPublic(SeasonServiceInterface::class);
         $seasonService->method('getCurrentSeason')->willReturn($season);
         $seasonService->method('getMostRecentSeasonForDungeon')->willReturn($season);
 

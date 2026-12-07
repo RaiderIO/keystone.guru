@@ -43,7 +43,7 @@ final class SpellTuningDiffServiceTest extends PublicTestCase
         $this->service         = new SpellTuningDiffService(
             $this->buildRepository,
             $this->repository,
-            $this->createMock(SpellTuningDiffServiceLoggingInterface::class),
+            $this->createStub(SpellTuningDiffServiceLoggingInterface::class),
         );
     }
 

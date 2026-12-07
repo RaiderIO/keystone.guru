@@ -97,7 +97,7 @@ final class MDTMappingImportMapPOIsDungeonStartTest extends PublicTestCase
             'y'    => $mdtCoordinate['y'],
         ]);
 
-        $mdtDungeon = $this->createMockPublic(MDTDungeon::class);
+        $mdtDungeon = $this->createStubPublic(MDTDungeon::class);
         $mdtDungeon->method('getMDTMapPOIs')->willReturn(collect([$mdtMapPOI]));
 
         $this->app->make(MapPOIImporter::class)->importMapPOIs(

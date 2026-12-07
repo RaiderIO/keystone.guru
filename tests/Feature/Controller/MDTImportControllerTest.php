@@ -148,7 +148,7 @@ final class MDTImportControllerTest extends PublicTestCase
         // Arrange
         config(['app.debug' => false]);
         $exceptionMessage       = 'SQLSTATE[42S22]: Column not found: 1054 Unknown column secret_column';
-        $mdtImportStringService = $this->createMock(MDTImportStringServiceInterface::class);
+        $mdtImportStringService = $this->createStub(MDTImportStringServiceInterface::class);
         $mdtImportStringService->method('setEncodedString')->willReturnSelf();
         $mdtImportStringService->method('getDungeonRoute')->willThrowException(new Exception($exceptionMessage));
         $this->app->instance(MDTImportStringServiceInterface::class, $mdtImportStringService);
@@ -179,7 +179,7 @@ final class MDTImportControllerTest extends PublicTestCase
     ): void {
         // Arrange
         config(['app.debug' => $debug]);
-        $mdtImportStringService = $this->createMock(MDTImportStringServiceInterface::class);
+        $mdtImportStringService = $this->createStub(MDTImportStringServiceInterface::class);
         $mdtImportStringService->method('setEncodedString')->willReturnSelf();
         $mdtImportStringService->method('getDetails')->willThrowException(new $exceptionClass(self::EXCEPTION_MESSAGE));
         $this->app->instance(MDTImportStringServiceInterface::class, $mdtImportStringService);
@@ -220,7 +220,7 @@ final class MDTImportControllerTest extends PublicTestCase
     ): void {
         // Arrange
         config(['app.debug' => false]);
-        $mdtImportStringService = $this->createMock(MDTImportStringServiceInterface::class);
+        $mdtImportStringService = $this->createStub(MDTImportStringServiceInterface::class);
         $mdtImportStringService->method('setEncodedString')->willReturnSelf();
         $mdtImportStringService->method('getDungeonRoute')->willThrowException(new $exceptionClass(self::EXCEPTION_MESSAGE));
         $this->app->instance(MDTImportStringServiceInterface::class, $mdtImportStringService);
@@ -252,7 +252,7 @@ final class MDTImportControllerTest extends PublicTestCase
     {
         // Arrange
         config(['app.debug' => true]);
-        $mdtImportStringService = $this->createMock(MDTImportStringServiceInterface::class);
+        $mdtImportStringService = $this->createStub(MDTImportStringServiceInterface::class);
         $mdtImportStringService->method('setEncodedString')->willReturnSelf();
         $mdtImportStringService->method('getDungeonRoute')->willThrowException(new Exception(self::EXCEPTION_MESSAGE));
         $this->app->instance(MDTImportStringServiceInterface::class, $mdtImportStringService);
@@ -274,7 +274,7 @@ final class MDTImportControllerTest extends PublicTestCase
         // Arrange
         config(['app.debug' => false]);
         Exceptions::fake();
-        $mdtImportStringService = $this->createMock(MDTImportStringServiceInterface::class);
+        $mdtImportStringService = $this->createStub(MDTImportStringServiceInterface::class);
         $mdtImportStringService->method('setEncodedString')->willReturnSelf();
         $mdtImportStringService->method('getDungeonRoute')->willThrowException(new Exception(self::EXCEPTION_MESSAGE));
         $this->app->instance(MDTImportStringServiceInterface::class, $mdtImportStringService);

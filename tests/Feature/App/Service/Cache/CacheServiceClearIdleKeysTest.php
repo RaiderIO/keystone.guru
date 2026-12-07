@@ -43,7 +43,7 @@ final class CacheServiceClearIdleKeysTest extends PublicTestCase
         $scanCalls   = [];
 
         /** @var MockObject&RedisServiceInterface $redisService */
-        $redisService = $this->createMockPublic(RedisServiceInterface::class);
+        $redisService = $this->createStubPublic(RedisServiceInterface::class);
         $redisService->method('rawCommand')->willReturnCallback(
             function (Connection $redis, string $command, ...$params) use (&$deletedKeys, &$scanCalls, $keysOnEachConnection, $idleTimeSeconds): mixed {
                 return match ($command) {
@@ -67,7 +67,7 @@ final class CacheServiceClearIdleKeysTest extends PublicTestCase
         );
 
         /** @var MockObject&CacheServiceLoggingInterface $log */
-        $log = $this->createMockPublic(CacheServiceLoggingInterface::class);
+        $log = $this->createStubPublic(CacheServiceLoggingInterface::class);
 
         $cacheService = new CacheService($redisService, $log);
         $cacheService->clearIdleKeys();

@@ -105,19 +105,19 @@ final class GetDungeonsForGameVersionTest extends PublicTestCase
     private function buildService(SeasonServiceInterface $seasonService): DungeonService
     {
         return new DungeonService(
-            $this->createMockPublic(CookieServiceInterface::class),
+            $this->createStubPublic(CookieServiceInterface::class),
             $seasonService,
-            $this->createMockPublic(DungeonServiceLoggingInterface::class),
-            $this->createMockPublic(GameVersionServiceInterface::class),
+            $this->createStubPublic(DungeonServiceLoggingInterface::class),
+            $this->createStubPublic(GameVersionServiceInterface::class),
             app(DungeonRepositoryInterface::class),
-            $this->createMockPublic(PageViewCountRepositoryInterface::class),
-            $this->createMockPublic(CacheServiceInterface::class),
+            $this->createStubPublic(PageViewCountRepositoryInterface::class),
+            $this->createStubPublic(CacheServiceInterface::class),
         );
     }
 
     private function createSeasonlessSeasonService(): SeasonServiceInterface
     {
-        $seasonService = $this->createMockPublic(SeasonServiceInterface::class);
+        $seasonService = $this->createStubPublic(SeasonServiceInterface::class);
         $seasonService->method('getCurrentSeason')->willReturn(null);
         $seasonService->method('getNextSeason')->willReturn(null);
 
@@ -137,7 +137,7 @@ final class GetDungeonsForGameVersionTest extends PublicTestCase
         // Arrange
         [$currentSeason, $nextSeason] = $this->createCurrentAndNextSeason();
 
-        $seasonService = $this->createMockPublic(SeasonServiceInterface::class);
+        $seasonService = $this->createStubPublic(SeasonServiceInterface::class);
         $seasonService->method('getCurrentSeason')->willReturn($currentSeason);
         $seasonService->method('getNextSeason')->willReturn($nextSeason);
 
@@ -163,7 +163,7 @@ final class GetDungeonsForGameVersionTest extends PublicTestCase
         // Arrange - loaded as a collection for the same reason as the test above
         [$currentSeason] = $this->createCurrentAndNextSeason();
 
-        $seasonService = $this->createMockPublic(SeasonServiceInterface::class);
+        $seasonService = $this->createStubPublic(SeasonServiceInterface::class);
         $seasonService->method('getCurrentSeason')->willReturn($currentSeason);
         $seasonService->method('getNextSeason')->willReturn(null);
 
@@ -188,7 +188,7 @@ final class GetDungeonsForGameVersionTest extends PublicTestCase
         // Arrange
         $currentSeason = Season::with('dungeons')->findOrFail(Season::SEASON_SL_S4);
 
-        $seasonService = $this->createMockPublic(SeasonServiceInterface::class);
+        $seasonService = $this->createStubPublic(SeasonServiceInterface::class);
         $seasonService->method('getCurrentSeason')->willReturn($currentSeason);
 
         $gameVersion = GameVersion::query()->where('key', GameVersion::GAME_VERSION_RETAIL)->firstOrFail();

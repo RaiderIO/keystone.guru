@@ -102,7 +102,7 @@ final class HealthControllerTest extends PublicTestCase
 
     private function bindUnavailableBanList(): void
     {
-        $bannedIpAddressService = $this->createMockPublic(BannedIpAddressServiceInterface::class);
+        $bannedIpAddressService = $this->createStubPublic(BannedIpAddressServiceInterface::class);
         $bannedIpAddressService->method('isBanned')->willThrowException(new RuntimeException('Redis is down'));
 
         $this->app->instance(BannedIpAddressServiceInterface::class, $bannedIpAddressService);
@@ -110,7 +110,7 @@ final class HealthControllerTest extends PublicTestCase
 
     private function bindHealthCheckService(bool $databaseReachable, bool $redisReachable): void
     {
-        $healthCheckService = $this->createMockPublic(HealthCheckServiceInterface::class);
+        $healthCheckService = $this->createStubPublic(HealthCheckServiceInterface::class);
         $healthCheckService->method('isDatabaseReachable')->willReturn($databaseReachable);
         $healthCheckService->method('isRedisReachable')->willReturn($redisReachable);
 

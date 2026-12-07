@@ -265,7 +265,7 @@ final class APIPatreonDiagnosticsControllerTest extends PublicTestCase
         // Arrange
         $this->actingAsAdmin();
 
-        $patreonService = $this->createMockPublic(PatreonServiceInterface::class);
+        $patreonService = $this->createStubPublic(PatreonServiceInterface::class);
         $patreonService->method('loadCampaignBenefits')->willReturn(null);
         $patreonService->method('loadCampaignTiers')->willReturn(null);
         $this->app->instance(PatreonServiceInterface::class, $patreonService);
@@ -283,7 +283,7 @@ final class APIPatreonDiagnosticsControllerTest extends PublicTestCase
         // Arrange - every member the fetch never saw would otherwise look like a member who left
         $this->actingAsAdmin();
 
-        $patreonService = $this->createMockPublic(PatreonServiceInterface::class);
+        $patreonService = $this->createStubPublic(PatreonServiceInterface::class);
         $patreonService->method('loadCampaignBenefits')->willReturn([]);
         $patreonService->method('loadCampaignTiers')->willReturn([]);
         $patreonService->method('loadCampaignMembers')->willReturn(new PatreonCampaignMembers([], 5, 400, truncated: true));
@@ -352,7 +352,7 @@ final class APIPatreonDiagnosticsControllerTest extends PublicTestCase
         // campaign has dropped, so a truncated fetch would fabricate this report's entire finding
         $this->actingAsAdmin();
 
-        $patreonService = $this->createMockPublic(PatreonServiceInterface::class);
+        $patreonService = $this->createStubPublic(PatreonServiceInterface::class);
         $patreonService->method('loadCampaignBenefits')->willReturn([]);
         $patreonService->method('loadCampaignTiers')->willReturn([]);
         $patreonService->method('loadCampaignMembers')->willReturn(new PatreonCampaignMembers([], 5, 400, truncated: true));
@@ -396,7 +396,7 @@ final class APIPatreonDiagnosticsControllerTest extends PublicTestCase
     {
         $realPatreonService = app(PatreonServiceInterface::class);
 
-        $patreonService = $this->createMockPublic(PatreonServiceInterface::class);
+        $patreonService = $this->createStubPublic(PatreonServiceInterface::class);
         $patreonService->method('loadCampaignBenefits')->willReturn([
             ['id' => '367345', 'type' => 'benefit', 'attributes' => ['title' => PatreonBenefit::AD_FREE]],
         ]);

@@ -79,7 +79,7 @@ final class MDTMappingImportMapPOIsGenericItemMapIconTest extends PublicTestCase
                 'info' => ['spellId' => $spellId],
             ]);
 
-            $mdtDungeon = $this->createMockPublic(MDTDungeon::class);
+            $mdtDungeon = $this->createStubPublic(MDTDungeon::class);
             $mdtDungeon->method('getMDTMapPOIs')->willReturn(collect([$mdtMapPOI]));
 
             // Act - simulates a routine re-import: $currentMappingVersion still has the icon that was just

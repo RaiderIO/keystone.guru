@@ -32,7 +32,7 @@ final class GetAffixGroupIndexAtTest extends PublicTestCase
         $region = GameServerRegion::where('key', GameServerRegion::AMERICAS)->firstOrFail();
         $date   = Carbon::createStrict(2017, 1, 1, 0, 0, 0, 'UTC');
 
-        $seasonService = $this->createMock(SeasonServiceInterface::class);
+        $seasonService = $this->createStub(SeasonServiceInterface::class);
         $seasonService->method('getSeasonAt')->willReturn(null);
 
         $service = new SeasonAffixGroupService($seasonService);
@@ -61,7 +61,7 @@ final class GetAffixGroupIndexAtTest extends PublicTestCase
             'affix_group_count'       => 12,
         ]);
 
-        $seasonService = $this->createMock(SeasonServiceInterface::class);
+        $seasonService = $this->createStub(SeasonServiceInterface::class);
         $seasonService->method('getSeasonAt')->willReturn($season);
 
         $service = new SeasonAffixGroupService($seasonService);
@@ -93,7 +93,7 @@ final class GetAffixGroupIndexAtTest extends PublicTestCase
             'affix_group_count'       => 12,
         ]);
 
-        $seasonService = $this->createMock(SeasonServiceInterface::class);
+        $seasonService = $this->createStub(SeasonServiceInterface::class);
         $seasonService->method('getSeasonAt')->willReturn($season);
 
         $service = new SeasonAffixGroupService($seasonService);
@@ -125,7 +125,7 @@ final class GetAffixGroupIndexAtTest extends PublicTestCase
             'affix_group_count'       => 12,
         ]);
 
-        $seasonService = $this->createMock(SeasonServiceInterface::class);
+        $seasonService = $this->createStub(SeasonServiceInterface::class);
         $seasonService->method('getSeasonAt')->willReturn($season);
 
         $service = new SeasonAffixGroupService($seasonService);
@@ -156,7 +156,7 @@ final class GetAffixGroupIndexAtTest extends PublicTestCase
             'affix_group_count'       => 12,
         ]);
 
-        $seasonService = $this->createMock(SeasonServiceInterface::class);
+        $seasonService = $this->createStub(SeasonServiceInterface::class);
         // Mock returns this season even though the test date is before the season starts
         $seasonService->method('getSeasonAt')->willReturn($season);
 

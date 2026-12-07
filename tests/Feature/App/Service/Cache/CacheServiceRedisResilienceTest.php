@@ -24,7 +24,7 @@ final class CacheServiceRedisResilienceTest extends PublicTestCase
     private function makeCacheService(CacheServiceLoggingInterface $log): CacheService
     {
         /** @var MockObject&RedisServiceInterface $redisService */
-        $redisService = $this->createMockPublic(RedisServiceInterface::class);
+        $redisService = $this->createStubPublic(RedisServiceInterface::class);
 
         return new CacheService($redisService, $log);
     }
@@ -36,7 +36,7 @@ final class CacheServiceRedisResilienceTest extends PublicTestCase
         Cache::shouldReceive('get')->once()->andThrow(new RedisException('Connection timed out'));
 
         /** @var MockObject&CacheServiceLoggingInterface $log */
-        $log          = $this->createMockPublic(CacheServiceLoggingInterface::class);
+        $log          = $this->createStubPublic(CacheServiceLoggingInterface::class);
         $loggedEvents = LoggingFixtures::recordEvents($log);
 
         $cacheService = $this->makeCacheService($log);
@@ -59,7 +59,7 @@ final class CacheServiceRedisResilienceTest extends PublicTestCase
         Cache::shouldReceive('set')->once()->andReturn(true);
 
         /** @var MockObject&CacheServiceLoggingInterface $log */
-        $log          = $this->createMockPublic(CacheServiceLoggingInterface::class);
+        $log          = $this->createStubPublic(CacheServiceLoggingInterface::class);
         $loggedEvents = LoggingFixtures::recordEvents($log);
 
         $cacheService = $this->makeCacheService($log);
@@ -86,7 +86,7 @@ final class CacheServiceRedisResilienceTest extends PublicTestCase
         Cache::shouldReceive('set')->once()->andThrow(new RedisException('Connection timed out'));
 
         /** @var MockObject&CacheServiceLoggingInterface $log */
-        $log          = $this->createMockPublic(CacheServiceLoggingInterface::class);
+        $log          = $this->createStubPublic(CacheServiceLoggingInterface::class);
         $loggedEvents = LoggingFixtures::recordEvents($log);
 
         $cacheService = $this->makeCacheService($log);

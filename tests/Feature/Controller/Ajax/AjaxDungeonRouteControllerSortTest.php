@@ -121,7 +121,7 @@ final class AjaxDungeonRouteControllerSortTest extends AjaxPublicTestCase
      */
     private function bindCurrentAffixGroup(AffixGroup $affixGroup): void
     {
-        $seasonAffixGroupService = $this->createMock(SeasonAffixGroupServiceInterface::class);
+        $seasonAffixGroupService = $this->createStub(SeasonAffixGroupServiceInterface::class);
         $seasonAffixGroupService->method('getCurrentAffixGroup')->willReturn($affixGroup);
         $this->app->instance(SeasonAffixGroupServiceInterface::class, $seasonAffixGroupService);
     }

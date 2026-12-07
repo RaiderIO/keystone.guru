@@ -227,7 +227,7 @@ class TrustProxiesTest extends PublicTestCase
      */
     private function makeMiddleware(): TrustProxies
     {
-        $cloudflareService = $this->createMockPublic(CloudflareServiceInterface::class);
+        $cloudflareService = $this->createStubPublic(CloudflareServiceInterface::class);
         $cloudflareService->method('getIpRanges')
             ->willReturn(self::CLOUDFLARE_RANGES);
 

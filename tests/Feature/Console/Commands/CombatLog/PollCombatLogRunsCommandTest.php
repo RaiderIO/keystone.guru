@@ -78,11 +78,11 @@ final class PollCombatLogRunsCommandTest extends PublicTestCase
         $this->spreadBand      = new KeyLevelBand(12, 16);
         $this->topBand         = new KeyLevelBand(22, null);
 
-        $seasonService = $this->createMockPublic(SeasonServiceInterface::class);
+        $seasonService = $this->createStubPublic(SeasonServiceInterface::class);
         $seasonService->method('getCurrentSeason')->willReturn($this->season);
         app()->instance(SeasonServiceInterface::class, $seasonService);
 
-        $bandService = $this->createMockPublic(CombatLogPollingBandServiceInterface::class);
+        $bandService = $this->createStubPublic(CombatLogPollingBandServiceInterface::class);
         $bandService->method('getSpreadBands')->willReturn([$this->spreadBand]);
         $bandService->method('getSpreadBandForHour')->willReturn($this->spreadBand);
         $bandService->method('getTopBand')->willReturn($this->topBand);
@@ -170,7 +170,7 @@ final class PollCombatLogRunsCommandTest extends PublicTestCase
         $criteriaService->method('shouldParse')->willReturn(true);
         app()->instance(CombatLogParsingCriteriaServiceInterface::class, $criteriaService);
 
-        $raiderIOApiService = $this->createMockPublic(RaiderIOApiServiceInterface::class);
+        $raiderIOApiService = $this->createStubPublic(RaiderIOApiServiceInterface::class);
         $raiderIOApiService->method('searchAdvancedRuns')->willReturn(new SearchAdvancedRunsResponse([], null));
         app()->instance(RaiderIOApiServiceInterface::class, $raiderIOApiService);
 
@@ -370,7 +370,7 @@ final class PollCombatLogRunsCommandTest extends PublicTestCase
         $healthService->expects($this->never())->method('recordDispatched');
         app()->instance(CombatLogPollingHealthServiceInterface::class, $healthService);
 
-        $dispatcher = $this->createMockPublic(Dispatcher::class);
+        $dispatcher = $this->createStubPublic(Dispatcher::class);
         $dispatcher->method('dispatch')->willThrowException(new RuntimeException('queue connection refused'));
         app()->instance(Dispatcher::class, $dispatcher);
 
@@ -810,7 +810,7 @@ final class PollCombatLogRunsCommandTest extends PublicTestCase
         $criteriaService->method('shouldParse')->willReturn(false);
         app()->instance(CombatLogParsingCriteriaServiceInterface::class, $criteriaService);
 
-        $raiderIOApiService = $this->createMockPublic(RaiderIOApiServiceInterface::class);
+        $raiderIOApiService = $this->createStubPublic(RaiderIOApiServiceInterface::class);
         $raiderIOApiService->method('searchAdvancedRuns')->willReturn(new SearchAdvancedRunsResponse([], null));
         app()->instance(RaiderIOApiServiceInterface::class, $raiderIOApiService);
 
@@ -1110,7 +1110,7 @@ final class PollCombatLogRunsCommandTest extends PublicTestCase
 
         $budgetWindow = new PollingBudgetWindow(2, 6);
 
-        $bandService = $this->createMockPublic(CombatLogPollingBandServiceInterface::class);
+        $bandService = $this->createStubPublic(CombatLogPollingBandServiceInterface::class);
         $bandService->method('getSpreadBands')->willReturn([$this->spreadBand]);
         $bandService->method('getSpreadBandForHour')->willReturn($this->spreadBand);
         $bandService->method('getTopBand')->willReturn($this->topBand);
@@ -1158,7 +1158,7 @@ final class PollCombatLogRunsCommandTest extends PublicTestCase
 
         $capturedHours = [];
 
-        $bandService = $this->createMockPublic(CombatLogPollingBandServiceInterface::class);
+        $bandService = $this->createStubPublic(CombatLogPollingBandServiceInterface::class);
         $bandService->method('getSpreadBands')->willReturn([$this->spreadBand]);
         $bandService->method('getSpreadBandForHour')->willReturnCallback(
             function (Season $season, int $hour) use (&$capturedHours): KeyLevelBand {
@@ -1210,7 +1210,7 @@ final class PollCombatLogRunsCommandTest extends PublicTestCase
 
         $run = $this->makeRun(1051, $this->challengeModeId);
 
-        $raiderIOApiService = $this->createMockPublic(RaiderIOApiServiceInterface::class);
+        $raiderIOApiService = $this->createStubPublic(RaiderIOApiServiceInterface::class);
         $raiderIOApiService->method('searchAdvancedRuns')->willReturnCallback(
             function (SearchAdvancedRunsFilter $filter) use ($run): SearchAdvancedRunsResponse {
                 Carbon::setTestNow(Carbon::now()->addSeconds(2));
@@ -1307,7 +1307,7 @@ final class PollCombatLogRunsCommandTest extends PublicTestCase
         $this->capturedMythicLevelMaxes = [];
         $this->capturedFilters          = [];
 
-        $raiderIOApiService = $this->createMockPublic(RaiderIOApiServiceInterface::class);
+        $raiderIOApiService = $this->createStubPublic(RaiderIOApiServiceInterface::class);
         $raiderIOApiService->method('searchAdvancedRuns')->willReturnCallback(
             function (SearchAdvancedRunsFilter $filter) use ($spreadRuns, $topRuns): SearchAdvancedRunsResponse {
                 $this->capturedMythicLevelMins[]  = $filter->mythicLevelMin;
@@ -1335,7 +1335,7 @@ final class PollCombatLogRunsCommandTest extends PublicTestCase
         $this->capturedMythicLevelMaxes = [];
         $this->capturedFilters          = [];
 
-        $raiderIOApiService = $this->createMockPublic(RaiderIOApiServiceInterface::class);
+        $raiderIOApiService = $this->createStubPublic(RaiderIOApiServiceInterface::class);
         $raiderIOApiService->method('searchAdvancedRuns')->willReturnCallback(
             function (SearchAdvancedRunsFilter $filter) use ($topBandPages, $repeatLastPage): SearchAdvancedRunsResponse {
                 $this->capturedMythicLevelMins[]  = $filter->mythicLevelMin;

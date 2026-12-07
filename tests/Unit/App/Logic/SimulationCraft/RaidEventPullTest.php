@@ -23,22 +23,23 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use Tests\TestCase;
 
 #[Group('SimulationCraft')]
 final class RaidEventPullTest extends TestCase
 {
-    private CoordinatesServiceInterface&MockObject $coordinatesService;
+    private CoordinatesServiceInterface&Stub $coordinatesService;
 
-    private SimulationCraftRaidEventsOptions&MockObject $options;
+    private SimulationCraftRaidEventsOptions&Stub $options;
 
     #[\Override]
     protected function setUp(): void
     {
         parent::setUp();
 
-        $this->coordinatesService = $this->createMock(CoordinatesServiceInterface::class);
-        $this->options            = $this->createMock(SimulationCraftRaidEventsOptions::class);
+        $this->coordinatesService = $this->createStub(CoordinatesServiceInterface::class);
+        $this->options            = $this->createStub(SimulationCraftRaidEventsOptions::class);
     }
 
     private function makeFloor(int $id): Floor

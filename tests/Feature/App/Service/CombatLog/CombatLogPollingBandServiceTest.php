@@ -103,7 +103,7 @@ final class CombatLogPollingBandServiceTest extends PublicTestCase
     public function getMaxKeyLevel_givenProbeFails_failsClosedInsteadOfParsingEverything(): void
     {
         // Arrange
-        $raiderIOApiService = $this->createMockPublic(RaiderIOApiServiceInterface::class);
+        $raiderIOApiService = $this->createStubPublic(RaiderIOApiServiceInterface::class);
         $raiderIOApiService->method('searchAdvancedRuns')->willThrowException(new RuntimeException('upstream down'));
         $service = new CombatLogPollingBandService($raiderIOApiService, LoggingFixtures::createCombatLogPollingBandServiceLogging($this));
 
@@ -127,7 +127,7 @@ final class CombatLogPollingBandServiceTest extends PublicTestCase
         Carbon::setTestNow(Carbon::create(2026, 3, 4, 12));
         $this->assertSame(24, $this->makeService(fn(int $level): int => $level <= 24 ? 300 : 0)->getMaxKeyLevel($this->season));
 
-        $raiderIOApiService = $this->createMockPublic(RaiderIOApiServiceInterface::class);
+        $raiderIOApiService = $this->createStubPublic(RaiderIOApiServiceInterface::class);
         $raiderIOApiService->method('searchAdvancedRuns')->willThrowException(new RuntimeException('upstream down'));
         $failingService = new CombatLogPollingBandService($raiderIOApiService, LoggingFixtures::createCombatLogPollingBandServiceLogging($this));
         Carbon::setTestNow(Carbon::now()->addMinutes(self::CACHE_MINUTES + 1));
@@ -166,7 +166,7 @@ final class CombatLogPollingBandServiceTest extends PublicTestCase
     public function getMaxKeyLevel_givenUnreadableRunCount_failsClosedInsteadOfWalkingDown(): void
     {
         // Arrange
-        $raiderIOApiService = $this->createMockPublic(RaiderIOApiServiceInterface::class);
+        $raiderIOApiService = $this->createStubPublic(RaiderIOApiServiceInterface::class);
         $raiderIOApiService->method('searchAdvancedRuns')->willReturn(new SearchAdvancedRunsResponse([], null));
         $service = new CombatLogPollingBandService($raiderIOApiService, LoggingFixtures::createCombatLogPollingBandServiceLogging($this));
 
@@ -452,7 +452,7 @@ final class CombatLogPollingBandServiceTest extends PublicTestCase
      */
     private function makeService(callable $runCountForLevel): CombatLogPollingBandService
     {
-        $raiderIOApiService = $this->createMockPublic(RaiderIOApiServiceInterface::class);
+        $raiderIOApiService = $this->createStubPublic(RaiderIOApiServiceInterface::class);
         $raiderIOApiService->method('searchAdvancedRuns')->willReturnCallback(
             function (SearchAdvancedRunsFilter $filter) use ($runCountForLevel): SearchAdvancedRunsResponse {
                 // The probe asks about exactly one level at a time

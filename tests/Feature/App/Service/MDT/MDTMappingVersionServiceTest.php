@@ -37,7 +37,7 @@ final class MDTMappingVersionServiceTest extends PublicTestCase
 
             // Seeded enemies elsewhere on the floor can miss their MDT clone too, so record every call
             $loggedMissingClones = [];
-            $log                 = $this->createMock(MDTMappingVersionServiceLoggingInterface::class);
+            $log                 = $this->createStub(MDTMappingVersionServiceLoggingInterface::class);
             $log->method('getFloorAccuracyNoCloneFound')->willReturnCallback(
                 static function (int $mdtNpcId, int $cloneIndex) use (&$loggedMissingClones): void {
                     $loggedMissingClones[] = [$mdtNpcId, $cloneIndex];

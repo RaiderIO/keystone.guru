@@ -4,6 +4,7 @@ namespace Tests\TestCases;
 
 use PHPUnit\Framework\MockObject\MockBuilder;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use Tests\TestCase;
 
 abstract class PublicTestCase extends TestCase
@@ -16,6 +17,16 @@ abstract class PublicTestCase extends TestCase
     public function createMockPublic(string $originalClassName): MockObject
     {
         return parent::createMock($originalClassName);
+    }
+
+    /**
+     * @template T of object
+     * @param  class-string<T> $originalClassName
+     * @return Stub&T
+     */
+    public function createStubPublic(string $originalClassName): Stub
+    {
+        return parent::createStub($originalClassName);
     }
 
     /**

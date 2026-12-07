@@ -118,12 +118,12 @@ final class AdminToolsMdtControllerTest extends PublicTestCase
         $this->be(User::findOrFail(self::ADMIN_USER_ID));
         $dungeonRoute = DungeonRoute::factory()->create();
 
-        $mdtExportStringService = $this->createMock(MDTExportStringServiceInterface::class);
+        $mdtExportStringService = $this->createStub(MDTExportStringServiceInterface::class);
         $mdtExportStringService->method('setDungeonRoute')->willReturnSelf();
         $mdtExportStringService->method('getEncodedString')->willReturn(MDTPasteFixtures::truncatedMdt2String(1000));
         $this->app->instance(MDTExportStringServiceInterface::class, $mdtExportStringService);
 
-        $mdtImportStringService = $this->createMock(MDTImportStringServiceInterface::class);
+        $mdtImportStringService = $this->createStub(MDTImportStringServiceInterface::class);
         $mdtImportStringService->method('setEncodedString')->willReturnSelf();
         $mdtImportStringService->method('getDecoded')->willThrowException(new MDTStringTruncatedException());
         $this->app->instance(MDTImportStringServiceInterface::class, $mdtImportStringService);

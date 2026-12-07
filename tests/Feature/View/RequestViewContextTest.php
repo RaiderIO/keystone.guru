@@ -32,11 +32,11 @@ final class RequestViewContextTest extends PublicTestCase
         $expansionService->expects($this->once())
             ->method('getCurrentExpansion')
             ->willReturn($expansion);
-        $gameVersionService = $this->createMock(GameVersionServiceInterface::class);
+        $gameVersionService = $this->createStub(GameVersionServiceInterface::class);
         $requestViewContext = new RequestViewContext(
             $expansionService,
             $gameVersionService,
-            $this->createMock(NotificationServiceInterface::class),
+            $this->createStub(NotificationServiceInterface::class),
         );
 
         // Act
@@ -60,11 +60,11 @@ final class RequestViewContextTest extends PublicTestCase
         $gameVersionService->expects($this->once())
             ->method('getGameVersion')
             ->willReturn($gameVersion);
-        $expansionService   = $this->createMock(ExpansionServiceInterface::class);
+        $expansionService   = $this->createStub(ExpansionServiceInterface::class);
         $requestViewContext = new RequestViewContext(
             $expansionService,
             $gameVersionService,
-            $this->createMock(NotificationServiceInterface::class),
+            $this->createStub(NotificationServiceInterface::class),
         );
 
         // Act
@@ -199,9 +199,9 @@ final class RequestViewContextTest extends PublicTestCase
     private function createRequestViewContext(): RequestViewContext
     {
         return new RequestViewContext(
-            $this->createMock(ExpansionServiceInterface::class),
-            $this->createMock(GameVersionServiceInterface::class),
-            $this->createMock(NotificationServiceInterface::class),
+            $this->createStub(ExpansionServiceInterface::class),
+            $this->createStub(GameVersionServiceInterface::class),
+            $this->createStub(NotificationServiceInterface::class),
         );
     }
 }

@@ -153,7 +153,7 @@ final class RefreshMembershipStatusTest extends PublicTestCase
             ['id' => 'member-2', 'type' => 'member'],
         ];
 
-        $patreonService = $this->createMockPublic(PatreonServiceInterface::class);
+        $patreonService = $this->createStubPublic(PatreonServiceInterface::class);
         $patreonService->method('loadCampaignBenefits')->willReturn([]);
         $patreonService->method('loadCampaignTiers')->willReturn([]);
         $patreonService->method('loadCampaignMembers')->willReturn(new PatreonCampaignMembers($members, 1, count($members), truncated: false));
@@ -203,9 +203,9 @@ final class RefreshMembershipStatusTest extends PublicTestCase
 
         $patreonService = $this->getMockBuilderPublic(PatreonService::class)
             ->setConstructorArgs([
-                $this->createMockPublic(PatreonApiServiceInterface::class),
+                $this->createStubPublic(PatreonApiServiceInterface::class),
                 app(PatreonManualGrantRepositoryInterface::class),
-                $this->createMockPublic(PatreonServiceLoggingInterface::class),
+                $this->createStubPublic(PatreonServiceLoggingInterface::class),
             ])
             ->onlyMethods(['loadCampaignBenefits', 'loadCampaignTiers', 'loadCampaignMembers'])
             ->getMock();
@@ -241,7 +241,7 @@ final class RefreshMembershipStatusTest extends PublicTestCase
             ['id' => 'member-2', 'type' => 'member'],
         ];
 
-        $patreonService = $this->createMockPublic(PatreonServiceInterface::class);
+        $patreonService = $this->createStubPublic(PatreonServiceInterface::class);
         $patreonService->method('loadCampaignBenefits')->willReturn([]);
         $patreonService->method('loadCampaignTiers')->willReturn([]);
         $patreonService->method('loadCampaignMembers')->willReturn(new PatreonCampaignMembers($members, 1, count($members), truncated: false));
@@ -292,7 +292,7 @@ final class RefreshMembershipStatusTest extends PublicTestCase
             ['id' => 'member-3', 'type' => 'member'],
         ];
 
-        $patreonService = $this->createMockPublic(PatreonServiceInterface::class);
+        $patreonService = $this->createStubPublic(PatreonServiceInterface::class);
         $patreonService->method('loadCampaignBenefits')->willReturn([]);
         $patreonService->method('loadCampaignTiers')->willReturn([]);
         $patreonService->method('loadCampaignMembers')->willReturn(new PatreonCampaignMembers($members, 4, count($members), truncated: false));
@@ -348,7 +348,7 @@ final class RefreshMembershipStatusTest extends PublicTestCase
     public function handle_givenMembersThatCannotBeLoadedAtAll_recordsTheRunAsFailed(): void
     {
         // Arrange - null means the fetch could not even be attempted (no usable admin token)
-        $patreonService = $this->createMockPublic(PatreonServiceInterface::class);
+        $patreonService = $this->createStubPublic(PatreonServiceInterface::class);
         $patreonService->method('loadCampaignBenefits')->willReturn([]);
         $patreonService->method('loadCampaignTiers')->willReturn([]);
         $patreonService->method('loadCampaignMembers')->willReturn(null);
@@ -371,7 +371,7 @@ final class RefreshMembershipStatusTest extends PublicTestCase
         // Arrange
         $members = [['id' => 'member-1', 'type' => 'member']];
 
-        $patreonService = $this->createMockPublic(PatreonServiceInterface::class);
+        $patreonService = $this->createStubPublic(PatreonServiceInterface::class);
         $patreonService->method('loadCampaignBenefits')->willReturn([]);
         $patreonService->method('loadCampaignTiers')->willReturn([]);
         $patreonService->method('loadCampaignMembers')->willReturn(new PatreonCampaignMembers($members, 1, count($members), truncated: false));
@@ -399,10 +399,10 @@ final class RefreshMembershipStatusTest extends PublicTestCase
             ['id' => 'member-3', 'type' => 'member'],
         ];
 
-        $exceptionHandler = $this->createMockPublic(ExceptionHandler::class);
+        $exceptionHandler = $this->createStubPublic(ExceptionHandler::class);
         $this->app->instance(ExceptionHandler::class, $exceptionHandler);
 
-        $patreonService = $this->createMockPublic(PatreonServiceInterface::class);
+        $patreonService = $this->createStubPublic(PatreonServiceInterface::class);
         $patreonService->method('loadCampaignBenefits')->willReturn([]);
         $patreonService->method('loadCampaignTiers')->willReturn([]);
         $patreonService->method('loadCampaignMembers')->willReturn(new PatreonCampaignMembers($members, 1, count($members), truncated: false));
@@ -437,7 +437,7 @@ final class RefreshMembershipStatusTest extends PublicTestCase
             $members[] = ['id' => sprintf('member-%d', $i), 'type' => 'member'];
         }
 
-        $patreonService = $this->createMockPublic(PatreonServiceInterface::class);
+        $patreonService = $this->createStubPublic(PatreonServiceInterface::class);
         $patreonService->method('loadCampaignBenefits')->willReturn([]);
         $patreonService->method('loadCampaignTiers')->willReturn([]);
         $patreonService->method('loadCampaignMembers')->willReturn(new PatreonCampaignMembers($members, 1, count($members), truncated: false));
@@ -462,7 +462,7 @@ final class RefreshMembershipStatusTest extends PublicTestCase
     public function handle_givenALoadThatThrows_closesTheRunAsInterrupted(): void
     {
         // Arrange
-        $exceptionHandler = $this->createMockPublic(ExceptionHandler::class);
+        $exceptionHandler = $this->createStubPublic(ExceptionHandler::class);
         $this->app->instance(ExceptionHandler::class, $exceptionHandler);
 
         $patreonService = $this->createMockPublic(PatreonServiceInterface::class);

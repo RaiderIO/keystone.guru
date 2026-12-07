@@ -48,7 +48,7 @@ class BlockBannedIpAddressesTest extends PublicTestCase
     public function handle_GivenBannedIpAjaxRequest_ReturnsForbiddenJson(): void
     {
         // Arrange
-        $bannedIpAddressService = $this->createMockPublic(BannedIpAddressServiceInterface::class);
+        $bannedIpAddressService = $this->createStubPublic(BannedIpAddressServiceInterface::class);
         $bannedIpAddressService->method('isBanned')->willReturn(true);
 
         $middleware = new BlockBannedIpAddresses($bannedIpAddressService);
@@ -73,7 +73,7 @@ class BlockBannedIpAddressesTest extends PublicTestCase
     public function handle_GivenBannedIpJsonRequestWithoutAjaxHeader_ReturnsForbiddenJson(): void
     {
         // Arrange
-        $bannedIpAddressService = $this->createMockPublic(BannedIpAddressServiceInterface::class);
+        $bannedIpAddressService = $this->createStubPublic(BannedIpAddressServiceInterface::class);
         $bannedIpAddressService->method('isBanned')->willReturn(true);
 
         $middleware = new BlockBannedIpAddresses($bannedIpAddressService);
@@ -99,7 +99,7 @@ class BlockBannedIpAddressesTest extends PublicTestCase
     public function handle_GivenNonBannedIp_CallsNext(): void
     {
         // Arrange
-        $bannedIpAddressService = $this->createMockPublic(BannedIpAddressServiceInterface::class);
+        $bannedIpAddressService = $this->createStubPublic(BannedIpAddressServiceInterface::class);
         $bannedIpAddressService->method('isBanned')->willReturn(false);
 
         $middleware = new BlockBannedIpAddresses($bannedIpAddressService);

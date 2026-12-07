@@ -38,7 +38,7 @@ final class DungeonRouteMapContextKillZonesTest extends PublicTestCase
             ]);
             $route->load('killZones');
 
-            $coordinatesService = $this->createMockPublic(CoordinatesServiceInterface::class);
+            $coordinatesService = $this->createStubPublic(CoordinatesServiceInterface::class);
             $coordinatesService->method('convertMapLocationToFacadeMapLocation')
                 ->willReturn(new LatLng(-50.0, 50.0, $floor));
 
@@ -76,7 +76,7 @@ final class DungeonRouteMapContextKillZonesTest extends PublicTestCase
             ]);
             $route->load('killZones');
 
-            $coordinatesService = $this->createMockPublic(CoordinatesServiceInterface::class);
+            $coordinatesService = $this->createStubPublic(CoordinatesServiceInterface::class);
             $coordinatesService->method('convertMapLocationToFacadeMapLocation')
                 ->willReturn(new LatLng(-50.0, 50.0, $floor));
 

@@ -722,8 +722,8 @@ final class RaiderIOApiServiceTest extends PublicTestCase
         ?SeasonServiceInterface $seasonService = null,
     ): RaiderIOApiService&MockObject {
         /** @var MockObject&CoordinatesServiceInterface $coordinatesService */
-        $coordinatesService = $this->createMockPublic(CoordinatesServiceInterface::class);
-        $seasonService ??= $this->createMockPublic(SeasonServiceInterface::class);
+        $coordinatesService = $this->createStubPublic(CoordinatesServiceInterface::class);
+        $seasonService ??= $this->createStubPublic(SeasonServiceInterface::class);
         $service = $this->getMockBuilder(RaiderIOApiService::class)
             ->setConstructorArgs([$coordinatesService, $seasonService, $this->log])
             ->onlyMethods(['curlGet'])

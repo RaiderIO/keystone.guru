@@ -152,7 +152,7 @@ final class DiffTuningTest extends PublicTestCase
         // Arrange - the first run stored three changes; the second would replace them with none
         $this->runDiff();
 
-        $spellTuningBuildRepository = $this->createMockPublic(SpellTuningBuildRepositoryInterface::class);
+        $spellTuningBuildRepository = $this->createStubPublic(SpellTuningBuildRepositoryInterface::class);
         $spellTuningBuildRepository->method('record')->willThrowException(new RuntimeException('record failed'));
         app()->instance(SpellTuningBuildRepositoryInterface::class, $spellTuningBuildRepository);
 

@@ -18,7 +18,7 @@ final class DebugInfoContextLoggerTest extends PublicTestCase
     {
         // Arrange
         config(['app.type' => 'production']);
-        $middleware = new DebugInfoContextLogger($this->createMock(DebugInfoContextLoggerLoggingInterface::class));
+        $middleware = new DebugInfoContextLogger($this->createStub(DebugInfoContextLoggerLoggingInterface::class));
         $request    = Request::create('https://keystone.guru/patreon-link', 'GET', [
             'code'  => 'oauthcode123',
             'state' => 'oauthstate456',
@@ -43,7 +43,7 @@ final class DebugInfoContextLoggerTest extends PublicTestCase
     {
         // Arrange
         config(['app.type' => 'local']);
-        $middleware = new DebugInfoContextLogger($this->createMock(DebugInfoContextLoggerLoggingInterface::class));
+        $middleware = new DebugInfoContextLogger($this->createStub(DebugInfoContextLoggerLoggingInterface::class));
         $request    = Request::create('https://keystone.guru/patreon-link', 'GET', ['code' => 'oauthcode123']);
 
         // Act

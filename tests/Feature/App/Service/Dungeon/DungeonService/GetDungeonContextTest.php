@@ -40,20 +40,20 @@ final class GetDungeonContextTest extends PublicTestCase
         ?DungeonServiceLoggingInterface $log = null,
     ): MockObject&DungeonService {
         if ($seasonService === null) {
-            $seasonService = $this->createMockPublic(SeasonServiceInterface::class);
+            $seasonService = $this->createStubPublic(SeasonServiceInterface::class);
             $seasonService->method('getCurrentSeason')->willReturn(null);
         }
 
         /** @var MockObject&DungeonService $service */
         $service = $this->getMockBuilderPublic(DungeonService::class)
             ->setConstructorArgs([
-                $cookieService ?? $this->createMockPublic(CookieServiceInterface::class),
+                $cookieService ?? $this->createStubPublic(CookieServiceInterface::class),
                 $seasonService,
-                $log ?? $this->createMockPublic(DungeonServiceLoggingInterface::class),
+                $log ?? $this->createStubPublic(DungeonServiceLoggingInterface::class),
                 $gameVersionService ?? $this->createMockPublic(GameVersionServiceInterface::class),
                 app(DungeonRepositoryInterface::class),
-                $this->createMockPublic(PageViewCountRepositoryInterface::class),
-                $this->createMockPublic(CacheServiceInterface::class),
+                $this->createStubPublic(PageViewCountRepositoryInterface::class),
+                $this->createStubPublic(CacheServiceInterface::class),
             ])
             ->onlyMethods(['setDungeonContext'])
             ->getMock();
@@ -197,7 +197,7 @@ final class GetDungeonContextTest extends PublicTestCase
         $expectedDungeon = $currentSeason->dungeons->first();
         $this->assertNotNull($expectedDungeon);
         $this->assertNotSame($retailGameVersion->expansion_id, $expectedDungeon->expansion_id);
-        $seasonService = $this->createMockPublic(SeasonServiceInterface::class);
+        $seasonService = $this->createStubPublic(SeasonServiceInterface::class);
         $seasonService->method('getCurrentSeason')->willReturn($currentSeason);
 
         $service = $this->buildService(gameVersionService: $gameVersionService, seasonService: $seasonService);

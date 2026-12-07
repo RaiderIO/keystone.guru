@@ -255,7 +255,7 @@ final class MDTMappingImportCrashRecoveryTest extends PublicTestCase
         $forcedFailureMessage = 'Forced failure to test partial-failure accumulation (#3755)';
 
         /** @var MDTMappingImportServiceLoggingInterface&MockObject $mockLog */
-        $mockLog = $this->createMockPublic(MDTMappingImportServiceLoggingInterface::class);
+        $mockLog = $this->createStubPublic(MDTMappingImportServiceLoggingInterface::class);
         $mockLog->method('importNpcsUpdateExistingNpc')
             ->willThrowException(new RuntimeException($forcedFailureMessage));
 

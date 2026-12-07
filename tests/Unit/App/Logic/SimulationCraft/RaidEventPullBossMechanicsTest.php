@@ -446,7 +446,7 @@ final class RaidEventPullBossMechanicsTest extends TestCase
             return $enemy;
         }, $npcs)));
 
-        return new RaidEventPull($this->createMock(CoordinatesServiceInterface::class), $this->makeOptions(), $mechanics)
+        return new RaidEventPull($this->createStub(CoordinatesServiceInterface::class), $this->makeOptions(), $mechanics)
             ->calculateRaidEventPullEnemies($killZone, [], null, $pullNumber);
     }
 

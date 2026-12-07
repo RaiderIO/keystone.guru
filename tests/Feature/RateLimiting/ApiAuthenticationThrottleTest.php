@@ -204,7 +204,7 @@ final class ApiAuthenticationThrottleTest extends PublicTestCase
     public function handle_givenAlreadyVerifiedCredentials_isNotThrottled(): void
     {
         // Arrange - a full bucket, and a caller whose credentials a previous request already verified
-        $userService = $this->createMockPublic(UserServiceInterface::class);
+        $userService = $this->createStubPublic(UserServiceInterface::class);
         $userService->method('hasVerifiedCredentialsCached')->willReturn(true);
 
         $middleware = new ApiAuthenticationThrottle($userService, app(UserRepositoryInterface::class));
@@ -506,7 +506,7 @@ final class ApiAuthenticationThrottleTest extends PublicTestCase
 
     private function middleware(): ApiAuthenticationThrottle
     {
-        $userService = $this->createMockPublic(UserServiceInterface::class);
+        $userService = $this->createStubPublic(UserServiceInterface::class);
         $userService->method('hasVerifiedCredentialsCached')->willReturn(false);
 
         return new ApiAuthenticationThrottle($userService, app(UserRepositoryInterface::class));

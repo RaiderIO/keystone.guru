@@ -194,10 +194,10 @@ final class GetGameVersionTest extends PublicTestCase
      */
     private function buildService(Collection $activeGameVersions): GameVersionService
     {
-        $viewService = $this->createMockPublic(ViewServiceInterface::class);
+        $viewService = $this->createStubPublic(ViewServiceInterface::class);
         $viewService->method('getAllGameVersions')->willReturn($activeGameVersions);
 
-        return new GameVersionService($this->createMockPublic(CookieServiceInterface::class), $viewService);
+        return new GameVersionService($this->createStubPublic(CookieServiceInterface::class), $viewService);
     }
 
     private function countGameVersionQueries(Closure $callback): int

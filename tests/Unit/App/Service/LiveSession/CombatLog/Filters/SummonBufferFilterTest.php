@@ -20,8 +20,8 @@ final class SummonBufferFilterTest extends PublicTestCase
     {
         // Arrange
         $filter = new SummonBufferFilter();
-        $event  = $this->createMock(CombatLogEvent::class);
-        $event->method('getSuffix')->willReturn($this->createMock(Summon::class));
+        $event  = $this->createStub(CombatLogEvent::class);
+        $event->method('getSuffix')->willReturn($this->createStub(Summon::class));
 
         // Act & Assert
         $this->assertTrue($filter->shouldKeep($event));
@@ -32,8 +32,8 @@ final class SummonBufferFilterTest extends PublicTestCase
     {
         // Arrange
         $filter = new SummonBufferFilter();
-        $event  = $this->createMock(CombatLogEvent::class);
-        $event->method('getSuffix')->willReturn($this->createMock(Suffix::class));
+        $event  = $this->createStub(CombatLogEvent::class);
+        $event->method('getSuffix')->willReturn($this->createStub(Suffix::class));
 
         // Act & Assert
         $this->assertFalse($filter->shouldKeep($event));
@@ -44,7 +44,7 @@ final class SummonBufferFilterTest extends PublicTestCase
     {
         // Arrange
         $filter = new SummonBufferFilter();
-        $event  = $this->createMock(BaseEvent::class);
+        $event  = $this->createStub(BaseEvent::class);
 
         // Act & Assert
         $this->assertFalse($filter->shouldKeep($event));

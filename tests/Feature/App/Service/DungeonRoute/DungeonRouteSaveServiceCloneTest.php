@@ -34,7 +34,7 @@ final class DungeonRouteSaveServiceCloneTest extends DungeonRouteSaveServiceTest
         $source = DungeonRoute::factory()->create(['author_id' => $author->id, 'team_id' => $team->id]);
         Auth::login($cloner);
 
-        $thumbnailService = $this->createMockPublic(ThumbnailServiceInterface::class);
+        $thumbnailService = $this->createStubPublic(ThumbnailServiceInterface::class);
         $thumbnailService->method('copyThumbnails')->willReturn(null);
 
         $service = $this->buildService(thumbnailService: $thumbnailService);
@@ -73,7 +73,7 @@ final class DungeonRouteSaveServiceCloneTest extends DungeonRouteSaveServiceTest
             'published_state_id' => PublishedState::ALL[PublishedState::WORLD],
         ]);
 
-        $thumbnailService = $this->createMockPublic(ThumbnailServiceInterface::class);
+        $thumbnailService = $this->createStubPublic(ThumbnailServiceInterface::class);
         $thumbnailService->method('copyThumbnails')->willReturn(null);
 
         $service = $this->buildService(thumbnailService: $thumbnailService);
@@ -110,7 +110,7 @@ final class DungeonRouteSaveServiceCloneTest extends DungeonRouteSaveServiceTest
             'ai_model'       => 'gpt-5',
         ]);
 
-        $thumbnailService = $this->createMockPublic(ThumbnailServiceInterface::class);
+        $thumbnailService = $this->createStubPublic(ThumbnailServiceInterface::class);
         $thumbnailService->method('copyThumbnails')->willReturn(null);
 
         $service = $this->buildService(thumbnailService: $thumbnailService);
@@ -144,7 +144,7 @@ final class DungeonRouteSaveServiceCloneTest extends DungeonRouteSaveServiceTest
             'ai_managed'  => true,
         ]);
 
-        $thumbnailService = $this->createMockPublic(ThumbnailServiceInterface::class);
+        $thumbnailService = $this->createStubPublic(ThumbnailServiceInterface::class);
         $thumbnailService->method('copyThumbnails')->willReturn(null);
 
         $service = $this->buildService(thumbnailService: $thumbnailService);
@@ -177,7 +177,7 @@ final class DungeonRouteSaveServiceCloneTest extends DungeonRouteSaveServiceTest
             'published_state_id' => PublishedState::ALL[PublishedState::WORLD],
         ]);
 
-        $thumbnailService = $this->createMockPublic(ThumbnailServiceInterface::class);
+        $thumbnailService = $this->createStubPublic(ThumbnailServiceInterface::class);
         $thumbnailService->method('copyThumbnails')->willReturn(null);
 
         $service = $this->buildService(thumbnailService: $thumbnailService);
@@ -248,7 +248,7 @@ final class DungeonRouteSaveServiceCloneTest extends DungeonRouteSaveServiceTest
                 'map_icon_type_id'   => MapIconType::ALL[MapIconType::MAP_ICON_TYPE_COMMENT],
             ]);
 
-            $thumbnailService = $this->createMockPublic(ThumbnailServiceInterface::class);
+            $thumbnailService = $this->createStubPublic(ThumbnailServiceInterface::class);
             $thumbnailService->method('copyThumbnails')->willReturn(null);
 
             $service = $this->buildService(thumbnailService: $thumbnailService);
@@ -289,7 +289,7 @@ final class DungeonRouteSaveServiceCloneTest extends DungeonRouteSaveServiceTest
         ]);
 
         try {
-            $thumbnailService = $this->createMockPublic(ThumbnailServiceInterface::class);
+            $thumbnailService = $this->createStubPublic(ThumbnailServiceInterface::class);
             $thumbnailService->method('copyThumbnails')->willReturn(null);
 
             $service = $this->buildService(thumbnailService: $thumbnailService);
