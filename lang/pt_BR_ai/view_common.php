@@ -657,7 +657,7 @@ return [
                 'share'                          => 'Compartilhar',
                 'copy_mdt_string'                => 'Copiar string MDT',
                 'route_actions'                  => 'Ações da rota',
-                'more'                           => '',
+                'more'                           => 'Mais',
                 'import_mdt_string'              => 'Importar string MDT',
                 'start_live_session'             => 'Iniciar sessão ao vivo',
                 'start_live_session_paragraph_1' => 'Uma vez que você começar a rodar sua rota no jogo, poderá criar uma sessão ao vivo onde o Keystone.guru irá ajudá-lo a completar sua chave M+. Você pode seguir os movimentos do mapa de outro usuário selecionando a opção ao clicar no ícone/iniciais dele no cabeçalho superior.',

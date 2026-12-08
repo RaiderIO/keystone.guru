@@ -657,7 +657,7 @@ return [
                 'share'                          => '分享',
                 'copy_mdt_string'                => '复制MDT字符串',
                 'route_actions'                  => '路线操作',
-                'more'                           => '',
+                'more'                           => '更多',
                 'import_mdt_string'              => '导入 MDT 字符串',
                 'start_live_session'             => '开始实时会话',
                 'start_live_session_paragraph_1' => '一旦您在游戏中开始运行路线，您可以创建一个实时会话，Keystone.guru将帮助您完成您的M+钥匙。您可以通过点击顶部标题中的图标/首字母选择选项，跟随其他用户的地图移动。',
