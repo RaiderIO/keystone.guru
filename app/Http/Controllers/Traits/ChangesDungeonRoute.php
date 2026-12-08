@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Traits;
 
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\DungeonRoute\DungeonRouteChange;
-use App\Models\TeamUser;
 use Exception;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
@@ -57,7 +56,7 @@ trait ChangesDungeonRoute
                 'dungeon_route_id' => $dungeonRoute->id,
                 'user_id'          => $user?->id,
                 'team_id'          => $dungeonRoute->team_id,
-                'team_role'        => $teamRole === null ? null : TeamUser::ALL_ROLES[$teamRole],
+                'team_role'        => $teamRole?->rank(),
                 'model_id'         => $beforeModel?->getKey() ?? $afterModel?->getKey(),
                 'model_class'      => ($beforeModel ?? $afterModel)::class,
                 'before'           => $beforeModel !== null ? json_encode(array_intersect_key($beforeAttributes, $changedKeys)) : null,
