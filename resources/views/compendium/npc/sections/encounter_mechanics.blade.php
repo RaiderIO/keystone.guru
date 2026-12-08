@@ -102,11 +102,15 @@ foreach ($encounterMechanics->npcMechanics as $mechanic) {
 $lines = array_filter($lines, static fn(array $line) => $line['html'] !== null);
 ?>
 @if($lines !== [])
-    <ul class="mb-0">
+    <ul class="list-unstyled mb-0">
         @foreach($lines as $line)
-            <li>
-                {!! $line['html'] !!}
-                <span class="text-muted">({{ __(sprintf('%s.evidence', $translationKey), ['count' => $line['mechanic']->run_count, 'total' => $line['mechanic']->total_run_count]) }})</span>
+            <li class="compendium_encounter_mechanic">
+                @include('common.general.confidencering', [
+                    'count' => $line['mechanic']->run_count,
+                    'total' => $line['mechanic']->total_run_count,
+                    'label' => __(sprintf('%s.evidence', $translationKey), ['count' => $line['mechanic']->run_count, 'total' => $line['mechanic']->total_run_count]),
+                ])
+                <span>{!! $line['html'] !!}</span>
             </li>
         @endforeach
     </ul>

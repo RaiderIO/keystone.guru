@@ -669,3 +669,20 @@ a.compendium_class_tile img {
         row-gap: 0.1rem;
     }
 }
+
+/* ===== Boss mechanics: the confidence ring stands in for the list bullet ===== */
+
+.compendium_encounter_mechanic {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+}
+
+.compendium_encounter_mechanic + .compendium_encounter_mechanic {
+    margin-top: 0.25rem;
+}
+
+/* Centres the ring on the first line of a wrapped mechanic */
+.compendium_encounter_mechanic .confidence_ring {
+    margin-top: calc((1lh - 16px) / 2);
+}
