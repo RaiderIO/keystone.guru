@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\View;
 
+use App\Features\WalkGraphAggroReachability;
 use App\Features\WalkGraphKillZonePaths;
 use App\Models\Expansion;
 use App\Models\GameVersion\GameVersion;
@@ -193,6 +194,50 @@ final class RequestViewContextTest extends PublicTestCase
             'feature active, straight'   => [true, false, false],
             'feature inactive, walked'   => [false, true, false],
             'feature inactive, straight' => [false, false, false],
+        ];
+    }
+
+    #[Test]
+    #[DataProvider('shouldKillZonePathAvoidAggro_dataProvider')]
+    public function shouldKillZonePathAvoidAggro_givenFeaturesAndPreference_returnsWhetherAllAllowIt(
+        bool $walkGraphActive,
+        bool $killZonePathWalked,
+        bool $aggroReachabilityActive,
+        bool $expected,
+    ): void {
+        // Arrange
+        $user = User::factory()->create(['kill_zone_path_walked' => $killZonePathWalked]);
+        $this->actingAs($user->refresh());
+        foreach ([WalkGraphKillZonePaths::class => $walkGraphActive, WalkGraphAggroReachability::class => $aggroReachabilityActive] as $feature => $active) {
+            if ($active) {
+                Feature::for($user)->activate($feature);
+            } else {
+                Feature::for($user)->deactivate($feature);
+            }
+        }
+
+        try {
+            // Act
+            $result = $this->createRequestViewContext()->shouldKillZonePathAvoidAggro();
+
+            // Assert
+            $this->assertSame($expected, $result);
+        } finally {
+            Feature::for($user)->forget([WalkGraphKillZonePaths::class, WalkGraphAggroReachability::class]);
+            $user->delete();
+        }
+    }
+
+    /**
+     * @return array<string, array{bool, bool, bool, bool}>
+     */
+    public static function shouldKillZonePathAvoidAggro_dataProvider(): array
+    {
+        return [
+            'walked, aggro active'          => [true, true, true, true],
+            'walked, aggro inactive'        => [true, true, false, false],
+            'straight, aggro active'        => [true, false, true, false],
+            'walk graph inactive, aggro on' => [false, true, true, false],
         ];
     }
 

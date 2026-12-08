@@ -1679,7 +1679,7 @@ class DungeonRoute extends Model implements TracksPageViewInterface
      * Whether the enemy spawns at all given this route's teeming setting. Enemies that are not teeming-specific
      * (teeming === null) always spawn.
      */
-    private function isEnemyVisibleForTeeming(Enemy $enemy): bool
+    public function isEnemyVisibleForTeeming(Enemy $enemy): bool
     {
         return match ($enemy->teeming) {
             Enemy::TEEMING_VISIBLE => (bool)$this->teeming,

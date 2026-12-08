@@ -38,20 +38,24 @@ interface MapContextServiceInterface
 
     /**
      * @param bool $followKillZonePathWalkGraph see {@see KillZonePathServiceInterface::calculateForRoute()}
+     * @param bool $avoidKillZonePathAggro      see {@see KillZonePathServiceInterface::calculateForRoute()}
      */
     public function createMapContextDungeonRoute(
         DungeonRoute $dungeonRoute,
         string       $mapFacadeStyle,
         bool         $followKillZonePathWalkGraph,
+        bool         $avoidKillZonePathAggro = false,
     ): MapContextDungeonRoute;
 
     /**
      * @param bool $followKillZonePathWalkGraph see {@see KillZonePathServiceInterface::calculateForRoute()}
+     * @param bool $avoidKillZonePathAggro      see {@see KillZonePathServiceInterface::calculateForRoute()}
      */
     public function createMapContextLiveSession(
         LiveSession $liveSession,
         string      $mapFacadeStyle,
         bool        $followKillZonePathWalkGraph,
+        bool        $avoidKillZonePathAggro = false,
     ): MapContextLiveSession;
 
     public function createMapContextDungeonRouteSearch(

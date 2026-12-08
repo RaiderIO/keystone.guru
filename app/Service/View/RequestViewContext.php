@@ -2,6 +2,7 @@
 
 namespace App\Service\View;
 
+use App\Features\WalkGraphAggroReachability;
 use App\Features\WalkGraphKillZonePaths;
 use App\Models\Expansion;
 use App\Models\GameServerRegion;
@@ -44,6 +45,8 @@ class RequestViewContext implements RequestViewContextInterface
     private ?bool $isKillZonePathWalkGraphAvailable = null;
 
     private ?bool $isKillZonePathWalked = null;
+
+    private ?bool $isAggroReachabilityAvailable = null;
 
     public function __construct(
         private readonly ExpansionServiceInterface    $expansionService,
@@ -114,6 +117,12 @@ class RequestViewContext implements RequestViewContextInterface
     public function shouldFollowKillZonePathWalkGraph(): bool
     {
         return $this->isKillZonePathWalkGraphAvailable() && $this->isKillZonePathWalked();
+    }
+
+    public function shouldKillZonePathAvoidAggro(): bool
+    {
+        return $this->shouldFollowKillZonePathWalkGraph() &&
+            ($this->isAggroReachabilityAvailable ??= Feature::for($this->getUser())->active(WalkGraphAggroReachability::class));
     }
 
     /**

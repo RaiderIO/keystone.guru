@@ -72,7 +72,7 @@ class AjaxDungeonRouteSearchController extends Controller
 
         try {
             return response()->json(
-                $mapContextService->createMapContextDungeonRoute($dungeonRoute, User::getCurrentUserMapFacadeStyle(), $requestViewContext->shouldFollowKillZonePathWalkGraph())->toArray(),
+                $mapContextService->createMapContextDungeonRoute($dungeonRoute, User::getCurrentUserMapFacadeStyle(), $requestViewContext->shouldFollowKillZonePathWalkGraph(), $requestViewContext->shouldKillZonePathAvoidAggro())->toArray(),
             );
         } catch (Exception $exception) {
             return response()->json(

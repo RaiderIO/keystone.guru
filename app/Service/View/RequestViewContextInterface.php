@@ -56,4 +56,10 @@ interface RequestViewContextInterface
      * they have not switched it off.
      */
     public function shouldFollowKillZonePathWalkGraph(): bool;
+
+    /**
+     * Whether the line between pulls should also walk around the enemies still standing, for the current user: it
+     * follows the walk graph and aggro reachability is available to them.
+     */
+    public function shouldKillZonePathAvoidAggro(): bool;
 }

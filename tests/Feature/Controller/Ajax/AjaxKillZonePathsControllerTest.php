@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Controller\Ajax;
 
+use App\Features\WalkGraphAggroReachability;
 use App\Features\WalkGraphKillZonePaths;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\Floor\Floor;
@@ -68,6 +69,50 @@ final class AjaxKillZonePathsControllerTest extends DungeonRouteTestBase
         return [
             'walked'   => [true],
             'straight' => [false],
+        ];
+    }
+
+    #[Test]
+    #[DataProvider('paths_givenUserWithAggroReachabilityFeature_dataProvider')]
+    public function paths_givenUserFollowingTheWalkGraph_avoidsAggroOnlyWithTheAggroReachabilityFeature(bool $aggroReachabilityActive): void
+    {
+        // Arrange
+        $user = User::factory()->create(['kill_zone_path_walked' => true]);
+        $this->actingAs($user->refresh());
+        Feature::for($user)->activate(WalkGraphKillZonePaths::class);
+        if ($aggroReachabilityActive) {
+            Feature::for($user)->activate(WalkGraphAggroReachability::class);
+        } else {
+            Feature::for($user)->deactivate(WalkGraphAggroReachability::class);
+        }
+
+        $killZonePathService = $this->createMock(KillZonePathServiceInterface::class);
+        $killZonePathService->expects($this->once())
+            ->method('calculateForRoute')
+            ->with($this->anything(), $this->anything(), true, $aggroReachabilityActive)
+            ->willReturn([]);
+        $this->app->instance(KillZonePathServiceInterface::class, $killZonePathService);
+
+        try {
+            // Act
+            $response = $this->get(sprintf('/ajax/%s/killzone/paths', $this->dungeonRoute->public_key));
+
+            // Assert
+            $response->assertOk();
+        } finally {
+            Feature::for($user)->forget([WalkGraphKillZonePaths::class, WalkGraphAggroReachability::class]);
+            $user->delete();
+        }
+    }
+
+    /**
+     * @return array<string, array{bool}>
+     */
+    public static function paths_givenUserWithAggroReachabilityFeature_dataProvider(): array
+    {
+        return [
+            'aggro reachability active'   => [true],
+            'aggro reachability inactive' => [false],
         ];
     }
 

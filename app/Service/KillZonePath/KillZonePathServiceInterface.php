@@ -2,6 +2,7 @@
 
 namespace App\Service\KillZonePath;
 
+use App\Features\WalkGraphAggroReachability;
 use App\Features\WalkGraphKillZonePaths;
 use App\Logic\Structs\PathStep;
 use App\Models\DungeonRoute\DungeonRoute;
@@ -22,10 +23,13 @@ interface KillZonePathServiceInterface
      *
      * @param bool $followWalkGraph whether {@see WalkGraphKillZonePaths} is active for the viewer and they want the
      *                              walked line ({@see RequestViewContextInterface::shouldFollowKillZonePathWalkGraph()})
+     * @param bool $avoidAggro      with $followWalkGraph: whether {@see WalkGraphAggroReachability} is active for the
+     *                              viewer. A same-floor segment then walks around the enemies still standing when it is
+     *                              walked, where the walk graph has a way around them; otherwise it keeps the walked line.
      *
      * @return list<list<array{lat: float, lng: float, floor_id: int|null}>|array{points: list<array{lat: float, lng: float, floor_id: int|null}>, transport: true}>
      */
-    public function calculateForRoute(DungeonRoute $dungeonRoute, bool $useFacade, bool $followWalkGraph): array;
+    public function calculateForRoute(DungeonRoute $dungeonRoute, bool $useFacade, bool $followWalkGraph, bool $avoidAggro = false): array;
 
     /**
      * Returns the shortest path to each kill zone, keyed by kill zone ID.

@@ -265,6 +265,95 @@ final class PackReachabilityServiceTest extends PublicTestCase
         $this->assertEqualsWithDelta(120.0, $withMiddleKilled[0]['distance'], 0.1);
     }
 
+    #[Test]
+    public function getAggroFreeDetours_givenPackInTheWayAndPacksAtBothEnds_returnsTheWalkAroundTheMiddleOne(): void
+    {
+        // Arrange - the packs at both ends stand too: the walk starts and ends next to them anyway
+        $this->createWalkGraph(self::CORRIDOR_WITH_BYPASS);
+        $this->createPackAtCell(0, 0);
+        $this->createPackAtCell(20, 0);
+        $this->createPackAtCell(40, 0);
+
+        // Act
+        $detours = app(PackReachabilityServiceInterface::class)->getAggroFreeDetours(
+            $this->floor,
+            ['from' => $this->cellIngameXY(0, 0), 'to' => $this->cellIngameXY(40, 0)],
+            [['from', 'to', $this->getEnemies()]],
+        );
+
+        // Assert - 120 yd along the corridor, plus 20 cells (60 yd) up and down the loop around the middle pack
+        $this->assertEqualsWithDelta(180.0, $detours['from']['to']['distance'] ?? null, 0.1);
+        $this->assertSame(
+            [[0, 0], [10, 0], [10, 10], [30, 10], [30, 0], [40, 0]],
+            $this->toCells($detours['from']['to']['path']),
+        );
+        $this->assertSame(
+            [[40, 0], [30, 0], [30, 10], [10, 10], [10, 0], [0, 0]],
+            $this->toCells($detours['to']['from']['path']),
+        );
+    }
+
+    #[Test]
+    public function getAggroFreeDetours_givenPackInTheWayKilled_returnsNoDetour(): void
+    {
+        // Arrange
+        $this->createWalkGraph(self::CORRIDOR_WITH_BYPASS);
+        $this->createPackAtCell(0, 0);
+        $middle = $this->createPackAtCell(20, 0);
+        $this->createPackAtCell(40, 0);
+        $points  = ['from' => $this->cellIngameXY(0, 0), 'to' => $this->cellIngameXY(40, 0)];
+        $service = app(PackReachabilityServiceInterface::class);
+
+        // Act
+        $withMiddleStanding = $service->getAggroFreeDetours($this->floor, $points, [['from', 'to', $this->getEnemies()]]);
+        $withMiddleKilled   = $service->getAggroFreeDetours(
+            $this->floor,
+            $points,
+            [['from', 'to', $this->getEnemies()->where('enemy_pack_id', '!=', $middle->id)]],
+        );
+
+        // Assert
+        $this->assertArrayHasKey('from', $withMiddleStanding);
+        $this->assertSame([], $withMiddleKilled);
+    }
+
+    #[Test]
+    public function getAggroFreeDetours_givenNoWayAroundThePackInTheWay_returnsNoDetour(): void
+    {
+        // Arrange
+        $this->createWalkGraph(self::CORRIDOR);
+        $this->createPackAtCell(20, 0);
+
+        // Act
+        $detours = app(PackReachabilityServiceInterface::class)->getAggroFreeDetours(
+            $this->floor,
+            ['from' => $this->cellIngameXY(0, 0), 'to' => $this->cellIngameXY(40, 0)],
+            [['from', 'to', $this->getEnemies()]],
+        );
+
+        // Assert
+        $this->assertSame([], $detours);
+    }
+
+    #[Test]
+    public function getAggroFreeDetours_givenDetourLongerThanTheMaxDetourRatio_returnsNoDetour(): void
+    {
+        // Arrange - the detour is 1.5 times the direct walk
+        config(['keystoneguru.walk_graph.aggro.max_detour_ratio' => 1.4]);
+        $this->createWalkGraph(self::CORRIDOR_WITH_BYPASS);
+        $this->createPackAtCell(20, 0);
+
+        // Act
+        $detours = app(PackReachabilityServiceInterface::class)->getAggroFreeDetours(
+            $this->floor,
+            ['from' => $this->cellIngameXY(0, 0), 'to' => $this->cellIngameXY(40, 0)],
+            [['from', 'to', $this->getEnemies()]],
+        );
+
+        // Assert
+        $this->assertSame([], $detours);
+    }
+
     /**
      * @param  list<int>                                                                                              $killedEnemyPackIds
      * @return array{enemyPacks: EloquentCollection<int, EnemyPack>, standingEnemies: EloquentCollection<int, Enemy>}
@@ -412,6 +501,23 @@ final class PackReachabilityServiceTest extends PublicTestCase
 
         $enemyPatrol->update(['polyline_id' => $polyline->id]);
         $enemy->update(['enemy_patrol_id' => $enemyPatrol->id]);
+    }
+
+    private function cellIngameXY(int $cellX, int $cellY): IngameXY
+    {
+        return new IngameXY(($this->baseCellX + $cellX + 0.5) * self::CELL_SIZE, ($this->baseCellY + $cellY + 0.5) * self::CELL_SIZE, $this->floor);
+    }
+
+    /**
+     * @param  list<IngameXY>        $path
+     * @return list<array{int, int}> the cell offset of each point
+     */
+    private function toCells(array $path): array
+    {
+        return array_map(fn(IngameXY $point): array => [
+            (int)round($point->getX() / self::CELL_SIZE - 0.5) - $this->baseCellX,
+            (int)round($point->getY() / self::CELL_SIZE - 0.5) - $this->baseCellY,
+        ], $path);
     }
 
     private function cellLatLng(int $cellX, int $cellY): LatLng

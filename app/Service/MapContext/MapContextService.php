@@ -79,6 +79,7 @@ readonly class MapContextService implements MapContextServiceInterface
         DungeonRoute $dungeonRoute,
         string       $mapFacadeStyle,
         bool         $followKillZonePathWalkGraph,
+        bool         $avoidKillZonePathAggro = false,
     ): MapContextDungeonRoute {
         return new MapContextDungeonRoute(
             $this->cacheService,
@@ -87,6 +88,7 @@ readonly class MapContextService implements MapContextServiceInterface
             $dungeonRoute,
             $mapFacadeStyle,
             $followKillZonePathWalkGraph,
+            $avoidKillZonePathAggro,
         );
     }
 
@@ -94,6 +96,7 @@ readonly class MapContextService implements MapContextServiceInterface
         LiveSession $liveSession,
         string      $mapFacadeStyle,
         bool        $followKillZonePathWalkGraph,
+        bool        $avoidKillZonePathAggro = false,
     ): MapContextLiveSession {
         return new MapContextLiveSession(
             $this->cacheService,
@@ -103,6 +106,7 @@ readonly class MapContextService implements MapContextServiceInterface
             $liveSession,
             $mapFacadeStyle,
             $followKillZonePathWalkGraph,
+            $avoidKillZonePathAggro,
         );
     }
 
