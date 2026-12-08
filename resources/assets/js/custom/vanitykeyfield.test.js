@@ -102,6 +102,26 @@ describe('VanityKeyField.replaceRouteKeyInPath', () => {
         expect(path).toBe('/route/kings-rest/abcd/my-route/edit');
     });
 
+    it.each([
+        ['/route/route/route/my-route/edit', 'route', '/route/route/abcdef/my-route/edit'],
+        ['/route/kings-rest/kings-rest/my-route/edit', 'kings-rest', '/route/kings-rest/abcdef/my-route/edit'],
+        ['/route/kings-rest/my-route/my-route/edit', 'my-route', '/route/kings-rest/abcdef/my-route/edit'],
+    ])('replaceRouteKeyInPath_givenOldKeyAlsoUsedByAnotherSegment_replacesOnlyTheRouteKey (%s)', (pathname, oldKey, expected) => {
+        // Act
+        const path = VanityKeyField.replaceRouteKeyInPath(pathname, ['AbC1234', oldKey], 'abcdef');
+
+        // Assert
+        expect(path).toBe(expected);
+    });
+
+    it('replaceRouteKeyInPath_givenPathOutsideTheRoutePages_returnsNull', () => {
+        // Act
+        const path = VanityKeyField.replaceRouteKeyInPath('/explore/kings-rest/abcd/1', ['AbC1234', 'abcd'], 'abcdef');
+
+        // Assert
+        expect(path).toBeNull();
+    });
+
     it('replaceRouteKeyInPath_givenPathAlreadyOnNewKey_returnsNull', () => {
         // Act
         const path = VanityKeyField.replaceRouteKeyInPath('/route/kings-rest/abcd/my-route/edit', ['AbC1234', 'abcd'], 'abcd');

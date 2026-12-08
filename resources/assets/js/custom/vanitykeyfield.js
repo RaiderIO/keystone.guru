@@ -74,7 +74,8 @@ class VanityKeyField {
     }
 
     /**
-     * Swaps the route key segment of a URL path for a new one.
+     * Swaps the route key in a `/route/{dungeon}/{route key}/...` path for a new one. Only that position is
+     * considered: a custom URL may equal the dungeon slug or the title slug.
      *
      * @param {string} pathname
      * @param {string[]} oldRouteKeys Every key the current path may carry (public key, previous custom URL)
@@ -83,9 +84,9 @@ class VanityKeyField {
      */
     static replaceRouteKeyInPath(pathname, oldRouteKeys, newRouteKey) {
         let segments = pathname.split('/');
-        let index = segments.findIndex(segment => segment !== '' && oldRouteKeys.includes(segment));
+        let index = 3;
 
-        if (index === -1 || segments[index] === newRouteKey) {
+        if (segments[1] !== 'route' || !oldRouteKeys.includes(segments[index] ?? '') || segments[index] === newRouteKey) {
             return null;
         }
 
