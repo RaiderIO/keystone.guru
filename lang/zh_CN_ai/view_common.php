@@ -534,7 +534,7 @@ return [
                 'mappingfacadetoggle' => [
                     'facade'       => '在外观中编辑',
                     'split_floors' => '按楼层编辑',
-                    'title'        => '重新加载编辑器。在外观中，每次保存都会存储到其下方的楼层。',
+                    'title'        => '重新加载编辑器。在外观中，每次保存的内容都会存储到所编辑对象下方的楼层。',
                 ],
                 'mdtclones' => [
                     'mdt'        => '显示 MDT',
