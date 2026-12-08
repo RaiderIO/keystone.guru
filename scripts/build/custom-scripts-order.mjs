@@ -15,6 +15,7 @@ export const customScripts = [
     // Doesn't depend on anything
     'resources/assets/js/custom/colorutil.js',
     'resources/assets/js/custom/util.js',
+    'resources/assets/js/custom/vanitykeyfield.js',
     'resources/assets/js/custom/constants.js',
     'resources/assets/js/custom/rafworkqueue.js',
     // The shared tooltip card comes before the two kinds of tooltip that register into it

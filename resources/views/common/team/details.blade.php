@@ -2,6 +2,7 @@
 
 use App\Models\Patreon\PatreonBenefit;
 use App\Models\Team;
+use App\Rules\VanityKeyRule;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
 
@@ -33,9 +34,13 @@ use Illuminate\Support\Facades\Gate;
         {{ html()->label(__('view_common.team.details.vanity_key'), 'vanity_key') }}
         <i class="fas fa-info-circle" data-bs-toggle="tooltip"
            title="{{ __('view_common.team.details.vanity_key_title') }}"></i>
-        <div class="input-group">
+        <div class="input-group has-validation">
             <span class="input-group-text">{{ url('team') }}/</span>
-            {{ html()->text('vanity_key')->class('form-control')->placeholder($model->public_key) }}
+            {{ html()->text('vanity_key')->class('form-control')->placeholder($model->public_key)
+                ->data('vanity-key-min-length', VanityKeyRule::MIN_LENGTH)
+                ->data('vanity-key-max-length', VanityKeyRule::MAX_LENGTH)
+                ->data('vanity-key-reserved', json_encode(Team::RESERVED_VANITY_KEYS, JSON_THROW_ON_ERROR)) }}
+            <div class="invalid-feedback"></div>
         </div>
     </div>
 @endif

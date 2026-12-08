@@ -7,6 +7,7 @@ use App\Models\Patreon\PatreonBenefit;
 use App\Models\Team;
 use App\Models\TeamUser;
 use App\Models\User;
+use App\Rules\VanityKeyRule;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
@@ -262,6 +263,40 @@ final class TeamControllerVanityKeyTest extends PublicTestCase
         // Assert
         $response->assertOk();
         $response->assertSee(__('view_common.team.details.vanity_key'));
+    }
+
+    #[Test]
+    public function update_givenVanityKeyChangedAgain_redirectsToTheNewCustomUrl(): void
+    {
+        // Arrange
+        $this->grantCustomUrlsBenefit($this->owner);
+        $this->team->update(['vanity_key' => 'vanity-key-test-before']);
+
+        // Act
+        $response = $this->actingAs($this->owner)->patch($this->updateUrl(), [
+            'description' => '',
+            'vanity_key'  => 'vanity-key-test-after',
+        ]);
+
+        // Assert
+        $response->assertSessionHasNoErrors();
+        $response->assertRedirect(url('/team/vanity-key-test-after'));
+    }
+
+    #[Test]
+    public function edit_givenEntitledUser_rendersTheCustomUrlFieldWithItsClientSideLimits(): void
+    {
+        // Arrange
+        $this->grantCustomUrlsBenefit($this->owner);
+
+        // Act
+        $response = $this->actingAs($this->owner)->get(route('team.edit', $this->team));
+
+        // Assert
+        $response->assertOk();
+        $response->assertSee(sprintf('data-vanity-key-min-length="%d"', VanityKeyRule::MIN_LENGTH), false);
+        $response->assertSee(sprintf('data-vanity-key-max-length="%d"', VanityKeyRule::MAX_LENGTH), false);
+        $response->assertSee(e(json_encode(Team::RESERVED_VANITY_KEYS, JSON_THROW_ON_ERROR)), false);
     }
 
     #[Test]

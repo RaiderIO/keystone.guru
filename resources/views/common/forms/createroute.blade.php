@@ -8,6 +8,7 @@ use App\Models\GameVersion\GameVersion;
 use App\Models\Laratrust\Role;
 use App\Models\Patreon\PatreonBenefit;
 use App\Models\Season;
+use App\Rules\VanityKeyRule;
 
 /**
  * @var DungeonRoute|null $dungeonroute
@@ -92,7 +93,10 @@ $dungeonSelectId = 'dungeon_id_select';
             __('view_common.forms.createroute.vanity_key_title')
              }}"></i>
             </label>
-            {{ html()->text('dungeon_route_vanity_key', $dungeonroute->vanity_key ?? '')->id('dungeon_route_vanity_key')->class('form-control')->placeholder($dungeonroute->public_key) }}
+            {{ html()->text('dungeon_route_vanity_key', $dungeonroute->vanity_key ?? '')->id('dungeon_route_vanity_key')->class('form-control')->placeholder($dungeonroute->public_key)
+                ->data('vanity-key-min-length', VanityKeyRule::MIN_LENGTH)
+                ->data('vanity-key-max-length', VanityKeyRule::MAX_LENGTH) }}
+            <div class="invalid-feedback"></div>
         </div>
     @endif
 

@@ -3,6 +3,8 @@ class SettingsTabRoute extends SettingsTab {
     constructor(options) {
         super(options);
 
+        /** @type {VanityKeyField|null} */
+        this.vanityKeyField = null;
     }
 
     activate() {
@@ -15,8 +17,14 @@ class SettingsTabRoute extends SettingsTab {
                     to: this.options.dungeonroute.level_max,
                 }));
 
+            let vanityKeyInput = document.getElementById('dungeon_route_vanity_key');
+            if (vanityKeyInput !== null) {
+                this.vanityKeyField = new VanityKeyField(vanityKeyInput);
+                this.vanityKeyField.bind();
+            }
+
             // Save settings in the modal
-            $('#save_route_settings').unbind('click').bind('click', this._saveRouteSettings);
+            $('#save_route_settings').unbind('click').bind('click', this._saveRouteSettings.bind(this));
         }
     }
 
@@ -25,6 +33,11 @@ class SettingsTabRoute extends SettingsTab {
      * @private
      */
     _saveRouteSettings() {
+        if (this.vanityKeyField !== null && !this.vanityKeyField.validate()) {
+            this.vanityKeyField.input.focus();
+            return;
+        }
+
         let data = {
             team_id: $('#team_id_select').val(),
             dungeon_route_title: $('#dungeon_route_title').val(),
@@ -73,6 +86,20 @@ class SettingsTabRoute extends SettingsTab {
             },
             success: function (json) {
                 showSuccessNotification(lang.get('js.settings_saved'));
+
+                // Every server-rendered link on this page still carries the old route key, so continue on the new URL
+                if ($vanityKey.length > 0) {
+                    let newPath = VanityKeyField.replaceRouteKeyInPath(
+                        window.location.pathname,
+                        [json.public_key, $vanityKey.prop('defaultValue')],
+                        json.vanity_key ?? json.public_key,
+                    );
+
+                    if (newPath !== null) {
+                        window.location.assign(newPath + window.location.search + window.location.hash);
+                        return;
+                    }
+                }
 
                 let $title = $('#route_title');
                 if ($title.length > 0) {

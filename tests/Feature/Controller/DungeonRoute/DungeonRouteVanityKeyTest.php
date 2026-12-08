@@ -9,6 +9,7 @@ use App\Models\Laratrust\Role;
 use App\Models\Patreon\PatreonBenefit;
 use App\Models\PublishedState;
 use App\Models\User;
+use App\Rules\VanityKeyRule;
 use App\Service\Floor\FloorResolutionServiceInterface;
 use App\Service\MapContext\MapContextServiceInterface;
 use PHPUnit\Framework\Attributes\Group;
@@ -212,7 +213,7 @@ final class DungeonRouteVanityKeyTest extends PublicTestCase
     }
 
     #[Test]
-    public function edit_givenEntitledOwner_rendersTheCustomUrlField(): void
+    public function edit_givenEntitledOwner_rendersTheCustomUrlFieldWithItsClientSideLimits(): void
     {
         // Arrange
         $owner = User::factory()->create();
@@ -227,6 +228,8 @@ final class DungeonRouteVanityKeyTest extends PublicTestCase
             // Assert
             $response->assertOk();
             $response->assertSee(__('view_common.forms.createroute.vanity_key'));
+            $response->assertSee(sprintf('data-vanity-key-min-length="%d"', VanityKeyRule::MIN_LENGTH), false);
+            $response->assertSee(sprintf('data-vanity-key-max-length="%d"', VanityKeyRule::MAX_LENGTH), false);
         } finally {
             $route->delete();
             $owner->delete();
