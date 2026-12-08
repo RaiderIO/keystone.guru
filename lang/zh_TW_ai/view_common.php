@@ -531,6 +531,11 @@ return [
                     'facade'       => '',
                     'split_floors' => '',
                 ],
+                'mappingfacadetoggle' => [
+                    'facade'       => '',
+                    'split_floors' => '',
+                    'title'        => '',
+                ],
                 'mdtclones' => [
                     'mdt'        => '顯示 MDT',
                     'auto_solve' => '自動解決',
