@@ -7,7 +7,9 @@ use App\Logic\MDT\Data\MDTDungeon;
 use App\Models\Dungeon;
 use App\Models\DungeonKey;
 use App\Models\DungeonRoute\DungeonRoute;
+use App\Models\Enemies\EnemySeasonalType;
 use App\Models\Enemy;
+use App\Models\Mapping\MapObjectTeeming;
 use App\Service\Cache\CacheServiceInterface;
 use App\Service\Coordinates\CoordinatesServiceInterface;
 use Closure;
@@ -158,8 +160,8 @@ trait GeneratesDungeonRoutes
 
         return $dungeonRoute->mappingVersion->enemies()
             ->whereNotNull('mdt_id')
-            ->where(fn($q) => $q->where('teeming', '!=', Enemy::TEEMING_VISIBLE)->orWhereNull('teeming'))
-            ->where(fn($q) => $q->where('seasonal_type', '!=', Enemy::SEASONAL_TYPE_MDT_PLACEHOLDER)->orWhereNull('seasonal_type'))
+            ->where(fn($q) => $q->where('teeming', '!=', MapObjectTeeming::Visible)->orWhereNull('teeming'))
+            ->where(fn($q) => $q->where('seasonal_type', '!=', EnemySeasonalType::MdtPlaceholder)->orWhereNull('seasonal_type'))
             ->whereNull('seasonal_index')
             ->get()
             ->filter(static function (Enemy $enemy) use ($mdtCloneByPair, $mdtCloneByPairAndFloor, $mdtClonesByNpcIndex, $enemiesByImportPair, $dungeon): bool {

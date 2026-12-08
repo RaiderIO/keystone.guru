@@ -10,6 +10,7 @@ use App\Models\Floor\Floor;
 use App\Models\Floor\FloorUnion;
 use App\Models\Floor\FloorUnionArea;
 use App\Models\MapIconType;
+use App\Models\Mapping\MapObjectFaction;
 use App\Models\Mapping\MappingVersion;
 use App\Service\Coordinates\CoordinatesServiceInterface;
 use Closure;
@@ -138,19 +139,19 @@ final class AjaxDungeonTransportControllerTest extends AjaxPublicTestCase
 
     #[Test]
     #[DataProvider('store_givenFaction_storesIt_dataProvider')]
-    public function store_givenFaction_storesIt(string $faction): void
+    public function store_givenFaction_storesIt(MapObjectFaction $faction): void
     {
         // Arrange
         $mappingVersion   = $this->getNonFacadeMappingVersion();
         $dungeonTransport = $this->createTransport($mappingVersion, [
-            'faction' => $faction === Faction::FACTION_HORDE ? Faction::FACTION_ALLIANCE : Faction::FACTION_HORDE,
+            'faction' => $faction === MapObjectFaction::Horde ? MapObjectFaction::Alliance : MapObjectFaction::Horde,
         ]);
 
         try {
             // Act
             $response = $this->putJson($this->updateRoute($mappingVersion, $dungeonTransport), [
                 ...$this->validAttributes($mappingVersion),
-                'faction' => $faction,
+                'faction' => $faction->value,
             ]);
 
             // Assert
@@ -162,14 +163,14 @@ final class AjaxDungeonTransportControllerTest extends AjaxPublicTestCase
     }
 
     /**
-     * @return array<string, array{string}>
+     * @return array<string, array{MapObjectFaction}>
      */
     public static function store_givenFaction_storesIt_dataProvider(): array
     {
         return [
-            'horde'    => [Faction::FACTION_HORDE],
-            'alliance' => [Faction::FACTION_ALLIANCE],
-            'neutral'  => [Faction::FACTION_ANY],
+            'horde'    => [MapObjectFaction::Horde],
+            'alliance' => [MapObjectFaction::Alliance],
+            'neutral'  => [MapObjectFaction::Any],
         ];
     }
 
@@ -190,7 +191,7 @@ final class AjaxDungeonTransportControllerTest extends AjaxPublicTestCase
             // Assert
             $response->assertCreated();
             $dungeonTransportId = $response->json('id');
-            $this->assertSame(Faction::FACTION_ANY, DungeonTransport::query()->findOrFail((int)$dungeonTransportId)->faction);
+            $this->assertSame(MapObjectFaction::Any, DungeonTransport::query()->findOrFail((int)$dungeonTransportId)->faction);
         } finally {
             if ($dungeonTransportId !== null) {
                 DungeonTransport::query()->whereKey($dungeonTransportId)->delete();
@@ -203,7 +204,7 @@ final class AjaxDungeonTransportControllerTest extends AjaxPublicTestCase
     {
         // Arrange
         $mappingVersion   = $this->getNonFacadeMappingVersion();
-        $dungeonTransport = $this->createTransport($mappingVersion, ['faction' => Faction::FACTION_HORDE]);
+        $dungeonTransport = $this->createTransport($mappingVersion, ['faction' => MapObjectFaction::Horde]);
 
         try {
             // Act
@@ -215,7 +216,7 @@ final class AjaxDungeonTransportControllerTest extends AjaxPublicTestCase
             // Assert
             $response->assertUnprocessable();
             $response->assertJsonValidationErrors('faction');
-            $this->assertSame(Faction::FACTION_HORDE, $dungeonTransport->refresh()->faction);
+            $this->assertSame(MapObjectFaction::Horde, $dungeonTransport->refresh()->faction);
         } finally {
             $dungeonTransport->delete();
         }

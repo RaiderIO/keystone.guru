@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands\Mapping;
 
+use App\Models\Enemies\EnemySeasonalType;
 use App\Models\Enemy;
 use App\Models\MapIcon;
 use App\Models\Mapping\MappingChangeLog;
@@ -40,7 +41,7 @@ class Restore extends Command
                     // This mob was marked as inspiring
                     if (str_contains((string)$changeLog->after_model, 'inspiring')) {
                         $enemy                = Enemy::findOrFail($changeLog->model_id);
-                        $enemy->seasonal_type = 'inspiring';
+                        $enemy->seasonal_type = EnemySeasonalType::Inspiring;
                         $enemy->save();
                         $this->info(sprintf('Successfully restored %s -> ID = %s', $changeLog->model_class, $changeLog->model_id));
                     }

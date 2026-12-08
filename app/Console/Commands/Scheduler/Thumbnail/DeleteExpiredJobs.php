@@ -4,6 +4,7 @@ namespace App\Console\Commands\Scheduler\Thumbnail;
 
 use App\Console\Commands\Scheduler\SchedulerCommand;
 use App\Models\DungeonRoute\DungeonRouteThumbnailJob;
+use App\Models\DungeonRoute\DungeonRouteThumbnailJobStatus;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 
@@ -29,7 +30,7 @@ class DeleteExpiredJobs extends SchedulerCommand
             $count = 0;
 
             DungeonRouteThumbnailJob::with('file')
-                ->where('status', '<>', DungeonRouteThumbnailJob::STATUS_EXPIRED)
+                ->where('status', '<>', DungeonRouteThumbnailJobStatus::Expired)
                 ->where('created_at', '<', Carbon::now()->subSeconds(
                     config('keystoneguru.api.dungeon_route.thumbnail.expiration_time_seconds'),
                 ))->chunk(100, static function (Collection $rows) use (&$count): void {

@@ -3,12 +3,14 @@
 namespace App\Http\Requests\Enemy;
 
 use App\Models\DungeonDifficulty;
+use App\Models\Enemies\EnemySeasonalType;
 use App\Models\Enemy;
 use App\Models\EnemyForcesCheckpoint;
 use App\Models\EnemyPack;
 use App\Models\EnemyPatrol;
-use App\Models\Faction;
 use App\Models\Floor\Floor;
+use App\Models\Mapping\MapObjectFaction;
+use App\Models\Mapping\MapObjectTeeming;
 use App\Models\Npc\Npc;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -55,18 +57,14 @@ class APIEnemyFormRequest extends FormRequest
             ],
             'seasonal_index' => 'nullable|int',
             'seasonal_type'  => [
-                Rule::in(array_merge(Enemy::SEASONAL_TYPE_ALL, [
-                    '',
-                    null,
-                ])),
+                'nullable',
+                Rule::enum(EnemySeasonalType::class),
             ],
             'teeming' => [
-                Rule::in(array_merge(Enemy::TEEMING_ALL, [
-                    '',
-                    null,
-                ])),
+                'nullable',
+                Rule::enum(MapObjectTeeming::class),
             ],
-            'faction'                       => [Rule::in(array_merge(array_keys(Faction::ALL), ['any']))],
+            'faction'                       => [Rule::enum(MapObjectFaction::class)],
             'required'                      => 'boolean',
             'skippable'                     => 'boolean',
             'hyper_respawn'                 => 'boolean',

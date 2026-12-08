@@ -11,6 +11,7 @@ use App\Models\Dungeon;
 use App\Models\DungeonDifficulty;
 use App\Models\DungeonFloorSwitchMarker;
 use App\Models\DungeonStart;
+use App\Models\Enemies\EnemySeasonalType;
 use App\Models\Enemy;
 use App\Models\Floor\Floor;
 use App\Models\GameServerRegion;
@@ -470,7 +471,7 @@ final class DungeonToolsTest extends McpTestCase
         /** @var Enemy $placeholder */
         $placeholder          = $pack->enemies->firstOrFail();
         $originalSeasonalType = $placeholder->seasonal_type;
-        $placeholder->update(['seasonal_type' => Enemy::SEASONAL_TYPE_MDT_PLACEHOLDER]);
+        $placeholder->update(['seasonal_type' => EnemySeasonalType::MdtPlaceholder]);
 
         try {
             // Act

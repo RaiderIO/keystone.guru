@@ -3,7 +3,7 @@
 namespace Tests\Feature\App\Logic\MapContext;
 
 use App\Models\Dungeon;
-use App\Models\Faction;
+use App\Models\Mapping\MapObjectFaction;
 use App\Models\Mapping\MappingVersion;
 use App\Models\User;
 use App\Service\MapContext\MapContextServiceInterface;
@@ -32,7 +32,7 @@ final class MapContextMappingVersionEditTest extends PublicTestCase
             ->toArray();
 
         // Assert
-        $this->assertSame(Faction::FACTION_ANY, $context['faction']);
+        $this->assertSame(MapObjectFaction::Any, $context['faction']);
     }
 
     #[Test]

@@ -7,9 +7,9 @@ use App\Models\Dungeon;
 use App\Models\DungeonFloorSwitchMarker;
 use App\Models\Enemy;
 use App\Models\EnemyPatrol;
-use App\Models\Faction;
 use App\Models\Floor\Floor;
 use App\Models\Floor\FloorCoupling;
+use App\Models\Mapping\MapObjectFaction;
 use App\Models\Mapping\MappingVersion;
 use App\Models\Npc\Npc;
 use App\Models\Npc\NpcDungeon;
@@ -282,7 +282,7 @@ final class MDTMappingExportServiceTest extends PublicTestCase
             'enemy_patrol_id'    => $enemyPatrol?->id,
             'npc_id'             => $npc->id,
             'mdt_id'             => $mdtId,
-            'faction'            => Faction::FACTION_ANY,
+            'faction'            => MapObjectFaction::Any,
             'lat'                => -100.0 - $mdtId,
             'lng'                => 100.0 + $mdtId,
         ]);
@@ -295,7 +295,7 @@ final class MDTMappingExportServiceTest extends PublicTestCase
             'floor_id'           => $floor->id,
             'polyline_id'        => -1,
             'teeming'            => null,
-            'faction'            => Faction::FACTION_ANY,
+            'faction'            => MapObjectFaction::Any,
         ]);
 
         $polyline = Polyline::create([

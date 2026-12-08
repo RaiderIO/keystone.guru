@@ -3,6 +3,7 @@
 namespace Tests\Feature\Database\Migrations;
 
 use App\Models\DungeonRoute\DungeonRouteThumbnailJob;
+use App\Models\DungeonRoute\DungeonRouteThumbnailJobStatus;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
@@ -36,7 +37,7 @@ final class AddErrorToDungeonRouteThumbnailJobsStatusTest extends PublicTestCase
             $column = $this->statusColumn();
             $this->assertSame("enum('queued','completed','expired','error')", $column->Type);
             $this->assertSame('NO', $column->Null);
-            $this->assertSame(DungeonRouteThumbnailJob::STATUS_QUEUED, $column->Default);
+            $this->assertSame(DungeonRouteThumbnailJobStatus::Queued, $column->Default);
         } finally {
             $migration->up();
         }

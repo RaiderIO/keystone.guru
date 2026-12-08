@@ -3,9 +3,12 @@
 namespace App\Models;
 
 use App\Models\DungeonRoute\DungeonRoute;
+use App\Models\Enemies\EnemySeasonalType;
 use App\Models\Floor\Floor;
 use App\Models\Interfaces\HasLatLngInterface;
 use App\Models\Mapping\CloneForNewMappingVersionNoRelations;
+use App\Models\Mapping\MapObjectFaction;
+use App\Models\Mapping\MapObjectTeeming;
 use App\Models\Mapping\MappingModelCloneableInterface;
 use App\Models\Mapping\MappingModelInterface;
 use App\Models\Mapping\MappingVersion;
@@ -21,35 +24,35 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
- * @property int         $id
- * @property int         $mapping_version_id
- * @property int|null    $enemy_pack_id
- * @property int|null    $enemy_patrol_id
- * @property int|null    $enemy_forces_checkpoint_id    The mapper-defined group of enemies (e.g. a corridor) this enemy belongs to
- * @property int|null    $npc_id
- * @property int         $floor_id
- * @property int|null    $mdt_id                        The ID in MDT (clone index) that this enemy is coupled to
- * @property int|null    $mdt_npc_id                    The ID of the NPC in MDT that this enemy is coupled to. Usually this will be the same - but MDT sometimes makes mistakes which will require a different NPC to be coupled.
- * @property int|null    $exclusive_enemy_id            The ID of the enemy that this enemy is exclusive to. This means that this enemy will not be selectable if the exclusive enemy is selected in a pull.
- * @property int|null    $mdt_scale                     The scale that MDT assigned to this particular enemy.
- * @property string|null $mdt_x                         The X position that MDT assigned to this enemy on import.
- * @property string|null $mdt_y                         The Y position that MDT assigned to this enemy on import.
- * @property string      $seasonal_type                 The type of seasonal effect this enemy has. Awakened to signify an Awakened enemy, Inspiring to signify an Inspiring enemy
- * @property int|null    $seasonal_index                Shows/hides this enemy based on the seasonal index as defined in Affix Group. If they match, the enemy is shown, otherwise hidden. If not set enemy is always shown.
- * @property int         $mdt_npc_index                 The index of the NPC in MDT (not saved in DB)
- * @property int         $enemy_id                      Only used for temp MDT enemies (not saved in DB)
- * @property bool        $is_mdt                        Only used for temp MDT enemies (not saved in DB)
- * @property string|null $teeming
- * @property string      $faction
- * @property bool        $required
- * @property bool        $skippable
- * @property bool        $hyper_respawn
- * @property int|null    $kill_priority                 Used for determining the group in which enemies are scanned for and killed when parsing a combat log. Null = default, negative = lower priority, positive = higher priority
- * @property int|null    $enemy_forces_override
- * @property int|null    $enemy_forces_override_teeming
- * @property int|null    $dungeon_difficulty            Show this enemy only in this difficulty setting (null is show always)
- * @property float       $lat
- * @property float       $lng
+ * @property int                    $id
+ * @property int                    $mapping_version_id
+ * @property int|null               $enemy_pack_id
+ * @property int|null               $enemy_patrol_id
+ * @property int|null               $enemy_forces_checkpoint_id    The mapper-defined group of enemies (e.g. a corridor) this enemy belongs to
+ * @property int|null               $npc_id
+ * @property int                    $floor_id
+ * @property int|null               $mdt_id                        The ID in MDT (clone index) that this enemy is coupled to
+ * @property int|null               $mdt_npc_id                    The ID of the NPC in MDT that this enemy is coupled to. Usually this will be the same - but MDT sometimes makes mistakes which will require a different NPC to be coupled.
+ * @property int|null               $exclusive_enemy_id            The ID of the enemy that this enemy is exclusive to. This means that this enemy will not be selectable if the exclusive enemy is selected in a pull.
+ * @property int|null               $mdt_scale                     The scale that MDT assigned to this particular enemy.
+ * @property string|null            $mdt_x                         The X position that MDT assigned to this enemy on import.
+ * @property string|null            $mdt_y                         The Y position that MDT assigned to this enemy on import.
+ * @property EnemySeasonalType|null $seasonal_type                 The type of seasonal effect this enemy has. Awakened to signify an Awakened enemy, Inspiring to signify an Inspiring enemy
+ * @property int|null               $seasonal_index                Shows/hides this enemy based on the seasonal index as defined in Affix Group. If they match, the enemy is shown, otherwise hidden. If not set enemy is always shown.
+ * @property int                    $mdt_npc_index                 The index of the NPC in MDT (not saved in DB)
+ * @property int                    $enemy_id                      Only used for temp MDT enemies (not saved in DB)
+ * @property bool                   $is_mdt                        Only used for temp MDT enemies (not saved in DB)
+ * @property MapObjectTeeming|null  $teeming
+ * @property MapObjectFaction       $faction
+ * @property bool                   $required
+ * @property bool                   $skippable
+ * @property bool                   $hyper_respawn
+ * @property int|null               $kill_priority                 Used for determining the group in which enemies are scanned for and killed when parsing a combat log. Null = default, negative = lower priority, positive = higher priority
+ * @property int|null               $enemy_forces_override
+ * @property int|null               $enemy_forces_override_teeming
+ * @property int|null               $dungeon_difficulty            Show this enemy only in this difficulty setting (null is show always)
+ * @property float                  $lat
+ * @property float                  $lng
  *
  * @property EnemyPack|null             $enemyPack
  * @property Npc|null                   $npc
@@ -135,50 +138,11 @@ class Enemy extends Model implements MappingModelCloneableInterface, MappingMode
             'lat'                        => 'double',
             'lng'                        => 'double',
             'kill_priority'              => 'integer',
+            'seasonal_type'              => EnemySeasonalType::class,
+            'teeming'                    => MapObjectTeeming::class,
+            'faction'                    => MapObjectFaction::class,
         ];
     }
-
-    public const SEASONAL_TYPE_BEGUILING           = 'beguiling';
-    public const SEASONAL_TYPE_AWAKENED            = 'awakened';
-    public const SEASONAL_TYPE_INSPIRING           = 'inspiring';
-    public const SEASONAL_TYPE_TORMENTED           = 'tormented';
-    public const SEASONAL_TYPE_ENCRYPTED           = 'encrypted';
-    public const SEASONAL_TYPE_MDT_PLACEHOLDER     = 'mdt_placeholder';
-    public const SEASONAL_TYPE_SHROUDED            = 'shrouded';
-    public const SEASONAL_TYPE_SHROUDED_ZUL_GAMUX  = 'shrouded_zul_gamux';
-    public const SEASONAL_TYPE_NO_SHROUDED         = 'no_shrouded';
-    public const SEASONAL_TYPE_REQUIRES_ACTIVATION = 'requires_activation';
-
-    public const SEASONAL_TYPE_ALL = [
-        self::SEASONAL_TYPE_BEGUILING,
-        self::SEASONAL_TYPE_AWAKENED,
-        self::SEASONAL_TYPE_INSPIRING,
-        self::SEASONAL_TYPE_TORMENTED,
-        self::SEASONAL_TYPE_ENCRYPTED,
-        self::SEASONAL_TYPE_MDT_PLACEHOLDER,
-        self::SEASONAL_TYPE_SHROUDED,
-        self::SEASONAL_TYPE_SHROUDED_ZUL_GAMUX,
-        self::SEASONAL_TYPE_NO_SHROUDED,
-        self::SEASONAL_TYPE_REQUIRES_ACTIVATION,
-    ];
-
-    /**
-     * The seasonal types whose enemies only show up while a route runs the affix.
-     */
-    private const array SEASONAL_TYPE_REQUIRED_AFFIX = [
-        self::SEASONAL_TYPE_BEGUILING => Affix::AFFIX_BEGUILING,
-        self::SEASONAL_TYPE_AWAKENED  => Affix::AFFIX_AWAKENED,
-        self::SEASONAL_TYPE_TORMENTED => Affix::AFFIX_TORMENTED,
-        self::SEASONAL_TYPE_ENCRYPTED => Affix::AFFIX_ENCRYPTED,
-    ];
-
-    public const TEEMING_VISIBLE = 'visible';
-    public const TEEMING_HIDDEN  = 'hidden';
-
-    public const TEEMING_ALL = [
-        self::TEEMING_VISIBLE,
-        self::TEEMING_HIDDEN,
-    ];
 
     public const DISPLAY_TYPE_ENEMY_PORTRAIT  = 'enemy_portrait';
     public const DISPLAY_TYPE_NPC_CLASS       = 'npc_class';
@@ -281,17 +245,17 @@ class Enemy extends Model implements MappingModelCloneableInterface, MappingMode
         }
 
         $hasShroudedAffix = $dungeonRoute->hasUniqueAffix(Affix::AFFIX_SHROUDED);
-        $requiredAffix    = self::SEASONAL_TYPE_REQUIRED_AFFIX[$this->seasonal_type] ?? null;
+        $requiredAffix    = $this->seasonal_type?->requiredAffix();
 
         if (($requiredAffix !== null && !$dungeonRoute->hasUniqueAffix($requiredAffix)) ||
-            ($this->seasonal_type === self::SEASONAL_TYPE_NO_SHROUDED && $hasShroudedAffix) ||
-            $this->seasonal_type === self::SEASONAL_TYPE_MDT_PLACEHOLDER) {
+            ($this->seasonal_type === EnemySeasonalType::NoShrouded && $hasShroudedAffix) ||
+            $this->seasonal_type === EnemySeasonalType::MdtPlaceholder) {
             return true;
         }
 
         // MDT tags the regular enemy the Nathrezim Infiltrator/Zul'Gamux replaces as shrouded too; only those two NPCs
         // depend on the affix
-        if ($this->seasonal_type === self::SEASONAL_TYPE_SHROUDED && !$hasShroudedAffix &&
+        if ($this->seasonal_type === EnemySeasonalType::Shrouded && !$hasShroudedAffix &&
             in_array($this->npc?->id, [Npc::NPC_ID_NATHREZIM_INFILTRATOR, Npc::NPC_ID_ZUL_GAMUX], true)) {
             return true;
         }

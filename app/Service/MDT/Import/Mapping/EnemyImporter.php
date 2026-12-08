@@ -4,6 +4,7 @@ namespace App\Service\MDT\Import\Mapping;
 
 use App\Logic\MDT\Data\MDTDungeon;
 use App\Models\Dungeon;
+use App\Models\Enemies\EnemySeasonalType;
 use App\Models\Enemy;
 use App\Models\EnemyForcesCheckpoint;
 use App\Models\Mapping\MappingVersion;
@@ -130,8 +131,8 @@ class EnemyImporter
                     // Special case - if we manually assigned the MDT placeholder, we would want to migrate that over as well.
                     // But all other seasonal types can be adjusted by MDT and we copy them back over.
                     if (in_array($existingEnemy->seasonal_type, [
-                        Enemy::SEASONAL_TYPE_MDT_PLACEHOLDER,
-                        Enemy::SEASONAL_TYPE_REQUIRES_ACTIVATION,
+                        EnemySeasonalType::MdtPlaceholder,
+                        EnemySeasonalType::RequiresActivation,
                     ])) {
                         $mdtEnemy->seasonal_type        = $existingEnemy->seasonal_type;
                         $updatedFields['seasonal_type'] = $existingEnemy->seasonal_type;

@@ -3,7 +3,7 @@
 namespace Database\Factories;
 
 use App\Models\Enemy;
-use App\Models\Faction;
+use App\Models\Mapping\MapObjectFaction;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /** @extends Factory<Enemy> */
@@ -22,7 +22,7 @@ class EnemyFactory extends Factory
             'seasonal_type'                 => null,
             'seasonal_index'                => $this->faker->randomNumber(),
             'teeming'                       => null,
-            'faction'                       => Faction::FACTION_ANY,
+            'faction'                       => MapObjectFaction::Any,
             'required'                      => $this->faker->boolean(),
             'skippable'                     => $this->faker->boolean(),
             'hyper_respawn'                 => $this->faker->boolean(),

@@ -5,6 +5,8 @@ namespace App\Models;
 use App\Logic\MDT\Entity\MDTPatrol;
 use App\Models\Floor\Floor;
 use App\Models\Interfaces\HasPolylineInterface;
+use App\Models\Mapping\MapObjectFaction;
+use App\Models\Mapping\MapObjectTeeming;
 use App\Models\Mapping\MappingModelCloneableInterface;
 use App\Models\Mapping\MappingModelInterface;
 use App\Models\Mapping\MappingVersion;
@@ -17,15 +19,15 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use Override;
 
 /**
- * @property int      $id
- * @property int      $mapping_version_id
- * @property int      $floor_id
- * @property int      $polyline_id
- * @property int|null $mdt_polyline_id    The polyline that represents this patrol in MDT
- * @property int|null $mdt_npc_id         Keeps track of which enemy this patrol was assigned to in MDT
- * @property int|null $mdt_id
- * @property string   $teeming
- * @property string   $faction
+ * @property int                   $id
+ * @property int                   $mapping_version_id
+ * @property int                   $floor_id
+ * @property int                   $polyline_id
+ * @property int|null              $mdt_polyline_id    The polyline that represents this patrol in MDT
+ * @property int|null              $mdt_npc_id         Keeps track of which enemy this patrol was assigned to in MDT
+ * @property int|null              $mdt_id
+ * @property MapObjectTeeming|null $teeming
+ * @property MapObjectFaction      $faction
  *
  * @property MappingVersion $mappingVersion
  * @property Floor          $floor
@@ -74,6 +76,8 @@ class EnemyPatrol extends Model implements HasPolylineInterface, MappingModelClo
             'mdt_polyline_id'    => 'integer',
             'mdt_npc_id'         => 'integer',
             'mdt_id'             => 'integer',
+            'teeming'            => MapObjectTeeming::class,
+            'faction'            => MapObjectFaction::class,
         ];
     }
 

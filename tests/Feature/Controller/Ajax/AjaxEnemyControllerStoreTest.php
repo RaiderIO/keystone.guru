@@ -3,8 +3,12 @@
 namespace Tests\Feature\Controller\Ajax;
 
 use App\Models\DungeonDifficulty;
+use App\Models\Enemies\EnemySeasonalType;
 use App\Models\Enemy;
+use App\Models\Faction;
 use App\Models\Laratrust\Role;
+use App\Models\Mapping\MapObjectFaction;
+use App\Models\Mapping\MapObjectTeeming;
 use App\Models\Mapping\MappingChangeLog;
 use App\Models\Mapping\MappingVersion;
 use App\Models\User;
@@ -30,7 +34,7 @@ final class AjaxEnemyControllerStoreTest extends AjaxPublicTestCase
         $payload = [
             'floor_id'      => $enemy->floor_id,
             'npc_id'        => $enemy->npc_id,
-            'faction'       => $enemy->faction,
+            'faction'       => $enemy->faction->value,
             'required'      => (int)$enemy->required,
             'skippable'     => (int)$enemy->skippable,
             'hyper_respawn' => (int)$enemy->hyper_respawn,
@@ -81,7 +85,7 @@ final class AjaxEnemyControllerStoreTest extends AjaxPublicTestCase
             $response = $this->put(sprintf('/ajax/admin/mappingVersion/%d/enemy/%d', $enemy->mapping_version_id, $enemy->id), [
                 'floor_id'      => $enemy->floor_id,
                 'npc_id'        => $enemy->npc_id,
-                'faction'       => $enemy->faction,
+                'faction'       => $enemy->faction->value,
                 'required'      => (int)$enemy->required,
                 'skippable'     => (int)$enemy->skippable,
                 'hyper_respawn' => (int)$enemy->hyper_respawn,
@@ -166,6 +170,121 @@ final class AjaxEnemyControllerStoreTest extends AjaxPublicTestCase
         }
     }
 
+    #[Test]
+    public function store_givenSeasonalTypeTeemingAndFaction_storesThemAsEnumsAndReturnsTheirValues(): void
+    {
+        // Arrange
+        /** @var Enemy $enemy */
+        $enemy = Enemy::query()->whereNotNull('floor_id')->orderBy('id')->firstOrFail();
+
+        $lastMappingChangeLogId = (int)MappingChangeLog::query()->max('id');
+
+        try {
+            // Act
+            $response = $this->putJson(
+                sprintf('/ajax/admin/mappingVersion/%d/enemy/%d', $enemy->mapping_version_id, $enemy->id),
+                $this->getEnumStorePayload($enemy, [
+                    'seasonal_type' => EnemySeasonalType::Encrypted->value,
+                    'teeming'       => MapObjectTeeming::Visible->value,
+                    'faction'       => MapObjectFaction::Horde->value,
+                ]),
+            );
+
+            // Assert
+            $response->assertSuccessful();
+            $response->assertJsonPath('seasonal_type', EnemySeasonalType::Encrypted->value);
+            $response->assertJsonPath('teeming', MapObjectTeeming::Visible->value);
+            $response->assertJsonPath('faction', MapObjectFaction::Horde->value);
+            $freshEnemy = self::freshModel($enemy);
+            $this->assertSame(EnemySeasonalType::Encrypted, $freshEnemy->seasonal_type);
+            $this->assertSame(MapObjectTeeming::Visible, $freshEnemy->teeming);
+            $this->assertSame(MapObjectFaction::Horde, $freshEnemy->faction);
+        } finally {
+            Enemy::query()->whereKey($enemy->id)->update($enemy->only(['seasonal_type', 'teeming', 'faction']));
+            MappingChangeLog::query()->where('id', '>', $lastMappingChangeLogId)->delete();
+        }
+    }
+
+    #[Test]
+    public function store_givenEmptySeasonalTypeAndTeeming_clearsThem(): void
+    {
+        // Arrange
+        /** @var Enemy $enemy */
+        $enemy = Enemy::query()->whereNotNull('floor_id')->orderBy('id')->firstOrFail();
+
+        $lastMappingChangeLogId = (int)MappingChangeLog::query()->max('id');
+
+        try {
+            Enemy::query()->whereKey($enemy->id)->update([
+                'seasonal_type' => EnemySeasonalType::Encrypted,
+                'teeming'       => MapObjectTeeming::Visible,
+            ]);
+
+            // Act
+            $response = $this->putJson(
+                sprintf('/ajax/admin/mappingVersion/%d/enemy/%d', $enemy->mapping_version_id, $enemy->id),
+                $this->getEnumStorePayload($enemy, [
+                    'seasonal_type' => '',
+                    'teeming'       => '',
+                ]),
+            );
+
+            // Assert
+            $response->assertSuccessful();
+            $freshEnemy = self::freshModel($enemy);
+            $this->assertNull($freshEnemy->seasonal_type);
+            $this->assertNull($freshEnemy->teeming);
+        } finally {
+            Enemy::query()->whereKey($enemy->id)->update($enemy->only(['seasonal_type', 'teeming']));
+            MappingChangeLog::query()->where('id', '>', $lastMappingChangeLogId)->delete();
+        }
+    }
+
+    #[Test]
+    public function store_givenRouteOnlyFaction_returnsValidationErrorAndLeavesTheEnemyAlone(): void
+    {
+        // Arrange
+        /** @var Enemy $enemy */
+        $enemy = Enemy::query()->whereNotNull('floor_id')->orderBy('id')->firstOrFail();
+
+        $lastMappingChangeLogId = (int)MappingChangeLog::query()->max('id');
+
+        try {
+            // Act
+            $response = $this->putJson(
+                sprintf('/ajax/admin/mappingVersion/%d/enemy/%d', $enemy->mapping_version_id, $enemy->id),
+                $this->getEnumStorePayload($enemy, ['faction' => Faction::FACTION_UNSPECIFIED]),
+            );
+
+            // Assert
+            $response->assertUnprocessable();
+            $response->assertOnlyJsonValidationErrors(['faction']);
+            $this->assertSame($enemy->faction, self::freshModel($enemy)->faction);
+        } finally {
+            Enemy::query()->whereKey($enemy->id)->update($enemy->only(['faction']));
+            MappingChangeLog::query()->where('id', '>', $lastMappingChangeLogId)->delete();
+        }
+    }
+
+    /**
+     * @param array<string, mixed> $overrides
+     *
+     * @return array<string, mixed>
+     */
+    private function getEnumStorePayload(Enemy $enemy, array $overrides): array
+    {
+        return array_merge([
+            'floor_id'      => $enemy->floor_id,
+            'npc_id'        => $enemy->npc_id,
+            'required'      => (int)$enemy->required,
+            'skippable'     => (int)$enemy->skippable,
+            'hyper_respawn' => (int)$enemy->hyper_respawn,
+            'kill_priority' => $enemy->kill_priority ?? 0,
+            'lat'           => $enemy->lat,
+            'lng'           => $enemy->lng,
+        ], $overrides);
+    }
+
     /**
      * @return array<string, mixed>
      */
@@ -174,7 +293,7 @@ final class AjaxEnemyControllerStoreTest extends AjaxPublicTestCase
         return [
             'floor_id'           => $enemy->floor_id,
             'npc_id'             => $enemy->npc_id,
-            'faction'            => $enemy->faction,
+            'faction'            => $enemy->faction->value,
             'required'           => (int)$enemy->required,
             'skippable'          => (int)$enemy->skippable,
             'hyper_respawn'      => (int)$enemy->hyper_respawn,

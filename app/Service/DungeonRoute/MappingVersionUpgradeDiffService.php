@@ -6,6 +6,7 @@ use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\Enemy;
 use App\Models\EnemyPatrol;
 use App\Models\KillZone\KillZoneEnemy;
+use App\Models\Mapping\MapObjectTeeming;
 use App\Models\Mapping\MappingVersion;
 use App\Models\Npc\NpcEnemyForces;
 use App\Service\Coordinates\CoordinatesServiceInterface;
@@ -372,9 +373,9 @@ readonly class MappingVersionUpgradeDiffService implements MappingVersionUpgrade
     private function isEnemyVisibleForTeeming(Enemy $enemy, bool $teeming): bool
     {
         return match ($enemy->teeming) {
-            Enemy::TEEMING_VISIBLE => $teeming,
-            Enemy::TEEMING_HIDDEN  => !$teeming,
-            default                => true,
+            MapObjectTeeming::Visible => $teeming,
+            MapObjectTeeming::Hidden  => !$teeming,
+            default                   => true,
         };
     }
 

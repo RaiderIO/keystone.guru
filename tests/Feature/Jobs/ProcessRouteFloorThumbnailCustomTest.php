@@ -6,6 +6,7 @@ use App\Jobs\Logging\ProcessRouteFloorThumbnailCustomLoggingInterface;
 use App\Jobs\ProcessRouteFloorThumbnailCustom;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\DungeonRoute\DungeonRouteThumbnailJob;
+use App\Models\DungeonRoute\DungeonRouteThumbnailJobStatus;
 use App\Service\DungeonRoute\ThumbnailServiceInterface;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
@@ -31,7 +32,7 @@ final class ProcessRouteFloorThumbnailCustomTest extends PublicTestCase
         $thumbnailJob = DungeonRouteThumbnailJob::create([
             'dungeon_route_id' => $dungeonRoute->id,
             'floor_id'         => $floor->id,
-            'status'           => DungeonRouteThumbnailJob::STATUS_QUEUED,
+            'status'           => DungeonRouteThumbnailJobStatus::Queued,
         ]);
 
         $thumbnailService = $this->createMockPublic(ThumbnailServiceInterface::class);
@@ -53,7 +54,7 @@ final class ProcessRouteFloorThumbnailCustomTest extends PublicTestCase
 
             // Assert
             $this->assertSame(
-                DungeonRouteThumbnailJob::STATUS_ERROR,
+                DungeonRouteThumbnailJobStatus::Error,
                 DungeonRouteThumbnailJob::query()->whereKey($thumbnailJob->id)->value('status'),
             );
         } finally {

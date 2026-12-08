@@ -3,6 +3,7 @@
 namespace App\Http\Resources\DungeonRouteThumbnailJob;
 
 use App\Models\DungeonRoute\DungeonRouteThumbnailJob;
+use App\Models\DungeonRoute\DungeonRouteThumbnailJobStatus;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Override;
@@ -24,7 +25,7 @@ class DungeonRouteThumbnailJobLinksResource extends JsonResource
     #[Override]
     public function toArray(Request $request): array
     {
-        $isCompleted = $this->status === DungeonRouteThumbnailJob::STATUS_COMPLETED;
+        $isCompleted = $this->status === DungeonRouteThumbnailJobStatus::Completed;
 
         return [
             'status' => route('api.v1.thumbnailjob.show', ['dungeonRouteThumbnailJob' => $this]),

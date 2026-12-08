@@ -12,6 +12,7 @@ use App\Models\EnemyPack;
 use App\Models\EnemyPatrol;
 use App\Models\Faction;
 use App\Models\Floor\Floor;
+use App\Models\Mapping\MapObjectFaction;
 use App\Models\Mapping\MappingVersion;
 use App\Models\Npc\NpcType;
 use App\Repositories\Interfaces\WalkGraph\WalkGraphRepositoryInterface;
@@ -246,10 +247,10 @@ class PackReachabilityService implements PackReachabilityServiceInterface
      */
     private static function isAlwaysPresent(Enemy $enemy): bool
     {
-        return empty($enemy->seasonal_type) &&
+        return $enemy->seasonal_type === null &&
             $enemy->teeming === null &&
             $enemy->dungeon_difficulty === null &&
-            in_array($enemy->faction, [null, '', Faction::FACTION_ANY], true) &&
+            $enemy->faction === MapObjectFaction::Any &&
             $enemy->npc?->npc_type_id !== NpcType::CRITTER;
     }
 

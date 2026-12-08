@@ -8,7 +8,7 @@ use App\Logic\MDT\Entity\MDTPatrol;
 use App\Models\Dungeon;
 use App\Models\Enemy;
 use App\Models\EnemyPatrol;
-use App\Models\Faction;
+use App\Models\Mapping\MapObjectFaction;
 use App\Models\Mapping\MappingVersion;
 use App\Models\Polyline;
 use App\Service\Coordinates\CoordinatesServiceInterface;
@@ -155,7 +155,7 @@ class EnemyPatrolImporter
                         'mdt_npc_id'         => $mdtNPC->getId(),
                         'mdt_id'             => $mdtCloneIndex,
                         'teeming'            => null,
-                        'faction'            => Faction::FACTION_ANY,
+                        'faction'            => MapObjectFaction::Any,
                     ]);
                     $this->log->importEnemyPatrolsSaveNewEnemyPatrol($enemyPatrol->id);
 

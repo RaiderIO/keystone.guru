@@ -15,6 +15,7 @@ use App\Models\Enemy;
 use App\Models\EnemyPack;
 use App\Models\Faction;
 use App\Models\KillZone\KillZone;
+use App\Models\Mapping\MapObjectFaction;
 use App\Models\User;
 use App\Repositories\Interfaces\DungeonRepositoryInterface;
 use App\Repositories\Interfaces\DungeonRoute\DungeonRouteRepositoryInterface;
@@ -146,7 +147,7 @@ class AddPullTool extends McpTool
         $dungeonRoute->loadMissing('faction');
         $routeFactionKey = $dungeonRoute->faction->key;
         $standingEnemies = $pullableEnemies->reject(static fn(Enemy $enemy) => isset($pulledEnemyIds[$enemy->id]) ||
-            !in_array($enemy->faction, [null, '', Faction::FACTION_ANY, $routeFactionKey], true));
+            !in_array($enemy->faction->value, [MapObjectFaction::Any->value, $routeFactionKey], true));
 
         $pullEnemies  = $pullableEnemies->only($pullEnemyIds);
         $floorId      = $pullEnemies->countBy('floor_id')->sortDesc()->keys()->first();

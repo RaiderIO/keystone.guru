@@ -4,10 +4,10 @@ namespace App\Http\Requests\EnemyPatrol;
 
 use App\Http\Requests\Traits\CastInputData;
 use App\Http\Requests\Traits\ValidatesMappingPolyline;
-use App\Models\Enemy;
 use App\Models\EnemyPatrol;
-use App\Models\Faction;
 use App\Models\Floor\Floor;
+use App\Models\Mapping\MapObjectFaction;
+use App\Models\Mapping\MapObjectTeeming;
 use App\Models\Mapping\MappingVersion;
 use App\Models\Polyline;
 use Illuminate\Foundation\Http\FormRequest;
@@ -52,12 +52,10 @@ class EnemyPatrolFormRequest extends FormRequest
                 Rule::exists(Polyline::class, 'id'),
             ],
             'teeming' => [
-                Rule::in(array_merge(Enemy::TEEMING_ALL, [
-                    '',
-                    null,
-                ])),
+                'nullable',
+                Rule::enum(MapObjectTeeming::class),
             ],
-            'faction' => [Rule::in(array_merge(array_keys(Faction::ALL), ['any']))],
+            'faction' => [Rule::enum(MapObjectFaction::class)],
         ], $this->mappingPolylineRules());
     }
 }

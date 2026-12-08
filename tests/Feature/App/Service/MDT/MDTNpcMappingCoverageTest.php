@@ -8,6 +8,7 @@ use App\Models\Dungeon;
 use App\Models\Enemy;
 use App\Models\GameServerRegion;
 use App\Models\GameVersion\GameVersion;
+use App\Models\Mapping\MapObjectTeeming;
 use App\Models\Season;
 use App\Service\Cache\CacheServiceInterface;
 use App\Service\Coordinates\CoordinatesServiceInterface;
@@ -113,7 +114,7 @@ final class MDTNpcMappingCoverageTest extends PublicTestCase
 
             foreach ($mdtClones as $clone) {
                 // Skip teeming clones — teeming is retired and gaps here are expected
-                if ($clone->teeming === Enemy::TEEMING_VISIBLE) {
+                if ($clone->teeming === MapObjectTeeming::Visible) {
                     continue;
                 }
 

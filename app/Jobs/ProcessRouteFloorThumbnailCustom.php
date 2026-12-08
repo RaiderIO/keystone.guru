@@ -6,6 +6,7 @@ use App\Jobs\Enums\QueueName;
 use App\Jobs\Logging\ProcessRouteFloorThumbnailCustomLoggingInterface;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\DungeonRoute\DungeonRouteThumbnailJob;
+use App\Models\DungeonRoute\DungeonRouteThumbnailJobStatus;
 use App\Service\DungeonRoute\ThumbnailServiceInterface;
 use Exception;
 use Illuminate\Bus\Queueable;
@@ -85,13 +86,13 @@ class ProcessRouteFloorThumbnailCustom implements ShouldQueue
 
                     $this->dungeonRouteThumbnailJob->update([
                         'file_id' => $result->file_id,
-                        'status'  => DungeonRouteThumbnailJob::STATUS_COMPLETED,
+                        'status'  => DungeonRouteThumbnailJobStatus::Completed,
                     ]);
                 }
             } else {
                 $log->handleMaxAttemptsReached();
 
-                $this->dungeonRouteThumbnailJob->update(['status' => DungeonRouteThumbnailJob::STATUS_ERROR]);
+                $this->dungeonRouteThumbnailJob->update(['status' => DungeonRouteThumbnailJobStatus::Error]);
             }
         } finally {
             $log->handleEnd();

@@ -11,6 +11,7 @@ use App\Models\DungeonFloorSwitchMarker;
 use App\Models\DungeonStart;
 use App\Models\Enemy;
 use App\Models\EnemyPack;
+use App\Models\Mapping\MapObjectFaction;
 use App\Models\Mapping\MappingVersion;
 use App\Models\User;
 use App\Repositories\Interfaces\DungeonRepositoryInterface;
@@ -147,8 +148,8 @@ class GetDungeonPacksTool extends McpTool
                     'group'        => $enemyPack->group,
                     'x'            => round($centroids[$enemyPack->id]->getX(), 1),
                     'y'            => round($centroids[$enemyPack->id]->getY(), 1),
-                    'teeming'      => $enemyPack->teeming,
-                    'faction'      => $enemyPack->faction === 'any' ? null : $enemyPack->faction,
+                    'teeming'      => $enemyPack->teeming?->value,
+                    'faction'      => $enemyPack->faction === MapObjectFaction::Any ? null : $enemyPack->faction->value,
                     'enemy_forces' => $enemyPack->enemies->sum(
                         static fn(Enemy $enemy) => $mappingVersionEnemies->getEnemyForces($enemy),
                     ),
@@ -161,7 +162,7 @@ class GetDungeonPacksTool extends McpTool
                         ->values()
                         ->all(),
                     'neighbours' => array_map($formatNeighbour, $neighbours[$enemyPack->id] ?? []),
-                ], static fn($value) => $value !== null && $value !== ''))
+                ], static fn($value) => $value !== null))
                 ->values()
                 ->all(),
             'floor_switches' => $this->formatFloorSwitches(

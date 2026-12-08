@@ -7,6 +7,7 @@ use App\Jobs\ProcessRouteFloorThumbnailCustom;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\DungeonRoute\DungeonRouteThumbnail;
 use App\Models\DungeonRoute\DungeonRouteThumbnailJob;
+use App\Models\DungeonRoute\DungeonRouteThumbnailJobStatus;
 use App\Models\DungeonRoute\DungeonRouteThumbnailVariant;
 use App\Models\File;
 use App\Models\Floor\Floor;
@@ -564,7 +565,7 @@ class ThumbnailService implements ThumbnailServiceInterface
             $dungeonRouteThumbnailJob = DungeonRouteThumbnailJob::create([
                 'dungeon_route_id' => $dungeonRoute->id,
                 'floor_id'         => $floor->id,
-                'status'           => DungeonRouteThumbnailJob::STATUS_QUEUED,
+                'status'           => DungeonRouteThumbnailJobStatus::Queued,
                 'viewport_width'   => $viewportWidth,
                 'viewport_height'  => $viewportHeight,
                 'image_width'      => $imageWidth,

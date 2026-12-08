@@ -16,6 +16,7 @@ use App\Models\CombatLog\CombatLogRouteEnemyFailure;
 use App\Models\CombatLog\CombatLogRouteEnemyResolution;
 use App\Models\Dungeon;
 use App\Models\DungeonStart;
+use App\Models\Enemies\EnemySeasonalType;
 use App\Models\Enemy;
 use App\Models\Expansion;
 use App\Models\Faction;
@@ -29,6 +30,7 @@ use App\Models\Laratrust\Role;
 use App\Models\LiveSession\LiveSession;
 use App\Models\LiveSession\LiveSessionOverpulledEnemy;
 use App\Models\MapIcon;
+use App\Models\Mapping\MapObjectTeeming;
 use App\Models\Mapping\MappingVersion;
 use App\Models\MDTImport;
 use App\Models\PageView;
@@ -1264,11 +1266,11 @@ class DungeonRoute extends Model implements TracksPageViewInterface
 
             foreach ($killZone->killZoneEnemies as $kzEnemy) {
                 if ($kzEnemy->enemy === null || in_array($kzEnemy->enemy->seasonal_type, [
-                    Enemy::SEASONAL_TYPE_TORMENTED,
-                    Enemy::SEASONAL_TYPE_ENCRYPTED,
+                    EnemySeasonalType::Tormented,
+                    EnemySeasonalType::Encrypted,
                     // Do not include these as they are not new enemies but are a seasonal type on existing enemies
-                    // Enemy::SEASONAL_TYPE_SHROUDED,
-                    // Enemy::SEASONAL_TYPE_SHROUDED_ZUL_GAMUX,
+                    // EnemySeasonalType::Shrouded,
+                    // EnemySeasonalType::ShroudedZulGamux,
                 ])) {
                     $kzEnemy->delete();
                 }
@@ -1682,9 +1684,9 @@ class DungeonRoute extends Model implements TracksPageViewInterface
     public function isEnemyVisibleForTeeming(Enemy $enemy): bool
     {
         return match ($enemy->teeming) {
-            Enemy::TEEMING_VISIBLE => (bool)$this->teeming,
-            Enemy::TEEMING_HIDDEN  => !$this->teeming,
-            default                => true,
+            MapObjectTeeming::Visible => (bool)$this->teeming,
+            MapObjectTeeming::Hidden  => !$this->teeming,
+            default                   => true,
         };
     }
 
