@@ -6,6 +6,7 @@ use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\Laratrust\Role;
 use App\Models\Tags\Tag;
 use App\Models\Tags\TagCategory;
+use App\Models\Team\TeamUserRole;
 use App\Models\Traits\GeneratesPublicKey;
 use App\Models\Traits\HasIconFile;
 use App\Models\Traits\HasTags;
@@ -25,13 +26,13 @@ use Illuminate\Support\Str;
 use Override;
 
 /**
- * @property int         $id
- * @property string      $public_key
- * @property string|null $vanity_key
- * @property string      $name
- * @property string      $description
- * @property string      $invite_code
- * @property string      $default_role
+ * @property int          $id
+ * @property string       $public_key
+ * @property string|null  $vanity_key
+ * @property string       $name
+ * @property string       $description
+ * @property string       $invite_code
+ * @property TeamUserRole $default_role
  *
  * @property Carbon $updated_at
  * @property Carbon $created_at
@@ -69,6 +70,7 @@ class Team extends Model
      */
     protected $attributes = [
         'icon_file_id' => -1,
+        'default_role' => TeamUserRole::Member->value,
     ];
 
     protected $fillable = [
@@ -151,7 +153,7 @@ class Team extends Model
      */
     public function canAddRoute(User $user): bool
     {
-        return $this->hasUserRoleOrHigher($user, TeamUser::ROLE_COLLABORATOR);
+        return $this->hasUserRoleOrHigher($user, TeamUserRole::Collaborator);
     }
 
     /**
@@ -159,7 +161,7 @@ class Team extends Model
      */
     public function canRemoveAnyRoute(User $user): bool
     {
-        return $user->hasRole(Role::ROLE_ADMIN) || $this->hasUserRoleOrHigher($user, TeamUser::ROLE_MODERATOR);
+        return $user->hasRole(Role::ROLE_ADMIN) || $this->hasUserRoleOrHigher($user, TeamUserRole::Moderator);
     }
 
     /**
@@ -168,7 +170,7 @@ class Team extends Model
      */
     public function canRemoveOwnRoute(User $user): bool
     {
-        return $this->hasUserRoleOrHigher($user, TeamUser::ROLE_MEMBER);
+        return $this->hasUserRoleOrHigher($user, TeamUserRole::Member);
     }
 
     /**
@@ -230,10 +232,10 @@ class Team extends Model
     /**
      * Get the role of a user in this team, or false if the user does not exist in this team.
      *
-     * @param  User        $user
-     * @return string|null
+     * @param  User              $user
+     * @return TeamUserRole|null
      */
-    public function getUserRole(User $user): ?string
+    public function getUserRole(User $user): ?TeamUserRole
     {
         /** @var TeamUser|null $teamUser */
         $teamUser = $this->teamUsers()->where('user_id', $user->id)->first();
@@ -244,9 +246,9 @@ class Team extends Model
     /**
      * Get the roles that a user may assign to other users in this team.
      *
-     * @param  User                     $user       The user attempting to change roles.
-     * @param  User                     $targetUser The user that is targeted for a role change.
-     * @return array<int, string|false>
+     * @param  User               $user       The user attempting to change roles.
+     * @param  User               $targetUser The user that is targeted for a role change.
+     * @return list<TeamUserRole> Highest rank first.
      */
     public function getAssignableRoles(User $user, User $targetUser): array
     {
@@ -256,28 +258,22 @@ class Team extends Model
 
         if ($targetUserRole !== null && $user->hasRole(Role::ROLE_ADMIN)) {
             return array_values(array_filter(
-                array_reverse(array_keys(TeamUser::ALL_ROLES)),
-                fn(string $role): bool => $this->canSiteAdminChangeRole($targetUser, $targetUserRole, $role),
+                TeamUserRole::casesByRankDescending(),
+                fn(TeamUserRole $role): bool => $this->canSiteAdminChangeRole($targetUser, $targetUserRole, $role),
             ));
         }
 
         // If both users have a valid role (should always be the case)
         if ($userRole !== null && $targetUserRole !== null) {
-            $roles             = TeamUser::ALL_ROLES;
-            $userRoleKey       = $roles[$userRole];
-            $targetUserRoleKey = $roles[$targetUserRole];
-
-            $admin     = $roles[TeamUser::ROLE_ADMIN];
-            $moderator = $roles[TeamUser::ROLE_MODERATOR];
             // For now, admins cannot be demoted to anything else
-            if ($targetUserRoleKey !== $admin) {
+            if ($targetUserRole !== TeamUserRole::Admin) {
                 // If the current user is a moderator or admin, and (if user is admin or the current user outranks the other user)
-                if ($userRoleKey >= $moderator && ($userRoleKey === $admin || $userRoleKey > $targetUserRoleKey)) {
-                    // Count down from all roles that exist, starting by the role the user currently has
-                    for ($i = $userRoleKey; $i > 0; $i--) {
-                        // array_search to find key by value
-                        $result[] = array_search($i, $roles, true);
-                    }
+                if ($userRole->isAtLeast(TeamUserRole::Moderator) && ($userRole === TeamUserRole::Admin || $userRole->outranks($targetUserRole))) {
+                    // All roles that exist, starting by the role the user currently has
+                    $result = array_values(array_filter(
+                        TeamUserRole::casesByRankDescending(),
+                        static fn(TeamUserRole $role): bool => $userRole->isAtLeast($role),
+                    ));
                 }
             }
         }
@@ -288,32 +284,24 @@ class Team extends Model
     /**
      * Checks if a specific user may change the role of another user into a specific other role.
      *
-     * @param  User   $user
-     * @param  User   $targetUser
-     * @param  string $role
+     * @param  User         $user
+     * @param  User         $targetUser
+     * @param  TeamUserRole $role
      * @return bool
      */
-    public function canChangeRole(User $user, User $targetUser, string $role): bool
+    public function canChangeRole(User $user, User $targetUser, TeamUserRole $role): bool
     {
         $result = false;
-        $roles  = TeamUser::ALL_ROLES;
 
-        // Only if it's a valid role
-        if (isset($roles[$role])) {
-            $userRole       = $this->getUserRole($user);
-            $targetUserRole = $this->getUserRole($targetUser);
+        $userRole       = $this->getUserRole($user);
+        $targetUserRole = $this->getUserRole($targetUser);
 
-            if ($targetUserRole !== null && $user->hasRole(Role::ROLE_ADMIN)) {
-                $result = $this->canSiteAdminChangeRole($targetUser, $targetUserRole, $role);
-            } elseif ($userRole !== null && $targetUserRole !== null) {
-                $userRoleKey       = $roles[$userRole];
-                $targetUserRoleKey = $roles[$targetUserRole];
-                $targetRoleKey     = $roles[$role];
-
-                // User has a bigger role, and then only up to where the current user is (no promotions past their own
-                // rank) the person, and only users who are currently a moderator or admin may change roles
-                $result = $userRoleKey > $targetUserRoleKey && $userRoleKey >= $targetRoleKey && $userRoleKey >= $roles[TeamUser::ROLE_MODERATOR];
-            }
+        if ($targetUserRole !== null && $user->hasRole(Role::ROLE_ADMIN)) {
+            $result = $this->canSiteAdminChangeRole($targetUser, $targetUserRole, $role);
+        } elseif ($userRole !== null && $targetUserRole !== null) {
+            // User has a bigger role, and then only up to where the current user is (no promotions past their own
+            // rank) the person, and only users who are currently a moderator or admin may change roles
+            $result = $userRole->outranks($targetUserRole) && $userRole->isAtLeast($role) && $userRole->isAtLeast(TeamUserRole::Moderator);
         }
 
         return $result;
@@ -322,16 +310,15 @@ class Team extends Model
     /**
      * Changes the role of a user in this team.
      *
-     * @param User   $user The user of which the role should be changed.
-     * @param string $role The new role of the user.
+     * @param User         $user The user of which the role should be changed.
+     * @param TeamUserRole $role The new role of the user.
      */
-    public function changeRole(User $user, string $role): void
+    public function changeRole(User $user, TeamUserRole $role): void
     {
         /** @var TeamUser|null $teamUser */
         $teamUser = $this->teamUsers()->where('user_id', $user->id)->first();
-        $roles    = TeamUser::ALL_ROLES;
-        // Only when user is part of the team, and when the role is a valid one.
-        if ($teamUser !== null && isset($roles[$role])) {
+        // Only when user is part of the team
+        if ($teamUser !== null) {
             // Update the role with the new one
             $teamUser->role = $role;
             $teamUser->save();
@@ -355,7 +342,7 @@ class Team extends Model
     {
         $userRole = $this->getUserRole($user);
 
-        return $userRole === TeamUser::ROLE_ADMIN;
+        return $userRole === TeamUserRole::Admin;
     }
 
     /**
@@ -368,7 +355,7 @@ class Team extends Model
     {
         $userRole = $this->getUserRole($user);
 
-        return $userRole !== null && $this->getUserRole($user) !== TeamUser::ROLE_MEMBER;
+        return $userRole !== null && $userRole !== TeamUserRole::Member;
     }
 
     /**
@@ -380,7 +367,7 @@ class Team extends Model
     {
         $userRole = $this->getUserRole($user);
 
-        return $userRole === TeamUser::ROLE_MODERATOR || $userRole === TeamUser::ROLE_ADMIN;
+        return $userRole === TeamUserRole::Moderator || $userRole === TeamUserRole::Admin;
     }
 
     /**
@@ -409,14 +396,9 @@ class Team extends Model
         if ($targetUserRole !== null && $user->hasRole(Role::ROLE_ADMIN)) {
             $result = true;
         } elseif ($userRole !== null && $targetUserRole !== null) {
-            $roles = TeamUser::ALL_ROLES;
-            // Moderator or higher
-            $userRoleKey       = $roles[$userRole];
-            $targetUserRoleKey = $roles[$targetUserRole];
-
             // Be admin, or moderator that's removing normal users
-            $result = $userRoleKey === $roles[TeamUser::ROLE_ADMIN] ||
-                ($userRoleKey === $roles[TeamUser::ROLE_MODERATOR] && $userRoleKey > $targetUserRoleKey) ||
+            $result = $userRole === TeamUserRole::Admin ||
+                ($userRole === TeamUserRole::Moderator && $userRole->outranks($targetUserRole)) ||
                 $user->id === $targetUser->id;
         }
 
@@ -485,10 +467,10 @@ class Team extends Model
     /**
      * Adds a member to this team.
      *
-     * @param User   $user
-     * @param string $role
+     * @param User         $user
+     * @param TeamUserRole $role
      */
-    public function addMember(User $user, string $role): void
+    public function addMember(User $user, TeamUserRole $role): void
     {
         // Prevent duplicate member listings
         if (!$this->isUserMember($user)) {
@@ -509,7 +491,7 @@ class Team extends Model
      */
     public function getNewAdminUponAdminAccountDeletion(User $user): ?User
     {
-        if ($this->getUserRole($user) !== TeamUser::ROLE_ADMIN) {
+        if ($this->getUserRole($user) !== TeamUserRole::Admin) {
             throw new Exception(
                 sprintf(
                     'User %d is not an admin itself - cannot fetch new admin for team %d!',
@@ -519,10 +501,9 @@ class Team extends Model
             );
         }
 
-        $roles = TeamUser::ALL_ROLES;
         /** @var TeamUser|null $newOwner */
         $newOwner = $this->teamUsers->where('user_id', '!=', $user->id)
-            ->sortByDesc(static fn($obj, $key) => $roles[$obj->role])
+            ->sortByDesc(static fn(TeamUser $teamUser): int => $teamUser->role->rank())
             ->first();
 
         return $newOwner?->user;
@@ -562,26 +543,34 @@ class Team extends Model
     }
 
     /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'default_role' => TeamUserRole::class,
+        ];
+    }
+
+    /**
      * A site admin may give any member any role, except that the team's last admin cannot be demoted:
      * that would leave the team without an admin of its own.
      */
-    private function canSiteAdminChangeRole(User $targetUser, string $targetUserRole, string $role): bool
+    private function canSiteAdminChangeRole(User $targetUser, TeamUserRole $targetUserRole, TeamUserRole $role): bool
     {
-        if ($targetUserRole !== TeamUser::ROLE_ADMIN || $role === TeamUser::ROLE_ADMIN) {
+        if ($targetUserRole !== TeamUserRole::Admin || $role === TeamUserRole::Admin) {
             return true;
         }
 
         return $this->teamUsers()
-            ->where('role', TeamUser::ROLE_ADMIN)
+            ->where('role', TeamUserRole::Admin->value)
             ->where('user_id', '!=', $targetUser->id)
             ->exists();
     }
 
-    private function hasUserRoleOrHigher(User $user, string $role): bool
+    private function hasUserRoleOrHigher(User $user, TeamUserRole $role): bool
     {
-        $userRole = $this->getUserRole($user);
-
-        return $userRole !== null && TeamUser::ALL_ROLES[$userRole] >= TeamUser::ALL_ROLES[$role];
+        return $this->getUserRole($user)?->isAtLeast($role) === true;
     }
 
     /**

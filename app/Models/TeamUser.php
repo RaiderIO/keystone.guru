@@ -2,40 +2,26 @@
 
 namespace App\Models;
 
+use App\Models\Team\TeamUserRole;
 use Eloquent;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 
 /**
- * @property int    $id
- * @property int    $team_id
- * @property int    $user_id
- * @property string $role
- * @property Carbon $created_at
- * @property Carbon $updated_at
- * @property Team   $team
- * @property User   $user
+ * @property int          $id
+ * @property int          $team_id
+ * @property int          $user_id
+ * @property TeamUserRole $role
+ * @property Carbon       $created_at
+ * @property Carbon       $updated_at
+ * @property Team         $team
+ * @property User         $user
  *
  * @mixin Eloquent
  */
 class TeamUser extends Model
 {
-    public const ROLE_MEMBER = 'member';
-
-    public const ROLE_COLLABORATOR = 'collaborator';
-
-    public const ROLE_MODERATOR = 'moderator';
-
-    public const ROLE_ADMIN = 'admin';
-
-    public const ALL_ROLES = [
-        self::ROLE_MEMBER       => 1,
-        self::ROLE_COLLABORATOR => 2,
-        self::ROLE_MODERATOR    => 3,
-        self::ROLE_ADMIN        => 4,
-    ];
-
     protected $fillable = [
         'team_id',
         'user_id',
@@ -58,5 +44,15 @@ class TeamUser extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'role' => TeamUserRole::class,
+        ];
     }
 }
