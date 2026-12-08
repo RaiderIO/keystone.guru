@@ -645,7 +645,6 @@ return [
             'header' => [
                 'toggle_navigation'              => 'Toggle navigation',
                 'stop'                           => 'Stop',
-                'start'                          => 'Start',
                 'dominant_affix'                 => 'Dominant affix',
                 'seasonal_affix'                 => 'Seasonal affix',
                 'live_session_expires_in'        => 'Expires in %s',
@@ -658,6 +657,7 @@ return [
                 'share'                          => 'Share',
                 'copy_mdt_string'                => 'Copy MDT string',
                 'route_actions'                  => 'Route actions',
+                'more'                           => 'More',
                 'import_mdt_string'              => 'Import MDT string',
                 'start_live_session'             => 'Start live session',
                 'start_live_session_paragraph_1' => 'Once you start running your route in-game you can create a live session where Keystone.guru will aid you in completing your M+ key. You may follow another user\'s map movements by selecting the option when clicking their icon/initials in the top header.',

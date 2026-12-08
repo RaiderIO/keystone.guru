@@ -58,6 +58,18 @@ $mdtImportWarnings = ($edit ?? false) && $dungeonroute !== null
     ? session('mdt_import_warnings', [])
     : [];
 
+$isLiveSession        = $mapContext instanceof MapContextLiveSession;
+$showRouteSettings    = isset($dungeonroute) && !$dungeonroute->isSandbox() && ($edit ?? false);
+$showSaveToProfile    = $user !== null && $showCreateRouteBtn;
+$showStartLiveSession = isset($dungeonroute) && !$isLiveSession;
+// The page's one accent action: Save to profile claims it on a sandbox route, Copy MDT string everywhere else
+$copyMdtStringClass = $showSaveToProfile ? 'btn-primary' : 'btn-success';
+$routeActions       = [
+    'showShare'              => $showShare,
+    'showStartLiveSession'   => $showStartLiveSession,
+    'showMdtImportOverwrite' => $showMdtImportOverwrite,
+];
+
 // Whether the mobile overflow (kebab) menu has anything to show - mirrors the desktop button conditions below
 $hasMobileActions = isset($dungeonroute) || $showShare
     || ($mapContext instanceof MapContextMappingVersionEdit)
@@ -149,166 +161,125 @@ $showTitleBar = !($mapContext instanceof MapContextDungeonExplore) || $isUserAdm
                     @include('common.layout.nav.connectedusers')
                 </div>
             @endif
-            <div class="col-auto d-none d-lg-block">
-            <div class="row g-0">
-            @isset($dungeonroute)
-                @component('common.maps.controls.buttons.headerbutton')
-                    @if( $mapContext instanceof MapContextLiveSession )
-                            <?php $stopped = $liveSession?->expires_at !== null; ?>
-                        @if(!$stopped)
-                            <button id="stop_live_session" class="stop_live_session_trigger btn btn-danger btn-sm"
-                                    data-bs-toggle="modal" data-bs-target="#stop_live_session_modal">
-                                <i class="fas fa-stop"></i> {{ __('view_common.maps.controls.header.stop') }}
-                            </button>
-                        @endif
-                        <div id="stopped_live_session_container" class="row g-0"
-                             style="display: {{ $stopped ? 'inherit' : 'none' }}">
-                            <div class="row">
-                                <div class="col">
-                                        <span id="stopped_live_session_countdown">
-                                            {{ $stopped ? sprintf(__('view_common.maps.controls.header.live_session_expires_in'), $liveSession->getExpiresInHoursSeconds()) : '' }}
-                                        </span>
-                                </div>
-                            </div>
-                            <div class="row">
-                                <div class="col">
-                                    @if($mayUserEdit)
-                                        <a href="{{ route('dungeonroute.edit', ['dungeon' => $dungeonroute->dungeon, 'dungeonroute' => $dungeonroute, 'title' => $dungeonroute->getTitleSlug()]) }}"
-                                           class="btn-sm btn-success w-100">
-                                            <i class="fas fa-edit"></i> {{ __('view_common.maps.controls.header.edit_route') }}
-                                        </a>
-                                    @else
-                                        <a href="{{ route('dungeonroute.view', ['dungeon' => $dungeonroute->dungeon, 'dungeonroute' => $dungeonroute, 'title' => $dungeonroute->getTitleSlug()]) }}"
-                                           class="btn-sm btn-success w-100">
-                                            <i class="fas fa-eye"></i> {{ __('view_common.maps.controls.header.view_route') }}
-                                        </a>
-                                    @endif
-                                </div>
-                            </div>
-                        </div>
-                    @else
-                        <button class="btn btn-success btn-sm w-100"
-                                data-bs-toggle="modal" data-bs-target="#start_live_session_modal">
-                            <i class="fas fa-play"></i> {{ __('view_common.maps.controls.header.start') }}
+            <div class="col-auto d-none d-lg-flex align-items-center gap-2 ms-2">
+                @if($isLiveSession && isset($dungeonroute))
+                        <?php $stopped = $liveSession?->expires_at !== null; ?>
+                    @if(!$stopped)
+                        <button id="stop_live_session" class="stop_live_session_trigger btn btn-danger btn-sm"
+                                data-bs-toggle="modal" data-bs-target="#stop_live_session_modal">
+                            <i class="fas fa-stop"></i> {{ __('view_common.maps.controls.header.stop') }}
                         </button>
                     @endif
-                @endcomponent
-            @endisset
-            @auth
-                @if( $showCreateRouteBtn )
-                    @component('common.maps.controls.buttons.headerbutton')
-                        <form method="POST" class="m-0 w-100"
-                              action="{{ route('dungeonroute.claim', [
-                                        'dungeon' => $dungeonroute->dungeon,
-                                        'title' => $dungeonroute->getTitleSlug(),
-                                        'dungeonroute' => $dungeonroute]
-                                    ) }}">
-                            @csrf
-                            <button type="submit" class="btn btn-success btn-sm w-100">
-                                <i class="fas fa-save"></i> {{ __('view_common.maps.controls.header.save_to_profile') }}
-                            </button>
-                        </form>
-                    @endcomponent
+                    <div id="stopped_live_session_container" class="row g-0"
+                         style="display: {{ $stopped ? 'inherit' : 'none' }}">
+                        <div class="row">
+                            <div class="col">
+                                    <span id="stopped_live_session_countdown">
+                                        {{ $stopped ? sprintf(__('view_common.maps.controls.header.live_session_expires_in'), $liveSession->getExpiresInHoursSeconds()) : '' }}
+                                    </span>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col">
+                                @if($mayUserEdit)
+                                    <a href="{{ route('dungeonroute.edit', ['dungeon' => $dungeonroute->dungeon, 'dungeonroute' => $dungeonroute, 'title' => $dungeonroute->getTitleSlug()]) }}"
+                                       class="btn-sm btn-success w-100">
+                                        <i class="fas fa-edit"></i> {{ __('view_common.maps.controls.header.edit_route') }}
+                                    </a>
+                                @else
+                                    <a href="{{ route('dungeonroute.view', ['dungeon' => $dungeonroute->dungeon, 'dungeonroute' => $dungeonroute, 'title' => $dungeonroute->getTitleSlug()]) }}"
+                                       class="btn-sm btn-success w-100">
+                                        <i class="fas fa-eye"></i> {{ __('view_common.maps.controls.header.view_route') }}
+                                    </a>
+                                @endif
+                            </div>
+                        </div>
+                    </div>
                 @endif
-            @endauth
-
-            @isset($dungeonroute)
-
-                @component('common.maps.controls.buttons.headerbutton')
-                    <button id="simulate_route_button" class="btn btn-info btn-sm w-100"
-                            data-bs-toggle="modal" data-bs-target="#simulate_modal">
-                        <i class="fas fa-atom"></i> {{ __('view_common.maps.controls.header.simulate_route') }}
-                    </button>
-                @endcomponent
-
-                @if(!$dungeonroute->isSandbox() && $edit)
-                    @component('common.maps.controls.buttons.headerbutton')
-                        <button id="edit_route_settings_button" class="btn btn-info btn-sm w-100"
-                                data-bs-toggle="modal" data-bs-target="#edit_route_settings_modal">
-                            <i class="fas fa-cog"></i> {{ __('view_common.maps.controls.header.edit_route_settings') }}
+                @if($showSaveToProfile)
+                    <form method="POST" class="m-0"
+                          action="{{ route('dungeonroute.claim', [
+                                    'dungeon' => $dungeonroute->dungeon,
+                                    'title' => $dungeonroute->getTitleSlug(),
+                                    'dungeonroute' => $dungeonroute]
+                                ) }}">
+                        @csrf
+                        <button type="submit" class="btn btn-success btn-sm">
+                            <i class="fas fa-save"></i> {{ __('view_common.maps.controls.header.save_to_profile') }}
                         </button>
-                    @endcomponent
+                    </form>
                 @endif
-            @endisset
-            @if( $mapContext instanceof MapContextDungeonExplore && $isUserAdmin )
-                @component('common.maps.controls.buttons.headerbutton')
-                    <a href="{{ route('admin.floor.edit.mapping', [
+                @if($showRouteSettings)
+                    <button id="edit_route_settings_button" class="btn btn-primary btn-sm"
+                            data-bs-toggle="modal" data-bs-target="#edit_route_settings_modal">
+                        <i class="fas fa-cog"></i> {{ __('view_common.maps.controls.header.edit_route_settings') }}
+                    </button>
+                @endif
+                @if( $mapContext instanceof MapContextDungeonExplore && $isUserAdmin )
+                    <a class="btn btn-success btn-sm" href="{{ route('admin.floor.edit.mapping', [
                                         'dungeon' => $dungeon,
                                         'floor' => $dungeon->floors()->first(),
                                         'mapping_version' => $dungeon->getCurrentMappingVersion(null, $user)
                                     ]) }}">
-                        <button class="btn btn-success btn-sm w-100">
-                            <i class="fas fa-cog"></i> {{ __('view_common.maps.controls.header.edit_mapping_version') }}
-                        </button>
+                        <i class="fas fa-cog"></i> {{ __('view_common.maps.controls.header.edit_mapping_version') }}
                     </a>
-                @endcomponent
-            @endif
-            @if( $mapContext instanceof MapContextMappingVersionEdit )
-                @component('common.maps.controls.buttons.headerbutton')
-                    <button id="edit_mapping_version_button" class="btn btn-info btn-sm w-100"
+                @endif
+                @if( $mapContext instanceof MapContextMappingVersionEdit )
+                    <button id="edit_mapping_version_button" class="btn btn-info btn-sm"
                             data-bs-toggle="modal" data-bs-target="#edit_mapping_version_modal">
                         <i class="fas fa-cog"></i> {{ __('view_common.maps.controls.header.edit_mapping_version') }}
                     </button>
-                @endcomponent
-            @endif
-
-            @if($showMdtImportOverwrite)
-                @component('common.maps.controls.buttons.headerbutton')
-                    <button id="mdt_import_overwrite_button" class="btn btn-info btn-sm w-100"
-                            data-bs-toggle="modal" data-bs-target="#mdt_import_overwrite_modal">
-                        <i class="fas fa-file-import"></i> {{ __('view_common.maps.controls.header.import_mdt_string') }}
-                    </button>
-                @endcomponent
-            @endif
-
-            @if($showCopyMdtString)
-                @component('common.maps.controls.buttons.headerbutton')
-                    <button type="button" id="copy_mdt_string_button" class="btn btn-info btn-sm w-100 copy_mdt_string_button">
+                @endif
+                @if($showCopyMdtString)
+                    <button type="button" id="copy_mdt_string_button"
+                            class="btn {{ $copyMdtStringClass }} btn-sm copy_mdt_string_button">
                         <i class="far fa-copy copy_mdt_string_icon" aria-hidden="true"></i>
                         <span class="copy_mdt_string_label">{{ __('view_common.maps.controls.header.copy_mdt_string') }}</span>
                     </button>
-                @endcomponent
-            @endif
-            @if($showShare)
-                @component('common.maps.controls.buttons.headerbutton')
-                    <button class="btn btn-info btn-sm w-100"
-                            data-bs-toggle="modal" data-bs-target="#share_modal">
-                        <i class="fas fa-share"></i> {{ __('view_common.maps.controls.header.share') }}
-                    </button>
-                @endcomponent
-            @endif
+                @endif
+                @isset($dungeonroute)
+                    <div class="dropdown">
+                        <button type="button" id="route_actions_more_button" class="btn btn-primary btn-sm dropdown-toggle"
+                                data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="fas fa-ellipsis-h"></i> {{ __('view_common.maps.controls.header.more') }}
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            @include('common.maps.controls.headerrouteactions', $routeActions)
+                        </ul>
+                    </div>
+                @endisset
             </div>
-            </div>
-            {{-- Mobile: the buttons above are hidden - offer the same actions in an overflow menu.
-                 The modals render once further down, so these items just retarget them. --}}
+            {{-- Mobile: the buttons above are hidden - Copy MDT string stays one tap away, the rest moves into an
+                 overflow menu. The modals render once further down, so these items just retarget them. --}}
             @if($hasMobileActions)
-                <div class="col-auto d-lg-none d-flex align-items-center dropdown">
-                    <button class="btn btn-sm" type="button" data-bs-toggle="dropdown" aria-expanded="false"
-                            aria-label="{{ __('view_common.maps.controls.header.route_actions') }}">
-                        <i class="fas fa-ellipsis-v"></i>
-                    </button>
-                    <ul class="dropdown-menu dropdown-menu-end">
-                        @isset($dungeonroute)
-                            @if($mapContext instanceof MapContextLiveSession)
-                                @if($liveSession->expires_at === null)
-                                    <li>
-                                        <a class="dropdown-item stop_live_session_trigger" href="#"
-                                           data-bs-toggle="modal" data-bs-target="#stop_live_session_modal">
-                                            <i class="fas fa-stop"></i> {{ __('view_common.maps.controls.header.stop') }}
-                                        </a>
-                                    </li>
-                                @endif
-                            @else
+                <?php
+                $showStopLiveSession = $isLiveSession && $liveSession?->expires_at === null;
+                $hasMobilePrimaryItem = $showStopLiveSession || $showSaveToProfile || $showRouteSettings
+                    || ($mapContext instanceof MapContextDungeonExplore && $isUserAdmin)
+                    || ($mapContext instanceof MapContextMappingVersionEdit);
+                ?>
+                <div class="col-auto d-lg-none d-flex align-items-center gap-1">
+                    @if($showCopyMdtString)
+                        <button type="button" class="btn btn-sm {{ $copyMdtStringClass }} copy_mdt_string_button">
+                            <i class="far fa-copy copy_mdt_string_icon" aria-hidden="true"></i>
+                            <span class="copy_mdt_string_label visually-hidden">{{ __('view_common.maps.controls.header.copy_mdt_string') }}</span>
+                        </button>
+                    @endif
+                    <div class="dropdown">
+                        <button class="btn btn-sm" type="button" data-bs-toggle="dropdown" aria-expanded="false"
+                                aria-label="{{ __('view_common.maps.controls.header.route_actions') }}">
+                            <i class="fas fa-ellipsis-v"></i>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            @if($showStopLiveSession)
                                 <li>
-                                    <a class="dropdown-item" href="#"
-                                       data-bs-toggle="modal" data-bs-target="#start_live_session_modal">
-                                        <i class="fas fa-play"></i> {{ __('view_common.maps.controls.header.start') }}
+                                    <a class="dropdown-item stop_live_session_trigger" href="#"
+                                       data-bs-toggle="modal" data-bs-target="#stop_live_session_modal">
+                                        <i class="fas fa-stop fa-fw me-1"></i> {{ __('view_common.maps.controls.header.stop') }}
                                     </a>
                                 </li>
                             @endif
-                        @endisset
-                        @auth
-                            @if($showCreateRouteBtn)
+                            @if($showSaveToProfile)
                                 <li>
                                     <form method="POST" class="m-0"
                                           action="{{ route('dungeonroute.claim', [
@@ -318,72 +289,46 @@ $showTitleBar = !($mapContext instanceof MapContextDungeonExplore) || $isUserAdm
                                     ) }}">
                                         @csrf
                                         <button type="submit" class="dropdown-item">
-                                            <i class="fas fa-save"></i> {{ __('view_common.maps.controls.header.save_to_profile') }}
+                                            <i class="fas fa-save fa-fw me-1"></i> {{ __('view_common.maps.controls.header.save_to_profile') }}
                                         </button>
                                     </form>
                                 </li>
                             @endif
-                        @endauth
-                        @isset($dungeonroute)
-                            <li>
-                                <a class="dropdown-item" href="#"
-                                   data-bs-toggle="modal" data-bs-target="#simulate_modal">
-                                    <i class="fas fa-atom"></i> {{ __('view_common.maps.controls.header.simulate_route') }}
-                                </a>
-                            </li>
-                            @if(!$dungeonroute->isSandbox() && $edit)
+                            @if($showRouteSettings)
                                 <li>
                                     <a class="dropdown-item" href="#"
                                        data-bs-toggle="modal" data-bs-target="#edit_route_settings_modal">
-                                        <i class="fas fa-cog"></i> {{ __('view_common.maps.controls.header.edit_route_settings') }}
+                                        <i class="fas fa-cog fa-fw me-1"></i> {{ __('view_common.maps.controls.header.edit_route_settings') }}
                                     </a>
                                 </li>
                             @endif
-                        @endisset
-                        @if($mapContext instanceof MapContextDungeonExplore && $isUserAdmin)
-                            <li>
-                                <a class="dropdown-item" href="{{ route('admin.floor.edit.mapping', [
+                            @if($mapContext instanceof MapContextDungeonExplore && $isUserAdmin)
+                                <li>
+                                    <a class="dropdown-item" href="{{ route('admin.floor.edit.mapping', [
                                         'dungeon' => $dungeon,
                                         'floor' => $dungeon->floors()->first(),
                                         'mapping_version' => $dungeon->getCurrentMappingVersion(null, $user)
                                     ]) }}">
-                                    <i class="fas fa-cog"></i> {{ __('view_common.maps.controls.header.edit_mapping_version') }}
-                                </a>
-                            </li>
-                        @endif
-                        @if($mapContext instanceof MapContextMappingVersionEdit)
-                            <li>
-                                <a class="dropdown-item" href="#"
-                                   data-bs-toggle="modal" data-bs-target="#edit_mapping_version_modal">
-                                    <i class="fas fa-cog"></i> {{ __('view_common.maps.controls.header.edit_mapping_version') }}
-                                </a>
-                            </li>
-                        @endif
-                        @if($showCopyMdtString)
-                            <li>
-                                <a class="dropdown-item copy_mdt_string_button" href="#" role="button">
-                                    <i class="far fa-copy copy_mdt_string_icon" aria-hidden="true"></i>
-                                    <span class="copy_mdt_string_label">{{ __('view_common.maps.controls.header.copy_mdt_string') }}</span>
-                                </a>
-                            </li>
-                        @endif
-                        @if($showMdtImportOverwrite)
-                            <li>
-                                <a class="dropdown-item" href="#"
-                                   data-bs-toggle="modal" data-bs-target="#mdt_import_overwrite_modal">
-                                    <i class="fas fa-file-import"></i> {{ __('view_common.maps.controls.header.import_mdt_string') }}
-                                </a>
-                            </li>
-                        @endif
-                        @if($showShare)
-                            <li>
-                                <a class="dropdown-item" href="#"
-                                   data-bs-toggle="modal" data-bs-target="#share_modal">
-                                    <i class="fas fa-share"></i> {{ __('view_common.maps.controls.header.share') }}
-                                </a>
-                            </li>
-                        @endif
-                    </ul>
+                                        <i class="fas fa-cog fa-fw me-1"></i> {{ __('view_common.maps.controls.header.edit_mapping_version') }}
+                                    </a>
+                                </li>
+                            @endif
+                            @if($mapContext instanceof MapContextMappingVersionEdit)
+                                <li>
+                                    <a class="dropdown-item" href="#"
+                                       data-bs-toggle="modal" data-bs-target="#edit_mapping_version_modal">
+                                        <i class="fas fa-cog fa-fw me-1"></i> {{ __('view_common.maps.controls.header.edit_mapping_version') }}
+                                    </a>
+                                </li>
+                            @endif
+                            @isset($dungeonroute)
+                                @if($hasMobilePrimaryItem)
+                                    <li><hr class="dropdown-divider"></li>
+                                @endif
+                                @include('common.maps.controls.headerrouteactions', $routeActions)
+                            @endisset
+                        </ul>
+                    </div>
                 </div>
             @endif
         </div>
