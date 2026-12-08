@@ -29,8 +29,8 @@ $allLanguages       = collect($allLanguagesConfig)->keyBy('long');
             </a>
         @endforeach
     </div>
-    <a class="dropdown-item ksg-nav-prefs-contribute" href="https://crowdin.com/project/keystoneguru">
-        <i class="fas fa-external-link-alt"></i> {{ __('view_vendor.language.flags.contribute_translations') }}
+    <a class="dropdown-item ksg-nav-prefs-contribute" href="{{ route('translate.index') }}">
+        <i class="fas fa-language"></i> {{ __('view_vendor.language.flags.contribute_translations') }}
     </a>
     <div class="ksg-nav-prefs-theme">
         @include('common.layout.nav.themeswitch')

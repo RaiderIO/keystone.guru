@@ -19,7 +19,8 @@ class TranslationController extends Controller
     public function index(TranslationCatalogServiceInterface $translationCatalogService): View
     {
         return view('translate.index', [
-            'locales' => $translationCatalogService->getLocales(),
+            'locales'  => $translationCatalogService->getLocales(),
+            'progress' => $translationCatalogService->getLocaleProgress(),
         ]);
     }
 
@@ -32,6 +33,7 @@ class TranslationController extends Controller
             'locale'     => $locale,
             'localeName' => $locales->get($locale),
             'groups'     => $translationCatalogService->getGroups(),
+            'progress'   => $translationCatalogService->getGroupProgress($locale),
         ]);
     }
 
