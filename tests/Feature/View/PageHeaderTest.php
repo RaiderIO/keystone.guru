@@ -6,10 +6,13 @@ use App\Features\CreatorProfiles;
 use App\Models\DungeonRoute\DungeonRouteCollection;
 use App\Models\Laratrust\Role;
 use App\Models\Npc\Npc;
+use App\Models\Team;
+use App\Models\TeamUser;
 use App\Models\User;
 use Dom\Element;
 use Dom\HTMLDocument;
 use Laravel\Pennant\Feature;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
@@ -126,6 +129,114 @@ final class PageHeaderTest extends PublicTestCase
             Feature::for($user)->forget(CreatorProfiles::class);
             $user->delete();
         }
+    }
+
+    #[Test]
+    public function teamEdit_givenSideMenu_rendersTheHeaderInTheSameColumnAsTheTeamList(): void
+    {
+        // Arrange
+        $user = $this->createUser();
+        $team = $this->createTeam($user);
+
+        try {
+            // Act
+            $listDocument = $this->renderDocument(route('team.list'), $user);
+            $editDocument = $this->renderDocument(route('team.edit', $team), $user);
+
+            // Assert
+            $listColumn = $this->classesOf($listDocument->querySelector('.page_header')?->parentElement);
+            $editColumn = $this->classesOf($editDocument->querySelector('.page_header')?->parentElement);
+            $this->assertContains('col-md-8', $listColumn);
+            $this->assertContains('offset-md-2', $listColumn);
+            $this->assertContains('col-md-8', $editColumn);
+            $this->assertContains('offset-md-2', $editColumn);
+        } finally {
+            $this->deleteTeam($team);
+            $user->delete();
+        }
+    }
+
+    #[Test]
+    public function teamEdit_givenTrailToTheTeamList_rendersNoHeaderActionRepeatingIt(): void
+    {
+        // Arrange
+        $user = $this->createUser();
+        $team = $this->createTeam($user);
+
+        try {
+            // Act
+            $document = $this->renderDocument(route('team.edit', $team), $user);
+
+            // Assert
+            $links = $document->querySelectorAll(sprintf('.page_header a[href="%s"]', route('team.list')));
+            $this->assertCount(1, $links);
+            $this->assertNotNull($links->item(0)?->closest('nav'), 'The only link back to the team list is its breadcrumb');
+        } finally {
+            $this->deleteTeam($team);
+            $user->delete();
+        }
+    }
+
+    #[Test]
+    #[DataProvider('createActionProvider')]
+    public function headerCreateAction_givenListPage_rendersTheSuccessButton(string $listRouteName, string $createRouteName): void
+    {
+        // Arrange
+        $user = $this->createUser();
+        Feature::for($user)->activate(CreatorProfiles::class);
+
+        try {
+            // Act
+            $document = $this->renderDocument(route($listRouteName), $user);
+
+            // Assert
+            $action = $document->querySelector(sprintf('.page_header_actions a[href="%s"]', route($createRouteName)));
+            $this->assertNotNull($action);
+            $this->assertContains('btn-success', $this->classesOf($action));
+        } finally {
+            Feature::for($user)->forget(CreatorProfiles::class);
+            $user->delete();
+        }
+    }
+
+    /**
+     * @return array<string, array{string, string}>
+     */
+    public static function createActionProvider(): array
+    {
+        return [
+            'team list'       => ['team.list', 'team.new'],
+            'collection list' => ['collections.index', 'collection.new'],
+        ];
+    }
+
+    private function createUser(): User
+    {
+        $user = User::factory()->create(['legal_agreed' => true]);
+        $user->addRole(Role::ROLE_USER);
+
+        return $user;
+    }
+
+    private function createTeam(User $admin): Team
+    {
+        $team = Team::create([
+            'public_key'   => Team::generateRandomPublicKey(),
+            'name'         => sprintf('ZzHeader %s', substr(uniqid(), -8)),
+            'description'  => null,
+            'invite_code'  => Team::generateRandomPublicKey(12, 'invite_code'),
+            'icon_file_id' => -1,
+            'default_role' => TeamUser::ROLE_MEMBER,
+        ]);
+        TeamUser::create(['team_id' => $team->id, 'user_id' => $admin->id, 'role' => TeamUser::ROLE_ADMIN]);
+
+        return $team;
+    }
+
+    private function deleteTeam(Team $team): void
+    {
+        TeamUser::query()->where('team_id', $team->id)->delete();
+        $team->delete();
     }
 
     private function renderDocument(string $url, ?User $user = null): HTMLDocument
