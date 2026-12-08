@@ -8,9 +8,9 @@ return [
         'choose'      => '도움을 주고 싶은 언어를 선택하세요:',
     ],
     'progress' => [
-        'summary'     => '',
-        'human_label' => '',
-        'ai_label'    => '',
+        'summary'     => '사람 번역 :human%, AI :ai%',
+        'human_label' => '사람이 번역함',
+        'ai_label'    => 'AI로만 번역됨',
     ],
     'locale' => [
         'title'       => ':language(으)로 번역',
