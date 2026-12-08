@@ -3,11 +3,12 @@
 use App\Models\Mapping\MapFacadeStyle;
 use App\Models\User;
 use App\Service\View\RequestViewContextInterface;
+use Illuminate\Support\Facades\Auth;
 
 $requestViewContext = app(RequestViewContextInterface::class);
 
 $mapFacadeStyleChecked            = User::getCurrentUserMapFacadeStyle() === MapFacadeStyle::Facade;
-$killzonePathWeight               = User::getCurrentUserKillzonePathWeight();
+$killzonePathWeight               = Auth::user()?->kill_zone_path_weight ?? (int)($_COOKIE['kill_zone_path_weight'] ?? User::DEFAULT_KILL_ZONE_PATH_WEIGHT); // @phpstan-ignore nullsafe.neverNull
 $showKillZonePathWalked           = ($dungeonroute ?? null) !== null && $requestViewContext->isKillZonePathWalkGraphAvailable();
 $killZonePathWalked               = $requestViewContext->isKillZonePathWalked();
 $mapZoomSpeed                     = $_COOKIE['map_zoom_speed'] ?? '50';

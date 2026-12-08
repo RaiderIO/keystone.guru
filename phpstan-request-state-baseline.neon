@@ -15,13 +15,13 @@ parameters:
 		-
 			message: '#^Calling Illuminate\\Support\\Facades\\Auth\:\:user\(\) is forbidden, reads request state below the request layer, see \.claude/CLAUDE\.md "Request state stays in the request layer"\. \[Illuminate\\Support\\Facades\\Auth\:\:user\(\) matches Illuminate\\Support\\Facades\\Auth\:\:\*\(\)\]$#'
 			identifier: requestState.facade
-			count: 2
+			count: 1
 			path: app/Models/User.php
 
 		-
 			message: '#^Using \$_COOKIE is forbidden, reads request state below the request layer, see \.claude/CLAUDE\.md "Request state stays in the request layer"\.$#'
 			identifier: requestState.superglobal
-			count: 2
+			count: 1
 			path: app/Models/User.php
 
 		-

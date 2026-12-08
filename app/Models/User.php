@@ -590,11 +590,6 @@ class User extends Authenticatable implements LaratrustUser, OAuthenticatable
         return MapFacadeStyle::Facade;
     }
 
-    public static function getCurrentUserKillzonePathWeight(): int
-    {
-        return Auth::user()?->kill_zone_path_weight ?? (int)($_COOKIE['kill_zone_path_weight'] ?? self::DEFAULT_KILL_ZONE_PATH_WEIGHT); // @phpstan-ignore nullsafe.neverNull
-    }
-
     public static function forceMapFacadeStyle(?MapFacadeStyle $mapFacadeStyle): void
     {
         self::$OVERRIDE_MAP_FACADE_STYLE = $mapFacadeStyle;

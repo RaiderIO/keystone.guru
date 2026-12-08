@@ -4,6 +4,7 @@ namespace Tests\Feature\View\Common\Forms;
 
 use App\Features\WalkGraphKillZonePaths;
 use App\Models\DungeonRoute\DungeonRoute;
+use App\Models\User;
 use Laravel\Pennant\Feature;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
@@ -191,6 +192,52 @@ final class MapSettingsTest extends PublicTestCase
         } finally {
             Feature::forget(WalkGraphKillZonePaths::class);
         }
+    }
+
+    #[Test]
+    public function render_givenUserWithKillZonePathWeight_returnsTheUsersWeightOverTheCookie(): void
+    {
+        // Arrange
+        $user                             = User::factory()->create(['kill_zone_path_weight' => 4]);
+        $_COOKIE['kill_zone_path_weight'] = '2';
+        $this->actingAs($user);
+
+        try {
+            // Act
+            $html = view('common.forms.mapsettings', ['edit' => false])->render();
+
+            // Assert
+            $this->assertSame(4, $this->killZonePathWeightValue($html));
+        } finally {
+            unset($_COOKIE['kill_zone_path_weight']);
+            $user->delete();
+        }
+    }
+
+    #[Test]
+    public function render_givenGuestWithKillZonePathWeightCookie_returnsTheCookieWeight(): void
+    {
+        // Arrange
+        $_COOKIE['kill_zone_path_weight'] = '2';
+
+        try {
+            // Act
+            $html = view('common.forms.mapsettings', ['edit' => false])->render();
+
+            // Assert
+            $this->assertSame(2, $this->killZonePathWeightValue($html));
+        } finally {
+            unset($_COOKIE['kill_zone_path_weight']);
+        }
+    }
+
+    private function killZonePathWeightValue(string $html): int
+    {
+        if (preg_match('/<input[^>]*id="map_settings_kill_zone_path_weight"[^>]*value="(\d+)"/s', $html, $matches) !== 1) {
+            $this->fail('Kill zone path weight input not found');
+        }
+
+        return (int)$matches[1];
     }
 
     private function isInputChecked(string $html, string $id): bool
