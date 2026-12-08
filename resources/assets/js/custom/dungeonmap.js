@@ -469,6 +469,14 @@ class DungeonMap extends Signalable {
                     url: url,
                     dataType: 'json',
                     success: function (json) {
+                        // A refused action answers with a warning and a redirect back to this same draft;
+                        // following it would reload the page and drop the warning unseen
+                        if (typeof json.warning === 'string' && json.warning !== '') {
+                            posting = false;
+                            showWarningNotification(json.warning);
+                            return;
+                        }
+
                         window.location.href = json.redirect_url;
                     },
                     error: function () {

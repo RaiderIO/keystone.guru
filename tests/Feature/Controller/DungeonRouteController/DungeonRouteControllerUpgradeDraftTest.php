@@ -513,6 +513,49 @@ class DungeonRouteControllerUpgradeDraftTest extends PublicTestCase
     }
 
     #[Test]
+    public function applyUpgrade_givenJsonRequestForDraftMissingRequiredEnemy_returnsWarningAndKeepsDraft(): void
+    {
+        $newMappingVersionId = null;
+
+        try {
+            // Arrange
+            $owner               = $this->createUser();
+            $route               = $this->createOutdatedRoute($owner);
+            $draft               = app(DungeonRouteUpgradeDraftServiceInterface::class)->findOrCreateDraft($route);
+            $newMappingVersionId = $draft->mapping_version_id;
+            Enemy::create([
+                'mapping_version_id' => $newMappingVersionId,
+                'floor_id'           => $draft->dungeon->floors->firstOrFail()->id,
+                'npc_id'             => null,
+                'teeming'            => null,
+                'required'           => true,
+                'lat'                => 0,
+                'lng'                => 0,
+            ]);
+
+            // Act
+            $response = $this->actingAs($owner)->postJson(route('dungeonroute.upgrade.apply', [
+                'dungeon'      => $draft->dungeon,
+                'dungeonroute' => $draft,
+                'title'        => $draft->getTitleSlug(),
+            ]));
+
+            // Assert
+            $response->assertOk();
+            $response->assertJson([
+                'warning' => __('policy.apply_draft_not_all_required_enemies_killed'),
+            ]);
+            $response->assertJsonMissingPath('status');
+            $this->assertNotNull(DungeonRoute::find($draft->id), 'A rejected Apply must not delete the draft');
+        } finally {
+            if ($newMappingVersionId !== null) {
+                Enemy::query()->where('mapping_version_id', $newMappingVersionId)->delete();
+            }
+            $this->tearDownCleanup();
+        }
+    }
+
+    #[Test]
     public function discardUpgrade_givenNonOwner_returnsForbiddenAndKeepsDraft(): void
     {
         try {

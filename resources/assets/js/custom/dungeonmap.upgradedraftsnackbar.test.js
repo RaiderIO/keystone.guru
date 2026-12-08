@@ -7,6 +7,11 @@ const fs = require('fs');
 const path = require('path');
 const HandlebarsRuntime = require('handlebars');
 
+// DungeonMap only needs its base class to load; the handlers are bound on a bare prototype instance
+global.Signalable = global.Signalable ?? class Signalable {
+};
+const DungeonMap = require('./dungeonmap');
+
 const upgradeDraftSnackbarTemplate = HandlebarsRuntime.compile(
     fs.readFileSync(
         path.join(__dirname, '../handlebars/map_controls_snackbar_mapping_version_upgrade_draft.handlebars'),
@@ -55,4 +60,52 @@ test('template_givenNoUpgradeDiff_offersApplyAndDiscardWithoutDiffButton', () =>
     expect($diffButtonColumn).toHaveLength(0);
     expect($('.upgrade_draft_apply')).toHaveLength(1);
     expect($('.upgrade_draft_discard')).toHaveLength(1);
+});
+
+describe('DungeonMap._bindUpgradeDraftSnackbarHandlers', () => {
+    /**
+     * Renders the snackbar, binds its handlers and clicks Apply, answering the ajax call with $response.
+     *
+     * @param {Object} response
+     */
+    function clickApplyAnswering(response) {
+        document.body.innerHTML = upgradeDraftSnackbarTemplate({has_upgrade_diff: false});
+        window.history.replaceState({}, '', `${window.location.pathname}#draft`);
+        global.confirm = vi.fn(() => true);
+        global.showWarningNotification = vi.fn();
+        $.ajax = vi.fn((options) => options.success(response));
+
+        const dungeonMap = Object.create(DungeonMap.prototype);
+        dungeonMap._bindUpgradeDraftSnackbarHandlers({
+            getMappingVersionUpgradeApplyUrl:   () => '/route/apply',
+            getMappingVersionUpgradeDiscardUrl: () => '/route/discard',
+        });
+
+        $('.upgrade_draft_apply').trigger('click');
+    }
+
+    test('applyClick_givenRefusedApply_showsWarningAndStaysOnDraft', () => {
+        // Arrange / Act
+        clickApplyAnswering({
+            redirect_url: `${window.location.pathname}#reloaded`,
+            warning:      'Kill every required enemy first',
+        });
+
+        // Assert
+        expect($.ajax).toHaveBeenCalledTimes(1);
+        expect(global.showWarningNotification).toHaveBeenCalledWith('Kill every required enemy first');
+        expect(window.location.hash).toBe('#draft');
+    });
+
+    test('applyClick_givenAppliedDraft_followsRedirectWithoutWarning', () => {
+        // Arrange / Act
+        clickApplyAnswering({
+            redirect_url: `${window.location.pathname}#original`,
+            status:       'Draft applied',
+        });
+
+        // Assert
+        expect(global.showWarningNotification).not.toHaveBeenCalled();
+        expect(window.location.hash).toBe('#original');
+    });
 });
