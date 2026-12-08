@@ -92,10 +92,10 @@ $breadcrumbsParams ??= [];
             @endif
 
             @if(isset($menuItems))
-                <div class="container mb-4 {{$rootClass}}">
+                <div class="container mt-3 mb-4 {{$rootClass}}">
 
                     {{-- px-1 lines the header up with the text inside the p-3 menu and content panels below --}}
-                    @include('common.layout.pageheader', ['breadcrumbs' => $breadcrumbs, 'breadcrumbsParams' => $breadcrumbsParams, 'classes' => 'px-1'])
+                    @include('common.layout.pageheader', ['breadcrumbs' => $breadcrumbs, 'breadcrumbsParams' => $breadcrumbsParams, 'classes' => 'px-1', 'spacing' => 'mb-3'])
 
                     <div class="row">
                         <div class="col-xl-2 bg-secondary p-3 rounded-start">

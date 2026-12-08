@@ -15,7 +15,7 @@ $cookieService->setCookie('viewed_teams', true)
 
 @section('header-title', __('view_team.list.header'))
 @section('header-addition')
-    <a href="{{ route('team.new') }}" class="btn btn-success text-white float-end" role="button">
+    <a href="{{ route('team.new') }}" class="btn btn-success text-white" role="button">
         <i class="fas fa-plus"></i> {{ __('view_team.list.create_team') }}
     </a>
 @endsection
