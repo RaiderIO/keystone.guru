@@ -8,6 +8,7 @@ use App\Logic\MDT\Exception\MDTStringPasteDefectException;
 use App\Logic\MDT\Exception\MDTStringPastedTwiceException;
 use App\Logic\MDT\Exception\MDTStringTruncatedException;
 use App\Logic\MDT\IO\MDT2Codec;
+use App\Models\GameServerRegion;
 use App\Service\MDT\Logging\MDTImportStringServiceLoggingInterface;
 use App\Service\MDT\MDTBaseService;
 use App\Service\MDT\MDTImportStringServiceInterface;
@@ -88,7 +89,7 @@ class MDTImportStringServicePasteDefectTest extends MDTImportStringServiceTestBa
             ->setEncodedString(MDTPasteFixtures::reportedMdt2StringPastedTwiceInARow());
 
         // Act
-        $details = $service->getDetails(collect(), collect());
+        $details = $service->getDetails(collect(), collect(), GameServerRegion::getDefaultRegion());
 
         // Assert
         $this->assertSame(1, $this->countPastedTwiceWarnings($details->getWarnings()));
@@ -103,7 +104,7 @@ class MDTImportStringServicePasteDefectTest extends MDTImportStringServiceTestBa
         $service      = app()->make(MDTImportStringServiceInterface::class)->setEncodedString($singleExport);
 
         // Act
-        $details = $service->getDetails(collect(), collect());
+        $details = $service->getDetails(collect(), collect(), GameServerRegion::getDefaultRegion());
 
         // Assert
         $this->assertGreaterThan(0, $details->getPulls());
@@ -122,7 +123,7 @@ class MDTImportStringServicePasteDefectTest extends MDTImportStringServiceTestBa
                 ->setEncodedString(MDTPasteFixtures::reportedMdt2StringPastedTwiceInARow());
 
             // Act
-            $dungeonRoute = $service->getDungeonRoute($warnings, collect(), sandbox: true);
+            $dungeonRoute = $service->getDungeonRoute($warnings, collect(), GameServerRegion::getDefaultRegion(), sandbox: true);
 
             // Assert
             $this->assertGreaterThan(0, $dungeonRoute->killZones->count());
