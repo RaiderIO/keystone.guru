@@ -27,6 +27,7 @@ use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\Exception;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\MockObject\Stub;
+use RuntimeException;
 use Teapot\StatusCode\Http;
 use Tests\TestCases\PublicTestCase;
 
@@ -240,6 +241,28 @@ final class RaiderIOApiServiceTest extends PublicTestCase
 
         // Assert
         $this->assertSame(CombatLogSegmentsUnavailableReason::UpstreamError, $result->unavailableReason);
+    }
+
+    /**
+     * @throws Exception
+     */
+    #[Test]
+    public function getCombatLogSegmentsForRun_givenNoHttpResponse_throwsRuntimeException(): void
+    {
+        // Arrange
+        $service = $this->makeService(fn(): array => [
+            'body'         => false,
+            'httpCode'     => 0,
+            'errorNumber'  => CURLE_OPERATION_TIMEDOUT,
+            'errorMessage' => 'Operation timed out',
+        ]);
+
+        // Assert
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessageMatches('/curl error 28/');
+
+        // Act
+        $service->getCombatLogSegmentsForRun($this->makeSeason(), self::RUN_ID);
     }
 
     /**

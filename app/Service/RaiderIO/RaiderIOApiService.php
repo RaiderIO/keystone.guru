@@ -22,6 +22,7 @@ use App\Service\RaiderIO\Exceptions\InvalidApiResponseException;
 use App\Service\RaiderIO\Logging\RaiderIOApiServiceLoggingInterface;
 use App\Service\Season\SeasonServiceInterface;
 use App\Service\Traits\Curl;
+use RuntimeException;
 use Str;
 use Teapot\StatusCode\Http;
 
@@ -213,9 +214,20 @@ class RaiderIOApiService implements RaiderIOApiServiceInterface
 
         try {
             $curlResponse = $this->curlGetResponse($url);
-            $response     = is_string($curlResponse['body']) ? $curlResponse['body'] : '';
-            $httpCode     = $curlResponse['httpCode'];
-            $json         = json_decode($response, true);
+
+            // No HTTP response at all (timeout, reset, DNS): thrown so a queued caller is retried by the queue.
+            if ($curlResponse['errorNumber'] !== CURLE_OK || $curlResponse['body'] === false) {
+                throw new RuntimeException(sprintf(
+                    'Unable to fetch %s: curl error %d (%s)',
+                    SensitiveDataRedactor::scrubString($url),
+                    $curlResponse['errorNumber'],
+                    $curlResponse['errorMessage'],
+                ));
+            }
+
+            $response = $curlResponse['body'];
+            $httpCode = $curlResponse['httpCode'];
+            $json     = json_decode($response, true);
 
             if (!is_array($json) || !isset($json['sourceUserId'], $json['segments']) || !is_array($json['segments'])) {
                 $reason      = $this->classifyCombatLogSegmentsFailure($json, $httpCode);

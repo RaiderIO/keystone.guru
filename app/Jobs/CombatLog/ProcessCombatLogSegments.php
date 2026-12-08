@@ -100,6 +100,12 @@ class ProcessCombatLogSegments implements ShouldBeUnique, ShouldQueue
             if ($segmentsResult->unavailableReason !== null) {
                 $log->handleSegmentsNotAvailable($this->runId, $segmentsResult->unavailableReason->value);
 
+                // First, so a database error here fails the attempt before anything is counted or released:
+                // the queue's retry then neither counts the failure twice nor gives the budget back twice.
+                if ($segmentsResult->unavailableReason->isTransient()) {
+                    $this->scheduleRetry($parsedCombatLogRepository, $log);
+                }
+
                 // Counted here rather than in RaiderIOApiService, which serves callers that have
                 // nothing to do with polling (the internal API, combatlog:downloadruns): only a run
                 // this job was handed is a polled run.
@@ -108,10 +114,6 @@ class ProcessCombatLogSegments implements ShouldBeUnique, ShouldQueue
                 );
 
                 $this->releaseCriteriaBudget();
-
-                if ($segmentsResult->unavailableReason->isTransient()) {
-                    $this->scheduleRetry($parsedCombatLogRepository, $log);
-                }
 
                 return;
             }
@@ -271,8 +273,9 @@ class ProcessCombatLogSegments implements ShouldBeUnique, ShouldQueue
             return;
         }
 
+        // A retry_after of now would equal the updated_at scheduleRetry() writes, and never come due.
         $retryAfter = Carbon::now()->addMinutes(
-            (int)config('keystoneguru.raider_io.combat_log_polling.transient_failure_retry_delay_minutes'),
+            max(1, (int)config('keystoneguru.raider_io.combat_log_polling.transient_failure_retry_delay_minutes')),
         );
 
         if ($parsedCombatLogRepository->scheduleRetry($this->runId, $retryAfter)) {

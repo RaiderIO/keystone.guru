@@ -246,6 +246,38 @@ final class PollCombatLogRunsCommandTest extends PublicTestCase
      * @throws Exception
      */
     #[Test]
+    public function handle_givenRunWithoutARow_dispatchesItWithLeaveToRetry(): void
+    {
+        // Arrange
+        Bus::fake();
+
+        $run = $this->makeRun(9104, $this->challengeModeId);
+
+        $criteriaService = $this->makeCriteriaService(eligibleDungeons: collect([$this->dungeon]));
+        $criteriaService->method('shouldParse')->willReturn(true);
+        app()->instance(CombatLogParsingCriteriaServiceInterface::class, $criteriaService);
+
+        $this->mockRaiderIOApiService(spreadRuns: [$run]);
+
+        try {
+            // Act
+            $this->artisan('combatlog:pollruns')->assertSuccessful();
+
+            // Assert
+            Bus::assertDispatched(ProcessCombatLogSegments::class, function (ProcessCombatLogSegments $job): bool {
+                $this->assertTrue((new ReflectionClass($job))->getProperty('mayRetry')->getValue($job));
+
+                return true;
+            });
+        } finally {
+            ParsedCombatLog::query()->where('run_id', $run->id)->delete();
+        }
+    }
+
+    /**
+     * @throws Exception
+     */
+    #[Test]
     public function handle_givenRunDueForRetry_redispatchesItWithoutAnotherRetry(): void
     {
         // Arrange

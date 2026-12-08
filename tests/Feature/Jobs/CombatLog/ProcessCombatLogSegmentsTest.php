@@ -1037,6 +1037,69 @@ final class ProcessCombatLogSegmentsTest extends PublicTestCase
     }
 
     /**
+     * @throws Exception
+     */
+    #[Test]
+    public function handle_givenRetryDelayOfZero_stillSchedulesARetryThatComesDue(): void
+    {
+        // Arrange
+        Carbon::setTestNow(Carbon::parse('2026-12-09 10:00:00'));
+        config(['keystoneguru.raider_io.combat_log_polling.transient_failure_retry_delay_minutes' => 0]);
+        $this->stubSegmentsUnavailable(CombatLogSegmentsUnavailableReason::UpstreamError);
+
+        try {
+            $this->insertParsedCombatLog(retryAfter: null, updatedAt: Carbon::now());
+
+            // Act
+            app()->call([$this->retryableJob(mayRetry: true), 'handle']);
+
+            // Assert
+            $retryAfter = ParsedCombatLog::query()->where('run_id', self::RETRY_RUN_ID)->firstOrFail()->retry_after?->toDateTimeString();
+            $this->assertSame('2026-12-09 10:01:00', $retryAfter);
+        } finally {
+            ParsedCombatLog::query()->where('run_id', self::RETRY_RUN_ID)->delete();
+            Carbon::setTestNow();
+        }
+    }
+
+    /**
+     * A failing scheduleRetry() fails the attempt, and the queue retries it: the budget must still be held
+     * then, or the retried attempt would give it back a second time.
+     *
+     * @throws Exception
+     */
+    #[Test]
+    public function handle_givenScheduleRetryThrows_keepsTheCriteriaBudget(): void
+    {
+        // Arrange
+        $this->stubSegmentsUnavailable(CombatLogSegmentsUnavailableReason::UpstreamError);
+
+        $timesReleased   = 0;
+        $criteriaService = $this->createStubPublic(CombatLogParsingCriteriaServiceInterface::class);
+        $criteriaService->method('releaseParsed')->willReturnCallback(static function () use (&$timesReleased): void {
+            $timesReleased++;
+        });
+        app()->instance(CombatLogParsingCriteriaServiceInterface::class, $criteriaService);
+
+        $repository = $this->createStubPublic(ParsedCombatLogRepositoryInterface::class);
+        $repository->method('scheduleRetry')->willThrowException(new RuntimeException('Deadlock found'));
+        app()->instance(ParsedCombatLogRepositoryInterface::class, $repository);
+
+        // Act
+        $thrown = null;
+
+        try {
+            app()->call([$this->retryableJob(mayRetry: true), 'handle']);
+        } catch (RuntimeException $e) {
+            $thrown = $e;
+        }
+
+        // Assert
+        $this->assertSame(0, $timesReleased);
+        $this->assertInstanceOf(RuntimeException::class, $thrown);
+    }
+
+    /**
      * The criteria a polled run is dispatched with: the dungeon it was in, and the specs that were in it.
      *
      * @return CombatLogParsingCriterionCheck[]

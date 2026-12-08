@@ -10,7 +10,7 @@ enum CombatLogSegmentsUnavailableReason: string
     /** A 404 for a run Raider.IO has no logged run, source or segment for (yet). */
     case NotUploadedYet = 'not_uploaded_yet';
 
-    /** A 5xx, a transport failure, a body that isn't the expected JSON, or any 404 not listed above (e.g. hapi's route-not-found). */
+    /** A 5xx, a body that isn't the expected JSON, or any 404 not listed above (e.g. hapi's route-not-found). */
     case UpstreamError = 'upstream_error';
 
     /** A 401 or 403: our access key or its application was refused. */
