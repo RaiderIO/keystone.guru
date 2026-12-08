@@ -128,6 +128,8 @@ jobs:
         if: steps.select.outputs.mode != 'none'
         run: echo "APP_ENV=testing" >> .env
 
+      # A test-impact selection can hold no test for one of the two runs below; PHPUnit 13 and paratest 7
+      # exit 1 on an empty run, so selected mode tolerates it while full mode still fails.
       # paratest never reads its workers' stderr, so the stderr log channel writes to a file the
       # leak guard below can grep.
       - name: Run PHPUnit in parallel (paratest, 4 workers)
@@ -135,19 +137,21 @@ jobs:
         env:
           LOG_STDERR_STREAM: ${{ github.workspace }}/phpunit-stderr.log
           PHPUNIT_CONFIG: ${{ steps.select.outputs.mode == 'selected' && 'phpunit.selected.xml' || 'phpunit.xml' }}
+          EMPTY_SUITE_FLAG: ${{ steps.select.outputs.mode == 'selected' && '--do-not-fail-on-empty-test-suite' || '' }}
         run: |
           set -o pipefail
           ./vendor/bin/paratest --configuration "$PHPUNIT_CONFIG" --processes=4 --exclude-group=Nightly --exclude-group=HoldsTableLock \
-            --log-junit phpunit-junit.xml 2>&1 | tee phpunit-output.log
+            $EMPTY_SUITE_FLAG --log-junit phpunit-junit.xml 2>&1 | tee phpunit-output.log
 
       - name: Run PHPUnit serially (HoldsTableLock group)
         if: steps.select.outputs.mode != 'none'
         env:
           PHPUNIT_CONFIG: ${{ steps.select.outputs.mode == 'selected' && 'phpunit.selected.xml' || 'phpunit.xml' }}
+          EMPTY_SUITE_FLAG: ${{ steps.select.outputs.mode == 'selected' && '--do-not-fail-on-empty-test-suite' || '' }}
         run: |
           set -o pipefail
           ./vendor/bin/phpunit --configuration "$PHPUNIT_CONFIG" --group=HoldsTableLock --exclude-group=Nightly \
-            --log-junit phpunit-junit-serial.xml 2>&1 | tee -a phpunit-output.log
+            $EMPTY_SUITE_FLAG --log-junit phpunit-junit-serial.xml 2>&1 | tee -a phpunit-output.log
 
       # Per-test wall-clock times. Local timings are not a usable proxy - a development test database carries
       # orders of magnitude more rows than CI's freshly-seeded one, so DB-heavy tests are wildly slower locally.
