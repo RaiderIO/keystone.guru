@@ -39,7 +39,7 @@ use Illuminate\Support\Facades\Gate;
             {{ html()->text('vanity_key')->class('form-control')->placeholder($model->public_key)
                 ->data('vanity-key-min-length', VanityKeyRule::MIN_LENGTH)
                 ->data('vanity-key-max-length', VanityKeyRule::MAX_LENGTH)
-                ->data('vanity-key-reserved', json_encode(Team::RESERVED_VANITY_KEYS)) }}
+                ->data('vanity-key-reserved', json_encode(Team::RESERVED_VANITY_KEYS, JSON_THROW_ON_ERROR)) }}
             <div class="invalid-feedback"></div>
         </div>
     </div>

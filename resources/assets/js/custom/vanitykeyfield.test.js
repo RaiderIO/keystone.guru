@@ -124,6 +124,7 @@ describe('VanityKeyField.validate', () => {
         expect(result).toBe(false);
         expect(input.classList.contains('is-invalid')).toBe(true);
         expect(feedback.textContent).toBe('js.vanity_key_invalid');
+        expect(feedback.classList.contains('d-block')).toBe(true);
     });
 
     it('validate_givenValueFixedAfterError_clearsTheError', () => {
@@ -140,6 +141,7 @@ describe('VanityKeyField.validate', () => {
         expect(result).toBe(true);
         expect(input.classList.contains('is-invalid')).toBe(false);
         expect(feedback.textContent).toBe('');
+        expect(feedback.classList.contains('d-block')).toBe(false);
     });
 
     it('validate_givenReservedKeyFromDataAttribute_returnsFalse', () => {

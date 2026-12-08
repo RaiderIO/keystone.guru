@@ -123,6 +123,8 @@ class VanityKeyField {
         let feedback = this.input.parentElement.querySelector('.invalid-feedback');
         if (feedback !== null) {
             feedback.textContent = error ?? '';
+            // The theme bundle does not compile Bootstrap's `.is-invalid ~ .invalid-feedback` rule
+            feedback.classList.toggle('d-block', error !== null);
         }
 
         return error === null;

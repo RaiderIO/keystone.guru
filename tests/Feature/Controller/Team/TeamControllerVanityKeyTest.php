@@ -270,17 +270,17 @@ final class TeamControllerVanityKeyTest extends PublicTestCase
     {
         // Arrange
         $this->grantCustomUrlsBenefit($this->owner);
-        $this->team->update(['vanity_key' => 'abcd']);
+        $this->team->update(['vanity_key' => 'vanity-key-test-before']);
 
         // Act
         $response = $this->actingAs($this->owner)->patch($this->updateUrl(), [
             'description' => '',
-            'vanity_key'  => 'abcdef',
+            'vanity_key'  => 'vanity-key-test-after',
         ]);
 
         // Assert
         $response->assertSessionHasNoErrors();
-        $response->assertRedirect(url('/team/abcdef'));
+        $response->assertRedirect(url('/team/vanity-key-test-after'));
     }
 
     #[Test]
@@ -296,7 +296,7 @@ final class TeamControllerVanityKeyTest extends PublicTestCase
         $response->assertOk();
         $response->assertSee(sprintf('data-vanity-key-min-length="%d"', VanityKeyRule::MIN_LENGTH), false);
         $response->assertSee(sprintf('data-vanity-key-max-length="%d"', VanityKeyRule::MAX_LENGTH), false);
-        $response->assertSee(e(json_encode(Team::RESERVED_VANITY_KEYS)), false);
+        $response->assertSee(e(json_encode(Team::RESERVED_VANITY_KEYS, JSON_THROW_ON_ERROR)), false);
     }
 
     #[Test]
