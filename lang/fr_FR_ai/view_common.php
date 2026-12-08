@@ -645,7 +645,6 @@ return [
             'header' => [
                 'toggle_navigation'              => 'Basculer la navigation',
                 'stop'                           => 'Arrêter',
-                'start'                          => 'Démarrer',
                 'dominant_affix'                 => 'Affixe dominant',
                 'seasonal_affix'                 => 'Affixe saisonnier',
                 'live_session_expires_in'        => 'Expire dans %s',
@@ -658,6 +657,7 @@ return [
                 'share'                          => 'Partager',
                 'copy_mdt_string'                => 'Copier la chaîne MDT',
                 'route_actions'                  => 'Actions sur l\'itinéraire',
+                'more'                           => 'Plus',
                 'import_mdt_string'              => 'Importer une chaîne MDT',
                 'start_live_session'             => 'Démarrer la session en direct',
                 'start_live_session_paragraph_1' => 'Une fois que vous commencez à parcourir votre route dans le jeu, vous pouvez créer une session en direct où Keystone.guru vous aidera à compléter votre clé M+. Vous pouvez suivre les mouvements de carte d\'un autre utilisateur en sélectionnant l\'option en cliquant sur son icône/initiales dans l\'en-tête supérieur.',

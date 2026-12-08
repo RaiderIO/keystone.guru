@@ -645,7 +645,6 @@ return [
             'header' => [
                 'toggle_navigation'              => '切換導航',
                 'stop'                           => '停止',
-                'start'                          => '開始',
                 'dominant_affix'                 => '主導詞綴',
                 'seasonal_affix'                 => '季節性詞綴',
                 'live_session_expires_in'        => '將在 %s 後過期',
@@ -658,6 +657,7 @@ return [
                 'share'                          => '分享',
                 'copy_mdt_string'                => '',
                 'route_actions'                  => '',
+                'more'                           => '',
                 'import_mdt_string'              => '',
                 'start_live_session'             => '開始即時會話',
                 'start_live_session_paragraph_1' => '當您開始在遊戲中運行您的路線時，您可以創建一個即時會話，Keystone.guru 會幫助您完成 M+ 鑰匙。您可以通過點擊其他用戶圖標或首字母選擇選項來跟隨他們的地圖移動。',
