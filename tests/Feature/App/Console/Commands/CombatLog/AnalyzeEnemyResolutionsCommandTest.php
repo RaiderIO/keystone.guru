@@ -6,18 +6,21 @@ use App\Models\CombatLog\CombatLogRouteEnemyResolution;
 use App\Models\Dungeon;
 use App\Models\Enemy;
 use App\Models\Floor\Floor;
+use App\Models\GameVersion\GameVersion;
 use App\Models\Mapping\MappingVersion;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Artisan;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Feature\Traits\ProvidesDungeon;
+use Tests\Fixtures\Traits\CreatesDungeon;
 use Tests\TestCases\PublicTestCase;
 
 #[Group('CombatLog')]
 #[Group('AnalyzeEnemyResolutionsCommand')]
 final class AnalyzeEnemyResolutionsCommandTest extends PublicTestCase
 {
+    use CreatesDungeon;
     use ProvidesDungeon;
 
     private Dungeon $dungeon;
@@ -78,6 +81,28 @@ final class AnalyzeEnemyResolutionsCommandTest extends PublicTestCase
         $this->artisan('combatlog:analyzeenemyresolutions', ['dungeon' => $this->dungeon->key, '--mapping-version' => $otherMappingVersion->id])
             ->expectsOutputToContain(sprintf('No mapping version %d', $otherMappingVersion->id))
             ->assertFailed();
+    }
+
+    #[Test]
+    public function handle_givenNoMappingVersionWhileAGuestCookieOnAnotherGameVersion_analysesTheDefaultGameVersionsMappingVersion(): void
+    {
+        // Arrange
+        $classicEra              = GameVersion::query()->where('key', GameVersion::GAME_VERSION_CLASSIC_ERA)->firstOrFail();
+        $_COOKIE['game_version'] = $classicEra->key;
+
+        try {
+            $dungeon               = $this->createDungeon();
+            $defaultMappingVersion = $dungeon->mappingVersions()->sole();
+            $classicMappingVersion = $this->createMappingVersionForGameVersion($dungeon, $classicEra);
+
+            // Act + Assert
+            $this->assertNotSame($defaultMappingVersion->id, $classicMappingVersion->id);
+            $this->artisan('combatlog:analyzeenemyresolutions', ['dungeon' => $dungeon->key])
+                ->expectsOutputToContain(sprintf('mapping version %d:', $defaultMappingVersion->id))
+                ->assertSuccessful();
+        } finally {
+            unset($_COOKIE['game_version']);
+        }
     }
 
     #[Test]

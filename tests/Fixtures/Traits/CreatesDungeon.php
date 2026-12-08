@@ -87,6 +87,31 @@ trait CreatesDungeon
     }
 
     /**
+     * A second, empty mapping version for a dungeon made by {@see createDungeon()}, on another game version, so the
+     * dungeon is mapped in several. Deleted with the dungeon.
+     */
+    protected function createMappingVersionForGameVersion(Dungeon $dungeon, GameVersion $gameVersion): MappingVersion
+    {
+        $mappingVersion = MappingVersion::create([
+            'game_version_id'                 => $gameVersion->id,
+            'dungeon_id'                      => $dungeon->id,
+            'version'                         => 1,
+            'enemy_forces_required'           => 100,
+            'enemy_forces_required_teeming'   => null,
+            'enemy_forces_shrouded'           => 0,
+            'enemy_forces_shrouded_zul_gamux' => 0,
+            'timer_max_seconds'               => 1800,
+            'facade_enabled'                  => false,
+            'mdt_mapping_hash'                => null,
+            'mdt_changes_pending'             => false,
+        ]);
+
+        $dungeon->unsetRelation('mappingVersions');
+
+        return $mappingVersion;
+    }
+
+    /**
      * Runs on teardown by itself; call it directly only when the dungeon must be gone before the test ends.
      */
     protected function deleteCreatedDungeons(): void

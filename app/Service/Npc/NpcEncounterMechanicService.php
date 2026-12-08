@@ -81,7 +81,7 @@ class NpcEncounterMechanicService implements NpcEncounterMechanicServiceInterfac
      */
     private function getBaseHealthByNpcId(int $dungeonId, int $encounterId, Collection $npcs): array
     {
-        $gameVersion = $this->dungeonRepository->find($dungeonId)?->getCurrentMappingVersion(null, null)?->gameVersion;
+        $gameVersion = $this->dungeonRepository->find($dungeonId)?->getCurrentMappingVersionOrDefault(null)?->gameVersion;
         if ($gameVersion === null) {
             $this->log->buildEncounterNoGameVersion($dungeonId, $encounterId);
 

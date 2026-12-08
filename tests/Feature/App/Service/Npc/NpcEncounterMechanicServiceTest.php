@@ -4,6 +4,7 @@ namespace Tests\Feature\App\Service\Npc;
 
 use App\Models\CombatLog\CombatLogEncounterObservation;
 use App\Models\Dungeon;
+use App\Models\GameVersion\GameVersion;
 use App\Models\Npc\Npc;
 use App\Models\Npc\NpcClassification;
 use App\Models\Npc\NpcEncounterMechanic;
@@ -16,6 +17,7 @@ use Illuminate\Support\Collection;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Feature\Traits\ProvidesDungeon;
+use Tests\Fixtures\Traits\CreatesDungeon;
 use Tests\Fixtures\Traits\CreatesNpc;
 use Tests\TestCases\PublicTestCase;
 
@@ -23,6 +25,7 @@ use Tests\TestCases\PublicTestCase;
 #[Group('EncounterMechanics')]
 final class NpcEncounterMechanicServiceTest extends PublicTestCase
 {
+    use CreatesDungeon;
     use CreatesNpc;
     use ProvidesDungeon;
 
@@ -748,6 +751,40 @@ final class NpcEncounterMechanicServiceTest extends PublicTestCase
         // Assert
         $rows = $this->getRows()->filter(static fn(NpcEncounterMechanic $row) => $row->type === NpcEncounterMechanicType::AffixExempt);
         $this->assertSame([$exempt->id], $rows->pluck('npc_id')->values()->all());
+    }
+
+    #[Test]
+    public function buildEncounter_givenAGuestCookieOnAnotherGameVersion_comparesAgainstTheBaseHealthOfTheDefaultGameVersion(): void
+    {
+        // Arrange
+        $classicEra              = GameVersion::query()->where('key', GameVersion::GAME_VERSION_CLASSIC_ERA)->firstOrFail();
+        $_COOKIE['game_version'] = $classicEra->key;
+
+        try {
+            $this->dungeon = $this->createDungeon();
+            $this->createMappingVersionForGameVersion($this->dungeon, $classicEra);
+            $boss                      = $this->createBoss();
+            $exempt                    = $this->createNpcWithBaseHealth(810_814);
+            $this->createdNpcHealths[] = NpcHealth::query()->create([
+                'npc_id'          => $exempt->id,
+                'game_version_id' => $classicEra->id,
+                'health'          => 12_345,
+                'percentage'      => null,
+            ]);
+            $this->observeRuns(fn() => ['npcs' => [
+                $boss->id   => $this->npc(),
+                $exempt->id => $this->npc(maxHp: (int)round(810_814 * Npc::getKeyLevelScalingFactor(16))),
+            ]], attributes: ['key_level' => 16]);
+
+            // Act
+            $this->buildEncounter();
+
+            // Assert
+            $rows = $this->getRows()->filter(static fn(NpcEncounterMechanic $row) => $row->type === NpcEncounterMechanicType::AffixExempt);
+            $this->assertSame([$exempt->id], $rows->pluck('npc_id')->values()->all());
+        } finally {
+            unset($_COOKIE['game_version']);
+        }
     }
 
     private function buildEncounter(): NpcEncounterMechanicBuildResult
