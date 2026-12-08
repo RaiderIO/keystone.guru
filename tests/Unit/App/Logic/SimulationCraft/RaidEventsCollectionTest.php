@@ -4,6 +4,8 @@ namespace Tests\Unit\App\Logic\SimulationCraft;
 
 use App\Logic\SimulationCraft\RaidEventPull;
 use App\Logic\SimulationCraft\RaidEventsCollection;
+use App\Models\CharacterClass;
+use App\Models\CharacterClassSpecialization;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\Enemy;
 use App\Models\GameVersion\GameVersion;
@@ -32,6 +34,20 @@ final class RaidEventsCollectionTest extends TestCase
     private const int GAME_VERSION_ID = 1;
     private const int FRIENDLY_NPC_ID = 246409;
     private const int TRASH_NPC_ID    = 900_000_001;
+
+    private const int CLASS_ID_WARRIOR      = 1;
+    private const int CLASS_ID_DEATH_KNIGHT = 3;
+    private const int CLASS_ID_MAGE         = 4;
+    private const int CLASS_ID_PRIEST       = 5;
+    private const int CLASS_ID_ROGUE        = 7;
+    private const int CLASS_ID_PALADIN      = 10;
+    private const int CLASS_ID_DEMON_HUNTER = 12;
+
+    private const int SPEC_BLOOD       = 250;
+    private const int SPEC_HOLY_PRIEST = 257;
+    private const int SPEC_FIRE        = 63;
+    private const int SPEC_HAVOC       = 577;
+    private const int SPEC_ARMS        = 71;
 
     #[Test]
     public function toString_givenAPullOfOnlyFriendlyNpcs_skipsIt(): void
@@ -103,10 +119,91 @@ final class RaidEventsCollectionTest extends TestCase
         );
     }
 
+    #[Test]
+    public function toString_givenAPartyWithThreeDamageDealers_letsSimulationCraftAddTwoOfThem(): void
+    {
+        // Arrange
+        $options = $this->makeOptions([$this->makeKillZone(1, $this->makeNpc(self::TRASH_NPC_ID, 'Trash'))], 27);
+        $this->setParty($options, [
+            $this->makeSpecialization(self::SPEC_BLOOD, self::CLASS_ID_DEATH_KNIGHT),
+            $this->makeSpecialization(self::SPEC_HOLY_PRIEST, self::CLASS_ID_PRIEST),
+            $this->makeSpecialization(self::SPEC_FIRE, self::CLASS_ID_MAGE),
+            $this->makeSpecialization(self::SPEC_HAVOC, self::CLASS_ID_DEMON_HUNTER),
+            $this->makeSpecialization(self::SPEC_ARMS, self::CLASS_ID_WARRIOR),
+        ]);
+
+        // Act
+        $result = $this->makeRaidEventsCollection($options)->calculateRaidEvents()->toString();
+
+        // Assert
+        Assert::assertMatchesRegularExpression('/^single_actor_batch=0$/m', $result);
+        Assert::assertMatchesRegularExpression('/^dungeon_route_simple_dps_members=2$/m', $result);
+        Assert::assertMatchesRegularExpression('/^keystone_pct_hp=27$/m', $result);
+        Assert::assertStringNotContainsString('single_actor_batch=1', $result);
+    }
+
+    #[Test]
+    public function toString_givenARouteWithoutAParty_simulatesThePlayerAlone(): void
+    {
+        // Arrange
+        $options = $this->makeOptions([$this->makeKillZone(1, $this->makeNpc(self::TRASH_NPC_ID, 'Trash'))], 27);
+
+        // Act
+        $result = $this->makeRaidEventsCollection($options)->calculateRaidEvents()->toString();
+
+        // Assert
+        Assert::assertMatchesRegularExpression('/^single_actor_batch=1$/m', $result);
+        Assert::assertStringNotContainsString('dungeon_route_simple_dps_members', $result);
+        Assert::assertStringNotContainsString('keystone_pct_hp', $result);
+    }
+
+    #[Test]
+    public function toString_givenAPartyAndAHealthPercentageAboveForty_simulatesThePlayerAlone(): void
+    {
+        // Arrange
+        $options = $this->makeOptions([$this->makeKillZone(1, $this->makeNpc(self::TRASH_NPC_ID, 'Trash'))], 41);
+        $this->setParty($options, [
+            $this->makeSpecialization(self::SPEC_FIRE, self::CLASS_ID_MAGE),
+            $this->makeSpecialization(self::SPEC_HAVOC, self::CLASS_ID_DEMON_HUNTER),
+            $this->makeSpecialization(self::SPEC_ARMS, self::CLASS_ID_WARRIOR),
+        ]);
+
+        // Act
+        $result = $this->makeRaidEventsCollection($options)->calculateRaidEvents()->toString();
+
+        // Assert
+        Assert::assertMatchesRegularExpression('/^single_actor_batch=1$/m', $result);
+        Assert::assertStringNotContainsString('dungeon_route_simple_dps_members', $result);
+    }
+
+    #[Test]
+    public function getSimpleDpsMembers_givenTanksHealersAndAClassWithoutSpecialization_countsOnlyTheOtherDamageDealers(): void
+    {
+        // Arrange - Fire Mage and a Rogue without a specialization deal damage; the Mage class is the Fire Mage's
+        $options = $this->makeOptions([$this->makeKillZone(1, $this->makeNpc(self::TRASH_NPC_ID, 'Trash'))], 27);
+        $this->setParty($options, [
+            $this->makeSpecialization(self::SPEC_BLOOD, self::CLASS_ID_DEATH_KNIGHT),
+            $this->makeSpecialization(self::SPEC_HOLY_PRIEST, self::CLASS_ID_PRIEST),
+            $this->makeSpecialization(self::SPEC_FIRE, self::CLASS_ID_MAGE),
+        ], [
+            $this->makeClass(self::CLASS_ID_DEATH_KNIGHT, CharacterClass::CHARACTER_CLASS_DEATH_KNIGHT),
+            $this->makeClass(self::CLASS_ID_PRIEST, CharacterClass::CHARACTER_CLASS_PRIEST),
+            $this->makeClass(self::CLASS_ID_MAGE, CharacterClass::CHARACTER_CLASS_MAGE),
+            $this->makeClass(self::CLASS_ID_ROGUE, CharacterClass::CHARACTER_CLASS_ROGUE),
+            $this->makeClass(self::CLASS_ID_PALADIN, CharacterClass::CHARACTER_CLASS_PALADIN),
+        ]);
+
+        // Act
+        $result = $this->makeRaidEventsCollection($options)->calculateRaidEvents();
+
+        // Assert
+        Assert::assertSame(1, $result->getSimpleDpsMembers());
+    }
+
     /**
      * @param list<KillZone> $killZones
      */
-    private function makeOptions(array $killZones): SimulationCraftRaidEventsOptions
+    private function makeOptions(array $killZones, int $hpPercent = 100): SimulationCraftRaidEventsOptions
     {
         $gameVersion     = new GameVersion();
         $gameVersion->id = self::GAME_VERSION_ID;
@@ -116,11 +213,13 @@ final class RaidEventsCollectionTest extends TestCase
         $dungeonRoute->title = 'Route';
         $dungeonRoute->setRelation('mappingVersion', $mappingVersion);
         $dungeonRoute->setRelation('killZones', new EloquentCollection($killZones));
+        $dungeonRoute->setRelation('specializations', new EloquentCollection());
+        $dungeonRoute->setRelation('classes', new EloquentCollection());
 
         $options = $this->createSimulationCraftRaidEventsOptions([
             'key_level'                   => 16,
             'affix'                       => SimulationCraftRaidEventsOptions::AFFIX_FORTIFIED,
-            'hp_percent'                  => 100,
+            'hp_percent'                  => $hpPercent,
             'raid_buffs_mask'             => 0,
             'simulate_bloodlust_per_pull' => '',
             'use_mounts'                  => false,
@@ -128,6 +227,44 @@ final class RaidEventsCollectionTest extends TestCase
         $options->setRelation('dungeonRoute', $dungeonRoute);
 
         return $options;
+    }
+
+    private function makeRaidEventsCollection(SimulationCraftRaidEventsOptions $options): RaidEventsCollection
+    {
+        $killZonePathService = $this->createMock(KillZonePathServiceInterface::class);
+        $killZonePathService->method('findPathsToKillZones')->willReturn([]);
+
+        return new RaidEventsCollection(
+            $this->createMock(CoordinatesServiceInterface::class),
+            $killZonePathService,
+            $options,
+        );
+    }
+
+    /**
+     * @param list<CharacterClassSpecialization> $specializations
+     * @param list<CharacterClass>               $classes
+     */
+    private function setParty(SimulationCraftRaidEventsOptions $options, array $specializations, array $classes = []): void
+    {
+        $options->dungeonRoute->setRelation('specializations', new EloquentCollection($specializations));
+        $options->dungeonRoute->setRelation('classes', new EloquentCollection($classes));
+    }
+
+    private function makeSpecialization(int $specializationId, int $characterClassId): CharacterClassSpecialization
+    {
+        return new CharacterClassSpecialization([
+            'specialization_id'  => $specializationId,
+            'character_class_id' => $characterClassId,
+        ]);
+    }
+
+    private function makeClass(int $id, string $key): CharacterClass
+    {
+        $characterClass     = new CharacterClass(['key' => $key]);
+        $characterClass->id = $id;
+
+        return $characterClass;
     }
 
     private function makeKillZone(int $index, ?Npc $npc = null): KillZone
