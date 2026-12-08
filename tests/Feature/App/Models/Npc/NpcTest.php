@@ -6,6 +6,7 @@ use App\Http\Controllers\Traits\ChangesMapping;
 use App\Models\Dungeon;
 use App\Models\Mapping\MappingChangeLog;
 use App\Models\Npc\Npc;
+use App\Models\Npc\NpcAggressiveness;
 use App\Models\Npc\NpcClassification;
 use App\Models\Npc\NpcDungeon;
 use App\Models\Npc\NpcType;
@@ -45,7 +46,7 @@ final class NpcTest extends PublicTestCase
                 'classification_id' => NpcClassification::ALL[NpcClassification::NPC_CLASSIFICATION_NORMAL],
                 'npc_type_id'       => NpcType::HUMANOID,
                 'name'              => 'Test NPC for #4250 regression coverage',
-                'aggressiveness'    => 'aggressive',
+                'aggressiveness'    => NpcAggressiveness::Aggressive,
             ]);
 
             foreach ($dungeons as $dungeon) {
@@ -84,7 +85,7 @@ final class NpcTest extends PublicTestCase
                 'classification_id' => NpcClassification::ALL[NpcClassification::NPC_CLASSIFICATION_NORMAL],
                 'npc_type_id'       => NpcType::HUMANOID,
                 'name'              => 'Test NPC for #4250 regression coverage',
-                'aggressiveness'    => 'aggressive',
+                'aggressiveness'    => NpcAggressiveness::Aggressive,
             ]);
 
             foreach ($dungeons as $dungeon) {

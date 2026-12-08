@@ -10,6 +10,7 @@ use App\Logic\CombatLog\CombatEvents\Suffixes\Summon;
 use App\Logic\CombatLog\Guid\Creature;
 use App\Logic\CombatLog\Guid\Guid;
 use App\Models\Npc\Npc;
+use App\Models\Npc\NpcAggressiveness;
 use App\Models\Npc\NpcClass;
 use App\Models\Npc\NpcClassification;
 use App\Models\Npc\NpcDungeon;
@@ -153,7 +154,7 @@ class CreateMissingNpcDataExtractor implements DataExtractorInterface
             'npc_class_id'      => NpcClass::ALL[NpcClass::NPC_CLASS_MELEE],
             'display_id'        => null,
             'name'              => $name,
-            'aggressiveness'    => Npc::AGGRESSIVENESS_AGGRESSIVE,
+            'aggressiveness'    => NpcAggressiveness::Aggressive,
             'dangerous'         => 0,
             'truesight'         => 0,
         ]);

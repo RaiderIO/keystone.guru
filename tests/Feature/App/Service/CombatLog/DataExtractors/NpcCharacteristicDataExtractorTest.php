@@ -11,6 +11,7 @@ use App\Models\CombatLog\CombatLogNpcEvent;
 use App\Models\CombatLog\CombatLogNpcEventType;
 use App\Models\Dungeon;
 use App\Models\Npc\Npc;
+use App\Models\Npc\NpcAggressiveness;
 use App\Models\Npc\NpcCharacteristic;
 use App\Models\Npc\NpcClassification;
 use App\Models\Spell\Spell;
@@ -104,7 +105,7 @@ final class NpcCharacteristicDataExtractorTest extends PublicTestCase
             'npc_class_id'      => 1,
             'display_id'        => null,
             'name'              => 'Test NPC',
-            'aggressiveness'    => Npc::AGGRESSIVENESS_AGGRESSIVE,
+            'aggressiveness'    => NpcAggressiveness::Aggressive,
             'dangerous'         => 0,
             'truesight'         => 0,
         ]);

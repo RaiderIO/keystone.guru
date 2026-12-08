@@ -5,6 +5,7 @@ namespace Tests\Feature\App\Model\Npc;
 use App\Models\Characteristic;
 use App\Models\GameVersion\GameVersion;
 use App\Models\Npc\Npc;
+use App\Models\Npc\NpcAggressiveness;
 use App\Models\Npc\NpcClassification;
 use App\Models\Npc\NpcHealth;
 use App\Models\Npc\NpcType;
@@ -276,7 +277,7 @@ final class NpcTooltipDataTest extends PublicTestCase
             'id'             => 123123,
             'name'           => 'npc.test.npc',
             'level'          => 80,
-            'aggressiveness' => Npc::AGGRESSIVENESS_AGGRESSIVE,
+            'aggressiveness' => NpcAggressiveness::Aggressive,
         ], $attributes));
 
         $npc->setRelation('classification', new NpcClassification([

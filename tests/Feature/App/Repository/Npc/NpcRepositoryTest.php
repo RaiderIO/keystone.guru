@@ -5,6 +5,7 @@ namespace Tests\Feature\App\Repository\Npc;
 use App\Models\Dungeon;
 use App\Models\Mapping\MappingVersion;
 use App\Models\Npc\Npc;
+use App\Models\Npc\NpcAggressiveness;
 use App\Models\Npc\NpcClassification;
 use App\Models\Npc\NpcEnemyForces;
 use App\Models\Translation\Translation;
@@ -166,7 +167,7 @@ final class NpcRepositoryTest extends PublicTestCase
                 'npc_type_id'       => 8,
                 'npc_class_id'      => 1,
                 'name'              => 'Test Boss - getInUseNpcs regression',
-                'aggressiveness'    => 'aggressive',
+                'aggressiveness'    => NpcAggressiveness::Aggressive,
                 'dangerous'         => true,
                 'truesight'         => false,
                 'runs_away_in_fear' => false,
@@ -220,7 +221,7 @@ final class NpcRepositoryTest extends PublicTestCase
                 'npc_type_id'       => 1,
                 'npc_class_id'      => 1,
                 'name'              => sprintf('npc.%d.name', $npcId),
-                'aggressiveness'    => Npc::AGGRESSIVENESS_AGGRESSIVE,
+                'aggressiveness'    => NpcAggressiveness::Aggressive,
                 'dangerous'         => false,
                 'truesight'         => false,
                 'runs_away_in_fear' => false,
@@ -269,7 +270,7 @@ final class NpcRepositoryTest extends PublicTestCase
                 'npc_type_id'       => 1,
                 'npc_class_id'      => 1,
                 'name'              => sprintf('npc.%d.name', $npcId),
-                'aggressiveness'    => Npc::AGGRESSIVENESS_AGGRESSIVE,
+                'aggressiveness'    => NpcAggressiveness::Aggressive,
                 'dangerous'         => false,
                 'truesight'         => false,
                 'runs_away_in_fear' => false,

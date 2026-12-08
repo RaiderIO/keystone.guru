@@ -3,6 +3,7 @@
 use App\Models\Floor\Floor;
 use App\Models\GameVersion\GameVersion;
 use App\Models\Npc\Npc;
+use App\Models\Npc\NpcAggressiveness;
 use App\Models\Npc\NpcClass;
 use App\Models\Npc\NpcType;
 use App\Models\Spell\Spell;
@@ -80,8 +81,8 @@ $gameVersionsSelect = $allGameVersions
         <span class="form-required">*</span>
         <?php
         $aggressivenessSelect = [];
-        foreach (Npc::ALL_AGGRESSIVENESS as $aggressiveness) {
-            $aggressivenessSelect[$aggressiveness] = __(sprintf('npcaggressiveness.%s', $aggressiveness));
+        foreach (NpcAggressiveness::cases() as $aggressiveness) {
+            $aggressivenessSelect[$aggressiveness->value] = __(sprintf('npcaggressiveness.%s', $aggressiveness->value));
         }
         ?>
         {{ html()->select('aggressiveness', $aggressivenessSelect)->class('form-control selectpicker') }}

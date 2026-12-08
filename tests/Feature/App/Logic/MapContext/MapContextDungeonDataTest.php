@@ -5,6 +5,7 @@ namespace Tests\Feature\App\Logic\MapContext;
 use App\Models\Dungeon;
 use App\Models\Mapping\MappingVersion;
 use App\Models\Npc\Npc;
+use App\Models\Npc\NpcAggressiveness;
 use App\Models\Npc\NpcClassification;
 use App\Models\Npc\NpcDungeon;
 use App\Models\Npc\NpcType;
@@ -183,7 +184,7 @@ final class MapContextDungeonDataTest extends PublicTestCase
             'classification_id' => NpcClassification::ALL[NpcClassification::NPC_CLASSIFICATION_NORMAL],
             'npc_type_id'       => NpcType::HUMANOID,
             'name'              => self::NPC_NAME_KEY,
-            'aggressiveness'    => 'aggressive',
+            'aggressiveness'    => NpcAggressiveness::Aggressive,
         ]);
         NpcDungeon::create(['npc_id' => self::NPC_ID, 'dungeon_id' => $dungeon->id]);
         Translation::create(['locale' => 'en_US', 'key' => self::NPC_NAME_KEY, 'translation' => $english]);

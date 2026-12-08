@@ -13,6 +13,7 @@ use App\Models\CombatLog\CombatLogSpellPropertyObservation;
 use App\Models\CombatLog\SpellProperty;
 use App\Models\Dungeon;
 use App\Models\Npc\Npc;
+use App\Models\Npc\NpcAggressiveness;
 use App\Models\Npc\NpcSpell;
 use App\Models\Spell\KnownSpell;
 use App\Models\Spell\Spell as SpellModel;
@@ -130,7 +131,7 @@ final class SpellDataExtractorTest extends PublicTestCase
             'npc_class_id'      => 1,
             'display_id'        => null,
             'name'              => 'Test NPC',
-            'aggressiveness'    => Npc::AGGRESSIVENESS_AGGRESSIVE,
+            'aggressiveness'    => NpcAggressiveness::Aggressive,
             'dangerous'         => 0,
             'truesight'         => 0,
         ]);

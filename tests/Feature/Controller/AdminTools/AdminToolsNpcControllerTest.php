@@ -5,6 +5,7 @@ namespace Tests\Feature\Controller\AdminTools;
 use App\Models\Dungeon;
 use App\Models\Mapping\MappingChangeLog;
 use App\Models\Npc\Npc;
+use App\Models\Npc\NpcAggressiveness;
 use App\Models\Npc\NpcClassification;
 use App\Models\Npc\NpcDungeon;
 use App\Models\Npc\NpcType;
@@ -94,7 +95,7 @@ final class AdminToolsNpcControllerTest extends PublicTestCase
             $npc = Npc::query()->findOrFail(self::TEST_NPC_ID);
             $this->assertSame(NpcClassification::ALL[NpcClassification::NPC_CLASSIFICATION_BOSS], $npc->classification_id);
             $this->assertSame(NpcType::HUMANOID, $npc->npc_type_id);
-            $this->assertSame('neutral', $npc->aggressiveness);
+            $this->assertSame(NpcAggressiveness::Neutral, $npc->aggressiveness);
             $this->assertTrue((bool)$npc->dangerous);
             $this->assertTrue(NpcDungeon::query()->where('npc_id', self::TEST_NPC_ID)->where('dungeon_id', $dungeon->id)->exists());
         } finally {

@@ -7,6 +7,7 @@ use App\Models\Enemy;
 use App\Models\Mapping\MapObjectFaction;
 use App\Models\Mapping\MappingVersion;
 use App\Models\Npc\Npc;
+use App\Models\Npc\NpcAggressiveness;
 use App\Models\Translation\Translation;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -43,7 +44,7 @@ final class AjaxNpcControllerTest extends AjaxPublicTestCase
                 'npc_class_id'      => 1,
                 'display_id'        => null,
                 'name'              => sprintf('npc.%d.name', self::NPC_ID),
-                'aggressiveness'    => Npc::AGGRESSIVENESS_AGGRESSIVE,
+                'aggressiveness'    => NpcAggressiveness::Aggressive,
                 'dangerous'         => 0,
                 'truesight'         => 0,
             ]);
@@ -127,7 +128,7 @@ final class AjaxNpcControllerTest extends AjaxPublicTestCase
                 'npc_class_id'      => 1,
                 'display_id'        => null,
                 'name'              => sprintf('npc.%d.name', self::NPC_ID),
-                'aggressiveness'    => Npc::AGGRESSIVENESS_AGGRESSIVE,
+                'aggressiveness'    => NpcAggressiveness::Aggressive,
                 'dangerous'         => 0,
                 'truesight'         => 0,
             ]);

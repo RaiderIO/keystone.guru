@@ -57,7 +57,7 @@ class NpcFormatter
             'type'                 => $npc->type->type,
             'class'                => $npc->class->key,
             'level'                => $npc->level,
-            'aggressiveness'       => $npc->aggressiveness,
+            'aggressiveness'       => $npc->aggressiveness->value,
             'encounter_id'         => $npc->encounter_id,
             'enemy_forces'         => $npcEnemyForces?->enemy_forces,
             'enemy_forces_teeming' => $npcEnemyForces?->enemy_forces_teeming,

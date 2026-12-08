@@ -54,7 +54,7 @@ foreach (['dangerous', 'truesight', /*'bursting', 'bolstering', 'sanguine',*/ 'r
                 </span>
             @endif
             <span class="compendium_chip">
-                {{ __(sprintf('npcaggressiveness.%s', $npc->aggressiveness)) }}
+                {{ __(sprintf('npcaggressiveness.%s', $npc->aggressiveness->value)) }}
             </span>
             @if($npc->type)
                 <span class="compendium_chip">
