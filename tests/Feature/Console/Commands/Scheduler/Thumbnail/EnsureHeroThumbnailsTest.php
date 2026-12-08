@@ -42,11 +42,11 @@ final class EnsureHeroThumbnailsTest extends PublicTestCase
         $season       = Season::query()->firstOrFail();
         $dungeonRoute = DungeonRoute::factory()->create();
 
-        $seasonService = $this->createMockPublic(SeasonServiceInterface::class);
+        $seasonService = $this->createStubPublic(SeasonServiceInterface::class);
         $seasonService->method('getCurrentSeason')->willReturn($season);
         app()->instance(SeasonServiceInterface::class, $seasonService);
 
-        $discoverService = $this->createMockPublic(DiscoverServiceInterface::class);
+        $discoverService = $this->createStubPublic(DiscoverServiceInterface::class);
         $discoverService->method('heroRoutes')->willReturn(collect([$dungeonRoute]));
         app()->instance(DiscoverServiceInterface::class, $discoverService);
 
@@ -312,7 +312,7 @@ final class EnsureHeroThumbnailsTest extends PublicTestCase
         // Arrange
         Queue::fake();
 
-        $seasonService = $this->createMockPublic(SeasonServiceInterface::class);
+        $seasonService = $this->createStubPublic(SeasonServiceInterface::class);
         $seasonService->method('getCurrentSeason')->willReturn(null);
         app()->instance(SeasonServiceInterface::class, $seasonService);
 
@@ -373,11 +373,11 @@ final class EnsureHeroThumbnailsTest extends PublicTestCase
      */
     private function mockHeroRouteResolution(?DungeonRoute $dungeonRoute): void
     {
-        $seasonService = $this->createMockPublic(SeasonServiceInterface::class);
+        $seasonService = $this->createStubPublic(SeasonServiceInterface::class);
         $seasonService->method('getCurrentSeason')->willReturn(Season::query()->firstOrFail());
         app()->instance(SeasonServiceInterface::class, $seasonService);
 
-        $discoverService = $this->createMockPublic(DiscoverServiceInterface::class);
+        $discoverService = $this->createStubPublic(DiscoverServiceInterface::class);
         $discoverService->method('heroRoutes')->willReturn($dungeonRoute === null ? collect() : collect([$dungeonRoute]));
         app()->instance(DiscoverServiceInterface::class, $discoverService);
     }

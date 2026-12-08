@@ -22,11 +22,11 @@ final class FetchMissingSpellsTest extends PublicTestCase
     {
         try {
             // Arrange - Wowhead knowing nothing leaves the spell as the command created it
-            $spellService = $this->createMockPublic(SpellServiceInterface::class);
+            $spellService = $this->createStubPublic(SpellServiceInterface::class);
             $spellService->method('getMissingSpellIds')->willReturn([self::MISSING_SPELL_ID]);
             $this->app->instance(SpellServiceInterface::class, $spellService);
 
-            $wowheadService = $this->createMockPublic(WowheadServiceInterface::class);
+            $wowheadService = $this->createStubPublic(WowheadServiceInterface::class);
             $wowheadService->method('getSpellData')->willReturn(null);
             $this->app->instance(WowheadServiceInterface::class, $wowheadService);
 

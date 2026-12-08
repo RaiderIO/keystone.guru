@@ -12,7 +12,7 @@ use App\Service\DungeonRoute\Logging\DungeonRouteSaveServiceLoggingInterface;
 use App\Service\DungeonRoute\ThumbnailServiceInterface;
 use App\Service\Season\SeasonServiceInterface;
 use Illuminate\Database\Eloquent\Builder;
-use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use Tests\Feature\Traits\ProvidesDungeon;
 use Tests\TestCases\PublicTestCase;
 
@@ -27,9 +27,9 @@ abstract class DungeonRouteSaveServiceTestCase extends PublicTestCase
         ?DungeonStartRepositoryInterface         $dungeonStartRepository = null,
     ): DungeonRouteSaveService {
         return new DungeonRouteSaveService(
-            $seasonService ?? $this->createMockPublic(SeasonServiceInterface::class),
-            $thumbnailService ?? $this->createMockPublic(ThumbnailServiceInterface::class),
-            $log ?? $this->createMockPublic(DungeonRouteSaveServiceLoggingInterface::class),
+            $seasonService ?? $this->createStubPublic(SeasonServiceInterface::class),
+            $thumbnailService ?? $this->createStubPublic(ThumbnailServiceInterface::class),
+            $log ?? $this->createStubPublic(DungeonRouteSaveServiceLoggingInterface::class),
             $dungeonStartRepository ?? app(DungeonStartRepositoryInterface::class),
         );
     }
@@ -38,11 +38,11 @@ abstract class DungeonRouteSaveServiceTestCase extends PublicTestCase
      * A thumbnail service that accepts (and reports success for) thumbnail refresh queueing,
      * for tests that don't care about the thumbnail interaction itself.
      *
-     * @return MockObject&ThumbnailServiceInterface
+     * @return Stub&ThumbnailServiceInterface
      */
-    protected function thumbnailServiceAllowingRefresh(): MockObject
+    protected function thumbnailServiceAllowingRefresh(): Stub
     {
-        $thumbnailService = $this->createMockPublic(ThumbnailServiceInterface::class);
+        $thumbnailService = $this->createStubPublic(ThumbnailServiceInterface::class);
         $thumbnailService->method('queueThumbnailRefresh')->willReturn(true);
 
         return $thumbnailService;

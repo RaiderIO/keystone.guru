@@ -129,12 +129,12 @@ final class ProcessCombatLogSegmentsTest extends PublicTestCase
             ],
         );
 
-        $raiderIOApiService = $this->createMockPublic(RaiderIOApiServiceInterface::class);
+        $raiderIOApiService = $this->createStubPublic(RaiderIOApiServiceInterface::class);
         $raiderIOApiService->method('getCombatLogSegmentsForRun')->willReturn($segmentsResponse);
         app()->instance(RaiderIOApiServiceInterface::class, $raiderIOApiService);
 
         $extractedPaths    = [];
-        $extractionService = $this->createMockPublic(CombatLogDataExtractionServiceInterface::class);
+        $extractionService = $this->createStubPublic(CombatLogDataExtractionServiceInterface::class);
         $extractionService->method('extractData')
             ->willReturnCallback(function (string $filePath) use (&$extractedPaths): null {
                 $extractedPaths[] = $filePath;
@@ -143,13 +143,13 @@ final class ProcessCombatLogSegmentsTest extends PublicTestCase
             });
         app()->instance(CombatLogDataExtractionServiceInterface::class, $extractionService);
 
-        $log = $this->createMockPublic(ProcessCombatLogSegmentsLoggingInterface::class);
+        $log = $this->createStubPublic(ProcessCombatLogSegmentsLoggingInterface::class);
         app()->instance(ProcessCombatLogSegmentsLoggingInterface::class, $log);
 
-        $job = $this->getMockBuilder(ProcessCombatLogSegments::class)
+        $job = $this->getStubBuilder(ProcessCombatLogSegments::class)
             ->setConstructorArgs([new Season(), self::RUN_ID, self::COMBAT_LOG_VERSION])
             ->onlyMethods(['curlDownloadToFile'])
-            ->getMock();
+            ->getStub();
         $job->method('curlDownloadToFile')->willReturnCallback($this->writeSegmentContents(...));
 
         // Act
@@ -168,7 +168,7 @@ final class ProcessCombatLogSegmentsTest extends PublicTestCase
     public function handle_givenParseException_reportsParseErrorWithLineInfo(): void
     {
         // Arrange
-        $raiderIOApiService = $this->createMockPublic(RaiderIOApiServiceInterface::class);
+        $raiderIOApiService = $this->createStubPublic(RaiderIOApiServiceInterface::class);
         $raiderIOApiService->method('getCombatLogSegmentsForRun')
             ->willReturn(new CombatLogSegmentsResponse(
                 sourceUserId: 1,
@@ -183,7 +183,7 @@ final class ProcessCombatLogSegmentsTest extends PublicTestCase
             previous:   new InvalidArgumentException('Unbalanced quotes in string SPELL_DAMAGE,Player-1084-0B4087DE,"Pa'),
         );
 
-        $extractionService = $this->createMockPublic(CombatLogDataExtractionServiceInterface::class);
+        $extractionService = $this->createStubPublic(CombatLogDataExtractionServiceInterface::class);
         $extractionService->method('extractData')->willThrowException($parseException);
         app()->instance(CombatLogDataExtractionServiceInterface::class, $extractionService);
 
@@ -206,10 +206,10 @@ final class ProcessCombatLogSegmentsTest extends PublicTestCase
         $log->expects($this->once())->method('handleEnd')->with(self::RUN_ID, false);
         app()->instance(ProcessCombatLogSegmentsLoggingInterface::class, $log);
 
-        $job = $this->getMockBuilder(ProcessCombatLogSegments::class)
+        $job = $this->getStubBuilder(ProcessCombatLogSegments::class)
             ->setConstructorArgs([new Season(), self::RUN_ID, self::COMBAT_LOG_VERSION])
             ->onlyMethods(['curlDownloadToFile'])
-            ->getMock();
+            ->getStub();
         $job->method('curlDownloadToFile')->willReturnCallback($this->writeSegmentContents(...));
 
         // Act
@@ -582,7 +582,7 @@ final class ProcessCombatLogSegmentsTest extends PublicTestCase
         // Arrange - the query string of a presigned URL holds its signature
         $presignedUrl = 'https://logs.raiderio.net/42/01_segment.txt.gz?X-Amz-Signature=secret';
 
-        $raiderIOApiService = $this->createMockPublic(RaiderIOApiServiceInterface::class);
+        $raiderIOApiService = $this->createStubPublic(RaiderIOApiServiceInterface::class);
         $raiderIOApiService->method('getCombatLogSegmentsForRun')
             ->willReturn(new CombatLogSegmentsResponse(
                 sourceUserId: 1,
@@ -599,10 +599,10 @@ final class ProcessCombatLogSegmentsTest extends PublicTestCase
             });
         app()->instance(ProcessCombatLogSegmentsLoggingInterface::class, $log);
 
-        $job = $this->getMockBuilder(ProcessCombatLogSegments::class)
+        $job = $this->getStubBuilder(ProcessCombatLogSegments::class)
             ->setConstructorArgs([new Season(), self::RUN_ID, self::COMBAT_LOG_VERSION])
             ->onlyMethods(['curlDownloadToFile'])
-            ->getMock();
+            ->getStub();
         $job->method('curlDownloadToFile')->willReturn(self::downloadResult(false, 500));
 
         // Act
@@ -627,7 +627,7 @@ final class ProcessCombatLogSegmentsTest extends PublicTestCase
         string $body,
     ): void {
         // Arrange — a bad download that still arrives with a 2xx status, so the download itself "succeeds".
-        $raiderIOApiService = $this->createMockPublic(RaiderIOApiServiceInterface::class);
+        $raiderIOApiService = $this->createStubPublic(RaiderIOApiServiceInterface::class);
         $raiderIOApiService->method('getCombatLogSegmentsForRun')
             ->willReturn(new CombatLogSegmentsResponse(
                 sourceUserId: 1,
@@ -646,10 +646,10 @@ final class ProcessCombatLogSegmentsTest extends PublicTestCase
         $log->expects($this->once())->method('handleEnd')->with(self::RUN_ID, false);
         app()->instance(ProcessCombatLogSegmentsLoggingInterface::class, $log);
 
-        $job = $this->getMockBuilder(ProcessCombatLogSegments::class)
+        $job = $this->getStubBuilder(ProcessCombatLogSegments::class)
             ->setConstructorArgs([new Season(), self::RUN_ID, self::COMBAT_LOG_VERSION])
             ->onlyMethods(['curlDownloadToFile'])
-            ->getMock();
+            ->getStub();
 
         $job->method('curlDownloadToFile')
             ->willReturnCallback(function (string $url, string $tempPath) use ($body): CurlDownloadResult {
@@ -671,7 +671,7 @@ final class ProcessCombatLogSegmentsTest extends PublicTestCase
     {
         // Arrange — a dropped Redis/Valkey connection mid-parse (#3791) is a transient infra failure, not an
         // unparsable line: it must be retried by the queue rather than reported as a permanent parse failure.
-        $raiderIOApiService = $this->createMockPublic(RaiderIOApiServiceInterface::class);
+        $raiderIOApiService = $this->createStubPublic(RaiderIOApiServiceInterface::class);
         $raiderIOApiService->method('getCombatLogSegmentsForRun')
             ->willReturn(new CombatLogSegmentsResponse(
                 sourceUserId: 1,
@@ -679,7 +679,7 @@ final class ProcessCombatLogSegmentsTest extends PublicTestCase
             ));
         app()->instance(RaiderIOApiServiceInterface::class, $raiderIOApiService);
 
-        $extractionService = $this->createMockPublic(CombatLogDataExtractionServiceInterface::class);
+        $extractionService = $this->createStubPublic(CombatLogDataExtractionServiceInterface::class);
         $extractionService->method('extractData')
             ->willThrowException(new RedisException('read error on connection to tcp://ksg-valkey:6379'));
         app()->instance(CombatLogDataExtractionServiceInterface::class, $extractionService);
@@ -688,10 +688,10 @@ final class ProcessCombatLogSegmentsTest extends PublicTestCase
         $log->expects($this->never())->method('handleParseError');
         app()->instance(ProcessCombatLogSegmentsLoggingInterface::class, $log);
 
-        $job = $this->getMockBuilder(ProcessCombatLogSegments::class)
+        $job = $this->getStubBuilder(ProcessCombatLogSegments::class)
             ->setConstructorArgs([new Season(), self::RUN_ID, self::COMBAT_LOG_VERSION])
             ->onlyMethods(['curlDownloadToFile'])
-            ->getMock();
+            ->getStub();
         $job->method('curlDownloadToFile')->willReturnCallback($this->writeSegmentContents(...));
 
         // Assert + Act
@@ -706,7 +706,7 @@ final class ProcessCombatLogSegmentsTest extends PublicTestCase
     public function handle_givenEmptySegments_releasesCriteriaBudgetAndCountsFailure(): void
     {
         // Arrange - a run that yields nothing must not keep the budget it was dispatched on
-        $raiderIOApiService = $this->createMockPublic(RaiderIOApiServiceInterface::class);
+        $raiderIOApiService = $this->createStubPublic(RaiderIOApiServiceInterface::class);
         $raiderIOApiService->method('getCombatLogSegmentsForRun')
             ->willReturn(new CombatLogSegmentsResponse(sourceUserId: 1, segments: []));
         app()->instance(RaiderIOApiServiceInterface::class, $raiderIOApiService);
@@ -738,7 +738,7 @@ final class ProcessCombatLogSegmentsTest extends PublicTestCase
     public function handle_givenNullSegmentsResponse_releasesCriteriaBudgetAndCountsFailure(): void
     {
         // Arrange - the job counts this, not RaiderIOApiService, which also serves non-polling callers
-        $raiderIOApiService = $this->createMockPublic(RaiderIOApiServiceInterface::class);
+        $raiderIOApiService = $this->createStubPublic(RaiderIOApiServiceInterface::class);
         $raiderIOApiService->method('getCombatLogSegmentsForRun')->willReturn(null);
         app()->instance(RaiderIOApiServiceInterface::class, $raiderIOApiService);
 
@@ -767,7 +767,7 @@ final class ProcessCombatLogSegmentsTest extends PublicTestCase
     public function handle_givenParseError_releasesCriteriaBudgetAndCountsFailure(): void
     {
         // Arrange
-        $raiderIOApiService = $this->createMockPublic(RaiderIOApiServiceInterface::class);
+        $raiderIOApiService = $this->createStubPublic(RaiderIOApiServiceInterface::class);
         $raiderIOApiService->method('getCombatLogSegmentsForRun')
             ->willReturn(new CombatLogSegmentsResponse(
                 sourceUserId: 1,
@@ -775,7 +775,7 @@ final class ProcessCombatLogSegmentsTest extends PublicTestCase
             ));
         app()->instance(RaiderIOApiServiceInterface::class, $raiderIOApiService);
 
-        $extractionService = $this->createMockPublic(CombatLogDataExtractionServiceInterface::class);
+        $extractionService = $this->createStubPublic(CombatLogDataExtractionServiceInterface::class);
         // The real exception the parser throws: it extends Exception, not RuntimeException, precisely
         // so it lands in the parse-error branch instead of being re-thrown for a retry
         $extractionService->method('extractData')
@@ -799,10 +799,10 @@ final class ProcessCombatLogSegmentsTest extends PublicTestCase
             ->with(CombatLogPollingFailureReason::ParseFailed);
         app()->instance(CombatLogPollingHealthServiceInterface::class, $healthService);
 
-        $job = $this->getMockBuilder(ProcessCombatLogSegments::class)
+        $job = $this->getStubBuilder(ProcessCombatLogSegments::class)
             ->setConstructorArgs([new Season(), self::RUN_ID, self::COMBAT_LOG_VERSION, null, $this->criteria(), self::CRITERIA_DATE])
             ->onlyMethods(['curlDownloadToFile'])
-            ->getMock();
+            ->getStub();
         $job->method('curlDownloadToFile')->willReturnCallback($this->writeSegmentContents(...));
 
         // Act
@@ -818,7 +818,7 @@ final class ProcessCombatLogSegmentsTest extends PublicTestCase
     public function handle_givenSuccessfulExtraction_keepsCriteriaBudgetAndCountsSuccess(): void
     {
         // Arrange
-        $raiderIOApiService = $this->createMockPublic(RaiderIOApiServiceInterface::class);
+        $raiderIOApiService = $this->createStubPublic(RaiderIOApiServiceInterface::class);
         $raiderIOApiService->method('getCombatLogSegmentsForRun')
             ->willReturn(new CombatLogSegmentsResponse(
                 sourceUserId: 1,
@@ -826,7 +826,7 @@ final class ProcessCombatLogSegmentsTest extends PublicTestCase
             ));
         app()->instance(RaiderIOApiServiceInterface::class, $raiderIOApiService);
 
-        $extractionService = $this->createMockPublic(CombatLogDataExtractionServiceInterface::class);
+        $extractionService = $this->createStubPublic(CombatLogDataExtractionServiceInterface::class);
         app()->instance(CombatLogDataExtractionServiceInterface::class, $extractionService);
 
         $criteriaService = $this->createMockPublic(CombatLogParsingCriteriaServiceInterface::class);
@@ -838,10 +838,10 @@ final class ProcessCombatLogSegmentsTest extends PublicTestCase
         $healthService->expects($this->never())->method('recordFailure');
         app()->instance(CombatLogPollingHealthServiceInterface::class, $healthService);
 
-        $job = $this->getMockBuilder(ProcessCombatLogSegments::class)
+        $job = $this->getStubBuilder(ProcessCombatLogSegments::class)
             ->setConstructorArgs([new Season(), self::RUN_ID, self::COMBAT_LOG_VERSION, null, $this->criteria(), self::CRITERIA_DATE])
             ->onlyMethods(['curlDownloadToFile'])
-            ->getMock();
+            ->getStub();
         $job->method('curlDownloadToFile')->willReturnCallback($this->writeSegmentContents(...));
 
         // Act
@@ -913,7 +913,7 @@ final class ProcessCombatLogSegmentsTest extends PublicTestCase
     public function handle_givenNoCriteria_releasesNothing(): void
     {
         // Arrange - runs dispatched outside combatlog:pollruns carry no budget to give back
-        $raiderIOApiService = $this->createMockPublic(RaiderIOApiServiceInterface::class);
+        $raiderIOApiService = $this->createStubPublic(RaiderIOApiServiceInterface::class);
         $raiderIOApiService->method('getCombatLogSegmentsForRun')->willReturn(null);
         app()->instance(RaiderIOApiServiceInterface::class, $raiderIOApiService);
 

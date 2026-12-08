@@ -78,7 +78,7 @@ class SpellServiceGetCategoryNameFromRowClassNameTest extends PublicTestCase
         string $expected,
     ): void {
         // Arrange
-        $spellService = ServiceFixtures::getSpellServiceMock(testCase: $this);
+        $spellService = ServiceFixtures::getSpellServiceStub(testCase: $this);
 
         // Act
         $characterClass = $spellService->getCharacterClassFromClassName($rowClassName);

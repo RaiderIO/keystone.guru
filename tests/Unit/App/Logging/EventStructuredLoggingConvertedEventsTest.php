@@ -45,7 +45,7 @@ class EventStructuredLoggingConvertedEventsTest extends PublicTestCase
     ): void {
         // Arrange
         config(['app.log_level' => 'debug', 'app.type' => 'production', 'app.debug' => true]);
-        $logManager = LoggingFixtures::createLogManager($this);
+        $logManager = LoggingFixtures::createLogManagerStub($this);
         $logged     = [];
         $logManager->method('log')->willReturnCallback(static function (string $level, string $message, array $context) use (&$logged): void {
             $logged[$message] = [$level, $context];

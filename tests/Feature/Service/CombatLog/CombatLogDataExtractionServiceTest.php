@@ -209,7 +209,7 @@ final class CombatLogDataExtractionServiceTest extends PublicTestCase
                 app(CombatLogServiceInterface::class),
                 app(SeasonServiceInterface::class),
                 app(ParsedCombatLogRepositoryInterface::class),
-                $this->createMockPublic(CombatLogDataExtractionServiceLoggingInterface::class),
+                $this->createStubPublic(CombatLogDataExtractionServiceLoggingInterface::class),
                 new FixedDataExtractorFactory($extractors),
             );
 
@@ -230,14 +230,14 @@ final class CombatLogDataExtractionServiceTest extends PublicTestCase
      */
     private function createService(CombatLogServiceInterface $combatLogService): CombatLogDataExtractionService
     {
-        $dataExtractorFactory = $this->createMockPublic(DataExtractorFactoryInterface::class);
+        $dataExtractorFactory = $this->createStubPublic(DataExtractorFactoryInterface::class);
         $dataExtractorFactory->method('createExtractors')->willReturn(collect());
 
         return new CombatLogDataExtractionService(
             $combatLogService,
             app(SeasonServiceInterface::class),
             app(ParsedCombatLogRepositoryInterface::class),
-            $this->createMockPublic(CombatLogDataExtractionServiceLoggingInterface::class),
+            $this->createStubPublic(CombatLogDataExtractionServiceLoggingInterface::class),
             $dataExtractorFactory,
         );
     }

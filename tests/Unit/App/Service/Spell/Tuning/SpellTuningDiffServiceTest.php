@@ -11,12 +11,14 @@ use App\Service\Spell\Tuning\Logging\SpellTuningDiffServiceLoggingInterface;
 use App\Service\Spell\Tuning\SpellTuningDiffService;
 use Illuminate\Support\Carbon;
 use InvalidArgumentException;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\MockObject;
 use Tests\TestCases\PublicTestCase;
 
 #[Group('SpellTuning')]
+#[AllowMockObjectsWithoutExpectations]
 final class SpellTuningDiffServiceTest extends PublicTestCase
 {
     private const string FROM_BUILD = '12.1.0.69382';
@@ -43,7 +45,7 @@ final class SpellTuningDiffServiceTest extends PublicTestCase
         $this->service         = new SpellTuningDiffService(
             $this->buildRepository,
             $this->repository,
-            $this->createMock(SpellTuningDiffServiceLoggingInterface::class),
+            $this->createStub(SpellTuningDiffServiceLoggingInterface::class),
         );
     }
 

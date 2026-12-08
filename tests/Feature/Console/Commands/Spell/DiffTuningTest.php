@@ -10,6 +10,7 @@ use App\Repositories\Interfaces\Spell\SpellTuningBuildRepositoryInterface;
 use App\Service\WagoTools\WagoToolsServiceInterface;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\File;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -20,6 +21,7 @@ use Tests\TestCases\PublicTestCase;
  * Runs `spell:difftuning` against two spells.json files, so no git and no live import state is involved.
  */
 #[Group('SpellTuning')]
+#[AllowMockObjectsWithoutExpectations]
 final class DiffTuningTest extends PublicTestCase
 {
     private const string FROM_BUILD = '0.0.0.00001';
@@ -152,7 +154,7 @@ final class DiffTuningTest extends PublicTestCase
         // Arrange - the first run stored three changes; the second would replace them with none
         $this->runDiff();
 
-        $spellTuningBuildRepository = $this->createMockPublic(SpellTuningBuildRepositoryInterface::class);
+        $spellTuningBuildRepository = $this->createStubPublic(SpellTuningBuildRepositoryInterface::class);
         $spellTuningBuildRepository->method('record')->willThrowException(new RuntimeException('record failed'));
         app()->instance(SpellTuningBuildRepositoryInterface::class, $spellTuningBuildRepository);
 

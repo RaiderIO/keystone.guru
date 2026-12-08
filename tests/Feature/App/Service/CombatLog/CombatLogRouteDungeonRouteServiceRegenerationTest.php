@@ -324,7 +324,7 @@ final class CombatLogRouteDungeonRouteServiceRegenerationTest extends PublicTest
                 'lng'                => 1.0,
             ]);
 
-            $enemyFailureService = $this->createMock(CombatLogRouteEnemyFailureServiceInterface::class);
+            $enemyFailureService = $this->createStub(CombatLogRouteEnemyFailureServiceInterface::class);
             $enemyFailureService->method('getNonZeroEnemyForcesNpcIds')->willThrowException(new RuntimeException('Simulated failure'));
             $this->app->instance(CombatLogRouteEnemyFailureServiceInterface::class, $enemyFailureService);
             /** @var CombatLogRouteDungeonRouteServiceInterface $failingService */
@@ -452,7 +452,7 @@ final class CombatLogRouteDungeonRouteServiceRegenerationTest extends PublicTest
             /** @var ChallengeModeRun $originalRun */
             $originalRun = ChallengeModeRun::where('dungeon_route_id', $original->id)->firstOrFail();
 
-            $killZoneRepository = $this->createMock(KillZoneRepositoryInterface::class);
+            $killZoneRepository = $this->createStub(KillZoneRepositoryInterface::class);
             $killZoneRepository->method('create')->willThrowException(new RuntimeException('Simulated build failure'));
             $this->app->instance(KillZoneRepositoryInterface::class, $killZoneRepository);
             /** @var CombatLogRouteDungeonRouteServiceInterface $failingService */
@@ -509,7 +509,7 @@ final class CombatLogRouteDungeonRouteServiceRegenerationTest extends PublicTest
             // Let the concurrent regeneration claim the draft in the window between this one discarding whatever
             // draft it found and claiming its own - i.e. while the builder is still constructing itself
             $realEnemyRepository = app(EnemyRepositoryInterface::class);
-            $enemyRepository     = $this->createMock(EnemyRepositoryInterface::class);
+            $enemyRepository     = $this->createStub(EnemyRepositoryInterface::class);
             $enemyRepository->method('getAvailableEnemiesForDungeonRouteBuilder')->willReturnCallback(
                 function (MappingVersion $mappingVersion) use ($realEnemyRepository, $original, &$createdRouteIds) {
                     if (DungeonRoute::where('upgrade_of_dungeon_route_id', $original->id)->doesntExist()) {
@@ -575,7 +575,7 @@ final class CombatLogRouteDungeonRouteServiceRegenerationTest extends PublicTest
             $originalRun = ChallengeModeRun::where('dungeon_route_id', $original->id)->firstOrFail();
 
             // Stands in for the draft having been taken over by the time this regeneration got to apply it
-            $upgradeDraftService = $this->createMock(DungeonRouteUpgradeDraftServiceInterface::class);
+            $upgradeDraftService = $this->createStub(DungeonRouteUpgradeDraftServiceInterface::class);
             $upgradeDraftService->method('apply')->willThrowException(new UpgradeDraftGoneException('Taken over'));
             $this->app->instance(DungeonRouteUpgradeDraftServiceInterface::class, $upgradeDraftService);
             /** @var CombatLogRouteDungeonRouteServiceInterface $losingService */

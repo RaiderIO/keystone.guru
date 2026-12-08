@@ -20,15 +20,18 @@ use App\Service\RaiderIO\RaiderIOApiService;
 use App\Service\Season\SeasonServiceInterface;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Sleep;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\Exception;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use Teapot\StatusCode\Http;
 use Tests\TestCases\PublicTestCase;
 
 #[Group('RaiderIO')]
 #[Group('RaiderIOApiService')]
+#[AllowMockObjectsWithoutExpectations]
 final class RaiderIOApiServiceTest extends PublicTestCase
 {
     private const int RUN_ID            = 37830910;
@@ -721,14 +724,14 @@ final class RaiderIOApiServiceTest extends PublicTestCase
     private function makeService(
         callable                $curlCallback,
         ?SeasonServiceInterface $seasonService = null,
-    ): RaiderIOApiService&MockObject {
+    ): RaiderIOApiService&Stub {
         /** @var MockObject&CoordinatesServiceInterface $coordinatesService */
-        $coordinatesService = $this->createMockPublic(CoordinatesServiceInterface::class);
-        $seasonService ??= $this->createMockPublic(SeasonServiceInterface::class);
-        $service = $this->getMockBuilder(RaiderIOApiService::class)
+        $coordinatesService = $this->createStubPublic(CoordinatesServiceInterface::class);
+        $seasonService ??= $this->createStubPublic(SeasonServiceInterface::class);
+        $service = $this->getStubBuilder(RaiderIOApiService::class)
             ->setConstructorArgs([$coordinatesService, $seasonService, $this->log])
             ->onlyMethods(['curlGet'])
-            ->getMock();
+            ->getStub();
 
         $service->method('curlGet')->willReturnCallback($curlCallback);
 

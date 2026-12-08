@@ -2332,12 +2332,12 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
     {
         $lastKnownPlayerPositions = collect();
         foreach ($uiMapIdByPlayerGuid as $playerGuid => $uiMapId) {
-            $advancedData = $this->createMock(AdvancedDataInterface::class);
+            $advancedData = $this->createStub(AdvancedDataInterface::class);
             $advancedData->method('getUiMapId')->willReturn($uiMapId);
             $advancedData->method('getPositionX')->willReturn(100.0);
             $advancedData->method('getPositionY')->willReturn(200.0);
 
-            $event = $this->createMock(AdvancedCombatLogEvent::class);
+            $event = $this->createStub(AdvancedCombatLogEvent::class);
             $event->method('getAdvancedData')->willReturn($advancedData);
 
             $lastKnownPlayerPositions->put($playerGuid, ['event' => $event, 'characterName' => 'Healzor']);
@@ -2359,16 +2359,16 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
         string $destName,
         string $infoGuid,
     ): AdvancedCombatLogEvent {
-        $genericData = $this->createMock(GenericDataInterface::class);
+        $genericData = $this->createStub(GenericDataInterface::class);
         $genericData->method('getSourceGuid')->willReturn(Guid::createFromGuidString($sourceGuid));
         $genericData->method('getSourceName')->willReturn($sourceName);
         $genericData->method('getDestGuid')->willReturn(Guid::createFromGuidString($destGuid));
         $genericData->method('getDestName')->willReturn($destName);
 
-        $advancedData = $this->createMock(AdvancedDataInterface::class);
+        $advancedData = $this->createStub(AdvancedDataInterface::class);
         $advancedData->method('getInfoGuid')->willReturn(Guid::createFromGuidString($infoGuid));
 
-        $event = $this->createMock(AdvancedCombatLogEvent::class);
+        $event = $this->createStub(AdvancedCombatLogEvent::class);
         $event->method('getGenericData')->willReturn($genericData);
         $event->method('getAdvancedData')->willReturn($advancedData);
 

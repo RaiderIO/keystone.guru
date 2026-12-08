@@ -357,7 +357,7 @@ final class OAuthLoginControllerTest extends PublicTestCase
     public function handleProviderCallback_givenAnInvalidState_redirectsHomeWithAWarning(): void
     {
         // Arrange
-        $provider = $this->createMockPublic(Provider::class);
+        $provider = $this->createStubPublic(Provider::class);
         $provider->method('user')->willThrowException(new InvalidStateException());
         Socialite::shouldReceive('driver')->with('discord')->andReturn($provider);
 

@@ -11,7 +11,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\Exception;
-use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use Tests\Fixtures\LoggingFixtures;
 use Tests\TestCases\PublicTestCase;
 
@@ -159,7 +159,7 @@ class StructuredLoggingTest extends PublicTestCase
         // Arrange
         config(['app.log_level' => 'debug', 'app.type' => 'local']);
 
-        $logger            = LoggingFixtures::createLogManager($this);
+        $logger            = LoggingFixtures::createLogManagerStub($this);
         $log               = new TestableStructuredLogging($logger);
         $persistentContext = ['test' => 'test'];
 
@@ -224,7 +224,7 @@ class StructuredLoggingTest extends PublicTestCase
         // Arrange
         config(['app.log_level' => 'debug', 'app.debug' => true]);
 
-        $logger = LoggingFixtures::createLogManager($this);
+        $logger = LoggingFixtures::createLogManagerStub($this);
         $log    = new TestableStructuredLogging($logger);
 
         // Assert
@@ -244,7 +244,7 @@ class StructuredLoggingTest extends PublicTestCase
         // Arrange
         config(['app.log_level' => 'debug', 'app.debug' => true]);
 
-        $logger = LoggingFixtures::createLogManager($this);
+        $logger = LoggingFixtures::createLogManagerStub($this);
         $log    = new TestableStructuredLogging($logger);
 
         // Assert
@@ -263,7 +263,7 @@ class StructuredLoggingTest extends PublicTestCase
         // Arrange
         config(['app.log_level' => 'debug', 'app.type' => 'production']);
 
-        $logger = LoggingFixtures::createLogManager($this);
+        $logger = LoggingFixtures::createLogManagerStub($this);
         $log    = new TestableStructuredLogging($logger);
         $lines  = $this->collectLogLines($logger);
 
@@ -286,7 +286,7 @@ class StructuredLoggingTest extends PublicTestCase
         // Arrange
         config(['app.log_level' => 'debug', 'app.type' => 'production']);
 
-        $logger = LoggingFixtures::createLogManager($this);
+        $logger = LoggingFixtures::createLogManagerStub($this);
         $log    = new TestableStructuredLogging($logger);
         $lines  = $this->collectLogLines($logger);
 
@@ -308,7 +308,7 @@ class StructuredLoggingTest extends PublicTestCase
         // Arrange
         config(['app.log_level' => 'warning', 'app.type' => 'production']);
 
-        $logger = LoggingFixtures::createLogManager($this);
+        $logger = LoggingFixtures::createLogManagerStub($this);
         $log    = new TestableStructuredLogging($logger);
         $lines  = $this->collectLogLines($logger);
 
@@ -330,7 +330,7 @@ class StructuredLoggingTest extends PublicTestCase
         // Arrange
         config(['app.log_level' => 'debug', 'app.type' => 'production']);
 
-        $logger = LoggingFixtures::createLogManager($this);
+        $logger = LoggingFixtures::createLogManagerStub($this);
         $log    = new TestableStructuredLogging($logger);
         $lines  = $this->collectLogLines($logger);
 
@@ -360,7 +360,7 @@ class StructuredLoggingTest extends PublicTestCase
         // Arrange
         config(['app.log_level' => 'debug', 'app.type' => 'production']);
 
-        $logger = LoggingFixtures::createLogManager($this);
+        $logger = LoggingFixtures::createLogManagerStub($this);
         $log    = new TestableStructuredLogging($logger);
         $lines  = $this->collectLogLines($logger);
 
@@ -477,7 +477,7 @@ class StructuredLoggingTest extends PublicTestCase
     /**
      * @return ArrayObject<int, array{level: string, message: string, context: array<string, mixed>}>
      */
-    private function collectLogLines(MockObject&LogManager $logger): ArrayObject
+    private function collectLogLines(Stub&LogManager $logger): ArrayObject
     {
         $lines = new ArrayObject();
 

@@ -72,9 +72,9 @@ final class ReportTest extends PublicTestCase
                 return true;
             });
         app()->instance(DiscordApiServiceInterface::class, $discordApiService);
-        app()->instance(NotificationServiceInterface::class, $this->createMockPublic(NotificationServiceInterface::class));
+        app()->instance(NotificationServiceInterface::class, $this->createStubPublic(NotificationServiceInterface::class));
 
-        $releaseReportLogRepository = RepositoryFixtures::getReleaseReportLogRepositoryMock($this);
+        $releaseReportLogRepository = $this->createStubPublic(ReleaseReportLogRepositoryInterface::class);
         app()->instance(ReleaseReportLogRepositoryInterface::class, $releaseReportLogRepository);
 
         // Act & Assert
@@ -147,7 +147,7 @@ final class ReportTest extends PublicTestCase
         $discordApiService->expects($this->never())->method('sendEmbeds');
         app()->instance(DiscordApiServiceInterface::class, $discordApiService);
 
-        $releaseReportLogRepository = RepositoryFixtures::getReleaseReportLogRepositoryMock($this);
+        $releaseReportLogRepository = $this->createStubPublic(ReleaseReportLogRepositoryInterface::class);
         app()->instance(ReleaseReportLogRepositoryInterface::class, $releaseReportLogRepository);
 
         // Act & Assert
@@ -176,7 +176,7 @@ final class ReportTest extends PublicTestCase
             });
         app()->instance(DiscordApiServiceInterface::class, $discordApiService);
 
-        $releaseReportLogRepository = RepositoryFixtures::getReleaseReportLogRepositoryMock($this);
+        $releaseReportLogRepository = $this->createStubPublic(ReleaseReportLogRepositoryInterface::class);
         app()->instance(ReleaseReportLogRepositoryInterface::class, $releaseReportLogRepository);
 
         // Act & Assert
@@ -261,7 +261,7 @@ final class ReportTest extends PublicTestCase
             });
         app()->instance(DiscordApiServiceInterface::class, $discordApiService);
 
-        $releaseReportLogRepository = RepositoryFixtures::getReleaseReportLogRepositoryMock($this);
+        $releaseReportLogRepository = $this->createStubPublic(ReleaseReportLogRepositoryInterface::class);
         app()->instance(ReleaseReportLogRepositoryInterface::class, $releaseReportLogRepository);
 
         // Act & Assert
@@ -438,7 +438,7 @@ final class ReportTest extends PublicTestCase
 
     private function mockDiscordApiServiceAccepting(): void
     {
-        $discordApiService = $this->createMockPublic(DiscordApiServiceInterface::class);
+        $discordApiService = $this->createStubPublic(DiscordApiServiceInterface::class);
         $discordApiService->method('sendEmbeds')->willReturn(true);
         app()->instance(DiscordApiServiceInterface::class, $discordApiService);
     }

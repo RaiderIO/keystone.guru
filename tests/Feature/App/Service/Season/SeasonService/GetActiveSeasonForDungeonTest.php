@@ -8,6 +8,7 @@ use App\Models\GameServerRegion;
 use App\Models\Season;
 use App\Repositories\Interfaces\SeasonRepositoryInterface;
 use App\Service\Season\SeasonService;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\Exception;
@@ -18,6 +19,7 @@ use Tests\TestCases\PublicTestCase;
 
 #[Group('SeasonService')]
 #[Group('GetActiveSeasonForDungeon')]
+#[AllowMockObjectsWithoutExpectations]
 final class GetActiveSeasonForDungeonTest extends PublicTestCase
 {
     /**
@@ -30,7 +32,7 @@ final class GetActiveSeasonForDungeonTest extends PublicTestCase
         $upcomingSeason   = Season::findOrFail(Season::SEASON_SL_S4);
         $mostRecentSeason = Season::findOrFail(Season::SEASON_BFA_S4);
 
-        $seasonRepository = RepositoryFixtures::getSeasonRepositoryMock($this);
+        $seasonRepository = $this->createStubPublic(SeasonRepositoryInterface::class);
         $seasonRepository->method('getUpcomingSeasonForDungeon')->willReturn($upcomingSeason);
         $seasonRepository->method('getMostRecentSeasonForDungeon')->willReturn($mostRecentSeason);
 
@@ -52,7 +54,7 @@ final class GetActiveSeasonForDungeonTest extends PublicTestCase
         // Arrange
         $mostRecentSeason = Season::findOrFail(Season::SEASON_BFA_S4);
 
-        $seasonRepository = RepositoryFixtures::getSeasonRepositoryMock($this);
+        $seasonRepository = $this->createStubPublic(SeasonRepositoryInterface::class);
         $seasonRepository->method('getUpcomingSeasonForDungeon')->willReturn(null);
         $seasonRepository->method('getMostRecentSeasonForDungeon')->willReturn($mostRecentSeason);
 
@@ -75,7 +77,7 @@ final class GetActiveSeasonForDungeonTest extends PublicTestCase
         $expansion     = new Expansion()->forceFill(['id' => 1234]);
         $currentSeason = Season::findOrFail(Season::SEASON_SL_S4);
 
-        $seasonRepository = RepositoryFixtures::getSeasonRepositoryMock($this);
+        $seasonRepository = $this->createStubPublic(SeasonRepositoryInterface::class);
         $seasonRepository->method('getUpcomingSeasonForDungeon')->willReturn(null);
         $seasonRepository->method('getMostRecentSeasonForDungeon')->willReturn(null);
 
@@ -125,7 +127,7 @@ final class GetActiveSeasonForDungeonTest extends PublicTestCase
     private function createDungeon(): Dungeon
     {
         /** @var MockObject&Dungeon $dungeon */
-        $dungeon = $this->createPartialMockPublic(Dungeon::class, ['hasMappingVersionWithSeasons']);
+        $dungeon = $this->createPartialStubPublic(Dungeon::class, ['hasMappingVersionWithSeasons']);
         $dungeon->method('hasMappingVersionWithSeasons')->willReturn(true);
         $dungeon->id = 4321;
 

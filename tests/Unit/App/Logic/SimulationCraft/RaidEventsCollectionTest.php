@@ -62,11 +62,11 @@ final class RaidEventsCollectionTest extends TestCase
             $this->makeKillZone(2, $this->makeNpc(self::FRIENDLY_NPC_ID, "Zul'jarra")),
             $this->makeKillZone(3, $this->makeNpc(self::TRASH_NPC_ID, 'Trash')),
         ]);
-        $killZonePathService = $this->createMock(KillZonePathServiceInterface::class);
+        $killZonePathService = $this->createStub(KillZonePathServiceInterface::class);
         $killZonePathService->method('findPathsToKillZones')->willReturn([]);
 
         $raidEventsCollection = new RaidEventsCollection(
-            $this->createMock(CoordinatesServiceInterface::class),
+            $this->createStub(CoordinatesServiceInterface::class),
             $killZonePathService,
             $options,
             $mechanics,
@@ -97,11 +97,11 @@ final class RaidEventsCollectionTest extends TestCase
             $this->makeKillZone(4, $this->makeNpc(self::TRASH_NPC_ID, 'Trash')),
             $this->makeKillZone(5, $this->makeNpc(self::TRASH_NPC_ID, 'Trash')),
         ]);
-        $killZonePathService = $this->createMock(KillZonePathServiceInterface::class);
+        $killZonePathService = $this->createStub(KillZonePathServiceInterface::class);
         $killZonePathService->method('findPathsToKillZones')->willReturn([]);
 
         $raidEventsCollection = new RaidEventsCollection(
-            $this->createMock(CoordinatesServiceInterface::class),
+            $this->createStub(CoordinatesServiceInterface::class),
             $killZonePathService,
             $options,
             $mechanics,

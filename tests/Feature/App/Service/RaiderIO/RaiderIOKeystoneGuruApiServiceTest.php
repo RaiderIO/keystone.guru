@@ -28,10 +28,10 @@ final class RaiderIOKeystoneGuruApiServiceTest extends PublicTestCase
         parent::setUp();
 
         /** @var MockObject&SeasonServiceInterface $seasonService */
-        $seasonService = $this->createMockPublic(SeasonServiceInterface::class);
+        $seasonService = $this->createStubPublic(SeasonServiceInterface::class);
 
         /** @var MockObject&CombatLogEventServiceInterface $combatLogEventService */
-        $combatLogEventService = $this->createMockPublic(CombatLogEventServiceInterface::class);
+        $combatLogEventService = $this->createStubPublic(CombatLogEventServiceInterface::class);
 
         $this->service = new RaiderIOKeystoneGuruApiService(
             $seasonService,

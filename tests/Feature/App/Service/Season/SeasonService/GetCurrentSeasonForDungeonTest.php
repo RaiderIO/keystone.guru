@@ -26,7 +26,7 @@ final class GetCurrentSeasonForDungeonTest extends PublicTestCase
         $service = app(SeasonServiceInterface::class);
 
         /** @var MockObject&Dungeon $dungeon */
-        $dungeon = $this->createPartialMockPublic(Dungeon::class, ['hasMappingVersionWithSeasons']);
+        $dungeon = $this->createPartialStubPublic(Dungeon::class, ['hasMappingVersionWithSeasons']);
         $dungeon->method('hasMappingVersionWithSeasons')->willReturn(false);
 
         // Act
@@ -79,7 +79,7 @@ final class GetCurrentSeasonForDungeonTest extends PublicTestCase
         $this->travelTo(Carbon::create(2022, 9, 1));
         $service = app(SeasonServiceInterface::class);
         /** @var MockObject&Dungeon $dungeon */
-        $dungeon = $this->createPartialMockPublic(Dungeon::class, ['hasMappingVersionWithSeasons']);
+        $dungeon = $this->createPartialStubPublic(Dungeon::class, ['hasMappingVersionWithSeasons']);
         $dungeon->setRawAttributes(Dungeon::where('key', 'mechagonjunkyard')->firstOrFail()->getAttributes(), true);
         $dungeon->method('hasMappingVersionWithSeasons')->willReturn(false);
 

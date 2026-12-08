@@ -410,15 +410,15 @@ final class PatreonDiagnosticsServiceReconciliationTest extends PublicTestCase
     ): ?PatreonBenefitReconciliation {
         // Only the loaders are replaced - planPaidBenefitsForMember() below is the real one, so the
         // report's member matching cannot drift away from what the hourly sync actually does
-        $patreonService = $this->getMockBuilderPublic(PatreonService::class)
+        $patreonService = $this->getStubBuilderPublic(PatreonService::class)
             ->setConstructorArgs([
-                $this->createMockPublic(PatreonApiServiceInterface::class),
+                $this->createStubPublic(PatreonApiServiceInterface::class),
                 // The real repository, so a manual grant recorded by the test is one the plan actually sees
                 app(PatreonManualGrantRepositoryInterface::class),
-                $this->createMockPublic(PatreonServiceLoggingInterface::class),
+                $this->createStubPublic(PatreonServiceLoggingInterface::class),
             ])
             ->onlyMethods(['loadCampaignBenefits', 'loadCampaignTiers', 'loadCampaignMembers'])
-            ->getMock();
+            ->getStub();
 
         $patreonService->method('loadCampaignBenefits')->willReturn($campaignBenefits);
         $patreonService->method('loadCampaignTiers')->willReturn($campaignTiers);

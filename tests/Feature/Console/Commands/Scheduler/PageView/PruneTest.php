@@ -162,7 +162,7 @@ final class PruneTest extends PublicTestCase
         $retentionDays = config('keystoneguru.page_views.retention_days');
         $old           = $this->createPageView(999999, 1, Carbon::now()->subDays($retentionDays + 1));
 
-        $pageViewCountRepository = $this->createMockPublic(PageViewCountRepositoryInterface::class);
+        $pageViewCountRepository = $this->createStubPublic(PageViewCountRepositoryInterface::class);
         $pageViewCountRepository->method('getLatestViewedOn')->willReturn(null);
         $pageViewCountRepository->method('aggregateDay')->willThrowException(new RuntimeException('Aggregation failed'));
         app()->instance(PageViewCountRepositoryInterface::class, $pageViewCountRepository);

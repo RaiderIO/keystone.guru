@@ -3,10 +3,11 @@
 namespace Tests\Unit\App\Service\Cloudflare;
 
 use App\Service\Cache\CacheServiceInterface;
+use App\Service\Cloudflare\Logging\CloudflareServiceLoggingInterface;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\Exception;
-use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use Tests\Fixtures\LoggingFixtures;
 use Tests\Fixtures\ServiceFixtures;
 use Tests\TestCases\PublicTestCase;
@@ -14,7 +15,7 @@ use Tests\TestCases\PublicTestCase;
 #[Group('CloudflareService')]
 final class CloudflareServiceTest extends PublicTestCase
 {
-    private CacheServiceInterface&MockObject $cacheService;
+    private CacheServiceInterface&Stub $cacheService;
 
     /**
      * @throws Exception
@@ -25,7 +26,7 @@ final class CloudflareServiceTest extends PublicTestCase
         parent::setUp();
 
         // Always return the callback value - don't do anything with cache
-        $this->cacheService = ServiceFixtures::getCacheServiceMock($this, ['rememberWhen']);
+        $this->cacheService = ServiceFixtures::getCacheServiceStub($this, ['rememberWhen']);
         $this->cacheService->method('rememberWhen')
             ->willReturnCallback(fn($useCache, $key, $callback) => $callback());
     }
@@ -117,7 +118,7 @@ final class CloudflareServiceTest extends PublicTestCase
             '2606:4700::/32',
         ];
 
-        $cloudflareService = ServiceFixtures::getCloudflareServiceMock(
+        $cloudflareService = ServiceFixtures::getCloudflareServiceStub(
             testCase: $this,
             methodsToMock: ['getIpRangesV4', 'getIpRangesV6'],
         );
@@ -148,7 +149,7 @@ final class CloudflareServiceTest extends PublicTestCase
             ->method('getIpRangesInvalidIpAddress')
             ->with('error fetching ip from database');
 
-        $cloudflareService = ServiceFixtures::getCloudflareServiceMock(
+        $cloudflareService = ServiceFixtures::getCloudflareServiceStub(
             testCase: $this,
             methodsToMock: ['curlGet'],
             cacheService: $this->cacheService,
@@ -174,7 +175,7 @@ final class CloudflareServiceTest extends PublicTestCase
     public function getIpRangesV4_GivenRequest_BoundsConnectAndResponseTimeouts(): void
     {
         // Arrange
-        $log = LoggingFixtures::createCloudflareServiceLogging($this);
+        $log = $this->createStubPublic(CloudflareServiceLoggingInterface::class);
 
         $cloudflareService = ServiceFixtures::getCloudflareServiceMock(
             testCase: $this,
@@ -208,7 +209,7 @@ final class CloudflareServiceTest extends PublicTestCase
             ->method('getIpRangesInvalidIpAddress')
             ->with('2400:cb00::/32');
 
-        $cloudflareService = ServiceFixtures::getCloudflareServiceMock(
+        $cloudflareService = ServiceFixtures::getCloudflareServiceStub(
             testCase: $this,
             methodsToMock: ['curlGet'],
             cacheService: $this->cacheService,
@@ -237,7 +238,7 @@ final class CloudflareServiceTest extends PublicTestCase
             ->method('getIpRangesInvalidIpAddress')
             ->with('173.245.48.0/20');
 
-        $cloudflareService = ServiceFixtures::getCloudflareServiceMock(
+        $cloudflareService = ServiceFixtures::getCloudflareServiceStub(
             testCase: $this,
             methodsToMock: ['curlGet'],
             cacheService: $this->cacheService,
@@ -318,7 +319,7 @@ final class CloudflareServiceTest extends PublicTestCase
                 return [];
             });
 
-        $cloudflareService = ServiceFixtures::getCloudflareServiceMock(
+        $cloudflareService = ServiceFixtures::getCloudflareServiceStub(
             testCase: $this,
             methodsToMock: ['curlGet'],
             cacheService: $cacheService,

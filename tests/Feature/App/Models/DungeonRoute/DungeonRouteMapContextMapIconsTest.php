@@ -28,7 +28,7 @@ final class DungeonRouteMapContextMapIconsTest extends PublicTestCase
             $floor                                 = $route->dungeon->floors->firstOrFail();
             $mapIcon                               = $this->createMapIcon($route, $floor->id);
 
-            $coordinatesService = $this->createMockPublic(CoordinatesServiceInterface::class);
+            $coordinatesService = $this->createStubPublic(CoordinatesServiceInterface::class);
             $coordinatesService->method('convertMapLocationToFacadeMapLocation')
                 ->willReturn(new LatLng(-50.0, 50.0, $floor));
 
@@ -59,7 +59,7 @@ final class DungeonRouteMapContextMapIconsTest extends PublicTestCase
             $floor                                 = $route->dungeon->floors->firstOrFail();
             $mapIcon                               = $this->createMapIcon($route, $floor->id);
 
-            $coordinatesService = $this->createMockPublic(CoordinatesServiceInterface::class);
+            $coordinatesService = $this->createStubPublic(CoordinatesServiceInterface::class);
             $coordinatesService->method('convertMapLocationToFacadeMapLocation')
                 ->willReturn(new LatLng(-50.0, 50.0, $floor));
 

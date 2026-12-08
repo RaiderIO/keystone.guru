@@ -9,6 +9,7 @@ use App\Service\DungeonRoute\DiscoverServiceInterface;
 use App\Service\DungeonRoute\ThumbnailServiceInterface;
 use Closure;
 use Illuminate\Support\Collection;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
@@ -19,6 +20,7 @@ use Tests\TestCases\PublicTestCase;
 #[Group('Controller')]
 #[Group('API')]
 #[Group('APIDungeonRouteDiscover')]
+#[AllowMockObjectsWithoutExpectations]
 final class APIDungeonRouteDiscoverControllerTest extends PublicTestCase
 {
     /**
@@ -263,7 +265,7 @@ final class APIDungeonRouteDiscoverControllerTest extends PublicTestCase
         $dungeon       = Dungeon::firstOrFail();
         $dungeonRoutes = new Collection();
 
-        $discoverService = $this->createMockPublic(DiscoverServiceInterface::class);
+        $discoverService = $this->createStubPublic(DiscoverServiceInterface::class);
         $discoverService->method('withCache')->willReturnSelf();
         $discoverService->method('withLimit')->willReturnSelf();
         $discoverService->method('withGameVersion')->willReturnSelf();

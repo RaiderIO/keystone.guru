@@ -510,7 +510,7 @@ final class ImportSpellCooldownsTest extends PublicTestCase
      */
     private function mockWowhead(array $tooltips = []): void
     {
-        $wowheadService = $this->createMockPublic(WowheadServiceInterface::class);
+        $wowheadService = $this->createStubPublic(WowheadServiceInterface::class);
         $wowheadService->method('getSpellTooltipText')
             ->willReturnCallback(static fn(int $spellId): ?string => $tooltips[$spellId] ?? null);
 

@@ -90,6 +90,7 @@ use App\Repositories\Interfaces\TeamUserRepositoryInterface;
 use App\Repositories\Interfaces\UserReportRepositoryInterface;
 use App\Repositories\Interfaces\UserRepositoryInterface;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use Tests\TestCases\PublicTestCase;
 
 class RepositoryFixtures
@@ -1029,14 +1030,14 @@ class RepositoryFixtures
     public static function getSpellRepositoryMock(
         PublicTestCase $testCase,
         array          $methodsToMock = [],
-    ): MockObject&SpellRepositoryInterface {
-        $mockBuilder = $testCase->getMockBuilderPublic(SpellRepositoryInterface::class);
+    ): Stub&SpellRepositoryInterface {
+        $mockBuilder = $testCase->getStubBuilderPublic(SpellRepositoryInterface::class);
 
         if (!empty($methodsToMock)) {
             $mockBuilder->onlyMethods($methodsToMock);
         }
 
-        return $mockBuilder->getMock();
+        return $mockBuilder->getStub();
     }
 
     /**

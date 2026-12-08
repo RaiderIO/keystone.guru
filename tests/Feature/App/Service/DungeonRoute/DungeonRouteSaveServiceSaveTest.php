@@ -25,7 +25,7 @@ use Illuminate\Support\Facades\Auth;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
-use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use Tests\Fixtures\LoggingFixtures;
 
 #[Group('DungeonRouteSaveService')]
@@ -39,11 +39,11 @@ final class DungeonRouteSaveServiceSaveTest extends DungeonRouteSaveServiceTestC
      * A season service whose edit-path lookups (`getUpcomingSeasonForDungeon` /
      * `getMostRecentSeasonForDungeon`) both resolve to no season.
      *
-     * @return MockObject&SeasonServiceInterface
+     * @return Stub&SeasonServiceInterface
      */
-    private function noSeasonService(): MockObject
+    private function noSeasonService(): Stub
     {
-        $seasonService = $this->createMockPublic(SeasonServiceInterface::class);
+        $seasonService = $this->createStubPublic(SeasonServiceInterface::class);
         $seasonService->method('getUpcomingSeasonForDungeon')->willReturn(null);
         $seasonService->method('getMostRecentSeasonForDungeon')->willReturn(null);
 
@@ -53,11 +53,11 @@ final class DungeonRouteSaveServiceSaveTest extends DungeonRouteSaveServiceTestC
     /**
      * A season service whose edit-path lookup resolves to the given season.
      *
-     * @return MockObject&SeasonServiceInterface
+     * @return Stub&SeasonServiceInterface
      */
-    private function seasonServiceReturning(Season $season): MockObject
+    private function seasonServiceReturning(Season $season): Stub
     {
-        $seasonService = $this->createMockPublic(SeasonServiceInterface::class);
+        $seasonService = $this->createStubPublic(SeasonServiceInterface::class);
         $seasonService->method('getUpcomingSeasonForDungeon')->willReturn($season);
 
         return $seasonService;

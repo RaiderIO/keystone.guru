@@ -120,7 +120,7 @@ final class DungeonRouteControllerReplaceByMdtStringTest extends MDTImportString
             $original             = $this->createOriginal($owner, $source);
             $importedAsUser       = null;
 
-            $dungeonRouteUpgradeDraftService = $this->createMock(DungeonRouteUpgradeDraftServiceInterface::class);
+            $dungeonRouteUpgradeDraftService = $this->createStub(DungeonRouteUpgradeDraftServiceInterface::class);
             $dungeonRouteUpgradeDraftService->method('createDraftFromMdtString')->willReturnCallback(
                 static function (...$arguments) use (&$importedAsUser): never {
                     $importedAsUser = $arguments[5] ?? null;
@@ -642,7 +642,7 @@ final class DungeonRouteControllerReplaceByMdtStringTest extends MDTImportString
 
     private function mockDraftServiceThrowing(Exception $exception): void
     {
-        $dungeonRouteUpgradeDraftService = $this->createMock(DungeonRouteUpgradeDraftServiceInterface::class);
+        $dungeonRouteUpgradeDraftService = $this->createStub(DungeonRouteUpgradeDraftServiceInterface::class);
         $dungeonRouteUpgradeDraftService->method('createDraftFromMdtString')->willThrowException($exception);
         $this->app->instance(DungeonRouteUpgradeDraftServiceInterface::class, $dungeonRouteUpgradeDraftService);
     }

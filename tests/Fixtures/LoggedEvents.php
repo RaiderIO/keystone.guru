@@ -4,7 +4,7 @@ namespace Tests\Fixtures;
 
 use App\Logging\EventStructuredLoggingInterface;
 use OutOfBoundsException;
-use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 
 /**
  * Records every event logged on a mocked EventStructuredLogging interface, so a test asserts on the events after
@@ -16,7 +16,7 @@ final class LoggedEvents
     /** @var list<array{name: string, context: array<int|string, mixed>}> */
     private array $events = [];
 
-    public function __construct(MockObject&EventStructuredLoggingInterface $log)
+    public function __construct(Stub&EventStructuredLoggingInterface $log)
     {
         $log->method('__call')->willReturnCallback(function (string $name, array $arguments): void {
             $this->events[] = ['name' => $name, 'context' => $arguments];

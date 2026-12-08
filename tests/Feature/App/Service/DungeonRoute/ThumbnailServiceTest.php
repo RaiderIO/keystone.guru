@@ -35,7 +35,7 @@ final class ThumbnailServiceTest extends PublicTestCase
     private function buildService(ThumbnailServiceLoggingInterface $log, bool $paused = false): ThumbnailService
     {
         return new ThumbnailService(
-            $this->createMockPublic(DungeonRouteRepositoryInterface::class),
+            $this->createStubPublic(DungeonRouteRepositoryInterface::class),
             // Real (not mocked) - the freshness tests exercise its actual DB query against seeded thumbnails
             app()->make(DungeonRouteThumbnailRepositoryInterface::class),
             $log,
@@ -48,14 +48,14 @@ final class ThumbnailServiceTest extends PublicTestCase
         return new ThumbnailService(
             app()->make(DungeonRouteRepositoryInterface::class),
             app()->make(DungeonRouteThumbnailRepositoryInterface::class),
-            $this->createMockPublic(ThumbnailServiceLoggingInterface::class),
+            $this->createStubPublic(ThumbnailServiceLoggingInterface::class),
             $this->buildThumbnailGenerationToggleService($paused),
         );
     }
 
     private function buildThumbnailGenerationToggleService(bool $paused): ThumbnailGenerationToggleServiceInterface
     {
-        $toggleService = $this->createMockPublic(ThumbnailGenerationToggleServiceInterface::class);
+        $toggleService = $this->createStubPublic(ThumbnailGenerationToggleServiceInterface::class);
         $toggleService->method('isPaused')->willReturn($paused);
 
         return $toggleService;
@@ -168,7 +168,7 @@ final class ThumbnailServiceTest extends PublicTestCase
         $originalEnv      = $this->app['env'];
         $this->app['env'] = 'local';
 
-        $service = $this->buildService($this->createMockPublic(ThumbnailServiceLoggingInterface::class));
+        $service = $this->buildService($this->createStubPublic(ThumbnailServiceLoggingInterface::class));
         $method  = new ReflectionMethod($service, 'isRemoteDiskUnsafeForLocalGeneration');
 
         try {
@@ -189,7 +189,7 @@ final class ThumbnailServiceTest extends PublicTestCase
         $originalEnv      = $this->app['env'];
         $this->app['env'] = 'local';
 
-        $service = $this->buildService($this->createMockPublic(ThumbnailServiceLoggingInterface::class));
+        $service = $this->buildService($this->createStubPublic(ThumbnailServiceLoggingInterface::class));
         $method  = new ReflectionMethod($service, 'isRemoteDiskUnsafeForLocalGeneration');
 
         try {
@@ -210,7 +210,7 @@ final class ThumbnailServiceTest extends PublicTestCase
         $originalEnv      = $this->app['env'];
         $this->app['env'] = 'production';
 
-        $service = $this->buildService($this->createMockPublic(ThumbnailServiceLoggingInterface::class));
+        $service = $this->buildService($this->createStubPublic(ThumbnailServiceLoggingInterface::class));
         $method  = new ReflectionMethod($service, 'isRemoteDiskUnsafeForLocalGeneration');
 
         try {
@@ -228,7 +228,7 @@ final class ThumbnailServiceTest extends PublicTestCase
     public function isBlankImage_givenUniformColourImage_returnsTrue(): void
     {
         // Arrange - a solid-colour render is exactly what #4103's blank thumbnails looked like
-        $service = $this->buildService($this->createMockPublic(ThumbnailServiceLoggingInterface::class));
+        $service = $this->buildService($this->createStubPublic(ThumbnailServiceLoggingInterface::class));
         $method  = new ReflectionMethod($service, 'isBlankImage');
 
         $tmpFile = sprintf('%s/%s.png', sys_get_temp_dir(), uniqid('blank_', true));
@@ -254,7 +254,7 @@ final class ThumbnailServiceTest extends PublicTestCase
     public function isBlankImage_givenImageWithColourVariation_returnsFalse(): void
     {
         // Arrange - a legitimate map render always has colour variation somewhere
-        $service = $this->buildService($this->createMockPublic(ThumbnailServiceLoggingInterface::class));
+        $service = $this->buildService($this->createStubPublic(ThumbnailServiceLoggingInterface::class));
         $method  = new ReflectionMethod($service, 'isBlankImage');
 
         $tmpFile = sprintf('%s/%s.png', sys_get_temp_dir(), uniqid('notblank_', true));
@@ -287,7 +287,7 @@ final class ThumbnailServiceTest extends PublicTestCase
         // on: a truncated/zero-byte puppeteer output (as plausible a failure mode as a blank render)
         // must surface as a thrown exception here rather than a false negative, since the caller
         // relies on catching it and logging it as a failed attempt.
-        $service = $this->buildService($this->createMockPublic(ThumbnailServiceLoggingInterface::class));
+        $service = $this->buildService($this->createStubPublic(ThumbnailServiceLoggingInterface::class));
         $method  = new ReflectionMethod($service, 'isBlankImage');
 
         $tmpFile = sprintf('%s/%s.png', sys_get_temp_dir(), uniqid('corrupt_', true));
@@ -306,7 +306,7 @@ final class ThumbnailServiceTest extends PublicTestCase
     public function rescaleImage_givenPngScreenshot_writesJpegAtRequestedSize(): void
     {
         // Arrange
-        $service = $this->buildService($this->createMockPublic(ThumbnailServiceLoggingInterface::class));
+        $service = $this->buildService($this->createStubPublic(ThumbnailServiceLoggingInterface::class));
         $method  = new ReflectionMethod($service, 'rescaleImage');
 
         $sourceFile = $this->createPlasmaPng(200, 100);
@@ -340,7 +340,7 @@ final class ThumbnailServiceTest extends PublicTestCase
     public function rescaleImage_givenLowerQuality_writesSmallerFile(): void
     {
         // Arrange
-        $service = $this->buildService($this->createMockPublic(ThumbnailServiceLoggingInterface::class));
+        $service = $this->buildService($this->createStubPublic(ThumbnailServiceLoggingInterface::class));
         $method  = new ReflectionMethod($service, 'rescaleImage');
 
         $sourceFile      = $this->createPlasmaPng(200, 100);
@@ -458,7 +458,7 @@ final class ThumbnailServiceTest extends PublicTestCase
             'mapping_version_id' => $mappingVersion->id,
         ]);
 
-        $service = $this->buildService($this->createMockPublic(ThumbnailServiceLoggingInterface::class));
+        $service = $this->buildService($this->createStubPublic(ThumbnailServiceLoggingInterface::class));
         $method  = new ReflectionMethod($service, 'getPreviewUrl');
 
         try {
@@ -497,7 +497,7 @@ final class ThumbnailServiceTest extends PublicTestCase
             'mapping_version_id' => $mappingVersion->id,
         ]);
 
-        $service = $this->buildService($this->createMockPublic(ThumbnailServiceLoggingInterface::class));
+        $service = $this->buildService($this->createStubPublic(ThumbnailServiceLoggingInterface::class));
         $method  = new ReflectionMethod($service, 'getPreviewUrl');
 
         try {
@@ -537,7 +537,7 @@ final class ThumbnailServiceTest extends PublicTestCase
             'mapping_version_id' => $mappingVersion->id,
         ]);
 
-        $service = $this->buildService($this->createMockPublic(ThumbnailServiceLoggingInterface::class));
+        $service = $this->buildService($this->createStubPublic(ThumbnailServiceLoggingInterface::class));
         $method  = new ReflectionMethod($service, 'getPreviewUrl');
 
         try {
@@ -584,7 +584,7 @@ final class ThumbnailServiceTest extends PublicTestCase
         ]);
         $oldThumbnail->update(['file_id' => $oldFile->id]);
 
-        $service = $this->buildService($this->createMockPublic(ThumbnailServiceLoggingInterface::class));
+        $service = $this->buildService($this->createStubPublic(ThumbnailServiceLoggingInterface::class));
         $method  = new ReflectionMethod($service, 'attachThumbnailToDungeonRoute');
 
         try {
@@ -645,7 +645,7 @@ final class ThumbnailServiceTest extends PublicTestCase
         ]);
         $standardThumbnail->update(['file_id' => $standardFile->id]);
 
-        $service = $this->buildService($this->createMockPublic(ThumbnailServiceLoggingInterface::class));
+        $service = $this->buildService($this->createStubPublic(ThumbnailServiceLoggingInterface::class));
         $method  = new ReflectionMethod($service, 'attachThumbnailToDungeonRoute');
 
         try {
@@ -709,7 +709,7 @@ final class ThumbnailServiceTest extends PublicTestCase
         ]);
         $oldThumbnail->update(['file_id' => $oldFile->id]);
 
-        $service = $this->buildService($this->createMockPublic(ThumbnailServiceLoggingInterface::class));
+        $service = $this->buildService($this->createStubPublic(ThumbnailServiceLoggingInterface::class));
         $method  = new ReflectionMethod($service, 'attachThumbnailToDungeonRoute');
 
         try {
@@ -752,7 +752,7 @@ final class ThumbnailServiceTest extends PublicTestCase
             'variant'          => DungeonRouteThumbnailVariant::Standard,
         ]);
 
-        $service = $this->buildService($this->createMockPublic(ThumbnailServiceLoggingInterface::class));
+        $service = $this->buildService($this->createStubPublic(ThumbnailServiceLoggingInterface::class));
         $method  = new ReflectionMethod($service, 'attachThumbnailToDungeonRoute');
 
         try {
@@ -806,7 +806,7 @@ final class ThumbnailServiceTest extends PublicTestCase
             'mapping_version_id' => $dungeon->getCurrentMappingVersionOrFail()->id,
         ]);
 
-        $service = $this->buildService($this->createMockPublic(ThumbnailServiceLoggingInterface::class), true);
+        $service = $this->buildService($this->createStubPublic(ThumbnailServiceLoggingInterface::class), true);
 
         try {
             // Act
@@ -857,7 +857,7 @@ final class ThumbnailServiceTest extends PublicTestCase
             'mapping_version_id' => $mappingVersion->id,
         ]);
 
-        $service = $this->buildService($this->createMockPublic(ThumbnailServiceLoggingInterface::class));
+        $service = $this->buildService($this->createStubPublic(ThumbnailServiceLoggingInterface::class));
 
         try {
             // Act
@@ -896,7 +896,7 @@ final class ThumbnailServiceTest extends PublicTestCase
         DungeonRouteThumbnail::where('id', $heroThumbnail->id)
             ->update(['updated_at' => $dungeonRoute->updated_at->copy()->addMinute()]);
 
-        $service = $this->buildService($this->createMockPublic(ThumbnailServiceLoggingInterface::class));
+        $service = $this->buildService($this->createStubPublic(ThumbnailServiceLoggingInterface::class));
 
         try {
             // Act
@@ -935,7 +935,7 @@ final class ThumbnailServiceTest extends PublicTestCase
         DungeonRouteThumbnail::where('id', $heroThumbnail->id)
             ->update(['updated_at' => $dungeonRoute->updated_at->copy()->subDay()]);
 
-        $service = $this->buildService($this->createMockPublic(ThumbnailServiceLoggingInterface::class));
+        $service = $this->buildService($this->createStubPublic(ThumbnailServiceLoggingInterface::class));
 
         try {
             // Act
@@ -978,7 +978,7 @@ final class ThumbnailServiceTest extends PublicTestCase
             return $thumbnail;
         });
 
-        $service = $this->buildService($this->createMockPublic(ThumbnailServiceLoggingInterface::class));
+        $service = $this->buildService($this->createStubPublic(ThumbnailServiceLoggingInterface::class));
 
         try {
             // Act
@@ -1018,7 +1018,7 @@ final class ThumbnailServiceTest extends PublicTestCase
 
         // ProcessRouteFloorThumbnail::handle() resolves this fresh from the container - not the mock
         // built below via buildService() - so binding it here is what makes the dispatched job fail.
-        $failingThumbnailService = $this->createMockPublic(ThumbnailServiceInterface::class);
+        $failingThumbnailService = $this->createStubPublic(ThumbnailServiceInterface::class);
         $failingThumbnailService->method('createThumbnail')->willReturn(null);
         app()->instance(ThumbnailServiceInterface::class, $failingThumbnailService);
 
@@ -1221,7 +1221,7 @@ final class ThumbnailServiceTest extends PublicTestCase
             $existingThumbnails->push($thumbnail);
         }
 
-        $service = $this->buildService($this->createMockPublic(ThumbnailServiceLoggingInterface::class));
+        $service = $this->buildService($this->createStubPublic(ThumbnailServiceLoggingInterface::class));
         $method  = new ReflectionMethod($service, 'attachThumbnailToDungeonRoute');
 
         try {

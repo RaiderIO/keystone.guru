@@ -62,7 +62,7 @@ final class MDTMappingImportEnemyForcesCheckpointTest extends PublicTestCase
             );
 
             // MDT only still reports the surviving enemy - the other one was removed upstream
-            $mdtDungeon = $this->createMockPublic(MDTDungeon::class);
+            $mdtDungeon = $this->createStubPublic(MDTDungeon::class);
             $mdtDungeon->method('getClonesAsEnemies')
                 ->willReturn(collect([$this->createMdtCloneOf($survivingEnemy)]));
 
@@ -173,7 +173,7 @@ final class MDTMappingImportEnemyForcesCheckpointTest extends PublicTestCase
 
             // MDT genuinely changed (that is why importEnemies() runs at all) - no enemies are relevant to
             // this test, only the bare checkpoint's fate is asserted.
-            $mdtDungeon = $this->createMockPublic(MDTDungeon::class);
+            $mdtDungeon = $this->createStubPublic(MDTDungeon::class);
             $mdtDungeon->method('getClonesAsEnemies')->willReturn(collect());
 
             // Act

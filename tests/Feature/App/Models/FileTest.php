@@ -161,7 +161,7 @@ final class FileTest extends PublicTestCase
 
     private function useDiskThatFailsToDelete(string $disk): void
     {
-        $filesystem = $this->createMock(Filesystem::class);
+        $filesystem = $this->createStub(Filesystem::class);
         $filesystem->method('delete')
             ->willThrowException(UnableToDeleteFile::atLocation('some/path.jpg', 'Access Denied'));
 

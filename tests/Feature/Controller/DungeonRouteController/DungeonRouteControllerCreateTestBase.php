@@ -6,12 +6,9 @@ use App\Models\Dungeon;
 use App\Models\DungeonDifficulty;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\DungeonStart;
-use PHPUnit\Framework\Attributes\Group;
 use Tests\Fixtures\Traits\CreatesNpclessCombatLogDungeon;
 use Tests\TestCases\PublicTestCase;
 
-#[Group('Controller')]
-#[Group('DungeonRoute')]
 abstract class DungeonRouteControllerCreateTestBase extends PublicTestCase
 {
     use CreatesNpclessCombatLogDungeon;

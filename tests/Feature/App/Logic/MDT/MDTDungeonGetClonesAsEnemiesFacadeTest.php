@@ -51,14 +51,14 @@ final class MDTDungeonGetClonesAsEnemiesFacadeTest extends PublicTestCase
 
         $nonFacadeFloors = Floor::where('dungeon_id', $dungeon->id)->where('facade', false)->get();
 
-        $mdtDungeon = $this->getMockBuilderPublic(MDTDungeon::class)
+        $mdtDungeon = $this->getStubBuilderPublic(MDTDungeon::class)
             ->setConstructorArgs([
                 app(CacheServiceInterface::class),
                 app(CoordinatesServiceInterface::class),
                 $dungeon,
             ])
             ->onlyMethods(['getMDTNPCs'])
-            ->getMock();
+            ->getStub();
         // Bypass MDT's Lua entirely - the facade check runs regardless of what it returns.
         $mdtDungeon->method('getMDTNPCs')->willReturn(new Collection());
 
@@ -154,14 +154,14 @@ final class MDTDungeonGetClonesAsEnemiesFacadeTest extends PublicTestCase
 
     private function createMdtDungeonWithoutNpcs(Dungeon $dungeon): MDTDungeon
     {
-        $mdtDungeon = $this->getMockBuilderPublic(MDTDungeon::class)
+        $mdtDungeon = $this->getStubBuilderPublic(MDTDungeon::class)
             ->setConstructorArgs([
                 app(CacheServiceInterface::class),
                 app(CoordinatesServiceInterface::class),
                 $dungeon,
             ])
             ->onlyMethods(['getMDTNPCs'])
-            ->getMock();
+            ->getStub();
         $mdtDungeon->method('getMDTNPCs')->willReturn(new Collection());
 
         return $mdtDungeon;

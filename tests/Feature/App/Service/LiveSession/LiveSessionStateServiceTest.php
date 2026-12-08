@@ -823,7 +823,7 @@ final class LiveSessionStateServiceTest extends PublicTestCase
         $routeCorrection = new DungeonRouteCorrection($liveSession);
         $routeCorrection->addObsoleteEnemies(collect($obsoleteEnemyIds));
 
-        $overpulledEnemyService = $this->createMock(OverpulledEnemyServiceInterface::class);
+        $overpulledEnemyService = $this->createStub(OverpulledEnemyServiceInterface::class);
         $overpulledEnemyService->method('getRouteCorrection')->willReturn($routeCorrection);
         $this->app->instance(OverpulledEnemyServiceInterface::class, $overpulledEnemyService);
     }

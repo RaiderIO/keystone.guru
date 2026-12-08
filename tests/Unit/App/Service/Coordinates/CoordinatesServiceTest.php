@@ -835,7 +835,7 @@ final class CoordinatesServiceTest extends PublicTestCase
             $enemies = $mappingVersion->enemies()->with('floor')->get();
 
             $mdtNpcs = new MDTDungeon(
-                ServiceFixtures::getCacheServiceMock($this),
+                ServiceFixtures::getCacheServiceStub($this),
                 $coordinatesService,
                 $mappingVersion->dungeon,
             )->getMDTNPCs();
@@ -986,7 +986,7 @@ final class CoordinatesServiceTest extends PublicTestCase
     {
         $floorUnionCollection = new EloquentCollection($floorUnions);
 
-        $mappingVersion = $this->createPartialMockPublic(MappingVersion::class, [
+        $mappingVersion = $this->createPartialStubPublic(MappingVersion::class, [
             'getFloorUnionsOnFloor',
             'getFloorUnionsForFloor',
         ]);

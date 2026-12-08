@@ -238,10 +238,10 @@ final class DiscoverServiceTest extends PublicTestCase
 
     private function bindWeeklyRoutes(DungeonRoute $weeklyRoute): void
     {
-        $dungeonRouteRepository = $this->getMockBuilderPublic(DungeonRouteRepository::class)
+        $dungeonRouteRepository = $this->getStubBuilderPublic(DungeonRouteRepository::class)
             ->setConstructorArgs([app()->make(SeasonServiceInterface::class)])
             ->onlyMethods(['getWeeklyRoutes'])
-            ->getMock();
+            ->getStub();
         $dungeonRouteRepository->method('getWeeklyRoutes')->willReturn(collect([
             $weeklyRoute->dungeon->key => collect([new WeeklyRoute('pug_friendly', $weeklyRoute)]),
         ]));

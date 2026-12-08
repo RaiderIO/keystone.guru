@@ -103,7 +103,7 @@ final class MDTMappingImportEnemyForcesOverrideTest extends PublicTestCase
             $newMappingVersion = $mappingService->copyMappingVersionToDungeon($sourceMappingVersion, $dungeon);
             $mappingService->copyMappingVersionContentsToDungeon($sourceMappingVersion, $newMappingVersion);
 
-            $mdtDungeon = $this->createMockPublic(MDTDungeon::class);
+            $mdtDungeon = $this->createStubPublic(MDTDungeon::class);
             $mdtDungeon->method('getClonesAsEnemies')
                 ->willReturn(collect([$this->createMdtCloneOf($sourceEnemy, $mdtCloneOverride)]));
 

@@ -11,9 +11,11 @@ use App\Service\Patreon\Dtos\LinkToUserIdResult;
 use App\Service\Patreon\Logging\PatreonServiceLoggingInterface;
 use App\Service\Patreon\PatreonApiServiceInterface;
 use App\Service\Patreon\PatreonService;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use RuntimeException;
 use Tests\TestCases\PublicTestCase;
 use Throwable;
@@ -23,6 +25,7 @@ use Throwable;
  * membership of every creator they support - not just ours.
  */
 #[Group('Patreon')]
+#[AllowMockObjectsWithoutExpectations]
 final class PatreonServiceLinkToUserAccountTest extends PublicTestCase
 {
     private const string CAMPAIGN_ID = '2102279';
@@ -295,8 +298,8 @@ final class PatreonServiceLinkToUserAccountTest extends PublicTestCase
         ?array     $identityResponse = null,
         bool       $identityResponseIsNull = false,
         ?Throwable $identityException = null,
-    ): PatreonService&MockObject {
-        $patreonApiService = $this->createMockPublic(PatreonApiServiceInterface::class);
+    ): PatreonService&Stub {
+        $patreonApiService = $this->createStubPublic(PatreonApiServiceInterface::class);
         $patreonApiService->method('getAccessTokenFromCode')->willReturn($tokens ?? [
             'scope'         => 'identity identity[email] identity.memberships campaigns',
             'access_token'  => 'access-token',
@@ -318,14 +321,14 @@ final class PatreonServiceLinkToUserAccountTest extends PublicTestCase
             ]);
         }
 
-        $patreonService = $this->getMockBuilderPublic(PatreonService::class)
+        $patreonService = $this->getStubBuilderPublic(PatreonService::class)
             ->setConstructorArgs([
                 $patreonApiService,
                 $this->app->make(PatreonManualGrantRepositoryInterface::class),
                 $this->log,
             ])
             ->onlyMethods(['loadCampaignBenefits', 'loadCampaignTiers'])
-            ->getMock();
+            ->getStub();
 
         $patreonService->method('loadCampaignBenefits')->willReturn([
             ['id' => '367345', 'type' => 'benefit', 'attributes' => ['title' => PatreonBenefit::AD_FREE]],

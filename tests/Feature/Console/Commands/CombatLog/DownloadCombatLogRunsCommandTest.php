@@ -257,10 +257,10 @@ final class DownloadCombatLogRunsCommandTest extends PublicTestCase
         RaiderIOApiServiceInterface $raiderIOService,
         ?callable                   $downloadSegmentToFile = null,
     ): DownloadCombatLogRunsCommand {
-        $command = $this->getMockBuilderPublic(DownloadCombatLogRunsCommand::class)
+        $command = $this->getStubBuilderPublic(DownloadCombatLogRunsCommand::class)
             ->setConstructorArgs([$raiderIOService, $this->seasonService])
             ->onlyMethods(['downloadSegmentToFile'])
-            ->getMock();
+            ->getStub();
 
         $command->method('downloadSegmentToFile')->willReturnCallback(
             $downloadSegmentToFile ?? static fn(string $downloadUrl, string $filePath): bool => file_put_contents($filePath, "fixture-combat-log-content\n") !== false,

@@ -225,7 +225,7 @@ final class ProfileSlugRouteTest extends PublicTestCase
             // Stale on its first answer, as if the holder's row landed right after the availability check
             $realService = app(UserSlugServiceInterface::class);
             $staleCalls  = 0;
-            $slugService = $this->createMockPublic(UserSlugServiceInterface::class);
+            $slugService = $this->createStubPublic(UserSlugServiceInterface::class);
             $slugService->method('findAvailableSlug')->willReturnCallback(
                 static function (string $name, ?int $exceptUserId) use ($realService, $takenSlug, &$staleCalls): string {
                     return $staleCalls++ === 0 ? $takenSlug : $realService->findAvailableSlug($name, $exceptUserId);

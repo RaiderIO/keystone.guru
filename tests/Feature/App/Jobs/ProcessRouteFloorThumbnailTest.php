@@ -36,7 +36,7 @@ final class ProcessRouteFloorThumbnailTest extends PublicTestCase
 
         $dungeonRoute = $this->createDungeonRouteDueForThumbnail();
 
-        $thumbnailService = $this->createMockPublic(ThumbnailServiceInterface::class);
+        $thumbnailService = $this->createStubPublic(ThumbnailServiceInterface::class);
         $thumbnailService->method('createThumbnail')->willReturn(null);
         app()->instance(ThumbnailServiceInterface::class, $thumbnailService);
 
@@ -64,7 +64,7 @@ final class ProcessRouteFloorThumbnailTest extends PublicTestCase
 
         $dungeonRoute = $this->createDungeonRouteDueForThumbnail();
 
-        $thumbnailService = $this->createMockPublic(ThumbnailServiceInterface::class);
+        $thumbnailService = $this->createStubPublic(ThumbnailServiceInterface::class);
         $thumbnailService->method('createThumbnail')->willReturn($dungeonRoute->dungeonRouteThumbnails()->make());
         app()->instance(ThumbnailServiceInterface::class, $thumbnailService);
 
@@ -212,7 +212,7 @@ final class ProcessRouteFloorThumbnailTest extends PublicTestCase
         $thumbnailService->expects($this->never())->method('createThumbnail');
         app()->instance(ThumbnailServiceInterface::class, $thumbnailService);
 
-        $toggleService = $this->createMockPublic(ThumbnailGenerationToggleServiceInterface::class);
+        $toggleService = $this->createStubPublic(ThumbnailGenerationToggleServiceInterface::class);
         $toggleService->method('isPaused')->willReturn(true);
         app()->instance(ThumbnailGenerationToggleServiceInterface::class, $toggleService);
 
@@ -250,7 +250,7 @@ final class ProcessRouteFloorThumbnailTest extends PublicTestCase
         ]);
         $updatedAt = $dungeonRoute->refresh()->updated_at->toDateTimeString();
 
-        $toggleService = $this->createMockPublic(ThumbnailGenerationToggleServiceInterface::class);
+        $toggleService = $this->createStubPublic(ThumbnailGenerationToggleServiceInterface::class);
         $toggleService->method('isPaused')->willReturn(true);
         app()->instance(ThumbnailGenerationToggleServiceInterface::class, $toggleService);
 
@@ -285,7 +285,7 @@ final class ProcessRouteFloorThumbnailTest extends PublicTestCase
             'thumbnail_refresh_queued_at' => $queuedAt,
         ]);
 
-        $toggleService = $this->createMockPublic(ThumbnailGenerationToggleServiceInterface::class);
+        $toggleService = $this->createStubPublic(ThumbnailGenerationToggleServiceInterface::class);
         $toggleService->method('isPaused')->willReturn(true);
         app()->instance(ThumbnailGenerationToggleServiceInterface::class, $toggleService);
 

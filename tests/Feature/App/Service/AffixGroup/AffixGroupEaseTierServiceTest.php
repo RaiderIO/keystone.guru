@@ -18,6 +18,7 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\Exception;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use Tests\Feature\Traits\LoadsJsonFiles;
 use Tests\Fixtures\LoggingFixtures;
 use Tests\Fixtures\ServiceFixtures;
@@ -216,7 +217,7 @@ final class AffixGroupEaseTierServiceTest extends PublicTestCase
         $response = $this->getJsonData('response_unknown_dungeon');
 
         $log                       = LoggingFixtures::createAffixGroupEaseTierServiceLogging($this);
-        $affixGroupEaseTierService = ServiceFixtures::getAffixGroupEaseTierServiceMock(
+        $affixGroupEaseTierService = ServiceFixtures::getAffixGroupEaseTierServiceStub(
             $this,
             $this->getSeasonService(),
             $log,
@@ -251,7 +252,7 @@ final class AffixGroupEaseTierServiceTest extends PublicTestCase
         $responseDifferentAffix = $this->getJsonData('response_different_affix');
 
         $log                       = LoggingFixtures::createAffixGroupEaseTierServiceLogging($this);
-        $affixGroupEaseTierService = ServiceFixtures::getAffixGroupEaseTierServiceMock(
+        $affixGroupEaseTierService = ServiceFixtures::getAffixGroupEaseTierServiceStub(
             $this,
             $this->getSeasonService(),
             $log,
@@ -292,7 +293,7 @@ final class AffixGroupEaseTierServiceTest extends PublicTestCase
         $responseDifferentAffix = $this->getJsonData('response_invalid_last_updated');
 
         $log                       = LoggingFixtures::createAffixGroupEaseTierServiceLogging($this);
-        $affixGroupEaseTierService = ServiceFixtures::getAffixGroupEaseTierServiceMock(
+        $affixGroupEaseTierService = ServiceFixtures::getAffixGroupEaseTierServiceStub(
             $this,
             $this->getSeasonService(),
             $log,
@@ -319,7 +320,7 @@ final class AffixGroupEaseTierServiceTest extends PublicTestCase
         $response = $this->getJsonData('response');
 
         $log                       = LoggingFixtures::createAffixGroupEaseTierServiceLogging($this);
-        $affixGroupEaseTierService = ServiceFixtures::getAffixGroupEaseTierServiceMock(
+        $affixGroupEaseTierService = ServiceFixtures::getAffixGroupEaseTierServiceStub(
             $this,
             $this->getSeasonService(),
             $log,
@@ -356,7 +357,7 @@ final class AffixGroupEaseTierServiceTest extends PublicTestCase
         string $affixString,
     ): void {
         // Arrange
-        $affixGroupEaseTierService = ServiceFixtures::getAffixGroupEaseTierServiceMock(
+        $affixGroupEaseTierService = ServiceFixtures::getAffixGroupEaseTierServiceStub(
             $this,
             $this->getSeasonService($seasonId),
             LoggingFixtures::createAffixGroupEaseTierServiceLogging($this),
@@ -414,7 +415,7 @@ final class AffixGroupEaseTierServiceTest extends PublicTestCase
         $currentAffixGroup = $affixGroupsWithTheSameAffixes->last();
         $this->assertNotNull($currentAffixGroup);
 
-        $affixGroupEaseTierService = ServiceFixtures::getAffixGroupEaseTierServiceMock(
+        $affixGroupEaseTierService = ServiceFixtures::getAffixGroupEaseTierServiceStub(
             $this,
             $this->getSeasonService(Season::SEASON_MIDNIGHT_S1),
             LoggingFixtures::createAffixGroupEaseTierServiceLogging($this),
@@ -501,7 +502,7 @@ final class AffixGroupEaseTierServiceTest extends PublicTestCase
             "Lindormi's Guidance, Fortified, Tyrannical, Xal'atath's Bargain: Devour, Xal'atath's Guile",
         )->firstOrFail();
 
-        $affixGroupEaseTierService = ServiceFixtures::getAffixGroupEaseTierServiceMock(
+        $affixGroupEaseTierService = ServiceFixtures::getAffixGroupEaseTierServiceStub(
             $this,
             $this->getSeasonService(Season::SEASON_MIDNIGHT_S1),
             LoggingFixtures::createAffixGroupEaseTierServiceLogging($this),
@@ -541,7 +542,7 @@ final class AffixGroupEaseTierServiceTest extends PublicTestCase
         $this->assertInstanceOf(AffixGroup::class, $currentAffixGroupOfADifferentSeason);
 
         $log                       = LoggingFixtures::createAffixGroupEaseTierServiceLogging($this);
-        $affixGroupEaseTierService = ServiceFixtures::getAffixGroupEaseTierServiceMock(
+        $affixGroupEaseTierService = ServiceFixtures::getAffixGroupEaseTierServiceStub(
             $this,
             $this->getSeasonService(Season::SEASON_MIDNIGHT_S1),
             $log,
@@ -569,7 +570,7 @@ final class AffixGroupEaseTierServiceTest extends PublicTestCase
     public function getAffixGroupByString_givenPartialAffixStringOfTheCurrentSeason_returnsAffixGroupHavingThoseAffixes(): void
     {
         // Arrange
-        $affixGroupEaseTierService = ServiceFixtures::getAffixGroupEaseTierServiceMock(
+        $affixGroupEaseTierService = ServiceFixtures::getAffixGroupEaseTierServiceStub(
             $this,
             $this->getSeasonService(Season::SEASON_MIDNIGHT_S1),
             LoggingFixtures::createAffixGroupEaseTierServiceLogging($this),
@@ -598,7 +599,7 @@ final class AffixGroupEaseTierServiceTest extends PublicTestCase
     {
         // Arrange
         $log                       = LoggingFixtures::createAffixGroupEaseTierServiceLogging($this);
-        $affixGroupEaseTierService = ServiceFixtures::getAffixGroupEaseTierServiceMock(
+        $affixGroupEaseTierService = ServiceFixtures::getAffixGroupEaseTierServiceStub(
             $this,
             $this->getSeasonService(Season::SEASON_DF_S3),
             $log,
@@ -636,7 +637,7 @@ final class AffixGroupEaseTierServiceTest extends PublicTestCase
         $this->assertInstanceOf(AffixGroup::class, $currentAffixGroup);
 
         $log                       = LoggingFixtures::createAffixGroupEaseTierServiceLogging($this);
-        $affixGroupEaseTierService = ServiceFixtures::getAffixGroupEaseTierServiceMock(
+        $affixGroupEaseTierService = ServiceFixtures::getAffixGroupEaseTierServiceStub(
             $this,
             $this->getSeasonService(Season::SEASON_DF_S3),
             $log,
@@ -665,7 +666,7 @@ final class AffixGroupEaseTierServiceTest extends PublicTestCase
     {
         // Arrange
         $log                       = LoggingFixtures::createAffixGroupEaseTierServiceLogging($this);
-        $affixGroupEaseTierService = ServiceFixtures::getAffixGroupEaseTierServiceMock(
+        $affixGroupEaseTierService = ServiceFixtures::getAffixGroupEaseTierServiceStub(
             $this,
             $this->getSeasonService(Season::SEASON_MIDNIGHT_S1),
             $log,
@@ -695,7 +696,7 @@ final class AffixGroupEaseTierServiceTest extends PublicTestCase
     {
         // Arrange
         $log                       = LoggingFixtures::createAffixGroupEaseTierServiceLogging($this);
-        $affixGroupEaseTierService = ServiceFixtures::getAffixGroupEaseTierServiceMock(
+        $affixGroupEaseTierService = ServiceFixtures::getAffixGroupEaseTierServiceStub(
             $this,
             $this->getSeasonService(Season::SEASON_MIDNIGHT_S1),
             $log,
@@ -722,7 +723,7 @@ final class AffixGroupEaseTierServiceTest extends PublicTestCase
     {
         // Arrange
         $log                       = LoggingFixtures::createAffixGroupEaseTierServiceLogging($this);
-        $affixGroupEaseTierService = ServiceFixtures::getAffixGroupEaseTierServiceMock(
+        $affixGroupEaseTierService = ServiceFixtures::getAffixGroupEaseTierServiceStub(
             $this,
             $this->getSeasonService(Season::SEASON_MIDNIGHT_S1),
             $log,
@@ -758,7 +759,7 @@ final class AffixGroupEaseTierServiceTest extends PublicTestCase
     public function getAffixGroupByString_givenNoCurrentSeason_returnsNull(): void
     {
         // Arrange
-        $affixGroupEaseTierService = ServiceFixtures::getAffixGroupEaseTierServiceMock(
+        $affixGroupEaseTierService = ServiceFixtures::getAffixGroupEaseTierServiceStub(
             $this,
             $this->getSeasonService(null),
             LoggingFixtures::createAffixGroupEaseTierServiceLogging($this),
@@ -912,11 +913,11 @@ final class AffixGroupEaseTierServiceTest extends PublicTestCase
     }
 
     /**
-     * @param  int|null                          $seasonId Which season should act as the current season, DF S4 by default
-     * @return SeasonServiceInterface&MockObject
+     * @param  int|null                    $seasonId Which season should act as the current season, DF S4 by default
+     * @return SeasonServiceInterface&Stub
      * @throws Exception
      */
-    private function getSeasonService(?int $seasonId = Season::SEASON_DF_S4): MockObject&SeasonServiceInterface
+    private function getSeasonService(?int $seasonId = Season::SEASON_DF_S4): Stub&SeasonServiceInterface
     {
         // Hard code a season that fits the affix groups for the response, DF S4
         $season        = $seasonId === null ? null : Season::findOrFail($seasonId);
@@ -948,13 +949,13 @@ final class AffixGroupEaseTierServiceTest extends PublicTestCase
     }
 
     /**
-     * @param  AffixGroup|null                             $currentAffixGroup Which affix group is active this week
-     * @return SeasonAffixGroupServiceInterface&MockObject
+     * @param  AffixGroup|null                       $currentAffixGroup Which affix group is active this week
+     * @return SeasonAffixGroupServiceInterface&Stub
      * @throws Exception
      */
     private function getSeasonAffixGroupService(
         ?AffixGroup $currentAffixGroup,
-    ): MockObject&SeasonAffixGroupServiceInterface {
+    ): Stub&SeasonAffixGroupServiceInterface {
         $seasonAffixGroupService = ServiceFixtures::getSeasonAffixGroupServiceMock(
             $this,
             null,

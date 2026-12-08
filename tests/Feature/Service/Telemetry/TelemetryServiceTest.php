@@ -162,7 +162,7 @@ final class TelemetryServiceTest extends PublicTestCase
         $telemetryMetricRepository->expects($this->never())
             ->method('insertBatch');
 
-        $log = $this->createMockPublic(TelemetryServiceLoggingInterface::class);
+        $log = $this->createStubPublic(TelemetryServiceLoggingInterface::class);
 
         $telemetryService = new TelemetryService($telemetryMetricRepository, $log);
 

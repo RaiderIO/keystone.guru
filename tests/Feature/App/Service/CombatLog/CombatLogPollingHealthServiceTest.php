@@ -8,6 +8,7 @@ use App\Service\CombatLog\Enums\CombatLogPollingFailureReason;
 use App\Service\CombatLog\Logging\CombatLogPollingHealthServiceLoggingInterface;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\Exception;
@@ -16,6 +17,7 @@ use Tests\TestCases\PublicTestCase;
 
 #[Group('CombatLog')]
 #[Group('CombatLogPollingHealthService')]
+#[AllowMockObjectsWithoutExpectations]
 final class CombatLogPollingHealthServiceTest extends PublicTestCase
 {
     private CombatLogPollingHealthServiceLoggingInterface&MockObject $log;

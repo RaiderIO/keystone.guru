@@ -19,26 +19,29 @@ use App\Service\Coordinates\CoordinatesServiceInterface;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use InvalidArgumentException;
 use PHPUnit\Framework\Assert;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use Tests\TestCase;
 
 #[Group('SimulationCraft')]
+#[AllowMockObjectsWithoutExpectations]
 final class RaidEventPullTest extends TestCase
 {
-    private CoordinatesServiceInterface&MockObject $coordinatesService;
+    private CoordinatesServiceInterface&Stub $coordinatesService;
 
-    private SimulationCraftRaidEventsOptions&MockObject $options;
+    private SimulationCraftRaidEventsOptions&Stub $options;
 
     #[\Override]
     protected function setUp(): void
     {
         parent::setUp();
 
-        $this->coordinatesService = $this->createMock(CoordinatesServiceInterface::class);
-        $this->options            = $this->createMock(SimulationCraftRaidEventsOptions::class);
+        $this->coordinatesService = $this->createStub(CoordinatesServiceInterface::class);
+        $this->options            = $this->createStub(SimulationCraftRaidEventsOptions::class);
     }
 
     private function makeFloor(int $id): Floor
@@ -67,7 +70,7 @@ final class RaidEventPullTest extends TestCase
      *
      * @param list<non-empty-string> $methodsToMock
      *
-     * @return RaidEventPull&MockObject
+     * @return RaidEventPull&Stub
      */
     private function makeRaidEventPullOverDistance(float $ingameDistance, int $rangedPullCompensationYards, array $methodsToMock = []): RaidEventPull
     {
@@ -84,17 +87,17 @@ final class RaidEventPullTest extends TestCase
             'use_mounts'                     => false,
         ]);
 
-        return $this->getMockBuilder(RaidEventPull::class)
+        return $this->getStubBuilder(RaidEventPull::class)
             ->setConstructorArgs([$this->coordinatesService, $options])
             ->onlyMethods($methodsToMock)
-            ->getMock();
+            ->getStub();
     }
 
     /**
      * A pull over real geometry: map coordinates are scaled by 10 into in-game yards, walked at 7 yards per second,
      * ridden at 14, with a 1.5 second mount cast.
      *
-     * @return RaidEventPull&MockObject
+     * @return RaidEventPull&Stub
      */
     private function makeRaidEventPullOverGeometry(int $rangedPullCompensationYards, bool $useMounts): RaidEventPull
     {
@@ -121,10 +124,10 @@ final class RaidEventPullTest extends TestCase
             'use_mounts'                     => $useMounts,
         ]);
 
-        return $this->getMockBuilder(RaidEventPull::class)
+        return $this->getStubBuilder(RaidEventPull::class)
             ->setConstructorArgs([$this->coordinatesService, $options])
             ->onlyMethods([])
-            ->getMock();
+            ->getStub();
     }
 
     /**
@@ -161,7 +164,7 @@ final class RaidEventPullTest extends TestCase
         $enemy = new Enemy();
         $enemy->setRelation('npc', $npc);
 
-        $killZone = $this->getMockBuilder(KillZone::class)->onlyMethods(['getEnemies'])->getMock();
+        $killZone = $this->getStubBuilder(KillZone::class)->onlyMethods(['getEnemies'])->getStub();
         $killZone->method('getEnemies')->willReturn(new EloquentCollection([$enemy]));
 
         return $killZone;
@@ -563,7 +566,7 @@ final class RaidEventPullTest extends TestCase
             return $enemy;
         };
 
-        $killZone        = $this->getMockBuilder(KillZone::class)->onlyMethods(['getEnemies'])->getMock();
+        $killZone        = $this->getStubBuilder(KillZone::class)->onlyMethods(['getEnemies'])->getStub();
         $killZone->index = 1;
         $killZone->method('getEnemies')->willReturn(new EloquentCollection([
             $makeEnemy(241816, 'Keen-Eyed Striker'),

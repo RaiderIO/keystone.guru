@@ -34,7 +34,7 @@ final class CacheServiceHashTest extends PublicTestCase
     private function makeCacheService(mixed $hgetResponse, array &$recordedCommands): CacheService
     {
         /** @var MockObject&RedisServiceInterface $redisService */
-        $redisService = $this->createMockPublic(RedisServiceInterface::class);
+        $redisService = $this->createStubPublic(RedisServiceInterface::class);
         $redisService->method('rawCommand')->willReturnCallback(
             function (Connection $redis, string $command, ...$params) use ($hgetResponse, &$recordedCommands): mixed {
                 $recordedCommands[] = ['command' => $command, 'params' => $params];
@@ -49,7 +49,7 @@ final class CacheServiceHashTest extends PublicTestCase
         );
 
         /** @var MockObject&CacheServiceLoggingInterface $log */
-        $log = $this->createMockPublic(CacheServiceLoggingInterface::class);
+        $log = $this->createStubPublic(CacheServiceLoggingInterface::class);
 
         return new CacheService($redisService, $log);
     }

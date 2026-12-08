@@ -60,7 +60,7 @@ final class MDTMappingImportMapPOIsFloorSwitchMarkerTest extends PublicTestCase
                 'Sanity check on the fixture/clone: the new mapping version must already have floor switch markers for this test to prove anything.',
             );
 
-            $mdtDungeon = $this->createMockPublic(MDTDungeon::class);
+            $mdtDungeon = $this->createStubPublic(MDTDungeon::class);
             $mdtDungeon->method('getMDTMapPOIs')->willReturn(collect([
                 $this->createMapLinkMDTMapPOI($sourceFloor, $targetFloor),
             ]));
@@ -107,7 +107,7 @@ final class MDTMappingImportMapPOIsFloorSwitchMarkerTest extends PublicTestCase
                 'Sanity check on the fixture: the new mapping version must start with no floor switch markers.',
             );
 
-            $mdtDungeon = $this->createMockPublic(MDTDungeon::class);
+            $mdtDungeon = $this->createStubPublic(MDTDungeon::class);
             $mdtDungeon->method('getMDTMapPOIs')->willReturn(collect([
                 $this->createMapLinkMDTMapPOI($sourceFloor, $targetFloor),
             ]));

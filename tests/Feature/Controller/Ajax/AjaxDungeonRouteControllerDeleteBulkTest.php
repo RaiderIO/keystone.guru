@@ -208,7 +208,7 @@ final class AjaxDungeonRouteControllerDeleteBulkTest extends PublicTestCase
         // Arrange - the S3 disks throw on a failed delete (a 403 from DeleteObject); that must not stop the
         // route owning the thumbnail, nor the routes after it, from being deleted
         Exceptions::fake();
-        $filesystem = $this->createMock(Filesystem::class);
+        $filesystem = $this->createStub(Filesystem::class);
         $filesystem->method('delete')
             ->willThrowException(UnableToDeleteFile::atLocation('thumbnails/route.jpg', 'Access Denied'));
         Storage::set('s3_user_uploads', $filesystem);

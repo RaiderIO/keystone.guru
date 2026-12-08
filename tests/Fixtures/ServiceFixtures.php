@@ -43,6 +43,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use PHPUnit\Framework\MockObject\Exception;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use Tests\TestCases\PublicTestCase;
 
 class ServiceFixtures
@@ -64,12 +65,26 @@ class ServiceFixtures
         return $testCase
             ->getMockBuilderPublic(AffixGroupEaseTierService::class)
             ->onlyMethods($methodsToMock)
-            ->setConstructorArgs([
-                $seasonService ?? self::getSeasonServiceMock($testCase),
-                $seasonAffixGroupService ?? self::getSeasonAffixGroupServiceMock($testCase),
-                $log ?? LoggingFixtures::createAffixGroupEaseTierServiceLogging($testCase),
-            ])
+            ->setConstructorArgs(self::affixGroupEaseTierServiceConstructorArgs($testCase, $seasonService, $log, $seasonAffixGroupService))
             ->getMock();
+    }
+
+    /**
+     * @param  list<non-empty-string> $methodsToMock
+     * @throws Exception
+     */
+    public static function getAffixGroupEaseTierServiceStub(
+        PublicTestCase                             $testCase,
+        ?SeasonServiceInterface                    $seasonService = null,
+        ?AffixGroupEaseTierServiceLoggingInterface $log = null,
+        array                                      $methodsToMock = [],
+        ?SeasonAffixGroupServiceInterface          $seasonAffixGroupService = null,
+    ): Stub&AffixGroupEaseTierServiceInterface {
+        return $testCase
+            ->getStubBuilderPublic(AffixGroupEaseTierService::class)
+            ->onlyMethods($methodsToMock)
+            ->setConstructorArgs(self::affixGroupEaseTierServiceConstructorArgs($testCase, $seasonService, $log, $seasonAffixGroupService))
+            ->getStub();
     }
 
     /**
@@ -87,18 +102,18 @@ class ServiceFixtures
         array                               $methodsToMock = [],
         ?SeasonAffixGroupServiceInterface   $seasonAffixGroupService = null,
         ?ApiRequestServiceInterface         $apiRequestService = null,
-    ): MockObject&ViewService {
+    ): Stub&ViewService {
         return $testCase
-            ->getMockBuilderPublic(ViewService::class)
+            ->getStubBuilderPublic(ViewService::class)
             ->onlyMethods($methodsToMock)
             ->setConstructorArgs([
-                $cacheService ?? self::getCacheServiceMock($testCase),
+                $cacheService ?? self::getCacheServiceStub($testCase),
                 $expansionService ?? self::getExpansionServiceMock($testCase),
                 $seasonAffixGroupService ?? self::getSeasonAffixGroupServiceMock($testCase),
-                $easeTierService ?? self::getAffixGroupEaseTierServiceMock($testCase),
+                $easeTierService ?? self::getAffixGroupEaseTierServiceStub($testCase),
                 $apiRequestService ?? new ApiRequestService(),
             ])
-            ->getMock();
+            ->getStub();
     }
 
     /**
@@ -146,10 +161,10 @@ class ServiceFixtures
     public static function getExpansionServiceMock(
         PublicTestCase $testCase,
         array          $methodsToMock = [],
-    ): MockObject&ExpansionServiceInterface {
-        return $testCase->getMockBuilderPublic(ExpansionService::class)
+    ): Stub&ExpansionServiceInterface {
+        return $testCase->getStubBuilderPublic(ExpansionService::class)
             ->onlyMethods($methodsToMock)
-            ->getMock();
+            ->getStub();
     }
 
     /**
@@ -162,17 +177,17 @@ class ServiceFixtures
         ?SeasonRepositoryInterface $seasonRepository = null,
         array                      $methodsToMock = [],
         ?Collection                $seasons = null,
-    ): MockObject&SeasonServiceInterface {
+    ): Stub&SeasonServiceInterface {
         $methodsToMock[]          = 'getSeasons';
         $seasonServiceMockBuilder = $testCase
-            ->getMockBuilderPublic(SeasonService::class)
+            ->getStubBuilderPublic(SeasonService::class)
             ->setConstructorArgs([
                 self::getExpansionServiceMock($testCase),
-                $seasonRepository ?? RepositoryFixtures::getSeasonRepositoryMock($testCase),
+                $seasonRepository ?? $testCase->createStubPublic(SeasonRepositoryInterface::class),
             ])
             ->onlyMethods($methodsToMock);
 
-        $seasonServiceMock = $seasonServiceMockBuilder->getMock();
+        $seasonServiceMock = $seasonServiceMockBuilder->getStub();
         $seasonServiceMock->method('getSeasons')
             ->willReturn($seasons ?? collect([
                 new Season([
@@ -195,14 +210,14 @@ class ServiceFixtures
         PublicTestCase          $testCase,
         ?SeasonServiceInterface $seasonService = null,
         array                   $methodsToMock = [],
-    ): MockObject&SeasonAffixGroupServiceInterface {
+    ): Stub&SeasonAffixGroupServiceInterface {
         return $testCase
-            ->getMockBuilderPublic(SeasonAffixGroupService::class)
+            ->getStubBuilderPublic(SeasonAffixGroupService::class)
             ->setConstructorArgs([
                 $seasonService ?? self::getSeasonServiceMock($testCase),
             ])
             ->onlyMethods($methodsToMock)
-            ->getMock();
+            ->getStub();
     }
 
     /**
@@ -212,11 +227,11 @@ class ServiceFixtures
     public static function getCoordinatesServiceMock(
         PublicTestCase $testCase,
         array          $methodsToMock = [],
-    ): MockObject&CoordinatesServiceInterface {
+    ): Stub&CoordinatesServiceInterface {
         return $testCase
-            ->getMockBuilderPublic(CoordinatesService::class)
+            ->getStubBuilderPublic(CoordinatesService::class)
             ->onlyMethods($methodsToMock)
-            ->getMock();
+            ->getStub();
     }
 
     /**
@@ -230,14 +245,14 @@ class ServiceFixtures
         PublicTestCase         $testCase,
         array                  $methodsToMock = [],
         ?CacheServiceInterface $cacheService = null,
-    ): MockObject&MetricService {
+    ): Stub&MetricService {
         return $testCase
-            ->getMockBuilderPublic(MetricService::class)
+            ->getStubBuilderPublic(MetricService::class)
             ->onlyMethods($methodsToMock)
             ->setConstructorArgs([
-                $cacheService ?? self::getCacheServiceMock($testCase),
+                $cacheService ?? self::getCacheServiceStub($testCase),
             ])
-            ->getMock();
+            ->getStub();
     }
 
     /**
@@ -256,11 +271,25 @@ class ServiceFixtures
         return $testCase
             ->getMockBuilderPublic(SpellService::class)
             ->onlyMethods($methodsToMock)
-            ->setConstructorArgs([
-                $spellRepository ?? RepositoryFixtures::getSpellRepositoryMock($testCase),
-                $log ?? LoggingFixtures::createSpellServiceLogging($testCase),
-            ])
+            ->setConstructorArgs(self::spellServiceConstructorArgs($testCase, $spellRepository, $log))
             ->getMock();
+    }
+
+    /**
+     * @param  list<non-empty-string> $methodsToMock
+     * @throws Exception
+     */
+    public static function getSpellServiceStub(
+        PublicTestCase                $testCase,
+        array                         $methodsToMock = [],
+        ?SpellRepositoryInterface     $spellRepository = null,
+        ?SpellServiceLoggingInterface $log = null,
+    ): Stub&SpellService {
+        return $testCase
+            ->getStubBuilderPublic(SpellService::class)
+            ->onlyMethods($methodsToMock)
+            ->setConstructorArgs(self::spellServiceConstructorArgs($testCase, $spellRepository, $log))
+            ->getStub();
     }
 
     /**
@@ -276,16 +305,16 @@ class ServiceFixtures
         ?CoordinatesServiceInterface           $coordinatesService = null,
         ?CombatLogEventServiceLoggingInterface $log = null,
         ?SeasonServiceInterface                $seasonService = null,
-    ): MockObject&CombatLogEventService {
+    ): Stub&CombatLogEventService {
         return $testCase
-            ->getMockBuilderPublic(CombatLogEventService::class)
+            ->getStubBuilderPublic(CombatLogEventService::class)
             ->onlyMethods($methodsToMock)
             ->setConstructorArgs([
                 $coordinatesService ?? ServiceFixtures::getCoordinatesServiceMock($testCase),
                 $log ?? LoggingFixtures::createCombatLogEventServiceLogging($testCase),
                 $seasonService ?? self::getSeasonServiceMock($testCase),
             ])
-            ->getMock();
+            ->getStub();
     }
 
     /**
@@ -295,13 +324,13 @@ class ServiceFixtures
     public static function createRedisService(
         PublicTestCase $testCase,
         array          $methodsToMock = [],
-    ): MockObject&RedisServiceInterface {
+    ): Stub&RedisServiceInterface {
         return $testCase
-            ->getMockBuilderPublic(RedisServiceInterface::class)
+            ->getStubBuilderPublic(RedisServiceInterface::class)
             ->onlyMethods($methodsToMock)
             ->setConstructorArgs([
             ])
-            ->getMock();
+            ->getStub();
     }
 
     /**
@@ -320,11 +349,25 @@ class ServiceFixtures
         return $testCase
             ->getMockBuilderPublic(CacheService::class)
             ->onlyMethods($methodsToMock)
-            ->setConstructorArgs([
-                $redisService ?? ServiceFixtures::createRedisService($testCase),
-                $log ?? LoggingFixtures::createCacheServiceLogging($testCase),
-            ])
+            ->setConstructorArgs(self::cacheServiceConstructorArgs($testCase, $redisService, $log))
             ->getMock();
+    }
+
+    /**
+     * @param  list<non-empty-string> $methodsToMock
+     * @throws Exception
+     */
+    public static function getCacheServiceStub(
+        PublicTestCase                $testCase,
+        array                         $methodsToMock = [],
+        ?RedisServiceInterface        $redisService = null,
+        ?CacheServiceLoggingInterface $log = null,
+    ): Stub&CacheService {
+        return $testCase
+            ->getStubBuilderPublic(CacheService::class)
+            ->onlyMethods($methodsToMock)
+            ->setConstructorArgs(self::cacheServiceConstructorArgs($testCase, $redisService, $log))
+            ->getStub();
     }
 
     /**
@@ -365,10 +408,86 @@ class ServiceFixtures
         return $testCase
             ->getMockBuilderPublic(CloudflareService::class)
             ->onlyMethods($methodsToMock)
-            ->setConstructorArgs([
-                $cacheService ?? ServiceFixtures::getCacheServiceMock($testCase),
-                $log ?? LoggingFixtures::createCloudflareServiceLogging($testCase),
-            ])
+            ->setConstructorArgs(self::cloudflareServiceConstructorArgs($testCase, $cacheService, $log))
             ->getMock();
+    }
+
+    /**
+     * @param  list<non-empty-string> $methodsToMock
+     * @throws Exception
+     */
+    public static function getCloudflareServiceStub(
+        PublicTestCase                     $testCase,
+        array                              $methodsToMock = [],
+        ?CacheServiceInterface             $cacheService = null,
+        ?CloudflareServiceLoggingInterface $log = null,
+    ): Stub&CloudflareService {
+        return $testCase
+            ->getStubBuilderPublic(CloudflareService::class)
+            ->onlyMethods($methodsToMock)
+            ->setConstructorArgs(self::cloudflareServiceConstructorArgs($testCase, $cacheService, $log))
+            ->getStub();
+    }
+
+    /**
+     * @return list<mixed>
+     * @throws Exception
+     */
+    private static function affixGroupEaseTierServiceConstructorArgs(
+        PublicTestCase                             $testCase,
+        ?SeasonServiceInterface                    $seasonService,
+        ?AffixGroupEaseTierServiceLoggingInterface $log,
+        ?SeasonAffixGroupServiceInterface          $seasonAffixGroupService,
+    ): array {
+        return [
+            $seasonService ?? self::getSeasonServiceMock($testCase),
+            $seasonAffixGroupService ?? self::getSeasonAffixGroupServiceMock($testCase),
+            $log ?? LoggingFixtures::createAffixGroupEaseTierServiceLogging($testCase),
+        ];
+    }
+
+    /**
+     * @return list<mixed>
+     * @throws Exception
+     */
+    private static function spellServiceConstructorArgs(
+        PublicTestCase                $testCase,
+        ?SpellRepositoryInterface     $spellRepository,
+        ?SpellServiceLoggingInterface $log,
+    ): array {
+        return [
+            $spellRepository ?? RepositoryFixtures::getSpellRepositoryMock($testCase),
+            $log ?? LoggingFixtures::createSpellServiceLogging($testCase),
+        ];
+    }
+
+    /**
+     * @return list<mixed>
+     * @throws Exception
+     */
+    private static function cacheServiceConstructorArgs(
+        PublicTestCase                $testCase,
+        ?RedisServiceInterface        $redisService,
+        ?CacheServiceLoggingInterface $log,
+    ): array {
+        return [
+            $redisService ?? ServiceFixtures::createRedisService($testCase),
+            $log ?? LoggingFixtures::createCacheServiceLogging($testCase),
+        ];
+    }
+
+    /**
+     * @return list<mixed>
+     * @throws Exception
+     */
+    private static function cloudflareServiceConstructorArgs(
+        PublicTestCase                     $testCase,
+        ?CacheServiceInterface             $cacheService,
+        ?CloudflareServiceLoggingInterface $log,
+    ): array {
+        return [
+            $cacheService ?? ServiceFixtures::getCacheServiceStub($testCase),
+            $log ?? $testCase->createStubPublic(CloudflareServiceLoggingInterface::class),
+        ];
     }
 }

@@ -21,7 +21,7 @@ class LoggedEventsTest extends PublicTestCase
     public function names_givenSeveralLoggedEvents_returnsTheirNamesInLoggingOrder(): void
     {
         // Arrange
-        $log          = $this->createMock(TestableEventLoggingInterface::class);
+        $log          = $this->createStub(TestableEventLoggingInterface::class);
         $loggedEvents = LoggingFixtures::recordEvents($log);
 
         // Act
@@ -40,7 +40,7 @@ class LoggedEventsTest extends PublicTestCase
     public function count_givenRepeatedAndAbsentEvents_returnsHowOftenEachWasLogged(): void
     {
         // Arrange
-        $log          = $this->createMock(TestableEventLoggingInterface::class);
+        $log          = $this->createStub(TestableEventLoggingInterface::class);
         $loggedEvents = LoggingFixtures::recordEvents($log);
 
         // Act
@@ -61,7 +61,7 @@ class LoggedEventsTest extends PublicTestCase
     public function context_givenRepeatedEvent_returnsTheNamedArgumentsOfTheRequestedOccurrence(): void
     {
         // Arrange
-        $log          = $this->createMock(TestableEventLoggingInterface::class);
+        $log          = $this->createStub(TestableEventLoggingInterface::class);
         $loggedEvents = LoggingFixtures::recordEvents($log);
 
         // Act
@@ -82,7 +82,7 @@ class LoggedEventsTest extends PublicTestCase
     public function context_givenOccurrenceThatWasNotLogged_throwsOutOfBoundsException(): void
     {
         // Arrange
-        $log          = $this->createMock(TestableEventLoggingInterface::class);
+        $log          = $this->createStub(TestableEventLoggingInterface::class);
         $loggedEvents = LoggingFixtures::recordEvents($log);
         $log->somethingWarned(itemId: 1);
 

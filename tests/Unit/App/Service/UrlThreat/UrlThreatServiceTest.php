@@ -113,7 +113,7 @@ final class UrlThreatServiceTest extends PublicTestCase
         Http::fake([
             self::DNS_QUERY_URL => Http::response('', 503),
         ]);
-        $log          = $this->createMock(UrlThreatServiceLoggingInterface::class);
+        $log          = $this->createStub(UrlThreatServiceLoggingInterface::class);
         $loggedEvents = LoggingFixtures::recordEvents($log);
 
         // Act
@@ -131,7 +131,7 @@ final class UrlThreatServiceTest extends PublicTestCase
         // Arrange
         config(['services.url_threat_check.enabled' => true]);
         Http::fake(static fn() => throw new ConnectionException('Connection timed out'));
-        $log          = $this->createMock(UrlThreatServiceLoggingInterface::class);
+        $log          = $this->createStub(UrlThreatServiceLoggingInterface::class);
         $loggedEvents = LoggingFixtures::recordEvents($log);
 
         // Act

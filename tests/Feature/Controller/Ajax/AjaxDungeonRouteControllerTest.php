@@ -581,7 +581,7 @@ final class AjaxDungeonRouteControllerTest extends AjaxPublicTestCase
         // Arrange
         $exceptionMessage       = 'SQLSTATE[42S22]: Column not found: 1054 Unknown column secret_column';
         $dungeonRoute           = $this->createMdtSupportedDungeonRoute();
-        $mdtExportStringService = $this->createMock(MDTExportStringServiceInterface::class);
+        $mdtExportStringService = $this->createStub(MDTExportStringServiceInterface::class);
         $mdtExportStringService->method('setDungeonRoute')->willReturnSelf();
         $mdtExportStringService->method('getEncodedString')->willThrowException(new Exception($exceptionMessage));
         $this->app->instance(MDTExportStringServiceInterface::class, $mdtExportStringService);

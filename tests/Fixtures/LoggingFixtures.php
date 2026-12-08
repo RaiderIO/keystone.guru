@@ -15,6 +15,7 @@ use App\Service\Spell\Logging\SpellServiceLoggingInterface;
 use Illuminate\Log\LogManager;
 use PHPUnit\Framework\MockObject\Exception;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use Tests\TestCases\PublicTestCase;
 
 class LoggingFixtures
@@ -32,9 +33,21 @@ class LoggingFixtures
     }
 
     /**
+     * @throws Exception
+     */
+    public static function createLogManagerStub(
+        PublicTestCase $testCase,
+    ): Stub&LogManager {
+        $logManager = $testCase->createStubPublic(LogManager::class);
+        $logManager->method('channel')->willReturnSelf();
+
+        return $logManager;
+    }
+
+    /**
      * Records the events logged on a mocked EventStructuredLogging interface; assert on the result after acting.
      */
-    public static function recordEvents(MockObject&EventStructuredLoggingInterface $log): LoggedEvents
+    public static function recordEvents(Stub&EventStructuredLoggingInterface $log): LoggedEvents
     {
         return new LoggedEvents($log);
     }
@@ -44,8 +57,8 @@ class LoggingFixtures
      */
     public static function createAffixGroupEaseTierServiceLogging(
         PublicTestCase $testCase,
-    ): MockObject&AffixGroupEaseTierServiceLoggingInterface {
-        return $testCase->createMockPublic(AffixGroupEaseTierServiceLoggingInterface::class);
+    ): Stub&AffixGroupEaseTierServiceLoggingInterface {
+        return $testCase->createStubPublic(AffixGroupEaseTierServiceLoggingInterface::class);
     }
 
     /**
@@ -71,8 +84,8 @@ class LoggingFixtures
      */
     public static function createCombatLogPollingBandServiceLogging(
         PublicTestCase $testCase,
-    ): MockObject&CombatLogPollingBandServiceLoggingInterface {
-        return $testCase->createMockPublic(CombatLogPollingBandServiceLoggingInterface::class);
+    ): Stub&CombatLogPollingBandServiceLoggingInterface {
+        return $testCase->createStubPublic(CombatLogPollingBandServiceLoggingInterface::class);
     }
 
     /**
@@ -80,8 +93,8 @@ class LoggingFixtures
      */
     public static function createSpellServiceLogging(
         PublicTestCase $testCase,
-    ): MockObject&SpellServiceLoggingInterface {
-        return $testCase->createMockPublic(SpellServiceLoggingInterface::class);
+    ): Stub&SpellServiceLoggingInterface {
+        return $testCase->createStubPublic(SpellServiceLoggingInterface::class);
     }
 
     /**
@@ -89,8 +102,8 @@ class LoggingFixtures
      */
     public static function createCombatLogEventServiceLogging(
         PublicTestCase $testCase,
-    ): MockObject&CombatLogEventServiceLoggingInterface {
-        return $testCase->createMockPublic(CombatLogEventServiceLoggingInterface::class);
+    ): Stub&CombatLogEventServiceLoggingInterface {
+        return $testCase->createStubPublic(CombatLogEventServiceLoggingInterface::class);
     }
 
     /**
@@ -107,8 +120,8 @@ class LoggingFixtures
      */
     public static function createCacheServiceLogging(
         PublicTestCase $testCase,
-    ): MockObject&CacheServiceLoggingInterface {
-        return $testCase->createMockPublic(CacheServiceLoggingInterface::class);
+    ): Stub&CacheServiceLoggingInterface {
+        return $testCase->createStubPublic(CacheServiceLoggingInterface::class);
     }
 
     /**

@@ -18,6 +18,7 @@ use App\Service\GameVersion\GameVersionServiceInterface;
 use App\Service\Season\SeasonServiceInterface;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Support\Facades\DB;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -26,6 +27,7 @@ use Tests\TestCases\PublicTestCase;
 
 #[Group('DungeonService')]
 #[Group('GetDungeonContext')]
+#[AllowMockObjectsWithoutExpectations]
 final class GetDungeonContextTest extends PublicTestCase
 {
     use CreatesDungeon;
@@ -41,20 +43,20 @@ final class GetDungeonContextTest extends PublicTestCase
         ?DungeonServiceLoggingInterface $log = null,
     ): MockObject&DungeonService {
         if ($seasonService === null) {
-            $seasonService = $this->createMockPublic(SeasonServiceInterface::class);
+            $seasonService = $this->createStubPublic(SeasonServiceInterface::class);
             $seasonService->method('getCurrentSeason')->willReturn(null);
         }
 
         /** @var MockObject&DungeonService $service */
         $service = $this->getMockBuilderPublic(DungeonService::class)
             ->setConstructorArgs([
-                $cookieService ?? $this->createMockPublic(CookieServiceInterface::class),
+                $cookieService ?? $this->createStubPublic(CookieServiceInterface::class),
                 $seasonService,
-                $log ?? $this->createMockPublic(DungeonServiceLoggingInterface::class),
+                $log ?? $this->createStubPublic(DungeonServiceLoggingInterface::class),
                 $gameVersionService ?? $this->createMockPublic(GameVersionServiceInterface::class),
                 app(DungeonRepositoryInterface::class),
-                $this->createMockPublic(PageViewCountRepositoryInterface::class),
-                $this->createMockPublic(CacheServiceInterface::class),
+                $this->createStubPublic(PageViewCountRepositoryInterface::class),
+                $this->createStubPublic(CacheServiceInterface::class),
             ])
             ->onlyMethods(['setDungeonContext'])
             ->getMock();
@@ -163,7 +165,7 @@ final class GetDungeonContextTest extends PublicTestCase
         $classicGameVersion = GameVersion::query()->where('key', GameVersion::GAME_VERSION_CLASSIC_ERA)->firstOrFail();
 
         /** @var MockObject&User $user */
-        $user = $this->createPartialMockPublic(User::class, ['getAttribute']);
+        $user = $this->createPartialStubPublic(User::class, ['getAttribute']);
         $user->method('getAttribute')->willReturnCallback(
             static fn(string $key) => $key === 'dungeon' ? null : null,
         );
@@ -198,7 +200,7 @@ final class GetDungeonContextTest extends PublicTestCase
         $expectedDungeon = $currentSeason->dungeons->first();
         $this->assertNotNull($expectedDungeon);
         $this->assertNotSame($retailGameVersion->expansion_id, $expectedDungeon->expansion_id);
-        $seasonService = $this->createMockPublic(SeasonServiceInterface::class);
+        $seasonService = $this->createStubPublic(SeasonServiceInterface::class);
         $seasonService->method('getCurrentSeason')->willReturn($currentSeason);
 
         $service = $this->buildService(gameVersionService: $gameVersionService, seasonService: $seasonService);
