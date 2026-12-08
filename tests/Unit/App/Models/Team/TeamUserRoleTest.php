@@ -130,16 +130,16 @@ final class TeamUserRoleTest extends PublicTestCase
     public static function rankBoundaryProvider(): array
     {
         return [
-            'member below collaborator'      => [TeamUserRole::Member, TeamUserRole::Collaborator, false, false],
-            'member equals member'           => [TeamUserRole::Member, TeamUserRole::Member, true, false],
-            'collaborator above member'      => [TeamUserRole::Collaborator, TeamUserRole::Member, true, true],
-            'collaborator below moderator'   => [TeamUserRole::Collaborator, TeamUserRole::Moderator, false, false],
-            'collaborator equals itself'     => [TeamUserRole::Collaborator, TeamUserRole::Collaborator, true, false],
-            'moderator above collaborator'   => [TeamUserRole::Moderator, TeamUserRole::Collaborator, true, true],
-            'moderator below admin'          => [TeamUserRole::Moderator, TeamUserRole::Admin, false, false],
-            'moderator equals moderator'     => [TeamUserRole::Moderator, TeamUserRole::Moderator, true, false],
-            'admin above moderator'          => [TeamUserRole::Admin, TeamUserRole::Moderator, true, true],
-            'admin equals admin'             => [TeamUserRole::Admin, TeamUserRole::Admin, true, false],
+            'member below collaborator'    => [TeamUserRole::Member, TeamUserRole::Collaborator, false, false],
+            'member equals member'         => [TeamUserRole::Member, TeamUserRole::Member, true, false],
+            'collaborator above member'    => [TeamUserRole::Collaborator, TeamUserRole::Member, true, true],
+            'collaborator below moderator' => [TeamUserRole::Collaborator, TeamUserRole::Moderator, false, false],
+            'collaborator equals itself'   => [TeamUserRole::Collaborator, TeamUserRole::Collaborator, true, false],
+            'moderator above collaborator' => [TeamUserRole::Moderator, TeamUserRole::Collaborator, true, true],
+            'moderator below admin'        => [TeamUserRole::Moderator, TeamUserRole::Admin, false, false],
+            'moderator equals moderator'   => [TeamUserRole::Moderator, TeamUserRole::Moderator, true, false],
+            'admin above moderator'        => [TeamUserRole::Admin, TeamUserRole::Moderator, true, true],
+            'admin equals admin'           => [TeamUserRole::Admin, TeamUserRole::Admin, true, false],
         ];
     }
 

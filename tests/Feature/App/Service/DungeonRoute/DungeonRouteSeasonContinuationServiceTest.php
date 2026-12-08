@@ -9,7 +9,7 @@ use App\Models\GameServerRegion;
 use App\Models\Laratrust\Role;
 use App\Models\PublishedState;
 use App\Models\Team;
-use App\Models\TeamUser;
+use App\Models\Team\TeamUserRole;
 use App\Models\User;
 use App\Service\DungeonRoute\DungeonRouteSeasonContinuationServiceInterface;
 use App\Service\DungeonRoute\Exceptions\SeasonContinuationException;
@@ -71,7 +71,7 @@ final class DungeonRouteSeasonContinuationServiceTest extends DungeonRouteSaveSe
         // Arrange
         [$dungeon, $olderSeason] = $this->findDungeonInSeveralSeasons();
         $user                    = $this->createUser();
-        $team                    = $this->createTeamWith($user, TeamUser::ROLE_COLLABORATOR);
+        $team                    = $this->createTeamWith($user, TeamUserRole::Collaborator);
         $source                  = $this->createDungeonRouteInSeason($dungeon, $olderSeason, ['team_id' => $team->id]);
         $continuation            = null;
         Auth::login($user);
@@ -98,7 +98,7 @@ final class DungeonRouteSeasonContinuationServiceTest extends DungeonRouteSaveSe
         // Arrange
         [$dungeon, $olderSeason] = $this->findDungeonInSeveralSeasons();
         $user                    = $this->createUser();
-        $team                    = $this->createTeamWith($user, TeamUser::ROLE_MEMBER);
+        $team                    = $this->createTeamWith($user, TeamUserRole::Member);
         $source                  = $this->createDungeonRouteInSeason($dungeon, $olderSeason, ['team_id' => $team->id]);
         $continuation            = null;
         Auth::login($user);
@@ -258,7 +258,7 @@ final class DungeonRouteSeasonContinuationServiceTest extends DungeonRouteSaveSe
         return $user;
     }
 
-    private function createTeamWith(User $user, string $role): Team
+    private function createTeamWith(User $user, TeamUserRole $role): Team
     {
         $team = Team::create([
             'public_key'   => Team::generateRandomPublicKey(),
@@ -266,7 +266,7 @@ final class DungeonRouteSeasonContinuationServiceTest extends DungeonRouteSaveSe
             'description'  => 'Created by DungeonRouteSeasonContinuationServiceTest',
             'invite_code'  => Team::generateRandomPublicKey(12, 'invite_code'),
             'icon_file_id' => -1,
-            'default_role' => TeamUser::ROLE_MEMBER,
+            'default_role' => TeamUserRole::Member,
         ]);
 
         $team->addMember($user, $role);

@@ -5,6 +5,7 @@ namespace Tests\Feature\Controller\Ajax;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\Laratrust\Role;
 use App\Models\Team;
+use App\Models\Team\TeamUserRole;
 use App\Models\TeamUser;
 use App\Models\User;
 use PHPUnit\Framework\Attributes\Group;
@@ -37,12 +38,12 @@ final class AjaxTeamControllerRemoveMemberTest extends AjaxPublicTestCase
             'invite_code'  => Team::generateRandomPublicKey(12, 'invite_code'),
             'description'  => 'Created by AjaxTeamControllerRemoveMemberTest',
             'icon_file_id' => -1,
-            'default_role' => TeamUser::ROLE_MEMBER,
+            'default_role' => TeamUserRole::Member,
         ]);
 
-        $this->teamAdmin = $this->createTeamMember(TeamUser::ROLE_ADMIN);
-        $this->moderator = $this->createTeamMember(TeamUser::ROLE_MODERATOR);
-        $this->member    = $this->createTeamMember(TeamUser::ROLE_MEMBER);
+        $this->teamAdmin = $this->createTeamMember(TeamUserRole::Admin);
+        $this->moderator = $this->createTeamMember(TeamUserRole::Moderator);
+        $this->member    = $this->createTeamMember(TeamUserRole::Member);
     }
 
     #[\Override]
@@ -100,14 +101,14 @@ final class AjaxTeamControllerRemoveMemberTest extends AjaxPublicTestCase
         // Assert
         $response->assertNoContent();
         $this->assertFalse($this->isTeamMember($this->moderator));
-        $this->assertSame(TeamUser::ROLE_ADMIN, $this->roleOf($this->teamAdmin));
+        $this->assertSame(TeamUserRole::Admin, $this->roleOf($this->teamAdmin));
     }
 
     #[Test]
     public function removeMember_givenModeratorRemovingAnotherModerator_returnsForbiddenAndKeepsMembership(): void
     {
         // Arrange - a moderator only outranks plain members and collaborators
-        $otherModerator = $this->createTeamMember(TeamUser::ROLE_MODERATOR);
+        $otherModerator = $this->createTeamMember(TeamUserRole::Moderator);
         $this->actingAs($this->moderator);
 
         try {
@@ -134,7 +135,7 @@ final class AjaxTeamControllerRemoveMemberTest extends AjaxPublicTestCase
 
         // Assert
         $response->assertForbidden();
-        $this->assertSame(TeamUser::ROLE_ADMIN, $this->roleOf($this->teamAdmin));
+        $this->assertSame(TeamUserRole::Admin, $this->roleOf($this->teamAdmin));
     }
 
     #[Test]
@@ -183,7 +184,7 @@ final class AjaxTeamControllerRemoveMemberTest extends AjaxPublicTestCase
         // Assert
         $response->assertNoContent();
         $this->assertFalse($this->isTeamMember($this->teamAdmin));
-        $this->assertSame(TeamUser::ROLE_ADMIN, $this->roleOf($this->moderator));
+        $this->assertSame(TeamUserRole::Admin, $this->roleOf($this->moderator));
     }
 
     #[Test]
@@ -310,7 +311,7 @@ final class AjaxTeamControllerRemoveMemberTest extends AjaxPublicTestCase
         $this->assertTrue(Team::query()->whereKey($this->team->id)->exists());
     }
 
-    private function createTeamMember(string $role): User
+    private function createTeamMember(TeamUserRole $role): User
     {
         $user = User::factory()->create();
         $user->addRole(Role::ROLE_USER);
@@ -325,7 +326,7 @@ final class AjaxTeamControllerRemoveMemberTest extends AjaxPublicTestCase
         return TeamUser::query()->where('team_id', $this->team->id)->where('user_id', $user->id)->exists();
     }
 
-    private function roleOf(User $user): ?string
+    private function roleOf(User $user): ?TeamUserRole
     {
         return TeamUser::query()->where('team_id', $this->team->id)->where('user_id', $user->id)->value('role');
     }

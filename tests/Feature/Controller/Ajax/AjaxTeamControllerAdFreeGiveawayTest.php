@@ -8,6 +8,7 @@ use App\Models\Patreon\PatreonBenefit;
 use App\Models\Patreon\PatreonUserBenefit;
 use App\Models\Patreon\PatreonUserLink;
 use App\Models\Team;
+use App\Models\Team\TeamUserRole;
 use App\Models\TeamUser;
 use App\Models\User;
 use PHPUnit\Framework\Attributes\Group;
@@ -42,11 +43,11 @@ final class AjaxTeamControllerAdFreeGiveawayTest extends AjaxPublicTestCase
             'invite_code'  => Team::generateRandomPublicKey(12, 'invite_code'),
             'description'  => 'Created by AjaxTeamControllerAdFreeGiveawayTest',
             'icon_file_id' => -1,
-            'default_role' => TeamUser::ROLE_MEMBER,
+            'default_role' => TeamUserRole::Member,
         ]);
 
-        $this->giver    = $this->createTeamMember(TeamUser::ROLE_ADMIN);
-        $this->receiver = $this->createTeamMember(TeamUser::ROLE_MEMBER);
+        $this->giver    = $this->createTeamMember(TeamUserRole::Admin);
+        $this->receiver = $this->createTeamMember(TeamUserRole::Member);
     }
 
     #[\Override]
@@ -147,7 +148,7 @@ final class AjaxTeamControllerAdFreeGiveawayTest extends AjaxPublicTestCase
         // Arrange - one giveaway allowed, spent by the first of two back-to-back requests
         config(['keystoneguru.patreon.ad_free_giveaways' => 1]);
         $this->grantPatreonBenefit($this->giver, PatreonBenefit::AD_FREE_TEAM_MEMBERS);
-        $secondReceiver = $this->createTeamMember(TeamUser::ROLE_MEMBER);
+        $secondReceiver = $this->createTeamMember(TeamUserRole::Member);
 
         try {
             $this->actingAs($this->giver);
@@ -331,7 +332,7 @@ final class AjaxTeamControllerAdFreeGiveawayTest extends AjaxPublicTestCase
         }
     }
 
-    private function createTeamMember(string $role): User
+    private function createTeamMember(TeamUserRole $role): User
     {
         $user = User::factory()->create();
         $user->addRole(Role::ROLE_USER);

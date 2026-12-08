@@ -7,6 +7,7 @@ use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\Laratrust\Role;
 use App\Models\PublishedState;
 use App\Models\Team;
+use App\Models\Team\TeamUserRole;
 use App\Models\TeamUser;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
@@ -41,8 +42,8 @@ final class AjaxTeamControllerAddRoutesTest extends AjaxPublicTestCase
         $this->member = User::factory()->create();
         $this->member->addRole(Role::ROLE_USER);
 
-        TeamUser::create(['team_id' => $this->team->id, 'user_id' => $this->moderator->id, 'role' => TeamUser::ROLE_MODERATOR]);
-        TeamUser::create(['team_id' => $this->team->id, 'user_id' => $this->member->id, 'role' => TeamUser::ROLE_MEMBER]);
+        TeamUser::create(['team_id' => $this->team->id, 'user_id' => $this->moderator->id, 'role' => TeamUserRole::Moderator]);
+        TeamUser::create(['team_id' => $this->team->id, 'user_id' => $this->member->id, 'role' => TeamUserRole::Member]);
 
         $this->actingAs($this->moderator);
     }
@@ -92,7 +93,7 @@ final class AjaxTeamControllerAddRoutesTest extends AjaxPublicTestCase
         // Arrange
         $collaborator = User::factory()->create();
         $collaborator->addRole(Role::ROLE_USER);
-        TeamUser::create(['team_id' => $this->team->id, 'user_id' => $collaborator->id, 'role' => TeamUser::ROLE_COLLABORATOR]);
+        TeamUser::create(['team_id' => $this->team->id, 'user_id' => $collaborator->id, 'role' => TeamUserRole::Collaborator]);
         $dungeonRoute = $this->createRoute($collaborator);
         $this->actingAs($collaborator);
 
@@ -116,7 +117,7 @@ final class AjaxTeamControllerAddRoutesTest extends AjaxPublicTestCase
         // Arrange - the team role allows adding, so only the routes' authorship stands in the way
         $siteAdmin = User::factory()->create();
         $siteAdmin->addRole(Role::ROLE_ADMIN);
-        $teamUser    = TeamUser::create(['team_id' => $this->team->id, 'user_id' => $siteAdmin->id, 'role' => TeamUser::ROLE_MODERATOR]);
+        $teamUser    = TeamUser::create(['team_id' => $this->team->id, 'user_id' => $siteAdmin->id, 'role' => TeamUserRole::Moderator]);
         $firstRoute  = $this->createRoute($this->member);
         $secondRoute = $this->createRoute($this->moderator);
         $this->actingAs($siteAdmin);
@@ -416,7 +417,7 @@ final class AjaxTeamControllerAddRoutesTest extends AjaxPublicTestCase
             'invite_code'  => Team::generateRandomPublicKey(12, 'invite_code'),
             'description'  => 'Created by AjaxTeamControllerAddRoutesTest',
             'icon_file_id' => -1,
-            'default_role' => TeamUser::ROLE_MEMBER,
+            'default_role' => TeamUserRole::Member,
         ]);
     }
 

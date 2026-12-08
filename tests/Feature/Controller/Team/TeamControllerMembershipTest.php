@@ -4,6 +4,7 @@ namespace Tests\Feature\Controller\Team;
 
 use App\Models\Laratrust\Role;
 use App\Models\Team;
+use App\Models\Team\TeamUserRole;
 use App\Models\TeamUser;
 use App\Models\User;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -36,14 +37,14 @@ final class TeamControllerMembershipTest extends PublicTestCase
             'invite_code'  => Team::generateRandomPublicKey(12, 'invite_code'),
             'description'  => 'Created by TeamControllerMembershipTest',
             'icon_file_id' => -1,
-            'default_role' => TeamUser::ROLE_COLLABORATOR,
+            'default_role' => TeamUserRole::Collaborator,
         ]);
 
         $this->teamAdmin = $this->createUser();
         $this->moderator = $this->createUser();
 
-        TeamUser::create(['team_id' => $this->team->id, 'user_id' => $this->teamAdmin->id, 'role' => TeamUser::ROLE_ADMIN]);
-        TeamUser::create(['team_id' => $this->team->id, 'user_id' => $this->moderator->id, 'role' => TeamUser::ROLE_MODERATOR]);
+        TeamUser::create(['team_id' => $this->team->id, 'user_id' => $this->teamAdmin->id, 'role' => TeamUserRole::Admin]);
+        TeamUser::create(['team_id' => $this->team->id, 'user_id' => $this->moderator->id, 'role' => TeamUserRole::Moderator]);
     }
 
     #[\Override]
@@ -142,7 +143,7 @@ final class TeamControllerMembershipTest extends PublicTestCase
             // Assert
             $response->assertRedirect(route('team.edit', ['team' => $this->team]));
             $response->assertSessionHas('status', sprintf(__('controller.team.flash.invite_accept_success'), $this->team->name));
-            $this->assertSame(TeamUser::ROLE_COLLABORATOR, $this->roleOf($outsider));
+            $this->assertSame(TeamUserRole::Collaborator, $this->roleOf($outsider));
         } finally {
             TeamUser::query()->where('team_id', $this->team->id)->where('user_id', $outsider->id)->delete();
             $outsider->delete();
@@ -193,7 +194,7 @@ final class TeamControllerMembershipTest extends PublicTestCase
         $response->assertOk();
         $response->assertSee(sprintf(__('view_team.invite.already_a_member'), $this->team->name));
         $this->assertSame(
-            [TeamUser::ROLE_MODERATOR],
+            [TeamUserRole::Moderator],
             TeamUser::query()->where('team_id', $this->team->id)->where('user_id', $this->moderator->id)->pluck('role')->all(),
         );
     }
@@ -234,7 +235,7 @@ final class TeamControllerMembershipTest extends PublicTestCase
             $response->assertRedirect(route('team.edit', ['team' => $team]));
             $response->assertSessionHas('status', __('controller.team.flash.team_created'));
             $this->assertSame('A brand new team', $team->description);
-            $this->assertSame(TeamUser::ROLE_ADMIN, $team->getUserRole($creator));
+            $this->assertSame(TeamUserRole::Admin, $team->getUserRole($creator));
         } finally {
             Team::query()->where('name', $name)->first()?->delete();
             $creator->delete();
@@ -354,7 +355,7 @@ final class TeamControllerMembershipTest extends PublicTestCase
                 'invite_code'  => Team::generateRandomPublicKey(12, 'invite_code'),
                 'description'  => '',
                 'icon_file_id' => -1,
-                'default_role' => TeamUser::ROLE_MEMBER,
+                'default_role' => TeamUserRole::Member,
             ]);
 
             // Act
@@ -428,7 +429,7 @@ final class TeamControllerMembershipTest extends PublicTestCase
         return $user;
     }
 
-    private function roleOf(User $user): ?string
+    private function roleOf(User $user): ?TeamUserRole
     {
         return TeamUser::query()->where('team_id', $this->team->id)->where('user_id', $user->id)->value('role');
     }

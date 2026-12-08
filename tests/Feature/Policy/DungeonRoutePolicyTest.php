@@ -8,6 +8,7 @@ use App\Models\Laratrust\Role;
 use App\Models\Mapping\MappingVersion;
 use App\Models\PublishedState;
 use App\Models\Team;
+use App\Models\Team\TeamUserRole;
 use App\Models\TeamUser;
 use App\Models\User;
 use App\Policies\DungeonRoutePolicy;
@@ -500,11 +501,11 @@ final class DungeonRoutePolicyTest extends PublicTestCase
     }
 
     #[Test]
-    #[TestWith([TeamUser::ROLE_MODERATOR, true])]
-    #[TestWith([TeamUser::ROLE_ADMIN, true])]
-    #[TestWith([TeamUser::ROLE_COLLABORATOR, false])]
-    #[TestWith([TeamUser::ROLE_MEMBER, false])]
-    public function schedulePublish_givenTeamRouteAndANonOwnerTeamMember_returnsAllowedOnlyForModerators(string $role, bool $expected): void
+    #[TestWith([TeamUserRole::Moderator, true])]
+    #[TestWith([TeamUserRole::Admin, true])]
+    #[TestWith([TeamUserRole::Collaborator, false])]
+    #[TestWith([TeamUserRole::Member, false])]
+    public function schedulePublish_givenTeamRouteAndANonOwnerTeamMember_returnsAllowedOnlyForModerators(TeamUserRole $role, bool $expected): void
     {
         // Arrange
         $owner  = User::factory()->create();
@@ -514,7 +515,7 @@ final class DungeonRoutePolicyTest extends PublicTestCase
 
         try {
             $team = $this->createTeam();
-            TeamUser::create(['team_id' => $team->id, 'user_id' => $owner->id, 'role' => TeamUser::ROLE_MEMBER]);
+            TeamUser::create(['team_id' => $team->id, 'user_id' => $owner->id, 'role' => TeamUserRole::Member]);
             TeamUser::create(['team_id' => $team->id, 'user_id' => $member->id, 'role' => $role]);
             $route = $this->createRoute($owner, ['team_id' => $team->id]);
 
@@ -532,11 +533,11 @@ final class DungeonRoutePolicyTest extends PublicTestCase
     }
 
     #[Test]
-    #[TestWith([TeamUser::ROLE_MODERATOR, true])]
-    #[TestWith([TeamUser::ROLE_ADMIN, true])]
-    #[TestWith([TeamUser::ROLE_COLLABORATOR, false])]
-    #[TestWith([TeamUser::ROLE_MEMBER, false])]
-    public function schedulePublish_givenTeamRouteAndItsAuthor_returnsAllowedOnlyForModerators(string $role, bool $expected): void
+    #[TestWith([TeamUserRole::Moderator, true])]
+    #[TestWith([TeamUserRole::Admin, true])]
+    #[TestWith([TeamUserRole::Collaborator, false])]
+    #[TestWith([TeamUserRole::Member, false])]
+    public function schedulePublish_givenTeamRouteAndItsAuthor_returnsAllowedOnlyForModerators(TeamUserRole $role, bool $expected): void
     {
         // Arrange
         $owner = User::factory()->create();
@@ -572,7 +573,7 @@ final class DungeonRoutePolicyTest extends PublicTestCase
 
         try {
             $team = $this->createTeam();
-            TeamUser::create(['team_id' => $team->id, 'user_id' => $owner->id, 'role' => TeamUser::ROLE_MEMBER]);
+            TeamUser::create(['team_id' => $team->id, 'user_id' => $owner->id, 'role' => TeamUserRole::Member]);
             $route = $this->createRoute($owner, ['team_id' => $team->id]);
 
             // Act
@@ -609,11 +610,11 @@ final class DungeonRoutePolicyTest extends PublicTestCase
     }
 
     #[Test]
-    #[TestWith([TeamUser::ROLE_MODERATOR, true])]
-    #[TestWith([TeamUser::ROLE_ADMIN, true])]
-    #[TestWith([TeamUser::ROLE_COLLABORATOR, false])]
-    #[TestWith([TeamUser::ROLE_MEMBER, false])]
-    public function cancelScheduledPublish_givenTeamRouteAndANonOwnerTeamMember_returnsAllowedOnlyForModerators(string $role, bool $expected): void
+    #[TestWith([TeamUserRole::Moderator, true])]
+    #[TestWith([TeamUserRole::Admin, true])]
+    #[TestWith([TeamUserRole::Collaborator, false])]
+    #[TestWith([TeamUserRole::Member, false])]
+    public function cancelScheduledPublish_givenTeamRouteAndANonOwnerTeamMember_returnsAllowedOnlyForModerators(TeamUserRole $role, bool $expected): void
     {
         // Arrange
         $owner  = User::factory()->create();
@@ -623,7 +624,7 @@ final class DungeonRoutePolicyTest extends PublicTestCase
 
         try {
             $team = $this->createTeam();
-            TeamUser::create(['team_id' => $team->id, 'user_id' => $owner->id, 'role' => TeamUser::ROLE_MEMBER]);
+            TeamUser::create(['team_id' => $team->id, 'user_id' => $owner->id, 'role' => TeamUserRole::Member]);
             TeamUser::create(['team_id' => $team->id, 'user_id' => $member->id, 'role' => $role]);
             $route = $this->createRoute($owner, ['team_id' => $team->id]);
 
@@ -1056,7 +1057,7 @@ final class DungeonRoutePolicyTest extends PublicTestCase
             'invite_code'  => Team::generateRandomPublicKey(12, 'invite_code'),
             'description'  => 'Created by DungeonRoutePolicyTest',
             'icon_file_id' => -1,
-            'default_role' => TeamUser::ROLE_MEMBER,
+            'default_role' => TeamUserRole::Member,
         ]);
     }
 

@@ -5,6 +5,7 @@ namespace Tests\Feature\Controller\Team;
 use App\Models\Laratrust\Role;
 use App\Models\Patreon\PatreonBenefit;
 use App\Models\Team;
+use App\Models\Team\TeamUserRole;
 use App\Models\TeamUser;
 use App\Models\User;
 use App\Rules\VanityKeyRule;
@@ -45,7 +46,7 @@ final class TeamControllerVanityKeyTest extends PublicTestCase
         $this->teamUser = TeamUser::create([
             'team_id' => $this->team->id,
             'user_id' => $this->owner->id,
-            'role'    => TeamUser::ROLE_ADMIN,
+            'role'    => TeamUserRole::Admin,
         ]);
     }
 
@@ -348,7 +349,7 @@ final class TeamControllerVanityKeyTest extends PublicTestCase
             'name'                     => sprintf('Vanity Key Test Team %s', Team::generateRandomPublicKey()),
             'description'              => '',
             'invite_code'              => Team::generateRandomPublicKey(12, 'invite_code'),
-            'default_role'             => TeamUser::ROLE_MEMBER,
+            'default_role'             => TeamUserRole::Member,
             'route_publishing_enabled' => false,
         ]);
     }

@@ -6,6 +6,7 @@ use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\Laratrust\Role;
 use App\Models\PublishedState;
 use App\Models\Team;
+use App\Models\Team\TeamUserRole;
 use App\Models\TeamUser;
 use App\Models\User;
 use PHPUnit\Framework\Attributes\Group;
@@ -43,8 +44,8 @@ final class AjaxDungeonRouteControllerListAvailableForTeamTest extends AjaxPubli
         $this->member = User::factory()->create();
         $this->member->addRole(Role::ROLE_USER);
 
-        TeamUser::create(['team_id' => $this->team->id, 'user_id' => $this->moderator->id, 'role' => TeamUser::ROLE_MODERATOR]);
-        TeamUser::create(['team_id' => $this->team->id, 'user_id' => $this->member->id, 'role' => TeamUser::ROLE_MEMBER]);
+        TeamUser::create(['team_id' => $this->team->id, 'user_id' => $this->moderator->id, 'role' => TeamUserRole::Moderator]);
+        TeamUser::create(['team_id' => $this->team->id, 'user_id' => $this->member->id, 'role' => TeamUserRole::Member]);
 
         $this->actingAs($this->moderator);
     }
@@ -186,7 +187,7 @@ final class AjaxDungeonRouteControllerListAvailableForTeamTest extends AjaxPubli
             'invite_code'  => Team::generateRandomPublicKey(12, 'invite_code'),
             'description'  => 'Created by AjaxDungeonRouteControllerListAvailableForTeamTest',
             'icon_file_id' => -1,
-            'default_role' => TeamUser::ROLE_MEMBER,
+            'default_role' => TeamUserRole::Member,
         ]);
     }
 

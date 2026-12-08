@@ -7,6 +7,7 @@ use App\Models\Laratrust\Role;
 use App\Models\Tags\Tag;
 use App\Models\Tags\TagCategory;
 use App\Models\Team;
+use App\Models\Team\TeamUserRole;
 use App\Models\TeamUser;
 use App\Models\User;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -110,7 +111,7 @@ final class AjaxTagControllerTest extends PublicTestCase
             // Arrange
             $member = User::factory()->create();
             $team   = $this->createTeam();
-            $team->addMember($member, TeamUser::ROLE_MEMBER);
+            $team->addMember($member, TeamUserRole::Member);
             $route = DungeonRoute::factory()->create(['author_id' => $member->id]);
             $tag   = $this->createTeamTag($team, $route);
 
@@ -494,7 +495,7 @@ final class AjaxTagControllerTest extends PublicTestCase
             // Arrange
             $member = $this->createUserWithUserRole();
             $team   = $this->createTeam();
-            $team->addMember($member, TeamUser::ROLE_MEMBER);
+            $team->addMember($member, TeamUserRole::Member);
             $route = DungeonRoute::factory()->create(['author_id' => $member->id]);
             $name  = sprintf('test-team-tag-%s', fake()->uuid());
 
@@ -561,7 +562,7 @@ final class AjaxTagControllerTest extends PublicTestCase
             // Arrange - a team the caller really is a member of, paired with the wrong category
             $member = $this->createUserWithUserRole();
             $team   = $this->createTeam();
-            $team->addMember($member, TeamUser::ROLE_MEMBER);
+            $team->addMember($member, TeamUserRole::Member);
             $route = DungeonRoute::factory()->create(['author_id' => $member->id]);
             $name  = sprintf('test-mismatched-tag-%s', fake()->uuid());
 
@@ -1035,7 +1036,7 @@ final class AjaxTagControllerTest extends PublicTestCase
             'name'         => sprintf('test-team-%s', fake()->uuid()),
             'description'  => 'Created by AjaxTagControllerTest',
             'invite_code'  => fake()->unique()->uuid(),
-            'default_role' => TeamUser::ROLE_MEMBER,
+            'default_role' => TeamUserRole::Member,
         ]);
     }
 

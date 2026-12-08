@@ -6,6 +6,7 @@ use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\DungeonRoute\DungeonRouteDraftSource;
 use App\Models\PublishedState;
 use App\Models\Team;
+use App\Models\Team\TeamUserRole;
 use App\Models\TeamUser;
 use App\Models\User;
 use App\Policies\DungeonRoutePolicy;
@@ -84,7 +85,7 @@ final class DungeonRoutePolicyTeamDraftTest extends PublicTestCase
             // Arrange
             [$original, $draft] = $this->createTeamRouteWithDraft();
             $collaborator       = $this->createUser();
-            $this->addMember(self::freshModel($original->team), $collaborator, TeamUser::ROLE_COLLABORATOR);
+            $this->addMember(self::freshModel($original->team), $collaborator, TeamUserRole::Collaborator);
 
             // Act
             $mayEdit = new DungeonRoutePolicy()->edit($collaborator, self::freshModel($draft));
@@ -103,7 +104,7 @@ final class DungeonRoutePolicyTeamDraftTest extends PublicTestCase
             // Arrange
             [$original, $draft] = $this->createTeamRouteWithDraft();
             $member             = $this->createUser();
-            $this->addMember(self::freshModel($original->team), $member, TeamUser::ROLE_MEMBER);
+            $this->addMember(self::freshModel($original->team), $member, TeamUserRole::Member);
 
             // Act
             $mayEdit = new DungeonRoutePolicy()->edit($member, self::freshModel($draft));
@@ -122,7 +123,7 @@ final class DungeonRoutePolicyTeamDraftTest extends PublicTestCase
             // Arrange
             [$original, $draft] = $this->createTeamRouteWithDraft(PublishedState::UNPUBLISHED);
             $collaborator       = $this->createUser();
-            $this->addMember(self::freshModel($original->team), $collaborator, TeamUser::ROLE_COLLABORATOR);
+            $this->addMember(self::freshModel($original->team), $collaborator, TeamUserRole::Collaborator);
 
             // Act
             $mayEdit = new DungeonRoutePolicy()->edit($collaborator, self::freshModel($draft));
@@ -147,7 +148,7 @@ final class DungeonRoutePolicyTeamDraftTest extends PublicTestCase
             'invite_code'  => Team::generateRandomPublicKey(12, 'invite_code'),
             'description'  => 'Created by DungeonRoutePolicyTeamDraftTest',
             'icon_file_id' => -1,
-            'default_role' => TeamUser::ROLE_MEMBER,
+            'default_role' => TeamUserRole::Member,
         ]);
         $this->cleanup[] = $team;
 
@@ -182,7 +183,7 @@ final class DungeonRoutePolicyTeamDraftTest extends PublicTestCase
         return $user;
     }
 
-    private function addMember(Team $team, User $user, string $role): void
+    private function addMember(Team $team, User $user, TeamUserRole $role): void
     {
         TeamUser::create([
             'team_id' => $team->id,

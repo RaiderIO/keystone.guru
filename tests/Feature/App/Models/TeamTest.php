@@ -9,6 +9,7 @@ use App\Models\PublishedState;
 use App\Models\Tags\Tag;
 use App\Models\Tags\TagCategory;
 use App\Models\Team;
+use App\Models\Team\TeamUserRole;
 use App\Models\TeamUser;
 use App\Models\User;
 use PHPUnit\Framework\Attributes\Group;
@@ -32,7 +33,7 @@ final class TeamTest extends PublicTestCase
             // Arrange
             $author = User::factory()->create();
             $team   = $this->createTeam();
-            $team->addMember($author, TeamUser::ROLE_MEMBER);
+            $team->addMember($author, TeamUserRole::Member);
             $route = DungeonRoute::factory()->create([
                 'author_id' => $author->id,
                 'team_id'   => $team->id,
@@ -67,7 +68,7 @@ final class TeamTest extends PublicTestCase
             $author    = User::factory()->create();
             $team      = $this->createTeam();
             $otherTeam = $this->createTeam();
-            $team->addMember($author, TeamUser::ROLE_MEMBER);
+            $team->addMember($author, TeamUserRole::Member);
             $route = DungeonRoute::factory()->create([
                 'author_id' => $author->id,
                 'team_id'   => $team->id,
@@ -154,7 +155,7 @@ final class TeamTest extends PublicTestCase
             // Arrange
             $author = User::factory()->create();
             $team   = $this->createTeam();
-            $team->addMember($author, TeamUser::ROLE_MEMBER);
+            $team->addMember($author, TeamUserRole::Member);
             $route = DungeonRoute::factory()->create([
                 'author_id' => $author->id,
                 'team_id'   => $team->id,
@@ -190,8 +191,8 @@ final class TeamTest extends PublicTestCase
             $leaver  = User::factory()->create();
             $staying = User::factory()->create();
             $team    = $this->createTeam();
-            $team->addMember($leaver, TeamUser::ROLE_MEMBER);
-            $team->addMember($staying, TeamUser::ROLE_MEMBER);
+            $team->addMember($leaver, TeamUserRole::Member);
+            $team->addMember($staying, TeamUserRole::Member);
 
             $ownRoute  = DungeonRoute::factory()->create(['author_id' => $leaver->id, 'team_id' => $team->id]);
             $themRoute = DungeonRoute::factory()->create(['author_id' => $staying->id, 'team_id' => $team->id]);
@@ -229,7 +230,7 @@ final class TeamTest extends PublicTestCase
             $author    = User::factory()->create();
             $team      = $this->createTeam();
             $otherTeam = $this->createTeam();
-            $team->addMember($author, TeamUser::ROLE_MEMBER);
+            $team->addMember($author, TeamUserRole::Member);
             $route = DungeonRoute::factory()->create([
                 'author_id' => $author->id,
                 'team_id'   => $team->id,
@@ -265,7 +266,7 @@ final class TeamTest extends PublicTestCase
             // Arrange
             $author = User::factory()->create();
             $team   = $this->createTeam();
-            $team->addMember($author, TeamUser::ROLE_MEMBER);
+            $team->addMember($author, TeamUserRole::Member);
             $route = DungeonRoute::factory()->create([
                 'author_id' => $author->id,
                 'team_id'   => $team->id,
@@ -354,7 +355,7 @@ final class TeamTest extends PublicTestCase
             // Arrange
             $author = User::factory()->create();
             $team   = $this->createTeam();
-            $team->addMember($author, TeamUser::ROLE_MEMBER);
+            $team->addMember($author, TeamUserRole::Member);
             foreach (PublishedState::ALL as $publishedStateId) {
                 $routes[] = DungeonRoute::factory()->create([
                     'author_id'          => $author->id,
@@ -388,7 +389,7 @@ final class TeamTest extends PublicTestCase
             // Arrange
             $author = User::factory()->create();
             $team   = $this->createTeam();
-            $team->addMember($author, TeamUser::ROLE_MEMBER);
+            $team->addMember($author, TeamUserRole::Member);
             $route = DungeonRoute::factory()->create([
                 'author_id'          => $author->id,
                 'team_id'            => $team->id,
@@ -421,7 +422,7 @@ final class TeamTest extends PublicTestCase
             // Arrange
             $author = User::factory()->create();
             $team   = $this->createTeam();
-            $team->addMember($author, TeamUser::ROLE_MEMBER);
+            $team->addMember($author, TeamUserRole::Member);
             $route = DungeonRoute::factory()->create([
                 'author_id'          => $author->id,
                 'team_id'            => $team->id,
@@ -452,7 +453,7 @@ final class TeamTest extends PublicTestCase
             // Arrange
             $author = User::factory()->create();
             $team   = $this->createTeam();
-            $team->addMember($author, TeamUser::ROLE_MEMBER);
+            $team->addMember($author, TeamUserRole::Member);
             $route = DungeonRoute::factory()->create([
                 'author_id'          => $author->id,
                 'team_id'            => $team->id,
@@ -487,8 +488,8 @@ final class TeamTest extends PublicTestCase
             $leaver  = User::factory()->create();
             $staying = User::factory()->create();
             $team    = $this->createTeam();
-            $team->addMember($leaver, TeamUser::ROLE_MEMBER);
-            $team->addMember($staying, TeamUser::ROLE_MEMBER);
+            $team->addMember($leaver, TeamUserRole::Member);
+            $team->addMember($staying, TeamUserRole::Member);
 
             $ownRoute = DungeonRoute::factory()->create([
                 'author_id'          => $leaver->id,
@@ -524,7 +525,7 @@ final class TeamTest extends PublicTestCase
             // Arrange
             $author = User::factory()->create();
             $team   = $this->createTeam();
-            $team->addMember($author, TeamUser::ROLE_MEMBER);
+            $team->addMember($author, TeamUserRole::Member);
             $route = DungeonRoute::factory()->create([
                 'author_id'          => $author->id,
                 'team_id'            => $team->id,
@@ -612,7 +613,7 @@ final class TeamTest extends PublicTestCase
             // Arrange
             $author = User::factory()->create();
             $team   = $this->createTeam();
-            $team->addMember($author, TeamUser::ROLE_MEMBER);
+            $team->addMember($author, TeamUserRole::Member);
             $worldRoute = DungeonRoute::factory()->create([
                 'author_id'          => $author->id,
                 'team_id'            => $team->id,
@@ -654,7 +655,7 @@ final class TeamTest extends PublicTestCase
             // Arrange
             $author = User::factory()->create();
             $team   = $this->createTeam();
-            $team->addMember($author, TeamUser::ROLE_MEMBER);
+            $team->addMember($author, TeamUserRole::Member);
             $worldRoute = DungeonRoute::factory()->create([
                 'author_id'          => $author->id,
                 'team_id'            => $team->id,
@@ -698,8 +699,8 @@ final class TeamTest extends PublicTestCase
             $giver    = User::factory()->create();
             $receiver = User::factory()->create();
             $team     = $this->createTeam();
-            $team->addMember($giver, TeamUser::ROLE_ADMIN);
-            $team->addMember($receiver, TeamUser::ROLE_MEMBER);
+            $team->addMember($giver, TeamUserRole::Admin);
+            $team->addMember($receiver, TeamUserRole::Member);
             $giveaway = $this->createAdFreeGiveaway($giver, $receiver);
 
             $this->assertSame($giver->id, $team->members->firstOrFail()->id, 'Arrange failed: the giver must be listed first');
@@ -729,8 +730,8 @@ final class TeamTest extends PublicTestCase
             $giver    = User::factory()->create();
             $receiver = User::factory()->create();
             $team     = $this->createTeam();
-            $team->addMember($giver, TeamUser::ROLE_ADMIN);
-            $team->addMember($receiver, TeamUser::ROLE_MEMBER);
+            $team->addMember($giver, TeamUserRole::Admin);
+            $team->addMember($receiver, TeamUserRole::Member);
             $giveaway = $this->createAdFreeGiveaway($giver, $receiver);
 
             $this->assertSame($giver->id, $team->members->firstOrFail()->id, 'Arrange failed: the giver must be listed first');
@@ -763,8 +764,8 @@ final class TeamTest extends PublicTestCase
             $member   = User::factory()->create();
             $receiver = User::factory()->create();
             $team     = $this->createTeam();
-            $team->addMember($member, TeamUser::ROLE_ADMIN);
-            $team->addMember($receiver, TeamUser::ROLE_MEMBER);
+            $team->addMember($member, TeamUserRole::Admin);
+            $team->addMember($receiver, TeamUserRole::Member);
             $giveaway = $this->createAdFreeGiveaway($giver, $receiver);
 
             // Act
@@ -796,18 +797,18 @@ final class TeamTest extends PublicTestCase
             $teamAdmin = User::factory()->create();
             $moderator = User::factory()->create();
             $team      = $this->createTeam();
-            $team->addMember($teamAdmin, TeamUser::ROLE_ADMIN);
-            $team->addMember($moderator, TeamUser::ROLE_MODERATOR);
+            $team->addMember($teamAdmin, TeamUserRole::Admin);
+            $team->addMember($moderator, TeamUserRole::Moderator);
 
             // Act
             $assignableRoles = $team->getAssignableRoles($siteAdmin, $moderator);
 
             // Assert
             $this->assertSame([
-                TeamUser::ROLE_ADMIN,
-                TeamUser::ROLE_MODERATOR,
-                TeamUser::ROLE_COLLABORATOR,
-                TeamUser::ROLE_MEMBER,
+                TeamUserRole::Admin,
+                TeamUserRole::Moderator,
+                TeamUserRole::Collaborator,
+                TeamUserRole::Member,
             ], $assignableRoles);
         } finally {
             $team?->delete();
@@ -830,13 +831,13 @@ final class TeamTest extends PublicTestCase
             $siteAdmin->addRole(Role::ROLE_ADMIN);
             $teamAdmin = User::factory()->create();
             $team      = $this->createTeam();
-            $team->addMember($teamAdmin, TeamUser::ROLE_ADMIN);
+            $team->addMember($teamAdmin, TeamUserRole::Admin);
 
             // Act
             $assignableRoles = $team->getAssignableRoles($siteAdmin, $teamAdmin);
 
             // Assert
-            $this->assertSame([TeamUser::ROLE_ADMIN], $assignableRoles);
+            $this->assertSame([TeamUserRole::Admin], $assignableRoles);
         } finally {
             $team?->delete();
             $teamAdmin?->delete();
@@ -856,7 +857,7 @@ final class TeamTest extends PublicTestCase
             $outsider  = User::factory()->create();
             $moderator = User::factory()->create();
             $team      = $this->createTeam();
-            $team->addMember($moderator, TeamUser::ROLE_MODERATOR);
+            $team->addMember($moderator, TeamUserRole::Moderator);
 
             // Act
             $assignableRoles = $team->getAssignableRoles($outsider, $moderator);
@@ -921,7 +922,7 @@ final class TeamTest extends PublicTestCase
             'name'         => sprintf('test-team-%s', fake()->uuid()),
             'description'  => 'Created by TeamTest',
             'invite_code'  => fake()->unique()->uuid(),
-            'default_role' => TeamUser::ROLE_MEMBER,
+            'default_role' => TeamUserRole::Member,
         ]);
     }
 

@@ -7,6 +7,7 @@ use App\Models\DungeonRoute\DungeonRouteScheduledPublish;
 use App\Models\Laratrust\Role;
 use App\Models\PublishedState;
 use App\Models\Team;
+use App\Models\Team\TeamUserRole;
 use App\Models\TeamUser;
 use App\Models\User;
 use Illuminate\Support\Carbon;
@@ -30,7 +31,7 @@ final class AjaxDungeonRouteScheduledPublishControllerTest extends DungeonRouteT
             'name'         => 'Test Team',
             'description'  => '',
             'invite_code'  => Team::generateRandomPublicKey(12, 'invite_code'),
-            'default_role' => TeamUser::ROLE_MEMBER,
+            'default_role' => TeamUserRole::Member,
         ]);
 
         $this->dungeonRoute->team_id            = $this->team->id;
@@ -41,7 +42,7 @@ final class AjaxDungeonRouteScheduledPublishControllerTest extends DungeonRouteT
         TeamUser::create([
             'team_id' => $this->team->id,
             'user_id' => 1,
-            'role'    => TeamUser::ROLE_MODERATOR,
+            'role'    => TeamUserRole::Moderator,
         ]);
     }
 
@@ -168,7 +169,7 @@ final class AjaxDungeonRouteScheduledPublishControllerTest extends DungeonRouteT
     public function storeScheduledPublish_givenTeamModeratorWhoIsNotTheAuthor_storesTheScheduleWithTheModeratorAsScheduler(): void
     {
         // Arrange
-        $moderator = $this->createTeamMember(TeamUser::ROLE_MODERATOR);
+        $moderator = $this->createTeamMember(TeamUserRole::Moderator);
 
         try {
             $this->actingAs($moderator);
@@ -195,7 +196,7 @@ final class AjaxDungeonRouteScheduledPublishControllerTest extends DungeonRouteT
     public function storeScheduledPublish_givenTeamMemberWhoIsNotModerator_returnsForbidden(): void
     {
         // Arrange
-        $member = $this->createTeamMember(TeamUser::ROLE_MEMBER);
+        $member = $this->createTeamMember(TeamUserRole::Member);
 
         try {
             $this->actingAs($member);
@@ -218,7 +219,7 @@ final class AjaxDungeonRouteScheduledPublishControllerTest extends DungeonRouteT
     public function storeScheduledPublish_givenWorldWithLinkWithoutPatreonBenefit_returnsUnprocessableEntity(): void
     {
         // Arrange
-        $moderator = $this->createTeamMember(TeamUser::ROLE_MODERATOR);
+        $moderator = $this->createTeamMember(TeamUserRole::Moderator);
 
         try {
             $this->actingAs($moderator);
@@ -332,7 +333,7 @@ final class AjaxDungeonRouteScheduledPublishControllerTest extends DungeonRouteT
     public function destroyScheduledPublish_givenTeamMemberWhoIsNotModerator_returnsForbidden(): void
     {
         // Arrange
-        $member = $this->createTeamMember(TeamUser::ROLE_MEMBER);
+        $member = $this->createTeamMember(TeamUserRole::Member);
         DungeonRouteScheduledPublish::create([
             'dungeon_route_id' => $this->dungeonRoute->id,
             'published_state'  => PublishedState::WORLD,
@@ -359,7 +360,7 @@ final class AjaxDungeonRouteScheduledPublishControllerTest extends DungeonRouteT
     public function destroyScheduledPublish_givenTeamModeratorWhoIsNotTheAuthor_deletesTheSchedule(): void
     {
         // Arrange
-        $moderator = $this->createTeamMember(TeamUser::ROLE_MODERATOR);
+        $moderator = $this->createTeamMember(TeamUserRole::Moderator);
         DungeonRouteScheduledPublish::create([
             'dungeon_route_id' => $this->dungeonRoute->id,
             'user_id'          => $this->dungeonRoute->author_id,
@@ -448,7 +449,7 @@ final class AjaxDungeonRouteScheduledPublishControllerTest extends DungeonRouteT
      */
     private function makeRouteAuthoredByTeamMember(): User
     {
-        $author = $this->createTeamMember(TeamUser::ROLE_MEMBER);
+        $author = $this->createTeamMember(TeamUserRole::Member);
 
         $this->dungeonRoute->author_id = $author->id;
         $this->dungeonRoute->save();
@@ -460,7 +461,7 @@ final class AjaxDungeonRouteScheduledPublishControllerTest extends DungeonRouteT
      * A non-admin user with the user role, so neither the role middleware nor the policy's admin
      * branch decides the outcome - only the team role does.
      */
-    private function createTeamMember(string $teamRole): User
+    private function createTeamMember(TeamUserRole $teamRole): User
     {
         $user = User::factory()->create();
         $user->addRole(Role::ROLE_USER);

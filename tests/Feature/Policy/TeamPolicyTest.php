@@ -5,6 +5,7 @@ namespace Tests\Feature\Policy;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\Laratrust\Role;
 use App\Models\Team;
+use App\Models\Team\TeamUserRole;
 use App\Models\TeamUser;
 use App\Models\User;
 use App\Policies\TeamPolicy;
@@ -35,10 +36,10 @@ final class TeamPolicyTest extends PublicTestCase
     #[Test]
     #[DataProvider('changeRoleProvider')]
     public function changeRole_givenRanks_returnsExpected(
-        string $actorRole,
-        string $targetRole,
-        string $newRole,
-        bool   $expected,
+        TeamUserRole $actorRole,
+        TeamUserRole $targetRole,
+        TeamUserRole $newRole,
+        bool         $expected,
     ): void {
         // Arrange
         $actor  = User::factory()->create();
@@ -58,17 +59,17 @@ final class TeamPolicyTest extends PublicTestCase
     }
 
     /**
-     * @return array<string, array{0: string, 1: string, 2: string, 3: bool}>
+     * @return array<string, array{0: TeamUserRole, 1: TeamUserRole, 2: TeamUserRole, 3: bool}>
      */
     public static function changeRoleProvider(): array
     {
         return [
-            'admin promotes a member to moderator'          => [TeamUser::ROLE_ADMIN, TeamUser::ROLE_MEMBER, TeamUser::ROLE_MODERATOR, true],
-            'moderator promotes a member to collaborator'   => [TeamUser::ROLE_MODERATOR, TeamUser::ROLE_MEMBER, TeamUser::ROLE_COLLABORATOR, true],
-            'moderator may not promote past their own rank' => [TeamUser::ROLE_MODERATOR, TeamUser::ROLE_MEMBER, TeamUser::ROLE_ADMIN, false],
-            'moderator may not change an admin'             => [TeamUser::ROLE_MODERATOR, TeamUser::ROLE_ADMIN, TeamUser::ROLE_MEMBER, false],
-            'a plain member may not change anyone'          => [TeamUser::ROLE_MEMBER, TeamUser::ROLE_MEMBER, TeamUser::ROLE_MODERATOR, false],
-            'a collaborator may not change anyone'          => [TeamUser::ROLE_COLLABORATOR, TeamUser::ROLE_MEMBER, TeamUser::ROLE_MODERATOR, false],
+            'admin promotes a member to moderator'          => [TeamUserRole::Admin, TeamUserRole::Member, TeamUserRole::Moderator, true],
+            'moderator promotes a member to collaborator'   => [TeamUserRole::Moderator, TeamUserRole::Member, TeamUserRole::Collaborator, true],
+            'moderator may not promote past their own rank' => [TeamUserRole::Moderator, TeamUserRole::Member, TeamUserRole::Admin, false],
+            'moderator may not change an admin'             => [TeamUserRole::Moderator, TeamUserRole::Admin, TeamUserRole::Member, false],
+            'a plain member may not change anyone'          => [TeamUserRole::Member, TeamUserRole::Member, TeamUserRole::Moderator, false],
+            'a collaborator may not change anyone'          => [TeamUserRole::Collaborator, TeamUserRole::Member, TeamUserRole::Moderator, false],
         ];
     }
 
@@ -79,12 +80,12 @@ final class TeamPolicyTest extends PublicTestCase
         $outsider = User::factory()->create();
         $target   = User::factory()->create();
         $team     = $this->createTeam();
-        $this->addMember($team, $target, TeamUser::ROLE_MEMBER);
+        $this->addMember($team, $target, TeamUserRole::Member);
 
         try {
             // Act & Assert
             $this->assertFalse(
-                $this->policy->changeRole($outsider, self::freshModel($team), $target, TeamUser::ROLE_MODERATOR),
+                $this->policy->changeRole($outsider, self::freshModel($team), $target, TeamUserRole::Moderator),
             );
         } finally {
             $team->delete();
@@ -96,10 +97,10 @@ final class TeamPolicyTest extends PublicTestCase
     #[Test]
     #[DataProvider('changeRoleSiteAdminProvider')]
     public function changeRole_givenASiteAdminOutsideTheTeam_returnsExpected(
-        string $targetRole,
-        string $newRole,
-        bool   $withSecondAdmin,
-        bool   $expected,
+        TeamUserRole $targetRole,
+        TeamUserRole $newRole,
+        bool         $withSecondAdmin,
+        bool         $expected,
     ): void {
         // Arrange
         $siteAdmin   = $this->createSiteAdmin();
@@ -108,7 +109,7 @@ final class TeamPolicyTest extends PublicTestCase
         $team        = $this->createTeam();
         $this->addMember($team, $target, $targetRole);
         if ($withSecondAdmin) {
-            $this->addMember($team, $secondAdmin, TeamUser::ROLE_ADMIN);
+            $this->addMember($team, $secondAdmin, TeamUserRole::Admin);
         }
 
         try {
@@ -126,16 +127,15 @@ final class TeamPolicyTest extends PublicTestCase
     }
 
     /**
-     * @return array<string, array{0: string, 1: string, 2: bool, 3: bool}>
+     * @return array<string, array{0: TeamUserRole, 1: TeamUserRole, 2: bool, 3: bool}>
      */
     public static function changeRoleSiteAdminProvider(): array
     {
         return [
-            'promotes a member to admin'                   => [TeamUser::ROLE_MEMBER, TeamUser::ROLE_ADMIN, false, true],
-            'demotes a moderator to member'                => [TeamUser::ROLE_MODERATOR, TeamUser::ROLE_MEMBER, false, true],
-            'demotes an admin while another admin remains' => [TeamUser::ROLE_ADMIN, TeamUser::ROLE_MODERATOR, true, true],
-            'may not demote the team\'s only admin'        => [TeamUser::ROLE_ADMIN, TeamUser::ROLE_MODERATOR, false, false],
-            'may not assign a role that does not exist'    => [TeamUser::ROLE_MEMBER, 'owner', false, false],
+            'promotes a member to admin'                   => [TeamUserRole::Member, TeamUserRole::Admin, false, true],
+            'demotes a moderator to member'                => [TeamUserRole::Moderator, TeamUserRole::Member, false, true],
+            'demotes an admin while another admin remains' => [TeamUserRole::Admin, TeamUserRole::Moderator, true, true],
+            'may not demote the team\'s only admin'        => [TeamUserRole::Admin, TeamUserRole::Moderator, false, false],
         ];
     }
 
@@ -146,7 +146,7 @@ final class TeamPolicyTest extends PublicTestCase
         $siteAdmin = $this->createSiteAdmin();
         $target    = User::factory()->create();
         $team      = $this->createTeam();
-        $this->addMember($team, $target, TeamUser::ROLE_ADMIN);
+        $this->addMember($team, $target, TeamUserRole::Admin);
 
         try {
             // Act
@@ -189,8 +189,8 @@ final class TeamPolicyTest extends PublicTestCase
         $user   = User::factory()->create();
         $author = User::factory()->create();
         $team   = $this->createTeam();
-        $this->addMember($team, $user, TeamUser::ROLE_MODERATOR);
-        $this->addMember($team, $author, TeamUser::ROLE_COLLABORATOR);
+        $this->addMember($team, $user, TeamUserRole::Moderator);
+        $this->addMember($team, $author, TeamUserRole::Collaborator);
         $dungeonRoute = DungeonRoute::factory()->create(['author_id' => $author->id, 'team_id' => $team->id]);
 
         try {
@@ -213,7 +213,7 @@ final class TeamPolicyTest extends PublicTestCase
         // Arrange - a member demoted from collaborator still holds the routes they added before
         $user = User::factory()->create();
         $team = $this->createTeam();
-        $this->addMember($team, $user, TeamUser::ROLE_MEMBER);
+        $this->addMember($team, $user, TeamUserRole::Member);
         $dungeonRoute = DungeonRoute::factory()->create(['author_id' => $user->id, 'team_id' => $team->id]);
 
         try {
@@ -236,8 +236,8 @@ final class TeamPolicyTest extends PublicTestCase
         $user   = User::factory()->create();
         $author = User::factory()->create();
         $team   = $this->createTeam();
-        $this->addMember($team, $user, TeamUser::ROLE_MEMBER);
-        $this->addMember($team, $author, TeamUser::ROLE_COLLABORATOR);
+        $this->addMember($team, $user, TeamUserRole::Member);
+        $this->addMember($team, $author, TeamUserRole::Collaborator);
         $dungeonRoute = DungeonRoute::factory()->create(['author_id' => $author->id, 'team_id' => $team->id]);
 
         try {
@@ -281,7 +281,7 @@ final class TeamPolicyTest extends PublicTestCase
         // Arrange
         $user = User::factory()->create();
         $team = $this->createTeam();
-        $this->addMember($team, $user, TeamUser::ROLE_COLLABORATOR);
+        $this->addMember($team, $user, TeamUserRole::Collaborator);
         $dungeonRoute = DungeonRoute::factory()->create(['author_id' => $user->id, 'team_id' => $team->id]);
 
         try {
@@ -304,8 +304,8 @@ final class TeamPolicyTest extends PublicTestCase
         $user   = User::factory()->create();
         $author = User::factory()->create();
         $team   = $this->createTeam();
-        $this->addMember($team, $user, TeamUser::ROLE_COLLABORATOR);
-        $this->addMember($team, $author, TeamUser::ROLE_COLLABORATOR);
+        $this->addMember($team, $user, TeamUserRole::Collaborator);
+        $this->addMember($team, $author, TeamUserRole::Collaborator);
         $dungeonRoute = DungeonRoute::factory()->create(['author_id' => $author->id, 'team_id' => $team->id]);
 
         try {
@@ -330,7 +330,7 @@ final class TeamPolicyTest extends PublicTestCase
         $user->addRole(Role::ROLE_ADMIN);
         $author = User::factory()->create();
         $team   = $this->createTeam();
-        $this->addMember($team, $author, TeamUser::ROLE_COLLABORATOR);
+        $this->addMember($team, $author, TeamUserRole::Collaborator);
         $dungeonRoute = DungeonRoute::factory()->create(['author_id' => $author->id, 'team_id' => $team->id]);
 
         try {
@@ -348,11 +348,11 @@ final class TeamPolicyTest extends PublicTestCase
     }
 
     #[Test]
-    #[TestWith([TeamUser::ROLE_ADMIN, true])]
-    #[TestWith([TeamUser::ROLE_MODERATOR, true])]
-    #[TestWith([TeamUser::ROLE_COLLABORATOR, true])]
-    #[TestWith([TeamUser::ROLE_MEMBER, false])]
-    public function addRoute_givenTeamRole_returnsAllowedForCollaboratorsAndUp(string $role, bool $expected): void
+    #[TestWith([TeamUserRole::Admin, true])]
+    #[TestWith([TeamUserRole::Moderator, true])]
+    #[TestWith([TeamUserRole::Collaborator, true])]
+    #[TestWith([TeamUserRole::Member, false])]
+    public function addRoute_givenTeamRole_returnsAllowedForCollaboratorsAndUp(TeamUserRole $role, bool $expected): void
     {
         // Arrange
         $user = User::factory()->create();
@@ -415,7 +415,7 @@ final class TeamPolicyTest extends PublicTestCase
         // Arrange - positive control: the site admin role neither grants nor blocks the team role's right
         $user = $this->createSiteAdmin();
         $team = $this->createTeam();
-        $this->addMember($team, $user, TeamUser::ROLE_COLLABORATOR);
+        $this->addMember($team, $user, TeamUserRole::Collaborator);
 
         try {
             // Act
@@ -493,10 +493,10 @@ final class TeamPolicyTest extends PublicTestCase
     }
 
     #[Test]
-    #[TestWith([TeamUser::ROLE_ADMIN, true])]
-    #[TestWith([TeamUser::ROLE_MODERATOR, false])]
-    #[TestWith([TeamUser::ROLE_MEMBER, false])]
-    public function delete_givenTeamRole_returnsAllowedOnlyForTeamAdmins(string $role, bool $expected): void
+    #[TestWith([TeamUserRole::Admin, true])]
+    #[TestWith([TeamUserRole::Moderator, false])]
+    #[TestWith([TeamUserRole::Member, false])]
+    public function delete_givenTeamRole_returnsAllowedOnlyForTeamAdmins(TeamUserRole $role, bool $expected): void
     {
         // Arrange
         $user = User::factory()->create();
@@ -516,9 +516,9 @@ final class TeamPolicyTest extends PublicTestCase
     }
 
     #[Test]
-    #[TestWith([TeamUser::ROLE_ADMIN, true])]
-    #[TestWith([TeamUser::ROLE_MODERATOR, false])]
-    public function changeDefaultRole_givenTeamRole_returnsAllowedOnlyForTeamAdmins(string $role, bool $expected): void
+    #[TestWith([TeamUserRole::Admin, true])]
+    #[TestWith([TeamUserRole::Moderator, false])]
+    public function changeDefaultRole_givenTeamRole_returnsAllowedOnlyForTeamAdmins(TeamUserRole $role, bool $expected): void
     {
         // Arrange
         $user = User::factory()->create();
@@ -538,10 +538,10 @@ final class TeamPolicyTest extends PublicTestCase
     }
 
     #[Test]
-    #[TestWith([TeamUser::ROLE_MODERATOR, true])]
-    #[TestWith([TeamUser::ROLE_COLLABORATOR, false])]
-    #[TestWith([TeamUser::ROLE_MEMBER, false])]
-    public function refreshInviteLink_givenTeamRole_returnsAllowedOnlyForModerators(string $role, bool $expected): void
+    #[TestWith([TeamUserRole::Moderator, true])]
+    #[TestWith([TeamUserRole::Collaborator, false])]
+    #[TestWith([TeamUserRole::Member, false])]
+    public function refreshInviteLink_givenTeamRole_returnsAllowedOnlyForModerators(TeamUserRole $role, bool $expected): void
     {
         // Arrange
         $user = User::factory()->create();
@@ -561,11 +561,11 @@ final class TeamPolicyTest extends PublicTestCase
     }
 
     #[Test]
-    #[TestWith([TeamUser::ROLE_ADMIN, true])]
-    #[TestWith([TeamUser::ROLE_MODERATOR, true])]
-    #[TestWith([TeamUser::ROLE_COLLABORATOR, false])]
-    #[TestWith([TeamUser::ROLE_MEMBER, false])]
-    public function update_givenTeamRole_returnsAllowedOnlyForModerators(string $role, bool $expected): void
+    #[TestWith([TeamUserRole::Admin, true])]
+    #[TestWith([TeamUserRole::Moderator, true])]
+    #[TestWith([TeamUserRole::Collaborator, false])]
+    #[TestWith([TeamUserRole::Member, false])]
+    public function update_givenTeamRole_returnsAllowedOnlyForModerators(TeamUserRole $role, bool $expected): void
     {
         // Arrange
         $user = User::factory()->create();
@@ -591,7 +591,7 @@ final class TeamPolicyTest extends PublicTestCase
         $user = User::factory()->create();
         $user->addRole(Role::ROLE_ADMIN);
         $team = $this->createTeam();
-        $this->addMember($team, $user, TeamUser::ROLE_MEMBER);
+        $this->addMember($team, $user, TeamUserRole::Member);
 
         try {
             // Act
@@ -612,7 +612,7 @@ final class TeamPolicyTest extends PublicTestCase
         $member   = User::factory()->create();
         $outsider = User::factory()->create();
         $team     = $this->createTeam();
-        $this->addMember($team, $member, TeamUser::ROLE_MEMBER);
+        $this->addMember($team, $member, TeamUserRole::Member);
 
         try {
             // Act
@@ -631,7 +631,7 @@ final class TeamPolicyTest extends PublicTestCase
 
     #[Test]
     #[DataProvider('removeMemberProvider')]
-    public function removeMember_givenRanks_returnsExpected(string $actorRole, string $targetRole, bool $expected): void
+    public function removeMember_givenRanks_returnsExpected(TeamUserRole $actorRole, TeamUserRole $targetRole, bool $expected): void
     {
         // Arrange
         $actor  = User::factory()->create();
@@ -654,16 +654,16 @@ final class TeamPolicyTest extends PublicTestCase
     }
 
     /**
-     * @return array<string, array{0: string, 1: string, 2: bool}>
+     * @return array<string, array{0: TeamUserRole, 1: TeamUserRole, 2: bool}>
      */
     public static function removeMemberProvider(): array
     {
         return [
-            'admin removes a moderator'            => [TeamUser::ROLE_ADMIN, TeamUser::ROLE_MODERATOR, true],
-            'moderator removes a collaborator'     => [TeamUser::ROLE_MODERATOR, TeamUser::ROLE_COLLABORATOR, true],
-            'moderator may not remove an admin'    => [TeamUser::ROLE_MODERATOR, TeamUser::ROLE_ADMIN, false],
-            'moderator may not remove a moderator' => [TeamUser::ROLE_MODERATOR, TeamUser::ROLE_MODERATOR, false],
-            'collaborator may not remove a member' => [TeamUser::ROLE_COLLABORATOR, TeamUser::ROLE_MEMBER, false],
+            'admin removes a moderator'            => [TeamUserRole::Admin, TeamUserRole::Moderator, true],
+            'moderator removes a collaborator'     => [TeamUserRole::Moderator, TeamUserRole::Collaborator, true],
+            'moderator may not remove an admin'    => [TeamUserRole::Moderator, TeamUserRole::Admin, false],
+            'moderator may not remove a moderator' => [TeamUserRole::Moderator, TeamUserRole::Moderator, false],
+            'collaborator may not remove a member' => [TeamUserRole::Collaborator, TeamUserRole::Member, false],
         ];
     }
 
@@ -673,7 +673,7 @@ final class TeamPolicyTest extends PublicTestCase
         // Arrange
         $user = User::factory()->create();
         $team = $this->createTeam();
-        $this->addMember($team, $user, TeamUser::ROLE_MEMBER);
+        $this->addMember($team, $user, TeamUserRole::Member);
 
         try {
             // Act
@@ -694,7 +694,7 @@ final class TeamPolicyTest extends PublicTestCase
         $outsider = User::factory()->create();
         $target   = User::factory()->create();
         $team     = $this->createTeam();
-        $this->addMember($team, $target, TeamUser::ROLE_MEMBER);
+        $this->addMember($team, $target, TeamUserRole::Member);
 
         try {
             // Act
@@ -725,11 +725,11 @@ final class TeamPolicyTest extends PublicTestCase
             'invite_code'  => Team::generateRandomPublicKey(12, 'invite_code'),
             'description'  => 'Created by TeamPolicyTest',
             'icon_file_id' => -1,
-            'default_role' => TeamUser::ROLE_MEMBER,
+            'default_role' => TeamUserRole::Member,
         ]);
     }
 
-    private function addMember(Team $team, User $user, string $role): void
+    private function addMember(Team $team, User $user, TeamUserRole $role): void
     {
         TeamUser::create([
             'team_id' => $team->id,

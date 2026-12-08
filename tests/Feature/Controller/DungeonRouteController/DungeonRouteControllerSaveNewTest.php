@@ -6,6 +6,7 @@ use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\Faction;
 use App\Models\Laratrust\Role;
 use App\Models\Team;
+use App\Models\Team\TeamUserRole;
 use App\Models\TeamUser;
 use App\Models\User;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -242,7 +243,7 @@ final class DungeonRouteControllerSaveNewTest extends DungeonRouteControllerCrea
         // Arrange
         $user = User::factory()->create();
         $team = $this->createTeam();
-        $this->addTeamMember($team, $user, TeamUser::ROLE_COLLABORATOR);
+        $this->addTeamMember($team, $user, TeamUserRole::Collaborator);
         $dungeon = $this->getActiveDungeon();
         $sinceId = (int)DungeonRoute::query()->max('id');
 
@@ -299,7 +300,7 @@ final class DungeonRouteControllerSaveNewTest extends DungeonRouteControllerCrea
         // Arrange - a plain member may not add routes to the team
         $user = User::factory()->create();
         $team = $this->createTeam();
-        $this->addTeamMember($team, $user, TeamUser::ROLE_MEMBER);
+        $this->addTeamMember($team, $user, TeamUserRole::Member);
         $dungeon = $this->getActiveDungeon();
         $sinceId = (int)DungeonRoute::query()->max('id');
 
@@ -523,11 +524,11 @@ final class DungeonRouteControllerSaveNewTest extends DungeonRouteControllerCrea
             'name'         => 'Test Team',
             'description'  => '',
             'invite_code'  => Team::generateRandomPublicKey(12, 'invite_code'),
-            'default_role' => TeamUser::ROLE_MEMBER,
+            'default_role' => TeamUserRole::Member,
         ]);
     }
 
-    private function addTeamMember(Team $team, User $user, string $role): void
+    private function addTeamMember(Team $team, User $user, TeamUserRole $role): void
     {
         TeamUser::create([
             'team_id' => $team->id,

@@ -10,6 +10,7 @@ use App\Models\Laratrust\Role;
 use App\Models\Mapping\MappingVersion;
 use App\Models\PublishedState;
 use App\Models\Team;
+use App\Models\Team\TeamUserRole;
 use App\Models\TeamUser;
 use App\Models\User;
 use Illuminate\Support\Carbon;
@@ -295,9 +296,9 @@ final class PublishScheduledTest extends PublicTestCase
         $moderator       = User::factory()->create();
         $formerModerator = User::factory()->create();
         $team            = $this->createTeam();
-        TeamUser::create(['team_id' => $team->id, 'user_id' => $author->id, 'role' => TeamUser::ROLE_MEMBER]);
-        TeamUser::create(['team_id' => $team->id, 'user_id' => $moderator->id, 'role' => TeamUser::ROLE_MODERATOR]);
-        TeamUser::create(['team_id' => $team->id, 'user_id' => $formerModerator->id, 'role' => TeamUser::ROLE_MEMBER]);
+        TeamUser::create(['team_id' => $team->id, 'user_id' => $author->id, 'role' => TeamUserRole::Member]);
+        TeamUser::create(['team_id' => $team->id, 'user_id' => $moderator->id, 'role' => TeamUserRole::Moderator]);
+        TeamUser::create(['team_id' => $team->id, 'user_id' => $formerModerator->id, 'role' => TeamUserRole::Member]);
         $moderatorRoute       = $this->createUnpublishedWorldPublishableRoute($author, $team);
         $formerModeratorRoute = $this->createUnpublishedWorldPublishableRoute($author, $team);
         $this->scheduleWorldPublish($moderatorRoute, $moderator);
@@ -329,7 +330,7 @@ final class PublishScheduledTest extends PublicTestCase
         // Arrange
         $author = User::factory()->create();
         $team   = $this->createTeam();
-        TeamUser::create(['team_id' => $team->id, 'user_id' => $author->id, 'role' => TeamUser::ROLE_MEMBER]);
+        TeamUser::create(['team_id' => $team->id, 'user_id' => $author->id, 'role' => TeamUserRole::Member]);
         $route = $this->createUnpublishedWorldPublishableRoute($author, $team);
         $this->scheduleWorldPublish($route, $author);
 
@@ -419,7 +420,7 @@ final class PublishScheduledTest extends PublicTestCase
             'invite_code'  => Team::generateRandomPublicKey(12, 'invite_code'),
             'description'  => 'Created by PublishScheduledTest',
             'icon_file_id' => -1,
-            'default_role' => TeamUser::ROLE_MEMBER,
+            'default_role' => TeamUserRole::Member,
         ]);
     }
 

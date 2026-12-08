@@ -6,6 +6,7 @@ use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\PublishedState;
 use App\Models\Tags\TagCategory;
 use App\Models\Team;
+use App\Models\Team\TeamUserRole;
 use App\Models\TeamUser;
 use App\Models\User;
 use PHPUnit\Framework\Attributes\Group;
@@ -114,7 +115,7 @@ final class TagCategoryPolicyTest extends PublicTestCase
         // Arrange
         $member = User::factory()->create();
         $team   = $this->createTeam();
-        $team->addMember($member, TeamUser::ROLE_MEMBER);
+        $team->addMember($member, TeamUserRole::Member);
         $route = $this->createRoute($member);
 
         try {
@@ -181,7 +182,7 @@ final class TagCategoryPolicyTest extends PublicTestCase
         // Arrange - a team the caller really is a member of, paired with the wrong category
         $member = User::factory()->create();
         $team   = $this->createTeam();
-        $team->addMember($member, TeamUser::ROLE_MEMBER);
+        $team->addMember($member, TeamUserRole::Member);
         $route = $this->createRoute($member);
 
         try {
@@ -216,7 +217,7 @@ final class TagCategoryPolicyTest extends PublicTestCase
             'name'         => sprintf('test-team-%s', fake()->uuid()),
             'description'  => 'Created by TagCategoryPolicyTest',
             'invite_code'  => fake()->unique()->uuid(),
-            'default_role' => TeamUser::ROLE_MEMBER,
+            'default_role' => TeamUserRole::Member,
         ]);
     }
 

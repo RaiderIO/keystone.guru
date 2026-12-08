@@ -14,6 +14,7 @@ use App\Models\GameVersion\GameVersion;
 use App\Models\RouteAttribute;
 use App\Models\Season;
 use App\Models\Team;
+use App\Models\Team\TeamUserRole;
 use App\Models\TeamUser;
 use App\Models\User;
 use App\Service\Season\SeasonServiceInterface;
@@ -888,13 +889,13 @@ final class DungeonRouteCreateContractTest extends PublicTestCase
             'name'         => 'Contract Test Team',
             'description'  => '',
             'invite_code'  => Team::generateRandomPublicKey(12, 'invite_code'),
-            'default_role' => TeamUser::ROLE_MEMBER,
+            'default_role' => TeamUserRole::Member,
         ]);
 
         TeamUser::create([
             'team_id' => $team->id,
             'user_id' => $user->id,
-            'role'    => TeamUser::ROLE_MODERATOR,
+            'role'    => TeamUserRole::Moderator,
         ]);
 
         return $team;

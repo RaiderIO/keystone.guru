@@ -4,6 +4,7 @@ namespace Tests\Feature\Controller\Ajax;
 
 use App\Models\Laratrust\Role;
 use App\Models\Team;
+use App\Models\Team\TeamUserRole;
 use App\Models\TeamUser;
 use App\Models\User;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -37,12 +38,12 @@ final class AjaxTeamControllerSettingsTest extends AjaxPublicTestCase
             'invite_code'  => Team::generateRandomPublicKey(12, 'invite_code'),
             'description'  => 'Created by AjaxTeamControllerSettingsTest',
             'icon_file_id' => -1,
-            'default_role' => TeamUser::ROLE_MEMBER,
+            'default_role' => TeamUserRole::Member,
         ]);
 
-        $this->teamAdmin = $this->createTeamMember(TeamUser::ROLE_ADMIN);
-        $this->moderator = $this->createTeamMember(TeamUser::ROLE_MODERATOR);
-        $this->member    = $this->createTeamMember(TeamUser::ROLE_MEMBER);
+        $this->teamAdmin = $this->createTeamMember(TeamUserRole::Admin);
+        $this->moderator = $this->createTeamMember(TeamUserRole::Moderator);
+        $this->member    = $this->createTeamMember(TeamUserRole::Member);
     }
 
     #[\Override]
@@ -60,13 +61,13 @@ final class AjaxTeamControllerSettingsTest extends AjaxPublicTestCase
 
     #[Test]
     #[DataProvider('changeDefaultRole_givenValidRole_dataProvider')]
-    public function changeDefaultRole_givenTeamAdminAndValidRole_returnsNoContentAndUpdatesDefaultRole(string $role): void
+    public function changeDefaultRole_givenTeamAdminAndValidRole_returnsNoContentAndUpdatesDefaultRole(TeamUserRole $role): void
     {
         // Arrange
         $this->actingAs($this->teamAdmin);
 
         // Act
-        $response = $this->put($this->teamUrl('changedefaultrole'), ['default_role' => $role]);
+        $response = $this->put($this->teamUrl('changedefaultrole'), ['default_role' => $role->value]);
 
         // Assert
         $response->assertNoContent();
@@ -74,15 +75,15 @@ final class AjaxTeamControllerSettingsTest extends AjaxPublicTestCase
     }
 
     /**
-     * @return array<string, array{string}>
+     * @return array<string, array{TeamUserRole}>
      */
     public static function changeDefaultRole_givenValidRole_dataProvider(): array
     {
         return [
-            'member'       => [TeamUser::ROLE_MEMBER],
-            'collaborator' => [TeamUser::ROLE_COLLABORATOR],
-            'moderator'    => [TeamUser::ROLE_MODERATOR],
-            'admin'        => [TeamUser::ROLE_ADMIN],
+            'member'       => [TeamUserRole::Member],
+            'collaborator' => [TeamUserRole::Collaborator],
+            'moderator'    => [TeamUserRole::Moderator],
+            'admin'        => [TeamUserRole::Admin],
         ];
     }
 
@@ -93,11 +94,11 @@ final class AjaxTeamControllerSettingsTest extends AjaxPublicTestCase
         $this->actingAs($this->moderator);
 
         // Act
-        $response = $this->put($this->teamUrl('changedefaultrole'), ['default_role' => TeamUser::ROLE_COLLABORATOR]);
+        $response = $this->put($this->teamUrl('changedefaultrole'), ['default_role' => TeamUserRole::Collaborator->value]);
 
         // Assert
         $response->assertForbidden();
-        $this->assertSame(TeamUser::ROLE_MEMBER, self::freshModel($this->team)->default_role);
+        $this->assertSame(TeamUserRole::Member, self::freshModel($this->team)->default_role);
     }
 
     #[Test]
@@ -106,11 +107,11 @@ final class AjaxTeamControllerSettingsTest extends AjaxPublicTestCase
         // Arrange - AjaxPublicTestCase acts as the seeded site admin, who is not a member of this team
 
         // Act
-        $response = $this->put($this->teamUrl('changedefaultrole'), ['default_role' => TeamUser::ROLE_COLLABORATOR]);
+        $response = $this->put($this->teamUrl('changedefaultrole'), ['default_role' => TeamUserRole::Collaborator->value]);
 
         // Assert
         $response->assertNoContent();
-        $this->assertSame(TeamUser::ROLE_COLLABORATOR, self::freshModel($this->team)->default_role);
+        $this->assertSame(TeamUserRole::Collaborator, self::freshModel($this->team)->default_role);
     }
 
     #[Test]
@@ -124,11 +125,11 @@ final class AjaxTeamControllerSettingsTest extends AjaxPublicTestCase
             $this->actingAs($outsider);
 
             // Act
-            $response = $this->put($this->teamUrl('changedefaultrole'), ['default_role' => TeamUser::ROLE_COLLABORATOR]);
+            $response = $this->put($this->teamUrl('changedefaultrole'), ['default_role' => TeamUserRole::Collaborator->value]);
 
             // Assert
             $response->assertForbidden();
-            $this->assertSame(TeamUser::ROLE_MEMBER, self::freshModel($this->team)->default_role);
+            $this->assertSame(TeamUserRole::Member, self::freshModel($this->team)->default_role);
         } finally {
             $outsider->delete();
         }
@@ -150,7 +151,7 @@ final class AjaxTeamControllerSettingsTest extends AjaxPublicTestCase
         // Assert
         $response->assertUnprocessable();
         $response->assertJsonValidationErrors(['default_role']);
-        $this->assertSame(TeamUser::ROLE_MEMBER, self::freshModel($this->team)->default_role);
+        $this->assertSame(TeamUserRole::Member, self::freshModel($this->team)->default_role);
     }
 
     /**
@@ -161,7 +162,7 @@ final class AjaxTeamControllerSettingsTest extends AjaxPublicTestCase
         return [
             'missing'      => [[]],
             'unknown role' => [['default_role' => 'owner']],
-            'array'        => [['default_role' => [TeamUser::ROLE_ADMIN]]],
+            'array'        => [['default_role' => [TeamUserRole::Admin]]],
         ];
     }
 
@@ -285,7 +286,7 @@ final class AjaxTeamControllerSettingsTest extends AjaxPublicTestCase
         $this->assertSame($this->team->invite_code, self::freshModel($this->team)->invite_code);
     }
 
-    private function createTeamMember(string $role): User
+    private function createTeamMember(TeamUserRole $role): User
     {
         $user = User::factory()->create();
         $user->addRole(Role::ROLE_USER);

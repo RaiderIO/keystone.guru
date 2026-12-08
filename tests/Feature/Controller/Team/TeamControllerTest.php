@@ -7,6 +7,7 @@ use App\Models\Laratrust\Role;
 use App\Models\Tags\Tag;
 use App\Models\Tags\TagCategory;
 use App\Models\Team;
+use App\Models\Team\TeamUserRole;
 use App\Models\TeamUser;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
@@ -33,13 +34,13 @@ final class TeamControllerTest extends PublicTestCase
             'name'         => 'Test Team',
             'description'  => '',
             'invite_code'  => Team::generateRandomPublicKey(12, 'invite_code'),
-            'default_role' => TeamUser::ROLE_MEMBER,
+            'default_role' => TeamUserRole::Member,
         ]);
 
         $this->teamUser = TeamUser::create([
             'team_id' => $this->team->id,
             'user_id' => 1,
-            'role'    => TeamUser::ROLE_ADMIN,
+            'role'    => TeamUserRole::Admin,
         ]);
 
         $this->actingAs(User::findOrFail(1));
@@ -85,7 +86,7 @@ final class TeamControllerTest extends PublicTestCase
             $member->addRole(Role::ROLE_USER);
             $member->legal_agreed = true;
             $member->save();
-            $teamUser   = TeamUser::create(['team_id' => $this->team->id, 'user_id' => $member->id, 'role' => TeamUser::ROLE_MEMBER]);
+            $teamUser   = TeamUser::create(['team_id' => $this->team->id, 'user_id' => $member->id, 'role' => TeamUserRole::Member]);
             $inviteCode = $this->team->invite_code;
             $this->actingAs($member);
 
@@ -119,7 +120,7 @@ final class TeamControllerTest extends PublicTestCase
             $moderator->addRole(Role::ROLE_USER);
             $moderator->legal_agreed = true;
             $moderator->save();
-            $teamUser = TeamUser::create(['team_id' => $this->team->id, 'user_id' => $moderator->id, 'role' => TeamUser::ROLE_MODERATOR]);
+            $teamUser = TeamUser::create(['team_id' => $this->team->id, 'user_id' => $moderator->id, 'role' => TeamUserRole::Moderator]);
             $this->actingAs($moderator);
 
             // Act
@@ -282,7 +283,7 @@ final class TeamControllerTest extends PublicTestCase
             $moderator->addRole(Role::ROLE_USER);
             $moderator->legal_agreed = true;
             $moderator->save();
-            $teamUser = TeamUser::create(['team_id' => $this->team->id, 'user_id' => $moderator->id, 'role' => TeamUser::ROLE_MODERATOR]);
+            $teamUser = TeamUser::create(['team_id' => $this->team->id, 'user_id' => $moderator->id, 'role' => TeamUserRole::Moderator]);
             $this->actingAs($moderator);
 
             // Act
@@ -356,7 +357,7 @@ final class TeamControllerTest extends PublicTestCase
             $member->addRole(Role::ROLE_USER);
             $member->legal_agreed = true;
             $member->save();
-            $teamUser = TeamUser::create(['team_id' => $this->team->id, 'user_id' => $member->id, 'role' => TeamUser::ROLE_MEMBER]);
+            $teamUser = TeamUser::create(['team_id' => $this->team->id, 'user_id' => $member->id, 'role' => TeamUserRole::Member]);
             $this->actingAs($member);
 
             // Act
@@ -383,7 +384,7 @@ final class TeamControllerTest extends PublicTestCase
             $collaborator->addRole(Role::ROLE_USER);
             $collaborator->legal_agreed = true;
             $collaborator->save();
-            $teamUser = TeamUser::create(['team_id' => $this->team->id, 'user_id' => $collaborator->id, 'role' => TeamUser::ROLE_COLLABORATOR]);
+            $teamUser = TeamUser::create(['team_id' => $this->team->id, 'user_id' => $collaborator->id, 'role' => TeamUserRole::Collaborator]);
             $this->actingAs($collaborator);
 
             // Act
@@ -411,7 +412,7 @@ final class TeamControllerTest extends PublicTestCase
             $collaborator->addRole(Role::ROLE_USER);
             $collaborator->legal_agreed = true;
             $collaborator->save();
-            $teamUser = TeamUser::create(['team_id' => $this->team->id, 'user_id' => $collaborator->id, 'role' => TeamUser::ROLE_COLLABORATOR]);
+            $teamUser = TeamUser::create(['team_id' => $this->team->id, 'user_id' => $collaborator->id, 'role' => TeamUserRole::Collaborator]);
             $this->actingAs($collaborator);
 
             // Act
@@ -439,7 +440,7 @@ final class TeamControllerTest extends PublicTestCase
             $member->addRole(Role::ROLE_USER);
             $member->legal_agreed = true;
             $member->save();
-            $teamUser = TeamUser::create(['team_id' => $this->team->id, 'user_id' => $member->id, 'role' => TeamUser::ROLE_MEMBER]);
+            $teamUser = TeamUser::create(['team_id' => $this->team->id, 'user_id' => $member->id, 'role' => TeamUserRole::Member]);
             $this->actingAs($member);
 
             // Act
@@ -471,7 +472,7 @@ final class TeamControllerTest extends PublicTestCase
             $member->addRole(Role::ROLE_USER);
             $member->legal_agreed = true;
             $member->save();
-            $teamUser = TeamUser::create(['team_id' => $this->team->id, 'user_id' => $member->id, 'role' => TeamUser::ROLE_MEMBER]);
+            $teamUser = TeamUser::create(['team_id' => $this->team->id, 'user_id' => $member->id, 'role' => TeamUserRole::Member]);
             $this->actingAs($member);
 
             // Act
@@ -497,7 +498,7 @@ final class TeamControllerTest extends PublicTestCase
             // Arrange
             $member = User::factory()->create();
             $member->addRole(Role::ROLE_USER);
-            TeamUser::create(['team_id' => $this->team->id, 'user_id' => $member->id, 'role' => TeamUser::ROLE_MEMBER]);
+            TeamUser::create(['team_id' => $this->team->id, 'user_id' => $member->id, 'role' => TeamUserRole::Member]);
 
             // Act
             $response = $this->delete(route('team.delete', $this->team));
@@ -552,7 +553,7 @@ final class TeamControllerTest extends PublicTestCase
             $moderator->addRole(Role::ROLE_USER);
             $moderator->legal_agreed = true;
             $moderator->save();
-            TeamUser::create(['team_id' => $this->team->id, 'user_id' => $moderator->id, 'role' => TeamUser::ROLE_MODERATOR]);
+            TeamUser::create(['team_id' => $this->team->id, 'user_id' => $moderator->id, 'role' => TeamUserRole::Moderator]);
             $this->actingAs($moderator);
 
             // Act

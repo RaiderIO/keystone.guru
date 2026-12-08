@@ -11,6 +11,7 @@ use App\Models\Mapping\MappingChangeLog;
 use App\Models\Mapping\MappingVersion;
 use App\Models\PublishedState;
 use App\Models\Team;
+use App\Models\Team\TeamUserRole;
 use App\Models\TeamUser;
 use App\Models\User;
 use Exception;
@@ -317,7 +318,7 @@ final class AjaxMapIconControllerTest extends DungeonRouteTestBase
             'invite_code'  => Team::generateRandomPublicKey(12, 'invite_code'),
             'description'  => 'Created by AjaxMapIconControllerTest',
             'icon_file_id' => -1,
-            'default_role' => TeamUser::ROLE_MEMBER,
+            'default_role' => TeamUserRole::Member,
         ]);
         $mapIcon = MapIcon::factory()->create([
             'dungeon_route_id'   => null,
@@ -330,7 +331,7 @@ final class AjaxMapIconControllerTest extends DungeonRouteTestBase
         TeamUser::create([
             'team_id' => $team->id,
             'user_id' => $collaborator->id,
-            'role'    => TeamUser::ROLE_COLLABORATOR,
+            'role'    => TeamUserRole::Collaborator,
         ]);
 
         $payload            = $this->storePayload($mapIcon, 'Team icon updated through a dungeon route');
@@ -427,12 +428,12 @@ final class AjaxMapIconControllerTest extends DungeonRouteTestBase
             'invite_code'  => Team::generateRandomPublicKey(12, 'invite_code'),
             'description'  => 'Created by AjaxMapIconControllerTest',
             'icon_file_id' => -1,
-            'default_role' => TeamUser::ROLE_MEMBER,
+            'default_role' => TeamUserRole::Member,
         ]);
         TeamUser::create([
             'team_id' => $team->id,
             'user_id' => $outsider->id,
-            'role'    => TeamUser::ROLE_ADMIN,
+            'role'    => TeamUserRole::Admin,
         ]);
 
         $mapIcon = $this->createMapIcon();
@@ -568,7 +569,7 @@ final class AjaxMapIconControllerTest extends DungeonRouteTestBase
             'invite_code'  => Team::generateRandomPublicKey(12, 'invite_code'),
             'description'  => 'Created by AjaxMapIconControllerTest',
             'icon_file_id' => -1,
-            'default_role' => TeamUser::ROLE_MEMBER,
+            'default_role' => TeamUserRole::Member,
         ]);
         $mapIcon = MapIcon::factory()->create([
             'dungeon_route_id'   => null,
