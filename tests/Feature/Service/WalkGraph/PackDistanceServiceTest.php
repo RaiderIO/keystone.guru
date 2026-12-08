@@ -7,8 +7,8 @@ use App\Logic\Structs\LatLng;
 use App\Models\DungeonFloorSwitchMarker;
 use App\Models\Enemy;
 use App\Models\EnemyPack;
-use App\Models\Faction;
 use App\Models\Floor\Floor;
+use App\Models\Mapping\MapObjectFaction;
 use App\Models\Mapping\MappingVersion;
 use App\Models\WalkGraph\EnemyPackFloorSwitchWalkDistance;
 use App\Models\WalkGraph\EnemyPackWalkDistance;
@@ -376,7 +376,7 @@ final class PackDistanceServiceTest extends PublicTestCase
             'floor_id'           => $this->floors[$floorIndex]->id,
             'npc_id'             => 0,
             'teeming'            => null,
-            'faction'            => Faction::FACTION_ANY,
+            'faction'            => MapObjectFaction::Any,
             'required'           => true,
             'lat'                => $lat,
             'lng'                => $lng,

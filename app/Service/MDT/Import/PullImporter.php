@@ -6,10 +6,12 @@ use App\Logic\MDT\Data\MDTDungeon;
 use App\Logic\MDT\Exception\ImportError;
 use App\Logic\MDT\Exception\ImportWarning;
 use App\Models\DungeonRoute\DungeonRoute;
+use App\Models\Enemies\EnemySeasonalType;
 use App\Models\Enemy;
 use App\Models\KillZone\KillZone;
 use App\Models\KillZone\KillZoneEnemy;
 use App\Models\KillZone\KillZoneSpell;
+use App\Models\Mapping\MapObjectTeeming;
 use App\Models\Npc\NpcEnemyForces;
 use App\Service\Cache\CacheServiceInterface;
 use App\Service\Coordinates\CoordinatesServiceInterface;
@@ -230,7 +232,7 @@ class PullImporter
                 // mapped. The shrouded infiltrator is what you kill in MDT, but the normal enemy is somehow put in other pulls.
                 // Since an enemy on my side can only be mapped to one MDT enemy I now choose the Infiltrator and we can discard the other one.
                 // The other enemy is marked as shrouded, so if we cannot find a shrouded normal mob we skip it and don't alert
-                if (!$mdtEnemy->teeming && $mdtEnemy->seasonal_type !== Enemy::SEASONAL_TYPE_SHROUDED) {
+                if (!$mdtEnemy->teeming && $mdtEnemy->seasonal_type !== EnemySeasonalType::Shrouded) {
                     $importStringPulls->getWarnings()->push(new ImportWarning(
                         sprintf(__('services.mdt.io.import_string.category.pull'), $newPullIndex),
                         sprintf(
@@ -247,12 +249,12 @@ class PullImporter
             }
 
             // Don't add any teeming enemies
-            if (!$importStringPulls->isRouteTeeming() && $enemy->teeming === Enemy::TEEMING_VISIBLE) {
+            if (!$importStringPulls->isRouteTeeming() && $enemy->teeming === MapObjectTeeming::Visible) {
                 continue;
             }
 
             // Skip mdt placeholders - we found it, great, but we don't show this on our mapping so get rid of it
-            if ($enemy->seasonal_type === Enemy::SEASONAL_TYPE_MDT_PLACEHOLDER) {
+            if ($enemy->seasonal_type === EnemySeasonalType::MdtPlaceholder) {
                 continue;
             }
 
@@ -272,9 +274,9 @@ class PullImporter
             ];
 
             // Keep track of our enemy forces
-            if ($enemy->seasonal_type === Enemy::SEASONAL_TYPE_SHROUDED) {
+            if ($enemy->seasonal_type === EnemySeasonalType::Shrouded) {
                 $importStringPulls->addEnemyForces($importStringPulls->getMappingVersion()->enemy_forces_shrouded);
-            } elseif ($enemy->seasonal_type === Enemy::SEASONAL_TYPE_SHROUDED_ZUL_GAMUX) {
+            } elseif ($enemy->seasonal_type === EnemySeasonalType::ShroudedZulGamux) {
                 $importStringPulls->addEnemyForces($importStringPulls->getMappingVersion()->enemy_forces_shrouded_zul_gamux);
             } else {
                 /** @var NpcEnemyForces|null $npcEnemyForces */

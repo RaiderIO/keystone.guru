@@ -7,6 +7,7 @@ use App\Logic\Utils\HtmlSanitizer;
 use App\Models\Floor\Floor;
 use App\Models\Interfaces\HasLatLngInterface;
 use App\Models\Mapping\CloneForNewMappingVersionNoRelations;
+use App\Models\Mapping\MapObjectFaction;
 use App\Models\Mapping\MappingModelCloneableInterface;
 use App\Models\Mapping\MappingModelInterface;
 use App\Models\Mapping\MappingVersion;
@@ -22,18 +23,18 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /**
  * One end of a portal, boat, shortcut or other transport. Clicking it takes the viewer to its linked partner.
  *
- * @property int         $id
- * @property int         $mapping_version_id
- * @property int         $floor_id
- * @property int         $map_icon_type_id
- * @property int|null    $linked_dungeon_transport_id
- * @property int|null    $target_dungeon_id
- * @property string|null $link_key
- * @property string      $faction                     One of Faction::FACTION_HORDE, Faction::FACTION_ALLIANCE or Faction::FACTION_ANY
- * @property string|null $path_vertices_json
- * @property float       $lat
- * @property float       $lng
- * @property string|null $comment
+ * @property int              $id
+ * @property int              $mapping_version_id
+ * @property int              $floor_id
+ * @property int              $map_icon_type_id
+ * @property int|null         $linked_dungeon_transport_id
+ * @property int|null         $target_dungeon_id
+ * @property string|null      $link_key
+ * @property MapObjectFaction $faction
+ * @property string|null      $path_vertices_json
+ * @property float            $lat
+ * @property float            $lng
+ * @property string|null      $comment
  *
  * @property MappingVersion        $mappingVersion
  * @property Floor                 $floor
@@ -92,6 +93,7 @@ class DungeonTransport extends Model implements HasLatLngInterface, MappingModel
             'target_dungeon_id'           => 'integer',
             'lat'                         => 'float',
             'lng'                         => 'float',
+            'faction'                     => MapObjectFaction::class,
         ];
     }
 

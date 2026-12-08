@@ -6,8 +6,8 @@ use App\Logic\MDT\Exception\ImportWarning;
 use App\Models\DungeonKey;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\Enemy;
-use App\Models\Faction;
 use App\Models\KillZone\KillZone;
+use App\Models\Mapping\MapObjectFaction;
 use App\Models\Npc\Npc;
 use App\Models\Npc\NpcClassification;
 use App\Service\MDT\Export\PullExporter;
@@ -288,7 +288,7 @@ final class PullExporterTest extends MDTExportStringServiceTestBase
             'floor_id'           => $floorId,
             'npc_id'             => $npcId,
             'mdt_id'             => null,
-            'faction'            => Faction::ALL[Faction::FACTION_UNSPECIFIED],
+            'faction'            => MapObjectFaction::Any,
             'lat'                => -100.0,
             'lng'                => 100.0,
         ]);

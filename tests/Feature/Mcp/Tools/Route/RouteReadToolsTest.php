@@ -8,8 +8,10 @@ use App\Mcp\Tools\Route\GetRouteTool;
 use App\Mcp\Tools\Route\ListMyRoutesTool;
 use App\Mcp\Tools\Route\ValidateRouteTool;
 use App\Models\DungeonRoute\DungeonRoute;
+use App\Models\Enemies\EnemySeasonalType;
 use App\Models\Enemy;
 use App\Models\Faction;
+use App\Models\Mapping\MapObjectTeeming;
 use App\Models\Mapping\MappingVersion;
 use App\Models\Npc\NpcClassification;
 use App\Models\PublishedState;
@@ -284,10 +286,10 @@ final class RouteReadToolsTest extends McpTestCase
     public static function bossNotOnTheRouteProvider(): array
     {
         return [
-            'seasonal affix the route lacks'   => [['seasonal_type' => Enemy::SEASONAL_TYPE_ENCRYPTED], []],
+            'seasonal affix the route lacks'   => [['seasonal_type' => EnemySeasonalType::Encrypted], []],
             'other seasonal index'             => [['seasonal_index' => 1], ['seasonal_index' => 0]],
-            'teeming only, route not teeming'  => [['teeming' => Enemy::TEEMING_VISIBLE], ['teeming' => false]],
-            'hidden by teeming, route teeming' => [['teeming' => Enemy::TEEMING_HIDDEN], ['teeming' => true]],
+            'teeming only, route not teeming'  => [['teeming' => MapObjectTeeming::Visible], ['teeming' => false]],
+            'hidden by teeming, route teeming' => [['teeming' => MapObjectTeeming::Hidden], ['teeming' => true]],
         ];
     }
 

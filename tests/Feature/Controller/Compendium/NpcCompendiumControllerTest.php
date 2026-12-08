@@ -6,8 +6,8 @@ use App\Models\CombatLog\CombatLogNpcEvent;
 use App\Models\CombatLog\CombatLogNpcEventType;
 use App\Models\Dungeon;
 use App\Models\Enemy;
-use App\Models\Faction;
 use App\Models\GameVersion\GameVersion;
+use App\Models\Mapping\MapObjectFaction;
 use App\Models\Mapping\MappingVersion;
 use App\Models\Npc\Npc;
 use App\Models\Npc\NpcSpell;
@@ -648,7 +648,7 @@ final class NpcCompendiumControllerTest extends PublicTestCase
                 'mapping_version_id' => $mappingVersion->id,
                 'floor_id'           => $dungeon->floors()->firstOrFail()->id,
                 'npc_id'             => $npc->id,
-                'faction'            => Faction::ALL[Faction::FACTION_UNSPECIFIED],
+                'faction'            => MapObjectFaction::Any,
                 'required'           => false,
                 'skippable'          => false,
                 'hyper_respawn'      => false,

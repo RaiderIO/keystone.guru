@@ -6,7 +6,7 @@ use App\Logic\MDT\Data\MDTDungeon;
 use App\Models\Dungeon;
 use App\Models\Enemy;
 use App\Models\EnemyPack;
-use App\Models\Faction;
+use App\Models\Mapping\MapObjectFaction;
 use App\Models\Mapping\MappingVersion;
 use App\Models\Polyline;
 use App\Service\MDT\Import\Traits\FindsSavedEnemyFromCloneEnemy;
@@ -83,7 +83,7 @@ class EnemyPackImporter
                     'floor_id'           => $firstEnemy->floor_id,
                     'group'              => $groupIndex,
                     'teeming'            => null,
-                    'faction'            => Faction::FACTION_ANY,
+                    'faction'            => MapObjectFaction::Any,
                     'label'              => sprintf('Imported from MDT - group %d', $groupIndex),
                 ]);
                 $enemyPackPolyline = Polyline::create([

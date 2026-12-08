@@ -4,6 +4,8 @@ namespace App\Models;
 
 use App\Models\Floor\Floor;
 use App\Models\Interfaces\HasPolylineInterface;
+use App\Models\Mapping\MapObjectFaction;
+use App\Models\Mapping\MapObjectTeeming;
 use App\Models\Mapping\MappingModelCloneableInterface;
 use App\Models\Mapping\MappingModelInterface;
 use App\Models\Mapping\MappingVersion;
@@ -17,14 +19,14 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Override;
 
 /**
- * @property int      $id
- * @property int      $mapping_version_id
- * @property int      $floor_id
- * @property int      $group
- * @property string   $teeming
- * @property string   $faction
- * @property string   $label
- * @property int|null $polyline_id
+ * @property int                   $id
+ * @property int                   $mapping_version_id
+ * @property int                   $floor_id
+ * @property int                   $group
+ * @property MapObjectTeeming|null $teeming
+ * @property MapObjectFaction      $faction
+ * @property string                $label
+ * @property int|null              $polyline_id
  *
  * @property Floor                          $floor
  * @property Polyline|null                  $polyline
@@ -68,6 +70,8 @@ class EnemyPack extends Model implements HasPolylineInterface, MappingModelClone
             'floor_id'           => 'integer',
             'group'              => 'integer',
             'polyline_id'        => 'integer',
+            'teeming'            => MapObjectTeeming::class,
+            'faction'            => MapObjectFaction::class,
         ];
     }
 

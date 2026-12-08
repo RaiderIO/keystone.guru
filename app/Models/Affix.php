@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\AffixGroup\AffixGroup;
+use App\Models\Enemies\EnemySeasonalType;
 use App\Models\Traits\SeederModel;
 use Eloquent;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
@@ -151,10 +152,10 @@ class Affix extends Model
     ];
 
     private const array SEASONAL_TYPE_AFFIX_MAPPING = [
-        Enemy::SEASONAL_TYPE_SHROUDED           => Affix::AFFIX_SHROUDED,
-        Enemy::SEASONAL_TYPE_SHROUDED_ZUL_GAMUX => Affix::AFFIX_SHROUDED,
-        Enemy::SEASONAL_TYPE_ENCRYPTED          => Affix::AFFIX_ENCRYPTED,
-        Enemy::SEASONAL_TYPE_TORMENTED          => Affix::AFFIX_TORMENTED,
+        EnemySeasonalType::Shrouded->value         => Affix::AFFIX_SHROUDED,
+        EnemySeasonalType::ShroudedZulGamux->value => Affix::AFFIX_SHROUDED,
+        EnemySeasonalType::Encrypted->value        => Affix::AFFIX_ENCRYPTED,
+        EnemySeasonalType::Tormented->value        => Affix::AFFIX_TORMENTED,
     ];
 
     public function getImageNameAttribute(): string

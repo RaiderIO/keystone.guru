@@ -10,6 +10,7 @@ use App\Models\DungeonRoute\DungeonRouteAttribute;
 use App\Models\DungeonRoute\DungeonRoutePlayerClass;
 use App\Models\DungeonRoute\DungeonRoutePlayerRace;
 use App\Models\DungeonRoute\DungeonRoutePlayerSpecialization;
+use App\Models\Enemies\EnemySeasonalType;
 use App\Models\Enemy;
 use App\Models\EnemyPack;
 use App\Models\KillZone\KillZone;
@@ -215,7 +216,7 @@ abstract class McpTestCase extends PublicTestCase
      */
     protected static function excludeMdtPlaceholders(Builder $builder): void
     {
-        $builder->whereNull('seasonal_type')->orWhereNot('seasonal_type', Enemy::SEASONAL_TYPE_MDT_PLACEHOLDER);
+        $builder->whereNull('seasonal_type')->orWhereNot('seasonal_type', EnemySeasonalType::MdtPlaceholder);
     }
 
     /**

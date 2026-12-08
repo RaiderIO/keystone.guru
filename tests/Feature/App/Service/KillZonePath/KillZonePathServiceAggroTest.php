@@ -8,10 +8,10 @@ use App\Logic\WalkGraph\WalkGrid;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\Enemy;
 use App\Models\EnemyPack;
-use App\Models\Faction;
 use App\Models\Floor\Floor;
 use App\Models\KillZone\KillZone;
 use App\Models\KillZone\KillZoneEnemy;
+use App\Models\Mapping\MapObjectFaction;
 use App\Models\Mapping\MappingVersion;
 use App\Models\WalkGraph\WalkGraph;
 use App\Service\Coordinates\CoordinatesServiceInterface;
@@ -243,7 +243,7 @@ final class KillZonePathServiceAggroTest extends PublicTestCase
             'floor_id'           => $this->floor->id,
             'npc_id'             => 0,
             'teeming'            => null,
-            'faction'            => Faction::FACTION_ANY,
+            'faction'            => MapObjectFaction::Any,
             'required'           => true,
             'lat'                => $latLng->getLat(),
             'lng'                => $latLng->getLng(),

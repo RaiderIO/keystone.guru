@@ -5,7 +5,7 @@ namespace Tests\Unit\App\Logic\SimulationCraft;
 use App\Logic\SimulationCraft\RaidEventPullEnemy;
 use App\Models\Affix;
 use App\Models\DungeonRoute\DungeonRoute;
-use App\Models\Enemy;
+use App\Models\Enemies\EnemySeasonalType;
 use App\Models\GameVersion\GameVersion;
 use App\Models\Mapping\MappingVersion;
 use App\Models\Npc\Npc;
@@ -57,7 +57,7 @@ final class RaidEventPullEnemyTest extends TestCase
         // Arrange
         $raidEventPullEnemy = $this->createRaidEventPullEnemyWithParams(null, [
             'id'            => self::ENEMY_ID,
-            'seasonal_type' => Enemy::SEASONAL_TYPE_SHROUDED,
+            'seasonal_type' => EnemySeasonalType::Shrouded,
         ]);
         $this->mockRaidEventPullEnemyCalculateHealth($raidEventPullEnemy);
 
@@ -75,7 +75,7 @@ final class RaidEventPullEnemyTest extends TestCase
         // Arrange
         $raidEventPullEnemy = $this->createRaidEventPullEnemyWithParams(null, [
             'id'            => self::ENEMY_ID,
-            'seasonal_type' => Enemy::SEASONAL_TYPE_SHROUDED_ZUL_GAMUX,
+            'seasonal_type' => EnemySeasonalType::ShroudedZulGamux,
         ]);
         $this->mockRaidEventPullEnemyCalculateHealth($raidEventPullEnemy);
 

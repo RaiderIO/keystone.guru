@@ -5,6 +5,7 @@ namespace Tests\Feature\App\Models\DungeonRoute;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\Enemy;
 use App\Models\KillZone\KillZone;
+use App\Models\Mapping\MapObjectTeeming;
 use App\Models\Mapping\MappingVersion;
 use Illuminate\Support\Carbon;
 use PHPUnit\Framework\Attributes\Group;
@@ -136,7 +137,7 @@ final class DungeonRouteHasKilledAllRequiredEnemiesTest extends PublicTestCase
         $route = $this->createRouteWithOwnMappingVersion(['teeming' => false]);
 
         try {
-            $this->createEnemy($route->mappingVersion, required: true, teeming: Enemy::TEEMING_VISIBLE);
+            $this->createEnemy($route->mappingVersion, required: true, teeming: MapObjectTeeming::Visible);
 
             // Act
             $result = self::freshModel($route)->hasKilledAllRequiredEnemies();
@@ -155,7 +156,7 @@ final class DungeonRouteHasKilledAllRequiredEnemiesTest extends PublicTestCase
         $route = $this->createRouteWithOwnMappingVersion(['teeming' => true]);
 
         try {
-            $this->createEnemy($route->mappingVersion, required: true, teeming: Enemy::TEEMING_VISIBLE);
+            $this->createEnemy($route->mappingVersion, required: true, teeming: MapObjectTeeming::Visible);
 
             // Act
             $result = self::freshModel($route)->hasKilledAllRequiredEnemies();
@@ -171,12 +172,12 @@ final class DungeonRouteHasKilledAllRequiredEnemiesTest extends PublicTestCase
     public function hasKilledAllRequiredEnemies_givenUnkilledTeemingHiddenRequiredEnemyOnTeemingRoute_returnsTrue(): void
     {
         // Arrange - a 'hidden' enemy is despawned on teeming keys, so it cannot be required of a teeming route.
-        // Note this is Enemy::TEEMING_HIDDEN - both the commented out PHP and the live JS checked for the string
+        // Note this is MapObjectTeeming::Hidden - both the commented out PHP and the live JS checked for the string
         // 'invisible', which is not a value this column ever holds.
         $route = $this->createRouteWithOwnMappingVersion(['teeming' => true]);
 
         try {
-            $this->createEnemy($route->mappingVersion, required: true, teeming: Enemy::TEEMING_HIDDEN);
+            $this->createEnemy($route->mappingVersion, required: true, teeming: MapObjectTeeming::Hidden);
 
             // Act
             $result = self::freshModel($route)->hasKilledAllRequiredEnemies();
@@ -255,7 +256,7 @@ final class DungeonRouteHasKilledAllRequiredEnemiesTest extends PublicTestCase
         return MappingVersion::findOrFail($id);
     }
 
-    private function createEnemy(?MappingVersion $mappingVersion, bool $required, ?string $teeming = null): Enemy
+    private function createEnemy(?MappingVersion $mappingVersion, bool $required, ?MapObjectTeeming $teeming = null): Enemy
     {
         $this->assertNotNull($mappingVersion);
 

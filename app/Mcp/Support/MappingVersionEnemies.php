@@ -3,7 +3,9 @@
 namespace App\Mcp\Support;
 
 use App\Logic\Structs\LatLng;
+use App\Models\Enemies\EnemySeasonalType;
 use App\Models\Enemy;
+use App\Models\Mapping\MapObjectFaction;
 use App\Models\Mapping\MappingVersion;
 use App\Models\Npc\Npc;
 use App\Models\Npc\NpcEnemyForces;
@@ -33,7 +35,7 @@ class MappingVersionEnemies
     ) {
         $this->enemies = $mappingVersion->enemies()
             ->where(static fn(Builder $builder) => $builder->whereNull('seasonal_type')
-                ->orWhereNot('seasonal_type', Enemy::SEASONAL_TYPE_MDT_PLACEHOLDER))
+                ->orWhereNot('seasonal_type', EnemySeasonalType::MdtPlaceholder))
             ->with(['floor', 'npc.classification', 'npc.type'])
             ->get()
             ->keyBy('id');
@@ -95,16 +97,16 @@ class MappingVersionEnemies
             'enemy_patrol_id'      => $enemy->enemy_patrol_id,
             'enemy_forces'         => $enemyForces,
             'enemy_forces_teeming' => $enemyForcesTeeming === $enemyForces ? null : $enemyForcesTeeming,
-            'seasonal_type'        => $enemy->seasonal_type,
+            'seasonal_type'        => $enemy->seasonal_type?->value,
             'seasonal_index'       => $enemy->seasonal_index,
-            'teeming'              => $enemy->teeming,
-            'faction'              => $enemy->faction === 'any' ? null : $enemy->faction,
+            'teeming'              => $enemy->teeming?->value,
+            'faction'              => $enemy->faction === MapObjectFaction::Any ? null : $enemy->faction->value,
             'required'             => $enemy->required ?: null,
             'skippable'            => $enemy->skippable ?: null,
             'hyper_respawn'        => $enemy->hyper_respawn ?: null,
             'dungeon_difficulty'   => $enemy->dungeon_difficulty,
             'exclusive_enemy_id'   => $enemy->exclusive_enemy_id,
-        ], static fn($value) => $value !== null && $value !== '');
+        ], static fn($value) => $value !== null);
     }
 
     /**

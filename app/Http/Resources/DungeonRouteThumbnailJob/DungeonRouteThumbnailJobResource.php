@@ -4,6 +4,7 @@ namespace App\Http\Resources\DungeonRouteThumbnailJob;
 
 use App\Jobs\Enums\QueueName;
 use App\Models\DungeonRoute\DungeonRouteThumbnailJob;
+use App\Models\DungeonRoute\DungeonRouteThumbnailJobStatus;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Facades\Queue;
@@ -45,13 +46,13 @@ class DungeonRouteThumbnailJobResource extends JsonResource
     {
         $queueSize = Queue::size(QueueName::ThumbnailApi->queueName());
 
-        $isCompleted = $this->status === DungeonRouteThumbnailJob::STATUS_COMPLETED;
+        $isCompleted = $this->status === DungeonRouteThumbnailJobStatus::Completed;
 
         return [
             'id'                  => $this->id,
             'publicKey'           => $this->dungeonRoute->public_key,
             'floorIndex'          => $this->floor->index,
-            'status'              => $this->status,
+            'status'              => $this->status->value,
             'viewportWidth'       => $this->viewport_width ?? config('keystoneguru.api.dungeon_route.thumbnail.variants.standard.viewport_width'),
             'viewportHeight'      => $this->viewport_height ?? config('keystoneguru.api.dungeon_route.thumbnail.variants.standard.viewport_height'),
             'imageWidth'          => $this->image_width ?? config('keystoneguru.api.dungeon_route.thumbnail.variants.standard.image_width'),

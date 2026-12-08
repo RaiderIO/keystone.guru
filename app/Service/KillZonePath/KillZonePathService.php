@@ -14,6 +14,7 @@ use App\Models\Enemy;
 use App\Models\Faction;
 use App\Models\Floor\Floor;
 use App\Models\KillZone\KillZone;
+use App\Models\Mapping\MapObjectFaction;
 use App\Service\Coordinates\CoordinatesServiceInterface;
 use App\Service\PathFinding\PathFindingServiceInterface;
 use App\Service\WalkGraph\PackReachabilityServiceInterface;
@@ -336,9 +337,9 @@ class KillZonePathService implements KillZonePathServiceInterface
             ->filter(static fn(Enemy $enemy) => $enemy->enemy_pack_id !== null && $enemy->npc?->isFinalBoss())
             ->mapWithKeys(static fn(Enemy $enemy) => [$enemy->enemy_pack_id => true])
             ->all();
-        $factionKeys = [null, '', Faction::FACTION_ANY, $dungeonRoute->faction->key];
+        $factions = [null, MapObjectFaction::Any, MapObjectFaction::tryFrom($dungeonRoute->faction->key)];
 
-        $routeEnemies = $enemies->filter(static fn(Enemy $enemy) => in_array($enemy->faction, $factionKeys, true) &&
+        $routeEnemies = $enemies->filter(static fn(Enemy $enemy) => in_array($enemy->faction, $factions, true) &&
             $dungeonRoute->isEnemyVisibleForTeeming($enemy) &&
             !$enemy->isIgnoredOnDungeonRoute(
                 $dungeonRoute,
@@ -416,7 +417,7 @@ class KillZonePathService implements KillZonePathServiceInterface
             ->whereNull('target_dungeon_id')
             ->when(
                 $factionKey !== Faction::FACTION_UNSPECIFIED,
-                static fn($query) => $query->whereIn('faction', [Faction::FACTION_ANY, $factionKey]),
+                static fn($query) => $query->whereIn('faction', [MapObjectFaction::Any, $factionKey]),
             )
             ->with('floor')
             ->get()

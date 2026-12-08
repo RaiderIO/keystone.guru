@@ -23,6 +23,7 @@ use App\Models\DungeonRoute\DungeonRouteRating;
 use App\Models\DungeonRoute\DungeonRouteScheduledPublish;
 use App\Models\DungeonRoute\DungeonRouteThumbnail;
 use App\Models\DungeonRoute\DungeonRouteThumbnailJob;
+use App\Models\DungeonRoute\DungeonRouteThumbnailJobStatus;
 use App\Models\DungeonRoute\DungeonRouteThumbnailVariant;
 use App\Models\File;
 use App\Models\KillZone\KillZone;
@@ -287,7 +288,7 @@ final class DungeonRouteDeleteCleansUpRelationshipsTest extends PublicTestCase
         $thumbnailJob = DungeonRouteThumbnailJob::create([
             'dungeon_route_id' => $route->id,
             'floor_id'         => $floorId,
-            'status'           => DungeonRouteThumbnailJob::STATUS_COMPLETED,
+            'status'           => DungeonRouteThumbnailJobStatus::Completed,
         ]);
         $file = $this->createFile($thumbnailJob->id, DungeonRouteThumbnailJob::class);
         $thumbnailJob->update(['file_id' => $file->id]);

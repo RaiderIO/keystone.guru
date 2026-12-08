@@ -11,6 +11,7 @@ use App\Models\Floor\Floor;
 use App\Models\KillZone\KillZone;
 use App\Models\KillZone\KillZoneEnemy;
 use App\Models\MapIcon;
+use App\Models\Mapping\MapObjectTeeming;
 use App\Models\Mapping\MappingVersion;
 use App\Models\Npc\NpcEnemyForces;
 use App\Service\DungeonRoute\Dtos\MappingVersionUpgradeDiffEnemy;
@@ -461,7 +462,7 @@ final class MappingVersionUpgradeDiffServiceTest extends DungeonRouteSaveService
                 'npc_id'   => 3,
                 'mdt_id'   => 3,
                 'required' => true,
-                'teeming'  => Enemy::TEEMING_VISIBLE,
+                'teeming'  => MapObjectTeeming::Visible,
             ]);
 
             // Act

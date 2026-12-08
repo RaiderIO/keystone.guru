@@ -3,7 +3,7 @@
 namespace App\Logic\MapContext\Map;
 
 use App\Models\Dungeon;
-use App\Models\Faction;
+use App\Models\Mapping\MapObjectFaction;
 use App\Models\Mapping\MappingVersion;
 use App\Service\Cache\CacheServiceInterface;
 use App\Service\Coordinates\CoordinatesServiceInterface;
@@ -37,7 +37,7 @@ abstract class MapContextMappingVersion extends MapContextBase
         return array_merge(parent::toArray(), [
             'teeming'       => true,
             'seasonalIndex' => -1,
-            'faction'       => Faction::FACTION_ANY,
+            'faction'       => MapObjectFaction::Any->value,
         ]);
     }
 }

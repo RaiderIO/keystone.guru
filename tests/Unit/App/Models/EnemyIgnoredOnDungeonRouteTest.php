@@ -5,6 +5,7 @@ namespace Tests\Unit\App\Models;
 use App\Models\Affix;
 use App\Models\AffixGroup\AffixGroup;
 use App\Models\DungeonRoute\DungeonRoute;
+use App\Models\Enemies\EnemySeasonalType;
 use App\Models\Enemy;
 use App\Models\Npc\Npc;
 use App\Models\Npc\NpcClassification;
@@ -81,7 +82,7 @@ final class EnemyIgnoredOnDungeonRouteTest extends PublicTestCase
 
     #[Test]
     #[DataProvider('affixBoundSeasonalTypeProvider')]
-    public function isIgnoredOnDungeonRoute_givenAnAffixBoundSeasonalTypeWithoutItsAffix_returnsTrue(string $seasonalType, string $affix): void
+    public function isIgnoredOnDungeonRoute_givenAnAffixBoundSeasonalTypeWithoutItsAffix_returnsTrue(EnemySeasonalType $seasonalType, string $affix): void
     {
         // Arrange
         $enemy = $this->makeEnemy(seasonalType: $seasonalType);
@@ -95,7 +96,7 @@ final class EnemyIgnoredOnDungeonRouteTest extends PublicTestCase
 
     #[Test]
     #[DataProvider('affixBoundSeasonalTypeProvider')]
-    public function isIgnoredOnDungeonRoute_givenAnAffixBoundSeasonalTypeWithItsAffix_returnsFalse(string $seasonalType, string $affix): void
+    public function isIgnoredOnDungeonRoute_givenAnAffixBoundSeasonalTypeWithItsAffix_returnsFalse(EnemySeasonalType $seasonalType, string $affix): void
     {
         // Arrange
         $enemy = $this->makeEnemy(seasonalType: $seasonalType);
@@ -107,14 +108,14 @@ final class EnemyIgnoredOnDungeonRouteTest extends PublicTestCase
         $this->assertFalse($result);
     }
 
-    /** @return array<string, array{0: string, 1: string}> */
+    /** @return array<string, array{0: EnemySeasonalType, 1: string}> */
     public static function affixBoundSeasonalTypeProvider(): array
     {
         return [
-            'beguiling' => [Enemy::SEASONAL_TYPE_BEGUILING, Affix::AFFIX_BEGUILING],
-            'awakened'  => [Enemy::SEASONAL_TYPE_AWAKENED, Affix::AFFIX_AWAKENED],
-            'tormented' => [Enemy::SEASONAL_TYPE_TORMENTED, Affix::AFFIX_TORMENTED],
-            'encrypted' => [Enemy::SEASONAL_TYPE_ENCRYPTED, Affix::AFFIX_ENCRYPTED],
+            'beguiling' => [EnemySeasonalType::Beguiling, Affix::AFFIX_BEGUILING],
+            'awakened'  => [EnemySeasonalType::Awakened, Affix::AFFIX_AWAKENED],
+            'tormented' => [EnemySeasonalType::Tormented, Affix::AFFIX_TORMENTED],
+            'encrypted' => [EnemySeasonalType::Encrypted, Affix::AFFIX_ENCRYPTED],
         ];
     }
 
@@ -123,7 +124,7 @@ final class EnemyIgnoredOnDungeonRouteTest extends PublicTestCase
     public function isIgnoredOnDungeonRoute_givenANoShroudedEnemy_returnsTrueOnlyWithShrouded(bool $hasShroudedAffix): void
     {
         // Arrange
-        $enemy = $this->makeEnemy(seasonalType: Enemy::SEASONAL_TYPE_NO_SHROUDED);
+        $enemy = $this->makeEnemy(seasonalType: EnemySeasonalType::NoShrouded);
 
         // Act
         $result = $enemy->isIgnoredOnDungeonRoute($this->makeDungeonRoute($hasShroudedAffix ? [Affix::AFFIX_SHROUDED] : []), false, false);
@@ -137,7 +138,7 @@ final class EnemyIgnoredOnDungeonRouteTest extends PublicTestCase
     public function isIgnoredOnDungeonRoute_givenAnMdtPlaceholder_returnsTrue(bool $hasShroudedAffix): void
     {
         // Arrange
-        $enemy = $this->makeEnemy(seasonalType: Enemy::SEASONAL_TYPE_MDT_PLACEHOLDER);
+        $enemy = $this->makeEnemy(seasonalType: EnemySeasonalType::MdtPlaceholder);
 
         // Act
         $result = $enemy->isIgnoredOnDungeonRoute($this->makeDungeonRoute($hasShroudedAffix ? [Affix::AFFIX_SHROUDED] : []), false, false);
@@ -154,7 +155,7 @@ final class EnemyIgnoredOnDungeonRouteTest extends PublicTestCase
         bool $expectedIgnored,
     ): void {
         // Arrange
-        $enemy = $this->makeEnemy(npcId: $npcId, seasonalType: Enemy::SEASONAL_TYPE_SHROUDED);
+        $enemy = $this->makeEnemy(npcId: $npcId, seasonalType: EnemySeasonalType::Shrouded);
 
         // Act
         $result = $enemy->isIgnoredOnDungeonRoute($this->makeDungeonRoute($hasShroudedAffix ? [Affix::AFFIX_SHROUDED] : []), false, false);
@@ -236,10 +237,10 @@ final class EnemyIgnoredOnDungeonRouteTest extends PublicTestCase
     }
 
     private function makeEnemy(
-        int     $npcId = self::REGULAR_NPC_ID,
-        ?string $seasonalType = null,
-        int     $npcTypeId = NpcType::HUMANOID,
-        ?int    $dungeonDifficulty = null,
+        int                $npcId = self::REGULAR_NPC_ID,
+        ?EnemySeasonalType $seasonalType = null,
+        int                $npcTypeId = NpcType::HUMANOID,
+        ?int               $dungeonDifficulty = null,
     ): Enemy {
         $npc = new Npc();
         $npc->forceFill([

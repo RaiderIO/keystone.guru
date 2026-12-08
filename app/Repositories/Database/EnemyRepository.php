@@ -2,6 +2,7 @@
 
 namespace App\Repositories\Database;
 
+use App\Models\Enemies\EnemySeasonalType;
 use App\Models\Enemy;
 use App\Models\Mapping\MappingVersion;
 use App\Models\Npc\NpcClassification;
@@ -29,7 +30,7 @@ class EnemyRepository extends DatabaseRepository implements EnemyRepositoryInter
             'npc',
         ])->where(function (Builder $builder) {
             $builder->whereNull('seasonal_type')
-                ->orWhereNot('seasonal_type', Enemy::SEASONAL_TYPE_MDT_PLACEHOLDER);
+                ->orWhereNot('seasonal_type', EnemySeasonalType::MdtPlaceholder);
         })->get()
             ->each(static function (Enemy $enemy) {
                 // Ensure that the kill priority is 0 if it wasn't set
@@ -66,7 +67,7 @@ class EnemyRepository extends DatabaseRepository implements EnemyRepositoryInter
             ->whereIn('mapping_version_id', $mappingVersionIds)
             ->where(static function (Builder $builder) {
                 $builder->whereNull('seasonal_type')
-                    ->orWhereNot('seasonal_type', Enemy::SEASONAL_TYPE_MDT_PLACEHOLDER);
+                    ->orWhereNot('seasonal_type', EnemySeasonalType::MdtPlaceholder);
             })
             ->whereHas('npc', static function (Builder $builder) {
                 $builder->whereIn('classification_id', [

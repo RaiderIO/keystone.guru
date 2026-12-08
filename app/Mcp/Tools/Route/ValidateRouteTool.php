@@ -7,6 +7,7 @@ use App\Mcp\Tools\Route\Concerns\ResolvesPullEnemies;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\Enemy;
 use App\Models\KillZone\KillZone;
+use App\Models\Mapping\MapObjectTeeming;
 use App\Models\User;
 use App\Repositories\Interfaces\DungeonRepositoryInterface;
 use App\Repositories\Interfaces\DungeonRoute\DungeonRouteRepositoryInterface;
@@ -123,10 +124,10 @@ class ValidateRouteTool extends McpTool
             return false;
         }
 
-        if ($enemy->teeming === Enemy::TEEMING_VISIBLE && !$dungeonRoute->teeming) {
+        if ($enemy->teeming === MapObjectTeeming::Visible && !$dungeonRoute->teeming) {
             return false;
         }
 
-        return !($enemy->teeming === Enemy::TEEMING_HIDDEN && $dungeonRoute->teeming);
+        return !($enemy->teeming === MapObjectTeeming::Hidden && $dungeonRoute->teeming);
     }
 }

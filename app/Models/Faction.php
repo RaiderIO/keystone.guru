@@ -41,7 +41,6 @@ class Faction extends Model
 
     protected $appends = ['icon_url'];
 
-    public const FACTION_ANY         = 'any';
     public const FACTION_UNSPECIFIED = 'unspecified';
     public const FACTION_HORDE       = 'horde';
     public const FACTION_ALLIANCE    = 'alliance';

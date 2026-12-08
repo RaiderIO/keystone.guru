@@ -5,6 +5,7 @@ namespace Tests\Feature\App\Repository;
 use App\Models\Dungeon;
 use App\Models\DungeonDifficulty;
 use App\Models\DungeonKey;
+use App\Models\Enemies\EnemySeasonalType;
 use App\Models\Enemy;
 use App\Models\Mapping\MappingVersion;
 use App\Models\Npc\NpcId;
@@ -84,7 +85,7 @@ final class EnemyRepositoryTest extends PublicTestCase
         $attributes = $baseEnemy->only($baseEnemy->getFillable());
         unset($attributes['id']);
 
-        $placeholderEnemy = Enemy::query()->create(array_merge($attributes, ['seasonal_type' => Enemy::SEASONAL_TYPE_MDT_PLACEHOLDER]));
+        $placeholderEnemy = Enemy::query()->create(array_merge($attributes, ['seasonal_type' => EnemySeasonalType::MdtPlaceholder]));
         $regularEnemy     = Enemy::query()->create(array_merge($attributes, ['seasonal_type' => null]));
 
         try {
@@ -93,7 +94,7 @@ final class EnemyRepositoryTest extends PublicTestCase
 
             // Assert — MDT placeholder enemies must not appear in results
             $placeholders = $result->filter(
-                static fn(Enemy $enemy) => $enemy->seasonal_type === Enemy::SEASONAL_TYPE_MDT_PLACEHOLDER,
+                static fn(Enemy $enemy) => $enemy->seasonal_type === EnemySeasonalType::MdtPlaceholder,
             );
             $this->assertEmpty($placeholders, 'MDT placeholder enemies should not be included in the builder collection.');
             $this->assertFalse($result->has($placeholderEnemy->id));
@@ -233,7 +234,7 @@ final class EnemyRepositoryTest extends PublicTestCase
     {
         // Arrange - a boss of another dungeon, so the placeholder is the only enemy of that npc in this mapping version
         $mappingVersion = $this->getTempleOfSethralissMappingVersion();
-        $enemy          = $this->createEnemyForNpc($mappingVersion, self::OTHER_DUNGEON_BOSS_NPC_ID, Enemy::SEASONAL_TYPE_MDT_PLACEHOLDER);
+        $enemy          = $this->createEnemyForNpc($mappingVersion, self::OTHER_DUNGEON_BOSS_NPC_ID, EnemySeasonalType::MdtPlaceholder);
 
         try {
             // Act
@@ -273,7 +274,7 @@ final class EnemyRepositoryTest extends PublicTestCase
             ->firstOrFail();
     }
 
-    private function createEnemyForNpc(MappingVersion $mappingVersion, int $npcId, ?string $seasonalType): Enemy
+    private function createEnemyForNpc(MappingVersion $mappingVersion, int $npcId, ?EnemySeasonalType $seasonalType): Enemy
     {
         $baseEnemy  = $mappingVersion->enemies()->firstOrFail();
         $attributes = $baseEnemy->only($baseEnemy->getFillable());

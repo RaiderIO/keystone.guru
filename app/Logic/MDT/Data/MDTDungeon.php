@@ -16,10 +16,12 @@ use App\Logic\MDT\Exception\FacadeNotConfiguredException;
 use App\Logic\MDT\Exception\InvalidMDTDungeonException;
 use App\Logic\MDT\Exception\InvalidMDTExpansionException;
 use App\Models\Dungeon;
+use App\Models\Enemies\EnemySeasonalType;
 use App\Models\Enemy;
 use App\Models\Expansion;
-use App\Models\Faction;
 use App\Models\Floor\Floor;
+use App\Models\Mapping\MapObjectFaction;
+use App\Models\Mapping\MapObjectTeeming;
 use App\Models\Mapping\MappingVersion;
 use App\Models\Npc\Npc;
 use App\Service\Cache\CacheServiceInterface;
@@ -259,10 +261,10 @@ class MDTDungeon
                             'mdt_y'     => $clone['y'],
                             'lat'       => $clone['lat'],
                             'lng'       => $clone['lng'],
-                            'teeming'   => isset($clone['teeming']) && $clone['teeming'] ? Enemy::TEEMING_VISIBLE : null,
+                            'teeming'   => isset($clone['teeming']) && $clone['teeming'] ? MapObjectTeeming::Visible : null,
                             'faction'   => isset($clone['faction']) ?
-                                ((int)$clone['faction'] === 1 ? Faction::FACTION_HORDE : Faction::FACTION_ALLIANCE)
-                                : 'any',
+                                ((int)$clone['faction'] === 1 ? MapObjectFaction::Horde : MapObjectFaction::Alliance)
+                                : MapObjectFaction::Any,
                             // A clone may carry its own count, superseding its NPC's count for that clone alone
                             // (MDT 6.2.10 gave Temple of Sethraliss' G30 different enemy forces than G29 this way).
                             'enemy_forces_override'         => isset($clone['count']) ? (int)$clone['count'] : null,
@@ -283,23 +285,23 @@ class MDTDungeon
                         $enemy->setRelation('npc', $npc);
 
                         if ($npc->isEmissary()) {
-                            $enemy->seasonal_type = Enemy::SEASONAL_TYPE_BEGUILING;
+                            $enemy->seasonal_type = EnemySeasonalType::Beguiling;
                         }
 
                         if ($npc->isAwakened()) {
-                            $enemy->seasonal_type = Enemy::SEASONAL_TYPE_AWAKENED;
+                            $enemy->seasonal_type = EnemySeasonalType::Awakened;
                         }
 
                         if ($npc->isEncrypted()) {
-                            $enemy->seasonal_type = Enemy::SEASONAL_TYPE_ENCRYPTED;
+                            $enemy->seasonal_type = EnemySeasonalType::Encrypted;
                         }
 
                         if (isset($clone['inspiring']) && $clone['inspiring']) {
-                            $enemy->seasonal_type = Enemy::SEASONAL_TYPE_INSPIRING;
+                            $enemy->seasonal_type = EnemySeasonalType::Inspiring;
                         }
 
                         if (isset($clone['disguised']) && $clone['disguised']) {
-                            $enemy->seasonal_type = Enemy::SEASONAL_TYPE_SHROUDED;
+                            $enemy->seasonal_type = EnemySeasonalType::Shrouded;
                             $enemy->lat += 2;
                             $enemy->lng += 2;
                         }

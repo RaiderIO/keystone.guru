@@ -3,6 +3,7 @@
 namespace Tests\Feature\App\Service\MDT;
 
 use App\Models\DungeonKey;
+use App\Models\Enemies\EnemySeasonalType;
 use App\Models\Enemy;
 use App\Models\KillZone\KillZone;
 use App\Models\Npc\NpcEnemyForces;
@@ -147,7 +148,7 @@ class MDTImportStringServicePullsTest extends MDTImportStringServiceTestBase
             // the test fails on something it never guaranteed.
             // Positive enemy forces, and not shrouded (whose forces come from the mapping version), so the
             // route's enemy forces show which value the import fell back to.
-            $hasNpcEnemyForces = static fn(Enemy $enemy): bool => !in_array($enemy->seasonal_type, [Enemy::SEASONAL_TYPE_SHROUDED, Enemy::SEASONAL_TYPE_SHROUDED_ZUL_GAMUX], true) &&
+            $hasNpcEnemyForces = static fn(Enemy $enemy): bool => !in_array($enemy->seasonal_type, [EnemySeasonalType::Shrouded, EnemySeasonalType::ShroudedZulGamux], true) &&
                 NpcEnemyForces::query()
                     ->where('mapping_version_id', $enemy->mapping_version_id)
                     ->where('npc_id', $enemy->npc_id)
@@ -207,7 +208,7 @@ class MDTImportStringServicePullsTest extends MDTImportStringServiceTestBase
 
         try {
             // Arrange
-            $hasNpcEnemyForces = static fn(Enemy $enemy): bool => !in_array($enemy->seasonal_type, [Enemy::SEASONAL_TYPE_SHROUDED, Enemy::SEASONAL_TYPE_SHROUDED_ZUL_GAMUX], true) &&
+            $hasNpcEnemyForces = static fn(Enemy $enemy): bool => !in_array($enemy->seasonal_type, [EnemySeasonalType::Shrouded, EnemySeasonalType::ShroudedZulGamux], true) &&
                 NpcEnemyForces::query()
                     ->where('mapping_version_id', $enemy->mapping_version_id)
                     ->where('npc_id', $enemy->npc_id)

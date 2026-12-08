@@ -7,10 +7,11 @@ use App\Logic\MapContext\Map\MapContextDungeonRoute;
 use App\Models\Dungeon;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\Enemy;
-use App\Models\Faction;
 use App\Models\Floor\Floor;
 use App\Models\GameVersion\GameVersion;
 use App\Models\LiveSession\LiveSession;
+use App\Models\Mapping\MapObjectFaction;
+use App\Models\Mapping\MapObjectTeeming;
 use App\Models\Mapping\MappingVersion;
 use App\Models\Season;
 use App\Models\User;
@@ -176,26 +177,26 @@ if ($isAdmin) {
                 'description' => __('view_common.maps.map.no_teeming')
             ],
             [
-                'key'         => Enemy::TEEMING_VISIBLE,
+                'key'         => MapObjectTeeming::Visible->value,
                 'description' => __('view_common.maps.map.visible_teeming')
             ],
             [
-                'key'         => Enemy::TEEMING_HIDDEN,
+                'key'         => MapObjectTeeming::Hidden->value,
                 'description' => __('view_common.maps.map.hidden_teeming')
             ],
         ],
         // Display options for changing Faction status for map objects
         'factions'       => [
             [
-                'key'         => 'any',
+                'key'         => MapObjectFaction::Any->value,
                 'description' => __('view_common.maps.map.any')
             ],
             [
-                'key'         => Faction::FACTION_ALLIANCE,
+                'key'         => MapObjectFaction::Alliance->value,
                 'description' => __('factions.alliance')
             ],
             [
-                'key'         => Faction::FACTION_HORDE,
+                'key'         => MapObjectFaction::Horde->value,
                 'description' => __('factions.horde')
             ],
         ],

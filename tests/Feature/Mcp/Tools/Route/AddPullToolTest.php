@@ -8,6 +8,7 @@ use App\Logic\Structs\LatLng;
 use App\Mcp\Servers\KeystoneGuruServer;
 use App\Mcp\Tools\Route\AddPullTool;
 use App\Models\Dungeon;
+use App\Models\Enemies\EnemySeasonalType;
 use App\Models\Enemy;
 use App\Models\EnemyPack;
 use App\Models\Faction;
@@ -287,7 +288,7 @@ final class AddPullToolTest extends McpTestCase
         /** @var Enemy $placeholder */
         $placeholder          = $pack->enemies->firstOrFail();
         $originalSeasonalType = $placeholder->seasonal_type;
-        $placeholder->update(['seasonal_type' => Enemy::SEASONAL_TYPE_MDT_PLACEHOLDER]);
+        $placeholder->update(['seasonal_type' => EnemySeasonalType::MdtPlaceholder]);
 
         try {
             // Act
@@ -315,7 +316,7 @@ final class AddPullToolTest extends McpTestCase
         /** @var Enemy $placeholder */
         $placeholder          = $pack->enemies->firstOrFail();
         $originalSeasonalType = $placeholder->seasonal_type;
-        $placeholder->update(['seasonal_type' => Enemy::SEASONAL_TYPE_MDT_PLACEHOLDER]);
+        $placeholder->update(['seasonal_type' => EnemySeasonalType::MdtPlaceholder]);
 
         try {
             // Act
@@ -342,7 +343,7 @@ final class AddPullToolTest extends McpTestCase
         $dungeonRoute               = $this->createDungeonRoute($user, $dungeon, $mappingVersion);
         [$pack]                     = $this->getPacksWithEnemies($mappingVersion, 1);
         $originalSeasonalTypes      = $pack->enemies->pluck('seasonal_type', 'id')->all();
-        Enemy::query()->whereIn('id', array_keys($originalSeasonalTypes))->update(['seasonal_type' => Enemy::SEASONAL_TYPE_MDT_PLACEHOLDER]);
+        Enemy::query()->whereIn('id', array_keys($originalSeasonalTypes))->update(['seasonal_type' => EnemySeasonalType::MdtPlaceholder]);
 
         try {
             // Act
@@ -372,7 +373,7 @@ final class AddPullToolTest extends McpTestCase
         /** @var Enemy $encryptedEnemy */
         $encryptedEnemy       = $pack->enemies->firstOrFail();
         $originalSeasonalType = $encryptedEnemy->seasonal_type;
-        $encryptedEnemy->update(['seasonal_type' => Enemy::SEASONAL_TYPE_ENCRYPTED]);
+        $encryptedEnemy->update(['seasonal_type' => EnemySeasonalType::Encrypted]);
 
         try {
             // Act

@@ -10,6 +10,7 @@ use App\Models\DungeonTransport;
 use App\Models\Faction;
 use App\Models\Floor\Floor;
 use App\Models\KillZone\KillZone;
+use App\Models\Mapping\MapObjectFaction;
 use App\Models\Mapping\MappingVersion;
 use App\Service\Coordinates\CoordinatesServiceInterface;
 use App\Service\KillZonePath\KillZonePathServiceInterface;
@@ -149,15 +150,15 @@ final class KillZonePathServiceTransportTest extends PublicTestCase
     }
 
     /**
-     * @param string $routeFaction     The key of the route's faction
-     * @param string $transportFaction The faction of both ends of the transport
+     * @param string           $routeFaction     The key of the route's faction
+     * @param MapObjectFaction $transportFaction The faction of both ends of the transport
      */
     #[Test]
     #[DataProvider('factionProvider')]
     public function findPathsToKillZones_givenTransportFaction_takesOnlyTransportsTheRouteFactionCanUse(
-        string $routeFaction,
-        string $transportFaction,
-        bool   $expectTransport,
+        string           $routeFaction,
+        MapObjectFaction $transportFaction,
+        bool             $expectTransport,
     ): void {
         // Arrange
         $dungeonRoute = $this->createDungeonRoute($routeFaction);
@@ -181,15 +182,15 @@ final class KillZonePathServiceTransportTest extends PublicTestCase
     }
 
     /**
-     * @return array<string, array{string, string, bool}>
+     * @return array<string, array{string, MapObjectFaction, bool}>
      */
     public static function factionProvider(): array
     {
         return [
-            'horde route, alliance transport'       => [Faction::FACTION_HORDE, Faction::FACTION_ALLIANCE, false],
-            'horde route, horde transport'          => [Faction::FACTION_HORDE, Faction::FACTION_HORDE, true],
-            'horde route, any faction transport'    => [Faction::FACTION_HORDE, Faction::FACTION_ANY, true],
-            'unspecified route, alliance transport' => [Faction::FACTION_UNSPECIFIED, Faction::FACTION_ALLIANCE, true],
+            'horde route, alliance transport'       => [Faction::FACTION_HORDE, MapObjectFaction::Alliance, false],
+            'horde route, horde transport'          => [Faction::FACTION_HORDE, MapObjectFaction::Horde, true],
+            'horde route, any faction transport'    => [Faction::FACTION_HORDE, MapObjectFaction::Any, true],
+            'unspecified route, alliance transport' => [Faction::FACTION_UNSPECIFIED, MapObjectFaction::Alliance, true],
         ];
     }
 
@@ -392,13 +393,13 @@ final class KillZonePathServiceTransportTest extends PublicTestCase
      * @return array{DungeonTransport, DungeonTransport}
      */
     private function createTransportPair(
-        Floor  $floor,
-        float  $xYards,
-        float  $yYards,
-        Floor  $otherFloor,
-        float  $otherXYards,
-        float  $otherYYards,
-        string $faction = Faction::FACTION_ANY,
+        Floor            $floor,
+        float            $xYards,
+        float            $yYards,
+        Floor            $otherFloor,
+        float            $otherXYards,
+        float            $otherYYards,
+        MapObjectFaction $faction = MapObjectFaction::Any,
     ): array {
         $transport      = $this->createTransport($floor, $xYards, $yYards, null, $faction);
         $otherTransport = $this->createTransport($otherFloor, $otherXYards, $otherYYards, $transport->id, $faction);
@@ -408,11 +409,11 @@ final class KillZonePathServiceTransportTest extends PublicTestCase
     }
 
     private function createTransport(
-        Floor  $floor,
-        float  $xYards,
-        float  $yYards,
-        ?int   $linkedDungeonTransportId = null,
-        string $faction = Faction::FACTION_ANY,
+        Floor            $floor,
+        float            $xYards,
+        float            $yYards,
+        ?int             $linkedDungeonTransportId = null,
+        MapObjectFaction $faction = MapObjectFaction::Any,
     ): DungeonTransport {
         // A facade floor has no in-game coordinates of its own, so place its end where it would be on the zone floor
         $latLng = $this->latLngAt($floor->facade ? $this->floor : $floor, $xYards, $yYards);

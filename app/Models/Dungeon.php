@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Logic\MDT\Conversion;
 use App\Models\DungeonRoute\DungeonRoute;
+use App\Models\Enemies\EnemySeasonalType;
 use App\Models\Floor\Floor;
 use App\Models\GameVersion\GameVersion;
 use App\Models\Interfaces\CombatLogCriterionModelInterface;
@@ -510,7 +511,7 @@ class Dungeon extends Model implements CombatLogCriterionModelInterface, Mapping
             // If we don't show em - don't take em into account for health calculations
             ->where(function ($query) {
                 $query->whereNull('enemies.seasonal_type')
-                    ->orWhere('enemies.seasonal_type', '!=', Enemy::SEASONAL_TYPE_MDT_PLACEHOLDER);
+                    ->orWhere('enemies.seasonal_type', '!=', EnemySeasonalType::MdtPlaceholder);
             })
             ->first();
 
