@@ -11,6 +11,7 @@ use App\Models\Dungeon;
 use App\Models\GameServerRegion;
 use App\Models\GameVersion\GameVersion;
 use App\Models\Npc\Npc;
+use App\Models\Spell\KnownSpell;
 use App\Models\Spell\Spell;
 use App\Repositories\Interfaces\Spell\SpellTuningChangeRepositoryInterface;
 use App\Service\Compendium\SpellCompendiumServiceInterface;
@@ -72,7 +73,9 @@ class SpellCompendiumController extends Controller
         $spell->load(['gameVersion', 'dungeons.expansion', 'characteristic', 'descriptionTranslation']);
 
         // type/characteristics/npcHealths are what the NPC links' hover tooltips read (#4096)
-        $npcs = $spell->npcs()->with(['classification', 'dungeons', 'type', 'characteristics', 'npcHealths'])->get();
+        $npcs = KnownSpell::isBlockedInCombatLogs($spell->id)
+            ? new EloquentCollection()
+            : $spell->npcs()->with(['classification', 'dungeons', 'type', 'characteristics', 'npcHealths'])->get();
 
         return view('compendium.spell.show', [
             'spell'     => $spell,

@@ -12,11 +12,13 @@ use App\Models\Dungeon;
 use App\Models\GameServerRegion;
 use App\Models\GameVersion\GameVersion;
 use App\Models\Npc\Npc;
+use App\Models\Spell\KnownSpell;
 use App\Service\Compendium\NpcCompendiumServiceInterface;
 use App\Service\Dungeon\DungeonServiceInterface;
 use App\Service\Season\SeasonServiceInterface;
 use Exception;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Query\JoinClause;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -63,7 +65,16 @@ class NpcCompendiumController extends Controller
             return redirect(route('npc.compendium.show', $npc), 301);
         }
 
-        $npc->load(['classification', 'type', 'dungeons.expansion', 'npcSpells', 'npcHealths', 'characteristics', 'spells', 'spells.descriptionTranslation']);
+        $npc->load([
+            'classification',
+            'type',
+            'dungeons.expansion',
+            'npcSpells',
+            'npcHealths',
+            'characteristics',
+            'spells' => static fn(BelongsToMany $query) => $query->whereNotIn('spells.id', KnownSpell::combatLogBlockedSpellIds()),
+            'spells.descriptionTranslation',
+        ]);
 
         $currentGameVersion = GameVersion::getUserOrDefaultGameVersion($request->user());
 

@@ -7,6 +7,7 @@ use App\Logic\CombatLog\CombatLogEntry;
 use App\Models\AffixGroup\AffixGroup;
 use App\Models\CombatLog\CombatLogEncounterObservation;
 use App\Models\Dungeon;
+use App\Models\Spell\KnownSpell;
 use App\Repositories\Database\CombatLog\CombatLogEncounterObservationRepository;
 use App\Service\CombatLog\DataExtractors\EncounterMechanicDataExtractor;
 use App\Service\CombatLog\Dtos\DataExtraction\DataExtractionCurrentDungeon;
@@ -729,6 +730,26 @@ final class EncounterMechanicDataExtractorTest extends PublicTestCase
         // Assert
         $castCounts = CombatLogEncounterObservation::query()->where('combat_log_path', self::COMBAT_LOG_PATH)->sole()->data['cast_counts'];
         $this->assertSame([501 => 2, 502 => 1], $castCounts);
+    }
+
+    #[Test]
+    public function afterExtract_givenACastOfABlockedSpell_leavesItOutOfTheCastCounts(): void
+    {
+        // Arrange
+        $extractor = $this->createExtractor();
+        $events    = [
+            $this->encounterStart(0),
+            $this->cast(1_000, self::BOSS_GUID, self::FLAGS_HOSTILE, 501),
+            $this->cast(1_000, self::BOSS_GUID, self::FLAGS_HOSTILE, KnownSpell::MeerahsJukebox->value),
+            $this->encounterEnd(20_000, true),
+        ];
+
+        // Act
+        $this->extract($extractor, $events);
+
+        // Assert
+        $castCounts = CombatLogEncounterObservation::query()->where('combat_log_path', self::COMBAT_LOG_PATH)->sole()->data['cast_counts'];
+        $this->assertSame([501 => 1], $castCounts);
     }
 
     #[Test]

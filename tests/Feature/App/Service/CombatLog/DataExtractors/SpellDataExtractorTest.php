@@ -14,6 +14,7 @@ use App\Models\CombatLog\SpellProperty;
 use App\Models\Dungeon;
 use App\Models\Npc\Npc;
 use App\Models\Npc\NpcSpell;
+use App\Models\Spell\KnownSpell;
 use App\Models\Spell\Spell as SpellModel;
 use App\Models\Spell\SpellCategory;
 use App\Models\Spell\SpellDungeon;
@@ -222,6 +223,67 @@ final class SpellDataExtractorTest extends PublicTestCase
             'combat_log_path' => self::COMBAT_LOG_PATH,
         ], 'combatlog');
         $this->assertSame(1, $this->result->toArray()['createdSpells']);
+    }
+
+    #[Test]
+    public function extractData_givenAnNpcBuffedByABlockedSpell_doesNotAssignTheSpell(): void
+    {
+        // Arrange - the toy's aura lands on the NPC, which then reads as the NPC buffing itself
+        $this->createTestNpc();
+        $blockedSpellId = KnownSpell::MeerahsJukebox->value;
+        $rawEvent       = str_replace(
+            sprintf('%d,"TestSpell"', self::SPELL_ID),
+            sprintf('%d,"Meerah\'s Jukebox"', $blockedSpellId),
+            self::RAW_BUFF_EVENT,
+        );
+
+        DB::beginTransaction();
+        DB::connection('combatlog')->beginTransaction();
+
+        try {
+            $extractor = $this->makeExtractor();
+
+            // Act
+            $this->runExtract($extractor, [$this->parsedEvent($rawEvent)]);
+
+            // Assert
+            $this->assertFalse(NpcSpell::where('npc_id', self::NPC_ID)->where('spell_id', $blockedSpellId)->exists());
+            $this->assertFalse(CombatLogNpcEvent::where('npc_id', self::NPC_ID)->where('model_id', $blockedSpellId)->exists());
+            $this->assertFalse(CombatLogSpellPropertyObservation::where('spell_id', $blockedSpellId)->where('combat_log_path', self::COMBAT_LOG_PATH)->exists());
+            $this->assertSame(0, $this->result->toArray()['createdNpcSpells']);
+        } finally {
+            DB::rollBack();
+            DB::connection('combatlog')->rollBack();
+        }
+    }
+
+    #[Test]
+    public function extractData_givenAPlayerInterruptingABlockedSpell_recordsNoInterruptObservation(): void
+    {
+        // Arrange
+        $this->createTestNpc();
+        $blockedSpellId = KnownSpell::MeerahsJukebox->value;
+        $rawEvent       = str_replace(
+            sprintf('%d,"TestSpell"', self::SPELL_ID),
+            sprintf('%d,"Meerah\'s Jukebox"', $blockedSpellId),
+            self::RAW_INTERRUPT_EVENT,
+        );
+
+        DB::beginTransaction();
+        DB::connection('combatlog')->beginTransaction();
+
+        try {
+            $extractor = $this->makeExtractor();
+
+            // Act
+            $this->runExtract($extractor, [$this->parsedEvent($rawEvent)]);
+
+            // Assert
+            $this->assertFalse(CombatLogSpellPropertyObservation::where('spell_id', $blockedSpellId)->where('combat_log_path', self::COMBAT_LOG_PATH)->exists());
+        } finally {
+            DB::rollBack();
+            DB::connection('combatlog')->rollBack();
+        }
     }
 
     #[Test]

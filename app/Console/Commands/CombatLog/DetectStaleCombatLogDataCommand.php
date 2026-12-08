@@ -3,11 +3,17 @@
 namespace App\Console\Commands\CombatLog;
 
 use App\Models\CombatLog\CombatLogNpcCharacteristicObservation;
+use App\Models\CombatLog\CombatLogNpcEvent;
+use App\Models\CombatLog\CombatLogNpcEventType;
+use App\Models\CombatLog\CombatLogSpellEvent;
 use App\Models\CombatLog\CombatLogSpellPropertyObservation;
 use App\Models\CombatLog\SpellProperty;
 use App\Models\Npc\NpcCharacteristic;
+use App\Models\Npc\NpcSpell;
+use App\Models\Spell\KnownSpell;
 use App\Models\Spell\Spell;
 use App\Models\Spell\SpellCounter;
+use App\Models\Spell\SpellDungeon;
 use App\Models\Spell\SpellImmunity;
 use App\Models\Spell\SpellMissType;
 use App\Service\CombatLog\CombatLogActivityEventServiceInterface;
@@ -21,7 +27,7 @@ class DetectStaleCombatLogDataCommand extends Command
 {
     protected $signature = 'combatlog:detectstaledata';
 
-    protected $description = 'Removes stale NPC characteristics and spell properties that have no recent observation, and prunes old observation rows.';
+    protected $description = 'Removes everything recorded for blocked spells, stale NPC characteristics and spell properties that have no recent observation, and prunes old observation rows.';
 
     /** @var Collection<int, int>|null */
     private ?Collection $currentSeasonDungeonIds = null;
@@ -49,6 +55,7 @@ class DetectStaleCombatLogDataCommand extends Command
             $this->observationRetentionDays(),
         ));
 
+        $this->removeBlockedSpellData();
         $this->removeStaleNpcCharacteristics();
         $this->removeStaleSpellProperties();
         $this->pruneOldObservations();
@@ -139,6 +146,36 @@ class DetectStaleCombatLogDataCommand extends Command
     private function getPruneCutoff(): ?string
     {
         return $this->getDataDates()->get($this->observationRetentionDays() - 1);
+    }
+
+    /**
+     * Deletes every combat-log-derived row recorded for a spell on KnownSpell::COMBAT_LOG_BLOCKED_SPELLS, without
+     * writing removal events - the spell should never have shown up in the feed at all. Not scoped to the current
+     * season: a blocked spell is wrong in every dungeon.
+     */
+    private function removeBlockedSpellData(): void
+    {
+        $blockedSpellIds = KnownSpell::combatLogBlockedSpellIds();
+
+        $npcSpellCount     = NpcSpell::query()->whereIn('spell_id', $blockedSpellIds)->toBase()->delete();
+        $spellDungeonCount = SpellDungeon::query()->whereIn('spell_id', $blockedSpellIds)->toBase()->delete();
+        $npcEventCount     = CombatLogNpcEvent::query()
+            ->where('event_type', CombatLogNpcEventType::SpellAssigned)
+            ->where('model_class', Spell::class)
+            ->whereIn('model_id', $blockedSpellIds)
+            ->toBase()
+            ->delete();
+        $spellEventCount       = CombatLogSpellEvent::query()->whereIn('spell_id', $blockedSpellIds)->toBase()->delete();
+        $spellObservationCount = CombatLogSpellPropertyObservation::query()->whereIn('spell_id', $blockedSpellIds)->toBase()->delete();
+
+        $this->info(sprintf(
+            'combatlog:detectstaledata — blocked spells removed npc_spells=%d spell_dungeons=%d npc_events=%d spell_events=%d spell_observations=%d',
+            $npcSpellCount,
+            $spellDungeonCount,
+            $npcEventCount,
+            $spellEventCount,
+            $spellObservationCount,
+        ));
     }
 
     private function removeStaleNpcCharacteristics(): void

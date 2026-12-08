@@ -13,6 +13,7 @@ use App\Models\CombatLog\CombatLogSpellPropertyObservation;
 use App\Models\CombatLog\SpellProperty;
 use App\Models\Dungeon;
 use App\Models\Npc\NpcSpell;
+use App\Models\Spell\KnownSpell;
 use App\Models\Spell\Spell;
 use App\Models\Spell\SpellCounter;
 use App\Models\Spell\SpellDungeon;
@@ -126,6 +127,36 @@ final class SpellCounterDataExtractorTest extends PublicTestCase
             ->where('model_class', Spell::class)
             ->where('model_id', $castSpellId)
             ->count());
+    }
+
+    #[Test]
+    public function extractData_givenTheCounteredSpellIsBlocked_recordsNothing(): void
+    {
+        // Arrange - the same Vanish signature as above, but the NPC's cast is a blocked spell
+        $castSpellId   = KnownSpell::MeerahsJukebox->value;
+        $debuffSpellId = 9990002;
+        $this->createTestSpell($debuffSpellId, 12000);
+
+        DB::beginTransaction();
+        DB::connection('combatlog')->beginTransaction();
+
+        try {
+            // Act
+            $this->runExtract([
+                $this->npcCastStart(0, $castSpellId, 'Lens Flare'),
+                $this->debuffApplied(0, $debuffSpellId, 'Lens Flare', null),
+                $this->debuffRemoved(1999, $debuffSpellId, 'Lens Flare', null),
+                $this->playerCastSuccess(2000, VanishSpellCounterDefinition::SPELL_ID_VANISH_CAST, 'Vanish'),
+            ]);
+
+            // Assert
+            $this->assertSame(0, $this->result->toArray()['addedSpellCounters']);
+            $this->assertFalse(NpcSpell::where('npc_id', self::CREATURE_NPC_ID)->where('spell_id', $castSpellId)->exists());
+            $this->assertFalse(CombatLogSpellPropertyObservation::where('spell_id', $castSpellId)->where('combat_log_path', self::COMBAT_LOG_PATH)->exists());
+        } finally {
+            DB::rollBack();
+            DB::connection('combatlog')->rollBack();
+        }
     }
 
     #[Test]

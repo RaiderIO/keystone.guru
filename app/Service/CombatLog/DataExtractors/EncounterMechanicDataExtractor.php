@@ -10,6 +10,7 @@ use App\Logic\CombatLog\SpecialEvents\EncounterEnd\EncounterEndInterface;
 use App\Logic\CombatLog\SpecialEvents\EncounterStart\EncounterStartInterface;
 use App\Logic\CombatLog\SpecialEvents\SpecialEvent;
 use App\Logic\CombatLog\SpecialEvents\UnitDied;
+use App\Models\Spell\KnownSpell;
 use App\Repositories\Interfaces\CombatLog\CombatLogEncounterObservationRepositoryInterface;
 use App\Service\CombatLog\DataExtractors\EncounterMechanics\EncounterObservation;
 use App\Service\CombatLog\Dtos\DataExtraction\DataExtractionCurrentDungeon;
@@ -181,7 +182,7 @@ class EncounterMechanicDataExtractor implements DataExtractorInterface
             }
         } elseif (isset(self::CAST_EVENTS[$eventName])) {
             $prefix = $combatLogEvent->getPrefix();
-            if ($prefix instanceof Range) {
+            if ($prefix instanceof Range && !KnownSpell::isBlockedInCombatLogs($prefix->getSpellId())) {
                 $encounterObservation->recordCast($sourceGuid, $prefix->getSpellId(), $eventName === self::EVENT_SPELL_CAST_START, $timestampMs);
             }
         } elseif ($eventName === self::EVENT_SPELL_SUMMON) {

@@ -5,13 +5,17 @@ namespace Tests\Feature\App\Console\Commands\CombatLog;
 use App\Console\Commands\CombatLog\DetectStaleCombatLogDataCommand;
 use App\Models\Characteristic;
 use App\Models\CombatLog\CombatLogNpcCharacteristicObservation;
+use App\Models\CombatLog\CombatLogNpcEvent;
 use App\Models\CombatLog\CombatLogNpcEventType;
+use App\Models\CombatLog\CombatLogSpellEvent;
 use App\Models\CombatLog\CombatLogSpellEventType;
 use App\Models\CombatLog\CombatLogSpellPropertyObservation;
 use App\Models\CombatLog\SpellProperty;
 use App\Models\Npc\Npc;
 use App\Models\Npc\NpcCharacteristic;
 use App\Models\Npc\NpcDungeon;
+use App\Models\Npc\NpcSpell;
+use App\Models\Spell\KnownSpell;
 use App\Models\Spell\Spell;
 use App\Models\Spell\SpellCounter;
 use App\Models\Spell\SpellDungeon;
@@ -173,6 +177,56 @@ final class DetectStaleCombatLogDataCommandTest extends PublicTestCase
             'spell_id'   => self::SPELL_ID,
             'dungeon_id' => $this->getCurrentSeasonDungeonId(),
         ]);
+    }
+
+    #[Test]
+    public function handle_givenRowsForABlockedSpell_removesThemAndKeepsOtherSpells(): void
+    {
+        // Arrange - the same rows for a blocked spell and an ordinary one; no observation history, so the stale
+        // phases skip and only the blocked spell cleanup can remove anything
+        $blockedSpellId = KnownSpell::MeerahsJukebox->value;
+        $dungeonId      = $this->getCurrentSeasonDungeonId();
+        $this->createTestNpc();
+        $this->createTestSpell();
+        foreach ([$blockedSpellId, self::SPELL_ID] as $spellId) {
+            NpcSpell::create(['npc_id' => self::NPC_ID, 'spell_id' => $spellId]);
+            SpellDungeon::query()->insertOrIgnore(['spell_id' => $spellId, 'dungeon_id' => $dungeonId]);
+            CombatLogNpcEvent::create([
+                'npc_id'          => self::NPC_ID,
+                'event_type'      => CombatLogNpcEventType::SpellAssigned,
+                'model_class'     => Spell::class,
+                'model_id'        => $spellId,
+                'combat_log_path' => '/tmp/test.log',
+            ]);
+            CombatLogSpellEvent::create([
+                'spell_id'        => $spellId,
+                'event_type'      => CombatLogSpellEventType::PropertyChanged,
+                'property'        => SpellProperty::Aura,
+                'combat_log_path' => '/tmp/test.log',
+            ]);
+            CombatLogSpellPropertyObservation::create([
+                'spell_id'        => $spellId,
+                'property'        => SpellProperty::Aura,
+                'observed_on'     => now()->toDateString(),
+                'combat_log_path' => '/tmp/test.log',
+            ]);
+        }
+
+        // Act
+        $this->artisan(DetectStaleCombatLogDataCommand::class)->assertSuccessful();
+
+        // Assert
+        $this->assertDatabaseMissing('npc_spells', ['spell_id' => $blockedSpellId]);
+        $this->assertDatabaseMissing('spell_dungeons', ['spell_id' => $blockedSpellId]);
+        $this->assertDatabaseMissing('combat_log_npc_events', ['model_class' => Spell::class, 'model_id' => $blockedSpellId], 'combatlog');
+        $this->assertDatabaseMissing('combat_log_spell_events', ['spell_id' => $blockedSpellId], 'combatlog');
+        $this->assertDatabaseMissing('combat_log_spell_property_observations', ['spell_id' => $blockedSpellId], 'combatlog');
+
+        $this->assertDatabaseHas('npc_spells', ['npc_id' => self::NPC_ID, 'spell_id' => self::SPELL_ID]);
+        $this->assertDatabaseHas('spell_dungeons', ['spell_id' => self::SPELL_ID, 'dungeon_id' => $dungeonId]);
+        $this->assertDatabaseHas('combat_log_npc_events', ['model_class' => Spell::class, 'model_id' => self::SPELL_ID], 'combatlog');
+        $this->assertDatabaseHas('combat_log_spell_events', ['spell_id' => self::SPELL_ID], 'combatlog');
+        $this->assertDatabaseHas('combat_log_spell_property_observations', ['spell_id' => self::SPELL_ID], 'combatlog');
     }
 
     #[Test]
