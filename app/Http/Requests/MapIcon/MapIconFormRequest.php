@@ -54,7 +54,7 @@ class MapIconFormRequest extends FormRequest
             'map_icon_type_id' => [
                 'nullable',
                 Rule::exists(MapIconType::class, 'id'),
-                new MapIconTypeRoleCheckRule(),
+                new MapIconTypeRoleCheckRule($this->user()),
             ],
             'linked_awakened_obelisk_id' => 'nullable|int',
             'lat'                        => 'numeric',

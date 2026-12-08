@@ -1,12 +1,6 @@
 parameters:
 	ignoreErrors:
 		-
-			message: '#^Calling Illuminate\\Support\\Facades\\Auth\:\:login\(\) is forbidden, reads request state below the request layer, see \.claude/CLAUDE\.md "Request state stays in the request layer"\. \[Illuminate\\Support\\Facades\\Auth\:\:login\(\) matches Illuminate\\Support\\Facades\\Auth\:\:\*\(\)\]$#'
-			identifier: requestState.facade
-			count: 1
-			path: app/Console/Commands/CombatLog/IngestCombatLogRouteJson.php
-
-		-
 			message: '#^Calling Illuminate\\Support\\Facades\\Auth\:\:user\(\) is forbidden, reads request state below the request layer, see \.claude/CLAUDE\.md "Request state stays in the request layer"\. \[Illuminate\\Support\\Facades\\Auth\:\:user\(\) matches Illuminate\\Support\\Facades\\Auth\:\:\*\(\)\]$#'
 			identifier: requestState.facade
 			count: 1
@@ -41,12 +35,6 @@ parameters:
 			identifier: requestState.superglobal
 			count: 2
 			path: app/Models/User.php
-
-		-
-			message: '#^Calling Illuminate\\Support\\Facades\\Auth\:\:user\(\) is forbidden, reads request state below the request layer, see \.claude/CLAUDE\.md "Request state stays in the request layer"\. \[Illuminate\\Support\\Facades\\Auth\:\:user\(\) matches Illuminate\\Support\\Facades\\Auth\:\:\*\(\)\]$#'
-			identifier: requestState.facade
-			count: 1
-			path: app/Rules/MapIconTypeRoleCheckRule.php
 
 		-
 			message: '#^Using \$_COOKIE is forbidden, reads request state below the request layer, see \.claude/CLAUDE\.md "Request state stays in the request layer"\.$#'

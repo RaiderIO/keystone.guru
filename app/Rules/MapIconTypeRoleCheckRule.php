@@ -4,12 +4,19 @@ namespace App\Rules;
 
 use App\Models\Laratrust\Role;
 use App\Models\MapIconType;
+use App\Models\User;
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
-use Illuminate\Support\Facades\Auth;
 
 class MapIconTypeRoleCheckRule implements ValidationRule
 {
+    /**
+     * @param ?User $user The user saving the icon; null (a guest) may not save admin_only icons.
+     */
+    public function __construct(private readonly ?User $user)
+    {
+    }
+
     /**
      * @param  string  $attribute
      * @param  mixed   $value
@@ -23,7 +30,7 @@ class MapIconTypeRoleCheckRule implements ValidationRule
             $mapIconType = MapIconType::where('id', $value)->first();
 
             // Only allow admins to save admin_only icons
-            if ($mapIconType === null || $mapIconType->admin_only && !(Auth::user()?->hasRole(Role::ROLE_ADMIN) ?? false)) {
+            if ($mapIconType === null || $mapIconType->admin_only && !($this->user?->hasRole(Role::ROLE_ADMIN) ?? false)) {
                 $fail(__('rules.map_icon_type_role_check_rule.message'));
             }
         }

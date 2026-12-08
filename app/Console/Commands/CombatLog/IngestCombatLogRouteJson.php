@@ -6,7 +6,6 @@ use App\Dto\Request\CombatLog\Route\CombatLogRouteRequestDto;
 use App\Logging\StructuredLogging;
 use App\Models\User;
 use App\Service\CombatLog\CombatLogRouteDungeonRouteServiceInterface;
-use Auth;
 use Exception;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\File;
@@ -46,7 +45,6 @@ class IngestCombatLogRouteJson extends Command
 
         // We are the admin
         $admin = User::findOrFail(1);
-        Auth::login($admin);
 
         return $this->parseCreateRouteCombatLogJsonRecursively($filePath, function (string $filePath) use (
             $combatLogRouteBodyDungeonRouteService,
