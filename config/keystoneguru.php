@@ -816,6 +816,11 @@ return [
             'limit'        => (int)env('COMBAT_LOG_POLLING_LIMIT', 100),
             'download_url' => env('COMBAT_LOG_POLLING_DOWNLOAD_URL'),
 
+            // How long a run whose first attempt hit a Raider.IO 5xx/401/403 waits before the poll may
+            // re-dispatch it, once. Short enough that the run still shows up in the next hourly poll's
+            // completedAt-sorted search results, which is the only place the poll finds it again.
+            'transient_failure_retry_delay_minutes' => (int)env('COMBAT_LOG_POLLING_TRANSIENT_FAILURE_RETRY_DELAY_MINUTES', 30),
+
             // When an hour of polling is bad enough to be worth waking someone for (#4173). A run
             // that yields no data costs nothing on its own - it is blacklisted and the budget it
             // consumed is given back - so both a meaningful volume and a meaningful share of the

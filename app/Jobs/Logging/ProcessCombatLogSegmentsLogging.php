@@ -18,6 +18,11 @@ class ProcessCombatLogSegmentsLogging extends StructuredLogging implements Proce
         $this->info(__METHOD__, get_defined_vars());
     }
 
+    public function handleRetryScheduled(int $runId, string $retryAfter): void
+    {
+        $this->info(__METHOD__, get_defined_vars());
+    }
+
     public function handleDownloadingSegment(int $runId, int $segmentId, string $downloadUrl, string $tempPath): void
     {
         $this->info(__METHOD__, get_defined_vars());

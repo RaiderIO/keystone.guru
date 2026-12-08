@@ -12,6 +12,7 @@ use App\Models\Dungeon;
 use App\Models\GameServerRegion;
 use App\Models\Interfaces\CombatLogCriterionModelInterface;
 use App\Models\Season;
+use App\Repositories\Interfaces\CombatLog\ParsedCombatLogRepositoryInterface;
 use App\Service\CombatLog\CombatLogParsingCriteriaServiceInterface;
 use App\Service\CombatLog\CombatLogPollingBandServiceInterface;
 use App\Service\CombatLog\CombatLogPollingHealthServiceInterface;
@@ -43,6 +44,7 @@ class PollCombatLogRunsCommand extends Command
         private readonly CombatLogPollingHealthServiceInterface   $healthService,
         private readonly RaiderIOApiServiceInterface              $raiderIOApiService,
         private readonly SeasonServiceInterface                   $seasonService,
+        private readonly ParsedCombatLogRepositoryInterface       $parsedCombatLogRepository,
     ) {
         parent::__construct();
     }
@@ -402,6 +404,8 @@ class PollCombatLogRunsCommand extends Command
         // out to yield nothing - which can be after midnight, on a retried or backlogged job (#4173).
         $criteriaDate = Carbon::now()->toDateString();
 
+        $isFirstAttempt = false;
+
         if (!$force) {
             $now = Carbon::now();
 
@@ -414,7 +418,11 @@ class PollCombatLogRunsCommand extends Command
                 'updated_at' => $now,
             ]);
 
-            if ($inserted === 0) {
+            $isFirstAttempt = $inserted > 0;
+
+            // An existing row only lets the run through when it is due for its one retry, and the claim
+            // is a conditional update, so of two racing invocations only one gets it.
+            if (!$isFirstAttempt && !$this->parsedCombatLogRepository->claimDueRetry($run->id, $now)) {
                 $knownRunIds[$run->id] = true;
                 $dispatchCounts['skippedParsed']++;
 
@@ -435,12 +443,14 @@ class PollCombatLogRunsCommand extends Command
                 new CombatLogRunContext($run->mythicLevel, $run->affixes),
                 $criteria,
                 $criteriaDate,
+                $isFirstAttempt,
             );
         } catch (Throwable $throwable) {
             // Without a job the claim above would leave the run unparsed forever; give it back so a later
             // poll can retry. This is the one delete of a ParsedCombatLog row outside the retention sweep,
-            // and it only ever removes the row this invocation inserted a moment ago.
-            if (!$force) {
+            // and it only ever removes the row this invocation inserted a moment ago - never the row of a
+            // run that was claimed for its retry, whose retry is then spent.
+            if ($isFirstAttempt) {
                 ParsedCombatLog::query()->where('run_id', $run->id)->delete();
             }
 
@@ -473,7 +483,8 @@ class PollCombatLogRunsCommand extends Command
     }
 
     /**
-     * Marks every run in this batch that was already parsed in an earlier invocation. Only the run
+     * Marks every run in this batch that was already parsed in an earlier invocation, unless it is due
+     * for the one retry a transient Raider.IO failure earned it. Only the run
      * ids of this one batch are looked up - bounded by the configured page limit and served by the
      * unique index on run_id - so the size of parsed_combat_logs never enters into it.
      *
@@ -498,8 +509,8 @@ class PollCombatLogRunsCommand extends Command
             return;
         }
 
-        foreach (ParsedCombatLog::query()->whereIn('run_id', $runIdsToCheck)->pluck('run_id') as $runId) {
-            $knownRunIds[(int)$runId] = true;
+        foreach ($this->parsedCombatLogRepository->getRunIdsNotDueForRetry($runIdsToCheck, Carbon::now()) as $runId) {
+            $knownRunIds[$runId] = true;
         }
     }
 

@@ -5,6 +5,7 @@ namespace App\Jobs\CombatLog;
 use App\Jobs\Enums\QueueName;
 use App\Jobs\Logging\ProcessCombatLogSegmentsLoggingInterface;
 use App\Models\Season;
+use App\Repositories\Interfaces\CombatLog\ParsedCombatLogRepositoryInterface;
 use App\Service\CombatLog\CombatLogDataExtractionServiceInterface;
 use App\Service\CombatLog\CombatLogParsingCriteriaServiceInterface;
 use App\Service\CombatLog\CombatLogPollingHealthServiceInterface;
@@ -24,6 +25,7 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
+use Illuminate\Support\Carbon;
 use RuntimeException;
 use Throwable;
 
@@ -38,6 +40,9 @@ use Throwable;
  * blacklisted by the parsed_combat_logs row combatlog:pollruns wrote for it, so it is never picked up
  * again. What it must not also keep is the parsing budget it was handed on dispatch: that is given back
  * here, so the next hourly poll spends it on a run that does yield data (#4173).
+ *
+ * The one exception is a first attempt lost to a Raider.IO outage (a 5xx or a 401/403 on the segments
+ * endpoint): its row gets a retry_after, and the poll may dispatch it once more after that.
  */
 class ProcessCombatLogSegments implements ShouldBeUnique, ShouldQueue
 {
@@ -60,6 +65,9 @@ class ProcessCombatLogSegments implements ShouldBeUnique, ShouldQueue
      *                                                       because a retried or backlogged job can end up releasing
      *                                                       after midnight, and Carbon::now() would then decrement a
      *                                                       different day's row than the one that was incremented.
+     * @param bool                             $mayRetry     Whether a transient segments failure may schedule this run's
+     *                                                       one re-dispatch: only for the poll's first dispatch of a run,
+     *                                                       never for that re-dispatch or for a --force run.
      */
     public function __construct(
         private readonly Season                        $season,
@@ -68,6 +76,7 @@ class ProcessCombatLogSegments implements ShouldBeUnique, ShouldQueue
         private readonly ?CombatLogRunContextInterface $runContext = null,
         private readonly array                         $criteria = [],
         private readonly ?string                       $criteriaDate = null,
+        private readonly bool                          $mayRetry = false,
     ) {
         $this->queue = QueueName::CombatLogProcess->queueName();
     }
@@ -76,6 +85,7 @@ class ProcessCombatLogSegments implements ShouldBeUnique, ShouldQueue
         RaiderIOApiServiceInterface              $raiderIOApiService,
         CombatLogDataExtractionServiceInterface  $extractionService,
         CombatLogPollingHealthServiceInterface   $healthService,
+        ParsedCombatLogRepositoryInterface       $parsedCombatLogRepository,
         ProcessCombatLogSegmentsLoggingInterface $log,
     ): void {
         $log->handleStart($this->runId, $this->combatLogVersion);
@@ -98,6 +108,10 @@ class ProcessCombatLogSegments implements ShouldBeUnique, ShouldQueue
                 );
 
                 $this->releaseCriteriaBudget();
+
+                if ($segmentsResult->unavailableReason->isTransient()) {
+                    $this->scheduleRetry($parsedCombatLogRepository, $log);
+                }
 
                 return;
             }
@@ -245,6 +259,25 @@ class ProcessCombatLogSegments implements ShouldBeUnique, ShouldQueue
 
         app(CombatLogParsingCriteriaServiceInterface::class)
             ->releaseParsed($this->combatLogVersion, $this->criteria, $this->criteriaDate);
+    }
+
+    private function scheduleRetry(
+        ParsedCombatLogRepositoryInterface       $parsedCombatLogRepository,
+        ProcessCombatLogSegmentsLoggingInterface $log,
+    ): void {
+        // A job serialized before $mayRetry existed is restored with it uninitialized; see releaseCriteriaBudget().
+        // @phpstan-ignore isset.property
+        if (!isset($this->mayRetry) || !$this->mayRetry) {
+            return;
+        }
+
+        $retryAfter = Carbon::now()->addMinutes(
+            (int)config('keystoneguru.raider_io.combat_log_polling.transient_failure_retry_delay_minutes'),
+        );
+
+        if ($parsedCombatLogRepository->scheduleRetry($this->runId, $retryAfter)) {
+            $log->handleRetryScheduled($this->runId, $retryAfter->toDateTimeString());
+        }
     }
 
     /**
