@@ -1,12 +1,3 @@
-@extends('layouts.sitepage', [
-    'rootClass' => 'discover col-xl-8 offset-xl-2',
-    'disableDefaultRootClasses' => true,
-    'breadcrumbs' => $breadcrumbs,
-    'breadcrumbsParams' => $breadcrumbsParams,
-    'title' => __('view_dungeonroute.discover.discover.title'),
-])
-
-@section('header-title', __('view_dungeonroute.discover.discover.title'))
 <?php
 
 use App\Models\AffixGroup\AffixGroup;
@@ -20,7 +11,7 @@ use Illuminate\Support\Collection;
 /**
  * @var GameVersion                   $currentUserGameVersion
  * @var GameVersion                   $gameVersion
- * @var Expansion                     $expansion
+ * @var Expansion|null                $expansion
  * @var Season|null                   $season
  * @var Collection<int, Dungeon>      $gridDungeons
  * @var Collection<int, DungeonRoute> $dungeonroutes
@@ -29,7 +20,25 @@ use Illuminate\Support\Collection;
 
 $season ??= null;
 $expansion ??= null;
+
+$pageTitle = match (true) {
+    $expansion !== null && $season !== null => __('view_dungeonroute.discover.discover.title_named', [
+        'name' => __('seasons.name_med', ['expansion' => __($expansion->name), 'season' => $season->index]),
+    ]),
+    $expansion !== null => __('view_dungeonroute.discover.discover.title_named', ['name' => __($expansion->name)]),
+    $season !== null    => __('view_dungeonroute.discover.discover.title_named', ['name' => $season->name]),
+    default             => __('view_dungeonroute.discover.discover.title'),
+};
 ?>
+@extends('layouts.sitepage', [
+    'rootClass' => 'discover col-xl-8 offset-xl-2',
+    'disableDefaultRootClasses' => true,
+    'breadcrumbs' => $breadcrumbs,
+    'breadcrumbsParams' => $breadcrumbsParams,
+    'title' => $pageTitle,
+])
+
+@section('header-title', $pageTitle)
 @include('common.general.inline', ['path' => 'dungeonroute/discover/discover'])
 
 @section('scripts')

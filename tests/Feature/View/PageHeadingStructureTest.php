@@ -58,10 +58,11 @@ final class PageHeadingStructureTest extends PublicTestCase
     }
 
     #[Test]
-    public function discoverExpansion_givenGuest_rendersOneVisibleH1InThePageHeader(): void
+    public function discoverExpansion_givenGuest_rendersOneVisibleH1NamingTheExpansion(): void
     {
         // Arrange
-        $url = route('dungeonroutes.expansion', ['expansion' => Expansion::EXPANSION_TWW]);
+        $expansion = Expansion::query()->where('key', Expansion::EXPANSION_TWW)->firstOrFail();
+        $url       = route('dungeonroutes.expansion', ['expansion' => $expansion]);
 
         // Act
         $document = $this->renderDocument($url);
@@ -71,7 +72,7 @@ final class PageHeadingStructureTest extends PublicTestCase
         $this->assertCount(1, $headings);
         $heading = $headings->item(0);
         $this->assertNotNull($heading);
-        $this->assertSame(__('view_dungeonroute.discover.discover.title'), trim((string)$heading->textContent));
+        $this->assertSame(sprintf('%s routes', __($expansion->name)), trim((string)$heading->textContent));
         $this->assertNotContains('visually-hidden', explode(' ', (string)$heading->getAttribute('class')));
         $this->assertNotNull($heading->closest('.page_header'));
     }

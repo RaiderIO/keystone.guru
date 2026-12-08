@@ -948,16 +948,6 @@ body:has(#map_header) .offcanvas-backdrop {
     margin-top: 0.5rem;
 }
 
-/* White on darkly's #00bc8c measures 2.4:1 - each theme names a foreground that clears 4.5:1.
-   Scoped to the header so other .btn-accent buttons keep whatever their page gives them. */
-.ksg-header .btn-accent {
-    color: var(--theme-btn-accent-text) !important;
-}
-
-.ksg-header .btn-accent:hover {
-    color: var(--theme-btn-accent-hover-text) !important;
-}
-
 /* This stylesheet loads before the theme, so each rule below outranks the theme rule it replaces by
    specificity - vapor paints .bg-header .btn-info gold with !important */
 .ksg-header .navbar-second .navbar-nav .btn-info {

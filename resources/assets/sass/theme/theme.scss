@@ -643,12 +643,15 @@ body {
     border-color: var($--theme-border-accent) !important;
   }
 
+  /* !important on the colour too: Bootstrap's .btn states (and vapor's .btn) would otherwise paint the label white */
   .btn-accent {
     background-color: var($--theme-btn-accent) !important;
+    color: var($--theme-btn-accent-text) !important;
   }
 
   .btn-accent:hover {
     background-color: var($--theme-btn-accent-hover) !important;
+    color: var($--theme-btn-accent-hover-text) !important;
   }
 
   .badge.bg-success,
