@@ -5,7 +5,6 @@ namespace Tests\Feature\App\Models;
 use App\Models\PageView;
 use App\Models\User;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\Session;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
@@ -15,6 +14,7 @@ final class PageViewTest extends PublicTestCase
 {
     private const string MODEL_CLASS = 'TestModel';
     private const int    MODEL_ID    = 999999;
+    private const string SESSION_ID  = 'page-view-test-session';
 
     #[\Override]
     protected function tearDown(): void
@@ -33,11 +33,10 @@ final class PageViewTest extends PublicTestCase
     public function trackPageView_givenGuestReloadWithinThreshold_returnsFalse(): void
     {
         // Arrange
-        $this->actingAsGuest();
-        $firstViewTracked = PageView::trackPageView(self::MODEL_ID, self::MODEL_CLASS);
+        $firstViewTracked = PageView::trackPageView(null, self::SESSION_ID, self::MODEL_ID, self::MODEL_CLASS);
 
         // Act
-        $result = PageView::trackPageView(self::MODEL_ID, self::MODEL_CLASS);
+        $result = PageView::trackPageView(null, self::SESSION_ID, self::MODEL_ID, self::MODEL_CLASS);
 
         // Assert
         $this->assertTrue($firstViewTracked);
@@ -49,11 +48,10 @@ final class PageViewTest extends PublicTestCase
     public function trackPageView_givenUserViewWithinThreshold_returnsFalse(): void
     {
         // Arrange
-        $this->actingAs(User::findOrFail(1));
         $this->createPageView(1, Carbon::now()->subMinutes($this->getThresholdMinutes() - 1));
 
         // Act
-        $result = PageView::trackPageView(self::MODEL_ID, self::MODEL_CLASS);
+        $result = PageView::trackPageView(User::findOrFail(1), self::SESSION_ID, self::MODEL_ID, self::MODEL_CLASS);
 
         // Assert
         $this->assertFalse($result);
@@ -64,11 +62,10 @@ final class PageViewTest extends PublicTestCase
     public function trackPageView_givenUserViewOlderThanThreshold_returnsTrue(): void
     {
         // Arrange
-        $this->actingAs(User::findOrFail(1));
         $this->createPageView(1, Carbon::now()->subMinutes($this->getThresholdMinutes() + 1));
 
         // Act
-        $result = PageView::trackPageView(self::MODEL_ID, self::MODEL_CLASS);
+        $result = PageView::trackPageView(User::findOrFail(1), self::SESSION_ID, self::MODEL_ID, self::MODEL_CLASS);
 
         // Assert
         $this->assertTrue($result);
@@ -79,12 +76,11 @@ final class PageViewTest extends PublicTestCase
     public function trackPageView_givenOldAndRecentViewInSession_judgesTheRecentOne(): void
     {
         // Arrange
-        $this->actingAs(User::findOrFail(1));
         $this->createPageView(1, Carbon::now()->subMinutes($this->getThresholdMinutes() * 2));
         $this->createPageView(1, Carbon::now()->subMinutes(1));
 
         // Act
-        $result = PageView::trackPageView(self::MODEL_ID, self::MODEL_CLASS);
+        $result = PageView::trackPageView(User::findOrFail(1), self::SESSION_ID, self::MODEL_ID, self::MODEL_CLASS);
 
         // Assert
         $this->assertFalse($result);
@@ -95,15 +91,78 @@ final class PageViewTest extends PublicTestCase
     public function trackPageView_givenAnotherUsersRecentViewInTheSameSession_returnsTrue(): void
     {
         // Arrange
-        $this->actingAs(User::findOrFail(1));
         $this->createPageView(4, Carbon::now()->subMinutes(1));
 
         // Act
-        $result = PageView::trackPageView(self::MODEL_ID, self::MODEL_CLASS);
+        $result = PageView::trackPageView(User::findOrFail(1), self::SESSION_ID, self::MODEL_ID, self::MODEL_CLASS);
 
         // Assert
         $this->assertTrue($result);
         $this->assertSame(2, $this->countPageViews());
+    }
+
+    #[Test]
+    public function trackPageView_givenAUserWhileAnotherUserIsAuthenticated_recordsThePassedUser(): void
+    {
+        $viewer = null;
+
+        try {
+            // Arrange
+            $this->actingAs(User::findOrFail(1));
+            $viewer = User::factory()->create();
+
+            // Act
+            $result = PageView::trackPageView($viewer, self::SESSION_ID, self::MODEL_ID, self::MODEL_CLASS);
+
+            // Assert
+            $this->assertTrue($result);
+            $this->assertSame([$viewer->id], $this->getPageViewUserIds());
+        } finally {
+            $viewer?->delete();
+        }
+    }
+
+    #[Test]
+    public function trackPageView_givenNoUserWhileAUserIsAuthenticated_recordsAGuestView(): void
+    {
+        // Arrange
+        $this->actingAs(User::findOrFail(1));
+
+        // Act
+        $result = PageView::trackPageView(null, self::SESSION_ID, self::MODEL_ID, self::MODEL_CLASS);
+
+        // Assert
+        $this->assertTrue($result);
+        $this->assertSame([-1], $this->getPageViewUserIds());
+    }
+
+    #[Test]
+    public function trackPageView_givenASessionId_recordsThePassedSessionId(): void
+    {
+        // Act
+        PageView::trackPageView(null, self::SESSION_ID, self::MODEL_ID, self::MODEL_CLASS);
+
+        // Assert
+        $this->assertSame(
+            [self::SESSION_ID],
+            PageView::query()
+                ->where('model_class', self::MODEL_CLASS)
+                ->where('model_id', self::MODEL_ID)
+                ->pluck('session_id')
+                ->all(),
+        );
+    }
+
+    /**
+     * @return array<int>
+     */
+    private function getPageViewUserIds(): array
+    {
+        return PageView::query()
+            ->where('model_class', self::MODEL_CLASS)
+            ->where('model_id', self::MODEL_ID)
+            ->pluck('user_id')
+            ->all();
     }
 
     private function createPageView(int $userId, Carbon $createdAt): void
@@ -112,7 +171,7 @@ final class PageViewTest extends PublicTestCase
             'user_id'     => $userId,
             'model_id'    => self::MODEL_ID,
             'model_class' => self::MODEL_CLASS,
-            'session_id'  => Session::getId(),
+            'session_id'  => self::SESSION_ID,
             'source'      => null,
             'created_at'  => $createdAt,
             'updated_at'  => $createdAt,

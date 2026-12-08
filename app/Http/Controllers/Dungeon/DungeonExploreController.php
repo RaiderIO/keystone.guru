@@ -149,7 +149,7 @@ class DungeonExploreController extends Controller
 
             $mostRecentSeason = $seasonService->getActiveSeasonForDungeon($dungeon, GameServerRegion::getUserOrDefaultRegion($request->user()));
 
-            $dungeon->trackPageView(Dungeon::PAGE_VIEW_SOURCE_VIEW_DUNGEON);
+            $dungeon->trackPageView($request->user(), $request->session()->getId(), Dungeon::PAGE_VIEW_SOURCE_VIEW_DUNGEON);
 
             /** @var \App\Models\User|null $user */
             $user = Auth::user();
@@ -287,7 +287,7 @@ class DungeonExploreController extends Controller
 
         $mostRecentSeason = $seasonService->getActiveSeasonForDungeon($dungeon, GameServerRegion::getUserOrDefaultRegion($request->user()));
 
-        $dungeon->trackPageView(Dungeon::PAGE_VIEW_SOURCE_VIEW_DUNGEON_EMBED);
+        $dungeon->trackPageView($request->user(), $request->session()->getId(), Dungeon::PAGE_VIEW_SOURCE_VIEW_DUNGEON_EMBED);
 
         return view('dungeon.explore.gameversion.embed', array_merge($this->getFilterSettings($mostRecentSeason), [
             'gameVersion'             => $gameVersion,

@@ -21,7 +21,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\App;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Override;
@@ -329,14 +328,6 @@ class Team extends Model
             $teamUser->role = $role;
             $teamUser->save();
         }
-    }
-
-    /**
-     * @return bool Checks if the current user is a member of this team.
-     */
-    public function isCurrentUserMember(): bool
-    {
-        return $this->isUserMember(Auth::user());
     }
 
     /**

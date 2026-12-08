@@ -1,12 +1,15 @@
 <?php
 
 use App\Models\DungeonRoute\DungeonRoute;
+use App\Models\User;
 
 /**
  * @var DungeonRoute $dungeonroute
  **/
 
-$currentUserRating = $dungeonroute->getRatingByCurrentUser();
+/** @var User|null $user */
+$user              = Auth::user();
+$currentUserRating = $dungeonroute->getRatingByUser($user);
 ?>
     <!-- Rating -->
 <div class="row g-0">

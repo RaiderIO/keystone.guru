@@ -88,7 +88,7 @@ $showTitleBar = !($mapContext instanceof MapContextDungeonExplore) || $isUserAdm
                 <div class="row g-0 d-flex align-items-center">
                     @auth
                         @isset($dungeonroute)
-                                <?php $isFavoritedByCurrentUser = $dungeonroute?->isFavoritedByCurrentUser(); ?>
+                                <?php $isFavoritedByCurrentUser = $dungeonroute?->isFavoritedByUser($user); ?>
                             <div class="col-auto">
                                 <h5 class="mb-0 me-2 pt-1">
                                     <i id="route_favorited" class="fas fa-star favorite_star favorited"
@@ -427,7 +427,7 @@ $showTitleBar = !($mapContext instanceof MapContextDungeonExplore) || $isUserAdm
 
             <?php // You cannot rate your own routes ?>
         @if($dungeonroute->author_id !== Auth::id())
-                <?php $currentRating = $dungeonroute?->getRatingByCurrentUser() ?>
+                <?php $currentRating = $dungeonroute?->getRatingByUser($user) ?>
             <div class="mb-3">
                 <h5>
                     <label for="rating_select">

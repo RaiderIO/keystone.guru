@@ -181,7 +181,7 @@ class TeamController extends Controller
         $result = null;
 
         if ($team !== null) {
-            if ($team->isCurrentUserMember()) {
+            if ($team->isUserMember($request->user())) {
                 $result = view('team.invite', [
                     'team'   => $team,
                     'member' => true,
@@ -208,7 +208,7 @@ class TeamController extends Controller
             abort(StatusCode::NOT_FOUND, __('controller.team.flash.unable_to_find_team_for_invite_code'));
         }
 
-        if ($team->isCurrentUserMember()) {
+        if ($team->isUserMember($request->user())) {
             $result = view('team.invite', [
                 'team'   => $team,
                 'member' => true,

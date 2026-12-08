@@ -139,7 +139,7 @@ class DungeonRouteController extends Controller
                 ->first();
         }
 
-        $dungeonroute->trackPageView(DungeonRoute::PAGE_VIEW_SOURCE_VIEW_ROUTE);
+        $dungeonroute->trackPageView($request->user(), $request->session()->getId(), DungeonRoute::PAGE_VIEW_SOURCE_VIEW_ROUTE);
 
         $resolvedFloor = $floorResolutionService->resolveRequestedFloor($dungeonroute->dungeon, $dungeonroute->getMappingVersionOrFail(), $floorIndex);
 
@@ -223,7 +223,7 @@ class DungeonRouteController extends Controller
             ] + $request->validated());
         }
 
-        $dungeonroute->trackPageView(DungeonRoute::PAGE_VIEW_SOURCE_PRESENT_ROUTE);
+        $dungeonroute->trackPageView($request->user(), $request->session()->getId(), DungeonRoute::PAGE_VIEW_SOURCE_PRESENT_ROUTE);
 
         $resolvedFloor = $floorResolutionService->resolveRequestedFloor($dungeonroute->dungeon, $dungeonroute->getMappingVersionOrFail(), $floorIndex);
 
@@ -535,7 +535,7 @@ class DungeonRouteController extends Controller
     ) {
         Gate::authorize('embed', $dungeonroute);
 
-        $dungeonroute->trackPageView(DungeonRoute::PAGE_VIEW_SOURCE_VIEW_EMBED);
+        $dungeonroute->trackPageView($request->user(), $request->session()->getId(), DungeonRoute::PAGE_VIEW_SOURCE_VIEW_EMBED);
 
         $locale = $request->get('locale', App::getLocale());
         App::setLocale(

@@ -22,7 +22,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Auth;
 use Override;
 
 /**
@@ -209,13 +208,8 @@ class DungeonRouteCollection extends Model
         return array_search($this->published_state_id, PublishedState::ALL, true) ?: PublishedState::UNPUBLISHED;
     }
 
-    public function isOwnedByUser(?User $user = null): bool
+    public function isOwnedByUser(?User $user): bool
     {
-        // Can't have a function as a default value
-        if ($user === null) {
-            $user = Auth::user();
-        }
-
         return $user !== null && $this->user_id === $user->id;
     }
 
