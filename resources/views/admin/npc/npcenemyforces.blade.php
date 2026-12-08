@@ -29,7 +29,7 @@ use App\Models\Npc\NpcEnemyForces;
     </div>
     <div class="col-auto">
         <a href="{{ route('admin.npc.npcenemyforces.new', ['npc' => $npc]) }}"
-           class="btn btn-success text-white float-end" role="button">
+           class="btn btn-success float-end" role="button">
             <i class="fas fa-plus"></i> {{ __('view_admin.npc.npcenemyforces.add_npc_enemy_forces') }}
         </a>
     </div>
