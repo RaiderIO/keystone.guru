@@ -3,6 +3,7 @@
 namespace Tests\Unit\App\Service\Translation;
 
 use App\Service\Translation\Dtos\TranslatableString;
+use App\Service\Translation\Dtos\TranslationProgress;
 use App\Service\Translation\TranslationCatalogService;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Facades\File;
@@ -147,6 +148,53 @@ final class TranslationCatalogServiceTest extends TestCase
         // Act & Assert
         $this->assertSame('Mensch', $both->currentTranslation());
         $this->assertSame('KI', $aiOnly->currentTranslation());
+    }
+
+    #[Test]
+    public function getLocaleProgress_givenHumanAndAiTranslations_sumsEveryGroupAndCountsAiOnlyStringsApart(): void
+    {
+        // Arrange
+        $this->writeGroup('en_US', 'view_common', ['save' => 'Save', 'cancel' => 'Cancel']);
+        $this->writeGroup('de_DE', 'view_common', ['save' => 'Speichern']);
+        $this->writeGroup('de_DE_ai', 'view_common', ['save' => 'Sichern', 'cancel' => 'Abbrechen']);
+        $service = $this->createService();
+
+        // Act
+        $progress = $service->getLocaleProgress();
+
+        // Assert
+        $this->assertEquals(new TranslationProgress(7, 2, 2), $progress->get('de_DE'));
+        $this->assertEquals(new TranslationProgress(7, 0, 0), $progress->get('fr_FR'));
+        $this->assertFalse($progress->has('de_DE_ai'));
+    }
+
+    #[Test]
+    public function getGroupProgress_givenALocale_returnsTheProgressOfEachOpenGroup(): void
+    {
+        // Arrange
+        $service = $this->createService();
+
+        // Act
+        $progress = $service->getGroupProgress('de_DE');
+        $unknown  = $service->getGroupProgress('de_DE_ai');
+
+        // Assert
+        $this->assertSame(['view_home'], $progress->keys()->all());
+        $this->assertEquals(new TranslationProgress(5, 1, 1), $progress->get('view_home'));
+        $this->assertTrue($unknown->isEmpty());
+    }
+
+    #[Test]
+    public function humanPercentage_givenAPartialTranslation_roundsDown(): void
+    {
+        // Arrange
+        $progress = new TranslationProgress(3, 2, 1);
+        $empty    = new TranslationProgress(0, 0, 0);
+
+        // Act & Assert
+        $this->assertSame(66, $progress->humanPercentage());
+        $this->assertSame(33, $progress->aiOnlyPercentage());
+        $this->assertSame(0, $empty->humanPercentage());
     }
 
     private function createService(): TranslationCatalogService

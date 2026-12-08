@@ -3,6 +3,7 @@
 namespace App\Service\Translation;
 
 use App\Service\Translation\Dtos\TranslatableString;
+use App\Service\Translation\Dtos\TranslationProgress;
 use Illuminate\Support\Collection;
 
 /**
@@ -28,4 +29,14 @@ interface TranslationCatalogServiceInterface
     public function getStrings(string $locale, string $group): Collection;
 
     public function getString(string $locale, string $key): ?TranslatableString;
+
+    /**
+     * @return Collection<string, TranslationProgress> Locale => its progress over every group.
+     */
+    public function getLocaleProgress(): Collection;
+
+    /**
+     * @return Collection<string, TranslationProgress> Group => the locale's progress in it; empty for an unknown locale.
+     */
+    public function getGroupProgress(string $locale): Collection;
 }

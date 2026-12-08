@@ -1,11 +1,13 @@
 <?php
 
+use App\Service\Translation\Dtos\TranslationProgress;
 use Illuminate\Support\Collection;
 
 /**
- * @var string                  $locale
- * @var string                  $localeName
- * @var Collection<int, string> $groups
+ * @var string                                  $locale
+ * @var string                                  $localeName
+ * @var Collection<int, string>                 $groups
+ * @var Collection<string, TranslationProgress> $progress
  */
 ?>
 @extends('layouts.sitepage', [
@@ -24,9 +26,16 @@ use Illuminate\Support\Collection;
 
     <div class="translate_groups list-group">
         @foreach($groups as $group)
-            <a class="list-group-item list-group-item-action"
+            <a class="translate_group list-group-item list-group-item-action"
                href="{{ route('translate.group', ['locale' => $locale, 'group' => $group]) }}">
-                {{ $group }}
+                <div class="row align-items-center g-2">
+                    <div class="col-12 col-md-4">{{ $group }}</div>
+                    @if(($progress[$group] ?? null)?->total > 0)
+                        <div class="col-12 col-md-8">
+                            @include('translate.progress', ['progress' => $progress[$group]])
+                        </div>
+                    @endif
+                </div>
             </a>
         @endforeach
     </div>

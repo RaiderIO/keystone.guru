@@ -7,7 +7,9 @@ use App\Models\Translation\TranslationSuggestion;
 use App\Models\User;
 use App\Providers\AppServiceProvider;
 use App\Service\Translation\Dtos\TranslatableString;
+use App\Service\Translation\Dtos\TranslationProgress;
 use App\Service\Translation\TranslationCatalogServiceInterface;
+use Mockery\MockInterface;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use ReflectionProperty;
@@ -61,6 +63,60 @@ final class TranslationControllerTest extends PublicTestCase
         $response->assertOk();
         $response->assertSee(route('translate.group', ['locale' => self::LOCALE, 'group' => self::GROUP]));
         $response->assertDontSee(route('translate.group', ['locale' => self::LOCALE, 'group' => 'npcs']));
+    }
+
+    #[Test]
+    public function index_givenLocaleProgress_showsEachLocaleWithItsFlagAndProgress(): void
+    {
+        // Arrange
+        $this->mock(TranslationCatalogServiceInterface::class, static function (MockInterface $mock) {
+            $mock->shouldReceive('getLocales')->andReturn(collect(['de_DE' => 'Deutsch']));
+            $mock->shouldReceive('getLocaleProgress')->andReturn(collect(['de_DE' => new TranslationProgress(4, 1, 2)]));
+        });
+
+        // Act
+        $response = $this->get(route('translate.index'));
+
+        // Assert
+        $response->assertOk();
+        $response->assertSee(ksgAssetImage('flags/de.webp'));
+        $response->assertSee(__('view_translate.progress.summary', ['human' => 25, 'ai' => 50]));
+        $response->assertSee('style="width: 25%"', false);
+    }
+
+    #[Test]
+    public function index_givenGuest_pointsTheContributeLinkAtTheTranslatePage(): void
+    {
+        // Act
+        $response = $this->get(route('translate.index'));
+
+        // Assert
+        $response->assertOk();
+        $response->assertSee(sprintf('class="dropdown-item ksg-nav-prefs-contribute" href="%s"', route('translate.index')), false);
+        $response->assertDontSee('crowdin.com');
+    }
+
+    #[Test]
+    public function locale_givenGroupProgress_showsProgressForEachGroupWithStrings(): void
+    {
+        // Arrange
+        $this->mock(TranslationCatalogServiceInterface::class, static function (MockInterface $mock) {
+            $mock->shouldReceive('getLocales')->andReturn(collect([self::LOCALE => 'Deutsch']));
+            $mock->shouldReceive('getGroups')->andReturn(collect([self::GROUP, 'view_empty']));
+            $mock->shouldReceive('getGroupProgress')->with(self::LOCALE)->andReturn(collect([
+                self::GROUP  => new TranslationProgress(10, 3, 5),
+                'view_empty' => new TranslationProgress(0, 0, 0),
+            ]));
+        });
+
+        // Act
+        $response = $this->get(route('translate.locale', ['locale' => self::LOCALE]));
+
+        // Assert
+        $response->assertOk();
+        $response->assertSee(__('view_translate.progress.summary', ['human' => 30, 'ai' => 50]));
+        $response->assertSee(route('translate.group', ['locale' => self::LOCALE, 'group' => 'view_empty']));
+        $this->assertSame(1, substr_count((string)$response->getContent(), 'class="translate_progress '));
     }
 
     #[Test]
