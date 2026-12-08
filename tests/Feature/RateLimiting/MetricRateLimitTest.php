@@ -3,6 +3,8 @@
 namespace Tests\Feature\RateLimiting;
 
 use App\Models\Metrics\Metric;
+use App\Models\Metrics\MetricCategory;
+use App\Models\Metrics\MetricTag;
 use App\Providers\AppServiceProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
@@ -27,8 +29,8 @@ final class MetricRateLimitTest extends PublicTestCase
         $payload = [
             'model_id'    => null,
             'model_class' => null,
-            'category'    => Metric::CATEGORY_DUNGEON_ROUTE_MDT_COPY,
-            'tag'         => Metric::TAG_MDT_COPY_VIEW,
+            'category'    => MetricCategory::DungeonRouteMdtCopy->value,
+            'tag'         => MetricTag::MdtCopyView->value,
             'value'       => 1,
         ];
 

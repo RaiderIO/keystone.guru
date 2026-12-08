@@ -3,6 +3,8 @@
 namespace App\Service\Metric;
 
 use App\Models\Metrics\Metric;
+use App\Models\Metrics\MetricCategory;
+use App\Models\Metrics\MetricTag;
 use App\Service\Cache\CacheServiceInterface;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
@@ -15,29 +17,29 @@ class MetricService implements MetricServiceInterface
     ) {
     }
 
-    public function storeMetric(?int $modelId, ?string $modelClass, int $category, string $tag, int $value): Metric
+    public function storeMetric(?int $modelId, ?string $modelClass, MetricCategory $category, MetricTag $tag, int $value): Metric
     {
         return Metric::create([
             'model_id'    => $modelId,
             'model_class' => $modelClass,
             'category'    => $category,
-            'tag'         => $tag,
+            'tag'         => $tag->value,
             'value'       => $value,
         ]);
     }
 
-    public function storeMetricByModel(?Model $model, int $category, string $tag, int $value): Metric
+    public function storeMetricByModel(?Model $model, MetricCategory $category, MetricTag $tag, int $value): Metric
     {
         return Metric::create([
             'model_id'    => $model?->getKey(),
             'model_class' => $model !== null ? $model::class : null,
             'category'    => $category,
-            'tag'         => $tag,
+            'tag'         => $tag->value,
             'value'       => $value,
         ]);
     }
 
-    public function storeMetricAsync(?int $modelId, ?string $modelClass, int $category, string $tag, int $value): void
+    public function storeMetricAsync(?int $modelId, ?string $modelClass, MetricCategory $category, MetricTag $tag, int $value): void
     {
         $this->cacheService->lock('metrics:pending:lock', function () use (
             $modelId,
@@ -55,8 +57,8 @@ class MetricService implements MetricServiceInterface
             $pendingMetrics[] = [
                 'model_id'    => $modelId,
                 'model_class' => $modelClass,
-                'category'    => $category,
-                'tag'         => $tag,
+                'category'    => $category->value,
+                'tag'         => $tag->value,
                 'value'       => $value,
                 'created_at'  => $now,
                 'updated_at'  => $now,
@@ -109,8 +111,8 @@ class MetricService implements MetricServiceInterface
     }
 
     /**
-     * @param  array<int, array{model_id: int, model_class: string, category: string, tag: string, value: int, created_at: string, updated_at: string}> $pendingMetrics
-     * @param  int                                                                                                                                      $seconds
+     * @param  array<int, array{model_id: int, model_class: string, category: int, tag: string, value: int, created_at: string, updated_at: string}> $pendingMetrics
+     * @param  int                                                                                                                                   $seconds
      * @return list<array<string, mixed>>
      */
     public function groupMetrics(array $pendingMetrics, int $seconds = 30): array

@@ -36,7 +36,7 @@ return new class extends Migration {
                     return [
                         'model_id'    => $metric->model_id,
                         'model_class' => $metric->model_class,
-                        'category'    => $metric->category,
+                        'category'    => $metric->category->value,
                         'tag'         => $metric->tag,
                         'value'       => $metric->value,
                         'created_at'  => $dateTime,

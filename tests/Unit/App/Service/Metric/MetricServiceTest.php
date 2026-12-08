@@ -2,7 +2,7 @@
 
 namespace Tests\Unit\App\Service\Metric;
 
-use App\Models\Metrics\Metric;
+use App\Models\Metrics\MetricCategory;
 use App\Models\Team;
 use App\Models\User;
 use App\Service\Cache\CacheService;
@@ -20,8 +20,8 @@ final class MetricServiceTest extends PublicTestCase
     /**
      * Scenario: Given a bunch of metrics - they should be grouped up properly before inserting them into the database.
      *
-     * @param array<int, array{model_id: int, model_class: string, category: string, tag: string, value: int, created_at: string, updated_at: string}> $pendingMetrics
-     * @param array<int, array<string, mixed>>                                                                                                         $expectedResult
+     * @param array<int, array{model_id: int, model_class: string, category: int, tag: string, value: int, created_at: string, updated_at: string}> $pendingMetrics
+     * @param array<int, array<string, mixed>>                                                                                                      $expectedResult
      */
     #[Test]
     #[DataProvider('groupMetrics_GivenGroupableMetrics_ShouldReturnGroupedMetrics_Provider')]
@@ -100,7 +100,7 @@ final class MetricServiceTest extends PublicTestCase
                     self::createMetric(1, '2025-03-07 00:00:01'),
                     self::createMetric(2, '2025-03-07 00:00:02', modelId: 2),
                     self::createMetric(4, '2025-03-07 00:00:03', modelClass: Team::class),
-                    self::createMetric(8, '2025-03-07 00:00:04', category: Metric::CATEGORY_DUNGEON_ROUTE_MDT_COPY),
+                    self::createMetric(8, '2025-03-07 00:00:04', category: MetricCategory::DungeonRouteMdtCopy->value),
                     self::createMetric(16, '2025-03-07 00:00:05', tag: 'GET /api/route'),
                     self::createMetric(32, '2025-03-07 00:00:06'),
                 ],
@@ -198,7 +198,7 @@ final class MetricServiceTest extends PublicTestCase
         string $createdAt,
         int    $modelId = 1,
         string $modelClass = User::class,
-        int    $category = Metric::CATEGORY_API_CALL,
+        int    $category = MetricCategory::ApiCall->value,
         string $tag = 'GET /api/user',
     ): array {
         return [
