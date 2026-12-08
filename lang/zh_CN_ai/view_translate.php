@@ -7,6 +7,11 @@ return [
         'description' => 'Keystone.guru 的大部分内容由 AI 翻译。如果某条翻译读起来不对，您可以在此提出更好的译文。建议在成为网站的一部分之前会经过审核，因此不会立即显示。',
         'choose'      => '请选择您想要协助的语言：',
     ],
+    'progress' => [
+        'summary'     => '',
+        'human_label' => '',
+        'ai_label'    => '',
+    ],
     'locale' => [
         'title'       => '翻译为 :language',
         'header'      => '翻译为 :language',

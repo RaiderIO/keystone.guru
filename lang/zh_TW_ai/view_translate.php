@@ -7,6 +7,11 @@ return [
         'description' => '',
         'choose'      => '',
     ],
+    'progress' => [
+        'summary'     => '',
+        'human_label' => '',
+        'ai_label'    => '',
+    ],
     'locale' => [
         'title'       => '',
         'header'      => '',
