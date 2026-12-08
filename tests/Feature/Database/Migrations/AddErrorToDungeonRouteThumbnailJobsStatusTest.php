@@ -2,12 +2,10 @@
 
 namespace Tests\Feature\Database\Migrations;
 
-use App\Models\DungeonRoute\DungeonRouteThumbnailJob;
 use App\Models\DungeonRoute\DungeonRouteThumbnailJobStatus;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
-use ReflectionClass;
 use stdClass;
 use Tests\TestCases\PublicTestCase;
 
@@ -37,7 +35,7 @@ final class AddErrorToDungeonRouteThumbnailJobsStatusTest extends PublicTestCase
             $column = $this->statusColumn();
             $this->assertSame("enum('queued','completed','expired','error')", $column->Type);
             $this->assertSame('NO', $column->Null);
-            $this->assertSame(DungeonRouteThumbnailJobStatus::Queued, $column->Default);
+            $this->assertSame(DungeonRouteThumbnailJobStatus::Queued->value, $column->Default);
         } finally {
             $migration->up();
         }
@@ -47,9 +45,10 @@ final class AddErrorToDungeonRouteThumbnailJobsStatusTest extends PublicTestCase
     public function up_givenTheMigratedSchema_acceptsEveryThumbnailJobStatus(): void
     {
         // Arrange
-        $statuses = collect(new ReflectionClass(DungeonRouteThumbnailJob::class)->getConstants())
-            ->filter(static fn(mixed $value, string $name): bool => str_starts_with($name, 'STATUS_'))
-            ->values();
+        $statuses = array_map(
+            static fn(DungeonRouteThumbnailJobStatus $status): string => $status->value,
+            DungeonRouteThumbnailJobStatus::cases(),
+        );
 
         // Act
         $columnType = $this->statusColumn()->Type;

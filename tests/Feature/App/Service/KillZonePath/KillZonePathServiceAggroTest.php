@@ -8,7 +8,6 @@ use App\Logic\WalkGraph\WalkGrid;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\Enemy;
 use App\Models\EnemyPack;
-use App\Models\Faction;
 use App\Models\Floor\Floor;
 use App\Models\KillZone\KillZone;
 use App\Models\KillZone\KillZoneEnemy;

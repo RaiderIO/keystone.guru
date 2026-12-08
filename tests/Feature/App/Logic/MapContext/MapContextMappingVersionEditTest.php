@@ -32,7 +32,7 @@ final class MapContextMappingVersionEditTest extends PublicTestCase
             ->toArray();
 
         // Assert
-        $this->assertSame(MapObjectFaction::Any, $context['faction']);
+        $this->assertSame(MapObjectFaction::Any->value, $context['faction']);
     }
 
     #[Test]

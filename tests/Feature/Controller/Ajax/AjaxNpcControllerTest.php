@@ -4,7 +4,7 @@ namespace Tests\Feature\Controller\Ajax;
 
 use App\Models\Dungeon;
 use App\Models\Enemy;
-use App\Models\Faction;
+use App\Models\Mapping\MapObjectFaction;
 use App\Models\Mapping\MappingVersion;
 use App\Models\Npc\Npc;
 use App\Models\Translation\Translation;
@@ -187,7 +187,7 @@ final class AjaxNpcControllerTest extends AjaxPublicTestCase
             'floor_id'           => $floorId,
             'npc_id'             => self::NPC_ID,
             'mdt_id'             => null,
-            'faction'            => Faction::ALL[Faction::FACTION_UNSPECIFIED],
+            'faction'            => MapObjectFaction::Any,
             'lat'                => -100.0,
             'lng'                => 100.0,
         ]);

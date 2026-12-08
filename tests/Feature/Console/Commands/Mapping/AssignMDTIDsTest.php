@@ -4,7 +4,7 @@ namespace Tests\Feature\Console\Commands\Mapping;
 
 use App\Console\Commands\Mapping\AssignMDTIDs;
 use App\Models\Enemy;
-use App\Models\Faction;
+use App\Models\Mapping\MapObjectFaction;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Feature\Traits\ProvidesDungeon;
@@ -80,7 +80,7 @@ final class AssignMDTIDsTest extends PublicTestCase
             'floor_id'           => $floorId,
             'npc_id'             => $npcId,
             'mdt_id'             => $mdtId,
-            'faction'            => Faction::ALL[Faction::FACTION_UNSPECIFIED],
+            'faction'            => MapObjectFaction::Any,
             'lat'                => -100.0,
             'lng'                => 100.0,
         ]);

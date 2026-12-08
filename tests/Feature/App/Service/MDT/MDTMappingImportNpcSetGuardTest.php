@@ -5,7 +5,7 @@ namespace Tests\Feature\App\Service\MDT;
 use App\Models\Dungeon;
 use App\Models\DungeonKey;
 use App\Models\Enemy;
-use App\Models\Faction;
+use App\Models\Mapping\MapObjectFaction;
 use App\Models\Mapping\MappingVersion;
 use App\Service\Mapping\MappingServiceInterface;
 use App\Service\MDT\Exceptions\MDTMappingNpcSetReplacedException;
@@ -273,7 +273,7 @@ final class MDTMappingImportNpcSetGuardTest extends PublicTestCase
                     'mapping_version_id' => $temporaryMappingVersion->id,
                     'floor_id'           => $dungeon->floors()->firstOrFail()->id,
                     'npc_id'             => $foreignNpcId,
-                    'faction'            => Faction::ALL[Faction::FACTION_UNSPECIFIED],
+                    'faction'            => MapObjectFaction::Any,
                     'lat'                => -100.0,
                     'lng'                => 100.0,
                 ]);
@@ -365,7 +365,7 @@ final class MDTMappingImportNpcSetGuardTest extends PublicTestCase
                 'mapping_version_id' => $temporaryMappingVersion->id,
                 'floor_id'           => $dungeon->floors()->firstOrFail()->id,
                 'npc_id'             => $npcId,
-                'faction'            => Faction::ALL[Faction::FACTION_UNSPECIFIED],
+                'faction'            => MapObjectFaction::Any,
                 'lat'                => -100.0,
                 'lng'                => 100.0,
             ]);

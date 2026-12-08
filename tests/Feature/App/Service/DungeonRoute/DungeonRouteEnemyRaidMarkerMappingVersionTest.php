@@ -6,7 +6,7 @@ use App\Models\Dungeon;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\DungeonRoute\DungeonRouteEnemyRaidMarker;
 use App\Models\Enemy;
-use App\Models\Faction;
+use App\Models\Mapping\MapObjectFaction;
 use App\Models\Mapping\MappingVersion;
 use App\Models\RaidMarker;
 use App\Service\DungeonRoute\DungeonRouteServiceInterface;
@@ -169,7 +169,7 @@ final class DungeonRouteEnemyRaidMarkerMappingVersionTest extends DungeonRouteSa
             'floor_id'           => $floorId,
             'npc_id'             => $npcId,
             'mdt_id'             => null,
-            'faction'            => Faction::ALL[Faction::FACTION_UNSPECIFIED],
+            'faction'            => MapObjectFaction::Any,
             'lat'                => -100.0,
             'lng'                => 100.0,
         ]);
