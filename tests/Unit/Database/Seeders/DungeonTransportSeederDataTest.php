@@ -55,4 +55,37 @@ final class DungeonTransportSeederDataTest extends TestCase
         $this->assertNotEmpty($crossDungeonTransports, 'No seeded transport leads to another dungeon.');
         $this->assertSame([], $errors);
     }
+
+    #[Test]
+    public function dungeonTransportsJson_givenLinkKey_hasTargetDungeon(): void
+    {
+        // Arrange
+        $filePaths = glob(database_path('seeders/dungeondata/*/*/*/dungeon_transports.json')) ?: [];
+        $this->assertNotEmpty($filePaths, 'No dungeon transport seeder files found.');
+
+        $linkedTransportCount = 0;
+        $errors               = [];
+
+        // Act
+        foreach ($filePaths as $filePath) {
+            $contents = file_get_contents($filePath);
+            $this->assertIsString($contents, sprintf('Unable to read %s.', $filePath));
+
+            $dungeonKey = basename(dirname($filePath, 2));
+            foreach (json_decode($contents, true, flags: JSON_THROW_ON_ERROR) as $transport) {
+                if ($transport['link_key'] === null) {
+                    continue;
+                }
+
+                $linkedTransportCount++;
+                if ($transport['target_dungeon_id'] === null) {
+                    $errors[] = sprintf('%s transport %d has link_key %s but no target dungeon, so it leads nowhere', $dungeonKey, $transport['id'], $transport['link_key']);
+                }
+            }
+        }
+
+        // Assert
+        $this->assertGreaterThan(0, $linkedTransportCount, 'No seeded transport has a link key.');
+        $this->assertSame([], $errors);
+    }
 }
