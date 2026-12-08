@@ -4,8 +4,8 @@ namespace App\Logic\MDT\IO;
 
 /**
  * A recognisable way in which a user's paste of a real `!~MDT2~` export got mangled between MDT and the
- * import box. Only consulted after MDT2Codec failed to decode the string, so a defect never applies to a
- * string that imports.
+ * import box. detect() is only consulted after MDT2Codec failed to decode the string, so a defect it
+ * reports never applies to a string that imports.
  */
 enum MDTPasteDefect: string
 {
@@ -40,12 +40,22 @@ enum MDTPasteDefect: string
             return null;
         }
 
-        // `!` and `~` fall outside the Base64 alphabet, so a second prefix can only be a second export
-        if (substr_count($string, MDT2Codec::PREFIX) > 1) {
+        if (self::containsMultipleExports($string)) {
             return self::PastedTwice;
         }
 
         return self::isTruncatedDeflateStream(substr($string, strlen(MDT2Codec::PREFIX))) ? self::Truncated : null;
+    }
+
+    /**
+     * Unlike detect(), also true for a string MDT2Codec decodes by recovering its first export.
+     *
+     * @param string $string A (potential) MDT export string, e.g. pasted user input
+     */
+    public static function containsMultipleExports(string $string): bool
+    {
+        // `!` and `~` fall outside the Base64 alphabet, so a second prefix can only be a second export
+        return substr_count($string, MDT2Codec::PREFIX) > 1;
     }
 
     /**
