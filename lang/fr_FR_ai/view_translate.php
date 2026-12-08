@@ -8,9 +8,9 @@ return [
         'choose'      => 'Choisissez la langue pour laquelle vous souhaitez aider :',
     ],
     'progress' => [
-        'summary'     => '',
-        'human_label' => '',
-        'ai_label'    => '',
+        'summary'     => ':human% par des humains, :ai% par IA',
+        'human_label' => 'Traduit par des humains',
+        'ai_label'    => 'Traduit uniquement par IA',
     ],
     'locale' => [
         'title'       => 'Traduire en :language',
