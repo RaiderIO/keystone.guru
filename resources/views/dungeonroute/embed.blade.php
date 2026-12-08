@@ -3,6 +3,7 @@
 use App\Models\Dungeon;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\Floor\Floor;
+use App\Models\Mapping\MapFacadeStyle;
 use App\Models\User;
 
 /**
@@ -19,7 +20,7 @@ if (count($affixes) == 0) {
     $affixes         = [-1 => __('view_dungeonroute.embed.any')];
     $selectedAffixes = -1;
 }
-$useFacade       = User::getCurrentUserMapFacadeStyle() === User::MAP_FACADE_STYLE_FACADE;
+$useFacade       = User::getCurrentUserMapFacadeStyle() === MapFacadeStyle::Facade;
 $showEmbedHeader = !isset($embedOptions['show']['header']) || $embedOptions['show']['header'];
 
 if ($dungeon->floorsForMapFacade($dungeonroute->getMappingVersionOrFail(), $useFacade, true)->active()->count() === 1) {

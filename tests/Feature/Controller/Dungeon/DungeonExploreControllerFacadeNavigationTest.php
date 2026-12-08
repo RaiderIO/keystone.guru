@@ -4,6 +4,7 @@ namespace Tests\Feature\Controller\Dungeon;
 
 use App\Models\Dungeon;
 use App\Models\Floor\Floor;
+use App\Models\Mapping\MapFacadeStyle;
 use App\Models\Mapping\MappingVersion;
 use App\Models\User;
 use Illuminate\Http\Response;
@@ -24,7 +25,7 @@ final class DungeonExploreControllerFacadeNavigationTest extends PublicTestCase
     {
         // Arrange
         [$dungeon, $mappingVersion, $facadeFloor, $floor] = $this->getFacadeDungeonFloors();
-        $user                                             = User::factory()->create(['map_facade_style' => User::MAP_FACADE_STYLE_FACADE]);
+        $user                                             = User::factory()->create(['map_facade_style' => MapFacadeStyle::Facade]);
 
         try {
             $facadeFloor->update(['facade_navigation' => 1]);
@@ -47,7 +48,7 @@ final class DungeonExploreControllerFacadeNavigationTest extends PublicTestCase
     {
         // Arrange
         [$dungeon, $mappingVersion, $facadeFloor] = $this->getFacadeDungeonFloors();
-        $user                                     = User::factory()->create(['map_facade_style' => User::MAP_FACADE_STYLE_FACADE]);
+        $user                                     = User::factory()->create(['map_facade_style' => MapFacadeStyle::Facade]);
 
         try {
             $facadeFloor->update(['facade_navigation' => 1]);

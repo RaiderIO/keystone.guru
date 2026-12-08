@@ -4,6 +4,7 @@ namespace App\Logic\MapContext;
 
 use App\Models\Dungeon;
 use App\Models\Enemy;
+use App\Models\Mapping\MapFacadeStyle;
 use App\Models\Mapping\MappingVersion;
 use App\Service\Cache\CacheServiceInterface;
 use App\Service\Cache\Traits\RemembersToFile;
@@ -28,7 +29,7 @@ class MapContextMappingVersionData implements Arrayable
         protected CoordinatesServiceInterface $coordinatesService,
         protected Dungeon                     $dungeon,
         protected MappingVersion              $mappingVersion,
-        protected string                      $mapFacadeStyle,
+        protected MapFacadeStyle              $mapFacadeStyle,
     ) {
     }
 
@@ -52,13 +53,13 @@ class MapContextMappingVersionData implements Arrayable
             'dungeon_%d_%d_%s_v%d',
             $this->dungeon->id,
             $this->mappingVersion->id,
-            $this->mapFacadeStyle,
+            $this->mapFacadeStyle->value,
             self::DATA_VERSION,
         );
         $mappingVersionData = $this->rememberLocal($mappingVersionDataKey, 86400, fn() => $this->cacheService->remember(
             $mappingVersionDataKey,
             function () {
-                $useFacade = $this->mapFacadeStyle === 'facade';
+                $useFacade = $this->mapFacadeStyle === MapFacadeStyle::Facade;
 
                 $dungeon = $this->dungeon
                     ->load([

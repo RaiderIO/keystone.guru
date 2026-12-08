@@ -12,8 +12,8 @@ use App\Models\Floor\FloorCoupling;
 use App\Models\Floor\FloorCouplingDirection;
 use App\Models\GameServerRegion;
 use App\Models\GameVersion\GameVersion;
+use App\Models\Mapping\MapFacadeStyle;
 use App\Models\Mapping\MappingVersion;
-use App\Models\User;
 use App\Service\Dungeon\DungeonServiceInterface;
 use App\Service\MapContext\MapContextServiceInterface;
 use Exception;
@@ -130,7 +130,7 @@ class FloorController extends Controller
 
             $facadeToggleAvailable = $mappingVersion->facade_enabled && $dungeon->floors->contains('facade', true);
             $mapFacadeStyle        = $facadeToggleAvailable && $request->boolean('facade') ?
-                User::MAP_FACADE_STYLE_FACADE : User::MAP_FACADE_STYLE_SPLIT_FLOORS;
+                MapFacadeStyle::Facade : MapFacadeStyle::SplitFloors;
 
             $mapContext     = $mapContextService->createMapContextMappingVersionEdit($dungeon, $mappingVersion, $mapFacadeStyle);
             $editableFloors = $mapContext->getEditableFloors();

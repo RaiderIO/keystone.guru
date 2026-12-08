@@ -4,6 +4,7 @@ namespace App\Logic\MapContext\Map;
 
 use App\Http\Controllers\Traits\ListsEnemies;
 use App\Models\Dungeon;
+use App\Models\Mapping\MapFacadeStyle;
 use App\Models\Mapping\MappingVersion;
 use App\Service\Cache\CacheServiceInterface;
 use App\Service\Coordinates\CoordinatesServiceInterface;
@@ -21,7 +22,7 @@ abstract class MapContextBase implements Arrayable
         protected readonly CoordinatesServiceInterface $coordinatesService,
         protected readonly Dungeon                     $dungeon,
         protected readonly MappingVersion              $mappingVersion,
-        protected readonly string                      $mapFacadeStyle,
+        protected readonly MapFacadeStyle              $mapFacadeStyle,
     ) {
     }
 

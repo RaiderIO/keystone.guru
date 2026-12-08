@@ -6,8 +6,8 @@ use App\Models\Dungeon;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\Floor\Floor;
 use App\Models\GameServerRegion;
+use App\Models\Mapping\MapFacadeStyle;
 use App\Models\Mapping\MappingVersion;
-use App\Models\User;
 use App\Service\MapContext\MapContextServiceInterface;
 use Database\Factories\FloorFactory;
 use PHPUnit\Framework\Attributes\Group;
@@ -57,7 +57,7 @@ final class FloorDisplayOrderTest extends PublicTestCase
 
         // Act
         $visibleFloors = app(MapContextServiceInterface::class)
-            ->createMapContextDungeonExplore($dungeon, $mappingVersion, User::MAP_FACADE_STYLE_SPLIT_FLOORS, GameServerRegion::getUserOrDefaultRegion(null))
+            ->createMapContextDungeonExplore($dungeon, $mappingVersion, MapFacadeStyle::SplitFloors, GameServerRegion::getUserOrDefaultRegion(null))
             ->getVisibleFloors();
 
         // Assert
@@ -76,7 +76,7 @@ final class FloorDisplayOrderTest extends PublicTestCase
 
         // Act
         $visibleFloors = app(MapContextServiceInterface::class)
-            ->createMapContextDungeonRoute($dungeonRoute, User::MAP_FACADE_STYLE_SPLIT_FLOORS, false)
+            ->createMapContextDungeonRoute($dungeonRoute, MapFacadeStyle::SplitFloors, false)
             ->getVisibleFloors();
 
         // Assert

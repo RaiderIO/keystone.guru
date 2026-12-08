@@ -11,6 +11,7 @@ use App\Models\DungeonStart;
 use App\Models\DungeonTransport;
 use App\Models\GameServerRegion;
 use App\Models\GameVersion\GameVersion;
+use App\Models\Mapping\MapFacadeStyle;
 use App\Models\Season;
 use App\Models\User;
 use App\Repositories\Interfaces\EnemyRepositoryInterface;
@@ -246,7 +247,7 @@ class DungeonExploreController extends Controller
         );
 
         // Ensure that User::getCurrentUserMapFacadeStyle() returns the wanted map facade style
-        $mapFacadeStyle = $request->get('mapFacadeStyle', User::getCurrentUserMapFacadeStyle());
+        $mapFacadeStyle = $request->enum('mapFacadeStyle', MapFacadeStyle::class) ?? User::getCurrentUserMapFacadeStyle();
         User::forceMapFacadeStyle($mapFacadeStyle);
 
         $resolvedFloor = $floorResolutionService->resolveRequestedFloor($dungeon, $currentMappingVersion, $floorIndex);

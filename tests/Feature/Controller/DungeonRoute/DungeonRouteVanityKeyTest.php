@@ -6,6 +6,7 @@ use App\Events\Models\Arrow\ArrowChangedEvent;
 use App\Models\Arrow;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\Laratrust\Role;
+use App\Models\Mapping\MapFacadeStyle;
 use App\Models\Patreon\PatreonBenefit;
 use App\Models\PublishedState;
 use App\Models\User;
@@ -181,7 +182,7 @@ final class DungeonRouteVanityKeyTest extends PublicTestCase
         try {
             // Act
             $channelName = app(MapContextServiceInterface::class)
-                ->createMapContextDungeonRoute($route, User::MAP_FACADE_STYLE_SPLIT_FLOORS, false)
+                ->createMapContextDungeonRoute($route, MapFacadeStyle::SplitFloors, false)
                 ->getEchoChannelName();
 
             // Assert

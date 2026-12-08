@@ -7,6 +7,7 @@ use App\Models\CombatLog\CombatLogEventEventType;
 use App\Models\Floor\Floor;
 use App\Models\Floor\FloorUnion;
 use App\Models\GameServerRegion;
+use App\Models\Mapping\MapFacadeStyle;
 use App\Models\User;
 use App\Service\CombatLogEvent\Dtos\CombatLogEventFilter;
 use App\Service\CombatLogEvent\Dtos\CombatLogEventSearchResult;
@@ -62,7 +63,7 @@ final class CombatLogEventSearchResultTest extends PublicTestCase
         $originalMapFacadeStyle = $user->map_facade_style;
 
         try {
-            $user->update(['map_facade_style' => User::MAP_FACADE_STYLE_FACADE]);
+            $user->update(['map_facade_style' => MapFacadeStyle::Facade]);
             $this->be($user);
 
             $filter = new CombatLogEventFilter(

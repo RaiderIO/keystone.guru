@@ -3,9 +3,9 @@
 namespace Tests\Feature\App\Logic\MapContext;
 
 use App\Models\Dungeon;
+use App\Models\Mapping\MapFacadeStyle;
 use App\Models\Mapping\MapObjectFaction;
 use App\Models\Mapping\MappingVersion;
-use App\Models\User;
 use App\Service\MapContext\MapContextServiceInterface;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
@@ -85,7 +85,7 @@ final class MapContextMappingVersionEditTest extends PublicTestCase
 
         // Act
         $visibleFloors = app(MapContextServiceInterface::class)
-            ->createMapContextMappingVersionEdit($dungeon, $mappingVersion, User::MAP_FACADE_STYLE_FACADE)
+            ->createMapContextMappingVersionEdit($dungeon, $mappingVersion, MapFacadeStyle::Facade)
             ->getVisibleFloors();
 
         // Assert
@@ -102,7 +102,7 @@ final class MapContextMappingVersionEditTest extends PublicTestCase
 
         // Act
         $visibleFloors = app(MapContextServiceInterface::class)
-            ->createMapContextMappingVersionEdit($dungeon, $mappingVersion, User::MAP_FACADE_STYLE_SPLIT_FLOORS)
+            ->createMapContextMappingVersionEdit($dungeon, $mappingVersion, MapFacadeStyle::SplitFloors)
             ->getVisibleFloors();
 
         // Assert
@@ -120,7 +120,7 @@ final class MapContextMappingVersionEditTest extends PublicTestCase
 
         // Act
         $visibleFloors = app(MapContextServiceInterface::class)
-            ->createMapContextMappingVersionEdit($dungeon, $mappingVersion, User::MAP_FACADE_STYLE_FACADE)
+            ->createMapContextMappingVersionEdit($dungeon, $mappingVersion, MapFacadeStyle::Facade)
             ->getVisibleFloors();
 
         // Assert
@@ -139,7 +139,7 @@ final class MapContextMappingVersionEditTest extends PublicTestCase
         // Act
         /** @var array<int, array{id: int}> $floors */
         $floors = app(MapContextServiceInterface::class)
-            ->createMapContextMappingVersionEdit($dungeon, $mappingVersion, User::MAP_FACADE_STYLE_FACADE)
+            ->createMapContextMappingVersionEdit($dungeon, $mappingVersion, MapFacadeStyle::Facade)
             ->toArray()['floors'];
 
         // Assert

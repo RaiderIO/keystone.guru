@@ -4,6 +4,7 @@ namespace Tests\Feature\Controller\Dungeon;
 
 use App\Models\Dungeon;
 use App\Models\Floor\Floor;
+use App\Models\Mapping\MapFacadeStyle;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use PHPUnit\Framework\Attributes\Group;
@@ -17,7 +18,7 @@ final class DungeonHeatmapControllerFloorResolutionTest extends PublicTestCase
 {
     use ProvidesDungeon;
 
-    private ?string $originalAdminMapFacadeStyle = null;
+    private ?MapFacadeStyle $originalAdminMapFacadeStyle = null;
 
     #[\Override]
     protected function setUp(): void
@@ -26,7 +27,7 @@ final class DungeonHeatmapControllerFloorResolutionTest extends PublicTestCase
 
         $admin                             = User::findOrFail(1);
         $this->originalAdminMapFacadeStyle = $admin->map_facade_style;
-        $admin->update(['map_facade_style' => User::MAP_FACADE_STYLE_SPLIT_FLOORS]);
+        $admin->update(['map_facade_style' => MapFacadeStyle::SplitFloors]);
     }
 
     #[\Override]

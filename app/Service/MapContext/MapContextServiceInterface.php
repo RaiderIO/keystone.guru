@@ -15,8 +15,8 @@ use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\GameServerRegion;
 use App\Models\GameVersion\GameVersion;
 use App\Models\LiveSession\LiveSession;
+use App\Models\Mapping\MapFacadeStyle;
 use App\Models\Mapping\MappingVersion;
-use App\Models\User;
 use App\Service\KillZonePath\KillZonePathServiceInterface;
 
 interface MapContextServiceInterface
@@ -28,7 +28,7 @@ interface MapContextServiceInterface
     public function createMapContextMappingVersionData(
         Dungeon        $dungeon,
         MappingVersion $mappingVersion,
-        string         $mapFacadeStyle,
+        MapFacadeStyle $mapFacadeStyle,
     ): MapContextMappingVersionData;
 
     public function createMapContextDungeonData(
@@ -41,10 +41,10 @@ interface MapContextServiceInterface
      * @param bool $avoidKillZonePathAggro      see {@see KillZonePathServiceInterface::calculateForRoute()}
      */
     public function createMapContextDungeonRoute(
-        DungeonRoute $dungeonRoute,
-        string       $mapFacadeStyle,
-        bool         $followKillZonePathWalkGraph,
-        bool         $avoidKillZonePathAggro = false,
+        DungeonRoute   $dungeonRoute,
+        MapFacadeStyle $mapFacadeStyle,
+        bool           $followKillZonePathWalkGraph,
+        bool           $avoidKillZonePathAggro = false,
     ): MapContextDungeonRoute;
 
     /**
@@ -52,16 +52,16 @@ interface MapContextServiceInterface
      * @param bool $avoidKillZonePathAggro      see {@see KillZonePathServiceInterface::calculateForRoute()}
      */
     public function createMapContextLiveSession(
-        LiveSession $liveSession,
-        string      $mapFacadeStyle,
-        bool        $followKillZonePathWalkGraph,
-        bool        $avoidKillZonePathAggro = false,
+        LiveSession    $liveSession,
+        MapFacadeStyle $mapFacadeStyle,
+        bool           $followKillZonePathWalkGraph,
+        bool           $avoidKillZonePathAggro = false,
     ): MapContextLiveSession;
 
     public function createMapContextDungeonRouteSearch(
         Dungeon          $dungeon,
         MappingVersion   $mappingVersion,
-        string           $mapFacadeStyle,
+        MapFacadeStyle   $mapFacadeStyle,
         GameServerRegion $region,
     ): MapContextDungeonRouteSearch;
 
@@ -73,7 +73,7 @@ interface MapContextServiceInterface
     public function createMapContextDungeonExplore(
         Dungeon          $dungeon,
         MappingVersion   $mappingVersion,
-        string           $mapFacadeStyle,
+        MapFacadeStyle   $mapFacadeStyle,
         GameServerRegion $region,
         ?GameVersion     $navigationGameVersion = null,
         ?int             $focusedDungeonTransportId = null,
@@ -82,6 +82,6 @@ interface MapContextServiceInterface
     public function createMapContextMappingVersionEdit(
         Dungeon        $dungeon,
         MappingVersion $mappingVersion,
-        string         $mapFacadeStyle = User::MAP_FACADE_STYLE_SPLIT_FLOORS,
+        MapFacadeStyle $mapFacadeStyle = MapFacadeStyle::SplitFloors,
     ): MapContextMappingVersionEdit;
 }

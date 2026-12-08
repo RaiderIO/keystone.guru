@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Http;
 
+use App\Models\Mapping\MapFacadeStyle;
 use App\Models\User;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
@@ -20,7 +21,7 @@ final class ResetsMapFacadeStyleOverrideTest extends PublicTestCase
     public function handle_givenAMapFacadeStyleOverrideLeftBehindByAnEarlierRequest_clearsItBeforeHandlingTheNextRequest(): void
     {
         // Arrange - the worker state a /embed?mapFacadeStyle=split_floors request leaves behind
-        User::forceMapFacadeStyle(User::MAP_FACADE_STYLE_SPLIT_FLOORS);
+        User::forceMapFacadeStyle(MapFacadeStyle::SplitFloors);
 
         try {
             // Act - any subsequent request, by any visitor, on that same worker

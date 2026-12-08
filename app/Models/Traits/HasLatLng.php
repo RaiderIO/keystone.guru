@@ -4,7 +4,7 @@ namespace App\Models\Traits;
 
 use App\Logic\Structs\LatLng;
 use App\Models\Floor\Floor;
-use App\Models\User;
+use App\Models\Mapping\MapFacadeStyle;
 use App\Service\Coordinates\CoordinatesServiceInterface;
 use LogicException;
 
@@ -62,8 +62,8 @@ trait HasLatLng
 
         return [
             'coordinates' => [
-                User::MAP_FACADE_STYLE_SPLIT_FLOORS => $splitFloorsLatLng->toArrayWithFloor(),
-                User::MAP_FACADE_STYLE_FACADE       => $facadeLatLng->toArrayWithFloor(),
+                MapFacadeStyle::SplitFloors->value => $splitFloorsLatLng->toArrayWithFloor(),
+                MapFacadeStyle::Facade->value      => $facadeLatLng->toArrayWithFloor(),
             ],
         ];
     }

@@ -5,8 +5,8 @@ namespace App\Logic\MapContext\Map;
 use App\Logic\MDT\Exception\InvalidMDTDungeonException;
 use App\Models\Dungeon;
 use App\Models\Floor\Floor;
+use App\Models\Mapping\MapFacadeStyle;
 use App\Models\Mapping\MappingVersion;
-use App\Models\User;
 use App\Repositories\Interfaces\DungeonRepositoryInterface;
 use App\Service\Cache\CacheServiceInterface;
 use App\Service\Coordinates\CoordinatesServiceInterface;
@@ -28,7 +28,7 @@ class MapContextMappingVersionEdit extends MapContextMappingVersion
         private readonly DungeonRepositoryInterface $dungeonRepository,
         Dungeon                                     $dungeon,
         MappingVersion                              $mappingVersion,
-        string                                      $mapFacadeStyle,
+        MapFacadeStyle                              $mapFacadeStyle,
     ) {
         parent::__construct($cacheService, $coordinatesService, $dungeon, $mappingVersion, $mapFacadeStyle);
     }
@@ -77,7 +77,7 @@ class MapContextMappingVersionEdit extends MapContextMappingVersion
             return $floors;
         }
 
-        $useFacade = $this->mapFacadeStyle === User::MAP_FACADE_STYLE_FACADE;
+        $useFacade = $this->mapFacadeStyle === MapFacadeStyle::Facade;
 
         return $floors->filter(static fn(Floor $floor) => (bool)$floor->facade === $useFacade)->values();
     }

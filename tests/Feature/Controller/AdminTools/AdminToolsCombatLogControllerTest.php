@@ -11,6 +11,7 @@ use App\Models\Dungeon;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\Floor\Floor;
 use App\Models\GameServerRegion;
+use App\Models\Mapping\MapFacadeStyle;
 use App\Models\Mapping\MappingVersion;
 use App\Models\Npc\Npc;
 use App\Models\Npc\NpcEnemyForces;
@@ -44,7 +45,7 @@ final class AdminToolsCombatLogControllerTest extends PublicTestCase
     /** @var array<int, int> */
     private array $createdEnemyResolutionIds = [];
 
-    private ?string $originalAdminMapFacadeStyle = null;
+    private ?MapFacadeStyle $originalAdminMapFacadeStyle = null;
 
     private ?int $originalAdminDungeonId = null;
 
@@ -66,7 +67,7 @@ final class AdminToolsCombatLogControllerTest extends PublicTestCase
 
         $admin                             = User::findOrFail(1);
         $this->originalAdminMapFacadeStyle = $admin->map_facade_style;
-        $admin->update(['map_facade_style' => User::MAP_FACADE_STYLE_SPLIT_FLOORS]);
+        $admin->update(['map_facade_style' => MapFacadeStyle::SplitFloors]);
 
         // Dungeon::getUserOrDefaultDungeon(), used throughout this class and by the controllers
         // under test, resolves from the persisted `users.dungeon_id` column - shared, non-refreshed

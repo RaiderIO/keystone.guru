@@ -15,8 +15,8 @@ use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\GameServerRegion;
 use App\Models\GameVersion\GameVersion;
 use App\Models\LiveSession\LiveSession;
+use App\Models\Mapping\MapFacadeStyle;
 use App\Models\Mapping\MappingVersion;
-use App\Models\User;
 use App\Repositories\Interfaces\DungeonRepositoryInterface;
 use App\Service\Cache\CacheServiceInterface;
 use App\Service\Coordinates\CoordinatesServiceInterface;
@@ -45,7 +45,7 @@ readonly class MapContextService implements MapContextServiceInterface
     public function createMapContextMappingVersionData(
         Dungeon        $dungeon,
         MappingVersion $mappingVersion,
-        string         $mapFacadeStyle,
+        MapFacadeStyle $mapFacadeStyle,
     ): MapContextMappingVersionData {
         return new MapContextMappingVersionData(
             $this->cacheService,
@@ -76,10 +76,10 @@ readonly class MapContextService implements MapContextServiceInterface
     }
 
     public function createMapContextDungeonRoute(
-        DungeonRoute $dungeonRoute,
-        string       $mapFacadeStyle,
-        bool         $followKillZonePathWalkGraph,
-        bool         $avoidKillZonePathAggro = false,
+        DungeonRoute   $dungeonRoute,
+        MapFacadeStyle $mapFacadeStyle,
+        bool           $followKillZonePathWalkGraph,
+        bool           $avoidKillZonePathAggro = false,
     ): MapContextDungeonRoute {
         return new MapContextDungeonRoute(
             $this->cacheService,
@@ -93,10 +93,10 @@ readonly class MapContextService implements MapContextServiceInterface
     }
 
     public function createMapContextLiveSession(
-        LiveSession $liveSession,
-        string      $mapFacadeStyle,
-        bool        $followKillZonePathWalkGraph,
-        bool        $avoidKillZonePathAggro = false,
+        LiveSession    $liveSession,
+        MapFacadeStyle $mapFacadeStyle,
+        bool           $followKillZonePathWalkGraph,
+        bool           $avoidKillZonePathAggro = false,
     ): MapContextLiveSession {
         return new MapContextLiveSession(
             $this->cacheService,
@@ -113,7 +113,7 @@ readonly class MapContextService implements MapContextServiceInterface
     public function createMapContextDungeonRouteSearch(
         Dungeon          $dungeon,
         MappingVersion   $mappingVersion,
-        string           $mapFacadeStyle,
+        MapFacadeStyle   $mapFacadeStyle,
         GameServerRegion $region,
     ): MapContextDungeonRouteSearch {
         return new MapContextDungeonRouteSearch(
@@ -133,7 +133,7 @@ readonly class MapContextService implements MapContextServiceInterface
     public function createMapContextDungeonExplore(
         Dungeon          $dungeon,
         MappingVersion   $mappingVersion,
-        string           $mapFacadeStyle,
+        MapFacadeStyle   $mapFacadeStyle,
         GameServerRegion $region,
         ?GameVersion     $navigationGameVersion = null,
         ?int             $focusedDungeonTransportId = null,
@@ -157,7 +157,7 @@ readonly class MapContextService implements MapContextServiceInterface
     public function createMapContextMappingVersionEdit(
         Dungeon        $dungeon,
         MappingVersion $mappingVersion,
-        string         $mapFacadeStyle = User::MAP_FACADE_STYLE_SPLIT_FLOORS,
+        MapFacadeStyle $mapFacadeStyle = MapFacadeStyle::SplitFloors,
     ): MapContextMappingVersionEdit {
         return new MapContextMappingVersionEdit(
             $this->cacheService,

@@ -8,6 +8,7 @@ use App\Models\CombatLog\CombatLogRouteEnemyResolution;
 use App\Models\Dungeon;
 use App\Models\Floor\Floor;
 use App\Models\Laratrust\Role;
+use App\Models\Mapping\MapFacadeStyle;
 use App\Models\Mapping\MappingVersion;
 use App\Models\Npc\NpcEnemyForces;
 use App\Models\User;
@@ -44,7 +45,7 @@ final class AjaxAdminCombatLogRouteControllerTest extends AjaxPublicTestCase
         // The default facade style collapses all heatmap data onto the facade floor, which makes
         // assertions on a specific (non-facade) floor_id non-deterministic depending on the dungeon
         // picked below. Force split floors so real floor ids are preserved in the response.
-        User::forceMapFacadeStyle(User::MAP_FACADE_STYLE_SPLIT_FLOORS);
+        User::forceMapFacadeStyle(MapFacadeStyle::SplitFloors);
 
         // Some seeded floors have no ingame coordinates set, which throws once a cluster/heatmap
         // response tries to convert lat/lng for that floor - so the resolved floor must actually

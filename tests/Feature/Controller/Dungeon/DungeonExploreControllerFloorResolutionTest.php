@@ -4,6 +4,7 @@ namespace Tests\Feature\Controller\Dungeon;
 
 use App\Models\Floor\Floor;
 use App\Models\GameVersion\GameVersion;
+use App\Models\Mapping\MapFacadeStyle;
 use App\Models\User;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Support\Facades\DB;
@@ -20,7 +21,7 @@ final class DungeonExploreControllerFloorResolutionTest extends PublicTestCase
     use CreatesDungeon;
     use ProvidesDungeon;
 
-    private ?string $originalAdminMapFacadeStyle = null;
+    private ?MapFacadeStyle $originalAdminMapFacadeStyle = null;
 
     #[\Override]
     protected function setUp(): void
@@ -29,7 +30,7 @@ final class DungeonExploreControllerFloorResolutionTest extends PublicTestCase
 
         $admin                             = User::findOrFail(1);
         $this->originalAdminMapFacadeStyle = $admin->map_facade_style;
-        $admin->update(['map_facade_style' => User::MAP_FACADE_STYLE_SPLIT_FLOORS]);
+        $admin->update(['map_facade_style' => MapFacadeStyle::SplitFloors]);
     }
 
     #[\Override]
@@ -213,7 +214,7 @@ final class DungeonExploreControllerFloorResolutionTest extends PublicTestCase
     {
         // Arrange
         $admin = User::findOrFail(1);
-        $admin->update(['map_facade_style' => User::MAP_FACADE_STYLE_FACADE]);
+        $admin->update(['map_facade_style' => MapFacadeStyle::Facade]);
         $this->be($admin);
         [$dungeon, $mappingVersion] = $this->findDungeon(facadeEnabled: true, facadeNavigation: false, dungeonActive: true, requireDefaultFloor: true);
         $gameVersion                = $mappingVersion->gameVersion;
@@ -244,7 +245,7 @@ final class DungeonExploreControllerFloorResolutionTest extends PublicTestCase
     {
         // Arrange
         $admin = User::findOrFail(1);
-        $admin->update(['map_facade_style' => User::MAP_FACADE_STYLE_FACADE]);
+        $admin->update(['map_facade_style' => MapFacadeStyle::Facade]);
         $this->be($admin);
         [$dungeon, $mappingVersion] = $this->findDungeon(facadeEnabled: true, facadeNavigation: false, dungeonActive: true, requireDefaultFloor: true);
         $gameVersion                = $mappingVersion->gameVersion;

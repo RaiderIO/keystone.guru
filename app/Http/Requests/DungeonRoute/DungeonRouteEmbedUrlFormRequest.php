@@ -2,7 +2,7 @@
 
 namespace App\Http\Requests\DungeonRoute;
 
-use App\Models\User;
+use App\Models\Mapping\MapFacadeStyle;
 use Illuminate\Validation\Rule;
 use Override;
 
@@ -44,7 +44,7 @@ class DungeonRouteEmbedUrlFormRequest extends DungeonRouteBaseUrlFormRequest
             ],
             'mapFacadeStyle' => [
                 'nullable',
-                Rule::in(User::MAP_FACADE_STYLE_ALL),
+                Rule::enum(MapFacadeStyle::class),
             ],
             'mapBackgroundColor' => [
                 'nullable',

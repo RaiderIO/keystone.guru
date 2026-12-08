@@ -12,6 +12,7 @@ use App\Models\EnemyForcesCheckpoint;
 use App\Models\EnemyPack;
 use App\Models\EnemyPatrol;
 use App\Models\MapIcon;
+use App\Models\Mapping\MapFacadeStyle;
 use App\Models\Mapping\MappingModelInterface;
 use App\Models\Mapping\MappingVersion;
 use App\Models\MountableArea;
@@ -495,12 +496,12 @@ class Floor extends Model implements MappingModelInterface
      */
     #[Scope]
     protected function indexOrFacade(
-        Builder        $builder,
-        MappingVersion $mappingVersion,
-        int            $floorIndex,
-        ?string        $mapFacadeStyle = null,
+        Builder         $builder,
+        MappingVersion  $mappingVersion,
+        int             $floorIndex,
+        ?MapFacadeStyle $mapFacadeStyle = null,
     ): Builder {
-        $useFacade = (($mapFacadeStyle ?? User::getCurrentUserMapFacadeStyle()) === User::MAP_FACADE_STYLE_FACADE) && $mappingVersion->facade_enabled;
+        $useFacade = (($mapFacadeStyle ?? User::getCurrentUserMapFacadeStyle()) === MapFacadeStyle::Facade) && $mappingVersion->facade_enabled;
 
         if ($useFacade && User::shouldUseFacadeNavigation($mappingVersion, $mapFacadeStyle)) {
             // Resolve the requested floor, facade or not, otherwise fall back to the facade floor
@@ -548,7 +549,7 @@ class Floor extends Model implements MappingModelInterface
     #[Scope]
     protected function defaultOrFacade(Builder $builder, MappingVersion $mappingVersion): Builder
     {
-        $useFacade = (User::getCurrentUserMapFacadeStyle() === User::MAP_FACADE_STYLE_FACADE) && $mappingVersion->facade_enabled;
+        $useFacade = (User::getCurrentUserMapFacadeStyle() === MapFacadeStyle::Facade) && $mappingVersion->facade_enabled;
 
         return $builder->where(static function (Builder $builder) {
             $builder->where('facade', 1)

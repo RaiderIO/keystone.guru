@@ -5,8 +5,8 @@ namespace App\Console\Commands\MapContext;
 use App\Console\Commands\MapContext\Traits\ResolvesMapContextScope;
 use App\Console\Commands\MapContext\Traits\SavesToFile;
 use App\Models\Dungeon;
+use App\Models\Mapping\MapFacadeStyle;
 use App\Models\Mapping\MappingVersion;
-use App\Models\User;
 use App\Service\MapContext\MapContextServiceInterface;
 use App\Service\Season\SeasonServiceInterface;
 use Illuminate\Console\Command;
@@ -51,7 +51,7 @@ class MakeMapContextMappingVersion extends Command
         $dungeonsById = Dungeon::whereIn('id', $dungeonIds)->get()->keyBy('id');
         /** @var Collection<int, MappingVersion> $mappingVersions */
         $mappingVersions = MappingVersion::whereIn('dungeon_id', $dungeonIds)->get();
-        $mapFacadeStyles = User::MAP_FACADE_STYLE_ALL;
+        $mapFacadeStyles = MapFacadeStyle::cases();
 
         $bar = $this->output->createProgressBar($mappingVersions->count() * count($mapFacadeStyles));
         $bar->setFormat('verbose');
@@ -62,7 +62,7 @@ class MakeMapContextMappingVersion extends Command
             $dungeon = $dungeonsById->get($mappingVersion->dungeon_id);
 
             foreach ($mapFacadeStyles as $mapFacadeStyle) {
-                if (!$mappingVersion->facade_enabled && $mapFacadeStyle === User::MAP_FACADE_STYLE_FACADE) {
+                if (!$mappingVersion->facade_enabled && $mapFacadeStyle === MapFacadeStyle::Facade) {
                     // Advance progress for each processed output
                     $bar->advance();
                     continue;
@@ -82,7 +82,7 @@ class MakeMapContextMappingVersion extends Command
                         $dungeon->slug,
                         $mappingVersion->id,
                     ),
-                    sprintf('%s.js', $mapFacadeStyle),
+                    sprintf('%s.js', $mapFacadeStyle->value),
                     sprintf('let mapContextMappingVersionData = %s;', json_encode($mapContext->toArray())),
                 );
 

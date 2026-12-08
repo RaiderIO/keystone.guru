@@ -11,6 +11,7 @@ use App\Models\Enemy;
 use App\Models\Floor\Floor;
 use App\Models\KillZone\KillZone;
 use App\Models\KillZone\KillZoneEnemy;
+use App\Models\Mapping\MapFacadeStyle;
 use App\Models\Mapping\MappingVersion;
 use App\Models\PublishedState;
 use App\Models\User;
@@ -752,7 +753,7 @@ final class AjaxKillZoneControllerTest extends DungeonRouteTestBase
         /** @var User $user */
         $user                   = User::findOrFail(1);
         $originalMapFacadeStyle = $user->map_facade_style;
-        $user->update(['map_facade_style' => User::MAP_FACADE_STYLE_SPLIT_FLOORS]);
+        $user->update(['map_facade_style' => MapFacadeStyle::SplitFloors]);
         $this->actingAs(self::freshModel($user));
 
         try {

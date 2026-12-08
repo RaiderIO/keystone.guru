@@ -12,6 +12,7 @@ use App\Http\Requests\KillZone\APIKillZoneMassFormRequest;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\KillZone\KillZone;
 use App\Models\KillZone\KillZoneEnemy;
+use App\Models\Mapping\MapFacadeStyle;
 use App\Models\User;
 use App\Service\KillZone\Exceptions\KillZoneDeleteRefusedException;
 use App\Service\KillZone\KillZoneServiceInterface;
@@ -46,7 +47,7 @@ class AjaxKillZoneController extends Controller
         DungeonRoute                 $dungeonRoute,
     ): array {
         $useFacade = $dungeonRoute->getMappingVersionOrFail()->facade_enabled &&
-            User::getCurrentUserMapFacadeStyle() === User::MAP_FACADE_STYLE_FACADE;
+            User::getCurrentUserMapFacadeStyle() === MapFacadeStyle::Facade;
 
         return $killZonePathService->calculateForRoute(
             $dungeonRoute,

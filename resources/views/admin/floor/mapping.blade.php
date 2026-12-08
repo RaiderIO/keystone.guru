@@ -4,8 +4,8 @@ use App\Features\WalkGraphLayer;
 use App\Logic\MapContext\Map\MapContextMappingVersion;
 use App\Models\Dungeon;
 use App\Models\Floor\Floor;
+use App\Models\Mapping\MapFacadeStyle;
 use App\Models\Mapping\MappingVersion;
-use App\Models\User;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 
@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\Auth;
  * @var MapContextMappingVersion $mapContext
  * @var MappingVersion           $mappingVersion
  * @var Collection<int, Dungeon> $gameVersionDungeons
- * @var string                   $mapFacadeStyle
+ * @var MapFacadeStyle           $mapFacadeStyle
  * @var Collection<int, Floor>   $floorSwitchFloors
  * @var bool                     $facadeToggleAvailable
  */
@@ -23,7 +23,7 @@ $mappingFacadeToggleUrl = $facadeToggleAvailable ? route('admin.floor.edit.mappi
     'dungeon'         => $floor->dungeon,
     'floor'           => $floor,
     'mapping_version' => $mappingVersion->id,
-    'facade'          => $mapFacadeStyle === User::MAP_FACADE_STYLE_FACADE ? null : 1,
+    'facade'          => $mapFacadeStyle === MapFacadeStyle::Facade ? null : 1,
 ])) : null;
 ?>
 

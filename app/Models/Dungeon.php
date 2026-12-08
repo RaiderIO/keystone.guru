@@ -9,6 +9,7 @@ use App\Models\Floor\Floor;
 use App\Models\GameVersion\GameVersion;
 use App\Models\Interfaces\CombatLogCriterionModelInterface;
 use App\Models\Interfaces\TracksPageViewInterface;
+use App\Models\Mapping\MapFacadeStyle;
 use App\Models\Mapping\MappingModelInterface;
 use App\Models\Mapping\MappingVersion;
 use App\Models\Npc\Npc;
@@ -326,7 +327,7 @@ class Dungeon extends Model implements CombatLogCriterionModelInterface, Mapping
     {
         $useFacade ??= $mappingVersion->facade_enabled;
 
-        if ($useFacade && $withFacadeNavigation && User::shouldUseFacadeNavigation($mappingVersion, User::MAP_FACADE_STYLE_FACADE)) {
+        if ($useFacade && $withFacadeNavigation && User::shouldUseFacadeNavigation($mappingVersion, MapFacadeStyle::Facade)) {
             return $this->hasMany(Floor::class)->orderBy('index');
         }
 
