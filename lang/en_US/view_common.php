@@ -531,6 +531,11 @@ return [
                     'facade'       => 'MDT-style',
                     'split_floors' => 'Blizzard-style',
                 ],
+                'mappingfacadetoggle' => [
+                    'facade'       => 'Edit on facade',
+                    'split_floors' => 'Edit per floor',
+                    'title'        => 'Reloads the editor. On the facade, every save is stored on the floor under it.',
+                ],
                 'mdtclones' => [
                     'mdt'        => 'Show MDT',
                     'auto_solve' => 'Auto solve',

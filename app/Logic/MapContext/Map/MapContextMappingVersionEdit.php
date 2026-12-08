@@ -4,11 +4,13 @@ namespace App\Logic\MapContext\Map;
 
 use App\Logic\MDT\Exception\InvalidMDTDungeonException;
 use App\Models\Dungeon;
+use App\Models\Floor\Floor;
 use App\Models\Mapping\MappingVersion;
 use App\Models\User;
 use App\Repositories\Interfaces\DungeonRepositoryInterface;
 use App\Service\Cache\CacheServiceInterface;
 use App\Service\Coordinates\CoordinatesServiceInterface;
+use Illuminate\Support\Collection;
 use Override;
 
 /**
@@ -26,8 +28,9 @@ class MapContextMappingVersionEdit extends MapContextMappingVersion
         private readonly DungeonRepositoryInterface $dungeonRepository,
         Dungeon                                     $dungeon,
         MappingVersion                              $mappingVersion,
+        string                                      $mapFacadeStyle,
     ) {
-        parent::__construct($cacheService, $coordinatesService, $dungeon, $mappingVersion, User::MAP_FACADE_STYLE_SPLIT_FLOORS);
+        parent::__construct($cacheService, $coordinatesService, $dungeon, $mappingVersion, $mapFacadeStyle);
     }
 
     public function getType(): string
@@ -57,10 +60,26 @@ class MapContextMappingVersionEdit extends MapContextMappingVersion
      */
     public function getVisibleFloors(): array
     {
-        return $this->dungeon->floors
-            ->sortBy([['display_order', 'asc'], ['index', 'asc']])
-            ->values()
-            ->toArray();
+        return $this->getEditableFloors()->toArray();
+    }
+
+    /**
+     * The floors the editor can switch to. A facade-enabled mapping version is edited either on its facade floor
+     * alone or on every other floor, never on both at once.
+     *
+     * @return Collection<int, Floor>
+     */
+    public function getEditableFloors(): Collection
+    {
+        $floors = $this->getAllFloors();
+
+        if (!$this->mappingVersion->facade_enabled || !$floors->contains('facade', true)) {
+            return $floors;
+        }
+
+        $useFacade = $this->mapFacadeStyle === User::MAP_FACADE_STYLE_FACADE;
+
+        return $floors->filter(static fn(Floor $floor) => (bool)$floor->facade === $useFacade)->values();
     }
 
     /**
@@ -71,6 +90,18 @@ class MapContextMappingVersionEdit extends MapContextMappingVersion
     {
         return array_merge(parent::toArray(), [
             'dungeonSelectValues' => $this->dungeonRepository->getSelectValues()->all(),
+            // Floor selects in the editor's popups may point at any floor, including the ones that cannot be shown
+            'floors' => $this->getAllFloors()->toArray(),
         ]);
+    }
+
+    /**
+     * @return Collection<int, Floor>
+     */
+    private function getAllFloors(): Collection
+    {
+        return $this->dungeon->floors
+            ->sortBy([['display_order', 'asc'], ['index', 'asc']])
+            ->values();
     }
 }

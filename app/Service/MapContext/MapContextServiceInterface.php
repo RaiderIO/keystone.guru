@@ -16,6 +16,7 @@ use App\Models\GameServerRegion;
 use App\Models\GameVersion\GameVersion;
 use App\Models\LiveSession\LiveSession;
 use App\Models\Mapping\MappingVersion;
+use App\Models\User;
 use App\Service\KillZonePath\KillZonePathServiceInterface;
 
 interface MapContextServiceInterface
@@ -77,5 +78,6 @@ interface MapContextServiceInterface
     public function createMapContextMappingVersionEdit(
         Dungeon        $dungeon,
         MappingVersion $mappingVersion,
+        string         $mapFacadeStyle = User::MAP_FACADE_STYLE_SPLIT_FLOORS,
     ): MapContextMappingVersionEdit;
 }

@@ -5,12 +5,14 @@ namespace App\Http\Controllers\Floor;
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\Traits\ChangesMapping;
 use App\Http\Requests\Floor\FloorFormRequest;
+use App\Http\Requests\Floor\FloorMappingFormRequest;
 use App\Models\Dungeon;
 use App\Models\Floor\Floor;
 use App\Models\Floor\FloorCoupling;
 use App\Models\GameServerRegion;
 use App\Models\GameVersion\GameVersion;
 use App\Models\Mapping\MappingVersion;
+use App\Models\User;
 use App\Service\Dungeon\DungeonServiceInterface;
 use App\Service\MapContext\MapContextServiceInterface;
 use Exception;
@@ -108,7 +110,7 @@ class FloorController extends Controller
      * @return View|RedirectResponse
      */
     public function mapping(
-        Request                    $request,
+        FloorMappingFormRequest    $request,
         MapContextServiceInterface $mapContextService,
         DungeonServiceInterface    $dungeonService,
         Dungeon                    $dungeon,
@@ -120,10 +122,24 @@ class FloorController extends Controller
         if ($dungeon->id === $mappingVersion->dungeon_id) {
             $dungeon = $floor->dungeon->load('floors');
 
+            $facadeToggleAvailable = $mappingVersion->facade_enabled && $dungeon->floors->contains('facade', true);
+            $mapFacadeStyle        = $facadeToggleAvailable && $request->boolean('facade') ?
+                User::MAP_FACADE_STYLE_FACADE : User::MAP_FACADE_STYLE_SPLIT_FLOORS;
+
+            $mapContext     = $mapContextService->createMapContextMappingVersionEdit($dungeon, $mappingVersion, $mapFacadeStyle);
+            $editableFloors = $mapContext->getEditableFloors();
+            if (!$editableFloors->contains('id', $floor->id)) {
+                $floor = ($editableFloors->firstWhere('default', true) ?? $editableFloors->first() ?? $floor)
+                    ->setRelation('dungeon', $dungeon);
+            }
+
             return view('admin.floor.mapping', [
-                'floor'          => $floor,
-                'mapContext'     => $mapContextService->createMapContextMappingVersionEdit($dungeon, $mappingVersion),
-                'mappingVersion' => $mappingVersion,
+                'floor'                 => $floor,
+                'mapContext'            => $mapContext,
+                'mapFacadeStyle'        => $mapFacadeStyle,
+                'floorSwitchFloors'     => $editableFloors,
+                'facadeToggleAvailable' => $facadeToggleAvailable,
+                'mappingVersion'        => $mappingVersion,
                 // The user's own game version, not the mapping version's: this must match what HeaderComposer
                 // resolves for the dungeon-context strip itself, or the dungeonContextLinks map built from it
                 // would miss dungeons the strip actually shows.

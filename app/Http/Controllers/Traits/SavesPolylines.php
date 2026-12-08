@@ -29,8 +29,10 @@ trait SavesPolylines
     private const int VERTEX_PRECISION = 6;
 
     /**
-     * @param  Floor|null                                                                        $facadeFloor The facade floor the vertices were drawn on, if any
+     * @param  Floor|null                                                                        $facadeFloor      The facade floor the vertices were drawn on, if any
      * @param  array{color: string, color_animated: string, weight?: int, vertices_json: string} $data
+     * @param  bool                                                                              $requireRealFloor Whether facade vertices must resolve to exactly one real floor
+     * @param  Floor|null                                                                        $storedFloor      The real floor the owner is stored on, used when no vertex lies in a floor union area
      * @throws Exception
      * @throws ValidationException
      */
@@ -42,6 +44,8 @@ trait SavesPolylines
         Polyline                    $polyline,
         HasPolylineInterface&Model  $ownerModel,
         array                       $data,
+        bool                        $requireRealFloor = false,
+        ?Floor                      $storedFloor = null,
     ): Polyline {
         $beforePolyline = clone $polyline;
         $changedFloor   = null;
@@ -50,6 +54,11 @@ trait SavesPolylines
         if ($facadeFloor !== null && $mappingVersion !== null) {
             $vertices     = json_decode($data['vertices_json'], true);
             $realVertices = [];
+
+            if ($requireRealFloor) {
+                $changedFloor = $this->getRealFloorForFacadeVertices($coordinatesService, $mappingVersion, $facadeFloor, $vertices, $storedFloor);
+            }
+
             foreach ($vertices as $vertex) {
                 $latLng = $coordinatesService->convertFacadeMapLocationToMapLocation(
                     $mappingVersion,
@@ -108,5 +117,51 @@ trait SavesPolylines
         }
 
         return $polyline;
+    }
+
+    /**
+     * Vertices outside every floor union area follow the floor of the vertices that are inside one.
+     *
+     * @param  array<int, array{lat: float|int|string, lng: float|int|string}> $vertices
+     * @throws ValidationException                                             When the vertices lie in the areas of several floors, or of none and there is no stored floor
+     */
+    private function getRealFloorForFacadeVertices(
+        CoordinatesServiceInterface $coordinatesService,
+        MappingVersion              $mappingVersion,
+        Floor                       $facadeFloor,
+        array                       $vertices,
+        ?Floor                      $storedFloor,
+    ): Floor {
+        /** @var array<int, Floor> $realFloors */
+        $realFloors = [];
+        foreach ($vertices as $vertex) {
+            $floor = $coordinatesService->convertFacadeMapLocationToMapLocation(
+                $mappingVersion,
+                new LatLng((float)$vertex['lat'], (float)$vertex['lng'], $facadeFloor),
+            )->getFloor();
+
+            if ($floor !== null && !$floor->facade) {
+                $realFloors[$floor->id] = $floor;
+            }
+        }
+
+        if (count($realFloors) > 1) {
+            throw ValidationException::withMessages([
+                'polyline.vertices_json' => __('validation.custom.facade_location.straddles_floor_union_areas'),
+            ]);
+        }
+
+        if ($storedFloor !== null && $mappingVersion->getFloorUnionsForFloor($storedFloor)->isEmpty()) {
+            $storedFloor = null;
+        }
+
+        $realFloor = array_values($realFloors)[0] ?? $storedFloor;
+        if ($realFloor === null) {
+            throw ValidationException::withMessages([
+                'polyline.vertices_json' => __('validation.custom.facade_location.outside_floor_union_areas'),
+            ]);
+        }
+
+        return $realFloor;
     }
 }

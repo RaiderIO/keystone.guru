@@ -12,6 +12,33 @@ class MapContextMappingVersionEdit extends MapContextMappingVersion {
     }
 
     /**
+     * Looks through every floor of the dungeon, not only the ones the editor can show: a floor union or floor switch
+     * marker on the facade points at floors that are hidden while editing on the facade, and vice versa.
+     *
+     * @inheritDoc
+     */
+    getFloorById(floorId) {
+        return this._getAllFloors().find(floor => floor.id === floorId) ?? false;
+    }
+
+    /**
+     * @inheritDoc
+     */
+    getFloorSelectValues(excludeFloorId = null) {
+        return this._getAllFloors()
+            .filter(floor => floor.id !== excludeFloorId)
+            .map(floor => ({id: floor.id, name: lang.get(floor.name)}));
+    }
+
+    /**
+     * @returns {Object[]}
+     * @private
+     */
+    _getAllFloors() {
+        return this._options.floors ?? this._options.visibleFloors ?? [];
+    }
+
+    /**
      * Every dungeon, by translated name.
      *
      * @param {Boolean} includeCurrentDungeon

@@ -12,6 +12,7 @@ use App\Models\User;
 use App\Service\Dungeon\DungeonServiceInterface;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Feature\Traits\ProvidesDungeon;
 use Tests\TestCases\PublicTestCase;
 
 #[Group('Controller')]
@@ -19,6 +20,8 @@ use Tests\TestCases\PublicTestCase;
 #[Group('Mapping')]
 final class FloorControllerMappingTest extends PublicTestCase
 {
+    use ProvidesDungeon;
+
     #[\Override]
     protected function setUp(): void
     {
@@ -182,5 +185,143 @@ final class FloorControllerMappingTest extends PublicTestCase
             $coupling?->delete();
             $floor?->delete();
         }
+    }
+
+    #[Test]
+    public function mapping_givenFacadeParameterOnFacadeEnabledMappingVersion_editsOnTheFacadeFloorOnly(): void
+    {
+        // Arrange
+        [$dungeon, $mappingVersion] = $this->findDungeon(facadeEnabled: true);
+        $facadeFloor                = $dungeon->floors->firstWhere('facade', true);
+        self::assertNotNull($facadeFloor);
+        $otherFloor = $dungeon->floors->firstWhere('facade', false);
+        self::assertNotNull($otherFloor);
+
+        // Act
+        $response = $this->get(route('admin.floor.edit.mapping', [
+            'dungeon'         => $dungeon,
+            'floor'           => $otherFloor,
+            'mapping_version' => $mappingVersion->id,
+            'facade'          => 1,
+        ]));
+
+        // Assert
+        $response->assertOk();
+        $this->assertSame(User::MAP_FACADE_STYLE_FACADE, $response->viewData('mapFacadeStyle'));
+        $this->assertSame($facadeFloor->id, $response->viewData('floor')->id);
+        $this->assertSame([$facadeFloor->id], $response->viewData('floorSwitchFloors')->pluck('id')->all());
+    }
+
+    #[Test]
+    public function mapping_givenFacadeFloorWithoutFacadeParameter_editsAnotherFloorWithoutTheFacade(): void
+    {
+        // Arrange
+        [$dungeon, $mappingVersion] = $this->findDungeon(facadeEnabled: true);
+        $facadeFloor                = $dungeon->floors->firstWhere('facade', true);
+        self::assertNotNull($facadeFloor);
+
+        // Act
+        $response = $this->get(route('admin.floor.edit.mapping', [
+            'dungeon'         => $dungeon,
+            'floor'           => $facadeFloor,
+            'mapping_version' => $mappingVersion->id,
+        ]));
+
+        // Assert
+        $response->assertOk();
+        $this->assertSame(User::MAP_FACADE_STYLE_SPLIT_FLOORS, $response->viewData('mapFacadeStyle'));
+        $this->assertNotSame($facadeFloor->id, $response->viewData('floor')->id);
+        $this->assertNotContains($facadeFloor->id, $response->viewData('floorSwitchFloors')->pluck('id')->all());
+    }
+
+    #[Test]
+    public function mapping_givenFacadeParameterOnMappingVersionWithoutFacade_editsEveryFloor(): void
+    {
+        // Arrange
+        [$dungeon, $mappingVersion] = $this->findDungeon(facadeEnabled: false);
+        $floor                      = $dungeon->floors->firstOrFail();
+
+        // Act
+        $response = $this->get(route('admin.floor.edit.mapping', [
+            'dungeon'         => $dungeon,
+            'floor'           => $floor,
+            'mapping_version' => $mappingVersion->id,
+            'facade'          => 1,
+        ]));
+
+        // Assert
+        $response->assertOk();
+        $this->assertSame(User::MAP_FACADE_STYLE_SPLIT_FLOORS, $response->viewData('mapFacadeStyle'));
+        $this->assertSame($floor->id, $response->viewData('floor')->id);
+        $response->assertDontSee('map_controls_element_mapping_facade_toggle_btn', false);
+    }
+
+    #[Test]
+    public function mapping_givenFacadeEnabledMappingVersion_rendersTheToggleToTheFacadeEditor(): void
+    {
+        // Arrange
+        [$dungeon, $mappingVersion] = $this->findDungeon(facadeEnabled: true);
+        $floor                      = $dungeon->floors->firstWhere('facade', false);
+        self::assertNotNull($floor);
+
+        // Act
+        $response = $this->get(route('admin.floor.edit.mapping', [
+            'dungeon'         => $dungeon,
+            'floor'           => $floor,
+            'mapping_version' => $mappingVersion->id,
+        ]));
+
+        // Assert
+        $response->assertOk();
+        $response->assertSee(sprintf('id="map_controls_element_mapping_facade_toggle_btn"'), false);
+        $response->assertSee(e(route('admin.floor.edit.mapping', [
+            'dungeon'         => $dungeon,
+            'floor'           => $floor,
+            'mapping_version' => $mappingVersion->id,
+            'facade'          => 1,
+        ])), false);
+    }
+
+    #[Test]
+    public function mapping_givenFacadeParameter_rendersTheToggleBackToTheFloorEditor(): void
+    {
+        // Arrange
+        [$dungeon, $mappingVersion] = $this->findDungeon(facadeEnabled: true);
+        $facadeFloor                = $dungeon->floors->firstWhere('facade', true);
+        self::assertNotNull($facadeFloor);
+
+        // Act
+        $response = $this->get(route('admin.floor.edit.mapping', [
+            'dungeon'         => $dungeon,
+            'floor'           => $facadeFloor,
+            'mapping_version' => $mappingVersion->id,
+            'facade'          => 1,
+        ]));
+
+        // Assert
+        $response->assertOk();
+        $response->assertSee(sprintf('href="%s"', e(route('admin.floor.edit.mapping', [
+            'dungeon'         => $dungeon,
+            'floor'           => $facadeFloor,
+            'mapping_version' => $mappingVersion->id,
+        ]))), false);
+    }
+
+    #[Test]
+    public function mapping_givenNonBooleanFacadeParameter_returnsAValidationError(): void
+    {
+        // Arrange
+        [$dungeon, $mappingVersion] = $this->findDungeon(facadeEnabled: true);
+
+        // Act
+        $response = $this->get(route('admin.floor.edit.mapping', [
+            'dungeon'         => $dungeon,
+            'floor'           => $dungeon->floors->firstOrFail(),
+            'mapping_version' => $mappingVersion->id,
+            'facade'          => 'sideways',
+        ]));
+
+        // Assert
+        $response->assertSessionHasErrors('facade');
     }
 }
