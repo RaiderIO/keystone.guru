@@ -104,7 +104,6 @@ readonly class DungeonRouteUpgradeDraftService implements DungeonRouteUpgradeDra
                         'description'                => $original->description,
                         'level_min'                  => $original->level_min,
                         'level_max'                  => $original->level_max,
-                        'difficulty'                 => $original->difficulty,
                         'dungeon_difficulty'         => $original->dungeon_difficulty,
                         'seasonal_index'             => $original->seasonal_index,
                         'teeming'                    => $original->teeming,
@@ -472,7 +471,6 @@ readonly class DungeonRouteUpgradeDraftService implements DungeonRouteUpgradeDra
                 'description'        => $original->description,
                 'level_min'          => $original->level_min,
                 'level_max'          => $original->level_max,
-                'difficulty'         => $original->difficulty,
                 'dungeon_difficulty' => $original->dungeon_difficulty,
                 // Follows the affix groups, which come from the original as well
                 'seasonal_index'             => $original->seasonal_index,
@@ -601,7 +599,6 @@ readonly class DungeonRouteUpgradeDraftService implements DungeonRouteUpgradeDra
             'description'                => $draft->description,
             'level_min'                  => $draft->level_min,
             'level_max'                  => $draft->level_max,
-            'difficulty'                 => $draft->difficulty,
             'dungeon_difficulty'         => $draft->dungeon_difficulty,
             'seasonal_index'             => $draft->seasonal_index,
             'teeming'                    => $draft->teeming,

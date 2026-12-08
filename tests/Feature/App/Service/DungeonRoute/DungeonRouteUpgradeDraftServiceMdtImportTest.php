@@ -77,7 +77,6 @@ final class DungeonRouteUpgradeDraftServiceMdtImportTest extends MDTImportString
             $this->assertSame($original->description, $draft->description);
             $this->assertSame($original->level_min, $draft->level_min);
             $this->assertSame($original->level_max, $draft->level_max);
-            $this->assertSame($original->difficulty, $draft->difficulty);
             $this->assertSame($original->pull_gradient, $draft->pull_gradient);
             $this->assertEquals(
                 $originalAffixGroupIds,
@@ -87,6 +86,32 @@ final class DungeonRouteUpgradeDraftServiceMdtImportTest extends MDTImportString
             $this->assertSame(2, $draft->killZones()->count(), 'The draft holds the string\'s pulls');
             $this->assertSame(0, $draft->brushlines()->count(), 'The draft does not carry the original\'s content');
             $this->assertSame(1, MDTImport::query()->where('dungeon_route_id', $draft->id)->count());
+        } finally {
+            $this->tearDownCleanup();
+        }
+    }
+
+    #[Test]
+    public function createDraftFromMdtString_givenOriginalWithLegacyDifficulty_returnsDraftWithTheColumnDefault(): void
+    {
+        try {
+            // Arrange
+            [$source, $mdtString] = $this->createSourceRouteAndString();
+            $original             = $this->createOriginal($source->dungeon_id, $source->getMappingVersionOrFail()->id);
+            DungeonRoute::query()->whereKey($original->id)->update(['difficulty' => 'Hardcore']);
+            $original->refresh();
+
+            // Act
+            $draft           = $this->buildService()->createDraftFromMdtString($original, $mdtString, collect(), GameServerRegion::getDefaultRegion());
+            $this->cleanup[] = $draft;
+
+            // Assert
+            $this->assertSame($original->title, $draft->title, 'The original\'s metadata is copied');
+            $this->assertSame(
+                'Casual',
+                DungeonRoute::query()->whereKey($draft->id)->value('difficulty'),
+                'The draft must not copy the legacy difficulty',
+            );
         } finally {
             $this->tearDownCleanup();
         }
@@ -975,7 +1000,6 @@ final class DungeonRouteUpgradeDraftServiceMdtImportTest extends MDTImportString
             'description'        => 'The original description',
             'level_min'          => 12,
             'level_max'          => 14,
-            'difficulty'         => 'Hardcore',
             'pull_gradient'      => '10 #ff0000,90 #00ff00',
         ], $attributes));
         array_unshift($this->cleanup, $original);

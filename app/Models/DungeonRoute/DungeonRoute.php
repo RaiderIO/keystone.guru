@@ -99,7 +99,6 @@ use UnexpectedValueException;
  * @property string                       $description
  * @property int|null                     $level_min
  * @property int|null                     $level_max
- * @property string                       $difficulty
  * @property int                          $seasonal_index
  * @property int                          $enemy_forces
  * @property bool                         $teeming
@@ -270,7 +269,6 @@ class DungeonRoute extends Model implements TracksPageViewInterface
         'teeming',
         'title',
         'description',
-        'difficulty',
         'dungeon_difficulty',
         'seasonal_index',
         'level_min',
