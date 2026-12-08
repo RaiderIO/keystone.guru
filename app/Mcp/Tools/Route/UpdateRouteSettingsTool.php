@@ -142,7 +142,7 @@ class UpdateRouteSettingsTool extends McpTool
         $this->consumeRateLimit($user, 'edit_pull', (int)config('keystoneguru.api.mcp.edit_pull_per_hour'));
 
         $beforeDungeonRoute = clone $dungeonRoute;
-        DB::transaction(function () use ($dungeonRoute, $validatedFormData, $validated, $party): void {
+        DB::transaction(function () use ($dungeonRoute, $validatedFormData, $validated, $party, $user): void {
             // The save service leaves a collection untouched when it is empty, so the ones this call replaces are
             // cleared first and the save writes whatever entries remain
             if (isset($validated['attribute_ids'])) {
@@ -155,7 +155,7 @@ class UpdateRouteSettingsTool extends McpTool
                 $dungeonRoute->playerRaces()->delete();
             }
 
-            if (!$this->dungeonRouteSaveService->save($dungeonRoute, $validatedFormData)) {
+            if (!$this->dungeonRouteSaveService->save($dungeonRoute, $validatedFormData, $user)) {
                 throw new McpToolException(__('mcp.error.unable_to_save_route'));
             }
         });

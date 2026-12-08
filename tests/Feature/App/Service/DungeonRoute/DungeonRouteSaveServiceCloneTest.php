@@ -32,7 +32,6 @@ final class DungeonRouteSaveServiceCloneTest extends DungeonRouteSaveServiceTest
             'invite_code' => Team::generateRandomPublicKey(12, 'invite_code'),
         ]);
         $source = DungeonRoute::factory()->create(['author_id' => $author->id, 'team_id' => $team->id]);
-        Auth::login($cloner);
 
         $thumbnailService = $this->createStubPublic(ThumbnailServiceInterface::class);
         $thumbnailService->method('copyThumbnails')->willReturn(null);
@@ -42,7 +41,7 @@ final class DungeonRouteSaveServiceCloneTest extends DungeonRouteSaveServiceTest
 
         try {
             // Act
-            $clone = $service->cloneRoute($source);
+            $clone = $service->cloneRoute($source, $cloner);
 
             // Assert
             $this->assertTrue($clone->exists);
@@ -52,7 +51,6 @@ final class DungeonRouteSaveServiceCloneTest extends DungeonRouteSaveServiceTest
             $this->assertNotEquals($source->public_key, $clone->public_key);
             $this->assertEquals($source->dungeon_id, $clone->dungeon_id);
         } finally {
-            Auth::logout();
             if ($clone?->id !== null) {
                 $this->cleanupRoute($clone);
             }
@@ -67,8 +65,6 @@ final class DungeonRouteSaveServiceCloneTest extends DungeonRouteSaveServiceTest
     public function cloneRoute_givenUnpublishedTrue_setsUnpublishedPublishedState(): void
     {
         // Arrange
-        Auth::loginUsingId(1);
-
         $source = DungeonRoute::factory()->create([
             'published_state_id' => PublishedState::ALL[PublishedState::WORLD],
         ]);
@@ -81,7 +77,7 @@ final class DungeonRouteSaveServiceCloneTest extends DungeonRouteSaveServiceTest
 
         try {
             // Act
-            $clone = $service->cloneRoute($source, true);
+            $clone = $service->cloneRoute($source, User::findOrFail(1), true);
 
             // Assert
             $this->assertEquals(
@@ -90,7 +86,6 @@ final class DungeonRouteSaveServiceCloneTest extends DungeonRouteSaveServiceTest
                 'Cloning with unpublished=true must set published_state_id to UNPUBLISHED',
             );
         } finally {
-            Auth::logout();
             if ($clone?->id !== null) {
                 $this->cleanupRoute($clone);
             }
@@ -102,8 +97,6 @@ final class DungeonRouteSaveServiceCloneTest extends DungeonRouteSaveServiceTest
     public function cloneRoute_givenAiCreatedSource_keepsTheAiProvider(): void
     {
         // Arrange
-        Auth::loginUsingId(1);
-
         $source = DungeonRoute::factory()->create([
             'ai_client_name' => 'Codex',
             'ai_provider'    => DungeonRouteAiProvider::OpenAi,
@@ -118,14 +111,13 @@ final class DungeonRouteSaveServiceCloneTest extends DungeonRouteSaveServiceTest
 
         try {
             // Act
-            $clone = $service->cloneRoute($source);
+            $clone = $service->cloneRoute($source, User::findOrFail(1));
 
             // Assert
             $this->assertSame('Codex', self::freshModel($clone)->ai_client_name);
             $this->assertSame(DungeonRouteAiProvider::OpenAi, self::freshModel($clone)->ai_provider);
             $this->assertSame('gpt-5', self::freshModel($clone)->ai_model);
         } finally {
-            Auth::logout();
             if ($clone?->id !== null) {
                 $this->cleanupRoute($clone);
             }
@@ -137,8 +129,6 @@ final class DungeonRouteSaveServiceCloneTest extends DungeonRouteSaveServiceTest
     public function cloneRoute_givenAiManagedSource_returnsCloneNotManagedByAi(): void
     {
         // Arrange
-        Auth::loginUsingId(1);
-
         $source = DungeonRoute::factory()->create([
             'ai_provider' => DungeonRouteAiProvider::Anthropic,
             'ai_managed'  => true,
@@ -152,14 +142,13 @@ final class DungeonRouteSaveServiceCloneTest extends DungeonRouteSaveServiceTest
 
         try {
             // Act
-            $clone = $service->cloneRoute($source);
+            $clone = $service->cloneRoute($source, User::findOrFail(1));
 
             // Assert
             $this->assertTrue(self::freshModel($source)->isManagedByAi());
             $this->assertSame(DungeonRouteAiProvider::Anthropic, self::freshModel($clone)->ai_provider);
             $this->assertFalse(self::freshModel($clone)->isManagedByAi());
         } finally {
-            Auth::logout();
             if ($clone?->id !== null) {
                 $this->cleanupRoute($clone);
             }
@@ -171,8 +160,6 @@ final class DungeonRouteSaveServiceCloneTest extends DungeonRouteSaveServiceTest
     public function cloneRoute_givenUnpublishedFalse_copiesSourcePublishedState(): void
     {
         // Arrange
-        Auth::loginUsingId(1);
-
         $source = DungeonRoute::factory()->create([
             'published_state_id' => PublishedState::ALL[PublishedState::WORLD],
         ]);
@@ -185,7 +172,7 @@ final class DungeonRouteSaveServiceCloneTest extends DungeonRouteSaveServiceTest
 
         try {
             // Act
-            $clone = $service->cloneRoute($source, false);
+            $clone = $service->cloneRoute($source, User::findOrFail(1), false);
 
             // Assert
             $this->assertEquals(
@@ -197,7 +184,6 @@ final class DungeonRouteSaveServiceCloneTest extends DungeonRouteSaveServiceTest
                 ),
             );
         } finally {
-            Auth::logout();
             if ($clone?->id !== null) {
                 $this->cleanupRoute($clone);
             }
@@ -209,8 +195,6 @@ final class DungeonRouteSaveServiceCloneTest extends DungeonRouteSaveServiceTest
     public function cloneRoute_givenTeamRouteWithTeamWideMapIcon_cloneGetsOnlyTheRoutesOwnIcons(): void
     {
         // Arrange
-        Auth::loginUsingId(1);
-
         $team        = null;
         $source      = null;
         $clone       = null;
@@ -254,14 +238,13 @@ final class DungeonRouteSaveServiceCloneTest extends DungeonRouteSaveServiceTest
             $service = $this->buildService(thumbnailService: $thumbnailService);
 
             // Act
-            $clone = $service->cloneRoute($source);
+            $clone = $service->cloneRoute($source, User::findOrFail(1));
 
             // Assert
             $cloneMapIcons = MapIcon::query()->where('dungeon_route_id', $clone->id)->get();
             $this->assertCount(1, $cloneMapIcons, 'The clone must only get the route\'s own map icon, not the team-wide one');
             $this->assertEquals($routeMapIcon->comment, $cloneMapIcons->firstOrFail()->comment);
         } finally {
-            Auth::logout();
             if ($clone?->id !== null) {
                 $this->cleanupRoute($clone);
             }
@@ -277,8 +260,6 @@ final class DungeonRouteSaveServiceCloneTest extends DungeonRouteSaveServiceTest
     public function cloneRoute_givenSourceWithPlayerSpecializations_copiesSpecializationsToClone(): void
     {
         // Arrange
-        Auth::loginUsingId(1);
-
         $source = DungeonRoute::factory()->create(['team_id' => null]);
         $clone  = null;
 
@@ -295,18 +276,50 @@ final class DungeonRouteSaveServiceCloneTest extends DungeonRouteSaveServiceTest
             $service = $this->buildService(thumbnailService: $thumbnailService);
 
             // Act
-            $clone = $service->cloneRoute($source);
+            $clone = $service->cloneRoute($source, User::findOrFail(1));
 
             // Assert - re-query, cloneRelationsInto() mutates the source's loaded instances in place
             $cloneSpecializations = DungeonRoutePlayerSpecialization::query()->where('dungeon_route_id', $clone->id)->get();
             $this->assertCount(1, $cloneSpecializations, 'The clone must keep the source\'s player specializations');
             $this->assertEquals($specialization->id, $cloneSpecializations->firstOrFail()->character_class_specialization_id);
         } finally {
+            if ($clone?->id !== null) {
+                $this->cleanupRoute($clone);
+            }
+            $this->cleanupRoute($source);
+        }
+    }
+
+    #[Test]
+    public function cloneRoute_givenAnAuthorWhileAnotherUserIsAuthenticated_attributesTheCopyToThePassedAuthor(): void
+    {
+        // Arrange
+        $authenticated = User::factory()->create();
+        $author        = User::factory()->create();
+        $source        = DungeonRoute::factory()->create(['author_id' => 1]);
+        Auth::login($authenticated);
+
+        $thumbnailService = $this->createMockPublic(ThumbnailServiceInterface::class);
+        $thumbnailService->method('copyThumbnails')->willReturn(null);
+
+        $service = $this->buildService(thumbnailService: $thumbnailService);
+        $clone   = null;
+
+        try {
+            // Act
+            $clone = $service->cloneRoute($source, $author);
+
+            // Assert
+            $this->assertSame($author->id, self::freshModel($clone)->author_id);
+        } finally {
+            // Logging out after the delete would save the user's remember token, inserting the row again
             Auth::logout();
             if ($clone?->id !== null) {
                 $this->cleanupRoute($clone);
             }
             $this->cleanupRoute($source);
+            $author->delete();
+            $authenticated->delete();
         }
     }
 }

@@ -461,7 +461,7 @@ class AjaxDungeonRouteController extends Controller
         }
 
         // Update or insert it
-        if (!$saveService->save($dungeonRoute, $request->validated())) {
+        if (!$saveService->save($dungeonRoute, $request->validated(), $request->user() ?? abort(403))) {
             abort(500, 'Unable to save dungeonroute');
         }
 
@@ -681,8 +681,8 @@ class AjaxDungeonRouteController extends Controller
         $user = Auth::user();
 
         if (Gate::allows('create', DungeonRoute::class) && $team->canAddRoute($user)) {
-            DB::transaction(function () use ($dungeonRoute, $saveService, $team): void {
-                $newRoute = $saveService->cloneRoute($dungeonRoute, false);
+            DB::transaction(function () use ($dungeonRoute, $saveService, $team, $user): void {
+                $newRoute = $saveService->cloneRoute($dungeonRoute, $user, false);
 
                 if (!$team->addRoute($newRoute)) {
                     throw new Exception('Unable to assign the cloned route to the team!');
@@ -711,6 +711,7 @@ class AjaxDungeonRouteController extends Controller
         try {
             $continuation = $seasonContinuationService->continueInNewerSeason(
                 $dungeonRoute,
+                $request->user() ?? abort(403),
                 GameServerRegion::getUserOrDefaultRegion($request->user()),
             );
         } catch (SeasonContinuationException) {

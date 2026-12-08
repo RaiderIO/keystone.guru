@@ -31,6 +31,24 @@ use Tests\Fixtures\LoggingFixtures;
 #[Group('DungeonRouteSaveService')]
 final class DungeonRouteSaveServiceSaveTest extends DungeonRouteSaveServiceTestCase
 {
+    private User $user;
+
+    #[\Override]
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->user = User::factory()->create();
+    }
+
+    #[\Override]
+    protected function tearDown(): void
+    {
+        $this->user->delete();
+
+        parent::tearDown();
+    }
+
     // -------------------------------------------------------------------------
     // Helpers
     // -------------------------------------------------------------------------
@@ -90,7 +108,7 @@ final class DungeonRouteSaveServiceSaveTest extends DungeonRouteSaveServiceTestC
 
         try {
             // Act
-            $result = $service->save($route, $validated);
+            $result = $service->save($route, $validated, $this->user);
 
             // Assert
             $this->assertTrue($result);
@@ -103,6 +121,37 @@ final class DungeonRouteSaveServiceSaveTest extends DungeonRouteSaveServiceTestC
             if ($route->exists) {
                 $this->cleanupRoute($route);
             }
+        }
+    }
+
+    #[Test]
+    public function save_givenANewRouteWhileAnotherUserIsAuthenticated_attributesTheRouteToThePassedUser(): void
+    {
+        // Arrange
+        $authenticated = User::factory()->create();
+        $dungeon       = $this->getRetailDungeon();
+        $service       = $this->buildService(seasonService: $this->noSeasonService(), thumbnailService: $this->thumbnailServiceAllowingRefresh());
+        $route         = new DungeonRoute();
+        $validated     = [
+            'dungeon_id'          => $dungeon->id,
+            'faction_id'          => 1,
+            'dungeon_route_title' => 'Test Route',
+        ];
+        Auth::login($authenticated);
+
+        try {
+            // Act
+            $service->save($route, $validated, $this->user);
+
+            // Assert
+            $this->assertSame($this->user->id, self::freshModel($route)->author_id);
+        } finally {
+            // Logging out after the delete would save the user's remember token, inserting the row again
+            Auth::logout();
+            if ($route->exists) {
+                $this->cleanupRoute($route);
+            }
+            $authenticated->delete();
         }
     }
 
@@ -125,7 +174,7 @@ final class DungeonRouteSaveServiceSaveTest extends DungeonRouteSaveServiceTestC
 
         try {
             // Act
-            $service->save($route, $validated);
+            $service->save($route, $validated, $this->user);
         } finally {
             if ($route->exists) {
                 $this->cleanupRoute($route);
@@ -155,7 +204,7 @@ final class DungeonRouteSaveServiceSaveTest extends DungeonRouteSaveServiceTestC
 
         try {
             // Act
-            $service->save($route, $validated);
+            $service->save($route, $validated, $this->user);
 
             // Assert
             $this->assertSame($expected, $route->title);
@@ -194,7 +243,7 @@ final class DungeonRouteSaveServiceSaveTest extends DungeonRouteSaveServiceTestC
 
         try {
             // Act
-            $service->save($route, $validated);
+            $service->save($route, $validated, $this->user);
 
             // Assert
             $this->assertEquals($expectedFactionId, $route->faction_id);
@@ -237,7 +286,7 @@ final class DungeonRouteSaveServiceSaveTest extends DungeonRouteSaveServiceTestC
 
         try {
             // Act
-            $service->save($route, $validated);
+            $service->save($route, $validated, $this->user);
 
             // Assert
             $this->assertEquals($expectedIndex, $route->seasonal_index);
@@ -276,7 +325,7 @@ final class DungeonRouteSaveServiceSaveTest extends DungeonRouteSaveServiceTestC
 
         try {
             // Act
-            $service->save($route, $validated);
+            $service->save($route, $validated, $this->user);
 
             // Assert
             $this->assertEquals($expectedMin, $route->level_min);
@@ -323,7 +372,7 @@ final class DungeonRouteSaveServiceSaveTest extends DungeonRouteSaveServiceTestC
 
         try {
             // Act
-            $service->save($route, $validated);
+            $service->save($route, $validated, $this->user);
 
             // Assert
             $this->assertEquals($chosenDifficulty, $route->dungeon_difficulty);
@@ -359,7 +408,7 @@ final class DungeonRouteSaveServiceSaveTest extends DungeonRouteSaveServiceTestC
 
         try {
             // Act
-            $service->save($route, $validated);
+            $service->save($route, $validated, $this->user);
 
             // Assert — falls back to the first enabled difficulty
             $this->assertEquals($enabledDifficulties[0], $route->dungeon_difficulty);
@@ -390,7 +439,7 @@ final class DungeonRouteSaveServiceSaveTest extends DungeonRouteSaveServiceTestC
 
         try {
             // Act
-            $service->save($route, $validated);
+            $service->save($route, $validated, $this->user);
 
             // Assert
             $this->assertNull($route->getRawOriginal('dungeon_difficulty'));
@@ -405,8 +454,6 @@ final class DungeonRouteSaveServiceSaveTest extends DungeonRouteSaveServiceTestC
     public function save_givenAdminWithDemoFlag_setsDemoTrue(): void
     {
         // Arrange — user 1 is the seeded admin; the demo flag is only honored for admins
-        Auth::loginUsingId(1);
-
         $dungeon   = $this->getRetailDungeon();
         $service   = $this->buildService(seasonService: $this->noSeasonService(), thumbnailService: $this->thumbnailServiceAllowingRefresh());
         $route     = new DungeonRoute();
@@ -419,12 +466,11 @@ final class DungeonRouteSaveServiceSaveTest extends DungeonRouteSaveServiceTestC
 
         try {
             // Act
-            $service->save($route, $validated);
+            $service->save($route, $validated, User::findOrFail(1));
 
             // Assert
             $this->assertTrue((bool)$route->demo);
         } finally {
-            Auth::logout();
             if ($route->exists) {
                 $this->cleanupRoute($route);
             }
@@ -435,8 +481,7 @@ final class DungeonRouteSaveServiceSaveTest extends DungeonRouteSaveServiceTestC
     public function save_givenNonAdminWithDemoFlag_leavesDemoFalse(): void
     {
         // Arrange
-        $user = User::factory()->create();
-        Auth::login($user);
+        $user      = User::factory()->create();
         $dungeon   = $this->getRetailDungeon();
         $service   = $this->buildService(seasonService: $this->noSeasonService(), thumbnailService: $this->thumbnailServiceAllowingRefresh());
         $route     = new DungeonRoute();
@@ -449,13 +494,12 @@ final class DungeonRouteSaveServiceSaveTest extends DungeonRouteSaveServiceTestC
 
         try {
             // Act
-            $result = $service->save($route, $validated);
+            $result = $service->save($route, $validated, $user);
 
             // Assert
             $this->assertTrue($result);
             $this->assertFalse((bool)self::freshModel($route)->demo);
         } finally {
-            Auth::logout();
             if ($route->exists) {
                 $this->cleanupRoute($route);
             }
@@ -484,7 +528,7 @@ final class DungeonRouteSaveServiceSaveTest extends DungeonRouteSaveServiceTestC
 
         try {
             // Act
-            $result = $service->save($route, $validated);
+            $result = $service->save($route, $validated, $this->user);
 
             // Assert
             $this->assertTrue($result);
@@ -521,7 +565,7 @@ final class DungeonRouteSaveServiceSaveTest extends DungeonRouteSaveServiceTestC
 
         try {
             // Act
-            $service->save($route, $validated);
+            $service->save($route, $validated, $this->user);
 
             // Assert
             $this->assertEquals(1, DungeonRoutePlayerRace::where('dungeon_route_id', $route->id)->count());
@@ -553,7 +597,7 @@ final class DungeonRouteSaveServiceSaveTest extends DungeonRouteSaveServiceTestC
 
         try {
             // Act
-            $service->save($route, $validated);
+            $service->save($route, $validated, $this->user);
 
             // Assert
             $this->assertEquals(1, DungeonRoutePlayerSpecialization::where('dungeon_route_id', $route->id)->count());
@@ -585,7 +629,7 @@ final class DungeonRouteSaveServiceSaveTest extends DungeonRouteSaveServiceTestC
 
         try {
             // Act
-            $service->save($route, $validated);
+            $service->save($route, $validated, $this->user);
 
             // Assert
             $this->assertEquals(1, DungeonRouteAttribute::where('dungeon_route_id', $route->id)->count());
@@ -619,7 +663,7 @@ final class DungeonRouteSaveServiceSaveTest extends DungeonRouteSaveServiceTestC
 
         try {
             // Act
-            $service->save($route, $validated);
+            $service->save($route, $validated, $this->user);
 
             // Assert
             $this->assertEquals(
@@ -662,7 +706,7 @@ final class DungeonRouteSaveServiceSaveTest extends DungeonRouteSaveServiceTestC
 
         try {
             // Act
-            $result = $service->save($route, $validated);
+            $result = $service->save($route, $validated, $this->user);
 
             // Assert
             $this->assertTrue($result);
@@ -711,7 +755,7 @@ final class DungeonRouteSaveServiceSaveTest extends DungeonRouteSaveServiceTestC
 
         try {
             // Act
-            $service->save($route, $validated);
+            $service->save($route, $validated, $this->user);
 
             // Assert
             $this->assertEquals(
@@ -745,7 +789,7 @@ final class DungeonRouteSaveServiceSaveTest extends DungeonRouteSaveServiceTestC
 
         try {
             // Act
-            $service->save($route, $validated);
+            $service->save($route, $validated, $this->user);
 
             // Assert
             $this->assertGreaterThanOrEqual(
@@ -777,7 +821,7 @@ final class DungeonRouteSaveServiceSaveTest extends DungeonRouteSaveServiceTestC
 
         try {
             // Act
-            $service->save($route, $validated);
+            $service->save($route, $validated, $this->user);
 
             // Assert
             $this->assertEquals(
@@ -816,7 +860,7 @@ final class DungeonRouteSaveServiceSaveTest extends DungeonRouteSaveServiceTestC
 
         try {
             // Act
-            $service->save($route, $validated);
+            $service->save($route, $validated, $this->user);
 
             // Assert
             $this->assertEquals(
@@ -855,7 +899,7 @@ final class DungeonRouteSaveServiceSaveTest extends DungeonRouteSaveServiceTestC
 
         try {
             // Act
-            $service->save($route, $validated);
+            $service->save($route, $validated, $this->user);
 
             // Assert
             $this->assertEquals(
@@ -908,7 +952,7 @@ final class DungeonRouteSaveServiceSaveTest extends DungeonRouteSaveServiceTestC
 
         try {
             // Act
-            $result = $service->save($newRoute, $validated);
+            $result = $service->save($newRoute, $validated, $this->user);
 
             // Assert
             $this->assertTrue($result);
@@ -946,7 +990,7 @@ final class DungeonRouteSaveServiceSaveTest extends DungeonRouteSaveServiceTestC
 
         try {
             // Act
-            $result = $service->save($route, $validated);
+            $result = $service->save($route, $validated, $this->user);
 
             // Assert
             $this->assertTrue($result);
@@ -979,7 +1023,7 @@ final class DungeonRouteSaveServiceSaveTest extends DungeonRouteSaveServiceTestC
 
         try {
             // Act
-            $result = $service->save($route, $validated);
+            $result = $service->save($route, $validated, $this->user);
 
             // Assert
             $this->assertTrue($result);
@@ -1005,7 +1049,7 @@ final class DungeonRouteSaveServiceSaveTest extends DungeonRouteSaveServiceTestC
 
         try {
             // Act
-            $result = $service->save($route, $validated);
+            $result = $service->save($route, $validated, $this->user);
 
             // Assert
             $this->assertTrue($result);
@@ -1034,7 +1078,7 @@ final class DungeonRouteSaveServiceSaveTest extends DungeonRouteSaveServiceTestC
 
         try {
             // Act
-            $result = $service->save($route, $validated);
+            $result = $service->save($route, $validated, $this->user);
 
             // Assert
             $this->assertTrue($result);
@@ -1063,7 +1107,7 @@ final class DungeonRouteSaveServiceSaveTest extends DungeonRouteSaveServiceTestC
 
         try {
             // Act
-            $result = $service->save($route, $validated);
+            $result = $service->save($route, $validated, $this->user);
 
             // Assert
             $this->assertTrue($result);
@@ -1092,7 +1136,7 @@ final class DungeonRouteSaveServiceSaveTest extends DungeonRouteSaveServiceTestC
 
         try {
             // Act
-            $result = $service->save($route, $validated);
+            $result = $service->save($route, $validated, $this->user);
 
             // Assert
             $this->assertTrue($result);
@@ -1123,7 +1167,7 @@ final class DungeonRouteSaveServiceSaveTest extends DungeonRouteSaveServiceTestC
 
         try {
             // Act
-            $service->save($route, $validated);
+            $service->save($route, $validated, $this->user);
 
             // Assert
             $this->assertEquals($dungeonStart->id, $route->dungeon_start_id);
@@ -1151,7 +1195,7 @@ final class DungeonRouteSaveServiceSaveTest extends DungeonRouteSaveServiceTestC
 
         try {
             // Act
-            $service->save($route, $validated);
+            $service->save($route, $validated, $this->user);
 
             // Assert
             $this->assertNull($route->dungeon_start_id);
@@ -1183,7 +1227,7 @@ final class DungeonRouteSaveServiceSaveTest extends DungeonRouteSaveServiceTestC
 
         try {
             // Act
-            $service->save($route, $validated);
+            $service->save($route, $validated, $this->user);
 
             // Assert
             $this->assertEquals($dungeonStart->id, $route->dungeon_start_id);
@@ -1206,6 +1250,6 @@ final class DungeonRouteSaveServiceSaveTest extends DungeonRouteSaveServiceTestC
         $this->expectException(ModelNotFoundException::class);
 
         // Act
-        $service->save($route, $validated);
+        $service->save($route, $validated, $this->user);
     }
 }

@@ -11,7 +11,6 @@ use App\Models\TeamUser;
 use App\Models\User;
 use App\Service\Season\SeasonServiceInterface;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\Auth;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
@@ -32,9 +31,8 @@ final class DungeonRouteSaveServiceTeamAssignmentTest extends DungeonRouteSaveSe
 
         try {
             // Act
-            Auth::login($author);
             $result = $this->buildService(seasonService: $this->noSeasonService())
-                ->save($route, ['team_id' => $toTeam->id]);
+                ->save($route, ['team_id' => $toTeam->id], $author);
 
             // Assert
             $this->assertTrue($result);
@@ -55,9 +53,8 @@ final class DungeonRouteSaveServiceTeamAssignmentTest extends DungeonRouteSaveSe
 
         try {
             // Act
-            Auth::login($author);
             $result = $this->buildService(seasonService: $this->noSeasonService())
-                ->save($route, ['team_id' => $toTeam->id]);
+                ->save($route, ['team_id' => $toTeam->id], $author);
 
             // Assert
             $this->assertTrue($result);
@@ -77,9 +74,8 @@ final class DungeonRouteSaveServiceTeamAssignmentTest extends DungeonRouteSaveSe
 
         try {
             // Act
-            Auth::login($author);
             $result = $this->buildService(seasonService: $this->noSeasonService())
-                ->save($route, ['team_id' => $team->id]);
+                ->save($route, ['team_id' => $team->id], $author);
 
             // Assert
             $this->assertTrue($result);
@@ -103,9 +99,8 @@ final class DungeonRouteSaveServiceTeamAssignmentTest extends DungeonRouteSaveSe
 
         try {
             // Act
-            Auth::login($collaborator);
             $result = $this->buildService(seasonService: $this->noSeasonService())
-                ->save($route, ['team_id' => $ownTeam->id]);
+                ->save($route, ['team_id' => $ownTeam->id], $collaborator);
 
             // Assert
             $this->assertTrue($result);
@@ -127,9 +122,8 @@ final class DungeonRouteSaveServiceTeamAssignmentTest extends DungeonRouteSaveSe
 
         try {
             // Act
-            Auth::login($collaborator);
             $result = $this->buildService(seasonService: $this->noSeasonService())
-                ->save($route, ['team_id' => -1]);
+                ->save($route, ['team_id' => -1], $collaborator);
 
             // Assert
             $this->assertTrue($result);
@@ -151,9 +145,8 @@ final class DungeonRouteSaveServiceTeamAssignmentTest extends DungeonRouteSaveSe
 
         try {
             // Act
-            Auth::login($collaborator);
             $result = $this->buildService(seasonService: $this->noSeasonService())
-                ->save($route, ['team_id' => $team->id, 'dungeon_route_title' => 'Edited by a collaborator']);
+                ->save($route, ['team_id' => $team->id, 'dungeon_route_title' => 'Edited by a collaborator'], $collaborator);
 
             // Assert
             $this->assertTrue($result);
@@ -177,9 +170,8 @@ final class DungeonRouteSaveServiceTeamAssignmentTest extends DungeonRouteSaveSe
 
         try {
             // Act
-            Auth::login($author);
             $result = $this->buildService(seasonService: $this->noSeasonService())
-                ->save($route, ['team_id' => $team->id, 'dungeon_route_title' => 'Edited after leaving']);
+                ->save($route, ['team_id' => $team->id, 'dungeon_route_title' => 'Edited after leaving'], $author);
 
             // Assert
             $this->assertTrue($result);
@@ -201,9 +193,8 @@ final class DungeonRouteSaveServiceTeamAssignmentTest extends DungeonRouteSaveSe
 
         try {
             // Act
-            Auth::login($author);
             $result = $this->buildService(seasonService: $this->noSeasonService())
-                ->save($route, ['team_id' => $otherTeam->id]);
+                ->save($route, ['team_id' => $otherTeam->id], $author);
 
             // Assert
             $this->assertTrue($result);
@@ -225,9 +216,8 @@ final class DungeonRouteSaveServiceTeamAssignmentTest extends DungeonRouteSaveSe
 
         try {
             // Act
-            Auth::login($admin);
             $result = $this->buildService(seasonService: $this->noSeasonService())
-                ->save($route, ['team_id' => $adminTeam->id]);
+                ->save($route, ['team_id' => $adminTeam->id], $admin);
 
             // Assert
             $this->assertTrue($result);
@@ -249,9 +239,8 @@ final class DungeonRouteSaveServiceTeamAssignmentTest extends DungeonRouteSaveSe
 
         try {
             // Act
-            Auth::login($admin);
             $result = $this->buildService(seasonService: $this->noSeasonService())
-                ->save($route, ['team_id' => $authorTeam->id]);
+                ->save($route, ['team_id' => $authorTeam->id], $admin);
 
             // Assert
             $this->assertTrue($result);
@@ -271,9 +260,8 @@ final class DungeonRouteSaveServiceTeamAssignmentTest extends DungeonRouteSaveSe
 
         try {
             // Act
-            Auth::login($author);
             $result = $this->buildService(seasonService: $this->noSeasonService())
-                ->save($route, ['dungeon_route_title' => 'No team in the payload']);
+                ->save($route, ['dungeon_route_title' => 'No team in the payload'], $author);
 
             // Assert
             $this->assertTrue($result);
@@ -294,7 +282,6 @@ final class DungeonRouteSaveServiceTeamAssignmentTest extends DungeonRouteSaveSe
 
         try {
             // Act
-            Auth::login($creator);
             $result = $this->buildService(
                 seasonService: $this->noSeasonService(),
                 thumbnailService: $this->thumbnailServiceAllowingRefresh(),
@@ -303,7 +290,7 @@ final class DungeonRouteSaveServiceTeamAssignmentTest extends DungeonRouteSaveSe
                 'faction_id'          => 1,
                 'dungeon_route_title' => 'New route on a team',
                 'team_id'             => $team->id,
-            ]);
+            ], $creator);
 
             // Assert
             $this->assertTrue($result);
@@ -324,7 +311,6 @@ final class DungeonRouteSaveServiceTeamAssignmentTest extends DungeonRouteSaveSe
 
         try {
             // Act
-            Auth::login($creator);
             $result = $this->buildService(
                 seasonService: $this->noSeasonService(),
                 thumbnailService: $this->thumbnailServiceAllowingRefresh(),
@@ -333,7 +319,7 @@ final class DungeonRouteSaveServiceTeamAssignmentTest extends DungeonRouteSaveSe
                 'faction_id'          => 1,
                 'dungeon_route_title' => 'New route by a plain member',
                 'team_id'             => $team->id,
-            ]);
+            ], $creator);
 
             // Assert
             $this->assertTrue($result);
@@ -355,9 +341,8 @@ final class DungeonRouteSaveServiceTeamAssignmentTest extends DungeonRouteSaveSe
 
         try {
             // Act
-            Auth::login($author);
             $result = $this->buildService(seasonService: $this->noSeasonService())
-                ->save($route, ['team_id' => $sentinel]);
+                ->save($route, ['team_id' => $sentinel], $author);
 
             // Assert
             $this->assertTrue($result);
@@ -389,9 +374,8 @@ final class DungeonRouteSaveServiceTeamAssignmentTest extends DungeonRouteSaveSe
 
         try {
             // Act
-            Auth::login($editor);
             $result = $this->buildService(seasonService: $this->noSeasonService())
-                ->save($route, ['team_id' => $team->id]);
+                ->save($route, ['team_id' => $team->id], $editor);
 
             // Assert
             $this->assertTrue($result);
@@ -476,8 +460,6 @@ final class DungeonRouteSaveServiceTeamAssignmentTest extends DungeonRouteSaveSe
      */
     private function cleanUpAll(DungeonRoute $route, array $teams, array $users): void
     {
-        Auth::logout();
-
         if ($route->exists) {
             $this->cleanupRoute($route);
         }

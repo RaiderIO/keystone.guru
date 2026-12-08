@@ -5,6 +5,7 @@ namespace App\Service\DungeonRoute;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\GameServerRegion;
 use App\Models\Season;
+use App\Models\User;
 use App\Service\DungeonRoute\Exceptions\SeasonContinuationException;
 use Illuminate\Support\Collection;
 
@@ -30,9 +31,10 @@ interface DungeonRouteSeasonContinuationServiceInterface
      * Copies the route into its continuation season: the copy moves to the dungeon's latest mapping version and
      * keeps only the affix groups of that season, the original is left as it is.
      *
+     * @param User             $user   The user the copy belongs to; it joins the original's team only when they may add routes to it.
      * @param GameServerRegion $region The region whose current affix group the copy defaults to.
      *
      * @throws SeasonContinuationException
      */
-    public function continueInNewerSeason(DungeonRoute $source, GameServerRegion $region): DungeonRoute;
+    public function continueInNewerSeason(DungeonRoute $source, User $user, GameServerRegion $region): DungeonRoute;
 }
