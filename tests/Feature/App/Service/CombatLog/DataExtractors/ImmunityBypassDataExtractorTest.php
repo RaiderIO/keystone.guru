@@ -124,6 +124,33 @@ final class ImmunityBypassDataExtractorTest extends PublicTestCase
     }
 
     #[Test]
+    public function extractData_givenABlockedSpellLandingInsideDivineShield_recordsNothing(): void
+    {
+        // Arrange
+        $spellId = KnownSpell::MeerahsJukebox->value;
+
+        DB::beginTransaction();
+        DB::connection('combatlog')->beginTransaction();
+
+        try {
+            // Act
+            $this->runExtract([
+                $this->immunityApplied(0, KnownSpell::DivineShield->value, 'Divine Shield'),
+                $this->npcDamage(2000, $spellId, "Meerah's Jukebox"),
+                $this->immunityRemoved(8000, KnownSpell::DivineShield->value, 'Divine Shield'),
+            ]);
+
+            // Assert
+            $this->assertSame(0, $this->result->toArray()['addedSpellImmunityBypasses']);
+            $this->assertFalse(NpcSpell::where('npc_id', self::CREATURE_NPC_ID)->where('spell_id', $spellId)->exists());
+            $this->assertFalse(CombatLogSpellPropertyObservation::where('spell_id', $spellId)->where('combat_log_path', self::COMBAT_LOG_PATH)->exists());
+        } finally {
+            DB::rollBack();
+            DB::connection('combatlog')->rollBack();
+        }
+    }
+
+    #[Test]
     public function extractData_givenBypassOnSpellWithoutHistoryAndGateEnabled_setsBypassButCreatesNoEvent(): void
     {
         // Arrange

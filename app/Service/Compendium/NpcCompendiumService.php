@@ -8,6 +8,7 @@ use App\Models\Dungeon;
 use App\Models\Npc\Npc;
 use App\Models\Npc\NpcEncounterMechanic;
 use App\Models\Npc\NpcEncounterMechanicType;
+use App\Models\Spell\KnownSpell;
 use App\Models\Spell\Spell;
 use App\Repositories\Interfaces\CombatLog\CombatLogNpcEventRepositoryInterface;
 use App\Repositories\Interfaces\CombatLog\CombatLogSpellEventRepositoryInterface;
@@ -190,7 +191,7 @@ class NpcCompendiumService implements NpcCompendiumServiceInterface
     }
 
     /**
-     * The ids of every spell flagged `hidden_on_map`. Lives on the main DB while the event tables
+     * The ids of every spell flagged `hidden_on_map` or blocked from combat log extraction. Lives on the main DB while the event tables
      * live on the `combatlog` connection, so it cannot be joined - it is fetched once and handed to
      * the event repositories as an exclusion list instead (#4356).
      *
@@ -198,7 +199,10 @@ class NpcCompendiumService implements NpcCompendiumServiceInterface
      */
     private function getHiddenSpellIds(): Collection
     {
-        return $this->hiddenSpellIds ??= $this->spellRepository->getHiddenOnMapSpellIds();
+        return $this->hiddenSpellIds ??= $this->spellRepository->getHiddenOnMapSpellIds()
+            ->merge(KnownSpell::combatLogBlockedSpellIds())
+            ->unique()
+            ->values();
     }
 
     /**

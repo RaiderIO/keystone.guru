@@ -14,6 +14,7 @@ use App\Logic\CombatLog\CombatEvents\Suffixes\Interrupt;
 use App\Logic\CombatLog\Guid\Creature;
 use App\Logic\CombatLog\Guid\Guid;
 use App\Logic\CombatLog\Guid\Player;
+use App\Models\Spell\KnownSpell;
 use App\Models\Spell\Spell as SpellModel;
 use App\Repositories\Swoole\Interfaces\SpellRepositorySwooleInterface;
 use App\Service\CombatLog\DataExtractors\Logging\SpellDataExtractorLoggingInterface;
@@ -105,6 +106,10 @@ class SpellDataExtractor implements DataExtractorInterface
             return;
         }
 
+        if (KnownSpell::isBlockedInCombatLogs($prefix->getSpellId())) {
+            return;
+        }
+
         $suffix      = $parsedEvent->getSuffix();
         $genericData = $parsedEvent->getGenericData();
 
@@ -155,7 +160,8 @@ class SpellDataExtractor implements DataExtractorInterface
             ($sourceGuid ??= $genericData->getSourceGuid()) instanceof Player &&
             $destGuid instanceof Creature &&
             $destGuid->getUnitType() === Creature::CREATURE_UNIT_TYPE_CREATURE &&
-            !$this->summonedNpcCollector->isSummoned($destGuid->getId())) {
+            !$this->summonedNpcCollector->isSummoned($destGuid->getId()) &&
+            !KnownSpell::isBlockedInCombatLogs($suffix->getExtraSpellId())) {
             $this->spellCreationCollector->ensureInterruptSpellExists($result, $suffix);
             $this->propertyObservationCollector->collectInterrupt($suffix->getExtraSpellId());
         }

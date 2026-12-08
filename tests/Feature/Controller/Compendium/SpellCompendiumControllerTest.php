@@ -2,14 +2,20 @@
 
 namespace Tests\Feature\Controller\Compendium;
 
+use App\Models\CombatLog\CombatLogNpcEvent;
+use App\Models\CombatLog\CombatLogNpcEventType;
 use App\Models\Dungeon;
 use App\Models\GameVersion\GameVersion;
+use App\Models\Npc\Npc;
+use App\Models\Npc\NpcSpell;
+use App\Models\Spell\KnownSpell;
 use App\Models\Spell\Spell;
 use App\Models\Spell\SpellDungeon;
 use App\Models\Spell\SpellTuningChange;
 use App\Models\Translation\Translation;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
@@ -168,6 +174,50 @@ final class SpellCompendiumControllerTest extends PublicTestCase
         // Assert
         $response->assertOk();
         $response->assertSeeText(__($spell->name));
+    }
+
+    #[Test]
+    public function show_givenABlockedSpellAssignedToAnNpc_listsNoNpcsAndNoEvents(): void
+    {
+        // Arrange - the same NPC on an ordinary spell is the control that it would be listed
+        $npc            = Npc::query()->firstOrFail();
+        $blockedSpell   = Spell::query()->findOrFail(KnownSpell::MeerahsJukebox->value);
+        $blockedSpellId = $blockedSpell->id;
+        $otherSpell     = Spell::query()
+            ->where('hidden_on_map', false)
+            ->where('id', '!=', $blockedSpell->id)
+            ->whereNotIn('id', NpcSpell::query()->where('npc_id', $npc->id)->select('spell_id'))
+            ->firstOrFail();
+
+        DB::beginTransaction();
+        DB::connection('combatlog')->beginTransaction();
+
+        try {
+            foreach ([$blockedSpellId, $otherSpell->id] as $spellId) {
+                NpcSpell::create(['npc_id' => $npc->id, 'spell_id' => $spellId]);
+                CombatLogNpcEvent::create([
+                    'npc_id'          => $npc->id,
+                    'event_type'      => CombatLogNpcEventType::SpellAssigned,
+                    'model_class'     => Spell::class,
+                    'model_id'        => $spellId,
+                    'combat_log_path' => '/tmp/test.log',
+                ]);
+            }
+
+            // Act
+            $blockedResponse = $this->get(route('spell.compendium.show', $blockedSpell));
+            $otherResponse   = $this->get(route('spell.compendium.show', $otherSpell));
+
+            // Assert
+            $blockedResponse->assertOk();
+            $blockedResponse->assertViewHas('npcs', static fn($npcs) => $npcs->isEmpty());
+            $blockedResponse->assertViewHas('eventFeed', static fn($eventFeed) => $eventFeed->isEmpty());
+            $otherResponse->assertViewHas('npcs', static fn($npcs) => $npcs->contains('id', $npc->id));
+            $otherResponse->assertViewHas('eventFeed', static fn($eventFeed) => $eventFeed->contains('npc_id', $npc->id));
+        } finally {
+            DB::rollBack();
+            DB::connection('combatlog')->rollBack();
+        }
     }
 
     #[Test]

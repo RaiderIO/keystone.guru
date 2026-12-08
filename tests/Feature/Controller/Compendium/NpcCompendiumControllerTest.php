@@ -2,13 +2,18 @@
 
 namespace Tests\Feature\Controller\Compendium;
 
+use App\Models\CombatLog\CombatLogNpcEvent;
+use App\Models\CombatLog\CombatLogNpcEventType;
 use App\Models\Dungeon;
 use App\Models\Enemy;
 use App\Models\Faction;
 use App\Models\GameVersion\GameVersion;
 use App\Models\Mapping\MappingVersion;
 use App\Models\Npc\Npc;
+use App\Models\Npc\NpcSpell;
 use App\Models\Season;
+use App\Models\Spell\KnownSpell;
+use App\Models\Spell\Spell;
 use App\Models\Translation\Translation;
 use App\Models\User;
 use App\Models\UserReport;
@@ -357,6 +362,48 @@ final class NpcCompendiumControllerTest extends PublicTestCase
         // Assert
         $response->assertOk();
         $response->assertSeeText(__($npc->name));
+    }
+
+    #[Test]
+    public function show_givenNpcAssignedABlockedSpell_leavesTheBlockedSpellOut(): void
+    {
+        // Arrange
+        $npc            = Npc::with('classification')->firstOrFail();
+        $blockedSpellId = KnownSpell::MeerahsJukebox->value;
+        $otherSpell     = Spell::query()
+            ->where('hidden_on_map', false)
+            ->where('id', '!=', $blockedSpellId)
+            ->whereNotIn('id', NpcSpell::query()->where('npc_id', $npc->id)->select('spell_id'))
+            ->firstOrFail();
+
+        DB::beginTransaction();
+        DB::connection('combatlog')->beginTransaction();
+
+        try {
+            foreach ([$blockedSpellId, $otherSpell->id] as $spellId) {
+                NpcSpell::create(['npc_id' => $npc->id, 'spell_id' => $spellId]);
+                CombatLogNpcEvent::create([
+                    'npc_id'          => $npc->id,
+                    'event_type'      => CombatLogNpcEventType::SpellAssigned,
+                    'model_class'     => Spell::class,
+                    'model_id'        => $spellId,
+                    'combat_log_path' => '/tmp/test.log',
+                ]);
+            }
+
+            // Act
+            $response = $this->get(route('npc.compendium.show', $npc));
+
+            // Assert
+            $response->assertOk();
+            $response->assertViewHas('npc', static fn(Npc $viewNpc) => $viewNpc->spells->contains('id', $otherSpell->id) &&
+                !$viewNpc->spells->contains('id', $blockedSpellId));
+            $response->assertViewHas('eventFeed', static fn($eventFeed) => $eventFeed->contains('model_id', $otherSpell->id) &&
+                !$eventFeed->contains('model_id', $blockedSpellId));
+        } finally {
+            DB::rollBack();
+            DB::connection('combatlog')->rollBack();
+        }
     }
 
     #[Test]

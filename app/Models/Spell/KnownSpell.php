@@ -32,6 +32,8 @@ enum KnownSpell: int
     case BlessingOfSpellwarding = 204018;
     case AntiMagicShell         = 48707;
 
+    case MeerahsJukebox = 288865;
+
     /** @var list<int> */
     public const array IMMUNITY_SPELLS = [
         self::DivineShield->value,
@@ -60,4 +62,27 @@ enum KnownSpell: int
         self::ThunderousDrums->value,
         self::HarriersCry->value,
     ];
+
+    /**
+     * Spells that combat log extraction never records for an NPC or a dungeon, keyed by spell id with the reason.
+     * Anything already recorded for one is removed by `combatlog:detectstaledata`.
+     *
+     * @var array<int, string>
+     */
+    public const array COMBAT_LOG_BLOCKED_SPELLS = [
+        self::MeerahsJukebox->value => 'Player toy - its aura lands on nearby NPCs and reads as a buff they cast',
+    ];
+
+    public static function isBlockedInCombatLogs(int $spellId): bool
+    {
+        return isset(self::COMBAT_LOG_BLOCKED_SPELLS[$spellId]);
+    }
+
+    /**
+     * @return list<int>
+     */
+    public static function combatLogBlockedSpellIds(): array
+    {
+        return array_keys(self::COMBAT_LOG_BLOCKED_SPELLS);
+    }
 }

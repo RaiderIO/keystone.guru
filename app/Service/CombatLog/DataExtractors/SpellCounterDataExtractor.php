@@ -26,6 +26,7 @@ use App\Models\CombatLog\CombatLogNpcEventType;
 use App\Models\CombatLog\SpellProperty;
 use App\Models\Npc\Npc;
 use App\Models\Npc\NpcSpell;
+use App\Models\Spell\KnownSpell;
 use App\Models\Spell\Spell as SpellModel;
 use App\Models\Spell\SpellCategory;
 use App\Models\Spell\SpellDispelType;
@@ -759,6 +760,10 @@ class SpellCounterDataExtractor implements DataExtractorInterface
         string                          $playerGuid,
         ?int                            $npcId,
     ): void {
+        if (KnownSpell::isBlockedInCombatLogs($spellId)) {
+            return;
+        }
+
         $property = $definition->getProperty();
         $dedupKey = sprintf('%d-%s', $spellId, $property->value);
 
