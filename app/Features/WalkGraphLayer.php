@@ -37,14 +37,15 @@ class WalkGraphLayer
 
     /**
      * How a map draws the walk graph layer: the page's style when it opted in and the feature is active for the
-     * current user, otherwise null and the map does not offer the layer.
+     * viewer, otherwise null and the map does not offer the layer.
      *
      * @param self::STYLE_*|null $pageWalkGraphLayerStyle
+     * @param ?User              $user                    The viewer; null for a guest.
      *
      * @return self::STYLE_*|null
      */
-    public static function getStyleForMap(?string $pageWalkGraphLayerStyle): ?string
+    public static function getStyleForMap(?string $pageWalkGraphLayerStyle, ?User $user): ?string
     {
-        return $pageWalkGraphLayerStyle !== null && Pennant::active(self::class) ? $pageWalkGraphLayerStyle : null;
+        return $pageWalkGraphLayerStyle !== null && Pennant::for($user)->active(self::class) ? $pageWalkGraphLayerStyle : null;
     }
 }

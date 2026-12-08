@@ -14,6 +14,7 @@ use App\Models\Npc\NpcEncounterMechanicType;
 use App\Models\PublishedState;
 use App\Models\SimulationCraft\SimulationCraftRaidEventsOptions;
 use App\Models\User;
+use App\Service\SimulationCraft\RaidEventsServiceInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Support\Collection;
@@ -367,6 +368,63 @@ final class AjaxDungeonRouteSimulateControllerTest extends DungeonRouteTestBase
         } finally {
             Feature::forget(SimulationCraftBossMechanics::class);
             $this->deleteRouteWithBossMechanics($killZones, $mechanics);
+        }
+    }
+
+    #[Test]
+    public function simulate_givenBossMechanicsAndTheFeatureActiveOnlyForTheViewer_returnsTheStringWithThem(): void
+    {
+        // Arrange
+        [$killZones, $mechanics] = $this->createRouteWithBossMechanics(3);
+        $viewer                  = User::factory()->create();
+        Feature::for($viewer)->activate(SimulationCraftBossMechanics::class);
+        Feature::for(null)->deactivate(SimulationCraftBossMechanics::class);
+
+        try {
+            $this->actingAs($viewer);
+
+            // Act
+            $response = $this->post($this->simulateUrl(), $this->validPayload());
+
+            // Assert
+            $response->assertOk();
+            $this->assertSame(3, preg_match_all('/^raid_events\+=\/adds,pull=0[123],/m', (string)$response->json('string')));
+        } finally {
+            Feature::for($viewer)->forget(SimulationCraftBossMechanics::class);
+            Feature::for(null)->forget(SimulationCraftBossMechanics::class);
+            SimulationCraftRaidEventsOptions::where('dungeon_route_id', $this->dungeonRoute->id)->delete();
+            $this->deleteRouteWithBossMechanics($killZones, $mechanics);
+            $viewer->delete();
+        }
+    }
+
+    #[Test]
+    public function getRaidEvents_givenNoUserWhileTheActingViewerHasTheFeatureActive_returnsEventsWithoutMechanics(): void
+    {
+        // Arrange
+        [$killZones, $mechanics] = $this->createRouteWithBossMechanics(3);
+        $viewer                  = User::factory()->create();
+        Feature::for($viewer)->activate(SimulationCraftBossMechanics::class);
+        Feature::for(null)->deactivate(SimulationCraftBossMechanics::class);
+
+        try {
+            $this->actingAs($viewer);
+            $this->post($this->simulateUrl(), $this->validPayload())->assertOk();
+            $options = SimulationCraftRaidEventsOptions::where('dungeon_route_id', $this->dungeonRoute->id)->firstOrFail();
+
+            // Act
+            $forViewer = app(RaidEventsServiceInterface::class)->getRaidEvents($options, $viewer)->toString();
+            $forNoUser = app(RaidEventsServiceInterface::class)->getRaidEvents($options, null)->toString();
+
+            // Assert
+            $this->assertSame(3, preg_match_all('/^raid_events\+=\/adds,pull=0[123],/m', $forViewer));
+            $this->assertSame(0, preg_match_all('/^raid_events\+=\/adds,pull=0[123],/m', $forNoUser));
+        } finally {
+            Feature::for($viewer)->forget(SimulationCraftBossMechanics::class);
+            Feature::for(null)->forget(SimulationCraftBossMechanics::class);
+            SimulationCraftRaidEventsOptions::where('dungeon_route_id', $this->dungeonRoute->id)->delete();
+            $this->deleteRouteWithBossMechanics($killZones, $mechanics);
+            $viewer->delete();
         }
     }
 

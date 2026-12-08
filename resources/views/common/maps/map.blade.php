@@ -17,6 +17,7 @@ use App\Models\Mapping\MappingVersion;
 use App\Models\Season;
 use App\Models\User;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Auth;
 use Laravel\Pennant\Feature;
 
 /**
@@ -71,6 +72,7 @@ $edit                = isset($edit) && $edit;
 $canvasEnemyRenderer = ($canvasEnemyRendererAllowed ?? false) && !$edit && !$isAdmin;
 $walkGraphLayerStyle = WalkGraphLayer::getStyleForMap(
     in_array($walkGraphLayerStyle ?? null, [WalkGraphLayer::STYLE_SEGMENTS, WalkGraphLayer::STYLE_AREA], true) ? $walkGraphLayerStyle : null,
+    Auth::user(),
 );
 $mapClasses          ??= '';
 $dungeonroute        ??= null;
