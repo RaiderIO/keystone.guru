@@ -2,13 +2,16 @@
 
 namespace Tests\Feature\App\Service\MDT;
 
+use App\Logic\MDT\Exception\ImportWarning;
 use App\Logic\MDT\Exception\MDT2DecodeException;
 use App\Logic\MDT\Exception\MDTStringPasteDefectException;
 use App\Logic\MDT\Exception\MDTStringPastedTwiceException;
 use App\Logic\MDT\Exception\MDTStringTruncatedException;
+use App\Logic\MDT\IO\MDT2Codec;
 use App\Service\MDT\Logging\MDTImportStringServiceLoggingInterface;
 use App\Service\MDT\MDTBaseService;
 use App\Service\MDT\MDTImportStringServiceInterface;
+use Illuminate\Support\Collection;
 use Mockery;
 use Mockery\MockInterface;
 use PHPUnit\Framework\Attributes\Group;
@@ -78,6 +81,58 @@ class MDTImportStringServicePasteDefectTest extends MDTImportStringServiceTestBa
     }
 
     #[Test]
+    public function getDetails_givenMdt2StringPastedTwiceInARow_returnsPastedTwiceWarning(): void
+    {
+        // Arrange
+        $service = app()->make(MDTImportStringServiceInterface::class)
+            ->setEncodedString(MDTPasteFixtures::reportedMdt2StringPastedTwiceInARow());
+
+        // Act
+        $details = $service->getDetails(collect(), collect());
+
+        // Assert
+        $this->assertSame(1, $this->countPastedTwiceWarnings($details->getWarnings()));
+        $this->assertTrue($details->getErrors()->isEmpty());
+    }
+
+    #[Test]
+    public function getDetails_givenMdt2StringPastedOnce_returnsNoPastedTwiceWarning(): void
+    {
+        // Arrange
+        $singleExport = sprintf('%s%s', MDT2Codec::PREFIX, explode(MDT2Codec::PREFIX, MDTPasteFixtures::reportedMdt2StringPastedTwiceInARow())[1]);
+        $service      = app()->make(MDTImportStringServiceInterface::class)->setEncodedString($singleExport);
+
+        // Act
+        $details = $service->getDetails(collect(), collect());
+
+        // Assert
+        $this->assertGreaterThan(0, $details->getPulls());
+        $this->assertSame(0, $this->countPastedTwiceWarnings($details->getWarnings()));
+    }
+
+    #[Test]
+    public function getDungeonRoute_givenMdt2StringPastedTwiceInARow_addsPastedTwiceWarning(): void
+    {
+        $dungeonRoute = null;
+
+        try {
+            // Arrange
+            $warnings = collect();
+            $service  = app()->make(MDTImportStringServiceInterface::class)
+                ->setEncodedString(MDTPasteFixtures::reportedMdt2StringPastedTwiceInARow());
+
+            // Act
+            $dungeonRoute = $service->getDungeonRoute($warnings, collect(), sandbox: true);
+
+            // Assert
+            $this->assertGreaterThan(0, $dungeonRoute->killZones->count());
+            $this->assertSame(1, $this->countPastedTwiceWarnings($warnings));
+        } finally {
+            $dungeonRoute?->delete();
+        }
+    }
+
+    #[Test]
     public function getDecoded_givenMdt2PrefixWithGarbagePayload_returnsNullAndLogsDecodeFailed(): void
     {
         // Arrange
@@ -124,6 +179,16 @@ class MDTImportStringServicePasteDefectTest extends MDTImportStringServiceTestBa
         $this->app->instance(MDTImportStringServiceLoggingInterface::class, $logSpy);
 
         return $logSpy;
+    }
+
+    /**
+     * @param Collection<int, ImportWarning> $warnings
+     */
+    private function countPastedTwiceWarnings(Collection $warnings): int
+    {
+        return $warnings
+            ->filter(static fn(ImportWarning $warning): bool => $warning->getMessage() === __('services.mdt.io.import_string.mdt_string_pasted_twice'))
+            ->count();
     }
 
     private function catchPasteDefectException(callable $callable): ?MDTStringPasteDefectException

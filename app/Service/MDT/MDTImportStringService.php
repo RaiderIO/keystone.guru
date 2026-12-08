@@ -9,6 +9,7 @@ use App\Logic\MDT\Exception\InvalidMDTDungeonException;
 use App\Logic\MDT\Exception\InvalidMDTStringException;
 use App\Logic\MDT\Exception\MDTStringParseException;
 use App\Logic\MDT\Exception\MDTStringPasteDefectException;
+use App\Logic\MDT\IO\MDTPasteDefect;
 use App\Models\Affix;
 use App\Models\AffixGroup\AffixGroup;
 use App\Models\Dungeon;
@@ -134,6 +135,8 @@ class MDTImportStringService extends MDTBaseService implements MDTImportStringSe
             $warnings = collect();
             $errors   = collect();
 
+            $this->addPastedTwiceWarning($warnings);
+
             $dungeon = Conversion::convertMDTDungeonIDToDungeon($decoded['value']['currentDungeonIdx']);
             // Preview against the same mapping version the actual import will use, so the stats match (#3380).
             $mappingVersion = $this->mappingService->getMappingVersionForMdtAddonVersion(
@@ -240,6 +243,8 @@ class MDTImportStringService extends MDTBaseService implements MDTImportStringSe
 
                 throw new MDTStringParseException($error);
             }
+
+            $this->addPastedTwiceWarning($warnings);
 
             // Check if it's valid
             /** @phpstan-ignore argument.type (Lua C extension uses string-based function name calling) */
@@ -368,6 +373,24 @@ class MDTImportStringService extends MDTBaseService implements MDTImportStringSe
 
             $this->log->getDungeonRouteEnd();
         }
+    }
+
+    /**
+     * MDT2Codec decodes a string holding a second export by importing only the first one.
+     *
+     * @param Collection<int, ImportWarning> $warnings
+     */
+    private function addPastedTwiceWarning(Collection $warnings): void
+    {
+        if (!MDTPasteDefect::containsMultipleExports($this->encodedString)) {
+            return;
+        }
+
+        $warnings->push(new ImportWarning(
+            __('services.mdt.io.import_string.category.mdt_string'),
+            __('services.mdt.io.import_string.mdt_string_pasted_twice'),
+            ['details' => __('services.mdt.io.import_string.mdt_string_pasted_twice_details')],
+        ));
     }
 
     private function applyAffixGroupToDungeonRoute(?AffixGroup $affixGroup, DungeonRoute $dungeonRoute): void

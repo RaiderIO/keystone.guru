@@ -12,6 +12,8 @@ class MDTPasteFixtures
 {
     private const MDT2_FIXTURE = __DIR__ . '/../Feature/App/Service/MDT/Fixtures/mdt_import_v507_mistsoftirnescithe_mdt2.txt';
 
+    private const MDT2_PASTED_TWICE_FIXTURE = __DIR__ . '/../Feature/App/Service/MDT/Fixtures/mdt_import_mdt2_pasted_twice_kingsrest.txt';
+
     public static function validMdt2String(): string
     {
         return trim((string)file_get_contents(self::MDT2_FIXTURE));
@@ -43,6 +45,14 @@ class MDTPasteFixtures
     public static function mdt2StringPastedTwiceInARow(): string
     {
         return sprintf('%s%s', self::validMdt2String(), self::validMdt2String());
+    }
+
+    /**
+     * A King's Rest export pasted twice in a row, as a user pasted it into the import box on staging.
+     */
+    public static function reportedMdt2StringPastedTwiceInARow(): string
+    {
+        return trim((string)file_get_contents(self::MDT2_PASTED_TWICE_FIXTURE));
     }
 
     /**
