@@ -1,0 +1,29 @@
+/* The ring partial common/general/confidencering: fill length is the ratio, colour the band. */
+
+.confidence_ring {
+    display: inline-flex;
+    flex: none;
+    vertical-align: -0.15em;
+    cursor: help;
+}
+
+.confidence_ring_svg circle {
+    fill: none;
+    stroke-width: 4;
+}
+
+.confidence_ring_track {
+    stroke: rgba(128, 128, 128, 0.3);
+}
+
+.confidence_ring--high .confidence_ring_fill {
+    stroke: var(--bs-success);
+}
+
+.confidence_ring--medium .confidence_ring_fill {
+    stroke: var(--bs-warning);
+}
+
+.confidence_ring--low .confidence_ring_fill {
+    stroke: var(--bs-danger);
+}

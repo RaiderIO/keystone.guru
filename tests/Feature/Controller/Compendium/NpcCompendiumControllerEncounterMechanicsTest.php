@@ -61,8 +61,8 @@ final class NpcCompendiumControllerEncounterMechanicsTest extends PublicTestCase
         $response->assertOk();
         $response->assertSeeText(__('view_compendium.npc.sections.encounter_mechanics.title'));
         $response->assertSeeTextInOrder([
+            'seen in 12 of 14 runs',
             'Summons 2x Test Shivercore at 0:30, then every 1:03',
-            '(seen in 12 of 14 runs)',
             'Summons 3x Test Shivercore at 60% health',
             'Becomes immune during Test Ssscavenging at 0:26, then every 0:55, for about 8 s',
             'Shares health with Test Kezkitt',
@@ -109,11 +109,13 @@ final class NpcCompendiumControllerEncounterMechanicsTest extends PublicTestCase
         // Assert
         $response->assertOk();
         $response->assertSeeTextInOrder([
+            'seen in 4 of 5 runs',
             'Summoned during the Test Sentinel encounter',
-            '(seen in 4 of 5 runs)',
+            'seen in 3 of 5 runs',
             'Not affected by Fortified or Tyrannical',
-            '(seen in 3 of 5 runs)',
         ]);
+        $response->assertSee('stroke-dasharray="80 100"', false);
+        $response->assertSee('stroke-dasharray="60 100"', false);
         $response->assertSee(sprintf('href="%s"', route('npc.compendium.show', $boss)), false);
         $response->assertDontSeeText('Summons');
     }
