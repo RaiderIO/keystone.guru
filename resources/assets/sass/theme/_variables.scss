@@ -22,7 +22,7 @@ $--theme-btn-accent: --theme-btn-accent;
 $--theme-btn-accent-hover: --theme-btn-accent-hover;
 /* Foreground for .btn-accent - white on darkly's green measures 2.4:1 */
 $--theme-btn-accent-text: --theme-btn-accent-text;
-/* Foreground for the .bg-success badges and progress bars - white on each theme's success green measures 1.5-2.5:1 */
+/* Foreground for .btn-success and the .bg-success badges and progress bars - white on each theme's success green measures 1.5-2.5:1 */
 $--theme-success-text: --theme-success-text;
 /* Foreground on the header's hovered .btn-accent - darkly's dark text on its dark green hover measures 2.7:1 */
 $--theme-btn-accent-hover-text: --theme-btn-accent-hover-text;
@@ -71,7 +71,7 @@ $theme-map-darkly: (
         $--theme-btn-accent: #00bc8c,
         $--theme-btn-accent-hover: #007053,
         $--theme-btn-accent-text: #202020,
-        $--theme-success-text: #202020,
+        $--theme-success-text: #1a1a1a,
         $--theme-btn-accent-hover-text: #fff,
         $--theme-btn-info: #2574a9,
         $--theme-btn-info-hover: #1f6391,

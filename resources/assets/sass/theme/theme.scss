@@ -656,6 +656,19 @@ body {
     color: var($--theme-success-text);
   }
 
+  /* Vapor's .btn and .btn:hover set a white colour directly, so the button variables alone do not reach it */
+  .btn-success {
+    --bs-btn-color: var(#{$--theme-success-text});
+    --bs-btn-hover-color: var(#{$--theme-success-text});
+    --bs-btn-active-color: var(#{$--theme-success-text});
+    --bs-btn-disabled-color: var(#{$--theme-success-text});
+    color: var($--theme-success-text);
+
+    &:hover {
+      color: var($--theme-success-text);
+    }
+  }
+
   /* Xal'atath's purple is that theme's identity colour, so the theme switch advertises it
      regardless of which theme is currently applied */
   .theme_switch_xalatath {

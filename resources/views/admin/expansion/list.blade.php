@@ -2,7 +2,7 @@
 
 @section('header-title', __('view_admin.expansion.list.header'))
 @section('header-addition')
-    <a href="{{ route('admin.expansion.new') }}" class="btn btn-success text-white" role="button">
+    <a href="{{ route('admin.expansion.new') }}" class="btn btn-success" role="button">
         <i class="fas fa-plus"></i> {{ __('view_admin.expansion.list.create_expansion') }}
     </a>
 @endsection

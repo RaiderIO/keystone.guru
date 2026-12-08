@@ -1,5 +1,4 @@
 @extends('layouts.sitepage', [
-    'headerTitleHidden' => true,
     'rootClass' => 'discover col-xl-8 offset-xl-2',
     'disableDefaultRootClasses' => true,
     'breadcrumbs' => $breadcrumbs,
