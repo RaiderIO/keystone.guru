@@ -25,24 +25,6 @@ parameters:
 			path: app/Models/User.php
 
 		-
-			message: '#^Using \$_COOKIE is forbidden, reads request state below the request layer, see \.claude/CLAUDE\.md "Request state stays in the request layer"\.$#'
-			identifier: requestState.superglobal
-			count: 1
-			path: app/Service/Cookies/CookieService.php
-
-		-
-			message: '#^Using \$_COOKIE is forbidden, reads request state below the request layer, see \.claude/CLAUDE\.md "Request state stays in the request layer"\.$#'
-			identifier: requestState.superglobal
-			count: 3
-			path: app/Service/Dungeon/DungeonService.php
-
-		-
-			message: '#^Using \$_COOKIE is forbidden, reads request state below the request layer, see \.claude/CLAUDE\.md "Request state stays in the request layer"\.$#'
-			identifier: requestState.superglobal
-			count: 3
-			path: app/Service/GameVersion/GameVersionService.php
-
-		-
 			message: '#^Calling auth\(\) is forbidden, reads request state below the request layer, see \.claude/CLAUDE\.md "Request state stays in the request layer"\.$#'
 			identifier: requestState.helper
 			count: 2

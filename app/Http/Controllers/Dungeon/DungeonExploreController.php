@@ -15,6 +15,7 @@ use App\Models\Mapping\MapFacadeStyle;
 use App\Models\Season;
 use App\Models\User;
 use App\Repositories\Interfaces\EnemyRepositoryInterface;
+use App\Service\Cookies\GuestContext;
 use App\Service\Dungeon\DungeonServiceInterface;
 use App\Service\DungeonStart\DungeonStartNavigationServiceInterface;
 use App\Service\DungeonTransport\DungeonTransportNavigationServiceInterface;
@@ -40,7 +41,7 @@ class DungeonExploreController extends Controller
         $user = Auth::user();
 
         return redirect()->route('dungeon.explore.gameversion', [
-            'gameVersion' => $gameVersionService->getGameVersion($user),
+            'gameVersion' => $gameVersionService->getGameVersion($user, app(GuestContext::class)),
         ]);
     }
 
@@ -62,14 +63,14 @@ class DungeonExploreController extends Controller
         /** @var \App\Models\User|null $user */
         $user = Auth::user();
 
-        $userOrDefaultGameVersion = $gameVersionService->getGameVersion($user);
+        $userOrDefaultGameVersion = $gameVersionService->getGameVersion($user, app(GuestContext::class));
         if ($gameVersion->id !== $userOrDefaultGameVersion->id) {
             return redirect()->route('dungeon.explore.gameversion', [
                 'gameVersion' => $userOrDefaultGameVersion,
             ]);
         }
 
-        $contextDungeon = $dungeonService->getDungeonContextForGameVersion($gameVersion, $user);
+        $contextDungeon = $dungeonService->getDungeonContextForGameVersion($gameVersion, $user, app(GuestContext::class));
         if ($contextDungeon === null) {
             return redirect()->route('dungeon.explore.gameversion.select', [
                 'gameVersion' => $gameVersion,
@@ -154,7 +155,7 @@ class DungeonExploreController extends Controller
             /** @var \App\Models\User|null $user */
             $user = Auth::user();
 
-            $dungeonService->setDungeonContext($dungeon, $user);
+            $dungeonService->setDungeonContext($dungeon, $user, app(GuestContext::class));
 
             $dungeonDifficulties = $dungeon->loadMissing('dungeonSpeedrunDifficulties')->getEnabledDungeonDifficulties();
 

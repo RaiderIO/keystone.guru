@@ -10,7 +10,7 @@ use App\Models\User;
 use App\Repositories\Interfaces\DungeonRepositoryInterface;
 use App\Repositories\Interfaces\PageViewCountRepositoryInterface;
 use App\Service\Cache\CacheServiceInterface;
-use App\Service\Cookies\CookieServiceInterface;
+use App\Service\Cookies\GuestContext;
 use App\Service\Dungeon\DungeonService;
 use App\Service\Dungeon\DungeonServiceInterface;
 use App\Service\Dungeon\Logging\DungeonServiceLoggingInterface;
@@ -39,7 +39,6 @@ final class GetDungeonContextTest extends PublicTestCase
     private function buildService(
         ?GameVersionServiceInterface    $gameVersionService = null,
         ?SeasonServiceInterface         $seasonService = null,
-        ?CookieServiceInterface         $cookieService = null,
         ?DungeonServiceLoggingInterface $log = null,
     ): MockObject&DungeonService {
         if ($seasonService === null) {
@@ -50,7 +49,6 @@ final class GetDungeonContextTest extends PublicTestCase
         /** @var MockObject&DungeonService $service */
         $service = $this->getMockBuilderPublic(DungeonService::class)
             ->setConstructorArgs([
-                $cookieService ?? $this->createStubPublic(CookieServiceInterface::class),
                 $seasonService,
                 $log ?? $this->createStubPublic(DungeonServiceLoggingInterface::class),
                 $gameVersionService ?? $this->createMockPublic(GameVersionServiceInterface::class),
@@ -68,7 +66,6 @@ final class GetDungeonContextTest extends PublicTestCase
     public function getDungeonContext_givenGuestWithNoCookies_returnsDungeonUsableInDefaultGameVersion(): void
     {
         // Arrange
-        unset($_COOKIE['dungeon_context']);
 
         $retailGameVersion  = GameVersion::query()->where('key', GameVersion::GAME_VERSION_RETAIL)->firstOrFail();
         $gameVersionService = $this->createMockPublic(GameVersionServiceInterface::class);
@@ -77,7 +74,7 @@ final class GetDungeonContextTest extends PublicTestCase
         $service = $this->buildService(gameVersionService: $gameVersionService);
 
         // Act
-        $dungeon = $service->getDungeonContext(null);
+        $dungeon = $service->getDungeonContext(null, GuestContext::none());
 
         // Assert
         $this->assertTrue(app(DungeonServiceInterface::class)->isUsableInGameVersion($dungeon, $retailGameVersion));
@@ -87,7 +84,6 @@ final class GetDungeonContextTest extends PublicTestCase
     public function getDungeonContext_givenGuestWithClassicGameVersionAndNoDungeonContextCookie_returnsClassicDungeon(): void
     {
         // Arrange — regression: game_version=classic must be respected for guests when no dungeon context cookie is set
-        unset($_COOKIE['dungeon_context']);
 
         $classicGameVersion = GameVersion::query()->where('key', GameVersion::GAME_VERSION_CLASSIC_ERA)->firstOrFail();
         $gameVersionService = $this->createMockPublic(GameVersionServiceInterface::class);
@@ -96,7 +92,7 @@ final class GetDungeonContextTest extends PublicTestCase
         $service = $this->buildService(gameVersionService: $gameVersionService);
 
         // Act
-        $dungeon = $service->getDungeonContext(null);
+        $dungeon = $service->getDungeonContext(null, GuestContext::none());
 
         // Assert
         $this->assertEquals(
@@ -113,23 +109,19 @@ final class GetDungeonContextTest extends PublicTestCase
         $expectedDungeon = app(DungeonServiceInterface::class)->getDungeonsForGameVersion(GameVersion::query()->where('key', GameVersion::GAME_VERSION_CLASSIC_ERA)->firstOrFail(), GameServerRegion::getDefaultRegion())->first();
         $this->assertNotNull($expectedDungeon, 'Need at least one Classic Era dungeon in the DB');
 
-        $_COOKIE['dungeon_context'] = $expectedDungeon->key;
+        $guestContext = new GuestContext(null, $expectedDungeon->key);
 
-        try {
-            $gameVersionService = $this->createMockPublic(GameVersionServiceInterface::class);
-            $gameVersionService->expects($this->atLeastOnce())->method('getGameVersion')->with(null)->willReturn(GameVersion::firstWhere('key', GameVersion::GAME_VERSION_CLASSIC_ERA));
+        $gameVersionService = $this->createMockPublic(GameVersionServiceInterface::class);
+        $gameVersionService->expects($this->atLeastOnce())->method('getGameVersion')->with(null)->willReturn(GameVersion::firstWhere('key', GameVersion::GAME_VERSION_CLASSIC_ERA));
 
-            $service = $this->buildService(gameVersionService: $gameVersionService);
-            $service->expects($this->never())->method('setDungeonContext');
+        $service = $this->buildService(gameVersionService: $gameVersionService);
+        $service->expects($this->never())->method('setDungeonContext');
 
-            // Act
-            $dungeon = $service->getDungeonContext(null);
+        // Act
+        $dungeon = $service->getDungeonContext(null, $guestContext);
 
-            // Assert
-            $this->assertEquals($expectedDungeon->id, $dungeon->id);
-        } finally {
-            unset($_COOKIE['dungeon_context']);
-        }
+        // Assert
+        $this->assertEquals($expectedDungeon->id, $dungeon->id);
     }
 
     #[Test]
@@ -152,7 +144,7 @@ final class GetDungeonContextTest extends PublicTestCase
         $service->expects($this->never())->method('setDungeonContext');
 
         // Act
-        $dungeon = $service->getDungeonContext($user);
+        $dungeon = $service->getDungeonContext($user, GuestContext::none());
 
         // Assert
         $this->assertEquals($expectedDungeon->id, $dungeon->id);
@@ -176,7 +168,7 @@ final class GetDungeonContextTest extends PublicTestCase
         $service = $this->buildService(gameVersionService: $gameVersionService);
 
         // Act
-        $dungeon = $service->getDungeonContext($user);
+        $dungeon = $service->getDungeonContext($user, GuestContext::none());
 
         // Assert
         $this->assertEquals(
@@ -190,7 +182,6 @@ final class GetDungeonContextTest extends PublicTestCase
     public function getDungeonContext_givenGuestWithNoCookiesAndACurrentSeason_returnsAndStoresTheSeasonsFirstDungeon(): void
     {
         // Arrange
-        unset($_COOKIE['dungeon_context']);
         $retailGameVersion  = GameVersion::query()->where('key', GameVersion::GAME_VERSION_RETAIL)->firstOrFail();
         $gameVersionService = $this->createMockPublic(GameVersionServiceInterface::class);
         $gameVersionService->expects($this->atLeastOnce())->method('getGameVersion')->with(null)->willReturn($retailGameVersion);
@@ -209,7 +200,7 @@ final class GetDungeonContextTest extends PublicTestCase
             ->with($this->callback(static fn(Dungeon $dungeon): bool => $dungeon->id === $expectedDungeon->id), null);
 
         // Act
-        $dungeon = $service->getDungeonContext(null);
+        $dungeon = $service->getDungeonContext(null, GuestContext::none());
 
         // Assert
         $this->assertSame($expectedDungeon->id, $dungeon->id);
@@ -219,21 +210,16 @@ final class GetDungeonContextTest extends PublicTestCase
     public function getDungeonContext_givenGuestCookieDungeonNotMappedForTheGameVersion_returnsTheGameVersionsFirstDungeon(): void
     {
         // Arrange - mapped for retail only, while the guest is on Classic Era
-        $retailOnlyDungeon          = $this->createDungeon(['active' => true]);
-        $classicEraGameVersion      = GameVersion::query()->where('key', GameVersion::GAME_VERSION_CLASSIC_ERA)->firstOrFail();
-        $expectedDungeon            = app(DungeonServiceInterface::class)->getDungeonsForGameVersion($classicEraGameVersion, GameServerRegion::getDefaultRegion())->firstOrFail();
-        $_COOKIE['game_version']    = GameVersion::GAME_VERSION_CLASSIC_ERA;
-        $_COOKIE['dungeon_context'] = $retailOnlyDungeon->key;
+        $retailOnlyDungeon     = $this->createDungeon(['active' => true]);
+        $classicEraGameVersion = GameVersion::query()->where('key', GameVersion::GAME_VERSION_CLASSIC_ERA)->firstOrFail();
+        $expectedDungeon       = app(DungeonServiceInterface::class)->getDungeonsForGameVersion($classicEraGameVersion, GameServerRegion::getDefaultRegion())->firstOrFail();
+        $guestContext          = new GuestContext(GameVersion::GAME_VERSION_CLASSIC_ERA, $retailOnlyDungeon->key);
 
-        try {
-            // Act
-            $dungeon = app(DungeonServiceInterface::class)->getDungeonContext(null);
+        // Act
+        $dungeon = app(DungeonServiceInterface::class)->getDungeonContext(null, $guestContext);
 
-            // Assert
-            $this->assertSame($expectedDungeon->id, $dungeon->id);
-        } finally {
-            unset($_COOKIE['game_version'], $_COOKIE['dungeon_context']);
-        }
+        // Assert
+        $this->assertSame($expectedDungeon->id, $dungeon->id);
     }
 
     #[Test]
@@ -252,7 +238,7 @@ final class GetDungeonContextTest extends PublicTestCase
             ]);
 
             // Act
-            $dungeon = app(DungeonServiceInterface::class)->getDungeonContext($user);
+            $dungeon = app(DungeonServiceInterface::class)->getDungeonContext($user, GuestContext::none());
 
             // Assert
             $this->assertSame($expectedDungeon->id, $dungeon->id);
@@ -266,20 +252,15 @@ final class GetDungeonContextTest extends PublicTestCase
     public function getDungeonContext_givenInactiveCookieDungeon_returnsTheGameVersionsFirstDungeon(): void
     {
         // Arrange - mapped for retail, but inactive
-        $inactiveDungeon            = $this->createDungeon(['active' => false]);
-        $expectedDungeon            = app(DungeonServiceInterface::class)->getDungeonsForGameVersion(GameVersion::query()->where('key', GameVersion::GAME_VERSION_RETAIL)->firstOrFail(), GameServerRegion::getDefaultRegion())->firstOrFail();
-        $_COOKIE['game_version']    = GameVersion::GAME_VERSION_RETAIL;
-        $_COOKIE['dungeon_context'] = $inactiveDungeon->key;
+        $inactiveDungeon = $this->createDungeon(['active' => false]);
+        $expectedDungeon = app(DungeonServiceInterface::class)->getDungeonsForGameVersion(GameVersion::query()->where('key', GameVersion::GAME_VERSION_RETAIL)->firstOrFail(), GameServerRegion::getDefaultRegion())->firstOrFail();
+        $guestContext    = new GuestContext(GameVersion::GAME_VERSION_RETAIL, $inactiveDungeon->key);
 
-        try {
-            // Act
-            $dungeon = app(DungeonServiceInterface::class)->getDungeonContext(null);
+        // Act
+        $dungeon = app(DungeonServiceInterface::class)->getDungeonContext(null, $guestContext);
 
-            // Assert
-            $this->assertSame($expectedDungeon->id, $dungeon->id);
-        } finally {
-            unset($_COOKIE['game_version'], $_COOKIE['dungeon_context']);
-        }
+        // Assert
+        $this->assertSame($expectedDungeon->id, $dungeon->id);
     }
 
     #[Test]
@@ -292,45 +273,36 @@ final class GetDungeonContextTest extends PublicTestCase
         $this->assertNotNull($contextDungeon);
         $expectedDungeon = $retailDungeons->get(1);
         $this->assertNotNull($expectedDungeon);
-        $_COOKIE['game_version']    = GameVersion::GAME_VERSION_RETAIL;
-        $_COOKIE['dungeon_context'] = $contextDungeon->key;
+        $guestContext = new GuestContext(GameVersion::GAME_VERSION_RETAIL, $contextDungeon->key);
 
-        try {
-            // Act
-            $dungeon = app(DungeonServiceInterface::class)->getDungeonContextForGameVersion(
-                $retailGameVersion,
-                null,
-                static fn(Dungeon $dungeon): bool => $dungeon->id !== $contextDungeon->id,
-            );
-            $this->assertNotNull($dungeon);
+        // Act
+        $dungeon = app(DungeonServiceInterface::class)->getDungeonContextForGameVersion(
+            $retailGameVersion,
+            null,
+            $guestContext,
+            static fn(Dungeon $dungeon): bool => $dungeon->id !== $contextDungeon->id,
+        );
+        $this->assertNotNull($dungeon);
 
-            // Assert
-            $this->assertSame($expectedDungeon->id, $dungeon->id);
-        } finally {
-            unset($_COOKIE['game_version'], $_COOKIE['dungeon_context']);
-        }
+        // Assert
+        $this->assertSame($expectedDungeon->id, $dungeon->id);
     }
 
     #[Test]
     public function getDungeonContextForGameVersion_givenAnotherGameVersionThanTheUsers_returnsThatGameVersionsFirstDungeon(): void
     {
         // Arrange - the guest is on retail with a retail dungeon, but asks for Classic Era
-        $retailDungeon              = app(DungeonServiceInterface::class)->getDungeonsForGameVersion(GameVersion::query()->where('key', GameVersion::GAME_VERSION_RETAIL)->firstOrFail(), GameServerRegion::getDefaultRegion())->firstOrFail();
-        $classicEraGameVersion      = GameVersion::query()->where('key', GameVersion::GAME_VERSION_CLASSIC_ERA)->firstOrFail();
-        $expectedDungeon            = app(DungeonServiceInterface::class)->getDungeonsForGameVersion($classicEraGameVersion, GameServerRegion::getDefaultRegion())->firstOrFail();
-        $_COOKIE['game_version']    = GameVersion::GAME_VERSION_RETAIL;
-        $_COOKIE['dungeon_context'] = $retailDungeon->key;
+        $retailDungeon         = app(DungeonServiceInterface::class)->getDungeonsForGameVersion(GameVersion::query()->where('key', GameVersion::GAME_VERSION_RETAIL)->firstOrFail(), GameServerRegion::getDefaultRegion())->firstOrFail();
+        $classicEraGameVersion = GameVersion::query()->where('key', GameVersion::GAME_VERSION_CLASSIC_ERA)->firstOrFail();
+        $expectedDungeon       = app(DungeonServiceInterface::class)->getDungeonsForGameVersion($classicEraGameVersion, GameServerRegion::getDefaultRegion())->firstOrFail();
+        $guestContext          = new GuestContext(GameVersion::GAME_VERSION_RETAIL, $retailDungeon->key);
         $this->assertFalse(app(DungeonServiceInterface::class)->isUsableInGameVersion($retailDungeon, $classicEraGameVersion));
 
-        try {
-            // Act
-            $dungeon = app(DungeonServiceInterface::class)->getDungeonContextForGameVersion($classicEraGameVersion, null);
+        // Act
+        $dungeon = app(DungeonServiceInterface::class)->getDungeonContextForGameVersion($classicEraGameVersion, null, $guestContext);
 
-            // Assert
-            $this->assertSame($expectedDungeon->id, $dungeon?->id);
-        } finally {
-            unset($_COOKIE['game_version'], $_COOKIE['dungeon_context']);
-        }
+        // Assert
+        $this->assertSame($expectedDungeon->id, $dungeon?->id);
     }
 
     #[Test]
@@ -343,6 +315,7 @@ final class GetDungeonContextTest extends PublicTestCase
         $dungeon = app(DungeonServiceInterface::class)->getDungeonContextForGameVersion(
             $retailGameVersion,
             null,
+            GuestContext::none(),
             static fn(Dungeon $dungeon): bool => false,
         );
 
@@ -354,27 +327,22 @@ final class GetDungeonContextTest extends PublicTestCase
     public function getDungeonContext_givenGuestCookieDungeonInTheCurrentSeason_queriesNoMappingVersions(): void
     {
         // Arrange
-        $retailGameVersion          = GameVersion::query()->where('key', GameVersion::GAME_VERSION_RETAIL)->firstOrFail();
-        $service                    = app(DungeonServiceInterface::class);
-        $expectedDungeon            = $service->getDungeonsForGameVersion($retailGameVersion, GameServerRegion::getDefaultRegion())->firstOrFail();
-        $_COOKIE['game_version']    = GameVersion::GAME_VERSION_RETAIL;
-        $_COOKIE['dungeon_context'] = $expectedDungeon->key;
-        $mappingVersionQueries      = 0;
+        $retailGameVersion     = GameVersion::query()->where('key', GameVersion::GAME_VERSION_RETAIL)->firstOrFail();
+        $service               = app(DungeonServiceInterface::class);
+        $expectedDungeon       = $service->getDungeonsForGameVersion($retailGameVersion, GameServerRegion::getDefaultRegion())->firstOrFail();
+        $guestContext          = new GuestContext(GameVersion::GAME_VERSION_RETAIL, $expectedDungeon->key);
+        $mappingVersionQueries = 0;
         DB::listen(static function (QueryExecuted $query) use (&$mappingVersionQueries): void {
             if (str_contains($query->sql, 'mapping_versions')) {
                 $mappingVersionQueries++;
             }
         });
 
-        try {
-            // Act
-            $dungeon = $service->getDungeonContext(null);
+        // Act
+        $dungeon = $service->getDungeonContext(null, $guestContext);
 
-            // Assert
-            $this->assertSame($expectedDungeon->id, $dungeon->id);
-            $this->assertSame(0, $mappingVersionQueries);
-        } finally {
-            unset($_COOKIE['game_version'], $_COOKIE['dungeon_context']);
-        }
+        // Assert
+        $this->assertSame($expectedDungeon->id, $dungeon->id);
+        $this->assertSame(0, $mappingVersionQueries);
     }
 }

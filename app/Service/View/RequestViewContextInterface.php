@@ -2,9 +2,11 @@
 
 namespace App\Service\View;
 
+use App\Models\Dungeon;
 use App\Models\Expansion;
 use App\Models\GameServerRegion;
 use App\Models\GameVersion\GameVersion;
+use App\Service\Cookies\GuestContext;
 
 /**
  * Per-request, request-scoped context exposing memoized values derived from the current user/request.
@@ -18,6 +20,12 @@ interface RequestViewContextInterface
     public function getCurrentExpansion(): Expansion;
 
     public function getCurrentUserGameVersion(): GameVersion;
+
+    /** The current user's dungeon context, or a guest's from their cookie; not cached, a page may change it. */
+    public function getCurrentDungeonContext(): Dungeon;
+
+    /** The guest context cookies of this request; whatever a service changes in it is written back as cookies. */
+    public function getGuestContext(): GuestContext;
 
     public function isUserAdmin(): bool;
 

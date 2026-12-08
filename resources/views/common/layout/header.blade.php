@@ -1,5 +1,6 @@
 <?php
 
+use App\Service\View\RequestViewContextInterface;
 use App\Features\CreatorProfiles;
 use App\Models\Dungeon;
 use App\Models\GameVersion\GameVersion;
@@ -42,7 +43,7 @@ $developerEntries         ??= [];
 // Defense in depth for #3806 - GlobalComposer normally supplies this, but view composers are
 // skipped entirely on paths ViewService::shouldLoadViewVariables() blacklists (e.g. /ajax/),
 // so an HTML error view rendered for one of those paths would otherwise crash here.
-$currentUserGameVersion   ??= GameVersion::getUserOrDefaultGameVersion(Auth::user());
+$currentUserGameVersion   ??= app(RequestViewContextInterface::class)->getCurrentUserGameVersion();
 
 // Resolved once and shared by the desktop dungeon-context strip and its mobile dropdown counterpart:
 // explore, heatmap, the compendiums, search and discover all override these links so that picking a
@@ -134,7 +135,7 @@ $dungeonEntries[] = [
     'description' => __('view_common.layout.header.explore_description'),
 ];
 
-$compendiumContextDungeon = Dungeon::getUserOrDefaultDungeon(Auth::user());
+$compendiumContextDungeon = app(RequestViewContextInterface::class)->getCurrentDungeonContext();
 $compendiumEntries        = [
     [
         'route'       => route('compendium.index'),

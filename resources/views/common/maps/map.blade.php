@@ -1,5 +1,6 @@
 <?php
 
+use App\Service\View\RequestViewContextInterface;
 use App\Features\WalkGraphLayer;
 use App\Logic\MapContext\Map\MapContextBase;
 use App\Logic\MapContext\Map\MapContextDungeonExplore;
@@ -243,7 +244,7 @@ $getFloorSwitchFloors = static fn() => $floorSwitchFloors ?? ($isAdmin ? $dungeo
     'tilesBaseUrl' => $tilesBaseUrl,
     'parameters' => $parameters,
     'floorId' => $floor->id,
-    'npcCompendiumBaseUrl' => GameVersion::getUserOrDefaultGameVersion($user)->has_compendium ? url('/compendium/npc') : null,
+    'npcCompendiumBaseUrl' => app(RequestViewContextInterface::class)->getCurrentUserGameVersion()->has_compendium ? url('/compendium/npc') : null,
     'canvasEnemyRenderer' => $canvasEnemyRenderer,
     'walkGraphLayerStyle' => $walkGraphLayerStyle,
 ], $adminOptions)])

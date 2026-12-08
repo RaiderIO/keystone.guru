@@ -5,10 +5,11 @@ namespace App\Http\Controllers\Compendium;
 use App\Http\Controllers\Controller;
 use App\Models\Dungeon;
 use App\Models\GameServerRegion;
-use App\Models\GameVersion\GameVersion;
 use App\Repositories\Interfaces\Spell\SpellTuningBuildRepositoryInterface;
 use App\Repositories\Interfaces\Spell\SpellTuningChangeRepositoryInterface;
+use App\Service\Cookies\GuestContext;
 use App\Service\Dungeon\DungeonServiceInterface;
+use App\Service\View\RequestViewContextInterface;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 
@@ -40,7 +41,7 @@ class SpellTuningCompendiumController extends Controller
     ): View {
         // The URL is the source of truth for which dungeon is being viewed - make it the context
         // dungeon as well, so the header's dungeon selection follows along (as on explore/heatmap)
-        $dungeonService->setDungeonContext($dungeon, Auth::user());
+        $dungeonService->setDungeonContext($dungeon, Auth::user(), app(GuestContext::class));
 
         return $this->renderIndex($spellTuningBuildRepository, $spellTuningChangeRepository, $dungeonService, $dungeon);
     }
@@ -51,7 +52,7 @@ class SpellTuningCompendiumController extends Controller
         DungeonServiceInterface              $dungeonService,
         ?Dungeon                             $dungeon = null,
     ): View {
-        $gameVersion = GameVersion::getUserOrDefaultGameVersion(Auth::user());
+        $gameVersion = app(RequestViewContextInterface::class)->getCurrentUserGameVersion();
 
         $builds         = $spellTuningBuildRepository->getBuilds($gameVersion->id, self::BUILDS_PER_PAGE);
         $changesByBuild = [];

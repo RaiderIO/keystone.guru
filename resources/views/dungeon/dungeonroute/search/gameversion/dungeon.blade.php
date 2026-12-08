@@ -1,5 +1,6 @@
 <?php
 
+use App\Service\View\RequestViewContextInterface;
 use App\Logic\MapContext\Map\MapContextBase;
 use App\Models\Dungeon;
 use App\Models\Floor\Floor;
@@ -32,7 +33,7 @@ use Illuminate\Support\Facades\Auth;
     <div class="wrapper">
         @include('common.maps.map', [
             'dungeon' => $dungeon,
-            'mappingVersion' => $dungeon->getCurrentMappingVersion(null, Auth::user()),
+            'mappingVersion' => $dungeon->getCurrentMappingVersion(app(RequestViewContextInterface::class)->getCurrentUserGameVersion(), Auth::user()),
             'floor' => $floor,
             'edit' => false,
             'echo' => false,

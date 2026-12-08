@@ -5,12 +5,16 @@ namespace Tests\Feature\View;
 use App\Features\WalkGraphAggroReachability;
 use App\Features\WalkGraphKillZonePaths;
 use App\Models\Expansion;
+use App\Models\GameServerRegion;
 use App\Models\GameVersion\GameVersion;
 use App\Models\User;
+use App\Service\Cookies\GuestContext;
+use App\Service\Dungeon\DungeonServiceInterface;
 use App\Service\Expansion\ExpansionServiceInterface;
 use App\Service\GameVersion\GameVersionServiceInterface;
 use App\Service\Notification\NotificationServiceInterface;
 use App\Service\View\RequestViewContext;
+use App\Service\View\RequestViewContextInterface;
 use Laravel\Pennant\Feature;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -37,7 +41,9 @@ final class RequestViewContextTest extends PublicTestCase
         $requestViewContext = new RequestViewContext(
             $expansionService,
             $gameVersionService,
+            $this->createStub(DungeonServiceInterface::class),
             $this->createStub(NotificationServiceInterface::class),
+            GuestContext::none(),
         );
 
         // Act
@@ -65,7 +71,9 @@ final class RequestViewContextTest extends PublicTestCase
         $requestViewContext = new RequestViewContext(
             $expansionService,
             $gameVersionService,
+            $this->createStub(DungeonServiceInterface::class),
             $this->createStub(NotificationServiceInterface::class),
+            GuestContext::none(),
         );
 
         // Act
@@ -241,12 +249,59 @@ final class RequestViewContextTest extends PublicTestCase
         ];
     }
 
+    #[Test]
+    public function getCurrentUserGameVersion_givenGuestWithGameVersionCookie_returnsTheCookieGameVersion(): void
+    {
+        // Arrange
+        $classicEra              = GameVersion::query()->where('key', GameVersion::GAME_VERSION_CLASSIC_ERA)->firstOrFail();
+        $_COOKIE['game_version'] = GameVersion::GAME_VERSION_CLASSIC_ERA;
+
+        try {
+            // Act
+            $result = app(RequestViewContextInterface::class)->getCurrentUserGameVersion();
+
+            // Assert
+            $this->assertSame($classicEra->id, $result->id);
+        } finally {
+            unset($_COOKIE['game_version']);
+        }
+    }
+
+    #[Test]
+    public function getCurrentDungeonContext_givenGuestWhoseContextWasChangedThisRequest_returnsTheNewDungeon(): void
+    {
+        // Arrange
+        $retail                     = GameVersion::query()->where('key', GameVersion::GAME_VERSION_RETAIL)->firstOrFail();
+        $dungeons                   = app(DungeonServiceInterface::class)->getDungeonsForGameVersion($retail, GameServerRegion::getDefaultRegion());
+        $cookieDungeon              = $dungeons->firstOrFail();
+        $newDungeon                 = $dungeons->skip(1)->firstOrFail();
+        $_COOKIE['game_version']    = GameVersion::GAME_VERSION_RETAIL;
+        $_COOKIE['dungeon_context'] = $cookieDungeon->key;
+        $requestViewContext         = app(RequestViewContextInterface::class);
+
+        try {
+            $before = $requestViewContext->getCurrentDungeonContext();
+
+            // Act
+            app(DungeonServiceInterface::class)->setDungeonContext($newDungeon, null, $requestViewContext->getGuestContext());
+            $after = $requestViewContext->getCurrentDungeonContext();
+
+            // Assert
+            $this->assertSame($cookieDungeon->id, $before->id);
+            $this->assertSame($newDungeon->id, $after->id);
+        } finally {
+            unset($_COOKIE['game_version'], $_COOKIE['dungeon_context']);
+        }
+    }
+
     private function createRequestViewContext(): RequestViewContext
     {
         return new RequestViewContext(
             $this->createStub(ExpansionServiceInterface::class),
             $this->createStub(GameVersionServiceInterface::class),
+            $this->createStub(DungeonServiceInterface::class),
             $this->createStub(NotificationServiceInterface::class),
+            GuestContext::none(),
         );
     }
 }

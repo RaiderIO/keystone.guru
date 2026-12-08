@@ -21,6 +21,7 @@ use App\Models\Speedrun\DungeonSpeedrunDifficulty;
 use App\Models\Speedrun\DungeonSpeedrunRequiredNpc;
 use App\Models\Spell\Spell;
 use App\Models\Traits\HasCombatLogCriterion;
+use App\Service\Cookies\GuestContext;
 use App\Service\Dungeon\DungeonServiceInterface;
 use App\Service\GameVersion\GameVersionServiceInterface;
 use Eloquent;
@@ -256,7 +257,7 @@ class Dungeon extends Model implements CombatLogCriterionModelInterface, Mapping
         // If we didn't find a mapping version for the given game version, fall back to the user's game version
         if ($result === null) {
             $gameVersionService = app(GameVersionServiceInterface::class);
-            $result             = $this->getCurrentMappingVersionForGameVersion($gameVersionService->getGameVersion($user))
+            $result             = $this->getCurrentMappingVersionForGameVersion($gameVersionService->getGameVersion($user, GuestContext::none()))
                 // It could be that the dungeon has no mapping for the user's game version, so we fall back to the default
                 ?? $this->getCurrentMappingVersionOrDefault(null);
         }
@@ -738,7 +739,8 @@ class Dungeon extends Model implements CombatLogCriterionModelInterface, Mapping
     }
 
     /**
-     * @param User|null $user The user whose dungeon context to resolve; null for a guest.
+     * @param User|null $user The user whose dungeon context to resolve; null for the system default. The request
+     *                        layer resolves a guest's own choice through RequestViewContext instead.
      *
      * @return Dungeon Gets the user's dungeon context or the default dungeon if none could be found
      */
@@ -747,7 +749,7 @@ class Dungeon extends Model implements CombatLogCriterionModelInterface, Mapping
         /** @var DungeonServiceInterface $dungeonService */
         $dungeonService = App::make(DungeonServiceInterface::class);
 
-        return $dungeonService->getDungeonContext($user);
+        return $dungeonService->getDungeonContext($user, GuestContext::none());
     }
 
     #[Override]

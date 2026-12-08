@@ -27,6 +27,7 @@ use App\Service\MDT\MDTImportStringServiceInterface;
 use App\Service\MDT\MDTMappingExportServiceInterface;
 use App\Service\MDT\MDTMappingImportServiceInterface;
 use App\Service\MDT\MDTMappingVersionServiceInterface;
+use App\Service\View\RequestViewContextInterface;
 use Exception;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -86,7 +87,7 @@ class AdminToolsMdtController extends Controller
                     collect(),
                     user: $request->user(),
                     region: GameServerRegion::getUserOrDefaultRegion($request->user()),
-                    gameVersion: GameVersion::getUserOrDefaultGameVersion($request->user()),
+                    gameVersion: app(RequestViewContextInterface::class)->getCurrentUserGameVersion(),
                 );
             $dungeonRoute->makeVisible([
                 'affixes',

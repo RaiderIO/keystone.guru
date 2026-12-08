@@ -2,7 +2,7 @@
 
 namespace App\Http\Middleware;
 
-use App\Models\GameVersion\GameVersion;
+use App\Service\View\RequestViewContextInterface;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Session;
@@ -15,7 +15,7 @@ class EnsureGameVersionHasCompendium
 {
     public function handle(Request $request, Closure $next): Response
     {
-        if (GameVersion::getUserOrDefaultGameVersion($request->user())->has_compendium) {
+        if (app(RequestViewContextInterface::class)->getCurrentUserGameVersion()->has_compendium) {
             return $next($request);
         }
 

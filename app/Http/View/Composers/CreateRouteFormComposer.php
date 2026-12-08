@@ -3,6 +3,7 @@
 namespace App\Http\View\Composers;
 
 use App\Models\Season;
+use App\Service\Cookies\GuestContext;
 use App\Service\Dungeon\DungeonServiceInterface;
 use App\Service\View\RequestViewContextInterface;
 use App\Service\View\ViewServiceInterface;
@@ -20,7 +21,7 @@ readonly class CreateRouteFormComposer implements ViewComposerInterface
 
     public function compose(View $view): void
     {
-        $view->with('currentDungeonContext', $this->dungeonService->getDungeonContext(Auth::user()));
+        $view->with('currentDungeonContext', $this->dungeonService->getDungeonContext(Auth::user(), app(GuestContext::class)));
 
         $gameServerRegion = $this->requestViewContext->getUserOrDefaultRegion();
 

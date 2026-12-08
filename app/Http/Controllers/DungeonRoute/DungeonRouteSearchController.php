@@ -9,9 +9,11 @@ use App\Models\Dungeon;
 use App\Models\GameServerRegion;
 use App\Models\GameVersion\GameVersion;
 use App\Models\User;
+use App\Service\Cookies\GuestContext;
 use App\Service\Dungeon\DungeonServiceInterface;
 use App\Service\Floor\FloorResolutionServiceInterface;
 use App\Service\MapContext\MapContextServiceInterface;
+use App\Service\View\RequestViewContextInterface;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
@@ -32,7 +34,7 @@ class DungeonRouteSearchController extends Controller
         Request $request,
     ): RedirectResponse {
         return redirect()->route('dungeon.dungeonroute.search.gameversion', [
-            'gameVersion' => GameVersion::getUserOrDefaultGameVersion(Auth::user()),
+            'gameVersion' => app(RequestViewContextInterface::class)->getCurrentUserGameVersion(),
         ]);
     }
 
@@ -57,7 +59,7 @@ class DungeonRouteSearchController extends Controller
         GameVersion             $gameVersion,
         DungeonServiceInterface $dungeonService,
     ): RedirectResponse {
-        $contextDungeon = $dungeonService->getDungeonContextForGameVersion($gameVersion, Auth::user());
+        $contextDungeon = $dungeonService->getDungeonContextForGameVersion($gameVersion, Auth::user(), app(GuestContext::class));
         if ($contextDungeon === null) {
             return redirect()->route('dungeon.dungeonroute.search.gameversion.select', [
                 'gameVersion' => $gameVersion,
@@ -88,7 +90,7 @@ class DungeonRouteSearchController extends Controller
 
         $floor = $floorResolutionService->resolveDefaultFloor($dungeon, $mappingVersion);
 
-        $dungeonService->setDungeonContext($dungeon, Auth::user());
+        $dungeonService->setDungeonContext($dungeon, Auth::user(), app(GuestContext::class));
 
         return view('dungeon.dungeonroute.search.gameversion.dungeon', [
             'gameVersion'         => $gameVersion,

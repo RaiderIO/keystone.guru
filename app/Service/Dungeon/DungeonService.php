@@ -10,7 +10,7 @@ use App\Models\User;
 use App\Repositories\Interfaces\DungeonRepositoryInterface;
 use App\Repositories\Interfaces\PageViewCountRepositoryInterface;
 use App\Service\Cache\CacheServiceInterface;
-use App\Service\Cookies\CookieServiceInterface;
+use App\Service\Cookies\GuestContext;
 use App\Service\Dungeon\Logging\DungeonServiceLoggingInterface;
 use App\Service\GameVersion\GameVersionServiceInterface;
 use App\Service\Season\SeasonServiceInterface;
@@ -22,10 +22,7 @@ use UnexpectedValueException;
 
 class DungeonService implements DungeonServiceInterface
 {
-    private const string DUNGEON_CONTEXT_COOKIE = 'dungeon_context';
-
     public function __construct(
-        private readonly CookieServiceInterface           $cookieService,
         private readonly SeasonServiceInterface           $seasonService,
         private readonly DungeonServiceLoggingInterface   $log,
         private readonly GameVersionServiceInterface      $gameVersionService,
@@ -87,32 +84,28 @@ class DungeonService implements DungeonServiceInterface
         return true;
     }
 
-    public function setDungeonContext(Dungeon $dungeon, ?User $user): void
+    public function setDungeonContext(Dungeon $dungeon, ?User $user, GuestContext $guestContext): void
     {
         $user?->update(['dungeon_id' => $dungeon->id]);
         $user?->load('dungeon');
 
-        // Unit tests and artisan commands don't like this
-        // Nor do we want to keep setting the cookie if it hasn't changed
-        if (!app()->runningInConsole() && ($_COOKIE[self::DUNGEON_CONTEXT_COOKIE] ?? null) !== $dungeon->key) {
-            // Set the new cookie
-            $this->cookieService->setCookie(self::DUNGEON_CONTEXT_COOKIE, $dungeon->key);
-        }
+        $guestContext->setDungeonKey($dungeon->key);
     }
 
-    public function getDungeonContext(?User $user): Dungeon
+    public function getDungeonContext(?User $user, GuestContext $guestContext): Dungeon
     {
         $dungeon = null;
         if ($user === null) {
-            if (isset($_COOKIE[self::DUNGEON_CONTEXT_COOKIE])) {
-                $dungeon = Dungeon::firstWhere('key', $_COOKIE[self::DUNGEON_CONTEXT_COOKIE]) ?? null;
+            $dungeonKey = $guestContext->getDungeonKey();
+            if ($dungeonKey !== null) {
+                $dungeon = Dungeon::firstWhere('key', $dungeonKey);
             }
         } else {
             $dungeon = $user->dungeon;
         }
 
         // Use the service so the game_version cookie is respected for guests
-        $gameVersion = $this->gameVersionService->getGameVersion($user);
+        $gameVersion = $this->gameVersionService->getGameVersion($user, $guestContext);
         // The header resolves the context on every page; the season's dungeon list is cached, its mapping versions are not
         $gameVersionDungeons = $this->getDungeonsForGameVersion($gameVersion, GameServerRegion::getUserOrDefaultRegion($user));
         if ($dungeon !== null && (
@@ -128,18 +121,19 @@ class DungeonService implements DungeonServiceInterface
             ?? throw new UnexpectedValueException(sprintf('Expansion %d has no active dungeons', $gameVersion->expansion_id));
 
         if ($fallbackDungeon->id !== $dungeon?->id) {
-            $this->setDungeonContext($fallbackDungeon, $user);
+            $this->setDungeonContext($fallbackDungeon, $user, $guestContext);
         }
 
         return $fallbackDungeon;
     }
 
     public function getDungeonContextForGameVersion(
-        GameVersion $gameVersion,
-        ?User       $user,
-        ?Closure    $filter = null,
+        GameVersion  $gameVersion,
+        ?User        $user,
+        GuestContext $guestContext,
+        ?Closure     $filter = null,
     ): ?Dungeon {
-        $contextDungeon = $this->getDungeonContext($user);
+        $contextDungeon = $this->getDungeonContext($user, $guestContext);
 
         if ($this->isUsableInGameVersion($contextDungeon, $gameVersion) && ($filter === null || $filter($contextDungeon))) {
             return $contextDungeon;

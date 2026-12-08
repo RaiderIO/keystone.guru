@@ -1,5 +1,6 @@
 <?php
 
+use App\Service\View\RequestViewContextInterface;
 use App\Models\Dungeon;
 use Illuminate\Support\Facades\Auth;
 
@@ -7,7 +8,7 @@ use Illuminate\Support\Facades\Auth;
  * @var array{npc: int, spell: int, class: int, tuning_builds: int} $stats
  */
 
-$contextDungeon = Dungeon::getUserOrDefaultDungeon(Auth::user());
+$contextDungeon = app(RequestViewContextInterface::class)->getCurrentDungeonContext();
 
 $sections = [
     [

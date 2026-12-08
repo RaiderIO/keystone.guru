@@ -13,6 +13,7 @@ use App\Models\Mapping\MapFacadeStyle;
 use App\Models\Mapping\MappingVersion;
 use App\Models\Season;
 use App\Models\User;
+use App\Service\Cookies\GuestContext;
 use App\Service\Dungeon\DungeonServiceInterface;
 use App\Service\Floor\FloorResolutionServiceInterface;
 use App\Service\GameVersion\GameVersionServiceInterface;
@@ -35,7 +36,7 @@ class DungeonHeatmapController extends Controller
         $user = Auth::user();
 
         return redirect()->route('dungeon.heatmap.gameversion', [
-            'gameVersion' => $gameVersionService->getGameVersion($user),
+            'gameVersion' => $gameVersionService->getGameVersion($user, app(GuestContext::class)),
         ]);
     }
 
@@ -59,7 +60,7 @@ class DungeonHeatmapController extends Controller
         /** @var \App\Models\User|null $user */
         $user = Auth::user();
 
-        $userOrDefaultGameVersion = $gameVersionService->getGameVersion($user);
+        $userOrDefaultGameVersion = $gameVersionService->getGameVersion($user, app(GuestContext::class));
         $userOrDefaultRegion      = GameServerRegion::getUserOrDefaultRegion($user);
         if ($gameVersion->id !== $userOrDefaultGameVersion->id) {
             return redirect()->route('dungeon.heatmap.gameversion', [
@@ -70,6 +71,7 @@ class DungeonHeatmapController extends Controller
         $contextDungeon = $dungeonService->getDungeonContextForGameVersion(
             $gameVersion,
             $user,
+            app(GuestContext::class),
             static fn(Dungeon $dungeon): bool => $dungeon->heatmap_enabled && $seasonService->getActiveSeasonForDungeon($dungeon, $userOrDefaultRegion) !== null,
         );
         if ($contextDungeon === null) {
@@ -158,7 +160,7 @@ class DungeonHeatmapController extends Controller
             /** @var \App\Models\User|null $user */
             $user = Auth::user();
 
-            $dungeonService->setDungeonContext($dungeon, $user);
+            $dungeonService->setDungeonContext($dungeon, $user, app(GuestContext::class));
 
             return view('dungeon.heatmap.gameversion.view', array_merge($this->getFilterSettings($mostRecentSeason), [
                 'gameVersion'             => $gameVersion,

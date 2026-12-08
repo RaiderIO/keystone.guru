@@ -5,6 +5,7 @@ namespace Tests\Feature\Controller;
 use App\Models\Dungeon;
 use App\Models\GameServerRegion;
 use App\Models\GameVersion\GameVersion;
+use App\Service\Cookies\GuestContext;
 use App\Service\Dungeon\DungeonServiceInterface;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\Group;
@@ -68,6 +69,35 @@ final class GameVersionControllerTest extends PublicTestCase
 
         // Assert
         $response->assertRedirect($referer);
+    }
+
+    #[Test]
+    public function update_givenGuestSwitchingGameVersion_returnsResponseWithThePlainGameVersionCookie(): void
+    {
+        // Arrange
+        $referer = route('home');
+
+        // Act
+        $response = $this->switchToClassicEra($referer);
+
+        // Assert
+        $response->assertPlainCookie(GuestContext::GAME_VERSION_COOKIE, GameVersion::GAME_VERSION_CLASSIC_ERA);
+    }
+
+    #[Test]
+    public function update_givenGuestKeepingTheirGameVersion_returnsResponseWithoutGameVersionCookie(): void
+    {
+        // Arrange
+        $_COOKIE['game_version'] = GameVersion::GAME_VERSION_CLASSIC_ERA;
+
+        // Act
+        $response = $this->withHeader('referer', route('home'))->get(route('gameversion.update', [
+            'gameVersion' => GameVersion::query()->where('key', GameVersion::GAME_VERSION_CLASSIC_ERA)->firstOrFail(),
+        ]));
+
+        // Assert
+        $response->assertRedirect(route('home'));
+        $response->assertCookieMissing(GuestContext::GAME_VERSION_COOKIE);
     }
 
     /**

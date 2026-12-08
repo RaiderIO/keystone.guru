@@ -7,7 +7,6 @@ use App\Models\Mapping\MappingVersion;
 use App\Models\Traits\SeederModel;
 use App\Models\User;
 use App\Service\Cache\CacheServiceInterface;
-use App\Service\GameVersion\GameVersionServiceInterface;
 use App\Service\WagoTools\GameLocale;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
@@ -229,15 +228,12 @@ class GameVersion extends Model
     /**
      * @param User|null $user The user whose game version to resolve; null for a guest.
      *
-     * @return GameVersion The user's game version, the guest's game version cookie, or the default.
+     * @return GameVersion The user's game version, or the default. The request layer resolves a guest's own choice
+     *                     through RequestViewContext instead.
      */
     public static function getUserOrDefaultGameVersion(?User $user): GameVersion
     {
-        if ($user === null) {
-            return App::make(GameVersionServiceInterface::class)->getGameVersion(null);
-        }
-
-        return self::getUserGameVersion($user) ?? self::getDefaultGameVersion();
+        return ($user === null ? null : self::getUserGameVersion($user)) ?? self::getDefaultGameVersion();
     }
 
     public static function getUserGameVersion(User $user): ?GameVersion

@@ -4,6 +4,7 @@ namespace App\Service\View;
 
 use App\Features\WalkGraphAggroReachability;
 use App\Features\WalkGraphKillZonePaths;
+use App\Models\Dungeon;
 use App\Models\Expansion;
 use App\Models\GameServerRegion;
 use App\Models\GameVersion\GameVersion;
@@ -11,6 +12,8 @@ use App\Models\Laratrust\Role;
 use App\Models\Patreon\PatreonBenefit;
 use App\Models\User;
 use App\Models\UserReport;
+use App\Service\Cookies\GuestContext;
+use App\Service\Dungeon\DungeonServiceInterface;
 use App\Service\Expansion\ExpansionServiceInterface;
 use App\Service\GameVersion\GameVersionServiceInterface;
 use App\Service\Notification\NotificationServiceInterface;
@@ -51,7 +54,9 @@ class RequestViewContext implements RequestViewContextInterface
     public function __construct(
         private readonly ExpansionServiceInterface    $expansionService,
         private readonly GameVersionServiceInterface  $gameVersionService,
+        private readonly DungeonServiceInterface      $dungeonService,
         private readonly NotificationServiceInterface $notificationService,
+        private readonly GuestContext                 $guestContext,
     ) {
     }
 
@@ -67,7 +72,17 @@ class RequestViewContext implements RequestViewContextInterface
 
     public function getCurrentUserGameVersion(): GameVersion
     {
-        return $this->currentUserGameVersion ??= $this->gameVersionService->getGameVersion($this->getUser());
+        return $this->currentUserGameVersion ??= $this->gameVersionService->getGameVersion($this->getUser(), $this->guestContext);
+    }
+
+    public function getCurrentDungeonContext(): Dungeon
+    {
+        return $this->dungeonService->getDungeonContext($this->getUser(), $this->guestContext);
+    }
+
+    public function getGuestContext(): GuestContext
+    {
+        return $this->guestContext;
     }
 
     public function isUserAdmin(): bool

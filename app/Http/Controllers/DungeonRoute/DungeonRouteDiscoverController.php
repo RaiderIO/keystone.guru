@@ -11,6 +11,7 @@ use App\Models\Season;
 use App\Models\Team;
 use App\Repositories\Database\DungeonRoute\Dtos\WeeklyRoute;
 use App\Repositories\Interfaces\DungeonRoute\DungeonRouteRepositoryInterface;
+use App\Service\Cookies\GuestContext;
 use App\Service\Dungeon\DungeonServiceInterface;
 use App\Service\DungeonRoute\DiscoverServiceInterface;
 use App\Service\DungeonRoute\ThumbnailServiceInterface;
@@ -43,7 +44,7 @@ class DungeonRouteDiscoverController extends Controller
         GameVersionServiceInterface $gameVersionService,
         SeasonServiceInterface      $seasonService,
     ): RedirectResponse {
-        $gameVersion = $gameVersionService->getGameVersion(Auth::user());
+        $gameVersion = $gameVersionService->getGameVersion(Auth::user(), app(GuestContext::class));
         if ($gameVersion->has_seasons) {
             return redirect()->route('dungeonroutes.season', [
                 'gameVersion' => $gameVersion,
@@ -199,7 +200,7 @@ class DungeonRouteDiscoverController extends Controller
 
         $discoverService = $discoverService->withExpansion($expansion);
 
-        $gameVersion = $gameVersionService->getGameVersion(Auth::user());
+        $gameVersion = $gameVersionService->getGameVersion(Auth::user(), app(GuestContext::class));
 
         $newDungeonRoutes     = $discoverService->new();
         $popularDungeonRoutes = $discoverService->popularGroupedByDungeon();
@@ -224,8 +225,8 @@ class DungeonRouteDiscoverController extends Controller
     ) : RedirectResponse {
         Gate::authorize('view', $gameVersion);
 
-        $contextDungeon = $dungeonService->getDungeonContextForGameVersion($gameVersion, Auth::user())
-            ?? $dungeonService->getDungeonContext(Auth::user());
+        $contextDungeon = $dungeonService->getDungeonContextForGameVersion($gameVersion, Auth::user(), app(GuestContext::class))
+            ?? $dungeonService->getDungeonContext(Auth::user(), app(GuestContext::class));
 
         return redirect()->route('dungeonroutes.discoverdungeon', [
             'gameVersion' => $gameVersion,
@@ -267,7 +268,7 @@ class DungeonRouteDiscoverController extends Controller
             ->filter(fn(WeeklyRoute $weeklyRoute) => $weeklyRoute->dungeonRoute !== null)
             ->values();
 
-        $dungeonService->setDungeonContext($dungeon, Auth::user());
+        $dungeonService->setDungeonContext($dungeon, Auth::user(), app(GuestContext::class));
 
         // The overview is the paginated popular leaderboard: the standalone popular/new category pages
         // fold into this page (they redirect here).

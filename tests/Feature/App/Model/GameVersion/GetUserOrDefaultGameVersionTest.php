@@ -13,7 +13,7 @@ use Tests\TestCases\PublicTestCase;
 final class GetUserOrDefaultGameVersionTest extends PublicTestCase
 {
     #[Test]
-    public function getUserOrDefaultGameVersion_givenGuestWithGameVersionCookie_returnsTheCookieGameVersion(): void
+    public function getUserOrDefaultGameVersion_givenGuestWithGameVersionCookie_returnsTheDefaultGameVersion(): void
     {
         // Arrange
         $classicEra              = GameVersion::query()->where('key', GameVersion::GAME_VERSION_CLASSIC_ERA)->firstOrFail();
@@ -24,7 +24,8 @@ final class GetUserOrDefaultGameVersionTest extends PublicTestCase
             $result = GameVersion::getUserOrDefaultGameVersion(null);
 
             // Assert
-            $this->assertSame($classicEra->id, $result->id);
+            $this->assertNotSame($classicEra->id, GameVersion::getDefaultGameVersion()->id);
+            $this->assertSame(GameVersion::getDefaultGameVersion()->id, $result->id);
         } finally {
             unset($_COOKIE['game_version']);
         }
@@ -164,24 +165,24 @@ final class GetUserOrDefaultGameVersionTest extends PublicTestCase
     }
 
     #[Test]
-    public function getUserOrDefaultGameVersion_givenNullWhileUserIsLoggedIn_returnsTheCookieGameVersion(): void
+    public function getUserOrDefaultGameVersion_givenNullWhileUserIsLoggedIn_returnsTheDefaultGameVersion(): void
     {
         // Arrange
         $classicEra   = GameVersion::query()->where('key', GameVersion::GAME_VERSION_CLASSIC_ERA)->firstOrFail();
-        $retail       = GameVersion::query()->where('key', GameVersion::GAME_VERSION_RETAIL)->firstOrFail();
         $loggedInUser = null;
 
         $_COOKIE['game_version'] = GameVersion::GAME_VERSION_CLASSIC_ERA;
 
         try {
-            $loggedInUser = User::factory()->create(['game_version_id' => $retail->id]);
+            $loggedInUser = User::factory()->create(['game_version_id' => $classicEra->id]);
             $this->actingAs($loggedInUser);
 
             // Act
             $result = GameVersion::getUserOrDefaultGameVersion(null);
 
             // Assert
-            $this->assertSame($classicEra->id, $result->id);
+            $this->assertNotSame($classicEra->id, GameVersion::getDefaultGameVersion()->id);
+            $this->assertSame(GameVersion::getDefaultGameVersion()->id, $result->id);
         } finally {
             unset($_COOKIE['game_version']);
             $loggedInUser?->delete();

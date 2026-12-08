@@ -8,6 +8,7 @@ use App\Http\Requests\DungeonFormRequest;
 use App\Models\Dungeon;
 use App\Repositories\Interfaces\DungeonRepositoryInterface;
 use App\Repositories\Interfaces\ExpansionRepositoryInterface;
+use App\Service\Cookies\GuestContext;
 use App\Service\Dungeon\DungeonServiceInterface;
 use Exception;
 use Illuminate\Http\RedirectResponse;
@@ -159,8 +160,8 @@ class DungeonController extends Controller
         Dungeon                 $dungeon,
         DungeonServiceInterface $dungeonService,
     ): RedirectResponse {
-        $previousGameVersion = $dungeonService->getDungeonContext(Auth::user());
-        $dungeonService->setDungeonContext($dungeon, Auth::user());
+        $previousGameVersion = $dungeonService->getDungeonContext(Auth::user(), app(GuestContext::class));
+        $dungeonService->setDungeonContext($dungeon, Auth::user(), app(GuestContext::class));
 
 //        // If the referer page's route contains "dungeonroutes" we redirect to the "dungeonroutes" route instead
 //        $referer = $request->headers->get('referer');

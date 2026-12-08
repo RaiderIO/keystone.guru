@@ -22,6 +22,7 @@ use App\Http\Middleware\StartSessionUnlessThrowaway;
 use App\Http\Middleware\TracksUserIpAddress;
 use App\Http\Middleware\TrustProxies;
 use App\Http\Middleware\ViewCacheBuster;
+use App\Http\Middleware\WritesGuestContextCookies;
 use App\Service\CombatLog\Exceptions\CombatLogSegmentDownloadFailedException;
 use Barryvdh\LaravelIdeHelper\IdeHelperServiceProvider;
 use BeyondCode\ServerTiming\Middleware\ServerTimingMiddleware;
@@ -87,6 +88,7 @@ return Application::configure(basePath: dirname(__DIR__))
             // Must run before any controller that calls User::forceMapFacadeStyle() - it writes a
             // static that would otherwise leak into the next request on the same Octane worker
             ResetsMapFacadeStyleOverride::class,
+            WritesGuestContextCookies::class,
         ]);
 
         $middleware->api([

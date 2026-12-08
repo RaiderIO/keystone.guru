@@ -2,6 +2,8 @@
 
 namespace Tests\Feature\View;
 
+use App\Service\Cookies\GuestContext;
+use App\Service\Dungeon\DungeonServiceInterface;
 use App\Service\Expansion\ExpansionServiceInterface;
 use App\Service\GameVersion\GameVersionServiceInterface;
 use App\Service\Notification\NotificationServiceInterface;
@@ -125,7 +127,9 @@ final class AuthFormSuccessUrlTest extends PublicTestCase
         return new RequestViewContext(
             app(ExpansionServiceInterface::class),
             app(GameVersionServiceInterface::class),
+            app(DungeonServiceInterface::class),
             app(NotificationServiceInterface::class),
+            GuestContext::none(),
         );
     }
 

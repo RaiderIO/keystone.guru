@@ -9,13 +9,14 @@ use App\Logic\Datatables\ColumnHandler\Spell\NameColumnHandler;
 use App\Logic\Datatables\SpellsDatatablesHandler;
 use App\Models\Dungeon;
 use App\Models\GameServerRegion;
-use App\Models\GameVersion\GameVersion;
 use App\Models\Npc\Npc;
 use App\Models\Spell\KnownSpell;
 use App\Models\Spell\Spell;
 use App\Repositories\Interfaces\Spell\SpellTuningChangeRepositoryInterface;
 use App\Service\Compendium\SpellCompendiumServiceInterface;
+use App\Service\Cookies\GuestContext;
 use App\Service\Dungeon\DungeonServiceInterface;
+use App\Service\View\RequestViewContextInterface;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Database\Query\JoinClause;
 use Illuminate\Http\RedirectResponse;
@@ -35,7 +36,7 @@ class SpellCompendiumController extends Controller
     public function index(): RedirectResponse
     {
         return redirect()->route('spell.compendium.index.dungeon', [
-            'dungeon' => Dungeon::getUserOrDefaultDungeon(Auth::user()),
+            'dungeon' => app(RequestViewContextInterface::class)->getCurrentDungeonContext(),
         ]);
     }
 
@@ -43,13 +44,13 @@ class SpellCompendiumController extends Controller
     {
         // The URL is the source of truth for which dungeon is being viewed - make it the context
         // dungeon as well, so the header's dungeon selection follows along (as on explore/heatmap)
-        $dungeonService->setDungeonContext($dungeon, Auth::user());
+        $dungeonService->setDungeonContext($dungeon, Auth::user(), app(GuestContext::class));
 
         return view('compendium.spell.index', [
             'contextDungeon' => $dungeon,
             // HeaderComposer only injects this into the header view itself - the dungeon context
             // links this page overrides are built in the view, so it needs its own copy
-            'gameVersionDungeons' => $dungeonService->getDungeonsForGameVersion(GameVersion::getUserOrDefaultGameVersion(Auth::user()), GameServerRegion::getUserOrDefaultRegion(Auth::user())),
+            'gameVersionDungeons' => $dungeonService->getDungeonsForGameVersion(app(RequestViewContextInterface::class)->getCurrentUserGameVersion(), GameServerRegion::getUserOrDefaultRegion(Auth::user())),
             // The dungeon filter's options are dungeon ids; navigating to another dungeon's page
             // needs their slugs
             'dungeonSlugsById' => Dungeon::query()->pluck('slug', 'id'),
@@ -92,7 +93,7 @@ class SpellCompendiumController extends Controller
     public function get(SpellCompendiumRequest $request): array
     {
         $dungeon     = $request->dungeon();
-        $gameVersion = GameVersion::getUserOrDefaultGameVersion(Auth::user());
+        $gameVersion = app(RequestViewContextInterface::class)->getCurrentUserGameVersion();
 
         $locale         = app()->getLocale();
         $fallbackLocale = config('app.fallback_locale');
