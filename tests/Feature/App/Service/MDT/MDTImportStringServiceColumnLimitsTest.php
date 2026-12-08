@@ -5,6 +5,7 @@ namespace Tests\Feature\App\Service\MDT;
 use App\Logic\MDT\Exception\ImportWarning;
 use App\Logic\MDT\IO\MDT2Codec;
 use App\Models\DungeonRoute\DungeonRoute;
+use App\Models\GameServerRegion;
 use App\Models\MapIcon;
 use App\Models\MapIconType;
 use App\Service\MDT\MDTImportStringServiceInterface;
@@ -189,7 +190,7 @@ final class MDTImportStringServiceColumnLimitsTest extends MDTImportStringServic
             // Act
             $importedRoute = app()->make(MDTImportStringServiceInterface::class)
                 ->setEncodedString(new MDT2Codec()->encode($decoded))
-                ->getDungeonRoute(warnings: $warnings, errors: new Collection(), sandbox: true, save: false);
+                ->getDungeonRoute(warnings: $warnings, errors: new Collection(), sandbox: true, save: false, region: GameServerRegion::getDefaultRegion());
 
             // Assert
             $this->assertSame(1, $importedRoute->brushlines()->count());

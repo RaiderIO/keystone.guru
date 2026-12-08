@@ -489,9 +489,9 @@ class DungeonRouteController extends Controller
 
             $season = $seasonService->getSeasonAt(
                 $dungeonroute->created_at,
-                $dungeonroute->dungeon->expansion,
                 $userOrDefaultRegion,
-            ) ?? $seasonService->getCurrentSeason($dungeonroute->dungeon->expansion, $userOrDefaultRegion);
+                $dungeonroute->dungeon->expansion,
+            ) ?? $seasonService->getCurrentSeason($userOrDefaultRegion, $dungeonroute->dungeon->expansion);
 
             return view('dungeonroute.edit', [
                 'dungeon'      => $dungeonroute->dungeon,
@@ -805,9 +805,9 @@ class DungeonRouteController extends Controller
                 $dungeonroute,
                 $importString,
                 $warnings,
+                GameServerRegion::getUserOrDefaultRegion($request->user()),
                 $discardExistingDraftId,
                 $request->user(),
-                GameServerRegion::getUserOrDefaultRegion($request->user()),
             );
         } catch (PendingUpgradeDraftException $pendingUpgradeDraftException) {
             abort(StatusCode::CONFLICT, $pendingUpgradeDraftException->getMessage());

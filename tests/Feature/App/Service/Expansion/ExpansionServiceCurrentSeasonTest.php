@@ -55,7 +55,7 @@ final class ExpansionServiceCurrentSeasonTest extends PublicTestCase
     }
 
     #[Test]
-    public function getCurrentExpansion_givenNoRegionWhileAEuropeanUserIsLoggedIn_returnsTheDefaultRegionsExpansion(): void
+    public function getCurrentExpansion_givenTheDefaultRegionWhileAEuropeanUserIsLoggedIn_returnsTheDefaultRegionsExpansion(): void
     {
         // Arrange - Tuesday 2026-03-03 20:00 UTC: Midnight is out in the Americas (the default region), not in Europe
         Carbon::setTestNow(Carbon::create(2026, 3, 3, 20, 0, 0, 'UTC'));
@@ -70,7 +70,7 @@ final class ExpansionServiceCurrentSeasonTest extends PublicTestCase
             $expansionService = new ExpansionService();
 
             // Act
-            $expansion = $expansionService->getCurrentExpansion();
+            $expansion = $expansionService->getCurrentExpansion(GameServerRegion::getDefaultRegion());
 
             // Assert
             $this->assertSame(Expansion::EXPANSION_MIDNIGHT, $expansion->key);

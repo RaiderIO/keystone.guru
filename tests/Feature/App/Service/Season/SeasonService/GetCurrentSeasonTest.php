@@ -26,7 +26,7 @@ final class GetCurrentSeasonTest extends PublicTestCase
         $usRegion          = GameServerRegion::where('key', GameServerRegion::AMERICAS)->firstOrFail();
 
         // Act
-        $result = $service->getCurrentSeason($midnightExpansion, $usRegion);
+        $result = $service->getCurrentSeason($usRegion, $midnightExpansion);
 
         // Assert
         $this->assertNotNull($result);
@@ -42,7 +42,7 @@ final class GetCurrentSeasonTest extends PublicTestCase
         $usRegion     = GameServerRegion::where('key', GameServerRegion::AMERICAS)->firstOrFail();
 
         // Act
-        $result = $service->getCurrentSeason($bfaExpansion, $usRegion);
+        $result = $service->getCurrentSeason($usRegion, $bfaExpansion);
 
         // Assert
         $this->assertNotNull($result);
@@ -58,7 +58,7 @@ final class GetCurrentSeasonTest extends PublicTestCase
         $usRegion     = GameServerRegion::where('key', GameServerRegion::AMERICAS)->firstOrFail();
 
         // Act
-        $result = $service->getCurrentSeason($bfaExpansion, $usRegion);
+        $result = $service->getCurrentSeason($usRegion, $bfaExpansion);
 
         // Assert
         $this->assertNotNull($result);
@@ -78,7 +78,7 @@ final class GetCurrentSeasonTest extends PublicTestCase
         );
 
         // Act
-        $result = $service->getCurrentSeason($twwExpansion, $usRegion);
+        $result = $service->getCurrentSeason($usRegion, $twwExpansion);
 
         // Assert
         $this->assertNotNull($result);
@@ -98,7 +98,7 @@ final class GetCurrentSeasonTest extends PublicTestCase
         );
 
         // Act
-        $result = $service->getCurrentSeason($twwExpansion, $usRegion);
+        $result = $service->getCurrentSeason($usRegion, $twwExpansion);
 
         // Assert
         $this->assertNotNull($result);
@@ -118,7 +118,7 @@ final class GetCurrentSeasonTest extends PublicTestCase
         );
 
         // Act
-        $result = $service->getCurrentSeason($twwExpansion, $usRegion);
+        $result = $service->getCurrentSeason($usRegion, $twwExpansion);
 
         // Assert
         $this->assertNotNull($result);
@@ -138,7 +138,7 @@ final class GetCurrentSeasonTest extends PublicTestCase
         );
 
         // Act
-        $result = $service->getCurrentSeason($midnightExpansion, $usRegion);
+        $result = $service->getCurrentSeason($usRegion, $midnightExpansion);
 
         // Assert
         $this->assertNotNull($result);
@@ -146,7 +146,7 @@ final class GetCurrentSeasonTest extends PublicTestCase
     }
 
     #[Test]
-    public function getCurrentSeason_givenNoRegionWhileAEuropeanUserIsLoggedIn_returnsTheDefaultRegionsSeason(): void
+    public function getCurrentSeason_givenTheDefaultRegionWhileAEuropeanUserIsLoggedIn_returnsTheDefaultRegionsSeason(): void
     {
         // Arrange - Tuesday 2026-08-11 20:00 UTC: Midnight S2 has started in the Americas (the default region), not in Europe
         $this->travelTo(Carbon::create(2026, 8, 11, 20, 0, 0, 'UTC'));
@@ -155,15 +155,15 @@ final class GetCurrentSeasonTest extends PublicTestCase
         $europe       = GameServerRegion::where('key', GameServerRegion::EUROPE)->firstOrFail();
         $europeanUser = User::factory()->create(['game_server_region_id' => $europe->id]);
 
-        $defaultSeason = $service->getCurrentSeason(null, GameServerRegion::getDefaultRegion());
-        $europeSeason  = $service->getCurrentSeason(null, $europe);
+        $defaultSeason = $service->getCurrentSeason(GameServerRegion::getDefaultRegion());
+        $europeSeason  = $service->getCurrentSeason($europe);
         $this->assertNotSame($defaultSeason?->id, $europeSeason?->id, 'The regions should be in different seasons at this time');
 
         try {
             $this->actingAs($europeanUser);
 
             // Act
-            $result = $service->getCurrentSeason();
+            $result = $service->getCurrentSeason(GameServerRegion::getDefaultRegion());
 
             // Assert
             $this->assertNotNull($result);

@@ -6,6 +6,7 @@ use App\Logic\MDT\Conversion;
 use App\Logic\MDT\Data\MDTDungeon;
 use App\Models\Dungeon;
 use App\Models\Enemy;
+use App\Models\GameServerRegion;
 use App\Models\GameVersion\GameVersion;
 use App\Models\Season;
 use App\Service\Cache\CacheServiceInterface;
@@ -43,7 +44,7 @@ final class MDTNpcMappingCoverageTest extends PublicTestCase
         // exactly when its mapping is being imported and most needs checking. Scoping the second lookup
         // to the current expansion keeps the timewalking season (id 7, seeded with a sentinel start of
         // 2050) from dragging in a whole other expansion's dungeons.
-        $currentRetailSeason = app(SeasonServiceInterface::class)->getCurrentSeason();
+        $currentRetailSeason = app(SeasonServiceInterface::class)->getCurrentSeason(GameServerRegion::getDefaultRegion());
         $this->assertNotNull($currentRetailSeason, 'Expected a current retail season to exist');
 
         // "Newest of this expansion", which is the current season itself while nothing later is seeded.

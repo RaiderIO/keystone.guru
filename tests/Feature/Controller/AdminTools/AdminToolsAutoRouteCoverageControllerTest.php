@@ -7,6 +7,7 @@ use App\Models\CombatLog\CombatLogRouteEnemyResolution;
 use App\Models\Dungeon;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\Enemy;
+use App\Models\GameServerRegion;
 use App\Models\KillZone\KillZone;
 use App\Models\KillZone\KillZoneEnemy;
 use App\Models\Mapping\MappingVersion;
@@ -573,7 +574,7 @@ final class AdminToolsAutoRouteCoverageControllerTest extends PublicTestCase
         $seasonService = app()->make(SeasonServiceInterface::class);
 
         /** @var Season|null $season */
-        $season = $seasonService->getCurrentSeason();
+        $season = $seasonService->getCurrentSeason(GameServerRegion::getDefaultRegion());
         $this->assertNotNull($season, 'There is no current season in the test database');
 
         $dungeons = $season->dungeons()->get()
@@ -592,7 +593,7 @@ final class AdminToolsAutoRouteCoverageControllerTest extends PublicTestCase
         $seasonService = app()->make(SeasonServiceInterface::class);
 
         /** @var Season|null $season */
-        $season = $seasonService->getCurrentSeason();
+        $season = $seasonService->getCurrentSeason(GameServerRegion::getDefaultRegion());
 
         $this->assertNotNull($season, 'There is no current season in the test database');
 

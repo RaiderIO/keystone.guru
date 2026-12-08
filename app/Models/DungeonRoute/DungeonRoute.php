@@ -1531,12 +1531,12 @@ class DungeonRoute extends Model implements TracksPageViewInterface
 
     /**
      * Returns a single affix group from the list of affix groups attached to this dungeon route and returns the most relevant
-     * one based on what the current affix is in the given region (null for the default region). By default, will return
+     * one based on what the current affix is in the given region. By default, will return
      * the first affix group.
      *
      * @throws Exception
      */
-    public function getMostRelevantAffixGroup(?GameServerRegion $region = null): ?AffixGroup
+    public function getMostRelevantAffixGroup(GameServerRegion $region): ?AffixGroup
     {
         /** @var AffixGroup|null $result */
         $result = null;
@@ -1546,7 +1546,7 @@ class DungeonRoute extends Model implements TracksPageViewInterface
 
             /** @var SeasonService $seasonService */
             $seasonService     = App::make(SeasonServiceInterface::class);
-            $currentSeason     = $seasonService->getCurrentSeason(null, $region);
+            $currentSeason     = $seasonService->getCurrentSeason($region);
             $currentAffixGroup = $currentSeason !== null ? resolve(SeasonAffixGroupServiceInterface::class)->getCurrentAffixGroup($currentSeason, $region) : null;
 
             if ($currentAffixGroup !== null) {
@@ -1639,8 +1639,8 @@ class DungeonRoute extends Model implements TracksPageViewInterface
      * @throws Exception
      */
     public function ensureAffixGroup(
-        Season            $activeSeason,
-        ?GameServerRegion $region = null,
+        Season           $activeSeason,
+        GameServerRegion $region,
     ): void {
         if ($this->affixgroups()->count() === 0) {
             // Make sure this route is at least assigned to an affix so that in the case of claiming we already have an affix which is required

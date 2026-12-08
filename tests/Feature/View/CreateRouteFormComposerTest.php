@@ -5,6 +5,7 @@ namespace Tests\Feature\View;
 use App\Http\View\Composers\CreateRouteFormComposer;
 use App\Models\Dungeon;
 use App\Models\Expansion;
+use App\Models\GameServerRegion;
 use App\Models\GameVersion\GameVersion;
 use App\Models\Season;
 use App\Models\User;
@@ -103,7 +104,7 @@ final class CreateRouteFormComposerTest extends PublicTestCase
     {
         // Arrange
         $expectedDungeon = app(DungeonServiceInterface::class)
-            ->getDungeonsForGameVersion(GameVersion::query()->where('key', GameVersion::GAME_VERSION_CLASSIC_ERA)->firstOrFail())
+            ->getDungeonsForGameVersion(GameVersion::query()->where('key', GameVersion::GAME_VERSION_CLASSIC_ERA)->firstOrFail(), GameServerRegion::getDefaultRegion())
             ->get(1);
         $this->assertNotNull($expectedDungeon, 'Need at least two Classic Era dungeons in the DB');
 

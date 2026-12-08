@@ -3,6 +3,7 @@
 namespace Tests\Feature\Controller;
 
 use App\Models\Dungeon;
+use App\Models\GameServerRegion;
 use App\Models\GameVersion\GameVersion;
 use App\Service\Dungeon\DungeonServiceInterface;
 use Illuminate\Testing\TestResponse;
@@ -88,6 +89,6 @@ final class GameVersionControllerTest extends PublicTestCase
 
     private function getRetailDungeon(): Dungeon
     {
-        return app(DungeonServiceInterface::class)->getDungeonsForGameVersion($this->getRetailGameVersion())->firstOrFail();
+        return app(DungeonServiceInterface::class)->getDungeonsForGameVersion($this->getRetailGameVersion(), GameServerRegion::getDefaultRegion())->firstOrFail();
     }
 }

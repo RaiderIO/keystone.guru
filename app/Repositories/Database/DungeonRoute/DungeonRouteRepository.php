@@ -265,9 +265,9 @@ class DungeonRouteRepository extends DatabaseRepository implements DungeonRouteR
     /**
      * @return Collection<string, Collection<int, WeeklyRoute>>
      */
-    public function getWeeklyRoutes(?Dungeon $dungeon = null, ?Season $season = null, ?GameServerRegion $region = null): Collection
+    public function getWeeklyRoutes(GameServerRegion $region, ?Dungeon $dungeon = null, ?Season $season = null): Collection
     {
-        $season ??= $this->seasonService->getCurrentSeason(null, $region);
+        $season ??= $this->seasonService->getCurrentSeason($region);
 
         $weeklyRouteTags = config('keystoneguru.raider_io.weekly_route.tags');
         $tagCategoryId   = TagCategory::ALL[TagCategory::DUNGEON_ROUTE_TEAM];

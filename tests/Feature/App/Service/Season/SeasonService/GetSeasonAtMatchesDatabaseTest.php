@@ -45,7 +45,7 @@ final class GetSeasonAtMatchesDatabaseTest extends PublicTestCase
                     $date = $resetMoment->copy()->addSeconds($secondsOffset);
 
                     // Act
-                    $result = $service->getSeasonAt($date, $expansion, $region);
+                    $result = $service->getSeasonAt($date, $region, $expansion);
 
                     // Assert
                     $this->assertSame(

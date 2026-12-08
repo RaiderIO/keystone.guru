@@ -4,6 +4,7 @@ namespace App\Service\DungeonRoute;
 
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\Expansion;
+use App\Models\GameServerRegion;
 use App\Models\GameVersion\GameVersion;
 use App\Models\Season;
 use App\Models\Team;
@@ -131,13 +132,13 @@ abstract class BaseDiscoverService implements DiscoverServiceInterface
     /**
      * {@inheritDoc}
      */
-    public function heroRoutes(Season $season, int $topPerDungeon = self::HERO_TOP_ROUTES_PER_DUNGEON): Collection
+    public function heroRoutes(Season $season, GameServerRegion $region, int $topPerDungeon = self::HERO_TOP_ROUTES_PER_DUNGEON): Collection
     {
         /** @var Collection<int, DungeonRoute> $heroRoutes */
         $heroRoutes = collect();
 
         // The Raider.IO weekly routes (grouped by dungeon key) are always shown as heroes.
-        $this->dungeonRouteRepository->getWeeklyRoutes()
+        $this->dungeonRouteRepository->getWeeklyRoutes($region)
             ->flatten()
             ->each(function (WeeklyRoute $weeklyRoute) use ($heroRoutes) {
                 if ($weeklyRoute->dungeonRoute !== null) {

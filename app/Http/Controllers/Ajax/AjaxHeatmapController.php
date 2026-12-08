@@ -31,9 +31,11 @@ class AjaxHeatmapController extends Controller
         AjaxGetDataFormRequest      $request,
         RaiderIOApiServiceInterface $raiderIOApiService,
     ): JsonResponse {
-        $heatmapDataFilter = HeatmapDataFilter::fromArray($request->validated());
-        $heatmapDataFilter->setPeriodRegion(GameServerRegion::getUserOrDefaultRegion($request->user()))
-            ->setMappingVersion($heatmapDataFilter->getDungeon()->getCurrentMappingVersion(null, $request->user()));
+        $heatmapDataFilter = HeatmapDataFilter::fromArray(
+            $request->validated(),
+            GameServerRegion::getUserOrDefaultRegion($request->user()),
+        );
+        $heatmapDataFilter->setMappingVersion($heatmapDataFilter->getDungeon()->getCurrentMappingVersion(null, $request->user()));
 
         try {
             return response()->json(

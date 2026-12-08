@@ -47,7 +47,7 @@ class DungeonRouteDiscoverController extends Controller
         if ($gameVersion->has_seasons) {
             return redirect()->route('dungeonroutes.season', [
                 'gameVersion' => $gameVersion,
-                'season'      => $seasonService->getCurrentSeason($gameVersion->expansion, GameServerRegion::getUserOrDefaultRegion(Auth::user()))?->index,
+                'season'      => $seasonService->getCurrentSeason(GameServerRegion::getUserOrDefaultRegion(Auth::user()), $gameVersion->expansion)?->index,
             ]);
         } else {
             return redirect()->route('dungeonroutes.gameVersion', [
@@ -254,7 +254,7 @@ class DungeonRouteDiscoverController extends Controller
             ->excludeTeam(Team::getRaiderIOTeam());
 
         $userOrDefaultRegion = GameServerRegion::getUserOrDefaultRegion(Auth::user());
-        $currentSeason       = $seasonService->getCurrentSeason(null, $userOrDefaultRegion);
+        $currentSeason       = $seasonService->getCurrentSeason($userOrDefaultRegion);
 
         // The popular ordering is season-scoped when the dungeon belongs to the current season.
         if ($currentSeason?->hasDungeon($dungeon)) {
@@ -262,7 +262,7 @@ class DungeonRouteDiscoverController extends Controller
         }
 
         // Weekly routes keep their WeeklyRoute DTOs so the overview can read the archetype (WeeklyRoute->type)
-        $dungeonWeeklyRoutes = $dungeonRouteRepository->getWeeklyRoutes($dungeon, region: $userOrDefaultRegion)[$dungeon->key] ?? collect();
+        $dungeonWeeklyRoutes = $dungeonRouteRepository->getWeeklyRoutes($userOrDefaultRegion, $dungeon)[$dungeon->key] ?? collect();
         $weeklyRoutes        = $dungeonWeeklyRoutes
             ->filter(fn(WeeklyRoute $weeklyRoute) => $weeklyRoute->dungeonRoute !== null)
             ->values();

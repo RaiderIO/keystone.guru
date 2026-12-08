@@ -7,6 +7,7 @@ use App\Models\CombatLog\CombatLogEventDataType;
 use App\Models\CombatLog\CombatLogEventEventType;
 use App\Models\Dungeon;
 use App\Models\DungeonKey;
+use App\Models\GameServerRegion;
 use App\Providers\AppServiceProvider;
 use App\Service\CombatLogEvent\CombatLogEventServiceInterface;
 use App\Service\CombatLogEvent\Dtos\CombatLogEventFilter;
@@ -73,6 +74,7 @@ final class HeatmapDataRateLimitTest extends PublicTestCase
             $dungeon,
             $eventType,
             $dataType,
+            GameServerRegion::getDefaultRegion(),
         );
 
         $coordinatesService    = ServiceFixtures::getCoordinatesServiceMock($this);

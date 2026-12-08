@@ -32,12 +32,12 @@ final class SeasonsOfExpansionCacheTest extends PublicTestCase
         $date      = Carbon::createStrict(2022, 9, 1);
 
         try {
-            $this->newSeasonService()->getSeasonAt($date, $expansion, $region);
+            $this->newSeasonService()->getSeasonAt($date, $region, $expansion);
 
             // Act
             $result        = null;
             $seasonQueries = $this->countSeasonQueries(function () use (&$result, $date, $expansion, $region): void {
-                $result = $this->newSeasonService()->getSeasonAt($date, $expansion, $region);
+                $result = $this->newSeasonService()->getSeasonAt($date, $region, $expansion);
             });
 
             // Assert
@@ -60,11 +60,11 @@ final class SeasonsOfExpansionCacheTest extends PublicTestCase
         $date      = Carbon::createStrict(2022, 9, 1);
 
         try {
-            $this->newSeasonService()->getSeasonAt($date, $expansion, $region);
+            $this->newSeasonService()->getSeasonAt($date, $region, $expansion);
 
             // Act
             $seasonQueries = $this->countSeasonQueries(function () use ($date, $expansion, $region): void {
-                $this->newSeasonService()->getSeasonAt($date, $expansion, $region);
+                $this->newSeasonService()->getSeasonAt($date, $region, $expansion);
             });
 
             // Assert
@@ -89,10 +89,10 @@ final class SeasonsOfExpansionCacheTest extends PublicTestCase
         $region    = GameServerRegion::getUserOrDefaultRegion(null);
 
         try {
-            $seasonS3 = $this->newSeasonService()->getSeasonAt(Carbon::createStrict(2022, 5, 1), $expansion, $region);
+            $seasonS3 = $this->newSeasonService()->getSeasonAt(Carbon::createStrict(2022, 5, 1), $region, $expansion);
 
             // Act
-            $seasonS4 = $this->newSeasonService()->getSeasonAt(Carbon::createStrict(2022, 9, 1), $expansion, $region);
+            $seasonS4 = $this->newSeasonService()->getSeasonAt(Carbon::createStrict(2022, 9, 1), $region, $expansion);
 
             // Assert
             $this->assertSame(Season::SEASON_SL_S3, $seasonS3?->id);

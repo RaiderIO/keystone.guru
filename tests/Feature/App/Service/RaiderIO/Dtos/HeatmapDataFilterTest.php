@@ -8,6 +8,7 @@ use App\Models\CombatLog\CombatLogEventDataType;
 use App\Models\CombatLog\CombatLogEventEventType;
 use App\Models\Dungeon;
 use App\Models\DungeonKey;
+use App\Models\GameServerRegion;
 use App\Models\Spell\Spell;
 use App\Service\RaiderIO\Dtos\HeatmapDataFilter;
 use PHPUnit\Framework\Attributes\Group;
@@ -34,7 +35,7 @@ final class HeatmapDataFilterTest extends PublicTestCase
     {
         // Arrange
         $dungeon = Dungeon::where('key', DungeonKey::THE_STONEVAULT->value)->firstOrFail();
-        $filter  = HeatmapDataFilter::fromArray($this->getRequestArray($dungeon));
+        $filter  = HeatmapDataFilter::fromArray($this->getRequestArray($dungeon), GameServerRegion::getDefaultRegion());
 
         // Act
         $result = $filter->toArray();
@@ -66,7 +67,7 @@ final class HeatmapDataFilterTest extends PublicTestCase
     {
         // Arrange
         $dungeon = Dungeon::where('key', DungeonKey::THE_STONEVAULT->value)->firstOrFail();
-        $filter  = HeatmapDataFilter::fromArray($this->getClassSpecSpellAndWeekRequestArray($dungeon));
+        $filter  = HeatmapDataFilter::fromArray($this->getClassSpecSpellAndWeekRequestArray($dungeon), GameServerRegion::getDefaultRegion());
 
         // Act
         $result = $filter->toArray();

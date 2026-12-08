@@ -589,7 +589,7 @@ readonly class DungeonRouteSaveService implements DungeonRouteSaveServiceInterfa
 
     private function resolveSeasonForTemporary(GameVersion $gameVersion, Dungeon $dungeon, GameServerRegion $region): ?Season
     {
-        return $this->seasonService->getCurrentSeason($gameVersion->expansion, $region)
+        return $this->seasonService->getCurrentSeason($region, $gameVersion->expansion)
             ?? $this->seasonService->getMostRecentSeasonForDungeon($dungeon);
     }
 

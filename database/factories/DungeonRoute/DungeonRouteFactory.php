@@ -5,6 +5,7 @@ namespace Database\Factories\DungeonRoute;
 use App\Models\Dungeon;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\Faction;
+use App\Models\GameServerRegion;
 use App\Models\PublishedState;
 use App\Service\Season\SeasonServiceInterface;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -40,7 +41,7 @@ class DungeonRouteFactory extends Factory
             $count++;
         } while ($currentMappingVersion === null || $dungeon->floors->isEmpty());
 
-        $activeSeason = $seasonService->getActiveSeasonForDungeon($dungeon);
+        $activeSeason = $seasonService->getActiveSeasonForDungeon($dungeon, GameServerRegion::getDefaultRegion());
 
         return [
             'public_key'         => DungeonRoute::generateRandomPublicKey(),

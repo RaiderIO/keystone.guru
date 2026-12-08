@@ -160,7 +160,7 @@ class DungeonRouteCollectionService implements DungeonRouteCollectionServiceInte
         ];
     }
 
-    public function sortForOverview(Collection $dungeonRouteCollections, ?GameServerRegion $region = null): Collection
+    public function sortForOverview(Collection $dungeonRouteCollections, GameServerRegion $region): Collection
     {
         return $dungeonRouteCollections
             ->sortBy([
@@ -179,16 +179,16 @@ class DungeonRouteCollectionService implements DungeonRouteCollectionServiceInte
         return $this->seasonRepository->getActiveSeasonsForExpansion($gameVersion->expansion);
     }
 
-    public function getCurrentSeason(GameVersion $gameVersion, ?GameServerRegion $region = null): ?Season
+    public function getCurrentSeason(GameVersion $gameVersion, GameServerRegion $region): ?Season
     {
         if (!$gameVersion->has_seasons) {
             return null;
         }
 
-        return $this->seasonService->getCurrentSeason($gameVersion->expansion, $region);
+        return $this->seasonService->getCurrentSeason($region, $gameVersion->expansion);
     }
 
-    private function getOverviewRank(DungeonRouteCollection $dungeonRouteCollection, ?GameServerRegion $region): int
+    private function getOverviewRank(DungeonRouteCollection $dungeonRouteCollection, GameServerRegion $region): int
     {
         if (!$dungeonRouteCollection->isSeasonSet()) {
             return self::OVERVIEW_RANK_FREE_FORM;

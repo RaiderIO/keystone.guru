@@ -432,7 +432,7 @@ final class GameDataReferenceToolsTest extends McpTestCase
     {
         // Arrange
         $this->actingAsMcpUser($this->createUser(), [ApiTokenScope::RoutesRead]);
-        $currentSeason = app(SeasonServiceInterface::class)->getCurrentSeason();
+        $currentSeason = app(SeasonServiceInterface::class)->getCurrentSeason(GameServerRegion::getDefaultRegion());
         $this->assertNotNull($currentSeason, 'The seed has no current season');
 
         // Act
@@ -462,7 +462,7 @@ final class GameDataReferenceToolsTest extends McpTestCase
         $user->update(['game_server_region_id' => GameServerRegion::ALL[GameServerRegion::EUROPE]]);
         $this->actingAsMcpUser($user, [ApiTokenScope::RoutesRead]);
         $europe        = GameServerRegion::query()->findOrFail(GameServerRegion::ALL[GameServerRegion::EUROPE]);
-        $currentSeason = app(SeasonServiceInterface::class)->getCurrentSeason(null, $europe);
+        $currentSeason = app(SeasonServiceInterface::class)->getCurrentSeason($europe);
         $this->assertNotNull($currentSeason, 'The seed has no current season');
 
         // Act

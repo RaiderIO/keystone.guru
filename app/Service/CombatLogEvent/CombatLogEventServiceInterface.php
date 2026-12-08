@@ -5,6 +5,7 @@ namespace App\Service\CombatLogEvent;
 use App\Models\CombatLog\CombatLogEvent;
 use App\Models\CombatLog\CombatLogEventEventType;
 use App\Models\Dungeon;
+use App\Models\GameServerRegion;
 use App\Models\Season;
 use App\Service\CombatLogEvent\Dtos\CombatLogEventFilter;
 use App\Service\CombatLogEvent\Dtos\CombatLogEventGridAggregationResult;
@@ -28,10 +29,12 @@ interface CombatLogEventServiceInterface
     public function getAvailableDateRange(CombatLogEventFilter $filters): ?CarbonPeriod;
 
     /**
+     * @param  GameServerRegion                $region The region whose weekly reset the season's start period is counted from.
      * @return Collection<int, CombatLogEvent>
      */
     public function generateCombatLogEvents(
         Season                  $season,
+        GameServerRegion        $region,
         CombatLogEventEventType $type,
         int                     $runCount = 1,
         int                     $eventsPerRun = 5,

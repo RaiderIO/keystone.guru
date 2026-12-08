@@ -37,7 +37,7 @@ final class DungeonToolsTest extends McpTestCase
     {
         // Arrange
         $this->actingAsMcpUser($this->createUser(), [ApiTokenScope::RoutesRead]);
-        $currentSeason = app(SeasonServiceInterface::class)->getCurrentSeason();
+        $currentSeason = app(SeasonServiceInterface::class)->getCurrentSeason(GameServerRegion::getDefaultRegion());
         $this->assertNotNull($currentSeason, 'The seed has no current season');
         $expectedKeys = $currentSeason->dungeons()->where('dungeons.active', true)->pluck('key')->sort()->values()->all();
 
@@ -72,7 +72,7 @@ final class DungeonToolsTest extends McpTestCase
     {
         // Arrange
         $this->actingAsMcpUser($this->createUser(), [ApiTokenScope::RoutesRead]);
-        $currentSeason = app(SeasonServiceInterface::class)->getCurrentSeason();
+        $currentSeason = app(SeasonServiceInterface::class)->getCurrentSeason(GameServerRegion::getDefaultRegion());
         $this->assertNotNull($currentSeason, 'The seed has no current season');
         /** @var Dungeon $dungeon */
         $dungeon = $currentSeason->dungeons()->where('dungeons.active', true)->whereNotNull('abbreviation')->firstOrFail();
@@ -98,7 +98,7 @@ final class DungeonToolsTest extends McpTestCase
         $europeanUser->update(['game_server_region_id' => $europe->id]);
         $americanUser = $this->createUser();
         $americanUser->update(['game_server_region_id' => $americas->id]);
-        $currentSeason = app(SeasonServiceInterface::class)->getCurrentSeason(null, $europe);
+        $currentSeason = app(SeasonServiceInterface::class)->getCurrentSeason($europe);
         $this->assertNotNull($currentSeason, 'The seed has no current season');
 
         // Act

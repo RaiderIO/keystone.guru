@@ -48,7 +48,7 @@ class DungeonRouteAffixesColumnHandler extends DatatablesColumnHandler
 
         // Only order
         if ($order !== null) {
-            $currentSeason = $this->seasonService->getCurrentSeason(null, $this->region);
+            $currentSeason = $this->seasonService->getCurrentSeason($this->region);
             if ($currentSeason === null) {
                 return;
             }

@@ -5,6 +5,7 @@ namespace App\Dto\Request\CombatLog\Route;
 use App\Dto\Request\RequestDto;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\Faction;
+use App\Models\GameServerRegion;
 use App\Models\GameVersion\GameVersion;
 use App\Models\PublishedState;
 use App\Repositories\Interfaces\DungeonRepositoryInterface;
@@ -97,7 +98,9 @@ class CombatLogRouteRequestDto extends RequestDto implements Arrayable
         // Fallback if not set or not found
         $mappingVersion ??= $dungeon->getCurrentMappingVersionOrFail($retailGameVersion);
 
-        $currentSeasonForDungeon = $seasonService->getActiveSeasonForDungeon($dungeon);
+        // The run's region is unknown here; the default region is a best-guess approximation.
+        $region                  = GameServerRegion::getDefaultRegion();
+        $currentSeasonForDungeon = $seasonService->getActiveSeasonForDungeon($dungeon, $region);
 
         // When regenerating (settings->publicKey set) this route never becomes the public one: it is turned into an
         // upgrade draft of the route being regenerated, and CombatLogRouteDungeonRouteService applies its content
@@ -132,7 +135,7 @@ class CombatLogRouteRequestDto extends RequestDto implements Arrayable
             $affixGroup = $seasonAffixGroupService->getAffixGroupAt(
                 $currentSeasonForDungeon,
                 Carbon::parse($this->getChallengeMode()->start),
-                // Region is unknown here; null defaults to US, which is a best-guess approximation.
+                $region,
             );
 
             if ($affixGroup !== null) {

@@ -40,7 +40,7 @@ class SeasonAffixGroupService implements SeasonAffixGroupServiceInterface
      *
      * @throws Exception
      */
-    public function getAffixGroupAt(Season $season, Carbon $date, ?GameServerRegion $region = null): ?AffixGroup
+    public function getAffixGroupAt(Season $season, Carbon $date, GameServerRegion $region): ?AffixGroup
     {
         $affixGroupIndex = $this->getAffixGroupIndexAt($date, $region, $season->expansion);
 
@@ -55,11 +55,11 @@ class SeasonAffixGroupService implements SeasonAffixGroupServiceInterface
      * @throws Exception
      */
     public function getAffixGroupIndexAt(
-        Carbon            $date,
-        ?GameServerRegion $region = null,
-        ?Expansion        $expansion = null,
+        Carbon           $date,
+        GameServerRegion $region,
+        ?Expansion       $expansion = null,
     ): ?int {
-        $season = $this->seasonService->getSeasonAt($date, $expansion, $region);
+        $season = $this->seasonService->getSeasonAt($date, $region, $expansion);
 
         if ($season === null || $season->affix_group_count <= 0) {
             return null;
@@ -80,12 +80,12 @@ class SeasonAffixGroupService implements SeasonAffixGroupServiceInterface
     /**
      * Get the amount of weeks that have passed since the start of the M+ season, on a specific date.
      *
-     * @param  Season                $season
-     * @param  Carbon                $date
-     * @param  GameServerRegion|null $region
+     * @param  Season           $season
+     * @param  Carbon           $date
+     * @param  GameServerRegion $region
      * @return int
      */
-    public function getWeeksSinceStartAt(Season $season, Carbon $date, ?GameServerRegion $region = null): int
+    public function getWeeksSinceStartAt(Season $season, Carbon $date, GameServerRegion $region): int
     {
         $start = $season->start($region);
 
@@ -98,11 +98,11 @@ class SeasonAffixGroupService implements SeasonAffixGroupServiceInterface
      * Get the amount of full iterations of the entire list of affix groups that this season has done, since the start
      * of the season.
      *
-     * @param  Season                $season
-     * @param  GameServerRegion|null $region
+     * @param  Season           $season
+     * @param  GameServerRegion $region
      * @return int
      */
-    public function getAffixGroupIterations(Season $season, ?GameServerRegion $region = null): int
+    public function getAffixGroupIterations(Season $season, GameServerRegion $region): int
     {
         return $this->getAffixGroupIterationsAt($season, Carbon::now(), $region);
     }
@@ -110,12 +110,12 @@ class SeasonAffixGroupService implements SeasonAffixGroupServiceInterface
     /**
      * Get the amount of full iterations of the entire list of affix groups
      *
-     * @param  Season                $season
-     * @param  Carbon                $date
-     * @param  GameServerRegion|null $region
+     * @param  Season           $season
+     * @param  Carbon           $date
+     * @param  GameServerRegion $region
      * @return int
      */
-    public function getAffixGroupIterationsAt(Season $season, Carbon $date, ?GameServerRegion $region = null): int
+    public function getAffixGroupIterationsAt(Season $season, Carbon $date, GameServerRegion $region): int
     {
         $weeksSinceStart = $this->getWeeksSinceStartAt($season, $date, $region);
 
@@ -146,10 +146,8 @@ class SeasonAffixGroupService implements SeasonAffixGroupServiceInterface
      *
      * @throws Exception
      */
-    public function getNextAffixGroupInRegion(Season $season, ?GameServerRegion $region = null): ?AffixGroup
+    public function getNextAffixGroupInRegion(Season $season, GameServerRegion $region): ?AffixGroup
     {
-        $region ??= GameServerRegion::getDefaultRegion();
-
         try {
             return $this->getAffixGroupAt($season, Carbon::now()->addWeek(), $region);
         } catch (Exception $exception) {
@@ -167,10 +165,8 @@ class SeasonAffixGroupService implements SeasonAffixGroupServiceInterface
      *
      * @throws Exception
      */
-    public function getCurrentAffixGroup(Season $season, ?GameServerRegion $region = null): ?AffixGroup
+    public function getCurrentAffixGroup(Season $season, GameServerRegion $region): ?AffixGroup
     {
-        $region ??= GameServerRegion::getDefaultRegion();
-
         try {
             return $this->getAffixGroupAt($season, Carbon::now(), $region);
         } catch (Exception $exception) {
@@ -188,10 +184,8 @@ class SeasonAffixGroupService implements SeasonAffixGroupServiceInterface
      *
      * @throws Exception
      */
-    public function getNextAffixGroup(Season $season, ?GameServerRegion $region = null): ?AffixGroup
+    public function getNextAffixGroup(Season $season, GameServerRegion $region): ?AffixGroup
     {
-        $region ??= GameServerRegion::getDefaultRegion();
-
         try {
             return $this->getAffixGroupAt($season, Carbon::now()->addDays(7), $region);
         } catch (Exception $exception) {
@@ -207,9 +201,8 @@ class SeasonAffixGroupService implements SeasonAffixGroupServiceInterface
     /**
      * @throws Exception
      */
-    public function getPresetForAffixGroup(Season $season, AffixGroup $affixGroup, ?GameServerRegion $region = null): int
+    public function getPresetForAffixGroup(Season $season, AffixGroup $affixGroup, GameServerRegion $region): int
     {
-        $region ??= GameServerRegion::getDefaultRegion();
         $startAffix = $this->getAffixGroupAt($season, $season->start($region), $region);
 
         $startIndex = $season->affixGroups->search(
@@ -227,7 +220,7 @@ class SeasonAffixGroupService implements SeasonAffixGroupServiceInterface
      *
      * @return int The preset at the passed date.
      */
-    public function getPresetAtDate(Season $season, Carbon $date, ?GameServerRegion $region = null): int
+    public function getPresetAtDate(Season $season, Carbon $date, GameServerRegion $region): int
     {
         return $season->presets !== 0 ? $this->getWeeksSinceStartAt($season, $date, $region) % $season->presets : 0;
     }

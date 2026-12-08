@@ -3,6 +3,7 @@
 namespace App\Console\Commands\CombatLog;
 
 use App\Models\Dungeon;
+use App\Models\GameServerRegion;
 use App\Service\RaiderIO\RaiderIOApiServiceInterface;
 use App\Service\RaiderIO\RaiderIOSeasonSlug;
 use App\Service\Season\SeasonServiceInterface;
@@ -49,7 +50,7 @@ class SearchCombatLogRunsCommand extends Command
 
     public function handle(): int
     {
-        $season = $this->seasonService->getCurrentSeason();
+        $season = $this->seasonService->getCurrentSeason(GameServerRegion::getDefaultRegion());
 
         if ($season === null) {
             $this->warn('combatlog:searchruns — no current season found, skipping');

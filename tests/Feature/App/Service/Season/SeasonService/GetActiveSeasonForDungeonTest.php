@@ -4,6 +4,7 @@ namespace Tests\Feature\App\Service\Season\SeasonService;
 
 use App\Models\Dungeon;
 use App\Models\Expansion;
+use App\Models\GameServerRegion;
 use App\Models\Season;
 use App\Repositories\Interfaces\SeasonRepositoryInterface;
 use App\Service\Season\SeasonService;
@@ -36,7 +37,7 @@ final class GetActiveSeasonForDungeonTest extends PublicTestCase
         $service = $this->createSeasonService($seasonRepository);
 
         // Act
-        $result = $service->getActiveSeasonForDungeon($this->createDungeon());
+        $result = $service->getActiveSeasonForDungeon($this->createDungeon(), GameServerRegion::getDefaultRegion());
 
         // Assert
         $this->assertSame($upcomingSeason->id, $result?->id);
@@ -58,7 +59,7 @@ final class GetActiveSeasonForDungeonTest extends PublicTestCase
         $service = $this->createSeasonService($seasonRepository);
 
         // Act
-        $result = $service->getActiveSeasonForDungeon($this->createDungeon());
+        $result = $service->getActiveSeasonForDungeon($this->createDungeon(), GameServerRegion::getDefaultRegion());
 
         // Assert
         $this->assertSame($mostRecentSeason->id, $result?->id);
@@ -81,11 +82,11 @@ final class GetActiveSeasonForDungeonTest extends PublicTestCase
         $service = $this->createSeasonService($seasonRepository, ['getCurrentSeason']);
         $service->expects($this->once())
             ->method('getCurrentSeason')
-            ->with($expansion)
+            ->with(GameServerRegion::getDefaultRegion(), $expansion)
             ->willReturn($currentSeason);
 
         // Act
-        $result = $service->getActiveSeasonForDungeon($this->createDungeon()->setRelation('expansion', $expansion));
+        $result = $service->getActiveSeasonForDungeon($this->createDungeon()->setRelation('expansion', $expansion), GameServerRegion::getDefaultRegion());
 
         // Assert
         $this->assertSame($currentSeason->id, $result?->id);
@@ -108,8 +109,8 @@ final class GetActiveSeasonForDungeonTest extends PublicTestCase
         $service = $this->createSeasonService($seasonRepository);
 
         // Act
-        $firstResult  = $service->getActiveSeasonForDungeon($this->createDungeon());
-        $secondResult = $service->getActiveSeasonForDungeon($this->createDungeon());
+        $firstResult  = $service->getActiveSeasonForDungeon($this->createDungeon(), GameServerRegion::getDefaultRegion());
+        $secondResult = $service->getActiveSeasonForDungeon($this->createDungeon(), GameServerRegion::getDefaultRegion());
 
         // Assert
         $this->assertSame($upcomingSeason->id, $firstResult?->id);

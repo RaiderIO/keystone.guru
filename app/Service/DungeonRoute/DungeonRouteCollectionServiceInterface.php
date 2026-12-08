@@ -109,10 +109,10 @@ interface DungeonRouteCollectionServiceInterface
      * of any other season, each most recently updated first.
      *
      * @param  Collection<int, DungeonRouteCollection> $dungeonRouteCollections
-     * @param  GameServerRegion|null                   $region                  The region whose current season comes first; null for the default region.
+     * @param  GameServerRegion                        $region                  The region whose current season comes first.
      * @return Collection<int, DungeonRouteCollection>
      */
-    public function sortForOverview(Collection $dungeonRouteCollections, ?GameServerRegion $region = null): Collection;
+    public function sortForOverview(Collection $dungeonRouteCollections, GameServerRegion $region): Collection;
 
     /**
      * The seasons a new season set of the game version may be bound to, newest first. Empty for a game version
@@ -123,10 +123,10 @@ interface DungeonRouteCollectionServiceInterface
     public function getSelectableSeasons(GameVersion $gameVersion): Collection;
 
     /**
-     * The current season of the game version's expansion in the given region (null for the default region), or null
-     * for a game version without seasons.
+     * The current season of the game version's expansion in the given region, or null for a game version without
+     * seasons.
      */
-    public function getCurrentSeason(GameVersion $gameVersion, ?GameServerRegion $region = null): ?Season;
+    public function getCurrentSeason(GameVersion $gameVersion, GameServerRegion $region): ?Season;
 
     /**
      * The collection's own routes whose published state is less visible than the collection's own - the candidates

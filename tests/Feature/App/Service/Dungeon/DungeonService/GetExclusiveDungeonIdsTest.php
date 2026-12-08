@@ -3,6 +3,7 @@
 namespace Tests\Feature\App\Service\Dungeon\DungeonService;
 
 use App\Models\Dungeon;
+use App\Models\GameServerRegion;
 use App\Models\GameVersion\GameVersion;
 use App\Service\Dungeon\DungeonServiceInterface;
 use PHPUnit\Framework\Attributes\Group;
@@ -19,7 +20,7 @@ final class GetExclusiveDungeonIdsTest extends PublicTestCase
         // Arrange
         $service            = app(DungeonServiceInterface::class);
         $forever            = GameVersion::query()->where('key', GameVersion::GAME_VERSION_FOREVER)->firstOrFail();
-        $dungeons           = $service->getDungeonsForGameVersion($forever);
+        $dungeons           = $service->getDungeonsForGameVersion($forever, GameServerRegion::getDefaultRegion());
         $foreverOnlyDungeon = $dungeons->firstWhere('key', 'the_hall_of_thanes');
         $inheritedDungeon   = $dungeons->first(static fn(Dungeon $dungeon) => $dungeon->mappingVersions()
             ->where('game_version_id', $forever->parent_game_version_id)
@@ -42,7 +43,7 @@ final class GetExclusiveDungeonIdsTest extends PublicTestCase
         // Arrange
         $service    = app(DungeonServiceInterface::class);
         $classicEra = GameVersion::query()->where('key', GameVersion::GAME_VERSION_CLASSIC_ERA)->firstOrFail();
-        $dungeons   = $service->getDungeonsForGameVersion($classicEra);
+        $dungeons   = $service->getDungeonsForGameVersion($classicEra, GameServerRegion::getDefaultRegion());
 
         $this->assertNull($classicEra->parent_game_version_id);
         $this->assertTrue($dungeons->isNotEmpty(), 'Need seeded Classic Era dungeons');

@@ -4,6 +4,7 @@ namespace Tests\Feature\App\Service\RaiderIO\Dtos;
 
 use App\Models\CombatLog\CombatLogEventDataType;
 use App\Models\CombatLog\CombatLogEventEventType;
+use App\Models\GameServerRegion;
 use App\Models\Laratrust\Role;
 use App\Models\User;
 use App\Service\CombatLogEvent\Dtos\CombatLogEventFilter;
@@ -126,6 +127,7 @@ final class RaiderIOHeatmapGridResponseTest extends PublicTestCase
             $dungeon,
             CombatLogEventEventType::NpcDeath,
             CombatLogEventDataType::PlayerPosition,
+            GameServerRegion::getDefaultRegion(),
         );
 
         return new RaiderIOHeatmapGridResponse(

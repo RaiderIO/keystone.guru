@@ -73,7 +73,7 @@ class ListDungeonsTool extends McpTool
         $expansionKey     = $validated['expansion'] ?? null;
         $region           = GameServerRegion::getUserOrDefaultRegion($user);
 
-        $currentSeason           = $this->seasonService->getCurrentSeason(null, $region);
+        $currentSeason           = $this->seasonService->getCurrentSeason($region);
         $currentSeasonDungeonIds = $currentSeason?->dungeons()->pluck('dungeons.id')->all() ?? [];
 
         $gameVersion = null;

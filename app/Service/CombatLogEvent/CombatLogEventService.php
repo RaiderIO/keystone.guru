@@ -428,6 +428,7 @@ class CombatLogEventService implements CombatLogEventServiceInterface
 
     /**
      * @param  Season                          $season
+     * @param  GameServerRegion                $region       The region whose weekly reset the season's start period is counted from.
      * @param  CombatLogEventEventType         $type
      * @param  int                             $runCount
      * @param  int                             $eventsPerRun
@@ -436,6 +437,7 @@ class CombatLogEventService implements CombatLogEventServiceInterface
      */
     public function generateCombatLogEvents(
         Season                  $season,
+        GameServerRegion        $region,
         CombatLogEventEventType $type,
         int                     $runCount = 1,
         int                     $eventsPerRun = 5,
@@ -446,7 +448,7 @@ class CombatLogEventService implements CombatLogEventServiceInterface
         $seasonLengthWeeks = 24;
         $seasonLengthHours = ($seasonLengthWeeks * 7) * 24;
 
-        $startPeriod = $this->resolveSeasonStartPeriod($season, GameServerRegion::getDefaultRegion());
+        $startPeriod = $this->resolveSeasonStartPeriod($season, $region);
 
         $result = collect();
 

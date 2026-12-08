@@ -6,6 +6,7 @@ use App\Models\AffixGroup\AffixGroupBase;
 use App\Models\Dungeon;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\Expansion;
+use App\Models\GameServerRegion;
 use App\Models\GameVersion\GameVersion;
 use App\Models\Season;
 use App\Models\Team;
@@ -87,9 +88,10 @@ interface DiscoverServiceInterface
      * The routes shown as heroes on the discovery pages: every Raider.IO weekly route plus the top
      * community routes of each of the season's dungeons, deduplicated by id.
      *
+     * @param  GameServerRegion              $region The region whose current season the weekly routes are taken from.
      * @return Collection<int, DungeonRoute>
      */
-    public function heroRoutes(Season $season, int $topPerDungeon = 3): Collection;
+    public function heroRoutes(Season $season, GameServerRegion $region, int $topPerDungeon = 3): Collection;
 
     /** @return Collection<int, mixed> */
     public function popularByDungeonAndAffixGroup(Dungeon $dungeon, AffixGroupBase $affixGroup): Collection;

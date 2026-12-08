@@ -4,6 +4,7 @@ namespace App\Console\Commands\Scheduler\Thumbnail;
 
 use App\Console\Commands\Scheduler\SchedulerCommand;
 use App\Models\DungeonRoute\DungeonRouteThumbnailVariant;
+use App\Models\GameServerRegion;
 use App\Service\DungeonRoute\DiscoverServiceInterface;
 use App\Service\DungeonRoute\ThumbnailServiceInterface;
 use App\Service\Season\SeasonServiceInterface;
@@ -34,14 +35,15 @@ class EnsureHeroThumbnails extends SchedulerCommand
         $force = (bool)$this->option('force');
 
         return $this->trackTime(function () use ($seasonService, $discoverService, $thumbnailService, $force) {
-            $currentSeason = $seasonService->getCurrentSeason();
+            $region        = GameServerRegion::getDefaultRegion();
+            $currentSeason = $seasonService->getCurrentSeason($region);
             if ($currentSeason === null) {
                 $this->info('No current season; nothing to do');
 
                 return 0;
             }
 
-            $heroRoutes = $discoverService->heroRoutes($currentSeason);
+            $heroRoutes = $discoverService->heroRoutes($currentSeason, $region);
 
             $thumbnailService->markHeroRoutes($heroRoutes);
 

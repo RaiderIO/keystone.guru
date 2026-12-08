@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\App\Service\MDT;
 
+use App\Models\GameServerRegion;
 use App\Models\KillZone\KillZone;
 use App\Models\MapIcon;
 use App\Service\MDT\MDTImportStringServiceInterface;
@@ -36,7 +37,7 @@ class MDTImportStringServiceDetailsTest extends MDTImportStringServiceTestBase
             // Act
             $details = app()->make(MDTImportStringServiceInterface::class)
                 ->setEncodedString($encodedString)
-                ->getDetails(collect(), collect());
+                ->getDetails(collect(), collect(), GameServerRegion::getDefaultRegion());
 
             // Assert
             $this->assertEquals(3, $details->getPulls());
@@ -66,7 +67,7 @@ class MDTImportStringServiceDetailsTest extends MDTImportStringServiceTestBase
             // Act
             $details = app()->make(MDTImportStringServiceInterface::class)
                 ->setEncodedString($encodedString)
-                ->getDetails(collect(), collect());
+                ->getDetails(collect(), collect(), GameServerRegion::getDefaultRegion());
 
             // Assert
             $this->assertEquals(1, $details->getNotes());
@@ -88,12 +89,12 @@ class MDTImportStringServiceDetailsTest extends MDTImportStringServiceTestBase
             $encodedString = $this->exportDungeonRouteToString($dungeonRoute);
             $imported      = app()->make(MDTImportStringServiceInterface::class)
                 ->setEncodedString($encodedString)
-                ->getDungeonRoute(collect(), collect(), sandbox: true, save: false);
+                ->getDungeonRoute(collect(), collect(), sandbox: true, save: false, region: GameServerRegion::getDefaultRegion());
 
             // Act
             $details = app()->make(MDTImportStringServiceInterface::class)
                 ->setEncodedString($encodedString)
-                ->getDetails(collect(), collect());
+                ->getDetails(collect(), collect(), GameServerRegion::getDefaultRegion());
 
             // Assert
             $this->assertNotNull($imported->mapping_version_id);

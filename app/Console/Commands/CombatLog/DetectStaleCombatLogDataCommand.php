@@ -5,6 +5,7 @@ namespace App\Console\Commands\CombatLog;
 use App\Models\CombatLog\CombatLogNpcCharacteristicObservation;
 use App\Models\CombatLog\CombatLogSpellPropertyObservation;
 use App\Models\CombatLog\SpellProperty;
+use App\Models\GameServerRegion;
 use App\Models\Npc\NpcCharacteristic;
 use App\Models\Spell\Spell;
 use App\Models\Spell\SpellCounter;
@@ -85,7 +86,7 @@ class DetectStaleCombatLogDataCommand extends Command
             return $this->currentSeasonDungeonIds;
         }
 
-        $currentSeason = $this->seasonService->getCurrentSeason();
+        $currentSeason = $this->seasonService->getCurrentSeason(GameServerRegion::getDefaultRegion());
         if ($currentSeason === null) {
             return null;
         }

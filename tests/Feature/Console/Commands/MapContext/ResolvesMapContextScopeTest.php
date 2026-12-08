@@ -5,6 +5,7 @@ namespace Tests\Feature\Console\Commands\MapContext;
 use App\Console\Commands\MapContext\MakeMapContextDungeon;
 use App\Models\Dungeon;
 use App\Models\Expansion;
+use App\Models\GameServerRegion;
 use App\Models\GameVersion\GameVersion;
 use App\Models\Season;
 use App\Service\Season\SeasonServiceInterface;
@@ -92,7 +93,7 @@ final class ResolvesMapContextScopeTest extends PublicTestCase
 
         $seasonService = $this->createMockPublic(SeasonServiceInterface::class);
         $seasonService->method('getCurrentSeason')->willReturnCallback(
-            static fn(Expansion $expansion): Season => $seasonalExpansionIds->contains($expansion->id) ? $seasonalSeason : $nonSeasonalSeason,
+            static fn(GameServerRegion $region, Expansion $expansion): Season => $seasonalExpansionIds->contains($expansion->id) ? $seasonalSeason : $nonSeasonalSeason,
         );
         $seasonService->method('getNextSeasonOfExpansion')->willReturn(null);
 

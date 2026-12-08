@@ -6,6 +6,7 @@ use App\Logic\MDT\Conversion;
 use App\Models\Affix;
 use App\Models\AffixGroup\AffixGroup;
 use App\Models\Dungeon;
+use App\Models\GameServerRegion;
 use App\Models\Season;
 use App\Service\Season\SeasonServiceInterface;
 use Illuminate\Database\Eloquent\Collection;
@@ -38,7 +39,7 @@ final class ConvertWeekToAffixGroupTest extends TestCase
         $dungeon = Dungeon::where('key', 'mechagonjunkyard')->firstOrFail();
 
         // Act
-        $affixGroup = Conversion::convertWeekToAffixGroup(app(SeasonServiceInterface::class), $dungeon, 1);
+        $affixGroup = Conversion::convertWeekToAffixGroup(app(SeasonServiceInterface::class), $dungeon, 1, GameServerRegion::getDefaultRegion());
 
         // Assert
         $this->assertNotNull($affixGroup);
@@ -69,7 +70,7 @@ final class ConvertWeekToAffixGroupTest extends TestCase
         $seasonService->method('getMostRecentSeasonForDungeon')->willReturn($fallbackSeason);
 
         // Act
-        $affixGroup = Conversion::convertWeekToAffixGroup($seasonService, $dungeon, 1);
+        $affixGroup = Conversion::convertWeekToAffixGroup($seasonService, $dungeon, 1, GameServerRegion::getDefaultRegion());
 
         // Assert
         $this->assertNotNull($affixGroup);
@@ -97,7 +98,7 @@ final class ConvertWeekToAffixGroupTest extends TestCase
         $seasonService->expects($this->atLeastOnce())->method('getMostRecentSeasonForDungeon')->with($dungeon)->willReturn($mostRecentSeason);
 
         // Act
-        $affixGroup = Conversion::convertWeekToAffixGroup($seasonService, $dungeon, 1);
+        $affixGroup = Conversion::convertWeekToAffixGroup($seasonService, $dungeon, 1, GameServerRegion::getDefaultRegion());
 
         // Assert
         $this->assertNotNull($affixGroup);
@@ -130,7 +131,7 @@ final class ConvertWeekToAffixGroupTest extends TestCase
         Log::shouldReceive('error')->never();
 
         // Act
-        $affixGroup = Conversion::convertWeekToAffixGroup($seasonService, $dungeon, 0);
+        $affixGroup = Conversion::convertWeekToAffixGroup($seasonService, $dungeon, 0, GameServerRegion::getDefaultRegion());
 
         // Assert - week 0 wraps to the end of the rotation, the week before week 1
         $this->assertNotNull($affixGroup);
@@ -157,7 +158,7 @@ final class ConvertWeekToAffixGroupTest extends TestCase
         $seasonService->method('getMostRecentSeasonForDungeon')->willReturn($season);
 
         // Act
-        $affixGroup = Conversion::convertWeekToAffixGroup($seasonService, $dungeon, 1);
+        $affixGroup = Conversion::convertWeekToAffixGroup($seasonService, $dungeon, 1, GameServerRegion::getDefaultRegion());
 
         // Assert
         $this->assertNotNull($affixGroup);
@@ -184,7 +185,7 @@ final class ConvertWeekToAffixGroupTest extends TestCase
         $seasonService->method('getMostRecentSeasonForDungeon')->willReturn($season);
 
         // Act
-        $affixGroup = Conversion::convertWeekToAffixGroup($seasonService, $dungeon, 0);
+        $affixGroup = Conversion::convertWeekToAffixGroup($seasonService, $dungeon, 0, GameServerRegion::getDefaultRegion());
 
         // Assert
         $this->assertNotNull($affixGroup);
@@ -213,7 +214,7 @@ final class ConvertWeekToAffixGroupTest extends TestCase
         // Act
         $resolvedIds = [];
         foreach (range(0, $season->affixGroups->count() - 1) as $mdtWeek) {
-            $resolvedIds[] = Conversion::convertWeekToAffixGroup($seasonService, $dungeon, $mdtWeek)?->id;
+            $resolvedIds[] = Conversion::convertWeekToAffixGroup($seasonService, $dungeon, $mdtWeek, GameServerRegion::getDefaultRegion())?->id;
         }
 
         // Assert
@@ -243,7 +244,7 @@ final class ConvertWeekToAffixGroupTest extends TestCase
             foreach ($season->affixGroups as $affixGroup) {
                 // Act
                 $week          = Conversion::convertAffixGroupToWeek(AffixGroup::findOrFail($affixGroup->id));
-                $importedGroup = Conversion::convertWeekToAffixGroup($seasonService, $dungeon, $week);
+                $importedGroup = Conversion::convertWeekToAffixGroup($seasonService, $dungeon, $week, GameServerRegion::getDefaultRegion());
 
                 // Assert
                 $this->assertSame(
@@ -274,7 +275,7 @@ final class ConvertWeekToAffixGroupTest extends TestCase
 
             foreach (range($firstWeek, $firstWeek + $season->affixGroups->count() - 1) as $mdtWeek) {
                 // Act
-                $affixGroup = Conversion::convertWeekToAffixGroup($seasonService, $dungeon, $mdtWeek);
+                $affixGroup = Conversion::convertWeekToAffixGroup($seasonService, $dungeon, $mdtWeek, GameServerRegion::getDefaultRegion());
 
                 // Assert
                 $this->assertNotNull($affixGroup, sprintf('Season %d: week %d', $season->id, $mdtWeek));
@@ -338,7 +339,7 @@ final class ConvertWeekToAffixGroupTest extends TestCase
         $dungeon       = Dungeon::where('key', 'mechagonjunkyard')->firstOrFail();
         $season        = Season::with('affixGroups')->findOrFail(Season::SEASON_SL_S4);
         $seasonService = $this->createSeasonServicePinnedTo($season);
-        $affixGroup    = Conversion::convertWeekToAffixGroup($seasonService, $dungeon, 0);
+        $affixGroup    = Conversion::convertWeekToAffixGroup($seasonService, $dungeon, 0, GameServerRegion::getDefaultRegion());
         $this->assertNotNull($affixGroup);
 
         // Act
@@ -410,7 +411,7 @@ final class ConvertWeekToAffixGroupTest extends TestCase
         Log::shouldReceive('error')->once();
 
         // Act
-        $affixGroup = Conversion::convertWeekToAffixGroup($seasonService, $dungeon, 1);
+        $affixGroup = Conversion::convertWeekToAffixGroup($seasonService, $dungeon, 1, GameServerRegion::getDefaultRegion());
 
         // Assert
         $this->assertNull($affixGroup);
@@ -430,7 +431,7 @@ final class ConvertWeekToAffixGroupTest extends TestCase
         $seasonService = $this->createSeasonServicePinnedTo(Season::with('affixGroups')->findOrFail(Season::SEASON_SL_S4));
 
         // Act
-        $affixGroup = Conversion::convertWeekToAffixGroup($seasonService, $dungeon, null);
+        $affixGroup = Conversion::convertWeekToAffixGroup($seasonService, $dungeon, null, GameServerRegion::getDefaultRegion());
 
         // Assert
         $this->assertNull($affixGroup);
@@ -450,7 +451,7 @@ final class ConvertWeekToAffixGroupTest extends TestCase
         $seasonService = $this->createSeasonServicePinnedTo(Season::with('affixGroups')->findOrFail(Season::SEASON_SL_S4));
 
         // Act
-        $affixGroup = Conversion::convertWeekToAffixGroup($seasonService, $dungeon, 1);
+        $affixGroup = Conversion::convertWeekToAffixGroup($seasonService, $dungeon, 1, GameServerRegion::getDefaultRegion());
 
         // Assert
         $this->assertNull($affixGroup);
@@ -478,7 +479,7 @@ final class ConvertWeekToAffixGroupTest extends TestCase
         Log::shouldReceive('error')->once()->withArgs(static fn(string $message) => str_contains($message, 'Unable to find season'));
 
         // Act
-        $affixGroup = Conversion::convertWeekToAffixGroup($seasonService, $dungeon, 1);
+        $affixGroup = Conversion::convertWeekToAffixGroup($seasonService, $dungeon, 1, GameServerRegion::getDefaultRegion());
 
         // Assert
         $this->assertNull($affixGroup);
@@ -502,7 +503,7 @@ final class ConvertWeekToAffixGroupTest extends TestCase
         Log::shouldReceive('error')->never();
 
         // Act
-        $affixGroup = Conversion::convertWeekToAffixGroup(app(SeasonServiceInterface::class), $dungeon, 1);
+        $affixGroup = Conversion::convertWeekToAffixGroup(app(SeasonServiceInterface::class), $dungeon, 1, GameServerRegion::getDefaultRegion());
 
         // Assert
         $this->assertNull($affixGroup);

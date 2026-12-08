@@ -56,7 +56,7 @@ class ListSeasonsTool extends McpTool
     protected function run(Request $request, User $user): Response|ResponseFactory
     {
         $region          = GameServerRegion::getUserOrDefaultRegion($user);
-        $currentSeasonId = $this->seasonService->getCurrentSeason(null, $region)?->id;
+        $currentSeasonId = $this->seasonService->getCurrentSeason($region)?->id;
 
         $seasons = $this->seasonRepository->getInActiveExpansionsWithDungeonsAndAffixGroups();
 

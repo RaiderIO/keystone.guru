@@ -8,6 +8,7 @@ use App\Models\Dungeon;
 use App\Models\DungeonKey;
 use App\Models\Expansion;
 use App\Models\Faction;
+use App\Models\GameServerRegion;
 use App\Models\Season;
 use App\Service\Coordinates\CoordinatesServiceInterface;
 use App\Service\RaiderIO\Dtos\CombatLogSegmentsResponse;
@@ -554,7 +555,7 @@ final class RaiderIOApiServiceTest extends PublicTestCase
         }, $seasonService);
 
         // Act
-        $service->getHeatmapData(new HeatmapDataFilter($dungeon, CombatLogEventEventType::PlayerDeath, CombatLogEventDataType::PlayerPosition));
+        $service->getHeatmapData(new HeatmapDataFilter($dungeon, CombatLogEventEventType::PlayerDeath, CombatLogEventDataType::PlayerPosition, GameServerRegion::getDefaultRegion()));
 
         // Assert
         $this->assertNotNull($capturedUrl);
@@ -693,7 +694,7 @@ final class RaiderIOApiServiceTest extends PublicTestCase
         $dungeon->name              = 'Test dungeon';
         $dungeon->challenge_mode_id = self::CHALLENGE_MODE_ID;
 
-        return new HeatmapDataFilter($dungeon, CombatLogEventEventType::NpcDeath, CombatLogEventDataType::PlayerPosition)
+        return new HeatmapDataFilter($dungeon, CombatLogEventEventType::NpcDeath, CombatLogEventDataType::PlayerPosition, GameServerRegion::getDefaultRegion())
             ->setIncludePlayerSpellIds(collect())
             ->setSeason('season-mn-1');
     }

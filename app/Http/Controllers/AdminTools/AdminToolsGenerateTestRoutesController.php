@@ -30,7 +30,7 @@ class AdminToolsGenerateTestRoutesController extends Controller
 
         return view('admin.tools.dungeonroute.generatetestroutes', [
             'seasons'         => Season::query()->with(['expansion', 'dungeons'])->orderByDesc('start')->get(),
-            'currentSeason'   => $seasonService->getCurrentSeason(null, GameServerRegion::getUserOrDefaultRegion($this->getUser())),
+            'currentSeason'   => $seasonService->getCurrentSeason(GameServerRegion::getUserOrDefaultRegion($this->getUser())),
             'dungeons'        => Dungeon::query()->active()->with('expansion')->get()->sortBy(static fn(Dungeon $dungeon) => __($dungeon->name)),
             'publishedStates' => array_keys(PublishedState::ALL),
             'maxCount'        => TestDungeonRouteGeneratorServiceInterface::MAX_ROUTES_PER_DUNGEON,

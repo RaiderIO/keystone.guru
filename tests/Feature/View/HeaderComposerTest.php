@@ -5,6 +5,7 @@ namespace Tests\Feature\View;
 use App\Http\View\Composers\HeaderComposer;
 use App\Models\Dungeon;
 use App\Models\Expansion;
+use App\Models\GameServerRegion;
 use App\Models\GameVersion\GameVersion;
 use App\Models\Season;
 use App\Models\User;
@@ -732,14 +733,14 @@ final class HeaderComposerTest extends PublicTestCase
      */
     private function getClassicEraDungeons(): Collection
     {
-        return app(DungeonServiceInterface::class)->getDungeonsForGameVersion(GameVersion::query()->where('key', GameVersion::GAME_VERSION_CLASSIC_ERA)->firstOrFail());
+        return app(DungeonServiceInterface::class)->getDungeonsForGameVersion(GameVersion::query()->where('key', GameVersion::GAME_VERSION_CLASSIC_ERA)->firstOrFail(), GameServerRegion::getDefaultRegion());
     }
 
     private function getRetailDungeonOutsideClassicEra(): Dungeon
     {
         $classicEraDungeonIds = $this->getClassicEraDungeons()->pluck('id');
         /** @var Dungeon|null $dungeon */
-        $dungeon = app(DungeonServiceInterface::class)->getDungeonsForGameVersion(GameVersion::query()->where('key', GameVersion::GAME_VERSION_RETAIL)->firstOrFail())
+        $dungeon = app(DungeonServiceInterface::class)->getDungeonsForGameVersion(GameVersion::query()->where('key', GameVersion::GAME_VERSION_RETAIL)->firstOrFail(), GameServerRegion::getDefaultRegion())
             ->first(static fn(Dungeon $dungeon) => !$classicEraDungeonIds->contains($dungeon->id));
         $this->assertNotNull($dungeon, 'Need a seeded retail dungeon that Classic Era does not list');
 
@@ -751,7 +752,7 @@ final class HeaderComposerTest extends PublicTestCase
      */
     private function getRetailSeasonDungeons(): Collection
     {
-        $dungeons = app(DungeonServiceInterface::class)->getDungeonsForGameVersion(GameVersion::query()->where('key', GameVersion::GAME_VERSION_RETAIL)->firstOrFail());
+        $dungeons = app(DungeonServiceInterface::class)->getDungeonsForGameVersion(GameVersion::query()->where('key', GameVersion::GAME_VERSION_RETAIL)->firstOrFail(), GameServerRegion::getDefaultRegion());
         $this->assertNotEmpty($dungeons, 'Need a seeded current retail season with dungeons');
 
         return $dungeons;
@@ -768,7 +769,7 @@ final class HeaderComposerTest extends PublicTestCase
     private function getRetailDungeonOutsideTheCurrentSeason(): Dungeon
     {
         $retailGameVersion = GameVersion::query()->where('key', GameVersion::GAME_VERSION_RETAIL)->firstOrFail();
-        $retailDungeonIds  = app(DungeonServiceInterface::class)->getDungeonsForGameVersion($retailGameVersion)->pluck('id');
+        $retailDungeonIds  = app(DungeonServiceInterface::class)->getDungeonsForGameVersion($retailGameVersion, GameServerRegion::getDefaultRegion())->pluck('id');
         /** @var Dungeon|null $dungeon */
         $dungeon = Dungeon::active()
             ->whereNotIn('id', $retailDungeonIds)

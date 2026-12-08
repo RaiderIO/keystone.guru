@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\App\Service\Season\SeasonService;
 use App\Models\Dungeon;
+use App\Models\GameServerRegion;
 use App\Models\Season;
 use App\Service\Season\SeasonServiceInterface;
 use Illuminate\Support\Carbon;
@@ -29,7 +30,7 @@ final class GetCurrentSeasonForDungeonTest extends PublicTestCase
         $dungeon->method('hasMappingVersionWithSeasons')->willReturn(false);
 
         // Act
-        $result = $service->getCurrentSeasonForDungeon($dungeon);
+        $result = $service->getCurrentSeasonForDungeon($dungeon, GameServerRegion::getDefaultRegion());
 
         // Assert
         $this->assertNull($result);
@@ -45,7 +46,7 @@ final class GetCurrentSeasonForDungeonTest extends PublicTestCase
         $dungeon = Dungeon::where('key', 'mechagonjunkyard')->firstOrFail();
 
         // Act
-        $result = $service->getCurrentSeasonForDungeon($dungeon);
+        $result = $service->getCurrentSeasonForDungeon($dungeon, GameServerRegion::getDefaultRegion());
 
         // Assert
         $this->assertNotNull($result);
@@ -62,7 +63,7 @@ final class GetCurrentSeasonForDungeonTest extends PublicTestCase
         $dungeon = Dungeon::where('key', 'pitofsaron')->firstOrFail();
 
         // Act
-        $result = $service->getCurrentSeasonForDungeon($dungeon);
+        $result = $service->getCurrentSeasonForDungeon($dungeon, GameServerRegion::getDefaultRegion());
 
         // Assert
         $this->assertNull($result);
@@ -83,7 +84,7 @@ final class GetCurrentSeasonForDungeonTest extends PublicTestCase
         $dungeon->method('hasMappingVersionWithSeasons')->willReturn(false);
 
         // Act
-        $result = $service->getCurrentSeasonForDungeon($dungeon);
+        $result = $service->getCurrentSeasonForDungeon($dungeon, GameServerRegion::getDefaultRegion());
 
         // Assert
         $this->assertNull($result);

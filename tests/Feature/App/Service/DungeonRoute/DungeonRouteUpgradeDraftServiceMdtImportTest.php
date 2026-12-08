@@ -65,7 +65,7 @@ final class DungeonRouteUpgradeDraftServiceMdtImportTest extends MDTImportString
             $warnings              = collect();
 
             // Act
-            $draft           = $this->buildService()->createDraftFromMdtString($original, $mdtString, $warnings);
+            $draft           = $this->buildService()->createDraftFromMdtString($original, $mdtString, $warnings, GameServerRegion::getDefaultRegion());
             $this->cleanup[] = $draft;
 
             // Assert
@@ -106,7 +106,7 @@ final class DungeonRouteUpgradeDraftServiceMdtImportTest extends MDTImportString
             ]);
             $originalAffixGroupIds = $original->affixGroups()->pluck('affix_group_id')->sort()->values()->all();
             $service               = $this->buildService();
-            $draft                 = $service->createDraftFromMdtString($original, $mdtString, collect());
+            $draft                 = $service->createDraftFromMdtString($original, $mdtString, collect(), GameServerRegion::getDefaultRegion());
             $draftMdtImport        = MDTImport::query()->where('dungeon_route_id', $draft->id)->firstOrFail();
 
             // Act
@@ -142,7 +142,7 @@ final class DungeonRouteUpgradeDraftServiceMdtImportTest extends MDTImportString
                 'dungeon_start_id' => $dungeonStart->id,
             ]);
             $service = $this->buildService();
-            $draft   = $service->createDraftFromMdtString($original, $mdtString, collect());
+            $draft   = $service->createDraftFromMdtString($original, $mdtString, collect(), GameServerRegion::getDefaultRegion());
 
             // Act
             $applied = $service->apply($draft);
@@ -174,7 +174,7 @@ final class DungeonRouteUpgradeDraftServiceMdtImportTest extends MDTImportString
                 ->firstOrFail();
 
             // Act
-            $draft = $this->buildService()->createDraftFromMdtString($original, $mdtString, collect());
+            $draft = $this->buildService()->createDraftFromMdtString($original, $mdtString, collect(), GameServerRegion::getDefaultRegion());
             array_unshift($this->cleanup, $draft);
 
             // Assert
@@ -203,7 +203,7 @@ final class DungeonRouteUpgradeDraftServiceMdtImportTest extends MDTImportString
             $exception = null;
 
             try {
-                $this->buildService()->createDraftFromMdtString($original, $mdtString, collect());
+                $this->buildService()->createDraftFromMdtString($original, $mdtString, collect(), GameServerRegion::getDefaultRegion());
             } catch (UpgradeDraftException $upgradeDraftException) {
                 $exception = $upgradeDraftException;
             }
@@ -254,7 +254,7 @@ final class DungeonRouteUpgradeDraftServiceMdtImportTest extends MDTImportString
 
             try {
                 $this->buildService(mdtImportStringService: $mdtImportStringService)
-                    ->createDraftFromMdtString($original, 'an MDT string', collect());
+                    ->createDraftFromMdtString($original, 'an MDT string', collect(), GameServerRegion::getDefaultRegion());
             } catch (UpgradeDraftException $upgradeDraftException) {
                 $exception = $upgradeDraftException;
             }
@@ -281,19 +281,19 @@ final class DungeonRouteUpgradeDraftServiceMdtImportTest extends MDTImportString
             $mdtImportStringService = $this->createMockPublic(MDTImportStringServiceInterface::class);
             $mdtImportStringService->method('setEncodedString')->willReturnSelf();
             $mdtImportStringService->method('getDetails')->willReturnCallback(
-                fn(Collection $warnings, Collection $errors, ?GameServerRegion $region = null, ?GameVersion $gameVersion = null): ImportStringDetails => $this->buildImportStringDetails($dungeon, $resolveMappingVersion($gameVersion), collect()),
+                fn(Collection $warnings, Collection $errors, GameServerRegion $region, ?GameVersion $gameVersion = null): ImportStringDetails => $this->buildImportStringDetails($dungeon, $resolveMappingVersion($gameVersion), collect()),
             );
             $mdtImportStringService->method('getDungeonRoute')->willReturnCallback(
                 function (
-                    Collection        $warnings,
-                    Collection        $errors,
-                    bool              $sandbox = false,
-                    bool              $save = false,
-                    bool              $assignNotesToPulls = true,
-                    bool              $importAsThisWeek = false,
-                    ?User             $user = null,
-                    ?GameServerRegion $region = null,
-                    ?GameVersion      $gameVersion = null,
+                    Collection       $warnings,
+                    Collection       $errors,
+                    GameServerRegion $region,
+                    bool             $sandbox = false,
+                    bool             $save = false,
+                    bool             $assignNotesToPulls = true,
+                    bool             $importAsThisWeek = false,
+                    ?User            $user = null,
+                    ?GameVersion     $gameVersion = null,
                 ) use ($dungeon, $original, $resolveMappingVersion): DungeonRoute {
                     $importedRoute = DungeonRoute::factory()->create([
                         'author_id'          => $original->author_id,
@@ -310,7 +310,7 @@ final class DungeonRouteUpgradeDraftServiceMdtImportTest extends MDTImportString
 
             // Act
             $draft = $this->buildService(mdtImportStringService: $mdtImportStringService)
-                ->createDraftFromMdtString($original, 'an MDT string', collect());
+                ->createDraftFromMdtString($original, 'an MDT string', collect(), GameServerRegion::getDefaultRegion());
 
             // Assert
             $this->assertSame($otherGameVersionMappingVersion->id, $draft->mapping_version_id, 'The draft stays on the original\'s game version');
@@ -334,25 +334,25 @@ final class DungeonRouteUpgradeDraftServiceMdtImportTest extends MDTImportString
             $mdtImportStringService = $this->createMockPublic(MDTImportStringServiceInterface::class);
             $mdtImportStringService->method('setEncodedString')->willReturnSelf();
             $mdtImportStringService->method('getDetails')->willReturnCallback(
-                function (Collection $warnings, Collection $errors, ?GameServerRegion $region = null, ?GameVersion $gameVersion = null) use ($dungeon, $otherGameVersionMappingVersion, &$detailsRegions): ImportStringDetails {
-                    $detailsRegions[] = $region?->id;
+                function (Collection $warnings, Collection $errors, GameServerRegion $region, ?GameVersion $gameVersion = null) use ($dungeon, $otherGameVersionMappingVersion, &$detailsRegions): ImportStringDetails {
+                    $detailsRegions[] = $region->id;
 
                     return $this->buildImportStringDetails($dungeon, $otherGameVersionMappingVersion, collect());
                 },
             );
             $mdtImportStringService->method('getDungeonRoute')->willReturnCallback(
                 function (
-                    Collection        $warnings,
-                    Collection        $errors,
-                    bool              $sandbox = false,
-                    bool              $save = false,
-                    bool              $assignNotesToPulls = true,
-                    bool              $importAsThisWeek = false,
-                    ?User             $user = null,
-                    ?GameServerRegion $region = null,
-                    ?GameVersion      $gameVersion = null,
+                    Collection       $warnings,
+                    Collection       $errors,
+                    GameServerRegion $region,
+                    bool             $sandbox = false,
+                    bool             $save = false,
+                    bool             $assignNotesToPulls = true,
+                    bool             $importAsThisWeek = false,
+                    ?User            $user = null,
+                    ?GameVersion     $gameVersion = null,
                 ) use ($dungeon, $original, $otherGameVersionMappingVersion, &$dungeonRouteRegions): DungeonRoute {
-                    $dungeonRouteRegions[] = $region?->id;
+                    $dungeonRouteRegions[] = $region->id;
 
                     $importedRoute = DungeonRoute::factory()->create([
                         'author_id'          => $original->author_id,
@@ -397,14 +397,15 @@ final class DungeonRouteUpgradeDraftServiceMdtImportTest extends MDTImportString
             );
             $mdtImportStringService->method('getDungeonRoute')->willReturnCallback(
                 function (
-                    Collection   $warnings,
-                    Collection   $errors,
-                    bool         $sandbox = false,
-                    bool         $save = false,
-                    bool         $assignNotesToPulls = true,
-                    bool         $importAsThisWeek = false,
-                    ?User        $user = null,
-                    ?GameVersion $gameVersion = null,
+                    Collection       $warnings,
+                    Collection       $errors,
+                    GameServerRegion $region,
+                    bool             $sandbox = false,
+                    bool             $save = false,
+                    bool             $assignNotesToPulls = true,
+                    bool             $importAsThisWeek = false,
+                    ?User            $user = null,
+                    ?GameVersion     $gameVersion = null,
                 ) use ($original, $source, &$importedAsUser): DungeonRoute {
                     $importedAsUser = $user;
                     $importedRoute  = DungeonRoute::factory()->create([
@@ -422,7 +423,7 @@ final class DungeonRouteUpgradeDraftServiceMdtImportTest extends MDTImportString
 
             // Act
             $this->buildService(mdtImportStringService: $mdtImportStringService)
-                ->createDraftFromMdtString($original, 'an MDT string', collect(), user: $actingUser);
+                ->createDraftFromMdtString($original, 'an MDT string', collect(), user: $actingUser, region: GameServerRegion::getDefaultRegion());
 
             // Assert
             $this->assertInstanceOf(User::class, $importedAsUser);
@@ -453,7 +454,7 @@ final class DungeonRouteUpgradeDraftServiceMdtImportTest extends MDTImportString
 
             try {
                 $this->buildService(mdtImportStringService: $mdtImportStringService)
-                    ->createDraftFromMdtString($original, 'an MDT string', collect());
+                    ->createDraftFromMdtString($original, 'an MDT string', collect(), GameServerRegion::getDefaultRegion());
             } catch (UpgradeDraftException $upgradeDraftException) {
                 $exception = $upgradeDraftException;
             }
@@ -479,7 +480,7 @@ final class DungeonRouteUpgradeDraftServiceMdtImportTest extends MDTImportString
             array_unshift($this->cleanup, $siteMappingVersion);
 
             // Act
-            $draft = $this->buildService()->createDraftFromMdtString($original, $mdtString, collect());
+            $draft = $this->buildService()->createDraftFromMdtString($original, $mdtString, collect(), GameServerRegion::getDefaultRegion());
             array_unshift($this->cleanup, $draft);
 
             // Assert
@@ -503,7 +504,7 @@ final class DungeonRouteUpgradeDraftServiceMdtImportTest extends MDTImportString
             $exception = null;
 
             try {
-                $this->buildService()->createDraftFromMdtString($original, $mdtString, collect());
+                $this->buildService()->createDraftFromMdtString($original, $mdtString, collect(), GameServerRegion::getDefaultRegion());
             } catch (PendingUpgradeDraftException $pendingUpgradeDraftException) {
                 $exception = $pendingUpgradeDraftException;
             }
@@ -527,7 +528,7 @@ final class DungeonRouteUpgradeDraftServiceMdtImportTest extends MDTImportString
             $this->createBrushlineForRoute($existingDraft);
 
             // Act
-            $draft = $this->buildService()->createDraftFromMdtString($original, $mdtString, collect(), discardExistingDraftId: $existingDraft->id);
+            $draft = $this->buildService()->createDraftFromMdtString($original, $mdtString, collect(), discardExistingDraftId: $existingDraft->id, region: GameServerRegion::getDefaultRegion());
             array_unshift($this->cleanup, $draft);
 
             // Assert
@@ -550,7 +551,7 @@ final class DungeonRouteUpgradeDraftServiceMdtImportTest extends MDTImportString
             $original             = $this->createOriginal($source->dungeon_id, $source->getMappingVersionOrFail()->id);
             $draftA               = $this->createExistingDraft($original);
             $service              = $this->buildService();
-            $draftB               = $service->createDraftFromMdtString($original, $mdtString, collect(), discardExistingDraftId: $draftA->id);
+            $draftB               = $service->createDraftFromMdtString($original, $mdtString, collect(), discardExistingDraftId: $draftA->id, region: GameServerRegion::getDefaultRegion());
             array_unshift($this->cleanup, $draftB);
             $this->createBrushlineForRoute($draftB);
             $maxRouteId = DungeonRoute::query()->max('id');
@@ -559,7 +560,7 @@ final class DungeonRouteUpgradeDraftServiceMdtImportTest extends MDTImportString
             $exception = null;
 
             try {
-                $service->createDraftFromMdtString($original, $mdtString, collect(), discardExistingDraftId: $draftA->id);
+                $service->createDraftFromMdtString($original, $mdtString, collect(), discardExistingDraftId: $draftA->id, region: GameServerRegion::getDefaultRegion());
             } catch (StaleUpgradeDraftException $staleUpgradeDraftException) {
                 $exception = $staleUpgradeDraftException;
             }
@@ -605,7 +606,7 @@ final class DungeonRouteUpgradeDraftServiceMdtImportTest extends MDTImportString
 
             try {
                 $this->buildService($dungeonRouteService)
-                    ->createDraftFromMdtString($original, $mdtString, collect(), discardExistingDraftId: $draftA->id);
+                    ->createDraftFromMdtString($original, $mdtString, collect(), discardExistingDraftId: $draftA->id, region: GameServerRegion::getDefaultRegion());
             } catch (StaleUpgradeDraftException $staleUpgradeDraftException) {
                 $exception = $staleUpgradeDraftException;
             }
@@ -645,7 +646,7 @@ final class DungeonRouteUpgradeDraftServiceMdtImportTest extends MDTImportString
 
             try {
                 $this->buildService(mdtImportStringService: $mdtImportStringService)
-                    ->createDraftFromMdtString($original, 'an MDT string', collect(), discardExistingDraftId: $existingDraft->id);
+                    ->createDraftFromMdtString($original, 'an MDT string', collect(), discardExistingDraftId: $existingDraft->id, region: GameServerRegion::getDefaultRegion());
             } catch (RuntimeException $runtimeException) {
                 $exception = $runtimeException;
             }
@@ -685,7 +686,7 @@ final class DungeonRouteUpgradeDraftServiceMdtImportTest extends MDTImportString
 
             try {
                 $this->buildService(mdtImportStringService: $mdtImportStringService)
-                    ->createDraftFromMdtString($original, $mdtString, collect(), discardExistingDraftId: $existingDraft->id);
+                    ->createDraftFromMdtString($original, $mdtString, collect(), discardExistingDraftId: $existingDraft->id, region: GameServerRegion::getDefaultRegion());
             } catch (RuntimeException $runtimeException) {
                 $exception = $runtimeException;
             }
@@ -730,7 +731,7 @@ final class DungeonRouteUpgradeDraftServiceMdtImportTest extends MDTImportString
 
             try {
                 $this->buildService($dungeonRouteService)
-                    ->createDraftFromMdtString($original, $mdtString, collect(), discardExistingDraftId: $existingDraft->id);
+                    ->createDraftFromMdtString($original, $mdtString, collect(), discardExistingDraftId: $existingDraft->id, region: GameServerRegion::getDefaultRegion());
             } catch (RuntimeException $runtimeException) {
                 $exception = $runtimeException;
             }
@@ -772,7 +773,7 @@ final class DungeonRouteUpgradeDraftServiceMdtImportTest extends MDTImportString
 
             try {
                 $this->buildService(mdtImportStringService: $mdtImportStringService)
-                    ->createDraftFromMdtString($original, 'an MDT string', collect(), discardExistingDraftId: $existingDraft->id);
+                    ->createDraftFromMdtString($original, 'an MDT string', collect(), discardExistingDraftId: $existingDraft->id, region: GameServerRegion::getDefaultRegion());
             } catch (UpgradeDraftException $upgradeDraftException) {
                 $exception = $upgradeDraftException;
             }
@@ -801,7 +802,7 @@ final class DungeonRouteUpgradeDraftServiceMdtImportTest extends MDTImportString
             $this->expectException(UpgradeDraftException::class);
 
             // Act
-            $this->buildService()->createDraftFromMdtString($original, $mdtString, collect());
+            $this->buildService()->createDraftFromMdtString($original, $mdtString, collect(), GameServerRegion::getDefaultRegion());
         } finally {
             $this->tearDownCleanup();
         }
@@ -820,7 +821,7 @@ final class DungeonRouteUpgradeDraftServiceMdtImportTest extends MDTImportString
             $this->expectException(UpgradeDraftException::class);
 
             // Act
-            $this->buildService()->createDraftFromMdtString($existingDraft, $mdtString, collect());
+            $this->buildService()->createDraftFromMdtString($existingDraft, $mdtString, collect(), GameServerRegion::getDefaultRegion());
         } finally {
             $this->tearDownCleanup();
         }
@@ -845,7 +846,7 @@ final class DungeonRouteUpgradeDraftServiceMdtImportTest extends MDTImportString
             $exception = null;
 
             try {
-                $this->buildService($dungeonRouteService)->createDraftFromMdtString($original, $mdtString, collect());
+                $this->buildService($dungeonRouteService)->createDraftFromMdtString($original, $mdtString, collect(), GameServerRegion::getDefaultRegion());
             } catch (RuntimeException $runtimeException) {
                 $exception = $runtimeException;
             }
@@ -890,7 +891,7 @@ final class DungeonRouteUpgradeDraftServiceMdtImportTest extends MDTImportString
             ]);
 
             // Act
-            $draft = $this->buildService()->createDraftFromMdtString($original, $mdtString, collect());
+            $draft = $this->buildService()->createDraftFromMdtString($original, $mdtString, collect(), GameServerRegion::getDefaultRegion());
             array_unshift($this->cleanup, $draft);
 
             // Assert

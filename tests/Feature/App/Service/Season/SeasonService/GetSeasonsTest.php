@@ -28,7 +28,7 @@ final class GetSeasonsTest extends PublicTestCase
         $this->assertNotEmpty($expectedIds, 'The current expansion must have seasons, or this test proves nothing.');
 
         // Act
-        $result = $service->getSeasons();
+        $result = $service->getSeasons(GameServerRegion::getDefaultRegion());
 
         // Assert
         $this->assertSame($expectedIds, $result->pluck('id')->values()->all());
@@ -42,7 +42,7 @@ final class GetSeasonsTest extends PublicTestCase
         $bfaExpansion = Expansion::where('key', Expansion::EXPANSION_BFA)->firstOrFail();
 
         // Act
-        $result = $service->getSeasons($bfaExpansion);
+        $result = $service->getSeasons(GameServerRegion::getDefaultRegion(), $bfaExpansion);
 
         // Assert
         $this->assertNotEmpty($result);
@@ -59,7 +59,7 @@ final class GetSeasonsTest extends PublicTestCase
         $bfaExpansion = Expansion::where('key', Expansion::EXPANSION_BFA)->firstOrFail();
 
         // Act
-        $result = $service->getSeasons($bfaExpansion);
+        $result = $service->getSeasons(GameServerRegion::getDefaultRegion(), $bfaExpansion);
 
         // Assert
         $this->assertCount(4, $result);
@@ -73,8 +73,8 @@ final class GetSeasonsTest extends PublicTestCase
         $bfaExpansion = Expansion::where('key', Expansion::EXPANSION_BFA)->firstOrFail();
 
         // Act
-        $result1 = $service->getSeasons($bfaExpansion);
-        $result2 = $service->getSeasons($bfaExpansion);
+        $result1 = $service->getSeasons(GameServerRegion::getDefaultRegion(), $bfaExpansion);
+        $result2 = $service->getSeasons(GameServerRegion::getDefaultRegion(), $bfaExpansion);
 
         // Assert
         $this->assertEquals($result1->pluck('id'), $result2->pluck('id'));
@@ -88,7 +88,7 @@ final class GetSeasonsTest extends PublicTestCase
         $bfaExpansion = Expansion::where('key', Expansion::EXPANSION_BFA)->firstOrFail();
 
         // Act
-        $result = $service->getSeasons($bfaExpansion);
+        $result = $service->getSeasons(GameServerRegion::getDefaultRegion(), $bfaExpansion);
 
         // Assert
         $previousStart = null;

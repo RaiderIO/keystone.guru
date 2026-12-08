@@ -50,7 +50,7 @@ final class GetCurrentAffixGroupTest extends PublicTestCase
      * @throws Exception
      */
     #[Test]
-    public function getCurrentAffixGroup_givenNoRegionWhileAEuropeanUserIsLoggedIn_returnsTheDefaultRegionsAffixGroup(): void
+    public function getCurrentAffixGroup_givenTheDefaultRegionWhileAEuropeanUserIsLoggedIn_returnsTheDefaultRegionsAffixGroup(): void
     {
         // Arrange - Tuesday 2026-09-15 20:00 UTC: the Americas (the default region) have reset, Europe has not
         $this->travelTo(Carbon::create(2026, 9, 15, 20, 0, 0, 'UTC'));
@@ -69,7 +69,7 @@ final class GetCurrentAffixGroupTest extends PublicTestCase
             $this->actingAs($europeanUser);
 
             // Act
-            $affixGroup = $service->getCurrentAffixGroup($midnightS2);
+            $affixGroup = $service->getCurrentAffixGroup($midnightS2, GameServerRegion::getDefaultRegion());
 
             // Assert
             $this->assertNotNull($affixGroup);

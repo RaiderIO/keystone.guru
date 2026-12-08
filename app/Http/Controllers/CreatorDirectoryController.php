@@ -31,11 +31,11 @@ class CreatorDirectoryController extends Controller
         return view('creator.directory', [
             'creators' => $creatorDirectoryService->paginateCreators(
                 $gameVersion,
+                $userOrDefaultRegion,
                 $search,
                 $category?->id,
                 $dungeon,
                 $sort,
-                region: $userOrDefaultRegion,
             ),
             'search'           => $search,
             'categories'       => DungeonRouteCollectionCategory::all(),

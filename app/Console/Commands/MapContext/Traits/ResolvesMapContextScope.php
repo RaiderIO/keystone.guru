@@ -4,6 +4,7 @@ namespace App\Console\Commands\MapContext\Traits;
 
 use App\Console\Commands\MapContext\Enums\MapContextScope;
 use App\Models\Dungeon;
+use App\Models\GameServerRegion;
 use App\Models\GameVersion\GameVersion;
 use App\Service\Season\SeasonServiceInterface;
 use Illuminate\Support\Collection;
@@ -57,18 +58,19 @@ trait ResolvesMapContextScope
     private function priorityDungeonIds(SeasonServiceInterface $seasonService): Collection
     {
         $dungeonIds = collect();
+        $region     = GameServerRegion::getDefaultRegion();
 
         foreach (GameVersion::active()->get() as $gameVersion) {
             if (!$gameVersion->has_seasons) {
                 continue;
             }
 
-            $currentSeason = $seasonService->getCurrentSeason($gameVersion->expansion);
+            $currentSeason = $seasonService->getCurrentSeason($region, $gameVersion->expansion);
             if ($currentSeason !== null) {
                 $dungeonIds = $dungeonIds->merge($currentSeason->dungeons()->pluck('dungeons.id'));
             }
 
-            $nextSeason = $seasonService->getNextSeasonOfExpansion($gameVersion->expansion);
+            $nextSeason = $seasonService->getNextSeasonOfExpansion($region, $gameVersion->expansion);
             if ($nextSeason !== null) {
                 $dungeonIds = $dungeonIds->merge($nextSeason->dungeons()->pluck('dungeons.id'));
             }

@@ -6,6 +6,7 @@ use App\Logic\MDT\Exception\ImportWarning;
 use App\Models\Arrow;
 use App\Models\Brushline;
 use App\Models\DungeonRoute\DungeonRoute;
+use App\Models\GameServerRegion;
 use App\Models\Polyline;
 use App\Service\MDT\MDTExportStringServiceInterface;
 use App\Service\MDT\MDTImportStringServiceInterface;
@@ -39,6 +40,7 @@ abstract class MDTImportStringServiceTestBase extends MDTExportStringServiceTest
                 sandbox: true,
                 save: false,
                 assignNotesToPulls: $assignNotesToPulls,
+                region: GameServerRegion::getDefaultRegion(),
             );
     }
 

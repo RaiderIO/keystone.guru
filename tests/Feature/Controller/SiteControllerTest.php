@@ -377,8 +377,8 @@ final class SiteControllerTest extends PublicTestCase
         $expansion    = GameVersion::getUserOrDefaultGameVersion($europeanUser)->expansion;
 
         $seasonService = app(SeasonServiceInterface::class);
-        $europeSeason  = $seasonService->getCurrentSeason($expansion, $europe);
-        $defaultSeason = $seasonService->getCurrentSeason($expansion, GameServerRegion::getDefaultRegion());
+        $europeSeason  = $seasonService->getCurrentSeason($europe, $expansion);
+        $defaultSeason = $seasonService->getCurrentSeason(GameServerRegion::getDefaultRegion(), $expansion);
         $this->assertNotSame($defaultSeason?->id, $europeSeason?->id, 'The regions should be in different seasons at this time');
 
         try {
