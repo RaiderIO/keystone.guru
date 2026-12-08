@@ -23,10 +23,29 @@ class ParsedCombatLogRepository extends DatabaseRepository implements ParsedComb
             ->update(['retry_after' => $retryAfter]) > 0;
     }
 
-    public function claimDueRetry(int $runId, Carbon $now): bool
+    public function claimDueRetry(int $runId, Carbon $now): ?Carbon
     {
-        return $this->dueForRetry(ParsedCombatLog::query()->where('run_id', $runId), $now)
+        /** @var Carbon|null $updatedAtBeforeClaim */
+        $updatedAtBeforeClaim = $this->dueForRetry(ParsedCombatLog::query()->where('run_id', $runId), $now)
+            ->value('updated_at');
+
+        if ($updatedAtBeforeClaim === null) {
+            return null;
+        }
+
+        $claimed = $this->dueForRetry(ParsedCombatLog::query()->where('run_id', $runId), $now)
+            ->where('updated_at', $updatedAtBeforeClaim)
             ->update(['updated_at' => $now]) > 0;
+
+        return $claimed ? $updatedAtBeforeClaim : null;
+    }
+
+    public function releaseRetryClaim(int $runId, Carbon $claimedAt, Carbon $updatedAtBeforeClaim): bool
+    {
+        return ParsedCombatLog::query()
+            ->where('run_id', $runId)
+            ->where('updated_at', $claimedAt)
+            ->update(['updated_at' => $updatedAtBeforeClaim]) > 0;
     }
 
     public function getRunIdsNotDueForRetry(array $runIds, Carbon $now): array

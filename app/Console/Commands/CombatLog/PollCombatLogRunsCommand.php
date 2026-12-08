@@ -404,7 +404,8 @@ class PollCombatLogRunsCommand extends Command
         // out to yield nothing - which can be after midnight, on a retried or backlogged job (#4173).
         $criteriaDate = Carbon::now()->toDateString();
 
-        $isFirstAttempt = false;
+        $isFirstAttempt       = false;
+        $updatedAtBeforeClaim = null;
 
         if (!$force) {
             $now = Carbon::now();
@@ -422,11 +423,15 @@ class PollCombatLogRunsCommand extends Command
 
             // An existing row only lets the run through when it is due for its one retry, and the claim
             // is a conditional update, so of two racing invocations only one gets it.
-            if (!$isFirstAttempt && !$this->parsedCombatLogRepository->claimDueRetry($run->id, $now)) {
-                $knownRunIds[$run->id] = true;
-                $dispatchCounts['skippedParsed']++;
+            if (!$isFirstAttempt) {
+                $updatedAtBeforeClaim = $this->parsedCombatLogRepository->claimDueRetry($run->id, $now);
 
-                return;
+                if ($updatedAtBeforeClaim === null) {
+                    $knownRunIds[$run->id] = true;
+                    $dispatchCounts['skippedParsed']++;
+
+                    return;
+                }
             }
         }
 
@@ -448,10 +453,12 @@ class PollCombatLogRunsCommand extends Command
         } catch (Throwable $throwable) {
             // Without a job the claim above would leave the run unparsed forever; give it back so a later
             // poll can retry. This is the one delete of a ParsedCombatLog row outside the retention sweep,
-            // and it only ever removes the row this invocation inserted a moment ago - never the row of a
-            // run that was claimed for its retry, whose retry is then spent.
+            // and it only ever removes the row this invocation inserted a moment ago. A run claimed for its
+            // retry keeps its row and gets the unspent retry back instead.
             if ($isFirstAttempt) {
                 ParsedCombatLog::query()->where('run_id', $run->id)->delete();
+            } elseif ($updatedAtBeforeClaim !== null) {
+                $this->parsedCombatLogRepository->releaseRetryClaim($run->id, $now, $updatedAtBeforeClaim);
             }
 
             if ($budgetRecorded) {

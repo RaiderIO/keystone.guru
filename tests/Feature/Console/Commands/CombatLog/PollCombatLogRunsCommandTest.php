@@ -357,6 +357,54 @@ final class PollCombatLogRunsCommandTest extends PublicTestCase
      * @throws Exception
      */
     #[Test]
+    public function handle_givenRetryDispatchThrows_redispatchesItOnceOnALaterPoll(): void
+    {
+        // Arrange
+        Bus::fake();
+
+        $runId = 9105;
+        $run   = $this->makeRun($runId, $this->challengeModeId);
+
+        $timesRecorded   = 0;
+        $criteriaService = $this->makeCriteriaService(eligibleDungeons: collect([$this->dungeon]));
+        $criteriaService->method('shouldParse')->willReturn(true);
+        $criteriaService->method('recordParsed')->willReturnCallback(static function () use (&$timesRecorded): void {
+            if (++$timesRecorded === 1) {
+                throw new RuntimeException('criteria table unavailable');
+            }
+        });
+        app()->instance(CombatLogParsingCriteriaServiceInterface::class, $criteriaService);
+
+        $this->mockRaiderIOApiService(spreadRuns: [$run]);
+
+        $firstPoll = Carbon::now()->startOfSecond();
+
+        try {
+            $this->insertParsedCombatLogWithRetry($runId, retryAfter: $firstPoll->copy()->subMinute(), updatedAt: $firstPoll->copy()->subHour());
+
+            Carbon::setTestNow($firstPoll);
+
+            try {
+                $this->artisan('combatlog:pollruns')->run();
+            } catch (RuntimeException) {
+            }
+
+            // Act
+            Carbon::setTestNow($firstPoll->copy()->addHour());
+            $this->artisan('combatlog:pollruns')->assertSuccessful();
+
+            // Assert
+            Bus::assertDispatchedTimes(ProcessCombatLogSegments::class, 1);
+        } finally {
+            Carbon::setTestNow();
+            ParsedCombatLog::query()->where('run_id', $runId)->delete();
+        }
+    }
+
+    /**
+     * @throws Exception
+     */
+    #[Test]
     public function handle_givenRetryNotDueYet_skipsRun(): void
     {
         // Arrange
