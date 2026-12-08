@@ -7,6 +7,11 @@ return [
         'description' => 'La mayor parte de Keystone.guru está traducida por IA. Si una traducción suena mal, puedes sugerir una mejor aquí. Las sugerencias se revisan antes de pasar a formar parte del sitio, así que no aparecen de inmediato.',
         'choose'      => 'Elige el idioma con el que quieres ayudar:',
     ],
+    'progress' => [
+        'summary'     => ':human% por personas, :ai% por IA',
+        'human_label' => 'Traducido por personas',
+        'ai_label'    => 'Traducido solo por IA',
+    ],
     'locale' => [
         'title'       => 'Traducir: :language',
         'header'      => 'Traducir: :language',

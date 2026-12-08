@@ -531,6 +531,11 @@ return [
                     'facade'       => 'Estilo MDT',
                     'split_floors' => 'Estilo Blizzard',
                 ],
+                'mappingfacadetoggle' => [
+                    'facade'       => 'Editar en la fachada',
+                    'split_floors' => 'Editar por piso',
+                    'title'        => 'Recarga el editor. En la fachada, cada guardado se almacena en el piso que está debajo.',
+                ],
                 'mdtclones' => [
                     'mdt'        => 'Mostrar MDT',
                     'auto_solve' => 'Resolver automáticamente',

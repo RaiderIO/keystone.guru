@@ -531,6 +531,11 @@ return [
                     'facade'       => 'MDT 스타일',
                     'split_floors' => '블리자드 스타일',
                 ],
+                'mappingfacadetoggle' => [
+                    'facade'       => '파사드에서 편집',
+                    'split_floors' => '층별로 편집',
+                    'title'        => '편집기를 다시 불러옵니다. 파사드에서는 저장할 때마다 편집한 객체 아래에 있는 층에 저장됩니다.',
+                ],
                 'mdtclones' => [
                     'mdt'        => 'MDT 보기',
                     'auto_solve' => '자동 해결',

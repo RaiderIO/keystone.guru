@@ -44,6 +44,10 @@ return [
         'bio' => [
             'max' => '',
         ],
+        'facade_location' => [
+            'outside_floor_union_areas'   => '',
+            'straddles_floor_union_areas' => '',
+        ],
         'pinned_dungeon_routes' => [
             'max'    => '',
             'exists' => '',

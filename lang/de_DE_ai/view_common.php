@@ -531,6 +531,11 @@ return [
                     'facade'       => 'MDT-Stil',
                     'split_floors' => 'Blizzard-Stil',
                 ],
+                'mappingfacadetoggle' => [
+                    'facade'       => 'In der Fassade bearbeiten',
+                    'split_floors' => 'Pro Etage bearbeiten',
+                    'title'        => 'Lädt den Editor neu. In der Fassade wird jede Speicherung auf der Etage darunter abgelegt.',
+                ],
                 'mdtclones' => [
                     'mdt'        => 'MDT anzeigen',
                     'auto_solve' => 'Automatisch lösen',

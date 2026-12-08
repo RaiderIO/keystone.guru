@@ -7,6 +7,11 @@ return [
         'description' => 'Der Großteil von Keystone.guru wird von KI übersetzt. Wenn eine Übersetzung falsch klingt, kannst du hier eine bessere vorschlagen. Vorschläge werden geprüft, bevor sie Teil der Website werden, daher erscheinen sie nicht sofort.',
         'choose'      => 'Wähle die Sprache, bei der du helfen möchtest:',
     ],
+    'progress' => [
+        'summary'     => ':human% von Menschen, :ai% KI',
+        'human_label' => 'Von Menschen übersetzt',
+        'ai_label'    => 'Nur von KI übersetzt',
+    ],
     'locale' => [
         'title'       => 'Übersetzen: :language',
         'header'      => 'Übersetzen: :language',

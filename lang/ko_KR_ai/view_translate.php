@@ -7,6 +7,11 @@ return [
         'description' => 'Keystone.guru의 대부분은 AI가 번역했습니다. 번역이 어색하다면 여기에서 더 나은 번역을 제안할 수 있습니다. 제안은 사이트에 반영되기 전에 검토되므로 바로 표시되지 않습니다.',
         'choose'      => '도움을 주고 싶은 언어를 선택하세요:',
     ],
+    'progress' => [
+        'summary'     => '사람 번역 :human%, AI :ai%',
+        'human_label' => '사람이 번역함',
+        'ai_label'    => 'AI로만 번역됨',
+    ],
     'locale' => [
         'title'       => ':language(으)로 번역',
         'header'      => ':language(으)로 번역',
