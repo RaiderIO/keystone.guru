@@ -10,7 +10,6 @@ use App\Repositories\Interfaces\SeasonRepositoryInterface;
 use App\Service\Cache\Traits\RemembersToFile;
 use App\Service\Expansion\ExpansionService;
 use App\Service\Season\Dtos\SeasonWeek;
-use App\Traits\UserCurrentTime;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use UnexpectedValueException;
@@ -25,7 +24,6 @@ use UnexpectedValueException;
 class SeasonService implements SeasonServiceInterface
 {
     use RemembersToFile;
-    use UserCurrentTime;
 
     /**
      * @var Collection<int, Season>

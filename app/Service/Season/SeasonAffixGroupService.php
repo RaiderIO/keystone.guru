@@ -8,7 +8,6 @@ use App\Models\Expansion;
 use App\Models\GameServerRegion;
 use App\Models\Season;
 use App\Service\Season\Dtos\WeeklyAffixGroup;
-use App\Traits\UserCurrentTime;
 use Exception;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -24,8 +23,6 @@ use Illuminate\Support\Facades\Log;
  */
 class SeasonAffixGroupService implements SeasonAffixGroupServiceInterface
 {
-    use UserCurrentTime;
-
     public function __construct(
         private readonly SeasonServiceInterface $seasonService,
     ) {

@@ -21,7 +21,6 @@ use App\Service\KillZone\Exceptions\KillZoneDeleteRefusedException;
 use Exception;
 use Illuminate\Broadcasting\BroadcastException;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
@@ -160,6 +159,7 @@ class KillZoneService implements KillZoneServiceInterface
     public function saveKillZone(
         DungeonRoute $dungeonroute,
         array        $data,
+        ?User        $user,
         bool         $recalculateEnemyForces = true,
     ): KillZone {
         $enemyIds = $data['enemies'] ?? null;
@@ -275,11 +275,8 @@ class KillZoneService implements KillZoneServiceInterface
                 $killZone->setRelation('floor', $submittedFacadeLatLng->getFloor());
             }
 
-            if (Auth::check()) {
+            if ($user !== null) {
                 // Something's updated; broadcast it
-                /** @var User $user */
-                $user = Auth::user();
-
                 // afterCommit: collaborators must not be told about a pull that a rollback (or a
                 // retried attempt) then took away again - they would render enemies that are not
                 // part of it. Runs immediately when no transaction is open.
@@ -299,11 +296,11 @@ class KillZoneService implements KillZoneServiceInterface
         return $killZone;
     }
 
-    public function deleteKillZone(DungeonRoute $dungeonRoute, KillZone $killZone): int
+    public function deleteKillZone(DungeonRoute $dungeonRoute, KillZone $killZone, ?User $user): int
     {
         // KillZone::deleting cascades into kill_zone_enemies and kill_zone_spells, and the route's enemy_forces and
         // change log follow - six writes that must land together or not at all
-        return DB::transaction(function () use ($killZone, $dungeonRoute): int {
+        return DB::transaction(function () use ($killZone, $dungeonRoute, $user): int {
             // Re-read per attempt: Model::delete() flips `exists` to false and that survives a
             // rollback, so a retried attempt would find the instance already "deleted", return
             // null and delete nothing while every other write in here re-ran
@@ -318,10 +315,7 @@ class KillZoneService implements KillZoneServiceInterface
                 throw new KillZoneDeleteRefusedException('Unable to delete pull');
             }
 
-            if (Auth::check()) {
-                /** @var User $user */
-                $user = Auth::user();
-
+            if ($user !== null) {
                 // afterCommit: collaborators must not be told the pull is gone while it can
                 // still come back through a rollback or a retried attempt
                 DB::afterCommit(static function () use ($dungeonRoute, $user, $freshKillZone): void {

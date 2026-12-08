@@ -119,9 +119,11 @@ class AjaxKillZoneController extends Controller
             // transaction a failure in between committed the delete and never ran the insert, so the
             // pull was permanently emptied (#4260). Retried because `kill_zone_enemies` is one of the
             // most contended tables in the app (#4239).
+            $user   = $request->user();
             $result = DB::transaction(fn(): KillZone => $killZoneService->saveKillZone(
                 $dungeonRoute,
                 $data,
+                $user,
                 $isUpdate,
             ), 3);
         } catch (AuthorizationException|HttpException $deliberateResponse) {
@@ -165,6 +167,7 @@ class AjaxKillZoneController extends Controller
         Gate::authorize('edit', $dungeonRoute);
 
         $validated = $request->validated();
+        $user      = $request->user();
 
         // Set by the batch loop below so the response can name the pull that could not be saved,
         // even though the failure now has to travel out of the transaction as an exception
@@ -182,6 +185,7 @@ class AjaxKillZoneController extends Controller
                 $killZoneService,
                 $dungeonRoute,
                 $validated,
+                $user,
                 &$notFoundKillZoneId,
                 &$killZoneIds,
             ): int {
@@ -206,6 +210,7 @@ class AjaxKillZoneController extends Controller
                             $killZoneService->saveKillZone(
                                 $dungeonRoute,
                                 $kzDataWithoutEnemies,
+                                $user,
                                 false,
                             ),
                         );
@@ -324,7 +329,7 @@ class AjaxKillZoneController extends Controller
         Gate::authorize('edit', $dungeonRoute);
 
         try {
-            $enemyForces = $killZoneService->deleteKillZone($dungeonRoute, $killZone);
+            $enemyForces = $killZoneService->deleteKillZone($dungeonRoute, $killZone, $request->user());
         } catch (KillZoneDeleteRefusedException $exception) {
             report($exception);
 

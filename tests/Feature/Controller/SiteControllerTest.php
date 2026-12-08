@@ -326,6 +326,25 @@ final class SiteControllerTest extends PublicTestCase
     }
 
     #[Test]
+    public function affixes_givenUserWithTimezone_rendersStartDateHeaderInThatTimezone(): void
+    {
+        // Arrange
+        $user = User::factory()->create(['timezone' => 'Pacific/Chatham']);
+        $this->actingAs($user);
+
+        try {
+            // Act
+            $response = $this->get(route('misc.affixes'));
+
+            // Assert
+            $response->assertOk();
+            $response->assertSee(sprintf(__('view_misc.affixes.start_date'), 'Pacific/Chatham'));
+        } finally {
+            $user->delete();
+        }
+    }
+
+    #[Test]
     #[DataProvider('affixes_givenNonEnglishLocale_rendersRegionNameInThatLocaleOrEnglish_dataProvider')]
     public function affixes_givenNonEnglishLocale_rendersRegionNameInThatLocaleOrEnglish(?string $germanRegionName, bool $expectsEnglish): void
     {

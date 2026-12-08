@@ -3,6 +3,7 @@
 namespace Tests\Feature\Controller\Ajax;
 
 use App\Events\Models\KillZone\KillZoneChangedEvent;
+use App\Events\Models\KillZone\KillZoneDeletedEvent;
 use App\Logic\Structs\LatLng;
 use App\Models\Dungeon;
 use App\Models\DungeonRoute\DungeonRoute;
@@ -554,6 +555,63 @@ final class AjaxKillZoneControllerTest extends DungeonRouteTestBase
             ]);
         } finally {
             $this->deleteKillZones();
+        }
+    }
+
+    #[Test]
+    public function store_givenLoggedInUser_returnsSuccessAndBroadcastsChangeByThatUser(): void
+    {
+        // Arrange
+        Event::fake([KillZoneChangedEvent::class]);
+        $user     = User::factory()->create();
+        $killZone = $this->createKillZoneOnRoute($this->dungeonRoute);
+
+        try {
+            $this->actingAs($user);
+
+            // Act
+            $response = $this->put(sprintf('/ajax/%s/killzone/%s', $this->dungeonRoute->public_key, $killZone->id), [
+                'color'   => '#ff0000',
+                'index'   => 1,
+                'enemies' => [],
+                'spells'  => [],
+            ]);
+
+            // Assert
+            $response->assertSuccessful();
+            Event::assertDispatched(
+                KillZoneChangedEvent::class,
+                static fn(KillZoneChangedEvent $event): bool => $event->broadcastWith()['user']['public_key'] === $user->public_key,
+            );
+        } finally {
+            $this->deleteKillZones();
+            $user->delete();
+        }
+    }
+
+    #[Test]
+    public function delete_givenLoggedInUser_returnsSuccessAndBroadcastsDeleteByThatUser(): void
+    {
+        // Arrange
+        Event::fake([KillZoneDeletedEvent::class]);
+        $user     = User::factory()->create();
+        $killZone = $this->createKillZoneOnRoute($this->dungeonRoute);
+
+        try {
+            $this->actingAs($user);
+
+            // Act
+            $response = $this->delete(sprintf('/ajax/%s/killzone/%s', $this->dungeonRoute->public_key, $killZone->id));
+
+            // Assert
+            $response->assertSuccessful();
+            Event::assertDispatched(
+                KillZoneDeletedEvent::class,
+                static fn(KillZoneDeletedEvent $event): bool => $event->broadcastWith()['user']['public_key'] === $user->public_key,
+            );
+        } finally {
+            $this->deleteKillZones();
+            $user->delete();
         }
     }
 

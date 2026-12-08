@@ -67,30 +67,6 @@ parameters:
 			path: app/Service/GameVersion/GameVersionService.php
 
 		-
-			message: '#^Calling Illuminate\\Support\\Facades\\Auth\:\:check\(\) is forbidden, reads request state below the request layer, see \.claude/CLAUDE\.md "Request state stays in the request layer"\. \[Illuminate\\Support\\Facades\\Auth\:\:check\(\) matches Illuminate\\Support\\Facades\\Auth\:\:\*\(\)\]$#'
-			identifier: requestState.facade
-			count: 2
-			path: app/Service/KillZone/KillZoneService.php
-
-		-
-			message: '#^Calling Illuminate\\Support\\Facades\\Auth\:\:user\(\) is forbidden, reads request state below the request layer, see \.claude/CLAUDE\.md "Request state stays in the request layer"\. \[Illuminate\\Support\\Facades\\Auth\:\:user\(\) matches Illuminate\\Support\\Facades\\Auth\:\:\*\(\)\]$#'
-			identifier: requestState.facade
-			count: 2
-			path: app/Service/KillZone/KillZoneService.php
-
-		-
-			message: '#^Calling Illuminate\\Support\\Facades\\Auth\:\:user\(\) is forbidden, reads request state below the request layer, see \.claude/CLAUDE\.md "Request state stays in the request layer"\. \[Illuminate\\Support\\Facades\\Auth\:\:user\(\) matches Illuminate\\Support\\Facades\\Auth\:\:\*\(\)\]$#'
-			identifier: requestState.facade
-			count: 1
-			path: app/Service/Season/SeasonAffixGroupService.php
-
-		-
-			message: '#^Calling Illuminate\\Support\\Facades\\Auth\:\:user\(\) is forbidden, reads request state below the request layer, see \.claude/CLAUDE\.md "Request state stays in the request layer"\. \[Illuminate\\Support\\Facades\\Auth\:\:user\(\) matches Illuminate\\Support\\Facades\\Auth\:\:\*\(\)\]$#'
-			identifier: requestState.facade
-			count: 1
-			path: app/Service/Season/SeasonService.php
-
-		-
 			message: '#^Calling Laravel\\Pennant\\Feature\:\:active\(\) is forbidden, resolves a feature for the implicit current user below the request layer, pass the scope to Feature\:\:for\(\), see \.claude/CLAUDE\.md "Request state stays in the request layer"\. \[Laravel\\Pennant\\Feature\:\:active\(\) matches Laravel\\Pennant\\Feature\:\:\*\(\)\]$#'
 			identifier: requestState.pennant
 			count: 1

@@ -38,9 +38,9 @@ trait SavesPullOrder
             ], $pullIds, array_keys($pullIds)),
         ]);
 
-        DB::transaction(function () use ($dungeonRoute, $massData): void {
+        DB::transaction(function () use ($dungeonRoute, $massData, $user): void {
             foreach ($massData['killzones'] as $killZoneData) {
-                $this->killZoneService->saveKillZone($dungeonRoute, $killZoneData, false);
+                $this->killZoneService->saveKillZone($dungeonRoute, $killZoneData, $user, false);
             }
         }, 3);
     }

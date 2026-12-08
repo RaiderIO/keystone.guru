@@ -5,6 +5,7 @@ use App\Models\Expansion;
 use App\Models\Season;
 use App\Service\Season\SeasonServiceInterface;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Collection;
 
 /**
@@ -46,7 +47,7 @@ $now = Carbon::now();
     </tr>
     <tr>
         <th>
-            {{ sprintf(__('view_misc.affixes.start_date'), $seasonService->getUserTimezone()) }}
+            {{ sprintf(__('view_misc.affixes.start_date'), Auth::user()?->timezone ?? config('app.timezone')) }}
         </th>
         @foreach($firstAffixGroup->affixGroupCouplings as $affixGroupCoupling)
             <th>

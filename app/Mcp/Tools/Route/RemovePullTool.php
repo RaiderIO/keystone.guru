@@ -70,7 +70,7 @@ class RemovePullTool extends McpTool
         $this->consumeRateLimit($user, 'edit_pull', (int)config('keystoneguru.api.mcp.edit_pull_per_hour'));
 
         try {
-            $enemyForces = $this->killZoneService->deleteKillZone($dungeonRoute, $killZone);
+            $enemyForces = $this->killZoneService->deleteKillZone($dungeonRoute, $killZone, $user);
         } catch (KillZoneDeleteRefusedException $exception) {
             report($exception);
 
