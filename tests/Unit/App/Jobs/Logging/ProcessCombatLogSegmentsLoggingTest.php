@@ -46,7 +46,7 @@ final class ProcessCombatLogSegmentsLoggingTest extends PublicTestCase
         $log = app(ProcessCombatLogSegmentsLoggingInterface::class);
 
         // Act
-        $log->handleSegmentsNotAvailable(37830910);
+        $log->handleSegmentsNotAvailable(37830910, 'upstream_error');
     }
 
     /**

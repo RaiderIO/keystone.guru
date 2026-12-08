@@ -7,6 +7,7 @@ use App\Service\CombatLogEvent\CombatLogEventServiceInterface;
 use App\Service\RaiderIO\Dtos\CombatLogSegmentsResponse;
 use App\Service\RaiderIO\Dtos\SearchAdvancedRunsFilter;
 use App\Service\RaiderIO\Dtos\SearchAdvancedRunsResponse;
+use App\Service\RaiderIO\Enums\CombatLogSegmentsUnavailableReason;
 use App\Service\RaiderIO\RaiderIOKeystoneGuruApiService;
 use App\Service\Season\SeasonServiceInterface;
 use Illuminate\Support\Carbon;
@@ -153,14 +154,14 @@ final class RaiderIOKeystoneGuruApiServiceTest extends PublicTestCase
         $result = $this->service->getCombatLogSegmentsForRun(new \App\Models\Season(), 1);
 
         // Assert
-        $this->assertInstanceOf(CombatLogSegmentsResponse::class, $result);
-        $this->assertCount(1, $result->segments);
-        $this->assertSame(1, $result->segments[0]->id);
-        $this->assertNotEmpty($result->segments[0]->downloadUrl);
+        $this->assertInstanceOf(CombatLogSegmentsResponse::class, $result->response);
+        $this->assertCount(1, $result->getSegments());
+        $this->assertSame(1, $result->getSegments()[0]->id);
+        $this->assertNotEmpty($result->getSegments()[0]->downloadUrl);
     }
 
     #[Test]
-    public function getCombatLogSegmentsForRun_givenNoFilesInS3_returnsNull(): void
+    public function getCombatLogSegmentsForRun_givenNoFilesInS3_returnsNotUploadedYet(): void
     {
         // Arrange
         Storage::fake('s3_combat_logs');
@@ -169,6 +170,6 @@ final class RaiderIOKeystoneGuruApiServiceTest extends PublicTestCase
         $result = $this->service->getCombatLogSegmentsForRun(new \App\Models\Season(), 1);
 
         // Assert
-        $this->assertNull($result);
+        $this->assertSame(CombatLogSegmentsUnavailableReason::NotUploadedYet, $result->unavailableReason);
     }
 }

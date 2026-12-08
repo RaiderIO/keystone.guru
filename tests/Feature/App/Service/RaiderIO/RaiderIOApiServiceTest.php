@@ -14,6 +14,7 @@ use App\Service\Coordinates\CoordinatesServiceInterface;
 use App\Service\RaiderIO\Dtos\CombatLogSegmentsResponse;
 use App\Service\RaiderIO\Dtos\HeatmapDataFilter;
 use App\Service\RaiderIO\Dtos\SearchAdvancedRunsFilter;
+use App\Service\RaiderIO\Enums\CombatLogSegmentsUnavailableReason;
 use App\Service\RaiderIO\Exceptions\InvalidApiResponseException;
 use App\Service\RaiderIO\Logging\RaiderIOApiServiceLoggingInterface;
 use App\Service\RaiderIO\RaiderIOApiService;
@@ -85,12 +86,13 @@ final class RaiderIOApiServiceTest extends PublicTestCase
         $this->assertStringContainsString(sprintf('keystone_run_id=%d', self::RUN_ID), $capturedUrl);
         $this->assertStringContainsString(sprintf('access_key=%s', self::ACCESS_KEY), $capturedUrl);
 
-        $this->assertInstanceOf(CombatLogSegmentsResponse::class, $result);
-        $this->assertSame(1348248, $result->sourceUserId);
-        $this->assertCount(2, $result->segments);
-        $this->assertSame(1, $result->segments[0]->id);
-        $this->assertSame('trash', $result->segments[0]->type);
-        $this->assertSame('https://s3/01_trash.txt.gz', $result->segments[0]->downloadUrl);
+        $this->assertNull($result->unavailableReason);
+        $this->assertInstanceOf(CombatLogSegmentsResponse::class, $result->response);
+        $this->assertSame(1348248, $result->response->sourceUserId);
+        $this->assertCount(2, $result->getSegments());
+        $this->assertSame(1, $result->getSegments()[0]->id);
+        $this->assertSame('trash', $result->getSegments()[0]->type);
+        $this->assertSame('https://s3/01_trash.txt.gz', $result->getSegments()[0]->downloadUrl);
     }
 
     /**
@@ -119,7 +121,7 @@ final class RaiderIOApiServiceTest extends PublicTestCase
      * @throws Exception
      */
     #[Test]
-    public function getCombatLogSegmentsForRun_givenInvalidResponse_returnsNull(): void
+    public function getCombatLogSegmentsForRun_givenInvalidResponse_returnsUpstreamError(): void
     {
         // Arrange
         $this->log->expects($this->once())->method('getCombatLogSegmentsForRunInvalidResponse');
@@ -130,7 +132,8 @@ final class RaiderIOApiServiceTest extends PublicTestCase
         $result = $service->getCombatLogSegmentsForRun($this->makeSeason(), self::RUN_ID);
 
         // Assert
-        $this->assertNull($result);
+        $this->assertNull($result->response);
+        $this->assertSame(CombatLogSegmentsUnavailableReason::UpstreamError, $result->unavailableReason);
     }
 
     /**
@@ -156,7 +159,7 @@ final class RaiderIOApiServiceTest extends PublicTestCase
         $result = $service->getCombatLogSegmentsForRun($this->makeSeason(), self::RUN_ID);
 
         // Assert
-        $this->assertNull($result);
+        $this->assertSame(CombatLogSegmentsUnavailableReason::NotUploadedYet, $result->unavailableReason);
     }
 
     /**
@@ -236,7 +239,128 @@ final class RaiderIOApiServiceTest extends PublicTestCase
         $result = $service->getCombatLogSegmentsForRun($this->makeSeason(), self::RUN_ID);
 
         // Assert
-        $this->assertNull($result);
+        $this->assertSame(CombatLogSegmentsUnavailableReason::UpstreamError, $result->unavailableReason);
+    }
+
+    /**
+     * @throws Exception
+     */
+    #[Test]
+    public function getCombatLogSegmentsForRun_givenNoLoggedRun404_returnsNotUploadedYet(): void
+    {
+        // Arrange
+        $this->log->expects($this->once())->method('getCombatLogSegmentsForRunNotYetAvailable');
+        $service = $this->makeService(fn(): array => [
+            'body' => json_encode([
+                'statusCode' => Http::NOT_FOUND,
+                'error'      => 'Not Found',
+                'message'    => 'No logged run found for this keystone run',
+            ], JSON_THROW_ON_ERROR),
+            'httpCode' => Http::NOT_FOUND,
+        ]);
+
+        // Act
+        $result = $service->getCombatLogSegmentsForRun($this->makeSeason(), self::RUN_ID);
+
+        // Assert
+        $this->assertSame(CombatLogSegmentsUnavailableReason::NotUploadedYet, $result->unavailableReason);
+    }
+
+    /**
+     * @throws Exception
+     */
+    #[Test]
+    public function getCombatLogSegmentsForRun_givenHapiRouteNotFound_returnsUpstreamError(): void
+    {
+        // Arrange
+        $service = $this->makeService(fn(): array => [
+            'body' => json_encode([
+                'statusCode' => Http::NOT_FOUND,
+                'error'      => 'Not Found',
+                'message'    => 'Not Found',
+            ], JSON_THROW_ON_ERROR),
+            'httpCode' => Http::NOT_FOUND,
+        ]);
+
+        // Act
+        $result = $service->getCombatLogSegmentsForRun($this->makeSeason(), self::RUN_ID);
+
+        // Assert
+        $this->assertSame(CombatLogSegmentsUnavailableReason::UpstreamError, $result->unavailableReason);
+    }
+
+    /**
+     * @throws Exception
+     */
+    #[Test]
+    public function getCombatLogSegmentsForRun_given500HtmlBody_returnsUpstreamError(): void
+    {
+        // Arrange
+        $loggedHttpCode = null;
+        $this->log->expects($this->once())
+            ->method('getCombatLogSegmentsForRunInvalidResponse')
+            ->willReturnCallback(static function (int $runId, string $url, int $httpCode) use (&$loggedHttpCode): void {
+                $loggedHttpCode = $httpCode;
+            });
+        $service = $this->makeService(fn(): array => [
+            'body'     => '<html><body><h1>500 Internal Server Error</h1></body></html>',
+            'httpCode' => Http::INTERNAL_SERVER_ERROR,
+        ]);
+
+        // Act
+        $result = $service->getCombatLogSegmentsForRun($this->makeSeason(), self::RUN_ID);
+
+        // Assert
+        $this->assertSame(CombatLogSegmentsUnavailableReason::UpstreamError, $result->unavailableReason);
+        $this->assertSame(Http::INTERNAL_SERVER_ERROR, $loggedHttpCode);
+    }
+
+    /**
+     * @throws Exception
+     */
+    #[Test]
+    public function getCombatLogSegmentsForRun_given403_returnsAccessDenied(): void
+    {
+        // Arrange
+        $this->log->expects($this->once())->method('getCombatLogSegmentsForRunAccessDenied');
+        $service = $this->makeService(fn(): array => [
+            'body' => json_encode([
+                'statusCode' => Http::FORBIDDEN,
+                'error'      => 'Forbidden',
+                'message'    => 'Application does not have the combat_log_download feature',
+            ], JSON_THROW_ON_ERROR),
+            'httpCode' => Http::FORBIDDEN,
+        ]);
+
+        // Act
+        $result = $service->getCombatLogSegmentsForRun($this->makeSeason(), self::RUN_ID);
+
+        // Assert
+        $this->assertSame(CombatLogSegmentsUnavailableReason::AccessDenied, $result->unavailableReason);
+    }
+
+    /**
+     * Raider.IO filters out the segments it flagged as errored, so a source whose segments all errored
+     * answers 200 with an empty list.
+     *
+     * @throws Exception
+     */
+    #[Test]
+    public function getCombatLogSegmentsForRun_givenAllErrorSegments_returnsEmptySegments(): void
+    {
+        // Arrange
+        $this->log->expects($this->once())->method('getCombatLogSegmentsForRunEmptySegments');
+        $service = $this->makeService(fn(): string => json_encode([
+            'sourceUserId' => 1348248,
+            'segments'     => [],
+        ], JSON_THROW_ON_ERROR));
+
+        // Act
+        $result = $service->getCombatLogSegmentsForRun($this->makeSeason(), self::RUN_ID);
+
+        // Assert
+        $this->assertNull($result->response);
+        $this->assertSame(CombatLogSegmentsUnavailableReason::EmptySegments, $result->unavailableReason);
     }
 
     /**
@@ -730,10 +854,20 @@ final class RaiderIOApiServiceTest extends PublicTestCase
         $seasonService ??= $this->createStubPublic(SeasonServiceInterface::class);
         $service = $this->getStubBuilder(RaiderIOApiService::class)
             ->setConstructorArgs([$coordinatesService, $seasonService, $this->log])
-            ->onlyMethods(['curlGet'])
+            ->onlyMethods(['curlGet', 'curlGetResponse'])
             ->getStub();
 
         $service->method('curlGet')->willReturnCallback($curlCallback);
+        $service->method('curlGetResponse')->willReturnCallback(static function (string $url) use ($curlCallback): array {
+            $response = $curlCallback($url);
+
+            return (is_array($response) ? $response : ['body' => $response]) + [
+                'httpCode'        => Http::OK,
+                'errorNumber'     => 0,
+                'errorMessage'    => '',
+                'durationSeconds' => 0.0,
+            ];
+        });
 
         return $service;
     }

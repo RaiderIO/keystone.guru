@@ -6,7 +6,7 @@ interface ProcessCombatLogSegmentsLoggingInterface
 {
     public function handleStart(int $runId, int $combatLogVersion): void;
 
-    public function handleSegmentsNotAvailable(int $runId): void;
+    public function handleSegmentsNotAvailable(int $runId, string $reason): void;
 
     public function handleDownloadingSegment(int $runId, int $segmentId, string $downloadUrl, string $tempPath): void;
 

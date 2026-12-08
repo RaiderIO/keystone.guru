@@ -9,12 +9,14 @@ use App\Service\CombatLogEvent\Dtos\CombatLogEventFilter;
 use App\Service\Coordinates\CoordinatesServiceInterface;
 use App\Service\RaiderIO\Dtos\CombatLogSegment;
 use App\Service\RaiderIO\Dtos\CombatLogSegmentsResponse;
+use App\Service\RaiderIO\Dtos\CombatLogSegmentsResult;
 use App\Service\RaiderIO\Dtos\HeatmapDataFilter;
 use App\Service\RaiderIO\Dtos\HeatmapDataResponse\HeatmapDataResponse;
 use App\Service\RaiderIO\Dtos\RaiderIOHeatmapGridResponse;
 use App\Service\RaiderIO\Dtos\SearchAdvancedRun;
 use App\Service\RaiderIO\Dtos\SearchAdvancedRunsFilter;
 use App\Service\RaiderIO\Dtos\SearchAdvancedRunsResponse;
+use App\Service\RaiderIO\Enums\CombatLogSegmentsUnavailableReason;
 use App\Service\RaiderIO\Enums\RaiderIOFaction;
 use App\Service\RaiderIO\Exceptions\InvalidApiResponseException;
 use App\Service\RaiderIO\Logging\RaiderIOApiServiceLoggingInterface;
@@ -28,6 +30,13 @@ class RaiderIOApiService implements RaiderIOApiServiceInterface
     private const string SEARCH_ADVANCED_URL = 'https://raider.io/api/search-advanced';
 
     private const string SEGMENTS_URL = 'https://raider.io/api/v1/live-tracking/mythic-plus/combatlog-segments';
+
+    /** The 404 messages Raider.IO answers with while a run's combat log has not (fully) reached it yet. */
+    private const array SEGMENTS_NOT_UPLOADED_YET_MESSAGES = [
+        'No logged run found for this keystone run',
+        'No combat log sources found for this run',
+        'No combat log segments found for this run',
+    ];
 
     use Curl;
 
@@ -192,7 +201,7 @@ class RaiderIOApiService implements RaiderIOApiServiceInterface
         }
     }
 
-    public function getCombatLogSegmentsForRun(Season $season, int $runId, ?string $seasonSlug = null): ?CombatLogSegmentsResponse
+    public function getCombatLogSegmentsForRun(Season $season, int $runId, ?string $seasonSlug = null): CombatLogSegmentsResult
     {
         $this->log->getCombatLogSegmentsForRunStart($runId);
 
@@ -203,25 +212,28 @@ class RaiderIOApiService implements RaiderIOApiServiceInterface
         ]));
 
         try {
-            $response = $this->curlGet($url);
-            $json     = json_decode($response, true);
+            $curlResponse = $this->curlGetResponse($url);
+            $response     = is_string($curlResponse['body']) ? $curlResponse['body'] : '';
+            $httpCode     = $curlResponse['httpCode'];
+            $json         = json_decode($response, true);
 
             if (!is_array($json) || !isset($json['sourceUserId'], $json['segments']) || !is_array($json['segments'])) {
-                // A 404 with this specific message means the run's segments simply haven't been
-                // uploaded to Raider.IO yet (#3918) - an expected, recurring state to log distinctly
-                // from a genuinely malformed/unexpected response, which stays error-level below.
-                // Matching on 'message' too (not just 'statusCode') matters: the upstream API is
-                // hapi-style, whose default route-not-found body is also {"statusCode":404,"error":
-                // "Not Found","message":"Not Found"} - identical statusCode, but a real integration
-                // break (wrong path, unrecognized season) that must still page.
-                if (($json['statusCode'] ?? null) === Http::NOT_FOUND
-                    && str_contains((string)($json['message'] ?? ''), 'combat log segments')) {
-                    $this->log->getCombatLogSegmentsForRunNotYetAvailable($runId, SensitiveDataRedactor::scrubString($url), $response);
-                } else {
-                    $this->log->getCombatLogSegmentsForRunInvalidResponse($runId, SensitiveDataRedactor::scrubString($url), $response);
-                }
+                $reason      = $this->classifyCombatLogSegmentsFailure($json, $httpCode);
+                $scrubbedUrl = SensitiveDataRedactor::scrubString($url);
 
-                return null;
+                match ($reason) {
+                    CombatLogSegmentsUnavailableReason::NotUploadedYet => $this->log->getCombatLogSegmentsForRunNotYetAvailable($runId, $scrubbedUrl, $httpCode, $response),
+                    CombatLogSegmentsUnavailableReason::AccessDenied   => $this->log->getCombatLogSegmentsForRunAccessDenied($runId, $scrubbedUrl, $httpCode, $response),
+                    default                                            => $this->log->getCombatLogSegmentsForRunInvalidResponse($runId, $scrubbedUrl, $httpCode, $curlResponse['errorNumber'], $response),
+                };
+
+                return CombatLogSegmentsResult::unavailable($reason);
+            }
+
+            if ($json['segments'] === []) {
+                $this->log->getCombatLogSegmentsForRunEmptySegments($runId, (int)$json['sourceUserId']);
+
+                return CombatLogSegmentsResult::unavailable(CombatLogSegmentsUnavailableReason::EmptySegments);
             }
 
             $segments = array_map(
@@ -233,12 +245,37 @@ class RaiderIOApiService implements RaiderIOApiServiceInterface
                 $json['segments'],
             );
 
-            return new CombatLogSegmentsResponse(
+            return CombatLogSegmentsResult::available(new CombatLogSegmentsResponse(
                 sourceUserId: (int)$json['sourceUserId'],
                 segments:     $segments,
-            );
+            ));
         } finally {
             $this->log->getCombatLogSegmentsForRunEnd($runId);
         }
+    }
+
+    /**
+     * The upstream API is hapi-style: an error answers with {"statusCode", "error", "message"}. Its 404s are
+     * told apart by message, since hapi's own route-not-found (wrong path, unrecognized season) carries the
+     * same status code but is a broken integration rather than a run that has not been uploaded yet.
+     */
+    private function classifyCombatLogSegmentsFailure(mixed $json, int $httpCode): CombatLogSegmentsUnavailableReason
+    {
+        $statusCode = is_array($json) && is_int($json['statusCode'] ?? null) ? $json['statusCode'] : $httpCode;
+        $message    = is_array($json) ? (string)($json['message'] ?? '') : '';
+
+        if ($statusCode === Http::UNAUTHORIZED || $statusCode === Http::FORBIDDEN) {
+            return CombatLogSegmentsUnavailableReason::AccessDenied;
+        }
+
+        if ($statusCode === Http::NOT_FOUND) {
+            foreach (self::SEGMENTS_NOT_UPLOADED_YET_MESSAGES as $notUploadedYetMessage) {
+                if (str_contains($message, $notUploadedYetMessage)) {
+                    return CombatLogSegmentsUnavailableReason::NotUploadedYet;
+                }
+            }
+        }
+
+        return CombatLogSegmentsUnavailableReason::UpstreamError;
     }
 }

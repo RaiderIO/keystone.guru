@@ -27,9 +27,9 @@ class APICombatLogRunController extends Controller
         CombatLogRunSegmentsRequest $request,
         RaiderIOApiServiceInterface $raiderIOApiService,
     ): JsonResponse {
-        $segmentsResponse = $raiderIOApiService->getCombatLogSegmentsForRun($request->season(), $request->runId());
+        $segmentsResult = $raiderIOApiService->getCombatLogSegmentsForRun($request->season(), $request->runId());
 
-        if ($segmentsResponse === null || empty($segmentsResponse->segments)) {
+        if (!$segmentsResult->isAvailable()) {
             return response()->json([
                 'error' => __('controller.apicombatlogrun.error.no_segments'),
             ], 404);
@@ -40,7 +40,7 @@ class APICombatLogRunController extends Controller
                 'id'          => $segment->id,
                 'type'        => $segment->type,
                 'downloadUrl' => $segment->downloadUrl,
-            ], $segmentsResponse->segments),
+            ], $segmentsResult->getSegments()),
         ]);
     }
 }

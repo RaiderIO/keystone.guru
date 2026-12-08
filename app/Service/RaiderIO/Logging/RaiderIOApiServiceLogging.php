@@ -46,14 +46,24 @@ class RaiderIOApiServiceLogging extends StructuredLogging implements RaiderIOApi
         $this->start(__METHOD__, get_defined_vars());
     }
 
-    public function getCombatLogSegmentsForRunInvalidResponse(int $runId, string $url, string $response): void
+    public function getCombatLogSegmentsForRunInvalidResponse(int $runId, string $url, int $httpCode, int $curlErrorNumber, string $response): void
     {
         // Same reasoning as searchAdvancedRunsInvalidResponse() above: individually transient and
         // recovered from on its own, reported on in bulk by combatlog:reportpollinghealth (#4173).
         $this->warning(__METHOD__, get_defined_vars());
     }
 
-    public function getCombatLogSegmentsForRunNotYetAvailable(int $runId, string $url, string $response): void
+    public function getCombatLogSegmentsForRunAccessDenied(int $runId, string $url, int $httpCode, string $response): void
+    {
+        $this->warning(__METHOD__, get_defined_vars());
+    }
+
+    public function getCombatLogSegmentsForRunEmptySegments(int $runId, int $sourceUserId): void
+    {
+        $this->info(__METHOD__, get_defined_vars());
+    }
+
+    public function getCombatLogSegmentsForRunNotYetAvailable(int $runId, string $url, int $httpCode, string $response): void
     {
         // A run's segments simply not having been uploaded to Raider.IO yet is an expected,
         // recurring state (#3918) rather than a broken API integration - logged below error so it

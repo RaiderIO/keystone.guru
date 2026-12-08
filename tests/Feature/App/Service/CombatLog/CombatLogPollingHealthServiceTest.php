@@ -118,7 +118,7 @@ final class CombatLogPollingHealthServiceTest extends PublicTestCase
             $this->service->recordDispatched();
         }
         for ($i = 0; $i < 6; $i++) {
-            $this->service->recordFailure(CombatLogPollingFailureReason::SegmentsUnavailable);
+            $this->service->recordFailure(CombatLogPollingFailureReason::SegmentsNotUploadedYet);
         }
 
         $this->log->expects($this->once())->method('reportSummaryDegraded');
@@ -132,6 +132,48 @@ final class CombatLogPollingHealthServiceTest extends PublicTestCase
     }
 
     #[Test]
+    public function reportSummary_givenUpstreamErrors_listsThemSeparately(): void
+    {
+        // Arrange
+        config([
+            'keystoneguru.raider_io.combat_log_polling.health.min_failures'     => 5,
+            'keystoneguru.raider_io.combat_log_polling.health.min_failure_rate' => 0.5,
+        ]);
+        Carbon::setTestNow(Carbon::parse('2026-08-20 14:30:00'));
+        for ($i = 0; $i < 10; $i++) {
+            $this->service->recordDispatched();
+        }
+        for ($i = 0; $i < 4; $i++) {
+            $this->service->recordFailure(CombatLogPollingFailureReason::SegmentsUpstreamError);
+        }
+        $this->service->recordFailure(CombatLogPollingFailureReason::SegmentsNotUploadedYet);
+        $this->service->recordFailure(CombatLogPollingFailureReason::SegmentsAccessDenied);
+
+        $failuresByReason = null;
+        $this->log->expects($this->once())
+            ->method('reportSummaryDegraded')
+            ->willReturnCallback(static function (
+                string $hour,
+                int    $dispatched,
+                int    $succeeded,
+                int    $failures,
+                float  $failureRate,
+                array  $reasons,
+            ) use (&$failuresByReason): void {
+                $failuresByReason = $reasons;
+            });
+
+        // Act
+        $this->service->reportSummary($this->service->getSummary(Carbon::now(), windowHours: 1));
+
+        // Assert
+        $this->assertSame(4, $failuresByReason[CombatLogPollingFailureReason::SegmentsUpstreamError->value] ?? null);
+        $this->assertSame(1, $failuresByReason[CombatLogPollingFailureReason::SegmentsNotUploadedYet->value] ?? null);
+        $this->assertSame(1, $failuresByReason[CombatLogPollingFailureReason::SegmentsAccessDenied->value] ?? null);
+        $this->assertSame(0, $failuresByReason[CombatLogPollingFailureReason::SegmentsEmpty->value] ?? null);
+    }
+
+    #[Test]
     public function reportSummary_givenHighRateButFewFailures_reportsHealthy(): void
     {
         // Arrange - two failures out of two runs is noise, not an outage worth waking up for
@@ -142,8 +184,8 @@ final class CombatLogPollingHealthServiceTest extends PublicTestCase
         Carbon::setTestNow(Carbon::parse('2026-08-20 14:30:00'));
         $this->service->recordDispatched();
         $this->service->recordDispatched();
-        $this->service->recordFailure(CombatLogPollingFailureReason::SegmentsUnavailable);
-        $this->service->recordFailure(CombatLogPollingFailureReason::SegmentsUnavailable);
+        $this->service->recordFailure(CombatLogPollingFailureReason::SegmentsNotUploadedYet);
+        $this->service->recordFailure(CombatLogPollingFailureReason::SegmentsNotUploadedYet);
 
         $this->log->expects($this->once())->method('reportSummaryHealthy');
         $this->log->expects($this->never())->method('reportSummaryDegraded');

@@ -95,15 +95,19 @@ class DownloadCombatLogRunsCommand extends Command
         $totalBytes      = 0;
 
         foreach ($runIds as $runId) {
-            $segmentsResponse = $this->raiderIOApiService->getCombatLogSegmentsForRun($season, $runId, $seasonSlug);
+            $segmentsResult = $this->raiderIOApiService->getCombatLogSegmentsForRun($season, $runId, $seasonSlug);
 
-            if ($segmentsResponse === null || empty($segmentsResponse->segments)) {
-                $this->warn(sprintf('Run %d — no combat log segments available, skipping', $runId));
+            if (!$segmentsResult->isAvailable()) {
+                $this->warn(sprintf(
+                    'Run %d — no combat log segments available (%s), skipping',
+                    $runId,
+                    $segmentsResult->unavailableReason?->value,
+                ));
                 $runsFailed++;
                 continue;
             }
 
-            $segments = $segmentsResponse->segments;
+            $segments = $segmentsResult->getSegments();
             usort($segments, fn(CombatLogSegment $a, CombatLogSegment $b): int => $a->id <=> $b->id);
 
             $runHadFailure = false;

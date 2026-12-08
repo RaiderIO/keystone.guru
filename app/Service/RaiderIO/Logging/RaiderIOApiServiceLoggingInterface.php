@@ -18,9 +18,13 @@ interface RaiderIOApiServiceLoggingInterface
 
     public function getCombatLogSegmentsForRunStart(int $runId): void;
 
-    public function getCombatLogSegmentsForRunInvalidResponse(int $runId, string $url, string $response): void;
+    public function getCombatLogSegmentsForRunInvalidResponse(int $runId, string $url, int $httpCode, int $curlErrorNumber, string $response): void;
 
-    public function getCombatLogSegmentsForRunNotYetAvailable(int $runId, string $url, string $response): void;
+    public function getCombatLogSegmentsForRunAccessDenied(int $runId, string $url, int $httpCode, string $response): void;
+
+    public function getCombatLogSegmentsForRunEmptySegments(int $runId, int $sourceUserId): void;
+
+    public function getCombatLogSegmentsForRunNotYetAvailable(int $runId, string $url, int $httpCode, string $response): void;
 
     public function getCombatLogSegmentsForRunEnd(int $runId): void;
 }

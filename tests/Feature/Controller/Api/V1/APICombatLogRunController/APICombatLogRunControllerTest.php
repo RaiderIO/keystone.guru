@@ -7,6 +7,8 @@ use App\Models\Season;
 use App\Models\User;
 use App\Service\RaiderIO\Dtos\CombatLogSegment;
 use App\Service\RaiderIO\Dtos\CombatLogSegmentsResponse;
+use App\Service\RaiderIO\Dtos\CombatLogSegmentsResult;
+use App\Service\RaiderIO\Enums\CombatLogSegmentsUnavailableReason;
 use App\Service\RaiderIO\RaiderIOApiServiceInterface;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
@@ -50,9 +52,9 @@ final class APICombatLogRunControllerTest extends PublicTestCase
         $raiderIOApiService->expects($this->once())
             ->method('getCombatLogSegmentsForRun')
             ->with($this->callback(static fn(Season $passed): bool => $passed->id === $season->id), self::RUN_ID)
-            ->willReturn(new CombatLogSegmentsResponse(1, [
+            ->willReturn(CombatLogSegmentsResult::available(new CombatLogSegmentsResponse(1, [
                 new CombatLogSegment(1, 'log', 'https://example.com/segment-1.log'),
-            ]));
+            ])));
         app()->instance(RaiderIOApiServiceInterface::class, $raiderIOApiService);
 
         // Act
@@ -84,7 +86,7 @@ final class APICombatLogRunControllerTest extends PublicTestCase
         $raiderIOApiService = $this->createMockPublic(RaiderIOApiServiceInterface::class);
         $raiderIOApiService->expects($this->once())
             ->method('getCombatLogSegmentsForRun')
-            ->willReturn(null);
+            ->willReturn(CombatLogSegmentsResult::unavailable(CombatLogSegmentsUnavailableReason::NotUploadedYet));
         app()->instance(RaiderIOApiServiceInterface::class, $raiderIOApiService);
 
         // Act
@@ -112,7 +114,7 @@ final class APICombatLogRunControllerTest extends PublicTestCase
         $raiderIOApiService = $this->createMockPublic(RaiderIOApiServiceInterface::class);
         $raiderIOApiService->expects($this->once())
             ->method('getCombatLogSegmentsForRun')
-            ->willReturn(new CombatLogSegmentsResponse(1, []));
+            ->willReturn(CombatLogSegmentsResult::unavailable(CombatLogSegmentsUnavailableReason::EmptySegments));
         app()->instance(RaiderIOApiServiceInterface::class, $raiderIOApiService);
 
         // Act
@@ -171,7 +173,7 @@ final class APICombatLogRunControllerTest extends PublicTestCase
             $raiderIOApiService = $this->createMockPublic(RaiderIOApiServiceInterface::class);
             $raiderIOApiService->expects($this->once())
                 ->method('getCombatLogSegmentsForRun')
-                ->willReturn(new CombatLogSegmentsResponse(1, [new CombatLogSegment(1, 'log', 'https://example.com/segment-1.log')]));
+                ->willReturn(CombatLogSegmentsResult::available(new CombatLogSegmentsResponse(1, [new CombatLogSegment(1, 'log', 'https://example.com/segment-1.log')])));
             app()->instance(RaiderIOApiServiceInterface::class, $raiderIOApiService);
 
             // Act

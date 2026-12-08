@@ -85,23 +85,24 @@ class ProcessCombatLogSegments implements ShouldBeUnique, ShouldQueue
         $result    = false;
 
         try {
-            $segmentsResponse = $raiderIOApiService->getCombatLogSegmentsForRun($this->season, $this->runId);
+            $segmentsResult = $raiderIOApiService->getCombatLogSegmentsForRun($this->season, $this->runId);
 
-            if ($segmentsResponse === null || empty($segmentsResponse->segments)) {
-                $log->handleSegmentsNotAvailable($this->runId);
+            if ($segmentsResult->unavailableReason !== null) {
+                $log->handleSegmentsNotAvailable($this->runId, $segmentsResult->unavailableReason->value);
 
                 // Counted here rather than in RaiderIOApiService, which serves callers that have
                 // nothing to do with polling (the internal API, combatlog:downloadruns): only a run
-                // this job was handed is a polled run. Which flavour of nothing came back - a 404,
-                // an error page, an empty segments array - is in the logs; here they are one thing.
-                $healthService->recordFailure(CombatLogPollingFailureReason::SegmentsUnavailable);
+                // this job was handed is a polled run.
+                $healthService->recordFailure(
+                    CombatLogPollingFailureReason::forSegmentsUnavailable($segmentsResult->unavailableReason),
+                );
 
                 $this->releaseCriteriaBudget();
 
                 return;
             }
 
-            $segments = $segmentsResponse->segments;
+            $segments = $segmentsResult->getSegments();
             usort($segments, fn(CombatLogSegment $a, CombatLogSegment $b): int => $a->id <=> $b->id);
 
             // Download every part first while the presigned URLs are still fresh, then extract each.
@@ -271,7 +272,7 @@ class ProcessCombatLogSegments implements ShouldBeUnique, ShouldQueue
             $downloadResult->errorNumber,
         );
 
-        $refreshedSegments = $raiderIOApiService->getCombatLogSegmentsForRun($this->season, $this->runId)->segments ?? [];
+        $refreshedSegments = $raiderIOApiService->getCombatLogSegmentsForRun($this->season, $this->runId)->getSegments();
         foreach ($refreshedSegments as $refreshedSegment) {
             if ($refreshedSegment->id === $segment->id) {
                 return $this->curlDownloadToFile($refreshedSegment->downloadUrl, $tempPath);
