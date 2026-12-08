@@ -16,13 +16,14 @@ interface KillZonePathServiceInterface
      * dungeon-start-to-first-pull segment). Each segment is an ordered array
      * of lat/lng/floor_id objects representing the shortest path between those
      * two kill-zones, passing through floor-switch markers and transports as needed; a segment is split where it
-     * takes a transport. With $followWalkGraph a segment follows the walk graph like
+     * takes a transport, and the ride itself is a segment of its own: {points: [...], transport: true}, running along
+     * the transport pair's mapped path when it has one. With $followWalkGraph a segment follows the walk graph like
      * {@see self::findPathsToKillZones()} does; otherwise every same-floor leg is a straight line.
      *
      * @param bool $followWalkGraph whether {@see WalkGraphKillZonePaths} is active for the viewer and they want the
      *                              walked line ({@see RequestViewContextInterface::shouldFollowKillZonePathWalkGraph()})
      *
-     * @return array<int, array<int, array{lat: float, lng: float, floor_id: int|null}>>
+     * @return list<list<array{lat: float, lng: float, floor_id: int|null}>|array{points: list<array{lat: float, lng: float, floor_id: int|null}>, transport: true}>
      */
     public function calculateForRoute(DungeonRoute $dungeonRoute, bool $useFacade, bool $followWalkGraph): array;
 

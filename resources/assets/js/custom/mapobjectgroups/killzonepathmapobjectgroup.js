@@ -7,7 +7,7 @@ class KillZonePathMapObjectGroup extends PolylineMapObjectGroup {
         /** @type {Array} Server-computed path segments, set on load and updated on killzone:changed */
         this._killZonePaths = [];
 
-        /** @type {?Array} The {points, color, path} descriptors currently drawn, or null before the first draw */
+        /** @type {?Array} The {points, color, transport, path} descriptors currently drawn, or null before the first draw */
         this._renderedSegments = null;
     }
 
@@ -36,7 +36,12 @@ class KillZonePathMapObjectGroup extends PolylineMapObjectGroup {
      * @inheritDoc
      */
     _createLayer(remoteMapObject) {
-        return L.polyline(this._restorePoints(remoteMapObject), {pane: this._getMapPane()});
+        let options = {pane: this._getMapPane()};
+        if (remoteMapObject.transport) {
+            options.dashArray = c.map.polyline.killzonepath.transportDashArray;
+        }
+
+        return L.polyline(this._restorePoints(remoteMapObject), options);
     }
 
     /**
@@ -114,7 +119,8 @@ class KillZonePathMapObjectGroup extends PolylineMapObjectGroup {
     }
 
     /**
-     * Builds the {points, color} descriptor of every path segment that is drawable on the current floor.
+     * Builds the {points, color, transport} descriptor of every path segment that is drawable on the current floor.
+     * A walked segment is a bare array of points, a transport ride {points: [...], transport: true}.
      *
      * @returns {Object[]}
      * @private
@@ -126,25 +132,50 @@ class KillZonePathMapObjectGroup extends PolylineMapObjectGroup {
 
         for (let i = 0; i < totalSegments; i++) {
             let segment = this._killZonePaths[i];
-
-            // Keep only the points that belong to the current floor, in their original order.
-            // Because pathfinding always transitions through floor-switch markers, consecutive
-            // same-floor points will always be contiguous in the segment array.
-            let floorPoints = segment.filter(p => p.floor_id === currentFloorId);
-
-            if (floorPoints.length < 2) {
-                continue;
-            }
-
+            let transport = !Array.isArray(segment) && segment.transport === true;
+            let points = Array.isArray(segment) ? segment : segment.points;
             let progress = totalSegments <= 1 ? 100 : (i / (totalSegments - 1)) * 100;
+            let color = pickHexFromHandlers(c.map.killZonePath.defaultHandlers, progress);
 
-            segments.push({
-                points: floorPoints,
-                color: pickHexFromHandlers(c.map.killZonePath.defaultHandlers, progress),
-            });
+            // Because pathfinding always transitions through floor-switch markers, consecutive
+            // same-floor points of a walked segment are always contiguous in the segment array.
+            // A transport's mapped path may leave the floor and come back, so it is drawn per run.
+            let floorRuns = transport ? this._getFloorRuns(points, currentFloorId) :
+                [points.filter(p => p.floor_id === currentFloorId)];
+
+            for (let floorPoints of floorRuns) {
+                if (floorPoints.length < 2) {
+                    continue;
+                }
+
+                segments.push({points: floorPoints, color: color, transport: transport});
+            }
         }
 
         return segments;
+    }
+
+    /**
+     * @param {Object[]} points
+     * @param {Number} floorId
+     * @returns {Object[][]} Each run of consecutive points on the floor, in order.
+     * @private
+     */
+    _getFloorRuns(points, floorId) {
+        let runs = [];
+        let run = [];
+
+        for (let point of points) {
+            if (point.floor_id === floorId) {
+                run.push(point);
+            } else if (run.length > 0) {
+                runs.push(run);
+                run = [];
+            }
+        }
+        runs.push(run);
+
+        return runs;
     }
 
     /**
@@ -153,10 +184,15 @@ class KillZonePathMapObjectGroup extends PolylineMapObjectGroup {
      * @private
      */
     _createSegment(segment) {
-        let path = this.createNewPath(segment.points, {polyline: {color: segment.color}});
+        let options = {polyline: {color: segment.color}};
+        if (segment.transport) {
+            options.transport = true;
+        }
+
+        let path = this.createNewPath(segment.points, options);
         this.setMapObjectVisibility(path, true);
 
-        return {points: segment.points, color: segment.color, path: path};
+        return {points: segment.points, color: segment.color, transport: segment.transport, path: path};
     }
 
     /**
@@ -177,7 +213,7 @@ class KillZonePathMapObjectGroup extends PolylineMapObjectGroup {
      * @private
      */
     _areSegmentsEqual(a, b) {
-        if (a.color !== b.color || a.points.length !== b.points.length) {
+        if (a.color !== b.color || a.transport !== b.transport || a.points.length !== b.points.length) {
             return false;
         }
 

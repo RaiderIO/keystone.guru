@@ -11,6 +11,7 @@ use App\Models\DungeonFloorSwitchMarker;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\DungeonTransport;
 use App\Models\Faction;
+use App\Models\Floor\Floor;
 use App\Service\Coordinates\CoordinatesServiceInterface;
 use App\Service\PathFinding\PathFindingServiceInterface;
 use App\Service\WalkGraph\WalkGraphServiceInterface;
@@ -30,13 +31,19 @@ class KillZonePathService implements KillZonePathServiceInterface
      */
     public function calculateForRoute(DungeonRoute $dungeonRoute, bool $useFacade, bool $followWalkGraph): array
     {
-        [$nodes, $edges, $killZoneNodeIds] = $this->loadAndBuildGraph($dungeonRoute, $followWalkGraph);
+        [$nodes, $edges, $killZoneNodeIds, $transports] = $this->loadAndBuildGraph($dungeonRoute, $followWalkGraph);
 
         if (empty($killZoneNodeIds)) {
             return [];
         }
 
-        $segments = $this->computePathSegments($nodes, $edges, $killZoneNodeIds);
+        $segments = $this->computePathSegments(
+            $nodes,
+            $edges,
+            $killZoneNodeIds,
+            $transports->keyBy('id'),
+            $dungeonRoute->dungeon->floors->keyBy('id'),
+        );
 
         return $this->convertSegmentsToOutput($segments, $dungeonRoute, $useFacade);
     }
@@ -80,7 +87,7 @@ class KillZonePathService implements KillZonePathServiceInterface
      * @param bool $useWalkGraph Weight same-floor edges by the floor's walk graph where it connects both nodes, and
      *                           route them along the walked path. Otherwise every same-floor edge is a straight line.
      *
-     * @return array{array<string, PathNode>, PathEdge[], array<int, string>}
+     * @return array{array<string, PathNode>, PathEdge[], array<int, string>, Collection<int, DungeonTransport>}
      */
     private function loadAndBuildGraph(DungeonRoute $dungeonRoute, bool $useWalkGraph): array
     {
@@ -281,7 +288,7 @@ class KillZonePathService implements KillZonePathServiceInterface
             }
         }
 
-        return [$nodes, $edges, $killZoneNodeIds];
+        return [$nodes, $edges, $killZoneNodeIds, $transports];
     }
 
     /**
@@ -353,67 +360,148 @@ class KillZonePathService implements KillZonePathServiceInterface
 
     /**
      * Computes ordered path segments between consecutive kill zones for frontend rendering.
-     * Empty paths are excluded. A path that takes a transport is split at it, so the transport is not drawn as a walk.
+     * Empty paths are excluded. A path that takes a transport is split at it, with the ride as a segment of its own.
      *
-     * @param array<string, PathNode> $nodes
-     * @param PathEdge[]              $edges
-     * @param array<int, string>      $killZoneNodeIds
+     * @param array<string, PathNode>           $nodes
+     * @param PathEdge[]                        $edges
+     * @param array<int, string>                $killZoneNodeIds
+     * @param Collection<int, DungeonTransport> $transportsById
+     * @param Collection<int, Floor>            $floorsById      the floors of the route's dungeon
      *
-     * @return LatLng[][]
+     * @return list<array{points: list<LatLng>, transport: bool}>
      */
-    private function computePathSegments(array $nodes, array $edges, array $killZoneNodeIds): array
-    {
+    private function computePathSegments(
+        array      $nodes,
+        array      $edges,
+        array      $killZoneNodeIds,
+        Collection $transportsById,
+        Collection $floorsById,
+    ): array {
         $nodeIdList = array_values($killZoneNodeIds);
         $segments   = [];
 
         if (isset($nodes['start'])) {
             $path = $this->pathFindingService->findShortestPathSteps($nodes, $edges, 'start', $nodeIdList[0]);
-            array_push($segments, ...$this->splitPathAtTransports($path));
+            array_push($segments, ...$this->splitPathAtTransports($path, $transportsById, $floorsById));
         }
 
         for ($i = 0; $i < count($nodeIdList) - 1; $i++) {
             $path = $this->pathFindingService->findShortestPathSteps($nodes, $edges, $nodeIdList[$i], $nodeIdList[$i + 1]);
-            array_push($segments, ...$this->splitPathAtTransports($path));
+            array_push($segments, ...$this->splitPathAtTransports($path, $transportsById, $floorsById));
         }
 
         return $segments;
     }
 
     /**
-     * @param list<PathStep> $path
+     * @param list<PathStep>                    $path
+     * @param Collection<int, DungeonTransport> $transportsById
+     * @param Collection<int, Floor>            $floorsById
      *
-     * @return list<list<LatLng>> The runs of the path between the transports it takes, in path order.
+     * @return list<array{points: list<LatLng>, transport: bool}> The walked runs of the path and the transport rides
+     *                                                            between them, in path order.
      */
-    private function splitPathAtTransports(array $path): array
+    private function splitPathAtTransports(array $path, Collection $transportsById, Collection $floorsById): array
     {
         $segments = [];
         $current  = [];
-        foreach ($path as $pathStep) {
-            if ($pathStep->arrivedByTransport && !empty($current)) {
-                $segments[] = $current;
-                $current    = [];
+        foreach ($path as $index => $pathStep) {
+            if ($pathStep->arrivedByTransport && $index > 0) {
+                if (!empty($current)) {
+                    $segments[] = ['points' => $current, 'transport' => false];
+                }
+                $segments[] = [
+                    'points'    => $this->getTransportHopPoints($path[$index - 1], $pathStep, $transportsById, $floorsById),
+                    'transport' => true,
+                ];
+                $current = [];
             }
             $current[] = $pathStep->latLng;
         }
 
         if (!empty($current)) {
-            $segments[] = $current;
+            $segments[] = ['points' => $current, 'transport' => false];
         }
 
         return $segments;
     }
 
     /**
-     * @param LatLng[][] $segments
+     * @param Collection<int, DungeonTransport> $transportsById
+     * @param Collection<int, Floor>            $floorsById
      *
-     * @return array<array<array{lat: float, lng: float, floor_id: int|null}>>
+     * @return list<LatLng> The ride from the departing transport to the arriving one, along the pair's mapped path
+     *                      when it has one, else straight.
+     */
+    private function getTransportHopPoints(
+        PathStep   $departure,
+        PathStep   $arrival,
+        Collection $transportsById,
+        Collection $floorsById,
+    ): array {
+        $points = [$departure->latLng];
+
+        foreach ($this->getTransportPairPathVertices($departure, $arrival, $transportsById) as $pathVertex) {
+            /** @var Floor|null $floor */
+            $floor = $floorsById->get($pathVertex['floor_id']);
+            if ($floor === null || $floor->facade) {
+                continue;
+            }
+
+            $points[] = new LatLng($pathVertex['lat'], $pathVertex['lng'], $floor);
+        }
+
+        $points[] = $arrival->latLng;
+
+        return $points;
+    }
+
+    /**
+     * Either end of a two-way pair may hold the pair's path, running away from itself.
+     *
+     * @param Collection<int, DungeonTransport> $transportsById
+     *
+     * @return array<int, array{lat: float, lng: float, floor_id: int}> The pair's path from the departing transport to
+     *                                                                  the arriving one.
+     */
+    private function getTransportPairPathVertices(PathStep $departure, PathStep $arrival, Collection $transportsById): array
+    {
+        /** @var DungeonTransport|null $from */
+        $from = $transportsById->get($this->getTransportIdOfNode($departure->nodeId));
+        /** @var DungeonTransport|null $to */
+        $to = $transportsById->get($this->getTransportIdOfNode($arrival->nodeId));
+        if ($from === null) {
+            return [];
+        }
+
+        $pathVertices = $from->getPathVertices();
+        if (empty($pathVertices) && $to !== null && $to->linked_dungeon_transport_id === $from->id) {
+            $pathVertices = array_reverse($to->getPathVertices());
+        }
+
+        return $pathVertices;
+    }
+
+    private function getTransportIdOfNode(?string $nodeId): ?int
+    {
+        if ($nodeId === null || !str_starts_with($nodeId, 'dt_')) {
+            return null;
+        }
+
+        return (int)substr($nodeId, 3);
+    }
+
+    /**
+     * @param list<array{points: list<LatLng>, transport: bool}> $segments
+     *
+     * @return list<list<array{lat: float, lng: float, floor_id: int|null}>|array{points: list<array{lat: float, lng: float, floor_id: int|null}>, transport: true}>
      */
     private function convertSegmentsToOutput(array $segments, DungeonRoute $dungeonRoute, bool $useFacade): array
     {
         $result = [];
         foreach ($segments as $segment) {
             $points = [];
-            foreach ($segment as $latLng) {
+            foreach ($segment['points'] as $latLng) {
                 if ($useFacade) {
                     $latLng = $this->coordinatesService->convertMapLocationToFacadeMapLocation(
                         $dungeonRoute->getMappingVersionOrFail(),
@@ -422,7 +510,8 @@ class KillZonePathService implements KillZonePathServiceInterface
                 }
                 $points[] = $latLng->toArrayWithFloor();
             }
-            $result[] = $points;
+            // A walked segment stays a bare list of points: a map page left open across a deploy still reads that
+            $result[] = $segment['transport'] ? ['points' => $points, 'transport' => true] : $points;
         }
 
         return $result;

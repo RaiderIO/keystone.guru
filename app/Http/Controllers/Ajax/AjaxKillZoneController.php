@@ -38,7 +38,7 @@ class AjaxKillZoneController extends Controller
     use ScopesToDungeonRoute;
 
     /**
-     * @return array<int, array<int, array{lat: float, lng: float, floor_id: int|null}>>
+     * @return list<list<array{lat: float, lng: float, floor_id: int|null}>|array{points: list<array{lat: float, lng: float, floor_id: int|null}>, transport: true}>
      */
     private function getKillZonePaths(
         KillZonePathServiceInterface $killZonePathService,

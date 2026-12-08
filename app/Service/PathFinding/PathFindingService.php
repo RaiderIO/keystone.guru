@@ -37,7 +37,7 @@ class PathFindingService implements PathFindingServiceInterface
         }
 
         if ($startNodeId === $endNodeId) {
-            return [new PathStep($nodes[$startNodeId]->latLng)];
+            return [new PathStep($nodes[$startNodeId]->latLng, false, $startNodeId)];
         }
 
         /** @var array<string, array<array{to: string, weight: float, waypoints: list<LatLng>, isTransport: bool}>> $adjacency */
@@ -116,7 +116,7 @@ class PathFindingService implements PathFindingServiceInterface
         while ($current !== null) {
             $reversedLegs[] = [
                 ...array_map(static fn(LatLng $waypoint): PathStep => new PathStep($waypoint), $previousWaypoints[$current]),
-                new PathStep($nodes[$current]->latLng, $previousIsTransport[$current]),
+                new PathStep($nodes[$current]->latLng, $previousIsTransport[$current], $current),
             ];
             $current = $previous[$current];
         }

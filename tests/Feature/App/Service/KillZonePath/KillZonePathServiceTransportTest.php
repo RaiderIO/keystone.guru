@@ -244,7 +244,7 @@ final class KillZonePathServiceTransportTest extends PublicTestCase
     }
 
     #[Test]
-    public function calculateForRoute_givenTransport_splitsTheSegmentWhereTheTransportIsTaken(): void
+    public function calculateForRoute_givenTransportWithoutPath_returnsStraightRideBetweenWalkedSegments(): void
     {
         // Arrange
         $dungeonRoute = $this->createDungeonRoute();
@@ -257,14 +257,95 @@ final class KillZonePathServiceTransportTest extends PublicTestCase
             // Act
             $result = app(KillZonePathServiceInterface::class)->calculateForRoute($dungeonRoute, false, false);
 
-            // Assert - one segment walks to the transport, the next walks on from where it arrives
-            $this->assertCount(2, $result);
+            // Assert - a walk to the transport, the ride, and a walk on from where it arrives
+            $this->assertCount(3, $result);
+            $this->assertTrue(array_is_list($result[0]), 'A walked segment is a bare list of points');
+            $this->assertTrue(array_is_list($result[2]), 'A walked segment is a bare list of points');
             $this->assertCount(2, $result[0]);
-            $this->assertCount(2, $result[1]);
-            $this->assertEqualsWithDelta($this->latLngAt($this->floor, 0, 10)->getLat(), $result[0][1]['lat'], 0.0001);
-            $this->assertEqualsWithDelta($this->latLngAt($this->floor, 300, 10)->getLat(), $result[1][0]['lat'], 0.0001);
+            $this->assertCount(2, $result[2]);
+            $this->assertLatLngs([[0, 10]], [$result[0][1]]);
+            $this->assertLatLngs([[300, 10]], [$result[2][0]]);
+            $this->assertTrue($result[1]['transport']);
+            $this->assertLatLngs([[0, 10], [300, 10]], $result[1]['points']);
         } finally {
             $dungeonRoute->delete();
+        }
+    }
+
+    #[Test]
+    public function calculateForRoute_givenTransportWithPath_returnsRideAlongThePath(): void
+    {
+        // Arrange
+        $dungeonRoute = $this->createDungeonRoute();
+
+        try {
+            [$transport] = $this->createTransportPair($this->floor, 0, 10, $this->floor, 300, 10);
+            $this->setPath($transport, [[100, 50], [200, 50]]);
+            $this->createKillZone($dungeonRoute, $this->floor, 0, 0, 1);
+            $this->createKillZone($dungeonRoute, $this->floor, 300, 0, 2);
+
+            // Act
+            $result = app(KillZonePathServiceInterface::class)->calculateForRoute($dungeonRoute, false, false);
+
+            // Assert
+            $this->assertCount(3, $result);
+            $this->assertTrue($result[1]['transport']);
+            $this->assertLatLngs([[0, 10], [100, 50], [200, 50], [300, 10]], $result[1]['points']);
+        } finally {
+            $dungeonRoute->delete();
+        }
+    }
+
+    #[Test]
+    public function calculateForRoute_givenPathHeldByArrivingEndOfTwoWayPair_returnsRideAlongThePathReversed(): void
+    {
+        // Arrange - the arriving end holds the pair's path, running away from itself
+        $dungeonRoute = $this->createDungeonRoute();
+
+        try {
+            [, $otherTransport] = $this->createTransportPair($this->floor, 0, 10, $this->floor, 300, 10);
+            $this->setPath($otherTransport, [[200, 50], [100, 50]]);
+            $this->createKillZone($dungeonRoute, $this->floor, 0, 0, 1);
+            $this->createKillZone($dungeonRoute, $this->floor, 300, 0, 2);
+
+            // Act
+            $result = app(KillZonePathServiceInterface::class)->calculateForRoute($dungeonRoute, false, false);
+
+            // Assert
+            $this->assertCount(3, $result);
+            $this->assertTrue($result[1]['transport']);
+            $this->assertLatLngs([[0, 10], [100, 50], [200, 50], [300, 10]], $result[1]['points']);
+        } finally {
+            $dungeonRoute->delete();
+        }
+    }
+
+    /**
+     * @param list<array{float|int, float|int}> $yardPoints the points, as yards east and north of the floor's centre
+     */
+    private function setPath(DungeonTransport $transport, array $yardPoints): void
+    {
+        $pathVertices = array_map(function (array $yardPoint): array {
+            $latLng = $this->latLngAt($this->floor, $yardPoint[0], $yardPoint[1]);
+
+            return ['lat' => $latLng->getLat(), 'lng' => $latLng->getLng(), 'floor_id' => $this->floor->id];
+        }, $yardPoints);
+
+        $transport->update(['path_vertices_json' => json_encode($pathVertices)]);
+    }
+
+    /**
+     * @param list<array{float|int, float|int}> $expectedYardPoints yards east and north of the floor's centre
+     */
+    private function assertLatLngs(array $expectedYardPoints, mixed $actual): void
+    {
+        $this->assertIsArray($actual);
+        $this->assertCount(count($expectedYardPoints), $actual);
+        foreach ($expectedYardPoints as $index => $expectedYardPoint) {
+            $expected = $this->latLngAt($this->floor, $expectedYardPoint[0], $expectedYardPoint[1]);
+            $this->assertEqualsWithDelta($expected->getLat(), $actual[$index]['lat'], 0.0001, sprintf('lat of point %d', $index));
+            $this->assertEqualsWithDelta($expected->getLng(), $actual[$index]['lng'], 0.0001, sprintf('lng of point %d', $index));
+            $this->assertSame($this->floor->id, $actual[$index]['floor_id']);
         }
     }
 
