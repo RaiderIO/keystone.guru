@@ -8,9 +8,9 @@ return [
         'choose'      => '请选择您想要协助的语言：',
     ],
     'progress' => [
-        'summary'     => '',
-        'human_label' => '',
-        'ai_label'    => '',
+        'summary'     => '人工翻译 :human%，AI :ai%',
+        'human_label' => '人工翻译',
+        'ai_label'    => '仅由 AI 翻译',
     ],
     'locale' => [
         'title'       => '翻译为 :language',
