@@ -645,7 +645,6 @@ return [
             'header' => [
                 'toggle_navigation'              => 'Navigation umschalten',
                 'stop'                           => 'Stop',
-                'start'                          => 'Start',
                 'dominant_affix'                 => 'Dominantes Affix',
                 'seasonal_affix'                 => 'Saisonales Affix',
                 'live_session_expires_in'        => 'Läuft ab in %s',
@@ -658,6 +657,7 @@ return [
                 'share'                          => 'Teilen',
                 'copy_mdt_string'                => 'MDT-String kopieren',
                 'route_actions'                  => 'Routenaktionen',
+                'more'                           => '',
                 'import_mdt_string'              => 'MDT-String importieren',
                 'start_live_session'             => 'Live-Sitzung starten',
                 'start_live_session_paragraph_1' => 'Sobald du deine Route im Spiel startest, kannst du eine Live-Sitzung erstellen, bei der Keystone.guru dir hilft, deinen M+ Schlüssel abzuschließen. Du kannst den Kartenbewegungen eines anderen Benutzers folgen, indem du die Option auswählst, wenn du auf sein Symbol/Initialen in der oberen Kopfzeile klickst.',

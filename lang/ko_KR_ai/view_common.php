@@ -645,7 +645,6 @@ return [
             'header' => [
                 'toggle_navigation'              => '내비게이션 전환',
                 'stop'                           => '중지',
-                'start'                          => '시작',
                 'dominant_affix'                 => '지배 속성',
                 'seasonal_affix'                 => '시즌 속성',
                 'live_session_expires_in'        => '%s 후 만료',
@@ -658,6 +657,7 @@ return [
                 'share'                          => '공유',
                 'copy_mdt_string'                => 'MDT 문자열 복사',
                 'route_actions'                  => '경로 작업',
+                'more'                           => '',
                 'import_mdt_string'              => 'MDT 문자열 가져오기',
                 'start_live_session'             => '라이브 세션 시작',
                 'start_live_session_paragraph_1' => '게임 내에서 경로를 시작하면 Keystone.guru가 M+ 키를 완료하는 데 도움을 줄 수 있는 라이브 세션을 생성할 수 있습니다. 다른 사용자의 지도를 따르려면 상단 헤더에서 아이콘/이니셜을 클릭하여 옵션을 선택하십시오.',
