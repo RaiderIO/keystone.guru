@@ -13,4 +13,14 @@ enum FloorCouplingDirection: string
     case Down  = 'down';
     case Left  = 'left';
     case Right = 'right';
+
+    /**
+     * The directions floor_couplings.direction can store.
+     *
+     * @return list<self>
+     */
+    public static function couplingCases(): array
+    {
+        return array_values(array_filter(self::cases(), static fn(self $case) => $case !== self::None));
+    }
 }

@@ -8,6 +8,7 @@ use App\Models\Floor\FloorCoupling;
 use App\Models\Floor\FloorCouplingDirection;
 use App\Models\GameServerRegion;
 use App\Models\GameVersion\GameVersion;
+use App\Models\Mapping\MappingChangeLog;
 use App\Models\Mapping\MappingVersion;
 use App\Models\User;
 use App\Service\Dungeon\DungeonServiceInterface;
@@ -186,6 +187,67 @@ final class FloorControllerMappingTest extends PublicTestCase
             $coupling?->delete();
             $floor?->delete();
         }
+    }
+
+    #[Test]
+    public function update_givenTheNoneDirectionForAConnectedFloor_storesTheCouplingAsUp(): void
+    {
+        // Arrange
+        $dungeon        = Dungeon::query()->whereHas('floors')->firstOrFail();
+        $connectedFloor = $dungeon->floors()->firstOrFail();
+        $floor          = null;
+
+        try {
+            $floor = Floor::create([
+                'dungeon_id'   => $dungeon->id,
+                'index'        => 99,
+                'ui_map_id'    => 1,
+                'name'         => 'Test floor',
+                'ingame_min_x' => 0,
+                'ingame_min_y' => 0,
+                'ingame_max_x' => 1000,
+                'ingame_max_y' => 1000,
+            ]);
+
+            // Act
+            $response = $this->patch(route('admin.floor.update', ['dungeon' => $dungeon, 'floor' => $floor]), [
+                'name'                                             => 'Test floor',
+                'index'                                            => 99,
+                'ui_map_id'                                        => 1,
+                sprintf('floor_%d_connected', $connectedFloor->id) => 1,
+                sprintf('floor_%d_direction', $connectedFloor->id) => FloorCouplingDirection::None->value,
+            ]);
+
+            // Assert
+            $response->assertOk();
+            $this->assertSame(
+                [FloorCouplingDirection::Up],
+                FloorCoupling::query()->where('floor1_id', $floor->id)->get()->pluck('direction')->all(),
+            );
+        } finally {
+            if ($floor !== null) {
+                FloorCoupling::query()->where('floor1_id', $floor->id)->delete();
+                MappingChangeLog::query()->where('model_class', Floor::class)->where('model_id', $floor->id)->delete();
+                $floor->delete();
+            }
+        }
+    }
+
+    #[Test]
+    public function edit_givenAFloorOfADungeonWithMoreFloors_offersEveryCouplingDirectionButNone(): void
+    {
+        // Arrange
+        $dungeon = Dungeon::query()->has('floors', '>', 1)->firstOrFail();
+        $floor   = $dungeon->floors()->firstOrFail();
+
+        // Act
+        $response = $this->get(route('admin.floor.edit', ['dungeon' => $dungeon, 'floor' => $floor]));
+
+        // Assert
+        $response->assertOk();
+        $response->assertSee('<option value="up"', false);
+        $response->assertSee('<option value="right"', false);
+        $response->assertDontSee('<option value="none"', false);
     }
 
     #[Test]

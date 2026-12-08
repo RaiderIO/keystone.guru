@@ -58,7 +58,10 @@ class FloorController extends Controller
                 if ($isConnected) {
                     $direction = FloorCouplingDirection::tryFrom(
                         (string)$request->get(sprintf('floor_%s_direction', $connectedFloorCandidate->id)),
-                    ) ?? FloorCouplingDirection::Up;
+                    );
+                    if (!in_array($direction, FloorCouplingDirection::couplingCases(), true)) {
+                        $direction = FloorCouplingDirection::Up;
+                    }
 
                     // Recreate one by one
                     $floorCouplingsAttributes[] = [

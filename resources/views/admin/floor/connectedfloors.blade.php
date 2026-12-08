@@ -51,13 +51,9 @@ $connectedFloorCandidates = $dungeon->floors;
                 <a href="{{ route('admin.floor.edit', ['dungeon' => $dungeon, 'floor' => $connectedFloorCandidate]) }}">{{ __($connectedFloorCandidate->name) }}</a>
             </div>
             <div class="col-2">
-                {{ html()->select(sprintf('floor_%s_direction', $connectedFloorCandidate->id), [
-                    FloorCouplingDirection::None->value => __('view_admin.floor.edit.floor_direction.none'),
-                    FloorCouplingDirection::Up->value => __('view_admin.floor.edit.floor_direction.up'),
-                    FloorCouplingDirection::Down->value => __('view_admin.floor.edit.floor_direction.down'),
-                    FloorCouplingDirection::Left->value => __('view_admin.floor.edit.floor_direction.left'),
-                    FloorCouplingDirection::Right->value => __('view_admin.floor.edit.floor_direction.right')
-                ], isset($floorCoupling) ? $floorCoupling->direction->value : '')
+                {{ html()->select(sprintf('floor_%s_direction', $connectedFloorCandidate->id), collect(FloorCouplingDirection::couplingCases())
+                    ->mapWithKeys(static fn(FloorCouplingDirection $direction) => [$direction->value => __(sprintf('view_admin.floor.edit.floor_direction.%s', $direction->value))])
+                    ->all(), isset($floorCoupling) ? $floorCoupling->direction->value : '')
                     ->attributes(array_merge(['class' => 'form-control selectpicker'], $disabled)) }}
             </div>
         </div>
