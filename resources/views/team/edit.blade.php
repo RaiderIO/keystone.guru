@@ -3,6 +3,7 @@
 use App\Models\Laratrust\Role;
 use App\Models\Patreon\PatreonBenefit;
 use App\Models\Team;
+use App\Models\Team\TeamUserRole;
 use App\Models\TeamUser;
 use App\Models\User;
 
@@ -32,7 +33,7 @@ $user = Auth::user();
 // A site admin opening a team they are not in still needs it selected in the team switcher
 $menuModels = $user->teams->contains($team) ? $user->teams : $user->teams->concat([$team]);
 // Site admins act as the team's admin on this page
-$currentUserRole = $user->hasRole(Role::ROLE_ADMIN) ? TeamUser::ROLE_ADMIN : $team->getUserRole($user);
+$currentUserRole = $user->hasRole(Role::ROLE_ADMIN) ? TeamUserRole::Admin : $team->getUserRole($user);
 $menuItems       = [
     ['icon' => 'far fa-list-alt', 'text' => __('view_team.edittabs.overview.title'), 'target' => '#overview'],
     ['icon' => 'fa-route', 'text' => __('view_team.edittabs.routes.title'), 'target' => '#routes'],
@@ -54,9 +55,9 @@ foreach ($team->teamUsers as $teamUser) {
         'user_id'                              => $teamUser->user->id,
         'name'                                 => $teamUser->user->name,
         'join_date'                            => $teamUser->created_at->toDateTimeString(),
-        'role'                                 => $teamUser->role,
+        'role'                                 => $teamUser->role->value,
         // Any and all roles that the user may assign to other users
-        'assignable_roles'                     => $team->getAssignableRoles($user, $teamUser->user),
+        'assignable_roles'                     => array_map(static fn(TeamUserRole $role): string => $role->value, $team->getAssignableRoles($user, $teamUser->user)),
         'has_ad_free'                          => $teamUser->user->hasPatreonBenefit(PatreonBenefit::AD_FREE),
         'has_ad_free_giveaway'                 => $hasAdFreeGiveaway,
         'has_ad_free_giveaway_by_current_user' => $hasAdFreeGiveaway && $teamUser->user->getAdFreeGiveawayUser()?->id === $user->id,
@@ -93,7 +94,7 @@ foreach ($team->teamUsers as $teamUser) {
     'userCanRemoveOwnRoute' => $userCanRemoveOwnRoute,
     'currentUserId' => $user->id,
     'currentUserName' => $user->name,
-    'currentUserRole' => $currentUserRole,
+    'currentUserRole' => $currentUserRole?->value,
     'adFreeGiveawayLeft' => $userAdFreeTeamMembersRemaining,
 
     'inviteLinkCopyButtonSelector' => '#team_invite_link_copy_to_clipboard',
