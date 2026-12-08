@@ -49,6 +49,30 @@ final class AjaxDungeonRouteVanityKeyTest extends AjaxPublicTestCase
     }
 
     #[Test]
+    public function store_givenVanityKeyChangedAgain_returnsTheKeysOfTheNewUrl(): void
+    {
+        // Arrange
+        Queue::fake();
+        $owner = $this->createRouteAuthor(entitled: true);
+        $route = $this->createRoute($owner, 'abcd');
+
+        try {
+            // Act
+            $response = $this->actingAs($owner)->patch($this->updateUrl($route), [
+                'dungeon_route_vanity_key' => 'abcdef',
+            ]);
+
+            // Assert
+            $response->assertOk();
+            $response->assertJsonPath('vanity_key', 'abcdef');
+            $response->assertJsonPath('public_key', $route->public_key);
+        } finally {
+            $route->delete();
+            $owner->delete();
+        }
+    }
+
+    #[Test]
     public function store_givenVanityKeyFromUnentitledUser_returnsValidationErrorAndLeavesTheRouteUntouched(): void
     {
         // Arrange

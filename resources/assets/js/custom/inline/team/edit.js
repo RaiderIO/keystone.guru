@@ -41,6 +41,8 @@ class TeamEdit extends InlineCode {
 
         this._configureRouteTables();
 
+        VanityKeyField.bindAll(document.querySelector(this.options.detailsFormSelector) ?? document);
+
         $(this.options.inviteLinkCopyButtonSelector).unbind('click').bind('click', function () {
             copyToClipboard($(self.options.inviteLinkInputSelector).val());
         });
