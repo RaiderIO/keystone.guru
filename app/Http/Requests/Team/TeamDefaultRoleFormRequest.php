@@ -2,7 +2,7 @@
 
 namespace App\Http\Requests\Team;
 
-use App\Models\TeamUser;
+use App\Models\Team\TeamUserRole;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -25,8 +25,13 @@ class TeamDefaultRoleFormRequest extends FormRequest
         return [
             'default_role' => [
                 'required',
-                Rule::in(array_keys(TeamUser::ALL_ROLES)),
+                Rule::enum(TeamUserRole::class),
             ],
         ];
+    }
+
+    public function defaultRole(): TeamUserRole
+    {
+        return TeamUserRole::from($this->validated('default_role'));
     }
 }
