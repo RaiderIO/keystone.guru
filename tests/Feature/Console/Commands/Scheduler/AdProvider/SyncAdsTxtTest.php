@@ -3,6 +3,7 @@
 namespace Tests\Feature\Console\Commands\Scheduler\AdProvider;
 
 use App\Service\AdProvider\AdProviderServiceInterface;
+use App\Service\Telemetry\TelemetryServiceInterface;
 use Illuminate\Support\Facades\File;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
@@ -96,5 +97,8 @@ final class SyncAdsTxtTest extends PublicTestCase
         $this->publicPath = sprintf('%s/sync-ads-txt-test-%s', sys_get_temp_dir(), uniqid());
         File::ensureDirectoryExists($this->publicPath);
         $this->app->usePublicPath($this->publicPath);
+
+        // SchedulerCommand::trackTime() records a telemetry row per run; keep it out of the persistent test database
+        $this->app->instance(TelemetryServiceInterface::class, $this->createStubPublic(TelemetryServiceInterface::class));
     }
 }
