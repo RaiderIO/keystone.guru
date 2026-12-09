@@ -6,17 +6,21 @@ use App\Events\Models\DungeonStart\DungeonStartChangedEvent;
 use App\Models\Dungeon;
 use App\Models\DungeonKey;
 use App\Models\DungeonStart;
+use App\Models\Mapping\MappingChangeLog;
 use App\Models\Mapping\MappingVersion;
 use Illuminate\Support\Facades\Event;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Feature\Traits\ActsAsNonAdmin;
 use Tests\TestCases\AjaxPublicTestCase;
 
 #[Group('DungeonStart')]
 #[Group('AjaxDungeonStartController')]
 final class AjaxDungeonStartControllerTest extends AjaxPublicTestCase
 {
+    use ActsAsNonAdmin;
+
     #[Test]
     public function store_givenValidDungeonStart_createsIt(): void
     {
@@ -396,6 +400,34 @@ final class AjaxDungeonStartControllerTest extends AjaxPublicTestCase
             $this->assertNull(DungeonStart::query()->find($dungeonStart->id));
         } finally {
             DungeonStart::query()->whereKey($dungeonStart->id)->delete();
+        }
+    }
+
+    #[Test]
+    public function store_givenNonAdminUser_returnsForbiddenAndCreatesNothing(): void
+    {
+        // Arrange
+        $mappingVersion         = $this->getNonFacadeMappingVersion();
+        $lastDungeonStartId     = (int)DungeonStart::query()->max('id');
+        $lastMappingChangeLogId = (int)MappingChangeLog::query()->max('id');
+        $this->actingAs($this->findNonAdminUser());
+
+        try {
+            // Act
+            $response = $this->postJson(route('ajax.admin.dungeonstart.create', ['mappingVersion' => $mappingVersion]), [
+                'mapping_version_id' => $mappingVersion->id,
+                'floor_id'           => $mappingVersion->dungeon->floors->firstOrFail()->id,
+                'lat'                => -100.5,
+                'lng'                => 150.5,
+                'comment'            => 'mapping.start.east',
+            ]);
+
+            // Assert
+            $this->assertRefusedByRoleMiddleware($response);
+            $this->assertFalse(DungeonStart::query()->where('id', '>', $lastDungeonStartId)->exists());
+        } finally {
+            DungeonStart::query()->where('id', '>', $lastDungeonStartId)->delete();
+            MappingChangeLog::query()->where('id', '>', $lastMappingChangeLogId)->delete();
         }
     }
 

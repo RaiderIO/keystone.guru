@@ -11,6 +11,7 @@ use App\Models\Floor\FloorUnion;
 use App\Models\Floor\FloorUnionArea;
 use App\Models\MapIconType;
 use App\Models\Mapping\MapObjectFaction;
+use App\Models\Mapping\MappingChangeLog;
 use App\Models\Mapping\MappingVersion;
 use App\Service\Coordinates\CoordinatesServiceInterface;
 use Closure;
@@ -18,6 +19,7 @@ use Illuminate\Support\Collection;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Feature\Traits\ActsAsNonAdmin;
 use Tests\Feature\Traits\ProvidesDungeon;
 use Tests\TestCases\AjaxPublicTestCase;
 
@@ -26,6 +28,7 @@ use Tests\TestCases\AjaxPublicTestCase;
 final class AjaxDungeonTransportControllerTest extends AjaxPublicTestCase
 {
     use ProvidesDungeon;
+    use ActsAsNonAdmin;
 
     #[Test]
     public function store_givenValidDungeonTransport_createsIt(): void
@@ -747,6 +750,31 @@ final class AjaxDungeonTransportControllerTest extends AjaxPublicTestCase
             DungeonTransport::query()
                 ->whereKey([$dungeonTransport->id, $partner->id, $bystanderTarget->id, $bystander->id])
                 ->delete();
+        }
+    }
+
+    #[Test]
+    public function store_givenNonAdminUser_returnsForbiddenAndCreatesNothing(): void
+    {
+        // Arrange
+        $mappingVersion         = $this->getNonFacadeMappingVersion();
+        $lastDungeonTransportId = (int)DungeonTransport::query()->max('id');
+        $lastMappingChangeLogId = (int)MappingChangeLog::query()->max('id');
+        $this->actingAs($this->findNonAdminUser());
+
+        try {
+            // Act
+            $response = $this->postJson(
+                route('ajax.admin.dungeontransport.create', ['mappingVersion' => $mappingVersion]),
+                $this->validAttributes($mappingVersion),
+            );
+
+            // Assert
+            $this->assertRefusedByRoleMiddleware($response);
+            $this->assertFalse(DungeonTransport::query()->where('id', '>', $lastDungeonTransportId)->exists());
+        } finally {
+            DungeonTransport::query()->where('id', '>', $lastDungeonTransportId)->delete();
+            MappingChangeLog::query()->where('id', '>', $lastMappingChangeLogId)->delete();
         }
     }
 

@@ -6,6 +6,7 @@ use App\Models\Mapping\MappingVersion;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Feature\Traits\ActsAsNonAdmin;
 use Tests\Fixtures\Traits\CreatesDungeon;
 use Tests\TestCases\AjaxPublicTestCase;
 
@@ -14,6 +15,7 @@ use Tests\TestCases\AjaxPublicTestCase;
 final class AjaxMappingVersionControllerTest extends AjaxPublicTestCase
 {
     use CreatesDungeon;
+    use ActsAsNonAdmin;
 
     #[Test]
     public function store_givenATimer_updatesIt(): void
@@ -64,6 +66,26 @@ final class AjaxMappingVersionControllerTest extends AjaxPublicTestCase
             'timer'          => [['timer_max_minutes' => '', 'timer_max_seconds' => ''], 'timer_max_seconds'],
             'facade enabled' => [['facade_enabled' => ''], 'facade_enabled'],
         ];
+    }
+
+    #[Test]
+    public function store_givenNonAdminUser_returnsForbiddenAndKeepsTheMappingVersion(): void
+    {
+        // Arrange
+        $mappingVersion = $this->createMappingVersion();
+        $this->actingAs($this->findNonAdminUser());
+
+        // Act
+        $response = $this->patchJson(sprintf('/ajax/admin/mappingVersion/%d', $mappingVersion->id), [
+            'timer_max_seconds' => 1800,
+            'facade_enabled'    => 1,
+        ]);
+
+        // Assert
+        $this->assertRefusedByRoleMiddleware($response);
+        $mappingVersion->refresh();
+        $this->assertSame(1200, $mappingVersion->timer_max_seconds);
+        $this->assertFalse((bool)$mappingVersion->facade_enabled);
     }
 
     private function createMappingVersion(): MappingVersion
