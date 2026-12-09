@@ -141,7 +141,7 @@ final class AjaxEnemyControllerTest extends DungeonRouteTestBase
     }
 
     #[Test]
-    public function setRaidMarker_givenUnknownRaidMarkerKey_returnsNotFound(): void
+    public function setRaidMarker_givenUnknownRaidMarkerKey_returnsValidationError(): void
     {
         // Arrange
         /** @var Enemy $enemy */
@@ -151,12 +151,13 @@ final class AjaxEnemyControllerTest extends DungeonRouteTestBase
 
         try {
             // Act
-            $response = $this->post(sprintf('/ajax/%s/raidmarker/%s', $this->dungeonRoute->public_key, $enemy->id), [
+            $response = $this->postJson(sprintf('/ajax/%s/raidmarker/%s', $this->dungeonRoute->public_key, $enemy->id), [
                 'raid_marker_key' => 'not_a_raid_marker',
             ]);
 
             // Assert
-            $response->assertNotFound();
+            $response->assertUnprocessable();
+            $response->assertJsonValidationErrors(['raid_marker_key']);
             $this->assertDatabaseMissing('dungeon_route_enemy_raid_markers', ['dungeon_route_id' => $this->dungeonRoute->id]);
         } finally {
             DungeonRouteEnemyRaidMarker::where('dungeon_route_id', $this->dungeonRoute->id)->delete();

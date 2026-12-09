@@ -2,7 +2,10 @@
 
 namespace App\Http\Requests\Enemy;
 
+use App\Models\RaidMarker;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\In;
 
 class APIEnemyRaidMarkerFormRequest extends FormRequest
 {
@@ -15,7 +18,7 @@ class APIEnemyRaidMarkerFormRequest extends FormRequest
     }
 
     /**
-     * @return array<string, array<int, string>>
+     * @return array<string, array<int, string|In>>
      */
     public function rules(): array
     {
@@ -25,6 +28,7 @@ class APIEnemyRaidMarkerFormRequest extends FormRequest
                 'present',
                 'nullable',
                 'string',
+                Rule::in(array_keys(RaidMarker::ALL)),
             ],
         ];
     }

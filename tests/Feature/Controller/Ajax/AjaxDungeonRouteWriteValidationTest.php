@@ -395,6 +395,7 @@ final class AjaxDungeonRouteWriteValidationTest extends DungeonRouteTestBase
     {
         return [
             'raid marker is not a string' => [['raid_marker_key' => ['skull']]],
+            'unknown raid marker'         => [['raid_marker_key' => 'banana']],
         ];
     }
 
