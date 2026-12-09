@@ -20,6 +20,8 @@ class CombatLogPullObservationFactory extends Factory
             'dungeon_id'      => $this->faker->numberBetween(900_000, 999_999),
             'run_key'         => sprintf('run:%d', $runId),
             'combat_log_path' => sprintf('/tmp/run_%d_segment_1.txt', $runId),
+            'run_index'       => 0,
+            'pull_index'      => 0,
             'key_level'       => $this->faker->numberBetween(2, 20),
             'affix_group_id'  => null,
             'encounter_id'    => null,

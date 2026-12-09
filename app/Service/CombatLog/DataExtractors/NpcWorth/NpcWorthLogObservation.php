@@ -313,9 +313,10 @@ final class NpcWorthLogObservation
     }
 
     /**
+     * @param  int                                                                        $runIndex the run's position in the file, from 0
      * @return array{npcs: list<array<string, mixed>>, pulls: list<array<string, mixed>>}
      */
-    public function finish(string $runKey, string $combatLogPath): array
+    public function finish(string $runKey, string $combatLogPath, int $runIndex): array
     {
         if ($this->pull !== null) {
             $this->closePull();
@@ -358,6 +359,7 @@ final class NpcWorthLogObservation
                 'npc_id'              => $npcId,
                 'run_key'             => $runKey,
                 'combat_log_path'     => $combatLogPath,
+                'run_index'           => $runIndex,
                 'key_level'           => $npc['keyLevel'],
                 'affix_group_id'      => $npc['affixGroupId'],
                 'units_seen'          => $npc['seen'],
@@ -380,11 +382,13 @@ final class NpcWorthLogObservation
         $partySpecIdsJson = json_encode($partySpecIds);
 
         $pullRows = [];
-        foreach ($this->closedPulls as $pull) {
+        foreach ($this->closedPulls as $pullIndex => $pull) {
             $pullRows[] = [
                 'dungeon_id'      => $pull['dungeonId'],
                 'run_key'         => $runKey,
                 'combat_log_path' => $combatLogPath,
+                'run_index'       => $runIndex,
+                'pull_index'      => $pullIndex,
                 'key_level'       => $pull['keyLevel'],
                 'affix_group_id'  => $pull['affixGroupId'],
                 'encounter_id'    => $pull['encounterId'],

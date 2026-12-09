@@ -26,4 +26,12 @@ interface CombatLogNpcWorthObservationRepositoryInterface extends BaseRepository
      * @return int the number of deleted rows
      */
     public function deleteCreatedBefore(Carbon $cutoff, int $limit): int;
+
+    /**
+     * Inserts the rows, skipping any whose unique identity is already stored.
+     *
+     * @param  list<array<string, mixed>> $rows
+     * @return int                        the number of inserted rows
+     */
+    public function insertOrIgnore(array $rows): int;
 }

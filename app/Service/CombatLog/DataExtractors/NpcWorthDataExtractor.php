@@ -18,6 +18,7 @@ use App\Logic\CombatLog\SpecialEvents\EncounterEnd\EncounterEndInterface;
 use App\Logic\CombatLog\SpecialEvents\EncounterStart\EncounterStartInterface;
 use App\Logic\CombatLog\SpecialEvents\SpecialEvent;
 use App\Logic\CombatLog\SpecialEvents\UnitDied;
+use App\Models\CombatLog\CombatLogNpcWorthObservation;
 use App\Models\Spell\KnownSpell;
 use App\Repositories\Interfaces\CombatLog\CombatLogNpcWorthObservationRepositoryInterface;
 use App\Repositories\Interfaces\CombatLog\CombatLogPullObservationRepositoryInterface;
@@ -25,6 +26,7 @@ use App\Service\CombatLog\DataExtractors\NpcWorth\NpcWorthLogObservation;
 use App\Service\CombatLog\Dtos\DataExtraction\DataExtractionCurrentDungeon;
 use App\Service\CombatLog\Dtos\DataExtraction\ExtractedDataResult;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Records, per combat log file, what killing each hostile NPC cost the party and what each pull looked like: one raw
@@ -76,6 +78,8 @@ class NpcWorthDataExtractor implements DataExtractorInterface
 
     private string $combatLogFilePath = '';
 
+    private int $runIndex = 0;
+
     /** @var list<array<string, mixed>> */
     private array $npcRows = [];
 
@@ -93,6 +97,7 @@ class NpcWorthDataExtractor implements DataExtractorInterface
         $this->observation       = null;
         $this->currentDungeon    = null;
         $this->combatLogFilePath = $combatLogFilePath;
+        $this->runIndex          = 0;
         $this->npcRows           = [];
         $this->pullRows          = [];
     }
@@ -136,15 +141,21 @@ class NpcWorthDataExtractor implements DataExtractorInterface
     public function afterExtract(ExtractedDataResult $result, string $combatLogFilePath): void
     {
         $this->finishObservation();
-        $now = Carbon::now();
+        $now      = Carbon::now();
+        $npcRows  = $this->npcRows;
+        $pullRows = $this->pullRows;
 
-        foreach (array_chunk($this->npcRows, self::INSERT_CHUNK_SIZE) as $chunk) {
-            $this->combatLogNpcWorthObservationRepository->insert(array_map(static fn(array $row) => $row + ['created_at' => $now, 'updated_at' => $now], $chunk));
-        }
+        // The file's ParsedCombatLog marker is written after this, so a failure further on re-reads the whole file:
+        // the unique keys skip what an earlier attempt stored, and the transaction keeps both tables in step
+        DB::connection((new CombatLogNpcWorthObservation())->getConnectionName())->transaction(function () use ($now, $npcRows, $pullRows): void {
+            foreach (array_chunk($npcRows, self::INSERT_CHUNK_SIZE) as $chunk) {
+                $this->combatLogNpcWorthObservationRepository->insertOrIgnore(array_map(static fn(array $row) => $row + ['created_at' => $now, 'updated_at' => $now], $chunk));
+            }
 
-        foreach (array_chunk($this->pullRows, self::INSERT_CHUNK_SIZE) as $chunk) {
-            $this->combatLogPullObservationRepository->insert(array_map(static fn(array $row) => $row + ['created_at' => $now, 'updated_at' => $now], $chunk));
-        }
+            foreach (array_chunk($pullRows, self::INSERT_CHUNK_SIZE) as $chunk) {
+                $this->combatLogPullObservationRepository->insertOrIgnore(array_map(static fn(array $row) => $row + ['created_at' => $now, 'updated_at' => $now], $chunk));
+            }
+        });
 
         $this->currentDungeon = null;
         $this->npcRows        = [];
@@ -157,7 +168,7 @@ class NpcWorthDataExtractor implements DataExtractorInterface
             return;
         }
 
-        $rows              = $this->observation->finish(WalkGraphDataExtractor::getRunKey($this->combatLogFilePath), $this->combatLogFilePath);
+        $rows              = $this->observation->finish(WalkGraphDataExtractor::getRunKey($this->combatLogFilePath), $this->combatLogFilePath, $this->runIndex++);
         $this->observation = null;
         array_push($this->npcRows, ...$rows['npcs']);
         array_push($this->pullRows, ...$rows['pulls']);
