@@ -1,0 +1,400 @@
+<?php
+
+namespace Tests\Feature\App\Service\CombatLog\DataExtractors;
+
+use App\Logic\CombatLog\BaseEvent;
+use App\Logic\CombatLog\CombatLogEntry;
+use App\Models\AffixGroup\AffixGroup;
+use App\Models\CombatLog\CombatLogNpcWorthObservation;
+use App\Models\CombatLog\CombatLogPullObservation;
+use App\Models\Dungeon;
+use App\Repositories\Database\CombatLog\CombatLogNpcWorthObservationRepository;
+use App\Repositories\Database\CombatLog\CombatLogPullObservationRepository;
+use App\Service\CombatLog\DataExtractors\NpcWorthDataExtractor;
+use App\Service\CombatLog\Dtos\DataExtraction\DataExtractionCurrentDungeon;
+use App\Service\CombatLog\Dtos\DataExtraction\ExtractedDataResult;
+use Illuminate\Support\Carbon;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\Test;
+use Tests\TestCases\PublicTestCase;
+
+#[Group('CombatLog')]
+#[Group('NpcWorth')]
+final class NpcWorthDataExtractorTest extends PublicTestCase
+{
+    private const string COMBAT_LOG_PATH = '/tmp/run_9995840_segment_1.txt';
+
+    private const int DUNGEON_ID = 9_995_840;
+
+    private const int AFFIX_GROUP_ID = 9_995_841;
+
+    private const int NPC_A = 995_841;
+    private const int NPC_B = 995_842;
+    private const int NPC_C = 995_843;
+    private const int NPC_D = 995_844;
+
+    private const string PLAYER_GUID       = 'Player-1615-0B7B4553';
+    private const string OTHER_PLAYER_GUID = 'Player-1615-0B7B4554';
+
+    private const string FLAGS_PLAYER  = '0x512';
+    private const string FLAGS_HOSTILE = '0xa48';
+
+    #[\Override]
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->cleanUpTestData();
+    }
+
+    #[\Override]
+    protected function tearDown(): void
+    {
+        try {
+            $this->cleanUpTestData();
+        } finally {
+            parent::tearDown();
+        }
+    }
+
+    #[Test]
+    public function afterExtract_givenEngagedAndKilledUnits_writesTheNpcUnitsHealthDamageAndEngagedTime(): void
+    {
+        // Arrange - three units of one NPC: one killed, one engaged and left alive, one that only cast
+        $extractor = $this->createExtractor();
+        $killed    = $this->creatureGuid(self::NPC_A, 1);
+        $survivor  = $this->creatureGuid(self::NPC_A, 2);
+        $bystander = $this->creatureGuid(self::NPC_A, 3);
+
+        // Act
+        $this->extract($extractor, [
+            $this->damage(0, self::PLAYER_GUID, self::FLAGS_PLAYER, $killed, self::FLAGS_HOSTILE, $killed, 5_000, 1_000, -1, 200),
+            $this->damage(1_000, self::PLAYER_GUID, self::FLAGS_PLAYER, $survivor, self::FLAGS_HOSTILE, $survivor, 6_000, 3_000, -1, 0),
+            $this->damage(2_000, $killed, self::FLAGS_HOSTILE, self::PLAYER_GUID, self::FLAGS_PLAYER, self::PLAYER_GUID, 100_000, 700, -1, 100),
+            $this->cast(2_500, $bystander, 1_111),
+            $this->damage(3_000, self::PLAYER_GUID, self::FLAGS_PLAYER, $killed, self::FLAGS_HOSTILE, $killed, 5_000, 4_500, 500, 0),
+            $this->unitDied(3_000, $killed),
+            $this->absorbedMiss(5_000, self::PLAYER_GUID, self::FLAGS_PLAYER, $survivor, self::FLAGS_HOSTILE, 250),
+        ]);
+
+        // Assert
+        $observation = CombatLogNpcWorthObservation::query()->where('combat_log_path', self::COMBAT_LOG_PATH)->sole();
+        $this->assertSame(self::DUNGEON_ID, $observation->dungeon_id);
+        $this->assertSame(self::NPC_A, $observation->npc_id);
+        $this->assertSame('run:9995840', $observation->run_key);
+        $this->assertSame(16, $observation->key_level);
+        $this->assertSame(self::AFFIX_GROUP_ID, $observation->affix_group_id);
+        $this->assertSame(3, $observation->units_seen);
+        $this->assertSame(2, $observation->units_engaged);
+        $this->assertSame(1, $observation->units_killed);
+        $this->assertSame(11_000, $observation->max_hp);
+        $this->assertSame(5_000, $observation->killed_max_hp);
+        $this->assertSame(1_200 + 3_000 + 4_000 + 250, $observation->damage_taken);
+        $this->assertSame(1_200 + 4_000, $observation->killed_damage_taken);
+        $this->assertSame(800, $observation->damage_done);
+        $this->assertSame(3_000 + 4_000, $observation->engaged_ms);
+    }
+
+    #[Test]
+    public function afterExtract_givenOverlappingAndSeparateCombat_writesOnePullPerBlock(): void
+    {
+        // Arrange - B is pulled while A still lives; C after everything died; D after C went untouched for 15 s
+        $extractor = $this->createExtractor();
+        $unitA     = $this->creatureGuid(self::NPC_A, 1);
+        $unitB     = $this->creatureGuid(self::NPC_B, 2);
+        $unitC     = $this->creatureGuid(self::NPC_C, 3);
+        $unitD     = $this->creatureGuid(self::NPC_D, 4);
+
+        // Act
+        $this->extract($extractor, [
+            $this->playerDamage(0, $unitA, 10_000),
+            $this->playerDamage(5_000, $unitB, 20_000),
+            $this->unitDied(8_000, $unitA),
+            $this->unitDied(12_000, $unitB),
+            $this->playerDamage(20_000, $unitC, 30_000),
+            $this->playerDamage(35_000, $unitD, 40_000),
+            $this->unitDied(36_000, $unitD),
+        ]);
+
+        // Assert
+        $pulls = CombatLogPullObservation::query()->where('combat_log_path', self::COMBAT_LOG_PATH)->orderBy('id')->get()->all();
+        $this->assertSame([12_000, 0, 1_000], array_map(static fn(CombatLogPullObservation $pull) => $pull->duration_ms, $pulls));
+        // MySQL stores JSON object keys in its own order
+        $this->assertEquals([
+            self::NPC_A => ['engaged' => 1, 'killed' => 1],
+            self::NPC_B => ['engaged' => 1, 'killed' => 1],
+        ], $pulls[0]->npcs);
+        $this->assertEquals([self::NPC_C => ['engaged' => 1, 'killed' => 0]], $pulls[1]->npcs);
+        $this->assertEquals([self::NPC_D => ['engaged' => 1, 'killed' => 1]], $pulls[2]->npcs);
+        $this->assertSame([30_000, 0, 40_000], array_map(static fn(CombatLogPullObservation $pull) => $pull->killed_max_hp, $pulls));
+        $this->assertSame(16, $pulls[0]->key_level);
+        $this->assertSame(self::DUNGEON_ID, $pulls[0]->dungeon_id);
+    }
+
+    #[Test]
+    public function afterExtract_givenPlayerDeaths_attributesOnlyAKillingBlowToTheNpc(): void
+    {
+        // Arrange - the first player dies to an overkilling hit from A, the second after a hit from A that did not kill
+        $extractor = $this->createExtractor();
+        $unitA     = $this->creatureGuid(self::NPC_A, 1);
+
+        // Act
+        $this->extract($extractor, [
+            $this->playerDamage(0, $unitA, 10_000),
+            $this->damage(1_000, $unitA, self::FLAGS_HOSTILE, self::PLAYER_GUID, self::FLAGS_PLAYER, self::PLAYER_GUID, 100_000, 5_000, 1_000, 0),
+            $this->unitDied(1_000, self::PLAYER_GUID, self::FLAGS_PLAYER),
+            $this->damage(1_500, $unitA, self::FLAGS_HOSTILE, self::OTHER_PLAYER_GUID, self::FLAGS_PLAYER, self::OTHER_PLAYER_GUID, 100_000, 500, -1, 0),
+            $this->unitDied(2_000, self::OTHER_PLAYER_GUID, self::FLAGS_PLAYER),
+        ]);
+
+        // Assert
+        $observation = CombatLogNpcWorthObservation::query()->where('combat_log_path', self::COMBAT_LOG_PATH)->sole();
+        $this->assertSame(1, $observation->player_deaths);
+        $this->assertSame(4_000 + 500, $observation->damage_done);
+        $pull = CombatLogPullObservation::query()->where('combat_log_path', self::COMBAT_LOG_PATH)->sole();
+        $this->assertSame(2, $pull->player_deaths);
+    }
+
+    #[Test]
+    public function afterExtract_givenSpellActivity_countsCastsInterruptsDebuffsDispelsPurgesAndHealingPerSpell(): void
+    {
+        // Arrange
+        $extractor = $this->createExtractor();
+        $unitA     = $this->creatureGuid(self::NPC_A, 1);
+        $unitB     = $this->creatureGuid(self::NPC_B, 2);
+
+        // Act
+        $this->extract($extractor, [
+            $this->cast(0, $unitA, 1_001),
+            $this->cast(1_000, $unitA, 1_001),
+            $this->parse(1_500, sprintf('SPELL_INTERRUPT,%s,"Player",0x512,0x80000000,%s,"A",0xa48,0x80000000,6552,"Kick",0x1,1001,"Bolt",32', self::PLAYER_GUID, $unitA)),
+            $this->cast(2_000, $unitA, 1_002, 'SPELL_CAST_SUCCESS'),
+            $this->parse(3_000, sprintf('SPELL_AURA_APPLIED,%s,"A",0xa48,0x80000000,%s,"Player",0x512,0x80000000,1003,"Poison",0x8,DEBUFF', $unitA, self::PLAYER_GUID)),
+            $this->parse(4_000, sprintf('SPELL_DISPEL,%s,"Healer",0x512,0x80000000,%s,"Player",0x512,0x80000000,527,"Purify",0x2,1003,"Poison",8,DEBUFF', self::OTHER_PLAYER_GUID, self::PLAYER_GUID)),
+            $this->parse(5_000, sprintf('SPELL_DISPEL,%s,"Player",0x512,0x80000000,%s,"B",0xa48,0x80000000,528,"Dispel Magic",0x2,1004,"Barrier",64,BUFF', self::PLAYER_GUID, $unitB)),
+            $this->heal(6_000, $unitA, $unitB, 1_005, 1_000, 300),
+            $this->heal(7_000, $unitA, $unitA, 1_005, 500, 0),
+        ]);
+
+        // Assert
+        $observations = CombatLogNpcWorthObservation::query()->where('combat_log_path', self::COMBAT_LOG_PATH)->get()->keyBy('npc_id')->all();
+        $spellsA      = $observations[self::NPC_A]->spells;
+        $this->assertSame([1_001, 1_002, 1_003, 1_005], array_keys($spellsA));
+        $this->assertSame(2, $spellsA[1_001]['casts_started']);
+        $this->assertSame(1, $spellsA[1_001]['casts_interrupted']);
+        $this->assertSame(1, $spellsA[1_002]['casts_completed']);
+        $this->assertSame(1, $spellsA[1_003]['debuffs_applied']);
+        $this->assertSame(1, $spellsA[1_003]['dispelled']);
+        $this->assertSame(700, $spellsA[1_005]['healing']);
+        $this->assertSame([1_004], array_keys($observations[self::NPC_B]->spells));
+        $this->assertSame(1, $observations[self::NPC_B]->spells[1_004]['purged']);
+    }
+
+    #[Test]
+    public function afterExtract_givenCombatantInfoAndAnEncounter_writesThePartySpecsAndTheEncounterOnThePulls(): void
+    {
+        // Arrange - the second pull starts inside the encounter, the first and third outside it
+        $extractor = $this->createExtractor();
+        $unitA     = $this->creatureGuid(self::NPC_A, 1);
+        $unitB     = $this->creatureGuid(self::NPC_B, 2);
+        $unitC     = $this->creatureGuid(self::NPC_C, 3);
+
+        // Act
+        $this->extract($extractor, [
+            $this->playerDamage(0, $unitA, 10_000),
+            $this->unitDied(1_000, $unitA),
+            $this->parse(2_000, 'ENCOUNTER_START,3208,"Boss",8,5,2825'),
+            $this->combatantInfo(2_000),
+            $this->playerDamage(3_000, $unitB, 10_000),
+            $this->unitDied(4_000, $unitB),
+            $this->parse(5_000, 'ENCOUNTER_END,3208,"Boss",8,5,1,3000'),
+            $this->playerDamage(6_000, $unitC, 10_000),
+        ]);
+
+        // Assert
+        $pulls = CombatLogPullObservation::query()->where('combat_log_path', self::COMBAT_LOG_PATH)->orderBy('id')->get()->all();
+        $this->assertSame([null, 3208, null], array_map(static fn(CombatLogPullObservation $pull) => $pull->encounter_id, $pulls));
+        $this->assertSame([[267], [267], [267]], array_map(static fn(CombatLogPullObservation $pull) => $pull->party_spec_ids, $pulls));
+    }
+
+    #[Test]
+    public function afterExtract_givenSummons_countsNpcSummonsAndTreatsPlayerSummonsAsPlayerSide(): void
+    {
+        // Arrange - A summons B; the player summons a guardian whose flags look hostile
+        $extractor = $this->createExtractor();
+        $unitA     = $this->creatureGuid(self::NPC_A, 1);
+        $summon    = $this->creatureGuid(self::NPC_B, 2);
+        $guardian  = $this->creatureGuid(self::NPC_C, 3);
+
+        // Act
+        $this->extract($extractor, [
+            $this->summon(0, $unitA, self::FLAGS_HOSTILE, $summon),
+            $this->summon(0, self::PLAYER_GUID, self::FLAGS_PLAYER, $guardian),
+            $this->damage(1_000, $guardian, self::FLAGS_HOSTILE, $unitA, self::FLAGS_HOSTILE, $unitA, 10_000, 2_000, -1, 0),
+        ]);
+
+        // Assert
+        $observations = CombatLogNpcWorthObservation::query()->where('combat_log_path', self::COMBAT_LOG_PATH)->orderBy('npc_id')->get()->keyBy('npc_id')->all();
+        $this->assertSame([self::NPC_A, self::NPC_B], array_keys($observations));
+        $this->assertSame(1, $observations[self::NPC_B]->units_summoned);
+        $this->assertSame(0, $observations[self::NPC_A]->units_summoned);
+        $this->assertSame(2_000, $observations[self::NPC_A]->damage_taken);
+    }
+
+    /**
+     * @param list<BaseEvent|null> $events
+     */
+    private function extract(NpcWorthDataExtractor $extractor, array $events): void
+    {
+        $dungeon     = new Dungeon();
+        $dungeon->id = self::DUNGEON_ID;
+
+        $affixGroup     = new AffixGroup();
+        $affixGroup->id = self::AFFIX_GROUP_ID;
+
+        $currentDungeon = new DataExtractionCurrentDungeon($dungeon, 16, $affixGroup);
+
+        $result = new ExtractedDataResult();
+        $extractor->beforeExtract($result, self::COMBAT_LOG_PATH);
+        foreach ($events as $event) {
+            $this->assertNotNull($event);
+            $extractor->extractData($result, $currentDungeon, $event);
+        }
+
+        $extractor->afterExtract($result, self::COMBAT_LOG_PATH);
+    }
+
+    private function createExtractor(): NpcWorthDataExtractor
+    {
+        return new NpcWorthDataExtractor(new CombatLogNpcWorthObservationRepository(), new CombatLogPullObservationRepository());
+    }
+
+    private function creatureGuid(int $npcId, int $spawn): string
+    {
+        return sprintf('Creature-0-1467-2825-72653-%d-%010X', $npcId, $spawn);
+    }
+
+    private function playerDamage(int $offsetMs, string $destGuid, int $maxHp): ?BaseEvent
+    {
+        return $this->damage($offsetMs, self::PLAYER_GUID, self::FLAGS_PLAYER, $destGuid, self::FLAGS_HOSTILE, $destGuid, $maxHp, 100, -1, 0);
+    }
+
+    /**
+     * A SPELL_DAMAGE whose advanced data describes $infoGuid.
+     */
+    private function damage(
+        int    $offsetMs,
+        string $sourceGuid,
+        string $sourceFlags,
+        string $destGuid,
+        string $destFlags,
+        string $infoGuid,
+        int    $maxHp,
+        int    $amount,
+        int    $overKill,
+        int    $absorbed,
+    ): ?BaseEvent {
+        return $this->parse($offsetMs, sprintf(
+            'SPELL_DAMAGE,%s,"Source",%s,0x80000000,%s,"Target",%s,0x80000000,1242035,"Worldsoul Aegis",0x8,%s,0000000000000000,%d,%d,0,0,1470,0,0,0,0,9916,9916,0,4593.88,-5211.15,2514,0.1991,90,%d,%d,%d,8,0,0,%d,nil,nil,nil,AOE',
+            $sourceGuid,
+            $sourceFlags,
+            $destGuid,
+            $destFlags,
+            $infoGuid,
+            $maxHp,
+            $maxHp,
+            $amount,
+            $amount,
+            $overKill,
+            $absorbed,
+        ));
+    }
+
+    private function absorbedMiss(int $offsetMs, string $sourceGuid, string $sourceFlags, string $destGuid, string $destFlags, int $amount): ?BaseEvent
+    {
+        return $this->parse($offsetMs, sprintf(
+            'SPELL_MISSED,%s,"Source",%s,0x80000000,%s,"Target",%s,0x80000000,1242035,"Worldsoul Aegis",0x8,ABSORB,nil,%d,%d,nil,ST',
+            $sourceGuid,
+            $sourceFlags,
+            $destGuid,
+            $destFlags,
+            $amount,
+            $amount,
+        ));
+    }
+
+    private function heal(int $offsetMs, string $sourceGuid, string $destGuid, int $spellId, int $amount, int $overHealing): ?BaseEvent
+    {
+        return $this->parse($offsetMs, sprintf(
+            'SPELL_HEAL,%s,"Healer",0xa48,0x80000000,%s,"Target",0xa48,0x80000000,%d,"Mend",0x8,%s,0000000000000000,9000,10000,0,0,1470,0,0,0,0,9916,9916,0,4593.88,-5211.15,2514,0.1991,90,%d,%d,%d,0,nil',
+            $sourceGuid,
+            $destGuid,
+            $spellId,
+            $destGuid,
+            $amount,
+            $amount,
+            $overHealing,
+        ));
+    }
+
+    private function cast(int $offsetMs, string $sourceGuid, int $spellId, string $eventName = 'SPELL_CAST_START'): ?BaseEvent
+    {
+        if ($eventName === 'SPELL_CAST_SUCCESS') {
+            return $this->parse($offsetMs, sprintf(
+                'SPELL_CAST_SUCCESS,%s,"Caster",0xa48,0x80000000,0000000000000000,nil,0x80000000,0x80000000,%d,"Spell",0x1,%s,0000000000000000,9000,10000,0,0,1470,0,0,0,3,21,100,0,4578.53,-5212.16,2514,4.2080,92',
+                $sourceGuid,
+                $spellId,
+                $sourceGuid,
+            ));
+        }
+
+        return $this->parse($offsetMs, sprintf(
+            '%s,%s,"Caster",0xa48,0x80000000,0000000000000000,nil,0x80000000,0x80000000,%d,"Spell",0x1',
+            $eventName,
+            $sourceGuid,
+            $spellId,
+        ));
+    }
+
+    private function summon(int $offsetMs, string $sourceGuid, string $sourceFlags, string $destGuid): ?BaseEvent
+    {
+        return $this->parse($offsetMs, sprintf(
+            'SPELL_SUMMON,%s,"Summoner",%s,0x80000000,%s,"Summon",0xa48,0x80000000,1235635,"Summon",0x10',
+            $sourceGuid,
+            $sourceFlags,
+            $destGuid,
+        ));
+    }
+
+    private function unitDied(int $offsetMs, string $destGuid, string $destFlags = self::FLAGS_HOSTILE): ?BaseEvent
+    {
+        return $this->parse($offsetMs, sprintf('UNIT_DIED,0000000000000000,nil,0x80000000,0x80000000,%s,"Target",%s,0x80000000,0', $destGuid, $destFlags));
+    }
+
+    /**
+     * A real COMBATANT_INFO line of a Destruction warlock (spec 267).
+     */
+    private function combatantInfo(int $offsetMs): ?BaseEvent
+    {
+        $lines = file(base_path('tests/CombatLogs/mn_s1/WoWCombatLog-061126_213150_10_pit-of-saron_events.txt'));
+        $this->assertIsArray($lines);
+        $line = collect($lines)->first(static fn(string $line) => str_contains($line, '  COMBATANT_INFO,'));
+        $this->assertIsString($line);
+
+        return $this->parse($offsetMs, trim(explode('  ', $line, 2)[1]));
+    }
+
+    private function parse(int $offsetMs, string $eventData): ?BaseEvent
+    {
+        // Carbon's addMilliseconds() drops the milliseconds when the addition crosses a minute
+        $timestamp = Carbon::createFromTimestampMs(Carbon::createStrict(2026, 11, 21, 17, 17, 53)->getTimestampMs() + $offsetMs)->format('m/d/Y H:i:s.v');
+
+        return new CombatLogEntry(sprintf('%s2  %s', $timestamp, $eventData))->parseEvent();
+    }
+
+    private function cleanUpTestData(): void
+    {
+        CombatLogNpcWorthObservation::query()->where('combat_log_path', self::COMBAT_LOG_PATH)->delete();
+        CombatLogPullObservation::query()->where('combat_log_path', self::COMBAT_LOG_PATH)->delete();
+    }
+}

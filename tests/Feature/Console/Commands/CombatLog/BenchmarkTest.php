@@ -3,6 +3,8 @@
 namespace Tests\Feature\Console\Commands\CombatLog;
 
 use App\Logging\StructuredLogging;
+use App\Models\CombatLog\CombatLogNpcWorthObservation;
+use App\Models\CombatLog\CombatLogPullObservation;
 use App\Models\CombatLog\CombatLogSpellPropertyObservation;
 use App\Models\Npc\Npc;
 use App\Models\Npc\NpcDungeon;
@@ -12,6 +14,7 @@ use App\Service\CombatLog\DataExtractors\DataExtractorFactoryInterface;
 use App\Service\CombatLog\DataExtractors\EncounterMechanicDataExtractor;
 use App\Service\CombatLog\DataExtractors\ImmunityBypassDataExtractor;
 use App\Service\CombatLog\DataExtractors\NpcCharacteristicDataExtractor;
+use App\Service\CombatLog\DataExtractors\NpcWorthDataExtractor;
 use App\Service\CombatLog\DataExtractors\Profiling\ProfilingDataExtractor;
 use App\Service\CombatLog\DataExtractors\SpellCounterDataExtractor;
 use App\Service\CombatLog\DataExtractors\SpellDataExtractor;
@@ -64,7 +67,7 @@ final class BenchmarkTest extends PublicTestCase
     }
 
     #[Test]
-    public function createExtractors_givenDefaultFactory_returnsEightExtractorsInCurrentOrder(): void
+    public function createExtractors_givenDefaultFactory_returnsNineExtractorsInCurrentOrder(): void
     {
         // Arrange
         $factory = app(DataExtractorFactoryInterface::class);
@@ -84,6 +87,7 @@ final class BenchmarkTest extends PublicTestCase
             ImmunityBypassDataExtractor::class,
             WalkGraphDataExtractor::class,
             EncounterMechanicDataExtractor::class,
+            NpcWorthDataExtractor::class,
             SpellPropertyObservationFlushDataExtractor::class,
         ], $extractorClasses);
     }
@@ -152,6 +156,7 @@ final class BenchmarkTest extends PublicTestCase
                 ImmunityBypassDataExtractor::class,
                 WalkGraphDataExtractor::class,
                 EncounterMechanicDataExtractor::class,
+                NpcWorthDataExtractor::class,
                 SpellPropertyObservationFlushDataExtractor::class,
             ], $reportedClasses);
             foreach ($result['phaseB']['extractors'] as $extractor) {
@@ -322,5 +327,7 @@ final class BenchmarkTest extends PublicTestCase
         Npc::query()->where('id', $npcId)->delete();
 
         CombatLogSpellPropertyObservation::query()->where('combat_log_path', $logPath)->delete();
+        CombatLogNpcWorthObservation::query()->where('combat_log_path', $logPath)->delete();
+        CombatLogPullObservation::query()->where('combat_log_path', $logPath)->delete();
     }
 }
