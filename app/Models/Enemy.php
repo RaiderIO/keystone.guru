@@ -67,12 +67,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 class Enemy extends Model implements MappingModelCloneableInterface, MappingModelInterface, HasLatLngInterface
 {
-    use SerializesLegacyRelationKeys;
-
-    protected const array LEGACY_RELATION_KEYS = [
-        'userReports' => 'userreports',
-    ];
-
     /** @use HasFactory<EnemyFactory> */
     use HasFactory;
 
@@ -80,6 +74,11 @@ class Enemy extends Model implements MappingModelCloneableInterface, MappingMode
     use HasLatLng;
     use Reportable;
     use SeederModel;
+    use SerializesLegacyRelationKeys;
+
+    protected const array LEGACY_RELATION_KEYS = [
+        'userReports' => 'userreports',
+    ];
 
     protected $fillable = [
         'id',

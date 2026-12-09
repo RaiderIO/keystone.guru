@@ -96,16 +96,15 @@ use Illuminate\Support\Collection;
  */
 class Floor extends Model implements MappingModelInterface
 {
+    /** @use HasFactory<\Database\Factories\FloorFactory> */
+    use HasFactory;
+    use HasLatLng;
+    use SeederModel;
     use SerializesLegacyRelationKeys;
 
     protected const array LEGACY_RELATION_KEYS = [
         'floorCouplings' => 'floorcouplings',
     ];
-
-    /** @use HasFactory<\Database\Factories\FloorFactory> */
-    use HasFactory;
-    use HasLatLng;
-    use SeederModel;
 
     // Can map certain floors to others here, so that we can put enemies that are on their own floor (like some final
     // bosses) and put them on the main floor without introducing a 2nd floor.

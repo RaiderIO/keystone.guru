@@ -46,13 +46,14 @@ class MapIcon extends Model implements BelongsToDungeonRouteInterface, HasLatLng
     use CloneForNewMappingVersionNoRelations;
     use HasLatLng;
     use HasLinkedAwakenedObelisk;
+
+    /** @use HasFactory<Factory> */
+    use HasFactory;
     use SerializesLegacyRelationKeys;
 
     protected const array LEGACY_RELATION_KEYS = [
         'linkedAwakenedObelisks' => 'linkedawakenedobelisks',
     ];
-    /** @use HasFactory<Factory> */
-    use HasFactory;
 
     /** The comment TEXT column holds 65,535 bytes, and a character takes up to 4 of them. */
     public const int COMMENT_MAX_LENGTH = 16383;

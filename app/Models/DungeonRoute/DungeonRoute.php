@@ -179,6 +179,13 @@ use UnexpectedValueException;
 class DungeonRoute extends Model implements TracksPageViewInterface
 {
     use GeneratesPublicKey;
+
+    /** @use HasFactory<DungeonRouteFactory> */
+    use HasFactory;
+    use HasMetrics;
+    use Taggable;
+    use Reportable;
+    use SerializesDates;
     use SerializesLegacyRelationKeys;
 
     protected const array LEGACY_RELATION_KEYS = [
@@ -195,12 +202,6 @@ class DungeonRoute extends Model implements TracksPageViewInterface
         'tagsPersonal'          => 'tagspersonal',
         'userReports'           => 'userreports',
     ];
-    /** @use HasFactory<DungeonRouteFactory> */
-    use HasFactory;
-    use HasMetrics;
-    use Taggable;
-    use Reportable;
-    use SerializesDates;
 
     public const int PAGE_VIEW_SOURCE_VIEW_ROUTE    = 1;
     public const int PAGE_VIEW_SOURCE_VIEW_EMBED    = 2;
@@ -1348,7 +1349,7 @@ class DungeonRoute extends Model implements TracksPageViewInterface
                     continue;
                 }
 
-                $enemy->load('enemypack');
+                $enemy->load('enemyPack');
 
                 $enemyPackId = $enemy->enemy_pack_id;
 

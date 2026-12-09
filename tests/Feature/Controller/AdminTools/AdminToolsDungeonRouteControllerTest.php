@@ -9,6 +9,7 @@ use App\Models\User;
 use Illuminate\Support\Facades\Queue;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use ReflectionMethod;
 use Tests\TestCases\PublicTestCase;
 
 /**
@@ -141,6 +142,44 @@ final class AdminToolsDungeonRouteControllerTest extends PublicTestCase
     }
 
     #[Test]
+    public function dungeonroutesubmit_givenPublicKey_eagerLoadsEveryRelationUnderItsMethodName(): void
+    {
+        // Arrange
+        /** @var DungeonRoute $dungeonRoute */
+        $dungeonRoute = DungeonRoute::factory()->create();
+
+        try {
+            // Act
+            $response = $this->post(route('admin.tools.dungeonroute.view.submit'), ['public_key' => $dungeonRoute->public_key]);
+
+            // Assert
+            $response->assertOk();
+            $this->assertRelationsLoadedUnderTheirMethodName($response->viewData('dungeonroute'));
+        } finally {
+            $dungeonRoute->delete();
+        }
+    }
+
+    #[Test]
+    public function dungeonrouteView_givenRouteId_eagerLoadsEveryRelationUnderItsMethodName(): void
+    {
+        // Arrange
+        /** @var DungeonRoute $dungeonRoute */
+        $dungeonRoute = DungeonRoute::factory()->create();
+
+        try {
+            // Act
+            $response = $this->get(route('admin.tools.dungeonroute.view.get', ['dungeonRoute' => $dungeonRoute->id]));
+
+            // Assert
+            $response->assertOk();
+            $this->assertRelationsLoadedUnderTheirMethodName($response->viewData('dungeonroute'));
+        } finally {
+            $dungeonRoute->delete();
+        }
+    }
+
+    #[Test]
     public function dungeonrouteMappingVersionsUpgrade_givenNonLatestMappingVersion_dispatchesJobPerRoute(): void
     {
         // Arrange
@@ -187,5 +226,19 @@ final class AdminToolsDungeonRouteControllerTest extends PublicTestCase
         // Assert
         $response->assertRedirect(route('admin.tools.dungeonroute.mappingversionusage'));
         Queue::assertNothingPushed();
+    }
+
+    /**
+     * PHP resolves a relation method case-insensitively, but Eloquent caches an eager load under the
+     * string it was given, so a miscased string loads the relation again on property access.
+     */
+    private function assertRelationsLoadedUnderTheirMethodName(DungeonRoute $dungeonRoute): void
+    {
+        $this->assertTrue($dungeonRoute->relationLoaded('publishedState'));
+        $this->assertTrue($dungeonRoute->relationLoaded('enemyRaidMarkers'));
+
+        foreach (array_keys($dungeonRoute->getRelations()) as $relation) {
+            $this->assertSame($relation, (new ReflectionMethod(DungeonRoute::class, $relation))->getName());
+        }
     }
 }
