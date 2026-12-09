@@ -318,9 +318,7 @@ class DungeonRouteRepository extends DatabaseRepository implements DungeonRouteR
      */
     public function findSimilarRoutes(DungeonRoute $dungeonRoute, int $limit = 5): Collection
     {
-        $limit = 5;
-
-        $candidateRoutesSql = $this->findRoutesBuilder(
+        $candidateRoutesQuery = $this->findRoutesBuilder(
             new DungeonRouteSearchFilter($dungeonRoute->getMappingVersionOrFail()),
             $dungeonRoute,
         )->selectRaw('id, public_key, title, popularity')
@@ -338,7 +336,7 @@ class DungeonRouteRepository extends DatabaseRepository implements DungeonRouteR
                     SELECT DISTINCT kze.npc_id, kze.mdt_id
                     FROM kill_zones kz
                              JOIN kill_zone_enemies kze ON kze.kill_zone_id = kz.id
-                    WHERE kz.dungeon_route_id = :routeIdBase
+                    WHERE kz.dungeon_route_id = ?
                 ) base
                     JOIN
                 (
@@ -347,14 +345,14 @@ class DungeonRouteRepository extends DatabaseRepository implements DungeonRouteR
                              SELECT DISTINCT kze.npc_id, kze.mdt_id
                              FROM kill_zones kz
                                       JOIN kill_zone_enemies kze ON kze.kill_zone_id = kz.id
-                             WHERE kz.dungeon_route_id = :routeIdCnt
+                             WHERE kz.dungeon_route_id = ?
                                AND kze.npc_id IS NOT NULL
                                AND kze.mdt_id IS NOT NULL
                          ) as cnt
                 ) originalRouteEnemies
                     JOIN
                 (
-                    ' . $candidateRoutesSql->toSql() . '
+                    ' . $candidateRoutesQuery->toSql() . '
                 ) dr2
                     JOIN kill_zones kz2 ON kz2.dungeon_route_id = dr2.id
                     JOIN kill_zone_enemies kze2
@@ -367,12 +365,11 @@ class DungeonRouteRepository extends DatabaseRepository implements DungeonRouteR
             LIMIT ' . $limit . ';
         ';
 
+        // PDO rejects named and positional placeholders in one statement, and the candidate subquery is positional
         $rows = collect(DB::select($sql, [
-            'routeIdBase'      => $dungeonRoute->id,
-            'routeIdCnt'       => $dungeonRoute->id,
-            'routeIdExclude'   => $dungeonRoute->id,
-            'mappingVersionId' => $dungeonRoute->mapping_version_id,
-            'publishedState'   => PublishedState::ALL[PublishedState::WORLD],
+            $dungeonRoute->id,
+            $dungeonRoute->id,
+            ...$candidateRoutesQuery->getBindings(),
         ]))->keyBy('id');
 
         $ids          = $rows->pluck('id')->map(fn($v) => (int)$v)->values();
@@ -384,11 +381,11 @@ class DungeonRouteRepository extends DatabaseRepository implements DungeonRouteR
             ->get()
             ->sortBy(static fn(DungeonRoute $route): int => (int)$positionById->get($route->id))
             ->values()
-            ->map(function (DungeonRoute $route) use ($rows, $dungeonRoute) {
+            ->map(function (DungeonRoute $route) use ($rows) {
                 /** @var object{ratio: float} $row */
                 $row = $rows->get($route->id);
 
-                return new SimilarDungeonRoute($row->ratio, $dungeonRoute);
+                return new SimilarDungeonRoute((float)$row->ratio, $route);
             });
     }
 

@@ -10,8 +10,8 @@ use App\Models\Mapping\MappingVersion;
 readonly class DungeonRouteSearchFilter
 {
     /**
-     * @param array<int, int>|null $includedEnemies
-     * @param array<int, int>|null $excludedEnemies
+     * @param array<int, string>|null $includedEnemies
+     * @param array<int, string>|null $excludedEnemies
      */
     public function __construct(
         public MappingVersion $mappingVersion,
