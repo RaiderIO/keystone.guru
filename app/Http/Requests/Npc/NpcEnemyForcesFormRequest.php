@@ -22,7 +22,7 @@ class NpcEnemyForcesFormRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'mapping_version_id'   => Rule::exists(MappingVersion::class, 'id'),
+            'mapping_version_id'   => ['required', Rule::exists(MappingVersion::class, 'id')],
             'enemy_forces'         => 'required|int',
             'enemy_forces_teeming' => 'nullable|int',
         ];

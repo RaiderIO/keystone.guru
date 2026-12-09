@@ -88,6 +88,19 @@ final class NpcEnemyForcesControllerTest extends PublicTestCase
     }
 
     #[Test]
+    public function savenew_givenNoMappingVersion_returnsValidationErrorAndStoresNothing(): void
+    {
+        // Act
+        $response = $this->post(route('admin.npc.npcenemyforces.savenew', ['npc' => $this->npc]), [
+            'enemy_forces' => 7,
+        ]);
+
+        // Assert
+        $response->assertSessionHasErrors(['mapping_version_id']);
+        $this->assertFalse(NpcEnemyForces::query()->where('npc_id', $this->npc->id)->exists());
+    }
+
+    #[Test]
     public function edit_givenNpcEnemyForces_returnsOkWithTheUpdateForm(): void
     {
         // Arrange
