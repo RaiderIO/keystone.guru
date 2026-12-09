@@ -116,9 +116,7 @@ final class MapContextLiveSessionHydrationTest extends PublicTestCase
             ->whereNotNull('mdt_id')
             ->first();
 
-        if ($enemy === null) {
-            $this->markTestSkipped('No enemy with npc_id+mdt_id found for this mapping version.');
-        }
+        $this->assertNotNull($enemy, 'No enemy with npc_id+mdt_id found for this mapping version.');
 
         /** @var LiveSession $liveSession */
         $liveSession = LiveSession::factory()->create(['dungeon_route_id' => $dungeonRoute->id]);

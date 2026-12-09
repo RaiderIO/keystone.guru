@@ -186,9 +186,7 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
     #[Test]
     public function processBuffer_givenRealPitOfSaronLog_persistsKilledEnemies(): void
     {
-        if (!file_exists(base_path('tests') . self::PIT_OF_SARON_EVENTS_FILE)) {
-            $this->markTestSkipped('Pit of Saron events file not found');
-        }
+        $this->assertFileExists(base_path('tests') . self::PIT_OF_SARON_EVENTS_FILE, 'Pit of Saron events file not found');
 
         // Arrange
         Event::fake([LiveSessionStateChangedEvent::class]);
@@ -196,9 +194,7 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
         $dungeon        = Dungeon::where('challenge_mode_id', self::PIT_OF_SARON_CHALLENGE_MODE_ID)->firstOrFail();
         $mappingVersion = $dungeon->getCurrentMappingVersion(null, null);
 
-        if ($mappingVersion === null) {
-            $this->markTestSkipped('No current mapping version for Pit of Saron');
-        }
+        $this->assertNotNull($mappingVersion, 'No current mapping version for Pit of Saron');
 
         /** @var DungeonRoute $dungeonRoute */
         $dungeonRoute = DungeonRoute::factory()->create([
@@ -243,9 +239,7 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
     #[Test]
     public function processBuffer_givenRealPitOfSaronLog_persistsPlayerClassAndSpecialization(): void
     {
-        if (!file_exists(base_path('tests') . self::PIT_OF_SARON_EVENTS_FILE)) {
-            $this->markTestSkipped('Pit of Saron events file not found');
-        }
+        $this->assertFileExists(base_path('tests') . self::PIT_OF_SARON_EVENTS_FILE, 'Pit of Saron events file not found');
 
         // Arrange
         Event::fake([LiveSessionStateChangedEvent::class]);
@@ -253,9 +247,7 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
         $dungeon        = Dungeon::where('challenge_mode_id', self::PIT_OF_SARON_CHALLENGE_MODE_ID)->firstOrFail();
         $mappingVersion = $dungeon->getCurrentMappingVersion(null, null);
 
-        if ($mappingVersion === null) {
-            $this->markTestSkipped('No current mapping version for Pit of Saron');
-        }
+        $this->assertNotNull($mappingVersion, 'No current mapping version for Pit of Saron');
 
         /** @var DungeonRoute $dungeonRoute */
         $dungeonRoute = DungeonRoute::factory()->create([
@@ -298,9 +290,7 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
     #[Test]
     public function processBuffer_givenARunThatCrashedBeforeCommitting_rerunDoesNotDuplicateKills(): void
     {
-        if (!file_exists(base_path('tests') . self::PIT_OF_SARON_EVENTS_FILE)) {
-            $this->markTestSkipped('Pit of Saron events file not found');
-        }
+        $this->assertFileExists(base_path('tests') . self::PIT_OF_SARON_EVENTS_FILE, 'Pit of Saron events file not found');
 
         // Arrange
         Event::fake([LiveSessionStateChangedEvent::class]);
@@ -308,9 +298,7 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
         $dungeon        = Dungeon::where('challenge_mode_id', self::PIT_OF_SARON_CHALLENGE_MODE_ID)->firstOrFail();
         $mappingVersion = $dungeon->getCurrentMappingVersion(null, null);
 
-        if ($mappingVersion === null) {
-            $this->markTestSkipped('No current mapping version for Pit of Saron');
-        }
+        $this->assertNotNull($mappingVersion, 'No current mapping version for Pit of Saron');
 
         /** @var DungeonRoute $dungeonRoute */
         $dungeonRoute = DungeonRoute::factory()->create([
@@ -377,9 +365,7 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
     #[Test]
     public function processBuffer_givenLogSplitIntoChunks_accumulatesKillsToMatchFullLog(): void
     {
-        if (!file_exists(base_path('tests') . self::PIT_OF_SARON_EVENTS_FILE)) {
-            $this->markTestSkipped('Pit of Saron events file not found');
-        }
+        $this->assertFileExists(base_path('tests') . self::PIT_OF_SARON_EVENTS_FILE, 'Pit of Saron events file not found');
 
         // Arrange
         Event::fake([LiveSessionStateChangedEvent::class]);
@@ -387,9 +373,7 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
         $dungeon        = Dungeon::where('challenge_mode_id', self::PIT_OF_SARON_CHALLENGE_MODE_ID)->firstOrFail();
         $mappingVersion = $dungeon->getCurrentMappingVersion(null, null);
 
-        if ($mappingVersion === null) {
-            $this->markTestSkipped('No current mapping version for Pit of Saron');
-        }
+        $this->assertNotNull($mappingVersion, 'No current mapping version for Pit of Saron');
 
         $allLines = explode("\n", $this->getPitOfSaronContents());
 
@@ -467,9 +451,7 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
     #[Test]
     public function processBuffer_givenChunksAppendedToReducedBuffer_matchesFullLogKills(): void
     {
-        if (!file_exists(base_path('tests') . self::PIT_OF_SARON_EVENTS_FILE)) {
-            $this->markTestSkipped('Pit of Saron events file not found');
-        }
+        $this->assertFileExists(base_path('tests') . self::PIT_OF_SARON_EVENTS_FILE, 'Pit of Saron events file not found');
 
         // Arrange
         Event::fake([LiveSessionStateChangedEvent::class]);
@@ -477,9 +459,7 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
         $dungeon        = Dungeon::where('challenge_mode_id', self::PIT_OF_SARON_CHALLENGE_MODE_ID)->firstOrFail();
         $mappingVersion = $dungeon->getCurrentMappingVersion(null, null);
 
-        if ($mappingVersion === null) {
-            $this->markTestSkipped('No current mapping version for Pit of Saron');
-        }
+        $this->assertNotNull($mappingVersion, 'No current mapping version for Pit of Saron');
 
         $allLines = explode("\n", $this->getPitOfSaronContents());
 
@@ -550,9 +530,7 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
     #[Test]
     public function processBuffer_givenRealPitOfSaronLog_broadcastsOneStateWithTheKilledEnemiesAndPlayers(): void
     {
-        if (!file_exists(base_path('tests') . self::PIT_OF_SARON_EVENTS_FILE)) {
-            $this->markTestSkipped('Pit of Saron events file not found');
-        }
+        $this->assertFileExists(base_path('tests') . self::PIT_OF_SARON_EVENTS_FILE, 'Pit of Saron events file not found');
 
         // Arrange
         Event::fake([LiveSessionStateChangedEvent::class]);
@@ -560,9 +538,7 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
         $dungeon        = Dungeon::where('challenge_mode_id', self::PIT_OF_SARON_CHALLENGE_MODE_ID)->firstOrFail();
         $mappingVersion = $dungeon->getCurrentMappingVersion(null, null);
 
-        if ($mappingVersion === null) {
-            $this->markTestSkipped('No current mapping version for Pit of Saron');
-        }
+        $this->assertNotNull($mappingVersion, 'No current mapping version for Pit of Saron');
 
         /** @var DungeonRoute $dungeonRoute */
         $dungeonRoute = DungeonRoute::factory()->create([
@@ -607,9 +583,7 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
     #[Test]
     public function processBuffer_givenAPassThatChangesNothing_broadcastsNoNewState(): void
     {
-        if (!file_exists(base_path('tests') . self::PIT_OF_SARON_EVENTS_FILE)) {
-            $this->markTestSkipped('Pit of Saron events file not found');
-        }
+        $this->assertFileExists(base_path('tests') . self::PIT_OF_SARON_EVENTS_FILE, 'Pit of Saron events file not found');
 
         // Arrange
         Event::fake([LiveSessionStateChangedEvent::class]);
@@ -636,9 +610,7 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
     #[Test]
     public function processBuffer_givenTheRememberedStateWasLost_broadcastsTheUnchangedStateOnceMore(): void
     {
-        if (!file_exists(base_path('tests') . self::PIT_OF_SARON_EVENTS_FILE)) {
-            $this->markTestSkipped('Pit of Saron events file not found');
-        }
+        $this->assertFileExists(base_path('tests') . self::PIT_OF_SARON_EVENTS_FILE, 'Pit of Saron events file not found');
 
         // Arrange
         Event::fake([LiveSessionStateChangedEvent::class]);
@@ -665,9 +637,7 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
     #[Test]
     public function processBuffer_givenAPassThatKillsMoreEnemies_broadcastsTheNewState(): void
     {
-        if (!file_exists(base_path('tests') . self::PIT_OF_SARON_EVENTS_FILE)) {
-            $this->markTestSkipped('Pit of Saron events file not found');
-        }
+        $this->assertFileExists(base_path('tests') . self::PIT_OF_SARON_EVENTS_FILE, 'Pit of Saron events file not found');
 
         // Arrange
         Event::fake([LiveSessionStateChangedEvent::class]);
@@ -700,9 +670,7 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
     #[Test]
     public function processBuffer_givenARunThatCrashedBeforeCommitting_rerunBroadcastsNoNewState(): void
     {
-        if (!file_exists(base_path('tests') . self::PIT_OF_SARON_EVENTS_FILE)) {
-            $this->markTestSkipped('Pit of Saron events file not found');
-        }
+        $this->assertFileExists(base_path('tests') . self::PIT_OF_SARON_EVENTS_FILE, 'Pit of Saron events file not found');
 
         // Arrange — fake all live-session broadcasts so the first run does not need a live Reverb/Pusher connection
         Event::fake([LiveSessionStateChangedEvent::class]);
@@ -710,9 +678,7 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
         $dungeon        = Dungeon::where('challenge_mode_id', self::PIT_OF_SARON_CHALLENGE_MODE_ID)->firstOrFail();
         $mappingVersion = $dungeon->getCurrentMappingVersion(null, null);
 
-        if ($mappingVersion === null) {
-            $this->markTestSkipped('No current mapping version for Pit of Saron');
-        }
+        $this->assertNotNull($mappingVersion, 'No current mapping version for Pit of Saron');
 
         /** @var DungeonRoute $dungeonRoute */
         $dungeonRoute = DungeonRoute::factory()->create([
@@ -1304,9 +1270,7 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
     #[Test]
     public function processBuffer_givenTheBatchWithTheKillsProcessedBeforeTheBatchWithTheSightings_recordsTheKills(): void
     {
-        if (!file_exists(base_path('tests') . self::PIT_OF_SARON_EVENTS_FILE)) {
-            $this->markTestSkipped('Pit of Saron events file not found');
-        }
+        $this->assertFileExists(base_path('tests') . self::PIT_OF_SARON_EVENTS_FILE, 'Pit of Saron events file not found');
 
         // Arrange
         Event::fake([LiveSessionStateChangedEvent::class]);
@@ -1574,9 +1538,7 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
     #[Test]
     public function processBuffer_givenSpamHeavyBatch_keepsOnlyTheRelevantLinesInTheCheckpoint(): void
     {
-        if (!file_exists(base_path('tests') . self::PIT_OF_SARON_EVENTS_FILE)) {
-            $this->markTestSkipped('Pit of Saron events file not found');
-        }
+        $this->assertFileExists(base_path('tests') . self::PIT_OF_SARON_EVENTS_FILE, 'Pit of Saron events file not found');
 
         // Arrange
         Event::fake([LiveSessionStateChangedEvent::class]);
@@ -1584,9 +1546,7 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
         $dungeon        = Dungeon::where('challenge_mode_id', self::PIT_OF_SARON_CHALLENGE_MODE_ID)->firstOrFail();
         $mappingVersion = $dungeon->getCurrentMappingVersion(null, null);
 
-        if ($mappingVersion === null) {
-            $this->markTestSkipped('No current mapping version for Pit of Saron');
-        }
+        $this->assertNotNull($mappingVersion, 'No current mapping version for Pit of Saron');
 
         /** @var DungeonRoute $dungeonRoute */
         $dungeonRoute = DungeonRoute::factory()->create([

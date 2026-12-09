@@ -74,9 +74,7 @@ final class AjaxOverpulledEnemyControllerTest extends DungeonRouteTestBase
         /** @var Enemy|null $enemy */
         $enemy = $this->dungeonRoute->mappingVersion->enemies()->first();
 
-        if ($enemy === null) {
-            $this->markTestSkipped('No enemies found for dungeon route mapping version');
-        }
+        $this->assertNotNull($enemy, 'No enemies found for dungeon route mapping version');
 
         // Act
         $response = $this->postJson(
@@ -112,9 +110,7 @@ final class AjaxOverpulledEnemyControllerTest extends DungeonRouteTestBase
         /** @var Enemy|null $enemy */
         $enemy = $this->dungeonRoute->mappingVersion->enemies()->first();
 
-        if ($enemy === null) {
-            $this->markTestSkipped('No enemies found for dungeon route mapping version');
-        }
+        $this->assertNotNull($enemy, 'No enemies found for dungeon route mapping version');
 
         LiveSessionOverpulledEnemy::query()->create([
             'live_session_id' => $this->liveSession->id,
@@ -159,9 +155,7 @@ final class AjaxOverpulledEnemyControllerTest extends DungeonRouteTestBase
         /** @var \Illuminate\Support\Collection<int, Enemy> $enemies */
         $enemies = $this->dungeonRoute->mappingVersion->enemies()->limit(2)->get();
 
-        if ($enemies->count() < 2) {
-            $this->markTestSkipped('Fewer than 2 enemies found for dungeon route mapping version');
-        }
+        $this->assertCount(2, $enemies, 'Fewer than 2 enemies found for dungeon route mapping version');
 
         foreach ($enemies as $enemy) {
             LiveSessionOverpulledEnemy::query()->create([
