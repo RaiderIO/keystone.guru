@@ -47,7 +47,7 @@ class SpellController extends Controller
         //            $oldId = $spell->id;
         //        }
 
-        $spellBefore = clone $spell;
+        $spellBefore = $spell->exists ? clone $spell : null;
 
         $spell->id             = $validated['id'];
         $spell->category       = SpellCategory::from($validated['category'])->translationKey();
