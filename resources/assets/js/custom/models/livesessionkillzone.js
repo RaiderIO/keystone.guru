@@ -10,8 +10,13 @@ class LiveSessionKillZone extends KillZone {
 
         // List of IDs of enemies that were overpulled in/after this pull
         this.overpulledEnemies = [];
-        // Layer that draws the connections to the overpulled enemies. May be null
-        this.overpulledEnemiesLayer = null;
+    }
+
+    /**
+     * @inheritDoc
+     */
+    _createVisual(map) {
+        return new LiveSessionKillZoneVisual(map, this);
     }
 
     /**
@@ -124,10 +129,7 @@ class LiveSessionKillZone extends KillZone {
      * @inheritDoc
      */
     removeExistingConnectionsToEnemies() {
-        if (this.visual.enemyConnectionsLayerGroup !== null && this.overpulledEnemiesLayer !== null) {
-            this.visual.enemyConnectionsLayerGroup.removeLayer(this.overpulledEnemiesLayer);
-            this.overpulledEnemiesLayer = null;
-        }
+        this.visual.removeOverpulledConnections();
 
         super.removeExistingConnectionsToEnemies();
     }
@@ -140,31 +142,12 @@ class LiveSessionKillZone extends KillZone {
 
         super.redrawConnectionsToEnemies();
 
-        let opts = $.extend({}, c.map.killzone.polygonOptions, {color: this.color, fillColor: this.color});
         // Add connections from each overpulled enemy to our location
         let overpulledEnemyLatLngs = this._getVisibleEntitiesLatLngs(this.overpulledEnemies);
 
         if (overpulledEnemyLatLngs.length > 0) {
             this.centeroid = this.getLayerCenteroid();
-            this.overpulledEnemiesLayer = new L.LayerGroup();
-
-            for (let index in overpulledEnemyLatLngs) {
-                if (overpulledEnemyLatLngs.hasOwnProperty(index)) {
-                    let overpulledEnemyLatLng = overpulledEnemyLatLngs[index];
-
-                    this.overpulledEnemiesLayer.addLayer(
-                        L.polyline([
-                            [this.centeroid.lat, this.centeroid.lng],
-                            overpulledEnemyLatLng
-                        ], opts)
-                    );
-                }
-            }
-
-            // do not prevent clicking on anything else
-            this.visual.enemyConnectionsLayerGroup.setZIndex(-1000);
-
-            this.visual.enemyConnectionsLayerGroup.addLayer(this.overpulledEnemiesLayer);
+            this.visual.drawOverpulledConnections(this.centeroid, overpulledEnemyLatLngs, this.color);
         }
     }
 
@@ -182,4 +165,12 @@ class LiveSessionKillZone extends KillZone {
 
         super.cleanup();
     }
+}
+
+// Guarded export for the test runner (Vitest). This is a no-op in the browser,
+// where `module` is undefined, so it does not affect the concatenated bundle.
+if (typeof module !== 'undefined' && module.exports) {
+    module.exports = {
+        LiveSessionKillZone,
+    };
 }
