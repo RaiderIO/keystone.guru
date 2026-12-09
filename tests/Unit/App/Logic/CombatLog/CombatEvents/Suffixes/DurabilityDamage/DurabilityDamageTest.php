@@ -45,6 +45,7 @@ final class DurabilityDamageTest extends PublicTestCase
 
         $suffix = $parsedEvent->getSuffix();
         Assert::assertSame(DurabilityDamage::class, $suffix::class);
+        Assert::assertInstanceOf(DurabilityDamage::class, $suffix);
         Assert::assertSame(227833, $suffix->getItemId());
         Assert::assertSame('Glaive of Obsidian Fury', $suffix->getItemName());
     }

@@ -43,6 +43,7 @@ final class LeechTest extends PublicTestCase
 
         $suffix = $parsedEvent->getSuffix();
         Assert::assertSame(Leech::class, $suffix::class);
+        Assert::assertInstanceOf(Leech::class, $suffix);
         Assert::assertSame($expectedAmount, $suffix->getAmount());
         Assert::assertSame($expectedPowerType, $suffix->getPowerType());
         Assert::assertSame($expectedExtraAmount, $suffix->getExtraAmount());

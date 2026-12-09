@@ -232,10 +232,10 @@ final class AdvancedDataClassicTest extends PublicTestCase
         ];
 
         return [
-            'SoD 1.15.5 player'  => ['combatLogVersion' => CombatLogVersion::CLASSIC_SOD_1_15_5, 'rawEvent' => $playerLine, ...$playerExpectations],
-            'SoD 1.15.5 pet'     => ['combatLogVersion' => CombatLogVersion::CLASSIC_SOD_1_15_5, 'rawEvent' => $petLine, ...$petExpectations],
-            'SoD 1.15.7 pet'     => ['combatLogVersion' => CombatLogVersion::CLASSIC_SOD_1_15_7, 'rawEvent' => $petLine, ...$petExpectations],
-            'TBC 2.5.5 pet'      => ['combatLogVersion' => CombatLogVersion::CLASSIC_TBC_2_5_5, 'rawEvent' => $petLine, ...$petExpectations],
+            'SoD 1.15.5 player' => ['combatLogVersion' => CombatLogVersion::CLASSIC_SOD_1_15_5, 'rawEvent' => $playerLine, ...$playerExpectations],
+            'SoD 1.15.5 pet'    => ['combatLogVersion' => CombatLogVersion::CLASSIC_SOD_1_15_5, 'rawEvent' => $petLine, ...$petExpectations],
+            'SoD 1.15.7 pet'    => ['combatLogVersion' => CombatLogVersion::CLASSIC_SOD_1_15_7, 'rawEvent' => $petLine, ...$petExpectations],
+            'TBC 2.5.5 pet'     => ['combatLogVersion' => CombatLogVersion::CLASSIC_TBC_2_5_5, 'rawEvent' => $petLine, ...$petExpectations],
         ];
     }
 }
