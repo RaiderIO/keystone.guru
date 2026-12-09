@@ -8,6 +8,7 @@ use App\Models\DungeonRoute\DungeonRouteThumbnailJob;
 use App\Models\DungeonRoute\DungeonRouteThumbnailJobStatus;
 use App\Models\File;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Storage;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
@@ -31,6 +32,9 @@ final class DeleteExpiredJobsTest extends PublicTestCase
         parent::setUp();
 
         $this->travelTo(Carbon::now()->startOfSecond());
+
+        // CI's default disk is S3 without credentials, which throws on any file delete
+        Storage::fake(config('filesystems.default'));
 
         $this->dungeonRoute = DungeonRoute::factory()->create(['expires_at' => null]);
     }
@@ -62,6 +66,7 @@ final class DeleteExpiredJobsTest extends PublicTestCase
         // Assert
         $this->assertSame(DungeonRouteThumbnailJobStatus::Expired, $oldJob->refresh()->status);
         $this->assertDatabaseMissing('files', ['id' => $oldJob->file_id]);
+        Storage::disk(config('filesystems.default'))->assertMissing($this->filePath($oldJob));
     }
 
     #[Test]
@@ -94,11 +99,17 @@ final class DeleteExpiredJobsTest extends PublicTestCase
         // Assert
         $this->assertDatabaseMissing('files', ['id' => $oldJob->file_id]);
         $this->assertDatabaseHas('files', ['id' => $expiredJob->file_id]);
+        Storage::disk(config('filesystems.default'))->assertExists($this->filePath($expiredJob));
     }
 
     private function expirationTime(): Carbon
     {
         return Carbon::now()->subSeconds(config('keystoneguru.api.dungeon_route.thumbnail.expiration_time_seconds'));
+    }
+
+    private function filePath(DungeonRouteThumbnailJob $job): string
+    {
+        return sprintf('thumbnails/delete_expired_jobs_test_%d.jpg', $job->id);
     }
 
     private function createJob(DungeonRouteThumbnailJobStatus $status, Carbon $createdAt, bool $withFile = false): DungeonRouteThumbnailJob
@@ -112,11 +123,12 @@ final class DeleteExpiredJobsTest extends PublicTestCase
         ]);
 
         if ($withFile) {
+            Storage::disk(config('filesystems.default'))->put($this->filePath($job), 'fake-image-bytes');
             $file = File::create([
                 'model_id'    => $job->id,
                 'model_class' => DungeonRouteThumbnailJob::class,
                 'disk'        => config('filesystems.default'),
-                'path'        => sprintf('thumbnails/delete_expired_jobs_test_%d.jpg', $job->id),
+                'path'        => $this->filePath($job),
             ]);
             $job->update(['file_id' => $file->id]);
 
