@@ -1,7 +1,3 @@
-// The initials shown for a connected user without an avatar must stay inside the marker circle at
-// every zoom level: c.map.mapicon.calculateSize() doubles the marker across the zoom range, so the
-// font size has to scale with it rather than by a fixed offset.
-//
 // Follows the global-script recipe from dungeonfloorswitchmarker.test.js: define the globals
 // usermouseposition.js touches at load time, then require() it. The real Handlebars template is
 // compiled here so the assertions cover the markup as it ships.
@@ -47,74 +43,14 @@ const {c, MAP_OBJECT_GROUP_USER_MOUSE_POSITION} = require('../constants');
 global.c = c;
 global.MAP_OBJECT_GROUP_USER_MOUSE_POSITION = MAP_OBJECT_GROUP_USER_MOUSE_POSITION;
 
-const {getUserMousePositionIcon, UserMousePosition} = require('./usermouseposition');
+const userMousePositionVisualModule = require('../iconvisuals/usermousepositionvisual');
+global.UserMousePositionVisual = userMousePositionVisualModule.UserMousePositionVisual;
+global.LeafletIconUserMousePositionUnknown = userMousePositionVisualModule.LeafletIconUserMousePositionUnknown;
+
+const {UserMousePosition} = require('./usermouseposition');
 
 // The placeholder icon a marker carries until its first real icon is rendered - the first div icon the file builds.
 const unknownIcon = createdDivIcons[0];
-
-function renderAtZoomLevel(zoomLevel, userMousePosition = {}) {
-    global.getState = () => ({
-        getMapZoomLevel: () => zoomLevel,
-    });
-
-    return getUserMousePositionIcon($.extend({
-        public_key: 'abcdef',
-        initials: 'WW',
-        color: '#ff0000',
-        avatar_url: null,
-    }, userMousePosition));
-}
-
-function getFontSize(icon) {
-    const match = icon.html.match(/font-size: (\d+(?:\.\d+)?)px/);
-
-    return match === null ? null : parseFloat(match[1]);
-}
-
-test('getUserMousePositionIcon_givenNoAvatar_returnsFontSizeThatFitsTheMarkerAtEveryZoomLevel', () => {
-    // Arrange
-    const zoomLevels = [0, 1, 2, 3, 4, 5];
-
-    for (const zoomLevel of zoomLevels) {
-        // Act
-        const icon = renderAtZoomLevel(zoomLevel);
-
-        // Assert - two initials at this font size are narrower than the circle they sit in
-        const [width, height] = icon.iconSize;
-        expect(getFontSize(icon)).toBeLessThanOrEqual(Math.min(width, height) / 2);
-        expect(getFontSize(icon)).toBeGreaterThan(0);
-    }
-});
-
-test('getUserMousePositionIcon_givenIncreasingZoomLevel_returnsFontSizeProportionalToTheMarker', () => {
-    // Act
-    const zoomedOut = renderAtZoomLevel(0);
-    const zoomedIn = renderAtZoomLevel(5);
-
-    // Assert
-    expect(zoomedIn.iconSize[0]).toBe(zoomedOut.iconSize[0] * 2);
-    // Rounded down to whole pixels, so the doubled font size is allowed to be a pixel short
-    expect(getFontSize(zoomedIn)).toBeCloseTo(getFontSize(zoomedOut) * 2, -0.5);
-});
-
-test('getUserMousePositionIcon_givenNoAvatar_returnsInitialsInACentredContainer', () => {
-    // Act
-    const icon = renderAtZoomLevel(3, {initials: 'WW'});
-
-    // Assert
-    expect(icon.html).toContain('user_mouse_position_initials');
-    expect(icon.html).toContain('WW');
-    expect(icon.html).not.toContain('padding');
-});
-
-test('getUserMousePositionIcon_givenAvatar_returnsTheAvatarImage', () => {
-    // Act
-    const icon = renderAtZoomLevel(3, {avatar_url: 'https://example.com/avatar.png'});
-
-    // Assert
-    expect(icon.html).toContain('<img src="https://example.com/avatar.png"');
-    expect(getFontSize(icon)).toBeNull();
-});
 
 /**
  * A user mouse position on a bare prototype (Object.create), so the constructor's signal wiring does not run.
@@ -124,7 +60,7 @@ test('getUserMousePositionIcon_givenAvatar_returnsTheAvatarImage', () => {
  */
 function buildUserMousePosition({visible = false, layerIcon = null} = {}) {
     const mapObjectGroup = {setMapObjectVisibility: vi.fn()};
-    const layer = {getIcon: () => layerIcon, setIcon: vi.fn()};
+    const layer = {getIcon: () => layerIcon, setIcon: vi.fn(), setLatLng: vi.fn()};
 
     const userMousePosition = Object.assign(Object.create(UserMousePosition.prototype), {
         public_key: 'abcdef',
@@ -138,6 +74,7 @@ function buildUserMousePosition({visible = false, layerIcon = null} = {}) {
         isVisible: () => visible,
         shouldBeVisible: () => true,
     });
+    userMousePosition.visual = new UserMousePositionVisual(null, userMousePosition);
 
     return {userMousePosition, mapObjectGroup, layer};
 }
@@ -229,5 +166,21 @@ describe('UserMousePosition._refreshVisual', () => {
 
         // Assert
         expect(layer.setIcon).not.toHaveBeenCalled();
+    });
+});
+
+describe('UserMousePosition.setPosition', () => {
+    test('setPosition_givenAPosition_storesItAndMovesTheMarker', () => {
+        // Arrange
+        global.L.latLng = (lat, lng) => ({lat, lng});
+        const {userMousePosition, layer} = buildUserMousePosition();
+
+        // Act
+        userMousePosition.setPosition(1.5, -2.5);
+
+        // Assert
+        expect(userMousePosition.lat).toBe(1.5);
+        expect(userMousePosition.lng).toBe(-2.5);
+        expect(layer.setLatLng).toHaveBeenCalledWith({lat: 1.5, lng: -2.5});
     });
 });

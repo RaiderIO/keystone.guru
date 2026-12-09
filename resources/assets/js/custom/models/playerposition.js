@@ -1,56 +1,12 @@
-let LeafletIconPlayerPositionUnknown = L.divIcon({
-    html: '<i class="fas fa-icons"></i>',
-    iconSize: [32, 32],
-    className: 'map_icon marker_div_icon_font_awesome map_icon_div_icon_unknown user_mouse_position_unknown'
-});
-
-let LeafletIconPlayerPositionMarker = L.Marker.extend({
-    options: {
-        icon: LeafletIconPlayerPositionUnknown
-    }
-});
-
-/**
- * @param playerPosition {PlayerPosition}
- * @returns {*}
- */
-function getPlayerPositionIcon(playerPosition) {
-    let template = Handlebars.templates['map_player_position_visual_template'];
-
-    let width = c.map.mapicon.calculateSize(32);
-    let height = c.map.mapicon.calculateSize(32);
-    // 4 for padding
-    let textWidth = width - (4 + 18);
-    textWidth += (c.map.leafletSettings.maxNativeZoom - getState().getMapZoomLevel());
-
-    let characterName = playerPosition.character_name ?? '';
-    let initials = characterName.length > 0 ? characterName.substring(0, 2).toUpperCase() : '?';
-
-    let handlebarsData = $.extend({}, {
-        character_name: characterName,
-        initials: initials,
-        specialization_icon_url: playerPosition.specialization_icon_url ?? null,
-        width: width,
-        height: height,
-        textWidth: textWidth
-    });
-
-    return L.divIcon({
-        html: template(handlebarsData),
-        iconSize: [width, height],
-        iconAnchor: [width / 2, height / 2],
-        tooltipAnchor: [0, -(height / 2)],
-        popupAnchor: [0, -(height / 2)],
-        className: 'player_position'
-    });
-}
-
 class PlayerPosition extends MapObject {
     constructor(map, layer) {
         super(map, layer, {name: 'playerposition'});
 
         /** @type {PlayerPositionPlayer|null} */
         this.player = null;
+
+        /** @type {PlayerPositionVisual} */
+        this.visual = new PlayerPositionVisual(map, this);
 
         this.register('object:initialized', this, this._refreshVisual.bind(this));
         getState().register('floor:changed', this, this._onFloorChanged.bind(this));
@@ -132,9 +88,14 @@ class PlayerPosition extends MapObject {
     _refreshVisual() {
         console.assert(this instanceof PlayerPosition, 'this is not a PlayerPosition', this);
 
-        if (this.layer !== null) {
-            this.layer.setIcon(getPlayerPositionIcon(this));
-        }
+        this.visual.refresh();
+    }
+
+    /**
+     * @returns {L.Marker|null}
+     */
+    getVisualLayer() {
+        return this.layer;
     }
 
     /**
@@ -149,7 +110,7 @@ class PlayerPosition extends MapObject {
         this.lng = lng;
         this.floor_id = floorId;
 
-        this.layer.setLatLng(L.latLng(lat, lng));
+        this.visual.setLatLng(lat, lng);
         this._refreshVisual();
     }
 
@@ -194,7 +155,7 @@ class PlayerPosition extends MapObject {
         this.lat = lat;
         this.lng = lng;
 
-        this.layer.setLatLng(L.latLng(lat, lng));
+        this.visual.setLatLng(lat, lng);
     }
 
     /**
@@ -243,4 +204,12 @@ class PlayerPosition extends MapObject {
         getState().unregister('mapzoomlevel:changed', this);
         this.unregister('object:initialized', this);
     }
+}
+
+// Guarded export for the test runner (Vitest). This is a no-op in the browser,
+// where `module` is undefined, so it does not affect the concatenated bundle.
+if (typeof module !== 'undefined' && module.exports) {
+    module.exports = {
+        PlayerPosition,
+    };
 }
