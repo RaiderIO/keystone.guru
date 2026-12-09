@@ -12,8 +12,10 @@ use App\Models\PublishedState;
 use App\Models\User;
 use App\Service\LiveSession\LiveSessionStateServiceInterface;
 use App\Service\MapContext\MapContextServiceInterface;
+use Exception;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Event;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Teapot\StatusCode;
@@ -76,6 +78,34 @@ final class AjaxLiveSessionControllerTest extends AjaxPublicTestCase
             $response->assertJsonStructure(['expires_in']);
             $this->assertNotNull(self::freshModel($liveSession)->expires_at);
         } finally {
+            $this->deleteLiveSession($liveSession);
+            $owner->delete();
+        }
+    }
+
+    #[Test]
+    public function delete_givenEndingTheSessionThrows_returnsNotFoundAndLeavesItRunning(): void
+    {
+        // Arrange
+        $owner       = $this->createUserWithUserRole();
+        $liveSession = $this->createLiveSession($owner);
+        LiveSession::updating(static function (): void {
+            throw new Exception('save failed');
+        });
+
+        try {
+            $this->be($owner);
+
+            // Act
+            $response = $this->delete($this->deleteUrl($liveSession));
+
+            // Assert
+            $response->assertNotFound();
+            $this->assertSame(__('controller.generic.error.not_found'), $response->getContent());
+            $this->assertNull(self::freshModel($liveSession)->expires_at);
+        } finally {
+            // Only the listener registered above; flushEventListeners() would also drop LiveSession's own boot() listeners
+            Event::forget(sprintf('eloquent.updating: %s', LiveSession::class));
             $this->deleteLiveSession($liveSession);
             $owner->delete();
         }
