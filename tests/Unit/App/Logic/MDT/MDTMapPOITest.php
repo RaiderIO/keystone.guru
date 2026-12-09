@@ -280,4 +280,63 @@ final class MDTMapPOITest extends TestCase
             'y'               => -34.25,
         ], $result);
     }
+
+    #[Test]
+    public function getItemFields_givenRawItemTypeIndexAndConnection_returnsThem(): void
+    {
+        // Arrange
+        $raw = [
+            'type'            => 'genericItem',
+            'x'               => 1.5,
+            'y'               => -2.5,
+            'itemType'        => 3,
+            'itemIndex'       => 0,
+            'connectionIndex' => 12,
+        ];
+
+        // Act
+        $poi = new MDTMapPOI(2, $raw);
+
+        // Assert
+        $this->assertSame(3, $poi->getItemType());
+        $this->assertSame(0, $poi->getItemIndex());
+        $this->assertSame(12, $poi->getConnectionIndex());
+    }
+
+    #[Test]
+    public function getItemFields_givenRawWithoutThem_returnsNull(): void
+    {
+        // Arrange
+        $raw = [
+            'type' => 'genericItem',
+            'x'    => 1.5,
+            'y'    => -2.5,
+        ];
+
+        // Act
+        $poi = new MDTMapPOI(2, $raw);
+
+        // Assert
+        $this->assertNull($poi->getItemType());
+        $this->assertNull($poi->getItemIndex());
+        $this->assertNull($poi->getConnectionIndex());
+    }
+
+    #[Test]
+    public function getRawMapPOI_givenRawPOI_returnsItUnchanged(): void
+    {
+        // Arrange
+        $raw = [
+            'y'       => -2.5,
+            'x'       => 1.5,
+            'type'    => 'genericItem',
+            'unknown' => ['nested' => true],
+        ];
+
+        // Act
+        $result = new MDTMapPOI(2, $raw)->getRawMapPOI();
+
+        // Assert
+        $this->assertSame($raw, $result);
+    }
 }

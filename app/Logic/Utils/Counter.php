@@ -11,7 +11,7 @@ class Counter
 
     private static function getCountString(string $counterName): string
     {
-        return sprintf('%s %dx', $counterName, self::$counters[$counterName]);
+        return sprintf('%s %dx', $counterName, self::$counters[$counterName] ?? 0);
     }
 
     /**

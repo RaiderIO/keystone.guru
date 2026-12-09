@@ -3,6 +3,7 @@
 namespace Tests\Unit\App\Logic\MDT;
 
 use App\Logic\MDT\Entity\MDTNpc;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
@@ -201,6 +202,95 @@ final class MDTNpcTest extends TestCase
         $this->assertNull($array['name']);
         $this->assertNull($array['creatureType']);
         $this->assertSame(246404, $array['id']);
+    }
+
+    #[Test]
+    #[DataProvider('isAwakened_givenNpcId_returnsWhetherItIsAnAwakenedObelisk_DataProvider')]
+    public function isAwakened_givenNpcId_returnsWhetherItIsAnAwakenedObelisk(int $npcId, bool $expected): void
+    {
+        // Arrange
+        $raw       = $this->minimalRawMdtNpc();
+        $raw['id'] = $npcId;
+
+        // Act
+        $result = new MDTNpc(1, $raw)->isAwakened();
+
+        // Assert
+        $this->assertSame($expected, $result);
+    }
+
+    /**
+     * @return array<string, array{int, bool}>
+     */
+    public static function isAwakened_givenNpcId_returnsWhetherItIsAnAwakenedObelisk_DataProvider(): array
+    {
+        return [
+            'obelisk 161244'  => [161244, true],
+            'obelisk 161243'  => [161243, true],
+            'obelisk 161124'  => [161124, true],
+            'obelisk 161241'  => [161241, true],
+            'neighbouring id' => [161242, false],
+            'emissary'        => [155432, false],
+            'encrypted'       => [185680, false],
+            'regular npc'     => [246404, false],
+        ];
+    }
+
+    #[Test]
+    #[DataProvider('isEncrypted_givenNpcId_returnsWhetherItIsAnEncryptedRelic_DataProvider')]
+    public function isEncrypted_givenNpcId_returnsWhetherItIsAnEncryptedRelic(int $npcId, bool $expected): void
+    {
+        // Arrange
+        $raw       = $this->minimalRawMdtNpc();
+        $raw['id'] = $npcId;
+
+        // Act
+        $result = new MDTNpc(1, $raw)->isEncrypted();
+
+        // Assert
+        $this->assertSame($expected, $result);
+    }
+
+    /**
+     * @return array<string, array{int, bool}>
+     */
+    public static function isEncrypted_givenNpcId_returnsWhetherItIsAnEncryptedRelic_DataProvider(): array
+    {
+        return [
+            'relic 185680'    => [185680, true],
+            'relic 185683'    => [185683, true],
+            'relic 185685'    => [185685, true],
+            'neighbouring id' => [185684, false],
+            'awakened'        => [161244, false],
+            'regular npc'     => [246404, false],
+        ];
+    }
+
+    #[Test]
+    public function getInstanceId_givenInstanceId_returnsIt(): void
+    {
+        // Arrange
+        $raw               = $this->minimalRawMdtNpc();
+        $raw['instanceID'] = 1271;
+
+        // Act
+        $result = new MDTNpc(1, $raw)->getInstanceId();
+
+        // Assert
+        $this->assertSame(1271, $result);
+    }
+
+    #[Test]
+    public function getInstanceId_givenNoInstanceId_returnsNull(): void
+    {
+        // Arrange
+        $raw = $this->minimalRawMdtNpc();
+
+        // Act
+        $result = new MDTNpc(1, $raw)->getInstanceId();
+
+        // Assert
+        $this->assertNull($result);
     }
 
     /**

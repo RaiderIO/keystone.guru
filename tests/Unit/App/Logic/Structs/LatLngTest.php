@@ -238,4 +238,19 @@ final class LatLngTest extends PublicTestCase
         Assert::assertSame(200.25, $latLng->getLng());
         Assert::assertSame($floor, $latLng->getFloor());
     }
+
+    #[Test]
+    public function setLng_givenValue_returnsSameInstanceWithOnlyLngChanged(): void
+    {
+        // Arrange
+        $latLng = new LatLng(-1.5, 2.5);
+
+        // Act
+        $result = $latLng->setLng(-200.75);
+
+        // Assert
+        Assert::assertSame($latLng, $result);
+        Assert::assertSame(-200.75, $latLng->getLng());
+        Assert::assertSame(-1.5, $latLng->getLat());
+    }
 }
