@@ -8,6 +8,7 @@ use App\Models\KillZone\KillZoneEnemy;
 use App\Models\Mapping\MappingVersion;
 use App\Models\PublishedState;
 use App\Repositories\Database\DungeonRoute\Dtos\SimilarDungeonRoute;
+use App\Repositories\Interfaces\DungeonRoute\Dtos\DungeonRouteSearchFilter;
 use App\Repositories\Interfaces\DungeonRoute\DungeonRouteRepositoryInterface;
 use Illuminate\Support\Collection;
 use PHPUnit\Framework\Attributes\Group;
@@ -15,9 +16,11 @@ use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
 
 #[Group('DungeonRouteRepository')]
-final class DungeonRouteRepositoryFindSimilarRoutesTest extends PublicTestCase
+final class DungeonRouteRepositoryEnemyPairsTest extends PublicTestCase
 {
     private const int NPC_ID = 987_654_321;
+
+    private const string TITLE = 'EnemyPairsRepositoryTestRoute';
 
     /** @var Collection<int, DungeonRoute> */
     private Collection $createdRoutes;
@@ -80,6 +83,57 @@ final class DungeonRouteRepositoryFindSimilarRoutesTest extends PublicTestCase
                 [$mostSimilar->id],
                 $result->map(static fn(SimilarDungeonRoute $similar) => $similar->dungeonRoute->id)->all(),
             );
+        } finally {
+            $this->deleteCreatedRoutes();
+        }
+    }
+
+    #[Test]
+    public function findRoutes_givenIncludedEnemies_returnsOnlyRoutesKillingEveryPair(): void
+    {
+        // Arrange
+        $killsBoth = $this->createRouteWithPulls([1, 2], ['title' => self::TITLE]);
+
+        try {
+            $killsFirst  = $this->createRouteWithPulls([1], ['title' => self::TITLE, 'mapping_version_id' => $killsBoth->mapping_version_id]);
+            $killsSecond = $this->createRouteWithPulls([2, 3], ['title' => self::TITLE, 'mapping_version_id' => $killsBoth->mapping_version_id]);
+            $filter      = new DungeonRouteSearchFilter(
+                mappingVersion: $killsBoth->getMappingVersionOrFail(),
+                title: self::TITLE,
+                includedEnemies: [sprintf('%d;1', self::NPC_ID), sprintf('%d;2', self::NPC_ID)],
+            );
+
+            // Act
+            $result = app(DungeonRouteRepositoryInterface::class)->findRoutes($filter);
+
+            // Assert
+            $this->assertSame([$killsBoth->id], $result->pluck('id')->all());
+            $this->assertNotContains($killsFirst->id, $result->pluck('id')->all());
+            $this->assertNotContains($killsSecond->id, $result->pluck('id')->all());
+        } finally {
+            $this->deleteCreatedRoutes();
+        }
+    }
+
+    #[Test]
+    public function findRoutes_givenExcludedEnemies_returnsOnlyRoutesKillingNoPair(): void
+    {
+        // Arrange
+        $killsExcluded = $this->createRouteWithPulls([1, 2], ['title' => self::TITLE]);
+
+        try {
+            $killsOther = $this->createRouteWithPulls([3], ['title' => self::TITLE, 'mapping_version_id' => $killsExcluded->mapping_version_id]);
+            $filter     = new DungeonRouteSearchFilter(
+                mappingVersion: $killsExcluded->getMappingVersionOrFail(),
+                title: self::TITLE,
+                excludedEnemies: [sprintf('%d;1', self::NPC_ID)],
+            );
+
+            // Act
+            $result = app(DungeonRouteRepositoryInterface::class)->findRoutes($filter);
+
+            // Assert
+            $this->assertSame([$killsOther->id], $result->pluck('id')->all());
         } finally {
             $this->deleteCreatedRoutes();
         }
