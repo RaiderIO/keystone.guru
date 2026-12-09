@@ -169,9 +169,7 @@ final class CombatLogRouteEnemyResolutionAnalysisServiceTest extends PublicTestC
     {
         // Arrange
         $enemy = $this->createEnemy(0, 0);
-        foreach (range(1, 6) as $routeId) {
-            $this->createResolution($enemy, $this->centerX + 50, $this->centerY, $routeId);
-        }
+        $this->createResolutions($enemy, $this->centerX + 50, $this->centerY, range(1, 6));
 
         // Act
         $groups = $this->analyze();
@@ -192,12 +190,8 @@ final class CombatLogRouteEnemyResolutionAnalysisServiceTest extends PublicTestC
         // Arrange - one enemy seen in 2 routes, another in 10
         $rare   = $this->createEnemy(0, 0);
         $common = $this->createEnemy(200, 0);
-        foreach (range(1, 2) as $routeId) {
-            $this->createResolution($rare, $this->centerX + 50, $this->centerY, $routeId);
-        }
-        foreach (range(11, 20) as $routeId) {
-            $this->createResolution($common, $this->centerX + 250, $this->centerY, $routeId);
-        }
+        $this->createResolutions($rare, $this->centerX + 50, $this->centerY, range(1, 2));
+        $this->createResolutions($common, $this->centerX + 250, $this->centerY, range(11, 20));
 
         // Act
         $groups = $this->analyze();
@@ -217,12 +211,8 @@ final class CombatLogRouteEnemyResolutionAnalysisServiceTest extends PublicTestC
         config(['keystoneguru.enemy_resolution_analysis.min_route_share' => 0.05]);
         $rare   = $this->createEnemy(0, 0);
         $common = $this->createEnemy(200, 0);
-        foreach (range(1, 5) as $routeId) {
-            $this->createResolution($rare, $this->centerX + 50, $this->centerY, $routeId);
-        }
-        foreach (range(11, 115) as $routeId) {
-            $this->createResolution($common, $this->centerX + 250, $this->centerY, $routeId);
-        }
+        $this->createResolutions($rare, $this->centerX + 50, $this->centerY, range(1, 5));
+        $this->createResolutions($common, $this->centerX + 250, $this->centerY, range(11, 115));
 
         // Act
         $groups = $this->analyze();
@@ -356,13 +346,9 @@ final class CombatLogRouteEnemyResolutionAnalysisServiceTest extends PublicTestC
     {
         // Arrange - the filtered npc in 2 routes, another npc in 8 others
         $enemy = $this->createEnemy(0, 0);
-        foreach (range(1, 2) as $routeId) {
-            $this->createResolution($enemy, $this->centerX + 60, $this->centerY, $routeId);
-        }
+        $this->createResolutions($enemy, $this->centerX + 60, $this->centerY, range(1, 2));
         $other = $this->createEnemy(200, 0, npcId: self::OTHER_NPC_ID);
-        foreach (range(11, 18) as $routeId) {
-            $this->createResolution($other, $this->centerX + 260, $this->centerY, $routeId);
-        }
+        $this->createResolutions($other, $this->centerX + 260, $this->centerY, range(11, 18));
 
         // Act
         $result = $this->service->analyze($this->dungeon, $this->mappingVersion, [self::NPC_ID]);
@@ -388,9 +374,7 @@ final class CombatLogRouteEnemyResolutionAnalysisServiceTest extends PublicTestC
     {
         // Arrange
         $enemy = $this->createEnemy(0, 0);
-        foreach (range(1, 6) as $routeId) {
-            $this->createResolution($enemy, $this->centerX + 50, $this->centerY, $routeId);
-        }
+        $this->createResolutions($enemy, $this->centerX + 50, $this->centerY, range(1, 6));
 
         // Act
         $array = $this->service->analyze($this->dungeon, $this->mappingVersion, [self::NPC_ID])->setUseFacade(false)->toArray();
@@ -464,9 +448,20 @@ final class CombatLogRouteEnemyResolutionAnalysisServiceTest extends PublicTestC
 
     private function createResolution(Enemy $enemy, float $engagedX, float $engagedY, int $routeId, ?string $source = null, float $distance = 60): void
     {
-        $engaged = $this->coordinatesService->calculateMapLocationForIngameLocation(new IngameXY($engagedX, $engagedY, $this->floor));
+        $this->createResolutions($enemy, $engagedX, $engagedY, [$routeId], $source, $distance);
+    }
 
-        $this->createdResolutionIds[] = CombatLogRouteEnemyResolution::factory()->create([
+    /**
+     * Inserts one resolution per route in a single statement; the factory's definition() runs a random-enemy query per row.
+     *
+     * @param array<int, int> $routeIds
+     */
+    private function createResolutions(Enemy $enemy, float $engagedX, float $engagedY, array $routeIds, ?string $source = null, float $distance = 60): void
+    {
+        $engaged = $this->coordinatesService->calculateMapLocationForIngameLocation(new IngameXY($engagedX, $engagedY, $this->floor));
+        $now     = now();
+
+        CombatLogRouteEnemyResolution::query()->insert(array_map(fn(int $routeId): array => [
             'dungeon_route_id'   => $routeId,
             'source'             => $source,
             'dungeon_id'         => $this->dungeon->id,
@@ -480,6 +475,14 @@ final class CombatLogRouteEnemyResolutionAnalysisServiceTest extends PublicTestC
             'enemy_lng'          => $enemy->lng,
             'distance'           => $distance,
             'weighted_distance'  => $distance,
-        ])->id;
+            'created_at'         => $now,
+            'updated_at'         => $now,
+        ], $routeIds));
+
+        // Every row of the per-test mapping version belongs to this test
+        $this->createdResolutionIds = CombatLogRouteEnemyResolution::query()
+            ->where('mapping_version_id', $this->mappingVersion->id)
+            ->pluck('id')
+            ->all();
     }
 }
