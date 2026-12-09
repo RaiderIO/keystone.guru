@@ -13,6 +13,7 @@ return new class extends Migration {
             $table->integer('npc_id');
             $table->string('run_key');
             $table->string('combat_log_path');
+            $table->unsignedSmallInteger('run_index');
             $table->integer('key_level')->nullable();
             $table->integer('affix_group_id')->nullable();
             $table->integer('units_seen');
@@ -29,6 +30,7 @@ return new class extends Migration {
             $table->json('spells');
             $table->timestamps();
 
+            $table->unique(['combat_log_path', 'run_index', 'npc_id'], 'clnwo_path_run_npc_unique');
             $table->index(['dungeon_id', 'npc_id'], 'clnwo_dungeon_npc_index');
             $table->index('run_key', 'clnwo_run_key_index');
             $table->index('created_at', 'clnwo_created_at_index');

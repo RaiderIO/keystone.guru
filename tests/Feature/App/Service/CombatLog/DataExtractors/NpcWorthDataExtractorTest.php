@@ -16,6 +16,7 @@ use App\Service\CombatLog\Dtos\DataExtraction\ExtractedDataResult;
 use Illuminate\Support\Carbon;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use RuntimeException;
 use Tests\TestCases\PublicTestCase;
 
 #[Group('CombatLog')]
@@ -351,6 +352,53 @@ final class NpcWorthDataExtractorTest extends PublicTestCase
         $this->assertSame(1, $pull->player_deaths);
     }
 
+    #[Test]
+    public function afterExtract_givenAFileReprocessedAfterAFailedPullInsert_writesExactlyOneSetOfRows(): void
+    {
+        // Arrange - the first attempt fails writing the pulls, after the NPC rows went in
+        $events       = $this->twoPullEvents();
+        $failingPulls = new class () extends CombatLogPullObservationRepository {
+            #[\Override]
+            public function insertOrIgnore(array $rows): int
+            {
+                throw new RuntimeException('Simulated failure');
+            }
+        };
+        $failedAttempt  = new NpcWorthDataExtractor(new CombatLogNpcWorthObservationRepository(), $failingPulls);
+        $failureMessage = null;
+
+        try {
+            $this->extract($failedAttempt, $events);
+        } catch (RuntimeException $exception) {
+            $failureMessage = $exception->getMessage();
+        }
+        $npcRowsAfterFailure = CombatLogNpcWorthObservation::query()->where('combat_log_path', self::COMBAT_LOG_PATH)->count();
+
+        // Act
+        $this->extract($this->createExtractor(), $events);
+
+        // Assert
+        $this->assertSame('Simulated failure', $failureMessage);
+        $this->assertSame(0, $npcRowsAfterFailure);
+        $this->assertSame(2, CombatLogNpcWorthObservation::query()->where('combat_log_path', self::COMBAT_LOG_PATH)->count());
+        $this->assertSame(2, CombatLogPullObservation::query()->where('combat_log_path', self::COMBAT_LOG_PATH)->count());
+    }
+
+    #[Test]
+    public function afterExtract_givenAFileReprocessedAfterItSucceeded_writesExactlyOneSetOfRows(): void
+    {
+        // Arrange
+        $events = $this->twoPullEvents();
+        $this->extract($this->createExtractor(), $events);
+
+        // Act
+        $this->extract($this->createExtractor(), $events);
+
+        // Assert
+        $this->assertSame(2, CombatLogNpcWorthObservation::query()->where('combat_log_path', self::COMBAT_LOG_PATH)->count());
+        $this->assertSame(2, CombatLogPullObservation::query()->where('combat_log_path', self::COMBAT_LOG_PATH)->count());
+    }
+
     /**
      * @param list<BaseEvent|null> $events
      */
@@ -372,6 +420,24 @@ final class NpcWorthDataExtractorTest extends PublicTestCase
         }
 
         $extractor->afterExtract($result, $combatLogFilePath);
+    }
+
+    /**
+     * Two pulls of one unit each, of two different NPCs.
+     *
+     * @return list<BaseEvent|null>
+     */
+    private function twoPullEvents(): array
+    {
+        $unitA = $this->creatureGuid(self::NPC_A, 1);
+        $unitB = $this->creatureGuid(self::NPC_B, 2);
+
+        return [
+            $this->playerDamage(0, $unitA, 10_000),
+            $this->unitDied(1_000, $unitA),
+            $this->playerDamage(20_000, $unitB, 20_000),
+            $this->unitDied(21_000, $unitB),
+        ];
     }
 
     private function createExtractor(): NpcWorthDataExtractor

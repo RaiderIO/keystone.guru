@@ -23,4 +23,9 @@ class CombatLogPullObservationRepository extends DatabaseRepository implements C
             ->toBase()
             ->delete();
     }
+
+    public function insertOrIgnore(array $rows): int
+    {
+        return CombatLogPullObservation::query()->insertOrIgnore($rows);
+    }
 }

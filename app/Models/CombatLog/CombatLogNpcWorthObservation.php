@@ -18,6 +18,7 @@ use Illuminate\Support\Carbon;
  * @property int      $npc_id
  * @property string   $run_key
  * @property string   $combat_log_path
+ * @property int      $run_index           The run's position in the file, from 0; a file holds one run unless it is a raw multi-run log
  * @property int|null $key_level
  * @property int|null $affix_group_id
  * @property int      $units_seen
@@ -58,6 +59,7 @@ class CombatLogNpcWorthObservation extends Model
         'npc_id',
         'run_key',
         'combat_log_path',
+        'run_index',
         'key_level',
         'affix_group_id',
         'units_seen',
@@ -79,6 +81,7 @@ class CombatLogNpcWorthObservation extends Model
         return [
             'dungeon_id'          => 'integer',
             'npc_id'              => 'integer',
+            'run_index'           => 'integer',
             'key_level'           => 'integer',
             'affix_group_id'      => 'integer',
             'units_seen'          => 'integer',

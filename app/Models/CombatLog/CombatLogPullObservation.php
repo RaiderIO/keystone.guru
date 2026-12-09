@@ -16,6 +16,8 @@ use Illuminate\Support\Carbon;
  * @property int                                          $dungeon_id
  * @property string                                       $run_key
  * @property string                                       $combat_log_path
+ * @property int                                          $run_index       The run's position in the file, from 0
+ * @property int                                          $pull_index      The pull's position in its run, from 0
  * @property int|null                                     $key_level
  * @property int|null                                     $affix_group_id
  * @property int|null                                     $encounter_id    The ENCOUNTER_START id the pull started in, not the journal id
@@ -41,6 +43,8 @@ class CombatLogPullObservation extends Model
         'dungeon_id',
         'run_key',
         'combat_log_path',
+        'run_index',
+        'pull_index',
         'key_level',
         'affix_group_id',
         'encounter_id',
@@ -55,6 +59,8 @@ class CombatLogPullObservation extends Model
     {
         return [
             'dungeon_id'     => 'integer',
+            'run_index'      => 'integer',
+            'pull_index'     => 'integer',
             'key_level'      => 'integer',
             'affix_group_id' => 'integer',
             'encounter_id'   => 'integer',

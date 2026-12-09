@@ -23,4 +23,9 @@ class CombatLogNpcWorthObservationRepository extends DatabaseRepository implemen
             ->toBase()
             ->delete();
     }
+
+    public function insertOrIgnore(array $rows): int
+    {
+        return CombatLogNpcWorthObservation::query()->insertOrIgnore($rows);
+    }
 }
