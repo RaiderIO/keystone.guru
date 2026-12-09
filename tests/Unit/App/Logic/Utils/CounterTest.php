@@ -62,6 +62,19 @@ final class CounterTest extends TestCase
     }
 
     #[Test]
+    public function dump_givenUnknownCounter_dumpsZeroCount(): void
+    {
+        // Arrange
+        $name = uniqid('counter-test-unknown-', true);
+
+        // Act
+        Counter::dump($name);
+
+        // Assert
+        $this->assertSame([sprintf('%s 0x', $name)], $this->dumped);
+    }
+
+    #[Test]
     public function dumpAll_givenTwoCounters_dumpsEachCounter(): void
     {
         // Arrange

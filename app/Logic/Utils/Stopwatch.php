@@ -102,7 +102,7 @@ class Stopwatch
      */
     public static function dump(string $timerName = 'default'): void
     {
-        dump(sprintf('%s (%sx)', self::getElapsedString($timerName), self::$timers[$timerName]['count']));
+        dump(sprintf('%s (%sx)', self::getElapsedString($timerName), self::$timers[$timerName]['count'] ?? 0));
     }
 
     public static function stop(string $timerName = 'default'): float

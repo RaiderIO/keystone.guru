@@ -90,6 +90,16 @@ final class StopwatchTest extends TestCase
     }
 
     #[Test]
+    public function dump_givenUnknownTimer_dumpsZeroElapsedAndCount(): void
+    {
+        // Act
+        Stopwatch::dump('missing');
+
+        // Assert
+        $this->assertSame(['Elapsed time (missing): 0 ms (0x)'], $this->dumped);
+    }
+
+    #[Test]
     public function dumpAll_givenTwoTimers_dumpsEachInStartOrder(): void
     {
         // Arrange
