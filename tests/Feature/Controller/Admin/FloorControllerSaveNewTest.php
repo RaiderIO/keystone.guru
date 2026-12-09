@@ -54,10 +54,10 @@ final class FloorControllerSaveNewTest extends PublicTestCase
     {
         // Act
         $response = $this->post(route('admin.floor.savenew', ['dungeon' => $this->dungeon]), [
-            'name'          => 'Test floor - savenew',
-            'index'         => 2,
-            'display_order' => 3,
-            'ui_map_id'     => 4242,
+            'name'                                                  => 'Test floor - savenew',
+            'index'                                                 => 2,
+            'display_order'                                         => 3,
+            'ui_map_id'                                             => 4242,
             sprintf('floor_%d_connected', $this->existingFloor->id) => 1,
             sprintf('floor_%d_direction', $this->existingFloor->id) => FloorCoupling::DIRECTION_UP,
         ]);

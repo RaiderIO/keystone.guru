@@ -28,7 +28,7 @@ final class NpcControllerSaveNewTest extends PublicTestCase
     {
         // Arrange
         Event::fake([NpcChangedEvent::class]);
-        $dungeon = $this->createDungeon();
+        $dungeon                = $this->createDungeon();
         $npcId                  = max(900_000_000, (int)Npc::query()->max('id') + 1);
         $lastMappingChangeLogId = (int)MappingChangeLog::query()->max('id');
 
