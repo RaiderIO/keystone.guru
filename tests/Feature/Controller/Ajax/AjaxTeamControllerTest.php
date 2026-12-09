@@ -780,6 +780,50 @@ final class AjaxTeamControllerTest extends AjaxPublicTestCase
     }
 
     #[Test]
+    public function addRoute_givenAUserOutsideTheTeamAddingTheirOwnRoute_returnsForbiddenAndLeavesItUnassigned(): void
+    {
+        // Arrange
+        $outsider = User::factory()->create();
+        $outsider->addRole(Role::ROLE_USER);
+        $dungeonRoute = DungeonRoute::factory()->create(['author_id' => $outsider->id, 'team_id' => null]);
+        $this->actingAs($outsider);
+
+        try {
+            // Act
+            $response = $this->post($this->teamRouteUrl($this->team, $dungeonRoute));
+
+            // Assert
+            $response->assertForbidden();
+            $this->assertNull(DungeonRoute::query()->whereKey($dungeonRoute->id)->value('team_id'));
+        } finally {
+            $dungeonRoute->delete();
+            $outsider->delete();
+        }
+    }
+
+    #[Test]
+    public function removeRoute_givenAUserOutsideTheTeam_returnsForbiddenAndLeavesItAssigned(): void
+    {
+        // Arrange
+        $outsider = User::factory()->create();
+        $outsider->addRole(Role::ROLE_USER);
+        $dungeonRoute = DungeonRoute::factory()->create(['author_id' => $this->member->id, 'team_id' => $this->team->id]);
+        $this->actingAs($outsider);
+
+        try {
+            // Act
+            $response = $this->delete($this->teamRouteUrl($this->team, $dungeonRoute));
+
+            // Assert
+            $response->assertForbidden();
+            $this->assertSame($this->team->id, DungeonRoute::query()->whereKey($dungeonRoute->id)->value('team_id'));
+        } finally {
+            $dungeonRoute->delete();
+            $outsider->delete();
+        }
+    }
+
+    #[Test]
     public function removeRoute_givenASiteAdminOutsideTheTeam_unassignsIt(): void
     {
         // Arrange

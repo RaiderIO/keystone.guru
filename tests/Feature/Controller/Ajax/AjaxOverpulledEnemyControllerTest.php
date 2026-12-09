@@ -8,10 +8,13 @@ use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\Enemies\OverpulledEnemy;
 use App\Models\Enemy;
 use App\Models\KillZone\KillZone;
+use App\Models\Laratrust\Role;
 use App\Models\LiveSession\LiveSession;
 use App\Models\LiveSession\LiveSessionEnemyState;
 use App\Models\LiveSession\LiveSessionEnemyStateType;
 use App\Models\LiveSession\LiveSessionOverpulledEnemy;
+use App\Models\PublishedState;
+use App\Models\User;
 use App\Service\LiveSession\LiveSessionCombatStateServiceInterface;
 use App\Service\LiveSession\LiveSessionOverpullDetectionServiceInterface;
 use App\Service\LiveSession\OverpulledEnemyServiceInterface;
@@ -655,6 +658,130 @@ final class AjaxOverpulledEnemyControllerTest extends DungeonRouteTestBase
         $this->assertFalse($this->overpullDismissedQuery($unmarkedEnemy)->exists());
     }
 
+    #[Test]
+    public function store_givenTheOwnerOfAnUnpublishedRoute_marksTheEnemyOverpulled(): void
+    {
+        // Arrange
+        $owner = $this->createUserWithUserRole();
+        $enemy = $this->firstEnemyOfTheRoute();
+
+        try {
+            $this->makeRouteUnpublishedAndOwnedBy($owner);
+            $this->actingAs($owner);
+
+            // Act
+            $response = $this->postJson(
+                sprintf('/ajax/%s/live/%s/overpulledenemy', $this->dungeonRoute->public_key, $this->liveSession->public_key),
+                [
+                    'enemy_ids'    => [$enemy->id],
+                    'kill_zone_id' => $this->killZone->id,
+                ],
+            );
+
+            // Assert
+            $response->assertOk();
+            $this->assertSame(1, LiveSessionOverpulledEnemy::query()->where('live_session_id', $this->liveSession->id)->count());
+        } finally {
+            $this->dungeonRoute->update(['author_id' => 1]);
+            $owner->delete();
+        }
+    }
+
+    #[Test]
+    public function store_givenAnotherUserOnAnUnpublishedRoute_returnsForbiddenAndSavesNothing(): void
+    {
+        // Arrange
+        $owner    = $this->createUserWithUserRole();
+        $stranger = $this->createUserWithUserRole();
+        $enemy    = $this->firstEnemyOfTheRoute();
+
+        try {
+            $this->makeRouteUnpublishedAndOwnedBy($owner);
+            $this->actingAs($stranger);
+
+            // Act
+            $response = $this->postJson(
+                sprintf('/ajax/%s/live/%s/overpulledenemy', $this->dungeonRoute->public_key, $this->liveSession->public_key),
+                [
+                    'enemy_ids'    => [$enemy->id],
+                    'kill_zone_id' => $this->killZone->id,
+                ],
+            );
+
+            // Assert
+            $response->assertForbidden();
+            $this->assertSame(0, LiveSessionOverpulledEnemy::query()->where('live_session_id', $this->liveSession->id)->count());
+        } finally {
+            $this->dungeonRoute->update(['author_id' => 1]);
+            $stranger->delete();
+            $owner->delete();
+        }
+    }
+
+    #[Test]
+    public function delete_givenTheOwnerOfAnUnpublishedRoute_unmarksTheEnemy(): void
+    {
+        // Arrange
+        $owner = $this->createUserWithUserRole();
+        $enemy = $this->firstEnemyOfTheRoute();
+        $this->markOverpulled(collect([$enemy]));
+
+        try {
+            $this->makeRouteUnpublishedAndOwnedBy($owner);
+            $this->actingAs($owner);
+
+            // Act
+            $response = $this->deleteJson(
+                sprintf('/ajax/%s/live/%s/overpulledenemy', $this->dungeonRoute->public_key, $this->liveSession->public_key),
+                [
+                    'enemy_ids'    => [$enemy->id],
+                    'kill_zone_id' => $this->killZone->id,
+                    'no_result'    => true,
+                ],
+            );
+
+            // Assert
+            $response->assertSuccessful();
+            $this->assertSame(0, LiveSessionOverpulledEnemy::query()->where('live_session_id', $this->liveSession->id)->count());
+        } finally {
+            $this->dungeonRoute->update(['author_id' => 1]);
+            $owner->delete();
+        }
+    }
+
+    #[Test]
+    public function delete_givenAnotherUserOnAnUnpublishedRoute_returnsForbiddenAndKeepsTheOverpull(): void
+    {
+        // Arrange
+        $owner    = $this->createUserWithUserRole();
+        $stranger = $this->createUserWithUserRole();
+        $enemy    = $this->firstEnemyOfTheRoute();
+        $this->markOverpulled(collect([$enemy]));
+
+        try {
+            $this->makeRouteUnpublishedAndOwnedBy($owner);
+            $this->actingAs($stranger);
+
+            // Act
+            $response = $this->deleteJson(
+                sprintf('/ajax/%s/live/%s/overpulledenemy', $this->dungeonRoute->public_key, $this->liveSession->public_key),
+                [
+                    'enemy_ids'    => [$enemy->id],
+                    'kill_zone_id' => $this->killZone->id,
+                    'no_result'    => true,
+                ],
+            );
+
+            // Assert
+            $response->assertForbidden();
+            $this->assertSame(1, LiveSessionOverpulledEnemy::query()->where('live_session_id', $this->liveSession->id)->count());
+        } finally {
+            $this->dungeonRoute->update(['author_id' => 1]);
+            $stranger->delete();
+            $owner->delete();
+        }
+    }
+
     /**
      * @param callable(): TestResponse<\Symfony\Component\HttpFoundation\Response> $request
      *
@@ -751,5 +878,32 @@ final class AjaxOverpulledEnemyControllerTest extends DungeonRouteTestBase
         ]);
 
         return $killZone;
+    }
+
+    private function firstEnemyOfTheRoute(): Enemy
+    {
+        self::assertNotNull($this->dungeonRoute->mappingVersion);
+
+        /** @var Enemy $enemy */
+        $enemy = $this->dungeonRoute->mappingVersion->enemies()->firstOrFail();
+
+        return $enemy;
+    }
+
+    private function makeRouteUnpublishedAndOwnedBy(User $owner): void
+    {
+        $this->dungeonRoute->update([
+            'author_id'          => $owner->id,
+            'expires_at'         => null,
+            'published_state_id' => PublishedState::ALL[PublishedState::UNPUBLISHED],
+        ]);
+    }
+
+    private function createUserWithUserRole(): User
+    {
+        $user = User::factory()->create();
+        $user->addRole(Role::ROLE_USER);
+
+        return $user;
     }
 }

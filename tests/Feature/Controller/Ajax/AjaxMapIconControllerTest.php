@@ -620,6 +620,57 @@ final class AjaxMapIconControllerTest extends DungeonRouteTestBase
         }
     }
 
+    #[Test]
+    public function dungeonRouteStore_givenTheRouteOwnerUpdatingAMapIcon_updatesIt(): void
+    {
+        // Arrange
+        $mapIcon = $this->createMapIcon();
+        $owner   = User::factory()->create();
+
+        try {
+            $this->makeDungeonRouteUnpublishedAndOwnedBy($owner);
+            $this->actingAs($owner);
+
+            // Act
+            $response = $this->put($this->mapIconUrl($this->dungeonRoute, $mapIcon), $this->storePayload($mapIcon, 'Updated by the owner'));
+
+            // Assert
+            $response->assertOk();
+            $this->assertSame('Updated by the owner', $mapIcon->refresh()->comment);
+        } finally {
+            $this->dungeonRoute->update(['author_id' => 1]);
+            $mapIcon->delete();
+            $owner->delete();
+        }
+    }
+
+    #[Test]
+    public function dungeonRouteStore_givenAnotherUserUpdatingAMapIcon_returnsForbiddenAndKeepsIt(): void
+    {
+        // Arrange
+        $mapIcon  = $this->createMapIcon();
+        $comment  = $mapIcon->comment;
+        $owner    = User::factory()->create();
+        $stranger = User::factory()->create();
+
+        try {
+            $this->makeDungeonRouteUnpublishedAndOwnedBy($owner);
+            $this->actingAs($stranger);
+
+            // Act
+            $response = $this->put($this->mapIconUrl($this->dungeonRoute, $mapIcon), $this->storePayload($mapIcon, 'Updated by a stranger'));
+
+            // Assert
+            $response->assertForbidden();
+            $this->assertSame($comment, $mapIcon->refresh()->comment);
+        } finally {
+            $this->dungeonRoute->update(['author_id' => 1]);
+            $mapIcon->delete();
+            $stranger->delete();
+            $owner->delete();
+        }
+    }
+
     private function deleteMappingChangeLogs(MapIcon $mapIcon): void
     {
         MappingChangeLog::query()
@@ -707,5 +758,14 @@ final class AjaxMapIconControllerTest extends DungeonRouteTestBase
     private function mapIconUrl(DungeonRoute $dungeonRoute, MapIcon $mapIcon): string
     {
         return sprintf('/ajax/%s/mapicon/%s', $dungeonRoute->getRouteKey(), $mapIcon->getRouteKey());
+    }
+
+    private function makeDungeonRouteUnpublishedAndOwnedBy(User $owner): void
+    {
+        $this->dungeonRoute->update([
+            'author_id'          => $owner->id,
+            'expires_at'         => null,
+            'published_state_id' => PublishedState::ALL[PublishedState::UNPUBLISHED],
+        ]);
     }
 }

@@ -1372,6 +1372,112 @@ final class AjaxKillZoneControllerTest extends DungeonRouteTestBase
         }
     }
 
+    #[Test]
+    public function store_givenTheRouteOwnerUpdatingAKillZone_updatesIt(): void
+    {
+        // Arrange
+        $owner    = User::factory()->create();
+        $route    = $this->createUnpublishedRouteOwnedBy($owner);
+        $killZone = $this->createKillZoneOn($route);
+
+        try {
+            $this->actingAs($owner);
+
+            // Act
+            $response = $this->put(sprintf('/ajax/%s/killzone/%s', $route->public_key, $killZone->id), [
+                'color'   => '#00ff00',
+                'index'   => 1,
+                'enemies' => [],
+                'spells'  => [],
+            ]);
+
+            // Assert
+            $response->assertOk();
+            $this->assertSame('#00ff00', $killZone->refresh()->color);
+        } finally {
+            $this->deleteRouteWithKillZones($route);
+            $owner->delete();
+        }
+    }
+
+    #[Test]
+    public function store_givenAnotherUserUpdatingAKillZone_returnsForbiddenAndKeepsIt(): void
+    {
+        // Arrange
+        $owner    = User::factory()->create();
+        $stranger = User::factory()->create();
+        $route    = $this->createUnpublishedRouteOwnedBy($owner);
+        $killZone = $this->createKillZoneOn($route);
+
+        try {
+            $this->actingAs($stranger);
+
+            // Act
+            $response = $this->put(sprintf('/ajax/%s/killzone/%s', $route->public_key, $killZone->id), [
+                'color'   => '#00ff00',
+                'index'   => 1,
+                'enemies' => [],
+                'spells'  => [],
+            ]);
+
+            // Assert
+            $response->assertForbidden();
+            $this->assertSame('#000000', $killZone->refresh()->color);
+        } finally {
+            $this->deleteRouteWithKillZones($route);
+            $stranger->delete();
+            $owner->delete();
+        }
+    }
+
+    #[Test]
+    public function delete_givenTheRouteOwner_deletesTheKillZone(): void
+    {
+        // Arrange
+        $owner    = User::factory()->create();
+        $route    = $this->createUnpublishedRouteOwnedBy($owner);
+        $killZone = $this->createKillZoneOn($route);
+
+        try {
+            $this->actingAs($owner);
+
+            // Act
+            $response = $this->delete(sprintf('/ajax/%s/killzone/%s', $route->public_key, $killZone->id));
+
+            // Assert
+            $response->assertSuccessful();
+            $this->assertDatabaseMissing('kill_zones', ['id' => $killZone->id]);
+        } finally {
+            $this->deleteRouteWithKillZones($route);
+            $owner->delete();
+        }
+    }
+
+    #[Test]
+    public function delete_givenAnotherUser_returnsForbiddenAndKeepsTheKillZone(): void
+    {
+        // Arrange
+        $owner    = User::factory()->create();
+        $stranger = User::factory()->create();
+        $route    = $this->createUnpublishedRouteOwnedBy($owner);
+        $killZone = $this->createKillZoneOn($route);
+
+        try {
+            $this->actingAs($stranger);
+
+            // Act
+            $response = $this->delete(sprintf('/ajax/%s/killzone/%s', $route->public_key, $killZone->id));
+
+            // Assert
+            $response->assertForbidden();
+            $this->assertDatabaseHas('kill_zones', ['id' => $killZone->id]);
+        } finally {
+            $this->deleteRouteWithKillZones($route);
+            $stranger->delete();
+            $owner->delete();
+        }
+    }
+
     /**
      * @return Collection<int, Enemy>
      */
@@ -1570,5 +1676,36 @@ final class AjaxKillZoneControllerTest extends DungeonRouteTestBase
             'published_state_id' => PublishedState::ALL[PublishedState::WORLD],
             'expires_at'         => null,
         ]);
+    }
+
+    private function createUnpublishedRouteOwnedBy(User $owner): DungeonRoute
+    {
+        return DungeonRoute::factory()->create([
+            'author_id'          => $owner->id,
+            'published_state_id' => PublishedState::ALL[PublishedState::UNPUBLISHED],
+            'expires_at'         => null,
+        ]);
+    }
+
+    private function createKillZoneOn(DungeonRoute $route): KillZone
+    {
+        /** @var KillZone $killZone */
+        $killZone = KillZone::factory()->create([
+            'dungeon_route_id' => $route->id,
+            'floor_id'         => null,
+            'lat'              => null,
+            'lng'              => null,
+            'color'            => '#000000',
+            'index'            => 1,
+        ]);
+
+        return $killZone;
+    }
+
+    private function deleteRouteWithKillZones(DungeonRoute $route): void
+    {
+        KillZone::query()->where('dungeon_route_id', $route->id)->delete();
+        DungeonRouteChange::query()->where('dungeon_route_id', $route->id)->delete();
+        $route->delete();
     }
 }
