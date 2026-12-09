@@ -512,6 +512,58 @@ final class AjaxDungeonRouteCollectionControllerTest extends PublicTestCase
     }
 
     #[Test]
+    public function storeRoutes_givenAConcurrentRequestFilledTheLastPlaceAfterValidation_failsValidationAndAddsNone(): void
+    {
+        // Arrange - one place left when the Form Request validates; a concurrent add takes it before the lock
+        $owner = $this->createUser();
+        // Spread over the dungeons, so no dungeon goes past its own cap first
+        $mappingVersions = $this->retailMappingVersions();
+        $dungeonRoutes   = collect(range(0, DungeonRouteCollection::MAX_ROUTES))
+            ->map(fn(int $index): DungeonRoute => $this->createRoute($owner, self::itemAt($mappingVersions, $index % $mappingVersions->count())));
+        $members    = $dungeonRoutes->slice(0, DungeonRouteCollection::MAX_ROUTES - 1)->values();
+        $concurrent = self::itemAt($dungeonRoutes, DungeonRouteCollection::MAX_ROUTES - 1);
+        $posted     = self::itemAt($dungeonRoutes, DungeonRouteCollection::MAX_ROUTES);
+        $dungeonRouteCollection = $this->createFreeFormCollection($owner, $members->all());
+        $this->addOnceTheTransactionBegins($dungeonRouteCollection, $concurrent);
+
+        // Act
+        $response = $this->actingAs($owner)->ajax('postJson', $this->storeUrl($dungeonRouteCollection), [$posted]);
+
+        // Assert
+        $response->assertUnprocessable();
+        $response->assertJsonValidationErrors(['dungeon_routes' => __('validation.custom.collection_dungeon_routes.max', ['max' => DungeonRouteCollection::MAX_ROUTES])]);
+        // The stand-in concurrent add ran inside the request's transaction, so the rollback takes it along
+        $this->assertSame($members->pluck('id')->all(), $this->dungeonRouteIds($dungeonRouteCollection));
+    }
+
+    #[Test]
+    public function storeRoutes_givenAConcurrentRequestFilledADungeonAfterValidation_failsValidationAndAddsNone(): void
+    {
+        // Arrange - the dungeon has one place left when the Form Request validates; a concurrent add takes it before the lock
+        $owner          = $this->createUser();
+        $mappingVersion = $this->retailMappingVersion();
+        $members        = collect(range(1, DungeonRouteCollection::MAX_ROUTES_PER_DUNGEON - 1))
+            ->map(fn(): DungeonRoute => $this->createRoute($owner, $mappingVersion))
+            ->all();
+        $concurrent             = $this->createRoute($owner, $mappingVersion);
+        $posted                 = $this->createRoute($owner, $mappingVersion);
+        $dungeonRouteCollection = $this->createFreeFormCollection($owner, $members);
+        $this->addOnceTheTransactionBegins($dungeonRouteCollection, $concurrent);
+
+        // Act
+        $response = $this->actingAs($owner)->ajax('postJson', $this->storeUrl($dungeonRouteCollection), [$posted]);
+
+        // Assert
+        $response->assertUnprocessable();
+        $response->assertJsonValidationErrors(['dungeon_routes' => __('validation.custom.collection_dungeon_routes.max_dungeon', [
+            'max'     => DungeonRouteCollection::MAX_ROUTES_PER_DUNGEON,
+            'dungeon' => __($mappingVersion->load('dungeon')->dungeon->name),
+        ])]);
+        // The stand-in concurrent add ran inside the request's transaction, so the rollback takes it along
+        $this->assertSame(collect($members)->pluck('id')->all(), $this->dungeonRouteIds($dungeonRouteCollection));
+    }
+
+    #[Test]
     public function storeRoutes_givenTheSameRouteTwice_failsValidation(): void
     {
         // Arrange
@@ -879,6 +931,26 @@ final class AjaxDungeonRouteCollectionControllerTest extends PublicTestCase
         return $this->withHeader('X-Requested-With', 'XMLHttpRequest')->{$method}($url, [
             'dungeon_routes' => array_map(static fn(DungeonRoute $dungeonRoute): string => $dungeonRoute->public_key, $dungeonRoutes),
         ]);
+    }
+
+    /**
+     * Stands in for a concurrent request that adds a route after the Form Request validated, but before the lock.
+     */
+    private function addOnceTheTransactionBegins(DungeonRouteCollection $dungeonRouteCollection, DungeonRoute $dungeonRoute): void
+    {
+        $concurrentAddDone = false;
+        Event::listen(TransactionBeginning::class, static function () use (&$concurrentAddDone, $dungeonRouteCollection, $dungeonRoute): void {
+            if ($concurrentAddDone) {
+                return;
+            }
+
+            $concurrentAddDone = true;
+            DungeonRouteCollectionRoute::create([
+                'dungeon_route_collection_id' => $dungeonRouteCollection->id,
+                'dungeon_route_id'            => $dungeonRoute->id,
+                'order'                       => 1000,
+            ]);
+        });
     }
 
     private function createUser(): User
