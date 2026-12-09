@@ -48,7 +48,7 @@ class MapContextDungeonData implements Arrayable
                     // The front-end reads these relations off the npc objects in this payload (enemy visuals + tooltips)
                     'type',
                     'class',
-                    'npcbolsteringwhitelists',
+                    'npcBolsteringWhitelists',
                     'npcHealths',
                     // Return only spell IDs for each NPC
                     'spells:id',

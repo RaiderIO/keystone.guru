@@ -54,7 +54,7 @@ class MappingExportService implements MappingExportServiceInterface
         // (rather than lazily accessed) so they are serialized into the npcs.json output.
         // Note: the order of these relations determines the key order in npcs.json - keep it stable.
         $npcs = Npc::query()->with([
-            'npcbolsteringwhitelists',
+            'npcBolsteringWhitelists',
             'npcHealths',
             'npcEnemyForces',
             'npcDungeons',
@@ -69,7 +69,7 @@ class MappingExportService implements MappingExportServiceInterface
                 'enemy_portrait_url',
                 'wowhead_url',
             ]);
-            $npc->npcbolsteringwhitelists->makeHidden(['whitelistnpc']);
+            $npc->npcBolsteringWhitelists->makeHidden(['whitelistNpc']);
             foreach ($npc->npcDungeons as $npcDungeon) {
                 $npcDungeon->makeHidden(['dungeon']);
             }

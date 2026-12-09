@@ -154,7 +154,7 @@ class UserRepository extends DatabaseRepository implements UserRepositoryInterfa
                 ),
             )
             // The creator cards render the avatar
-            ->with(['iconfile']);
+            ->with(['iconFile']);
     }
 
     /**

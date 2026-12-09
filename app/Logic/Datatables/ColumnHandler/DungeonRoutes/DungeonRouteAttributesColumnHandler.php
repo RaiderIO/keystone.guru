@@ -60,14 +60,14 @@ class DungeonRouteAttributesColumnHandler extends DatatablesColumnHandler
                     $subBuilder->where(static function ($query) use (&$filterFn) {
                         /** @var $query Builder */
                         // May not have attributes at all
-                        $query->whereHas('routeattributes', null, '=', 0);
-                        $query->orWhereHas('routeattributes', $filterFn, '=', 0);
+                        $query->whereHas('routeAttributes', null, '=', 0);
+                        $query->orWhereHas('routeAttributes', $filterFn, '=', 0);
                     });
                 } else {
                     // Must have attributes
-                    $subBuilder->whereHas('routeattributes');
+                    $subBuilder->whereHas('routeAttributes');
                     // But may not have some specific attributes
-                    $subBuilder->whereHas('routeattributes', $filterFn, '=', 0);
+                    $subBuilder->whereHas('routeAttributes', $filterFn, '=', 0);
                 }
             }
 

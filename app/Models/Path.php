@@ -8,6 +8,7 @@ use App\Models\Interfaces\BelongsToDungeonRouteInterface;
 use App\Models\Interfaces\HasPolylineInterface;
 use App\Models\Traits\HasLinkedAwakenedObelisk;
 use App\Models\Traits\HasPolyline;
+use App\Models\Traits\SerializesLegacyRelationKeys;
 use Eloquent;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -33,6 +34,11 @@ class Path extends Model implements BelongsToDungeonRouteInterface, HasPolylineI
 {
     use HasLinkedAwakenedObelisk;
     use HasPolyline;
+    use SerializesLegacyRelationKeys;
+
+    protected const array LEGACY_RELATION_KEYS = [
+        'linkedAwakenedObelisks' => 'linkedawakenedobelisks',
+    ];
 
     protected $visible = [
         'id',
@@ -51,7 +57,7 @@ class Path extends Model implements BelongsToDungeonRouteInterface, HasPolylineI
 
     protected $with = [
         'polyline',
-        'linkedawakenedobelisks',
+        'linkedAwakenedObelisks',
     ];
 
     protected $appends = ['linked_awakened_obelisk_id'];
@@ -95,7 +101,7 @@ class Path extends Model implements BelongsToDungeonRouteInterface, HasPolylineI
 
         // Delete Path properly if it gets deleted
         static::deleting(static function (Path $path) {
-            $path->linkedawakenedobelisks()->delete();
+            $path->linkedAwakenedObelisks()->delete();
             $path->polyline()->delete();
         });
     }

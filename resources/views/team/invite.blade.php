@@ -18,16 +18,16 @@ $member ??= false;
     @include('common.general.linkpreview', [
         'title' => sprintf(__('view_team.invite.linkpreview_title'), $team->name),
         'description' => sprintf(__('view_team.invite.linkpreview_description'), $team->name),
-        'image' => $team->iconfile?->getURL()
+        'image' => $team->iconFile?->getURL()
     ])
 @endsection
 
 @section('content')
     <div class="container text-center">
         @isset($team)
-            @isset($team->iconfile)
+            @isset($team->iconFile)
                 <p>
-                    <img src="{{ $team->iconfile->getURL() }}" style="max-width: 256px; max-height: 256px;"
+                    <img src="{{ $team->iconFile->getURL() }}" style="max-width: 256px; max-height: 256px;"
                          alt="{{ __('view_team.invite.logo_image_alt') }}"/>
                 </p>
             @endisset

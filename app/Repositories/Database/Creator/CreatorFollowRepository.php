@@ -44,7 +44,7 @@ class CreatorFollowRepository extends DatabaseRepository implements CreatorFollo
         return CreatorFollow::query()
             ->where('user_id', $userId)
             ->whereHas('creator')
-            ->with(['creator.iconfile', 'creator.roles'])
+            ->with(['creator.iconFile', 'creator.roles'])
             ->orderByDesc('created_at')
             ->orderByDesc('id')
             ->get();

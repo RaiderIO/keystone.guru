@@ -232,12 +232,12 @@ final class DungeonRouteCreateContractTest extends PublicTestCase
             $dungeonRoute = $this->findCreatedRoute($dungeon, $user);
             $this->assertNotNull($dungeonRoute);
             $this->assertSame(Faction::ALL[Faction::FACTION_ALLIANCE], $dungeonRoute->faction_id);
-            $this->assertSame([$characterClass->id], $dungeonRoute->playerclasses()->pluck('character_class_id')->all());
-            $this->assertSame([$specialization->id], $dungeonRoute->playerspecializations()->pluck('character_class_specialization_id')->all());
+            $this->assertSame([$characterClass->id], $dungeonRoute->playerClasses()->pluck('character_class_id')->all());
+            $this->assertSame([$specialization->id], $dungeonRoute->playerSpecializations()->pluck('character_class_specialization_id')->all());
             // Party members #2-5 submit the sentinel "0", which is not a race and is not stored
             $this->assertSame(
                 [$characterRace->id],
-                $dungeonRoute->playerraces()->pluck('character_race_id')->all(),
+                $dungeonRoute->playerRaces()->pluck('character_race_id')->all(),
             );
         } finally {
             $dungeonRoute?->delete();
@@ -281,7 +281,7 @@ final class DungeonRouteCreateContractTest extends PublicTestCase
             $this->assertNotNull($dungeonRoute);
             $this->assertEqualsCanonicalizing(
                 $attributeIds,
-                $dungeonRoute->routeattributesraw()->pluck('route_attribute_id')->all(),
+                $dungeonRoute->routeAttributesRaw()->pluck('route_attribute_id')->all(),
             );
         } finally {
             $dungeonRoute?->delete();

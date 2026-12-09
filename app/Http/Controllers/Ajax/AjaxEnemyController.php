@@ -68,7 +68,7 @@ class AjaxEnemyController extends AjaxMappingModelBaseController
                 // The admin map re-assigns the enemy's npc from this response - include what the visuals/tooltips read
                 'npc.type',
                 'npc.class',
-                'npc.npcbolsteringwhitelists',
+                'npc.npcBolsteringWhitelists',
                 'npc.npcHealths',
                 'npc.spells',
                 'floor',

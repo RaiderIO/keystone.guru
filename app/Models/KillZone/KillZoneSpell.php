@@ -3,6 +3,7 @@
 namespace App\Models\KillZone;
 
 use App\Models\Spell\Spell;
+use App\Models\Traits\SerializesLegacyRelationKeys;
 use Eloquent;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -11,13 +12,19 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int      $id
  * @property int      $kill_zone_id
  * @property int      $spell_id
- * @property KillZone $killzone
+ * @property KillZone $killZone
  * @property Spell    $spell
  *
  * @mixin Eloquent
  */
 class KillZoneSpell extends Model
 {
+    use SerializesLegacyRelationKeys;
+
+    protected const array LEGACY_RELATION_KEYS = [
+        'killZone' => 'killzone',
+    ];
+
     public $hidden = [
         'id',
         'kill_zone_id',
@@ -31,7 +38,7 @@ class KillZoneSpell extends Model
     ];
 
     /** @return BelongsTo<KillZone, $this> */
-    public function killzone(): BelongsTo
+    public function killZone(): BelongsTo
     {
         return $this->belongsTo(KillZone::class);
     }

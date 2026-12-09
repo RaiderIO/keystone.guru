@@ -9,6 +9,7 @@ use App\Models\Tags\TagCategory;
 use App\Models\Traits\GeneratesPublicKey;
 use App\Models\Traits\HasIconFile;
 use App\Models\Traits\HasTags;
+use App\Models\Traits\SerializesLegacyRelationKeys;
 use App\Service\Cache\CacheServiceInterface;
 use Eloquent;
 use Exception;
@@ -47,6 +48,11 @@ class Team extends Model
     use HasIconFile;
     use GeneratesPublicKey;
     use HasTags;
+    use SerializesLegacyRelationKeys;
+
+    protected const array LEGACY_RELATION_KEYS = [
+        'iconFile' => 'iconfile',
+    ];
 
     /**
      * Keys a team may not claim as its vanity key, because a static route of the same name matches first.
@@ -80,7 +86,7 @@ class Team extends Model
         'invite_code',
     ];
 
-    protected $with = ['iconfile'];
+    protected $with = ['iconFile'];
 
     #[Override]
     public function getRouteKey(): string
@@ -607,7 +613,7 @@ class Team extends Model
         // Delete team properly if it gets deleted
         static::deleting(static function (Team $team) {
             // Delete icons
-            $team->iconfile?->delete();
+            $team->iconFile?->delete();
             // Remove any ad-free giveaways if the giver was part of this team
             $team->loadMissing('members.patreonAdFreeGiveaway');
             foreach ($team->members->filter(fn(User $member) => $member->patreonAdFreeGiveaway !== null) as $teamMember) {

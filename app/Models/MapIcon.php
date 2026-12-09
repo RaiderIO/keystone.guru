@@ -13,6 +13,7 @@ use App\Models\Mapping\MappingModelInterface;
 use App\Models\Mapping\MappingVersion;
 use App\Models\Traits\HasLatLng;
 use App\Models\Traits\HasLinkedAwakenedObelisk;
+use App\Models\Traits\SerializesLegacyRelationKeys;
 use Eloquent;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -45,6 +46,11 @@ class MapIcon extends Model implements BelongsToDungeonRouteInterface, HasLatLng
     use CloneForNewMappingVersionNoRelations;
     use HasLatLng;
     use HasLinkedAwakenedObelisk;
+    use SerializesLegacyRelationKeys;
+
+    protected const array LEGACY_RELATION_KEYS = [
+        'linkedAwakenedObelisks' => 'linkedawakenedobelisks',
+    ];
     /** @use HasFactory<Factory> */
     use HasFactory;
 
@@ -87,7 +93,7 @@ class MapIcon extends Model implements BelongsToDungeonRouteInterface, HasLatLng
 
     protected $with = [
         'mapIconType',
-        'linkedawakenedobelisks',
+        'linkedAwakenedObelisks',
     ];
 
     protected function casts(): array

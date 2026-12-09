@@ -11,6 +11,7 @@ use App\Models\Mapping\MappingModelInterface;
 use App\Models\Mapping\MappingVersion;
 use App\Models\Spell\Spell;
 use App\Models\Traits\SeederModel;
+use App\Models\Traits\SerializesLegacyRelationKeys;
 use Eloquent;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Database\Eloquent\Model;
@@ -58,7 +59,7 @@ use Override;
  * @property EloquentCollection<int, NpcCharacteristic>      $npcCharacteristics
  * @property EloquentCollection<int, Spell>                  $spells
  * @property EloquentCollection<int, NpcSpell>               $npcSpells
- * @property EloquentCollection<int, NpcBolsteringWhitelist> $npcbolsteringwhitelists
+ * @property EloquentCollection<int, NpcBolsteringWhitelist> $npcBolsteringWhitelists
  * @property EloquentCollection<int, Dungeon>                $dungeons
  * @property EloquentCollection<int, NpcDungeon>             $npcDungeons
  * @property EloquentCollection<int, NpcHealth>              $npcHealths
@@ -70,6 +71,11 @@ use Override;
 class Npc extends Model implements MappingModelInterface
 {
     use SeederModel;
+    use SerializesLegacyRelationKeys;
+
+    protected const array LEGACY_RELATION_KEYS = [
+        'npcBolsteringWhitelists' => 'npcbolsteringwhitelists',
+    ];
 
     public const int NPC_ID_NATHREZIM_INFILTRATOR = 189878;
     public const int NPC_ID_ZUL_GAMUX             = 190128;
@@ -267,7 +273,7 @@ class Npc extends Model implements MappingModelInterface
     }
 
     /** @return HasMany<NpcBolsteringWhitelist, $this> */
-    public function npcbolsteringwhitelists(): HasMany
+    public function npcBolsteringWhitelists(): HasMany
     {
         return $this->hasMany(NpcBolsteringWhitelist::class);
     }
@@ -606,7 +612,7 @@ class Npc extends Model implements MappingModelInterface
 
         // Delete Npc properly if it gets deleted
         static::deleting(static function (Npc $npc) {
-            $npc->npcbolsteringwhitelists()->delete();
+            $npc->npcBolsteringWhitelists()->delete();
             $npc->npcCharacteristics()->delete();
             $npc->npcSpells()->delete();
             $npc->npcEnemyForces()->delete();

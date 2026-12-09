@@ -359,7 +359,7 @@ final class RiftOffsetImporterTest extends PublicTestCase
             $importer->applyRiftOffsetsToDungeonRoute($importStringRiftOffsets, $dungeonRoute);
 
             // Assert
-            $this->assertEquals(1, $dungeonRoute->mapicons()->count());
+            $this->assertEquals(1, $dungeonRoute->mapIcons()->count());
             $this->assertEquals(1, $dungeonRoute->paths()->count());
 
             $path = $dungeonRoute->paths()->firstOrFail();

@@ -111,10 +111,10 @@ class AjaxDungeonRouteController extends Controller
         $tagsRelationshipName = null;
         if ($team !== null) {
             $tagCategoryName      = TagCategory::DUNGEON_ROUTE_TEAM;
-            $tagsRelationshipName = 'tagsteam';
+            $tagsRelationshipName = 'tagsTeam';
         } elseif ($mine || ($user !== null && $userId === $user->id)) {
             $tagCategoryName      = TagCategory::DUNGEON_ROUTE_PERSONAL;
-            $tagsRelationshipName = 'tagspersonal';
+            $tagsRelationshipName = 'tagsPersonal';
         }
 
         $withRelations = [
@@ -127,7 +127,7 @@ class AjaxDungeonRouteController extends Controller
             'affixes',
             'thumbnails',
             'author',
-            'routeattributes',
+            'routeAttributes',
             'ratings',
             'metricAggregations',
             'upgradeDraft',

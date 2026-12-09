@@ -785,10 +785,10 @@ class CombatLogRouteDungeonRouteService implements CombatLogRouteDungeonRouteSer
         );
 
         // Assign the paths to the polylines
-        $dungeonRoute->load('brushlines');
+        $dungeonRoute->load('brushLines');
 
         $index = 0;
-        foreach ($dungeonRoute->brushlines as $brushline) {
+        foreach ($dungeonRoute->brushLines as $brushline) {
             $polylineAttributes[$index]['model_id'] = $brushline->id;
 
             $index++;
@@ -798,13 +798,13 @@ class CombatLogRouteDungeonRouteService implements CombatLogRouteDungeonRouteSer
 
         // Assign the polylines back to the brushlines/paths
         $polyLines = Polyline::where(static function (Builder $builder) use ($dungeonRoute) {
-            $builder->whereIn('model_id', $dungeonRoute->brushlines->pluck('id'))
+            $builder->whereIn('model_id', $dungeonRoute->brushLines->pluck('id'))
                 ->where('model_class', Brushline::class);
         })->orderBy('id')
             ->get('id');
 
         $polyLineIndex = 0;
-        foreach ($dungeonRoute->brushlines as $brushline) {
+        foreach ($dungeonRoute->brushLines as $brushline) {
             $brushline->update(['polyline_id' => $polyLines->get($polyLineIndex)?->id]);
 
             $polyLineIndex++;

@@ -10,14 +10,14 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * @property int|null                                                $linked_awakened_obelisk_id
- * @property EloquentCollection<int, MapObjectToAwakenedObeliskLink> $linkedawakenedobelisks
+ * @property EloquentCollection<int, MapObjectToAwakenedObeliskLink> $linkedAwakenedObelisks
  *
  * @mixin Eloquent
  */
 trait HasLinkedAwakenedObelisk
 {
     /** @return HasMany<MapObjectToAwakenedObeliskLink, $this> */
-    public function linkedawakenedobelisks(): HasMany
+    public function linkedAwakenedObelisks(): HasMany
     {
         return $this->hasMany(MapObjectToAwakenedObeliskLink::class, 'source_map_object_id')
             ->where('source_map_object_class_name', $this::class);
@@ -32,7 +32,7 @@ trait HasLinkedAwakenedObelisk
     {
         $result = null;
 
-        $linkedAwakenedObelisks = $this->linkedawakenedobelisks;
+        $linkedAwakenedObelisks = $this->linkedAwakenedObelisks;
         /** @var null|MapObjectToAwakenedObeliskLink $linkedAwakenedObelisk */
         $linkedAwakenedObelisk = $linkedAwakenedObelisks->first();
 
@@ -84,7 +84,7 @@ trait HasLinkedAwakenedObelisk
         // Delete Path properly if it gets deleted
         static::deleting(static function ($item) {
             /** @var $item HasLinkedAwakenedObelisk */
-            $item->linkedawakenedobelisks()->delete();
+            $item->linkedAwakenedObelisks()->delete();
         });
     }
 }

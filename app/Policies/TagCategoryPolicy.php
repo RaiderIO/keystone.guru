@@ -17,7 +17,7 @@ class TagCategoryPolicy
      * Determine whether the user can create a tag.
      *
      * Each category lives in exactly one kind of context, and the two are checked together: the
-     * surfaces that read tags back - DungeonRoute::tagspersonal()/tagsteam() and the route listing's
+     * surfaces that read tags back - DungeonRoute::tagsPersonal()/tagsTeam() and the route listing's
      * tag filter - select on the category alone, so a personal tag created in a team's context is
      * served to everyone reading that route's personal tags, and the other way around.
      *

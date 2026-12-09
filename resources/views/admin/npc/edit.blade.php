@@ -170,7 +170,7 @@ $gameVersionsSelect = $allGameVersions
 
     <div class="mb-3">
         {{ html()->label(__('view_admin.npc.edit.bolstering_npc_whitelist'), 'bolstering_whitelist_npcs[]') }}
-        {{ html()->multiselect('bolstering_whitelist_npcs[]', $bolsteringNpcs, isset($npc) ? $npc->npcbolsteringwhitelists->pluck(['whitelist_npc_id'])->toArray() : [])->class('form-control selectpicker')->data('live-search', 'true')->data('selected-text-format', 'count > 1')->data('count-selected-text', __('view_admin.npc.edit.bolstering_npc_whitelist_count')) }}
+        {{ html()->multiselect('bolstering_whitelist_npcs[]', $bolsteringNpcs, isset($npc) ? $npc->npcBolsteringWhitelists->pluck(['whitelist_npc_id'])->toArray() : [])->class('form-control selectpicker')->data('live-search', 'true')->data('selected-text-format', 'count > 1')->data('count-selected-text', __('view_admin.npc.edit.bolstering_npc_whitelist_count')) }}
     </div>
 
     <div class="mb-3">

@@ -40,7 +40,7 @@ $id               ??= 'attributes';
     }
 
     /** @var Collection<string, Collection<int, RouteAttribute>> $routeAttributes */
-    $selectedIds ??= !isset($dungeonroute) ? [] : $dungeonroute->routeattributes->pluck('id')->toArray();
+    $selectedIds ??= !isset($dungeonroute) ? [] : $dungeonroute->routeAttributes->pluck('id')->toArray();
     ?>
     <select multiple name="{{ sprintf('%s[]', $id) }}"
             id="{{$id}}" class="form-control selectpicker"

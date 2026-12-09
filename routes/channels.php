@@ -60,7 +60,7 @@ $dungeonRouteChannelCallback = static function (?User $user, ?DungeonRoute $dung
             'name'       => $user->name,
             'initials'   => $user->initials,
             'color'      => $user->getEchoColorForBroadcast(),
-            'avatar_url' => $user->iconfile?->getURL(),
+            'avatar_url' => $user->iconFile?->getURL(),
             'anonymous'  => false,
             'url'        => route('profile.view', $user),
         ];
@@ -87,7 +87,7 @@ Broadcast::channel(sprintf('%s-mapping-version-edit.{dungeon}', config('app.type
             'name'       => $user->name,
             'initials'   => $user->initials,
             'color'      => $user->getEchoColorForBroadcast(),
-            'avatar_url' => $user->iconfile?->getURL(),
+            'avatar_url' => $user->iconFile?->getURL(),
             'anonymous'  => false,
         ];
     }

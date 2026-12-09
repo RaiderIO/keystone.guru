@@ -19,8 +19,8 @@ $creatorStats = CreatorStats::fromAttributes($creator->getAttributes(), $statsSe
 ?>
 <div class="creator_card card h-100">
     <div class="card-body text-center">
-        @if($creator->iconfile !== null)
-            <img src="{{ $creator->iconfile->getURL() }}"
+        @if($creator->iconFile !== null)
+            <img src="{{ $creator->iconFile->getURL() }}"
                  alt=""
                  class="creator_card_avatar mb-2"/>
         @else

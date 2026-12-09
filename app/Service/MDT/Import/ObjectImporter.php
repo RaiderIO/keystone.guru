@@ -669,7 +669,7 @@ class ObjectImporter
          * @var Collection<int, array{objects: Collection<int, mixed>, model: class-string, relation: string}> $typedObjects
          */
         $typedObjects = collect([
-            ['objects' => $importStringObjects->getLines(),  'model' => Brushline::class, 'relation' => 'brushlines'],
+            ['objects' => $importStringObjects->getLines(),  'model' => Brushline::class, 'relation' => 'brushLines'],
             ['objects' => $importStringObjects->getPaths(),  'model' => Path::class,      'relation' => 'paths'],
             ['objects' => $importStringObjects->getArrows(), 'model' => Arrow::class,     'relation' => 'arrows'],
         ]);

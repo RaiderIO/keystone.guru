@@ -5,9 +5,9 @@
  */
 ?>
 
-@isset($user->iconfile)
+@isset($user->iconFile)
     <img class="user_icon"
-         src="{{ $user->iconfile->getURL() }}"
+         src="{{ $user->iconFile->getURL() }}"
          alt="{{ __('view_common.user.name.avatar_alt') }}"/>
 @elseif($showAnonIcon)
     <i class="fas fa-user"></i>

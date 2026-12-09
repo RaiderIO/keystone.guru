@@ -19,6 +19,7 @@ use App\Models\MountableArea;
 use App\Models\Speedrun\DungeonSpeedrunRequiredNpc;
 use App\Models\Traits\HasLatLng;
 use App\Models\Traits\SeederModel;
+use App\Models\Traits\SerializesLegacyRelationKeys;
 use App\Models\User;
 use Eloquent;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -80,7 +81,7 @@ use Illuminate\Support\Collection;
  * @property EloquentCollection<int, EnemyForcesCheckpoint>      $enemyForcesCheckpointsForExport
  * @property EloquentCollection<int, FloorUnion>                 $floorUnionsForExport
  * @property EloquentCollection<int, FloorUnionArea>             $floorUnionAreasForExport
- * @property EloquentCollection<int, FloorCoupling>              $floorcouplings
+ * @property EloquentCollection<int, FloorCoupling>              $floorCouplings
  * @property EloquentCollection<int, DungeonSpeedrunRequiredNpc> $dungeonSpeedrunRequiredNpcs
  * @property EloquentCollection<int, Floor>                      $connectedFloors
  * @property EloquentCollection<int, Floor>                      $directConnectedFloors
@@ -95,6 +96,12 @@ use Illuminate\Support\Collection;
  */
 class Floor extends Model implements MappingModelInterface
 {
+    use SerializesLegacyRelationKeys;
+
+    protected const array LEGACY_RELATION_KEYS = [
+        'floorCouplings' => 'floorcouplings',
+    ];
+
     /** @use HasFactory<\Database\Factories\FloorFactory> */
     use HasFactory;
     use HasLatLng;
@@ -414,7 +421,7 @@ class Floor extends Model implements MappingModelInterface
     }
 
     /** @return HasMany<FloorCoupling, $this> */
-    public function floorcouplings(): HasMany
+    public function floorCouplings(): HasMany
     {
         return $this->hasMany(FloorCoupling::class, 'floor1_id');
     }

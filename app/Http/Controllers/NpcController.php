@@ -127,7 +127,7 @@ class NpcController extends Controller
             // Bolstering whitelist, if set
             $bolsteringWhitelistNpcs = $validated['bolstering_whitelist_npcs'] ?? [];
             // Clear current whitelists
-            $npc->npcbolsteringwhitelists()->delete();
+            $npc->npcBolsteringWhitelists()->delete();
             $bolsteringWhitelistNpcAttributes = [];
             foreach ($bolsteringWhitelistNpcs as $whitelistNpcId) {
                 $bolsteringWhitelistNpcAttributes[] = [
@@ -184,7 +184,7 @@ class NpcController extends Controller
         $npcRelationsToEcho = [
             'type',
             'class',
-            'npcbolsteringwhitelists',
+            'npcBolsteringWhitelists',
             'npcHealths',
             'spells',
         ];

@@ -49,7 +49,7 @@ class FloorController extends Controller
         // Update or insert it
         if ($success) {
             // Delete all directly connected floors
-            $floor->floorcouplings()->delete();
+            $floor->floorCouplings()->delete();
 
             $floorCouplingsAttributes = [];
             foreach ($floor->dungeon->floors as $connectedFloorCandidate) {

@@ -497,7 +497,7 @@ class DungeonRouteCollectionController extends Controller
         Gate::authorize('view', $dungeonRouteCollection);
 
         $dungeonRouteCollection->load([
-            'user.iconfile',
+            'user.iconFile',
             'dungeonRouteCollectionCategory',
             'gameVersion',
             'season.expansion',

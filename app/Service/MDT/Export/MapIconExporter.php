@@ -27,7 +27,7 @@ class MapIconExporter implements MDTObjectExporterInterface
     {
         $objects = [];
 
-        foreach ($dungeonRoute->mapicons()->with(['floor'])->get() as $mapIcon) {
+        foreach ($dungeonRoute->mapIcons()->with(['floor'])->get() as $mapIcon) {
             /** @var MapIcon $mapIcon */
             $latLng = $mapIcon->getLatLng();
             if ($dungeonRoute->getMappingVersionOrFail()->facade_enabled) {

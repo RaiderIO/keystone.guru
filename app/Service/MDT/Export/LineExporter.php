@@ -26,7 +26,7 @@ class LineExporter implements MDTObjectExporterInterface
         $objects = [];
 
         /** @var Collection<int, Path|Brushline> $brushlines */
-        $brushlines = $dungeonRoute->brushlines()->with(['floor'])->get()->toBase();
+        $brushlines = $dungeonRoute->brushLines()->with(['floor'])->get()->toBase();
 
         $lines = $brushlines->merge(
             $dungeonRoute->paths()->with(['floor'])->get()->toBase(),

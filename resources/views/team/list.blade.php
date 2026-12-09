@@ -37,8 +37,8 @@ $cookieService->setCookie('viewed_teams', true)
         @foreach ($models as $team)
             <tr data-teamid="{{ $team->getRouteKey() }}">
                 <td class="clickable">
-                    @isset($team->iconfile)
-                        <img alt="Icon" class="me-1" src="{{ $team->iconfile->getURL() }}"
+                    @isset($team->iconFile)
+                        <img alt="Icon" class="me-1" src="{{ $team->iconFile->getURL() }}"
                              style="max-width: 48px"/>
                     @endisset
                     {{ $team->name }}
