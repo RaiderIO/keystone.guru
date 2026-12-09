@@ -13,6 +13,8 @@ global.Polyline = class Polyline {
 
     loadRemoteMapObject() {}
 };
+global.PolylineVisual = require('../polylinevisuals/polylinevisual').PolylineVisual;
+global.HullPolylineVisual = require('../polylinevisuals/hullpolylinevisual').HullPolylineVisual;
 global.HullPolyline = require('./hullpolyline').HullPolyline;
 global.MapContextMappingVersionEdit = class MapContextMappingVersionEdit {
 };
@@ -71,6 +73,7 @@ function createEnemyPack({floorId = 1, floorEnemyPackMargin = null, enemiesById 
     };
 
     const enemyPack = Object.create(EnemyPack.prototype);
+    enemyPack.visual = new HullPolylineVisual(null, enemyPack);
     enemyPack.id = 99;
     enemyPack.floor_id = floorId;
     enemyPack.rawEnemies = [{id: 1}, {id: 2}];

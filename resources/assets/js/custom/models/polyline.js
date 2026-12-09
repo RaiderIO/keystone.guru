@@ -5,29 +5,29 @@ class Polyline extends VersionableMapObject {
 
         this.weight = c.map.polyline.defaultWeight;
 
-        /** Separate layer which represents the animated state of this line, if any */
-        this.layerAnimated = null;
+        /** @type {PolylineVisual} */
+        this.visual = this._createVisual(map);
 
         this.map.register('map:mapstatechanged', this, function (mapStateChangedEvent) {
             // Don't interfere with refreshing map states; that's what the map:beforerefresh event is for
             if (mapStateChangedEvent.data.previousMapState instanceof EditMapState ||
                 mapStateChangedEvent.data.previousMapState instanceof DeleteMapState) {
                 // Show it again when the edit/delete map state was restored
-                self._setAnimatedLayerVisibility(self.shouldBeVisible());
+                self.visual.setAnimatedLayerVisibility(self.shouldBeVisible());
             }
             // Don't do else; we may transition from edit to delete map state
             if (mapStateChangedEvent.data.newMapState instanceof EditMapState ||
                 mapStateChangedEvent.data.newMapState instanceof DeleteMapState) {
                 // Hide it when we're going to edit. It will be visible again when we've synced the polyline
-                self._setAnimatedLayerVisibility(false);
+                self.visual.setAnimatedLayerVisibility(false);
             }
         });
         // Hide yo wife, hide yo children (and animated layers)
         this.map.register(['map:beforerefresh'], this, function (mapBeforeRefreshEvent) {
-            self._setAnimatedLayerVisibility(false);
+            self.visual.setAnimatedLayerVisibility(false);
         });
         this.register(['shown', 'hidden'], this, function (shownHiddenEvent) {
-            self._setAnimatedLayerVisibility(shownHiddenEvent.data.visible);
+            self.visual.setAnimatedLayerVisibility(shownHiddenEvent.data.visible);
         });
     }
 
@@ -154,27 +154,6 @@ class Polyline extends VersionableMapObject {
         return true;
     }
 
-    /**
-     * Sets the animated layer to be visible or not.
-     * @param visible True to be visible, false to be hidden.
-     * @private
-     */
-    _setAnimatedLayerVisibility(visible) {
-        console.assert(this instanceof Polyline, 'this was not a Polyline', this);
-
-        if (this.layerAnimated !== null) {
-            if (visible) {
-                if (!this.map.drawnLayers.hasLayer(this.layerAnimated)) {
-                    this.map.drawnLayers.addLayer(this.layerAnimated);
-                }
-            } else {
-                if (this.map.drawnLayers.hasLayer(this.layerAnimated)) {
-                    this.map.drawnLayers.removeLayer(this.layerAnimated);
-                }
-            }
-        }
-    }
-
     setPolyline(polyline) {
         console.assert(this instanceof Polyline, 'this was not a Polyline', this);
         this.polyline = polyline;
@@ -186,8 +165,7 @@ class Polyline extends VersionableMapObject {
     localDelete(massDelete = false) {
         console.assert(this instanceof Polyline, 'this was not a Polyline', this);
 
-        this._setAnimatedLayerVisibility(false);
-        this.layerAnimated = null;
+        this.visual.removeAnimatedLayer();
 
         super.localDelete(massDelete);
     }
@@ -209,11 +187,7 @@ class Polyline extends VersionableMapObject {
         console.assert(this instanceof Polyline, 'this was not a Polyline', this);
 
         this.polyline.color = color;
-        this.layer.setStyle({
-            fillColor: this.polyline.color,
-            color: this.polyline.color
-        });
-        this.layer.redraw();
+        this.visual.setColor(this.polyline.color);
     }
 
     /**
@@ -225,21 +199,11 @@ class Polyline extends VersionableMapObject {
 
         this.polyline.color_animated = color;
 
-        // Remove if necessary
-        this._setAnimatedLayerVisibility(false);
-        this.layerAnimated = null;
-
-        if (this.polyline.color_animated !== null && this._isAnimatable()) {
-            this.layerAnimated = L.polyline.antPath(this.getVertices(),
-                $.extend({}, c.map.polyline.polylineOptionsAnimated, {
-                    color: this.polyline.color,
-                    pulseColor: this.polyline.color_animated,
-                    weight: this.polyline.weight
-                })
-            );
-            this._assignPopup(this.layerAnimated);
-            this._setAnimatedLayerVisibility(true);
-        }
+        this.visual.setAnimated(this.polyline.color_animated !== null && this._isAnimatable() ? {
+            color: this.polyline.color,
+            colorAnimated: this.polyline.color_animated,
+            weight: this.polyline.weight
+        } : null);
     }
 
     /**
@@ -255,17 +219,7 @@ class Polyline extends VersionableMapObject {
             return;
         }
 
-        this.layer.setStyle({
-            weight: this.polyline.weight
-        });
-        this.layer.redraw();
-
-        if (typeof this.layerAnimated !== 'undefined' && this.layerAnimated !== null) {
-            this.layerAnimated.setStyle({
-                weight: this.polyline.weight
-            });
-            this.layerAnimated.redraw();
-        }
+        this.visual.setWeight(this.polyline.weight);
     }
 
     /**
@@ -286,10 +240,47 @@ class Polyline extends VersionableMapObject {
         return result;
     }
 
+    /**
+     * @returns {L.Path}
+     */
+    getVisualLayer() {
+        return this.layer;
+    }
+
+    /**
+     * @returns {Array}
+     */
+    getVisualVertices() {
+        return this.getVertices();
+    }
+
+    /**
+     * @param layer {L.Layer}
+     */
+    bindVisualPopup(layer) {
+        this._assignPopup(layer);
+    }
+
+    /**
+     * @param map {DungeonMap}
+     * @returns {PolylineVisual}
+     * @protected
+     */
+    _createVisual(map) {
+        return new PolylineVisual(map, this);
+    }
+
+    /**
+     * @inheritDoc
+     */
+    _getDecorator() {
+        return this.visual.createDecorator(this.polyline.color);
+    }
+
     cleanup() {
         super.cleanup();
         // Remove the animated layer if there was any
-        this._setAnimatedLayerVisibility(false);
+        this.visual.setAnimatedLayerVisibility(false);
         this.map.unregister('map:mapstatechanged', this);
         this.map.unregister('map:beforerefresh', this);
         this.unregister(['shown', 'hidden'], this);

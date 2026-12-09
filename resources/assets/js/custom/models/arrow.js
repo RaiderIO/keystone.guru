@@ -64,23 +64,11 @@ class Arrow extends Polyline {
     }
 
     /**
-     * Renders an arrowhead at the tip of the line using a polyline decorator.
-     * @returns {*}
-     * @protected
+     * @inheritDoc
      */
-    _getDecorator() {
-        console.assert(this instanceof Arrow, 'this is not an Arrow', this);
-        return L.polylineDecorator(this.layer, {
-            patterns: [
-                {
-                    offset: '100%',
-                    repeat: 0,
-                    symbol: L.Symbol.arrowHead({
-                        pixelSize: 15,
-                        pathOptions: {fillOpacity: 1, weight: 0, color: this.polyline.color}
-                    })
-                }
-            ]
+    _createVisual(map) {
+        return new PolylineVisual(map, this, {
+            decorator: {offset: '100%', repeat: 0, pixelSize: 15}
         });
     }
 
