@@ -134,9 +134,11 @@ final class EasternKingdomsMappingTest extends TestCase
         $dungeon            = $this->getEasternKingdoms();
         $facade             = $dungeon->floors->where('facade', true)->firstOrFail();
         $mappingVersion     = $this->getMappingVersion();
+        $zones              = $dungeon->floors->where('facade', false);
+        $this->assertNotEmpty($zones);
 
         /** @var Floor $floor */
-        foreach ($dungeon->floors->where('facade', false) as $floor) {
+        foreach ($zones as $floor) {
             foreach ([[0.5, 0.5], [0.1, 0.9], [0.9, 0.2]] as [$fractionX, $fractionY]) {
                 $ingameXY = new IngameXY(
                     $floor->ingame_min_x + ($floor->ingame_max_x - $floor->ingame_min_x) * $fractionX,

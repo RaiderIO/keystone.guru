@@ -268,6 +268,7 @@ final class ConvertWeekToAffixGroupTest extends TestCase
         // Arrange
         $dungeon = Dungeon::where('key', 'mechagonjunkyard')->firstOrFail();
         $seasons = Season::with('affixGroups')->get();
+        $this->assertNotEmpty($seasons);
 
         foreach ($seasons as $season) {
             $seasonService = $this->createSeasonServicePinnedTo($season);
