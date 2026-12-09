@@ -5,6 +5,7 @@ namespace Tests\Feature\App\Service\ChallengeModeRunData;
 use App\Models\CombatLog\ChallengeModeRunData;
 use App\Models\CombatLog\CombatLogEvent;
 use App\Service\ChallengeModeRunData\ChallengeModeRunDataServiceInterface;
+use App\Service\CombatLog\CombatLogRouteDungeonRouteServiceInterface;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\Group;
@@ -67,6 +68,45 @@ final class ChallengeModeRunDataServiceConvertTest extends PublicTestCase
             // Assert
             $this->assertTrue($result);
             $this->assertGreaterThan(0, CombatLogEvent::query()->where('run_id', $processedRunData->run_id)->count());
+        } finally {
+            $connection->rollBack();
+        }
+    }
+
+    #[Test]
+    public function convert_givenMoreUnprocessedRowsThanOneChunk_returnsTrueAndProcessesEveryRow(): void
+    {
+        $connection = DB::connection('combatlog');
+        $connection->beginTransaction();
+
+        try {
+            // Arrange
+            $createRouteDungeonRouteService = $this->createStubPublic(CombatLogRouteDungeonRouteServiceInterface::class);
+            $createRouteDungeonRouteService->method('convertCombatLogRouteToCombatLogEvents')->willReturn(collect());
+            $this->app->instance(CombatLogRouteDungeonRouteServiceInterface::class, $createRouteDungeonRouteService);
+
+            ChallengeModeRunData::query()->delete();
+            $postBody = json_encode($this->getJsonData(self::FIXTURE_NAME, self::FIXTURE_ROOT_PATH));
+            $rows     = [];
+            for ($i = 0; $i < 250; $i++) {
+                $runId  = Str::uuid()->toString();
+                $rows[] = [
+                    'challenge_mode_run_id' => -1,
+                    'run_id'                => $runId,
+                    'correlation_id'        => $runId,
+                    'post_body'             => $postBody,
+                    'processed'             => false,
+                ];
+            }
+            ChallengeModeRunData::insert($rows);
+
+            // Act
+            $result = app(ChallengeModeRunDataServiceInterface::class)->convert();
+
+            // Assert
+            $this->assertTrue($result);
+            $this->assertSame(250, ChallengeModeRunData::query()->where('processed', true)->count());
+            $this->assertSame(0, ChallengeModeRunData::query()->where('processed', false)->count());
         } finally {
             $connection->rollBack();
         }
