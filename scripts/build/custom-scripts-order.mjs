@@ -170,6 +170,7 @@ export const customScripts = [
     'resources/assets/js/custom/routeoverlay/routeoverlay.js',
     'resources/assets/js/custom/routeoverlay/routeoverlaymanager.js',
     'resources/assets/js/custom/models/killzonepath.js',
+    'resources/assets/js/custom/iconvisuals/iconvisual.js',
     'resources/assets/js/custom/models/icon.js',
     'resources/assets/js/custom/models/mapicon.js',
     'resources/assets/js/custom/models/mapiconawakenedobelisk.js',
