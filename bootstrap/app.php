@@ -12,7 +12,6 @@ use App\Http\Middleware\DebugInfoContextLogger;
 use App\Http\Middleware\EnsureFeatureIsActive;
 use App\Http\Middleware\EnsureGameVersionHasCompendium;
 use App\Http\Middleware\EnsureOAuthAuthorizationIsAllowed;
-use App\Http\Middleware\LegalAgreed;
 use App\Http\Middleware\OnlyAjax;
 use App\Http\Middleware\PoweredBySwoole;
 use App\Http\Middleware\ReadOnlyMode;
@@ -125,7 +124,6 @@ return Application::configure(basePath: dirname(__DIR__))
             'bindings'                  => SubstituteBindings::class,
             'debug_info_context_logger' => DebugInfoContextLogger::class,
             'debugbarmessagelogger'     => DebugBarMessageLogger::class,
-            'legal_agreed'              => LegalAgreed::class,
             'read_only_mode'            => ReadOnlyMode::class,
             'track_ip'                  => TracksUserIpAddress::class,
             'viewcachebuster'           => ViewCacheBuster::class,
