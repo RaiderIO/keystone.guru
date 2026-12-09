@@ -317,9 +317,9 @@ Route::middleware(['viewcachebuster', 'language', 'debugbarmessagelogger', 'read
     Route::prefix('explore')->group(static function () {
         Route::get('/', [DungeonExploreController::class, 'get'])->name('dungeon.explore');
         Route::get('/retail/mechagon-workshop', [DungeonExploreController::class, 'viewDungeonFloorMechagonWorkshopCorrection'])->name('dungeon.explore.gameversion.view.mechagonworkshopcorrection');
-        Route::get('/retail/mechagon-workshop/{floorIndex}', [DungeonExploreController::class, 'viewDungeonFloorMechagonWorkshopCorrection'])->name('dungeon.explore.gameversion.view.mechagonworkshopcorrection.floor');
         Route::get('/retail/mechagon-workshop/embed', [DungeonExploreController::class, 'embedMechagonWorkshopCorrection'])->name('dungeon.explore.gameversion.embed.mechagonworkshopcorrection');
         Route::get('/retail/mechagon-workshop/embed/{floorIndex}', [DungeonExploreController::class, 'embedMechagonWorkshopCorrection'])->name('dungeon.explore.gameversion.embed.mechagonworkshopcorrection.floor');
+        Route::get('/retail/mechagon-workshop/{floorIndex}', [DungeonExploreController::class, 'viewDungeonFloorMechagonWorkshopCorrection'])->name('dungeon.explore.gameversion.view.mechagonworkshopcorrection.floor');
 
         Route::prefix('{gameVersion}')->group(static function () {
             Route::get('/', [DungeonExploreController::class, 'getByGameVersion'])->name('dungeon.explore.gameversion');
