@@ -66,7 +66,7 @@ class RegenerateCombatLogRoute implements ShouldQueue
                 return;
             }
 
-            $client = new Client();
+            $client = app()->make(Client::class);
 
             try {
                 $bodyArr = json_decode((string)$challengeModeRun->challengeModeRunData->post_body, true);
