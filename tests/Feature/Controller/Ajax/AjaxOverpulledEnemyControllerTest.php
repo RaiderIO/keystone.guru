@@ -12,18 +12,18 @@ use App\Models\LiveSession\LiveSession;
 use App\Models\LiveSession\LiveSessionEnemyState;
 use App\Models\LiveSession\LiveSessionEnemyStateType;
 use App\Models\LiveSession\LiveSessionOverpulledEnemy;
+use App\Service\LiveSession\LiveSessionCombatStateServiceInterface;
 use App\Service\LiveSession\LiveSessionOverpullDetectionServiceInterface;
 use App\Service\LiveSession\OverpulledEnemyServiceInterface;
-use App\Service\LiveSession\LiveSessionCombatStateServiceInterface;
 use Exception;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Testing\TestResponse;
+use Mockery;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
-use Mockery;
 use Teapot\StatusCode\Http;
 use Tests\Feature\Controller\DungeonRouteTestBase;
 use Tests\Fixtures\Traits\FailsBroadcasts;
@@ -636,9 +636,9 @@ final class AjaxOverpulledEnemyControllerTest extends DungeonRouteTestBase
     public function delete_givenAnEnemyThatWasNeverMarked_skipsItAndUnmarksTheMarkedOne(): void
     {
         // Arrange
-        $enemies         = $this->distinctEnemies(2);
-        $markedEnemy     = $enemies->firstOrFail();
-        $unmarkedEnemy   = $enemies->last();
+        $enemies       = $this->distinctEnemies(2);
+        $markedEnemy   = $enemies->firstOrFail();
+        $unmarkedEnemy = $enemies->last();
         self::assertNotNull($unmarkedEnemy);
         $this->markOverpulled(collect([$markedEnemy]));
 

@@ -520,9 +520,9 @@ final class AjaxDungeonRouteCollectionControllerTest extends PublicTestCase
         $mappingVersions = $this->retailMappingVersions();
         $dungeonRoutes   = collect(range(0, DungeonRouteCollection::MAX_ROUTES))
             ->map(fn(int $index): DungeonRoute => $this->createRoute($owner, self::itemAt($mappingVersions, $index % $mappingVersions->count())));
-        $members    = $dungeonRoutes->slice(0, DungeonRouteCollection::MAX_ROUTES - 1)->values();
-        $concurrent = self::itemAt($dungeonRoutes, DungeonRouteCollection::MAX_ROUTES - 1);
-        $posted     = self::itemAt($dungeonRoutes, DungeonRouteCollection::MAX_ROUTES);
+        $members                = $dungeonRoutes->slice(0, DungeonRouteCollection::MAX_ROUTES - 1)->values();
+        $concurrent             = self::itemAt($dungeonRoutes, DungeonRouteCollection::MAX_ROUTES - 1);
+        $posted                 = self::itemAt($dungeonRoutes, DungeonRouteCollection::MAX_ROUTES);
         $dungeonRouteCollection = $this->createFreeFormCollection($owner, $members->all());
         $this->addOnceTheTransactionBegins($dungeonRouteCollection, $concurrent);
 
