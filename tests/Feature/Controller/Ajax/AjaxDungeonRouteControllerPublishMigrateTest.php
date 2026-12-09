@@ -8,11 +8,11 @@ use App\Models\DungeonRoute\DungeonRouteAffixGroup;
 use App\Models\DungeonRoute\DungeonRouteChange;
 use App\Models\Enemies\EnemySeasonalType;
 use App\Models\Laratrust\Role;
-use App\Models\Mapping\MappingVersion;
 use App\Models\PublishedState;
 use App\Models\User;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Fixtures\Traits\CreatesDungeon;
 use Tests\TestCases\AjaxPublicTestCase;
 
 /**
@@ -22,6 +22,8 @@ use Tests\TestCases\AjaxPublicTestCase;
 #[Group('DungeonRoute')]
 final class AjaxDungeonRouteControllerPublishMigrateTest extends AjaxPublicTestCase
 {
+    use CreatesDungeon;
+
     private User $owner;
 
     private DungeonRoute $dungeonRoute;
@@ -34,13 +36,10 @@ final class AjaxDungeonRouteControllerPublishMigrateTest extends AjaxPublicTestC
         $this->owner = User::factory()->create();
         $this->owner->addRole(Role::ROLE_USER);
 
-        // No required enemies, so the publish policy lets every state through to the controller's own check
-        /** @var MappingVersion $mappingVersion */
-        $mappingVersion = MappingVersion::query()
-            ->whereHas('dungeon', static fn($query) => $query->where('active', true))
-            ->whereDoesntHave('enemies', static fn($query) => $query->where('required', true))
-            ->orderByDesc('id')
-            ->firstOrFail();
+        // An own active dungeon with an empty mapping version: no required enemies, so the publish policy lets every
+        // state through to the controller's own check
+        $dungeon        = $this->createDungeon(['active' => true]);
+        $mappingVersion = $dungeon->mappingVersions()->firstOrFail();
 
         $this->dungeonRoute = DungeonRoute::factory()->create([
             'author_id'          => $this->owner->id,
@@ -60,6 +59,7 @@ final class AjaxDungeonRouteControllerPublishMigrateTest extends AjaxPublicTestC
         DungeonRouteChange::query()->where('dungeon_route_id', $this->dungeonRoute->id)->delete();
         $this->dungeonRoute->delete();
         $this->owner->delete();
+        $this->deleteCreatedDungeons();
 
         parent::tearDown();
     }
