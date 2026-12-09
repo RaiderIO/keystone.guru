@@ -2,6 +2,9 @@
 
 namespace Tests\Feature\Controller;
 
+use App\Models\Dungeon;
+use App\Models\Mapping\MappingVersion;
+use App\Models\User;
 use Illuminate\Support\Facades\Cache;
 use Override;
 use PHPUnit\Framework\Attributes\Group;
@@ -42,5 +45,59 @@ final class JavascriptControllerTest extends PublicTestCase
 
         // Assert
         $response->assertNotFound();
+    }
+
+    #[Test]
+    public function mapContextDungeonData_givenDungeon_returnsThatDungeonsNpcs(): void
+    {
+        // Arrange
+        $dungeon = Dungeon::query()->whereHas('npcs')->orderBy('id')->firstOrFail();
+        $npcIds  = $dungeon->npcs()->pluck('npcs.id')->sort()->values()->all();
+
+        // Act
+        $response = $this->get(route('js.mapcontext.dungeon_data', [
+            'dungeon' => $dungeon,
+            'locale'  => 'en_US',
+        ]));
+
+        // Assert
+        $response->assertOk();
+        $response->assertHeader('Content-Type', 'application/javascript; charset=UTF-8');
+        $data = $this->decodeJavascriptAssignment('mapContextDungeonData', (string)$response->getContent());
+        $this->assertEqualsCanonicalizing($npcIds, array_column($data['dungeonNpcs'], 'id'));
+    }
+
+    #[Test]
+    public function mapContextMappingVersionData_givenMappingVersion_returnsThatMappingVersionsEnemies(): void
+    {
+        // Arrange
+        $mappingVersion = MappingVersion::query()->whereHas('enemies')->orderByDesc('id')->firstOrFail();
+        $dungeon        = $mappingVersion->dungeon;
+        $enemyIds       = $mappingVersion->enemies()->pluck('id')->all();
+
+        // Act
+        $response = $this->get(route('js.mapcontext.mapping_version_data', [
+            'dungeon'        => $dungeon,
+            'mappingVersion' => $mappingVersion,
+            'mapFacadeStyle' => User::MAP_FACADE_STYLE_SPLIT_FLOORS,
+        ]));
+
+        // Assert
+        $response->assertOk();
+        $response->assertHeader('Content-Type', 'application/javascript; charset=UTF-8');
+        $data = $this->decodeJavascriptAssignment('mapContextMappingVersionData', (string)$response->getContent());
+        $this->assertNotEmpty($enemyIds);
+        $this->assertEqualsCanonicalizing($enemyIds, array_column($data['dungeon']['enemies'], 'id'));
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function decodeJavascriptAssignment(string $variable, string $content): array
+    {
+        $prefix = sprintf('let %s = ', $variable);
+        $this->assertStringStartsWith($prefix, $content);
+
+        return json_decode(rtrim(substr($content, strlen($prefix)), ';'), true, flags: JSON_THROW_ON_ERROR);
     }
 }
