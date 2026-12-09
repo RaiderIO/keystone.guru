@@ -14,6 +14,7 @@ use App\Models\LiveSession\LiveSessionEnemyStateType;
 use App\Models\LiveSession\LiveSessionOverpulledEnemy;
 use App\Service\LiveSession\LiveSessionOverpullDetectionServiceInterface;
 use App\Service\LiveSession\OverpulledEnemyServiceInterface;
+use App\Service\LiveSession\LiveSessionCombatStateServiceInterface;
 use Exception;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
@@ -22,6 +23,7 @@ use Illuminate\Support\Facades\Queue;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use Mockery;
 use Teapot\StatusCode\Http;
 use Tests\Feature\Controller\DungeonRouteTestBase;
 use Tests\Fixtures\Traits\FailsBroadcasts;
@@ -606,6 +608,51 @@ final class AjaxOverpulledEnemyControllerTest extends DungeonRouteTestBase
         // Assert
         $response->assertForbidden();
         $this->assertEquals(2, LiveSessionOverpulledEnemy::query()->where('live_session_id', $this->liveSession->id)->count());
+    }
+
+    #[Test]
+    public function delete_givenTheDismissalWriteThrows_returnsNotFoundAndDeletesNothing(): void
+    {
+        // Arrange
+        $enemies = $this->distinctEnemies(2);
+        $this->markOverpulled($enemies);
+        $combatStateService = Mockery::mock(LiveSessionCombatStateServiceInterface::class);
+        $combatStateService->shouldReceive('setOverpullDismissed')->andThrow(new Exception('write failed'));
+        $this->app->instance(LiveSessionCombatStateServiceInterface::class, $combatStateService);
+
+        // Act
+        $response = $this->delete($this->url(), [
+            'kill_zone_id' => $this->killZone->id,
+            'enemy_ids'    => $enemies->pluck('id')->toArray(),
+        ]);
+
+        // Assert
+        $response->assertNotFound();
+        $this->assertSame(__('controller.generic.error.not_found'), $response->getContent());
+        $this->assertEquals(2, LiveSessionOverpulledEnemy::query()->where('live_session_id', $this->liveSession->id)->count());
+    }
+
+    #[Test]
+    public function delete_givenAnEnemyThatWasNeverMarked_skipsItAndUnmarksTheMarkedOne(): void
+    {
+        // Arrange
+        $enemies         = $this->distinctEnemies(2);
+        $markedEnemy     = $enemies->firstOrFail();
+        $unmarkedEnemy   = $enemies->last();
+        self::assertNotNull($unmarkedEnemy);
+        $this->markOverpulled(collect([$markedEnemy]));
+
+        // Act
+        $response = $this->delete($this->url(), [
+            'kill_zone_id' => $this->killZone->id,
+            'enemy_ids'    => $enemies->pluck('id')->toArray(),
+        ]);
+
+        // Assert
+        $response->assertOk();
+        $this->assertFalse($this->overpulledEnemyQuery($markedEnemy)->exists());
+        $this->assertTrue($this->overpullDismissedQuery($markedEnemy)->exists());
+        $this->assertFalse($this->overpullDismissedQuery($unmarkedEnemy)->exists());
     }
 
     /**
