@@ -21,7 +21,8 @@ final class GameVersionHeaderTest extends PublicTestCase
     {
         // Arrange
         $this->actingAsGuest();
-        $_COOKIE['game_version'] = GameVersion::GAME_VERSION_MOP;
+        $this->withUnencryptedCookie('game_version', GameVersion::GAME_VERSION_MOP);
+        $this->app['request']->cookies->set('game_version', GameVersion::GAME_VERSION_MOP);
 
         try {
             // Act

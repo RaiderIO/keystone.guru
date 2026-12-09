@@ -23,6 +23,7 @@ use App\Http\Middleware\TrustProxies;
 use App\Http\Middleware\ViewCacheBuster;
 use App\Http\Middleware\WritesGuestContextCookies;
 use App\Service\CombatLog\Exceptions\CombatLogSegmentDownloadFailedException;
+use App\Service\Cookies\GuestContext;
 use Barryvdh\LaravelIdeHelper\IdeHelperServiceProvider;
 use BeyondCode\ServerTiming\Middleware\ServerTimingMiddleware;
 use Illuminate\Contracts\Session\Middleware\AuthenticatesSessions;
@@ -108,6 +109,13 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->replace(\Illuminate\Http\Middleware\TrustProxies::class, TrustProxies::class);
 
         $middleware->web(replace: [StartSession::class => StartSessionUnlessThrowaway::class]);
+
+        // Written unencrypted - by WritesGuestContextCookies and the front-end - and read from the request
+        $middleware->encryptCookies(except: [
+            GuestContext::GAME_VERSION_COOKIE,
+            GuestContext::DUNGEON_CONTEXT_COOKIE,
+            'map_facade_style',
+        ]);
         // Logs out any session whose stored password hash differs from the account's current one
         $middleware->authenticateSessions();
 

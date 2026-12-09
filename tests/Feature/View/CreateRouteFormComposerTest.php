@@ -108,8 +108,10 @@ final class CreateRouteFormComposerTest extends PublicTestCase
             ->get(1);
         $this->assertNotNull($expectedDungeon, 'Need at least two Classic Era dungeons in the DB');
 
-        $_COOKIE['game_version']    = GameVersion::GAME_VERSION_CLASSIC_ERA;
-        $_COOKIE['dungeon_context'] = $expectedDungeon->key;
+        $this->withUnencryptedCookie('game_version', GameVersion::GAME_VERSION_CLASSIC_ERA);
+        $this->app['request']->cookies->set('game_version', GameVersion::GAME_VERSION_CLASSIC_ERA);
+        $this->withUnencryptedCookie('dungeon_context', $expectedDungeon->key);
+        $this->app['request']->cookies->set('dungeon_context', $expectedDungeon->key);
 
         try {
             $view = view('common.forms.createroute');

@@ -254,8 +254,9 @@ final class RequestViewContextTest extends PublicTestCase
     public function getCurrentUserGameVersion_givenGuestWithGameVersionCookie_returnsTheCookieGameVersion(): void
     {
         // Arrange
-        $classicEra              = GameVersion::query()->where('key', GameVersion::GAME_VERSION_CLASSIC_ERA)->firstOrFail();
-        $_COOKIE['game_version'] = GameVersion::GAME_VERSION_CLASSIC_ERA;
+        $classicEra = GameVersion::query()->where('key', GameVersion::GAME_VERSION_CLASSIC_ERA)->firstOrFail();
+        $this->withUnencryptedCookie('game_version', GameVersion::GAME_VERSION_CLASSIC_ERA);
+        $this->app['request']->cookies->set('game_version', GameVersion::GAME_VERSION_CLASSIC_ERA);
 
         try {
             // Act
@@ -272,13 +273,15 @@ final class RequestViewContextTest extends PublicTestCase
     public function getCurrentDungeonContext_givenGuestWhoseContextWasChangedThisRequest_returnsTheNewDungeon(): void
     {
         // Arrange
-        $retail                     = GameVersion::query()->where('key', GameVersion::GAME_VERSION_RETAIL)->firstOrFail();
-        $dungeons                   = app(DungeonServiceInterface::class)->getDungeonsForGameVersion($retail, GameServerRegion::getDefaultRegion());
-        $cookieDungeon              = $dungeons->firstOrFail();
-        $newDungeon                 = $dungeons->skip(1)->firstOrFail();
-        $_COOKIE['game_version']    = GameVersion::GAME_VERSION_RETAIL;
-        $_COOKIE['dungeon_context'] = $cookieDungeon->key;
-        $requestViewContext         = app(RequestViewContextInterface::class);
+        $retail        = GameVersion::query()->where('key', GameVersion::GAME_VERSION_RETAIL)->firstOrFail();
+        $dungeons      = app(DungeonServiceInterface::class)->getDungeonsForGameVersion($retail, GameServerRegion::getDefaultRegion());
+        $cookieDungeon = $dungeons->firstOrFail();
+        $newDungeon    = $dungeons->skip(1)->firstOrFail();
+        $this->withUnencryptedCookie('game_version', GameVersion::GAME_VERSION_RETAIL);
+        $this->app['request']->cookies->set('game_version', GameVersion::GAME_VERSION_RETAIL);
+        $this->withUnencryptedCookie('dungeon_context', $cookieDungeon->key);
+        $this->app['request']->cookies->set('dungeon_context', $cookieDungeon->key);
+        $requestViewContext = app(RequestViewContextInterface::class);
 
         try {
             $before = $requestViewContext->getCurrentDungeonContext();
@@ -299,7 +302,8 @@ final class RequestViewContextTest extends PublicTestCase
     public function getMapFacadeStyle_givenGuestWithMapFacadeStyleCookie_returnsTheCookieStyle(): void
     {
         // Arrange
-        $_COOKIE['map_facade_style'] = MapFacadeStyle::SplitFloors->value;
+        $this->withUnencryptedCookie('map_facade_style', MapFacadeStyle::SplitFloors->value);
+        $this->app['request']->cookies->set('map_facade_style', MapFacadeStyle::SplitFloors->value);
 
         try {
             // Act

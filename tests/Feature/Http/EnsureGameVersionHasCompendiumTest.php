@@ -52,7 +52,8 @@ final class EnsureGameVersionHasCompendiumTest extends PublicTestCase
     {
         // Arrange
         $this->actingAsGuest();
-        $_COOKIE['game_version'] = GameVersion::GAME_VERSION_CLASSIC_ERA;
+        $this->withUnencryptedCookie('game_version', GameVersion::GAME_VERSION_CLASSIC_ERA);
+        $this->app['request']->cookies->set('game_version', GameVersion::GAME_VERSION_CLASSIC_ERA);
 
         try {
             // Act

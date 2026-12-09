@@ -144,7 +144,9 @@ final class DungeonContextGameVersionRedirectTest extends PublicTestCase
 
     private function useContext(string $gameVersionKey, Dungeon $dungeon): void
     {
-        $_COOKIE['game_version']    = $gameVersionKey;
-        $_COOKIE['dungeon_context'] = $dungeon->key;
+        $this->withUnencryptedCookie('game_version', $gameVersionKey);
+        $this->app['request']->cookies->set('game_version', $gameVersionKey);
+        $this->withUnencryptedCookie('dungeon_context', $dungeon->key);
+        $this->app['request']->cookies->set('dungeon_context', $dungeon->key);
     }
 }

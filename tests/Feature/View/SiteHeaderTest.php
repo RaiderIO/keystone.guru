@@ -67,8 +67,9 @@ final class SiteHeaderTest extends PublicTestCase
     {
         // Arrange
         $this->actingAsGuest();
-        $mop                     = GameVersion::query()->where('key', GameVersion::GAME_VERSION_MOP)->firstOrFail();
-        $_COOKIE['game_version'] = GameVersion::GAME_VERSION_MOP;
+        $mop = GameVersion::query()->where('key', GameVersion::GAME_VERSION_MOP)->firstOrFail();
+        $this->withUnencryptedCookie('game_version', GameVersion::GAME_VERSION_MOP);
+        $this->app['request']->cookies->set('game_version', GameVersion::GAME_VERSION_MOP);
 
         try {
             // Act
@@ -91,7 +92,8 @@ final class SiteHeaderTest extends PublicTestCase
     {
         // Arrange
         $this->actingAsGuest();
-        $_COOKIE['game_version'] = GameVersion::GAME_VERSION_CLASSIC_ERA;
+        $this->withUnencryptedCookie('game_version', GameVersion::GAME_VERSION_CLASSIC_ERA);
+        $this->app['request']->cookies->set('game_version', GameVersion::GAME_VERSION_CLASSIC_ERA);
 
         try {
             // Act

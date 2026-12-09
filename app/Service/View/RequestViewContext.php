@@ -80,7 +80,7 @@ class RequestViewContext implements RequestViewContextInterface
 
     public function getMapFacadeStyle(): MapFacadeStyle
     {
-        $cookieMapFacadeStyle = $_COOKIE['map_facade_style'] ?? null;
+        $cookieMapFacadeStyle = Request::cookie('map_facade_style');
 
         return $this->forcedMapFacadeStyle ??
             $this->getUser()->map_facade_style ??

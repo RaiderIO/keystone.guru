@@ -261,10 +261,12 @@ final class AjaxHeatmapControllerTest extends DungeonRouteTestBase
     public function getData_givenGuestCookieOnAnotherGameVersionForDungeonMappedInSeveral_passesThatGameVersionsMappingVersion(): void
     {
         // Arrange
-        $dungeon                 = $this->createDungeon();
-        $classicMappingVersion   = $this->createClassicMappingVersion($dungeon);
-        $captured                = $this->captureHeatmapDataFilter();
-        $_COOKIE['game_version'] = GameVersion::GAME_VERSION_CLASSIC_ERA;
+        $dungeon               = $this->createDungeon();
+        $classicMappingVersion = $this->createClassicMappingVersion($dungeon);
+        $captured              = $this->captureHeatmapDataFilter();
+        // A JSON request only carries cookies with credentials
+        $this->withCredentials()->withUnencryptedCookie('game_version', GameVersion::GAME_VERSION_CLASSIC_ERA);
+        $this->app['request']->cookies->set('game_version', GameVersion::GAME_VERSION_CLASSIC_ERA);
         Auth::logout();
 
         try {

@@ -52,8 +52,7 @@ final class UserMapFacadeStyleCastTest extends PublicTestCase
     public function getMapFacadeStyle_givenAGuestWithASplitFloorsCookie_returnsSplitFloors(): void
     {
         // Arrange
-        $originalCookie              = $_COOKIE['map_facade_style'] ?? null;
-        $_COOKIE['map_facade_style'] = MapFacadeStyle::SplitFloors->value;
+        $this->app['request']->cookies->set('map_facade_style', MapFacadeStyle::SplitFloors->value);
 
         try {
             // Act
@@ -62,11 +61,7 @@ final class UserMapFacadeStyleCastTest extends PublicTestCase
             // Assert
             $this->assertSame(MapFacadeStyle::SplitFloors, $result);
         } finally {
-            if ($originalCookie === null) {
-                unset($_COOKIE['map_facade_style']);
-            } else {
-                $_COOKIE['map_facade_style'] = $originalCookie;
-            }
+            $this->app['request']->cookies->remove('map_facade_style');
         }
     }
 
@@ -74,8 +69,7 @@ final class UserMapFacadeStyleCastTest extends PublicTestCase
     public function getMapFacadeStyle_givenAGuestWithAnUnknownCookie_returnsTheDefault(): void
     {
         // Arrange
-        $originalCookie              = $_COOKIE['map_facade_style'] ?? null;
-        $_COOKIE['map_facade_style'] = 'both';
+        $this->app['request']->cookies->set('map_facade_style', 'both');
 
         try {
             // Act
@@ -84,11 +78,7 @@ final class UserMapFacadeStyleCastTest extends PublicTestCase
             // Assert
             $this->assertSame(User::DEFAULT_MAP_FACADE_STYLE, $result);
         } finally {
-            if ($originalCookie === null) {
-                unset($_COOKIE['map_facade_style']);
-            } else {
-                $_COOKIE['map_facade_style'] = $originalCookie;
-            }
+            $this->app['request']->cookies->remove('map_facade_style');
         }
     }
 

@@ -46,8 +46,9 @@ final class DungeonContextStripTest extends PublicTestCase
     {
         // Arrange
         $this->actingAsGuest();
-        $dungeons                = $this->getDungeons(GameVersion::GAME_VERSION_CLASSIC_ERA);
-        $_COOKIE['game_version'] = GameVersion::GAME_VERSION_CLASSIC_ERA;
+        $dungeons = $this->getDungeons(GameVersion::GAME_VERSION_CLASSIC_ERA);
+        $this->withUnencryptedCookie('game_version', GameVersion::GAME_VERSION_CLASSIC_ERA);
+        $this->app['request']->cookies->set('game_version', GameVersion::GAME_VERSION_CLASSIC_ERA);
 
         $this->assertGreaterThan(8, $dungeons->count(), 'Need more Classic Era dungeons than the old strip held');
 
@@ -75,8 +76,9 @@ final class DungeonContextStripTest extends PublicTestCase
         $mop      = GameVersion::query()->where('key', GameVersion::GAME_VERSION_MOP)->firstOrFail();
         $dungeons = $this->getDungeons(GameVersion::GAME_VERSION_MOP);
         /** @var Dungeon|null $dungeon */
-        $dungeon                 = $dungeons->first(static fn(Dungeon $dungeon) => $dungeon->getCurrentMappingVersionForGameVersion($mop) !== null);
-        $_COOKIE['game_version'] = GameVersion::GAME_VERSION_MOP;
+        $dungeon = $dungeons->first(static fn(Dungeon $dungeon) => $dungeon->getCurrentMappingVersionForGameVersion($mop) !== null);
+        $this->withUnencryptedCookie('game_version', GameVersion::GAME_VERSION_MOP);
+        $this->app['request']->cookies->set('game_version', GameVersion::GAME_VERSION_MOP);
 
         $this->assertNotNull($dungeon, 'Need a seeded MoP dungeon with a MoP mapping version');
 
@@ -358,7 +360,8 @@ final class DungeonContextStripTest extends PublicTestCase
             'source'      => Dungeon::PAGE_VIEW_SOURCE_VIEW_DUNGEON,
             'views'       => 100,
         ]);
-        $_COOKIE['game_version'] = GameVersion::GAME_VERSION_CLASSIC_ERA;
+        $this->withUnencryptedCookie('game_version', GameVersion::GAME_VERSION_CLASSIC_ERA);
+        $this->app['request']->cookies->set('game_version', GameVersion::GAME_VERSION_CLASSIC_ERA);
 
         try {
             // Act
@@ -481,8 +484,9 @@ final class DungeonContextStripTest extends PublicTestCase
     public function render_givenClassicEraOnMobile_listsEveryDungeonUnderGroupHeadersWithoutAMoreEntry(): void
     {
         // Arrange
-        $dungeons                = $this->getDungeons(GameVersion::GAME_VERSION_CLASSIC_ERA);
-        $_COOKIE['game_version'] = GameVersion::GAME_VERSION_CLASSIC_ERA;
+        $dungeons = $this->getDungeons(GameVersion::GAME_VERSION_CLASSIC_ERA);
+        $this->withUnencryptedCookie('game_version', GameVersion::GAME_VERSION_CLASSIC_ERA);
+        $this->app['request']->cookies->set('game_version', GameVersion::GAME_VERSION_CLASSIC_ERA);
 
         try {
             // Act
@@ -506,8 +510,9 @@ final class DungeonContextStripTest extends PublicTestCase
     public function render_givenClassicEraOnMobile_givesEverySheetRowItsNameAndAbbreviationToFilterOn(): void
     {
         // Arrange
-        $dungeons                = $this->getDungeons(GameVersion::GAME_VERSION_CLASSIC_ERA);
-        $_COOKIE['game_version'] = GameVersion::GAME_VERSION_CLASSIC_ERA;
+        $dungeons = $this->getDungeons(GameVersion::GAME_VERSION_CLASSIC_ERA);
+        $this->withUnencryptedCookie('game_version', GameVersion::GAME_VERSION_CLASSIC_ERA);
+        $this->app['request']->cookies->set('game_version', GameVersion::GAME_VERSION_CLASSIC_ERA);
 
         try {
             // Act

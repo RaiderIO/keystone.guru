@@ -162,7 +162,8 @@ final class HeaderComposerTest extends PublicTestCase
         // Arrange
         $classicEra = GameVersion::query()->where('key', GameVersion::GAME_VERSION_CLASSIC_ERA)->firstOrFail();
 
-        $_COOKIE['game_version'] = GameVersion::GAME_VERSION_CLASSIC_ERA;
+        $this->withUnencryptedCookie('game_version', GameVersion::GAME_VERSION_CLASSIC_ERA);
+        $this->app['request']->cookies->set('game_version', GameVersion::GAME_VERSION_CLASSIC_ERA);
 
         try {
             $view = view('common.layout.header');
@@ -189,7 +190,8 @@ final class HeaderComposerTest extends PublicTestCase
         // Arrange
         $forever = GameVersion::query()->where('key', GameVersion::GAME_VERSION_FOREVER)->firstOrFail();
 
-        $_COOKIE['game_version'] = GameVersion::GAME_VERSION_FOREVER;
+        $this->withUnencryptedCookie('game_version', GameVersion::GAME_VERSION_FOREVER);
+        $this->app['request']->cookies->set('game_version', GameVersion::GAME_VERSION_FOREVER);
 
         try {
             $view = view('common.layout.header');
@@ -215,10 +217,12 @@ final class HeaderComposerTest extends PublicTestCase
     {
         // Arrange
         /** @var Dungeon $dungeon */
-        $dungeon                    = $this->getClassicEraDungeons()->get(1);
-        $_COOKIE['game_version']    = GameVersion::GAME_VERSION_CLASSIC_ERA;
-        $_COOKIE['dungeon_context'] = $dungeon->key;
-        $view                       = view('common.layout.header');
+        $dungeon = $this->getClassicEraDungeons()->get(1);
+        $this->withUnencryptedCookie('game_version', GameVersion::GAME_VERSION_CLASSIC_ERA);
+        $this->app['request']->cookies->set('game_version', GameVersion::GAME_VERSION_CLASSIC_ERA);
+        $this->withUnencryptedCookie('dungeon_context', $dungeon->key);
+        $this->app['request']->cookies->set('dungeon_context', $dungeon->key);
+        $view = view('common.layout.header');
 
         try {
             // Act
@@ -239,10 +243,12 @@ final class HeaderComposerTest extends PublicTestCase
     public function compose_givenAContextDungeonOutsideTheSeasonsList_selectsItAsTheOffSeasonDungeon(): void
     {
         // Arrange
-        $retailDungeon              = $this->getRetailDungeonOutsideTheCurrentSeason();
-        $_COOKIE['game_version']    = GameVersion::GAME_VERSION_RETAIL;
-        $_COOKIE['dungeon_context'] = $retailDungeon->key;
-        $view                       = view('common.layout.header');
+        $retailDungeon = $this->getRetailDungeonOutsideTheCurrentSeason();
+        $this->withUnencryptedCookie('game_version', GameVersion::GAME_VERSION_RETAIL);
+        $this->app['request']->cookies->set('game_version', GameVersion::GAME_VERSION_RETAIL);
+        $this->withUnencryptedCookie('dungeon_context', $retailDungeon->key);
+        $this->app['request']->cookies->set('dungeon_context', $retailDungeon->key);
+        $view = view('common.layout.header');
 
         try {
             // Act
@@ -261,10 +267,12 @@ final class HeaderComposerTest extends PublicTestCase
     {
         // Arrange
         /** @var Dungeon $retailDungeon */
-        $retailDungeon              = $this->getRetailSeasonDungeons()->first();
-        $_COOKIE['game_version']    = GameVersion::GAME_VERSION_RETAIL;
-        $_COOKIE['dungeon_context'] = $retailDungeon->key;
-        $view                       = view('common.layout.header');
+        $retailDungeon = $this->getRetailSeasonDungeons()->first();
+        $this->withUnencryptedCookie('game_version', GameVersion::GAME_VERSION_RETAIL);
+        $this->app['request']->cookies->set('game_version', GameVersion::GAME_VERSION_RETAIL);
+        $this->withUnencryptedCookie('dungeon_context', $retailDungeon->key);
+        $this->app['request']->cookies->set('dungeon_context', $retailDungeon->key);
+        $view = view('common.layout.header');
 
         try {
             // Act
@@ -286,9 +294,10 @@ final class HeaderComposerTest extends PublicTestCase
     public function compose_givenARetailPage_linksMoreDungeonsToThatPageTypesSelection(string $path, string $expectedRouteName): void
     {
         // Arrange
-        $_COOKIE['game_version'] = GameVersion::GAME_VERSION_RETAIL;
-        $retail                  = GameVersion::query()->where('key', GameVersion::GAME_VERSION_RETAIL)->firstOrFail();
-        $request                 = Request::create($path);
+        $this->withUnencryptedCookie('game_version', GameVersion::GAME_VERSION_RETAIL);
+        $this->app['request']->cookies->set('game_version', GameVersion::GAME_VERSION_RETAIL);
+        $retail  = GameVersion::query()->where('key', GameVersion::GAME_VERSION_RETAIL)->firstOrFail();
+        $request = Request::create($path);
         $request->setRouteResolver(static fn() => app('router')->getRoutes()->match($request));
         $originalRequest = app('request');
         $this->app->instance('request', $request);
@@ -323,8 +332,9 @@ final class HeaderComposerTest extends PublicTestCase
     public function compose_givenASeasonlessGameVersion_setsNoMoreDungeonsLinkNorOffSeasonDungeon(): void
     {
         // Arrange
-        $_COOKIE['game_version'] = GameVersion::GAME_VERSION_CLASSIC_ERA;
-        $view                    = view('common.layout.header');
+        $this->withUnencryptedCookie('game_version', GameVersion::GAME_VERSION_CLASSIC_ERA);
+        $this->app['request']->cookies->set('game_version', GameVersion::GAME_VERSION_CLASSIC_ERA);
+        $view = view('common.layout.header');
 
         try {
             // Act
@@ -346,9 +356,11 @@ final class HeaderComposerTest extends PublicTestCase
         $retailDungeon   = $this->getRetailDungeonOutsideClassicEra();
         $expectedDungeon = $this->getClassicEraDungeons()->first();
         self::assertNotNull($expectedDungeon);
-        $_COOKIE['game_version']    = GameVersion::GAME_VERSION_CLASSIC_ERA;
-        $_COOKIE['dungeon_context'] = $retailDungeon->key;
-        $view                       = view('common.layout.header');
+        $this->withUnencryptedCookie('game_version', GameVersion::GAME_VERSION_CLASSIC_ERA);
+        $this->app['request']->cookies->set('game_version', GameVersion::GAME_VERSION_CLASSIC_ERA);
+        $this->withUnencryptedCookie('dungeon_context', $retailDungeon->key);
+        $this->app['request']->cookies->set('dungeon_context', $retailDungeon->key);
+        $view = view('common.layout.header');
 
         try {
             // Act
@@ -369,9 +381,11 @@ final class HeaderComposerTest extends PublicTestCase
     public function render_givenAContextDungeonOutsideTheSeasonsList_selectsItsOwnEntryInTheToggleSheetAndStrip(): void
     {
         // Arrange
-        $retailDungeon              = $this->getRetailDungeonOutsideTheCurrentSeason();
-        $_COOKIE['game_version']    = GameVersion::GAME_VERSION_RETAIL;
-        $_COOKIE['dungeon_context'] = $retailDungeon->key;
+        $retailDungeon = $this->getRetailDungeonOutsideTheCurrentSeason();
+        $this->withUnencryptedCookie('game_version', GameVersion::GAME_VERSION_RETAIL);
+        $this->app['request']->cookies->set('game_version', GameVersion::GAME_VERSION_RETAIL);
+        $this->withUnencryptedCookie('dungeon_context', $retailDungeon->key);
+        $this->app['request']->cookies->set('dungeon_context', $retailDungeon->key);
 
         try {
             // Act
@@ -403,9 +417,11 @@ final class HeaderComposerTest extends PublicTestCase
     {
         // Arrange
         /** @var Dungeon $retailDungeon */
-        $retailDungeon              = $this->getRetailSeasonDungeons()->first();
-        $_COOKIE['game_version']    = GameVersion::GAME_VERSION_RETAIL;
-        $_COOKIE['dungeon_context'] = $retailDungeon->key;
+        $retailDungeon = $this->getRetailSeasonDungeons()->first();
+        $this->withUnencryptedCookie('game_version', GameVersion::GAME_VERSION_RETAIL);
+        $this->app['request']->cookies->set('game_version', GameVersion::GAME_VERSION_RETAIL);
+        $this->withUnencryptedCookie('dungeon_context', $retailDungeon->key);
+        $this->app['request']->cookies->set('dungeon_context', $retailDungeon->key);
 
         try {
             // Act
@@ -436,8 +452,10 @@ final class HeaderComposerTest extends PublicTestCase
         $links         = $this->getRetailSeasonDungeons()->mapWithKeys(static fn(Dungeon $dungeon) => [
             $dungeon->key => sprintf('https://example.test/%s', $dungeon->key),
         ]);
-        $_COOKIE['game_version']    = GameVersion::GAME_VERSION_RETAIL;
-        $_COOKIE['dungeon_context'] = $retailDungeon->key;
+        $this->withUnencryptedCookie('game_version', GameVersion::GAME_VERSION_RETAIL);
+        $this->app['request']->cookies->set('game_version', GameVersion::GAME_VERSION_RETAIL);
+        $this->withUnencryptedCookie('dungeon_context', $retailDungeon->key);
+        $this->app['request']->cookies->set('dungeon_context', $retailDungeon->key);
 
         try {
             // Act
@@ -458,8 +476,9 @@ final class HeaderComposerTest extends PublicTestCase
     public function render_givenRetail_linksMoreDungeonsFromTheStripAndTheSheet(): void
     {
         // Arrange
-        $_COOKIE['game_version'] = GameVersion::GAME_VERSION_RETAIL;
-        $expectedLink            = e(route('dungeon.explore.gameversion.select', ['gameVersion' => GameVersion::query()->where('key', GameVersion::GAME_VERSION_RETAIL)->firstOrFail()]));
+        $this->withUnencryptedCookie('game_version', GameVersion::GAME_VERSION_RETAIL);
+        $this->app['request']->cookies->set('game_version', GameVersion::GAME_VERSION_RETAIL);
+        $expectedLink = e(route('dungeon.explore.gameversion.select', ['gameVersion' => GameVersion::query()->where('key', GameVersion::GAME_VERSION_RETAIL)->firstOrFail()]));
 
         try {
             // Act
@@ -485,7 +504,8 @@ final class HeaderComposerTest extends PublicTestCase
     public function render_givenClassicEra_rendersNoMoreDungeonsEntry(): void
     {
         // Arrange
-        $_COOKIE['game_version'] = GameVersion::GAME_VERSION_CLASSIC_ERA;
+        $this->withUnencryptedCookie('game_version', GameVersion::GAME_VERSION_CLASSIC_ERA);
+        $this->app['request']->cookies->set('game_version', GameVersion::GAME_VERSION_CLASSIC_ERA);
 
         try {
             // Act
@@ -507,9 +527,11 @@ final class HeaderComposerTest extends PublicTestCase
     {
         // Arrange
         /** @var Dungeon $dungeon */
-        $dungeon                    = $this->getClassicEraDungeons()->get(1);
-        $_COOKIE['game_version']    = GameVersion::GAME_VERSION_CLASSIC_ERA;
-        $_COOKIE['dungeon_context'] = $dungeon->key;
+        $dungeon = $this->getClassicEraDungeons()->get(1);
+        $this->withUnencryptedCookie('game_version', GameVersion::GAME_VERSION_CLASSIC_ERA);
+        $this->app['request']->cookies->set('game_version', GameVersion::GAME_VERSION_CLASSIC_ERA);
+        $this->withUnencryptedCookie('dungeon_context', $dungeon->key);
+        $this->app['request']->cookies->set('dungeon_context', $dungeon->key);
 
         try {
             // Act
@@ -538,9 +560,11 @@ final class HeaderComposerTest extends PublicTestCase
     {
         // Arrange
         /** @var Dungeon $dungeon */
-        $dungeon                    = $this->getClassicEraDungeons()->get(1);
-        $_COOKIE['game_version']    = GameVersion::GAME_VERSION_CLASSIC_ERA;
-        $_COOKIE['dungeon_context'] = $dungeon->key;
+        $dungeon = $this->getClassicEraDungeons()->get(1);
+        $this->withUnencryptedCookie('game_version', GameVersion::GAME_VERSION_CLASSIC_ERA);
+        $this->app['request']->cookies->set('game_version', GameVersion::GAME_VERSION_CLASSIC_ERA);
+        $this->withUnencryptedCookie('dungeon_context', $dungeon->key);
+        $this->app['request']->cookies->set('dungeon_context', $dungeon->key);
 
         try {
             // Act

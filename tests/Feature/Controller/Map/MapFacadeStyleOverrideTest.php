@@ -88,6 +88,20 @@ final class MapFacadeStyleOverrideTest extends PublicTestCase
     }
 
     #[Test]
+    public function exploreEmbed_givenNoParameterForAGuestWithASplitFloorsCookieOnTheRequest_rendersSplitFloors(): void
+    {
+        // Act
+        $response = $this->withUnencryptedCookie('map_facade_style', User::MAP_FACADE_STYLE_SPLIT_FLOORS)
+            ->followingRedirects()
+            ->get($this->exploreEmbedUrl([]));
+
+        // Assert
+        $response->assertOk();
+        $response->assertSee(self::SPLIT_FLOORS_OPTIONS, false);
+        $response->assertViewHas('floor', static fn(Floor $floor): bool => !$floor->facade);
+    }
+
+    #[Test]
     public function exploreEmbed_givenNoParameterForAFacadeUser_rendersTheFacade(): void
     {
         // Arrange
@@ -170,8 +184,9 @@ final class MapFacadeStyleOverrideTest extends PublicTestCase
 
     private function actingAsUserWithStyle(string $mapFacadeStyle): User
     {
-        $_COOKIE['map_facade_style'] = User::MAP_FACADE_STYLE_FACADE;
-        $user                        = User::factory()->create(['map_facade_style' => $mapFacadeStyle]);
+        $this->withUnencryptedCookie('map_facade_style', User::MAP_FACADE_STYLE_FACADE);
+        $this->app['request']->cookies->set('map_facade_style', User::MAP_FACADE_STYLE_FACADE);
+        $user = User::factory()->create(['map_facade_style' => $mapFacadeStyle]);
         $this->actingAs($user);
 
         return $user;

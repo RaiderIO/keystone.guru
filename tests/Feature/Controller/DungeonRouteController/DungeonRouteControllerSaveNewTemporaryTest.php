@@ -66,12 +66,13 @@ final class DungeonRouteControllerSaveNewTemporaryTest extends DungeonRouteContr
             ->whereHas('mappingVersions', static fn(Builder $query) => $query->where('game_version_id', $mop->id))
             ->whereHas('mappingVersions', static fn(Builder $query) => $query->where('game_version_id', $retail->id))
             ->firstOrFail();
-        $gameVersion             = $gameVersionKey === GameVersion::GAME_VERSION_MOP ? $mop : $retail;
-        $expectedMappingVersion  = $dungeon->getCurrentMappingVersionForGameVersion($gameVersion);
-        $otherMappingVersion     = $dungeon->getCurrentMappingVersionForGameVersion($gameVersion->id === $mop->id ? $retail : $mop);
-        $_COOKIE['game_version'] = $gameVersionKey;
-        $sinceId                 = (int)DungeonRoute::query()->max('id');
-        $dungeonRoute            = null;
+        $gameVersion            = $gameVersionKey === GameVersion::GAME_VERSION_MOP ? $mop : $retail;
+        $expectedMappingVersion = $dungeon->getCurrentMappingVersionForGameVersion($gameVersion);
+        $otherMappingVersion    = $dungeon->getCurrentMappingVersionForGameVersion($gameVersion->id === $mop->id ? $retail : $mop);
+        $this->withUnencryptedCookie('game_version', $gameVersionKey);
+        $this->app['request']->cookies->set('game_version', $gameVersionKey);
+        $sinceId      = (int)DungeonRoute::query()->max('id');
+        $dungeonRoute = null;
 
         try {
             // Act

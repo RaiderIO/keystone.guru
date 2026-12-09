@@ -485,9 +485,11 @@ class KeystoneGuruServiceProvider extends ServiceProvider
 
         // Request-scoped so per-request memoized values are reset between requests under Octane
         $this->app->scoped(RequestViewContextInterface::class, RequestViewContext::class);
-        $this->app->scoped(GuestContext::class, static function (): GuestContext {
-            $gameVersionKey = $_COOKIE[GuestContext::GAME_VERSION_COOKIE] ?? null;
-            $dungeonKey     = $_COOKIE[GuestContext::DUNGEON_CONTEXT_COOKIE] ?? null;
+        // From the request rather than $_COOKIE, which Octane does not fill from the Swoole request
+        $this->app->scoped(GuestContext::class, static function (Application $app): GuestContext {
+            $cookies        = $app->make('request')->cookies;
+            $gameVersionKey = $cookies->get(GuestContext::GAME_VERSION_COOKIE);
+            $dungeonKey     = $cookies->get(GuestContext::DUNGEON_CONTEXT_COOKIE);
 
             return new GuestContext(
                 is_string($gameVersionKey) ? $gameVersionKey : null,
