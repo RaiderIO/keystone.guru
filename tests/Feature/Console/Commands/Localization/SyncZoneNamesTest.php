@@ -6,9 +6,13 @@ use App\Console\Commands\Localization\Zone\SyncZoneNames;
 use App\Models\Dungeon;
 use App\Models\Floor\Floor;
 use App\Models\GameVersion\GameVersion;
+use App\Service\WagoTools\WagoToolsServiceInterface;
 use App\Service\Wowhead\WowheadTranslationServiceInterface;
+use Generator;
 use Illuminate\Console\OutputStyle;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\File;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
@@ -20,6 +24,63 @@ use Tests\TestCases\PublicTestCase;
 #[Group('Localization')]
 final class SyncZoneNamesTest extends PublicTestCase
 {
+    private const string AI_ONLY_DUNGEON_KEY = 'sync_zone_names_ai_only';
+
+    #[Test]
+    public function handle_givenDungeonNamedOnlyInAiLocale_returnsLocaleFileWithoutTheAiNameAfterSyncingDungeonNames(): void
+    {
+        // Arrange
+        $dungeon  = $this->getSyncableDungeon();
+        $langPath = $this->createLangPath();
+
+        try {
+            $this->bindServices(
+                ['en_US' => [$dungeon->id => 'Wowhead name'], 'de_DE' => [$dungeon->id => 'Wowhead-Name']],
+                null,
+            );
+            $this->loadDungeonTranslations($dungeon);
+            $this->app->useLangPath($langPath);
+
+            // Act
+            $this->artisan('localization:synczonenames')
+                ->expectsOutput('Translations exported successfully to de_DE/dungeons.php')
+                ->assertExitCode(0);
+
+            // Assert
+            $exported = include sprintf('%s/de_DE/dungeons.php', $langPath);
+            $this->assertSame('Eigener Name', Arr::get($exported, $this->getNameKey($dungeon)));
+            $this->assertArrayNotHasKey(self::AI_ONLY_DUNGEON_KEY, $exported[$dungeon->expansion->key]);
+        } finally {
+            File::deleteDirectory($langPath);
+        }
+    }
+
+    #[Test]
+    public function handle_givenDungeonNamedOnlyInAiLocale_returnsLocaleFileWithoutTheAiNameAfterSyncingGameDataNames(): void
+    {
+        // Arrange
+        $dungeon  = $this->getSyncableDungeon();
+        $langPath = $this->createLangPath();
+
+        try {
+            $this->bindServices(['en_US' => [$dungeon->id => 'Wowhead name']], '11.0.0.1');
+            $this->loadDungeonTranslations($dungeon);
+            $this->app->useLangPath($langPath);
+
+            // Act
+            $this->artisan('localization:synczonenames')
+                ->expectsOutput('Translations exported successfully to de_DE/dungeons.php')
+                ->assertExitCode(0);
+
+            // Assert
+            $exported = include sprintf('%s/de_DE/dungeons.php', $langPath);
+            $this->assertSame('Eigener Name', Arr::get($exported, $this->getNameKey($dungeon)));
+            $this->assertArrayNotHasKey(self::AI_ONLY_DUNGEON_KEY, $exported[$dungeon->expansion->key]);
+        } finally {
+            File::deleteDirectory($langPath);
+        }
+    }
+
     #[Test]
     #[DataProvider('normalizeFloorName_givenSameFloorWrittenDifferently_returnsSameName_dataProvider')]
     public function normalizeFloorName_givenSameFloorWrittenDifferently_returnsSameName(string $wowheadName, string $ksgName): void
@@ -477,6 +538,64 @@ final class SyncZoneNamesTest extends PublicTestCase
         $this->assertSame('Karazhan (KI)', $result['tbc']['karazhan']['name']);
     }
 
+    private function getSyncableDungeon(): Dungeon
+    {
+        return Dungeon::query()
+            ->with('expansion')
+            ->where('zone_id', '>', 0)
+            ->whereNotIn('key', SyncZoneNames::EXCLUDE_DUNGEONS)
+            ->orderBy('id')
+            ->firstOrFail();
+    }
+
+    private function getNameKey(Dungeon $dungeon): string
+    {
+        return sprintf('%s.%s.name', $dungeon->expansion->key, explode('.', $dungeon->name)[2]);
+    }
+
+    private function createLangPath(): string
+    {
+        $langPath = sprintf('%s/sync-zone-names-test-%s', sys_get_temp_dir(), uniqid());
+        foreach (config('language.all') as $language) {
+            File::ensureDirectoryExists(sprintf('%s/%s', $langPath, $language['long']));
+        }
+
+        return $langPath;
+    }
+
+    /**
+     * @param array<string, array<int, string>> $dungeonNames
+     */
+    private function bindServices(array $dungeonNames, ?string $build): void
+    {
+        $wowheadTranslationService = $this->createStubPublic(WowheadTranslationServiceInterface::class);
+        $wowheadTranslationService->method('getDungeonNames')->willReturn(collect($dungeonNames));
+        $wowheadTranslationService->method('getFloorNames')->willReturn(collect(['en_US' => [999999999 => ['Nowhere']]]));
+        $wowheadTranslationService->method('getContinentNames')->willReturn(collect());
+        $wowheadTranslationService->method('getZoneNames')->willReturn(collect());
+        $this->app->instance(WowheadTranslationServiceInterface::class, $wowheadTranslationService);
+
+        $wagoToolsService = $this->createStubPublic(WagoToolsServiceInterface::class);
+        $wagoToolsService->method('getLatestBuild')->willReturn($build);
+        $wagoToolsService->method('readTable')->willReturnCallback(static fn(): Generator => self::noRows());
+        $this->app->instance(WagoToolsServiceInterface::class, $wagoToolsService);
+    }
+
+    private function loadDungeonTranslations(Dungeon $dungeon): void
+    {
+        $expansionKey = $dungeon->expansion->key;
+        $dungeonKey   = explode('.', $dungeon->name)[2];
+
+        app('translator')->setLoaded(['*' => ['dungeons' => [
+            'en_US'    => [$expansionKey => [$dungeonKey => ['name' => 'English name']]],
+            'de_DE'    => [$expansionKey => [$dungeonKey => ['name' => 'Eigener Name']]],
+            'de_DE_ai' => [$expansionKey => [
+                $dungeonKey               => ['name' => 'KI-Name'],
+                self::AI_ONLY_DUNGEON_KEY => ['name' => 'Nur KI'],
+            ]],
+        ]]]);
+    }
+
     private function createCommand(): SyncZoneNames
     {
         $command = new SyncZoneNames();
@@ -509,5 +628,13 @@ final class SyncZoneNamesTest extends PublicTestCase
         );
 
         return $service;
+    }
+
+    /**
+     * @return Generator<int, array<string, string>>
+     */
+    private static function noRows(): Generator
+    {
+        yield from [];
     }
 }

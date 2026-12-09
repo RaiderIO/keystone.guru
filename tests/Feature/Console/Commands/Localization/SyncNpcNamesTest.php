@@ -14,7 +14,7 @@ use Tests\TestCases\PublicTestCase;
 #[Group('Localization')]
 final class SyncNpcNamesTest extends PublicTestCase
 {
-    private const int NPC_AI_ONLY   = 961440121;
+    private const int NPC_AI_ONLY    = 961440121;
     private const int NPC_TRANSLATED = 961440122;
 
     #[Test]
