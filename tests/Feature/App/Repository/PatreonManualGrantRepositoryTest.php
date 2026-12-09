@@ -16,11 +16,11 @@ final class PatreonManualGrantRepositoryTest extends PublicTestCase
     public function getActiveGrantForUserId_givenUserWithRevokedAndActiveGrant_returnsActiveGrant(): void
     {
         // Arrange
-        $user         = User::factory()->create();
-        $otherUser    = User::factory()->create();
-        $otherActive  = PatreonManualGrant::factory()->create(['user_id' => $otherUser->id]);
-        $revoked      = PatreonManualGrant::factory()->revoked()->create(['user_id' => $user->id]);
-        $active       = PatreonManualGrant::factory()->create(['user_id' => $user->id]);
+        $user        = User::factory()->create();
+        $otherUser   = User::factory()->create();
+        $otherActive = PatreonManualGrant::factory()->create(['user_id' => $otherUser->id]);
+        $revoked     = PatreonManualGrant::factory()->revoked()->create(['user_id' => $user->id]);
+        $active      = PatreonManualGrant::factory()->create(['user_id' => $user->id]);
 
         try {
             // Act
