@@ -123,9 +123,20 @@ final class NpcWorthLogObservation
         $this->affixGroupId = $affixGroupId;
     }
 
-    public function setEncounterId(?int $encounterId): void
+    /**
+     * A pull still open when the encounter starts, with trash from an earlier pack in it, belongs to the encounter.
+     */
+    public function startEncounter(int $encounterId, int $timestampMs): void
     {
         $this->encounterId = $encounterId;
+        if ($this->pull !== null && $this->pull['encounterId'] === null && !$this->pullHasEnded($timestampMs)) {
+            $this->pull['encounterId'] = $encounterId;
+        }
+    }
+
+    public function endEncounter(): void
+    {
+        $this->encounterId = null;
     }
 
     public function setPartySpecId(string $playerGuid, int $specId): void

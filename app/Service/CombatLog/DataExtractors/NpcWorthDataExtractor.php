@@ -12,6 +12,7 @@ use App\Logic\CombatLog\CombatEvents\Suffixes\Heal;
 use App\Logic\CombatLog\CombatEvents\Suffixes\Missed\MissedInterface;
 use App\Logic\CombatLog\CombatEvents\Suffixes\SpellBase;
 use App\Logic\CombatLog\Guid\MissType\Absorb;
+use App\Logic\CombatLog\SpecialEvents\ChallengeModeStart;
 use App\Logic\CombatLog\SpecialEvents\CombatantInfo\CombatantInfoInterface;
 use App\Logic\CombatLog\SpecialEvents\EncounterEnd\EncounterEndInterface;
 use App\Logic\CombatLog\SpecialEvents\EncounterStart\EncounterStartInterface;
@@ -28,7 +29,8 @@ use Illuminate\Support\Carbon;
 /**
  * Records, per combat log file, what killing each hostile NPC cost the party and what each pull looked like: one raw
  * combat_log_npc_worth_observations row per NPC id and one combat_log_pull_observations row per pull. Turning them
- * into a value per NPC is left to the aggregation.
+ * into a value per NPC is left to the aggregation. A file that holds several runs, such as a raw log uploaded for
+ * analysis, writes one set of rows per CHALLENGE_MODE_START, all under the file's run_key.
  */
 class NpcWorthDataExtractor implements DataExtractorInterface
 {
@@ -72,6 +74,14 @@ class NpcWorthDataExtractor implements DataExtractorInterface
 
     private ?DataExtractionCurrentDungeon $currentDungeon = null;
 
+    private string $combatLogFilePath = '';
+
+    /** @var list<array<string, mixed>> */
+    private array $npcRows = [];
+
+    /** @var list<array<string, mixed>> */
+    private array $pullRows = [];
+
     public function __construct(
         private readonly CombatLogNpcWorthObservationRepositoryInterface $combatLogNpcWorthObservationRepository,
         private readonly CombatLogPullObservationRepositoryInterface     $combatLogPullObservationRepository,
@@ -80,8 +90,11 @@ class NpcWorthDataExtractor implements DataExtractorInterface
 
     public function beforeExtract(ExtractedDataResult $result, string $combatLogFilePath): void
     {
-        $this->observation    = null;
-        $this->currentDungeon = null;
+        $this->observation       = null;
+        $this->currentDungeon    = null;
+        $this->combatLogFilePath = $combatLogFilePath;
+        $this->npcRows           = [];
+        $this->pullRows          = [];
     }
 
     public function extractData(
@@ -89,7 +102,11 @@ class NpcWorthDataExtractor implements DataExtractorInterface
         DataExtractionCurrentDungeon $currentDungeon,
         BaseEvent                    $parsedEvent,
     ): void {
-        if ($this->currentDungeon !== $currentDungeon) {
+        if ($parsedEvent instanceof ChallengeModeStart) {
+            $this->finishObservation();
+        }
+
+        if ($this->currentDungeon !== $currentDungeon || $this->observation === null) {
             $this->currentDungeon = $currentDungeon;
             if ($this->observation === null) {
                 $this->observation = new NpcWorthLogObservation($currentDungeon->dungeon->id, $currentDungeon->keyLevel, $currentDungeon->affixGroup?->id);
@@ -99,9 +116,6 @@ class NpcWorthDataExtractor implements DataExtractorInterface
         }
 
         $observation = $this->observation;
-        if ($observation === null) {
-            return;
-        }
 
         if ($parsedEvent instanceof CombatLogEvent) {
             $this->extractCombatLogEvent($observation, $parsedEvent);
@@ -113,29 +127,40 @@ class NpcWorthDataExtractor implements DataExtractorInterface
                 $observation->setPartySpecId($playerGuid->getGuid(), $parsedEvent->getCurrentSpecId());
             }
         } elseif ($parsedEvent instanceof EncounterStartInterface) {
-            $observation->setEncounterId($parsedEvent->getEncounterId());
+            $observation->startEncounter($parsedEvent->getEncounterId(), $parsedEvent->getTimestamp()->getTimestampMs());
         } elseif ($parsedEvent instanceof EncounterEndInterface) {
-            $observation->setEncounterId(null);
+            $observation->endEncounter();
         }
     }
 
     public function afterExtract(ExtractedDataResult $result, string $combatLogFilePath): void
     {
-        if ($this->observation !== null) {
-            $rows = $this->observation->finish(WalkGraphDataExtractor::getRunKey($combatLogFilePath), $combatLogFilePath);
-            $now  = Carbon::now();
+        $this->finishObservation();
+        $now = Carbon::now();
 
-            foreach (array_chunk($rows['npcs'], self::INSERT_CHUNK_SIZE) as $chunk) {
-                $this->combatLogNpcWorthObservationRepository->insert(array_map(static fn(array $row) => $row + ['created_at' => $now, 'updated_at' => $now], $chunk));
-            }
-
-            foreach (array_chunk($rows['pulls'], self::INSERT_CHUNK_SIZE) as $chunk) {
-                $this->combatLogPullObservationRepository->insert(array_map(static fn(array $row) => $row + ['created_at' => $now, 'updated_at' => $now], $chunk));
-            }
+        foreach (array_chunk($this->npcRows, self::INSERT_CHUNK_SIZE) as $chunk) {
+            $this->combatLogNpcWorthObservationRepository->insert(array_map(static fn(array $row) => $row + ['created_at' => $now, 'updated_at' => $now], $chunk));
         }
 
-        $this->observation    = null;
+        foreach (array_chunk($this->pullRows, self::INSERT_CHUNK_SIZE) as $chunk) {
+            $this->combatLogPullObservationRepository->insert(array_map(static fn(array $row) => $row + ['created_at' => $now, 'updated_at' => $now], $chunk));
+        }
+
         $this->currentDungeon = null;
+        $this->npcRows        = [];
+        $this->pullRows       = [];
+    }
+
+    private function finishObservation(): void
+    {
+        if ($this->observation === null) {
+            return;
+        }
+
+        $rows              = $this->observation->finish(WalkGraphDataExtractor::getRunKey($this->combatLogFilePath), $this->combatLogFilePath);
+        $this->observation = null;
+        array_push($this->npcRows, ...$rows['npcs']);
+        array_push($this->pullRows, ...$rows['pulls']);
     }
 
     private function extractCombatLogEvent(NpcWorthLogObservation $observation, CombatLogEvent $combatLogEvent): void
