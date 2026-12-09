@@ -73,6 +73,31 @@ final class AjaxDungeonRouteVanityKeyTest extends AjaxPublicTestCase
     }
 
     #[Test]
+    public function store_givenVanityKeyFromAnotherEntitledUser_returnsForbiddenAndLeavesTheRouteUntouched(): void
+    {
+        // Arrange - the other user holds the benefit too, so validation passes and only the route policy refuses
+        Queue::fake();
+        $owner     = $this->createRouteAuthor(entitled: true);
+        $otherUser = $this->createRouteAuthor(entitled: true);
+        $route     = $this->createRoute($owner, null);
+
+        try {
+            // Act
+            $response = $this->actingAs($otherUser)->patch($this->updateUrl($route), [
+                'dungeon_route_vanity_key' => self::VANITY_KEY,
+            ]);
+
+            // Assert
+            $response->assertForbidden();
+            $this->assertNull($route->refresh()->vanity_key);
+        } finally {
+            $route->delete();
+            $otherUser->delete();
+            $owner->delete();
+        }
+    }
+
+    #[Test]
     public function store_givenVanityKeyFromUnentitledUser_returnsValidationErrorAndLeavesTheRouteUntouched(): void
     {
         // Arrange
