@@ -37,7 +37,8 @@ class StaggerBase extends SpecialEvent
         parent::setParameters($parameters);
 
         $this->sourceGuid = Guid::createFromGuidString($parameters[0]);
-        $this->amount     = (float)$parameters[1];
+        // STAGGER_PREVENTED from 11.1.0 on writes an extra field before the amount
+        $this->amount = (float)$parameters[count($parameters) - 1];
 
         return $this;
     }
