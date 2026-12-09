@@ -4,7 +4,10 @@ namespace Tests\Unit\App\Http\Middleware;
 
 use App\Http\Middleware\DebugInfoContextLogger;
 use App\Http\Middleware\Logging\DebugInfoContextLoggerLoggingInterface;
+use App\Models\DungeonRoute\DungeonRoute;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Route;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
@@ -52,5 +55,65 @@ final class DebugInfoContextLoggerTest extends PublicTestCase
         // Assert
         self::assertArrayHasKey('correlationId', $context);
         self::assertArrayNotHasKey('url', $context);
+    }
+
+    #[Test]
+    #[DataProvider('dungeonRouteParameterNameProvider')]
+    public function buildLogContext_givenDungeonRouteRouteParameter_returnsItsPublicKeyAndMappingVersionId(string $parameterName): void
+    {
+        // Arrange
+        $middleware   = new DebugInfoContextLogger($this->createStub(DebugInfoContextLoggerLoggingInterface::class));
+        $dungeonRoute = new DungeonRoute();
+        $dungeonRoute->forceFill([
+            'public_key'         => 'abc1234',
+            'mapping_version_id' => 4321,
+        ]);
+        $request = $this->createRequestWithRouteParameter($parameterName, $dungeonRoute);
+
+        // Act
+        $context = $middleware->buildLogContext($request);
+
+        // Assert
+        self::assertSame('abc1234', $context['publicKey'] ?? null);
+        self::assertSame(4321, $context['mappingVersionId'] ?? null);
+        self::assertArrayHasKey('correlationId', $context);
+    }
+
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function dungeonRouteParameterNameProvider(): array
+    {
+        return [
+            'dungeonroute' => ['dungeonroute'],
+            'dungeonRoute' => ['dungeonRoute'],
+        ];
+    }
+
+    #[Test]
+    public function buildLogContext_givenUnboundDungeonRouteRouteParameter_returnsNoDungeonRouteContext(): void
+    {
+        // Arrange
+        $middleware = new DebugInfoContextLogger($this->createStub(DebugInfoContextLoggerLoggingInterface::class));
+        $request    = $this->createRequestWithRouteParameter('dungeonroute', 'abc1234');
+
+        // Act
+        $context = $middleware->buildLogContext($request);
+
+        // Assert
+        self::assertArrayHasKey('correlationId', $context);
+        self::assertArrayNotHasKey('publicKey', $context);
+        self::assertArrayNotHasKey('mappingVersionId', $context);
+    }
+
+    private function createRequestWithRouteParameter(string $parameterName, DungeonRoute|string $value): Request
+    {
+        $request = Request::create('/route/abc1234');
+        $route   = new Route('GET', sprintf('route/{%s}', $parameterName), static fn() => null);
+        $route->bind($request);
+        $route->setParameter($parameterName, $value);
+        $request->setRouteResolver(static fn() => $route);
+
+        return $request;
     }
 }
