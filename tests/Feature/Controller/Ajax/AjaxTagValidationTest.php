@@ -139,9 +139,9 @@ final class AjaxTagValidationTest extends PublicTestCase
     public static function updateAll_givenInvalidInput_dataProvider(): array
     {
         return [
-            'name is missing'       => [['color' => '#00ff00'], 'name'],
-            'name is not a string'  => [['name' => ['renamed'], 'color' => '#00ff00'], 'name'],
-            'color is missing'      => [['name' => 'renamed'], 'color'],
+            'name is missing'      => [['color' => '#00ff00'], 'name'],
+            'name is not a string' => [['name' => ['renamed'], 'color' => '#00ff00'], 'name'],
+            'color is missing'     => [['name' => 'renamed'], 'color'],
         ];
     }
 
