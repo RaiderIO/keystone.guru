@@ -8,6 +8,7 @@ use App\Models\GameVersion\GameVersion;
 use App\Service\Wowhead\WowheadTranslationServiceInterface;
 use Exception;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Lang;
 
 class SyncNpcNames extends BaseSyncCommand
 {
@@ -43,7 +44,9 @@ class SyncNpcNames extends BaseSyncCommand
 
         foreach ($npcNamesByLocale as $locale => $npcNames) {
             /** @var Collection<int, string> $npcNames */
-            $newNpcNames = $this->mergeNpcNames(__('npcs', [], $locale), $englishNpcNames, $npcNames->toArray());
+            // Without $fallback = false the translator fills this locale's missing names from its AI locale
+            $existingNpcNames = Lang::get('npcs', [], $locale, false);
+            $newNpcNames      = $this->mergeNpcNames(is_array($existingNpcNames) ? $existingNpcNames : [], $englishNpcNames, $npcNames->toArray());
 
             $this->exportTranslations($locale, 'npcs.php', $newNpcNames);
 
