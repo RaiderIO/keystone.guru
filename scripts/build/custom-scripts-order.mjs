@@ -152,6 +152,7 @@ export const customScripts = [
     'resources/assets/js/custom/polylinevisuals/polylinevisual.js',
     'resources/assets/js/custom/polylinevisuals/hullpolylinevisual.js',
     'resources/assets/js/custom/polylinevisuals/enemypackvisual.js',
+    'resources/assets/js/custom/polylinevisuals/enemypatrolvisual.js',
     'resources/assets/js/custom/models/polyline.js',
     'resources/assets/js/custom/models/hullpolyline.js',
     'resources/assets/js/custom/models/enemy.js',

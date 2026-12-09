@@ -87,54 +87,20 @@ class EnemyPatrol extends Polyline {
 
     /**
      * Smoothes out the patrol a bit so the edges aren't that sharp
-     *
-     * @returns {L.Layer|null}
      */
     _updateOffsetLayer() {
         console.assert(this instanceof EnemyPatrol, 'this is not an EnemyPatrol', this);
 
-        // Build a layer based off a hull if we're supposed to
-        let vertices = this.getVertices();
-
-        let arcSegments = c.map.enemypatrol.arcSegments(vertices.length);
-        let offsetLatLngs = createOffsetPolygon(vertices, c.map.enemypatrol.margin, arcSegments, true);
-        if (offsetLatLngs.length > 3) {
-            this.layer.setLatLngs(offsetLatLngs);
+        if (this.visual.updateOffsetLayer(this.getVertices())) {
             this.rebindTooltip();
         }
     }
 
     /**
-     * Gets the actual decorator for this map object.
-     * @returns {*}
-     * @private
+     * @inheritDoc
      */
-    _getDecorator() {
-        console.assert(this instanceof EnemyPatrol, 'this was not an EnemyPatrol', this);
-
-        return L.polylineDecorator(this.layer, {
-            patterns: [
-                {
-                    offset: 12,
-                    repeat: 25,
-                    symbol: L.Symbol.dash({
-                        pixelSize: 10,
-                        pathOptions: $.extend({}, c.map.enemypatrol.polylineDecoratorOptions, {color: this.polyline.color})
-                    })
-                },
-                {
-                    offset: 25,
-                    repeat: 50,
-                    symbol: L.Symbol.arrowHead({
-                        pixelSize: 12,
-                        pathOptions: $.extend({}, c.map.enemypatrol.polylineDecoratorOptions, {
-                            weight: 0,
-                            color: this.polyline.color
-                        })
-                    })
-                }
-            ]
-        });
+    _createVisual(map) {
+        return new EnemyPatrolVisual(map, this);
     }
 
     /**
@@ -223,8 +189,7 @@ class EnemyPatrol extends Polyline {
 
         this.highlighted = true;
 
-        this.layer.setStyle($.extend({}, c.map.enemypatrol.polylineOptionsHighlighted, {color: this.polyline.color}));
-        this.layer.redraw();
+        this.visual.setHighlighted(true, this.polyline.color);
 
         // Refresh the decorator by firing a changed event
         this.signal('object:changed');
@@ -238,8 +203,7 @@ class EnemyPatrol extends Polyline {
 
         this.highlighted = false;
 
-        this.layer.setStyle($.extend({}, c.map.enemypatrol.polylineOptions, {color: this.polyline.color}));
-        this.layer.redraw();
+        this.visual.setHighlighted(false, this.polyline.color);
 
         // Refresh the decorator by firing a changed event
         this.signal('object:changed');
@@ -270,4 +234,12 @@ class EnemyPatrol extends Polyline {
 
         getEnemyMapObjectGroup().unregister('focusedenemy:changed', this);
     }
+}
+
+// Guarded export for the test runner (Vitest). This is a no-op in the browser,
+// where `module` is undefined, so it does not affect the concatenated bundle.
+if (typeof module !== 'undefined' && module.exports) {
+    module.exports = {
+        EnemyPatrol,
+    };
 }
