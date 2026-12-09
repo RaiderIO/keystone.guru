@@ -219,6 +219,7 @@ final class AjaxDungeonRouteWriteValidationTest extends DungeonRouteTestBase
         foreach (self::polylineStore_givenAValidPayload_dataProvider() as $name => [$endpoint, $modelClass]) {
             $cases[sprintf('%s: floor is missing', $name)]          = [$endpoint, $modelClass, ['floor_id' => null], 'floor_id'];
             $cases[sprintf('%s: unknown floor', $name)]             = [$endpoint, $modelClass, ['floor_id' => self::UNKNOWN_ID], 'floor_id'];
+            $cases[sprintf('%s: polyline not a map', $name)]        = [$endpoint, $modelClass, ['polyline' => 'line'], 'polyline'];
             $cases[sprintf('%s: animated color is not hex', $name)] = [$endpoint, $modelClass, ['polyline' => ['color_animated' => 'pink']], 'polyline.color_animated'];
             $cases[sprintf('%s: weight is not an int', $name)]      = [$endpoint, $modelClass, ['polyline' => ['weight' => 'heavy']], 'polyline.weight'];
             $cases[sprintf('%s: vertices are not json', $name)]     = [$endpoint, $modelClass, ['polyline' => ['vertices_json' => '[{lat:']], 'polyline.vertices_json'];
