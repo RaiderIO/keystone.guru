@@ -62,6 +62,14 @@ final class AjaxMappingVersionFacadeEditTest extends AjaxPublicTestCase
         self::TYPE_MOUNTABLE_AREA              => MountableArea::class,
     ];
 
+    /**
+     * The facade location search scans every facade mapping version and is the bulk of this class' runtime; the seeded
+     * floor union areas it reads are never written here, so the result is kept as ids and coordinates per class.
+     *
+     * @var array{mappingVersionId: int, facadeFloorId: int, firstFloorId: int, secondFloorId: int, inFirstArea: array{float, float, int}, inSecondArea: array{float, float, int}, outside: array{float, float, int}}|null
+     */
+    private static ?array $facadeLocationIds = null;
+
     private int $lastMappingChangeLogId;
 
     #[\Override]
@@ -78,6 +86,14 @@ final class AjaxMappingVersionFacadeEditTest extends AjaxPublicTestCase
         MappingChangeLog::query()->where('id', '>', $this->lastMappingChangeLogId)->delete();
 
         parent::tearDown();
+    }
+
+    #[\Override]
+    public static function tearDownAfterClass(): void
+    {
+        self::$facadeLocationIds = null;
+
+        parent::tearDownAfterClass();
     }
 
     #[Test]
@@ -427,6 +443,64 @@ final class AjaxMappingVersionFacadeEditTest extends AjaxPublicTestCase
      * @return array{mappingVersion: MappingVersion, facadeFloor: Floor, inFirstArea: LatLng, firstFloor: Floor, inSecondArea: LatLng, secondFloor: Floor, outside: LatLng}
      */
     private function findFacadeLocations(): array
+    {
+        if (self::$facadeLocationIds === null) {
+            $locations = $this->searchFacadeLocations();
+
+            self::$facadeLocationIds = [
+                'mappingVersionId' => $locations['mappingVersion']->id,
+                'facadeFloorId'    => $locations['facadeFloor']->id,
+                'firstFloorId'     => $locations['firstFloor']->id,
+                'secondFloorId'    => $locations['secondFloor']->id,
+                'inFirstArea'      => $this->toLatLngIds($locations['inFirstArea']),
+                'inSecondArea'     => $this->toLatLngIds($locations['inSecondArea']),
+                'outside'          => $this->toLatLngIds($locations['outside']),
+            ];
+
+            return $locations;
+        }
+
+        $ids = self::$facadeLocationIds;
+
+        /** @var MappingVersion $mappingVersion */
+        $mappingVersion = MappingVersion::query()->findOrFail($ids['mappingVersionId']);
+        $mappingVersion->load(['floorUnions.floor', 'floorUnions.floorUnionAreas']);
+        /** @var Floor $facadeFloor */
+        $facadeFloor = Floor::query()->findOrFail($ids['facadeFloorId']);
+
+        return [
+            'mappingVersion' => $mappingVersion,
+            'facadeFloor'    => $facadeFloor,
+            'inFirstArea'    => $this->fromLatLngIds($ids['inFirstArea']),
+            'firstFloor'     => Floor::query()->findOrFail($ids['firstFloorId']),
+            'inSecondArea'   => $this->fromLatLngIds($ids['inSecondArea']),
+            'secondFloor'    => Floor::query()->findOrFail($ids['secondFloorId']),
+            'outside'        => $this->fromLatLngIds($ids['outside']),
+        ];
+    }
+
+    /**
+     * @return array{float, float, int}
+     */
+    private function toLatLngIds(LatLng $latLng): array
+    {
+        $floor = $latLng->getFloor() ?? throw new \LogicException('A facade location always carries its floor');
+
+        return [$latLng->getLat(), $latLng->getLng(), $floor->id];
+    }
+
+    /**
+     * @param array{float, float, int} $latLngIds
+     */
+    private function fromLatLngIds(array $latLngIds): LatLng
+    {
+        return new LatLng($latLngIds[0], $latLngIds[1], Floor::query()->findOrFail($latLngIds[2]));
+    }
+
+    /**
+     * @return array{mappingVersion: MappingVersion, facadeFloor: Floor, inFirstArea: LatLng, firstFloor: Floor, inSecondArea: LatLng, secondFloor: Floor, outside: LatLng}
+     */
+    private function searchFacadeLocations(): array
     {
         /** @var CoordinatesServiceInterface $coordinatesService */
         $coordinatesService = app(CoordinatesServiceInterface::class);
