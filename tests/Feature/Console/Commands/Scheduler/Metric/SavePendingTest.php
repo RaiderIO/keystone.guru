@@ -1,0 +1,71 @@
+<?php
+
+namespace Tests\Feature\Console\Commands\Scheduler\Metric;
+
+use App\Console\Commands\Scheduler\Metric\SavePending;
+use App\Models\Metrics\Metric;
+use App\Service\Metric\MetricServiceInterface;
+use Illuminate\Support\Carbon;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\Test;
+use Tests\TestCases\PublicTestCase;
+
+#[Group('Console')]
+#[Group('Metric')]
+#[Group('SavePending')]
+final class SavePendingTest extends PublicTestCase
+{
+    private const string MODEL_CLASS = 'SavePendingTestModel';
+
+    #[\Override]
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->travelTo(Carbon::parse('2026-01-01 12:00:10'));
+    }
+
+    #[\Override]
+    protected function tearDown(): void
+    {
+        try {
+            Metric::query()->where('model_class', self::MODEL_CLASS)->delete();
+        } finally {
+            parent::tearDown();
+        }
+    }
+
+    #[Test]
+    public function handle_givenPendingMetrics_returnsThemStoredGroupedPerTagAndMinute(): void
+    {
+        // Arrange
+        $metricService = app(MetricServiceInterface::class);
+        $metricService->storeMetricAsync(1, self::MODEL_CLASS, Metric::CATEGORY_DUNGEON_ROUTE_MDT_COPY, Metric::TAG_MDT_COPY_VIEW, 1);
+        $metricService->storeMetricAsync(1, self::MODEL_CLASS, Metric::CATEGORY_DUNGEON_ROUTE_MDT_COPY, Metric::TAG_MDT_COPY_VIEW, 1);
+        $metricService->storeMetricAsync(2, self::MODEL_CLASS, Metric::CATEGORY_DUNGEON_ROUTE_MDT_COPY, Metric::TAG_MDT_COPY_VIEW, 1);
+
+        // Act
+        $this->artisan(SavePending::class)->assertSuccessful();
+
+        // Assert
+        $valuesByModelId = Metric::query()
+            ->where('model_class', self::MODEL_CLASS)
+            ->pluck('value', 'model_id')
+            ->all();
+        $this->assertSame([1 => 2, 2 => 1], $valuesByModelId);
+    }
+
+    #[Test]
+    public function handle_givenPendingMetricsAlreadySaved_returnsNothingWrittenTwice(): void
+    {
+        // Arrange
+        app(MetricServiceInterface::class)->storeMetricAsync(1, self::MODEL_CLASS, Metric::CATEGORY_DUNGEON_ROUTE_MDT_COPY, Metric::TAG_MDT_COPY_VIEW, 1);
+        $this->artisan(SavePending::class)->assertSuccessful();
+
+        // Act
+        $this->artisan(SavePending::class)->assertSuccessful();
+
+        // Assert
+        $this->assertSame(1, Metric::query()->where('model_class', self::MODEL_CLASS)->count());
+    }
+}
