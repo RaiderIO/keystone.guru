@@ -364,7 +364,7 @@ class DungeonRouteController extends Controller
         $dungeonroute = new DungeonRoute();
 
         // May fail
-        if (!$saveService->saveTemporary($dungeonroute, $request->validated(), $request->user())) {
+        if (!$saveService->saveTemporary($dungeonroute, $request->validated(), $request->user(), app(RequestViewContextInterface::class)->getCurrentUserGameVersion())) {
             abort(500, __('controller.dungeonroute.unable_to_save'));
         }
 

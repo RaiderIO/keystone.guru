@@ -68,7 +68,7 @@ readonly class DungeonRouteSaveService implements DungeonRouteSaveServiceInterfa
      *
      * @throws Exception
      */
-    public function saveTemporary(DungeonRoute $dungeonRoute, array $validated, ?User $user): bool
+    public function saveTemporary(DungeonRoute $dungeonRoute, array $validated, ?User $user, GameVersion $gameVersion): bool
     {
         $dungeonId = (int)($validated['dungeon_id'] ?? $dungeonRoute->dungeon_id);
 
@@ -77,7 +77,7 @@ readonly class DungeonRouteSaveService implements DungeonRouteSaveServiceInterfa
         $saveResult = false;
 
         try {
-            $saveResult = (bool)DB::transaction(fn(): bool => $this->persistTemporary($dungeonRoute, $validated, $dungeonId, $user));
+            $saveResult = (bool)DB::transaction(fn(): bool => $this->persistTemporary($dungeonRoute, $validated, $dungeonId, $user, $gameVersion));
         } finally {
             $this->log->saveTemporaryEnd($dungeonRoute->public_key ?? '', $saveResult);
         }
@@ -247,16 +247,15 @@ readonly class DungeonRouteSaveService implements DungeonRouteSaveServiceInterfa
      * @param  array<string, mixed> $validated
      * @throws Exception
      */
-    private function persistTemporary(DungeonRoute $dungeonRoute, array $validated, int $dungeonId, ?User $user): bool
+    private function persistTemporary(DungeonRoute $dungeonRoute, array $validated, int $dungeonId, ?User $user, GameVersion $gameVersion): bool
     {
         $dungeon = Dungeon::findOrFail($dungeonId);
 
-        $userGameVersion     = GameVersion::getUserOrDefaultGameVersion($user);
         $userOrDefaultRegion = GameServerRegion::getUserOrDefaultRegion($user);
         // Can still be null if there are no seasons for this dungeon, like in Classic
-        $activeSeason = $userGameVersion->has_seasons ? $this->resolveSeasonForTemporary($userGameVersion, $dungeon, $userOrDefaultRegion) : null;
+        $activeSeason = $gameVersion->has_seasons ? $this->resolveSeasonForTemporary($gameVersion, $dungeon, $userOrDefaultRegion) : null;
 
-        $mappingVersionId = $dungeon->getCurrentMappingVersionOrFail($userGameVersion, $user)->id;
+        $mappingVersionId = $dungeon->getCurrentMappingVersionOrFail($gameVersion, $user)->id;
 
         $attributes = [
             'author_id'                  => $user->id ?? -1,
