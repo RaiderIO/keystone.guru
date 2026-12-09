@@ -34,7 +34,7 @@ class ChallengeModeRunDataService implements ChallengeModeRunDataServiceInterfac
 
             ChallengeModeRunData::when(!$force, function (Builder $builder) {
                 $builder->where('processed', false);
-            })->chunk(100, function (Collection $rows) use (&$result, $onProcess) {
+            })->chunkById(100, function (Collection $rows) use (&$result, $onProcess) {
                 /** @var Collection<int, ChallengeModeRunData> $rows */
                 // Stop if there was an error
                 if (!$result) {
