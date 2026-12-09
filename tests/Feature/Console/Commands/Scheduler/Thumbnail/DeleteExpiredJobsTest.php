@@ -7,6 +7,7 @@ use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\DungeonRoute\DungeonRouteThumbnailJob;
 use App\Models\DungeonRoute\DungeonRouteThumbnailJobStatus;
 use App\Models\File;
+use App\Service\Telemetry\TelemetryServiceInterface;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
 use PHPUnit\Framework\Attributes\Group;
@@ -30,6 +31,8 @@ final class DeleteExpiredJobsTest extends PublicTestCase
     protected function setUp(): void
     {
         parent::setUp();
+
+        $this->app->instance(TelemetryServiceInterface::class, $this->createStubPublic(TelemetryServiceInterface::class));
 
         $this->travelTo(Carbon::now()->startOfSecond());
 

@@ -6,6 +6,7 @@ use App\Console\Commands\Scheduler\RefreshAffixGroupEaseTiers;
 use App\Models\GameServerRegion;
 use App\Service\AffixGroup\AffixGroupEaseTierServiceInterface;
 use App\Service\AffixGroup\ArchonApiServiceInterface;
+use App\Service\Telemetry\TelemetryServiceInterface;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
@@ -71,5 +72,12 @@ final class RefreshAffixGroupEaseTiersTest extends PublicTestCase
             },
         );
         app()->instance(AffixGroupEaseTierServiceInterface::class, $affixGroupEaseTierService);
+    }
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->app->instance(TelemetryServiceInterface::class, $this->createStubPublic(TelemetryServiceInterface::class));
     }
 }

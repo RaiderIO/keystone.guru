@@ -5,6 +5,7 @@ namespace Tests\Feature\Console\Commands\Scheduler\DungeonRoute;
 use App\Console\Commands\Scheduler\DungeonRoute\RefreshOutdatedThumbnails;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Service\DungeonRoute\ThumbnailServiceInterface;
+use App\Service\Telemetry\TelemetryServiceInterface;
 use Illuminate\Support\Carbon;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
@@ -28,6 +29,8 @@ final class RefreshOutdatedThumbnailsTest extends PublicTestCase
     protected function setUp(): void
     {
         parent::setUp();
+
+        $this->app->instance(TelemetryServiceInterface::class, $this->createStubPublic(TelemetryServiceInterface::class));
 
         $this->travelTo(Carbon::now()->startOfSecond());
 

@@ -5,6 +5,7 @@ namespace Tests\Feature\Console\Commands\Scheduler\Metric;
 use App\Console\Commands\Scheduler\Metric\SavePending;
 use App\Models\Metrics\Metric;
 use App\Service\Metric\MetricServiceInterface;
+use App\Service\Telemetry\TelemetryServiceInterface;
 use Illuminate\Support\Carbon;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
@@ -21,6 +22,8 @@ final class SavePendingTest extends PublicTestCase
     protected function setUp(): void
     {
         parent::setUp();
+
+        $this->app->instance(TelemetryServiceInterface::class, $this->createStubPublic(TelemetryServiceInterface::class));
 
         $this->travelTo(Carbon::parse('2026-01-01 12:00:10'));
     }

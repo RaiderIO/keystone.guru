@@ -5,6 +5,7 @@ namespace Tests\Feature\Console\Commands\Scheduler\Metric;
 use App\Console\Commands\Scheduler\Metric\Aggregate;
 use App\Models\Metrics\Metric;
 use App\Models\Metrics\MetricAggregation;
+use App\Service\Telemetry\TelemetryServiceInterface;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
@@ -106,5 +107,12 @@ final class AggregateTest extends PublicTestCase
             ->where('model_class', self::MODEL_CLASS)
             ->where('model_id', $modelId)
             ->value('updated_at');
+    }
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->app->instance(TelemetryServiceInterface::class, $this->createStubPublic(TelemetryServiceInterface::class));
     }
 }

@@ -4,6 +4,7 @@ namespace Tests\Feature\Console\Commands\Scheduler\View;
 
 use App\Console\Commands\Scheduler\View\Cache;
 use App\Models\GameServerRegion;
+use App\Service\Telemetry\TelemetryServiceInterface;
 use App\Service\View\ViewServiceInterface;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
@@ -25,6 +26,8 @@ final class CacheTest extends PublicTestCase
     protected function setUp(): void
     {
         parent::setUp();
+
+        $this->app->instance(TelemetryServiceInterface::class, $this->createStubPublic(TelemetryServiceInterface::class));
 
         $viewService = $this->createStubPublic(ViewServiceInterface::class);
         $viewService->method('warmGlobalCaches')->willReturnCallback(function (): void {

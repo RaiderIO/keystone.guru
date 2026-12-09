@@ -5,6 +5,7 @@ namespace Tests\Feature\Console\Commands\Scheduler\DungeonRoute;
 use App\Console\Commands\Scheduler\DungeonRoute\UpdateRating;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\DungeonRoute\DungeonRouteRating;
+use App\Service\Telemetry\TelemetryServiceInterface;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
@@ -82,5 +83,12 @@ final class UpdateRatingTest extends PublicTestCase
         $this->createdRoutes[] = $dungeonRoute;
 
         return $dungeonRoute;
+    }
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->app->instance(TelemetryServiceInterface::class, $this->createStubPublic(TelemetryServiceInterface::class));
     }
 }

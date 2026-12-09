@@ -7,6 +7,7 @@ use App\Service\Cache\CacheService;
 use App\Service\Cache\CacheServiceInterface;
 use App\Service\Cache\Logging\CacheServiceLoggingInterface;
 use App\Service\Cache\Redis\RedisServiceInterface;
+use App\Service\Telemetry\TelemetryServiceInterface;
 use Illuminate\Redis\Connections\Connection;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
@@ -95,5 +96,12 @@ final class RedisClearIdleKeysTest extends PublicTestCase
             CacheServiceInterface::class,
             new CacheService($redisService, $this->createStubPublic(CacheServiceLoggingInterface::class)),
         );
+    }
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->app->instance(TelemetryServiceInterface::class, $this->createStubPublic(TelemetryServiceInterface::class));
     }
 }

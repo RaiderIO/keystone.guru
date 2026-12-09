@@ -7,6 +7,7 @@ use App\Jobs\RefreshDiscoverCache;
 use App\Models\GameServerRegion;
 use App\Service\DungeonRoute\DiscoverServiceInterface;
 use App\Service\Expansion\ExpansionServiceInterface;
+use App\Service\Telemetry\TelemetryServiceInterface;
 use Illuminate\Support\Facades\Bus;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
@@ -26,6 +27,8 @@ final class CacheTest extends PublicTestCase
     protected function setUp(): void
     {
         parent::setUp();
+
+        $this->app->instance(TelemetryServiceInterface::class, $this->createStubPublic(TelemetryServiceInterface::class));
 
         $discoverService = $this->createStubPublic(DiscoverServiceInterface::class);
         $discoverService->method('withCache')->willReturnCallback(function (bool $enabled) use ($discoverService) {

@@ -6,6 +6,7 @@ use App\Console\Commands\Scheduler\DungeonRoute\UpdatePopularity;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\PageView;
 use App\Models\PublishedState;
+use App\Service\Telemetry\TelemetryServiceInterface;
 use Illuminate\Support\Carbon;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
@@ -28,6 +29,8 @@ final class UpdatePopularityTest extends PublicTestCase
     protected function setUp(): void
     {
         parent::setUp();
+
+        $this->app->instance(TelemetryServiceInterface::class, $this->createStubPublic(TelemetryServiceInterface::class));
 
         $this->travelTo(Carbon::now()->startOfSecond());
     }

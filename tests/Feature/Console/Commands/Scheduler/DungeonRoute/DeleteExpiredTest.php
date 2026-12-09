@@ -8,6 +8,7 @@ use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\KillZone\KillZone;
 use App\Models\Path;
 use App\Models\PublishedState;
+use App\Service\Telemetry\TelemetryServiceInterface;
 use Illuminate\Support\Carbon;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
@@ -28,6 +29,8 @@ final class DeleteExpiredTest extends PublicTestCase
     protected function setUp(): void
     {
         parent::setUp();
+
+        $this->app->instance(TelemetryServiceInterface::class, $this->createStubPublic(TelemetryServiceInterface::class));
 
         // In the past, so the command never deletes a route that is not already expired by the real clock
         $this->travelTo(Carbon::now()->subHour()->startOfSecond());
