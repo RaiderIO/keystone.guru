@@ -190,6 +190,8 @@ export const customScripts = [
     'resources/assets/js/custom/models/usermouseposition.js',
     'resources/assets/js/custom/models/playerposition.js',
     'resources/assets/js/custom/models/mountablearea.js',
+    // Before models/enemyforcescheckpoint.js, whose draw handler uses its icon
+    'resources/assets/js/custom/enemyvisuals/enemyforcescheckpointvisual.js',
     'resources/assets/js/custom/models/enemyforcescheckpoint.js',
 
     'resources/assets/js/custom/input/usermousepositionplayer.js',
@@ -227,9 +229,6 @@ export const customScripts = [
     'resources/assets/js/custom/enemyvisuals/enemyvisualmainenemyskippable.js',
     'resources/assets/js/custom/enemyvisuals/enemyvisualmainmdt.js',
     'resources/assets/js/custom/enemyvisuals/enemyvisualmainnpctype.js',
-
-    // Depends on models/enemyforcescheckpoint.js (checkpoint instanceof EnemyForcesCheckpoint assertion)
-    'resources/assets/js/custom/enemyvisuals/enemyforcescheckpointvisual.js',
 
     'resources/assets/js/custom/enemyvisuals/modifiers/modifier.js',
     'resources/assets/js/custom/enemyvisuals/modifiers/modifierraidmarker.js',

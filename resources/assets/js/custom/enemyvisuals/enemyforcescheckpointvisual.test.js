@@ -15,15 +15,27 @@ global.EnemyForcesCheckpoint = class EnemyForcesCheckpoint {
 global.NUMBER_STYLE_ENEMY_FORCES = 'enemy_forces';
 global.NUMBER_STYLE_PERCENTAGE = 'percentage';
 
-// Leaflet bits used at load time are not needed here (unlike the model file, this one has no
-// top-level L.divIcon()/L.Marker.extend() calls), but the code under test calls into L at runtime.
+// Leaflet bits used at load time (the placeholder icon and marker definitions at the top of the file); the code under
+// test calls into L at runtime as well.
 global.L = {
     divIcon: function (options) {
         return {options};
     },
+    Marker: {extend: (o) => o},
 };
 
-const {EnemyForcesCheckpointVisual} = require('./enemyforcescheckpointvisual');
+const {EnemyForcesCheckpointVisual, LeafletEnemyForcesCheckpointIcon} = require('./enemyforcescheckpointvisual');
+
+describe('EnemyForcesCheckpointVisual placeholder icon', () => {
+    it('leafletEnemyForcesCheckpointIcon_givenThePlacingCursor_isAPercentGlyph', () => {
+        // Assert
+        expect(LeafletEnemyForcesCheckpointIcon.options).toEqual({
+            html: '<i class="fas fa-percent"></i>',
+            iconSize: [30, 30],
+            className: 'marker_div_icon_font_awesome map_enemy_forces_checkpoint_marker_icon',
+        });
+    });
+});
 
 /**
  * Builds a visual with just the collaborators `_refreshSatellitePill` reaches for, backed by a fake
