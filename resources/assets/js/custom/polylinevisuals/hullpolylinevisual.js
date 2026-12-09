@@ -34,6 +34,18 @@ class HullPolylineVisual extends PolylineVisual {
 
         return result;
     }
+
+    /**
+     * Binds a label to the hull that follows the cursor.
+     *
+     * @param text {String}
+     */
+    bindLabel(text) {
+        this.owner.getVisualLayer().bindTooltip(text, {
+            sticky: true,
+            direction: 'top'
+        });
+    }
 }
 
 // Guarded export for the test runner (Vitest). This is a no-op in the browser,

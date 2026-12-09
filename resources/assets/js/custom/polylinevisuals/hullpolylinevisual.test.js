@@ -108,3 +108,18 @@ describe('HullPolylineVisual.createHullLayer', () => {
         consoleError.mockRestore();
     });
 });
+
+describe('HullPolylineVisual.bindLabel', () => {
+    it('bindLabel_givenText_bindsAStickyTooltipAboveTheHull', () => {
+        // Arrange
+        const layer = {bindTooltip: vi.fn()};
+        const visual = new HullPolylineVisual(null, {});
+        visual.owner = {getVisualLayer: () => layer};
+
+        // Act
+        visual.bindLabel('G3: +20');
+
+        // Assert
+        expect(layer.bindTooltip).toHaveBeenCalledWith('G3: +20', {sticky: true, direction: 'top'});
+    });
+});
