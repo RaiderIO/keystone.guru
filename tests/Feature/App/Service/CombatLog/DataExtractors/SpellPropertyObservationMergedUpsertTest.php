@@ -6,6 +6,8 @@ use App\Logic\CombatLog\BaseEvent;
 use App\Logic\CombatLog\CombatLogEntry;
 use App\Logic\CombatLog\CombatLogVersion;
 use App\Models\CombatLog\CombatLogNpcEvent;
+use App\Models\CombatLog\CombatLogNpcWorthObservation;
+use App\Models\CombatLog\CombatLogPullObservation;
 use App\Models\CombatLog\CombatLogSpellEvent;
 use App\Models\CombatLog\CombatLogSpellPropertyObservation;
 use App\Models\CombatLog\SpellProperty;
@@ -15,6 +17,8 @@ use App\Models\Spell\KnownSpell;
 use App\Models\Spell\Spell;
 use App\Models\Spell\SpellDungeon;
 use App\Repositories\Database\CombatLog\CombatLogEncounterObservationRepository;
+use App\Repositories\Database\CombatLog\CombatLogNpcWorthObservationRepository;
+use App\Repositories\Database\CombatLog\CombatLogPullObservationRepository;
 use App\Repositories\Database\CombatLog\CombatLogWalkGraphContributionRepository;
 use App\Repositories\Swoole\SpellRepositorySwoole;
 use App\Service\CombatLog\DataExtractors\DataExtractorFactory;
@@ -85,7 +89,7 @@ final class SpellPropertyObservationMergedUpsertTest extends PublicTestCase
             'created_at'      => $earlierTimestamp,
             'updated_at'      => $earlierTimestamp,
         ]);
-        $extractors           = new DataExtractorFactory(new SpellRepositorySwoole(), new CombatLogWalkGraphContributionRepository(), new CombatLogEncounterObservationRepository())->createExtractors();
+        $extractors           = new DataExtractorFactory(new SpellRepositorySwoole(), new CombatLogWalkGraphContributionRepository(), new CombatLogEncounterObservationRepository(), new CombatLogNpcWorthObservationRepository(), new CombatLogPullObservationRepository())->createExtractors();
         $observationUpserts   = 0;
         $propertyWritesBefore = 0;
         DB::listen(function (QueryExecuted $query) use (&$observationUpserts, &$propertyWritesBefore): void {
@@ -211,6 +215,8 @@ final class SpellPropertyObservationMergedUpsertTest extends PublicTestCase
         NpcSpell::query()->whereIn('spell_id', $spellIds)->delete();
         SpellDungeon::query()->whereIn('spell_id', $spellIds)->delete();
         Spell::query()->whereIn('id', $spellIds)->delete();
+        CombatLogNpcWorthObservation::query()->where('combat_log_path', self::COMBAT_LOG_PATH)->delete();
+        CombatLogPullObservation::query()->where('combat_log_path', self::COMBAT_LOG_PATH)->delete();
     }
 
     private function timestamp(int $offsetMs): string
