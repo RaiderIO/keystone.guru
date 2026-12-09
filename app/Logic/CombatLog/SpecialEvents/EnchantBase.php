@@ -43,9 +43,10 @@ abstract class EnchantBase extends SpecialEvent
     {
         parent::setParameters($parameters);
 
-        $this->spellName = $parameters[0];
-        $this->itemId    = (int)$parameters[1];
-        $this->itemName  = $parameters[2];
+        // The first 8 fields are the source and destination unit
+        $this->spellName = $parameters[8];
+        $this->itemId    = (int)$parameters[9];
+        $this->itemName  = $parameters[10];
 
         return $this;
     }
