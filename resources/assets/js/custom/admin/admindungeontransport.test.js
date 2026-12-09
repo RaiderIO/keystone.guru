@@ -110,10 +110,19 @@ global.CoordinatesService = class CoordinatesService {
     }
 };
 
+global.IconVisual = class IconVisual {
+    constructor(map, owner) {
+        this.map = map;
+        this.owner = owner;
+    }
+};
+global.DungeonTransportVisual = require('../iconvisuals/dungeontransportvisual').DungeonTransportVisual;
+
 // Stands in for Icon, providing only what DungeonTransport and AdminDungeonTransport call on `super`/`this`.
 global.Icon = class Icon {
     constructor(map, layer = null, options = {}) {
         this.map = map;
+        this.visual = this._createVisual(map);
         this.layer = layer;
         this.options = options;
         this.id = 0;
@@ -171,6 +180,10 @@ global.Icon = class Icon {
     }
 
     onLayerInit() {
+    }
+
+    getVisualLayer() {
+        return this.layer;
     }
 
     cleanup() {
