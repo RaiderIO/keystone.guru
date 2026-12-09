@@ -27,7 +27,7 @@ trait CastInputData
         $casts = $model->getCasts();
         $data  = $request->all();
 
-        if ($subModel === null || isset($data[$subModel])) {
+        if ($subModel === null || (isset($data[$subModel]) && is_array($data[$subModel]))) {
             if ($subModel !== null) {
                 $data = $data[$subModel];
             }
