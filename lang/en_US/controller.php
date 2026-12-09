@@ -148,6 +148,7 @@ return [
         'error' => [
             'floor_not_found_in_dungeon' => 'Floor not part of dungeon',
             'not_found'                  => 'Not found',
+            'unexpected'                 => 'An unexpected error occurred. Please try again later.',
         ],
     ],
     'killzone' => [

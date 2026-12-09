@@ -8,6 +8,7 @@ use App\Models\PublishedState;
 use App\Models\User;
 use App\Service\DungeonRoute\DungeonRouteSearchServiceInterface;
 use App\Service\MapContext\MapContextServiceInterface;
+use Illuminate\Support\Facades\Exceptions;
 use Mockery;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
@@ -26,9 +27,10 @@ final class AjaxDungeonRouteSearchControllerErrorBranchTest extends AjaxPublicTe
     use ProvidesDungeon;
 
     #[Test]
-    public function get_givenTheSearchThrows_returnsInternalServerErrorWithTheMessage(): void
+    public function get_givenTheSearchThrows_returnsInternalServerErrorWithAGenericMessageAndReportsIt(): void
     {
         // Arrange
+        Exceptions::fake();
         [, $mappingVersion] = $this->findDungeon(challengeMode: true, dungeonActive: true);
         $searchService      = Mockery::mock(DungeonRouteSearchServiceInterface::class);
         $searchService->shouldReceive('search')->once()->andThrow(new RuntimeException('search failed'));
@@ -43,15 +45,18 @@ final class AjaxDungeonRouteSearchControllerErrorBranchTest extends AjaxPublicTe
 
         // Assert
         $response->assertStatus(StatusCode::INTERNAL_SERVER_ERROR);
-        $this->assertSame(['message' => 'search failed'], $response->json());
+        $this->assertSame(['message' => __('controller.generic.error.unexpected')], $response->json());
+        Exceptions::assertReported(static fn(RuntimeException $exception) => $exception->getMessage() === 'search failed');
     }
 
     #[Test]
-    public function getMapContext_givenTheMapContextBuildThrows_returnsInternalServerErrorWithTheMessage(): void
+    public function getMapContext_givenTheMapContextBuildThrows_returnsInternalServerErrorWithAGenericMessageAndReportsIt(): void
     {
         // Arrange
         $user  = null;
         $route = null;
+
+        Exceptions::fake();
 
         try {
             $user = User::factory()->create();
@@ -74,7 +79,8 @@ final class AjaxDungeonRouteSearchControllerErrorBranchTest extends AjaxPublicTe
 
             // Assert
             $response->assertStatus(StatusCode::INTERNAL_SERVER_ERROR);
-            $this->assertSame(['message' => 'map context failed'], $response->json());
+            $this->assertSame(['message' => __('controller.generic.error.unexpected')], $response->json());
+            Exceptions::assertReported(static fn(RuntimeException $exception) => $exception->getMessage() === 'map context failed');
         } finally {
             $route?->delete();
             $user?->delete();

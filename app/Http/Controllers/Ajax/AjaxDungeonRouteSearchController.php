@@ -55,8 +55,10 @@ class AjaxDungeonRouteSearchController extends Controller
                 ))->values(),
             );
         } catch (Exception $exception) {
+            report($exception);
+
             return response()->json(
-                ['message' => $exception->getMessage()],
+                ['message' => __('controller.generic.error.unexpected')],
                 StatusCode::INTERNAL_SERVER_ERROR,
             );
         }
@@ -75,8 +77,10 @@ class AjaxDungeonRouteSearchController extends Controller
                 $mapContextService->createMapContextDungeonRoute($dungeonRoute, User::getCurrentUserMapFacadeStyle(), $requestViewContext->shouldFollowKillZonePathWalkGraph(), $requestViewContext->shouldKillZonePathAvoidAggro())->toArray(),
             );
         } catch (Exception $exception) {
+            report($exception);
+
             return response()->json(
-                ['message' => $exception->getMessage()],
+                ['message' => __('controller.generic.error.unexpected')],
                 StatusCode::INTERNAL_SERVER_ERROR,
             );
         }
