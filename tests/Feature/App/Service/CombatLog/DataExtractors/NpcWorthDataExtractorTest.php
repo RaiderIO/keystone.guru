@@ -24,6 +24,8 @@ final class NpcWorthDataExtractorTest extends PublicTestCase
 {
     private const string COMBAT_LOG_PATH = '/tmp/run_9995840_segment_1.txt';
 
+    private const string OTHER_COMBAT_LOG_PATH = '/tmp/run_9995840_segment_2.txt';
+
     private const int DUNGEON_ID = 9_995_840;
 
     private const int AFFIX_GROUP_ID = 9_995_841;
@@ -241,10 +243,118 @@ final class NpcWorthDataExtractorTest extends PublicTestCase
         $this->assertSame(2_000, $observations[self::NPC_A]->damage_taken);
     }
 
+    #[Test]
+    public function afterExtract_givenTrashStillAliveWhenTheEncounterStarts_writesTheEncounterOnThatPull(): void
+    {
+        // Arrange - A from the previous pack is still alive when the boss is pulled into the same block
+        $extractor = $this->createExtractor();
+        $unitA     = $this->creatureGuid(self::NPC_A, 1);
+        $boss      = $this->creatureGuid(self::NPC_B, 2);
+
+        // Act
+        $this->extract($extractor, [
+            $this->playerDamage(0, $unitA, 10_000),
+            $this->parse(2_000, 'ENCOUNTER_START,3208,"Boss",8,5,2825'),
+            $this->playerDamage(3_000, $boss, 100_000),
+            $this->unitDied(4_000, $unitA),
+            $this->unitDied(9_000, $boss),
+            $this->parse(9_000, 'ENCOUNTER_END,3208,"Boss",8,5,1,7000'),
+        ]);
+
+        // Assert
+        $pull = CombatLogPullObservation::query()->where('combat_log_path', self::COMBAT_LOG_PATH)->sole();
+        $this->assertSame(3208, $pull->encounter_id);
+        $this->assertEquals([
+            self::NPC_A => ['engaged' => 1, 'killed' => 1],
+            self::NPC_B => ['engaged' => 1, 'killed' => 1],
+        ], $pull->npcs);
+    }
+
+    #[Test]
+    public function afterExtract_givenTwoRunsInOneFile_writesSeparateRowsPerRun(): void
+    {
+        // Arrange - the first run carries the party's specs and leaves A alive, the second has no COMBATANT_INFO
+        $extractor = $this->createExtractor();
+        $firstA    = $this->creatureGuid(self::NPC_A, 1);
+        $secondA   = $this->creatureGuid(self::NPC_A, 2);
+
+        // Act
+        $this->extract($extractor, [
+            $this->challengeModeStart(0),
+            $this->combatantInfo(0),
+            $this->playerDamage(1_000, $firstA, 10_000),
+            $this->challengeModeStart(2_000),
+            $this->playerDamage(3_000, $secondA, 10_000),
+            $this->unitDied(4_000, $secondA),
+        ]);
+
+        // Assert
+        $observations = CombatLogNpcWorthObservation::query()->where('combat_log_path', self::COMBAT_LOG_PATH)->orderBy('id')->get()->all();
+        $this->assertSame([0, 1], array_map(static fn(CombatLogNpcWorthObservation $observation) => $observation->units_killed, $observations));
+        $this->assertSame([1, 1], array_map(static fn(CombatLogNpcWorthObservation $observation) => $observation->units_engaged, $observations));
+        $pulls = CombatLogPullObservation::query()->where('combat_log_path', self::COMBAT_LOG_PATH)->orderBy('id')->get()->all();
+        $this->assertSame([[267], []], array_map(static fn(CombatLogPullObservation $pull) => $pull->party_spec_ids, $pulls));
+    }
+
+    #[Test]
+    public function afterExtract_givenTwoFilesThroughOneExtractor_doesNotCarryTheFirstFilesStateOver(): void
+    {
+        // Arrange - the first file leaves A alive in an open pull and records the party's specs
+        $extractor = $this->createExtractor();
+        $unitA     = $this->creatureGuid(self::NPC_A, 1);
+        $unitB     = $this->creatureGuid(self::NPC_B, 2);
+        $this->extract($extractor, [
+            $this->combatantInfo(0),
+            $this->playerDamage(1_000, $unitA, 10_000),
+        ], self::OTHER_COMBAT_LOG_PATH);
+
+        // Act
+        $this->extract($extractor, [
+            $this->playerDamage(2_000, $unitB, 20_000),
+            $this->unitDied(3_000, $unitB),
+        ]);
+
+        // Assert
+        $observations = CombatLogNpcWorthObservation::query()->where('combat_log_path', self::COMBAT_LOG_PATH)->orderBy('npc_id')->get()->all();
+        $this->assertSame([self::NPC_B], array_map(static fn(CombatLogNpcWorthObservation $observation) => $observation->npc_id, $observations));
+        $pulls = CombatLogPullObservation::query()->where('combat_log_path', self::COMBAT_LOG_PATH)->orderBy('id')->get()->all();
+        $this->assertSame([[]], array_map(static fn(CombatLogPullObservation $pull) => $pull->party_spec_ids, $pulls));
+        $this->assertEquals([[self::NPC_B => ['engaged' => 1, 'killed' => 1]]], array_map(static fn(CombatLogPullObservation $pull) => $pull->npcs, $pulls));
+    }
+
+    #[Test]
+    public function afterExtract_givenUnconsciousDeaths_countsNeitherAKillNorAPlayerDeath(): void
+    {
+        // Arrange - A and the first player go unconscious, B and the second player really die
+        $extractor = $this->createExtractor();
+        $unitA     = $this->creatureGuid(self::NPC_A, 1);
+        $unitB     = $this->creatureGuid(self::NPC_B, 2);
+
+        // Act
+        $this->extract($extractor, [
+            $this->playerDamage(0, $unitA, 10_000),
+            $this->playerDamage(0, $unitB, 10_000),
+            $this->damage(1_000, $unitA, self::FLAGS_HOSTILE, self::PLAYER_GUID, self::FLAGS_PLAYER, self::PLAYER_GUID, 100_000, 5_000, 1_000, 0),
+            $this->unitDied(1_000, self::PLAYER_GUID, self::FLAGS_PLAYER, true),
+            $this->damage(1_500, $unitA, self::FLAGS_HOSTILE, self::OTHER_PLAYER_GUID, self::FLAGS_PLAYER, self::OTHER_PLAYER_GUID, 100_000, 5_000, 1_000, 0),
+            $this->unitDied(1_500, self::OTHER_PLAYER_GUID, self::FLAGS_PLAYER),
+            $this->unitDied(2_000, $unitA, self::FLAGS_HOSTILE, true),
+            $this->unitDied(2_000, $unitB),
+        ]);
+
+        // Assert
+        $observations = CombatLogNpcWorthObservation::query()->where('combat_log_path', self::COMBAT_LOG_PATH)->get()->keyBy('npc_id')->all();
+        $this->assertSame(0, $observations[self::NPC_A]->units_killed);
+        $this->assertSame(1, $observations[self::NPC_B]->units_killed);
+        $this->assertSame(1, $observations[self::NPC_A]->player_deaths);
+        $pull = CombatLogPullObservation::query()->where('combat_log_path', self::COMBAT_LOG_PATH)->sole();
+        $this->assertSame(1, $pull->player_deaths);
+    }
+
     /**
      * @param list<BaseEvent|null> $events
      */
-    private function extract(NpcWorthDataExtractor $extractor, array $events): void
+    private function extract(NpcWorthDataExtractor $extractor, array $events, string $combatLogFilePath = self::COMBAT_LOG_PATH): void
     {
         $dungeon     = new Dungeon();
         $dungeon->id = self::DUNGEON_ID;
@@ -255,13 +365,13 @@ final class NpcWorthDataExtractorTest extends PublicTestCase
         $currentDungeon = new DataExtractionCurrentDungeon($dungeon, 16, $affixGroup);
 
         $result = new ExtractedDataResult();
-        $extractor->beforeExtract($result, self::COMBAT_LOG_PATH);
+        $extractor->beforeExtract($result, $combatLogFilePath);
         foreach ($events as $event) {
             $this->assertNotNull($event);
             $extractor->extractData($result, $currentDungeon, $event);
         }
 
-        $extractor->afterExtract($result, self::COMBAT_LOG_PATH);
+        $extractor->afterExtract($result, $combatLogFilePath);
     }
 
     private function createExtractor(): NpcWorthDataExtractor
@@ -366,9 +476,14 @@ final class NpcWorthDataExtractorTest extends PublicTestCase
         ));
     }
 
-    private function unitDied(int $offsetMs, string $destGuid, string $destFlags = self::FLAGS_HOSTILE): ?BaseEvent
+    private function unitDied(int $offsetMs, string $destGuid, string $destFlags = self::FLAGS_HOSTILE, bool $unconscious = false): ?BaseEvent
     {
-        return $this->parse($offsetMs, sprintf('UNIT_DIED,0000000000000000,nil,0x80000000,0x80000000,%s,"Target",%s,0x80000000,0', $destGuid, $destFlags));
+        return $this->parse($offsetMs, sprintf('UNIT_DIED,0000000000000000,nil,0x80000000,0x80000000,%s,"Target",%s,0x80000000,%d', $destGuid, $destFlags, $unconscious ? 1 : 0));
+    }
+
+    private function challengeModeStart(int $offsetMs): ?BaseEvent
+    {
+        return $this->parse($offsetMs, 'CHALLENGE_MODE_START,"Freehold",1754,245,16,[9,124]');
     }
 
     /**
@@ -394,7 +509,7 @@ final class NpcWorthDataExtractorTest extends PublicTestCase
 
     private function cleanUpTestData(): void
     {
-        CombatLogNpcWorthObservation::query()->where('combat_log_path', self::COMBAT_LOG_PATH)->delete();
-        CombatLogPullObservation::query()->where('combat_log_path', self::COMBAT_LOG_PATH)->delete();
+        CombatLogNpcWorthObservation::query()->whereIn('combat_log_path', [self::COMBAT_LOG_PATH, self::OTHER_COMBAT_LOG_PATH])->delete();
+        CombatLogPullObservation::query()->whereIn('combat_log_path', [self::COMBAT_LOG_PATH, self::OTHER_COMBAT_LOG_PATH])->delete();
     }
 }
