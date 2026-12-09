@@ -96,10 +96,10 @@ class DiscoverService extends BaseDiscoverService
                 $builder
                     ->selectRaw(
                         '
-                            `dungeon_routes`.`popularity` * IF(`dungeon_routes`.`season_id` = ?, 1, ?) as weightedPopularity',
+                            `dungeon_routes`.`popularity` * IF(`dungeon_routes`.`season_id` = ?, 1, CAST(? AS DECIMAL(10, 4))) as weightedPopularity',
                         [
                             $this->season?->id,
-                            (int)config('keystoneguru.discover.service.popular_wrong_season_penalty'),
+                            (float)config('keystoneguru.discover.service.popular_wrong_season_penalty'),
                         ],
                     )
                     ->orderBy('weightedPopularity', 'desc')
