@@ -17,6 +17,7 @@ final class SyncSpellNamesTest extends PublicTestCase
     private const int SPELL_FETCHED_AND_KNOWN = 961440221;
     private const int SPELL_KNOWN_ONLY        = 961440222;
     private const int SPELL_FETCHED_ONLY      = 961440223;
+    private const int SPELL_AI_ONLY           = 961440224;
 
     #[Test]
     public function handle_givenFetchedNames_returnsLocaleAndAiFilesWithOnlyKnownSpellsRenamed(): void
@@ -63,6 +64,41 @@ final class SyncSpellNamesTest extends PublicTestCase
             ];
             $this->assertSame($expected, include sprintf('%s/de_DE/spells.php', $langPath));
             $this->assertSame($expected, include sprintf('%s/de_DE_ai/spells.php', $langPath));
+        } finally {
+            File::deleteDirectory($langPath);
+        }
+    }
+
+    #[Test]
+    public function handle_givenSpellNamedOnlyInAiLocale_returnsLocaleFileWithoutTheAiName(): void
+    {
+        // Arrange
+        $langPath = sprintf('%s/sync-spell-names-test-%s', sys_get_temp_dir(), uniqid());
+        File::ensureDirectoryExists(sprintf('%s/de_DE', $langPath));
+        File::ensureDirectoryExists(sprintf('%s/de_DE_ai', $langPath));
+
+        try {
+            $translationService = $this->createStubPublic(WowheadTranslationServiceInterface::class);
+            $translationService->method('getSpellNames')->willReturn(collect([
+                'de_DE' => collect([self::SPELL_FETCHED_AND_KNOWN => 'Neuer Name']),
+            ]));
+            $this->app->instance(WowheadTranslationServiceInterface::class, $translationService);
+
+            app('translator')->setLoaded(['*' => ['spells' => [
+                'de_DE'    => [self::SPELL_FETCHED_AND_KNOWN => 'Alter Name'],
+                'de_DE_ai' => [self::SPELL_AI_ONLY => 'KI-Name'],
+            ]]]);
+            $this->app->useLangPath($langPath);
+
+            // Act
+            $this->artisan('localization:syncspellnames', ['gameVersion' => GameVersion::GAME_VERSION_RETAIL])
+                ->assertExitCode(0);
+
+            // Assert
+            $this->assertSame(
+                [self::SPELL_FETCHED_AND_KNOWN => 'Neuer Name'],
+                include sprintf('%s/de_DE/spells.php', $langPath),
+            );
         } finally {
             File::deleteDirectory($langPath);
         }
