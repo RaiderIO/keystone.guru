@@ -1,0 +1,87 @@
+<?php
+
+namespace Tests\Feature\Console\Commands\Wowhead;
+
+use App\Models\Spell\Spell;
+use App\Service\Spell\Description\Dtos\SpellDescriptionValueKind;
+use App\Service\Wowhead\WowheadServiceInterface;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\Test;
+use Tests\TestCases\PublicTestCase;
+
+#[Group('Console')]
+#[Group('Wowhead')]
+final class CalibrateSpellDamageTest extends PublicTestCase
+{
+    private const int SPELL_TO_CALIBRATE = 961440301;
+    private const int OTHER_SPELL        = 961440302;
+
+    #[Test]
+    public function handle_givenSpellIdWithReadableTooltip_returnsSuccessAfterStoringOnlyThatSpellsMultiplier(): void
+    {
+        // Arrange
+        $this->createSpell(self::SPELL_TO_CALIBRATE);
+        $this->createSpell(self::OTHER_SPELL);
+
+        try {
+            $wowheadService = $this->createMockPublic(WowheadServiceInterface::class);
+            $wowheadService->expects($this->once())
+                ->method('getSpellTooltipText')
+                ->with(self::SPELL_TO_CALIBRATE)
+                ->willReturn('Searing Bolt 40 yd range Instant Deals 9,000 Fire damage to the target.');
+            $this->app->instance(WowheadServiceInterface::class, $wowheadService);
+
+            // Act
+            $this->artisan('wowhead:calibratespelldamage', ['--spellId' => self::SPELL_TO_CALIBRATE])
+                ->expectsOutput('1 measured, 0 unchanged, 0 disagreed with themselves, 0 unreadable.')
+                ->expectsOutput('Run mapping:save to export the new multipliers into the seeders.')
+                ->assertExitCode(0);
+
+            // Assert
+            $this->assertSame(30000.0, Spell::query()->findOrFail(self::SPELL_TO_CALIBRATE)->damage_multiplier);
+            $this->assertNull(Spell::query()->findOrFail(self::OTHER_SPELL)->damage_multiplier);
+        } finally {
+            Spell::query()->whereKey([self::SPELL_TO_CALIBRATE, self::OTHER_SPELL])->delete();
+        }
+    }
+
+    #[Test]
+    public function handle_givenSpellIdWithoutTooltip_returnsSuccessWithoutStoringMultiplier(): void
+    {
+        // Arrange
+        $this->createSpell(self::SPELL_TO_CALIBRATE);
+
+        try {
+            $wowheadService = $this->createStubPublic(WowheadServiceInterface::class);
+            $wowheadService->method('getSpellTooltipText')->willReturn(null);
+            $this->app->instance(WowheadServiceInterface::class, $wowheadService);
+
+            // Act
+            $this->artisan('wowhead:calibratespelldamage', ['--spellId' => self::SPELL_TO_CALIBRATE])
+                ->expectsOutput('0 measured, 0 unchanged, 0 disagreed with themselves, 1 unreadable.')
+                ->doesntExpectOutput('Run mapping:save to export the new multipliers into the seeders.')
+                ->assertExitCode(0);
+
+            // Assert
+            $this->assertNull(Spell::query()->findOrFail(self::SPELL_TO_CALIBRATE)->damage_multiplier);
+        } finally {
+            Spell::query()->whereKey([self::SPELL_TO_CALIBRATE])->delete();
+        }
+    }
+
+    private function createSpell(int $id): void
+    {
+        Spell::create([
+            'id'                 => $id,
+            'game_version_id'    => 1,
+            'dispel_type'        => 'spelldispeltype.none',
+            'icon_name'          => 'inv_misc_questionmark',
+            'name'               => sprintf('Calibrate spell damage test %d', $id),
+            'schools_mask'       => 4,
+            'description_format' => 'Deals %1$s Fire damage to the target.',
+            'description_values' => [
+                ['kind' => SpellDescriptionValueKind::Damage->value, 'text' => '300', 'coefficient' => 3.0],
+            ],
+        ]);
+    }
+}
