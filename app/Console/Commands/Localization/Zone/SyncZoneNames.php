@@ -14,6 +14,7 @@ use App\Service\Wowhead\WowheadTranslationServiceInterface;
 use Exception;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Lang;
 use UnexpectedValueException;
 
 class SyncZoneNames extends BaseSyncCommand
@@ -158,7 +159,8 @@ class SyncZoneNames extends BaseSyncCommand
         // Get the existing spell names from the localization file and merge with the fetched names
         $updatedTranslations = [];
         foreach ($dungeonNamesByLocale as $locale => $dungeonNamesForLocale) {
-            $existingTranslations = __('dungeons', [], $locale);
+            // Without $fallback = false the translator fills this locale's missing names from its AI locale
+            $existingTranslations = Lang::get('dungeons', [], $locale, false);
             if (!is_array($existingTranslations) || empty($existingTranslations)) {
                 $existingTranslations = [];
             }
@@ -467,8 +469,9 @@ class SyncZoneNames extends BaseSyncCommand
         $englishGameDataNames = $this->readGameDataNames($wagoToolsService, $buildsByProduct, GameLocale::English);
 
         foreach (GameLocale::translated() as $gameLocale) {
-            $locale       = $gameLocale->appLocale();
-            $translations = $translationsByLocale[$locale] ?? __('dungeons', [], $locale);
+            $locale = $gameLocale->appLocale();
+            // Without $fallback = false the translator fills this locale's missing names from its AI locale
+            $translations = $translationsByLocale[$locale] ?? Lang::get('dungeons', [], $locale, false);
             if (!is_array($translations)) {
                 $translations = [];
             }

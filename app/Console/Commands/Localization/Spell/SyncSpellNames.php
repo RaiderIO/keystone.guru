@@ -8,6 +8,7 @@ use App\Models\GameVersion\GameVersion;
 use App\Service\Wowhead\WowheadTranslationServiceInterface;
 use Exception;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Lang;
 
 class SyncSpellNames extends BaseSyncCommand
 {
@@ -43,7 +44,8 @@ class SyncSpellNames extends BaseSyncCommand
         foreach ($spellNamesByLocale as $locale => $spellNames) {
             /** @var Collection<int, string> $spellNames */
             // Get the existing spell names from the localization file and merge with the fetched names
-            $existingSpellNames = __('spells', [], $locale);
+            // Without $fallback = false the translator fills this locale's missing names from its AI locale
+            $existingSpellNames = Lang::get('spells', [], $locale, false);
             if (!is_array($existingSpellNames) || empty($existingSpellNames)) {
                 $existingSpellNames = [];
             }
