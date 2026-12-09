@@ -5,6 +5,12 @@
 
 global.VersionableMapObject = class VersionableMapObject {
 };
+global.IconVisual = class IconVisual {
+    constructor(map, owner) {
+        this.map = map;
+        this.owner = owner;
+    }
+};
 
 const {Icon} = require('./icon');
 
@@ -89,5 +95,21 @@ describe('Icon._refreshVisual', () => {
 
         // Assert
         expect(icon.visual.refresh).toHaveBeenCalledTimes(1);
+    });
+});
+
+describe('Icon._createVisual', () => {
+    it('createVisual_givenAMap_returnsAnIconVisualOwnedByTheIcon', () => {
+        // Arrange
+        const icon = buildIcon(null, null);
+        const map = {};
+
+        // Act
+        const visual = icon._createVisual(map);
+
+        // Assert
+        expect(visual).toBeInstanceOf(IconVisual);
+        expect(visual.owner).toBe(icon);
+        expect(visual.map).toBe(map);
     });
 });

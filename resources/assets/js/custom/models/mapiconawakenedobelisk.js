@@ -22,19 +22,18 @@ class MapIconAwakenedObelisk extends MapIcon {
         super(map, layer);
     }
 
+    /**
+     * @inheritDoc
+     */
+    _createVisual(map) {
+        return new MapIconAwakenedObeliskVisual(map, this);
+    }
+
     _onObjectChanged() {
         super._onObjectChanged();
 
-        let self = this;
-
         if (!getState().isMapAdmin() && this.map.options.edit) {
-            this.layer.on('click', function () {
-                if (self.map.getMapState() === null) {
-                    self.map.setMapState(
-                        new AddAwakenedObeliskGatewayMapState(self.map, self)
-                    )
-                }
-            });
+            this.visual.bindGatewayClick();
         }
     }
 
@@ -45,4 +44,12 @@ class MapIconAwakenedObelisk extends MapIcon {
 
         return super.shouldBeVisible();
     }
+}
+
+// Guarded export for the test runner (Vitest). This is a no-op in the browser,
+// where `module` is undefined, so it does not affect the concatenated bundle.
+if (typeof module !== 'undefined' && module.exports) {
+    module.exports = {
+        MapIconAwakenedObelisk,
+    };
 }

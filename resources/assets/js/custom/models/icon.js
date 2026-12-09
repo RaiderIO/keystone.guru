@@ -13,7 +13,7 @@ class Icon extends VersionableMapObject {
         let self = this;
 
         /** @type {IconVisual} */
-        this.visual = new IconVisual(map, this);
+        this.visual = this._createVisual(map);
 
         this.setMapIconType(getState().getMapContext().getUnknownMapIconType(), false);
         this.label = '';
@@ -195,6 +195,15 @@ class Icon extends VersionableMapObject {
         this.unbindTooltip();
 
         this.visual.bindTooltip();
+    }
+
+    /**
+     * @param map {DungeonMap}
+     * @returns {IconVisual}
+     * @protected
+     */
+    _createVisual(map) {
+        return new IconVisual(map, this);
     }
 
     /**
