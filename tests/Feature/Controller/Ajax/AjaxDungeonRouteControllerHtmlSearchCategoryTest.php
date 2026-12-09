@@ -6,7 +6,6 @@ use App\Models\Dungeon;
 use App\Models\Laratrust\Role;
 use App\Models\User;
 use App\Service\DungeonRoute\DiscoverServiceInterface;
-use Illuminate\Support\Collection;
 use Mockery;
 use Mockery\MockInterface;
 use PHPUnit\Framework\Attributes\Group;

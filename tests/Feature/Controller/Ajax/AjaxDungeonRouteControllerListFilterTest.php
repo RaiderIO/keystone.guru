@@ -138,7 +138,7 @@ final class AjaxDungeonRouteControllerListFilterTest extends AjaxPublicTestCase
         $shortRoute    = null;
 
         try {
-            $user          = $this->createUserWithUserRole();
+            $user = $this->createUserWithUserRole();
             /** @var MappingVersion $mappingVersion */
             $mappingVersion = MappingVersion::query()->where('enemy_forces_required', '>', 1)->orderByDesc('id')->firstOrFail();
             $required       = $mappingVersion->enemy_forces_required;

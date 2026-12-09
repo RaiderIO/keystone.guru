@@ -16,9 +16,9 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use RuntimeException;
 use Teapot\StatusCode;
-use Throwable;
 use Tests\Feature\Traits\ProvidesDungeon;
 use Tests\TestCases\AjaxPublicTestCase;
+use Throwable;
 
 /**
  * How mdtExport() maps a failing MDT string build onto its response.
@@ -70,7 +70,7 @@ final class AjaxDungeonRouteControllerMdtExportErrorTest extends AjaxPublicTestC
     {
         // Arrange
         $this->mockExportThrowing(new RuntimeException('export failed'));
-        Log::spy();
+        $logSpy = Log::spy();
 
         // Act
         $response = $this->getJson($this->signedMdtExportUrl());
@@ -78,7 +78,7 @@ final class AjaxDungeonRouteControllerMdtExportErrorTest extends AjaxPublicTestC
         // Assert
         $response->assertStatus(StatusCode::BAD_REQUEST);
         $this->assertSame(__('controller.apidungeonroute.mdt_generate_failed'), $response->json('message'));
-        Log::shouldHaveReceived('error')->once()->withArgs(static fn(string $message) => $message === 'MDT export error: export failed');
+        $logSpy->shouldHaveReceived('error')->once()->withArgs(static fn(string $message) => $message === 'MDT export error: export failed');
     }
 
     #[Test]
@@ -105,6 +105,7 @@ final class AjaxDungeonRouteControllerMdtExportErrorTest extends AjaxPublicTestC
 
         // Act
         $thrown = null;
+
         try {
             $this->getJson($this->signedMdtExportUrl());
         } catch (Throwable $throwable) {
