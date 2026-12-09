@@ -91,6 +91,10 @@ global.VersionableMapObject = class VersionableMapObject {
     cleanup() {}
 };
 
+const dungeonStartVisualModule = require('../iconvisuals/dungeonstartvisual');
+global.DungeonStartVisual = dungeonStartVisualModule.DungeonStartVisual;
+global.LeafletDungeonStartIcon = dungeonStartVisualModule.LeafletDungeonStartIcon;
+
 const {DungeonStart} = require('./dungeonstart.js');
 
 /**
@@ -259,6 +263,20 @@ describe('DungeonStart', () => {
         const html = JSON.parse(dungeonStart.layer.icon.options.html);
         expect(html.selectedclass).toBe('');
         expect(html.outer_width).toBe(24);
+    });
+
+    it('refreshVisual_givenAStart_hasItsVisualRedrawIt', () => {
+        // Arrange
+        const dungeonStart = buildDungeonStart(new MapContextMappingVersionEdit());
+        dungeonStart.visual.refresh = vi.fn();
+
+        // Act
+        dungeonStart._refreshVisual();
+
+        // Assert
+        expect(dungeonStart.visual).toBeInstanceOf(DungeonStartVisual);
+        expect(dungeonStart.visual.owner).toBe(dungeonStart);
+        expect(dungeonStart.visual.refresh).toHaveBeenCalledTimes(1);
     });
 
     it('refreshVisual_givenNoLayer_doesNothing', () => {

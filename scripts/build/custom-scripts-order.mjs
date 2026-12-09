@@ -176,6 +176,7 @@ export const customScripts = [
     'resources/assets/js/custom/iconvisuals/mapiconawakenedobeliskvisual.js',
     'resources/assets/js/custom/iconvisuals/dungeonfloorswitchmarkervisual.js',
     'resources/assets/js/custom/iconvisuals/dungeontransportvisual.js',
+    'resources/assets/js/custom/iconvisuals/dungeonstartvisual.js',
     'resources/assets/js/custom/models/icon.js',
     'resources/assets/js/custom/models/mapicon.js',
     'resources/assets/js/custom/models/mapiconawakenedobelisk.js',
