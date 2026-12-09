@@ -7,11 +7,13 @@ use App\Jobs\Logging\ProcessCombatLogPartLoggingInterface;
 use App\Service\CombatLog\CombatLogDataExtractionServiceInterface;
 use App\Service\CombatLog\Dtos\CombatLogRunContext;
 use Illuminate\Support\Facades\Storage;
+use League\Flysystem\UnableToReadFile;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\Exception;
 use RuntimeException;
 use Tests\TestCases\PublicTestCase;
+use Throwable;
 
 #[Group('Jobs')]
 #[Group('CombatLog')]
@@ -143,6 +145,66 @@ final class ProcessCombatLogPartTest extends PublicTestCase
 
         // Assert
         $this->assertFileDoesNotExist(self::tempPath());
+    }
+
+    /**
+     * @throws Exception
+     */
+    #[Test]
+    public function handle_givenFileMissingFromS3_returnsParseErrorLoggedWithoutExtracting(): void
+    {
+        // Arrange
+        Storage::fake('s3_combat_logs');
+
+        $this->expectMissingFileLogged(UnableToReadFile::class, sprintf('Unable to read file from location: %s', self::S3_FILE_PATH));
+
+        // Act
+        app()->call([new ProcessCombatLogFromS3(self::S3_BUCKET, self::S3_FILE_PATH, self::COMBAT_LOG_VERSION), 'handle']);
+
+        // Assert
+        $this->assertFileDoesNotExist(self::tempPath());
+    }
+
+    /**
+     * @throws Exception
+     */
+    #[Test]
+    public function handle_givenFileMissingFromNonThrowingDisk_returnsParseErrorLoggedWithoutExtracting(): void
+    {
+        // Arrange
+        Storage::fake('combat_logs_no_throw', ['throw' => false]);
+
+        $this->expectMissingFileLogged(RuntimeException::class, sprintf('Unable to read %s', self::S3_FILE_PATH));
+
+        // Act
+        app()->call([new ProcessCombatLogFromS3(self::S3_BUCKET, self::S3_FILE_PATH, self::COMBAT_LOG_VERSION, 'combat_logs_no_throw'), 'handle']);
+
+        // Assert
+        $this->assertFileDoesNotExist(self::tempPath());
+    }
+
+    /**
+     * @param class-string<Throwable> $exceptionClass
+     * @param non-empty-string        $messagePrefix
+     *
+     * @throws Exception
+     */
+    private function expectMissingFileLogged(string $exceptionClass, string $messagePrefix): void
+    {
+        $extractionService = $this->createMockPublic(CombatLogDataExtractionServiceInterface::class);
+        $extractionService->expects($this->never())->method('extractData');
+        app()->instance(CombatLogDataExtractionServiceInterface::class, $extractionService);
+
+        $log = $this->createMockPublic(ProcessCombatLogPartLoggingInterface::class);
+        $log->expects($this->once())->method('handleParseError')->with(
+            self::COMBAT_LOG_VERSION,
+            $this->stringStartsWith($messagePrefix),
+            $exceptionClass,
+            self::S3_FILE_PATH,
+        );
+        $log->expects($this->never())->method('handleDownloaded');
+        $log->expects($this->once())->method('handleEnd')->with(false);
+        app()->instance(ProcessCombatLogPartLoggingInterface::class, $log);
     }
 
     private static function tempPath(): string
