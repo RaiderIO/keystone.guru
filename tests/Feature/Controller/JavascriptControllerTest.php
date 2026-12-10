@@ -3,8 +3,8 @@
 namespace Tests\Feature\Controller;
 
 use App\Models\Dungeon;
+use App\Models\Mapping\MapFacadeStyle;
 use App\Models\Mapping\MappingVersion;
-use App\Models\User;
 use Illuminate\Support\Facades\Cache;
 use Override;
 use PHPUnit\Framework\Attributes\Group;
@@ -79,7 +79,7 @@ final class JavascriptControllerTest extends PublicTestCase
         $response = $this->get(route('js.mapcontext.mapping_version_data', [
             'dungeon'        => $dungeon,
             'mappingVersion' => $mappingVersion,
-            'mapFacadeStyle' => User::MAP_FACADE_STYLE_SPLIT_FLOORS,
+            'mapFacadeStyle' => MapFacadeStyle::SplitFloors->value,
         ]));
 
         // Assert
