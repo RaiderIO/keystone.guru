@@ -35,6 +35,14 @@ class DiscoverService extends BaseDiscoverService
     }
 
     /**
+     * The cache key does not encode the builder closure, so a closure-scoped query (e.g. an offset) is never cached.
+     */
+    private function isLocalCacheEnabled(): bool
+    {
+        return $this->closure === null && $this->cacheService->isCacheEnabled();
+    }
+
+    /**
      * Gets a builder that provides a template for popular routes.
      * @return Builder<DungeonRoute>
      */
@@ -88,10 +96,10 @@ class DiscoverService extends BaseDiscoverService
                 $builder
                     ->selectRaw(
                         '
-                            `dungeon_routes`.`popularity` * IF(`dungeon_routes`.`season_id` = ?, 1, ?) as weightedPopularity',
+                            `dungeon_routes`.`popularity` * IF(`dungeon_routes`.`season_id` = ?, 1, CAST(? AS DECIMAL(10, 4))) as weightedPopularity',
                         [
                             $this->season?->id,
-                            (int)config('keystoneguru.discover.service.popular_wrong_season_penalty'),
+                            (float)config('keystoneguru.discover.service.popular_wrong_season_penalty'),
                         ],
                     )
                     ->orderBy('weightedPopularity', 'desc')
@@ -180,7 +188,7 @@ class DiscoverService extends BaseDiscoverService
             $this->getCacheKey('popular'),
             fn() => $this->popularBuilder()->get(),
             config('keystoneguru.discover.service.popular.ttl'),
-        ), $this->cacheService->isCacheEnabled());
+        ), $this->isLocalCacheEnabled());
     }
 
     /**
@@ -210,7 +218,7 @@ class DiscoverService extends BaseDiscoverService
                 return $result;
             },
             config('keystoneguru.discover.service.popular.ttl'),
-        ), $this->cacheService->isCacheEnabled());
+        ), $this->isLocalCacheEnabled());
     }
 
     /**
@@ -229,7 +237,7 @@ class DiscoverService extends BaseDiscoverService
                     ->where('dungeon_route_affix_groups.affix_group_id', $affixGroup->id),
             )->get(),
             config('keystoneguru.discover.service.popular.ttl'),
-        ), $this->cacheService->isCacheEnabled());
+        ), $this->isLocalCacheEnabled());
     }
 
     /**
@@ -259,7 +267,7 @@ class DiscoverService extends BaseDiscoverService
                 return $result;
             },
             config('keystoneguru.discover.service.popular.ttl'),
-        ), $this->cacheService->isCacheEnabled());
+        ), $this->isLocalCacheEnabled());
     }
 
     /**
@@ -276,7 +284,7 @@ class DiscoverService extends BaseDiscoverService
                 ->where('dungeon_routes.dungeon_id', $dungeon->id)
                 ->get(),
             config('keystoneguru.discover.service.popular.ttl'),
-        ), $this->cacheService->isCacheEnabled());
+        ), $this->isLocalCacheEnabled());
     }
 
     /**
@@ -309,7 +317,7 @@ class DiscoverService extends BaseDiscoverService
                     ->where('dungeon_route_affix_groups.affix_group_id', $affixGroup->id),
             )->get(),
             config('keystoneguru.discover.service.popular.ttl'),
-        ), $this->cacheService->isCacheEnabled());
+        ), $this->isLocalCacheEnabled());
     }
 
     public function popularBySeason(Season $season): Collection
@@ -324,7 +332,7 @@ class DiscoverService extends BaseDiscoverService
             fn() => $this->popularBuilder()
                 ->get(),
             config('keystoneguru.discover.service.popular.ttl'),
-        ), $this->cacheService->isCacheEnabled());
+        ), $this->isLocalCacheEnabled());
     }
 
     /**
@@ -339,7 +347,7 @@ class DiscoverService extends BaseDiscoverService
             $cacheKey,
             fn() => $this->newBuilder()->get(),
             config('keystoneguru.discover.service.popular.ttl'),
-        ), $this->cacheService->isCacheEnabled());
+        ), $this->isLocalCacheEnabled());
     }
 
     /**
@@ -357,7 +365,7 @@ class DiscoverService extends BaseDiscoverService
                 ->where('dungeon_route_affix_groups.affix_group_id', $affixGroup->id)
                 ->get(),
             config('keystoneguru.discover.service.popular.ttl'),
-        ), $this->cacheService->isCacheEnabled());
+        ), $this->isLocalCacheEnabled());
     }
 
     /**
@@ -374,7 +382,7 @@ class DiscoverService extends BaseDiscoverService
                 ->where('dungeon_routes.dungeon_id', $dungeon->id)
                 ->get(),
             config('keystoneguru.discover.service.popular.ttl'),
-        ), $this->cacheService->isCacheEnabled());
+        ), $this->isLocalCacheEnabled());
     }
 
     /**
@@ -393,7 +401,7 @@ class DiscoverService extends BaseDiscoverService
                 ->where('dungeon_route_affix_groups.affix_group_id', $affixGroup->id)
                 ->get(),
             config('keystoneguru.discover.service.popular.ttl'),
-        ), $this->cacheService->isCacheEnabled());
+        ), $this->isLocalCacheEnabled());
     }
 
     public function newBySeason(Season $season): Collection
@@ -408,7 +416,7 @@ class DiscoverService extends BaseDiscoverService
             fn() => $this->newBuilder()
                 ->get(),
             config('keystoneguru.discover.service.popular.ttl'),
-        ), $this->cacheService->isCacheEnabled());
+        ), $this->isLocalCacheEnabled());
     }
 
     public function newBySeasonAndAffixGroup(Season $season, AffixGroupBase $affixGroup): Collection
@@ -425,6 +433,6 @@ class DiscoverService extends BaseDiscoverService
                 ->where('dungeon_route_affix_groups.affix_group_id', $affixGroup->id)
                 ->get(),
             config('keystoneguru.discover.service.popular.ttl'),
-        ), $this->cacheService->isCacheEnabled());
+        ), $this->isLocalCacheEnabled());
     }
 }
