@@ -62,8 +62,6 @@ parameters:
           path: resources/views
         # These traits exist for potential future use / are referenced dynamically
         - identifier: trait.unused
-          path: app/Http/Controllers/Traits/ChecksForDuplicates.php
-        - identifier: trait.unused
           path: app/Logic/MapContext/Traits/DungeonRouteProperties.php
         - identifier: trait.unused
           path: app/Traits/CompressesImages.php
