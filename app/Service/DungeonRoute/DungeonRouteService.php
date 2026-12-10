@@ -17,6 +17,7 @@ use App\Repositories\Interfaces\PageViewRepositoryInterface;
 use App\Service\DungeonRoute\Logging\DungeonRouteServiceLoggingInterface;
 use Exception;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -117,7 +118,7 @@ readonly class DungeonRouteService implements DungeonRouteServiceInterface
                 'killZones',
                 'livesessions',
             ])
-                ->whereRaw('expires_at < NOW()')
+                ->where('expires_at', '<', Carbon::now())
                 ->where('expires_at', '!=', 0)
                 ->whereNotNull('expires_at')
                 ->chunkById(100, function ($dungeonRoutes) use (&$deletedRouteCount) {
