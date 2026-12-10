@@ -5,6 +5,7 @@ namespace Tests\Feature\Controller\Map;
 use App\Models\Dungeon;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\Floor\Floor;
+use App\Models\Mapping\MapFacadeStyle;
 use App\Models\Mapping\MappingVersion;
 use App\Models\PublishedState;
 use App\Models\User;
@@ -53,11 +54,11 @@ final class MapFacadeStyleOverrideTest extends PublicTestCase
     public function exploreEmbed_givenSplitFloorsParameterForAFacadeUserAndCookie_rendersSplitFloors(): void
     {
         // Arrange
-        $user = $this->actingAsUserWithStyle(User::MAP_FACADE_STYLE_FACADE);
+        $user = $this->actingAsUserWithStyle(MapFacadeStyle::Facade);
 
         try {
             // Act
-            $response = $this->followingRedirects()->get($this->exploreEmbedUrl(['mapFacadeStyle' => User::MAP_FACADE_STYLE_SPLIT_FLOORS]));
+            $response = $this->followingRedirects()->get($this->exploreEmbedUrl(['mapFacadeStyle' => MapFacadeStyle::SplitFloors->value]));
 
             // Assert
             $response->assertOk();
@@ -72,7 +73,7 @@ final class MapFacadeStyleOverrideTest extends PublicTestCase
     public function exploreEmbed_givenNoParameterForASplitFloorsUserWithAFacadeCookie_rendersTheUsersSplitFloors(): void
     {
         // Arrange
-        $user = $this->actingAsUserWithStyle(User::MAP_FACADE_STYLE_SPLIT_FLOORS);
+        $user = $this->actingAsUserWithStyle(MapFacadeStyle::SplitFloors);
 
         try {
             // Act
@@ -91,7 +92,7 @@ final class MapFacadeStyleOverrideTest extends PublicTestCase
     public function exploreEmbed_givenNoParameterForAGuestWithASplitFloorsCookieOnTheRequest_rendersSplitFloors(): void
     {
         // Act
-        $response = $this->withUnencryptedCookie('map_facade_style', User::MAP_FACADE_STYLE_SPLIT_FLOORS)
+        $response = $this->withUnencryptedCookie('map_facade_style', MapFacadeStyle::SplitFloors->value)
             ->followingRedirects()
             ->get($this->exploreEmbedUrl([]));
 
@@ -105,7 +106,7 @@ final class MapFacadeStyleOverrideTest extends PublicTestCase
     public function exploreEmbed_givenNoParameterForAFacadeUser_rendersTheFacade(): void
     {
         // Arrange
-        $user = $this->actingAsUserWithStyle(User::MAP_FACADE_STYLE_FACADE);
+        $user = $this->actingAsUserWithStyle(MapFacadeStyle::Facade);
 
         try {
             // Act
@@ -131,14 +132,14 @@ final class MapFacadeStyleOverrideTest extends PublicTestCase
             requireDefaultFloor: true,
             constraint:          static fn(Builder $query) => $query->where('heatmap_enabled', 1),
         );
-        $user = $this->actingAsUserWithStyle(User::MAP_FACADE_STYLE_FACADE);
+        $user = $this->actingAsUserWithStyle(MapFacadeStyle::Facade);
 
         try {
             // Act
             $response = $this->followingRedirects()->get(route('dungeon.heatmap.gameversion.embed', [
                 'gameVersion'    => $mappingVersion->gameVersion,
                 'dungeon'        => $dungeon,
-                'mapFacadeStyle' => User::MAP_FACADE_STYLE_SPLIT_FLOORS,
+                'mapFacadeStyle' => MapFacadeStyle::SplitFloors->value,
             ]));
 
             // Assert
@@ -154,7 +155,7 @@ final class MapFacadeStyleOverrideTest extends PublicTestCase
     public function routeEmbed_givenSplitFloorsParameterForAFacadeUserAndCookie_rendersSplitFloors(): void
     {
         // Arrange
-        $user  = $this->actingAsUserWithStyle(User::MAP_FACADE_STYLE_FACADE);
+        $user  = $this->actingAsUserWithStyle(MapFacadeStyle::Facade);
         $route = DungeonRoute::factory()->create([
             'dungeon_id'         => $this->dungeon->id,
             'mapping_version_id' => $this->mappingVersion->id,
@@ -169,7 +170,7 @@ final class MapFacadeStyleOverrideTest extends PublicTestCase
                 'dungeon'        => $this->dungeon,
                 'dungeonroute'   => $route,
                 'title'          => $route->getTitleSlug(),
-                'mapFacadeStyle' => User::MAP_FACADE_STYLE_SPLIT_FLOORS,
+                'mapFacadeStyle' => MapFacadeStyle::SplitFloors->value,
             ]));
 
             // Assert
@@ -182,10 +183,10 @@ final class MapFacadeStyleOverrideTest extends PublicTestCase
         }
     }
 
-    private function actingAsUserWithStyle(string $mapFacadeStyle): User
+    private function actingAsUserWithStyle(MapFacadeStyle $mapFacadeStyle): User
     {
-        $this->withUnencryptedCookie('map_facade_style', User::MAP_FACADE_STYLE_FACADE);
-        $this->app['request']->cookies->set('map_facade_style', User::MAP_FACADE_STYLE_FACADE);
+        $this->withUnencryptedCookie('map_facade_style', MapFacadeStyle::Facade->value);
+        $this->app['request']->cookies->set('map_facade_style', MapFacadeStyle::Facade->value);
         $user = User::factory()->create(['map_facade_style' => $mapFacadeStyle]);
         $this->actingAs($user);
 
