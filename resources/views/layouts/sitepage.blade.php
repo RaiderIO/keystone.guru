@@ -92,13 +92,13 @@ $breadcrumbsParams ??= [];
             @endif
 
             @if(isset($menuItems))
-                <div class="container-fluid col-md-8 offset-md-2 mt-3 mb-4 {{$rootClass}}">
+                <div class="container mt-3 mb-4 {{$rootClass}}">
 
                     {{-- px-1 lines the header up with the text inside the p-3 menu and content panels below --}}
                     @include('common.layout.pageheader', ['breadcrumbs' => $breadcrumbs, 'breadcrumbsParams' => $breadcrumbsParams, 'classes' => 'px-1', 'spacing' => 'mb-3'])
 
                     <div class="row">
-                        <div class="col-xl-3 bg-secondary p-3 rounded-start">
+                        <div class="col-xl-2 bg-secondary p-3 rounded-start">
                             @isset($menuTitle)
                                 @hasSection('header-title')
                                     <h2 class="h4">{{ $menuTitle }}</h2>
@@ -137,7 +137,7 @@ $breadcrumbsParams ??= [];
                                 @endforeach
                             </ul>
                         </div>
-                        <div class="col-xl-9 bg-secondary ms-0 mt-xl-0 mt-3 p-3 rounded-end">
+                        <div class="col-xl-10 bg-secondary ms-0 mt-xl-0 mt-3 p-3 rounded-end">
                             @yield('content')
                         </div>
                     </div>

@@ -132,7 +132,7 @@ final class PageHeaderTest extends PublicTestCase
     }
 
     #[Test]
-    public function teamEdit_givenSideMenu_rendersTheHeaderInTheSameColumnAsTheTeamList(): void
+    public function teamEdit_givenSideMenu_rendersTheMenuAndContentInTheFullWidthContainer(): void
     {
         // Arrange
         $user = $this->createUser();
@@ -140,16 +140,14 @@ final class PageHeaderTest extends PublicTestCase
 
         try {
             // Act
-            $listDocument = $this->renderDocument(route('team.list'), $user);
-            $editDocument = $this->renderDocument(route('team.edit', $team), $user);
+            $document = $this->renderDocument(route('team.edit', $team), $user);
 
             // Assert
-            $listColumn = $this->classesOf($listDocument->querySelector('.page_header')?->parentElement);
-            $editColumn = $this->classesOf($editDocument->querySelector('.page_header')?->parentElement);
-            $this->assertContains('col-md-8', $listColumn);
-            $this->assertContains('offset-md-2', $listColumn);
-            $this->assertContains('col-md-8', $editColumn);
-            $this->assertContains('offset-md-2', $editColumn);
+            $wrapper = $this->classesOf($document->querySelector('.page_header')?->parentElement);
+            $this->assertContains('container', $wrapper);
+            $this->assertNotContains('col-md-8', $wrapper, 'The routes table needs the full container width');
+            $this->assertNotNull($document->querySelector('.col-xl-2.rounded-start'), 'The menu column stays narrow');
+            $this->assertNotNull($document->querySelector('.col-xl-10.rounded-end'), 'The content column keeps the rest of the row');
         } finally {
             $this->deleteTeam($team);
             $user->delete();
