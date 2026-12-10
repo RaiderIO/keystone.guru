@@ -52,14 +52,33 @@ final class PageHeadingStructureTest extends PublicTestCase
     {
         return [
             'home'    => ['home', [], 'view_home.header'],
-            'routes'  => ['dungeonroutes.expansion', ['expansion' => Expansion::EXPANSION_TWW], 'view_dungeonroute.discover.discover.title'],
             'popular' => ['dungeonroutes.popular', ['gameVersion' => GameVersion::GAME_VERSION_RETAIL], 'controller.dungeonroutediscover.popular'],
             'affixes' => ['misc.affixes', [], 'view_misc.affixes.title'],
         ];
     }
 
     #[Test]
-    public function discoverDungeon_givenGuest_rendersOneVisuallyHiddenH1NamingTheDungeon(): void
+    public function discoverExpansion_givenGuest_rendersOneVisibleH1NamingTheExpansion(): void
+    {
+        // Arrange
+        $expansion = Expansion::query()->where('key', Expansion::EXPANSION_TWW)->firstOrFail();
+        $url       = route('dungeonroutes.expansion', ['expansion' => $expansion]);
+
+        // Act
+        $document = $this->renderDocument($url);
+
+        // Assert
+        $headings = $document->querySelectorAll('h1');
+        $this->assertCount(1, $headings);
+        $heading = $headings->item(0);
+        $this->assertNotNull($heading);
+        $this->assertSame(sprintf('%s routes', __($expansion->name)), trim((string)$heading->textContent));
+        $this->assertNotContains('visually-hidden', explode(' ', (string)$heading->getAttribute('class')));
+        $this->assertNotNull($heading->closest('.page_header'));
+    }
+
+    #[Test]
+    public function discoverDungeon_givenGuest_rendersOneVisibleH1NamingTheDungeon(): void
     {
         // Arrange
         /** @var Dungeon $dungeon */
@@ -79,8 +98,11 @@ final class PageHeadingStructureTest extends PublicTestCase
         // Assert
         $headings = $document->querySelectorAll('h1');
         $this->assertCount(1, $headings);
-        $this->assertSame(sprintf('%s routes', __($dungeon->name)), trim((string)$headings->item(0)?->textContent));
-        $this->assertSame('visually-hidden', $headings->item(0)?->getAttribute('class'));
+        $heading = $headings->item(0);
+        $this->assertNotNull($heading);
+        $this->assertSame(sprintf('%s routes', __($dungeon->name)), trim((string)$heading->textContent));
+        $this->assertNotContains('visually-hidden', explode(' ', (string)$heading->getAttribute('class')));
+        $this->assertNotNull($heading->closest('.page_header'));
     }
 
     #[Test]
@@ -260,6 +282,11 @@ final class PageHeadingStructureTest extends PublicTestCase
 
             $action = $heading->parentElement?->querySelector(sprintf('a[href="%s"]', route(sprintf('admin.%s.new', $model))));
             $this->assertNotNull($action, 'The create action belongs in the page header next to the h1');
+            $this->assertNotContains(
+                'text-white',
+                explode(' ', (string)$action->getAttribute('class')),
+                'A forced white label measures 1.5-2.5:1 on the themes\' success green',
+            );
         } finally {
             $admin->delete();
         }

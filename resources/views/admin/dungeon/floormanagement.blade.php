@@ -30,7 +30,7 @@ use Illuminate\Support\Collection;
     </div>
     <div class="col-auto">
         <a href="{{ route('admin.floor.new', ['dungeon' => $dungeon->slug]) }}"
-           class="btn btn-success text-white float-end" role="button">
+           class="btn btn-success float-end" role="button">
             <i class="fas fa-plus"></i> {{ __('view_admin.dungeon.edit.floor_management.add_floor') }}
         </a>
     </div>

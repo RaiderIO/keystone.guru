@@ -25,6 +25,7 @@ return [
         ],
         'discover' => [
             'title'                  => 'Routes',
+            'title_named'            => ':name routes',
             'popular'                => 'Popular routes',
             'newly_published_routes' => 'Newly published routes',
         ],

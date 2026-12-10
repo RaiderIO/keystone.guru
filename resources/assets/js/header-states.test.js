@@ -214,6 +214,19 @@ describe('header state language', () => {
         expect(Object.entries(ratios).filter(([, value]) => !(value >= 4.5))).toEqual([]);
     });
 
+    test('accentButton_givenOutsideTheHeader_takesTheAccentTextVariables', () => {
+        // Arrange
+        renderHeader('<div class="col-xl text-center"><a class="btn btn-accent" id="create" href="#">Create the first route</a></div>');
+
+        // Act
+        const create = document.getElementById('create');
+        const hoverColours = rulesFor('.theme .btn-accent:hover').map(style => style.getPropertyValue('color'));
+
+        // Assert
+        expect(winningVariable(create, 'color', ['--theme-btn-accent-text'])).toBe('var(--theme-btn-accent-text)');
+        expect(hoverColours).toEqual(['var(--theme-btn-accent-hover-text)']);
+    });
+
     test('loginButton_givenTheThemesGoldHeaderButton_takesTheHeaderInfoVariables', () => {
         // Arrange
         renderHeader(`

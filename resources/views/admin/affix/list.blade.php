@@ -12,7 +12,7 @@ use Illuminate\Support\Collection;
 
 @section('header-title', __('view_admin.affix.list.header'))
 @section('header-addition')
-    <a href="{{ route('admin.affix.new') }}" class="btn btn-success text-white" role="button">
+    <a href="{{ route('admin.affix.new') }}" class="btn btn-success" role="button">
         <i class="fas fa-plus"></i> {{ __('view_admin.affix.list.create_affix') }}
     </a>
 @endsection

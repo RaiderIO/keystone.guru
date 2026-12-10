@@ -29,7 +29,7 @@ use App\Models\Season;
     </div>
     <div class="col-auto">
         <a href="{{ route('admin.affixgroup.new', ['season' => $season]) }}"
-           class="btn btn-success text-white float-end" role="button">
+           class="btn btn-success float-end" role="button">
             <i class="fas fa-plus"></i> {{ __('view_admin.season.edit.affix_groups.add_affix_group') }}
         </a>
     </div>

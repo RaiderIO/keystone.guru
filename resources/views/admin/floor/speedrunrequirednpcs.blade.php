@@ -40,7 +40,7 @@ $difficultiesWithData = array_filter(
     </div>
     <div class="col-auto">
         <div class="dropdown">
-            <button class="btn btn-success text-white dropdown-toggle" type="button"
+            <button class="btn btn-success dropdown-toggle" type="button"
                     id="admin_speedrun_required_npcs_add_dropdown" data-bs-toggle="dropdown"
                     aria-haspopup="true" aria-expanded="false">
                 <i class="fas fa-plus"></i> {{ __('view_admin.floor.edit.speedrun_required_npcs.add_npc') }}
