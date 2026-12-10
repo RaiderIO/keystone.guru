@@ -1033,6 +1033,35 @@ final class AjaxDungeonRouteControllerTest extends AjaxPublicTestCase
     }
 
     #[Test]
+    public function favoriteDelete_givenOnlyAnotherUsersFavorite_returnsNotFoundAndKeepsIt(): void
+    {
+        // Arrange
+        $favoriter    = $this->createUserWithUserRole();
+        $stranger     = $this->createUserWithUserRole();
+        $dungeonRoute = $this->createRouteOwnedByAnotherUser(PublishedState::WORLD);
+        DungeonRouteFavorite::create(['dungeon_route_id' => $dungeonRoute->id, 'user_id' => $favoriter->id]);
+
+        try {
+            $this->actingAs($stranger);
+
+            // Act
+            $response = $this->delete(sprintf('/ajax/%s/favorite', $dungeonRoute->public_key));
+
+            // Assert
+            $response->assertNotFound();
+            $this->assertSame(1, DungeonRouteFavorite::query()
+                ->where('dungeon_route_id', $dungeonRoute->id)
+                ->where('user_id', $favoriter->id)
+                ->count());
+        } finally {
+            DungeonRouteFavorite::query()->where('dungeon_route_id', $dungeonRoute->id)->delete();
+            $dungeonRoute->delete();
+            $stranger->delete();
+            $favoriter->delete();
+        }
+    }
+
+    #[Test]
     public function get_givenMineAndFavorites_returnsOwnUnpublishedRouteButNotAnotherUsersFavoritedOne(): void
     {
         // Arrange

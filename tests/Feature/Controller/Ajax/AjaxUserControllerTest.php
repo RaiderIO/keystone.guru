@@ -168,6 +168,34 @@ final class AjaxUserControllerTest extends AjaxPublicTestCase
     }
 
     #[Test]
+    public function store_givenAnotherUsersPublicKey_returnsForbiddenAndKeepsTheirSettings(): void
+    {
+        $target   = null;
+        $stranger = null;
+
+        try {
+            // Arrange
+            $target = User::factory()->create(['kill_zone_path_walked' => true]);
+            $target->addRole(Role::ROLE_USER);
+            $stranger = User::factory()->create();
+            $stranger->addRole(Role::ROLE_USER);
+            $this->actingAs($stranger);
+
+            // Act
+            $response = $this->putJson(sprintf('/ajax/user/%s', $target->public_key), [
+                'kill_zone_path_walked' => 0,
+            ]);
+
+            // Assert
+            $response->assertForbidden();
+            $this->assertTrue($target->refresh()->kill_zone_path_walked);
+        } finally {
+            $stranger?->delete();
+            $target?->delete();
+        }
+    }
+
+    #[Test]
     public function store_givenNonBooleanKillZonePathWalked_returnsValidationErrorAndKeepsIt(): void
     {
         $user = null;

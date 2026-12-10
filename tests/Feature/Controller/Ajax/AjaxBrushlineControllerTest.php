@@ -558,6 +558,66 @@ final class AjaxBrushlineControllerTest extends DungeonRouteTestBase
         $this->assertDatabaseMissing('brushlines', ['id' => $brushlineId]);
     }
 
+    #[Test]
+    public function update_givenTheRouteOwner_updatesTheBrushline(): void
+    {
+        // Arrange
+        $owner = User::factory()->create();
+
+        try {
+            $brushlineId = $this->createBrushlineOnRouteOwnedBy($owner);
+            $floor       = $this->nonFacadeFloor();
+            $this->actingAs($owner);
+
+            // Act
+            $response = $this->put(route('ajax.dungeonroute.brushline.update', [
+                'dungeonRoute' => $this->dungeonRoute,
+                'brushline'    => $brushlineId,
+            ]), [
+                'floor_id' => $floor->id,
+                'polyline' => PolylineFixtures::createPolyline($floor, color: '#222222'),
+            ]);
+
+            // Assert
+            $response->assertOk();
+            $this->assertSame('#222222', $this->dungeonRoute->brushlines()->firstOrFail()->polyline?->color);
+        } finally {
+            $this->dungeonRoute->update(['author_id' => 1]);
+            $owner->delete();
+        }
+    }
+
+    #[Test]
+    public function update_givenAUserWhoMayNotEditTheRoute_returnsForbiddenAndKeepsTheBrushline(): void
+    {
+        // Arrange
+        $owner    = User::factory()->create();
+        $stranger = User::factory()->create();
+
+        try {
+            $brushlineId = $this->createBrushlineOnRouteOwnedBy($owner);
+            $floor       = $this->nonFacadeFloor();
+            $this->actingAs($stranger);
+
+            // Act
+            $response = $this->put(route('ajax.dungeonroute.brushline.update', [
+                'dungeonRoute' => $this->dungeonRoute,
+                'brushline'    => $brushlineId,
+            ]), [
+                'floor_id' => $floor->id,
+                'polyline' => PolylineFixtures::createPolyline($floor, color: '#222222'),
+            ]);
+
+            // Assert
+            $response->assertForbidden();
+            $this->assertSame('#111111', $this->dungeonRoute->brushlines()->firstOrFail()->polyline?->color);
+        } finally {
+            $this->dungeonRoute->update(['author_id' => 1]);
+            $stranger->delete();
+            $owner->delete();
+        }
+    }
+
     private function createBrushlineOnRoute(DungeonRoute $dungeonRoute): int
     {
         $floor    = $this->nonFacadeFloor($dungeonRoute);
@@ -596,5 +656,26 @@ final class AjaxBrushlineControllerTest extends DungeonRouteTestBase
             'expires_at'         => null,
             'published_state_id' => PublishedState::ALL[PublishedState::UNPUBLISHED],
         ]);
+    }
+
+    /**
+     * Creates a brushline through the sandbox route, then hands the route to $owner as an unpublished route.
+     */
+    private function createBrushlineOnRouteOwnedBy(User $owner): int
+    {
+        $floor    = $this->nonFacadeFloor();
+        $response = $this->post(route('ajax.dungeonroute.brushline.create', ['dungeonRoute' => $this->dungeonRoute]), [
+            'floor_id' => $floor->id,
+            'polyline' => PolylineFixtures::createPolyline($floor, color: '#111111'),
+        ]);
+        $response->assertCreated();
+
+        $this->dungeonRoute->update([
+            'author_id'          => $owner->id,
+            'expires_at'         => null,
+            'published_state_id' => PublishedState::ALL[PublishedState::UNPUBLISHED],
+        ]);
+
+        return $response->json('id');
     }
 }

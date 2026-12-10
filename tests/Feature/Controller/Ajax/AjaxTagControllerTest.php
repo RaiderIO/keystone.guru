@@ -697,6 +697,66 @@ final class AjaxTagControllerTest extends PublicTestCase
     }
 
     #[Test]
+    public function updateAll_givenTeamTagAsTeamMember_renamesIt(): void
+    {
+        $member = null;
+        $team   = null;
+        $route  = null;
+        $tag    = null;
+
+        try {
+            // Arrange
+            $member = $this->createUserWithUserRole();
+            $team   = $this->createTeam();
+            $team->addMember($member, TeamUser::ROLE_MEMBER);
+            $route   = DungeonRoute::factory()->create(['author_id' => $member->id]);
+            $tag     = $this->createTeamTag($team, $route);
+            $newName = sprintf('test-tag-renamed-%s', fake()->uuid());
+
+            // Act
+            $response = $this->actingAs($member)->put(sprintf('/ajax/tag/%d/all', $tag->id), [
+                'name'  => $newName,
+                'color' => '#ff0000',
+            ]);
+
+            // Assert
+            $response->assertNoContent();
+            $this->assertDatabaseHas('tags', ['id' => $tag->id, 'name' => $newName]);
+        } finally {
+            $this->cleanUp(tag: $tag, route: $route, team: $team, users: [$member]);
+        }
+    }
+
+    #[Test]
+    public function updateAll_givenTeamTagOfATeamTheUserIsNotAMemberOf_returnsForbiddenAndKeepsTheName(): void
+    {
+        $author = null;
+        $team   = null;
+        $route  = null;
+        $tag    = null;
+
+        try {
+            // Arrange
+            $author = $this->createUserWithUserRole();
+            $team   = $this->createTeam();
+            $route  = DungeonRoute::factory()->create(['author_id' => $author->id]);
+            $tag    = $this->createTeamTag($team, $route);
+
+            // Act
+            $response = $this->actingAs($author)->put(sprintf('/ajax/tag/%d/all', $tag->id), [
+                'name'  => sprintf('test-tag-renamed-%s', fake()->uuid()),
+                'color' => '#ff0000',
+            ]);
+
+            // Assert
+            $response->assertForbidden();
+            $this->assertDatabaseHas('tags', ['id' => $tag->id, 'name' => $tag->name]);
+        } finally {
+            $this->cleanUp(tag: $tag, route: $route, team: $team, users: [$author]);
+        }
+    }
+
+    #[Test]
     public function deleteAll_givenTeamTagOfATeamTheUserIsNotAMemberOf_returnsForbidden(): void
     {
         $author = null;

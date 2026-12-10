@@ -549,6 +549,66 @@ final class AjaxPathControllerTest extends DungeonRouteTestBase
         $this->assertDatabaseMissing('paths', ['id' => $pathId]);
     }
 
+    #[Test]
+    public function update_givenTheRouteOwner_updatesThePath(): void
+    {
+        // Arrange
+        $owner = User::factory()->create();
+
+        try {
+            $pathId = $this->createPathOnRouteOwnedBy($owner);
+            $floor  = $this->nonFacadeFloorOf($this->dungeonRoute);
+            $this->actingAs($owner);
+
+            // Act
+            $response = $this->put(route('ajax.dungeonroute.path.update', [
+                'dungeonRoute' => $this->dungeonRoute,
+                'path'         => $pathId,
+            ]), [
+                'floor_id' => $floor->id,
+                'polyline' => PolylineFixtures::createPolyline($floor, color: '#222222'),
+            ]);
+
+            // Assert
+            $response->assertOk();
+            $this->assertSame('#222222', $this->dungeonRoute->paths()->firstOrFail()->polyline?->color);
+        } finally {
+            $this->dungeonRoute->update(['author_id' => 1]);
+            $owner->delete();
+        }
+    }
+
+    #[Test]
+    public function update_givenAUserWhoMayNotEditTheRoute_returnsForbiddenAndKeepsThePath(): void
+    {
+        // Arrange
+        $owner    = User::factory()->create();
+        $stranger = User::factory()->create();
+
+        try {
+            $pathId = $this->createPathOnRouteOwnedBy($owner);
+            $floor  = $this->nonFacadeFloorOf($this->dungeonRoute);
+            $this->actingAs($stranger);
+
+            // Act
+            $response = $this->put(route('ajax.dungeonroute.path.update', [
+                'dungeonRoute' => $this->dungeonRoute,
+                'path'         => $pathId,
+            ]), [
+                'floor_id' => $floor->id,
+                'polyline' => PolylineFixtures::createPolyline($floor, color: '#222222'),
+            ]);
+
+            // Assert
+            $response->assertForbidden();
+            $this->assertSame('#111111', $this->dungeonRoute->paths()->firstOrFail()->polyline?->color);
+        } finally {
+            $this->dungeonRoute->update(['author_id' => 1]);
+            $stranger->delete();
+            $owner->delete();
+        }
+    }
+
     private function createPathOnRoute(DungeonRoute $dungeonRoute): int
     {
         $floor    = $this->nonFacadeFloorOf($dungeonRoute);
@@ -602,5 +662,26 @@ final class AjaxPathControllerTest extends DungeonRouteTestBase
             'expires_at'         => null,
             'published_state_id' => PublishedState::ALL[$publishedState],
         ]);
+    }
+
+    /**
+     * Creates a path through the sandbox route, then hands the route to $owner as an unpublished route.
+     */
+    private function createPathOnRouteOwnedBy(User $owner): int
+    {
+        $floor    = $this->nonFacadeFloorOf($this->dungeonRoute);
+        $response = $this->post(route('ajax.dungeonroute.path.create', ['dungeonRoute' => $this->dungeonRoute]), [
+            'floor_id' => $floor->id,
+            'polyline' => PolylineFixtures::createPolyline($floor, color: '#111111'),
+        ]);
+        $response->assertCreated();
+
+        $this->dungeonRoute->update([
+            'author_id'          => $owner->id,
+            'expires_at'         => null,
+            'published_state_id' => PublishedState::ALL[PublishedState::UNPUBLISHED],
+        ]);
+
+        return $response->json('id');
     }
 }
