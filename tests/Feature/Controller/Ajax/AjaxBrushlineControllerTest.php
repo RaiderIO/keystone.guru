@@ -580,7 +580,7 @@ final class AjaxBrushlineControllerTest extends DungeonRouteTestBase
 
             // Assert
             $response->assertOk();
-            $this->assertSame('#222222', $this->dungeonRoute->brushlines()->firstOrFail()->polyline?->color);
+            $this->assertSame('#222222', $this->dungeonRoute->brushLines()->firstOrFail()->polyline?->color);
         } finally {
             $this->dungeonRoute->update(['author_id' => 1]);
             $owner->delete();
@@ -610,7 +610,7 @@ final class AjaxBrushlineControllerTest extends DungeonRouteTestBase
 
             // Assert
             $response->assertForbidden();
-            $this->assertSame('#111111', $this->dungeonRoute->brushlines()->firstOrFail()->polyline?->color);
+            $this->assertSame('#111111', $this->dungeonRoute->brushLines()->firstOrFail()->polyline?->color);
         } finally {
             $this->dungeonRoute->update(['author_id' => 1]);
             $stranger->delete();
