@@ -8,6 +8,7 @@ use App\Models\Mapping\MappingChangeLog;
 use App\Models\Mapping\MappingVersion;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Feature\Traits\ActsAsNonAdmin;
 use Tests\Feature\Traits\ProvidesDungeon;
 use Tests\TestCases\AjaxPublicTestCase;
 
@@ -16,6 +17,7 @@ use Tests\TestCases\AjaxPublicTestCase;
 final class AjaxFloorUnionAreaControllerTest extends AjaxPublicTestCase
 {
     use ProvidesDungeon;
+    use ActsAsNonAdmin;
 
     private const VERTICES_JSON = '[{"lat":-142.88,"lng":171.929},{"lat":-150,"lng":180.5},{"lat":-160.25,"lng":170}]';
 
@@ -84,6 +86,27 @@ final class AjaxFloorUnionAreaControllerTest extends AjaxPublicTestCase
         $response->assertUnprocessable();
         $response->assertJsonValidationErrors(['vertices_json']);
         $this->assertSame($floorUnionAreaCount, FloorUnionArea::query()->count());
+    }
+
+    #[Test]
+    public function store_givenNonAdminUser_returnsForbiddenAndCreatesNothing(): void
+    {
+        // Arrange
+        $lastFloorUnionAreaId   = (int)FloorUnionArea::query()->max('id');
+        $lastMappingChangeLogId = (int)MappingChangeLog::query()->max('id');
+        $this->actingAs($this->findNonAdminUser());
+
+        try {
+            // Act
+            $response = $this->postJson($this->createUrl(), $this->payload(self::VERTICES_JSON));
+
+            // Assert
+            $this->assertRefusedByRoleMiddleware($response);
+            $this->assertFalse(FloorUnionArea::query()->where('id', '>', $lastFloorUnionAreaId)->exists());
+        } finally {
+            FloorUnionArea::query()->where('id', '>', $lastFloorUnionAreaId)->delete();
+            MappingChangeLog::query()->where('id', '>', $lastMappingChangeLogId)->delete();
+        }
     }
 
     private function createUrl(): string

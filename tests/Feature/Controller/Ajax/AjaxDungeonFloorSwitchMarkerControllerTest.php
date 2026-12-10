@@ -4,9 +4,11 @@ namespace Tests\Feature\Controller\Ajax;
 
 use App\Models\DungeonFloorSwitchMarker;
 use App\Models\Floor\Floor;
+use App\Models\Mapping\MappingChangeLog;
 use App\Models\Mapping\MappingVersion;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Feature\Traits\ActsAsNonAdmin;
 use Tests\Fixtures\Traits\CreatesDungeon;
 use Tests\TestCases\AjaxPublicTestCase;
 
@@ -15,6 +17,7 @@ use Tests\TestCases\AjaxPublicTestCase;
 final class AjaxDungeonFloorSwitchMarkerControllerTest extends AjaxPublicTestCase
 {
     use CreatesDungeon;
+    use ActsAsNonAdmin;
 
     #[Test]
     public function store_givenHiddenInFacade_createsTheMarker(): void
@@ -72,6 +75,27 @@ final class AjaxDungeonFloorSwitchMarkerControllerTest extends AjaxPublicTestCas
             $this->assertSame(0, DungeonFloorSwitchMarker::query()->where('mapping_version_id', $mappingVersion->id)->count());
         } finally {
             DungeonFloorSwitchMarker::query()->where('mapping_version_id', $mappingVersion->id)->delete();
+        }
+    }
+
+    #[Test]
+    public function store_givenNonAdminUser_returnsForbiddenAndCreatesNothing(): void
+    {
+        // Arrange
+        [$mappingVersion, $floor] = $this->createMappingVersionAndFloor();
+        $lastMappingChangeLogId   = (int)MappingChangeLog::query()->max('id');
+        $this->actingAs($this->findNonAdminUser());
+
+        try {
+            // Act
+            $response = $this->postJson($this->storeUrl($mappingVersion), $this->payload($mappingVersion, $floor, 1));
+
+            // Assert
+            $this->assertRefusedByRoleMiddleware($response);
+            $this->assertFalse(DungeonFloorSwitchMarker::query()->where('mapping_version_id', $mappingVersion->id)->exists());
+        } finally {
+            DungeonFloorSwitchMarker::query()->where('mapping_version_id', $mappingVersion->id)->delete();
+            MappingChangeLog::query()->where('id', '>', $lastMappingChangeLogId)->delete();
         }
     }
 

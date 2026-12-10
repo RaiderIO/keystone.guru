@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\Event;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Teapot\StatusCode;
+use Tests\Feature\Traits\ActsAsNonAdmin;
 use Tests\Feature\Traits\ProvidesDungeon;
 use Tests\TestCases\AjaxPublicTestCase;
 
@@ -21,6 +22,7 @@ use Tests\TestCases\AjaxPublicTestCase;
 final class AjaxEnemyPatrolControllerTest extends AjaxPublicTestCase
 {
     use ProvidesDungeon;
+    use ActsAsNonAdmin;
 
     private MappingVersion $mappingVersion;
 
@@ -136,6 +138,30 @@ final class AjaxEnemyPatrolControllerTest extends AjaxPublicTestCase
             MappingChangeLog::query()->where('id', '>', $lastMappingChangeLogId)->delete();
             Polyline::query()->where('model_class', EnemyPatrol::class)->where('model_id', $enemyPatrol->id)->delete();
             EnemyPatrol::query()->whereKey($enemyPatrol->id)->delete();
+        }
+    }
+
+    #[Test]
+    public function delete_givenNonAdminUser_returnsForbiddenAndKeepsTheEnemyPatrol(): void
+    {
+        // Arrange
+        $enemyPatrol            = $this->createEnemyPatrol();
+        $polylineId             = $enemyPatrol->polyline_id;
+        $lastMappingChangeLogId = (int)MappingChangeLog::query()->max('id');
+        $this->actingAs($this->findNonAdminUser());
+
+        try {
+            // Act
+            $response = $this->deleteJson($this->deleteUrl($enemyPatrol));
+
+            // Assert
+            $this->assertRefusedByRoleMiddleware($response);
+            $this->assertTrue(EnemyPatrol::query()->whereKey($enemyPatrol->id)->exists());
+            $this->assertTrue(Polyline::query()->whereKey($polylineId)->exists());
+        } finally {
+            EnemyPatrol::query()->whereKey($enemyPatrol->id)->delete();
+            Polyline::query()->whereKey($polylineId)->delete();
+            MappingChangeLog::query()->where('id', '>', $lastMappingChangeLogId)->delete();
         }
     }
 

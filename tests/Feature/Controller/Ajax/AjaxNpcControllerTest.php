@@ -11,6 +11,7 @@ use App\Models\Translation\Translation;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Feature\Traits\ActsAsNonAdmin;
 use Tests\Feature\Traits\ProvidesDungeon;
 use Tests\TestCases\AjaxPublicTestCase;
 
@@ -19,6 +20,7 @@ use Tests\TestCases\AjaxPublicTestCase;
 final class AjaxNpcControllerTest extends AjaxPublicTestCase
 {
     use ProvidesDungeon;
+    use ActsAsNonAdmin;
 
     private const int NPC_ID = 999999901;
 
@@ -178,6 +180,24 @@ final class AjaxNpcControllerTest extends AjaxPublicTestCase
             'translated'   => ['Deutscher Admin-Npc', 'Deutscher Admin-Npc'],
             'untranslated' => ['', 'English Admin Npc'],
         ];
+    }
+
+    #[Test]
+    public function get_givenNonAdminUser_returnsForbiddenWithoutNpcData(): void
+    {
+        // Arrange
+        $this->actingAs($this->findNonAdminUser());
+
+        // Act
+        $response = $this->getJson(sprintf('/ajax/admin/npc?%s', http_build_query([
+            'draw'   => 1,
+            'start'  => 0,
+            'length' => 10,
+        ])));
+
+        // Assert
+        $this->assertRefusedByRoleMiddleware($response);
+        $response->assertJsonMissingPath('data');
     }
 
     private function createEnemy(int $mappingVersionId, int $floorId): Enemy

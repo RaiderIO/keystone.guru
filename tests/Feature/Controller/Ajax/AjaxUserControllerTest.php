@@ -7,12 +7,15 @@ use App\Models\User;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Feature\Traits\ActsAsNonAdmin;
 use Tests\TestCases\AjaxPublicTestCase;
 
 #[Group('Controller')]
 #[Group('User')]
 final class AjaxUserControllerTest extends AjaxPublicTestCase
 {
+    use ActsAsNonAdmin;
+
     #[Test]
     public function get_givenColumnEntryWithNameOnly_returnsOk(): void
     {
@@ -217,6 +220,28 @@ final class AjaxUserControllerTest extends AjaxPublicTestCase
             $this->assertTrue($user->refresh()->kill_zone_path_walked);
         } finally {
             $user?->delete();
+        }
+    }
+
+    #[Test]
+    public function updateRole_givenNonAdminUserGrantingItselfAdmin_returnsForbiddenAndKeepsItsRoles(): void
+    {
+        // Arrange
+        $user = $this->findNonAdminUser();
+        $this->actingAs($user);
+
+        try {
+            // Act
+            $response = $this->postJson(route('ajax.admin.user.role.update', ['user' => $user]), [
+                'role'  => Role::ROLE_ADMIN,
+                'grant' => true,
+            ]);
+
+            // Assert
+            $this->assertRefusedByRoleMiddleware($response);
+            $this->assertFalse(User::query()->findOrFail($user->id)->hasRole(Role::ROLE_ADMIN));
+        } finally {
+            User::query()->findOrFail($user->id)->removeRole(Role::ROLE_ADMIN);
         }
     }
 

@@ -4,11 +4,13 @@ namespace Tests\Feature\Controller\Ajax;
 
 use App\Models\EnemyPack;
 use App\Models\Floor\Floor;
+use App\Models\Mapping\MappingChangeLog;
 use App\Models\Mapping\MappingVersion;
 use App\Models\Polyline;
 use App\Models\User;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Feature\Traits\ActsAsNonAdmin;
 use Tests\Feature\Traits\ProvidesDungeon;
 use Tests\TestCases\AjaxPublicTestCase;
 
@@ -17,6 +19,7 @@ use Tests\TestCases\AjaxPublicTestCase;
 final class AjaxEnemyPackControllerTest extends AjaxPublicTestCase
 {
     use ProvidesDungeon;
+    use ActsAsNonAdmin;
 
     private const VERTICES_JSON = '[{"lat":-100.5,"lng":100.5},{"lat":-120.5,"lng":120.5},{"lat":-110.25,"lng":130.75}]';
 
@@ -188,6 +191,30 @@ final class AjaxEnemyPackControllerTest extends AjaxPublicTestCase
             $this->assertNull(Polyline::find($polylineId));
         } finally {
             $this->deleteEnemyPack($enemyPackId);
+        }
+    }
+
+    #[Test]
+    public function store_givenNonAdminUser_returnsForbiddenAndCreatesNothing(): void
+    {
+        // Arrange
+        $lastEnemyPackId        = (int)EnemyPack::query()->max('id');
+        $lastMappingChangeLogId = (int)MappingChangeLog::query()->max('id');
+        $this->actingAs($this->findNonAdminUser());
+
+        try {
+            // Act
+            $response = $this->postJson($this->createUrl(), $this->payload('#ff002b', self::VERTICES_JSON));
+
+            // Assert
+            $this->assertRefusedByRoleMiddleware($response);
+            $this->assertFalse(EnemyPack::query()->where('id', '>', $lastEnemyPackId)->exists());
+        } finally {
+            foreach (EnemyPack::query()->where('id', '>', $lastEnemyPackId)->pluck('id') as $enemyPackId) {
+                $this->deleteEnemyPack($enemyPackId);
+            }
+
+            MappingChangeLog::query()->where('id', '>', $lastMappingChangeLogId)->delete();
         }
     }
 
