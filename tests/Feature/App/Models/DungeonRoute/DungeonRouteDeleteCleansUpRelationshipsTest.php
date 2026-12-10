@@ -270,8 +270,8 @@ final class DungeonRouteDeleteCleansUpRelationshipsTest extends PublicTestCase
             $metricClass::create([
                 'model_id'    => $route->id,
                 'model_class' => DungeonRoute::class,
-                'category'    => MetricCategory::DungeonRouteMdtCopy->value,
-                'tag'         => MetricTag::MdtCopyView->value,
+                'category'    => MetricCategory::DungeonRouteMdtCopy,
+                'tag'         => MetricTag::MdtCopyView,
                 'value'       => 1,
             ]);
         }

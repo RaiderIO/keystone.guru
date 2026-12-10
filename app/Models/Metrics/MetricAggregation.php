@@ -9,8 +9,8 @@ use Illuminate\Database\Eloquent\Model;
 /**
  * @property int                 $model_id
  * @property class-string<Model> $model_class
- * @property int                 $category
- * @property string              $tag
+ * @property MetricCategory      $category
+ * @property MetricTag           $tag
  * @property int                 $value
  * @property string              $updated_at
  * @property string              $created_at
@@ -38,4 +38,15 @@ class MetricAggregation extends Model
         'tag',
         'value',
     ];
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'category' => MetricCategory::class,
+            'tag'      => MetricTag::class,
+        ];
+    }
 }

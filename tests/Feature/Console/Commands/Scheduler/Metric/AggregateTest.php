@@ -72,7 +72,7 @@ final class AggregateTest extends PublicTestCase
                 'model_id'    => $modelId,
                 'model_class' => self::MODEL_CLASS,
                 'category'    => MetricCategory::DungeonRouteMdtCopy,
-                'tag'         => MetricTag::MdtCopyView->value,
+                'tag'         => MetricTag::MdtCopyView,
                 'value'       => 1,
             ]);
         }
