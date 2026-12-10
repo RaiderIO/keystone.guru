@@ -10,7 +10,8 @@ use Illuminate\Support\Carbon;
  *
  * A source supplies the candidate subjects, their routes and recipients and the notification type;
  * this applies the guards every route-change notification shares:
- * - only changes inside the lookback window and older than the settle window are considered;
+ * - only changes older than the settle window and no older than the lookback before the source's
+ *   cooldown start are considered, so a change made during a cooldown is still seen once it ends;
  * - a subject that notified since the source's cooldown start is skipped, and of the rest only the
  *   routes changed at or after the settle cutoff its previous message was sent under count, so a
  *   change that was still settling then is announced later rather than lost;

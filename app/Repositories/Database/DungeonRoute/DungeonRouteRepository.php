@@ -162,7 +162,7 @@ class DungeonRouteRepository extends DatabaseRepository implements DungeonRouteR
     {
         return DungeonRoute::query()
             ->select(['id', 'public_key', 'dungeon_id', 'author_id', 'title', 'content_updated_at'])
-            ->with(['dungeon', 'favorites:id,dungeon_route_id,user_id'])
+            ->with(['dungeon', 'favorites:id,dungeon_route_id,user_id,created_at'])
             ->where('published_state_id', PublishedState::ALL[PublishedState::WORLD])
             ->whereNull('expires_at')
             ->where('content_updated_at', '>=', $changedAfter->toDateTimeString())
@@ -194,6 +194,28 @@ class DungeonRouteRepository extends DatabaseRepository implements DungeonRouteR
                     ->whereColumn('creator_follows.user_id', '!=', 'dungeon_routes.author_id')
                     ->toBase(),
             )
+            ->get();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public function getFavoritedRoutesMadePrivateBetween(Carbon $madePrivateAfter, Carbon $madePrivateBefore): Collection
+    {
+        return DungeonRoute::query()
+            ->select(['id', 'author_id', 'team_id', 'title', 'published_state_id', 'made_private_at'])
+            ->with(['favorites:id,dungeon_route_id,user_id'])
+            ->where('made_private_at', '>=', $madePrivateAfter->toDateTimeString())
+            ->where('made_private_at', '<', $madePrivateBefore->toDateTimeString())
+            ->whereIn('published_state_id', [
+                PublishedState::ALL[PublishedState::UNPUBLISHED],
+                PublishedState::ALL[PublishedState::TEAM],
+            ])
+            ->whereNull('expires_at')
+            ->where('demo', false)
+            ->whereHas('favorites', static function (EloquentBuilder $builder) {
+                $builder->whereColumn('dungeon_route_favorites.user_id', '!=', 'dungeon_routes.author_id');
+            })
             ->get();
     }
 

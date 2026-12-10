@@ -74,6 +74,14 @@ class DungeonRouteRepository extends StubRepository implements DungeonRouteRepos
     }
 
     /**
+     * @return Collection<int, DungeonRoute>
+     */
+    public function getFavoritedRoutesMadePrivateBetween(Carbon $madePrivateAfter, Carbon $madePrivateBefore): Collection
+    {
+        return collect();
+    }
+
+    /**
      * @return Collection<int, int>
      */
     public function getDungeonRouteIdsWithInactiveThumbnails(Carbon $inactiveSince, int $limit): Collection

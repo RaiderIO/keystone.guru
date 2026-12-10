@@ -29,9 +29,11 @@ class RouteChangeNotificationScanService implements RouteChangeNotificationScanS
      */
     public function scan(RouteChangeScanSourceInterface $source, Carbon $now): int
     {
-        $settleMinutes = (int)config('keystoneguru.notifications.route_change_settle_minutes');
-        $changedBefore = $now->copy()->subMinutes($settleMinutes);
-        $changedAfter  = $now->copy()->subHours((int)config('keystoneguru.notifications.route_change_lookback_hours'));
+        $settleMinutes    = (int)config('keystoneguru.notifications.route_change_settle_minutes');
+        $changedBefore    = $now->copy()->subMinutes($settleMinutes);
+        $cooldownStartsAt = $source->getCooldownStartsAt($now);
+        // Reaching back over the cooldown keeps a change made while the subject was cooling down in the window once it ends
+        $changedAfter = $cooldownStartsAt->copy()->subHours((int)config('keystoneguru.notifications.route_change_lookback_hours'));
 
         $candidates = $source->getCandidates($changedAfter, $changedBefore);
         if ($candidates->isEmpty()) {
@@ -39,11 +41,10 @@ class RouteChangeNotificationScanService implements RouteChangeNotificationScanS
         }
 
         $type              = $source->getType();
-        $cooldownStartsAt  = $source->getCooldownStartsAt($now);
         $latestBySubjectId = $this->notificationMessageRepository->getLatestBySubjectId(
             $type,
             $source->getSubjectParamKey(),
-            $cooldownStartsAt->lessThan($changedAfter) ? $cooldownStartsAt : $changedAfter,
+            $changedAfter,
             true,
         );
         $suppressedUserIdsByDungeonRouteId = $this->getSuppressedUserIdsByDungeonRouteId($source, $candidates, $settleMinutes);

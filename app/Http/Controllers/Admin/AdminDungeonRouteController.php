@@ -7,8 +7,12 @@ use App\Http\Requests\AdminDungeonRouteFormRequest;
 use App\Http\Requests\AdminDungeonRouteIndexRequest;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\PublishedState;
+use App\Models\User;
+use App\Service\Notification\FavoriteRoute\FavoriteRouteUnavailableNotificationServiceInterface;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 use Session;
@@ -67,11 +71,22 @@ class AdminDungeonRouteController extends Controller
         return redirect()->route('admin.dungeonroute.edit', ['dungeonRoute' => $dungeonRoute->id]);
     }
 
-    public function destroy(DungeonRoute $dungeonRoute): RedirectResponse
-    {
+    public function destroy(
+        Request                                              $request,
+        FavoriteRouteUnavailableNotificationServiceInterface $favoriteRouteUnavailableNotificationService,
+        DungeonRoute                                         $dungeonRoute,
+    ): RedirectResponse {
         Gate::authorize('delete', $dungeonRoute);
 
-        $dungeonRoute->delete();
+        /** @var User $user */
+        $user = $request->user();
+
+        // The favorites the notification is addressed to are gone after the delete
+        DB::transaction(static function () use ($favoriteRouteUnavailableNotificationService, $dungeonRoute, $user): void {
+            $favoriteRouteUnavailableNotificationService->notifyDeleted($dungeonRoute, $user);
+
+            $dungeonRoute->delete();
+        });
 
         Session::flash('status', __('controller.admin.dungeonroute.flash.deleted'));
 

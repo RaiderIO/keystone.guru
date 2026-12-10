@@ -235,7 +235,7 @@ final class ScanCreatorRouteChangesTest extends PublicTestCase
             $creator  = $this->createUser();
             $follower = $this->createFollower($creator);
             $route    = $this->createRoute($creator, Carbon::now()->subHours(2));
-            DungeonRouteFavorite::create(['dungeon_route_id' => $route->id, 'user_id' => $follower->id]);
+            $this->createFavorite($route->id, $follower->id);
 
             // Act
             $this->runScan();
@@ -264,10 +264,10 @@ final class ScanCreatorRouteChangesTest extends PublicTestCase
             $favoritingFollower = $this->createFollower($creator);
             $otherFollower      = $this->createFollower($creator);
             $route              = $this->createRoute($creator, Carbon::now()->subHours(2));
-            DungeonRouteFavorite::create(['dungeon_route_id' => $route->id, 'user_id' => $favoritingFollower->id]);
+            $this->createFavorite($route->id, $favoritingFollower->id);
             foreach (User::factory()->count(200)->create() as $otherFavoriter) {
                 $this->users[] = $otherFavoriter;
-                DungeonRouteFavorite::create(['dungeon_route_id' => $route->id, 'user_id' => $otherFavoriter->id]);
+                $this->createFavorite($route->id, $otherFavoriter->id);
             }
 
             // Act
@@ -293,7 +293,7 @@ final class ScanCreatorRouteChangesTest extends PublicTestCase
             $creator  = $this->createUser();
             $follower = $this->createFollower($creator);
             $route    = $this->createRoute($creator, Carbon::now()->subHours(2)->subMinutes(10));
-            DungeonRouteFavorite::create(['dungeon_route_id' => $route->id, 'user_id' => $follower->id]);
+            $this->createFavorite($route->id, $follower->id);
             $this->createDeliveredFavoriteMessage($route, $follower, Carbon::now()->subHours(2), Carbon::now()->subHours(2)->subMinutes(30));
 
             // Act
@@ -321,7 +321,7 @@ final class ScanCreatorRouteChangesTest extends PublicTestCase
             $follower      = $this->createFollower($creator);
             $otherFollower = $this->createFollower($creator);
             $route         = $this->createRoute($creator, Carbon::now()->subHours(3));
-            DungeonRouteFavorite::create(['dungeon_route_id' => $route->id, 'user_id' => $follower->id]);
+            $this->createFavorite($route->id, $follower->id);
             $this->createDeliveredFavoriteMessage($route, $follower, Carbon::now()->subHours(2), Carbon::now()->subHours(2)->subMinutes(30));
 
             // Act
@@ -346,7 +346,7 @@ final class ScanCreatorRouteChangesTest extends PublicTestCase
             $follower = $this->createFollower($creator);
             $route    = $this->createRoute($creator, Carbon::now()->subHours(2));
             $this->createRoute($creator, Carbon::now()->subHours(40));
-            DungeonRouteFavorite::create(['dungeon_route_id' => $route->id, 'user_id' => $follower->id]);
+            $this->createFavorite($route->id, $follower->id);
             $this->createDeliveredFavoriteMessage($route, $follower, Carbon::now()->subHours(30));
 
             // Act
@@ -374,7 +374,7 @@ final class ScanCreatorRouteChangesTest extends PublicTestCase
             $otherFollower      = $this->createFollower($creator);
             $favoritedRoute     = $this->createRoute($creator, Carbon::now()->subHours(2));
             $this->createRoute($creator, Carbon::now()->subHours(3));
-            DungeonRouteFavorite::create(['dungeon_route_id' => $favoritedRoute->id, 'user_id' => $favoritingFollower->id]);
+            $this->createFavorite($favoritedRoute->id, $favoritingFollower->id);
 
             // Act
             $this->runScan();
@@ -400,7 +400,7 @@ final class ScanCreatorRouteChangesTest extends PublicTestCase
             $otherFollower      = $this->createFollower($creator);
             foreach ([2, 3] as $hoursAgo) {
                 $route = $this->createRoute($creator, Carbon::now()->subHours($hoursAgo));
-                DungeonRouteFavorite::create(['dungeon_route_id' => $route->id, 'user_id' => $favoritingFollower->id]);
+                $this->createFavorite($route->id, $favoritingFollower->id);
             }
 
             // Act
@@ -493,7 +493,7 @@ final class ScanCreatorRouteChangesTest extends PublicTestCase
             $creator  = $this->createUser();
             $follower = $this->createFollower($creator);
             $route    = $this->createRoute($creator, Carbon::now()->subHours(2));
-            DungeonRouteFavorite::create(['dungeon_route_id' => $route->id, 'user_id' => $follower->id]);
+            $this->createFavorite($route->id, $follower->id);
             UserNotificationPreference::factory()->create([
                 'user_id' => $follower->id,
                 'type'    => NotificationType::FavoriteRouteChanged,
@@ -619,6 +619,18 @@ final class ScanCreatorRouteChangesTest extends PublicTestCase
         } finally {
             $this->cleanUp();
         }
+    }
+
+    /**
+     * Favorited well before any change the test makes, so the favorite scan addresses the user.
+     */
+    private function createFavorite(int $dungeonRouteId, int $userId): void
+    {
+        (new DungeonRouteFavorite())->forceFill([
+            'dungeon_route_id' => $dungeonRouteId,
+            'user_id'          => $userId,
+            'created_at'       => Carbon::now()->subDays(30),
+        ])->save();
     }
 
     private function runScan(): void
