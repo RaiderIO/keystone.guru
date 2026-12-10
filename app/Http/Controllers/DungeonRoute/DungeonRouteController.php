@@ -341,8 +341,13 @@ class DungeonRouteController extends Controller
     ): DungeonRoute {
         $dungeonroute = new DungeonRoute();
 
+        $user = $request->user();
+        if ($user === null) {
+            abort(403);
+        }
+
         // May fail
-        if (!$saveService->save($dungeonroute, $request->validated(), $request->user() ?? abort(403))) {
+        if (!$saveService->save($dungeonroute, $request->validated(), $user)) {
             abort(500, __('controller.dungeonroute.unable_to_save'));
         }
 
@@ -381,7 +386,12 @@ class DungeonRouteController extends Controller
         Gate::authorize('clone', $dungeonroute);
 
         if (Gate::allows('create', DungeonRoute::class)) {
-            $newRoute = $saveService->cloneRoute($dungeonroute, $request->user() ?? abort(403));
+            $user = $request->user();
+            if ($user === null) {
+                abort(403);
+            }
+
+            $newRoute = $saveService->cloneRoute($dungeonroute, $user);
 
             Session::flash('status', __('controller.dungeonroute.flash.route_cloned_successfully'));
 
