@@ -7,6 +7,7 @@ use App\Models\Dungeon;
 use App\Models\GameVersion\GameVersion;
 use App\Models\Mapping\MappingChangeLog;
 use App\Models\Npc\Npc;
+use App\Models\Npc\NpcAggressiveness;
 use App\Models\Npc\NpcClass;
 use App\Models\Npc\NpcClassification;
 use App\Models\Npc\NpcType;
@@ -42,7 +43,7 @@ final class NpcControllerSaveNewTest extends PublicTestCase
                 'npc_type_id'               => NpcType::HUMANOID,
                 'npc_class_id'              => NpcClass::ALL[NpcClass::NPC_CLASS_MELEE],
                 'level'                     => 61,
-                'aggressiveness'            => Npc::AGGRESSIVENESS_AGGRESSIVE,
+                'aggressiveness'            => NpcAggressiveness::Aggressive->value,
                 'dungeon_ids'               => [$dungeon->id],
                 'bolstering_whitelist_npcs' => [],
                 'spells'                    => [],
@@ -55,6 +56,7 @@ final class NpcControllerSaveNewTest extends PublicTestCase
             $this->assertNotNull($npc);
             $this->assertSame('Test Npc - savenew', $npc->name);
             $this->assertSame(61, $npc->level);
+            $this->assertSame(NpcAggressiveness::Aggressive, $npc->aggressiveness);
             $this->assertSame([$dungeon->id], $npc->dungeons()->pluck('dungeons.id')->all());
             $response->assertRedirect(route('admin.npc.edit', ['npc' => $npcId]));
 
