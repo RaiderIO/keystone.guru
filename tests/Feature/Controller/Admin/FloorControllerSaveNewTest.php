@@ -5,6 +5,7 @@ namespace Tests\Feature\Controller\Admin;
 use App\Models\Dungeon;
 use App\Models\Floor\Floor;
 use App\Models\Floor\FloorCoupling;
+use App\Models\Floor\FloorCouplingDirection;
 use App\Models\Mapping\MappingChangeLog;
 use App\Models\User;
 use PHPUnit\Framework\Attributes\Group;
@@ -59,7 +60,7 @@ final class FloorControllerSaveNewTest extends PublicTestCase
             'display_order'                                         => 3,
             'ui_map_id'                                             => 4242,
             sprintf('floor_%d_connected', $this->existingFloor->id) => 1,
-            sprintf('floor_%d_direction', $this->existingFloor->id) => FloorCoupling::DIRECTION_UP,
+            sprintf('floor_%d_direction', $this->existingFloor->id) => FloorCouplingDirection::Up->value,
         ]);
 
         // Assert
@@ -75,7 +76,7 @@ final class FloorControllerSaveNewTest extends PublicTestCase
         $floorCoupling = FloorCoupling::query()->where('floor1_id', $floor->id)->first();
         $this->assertNotNull($floorCoupling);
         $this->assertSame($this->existingFloor->id, $floorCoupling->floor2_id);
-        $this->assertSame(FloorCoupling::DIRECTION_UP, $floorCoupling->direction);
+        $this->assertSame(FloorCouplingDirection::Up, $floorCoupling->direction);
 
         /** @var MappingChangeLog|null $mappingChangeLog */
         $mappingChangeLog = MappingChangeLog::query()
