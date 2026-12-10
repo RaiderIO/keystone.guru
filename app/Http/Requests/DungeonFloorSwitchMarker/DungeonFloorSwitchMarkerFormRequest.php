@@ -4,7 +4,7 @@ namespace App\Http\Requests\DungeonFloorSwitchMarker;
 
 use App\Models\DungeonFloorSwitchMarker;
 use App\Models\Floor\Floor;
-use App\Models\Floor\FloorCoupling;
+use App\Models\Floor\FloorCouplingDirection;
 use App\Models\Mapping\MappingVersion;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -27,7 +27,7 @@ class DungeonFloorSwitchMarkerFormRequest extends FormRequest
         $this->merge([
             'source_floor_id'                       => (int)$this->source_floor_id === -1 ? null : $this->source_floor_id,
             'linked_dungeon_floor_switch_marker_id' => (int)$this->linked_dungeon_floor_switch_marker_id === -1 ? null : $this->linked_dungeon_floor_switch_marker_id,
-            'direction'                             => (int)$this->direction === -1 ? null : $this->direction,
+            'direction'                             => in_array($this->input('direction'), ['-1', -1, ''], true) ? null : $this->input('direction'),
         ]);
     }    /**
      * @return array<string, array<int, string|Rule>|string|Rule>
@@ -58,11 +58,7 @@ class DungeonFloorSwitchMarkerFormRequest extends FormRequest
             ],
             'direction' => [
                 'nullable',
-                Rule::in(array_merge(FloorCoupling::ALL, [
-                    '-1',
-                    '',
-                    null,
-                ])),
+                Rule::enum(FloorCouplingDirection::class),
             ],
             'hidden_in_facade' => [
                 'boolean',

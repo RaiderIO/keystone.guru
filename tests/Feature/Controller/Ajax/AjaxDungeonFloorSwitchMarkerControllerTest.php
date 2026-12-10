@@ -4,6 +4,7 @@ namespace Tests\Feature\Controller\Ajax;
 
 use App\Models\DungeonFloorSwitchMarker;
 use App\Models\Floor\Floor;
+use App\Models\Floor\FloorCouplingDirection;
 use App\Models\Mapping\MappingChangeLog;
 use App\Models\Mapping\MappingVersion;
 use PHPUnit\Framework\Attributes\Group;
@@ -96,6 +97,74 @@ final class AjaxDungeonFloorSwitchMarkerControllerTest extends AjaxPublicTestCas
         } finally {
             DungeonFloorSwitchMarker::query()->where('mapping_version_id', $mappingVersion->id)->delete();
             MappingChangeLog::query()->where('id', '>', $lastMappingChangeLogId)->delete();
+        }
+    }
+
+    #[Test]
+    public function store_givenADirection_storesItAsTheEnumCaseAndReturnsTheString(): void
+    {
+        // Arrange
+        [$mappingVersion, $floor] = $this->createMappingVersionAndFloor();
+
+        try {
+            // Act
+            $response = $this->postJson($this->storeUrl($mappingVersion), [
+                ...$this->payload($mappingVersion, $floor, 0),
+                'direction' => FloorCouplingDirection::Left->value,
+            ]);
+
+            // Assert
+            $response->assertSuccessful();
+            $this->assertSame('left', $response->json('direction'));
+            $this->assertSame(
+                FloorCouplingDirection::Left,
+                DungeonFloorSwitchMarker::query()->where('mapping_version_id', $mappingVersion->id)->firstOrFail()->direction,
+            );
+        } finally {
+            DungeonFloorSwitchMarker::query()->where('mapping_version_id', $mappingVersion->id)->delete();
+        }
+    }
+
+    #[Test]
+    public function store_givenTheNoDirectionPlaceholder_storesNoDirection(): void
+    {
+        // Arrange
+        [$mappingVersion, $floor] = $this->createMappingVersionAndFloor();
+
+        try {
+            // Act
+            $response = $this->postJson($this->storeUrl($mappingVersion), [
+                ...$this->payload($mappingVersion, $floor, 0),
+                'direction' => '-1',
+            ]);
+
+            // Assert
+            $response->assertSuccessful();
+            $this->assertNull(DungeonFloorSwitchMarker::query()->where('mapping_version_id', $mappingVersion->id)->firstOrFail()->direction);
+        } finally {
+            DungeonFloorSwitchMarker::query()->where('mapping_version_id', $mappingVersion->id)->delete();
+        }
+    }
+
+    #[Test]
+    public function store_givenAnUnknownDirection_returnsValidationErrorAndCreatesNothing(): void
+    {
+        // Arrange
+        [$mappingVersion, $floor] = $this->createMappingVersionAndFloor();
+
+        try {
+            // Act
+            $response = $this->postJson($this->storeUrl($mappingVersion), [
+                ...$this->payload($mappingVersion, $floor, 0),
+                'direction' => 'diagonal',
+            ]);
+
+            // Assert
+            $response->assertUnprocessable();
+            $response->assertJsonValidationErrors(['direction']);
+            $this->assertSame(0, DungeonFloorSwitchMarker::query()->where('mapping_version_id', $mappingVersion->id)->count());
+        } finally {
+            DungeonFloorSwitchMarker::query()->where('mapping_version_id', $mappingVersion->id)->delete();
         }
     }
 

@@ -5,6 +5,7 @@ namespace Tests\Feature\Controller\Admin;
 use App\Models\Dungeon;
 use App\Models\Floor\Floor;
 use App\Models\Floor\FloorCoupling;
+use App\Models\Floor\FloorCouplingDirection;
 use App\Models\GameServerRegion;
 use App\Models\GameVersion\GameVersion;
 use App\Models\Mapping\MappingVersion;
@@ -163,7 +164,7 @@ final class FloorControllerMappingTest extends PublicTestCase
             $coupling = FloorCoupling::create([
                 'floor1_id' => $floor->id,
                 'floor2_id' => $dungeon->floors()->whereKeyNot($floor->id)->firstOrFail()->id,
-                'direction' => FloorCoupling::DIRECTION_UP,
+                'direction' => FloorCouplingDirection::Up,
             ]);
 
             // Act

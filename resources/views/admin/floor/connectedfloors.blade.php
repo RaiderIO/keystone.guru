@@ -7,6 +7,7 @@
 use App\Models\Dungeon;
 use App\Models\Floor\Floor;
 use App\Models\Floor\FloorCoupling;
+use App\Models\Floor\FloorCouplingDirection;
 
 $floorCouplings ??= collect();
 
@@ -51,12 +52,12 @@ $connectedFloorCandidates = $dungeon->floors;
             </div>
             <div class="col-2">
                 {{ html()->select(sprintf('floor_%s_direction', $connectedFloorCandidate->id), [
-                    FloorCoupling::DIRECTION_NONE => __('view_admin.floor.edit.floor_direction.none'),
-                    FloorCoupling::DIRECTION_UP => __('view_admin.floor.edit.floor_direction.up'),
-                    FloorCoupling::DIRECTION_DOWN => __('view_admin.floor.edit.floor_direction.down'),
-                    FloorCoupling::DIRECTION_LEFT => __('view_admin.floor.edit.floor_direction.left'),
-                    FloorCoupling::DIRECTION_RIGHT => __('view_admin.floor.edit.floor_direction.right')
-                ], isset($floorCoupling) ? $floorCoupling->direction : '')
+                    FloorCouplingDirection::None->value => __('view_admin.floor.edit.floor_direction.none'),
+                    FloorCouplingDirection::Up->value => __('view_admin.floor.edit.floor_direction.up'),
+                    FloorCouplingDirection::Down->value => __('view_admin.floor.edit.floor_direction.down'),
+                    FloorCouplingDirection::Left->value => __('view_admin.floor.edit.floor_direction.left'),
+                    FloorCouplingDirection::Right->value => __('view_admin.floor.edit.floor_direction.right')
+                ], isset($floorCoupling) ? $floorCoupling->direction->value : '')
                     ->attributes(array_merge(['class' => 'form-control selectpicker'], $disabled)) }}
             </div>
         </div>

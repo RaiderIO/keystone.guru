@@ -632,14 +632,7 @@ class Save extends Command
             ->each($roundLatLngFn);
         // floorCouplingDirection is an attributed column which does not exist in the database; it exists in the DungeonData seeder
         /** @var EloquentCollection<int, DungeonFloorSwitchMarker&HasLatLngInterface> $mappedSwitchMarkers */
-        $mappedSwitchMarkers = $dungeonFloorSwitchMarkers
-            ->makeHidden(['floorCouplingDirection'])
-            ->map(static function (DungeonFloorSwitchMarker $dungeonFloorSwitchMarker) {
-                $dungeonFloorSwitchMarker->direction = $dungeonFloorSwitchMarker->direction === '' ?
-                    null : $dungeonFloorSwitchMarker->direction;
-
-                return $dungeonFloorSwitchMarker;
-            });
+        $mappedSwitchMarkers = $dungeonFloorSwitchMarkers->makeHidden(['floorCouplingDirection']);
         $mappedSwitchMarkers->each($roundLatLngFn);
 
         /** @var EloquentCollection<int, Model&HasLatLngInterface> $dungeonStarts */

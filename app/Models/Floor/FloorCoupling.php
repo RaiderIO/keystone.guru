@@ -7,10 +7,10 @@ use Eloquent;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * @property int    $id
- * @property int    $floor1_id
- * @property int    $floor2_id
- * @property string $direction
+ * @property int                    $id
+ * @property int                    $floor1_id
+ * @property int                    $floor2_id
+ * @property FloorCouplingDirection $direction
  *
  * @mixin Eloquent
  */
@@ -18,25 +18,6 @@ class FloorCoupling extends Model
 {
     use SeederModel;
 
-    public const DIRECTION_NONE = 'none';
-
-    public const DIRECTION_UP = 'up';
-
-    public const DIRECTION_DOWN = 'down';
-
-    public const DIRECTION_LEFT = 'left';
-
-    public const DIRECTION_RIGHT = 'right';
-
-    public const ALL = [
-        self::DIRECTION_NONE,
-        self::DIRECTION_UP,
-        self::DIRECTION_DOWN,
-        self::DIRECTION_LEFT,
-        self::DIRECTION_RIGHT,
-    ];
-
-    //
     public $timestamps = false;
 
     protected $fillable = [
@@ -44,4 +25,15 @@ class FloorCoupling extends Model
         'floor2_id',
         'direction',
     ];
+
+    protected $attributes = [
+        'direction' => 'up',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'direction' => FloorCouplingDirection::class,
+        ];
+    }
 }

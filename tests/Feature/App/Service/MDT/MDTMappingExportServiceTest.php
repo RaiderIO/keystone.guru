@@ -8,7 +8,7 @@ use App\Models\DungeonFloorSwitchMarker;
 use App\Models\Enemy;
 use App\Models\EnemyPatrol;
 use App\Models\Floor\Floor;
-use App\Models\Floor\FloorCoupling;
+use App\Models\Floor\FloorCouplingDirection;
 use App\Models\Mapping\MapObjectFaction;
 use App\Models\Mapping\MappingVersion;
 use App\Models\Npc\Npc;
@@ -332,7 +332,7 @@ final class MDTMappingExportServiceTest extends PublicTestCase
             'floor_id'           => $floor->id,
             'source_floor_id'    => $floor->id,
             'target_floor_id'    => $targetFloor->id,
-            'direction'          => FloorCoupling::DIRECTION_UP,
+            'direction'          => FloorCouplingDirection::Up,
             'lat'                => -150.0,
             'lng'                => 150.0,
         ]);
