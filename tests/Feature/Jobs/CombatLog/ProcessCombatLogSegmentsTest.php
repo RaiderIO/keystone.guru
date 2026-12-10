@@ -5,8 +5,10 @@ namespace Tests\Feature\Jobs\CombatLog;
 use App\Jobs\CombatLog\ProcessCombatLogSegments;
 use App\Jobs\Logging\ProcessCombatLogSegmentsLoggingInterface;
 use App\Models\CharacterClassSpecialization;
+use App\Models\CombatLog\ParsedCombatLog;
 use App\Models\Dungeon;
 use App\Models\Season;
+use App\Repositories\Interfaces\CombatLog\ParsedCombatLogRepositoryInterface;
 use App\Service\CombatLog\CombatLogDataExtractionServiceInterface;
 use App\Service\CombatLog\CombatLogParsingCriteriaServiceInterface;
 use App\Service\CombatLog\CombatLogPollingHealthServiceInterface;
@@ -18,9 +20,12 @@ use App\Service\CombatLog\Exceptions\CombatLogParseException;
 use App\Service\CombatLog\Exceptions\CombatLogSegmentDownloadFailedException;
 use App\Service\RaiderIO\Dtos\CombatLogSegment;
 use App\Service\RaiderIO\Dtos\CombatLogSegmentsResponse;
+use App\Service\RaiderIO\Dtos\CombatLogSegmentsResult;
+use App\Service\RaiderIO\Enums\CombatLogSegmentsUnavailableReason;
 use App\Service\RaiderIO\RaiderIOApiServiceInterface;
 use App\Service\Traits\Dtos\CurlDownloadResult;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
+use Illuminate\Support\Carbon;
 use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -40,6 +45,7 @@ final class ProcessCombatLogSegmentsTest extends PublicTestCase
     private const string DOWNLOAD_URL_1  = 'https://raider.io/segments/42/1.txt';
     private const string DOWNLOAD_URL_2  = 'https://raider.io/segments/42/2.txt';
     private const string CRITERIA_DATE   = '2026-08-20';
+    private const int RETRY_RUN_ID       = 570057;
 
     /**
      * @throws Exception
@@ -48,20 +54,20 @@ final class ProcessCombatLogSegmentsTest extends PublicTestCase
     public function handle_givenSegments_downloadsAndExtractsEachPart(): void
     {
         // Arrange
-        $runContext       = new CombatLogRunContext(keyLevel: 10, affixIds: [9, 10]);
-        $segmentsResponse = new CombatLogSegmentsResponse(
+        $runContext     = new CombatLogRunContext(keyLevel: 10, affixIds: [9, 10]);
+        $segmentsResult = CombatLogSegmentsResult::available(new CombatLogSegmentsResponse(
             sourceUserId: 1,
             segments:     [
                 new CombatLogSegment(id: 2, type: 'combat_log', downloadUrl: self::DOWNLOAD_URL_2),
                 new CombatLogSegment(id: 1, type: 'combat_log', downloadUrl: self::DOWNLOAD_URL_1),
             ],
-        );
+        ));
 
         $raiderIOApiService = $this->createMockPublic(RaiderIOApiServiceInterface::class);
         $raiderIOApiService->expects($this->once())
             ->method('getCombatLogSegmentsForRun')
             ->with($this->isInstanceOf(Season::class), self::RUN_ID)
-            ->willReturn($segmentsResponse);
+            ->willReturn($segmentsResult);
         app()->instance(RaiderIOApiServiceInterface::class, $raiderIOApiService);
 
         // Each part is extracted independently (no combining), with the run context forwarded.
@@ -121,16 +127,16 @@ final class ProcessCombatLogSegmentsTest extends PublicTestCase
     {
         // Arrange — only a `.zip` URL needs extracting; the `.txt.gz`-named Raider.IO segments arrive already
         // decompressed (via content encoding) and are saved as plain `.txt` so they are parsed as-is.
-        $segmentsResponse = new CombatLogSegmentsResponse(
+        $segmentsResult = CombatLogSegmentsResult::available(new CombatLogSegmentsResponse(
             sourceUserId: 1,
             segments:     [
                 new CombatLogSegment(id: 1, type: 'combat_log', downloadUrl: 'https://s3.example.com/WoWCombatLog-1.zip?X-Amz-Signature=abc'),
                 new CombatLogSegment(id: 2, type: 'combat_log', downloadUrl: 'https://s3.example.com/02_boss.txt.gz?X-Amz-Signature=def'),
             ],
-        );
+        ));
 
         $raiderIOApiService = $this->createStubPublic(RaiderIOApiServiceInterface::class);
-        $raiderIOApiService->method('getCombatLogSegmentsForRun')->willReturn($segmentsResponse);
+        $raiderIOApiService->method('getCombatLogSegmentsForRun')->willReturn($segmentsResult);
         app()->instance(RaiderIOApiServiceInterface::class, $raiderIOApiService);
 
         $extractedPaths    = [];
@@ -170,10 +176,10 @@ final class ProcessCombatLogSegmentsTest extends PublicTestCase
         // Arrange
         $raiderIOApiService = $this->createStubPublic(RaiderIOApiServiceInterface::class);
         $raiderIOApiService->method('getCombatLogSegmentsForRun')
-            ->willReturn(new CombatLogSegmentsResponse(
+            ->willReturn(CombatLogSegmentsResult::available(new CombatLogSegmentsResponse(
                 sourceUserId: 1,
                 segments:     [new CombatLogSegment(id: 1, type: 'combat_log', downloadUrl: self::DOWNLOAD_URL_1)],
-            ));
+            )));
         app()->instance(RaiderIOApiServiceInterface::class, $raiderIOApiService);
 
         $parseException = new CombatLogParseException(
@@ -233,13 +239,13 @@ final class ProcessCombatLogSegmentsTest extends PublicTestCase
      * @throws Exception
      */
     #[Test]
-    public function handle_givenNullSegmentsResponse_exitsEarlyWithoutExtracting(): void
+    public function handle_givenSegmentsNotUploadedYet_exitsEarlyWithoutExtracting(): void
     {
         // Arrange
         $raiderIOApiService = $this->createMockPublic(RaiderIOApiServiceInterface::class);
         $raiderIOApiService->expects($this->once())
             ->method('getCombatLogSegmentsForRun')
-            ->willReturn(null);
+            ->willReturn(CombatLogSegmentsResult::unavailable(CombatLogSegmentsUnavailableReason::NotUploadedYet));
         app()->instance(RaiderIOApiServiceInterface::class, $raiderIOApiService);
 
         $extractionService = $this->createMockPublic(CombatLogDataExtractionServiceInterface::class);
@@ -267,7 +273,7 @@ final class ProcessCombatLogSegmentsTest extends PublicTestCase
         $raiderIOApiService = $this->createMockPublic(RaiderIOApiServiceInterface::class);
         $raiderIOApiService->expects($this->once())
             ->method('getCombatLogSegmentsForRun')
-            ->willReturn(new CombatLogSegmentsResponse(sourceUserId: 1, segments: []));
+            ->willReturn(CombatLogSegmentsResult::unavailable(CombatLogSegmentsUnavailableReason::EmptySegments));
         app()->instance(RaiderIOApiServiceInterface::class, $raiderIOApiService);
 
         $extractionService = $this->createMockPublic(CombatLogDataExtractionServiceInterface::class);
@@ -295,10 +301,10 @@ final class ProcessCombatLogSegmentsTest extends PublicTestCase
         $raiderIOApiService = $this->createMockPublic(RaiderIOApiServiceInterface::class);
         $raiderIOApiService->expects($this->once())
             ->method('getCombatLogSegmentsForRun')
-            ->willReturn(new CombatLogSegmentsResponse(
+            ->willReturn(CombatLogSegmentsResult::available(new CombatLogSegmentsResponse(
                 sourceUserId: 1,
                 segments:     [new CombatLogSegment(id: 1, type: 'combat_log', downloadUrl: self::DOWNLOAD_URL_1)],
-            ));
+            )));
         app()->instance(RaiderIOApiServiceInterface::class, $raiderIOApiService);
 
         $extractionService = $this->createMockPublic(CombatLogDataExtractionServiceInterface::class);
@@ -337,10 +343,10 @@ final class ProcessCombatLogSegmentsTest extends PublicTestCase
         $raiderIOApiService = $this->createMockPublic(RaiderIOApiServiceInterface::class);
         $raiderIOApiService->expects($this->once())
             ->method('getCombatLogSegmentsForRun')
-            ->willReturn(new CombatLogSegmentsResponse(
+            ->willReturn(CombatLogSegmentsResult::available(new CombatLogSegmentsResponse(
                 sourceUserId: 1,
                 segments:     [new CombatLogSegment(id: 1, type: 'combat_log', downloadUrl: self::DOWNLOAD_URL_1)],
-            ));
+            )));
         app()->instance(RaiderIOApiServiceInterface::class, $raiderIOApiService);
 
         $extractionService = $this->createMockPublic(CombatLogDataExtractionServiceInterface::class);
@@ -408,10 +414,10 @@ final class ProcessCombatLogSegmentsTest extends PublicTestCase
         $raiderIOApiService = $this->createMockPublic(RaiderIOApiServiceInterface::class);
         $raiderIOApiService->expects($this->once())
             ->method('getCombatLogSegmentsForRun')
-            ->willReturn(new CombatLogSegmentsResponse(
+            ->willReturn(CombatLogSegmentsResult::available(new CombatLogSegmentsResponse(
                 sourceUserId: 1,
                 segments:     [new CombatLogSegment(id: 1, type: 'combat_log', downloadUrl: self::DOWNLOAD_URL_1)],
-            ));
+            )));
         app()->instance(RaiderIOApiServiceInterface::class, $raiderIOApiService);
 
         $criteriaService = $this->createMockPublic(CombatLogParsingCriteriaServiceInterface::class);
@@ -472,20 +478,20 @@ final class ProcessCombatLogSegmentsTest extends PublicTestCase
         $raiderIOApiService->expects($this->exactly(2))
             ->method('getCombatLogSegmentsForRun')
             ->willReturnOnConsecutiveCalls(
-                new CombatLogSegmentsResponse(
+                CombatLogSegmentsResult::available(new CombatLogSegmentsResponse(
                     sourceUserId: 1,
                     segments:     [
                         new CombatLogSegment(id: 1, type: 'combat_log', downloadUrl: self::DOWNLOAD_URL_1),
                         new CombatLogSegment(id: 2, type: 'combat_log', downloadUrl: self::DOWNLOAD_URL_2),
                     ],
-                ),
-                new CombatLogSegmentsResponse(
+                )),
+                CombatLogSegmentsResult::available(new CombatLogSegmentsResponse(
                     sourceUserId: 1,
                     segments:     [
                         new CombatLogSegment(id: 1, type: 'combat_log', downloadUrl: 'https://raider.io/segments/42/1.txt?refreshed=1'),
                         new CombatLogSegment(id: 2, type: 'combat_log', downloadUrl: $refreshedUrl2),
                     ],
-                ),
+                )),
             );
         app()->instance(RaiderIOApiServiceInterface::class, $raiderIOApiService);
 
@@ -535,18 +541,18 @@ final class ProcessCombatLogSegmentsTest extends PublicTestCase
     public function handle_givenExpiredUrlTwiceOnLaterSegment_refetchesOnceAndThrowsForRetry(): void
     {
         // Arrange
-        $segmentsResponse = new CombatLogSegmentsResponse(
+        $segmentsResult = CombatLogSegmentsResult::available(new CombatLogSegmentsResponse(
             sourceUserId: 1,
             segments:     [
                 new CombatLogSegment(id: 1, type: 'combat_log', downloadUrl: self::DOWNLOAD_URL_1),
                 new CombatLogSegment(id: 2, type: 'combat_log', downloadUrl: self::DOWNLOAD_URL_2),
             ],
-        );
+        ));
 
         $raiderIOApiService = $this->createMockPublic(RaiderIOApiServiceInterface::class);
         $raiderIOApiService->expects($this->exactly(2))
             ->method('getCombatLogSegmentsForRun')
-            ->willReturn($segmentsResponse);
+            ->willReturn($segmentsResult);
         app()->instance(RaiderIOApiServiceInterface::class, $raiderIOApiService);
 
         $extractionService = $this->createMockPublic(CombatLogDataExtractionServiceInterface::class);
@@ -584,10 +590,10 @@ final class ProcessCombatLogSegmentsTest extends PublicTestCase
 
         $raiderIOApiService = $this->createStubPublic(RaiderIOApiServiceInterface::class);
         $raiderIOApiService->method('getCombatLogSegmentsForRun')
-            ->willReturn(new CombatLogSegmentsResponse(
+            ->willReturn(CombatLogSegmentsResult::available(new CombatLogSegmentsResponse(
                 sourceUserId: 1,
                 segments:     [new CombatLogSegment(id: 1, type: 'combat_log', downloadUrl: $presignedUrl)],
-            ));
+            )));
         app()->instance(RaiderIOApiServiceInterface::class, $raiderIOApiService);
 
         $loggedArguments = [];
@@ -629,10 +635,10 @@ final class ProcessCombatLogSegmentsTest extends PublicTestCase
         // Arrange — a bad download that still arrives with a 2xx status, so the download itself "succeeds".
         $raiderIOApiService = $this->createStubPublic(RaiderIOApiServiceInterface::class);
         $raiderIOApiService->method('getCombatLogSegmentsForRun')
-            ->willReturn(new CombatLogSegmentsResponse(
+            ->willReturn(CombatLogSegmentsResult::available(new CombatLogSegmentsResponse(
                 sourceUserId: 1,
                 segments:     [new CombatLogSegment(id: 1, type: 'combat_log', downloadUrl: self::DOWNLOAD_URL_1)],
-            ));
+            )));
         app()->instance(RaiderIOApiServiceInterface::class, $raiderIOApiService);
 
         $extractionService = $this->createMockPublic(CombatLogDataExtractionServiceInterface::class);
@@ -673,10 +679,10 @@ final class ProcessCombatLogSegmentsTest extends PublicTestCase
         // unparsable line: it must be retried by the queue rather than reported as a permanent parse failure.
         $raiderIOApiService = $this->createStubPublic(RaiderIOApiServiceInterface::class);
         $raiderIOApiService->method('getCombatLogSegmentsForRun')
-            ->willReturn(new CombatLogSegmentsResponse(
+            ->willReturn(CombatLogSegmentsResult::available(new CombatLogSegmentsResponse(
                 sourceUserId: 1,
                 segments:     [new CombatLogSegment(id: 1, type: 'combat_log', downloadUrl: self::DOWNLOAD_URL_1)],
-            ));
+            )));
         app()->instance(RaiderIOApiServiceInterface::class, $raiderIOApiService);
 
         $extractionService = $this->createStubPublic(CombatLogDataExtractionServiceInterface::class);
@@ -708,7 +714,7 @@ final class ProcessCombatLogSegmentsTest extends PublicTestCase
         // Arrange - a run that yields nothing must not keep the budget it was dispatched on
         $raiderIOApiService = $this->createStubPublic(RaiderIOApiServiceInterface::class);
         $raiderIOApiService->method('getCombatLogSegmentsForRun')
-            ->willReturn(new CombatLogSegmentsResponse(sourceUserId: 1, segments: []));
+            ->willReturn(CombatLogSegmentsResult::unavailable(CombatLogSegmentsUnavailableReason::EmptySegments));
         app()->instance(RaiderIOApiServiceInterface::class, $raiderIOApiService);
 
         $criteriaService = $this->createMockPublic(CombatLogParsingCriteriaServiceInterface::class);
@@ -721,7 +727,7 @@ final class ProcessCombatLogSegmentsTest extends PublicTestCase
         $healthService = $this->createMockPublic(CombatLogPollingHealthServiceInterface::class);
         $healthService->expects($this->once())
             ->method('recordFailure')
-            ->with(CombatLogPollingFailureReason::SegmentsUnavailable);
+            ->with(CombatLogPollingFailureReason::SegmentsEmpty);
         $healthService->expects($this->never())->method('recordSucceeded');
         app()->instance(CombatLogPollingHealthServiceInterface::class, $healthService);
 
@@ -735,11 +741,12 @@ final class ProcessCombatLogSegmentsTest extends PublicTestCase
      * @throws Exception
      */
     #[Test]
-    public function handle_givenNullSegmentsResponse_releasesCriteriaBudgetAndCountsFailure(): void
+    public function handle_givenUpstreamError_recordsUpstreamErrorFailure(): void
     {
         // Arrange - the job counts this, not RaiderIOApiService, which also serves non-polling callers
         $raiderIOApiService = $this->createStubPublic(RaiderIOApiServiceInterface::class);
-        $raiderIOApiService->method('getCombatLogSegmentsForRun')->willReturn(null);
+        $raiderIOApiService->method('getCombatLogSegmentsForRun')
+            ->willReturn(CombatLogSegmentsResult::unavailable(CombatLogSegmentsUnavailableReason::UpstreamError));
         app()->instance(RaiderIOApiServiceInterface::class, $raiderIOApiService);
 
         $criteriaService = $this->createMockPublic(CombatLogParsingCriteriaServiceInterface::class);
@@ -751,7 +758,7 @@ final class ProcessCombatLogSegmentsTest extends PublicTestCase
         $healthService = $this->createMockPublic(CombatLogPollingHealthServiceInterface::class);
         $healthService->expects($this->once())
             ->method('recordFailure')
-            ->with(CombatLogPollingFailureReason::SegmentsUnavailable);
+            ->with(CombatLogPollingFailureReason::SegmentsUpstreamError);
         app()->instance(CombatLogPollingHealthServiceInterface::class, $healthService);
 
         // Act
@@ -769,10 +776,10 @@ final class ProcessCombatLogSegmentsTest extends PublicTestCase
         // Arrange
         $raiderIOApiService = $this->createStubPublic(RaiderIOApiServiceInterface::class);
         $raiderIOApiService->method('getCombatLogSegmentsForRun')
-            ->willReturn(new CombatLogSegmentsResponse(
+            ->willReturn(CombatLogSegmentsResult::available(new CombatLogSegmentsResponse(
                 sourceUserId: 1,
                 segments:     [new CombatLogSegment(id: 1, type: 'combat_log', downloadUrl: self::DOWNLOAD_URL_1)],
-            ));
+            )));
         app()->instance(RaiderIOApiServiceInterface::class, $raiderIOApiService);
 
         $extractionService = $this->createStubPublic(CombatLogDataExtractionServiceInterface::class);
@@ -820,10 +827,10 @@ final class ProcessCombatLogSegmentsTest extends PublicTestCase
         // Arrange
         $raiderIOApiService = $this->createStubPublic(RaiderIOApiServiceInterface::class);
         $raiderIOApiService->method('getCombatLogSegmentsForRun')
-            ->willReturn(new CombatLogSegmentsResponse(
+            ->willReturn(CombatLogSegmentsResult::available(new CombatLogSegmentsResponse(
                 sourceUserId: 1,
                 segments:     [new CombatLogSegment(id: 1, type: 'combat_log', downloadUrl: self::DOWNLOAD_URL_1)],
-            ));
+            )));
         app()->instance(RaiderIOApiServiceInterface::class, $raiderIOApiService);
 
         $extractionService = $this->createStubPublic(CombatLogDataExtractionServiceInterface::class);
@@ -914,7 +921,7 @@ final class ProcessCombatLogSegmentsTest extends PublicTestCase
     {
         // Arrange - runs dispatched outside combatlog:pollruns carry no budget to give back
         $raiderIOApiService = $this->createStubPublic(RaiderIOApiServiceInterface::class);
-        $raiderIOApiService->method('getCombatLogSegmentsForRun')->willReturn(null);
+        $raiderIOApiService->method('getCombatLogSegmentsForRun')->willReturn(CombatLogSegmentsResult::unavailable(CombatLogSegmentsUnavailableReason::NotUploadedYet));
         app()->instance(RaiderIOApiServiceInterface::class, $raiderIOApiService);
 
         $criteriaService = $this->createMockPublic(CombatLogParsingCriteriaServiceInterface::class);
@@ -925,6 +932,171 @@ final class ProcessCombatLogSegmentsTest extends PublicTestCase
         app()->call([new ProcessCombatLogSegments(new Season(), self::RUN_ID, self::COMBAT_LOG_VERSION), 'handle']);
 
         // Assert - handled by mock expectations above
+    }
+
+    /**
+     * @throws Exception
+     */
+    #[Test]
+    public function handle_givenUpstreamError_makesRunEligibleForRepoll(): void
+    {
+        // Arrange
+        Carbon::setTestNow(Carbon::parse('2026-12-09 10:00:00'));
+        config(['keystoneguru.raider_io.combat_log_polling.transient_failure_retry_delay_minutes' => 30]);
+        $this->stubSegmentsUnavailable(CombatLogSegmentsUnavailableReason::UpstreamError);
+
+        try {
+            $this->insertParsedCombatLog(retryAfter: null, updatedAt: Carbon::now());
+
+            // Act
+            app()->call([$this->retryableJob(mayRetry: true), 'handle']);
+
+            // Assert
+            $retryAfter = ParsedCombatLog::query()->where('run_id', self::RETRY_RUN_ID)->firstOrFail()->retry_after?->toDateTimeString();
+            $this->assertSame('2026-12-09 10:30:00', $retryAfter);
+            $this->assertSame([self::RETRY_RUN_ID], $this->repository()->getRunIdsNotDueForRetry([self::RETRY_RUN_ID], Carbon::now()));
+            $this->assertSame([], $this->repository()->getRunIdsNotDueForRetry([self::RETRY_RUN_ID], Carbon::parse('2026-12-09 10:30:00')));
+        } finally {
+            ParsedCombatLog::query()->where('run_id', self::RETRY_RUN_ID)->delete();
+            Carbon::setTestNow();
+        }
+    }
+
+    /**
+     * @throws Exception
+     */
+    #[Test]
+    public function handle_givenNotUploadedYet_keepsRunBlacklisted(): void
+    {
+        // Arrange
+        $this->stubSegmentsUnavailable(CombatLogSegmentsUnavailableReason::NotUploadedYet);
+
+        try {
+            $this->insertParsedCombatLog(retryAfter: null, updatedAt: Carbon::now());
+
+            // Act
+            app()->call([$this->retryableJob(mayRetry: true), 'handle']);
+
+            // Assert
+            $this->assertNull(ParsedCombatLog::query()->where('run_id', self::RETRY_RUN_ID)->value('retry_after'));
+        } finally {
+            ParsedCombatLog::query()->where('run_id', self::RETRY_RUN_ID)->delete();
+        }
+    }
+
+    /**
+     * The row, not the job, remembers that the run already had its retry: even a job that may retry (a
+     * redelivered first attempt) must not hand the run a second one.
+     *
+     * @throws Exception
+     */
+    #[Test]
+    public function handle_givenSecondUpstreamError_keepsRunBlacklisted(): void
+    {
+        // Arrange
+        $this->stubSegmentsUnavailable(CombatLogSegmentsUnavailableReason::UpstreamError);
+        $spentRetryAfter = Carbon::now()->subHour()->startOfSecond();
+
+        try {
+            $this->insertParsedCombatLog(retryAfter: $spentRetryAfter, updatedAt: Carbon::now()->subMinutes(30));
+
+            // Act
+            app()->call([$this->retryableJob(mayRetry: true), 'handle']);
+
+            // Assert
+            $retryAfter = ParsedCombatLog::query()->where('run_id', self::RETRY_RUN_ID)->firstOrFail()->retry_after?->toDateTimeString();
+            $this->assertSame($spentRetryAfter->toDateTimeString(), $retryAfter);
+        } finally {
+            ParsedCombatLog::query()->where('run_id', self::RETRY_RUN_ID)->delete();
+        }
+    }
+
+    /**
+     * A --force run, or the retry itself, is dispatched without leave to retry: its row may well be one of
+     * a run that parsed fine before.
+     *
+     * @throws Exception
+     */
+    #[Test]
+    public function handle_givenUpstreamErrorOnAJobThatMayNotRetry_keepsRunBlacklisted(): void
+    {
+        // Arrange
+        $this->stubSegmentsUnavailable(CombatLogSegmentsUnavailableReason::UpstreamError);
+
+        try {
+            $this->insertParsedCombatLog(retryAfter: null, updatedAt: Carbon::now());
+
+            // Act
+            app()->call([$this->retryableJob(mayRetry: false), 'handle']);
+
+            // Assert
+            $this->assertNull(ParsedCombatLog::query()->where('run_id', self::RETRY_RUN_ID)->value('retry_after'));
+        } finally {
+            ParsedCombatLog::query()->where('run_id', self::RETRY_RUN_ID)->delete();
+        }
+    }
+
+    /**
+     * @throws Exception
+     */
+    #[Test]
+    public function handle_givenRetryDelayOfZero_stillSchedulesARetryThatComesDue(): void
+    {
+        // Arrange
+        Carbon::setTestNow(Carbon::parse('2026-12-09 10:00:00'));
+        config(['keystoneguru.raider_io.combat_log_polling.transient_failure_retry_delay_minutes' => 0]);
+        $this->stubSegmentsUnavailable(CombatLogSegmentsUnavailableReason::UpstreamError);
+
+        try {
+            $this->insertParsedCombatLog(retryAfter: null, updatedAt: Carbon::now());
+
+            // Act
+            app()->call([$this->retryableJob(mayRetry: true), 'handle']);
+
+            // Assert
+            $retryAfter = ParsedCombatLog::query()->where('run_id', self::RETRY_RUN_ID)->firstOrFail()->retry_after?->toDateTimeString();
+            $this->assertSame('2026-12-09 10:01:00', $retryAfter);
+        } finally {
+            ParsedCombatLog::query()->where('run_id', self::RETRY_RUN_ID)->delete();
+            Carbon::setTestNow();
+        }
+    }
+
+    /**
+     * A failing scheduleRetry() fails the attempt, and the queue retries it: the budget must still be held
+     * then, or the retried attempt would give it back a second time.
+     *
+     * @throws Exception
+     */
+    #[Test]
+    public function handle_givenScheduleRetryThrows_keepsTheCriteriaBudget(): void
+    {
+        // Arrange
+        $this->stubSegmentsUnavailable(CombatLogSegmentsUnavailableReason::UpstreamError);
+
+        $timesReleased   = 0;
+        $criteriaService = $this->createStubPublic(CombatLogParsingCriteriaServiceInterface::class);
+        $criteriaService->method('releaseParsed')->willReturnCallback(static function () use (&$timesReleased): void {
+            $timesReleased++;
+        });
+        app()->instance(CombatLogParsingCriteriaServiceInterface::class, $criteriaService);
+
+        $repository = $this->createStubPublic(ParsedCombatLogRepositoryInterface::class);
+        $repository->method('scheduleRetry')->willThrowException(new RuntimeException('Deadlock found'));
+        app()->instance(ParsedCombatLogRepositoryInterface::class, $repository);
+
+        // Act
+        $thrown = null;
+
+        try {
+            app()->call([$this->retryableJob(mayRetry: true), 'handle']);
+        } catch (RuntimeException $e) {
+            $thrown = $e;
+        }
+
+        // Assert
+        $this->assertSame(0, $timesReleased);
+        $this->assertInstanceOf(RuntimeException::class, $thrown);
     }
 
     /**
@@ -940,6 +1112,44 @@ final class ProcessCombatLogSegmentsTest extends PublicTestCase
             new CombatLogParsingCriterionCheck(Dungeon::class, 1, $band),
             new CombatLogParsingCriterionCheck(CharacterClassSpecialization::class, 2, $band),
         ];
+    }
+
+    private function stubSegmentsUnavailable(CombatLogSegmentsUnavailableReason $reason): void
+    {
+        $raiderIOApiService = $this->createStubPublic(RaiderIOApiServiceInterface::class);
+        $raiderIOApiService->method('getCombatLogSegmentsForRun')->willReturn(CombatLogSegmentsResult::unavailable($reason));
+        app()->instance(RaiderIOApiServiceInterface::class, $raiderIOApiService);
+
+        app()->instance(CombatLogParsingCriteriaServiceInterface::class, $this->createStubPublic(CombatLogParsingCriteriaServiceInterface::class));
+        app()->instance(CombatLogPollingHealthServiceInterface::class, $this->createStubPublic(CombatLogPollingHealthServiceInterface::class));
+    }
+
+    private function insertParsedCombatLog(?Carbon $retryAfter, Carbon $updatedAt): void
+    {
+        ParsedCombatLog::query()->insert([
+            'run_id'      => self::RETRY_RUN_ID,
+            'retry_after' => $retryAfter,
+            'created_at'  => $updatedAt,
+            'updated_at'  => $updatedAt,
+        ]);
+    }
+
+    private function retryableJob(bool $mayRetry): ProcessCombatLogSegments
+    {
+        return new ProcessCombatLogSegments(
+            new Season(),
+            self::RETRY_RUN_ID,
+            self::COMBAT_LOG_VERSION,
+            null,
+            $this->criteria(),
+            self::CRITERIA_DATE,
+            $mayRetry,
+        );
+    }
+
+    private function repository(): ParsedCombatLogRepositoryInterface
+    {
+        return app(ParsedCombatLogRepositoryInterface::class);
     }
 
     private function jobWithCriteria(): ProcessCombatLogSegments

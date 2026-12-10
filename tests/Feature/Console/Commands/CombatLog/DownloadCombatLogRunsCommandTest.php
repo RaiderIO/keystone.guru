@@ -6,6 +6,8 @@ use App\Console\Commands\CombatLog\DownloadCombatLogRunsCommand;
 use App\Models\Season;
 use App\Service\RaiderIO\Dtos\CombatLogSegment;
 use App\Service\RaiderIO\Dtos\CombatLogSegmentsResponse;
+use App\Service\RaiderIO\Dtos\CombatLogSegmentsResult;
+use App\Service\RaiderIO\Enums\CombatLogSegmentsUnavailableReason;
 use App\Service\RaiderIO\RaiderIOApiServiceInterface;
 use App\Service\Season\SeasonServiceInterface;
 use Illuminate\Support\Facades\File;
@@ -71,7 +73,7 @@ final class DownloadCombatLogRunsCommandTest extends PublicTestCase
         $expectation = $raiderIOServiceMock->shouldReceive('getCombatLogSegmentsForRun');
         $expectation->once()
             ->with($this->season, $runId, null)
-            ->andReturn(new CombatLogSegmentsResponse(sourceUserId: 1, segments: $segments));
+            ->andReturn(CombatLogSegmentsResult::available(new CombatLogSegmentsResponse(sourceUserId: 1, segments: $segments)));
 
         /** @var RaiderIOApiServiceInterface $raiderIOService */
         $raiderIOService = $raiderIOServiceMock;
@@ -116,7 +118,7 @@ final class DownloadCombatLogRunsCommandTest extends PublicTestCase
         $expectation = $raiderIOServiceMock->shouldReceive('getCombatLogSegmentsForRun');
         $expectation->once()
             ->with($this->season, $runId, 'season-mn-2-ptr')
-            ->andReturn(new CombatLogSegmentsResponse(sourceUserId: 1, segments: $segments));
+            ->andReturn(CombatLogSegmentsResult::available(new CombatLogSegmentsResponse(sourceUserId: 1, segments: $segments)));
 
         /** @var RaiderIOApiServiceInterface $raiderIOService */
         $raiderIOService = $raiderIOServiceMock;
@@ -147,7 +149,7 @@ final class DownloadCombatLogRunsCommandTest extends PublicTestCase
         $expectation = $raiderIOServiceMock->shouldReceive('getCombatLogSegmentsForRun');
         $expectation->once()
             ->with($this->season, $runId, null)
-            ->andReturn(null);
+            ->andReturn(CombatLogSegmentsResult::unavailable(CombatLogSegmentsUnavailableReason::NotUploadedYet));
 
         /** @var RaiderIOApiServiceInterface $raiderIOService */
         $raiderIOService = $raiderIOServiceMock;
@@ -237,7 +239,7 @@ final class DownloadCombatLogRunsCommandTest extends PublicTestCase
         $expectation = $raiderIOServiceMock->shouldReceive('getCombatLogSegmentsForRun');
         $expectation->once()
             ->with($this->season, $runId, null)
-            ->andReturn(new CombatLogSegmentsResponse(sourceUserId: 1, segments: $segments));
+            ->andReturn(CombatLogSegmentsResult::available(new CombatLogSegmentsResponse(sourceUserId: 1, segments: $segments)));
 
         /** @var RaiderIOApiServiceInterface $raiderIOService */
         $raiderIOService = $raiderIOServiceMock;

@@ -11,6 +11,9 @@ use Illuminate\Support\Carbon;
  * @property int         $id
  * @property string|null $combat_log_path
  * @property int|null    $run_id          The Raider.IO run this combat log belongs to, written by PollCombatLogRunsCommand.
+ * @property Carbon|null $retry_after     Set once, when the run's first attempt hit a transient Raider.IO failure: the
+ *                                        poll may re-dispatch it once this has passed. The retry is spent once
+ *                                        updated_at has moved past it; it is never set a second time.
  * @property bool        $extracted_data
  *
  * @property Carbon|null $created_at
@@ -29,6 +32,7 @@ class ParsedCombatLog extends Model
     protected $fillable = [
         'combat_log_path',
         'run_id',
+        'retry_after',
         'extracted_data',
         'created_at',
         'updated_at',
@@ -37,7 +41,8 @@ class ParsedCombatLog extends Model
     public function casts(): array
     {
         return [
-            'run_id' => 'integer',
+            'run_id'      => 'integer',
+            'retry_after' => 'datetime',
         ];
     }
 }

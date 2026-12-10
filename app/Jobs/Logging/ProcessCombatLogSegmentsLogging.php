@@ -11,13 +11,15 @@ class ProcessCombatLogSegmentsLogging extends StructuredLogging implements Proce
         $this->start(__METHOD__, get_defined_vars());
     }
 
-    public function handleSegmentsNotAvailable(int $runId): void
+    public function handleSegmentsNotAvailable(int $runId, string $reason): void
     {
-        // Fires for two distinct callers (#3918), both an expected, recurring state rather than a
-        // broken integration: getCombatLogSegmentsForRun() returned null (in which case
-        // RaiderIOApiServiceLogging already logged the specific reason, at warning or info depending
-        // on cause), or it returned a well-formed response whose segments array is simply empty (no
-        // upstream log at all for that case - this is the only signal). Neither should page Sentry.
+        // RaiderIOApiServiceLogging already logged the upstream answer, at warning or info depending on
+        // the reason; the hourly polling health summary is what alerts, so this must not page Sentry.
+        $this->info(__METHOD__, get_defined_vars());
+    }
+
+    public function handleRetryScheduled(int $runId, string $retryAfter): void
+    {
         $this->info(__METHOD__, get_defined_vars());
     }
 

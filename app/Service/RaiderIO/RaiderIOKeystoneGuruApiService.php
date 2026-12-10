@@ -8,11 +8,13 @@ use App\Service\CombatLogEvent\CombatLogEventServiceInterface;
 use App\Service\CombatLogEvent\Dtos\CombatLogEventFilter;
 use App\Service\RaiderIO\Dtos\CombatLogSegment;
 use App\Service\RaiderIO\Dtos\CombatLogSegmentsResponse;
+use App\Service\RaiderIO\Dtos\CombatLogSegmentsResult;
 use App\Service\RaiderIO\Dtos\HeatmapDataFilter;
 use App\Service\RaiderIO\Dtos\HeatmapDataResponse\HeatmapDataResponse;
 use App\Service\RaiderIO\Dtos\SearchAdvancedRun;
 use App\Service\RaiderIO\Dtos\SearchAdvancedRunsFilter;
 use App\Service\RaiderIO\Dtos\SearchAdvancedRunsResponse;
+use App\Service\RaiderIO\Enums\CombatLogSegmentsUnavailableReason;
 use App\Service\RaiderIO\Enums\RaiderIOFaction;
 use App\Service\Season\SeasonServiceInterface;
 use Illuminate\Support\Facades\Storage;
@@ -84,18 +86,18 @@ class RaiderIOKeystoneGuruApiService implements RaiderIOApiServiceInterface
         return new SearchAdvancedRunsResponse($runs, count($runs));
     }
 
-    public function getCombatLogSegmentsForRun(Season $season, int $runId, ?string $seasonSlug = null): ?CombatLogSegmentsResponse
+    public function getCombatLogSegmentsForRun(Season $season, int $runId, ?string $seasonSlug = null): CombatLogSegmentsResult
     {
         $zipFiles = $this->getS3ZipFiles();
 
         if (empty($zipFiles)) {
-            return null;
+            return CombatLogSegmentsResult::unavailable(CombatLogSegmentsUnavailableReason::NotUploadedYet);
         }
 
         $s3Path = $zipFiles[array_rand($zipFiles)] ?? null;
 
         if ($s3Path === null) {
-            return null;
+            return CombatLogSegmentsResult::unavailable(CombatLogSegmentsUnavailableReason::NotUploadedYet);
         }
 
         try {
@@ -104,7 +106,7 @@ class RaiderIOKeystoneGuruApiService implements RaiderIOApiServiceInterface
             $downloadUrl = Storage::disk('s3_combat_logs')->url($s3Path);
         }
 
-        return new CombatLogSegmentsResponse(
+        return CombatLogSegmentsResult::available(new CombatLogSegmentsResponse(
             sourceUserId: 0,
             segments:     [
                 new CombatLogSegment(
@@ -113,7 +115,7 @@ class RaiderIOKeystoneGuruApiService implements RaiderIOApiServiceInterface
                     downloadUrl: $downloadUrl,
                 ),
             ],
-        );
+        ));
     }
 
     /**

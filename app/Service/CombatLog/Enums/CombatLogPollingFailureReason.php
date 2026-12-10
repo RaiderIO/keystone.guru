@@ -2,6 +2,8 @@
 
 namespace App\Service\CombatLog\Enums;
 
+use App\Service\RaiderIO\Enums\CombatLogSegmentsUnavailableReason;
+
 /**
  * The ways a polled Raider.IO run can fail to yield combat log data. Individually none of these are
  * worth reporting - they are the normal background noise of an upstream API that occasionally 502s
@@ -13,12 +15,17 @@ enum CombatLogPollingFailureReason: string
     /** Raider.IO answered the search API with something that isn't a run listing (typically a Cloudflare 5xx page). */
     case SearchApiError = 'search_api_error';
 
-    /**
-     * Raider.IO yielded no usable combat log segments for a polled run - not uploaded yet, an API
-     * error, or an empty segments array. Which of the three it was stays in the logs; for the volume
-     * signal this aggregate is, they are the same thing: a run that gave us nothing.
-     */
-    case SegmentsUnavailable = 'segments_unavailable';
+    /** Raider.IO has no logged run, source or segment for a polled run yet. */
+    case SegmentsNotUploadedYet = 'segments_not_uploaded_yet';
+
+    /** Raider.IO's segments endpoint answered a polled run with a 5xx, an error page or an unexpected 404. */
+    case SegmentsUpstreamError = 'segments_upstream_error';
+
+    /** Raider.IO's segments endpoint refused our access key with a 401 or 403. */
+    case SegmentsAccessDenied = 'segments_access_denied';
+
+    /** Raider.IO answered a polled run with an empty segment list: every segment it had was errored. */
+    case SegmentsEmpty = 'segments_empty';
 
     /**
      * A segment failed to download in a way no retry fixes - a body that cannot be decoded, or a 4xx
@@ -34,4 +41,14 @@ enum CombatLogPollingFailureReason: string
 
     /** The combat log downloaded fine, but a line in it could not be parsed. */
     case ParseFailed = 'parse_failed';
+
+    public static function forSegmentsUnavailable(CombatLogSegmentsUnavailableReason $reason): self
+    {
+        return match ($reason) {
+            CombatLogSegmentsUnavailableReason::NotUploadedYet => self::SegmentsNotUploadedYet,
+            CombatLogSegmentsUnavailableReason::UpstreamError  => self::SegmentsUpstreamError,
+            CombatLogSegmentsUnavailableReason::AccessDenied   => self::SegmentsAccessDenied,
+            CombatLogSegmentsUnavailableReason::EmptySegments  => self::SegmentsEmpty,
+        };
+    }
 }

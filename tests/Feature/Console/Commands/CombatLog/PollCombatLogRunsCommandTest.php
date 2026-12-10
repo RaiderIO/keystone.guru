@@ -243,6 +243,196 @@ final class PollCombatLogRunsCommandTest extends PublicTestCase
     }
 
     /**
+     * @throws Exception
+     */
+    #[Test]
+    public function handle_givenRunWithoutARow_dispatchesItWithLeaveToRetry(): void
+    {
+        // Arrange
+        Bus::fake();
+
+        $run = $this->makeRun(9104, $this->challengeModeId);
+
+        $criteriaService = $this->makeCriteriaService(eligibleDungeons: collect([$this->dungeon]));
+        $criteriaService->method('shouldParse')->willReturn(true);
+        app()->instance(CombatLogParsingCriteriaServiceInterface::class, $criteriaService);
+
+        $this->mockRaiderIOApiService(spreadRuns: [$run]);
+
+        try {
+            // Act
+            $this->artisan('combatlog:pollruns')->assertSuccessful();
+
+            // Assert
+            Bus::assertDispatched(ProcessCombatLogSegments::class, function (ProcessCombatLogSegments $job): bool {
+                $this->assertTrue((new ReflectionClass($job))->getProperty('mayRetry')->getValue($job));
+
+                return true;
+            });
+        } finally {
+            ParsedCombatLog::query()->where('run_id', $run->id)->delete();
+        }
+    }
+
+    /**
+     * @throws Exception
+     */
+    #[Test]
+    public function handle_givenRunDueForRetry_redispatchesItWithoutAnotherRetry(): void
+    {
+        // Arrange
+        Bus::fake();
+
+        $runId = 9101;
+        $run   = $this->makeRun($runId, $this->challengeModeId);
+
+        $criteriaService = $this->makeCriteriaService(eligibleDungeons: collect([$this->dungeon]));
+        $criteriaService->method('shouldParse')->willReturn(true);
+        app()->instance(CombatLogParsingCriteriaServiceInterface::class, $criteriaService);
+
+        $this->mockRaiderIOApiService(spreadRuns: [$run]);
+
+        try {
+            $this->insertParsedCombatLogWithRetry($runId, retryAfter: Carbon::now()->subMinute(), updatedAt: Carbon::now()->subHour());
+
+            // Act
+            $this->artisan('combatlog:pollruns')->assertSuccessful();
+
+            // Assert
+            Bus::assertDispatchedTimes(ProcessCombatLogSegments::class, 1);
+            Bus::assertDispatched(ProcessCombatLogSegments::class, function (ProcessCombatLogSegments $job): bool {
+                $this->assertFalse((new ReflectionClass($job))->getProperty('mayRetry')->getValue($job));
+
+                return true;
+            });
+        } finally {
+            ParsedCombatLog::query()->where('run_id', $runId)->delete();
+        }
+    }
+
+    /**
+     * @throws Exception
+     */
+    #[Test]
+    public function handle_givenRunDueForRetryPolledTwice_redispatchesItOnlyOnce(): void
+    {
+        // Arrange
+        Bus::fake();
+
+        $runId = 9102;
+        $run   = $this->makeRun($runId, $this->challengeModeId);
+
+        // Counted at the budget rather than on the bus: the job's unique lock is never released under
+        // Bus::fake(), so it alone would swallow a second dispatch that production would let through.
+        $timesRecorded   = 0;
+        $criteriaService = $this->makeCriteriaService(eligibleDungeons: collect([$this->dungeon]));
+        $criteriaService->method('shouldParse')->willReturn(true);
+        $criteriaService->method('recordParsed')->willReturnCallback(static function () use (&$timesRecorded): void {
+            $timesRecorded++;
+        });
+        app()->instance(CombatLogParsingCriteriaServiceInterface::class, $criteriaService);
+
+        $this->mockRaiderIOApiService(spreadRuns: [$run]);
+
+        $firstPoll = Carbon::now()->startOfSecond();
+
+        try {
+            $this->insertParsedCombatLogWithRetry($runId, retryAfter: $firstPoll->copy()->subMinute(), updatedAt: $firstPoll->copy()->subHour());
+
+            // Act
+            Carbon::setTestNow($firstPoll);
+            $this->artisan('combatlog:pollruns')->assertSuccessful();
+            Carbon::setTestNow($firstPoll->copy()->addHour());
+            $this->artisan('combatlog:pollruns')->assertSuccessful();
+
+            // Assert
+            $this->assertSame(1, $timesRecorded);
+        } finally {
+            Carbon::setTestNow();
+            ParsedCombatLog::query()->where('run_id', $runId)->delete();
+        }
+    }
+
+    /**
+     * @throws Exception
+     */
+    #[Test]
+    public function handle_givenRetryDispatchThrows_redispatchesItOnceOnALaterPoll(): void
+    {
+        // Arrange
+        Bus::fake();
+
+        $runId = 9105;
+        $run   = $this->makeRun($runId, $this->challengeModeId);
+
+        $timesRecorded   = 0;
+        $criteriaService = $this->makeCriteriaService(eligibleDungeons: collect([$this->dungeon]));
+        $criteriaService->method('shouldParse')->willReturn(true);
+        $criteriaService->method('recordParsed')->willReturnCallback(static function () use (&$timesRecorded): void {
+            if (++$timesRecorded === 1) {
+                throw new RuntimeException('criteria table unavailable');
+            }
+        });
+        app()->instance(CombatLogParsingCriteriaServiceInterface::class, $criteriaService);
+
+        $this->mockRaiderIOApiService(spreadRuns: [$run]);
+
+        $firstPoll = Carbon::now()->startOfSecond();
+
+        try {
+            $this->insertParsedCombatLogWithRetry($runId, retryAfter: $firstPoll->copy()->subMinute(), updatedAt: $firstPoll->copy()->subHour());
+
+            Carbon::setTestNow($firstPoll);
+
+            try {
+                $this->artisan('combatlog:pollruns')->run();
+            } catch (RuntimeException) {
+            }
+
+            // Act
+            Carbon::setTestNow($firstPoll->copy()->addHour());
+            $this->artisan('combatlog:pollruns')->assertSuccessful();
+
+            // Assert
+            Bus::assertDispatchedTimes(ProcessCombatLogSegments::class, 1);
+        } finally {
+            Carbon::setTestNow();
+            ParsedCombatLog::query()->where('run_id', $runId)->delete();
+        }
+    }
+
+    /**
+     * @throws Exception
+     */
+    #[Test]
+    public function handle_givenRetryNotDueYet_skipsRun(): void
+    {
+        // Arrange
+        Bus::fake();
+
+        $runId = 9103;
+        $run   = $this->makeRun($runId, $this->challengeModeId);
+
+        $criteriaService = $this->makeCriteriaService(eligibleDungeons: collect([$this->dungeon]));
+        $criteriaService->method('shouldParse')->willReturn(true);
+        app()->instance(CombatLogParsingCriteriaServiceInterface::class, $criteriaService);
+
+        $this->mockRaiderIOApiService(spreadRuns: [$run]);
+
+        try {
+            $this->insertParsedCombatLogWithRetry($runId, retryAfter: Carbon::now()->addMinutes(20), updatedAt: Carbon::now()->subMinutes(10));
+
+            // Act
+            $this->artisan('combatlog:pollruns')->assertSuccessful();
+
+            // Assert
+            Bus::assertNotDispatched(ProcessCombatLogSegments::class);
+        } finally {
+            ParsedCombatLog::query()->where('run_id', $runId)->delete();
+        }
+    }
+
+    /**
      * Two containers firing the same top-of-hour poll (#4439): the other process inserts the run
      * between this one's already-parsed lookup and its own insert. The unique index on run_id is
      * the arbiter; the loser must count the run as skipped instead of crashing, dispatching a
@@ -1371,6 +1561,16 @@ final class PollCombatLogRunsCommandTest extends PublicTestCase
         }
 
         return $offsets;
+    }
+
+    private function insertParsedCombatLogWithRetry(int $runId, Carbon $retryAfter, Carbon $updatedAt): void
+    {
+        ParsedCombatLog::query()->insert([
+            'run_id'      => $runId,
+            'retry_after' => $retryAfter,
+            'created_at'  => $updatedAt,
+            'updated_at'  => $updatedAt,
+        ]);
     }
 
     /**

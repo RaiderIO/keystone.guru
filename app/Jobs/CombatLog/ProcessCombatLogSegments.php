@@ -5,6 +5,7 @@ namespace App\Jobs\CombatLog;
 use App\Jobs\Enums\QueueName;
 use App\Jobs\Logging\ProcessCombatLogSegmentsLoggingInterface;
 use App\Models\Season;
+use App\Repositories\Interfaces\CombatLog\ParsedCombatLogRepositoryInterface;
 use App\Service\CombatLog\CombatLogDataExtractionServiceInterface;
 use App\Service\CombatLog\CombatLogParsingCriteriaServiceInterface;
 use App\Service\CombatLog\CombatLogPollingHealthServiceInterface;
@@ -24,6 +25,7 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
+use Illuminate\Support\Carbon;
 use RuntimeException;
 use Throwable;
 
@@ -38,6 +40,9 @@ use Throwable;
  * blacklisted by the parsed_combat_logs row combatlog:pollruns wrote for it, so it is never picked up
  * again. What it must not also keep is the parsing budget it was handed on dispatch: that is given back
  * here, so the next hourly poll spends it on a run that does yield data (#4173).
+ *
+ * The one exception is a first attempt lost to a Raider.IO outage (a 5xx or a 401/403 on the segments
+ * endpoint): its row gets a retry_after, and the poll may dispatch it once more after that.
  */
 class ProcessCombatLogSegments implements ShouldBeUnique, ShouldQueue
 {
@@ -60,6 +65,9 @@ class ProcessCombatLogSegments implements ShouldBeUnique, ShouldQueue
      *                                                       because a retried or backlogged job can end up releasing
      *                                                       after midnight, and Carbon::now() would then decrement a
      *                                                       different day's row than the one that was incremented.
+     * @param bool                             $mayRetry     Whether a transient segments failure may schedule this run's
+     *                                                       one re-dispatch: only for the poll's first dispatch of a run,
+     *                                                       never for that re-dispatch or for a --force run.
      */
     public function __construct(
         private readonly Season                        $season,
@@ -68,6 +76,7 @@ class ProcessCombatLogSegments implements ShouldBeUnique, ShouldQueue
         private readonly ?CombatLogRunContextInterface $runContext = null,
         private readonly array                         $criteria = [],
         private readonly ?string                       $criteriaDate = null,
+        private readonly bool                          $mayRetry = false,
     ) {
         $this->queue = QueueName::CombatLogProcess->queueName();
     }
@@ -76,6 +85,7 @@ class ProcessCombatLogSegments implements ShouldBeUnique, ShouldQueue
         RaiderIOApiServiceInterface              $raiderIOApiService,
         CombatLogDataExtractionServiceInterface  $extractionService,
         CombatLogPollingHealthServiceInterface   $healthService,
+        ParsedCombatLogRepositoryInterface       $parsedCombatLogRepository,
         ProcessCombatLogSegmentsLoggingInterface $log,
     ): void {
         $log->handleStart($this->runId, $this->combatLogVersion);
@@ -85,23 +95,30 @@ class ProcessCombatLogSegments implements ShouldBeUnique, ShouldQueue
         $result    = false;
 
         try {
-            $segmentsResponse = $raiderIOApiService->getCombatLogSegmentsForRun($this->season, $this->runId);
+            $segmentsResult = $raiderIOApiService->getCombatLogSegmentsForRun($this->season, $this->runId);
 
-            if ($segmentsResponse === null || empty($segmentsResponse->segments)) {
-                $log->handleSegmentsNotAvailable($this->runId);
+            if ($segmentsResult->unavailableReason !== null) {
+                $log->handleSegmentsNotAvailable($this->runId, $segmentsResult->unavailableReason->value);
+
+                // First, so a database error here fails the attempt before anything is counted or released:
+                // the queue's retry then neither counts the failure twice nor gives the budget back twice.
+                if ($segmentsResult->unavailableReason->isTransient()) {
+                    $this->scheduleRetry($parsedCombatLogRepository, $log);
+                }
 
                 // Counted here rather than in RaiderIOApiService, which serves callers that have
                 // nothing to do with polling (the internal API, combatlog:downloadruns): only a run
-                // this job was handed is a polled run. Which flavour of nothing came back - a 404,
-                // an error page, an empty segments array - is in the logs; here they are one thing.
-                $healthService->recordFailure(CombatLogPollingFailureReason::SegmentsUnavailable);
+                // this job was handed is a polled run.
+                $healthService->recordFailure(
+                    CombatLogPollingFailureReason::forSegmentsUnavailable($segmentsResult->unavailableReason),
+                );
 
                 $this->releaseCriteriaBudget();
 
                 return;
             }
 
-            $segments = $segmentsResponse->segments;
+            $segments = $segmentsResult->getSegments();
             usort($segments, fn(CombatLogSegment $a, CombatLogSegment $b): int => $a->id <=> $b->id);
 
             // Download every part first while the presigned URLs are still fresh, then extract each.
@@ -246,6 +263,26 @@ class ProcessCombatLogSegments implements ShouldBeUnique, ShouldQueue
             ->releaseParsed($this->combatLogVersion, $this->criteria, $this->criteriaDate);
     }
 
+    private function scheduleRetry(
+        ParsedCombatLogRepositoryInterface       $parsedCombatLogRepository,
+        ProcessCombatLogSegmentsLoggingInterface $log,
+    ): void {
+        // A job serialized before $mayRetry existed is restored with it uninitialized; see releaseCriteriaBudget().
+        // @phpstan-ignore isset.property
+        if (!isset($this->mayRetry) || !$this->mayRetry) {
+            return;
+        }
+
+        // A retry_after of now would equal the updated_at scheduleRetry() writes, and never come due.
+        $retryAfter = Carbon::now()->addMinutes(
+            max(1, (int)config('keystoneguru.raider_io.combat_log_polling.transient_failure_retry_delay_minutes')),
+        );
+
+        if ($parsedCombatLogRepository->scheduleRetry($this->runId, $retryAfter)) {
+            $log->handleRetryScheduled($this->runId, $retryAfter->toDateTimeString());
+        }
+    }
+
     /**
      * Segments are downloaded one after another on URLs that were all signed up front, so a slow earlier
      * segment can run a later one's URL past its expiry. Such a segment gets exactly one retry on a freshly
@@ -271,7 +308,7 @@ class ProcessCombatLogSegments implements ShouldBeUnique, ShouldQueue
             $downloadResult->errorNumber,
         );
 
-        $refreshedSegments = $raiderIOApiService->getCombatLogSegmentsForRun($this->season, $this->runId)->segments ?? [];
+        $refreshedSegments = $raiderIOApiService->getCombatLogSegmentsForRun($this->season, $this->runId)->getSegments();
         foreach ($refreshedSegments as $refreshedSegment) {
             if ($refreshedSegment->id === $segment->id) {
                 return $this->curlDownloadToFile($refreshedSegment->downloadUrl, $tempPath);

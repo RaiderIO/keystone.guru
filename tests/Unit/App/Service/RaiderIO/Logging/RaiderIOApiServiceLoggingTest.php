@@ -45,7 +45,7 @@ final class RaiderIOApiServiceLoggingTest extends PublicTestCase
         $log = app(RaiderIOApiServiceLoggingInterface::class);
 
         // Act
-        $log->getCombatLogSegmentsForRunNotYetAvailable(37830910, 'https://raider.io/segments', '{"statusCode":404}');
+        $log->getCombatLogSegmentsForRunNotYetAvailable(37830910, 'https://raider.io/segments', 404, '{"statusCode":404}');
     }
 
     /**
@@ -68,7 +68,7 @@ final class RaiderIOApiServiceLoggingTest extends PublicTestCase
         $log = app(RaiderIOApiServiceLoggingInterface::class);
 
         // Act
-        $log->getCombatLogSegmentsForRunInvalidResponse(37830910, 'https://raider.io/segments', 'not json');
+        $log->getCombatLogSegmentsForRunInvalidResponse(37830910, 'https://raider.io/segments', 502, 0, 'not json');
     }
 
     /**
