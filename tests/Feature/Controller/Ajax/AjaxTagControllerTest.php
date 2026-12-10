@@ -709,7 +709,7 @@ final class AjaxTagControllerTest extends PublicTestCase
             // Arrange
             $member = $this->createUserWithUserRole();
             $team   = $this->createTeam();
-            $team->addMember($member, TeamUser::ROLE_MEMBER);
+            $team->addMember($member, TeamUserRole::Member);
             $route   = DungeonRoute::factory()->create(['author_id' => $member->id]);
             $tag     = $this->createTeamTag($team, $route);
             $newName = sprintf('test-tag-renamed-%s', fake()->uuid());
