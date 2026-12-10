@@ -5,6 +5,7 @@ namespace App\Http\Controllers\AdminTools;
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\Traits\ChangesMapping;
 use App\Models\Dungeon;
+use App\Models\Npc\NpcAggressiveness;
 use App\Models\Npc\NpcClassification;
 use App\Models\Npc\NpcType;
 use App\Repositories\Interfaces\DungeonRepositoryInterface;
@@ -59,9 +60,9 @@ class AdminToolsNpcController extends Controller
         ];
 
         $aggressivenessMapping = [
-            -1 => 'aggressive',
-            0  => 'neutral',
-            1  => 'friendly',
+            -1 => NpcAggressiveness::Aggressive,
+            0  => NpcAggressiveness::Neutral,
+            1  => NpcAggressiveness::Friendly,
         ];
 
         $classificationMapping = [
@@ -103,7 +104,7 @@ class AdminToolsNpcController extends Controller
                 // This will be converted to a translation with localization:exportnpcnames!
                 $npcCandidate->name = $npcData['name'];
 
-                $npcCandidate->aggressiveness = isset($npcData['react']) && is_array($npcData['react']) ? $aggressivenessMapping[$npcData['react'][0] ?? -1] : 'aggressive';
+                $npcCandidate->aggressiveness = isset($npcData['react']) && is_array($npcData['react']) ? $aggressivenessMapping[$npcData['react'][0] ?? -1] : NpcAggressiveness::Aggressive;
 
                 $existed = $npcCandidate->exists;
                 if ($npcCandidate->save()) {

@@ -7,6 +7,7 @@ use App\Http\Requests\Webhook\WowheadPageRequest;
 use App\Models\Dungeon;
 use App\Models\GameVersion\GameVersion;
 use App\Models\Npc\Npc;
+use App\Models\Npc\NpcAggressiveness;
 use App\Models\Npc\NpcClass;
 use App\Models\Npc\NpcClassification;
 use App\Models\Npc\NpcDungeon;
@@ -122,7 +123,7 @@ class WowheadWebhookController extends Controller
                 'npc_class_id'      => NpcClass::ALL[NpcClass::NPC_CLASS_MELEE],
                 'display_id'        => $npcData->getDisplayId(),
                 'name'              => $npcData->getName(),
-                'aggressiveness'    => Npc::AGGRESSIVENESS_AGGRESSIVE,
+                'aggressiveness'    => NpcAggressiveness::Aggressive,
             ]);
 
             $dungeonIds = Dungeon::query()

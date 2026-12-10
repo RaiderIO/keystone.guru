@@ -3,7 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Models\Laratrust\Role;
-use App\Models\Npc\Npc;
+use App\Models\Npc\NpcAggressiveness;
 use Auth;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -33,7 +33,7 @@ class NpcFormRequest extends FormRequest
                 Rule::exists('npc_classifications', 'id'),
                 'required',
             ],
-            'aggressiveness'            => Rule::in(Npc::ALL_AGGRESSIVENESS),
+            'aggressiveness'            => Rule::enum(NpcAggressiveness::class),
             'level'                     => 'int|nullable',
             'dangerous'                 => 'bool',
             'truesight'                 => 'bool',

@@ -4,6 +4,7 @@ namespace Tests\Fixtures\Traits;
 
 use App\Models\GameVersion\GameVersion;
 use App\Models\Npc\Npc;
+use App\Models\Npc\NpcAggressiveness;
 use App\Models\Npc\NpcClass;
 use App\Models\Npc\NpcClassification;
 use App\Models\Npc\NpcType;
@@ -57,7 +58,7 @@ trait CreatesNpc
             'npc_type_id'       => NpcType::HUMANOID,
             'npc_class_id'      => NpcClass::ALL[NpcClass::NPC_CLASS_MELEE],
             'name'              => 'Test Npc',
-            'aggressiveness'    => Npc::AGGRESSIVENESS_AGGRESSIVE,
+            'aggressiveness'    => NpcAggressiveness::Aggressive,
             'dangerous'         => false,
             'truesight'         => false,
             'runs_away_in_fear' => false,

@@ -6,6 +6,7 @@ use App\Models\Dungeon;
 use App\Models\GameVersion\GameVersion;
 use App\Models\Mapping\MappingVersion;
 use App\Models\Npc\Npc;
+use App\Models\Npc\NpcAggressiveness;
 use App\Models\Npc\NpcClassification;
 use App\Models\Npc\NpcDungeon;
 use App\Models\Npc\NpcType;
@@ -199,7 +200,7 @@ final class NpcGameVersionTest extends PublicTestCase
             'classification_id' => NpcClassification::ALL[NpcClassification::NPC_CLASSIFICATION_NORMAL],
             'npc_type_id'       => NpcType::HUMANOID,
             'name'              => 'Test NPC for #3987 game version resolution',
-            'aggressiveness'    => 'aggressive',
+            'aggressiveness'    => NpcAggressiveness::Aggressive,
         ]);
 
         foreach ($dungeons as $dungeon) {

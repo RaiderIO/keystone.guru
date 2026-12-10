@@ -4,6 +4,7 @@ namespace Tests\Feature\App\Console\Commands\Spell;
 
 use App\Console\Commands\Spell\AssignMissingSpellDungeons;
 use App\Models\Npc\Npc;
+use App\Models\Npc\NpcAggressiveness;
 use App\Models\Npc\NpcDungeon;
 use App\Models\Npc\NpcSpell;
 use App\Models\Spell\Spell;
@@ -48,7 +49,7 @@ final class AssignMissingSpellDungeonsTest extends PublicTestCase
             'npc_class_id'      => 1,
             'display_id'        => null,
             'name'              => 'Test NPC',
-            'aggressiveness'    => Npc::AGGRESSIVENESS_AGGRESSIVE,
+            'aggressiveness'    => NpcAggressiveness::Aggressive,
             'dangerous'         => 0,
             'truesight'         => 0,
         ]);

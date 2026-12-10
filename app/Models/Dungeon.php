@@ -12,6 +12,7 @@ use App\Models\Interfaces\TracksPageViewInterface;
 use App\Models\Mapping\MappingModelInterface;
 use App\Models\Mapping\MappingVersion;
 use App\Models\Npc\Npc;
+use App\Models\Npc\NpcAggressiveness;
 use App\Models\Npc\NpcClassification;
 use App\Models\Npc\NpcEnemyForces;
 use App\Models\Npc\NpcType;
@@ -504,9 +505,9 @@ class Dungeon extends Model implements CombatLogCriterionModelInterface, Mapping
             ->where('classification_id', '<', NpcClassification::ALL[NpcClassification::NPC_CLASSIFICATION_BOSS])
             ->where('npc_type_id', '!=', NpcType::CRITTER)
             ->whereIn('aggressiveness', [
-                Npc::AGGRESSIVENESS_AGGRESSIVE,
-                Npc::AGGRESSIVENESS_UNFRIENDLY,
-                Npc::AGGRESSIVENESS_AWAKENED,
+                NpcAggressiveness::Aggressive,
+                NpcAggressiveness::Unfriendly,
+                NpcAggressiveness::Awakened,
             ])
             // If we don't show em - don't take em into account for health calculations
             ->where(function ($query) {

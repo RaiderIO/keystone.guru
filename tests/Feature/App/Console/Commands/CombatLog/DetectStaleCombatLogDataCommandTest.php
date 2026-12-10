@@ -13,6 +13,7 @@ use App\Models\CombatLog\CombatLogSpellPropertyObservation;
 use App\Models\CombatLog\SpellProperty;
 use App\Models\GameServerRegion;
 use App\Models\Npc\Npc;
+use App\Models\Npc\NpcAggressiveness;
 use App\Models\Npc\NpcCharacteristic;
 use App\Models\Npc\NpcDungeon;
 use App\Models\Npc\NpcSpell;
@@ -85,7 +86,7 @@ final class DetectStaleCombatLogDataCommandTest extends PublicTestCase
             'npc_class_id'      => 1,
             'display_id'        => null,
             'name'              => 'Test NPC',
-            'aggressiveness'    => Npc::AGGRESSIVENESS_AGGRESSIVE,
+            'aggressiveness'    => NpcAggressiveness::Aggressive,
             'dangerous'         => 0,
             'truesight'         => 0,
         ]);

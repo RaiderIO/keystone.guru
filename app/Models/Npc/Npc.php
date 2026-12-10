@@ -23,24 +23,24 @@ use Illuminate\Support\Str;
 use Override;
 
 /**
- * @property int        $id
- * @property int        $game_version_id
- * @property int        $classification_id
- * @property int        $npc_type_id
- * @property int        $npc_class_id
- * @property int|null   $display_id
- * @property int|null   $encounter_id
- * @property string     $name
- * @property int|null   $level
- * @property float|null $mdt_scale
- * @property string     $aggressiveness
- * @property bool       $dangerous
- * @property bool       $truesight
- * @property bool       $bursting
- * @property bool       $bolstering
- * @property bool       $sanguine
- * @property bool       $runs_away_in_fear
- * @property bool       $hyper_respawn
+ * @property int               $id
+ * @property int               $game_version_id
+ * @property int               $classification_id
+ * @property int               $npc_type_id
+ * @property int               $npc_class_id
+ * @property int|null          $display_id
+ * @property int|null          $encounter_id
+ * @property string            $name
+ * @property int|null          $level
+ * @property float|null        $mdt_scale
+ * @property NpcAggressiveness $aggressiveness
+ * @property bool              $dangerous
+ * @property bool              $truesight
+ * @property bool              $bursting
+ * @property bool              $bolstering
+ * @property bool              $sanguine
+ * @property bool              $runs_away_in_fear
+ * @property bool              $hyper_respawn
  *
  * @property string               $enemy_portrait_url
  * @property string               $wowhead_url
@@ -74,20 +74,6 @@ class Npc extends Model implements MappingModelInterface
     public const int NPC_ID_NATHREZIM_INFILTRATOR = 189878;
     public const int NPC_ID_ZUL_GAMUX             = 190128;
 
-    public const string AGGRESSIVENESS_AGGRESSIVE = 'aggressive';
-    public const string AGGRESSIVENESS_UNFRIENDLY = 'unfriendly';
-    public const string AGGRESSIVENESS_NEUTRAL    = 'neutral';
-    public const string AGGRESSIVENESS_FRIENDLY   = 'friendly';
-    public const string AGGRESSIVENESS_AWAKENED   = 'awakened';
-
-    public const array ALL_AGGRESSIVENESS = [
-        self::AGGRESSIVENESS_AGGRESSIVE,
-        self::AGGRESSIVENESS_UNFRIENDLY,
-        self::AGGRESSIVENESS_NEUTRAL,
-        self::AGGRESSIVENESS_FRIENDLY,
-        self::AGGRESSIVENESS_AWAKENED,
-    ];
-
     public $incrementing = false;
 
     public $timestamps = false;
@@ -98,8 +84,9 @@ class Npc extends Model implements MappingModelInterface
      * @var array<string, mixed>
      */
     protected $attributes = [
-        'dangerous' => 0,
-        'truesight' => 0,
+        'aggressiveness' => NpcAggressiveness::Aggressive->value,
+        'dangerous'      => 0,
+        'truesight'      => 0,
     ];
 
     protected $fillable = [
@@ -139,6 +126,7 @@ class Npc extends Model implements MappingModelInterface
             'display_id'        => 'integer',
             'level'             => 'integer',
             'mdt_scale'         => 'float',
+            'aggressiveness'    => NpcAggressiveness::class,
         ];
     }
 
