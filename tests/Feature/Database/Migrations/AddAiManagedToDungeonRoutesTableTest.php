@@ -48,9 +48,7 @@ final class AddAiManagedToDungeonRoutesTableTest extends PublicTestCase
     #[Test]
     public function up_givenRouteWithOnlyAnAiProvider_marksItAiManagedButNotItsClone(): void
     {
-        if (!Schema::hasColumn('dungeon_routes', 'ai_provider')) {
-            $this->markTestSkipped('dungeon_routes.ai_provider does not exist in this schema yet');
-        }
+        $this->assertTrue(Schema::hasColumn('dungeon_routes', 'ai_provider'), 'dungeon_routes.ai_provider is missing; its 2026_12_01_000000 migration has not run');
 
         // Arrange
         $mcpRoute      = DungeonRoute::factory()->create(['ai_source' => null]);

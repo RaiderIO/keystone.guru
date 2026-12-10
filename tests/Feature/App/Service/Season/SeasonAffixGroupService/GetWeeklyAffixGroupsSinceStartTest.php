@@ -58,6 +58,7 @@ final class GetWeeklyAffixGroupsSinceStartTest extends PublicTestCase
         $result = $service->getWeeklyAffixGroupsSinceStart($twwS2, $usRegion);
 
         // Assert
+        $this->assertNotEmpty($result);
         foreach ($result as $entry) {
             $this->assertInstanceOf(WeeklyAffixGroup::class, $entry);
             $this->assertInstanceOf(AffixGroup::class, $entry->affixGroup);
@@ -81,6 +82,7 @@ final class GetWeeklyAffixGroupsSinceStartTest extends PublicTestCase
         $result = $service->getWeeklyAffixGroupsSinceStart($twwS2, $usRegion);
 
         // Assert
+        $this->assertGreaterThan(1, $result->count());
         $expectedWeek = 1;
         foreach ($result as $entry) {
             $this->assertEquals($expectedWeek, $entry->week);

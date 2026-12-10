@@ -91,6 +91,7 @@ final class GetSeasonsTest extends PublicTestCase
         $result = $service->getSeasons(GameServerRegion::getDefaultRegion(), $bfaExpansion);
 
         // Assert
+        $this->assertCount(4, $result);
         $previousStart = null;
         foreach ($result as $season) {
             if ($previousStart !== null) {

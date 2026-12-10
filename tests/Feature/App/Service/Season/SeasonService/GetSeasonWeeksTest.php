@@ -56,6 +56,7 @@ final class GetSeasonWeeksTest extends PublicTestCase
         $result = $service->getSeasonWeeks($season, $usRegion);
 
         // Assert
+        $this->assertGreaterThan(1, $result->count());
         $firstPeriod = $result->firstOrFail()->period;
 
         foreach ($result as $week => $seasonWeek) {

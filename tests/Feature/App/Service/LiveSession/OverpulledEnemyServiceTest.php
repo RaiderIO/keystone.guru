@@ -64,9 +64,7 @@ final class OverpulledEnemyServiceTest extends PublicTestCase
         $dungeon        = Dungeon::where('challenge_mode_id', self::FREEHOLD_CHALLENGE_MODE_ID)->firstOrFail();
         $mappingVersion = $dungeon->getCurrentMappingVersion(null, null);
 
-        if ($mappingVersion === null) {
-            $this->markTestSkipped('No current mapping version for Freehold');
-        }
+        $this->assertNotNull($mappingVersion, 'No current mapping version for Freehold');
 
         /** @var DungeonRoute $dungeonRoute */
         $dungeonRoute = DungeonRoute::factory()->create([
@@ -145,9 +143,7 @@ final class OverpulledEnemyServiceTest extends PublicTestCase
         $dungeon        = Dungeon::where('challenge_mode_id', self::FREEHOLD_CHALLENGE_MODE_ID)->firstOrFail();
         $mappingVersion = $dungeon->getCurrentMappingVersion(null, null);
 
-        if ($mappingVersion === null) {
-            $this->markTestSkipped('No current mapping version for Freehold');
-        }
+        $this->assertNotNull($mappingVersion, 'No current mapping version for Freehold');
 
         /** @var DungeonRoute $dungeonRoute */
         $dungeonRoute = DungeonRoute::factory()->create([
@@ -224,9 +220,7 @@ final class OverpulledEnemyServiceTest extends PublicTestCase
         $dungeon        = Dungeon::where('challenge_mode_id', self::FREEHOLD_CHALLENGE_MODE_ID)->firstOrFail();
         $mappingVersion = $dungeon->getCurrentMappingVersion(null, null);
 
-        if ($mappingVersion === null) {
-            $this->markTestSkipped('No current mapping version for Freehold');
-        }
+        $this->assertNotNull($mappingVersion, 'No current mapping version for Freehold');
 
         /** @var DungeonRoute $dungeonRoute */
         $dungeonRoute = DungeonRoute::factory()->create([

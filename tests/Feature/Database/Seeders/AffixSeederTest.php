@@ -140,9 +140,11 @@ final class AffixSeederTest extends PublicTestCase
             ->groupBy('season_id')
             ->pluck('affix_group_count', 'season_id')
             ->all();
+        $seasons = Season::all();
+        $this->assertNotEmpty($seasons);
 
         // Act & Assert
-        foreach (Season::all() as $season) {
+        foreach ($seasons as $season) {
             $seededCount = $seededCountsBySeasonId[$season->id] ?? 0;
 
             $expectedCount = $season->id === Season::SEASON_LEGION_TW_S1

@@ -277,6 +277,7 @@ final class GetDisplayedAffixGroupsTest extends PublicTestCase
         $result = $service->getDisplayedAffixGroups($region, 0);
 
         // Assert
+        $this->assertNotEmpty($result);
         foreach ($result as $entry) {
             $this->assertArrayHasKey('date_start', $entry);
             $this->assertArrayHasKey('affix_group', $entry);

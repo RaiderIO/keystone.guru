@@ -32,9 +32,7 @@ final class CombatLogServiceResultEventsTest extends PublicTestCase
     {
         $zipPath = base_path('tests') . self::PIT_OF_SARON_ZIP;
 
-        if (!file_exists($zipPath)) {
-            $this->markTestSkipped('Pit of Saron zip not found');
-        }
+        $this->assertFileExists($zipPath, 'Pit of Saron zip not found');
 
         // Arrange
         /** @var CombatLogServiceInterface $service */
@@ -64,9 +62,7 @@ final class CombatLogServiceResultEventsTest extends PublicTestCase
     {
         $zipPath = base_path('tests') . self::MAGISTERS_TERRACE_ZIP;
 
-        if (!file_exists($zipPath)) {
-            $this->markTestSkipped("Magister's Terrace zip not found");
-        }
+        $this->assertFileExists($zipPath, "Magister's Terrace zip not found");
 
         // Arrange
         /** @var CombatLogServiceInterface $service */
