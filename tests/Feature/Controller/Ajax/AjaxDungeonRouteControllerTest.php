@@ -10,9 +10,13 @@ use App\Models\GameVersion\GameVersion;
 use App\Models\Laratrust\Role;
 use App\Models\Mapping\MappingVersion;
 use App\Models\PublishedState;
+use App\Models\RouteAttribute;
+use App\Models\Tags\Tag;
+use App\Models\Tags\TagCategory;
 use App\Models\User;
 use App\Service\MDT\MDTExportStringServiceInterface;
 use Exception;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\URL;
 use Mockery;
@@ -788,6 +792,49 @@ final class AjaxDungeonRouteControllerTest extends AjaxPublicTestCase
         }
 
         $this->fail(sprintf('Route public_key=%s was not found in the response data', $dungeonRoutePublicKey));
+    }
+
+    #[Test]
+    public function get_givenOwnRouteWithAttributeAndPersonalTag_returnsThemUnderTheKeysTheRouteTableReads(): void
+    {
+        // Arrange - table.js, tabletags.js and the biglist handlebars read these exact keys off each row
+        $author         = $this->createUserWithUserRole();
+        $dungeonRoute   = $this->createDungeonRouteForActiveDungeon();
+        $routeAttribute = RouteAttribute::query()->firstOrFail();
+        $tag            = null;
+
+        try {
+            $dungeonRoute->update(['author_id' => $author->id]);
+            DB::table('dungeon_route_attributes')->insert([
+                'dungeon_route_id'   => $dungeonRoute->id,
+                'route_attribute_id' => $routeAttribute->id,
+            ]);
+            $tag = Tag::create([
+                'context_id'      => $author->id,
+                'context_class'   => User::class,
+                'tag_category_id' => TagCategory::ALL[TagCategory::DUNGEON_ROUTE_PERSONAL],
+                'model_id'        => $dungeonRoute->id,
+                'model_class'     => DungeonRoute::class,
+                'name'            => 'Pinned tag',
+            ]);
+            $this->actingAs($author);
+
+            // Act
+            $response = $this->get(sprintf('/ajax/routes?%s&mine=1', $this->titleSearchQuery($dungeonRoute->title)));
+
+            // Assert
+            $response->assertOk();
+            $row = $this->findRouteInResponseData($response->json('data'), $dungeonRoute->public_key);
+            $this->assertArrayNotHasKey('route_attributes', $row);
+            $this->assertArrayNotHasKey('tags_personal', $row);
+            $this->assertSame([$routeAttribute->name], array_column($row['routeattributes'], 'name'));
+            $this->assertSame(['Pinned tag'], array_column($row['tagspersonal'], 'name'));
+        } finally {
+            $tag?->delete();
+            DB::table('dungeon_route_attributes')->where('dungeon_route_id', $dungeonRoute->id)->delete();
+            $dungeonRoute->delete();
+            $author->delete();
+        }
     }
 
     #[Test]

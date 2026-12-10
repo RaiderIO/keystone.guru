@@ -7,11 +7,13 @@ use App\Models\Mapping\MapFacadeStyle;
 use App\Models\Mapping\MappingVersion;
 use App\Models\Npc\Npc;
 use App\Models\Npc\NpcAggressiveness;
+use App\Models\Npc\NpcBolsteringWhitelist;
 use App\Models\Npc\NpcClassification;
 use App\Models\Npc\NpcDungeon;
 use App\Models\Npc\NpcType;
 use App\Models\Translation\Translation;
 use App\Service\MapContext\MapContextServiceInterface;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Cache;
 use Override;
 use PHPUnit\Framework\Attributes\Group;
@@ -54,6 +56,34 @@ final class MapContextDungeonDataTest extends PublicTestCase
         foreach ($dungeonNpcs as $dungeonNpc) {
             $this->assertArrayNotHasKey('tooltip_data', $dungeonNpc);
         }
+    }
+
+    #[Test]
+    public function toArray_givenNpcWithBolsteringWhitelist_serializesItUnderTheKeysEnemyJsReads(): void
+    {
+        // Arrange - enemy.js reads npc.npcbolsteringwhitelists[].whitelistnpc.name for the tooltip
+        $whitelist = NpcBolsteringWhitelist::query()
+            ->whereHas('npc', static fn(Builder $query) => $query->whereHas('dungeons'))
+            ->firstOrFail();
+        $dungeon = $whitelist->npc->dungeons()->firstOrFail();
+
+        // Act - round-tripped through json, since that is what JavascriptController hands the client
+        /** @var array<int, array<string, mixed>> $dungeonNpcs */
+        $dungeonNpcs = json_decode(json_encode(
+            app(MapContextServiceInterface::class)->createMapContextDungeonData($dungeon, 'en_US')->toArray()['dungeonNpcs'],
+            JSON_THROW_ON_ERROR,
+        ), true);
+
+        // Assert
+        $npcData = collect($dungeonNpcs)->firstWhere('id', $whitelist->npc_id);
+        $this->assertNotNull($npcData);
+        $this->assertArrayNotHasKey('npc_bolstering_whitelists', $npcData);
+        /** @var array<int, array<string, mixed>> $whitelistsData */
+        $whitelistsData = $npcData['npcbolsteringwhitelists'];
+        $whitelistData  = collect($whitelistsData)->firstWhere('id', $whitelist->id);
+        $this->assertNotNull($whitelistData);
+        $this->assertArrayNotHasKey('whitelist_npc', $whitelistData);
+        $this->assertSame($whitelist->whitelist_npc_id, $whitelistData['whitelistnpc']['id']);
     }
 
     #[Test]
