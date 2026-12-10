@@ -5,27 +5,30 @@ namespace App\Logic\CombatLog\CombatEvents\Suffixes;
 use App\Logic\CombatLog\CombatEvents\Interfaces\HasParameters;
 use Override;
 
+/**
+ * Suffix fields: amount, powerType, extraAmount (https://warcraft.wiki.gg/wiki/COMBAT_LOG_EVENT)
+ */
 class Leech extends Suffix
 {
-    private float $amount;
-
-    private float $overEnergize;
+    private int $amount;
 
     private int $powerType;
 
-    public function getAmount(): float
+    private int $extraAmount;
+
+    public function getAmount(): int
     {
         return $this->amount;
-    }
-
-    public function getOverEnergize(): float
-    {
-        return $this->overEnergize;
     }
 
     public function getPowerType(): int
     {
         return $this->powerType;
+    }
+
+    public function getExtraAmount(): int
+    {
+        return $this->extraAmount;
     }
 
     /**
@@ -36,9 +39,9 @@ class Leech extends Suffix
     {
         parent::setParameters($parameters);
 
-        $this->amount       = $parameters[0];
-        $this->overEnergize = $parameters[1];
-        $this->powerType    = $parameters[2];
+        $this->amount      = (int)$parameters[0];
+        $this->powerType   = (int)$parameters[1];
+        $this->extraAmount = (int)$parameters[2];
 
         return $this;
     }
