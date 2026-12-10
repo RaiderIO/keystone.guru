@@ -18,82 +18,15 @@ final class DropPridefulEnemiesTableAndPridefulSeasonalTypeTest extends PublicTe
 {
     private const MIGRATION = 'migrations/2026_10_12_000000_drop_prideful_enemies_table_and_prideful_seasonal_type.php';
 
+    /**
+     * Every down() and up() rebuilds the enemies table (~1.5 s each), so one round trip covers both directions.
+     */
     #[Test]
-    public function up_givenThePridefulEnemiesTable_dropsIt(): void
-    {
-        // Arrange
-        $migration = require database_path(self::MIGRATION);
-
-        try {
-            $migration->down();
-            $this->assertTrue(Schema::hasTable('prideful_enemies'));
-
-            // Act
-            $migration->up();
-
-            // Assert
-            $this->assertFalse(Schema::hasTable('prideful_enemies'));
-        } finally {
-            $migration->up();
-        }
-    }
-
-    #[Test]
-    public function up_givenThePridefulSeasonalType_removesOnlyThatValueAndKeepsTheColumnAttributes(): void
-    {
-        // Arrange
-        $migration = require database_path(self::MIGRATION);
-
-        try {
-            $migration->down();
-            $this->assertStringContainsString("'prideful'", $this->seasonalTypeColumn()->Type);
-
-            // Act
-            $migration->up();
-
-            // Assert
-            $column = $this->seasonalTypeColumn();
-            $this->assertStringNotContainsString("'prideful'", $column->Type);
-            foreach (['beguiling', 'awakened', 'inspiring', 'tormented', 'encrypted', 'mdt_placeholder', 'requires_activation', 'shrouded', 'shrouded_zul_gamux', 'no_shrouded'] as $value) {
-                $this->assertStringContainsString(sprintf("'%s'", $value), $column->Type);
-            }
-            $this->assertSame('YES', $column->Null);
-            $this->assertNull($column->Default);
-        } finally {
-            $migration->up();
-        }
-    }
-
-    #[Test]
-    public function up_givenEnemiesHoldingPridefulAndOtherSeasonalTypes_clearsOnlyThePridefulOnes(): void
+    public function downThenUp_givenTheMigratedSchema_restoresThenRemovesThePridefulTableEnumValueAndEnemyTypes(): void
     {
         // Arrange
         $migration = require database_path(self::MIGRATION);
         $enemyIds  = [];
-
-        try {
-            $migration->down();
-            $pridefulId  = $this->insertEnemy('prideful');
-            $beguilingId = $this->insertEnemy('beguiling');
-            $enemyIds    = [$pridefulId, $beguilingId];
-
-            // Act
-            $migration->up();
-
-            // Assert
-            $this->assertNull(DB::table('enemies')->where('id', $pridefulId)->value('seasonal_type'));
-            $this->assertSame('beguiling', DB::table('enemies')->where('id', $beguilingId)->value('seasonal_type'));
-        } finally {
-            $migration->up();
-            DB::table('enemies')->whereIn('id', $enemyIds)->delete();
-        }
-    }
-
-    #[Test]
-    public function down_givenTheMigrationWasApplied_restoresTheTableAndTheEnumValue(): void
-    {
-        // Arrange
-        $migration = require database_path(self::MIGRATION);
 
         try {
             $this->assertFalse(Schema::hasTable('prideful_enemies'));
@@ -108,8 +41,31 @@ final class DropPridefulEnemiesTableAndPridefulSeasonalTypeTest extends PublicTe
                 Schema::getColumnListing('prideful_enemies'),
             );
             $this->assertStringContainsString("'prideful'", $this->seasonalTypeColumn()->Type);
+
+            // Arrange
+            $pridefulId  = $this->insertEnemy('prideful');
+            $beguilingId = $this->insertEnemy('beguiling');
+            $enemyIds    = [$pridefulId, $beguilingId];
+
+            // Act
+            $migration->up();
+
+            // Assert
+            $this->assertFalse(Schema::hasTable('prideful_enemies'));
+
+            $column = $this->seasonalTypeColumn();
+            $this->assertStringNotContainsString("'prideful'", $column->Type);
+            foreach (['beguiling', 'awakened', 'inspiring', 'tormented', 'encrypted', 'mdt_placeholder', 'requires_activation', 'shrouded', 'shrouded_zul_gamux', 'no_shrouded'] as $value) {
+                $this->assertStringContainsString(sprintf("'%s'", $value), $column->Type);
+            }
+            $this->assertSame('YES', $column->Null);
+            $this->assertNull($column->Default);
+
+            $this->assertNull(DB::table('enemies')->where('id', $pridefulId)->value('seasonal_type'));
+            $this->assertSame('beguiling', DB::table('enemies')->where('id', $beguilingId)->value('seasonal_type'));
         } finally {
             $migration->up();
+            DB::table('enemies')->whereIn('id', $enemyIds)->delete();
         }
     }
 
