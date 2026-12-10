@@ -2,6 +2,20 @@
 
 use Illuminate\Support\Str;
 
+$mysqlOptions = [];
+if (extension_loaded('pdo_mysql')) {
+    $mysqlOptions = array_filter([
+        PDO::MYSQL_ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
+    ]);
+
+    // Emulated prepares send each statement in one round trip instead of prepare/execute/close.
+    // Multi-statements stay off so client-side quoting can never be turned into stacked queries.
+    if (env('DB_EMULATE_PREPARES', false)) {
+        $mysqlOptions[PDO::ATTR_EMULATE_PREPARES]       = true;
+        $mysqlOptions[PDO::MYSQL_ATTR_MULTI_STATEMENTS] = false;
+    }
+}
+
 return [
 
     'connections' => [
@@ -20,9 +34,7 @@ return [
             'prefix_indexes' => true,
             'strict'         => true,
             'engine'         => null,
-            'options'        => extension_loaded('pdo_mysql') ? array_filter([
-                PDO::MYSQL_ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
-            ]) : [],
+            'options'        => $mysqlOptions,
         ],
 
         'migrate' => [
@@ -39,9 +51,7 @@ return [
             'prefix_indexes' => true,
             'strict'         => true,
             'engine'         => null,
-            'options'        => extension_loaded('pdo_mysql') ? array_filter([
-                PDO::MYSQL_ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
-            ]) : [],
+            'options'        => $mysqlOptions,
         ],
 
         'phpunit' => [
@@ -58,9 +68,7 @@ return [
             'prefix_indexes' => true,
             'strict'         => true,
             'engine'         => null,
-            'options'        => extension_loaded('pdo_mysql') ? array_filter([
-                PDO::MYSQL_ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
-            ]) : [],
+            'options'        => $mysqlOptions,
         ],
 
         'tracker' => [
@@ -77,9 +85,7 @@ return [
             'prefix_indexes' => true,
             'strict'         => true,
             'engine'         => null,
-            'options'        => extension_loaded('pdo_mysql') ? array_filter([
-                PDO::MYSQL_ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
-            ]) : [],
+            'options'        => $mysqlOptions,
         ],
 
         'combatlog' => [
@@ -96,9 +102,7 @@ return [
             'prefix_indexes' => true,
             'strict'         => true,
             'engine'         => null,
-            'options'        => extension_loaded('pdo_mysql') ? array_filter([
-                PDO::MYSQL_ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
-            ]) : [],
+            'options'        => $mysqlOptions,
         ],
 
         // Used only by the test suite, and only when DB_PHPUNIT_COMBATLOG_DATABASE is set:
@@ -120,9 +124,7 @@ return [
             'prefix_indexes' => true,
             'strict'         => true,
             'engine'         => null,
-            'options'        => extension_loaded('pdo_mysql') ? array_filter([
-                PDO::MYSQL_ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
-            ]) : [],
+            'options'        => $mysqlOptions,
         ],
 
         'combatlog_migrate' => [
@@ -139,9 +141,7 @@ return [
             'prefix_indexes' => true,
             'strict'         => true,
             'engine'         => null,
-            'options'        => extension_loaded('pdo_mysql') ? array_filter([
-                PDO::MYSQL_ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
-            ]) : [],
+            'options'        => $mysqlOptions,
         ],
     ],
 
