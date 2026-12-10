@@ -97,4 +97,22 @@ interface NotificationMessageRepositoryInterface extends BaseRepositoryInterface
      * and read markers are left behind as orphans. Returns the number deleted.
      */
     public function deleteExpired(Carbon $now, int $chunkSize): int;
+
+    /**
+     * Per day (by the message's created_at, in the database's time zone) and type: how many targeted messages
+     * were created at or after $from and before $until, how many deliveries they were written to, and how many of
+     * those deliveries have been read.
+     *
+     * @return array<int, array{date: string, type: string, messages: int, deliveries: int, reads: int}>
+     */
+    public function getTargetedVolumeByDay(Carbon $from, Carbon $until, ?NotificationType $type): array;
+
+    /**
+     * Per day (as getTargetedVolumeByDay()) and type: how many site-wide messages were created at or after $from
+     * and before $until, and the summed number of users that can see them today - every user for an unscoped
+     * message, only that game version's users for a scoped one.
+     *
+     * @return array<int, array{date: string, type: string, messages: int, audience: int}>
+     */
+    public function getGlobalVolumeByDay(Carbon $from, Carbon $until, ?NotificationType $type): array;
 }
