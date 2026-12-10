@@ -22,6 +22,8 @@ return [
                     'notes'             => 'Notes',
                     'arrows'            => 'Arrows',
                     'lines'             => 'Lines',
+                    'brushlines'        => 'Lines',
+                    'paths'             => 'Paths',
                     'pull'              => 'Pull %d',
                     'object'            => 'Object %d',
                     'raid_markers'      => 'Raid markers',

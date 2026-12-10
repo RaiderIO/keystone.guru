@@ -144,6 +144,7 @@ class ObjectImporter
                         $object['d'][6] = 0;
                     }
 
+                    ksort($object['d']);
                     $details = array_values($object['d']);
                 } else {
                     $details = $object['d'];
