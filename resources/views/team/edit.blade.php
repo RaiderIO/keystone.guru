@@ -75,12 +75,6 @@ foreach ($team->teamUsers as $teamUser) {
     'menuModelEdit' => $team,
 ])
 @section('header-title', $title)
-@section('header-addition')
-    <!--suppress HtmlDeprecatedAttribute -->
-    <a href="{{ route('team.list') }}" class="btn btn-info text-white" role="button">
-        <i class="fas fa-backward"></i> {{ __('view_team.edit.to_team_list') }}
-    </a>
-@endsection
 @include('common.general.inline', ['path' => 'team/edit', 'options' => [
     'dependenciesById' => $dependenciesById,
     'routesTableInlineId' => $routesTableInlineId,

@@ -224,11 +224,38 @@ final class PageHeadingStructureTest extends PublicTestCase
     public static function signedInPageProvider(): array
     {
         return [
-            'profile edit menu' => ['profile.edit', 'view_profile.edit.menu_title'],
-            'favorites'         => ['profile.favorites', 'view_profile.favorites.title'],
-            'my routes'         => ['profile.routes', 'view_profile.overview.header'],
-            'new route'         => ['dungeonroute.new', 'view_dungeonroute.new.title'],
+            'profile edit' => ['profile.edit', 'view_profile.edit.menu_title'],
+            'favorites'    => ['profile.favorites', 'view_profile.favorites.title'],
+            'my routes'    => ['profile.routes', 'view_profile.overview.header'],
+            'new route'    => ['dungeonroute.new', 'view_dungeonroute.new.title'],
         ];
+    }
+
+    #[Test]
+    public function profileEdit_givenUser_namesThePageOnlyInTheHeaderH1(): void
+    {
+        // Arrange
+        $user          = $this->createUser();
+        $expectedTitle = sprintf(__('view_profile.edit.menu_title'), $user->name);
+
+        try {
+            // Act
+            $document = $this->renderDocument(route('profile.edit'), $user);
+
+            // Assert
+            $heading = $document->querySelector('h1');
+            $this->assertNotNull($heading);
+            $this->assertSame($expectedTitle, trim((string)$heading->textContent));
+            $this->assertNotNull($heading->closest('.page_header'), 'The h1 belongs in the page header, like every other sitepage');
+
+            $namingHeadings = array_filter(
+                iterator_to_array($document->querySelectorAll('h1, h2, h3, h4, h5, h6')),
+                static fn(Element $element) => trim((string)$element->textContent) === $expectedTitle,
+            );
+            $this->assertCount(1, $namingHeadings, 'The menu and the profile tab repeat the page name');
+        } finally {
+            $user->delete();
+        }
     }
 
     #[Test]

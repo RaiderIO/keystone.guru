@@ -13,7 +13,7 @@ use Illuminate\Support\Collection;
 <div class="tab-pane fade show active" id="profile" role="tabpanel" aria-labelledby="profile-tab">
     {{ html()->modelForm($user, 'PATCH', route('profile.update', $user->id))->acceptsFiles()->open() }}
     <h2 class="h4">
-        {{ $menuTitle }}
+        {{ __('view_profile.edit.profile') }}
     </h2>
 
     @include('common.general.messages')

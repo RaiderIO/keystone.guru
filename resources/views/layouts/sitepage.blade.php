@@ -99,12 +99,14 @@ $breadcrumbsParams ??= [];
 
                     <div class="row">
                         <div class="col-xl-2 bg-secondary p-3 rounded-start">
-                            @hasSection('header-title')
-                                <h2 class="h4">{{ $menuTitle }}</h2>
-                            @else
-                                <h1 class="h4">{{ $menuTitle }}</h1>
-                            @endif
-                            <hr>
+                            @isset($menuTitle)
+                                @hasSection('header-title')
+                                    <h2 class="h4">{{ $menuTitle }}</h2>
+                                @else
+                                    <h1 class="h4">{{ $menuTitle }}</h1>
+                                @endif
+                                <hr>
+                            @endisset
                             @isset($menuModels)
                                 <select id="selected_model_id" class="form-control selectpicker">
                                     @foreach($menuModels as $menuModel)

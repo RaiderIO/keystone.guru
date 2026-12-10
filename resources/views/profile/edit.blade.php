@@ -56,16 +56,15 @@ if ($notificationsActive) {
 $menuItems[] = ['icon' => 'fa-user-secret', 'text' => __('view_profile.edit.privacy'), 'target' => '#privacy'];
 $menuItems[] = ['icon' => 'fa-flag', 'text' => __('view_profile.edit.reports'), 'target' => '#reports'];
 
-$menuTitle = sprintf(__('view_profile.edit.menu_title'), $user->name);
+$headerTitle = sprintf(__('view_profile.edit.menu_title'), $user->name);
 ?>
 @extends('layouts.sitepage', [
-    'wide' => true,
     'title' => __('view_profile.edit.title'),
     'showAds' => false,
-    'menuTitle' => $menuTitle,
     'menuItems' => $menuItems,
     'menuModelEdit' => $user,
 ])
+@section('header-title', $headerTitle)
 
 @include('common.general.inline', ['path' => 'profile/edit', 'options' => [
     'userReportsTableSelector' => '#profile_user_reports_table',
