@@ -58,7 +58,6 @@ class DungeonRouteFactory extends Factory
             'description'                => $this->faker->paragraph(),
             'level_min'                  => $activeSeason !== null ? $activeSeason->key_level_min : config('keystoneguru.keystone.levels.default_min'),
             'level_max'                  => $activeSeason !== null ? $activeSeason->key_level_max : config('keystoneguru.keystone.levels.default_max'),
-            'difficulty'                 => 'Casual',
             'seasonal_index'             => 0,
             'enemy_forces'               => 0,
             'teeming'                    => 0,

@@ -41,5 +41,5 @@ $difficultyByDungeon = $allSpeedrunDungeons->mapWithKeys(fn(Dungeon $dungeon) =>
             __('view_common.forms.createroute.dungeon_speedrun_required_npc_difficulty_title')
              }}"></i>
     </label>
-    {{ html()->select('dungeon_difficulty', [], $dungeonroute?->difficulty ?? DungeonDifficulty::TWENTY_FIVE_MAN->value)->id($id)->class('form-control selectpicker') }}
+    {{ html()->select('dungeon_difficulty', [], $dungeonroute?->dungeon_difficulty ?? DungeonDifficulty::TWENTY_FIVE_MAN->value)->id($id)->class('form-control selectpicker') }}
 </div>

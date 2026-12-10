@@ -408,6 +408,30 @@ class DungeonRouteUpgradeDraftServiceTest extends DungeonRouteSaveServiceTestCas
     }
 
     #[Test]
+    public function findOrCreateDraft_givenOriginalWithLegacyDifficulty_returnsDraftWithTheColumnDefault(): void
+    {
+        try {
+            // Arrange
+            [$original] = $this->createOutdatedRoute();
+            DungeonRoute::query()->whereKey($original->id)->update(['difficulty' => 'Hardcore']);
+            $original->refresh();
+
+            // Act
+            $draft = $this->buildUpgradeDraftService()->findOrCreateDraft($original);
+
+            // Assert
+            $this->assertSame('Hardcore', DungeonRoute::query()->whereKey($original->id)->value('difficulty'));
+            $this->assertSame(
+                'Casual',
+                DungeonRoute::query()->whereKey($draft->id)->value('difficulty'),
+                'The draft must not copy the legacy difficulty',
+            );
+        } finally {
+            $this->tearDownCleanup();
+        }
+    }
+
+    #[Test]
     public function findOrCreateDraft_givenDraft_throwsException(): void
     {
         try {
@@ -473,6 +497,37 @@ class DungeonRouteUpgradeDraftServiceTest extends DungeonRouteSaveServiceTestCas
             );
             $this->assertSame($newMappingVersion->id, $applied->mapping_version_id);
             $this->assertSame('Repaired in the draft', $applied->title, 'Route settings are applied too');
+        } finally {
+            $this->tearDownCleanup();
+        }
+    }
+
+    #[Test]
+    public function apply_givenDraftWithOtherLegacyDifficulty_returnsOriginalWithItsOwnDifficulty(): void
+    {
+        try {
+            // Arrange
+            [$original] = $this->createOutdatedRoute();
+            DungeonRoute::query()->whereKey($original->id)->update(['difficulty' => 'Hardcore']);
+            $original->refresh();
+
+            $service = $this->buildUpgradeDraftService();
+            $draft   = $service->findOrCreateDraft($original);
+            $draft->update(['title' => 'Repaired in the draft']);
+            DungeonRoute::query()->whereKey($draft->id)->update(['difficulty' => 'Dedicated']);
+            $draft->refresh();
+            $this->killRequiredEnemiesOn($draft);
+
+            // Act
+            $applied = $service->apply($draft);
+
+            // Assert
+            $this->assertSame('Repaired in the draft', $applied->title, 'Route settings are applied');
+            $this->assertSame(
+                'Hardcore',
+                DungeonRoute::query()->whereKey($original->id)->value('difficulty'),
+                'Apply must not write the draft\'s legacy difficulty',
+            );
         } finally {
             $this->tearDownCleanup();
         }

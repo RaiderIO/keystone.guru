@@ -285,7 +285,6 @@ class MDTImportStringService extends MDTBaseService implements MDTImportStringSe
                 'public_key' => DungeonRoute::generateRandomPublicKey(),
                 'teeming'    => boolval($decoded['value']['teeming'] ?? false),
                 'title'      => empty($titleSlug) ? __($dungeon->name, [], 'en_US') : mb_substr((string)$decoded['text'], 0, DungeonRoute::TITLE_MAX_LENGTH),
-                'difficulty' => 'Casual',
                 'level_min'  => $mdtKeyLevel !== false ? $mdtKeyLevel : ($season?->key_level_min ?? 2), // @phpstan-ignore nullsafe.neverNull
                 'level_max'  => $mdtKeyLevel !== false ? $mdtKeyLevel : ($season?->key_level_max ?? 2), // @phpstan-ignore nullsafe.neverNull
                 'expires_at' => $sandbox ? Carbon::now()->addHours(config('keystoneguru.sandbox_dungeon_route_expires_hours'))->toDateTimeString() : null,
