@@ -102,4 +102,41 @@ final class AdminSpellControllerTest extends PublicTestCase
             MappingChangeLog::query()->where('model_class', Spell::class)->where('model_id', $spell->id)->delete();
         }
     }
+
+    #[Test]
+    public function savenew_givenANewSpell_returnsRedirectToEditAndStoresItWithAChangeLog(): void
+    {
+        // Arrange
+        $spellId = max(900_000_000, (int)Spell::query()->max('id') + 1);
+
+        try {
+            // Act
+            $response = $this->post(route('admin.spell.savenew'), [
+                'id'             => $spellId,
+                'name'           => 'Test spell - savenew',
+                'icon_name'      => 'test_icon',
+                'category'       => 'general',
+                'dispel_type'    => 'spelldispeltype.magic',
+                'cooldown_group' => 'all',
+                'schools'        => [SpellSchool::Holy->value, SpellSchool::Fire->value],
+                'aura'           => 1,
+                'submit'         => 'Submit',
+            ]);
+
+            // Assert
+            /** @var Spell|null $spell */
+            $spell = Spell::query()->find($spellId);
+            $this->assertNotNull($spell);
+            $this->assertSame('Test spell - savenew', $spell->name);
+            $this->assertSame('test_icon', $spell->icon_name);
+            $this->assertSame('spelldispeltype.magic', $spell->dispel_type);
+            $this->assertSame(SpellSchool::Holy->value | SpellSchool::Fire->value, $spell->schools_mask);
+            $this->assertTrue((bool)$spell->aura);
+            $response->assertRedirect(route('admin.spell.edit', ['spell' => $spellId]));
+            $this->assertTrue(MappingChangeLog::query()->where('model_class', Spell::class)->where('model_id', $spellId)->exists());
+        } finally {
+            Spell::query()->whereKey($spellId)->delete();
+            MappingChangeLog::query()->where('model_class', Spell::class)->where('model_id', $spellId)->delete();
+        }
+    }
 }

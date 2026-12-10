@@ -77,7 +77,7 @@ class NpcController extends Controller
             $oldDungeonIds = $npc->dungeons->pluck('id')->toArray();
         }
 
-        $npcBefore = clone $npc;
+        $npcBefore = $oldId === null ? null : clone $npc;
 
         $validated  = $request->validated();
         $attributes = [

@@ -5,6 +5,7 @@ namespace Tests\Feature\Controller\Admin;
 use App\Models\Affix;
 use App\Models\Laratrust\Role;
 use App\Models\User;
+use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
@@ -202,6 +203,43 @@ final class AdminAffixControllerTest extends PublicTestCase
             $this->assertSame('Original name', self::freshModel($affix)->name);
         } finally {
             $affix?->delete();
+        }
+    }
+
+    /**
+     * Every Affix::ALL id is seeded, so a free id only exists inside a transaction that removes one
+     * seeded affix and is always rolled back.
+     */
+    #[Test]
+    public function savenew_givenAnAvailableId_returnsRedirectToEditAndStoresTheAffix(): void
+    {
+        // Arrange
+        $affixId = max(Affix::ALL);
+        DB::beginTransaction();
+
+        try {
+            Affix::query()->whereKey($affixId)->delete();
+
+            // Act
+            $response = $this->post(route('admin.affix.savenew'), [
+                'id'          => $affixId,
+                'key'         => 'TestAffixSaveNew',
+                'affix_id'    => 999,
+                'name'        => 'Test Affix',
+                'description' => 'Test description',
+            ]);
+
+            // Assert
+            /** @var Affix|null $affix */
+            $affix = Affix::query()->find($affixId);
+            $this->assertNotNull($affix);
+            $this->assertSame('TestAffixSaveNew', $affix->key);
+            $this->assertSame(999, $affix->affix_id);
+            $this->assertSame('Test Affix', $affix->name);
+            $this->assertSame('Test description', $affix->description);
+            $response->assertRedirect(route('admin.affix.edit', ['affix' => $affix]));
+        } finally {
+            DB::rollBack();
         }
     }
 }
