@@ -8,7 +8,7 @@ use App\Models\Dungeon;
 use App\Models\DungeonFloorSwitchMarker;
 use App\Models\DungeonKey;
 use App\Models\Floor\Floor;
-use App\Models\Floor\FloorCoupling;
+use App\Models\Floor\FloorCouplingDirection;
 use App\Models\GameVersion\GameVersion;
 use App\Models\Mapping\MappingVersion;
 use App\Models\User;
@@ -254,7 +254,7 @@ final class EasternKingdomsMappingTest extends TestCase
             $this->assertNull($marker->direction, (string)$marker->id);
             $this->assertContains(
                 $marker->floor_coupling_direction,
-                [FloorCoupling::DIRECTION_UP, FloorCoupling::DIRECTION_DOWN, FloorCoupling::DIRECTION_LEFT, FloorCoupling::DIRECTION_RIGHT],
+                [FloorCouplingDirection::Up->value, FloorCouplingDirection::Down->value, FloorCouplingDirection::Left->value, FloorCouplingDirection::Right->value],
                 (string)$marker->id,
             );
             $this->assertEqualsWithDelta(-128, $marker->lat, 128, (string)$marker->id);

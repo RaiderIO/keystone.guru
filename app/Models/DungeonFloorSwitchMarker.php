@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Models\Floor\Floor;
 use App\Models\Floor\FloorCoupling;
+use App\Models\Floor\FloorCouplingDirection;
 use App\Models\Interfaces\HasLatLngInterface;
 use App\Models\Mapping\CloneForNewMappingVersionNoRelations;
 use App\Models\Mapping\MappingModelCloneableInterface;
@@ -17,17 +18,17 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
- * @property int      $id
- * @property int      $mapping_version_id
- * @property int      $floor_id
- * @property int      $source_floor_id
- * @property int      $target_floor_id
- * @property int|null $linked_dungeon_floor_switch_marker_id
- * @property float    $lat
- * @property float    $lng
- * @property ?string  $direction
- * @property bool     $hidden_in_facade
- * @property string   $floorCouplingDirection
+ * @property int                         $id
+ * @property int                         $mapping_version_id
+ * @property int                         $floor_id
+ * @property int                         $source_floor_id
+ * @property int                         $target_floor_id
+ * @property int|null                    $linked_dungeon_floor_switch_marker_id
+ * @property float                       $lat
+ * @property float                       $lng
+ * @property FloorCouplingDirection|null $direction
+ * @property bool                        $hidden_in_facade
+ * @property string                      $floorCouplingDirection
  *
  * @property Floor                         $floor
  * @property Floor|null                    $sourceFloor
@@ -77,6 +78,7 @@ class DungeonFloorSwitchMarker extends Model implements HasLatLngInterface, Mapp
             'source_floor_id'                       => 'integer',
             'target_floor_id'                       => 'integer',
             'linked_dungeon_floor_switch_marker_id' => 'integer',
+            'direction'                             => FloorCouplingDirection::class,
             'hidden_in_facade'                      => 'boolean',
             'lat'                                   => 'float',
             'lng'                                   => 'float',
@@ -99,7 +101,7 @@ class DungeonFloorSwitchMarker extends Model implements HasLatLngInterface, Mapp
             ->where('floor2_id', $this->target_floor_id)
             ->first();
 
-        return $this->floorCouplingDirection = ($floorCoupling === null ? 'unknown' : $floorCoupling->direction);
+        return $this->floorCouplingDirection = ($floorCoupling === null ? 'unknown' : $floorCoupling->direction->value);
     }
 
     //
@@ -166,13 +168,11 @@ class DungeonFloorSwitchMarker extends Model implements HasLatLngInterface, Mapp
 
     public function getMdtDirection(): int
     {
-        $direction = $this->direction;
-
-        return match ($direction) {
-            FloorCoupling::DIRECTION_UP   => 1,
-            FloorCoupling::DIRECTION_DOWN => -1,
-            FloorCoupling::DIRECTION_LEFT => -2,
-            default                       => 2,
+        return match ($this->direction) {
+            FloorCouplingDirection::Up   => 1,
+            FloorCouplingDirection::Down => -1,
+            FloorCouplingDirection::Left => -2,
+            default                      => 2,
         };
     }
 }

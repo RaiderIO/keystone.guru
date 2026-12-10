@@ -9,6 +9,7 @@ use App\Http\Requests\Floor\FloorMappingFormRequest;
 use App\Models\Dungeon;
 use App\Models\Floor\Floor;
 use App\Models\Floor\FloorCoupling;
+use App\Models\Floor\FloorCouplingDirection;
 use App\Models\GameServerRegion;
 use App\Models\GameVersion\GameVersion;
 use App\Models\Mapping\MappingVersion;
@@ -55,13 +56,18 @@ class FloorController extends Controller
                 $isConnected = $request->get(sprintf('floor_%s_connected', $connectedFloorCandidate->id), false);
 
                 if ($isConnected) {
-                    $direction = $request->get(sprintf('floor_%s_direction', $connectedFloorCandidate->id));
+                    $direction = FloorCouplingDirection::tryFrom(
+                        (string)$request->get(sprintf('floor_%s_direction', $connectedFloorCandidate->id)),
+                    );
+                    if (!in_array($direction, FloorCouplingDirection::couplingCases(), true)) {
+                        $direction = FloorCouplingDirection::Up;
+                    }
 
                     // Recreate one by one
                     $floorCouplingsAttributes[] = [
                         'floor1_id' => $floor->id,
                         'floor2_id' => $connectedFloorCandidate->id,
-                        'direction' => $direction,
+                        'direction' => $direction->value,
                     ];
                 }
             }
