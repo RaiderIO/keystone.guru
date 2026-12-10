@@ -13,7 +13,7 @@ use Illuminate\Support\Carbon;
  * @property int                 $model_id
  * @property class-string<Model> $model_class
  * @property MetricCategory      $category
- * @property string|null         $tag
+ * @property MetricTag|null      $tag
  * @property int                 $value
  *
  * @property Carbon $updated_at
@@ -53,6 +53,7 @@ class Metric extends Model
     {
         return [
             'category' => MetricCategory::class,
+            'tag'      => MetricTag::class,
         ];
     }
 }

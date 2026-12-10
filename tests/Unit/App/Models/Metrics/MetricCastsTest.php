@@ -4,18 +4,19 @@ namespace Tests\Unit\App\Models\Metrics;
 
 use App\Models\Metrics\Metric;
 use App\Models\Metrics\MetricCategory;
+use App\Models\Metrics\MetricTag;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
 
 /**
- * metrics.category reads as a MetricCategory case and serializes back to the stored int; metrics.tag stays a plain
- * string because MetricCategory::ApiCall rows store a request path there.
+ * metrics.category reads as a MetricCategory case and serializes back to the stored int; metrics.tag reads as a
+ * MetricTag case.
  */
 #[Group('Models')]
 #[Group('Metric')]
-final class MetricCategoryCastTest extends PublicTestCase
+final class MetricCastsTest extends PublicTestCase
 {
     #[Test]
     #[DataProvider('metricCategoryProvider')]
@@ -59,19 +60,28 @@ final class MetricCategoryCastTest extends PublicTestCase
     }
 
     #[Test]
-    public function getAttribute_givenAStoredRequestPathTag_returnsTheStoredString(): void
+    #[DataProvider('metricTagProvider')]
+    public function getAttribute_givenAStoredMetricTag_returnsTheEnumCase(string $storedValue, MetricTag $expectedCase): void
     {
         // Arrange
         $metric = new Metric();
-        $metric->setRawAttributes([
-            'category' => MetricCategory::ApiCall->value,
-            'tag'      => 'api/v1/route',
-        ]);
+        $metric->setRawAttributes(['tag' => $storedValue]);
 
         // Act
         $result = $metric->getAttribute('tag');
 
         // Assert
-        $this->assertSame('api/v1/route', $result);
+        $this->assertSame($expectedCase, $result);
+    }
+
+    /**
+     * @return array<string, array{string, MetricTag}>
+     */
+    public static function metricTagProvider(): array
+    {
+        return [
+            'mdt copy view'  => ['view', MetricTag::MdtCopyView],
+            'mdt copy embed' => ['embed', MetricTag::MdtCopyEmbed],
+        ];
     }
 }

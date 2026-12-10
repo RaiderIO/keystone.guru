@@ -3,6 +3,7 @@
 namespace Tests\Unit\App\Service\Metric;
 
 use App\Models\Metrics\MetricCategory;
+use App\Models\Metrics\MetricTag;
 use App\Models\Team;
 use App\Models\User;
 use App\Service\Cache\CacheService;
@@ -100,8 +101,8 @@ final class MetricServiceTest extends PublicTestCase
                     self::createMetric(1, '2025-03-07 00:00:01'),
                     self::createMetric(2, '2025-03-07 00:00:02', modelId: 2),
                     self::createMetric(4, '2025-03-07 00:00:03', modelClass: Team::class),
-                    self::createMetric(8, '2025-03-07 00:00:04', category: MetricCategory::DungeonRouteMdtCopy->value),
-                    self::createMetric(16, '2025-03-07 00:00:05', tag: 'GET /api/route'),
+                    self::createMetric(8, '2025-03-07 00:00:04', category: MetricCategory::ApiCall->value),
+                    self::createMetric(16, '2025-03-07 00:00:05', tag: MetricTag::MdtCopyEmbed->value),
                     self::createMetric(32, '2025-03-07 00:00:06'),
                 ],
                 30,
@@ -198,8 +199,8 @@ final class MetricServiceTest extends PublicTestCase
         string $createdAt,
         int    $modelId = 1,
         string $modelClass = User::class,
-        int    $category = MetricCategory::ApiCall->value,
-        string $tag = 'GET /api/user',
+        int    $category = MetricCategory::DungeonRouteMdtCopy->value,
+        string $tag = MetricTag::MdtCopyView->value,
     ): array {
         return [
             'model_id'    => $modelId,

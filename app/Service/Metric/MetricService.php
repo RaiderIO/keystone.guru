@@ -23,7 +23,7 @@ class MetricService implements MetricServiceInterface
             'model_id'    => $modelId,
             'model_class' => $modelClass,
             'category'    => $category,
-            'tag'         => $tag->value,
+            'tag'         => $tag,
             'value'       => $value,
         ]);
     }
@@ -34,7 +34,7 @@ class MetricService implements MetricServiceInterface
             'model_id'    => $model?->getKey(),
             'model_class' => $model !== null ? $model::class : null,
             'category'    => $category,
-            'tag'         => $tag->value,
+            'tag'         => $tag,
             'value'       => $value,
         ]);
     }

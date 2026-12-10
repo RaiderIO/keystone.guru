@@ -23,7 +23,7 @@ trait HasMetrics
         return (int)$this->hasMany(Metric::class, 'model_id')
             ->where('model_class', $this::class)
             ->where('category', $category)
-            ->where('tag', $tag->value)
+            ->where('tag', $tag)
             ->sum('value');
     }
 
@@ -33,7 +33,7 @@ trait HasMetrics
         $metricAggregation = $this->hasOne(MetricAggregation::class, 'model_id')
             ->where('model_class', $this::class)
             ->where('category', $category)
-            ->where('tag', $tag->value)
+            ->where('tag', $tag)
             ->first();
 
         return $metricAggregation->value;
