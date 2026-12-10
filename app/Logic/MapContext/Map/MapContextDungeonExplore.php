@@ -5,8 +5,8 @@ namespace App\Logic\MapContext\Map;
 use App\Models\Dungeon;
 use App\Models\GameServerRegion;
 use App\Models\GameVersion\GameVersion;
+use App\Models\Mapping\MapFacadeStyle;
 use App\Models\Mapping\MappingVersion;
-use App\Models\User;
 use App\Service\Cache\CacheServiceInterface;
 use App\Service\Coordinates\CoordinatesServiceInterface;
 use App\Service\DungeonStart\Dtos\DungeonStartNavigation;
@@ -36,7 +36,7 @@ class MapContextDungeonExplore extends MapContextMappingVersion
         private readonly DungeonTransportNavigationServiceInterface $dungeonTransportNavigationService,
         Dungeon                                                     $dungeon,
         MappingVersion                                              $mappingVersion,
-        string                                                      $mapFacadeStyle,
+        MapFacadeStyle                                              $mapFacadeStyle,
         private readonly GameServerRegion                           $region,
         private readonly ?GameVersion                               $navigationGameVersion = null,
         private readonly ?int                                       $focusedDungeonTransportId = null,
@@ -51,7 +51,7 @@ class MapContextDungeonExplore extends MapContextMappingVersion
     {
         return $this->dungeon->floorsForMapFacade(
             $this->mappingVersion,
-            $this->mapFacadeStyle === User::MAP_FACADE_STYLE_FACADE,
+            $this->mapFacadeStyle === MapFacadeStyle::Facade,
             true,
         )->active()->displayOrdered()->get()->toArray();
     }

@@ -16,6 +16,7 @@ use App\Models\Dungeon;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\Floor\Floor;
 use App\Models\GameServerRegion;
+use App\Models\Mapping\MapFacadeStyle;
 use App\Models\User;
 use App\Models\UserReport;
 use App\Repositories\Interfaces\DungeonRoute\DungeonRouteRepositoryInterface;
@@ -286,7 +287,7 @@ class DungeonRouteController extends Controller
             ->where('index', $floorIndex)
             ->first();
 
-        $mapFacadeStyle = $floor->facade ? User::MAP_FACADE_STYLE_FACADE : User::MAP_FACADE_STYLE_SPLIT_FLOORS;
+        $mapFacadeStyle = $floor->facade ? MapFacadeStyle::Facade : MapFacadeStyle::SplitFloors;
 
         // Override config value so puppeteer can access the assets
         if (Auth::user() === null) {
@@ -532,7 +533,7 @@ class DungeonRouteController extends Controller
         );
 
         // Ensure that User::getCurrentUserMapFacadeStyle() returns the wanted map facade style
-        $mapFacadeStyle = $request->get('mapFacadeStyle', User::getCurrentUserMapFacadeStyle());
+        $mapFacadeStyle = $request->enum('mapFacadeStyle', MapFacadeStyle::class) ?? User::getCurrentUserMapFacadeStyle();
         User::forceMapFacadeStyle($mapFacadeStyle);
 
         $floor = $floorResolutionService->resolveRequestedFloor($dungeonroute->dungeon, $dungeonroute->getMappingVersionOrFail(), $floorIndex)->floor;

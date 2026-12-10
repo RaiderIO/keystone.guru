@@ -12,6 +12,7 @@ use App\Models\Floor\FloorUnion;
 use App\Models\Floor\FloorUnionArea;
 use App\Models\MapIcon;
 use App\Models\MapIconType;
+use App\Models\Mapping\MapFacadeStyle;
 use App\Models\Mapping\MappingVersion;
 use App\Models\MountableArea;
 use App\Models\Path;
@@ -233,7 +234,7 @@ final class AjaxMapEditorFacadeCoordinatesTest extends AjaxPublicTestCase
         // ResetsMapFacadeStyleOverride middleware clears at the start of the request under test
         $user             = User::findOrFail(1);
         $originalMapStyle = $user->map_facade_style;
-        $user->update(['map_facade_style' => User::MAP_FACADE_STYLE_SPLIT_FLOORS]);
+        $user->update(['map_facade_style' => MapFacadeStyle::SplitFloors]);
         // The authenticated instance is what getCurrentUserMapFacadeStyle() reads, so re-auth it
         $this->actingAs(self::freshModel($user));
 

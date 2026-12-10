@@ -5,7 +5,7 @@ namespace App\Logic\MapContext\Map;
 use App\Models\AffixGroup\AffixGroup;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\DungeonRoute\DungeonRouteEnemyRaidMarker;
-use App\Models\User;
+use App\Models\Mapping\MapFacadeStyle;
 use App\Service\Cache\CacheServiceInterface;
 use App\Service\Coordinates\CoordinatesServiceInterface;
 use App\Service\KillZonePath\KillZonePathServiceInterface;
@@ -26,7 +26,7 @@ class MapContextDungeonRoute extends MapContextBase
         CoordinatesServiceInterface                   $coordinatesService,
         private readonly KillZonePathServiceInterface $killZonePathService,
         private readonly DungeonRoute                 $dungeonRoute,
-        string                                        $mapFacadeStyle,
+        MapFacadeStyle                                $mapFacadeStyle,
         private readonly bool                         $followKillZonePathWalkGraph,
         private readonly bool                         $avoidKillZonePathAggro = false,
     ) {
@@ -40,7 +40,7 @@ class MapContextDungeonRoute extends MapContextBase
     {
         return $this->dungeonRoute->dungeon->floorsForMapFacade(
             $this->dungeonRoute->getMappingVersionOrFail(),
-            $this->mapFacadeStyle === User::MAP_FACADE_STYLE_FACADE,
+            $this->mapFacadeStyle === MapFacadeStyle::Facade,
             true,
         )->active()->displayOrdered()->get()->toArray();
     }
@@ -80,7 +80,7 @@ class MapContextDungeonRoute extends MapContextBase
     #[Override]
     public function toArray(): array
     {
-        $useFacade = $this->mapFacadeStyle === User::MAP_FACADE_STYLE_FACADE;
+        $useFacade = $this->mapFacadeStyle === MapFacadeStyle::Facade;
 
         $upgradeOfDungeonRoute = $this->dungeonRoute->upgradeOfDungeonRoute;
 

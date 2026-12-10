@@ -9,7 +9,7 @@ use App\Models\LiveSession\LiveSession;
 use App\Models\LiveSession\LiveSessionEnemyState;
 use App\Models\LiveSession\LiveSessionEnemyStateType;
 use App\Models\LiveSession\LiveSessionPlayerPosition;
-use App\Models\User;
+use App\Models\Mapping\MapFacadeStyle;
 use App\Service\Cache\CacheServiceInterface;
 use App\Service\Coordinates\CoordinatesServiceInterface;
 use App\Service\KillZonePath\KillZonePathServiceInterface;
@@ -37,7 +37,7 @@ final class MapContextLiveSessionHydrationTest extends PublicTestCase
             $killZonePathService ?? app(KillZonePathServiceInterface::class),
             $liveSessionStateService ?? app(LiveSessionStateServiceInterface::class),
             $liveSession,
-            User::MAP_FACADE_STYLE_SPLIT_FLOORS,
+            MapFacadeStyle::SplitFloors,
             $followKillZonePathWalkGraph,
         );
     }

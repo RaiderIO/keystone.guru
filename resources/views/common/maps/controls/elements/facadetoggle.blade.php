@@ -1,14 +1,16 @@
 <?php
 
+use App\Models\Mapping\MapFacadeStyle;
 use App\Models\User;
 
-$isFacade = User::getCurrentUserMapFacadeStyle() === User::MAP_FACADE_STYLE_FACADE;
+$mapFacadeStyle = User::getCurrentUserMapFacadeStyle();
+$isFacade       = $mapFacadeStyle === MapFacadeStyle::Facade;
 ?>
     <!-- Facade toggle -->
 <div class="row g-0">
     <div id="map_controls_element_facade_toggle_btn"
          class="col btn btn-info"
-         data-current="{{ $isFacade ? 'facade' : 'split_floors' }}">
+         data-current="{{ $mapFacadeStyle->value }}">
         <i class="fa fa-layer-group"></i>
         <span class="map_controls_element_label_toggle" style="display: none;">
             {{ $isFacade

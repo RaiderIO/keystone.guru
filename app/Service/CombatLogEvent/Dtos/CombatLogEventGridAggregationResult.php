@@ -4,6 +4,7 @@ namespace App\Service\CombatLogEvent\Dtos;
 
 use App\Logic\Structs\IngameXY;
 use App\Models\Floor\Floor;
+use App\Models\Mapping\MapFacadeStyle;
 use App\Models\Mapping\MappingVersion;
 use App\Models\User;
 use App\Service\Coordinates\CoordinatesServiceInterface;
@@ -129,7 +130,7 @@ class CombatLogEventGridAggregationResult implements Arrayable
             'grid_size_y' => config('keystoneguru.heatmap.service.data.player.size_y'),
         ];
 
-//        $useFacade = User::getCurrentUserMapFacadeStyle() === User::MAP_FACADE_STYLE_FACADE;
+//        $useFacade = User::getCurrentUserMapFacadeStyle() === MapFacadeStyle::Facade;
 //
 //        return [
 //            'data'                => $this->combatLogEvents->map(function (CombatLogEvent $combatLogEvent)

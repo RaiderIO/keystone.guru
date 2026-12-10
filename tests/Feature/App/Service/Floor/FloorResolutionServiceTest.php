@@ -4,6 +4,7 @@ namespace Tests\Feature\App\Service\Floor;
 
 use App\Models\Dungeon;
 use App\Models\Floor\Floor;
+use App\Models\Mapping\MapFacadeStyle;
 use App\Models\Mapping\MappingVersion;
 use App\Models\User;
 use App\Service\Floor\FloorResolutionServiceInterface;
@@ -18,7 +19,7 @@ final class FloorResolutionServiceTest extends PublicTestCase
 {
     use ProvidesDungeon;
 
-    private ?string $originalAdminMapFacadeStyle = null;
+    private ?MapFacadeStyle $originalAdminMapFacadeStyle = null;
 
     private User $admin;
 
@@ -29,7 +30,7 @@ final class FloorResolutionServiceTest extends PublicTestCase
 
         $this->admin                       = User::findOrFail(1);
         $this->originalAdminMapFacadeStyle = $this->admin->map_facade_style;
-        $this->admin->update(['map_facade_style' => User::MAP_FACADE_STYLE_SPLIT_FLOORS]);
+        $this->admin->update(['map_facade_style' => MapFacadeStyle::SplitFloors]);
         $this->be($this->admin);
     }
 
@@ -62,7 +63,7 @@ final class FloorResolutionServiceTest extends PublicTestCase
     public function resolveDefaultFloor_givenFacadeDungeon_returnsFacadeFloor(): void
     {
         // Arrange
-        $this->admin->update(['map_facade_style' => User::MAP_FACADE_STYLE_FACADE]);
+        $this->admin->update(['map_facade_style' => MapFacadeStyle::Facade]);
         [$dungeon, $mappingVersion] = $this->findDungeon(facadeEnabled: true, facadeNavigation: false, requireDefaultFloor: true);
         /** @var Floor $expected */
         $expected = Floor::where('dungeon_id', $dungeon->id)->defaultOrFacade($mappingVersion)->first();
@@ -151,7 +152,7 @@ final class FloorResolutionServiceTest extends PublicTestCase
     public function resolveRequestedFloor_givenFacadeStyleAndFacadeEnabledDungeon_returnsFacadeFloor(): void
     {
         // Arrange
-        $this->admin->update(['map_facade_style' => User::MAP_FACADE_STYLE_FACADE]);
+        $this->admin->update(['map_facade_style' => MapFacadeStyle::Facade]);
         [$dungeon, $mappingVersion] = $this->findDungeon(facadeEnabled: true, facadeNavigation: false, requireDefaultFloor: true);
 
         // Act
@@ -165,7 +166,7 @@ final class FloorResolutionServiceTest extends PublicTestCase
     public function resolveRequestedFloor_givenFacadeNavigationAndNonFacadeFloorIndex_returnsThatFloorAsCanonical(): void
     {
         // Arrange
-        $this->admin->update(['map_facade_style' => User::MAP_FACADE_STYLE_FACADE]);
+        $this->admin->update(['map_facade_style' => MapFacadeStyle::Facade]);
         [$dungeon, $mappingVersion] = $this->findDungeon(facadeEnabled: true, facadeNavigation: false, requireDefaultFloor: true);
         /** @var Floor $facadeFloor */
         $facadeFloor = $dungeon->floors()->where('facade', 1)->firstOrFail();
@@ -191,7 +192,7 @@ final class FloorResolutionServiceTest extends PublicTestCase
     public function resolveRequestedFloor_givenFacadeNavigationAndFacadeFloorIndex_returnsFacadeFloorAsCanonical(): void
     {
         // Arrange
-        $this->admin->update(['map_facade_style' => User::MAP_FACADE_STYLE_FACADE]);
+        $this->admin->update(['map_facade_style' => MapFacadeStyle::Facade]);
         [$dungeon, $mappingVersion] = $this->findDungeon(facadeEnabled: true, facadeNavigation: false, requireDefaultFloor: true);
         /** @var Floor $facadeFloor */
         $facadeFloor = $dungeon->floors()->where('facade', 1)->firstOrFail();
@@ -215,7 +216,7 @@ final class FloorResolutionServiceTest extends PublicTestCase
     public function resolveRequestedFloor_givenFacadeNavigationAndNonExistentFloorIndex_fallsBackToFacadeFloorAsNonCanonical(): void
     {
         // Arrange
-        $this->admin->update(['map_facade_style' => User::MAP_FACADE_STYLE_FACADE]);
+        $this->admin->update(['map_facade_style' => MapFacadeStyle::Facade]);
         [$dungeon, $mappingVersion] = $this->findDungeon(facadeEnabled: true, facadeNavigation: false, requireDefaultFloor: true);
         /** @var Floor $facadeFloor */
         $facadeFloor = $dungeon->floors()->where('facade', 1)->firstOrFail();
@@ -239,7 +240,7 @@ final class FloorResolutionServiceTest extends PublicTestCase
     public function resolveRequestedFloor_givenFacadeStyleWithoutFacadeNavigation_returnsFacadeFloorAsNonCanonical(): void
     {
         // Arrange
-        $this->admin->update(['map_facade_style' => User::MAP_FACADE_STYLE_FACADE]);
+        $this->admin->update(['map_facade_style' => MapFacadeStyle::Facade]);
         [$dungeon, $mappingVersion] = $this->findDungeon(facadeEnabled: true, facadeNavigation: false, requireDefaultFloor: true);
         /** @var Floor $floor */
         $floor = $dungeon->floors()->where('facade', 0)->firstOrFail();

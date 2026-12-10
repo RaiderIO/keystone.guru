@@ -6,6 +6,7 @@ use App\Events\LiveSession\LiveSessionStateChangedEvent;
 use App\Models\Enemy;
 use App\Models\LiveSession\LiveSession;
 use App\Models\LiveSession\LiveSessionEnemyStateType;
+use App\Models\Mapping\MapFacadeStyle;
 use App\Models\User;
 use App\Repositories\Interfaces\LiveSession\LiveSessionPlayerPositionRepositoryInterface;
 use App\Service\Cache\CacheServiceInterface;
@@ -175,8 +176,8 @@ class LiveSessionStateService implements LiveSessionStateServiceInterface
                 'class_id'                => $playerPosition->class_id,
                 'specialization_id'       => $playerPosition->specialization_id,
                 'specialization_icon_url' => $playerPosition->specialization_icon_url,
-                'split_floors'            => self::compactCoordinate($coordinates[User::MAP_FACADE_STYLE_SPLIT_FLOORS]),
-                'facade'                  => self::compactCoordinate($coordinates[User::MAP_FACADE_STYLE_FACADE]),
+                'split_floors'            => self::compactCoordinate($coordinates[MapFacadeStyle::SplitFloors->value]),
+                'facade'                  => self::compactCoordinate($coordinates[MapFacadeStyle::Facade->value]),
             ];
         }
 

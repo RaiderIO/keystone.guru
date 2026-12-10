@@ -8,6 +8,7 @@ use App\Models\Laratrust\Role;
 use App\Models\LiveSession\LiveSession;
 use App\Models\LiveSession\LiveSessionEnemyState;
 use App\Models\LiveSession\LiveSessionEnemyStateType;
+use App\Models\Mapping\MapFacadeStyle;
 use App\Models\PublishedState;
 use App\Models\User;
 use App\Service\LiveSession\LiveSessionStateServiceInterface;
@@ -236,7 +237,7 @@ final class AjaxLiveSessionControllerTest extends AjaxPublicTestCase
             $this->storeEnemyState($liveSession, LiveSessionEnemyStateType::InCombat, self::itemAt($enemies, 1));
 
             $mapContextState = app(MapContextServiceInterface::class)
-                ->createMapContextLiveSession($liveSession, User::MAP_FACADE_STYLE_SPLIT_FLOORS, false)
+                ->createMapContextLiveSession($liveSession, MapFacadeStyle::SplitFloors, false)
                 ->toArray()['liveSessionState'];
             $this->be($viewer);
 

@@ -3,6 +3,7 @@
 namespace Tests\Feature\App\Models;
 
 use App\Models\Floor\Floor;
+use App\Models\Mapping\MapFacadeStyle;
 use App\Models\Mapping\MappingVersion;
 use App\Models\User;
 use PHPUnit\Framework\Attributes\Group;
@@ -27,10 +28,10 @@ final class UserMapFacadeStyleForFloorTest extends PublicTestCase
             $mappingVersion->unsetRelation('dungeon');
 
             // Act
-            $mapFacadeStyle = User::getMapFacadeStyleForFloor($mappingVersion, $floor, User::MAP_FACADE_STYLE_FACADE);
+            $mapFacadeStyle = User::getMapFacadeStyleForFloor($mappingVersion, $floor, MapFacadeStyle::Facade);
 
             // Assert
-            $this->assertSame(User::MAP_FACADE_STYLE_SPLIT_FLOORS, $mapFacadeStyle);
+            $this->assertSame(MapFacadeStyle::SplitFloors, $mapFacadeStyle);
         } finally {
             $facadeFloor->update(['facade_navigation' => 0]);
         }
@@ -47,10 +48,10 @@ final class UserMapFacadeStyleForFloorTest extends PublicTestCase
             $mappingVersion->unsetRelation('dungeon');
 
             // Act
-            $mapFacadeStyle = User::getMapFacadeStyleForFloor($mappingVersion, $facadeFloor, User::MAP_FACADE_STYLE_FACADE);
+            $mapFacadeStyle = User::getMapFacadeStyleForFloor($mappingVersion, $facadeFloor, MapFacadeStyle::Facade);
 
             // Assert
-            $this->assertSame(User::MAP_FACADE_STYLE_FACADE, $mapFacadeStyle);
+            $this->assertSame(MapFacadeStyle::Facade, $mapFacadeStyle);
         } finally {
             $facadeFloor->update(['facade_navigation' => 0]);
         }
@@ -63,10 +64,10 @@ final class UserMapFacadeStyleForFloorTest extends PublicTestCase
         [$mappingVersion, , $floor] = $this->getFacadeDungeonFloors();
 
         // Act
-        $mapFacadeStyle = User::getMapFacadeStyleForFloor($mappingVersion, $floor, User::MAP_FACADE_STYLE_FACADE);
+        $mapFacadeStyle = User::getMapFacadeStyleForFloor($mappingVersion, $floor, MapFacadeStyle::Facade);
 
         // Assert
-        $this->assertSame(User::MAP_FACADE_STYLE_FACADE, $mapFacadeStyle);
+        $this->assertSame(MapFacadeStyle::Facade, $mapFacadeStyle);
     }
 
     #[Test]
@@ -76,10 +77,10 @@ final class UserMapFacadeStyleForFloorTest extends PublicTestCase
         [$mappingVersion, $facadeFloor] = $this->getFacadeDungeonFloors();
 
         // Act
-        $mapFacadeStyle = User::getMapFacadeStyleForFloor($mappingVersion, $facadeFloor, User::MAP_FACADE_STYLE_SPLIT_FLOORS);
+        $mapFacadeStyle = User::getMapFacadeStyleForFloor($mappingVersion, $facadeFloor, MapFacadeStyle::SplitFloors);
 
         // Assert
-        $this->assertSame(User::MAP_FACADE_STYLE_SPLIT_FLOORS, $mapFacadeStyle);
+        $this->assertSame(MapFacadeStyle::SplitFloors, $mapFacadeStyle);
     }
 
     #[Test]
@@ -91,10 +92,10 @@ final class UserMapFacadeStyleForFloorTest extends PublicTestCase
         $floor = $dungeon->floors()->firstOrFail();
 
         // Act
-        $mapFacadeStyle = User::getMapFacadeStyleForFloor($mappingVersion, $floor, User::MAP_FACADE_STYLE_FACADE);
+        $mapFacadeStyle = User::getMapFacadeStyleForFloor($mappingVersion, $floor, MapFacadeStyle::Facade);
 
         // Assert
-        $this->assertSame(User::MAP_FACADE_STYLE_SPLIT_FLOORS, $mapFacadeStyle);
+        $this->assertSame(MapFacadeStyle::SplitFloors, $mapFacadeStyle);
     }
 
     /**

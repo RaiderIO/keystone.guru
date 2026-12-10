@@ -6,8 +6,8 @@ use App\Logic\MapContext\Map\MapContextDungeonRoute;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\DungeonRoute\DungeonRouteEnemyRaidMarker;
 use App\Models\Enemy;
+use App\Models\Mapping\MapFacadeStyle;
 use App\Models\RaidMarker;
-use App\Models\User;
 use App\Service\Cache\CacheServiceInterface;
 use App\Service\Coordinates\CoordinatesServiceInterface;
 use App\Service\KillZonePath\KillZonePathServiceInterface;
@@ -41,7 +41,7 @@ final class MapContextDungeonRouteTest extends PublicTestCase
         try {
             // Act
             $mapContext = app(MapContextServiceInterface::class)
-                ->createMapContextDungeonRoute($dungeonRoute, User::MAP_FACADE_STYLE_SPLIT_FLOORS, false)
+                ->createMapContextDungeonRoute($dungeonRoute, MapFacadeStyle::SplitFloors, false)
                 ->toArray();
 
             // Assert
@@ -72,7 +72,7 @@ final class MapContextDungeonRouteTest extends PublicTestCase
         try {
             // Act
             $mapContext = app(MapContextServiceInterface::class)
-                ->createMapContextDungeonRoute($dungeonRoute, User::MAP_FACADE_STYLE_SPLIT_FLOORS, false)
+                ->createMapContextDungeonRoute($dungeonRoute, MapFacadeStyle::SplitFloors, false)
                 ->toArray();
 
             // Assert
@@ -105,7 +105,7 @@ final class MapContextDungeonRouteTest extends PublicTestCase
         try {
             // Act
             $mapContext = app(MapContextServiceInterface::class)
-                ->createMapContextDungeonRoute(self::freshModel($dungeonRoute), User::MAP_FACADE_STYLE_SPLIT_FLOORS, false)
+                ->createMapContextDungeonRoute(self::freshModel($dungeonRoute), MapFacadeStyle::SplitFloors, false)
                 ->toArray();
 
             // Assert
@@ -133,7 +133,7 @@ final class MapContextDungeonRouteTest extends PublicTestCase
         try {
             // Act
             $mapContext = app(MapContextServiceInterface::class)
-                ->createMapContextDungeonRoute(self::freshModel($dungeonRoute), User::MAP_FACADE_STYLE_SPLIT_FLOORS, false)
+                ->createMapContextDungeonRoute(self::freshModel($dungeonRoute), MapFacadeStyle::SplitFloors, false)
                 ->toArray();
 
             // Assert
@@ -164,7 +164,7 @@ final class MapContextDungeonRouteTest extends PublicTestCase
                 app(CoordinatesServiceInterface::class),
                 $killZonePathService,
                 $dungeonRoute,
-                User::MAP_FACADE_STYLE_FACADE,
+                MapFacadeStyle::Facade,
                 false,
             );
 
@@ -208,7 +208,7 @@ final class MapContextDungeonRouteTest extends PublicTestCase
                 app(CoordinatesServiceInterface::class),
                 $killZonePathService,
                 $dungeonRoute,
-                User::MAP_FACADE_STYLE_SPLIT_FLOORS,
+                MapFacadeStyle::SplitFloors,
                 $followKillZonePathWalkGraph,
             );
 

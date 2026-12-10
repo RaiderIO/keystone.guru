@@ -7,6 +7,7 @@ use App\Models\CombatLog\CombatLogRouteEnemyFailure;
 use App\Models\Dungeon;
 use App\Models\Enemy;
 use App\Models\Floor\Floor;
+use App\Models\Mapping\MapFacadeStyle;
 use App\Models\Mapping\MappingVersion;
 use App\Models\Npc\NpcEnemyForces;
 use App\Models\User;
@@ -355,7 +356,7 @@ final class CombatLogRouteEnemyFailureAnalysisServiceTest extends PublicTestCase
         $failure                = null;
 
         try {
-            $user->update(['map_facade_style' => User::MAP_FACADE_STYLE_FACADE]);
+            $user->update(['map_facade_style' => MapFacadeStyle::Facade]);
             $this->be($user);
 
             $latLng = $this->coordinatesService->calculateMapLocationForIngameLocation(new IngameXY(

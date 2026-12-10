@@ -3,6 +3,7 @@
 namespace Tests\Feature\Controller\Ajax;
 
 use App\Models\Laratrust\Role;
+use App\Models\Mapping\MapFacadeStyle;
 use App\Models\User;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\Group;
@@ -78,18 +79,18 @@ final class AjaxUserControllerTest extends AjaxPublicTestCase
 
         try {
             // Arrange
-            $user = User::factory()->create(['map_facade_style' => User::MAP_FACADE_STYLE_FACADE]);
+            $user = User::factory()->create(['map_facade_style' => MapFacadeStyle::Facade]);
             $user->addRole(Role::ROLE_USER);
             $this->actingAs($user);
 
             // Act
             $response = $this->putJson(sprintf('/ajax/user/%s', $user->public_key), [
-                'map_facade_style' => User::MAP_FACADE_STYLE_SPLIT_FLOORS,
+                'map_facade_style' => MapFacadeStyle::SplitFloors->value,
             ]);
 
             // Assert
             $response->assertOk();
-            $this->assertSame(User::MAP_FACADE_STYLE_SPLIT_FLOORS, $user->refresh()->map_facade_style);
+            $this->assertSame(MapFacadeStyle::SplitFloors, $user->refresh()->map_facade_style);
         } finally {
             $user?->delete();
         }
@@ -102,7 +103,7 @@ final class AjaxUserControllerTest extends AjaxPublicTestCase
 
         try {
             // Arrange
-            $user = User::factory()->create(['map_facade_style' => User::MAP_FACADE_STYLE_FACADE]);
+            $user = User::factory()->create(['map_facade_style' => MapFacadeStyle::Facade]);
             $user->addRole(Role::ROLE_USER);
             $this->actingAs($user);
 
@@ -114,7 +115,7 @@ final class AjaxUserControllerTest extends AjaxPublicTestCase
             // Assert
             $response->assertUnprocessable();
             $response->assertJsonValidationErrors(['map_facade_style']);
-            $this->assertSame(User::MAP_FACADE_STYLE_FACADE, $user->refresh()->map_facade_style);
+            $this->assertSame(MapFacadeStyle::Facade, $user->refresh()->map_facade_style);
         } finally {
             $user?->delete();
         }

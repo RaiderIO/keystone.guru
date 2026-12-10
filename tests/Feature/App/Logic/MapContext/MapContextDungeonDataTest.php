@@ -3,6 +3,7 @@
 namespace Tests\Feature\App\Logic\MapContext;
 
 use App\Models\Dungeon;
+use App\Models\Mapping\MapFacadeStyle;
 use App\Models\Mapping\MappingVersion;
 use App\Models\Npc\Npc;
 use App\Models\Npc\NpcAggressiveness;
@@ -10,7 +11,6 @@ use App\Models\Npc\NpcClassification;
 use App\Models\Npc\NpcDungeon;
 use App\Models\Npc\NpcType;
 use App\Models\Translation\Translation;
-use App\Models\User;
 use App\Service\MapContext\MapContextServiceInterface;
 use Illuminate\Support\Facades\Cache;
 use Override;
@@ -71,7 +71,7 @@ final class MapContextDungeonDataTest extends PublicTestCase
             app(MapContextServiceInterface::class)->createMapContextMappingVersionData(
                 $mappingVersion->dungeon,
                 $mappingVersion,
-                User::MAP_FACADE_STYLE_FACADE,
+                MapFacadeStyle::Facade,
             )->toArray()['dungeon'],
             JSON_THROW_ON_ERROR,
         ), true);
@@ -98,7 +98,7 @@ final class MapContextDungeonDataTest extends PublicTestCase
             'local:dungeon_%d_%d_%s_v3',
             $mappingVersion->dungeon->id,
             $mappingVersion->id,
-            User::MAP_FACADE_STYLE_FACADE,
+            MapFacadeStyle::Facade->value,
         );
         Cache::store('tmp_file')->put($staleLocalKey, ['expansion' => ['shortname' => 'stale']], 3600);
 
@@ -108,7 +108,7 @@ final class MapContextDungeonDataTest extends PublicTestCase
                 app(MapContextServiceInterface::class)->createMapContextMappingVersionData(
                     $mappingVersion->dungeon,
                     $mappingVersion,
-                    User::MAP_FACADE_STYLE_FACADE,
+                    MapFacadeStyle::Facade,
                 )->toArray()['dungeon'],
                 JSON_THROW_ON_ERROR,
             ), true);

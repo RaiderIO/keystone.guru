@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Javascript;
 
 use App\Models\Dungeon;
+use App\Models\Mapping\MapFacadeStyle;
 use App\Models\Mapping\MappingVersion;
 use App\Service\Cache\Traits\RemembersToFile;
 use App\Service\MapContext\MapContextServiceInterface;
@@ -20,7 +21,7 @@ class JavascriptController
         MapContextServiceInterface $mapContextService,
         Dungeon                    $dungeon,
         MappingVersion             $mappingVersion,
-        string                     $mapFacadeStyle,
+        MapFacadeStyle             $mapFacadeStyle,
     ): Response {
         $mapContextMappingVersionData = $mapContextService->createMapContextMappingVersionData(
             $dungeon,

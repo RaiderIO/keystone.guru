@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\User;
 
+use App\Models\Mapping\MapFacadeStyle;
 use App\Models\User;
 use Auth;
 use Illuminate\Foundation\Http\FormRequest;
@@ -24,7 +25,7 @@ class UserFormRequest extends FormRequest
             'map_facade_style' => [
                 'sometimes',
                 'required',
-                Rule::in(User::MAP_FACADE_STYLE_ALL),
+                Rule::enum(MapFacadeStyle::class),
             ],
             'kill_zone_path_weight' => [
                 'sometimes',

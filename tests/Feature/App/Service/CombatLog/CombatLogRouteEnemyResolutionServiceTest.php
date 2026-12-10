@@ -6,6 +6,7 @@ use App\Models\CombatLog\CombatLogRouteEnemyResolution;
 use App\Models\Dungeon;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\Floor\Floor;
+use App\Models\Mapping\MapFacadeStyle;
 use App\Models\Mapping\MappingVersion;
 use App\Models\User;
 use App\Service\CombatLog\CombatLogRouteEnemyResolutionServiceInterface;
@@ -434,7 +435,7 @@ final class CombatLogRouteEnemyResolutionServiceTest extends PublicTestCase
         $originalFacadeEnabled  = $this->mappingVersion->facade_enabled;
 
         try {
-            $user->update(['map_facade_style' => User::MAP_FACADE_STYLE_FACADE]);
+            $user->update(['map_facade_style' => MapFacadeStyle::Facade]);
             $this->be($user);
 
             $callback();

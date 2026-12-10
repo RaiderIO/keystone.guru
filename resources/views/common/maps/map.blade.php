@@ -10,6 +10,7 @@ use App\Models\Enemy;
 use App\Models\Floor\Floor;
 use App\Models\GameVersion\GameVersion;
 use App\Models\LiveSession\LiveSession;
+use App\Models\Mapping\MapFacadeStyle;
 use App\Models\Mapping\MapObjectFaction;
 use App\Models\Mapping\MapObjectTeeming;
 use App\Models\Mapping\MappingVersion;
@@ -38,7 +39,7 @@ use Laravel\Pennant\Feature;
  * @var array<string, mixed>|null  $controlOptions
  * @var bool                       $adFree
  * @var string|null                $mapBackgroundColor
- * @var string|null                $mapFacadeStyle
+ * @var MapFacadeStyle|null        $mapFacadeStyle
  * @var string                     $assetsBaseUrl
  * @var string                     $tilesBaseUrl
  * @var array<string, mixed>|null  $parameters
@@ -137,7 +138,7 @@ $unkilledEnemyOpacity             = $_COOKIE['map_unkilled_enemy_opacity'] ?? '5
 $unkilledImportantEnemyOpacity    = $_COOKIE['map_unkilled_important_enemy_opacity'] ?? '80';
 $defaultEnemyAggressivenessBorder = (int)($_COOKIE['map_enemy_aggressiveness_border'] ?? 0);
 $mapFacadeStyle                   ??= User::getCurrentUserMapFacadeStyle();
-$useFacade                        = $mapFacadeStyle === User::MAP_FACADE_STYLE_FACADE;
+$useFacade                        = $mapFacadeStyle === MapFacadeStyle::Facade;
 $mapFacadeStyleForMappingVersion  = User::getMapFacadeStyleForFloor($mappingVersion, $floor, $mapFacadeStyle);
 
 
@@ -220,8 +221,8 @@ $getFloorSwitchFloors = static fn() => $floorSwitchFloors ?? ($isAdmin ? $dungeo
     'defaultUnkilledEnemyOpacity' => $unkilledEnemyOpacity,
     'defaultUnkilledImportantEnemyOpacity' => $unkilledImportantEnemyOpacity,
     'defaultEnemyAggressivenessBorder' => $defaultEnemyAggressivenessBorder,
-    'mapFacadeStyle' => $mapFacadeStyle,
-    'mapFacadeStyleForMappingVersion' => $mapFacadeStyleForMappingVersion,
+    'mapFacadeStyle' => $mapFacadeStyle->value,
+    'mapFacadeStyleForMappingVersion' => $mapFacadeStyleForMappingVersion->value,
     'noUI' => $noUI,
     'killZonePathWeightMultiplier' => $killZonePathWeightMultiplier,
     'showControls' => $show['controls'],
@@ -261,7 +262,7 @@ $getFloorSwitchFloors = static fn() => $floorSwitchFloors ?? ($isAdmin ? $dungeo
         <script src="{{ route('js.mapcontext.mapping_version_data', [
                 'dungeon' => $dungeon,
                 'mappingVersion' => $mappingVersion,
-                'mapFacadeStyle' => $mapFacadeStyleForMappingVersion,
+                'mapFacadeStyle' => $mapFacadeStyleForMappingVersion->value,
                 't' => time()
             ]) }}" type="application/javascript"></script>
         <script src="{{ route('js.mapcontext.static', [
@@ -282,7 +283,7 @@ $getFloorSwitchFloors = static fn() => $floorSwitchFloors ?? ($isAdmin ? $dungeo
                     sprintf('mapcontext/data/%s/%d/%s.js',
                         $dungeon->slug,
                         $mappingVersion->id,
-                        $mapFacadeStyleForMappingVersion
+                        $mapFacadeStyleForMappingVersion->value
                     )) }}"
             type="application/javascript"></script>
         <script

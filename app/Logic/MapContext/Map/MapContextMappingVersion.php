@@ -3,6 +3,7 @@
 namespace App\Logic\MapContext\Map;
 
 use App\Models\Dungeon;
+use App\Models\Mapping\MapFacadeStyle;
 use App\Models\Mapping\MapObjectFaction;
 use App\Models\Mapping\MappingVersion;
 use App\Service\Cache\CacheServiceInterface;
@@ -23,7 +24,7 @@ abstract class MapContextMappingVersion extends MapContextBase
         CoordinatesServiceInterface $coordinatesService,
         Dungeon                     $dungeon,
         MappingVersion              $mappingVersion,
-        string                      $mapFacadeStyle,
+        MapFacadeStyle              $mapFacadeStyle,
     ) {
         parent::__construct($cacheService, $coordinatesService, $dungeon, $mappingVersion, $mapFacadeStyle);
     }

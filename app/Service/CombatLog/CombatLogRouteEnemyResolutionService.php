@@ -7,6 +7,7 @@ use App\Models\CombatLog\CombatLogRouteEnemyResolution;
 use App\Models\Dungeon;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\Floor\Floor;
+use App\Models\Mapping\MapFacadeStyle;
 use App\Models\Mapping\MappingVersion;
 use App\Models\Npc\Npc;
 use App\Models\User;
@@ -106,7 +107,7 @@ readonly class CombatLogRouteEnemyResolutionService implements CombatLogRouteEne
         $floors = $dungeon->floors->keyBy('id');
         // The map itself falls back to the real floors when the mapping version has no facade of its own, whatever
         // the viewer's style says - re-homing the lines onto a facade floor the map is not showing would drop them
-        $useFacade   = User::getCurrentUserMapFacadeStyle() === User::MAP_FACADE_STYLE_FACADE && $mappingVersion->facade_enabled;
+        $useFacade   = User::getCurrentUserMapFacadeStyle() === MapFacadeStyle::Facade && $mappingVersion->facade_enabled;
         $facadeFloor = $useFacade ? $dungeon->floors->firstWhere('facade', true) : null;
 
         $lines = [];

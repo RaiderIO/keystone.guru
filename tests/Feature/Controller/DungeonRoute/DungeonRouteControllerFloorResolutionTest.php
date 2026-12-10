@@ -5,6 +5,7 @@ namespace Tests\Feature\Controller\DungeonRoute;
 use App\Models\CombatLog\ChallengeModeRun;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\Floor\Floor;
+use App\Models\Mapping\MapFacadeStyle;
 use App\Models\PublishedState;
 use App\Models\User;
 use Illuminate\Database\Events\QueryExecuted;
@@ -175,7 +176,7 @@ final class DungeonRouteControllerFloorResolutionTest extends PublicTestCase
     public function viewFloor_givenUserPrefersFacadeAndRequestsNonFacadeFloor_redirectsToFacadeFloor(): void
     {
         // Arrange
-        $viewer = User::factory()->create(['map_facade_style' => User::MAP_FACADE_STYLE_FACADE]);
+        $viewer = User::factory()->create(['map_facade_style' => MapFacadeStyle::Facade]);
         $owner  = User::factory()->create();
         $route  = $this->createFacadeRoute($owner);
         /** @var Floor $nonFacadeFloor */
@@ -212,7 +213,7 @@ final class DungeonRouteControllerFloorResolutionTest extends PublicTestCase
     public function viewFloor_givenUserPrefersSplitFloorsAndRequestsFacadeFloor_redirectsToDefaultFloor(): void
     {
         // Arrange
-        $viewer = User::factory()->create(['map_facade_style' => User::MAP_FACADE_STYLE_SPLIT_FLOORS]);
+        $viewer = User::factory()->create(['map_facade_style' => MapFacadeStyle::SplitFloors]);
         $owner  = User::factory()->create();
         $route  = $this->createFacadeRoute($owner);
         /** @var Floor $defaultFloor */

@@ -4,8 +4,8 @@ namespace App\Models\Traits;
 
 use App\Logic\Structs\LatLng;
 use App\Models\Floor\Floor;
+use App\Models\Mapping\MapFacadeStyle;
 use App\Models\Mapping\MappingVersion;
-use App\Models\User;
 use App\Service\Coordinates\CoordinatesServiceInterface;
 use Illuminate\Support\Collection;
 
@@ -61,8 +61,8 @@ trait HasVertices
 
         return [
             'coordinates' => [
-                User::MAP_FACADE_STYLE_SPLIT_FLOORS => $splitFloorsLatLngs->map(fn(LatLng $latLng) => $latLng->toArrayWithFloor())->toArray(),
-                User::MAP_FACADE_STYLE_FACADE       => $facadeLatLngs->map(fn(LatLng $latLng) => $latLng->toArrayWithFloor())->toArray(),
+                MapFacadeStyle::SplitFloors->value => $splitFloorsLatLngs->map(fn(LatLng $latLng) => $latLng->toArrayWithFloor())->toArray(),
+                MapFacadeStyle::Facade->value      => $facadeLatLngs->map(fn(LatLng $latLng) => $latLng->toArrayWithFloor())->toArray(),
             ],
         ];
     }

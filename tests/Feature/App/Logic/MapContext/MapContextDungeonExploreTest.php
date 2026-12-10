@@ -7,7 +7,7 @@ use App\Models\DungeonStart;
 use App\Models\DungeonTransport;
 use App\Models\GameServerRegion;
 use App\Models\GameVersion\GameVersion;
-use App\Models\User;
+use App\Models\Mapping\MapFacadeStyle;
 use App\Service\MapContext\MapContextServiceInterface;
 use App\Service\Season\Dtos\SeasonWeek;
 use App\Service\Season\SeasonServiceInterface;
@@ -64,7 +64,7 @@ final class MapContextDungeonExploreTest extends PublicTestCase
 
         // Act
         $seasonWeeks = app(MapContextServiceInterface::class)
-            ->createMapContextDungeonExplore($dungeon, $mappingVersion, User::MAP_FACADE_STYLE_SPLIT_FLOORS, $region)
+            ->createMapContextDungeonExplore($dungeon, $mappingVersion, MapFacadeStyle::SplitFloors, $region)
             ->toArray()['seasonWeeks'];
 
         // Assert
@@ -99,7 +99,7 @@ final class MapContextDungeonExploreTest extends PublicTestCase
 
         // Act
         $seasonWeeks = app(MapContextServiceInterface::class)
-            ->createMapContextDungeonExplore($dungeon, $mappingVersion, User::MAP_FACADE_STYLE_SPLIT_FLOORS, $europe)
+            ->createMapContextDungeonExplore($dungeon, $mappingVersion, MapFacadeStyle::SplitFloors, $europe)
             ->toArray()['seasonWeeks'];
 
         // Assert
@@ -127,7 +127,7 @@ final class MapContextDungeonExploreTest extends PublicTestCase
 
         // Act
         $seasonWeeks = app(MapContextServiceInterface::class)
-            ->createMapContextDungeonExplore($dungeon, $mappingVersion, User::MAP_FACADE_STYLE_SPLIT_FLOORS, $region)
+            ->createMapContextDungeonExplore($dungeon, $mappingVersion, MapFacadeStyle::SplitFloors, $region)
             ->toArray()['seasonWeeks'];
 
         // Assert
@@ -148,7 +148,7 @@ final class MapContextDungeonExploreTest extends PublicTestCase
             ->createMapContextDungeonExplore(
                 $continent,
                 $continent->mappingVersions()->firstOrFail(),
-                User::MAP_FACADE_STYLE_SPLIT_FLOORS,
+                MapFacadeStyle::SplitFloors,
                 GameServerRegion::getUserOrDefaultRegion(null),
                 $gameVersion,
             )
@@ -180,7 +180,7 @@ final class MapContextDungeonExploreTest extends PublicTestCase
             ->createMapContextDungeonExplore(
                 $continent,
                 $continent->mappingVersions()->firstOrFail(),
-                User::MAP_FACADE_STYLE_SPLIT_FLOORS,
+                MapFacadeStyle::SplitFloors,
                 GameServerRegion::getUserOrDefaultRegion(null),
             )
             ->toArray()['dungeonStartNavigation'];
@@ -201,7 +201,7 @@ final class MapContextDungeonExploreTest extends PublicTestCase
             ->createMapContextDungeonExplore(
                 $continent,
                 $continent->mappingVersions()->firstOrFail(),
-                User::MAP_FACADE_STYLE_SPLIT_FLOORS,
+                MapFacadeStyle::SplitFloors,
                 GameServerRegion::getUserOrDefaultRegion(null),
                 $gameVersion,
             )
@@ -232,7 +232,7 @@ final class MapContextDungeonExploreTest extends PublicTestCase
             ->createMapContextDungeonExplore(
                 $continent,
                 $continent->mappingVersions()->firstOrFail(),
-                User::MAP_FACADE_STYLE_SPLIT_FLOORS,
+                MapFacadeStyle::SplitFloors,
                 GameServerRegion::getUserOrDefaultRegion(null),
             )
             ->toArray()['dungeonTransportNavigation'];

@@ -2,12 +2,13 @@
 
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\Floor\Floor;
+use App\Models\Mapping\MapFacadeStyle;
 
 /**
  * @var DungeonRoute         $dungeonroute
  * @var Floor                $floor
  * @var float                $defaultZoom
- * @var string               $mapFacadeStyle
+ * @var MapFacadeStyle       $mapFacadeStyle
  * @var float|null           $killZonePathWeightMultiplier
  * @var array<string, mixed> $parameters
  */

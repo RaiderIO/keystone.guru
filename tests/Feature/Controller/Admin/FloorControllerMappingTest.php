@@ -8,6 +8,7 @@ use App\Models\Floor\FloorCoupling;
 use App\Models\Floor\FloorCouplingDirection;
 use App\Models\GameServerRegion;
 use App\Models\GameVersion\GameVersion;
+use App\Models\Mapping\MapFacadeStyle;
 use App\Models\Mapping\MappingChangeLog;
 use App\Models\Mapping\MappingVersion;
 use App\Models\User;
@@ -270,7 +271,7 @@ final class FloorControllerMappingTest extends PublicTestCase
 
         // Assert
         $response->assertOk();
-        $this->assertSame(User::MAP_FACADE_STYLE_FACADE, $response->viewData('mapFacadeStyle'));
+        $this->assertSame(MapFacadeStyle::Facade, $response->viewData('mapFacadeStyle'));
         $this->assertSame($facadeFloor->id, $response->viewData('floor')->id);
         $this->assertSame([$facadeFloor->id], $response->viewData('floorSwitchFloors')->pluck('id')->all());
     }
@@ -292,7 +293,7 @@ final class FloorControllerMappingTest extends PublicTestCase
 
         // Assert
         $response->assertOk();
-        $this->assertSame(User::MAP_FACADE_STYLE_SPLIT_FLOORS, $response->viewData('mapFacadeStyle'));
+        $this->assertSame(MapFacadeStyle::SplitFloors, $response->viewData('mapFacadeStyle'));
         $this->assertNotSame($facadeFloor->id, $response->viewData('floor')->id);
         $this->assertNotContains($facadeFloor->id, $response->viewData('floorSwitchFloors')->pluck('id')->all());
     }
@@ -314,7 +315,7 @@ final class FloorControllerMappingTest extends PublicTestCase
 
         // Assert
         $response->assertOk();
-        $this->assertSame(User::MAP_FACADE_STYLE_SPLIT_FLOORS, $response->viewData('mapFacadeStyle'));
+        $this->assertSame(MapFacadeStyle::SplitFloors, $response->viewData('mapFacadeStyle'));
         $this->assertSame($floor->id, $response->viewData('floor')->id);
         $response->assertDontSee('map_controls_element_mapping_facade_toggle_btn', false);
     }

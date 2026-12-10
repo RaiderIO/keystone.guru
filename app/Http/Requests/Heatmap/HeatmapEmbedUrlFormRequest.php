@@ -2,7 +2,7 @@
 
 namespace App\Http\Requests\Heatmap;
 
-use App\Models\User;
+use App\Models\Mapping\MapFacadeStyle;
 use Illuminate\Validation\Rule;
 use Override;
 
@@ -42,7 +42,7 @@ class HeatmapEmbedUrlFormRequest extends ExploreUrlFormRequest
             ],
             'mapFacadeStyle' => [
                 'nullable',
-                Rule::in(User::MAP_FACADE_STYLE_ALL),
+                Rule::enum(MapFacadeStyle::class),
             ],
             'mapBackgroundColor' => [
                 'nullable',

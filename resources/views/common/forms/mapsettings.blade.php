@@ -1,11 +1,12 @@
 <?php
 
+use App\Models\Mapping\MapFacadeStyle;
 use App\Models\User;
 use App\Service\View\RequestViewContextInterface;
 
 $requestViewContext = app(RequestViewContextInterface::class);
 
-$mapFacadeStyleChecked            = User::getCurrentUserMapFacadeStyle() === User::MAP_FACADE_STYLE_FACADE;
+$mapFacadeStyleChecked            = User::getCurrentUserMapFacadeStyle() === MapFacadeStyle::Facade;
 $killzonePathWeight               = User::getCurrentUserKillzonePathWeight();
 $showKillZonePathWalked           = ($dungeonroute ?? null) !== null && $requestViewContext->isKillZonePathWalkGraphAvailable();
 $killZonePathWalked               = $requestViewContext->isKillZonePathWalked();

@@ -3,6 +3,7 @@
 namespace App\Logic\MapContext\Map;
 
 use App\Models\LiveSession\LiveSession;
+use App\Models\Mapping\MapFacadeStyle;
 use App\Service\Cache\CacheServiceInterface;
 use App\Service\Coordinates\CoordinatesServiceInterface;
 use App\Service\KillZonePath\KillZonePathServiceInterface;
@@ -24,7 +25,7 @@ class MapContextLiveSession extends MapContextDungeonRoute
         KillZonePathServiceInterface                      $killZonePathService,
         private readonly LiveSessionStateServiceInterface $liveSessionStateService,
         private readonly LiveSession                      $liveSession,
-        string                                            $mapFacadeStyle,
+        MapFacadeStyle                                    $mapFacadeStyle,
         bool                                              $followKillZonePathWalkGraph,
         bool                                              $avoidKillZonePathAggro = false,
     ) {
