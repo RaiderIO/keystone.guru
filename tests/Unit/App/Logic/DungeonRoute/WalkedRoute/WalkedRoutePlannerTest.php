@@ -204,6 +204,26 @@ final class WalkedRoutePlannerTest extends TestCase
     }
 
     #[Test]
+    public function plan_givenAPackWhoseCentreStandsInTheAggroRadiusOfTwoOthers_returnsARouteThatWalksOnFromWhereItCame(): void
+    {
+        // Arrange
+        $world = new FakeRoutePlanningWorld();
+        $world->addStart(self::FLOOR, 0, 0);
+        $first = $world->addGroup(self::FLOOR, 100, 0, forcesPerEnemy: 2);
+        $world->addGroup(self::FLOOR, 115, 10, forcesPerEnemy: 2);
+        $world->addGroup(self::FLOOR, 115, -10, forcesPerEnemy: 2);
+        $world->addGroup(self::FLOOR, 200, 0, enemyCount: 1, forcesPerEnemy: 0, finalBoss: true);
+
+        // Act
+        $plan = $this->plan($world, targetForces: 18, keyLevel: 20, style: WalkedRouteStyle::Calm);
+
+        // Assert
+        $this->assertCount(4, $plan->pulls);
+        $this->assertSame($first->getEnemyIds(), $plan->pulls[0], 'Only the first pack can be walked to from the start');
+        $this->assertSame(0, $plan->statistics->aggroViolations, 'Standing on the first pack, both others are in the way; from the start, one of them is not');
+    }
+
+    #[Test]
     public function plan_givenNothingReachable_returnsEveryPullCountedAsAnAggroViolation(): void
     {
         // Arrange
