@@ -254,14 +254,42 @@ class RouteOverlay extends Signalable {
         let killZonePaths = this.dungeonRoute.killZonePaths ?? [];
 
         for (let i = 0; i < killZonePaths.length; i++) {
-            // Paths only change floors through floor switch markers, so a floor's points are consecutive
-            let floorPoints = killZonePaths[i].filter(point => point.floor_id === floorId);
-            if (floorPoints.length < 2) {
-                continue;
-            }
+            // A walked segment is a bare array of points, a transport ride {points: [...], transport: true}
+            let segment = killZonePaths[i];
+            let points = Array.isArray(segment) ? segment : (segment.points ?? []);
 
-            this._addLayer(this._createLine(floorPoints.map(point => [point.lat, point.lng]), c.map.routeOverlay.pathWeight, true));
+            // A transport's mapped path may leave the floor and come back, so every run is its own line
+            for (let floorPoints of this._getFloorRuns(points, floorId)) {
+                if (floorPoints.length < 2) {
+                    continue;
+                }
+
+                this._addLayer(this._createLine(floorPoints.map(point => [point.lat, point.lng]), c.map.routeOverlay.pathWeight, true));
+            }
         }
+    }
+
+    /**
+     * @param points {Object[]}
+     * @param floorId {Number}
+     * @returns {Object[][]} Each run of consecutive points on the floor, in order
+     * @private
+     */
+    _getFloorRuns(points, floorId) {
+        let runs = [];
+        let run = [];
+
+        for (let point of points) {
+            if (point.floor_id === floorId) {
+                run.push(point);
+            } else if (run.length > 0) {
+                runs.push(run);
+                run = [];
+            }
+        }
+        runs.push(run);
+
+        return runs;
     }
 
     /**

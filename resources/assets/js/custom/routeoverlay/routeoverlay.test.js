@@ -236,6 +236,33 @@ describe('RouteOverlay drawing', () => {
         });
     });
 
+    it('draw_givenATransportSegmentThatLeavesTheFloorAndReturns_drawsEachRunOnTheFloorAsItsOwnLine', () => {
+        // Arrange
+        const dungeonRoute = makeDungeonRoute({
+            killZonePaths: [
+                {
+                    points: [
+                        {lat: -1, lng: 1, floor_id: 1},
+                        {lat: -2, lng: 2, floor_id: 1},
+                        {lat: -3, lng: 3, floor_id: 2},
+                        {lat: -4, lng: 4, floor_id: 1},
+                        {lat: -5, lng: 5, floor_id: 1},
+                    ],
+                    transport: true,
+                },
+            ],
+        });
+
+        // Act
+        const {overlay} = makeOverlay(dungeonRoute, 0);
+
+        // Assert
+        expect(layersOfType(overlay, 'polyline').map(line => line.latLngs)).toEqual([
+            [[-1, 1], [-2, 2]],
+            [[-4, 4], [-5, 5]],
+        ]);
+    });
+
     it('draw_givenPathsBrushlinesAndArrows_drawsThoseOnTheFloorInTheRoutesColour', () => {
         // Arrange
         const polyline = (weight) => ({weight: weight, color: '#ff0000', vertices_json: '[{"lat":-1,"lng":1},{"lat":-2,"lng":2}]'});
