@@ -5,6 +5,7 @@ namespace Tests\Feature\Controller\Ajax;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\Laratrust\Role;
 use App\Models\Team;
+use App\Models\Team\TeamUserRole;
 use App\Models\TeamUser;
 use App\Models\User;
 use Override;
@@ -44,9 +45,9 @@ final class AjaxDungeonRouteControllerStoreTest extends PublicTestCase
             'invite_code'  => Team::generateRandomPublicKey(12, 'invite_code'),
             'description'  => 'Created by AjaxDungeonRouteControllerStoreTest',
             'icon_file_id' => -1,
-            'default_role' => TeamUser::ROLE_MEMBER,
+            'default_role' => TeamUserRole::Member,
         ]);
-        $team->addMember($author, TeamUser::ROLE_COLLABORATOR);
+        $team->addMember($author, TeamUserRole::Collaborator);
 
         [$dungeon, $mappingVersion] = $this->findDungeon(facadeEnabled: false, challengeMode: true, minEnemies: 1);
         $dungeonRoute               = DungeonRoute::factory()->create([

@@ -92,8 +92,8 @@ final class DungeonRouteSeasonContinuationServiceTest extends DungeonRouteSaveSe
         [$dungeon, $olderSeason] = $this->findDungeonInSeveralSeasons();
         $user                    = $this->createUser();
         $authenticated           = $this->createUser();
-        $team                    = $this->createTeamWith($user, TeamUser::ROLE_COLLABORATOR);
-        $team->addMember($authenticated, TeamUser::ROLE_MEMBER);
+        $team                    = $this->createTeamWith($user, TeamUserRole::Collaborator);
+        $team->addMember($authenticated, TeamUserRole::Member);
         $source       = $this->createDungeonRouteInSeason($dungeon, $olderSeason, ['team_id' => $team->id]);
         $continuation = null;
         Auth::login($authenticated);
