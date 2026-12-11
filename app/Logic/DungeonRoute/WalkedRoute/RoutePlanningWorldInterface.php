@@ -27,8 +27,9 @@ interface RoutePlanningWorldInterface
     public function getReachableGroups(RoutePosition $from, array $standingEnemyIds, ?RoutePosition $goal = null): RouteReachability;
 
     /**
-     * The shortest walk between two positions on any floors, through the floor switches. The planner asks for many
-     * walks to the same $to, so an implementation may compute and keep everything reachable from $to at once.
+     * The shortest walk from one position to another on any floors, through the floor switches. A floor switch can be
+     * one-way, so the walk back may be longer. Within a floor a walk is as long either way, and the planner asks for many
+     * walks from or to the same position, so an implementation may compute and keep everything around one position at once.
      */
     public function getWalk(RoutePosition $from, RoutePosition $to): RouteWalk;
 }

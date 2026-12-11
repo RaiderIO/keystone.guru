@@ -33,6 +33,8 @@ class FakeRoutePlanningWorld implements RoutePlanningWorldInterface
 
     private int $nextEnemyId = 1;
 
+    private int $nextSwitchPositionId = 1;
+
     /** When set, every reachability question is answered with nothing reachable. */
     public bool $nothingReachable = false;
 
@@ -78,16 +80,17 @@ class FakeRoutePlanningWorld implements RoutePlanningWorldInterface
     }
 
     /**
-     * A switch both ways between the two positions.
+     * A switch between the two positions, both ways unless $oneWay.
      */
-    public function addFloorSwitch(int $floorId, float $x, float $y, int $otherFloorId, float $otherX, float $otherY): void
+    public function addFloorSwitch(int $floorId, float $x, float $y, int $otherFloorId, float $otherX, float $otherY, bool $oneWay = false): void
     {
-        $index     = count($this->floorSwitches);
-        $departure = new RoutePosition(sprintf('switch:%d', $index), $floorId, $x, $y);
-        $arrival   = new RoutePosition(sprintf('switch:%d', $index + 1), $otherFloorId, $otherX, $otherY);
+        $departure = new RoutePosition(sprintf('switch:%d', $this->nextSwitchPositionId++), $floorId, $x, $y);
+        $arrival   = new RoutePosition(sprintf('switch:%d', $this->nextSwitchPositionId++), $otherFloorId, $otherX, $otherY);
 
         $this->floorSwitches[] = new RouteFloorSwitch($departure, $arrival);
-        $this->floorSwitches[] = new RouteFloorSwitch($arrival, $departure);
+        if (!$oneWay) {
+            $this->floorSwitches[] = new RouteFloorSwitch($arrival, $departure);
+        }
     }
 
     public function getDungeonStarts(): array

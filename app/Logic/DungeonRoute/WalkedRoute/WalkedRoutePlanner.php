@@ -152,7 +152,7 @@ class WalkedRoutePlanner
             while ($unvisited !== []) {
                 $distances = [];
                 foreach ($unvisited as $groupId => $group) {
-                    $walk                = $this->world->getWalk($group->position, $position);
+                    $walk                = $this->world->getWalk($position, $group->position);
                     $distances[$groupId] = $walk->distance + count($walk->floorSwitches) * self::BOSS_ORDER_FLOOR_SWITCH_YARDS;
                 }
 
@@ -203,7 +203,7 @@ class WalkedRoutePlanner
             $bestLeg    = 0;
             $bestDetour = INF;
             foreach ($legEnds as $leg => [$legFrom, $legTo, $legDistance]) {
-                $detour = $this->world->getWalk($group->position, $legFrom)->distance +
+                $detour = $this->world->getWalk($legFrom, $group->position)->distance +
                     $this->world->getWalk($group->position, $legTo)->distance - $legDistance;
                 if ($detour < $bestDetour) {
                     $bestDetour = $detour;
@@ -744,7 +744,7 @@ class WalkedRoutePlanner
                 continue;
             }
 
-            $distance = $this->world->getWalk($group->position, $position)->distance;
+            $distance = $this->world->getWalk($position, $group->position)->distance;
             if ($distance < $nearestDistance) {
                 $nearestDistance = $distance;
                 $nearestGroupId  = $groupId;
