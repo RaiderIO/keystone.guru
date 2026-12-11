@@ -1224,7 +1224,6 @@ class KillZone extends MapObject {
         });
 
 
-        this.map.register('killzone:selectionchanged', this, this.redrawConnectionsToEnemies.bind(this));
         // When we have all data, redraw the connections. Not sooner or otherwise we may not have the enemies back yet
         this.map.register('map:mapobjectgroupsloaded', this, function () {
             // Hide the killzone layer when in preview mode
@@ -1299,7 +1298,6 @@ class KillZone extends MapObject {
         this.unregister('object:changed', this);
         this.map.unregister('map:refresh', this);
         this.map.unregister('map:mapstatechanged', this);
-        this.map.unregister('killzone:selectionchanged', this);
         this.map.unregister('map:mapobjectgroupsloaded', this);
 
         let enemyMapObjectGroup = this.map.mapObjectGroupManager.getEnemyMapObjectGroup();
