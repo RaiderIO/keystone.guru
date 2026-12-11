@@ -254,8 +254,8 @@ final class AdminToolsGenerateTestRoutesControllerTest extends PublicTestCase
             $otherAdmin = User::factory()->create();
             $admin->addRole(Role::query()->where('name', Role::ROLE_ADMIN)->firstOrFail());
             $otherAdmin->addRole(Role::query()->where('name', Role::ROLE_ADMIN)->firstOrFail());
-            $ownRoutes     = $service->generate($dungeon, $admin, 1, PublishedState::ALL[PublishedState::UNPUBLISHED]);
-            $otherRoutes   = $service->generate($dungeon, $otherAdmin, 1, PublishedState::ALL[PublishedState::UNPUBLISHED]);
+            $ownRoutes     = $service->generate($dungeon, $admin, 1, PublishedState::ALL[PublishedState::UNPUBLISHED])->pluck('dungeonRoute');
+            $otherRoutes   = $service->generate($dungeon, $otherAdmin, 1, PublishedState::ALL[PublishedState::UNPUBLISHED])->pluck('dungeonRoute');
             $dungeonRoutes = $ownRoutes->concat($otherRoutes);
             $this->be($admin);
 

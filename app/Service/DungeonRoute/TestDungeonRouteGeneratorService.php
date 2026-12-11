@@ -2,7 +2,9 @@
 
 namespace App\Service\DungeonRoute;
 
-use App\Logic\DungeonRoute\TestRoutePullPlanner;
+use App\Logic\DungeonRoute\WalkedRoute\WalkedRoutePlan;
+use App\Logic\DungeonRoute\WalkedRoute\WalkedRoutePlanner;
+use App\Logic\DungeonRoute\WalkedRoute\WalkedRoutePlanOptions;
 use App\Models\Dungeon;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\Enemy;
@@ -12,16 +14,23 @@ use App\Models\GameVersion\GameVersion;
 use App\Models\KillZone\KillZone;
 use App\Models\KillZone\KillZoneEnemy;
 use App\Models\Mapping\MappingVersion;
-use App\Models\Npc\NpcEnemyForces;
 use App\Models\Tags\Tag;
 use App\Models\Tags\TagCategory;
 use App\Models\User;
+use App\Service\Coordinates\CoordinatesServiceInterface;
+use App\Service\DungeonRoute\Dtos\GeneratedTestRoute;
 use App\Service\DungeonRoute\Exceptions\TestDungeonRouteGeneratorException;
+use App\Service\DungeonRoute\RoutePlanning\DatabaseRoutePlanningWorld;
 use App\Service\Season\SeasonServiceInterface;
+use App\Service\WalkGraph\PackDistanceServiceInterface;
+use App\Service\WalkGraph\PackReachabilityServiceInterface;
+use App\Service\WalkGraph\WalkGraphServiceInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Random\Engine\Xoshiro256StarStar;
+use Random\Randomizer;
 
 class TestDungeonRouteGeneratorService implements TestDungeonRouteGeneratorServiceInterface
 {
@@ -33,10 +42,20 @@ class TestDungeonRouteGeneratorService implements TestDungeonRouteGeneratorServi
 
     private const int TARGET_FORCES_PERCENTAGE_MIN = 100;
 
-    private const int TARGET_FORCES_PERCENTAGE_MAX = 112;
+    /** Real routes end barely above the required forces. */
+    private const int TARGET_FORCES_PERCENTAGE_MAX = 104;
+
+    /** How far below and above the planned key level the route's level range may reach. */
+    private const int LEVEL_RANGE_BELOW_MAX = 2;
+
+    private const int LEVEL_RANGE_ABOVE_MAX = 3;
 
     public function __construct(
-        private readonly SeasonServiceInterface $seasonService,
+        private readonly SeasonServiceInterface           $seasonService,
+        private readonly CoordinatesServiceInterface      $coordinatesService,
+        private readonly PackDistanceServiceInterface     $packDistanceService,
+        private readonly PackReachabilityServiceInterface $packReachabilityService,
+        private readonly WalkGraphServiceInterface        $walkGraphService,
     ) {
     }
 
@@ -55,6 +74,8 @@ class TestDungeonRouteGeneratorService implements TestDungeonRouteGeneratorServi
         int          $count,
         int          $publishedStateId,
         ?GameVersion $gameVersion = null,
+        ?int         $keyLevel = null,
+        ?int         $seed = null,
     ): Collection {
         $this->ensureAvailable();
 
@@ -69,33 +90,55 @@ class TestDungeonRouteGeneratorService implements TestDungeonRouteGeneratorServi
             throw new TestDungeonRouteGeneratorException(sprintf('Dungeon %s has no mapping version', $dungeon->key));
         }
 
-        $pullCandidates = $this->getPullCandidates($mappingVersion);
-        if ($pullCandidates->isEmpty()) {
+        $world = new DatabaseRoutePlanningWorld(
+            $this->coordinatesService,
+            $this->packDistanceService,
+            $this->packReachabilityService,
+            $this->walkGraphService,
+            $mappingVersion,
+        );
+        if ($world->getGroups() === []) {
             throw new TestDungeonRouteGeneratorException(
                 sprintf('Dungeon %s has no enemies on mapping version %d', $dungeon->key, $mappingVersion->id),
             );
         }
 
-        $enemyForcesByKey    = $this->getEnemyForcesByKey($mappingVersion);
-        $floorIndexByFloorId = $dungeon->floors()->pluck('index', 'id');
-        $season              = $this->seasonService->getActiveSeasonForDungeon($dungeon, GameServerRegion::getDefaultRegion());
-        $keyLevelMin         = $season === null ? (int)config('keystoneguru.keystone.levels.default_min') : $season->key_level_min;
-        $keyLevelMax         = $season === null ? (int)config('keystoneguru.keystone.levels.default_max') : $season->key_level_max;
+        $enemiesById = Enemy::query()->where('mapping_version_id', $mappingVersion->id)->get()->keyBy('id');
+        $season      = $this->seasonService->getActiveSeasonForDungeon($dungeon, GameServerRegion::getDefaultRegion());
+        $keyLevelMin = $season === null ? (int)config('keystoneguru.keystone.levels.default_min') : $season->key_level_min;
+        $keyLevelMax = $season === null ? (int)config('keystoneguru.keystone.levels.default_max') : $season->key_level_max;
+        $seed ??= random_int(0, PHP_INT_MAX - self::MAX_ROUTES_PER_DUNGEON);
 
         $result = collect();
         for ($i = 1; $i <= $count; $i++) {
-            $result->push(DB::transaction(fn() => $this->generateRoute(
+            $routeSeed     = $seed + $i - 1;
+            $randomizer    = new Randomizer(new Xoshiro256StarStar($routeSeed));
+            $routeKeyLevel = $keyLevel ?? $randomizer->getInt($keyLevelMin, $keyLevelMax);
+            $targetForces  = (int)ceil(
+                $mappingVersion->enemy_forces_required * $randomizer->getInt(self::TARGET_FORCES_PERCENTAGE_MIN, self::TARGET_FORCES_PERCENTAGE_MAX) / 100,
+            );
+            $plan = new WalkedRoutePlanner($world)->plan(new WalkedRoutePlanOptions($routeKeyLevel, $targetForces, $randomizer));
+
+            $levelMin = $routeKeyLevel < $keyLevelMin ? $routeKeyLevel :
+                max($keyLevelMin, $routeKeyLevel - $randomizer->getInt(0, self::LEVEL_RANGE_BELOW_MAX));
+            $levelMax = $routeKeyLevel > $keyLevelMax ? $routeKeyLevel :
+                min($keyLevelMax, $routeKeyLevel + $randomizer->getInt(0, self::LEVEL_RANGE_ABOVE_MAX));
+
+            $dungeonRoute = DB::transaction(fn() => $this->generateRoute(
                 $dungeon,
                 $mappingVersion,
                 $author,
                 $publishedStateId,
-                sprintf('Test route %d - %s', $i, __($dungeon->name, [], 'en_US')),
-                random_int($keyLevelMin, max($keyLevelMin, $keyLevelMax - 5)),
-                $keyLevelMax,
-                $pullCandidates,
-                $floorIndexByFloorId,
-                $enemyForcesByKey,
-            )));
+                sprintf('Test route %d - %s (%s)', $i, __($dungeon->name, [], 'en_US'), $plan->style->value),
+                $levelMin,
+                $levelMax,
+                $season?->id,
+                $world->findDungeonStartId($plan->start),
+                $plan,
+                $enemiesById,
+            ));
+
+            $result->push(new GeneratedTestRoute($dungeonRoute, $plan, $routeSeed, $routeKeyLevel));
         }
 
         return $result;
@@ -122,34 +165,34 @@ class TestDungeonRouteGeneratorService implements TestDungeonRouteGeneratorServi
     }
 
     /**
-     * @param Collection<int, Collection<int, Enemy>> $pullCandidates
-     * @param Collection<int, int>                    $floorIndexByFloorId
-     * @param Collection<string, int>                 $enemyForcesByKey
+     * @param Collection<int, Enemy> $enemiesById
      */
     private function generateRoute(
-        Dungeon        $dungeon,
-        MappingVersion $mappingVersion,
-        User           $author,
-        int            $publishedStateId,
-        string         $title,
-        int            $levelMin,
-        int            $keyLevelMax,
-        Collection     $pullCandidates,
-        Collection     $floorIndexByFloorId,
-        Collection     $enemyForcesByKey,
+        Dungeon         $dungeon,
+        MappingVersion  $mappingVersion,
+        User            $author,
+        int             $publishedStateId,
+        string          $title,
+        int             $levelMin,
+        int             $levelMax,
+        ?int            $seasonId,
+        ?int            $dungeonStartId,
+        WalkedRoutePlan $plan,
+        Collection      $enemiesById,
     ): DungeonRoute {
         $dungeonRoute = DungeonRoute::create([
             'public_key'         => DungeonRoute::generateRandomPublicKey(),
             'author_id'          => $author->id,
             'dungeon_id'         => $dungeon->id,
             'mapping_version_id' => $mappingVersion->id,
-            'season_id'          => $this->seasonService->getActiveSeasonForDungeon($dungeon, GameServerRegion::getDefaultRegion())?->id,
+            'dungeon_start_id'   => $dungeonStartId,
+            'season_id'          => $seasonId,
             'faction_id'         => Faction::ALL[Faction::FACTION_UNSPECIFIED],
             'published_state_id' => $publishedStateId,
             'title'              => $title,
             'description'        => '',
             'level_min'          => $levelMin,
-            'level_max'          => min($keyLevelMax, $levelMin + random_int(0, 5)),
+            'level_max'          => $levelMax,
             'expires_at'         => null,
         ]);
 
@@ -163,12 +206,8 @@ class TestDungeonRouteGeneratorService implements TestDungeonRouteGeneratorServi
             'color'           => null,
         ]);
 
-        $targetForces = (int)ceil(
-            $mappingVersion->enemy_forces_required * random_int(self::TARGET_FORCES_PERCENTAGE_MIN, self::TARGET_FORCES_PERCENTAGE_MAX) / 100,
-        );
-        $pulls = new TestRoutePullPlanner($enemyForcesByKey)->plan($pullCandidates, $floorIndexByFloorId, $targetForces);
-        foreach ($pulls as $index => $enemies) {
-            $this->createPull($dungeonRoute, $enemies, $index + 1);
+        foreach ($plan->pulls as $index => $enemyIds) {
+            $this->createPull($dungeonRoute, $enemiesById->only($enemyIds)->values(), $index + 1);
         }
 
         // published_at is guarded, so create() would drop it
@@ -219,45 +258,6 @@ class TestDungeonRouteGeneratorService implements TestDungeonRouteGeneratorServi
             'mdt_id'       => $enemy->mdt_id,
             'enemy_id'     => $enemy->id,
         ])->values()->all());
-    }
-
-    /**
-     * Every pack in pack order, followed by every enemy outside a pack on its own, so a dungeon whose packs
-     * fall short of the required forces can still be completed.
-     *
-     * @return Collection<int, Collection<int, Enemy>>
-     */
-    private function getPullCandidates(MappingVersion $mappingVersion): Collection
-    {
-        $enemies = Enemy::query()
-            ->with('npc')
-            ->where('mapping_version_id', $mappingVersion->id)
-            ->whereNotNull('floor_id')
-            ->whereNotNull('npc_id')
-            ->whereNull('teeming')
-            ->whereNull('seasonal_type')
-            ->orderBy('id')
-            ->get();
-
-        [$packed, $unpacked] = $enemies->partition(static fn(Enemy $enemy) => $enemy->enemy_pack_id !== null);
-        /** @var Collection<int, Enemy> $packed partition() always returns two collections */
-        /** @var Collection<int, Enemy> $unpacked partition() always returns two collections */
-
-        return $packed->groupBy('enemy_pack_id')
-            ->sortKeys()
-            ->values()
-            ->concat($unpacked->map(static fn(Enemy $enemy) => collect([$enemy])));
-    }
-
-    /**
-     * @return Collection<string, int> the forces a pulled kill zone enemy key adds to a route
-     */
-    private function getEnemyForcesByKey(MappingVersion $mappingVersion): Collection
-    {
-        return TestRoutePullPlanner::getEnemyForcesByKey(
-            Enemy::query()->where('mapping_version_id', $mappingVersion->id)->get(),
-            NpcEnemyForces::query()->where('mapping_version_id', $mappingVersion->id)->pluck('enemy_forces', 'npc_id'),
-        );
     }
 
     /**
