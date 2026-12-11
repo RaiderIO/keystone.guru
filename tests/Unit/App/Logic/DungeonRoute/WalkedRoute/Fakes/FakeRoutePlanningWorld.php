@@ -12,8 +12,9 @@ use App\Logic\DungeonRoute\WalkedRoute\RouteReachability;
 use App\Logic\DungeonRoute\WalkedRoute\RouteWalk;
 
 /**
- * Open ground without walls: every walk is a straight line, and a walk is blocked when it passes within the aggro
- * radius of a standing group other than the one walked to. Floors connect only through the floor switches added.
+ * Open ground without walls: every walk is a straight line, and a walk to a group is blocked when it passes within the
+ * aggro radius of another standing group before it gets within the aggro radius of the group walked to. Floors connect
+ * only through the floor switches added.
  */
 class FakeRoutePlanningWorld implements RoutePlanningWorldInterface
 {
@@ -112,7 +113,7 @@ class FakeRoutePlanningWorld implements RoutePlanningWorldInterface
 
         $groups = [];
         foreach ($standing as $groupId => $group) {
-            if (!$this->isBlocked($from, $group->position, $standing, $groupId)) {
+            if (!$this->isBlocked($from, self::getApproach($from, $group->position), $standing, $groupId)) {
                 $groups[$groupId] = new ReachableTarget(self::distance($from, $group->position), true);
             }
         }
@@ -162,6 +163,17 @@ class FakeRoutePlanningWorld implements RoutePlanningWorldInterface
         }
 
         return false;
+    }
+
+    /**
+     * Where a walk from $from first gets within the aggro radius of $to.
+     */
+    private static function getApproach(RoutePosition $from, RoutePosition $to): RoutePosition
+    {
+        $distance = self::distance($from, $to);
+        $share    = $distance <= self::AGGRO_RADIUS ? 0.0 : ($distance - self::AGGRO_RADIUS) / $distance;
+
+        return new RoutePosition($to->key, $to->floorId, $from->x + ($to->x - $from->x) * $share, $from->y + ($to->y - $from->y) * $share);
     }
 
     private static function distance(RoutePosition $a, RoutePosition $b): float

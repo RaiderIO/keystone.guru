@@ -33,7 +33,7 @@ class WalkedRoutePlanner
     private const float OVERSHOOT_SCALE = 0.02;
 
     /** How close to the target forces the walk starts counting the packs in the way of the final boss towards it. */
-    private const float LOOKAHEAD_SHARE = 0.15;
+    private const float LOOKAHEAD_SHARE = 0.35;
 
     private const int LOOKAHEAD_MAX_PULLS = 10;
 
@@ -70,6 +70,9 @@ class WalkedRoutePlanner
 
     /** @var list<RoutePosition> where the party stands after each pull */
     private array $pullPositions = [];
+
+    /** @var list<RoutePosition> where the party can walk on from after the last pull, other than where it stands: the last pull's other groups, and where it came from */
+    private array $untriedPositions = [];
 
     private int $aggroViolations = 0;
 
@@ -116,6 +119,7 @@ class WalkedRoutePlanner
         $this->forces           = 0;
         $this->pulls            = [];
         $this->pullPositions    = [];
+        $this->untriedPositions = [];
         $this->aggroViolations  = 0;
 
         ksort($this->groups);
@@ -381,7 +385,7 @@ class WalkedRoutePlanner
                 }
 
                 /** @var PullGroup $goalGroup a goal target is only set for a goal group */
-                $position = $this->pull($this->getPullGroups($goalGroup, $options, $style), $goalPosition);
+                $position = $this->pull($this->getPullGroups($goalGroup, $options, $style), $position, $goalPosition);
 
                 continue;
             }
@@ -391,6 +395,14 @@ class WalkedRoutePlanner
             } elseif ($reachable !== []) {
                 $opener = $this->pickSmallestDetour($reachable, $position, $goalPosition);
             } else {
+                // The spot the last pull ended at can stand in other packs' aggro radius, where the way it came did not
+                $alternativePosition = $this->findPositionWithReachableGroups($floorSwitch?->departure);
+                if ($alternativePosition !== null) {
+                    $position = $alternativePosition;
+
+                    continue;
+                }
+
                 $opener = $this->findNearestGroupId($position, false, $goalGroup?->id);
                 if ($opener === null) {
                     break;
@@ -399,7 +411,7 @@ class WalkedRoutePlanner
                 $this->aggroViolations++;
             }
 
-            $position = $this->pull($this->getPullGroups($this->groups[$opener], $options, $style), $goalPosition);
+            $position = $this->pull($this->getPullGroups($this->groups[$opener], $options, $style), $position, $goalPosition);
         }
     }
 
@@ -572,9 +584,10 @@ class WalkedRoutePlanner
 
     /**
      * @param  list<PullGroup> $pull
+     * @param  RoutePosition   $from where the party stood before the pull
      * @return RoutePosition   where the party stands once the pull is dead: at the pulled group nearest to the goal
      */
-    private function pull(array $pull, ?RoutePosition $goalPosition): RoutePosition
+    private function pull(array $pull, RoutePosition $from, ?RoutePosition $goalPosition): RoutePosition
     {
         $enemyIds = [];
         foreach ($pull as $group) {
@@ -606,10 +619,33 @@ class WalkedRoutePlanner
             }
         }
 
+        $this->untriedPositions = [];
+        foreach ([...array_map(static fn(PullGroup $group) => $group->position, $pull), $from] as $untriedPosition) {
+            if ($untriedPosition->key !== $position->key) {
+                $this->untriedPositions[] = $untriedPosition;
+            }
+        }
+
         $this->pulls[]         = $enemyIds;
         $this->pullPositions[] = $position;
 
         return $position;
+    }
+
+    /**
+     * A position to walk on from after the last pull from which something can be walked to; each is only tried once.
+     */
+    private function findPositionWithReachableGroups(?RoutePosition $goalPosition): ?RoutePosition
+    {
+        while ($this->untriedPositions !== []) {
+            $position     = array_shift($this->untriedPositions);
+            $reachability = $this->world->getReachableGroups($position, $this->standingEnemyIds, $goalPosition);
+            if ($reachability->goal !== null || array_intersect_key($reachability->groups, $this->standingGroupIds) !== []) {
+                return $position;
+            }
+        }
+
+        return null;
     }
 
     /**
