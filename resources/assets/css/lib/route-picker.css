@@ -139,6 +139,12 @@
     padding: 0;
 }
 
+/* Outranks the theme's 40px checkbox, which overflows the unpadded rank column onto the row's selected bar */
+.route_sidebar .route_picker .route_picker_row .route_picker_checkbox {
+    width: 1.5rem;
+    height: 1.5rem;
+}
+
 /* Bootstrap's 0.65 leaves a disabled page button looking live on the drawer's dark surface */
 .route_picker .route_picker_page_button:disabled {
     opacity: 0.35;
