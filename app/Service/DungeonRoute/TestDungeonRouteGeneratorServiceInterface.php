@@ -3,15 +3,15 @@
 namespace App\Service\DungeonRoute;
 
 use App\Models\Dungeon;
-use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\GameVersion\GameVersion;
 use App\Models\User;
+use App\Service\DungeonRoute\Dtos\GeneratedTestRoute;
 use App\Service\DungeonRoute\Exceptions\TestDungeonRouteGeneratorException;
 use Illuminate\Support\Collection;
 
 /**
- * Generates throwaway dungeon routes with random but complete pulls, so that pages which list or pick
- * routes can be tested without creating routes by hand. Never available in production.
+ * Generates throwaway dungeon routes that walk the dungeon the way a party would, so that pages which list, pick
+ * or draw routes can be tested without creating routes by hand. Never available in production.
  */
 interface TestDungeonRouteGeneratorServiceInterface
 {
@@ -23,11 +23,14 @@ interface TestDungeonRouteGeneratorServiceInterface
     public function isAvailable(): bool;
 
     /**
-     * Creates $count routes for the dungeon's current mapping version, each with pulls that reach
-     * between 100% and 112% of the required enemy forces where the mapping allows it, and killing every boss.
+     * Creates $count routes for the dungeon's current mapping version, each walking from a dungeon start past every
+     * boss to the final boss, with pulls that reach between 100% and 104% of the required enemy forces where the
+     * mapping allows it. Route $i of a batch is planned from seed $seed + $i - 1.
      *
-     * @param  GameVersion|null              $gameVersion The game version whose current mapping version to use; null for the default.
-     * @return Collection<int, DungeonRoute>
+     * @param  GameVersion|null                    $gameVersion The game version whose current mapping version to use; null for the default.
+     * @param  int|null                            $keyLevel    The key level to plan pull sizes for; null picks one in the season's range per route.
+     * @param  int|null                            $seed        Null picks one at random.
+     * @return Collection<int, GeneratedTestRoute>
      *
      * @throws TestDungeonRouteGeneratorException
      */
@@ -37,6 +40,8 @@ interface TestDungeonRouteGeneratorServiceInterface
         int          $count,
         int          $publishedStateId,
         ?GameVersion $gameVersion = null,
+        ?int         $keyLevel = null,
+        ?int         $seed = null,
     ): Collection;
 
     /**
