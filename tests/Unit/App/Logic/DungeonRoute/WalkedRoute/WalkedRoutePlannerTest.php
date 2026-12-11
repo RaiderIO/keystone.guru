@@ -169,6 +169,33 @@ final class WalkedRoutePlannerTest extends TestCase
     }
 
     #[Test]
+    public function plan_givenACalmRouteAtAHighKeyLevel_returnsAPackPulledTogetherWithASmallerOneNextToIt(): void
+    {
+        // Arrange
+        $world = new FakeRoutePlanningWorld();
+        $world->addStart(self::FLOOR, 0, 0);
+        foreach ([50, 150, 250] as $x) {
+            $world->addGroup(self::FLOOR, $x, 60);
+            $world->addGroup(self::FLOOR, $x + 25, 60, enemyCount: 2);
+        }
+
+        $world->addGroup(self::FLOOR, 400, 0, enemyCount: 1, forcesPerEnemy: 0, finalBoss: true);
+        // Far off the way and worth nothing, they only make the pack of three the median pack
+        foreach ([0, 100, 200, 300] as $x) {
+            $world->addGroup(self::FLOOR, $x, 600, forcesPerEnemy: 0);
+        }
+
+        // Act
+        $largestPulls = [];
+        foreach (range(1, 10) as $seed) {
+            $largestPulls[] = $this->getLargestTrashPull($this->plan($world, targetForces: 15, seed: $seed, keyLevel: 20, style: WalkedRouteStyle::Calm));
+        }
+
+        // Assert
+        $this->assertContains(5, $largestPulls, 'A pack of three and its neighbour of two fit in a calm +20 pull now and then');
+    }
+
+    #[Test]
     public function plan_givenTheSameSeedTwice_returnsTheSameRoute(): void
     {
         // Arrange

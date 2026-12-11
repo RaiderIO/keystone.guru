@@ -18,8 +18,8 @@ class WalkedRoutePlanner
         2  => 4.0,
         5  => 3.5,
         10 => 3.0,
-        15 => 2.25,
-        20 => 1.75,
+        15 => 2.5,
+        20 => 2.0,
     ];
 
     /** Each pull's cap varies by up to this share either way. */
