@@ -5,7 +5,7 @@ namespace Tests\Feature\View;
 use App\Http\View\Composers\TeamSelectComposer;
 use App\Models\Laratrust\Role;
 use App\Models\Team;
-use App\Models\TeamUser;
+use App\Models\Team\TeamUserRole;
 use App\Models\User;
 use Illuminate\Support\Collection;
 use PHPUnit\Framework\Attributes\Group;
@@ -21,8 +21,8 @@ final class TeamSelectComposerTest extends PublicTestCase
     {
         // Arrange
         $user             = $this->createUser();
-        $memberTeam       = $this->createTeamWith($user, TeamUser::ROLE_MEMBER);
-        $collaboratorTeam = $this->createTeamWith($user, TeamUser::ROLE_COLLABORATOR);
+        $memberTeam       = $this->createTeamWith($user, TeamUserRole::Member);
+        $collaboratorTeam = $this->createTeamWith($user, TeamUserRole::Collaborator);
         $this->actingAs($user);
         $view = view('common.team.select');
 
@@ -44,8 +44,8 @@ final class TeamSelectComposerTest extends PublicTestCase
     {
         // Arrange - the route already sits on that team; leaving it out would make the unchanged form submit "no team"
         $user             = $this->createUser();
-        $memberTeam       = $this->createTeamWith($user, TeamUser::ROLE_MEMBER);
-        $collaboratorTeam = $this->createTeamWith($user, TeamUser::ROLE_COLLABORATOR);
+        $memberTeam       = $this->createTeamWith($user, TeamUserRole::Member);
+        $collaboratorTeam = $this->createTeamWith($user, TeamUserRole::Collaborator);
         $this->actingAs($user);
         $view = view('common.team.select', ['selectedId' => $memberTeam->id]);
 
@@ -82,7 +82,7 @@ final class TeamSelectComposerTest extends PublicTestCase
         return $user;
     }
 
-    private function createTeamWith(User $user, string $role): Team
+    private function createTeamWith(User $user, TeamUserRole $role): Team
     {
         $team = Team::create([
             'public_key'   => Team::generateRandomPublicKey(),
@@ -90,7 +90,7 @@ final class TeamSelectComposerTest extends PublicTestCase
             'description'  => 'Created by TeamSelectComposerTest',
             'invite_code'  => Team::generateRandomPublicKey(12, 'invite_code'),
             'icon_file_id' => -1,
-            'default_role' => TeamUser::ROLE_MEMBER,
+            'default_role' => TeamUserRole::Member,
         ]);
 
         $team->addMember($user, $role);

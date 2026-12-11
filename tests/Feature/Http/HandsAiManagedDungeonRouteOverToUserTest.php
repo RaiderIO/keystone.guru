@@ -10,6 +10,7 @@ use App\Models\KillZone\KillZone;
 use App\Models\Laratrust\Role;
 use App\Models\PublishedState;
 use App\Models\Team;
+use App\Models\Team\TeamUserRole;
 use App\Models\TeamUser;
 use App\Models\User;
 use Override;
@@ -146,7 +147,7 @@ final class HandsAiManagedDungeonRouteOverToUserTest extends PublicTestCase
         $owner        = $this->createUser();
         $collaborator = $this->createUser();
         $dungeonRoute = $this->createAiManagedDungeonRoute($owner, PublishedState::TEAM);
-        $team         = $this->createTeamWith($collaborator, TeamUser::ROLE_COLLABORATOR);
+        $team         = $this->createTeamWith($collaborator, TeamUserRole::Collaborator);
         DungeonRoute::query()->whereKey($dungeonRoute->id)->update(['team_id' => $team->id]);
 
         // Act
@@ -250,7 +251,7 @@ final class HandsAiManagedDungeonRouteOverToUserTest extends PublicTestCase
         return $dungeonRoute->refresh();
     }
 
-    private function createTeamWith(User $user, string $role): Team
+    private function createTeamWith(User $user, TeamUserRole $role): Team
     {
         $team = Team::create([
             'name'         => sprintf('AI hand-over test %s', uniqid()),
@@ -258,7 +259,7 @@ final class HandsAiManagedDungeonRouteOverToUserTest extends PublicTestCase
             'invite_code'  => Team::generateRandomPublicKey(12, 'invite_code'),
             'description'  => 'Created by HandsAiManagedDungeonRouteOverToUserTest',
             'icon_file_id' => -1,
-            'default_role' => TeamUser::ROLE_MEMBER,
+            'default_role' => TeamUserRole::Member,
         ]);
         $this->createdTeams[] = $team;
 

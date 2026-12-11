@@ -5,6 +5,7 @@ namespace Tests\Feature\Policy;
 use App\Models\Laratrust\Role;
 use App\Models\MapIcon;
 use App\Models\Team;
+use App\Models\Team\TeamUserRole;
 use App\Models\TeamUser;
 use App\Models\User;
 use App\Policies\MapIconPolicy;
@@ -77,7 +78,7 @@ final class MapIconPolicyTest extends PublicTestCase
     {
         // Arrange
         $user    = User::factory()->create();
-        $team    = $this->createTeamWith($user, TeamUser::ROLE_COLLABORATOR);
+        $team    = $this->createTeamWith($user, TeamUserRole::Collaborator);
         $mapIcon = $this->teamMapIcon($team);
 
         try {
@@ -94,7 +95,7 @@ final class MapIconPolicyTest extends PublicTestCase
     {
         // Arrange - a plain member is not a collaborator, same line assignToTeam() draws
         $user    = User::factory()->create();
-        $team    = $this->createTeamWith($user, TeamUser::ROLE_MEMBER);
+        $team    = $this->createTeamWith($user, TeamUserRole::Member);
         $mapIcon = $this->teamMapIcon($team);
 
         try {
@@ -107,9 +108,9 @@ final class MapIconPolicyTest extends PublicTestCase
     }
 
     #[Test]
-    #[TestWith([TeamUser::ROLE_MODERATOR])]
-    #[TestWith([TeamUser::ROLE_ADMIN])]
-    public function update_givenTeamIconAndAModeratorOrAdminOfThatTeam_returnsAllowed(string $role): void
+    #[TestWith([TeamUserRole::Moderator])]
+    #[TestWith([TeamUserRole::Admin])]
+    public function update_givenTeamIconAndAModeratorOrAdminOfThatTeam_returnsAllowed(TeamUserRole $role): void
     {
         // Arrange - isUserCollaborator() is "any role but member", so both of these pass too
         $user    = User::factory()->create();
@@ -132,7 +133,7 @@ final class MapIconPolicyTest extends PublicTestCase
         // for this caller
         $member   = User::factory()->create();
         $outsider = User::factory()->create();
-        $team     = $this->createTeamWith($member, TeamUser::ROLE_ADMIN);
+        $team     = $this->createTeamWith($member, TeamUserRole::Admin);
         $mapIcon  = $this->teamMapIcon($team);
 
         try {
@@ -150,7 +151,7 @@ final class MapIconPolicyTest extends PublicTestCase
     {
         // Arrange
         $member  = User::factory()->create();
-        $team    = $this->createTeamWith($member, TeamUser::ROLE_ADMIN);
+        $team    = $this->createTeamWith($member, TeamUserRole::Admin);
         $mapIcon = $this->teamMapIcon($team);
 
         try {
@@ -168,7 +169,7 @@ final class MapIconPolicyTest extends PublicTestCase
         // Arrange - deliberately unlike delete(), which does allow an admin: the team icon write
         // path checks assignToTeam() as well, so an allowance here would be refused there anyway
         $member  = User::factory()->create();
-        $team    = $this->createTeamWith($member, TeamUser::ROLE_ADMIN);
+        $team    = $this->createTeamWith($member, TeamUserRole::Admin);
         $mapIcon = $this->teamMapIcon($team);
 
         try {
@@ -257,7 +258,7 @@ final class MapIconPolicyTest extends PublicTestCase
     {
         // Arrange
         $user = User::factory()->create();
-        $team = $this->createTeamWith($user, TeamUser::ROLE_COLLABORATOR);
+        $team = $this->createTeamWith($user, TeamUserRole::Collaborator);
 
         try {
             // Act & Assert
@@ -273,7 +274,7 @@ final class MapIconPolicyTest extends PublicTestCase
     {
         // Arrange - a plain member is not a collaborator
         $user = User::factory()->create();
-        $team = $this->createTeamWith($user, TeamUser::ROLE_MEMBER);
+        $team = $this->createTeamWith($user, TeamUserRole::Member);
 
         try {
             // Act & Assert
@@ -290,7 +291,7 @@ final class MapIconPolicyTest extends PublicTestCase
         // Arrange
         $user     = User::factory()->create();
         $outsider = User::factory()->create();
-        $team     = $this->createTeamWith($user, TeamUser::ROLE_ADMIN);
+        $team     = $this->createTeamWith($user, TeamUserRole::Admin);
 
         try {
             // Act & Assert
@@ -313,7 +314,7 @@ final class MapIconPolicyTest extends PublicTestCase
         return $mapIcon;
     }
 
-    private function createTeamWith(User $user, string $role): Team
+    private function createTeamWith(User $user, TeamUserRole $role): Team
     {
         $team = Team::create([
             'name'         => sprintf('Policy test %s', uniqid()),
@@ -321,7 +322,7 @@ final class MapIconPolicyTest extends PublicTestCase
             'invite_code'  => Team::generateRandomPublicKey(12, 'invite_code'),
             'description'  => 'Created by MapIconPolicyTest',
             'icon_file_id' => -1,
-            'default_role' => TeamUser::ROLE_MEMBER,
+            'default_role' => TeamUserRole::Member,
         ]);
 
         TeamUser::create([

@@ -12,7 +12,7 @@ use App\Models\GameVersion\GameVersion;
 use App\Models\Laratrust\Role;
 use App\Models\MDTImport;
 use App\Models\Team;
-use App\Models\TeamUser;
+use App\Models\Team\TeamUserRole;
 use App\Models\User;
 use App\Service\MDT\MDTExportStringServiceInterface;
 use App\Service\MDT\MDTImportStringServiceInterface;
@@ -466,7 +466,7 @@ final class MDTImportControllerTest extends PublicTestCase
     {
         // Arrange - a plain member may not add routes to the team
         $user = $this->createUserWithRoutes(0);
-        $team = $this->createTeamWith($user, TeamUser::ROLE_MEMBER);
+        $team = $this->createTeamWith($user, TeamUserRole::Member);
 
         try {
             // Act
@@ -490,7 +490,7 @@ final class MDTImportControllerTest extends PublicTestCase
     {
         // Arrange - not an MDT string, so a request that gets past validation is rejected by the import
         $user = $this->createUserWithRoutes(0);
-        $team = $this->createTeamWith($user, TeamUser::ROLE_COLLABORATOR);
+        $team = $this->createTeamWith($user, TeamUserRole::Collaborator);
 
         try {
             // Act
@@ -509,7 +509,7 @@ final class MDTImportControllerTest extends PublicTestCase
         }
     }
 
-    private function createTeamWith(User $user, string $role): Team
+    private function createTeamWith(User $user, TeamUserRole $role): Team
     {
         $team = Team::create([
             'public_key'   => Team::generateRandomPublicKey(),
@@ -517,7 +517,7 @@ final class MDTImportControllerTest extends PublicTestCase
             'description'  => 'Created by MDTImportControllerTest',
             'invite_code'  => Team::generateRandomPublicKey(12, 'invite_code'),
             'icon_file_id' => -1,
-            'default_role' => TeamUser::ROLE_MEMBER,
+            'default_role' => TeamUserRole::Member,
         ]);
 
         $team->addMember($user, $role);

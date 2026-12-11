@@ -12,6 +12,7 @@ use App\Models\KillZone\KillZone;
 use App\Models\Laratrust\Role;
 use App\Models\PublishedState;
 use App\Models\Team;
+use App\Models\Team\TeamUserRole;
 use App\Models\TeamUser;
 use App\Models\User;
 use App\Service\DungeonRoute\DungeonRouteUpgradeDraftServiceInterface;
@@ -149,7 +150,7 @@ final class DungeonRouteControllerReplaceByMdtStringTest extends MDTImportString
             // Arrange
             [$source, $mdtString] = $this->createSourceRouteAndString();
             $collaborator         = $this->createUser();
-            $team                 = $this->createTeamWith($collaborator, TeamUser::ROLE_COLLABORATOR);
+            $team                 = $this->createTeamWith($collaborator, TeamUserRole::Collaborator);
             $original             = $this->createOriginal($this->createUser(), $source, [
                 'team_id'            => $team->id,
                 'published_state_id' => PublishedState::ALL[PublishedState::TEAM],
@@ -175,7 +176,7 @@ final class DungeonRouteControllerReplaceByMdtStringTest extends MDTImportString
         try {
             // Arrange
             $member   = $this->createUser();
-            $team     = $this->createTeamWith($member, TeamUser::ROLE_MEMBER);
+            $team     = $this->createTeamWith($member, TeamUserRole::Member);
             $original = $this->createOriginal($this->createUser(), null, [
                 'team_id'            => $team->id,
                 'published_state_id' => PublishedState::ALL[PublishedState::TEAM],
@@ -665,7 +666,7 @@ final class DungeonRouteControllerReplaceByMdtStringTest extends MDTImportString
         return $user;
     }
 
-    private function createTeamWith(User $user, string $role): Team
+    private function createTeamWith(User $user, TeamUserRole $role): Team
     {
         $team = Team::create([
             'name'         => sprintf('Import test %s', uniqid()),
@@ -673,7 +674,7 @@ final class DungeonRouteControllerReplaceByMdtStringTest extends MDTImportString
             'invite_code'  => Team::generateRandomPublicKey(12, 'invite_code'),
             'description'  => 'Created by DungeonRouteControllerReplaceByMdtStringTest',
             'icon_file_id' => -1,
-            'default_role' => TeamUser::ROLE_MEMBER,
+            'default_role' => TeamUserRole::Member,
         ]);
         $this->cleanup[] = $team;
 

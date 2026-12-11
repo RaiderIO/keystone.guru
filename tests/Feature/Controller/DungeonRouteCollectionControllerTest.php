@@ -13,7 +13,7 @@ use App\Models\Laratrust\Role;
 use App\Models\Mapping\MappingVersion;
 use App\Models\PublishedState;
 use App\Models\Team;
-use App\Models\TeamUser;
+use App\Models\Team\TeamUserRole;
 use App\Models\User;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -1813,7 +1813,7 @@ final class DungeonRouteCollectionControllerTest extends PublicTestCase
         $member   = $this->createCreator();
         $outsider = $this->createCreator();
         $team     = $this->createTeamFor($creator);
-        $team->addMember($member, TeamUser::ROLE_MEMBER);
+        $team->addMember($member, TeamUserRole::Member);
 
         Feature::for($member)->activate(CreatorProfiles::class);
         Feature::for($outsider)->activate(CreatorProfiles::class);
@@ -2116,7 +2116,7 @@ final class DungeonRouteCollectionControllerTest extends PublicTestCase
             'icon_file_id' => -1,
         ]);
 
-        $team->addMember($user, TeamUser::ROLE_ADMIN);
+        $team->addMember($user, TeamUserRole::Admin);
 
         return $team;
     }

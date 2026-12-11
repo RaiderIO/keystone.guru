@@ -12,7 +12,7 @@ use App\Models\Laratrust\Role;
 use App\Models\Tags\Tag;
 use App\Models\Tags\TagCategory;
 use App\Models\Team;
-use App\Models\TeamUser;
+use App\Models\Team\TeamUserRole;
 use App\Models\User;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
@@ -26,9 +26,9 @@ final class UserTest extends PublicTestCase
     {
         // Arrange
         $user             = User::factory()->create();
-        $memberTeam       = $this->createTeamWith($user, TeamUser::ROLE_MEMBER);
-        $collaboratorTeam = $this->createTeamWith($user, TeamUser::ROLE_COLLABORATOR);
-        $moderatorTeam    = $this->createTeamWith($user, TeamUser::ROLE_MODERATOR);
+        $memberTeam       = $this->createTeamWith($user, TeamUserRole::Member);
+        $collaboratorTeam = $this->createTeamWith($user, TeamUserRole::Collaborator);
+        $moderatorTeam    = $this->createTeamWith($user, TeamUserRole::Moderator);
 
         try {
             // Act
@@ -50,8 +50,8 @@ final class UserTest extends PublicTestCase
         // Arrange - the collaborator team is the positive control on the same user
         $user = User::factory()->create();
         $user->addRole(Role::ROLE_ADMIN);
-        $memberTeam       = $this->createTeamWith($user, TeamUser::ROLE_MEMBER);
-        $collaboratorTeam = $this->createTeamWith($user, TeamUser::ROLE_COLLABORATOR);
+        $memberTeam       = $this->createTeamWith($user, TeamUserRole::Member);
+        $collaboratorTeam = $this->createTeamWith($user, TeamUserRole::Collaborator);
 
         try {
             // Act
@@ -157,7 +157,7 @@ final class UserTest extends PublicTestCase
         }
     }
 
-    private function createTeamWith(User $user, string $role): Team
+    private function createTeamWith(User $user, TeamUserRole $role): Team
     {
         $team = Team::create([
             'public_key'   => Team::generateRandomPublicKey(),
@@ -165,7 +165,7 @@ final class UserTest extends PublicTestCase
             'description'  => 'Created by UserTest',
             'invite_code'  => Team::generateRandomPublicKey(12, 'invite_code'),
             'icon_file_id' => -1,
-            'default_role' => TeamUser::ROLE_MEMBER,
+            'default_role' => TeamUserRole::Member,
         ]);
 
         $team->addMember($user, $role);

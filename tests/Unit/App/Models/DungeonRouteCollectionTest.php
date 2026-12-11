@@ -8,6 +8,7 @@ use App\Models\DungeonRoute\DungeonRouteCollectionRoute;
 use App\Models\Laratrust\Role;
 use App\Models\PublishedState;
 use App\Models\Team;
+use App\Models\Team\TeamUserRole;
 use App\Models\TeamUser;
 use App\Models\User;
 use App\Models\UserPinnedDungeonRouteCollection;
@@ -144,7 +145,7 @@ final class DungeonRouteCollectionTest extends PublicTestCase
             $teamUser = TeamUser::create([
                 'team_id' => $team->id,
                 'user_id' => $member->id,
-                'role'    => TeamUser::ROLE_MEMBER,
+                'role'    => TeamUserRole::Member,
             ]);
             $dungeonRouteCollection = DungeonRouteCollection::factory()->create([
                 'user_id'            => $owner->id,
@@ -185,7 +186,7 @@ final class DungeonRouteCollectionTest extends PublicTestCase
             $teamUser = TeamUser::create([
                 'team_id' => $team->id,
                 'user_id' => $member->id,
-                'role'    => TeamUser::ROLE_MEMBER,
+                'role'    => TeamUserRole::Member,
             ]);
             $dungeonRouteCollection = DungeonRouteCollection::factory()->create([
                 'user_id'            => $owner->id,
@@ -387,7 +388,7 @@ final class DungeonRouteCollectionTest extends PublicTestCase
             'invite_code'  => Team::generateRandomPublicKey(12, 'invite_code'),
             'description'  => 'Created by DungeonRouteCollectionTest',
             'icon_file_id' => -1,
-            'default_role' => TeamUser::ROLE_MEMBER,
+            'default_role' => TeamUserRole::Member,
         ]);
     }
 }

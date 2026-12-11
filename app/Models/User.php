@@ -18,6 +18,7 @@ use App\Models\Patreon\PatreonAdFreeGiveaway;
 use App\Models\Patreon\PatreonBenefit;
 use App\Models\Patreon\PatreonUserLink;
 use App\Models\Tags\Tag;
+use App\Models\Team\TeamUserRole;
 use App\Models\Traits\GeneratesPublicKey;
 use App\Models\Traits\HasIconFile;
 use App\Models\Traits\HasTags;
@@ -659,7 +660,7 @@ class User extends Authenticatable implements LaratrustUser, OAuthenticatable
                         // Appoint someone else admin
                         $team->changeRole(
                             User::find($newAdmin->id) ?? throw new UnexpectedValueException(sprintf('User %d to appoint as team admin does not exist', $newAdmin->id)),
-                            TeamUser::ROLE_ADMIN,
+                            TeamUserRole::Admin,
                         );
                     } else {
                         // There's no new admin to be appointed - delete the team instead

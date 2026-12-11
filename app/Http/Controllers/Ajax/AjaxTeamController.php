@@ -9,7 +9,7 @@ use App\Http\Requests\Team\TeamDefaultRoleFormRequest;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\Patreon\PatreonAdFreeGiveaway;
 use App\Models\Team;
-use App\Models\TeamUser;
+use App\Models\Team\TeamUserRole;
 use App\Models\User;
 use App\Repositories\Interfaces\TeamRepositoryInterface;
 use App\Service\Patreon\PatreonServiceInterface;
@@ -46,7 +46,7 @@ class AjaxTeamController extends Controller
     {
         Gate::authorize('change-default-role', $team);
 
-        $team->update(['default_role' => $request->get('default_role')]);
+        $team->update(['default_role' => $request->defaultRole()]);
 
         return response()->noContent();
     }
@@ -59,7 +59,7 @@ class AjaxTeamController extends Controller
     public function changeRole(TeamChangeRoleFormRequest $request, Team $team, TeamRepositoryInterface $teamRepository)
     {
         $targetUser = $request->targetUser();
-        $role       = $request->validated('role');
+        $role       = $request->role();
 
         DB::transaction(static function () use ($team, $targetUser, $role, $teamRepository): void {
             // The policy keeps the team's last admin from being demoted; under the lock two concurrent
@@ -180,7 +180,7 @@ class AjaxTeamController extends Controller
             if ($newAdmin !== null) {
                 $team->changeRole(
                     $newAdmin,
-                    TeamUser::ROLE_ADMIN,
+                    TeamUserRole::Admin,
                 );
             }
 

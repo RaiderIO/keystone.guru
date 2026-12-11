@@ -16,7 +16,7 @@ use App\Models\Patreon\PatreonBenefit;
 use App\Models\Tags\Tag;
 use App\Models\Tags\TagCategory;
 use App\Models\Team;
-use App\Models\TeamUser;
+use App\Models\Team\TeamUserRole;
 use App\Models\User;
 use Exception;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -70,7 +70,7 @@ class TeamController extends Controller
                 // If saving team + logo was successful, save our own user as its first member
                 /** @var User $user */
                 $user = Auth::user();
-                $team->addMember($user, TeamUser::ROLE_ADMIN);
+                $team->addMember($user, TeamUserRole::Admin);
             }
         }
 

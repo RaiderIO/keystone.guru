@@ -6,6 +6,7 @@ use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\Laratrust\Role;
 use App\Models\Patreon\PatreonAdFreeGiveaway;
 use App\Models\Team;
+use App\Models\Team\TeamUserRole;
 use App\Models\TeamUser;
 use App\Models\User;
 use ArrayObject;
@@ -46,8 +47,8 @@ final class AjaxTeamControllerTest extends AjaxPublicTestCase
         $this->member = User::factory()->create();
         $this->member->addRole(Role::ROLE_USER);
 
-        TeamUser::create(['team_id' => $this->team->id, 'user_id' => $this->moderator->id, 'role' => TeamUser::ROLE_MODERATOR]);
-        TeamUser::create(['team_id' => $this->team->id, 'user_id' => $this->member->id, 'role' => TeamUser::ROLE_MEMBER]);
+        TeamUser::create(['team_id' => $this->team->id, 'user_id' => $this->moderator->id, 'role' => TeamUserRole::Moderator]);
+        TeamUser::create(['team_id' => $this->team->id, 'user_id' => $this->member->id, 'role' => TeamUserRole::Member]);
 
         $this->actingAs($this->moderator);
     }
@@ -70,13 +71,13 @@ final class AjaxTeamControllerTest extends AjaxPublicTestCase
         // Act
         $response = $this->put($this->changeRoleUrl(), [
             'username' => $this->member->name,
-            'role'     => TeamUser::ROLE_COLLABORATOR,
+            'role'     => TeamUserRole::Collaborator->value,
         ]);
 
         // Assert
         $response->assertNoContent();
         $this->assertSame(
-            TeamUser::ROLE_COLLABORATOR,
+            TeamUserRole::Collaborator,
             TeamUser::query()->where('team_id', $this->team->id)->where('user_id', $this->member->id)->value('role'),
         );
     }
@@ -128,7 +129,7 @@ final class AjaxTeamControllerTest extends AjaxPublicTestCase
         // Act
         $response = $this->put($this->changeRoleUrl(), [
             'username' => 'this_user_does_not_exist',
-            'role'     => TeamUser::ROLE_COLLABORATOR,
+            'role'     => TeamUserRole::Collaborator->value,
         ]);
 
         // Assert
@@ -149,7 +150,7 @@ final class AjaxTeamControllerTest extends AjaxPublicTestCase
         $admin = User::factory()->create();
         $admin->addRole(Role::ROLE_USER);
 
-        TeamUser::create(['team_id' => $this->team->id, 'user_id' => $admin->id, 'role' => TeamUser::ROLE_ADMIN]);
+        TeamUser::create(['team_id' => $this->team->id, 'user_id' => $admin->id, 'role' => TeamUserRole::Admin]);
 
         $this->actingAs($admin);
 
@@ -160,7 +161,7 @@ final class AjaxTeamControllerTest extends AjaxPublicTestCase
             // Assert - the team is left with an admin who can still administrate it
             $response->assertNoContent();
             $this->assertSame(
-                TeamUser::ROLE_ADMIN,
+                TeamUserRole::Admin,
                 TeamUser::query()->where('team_id', $this->team->id)->where('user_id', $this->moderator->id)->value('role'),
             );
         } finally {
@@ -182,7 +183,7 @@ final class AjaxTeamControllerTest extends AjaxPublicTestCase
         $admin = User::factory()->create();
         $admin->addRole(Role::ROLE_USER);
 
-        TeamUser::create(['team_id' => $this->team->id, 'user_id' => $admin->id, 'role' => TeamUser::ROLE_ADMIN]);
+        TeamUser::create(['team_id' => $this->team->id, 'user_id' => $admin->id, 'role' => TeamUserRole::Admin]);
 
         $this->actingAs($admin);
 
@@ -199,7 +200,7 @@ final class AjaxTeamControllerTest extends AjaxPublicTestCase
             // Assert - the removal is undone, so the team still has an admin who can retry
             $response->assertStatus(StatusCode::INTERNAL_SERVER_ERROR);
             $this->assertSame(
-                TeamUser::ROLE_ADMIN,
+                TeamUserRole::Admin,
                 TeamUser::query()->where('team_id', $this->team->id)->where('user_id', $admin->id)->value('role'),
             );
         } finally {
@@ -445,13 +446,13 @@ final class AjaxTeamControllerTest extends AjaxPublicTestCase
         // Act
         $response = $this->put($this->changeRoleUrl(), [
             'username' => $this->moderator->name,
-            'role'     => TeamUser::ROLE_MEMBER,
+            'role'     => TeamUserRole::Member->value,
         ]);
 
         // Assert
         $response->assertForbidden();
         $this->assertSame(
-            TeamUser::ROLE_MODERATOR,
+            TeamUserRole::Moderator,
             TeamUser::query()->where('team_id', $this->team->id)->where('user_id', $this->moderator->id)->value('role'),
         );
     }
@@ -462,13 +463,13 @@ final class AjaxTeamControllerTest extends AjaxPublicTestCase
         // Act
         $response = $this->put($this->changeRoleUrl(), [
             'username' => $this->member->name,
-            'role'     => TeamUser::ROLE_ADMIN,
+            'role'     => TeamUserRole::Admin->value,
         ]);
 
         // Assert
         $response->assertForbidden();
         $this->assertSame(
-            TeamUser::ROLE_MEMBER,
+            TeamUserRole::Member,
             TeamUser::query()->where('team_id', $this->team->id)->where('user_id', $this->member->id)->value('role'),
         );
     }
@@ -485,13 +486,13 @@ final class AjaxTeamControllerTest extends AjaxPublicTestCase
             // Act
             $response = $this->put($this->changeRoleUrl(), [
                 'username' => $this->member->name,
-                'role'     => TeamUser::ROLE_ADMIN,
+                'role'     => TeamUserRole::Admin->value,
             ]);
 
             // Assert
             $response->assertNoContent();
             $this->assertSame(
-                TeamUser::ROLE_ADMIN,
+                TeamUserRole::Admin,
                 TeamUser::query()->where('team_id', $this->team->id)->where('user_id', $this->member->id)->value('role'),
             );
         } finally {
@@ -505,20 +506,20 @@ final class AjaxTeamControllerTest extends AjaxPublicTestCase
         // Arrange
         $siteAdmin = User::factory()->create();
         $siteAdmin->addRole(Role::ROLE_ADMIN);
-        TeamUser::query()->where('team_id', $this->team->id)->where('user_id', $this->moderator->id)->update(['role' => TeamUser::ROLE_ADMIN]);
+        TeamUser::query()->where('team_id', $this->team->id)->where('user_id', $this->moderator->id)->update(['role' => TeamUserRole::Admin]);
         $this->actingAs($siteAdmin);
 
         try {
             // Act
             $response = $this->put($this->changeRoleUrl(), [
                 'username' => $this->moderator->name,
-                'role'     => TeamUser::ROLE_MEMBER,
+                'role'     => TeamUserRole::Member->value,
             ]);
 
             // Assert
             $response->assertForbidden();
             $this->assertSame(
-                TeamUser::ROLE_ADMIN,
+                TeamUserRole::Admin,
                 TeamUser::query()->where('team_id', $this->team->id)->where('user_id', $this->moderator->id)->value('role'),
             );
         } finally {
@@ -538,13 +539,13 @@ final class AjaxTeamControllerTest extends AjaxPublicTestCase
             // Act
             $response = $this->put($this->changeRoleUrl(), [
                 'username' => $this->member->name,
-                'role'     => TeamUser::ROLE_COLLABORATOR,
+                'role'     => TeamUserRole::Collaborator->value,
             ]);
 
             // Assert
             $response->assertForbidden();
             $this->assertSame(
-                TeamUser::ROLE_MEMBER,
+                TeamUserRole::Member,
                 TeamUser::query()->where('team_id', $this->team->id)->where('user_id', $this->member->id)->value('role'),
             );
         } finally {
@@ -562,8 +563,8 @@ final class AjaxTeamControllerTest extends AjaxPublicTestCase
         // Arrange
         $siteAdmin = User::factory()->create();
         $siteAdmin->addRole(Role::ROLE_ADMIN);
-        $otherAdmin = $this->createTeamUser(TeamUser::ROLE_ADMIN);
-        TeamUser::query()->where('team_id', $this->team->id)->where('user_id', $this->moderator->id)->update(['role' => TeamUser::ROLE_ADMIN]);
+        $otherAdmin = $this->createTeamUser(TeamUserRole::Admin);
+        TeamUser::query()->where('team_id', $this->team->id)->where('user_id', $this->moderator->id)->update(['role' => TeamUserRole::Admin]);
         $this->actingAs($siteAdmin);
         $queries = $this->recordQueries();
 
@@ -571,7 +572,7 @@ final class AjaxTeamControllerTest extends AjaxPublicTestCase
             // Act
             $response = $this->put($this->changeRoleUrl(), [
                 'username' => $this->moderator->name,
-                'role'     => TeamUser::ROLE_MEMBER,
+                'role'     => TeamUserRole::Member->value,
             ]);
 
             // Assert
@@ -594,8 +595,8 @@ final class AjaxTeamControllerTest extends AjaxPublicTestCase
         // Arrange
         $siteAdmin = User::factory()->create();
         $siteAdmin->addRole(Role::ROLE_ADMIN);
-        $otherAdmin = $this->createTeamUser(TeamUser::ROLE_ADMIN);
-        TeamUser::query()->where('team_id', $this->team->id)->where('user_id', $this->moderator->id)->update(['role' => TeamUser::ROLE_ADMIN]);
+        $otherAdmin = $this->createTeamUser(TeamUserRole::Admin);
+        TeamUser::query()->where('team_id', $this->team->id)->where('user_id', $this->moderator->id)->update(['role' => TeamUserRole::Admin]);
         $this->actingAs($siteAdmin);
         $queries = $this->recordQueries();
 
@@ -674,7 +675,7 @@ final class AjaxTeamControllerTest extends AjaxPublicTestCase
     public function addRoute_givenACollaboratorsOwnRoute_assignsItToTheTeam(): void
     {
         // Arrange
-        $collaborator = $this->createTeamUser(TeamUser::ROLE_COLLABORATOR);
+        $collaborator = $this->createTeamUser(TeamUserRole::Collaborator);
         $dungeonRoute = DungeonRoute::factory()->create(['author_id' => $collaborator->id, 'team_id' => null]);
         $this->actingAs($collaborator);
 
@@ -719,7 +720,7 @@ final class AjaxTeamControllerTest extends AjaxPublicTestCase
         // Arrange - the team role allows adding, so only the route's authorship stands in the way
         $siteAdmin = User::factory()->create();
         $siteAdmin->addRole(Role::ROLE_ADMIN);
-        $teamUser     = TeamUser::create(['team_id' => $this->team->id, 'user_id' => $siteAdmin->id, 'role' => TeamUser::ROLE_MODERATOR]);
+        $teamUser     = TeamUser::create(['team_id' => $this->team->id, 'user_id' => $siteAdmin->id, 'role' => TeamUserRole::Moderator]);
         $dungeonRoute = DungeonRoute::factory()->create(['author_id' => $this->member->id, 'team_id' => null]);
         $this->actingAs($siteAdmin);
 
@@ -741,7 +742,7 @@ final class AjaxTeamControllerTest extends AjaxPublicTestCase
     public function removeRoute_givenACollaboratorsOwnRoute_unassignsIt(): void
     {
         // Arrange
-        $collaborator = $this->createTeamUser(TeamUser::ROLE_COLLABORATOR);
+        $collaborator = $this->createTeamUser(TeamUserRole::Collaborator);
         $dungeonRoute = DungeonRoute::factory()->create(['author_id' => $collaborator->id, 'team_id' => $this->team->id]);
         $this->actingAs($collaborator);
 
@@ -762,7 +763,7 @@ final class AjaxTeamControllerTest extends AjaxPublicTestCase
     public function removeRoute_givenACollaboratorAndAnotherMembersRoute_returnsForbiddenAndLeavesItAssigned(): void
     {
         // Arrange - the collaborator may remove routes, so only the route's authorship can refuse it
-        $collaborator = $this->createTeamUser(TeamUser::ROLE_COLLABORATOR);
+        $collaborator = $this->createTeamUser(TeamUserRole::Collaborator);
         $dungeonRoute = DungeonRoute::factory()->create(['author_id' => $this->member->id, 'team_id' => $this->team->id]);
         $this->actingAs($collaborator);
 
@@ -886,7 +887,7 @@ final class AjaxTeamControllerTest extends AjaxPublicTestCase
         $this->assertLessThan($firstTeamUsersReadIndex, $lockIndex, 'The team\'s members were read before its row was locked');
     }
 
-    private function createTeamUser(string $role): User
+    private function createTeamUser(TeamUserRole $role): User
     {
         $user = User::factory()->create();
         $user->addRole(Role::ROLE_USER);
@@ -901,7 +902,7 @@ final class AjaxTeamControllerTest extends AjaxPublicTestCase
         $giver = User::factory()->create();
         $giver->addRole(Role::ROLE_ADMIN);
 
-        TeamUser::create(['team_id' => $this->team->id, 'user_id' => $giver->id, 'role' => TeamUser::ROLE_MEMBER]);
+        TeamUser::create(['team_id' => $this->team->id, 'user_id' => $giver->id, 'role' => TeamUserRole::Member]);
 
         return $giver;
     }
@@ -914,7 +915,7 @@ final class AjaxTeamControllerTest extends AjaxPublicTestCase
             'invite_code'  => Team::generateRandomPublicKey(12, 'invite_code'),
             'description'  => 'Created by AjaxTeamControllerTest',
             'icon_file_id' => -1,
-            'default_role' => TeamUser::ROLE_MEMBER,
+            'default_role' => TeamUserRole::Member,
         ]);
     }
 

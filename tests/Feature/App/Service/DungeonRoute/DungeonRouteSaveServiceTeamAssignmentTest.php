@@ -6,6 +6,7 @@ use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\Laratrust\Role;
 use App\Models\PublishedState;
 use App\Models\Team;
+use App\Models\Team\TeamUserRole;
 use App\Models\TeamUser;
 use App\Models\User;
 use App\Service\Season\SeasonServiceInterface;
@@ -25,8 +26,8 @@ final class DungeonRouteSaveServiceTeamAssignmentTest extends DungeonRouteSaveSe
     {
         // Arrange
         $author   = $this->createUser();
-        $fromTeam = $this->createTeamWith($author, TeamUser::ROLE_ADMIN);
-        $toTeam   = $this->createTeamWith($author, TeamUser::ROLE_COLLABORATOR);
+        $fromTeam = $this->createTeamWith($author, TeamUserRole::Admin);
+        $toTeam   = $this->createTeamWith($author, TeamUserRole::Collaborator);
         $route    = $this->createTeamRoute($author, $fromTeam);
 
         try {
@@ -48,8 +49,8 @@ final class DungeonRouteSaveServiceTeamAssignmentTest extends DungeonRouteSaveSe
     {
         // Arrange - a plain member may not add routes to that team, not even through the route's settings
         $author   = $this->createUser();
-        $fromTeam = $this->createTeamWith($author, TeamUser::ROLE_ADMIN);
-        $toTeam   = $this->createTeamWith($author, TeamUser::ROLE_MEMBER);
+        $fromTeam = $this->createTeamWith($author, TeamUserRole::Admin);
+        $toTeam   = $this->createTeamWith($author, TeamUserRole::Member);
         $route    = $this->createTeamRoute($author, $fromTeam);
 
         try {
@@ -71,7 +72,7 @@ final class DungeonRouteSaveServiceTeamAssignmentTest extends DungeonRouteSaveSe
     {
         // Arrange
         $author = $this->createUser();
-        $team   = $this->createTeamWith($author, TeamUser::ROLE_MEMBER);
+        $team   = $this->createTeamWith($author, TeamUserRole::Member);
         $route  = $this->createTeamRoute($author, null);
 
         try {
@@ -94,10 +95,10 @@ final class DungeonRouteSaveServiceTeamAssignmentTest extends DungeonRouteSaveSe
         // Arrange - the collaborator may edit this route, but only because the team it sits on
         // granted them that. Re-homing it would take it away from exactly that team
         $author       = $this->createUser();
-        $team         = $this->createTeamWith($author, TeamUser::ROLE_ADMIN);
+        $team         = $this->createTeamWith($author, TeamUserRole::Admin);
         $collaborator = $this->createUser();
-        $team->addMember($collaborator, TeamUser::ROLE_COLLABORATOR);
-        $ownTeam = $this->createTeamWith($collaborator, TeamUser::ROLE_ADMIN);
+        $team->addMember($collaborator, TeamUserRole::Collaborator);
+        $ownTeam = $this->createTeamWith($collaborator, TeamUserRole::Admin);
         $route   = $this->createTeamRoute($author, $team);
 
         try {
@@ -119,9 +120,9 @@ final class DungeonRouteSaveServiceTeamAssignmentTest extends DungeonRouteSaveSe
     {
         // Arrange - -1 is the "no team" sentinel the route edit form submits
         $author       = $this->createUser();
-        $team         = $this->createTeamWith($author, TeamUser::ROLE_ADMIN);
+        $team         = $this->createTeamWith($author, TeamUserRole::Admin);
         $collaborator = $this->createUser();
-        $team->addMember($collaborator, TeamUser::ROLE_COLLABORATOR);
+        $team->addMember($collaborator, TeamUserRole::Collaborator);
         $route = $this->createTeamRoute($author, $team);
 
         try {
@@ -143,9 +144,9 @@ final class DungeonRouteSaveServiceTeamAssignmentTest extends DungeonRouteSaveSe
     {
         // Arrange - the ordinary case: the edit form round-trips the current team_id back
         $author       = $this->createUser();
-        $team         = $this->createTeamWith($author, TeamUser::ROLE_ADMIN);
+        $team         = $this->createTeamWith($author, TeamUserRole::Admin);
         $collaborator = $this->createUser();
-        $team->addMember($collaborator, TeamUser::ROLE_COLLABORATOR);
+        $team->addMember($collaborator, TeamUserRole::Collaborator);
         $route = $this->createTeamRoute($author, $team);
 
         try {
@@ -169,7 +170,7 @@ final class DungeonRouteSaveServiceTeamAssignmentTest extends DungeonRouteSaveSe
         // Arrange - leaving a team does not unassign the route, so its own author can no longer
         // pass an "author is a member of the target team" check for the team it is already on
         $author = $this->createUser();
-        $team   = $this->createTeamWith($author, TeamUser::ROLE_ADMIN);
+        $team   = $this->createTeamWith($author, TeamUserRole::Admin);
         $route  = $this->createTeamRoute($author, $team);
         TeamUser::query()->where('team_id', $team->id)->where('user_id', $author->id)->delete();
         $author->unsetRelation('teams');
@@ -195,7 +196,7 @@ final class DungeonRouteSaveServiceTeamAssignmentTest extends DungeonRouteSaveSe
         // Arrange
         $author    = $this->createUser();
         $outsider  = $this->createUser();
-        $otherTeam = $this->createTeamWith($outsider, TeamUser::ROLE_ADMIN);
+        $otherTeam = $this->createTeamWith($outsider, TeamUserRole::Admin);
         $route     = $this->createTeamRoute($author, null);
 
         try {
@@ -219,7 +220,7 @@ final class DungeonRouteSaveServiceTeamAssignmentTest extends DungeonRouteSaveSe
         $author = $this->createUser();
         $admin  = $this->createUser();
         $admin->addRole(Role::ROLE_ADMIN);
-        $adminTeam = $this->createTeamWith($admin, TeamUser::ROLE_ADMIN);
+        $adminTeam = $this->createTeamWith($admin, TeamUserRole::Admin);
         $route     = $this->createTeamRoute($author, null);
 
         try {
@@ -243,7 +244,7 @@ final class DungeonRouteSaveServiceTeamAssignmentTest extends DungeonRouteSaveSe
         $author = $this->createUser();
         $admin  = $this->createUser();
         $admin->addRole(Role::ROLE_ADMIN);
-        $authorTeam = $this->createTeamWith($author, TeamUser::ROLE_COLLABORATOR);
+        $authorTeam = $this->createTeamWith($author, TeamUserRole::Collaborator);
         $route      = $this->createTeamRoute($author, null);
 
         try {
@@ -265,7 +266,7 @@ final class DungeonRouteSaveServiceTeamAssignmentTest extends DungeonRouteSaveSe
     {
         // Arrange - the ajax save path submits a partial payload without team_id at all
         $author = $this->createUser();
-        $team   = $this->createTeamWith($author, TeamUser::ROLE_ADMIN);
+        $team   = $this->createTeamWith($author, TeamUserRole::Admin);
         $route  = $this->createTeamRoute($author, $team);
 
         try {
@@ -287,7 +288,7 @@ final class DungeonRouteSaveServiceTeamAssignmentTest extends DungeonRouteSaveSe
     {
         // Arrange - a new route has no author row yet, so the creator is the author
         $creator = $this->createUser();
-        $team    = $this->createTeamWith($creator, TeamUser::ROLE_COLLABORATOR);
+        $team    = $this->createTeamWith($creator, TeamUserRole::Collaborator);
         $dungeon = $this->getRetailDungeon();
         $route   = new DungeonRoute();
 
@@ -317,7 +318,7 @@ final class DungeonRouteSaveServiceTeamAssignmentTest extends DungeonRouteSaveSe
     {
         // Arrange
         $creator = $this->createUser();
-        $team    = $this->createTeamWith($creator, TeamUser::ROLE_MEMBER);
+        $team    = $this->createTeamWith($creator, TeamUserRole::Member);
         $dungeon = $this->getRetailDungeon();
         $route   = new DungeonRoute();
 
@@ -349,7 +350,7 @@ final class DungeonRouteSaveServiceTeamAssignmentTest extends DungeonRouteSaveSe
     {
         // Arrange - the route edit form submits -1 for "no team"; 0 is what an absent select casts to
         $author = $this->createUser();
-        $team   = $this->createTeamWith($author, TeamUser::ROLE_ADMIN);
+        $team   = $this->createTeamWith($author, TeamUserRole::Admin);
         $route  = $this->createTeamRoute($author, $team);
 
         try {
@@ -383,7 +384,7 @@ final class DungeonRouteSaveServiceTeamAssignmentTest extends DungeonRouteSaveSe
         // Arrange - a sandbox route exists but carries the -1 author placeholder until it is
         // claimed, so whoever is editing it is the closest thing it has to an author
         $editor = $this->createUser();
-        $team   = $this->createTeamWith($editor, TeamUser::ROLE_COLLABORATOR);
+        $team   = $this->createTeamWith($editor, TeamUserRole::Collaborator);
         $route  = $this->createSandboxRoute();
 
         try {
@@ -420,7 +421,7 @@ final class DungeonRouteSaveServiceTeamAssignmentTest extends DungeonRouteSaveSe
         return $user;
     }
 
-    private function createTeamWith(User $user, string $role): Team
+    private function createTeamWith(User $user, TeamUserRole $role): Team
     {
         $team = Team::create([
             'public_key'   => Team::generateRandomPublicKey(),
@@ -428,7 +429,7 @@ final class DungeonRouteSaveServiceTeamAssignmentTest extends DungeonRouteSaveSe
             'description'  => 'Created by DungeonRouteSaveServiceTeamAssignmentTest',
             'invite_code'  => Team::generateRandomPublicKey(12, 'invite_code'),
             'icon_file_id' => -1,
-            'default_role' => TeamUser::ROLE_MEMBER,
+            'default_role' => TeamUserRole::Member,
         ]);
 
         $team->addMember($user, $role);

@@ -5,6 +5,7 @@ namespace Tests\Feature\Controller\Team;
 use App\Models\File;
 use App\Models\Laratrust\Role;
 use App\Models\Team;
+use App\Models\Team\TeamUserRole;
 use App\Models\TeamUser;
 use App\Models\User;
 use PHPUnit\Framework\Attributes\Group;
@@ -41,8 +42,8 @@ final class TeamControllerMenuSwitcherTest extends PublicTestCase
             ]);
             $logoTeam->update(['icon_file_id' => $file->id]);
 
-            TeamUser::create(['team_id' => $logoTeam->id, 'user_id' => $user->id, 'role' => TeamUser::ROLE_MEMBER]);
-            TeamUser::create(['team_id' => $plainTeam->id, 'user_id' => $user->id, 'role' => TeamUser::ROLE_MEMBER]);
+            TeamUser::create(['team_id' => $logoTeam->id, 'user_id' => $user->id, 'role' => TeamUserRole::Member]);
+            TeamUser::create(['team_id' => $plainTeam->id, 'user_id' => $user->id, 'role' => TeamUserRole::Member]);
 
             // Act
             $response = $this->actingAs($user)->get(route('team.edit', $logoTeam));
@@ -74,7 +75,7 @@ final class TeamControllerMenuSwitcherTest extends PublicTestCase
             'description'  => '',
             'invite_code'  => Team::generateRandomPublicKey(12, 'invite_code'),
             'icon_file_id' => -1,
-            'default_role' => TeamUser::ROLE_MEMBER,
+            'default_role' => TeamUserRole::Member,
         ]);
     }
 }

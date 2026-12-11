@@ -5,6 +5,7 @@ namespace App\Policies;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\Laratrust\Role;
 use App\Models\Team;
+use App\Models\Team\TeamUserRole;
 use App\Models\User;
 use Illuminate\Auth\Access\HandlesAuthorization;
 
@@ -59,7 +60,7 @@ class TeamPolicy
      * ordering, so nobody can promote past their own rank or demote someone above them. Site admins
      * are outside the ranks and may change anyone, short of demoting the team's last admin.
      */
-    public function changeRole(User $user, Team $team, User $targetUser, string $role): bool
+    public function changeRole(User $user, Team $team, User $targetUser, TeamUserRole $role): bool
     {
         return ($team->isUserModerator($user) || $user->hasRole(Role::ROLE_ADMIN)) && $team->canChangeRole($user, $targetUser, $role);
     }

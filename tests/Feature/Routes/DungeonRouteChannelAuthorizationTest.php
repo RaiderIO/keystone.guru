@@ -8,6 +8,7 @@ use App\Models\Laratrust\Role;
 use App\Models\LiveSession\LiveSession;
 use App\Models\PublishedState;
 use App\Models\Team;
+use App\Models\Team\TeamUserRole;
 use App\Models\TeamUser;
 use App\Models\User;
 use Illuminate\Broadcasting\Broadcasters\Broadcaster;
@@ -77,10 +78,10 @@ final class DungeonRouteChannelAuthorizationTest extends PublicTestCase
                 'name'         => 'Channel authorization team',
                 'description'  => '',
                 'invite_code'  => Team::generateRandomPublicKey(12, 'invite_code'),
-                'default_role' => TeamUser::ROLE_MEMBER,
+                'default_role' => TeamUserRole::Member,
             ]);
-            TeamUser::create(['team_id' => $team->id, 'user_id' => $owner->id, 'role' => TeamUser::ROLE_ADMIN]);
-            TeamUser::create(['team_id' => $team->id, 'user_id' => $member->id, 'role' => TeamUser::ROLE_MEMBER]);
+            TeamUser::create(['team_id' => $team->id, 'user_id' => $owner->id, 'role' => TeamUserRole::Admin]);
+            TeamUser::create(['team_id' => $team->id, 'user_id' => $member->id, 'role' => TeamUserRole::Member]);
 
             $route = $this->createRoute($owner, PublishedState::TEAM, ['team_id' => $team->id]);
 

@@ -17,6 +17,7 @@ use App\Models\Mapping\MappingVersion;
 use App\Models\MDTImport;
 use App\Models\PublishedState;
 use App\Models\Team;
+use App\Models\Team\TeamUserRole;
 use App\Models\TeamUser;
 use App\Models\User;
 use App\Repositories\Interfaces\DungeonStartRepositoryInterface;
@@ -902,13 +903,13 @@ final class DungeonRouteUpgradeDraftServiceMdtImportTest extends MDTImportString
                 'invite_code'  => Team::generateRandomPublicKey(12, 'invite_code'),
                 'description'  => 'Created by DungeonRouteUpgradeDraftServiceMdtImportTest',
                 'icon_file_id' => -1,
-                'default_role' => TeamUser::ROLE_MEMBER,
+                'default_role' => TeamUserRole::Member,
             ]);
             $this->cleanup[] = $team;
             TeamUser::create([
                 'team_id' => $team->id,
                 'user_id' => $collaborator->id,
-                'role'    => TeamUser::ROLE_COLLABORATOR,
+                'role'    => TeamUserRole::Collaborator,
             ]);
             $original = $this->createOriginal($source->dungeon_id, $source->getMappingVersionOrFail()->id, [
                 'team_id'            => $team->id,

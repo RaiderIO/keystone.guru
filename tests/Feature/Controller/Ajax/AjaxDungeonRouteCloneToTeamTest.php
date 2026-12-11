@@ -6,6 +6,7 @@ use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\Laratrust\Role;
 use App\Models\PublishedState;
 use App\Models\Team;
+use App\Models\Team\TeamUserRole;
 use App\Models\TeamUser;
 use App\Models\User;
 use Exception;
@@ -33,13 +34,13 @@ final class AjaxDungeonRouteCloneToTeamTest extends DungeonRouteTestBase
             'invite_code'  => Team::generateRandomPublicKey(12, 'invite_code'),
             'description'  => 'Created by AjaxDungeonRouteCloneToTeamTest',
             'icon_file_id' => -1,
-            'default_role' => TeamUser::ROLE_MEMBER,
+            'default_role' => TeamUserRole::Member,
         ]);
 
         /** @var User $user */
         $user = Auth::user();
 
-        TeamUser::create(['team_id' => $this->team->id, 'user_id' => $user->id, 'role' => TeamUser::ROLE_ADMIN]);
+        TeamUser::create(['team_id' => $this->team->id, 'user_id' => $user->id, 'role' => TeamUserRole::Admin]);
     }
 
     #[\Override]
@@ -78,7 +79,7 @@ final class AjaxDungeonRouteCloneToTeamTest extends DungeonRouteTestBase
         $user = null;
 
         try {
-            $user = $this->createTeamUserWithRoutes(TeamUser::ROLE_MEMBER, 0);
+            $user = $this->createTeamUserWithRoutes(TeamUserRole::Member, 0);
             $this->actingAs($user);
 
             // Act
@@ -100,7 +101,7 @@ final class AjaxDungeonRouteCloneToTeamTest extends DungeonRouteTestBase
         $user = null;
 
         try {
-            $user = $this->createTeamUserWithRoutes(TeamUser::ROLE_COLLABORATOR, 0);
+            $user = $this->createTeamUserWithRoutes(TeamUserRole::Collaborator, 0);
             $this->actingAs($user);
 
             // Act
@@ -131,7 +132,7 @@ final class AjaxDungeonRouteCloneToTeamTest extends DungeonRouteTestBase
             ]);
             $otherUser = User::factory()->create();
             $otherUser->addRole(Role::ROLE_USER);
-            TeamUser::create(['team_id' => $this->team->id, 'user_id' => $otherUser->id, 'role' => TeamUser::ROLE_ADMIN]);
+            TeamUser::create(['team_id' => $this->team->id, 'user_id' => $otherUser->id, 'role' => TeamUserRole::Admin]);
             $this->actingAs($otherUser);
 
             // Act
@@ -169,7 +170,7 @@ final class AjaxDungeonRouteCloneToTeamTest extends DungeonRouteTestBase
         $user = null;
 
         try {
-            $user = $this->createTeamUserWithRoutes(TeamUser::ROLE_ADMIN, 1);
+            $user = $this->createTeamUserWithRoutes(TeamUserRole::Admin, 1);
             config(['keystoneguru.registered_user_dungeonroute_limit' => 1]);
             $this->actingAs($user);
 
@@ -192,7 +193,7 @@ final class AjaxDungeonRouteCloneToTeamTest extends DungeonRouteTestBase
         $user = null;
 
         try {
-            $user = $this->createTeamUserWithRoutes(TeamUser::ROLE_ADMIN, 1);
+            $user = $this->createTeamUserWithRoutes(TeamUserRole::Admin, 1);
             config(['keystoneguru.registered_user_dungeonroute_limit' => 2]);
             $this->actingAs($user);
 
@@ -274,7 +275,7 @@ final class AjaxDungeonRouteCloneToTeamTest extends DungeonRouteTestBase
         }
     }
 
-    private function createTeamUserWithRoutes(string $role, int $routeCount): User
+    private function createTeamUserWithRoutes(TeamUserRole $role, int $routeCount): User
     {
         $user = User::factory()->create();
         $user->addRole(Role::ROLE_USER);
