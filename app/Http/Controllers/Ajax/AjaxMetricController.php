@@ -30,7 +30,7 @@ class AjaxMetricController extends Controller
             }
         }
 
-        $metricService->storeMetric($request['model_id'], $request['model_class'], $validated['category'], $validated['tag'], $validated['value']);
+        $metricService->storeMetric($request['model_id'], $request['model_class'], $request->getCategory(), $request->getTag(), $validated['value']);
 
         return response()->noContent();
     }
@@ -47,7 +47,7 @@ class AjaxMetricController extends Controller
 
         $validated = $request->validated();
 
-        $metricService->storeMetricByModel($dungeonRoute, $validated['category'], $validated['tag'], $validated['value']);
+        $metricService->storeMetricByModel($dungeonRoute, $request->getCategory(), $request->getTag(), $validated['value']);
 
         return response()->noContent();
     }

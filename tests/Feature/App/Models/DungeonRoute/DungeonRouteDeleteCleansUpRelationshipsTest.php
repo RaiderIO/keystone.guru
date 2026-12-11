@@ -33,6 +33,8 @@ use App\Models\MapIconType;
 use App\Models\MDTImport;
 use App\Models\Metrics\Metric;
 use App\Models\Metrics\MetricAggregation;
+use App\Models\Metrics\MetricCategory;
+use App\Models\Metrics\MetricTag;
 use App\Models\Path;
 use App\Models\PublishedState;
 use App\Models\RaidMarker;
@@ -268,8 +270,8 @@ final class DungeonRouteDeleteCleansUpRelationshipsTest extends PublicTestCase
             $metricClass::create([
                 'model_id'    => $route->id,
                 'model_class' => DungeonRoute::class,
-                'category'    => Metric::CATEGORY_DUNGEON_ROUTE_MDT_COPY,
-                'tag'         => Metric::TAG_MDT_COPY_VIEW,
+                'category'    => MetricCategory::DungeonRouteMdtCopy,
+                'tag'         => MetricTag::MdtCopyView,
                 'value'       => 1,
             ]);
         }

@@ -4,6 +4,8 @@ namespace Tests\Feature\Console\Commands\Scheduler\Metric;
 
 use App\Console\Commands\Scheduler\Metric\SavePending;
 use App\Models\Metrics\Metric;
+use App\Models\Metrics\MetricCategory;
+use App\Models\Metrics\MetricTag;
 use App\Service\Metric\MetricServiceInterface;
 use App\Service\Telemetry\TelemetryServiceInterface;
 use Illuminate\Support\Carbon;
@@ -43,9 +45,9 @@ final class SavePendingTest extends PublicTestCase
     {
         // Arrange
         $metricService = app(MetricServiceInterface::class);
-        $metricService->storeMetricAsync(1, self::MODEL_CLASS, Metric::CATEGORY_DUNGEON_ROUTE_MDT_COPY, Metric::TAG_MDT_COPY_VIEW, 1);
-        $metricService->storeMetricAsync(1, self::MODEL_CLASS, Metric::CATEGORY_DUNGEON_ROUTE_MDT_COPY, Metric::TAG_MDT_COPY_VIEW, 1);
-        $metricService->storeMetricAsync(2, self::MODEL_CLASS, Metric::CATEGORY_DUNGEON_ROUTE_MDT_COPY, Metric::TAG_MDT_COPY_VIEW, 1);
+        $metricService->storeMetricAsync(1, self::MODEL_CLASS, MetricCategory::DungeonRouteMdtCopy, MetricTag::MdtCopyView, 1);
+        $metricService->storeMetricAsync(1, self::MODEL_CLASS, MetricCategory::DungeonRouteMdtCopy, MetricTag::MdtCopyView, 1);
+        $metricService->storeMetricAsync(2, self::MODEL_CLASS, MetricCategory::DungeonRouteMdtCopy, MetricTag::MdtCopyView, 1);
 
         // Act
         $this->artisan(SavePending::class)->assertSuccessful();
@@ -62,7 +64,7 @@ final class SavePendingTest extends PublicTestCase
     public function handle_givenPendingMetricsAlreadySaved_returnsNothingWrittenTwice(): void
     {
         // Arrange
-        app(MetricServiceInterface::class)->storeMetricAsync(1, self::MODEL_CLASS, Metric::CATEGORY_DUNGEON_ROUTE_MDT_COPY, Metric::TAG_MDT_COPY_VIEW, 1);
+        app(MetricServiceInterface::class)->storeMetricAsync(1, self::MODEL_CLASS, MetricCategory::DungeonRouteMdtCopy, MetricTag::MdtCopyView, 1);
         $this->artisan(SavePending::class)->assertSuccessful();
 
         // Act

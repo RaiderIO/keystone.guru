@@ -4,6 +4,8 @@ namespace App\Models\Traits;
 
 use App\Models\Metrics\Metric;
 use App\Models\Metrics\MetricAggregation;
+use App\Models\Metrics\MetricCategory;
+use App\Models\Metrics\MetricTag;
 use Eloquent;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -16,7 +18,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  */
 trait HasMetrics
 {
-    public function metric(int $category, string $tag): int
+    public function metric(MetricCategory $category, MetricTag $tag): int
     {
         return (int)$this->hasMany(Metric::class, 'model_id')
             ->where('model_class', $this::class)
@@ -25,7 +27,7 @@ trait HasMetrics
             ->sum('value');
     }
 
-    public function metricAggregated(int $category, string $tag): int
+    public function metricAggregated(MetricCategory $category, MetricTag $tag): int
     {
         /** @var MetricAggregation $metricAggregation */
         $metricAggregation = $this->hasOne(MetricAggregation::class, 'model_id')

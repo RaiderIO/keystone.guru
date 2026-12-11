@@ -4,6 +4,8 @@ namespace Tests\Feature\Controller\Ajax;
 
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\Metrics\Metric;
+use App\Models\Metrics\MetricCategory;
+use App\Models\Metrics\MetricTag;
 use App\Models\PublishedState;
 use App\Models\User;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -32,8 +34,8 @@ final class AjaxMetricControllerTest extends AjaxPublicTestCase
 
             // Act
             $response = $this->post(sprintf('/ajax/metric/route/%s', $route->public_key), [
-                'category' => Metric::CATEGORY_DUNGEON_ROUTE_MDT_COPY,
-                'tag'      => Metric::TAG_MDT_COPY_VIEW,
+                'category' => MetricCategory::DungeonRouteMdtCopy->value,
+                'tag'      => MetricTag::MdtCopyView->value,
                 'value'    => 1,
             ]);
 
@@ -62,8 +64,8 @@ final class AjaxMetricControllerTest extends AjaxPublicTestCase
         try {
             // Act
             $response = $this->post(sprintf('/ajax/metric/route/%s', $route->public_key), [
-                'category' => Metric::CATEGORY_DUNGEON_ROUTE_MDT_COPY,
-                'tag'      => Metric::TAG_MDT_COPY_VIEW,
+                'category' => MetricCategory::DungeonRouteMdtCopy->value,
+                'tag'      => MetricTag::MdtCopyView->value,
                 'value'    => 1,
             ]);
 
@@ -72,9 +74,44 @@ final class AjaxMetricControllerTest extends AjaxPublicTestCase
             $this->assertDatabaseHas(Metric::class, [
                 'model_class' => DungeonRoute::class,
                 'model_id'    => $route->id,
-                'category'    => Metric::CATEGORY_DUNGEON_ROUTE_MDT_COPY,
-                'tag'         => Metric::TAG_MDT_COPY_VIEW,
+                'category'    => MetricCategory::DungeonRouteMdtCopy->value,
+                'tag'         => MetricTag::MdtCopyView->value,
                 'value'       => 1,
+            ]);
+        } finally {
+            Metric::query()
+                ->where('model_class', DungeonRoute::class)
+                ->where('model_id', $route->id)
+                ->delete();
+            $route->delete();
+        }
+    }
+
+    #[Test]
+    public function storeDungeonRoute_givenTheFrontEndFormPayload_storesTheMetric(): void
+    {
+        // Arrange - copymdtstring.js posts METRIC_CATEGORY_DUNGEON_ROUTE_MDT_COPY and METRIC_TAG_MDT_COPY_VIEW form-encoded
+        $route = DungeonRoute::factory()->create([
+            'author_id'          => 1,
+            'published_state_id' => PublishedState::ALL[PublishedState::WORLD],
+            'expires_at'         => null,
+        ]);
+
+        try {
+            // Act
+            $response = $this->post(sprintf('/ajax/metric/route/%s', $route->public_key), [
+                'category' => '1',
+                'tag'      => 'view',
+                'value'    => '1',
+            ]);
+
+            // Assert
+            $response->assertNoContent();
+            $this->assertDatabaseHas(Metric::class, [
+                'model_class' => DungeonRoute::class,
+                'model_id'    => $route->id,
+                'category'    => 1,
+                'tag'         => 'view',
             ]);
         } finally {
             Metric::query()
@@ -100,8 +137,8 @@ final class AjaxMetricControllerTest extends AjaxPublicTestCase
             $response = $this->post('/ajax/metric', [
                 'model_id'    => $route->id,
                 'model_class' => DungeonRoute::class,
-                'category'    => Metric::CATEGORY_DUNGEON_ROUTE_MDT_COPY,
-                'tag'         => Metric::TAG_MDT_COPY_VIEW,
+                'category'    => MetricCategory::DungeonRouteMdtCopy->value,
+                'tag'         => MetricTag::MdtCopyView->value,
                 'value'       => 1,
             ]);
 
@@ -110,8 +147,8 @@ final class AjaxMetricControllerTest extends AjaxPublicTestCase
             $this->assertDatabaseHas(Metric::class, [
                 'model_class' => DungeonRoute::class,
                 'model_id'    => $route->id,
-                'category'    => Metric::CATEGORY_DUNGEON_ROUTE_MDT_COPY,
-                'tag'         => Metric::TAG_MDT_COPY_VIEW,
+                'category'    => MetricCategory::DungeonRouteMdtCopy->value,
+                'tag'         => MetricTag::MdtCopyView->value,
             ]);
         } finally {
             Metric::query()
@@ -141,8 +178,8 @@ final class AjaxMetricControllerTest extends AjaxPublicTestCase
             $response = $this->post('/ajax/metric', [
                 'model_id'    => $route->id,
                 'model_class' => DungeonRoute::class,
-                'category'    => Metric::CATEGORY_DUNGEON_ROUTE_MDT_COPY,
-                'tag'         => Metric::TAG_MDT_COPY_VIEW,
+                'category'    => MetricCategory::DungeonRouteMdtCopy->value,
+                'tag'         => MetricTag::MdtCopyView->value,
                 'value'       => 1,
             ]);
 
@@ -170,8 +207,8 @@ final class AjaxMetricControllerTest extends AjaxPublicTestCase
             $response = $this->postJson('/ajax/metric', [
                 'model_id'    => 1,
                 'model_class' => User::class,
-                'category'    => Metric::CATEGORY_DUNGEON_ROUTE_MDT_COPY,
-                'tag'         => Metric::TAG_MDT_COPY_VIEW,
+                'category'    => MetricCategory::DungeonRouteMdtCopy->value,
+                'tag'         => MetricTag::MdtCopyView->value,
                 'value'       => 1,
             ]);
 
@@ -196,8 +233,8 @@ final class AjaxMetricControllerTest extends AjaxPublicTestCase
             $response = $this->post('/ajax/metric', [
                 'model_id'    => null,
                 'model_class' => null,
-                'category'    => Metric::CATEGORY_DUNGEON_ROUTE_MDT_COPY,
-                'tag'         => Metric::TAG_MDT_COPY_VIEW,
+                'category'    => MetricCategory::DungeonRouteMdtCopy->value,
+                'tag'         => MetricTag::MdtCopyView->value,
                 'value'       => 1,
             ]);
 
@@ -208,16 +245,16 @@ final class AjaxMetricControllerTest extends AjaxPublicTestCase
                     ->where('id', '>', $maxMetricId)
                     ->whereNull('model_class')
                     ->whereNull('model_id')
-                    ->where('category', Metric::CATEGORY_DUNGEON_ROUTE_MDT_COPY)
-                    ->where('tag', Metric::TAG_MDT_COPY_VIEW)
+                    ->where('category', MetricCategory::DungeonRouteMdtCopy->value)
+                    ->where('tag', MetricTag::MdtCopyView->value)
                     ->exists(),
             );
         } finally {
             Metric::query()
                 ->whereNull('model_class')
                 ->whereNull('model_id')
-                ->where('category', Metric::CATEGORY_DUNGEON_ROUTE_MDT_COPY)
-                ->where('tag', Metric::TAG_MDT_COPY_VIEW)
+                ->where('category', MetricCategory::DungeonRouteMdtCopy->value)
+                ->where('tag', MetricTag::MdtCopyView->value)
                 ->delete();
         }
     }
@@ -229,8 +266,8 @@ final class AjaxMetricControllerTest extends AjaxPublicTestCase
         // Arrange
         $maxMetricId = (int)Metric::query()->max('id');
         $payload     = [
-            'category' => Metric::CATEGORY_DUNGEON_ROUTE_MDT_COPY,
-            'tag'      => Metric::TAG_MDT_COPY_VIEW,
+            'category' => MetricCategory::DungeonRouteMdtCopy->value,
+            'tag'      => MetricTag::MdtCopyView->value,
             'value'    => 1,
         ];
         unset($payload[$missingField]);
@@ -259,8 +296,8 @@ final class AjaxMetricControllerTest extends AjaxPublicTestCase
             'expires_at'         => null,
         ]);
         $payload = [
-            'category' => Metric::CATEGORY_DUNGEON_ROUTE_MDT_COPY,
-            'tag'      => Metric::TAG_MDT_COPY_VIEW,
+            'category' => MetricCategory::DungeonRouteMdtCopy->value,
+            'tag'      => MetricTag::MdtCopyView->value,
             'value'    => 1,
         ];
         unset($payload[$missingField]);

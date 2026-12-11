@@ -3,6 +3,8 @@
 namespace App\Http\Requests\Metric;
 
 use App\Models\Metrics\Metric;
+use App\Models\Metrics\MetricCategory;
+use App\Models\Metrics\MetricTag;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -25,9 +27,19 @@ class APIMetricFormRequest extends FormRequest
             'id'          => 'int',
             'model_id'    => 'nullable|int',
             'model_class' => ['nullable', 'string', Rule::in(Metric::ALL_MODEL_CLASSES)],
-            'category'    => ['required', Rule::in(Metric::ALL_CATEGORIES)],
-            'tag'         => ['required', Rule::in(Metric::ALL_TAGS)],
+            'category'    => ['required', Rule::enum(MetricCategory::class)],
+            'tag'         => ['required', Rule::enum(MetricTag::class)],
             'value'       => ['required', 'int'],
         ];
+    }
+
+    public function getCategory(): MetricCategory
+    {
+        return MetricCategory::from((int)$this->validated('category'));
+    }
+
+    public function getTag(): MetricTag
+    {
+        return MetricTag::from((string)$this->validated('tag'));
     }
 }

@@ -5,6 +5,8 @@ namespace Tests\Feature\Console\Commands\Scheduler\Metric;
 use App\Console\Commands\Scheduler\Metric\Aggregate;
 use App\Models\Metrics\Metric;
 use App\Models\Metrics\MetricAggregation;
+use App\Models\Metrics\MetricCategory;
+use App\Models\Metrics\MetricTag;
 use App\Service\Telemetry\TelemetryServiceInterface;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Group;
@@ -69,8 +71,8 @@ final class AggregateTest extends PublicTestCase
             Metric::create([
                 'model_id'    => $modelId,
                 'model_class' => self::MODEL_CLASS,
-                'category'    => Metric::CATEGORY_DUNGEON_ROUTE_MDT_COPY,
-                'tag'         => Metric::TAG_MDT_COPY_VIEW,
+                'category'    => MetricCategory::DungeonRouteMdtCopy,
+                'tag'         => MetricTag::MdtCopyView,
                 'value'       => 1,
             ]);
         }
@@ -81,8 +83,8 @@ final class AggregateTest extends PublicTestCase
         DB::table('metric_aggregations')->insert([
             'model_id'    => $modelId,
             'model_class' => self::MODEL_CLASS,
-            'category'    => Metric::CATEGORY_DUNGEON_ROUTE_MDT_COPY,
-            'tag'         => Metric::TAG_MDT_COPY_VIEW,
+            'category'    => MetricCategory::DungeonRouteMdtCopy->value,
+            'tag'         => MetricTag::MdtCopyView->value,
             'value'       => $value,
             'created_at'  => self::UNCHANGED_SINCE,
             'updated_at'  => self::UNCHANGED_SINCE,
