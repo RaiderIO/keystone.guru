@@ -45,6 +45,30 @@ final class WalkedRoutePlannerTest extends TestCase
     }
 
     #[Test]
+    public function plan_givenABossOnAnotherFloorNearerThanTheNextOneOnThisFloor_returnsTheBossesOfThisFloorFirst(): void
+    {
+        // Arrange
+        $world = new FakeRoutePlanningWorld();
+        $world->addStart(self::FLOOR, 0, 0);
+        $firstBoss = $world->addGroup(self::FLOOR, 100, 0, enemyCount: 1, forcesPerEnemy: 0, boss: true);
+        $world->addFloorSwitch(self::FLOOR, 150, 0, self::OTHER_FLOOR, 150, 0);
+        $sameFloorBoss  = $world->addGroup(self::FLOOR, 300, 0, enemyCount: 1, forcesPerEnemy: 0, boss: true);
+        $otherFloorBoss = $world->addGroup(self::OTHER_FLOOR, 200, 0, enemyCount: 1, forcesPerEnemy: 0, boss: true);
+        $finalBoss      = $world->addGroup(self::OTHER_FLOOR, 300, 0, enemyCount: 1, forcesPerEnemy: 0, finalBoss: true);
+
+        // Act
+        $plan = $this->plan($world, targetForces: 0);
+
+        // Assert
+        $this->assertSame(
+            [$firstBoss->getEnemyIds(), $sameFloorBoss->getEnemyIds(), $otherFloorBoss->getEnemyIds(), $finalBoss->getEnemyIds()],
+            $plan->pulls,
+            'The other floor\'s boss is a shorter walk away, but going there and back costs two floor switches',
+        );
+        $this->assertSame(1, $plan->statistics->floorSwitches);
+    }
+
+    #[Test]
     public function plan_givenAPackStandingBetweenTheStartAndTheFinalBoss_returnsThatPackPulledFirst(): void
     {
         // Arrange
