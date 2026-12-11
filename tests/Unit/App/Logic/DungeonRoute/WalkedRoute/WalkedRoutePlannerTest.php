@@ -69,6 +69,43 @@ final class WalkedRoutePlannerTest extends TestCase
     }
 
     #[Test]
+    public function plan_givenANearBossBehindAOneWayFloorSwitch_returnsThatBossFirst(): void
+    {
+        // Arrange
+        $world     = $this->makeOneWayFloors();
+        $nearBoss  = $world->addGroup(self::OTHER_FLOOR, 100, 0, enemyCount: 1, forcesPerEnemy: 0, boss: true);
+        $farBoss   = $world->addGroup(self::FLOOR, 300, 0, enemyCount: 1, forcesPerEnemy: 0, boss: true);
+        $finalBoss = $world->addGroup(self::FLOOR, 600, 0, enemyCount: 1, forcesPerEnemy: 0, finalBoss: true);
+
+        // Act
+        $plan = $this->plan($world, targetForces: 0);
+
+        // Assert
+        $this->assertSame(
+            [$nearBoss->getEnemyIds(), $farBoss->getEnemyIds(), $finalBoss->getEnemyIds()],
+            $plan->pulls,
+            'The boss behind the one-way switch is 100 yd away; only the walk back from it is long',
+        );
+    }
+
+    #[Test]
+    public function plan_givenNothingReachableAndANearPackBehindAOneWayFloorSwitch_returnsThatPackPulledFirst(): void
+    {
+        // Arrange
+        $world    = $this->makeOneWayFloors();
+        $nearPack = $world->addGroup(self::OTHER_FLOOR, 100, 0);
+        $world->addGroup(self::FLOOR, 300, 0);
+        $world->addGroup(self::FLOOR, 600, 0, enemyCount: 1, forcesPerEnemy: 0, finalBoss: true);
+        $world->nothingReachable = true;
+
+        // Act
+        $plan = $this->plan($world, targetForces: 6);
+
+        // Assert
+        $this->assertSame($nearPack->getEnemyIds(), $plan->pulls[0], 'With nothing in reach, the pack the shortest walk away is pulled first');
+    }
+
+    #[Test]
     public function plan_givenAPackStandingBetweenTheStartAndTheFinalBoss_returnsThatPackPulledFirst(): void
     {
         // Arrange
@@ -314,6 +351,20 @@ final class WalkedRoutePlannerTest extends TestCase
         // Assert
         $this->assertNotNull($exception, 'A walk that keeps switching floors without getting anywhere must give up');
         $this->assertStringStartsWith('The route walk did not reach the final boss within', $exception->getMessage());
+    }
+
+    /**
+     * A start at the origin of the first floor, a one-way switch 50 yd from it down to the other floor, and a one-way
+     * switch 500 yd along the other floor back up: going down is short, coming back is long.
+     */
+    private function makeOneWayFloors(): FakeRoutePlanningWorld
+    {
+        $world = new FakeRoutePlanningWorld();
+        $world->addStart(self::FLOOR, 0, 0);
+        $world->addFloorSwitch(self::FLOOR, 50, 0, self::OTHER_FLOOR, 50, 0, oneWay: true);
+        $world->addFloorSwitch(self::OTHER_FLOOR, 500, 0, self::FLOOR, 500, 0, oneWay: true);
+
+        return $world;
     }
 
     /**
