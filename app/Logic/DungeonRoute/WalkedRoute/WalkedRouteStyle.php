@@ -29,7 +29,7 @@ enum WalkedRouteStyle: string
     public function getChainDistance(): float
     {
         return match ($this) {
-            self::Calm       => 45.0,
+            self::Calm       => 55.0,
             self::Standard   => 60.0,
             self::Aggressive => 75.0,
         };
@@ -41,7 +41,7 @@ enum WalkedRouteStyle: string
     public function getPullCapFactor(): float
     {
         return match ($this) {
-            self::Calm       => 0.7,
+            self::Calm       => 0.85,
             self::Standard   => 1.0,
             self::Aggressive => 1.5,
         };
