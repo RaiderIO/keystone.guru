@@ -7,6 +7,7 @@ use App\Models\Team;
 use App\Models\Team\TeamUserRole;
 use App\Models\TeamUser;
 use App\Models\User;
+use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
@@ -61,7 +62,8 @@ final class TeamControllerEditTeamUserRoleTest extends PublicTestCase
 
     private function createUser(): User
     {
-        $user = User::factory()->create();
+        // A faker name may hold an apostrophe, which @json writes as '
+        $user = User::factory()->create(['name' => sprintf('Team role test %s', Str::random(8))]);
         $user->addRole(Role::ROLE_USER);
         $user->legal_agreed = true;
         $user->save();
