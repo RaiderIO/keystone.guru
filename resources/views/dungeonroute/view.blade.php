@@ -47,8 +47,6 @@ if (count($affixes) == 0) {
 
 @section('content')
     <div class="wrapper">
-        @include('common.maps.sessionwarning')
-
         @include('common.maps.map', [
             'dungeon' => $dungeonroute->dungeon,
             'mappingVersion' => $dungeonroute->mappingVersion,

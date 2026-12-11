@@ -25,6 +25,14 @@ return [
     'confirmed'        => 'The :attribute confirmation does not match.',
     'current_password' => 'The password is incorrect.',
     'custom'           => [
+        'dungeon_route_compare' => [
+            'too_few_routes'        => 'A comparison needs at least two routes.',
+            'too_many_routes'       => 'At most :max routes can be compared at once.',
+            'duplicate_route'       => 'Route :position is already in the comparison.',
+            'route_not_found'       => 'Route :position does not exist (any more).',
+            'other_dungeon'         => 'Route :position is not a route of :dungeon.',
+            'other_mapping_version' => 'Route :position was made on a different version of the map than route 1.',
+        ],
         'change_email' => [
             'current_password_required' => 'Enter your current password to change your e-mail address.',
         ],

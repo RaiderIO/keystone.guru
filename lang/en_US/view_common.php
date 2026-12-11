@@ -482,9 +482,6 @@ return [
         ],
     ],
     'maps' => [
-        'sessionwarning' => [
-            'close' => 'Close',
-        ],
         'controls' => [
             'draw' => [
                 'admin'           => 'Admin',

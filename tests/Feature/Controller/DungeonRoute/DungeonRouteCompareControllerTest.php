@@ -136,7 +136,7 @@ final class DungeonRouteCompareControllerTest extends PublicTestCase
     }
 
     #[Test]
-    public function viewFloor_givenOneRouteKey_returnsNotFound(): void
+    public function viewFloor_givenOneRouteKey_returnsTheInvalidComparePage(): void
     {
         // Arrange
         [$dungeon, $mappingVersion] = $this->findCompareDungeon();
@@ -146,25 +146,29 @@ final class DungeonRouteCompareControllerTest extends PublicTestCase
         $response = $this->get($this->compareFloorUrl($dungeon, $mappingVersion, [$routeA]));
 
         // Assert
-        $response->assertNotFound();
+        $response->assertUnprocessable();
+        $response->assertViewIs('dungeonroute.compareinvalid');
+        $response->assertViewHas('messages', [__('validation.custom.dungeon_route_compare.too_few_routes')]);
     }
 
     #[Test]
-    public function viewFloor_givenTheSameRouteKeyTwice_returnsNotFound(): void
+    public function viewFloor_givenTheSameRouteKeyTwice_returnsTheInvalidComparePageNamingTheSecond(): void
     {
         // Arrange
         [$dungeon, $mappingVersion] = $this->findCompareDungeon();
         $routeA                     = $this->createRoute($dungeon, $mappingVersion);
+        $routeB                     = $this->createRoute($dungeon, $mappingVersion);
 
         // Act
-        $response = $this->get($this->compareFloorUrl($dungeon, $mappingVersion, [$routeA, $routeA]));
+        $response = $this->get($this->compareFloorUrl($dungeon, $mappingVersion, [$routeA, $routeB, $routeA]));
 
         // Assert
-        $response->assertNotFound();
+        $response->assertUnprocessable();
+        $response->assertViewHas('messages', [__('validation.custom.dungeon_route_compare.duplicate_route', ['position' => 3])]);
     }
 
     #[Test]
-    public function viewFloor_givenAnUnknownRouteKey_returnsNotFound(): void
+    public function viewFloor_givenAnUnknownRouteKey_returnsTheInvalidComparePageNamingIt(): void
     {
         // Arrange
         [$dungeon, $mappingVersion] = $this->findCompareDungeon();
@@ -180,11 +184,12 @@ final class DungeonRouteCompareControllerTest extends PublicTestCase
         ]));
 
         // Assert
-        $response->assertNotFound();
+        $response->assertUnprocessable();
+        $response->assertViewHas('messages', [__('validation.custom.dungeon_route_compare.route_not_found', ['position' => 3])]);
     }
 
     #[Test]
-    public function viewFloor_givenMoreRoutesThanTheMaximum_redirectsToTheUrlCutToTheMaximumWithAWarning(): void
+    public function viewFloor_givenMoreRoutesThanTheMaximum_returnsTheInvalidComparePage(): void
     {
         // Arrange
         config()->set('keystoneguru.dungeon_route_compare.max_routes', 2);
@@ -192,25 +197,17 @@ final class DungeonRouteCompareControllerTest extends PublicTestCase
         $routeA                     = $this->createRoute($dungeon, $mappingVersion);
         $routeB                     = $this->createRoute($dungeon, $mappingVersion);
         $routeC                     = $this->createRoute($dungeon, $mappingVersion);
-        $floorIndex                 = $this->getDefaultFloor($dungeon, $mappingVersion)->index;
 
         // Act
-        $response = $this->get($this->compareFloorUrl($dungeon, $mappingVersion, [$routeA, $routeB, $routeC], [
-            'hidden' => sprintf('%s,%s', $routeB->public_key, $routeC->public_key),
-        ]));
+        $response = $this->get($this->compareFloorUrl($dungeon, $mappingVersion, [$routeA, $routeB, $routeC]));
 
         // Assert
-        $response->assertRedirect(route('dungeonroute.compare.floor', [
-            'dungeon'    => $dungeon,
-            'routeKeys'  => sprintf('%s,%s', $routeA->public_key, $routeB->public_key),
-            'floorIndex' => $floorIndex,
-            'hidden'     => $routeB->public_key,
-        ]));
-        $response->assertSessionHas('warning', __('controller.dungeonroutecompare.flash.too_many_routes', ['max' => 2]));
+        $response->assertUnprocessable();
+        $response->assertViewHas('messages', [__('validation.custom.dungeon_route_compare.too_many_routes', ['max' => 2])]);
     }
 
     #[Test]
-    public function viewFloor_givenRoutesOfAnotherDungeon_redirectsToTheFirstRouteWithAWarning(): void
+    public function viewFloor_givenARouteOfAnotherDungeon_returnsTheInvalidComparePageNamingIt(): void
     {
         // Arrange
         [$dungeon, $mappingVersion]           = $this->findCompareDungeon();
@@ -224,17 +221,15 @@ final class DungeonRouteCompareControllerTest extends PublicTestCase
         $response = $this->get($this->compareFloorUrl($dungeon, $mappingVersion, [$routeA, $routeB]));
 
         // Assert
-        $response->assertRedirect(route('dungeonroute.view.floor', [
-            'dungeon'      => $dungeon,
-            'dungeonroute' => $routeA,
-            'title'        => $routeA->getTitleSlug(),
-            'floorIndex'   => $this->getDefaultFloor($dungeon, $mappingVersion)->index,
-        ]));
-        $response->assertSessionHas('warning', __('controller.dungeonroutecompare.flash.different_dungeons'));
+        $response->assertUnprocessable();
+        $response->assertViewHas('messages', [__('validation.custom.dungeon_route_compare.other_dungeon', [
+            'position' => 2,
+            'dungeon'  => __($dungeon->name),
+        ])]);
     }
 
     #[Test]
-    public function viewFloor_givenRoutesOfDifferentMappingVersions_redirectsToTheFirstRouteWithAWarning(): void
+    public function viewFloor_givenARouteOfAnotherMappingVersion_returnsTheInvalidComparePageNamingIt(): void
     {
         // Arrange
         [$dungeon, $mappingVersion] = $this->findCompareDungeon(
@@ -246,19 +241,36 @@ final class DungeonRouteCompareControllerTest extends PublicTestCase
             ->where('id', '!=', $mappingVersion->id)
             ->firstOrFail();
         $routeA = $this->createRoute($dungeon, $mappingVersion);
-        $routeB = $this->createRoute($dungeon, $otherMappingVersion);
+        $routeB = $this->createRoute($dungeon, $mappingVersion);
+        $routeC = $this->createRoute($dungeon, $otherMappingVersion);
 
         // Act
-        $response = $this->get($this->compareFloorUrl($dungeon, $mappingVersion, [$routeA, $routeB]));
+        $response = $this->get($this->compareFloorUrl($dungeon, $mappingVersion, [$routeA, $routeB, $routeC]));
 
         // Assert
-        $response->assertRedirect(route('dungeonroute.view.floor', [
-            'dungeon'      => $dungeon,
-            'dungeonroute' => $routeA,
-            'title'        => $routeA->getTitleSlug(),
-            'floorIndex'   => $this->getDefaultFloor($dungeon, $mappingVersion)->index,
-        ]));
-        $response->assertSessionHas('warning', __('controller.dungeonroutecompare.flash.different_mapping_versions'));
+        $response->assertUnprocessable();
+        $response->assertSee(__('view_dungeonroute.compareinvalid.title'));
+        $response->assertViewHas('messages', [__('validation.custom.dungeon_route_compare.other_mapping_version', ['position' => 3])]);
+    }
+
+    #[Test]
+    public function viewFloor_givenARouteTheViewerMayNotViewOfAnotherDungeon_returnsForbidden(): void
+    {
+        // Arrange
+        [$dungeon, $mappingVersion]           = $this->findCompareDungeon();
+        [$otherDungeon, $otherMappingVersion] = $this->findCompareDungeon(
+            static fn(Builder $query) => $query->where('id', '!=', $dungeon->id),
+        );
+        $author       = $this->createUser();
+        $viewer       = $this->createUser();
+        $publicRoute  = $this->createRoute($dungeon, $mappingVersion, $author);
+        $privateRoute = $this->createRoute($otherDungeon, $otherMappingVersion, $author, PublishedState::UNPUBLISHED);
+
+        // Act
+        $response = $this->actingAs($viewer)->get($this->compareFloorUrl($dungeon, $mappingVersion, [$publicRoute, $privateRoute]));
+
+        // Assert
+        $response->assertForbidden();
     }
 
     #[Test]

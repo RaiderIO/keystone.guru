@@ -35,8 +35,6 @@ $title = __('view_dungeonroute.compare.title', ['dungeon' => __($dungeon->name)]
 
 @section('content')
     <div class="wrapper">
-        @include('common.maps.sessionwarning')
-
         @include('common.maps.map', [
             'dungeon' => $dungeon,
             'mappingVersion' => $mappingVersion,
