@@ -10,6 +10,7 @@ use App\Models\Notification\NotificationMessage;
 use App\Models\Notification\UserNotification;
 use App\Models\PublishedState;
 use App\Models\Team;
+use App\Models\Team\TeamUserRole;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Tests\TestCase;
@@ -92,7 +93,7 @@ trait CreatesFavoritedRoutes
         $this->createdFavoritedRouteTeams[] = $team;
 
         foreach ($members as $member) {
-            $team->addMember($member, 'member');
+            $team->addMember($member, TeamUserRole::Member);
         }
 
         return $team;

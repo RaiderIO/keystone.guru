@@ -27,7 +27,6 @@ use App\Service\Season\SeasonServiceInterface;
 use Exception;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Random\RandomException;
@@ -47,7 +46,7 @@ readonly class DungeonRouteSaveService implements DungeonRouteSaveServiceInterfa
      *
      * @throws Exception
      */
-    public function save(DungeonRoute $dungeonRoute, array $validated): bool
+    public function save(DungeonRoute $dungeonRoute, array $validated, User $user): bool
     {
         $result = false;
         $new    = !$dungeonRoute->exists;
@@ -56,7 +55,7 @@ readonly class DungeonRouteSaveService implements DungeonRouteSaveServiceInterfa
         $this->log->saveStart($dungeonRoute->id ?? null, $new, $dungeonId);
 
         try {
-            $result = (bool)DB::transaction(fn(): bool => $this->persist($dungeonRoute, $validated, $dungeonId, $new));
+            $result = (bool)DB::transaction(fn(): bool => $this->persist($dungeonRoute, $validated, $dungeonId, $new, $user));
         } finally {
             $this->log->saveEnd($dungeonRoute->id ?? null, $result);
         }
@@ -86,20 +85,20 @@ readonly class DungeonRouteSaveService implements DungeonRouteSaveServiceInterfa
         return $saveResult;
     }
 
-    public function cloneRoute(DungeonRoute $source, bool $unpublished = true): DungeonRoute
+    public function cloneRoute(DungeonRoute $source, User $author, bool $unpublished = true): DungeonRoute
     {
         $this->log->cloneRouteStart($source->id, $unpublished);
 
         $thumbnailsCopied = false;
 
-        $clone = DB::transaction(function () use ($source, $unpublished, &$thumbnailsCopied): DungeonRoute {
+        $clone = DB::transaction(function () use ($source, $author, $unpublished, &$thumbnailsCopied): DungeonRoute {
             $clone = DungeonRoute::create([
                 'public_key'         => DungeonRoute::generateRandomPublicKey(),
                 'clone_of'           => $source->public_key,
                 'ai_client_name'     => $source->ai_client_name,
                 'ai_provider'        => $source->ai_provider,
                 'ai_model'           => $source->ai_model,
-                'author_id'          => Auth::id() ?? -1,
+                'author_id'          => $author->id,
                 'dungeon_id'         => $source->dungeon_id,
                 'mapping_version_id' => $source->mapping_version_id,
                 'season_id'          => $source->season_id,
@@ -156,10 +155,8 @@ readonly class DungeonRouteSaveService implements DungeonRouteSaveServiceInterfa
      * @param  array<string, mixed> $validated
      * @throws RandomException
      */
-    private function persist(DungeonRoute $dungeonRoute, array $validated, int $dungeonId, bool $new): bool
+    private function persist(DungeonRoute $dungeonRoute, array $validated, int $dungeonId, bool $new, User $user): bool
     {
-        /** @var User|null $user */
-        $user    = Auth::user();
         $dungeon = Dungeon::findOrFail($dungeonId);
 
         $userGameVersion = GameVersion::getUserOrDefaultGameVersion($user);
@@ -199,7 +196,7 @@ readonly class DungeonRouteSaveService implements DungeonRouteSaveServiceInterfa
         }
 
         if ($new) {
-            $attributes['author_id']          = $user?->id ?? -1; // @phpstan-ignore nullsafe.neverNull
+            $attributes['author_id']          = $user->id;
             $attributes['public_key']         = DungeonRoute::generateRandomPublicKey();
             $attributes['mapping_version_id'] = $dungeon->getCurrentMappingVersionOrFail(null, $user)->id;
         }
@@ -209,7 +206,7 @@ readonly class DungeonRouteSaveService implements DungeonRouteSaveServiceInterfa
             $attributes['season_id'] = $this->resolveSeasonIdForSave($dungeonRoute, $dungeon, $new, $activeSeason);
         }
 
-        if ($user?->hasRole(Role::ROLE_ADMIN)) {
+        if ($user->hasRole(Role::ROLE_ADMIN)) {
             $attributes['demo'] = intval($validated['demo'] ?? 0) > 0;
         }
 
@@ -303,7 +300,7 @@ readonly class DungeonRouteSaveService implements DungeonRouteSaveServiceInterfa
      *
      * @param array<string, mixed> $validated
      */
-    private function resolveTeamId(DungeonRoute $dungeonRoute, array $validated, ?User $user): ?int
+    private function resolveTeamId(DungeonRoute $dungeonRoute, array $validated, User $user): ?int
     {
         $currentTeamId = $dungeonRoute->team_id;
 
@@ -324,12 +321,11 @@ readonly class DungeonRouteSaveService implements DungeonRouteSaveServiceInterfa
         // may only move it to a team its author could have added it to themselves
         $author = $dungeonRoute->exists && !$dungeonRoute->isSandbox() ? $dungeonRoute->author : $user;
 
-        $mayAssign = $user !== null &&
-            ($author?->is($user) || $user->hasRole(Role::ROLE_ADMIN)) &&
+        $mayAssign = ($author?->is($user) || $user->hasRole(Role::ROLE_ADMIN)) &&
             ($requestedTeamId === null || ($author !== null && (Team::find($requestedTeamId)?->canAddRoute($author) ?? false)));
 
         if (!$mayAssign) {
-            $this->log->saveTeamAssignmentDenied($dungeonRoute->id ?? null, $currentTeamId, $requestedTeamId, $user?->id);
+            $this->log->saveTeamAssignmentDenied($dungeonRoute->id ?? null, $currentTeamId, $requestedTeamId, $user->id);
 
             return $currentTeamId;
         }

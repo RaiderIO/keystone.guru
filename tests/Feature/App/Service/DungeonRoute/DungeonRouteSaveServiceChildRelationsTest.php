@@ -11,7 +11,6 @@ use App\Models\User;
 use App\Service\DungeonRoute\DungeonRouteSaveService;
 use App\Service\Season\SeasonServiceInterface;
 use Illuminate\Database\Events\QueryExecuted;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
@@ -39,8 +38,7 @@ final class DungeonRouteSaveServiceChildRelationsTest extends DungeonRouteSaveSe
 
         try {
             // Act
-            Auth::login($user);
-            $result = $this->buildNewRouteService()->save($route, $this->newRouteRequest(['race' => $raceIds]));
+            $result = $this->buildNewRouteService()->save($route, $this->newRouteRequest(['race' => $raceIds]), $user);
 
             // Assert
             $this->assertTrue($result);
@@ -60,8 +58,7 @@ final class DungeonRouteSaveServiceChildRelationsTest extends DungeonRouteSaveSe
 
         try {
             // Act
-            Auth::login($user);
-            $result = $this->buildNewRouteService()->save($route, $this->newRouteRequest(['race' => ['0', '0', '0', '0', '0']]));
+            $result = $this->buildNewRouteService()->save($route, $this->newRouteRequest(['race' => ['0', '0', '0', '0', '0']]), $user);
 
             // Assert
             $this->assertTrue($result);
@@ -82,10 +79,9 @@ final class DungeonRouteSaveServiceChildRelationsTest extends DungeonRouteSaveSe
 
         try {
             // Act
-            Auth::login($user);
             $result = $this->buildNewRouteService()->save($route, $this->newRouteRequest([
                 'race' => ['0', (string)$raceIds[0], (string)$unknown, (string)$raceIds[1], (string)$raceIds[0]],
-            ]));
+            ]), $user);
 
             // Assert
             $this->assertTrue($result);
@@ -113,9 +109,8 @@ final class DungeonRouteSaveServiceChildRelationsTest extends DungeonRouteSaveSe
 
         try {
             // Act
-            Auth::login($user);
             $result = $this->buildService(seasonService: $this->noSeasonService())
-                ->save($route, ['race' => [(string)$newRaceId]]);
+                ->save($route, ['race' => [(string)$newRaceId]], $user);
 
             // Assert
             $this->assertTrue($result);
@@ -188,8 +183,6 @@ final class DungeonRouteSaveServiceChildRelationsTest extends DungeonRouteSaveSe
 
     private function cleanUp(DungeonRoute $route, User $user): void
     {
-        Auth::logout();
-
         if ($route->exists) {
             DungeonRoutePlayerRace::query()->where('dungeon_route_id', $route->id)->delete();
             $this->cleanupRoute($route);

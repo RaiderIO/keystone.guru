@@ -29,16 +29,6 @@ final class DungeonRouteSeasonContinuationServiceTest extends DungeonRouteSaveSe
         parent::setUp();
 
         config(['broadcasting.default' => 'null']);
-        // cloneRoute() uses Auth::id() for author_id, which is NOT NULL in the DB
-        Auth::loginUsingId(1);
-    }
-
-    #[\Override]
-    protected function tearDown(): void
-    {
-        Auth::logout();
-
-        parent::tearDown();
     }
 
     #[Test]
@@ -51,7 +41,7 @@ final class DungeonRouteSeasonContinuationServiceTest extends DungeonRouteSaveSe
 
         try {
             // Act
-            $continuation = $this->service()->continueInNewerSeason($source, GameServerRegion::getDefaultRegion());
+            $continuation = $this->service()->continueInNewerSeason($source, User::findOrFail(1), GameServerRegion::getDefaultRegion());
 
             // Assert
             $this->assertSame($newestSeason->id, $continuation->season_id);
@@ -66,6 +56,66 @@ final class DungeonRouteSeasonContinuationServiceTest extends DungeonRouteSaveSe
     }
 
     #[Test]
+    public function continueInNewerSeason_givenANonOwnerWhileAnotherUserIsAuthenticated_attributesTheCopyToThePassedUser(): void
+    {
+        // Arrange
+        [$dungeon, $olderSeason] = $this->findDungeonInSeveralSeasons();
+        $owner                   = $this->createUser();
+        $authenticated           = $this->createUser();
+        $user                    = $this->createUser();
+        $source                  = $this->createDungeonRouteInSeason($dungeon, $olderSeason, ['author_id' => $owner->id]);
+        $continuation            = null;
+        Auth::login($authenticated);
+
+        try {
+            // Act
+            $continuation = $this->service()->continueInNewerSeason($source, $user, GameServerRegion::getDefaultRegion());
+
+            // Assert
+            $this->assertSame($user->id, self::freshModel($continuation)->author_id);
+            $this->assertSame($owner->id, self::freshModel($source)->author_id);
+        } finally {
+            // Logging out after the delete would save the user's remember token, inserting the row again
+            Auth::logout();
+            $continuation?->delete();
+            $source->delete();
+            $user->delete();
+            $authenticated->delete();
+            $owner->delete();
+        }
+    }
+
+    #[Test]
+    public function continueInNewerSeason_givenACollaboratorWhileAPlainMemberIsAuthenticated_putsTheCopyOnThatTeam(): void
+    {
+        // Arrange
+        [$dungeon, $olderSeason] = $this->findDungeonInSeveralSeasons();
+        $user                    = $this->createUser();
+        $authenticated           = $this->createUser();
+        $team                    = $this->createTeamWith($user, TeamUserRole::Collaborator);
+        $team->addMember($authenticated, TeamUserRole::Member);
+        $source       = $this->createDungeonRouteInSeason($dungeon, $olderSeason, ['team_id' => $team->id]);
+        $continuation = null;
+        Auth::login($authenticated);
+
+        try {
+            // Act
+            $continuation = $this->service()->continueInNewerSeason($source, $user, GameServerRegion::getDefaultRegion());
+
+            // Assert
+            $this->assertSame($team->id, self::freshModel($continuation)->team_id);
+        } finally {
+            // Logging out after the delete would save the user's remember token, inserting the row again
+            Auth::logout();
+            $continuation?->delete();
+            $source->delete();
+            $team->delete();
+            $authenticated->delete();
+            $user->delete();
+        }
+    }
+
+    #[Test]
     public function continueInNewerSeason_givenACollaboratorContinuingATeamRoute_putsTheCopyOnThatTeam(): void
     {
         // Arrange
@@ -74,17 +124,14 @@ final class DungeonRouteSeasonContinuationServiceTest extends DungeonRouteSaveSe
         $team                    = $this->createTeamWith($user, TeamUserRole::Collaborator);
         $source                  = $this->createDungeonRouteInSeason($dungeon, $olderSeason, ['team_id' => $team->id]);
         $continuation            = null;
-        Auth::login($user);
 
         try {
             // Act
-            $continuation = $this->service()->continueInNewerSeason($source, GameServerRegion::getDefaultRegion());
+            $continuation = $this->service()->continueInNewerSeason($source, $user, GameServerRegion::getDefaultRegion());
 
             // Assert
             $this->assertSame($team->id, self::freshModel($continuation)->team_id);
         } finally {
-            // Logging out after the delete would save the user's remember token, inserting the row again
-            Auth::logout();
             $continuation?->delete();
             $source->delete();
             $team->delete();
@@ -101,18 +148,15 @@ final class DungeonRouteSeasonContinuationServiceTest extends DungeonRouteSaveSe
         $team                    = $this->createTeamWith($user, TeamUserRole::Member);
         $source                  = $this->createDungeonRouteInSeason($dungeon, $olderSeason, ['team_id' => $team->id]);
         $continuation            = null;
-        Auth::login($user);
 
         try {
             // Act
-            $continuation = $this->service()->continueInNewerSeason($source, GameServerRegion::getDefaultRegion());
+            $continuation = $this->service()->continueInNewerSeason($source, $user, GameServerRegion::getDefaultRegion());
 
             // Assert
             $this->assertNotNull($continuation->fresh());
             $this->assertNull($continuation->fresh()->team_id);
         } finally {
-            // Logging out after the delete would save the user's remember token, inserting the row again
-            Auth::logout();
             $continuation?->delete();
             $source->delete();
             $team->delete();
@@ -134,7 +178,7 @@ final class DungeonRouteSeasonContinuationServiceTest extends DungeonRouteSaveSe
 
         try {
             // Act
-            $continuation = $this->service()->continueInNewerSeason($source, GameServerRegion::getDefaultRegion());
+            $continuation = $this->service()->continueInNewerSeason($source, User::findOrFail(1), GameServerRegion::getDefaultRegion());
 
             // Assert
             $continuationAffixGroups = $continuation->affixes()->get();
@@ -164,7 +208,7 @@ final class DungeonRouteSeasonContinuationServiceTest extends DungeonRouteSaveSe
 
         try {
             // Act
-            $continuation = $this->service()->continueInNewerSeason($source, GameServerRegion::getDefaultRegion());
+            $continuation = $this->service()->continueInNewerSeason($source, User::findOrFail(1), GameServerRegion::getDefaultRegion());
 
             // Assert
             $this->assertSame($newerMappingVersion->id, $continuation->mapping_version_id);
@@ -188,7 +232,7 @@ final class DungeonRouteSeasonContinuationServiceTest extends DungeonRouteSaveSe
             $this->expectException(SeasonContinuationException::class);
 
             // Act
-            $this->service()->continueInNewerSeason($source, GameServerRegion::getDefaultRegion());
+            $this->service()->continueInNewerSeason($source, User::findOrFail(1), GameServerRegion::getDefaultRegion());
         } finally {
             $this->assertSame(0, DungeonRoute::query()->where('clone_of', $source->public_key)->count());
             $source->delete();
@@ -201,14 +245,14 @@ final class DungeonRouteSeasonContinuationServiceTest extends DungeonRouteSaveSe
         // Arrange
         [$dungeon, $olderSeason] = $this->findDungeonInSeveralSeasons();
         $source                  = $this->createDungeonRouteInSeason($dungeon, $olderSeason);
-        $continuation            = $this->service()->continueInNewerSeason($source, GameServerRegion::getDefaultRegion());
+        $continuation            = $this->service()->continueInNewerSeason($source, User::findOrFail(1), GameServerRegion::getDefaultRegion());
 
         try {
             // Assert
             $this->expectException(SeasonContinuationException::class);
 
             // Act
-            $this->service()->continueInNewerSeason($source, GameServerRegion::getDefaultRegion());
+            $this->service()->continueInNewerSeason($source, User::findOrFail(1), GameServerRegion::getDefaultRegion());
         } finally {
             $this->assertSame(1, DungeonRoute::query()->where('clone_of', $source->public_key)->count());
             $continuation->delete();

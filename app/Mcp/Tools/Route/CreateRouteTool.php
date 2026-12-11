@@ -110,7 +110,7 @@ class CreateRouteTool extends McpTool
         unset($validatedFormData['template'], $validatedFormData['demo']);
 
         $dungeonRoute = new DungeonRoute();
-        if (!$this->dungeonRouteSaveService->save($dungeonRoute, $validatedFormData)) {
+        if (!$this->dungeonRouteSaveService->save($dungeonRoute, $validatedFormData, $user)) {
             throw new McpToolException(__('mcp.error.unable_to_save_route'));
         }
 

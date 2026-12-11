@@ -10,12 +10,15 @@ interface DungeonRouteSaveServiceInterface
     /**
      * @param array<string, mixed> $validated
      */
-    public function save(DungeonRoute $dungeonRoute, array $validated): bool;
+    public function save(DungeonRoute $dungeonRoute, array $validated, User $user): bool;
 
     /**
      * @param array<string, mixed> $validated
      */
     public function saveTemporary(DungeonRoute $dungeonRoute, array $validated, ?User $user): bool;
 
-    public function cloneRoute(DungeonRoute $source, bool $unpublished = true): DungeonRoute;
+    /**
+     * @param User $author The user the copy belongs to.
+     */
+    public function cloneRoute(DungeonRoute $source, User $author, bool $unpublished = true): DungeonRoute;
 }

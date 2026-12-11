@@ -151,8 +151,8 @@ final class DeleteRouteToolTest extends McpTestCase
         // Arrange
         [$dungeon, $mappingVersion] = $this->findPackDungeon();
         $source                     = $this->createAiDungeonRoute($this->createUser(), $dungeon, $mappingVersion);
-        $this->actingAsMcpUser($this->createUser());
-        $clone = app(DungeonRouteSaveServiceInterface::class)->cloneRoute($source);
+        $user                       = $this->actingAsMcpUser($this->createUser());
+        $clone                      = app(DungeonRouteSaveServiceInterface::class)->cloneRoute($source, $user);
 
         // Act
         $response = KeystoneGuruServer::tool(DeleteRouteTool::class, ['route' => $clone->public_key]);

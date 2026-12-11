@@ -12,7 +12,6 @@ use App\Repositories\Interfaces\SeasonRepositoryInterface;
 use App\Service\DungeonRoute\Exceptions\SeasonContinuationException;
 use App\Service\DungeonRoute\Logging\DungeonRouteSeasonContinuationServiceLoggingInterface;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Override;
 use Throwable;
@@ -81,7 +80,7 @@ readonly class DungeonRouteSeasonContinuationService implements DungeonRouteSeas
     }
 
     #[Override]
-    public function continueInNewerSeason(DungeonRoute $source, GameServerRegion $region): DungeonRoute
+    public function continueInNewerSeason(DungeonRoute $source, User $user, GameServerRegion $region): DungeonRoute
     {
         $this->log->continueInNewerSeasonStart($source->id);
 
@@ -100,10 +99,10 @@ readonly class DungeonRouteSeasonContinuationService implements DungeonRouteSeas
             // out of a collection query
             $season = $this->seasonRepository->findOrFail($continuationSeason->id);
 
-            $continuation = $this->dungeonRouteSaveService->cloneRoute($source);
+            $continuation = $this->dungeonRouteSaveService->cloneRoute($source, $user);
 
             try {
-                DB::transaction(function () use ($source, $continuation, $season, $region): void {
+                DB::transaction(function () use ($source, $continuation, $season, $region, $user): void {
                     $this->dungeonRouteRepository->update($continuation, [
                         'season_id' => $season->id,
                         'title'     => $source->title,
@@ -118,10 +117,8 @@ readonly class DungeonRouteSeasonContinuationService implements DungeonRouteSeas
                         $continuation->ensureAffixGroup($season, $region);
                     }
 
-                    /** @var User|null $user */
-                    $user = Auth::user();
                     $team = $source->team;
-                    if ($user !== null && $team !== null && $team->canAddRoute($user)) {
+                    if ($team !== null && $team->canAddRoute($user)) {
                         $team->addRoute($continuation);
                     }
                 });
