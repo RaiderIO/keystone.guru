@@ -4,6 +4,7 @@ namespace App\Service\DungeonRoute;
 
 use App\Logic\DungeonRoute\WalkedRoute\WalkedRoutePlan;
 use App\Logic\DungeonRoute\WalkedRoute\WalkedRoutePlanner;
+use App\Logic\DungeonRoute\WalkedRoute\WalkedRoutePlannerException;
 use App\Logic\DungeonRoute\WalkedRoute\WalkedRoutePlanOptions;
 use App\Models\Dungeon;
 use App\Models\DungeonRoute\DungeonRoute;
@@ -90,13 +91,7 @@ class TestDungeonRouteGeneratorService implements TestDungeonRouteGeneratorServi
             throw new TestDungeonRouteGeneratorException(sprintf('Dungeon %s has no mapping version', $dungeon->key));
         }
 
-        $world = new DatabaseRoutePlanningWorld(
-            $this->coordinatesService,
-            $this->packDistanceService,
-            $this->packReachabilityService,
-            $this->walkGraphService,
-            $mappingVersion,
-        );
+        $world = $this->makeWorld($mappingVersion);
         if ($world->getGroups() === []) {
             throw new TestDungeonRouteGeneratorException(
                 sprintf('Dungeon %s has no enemies on mapping version %d', $dungeon->key, $mappingVersion->id),
@@ -117,7 +112,15 @@ class TestDungeonRouteGeneratorService implements TestDungeonRouteGeneratorServi
             $targetForces  = (int)ceil(
                 $mappingVersion->enemy_forces_required * $randomizer->getInt(self::TARGET_FORCES_PERCENTAGE_MIN, self::TARGET_FORCES_PERCENTAGE_MAX) / 100,
             );
-            $plan = new WalkedRoutePlanner($world)->plan(new WalkedRoutePlanOptions($routeKeyLevel, $targetForces, $randomizer));
+
+            try {
+                $plan = new WalkedRoutePlanner($world)->plan(new WalkedRoutePlanOptions($routeKeyLevel, $targetForces, $randomizer));
+            } catch (WalkedRoutePlannerException $exception) {
+                throw new TestDungeonRouteGeneratorException(
+                    sprintf('Could not plan route %d of %s (seed %d): %s', $i, $dungeon->key, $routeSeed, $exception->getMessage()),
+                    previous: $exception,
+                );
+            }
 
             $levelMin = $routeKeyLevel < $keyLevelMin ? $routeKeyLevel :
                 max($keyLevelMin, $routeKeyLevel - $randomizer->getInt(0, self::LEVEL_RANGE_BELOW_MAX));
@@ -162,6 +165,17 @@ class TestDungeonRouteGeneratorService implements TestDungeonRouteGeneratorServi
     public function countGenerated(?User $author = null): int
     {
         return $this->generatedQuery($author)->count();
+    }
+
+    protected function makeWorld(MappingVersion $mappingVersion): DatabaseRoutePlanningWorld
+    {
+        return new DatabaseRoutePlanningWorld(
+            $this->coordinatesService,
+            $this->packDistanceService,
+            $this->packReachabilityService,
+            $this->walkGraphService,
+            $mappingVersion,
+        );
     }
 
     /**

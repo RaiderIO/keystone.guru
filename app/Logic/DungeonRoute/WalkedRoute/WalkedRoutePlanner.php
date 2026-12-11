@@ -2,7 +2,6 @@
 
 namespace App\Logic\DungeonRoute\WalkedRoute;
 
-use App\Service\DungeonRoute\Exceptions\TestDungeonRouteGeneratorException;
 use Random\Randomizer;
 
 /**
@@ -82,7 +81,7 @@ class WalkedRoutePlanner
     }
 
     /**
-     * @throws TestDungeonRouteGeneratorException when the dungeon has nowhere to start, or the walk does not end
+     * @throws WalkedRoutePlannerException when the dungeon has nowhere to start, or the walk does not end
      */
     public function plan(WalkedRoutePlanOptions $options): WalkedRoutePlan
     {
@@ -90,7 +89,7 @@ class WalkedRoutePlanner
 
         $starts = $this->world->getDungeonStarts();
         if ($starts === []) {
-            throw new TestDungeonRouteGeneratorException('The dungeon has no start to walk a route from');
+            throw new WalkedRoutePlannerException('The dungeon has no start to walk a route from');
         }
 
         $start     = $starts[$this->randomizer->getInt(0, count($starts) - 1)];
@@ -233,7 +232,7 @@ class WalkedRoutePlanner
      * @param list<int>               $bossOrder
      * @param list<array<int, float>> $legShares
      *
-     * @throws TestDungeonRouteGeneratorException
+     * @throws WalkedRoutePlannerException
      */
     private function walk(
         RoutePosition          $start,
@@ -257,7 +256,7 @@ class WalkedRoutePlanner
 
         for ($step = 0; ; $step++) {
             if ($step >= $maxSteps) {
-                throw new TestDungeonRouteGeneratorException(sprintf(
+                throw new WalkedRoutePlannerException(sprintf(
                     'The route walk did not reach the final boss within %d steps (%d pulls, %d forces)',
                     $maxSteps,
                     count($this->pulls),
