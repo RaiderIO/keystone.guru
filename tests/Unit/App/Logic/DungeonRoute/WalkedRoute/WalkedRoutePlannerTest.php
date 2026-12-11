@@ -5,9 +5,9 @@ namespace Tests\Unit\App\Logic\DungeonRoute\WalkedRoute;
 use App\Logic\DungeonRoute\WalkedRoute\PullGroup;
 use App\Logic\DungeonRoute\WalkedRoute\WalkedRoutePlan;
 use App\Logic\DungeonRoute\WalkedRoute\WalkedRoutePlanner;
+use App\Logic\DungeonRoute\WalkedRoute\WalkedRoutePlannerException;
 use App\Logic\DungeonRoute\WalkedRoute\WalkedRoutePlanOptions;
 use App\Logic\DungeonRoute\WalkedRoute\WalkedRouteStyle;
-use App\Service\DungeonRoute\Exceptions\TestDungeonRouteGeneratorException;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Random\Engine\Xoshiro256StarStar;
@@ -256,7 +256,7 @@ final class WalkedRoutePlannerTest extends TestCase
         // Act
         try {
             $this->plan($world, targetForces: 0);
-        } catch (TestDungeonRouteGeneratorException $caught) {
+        } catch (WalkedRoutePlannerException $caught) {
             $exception = $caught;
         }
 

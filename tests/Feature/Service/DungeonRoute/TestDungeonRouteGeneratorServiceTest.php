@@ -2,6 +2,10 @@
 
 namespace Tests\Feature\Service\DungeonRoute;
 
+use App\Logic\DungeonRoute\WalkedRoute\PullGroup;
+use App\Logic\DungeonRoute\WalkedRoute\PullGroupEnemy;
+use App\Logic\DungeonRoute\WalkedRoute\RoutePosition;
+use App\Logic\DungeonRoute\WalkedRoute\WalkedRoutePlannerException;
 use App\Models\Dungeon;
 use App\Models\DungeonKey;
 use App\Models\DungeonRoute\DungeonRoute;
@@ -17,9 +21,17 @@ use App\Models\Tags\Tag;
 use App\Models\Tags\TagCategory;
 use App\Models\User;
 use App\Models\WalkGraph\WalkGraph;
+use App\Service\Coordinates\CoordinatesServiceInterface;
 use App\Service\DungeonRoute\Dtos\GeneratedTestRoute;
 use App\Service\DungeonRoute\Exceptions\TestDungeonRouteGeneratorException;
+use App\Service\DungeonRoute\RoutePlanning\DatabaseRoutePlanningWorld;
+use App\Service\DungeonRoute\TestDungeonRouteGeneratorService;
 use App\Service\DungeonRoute\TestDungeonRouteGeneratorServiceInterface;
+use App\Service\Season\SeasonServiceInterface;
+use App\Service\WalkGraph\PackDistanceServiceInterface;
+use App\Service\WalkGraph\PackReachabilityServiceInterface;
+use App\Service\WalkGraph\WalkGraphServiceInterface;
+use Exception;
 use Illuminate\Database\Eloquent\Builder;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -178,6 +190,41 @@ final class TestDungeonRouteGeneratorServiceTest extends PublicTestCase
         } finally {
             $generatedTestRoutes->each(static fn(GeneratedTestRoute $generatedTestRoute) => $generatedTestRoute->dungeonRoute->delete());
         }
+    }
+
+    #[Test]
+    public function generate_givenADungeonThePlannerCannotWalk_throwsTheGeneratorsException(): void
+    {
+        // Arrange
+        $dungeon = $this->getDungeonWithCurrentMappingVersionWithEnemies();
+        $world   = $this->createMock(DatabaseRoutePlanningWorld::class);
+        $world->method('getGroups')->willReturn([1 => new PullGroup(1, new RoutePosition('group:1', 1, 0, 0), [new PullGroupEnemy(1, null, 0, 1.0)])]);
+        $world->method('getDungeonStarts')->willReturn([]);
+        $service = $this->getMockBuilder(TestDungeonRouteGeneratorService::class)
+            ->setConstructorArgs([
+                app(SeasonServiceInterface::class),
+                app(CoordinatesServiceInterface::class),
+                app(PackDistanceServiceInterface::class),
+                app(PackReachabilityServiceInterface::class),
+                app(WalkGraphServiceInterface::class),
+            ])
+            ->onlyMethods(['makeWorld'])
+            ->getMock();
+        $service->method('makeWorld')->willReturn($world);
+        $before    = DungeonRoute::query()->count();
+        $exception = null;
+
+        // Act
+        try {
+            $service->generate($dungeon, User::findOrFail(1), 1, PublishedState::ALL[PublishedState::WORLD]);
+        } catch (Exception $caught) {
+            $exception = $caught;
+        }
+
+        // Assert
+        $this->assertInstanceOf(TestDungeonRouteGeneratorException::class, $exception, 'Callers only handle the generator\'s own exception');
+        $this->assertInstanceOf(WalkedRoutePlannerException::class, $exception->getPrevious());
+        $this->assertSame($before, DungeonRoute::query()->count());
     }
 
     #[Test]
