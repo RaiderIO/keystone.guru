@@ -39,6 +39,9 @@ class WalkedRoutePlanner
     /** A boss at most this much further away than the nearest one may be visited first instead. */
     private const float BOSS_ORDER_TIE_RATIO = 1.15;
 
+    /** What a floor switch adds to the way to a boss when ordering the bosses, so the bosses of one floor are done together. */
+    private const float BOSS_ORDER_FLOOR_SWITCH_YARDS = 150.0;
+
     /** Detours this many yards apart count as equally small. */
     private const float DETOUR_TIE_YARDS = 5.0;
 
@@ -133,7 +136,8 @@ class WalkedRoutePlanner
     }
 
     /**
-     * Nearest boss first, from wherever the previous one stood; final bosses last.
+     * Nearest boss first, from wherever the previous one stood, each floor switch on the way counting as a walk of
+     * {@see self::BOSS_ORDER_FLOOR_SWITCH_YARDS}; final bosses last.
      *
      * @return list<int> boss group ids in route order
      */
@@ -148,7 +152,8 @@ class WalkedRoutePlanner
             while ($unvisited !== []) {
                 $distances = [];
                 foreach ($unvisited as $groupId => $group) {
-                    $distances[$groupId] = $this->world->getWalk($group->position, $position)->distance;
+                    $walk                = $this->world->getWalk($group->position, $position);
+                    $distances[$groupId] = $walk->distance + count($walk->floorSwitches) * self::BOSS_ORDER_FLOOR_SWITCH_YARDS;
                 }
 
                 $nearest    = min($distances);
