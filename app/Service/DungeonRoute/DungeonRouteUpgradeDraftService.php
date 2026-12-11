@@ -247,16 +247,16 @@ readonly class DungeonRouteUpgradeDraftService implements DungeonRouteUpgradeDra
     {
         $counts = [
             self::MDT_IMPORT_LOSS_PATHS                  => $original->paths()->count(),
-            self::MDT_IMPORT_LOSS_BRUSHLINES             => $original->brushlines()->count(),
+            self::MDT_IMPORT_LOSS_BRUSHLINES             => $original->brushLines()->count(),
             self::MDT_IMPORT_LOSS_ARROWS                 => $original->arrows()->count(),
             self::MDT_IMPORT_LOSS_MAP_ICONS              => $original->routeMapIcons()->count(),
             self::MDT_IMPORT_LOSS_PULL_COLORS            => $original->killZones()->whereNotNull('color')->where('color', '!=', '')->count(),
             self::MDT_IMPORT_LOSS_PULL_DESCRIPTIONS      => $original->killZones()->whereNotNull('description')->where('description', '!=', '')->count(),
             self::MDT_IMPORT_LOSS_RAID_MARKERS           => $original->enemyRaidMarkers()->count(),
-            self::MDT_IMPORT_LOSS_PLAYER_CLASSES         => $original->playerclasses()->count(),
-            self::MDT_IMPORT_LOSS_PLAYER_SPECIALIZATIONS => $original->playerspecializations()->count(),
-            self::MDT_IMPORT_LOSS_PLAYER_RACES           => $original->playerraces()->count(),
-            self::MDT_IMPORT_LOSS_ROUTE_ATTRIBUTES       => $original->routeattributesraw()->count(),
+            self::MDT_IMPORT_LOSS_PLAYER_CLASSES         => $original->playerClasses()->count(),
+            self::MDT_IMPORT_LOSS_PLAYER_SPECIALIZATIONS => $original->playerSpecializations()->count(),
+            self::MDT_IMPORT_LOSS_PLAYER_RACES           => $original->playerRaces()->count(),
+            self::MDT_IMPORT_LOSS_ROUTE_ATTRIBUTES       => $original->routeAttributesRaw()->count(),
         ];
 
         return array_filter($counts, static fn(int $count): bool => $count > 0);
@@ -347,7 +347,7 @@ readonly class DungeonRouteUpgradeDraftService implements DungeonRouteUpgradeDra
             // ContextEvent needs an acting user; without one (queue, console) there is nobody to attribute
             // the refresh to and the notice is simply skipped.
             if ($user !== null) {
-                foreach ($original->livesessions as $liveSession) {
+                foreach ($original->liveSessions as $liveSession) {
                     broadcast(new RouteReplacedEvent($liveSession, $user));
                 }
             }
@@ -552,8 +552,8 @@ readonly class DungeonRouteUpgradeDraftService implements DungeonRouteUpgradeDra
      * The single list of content relations that make up a route, so that draft creation and apply
      * cannot drift apart.
      *
-     * Deliberately NOT included: tags, ratings, favorites, pinnedByUsers, livesessions, mdtImport,
-     * metrics, pageviews, thumbnails and their jobs, scheduledPublish, challengeModeRun. The last
+     * Deliberately NOT included: tags, ratings, favorites, pinnedByUsers, liveSessions, mdtImport,
+     * metrics, pageViews, thumbnails and their jobs, scheduledPublish, challengeModeRun. The last
      * four of those need nothing on apply anyway - they key off dungeon_route_id, and the original's
      * id is preserved.
      *
@@ -562,19 +562,19 @@ readonly class DungeonRouteUpgradeDraftService implements DungeonRouteUpgradeDra
     private function contentRelationsOf(DungeonRoute $dungeonRoute): array
     {
         return [
-            $dungeonRoute->playerraces,
-            $dungeonRoute->playerclasses,
-            $dungeonRoute->playerspecializations,
+            $dungeonRoute->playerRaces,
+            $dungeonRoute->playerClasses,
+            $dungeonRoute->playerSpecializations,
             $dungeonRoute->affixGroups,
             $dungeonRoute->paths,
-            $dungeonRoute->brushlines,
+            $dungeonRoute->brushLines,
             $dungeonRoute->arrows,
             $dungeonRoute->killZones,
             $dungeonRoute->enemyRaidMarkers,
-            // routeMapIcons, never mapicons - the latter widens itself to team wide icons that do not
+            // routeMapIcons, never mapIcons - the latter widens itself to team wide icons that do not
             // belong to this route
             $dungeonRoute->routeMapIcons,
-            $dungeonRoute->routeattributesraw,
+            $dungeonRoute->routeAttributesRaw,
         ];
     }
 

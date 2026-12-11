@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Http\UploadedFile;
 
 /**
- * @property File|null $iconfile
+ * @property File|null $iconFile
  * @property int       $icon_file_id
  *
  * @mixin Model
@@ -17,7 +17,7 @@ use Illuminate\Http\UploadedFile;
 trait HasIconFile
 {
     /** @return HasOne<File, $this> */
-    public function iconfile(): HasOne
+    public function iconFile(): HasOne
     {
         return $this->hasOne(File::class, 'model_id')->where('model_class', $this::class);
     }
@@ -28,8 +28,8 @@ trait HasIconFile
     public function saveUploadedFile(UploadedFile $file): void
     {
         // Delete the icon should it exist already
-        if ($this->iconfile !== null) {
-            $this->iconfile->delete();
+        if ($this->iconFile !== null) {
+            $this->iconFile->delete();
         }
 
         $icon = File::saveFileToDB($file, $this, 'uploads');

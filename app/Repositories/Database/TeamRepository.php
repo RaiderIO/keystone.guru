@@ -14,6 +14,6 @@ class TeamRepository extends DatabaseRepository implements TeamRepositoryInterfa
 
     public function lockForUpdate(Team $team): void
     {
-        Team::query()->without('iconfile')->whereKey($team->id)->lockForUpdate()->first();
+        Team::query()->without('iconFile')->whereKey($team->id)->lockForUpdate()->first();
     }
 }

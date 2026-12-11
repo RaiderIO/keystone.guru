@@ -967,7 +967,7 @@ final class DungeonRouteCollectionControllerKindTest extends PublicTestCase
         $response->assertOk();
         $response->assertSee(route('collection.edit', ['dungeonRouteCollection' => $dungeonRouteCollection]), false);
         $response->assertSee('id="collection_copy_link"', false);
-        $this->assertTrue($response->viewData('dungeonRouteCollection')->user->relationLoaded('iconfile'), 'The header avatar must not lazy load');
+        $this->assertTrue($response->viewData('dungeonRouteCollection')->user->relationLoaded('iconFile'), 'The header avatar must not lazy load');
     }
 
     #[Test]

@@ -193,7 +193,7 @@ final class MDTImportStringServiceColumnLimitsTest extends MDTImportStringServic
                 ->getDungeonRoute(warnings: $warnings, errors: new Collection(), sandbox: true, save: false, region: GameServerRegion::getDefaultRegion());
 
             // Assert
-            $this->assertSame(1, $importedRoute->brushlines()->count());
+            $this->assertSame(1, $importedRoute->brushLines()->count());
             $this->assertTrue($warnings->contains(
                 static fn(ImportWarning $warning) => $warning->getMessage() === __('services.mdt.io.import_string.line_too_long'),
             ));

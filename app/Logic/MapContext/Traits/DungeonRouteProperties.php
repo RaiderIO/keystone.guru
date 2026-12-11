@@ -19,9 +19,9 @@ trait DungeonRouteProperties
 //        /** @var Collection<DungeonRoute> $dungeonRoutes */
 //        $dungeonRoutes = DungeonRoute::with([
 //            'killZones',
-//            'mapicons',
+//            'mapIcons',
 //            'paths',
-//            'brushlines',
+//            'brushLines',
 //            'enemyRaidMarkers',
 //        ])->whereIn('public_key', $publicKeys)->get();
 //

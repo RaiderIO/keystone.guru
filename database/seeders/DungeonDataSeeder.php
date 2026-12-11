@@ -531,10 +531,10 @@ class DungeonDataSeeder extends Seeder implements TableSeederInterface
         // Can DEFINITELY NOT truncate DungeonRoute table here. That'd wipe the entire instance, not good.
         /** @var Collection<int, DungeonRoute> $demoRoutes */
         $demoRoutes = DungeonRoute::with([
-            'brushlines',
+            'brushLines',
             'paths',
             'killZones',
-            'livesessions',
+            'liveSessions',
         ])
             ->where('demo', true)
             ->get();

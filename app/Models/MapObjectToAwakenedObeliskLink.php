@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Traits\SerializesLegacyRelationKeys;
 use Eloquent;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasOne;
@@ -12,13 +13,20 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property class-string<Model> $source_map_object_class_name
  * @property int                 $target_map_icon_type_id
  * @property int                 $target_map_icon_seasonal_index
- * @property Model               $sourcemapobject
- * @property MapIcon             $targetmapicon
+ * @property Model               $sourceMapObject
+ * @property MapIcon             $targetMapIcon
  *
  * @mixin Eloquent
  */
 class MapObjectToAwakenedObeliskLink extends Model
 {
+    use SerializesLegacyRelationKeys;
+
+    protected const array LEGACY_RELATION_KEYS = [
+        'sourceMapObject' => 'sourcemapobject',
+        'targetMapIcon'   => 'targetmapicon',
+    ];
+
     public $timestamps = false;
 
     public $visible = [
@@ -34,16 +42,16 @@ class MapObjectToAwakenedObeliskLink extends Model
     ];
 
     /** @return HasOne<Model, $this> */
-    public function sourcemapobject(): HasOne
+    public function sourceMapObject(): HasOne
     {
         return $this->hasOne($this->source_map_object_class_name, 'id', (string)$this->source_map_object_id);
     }
 
     /** @return HasOne<MapIcon, $this> */
-    public function targetmapicon(): HasOne
+    public function targetMapIcon(): HasOne
     {
         return $this->hasOne(MapIcon::class)
-            ->where('floor_id', $this->sourcemapobject->getAttribute('floor_id'))
+            ->where('floor_id', $this->sourceMapObject->getAttribute('floor_id'))
             ->where('map_icon_type_id', $this->target_map_icon_type_id)
             ->where('seasonal_index', $this->target_map_icon_seasonal_index);
     }

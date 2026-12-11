@@ -46,6 +46,7 @@ use App\Models\Traits\GeneratesPublicKey;
 use App\Models\Traits\HasMetrics;
 use App\Models\Traits\Reportable;
 use App\Models\Traits\SerializesDates;
+use App\Models\Traits\SerializesLegacyRelationKeys;
 use App\Models\Traits\Taggable;
 use App\Models\User;
 use App\Models\UserPinnedDungeonRoute;
@@ -145,26 +146,26 @@ use UnexpectedValueException;
  * @property EloquentCollection<int, CharacterClassSpecialization>     $specializations
  * @property EloquentCollection<int, CharacterClass>                   $classes
  * @property EloquentCollection<int, CharacterRace>                    $races
- * @property EloquentCollection<int, DungeonRoutePlayerSpecialization> $playerspecializations
- * @property EloquentCollection<int, DungeonRoutePlayerClass>          $playerclasses
- * @property EloquentCollection<int, DungeonRoutePlayerRace>           $playerraces
+ * @property EloquentCollection<int, DungeonRoutePlayerSpecialization> $playerSpecializations
+ * @property EloquentCollection<int, DungeonRoutePlayerClass>          $playerClasses
+ * @property EloquentCollection<int, DungeonRoutePlayerRace>           $playerRaces
  * @property EloquentCollection<int, AffixGroup>                       $affixes
  * @property EloquentCollection<int, DungeonRouteAffixGroup>           $affixGroups
  * @property EloquentCollection<int, DungeonRouteRating>               $ratings
  * @property EloquentCollection<int, DungeonRouteFavorite>             $favorites
- * @property EloquentCollection<int, LiveSession>                      $livesessions
- * @property EloquentCollection<int, Brushline>                        $brushlines
+ * @property EloquentCollection<int, LiveSession>                      $liveSessions
+ * @property EloquentCollection<int, Brushline>                        $brushLines
  * @property EloquentCollection<int, Path>                             $paths
  * @property EloquentCollection<int, Arrow>                            $arrows
  * @property EloquentCollection<int, KillZone>                         $killZones
  * @property EloquentCollection<int, LiveSessionOverpulledEnemy>       $overpulledEnemies
  * @property EloquentCollection<int, DungeonRouteEnemyRaidMarker>      $enemyRaidMarkers
- * @property EloquentCollection<int, MapIcon>                          $mapicons
+ * @property EloquentCollection<int, MapIcon>                          $mapIcons
  * @property EloquentCollection<int, MapIcon>                          $routeMapIcons
- * @property EloquentCollection<int, PageView>                         $pageviews
+ * @property EloquentCollection<int, PageView>                         $pageViews
  * @property EloquentCollection<int, Tag>                              $tags
- * @property EloquentCollection<int, RouteAttribute>                   $routeattributes
- * @property EloquentCollection<int, DungeonRouteAttribute>            $routeattributesraw
+ * @property EloquentCollection<int, RouteAttribute>                   $routeAttributes
+ * @property EloquentCollection<int, DungeonRouteAttribute>            $routeAttributesRaw
  * @property EloquentCollection<int, DungeonRouteThumbnailJob>         $dungeonRouteThumbnailJobs
  * @property EloquentCollection<int, DungeonRouteThumbnail>            $dungeonRouteThumbnails
  * @property EloquentCollection<int, File>                             $thumbnails
@@ -178,12 +179,29 @@ use UnexpectedValueException;
 class DungeonRoute extends Model implements TracksPageViewInterface
 {
     use GeneratesPublicKey;
+
     /** @use HasFactory<DungeonRouteFactory> */
     use HasFactory;
     use HasMetrics;
     use Taggable;
     use Reportable;
     use SerializesDates;
+    use SerializesLegacyRelationKeys;
+
+    protected const array LEGACY_RELATION_KEYS = [
+        'brushLines'            => 'brushlines',
+        'playerSpecializations' => 'playerspecializations',
+        'routeAttributesRaw'    => 'routeattributesraw',
+        'playerClasses'         => 'playerclasses',
+        'playerRaces'           => 'playerraces',
+        'liveSessions'          => 'livesessions',
+        'mapIcons'              => 'mapicons',
+        'routeAttributes'       => 'routeattributes',
+        'pageViews'             => 'pageviews',
+        'tagsTeam'              => 'tagsteam',
+        'tagsPersonal'          => 'tagspersonal',
+        'userReports'           => 'userreports',
+    ];
 
     public const int PAGE_VIEW_SOURCE_VIEW_ROUTE    = 1;
     public const int PAGE_VIEW_SOURCE_VIEW_EMBED    = 2;
@@ -224,7 +242,7 @@ class DungeonRoute extends Model implements TracksPageViewInterface
         'demo',
         'killZones',
         'faction',
-        'pageviews',
+        'pageViews',
         'specializations',
         'races',
         'classes',
@@ -428,7 +446,7 @@ class DungeonRoute extends Model implements TracksPageViewInterface
     }
 
     /** @return HasMany<Brushline, $this> */
-    public function brushlines(): HasMany
+    public function brushLines(): HasMany
     {
         return $this->hasMany(Brushline::class)->orderBy('id');
     }
@@ -470,13 +488,13 @@ class DungeonRoute extends Model implements TracksPageViewInterface
     }
 
     /** @return HasMany<DungeonRoutePlayerSpecialization, $this> */
-    public function playerspecializations(): HasMany
+    public function playerSpecializations(): HasMany
     {
         return $this->hasMany(DungeonRoutePlayerSpecialization::class);
     }
 
     /** @return HasMany<DungeonRouteAttribute, $this> */
-    public function routeattributesraw(): HasMany
+    public function routeAttributesRaw(): HasMany
     {
         return $this->hasMany(DungeonRouteAttribute::class);
     }
@@ -488,7 +506,7 @@ class DungeonRoute extends Model implements TracksPageViewInterface
     }
 
     /** @return HasMany<DungeonRoutePlayerClass, $this> */
-    public function playerclasses(): HasMany
+    public function playerClasses(): HasMany
     {
         return $this->hasMany(DungeonRoutePlayerClass::class);
     }
@@ -500,7 +518,7 @@ class DungeonRoute extends Model implements TracksPageViewInterface
     }
 
     /** @return HasMany<DungeonRoutePlayerRace, $this> */
-    public function playerraces(): HasMany
+    public function playerRaces(): HasMany
     {
         return $this->hasMany(DungeonRoutePlayerRace::class);
     }
@@ -554,7 +572,7 @@ class DungeonRoute extends Model implements TracksPageViewInterface
     }
 
     /** @return HasMany<LiveSession, $this> */
-    public function livesessions(): HasMany
+    public function liveSessions(): HasMany
     {
         return $this->hasMany(LiveSession::class);
     }
@@ -592,7 +610,7 @@ class DungeonRoute extends Model implements TracksPageViewInterface
     }
 
     /** @return HasMany<MapIcon, $this> */
-    public function mapicons(): HasMany
+    public function mapIcons(): HasMany
     {
         /** @var HasMany<MapIcon, $this> $query */
         $query = $this->hasMany(MapIcon::class)
@@ -607,7 +625,7 @@ class DungeonRoute extends Model implements TracksPageViewInterface
     }
 
     /**
-     * The map icons that this route actually owns. Deliberately NOT mapicons(), which widens itself to
+     * The map icons that this route actually owns. Deliberately NOT mapIcons(), which widens itself to
      * team wide icons that do not belong to this route - that relation must never be used as a copy or
      * as a delete source.
      *
@@ -637,7 +655,7 @@ class DungeonRoute extends Model implements TracksPageViewInterface
     }
 
     /** @return BelongsToMany<RouteAttribute, $this> */
-    public function routeattributes(): BelongsToMany
+    public function routeAttributes(): BelongsToMany
     {
         return $this->belongsToMany(RouteAttribute::class, 'dungeon_route_attributes');
     }
@@ -649,7 +667,7 @@ class DungeonRoute extends Model implements TracksPageViewInterface
     }
 
     /** @return HasMany<PageView, $this> */
-    public function pageviews(): HasMany
+    public function pageViews(): HasMany
     {
         return $this->hasMany(PageView::class, 'model_id')->where('model_class', static::class);
     }
@@ -695,13 +713,13 @@ class DungeonRoute extends Model implements TracksPageViewInterface
     }
 
     /** @return HasMany<Tag, $this> */
-    public function tagsteam(): HasMany
+    public function tagsTeam(): HasMany
     {
         return $this->tags(TagCategory::ALL[TagCategory::DUNGEON_ROUTE_TEAM]);
     }
 
     /** @return HasMany<Tag, $this> */
-    public function tagspersonal(): HasMany
+    public function tagsPersonal(): HasMany
     {
         return $this->tags(TagCategory::ALL[TagCategory::DUNGEON_ROUTE_PERSONAL]);
     }
@@ -738,7 +756,7 @@ class DungeonRoute extends Model implements TracksPageViewInterface
     public function mapContextMapIcons(CoordinatesServiceInterface $coordinatesService, bool $useFacade): Collection
     {
         /** @var Collection<int, MapIcon> $mapIcons */
-        $mapIcons = $this->mapicons()
+        $mapIcons = $this->mapIcons()
             ->with(['floor'])
             ->get();
 
@@ -760,7 +778,7 @@ class DungeonRoute extends Model implements TracksPageViewInterface
     public function mapContextBrushlines(CoordinatesServiceInterface $coordinatesService, bool $useFacade): Collection
     {
         /** @var Collection<int, Brushline> $brushlines */
-        $brushlines = $this->brushlines()->with(['floor'])->get();
+        $brushlines = $this->brushLines()->with(['floor'])->get();
 
         if ($useFacade) {
             $brushlines = $brushlines
@@ -870,7 +888,7 @@ class DungeonRoute extends Model implements TracksPageViewInterface
     protected function withCardRelations(Builder $query): Builder
     {
         return $query->with([
-            'author.iconfile',
+            'author.iconFile',
             'affixes',
             'ratings',
             'mappingVersion',
@@ -1331,7 +1349,7 @@ class DungeonRoute extends Model implements TracksPageViewInterface
                     continue;
                 }
 
-                $enemy->load('enemypack');
+                $enemy->load('enemyPack');
 
                 $enemyPackId = $enemy->enemy_pack_id;
 
@@ -1746,7 +1764,7 @@ class DungeonRoute extends Model implements TracksPageViewInterface
     public function deleteContentRelations(): void
     {
         $this->load([
-            'brushlines',
+            'brushLines',
             'paths',
             'arrows',
             'killZones',
@@ -1754,7 +1772,7 @@ class DungeonRoute extends Model implements TracksPageViewInterface
 
         // Mapping related items
         $this->enemyRaidMarkers()->delete();
-        foreach ($this->brushlines as $brushline) {
+        foreach ($this->brushLines as $brushline) {
             $brushline->delete();
         }
 
@@ -1778,10 +1796,10 @@ class DungeonRoute extends Model implements TracksPageViewInterface
 
         // Dungeonroute settings
         $this->affixgroups()->delete();
-        $this->routeattributesraw()->delete();
-        $this->playerclasses()->delete();
-        $this->playerraces()->delete();
-        $this->playerspecializations()->delete();
+        $this->routeAttributesRaw()->delete();
+        $this->playerClasses()->delete();
+        $this->playerRaces()->delete();
+        $this->playerSpecializations()->delete();
     }
 
     /**
@@ -1837,7 +1855,7 @@ class DungeonRoute extends Model implements TracksPageViewInterface
             $dungeonRoute->load([
                 'dungeonRouteThumbnails',
                 'dungeonRouteThumbnailJobs.file',
-                'livesessions',
+                'liveSessions',
             ]);
 
             // An original's draft must not be left orphaned. This terminates: a draft never has a draft
@@ -1878,7 +1896,7 @@ class DungeonRoute extends Model implements TracksPageViewInterface
             $dungeonRoute->favorites()->delete();
             $dungeonRoute->pinnedByUsers()->delete();
             $dungeonRoute->dungeonRouteCollectionRoutes()->delete();
-            foreach ($dungeonRoute->livesessions as $liveSession) {
+            foreach ($dungeonRoute->liveSessions as $liveSession) {
                 $liveSession->delete();
             }
             $dungeonRoute->mdtImport()->delete();

@@ -177,7 +177,7 @@ final class AjaxBrushlineControllerTest extends DungeonRouteTestBase
 
         // Assert
         $response->assertStatus(422);
-        $this->assertEquals(0, $this->dungeonRoute->brushlines()->count());
+        $this->assertEquals(0, $this->dungeonRoute->brushLines()->count());
     }
 
     #[Test]
@@ -240,7 +240,7 @@ final class AjaxBrushlineControllerTest extends DungeonRouteTestBase
 
             // Assert - the client is told it failed, and nothing was left behind for it to trip over
             $response->assertStatus(StatusCode::NOT_FOUND);
-            $this->assertEquals(0, $this->dungeonRoute->brushlines()->count());
+            $this->assertEquals(0, $this->dungeonRoute->brushLines()->count());
             $this->assertEquals($polylinesBefore, Polyline::query()->count());
         } finally {
             // Remove only the listener registered above - Polyline::flushEventListeners() would also
@@ -289,7 +289,7 @@ final class AjaxBrushlineControllerTest extends DungeonRouteTestBase
 
             // Assert - the client is told it failed, and the brushline is still there to delete again
             $response->assertStatus(StatusCode::NOT_FOUND);
-            $this->assertEquals(1, $this->dungeonRoute->brushlines()->count());
+            $this->assertEquals(1, $this->dungeonRoute->brushLines()->count());
             $this->assertEquals($polylinesBefore, Polyline::query()->count());
         } finally {
             // Remove only the listener registered above - DungeonRouteChange::flushEventListeners()
@@ -318,7 +318,7 @@ final class AjaxBrushlineControllerTest extends DungeonRouteTestBase
 
         // Assert
         $response->assertNoContent();
-        $this->assertEquals(0, $this->dungeonRoute->brushlines()->count());
+        $this->assertEquals(0, $this->dungeonRoute->brushLines()->count());
     }
 
     #[Test]
@@ -342,7 +342,7 @@ final class AjaxBrushlineControllerTest extends DungeonRouteTestBase
 
             // Assert
             $response->assertForbidden();
-            $this->assertEquals(0, $this->dungeonRoute->brushlines()->count());
+            $this->assertEquals(0, $this->dungeonRoute->brushLines()->count());
         } finally {
             $otherUser?->delete();
         }
@@ -371,9 +371,9 @@ final class AjaxBrushlineControllerTest extends DungeonRouteTestBase
 
         // Assert
         $response->assertOk();
-        $this->assertEquals(1, $this->dungeonRoute->brushlines()->count());
-        self::assertNotNull($this->dungeonRoute->brushlines()->firstOrFail()->polyline);
-        $this->assertSame('#222222', $this->dungeonRoute->brushlines()->firstOrFail()->polyline->color);
+        $this->assertEquals(1, $this->dungeonRoute->brushLines()->count());
+        self::assertNotNull($this->dungeonRoute->brushLines()->firstOrFail()->polyline);
+        $this->assertSame('#222222', $this->dungeonRoute->brushLines()->firstOrFail()->polyline->color);
     }
 
     #[Test]
@@ -403,7 +403,7 @@ final class AjaxBrushlineControllerTest extends DungeonRouteTestBase
 
             // Assert
             $response->assertForbidden();
-            $this->assertEquals(1, $this->dungeonRoute->brushlines()->count());
+            $this->assertEquals(1, $this->dungeonRoute->brushLines()->count());
         } finally {
             $otherUser?->delete();
         }
@@ -580,7 +580,7 @@ final class AjaxBrushlineControllerTest extends DungeonRouteTestBase
 
             // Assert
             $response->assertOk();
-            $this->assertSame('#222222', $this->dungeonRoute->brushlines()->firstOrFail()->polyline?->color);
+            $this->assertSame('#222222', $this->dungeonRoute->brushLines()->firstOrFail()->polyline?->color);
         } finally {
             $this->dungeonRoute->update(['author_id' => 1]);
             $owner->delete();
@@ -610,7 +610,7 @@ final class AjaxBrushlineControllerTest extends DungeonRouteTestBase
 
             // Assert
             $response->assertForbidden();
-            $this->assertSame('#111111', $this->dungeonRoute->brushlines()->firstOrFail()->polyline?->color);
+            $this->assertSame('#111111', $this->dungeonRoute->brushLines()->firstOrFail()->polyline?->color);
         } finally {
             $this->dungeonRoute->update(['author_id' => 1]);
             $stranger->delete();

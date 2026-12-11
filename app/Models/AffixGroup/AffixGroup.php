@@ -5,6 +5,7 @@ namespace App\Models\AffixGroup;
 use App\Models\Expansion;
 use App\Models\Season;
 use App\Models\Traits\SeederModel;
+use App\Models\Traits\SerializesLegacyRelationKeys;
 use Eloquent;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -20,13 +21,18 @@ use Illuminate\Support\Collection;
  *
  * @property Season                                      $season
  * @property Expansion                                   $expansion
- * @property EloquentCollection<int, AffixGroupEaseTier> $easetiers
+ * @property EloquentCollection<int, AffixGroupEaseTier> $easeTiers
  *
  * @mixin Eloquent
  */
 class AffixGroup extends AffixGroupBase
 {
     use SeederModel;
+    use SerializesLegacyRelationKeys;
+
+    protected const array LEGACY_RELATION_KEYS = [
+        'easeTiers' => 'easetiers',
+    ];
 
     public $fillable = [
         'season_id',
@@ -59,7 +65,7 @@ class AffixGroup extends AffixGroupBase
     /**
      * @return HasMany<AffixGroupEaseTier, $this>
      */
-    public function easetiers(): HasMany
+    public function easeTiers(): HasMany
     {
         return $this->hasMany(AffixGroupEaseTier::class);
     }

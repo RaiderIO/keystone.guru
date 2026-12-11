@@ -25,7 +25,7 @@ $publishStatesAvailable = PublishedState::getAvailablePublishedStates($dungeonro
     'name' => 'map_route_publish',
     'publishedStates' => $publishStates->all(),
     'availablePublishedStates' => $publishStatesAvailable->all(),
-    'selected' => $dungeonroute->publishedstate->key,
+    'selected' => $dungeonroute->publishedState->key,
     'subtexts' => $publishStates->mapWithKeys(static fn(string $publishState): array => [
         $publishState => __(sprintf('js.publish_state_subtext_%s', $publishState)),
     ])->all(),

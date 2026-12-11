@@ -37,7 +37,7 @@ final class AjaxMapIconControllerTest extends DungeonRouteTestBase
 
         // Assert
         $response->assertNoContent();
-        $this->assertEquals(0, $this->dungeonRoute->mapicons()->count());
+        $this->assertEquals(0, $this->dungeonRoute->mapIcons()->count());
     }
 
     /**
@@ -63,7 +63,7 @@ final class AjaxMapIconControllerTest extends DungeonRouteTestBase
 
             // Assert - the client is told it failed, and the icon is still there to delete again
             $response->assertStatus(StatusCode::NOT_FOUND);
-            $this->assertEquals(1, $this->dungeonRoute->mapicons()->count());
+            $this->assertEquals(1, $this->dungeonRoute->mapIcons()->count());
         } finally {
             // Remove only the listener registered above - DungeonRouteChange::flushEventListeners()
             // would also wipe its own boot() listeners for the rest of the PHPUnit process
@@ -159,10 +159,10 @@ final class AjaxMapIconControllerTest extends DungeonRouteTestBase
             // Assert
             $response->assertCreated();
             /** @var MapIcon $mapIcon */
-            $mapIcon = $this->dungeonRoute->mapicons()->firstOrFail();
+            $mapIcon = $this->dungeonRoute->mapIcons()->firstOrFail();
             $this->assertSame('Stack herealert(1)', $mapIcon->comment);
         } finally {
-            $this->dungeonRoute->mapicons()->get()->each(static fn(MapIcon $mapIcon) => $mapIcon->delete());
+            $this->dungeonRoute->mapIcons()->get()->each(static fn(MapIcon $mapIcon) => $mapIcon->delete());
         }
     }
 
@@ -184,11 +184,11 @@ final class AjaxMapIconControllerTest extends DungeonRouteTestBase
             // Assert
             $response->assertCreated();
             /** @var MapIcon $mapIcon */
-            $mapIcon = $this->dungeonRoute->mapicons()->firstOrFail();
+            $mapIcon = $this->dungeonRoute->mapIcons()->firstOrFail();
             $this->assertNull($mapIcon->team_id);
             $this->assertNull($mapIcon->linked_awakened_obelisk_id);
         } finally {
-            $this->dungeonRoute->mapicons()->get()->each(static fn(MapIcon $mapIcon) => $mapIcon->delete());
+            $this->dungeonRoute->mapIcons()->get()->each(static fn(MapIcon $mapIcon) => $mapIcon->delete());
         }
     }
 
@@ -226,9 +226,9 @@ final class AjaxMapIconControllerTest extends DungeonRouteTestBase
 
             // Assert
             $response->assertCreated();
-            $this->assertSame($comment, $this->dungeonRoute->mapicons()->firstOrFail()->comment);
+            $this->assertSame($comment, $this->dungeonRoute->mapIcons()->firstOrFail()->comment);
         } finally {
-            $this->dungeonRoute->mapicons()->get()->each(static fn(MapIcon $mapIcon) => $mapIcon->delete());
+            $this->dungeonRoute->mapIcons()->get()->each(static fn(MapIcon $mapIcon) => $mapIcon->delete());
         }
     }
 
@@ -245,9 +245,9 @@ final class AjaxMapIconControllerTest extends DungeonRouteTestBase
             // Assert
             $response->assertUnprocessable();
             $response->assertJsonValidationErrors(['comment']);
-            $this->assertSame(0, $this->dungeonRoute->mapicons()->count());
+            $this->assertSame(0, $this->dungeonRoute->mapIcons()->count());
         } finally {
-            $this->dungeonRoute->mapicons()->get()->each(static fn(MapIcon $mapIcon) => $mapIcon->delete());
+            $this->dungeonRoute->mapIcons()->get()->each(static fn(MapIcon $mapIcon) => $mapIcon->delete());
         }
     }
 
@@ -484,7 +484,7 @@ final class AjaxMapIconControllerTest extends DungeonRouteTestBase
 
             // Assert
             $response->assertForbidden();
-            $this->assertEquals(0, $this->dungeonRoute->mapicons()->count());
+            $this->assertEquals(0, $this->dungeonRoute->mapIcons()->count());
         } finally {
             $outsider->delete();
         }

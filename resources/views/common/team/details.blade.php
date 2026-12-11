@@ -50,9 +50,9 @@ use Illuminate\Support\Facades\Gate;
     {{ html()->file('logo')->class('form-control') }}
 </div>
 
-@if(isset($model) && isset($model->iconfile))
+@if(isset($model) && isset($model->iconFile))
     <div class="mb-3">
-        {{__('view_common.team.details.current_logo') }}: <img src="{{ $model->iconfile->getURL() }}"
+        {{__('view_common.team.details.current_logo') }}: <img src="{{ $model->iconFile->getURL() }}"
                                                                alt="{{ __('view_common.team.details.team_logo_title') }}"
                                                                style="max-width: 48px"/>
     </div>

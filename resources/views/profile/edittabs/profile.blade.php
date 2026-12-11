@@ -26,9 +26,9 @@ use Illuminate\Support\Collection;
         @include('common.forms.form-error', ['key' => 'avatar'])
     </div>
 
-    @if(isset($user->iconfile))
+    @if(isset($user->iconFile))
         <div class="mb-3">
-            {{__('view_profile.edit.avatar')}}: <img src="{{ $user->iconfile->getURL() }}"
+            {{__('view_profile.edit.avatar')}}: <img src="{{ $user->iconFile->getURL() }}"
                                                      alt="{{ __('view_profile.edit.avatar_alt') }}"
                                                      style="max-width: 48px"/>
         </div>

@@ -84,7 +84,7 @@ final class DungeonRouteUpgradeDraftServiceMdtImportTest extends MDTImportString
                 'The affixes of the original must win over the string\'s',
             );
             $this->assertSame(2, $draft->killZones()->count(), 'The draft holds the string\'s pulls');
-            $this->assertSame(0, $draft->brushlines()->count(), 'The draft does not carry the original\'s content');
+            $this->assertSame(0, $draft->brushLines()->count(), 'The draft does not carry the original\'s content');
             $this->assertSame(1, MDTImport::query()->where('dungeon_route_id', $draft->id)->count());
         } finally {
             $this->tearDownCleanup();
@@ -143,7 +143,7 @@ final class DungeonRouteUpgradeDraftServiceMdtImportTest extends MDTImportString
             $this->assertSame($original->title, $applied->title);
             $this->assertSame($original->description, $applied->description);
             $this->assertSame(2, $applied->killZones()->count());
-            $this->assertSame(0, $applied->brushlines()->count());
+            $this->assertSame(0, $applied->brushLines()->count());
             $this->assertEquals(
                 $originalAffixGroupIds,
                 $applied->affixGroups()->pluck('affix_group_id')->sort()->values()->all(),
@@ -594,7 +594,7 @@ final class DungeonRouteUpgradeDraftServiceMdtImportTest extends MDTImportString
             $this->assertInstanceOf(StaleUpgradeDraftException::class, $exception);
             $this->assertSame(__('services.dungeonroute.upgrade_draft.mdt_import_draft_changed'), $exception->getMessage());
             $this->assertSame($draftB->id, $original->upgradeDraft()->first()?->id, 'The draft that replaced the confirmed one must survive');
-            $this->assertSame(1, $draftB->brushlines()->count(), 'The current draft keeps its edits');
+            $this->assertSame(1, $draftB->brushLines()->count(), 'The current draft keeps its edits');
             $this->assertFalse(
                 DungeonRoute::query()->where('id', '>', $maxRouteId)->exists(),
                 'A refused replacement leaves no route behind',
@@ -679,7 +679,7 @@ final class DungeonRouteUpgradeDraftServiceMdtImportTest extends MDTImportString
             // Assert
             $this->assertInstanceOf(RuntimeException::class, $exception);
             $this->assertSame($existingDraft->id, $original->upgradeDraft()->first()?->id, 'The existing draft must survive a failed import');
-            $this->assertSame(1, $existingDraft->brushlines()->count(), 'The existing draft keeps its content');
+            $this->assertSame(1, $existingDraft->brushLines()->count(), 'The existing draft keeps its content');
         } finally {
             $this->tearDownCleanup();
         }
@@ -728,7 +728,7 @@ final class DungeonRouteUpgradeDraftServiceMdtImportTest extends MDTImportString
                 'Nor may the pulls it had already persisted',
             );
             $this->assertSame($existingDraft->id, $original->upgradeDraft()->first()?->id, 'The existing draft must survive a failed import');
-            $this->assertSame(1, $existingDraft->brushlines()->count(), 'The existing draft keeps its content');
+            $this->assertSame(1, $existingDraft->brushLines()->count(), 'The existing draft keeps its content');
         } finally {
             $this->tearDownCleanup();
         }
@@ -764,7 +764,7 @@ final class DungeonRouteUpgradeDraftServiceMdtImportTest extends MDTImportString
             // Assert
             $this->assertInstanceOf(RuntimeException::class, $exception);
             $this->assertSame($existingDraft->id, $original->upgradeDraft()->first()?->id, 'The existing draft must survive a failed upgrade');
-            $this->assertSame(1, $existingDraft->brushlines()->count(), 'The existing draft keeps its content');
+            $this->assertSame(1, $existingDraft->brushLines()->count(), 'The existing draft keeps its content');
             $this->assertFalse(
                 DungeonRoute::query()->where('id', '>', $maxRouteId)->exists(),
                 'The imported replacement must be removed again',
@@ -807,7 +807,7 @@ final class DungeonRouteUpgradeDraftServiceMdtImportTest extends MDTImportString
             $this->assertInstanceOf(UpgradeDraftException::class, $exception);
             $this->assertStringContainsString('Unable to find the enemy.', $exception->getMessage());
             $this->assertSame($existingDraft->id, $original->upgradeDraft()->first()?->id, 'A rejected string may not discard the draft');
-            $this->assertSame(1, $existingDraft->brushlines()->count(), 'The existing draft keeps its content');
+            $this->assertSame(1, $existingDraft->brushLines()->count(), 'The existing draft keeps its content');
         } finally {
             $this->tearDownCleanup();
         }

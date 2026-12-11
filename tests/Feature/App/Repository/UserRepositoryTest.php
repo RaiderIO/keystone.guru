@@ -100,7 +100,7 @@ final class UserRepositoryTest extends PublicTestCase
             // Assert
             $listedCreator = $result->firstWhere('id', $creator->id);
             $this->assertNotNull($listedCreator);
-            $this->assertTrue($listedCreator->relationLoaded('iconfile'));
+            $this->assertTrue($listedCreator->relationLoaded('iconFile'));
         } finally {
             $this->deleteAll($routes);
             $creator->delete();

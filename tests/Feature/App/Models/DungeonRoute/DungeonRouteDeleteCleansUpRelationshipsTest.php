@@ -72,9 +72,9 @@ final class DungeonRouteDeleteCleansUpRelationshipsTest extends PublicTestCase
         'season'                => 'Parent - seeded season data',
         'team'                  => 'Parent - the team outlives its routes',
         'upgradeOfDungeonRoute' => 'Parent - deleting an upgrade draft must leave the original route alone',
-        'mapicons'              => 'Widens itself to the team wide map icons, which belong to the team - the icons the route owns are routeMapIcons',
-        'pageviews'             => 'Traffic history - page-views:prune rolls them up into page_view_counts and ages them out after the retention period',
-        'userreports'           => 'Moderation record - the admin report list keeps showing a report whose route is gone until an admin handles it',
+        'mapIcons'              => 'Widens itself to the team wide map icons, which belong to the team - the icons the route owns are routeMapIcons',
+        'pageViews'             => 'Traffic history - page-views:prune rolls them up into page_view_counts and ages them out after the retention period',
+        'userReports'           => 'Moderation record - the admin report list keeps showing a report whose route is gone until an admin handles it',
     ];
 
     #[Test]

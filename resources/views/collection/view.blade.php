@@ -58,8 +58,8 @@ $uncoveredDungeonNames = $dungeonRouteGroups
 
                 <div class="collection_header_meta text-body-secondary small">
                     <a href="{{ route('profile.view', ['user' => $author]) }}" class="collection_header_author">
-                        @if($author->iconfile !== null)
-                            <img src="{{ $author->iconfile->getURL() }}" alt="" class="collection_header_avatar"/>
+                        @if($author->iconFile !== null)
+                            <img src="{{ $author->iconFile->getURL() }}" alt="" class="collection_header_avatar"/>
                         @else
                             <span class="collection_header_avatar collection_header_initials" aria-hidden="true">
                                 {{ $author->initials }}

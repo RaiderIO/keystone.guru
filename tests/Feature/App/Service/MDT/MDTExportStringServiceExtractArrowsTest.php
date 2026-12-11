@@ -96,7 +96,7 @@ class MDTExportStringServiceExtractArrowsTest extends MDTImportStringServiceTest
 
             // Assert
             Assert::assertEquals(1, $importedRoute->arrows()->count(), 'Re-imported route should have exactly one arrow');
-            Assert::assertEquals(0, $importedRoute->brushlines()->count(), 'Re-imported route must not create brushlines from arrows');
+            Assert::assertEquals(0, $importedRoute->brushLines()->count(), 'Re-imported route must not create brushlines from arrows');
 
             // Arrow polyline data should be preserved
             /** @var Arrow $arrow */

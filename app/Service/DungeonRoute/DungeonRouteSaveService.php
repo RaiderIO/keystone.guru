@@ -120,17 +120,17 @@ readonly class DungeonRouteSaveService implements DungeonRouteSaveServiceInterfa
             ]);
 
             $source->cloneRelationsInto($clone, [
-                $source->playerraces,
-                $source->playerclasses,
-                $source->playerspecializations,
+                $source->playerRaces,
+                $source->playerClasses,
+                $source->playerSpecializations,
                 $source->affixGroups,
                 $source->paths,
-                $source->brushlines,
+                $source->brushLines,
                 $source->arrows,
                 $source->killZones,
                 $source->enemyRaidMarkers,
                 $source->routeMapIcons,
-                $source->routeattributesraw,
+                $source->routeAttributesRaw,
             ]);
 
             $thumbnailsCopied = $this->thumbnailService->copyThumbnails($source, $clone)?->isNotEmpty() ?? false;
@@ -505,11 +505,11 @@ readonly class DungeonRouteSaveService implements DungeonRouteSaveServiceInterfa
         $this->log->saveTemplateCloneStart($dungeonRoute->id, $templateRoute->id);
         $templateRoute->cloneRelationsInto($dungeonRoute, [
             $templateRoute->paths,
-            $templateRoute->brushlines,
+            $templateRoute->brushLines,
             $templateRoute->arrows,
             $templateRoute->killZones,
             $templateRoute->enemyRaidMarkers,
-            $templateRoute->mapicons,
+            $templateRoute->mapIcons,
         ]);
         $this->log->saveTemplateCloneEnd($dungeonRoute->id);
     }

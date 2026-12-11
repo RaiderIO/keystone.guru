@@ -54,8 +54,8 @@ $header = sprintf(__('view_profile.view.header'), $user->name);
         <div class="card my-4">
             <div class="card-body creator_hero row g-3 align-items-center">
                 <div class="col-auto">
-                    @if($user->iconfile !== null)
-                        <img src="{{ $user->iconfile->getURL() }}"
+                    @if($user->iconFile !== null)
+                        <img src="{{ $user->iconFile->getURL() }}"
                              alt="{{ $user->name }}"
                              class="creator_hero_avatar"/>
                     @else

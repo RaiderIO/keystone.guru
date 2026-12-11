@@ -26,7 +26,7 @@ class UserLinksResource extends JsonResource
     {
         return [
             'view'   => route('profile.view', ['user' => $this]),
-            'avatar' => $this->iconfile?->getURL(),
+            'avatar' => $this->iconFile?->getURL(),
         ];
     }
 }

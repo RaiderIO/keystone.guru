@@ -43,7 +43,7 @@ class APIDungeonRouteController extends Controller
         $dungeonRoutes = DungeonRoute::withOnly([
             'dungeon',
             // UserLinksResource serializes the author's avatar
-            'author.iconfile',
+            'author.iconFile',
             'killZones',
             'affixes',
             'thumbnails',

@@ -23,10 +23,10 @@ trait EnforcesDungeonRouteLimits
      */
     private const LIMITS = [
         DungeonRouteLimitType::KillZones->value  => ['relation' => 'killZones', 'message' => 'add_kill_zone_limit_reached'],
-        DungeonRouteLimitType::Brushlines->value => ['relation' => 'brushlines', 'message' => 'add_brushline_limit_reached'],
+        DungeonRouteLimitType::Brushlines->value => ['relation' => 'brushLines', 'message' => 'add_brushline_limit_reached'],
         DungeonRouteLimitType::Paths->value      => ['relation' => 'paths', 'message' => 'add_path_limit_reached'],
         DungeonRouteLimitType::Arrows->value     => ['relation' => 'arrows', 'message' => 'add_arrow_limit_reached'],
-        DungeonRouteLimitType::MapIcons->value   => ['relation' => 'mapicons', 'message' => 'add_map_icon_limit_reached'],
+        DungeonRouteLimitType::MapIcons->value   => ['relation' => 'mapIcons', 'message' => 'add_map_icon_limit_reached'],
     ];
 
     /**

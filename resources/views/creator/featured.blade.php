@@ -42,8 +42,8 @@ use Illuminate\Database\Eloquent\Collection;
                            'dungeon' => __($dungeon->name),
                        ]),
                    ]) }}">
-                    @if($creator->iconfile !== null)
-                        <img src="{{ $creator->iconfile->getURL() }}"
+                    @if($creator->iconFile !== null)
+                        <img src="{{ $creator->iconFile->getURL() }}"
                              alt=""
                              class="discover_creator_avatar"/>
                     @else

@@ -146,13 +146,13 @@ class UpdateRouteSettingsTool extends McpTool
             // The save service leaves a collection untouched when it is empty, so the ones this call replaces are
             // cleared first and the save writes whatever entries remain
             if (isset($validated['attribute_ids'])) {
-                $dungeonRoute->routeattributesraw()->delete();
+                $dungeonRoute->routeAttributesRaw()->delete();
             }
 
             if ($party !== null) {
-                $dungeonRoute->playerclasses()->delete();
-                $dungeonRoute->playerspecializations()->delete();
-                $dungeonRoute->playerraces()->delete();
+                $dungeonRoute->playerClasses()->delete();
+                $dungeonRoute->playerSpecializations()->delete();
+                $dungeonRoute->playerRaces()->delete();
             }
 
             if (!$this->dungeonRouteSaveService->save($dungeonRoute, $validatedFormData)) {

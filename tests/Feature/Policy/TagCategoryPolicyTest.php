@@ -158,7 +158,7 @@ final class TagCategoryPolicyTest extends PublicTestCase
     public function createTag_givenTeamCategoryInAUserContext_returnsDenied(): void
     {
         // Arrange - the context is the caller's own, but a team-category tag stored against a user
-        // is read back by DungeonRoute::tagsteam(), which selects on the category alone
+        // is read back by DungeonRoute::tagsTeam(), which selects on the category alone
         $owner = User::factory()->create();
         $route = $this->createRoute($owner);
 

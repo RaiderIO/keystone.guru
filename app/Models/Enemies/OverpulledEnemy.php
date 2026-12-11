@@ -6,6 +6,7 @@ use App\Models\Enemy;
 use App\Models\KillZone\KillZone;
 use App\Models\LiveSession\LiveSession;
 use App\Models\Npc\Npc;
+use App\Models\Traits\SerializesLegacyRelationKeys;
 use Eloquent;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -18,8 +19,8 @@ use Illuminate\Database\Query\JoinClause;
  * @property int         $enemy_id
  * @property int         $npc_id
  * @property int         $mdt_id
- * @property LiveSession $livesession
- * @property KillZone    $killzone
+ * @property LiveSession $liveSession
+ * @property KillZone    $killZone
  * @property Npc         $npc
  * @property Enemy       $enemy
  *
@@ -30,6 +31,13 @@ use Illuminate\Database\Query\JoinClause;
  */
 class OverpulledEnemy extends Model
 {
+    use SerializesLegacyRelationKeys;
+
+    protected const array LEGACY_RELATION_KEYS = [
+        'liveSession' => 'livesession',
+        'killZone'    => 'killzone',
+    ];
+
     protected $fillable = [
         'live_session_id',
         'kill_zone_id',
@@ -46,13 +54,13 @@ class OverpulledEnemy extends Model
     public $timestamps = false;
 
     /** @return BelongsTo<LiveSession, $this> */
-    public function livesession(): BelongsTo
+    public function liveSession(): BelongsTo
     {
         return $this->belongsTo(LiveSession::class);
     }
 
     /** @return BelongsTo<KillZone, $this> */
-    public function killzone(): BelongsTo
+    public function killZone(): BelongsTo
     {
         return $this->belongsTo(KillZone::class);
     }

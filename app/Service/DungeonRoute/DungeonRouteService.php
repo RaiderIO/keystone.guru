@@ -113,10 +113,10 @@ readonly class DungeonRouteService implements DungeonRouteServiceInterface
             $this->log->deleteOutdatedDungeonRoutesStart();
 
             DungeonRoute::with([
-                'brushlines',
+                'brushLines',
                 'paths',
                 'killZones',
-                'livesessions',
+                'liveSessions',
             ])
                 ->where('expires_at', '<', Carbon::now())
                 ->where('expires_at', '!=', 0)

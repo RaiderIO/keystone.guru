@@ -250,7 +250,7 @@ class RiftOffsetImporter
         }
 
         // Assign awakened obelisks
-        $obeliskMapIcons = $dungeonRoute->mapicons()
+        $obeliskMapIcons = $dungeonRoute->mapIcons()
             ->whereIn('map_icon_type_id', [
                 MapIconType::ALL[MapIconType::MAP_ICON_TYPE_AWAKENED_OBELISK_BRUTAL],
                 MapIconType::ALL[MapIconType::MAP_ICON_TYPE_AWAKENED_OBELISK_CURSED],

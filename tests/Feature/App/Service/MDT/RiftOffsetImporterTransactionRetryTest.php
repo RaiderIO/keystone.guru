@@ -80,7 +80,7 @@ final class RiftOffsetImporterTransactionRetryTest extends PublicTestCase
             // one path is the load-bearing part: the retry re-runs the whole body, and it re-reads
             // its own paths back through a `polyline_id = -1` filter, so anything the first attempt
             // left behind would both duplicate rows here and misalign the polyline matching.
-            $this->assertEquals(1, $dungeonRoute->mapicons()->count());
+            $this->assertEquals(1, $dungeonRoute->mapIcons()->count());
             $this->assertEquals(1, $dungeonRoute->paths()->count());
 
             /** @var Path $path */

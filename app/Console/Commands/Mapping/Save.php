@@ -177,7 +177,7 @@ class Save extends Command
             'floors.floorUnions6',
         ])
             ->with([
-                'floors.floorcouplings',
+                'floors.floorCouplings',
                 'floors.dungeonSpeedrunRequiredNpcs.dungeonSpeedrunRequiredNpcNpcs',
                 'dungeonSpeedrunDifficulties',
             ])
@@ -465,24 +465,24 @@ class Save extends Command
                 'views',
                 'views_embed',
                 'popularity',
-                'pageviews',
+                'pageViews',
                 'dungeon',
                 'mappingVersion',
                 'season',
                 'thumbnails',
             ]);
             $demoRoute->load([
-                'playerspecializations',
-                'playerraces',
-                'playerclasses',
-                'routeattributesraw',
+                'playerSpecializations',
+                'playerRaces',
+                'playerClasses',
+                'routeAttributesRaw',
                 'affixGroups',
-                'brushlines',
+                'brushLines',
                 'paths',
                 'killZones',
                 'killZones.enemies:id',
                 'enemyRaidMarkers',
-                'mapicons',
+                'mapIcons',
             ]);
 
             // Routes and killzone IDs (and dungeonRouteIDs) are not determined by me, users will be adding routes and killzones.
@@ -491,19 +491,19 @@ class Save extends Command
             // is imported into the production environment
             $toHide = new Collection();
             // No ->merge() :( -> https://medium.com/@tadaspaplauskas/quick-tip-laravel-eloquent-collections-merge-gotcha-moment-e2a56fc95889
-            foreach ($demoRoute->playerspecializations as $item) {
+            foreach ($demoRoute->playerSpecializations as $item) {
                 $toHide->add($item);
             }
 
-            foreach ($demoRoute->playerraces as $item) {
+            foreach ($demoRoute->playerRaces as $item) {
                 $toHide->add($item);
             }
 
-            foreach ($demoRoute->playerclasses as $item) {
+            foreach ($demoRoute->playerClasses as $item) {
                 $toHide->add($item);
             }
 
-            foreach ($demoRoute->routeattributesraw as $item) {
+            foreach ($demoRoute->routeAttributesRaw as $item) {
                 $toHide->add($item);
             }
 
@@ -511,7 +511,7 @@ class Save extends Command
                 $toHide->add($item);
             }
 
-            foreach ($demoRoute->brushlines as $item) {
+            foreach ($demoRoute->brushLines as $item) {
                 $item->setVisible([
                     'floor_id',
                     'polyline',
@@ -520,11 +520,11 @@ class Save extends Command
             }
 
             foreach ($demoRoute->paths as $item) {
-                $item->load(['linkedawakenedobelisks']);
+                $item->load(['linkedAwakenedObelisks']);
                 $item->setVisible([
                     'floor_id',
                     'polyline',
-                    'linkedawakenedobelisks',
+                    'linkedAwakenedObelisks',
                 ]);
                 $toHide->add($item);
             }
@@ -546,8 +546,8 @@ class Save extends Command
                 $toHide->add($item);
             }
 
-            foreach ($demoRoute->mapicons as $item) {
-                $item->load(['linkedawakenedobelisks']);
+            foreach ($demoRoute->mapIcons as $item) {
+                $item->load(['linkedAwakenedObelisks']);
                 $item->setVisible([
                     'floor_id',
                     'map_icon_type_id',
@@ -556,7 +556,7 @@ class Save extends Command
                     'comment',
                     'permanent_tooltip',
                     'seasonal_index',
-                    'linkedawakenedobelisks',
+                    'linkedAwakenedObelisks',
                 ]);
                 $toHide->add($item);
             }

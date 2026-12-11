@@ -58,7 +58,7 @@ class MDTImportStringServiceObjectsTest extends MDTImportStringServiceTestBase
 
             // Assert — imported as Arrow, not as Brushlines
             $this->assertEquals(1, $importedRoute->arrows()->count());
-            $this->assertEquals(0, $importedRoute->brushlines()->count());
+            $this->assertEquals(0, $importedRoute->brushLines()->count());
         } finally {
             $importedRoute?->delete();
             $dungeonRoute?->delete();
@@ -82,7 +82,7 @@ class MDTImportStringServiceObjectsTest extends MDTImportStringServiceTestBase
             $importedRoute = $this->importStringToDungeonRoute($encodedString);
 
             // Assert
-            $this->assertEquals(1, $importedRoute->brushlines()->count());
+            $this->assertEquals(1, $importedRoute->brushLines()->count());
         } finally {
             $importedRoute?->delete();
             $dungeonRoute?->delete();
