@@ -105,7 +105,7 @@ class Handler extends ExceptionHandler
                 // shouldReport() matches with instanceof, so an HttpException subclass is logged here yet never
                 // reported natively. Passing the answer along lets a sink drop the genuine duplicates without also
                 // discarding the records that are the only trace of a failure.
-                $handlerLogging->uncaughtException($request?->ip() ?? 'unknown IP', $this->scrubbedFullUrl($request), $user?->id, $user?->name, $this->maskSensitiveVariables($request?->all()), $e::class, $e->getMessage(), $this->shouldReport($e));
+                $handlerLogging->uncaughtException($request?->ip() ?? 'unknown IP', $this->scrubbedFullUrl($request), $user?->id, $user?->name, $this->maskSensitiveVariables($request?->all()), $e::class, SensitiveDataRedactor::exceptionMessage($e), $this->shouldReport($e));
             }
         }
 

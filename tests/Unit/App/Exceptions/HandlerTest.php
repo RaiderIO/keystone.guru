@@ -11,9 +11,11 @@ use App\Service\CombatLog\Exceptions\CombatLogSegmentDownloadFailedException;
 use App\Service\Notification\Exceptions\NotificationNotVisibleException;
 use App\Service\Team\Exceptions\TeamMemberRemovalFailedException;
 use Illuminate\Broadcasting\BroadcastException;
+use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Application;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Exceptions\InvalidSignatureException;
+use PDOException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
@@ -374,6 +376,38 @@ class HandlerTest extends PublicTestCase
         $handler->report(new InvalidSignatureException());
 
         // Assert - the mock expectation
+    }
+
+    #[Test]
+    public function report_givenQueryExceptionWithSensitiveBindings_logsTheSqlWithoutTheBindings(): void
+    {
+        // Arrange
+        $this->markApplicationAsNotRunningInConsole();
+        $this->app->instance('request', Request::create('/register', 'POST'));
+        $loggedMessage  = null;
+        $handlerLogging = $this->createMock(HandlerLoggingInterface::class);
+        $handlerLogging->expects(self::once())
+            ->method('uncaughtException')
+            ->willReturnCallback(static function (mixed ...$arguments) use (&$loggedMessage): void {
+                $loggedMessage = $arguments[6];
+            });
+        $this->instance(HandlerLoggingInterface::class, $handlerLogging);
+        $handler = app()->make(Handler::class);
+
+        // Act
+        $handler->report(new QueryException(
+            'mysql::write',
+            'insert into `users` (`email`, `password`) values (?, ?)',
+            ['leaky.user@example.com', '$2y$12$K3xQ9vLmT7pRw2sYz8aBcOeFgHiJkLmNoPqRsTuVwXyZ0123456789'],
+            new PDOException("SQLSTATE[HY000]: General error: 1364 Field 'name' doesn't have a default value"),
+        ));
+
+        // Assert
+        self::assertIsString($loggedMessage);
+        self::assertStringNotContainsString('leaky.user@example.com', $loggedMessage);
+        self::assertStringNotContainsString('$2y$12$K3xQ9vLmT7pRw2sYz8aBc', $loggedMessage);
+        self::assertStringContainsString('SQLSTATE[HY000]', $loggedMessage);
+        self::assertStringContainsString('insert into `users` (`email`, `password`) values (?, ?)', $loggedMessage);
     }
 
     /**

@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Database;
 
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use PDO;
 use PDOException;
@@ -90,6 +91,40 @@ final class DatabaseConnectionOptionsTest extends TestCase
             $statement = $pdo->query('SELECT 1');
             self::assertNotFalse($statement);
             self::assertSame(1, (int)$statement->fetchColumn());
+        } finally {
+            $this->disconnect();
+        }
+    }
+
+    #[Test]
+    public function databaseConfig_givenFailingQueryWithBindings_returnsExceptionMessageWithoutTheBindings(): void
+    {
+        // Arrange
+        $config = $this->loadDatabaseConfig('false');
+
+        try {
+            $this->connect($config['connections']['phpunit']);
+
+            // Act
+            $exception = null;
+
+            try {
+                DB::connection(self::CONNECTION_NAME)->insert(
+                    'insert into `query_exception_bindings_missing_table` (`email`) values (?)',
+                    ['leaky.user@example.com'],
+                );
+            } catch (QueryException $e) {
+                $exception = $e;
+            }
+
+            // Assert
+            self::assertInstanceOf(QueryException::class, $exception);
+            self::assertStringNotContainsString('leaky.user@example.com', $exception->getMessage());
+            self::assertStringContainsString('values (?)', $exception->getMessage());
+
+            foreach (self::MYSQL_CONNECTIONS as $connectionName) {
+                self::assertTrue($config['connections'][$connectionName]['mask_bindings_in_exception_messages'] ?? false, $connectionName);
+            }
         } finally {
             $this->disconnect();
         }

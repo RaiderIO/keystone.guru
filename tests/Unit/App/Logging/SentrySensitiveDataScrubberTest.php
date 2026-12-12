@@ -5,6 +5,8 @@ namespace Tests\Unit\App\Logging;
 use App\Logging\SensitiveDataRedactor;
 use App\Logging\Sentry\BeforeSend;
 use App\Logging\Sentry\SensitiveDataScrubber;
+use Illuminate\Database\QueryException;
+use PDOException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
@@ -13,12 +15,18 @@ use Sentry\Breadcrumb;
 use Sentry\Event;
 use Sentry\EventHint;
 use Sentry\ExceptionDataBag;
+use Sentry\Frame;
+use Sentry\Stacktrace;
 use Sentry\UserDataBag;
 use Tests\TestCases\PublicTestCase;
 
 #[Group('Logging')]
 final class SentrySensitiveDataScrubberTest extends PublicTestCase
 {
+    private const string LEAKED_EMAIL = 'leaky.user@example.com';
+
+    private const string LEAKED_PASSWORD_HASH = '$2y$12$K3xQ9vLmT7pRw2sYz8aBcOeFgHiJkLmNoPqRsTuVwXyZ0123456789';
+
     #[Test]
     public function apply_givenExceptionQuotingAThumbnailCommandLine_redactsTheSecretAndKeepsOtherParameters(): void
     {
@@ -38,6 +46,58 @@ final class SentrySensitiveDataScrubberTest extends PublicTestCase
         $value = $result->getExceptions()[0]->getValue();
         self::assertStringNotContainsString('c0ffee', $value);
         self::assertStringContainsString('?secret=[Filtered]&z=1&killzonepathweight=3', $value);
+    }
+
+    #[Test]
+    public function apply_givenQueryExceptionWithSensitiveBindings_replacesItsValueWithTheSqlWithoutTheBindings(): void
+    {
+        // Arrange
+        $queryException = $this->createQueryExceptionWithSensitiveBindings();
+        $event          = Event::createEvent();
+        $event->setExceptions([
+            new ExceptionDataBag($queryException->getPrevious() ?? $queryException),
+            new ExceptionDataBag($queryException),
+        ]);
+
+        // Act
+        $result = SensitiveDataScrubber::apply($event, EventHint::fromArray(['exception' => $queryException]));
+        self::assertNotNull($result);
+
+        // Assert
+        $value = $result->getExceptions()[1]->getValue();
+        self::assertStringNotContainsString(self::LEAKED_EMAIL, $value);
+        self::assertStringNotContainsString(self::LEAKED_PASSWORD_HASH, $value);
+        self::assertStringContainsString('SQLSTATE[HY000]', $value);
+        self::assertStringContainsString('insert into `users` (`email`, `password`) values (?, ?)', $value);
+    }
+
+    /**
+     * The SDK records each frame's function arguments, and every database frame below the query builder takes the
+     * bindings as `$bindings`.
+     */
+    #[Test]
+    public function apply_givenStackFrameHoldingQueryBindings_redactsTheBindingsAndKeepsTheQuery(): void
+    {
+        // Arrange
+        $queryException = $this->createQueryExceptionWithSensitiveBindings();
+        $sql            = $queryException->getSql();
+        $event          = Event::createEvent();
+        $event->setExceptions([
+            new ExceptionDataBag($queryException, new Stacktrace([
+                new Frame('Illuminate\\Database\\Connection::runQueryCallback', 'Connection.php', 838, null, null, [
+                    'query'    => $sql,
+                    'bindings' => [self::LEAKED_EMAIL, self::LEAKED_PASSWORD_HASH],
+                ]),
+            ])),
+        ]);
+
+        // Act
+        $result = SensitiveDataScrubber::apply($event, EventHint::fromArray(['exception' => $queryException]));
+        self::assertNotNull($result);
+
+        // Assert
+        $vars = $result->getExceptions()[0]->getStacktrace()?->getFrames()[0]->getVars();
+        self::assertSame(['query' => $sql, 'bindings' => SensitiveDataRedactor::FILTERED], $vars);
     }
 
     #[Test]
@@ -365,6 +425,16 @@ final class SentrySensitiveDataScrubberTest extends PublicTestCase
         self::assertSame(
             ['log_context' => ['url' => 'https://keystone.guru/patreon-link?code=[Filtered]']],
             $result->getExtra(),
+        );
+    }
+
+    private function createQueryExceptionWithSensitiveBindings(): QueryException
+    {
+        return new QueryException(
+            'mysql::write',
+            'insert into `users` (`email`, `password`) values (?, ?)',
+            [self::LEAKED_EMAIL, self::LEAKED_PASSWORD_HASH],
+            new PDOException("SQLSTATE[HY000]: General error: 1364 Field 'name' doesn't have a default value"),
         );
     }
 }

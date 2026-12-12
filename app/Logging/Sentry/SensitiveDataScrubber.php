@@ -6,13 +6,16 @@ use App\Logging\SensitiveDataRedactor;
 use Sentry\Breadcrumb;
 use Sentry\Event;
 use Sentry\EventHint;
+use Sentry\Stacktrace;
+use Throwable;
 
 /**
  * Sentry `before_send` callback that redacts secrets before an event leaves the application, using the patterns in
  * {@see SensitiveDataRedactor}. Secrets reach events through query strings (the full request URL in the shared log
  * context, a puppeteer command line quoted in a `ProcessTimedOutException` message), through same-named array keys in
- * log context and through the request the SDK attaches. Cookies, credential headers and the client IP are removed
- * whatever `send_default_pii` says; the user id the SDK sets is kept.
+ * log context, through a `QueryException`'s interpolated bindings, through stack frame arguments and through the request
+ * the SDK attaches. Cookies, credential headers and the client IP are removed whatever `send_default_pii` says; the
+ * user id the SDK sets is kept.
  */
 class SensitiveDataScrubber
 {
@@ -28,9 +31,14 @@ class SensitiveDataScrubber
             );
         }
 
+        $exceptionMessages = self::exceptionMessages($hint?->exception);
         foreach ($event->getExceptions() as $exception) {
-            $exception->setValue(SensitiveDataRedactor::scrubString($exception->getValue()));
+            $value = $exception->getValue();
+            $exception->setValue($exceptionMessages[$value] ?? SensitiveDataRedactor::scrubString($value));
+            self::scrubStacktrace($exception->getStacktrace());
         }
+
+        self::scrubStacktrace($event->getStacktrace());
 
         $event->setExtra(SensitiveDataRedactor::scrubArray($event->getExtra()));
 
@@ -52,6 +60,32 @@ class SensitiveDataScrubber
         ));
 
         return $event;
+    }
+
+    /**
+     * The redacted message of every exception in the chain, keyed by its raw message: the exception values of an event
+     * are plain strings, so the Throwable they came from is only reachable through the hint.
+     *
+     * @return array<string, string>
+     */
+    private static function exceptionMessages(?Throwable $exception): array
+    {
+        $messages = [];
+        for (; $exception !== null; $exception = $exception->getPrevious()) {
+            $messages[$exception->getMessage()] = SensitiveDataRedactor::exceptionMessage($exception);
+        }
+
+        return $messages;
+    }
+
+    /**
+     * Frame variables are the function arguments of each frame, so a database frame holds the query's bindings.
+     */
+    private static function scrubStacktrace(?Stacktrace $stacktrace): void
+    {
+        foreach ($stacktrace?->getFrames() ?? [] as $frame) {
+            $frame->setVars(SensitiveDataRedactor::scrubArray($frame->getVars()));
+        }
     }
 
     /**

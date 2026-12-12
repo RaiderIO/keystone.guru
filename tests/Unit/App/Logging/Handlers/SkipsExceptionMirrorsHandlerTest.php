@@ -4,9 +4,11 @@ namespace Tests\Unit\App\Logging\Handlers;
 
 use App\Logging\Handlers\SkipsExceptionMirrorsHandler;
 use DateTimeImmutable;
+use Illuminate\Database\QueryException;
 use Monolog\Handler\TestHandler;
 use Monolog\Level;
 use Monolog\LogRecord;
+use PDOException;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use RuntimeException;
@@ -150,6 +152,30 @@ class SkipsExceptionMirrorsHandlerTest extends PublicTestCase
         self::assertSame(RuntimeException::class, $records[0]->context['exceptionClass'] ?? null);
         self::assertSame('Invalid parameter count', $records[0]->context['message'] ?? null);
         self::assertSame('12: SPELL_CAST_SUCCESS', $records[0]->context['rawEvent'] ?? null);
+    }
+
+    #[Test]
+    public function handle_givenStructuredRecordCarryingAQueryException_flattensItsMessageWithoutTheBindings(): void
+    {
+        // Arrange
+        $testHandler = new TestHandler();
+        $handler     = new SkipsExceptionMirrorsHandler($testHandler);
+        $exception   = new QueryException(
+            'mysql::write',
+            'update `users` set `email` = ? where `id` = ?',
+            ['leaky.user@example.com', 42],
+            new PDOException('SQLSTATE[40001]: Serialization failure: 1213 Deadlock found when trying to get lock'),
+        );
+        $record = new LogRecord(new DateTimeImmutable(), 'testing', Level::Error, 'UserServiceLogging::updateEmailError', ['exception' => $exception]);
+
+        // Act
+        $handler->handle($record);
+
+        // Assert
+        $message = $testHandler->getRecords()[0]->context['message'] ?? null;
+        self::assertIsString($message);
+        self::assertStringNotContainsString('leaky.user@example.com', $message);
+        self::assertStringContainsString('update `users` set `email` = ? where `id` = ?', $message);
     }
 
     #[Test]

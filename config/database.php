@@ -35,6 +35,9 @@ return [
             'strict'         => true,
             'engine'         => null,
             'options'        => $mysqlOptions,
+
+            // A QueryException's message otherwise interpolates every binding, and that message reaches Discord and Sentry
+            'mask_bindings_in_exception_messages' => true,
         ],
 
         'migrate' => [
@@ -52,6 +55,8 @@ return [
             'strict'         => true,
             'engine'         => null,
             'options'        => $mysqlOptions,
+
+            'mask_bindings_in_exception_messages' => true,
         ],
 
         'phpunit' => [
@@ -69,6 +74,8 @@ return [
             'strict'         => true,
             'engine'         => null,
             'options'        => $mysqlOptions,
+
+            'mask_bindings_in_exception_messages' => true,
         ],
 
         'tracker' => [
@@ -86,6 +93,8 @@ return [
             'strict'         => true,
             'engine'         => null,
             'options'        => $mysqlOptions,
+
+            'mask_bindings_in_exception_messages' => true,
         ],
 
         'combatlog' => [
@@ -103,6 +112,8 @@ return [
             'strict'         => true,
             'engine'         => null,
             'options'        => $mysqlOptions,
+
+            'mask_bindings_in_exception_messages' => true,
         ],
 
         // Used only by the test suite, and only when DB_PHPUNIT_COMBATLOG_DATABASE is set:
@@ -125,6 +136,8 @@ return [
             'strict'         => true,
             'engine'         => null,
             'options'        => $mysqlOptions,
+
+            'mask_bindings_in_exception_messages' => true,
         ],
 
         'combatlog_migrate' => [
@@ -142,6 +155,8 @@ return [
             'strict'         => true,
             'engine'         => null,
             'options'        => $mysqlOptions,
+
+            'mask_bindings_in_exception_messages' => true,
         ],
     ],
 

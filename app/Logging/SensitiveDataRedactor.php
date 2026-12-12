@@ -2,6 +2,9 @@
 
 namespace App\Logging;
 
+use Illuminate\Database\QueryException;
+use Throwable;
+
 /**
  * The single list of what counts as sensitive in an error report or a log record, shared by the Sentry `before_send`
  * scrubber, the browser snippet's scrub fields and the exception handler's log context. Keys are matched by pattern
@@ -30,6 +33,7 @@ final class SensitiveDataRedactor
         '/signature/',
         '/credential/',
         '/(^|_)remember/',
+        '/(^|_)bindings$/',
         '/(^|_)[cx]srf($|_)/',
         '/(^|_)(x_)?forwarded(_for)?$/',
         '/(^|_)(x_original_forwarded_for|x_real_ip|cf_connecting_ip(v6)?|true_client_ip|x_client_ip|x_cluster_client_ip|remote_addr)$/',
@@ -158,6 +162,29 @@ final class SensitiveDataRedactor
             },
             $value,
         ) ?? $value;
+    }
+
+    /**
+     * An exception's message as it may appear in a report. A `QueryException`'s own message interpolates every query
+     * binding (e-mail addresses, password hashes, tokens), so it is rebuilt from the driver error and the SQL with its
+     * `?` placeholders.
+     */
+    public static function exceptionMessage(Throwable $exception): string
+    {
+        $previous = $exception->getPrevious();
+        if ($exception instanceof QueryException && $previous !== null) {
+            $exception = new QueryException(
+                $exception->getConnectionName(),
+                $exception->getSql(),
+                [],
+                $previous,
+                $exception->getConnectionDetails(),
+                $exception->readWriteType,
+                true,
+            );
+        }
+
+        return self::scrubString($exception->getMessage());
     }
 
     /**
