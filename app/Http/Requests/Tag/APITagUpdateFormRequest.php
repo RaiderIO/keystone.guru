@@ -3,8 +3,9 @@
 namespace App\Http\Requests\Tag;
 
 use App\Models\Laratrust\Role;
-use Auth;
+use App\Models\Tags\Tag;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Facades\Gate;
 
 class APITagUpdateFormRequest extends FormRequest
 {
@@ -13,7 +14,11 @@ class APITagUpdateFormRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return Auth::user()?->hasRole(Role::ROLE_ALL) ?? false;
+        /** @var Tag $tag */
+        $tag = $this->route('tag');
+
+        return ($this->user()?->hasRole(Role::ROLE_ALL) ?? false) &&
+            Gate::forUser($this->user())->allows('editAll', $tag);
     }
 
     /** @return array<string, array<int, string>|string> */

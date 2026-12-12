@@ -2,7 +2,7 @@
 
 namespace Tests\Feature\Controller\Auth;
 
-use App\Http\Controllers\Auth\RegisterController;
+use App\Http\Requests\Auth\RegisterFormRequest;
 use App\Models\User;
 use Illuminate\Support\Facades\Validator;
 use Laravel\Socialite\Contracts\Provider;
@@ -310,7 +310,7 @@ final class OAuthLoginControllerTest extends PublicTestCase
             $user = User::query()->where('oauth_id', $oAuthId)->first();
             $this->assertNotNull($user, 'The OAuth callback did not create the user');
             $this->assertSame(sprintf($expectedFormat, $token), $user->name);
-            $this->assertTrue(Validator::make(['name' => $user->name], ['name' => RegisterController::NAME_FORMAT_RULES])->passes());
+            $this->assertTrue(Validator::make(['name' => $user->name], ['name' => RegisterFormRequest::NAME_FORMAT_RULES])->passes());
         } finally {
             User::query()->where('oauth_id', $oAuthId)->first()?->delete();
         }

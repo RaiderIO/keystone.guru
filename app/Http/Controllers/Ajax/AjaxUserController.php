@@ -12,10 +12,8 @@ use App\Logic\Datatables\UsersDatatablesHandler;
 use App\Models\Laratrust\Role;
 use App\Models\User;
 use Exception;
-use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Gate;
 
 class AjaxUserController extends Controller
 {
@@ -72,15 +70,9 @@ class AjaxUserController extends Controller
         return $datatablesResult;
     }
 
-    /**
-     * @throws AuthorizationException
-     */
     public function store(UserFormRequest $request, string $publicKey): User
     {
-        /** @var User $user */
-        $user = User::where('public_key', $publicKey)->firstOrFail();
-
-        Gate::authorize('update', $user);
+        $user = $request->getTargetUser();
 
         $user->update($request->validated());
 
@@ -91,15 +83,11 @@ class AjaxUserController extends Controller
      * Grants or revokes the role as the request asks; a request for the state the user is already in
      * changes nothing. The plain user role is the exception: it resets the user to having only that
      * role, since every account keeps it.
-     *
-     * @throws AuthorizationException
      */
     public function updateRole(UserUpdateRoleFormRequest $request, User $user): JsonResponse
     {
         $role  = $request->role();
         $grant = $request->grant();
-
-        Gate::authorize('makeRole', [$user, $role->name]);
 
         if ($role->name === Role::ROLE_USER) {
             $user->syncRoles([$role]);

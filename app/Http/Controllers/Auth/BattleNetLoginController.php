@@ -2,11 +2,10 @@
 
 namespace App\Http\Controllers\Auth;
 
-use App\Models\GameServerRegion;
+use App\Http\Requests\Auth\BattleNetLoginRedirectFormRequest;
 use App\Models\User;
 use App\Service\ReadOnlyMode\ReadOnlyModeServiceInterface;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 use Laravel\Socialite\Two\User as SocialiteUser;
 use SocialiteProviders\Battlenet\Provider;
 use Symfony\Component\HttpFoundation\RedirectResponse as SymfonyRedirectResponse;
@@ -37,23 +36,15 @@ class BattleNetLoginController extends OAuthLoginController
         return 'battlenet';
     }
 
-    #[\Override]
-    public function redirectToProvider(
-        Request                      $request,
-        ReadOnlyModeServiceInterface $readOnlyModeService,
+    /**
+     * Redirect the user to the Battle.net authentication page of the region they picked.
+     */
+    public function redirectToRegionProvider(
+        BattleNetLoginRedirectFormRequest $request,
+        ReadOnlyModeServiceInterface      $readOnlyModeService,
     ): RedirectResponse|SymfonyRedirectResponse {
-        $this->redirectTo = $this->resolveRedirectTarget($request, '/');
+        Provider::setRegion($request->getRegion());
 
-        $region = $request->get('region', GameServerRegion::DEFAULT_REGION);
-        // An explicit allowlist rather than a table-existence check: `world` is a region row that
-        // Battle.net cannot authenticate against, and any future non-OAuth region row would
-        // otherwise pass the check and build an OAuth URL nobody can log in through (#4004)
-        if (!in_array($region, GameServerRegion::BATTLE_NET_REGIONS, true)) {
-            abort(404);
-        }
-
-        Provider::setRegion($region);
-
-        return parent::redirectToProvider($request, $readOnlyModeService);
+        return $this->redirectToProvider($request, $readOnlyModeService);
     }
 }

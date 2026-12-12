@@ -4,19 +4,22 @@ namespace App\Http\Requests\User;
 
 use App\Models\Mapping\MapFacadeStyle;
 use App\Models\User;
-use Auth;
+use Illuminate\Auth\Access\Response;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 
 class UserFormRequest extends FormRequest
 {
     /**
-     * Determine if the user is authorized to make this request.
+     * A user may only ever update their own settings.
      */
-    public function authorize(): bool
+    public function authorize(): Response
     {
-        return Auth::check();
-    }    /**
+        return Gate::forUser($this->user())->inspect('update', $this->getTargetUser());
+    }
+
+    /**
      * @return array<string, array<int, string|Rule>|string|Rule>
      */
     public function rules(): array
@@ -39,5 +42,10 @@ class UserFormRequest extends FormRequest
                 'boolean',
             ],
         ];
+    }
+
+    public function getTargetUser(): User
+    {
+        return once(fn(): User => User::query()->where('public_key', $this->route('publicKey'))->firstOrFail());
     }
 }

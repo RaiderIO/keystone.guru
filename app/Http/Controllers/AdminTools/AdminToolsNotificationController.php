@@ -9,11 +9,11 @@ use App\Models\GameVersion\GameVersion;
 use App\Models\Laratrust\Role;
 use App\Models\Notification\NotificationMessage;
 use App\Models\Patreon\PatreonBenefit;
+use App\Models\User;
 use App\Repositories\Interfaces\Notification\NotificationMessageRepositoryInterface;
 use App\Service\Notification\NotificationServiceInterface;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 use Session;
 
@@ -44,10 +44,13 @@ class AdminToolsNotificationController extends Controller
         AdminToolsNotificationStoreRequest $request,
         NotificationServiceInterface       $notificationService,
     ): RedirectResponse {
+        /** @var User $user */
+        $user = $request->user();
+
         $notificationService->sendCustom(
             $request->getBody(),
             $request->getTarget(),
-            (int)Auth::id(),
+            $user->id,
             $request->getUrl(),
             $request->getExpiresAt(),
         );

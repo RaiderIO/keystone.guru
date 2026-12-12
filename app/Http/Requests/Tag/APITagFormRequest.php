@@ -3,14 +3,18 @@
 namespace App\Http\Requests\Tag;
 
 use App\Models\Interfaces\HasTagsInterface;
+use App\Models\Interfaces\TaggableInterface;
 use App\Models\Laratrust\Role;
 use App\Models\Tags\TagCategory;
 use App\Models\Team;
 use App\Models\User;
-use Auth;
+use App\Repositories\Interfaces\Tags\TagCategoryRepositoryInterface;
+use App\Repositories\Interfaces\Tags\TagRepositoryInterface;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
+use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 use Teapot\StatusCode;
 
 class APITagFormRequest extends FormRequest
@@ -20,8 +24,10 @@ class APITagFormRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return Auth::user()?->hasRole(Role::ROLE_ALL) ?? false;
-    }    /**
+        return $this->user()?->hasRole(Role::ROLE_ALL) ?? false;
+    }
+
+    /**
      * @return array<string, array<int, string|Rule>|string|Rule>
      */
     public function rules(): array
@@ -52,5 +58,39 @@ class APITagFormRequest extends FormRequest
 
             return $context;
         });
+    }
+
+    public function getTagCategory(): TagCategory
+    {
+        return once(fn(): TagCategory => app(TagCategoryRepositoryInterface::class)->findByKeyOrFail($this->validated('category')));
+    }
+
+    /**
+     * @return Model&TaggableInterface The model the tag goes on
+     */
+    public function getModel(): Model
+    {
+        return once(function (): Model {
+            /** @var Model&TaggableInterface $model */
+            $model = app(TagRepositoryInterface::class)->findTaggableModelOrFail($this->getTagCategory(), $this->validated('model_id'));
+
+            return $model;
+        });
+    }
+
+    /**
+     * The category and the model come from the input, so they can only be authorized against once it is valid.
+     */
+    protected function passedValidation(): void
+    {
+        $context     = $this->getContext();
+        $tagCategory = $this->getTagCategory();
+        $model       = $this->getModel();
+
+        Gate::forUser($this->user())->authorize('create-tag', [$tagCategory, $model, $context]);
+
+        if ($model->hasTag($tagCategory->id, $this->validated('name'))) {
+            throw new ConflictHttpException('Tag already exists');
+        }
     }
 }

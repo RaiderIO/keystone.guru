@@ -5,10 +5,10 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\Traits\ResolvesRedirectTarget;
 use App\Http\Middleware\TrustProxies;
+use App\Http\Requests\Auth\RegisterFormRequest;
 use App\Models\GameServerRegion;
 use App\Models\Laratrust\Role;
 use App\Models\User;
-use App\Rules\UserSlugAvailableRule;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -20,8 +20,6 @@ use Illuminate\Http\Response;
 use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Routing\Redirector;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Validator;
-use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\ValidationException;
 use Random\RandomException;
 use Session;
@@ -44,15 +42,6 @@ class RegisterController extends Controller implements HasMiddleware
     use RegistersUsers;
     use ResolvesRedirectTarget;
 
-    public const int NAME_MAX_LENGTH = 32;
-
-    /**
-     * The character and length rules every new account's name must pass, whichever way it signs up.
-     *
-     * @var list<string>
-     */
-    public const array NAME_FORMAT_RULES = ['required', 'alpha_dash', 'max:' . self::NAME_MAX_LENGTH];
-
     /**
      * Where to redirect users after registration.
      *
@@ -67,25 +56,6 @@ class RegisterController extends Controller implements HasMiddleware
             TrustProxies::class,
             'throttle:create-user',
         ];
-    }
-
-    /**
-     * Get a validator for an incoming registration request.
-     *
-     * @param array<string, mixed> $data
-     */
-    protected function validator(array $data): \Illuminate\Contracts\Validation\Validator
-    {
-        return Validator::make($data, [
-            'name'         => [...self::NAME_FORMAT_RULES, 'unique:users', new UserSlugAvailableRule()],
-            'email'        => 'required|email|max:255|unique:users',
-            'region'       => 'nullable|integer|exists:game_server_regions,id',
-            'password'     => ['required', 'confirmed', Password::defaults()],
-            'legal_agreed' => 'required|accepted',
-        ], [
-            'legal_agreed.required' => __('controller.register.legal_agreed_required'),
-            'legal_agreed.accepted' => __('controller.register.legal_agreed_accepted'),
-        ]);
     }
 
     /**
@@ -120,48 +90,18 @@ class RegisterController extends Controller implements HasMiddleware
     /**
      * Handle a registration request for the application.
      *
+     * The modal register form submits over AJAX and renders a failed validation's 422 inside the modal.
+     *
      * @return Application|JsonResponse|RedirectResponse|Response|Redirector
      *
      * @throws ValidationException
      */
-    public function register(Request $request)
+    public function register(RegisterFormRequest $request)
     {
-        /** @var \Illuminate\Validation\Validator $validator */
-        $validator = $this->validator($request->all());
-
         try {
-            $validator->validate();
-        } catch (ValidationException $validationException) {
-            // The modal register form submits over AJAX and renders the 422's errors inside the
-            // modal - rethrow so the exception handler builds that JSON response
-            if ($request->expectsJson()) {
-                throw $validationException;
-            }
-
-            // We always want to redirect to /register, even if you tried to register from modal anywhere on the side
-            return redirect('/register')->withInput()->withErrors($validator->messages()->getMessages());
-        }
-
-        try {
-            $user = $this->create($request->all());
+            $user = $this->create($request->validated());
         } catch (UniqueConstraintViolationException) {
-            // A double-submitted form can race two requests past validation before either has
-            // created its row (only `email` has a DB-level unique index today, but `name` is also
-            // `unique:users` - re-run the validator against the now-existing row rather than
-            // hardcoding which field to blame)
-            $raceValidator = $this->validator($request->all());
-
-            $validationException = $raceValidator->fails()
-                ? new ValidationException($raceValidator)
-                : ValidationException::withMessages([
-                    'email' => __('validation.unique', ['attribute' => 'email']),
-                ]);
-
-            if ($request->expectsJson()) {
-                throw $validationException;
-            }
-
-            return redirect('/register')->withInput()->withErrors($validationException->errors());
+            $request->failForConcurrentRegistration();
         }
 
         event(new Registered($user));
@@ -180,7 +120,7 @@ class RegisterController extends Controller implements HasMiddleware
         // The modal form reloads the page itself on success - a 201 instead of a redirect keeps
         // the flashed status message alive for that reload (jquery would silently follow the
         // redirect and the hidden GET would consume the flash).
-        // expectsJson() rather than wantsJson(), to match the failure path above: a plain XHR that
+        // expectsJson() rather than wantsJson(), to match how a failed validation answers: a plain XHR that
         // does not send an explicit JSON Accept header would otherwise get a 422 on failure but a
         // silently followed redirect on success - exactly the flash-eating hop this avoids
         return $request->expectsJson()

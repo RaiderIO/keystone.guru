@@ -4,6 +4,7 @@ namespace App\Http\Requests\Team;
 
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\Team;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Gate;
@@ -21,7 +22,7 @@ class TeamAddRoutesFormRequest extends FormRequest
         /** @var Team $team */
         $team = $this->route('team');
 
-        return Gate::allows('add-route', $team);
+        return Gate::forUser($this->user())->allows('add-route', $team);
     }
 
     /**
@@ -46,6 +47,21 @@ class TeamAddRoutesFormRequest extends FormRequest
             'dungeon_routes.max'      => __('validation.custom.team_add_routes.max'),
             'dungeon_routes.*.exists' => __('validation.custom.team_add_routes.exists'),
         ];
+    }
+
+    /**
+     * The same rules as a single route being added apply to each route: one route failing them adds none of them.
+     */
+    protected function passedValidation(): void
+    {
+        /** @var Team $team */
+        $team = $this->route('team');
+        /** @var User $user */
+        $user = $this->user();
+
+        foreach ($this->dungeonRoutes() as $dungeonRoute) {
+            TeamAddRouteFormRequest::inspectRouteJoiningTeam($user, $team, $dungeonRoute)->authorize();
+        }
     }
 
     /**

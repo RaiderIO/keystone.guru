@@ -9,8 +9,7 @@ class GrantPatreonBenefitsFormRequest extends FormRequest
     /**
      * Determine if the user is authorized to make this request.
      *
-     * The route already sits behind the admin middleware group; the grant itself is additionally
-     * gated by the makeRole-style Gate check in the controller.
+     * The route already sits behind the admin middleware group.
      */
     public function authorize(): bool
     {
