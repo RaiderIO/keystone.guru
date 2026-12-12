@@ -70,12 +70,12 @@ final class APIFailedJobControllerTest extends PublicTestCase
     {
         // Arrange
         $headers = $this->bearerOf();
-        $this->createFailure(self::JOB_FREQUENT, 'default', '2010-03-11 23:59:59', "LogicException: the newest failure in /var/www/a.php:1\nStack trace:\n#0 {main}");
-        $this->createFailure(self::JOB_FREQUENT, 'default', '2010-03-10 00:00:00', "RuntimeException: an older failure in /var/www/a.php:1\nStack trace:\n#0 {main}");
-        $this->createFailure(self::JOB_FREQUENT, 'long', '2010-03-10 12:00:00', 'RuntimeException: on the long queue');
-        $this->createFailure(self::JOB_RARE, 'default', '2010-03-10 06:00:00', 'RuntimeException: rare');
-        $this->createFailure(self::JOB_RARE, 'default', '2010-03-09 23:59:59', 'RuntimeException: before the range');
-        $this->createFailure(self::JOB_FREQUENT, 'default', '2010-03-12 00:00:00', 'RuntimeException: after the range');
+        $this->createFailure(self::JOB_FREQUENT, 'default', '2010-03-11 23:59:59', "LogicException: the newest failure in /var/www/app/Jobs/Newest.php:12\nStack trace:\n#0 {main}");
+        $this->createFailure(self::JOB_FREQUENT, 'default', '2010-03-10 00:00:00', "RuntimeException: an older failure in /var/www/app/Jobs/Older.php:34\nStack trace:\n#0 {main}");
+        $this->createFailure(self::JOB_FREQUENT, 'long', '2010-03-10 12:00:00', "RuntimeException: on the long queue in /var/www/app/Jobs/Long.php:56\nStack trace:\n#0 {main}");
+        $this->createFailure(self::JOB_RARE, 'default', '2010-03-10 06:00:00', "RuntimeException: rare in /var/www/app/Jobs/Rare.php:78\nStack trace:\n#0 {main}");
+        $this->createFailure(self::JOB_RARE, 'default', '2010-03-09 23:59:59', "RuntimeException: before the range in /var/www/app/Jobs/Before.php:1\nStack trace:\n#0 {main}");
+        $this->createFailure(self::JOB_FREQUENT, 'default', '2010-03-12 00:00:00', "RuntimeException: after the range in /var/www/app/Jobs/After.php:1\nStack trace:\n#0 {main}");
 
         // Act
         $response = $this->getFailedJobs(['from' => self::FIRST_DAY, 'to' => self::LAST_DAY], $headers);
@@ -87,41 +87,44 @@ final class APIFailedJobControllerTest extends PublicTestCase
             'to'          => self::LAST_DAY,
             'failed_jobs' => [
                 [
-                    'job_class'        => self::JOB_FREQUENT,
-                    'queue'            => 'default',
-                    'failures'         => 2,
-                    'first_failed_at'  => Carbon::parse('2010-03-10 00:00:00')->toIso8601String(),
-                    'last_failed_at'   => Carbon::parse('2010-03-11 23:59:59')->toIso8601String(),
-                    'latest_exception' => 'LogicException: the newest failure in /var/www/a.php:1',
+                    'job_class'                 => self::JOB_FREQUENT,
+                    'queue'                     => 'default',
+                    'failures'                  => 2,
+                    'first_failed_at'           => Carbon::parse('2010-03-10 00:00:00')->toIso8601String(),
+                    'last_failed_at'            => Carbon::parse('2010-03-11 23:59:59')->toIso8601String(),
+                    'latest_exception_class'    => 'LogicException',
+                    'latest_exception_location' => '/var/www/app/Jobs/Newest.php:12',
                 ],
                 [
-                    'job_class'        => self::JOB_FREQUENT,
-                    'queue'            => 'long',
-                    'failures'         => 1,
-                    'first_failed_at'  => Carbon::parse('2010-03-10 12:00:00')->toIso8601String(),
-                    'last_failed_at'   => Carbon::parse('2010-03-10 12:00:00')->toIso8601String(),
-                    'latest_exception' => 'RuntimeException: on the long queue',
+                    'job_class'                 => self::JOB_FREQUENT,
+                    'queue'                     => 'long',
+                    'failures'                  => 1,
+                    'first_failed_at'           => Carbon::parse('2010-03-10 12:00:00')->toIso8601String(),
+                    'last_failed_at'            => Carbon::parse('2010-03-10 12:00:00')->toIso8601String(),
+                    'latest_exception_class'    => 'RuntimeException',
+                    'latest_exception_location' => '/var/www/app/Jobs/Long.php:56',
                 ],
                 [
-                    'job_class'        => self::JOB_RARE,
-                    'queue'            => 'default',
-                    'failures'         => 1,
-                    'first_failed_at'  => Carbon::parse('2010-03-10 06:00:00')->toIso8601String(),
-                    'last_failed_at'   => Carbon::parse('2010-03-10 06:00:00')->toIso8601String(),
-                    'latest_exception' => 'RuntimeException: rare',
+                    'job_class'                 => self::JOB_RARE,
+                    'queue'                     => 'default',
+                    'failures'                  => 1,
+                    'first_failed_at'           => Carbon::parse('2010-03-10 06:00:00')->toIso8601String(),
+                    'last_failed_at'            => Carbon::parse('2010-03-10 06:00:00')->toIso8601String(),
+                    'latest_exception_class'    => 'RuntimeException',
+                    'latest_exception_location' => '/var/www/app/Jobs/Rare.php:78',
                 ],
             ],
         ]]);
     }
 
     #[Test]
-    public function index_givenFailureWithUserDataInPayloadAndStackTrace_returnsNeither(): void
+    public function index_givenUserDataInPayloadAndExceptionMessage_returnsOnlyTheExceptionClassAndLocation(): void
     {
-        // Arrange
+        // Arrange - a QueryException quotes its bindings on the first line, before the location
         $headers   = $this->bearerOf();
         $failedJob = FailedJob::factory()->forJob(self::JOB_RARE)->create([
             'payload'   => (string)json_encode(['displayName' => self::JOB_RARE, 'data' => ['command' => 'secret-payload-6203']]),
-            'exception' => "RuntimeException: rare\nStack trace:\n#0 secret-trace-6203",
+            'exception' => "Illuminate\\Database\\QueryException: Duplicate entry 'secret-message-6203' (SQL: insert into users values (secret-message-6203)) in /var/www/vendor/laravel/framework/src/Illuminate/Database/Connection.php:825\nStack trace:\n#0 secret-trace-6203",
             'failed_at' => '2010-03-10 06:00:00',
         ]);
         $this->createdFailedJobIds[] = $failedJob->id;
@@ -132,8 +135,43 @@ final class APIFailedJobControllerTest extends PublicTestCase
         // Assert
         $response->assertOk();
         $this->assertStringNotContainsString('secret-payload-6203', (string)$response->getContent());
+        $this->assertStringNotContainsString('secret-message-6203', (string)$response->getContent());
         $this->assertStringNotContainsString('secret-trace-6203', (string)$response->getContent());
-        $this->assertSame('RuntimeException: rare', $response->json('data.failed_jobs.0.latest_exception'));
+        $this->assertSame('Illuminate\\Database\\QueryException', $response->json('data.failed_jobs.0.latest_exception_class'));
+        $this->assertSame('/var/www/vendor/laravel/framework/src/Illuminate/Database/Connection.php:825', $response->json('data.failed_jobs.0.latest_exception_location'));
+    }
+
+    #[Test]
+    public function index_givenMultiLineExceptionMessage_returnsTheLocationAfterTheMessage(): void
+    {
+        // Arrange
+        $headers = $this->bearerOf();
+        $this->createFailure(self::JOB_RARE, 'default', '2010-03-10 06:00:00', "RuntimeException: first message line\nsecond message line in /var/www/app/Jobs/Rare.php:78\nStack trace:\n#0 {main}");
+
+        // Act
+        $response = $this->getFailedJobs(['from' => self::FIRST_DAY, 'to' => self::LAST_DAY], $headers);
+
+        // Assert
+        $response->assertOk();
+        $this->assertSame('RuntimeException', $response->json('data.failed_jobs.0.latest_exception_class'));
+        $this->assertSame('/var/www/app/Jobs/Rare.php:78', $response->json('data.failed_jobs.0.latest_exception_location'));
+    }
+
+    #[Test]
+    public function index_givenExceptionWithoutClassOrLocation_returnsNullForBoth(): void
+    {
+        // Arrange - free text where the class and location would be, e.g. from a hand-written failure
+        $headers = $this->bearerOf();
+        $this->createFailure(self::JOB_RARE, 'default', '2010-03-10 06:00:00', 'a hand-written failure without a class');
+
+        // Act
+        $response = $this->getFailedJobs(['from' => self::FIRST_DAY, 'to' => self::LAST_DAY], $headers);
+
+        // Assert
+        $response->assertOk();
+        $this->assertSame(1, $response->json('data.failed_jobs.0.failures'));
+        $this->assertNull($response->json('data.failed_jobs.0.latest_exception_class'));
+        $this->assertNull($response->json('data.failed_jobs.0.latest_exception_location'));
     }
 
     #[Test]

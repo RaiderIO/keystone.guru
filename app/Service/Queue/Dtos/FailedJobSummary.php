@@ -10,8 +10,9 @@ use Illuminate\Support\Carbon;
 final readonly class FailedJobSummary
 {
     /**
-     * @param string|null $jobClass        Null when the payload carries no `displayName`
-     * @param string      $latestException The first line of the most recent failure's exception
+     * @param string|null $jobClass                Null when the payload carries no `displayName`
+     * @param string|null $latestExceptionClass    The most recent failure's exception class; null when unreadable
+     * @param string|null $latestExceptionLocation `<file>:<line>` the most recent failure was thrown at; null when unreadable
      */
     public function __construct(
         public ?string $jobClass,
@@ -19,7 +20,8 @@ final readonly class FailedJobSummary
         public int     $failures,
         public Carbon  $firstFailedAt,
         public Carbon  $lastFailedAt,
-        public string  $latestException,
+        public ?string $latestExceptionClass,
+        public ?string $latestExceptionLocation,
     ) {
     }
 }

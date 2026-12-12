@@ -18,8 +18,8 @@ class APIFailedJobController extends Controller
      * @OA\Get(
      *     operationId="getFailedJobs",
      *     path="/api/v1/queue/failed-jobs",
-     *     summary="Failure count, first and last failure and the latest exception line of every job class and queue that failed in a day range",
-     *     description="Sorted by failure count, most first. The job payload is never returned.",
+     *     summary="Failure count, first and last failure and the latest exception class and location of every job class and queue that failed in a day range",
+     *     description="Sorted by failure count, most first. Neither the job payload nor the exception message is returned: both can carry user data.",
      *     tags={"Queue"},
      *
      *     @OA\Parameter(name="from", in="query", required=false, description="First day, Y-m-d (default: 6 days before `to`)", @OA\Schema(type="string", format="date")),

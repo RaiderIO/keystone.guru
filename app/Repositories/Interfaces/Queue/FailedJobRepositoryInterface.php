@@ -23,7 +23,7 @@ interface FailedJobRepositoryInterface extends BaseRepositoryInterface
 {
     /**
      * One summary per (job class, queue) that failed in [$from, $to), the most failures first. Never exposes the
-     * payload, which can carry user data.
+     * payload or the exception message, which can carry user data.
      *
      * @return array<int, FailedJobSummary>
      */
