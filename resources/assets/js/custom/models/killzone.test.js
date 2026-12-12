@@ -235,6 +235,15 @@ function makeFakeMap(enemiesById = {}, options = {}) {
 const signalsOf = (killZone, event) => killZone._signals.filter((signal) => signal.event === event);
 
 describe('KillZone constructor', () => {
+    it('constructor_givenAMap_drawsThroughAKillZoneVisualOwnedByThePull', () => {
+        // Act
+        const killZone = new KillZone(makeFakeMap(), null);
+
+        // Assert
+        expect(killZone.visual).toBeInstanceOf(KillZoneVisual);
+        expect(killZone.visual.owner).toBe(killZone);
+    });
+
     it('initializes the documented defaults without wiring a real map', () => {
         const killZone = new KillZone(makeFakeMap(), null);
 

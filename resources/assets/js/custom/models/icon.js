@@ -1,74 +1,3 @@
-let LeafletIconUnknown = L.divIcon({
-    html: '<i class="fas fa-icons"></i>',
-    iconSize: [32, 32],
-    className: 'map_icon marker_div_icon_font_awesome map_icon_div_icon_unknown'
-});
-
-let LeafletIconUnknownEditMode = L.divIcon({
-    html: '<i class="fas fa-icons"></i>',
-    iconSize: [32, 32],
-    className: 'map_icon marker_div_icon_font_awesome map_icon_div_icon_unknown leaflet-edit-marker-selected'
-});
-
-let LeafletIconUnknownDeleteMode = L.divIcon({
-    html: '<i class="fas fa-icons"></i>',
-    iconSize: [32, 32],
-    className: 'map_icon marker_div_icon_font_awesome map_icon_div_icon_unknown leaflet-edit-marker-selected delete'
-});
-
-let LeafletIconMarker = L.Marker.extend({
-    options: {
-        icon: LeafletIconUnknown
-    }
-});
-
-
-// let yellowDotCount = 0;
-/**
- * Get the Leaflet Marker that represents said mapIconType
- * @param mapIconType null|obj When null, default unknown marker type is returned
- * @param editModeEnabled bool
- * @param deleteModeEnabled bool
- * @returns {*}
- */
-function getLeafletIcon(mapIconType, editModeEnabled, deleteModeEnabled) {
-    let icon;
-    if (mapIconType === null) {
-        console.warn('Unable to find mapIconType for null');
-        icon = (editModeEnabled ? LeafletIconUnknownEditMode : (deleteModeEnabled ? LeafletIconUnknownDeleteMode : LeafletIconUnknown));
-    } else {
-        let template = Handlebars.templates['map_map_icon_visual_template'];
-
-        let width = c.map.mapicon.calculateSize(mapIconType.width);
-        let height = c.map.mapicon.calculateSize(mapIconType.height);
-
-        let isSelectable = editModeEnabled || deleteModeEnabled;
-
-        // let text = '';
-        // if(mapIconType.key === MAP_ICON_TYPE_DOT_YELLOW) {
-        //     text = ++yellowDotCount;
-        // }
-
-        let handlebarsData = $.extend({}, mapIconType, {
-            selectedclass: (editModeEnabled ? ' leaflet-edit-marker-selected' : (deleteModeEnabled ? ' leaflet-edit-marker-selected delete' : '')),
-            outer_width: width + (isSelectable ? 8 : 0),
-            outer_height: height + (isSelectable ? 8 : 0),
-            inner_width: width,
-            inner_height: height,
-            // text: text
-        });
-
-        icon = L.divIcon({
-            html: template(handlebarsData),
-            iconSize: [width, height],
-            tooltipAnchor: [0, -(height / 2)],
-            popupAnchor: [0, -(height / 2)],
-            className: 'map_icon map_icon_' + mapIconType.key,
-        });
-    }
-    return icon;
-}
-
 /**
  * @property {Number} floor_id
  * @property {Number} map_icon_type_id
@@ -82,6 +11,9 @@ class Icon extends VersionableMapObject {
         super(map, layer, options);
 
         let self = this;
+
+        /** @type {IconVisual} */
+        this.visual = this._createVisual(map);
 
         this.setMapIconType(getState().getMapContext().getUnknownMapIconType(), false);
         this.label = '';
@@ -188,21 +120,7 @@ class Icon extends VersionableMapObject {
      * @protected
      */
     _refreshVisual() {
-        console.assert(this instanceof Icon, 'this is not an Icon', this);
-
-        // Init once or only when visible (as in, only update icons on the same floor)
-        if (this.isVisible() || (this.layer !== null && this.layer.getIcon() === LeafletIconUnknown)) {
-            let mapState = this.map.getMapState();
-            this.layer.setIcon(
-                getLeafletIcon(this.map_icon_type,
-                    (mapState instanceof EditMapState && this.isEditable())
-                    || (mapState instanceof MDTEnemySelection || mapState instanceof EnemyPatrolEnemySelection),
-                    mapState instanceof DeleteMapState && this.isDeletable()
-                )
-            );
-
-            this.bindTooltip();
-        }
+        this.visual.refresh();
     }
 
     /**
@@ -276,29 +194,42 @@ class Icon extends VersionableMapObject {
 
         this.unbindTooltip();
 
+        this.visual.bindTooltip();
+    }
+
+    /**
+     * @param map {DungeonMap}
+     * @returns {IconVisual}
+     * @protected
+     */
+    _createVisual(map) {
+        return new IconVisual(map, this);
+    }
+
+    /**
+     * @returns {L.Marker|null}
+     */
+    getVisualLayer() {
+        return this.layer;
+    }
+
+    /**
+     * @returns {MapIconType}
+     */
+    getVisualMapIconType() {
+        return this.map_icon_type;
+    }
+
+    /**
+     * @returns {String|null} The translated text of the tooltip, or null when the icon has none
+     */
+    getVisualTooltipText() {
         if ((this.comment !== null && this.comment.length > 0) ||
             (this.map_icon_type !== null && this.map_icon_type.name.length > 0)) {
-            let text = lang.get(this.getDisplayText());
-
-            text = c.map.sanitizeText(text);
-
-            // Wrap the text
-            if (text.length > 75) {
-                this.layer.bindTooltip(
-                    jQuery('<div/>', {
-                        class: 'map_map_icon_comment_tooltip'
-                    }).html(text)[0].outerHTML, $.extend({
-                        direction: 'top'
-                    }, this.getTooltipOptions())
-                );
-            }
-            // In case translation is empty (which happens with unknown icons for example)
-            else if (text.length > 0) {
-                this.layer.bindTooltip(text, $.extend({
-                    direction: 'top'
-                }, this.getTooltipOptions()));
-            }
+            return lang.get(this.getDisplayText());
         }
+
+        return null;
     }
 
     getTooltipOptions() {
@@ -316,4 +247,10 @@ class Icon extends VersionableMapObject {
         this.map.unregister('map:mapstatechanged', this);
         this.unregister('object:changed', this);
     }
+}
+
+// Guarded export for the test runner (Vitest). This is a no-op in the browser,
+// where `module` is undefined, so it does not affect the concatenated bundle.
+if (typeof module !== 'undefined' && module.exports) {
+    module.exports = {Icon};
 }

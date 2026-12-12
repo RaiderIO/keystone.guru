@@ -66,28 +66,19 @@ class HullPolyline extends Polyline {
      * @protected
      */
     _createHullLayer(points) {
-        let result = null;
+        return this.visual.createHullLayer(
+            points,
+            this._getHullMargin(),
+            this._getHullArcSegments(),
+            this._getHullPolygonOptions()
+        );
+    }
 
-        if (points.length > 1) {
-            let hullPoints = hull(points, 100);
-            // Only if we can actually make an offset
-            if (hullPoints.length > 1) {
-                try {
-                    let offsetLatLngs = createOffsetPolygon(
-                        hullPoints.map(point => ({lat: point[0], lng: point[1]})),
-                        this._getHullMargin(),
-                        this._getHullArcSegments()(hullPoints.length)
-                    );
-
-                    result = L.polygon([offsetLatLngs], this._getHullPolygonOptions());
-                } catch (error) {
-                    // Not particularly interesting to spam the console with
-                    console.error('Unable to create offset hull polygon', error);
-                }
-            }
-        }
-
-        return result;
+    /**
+     * @inheritDoc
+     */
+    _createVisual(map) {
+        return new HullPolylineVisual(map, this);
     }
 
     /**

@@ -1,16 +1,3 @@
-const DUNGEON_START_ICON_SIZE = 24;
-
-let LeafletDungeonStartIcon = new L.divIcon({
-    iconSize: [DUNGEON_START_ICON_SIZE, DUNGEON_START_ICON_SIZE],
-    className: 'dungeon_start_icon',
-});
-
-let LeafletDungeonStartMarker = L.Marker.extend({
-    options: {
-        icon: LeafletDungeonStartIcon,
-    },
-});
-
 L.Draw.DungeonStart = L.Draw.Marker.extend({
     statics: {
         TYPE: 'dungeonstart'
@@ -42,6 +29,9 @@ class DungeonStart extends VersionableMapObject {
         super(map, layer, {name: 'dungeonstart', has_route_model_binding: true});
 
         this.label = 'DungeonStart';
+
+        /** @type {DungeonStartVisual} */
+        this.visual = new DungeonStartVisual(map, this);
 
         this.register('object:changed', this, this._refreshVisual.bind(this));
         this.map.register('map:mapstatechanged', this, this._refreshVisual.bind(this));
@@ -114,51 +104,26 @@ class DungeonStart extends VersionableMapObject {
     }
 
     /**
-     * @returns {L.DivIcon}
-     * @private
-     */
-    _getLeafletIcon() {
-        console.assert(this instanceof DungeonStart, 'this was not a DungeonStart', this);
-
-        let mapState = this.map.getMapState();
-        let editModeEnabled = mapState instanceof EditMapState && this.isEditable();
-        let deleteModeEnabled = mapState instanceof DeleteMapState && this.isDeletable();
-        let selectableMargin = editModeEnabled || deleteModeEnabled ? 8 : 0;
-
-        let size = c.map.mapicon.calculateSize(DUNGEON_START_ICON_SIZE);
-
-        let template = Handlebars.templates['map_map_icon_visual_template'];
-        let key = this.raid ? 'raid_start' : 'dungeon_start';
-
-        return L.divIcon({
-            html: template({
-                key: key,
-                icon_url: `${this.map.options.assetsBaseUrl}/images/mapicon/${key}.png`,
-                selectedclass: editModeEnabled ? ' leaflet-edit-marker-selected' : (deleteModeEnabled ? ' leaflet-edit-marker-selected delete' : ''),
-                outer_width: size + selectableMargin,
-                outer_height: size + selectableMargin,
-                inner_width: size,
-                inner_height: size,
-            }),
-            iconSize: [size, size],
-            tooltipAnchor: [0, -(size / 2)],
-            popupAnchor: [0, -(size / 2)],
-            className: 'map_icon map_icon_dungeon_start',
-        });
-    }
-
-    /**
      * @private
      */
     _refreshVisual() {
         console.assert(this instanceof DungeonStart, 'this was not a DungeonStart', this);
 
-        if (this.layer === null) {
-            return;
-        }
+        this.visual.refresh();
+    }
 
-        this.layer.setIcon(this._getLeafletIcon());
-        this.bindTooltip();
+    /**
+     * @returns {L.Marker|null}
+     */
+    getVisualLayer() {
+        return this.layer;
+    }
+
+    /**
+     * @returns {String} The map icon image this start shows
+     */
+    getVisualIconKey() {
+        return this.raid ? 'raid_start' : 'dungeon_start';
     }
 
     /**
@@ -227,14 +192,19 @@ class DungeonStart extends VersionableMapObject {
         console.assert(this instanceof DungeonStart, 'this was not a DungeonStart', this);
         super.onLayerInit();
 
-        this.layer.on('click', () => {
-            let navigation = this.getNavigation();
-            if (navigation !== null) {
-                window.location.href = navigation.url;
-            }
-        });
+        this.visual.bindInteractions();
 
         this._refreshVisual();
+    }
+
+    /**
+     * Opens the dungeon this start leads to, if any.
+     */
+    navigate() {
+        let navigation = this.getNavigation();
+        if (navigation !== null) {
+            window.location.href = navigation.url;
+        }
     }
 
     /**
@@ -254,7 +224,7 @@ class DungeonStart extends VersionableMapObject {
             this.getDisplayText() :
             lang.get('js.dungeonstart_tooltip_with_suggested_level', {text: this.getDisplayText(), level: suggestedLevelText});
 
-        this.layer.bindTooltip(c.map.sanitizeText(tooltipText), {direction: 'top'});
+        this.visual.bindTooltip(tooltipText);
     }
 
     /**

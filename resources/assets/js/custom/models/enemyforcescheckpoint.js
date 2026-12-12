@@ -1,18 +1,3 @@
-// Used for the cursor preview while placing (and briefly for the layer before refreshPill() swaps
-// in the real pill icon). Deliberately a static glyph, not the pill markup: the pill's content
-// (enemy forces need before entering) isn't known until enemies are assigned to the checkpoint.
-let LeafletEnemyForcesCheckpointIcon = new L.divIcon({
-    html: '<i class="fas fa-percent"></i>',
-    iconSize: [30, 30],
-    className: 'marker_div_icon_font_awesome map_enemy_forces_checkpoint_marker_icon',
-});
-
-let LeafletEnemyForcesCheckpointMarker = L.Marker.extend({
-    options: {
-        icon: LeafletEnemyForcesCheckpointIcon,
-    },
-});
-
 L.Draw.EnemyForcesCheckpoint = L.Draw.Marker.extend({
     statics: {
         TYPE: 'enemyforcescheckpoint',

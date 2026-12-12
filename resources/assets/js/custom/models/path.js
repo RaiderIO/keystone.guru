@@ -80,22 +80,11 @@ class Path extends Polyline {
     }
 
     /**
-     * Rebuild the decorators for this route (directional arrows etc).
-     * @private
+     * @inheritDoc
      */
-    _getDecorator() {
-        console.assert(this instanceof Path, 'this is not a Path', this);
-        return L.polylineDecorator(this.layer, {
-            patterns: [
-                {
-                    offset: 25,
-                    repeat: 100,
-                    symbol: L.Symbol.arrowHead({
-                        pixelSize: 12,
-                        pathOptions: {fillOpacity: 1, weight: 0, color: this.polyline.color}
-                    })
-                }
-            ]
+    _createVisual(map) {
+        return new PolylineVisual(map, this, {
+            decorator: {offset: 25, repeat: 100, pixelSize: 12}
         });
     }
 

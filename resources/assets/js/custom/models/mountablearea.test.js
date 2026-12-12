@@ -9,6 +9,8 @@ global.VersionableMapObject = class VersionableMapObject {
     loadRemoteMapObject() {}
 };
 global.Polyline = require('./polyline').Polyline;
+global.PolylineVisual = require('../polylinevisuals/polylinevisual').PolylineVisual;
+global.HullPolylineVisual = require('../polylinevisuals/hullpolylinevisual').HullPolylineVisual;
 global.HullPolyline = require('./hullpolyline').HullPolyline;
 global.MapContextMappingVersionEdit = class MapContextMappingVersionEdit {
 };
@@ -48,6 +50,7 @@ function createMountableArea({inMappingEditor = false} = {}) {
     };
 
     const mountableArea = Object.create(MountableArea.prototype);
+    mountableArea.visual = new HullPolylineVisual(null, mountableArea);
     mountableArea.id = 7;
     mountableArea.layer = {
         toGeoJSON: () => ({geometry: {type: 'Polygon', coordinates: [[[10, -10], [20, -10], [20, -20], [10, -10]]]}}),

@@ -49,7 +49,7 @@ class KillZone extends MapObject {
         this.spellIds = [];
         this.spells = [];
         /** @type {KillZoneVisual} */
-        this.visual = new KillZoneVisual(map, this);
+        this.visual = this._createVisual(map);
         this._isBulkUpdating = false;
         // Bumped on every change to this.enemies
         this._enemiesRevision = 0;
@@ -100,6 +100,15 @@ class KillZone extends MapObject {
         if (killZoneMapObjectGroup) {
             killZoneMapObjectGroup.register('killzone:changed', this, this._onKillZoneChanged.bind(this));
         }
+    }
+
+    /**
+     * @param map {DungeonMap}
+     * @returns {KillZoneVisual}
+     * @protected
+     */
+    _createVisual(map) {
+        return new KillZoneVisual(map, this);
     }
 
     /**

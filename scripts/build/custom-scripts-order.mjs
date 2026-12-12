@@ -149,6 +149,10 @@ export const customScripts = [
     'resources/assets/js/custom/models/attribute.js',
     'resources/assets/js/custom/models/mapobject.js',
     'resources/assets/js/custom/models/versionablemapobject.js',
+    'resources/assets/js/custom/polylinevisuals/polylinevisual.js',
+    'resources/assets/js/custom/polylinevisuals/hullpolylinevisual.js',
+    'resources/assets/js/custom/polylinevisuals/enemypackvisual.js',
+    'resources/assets/js/custom/polylinevisuals/enemypatrolvisual.js',
     'resources/assets/js/custom/models/polyline.js',
     'resources/assets/js/custom/models/hullpolyline.js',
     'resources/assets/js/custom/models/enemy.js',
@@ -159,6 +163,7 @@ export const customScripts = [
     'resources/assets/js/custom/models/path.js',
     'resources/assets/js/custom/killzonevisuals/killzonegeometry.js',
     'resources/assets/js/custom/killzonevisuals/killzonevisual.js',
+    'resources/assets/js/custom/killzonevisuals/livesessionkillzonevisual.js',
     'resources/assets/js/custom/models/killzone.js',
     'resources/assets/js/custom/models/livesessionkillzone.js',
     // Other routes drawn read-only over the map, through the pull visuals above
@@ -168,6 +173,13 @@ export const customScripts = [
     'resources/assets/js/custom/routeoverlay/routeoverlay.js',
     'resources/assets/js/custom/routeoverlay/routeoverlaymanager.js',
     'resources/assets/js/custom/models/killzonepath.js',
+    'resources/assets/js/custom/iconvisuals/iconvisual.js',
+    'resources/assets/js/custom/iconvisuals/mapiconawakenedobeliskvisual.js',
+    'resources/assets/js/custom/iconvisuals/dungeonfloorswitchmarkervisual.js',
+    'resources/assets/js/custom/iconvisuals/dungeontransportvisual.js',
+    'resources/assets/js/custom/iconvisuals/dungeonstartvisual.js',
+    'resources/assets/js/custom/iconvisuals/usermousepositionvisual.js',
+    'resources/assets/js/custom/iconvisuals/playerpositionvisual.js',
     'resources/assets/js/custom/models/icon.js',
     'resources/assets/js/custom/models/mapicon.js',
     'resources/assets/js/custom/models/mapiconawakenedobelisk.js',
@@ -179,6 +191,8 @@ export const customScripts = [
     'resources/assets/js/custom/models/usermouseposition.js',
     'resources/assets/js/custom/models/playerposition.js',
     'resources/assets/js/custom/models/mountablearea.js',
+    // Before models/enemyforcescheckpoint.js, whose draw handler uses its icon
+    'resources/assets/js/custom/enemyvisuals/enemyforcescheckpointvisual.js',
     'resources/assets/js/custom/models/enemyforcescheckpoint.js',
 
     'resources/assets/js/custom/input/usermousepositionplayer.js',
@@ -216,9 +230,6 @@ export const customScripts = [
     'resources/assets/js/custom/enemyvisuals/enemyvisualmainenemyskippable.js',
     'resources/assets/js/custom/enemyvisuals/enemyvisualmainmdt.js',
     'resources/assets/js/custom/enemyvisuals/enemyvisualmainnpctype.js',
-
-    // Depends on models/enemyforcescheckpoint.js (checkpoint instanceof EnemyForcesCheckpoint assertion)
-    'resources/assets/js/custom/enemyvisuals/enemyforcescheckpointvisual.js',
 
     'resources/assets/js/custom/enemyvisuals/modifiers/modifier.js',
     'resources/assets/js/custom/enemyvisuals/modifiers/modifierraidmarker.js',

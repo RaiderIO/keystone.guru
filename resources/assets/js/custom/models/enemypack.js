@@ -205,17 +205,8 @@ class EnemyPack extends HullPolyline {
     /**
      * @inheritDoc
      */
-    _createHullLayer(points) {
-        let self = this;
-
-        let result = super._createHullLayer(points);
-        if (result !== null) {
-            result.on('click', function (clickEvent) {
-                self.signal('enemypack:clicked', {clickEvent: clickEvent});
-            });
-        }
-
-        return result;
+    _createVisual(map) {
+        return new EnemyPackVisual(map, this);
     }
 
     /**
@@ -255,10 +246,7 @@ class EnemyPack extends HullPolyline {
 
             displayText += `+${this.getEnemyForces()} / +${getFormattedPercentage(this.getEnemyForces(), this.map.enemyForcesManager.getEnemyForcesRequired())}%`;
 
-            this.layer.bindTooltip(displayText.trim(), {
-                sticky: true,
-                direction: 'top'
-            });
+            this.visual.bindLabel(displayText.trim());
         }
     }
 

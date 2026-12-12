@@ -131,10 +131,7 @@ class MountableArea extends HullPolyline {
         if (this.layer !== null) {
             let displayText = lang.get('js.mountablearea_tooltip_label', {speed: this.speed ?? MOVEMENT_SPEED_MOUNTED});
 
-            this.layer.bindTooltip(displayText.trim(), {
-                sticky: true,
-                direction: 'top'
-            });
+            this.visual.bindLabel(displayText.trim());
         }
     }
 

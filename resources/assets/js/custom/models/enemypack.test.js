@@ -12,7 +12,14 @@ global.Polyline = class Polyline {
     bindTooltip() {}
 
     loadRemoteMapObject() {}
+
+    getVisualLayer() {
+        return this.layer;
+    }
 };
+global.PolylineVisual = require('../polylinevisuals/polylinevisual').PolylineVisual;
+global.HullPolylineVisual = require('../polylinevisuals/hullpolylinevisual').HullPolylineVisual;
+global.EnemyPackVisual = require('../polylinevisuals/enemypackvisual').EnemyPackVisual;
 global.HullPolyline = require('./hullpolyline').HullPolyline;
 global.MapContextMappingVersionEdit = class MapContextMappingVersionEdit {
 };
@@ -71,6 +78,7 @@ function createEnemyPack({floorId = 1, floorEnemyPackMargin = null, enemiesById 
     };
 
     const enemyPack = Object.create(EnemyPack.prototype);
+    enemyPack.visual = new EnemyPackVisual(null, enemyPack);
     enemyPack.id = 99;
     enemyPack.floor_id = floorId;
     enemyPack.rawEnemies = [{id: 1}, {id: 2}];
@@ -306,6 +314,20 @@ describe('EnemyPack._createHullLayer', () => {
         // Act + Assert
         expect(() => enemyPack._createHullLayer([[1, 1]])).not.toThrow();
         expect(enemyPack._createHullLayer([[1, 1]])).toBeNull();
+    });
+});
+
+describe('EnemyPack._createVisual', () => {
+    it('createVisual_givenAMap_returnsAnEnemyPackVisualOwnedByThePack', () => {
+        // Arrange
+        const enemyPack = createEnemyPack();
+
+        // Act
+        const visual = enemyPack._createVisual(enemyPack.map);
+
+        // Assert
+        expect(visual).toBeInstanceOf(EnemyPackVisual);
+        expect(visual.owner).toBe(enemyPack);
     });
 });
 

@@ -35,9 +35,18 @@ global.MapContextMappingVersionEdit = class MapContextMappingVersionEdit {
 };
 
 // Stands in for Icon, providing only what DungeonTransport calls on `super`/`this`.
+global.IconVisual = class IconVisual {
+    constructor(map, owner) {
+        this.map = map;
+        this.owner = owner;
+    }
+};
+global.DungeonTransportVisual = require('../iconvisuals/dungeontransportvisual').DungeonTransportVisual;
+
 global.Icon = class Icon {
     constructor(map, layer = null, options = {}) {
         this.map = map;
+        this.visual = this._createVisual(map);
         this.layer = layer;
         this.options = options;
         this.id = 0;
@@ -61,6 +70,10 @@ global.Icon = class Icon {
     }
 
     onLayerInit() {
+    }
+
+    getVisualLayer() {
+        return this.layer;
     }
 
     isVisible() {
@@ -434,7 +447,7 @@ describe('DungeonTransport', () => {
         // Assert
         expect(layerCountBefore).toBe(1);
         expect(mapLayers).toHaveLength(0);
-        expect(transportsById[1].pathLayer).toBeNull();
+        expect(transportsById[1].visual.pathLayer).toBeNull();
         expect(transportsById[1]._getDecorator()).toBeNull();
     });
 
@@ -725,5 +738,50 @@ describe('DungeonTransport', () => {
 
         // Assert
         expect(transportsById[1].map_icon_type_id).toBe(60);
+    });
+});
+
+describe('DungeonTransport visual', () => {
+    test('constructor_givenAMap_drawsThroughATransportVisualOwnedByTheTransport', () => {
+        // Arrange
+        global.getState = () => makeFakeState(1);
+
+        // Act
+        const {transportsById} = makeTransports([{id: 1}]);
+
+        // Assert
+        expect(transportsById[1].visual).toBeInstanceOf(DungeonTransportVisual);
+        expect(transportsById[1].visual.owner).toBe(transportsById[1]);
+    });
+
+    test('onLayerInit_givenALayer_hasTheVisualBindTheInteractions', () => {
+        // Arrange
+        global.getState = () => makeFakeState(1);
+        const {transportsById} = makeTransports([{id: 1}]);
+        transportsById[1].visual.bindInteractions = vi.fn();
+
+        // Act
+        transportsById[1].onLayerInit();
+
+        // Assert
+        expect(transportsById[1].visual.bindInteractions).toHaveBeenCalledTimes(1);
+    });
+
+    test.each([
+        ['MouseOver', true],
+        ['MouseOut', false],
+    ])('setMouseOver_given%s_rebuildsThePairsLines', (label, mouseOver) => {
+        // Arrange
+        global.getState = () => makeFakeState(1);
+        const {transportsById} = makeTransports([{id: 1, linkedId: 2}, {id: 2, linkedId: 1}]);
+        transportsById[1].mouseOver = !mouseOver;
+        const rebuildsBefore = transportsById[2].rebuildDecoratorCount ?? 0;
+
+        // Act
+        transportsById[1].setMouseOver(mouseOver);
+
+        // Assert
+        expect(transportsById[1].mouseOver).toBe(mouseOver);
+        expect(transportsById[2].rebuildDecoratorCount).toBe(rebuildsBefore + 1);
     });
 });

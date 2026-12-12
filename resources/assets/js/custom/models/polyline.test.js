@@ -9,6 +9,8 @@ global.VersionableMapObject = class VersionableMapObject {
 global.c = {map: {polyline: {polylineOptionsAnimated: {delay: 400}}}};
 global.$.extend = Object.assign;
 
+global.PolylineVisual = require('../polylinevisuals/polylinevisual').PolylineVisual;
+
 const {Polyline} = require('./polyline');
 
 /**
@@ -23,7 +25,6 @@ function buildPolyline(geometry) {
         setStyle: vi.fn(),
         redraw: vi.fn(),
     };
-    polyline.layerAnimated = null;
     polyline.map = {
         drawnLayers: {
             hasLayer: vi.fn(() => false),
@@ -32,6 +33,7 @@ function buildPolyline(geometry) {
         },
     };
     polyline._assignPopup = vi.fn();
+    polyline.visual = new PolylineVisual(polyline.map, polyline);
 
     return polyline;
 }
@@ -89,14 +91,14 @@ describe('Polyline.setPolylineWeight', () => {
     it('setPolylineWeight_givenAnAnimatedLayer_restylesItToo', () => {
         // Arrange
         const polyline = buildPolyline({type: 'LineString', coordinates: []});
-        polyline.layerAnimated = {setStyle: vi.fn(), redraw: vi.fn()};
+        polyline.visual.layerAnimated = {setStyle: vi.fn(), redraw: vi.fn()};
 
         // Act
         polyline.setPolylineWeight(5);
 
         // Assert
-        expect(polyline.layerAnimated.setStyle).toHaveBeenCalledWith({weight: 5});
-        expect(polyline.layerAnimated.redraw).toHaveBeenCalledTimes(1);
+        expect(polyline.visual.layerAnimated.setStyle).toHaveBeenCalledWith({weight: 5});
+        expect(polyline.visual.layerAnimated.redraw).toHaveBeenCalledTimes(1);
     });
 });
 
@@ -120,7 +122,7 @@ describe('Polyline.setPolylineColorAnimated', () => {
             [{lat: -1, lng: 2}, {lat: -3, lng: 4}],
             {delay: 400, color: '#ff0000', pulseColor: '#00ff00', weight: 3}
         );
-        expect(polyline.layerAnimated).toBe(animatedLayer);
+        expect(polyline.visual.layerAnimated).toBe(animatedLayer);
         expect(polyline._assignPopup).toHaveBeenCalledWith(animatedLayer);
         expect(polyline.map.drawnLayers.addLayer).toHaveBeenCalledWith(animatedLayer);
     });
@@ -129,7 +131,7 @@ describe('Polyline.setPolylineColorAnimated', () => {
         // Arrange
         const polyline = buildPolyline({type: 'LineString', coordinates: []});
         const previousAnimatedLayer = {};
-        polyline.layerAnimated = previousAnimatedLayer;
+        polyline.visual.layerAnimated = previousAnimatedLayer;
         polyline.map.drawnLayers.hasLayer = vi.fn((layer) => layer === previousAnimatedLayer);
 
         // Act
@@ -138,7 +140,7 @@ describe('Polyline.setPolylineColorAnimated', () => {
         // Assert
         expect(polyline.polyline.color_animated).toBeNull();
         expect(polyline.map.drawnLayers.removeLayer).toHaveBeenCalledWith(previousAnimatedLayer);
-        expect(polyline.layerAnimated).toBeNull();
+        expect(polyline.visual.layerAnimated).toBeNull();
         expect(L.polyline.antPath).not.toHaveBeenCalled();
     });
 
@@ -146,45 +148,46 @@ describe('Polyline.setPolylineColorAnimated', () => {
         // Arrange
         const polyline = buildPolyline({type: 'Polygon', coordinates: [[[2, -1], [4, -3], [2, -1]]]});
         polyline._isAnimatable = () => false;
-        polyline._setAnimatedLayerVisibility = vi.fn();
+        polyline.visual.setAnimatedLayerVisibility = vi.fn();
 
         // Act
         polyline.setPolylineColorAnimated('#00ff00');
 
         // Assert
         expect(polyline.polyline.color_animated).toBe('#00ff00');
-        expect(polyline.layerAnimated).toBeNull();
+        expect(polyline.visual.layerAnimated).toBeNull();
         expect(L.polyline.antPath).not.toHaveBeenCalled();
-        expect(polyline._setAnimatedLayerVisibility).not.toHaveBeenCalledWith(true);
+        expect(polyline.visual.setAnimatedLayerVisibility).not.toHaveBeenCalledWith(true);
     });
 });
 
-describe('Polyline._setAnimatedLayerVisibility', () => {
-    it('setAnimatedLayerVisibility_givenVisibleAndAlreadyOnTheMap_doesNotAddItAgain', () => {
+describe('Polyline._getDecorator', () => {
+    it('getDecorator_givenPolyline_drawsTheDecoratorInTheColorOfThePolyline', () => {
         // Arrange
+        const decorator = {};
         const polyline = buildPolyline({type: 'LineString', coordinates: []});
-        polyline.layerAnimated = {};
-        polyline.map.drawnLayers.hasLayer = vi.fn(() => true);
+        polyline.visual = {createDecorator: vi.fn(() => decorator)};
 
         // Act
-        polyline._setAnimatedLayerVisibility(true);
+        const result = polyline._getDecorator();
 
         // Assert
-        expect(polyline.map.drawnLayers.hasLayer).toHaveBeenCalledWith(polyline.layerAnimated);
-        expect(polyline.map.drawnLayers.addLayer).not.toHaveBeenCalled();
+        expect(polyline.visual.createDecorator).toHaveBeenCalledWith('#ff0000');
+        expect(result).toBe(decorator);
     });
+});
 
-    it('setAnimatedLayerVisibility_givenHiddenWhileNotOnTheMap_doesNotRemoveIt', () => {
+describe('Polyline.bindVisualPopup', () => {
+    it('bindVisualPopup_givenLayer_assignsThePopupOfThePolyline', () => {
         // Arrange
+        const layer = {};
         const polyline = buildPolyline({type: 'LineString', coordinates: []});
-        polyline.layerAnimated = {};
 
         // Act
-        polyline._setAnimatedLayerVisibility(false);
+        polyline.bindVisualPopup(layer);
 
         // Assert
-        expect(polyline.map.drawnLayers.hasLayer).toHaveBeenCalledWith(polyline.layerAnimated);
-        expect(polyline.map.drawnLayers.removeLayer).not.toHaveBeenCalled();
+        expect(polyline._assignPopup).toHaveBeenCalledWith(layer);
     });
 });
 

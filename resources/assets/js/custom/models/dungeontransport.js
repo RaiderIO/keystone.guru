@@ -47,8 +47,6 @@ class DungeonTransport extends Icon {
 
         this.label = 'DungeonTransport';
         this.mouseOver = false;
-        /** @type {L.FeatureGroup|null} Lives outside the decorator, since a path can cross floors neither end is on */
-        this.pathLayer = null;
         this.setMapIconType(getState().getMapContext().getMapIconTypeByKey(DUNGEON_TRANSPORT_DEFAULT_MAP_ICON_TYPE_KEY), false);
 
         // Either end of a pair may finish loading or be shown last, and only one of them draws the line between them
@@ -267,30 +265,26 @@ class DungeonTransport extends Icon {
     }
 
     /**
-     * @param latLngs {Array}
      * @param linkedDungeonTransport {DungeonTransport|null}
-     * @returns {L.Layer[]} The line, with an arrowhead halfway when the link is one-way.
+     * @returns {Boolean} True when the line to the linked transport only goes one way, so it gets an arrowhead
      * @private
      */
-    _getConnectionLayers(latLngs, linkedDungeonTransport) {
-        let options = this._getConnectionPolylineOptions(linkedDungeonTransport);
-        let polyline = L.polyline(latLngs, options);
-        let layers = [polyline];
+    _isOneWayWith(linkedDungeonTransport) {
+        return linkedDungeonTransport !== null && !this.isTwoWayWith(linkedDungeonTransport);
+    }
 
-        if (linkedDungeonTransport !== null && !this.isTwoWayWith(linkedDungeonTransport)) {
-            layers.push(L.polylineDecorator(polyline, {
-                patterns: [{
-                    offset: '50%',
-                    repeat: 0,
-                    symbol: L.Symbol.arrowHead({
-                        pixelSize: 12,
-                        pathOptions: {fillOpacity: options.opacity, weight: 0, color: options.color},
-                    }),
-                }],
-            }));
-        }
-
-        return layers;
+    /**
+     * @param runs {Array} Lists of points, each drawn as its own line
+     * @param linkedDungeonTransport {DungeonTransport|null}
+     * @returns {L.FeatureGroup}
+     * @private
+     */
+    _createConnectionGroup(runs, linkedDungeonTransport) {
+        return this.visual.createConnectionGroup(
+            runs,
+            this._getConnectionPolylineOptions(linkedDungeonTransport),
+            this._isOneWayWith(linkedDungeonTransport),
+        );
     }
 
     /**
@@ -305,10 +299,10 @@ class DungeonTransport extends Icon {
             return null;
         }
 
-        return L.featureGroup(this._getConnectionLayers(
-            [this.layer.getLatLng(), linkedDungeonTransport.layer.getLatLng()],
+        return this._createConnectionGroup(
+            [[this.layer.getLatLng(), linkedDungeonTransport.layer.getLatLng()]],
             linkedDungeonTransport,
-        ));
+        );
     }
 
     /**
@@ -332,7 +326,7 @@ class DungeonTransport extends Icon {
             return null;
         }
 
-        return L.featureGroup(runs.flatMap(latLngs => this._getConnectionLayers(latLngs, linkedDungeonTransport)));
+        return this._createConnectionGroup(runs, linkedDungeonTransport);
     }
 
     /**
@@ -353,10 +347,7 @@ class DungeonTransport extends Icon {
     _rebuildPathLayer() {
         this._cleanPathLayer();
 
-        this.pathLayer = this._getPathLayer();
-        if (this.pathLayer !== null) {
-            this.pathLayer.addTo(this.map.leafletMap);
-        }
+        this.visual.setPathLayer(this._getPathLayer());
     }
 
     /**
@@ -376,10 +367,7 @@ class DungeonTransport extends Icon {
      * @private
      */
     _cleanPathLayer() {
-        if (this.pathLayer !== null) {
-            this.map.leafletMap.removeLayer(this.pathLayer);
-            this.pathLayer = null;
-        }
+        this.visual.setPathLayer(null);
     }
 
     /**
@@ -429,15 +417,22 @@ class DungeonTransport extends Icon {
         console.assert(this instanceof DungeonTransport, 'this is not a DungeonTransport', this);
         super.onLayerInit();
 
-        this.layer.on('click', this.travel.bind(this))
-            .on('mouseover', () => {
-                this.mouseOver = true;
-                this._rebuildPairLines();
-            })
-            .on('mouseout', () => {
-                this.mouseOver = false;
-                this._rebuildPairLines();
-            });
+        this.visual.bindInteractions();
+    }
+
+    /**
+     * @param mouseOver {Boolean}
+     */
+    setMouseOver(mouseOver) {
+        this.mouseOver = mouseOver;
+        this._rebuildPairLines();
+    }
+
+    /**
+     * @inheritDoc
+     */
+    _createVisual(map) {
+        return new DungeonTransportVisual(map, this);
     }
 
     /**

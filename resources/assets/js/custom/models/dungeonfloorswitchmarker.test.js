@@ -44,9 +44,20 @@ global.MAP_FACADE_STYLE_FACADE = 'facade';
 // working pub-sub (unlike a no-op fake) because the fix under test relies on the
 // 'object:initialized' signal actually reaching its listener. bindTooltip() mirrors the real
 // Icon#bindTooltip (icon.js): unbind first, then compute+cache the text via getDisplayText().
+global.IconVisual = class IconVisual {
+    constructor(map, owner) {
+        this.map = map;
+        this.owner = owner;
+    }
+};
+const dungeonFloorSwitchMarkerVisualModule = require('../iconvisuals/dungeonfloorswitchmarkervisual');
+global.DungeonFloorSwitchMarkerVisual = dungeonFloorSwitchMarkerVisualModule.DungeonFloorSwitchMarkerVisual;
+global.LeafletDungeonFloorSwitchIcon = dungeonFloorSwitchMarkerVisualModule.LeafletDungeonFloorSwitchIcon;
+
 global.Icon = class Icon {
     constructor(map, layer = null, options = {}) {
         this.map = map;
+        this.visual = this._createVisual(map);
         this.layer = layer;
         this.options = options;
         this.id = 0;
@@ -74,6 +85,10 @@ global.Icon = class Icon {
 
     unbindTooltip() {
         this.layer.unbindTooltip();
+    }
+
+    getVisualLayer() {
+        return this.layer;
     }
 
     getTooltipOptions() {
@@ -533,6 +548,73 @@ describe('DungeonFloorSwitchMarker click', () => {
 
         // Assert
         expect(state.setFloorId.mock.calls).toEqual(expectedCalls);
+    });
+});
+
+describe('DungeonFloorSwitchMarker visual', () => {
+    test('constructor_givenAMap_drawsThroughAFloorSwitchMarkerVisualOwnedByTheMarker', () => {
+        // Arrange
+        global.getState = () => makeLiveState();
+
+        // Act
+        const marker = new DungeonFloorSwitchMarker(makeFakeMap(), makeFakeClickableLayer());
+
+        // Assert
+        expect(marker.visual).toBeInstanceOf(DungeonFloorSwitchMarkerVisual);
+        expect(marker.visual.owner).toBe(marker);
+    });
+
+    test('onLayerInit_givenALayer_hasTheVisualBindTheInteractions', () => {
+        // Arrange
+        global.getState = () => makeLiveState();
+        const marker = new DungeonFloorSwitchMarker(makeFakeMap(), makeFakeClickableLayer());
+        marker.visual.bindInteractions = vi.fn();
+
+        // Act
+        marker.onLayerInit();
+
+        // Assert
+        expect(marker.visual.bindInteractions).toHaveBeenCalledTimes(1);
+    });
+});
+
+describe('DungeonFloorSwitchMarker hover', () => {
+    test.each([
+        ['Mouseover', 'mouseover', true],
+        ['Mouseout', 'mouseout', false],
+    ])('onLayerInit_given%s_setsMouseOverAndRebuildsTheConnection', (label, event, expectedMouseOver) => {
+        // Arrange
+        global.getState = () => makeLiveState();
+        const marker = new DungeonFloorSwitchMarker(makeFakeMap(), makeFakeClickableLayer());
+        marker.mouseOver = !expectedMouseOver;
+        marker._rebuildDecorator = vi.fn();
+        marker.onLayerInit();
+
+        // Act
+        marker.layer.handlers[event]();
+
+        // Assert
+        expect(marker.mouseOver).toBe(expectedMouseOver);
+        expect(marker._rebuildDecorator).toHaveBeenCalledTimes(1);
+    });
+});
+
+describe('DungeonFloorSwitchMarker._getDecorator', () => {
+    test('getDecorator_givenAVisibleLinkedMarkerOnTheFacade_connectsBothMarkersThroughTheVisual', () => {
+        // Arrange
+        global.getState = () => makeLiveState({facadeEnabled: true});
+        const linked = {isVisible: () => true, layer: {getLatLng: () => ({lat: 3, lng: 4})}};
+        const marker = new DungeonFloorSwitchMarker(makeFakeMap({8: linked}), {getLatLng: () => ({lat: 1, lng: 2})});
+        marker.linked_dungeon_floor_switch_marker_id = 8;
+        marker.mouseOver = true;
+        marker.visual.createConnectionLayer = vi.fn(() => 'connection');
+
+        // Act
+        const result = marker._getDecorator();
+
+        // Assert
+        expect(result).toBe('connection');
+        expect(marker.visual.createConnectionLayer).toHaveBeenCalledWith({lat: 1, lng: 2}, {lat: 3, lng: 4}, true);
     });
 });
 

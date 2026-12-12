@@ -21,12 +21,9 @@ global.NUMBER_STYLE_PERCENTAGE = 'percentage';
 global.MAP_OBJECT_GROUP_ENEMY = 'enemy';
 global.MAP_OBJECT_GROUP_ENEMY_FORCES_CHECKPOINT = 'enemyforcescheckpoint';
 
-// Leaflet bits used at load time (the icon/marker/draw handler definitions at the top of the file).
+// Leaflet bits used at load time (the draw handler definition at the top of the file).
+global.LeafletEnemyForcesCheckpointIcon = {};
 global.L = {
-    divIcon: function (options) {
-        return {options};
-    },
-    Marker: {extend: (o) => o},
     Draw: {
         Marker: {extend: (o) => o},
         Feature: {prototype: {initialize: () => {}}},

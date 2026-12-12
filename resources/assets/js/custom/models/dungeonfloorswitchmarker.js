@@ -1,36 +1,3 @@
-let defaultDungeonFloorSwitchIconSettings = {iconSize: [32, 32], tooltipAnchor: [0, -16], popupAnchor: [0, -16]};
-let LeafletDungeonFloorSwitchIcon = new L.divIcon($.extend({className: 'door_icon'}, defaultDungeonFloorSwitchIconSettings));
-let LeafletDungeonFloorSwitchIconUp = new L.divIcon($.extend({className: 'door_up_icon'}, defaultDungeonFloorSwitchIconSettings));
-let LeafletDungeonFloorSwitchIconDown = new L.divIcon($.extend({className: 'door_down_icon'}, defaultDungeonFloorSwitchIconSettings));
-let LeafletDungeonFloorSwitchIconLeft = new L.divIcon($.extend({className: 'door_left_icon'}, defaultDungeonFloorSwitchIconSettings));
-let LeafletDungeonFloorSwitchIconRight = new L.divIcon($.extend({className: 'door_right_icon'}, defaultDungeonFloorSwitchIconSettings));
-
-let LeafletDungeonFloorSwitchMarker = L.Marker.extend({
-    options: {
-        icon: LeafletDungeonFloorSwitchIcon
-    }
-});
-let LeafletDungeonFloorSwitchMarkerUp = L.Marker.extend({
-    options: {
-        icon: LeafletDungeonFloorSwitchIconUp
-    }
-});
-let LeafletDungeonFloorSwitchMarkerDown = L.Marker.extend({
-    options: {
-        icon: LeafletDungeonFloorSwitchIconDown
-    }
-});
-let LeafletDungeonFloorSwitchMarkerLeft = L.Marker.extend({
-    options: {
-        icon: LeafletDungeonFloorSwitchIconLeft
-    }
-});
-let LeafletDungeonFloorSwitchMarkerRight = L.Marker.extend({
-    options: {
-        icon: LeafletDungeonFloorSwitchIconRight
-    }
-});
-
 L.Draw.DungeonFloorSwitchMarker = L.Draw.Marker.extend({
     statics: {
         TYPE: 'dungeonfloorswitchmarker'
@@ -301,15 +268,10 @@ class DungeonFloorSwitchMarker extends Icon {
             let linkedDungeonFloorSwitchMarker = this._getLinkedDungeonFloorSwitchMarker();
 
             if (linkedDungeonFloorSwitchMarker !== null && linkedDungeonFloorSwitchMarker.isVisible()) {
-                let options = c.map.dungeonfloorswitchmarker.floorUnionConnectionPolylineOptions;
-
-                if (this.mouseOver) {
-                    options = $.extend({}, options, c.map.dungeonfloorswitchmarker.floorUnionConnectionPolylineMouseoverOptions);
-                }
-
-                result = L.polyline(
-                    [this.layer.getLatLng(), linkedDungeonFloorSwitchMarker.layer.getLatLng()],
-                    options
+                result = this.visual.createConnectionLayer(
+                    this.layer.getLatLng(),
+                    linkedDungeonFloorSwitchMarker.layer.getLatLng(),
+                    this.mouseOver
                 );
             }
         }
@@ -320,26 +282,37 @@ class DungeonFloorSwitchMarker extends Icon {
     /**
      * @inheritDoc
      */
+    _createVisual(map) {
+        return new DungeonFloorSwitchMarkerVisual(map, this);
+    }
+
+    /**
+     * @inheritDoc
+     */
     onLayerInit() {
         console.assert(this instanceof DungeonFloorSwitchMarker, 'this is not a DungeonFloorSwitchMarker', this);
         super.onLayerInit();
 
-        let self = this;
+        this.visual.bindInteractions();
+    }
 
-        this.layer.on('click', function () {
-            // Tol'dagor doors don't have a target (locked doors)
-            let state = getState();
-            // Don't do anything when we have combined floors! We can already see everything
-            if (!state.isCurrentDungeonFacadeEnabled() && self.target_floor_id !== null) {
-                state.setFloorId(self.target_floor_id);
-            }
-        }).on('mouseover', function () {
-            self.mouseOver = true;
-            self._rebuildDecorator();
-        }).on('mouseout', function () {
-            self.mouseOver = false;
-            self._rebuildDecorator();
-        });
+    /**
+     * Goes to the floor this marker leads to. Tol'dagor doors don't have a target (locked doors), and the facade
+     * already shows every floor.
+     */
+    switchFloor() {
+        let state = getState();
+        if (!state.isCurrentDungeonFacadeEnabled() && this.target_floor_id !== null) {
+            state.setFloorId(this.target_floor_id);
+        }
+    }
+
+    /**
+     * @param mouseOver {Boolean}
+     */
+    setMouseOver(mouseOver) {
+        this.mouseOver = mouseOver;
+        this._rebuildDecorator();
     }
 
     /**
