@@ -335,6 +335,23 @@ return [
             'team_count',
             'dungeon_route_count',
         ],
+
+        /**
+         * A successful scheduled command run raises an error-level alert (Discord + Sentry) when it took at least
+         * `factor` times the median of the same command's successful runs over the previous `window_days`.
+         */
+        'slow_run_alert' => [
+            'factor'      => 5,
+            'window_days' => 7,
+            /** A command with fewer successful runs in the window has no baseline yet and is never judged. */
+            'min_runs' => 10,
+            /** Runs shorter than this are never judged: 5 ms -> 40 ms is noise. Also skips the median query. */
+            'min_duration_ms' => 10000,
+            /** At most one alert per command within this many minutes. */
+            'cooldown_minutes' => 60,
+            /** How long a command's median is cached, so a slow per-minute command does not query it every run. */
+            'median_cache_minutes' => 10,
+        ],
     ],
 
     'thumbnail' => [

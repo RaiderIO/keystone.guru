@@ -8,6 +8,7 @@ use App\Service\Telemetry\Dtos\TelemetryDataPoint;
 use App\Service\Telemetry\Logging\TelemetryServiceLoggingInterface;
 use App\Service\Telemetry\TelemetryService;
 use App\Service\Telemetry\TelemetryServiceInterface;
+use Illuminate\Contracts\Cache\Repository as CacheRepository;
 use Illuminate\Support\Carbon;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
@@ -18,6 +19,10 @@ use Tests\TestCases\PublicTestCase;
 final class TelemetryServiceTest extends PublicTestCase
 {
     private const string TEST_COMMAND_NAME = 'test:telemetryservicetest';
+
+    private const string SLOW_RUN_COMMAND_NAME = 'test:telemetryserviceslowrun';
+
+    private const string SLOW_RUN_STARTED_AT = '2020-03-08 12:00:00';
 
     #[Test]
     public function recordCommandRun_givenSuccessfulRun_persistsSuccessfulRow(): void
@@ -146,7 +151,7 @@ final class TelemetryServiceTest extends PublicTestCase
             ->method('recordDataPointsFailed')
             ->with(1, 'Database is down');
 
-        $telemetryService = new TelemetryService($telemetryMetricRepository, $log);
+        $telemetryService = new TelemetryService($telemetryMetricRepository, $this->app->make(CacheRepository::class), $log);
 
         // Act & Assert - no exception may escape
         $telemetryService->recordDataPoints([
@@ -164,14 +169,210 @@ final class TelemetryServiceTest extends PublicTestCase
 
         $log = $this->createStubPublic(TelemetryServiceLoggingInterface::class);
 
-        $telemetryService = new TelemetryService($telemetryMetricRepository, $log);
+        $telemetryService = new TelemetryService($telemetryMetricRepository, $this->app->make(CacheRepository::class), $log);
 
         // Act & Assert
         $telemetryService->recordDataPoints([]);
     }
 
+    #[Test]
+    public function recordCommandRun_givenRunAtTheFactorOfTheMedian_logsSlowRun(): void
+    {
+        // Arrange
+        $startedAt = Carbon::parse(self::SLOW_RUN_STARTED_AT);
+        $this->createSlowRunHistory($startedAt, [3000, 3000, 3000, 3000, 3000, 3000, 3000, 3000, 3000, 3000]);
+
+        $log = $this->createMockPublic(TelemetryServiceLoggingInterface::class);
+        $log->expects($this->once())
+            ->method('checkCommandRunDurationSlowRun')
+            ->with(self::SLOW_RUN_COMMAND_NAME, 15000.0, 3000.0, 10, 5.0);
+        $log->expects($this->never())
+            ->method('checkCommandRunDurationFailed');
+        $this->app->instance(TelemetryServiceLoggingInterface::class, $log);
+
+        $telemetryService = $this->app->make(TelemetryServiceInterface::class);
+
+        try {
+            // Act
+            $telemetryService->recordCommandRun(self::SLOW_RUN_COMMAND_NAME, 15000.0, true, $startedAt);
+        } finally {
+            $this->deleteSlowRunRows();
+        }
+    }
+
+    #[Test]
+    public function recordCommandRun_givenRunJustBelowTheFactorOfTheMedian_doesNotLogSlowRun(): void
+    {
+        // Arrange
+        $startedAt = Carbon::parse(self::SLOW_RUN_STARTED_AT);
+        $this->createSlowRunHistory($startedAt, [3000, 3000, 3000, 3000, 3000, 3000, 3000, 3000, 3000, 3000]);
+
+        $log = $this->createMockPublic(TelemetryServiceLoggingInterface::class);
+        $log->expects($this->never())
+            ->method('checkCommandRunDurationSlowRun');
+        $log->expects($this->never())
+            ->method('checkCommandRunDurationFailed');
+        $this->app->instance(TelemetryServiceLoggingInterface::class, $log);
+
+        $telemetryService = $this->app->make(TelemetryServiceInterface::class);
+
+        try {
+            // Act
+            $telemetryService->recordCommandRun(self::SLOW_RUN_COMMAND_NAME, 14999.0, true, $startedAt);
+        } finally {
+            $this->deleteSlowRunRows();
+        }
+    }
+
+    #[Test]
+    public function recordCommandRun_givenSlowRunUnderTheAbsoluteFloor_doesNotLogSlowRun(): void
+    {
+        // Arrange - 100x the median, but shorter than the 10 s floor
+        $startedAt = Carbon::parse(self::SLOW_RUN_STARTED_AT);
+        $this->createSlowRunHistory($startedAt, [99, 99, 99, 99, 99, 99, 99, 99, 99, 99]);
+
+        $log = $this->createMockPublic(TelemetryServiceLoggingInterface::class);
+        $log->expects($this->never())
+            ->method('checkCommandRunDurationSlowRun');
+        $log->expects($this->never())
+            ->method('checkCommandRunDurationFailed');
+        $this->app->instance(TelemetryServiceLoggingInterface::class, $log);
+
+        $telemetryService = $this->app->make(TelemetryServiceInterface::class);
+
+        try {
+            // Act
+            $telemetryService->recordCommandRun(self::SLOW_RUN_COMMAND_NAME, 9999.0, true, $startedAt);
+        } finally {
+            $this->deleteSlowRunRows();
+        }
+    }
+
+    #[Test]
+    public function recordCommandRun_givenTooFewRunsInTheWindow_doesNotLogSlowRun(): void
+    {
+        // Arrange - nine runs in the window; the tenth is older than the 7 day window and the eleventh failed
+        $startedAt = Carbon::parse(self::SLOW_RUN_STARTED_AT);
+        $this->createSlowRunHistory($startedAt, [1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000]);
+        TelemetryMetric::factory()->create([
+            'name'        => self::SLOW_RUN_COMMAND_NAME,
+            'value'       => 1000,
+            'recorded_at' => $startedAt->copy()->subDays(7)->subMinute(),
+        ]);
+        TelemetryMetric::factory()->create([
+            'name'        => self::SLOW_RUN_COMMAND_NAME,
+            'value'       => 1000,
+            'success'     => false,
+            'recorded_at' => $startedAt->copy()->subDay(),
+        ]);
+
+        $log = $this->createMockPublic(TelemetryServiceLoggingInterface::class);
+        $log->expects($this->never())
+            ->method('checkCommandRunDurationSlowRun');
+        $log->expects($this->never())
+            ->method('checkCommandRunDurationFailed');
+        $this->app->instance(TelemetryServiceLoggingInterface::class, $log);
+
+        $telemetryService = $this->app->make(TelemetryServiceInterface::class);
+
+        try {
+            // Act
+            $telemetryService->recordCommandRun(self::SLOW_RUN_COMMAND_NAME, 60000.0, true, $startedAt);
+        } finally {
+            $this->deleteSlowRunRows();
+        }
+    }
+
+    #[Test]
+    public function recordCommandRun_givenTwoSlowRunsWithinTheCooldown_logsSlowRunOnce(): void
+    {
+        // Arrange
+        $startedAt = Carbon::parse(self::SLOW_RUN_STARTED_AT);
+        $this->createSlowRunHistory($startedAt, [1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000]);
+
+        $log = $this->createMockPublic(TelemetryServiceLoggingInterface::class);
+        $log->expects($this->once())
+            ->method('checkCommandRunDurationSlowRun');
+        $log->expects($this->never())
+            ->method('checkCommandRunDurationFailed');
+        $this->app->instance(TelemetryServiceLoggingInterface::class, $log);
+
+        $telemetryService = $this->app->make(TelemetryServiceInterface::class);
+
+        try {
+            // Act
+            $telemetryService->recordCommandRun(self::SLOW_RUN_COMMAND_NAME, 60000.0, true, $startedAt);
+            $telemetryService->recordCommandRun(self::SLOW_RUN_COMMAND_NAME, 60000.0, true, $startedAt->copy()->addMinute());
+        } finally {
+            $this->deleteSlowRunRows();
+        }
+    }
+
+    #[Test]
+    public function recordCommandRun_givenFailedSlowRun_doesNotLogSlowRun(): void
+    {
+        // Arrange
+        $startedAt = Carbon::parse(self::SLOW_RUN_STARTED_AT);
+        $this->createSlowRunHistory($startedAt, [1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000]);
+
+        $log = $this->createMockPublic(TelemetryServiceLoggingInterface::class);
+        $log->expects($this->never())
+            ->method('checkCommandRunDurationSlowRun');
+        $log->expects($this->never())
+            ->method('checkCommandRunDurationFailed');
+        $this->app->instance(TelemetryServiceLoggingInterface::class, $log);
+
+        $telemetryService = $this->app->make(TelemetryServiceInterface::class);
+
+        try {
+            // Act
+            $telemetryService->recordCommandRun(self::SLOW_RUN_COMMAND_NAME, 60000.0, false, $startedAt);
+        } finally {
+            $this->deleteSlowRunRows();
+        }
+    }
+
+    #[Test]
+    public function recordCommandRun_givenMedianLookupThrows_logsCheckFailureAndDoesNotThrow(): void
+    {
+        // Arrange
+        $telemetryMetricRepository = $this->createMockPublic(TelemetryMetricRepositoryInterface::class);
+        $telemetryMetricRepository->expects($this->once())
+            ->method('getSchedulerCommandRunMedian')
+            ->willThrowException(new RuntimeException('Database is down'));
+
+        $log = $this->createMockPublic(TelemetryServiceLoggingInterface::class);
+        $log->expects($this->once())
+            ->method('checkCommandRunDurationFailed')
+            ->with(self::SLOW_RUN_COMMAND_NAME, 'Database is down');
+
+        $telemetryService = new TelemetryService($telemetryMetricRepository, $this->app->make(CacheRepository::class), $log);
+
+        // Act & Assert - no exception may escape
+        $telemetryService->recordCommandRun(self::SLOW_RUN_COMMAND_NAME, 60000.0, true);
+    }
+
     private function deleteTestRows(): void
     {
         TelemetryMetric::query()->where('name', self::TEST_COMMAND_NAME)->delete();
+    }
+
+    /**
+     * @param array<int, float|int> $durationsMs One successful run per entry, an hour apart, all before $startedAt
+     */
+    private function createSlowRunHistory(Carbon $startedAt, array $durationsMs): void
+    {
+        foreach ($durationsMs as $index => $durationMs) {
+            TelemetryMetric::factory()->create([
+                'name'        => self::SLOW_RUN_COMMAND_NAME,
+                'value'       => $durationMs,
+                'recorded_at' => $startedAt->copy()->subHours($index + 1),
+            ]);
+        }
+    }
+
+    private function deleteSlowRunRows(): void
+    {
+        TelemetryMetric::query()->where('name', self::SLOW_RUN_COMMAND_NAME)->delete();
     }
 }

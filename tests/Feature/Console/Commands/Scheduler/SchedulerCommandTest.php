@@ -3,6 +3,8 @@
 namespace Tests\Feature\Console\Commands\Scheduler;
 
 use App\Models\Telemetry\TelemetryMetric;
+use App\Repositories\Interfaces\Telemetry\TelemetryMetricRepositoryInterface;
+use App\Service\Telemetry\Logging\TelemetryServiceLoggingInterface;
 use Illuminate\Console\Command;
 use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Support\Facades\Artisan;
@@ -197,6 +199,33 @@ final class SchedulerCommandTest extends PublicTestCase
         // Arrange
         SchedulerCommandStub::$callable = static function (): void {
         };
+        Artisan::registerCommand(new SchedulerCommandStub());
+
+        // Act & Assert
+        $this->artisan('test:schedulercommandstub')
+            ->assertExitCode(Command::SUCCESS);
+    }
+
+    #[Test]
+    public function trackTime_givenSlowRunCheckThrows_returnsSuccess(): void
+    {
+        // Arrange
+        config()->set('keystoneguru.telemetry.slow_run_alert.min_duration_ms', 0);
+
+        $telemetryMetricRepository = $this->createMockPublic(TelemetryMetricRepositoryInterface::class);
+        $telemetryMetricRepository->method('insertBatch')->willReturn(true);
+        $telemetryMetricRepository->expects($this->once())
+            ->method('getSchedulerCommandRunMedian')
+            ->willThrowException(new RuntimeException('Database is down'));
+        $this->app->instance(TelemetryMetricRepositoryInterface::class, $telemetryMetricRepository);
+
+        $log = $this->createMockPublic(TelemetryServiceLoggingInterface::class);
+        $log->expects($this->once())
+            ->method('checkCommandRunDurationFailed')
+            ->with('test:schedulercommandstub', 'Database is down');
+        $this->app->instance(TelemetryServiceLoggingInterface::class, $log);
+
+        SchedulerCommandStub::$callable = static fn(): int => Command::SUCCESS;
         Artisan::registerCommand(new SchedulerCommandStub());
 
         // Act & Assert
