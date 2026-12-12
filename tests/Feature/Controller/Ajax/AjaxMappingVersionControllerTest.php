@@ -3,6 +3,7 @@
 namespace Tests\Feature\Controller\Ajax;
 
 use App\Models\Mapping\MappingVersion;
+use Illuminate\Support\Facades\Event;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
@@ -86,6 +87,31 @@ final class AjaxMappingVersionControllerTest extends AjaxPublicTestCase
         $mappingVersion->refresh();
         $this->assertSame(1200, $mappingVersion->timer_max_seconds);
         $this->assertFalse((bool)$mappingVersion->facade_enabled);
+    }
+
+    #[Test]
+    public function store_givenTheUpdateIsVetoed_returnsServerErrorAndKeepsTheMappingVersion(): void
+    {
+        // Arrange - a listener returning false is the only way Eloquent reports an update as not done
+        $mappingVersion = $this->createMappingVersion();
+        MappingVersion::updating(static fn(): bool => false);
+
+        try {
+            // Act
+            $response = $this->patchJson(sprintf('/ajax/admin/mappingVersion/%d', $mappingVersion->id), [
+                'timer_max_seconds' => 1800,
+                'facade_enabled'    => 1,
+            ]);
+
+            // Assert
+            $response->assertInternalServerError();
+            $this->assertSame(__('controller.generic.error.unexpected'), $response->getContent());
+            $mappingVersion->refresh();
+            $this->assertSame(1200, $mappingVersion->timer_max_seconds);
+        } finally {
+            // Remove only the listener registered above - flushEventListeners() would also wipe MappingVersion::boot()'s own
+            Event::forget(sprintf('eloquent.updating: %s', MappingVersion::class));
+        }
     }
 
     private function createMappingVersion(): MappingVersion

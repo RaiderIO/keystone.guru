@@ -170,13 +170,15 @@ final class AjaxBrushlineControllerTest extends DungeonRouteTestBase
         $polyline = PolylineFixtures::createPolyline($randomInvalidFloor);
 
         // Act
-        $response = $this->post(route('ajax.dungeonroute.brushline.create', ['dungeonRoute' => $this->dungeonRoute]), [
-            'floor_id' => $randomInvalidFloor->id,
-            'polyline' => $polyline,
-        ]);
+        $response = $this->withHeader('Accept', 'application/json')
+            ->post(route('ajax.dungeonroute.brushline.create', ['dungeonRoute' => $this->dungeonRoute]), [
+                'floor_id' => $randomInvalidFloor->id,
+                'polyline' => $polyline,
+            ]);
 
         // Assert
-        $response->assertStatus(422);
+        $response->assertUnprocessable();
+        $response->assertJsonValidationErrors(['floor_id' => __('controller.generic.error.floor_not_found_in_dungeon')]);
         $this->assertEquals(0, $this->dungeonRoute->brushLines()->count());
     }
 
@@ -239,7 +241,7 @@ final class AjaxBrushlineControllerTest extends DungeonRouteTestBase
             ]);
 
             // Assert - the client is told it failed, and nothing was left behind for it to trip over
-            $response->assertStatus(StatusCode::NOT_FOUND);
+            $response->assertInternalServerError();
             $this->assertEquals(0, $this->dungeonRoute->brushLines()->count());
             $this->assertEquals($polylinesBefore, Polyline::query()->count());
         } finally {
@@ -288,7 +290,7 @@ final class AjaxBrushlineControllerTest extends DungeonRouteTestBase
             ]));
 
             // Assert - the client is told it failed, and the brushline is still there to delete again
-            $response->assertStatus(StatusCode::NOT_FOUND);
+            $response->assertInternalServerError();
             $this->assertEquals(1, $this->dungeonRoute->brushLines()->count());
             $this->assertEquals($polylinesBefore, Polyline::query()->count());
         } finally {

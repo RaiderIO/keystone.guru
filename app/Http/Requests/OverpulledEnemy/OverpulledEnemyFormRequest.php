@@ -4,7 +4,9 @@ namespace App\Http\Requests\OverpulledEnemy;
 
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\KillZone\KillZone;
+use Illuminate\Auth\Access\Response;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Exists;
 
@@ -15,11 +17,18 @@ use Illuminate\Validation\Rules\Exists;
 class OverpulledEnemyFormRequest extends FormRequest
 {
     /**
-     * Determine if the user is authorized to make this request.
+     * Anyone who may view both the route and its live session may mark its overpulls.
      */
-    public function authorize(): bool
+    public function authorize(): Response
     {
-        return true;
+        $gate = Gate::forUser($this->user());
+
+        $dungeonRouteResponse = $gate->inspect('view', $this->getDungeonRoute());
+        if ($dungeonRouteResponse->denied()) {
+            return $dungeonRouteResponse;
+        }
+
+        return $gate->inspect('view', $this->route('liveSession'));
     }
 
     /** @return array<string, array<int, string|Exists>|string> */

@@ -10,13 +10,11 @@ use App\Models\DungeonStart;
 use App\Models\Mapping\MappingVersion;
 use App\Models\User;
 use App\Service\Coordinates\CoordinatesServiceInterface;
-use Exception;
 use Illuminate\Broadcasting\BroadcastException;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
-use Teapot\StatusCode\Http;
 use Throwable;
 
 class AjaxDungeonStartController extends AjaxMappingModelBaseController
@@ -39,28 +37,24 @@ class AjaxDungeonStartController extends AjaxMappingModelBaseController
         MappingVersion $mappingVersion,
         DungeonStart   $dungeonStart,
     ): Response {
-        try {
-            $dungeon = $dungeonStart->floor->dungeon;
-            if ($dungeonStart->delete()) {
-                if (Auth::check()) {
-                    /** @var User $user */
-                    $user = Auth::getUser();
+        $dungeon = $dungeonStart->floor->dungeon;
+        if ($dungeonStart->delete()) {
+            if (Auth::check()) {
+                /** @var User $user */
+                $user = Auth::getUser();
 
-                    try {
-                        broadcast(new DungeonStartDeletedEvent($dungeon, $user, $dungeonStart));
-                    } catch (BroadcastException) {
-                        // Ignore broadcast failures
-                    }
+                try {
+                    broadcast(new DungeonStartDeletedEvent($dungeon, $user, $dungeonStart));
+                } catch (BroadcastException) {
+                    // Ignore broadcast failures
                 }
-
-                // Trigger mapping changed event so the mapping gets saved across all environments
-                $this->mappingChanged($dungeonStart, null);
             }
 
-            $result = response()->noContent();
-        } catch (Exception) {
-            $result = response(__('controller.generic.error.not_found'), Http::NOT_FOUND);
+            // Trigger mapping changed event so the mapping gets saved across all environments
+            $this->mappingChanged($dungeonStart, null);
         }
+
+        $result = response()->noContent();
 
         return $result;
     }

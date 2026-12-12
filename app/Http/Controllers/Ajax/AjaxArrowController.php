@@ -5,16 +5,12 @@ namespace App\Http\Controllers\Ajax;
 use App\Events\Models\Arrow\ArrowChangedEvent;
 use App\Events\Models\Arrow\ArrowDeletedEvent;
 use App\Events\Models\ModelChangedEvent;
-use App\Http\Controllers\Traits\EnforcesDungeonRouteLimits;
-use App\Http\Controllers\Traits\ScopesToDungeonRoute;
-use App\Http\Controllers\Traits\ValidatesFloorId;
+use App\Exceptions\Model\ModelNotPersistedException;
 use App\Http\Requests\Arrow\APIArrowFormRequest;
 use App\Models\Arrow;
 use App\Models\DungeonRoute\DungeonRoute;
-use App\Models\DungeonRoute\DungeonRouteLimitType;
 use App\Models\User;
 use App\Service\Coordinates\CoordinatesServiceInterface;
-use Exception;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Broadcasting\BroadcastException;
 use Illuminate\Contracts\Routing\ResponseFactory;
@@ -23,18 +19,11 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Gate;
-use Illuminate\Validation\ValidationException;
 use Override;
-use Teapot\StatusCode\Http;
 use Throwable;
 
 class AjaxArrowController extends AjaxMappingModelBaseController
 {
-    use EnforcesDungeonRouteLimits;
-    use ScopesToDungeonRoute;
-    use ValidatesFloorId;
-
     /**
      * @return Arrow|Response
      *
@@ -47,38 +36,20 @@ class AjaxArrowController extends AjaxMappingModelBaseController
         DungeonRoute                $dungeonRoute,
         ?Arrow                      $arrow = null,
     ) {
-        $this->abortUnlessBelongsToDungeonRoute($dungeonRoute, $arrow);
-
-        Gate::authorize('edit', $dungeonRoute);
-        $this->abortIfDungeonRouteLimitReached($dungeonRoute, DungeonRouteLimitType::Arrows);
-
         $validated = $request->validated();
 
-        $result = $this->validateFloorId($validated['floor_id'], $dungeonRoute->dungeon_id);
-        if ($result !== null) {
-            return $result;
-        }
-
-        try {
-            $result = $this->storeModel(
-                $coordinatesService,
-                null,
-                array_merge($validated, [
-                    'dungeon_route_id' => $dungeonRoute->id,
-                    'polyline_id'      => $arrow?->polyline_id ?? -1, // @phpstan-ignore nullsafe.neverNull
-                ]),
-                Arrow::class,
-                $arrow,
-                null,
-                $dungeonRoute,
-            );
-        } catch (ValidationException $validationException) {
-            throw $validationException;
-        } catch (Exception) {
-            $result = response(__('controller.generic.error.not_found'), Http::NOT_FOUND);
-        }
-
-        return $result;
+        return $this->storeModel(
+            $coordinatesService,
+            null,
+            array_merge($validated, [
+                'dungeon_route_id' => $dungeonRoute->id,
+                'polyline_id'      => $arrow?->polyline_id ?? -1, // @phpstan-ignore nullsafe.neverNull
+            ]),
+            Arrow::class,
+            $arrow,
+            null,
+            $dungeonRoute,
+        );
     }
 
     /**
@@ -91,10 +62,6 @@ class AjaxArrowController extends AjaxMappingModelBaseController
      */
     public function show(CoordinatesServiceInterface $coordinatesService, DungeonRoute $dungeonRoute, Arrow $arrow): array
     {
-        $this->abortUnlessBelongsToDungeonRoute($dungeonRoute, $arrow);
-
-        Gate::authorize('view', $dungeonRoute);
-
         return [
             'model_data' => $arrow->polyline?->getCoordinatesData(
                 $coordinatesService,
@@ -124,43 +91,35 @@ class AjaxArrowController extends AjaxMappingModelBaseController
      */
     private function deleteArrow(Request $request, DungeonRoute $dungeonRoute, Arrow $arrow)
     {
-        $this->abortUnlessBelongsToDungeonRoute($dungeonRoute, $arrow);
-
-        Gate::authorize('edit', $dungeonRoute);
-
-        try {
-            $deleted = DB::transaction(function () use ($dungeonRoute, $arrow): bool {
-                // Nothing has been written yet, so there is nothing to roll back
-                if (!$arrow->delete()) {
-                    return false;
-                }
-
-                $this->dungeonRouteChanged($dungeonRoute, $arrow, null);
-
-                $dungeonRoute->touch();
-
-                return true;
-            });
-
-            if ($deleted) {
-                // Broadcast only once the delete is committed, so no listener can read pre-commit state
-                if (Auth::check()) {
-                    /** @var \App\Models\User $user */
-                    $user = Auth::getUser();
-
-                    try {
-                        broadcast(new ArrowDeletedEvent($dungeonRoute, $user, $arrow));
-                    } catch (BroadcastException) {
-                        // Ignore broadcast failures
-                    }
-                }
-
-                $result = response()->noContent();
-            } else {
-                $result = response(__('controller.arrow.error.unable_to_delete_arrow'), Http::INTERNAL_SERVER_ERROR);
+        $deleted = DB::transaction(function () use ($dungeonRoute, $arrow): bool {
+            // Nothing has been written yet, so there is nothing to roll back
+            if (!$arrow->delete()) {
+                return false;
             }
-        } catch (Exception) {
-            $result = response(__('controller.generic.error.not_found'), Http::NOT_FOUND);
+
+            $this->dungeonRouteChanged($dungeonRoute, $arrow, null);
+
+            $dungeonRoute->touch();
+
+            return true;
+        });
+
+        if ($deleted) {
+            // Broadcast only once the delete is committed, so no listener can read pre-commit state
+            if (Auth::check()) {
+                /** @var \App\Models\User $user */
+                $user = Auth::getUser();
+
+                try {
+                    broadcast(new ArrowDeletedEvent($dungeonRoute, $user, $arrow));
+                } catch (BroadcastException) {
+                    // Ignore broadcast failures
+                }
+            }
+
+            $result = response()->noContent();
+        } else {
+            throw new ModelNotPersistedException(__('controller.arrow.error.unable_to_delete_arrow'));
         }
 
         return $result;

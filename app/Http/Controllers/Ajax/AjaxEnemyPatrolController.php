@@ -10,14 +10,12 @@ use App\Models\EnemyPatrol;
 use App\Models\Mapping\MappingVersion;
 use App\Models\User;
 use App\Service\Coordinates\CoordinatesServiceInterface;
-use Exception;
 use Illuminate\Broadcasting\BroadcastException;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Teapot\StatusCode\Http;
 use Throwable;
 
 class AjaxEnemyPatrolController extends AjaxMappingModelBaseController
@@ -62,35 +60,31 @@ class AjaxEnemyPatrolController extends AjaxMappingModelBaseController
      */
     private function deleteEnemyPatrol(Request $request, MappingVersion $mappingVersion, EnemyPatrol $enemyPatrol): Response
     {
-        try {
-            $deleted = DB::transaction(function () use ($enemyPatrol): bool {
-                // Nothing has been written yet, so there is nothing to roll back
-                if (!$enemyPatrol->delete()) {
-                    return false;
-                }
-
-                // Trigger mapping changed event so the mapping gets saved across all environments
-                $this->mappingChanged($enemyPatrol, null);
-
-                return true;
-            });
-
-            // Broadcast only once the delete is committed, so no listener can read pre-commit state
-            if ($deleted && Auth::check()) {
-                /** @var User $user */
-                $user = Auth::getUser();
-
-                try {
-                    broadcast(new EnemyPatrolDeletedEvent($enemyPatrol->floor->dungeon, $user, $enemyPatrol));
-                } catch (BroadcastException) {
-                    // Ignore broadcast failures
-                }
+        $deleted = DB::transaction(function () use ($enemyPatrol): bool {
+            // Nothing has been written yet, so there is nothing to roll back
+            if (!$enemyPatrol->delete()) {
+                return false;
             }
 
-            $result = response()->noContent();
-        } catch (Exception) {
-            $result = response(__('controller.generic.error.not_found'), Http::NOT_FOUND);
+            // Trigger mapping changed event so the mapping gets saved across all environments
+            $this->mappingChanged($enemyPatrol, null);
+
+            return true;
+        });
+
+        // Broadcast only once the delete is committed, so no listener can read pre-commit state
+        if ($deleted && Auth::check()) {
+            /** @var User $user */
+            $user = Auth::getUser();
+
+            try {
+                broadcast(new EnemyPatrolDeletedEvent($enemyPatrol->floor->dungeon, $user, $enemyPatrol));
+            } catch (BroadcastException) {
+                // Ignore broadcast failures
+            }
         }
+
+        $result = response()->noContent();
 
         return $result;
     }

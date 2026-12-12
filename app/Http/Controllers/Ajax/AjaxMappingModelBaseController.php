@@ -191,7 +191,8 @@ abstract class AjaxMappingModelBaseController extends Controller
                 $this->addFacadeAttributes($coordinatesService, $facadeMappingVersion, $model);
             }
 
-            if (Auth::check()) {
+            $user = Auth::user();
+            if ($user !== null) {
                 /** @var Floor|null $floor */
                 $floor       = $model->getAttribute('floor');
                 $echoContext = $dungeonRoute ?? $floor->dungeon ?? throw new UnexpectedValueException(
@@ -199,7 +200,7 @@ abstract class AjaxMappingModelBaseController extends Controller
                 );
 
                 try {
-                    broadcast($this->getModelChangedEvent($coordinatesService, $echoContext, (Auth::user() ?? abort(403)), $model));
+                    broadcast($this->getModelChangedEvent($coordinatesService, $echoContext, $user, $model));
                 } catch (BroadcastException) {
                     // Ignore broadcast failures
                 }

@@ -13,13 +13,11 @@ use App\Models\Mapping\MappingVersion;
 use App\Models\User;
 use App\Repositories\Interfaces\DungeonTransportRepositoryInterface;
 use App\Service\Coordinates\CoordinatesServiceInterface;
-use Exception;
 use Illuminate\Broadcasting\BroadcastException;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
-use Teapot\StatusCode\Http;
 use Throwable;
 
 class AjaxDungeonTransportController extends AjaxMappingModelBaseController
@@ -50,30 +48,26 @@ class AjaxDungeonTransportController extends AjaxMappingModelBaseController
         MappingVersion                      $mappingVersion,
         DungeonTransport                    $dungeonTransport,
     ): Response {
-        try {
-            $dungeon = $dungeonTransport->floor->dungeon;
-            if ($dungeonTransport->delete()) {
-                $dungeonTransportRepository->unlinkTransportsLinkedTo($dungeonTransport->id);
+        $dungeon = $dungeonTransport->floor->dungeon;
+        if ($dungeonTransport->delete()) {
+            $dungeonTransportRepository->unlinkTransportsLinkedTo($dungeonTransport->id);
 
-                if (Auth::check()) {
-                    /** @var User $user */
-                    $user = Auth::getUser();
+            if (Auth::check()) {
+                /** @var User $user */
+                $user = Auth::getUser();
 
-                    try {
-                        broadcast(new DungeonTransportDeletedEvent($dungeon, $user, $dungeonTransport));
-                    } catch (BroadcastException) {
-                        // Ignore broadcast failures
-                    }
+                try {
+                    broadcast(new DungeonTransportDeletedEvent($dungeon, $user, $dungeonTransport));
+                } catch (BroadcastException) {
+                    // Ignore broadcast failures
                 }
-
-                // Trigger mapping changed event so the mapping gets saved across all environments
-                $this->mappingChanged($dungeonTransport, null);
             }
 
-            $result = response()->noContent();
-        } catch (Exception) {
-            $result = response(__('controller.generic.error.not_found'), Http::NOT_FOUND);
+            // Trigger mapping changed event so the mapping gets saved across all environments
+            $this->mappingChanged($dungeonTransport, null);
         }
+
+        $result = response()->noContent();
 
         return $result;
     }

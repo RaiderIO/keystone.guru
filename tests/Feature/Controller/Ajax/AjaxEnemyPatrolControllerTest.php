@@ -12,7 +12,6 @@ use Exception;
 use Illuminate\Support\Facades\Event;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
-use Teapot\StatusCode;
 use Tests\Feature\Traits\ActsAsNonAdmin;
 use Tests\Feature\Traits\ProvidesDungeon;
 use Tests\TestCases\AjaxPublicTestCase;
@@ -84,7 +83,7 @@ final class AjaxEnemyPatrolControllerTest extends AjaxPublicTestCase
             $response = $this->delete($this->deleteUrl($enemyPatrol));
 
             // Assert - the client is told it failed, and the patrol is still there to delete again
-            $response->assertStatus(StatusCode::NOT_FOUND);
+            $response->assertInternalServerError();
             $this->assertNotNull(EnemyPatrol::find($enemyPatrol->id));
             $this->assertNotNull(Polyline::find($polylineId));
         } finally {
