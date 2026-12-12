@@ -71,7 +71,6 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\App;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Override;
@@ -1383,13 +1382,11 @@ class DungeonRoute extends Model implements TracksPageViewInterface
     }
 
     /**
-     * @return float|null Gets the rating the current user (whoever is logged in atm) has given this dungeon route.
+     * @return float|null The rating the user has given this dungeon route, or null for a guest or no rating.
      */
-    public function getRatingByCurrentUser(): ?float
+    public function getRatingByUser(?User $user): ?float
     {
         $result = null;
-        /** @var User|null $user */
-        $user = Auth::user();
         if ($user !== null) {
             $result = DungeonRouteRating::where('dungeon_route_id', $this->id)
                 ->where('user_id', $user->id)
@@ -1399,23 +1396,13 @@ class DungeonRoute extends Model implements TracksPageViewInterface
         return $result;
     }
 
-    public function isFavoritedByCurrentUser(): bool
+    public function isFavoritedByUser(?User $user): bool
     {
-        // Use relationship caching instead of favorites() to save some queries
-        return Auth::check() && $this->favorites()->where('user_id', Auth::id())->exists();
+        return $user !== null && $this->favorites()->where('user_id', $user->id)->exists();
     }
 
-    /**
-     * @param  User|null $user
-     * @return bool
-     */
-    public function isOwnedByUser(?User $user = null): bool
+    public function isOwnedByUser(?User $user): bool
     {
-        // Can't have a function as a default value
-        if ($user === null) {
-            $user = Auth::user();
-        }
-
         return $user !== null && $this->author_id === $user->id;
     }
 
@@ -1626,10 +1613,10 @@ class DungeonRoute extends Model implements TracksPageViewInterface
         return $subTitle;
     }
 
-    public function trackPageView(int $source): bool
+    public function trackPageView(?User $user, string $sessionId, int $source): bool
     {
         // Handle route views counting
-        if ($result = PageView::trackPageView($this->id, DungeonRoute::class, $source)) {
+        if ($result = PageView::trackPageView($user, $sessionId, $this->id, DungeonRoute::class, $source)) {
             // Do not update the updated_at time - triggering a refresh of the thumbnails
             $this->timestamps = false;
             if ($source === self::PAGE_VIEW_SOURCE_VIEW_ROUTE) {

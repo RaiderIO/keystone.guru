@@ -153,7 +153,7 @@ class DungeonHeatmapController extends Controller
         } else {
             $floor = $resolvedFloor->floor;
 
-            $dungeon->trackPageView(Dungeon::PAGE_VIEW_SOURCE_VIEW_DUNGEON);
+            $dungeon->trackPageView($request->user(), $request->session()->getId(), Dungeon::PAGE_VIEW_SOURCE_VIEW_DUNGEON);
 
             /** @var \App\Models\User|null $user */
             $user = Auth::user();
@@ -255,7 +255,7 @@ class DungeonHeatmapController extends Controller
 
         $heatmapActive = $dungeon->heatmap_enabled || isset($validated['token']);
 
-        $dungeon->trackPageView(Dungeon::PAGE_VIEW_SOURCE_VIEW_DUNGEON_HEATMAP_EMBED);
+        $dungeon->trackPageView($request->user(), $request->session()->getId(), Dungeon::PAGE_VIEW_SOURCE_VIEW_DUNGEON_HEATMAP_EMBED);
 
         return view('dungeon.heatmap.gameversion.embed', array_merge($this->getFilterSettings($mostRecentSeason), [
             'gameVersion'             => $gameVersion,

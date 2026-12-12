@@ -380,6 +380,51 @@ final class DungeonRouteCollectionTest extends PublicTestCase
         }
     }
 
+    #[Test]
+    public function isOwnedByUser_givenTheOwner_returnsTrue(): void
+    {
+        $owner                  = null;
+        $dungeonRouteCollection = null;
+
+        try {
+            // Arrange
+            $owner                  = User::factory()->create();
+            $dungeonRouteCollection = DungeonRouteCollection::factory()->create(['user_id' => $owner->id]);
+
+            // Act
+            $result = $dungeonRouteCollection->isOwnedByUser($owner);
+
+            // Assert
+            $this->assertTrue($result);
+        } finally {
+            $dungeonRouteCollection?->delete();
+            $owner?->delete();
+        }
+    }
+
+    #[Test]
+    public function isOwnedByUser_givenNoUserWhileTheOwnerIsAuthenticated_returnsFalse(): void
+    {
+        $owner                  = null;
+        $dungeonRouteCollection = null;
+
+        try {
+            // Arrange
+            $owner                  = User::factory()->create();
+            $dungeonRouteCollection = DungeonRouteCollection::factory()->create(['user_id' => $owner->id]);
+            $this->actingAs($owner);
+
+            // Act
+            $result = $dungeonRouteCollection->isOwnedByUser(null);
+
+            // Assert
+            $this->assertFalse($result);
+        } finally {
+            $dungeonRouteCollection?->delete();
+            $owner?->delete();
+        }
+    }
+
     private function createTeam(): Team
     {
         return Team::create([

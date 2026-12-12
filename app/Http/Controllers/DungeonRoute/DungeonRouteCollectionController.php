@@ -275,7 +275,7 @@ class DungeonRouteCollectionController extends Controller
                 $dungeonRouteCollection->dungeonRoutes,
             ),
             // The picker lists the acting user's own routes, so it only offers what may join when that is the owner
-            'mayAddDungeonRoutes' => $dungeonRouteCollection->isOwnedByUser(),
+            'mayAddDungeonRoutes' => $dungeonRouteCollection->isOwnedByUser($user),
             // Scoped to the collection's own owner, not the acting user - an admin editing someone
             // else's collection must not be told the owner has no routes
             'hasOwnDungeonRoutes' => $dungeonRouteRepository->hasRoutesWithoutExpiryByAuthor($dungeonRouteCollection->user)

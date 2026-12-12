@@ -5,8 +5,6 @@ namespace App\Models;
 use Eloquent;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Session;
 
 /**
  * @property int      $id
@@ -42,15 +40,15 @@ class PageView extends Model
     /**
      * Tracks a view for this model. The view may not track if there's a recent view, and we're still in the same 'session'.
      *
-     * @return bool True if the page view was tracked, false if it was not.
+     * @param  User|null $user      The viewer, or null for a guest
+     * @param  string    $sessionId The viewer's session ID, which keeps track of guests
+     * @return bool      True if the page view was tracked, false if it was not.
      */
-    public static function trackPageView(int $modelId, string $modelClass, ?int $source = null): bool
+    public static function trackPageView(?User $user, string $sessionId, int $modelId, string $modelClass, ?int $source = null): bool
     {
         $result = false;
 
-        $userId = (int)(Auth::id() ?: -1);
-        // PHP session ID for keeping track of guests
-        $sessionId = Session::getId();
+        $userId = $user === null ? -1 : $user->id;
 
         $mostRecentPageView = PageView::getMostRecentPageView($userId, $sessionId, $modelId, $modelClass);
 

@@ -710,10 +710,10 @@ class Dungeon extends Model implements CombatLogCriterionModelInterface, Mapping
         return $this->id;
     }
 
-    public function trackPageView(int $source = 0): bool
+    public function trackPageView(?User $user, string $sessionId, int $source = 0): bool
     {
         // Handle route views counting
-        if ($result = PageView::trackPageView($this->id, Dungeon::class, $source)) {
+        if ($result = PageView::trackPageView($user, $sessionId, $this->id, Dungeon::class, $source)) {
             // Do not update the updated_at time - triggering a refresh of the thumbnails
             $this->timestamps = false;
 
