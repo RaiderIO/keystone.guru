@@ -3,6 +3,7 @@
 namespace App\Logging;
 
 use Illuminate\Database\QueryException;
+use PDOException;
 use Throwable;
 
 /**
@@ -53,6 +54,13 @@ final class SensitiveDataRedactor
         'code',
         'state',
     ];
+
+    /**
+     * MySQL errors that quote the offending value, e.g. `Duplicate entry 'x@example.com' for key 'users_email_unique'`
+     * or `Incorrect integer value: 'abc' for column 'id'`. The value runs up to the clause that follows it, since the
+     * server does not escape quotes inside it.
+     */
+    private const string DATABASE_ERROR_VALUE_PATTERN = "/(Duplicate entry|value:) '.*?'(?= for (?:key|column) | at row |\\s*(?:\\(|$))/s";
 
     /**
      * The browser scrubber matches exact key names (case-insensitively) rather than the patterns above, so it gets the
@@ -167,7 +175,7 @@ final class SensitiveDataRedactor
     /**
      * An exception's message as it may appear in a report. A `QueryException`'s own message interpolates every query
      * binding (e-mail addresses, password hashes, tokens), so it is rebuilt from the driver error and the SQL with its
-     * `?` placeholders.
+     * `?` placeholders; a value the driver error itself quotes is replaced by `?` as well.
      */
     public static function exceptionMessage(Throwable $exception): string
     {
@@ -184,7 +192,12 @@ final class SensitiveDataRedactor
             );
         }
 
-        return self::scrubString($exception->getMessage());
+        $message = $exception->getMessage();
+        if ($exception instanceof PDOException) {
+            $message = preg_replace(self::DATABASE_ERROR_VALUE_PATTERN, "$1 '?'", $message) ?? $message;
+        }
+
+        return self::scrubString($message);
     }
 
     /**

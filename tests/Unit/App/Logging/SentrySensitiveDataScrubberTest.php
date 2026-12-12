@@ -71,6 +71,26 @@ final class SentrySensitiveDataScrubberTest extends PublicTestCase
         self::assertStringContainsString('insert into `users` (`email`, `password`) values (?, ?)', $value);
     }
 
+    #[Test]
+    public function apply_givenDriverErrorQuotingABoundValue_redactsTheValueInTheDriverException(): void
+    {
+        // Arrange
+        $driverException = new PDOException("SQLSTATE[23000]: Integrity constraint violation: 1062 Duplicate entry 'leaky.user@example.com' for key 'users_email_unique'");
+        $queryException  = new QueryException('mysql::write', 'insert into `users` (`email`) values (?)', [self::LEAKED_EMAIL], $driverException);
+        $event           = Event::createEvent();
+        $event->setExceptions([new ExceptionDataBag($driverException), new ExceptionDataBag($queryException)]);
+
+        // Act
+        $result = SensitiveDataScrubber::apply($event, EventHint::fromArray(['exception' => $queryException]));
+        self::assertNotNull($result);
+
+        // Assert
+        self::assertSame(
+            "SQLSTATE[23000]: Integrity constraint violation: 1062 Duplicate entry '?' for key 'users_email_unique'",
+            $result->getExceptions()[0]->getValue(),
+        );
+    }
+
     /**
      * The SDK records each frame's function arguments, and every database frame below the query builder takes the
      * bindings as `$bindings`.
