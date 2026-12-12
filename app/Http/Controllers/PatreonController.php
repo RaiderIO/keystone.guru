@@ -2,12 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\User;
 use App\Service\Patreon\Dtos\LinkToUserIdResult;
 use App\Service\Patreon\PatreonApiServiceInterface;
 use App\Service\Patreon\PatreonServiceInterface;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Session;
 
 class PatreonController extends Controller
@@ -17,8 +17,11 @@ class PatreonController extends Controller
      */
     public function unlink(Request $request): RedirectResponse
     {
+        /** @var User $user */
+        $user = $request->user();
+
         // If it was linked, delete it
-        optional((Auth::user() ?? abort(403))->patreonUserLink)->delete();
+        $user->patreonUserLink?->delete();
 
         Session::flash('status', __('controller.patreon.flash.unlink_successful'));
 
@@ -48,7 +51,10 @@ class PatreonController extends Controller
             // Replace http://localhost:5000/oauth/redirect with your own uri
             $redirectUri = route('patreon.link');
 
-            $linkResult = $patreonService->linkToUserAccount((Auth::user() ?? abort(403)), $code, $redirectUri);
+            /** @var User $user */
+            $user = $request->user();
+
+            $linkResult = $patreonService->linkToUserAccount($user, $code, $redirectUri);
 
             match ($linkResult) {
                 LinkToUserIdResult::LinkSuccessful        => Session::flash('status', __('controller.patreon.flash.link_successful')),

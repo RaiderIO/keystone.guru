@@ -23,6 +23,8 @@ use App\Http\Middleware\TracksUserIpAddress;
 use App\Http\Middleware\TrustProxies;
 use App\Http\Middleware\ViewCacheBuster;
 use App\Service\CombatLog\Exceptions\CombatLogSegmentDownloadFailedException;
+use App\Service\Notification\Exceptions\NotificationNotVisibleException;
+use App\Service\Team\Exceptions\TeamMemberRemovalFailedException;
 use Barryvdh\LaravelIdeHelper\IdeHelperServiceProvider;
 use BeyondCode\ServerTiming\Middleware\ServerTimingMiddleware;
 use Illuminate\Contracts\Session\Middleware\AuthenticatesSessions;
@@ -40,6 +42,9 @@ use Laravel\Tinker\TinkerServiceProvider;
 use Psr\Log\LogLevel;
 use Sentry\Laravel\Integration;
 use SocialiteProviders\Manager\ServiceProvider;
+use Symfony\Component\HttpKernel\Exception\HttpException;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Teapot\StatusCode;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withProviders([
@@ -137,6 +142,11 @@ return Application::configure(basePath: dirname(__DIR__))
         // spend elsewhere. Only the aggregate rate matters, which combatlog:reportpollinghealth
         // already reports on separately at error level.
         $exceptions->level(CombatLogSegmentDownloadFailedException::class, LogLevel::WARNING);
+
+        // Mapped to an HTTP exception so they render with its status; App\Exceptions\Handler::$dontReport lists them
+        $exceptions->map(NotificationNotVisibleException::class, static fn(NotificationNotVisibleException $e) => new NotFoundHttpException($e->getMessage(), $e));
+        // Team::removeMember() logs why it failed
+        $exceptions->map(TeamMemberRemovalFailedException::class, static fn(TeamMemberRemovalFailedException $e) => new HttpException(StatusCode::INTERNAL_SERVER_ERROR, $e->getMessage(), $e));
 
         // On top of Laravel's own current_password, password and password_confirmation
         $exceptions->dontFlash(['new_password', 'new_password-confirm']);

@@ -13,10 +13,8 @@ use Exception;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
-use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 use Session;
-use Teapot\StatusCode\Http;
 
 class UserController extends Controller
 {
@@ -37,8 +35,6 @@ class UserController extends Controller
 
     public function delete(Request $request, User $user): RedirectResponse
     {
-        Gate::authorize('adminDelete', $user);
-
         try {
             $user->delete();
             Session::flash('status', __('controller.user.flash.account_deleted_successfully'));
@@ -54,8 +50,11 @@ class UserController extends Controller
         User                            $user,
         PatreonServiceInterface         $patreonService,
     ): RedirectResponse {
+        /** @var User $admin */
+        $admin = $request->user();
+
         try {
-            $patreonService->grantAllBenefits($user, ($request->user() ?? abort(403)), $request->reason());
+            $patreonService->grantAllBenefits($user, $admin, $request->reason());
 
             Session::flash('status', __('controller.user.flash.all_benefits_granted_successfully'));
         } catch (Exception) {
@@ -70,22 +69,16 @@ class UserController extends Controller
      */
     public function storePatreonBenefits(UserPatreonBenefitsFormRequest $request, User $user): Response
     {
-        $newPatreonBenefitIds = $request->patreonBenefitIds();
+        // Remove old patreon benefits
+        $request->getPatreonUserLink()->patreonUserBenefits()->delete();
 
-        if (isset($user->patreonUserLink)) {
-            // Remove old patreon benefits
-            $user->patreonUserLink->patreonUserBenefits()->delete();
-
-            foreach ($newPatreonBenefitIds as $newPatreonBenefitId) {
-                PatreonUserBenefit::create([
-                    'patreon_user_link_id' => $user->patreon_user_link_id,
-                    'patreon_benefit_id'   => $newPatreonBenefitId,
-                ]);
-            }
-
-            return response()->noContent();
-        } else {
-            return response(__('controller.user.flash.user_is_not_a_patron'), Http::BAD_REQUEST);
+        foreach ($request->patreonBenefitIds() as $newPatreonBenefitId) {
+            PatreonUserBenefit::create([
+                'patreon_user_link_id' => $user->patreon_user_link_id,
+                'patreon_benefit_id'   => $newPatreonBenefitId,
+            ]);
         }
+
+        return response()->noContent();
     }
 }

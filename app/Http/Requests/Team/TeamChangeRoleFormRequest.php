@@ -13,7 +13,8 @@ use Illuminate\Validation\Rule;
 class TeamChangeRoleFormRequest extends FormRequest
 {
     /**
-     * Determine if the user is authorized to make this request.
+     * TeamMemberServiceInterface::changeRole() authorizes the change: the policy reads the team's roles, so the check
+     * only holds under the team's row lock.
      */
     public function authorize(): bool
     {

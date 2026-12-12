@@ -5,10 +5,10 @@ namespace App\Http\Controllers\AdminTools;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\AdminToolsBannedIpAddressStoreRequest;
 use App\Models\BannedIpAddress;
+use App\Models\User;
 use App\Service\BannedIpAddress\BannedIpAddressServiceInterface;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 use Session;
 
@@ -28,11 +28,14 @@ class AdminToolsBannedIpAddressController extends Controller
         AdminToolsBannedIpAddressStoreRequest $request,
         BannedIpAddressServiceInterface       $bannedIpAddressService,
     ): RedirectResponse {
+        /** @var User $user */
+        $user = $request->user();
+
         $bannedIpAddressService->ban(
             $request->string('ip_address')->toString(),
             $request->string('reason')->toString() === '' ? null : $request->string('reason')->toString(),
             $request->filled('expires_at') ? Carbon::parse($request->string('expires_at')->toString()) : null,
-            (int)Auth::id(),
+            $user->id,
         );
 
         Session::flash('status', __('controller.admintools.flash.banned_ip_address_added'));

@@ -2,10 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\ProfileApiTokenDestroyFormRequest;
 use App\Http\Requests\ProfileApiTokenFormRequest;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Session;
 use Laravel\Passport\Passport;
 
@@ -18,7 +18,7 @@ class ProfileApiTokenController extends Controller
     public function store(ProfileApiTokenFormRequest $request): RedirectResponse
     {
         /** @var User $user */
-        $user = Auth::user();
+        $user = $request->user();
 
         $validated = $request->validated();
 
@@ -31,18 +31,8 @@ class ProfileApiTokenController extends Controller
         return redirect()->to(sprintf('%s#api-tokens', route('profile.edit')));
     }
 
-    public function destroy(string $tokenId): RedirectResponse
+    public function destroy(ProfileApiTokenDestroyFormRequest $request, string $tokenId): RedirectResponse
     {
-        /** @var User $user */
-        $user = Auth::user();
-
-        $tokenExists = Passport::token()->newQuery()
-            ->where('user_id', $user->id)
-            ->whereKey($tokenId)
-            ->exists();
-
-        abort_unless($tokenExists, 404);
-
         // A refresh token left live after its access token is revoked could keep minting tokens, unlisted on the profile
         Passport::token()->getConnection()->transaction(static function () use ($tokenId): void {
             Passport::token()->newQuery()->whereKey($tokenId)->update(['revoked' => true]);

@@ -171,7 +171,7 @@ Route::middleware(['viewcachebuster', 'language', 'debugbarmessagelogger', 'read
     Route::middleware('throttle:oauth')->group(static function () {
         Route::get('login/google', [GoogleLoginController::class, 'redirectToProvider'])->name('login.google');
         Route::get('login/google/callback', [GoogleLoginController::class, 'handleProviderCallback'])->name('login.google.callback');
-        Route::get('login/battlenet', [BattleNetLoginController::class, 'redirectToProvider'])->name('login.battlenet');
+        Route::get('login/battlenet', [BattleNetLoginController::class, 'redirectToRegionProvider'])->name('login.battlenet');
         Route::get('login/battlenet/callback', [BattleNetLoginController::class, 'handleProviderCallback'])->name('login.battlenet.callback');
         Route::get('login/discord', [DiscordLoginController::class, 'redirectToProvider'])->name('login.discord');
         Route::get('login/discord/callback', [DiscordLoginController::class, 'handleProviderCallback'])->name('login.discord.callback');
@@ -564,7 +564,7 @@ Route::middleware(['viewcachebuster', 'language', 'debugbarmessagelogger', 'read
             });
             Route::get('spells', [SpellController::class, 'get'])->name('admin.spells');
             Route::prefix('user')->group(static function () {
-                Route::delete('{user}/delete', [UserController::class, 'delete'])->name('admin.user.delete');
+                Route::delete('{user}/delete', [UserController::class, 'delete'])->can('adminDelete', 'user')->name('admin.user.delete');
                 // POST rather than GET: granting hands out paid benefits for free and now carries a required reason (#4385)
                 Route::post('{user}/grantAllBenefits', [UserController::class, 'grantAllBenefits'])->name('admin.user.grantallbenefits');
             });
@@ -575,7 +575,7 @@ Route::middleware(['viewcachebuster', 'language', 'debugbarmessagelogger', 'read
             Route::prefix('dungeonroute')->group(static function () {
                 Route::get('{dungeonRoute:id}', [AdminDungeonRouteController::class, 'edit'])->name('admin.dungeonroute.edit');
                 Route::patch('{dungeonRoute:id}', [AdminDungeonRouteController::class, 'update'])->name('admin.dungeonroute.update');
-                Route::delete('{dungeonRoute:id}', [AdminDungeonRouteController::class, 'destroy'])->name('admin.dungeonroute.delete');
+                Route::delete('{dungeonRoute:id}', [AdminDungeonRouteController::class, 'destroy'])->can('delete', 'dungeonRoute')->name('admin.dungeonroute.delete');
                 Route::post('{dungeonRoute:id}/claim', [AdminDungeonRouteController::class, 'claim'])->name('admin.dungeonroute.claim');
             });
             Route::prefix('tools')->group(static function () {
@@ -708,10 +708,10 @@ Route::middleware(['viewcachebuster', 'language', 'debugbarmessagelogger', 'read
         Route::prefix('tag')->group(static function () {
             Route::middleware('throttle:create-tag')->group(static function () {
                 Route::post('/', [AjaxTagController::class, 'store'])->name('ajax.tag.create');
-                Route::delete('/{tag}', [AjaxTagController::class, 'delete'])->name('ajax.tag.delete');
+                Route::delete('/{tag}', [AjaxTagController::class, 'delete'])->can('delete', 'tag')->name('ajax.tag.delete');
 
                 Route::put('/{tag}/all', [AjaxTagController::class, 'updateAll'])->name('ajax.tag.updateall');
-                Route::delete('/{tag}/all', [AjaxTagController::class, 'deleteAll'])->name('ajax.tag.deleteall');
+                Route::delete('/{tag}/all', [AjaxTagController::class, 'deleteAll'])->can('deleteAll', 'tag')->name('ajax.tag.deleteall');
             });
         });
         Route::middleware(sprintf('feature_active:%s', WalkGraphLayer::class))->group(static function () {
@@ -755,7 +755,7 @@ Route::middleware(['viewcachebuster', 'language', 'debugbarmessagelogger', 'read
             Route::post('/profile/adfree/{user:public_key}', [AjaxProfileController::class, 'addAdFreeGiveaway']);
             Route::delete('/profile/adfree/{user:public_key}', [AjaxProfileController::class, 'removeAdFreeGiveaway']);
             Route::middleware('throttle:follow-creator')->group(static function () {
-                Route::post('/profile/{user:public_key}/follow', [AjaxProfileController::class, 'follow'])->name('ajax.profile.follow');
+                Route::post('/profile/{user:public_key}/follow', [AjaxProfileController::class, 'follow'])->can('follow', 'user')->name('ajax.profile.follow');
                 Route::delete('/profile/{user:public_key}/follow', [AjaxProfileController::class, 'followDelete'])->name('ajax.profile.follow.delete');
             });
 
@@ -952,7 +952,7 @@ Route::middleware(['viewcachebuster', 'language', 'debugbarmessagelogger', 'read
                 Route::post('/route/{dungeonroute}', [AjaxTeamController::class, 'addRoute']);
                 Route::delete('/member/{user}', [AjaxTeamController::class, 'removeMember']);
                 Route::delete('/route/{dungeonroute}', [AjaxTeamController::class, 'removeRoute']);
-                Route::post('/refreshlink', [AjaxTeamController::class, 'refreshInviteLink']);
+                Route::post('/refreshlink', [AjaxTeamController::class, 'refreshInviteLink'])->can('refresh-invite-link', 'team');
                 // Ad-free giveaway
                 Route::post('/member/{user}/adfree', [AjaxTeamController::class, 'addAdFreeGiveaway']);
                 Route::delete('/member/{user}/adfree', [AjaxTeamController::class, 'removeAdFreeGiveaway']);

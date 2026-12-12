@@ -4,6 +4,7 @@ namespace Tests\Feature\Controller\Ajax;
 
 use App\Models\Laratrust\Role;
 use App\Models\User;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\AjaxPublicTestCase;
@@ -156,6 +157,47 @@ final class AjaxUserControllerUpdateRoleTest extends AjaxPublicTestCase
             $target?->delete();
             $admin?->delete();
         }
+    }
+
+    #[Test]
+    #[DataProvider('upperCasedAdminRoleChangeProvider')]
+    public function updateRole_givenUpperCasedRoleByAdminWhoIsNotASuperAdmin_returnsForbidden(string $role, bool $targetIsAdmin): void
+    {
+        $admin  = null;
+        $target = null;
+
+        try {
+            // Arrange - the role name matches its row case-insensitively, the policy compares it exactly
+            $admin = $this->createAdmin();
+            config(['keystoneguru.super_admin_user_ids' => []]);
+            $this->actingAs($admin);
+            $target = $this->createPlainUser();
+            if ($targetIsAdmin) {
+                $target->addRole(Role::ROLE_ADMIN);
+            }
+            $rolesBefore = $this->roleNamesOf($target);
+
+            // Act
+            $response = $this->postJson($this->url($target), ['role' => $role, 'grant' => true]);
+
+            // Assert
+            $response->assertForbidden();
+            $this->assertEqualsCanonicalizing($rolesBefore, $this->roleNamesOf($target));
+        } finally {
+            $target?->delete();
+            $admin?->delete();
+        }
+    }
+
+    /**
+     * @return array<string, array{string, bool}>
+     */
+    public static function upperCasedAdminRoleChangeProvider(): array
+    {
+        return [
+            'grant ADMIN'            => [strtoupper(Role::ROLE_ADMIN), false],
+            'reset an admin to USER' => [strtoupper(Role::ROLE_USER), true],
+        ];
     }
 
     #[Test]

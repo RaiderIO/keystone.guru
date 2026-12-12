@@ -19,6 +19,7 @@ use App\Service\Notification\Dtos\NotificationPruneResult;
 use App\Service\Notification\Dtos\NotificationVisibility;
 use App\Service\Notification\Dtos\RenderedNotification;
 use App\Service\Notification\Enums\NotificationTargetKind;
+use App\Service\Notification\Exceptions\NotificationNotVisibleException;
 use App\Service\Notification\Logging\NotificationServiceLoggingInterface;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -276,26 +277,26 @@ class NotificationService implements NotificationServiceInterface
     /**
      * {@inheritDoc}
      */
-    public function markRead(User $user, int $notificationMessageId): bool
+    public function markRead(User $user, int $notificationMessageId): void
     {
         $notificationMessage = $this->notificationMessageRepository->find($notificationMessageId);
 
         if ($notificationMessage === null) {
-            return false;
+            throw new NotificationNotVisibleException();
         }
 
         // An expired notification is not in the feed, so there is nothing of it to mark
         if ($notificationMessage->isExpired()) {
             $this->log->markReadNotVisible(notificationMessageId: $notificationMessageId, userId: $user->id);
 
-            return false;
+            throw new NotificationNotVisibleException();
         }
 
         if ($notificationMessage->isGlobal()) {
             if (!$this->isGlobalVisibleTo($user, $notificationMessage)) {
                 $this->log->markReadNotVisible(notificationMessageId: $notificationMessageId, userId: $user->id);
 
-                return false;
+                throw new NotificationNotVisibleException();
             }
 
             $this->globalNotificationReadRepository->markRead($user->id, $notificationMessage->id, Carbon::now());
@@ -305,15 +306,13 @@ class NotificationService implements NotificationServiceInterface
             if (!$this->userNotificationRepository->existsForUserAndMessage($user->id, $notificationMessage->id)) {
                 $this->log->markReadNotVisible(notificationMessageId: $notificationMessageId, userId: $user->id);
 
-                return false;
+                throw new NotificationNotVisibleException();
             }
 
             $this->userNotificationRepository->markReadForUser($user->id, $notificationMessage->id, Carbon::now());
         }
 
         $this->forgetUnreadCounts([$user->id]);
-
-        return true;
     }
 
     /**

@@ -9,6 +9,7 @@ use App\Repositories\Interfaces\Patreon\PatreonManualGrantRepositoryInterface;
 use App\Service\Patreon\Dtos\ManualGrantOverviewRow;
 use App\Service\Patreon\PatreonServiceInterface;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\View\View;
 use Session;
@@ -23,10 +24,14 @@ class AdminToolsPatreonGrantsController extends Controller
     }
 
     public function revoke(
+        Request                 $request,
         User                    $user,
         PatreonServiceInterface $patreonService,
     ): RedirectResponse {
-        if ($patreonService->revokeManualGrant($user, auth()->user() ?? abort(403))) {
+        /** @var User $admin */
+        $admin = $request->user();
+
+        if ($patreonService->revokeManualGrant($user, $admin)) {
             Session::flash('status', __('controller.admintools.flash.patreon_manual_grant_revoked', ['user' => $user->name]));
         } else {
             Session::flash('warning', __('controller.admintools.flash.patreon_manual_grant_nothing_to_revoke', ['user' => $user->name]));
