@@ -3,13 +3,13 @@
 namespace App\Http\Controllers\Speedrun;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Speedrun\DungeonSpeedrunRequiredNpcDeleteFormRequest;
 use App\Http\Requests\Speedrun\DungeonSpeedrunRequiredNpcsFormRequest;
 use App\Models\Dungeon;
 use App\Models\Floor\Floor;
 use App\Models\Speedrun\DungeonSpeedrunRequiredNpc;
 use App\Models\Speedrun\DungeonSpeedrunRequiredNpcNpc;
 use App\Service\Npc\NpcServiceInterface;
-use Exception;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -45,8 +45,6 @@ class DungeonSpeedrunRequiredNpcsController extends Controller
         Floor                                  $floor,
         int                                    $difficulty,
     ): RedirectResponse {
-        $this->abortUnlessFloorOfDungeon($dungeon, $floor);
-
         $validated = $request->validated();
 
         $parent = DungeonSpeedrunRequiredNpc::create([
@@ -79,23 +77,16 @@ class DungeonSpeedrunRequiredNpcsController extends Controller
     }
 
     public function delete(
-        Request                    $request,
-        Dungeon                    $dungeon,
-        Floor                      $floor,
-        int                        $difficulty,
-        DungeonSpeedrunRequiredNpc $dungeonspeedrunrequirednpc,
+        DungeonSpeedrunRequiredNpcDeleteFormRequest $request,
+        Dungeon                                     $dungeon,
+        Floor                                       $floor,
+        int                                         $difficulty,
+        DungeonSpeedrunRequiredNpc                  $dungeonspeedrunrequirednpc,
     ): RedirectResponse {
-        $this->abortUnlessFloorOfDungeon($dungeon, $floor);
-        abort_unless($dungeonspeedrunrequirednpc->floor_id === $floor->id, 404);
-
-        try {
-            DB::transaction(static function () use ($dungeonspeedrunrequirednpc): void {
-                $dungeonspeedrunrequirednpc->dungeonSpeedrunRequiredNpcNpcs()->delete();
-                $dungeonspeedrunrequirednpc->delete();
-            });
-        } catch (Exception) {
-            abort(500);
-        }
+        DB::transaction(static function () use ($dungeonspeedrunrequirednpc): void {
+            $dungeonspeedrunrequirednpc->dungeonSpeedrunRequiredNpcNpcs()->delete();
+            $dungeonspeedrunrequirednpc->delete();
+        });
 
         Session::flash('status', __('controller.dungeonspeedrunrequirednpcs.flash.npc_deleted_successfully'));
 
@@ -103,10 +94,5 @@ class DungeonSpeedrunRequiredNpcsController extends Controller
             'dungeon' => $dungeon,
             'floor'   => $floor,
         ]);
-    }
-
-    private function abortUnlessFloorOfDungeon(Dungeon $dungeon, Floor $floor): void
-    {
-        abort_unless($floor->dungeon_id === $dungeon->id, 404);
     }
 }

@@ -12,6 +12,8 @@ use App\Http\Requests\DungeonRoute\DungeonRouteSubmitFormRequest;
 use App\Http\Requests\DungeonRoute\DungeonRouteSubmitTemporaryFormRequest;
 use App\Http\Requests\DungeonRoute\MigrateToSeasonalTypeFormRequest;
 use App\Logic\MDT\Exception\ImportWarning;
+use App\Logic\MDT\Exception\InvalidMDTStringException;
+use App\Logic\MDT\Exception\MDTStringParseException;
 use App\Models\Dungeon;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\Floor\Floor;
@@ -824,8 +826,9 @@ class DungeonRouteController extends Controller
             abort(StatusCode::CONFLICT, $pendingUpgradeDraftException->getMessage());
         } catch (UpgradeDraftException $upgradeDraftException) {
             abort(StatusCode::BAD_REQUEST, $upgradeDraftException->getMessage());
+        } catch (MDTStringParseException|InvalidMDTStringException $exception) {
+            throw $exception;
         } catch (Exception $exception) {
-            $this->abortOnMDTStringException($exception);
             $this->reportMDTImportException($exception, $importString);
 
             Log::error($exception->getMessage());

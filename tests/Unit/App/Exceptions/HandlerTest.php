@@ -5,6 +5,7 @@ namespace Tests\Unit\App\Exceptions;
 use App\Exceptions\Handler;
 use App\Exceptions\Logging\HandlerLoggingInterface;
 use App\Exceptions\ThumbnailRenderFailedException;
+use App\Logic\MDT\Exception\InvalidMDTStringException;
 use App\Service\CombatLog\Exceptions\CombatLogSegmentDownloadFailedException;
 use Illuminate\Broadcasting\BroadcastException;
 use Illuminate\Foundation\Application;
@@ -112,6 +113,30 @@ class HandlerTest extends PublicTestCase
 
         // Assert
         $response->assertBadRequest();
+    }
+
+    /**
+     * The user caused it and the response tells them so; reporting it would log every bad paste as an error.
+     */
+    #[Test]
+    public function report_givenExceptionConvertingToHttpException_neitherLogsNorReportsIt(): void
+    {
+        // Arrange
+        $this->markApplicationAsNotRunningInConsole();
+        $handlerLogging = $this->createMock(HandlerLoggingInterface::class);
+        $handlerLogging->expects(self::never())->method('uncaughtException');
+        $this->instance(HandlerLoggingInterface::class, $handlerLogging);
+        $handler       = app()->make(Handler::class);
+        $callbackCalls = 0;
+        $handler->reportable(static function (InvalidMDTStringException $e) use (&$callbackCalls): void {
+            $callbackCalls++;
+        });
+
+        // Act
+        $handler->report(new InvalidMDTStringException('not an MDT string'));
+
+        // Assert
+        self::assertSame(0, $callbackCalls);
     }
 
     /**

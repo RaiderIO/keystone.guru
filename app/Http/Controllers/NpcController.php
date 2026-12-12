@@ -28,6 +28,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
+use RuntimeException;
 use Session;
 
 class NpcController extends Controller
@@ -107,7 +108,7 @@ class NpcController extends Controller
             }
 
             if (!$saveResult) {
-                abort(500, 'Unable to save npc!');
+                throw new RuntimeException(sprintf('Unable to save npc %d', $npc->id));
             }
 
             // Dungeons

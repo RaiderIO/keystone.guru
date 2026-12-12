@@ -15,6 +15,7 @@ use Illuminate\Contracts\View\Factory;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
+use RuntimeException;
 use Session;
 
 class SpellController extends Controller
@@ -66,13 +67,12 @@ class SpellController extends Controller
         $spell->selectable        = $validated['selectable'] ?? false;
         $spell->characteristic_id = $validated['characteristic_id'] ?? null;
 
-        if ($spell->save()) {
-            // Trigger mapping changed event so the mapping gets saved across all environments
-            $this->mappingChanged($spellBefore, $spell);
-        } // We gotta update any existing enemies with the old ID to the new ID, makes it easier to convert ids
-        else {
-            abort(500, 'Unable to save spell!');
+        if (!$spell->save()) {
+            throw new RuntimeException(sprintf('Unable to save spell %d', $spell->id));
         }
+
+        // Trigger mapping changed event so the mapping gets saved across all environments
+        $this->mappingChanged($spellBefore, $spell);
 
         return $spell;
     }

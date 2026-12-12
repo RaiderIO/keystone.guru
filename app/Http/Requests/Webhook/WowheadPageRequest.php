@@ -7,11 +7,11 @@ use Illuminate\Foundation\Http\FormRequest;
 class WowheadPageRequest extends FormRequest
 {
     /**
-     * Determine if the user is authorized to make this request.
+     * Writes to spells and npcs without authentication, so it only exists where debugging is on.
      */
     public function authorize(): bool
     {
-        return true;
+        return (bool)config('app.debug', false);
     }
 
     /** @return array<string, array<int, string>|string> */

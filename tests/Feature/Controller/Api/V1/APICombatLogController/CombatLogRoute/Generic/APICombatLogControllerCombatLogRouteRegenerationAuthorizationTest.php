@@ -76,6 +76,7 @@ class APICombatLogControllerCombatLogRouteRegenerationAuthorizationTest extends 
 
             // Assert
             $response->assertForbidden();
+            $response->assertJson(['success' => false]);
             $this->assertSame($killZoneIds, $original->killZones()->pluck('id')->sort()->values()->all());
             $this->assertNull($original->upgradeDraft()->first());
             $this->assertSame(0, DungeonRoute::query()->where('author_id', $other->id)->count());

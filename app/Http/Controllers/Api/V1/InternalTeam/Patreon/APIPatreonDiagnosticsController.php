@@ -125,10 +125,7 @@ class APIPatreonDiagnosticsController extends Controller
         PatreonUserDiagnosticsRequest      $request,
         PatreonDiagnosticsServiceInterface $patreonDiagnosticsService,
     ): JsonResponse {
-        // The request's validator rejects anything that does not resolve, so this is never null here
-        $user = $request->getTargetUser() ?? abort(422);
-
-        return new PatreonUserDiagnosticsResource($patreonDiagnosticsService->getUserDiagnostics($user))->response();
+        return new PatreonUserDiagnosticsResource($patreonDiagnosticsService->getUserDiagnostics($request->getTargetUser()))->response();
     }
 
     /**

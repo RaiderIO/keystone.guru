@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\Translation\TranslationGroupFormRequest;
+use App\Http\Requests\Translation\TranslationLocaleFormRequest;
 use App\Http\Requests\Translation\TranslationSuggestionFormRequest;
 use App\Repositories\Interfaces\Translation\TranslationSuggestionRepositoryInterface;
 use App\Service\Translation\Dtos\TranslatableString;
@@ -24,14 +25,15 @@ class TranslationController extends Controller
         ]);
     }
 
-    public function locale(TranslationCatalogServiceInterface $translationCatalogService, string $locale): View
-    {
-        $locales = $translationCatalogService->getLocales();
-        abort_unless($locales->has($locale), 404);
+    public function locale(
+        TranslationLocaleFormRequest       $request,
+        TranslationCatalogServiceInterface $translationCatalogService,
+    ): View {
+        $locale = $request->getLocale();
 
         return view('translate.locale', [
             'locale'     => $locale,
-            'localeName' => $locales->get($locale),
+            'localeName' => $request->getLocaleName(),
             'groups'     => $translationCatalogService->getGroups(),
             'progress'   => $translationCatalogService->getGroupProgress($locale),
         ]);
@@ -44,12 +46,9 @@ class TranslationController extends Controller
         TranslationGroupFormRequest              $request,
         TranslationCatalogServiceInterface       $translationCatalogService,
         TranslationSuggestionRepositoryInterface $translationSuggestionRepository,
-        string                                   $locale,
-        string                                   $group,
     ): View {
-        $locales = $translationCatalogService->getLocales();
-        abort_unless($locales->has($locale) && $translationCatalogService->getGroups()->contains($group), 404);
-
+        $locale  = $request->getLocale();
+        $group   = $request->getGroup();
         $search  = $request->search();
         $strings = $translationCatalogService->getStrings($locale, $group);
         if ($search !== null) {
@@ -67,7 +66,7 @@ class TranslationController extends Controller
 
         return view('translate.group', [
             'locale'     => $locale,
-            'localeName' => $locales->get($locale),
+            'localeName' => $request->getLocaleName(),
             'group'      => $group,
             'search'     => $search,
             'strings'    => new LengthAwarePaginator($page, $strings->count(), $perPage, $request->page(), [

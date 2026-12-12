@@ -56,8 +56,6 @@ class AffixGroupController extends Controller
      */
     public function edit(Season $season, AffixGroup $affixGroup): View
     {
-        $this->assertBelongsToSeason($season, $affixGroup);
-
         return view('admin.affixgroup.edit', [
             'season'      => $season,
             'affixGroup'  => $affixGroup,
@@ -73,8 +71,6 @@ class AffixGroupController extends Controller
      */
     public function update(AffixGroupFormRequest $request, Season $season, AffixGroup $affixGroup)
     {
-        $this->assertBelongsToSeason($season, $affixGroup);
-
         $affixGroup = $this->store($request, $season, $affixGroup);
 
         Session::flash('status', __('controller.affixgroup.flash.affixgroup_updated'));
@@ -96,21 +92,12 @@ class AffixGroupController extends Controller
 
     public function delete(Season $season, AffixGroup $affixGroup): RedirectResponse
     {
-        $this->assertBelongsToSeason($season, $affixGroup);
-
         $affixGroup->syncAffixGroupCouplings([]);
         $affixGroup->delete();
 
         Session::flash('status', __('controller.affixgroup.flash.affixgroup_deleted'));
 
         return redirect()->route('admin.season.edit', ['season' => $season]);
-    }
-
-    private function assertBelongsToSeason(Season $season, AffixGroup $affixGroup): void
-    {
-        if ($affixGroup->season_id !== $season->id) {
-            abort(404, __('controller.generic.error.not_found'));
-        }
     }
 
     /**
