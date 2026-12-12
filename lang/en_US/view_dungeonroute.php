@@ -68,6 +68,14 @@ return [
         'title'  => 'New temporary route',
         'header' => 'New temporary route',
     ],
+    'compare' => [
+        'title'                   => 'Compare routes - :dungeon',
+        'linkpreview_description' => 'Compare :count M+ routes for :dungeon on one map.',
+    ],
+    'compareinvalid' => [
+        'title'   => 'These routes cannot be compared',
+        'explain' => 'The link names routes that cannot be shown together on one map:',
+    ],
     'view' => [
         'any'                                     => 'Any',
         'linkpreview_title'                       => '%s',

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\DungeonRoute;
 
 use App\Features\DungeonRouteCompare;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\DungeonRoute\DungeonRouteCompareFormRequest;
 use App\Models\Dungeon;
 use App\Models\GameServerRegion;
 use App\Models\GameVersion\GameVersion;
@@ -20,6 +21,9 @@ use Laravel\Pennant\Feature;
 
 class DungeonRouteSearchController extends Controller
 {
+    /** Stands in for the public keys of the ticked routes in the compare url the search page fills in */
+    private const string COMPARE_URL_ROUTE_KEYS = '_routekeys_';
+
     /**
      * @param  Request          $request
      * @return RedirectResponse
@@ -100,6 +104,12 @@ class DungeonRouteSearchController extends Controller
             'routeCompare' => Feature::active(DungeonRouteCompare::class) ? [
                 'maxRoutes'        => (int)config('keystoneguru.dungeon_route_compare.max_routes'),
                 'mappingVersionId' => $mappingVersion->id,
+                'compareUrl'       => route('dungeonroute.compare', [
+                    'dungeon'   => $dungeon,
+                    'routeKeys' => self::COMPARE_URL_ROUTE_KEYS,
+                ]),
+                'compareUrlRouteKeys'  => self::COMPARE_URL_ROUTE_KEYS,
+                'hiddenQueryParameter' => DungeonRouteCompareFormRequest::HIDDEN_QUERY_PARAMETER,
             ] : null,
         ]);
     }

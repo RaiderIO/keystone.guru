@@ -20,7 +20,7 @@ use Illuminate\Support\Collection;
  * @var bool           $isMobile
  * @var int            $keyLevelMin
  * @var int            $keyLevelMax
- * @var array{maxRoutes: int, mappingVersionId: int}|null $routeCompare Set when several routes may be shown together
+ * @var array{maxRoutes: int, mappingVersionId: int, compareUrl: string, compareUrlRouteKeys: string, hiddenQueryParameter: string}|null $routeCompare Set when several routes may be shown together
  */
 
 // By default, show it if we're not mobile, but allow overrides
@@ -65,7 +65,9 @@ $routeCompare                              ??= null;
     'fallbackImageBaseUrl' => trim(ksgAssetImage(), '/'),
     'anchor' => 'right',
     'edit' => $edit,
-], $routeCompare === null ? [] : ['routeCompare' => $routeCompare])])
+], $routeCompare === null ? [] : ['routeCompare' => array_merge($routeCompare, [
+    'compareLinkSelector' => '#dungeonroute_search_compare_link',
+])])])
 
 <!--suppress HtmlFormInputWithoutLabel -->
 <nav id="dungeonroute_search_sidebar"
@@ -135,6 +137,14 @@ $routeCompare                              ??= null;
                 ])
                     <input id="filter_username" type="text" class="form-control" name="username" value="{{ old('username') }}"/>
                 @endcomponent
+
+                @if($routeCompare !== null)
+                    <a id="dungeonroute_search_compare_link" class="btn btn-primary w-100 mb-2" href="#" hidden
+                       title="{{ __('view_common.maps.controls.dungeonroutesearch.compare.link_title') }}">
+                        <i class="fas fa-layer-group" aria-hidden="true"></i>
+                        {{ __('view_common.maps.controls.dungeonroutesearch.compare.link') }}
+                    </a>
+                @endif
 
                 <div id="dungeonroute_search_routes_container" class="route_picker mb-3">
 

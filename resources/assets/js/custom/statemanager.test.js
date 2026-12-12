@@ -20,6 +20,7 @@ global.MAP_CONTEXT_TYPE_LIVE_SESSION = 'livesession';
 global.MAP_CONTEXT_TYPE_MAPPING_VERSION_EDIT = 'mappingVersionEdit';
 global.MAP_CONTEXT_TYPE_DUNGEON_EXPLORE = 'dungeonExplore';
 global.MAP_CONTEXT_TYPE_DUNGEON_ROUTE_SEARCH = 'dungeonRouteSearch';
+global.MAP_CONTEXT_TYPE_DUNGEON_ROUTE_COMPARE = 'dungeonRouteCompare';
 global.MAP_FACADE_STYLE_FACADE = 'facade';
 global.MAP_FACADE_STYLE_SPLIT_FLOORS = 'split_floors';
 global.NUMBER_STYLE_PERCENTAGE = 'percentage';
@@ -46,6 +47,7 @@ global.cookieDefaultAttributes = undefined;
 //   |- MapContextDungeonRoute -> MapContextLiveSession
 //   `- MapContextMappingVersion
 //      |- MapContextDungeonExplore -> MapContextDungeonRouteSearch
+//      |                           `-> MapContextDungeonRouteCompare
 //      `- MapContextMappingVersionEdit
 //
 // isMapAdmin() would answer identically under a flatter stub, but only this shape can tell a
@@ -67,6 +69,8 @@ global.MapContextMappingVersionEdit = class MapContextMappingVersionEdit extends
 global.MapContextDungeonExplore = class MapContextDungeonExplore extends global.MapContextMappingVersion {
 };
 global.MapContextDungeonRouteSearch = class MapContextDungeonRouteSearch extends global.MapContextDungeonExplore {
+};
+global.MapContextDungeonRouteCompare = class MapContextDungeonRouteCompare extends global.MapContextDungeonExplore {
 };
 
 // 1d. A cookie jar with real read-back, unlike the shared setup's write-less stub. The settings
@@ -150,6 +154,7 @@ describe('StateManager.setMapContext', () => {
         ['mapping version edit', MAP_CONTEXT_TYPE_MAPPING_VERSION_EDIT, 'MapContextMappingVersionEdit'],
         ['dungeon explore', MAP_CONTEXT_TYPE_DUNGEON_EXPLORE, 'MapContextDungeonExplore'],
         ['dungeon route search', MAP_CONTEXT_TYPE_DUNGEON_ROUTE_SEARCH, 'MapContextDungeonRouteSearch'],
+        ['dungeon route compare', MAP_CONTEXT_TYPE_DUNGEON_ROUTE_COMPARE, 'MapContextDungeonRouteCompare'],
     ])('setMapContext_given%sType_buildsThatContext', (label, type, expectedClass) => {
         const stateManager = new StateManager();
 
@@ -187,6 +192,7 @@ describe('StateManager.isMapAdmin', () => {
         ['dungeon route', MAP_CONTEXT_TYPE_DUNGEON_ROUTE],
         ['live session', MAP_CONTEXT_TYPE_LIVE_SESSION],
         ['dungeon explore', MAP_CONTEXT_TYPE_DUNGEON_EXPLORE],
+        ['dungeon route compare', MAP_CONTEXT_TYPE_DUNGEON_ROUTE_COMPARE],
     ])('isMapAdmin_given%sContext_returnsFalse', (label, type) => {
         const stateManager = new StateManager();
 

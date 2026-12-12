@@ -79,6 +79,7 @@ export const customScripts = [
     'resources/assets/js/custom/mapcontext/mapcontextmappingversionedit.js',
     'resources/assets/js/custom/mapcontext/mapcontextdungeonexplore.js',
     'resources/assets/js/custom/mapcontext/mapcontextdungeonroutesearch.js',
+    'resources/assets/js/custom/mapcontext/mapcontextdungeonroutecompare.js',
 
     // Depends on map object groups + Map Context
     'resources/assets/js/custom/statemanager.js',

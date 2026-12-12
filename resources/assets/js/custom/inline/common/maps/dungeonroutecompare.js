@@ -1,0 +1,102 @@
+/**
+ * @typedef {Object} CommonMapsDungeonroutecompareOptions
+ * @property {Number} maxRoutes
+ * @property {String[]} hiddenPublicKeys The routes that start switched off
+ * @property {String|null} hiddenQueryParameter The query parameter of the page's URL that names the switched off
+ * routes, rewritten whenever one is switched; null leaves the URL alone
+ */
+
+/**
+ * Draws every route of the page's {@see MapContextDungeonRouteCompare} as an overlay, through a
+ * {@see RouteOverlayManager} it sets on the map for the legend to pick up.
+ *
+ * @property {CommonMapsDungeonroutecompareOptions} options
+ */
+class CommonMapsDungeonroutecompare extends InlineCode {
+    constructor(id, bladePath, options) {
+        super(id, bladePath, options);
+
+        /** @type {RouteOverlayManager|null} */
+        this.routeOverlayManager = null;
+    }
+
+    activate() {
+        super.activate();
+
+        let map = getState().getDungeonMap();
+        this.routeOverlayManager = new RouteOverlayManager(map, this.options.maxRoutes);
+        map.routeOverlayManager = this.routeOverlayManager;
+
+        let dungeonRoutes = getState().getMapContext().getDungeonRoutes();
+        for (let i = 0; i < dungeonRoutes.length; i++) {
+            this.routeOverlayManager.add(dungeonRoutes[i]);
+        }
+
+        let hiddenPublicKeys = this.options.hiddenPublicKeys ?? [];
+        for (let i = 0; i < hiddenPublicKeys.length; i++) {
+            this.routeOverlayManager.setVisible(hiddenPublicKeys[i], false);
+        }
+
+        if (this.options.hiddenQueryParameter !== null) {
+            this.routeOverlayManager.register('routeoverlaymanager:changed', this, this._onRouteOverlaysChanged.bind(this));
+        }
+    }
+
+    /**
+     * @returns {RouteOverlayManager|null}
+     */
+    getRouteOverlayManager() {
+        return this.routeOverlayManager;
+    }
+
+    cleanup() {
+        this.routeOverlayManager?.unregister('routeoverlaymanager:changed', this);
+    }
+
+    /**
+     * @param routeOverlayManagerChangedEvent {Object}
+     * @private
+     */
+    _onRouteOverlaysChanged(routeOverlayManagerChangedEvent) {
+        if (!['visibility', 'added', 'removed'].includes(routeOverlayManagerChangedEvent.data.change)) {
+            return;
+        }
+
+        let hiddenPublicKeys = this.routeOverlayManager.getOverlays()
+            .filter(overlay => !overlay.isVisible())
+            .map(overlay => overlay.getPublicKey());
+
+        history.replaceState(history.state, '', CommonMapsDungeonroutecompare.getUrlWithHiddenPublicKeys(
+            window.location.href,
+            this.options.hiddenQueryParameter,
+            hiddenPublicKeys,
+        ));
+    }
+
+    /**
+     * @param url {String}
+     * @param hiddenQueryParameter {String}
+     * @param hiddenPublicKeys {String[]}
+     * @returns {String} The url naming the hidden routes in its query, or without the parameter when there are none
+     */
+    static getUrlWithHiddenPublicKeys(url, hiddenQueryParameter, hiddenPublicKeys) {
+        let result = new URL(url, window.location.origin);
+
+        if (hiddenPublicKeys.length === 0) {
+            result.searchParams.delete(hiddenQueryParameter);
+        } else {
+            result.searchParams.set(hiddenQueryParameter, hiddenPublicKeys.join(','));
+        }
+
+        // Public keys hold no commas of their own, so the separator can stay readable in a shared link
+        result.search = result.searchParams.toString().replace(/%2C/g, ',');
+
+        return result.toString();
+    }
+}
+
+// Guarded export for the test runner (Vitest). This is a no-op in the browser,
+// where `module` is undefined, so it does not affect the concatenated bundle.
+if (typeof module !== 'undefined' && module.exports) {
+    module.exports = {CommonMapsDungeonroutecompare};
+}
