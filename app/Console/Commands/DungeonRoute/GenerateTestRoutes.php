@@ -7,6 +7,7 @@ use App\Models\GameServerRegion;
 use App\Models\PublishedState;
 use App\Models\Season;
 use App\Models\User;
+use App\Service\DungeonRoute\Dtos\GeneratedTestRoute;
 use App\Service\DungeonRoute\Exceptions\TestDungeonRouteGeneratorException;
 use App\Service\DungeonRoute\TestDungeonRouteGeneratorServiceInterface;
 use App\Service\Season\SeasonServiceInterface;
@@ -30,6 +31,8 @@ class GenerateTestRoutes extends Command
         {--count=5 : Routes per dungeon (1-20)}
         {--author= : User id that owns the routes, default 1. When deleting, only delete the routes of this user}
         {--published-state=world : unpublished, team, world_with_link or world}
+        {--key-level= : Key level to plan pull sizes for; default a random level in the season\'s range per route}
+        {--seed= : Integer seed; route i of a dungeon is planned from seed + i - 1, so a batch can be generated again}
         {--delete : Delete generated test routes instead}';
 
     /**
@@ -37,7 +40,7 @@ class GenerateTestRoutes extends Command
      *
      * @var string
      */
-    protected $description = 'Local/staging only: generates throwaway routes with random pulls that reach the required enemy forces and kill every boss.';
+    protected $description = 'Local/staging only: generates throwaway routes that walk from the start past every boss to the final boss, reaching the required enemy forces.';
 
     public function handle(
         TestDungeonRouteGeneratorServiceInterface $testDungeonRouteGeneratorService,
@@ -71,15 +74,31 @@ class GenerateTestRoutes extends Command
                 return self::FAILURE;
             }
 
+            $keyLevel = $this->getIntOption('key-level');
+            $seed     = $this->getIntOption('seed');
+            if ($keyLevel === false || $seed === false) {
+                return self::FAILURE;
+            }
+
             foreach ($dungeons as $dungeon) {
-                $dungeonRoutes = $testDungeonRouteGeneratorService->generate(
+                $startedAt           = microtime(true);
+                $generatedTestRoutes = $testDungeonRouteGeneratorService->generate(
                     $dungeon,
                     $author,
                     (int)$this->option('count'),
                     PublishedState::ALL[$publishedState],
+                    null,
+                    $keyLevel,
+                    $seed,
                 );
 
-                $this->info(sprintf('%s: %s', $dungeon->key, $dungeonRoutes->pluck('public_key')->implode(', ')));
+                $this->info(sprintf(
+                    '%s: %d routes in %.1fs',
+                    $dungeon->key,
+                    $generatedTestRoutes->count(),
+                    microtime(true) - $startedAt,
+                ));
+                $this->printRoutes($generatedTestRoutes);
             }
         } catch (TestDungeonRouteGeneratorException $exception) {
             $this->error($exception->getMessage());
@@ -88,6 +107,53 @@ class GenerateTestRoutes extends Command
         }
 
         return self::SUCCESS;
+    }
+
+    /**
+     * @return int|false|null the option's value; null when not given, false when it is not an integer
+     */
+    private function getIntOption(string $name): int|false|null
+    {
+        $value = $this->option($name);
+        if ($value === null) {
+            return null;
+        }
+
+        $intValue = filter_var($value, FILTER_VALIDATE_INT);
+        if ($intValue === false) {
+            $this->error(sprintf('--%s must be an integer, got %s.', $name, is_string($value) ? $value : gettype($value)));
+        }
+
+        return $intValue;
+    }
+
+    /**
+     * @param Collection<int, GeneratedTestRoute> $generatedTestRoutes
+     */
+    private function printRoutes(Collection $generatedTestRoutes): void
+    {
+        $this->table(
+            ['Route', 'Pulls', 'Forces', 'Style', 'Seed', 'Key', 'Walked', 'Backbone', 'Ratio', 'Aggro violations', 'Floor switches'],
+            $generatedTestRoutes->map(static function (GeneratedTestRoute $generatedTestRoute) {
+                $dungeonRoute = $generatedTestRoute->dungeonRoute;
+                $statistics   = $generatedTestRoute->plan->statistics;
+                $required     = $dungeonRoute->mappingVersion->enemy_forces_required ?? 0;
+
+                return [
+                    $dungeonRoute->public_key,
+                    count($generatedTestRoute->plan->pulls),
+                    $required > 0 ? sprintf('%.1f%%', $dungeonRoute->enemy_forces / $required * 100) : (string)$dungeonRoute->enemy_forces,
+                    $generatedTestRoute->plan->style->value,
+                    $generatedTestRoute->seed,
+                    $generatedTestRoute->keyLevel,
+                    sprintf('%dyd', $statistics->walkedDistance),
+                    sprintf('%dyd', $statistics->backboneDistance),
+                    $statistics->getWalkedToBackboneRatio() === null ? '-' : sprintf('%.2f', $statistics->getWalkedToBackboneRatio()),
+                    $statistics->aggroViolations,
+                    $statistics->floorSwitches,
+                ];
+            })->all(),
+        );
     }
 
     /**
