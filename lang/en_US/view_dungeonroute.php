@@ -76,6 +76,11 @@ return [
         'title'   => 'These routes cannot be compared',
         'explain' => 'The link names routes that cannot be shown together on one map:',
     ],
+    'compareembed' => [
+        'header_title' => ':count routes - :dungeon',
+        'select_floor' => 'Select floor',
+        'view_compare' => 'Compare',
+    ],
     'view' => [
         'any'                                     => 'Any',
         'linkpreview_title'                       => '%s',

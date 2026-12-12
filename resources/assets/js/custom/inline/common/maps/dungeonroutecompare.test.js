@@ -18,6 +18,12 @@ class FakeRouteOverlayManager {
         this.routes    = [];
         this.hidden    = [];
         this.listeners = [];
+        this.differences = false;
+    }
+
+    setDifferences(differences) {
+        this.differences = differences;
+        this._changed('differences');
     }
 
     register(name, listener, fn) {
@@ -113,6 +119,22 @@ describe('CommonMapsDungeonroutecompare', () => {
         // Assert
         let visible = code.getRouteOverlayManager().getOverlays().map(overlay => overlay.isVisible());
         expect(visible).toEqual([true, false, true]);
+    });
+
+    it('activate_givenDifferences_showsTheDifferences', () => {
+        // Act
+        let code = activate({differences: true});
+
+        // Assert
+        expect(code.getRouteOverlayManager().differences).toBe(true);
+    });
+
+    it('activate_givenNoDifferencesOption_leavesTheDifferencesOff', () => {
+        // Act
+        let code = activate();
+
+        // Assert
+        expect(code.getRouteOverlayManager().differences).toBe(false);
     });
 
     it('setVisible_givenRoutesSwitchedOff_namesThemInTheUrlKeepingTheRestOfIt', () => {

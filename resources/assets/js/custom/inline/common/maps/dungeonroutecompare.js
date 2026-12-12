@@ -4,6 +4,7 @@
  * @property {String[]} hiddenPublicKeys The routes that start switched off
  * @property {String|null} hiddenQueryParameter The query parameter of the page's URL that names the switched off
  * routes, rewritten whenever one is switched; null leaves the URL alone
+ * @property {Boolean} [differences] Whether the differences between the routes are shown from the start
  */
 
 /**
@@ -35,6 +36,10 @@ class CommonMapsDungeonroutecompare extends InlineCode {
         let hiddenPublicKeys = this.options.hiddenPublicKeys ?? [];
         for (let i = 0; i < hiddenPublicKeys.length; i++) {
             this.routeOverlayManager.setVisible(hiddenPublicKeys[i], false);
+        }
+
+        if (this.options.differences === true) {
+            this.routeOverlayManager.setDifferences(true);
         }
 
         if (this.options.hiddenQueryParameter !== null) {

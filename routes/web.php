@@ -341,6 +341,8 @@ Route::middleware(['viewcachebuster', 'language', 'debugbarmessagelogger', 'read
     Route::middleware(sprintf('feature_active:%s', DungeonRouteCompare::class))
         ->prefix('compare/{dungeon}/{routeKeys}')->group(static function () {
             Route::get('/', [DungeonRouteCompareController::class, 'view'])->name('dungeonroute.compare');
+            Route::get('embed', [DungeonRouteCompareController::class, 'embed'])->name('dungeonroute.compare.embed');
+            Route::get('embed/{floorIndex}', [DungeonRouteCompareController::class, 'embed'])->name('dungeonroute.compare.embed.floor');
             Route::get('{floorIndex}', [DungeonRouteCompareController::class, 'viewFloor'])->name('dungeonroute.compare.floor');
         });
 

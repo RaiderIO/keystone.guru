@@ -325,6 +325,242 @@ final class DungeonRouteCompareControllerTest extends PublicTestCase
         $this->assertSame(0, DungeonRoute::query()->whereKey($routeB->id)->value('views'));
     }
 
+    #[Test]
+    public function embed_givenDungeonRouteCompareInactive_returnsNotFound(): void
+    {
+        // Arrange
+        Feature::define(DungeonRouteCompare::class, false);
+        [$dungeon, $mappingVersion] = $this->findCompareDungeon();
+        $routeA                     = $this->createRoute($dungeon, $mappingVersion);
+        $routeB                     = $this->createRoute($dungeon, $mappingVersion);
+
+        // Act
+        $response = $this->get($this->compareEmbedUrl($dungeon, [$routeA, $routeB]));
+
+        // Assert
+        $response->assertNotFound();
+    }
+
+    #[Test]
+    public function embed_givenTwoRoutes_returnsTheCompareEmbedWithTheLegendAndTheMessageApi(): void
+    {
+        // Arrange
+        [$dungeon, $mappingVersion] = $this->findCompareDungeon();
+        $routeA                     = $this->createRoute($dungeon, $mappingVersion);
+        $routeB                     = $this->createRoute($dungeon, $mappingVersion);
+
+        // Act
+        $response = $this->get($this->compareEmbedUrl($dungeon, [$routeB, $routeA]));
+
+        // Assert
+        $response->assertOk();
+        $response->assertViewIs('dungeonroute.compareembed');
+        $response->assertViewHas('dungeonRoutes', static fn(Collection $dungeonRoutes) => $dungeonRoutes->pluck('public_key')->all() === [
+            $routeB->public_key,
+            $routeA->public_key,
+        ]);
+        $response->assertSee('"type":"dungeonRouteCompare"', false);
+        $response->assertSee('"compareEnabled":true', false);
+        $response->assertSee('"differences":false', false);
+        $response->assertSee('id="route_legend"', false);
+        $this->assertSame(0, DungeonRoute::query()->whereKey($routeA->id)->value('views'));
+    }
+
+    #[Test]
+    public function embed_givenAFloorIndex_returnsTheCompareEmbedOnThatFloor(): void
+    {
+        // Arrange
+        [$dungeon, $mappingVersion] = $this->findDungeon(facadeEnabled: false, minActiveFloors: 2, requireDefaultFloor: true);
+        $routeA                     = $this->createRoute($dungeon, $mappingVersion);
+        $routeB                     = $this->createRoute($dungeon, $mappingVersion);
+        /** @var Floor $floor */
+        $floor = Floor::query()
+            ->where('dungeon_id', $dungeon->id)
+            ->active()
+            ->where('id', '!=', $this->getDefaultFloor($dungeon, $mappingVersion)->id)
+            ->firstOrFail();
+
+        // Act
+        $response = $this->get($this->compareEmbedUrl($dungeon, [$routeA, $routeB], ['floorIndex' => $floor->index]));
+
+        // Assert
+        $response->assertOk();
+        $response->assertViewIs('dungeonroute.compareembed');
+        $response->assertViewHas('floor', static fn(Floor $viewFloor) => $viewFloor->id === $floor->id);
+    }
+
+    #[Test]
+    public function embed_givenHiddenRouteKeys_passesOnlyTheHiddenRoutesThatAreInTheUrlToThePage(): void
+    {
+        // Arrange
+        [$dungeon, $mappingVersion] = $this->findCompareDungeon();
+        $routeA                     = $this->createRoute($dungeon, $mappingVersion);
+        $routeB                     = $this->createRoute($dungeon, $mappingVersion);
+
+        // Act
+        $response = $this->get($this->compareEmbedUrl($dungeon, [$routeA, $routeB], [
+            'hidden' => sprintf('notaroute,%s', $routeB->public_key),
+        ]));
+
+        // Assert
+        $response->assertOk();
+        $response->assertSee(sprintf('"hiddenPublicKeys":["%s"]', $routeB->public_key), false);
+    }
+
+    #[Test]
+    public function embed_givenShowLegendOff_rendersNoLegend(): void
+    {
+        // Arrange
+        [$dungeon, $mappingVersion] = $this->findCompareDungeon();
+        $routeA                     = $this->createRoute($dungeon, $mappingVersion);
+        $routeB                     = $this->createRoute($dungeon, $mappingVersion);
+
+        // Act
+        $response = $this->get($this->compareEmbedUrl($dungeon, [$routeA, $routeB], ['showLegend' => 0]));
+
+        // Assert
+        $response->assertOk();
+        $response->assertSee('"type":"dungeonRouteCompare"', false);
+        $response->assertDontSee('id="route_legend"', false);
+    }
+
+    #[Test]
+    public function embed_givenCompactStyle_rendersTheCompactLegend(): void
+    {
+        // Arrange
+        [$dungeon, $mappingVersion] = $this->findCompareDungeon();
+        $routeA                     = $this->createRoute($dungeon, $mappingVersion);
+        $routeB                     = $this->createRoute($dungeon, $mappingVersion);
+
+        // Act
+        $response = $this->get($this->compareEmbedUrl($dungeon, [$routeA, $routeB], ['style' => 'compact']));
+
+        // Assert
+        $response->assertOk();
+        $response->assertSee('header_embed_compact', false);
+        $response->assertSee('route_legend route_legend_compact', false);
+    }
+
+    #[Test]
+    public function embed_givenShowDifferences_passesTheDifferencesToThePage(): void
+    {
+        // Arrange
+        [$dungeon, $mappingVersion] = $this->findCompareDungeon();
+        $routeA                     = $this->createRoute($dungeon, $mappingVersion);
+        $routeB                     = $this->createRoute($dungeon, $mappingVersion);
+
+        // Act
+        $response = $this->get($this->compareEmbedUrl($dungeon, [$routeA, $routeB], ['showDifferences' => 1]));
+
+        // Assert
+        $response->assertOk();
+        $response->assertSee('"differences":true', false);
+    }
+
+    #[Test]
+    public function embed_givenAnInvalidStyle_returnsTheInvalidComparePage(): void
+    {
+        // Arrange
+        [$dungeon, $mappingVersion] = $this->findCompareDungeon();
+        $routeA                     = $this->createRoute($dungeon, $mappingVersion);
+        $routeB                     = $this->createRoute($dungeon, $mappingVersion);
+
+        // Act
+        $response = $this->get($this->compareEmbedUrl($dungeon, [$routeA, $routeB], ['style' => 'huge']));
+
+        // Assert
+        $response->assertUnprocessable();
+        $response->assertViewIs('dungeonroute.compareinvalid');
+    }
+
+    #[Test]
+    public function embed_givenAnUnpublishedRoute_returnsForbidden(): void
+    {
+        // Arrange
+        [$dungeon, $mappingVersion] = $this->findCompareDungeon();
+        $author                     = $this->createUser();
+        $publicRoute                = $this->createRoute($dungeon, $mappingVersion, $author);
+        $privateRoute               = $this->createRoute($dungeon, $mappingVersion, $author, PublishedState::UNPUBLISHED);
+
+        // Act
+        $response = $this->get($this->compareEmbedUrl($dungeon, [$publicRoute, $privateRoute]));
+
+        // Assert
+        $response->assertForbidden();
+        $this->assertStringNotContainsString($privateRoute->title, (string)$response->getContent());
+    }
+
+    #[Test]
+    public function embed_givenASandboxRouteThePageWouldShow_returnsForbidden(): void
+    {
+        // Arrange
+        [$dungeon, $mappingVersion] = $this->findCompareDungeon();
+        $publicRoute                = $this->createRoute($dungeon, $mappingVersion);
+        $sandboxRoute               = $this->createRoute($dungeon, $mappingVersion, expiresAt: now()->addHour()->toDateTimeString());
+        $this->get($this->compareFloorUrl($dungeon, $mappingVersion, [$publicRoute, $sandboxRoute]))->assertOk();
+
+        // Act
+        $response = $this->get($this->compareEmbedUrl($dungeon, [$publicRoute, $sandboxRoute]));
+
+        // Assert
+        $response->assertForbidden();
+    }
+
+    #[Test]
+    public function embed_givenOneRouteKey_returnsTheInvalidComparePage(): void
+    {
+        // Arrange
+        [$dungeon, $mappingVersion] = $this->findCompareDungeon();
+        $routeA                     = $this->createRoute($dungeon, $mappingVersion);
+
+        // Act
+        $response = $this->get($this->compareEmbedUrl($dungeon, [$routeA]));
+
+        // Assert
+        $response->assertUnprocessable();
+        $response->assertViewHas('messages', [__('validation.custom.dungeon_route_compare.too_few_routes')]);
+    }
+
+    #[Test]
+    public function embed_givenMoreRoutesThanTheMaximum_returnsTheInvalidComparePage(): void
+    {
+        // Arrange
+        config()->set('keystoneguru.dungeon_route_compare.max_routes', 2);
+        [$dungeon, $mappingVersion] = $this->findCompareDungeon();
+        $routeA                     = $this->createRoute($dungeon, $mappingVersion);
+        $routeB                     = $this->createRoute($dungeon, $mappingVersion);
+        $routeC                     = $this->createRoute($dungeon, $mappingVersion);
+
+        // Act
+        $response = $this->get($this->compareEmbedUrl($dungeon, [$routeA, $routeB, $routeC], ['style' => 'compact']));
+
+        // Assert
+        $response->assertUnprocessable();
+        $response->assertViewHas('messages', [__('validation.custom.dungeon_route_compare.too_many_routes', ['max' => 2])]);
+    }
+
+    #[Test]
+    public function embed_givenARouteOfAnotherDungeon_returnsTheInvalidComparePageNamingIt(): void
+    {
+        // Arrange
+        [$dungeon, $mappingVersion]           = $this->findCompareDungeon();
+        [$otherDungeon, $otherMappingVersion] = $this->findCompareDungeon(
+            static fn(Builder $query) => $query->where('id', '!=', $dungeon->id),
+        );
+        $routeA = $this->createRoute($dungeon, $mappingVersion);
+        $routeB = $this->createRoute($otherDungeon, $otherMappingVersion);
+
+        // Act
+        $response = $this->get($this->compareEmbedUrl($dungeon, [$routeA, $routeB], ['style' => 'compact']));
+
+        // Assert
+        $response->assertUnprocessable();
+        $response->assertViewHas('messages', [__('validation.custom.dungeon_route_compare.other_dungeon', [
+            'position' => 2,
+            'dungeon'  => __($dungeon->name),
+        ])]);
+    }
+
     /**
      * @return array{Dungeon, MappingVersion}
      */
@@ -338,13 +574,14 @@ final class DungeonRouteCompareControllerTest extends PublicTestCase
         MappingVersion $mappingVersion,
         ?User          $author = null,
         string         $publishedState = PublishedState::WORLD,
+        ?string        $expiresAt = null,
     ): DungeonRoute {
         $dungeonRoute = DungeonRoute::factory()->create([
             'dungeon_id'         => $dungeon->id,
             'mapping_version_id' => $mappingVersion->id,
             'author_id'          => $author->id ?? 1,
             'title'              => sprintf('Compared route %s', Str::random(12)),
-            'expires_at'         => null,
+            'expires_at'         => $expiresAt,
             'published_state_id' => PublishedState::ALL[$publishedState],
         ]);
 
@@ -381,6 +618,18 @@ final class DungeonRouteCompareControllerTest extends PublicTestCase
             'dungeon'    => $dungeon,
             'routeKeys'  => implode(',', array_map(static fn(DungeonRoute $dungeonRoute) => $dungeonRoute->public_key, $dungeonRoutes)),
             'floorIndex' => $this->getDefaultFloor($dungeon, $mappingVersion)->index,
+        ], $query));
+    }
+
+    /**
+     * @param list<DungeonRoute>        $dungeonRoutes
+     * @param array<string, int|string> $query
+     */
+    private function compareEmbedUrl(Dungeon $dungeon, array $dungeonRoutes, array $query = []): string
+    {
+        return route(isset($query['floorIndex']) ? 'dungeonroute.compare.embed.floor' : 'dungeonroute.compare.embed', array_merge([
+            'dungeon'   => $dungeon,
+            'routeKeys' => implode(',', array_map(static fn(DungeonRoute $dungeonRoute) => $dungeonRoute->public_key, $dungeonRoutes)),
         ], $query));
     }
 }
