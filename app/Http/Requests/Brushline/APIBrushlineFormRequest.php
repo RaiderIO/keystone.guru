@@ -55,4 +55,9 @@ class APIBrushlineFormRequest extends FormRequest
     {
         return DungeonRouteLimitType::Brushlines;
     }
+
+    protected function getMapObjectRouteParameter(): string
+    {
+        return 'brushline';
+    }
 }

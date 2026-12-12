@@ -57,4 +57,9 @@ class APIPathFormRequest extends FormRequest
     {
         return DungeonRouteLimitType::Paths;
     }
+
+    protected function getMapObjectRouteParameter(): string
+    {
+        return 'path';
+    }
 }

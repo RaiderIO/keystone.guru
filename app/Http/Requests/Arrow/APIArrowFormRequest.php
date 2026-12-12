@@ -55,4 +55,9 @@ class APIArrowFormRequest extends FormRequest
     {
         return DungeonRouteLimitType::Arrows;
     }
+
+    protected function getMapObjectRouteParameter(): string
+    {
+        return 'arrow';
+    }
 }

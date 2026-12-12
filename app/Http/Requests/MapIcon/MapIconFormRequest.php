@@ -97,8 +97,9 @@ class MapIconFormRequest extends FormRequest
     {
         return [
             function (Validator $validator): void {
+                // Only a new icon counts against the cap; editing one on a route at its cap must still work
                 $dungeonRoute = $this->getDungeonRoute();
-                if ($validator->errors()->isNotEmpty() || $dungeonRoute === null) {
+                if ($validator->errors()->isNotEmpty() || $dungeonRoute === null || $this->getMapIcon() !== null) {
                     return;
                 }
 

@@ -13,7 +13,7 @@ use Illuminate\Validation\Validator;
 
 /**
  * A map object a user draws on the dungeon route in the URL: storing one needs edit rights on that route, its floor
- * must be one of the route's dungeon, and it must fit under the route's cap for its type.
+ * must be one of the route's dungeon, and a new one must fit under the route's cap for its type.
  */
 trait StoresDungeonRouteMapObject
 {
@@ -39,7 +39,8 @@ trait StoresDungeonRouteMapObject
     {
         return [
             function (Validator $validator): void {
-                if ($validator->errors()->isNotEmpty()) {
+                // Only a new object counts against the cap; editing one on a route at its cap must still work
+                if ($validator->errors()->isNotEmpty() || $this->route($this->getMapObjectRouteParameter()) !== null) {
                     return;
                 }
 
@@ -60,6 +61,11 @@ trait StoresDungeonRouteMapObject
     }
 
     abstract protected function getDungeonRouteLimitType(): DungeonRouteLimitType;
+
+    /**
+     * The route parameter holding the object being updated; absent when the request creates one.
+     */
+    abstract protected function getMapObjectRouteParameter(): string;
 
     protected function getDungeonRouteFloorExistsRule(): Exists
     {
