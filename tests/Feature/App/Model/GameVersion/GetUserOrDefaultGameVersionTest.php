@@ -13,18 +13,20 @@ use Tests\TestCases\PublicTestCase;
 final class GetUserOrDefaultGameVersionTest extends PublicTestCase
 {
     #[Test]
-    public function getUserOrDefaultGameVersion_givenGuestWithGameVersionCookie_returnsTheCookieGameVersion(): void
+    public function getUserOrDefaultGameVersion_givenGuestWithGameVersionCookie_returnsTheDefaultGameVersion(): void
     {
         // Arrange
-        $classicEra              = GameVersion::query()->where('key', GameVersion::GAME_VERSION_CLASSIC_ERA)->firstOrFail();
-        $_COOKIE['game_version'] = GameVersion::GAME_VERSION_CLASSIC_ERA;
+        $classicEra = GameVersion::query()->where('key', GameVersion::GAME_VERSION_CLASSIC_ERA)->firstOrFail();
+        $this->withUnencryptedCookie('game_version', GameVersion::GAME_VERSION_CLASSIC_ERA);
+        $this->app['request']->cookies->set('game_version', GameVersion::GAME_VERSION_CLASSIC_ERA);
 
         try {
             // Act
             $result = GameVersion::getUserOrDefaultGameVersion(null);
 
             // Assert
-            $this->assertSame($classicEra->id, $result->id);
+            $this->assertNotSame($classicEra->id, GameVersion::getDefaultGameVersion()->id);
+            $this->assertSame(GameVersion::getDefaultGameVersion()->id, $result->id);
         } finally {
             unset($_COOKIE['game_version']);
         }
@@ -47,7 +49,8 @@ final class GetUserOrDefaultGameVersionTest extends PublicTestCase
     public function getUserOrDefaultGameVersion_givenGuestWithUnknownGameVersionCookie_returnsTheDefaultGameVersion(): void
     {
         // Arrange
-        $_COOKIE['game_version'] = 'not-a-game-version';
+        $this->withUnencryptedCookie('game_version', 'not-a-game-version');
+        $this->app['request']->cookies->set('game_version', 'not-a-game-version');
 
         try {
             // Act
@@ -67,7 +70,8 @@ final class GetUserOrDefaultGameVersionTest extends PublicTestCase
         $classicEra = GameVersion::query()->where('key', GameVersion::GAME_VERSION_CLASSIC_ERA)->firstOrFail();
         $user       = User::factory()->create(['game_version_id' => $classicEra->id]);
 
-        $_COOKIE['game_version'] = GameVersion::GAME_VERSION_RETAIL;
+        $this->withUnencryptedCookie('game_version', GameVersion::GAME_VERSION_RETAIL);
+        $this->app['request']->cookies->set('game_version', GameVersion::GAME_VERSION_RETAIL);
 
         try {
             // Act
@@ -87,7 +91,8 @@ final class GetUserOrDefaultGameVersionTest extends PublicTestCase
         // Arrange
         $user = User::factory()->create(['game_version_id' => null]);
 
-        $_COOKIE['game_version'] = GameVersion::GAME_VERSION_CLASSIC_ERA;
+        $this->withUnencryptedCookie('game_version', GameVersion::GAME_VERSION_CLASSIC_ERA);
+        $this->app['request']->cookies->set('game_version', GameVersion::GAME_VERSION_CLASSIC_ERA);
 
         try {
             // Act
@@ -105,7 +110,8 @@ final class GetUserOrDefaultGameVersionTest extends PublicTestCase
     public function getUserOrDefaultGameVersion_givenGuestWithRetiredGameVersionCookie_returnsTheDefaultGameVersion(): void
     {
         // Arrange
-        $_COOKIE['game_version'] = GameVersion::GAME_VERSION_WRATH;
+        $this->withUnencryptedCookie('game_version', GameVersion::GAME_VERSION_WRATH);
+        $this->app['request']->cookies->set('game_version', GameVersion::GAME_VERSION_WRATH);
 
         try {
             // Act
@@ -164,24 +170,25 @@ final class GetUserOrDefaultGameVersionTest extends PublicTestCase
     }
 
     #[Test]
-    public function getUserOrDefaultGameVersion_givenNullWhileUserIsLoggedIn_returnsTheCookieGameVersion(): void
+    public function getUserOrDefaultGameVersion_givenNullWhileUserIsLoggedIn_returnsTheDefaultGameVersion(): void
     {
         // Arrange
         $classicEra   = GameVersion::query()->where('key', GameVersion::GAME_VERSION_CLASSIC_ERA)->firstOrFail();
-        $retail       = GameVersion::query()->where('key', GameVersion::GAME_VERSION_RETAIL)->firstOrFail();
         $loggedInUser = null;
 
-        $_COOKIE['game_version'] = GameVersion::GAME_VERSION_CLASSIC_ERA;
+        $this->withUnencryptedCookie('game_version', GameVersion::GAME_VERSION_CLASSIC_ERA);
+        $this->app['request']->cookies->set('game_version', GameVersion::GAME_VERSION_CLASSIC_ERA);
 
         try {
-            $loggedInUser = User::factory()->create(['game_version_id' => $retail->id]);
+            $loggedInUser = User::factory()->create(['game_version_id' => $classicEra->id]);
             $this->actingAs($loggedInUser);
 
             // Act
             $result = GameVersion::getUserOrDefaultGameVersion(null);
 
             // Assert
-            $this->assertSame($classicEra->id, $result->id);
+            $this->assertNotSame($classicEra->id, GameVersion::getDefaultGameVersion()->id);
+            $this->assertSame(GameVersion::getDefaultGameVersion()->id, $result->id);
         } finally {
             unset($_COOKIE['game_version']);
             $loggedInUser?->delete();

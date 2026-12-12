@@ -4,6 +4,7 @@ namespace Tests\Unit\App\Models;
 
 use App\Models\Mapping\MapFacadeStyle;
 use App\Models\User;
+use App\Service\View\RequestViewContextInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
@@ -48,46 +49,36 @@ final class UserMapFacadeStyleCastTest extends PublicTestCase
     }
 
     #[Test]
-    public function getCurrentUserMapFacadeStyle_givenAGuestWithASplitFloorsCookie_returnsSplitFloors(): void
+    public function getMapFacadeStyle_givenAGuestWithASplitFloorsCookie_returnsSplitFloors(): void
     {
         // Arrange
-        $originalCookie              = $_COOKIE['map_facade_style'] ?? null;
-        $_COOKIE['map_facade_style'] = MapFacadeStyle::SplitFloors->value;
+        $this->app['request']->cookies->set('map_facade_style', MapFacadeStyle::SplitFloors->value);
 
         try {
             // Act
-            $result = User::getCurrentUserMapFacadeStyle();
+            $result = app(RequestViewContextInterface::class)->getMapFacadeStyle();
 
             // Assert
             $this->assertSame(MapFacadeStyle::SplitFloors, $result);
         } finally {
-            if ($originalCookie === null) {
-                unset($_COOKIE['map_facade_style']);
-            } else {
-                $_COOKIE['map_facade_style'] = $originalCookie;
-            }
+            $this->app['request']->cookies->remove('map_facade_style');
         }
     }
 
     #[Test]
-    public function getCurrentUserMapFacadeStyle_givenAGuestWithAnUnknownCookie_returnsTheDefault(): void
+    public function getMapFacadeStyle_givenAGuestWithAnUnknownCookie_returnsTheDefault(): void
     {
         // Arrange
-        $originalCookie              = $_COOKIE['map_facade_style'] ?? null;
-        $_COOKIE['map_facade_style'] = 'both';
+        $this->app['request']->cookies->set('map_facade_style', 'both');
 
         try {
             // Act
-            $result = User::getCurrentUserMapFacadeStyle();
+            $result = app(RequestViewContextInterface::class)->getMapFacadeStyle();
 
             // Assert
             $this->assertSame(User::DEFAULT_MAP_FACADE_STYLE, $result);
         } finally {
-            if ($originalCookie === null) {
-                unset($_COOKIE['map_facade_style']);
-            } else {
-                $_COOKIE['map_facade_style'] = $originalCookie;
-            }
+            $this->app['request']->cookies->remove('map_facade_style');
         }
     }
 

@@ -6,6 +6,7 @@ use App\Logging\StructuredLogging;
 use App\Models\CombatLog\ChallengeModeRun;
 use App\Models\CombatLog\ChallengeModeRunData;
 use App\Models\DungeonRoute\DungeonRoute;
+use Illuminate\Support\Facades\Auth;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
@@ -25,7 +26,7 @@ final class IngestCombatLogRouteJsonTest extends PublicTestCase
     }
 
     #[Test]
-    public function handle_givenPersistentIngestion_ownsTheRouteByTheAdminUserTheCommandLogsIn(): void
+    public function handle_givenPersistentIngestion_returnsRouteOwnedByTheAdminWithoutLoggingIn(): void
     {
         // Arrange
         $maxIdBefore = (int)DungeonRoute::query()->max('id');
@@ -40,6 +41,7 @@ final class IngestCombatLogRouteJsonTest extends PublicTestCase
             $this->assertCount(1, $created);
             $this->assertSame(1, $created->firstOrFail()->author_id);
             $this->assertNull($created->firstOrFail()->expires_at);
+            $this->assertNull(Auth::user());
         } finally {
             foreach ($created as $route) {
                 $runIds = ChallengeModeRun::where('dungeon_route_id', $route->id)->pluck('id');

@@ -5,12 +5,17 @@ namespace Tests\Feature\View;
 use App\Features\WalkGraphAggroReachability;
 use App\Features\WalkGraphKillZonePaths;
 use App\Models\Expansion;
+use App\Models\GameServerRegion;
 use App\Models\GameVersion\GameVersion;
+use App\Models\Mapping\MapFacadeStyle;
 use App\Models\User;
+use App\Service\Cookies\GuestContext;
+use App\Service\Dungeon\DungeonServiceInterface;
 use App\Service\Expansion\ExpansionServiceInterface;
 use App\Service\GameVersion\GameVersionServiceInterface;
 use App\Service\Notification\NotificationServiceInterface;
 use App\Service\View\RequestViewContext;
+use App\Service\View\RequestViewContextInterface;
 use Laravel\Pennant\Feature;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -37,7 +42,9 @@ final class RequestViewContextTest extends PublicTestCase
         $requestViewContext = new RequestViewContext(
             $expansionService,
             $gameVersionService,
+            $this->createStub(DungeonServiceInterface::class),
             $this->createStub(NotificationServiceInterface::class),
+            GuestContext::none(),
         );
 
         // Act
@@ -65,7 +72,9 @@ final class RequestViewContextTest extends PublicTestCase
         $requestViewContext = new RequestViewContext(
             $expansionService,
             $gameVersionService,
+            $this->createStub(DungeonServiceInterface::class),
             $this->createStub(NotificationServiceInterface::class),
+            GuestContext::none(),
         );
 
         // Act
@@ -241,12 +250,119 @@ final class RequestViewContextTest extends PublicTestCase
         ];
     }
 
+    #[Test]
+    public function getCurrentUserGameVersion_givenGuestWithGameVersionCookie_returnsTheCookieGameVersion(): void
+    {
+        // Arrange
+        $classicEra = GameVersion::query()->where('key', GameVersion::GAME_VERSION_CLASSIC_ERA)->firstOrFail();
+        $this->withUnencryptedCookie('game_version', GameVersion::GAME_VERSION_CLASSIC_ERA);
+        $this->app['request']->cookies->set('game_version', GameVersion::GAME_VERSION_CLASSIC_ERA);
+
+        try {
+            // Act
+            $result = app(RequestViewContextInterface::class)->getCurrentUserGameVersion();
+
+            // Assert
+            $this->assertSame($classicEra->id, $result->id);
+        } finally {
+            unset($_COOKIE['game_version']);
+        }
+    }
+
+    #[Test]
+    public function getCurrentDungeonContext_givenGuestWhoseContextWasChangedThisRequest_returnsTheNewDungeon(): void
+    {
+        // Arrange
+        $retail        = GameVersion::query()->where('key', GameVersion::GAME_VERSION_RETAIL)->firstOrFail();
+        $dungeons      = app(DungeonServiceInterface::class)->getDungeonsForGameVersion($retail, GameServerRegion::getDefaultRegion());
+        $cookieDungeon = $dungeons->firstOrFail();
+        $newDungeon    = $dungeons->skip(1)->firstOrFail();
+        $this->withUnencryptedCookie('game_version', GameVersion::GAME_VERSION_RETAIL);
+        $this->app['request']->cookies->set('game_version', GameVersion::GAME_VERSION_RETAIL);
+        $this->withUnencryptedCookie('dungeon_context', $cookieDungeon->key);
+        $this->app['request']->cookies->set('dungeon_context', $cookieDungeon->key);
+        $requestViewContext = app(RequestViewContextInterface::class);
+
+        try {
+            $before = $requestViewContext->getCurrentDungeonContext();
+
+            // Act
+            app(DungeonServiceInterface::class)->setDungeonContext($newDungeon, null, $requestViewContext->getGuestContext());
+            $after = $requestViewContext->getCurrentDungeonContext();
+
+            // Assert
+            $this->assertSame($cookieDungeon->id, $before->id);
+            $this->assertSame($newDungeon->id, $after->id);
+        } finally {
+            unset($_COOKIE['game_version'], $_COOKIE['dungeon_context']);
+        }
+    }
+
+    #[Test]
+    public function getMapFacadeStyle_givenGuestWithMapFacadeStyleCookie_returnsTheCookieStyle(): void
+    {
+        // Arrange
+        $this->withUnencryptedCookie('map_facade_style', MapFacadeStyle::SplitFloors->value);
+        $this->app['request']->cookies->set('map_facade_style', MapFacadeStyle::SplitFloors->value);
+
+        try {
+            // Act
+            $result = app(RequestViewContextInterface::class)->getMapFacadeStyle();
+
+            // Assert
+            $this->assertNotSame(MapFacadeStyle::SplitFloors, User::DEFAULT_MAP_FACADE_STYLE);
+            $this->assertSame(MapFacadeStyle::SplitFloors, $result);
+        } finally {
+            unset($_COOKIE['map_facade_style']);
+        }
+    }
+
+    #[Test]
+    public function getMapFacadeStyle_givenForcedStyleAndUserWithAnotherStyle_returnsTheForcedStyle(): void
+    {
+        // Arrange
+        $user = User::factory()->create(['map_facade_style' => MapFacadeStyle::Facade]);
+        $this->actingAs($user);
+        $requestViewContext = app(RequestViewContextInterface::class);
+
+        try {
+            $before = $requestViewContext->getMapFacadeStyle();
+
+            // Act
+            $requestViewContext->forceMapFacadeStyle(MapFacadeStyle::SplitFloors);
+            $after = $requestViewContext->getMapFacadeStyle();
+
+            // Assert
+            $this->assertSame(MapFacadeStyle::Facade, $before);
+            $this->assertSame(MapFacadeStyle::SplitFloors, $after);
+        } finally {
+            $user->delete();
+        }
+    }
+
+    #[Test]
+    public function getMapFacadeStyle_givenAStyleForcedInAPreviousRequestScope_returnsTheUnforcedStyle(): void
+    {
+        // Arrange
+        app(RequestViewContextInterface::class)->forceMapFacadeStyle(MapFacadeStyle::SplitFloors);
+        $this->assertNotSame(MapFacadeStyle::SplitFloors, User::DEFAULT_MAP_FACADE_STYLE);
+
+        // Act
+        $this->app->forgetScopedInstances();
+        $result = app(RequestViewContextInterface::class)->getMapFacadeStyle();
+
+        // Assert
+        $this->assertSame(User::DEFAULT_MAP_FACADE_STYLE, $result);
+    }
+
     private function createRequestViewContext(): RequestViewContext
     {
         return new RequestViewContext(
             $this->createStub(ExpansionServiceInterface::class),
             $this->createStub(GameVersionServiceInterface::class),
+            $this->createStub(DungeonServiceInterface::class),
             $this->createStub(NotificationServiceInterface::class),
+            GuestContext::none(),
         );
     }
 }

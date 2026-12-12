@@ -10,12 +10,13 @@ use App\Logic\Datatables\NpcsDatatablesHandler;
 use App\Models\Characteristic;
 use App\Models\Dungeon;
 use App\Models\GameServerRegion;
-use App\Models\GameVersion\GameVersion;
 use App\Models\Npc\Npc;
 use App\Models\Spell\KnownSpell;
 use App\Service\Compendium\NpcCompendiumServiceInterface;
+use App\Service\Cookies\GuestContext;
 use App\Service\Dungeon\DungeonServiceInterface;
 use App\Service\Season\SeasonServiceInterface;
+use App\Service\View\RequestViewContextInterface;
 use Exception;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -38,7 +39,7 @@ class NpcCompendiumController extends Controller
     public function index(): RedirectResponse
     {
         return redirect()->route('npc.compendium.index.dungeon', [
-            'dungeon' => Dungeon::getUserOrDefaultDungeon(Auth::user()),
+            'dungeon' => app(RequestViewContextInterface::class)->getCurrentDungeonContext(),
         ]);
     }
 
@@ -46,13 +47,13 @@ class NpcCompendiumController extends Controller
     {
         // The URL is the source of truth for which dungeon is being viewed - make it the context
         // dungeon as well, so the header's dungeon selection follows along (as on explore/heatmap)
-        $dungeonService->setDungeonContext($dungeon, Auth::user());
+        $dungeonService->setDungeonContext($dungeon, Auth::user(), app(GuestContext::class));
 
         return view('compendium.npc.index', [
             'contextDungeon' => $dungeon,
             // HeaderComposer only injects this into the header view itself - the dungeon context
             // links this page overrides are built in the view, so it needs its own copy
-            'gameVersionDungeons' => $dungeonService->getDungeonsForGameVersion(GameVersion::getUserOrDefaultGameVersion(Auth::user()), GameServerRegion::getUserOrDefaultRegion(Auth::user())),
+            'gameVersionDungeons' => $dungeonService->getDungeonsForGameVersion(app(RequestViewContextInterface::class)->getCurrentUserGameVersion(), GameServerRegion::getUserOrDefaultRegion(Auth::user())),
             // The dungeon filter's options are dungeon ids; navigating to another dungeon's page
             // needs their slugs
             'dungeonSlugsById' => Dungeon::query()->pluck('slug', 'id'),
@@ -76,7 +77,7 @@ class NpcCompendiumController extends Controller
             'spells.descriptionTranslation',
         ]);
 
-        $currentGameVersion = GameVersion::getUserOrDefaultGameVersion($request->user());
+        $currentGameVersion = app(RequestViewContextInterface::class)->getCurrentUserGameVersion();
 
         $currentNpcHealth = $npc->getHealthByGameVersion($currentGameVersion);
 
@@ -116,7 +117,7 @@ class NpcCompendiumController extends Controller
 
         // The URL is the source of truth for which dungeon is being viewed - make it the context
         // dungeon as well, so the header's dungeon selection follows along (as on explore/heatmap)
-        $dungeonService->setDungeonContext($dungeon, Auth::user());
+        $dungeonService->setDungeonContext($dungeon, Auth::user(), app(GuestContext::class));
 
         $dates       = $npcCompendiumService->getActivityDates(10, $dungeon);
         $eventsByDay = $npcCompendiumService->getEventsForDates(collect($dates->items()), $dungeon)->all();
@@ -125,7 +126,7 @@ class NpcCompendiumController extends Controller
             'contextDungeon'      => $dungeon,
             'dates'               => $dates,
             'eventsByDay'         => $eventsByDay,
-            'gameVersionDungeons' => $dungeonService->getDungeonsForGameVersion(GameVersion::getUserOrDefaultGameVersion(Auth::user()), GameServerRegion::getUserOrDefaultRegion(Auth::user())),
+            'gameVersionDungeons' => $dungeonService->getDungeonsForGameVersion(app(RequestViewContextInterface::class)->getCurrentUserGameVersion(), GameServerRegion::getUserOrDefaultRegion(Auth::user())),
         ]);
     }
 
@@ -154,7 +155,7 @@ class NpcCompendiumController extends Controller
             'contextDungeon'      => $dungeon,
             'date'                => $carbon,
             'events'              => $npcCompendiumService->getEventsForDate($carbon, $dungeon),
-            'gameVersionDungeons' => $dungeonService->getDungeonsForGameVersion(GameVersion::getUserOrDefaultGameVersion(Auth::user()), GameServerRegion::getUserOrDefaultRegion(Auth::user())),
+            'gameVersionDungeons' => $dungeonService->getDungeonsForGameVersion(app(RequestViewContextInterface::class)->getCurrentUserGameVersion(), GameServerRegion::getUserOrDefaultRegion(Auth::user())),
         ]);
     }
 
@@ -163,8 +164,8 @@ class NpcCompendiumController extends Controller
      */
     public function get(NpcCompendiumRequest $request): array
     {
-        $mappingVersion = $request->dungeon()->getCurrentMappingVersion(null, $request->user());
-        $gameVersion    = GameVersion::getUserOrDefaultGameVersion(Auth::user());
+        $mappingVersion = $request->dungeon()->getCurrentMappingVersion(app(RequestViewContextInterface::class)->getCurrentUserGameVersion(), $request->user());
+        $gameVersion    = app(RequestViewContextInterface::class)->getCurrentUserGameVersion();
 
         $locale         = app()->getLocale();
         $fallbackLocale = config('app.fallback_locale');
@@ -234,7 +235,7 @@ class NpcCompendiumController extends Controller
                 $result = $dungeon;
             } else {
                 // Fall back on the context dungeon if the requested dungeon is not valid
-                $contextDungeon = Dungeon::getUserOrDefaultDungeon(Auth::user());
+                $contextDungeon = app(RequestViewContextInterface::class)->getCurrentDungeonContext();
                 if ($currentSeason->hasDungeon($contextDungeon)) {
                     $result = $contextDungeon;
                 } else {

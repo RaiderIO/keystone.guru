@@ -5,6 +5,7 @@ namespace App\Service\SimulationCraft;
 use App\Features\SimulationCraftBossMechanics;
 use App\Logic\SimulationCraft\RaidEventsCollection;
 use App\Models\SimulationCraft\SimulationCraftRaidEventsOptions;
+use App\Models\User;
 use App\Repositories\Interfaces\Npc\NpcEncounterMechanicRepositoryInterface;
 use App\Service\Coordinates\CoordinatesServiceInterface;
 use App\Service\KillZonePath\KillZonePathServiceInterface;
@@ -22,9 +23,9 @@ readonly class RaidEventsService implements RaidEventsServiceInterface
     /**
      * {@inheritDoc}
      */
-    public function getRaidEvents(SimulationCraftRaidEventsOptions $options): RaidEventsCollection
+    public function getRaidEvents(SimulationCraftRaidEventsOptions $options, ?User $user): RaidEventsCollection
     {
-        $dungeonEncounterMechanics = Pennant::active(SimulationCraftBossMechanics::class) ?
+        $dungeonEncounterMechanics = Pennant::for($user)->active(SimulationCraftBossMechanics::class) ?
             $this->npcEncounterMechanicRepository->getForDungeon($options->dungeonRoute->dungeon_id) : null;
 
         return new RaidEventsCollection(

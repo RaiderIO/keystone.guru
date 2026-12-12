@@ -5,8 +5,8 @@ namespace App\Http\Controllers;
 use App\Http\Requests\CreatorDirectoryFormRequest;
 use App\Models\DungeonRoute\DungeonRouteCollectionCategory;
 use App\Models\GameServerRegion;
-use App\Models\GameVersion\GameVersion;
 use App\Service\Creator\CreatorDirectoryServiceInterface;
+use App\Service\View\RequestViewContextInterface;
 use Illuminate\View\View;
 
 class CreatorDirectoryController extends Controller
@@ -25,7 +25,7 @@ class CreatorDirectoryController extends Controller
         $dungeon  = $request->dungeon();
         $sort     = $request->sort();
 
-        $gameVersion         = GameVersion::getUserOrDefaultGameVersion($request->user());
+        $gameVersion         = app(RequestViewContextInterface::class)->getCurrentUserGameVersion();
         $userOrDefaultRegion = GameServerRegion::getUserOrDefaultRegion($request->user());
 
         return view('creator.directory', [

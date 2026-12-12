@@ -5,6 +5,7 @@ namespace App\Service\CombatLog;
 use App\Models\CombatLog\CombatLogRouteEnemyFailure;
 use App\Models\Dungeon;
 use App\Models\DungeonRoute\DungeonRoute;
+use App\Models\Mapping\MapFacadeStyle;
 use App\Models\Mapping\MappingVersion;
 use App\Models\Npc\NpcEnemyForces;
 use App\Service\CombatLog\Dtos\CombatLogRouteEnemyFailureHeatmapResult;
@@ -25,6 +26,7 @@ readonly class CombatLogRouteEnemyFailureService implements CombatLogRouteEnemyF
     public function getEnemyFailureHeatmapData(
         Dungeon        $dungeon,
         MappingVersion $mappingVersion,
+        MapFacadeStyle $mapFacadeStyle,
         ?array         $npcIds,
     ): CombatLogRouteEnemyFailureHeatmapResult {
         $gridSizeX = (int)config('keystoneguru.heatmap.service.data.player.size_x');
@@ -56,6 +58,7 @@ readonly class CombatLogRouteEnemyFailureService implements CombatLogRouteEnemyF
             $this->coordinatesService,
             $dungeon,
             $mappingVersion,
+            $mapFacadeStyle,
             $dataPerFloor,
             $gridSizeX,
             $gridSizeY,

@@ -1,5 +1,6 @@
 <?php
 
+use App\Service\View\RequestViewContextInterface;
 use App\Logic\MapContext\Map\MapContextBase;
 use App\Logic\MapContext\Map\MapContextDungeonExplore;
 use App\Logic\MapContext\Map\MapContextLiveSession;
@@ -219,7 +220,7 @@ $showTitleBar = !($mapContext instanceof MapContextDungeonExplore) || $isUserAdm
                     <a class="btn btn-success btn-sm" href="{{ route('admin.floor.edit.mapping', [
                                         'dungeon' => $dungeon,
                                         'floor' => $dungeon->floors()->first(),
-                                        'mapping_version' => $dungeon->getCurrentMappingVersion(null, $user)
+                                        'mapping_version' => $dungeon->getCurrentMappingVersion(app(RequestViewContextInterface::class)->getCurrentUserGameVersion(), $user)
                                     ]) }}">
                         <i class="fas fa-cog"></i> {{ __('view_common.maps.controls.header.edit_mapping_version') }}
                     </a>
@@ -307,7 +308,7 @@ $showTitleBar = !($mapContext instanceof MapContextDungeonExplore) || $isUserAdm
                                     <a class="dropdown-item" href="{{ route('admin.floor.edit.mapping', [
                                         'dungeon' => $dungeon,
                                         'floor' => $dungeon->floors()->first(),
-                                        'mapping_version' => $dungeon->getCurrentMappingVersion(null, $user)
+                                        'mapping_version' => $dungeon->getCurrentMappingVersion(app(RequestViewContextInterface::class)->getCurrentUserGameVersion(), $user)
                                     ]) }}">
                                         <i class="fas fa-cog fa-fw me-1"></i> {{ __('view_common.maps.controls.header.edit_mapping_version') }}
                                     </a>

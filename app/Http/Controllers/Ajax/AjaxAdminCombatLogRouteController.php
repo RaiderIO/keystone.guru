@@ -15,6 +15,7 @@ use App\Service\CombatLog\CombatLogRouteEnemyFailureAnalysisServiceInterface;
 use App\Service\CombatLog\CombatLogRouteEnemyFailureServiceInterface;
 use App\Service\CombatLog\CombatLogRouteEnemyResolutionAnalysisServiceInterface;
 use App\Service\CombatLog\CombatLogRouteEnemyResolutionServiceInterface;
+use App\Service\View\RequestViewContextInterface;
 use Illuminate\Http\JsonResponse;
 use Teapot\StatusCode;
 
@@ -26,7 +27,7 @@ class AjaxAdminCombatLogRouteController extends Controller
     ): JsonResponse {
         return response()->json(
             $combatLogRouteEnemyFailureService
-                ->getEnemyFailureHeatmapData($request->dungeon(), $request->mappingVersion(), $request->validated('npc_id'))
+                ->getEnemyFailureHeatmapData($request->dungeon(), $request->mappingVersion(), app(RequestViewContextInterface::class)->getMapFacadeStyle(), $request->validated('npc_id'))
                 ->toArray(),
             StatusCode::OK,
         );
@@ -38,7 +39,7 @@ class AjaxAdminCombatLogRouteController extends Controller
     ): JsonResponse {
         return response()->json(
             $combatLogRouteEnemyFailureAnalysisService
-                ->analyze($request->dungeon(), $request->mappingVersion(), $request->validated('npc_id'))
+                ->analyze($request->dungeon(), $request->mappingVersion(), app(RequestViewContextInterface::class)->getMapFacadeStyle(), $request->validated('npc_id'))
                 ->toArray(),
             StatusCode::OK,
         );
@@ -53,6 +54,7 @@ class AjaxAdminCombatLogRouteController extends Controller
                 ->getResolutionHeatmapData(
                     $request->dungeon(),
                     $request->mappingVersion(),
+                    app(RequestViewContextInterface::class)->getMapFacadeStyle(),
                     $request->validated('npc_id'),
                     $request->metric(),
                     $request->minDistance(),
@@ -70,6 +72,7 @@ class AjaxAdminCombatLogRouteController extends Controller
             'data' => $combatLogRouteEnemyResolutionService->getResolutionLines(
                 $request->dungeon(),
                 $request->mappingVersion(),
+                app(RequestViewContextInterface::class)->getMapFacadeStyle(),
                 $request->validated('npc_id'),
                 $request->minDistance(),
                 $request->limit(),
@@ -83,7 +86,7 @@ class AjaxAdminCombatLogRouteController extends Controller
     ): JsonResponse {
         return response()->json(
             $combatLogRouteEnemyResolutionAnalysisService
-                ->analyze($request->dungeon(), $request->mappingVersion(), $request->validated('npc_id'), $request->minDistance())
+                ->analyze($request->dungeon(), $request->mappingVersion(), app(RequestViewContextInterface::class)->getMapFacadeStyle(), $request->validated('npc_id'), $request->minDistance())
                 ->toArray(),
             StatusCode::OK,
         );

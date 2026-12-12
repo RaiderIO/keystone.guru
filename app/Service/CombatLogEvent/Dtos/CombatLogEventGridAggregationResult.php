@@ -30,13 +30,14 @@ class CombatLogEventGridAggregationResult implements Arrayable
     public function __construct(
         private readonly CoordinatesServiceInterface $coordinatesService,
         private readonly CombatLogEventFilter        $combatLogEventFilter,
+        MapFacadeStyle                               $mapFacadeStyle,
         private readonly array                       $results,
         private readonly int                         $runCount,
         private readonly bool                        $floorsAsArray = false,
     ) {
         $this->currentMappingVersion = $combatLogEventFilter->getMappingVersion();
-        $this->useFacade             = User::shouldUseFacadeMapStyle($this->currentMappingVersion);
-        $this->useFacadeNavigation   = $this->useFacade && User::shouldUseFacadeNavigation($this->currentMappingVersion);
+        $this->useFacade             = User::shouldUseFacadeMapStyle($this->currentMappingVersion, $mapFacadeStyle);
+        $this->useFacadeNavigation   = $this->useFacade && User::shouldUseFacadeNavigation($this->currentMappingVersion, $mapFacadeStyle);
     }
 
     public function toArray(): array

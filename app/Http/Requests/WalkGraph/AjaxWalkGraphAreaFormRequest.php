@@ -4,6 +4,7 @@ namespace App\Http\Requests\WalkGraph;
 
 use App\Models\Floor\Floor;
 use App\Models\Mapping\MappingVersion;
+use App\Service\View\RequestViewContextInterface;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Exists;
@@ -51,7 +52,7 @@ class AjaxWalkGraphAreaFormRequest extends FormRequest
         return once(function (): ?MappingVersion {
             $mappingVersionId = $this->validated('mapping_version_id');
             if ($mappingVersionId === null) {
-                return $this->getFloor()->dungeon->getCurrentMappingVersion(null, $this->user());
+                return $this->getFloor()->dungeon->getCurrentMappingVersion(app(RequestViewContextInterface::class)->getCurrentUserGameVersion(), $this->user());
             }
 
             return MappingVersion::query()

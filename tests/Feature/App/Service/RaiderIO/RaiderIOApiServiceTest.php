@@ -10,6 +10,7 @@ use App\Models\Expansion;
 use App\Models\Faction;
 use App\Models\GameServerRegion;
 use App\Models\Season;
+use App\Models\User;
 use App\Service\Coordinates\CoordinatesServiceInterface;
 use App\Service\RaiderIO\Dtos\CombatLogSegmentsResponse;
 use App\Service\RaiderIO\Dtos\HeatmapDataFilter;
@@ -705,7 +706,7 @@ final class RaiderIOApiServiceTest extends PublicTestCase
         }, $seasonService);
 
         // Act
-        $service->getHeatmapData(new HeatmapDataFilter($dungeon, CombatLogEventEventType::PlayerDeath, CombatLogEventDataType::PlayerPosition, GameServerRegion::getDefaultRegion()));
+        $service->getHeatmapData(new HeatmapDataFilter($dungeon, CombatLogEventEventType::PlayerDeath, CombatLogEventDataType::PlayerPosition, GameServerRegion::getDefaultRegion()), User::DEFAULT_MAP_FACADE_STYLE);
 
         // Assert
         $this->assertNotNull($capturedUrl);
@@ -852,7 +853,7 @@ final class RaiderIOApiServiceTest extends PublicTestCase
     private function getHeatmapDataIgnoringInvalidResponse(RaiderIOApiService $service, HeatmapDataFilter $heatmapDataFilter): void
     {
         try {
-            $service->getHeatmapData($heatmapDataFilter);
+            $service->getHeatmapData($heatmapDataFilter, User::DEFAULT_MAP_FACADE_STYLE);
         } catch (InvalidApiResponseException) {
             // The stubbed transport answers with garbage; only the outgoing URL matters here
         }

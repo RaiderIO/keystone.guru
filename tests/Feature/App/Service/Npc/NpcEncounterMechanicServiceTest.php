@@ -757,8 +757,9 @@ final class NpcEncounterMechanicServiceTest extends PublicTestCase
     public function buildEncounter_givenAGuestCookieOnAnotherGameVersion_comparesAgainstTheBaseHealthOfTheDefaultGameVersion(): void
     {
         // Arrange
-        $classicEra              = GameVersion::query()->where('key', GameVersion::GAME_VERSION_CLASSIC_ERA)->firstOrFail();
-        $_COOKIE['game_version'] = $classicEra->key;
+        $classicEra = GameVersion::query()->where('key', GameVersion::GAME_VERSION_CLASSIC_ERA)->firstOrFail();
+        $this->withUnencryptedCookie('game_version', $classicEra->key);
+        $this->app['request']->cookies->set('game_version', $classicEra->key);
 
         try {
             $this->dungeon = $this->createDungeon();

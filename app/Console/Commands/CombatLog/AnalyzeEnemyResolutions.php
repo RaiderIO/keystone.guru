@@ -4,6 +4,7 @@ namespace App\Console\Commands\CombatLog;
 
 use App\Models\Dungeon;
 use App\Models\Mapping\MappingVersion;
+use App\Models\User;
 use App\Service\CombatLog\CombatLogRouteEnemyResolutionAnalysisServiceInterface;
 use App\Service\CombatLog\Dtos\EnemyResolutionAnalysis\EnemyResolutionGroup;
 use Illuminate\Console\Command;
@@ -69,7 +70,7 @@ class AnalyzeEnemyResolutions extends Command
         }
 
         $minDistance = $this->option('min-distance') === null ? null : (float)$this->option('min-distance');
-        $result      = $analysisService->analyze($dungeon, $mappingVersion, null, $minDistance)->setUseFacade(false);
+        $result      = $analysisService->analyze($dungeon, $mappingVersion, User::DEFAULT_MAP_FACADE_STYLE, null, $minDistance)->setUseFacade(false);
 
         $groups = $this->option('hide-low-volume')
             ? array_values(array_filter($result->groups, static fn(EnemyResolutionGroup $group) => !$group->lowVolume))

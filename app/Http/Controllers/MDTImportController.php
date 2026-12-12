@@ -9,9 +9,9 @@ use App\Http\Requests\MDT\ImportStringFormRequest;
 use App\Logic\MDT\Exception\CliWeakaurasParserNotFoundException;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\GameServerRegion;
-use App\Models\GameVersion\GameVersion;
 use App\Service\MDT\MDTImportStringServiceInterface;
 use App\Service\MDT\Models\ImportStringDetails;
+use App\Service\View\RequestViewContextInterface;
 use Exception;
 use Illuminate\Contracts\View\Factory;
 use Illuminate\Http\RedirectResponse;
@@ -49,7 +49,7 @@ class MDTImportController extends Controller
                     $warnings,
                     $errors,
                     GameServerRegion::getUserOrDefaultRegion($request->user()),
-                    GameVersion::getUserOrDefaultGameVersion($request->user()),
+                    app(RequestViewContextInterface::class)->getCurrentUserGameVersion(),
                 );
         } catch (CliWeakaurasParserNotFoundException) {
             return abort(StatusCode::BAD_REQUEST, __('controller.mdtimport.error.cli_weakauras_parser_not_found'));
@@ -105,7 +105,7 @@ class MDTImportController extends Controller
                         $validated['assign_notes_to_pulls'] ?? false,
                         $validated['import_as_this_week'] ?? false,
                         $user,
-                        GameVersion::getUserOrDefaultGameVersion($user),
+                        app(RequestViewContextInterface::class)->getCurrentUserGameVersion(),
                     );
 
                 // Ensure team_id is set. -1 is the "no team" sentinel the import form's select

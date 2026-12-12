@@ -13,8 +13,8 @@ use App\Models\GameServerRegion;
 use App\Models\GameVersion\GameVersion;
 use App\Models\Mapping\MapFacadeStyle;
 use App\Models\Season;
-use App\Models\User;
 use App\Repositories\Interfaces\EnemyRepositoryInterface;
+use App\Service\Cookies\GuestContext;
 use App\Service\Dungeon\DungeonServiceInterface;
 use App\Service\DungeonStart\DungeonStartNavigationServiceInterface;
 use App\Service\DungeonTransport\DungeonTransportNavigationServiceInterface;
@@ -23,6 +23,7 @@ use App\Service\GameVersion\GameVersionServiceInterface;
 use App\Service\MapContext\MapContextServiceInterface;
 use App\Service\Season\SeasonAffixGroupServiceInterface;
 use App\Service\Season\SeasonServiceInterface;
+use App\Service\View\RequestViewContextInterface;
 use Auth;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -40,7 +41,7 @@ class DungeonExploreController extends Controller
         $user = Auth::user();
 
         return redirect()->route('dungeon.explore.gameversion', [
-            'gameVersion' => $gameVersionService->getGameVersion($user),
+            'gameVersion' => $gameVersionService->getGameVersion($user, app(GuestContext::class)),
         ]);
     }
 
@@ -62,14 +63,14 @@ class DungeonExploreController extends Controller
         /** @var \App\Models\User|null $user */
         $user = Auth::user();
 
-        $userOrDefaultGameVersion = $gameVersionService->getGameVersion($user);
+        $userOrDefaultGameVersion = $gameVersionService->getGameVersion($user, app(GuestContext::class));
         if ($gameVersion->id !== $userOrDefaultGameVersion->id) {
             return redirect()->route('dungeon.explore.gameversion', [
                 'gameVersion' => $userOrDefaultGameVersion,
             ]);
         }
 
-        $contextDungeon = $dungeonService->getDungeonContextForGameVersion($gameVersion, $user);
+        $contextDungeon = $dungeonService->getDungeonContextForGameVersion($gameVersion, $user, app(GuestContext::class));
         if ($contextDungeon === null) {
             return redirect()->route('dungeon.explore.gameversion.select', [
                 'gameVersion' => $gameVersion,
@@ -96,7 +97,7 @@ class DungeonExploreController extends Controller
             ]);
         }
 
-        $defaultFloor = $floorResolutionService->resolveDefaultFloor($dungeon, $currentMappingVersion);
+        $defaultFloor = $floorResolutionService->resolveDefaultFloor($dungeon, $currentMappingVersion, app(RequestViewContextInterface::class)->getMapFacadeStyle());
 
         return redirect()->route('dungeon.explore.gameversion.view.floor', [
             'gameVersion' => $gameVersion,
@@ -136,7 +137,7 @@ class DungeonExploreController extends Controller
             ]);
         }
 
-        $resolvedFloor = $floorResolutionService->resolveRequestedFloor($dungeon, $currentMappingVersion, $floorIndex);
+        $resolvedFloor = $floorResolutionService->resolveRequestedFloor($dungeon, $currentMappingVersion, $floorIndex, app(RequestViewContextInterface::class)->getMapFacadeStyle());
 
         if (!$resolvedFloor->isCanonical) {
             return redirect()->route('dungeon.explore.gameversion.view.floor', [
@@ -154,7 +155,7 @@ class DungeonExploreController extends Controller
             /** @var \App\Models\User|null $user */
             $user = Auth::user();
 
-            $dungeonService->setDungeonContext($dungeon, $user);
+            $dungeonService->setDungeonContext($dungeon, $user, app(GuestContext::class));
 
             $dungeonDifficulties = $dungeon->loadMissing('dungeonSpeedrunDifficulties')->getEnabledDungeonDifficulties();
 
@@ -168,7 +169,7 @@ class DungeonExploreController extends Controller
                 'mapContext'     => $mapContextService->createMapContextDungeonExplore(
                     $dungeon,
                     $currentMappingVersion,
-                    User::getCurrentUserMapFacadeStyle(),
+                    app(RequestViewContextInterface::class)->getMapFacadeStyle(),
                     GameServerRegion::getUserOrDefaultRegion($request->user()),
                     $gameVersion,
                     $request->validated('transport') !== null ? (int)$request->validated('transport') : null,
@@ -246,11 +247,11 @@ class DungeonExploreController extends Controller
             config('language.short_to_long')[$locale] ?? $locale,
         );
 
-        // Ensure that User::getCurrentUserMapFacadeStyle() returns the wanted map facade style
-        $mapFacadeStyle = $request->enum('mapFacadeStyle', MapFacadeStyle::class) ?? User::getCurrentUserMapFacadeStyle();
-        User::forceMapFacadeStyle($mapFacadeStyle);
+        // Ensure that app(RequestViewContextInterface::class)->getMapFacadeStyle() returns the wanted map facade style
+        $mapFacadeStyle = $request->enum('mapFacadeStyle', MapFacadeStyle::class) ?? app(RequestViewContextInterface::class)->getMapFacadeStyle();
+        app(RequestViewContextInterface::class)->forceMapFacadeStyle($mapFacadeStyle);
 
-        $resolvedFloor = $floorResolutionService->resolveRequestedFloor($dungeon, $currentMappingVersion, $floorIndex);
+        $resolvedFloor = $floorResolutionService->resolveRequestedFloor($dungeon, $currentMappingVersion, $floorIndex, app(RequestViewContextInterface::class)->getMapFacadeStyle());
 
         $validated = $request->validated();
 

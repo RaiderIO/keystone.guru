@@ -89,8 +89,8 @@ use Illuminate\Support\Collection;
  *
  * @method static Builder<self> active()
  * @method static Builder<self> displayOrdered()
- * @method static Builder<self> indexOrFacade(MappingVersion $mappingVersion, int $floorIndex)
- * @method static Builder<self> defaultOrFacade(MappingVersion $mappingVersion)
+ * @method static Builder<self> indexOrFacade(MappingVersion $mappingVersion, int $floorIndex, MapFacadeStyle $mapFacadeStyle)
+ * @method static Builder<self> defaultOrFacade(MappingVersion $mappingVersion, MapFacadeStyle $mapFacadeStyle)
  *
  * @mixin Eloquent
  */
@@ -502,12 +502,12 @@ class Floor extends Model implements MappingModelInterface
      */
     #[Scope]
     protected function indexOrFacade(
-        Builder         $builder,
-        MappingVersion  $mappingVersion,
-        int             $floorIndex,
-        ?MapFacadeStyle $mapFacadeStyle = null,
+        Builder        $builder,
+        MappingVersion $mappingVersion,
+        int            $floorIndex,
+        MapFacadeStyle $mapFacadeStyle,
     ): Builder {
-        $useFacade = (($mapFacadeStyle ?? User::getCurrentUserMapFacadeStyle()) === MapFacadeStyle::Facade) && $mappingVersion->facade_enabled;
+        $useFacade = ($mapFacadeStyle === MapFacadeStyle::Facade) && $mappingVersion->facade_enabled;
 
         if ($useFacade && User::shouldUseFacadeNavigation($mappingVersion, $mapFacadeStyle)) {
             // Resolve the requested floor, facade or not, otherwise fall back to the facade floor
@@ -553,9 +553,9 @@ class Floor extends Model implements MappingModelInterface
      * @return Builder<self>
      */
     #[Scope]
-    protected function defaultOrFacade(Builder $builder, MappingVersion $mappingVersion): Builder
+    protected function defaultOrFacade(Builder $builder, MappingVersion $mappingVersion, MapFacadeStyle $mapFacadeStyle): Builder
     {
-        $useFacade = (User::getCurrentUserMapFacadeStyle() === MapFacadeStyle::Facade) && $mappingVersion->facade_enabled;
+        $useFacade = ($mapFacadeStyle === MapFacadeStyle::Facade) && $mappingVersion->facade_enabled;
 
         return $builder->where(static function (Builder $builder) {
             $builder->where('facade', 1)

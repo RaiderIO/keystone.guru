@@ -14,7 +14,6 @@ use App\Models\SeasonDungeon;
 use App\Repositories\Interfaces\DungeonRepositoryInterface;
 use App\Repositories\Interfaces\PageViewCountRepositoryInterface;
 use App\Service\Cache\CacheServiceInterface;
-use App\Service\Cookies\CookieServiceInterface;
 use App\Service\Dungeon\DungeonService;
 use App\Service\Dungeon\DungeonServiceInterface;
 use App\Service\Dungeon\Logging\DungeonServiceLoggingInterface;
@@ -106,7 +105,6 @@ final class GetDungeonsForGameVersionTest extends PublicTestCase
     private function buildService(SeasonServiceInterface $seasonService): DungeonService
     {
         return new DungeonService(
-            $this->createStubPublic(CookieServiceInterface::class),
             $seasonService,
             $this->createStubPublic(DungeonServiceLoggingInterface::class),
             $this->createStubPublic(GameVersionServiceInterface::class),

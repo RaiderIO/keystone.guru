@@ -53,7 +53,7 @@ final class LiveSessionControllerFloorResolutionTest extends PublicTestCase
         // Arrange
         [$owner, $route, $liveSession] = $this->createLiveSession();
         /** @var Floor $floor */
-        $floor = Floor::where('dungeon_id', $route->dungeon_id)->defaultOrFacade($route->getMappingVersionOrFail())->firstOrFail();
+        $floor = Floor::where('dungeon_id', $route->dungeon_id)->defaultOrFacade($route->getMappingVersionOrFail(), User::DEFAULT_MAP_FACADE_STYLE)->firstOrFail();
 
         try {
             $this->be($owner);
@@ -141,7 +141,7 @@ final class LiveSessionControllerFloorResolutionTest extends PublicTestCase
         // Arrange
         [$owner, $route, $liveSession] = $this->createLiveSession();
         /** @var Floor $defaultFloor */
-        $defaultFloor = Floor::where('dungeon_id', $route->dungeon_id)->defaultOrFacade($route->getMappingVersionOrFail())->firstOrFail();
+        $defaultFloor = Floor::where('dungeon_id', $route->dungeon_id)->defaultOrFacade($route->getMappingVersionOrFail(), User::DEFAULT_MAP_FACADE_STYLE)->firstOrFail();
 
         try {
             $this->be($owner);

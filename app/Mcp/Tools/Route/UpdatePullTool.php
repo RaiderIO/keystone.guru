@@ -140,7 +140,7 @@ class UpdatePullTool extends McpTool
             $killZoneData['enemies'] ??= [];
             $killZoneData['spells'] ??= [];
 
-            return $this->killZoneService->saveKillZone($dungeonRoute, $killZoneData);
+            return $this->killZoneService->saveKillZone($dungeonRoute, $killZoneData, $user);
         }, 3);
         $savedKillZone->load(['killZoneEnemies', 'spells', 'floor']);
 

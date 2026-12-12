@@ -16,6 +16,7 @@ use App\Service\Health\HealthCheckServiceInterface;
 use App\Service\Season\SeasonAffixGroupServiceInterface;
 use App\Service\Season\SeasonService;
 use App\Service\Season\SeasonServiceInterface;
+use App\Service\View\RequestViewContextInterface;
 use Exception;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Contracts\Foundation\Application;
@@ -55,7 +56,7 @@ class SiteController extends Controller
         $userOrDefaultRegion = GameServerRegion::getUserOrDefaultRegion($request->user());
         $weeklyRoutes        = $dungeonRouteRepository->getWeeklyRoutes($userOrDefaultRegion);
 
-        $userOrDefaultGameVersion = GameVersion::getUserOrDefaultGameVersion($request->user());
+        $userOrDefaultGameVersion = app(RequestViewContextInterface::class)->getCurrentUserGameVersion();
         $season                   = $seasonService->getCurrentSeason($userOrDefaultRegion, $userOrDefaultGameVersion->expansion);
 
         $popularDungeonRoutesByDungeon = $discoverService

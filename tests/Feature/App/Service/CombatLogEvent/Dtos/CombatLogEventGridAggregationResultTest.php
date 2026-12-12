@@ -63,7 +63,7 @@ final class CombatLogEventGridAggregationResultTest extends PublicTestCase
 
             $results = $this->createGridAggregationResult($dungeon, 2);
 
-            $result = new CombatLogEventGridAggregationResult(app(CoordinatesServiceInterface::class), $filter, $results, 1);
+            $result = new CombatLogEventGridAggregationResult(app(CoordinatesServiceInterface::class), $filter, User::DEFAULT_MAP_FACADE_STYLE, $results, 1);
 
             // Act - deliberately not touching useFacade, so the constructor's own decision is what is asserted
             $array = $result->toArray();
@@ -94,7 +94,7 @@ final class CombatLogEventGridAggregationResultTest extends PublicTestCase
 
         $results = $this->createGridAggregationResult($dungeon, 2);
 
-        $result = (new CombatLogEventGridAggregationResult(app(CoordinatesServiceInterface::class), $filter, $results, 1))
+        $result = (new CombatLogEventGridAggregationResult(app(CoordinatesServiceInterface::class), $filter, User::DEFAULT_MAP_FACADE_STYLE, $results, 1))
             ->setUseFacade(true)
             ->setUseFacadeNavigation(true);
 
@@ -130,7 +130,7 @@ final class CombatLogEventGridAggregationResultTest extends PublicTestCase
 
         $results = $this->createGridAggregationResult($dungeon, 2);
 
-        $result = (new CombatLogEventGridAggregationResult(app(CoordinatesServiceInterface::class), $filter, $results, 1))
+        $result = (new CombatLogEventGridAggregationResult(app(CoordinatesServiceInterface::class), $filter, User::DEFAULT_MAP_FACADE_STYLE, $results, 1))
             ->setUseFacade(true)
             ->setUseFacadeNavigation(false);
 

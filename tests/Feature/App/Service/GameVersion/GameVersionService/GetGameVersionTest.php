@@ -4,7 +4,7 @@ namespace Tests\Feature\App\Service\GameVersion\GameVersionService;
 
 use App\Models\GameVersion\GameVersion;
 use App\Models\User;
-use App\Service\Cookies\CookieServiceInterface;
+use App\Service\Cookies\GuestContext;
 use App\Service\GameVersion\GameVersionService;
 use App\Service\View\ViewServiceInterface;
 use Closure;
@@ -26,22 +26,18 @@ final class GetGameVersionTest extends PublicTestCase
         $retail  = GameVersion::query()->where('key', GameVersion::GAME_VERSION_RETAIL)->firstOrFail();
         $service = $this->buildService(collect([$retail]));
 
-        $_COOKIE['game_version'] = GameVersion::GAME_VERSION_RETAIL;
+        $guestContext = new GuestContext(GameVersion::GAME_VERSION_RETAIL);
 
-        try {
-            // Act
-            $result             = null;
-            $gameVersionQueries = $this->countGameVersionQueries(function () use (&$result, $service): void {
-                $result = $service->getGameVersion(null);
-            });
+        // Act
+        $result             = null;
+        $gameVersionQueries = $this->countGameVersionQueries(function () use (&$result, $service, $guestContext): void {
+            $result = $service->getGameVersion(null, $guestContext);
+        });
 
-            // Assert
-            $this->assertSame(0, $gameVersionQueries);
-            $this->assertNotNull($result);
-            $this->assertSame($retail->id, $result->id);
-        } finally {
-            unset($_COOKIE['game_version']);
-        }
+        // Assert
+        $this->assertSame(0, $gameVersionQueries);
+        $this->assertNotNull($result);
+        $this->assertSame($retail->id, $result->id);
     }
 
     #[Test]
@@ -53,17 +49,13 @@ final class GetGameVersionTest extends PublicTestCase
         $this->assertNotSame(GameVersion::getDefaultGameVersion()->id, $classicEra->id);
         $service = $this->buildService(collect());
 
-        $_COOKIE['game_version'] = GameVersion::GAME_VERSION_CLASSIC_ERA;
+        $guestContext = new GuestContext(GameVersion::GAME_VERSION_CLASSIC_ERA);
 
-        try {
-            // Act
-            $result = $service->getGameVersion(null);
+        // Act
+        $result = $service->getGameVersion(null, $guestContext);
 
-            // Assert
-            $this->assertSame($classicEra->id, $result->id);
-        } finally {
-            unset($_COOKIE['game_version']);
-        }
+        // Assert
+        $this->assertSame($classicEra->id, $result->id);
     }
 
     #[Test]
@@ -72,17 +64,13 @@ final class GetGameVersionTest extends PublicTestCase
         // Arrange
         $service = $this->buildService(collect());
 
-        $_COOKIE['game_version'] = 'not-a-game-version';
+        $guestContext = new GuestContext('not-a-game-version');
 
-        try {
-            // Act
-            $result = $service->getGameVersion(null);
+        // Act
+        $result = $service->getGameVersion(null, $guestContext);
 
-            // Assert
-            $this->assertSame(GameVersion::getDefaultGameVersion()->id, $result->id);
-        } finally {
-            unset($_COOKIE['game_version']);
-        }
+        // Assert
+        $this->assertSame(GameVersion::getDefaultGameVersion()->id, $result->id);
     }
 
     #[Test]
@@ -93,17 +81,13 @@ final class GetGameVersionTest extends PublicTestCase
         // Arrange
         $service = $this->buildService(collect());
 
-        $_COOKIE['game_version'] = $retiredGameVersionKey;
+        $guestContext = new GuestContext($retiredGameVersionKey);
 
-        try {
-            // Act
-            $result = $service->getGameVersion(null);
+        // Act
+        $result = $service->getGameVersion(null, $guestContext);
 
-            // Assert
-            $this->assertSame(GameVersion::getDefaultGameVersion()->id, $result->id);
-        } finally {
-            unset($_COOKIE['game_version']);
-        }
+        // Assert
+        $this->assertSame(GameVersion::getDefaultGameVersion()->id, $result->id);
     }
 
     #[Test]
@@ -115,17 +99,13 @@ final class GetGameVersionTest extends PublicTestCase
         $retiredGameVersion = GameVersion::query()->where('key', $retiredGameVersionKey)->firstOrFail();
         $service            = $this->buildService(collect([$retiredGameVersion]));
 
-        $_COOKIE['game_version'] = $retiredGameVersionKey;
+        $guestContext = new GuestContext($retiredGameVersionKey);
 
-        try {
-            // Act
-            $result = $service->getGameVersion(null);
+        // Act
+        $result = $service->getGameVersion(null, $guestContext);
 
-            // Assert
-            $this->assertSame(GameVersion::getDefaultGameVersion()->id, $result->id);
-        } finally {
-            unset($_COOKIE['game_version']);
-        }
+        // Assert
+        $this->assertSame(GameVersion::getDefaultGameVersion()->id, $result->id);
     }
 
     #[Test]
@@ -141,7 +121,7 @@ final class GetGameVersionTest extends PublicTestCase
 
         try {
             // Act
-            $result = $service->getGameVersion($user);
+            $result = $service->getGameVersion($user, GuestContext::none());
 
             // Assert
             $defaultGameVersionId = GameVersion::getDefaultGameVersion()->id;
@@ -174,17 +154,16 @@ final class GetGameVersionTest extends PublicTestCase
         $service = $this->buildService(collect([$classicEra, $retail]));
         $user    = User::factory()->create(['game_version_id' => $classicEra->id]);
 
-        $_COOKIE['game_version'] = GameVersion::GAME_VERSION_RETAIL;
+        $guestContext = new GuestContext(GameVersion::GAME_VERSION_RETAIL);
 
         try {
             // Act
-            $result = $service->getGameVersion($user);
+            $result = $service->getGameVersion($user, $guestContext);
 
             // Assert
             $this->assertSame($classicEra->id, $result->id);
             $this->assertSame($classicEra->id, $user->refresh()->game_version_id);
         } finally {
-            unset($_COOKIE['game_version']);
             $user->delete();
         }
     }
@@ -197,7 +176,7 @@ final class GetGameVersionTest extends PublicTestCase
         $viewService = $this->createStubPublic(ViewServiceInterface::class);
         $viewService->method('getAllGameVersions')->willReturn($activeGameVersions);
 
-        return new GameVersionService($this->createStubPublic(CookieServiceInterface::class), $viewService);
+        return new GameVersionService($viewService);
     }
 
     private function countGameVersionQueries(Closure $callback): int

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\GameVersion\GameVersion;
+use App\Service\Cookies\GuestContext;
 use App\Service\GameVersion\GameVersionServiceInterface;
 use Auth;
 use Illuminate\Http\RedirectResponse;
@@ -18,8 +19,8 @@ class GameVersionController extends Controller
     ): RedirectResponse {
         /** @var \App\Models\User|null $user */
         $user                = Auth::user();
-        $previousGameVersion = $gameVersionService->getGameVersion($user);
-        $gameVersionService->setGameVersion($gameVersion, $user);
+        $previousGameVersion = $gameVersionService->getGameVersion($user, app(GuestContext::class));
+        $gameVersionService->setGameVersion($gameVersion, $user, app(GuestContext::class));
 
         // If the referer page's route contains "dungeonroutes" we redirect to the "dungeonroutes" route instead
         $referer = $request->headers->get('referer');

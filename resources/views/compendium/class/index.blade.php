@@ -1,5 +1,6 @@
 <?php
 
+use App\Service\View\RequestViewContextInterface;
 use App\Models\CharacterClass;
 use App\Models\Dungeon;
 use Illuminate\Support\Collection;
@@ -9,7 +10,7 @@ use Illuminate\Support\Facades\Auth;
  * @var Collection<int, CharacterClass> $characterClasses
  */
 
-$contextDungeon = Dungeon::getUserOrDefaultDungeon(Auth::user());
+$contextDungeon = app(RequestViewContextInterface::class)->getCurrentDungeonContext();
 ?>
 @extends('layouts.sitepage', ['title' => __('view_compendium.class.index.title')])
 

@@ -4,6 +4,7 @@ namespace App\Console\Commands\CombatLog;
 
 use App\Models\Dungeon;
 use App\Models\Mapping\MappingVersion;
+use App\Models\User;
 use App\Service\CombatLog\CombatLogRouteEnemyFailureAnalysisServiceInterface;
 use App\Service\CombatLog\Dtos\EnemyFailureAnalysis\EnemyFailureCluster;
 use Illuminate\Console\Command;
@@ -69,7 +70,7 @@ class AnalyzeEnemyFailures extends Command
         }
 
         $minCount = $this->option('min-count') === null ? null : (int)$this->option('min-count');
-        $result   = $analysisService->analyze($dungeon, $mappingVersion, null, $minCount)->setUseFacade(false);
+        $result   = $analysisService->analyze($dungeon, $mappingVersion, User::DEFAULT_MAP_FACADE_STYLE, null, $minCount)->setUseFacade(false);
 
         $clusters = $this->option('hide-low-volume')
             ? array_values(array_filter($result->clusters, static fn(EnemyFailureCluster $cluster) => !$cluster->lowVolume))

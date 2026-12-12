@@ -6,6 +6,7 @@ use App\Models\CombatLog\CombatLogEvent;
 use App\Models\CombatLog\CombatLogEventEventType;
 use App\Models\Dungeon;
 use App\Models\GameServerRegion;
+use App\Models\Mapping\MapFacadeStyle;
 use App\Models\Season;
 use App\Service\CombatLogEvent\Dtos\CombatLogEventFilter;
 use App\Service\CombatLogEvent\Dtos\CombatLogEventGridAggregationResult;
@@ -15,9 +16,9 @@ use Illuminate\Support\Collection;
 
 interface CombatLogEventServiceInterface
 {
-    public function getCombatLogEvents(CombatLogEventFilter $filters): CombatLogEventSearchResult;
+    public function getCombatLogEvents(CombatLogEventFilter $filters, MapFacadeStyle $mapFacadeStyle): CombatLogEventSearchResult;
 
-    public function getGridAggregation(CombatLogEventFilter $filters): ?CombatLogEventGridAggregationResult;
+    public function getGridAggregation(CombatLogEventFilter $filters, MapFacadeStyle $mapFacadeStyle): ?CombatLogEventGridAggregationResult;
 
     public function getRunCount(CombatLogEventFilter $filters): int;
 

@@ -194,6 +194,27 @@ final class AjaxMapIconControllerTest extends DungeonRouteTestBase
     }
 
     #[Test]
+    public function dungeonRouteStore_givenAdminOnlyMapIconTypeAsAdmin_updatesIt(): void
+    {
+        // Arrange
+        $mapIcon     = $this->createMapIcon();
+        $mapIconType = MapIconType::query()->where('admin_only', true)->firstOrFail();
+        $payload     = [...$this->storePayload($mapIcon, 'Admin only'), 'map_icon_type_id' => $mapIconType->id];
+        $this->actingAs(User::findOrFail(1));
+
+        try {
+            // Act
+            $response = $this->put($this->mapIconUrl($this->dungeonRoute, $mapIcon), $payload);
+
+            // Assert
+            $response->assertOk();
+            $this->assertSame($mapIconType->id, $mapIcon->refresh()->map_icon_type_id);
+        } finally {
+            $mapIcon->delete();
+        }
+    }
+
+    #[Test]
     public function dungeonRouteStore_givenAPayloadWithoutTeamIdAndLinkedObeliskId_updatesIt(): void
     {
         // Arrange

@@ -133,6 +133,7 @@ final class RaiderIOHeatmapGridResponseTest extends PublicTestCase
         return new RaiderIOHeatmapGridResponse(
             app(CoordinatesServiceInterface::class),
             $filter,
+            User::DEFAULT_MAP_FACADE_STYLE,
             [],
             1,
             5,

@@ -50,10 +50,10 @@ final class FloorResolutionServiceTest extends PublicTestCase
         // Arrange
         [$dungeon, $mappingVersion] = $this->findDungeon(facadeEnabled: false, requireDefaultFloor: true);
         /** @var Floor $expected */
-        $expected = Floor::where('dungeon_id', $dungeon->id)->defaultOrFacade($mappingVersion)->first();
+        $expected = Floor::where('dungeon_id', $dungeon->id)->defaultOrFacade($mappingVersion, $this->admin->map_facade_style)->first();
 
         // Act
-        $floor = app(FloorResolutionServiceInterface::class)->resolveDefaultFloor($dungeon, $mappingVersion);
+        $floor = app(FloorResolutionServiceInterface::class)->resolveDefaultFloor($dungeon, $mappingVersion, $this->admin->map_facade_style);
 
         // Assert
         $this->assertSame($expected->id, $floor->id);
@@ -66,10 +66,10 @@ final class FloorResolutionServiceTest extends PublicTestCase
         $this->admin->update(['map_facade_style' => MapFacadeStyle::Facade]);
         [$dungeon, $mappingVersion] = $this->findDungeon(facadeEnabled: true, facadeNavigation: false, requireDefaultFloor: true);
         /** @var Floor $expected */
-        $expected = Floor::where('dungeon_id', $dungeon->id)->defaultOrFacade($mappingVersion)->first();
+        $expected = Floor::where('dungeon_id', $dungeon->id)->defaultOrFacade($mappingVersion, $this->admin->map_facade_style)->first();
 
         // Act
-        $floor = app(FloorResolutionServiceInterface::class)->resolveDefaultFloor($dungeon, $mappingVersion);
+        $floor = app(FloorResolutionServiceInterface::class)->resolveDefaultFloor($dungeon, $mappingVersion, $this->admin->map_facade_style);
 
         // Assert
         $this->assertSame($expected->id, $floor->id);
@@ -89,7 +89,7 @@ final class FloorResolutionServiceTest extends PublicTestCase
         );
 
         // Act
-        $floor = app(FloorResolutionServiceInterface::class)->resolveDefaultFloor($dungeon, $mappingVersion);
+        $floor = app(FloorResolutionServiceInterface::class)->resolveDefaultFloor($dungeon, $mappingVersion, $this->admin->map_facade_style);
 
         // Assert
         $this->assertSame(0, $floor->facade);
@@ -105,7 +105,7 @@ final class FloorResolutionServiceTest extends PublicTestCase
         $floor = $dungeon->floors()->where('facade', 0)->firstOrFail();
 
         // Act
-        $resolved = app(FloorResolutionServiceInterface::class)->resolveRequestedFloor($dungeon, $mappingVersion, (string)$floor->index);
+        $resolved = app(FloorResolutionServiceInterface::class)->resolveRequestedFloor($dungeon, $mappingVersion, (string)$floor->index, $this->admin->map_facade_style);
 
         // Assert
         $this->assertSame($floor->id, $resolved->floor->id);
@@ -119,10 +119,10 @@ final class FloorResolutionServiceTest extends PublicTestCase
         // Arrange
         [$dungeon, $mappingVersion] = $this->findDungeon(facadeEnabled: false, requireDefaultFloor: true);
         /** @var Floor $defaultFloor */
-        $defaultFloor = Floor::where('dungeon_id', $dungeon->id)->defaultOrFacade($mappingVersion)->first();
+        $defaultFloor = Floor::where('dungeon_id', $dungeon->id)->defaultOrFacade($mappingVersion, $this->admin->map_facade_style)->first();
 
         // Act
-        $resolved = app(FloorResolutionServiceInterface::class)->resolveRequestedFloor($dungeon, $mappingVersion, '999999');
+        $resolved = app(FloorResolutionServiceInterface::class)->resolveRequestedFloor($dungeon, $mappingVersion, '999999', $this->admin->map_facade_style);
 
         // Assert - Floor::indexOrFacade()'s query itself falls back to the default floor via
         // `orWhere('default', 1)`, so this still counts as "found" (floorWasFound) even though it
@@ -138,10 +138,10 @@ final class FloorResolutionServiceTest extends PublicTestCase
         // Arrange
         [$dungeon, $mappingVersion] = $this->findDungeon(facadeEnabled: false, requireDefaultFloor: true);
         $expectedService            = app(FloorResolutionServiceInterface::class);
-        $expected                   = $expectedService->resolveRequestedFloor($dungeon, $mappingVersion, '1');
+        $expected                   = $expectedService->resolveRequestedFloor($dungeon, $mappingVersion, '1', $this->admin->map_facade_style);
 
         // Act
-        $resolved = $expectedService->resolveRequestedFloor($dungeon, $mappingVersion, 'not-a-number');
+        $resolved = $expectedService->resolveRequestedFloor($dungeon, $mappingVersion, 'not-a-number', $this->admin->map_facade_style);
 
         // Assert
         $this->assertSame($expected->floor->id, $resolved->floor->id);
@@ -156,7 +156,7 @@ final class FloorResolutionServiceTest extends PublicTestCase
         [$dungeon, $mappingVersion] = $this->findDungeon(facadeEnabled: true, facadeNavigation: false, requireDefaultFloor: true);
 
         // Act
-        $resolved = app(FloorResolutionServiceInterface::class)->resolveRequestedFloor($dungeon, $mappingVersion, '1');
+        $resolved = app(FloorResolutionServiceInterface::class)->resolveRequestedFloor($dungeon, $mappingVersion, '1', $this->admin->map_facade_style);
 
         // Assert
         $this->assertSame(1, $resolved->floor->facade);
@@ -178,7 +178,7 @@ final class FloorResolutionServiceTest extends PublicTestCase
             $mappingVersion->unsetRelation('dungeon');
 
             // Act
-            $resolved = app(FloorResolutionServiceInterface::class)->resolveRequestedFloor($dungeon, $mappingVersion, (string)$floor->index);
+            $resolved = app(FloorResolutionServiceInterface::class)->resolveRequestedFloor($dungeon, $mappingVersion, (string)$floor->index, $this->admin->map_facade_style);
 
             // Assert
             $this->assertSame($floor->id, $resolved->floor->id);
@@ -202,7 +202,7 @@ final class FloorResolutionServiceTest extends PublicTestCase
             $mappingVersion->unsetRelation('dungeon');
 
             // Act
-            $resolved = app(FloorResolutionServiceInterface::class)->resolveRequestedFloor($dungeon, $mappingVersion, (string)$facadeFloor->index);
+            $resolved = app(FloorResolutionServiceInterface::class)->resolveRequestedFloor($dungeon, $mappingVersion, (string)$facadeFloor->index, $this->admin->map_facade_style);
 
             // Assert
             $this->assertSame($facadeFloor->id, $resolved->floor->id);
@@ -226,7 +226,7 @@ final class FloorResolutionServiceTest extends PublicTestCase
             $mappingVersion->unsetRelation('dungeon');
 
             // Act
-            $resolved = app(FloorResolutionServiceInterface::class)->resolveRequestedFloor($dungeon, $mappingVersion, '999999');
+            $resolved = app(FloorResolutionServiceInterface::class)->resolveRequestedFloor($dungeon, $mappingVersion, '999999', $this->admin->map_facade_style);
 
             // Assert
             $this->assertSame($facadeFloor->id, $resolved->floor->id);
@@ -246,7 +246,7 @@ final class FloorResolutionServiceTest extends PublicTestCase
         $floor = $dungeon->floors()->where('facade', 0)->firstOrFail();
 
         // Act
-        $resolved = app(FloorResolutionServiceInterface::class)->resolveRequestedFloor($dungeon, $mappingVersion, (string)$floor->index);
+        $resolved = app(FloorResolutionServiceInterface::class)->resolveRequestedFloor($dungeon, $mappingVersion, (string)$floor->index, $this->admin->map_facade_style);
 
         // Assert
         $this->assertSame(1, $resolved->floor->facade);
@@ -266,7 +266,7 @@ final class FloorResolutionServiceTest extends PublicTestCase
             $mappingVersion->unsetRelation('dungeon');
 
             // Act
-            $resolved = app(FloorResolutionServiceInterface::class)->resolveRequestedFloor($dungeon, $mappingVersion, (string)$facadeFloor->index);
+            $resolved = app(FloorResolutionServiceInterface::class)->resolveRequestedFloor($dungeon, $mappingVersion, (string)$facadeFloor->index, $this->admin->map_facade_style);
 
             // Assert - split floors never serve the facade floor, flag or not
             $this->assertSame(0, $resolved->floor->facade);

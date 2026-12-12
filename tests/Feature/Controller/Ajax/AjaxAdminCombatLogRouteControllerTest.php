@@ -15,6 +15,7 @@ use App\Models\User;
 use App\Service\CombatLog\Dtos\CombatLogRouteEnemyFailureHeatmapResult;
 use App\Service\CombatLog\Dtos\CombatLogRouteEnemyResolutionHeatmapResult;
 use App\Service\CombatLog\Enums\EnemyResolutionHeatmapMetric;
+use App\Service\View\RequestViewContextInterface;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Teapot\StatusCode;
@@ -45,7 +46,7 @@ final class AjaxAdminCombatLogRouteControllerTest extends AjaxPublicTestCase
         // The default facade style collapses all heatmap data onto the facade floor, which makes
         // assertions on a specific (non-facade) floor_id non-deterministic depending on the dungeon
         // picked below. Force split floors so real floor ids are preserved in the response.
-        User::forceMapFacadeStyle(MapFacadeStyle::SplitFloors);
+        app(RequestViewContextInterface::class)->forceMapFacadeStyle(MapFacadeStyle::SplitFloors);
 
         // Some seeded floors have no ingame coordinates set, which throws once a cluster/heatmap
         // response tries to convert lat/lng for that floor - so the resolved floor must actually
@@ -54,14 +55,6 @@ final class AjaxAdminCombatLogRouteControllerTest extends AjaxPublicTestCase
             facadeEnabled: false,
             resolve:       static fn(Dungeon $dungeon) => $dungeon->floors()->where('facade', 0)->where('ingame_max_x', '!=', 0)->first(),
         );
-    }
-
-    #[\Override]
-    protected function tearDown(): void
-    {
-        User::forceMapFacadeStyle(null);
-
-        parent::tearDown();
     }
 
     #[Test]

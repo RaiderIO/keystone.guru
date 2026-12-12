@@ -11,7 +11,6 @@ use App\Http\Requests\DungeonRoute\DungeonRouteCollectionIndexFormRequest;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\DungeonRoute\DungeonRouteCollection;
 use App\Models\GameServerRegion;
-use App\Models\GameVersion\GameVersion;
 use App\Models\PublishedState;
 use App\Models\Season;
 use App\Models\User;
@@ -23,6 +22,7 @@ use App\Repositories\Interfaces\SeasonRepositoryInterface;
 use App\Repositories\Interfaces\Tags\TagRepositoryInterface;
 use App\Service\Dungeon\DungeonServiceInterface;
 use App\Service\DungeonRoute\DungeonRouteCollectionServiceInterface;
+use App\Service\View\RequestViewContextInterface;
 use Exception;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Builder;
@@ -457,7 +457,7 @@ class DungeonRouteCollectionController extends Controller
         DungeonRouteCollectionServiceInterface            $dungeonRouteCollectionService,
         DungeonServiceInterface                           $dungeonService,
     ): View {
-        $gameVersion = GameVersion::getUserOrDefaultGameVersion($request->user());
+        $gameVersion = app(RequestViewContextInterface::class)->getCurrentUserGameVersion();
         $search      = $request->search();
         $category    = $request->dungeonRouteCollectionCategory();
         $dungeon     = $request->dungeon();

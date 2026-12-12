@@ -11,11 +11,11 @@ use App\Models\Floor\Floor;
 use App\Models\Floor\FloorCoupling;
 use App\Models\Floor\FloorCouplingDirection;
 use App\Models\GameServerRegion;
-use App\Models\GameVersion\GameVersion;
 use App\Models\Mapping\MapFacadeStyle;
 use App\Models\Mapping\MappingVersion;
 use App\Service\Dungeon\DungeonServiceInterface;
 use App\Service\MapContext\MapContextServiceInterface;
+use App\Service\View\RequestViewContextInterface;
 use Exception;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Contracts\View\Factory;
@@ -149,7 +149,7 @@ class FloorController extends Controller
                 // The user's own game version, not the mapping version's: this must match what HeaderComposer
                 // resolves for the dungeon-context strip itself, or the dungeonContextLinks map built from it
                 // would miss dungeons the strip actually shows.
-                'gameVersionDungeons' => $dungeonService->getDungeonsForGameVersion(GameVersion::getUserOrDefaultGameVersion($request->user()), GameServerRegion::getUserOrDefaultRegion($request->user())),
+                'gameVersionDungeons' => $dungeonService->getDungeonsForGameVersion(app(RequestViewContextInterface::class)->getCurrentUserGameVersion(), GameServerRegion::getUserOrDefaultRegion($request->user())),
             ]);
         } else {
             Session::flash('warning', sprintf(__('view_admin.floor.flash.invalid_mapping_version_id'), __($dungeon->name)));

@@ -13,7 +13,6 @@ class CookieService implements CookieServiceInterface
         bool    $secure = true,
         bool    $httponly = false,
     ): void {
-        $_COOKIE[$key] = $value;
         setcookie(
             $key,
             (string)$value,

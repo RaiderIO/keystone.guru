@@ -7,13 +7,13 @@ use App\Http\Requests\AdminToolsDungeonRouteGenerateTestRoutesRequest;
 use App\Models\Dungeon;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\GameServerRegion;
-use App\Models\GameVersion\GameVersion;
 use App\Models\PublishedState;
 use App\Models\Season;
 use App\Models\User;
 use App\Service\DungeonRoute\Exceptions\TestDungeonRouteGeneratorException;
 use App\Service\DungeonRoute\TestDungeonRouteGeneratorServiceInterface;
 use App\Service\Season\SeasonServiceInterface;
+use App\Service\View\RequestViewContextInterface;
 use Auth;
 use Illuminate\Http\JsonResponse;
 use Illuminate\View\View;
@@ -53,7 +53,7 @@ class AdminToolsGenerateTestRoutesController extends Controller
                 $user,
                 (int)$request->validated('count'),
                 PublishedState::ALL[$request->validated('published_state')],
-                GameVersion::getUserOrDefaultGameVersion($user),
+                app(RequestViewContextInterface::class)->getCurrentUserGameVersion(),
             );
         } catch (TestDungeonRouteGeneratorException $exception) {
             return response()->json(['message' => $exception->getMessage()], 422);

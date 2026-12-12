@@ -15,17 +15,6 @@ function correlationId(): string
 }
 
 /**
- * Checks if a specific alert is already dismissed and thus should not be rendered anymore.
- *
- * @param       $id string The ID of the alert
- * @return bool True if the user dismissed it, false if they did not yet.
- */
-function isAlertDismissed(string $id): bool
-{
-    return isset($_COOKIE['alert-dismiss-' . $id]);
-}
-
-/**
  * Get the initials from a name - at most two letters, so they fit the fixed-size avatar circles
  * they are rendered in.
  */

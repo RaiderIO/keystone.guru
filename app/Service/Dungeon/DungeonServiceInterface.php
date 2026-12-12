@@ -6,6 +6,7 @@ use App\Models\Dungeon;
 use App\Models\GameServerRegion;
 use App\Models\GameVersion\GameVersion;
 use App\Models\User;
+use App\Service\Cookies\GuestContext;
 use Closure;
 use Illuminate\Support\Collection;
 
@@ -16,9 +17,9 @@ interface DungeonServiceInterface
     /**
      * The saved dungeon context, or - when it is not usable in the user's current game version - that game
      * version's default dungeon, which is then saved as the new context. The game version's dungeon list follows the
-     * current season in $user's region.
+     * current season in $user's region. A guest's (null) context and game version come from $guestContext.
      */
-    public function getDungeonContext(?User $user): Dungeon;
+    public function getDungeonContext(?User $user, GuestContext $guestContext): Dungeon;
 
     /**
      * The dungeon to open for $gameVersion: the dungeon context when it is usable there and passes $filter,
@@ -28,9 +29,10 @@ interface DungeonServiceInterface
      * @param Closure(Dungeon): bool|null $filter
      */
     public function getDungeonContextForGameVersion(
-        GameVersion $gameVersion,
-        ?User       $user,
-        ?Closure    $filter = null,
+        GameVersion  $gameVersion,
+        ?User        $user,
+        GuestContext $guestContext,
+        ?Closure     $filter = null,
     ): ?Dungeon;
 
     /**
@@ -46,9 +48,14 @@ interface DungeonServiceInterface
      */
     public function isUsableInGameVersion(Dungeon $dungeon, GameVersion $gameVersion): bool;
 
+    /**
+     * Saves $dungeon as $user's context and records it in $guestContext, which the request layer writes back as a
+     * cookie.
+     */
     public function setDungeonContext(
-        Dungeon $dungeon,
-        ?User   $user,
+        Dungeon      $dungeon,
+        ?User        $user,
+        GuestContext $guestContext,
     ): void;
 
     /**

@@ -1,5 +1,6 @@
 <?php
 
+use App\Service\View\RequestViewContextInterface;
 use App\Models\Dungeon;
 use App\Models\Floor\Floor;
 use Illuminate\Support\Facades\Auth;
@@ -51,7 +52,7 @@ use Illuminate\Support\Facades\Auth;
                         $totalEnemies           = 0;
                         $totalUnassignedEnemies = 0;
                         $hasTeemingEnemy        = false;
-                        $mappingVersion         = $dungeon->getCurrentMappingVersion(null, Auth::user());
+                        $mappingVersion         = $dungeon->getCurrentMappingVersion(app(RequestViewContextInterface::class)->getCurrentUserGameVersion(), Auth::user());
                         foreach ($dungeon->floors()->with(['dungeon'])->get() as $floor) {
                             /** @var Floor $floor */
                             $totalEnemies           += $floor->enemies($mappingVersion)->count();

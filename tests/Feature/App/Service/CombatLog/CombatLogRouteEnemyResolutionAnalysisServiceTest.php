@@ -9,6 +9,7 @@ use App\Models\Enemy;
 use App\Models\EnemyPack;
 use App\Models\Floor\Floor;
 use App\Models\Mapping\MappingVersion;
+use App\Models\User;
 use App\Service\CombatLog\CombatLogRouteEnemyResolutionAnalysisServiceInterface;
 use App\Service\CombatLog\Dtos\EnemyResolutionAnalysis\EnemyResolutionGroup;
 use App\Service\CombatLog\Dtos\EnemyResolutionAnalysis\EnemyResolutionVerdict;
@@ -252,7 +253,7 @@ final class CombatLogRouteEnemyResolutionAnalysisServiceTest extends PublicTestC
         $this->createResolution($enemy, $this->centerX + 90, $this->centerY, 2, null, 90);
 
         // Act
-        $groups = $this->service->analyze($this->dungeon, $this->mappingVersion, [self::NPC_ID], 60)->groups;
+        $groups = $this->service->analyze($this->dungeon, $this->mappingVersion, User::DEFAULT_MAP_FACADE_STYLE, [self::NPC_ID], 60)->groups;
 
         // Assert
         $this->assertCount(1, $groups);
@@ -295,7 +296,7 @@ final class CombatLogRouteEnemyResolutionAnalysisServiceTest extends PublicTestC
         $this->createResolution($enemy, $this->centerX + 60, $this->centerY, 1);
 
         // Act
-        $result = $this->service->analyze($this->dungeon, $this->mappingVersion, [self::NPC_ID]);
+        $result = $this->service->analyze($this->dungeon, $this->mappingVersion, User::DEFAULT_MAP_FACADE_STYLE, [self::NPC_ID]);
 
         // Assert
         $this->assertSame([], $result->groups);
@@ -313,7 +314,7 @@ final class CombatLogRouteEnemyResolutionAnalysisServiceTest extends PublicTestC
         CombatLogRouteEnemyResolution::query()->whereIn('id', $this->createdResolutionIds)->update(['floor_id' => $foreignFloor->id]);
 
         // Act
-        $result = $this->service->analyze($this->dungeon, $this->mappingVersion, [self::NPC_ID]);
+        $result = $this->service->analyze($this->dungeon, $this->mappingVersion, User::DEFAULT_MAP_FACADE_STYLE, [self::NPC_ID]);
 
         // Assert
         $this->assertSame([], $result->groups);
@@ -351,7 +352,7 @@ final class CombatLogRouteEnemyResolutionAnalysisServiceTest extends PublicTestC
         $this->createResolutions($other, $this->centerX + 260, $this->centerY, range(11, 18));
 
         // Act
-        $result = $this->service->analyze($this->dungeon, $this->mappingVersion, [self::NPC_ID]);
+        $result = $this->service->analyze($this->dungeon, $this->mappingVersion, User::DEFAULT_MAP_FACADE_STYLE, [self::NPC_ID]);
 
         // Assert
         $this->assertSame(10, $result->routeCount);
@@ -362,7 +363,7 @@ final class CombatLogRouteEnemyResolutionAnalysisServiceTest extends PublicTestC
     public function analyze_givenNoResolutions_returnsNoGroups(): void
     {
         // Act
-        $result = $this->service->analyze($this->dungeon, $this->mappingVersion, [self::NPC_ID]);
+        $result = $this->service->analyze($this->dungeon, $this->mappingVersion, User::DEFAULT_MAP_FACADE_STYLE, [self::NPC_ID]);
 
         // Assert
         $this->assertSame([], $result->groups);
@@ -377,7 +378,7 @@ final class CombatLogRouteEnemyResolutionAnalysisServiceTest extends PublicTestC
         $this->createResolutions($enemy, $this->centerX + 50, $this->centerY, range(1, 6));
 
         // Act
-        $array = $this->service->analyze($this->dungeon, $this->mappingVersion, [self::NPC_ID])->setUseFacade(false)->toArray();
+        $array = $this->service->analyze($this->dungeon, $this->mappingVersion, User::DEFAULT_MAP_FACADE_STYLE, [self::NPC_ID])->setUseFacade(false)->toArray();
 
         // Assert
         $this->assertCount(1, $array['data']);
@@ -396,7 +397,7 @@ final class CombatLogRouteEnemyResolutionAnalysisServiceTest extends PublicTestC
      */
     private function analyze(): array
     {
-        return $this->service->analyze($this->dungeon, $this->mappingVersion, [self::NPC_ID])->groups;
+        return $this->service->analyze($this->dungeon, $this->mappingVersion, User::DEFAULT_MAP_FACADE_STYLE, [self::NPC_ID])->groups;
     }
 
     /**

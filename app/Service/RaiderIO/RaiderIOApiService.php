@@ -3,6 +3,7 @@
 namespace App\Service\RaiderIO;
 
 use App\Logging\SensitiveDataRedactor;
+use App\Models\Mapping\MapFacadeStyle;
 use App\Models\Season;
 use App\Models\User;
 use App\Service\CombatLogEvent\Dtos\CombatLogEventFilter;
@@ -48,7 +49,7 @@ class RaiderIOApiService implements RaiderIOApiServiceInterface
     ) {
     }
 
-    public function getHeatmapData(HeatmapDataFilter $heatmapDataFilter, ?User $user = null): HeatmapDataResponse
+    public function getHeatmapData(HeatmapDataFilter $heatmapDataFilter, MapFacadeStyle $mapFacadeStyle, ?User $user = null): HeatmapDataResponse
     {
         // Ensure a season is set, even if it wasn't passed
         if ($heatmapDataFilter->getSeason() === null) {
@@ -90,6 +91,7 @@ class RaiderIOApiService implements RaiderIOApiServiceInterface
                 new RaiderIOHeatmapGridResponse(
                     $this->coordinatesService,
                     CombatLogEventFilter::fromHeatmapDataFilter($this->seasonService, $heatmapDataFilter),
+                    $mapFacadeStyle,
                     $json['gridsByFloor'],
                     $json['numRuns'],
                     $json['maxSamplesInGrid'],

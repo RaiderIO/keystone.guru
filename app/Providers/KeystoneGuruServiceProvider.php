@@ -100,6 +100,7 @@ use App\Service\Compendium\SpellCompendiumService;
 use App\Service\Compendium\SpellCompendiumServiceInterface;
 use App\Service\Cookies\CookieService;
 use App\Service\Cookies\CookieServiceInterface;
+use App\Service\Cookies\GuestContext;
 use App\Service\Coordinates\CoordinatesService;
 use App\Service\Coordinates\CoordinatesServiceInterface;
 use App\Service\Creator\CreatorDirectoryService;
@@ -371,7 +372,6 @@ class KeystoneGuruServiceProvider extends ServiceProvider
         $this->app->bind(MessageBannerServiceInterface::class, MessageBannerService::class);
         $this->app->bind(MapDrawingServiceInterface::class, MapDrawingService::class);
 
-        // Depends on CookieService
         $this->app->bind(GameVersionServiceInterface::class, GameVersionService::class);
 
         // Depends on CoordinatesService
@@ -485,6 +485,17 @@ class KeystoneGuruServiceProvider extends ServiceProvider
 
         // Request-scoped so per-request memoized values are reset between requests under Octane
         $this->app->scoped(RequestViewContextInterface::class, RequestViewContext::class);
+        // From the request rather than $_COOKIE, which Octane does not fill from the Swoole request
+        $this->app->scoped(GuestContext::class, static function (Application $app): GuestContext {
+            $cookies        = $app->make('request')->cookies;
+            $gameVersionKey = $cookies->get(GuestContext::GAME_VERSION_COOKIE);
+            $dungeonKey     = $cookies->get(GuestContext::DUNGEON_CONTEXT_COOKIE);
+
+            return new GuestContext(
+                is_string($gameVersionKey) ? $gameVersionKey : null,
+                is_string($dungeonKey) ? $dungeonKey : null,
+            );
+        });
 
         // Depends on CombatLogService, SeasonService, WowheadService
         $this->app->bind(DataExtractorFactoryInterface::class, DataExtractorFactory::class);

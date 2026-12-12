@@ -80,7 +80,7 @@ class DungeonRouteController extends Controller
 
         $this->useBoundDungeon($dungeonroute, $dungeon);
 
-        $defaultFloor = $floorResolutionService->resolveDefaultFloor($dungeonroute->dungeon, $dungeonroute->getMappingVersionOrFail());
+        $defaultFloor = $floorResolutionService->resolveDefaultFloor($dungeonroute->dungeon, $dungeonroute->getMappingVersionOrFail(), app(RequestViewContextInterface::class)->getMapFacadeStyle());
 
         return redirect()->route('dungeonroute.view.floor', [
             'dungeon'      => $dungeonroute->dungeon,
@@ -141,7 +141,7 @@ class DungeonRouteController extends Controller
 
         $dungeonroute->trackPageView($request->user(), $request->session()->getId(), DungeonRoute::PAGE_VIEW_SOURCE_VIEW_ROUTE);
 
-        $resolvedFloor = $floorResolutionService->resolveRequestedFloor($dungeonroute->dungeon, $dungeonroute->getMappingVersionOrFail(), $floorIndex);
+        $resolvedFloor = $floorResolutionService->resolveRequestedFloor($dungeonroute->dungeon, $dungeonroute->getMappingVersionOrFail(), $floorIndex, app(RequestViewContextInterface::class)->getMapFacadeStyle());
 
         if (!$resolvedFloor->isCanonical) {
             return redirect()->route('dungeonroute.view.floor', [
@@ -163,7 +163,7 @@ class DungeonRouteController extends Controller
                 'current_report' => $currentReport,
                 'floor'          => $floor,
                 'parameters'     => $request->validated(),
-                'mapContext'     => $mapContextService->createMapContextDungeonRoute($dungeonroute, User::getCurrentUserMapFacadeStyle(), $requestViewContext->shouldFollowKillZonePathWalkGraph(), $requestViewContext->shouldKillZonePathAvoidAggro()),
+                'mapContext'     => $mapContextService->createMapContextDungeonRoute($dungeonroute, app(RequestViewContextInterface::class)->getMapFacadeStyle(), $requestViewContext->shouldFollowKillZonePathWalkGraph(), $requestViewContext->shouldKillZonePathAvoidAggro()),
             ]);
         }
     }
@@ -181,7 +181,7 @@ class DungeonRouteController extends Controller
     ): RedirectResponse {
         Gate::authorize('present', $dungeonroute);
 
-        $defaultFloor = $floorResolutionService->resolveDefaultFloor($dungeonroute->dungeon, $dungeonroute->getMappingVersionOrFail());
+        $defaultFloor = $floorResolutionService->resolveDefaultFloor($dungeonroute->dungeon, $dungeonroute->getMappingVersionOrFail(), app(RequestViewContextInterface::class)->getMapFacadeStyle());
 
         return redirect()->route('dungeonroute.present.floor', [
             'dungeon'      => $dungeonroute->dungeon,
@@ -225,7 +225,7 @@ class DungeonRouteController extends Controller
 
         $dungeonroute->trackPageView($request->user(), $request->session()->getId(), DungeonRoute::PAGE_VIEW_SOURCE_PRESENT_ROUTE);
 
-        $resolvedFloor = $floorResolutionService->resolveRequestedFloor($dungeonroute->dungeon, $dungeonroute->getMappingVersionOrFail(), $floorIndex);
+        $resolvedFloor = $floorResolutionService->resolveRequestedFloor($dungeonroute->dungeon, $dungeonroute->getMappingVersionOrFail(), $floorIndex, app(RequestViewContextInterface::class)->getMapFacadeStyle());
 
         if (!$resolvedFloor->isCanonical) {
             return redirect()->route('dungeonroute.present.floor', [
@@ -241,7 +241,7 @@ class DungeonRouteController extends Controller
                 'title'        => $dungeonroute->getTitleSlug(),
                 'floor'        => $resolvedFloor->floor,
                 'parameters'   => $request->validated(),
-                'mapContext'   => $mapContextService->createMapContextDungeonRoute($dungeonroute, User::getCurrentUserMapFacadeStyle(), $requestViewContext->shouldFollowKillZonePathWalkGraph(), $requestViewContext->shouldKillZonePathAvoidAggro()),
+                'mapContext'   => $mapContextService->createMapContextDungeonRoute($dungeonroute, app(RequestViewContextInterface::class)->getMapFacadeStyle(), $requestViewContext->shouldFollowKillZonePathWalkGraph(), $requestViewContext->shouldKillZonePathAvoidAggro()),
             ]);
         }
     }
@@ -364,7 +364,7 @@ class DungeonRouteController extends Controller
         $dungeonroute = new DungeonRoute();
 
         // May fail
-        if (!$saveService->saveTemporary($dungeonroute, $request->validated(), $request->user())) {
+        if (!$saveService->saveTemporary($dungeonroute, $request->validated(), $request->user(), app(RequestViewContextInterface::class)->getCurrentUserGameVersion())) {
             abort(500, __('controller.dungeonroute.unable_to_save'));
         }
 
@@ -438,7 +438,7 @@ class DungeonRouteController extends Controller
     ): RedirectResponse {
         Gate::authorize('edit', $dungeonroute);
 
-        $defaultFloor = $floorResolutionService->resolveDefaultFloor($dungeonroute->dungeon, $dungeonroute->getMappingVersionOrFail());
+        $defaultFloor = $floorResolutionService->resolveDefaultFloor($dungeonroute->dungeon, $dungeonroute->getMappingVersionOrFail(), app(RequestViewContextInterface::class)->getMapFacadeStyle());
 
         // This action only ever redirects on to the floor URL, so flash data aimed at the editor - the status of
         // an upgrade, a warning - would expire here, one request short of the page that renders it
@@ -484,7 +484,7 @@ class DungeonRouteController extends Controller
             ] + $request->validated());
         }
 
-        $resolvedFloor = $floorResolutionService->resolveRequestedFloor($dungeonroute->dungeon, $dungeonroute->getMappingVersionOrFail(), $floorIndex);
+        $resolvedFloor = $floorResolutionService->resolveRequestedFloor($dungeonroute->dungeon, $dungeonroute->getMappingVersionOrFail(), $floorIndex, app(RequestViewContextInterface::class)->getMapFacadeStyle());
 
         if (!$resolvedFloor->isCanonical) {
             return redirect()->route('dungeonroute.edit.floor', [
@@ -509,7 +509,7 @@ class DungeonRouteController extends Controller
                 'dungeonroute' => $dungeonroute,
                 'title'        => $dungeonroute->getTitleSlug(),
                 'floor'        => $floor,
-                'mapContext'   => $mapContextService->createMapContextDungeonRoute($dungeonroute, User::getCurrentUserMapFacadeStyle(), $requestViewContext->shouldFollowKillZonePathWalkGraph(), $requestViewContext->shouldKillZonePathAvoidAggro()),
+                'mapContext'   => $mapContextService->createMapContextDungeonRoute($dungeonroute, app(RequestViewContextInterface::class)->getMapFacadeStyle(), $requestViewContext->shouldFollowKillZonePathWalkGraph(), $requestViewContext->shouldKillZonePathAvoidAggro()),
                 'floorIndex'   => $floorIndex,
                 'keyLevelMin'  => $season?->key_level_min ?? config('keystoneguru.keystone.levels.default_min'), // @phpstan-ignore nullsafe.neverNull
                 'keyLevelMax'  => $season?->key_level_max ?? config('keystoneguru.keystone.levels.default_max'), // @phpstan-ignore nullsafe.neverNull
@@ -542,11 +542,11 @@ class DungeonRouteController extends Controller
             config('language.short_to_long')[$locale] ?? $locale,
         );
 
-        // Ensure that User::getCurrentUserMapFacadeStyle() returns the wanted map facade style
-        $mapFacadeStyle = $request->enum('mapFacadeStyle', MapFacadeStyle::class) ?? User::getCurrentUserMapFacadeStyle();
-        User::forceMapFacadeStyle($mapFacadeStyle);
+        // Ensure that app(RequestViewContextInterface::class)->getMapFacadeStyle() returns the wanted map facade style
+        $mapFacadeStyle = $request->enum('mapFacadeStyle', MapFacadeStyle::class) ?? app(RequestViewContextInterface::class)->getMapFacadeStyle();
+        app(RequestViewContextInterface::class)->forceMapFacadeStyle($mapFacadeStyle);
 
-        $floor = $floorResolutionService->resolveRequestedFloor($dungeonroute->dungeon, $dungeonroute->getMappingVersionOrFail(), $floorIndex)->floor;
+        $floor = $floorResolutionService->resolveRequestedFloor($dungeonroute->dungeon, $dungeonroute->getMappingVersionOrFail(), $floorIndex, app(RequestViewContextInterface::class)->getMapFacadeStyle())->floor;
 
         $validated = $request->validated();
 
@@ -573,7 +573,7 @@ class DungeonRouteController extends Controller
             'title'          => $dungeonroute->getTitleSlug(),
             'floor'          => $floor,
             'mapFacadeStyle' => $mapFacadeStyle,
-            'mapContext'     => $mapContextService->createMapContextDungeonRoute($dungeonroute, User::getCurrentUserMapFacadeStyle(), $requestViewContext->shouldFollowKillZonePathWalkGraph(), $requestViewContext->shouldKillZonePathAvoidAggro()),
+            'mapContext'     => $mapContextService->createMapContextDungeonRoute($dungeonroute, app(RequestViewContextInterface::class)->getMapFacadeStyle(), $requestViewContext->shouldFollowKillZonePathWalkGraph(), $requestViewContext->shouldKillZonePathAvoidAggro()),
             'parameters'     => $validated,
             'embedOptions'   => [
                 'style' => $style,

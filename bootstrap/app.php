@@ -16,13 +16,14 @@ use App\Http\Middleware\OnlyAjax;
 use App\Http\Middleware\PoweredBySwoole;
 use App\Http\Middleware\ReadOnlyMode;
 use App\Http\Middleware\RedirectRetiredGameVersion;
-use App\Http\Middleware\ResetsMapFacadeStyleOverride;
 use App\Http\Middleware\SetsFramingAndReferrerHeaders;
 use App\Http\Middleware\StartSessionUnlessThrowaway;
 use App\Http\Middleware\TracksUserIpAddress;
 use App\Http\Middleware\TrustProxies;
 use App\Http\Middleware\ViewCacheBuster;
+use App\Http\Middleware\WritesGuestContextCookies;
 use App\Service\CombatLog\Exceptions\CombatLogSegmentDownloadFailedException;
+use App\Service\Cookies\GuestContext;
 use Barryvdh\LaravelIdeHelper\IdeHelperServiceProvider;
 use BeyondCode\ServerTiming\Middleware\ServerTimingMiddleware;
 use Illuminate\Contracts\Session\Middleware\AuthenticatesSessions;
@@ -84,9 +85,7 @@ return Application::configure(basePath: dirname(__DIR__))
             ServerTimingMiddleware::class,
             CheckForMaintenanceMode::class,
             PoweredBySwoole::class,
-            // Must run before any controller that calls User::forceMapFacadeStyle() - it writes a
-            // static that would otherwise leak into the next request on the same Octane worker
-            ResetsMapFacadeStyleOverride::class,
+            WritesGuestContextCookies::class,
         ]);
 
         $middleware->api([
@@ -110,6 +109,13 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->replace(\Illuminate\Http\Middleware\TrustProxies::class, TrustProxies::class);
 
         $middleware->web(replace: [StartSession::class => StartSessionUnlessThrowaway::class]);
+
+        // Written unencrypted - by WritesGuestContextCookies and the front-end - and read from the request
+        $middleware->encryptCookies(except: [
+            GuestContext::GAME_VERSION_COOKIE,
+            GuestContext::DUNGEON_CONTEXT_COOKIE,
+            'map_facade_style',
+        ]);
         // Logs out any session whose stored password hash differs from the account's current one
         $middleware->authenticateSessions();
 

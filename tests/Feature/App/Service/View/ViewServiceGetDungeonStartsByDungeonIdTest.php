@@ -24,9 +24,10 @@ final class ViewServiceGetDungeonStartsByDungeonIdTest extends PublicTestCase
     public function getDungeonStartsByDungeonId_givenAUserAndAGuestCookieOnAnotherGameVersion_returnsTheStartsOfTheDefaultGameVersionsMappingVersion(): void
     {
         // Arrange
-        $classicEra              = GameVersion::query()->where('key', GameVersion::GAME_VERSION_CLASSIC_ERA)->firstOrFail();
-        $loggedInUser            = null;
-        $_COOKIE['game_version'] = $classicEra->key;
+        $classicEra   = GameVersion::query()->where('key', GameVersion::GAME_VERSION_CLASSIC_ERA)->firstOrFail();
+        $loggedInUser = null;
+        $this->withUnencryptedCookie('game_version', $classicEra->key);
+        $this->app['request']->cookies->set('game_version', $classicEra->key);
         Cache::store('tmp_file')->flush();
 
         try {

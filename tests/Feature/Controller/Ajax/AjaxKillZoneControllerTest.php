@@ -3,6 +3,7 @@
 namespace Tests\Feature\Controller\Ajax;
 
 use App\Events\Models\KillZone\KillZoneChangedEvent;
+use App\Events\Models\KillZone\KillZoneDeletedEvent;
 use App\Logic\Structs\LatLng;
 use App\Models\Dungeon;
 use App\Models\DungeonRoute\DungeonRoute;
@@ -558,6 +559,63 @@ final class AjaxKillZoneControllerTest extends DungeonRouteTestBase
     }
 
     #[Test]
+    public function store_givenLoggedInUser_returnsSuccessAndBroadcastsChangeByThatUser(): void
+    {
+        // Arrange
+        Event::fake([KillZoneChangedEvent::class]);
+        $user     = User::factory()->create();
+        $killZone = $this->createKillZoneOnRoute($this->dungeonRoute);
+
+        try {
+            $this->actingAs($user);
+
+            // Act
+            $response = $this->put(sprintf('/ajax/%s/killzone/%s', $this->dungeonRoute->public_key, $killZone->id), [
+                'color'   => '#ff0000',
+                'index'   => 1,
+                'enemies' => [],
+                'spells'  => [],
+            ]);
+
+            // Assert
+            $response->assertSuccessful();
+            Event::assertDispatched(
+                KillZoneChangedEvent::class,
+                static fn(KillZoneChangedEvent $event): bool => $event->broadcastWith()['user']['public_key'] === $user->public_key,
+            );
+        } finally {
+            $this->deleteKillZones();
+            $user->delete();
+        }
+    }
+
+    #[Test]
+    public function delete_givenLoggedInUser_returnsSuccessAndBroadcastsDeleteByThatUser(): void
+    {
+        // Arrange
+        Event::fake([KillZoneDeletedEvent::class]);
+        $user     = User::factory()->create();
+        $killZone = $this->createKillZoneOnRoute($this->dungeonRoute);
+
+        try {
+            $this->actingAs($user);
+
+            // Act
+            $response = $this->delete(sprintf('/ajax/%s/killzone/%s', $this->dungeonRoute->public_key, $killZone->id));
+
+            // Assert
+            $response->assertSuccessful();
+            Event::assertDispatched(
+                KillZoneDeletedEvent::class,
+                static fn(KillZoneDeletedEvent $event): bool => $event->broadcastWith()['user']['public_key'] === $user->public_key,
+            );
+        } finally {
+            $this->deleteKillZones();
+            $user->delete();
+        }
+    }
+
+    #[Test]
     public function delete_givenOwnKillZoneOfASandboxRouteAsGuest_deletesIt(): void
     {
         // Arrange
@@ -746,9 +804,7 @@ final class AjaxKillZoneControllerTest extends DungeonRouteTestBase
             'mapping_version_id' => $mappingVersion->id,
         ]);
 
-        // A persisted preference rather than User::forceMapFacadeStyle(), which the new
-        // ResetsMapFacadeStyleOverride middleware would clear before the controller ever read it -
-        // this is the surviving mismatch: the user flipped the setting in another tab while this map
+        // A persisted preference - this is the surviving mismatch: the user flipped the setting in another tab while this map
         // tab kept rendering the facade, so the client still submits facade coordinates
         /** @var User $user */
         $user                   = User::findOrFail(1);

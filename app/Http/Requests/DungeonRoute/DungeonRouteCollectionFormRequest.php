@@ -9,6 +9,7 @@ use App\Models\GameVersion\GameVersion;
 use App\Models\PublishedState;
 use App\Models\Season;
 use App\Models\Team;
+use App\Service\Cookies\GuestContext;
 use App\Service\DungeonRoute\DungeonRouteCollectionServiceInterface;
 use App\Service\GameVersion\GameVersionServiceInterface;
 use Illuminate\Foundation\Http\FormRequest;
@@ -141,7 +142,7 @@ class DungeonRouteCollectionFormRequest extends FormRequest
                 /** @var GameVersionServiceInterface $gameVersionService */
                 $gameVersionService = app(GameVersionServiceInterface::class);
 
-                return $gameVersionService->getGameVersion(Auth::user());
+                return $gameVersionService->getGameVersion(Auth::user(), app(GuestContext::class));
             }
 
             return $dungeonRouteCollection->gameVersion;

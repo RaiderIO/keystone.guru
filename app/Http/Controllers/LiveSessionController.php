@@ -159,7 +159,7 @@ class LiveSessionController extends Controller
             abort(404);
         }
 
-        $resolvedFloor = $floorResolutionService->resolveRequestedFloor($dungeonroute->dungeon, $dungeonroute->getMappingVersionOrFail(), $floorIndex);
+        $resolvedFloor = $floorResolutionService->resolveRequestedFloor($dungeonroute->dungeon, $dungeonroute->getMappingVersionOrFail(), $floorIndex, app(RequestViewContextInterface::class)->getMapFacadeStyle());
 
         // Note: this does NOT redirect to a canonical URL when the resolved floor merely doesn't
         // match the requested index (unlike DungeonExploreController/DungeonHeatmapController/
@@ -179,7 +179,7 @@ class LiveSessionController extends Controller
                 'title'        => $dungeonroute->getTitleSlug(),
                 'liveSession'  => $liveSession,
                 'floor'        => $resolvedFloor->floor,
-                'mapContext'   => $mapContextService->createMapContextLiveSession($liveSession, User::getCurrentUserMapFacadeStyle(), $requestViewContext->shouldFollowKillZonePathWalkGraph(), $requestViewContext->shouldKillZonePathAvoidAggro()),
+                'mapContext'   => $mapContextService->createMapContextLiveSession($liveSession, app(RequestViewContextInterface::class)->getMapFacadeStyle(), $requestViewContext->shouldFollowKillZonePathWalkGraph(), $requestViewContext->shouldKillZonePathAvoidAggro()),
             ]);
         }
     }

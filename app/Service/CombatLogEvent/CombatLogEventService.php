@@ -10,6 +10,7 @@ use App\Models\Dungeon;
 use App\Models\Enemy;
 use App\Models\Floor\Floor;
 use App\Models\GameServerRegion;
+use App\Models\Mapping\MapFacadeStyle;
 use App\Models\Season;
 use App\Service\CombatLogEvent\Dtos\CombatLogEventFilter;
 use App\Service\CombatLogEvent\Dtos\CombatLogEventGridAggregationResult;
@@ -43,7 +44,7 @@ class CombatLogEventService implements CombatLogEventServiceInterface
     /**
      * @return CombatLogEventSearchResult
      */
-    public function getCombatLogEvents(CombatLogEventFilter $filters): CombatLogEventSearchResult
+    public function getCombatLogEvents(CombatLogEventFilter $filters, MapFacadeStyle $mapFacadeStyle): CombatLogEventSearchResult
     {
         $combatLogEvents = collect();
 
@@ -62,13 +63,13 @@ class CombatLogEventService implements CombatLogEventServiceInterface
             $this->log->getCombatLogEventsEnd();
         }
 
-        return new CombatLogEventSearchResult($this->coordinatesService, $filters, $combatLogEvents, 10);
+        return new CombatLogEventSearchResult($this->coordinatesService, $filters, $mapFacadeStyle, $combatLogEvents, 10);
     }
 
     /**
      * @throws Exception
      */
-    public function getGridAggregation(CombatLogEventFilter $filters): ?CombatLogEventGridAggregationResult
+    public function getGridAggregation(CombatLogEventFilter $filters, MapFacadeStyle $mapFacadeStyle): ?CombatLogEventGridAggregationResult
     {
         // <editor-fold desc="OS Query Player Position" defaultState="collapsed">
 //        POST /combat_log_events/_search
@@ -244,6 +245,7 @@ class CombatLogEventService implements CombatLogEventServiceInterface
             $result = new CombatLogEventGridAggregationResult(
                 $this->coordinatesService,
                 $filters,
+                $mapFacadeStyle,
                 $gridResult,
                 $runCount,
             );

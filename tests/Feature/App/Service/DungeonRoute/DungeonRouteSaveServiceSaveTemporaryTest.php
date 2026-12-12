@@ -43,7 +43,7 @@ final class DungeonRouteSaveServiceSaveTemporaryTest extends DungeonRouteSaveSer
 
         try {
             // Act
-            $result = $service->saveTemporary($route, $validated, null);
+            $result = $service->saveTemporary($route, $validated, null, GameVersion::getUserOrDefaultGameVersion(null));
 
             // Assert
             $this->assertTrue($result);
@@ -71,7 +71,7 @@ final class DungeonRouteSaveServiceSaveTemporaryTest extends DungeonRouteSaveSer
 
         try {
             // Act
-            $service->saveTemporary($route, $validated, null);
+            $service->saveTemporary($route, $validated, null, GameVersion::getUserOrDefaultGameVersion(null));
 
             // Assert
             $this->assertEquals(1, $route->faction_id, 'Temporary routes must have faction_id = 1');
@@ -102,7 +102,7 @@ final class DungeonRouteSaveServiceSaveTemporaryTest extends DungeonRouteSaveSer
 
         try {
             // Act
-            $result = $service->saveTemporary($route, $validated, null);
+            $result = $service->saveTemporary($route, $validated, null, GameVersion::getUserOrDefaultGameVersion(null));
 
             // Assert
             $this->assertTrue($result);
@@ -141,7 +141,7 @@ final class DungeonRouteSaveServiceSaveTemporaryTest extends DungeonRouteSaveSer
 
         try {
             // Act
-            $service->saveTemporary($route, ['dungeon_id' => $dungeon->id], $user);
+            $service->saveTemporary($route, ['dungeon_id' => $dungeon->id], $user, GameVersion::getUserOrDefaultGameVersion($user));
 
             // Assert
             $this->assertSame($classicEraMappingVersion->id, $route->mapping_version_id);
@@ -164,7 +164,7 @@ final class DungeonRouteSaveServiceSaveTemporaryTest extends DungeonRouteSaveSer
 
         try {
             // Act
-            $service->saveTemporary($route, ['dungeon_id' => $dungeon->id], $user);
+            $service->saveTemporary($route, ['dungeon_id' => $dungeon->id], $user, GameVersion::getUserOrDefaultGameVersion($user));
 
             // Assert
             $this->assertSame($user->id, $route->author_id);
@@ -186,7 +186,7 @@ final class DungeonRouteSaveServiceSaveTemporaryTest extends DungeonRouteSaveSer
 
         try {
             // Act
-            $service->saveTemporary($route, ['dungeon_id' => $dungeon->id], null);
+            $service->saveTemporary($route, ['dungeon_id' => $dungeon->id], null, GameVersion::getUserOrDefaultGameVersion(null));
 
             // Assert
             $this->assertSame(-1, $route->author_id);
@@ -215,7 +215,7 @@ final class DungeonRouteSaveServiceSaveTemporaryTest extends DungeonRouteSaveSer
 
         try {
             // Act
-            $service->saveTemporary($route, ['dungeon_id' => $dungeon->id], $user);
+            $service->saveTemporary($route, ['dungeon_id' => $dungeon->id], $user, GameVersion::getUserOrDefaultGameVersion($user));
 
             // Assert
             $this->assertNull($route->season_id);

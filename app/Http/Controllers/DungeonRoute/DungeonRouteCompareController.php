@@ -10,7 +10,6 @@ use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\GameServerRegion;
 use App\Models\Mapping\MapFacadeStyle;
 use App\Models\Mapping\MappingVersion;
-use App\Models\User;
 use App\Service\Floor\FloorResolutionServiceInterface;
 use App\Service\MapContext\MapContextServiceInterface;
 use App\Service\View\RequestViewContextInterface;
@@ -26,11 +25,16 @@ class DungeonRouteCompareController extends Controller
 {
     public function view(
         DungeonRouteCompareFormRequest  $request,
+        RequestViewContextInterface     $requestViewContext,
         FloorResolutionServiceInterface $floorResolutionService,
         Dungeon                         $dungeon,
         string                          $routeKeys,
     ): RedirectResponse {
-        $defaultFloor = $floorResolutionService->resolveDefaultFloor($dungeon, $this->getMappingVersion($request));
+        $defaultFloor = $floorResolutionService->resolveDefaultFloor(
+            $dungeon,
+            $this->getMappingVersion($request),
+            $requestViewContext->getMapFacadeStyle(),
+        );
 
         return redirect()->route('dungeonroute.compare.floor', [
             'dungeon'    => $dungeon,
@@ -49,7 +53,7 @@ class DungeonRouteCompareController extends Controller
         string                          $floorIndex,
     ): View|RedirectResponse {
         $mappingVersion = $this->getMappingVersion($request);
-        $resolvedFloor  = $floorResolutionService->resolveRequestedFloor($dungeon, $mappingVersion, $floorIndex);
+        $resolvedFloor  = $floorResolutionService->resolveRequestedFloor($dungeon, $mappingVersion, $floorIndex, $requestViewContext->getMapFacadeStyle());
 
         if (!$resolvedFloor->isCanonical) {
             return redirect()->route('dungeonroute.compare.floor', [
@@ -72,7 +76,7 @@ class DungeonRouteCompareController extends Controller
                 $dungeon,
                 $mappingVersion,
                 $dungeonRoutes,
-                User::getCurrentUserMapFacadeStyle(),
+                $requestViewContext->getMapFacadeStyle(),
                 GameServerRegion::getUserOrDefaultRegion($request->user()),
                 $requestViewContext->shouldFollowKillZonePathWalkGraph(),
             ),
@@ -95,13 +99,14 @@ class DungeonRouteCompareController extends Controller
         $locale = $request->validated('locale') ?? App::getLocale();
         App::setLocale(config('language.short_to_long')[$locale] ?? $locale);
 
-        // User::getCurrentUserMapFacadeStyle() returns the forced style from here on
-        User::forceMapFacadeStyle($request->getMapFacadeStyle() ?? User::getCurrentUserMapFacadeStyle());
+        // $requestViewContext->getMapFacadeStyle() returns the forced style from here on
+        $requestViewContext->forceMapFacadeStyle($request->getMapFacadeStyle() ?? $requestViewContext->getMapFacadeStyle());
+        $mapFacadeStyle = $requestViewContext->getMapFacadeStyle();
 
         $mappingVersion = $this->getMappingVersion($request);
         $floor          = $floorIndex === null
-            ? $floorResolutionService->resolveDefaultFloor($dungeon, $mappingVersion)
-            : $floorResolutionService->resolveRequestedFloor($dungeon, $mappingVersion, $floorIndex)->floor;
+            ? $floorResolutionService->resolveDefaultFloor($dungeon, $mappingVersion, $mapFacadeStyle)
+            : $floorResolutionService->resolveRequestedFloor($dungeon, $mappingVersion, $floorIndex, $mapFacadeStyle)->floor;
 
         $dungeonRoutes = $request->getDungeonRoutes();
         $dungeon->load(['expansion', 'floors']);
@@ -123,7 +128,7 @@ class DungeonRouteCompareController extends Controller
                     'differences'    => $request->isShowDifferences(),
                     'floorSelection' => $dungeon->floorsForMapFacade(
                         $mappingVersion,
-                        User::getCurrentUserMapFacadeStyle() === MapFacadeStyle::Facade,
+                        $mapFacadeStyle === MapFacadeStyle::Facade,
                         true,
                     )->active()->count() > 1,
                 ],
@@ -132,7 +137,7 @@ class DungeonRouteCompareController extends Controller
                 $dungeon,
                 $mappingVersion,
                 $dungeonRoutes,
-                User::getCurrentUserMapFacadeStyle(),
+                $mapFacadeStyle,
                 GameServerRegion::getUserOrDefaultRegion($request->user()),
                 $requestViewContext->shouldFollowKillZonePathWalkGraph(),
             ),

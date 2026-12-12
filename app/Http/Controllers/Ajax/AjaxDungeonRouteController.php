@@ -918,6 +918,7 @@ class AjaxDungeonRouteController extends Controller
 
         $raidEventsCollection = $raidEventsService->getRaidEvents(
             SimulationCraftRaidEventsOptions::fromRequest($request, $dungeonRoute, $request->user()),
+            $request->user(),
         );
 
         return [

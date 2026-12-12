@@ -1,5 +1,6 @@
 <?php
 
+use App\Service\View\RequestViewContextInterface;
 use App\Features\WalkGraphLayer;
 use App\Logic\MapContext\Map\MapContextMappingVersion;
 use App\Models\Dungeon;
@@ -82,7 +83,7 @@ $mappingFacadeToggleUrl = $facadeToggleAvailable ? route('admin.floor.edit.mappi
                 $dungeon->key => route('admin.floor.edit.mapping', [
                     'dungeon' => $dungeon,
                     'floor' => $dungeon->floors()->first(),
-                    'mapping_version' => $dungeon->getCurrentMappingVersion(null, Auth::user()),
+                    'mapping_version' => $dungeon->getCurrentMappingVersion(app(RequestViewContextInterface::class)->getCurrentUserGameVersion(), Auth::user()),
                 ]),
             ]),
         ])

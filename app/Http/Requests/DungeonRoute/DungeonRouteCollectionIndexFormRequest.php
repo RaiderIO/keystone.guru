@@ -5,6 +5,7 @@ namespace App\Http\Requests\DungeonRoute;
 use App\Models\GameVersion\GameVersion;
 use App\Models\Season;
 use App\Models\User;
+use App\Service\View\RequestViewContextInterface;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Fluent;
@@ -67,7 +68,7 @@ class DungeonRouteCollectionIndexFormRequest extends FormRequest
             $gameVersionId = $this->validated('game_version_id');
 
             if ($gameVersionId === null) {
-                return GameVersion::getUserOrDefaultGameVersion($this->user());
+                return app(RequestViewContextInterface::class)->getCurrentUserGameVersion();
             }
 
             return GameVersion::query()->findOrFail((int)$gameVersionId);

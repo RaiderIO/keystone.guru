@@ -1,5 +1,6 @@
 <?php
 
+use App\Service\View\RequestViewContextInterface;
 use App\Features\WalkGraphLayer;
 use App\Logic\MapContext\Map\MapContextBase;
 use App\Logic\MapContext\Map\MapContextDungeonExplore;
@@ -17,6 +18,7 @@ use App\Models\Mapping\MappingVersion;
 use App\Models\Season;
 use App\Models\User;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Auth;
 use Laravel\Pennant\Feature;
 
 /**
@@ -71,6 +73,7 @@ $edit                = isset($edit) && $edit;
 $canvasEnemyRenderer = ($canvasEnemyRendererAllowed ?? false) && !$edit && !$isAdmin;
 $walkGraphLayerStyle = WalkGraphLayer::getStyleForMap(
     in_array($walkGraphLayerStyle ?? null, [WalkGraphLayer::STYLE_SEGMENTS, WalkGraphLayer::STYLE_AREA], true) ? $walkGraphLayerStyle : null,
+    Auth::user(),
 );
 $mapClasses          ??= '';
 $dungeonroute        ??= null;
@@ -137,7 +140,7 @@ $mapHeatmapShowOnTop              = (bool)($_COOKIE['map_heatmap_show_on_top'] ?
 $unkilledEnemyOpacity             = $_COOKIE['map_unkilled_enemy_opacity'] ?? '50';
 $unkilledImportantEnemyOpacity    = $_COOKIE['map_unkilled_important_enemy_opacity'] ?? '80';
 $defaultEnemyAggressivenessBorder = (int)($_COOKIE['map_enemy_aggressiveness_border'] ?? 0);
-$mapFacadeStyle                   ??= User::getCurrentUserMapFacadeStyle();
+$mapFacadeStyle                   ??= app(RequestViewContextInterface::class)->getMapFacadeStyle();
 $useFacade                        = $mapFacadeStyle === MapFacadeStyle::Facade;
 $mapFacadeStyleForMappingVersion  = User::getMapFacadeStyleForFloor($mappingVersion, $floor, $mapFacadeStyle);
 
@@ -241,7 +244,7 @@ $getFloorSwitchFloors = static fn() => $floorSwitchFloors ?? ($isAdmin ? $dungeo
     'tilesBaseUrl' => $tilesBaseUrl,
     'parameters' => $parameters,
     'floorId' => $floor->id,
-    'npcCompendiumBaseUrl' => GameVersion::getUserOrDefaultGameVersion($user)->has_compendium ? url('/compendium/npc') : null,
+    'npcCompendiumBaseUrl' => app(RequestViewContextInterface::class)->getCurrentUserGameVersion()->has_compendium ? url('/compendium/npc') : null,
     'canvasEnemyRenderer' => $canvasEnemyRenderer,
     'walkGraphLayerStyle' => $walkGraphLayerStyle,
 ], $adminOptions)])

@@ -3,6 +3,7 @@
 namespace App\Service\RaiderIO\Dtos;
 
 use App\Models\Laratrust\Role;
+use App\Models\Mapping\MapFacadeStyle;
 use App\Models\User;
 use App\Service\CombatLogEvent\Dtos\CombatLogEventFilter;
 use App\Service\CombatLogEvent\Dtos\CombatLogEventGridAggregationResult;
@@ -21,6 +22,7 @@ class RaiderIOHeatmapGridResponse extends CombatLogEventGridAggregationResult
     public function __construct(
         CoordinatesServiceInterface $coordinatesService,
         CombatLogEventFilter        $combatLogEventFilter,
+        MapFacadeStyle              $mapFacadeStyle,
         array                       $results,
         int                         $runCount,
         private readonly int        $maxSamplesInGrid,
@@ -28,7 +30,7 @@ class RaiderIOHeatmapGridResponse extends CombatLogEventGridAggregationResult
         bool                        $floorsAsArray = false,
         private readonly ?User      $user = null,
     ) {
-        parent::__construct($coordinatesService, $combatLogEventFilter, $results, $runCount, $floorsAsArray);
+        parent::__construct($coordinatesService, $combatLogEventFilter, $mapFacadeStyle, $results, $runCount, $floorsAsArray);
     }
 
     #[Override]

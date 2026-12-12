@@ -8,6 +8,7 @@ use App\Models\GameVersion\GameVersion;
 use App\Models\Season;
 use App\Models\Tags\TagCategory;
 use App\Models\User;
+use App\Service\Cookies\GuestContext;
 use App\Service\GameVersion\GameVersionServiceInterface;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Auth;
@@ -135,7 +136,7 @@ class DungeonRouteCollectionCreateFormRequest extends FormRequest
             /** @var GameVersionServiceInterface $gameVersionService */
             $gameVersionService = app(GameVersionServiceInterface::class);
 
-            return $gameVersionService->getGameVersion(Auth::user());
+            return $gameVersionService->getGameVersion(Auth::user(), app(GuestContext::class));
         });
     }
 

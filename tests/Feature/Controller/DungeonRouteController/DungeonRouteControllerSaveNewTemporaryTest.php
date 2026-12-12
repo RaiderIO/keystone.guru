@@ -6,7 +6,9 @@ use App\Models\Dungeon;
 use App\Models\DungeonDifficulty;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\DungeonStart;
+use App\Models\GameVersion\GameVersion;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
@@ -50,6 +52,56 @@ final class DungeonRouteControllerSaveNewTemporaryTest extends DungeonRouteContr
         } finally {
             $dungeonRoute?->delete();
         }
+    }
+
+    #[Test]
+    #[DataProvider('saveNewTemporary_givenGuestWithGameVersionCookie_dataProvider')]
+    public function saveNewTemporary_givenGuestWithGameVersionCookie_returnsRouteOnThatGameVersionsMappingVersion(string $gameVersionKey): void
+    {
+        // Arrange
+        $mop     = GameVersion::query()->where('key', GameVersion::GAME_VERSION_MOP)->firstOrFail();
+        $retail  = GameVersion::query()->where('key', GameVersion::GAME_VERSION_RETAIL)->firstOrFail();
+        $dungeon = Dungeon::query()
+            ->where('active', true)
+            ->whereHas('mappingVersions', static fn(Builder $query) => $query->where('game_version_id', $mop->id))
+            ->whereHas('mappingVersions', static fn(Builder $query) => $query->where('game_version_id', $retail->id))
+            ->firstOrFail();
+        $gameVersion            = $gameVersionKey === GameVersion::GAME_VERSION_MOP ? $mop : $retail;
+        $expectedMappingVersion = $dungeon->getCurrentMappingVersionForGameVersion($gameVersion);
+        $otherMappingVersion    = $dungeon->getCurrentMappingVersionForGameVersion($gameVersion->id === $mop->id ? $retail : $mop);
+        $this->withUnencryptedCookie('game_version', $gameVersionKey);
+        $this->app['request']->cookies->set('game_version', $gameVersionKey);
+        $sinceId      = (int)DungeonRoute::query()->max('id');
+        $dungeonRoute = null;
+
+        try {
+            // Act
+            $response = $this->post(route('dungeonroute.temporary.savenew'), [
+                'dungeon_id' => $dungeon->id,
+            ]);
+
+            // Assert
+            $response->assertSessionHasNoErrors();
+            $dungeonRoute = $this->latestRouteSince($sinceId);
+            $this->assertNotNull($dungeonRoute);
+            $this->assertNotNull($expectedMappingVersion);
+            $this->assertNotSame($otherMappingVersion?->id, $expectedMappingVersion->id);
+            $this->assertSame($expectedMappingVersion->id, $dungeonRoute->mapping_version_id);
+        } finally {
+            unset($_COOKIE['game_version']);
+            $dungeonRoute?->delete();
+        }
+    }
+
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function saveNewTemporary_givenGuestWithGameVersionCookie_dataProvider(): array
+    {
+        return [
+            'mop classic' => [GameVersion::GAME_VERSION_MOP],
+            'retail'      => [GameVersion::GAME_VERSION_RETAIL],
+        ];
     }
 
     #[Test]

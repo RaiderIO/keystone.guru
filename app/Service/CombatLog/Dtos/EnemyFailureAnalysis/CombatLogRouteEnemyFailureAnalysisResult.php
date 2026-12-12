@@ -4,6 +4,7 @@ namespace App\Service\CombatLog\Dtos\EnemyFailureAnalysis;
 
 use App\Logic\Structs\LatLng;
 use App\Models\Floor\Floor;
+use App\Models\Mapping\MapFacadeStyle;
 use App\Models\Mapping\MappingVersion;
 use App\Models\User;
 use App\Service\Coordinates\CoordinatesServiceInterface;
@@ -23,13 +24,14 @@ class CombatLogRouteEnemyFailureAnalysisResult implements Arrayable
     public function __construct(
         private readonly CoordinatesServiceInterface $coordinatesService,
         private readonly MappingVersion              $mappingVersion,
+        MapFacadeStyle                               $mapFacadeStyle,
         public readonly array                        $clusters,
         public readonly int                          $clusterRadiusYd,
         public readonly int                          $minCount,
         public readonly int                          $minRoutes,
         public readonly int                          $skippedCount,
     ) {
-        $this->useFacade = User::shouldUseFacadeMapStyle($mappingVersion);
+        $this->useFacade = User::shouldUseFacadeMapStyle($mappingVersion, $mapFacadeStyle);
     }
 
     public function toArray(): array

@@ -17,7 +17,6 @@ use App\Http\Requests\Tag\TagFormRequest;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\DungeonRoute\DungeonRouteCollection;
 use App\Models\GameServerRegion;
-use App\Models\GameVersion\GameVersion;
 use App\Models\LiveSession\LiveSession;
 use App\Models\Notification\Enums\NotificationChannel;
 use App\Models\Tags\Tag;
@@ -42,6 +41,7 @@ use App\Service\DungeonRoute\ThumbnailServiceInterface;
 use App\Service\Notification\NotificationServiceInterface;
 use App\Service\Reverb\ReverbHttpApiServiceInterface;
 use App\Service\Season\SeasonServiceInterface;
+use App\Service\View\RequestViewContextInterface;
 use Exception;
 use Illuminate\Broadcasting\BroadcastException;
 use Illuminate\Contracts\Database\Query\Builder;
@@ -115,7 +115,7 @@ class ProfileController extends Controller
         if ($creatorProfileActive) {
             $creatorStats = $creatorDirectoryService->getCreatorStats(
                 $user,
-                GameVersion::getUserOrDefaultGameVersion($request->user()),
+                app(RequestViewContextInterface::class)->getCurrentUserGameVersion(),
                 GameServerRegion::getUserOrDefaultRegion($request->user()),
             );
 

@@ -6,6 +6,7 @@ use App\Models\Dungeon;
 use App\Models\Floor\Floor;
 use App\Models\GameServerRegion;
 use App\Models\Mapping\MappingVersion;
+use App\Models\User;
 use App\Service\Season\SeasonAffixGroupServiceInterface;
 use App\Service\Season\SeasonServiceInterface;
 use Illuminate\Database\Events\QueryExecuted;
@@ -55,7 +56,7 @@ final class DungeonExploreControllerSeasonLookupTest extends PublicTestCase
         );
         $gameVersion = $mappingVersion->gameVersion;
         /** @var Floor $floor */
-        $floor = Floor::where('dungeon_id', $dungeon->id)->defaultOrFacade($mappingVersion)->first();
+        $floor = Floor::where('dungeon_id', $dungeon->id)->defaultOrFacade($mappingVersion, User::DEFAULT_MAP_FACADE_STYLE)->first();
 
         $url = route('dungeon.explore.gameversion.view.floor', [
             'gameVersion' => $gameVersion,

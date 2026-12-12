@@ -4,6 +4,7 @@ namespace App\Service\Floor;
 
 use App\Models\Dungeon;
 use App\Models\Floor\Floor;
+use App\Models\Mapping\MapFacadeStyle;
 use App\Models\Mapping\MappingVersion;
 use App\Service\Floor\Dtos\ResolvedFloor;
 
@@ -14,7 +15,7 @@ interface FloorResolutionServiceInterface
      * user is on the facade map style and the mapping version supports it, otherwise the floor
      * flagged `default`).
      */
-    public function resolveDefaultFloor(Dungeon $dungeon, MappingVersion $mappingVersion): Floor;
+    public function resolveDefaultFloor(Dungeon $dungeon, MappingVersion $mappingVersion, MapFacadeStyle $mapFacadeStyle): Floor;
 
     /**
      * Resolve a raw, request-supplied floor index (a route parameter, so always a string) to an
@@ -24,5 +25,5 @@ interface FloorResolutionServiceInterface
      *
      * @param string $rawFloorIndex The requested floor index, as it arrived on the route.
      */
-    public function resolveRequestedFloor(Dungeon $dungeon, MappingVersion $mappingVersion, string $rawFloorIndex): ResolvedFloor;
+    public function resolveRequestedFloor(Dungeon $dungeon, MappingVersion $mappingVersion, string $rawFloorIndex, MapFacadeStyle $mapFacadeStyle): ResolvedFloor;
 }

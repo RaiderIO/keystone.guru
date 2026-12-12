@@ -48,7 +48,7 @@ final class DungeonRoutePresentSerialisationTest extends PublicTestCase
             'processed'             => false,
         ]);
         /** @var Floor $floor */
-        $floor = Floor::where('dungeon_id', $route->dungeon_id)->defaultOrFacade($route->getMappingVersionOrFail())->firstOrFail();
+        $floor = Floor::where('dungeon_id', $route->dungeon_id)->defaultOrFacade($route->getMappingVersionOrFail(), User::DEFAULT_MAP_FACADE_STYLE)->firstOrFail();
 
         try {
             // Act

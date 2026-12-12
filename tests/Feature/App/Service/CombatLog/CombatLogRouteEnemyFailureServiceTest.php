@@ -83,7 +83,7 @@ final class CombatLogRouteEnemyFailureServiceTest extends PublicTestCase
             $created[] = $record2->id;
 
             // Act
-            $result = $this->service->getEnemyFailureHeatmapData($this->dungeon, $this->mappingVersion, null);
+            $result = $this->service->getEnemyFailureHeatmapData($this->dungeon, $this->mappingVersion, User::DEFAULT_MAP_FACADE_STYLE, null);
             $array  = $result->setUseFacade(false)->toArray();
 
             // Assert
@@ -128,7 +128,7 @@ final class CombatLogRouteEnemyFailureServiceTest extends PublicTestCase
             $created[] = $record2->id;
 
             // Act
-            $result = $this->service->getEnemyFailureHeatmapData($this->dungeon, $this->mappingVersion, null);
+            $result = $this->service->getEnemyFailureHeatmapData($this->dungeon, $this->mappingVersion, User::DEFAULT_MAP_FACADE_STYLE, null);
             $array  = $result->setUseFacade(false)->toArray();
 
             // Assert
@@ -183,7 +183,7 @@ final class CombatLogRouteEnemyFailureServiceTest extends PublicTestCase
             $created[] = $excluded->id;
 
             // Act
-            $result = $this->service->getEnemyFailureHeatmapData($this->dungeon, $this->mappingVersion, [$targetNpcId]);
+            $result = $this->service->getEnemyFailureHeatmapData($this->dungeon, $this->mappingVersion, User::DEFAULT_MAP_FACADE_STYLE, [$targetNpcId]);
             $array  = $result->setUseFacade(false)->toArray();
 
             // Assert
@@ -202,7 +202,7 @@ final class CombatLogRouteEnemyFailureServiceTest extends PublicTestCase
     public function getEnemyFailureHeatmapData_givenNoRecords_returnsEmptyData(): void
     {
         // Act — PHP_INT_MAX as npc_id is guaranteed to not exist
-        $result = $this->service->getEnemyFailureHeatmapData($this->dungeon, $this->mappingVersion, [PHP_INT_MAX]);
+        $result = $this->service->getEnemyFailureHeatmapData($this->dungeon, $this->mappingVersion, User::DEFAULT_MAP_FACADE_STYLE, [PHP_INT_MAX]);
         $array  = $result->setUseFacade(false)->toArray();
 
         // Assert
@@ -240,7 +240,7 @@ final class CombatLogRouteEnemyFailureServiceTest extends PublicTestCase
             $createdFailures[] = $failure->id;
 
             // Act
-            $result = $this->service->getEnemyFailureHeatmapData($this->dungeon, $this->mappingVersion, [$targetNpcId]);
+            $result = $this->service->getEnemyFailureHeatmapData($this->dungeon, $this->mappingVersion, User::DEFAULT_MAP_FACADE_STYLE, [$targetNpcId]);
             $array  = $result->toArray();
 
             // Assert
@@ -286,7 +286,7 @@ final class CombatLogRouteEnemyFailureServiceTest extends PublicTestCase
             }
 
             // Act
-            $result = $this->service->getEnemyFailureHeatmapData($this->dungeon, $this->mappingVersion, [$targetNpcId]);
+            $result = $this->service->getEnemyFailureHeatmapData($this->dungeon, $this->mappingVersion, User::DEFAULT_MAP_FACADE_STYLE, [$targetNpcId]);
             $array  = $result->toArray();
 
             // Assert
@@ -324,7 +324,7 @@ final class CombatLogRouteEnemyFailureServiceTest extends PublicTestCase
             $createdFailures[] = $failure->id;
 
             // Act — no NPC filter
-            $result = $this->service->getEnemyFailureHeatmapData($this->dungeon, $this->mappingVersion, null);
+            $result = $this->service->getEnemyFailureHeatmapData($this->dungeon, $this->mappingVersion, User::DEFAULT_MAP_FACADE_STYLE, null);
             $array  = $result->toArray();
 
             // Assert — routes should be empty when no NPC filter is active
@@ -347,7 +347,7 @@ final class CombatLogRouteEnemyFailureServiceTest extends PublicTestCase
             $created[] = $this->createFailure(['mapping_version_id' => self::NON_EXISTENT_MAPPING_VERSION_ID, 'lat' => -200.0, 'lng' => 300.0])->id;
 
             // Act
-            $array = $this->service->getEnemyFailureHeatmapData($this->dungeon, $this->mappingVersion, null)
+            $array = $this->service->getEnemyFailureHeatmapData($this->dungeon, $this->mappingVersion, User::DEFAULT_MAP_FACADE_STYLE, null)
                 ->setUseFacade(false)
                 ->toArray();
 
@@ -377,7 +377,7 @@ final class CombatLogRouteEnemyFailureServiceTest extends PublicTestCase
             $created[] = $this->createFailure(['npc_id' => null, 'lat' => -100.0, 'lng' => 200.0])->id;
 
             // Act
-            $array = $this->service->getEnemyFailureHeatmapData($this->dungeon, $this->mappingVersion, null)
+            $array = $this->service->getEnemyFailureHeatmapData($this->dungeon, $this->mappingVersion, User::DEFAULT_MAP_FACADE_STYLE, null)
                 ->setUseFacade(false)
                 ->toArray();
 
@@ -418,7 +418,7 @@ final class CombatLogRouteEnemyFailureServiceTest extends PublicTestCase
             $created[] = $this->createFailure(['npc_id' => null, 'mapping_version_id' => $emptyMappingVersion->id, 'lat' => -200.0, 'lng' => 300.0])->id;
 
             // Act
-            $array = $this->service->getEnemyFailureHeatmapData($this->dungeon, $emptyMappingVersion, null)
+            $array = $this->service->getEnemyFailureHeatmapData($this->dungeon, $emptyMappingVersion, User::DEFAULT_MAP_FACADE_STYLE, null)
                 ->setUseFacade(false)
                 ->toArray();
 
@@ -503,7 +503,7 @@ final class CombatLogRouteEnemyFailureServiceTest extends PublicTestCase
 
             // Assert — matches the heatmap's failure_count for the same mapping version
             $this->assertSame(2, $counts->get($this->mappingVersion->id));
-            $heatmap = $this->service->getEnemyFailureHeatmapData($this->dungeon, $this->mappingVersion, null)->setUseFacade(false)->toArray();
+            $heatmap = $this->service->getEnemyFailureHeatmapData($this->dungeon, $this->mappingVersion, User::DEFAULT_MAP_FACADE_STYLE, null)->setUseFacade(false)->toArray();
             $this->assertSame($heatmap['failure_count'], $counts->get($this->mappingVersion->id));
         } finally {
             CombatLogRouteEnemyFailure::whereIn('id', $created)->delete();
@@ -591,7 +591,7 @@ final class CombatLogRouteEnemyFailureServiceTest extends PublicTestCase
                 $created[] = $failure->id;
 
                 // Act
-                $result = $this->service->getEnemyFailureHeatmapData($this->dungeon, $this->mappingVersion, null);
+                $result = $this->service->getEnemyFailureHeatmapData($this->dungeon, $this->mappingVersion, User::DEFAULT_MAP_FACADE_STYLE, null);
                 $array  = $result->toArray();
 
                 // Assert - deliberately without setUseFacade(), so the constructor's own decision is what is asserted

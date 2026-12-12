@@ -2,6 +2,7 @@
 
 namespace App\Service\RaiderIO;
 
+use App\Models\Mapping\MapFacadeStyle;
 use App\Models\Season;
 use App\Models\User;
 use App\Service\CombatLogEvent\CombatLogEventServiceInterface;
@@ -44,11 +45,12 @@ class RaiderIOKeystoneGuruApiService implements RaiderIOApiServiceInterface
     ) {
     }
 
-    public function getHeatmapData(HeatmapDataFilter $heatmapDataFilter, ?User $user = null): HeatmapDataResponse
+    public function getHeatmapData(HeatmapDataFilter $heatmapDataFilter, MapFacadeStyle $mapFacadeStyle, ?User $user = null): HeatmapDataResponse
     {
         return HeatmapDataResponse::fromArray(
             ($this->combatLogEventService->getGridAggregation(
                 CombatLogEventFilter::fromHeatmapDataFilter($this->seasonService, $heatmapDataFilter),
+                $mapFacadeStyle,
             ) ?? throw new RuntimeException('Unable to aggregate the heatmap data'))->toArray(),
         );
     }

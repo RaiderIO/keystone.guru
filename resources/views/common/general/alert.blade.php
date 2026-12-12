@@ -9,7 +9,7 @@ $dismiss   ??= true;
 $rootClass ??= '';
 $align     ??= 'start';
 ?>
-@if(!isAlertDismissed($name))
+@if(!request()->cookies->has(sprintf('alert-dismiss-%s', $name)))
     <div class="alert alert-{{ $type }} text-{{$align}} mt-4 {{ $dismiss ? 'alert-dismissible' : '' }} {{ $rootClass }}"
          role="alert">
         @if($dismiss)

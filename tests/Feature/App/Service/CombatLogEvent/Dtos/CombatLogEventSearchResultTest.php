@@ -81,7 +81,7 @@ final class CombatLogEventSearchResultTest extends PublicTestCase
                 'pos_y'     => ($floor->ingame_min_y + $floor->ingame_max_y) / 2,
             ]);
 
-            $result = new CombatLogEventSearchResult(app(CoordinatesServiceInterface::class), $filter, collect([$event]), 0);
+            $result = new CombatLogEventSearchResult(app(CoordinatesServiceInterface::class), $filter, User::DEFAULT_MAP_FACADE_STYLE, collect([$event]), 0);
 
             // Act
             $array = $result->toArray();
