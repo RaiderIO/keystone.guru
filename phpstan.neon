@@ -2,9 +2,11 @@ includes:
     - vendor/larastan/larastan/extension.neon
     - vendor/spaze/phpstan-disallowed-calls/extension.neon
     - phpstan-request-state-baseline.neon
+    - phpstan-controller-validation-baseline.neon
 
 parametersSchema:
     requestLayerPaths: listOf(string())
+    controllerPaths: listOf(string())
 
 rules:
     - Tests\PHPStan\Rules\LogEventNamedArgumentsRule
@@ -81,7 +83,33 @@ parameters:
         - routes/*
         - tests/*
 
+    # .claude/CLAUDE.md "Controllers hold no validation, authorization or error statuses": a
+    # controller receives a request that is already authenticated, authorized and valid. Offenders
+    # still being cleaned up live in phpstan-controller-validation-baseline.neon, which only shrinks
+    controllerPaths:
+        - app/Http/Controllers/*
+
     disallowedStaticCalls:
+        -
+            method:
+                - 'Illuminate\Support\Facades\Gate::authorize()'
+                - 'Illuminate\Support\Facades\Gate::inspect()'
+            message: 'authorizes in a controller, move it to the Form Request authorize() or ->can() route middleware, see .claude/CLAUDE.md "Controllers hold no validation, authorization or error statuses"'
+            errorIdentifier: controllerValidation.gate
+            disallowIn: %controllerPaths%
+        -
+            method:
+                - 'Illuminate\Support\Facades\Validator::make()'
+                - 'Illuminate\Support\Facades\Validator::validate()'
+            message: 'validates in a controller, move it to a Form Request, see .claude/CLAUDE.md "Controllers hold no validation, authorization or error statuses"'
+            errorIdentifier: controllerValidation.validator
+            disallowIn: %controllerPaths%
+        -
+            method:
+                - 'Illuminate\Validation\ValidationException::withMessages()'
+            message: 'fails validation in a controller, move it to a Form Request, see .claude/CLAUDE.md "Controllers hold no validation, authorization or error statuses"'
+            errorIdentifier: controllerValidation.exception
+            disallowIn: %controllerPaths%
         -
             method:
                 - 'Illuminate\Support\Facades\Auth::*()'
@@ -135,6 +163,49 @@ parameters:
             message: 'reads request state below the request layer, see .claude/CLAUDE.md "Request state stays in the request layer"'
             errorIdentifier: requestState.helper
             allowIn: %requestLayerPaths%
+        -
+            function:
+                - 'abort()'
+                - 'abort_if()'
+                - 'abort_unless()'
+            message: 'decides an error status in a controller, move the check to the route middleware or Form Request, or throw a typed exception from the service, see .claude/CLAUDE.md "Controllers hold no validation, authorization or error statuses"'
+            errorIdentifier: controllerValidation.abort
+            disallowIn: %controllerPaths%
+        -
+            function:
+                - 'validator()'
+            message: 'validates in a controller, move it to a Form Request, see .claude/CLAUDE.md "Controllers hold no validation, authorization or error statuses"'
+            errorIdentifier: controllerValidation.validator
+            disallowIn: %controllerPaths%
+
+    disallowedMethodCalls:
+        -
+            method:
+                - 'Illuminate\Contracts\Auth\Access\Gate::authorize()'
+                - 'Illuminate\Contracts\Auth\Access\Gate::inspect()'
+            message: 'authorizes in a controller, move it to the Form Request authorize() or ->can() route middleware, see .claude/CLAUDE.md "Controllers hold no validation, authorization or error statuses"'
+            errorIdentifier: controllerValidation.gate
+            disallowIn: %controllerPaths%
+        -
+            method:
+                - 'Illuminate\Http\Request::validate()'
+                - 'Illuminate\Http\Request::validateWithBag()'
+                - 'Illuminate\Contracts\Validation\Factory::make()'
+                - 'Illuminate\Contracts\Validation\Factory::validate()'
+            message: 'validates in a controller, move it to a Form Request, see .claude/CLAUDE.md "Controllers hold no validation, authorization or error statuses"'
+            errorIdentifier: controllerValidation.validator
+            disallowIn: %controllerPaths%
+        -
+            # Constructors match subclasses too, so this covers NotFoundHttpException and friends
+            method:
+                - 'Symfony\Component\HttpKernel\Exception\HttpException::__construct()'
+                - 'Symfony\Component\HttpFoundation\Exception\RequestExceptionInterface::__construct()'
+                - 'Illuminate\Http\Exceptions\HttpResponseException::__construct()'
+                - 'Illuminate\Auth\Access\AuthorizationException::__construct()'
+                - 'Illuminate\Validation\ValidationException::__construct()'
+            message: 'throws an HTTP error status from a controller, move the check to the route middleware or Form Request, or throw a typed exception from the service, see .claude/CLAUDE.md "Controllers hold no validation, authorization or error statuses"'
+            errorIdentifier: controllerValidation.exception
+            disallowIn: %controllerPaths%
 
     disallowedSuperglobals:
         -
@@ -154,3 +225,10 @@ parameters:
             errorIdentifier: requestState.viewContext
             allowInUse: true
             allowIn: %requestLayerPaths%
+        -
+            class:
+                - 'Illuminate\Foundation\Validation\ValidatesRequests'
+                - 'Illuminate\Foundation\Auth\Access\AuthorizesRequests'
+            message: 'brings validation or authorization helpers into a controller, use a Form Request, see .claude/CLAUDE.md "Controllers hold no validation, authorization or error statuses"'
+            errorIdentifier: controllerValidation.trait
+            disallowIn: %controllerPaths%
