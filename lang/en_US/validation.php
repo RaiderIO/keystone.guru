@@ -53,6 +53,10 @@ return [
             'from_after_to'  => 'The start date must be on or before the end date.',
             'range_too_long' => 'The date range may span at most :max days.',
         ],
+        'scheduler_command_runs' => [
+            'from_after_to'  => 'The start date must be on or before the end date.',
+            'range_too_long' => 'The date range may span at most :max days.',
+        ],
         'bio' => [
             'max' => 'Your bio may not be longer than :max characters.',
         ],

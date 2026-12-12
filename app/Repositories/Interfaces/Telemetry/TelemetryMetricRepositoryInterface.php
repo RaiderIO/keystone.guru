@@ -4,6 +4,7 @@ namespace App\Repositories\Interfaces\Telemetry;
 
 use App\Models\Telemetry\TelemetryMetric;
 use App\Repositories\BaseRepositoryInterface;
+use App\Service\Telemetry\Dtos\SchedulerCommandRunSummary;
 use App\Service\Telemetry\Dtos\TelemetryCatalogEntry;
 use App\Service\Telemetry\Dtos\TelemetrySeries;
 use Illuminate\Support\Carbon;
@@ -49,15 +50,25 @@ interface TelemetryMetricRepositoryInterface extends BaseRepositoryInterface
      * a duration graph worth looking at.
      *
      * @param string|null $name Limits the result to a single name, e.g. one scheduled command
+     * @param Carbon|null $to   Exclusive upper bound; null for everything up to now
      *
      * @return array<int, TelemetrySeries>
      */
-    public function getSeries(string $measurement, ?string $name, Carbon $from, int $bucketSizeMinutes): array;
+    public function getSeries(string $measurement, ?string $name, Carbon $from, int $bucketSizeMinutes, ?Carbon $to = null): array;
 
     /**
      * The bucket labels in which at least one run of $name failed, so they can be marked on its chart.
      *
+     * @param Carbon|null $to Exclusive upper bound; null for everything up to now
+     *
      * @return array<int, string>
      */
-    public function getFailureBuckets(string $measurement, ?string $name, Carbon $from, int $bucketSizeMinutes): array;
+    public function getFailureBuckets(string $measurement, ?string $name, Carbon $from, int $bucketSizeMinutes, ?Carbon $to = null): array;
+
+    /**
+     * One summary per scheduled command that ran in [$from, $to), the command that took the most time in total first.
+     *
+     * @return array<int, SchedulerCommandRunSummary>
+     */
+    public function getSchedulerCommandRunSummaries(Carbon $from, Carbon $to): array;
 }
