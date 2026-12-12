@@ -162,6 +162,26 @@ final class NpcWorthDataExtractorTest extends PublicTestCase
     }
 
     #[Test]
+    public function afterExtract_givenAnExactlyLethalHit_attributesThePlayerDeathToTheNpc(): void
+    {
+        // Arrange - an exactly lethal hit logs an overkill of 0, a non-lethal one -1
+        $extractor = $this->createExtractor();
+        $unitA     = $this->creatureGuid(self::NPC_A, 1);
+
+        // Act
+        $this->extract($extractor, [
+            $this->playerDamage(0, $unitA, 10_000),
+            $this->damage(1_000, $unitA, self::FLAGS_HOSTILE, self::PLAYER_GUID, self::FLAGS_PLAYER, self::PLAYER_GUID, 100_000, 5_000, 0, 0),
+            $this->unitDied(1_000, self::PLAYER_GUID, self::FLAGS_PLAYER),
+        ]);
+
+        // Assert
+        $observation = CombatLogNpcWorthObservation::query()->where('combat_log_path', self::COMBAT_LOG_PATH)->sole();
+        $this->assertSame(1, $observation->player_deaths);
+        $this->assertSame(5_000, $observation->damage_done);
+    }
+
+    #[Test]
     public function afterExtract_givenSpellActivity_countsCastsInterruptsDebuffsDispelsPurgesAndHealingPerSpell(): void
     {
         // Arrange

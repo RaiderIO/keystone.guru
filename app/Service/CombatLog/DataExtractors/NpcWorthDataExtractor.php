@@ -233,14 +233,15 @@ class NpcWorthDataExtractor implements DataExtractorInterface
         switch ($event) {
             case self::EVENT_DAMAGE:
                 if ($suffix instanceof DamageInterface) {
-                    $overKill = max(0, $suffix->getOverKill());
+                    // Overkill is -1 for a non-lethal hit and 0 for an exactly lethal one
+                    $overKill = $suffix->getOverKill();
                     $observation->recordDamage(
                         $sourceGuid,
                         $sourceClass,
                         $destGuid,
                         $destClass,
-                        $suffix->getAmount() - $overKill + $suffix->getAbsorbed(),
-                        $overKill > 0,
+                        $suffix->getAmount() - max(0, $overKill) + $suffix->getAbsorbed(),
+                        $overKill >= 0,
                         $timestampMs,
                     );
                 }
