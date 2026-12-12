@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Dungeon;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\DungeonStart\DungeonStartNavigateFormRequest;
+use App\Http\Requests\DungeonTransport\DungeonTransportNavigateFormRequest;
 use App\Http\Requests\Heatmap\ExploreEmbedUrlFormRequest;
 use App\Http\Requests\Heatmap\ExploreUrlFormRequest;
 use App\Models\Dungeon;
@@ -16,8 +18,6 @@ use App\Models\Season;
 use App\Repositories\Interfaces\EnemyRepositoryInterface;
 use App\Service\Cookies\GuestContext;
 use App\Service\Dungeon\DungeonServiceInterface;
-use App\Service\DungeonStart\DungeonStartNavigationServiceInterface;
-use App\Service\DungeonTransport\DungeonTransportNavigationServiceInterface;
 use App\Service\Floor\FloorResolutionServiceInterface;
 use App\Service\GameVersion\GameVersionServiceInterface;
 use App\Service\MapContext\MapContextServiceInterface;
@@ -29,7 +29,6 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\App;
-use Teapot\StatusCode;
 
 class DungeonExploreController extends Controller
 {
@@ -185,32 +184,26 @@ class DungeonExploreController extends Controller
         }
     }
 
+    /**
+     * Implicit binding only resolves models the action type-hints; DungeonStartNavigateFormRequest reads them.
+     */
     public function navigateDungeonStart(
-        DungeonStartNavigationServiceInterface $dungeonStartNavigationService,
-        GameVersion                            $gameVersion,
-        DungeonStart                           $dungeonStart,
+        DungeonStartNavigateFormRequest $request,
+        GameVersion                     $gameVersion,
+        DungeonStart                    $dungeonStart,
     ): RedirectResponse {
-        $navigation = $dungeonStartNavigationService->resolveNavigation($dungeonStart, $gameVersion);
-
-        if ($navigation === null) {
-            abort(StatusCode::NOT_FOUND);
-        }
-
-        return redirect()->to($navigation->getUrl());
+        return redirect()->to($request->getNavigation()->getUrl());
     }
 
+    /**
+     * Implicit binding only resolves models the action type-hints; DungeonTransportNavigateFormRequest reads them.
+     */
     public function navigateDungeonTransport(
-        DungeonTransportNavigationServiceInterface $dungeonTransportNavigationService,
-        GameVersion                                $gameVersion,
-        DungeonTransport                           $dungeonTransport,
+        DungeonTransportNavigateFormRequest $request,
+        GameVersion                         $gameVersion,
+        DungeonTransport                    $dungeonTransport,
     ): RedirectResponse {
-        $navigation = $dungeonTransportNavigationService->resolveNavigation($dungeonTransport, $gameVersion);
-
-        if ($navigation === null) {
-            abort(StatusCode::NOT_FOUND);
-        }
-
-        return redirect()->to($navigation->getUrl());
+        return redirect()->to($request->getNavigation()->getUrl());
     }
 
     public function embedMechagonWorkshopCorrection(

@@ -22,6 +22,7 @@ use Illuminate\Contracts\View\Factory;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
+use RuntimeException;
 use Session;
 
 class FloorController extends Controller
@@ -76,7 +77,7 @@ class FloorController extends Controller
 
             $this->mappingChanged($beforeFloor, $floor);
         } else {
-            abort(500, 'Unable to save floor');
+            throw new RuntimeException(sprintf('Unable to save floor %d', $floor->id));
         }
 
         return $floor;
