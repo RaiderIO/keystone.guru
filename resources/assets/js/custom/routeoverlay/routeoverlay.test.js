@@ -86,6 +86,7 @@ global.c = {
         routeOverlay: {
             slots: [{}, {}, {}, {}, {}],
             pane: 'routeoverlay',
+            labelPane: 'routeoverlaylabel',
             outlineWeight: 3,
             margin: 3,
             marginStep: 0.75,
@@ -127,7 +128,9 @@ function makeFakeMap() {
             return this.panes[name];
         },
         createPane(name) {
-            this.panes[name] = {name: name};
+            this.panes[name] = document.createElement('div');
+
+            return this.panes[name];
         },
     };
 
@@ -143,6 +146,7 @@ function makeDungeonRoute(overrides = {}) {
         publicKey: 'abc',
         title: 'My route',
         authorName: 'Author',
+        url: 'https://keystone.guru/route/abc',
         enemyForces: 300,
         killZones: [
             {id: 10, index: 1, floor_id: 1, lat: -10, lng: 10, enemies: [1, 2]},
@@ -198,7 +202,9 @@ describe('RouteOverlay drawing', () => {
 
         // Assert
         expect(map.leafletMap.layers).toEqual([overlay.layerGroup]);
-        expect(map.leafletMap.panes.routeoverlay).toBeDefined();
+        expect(Object.keys(map.leafletMap.panes)).toEqual(['routeoverlay1', 'routeoverlaylabel1']);
+        expect(map.leafletMap.panes.routeoverlay1.classList.contains('route_overlay_pane')).toBe(true);
+        expect(map.leafletMap.panes.routeoverlaylabel1.classList.contains('route_overlay_label_pane')).toBe(true);
         expect(overlay.isShown()).toBe(true);
         expect(FakeKillZoneVisual.made.map(visual => visual.owner.killZone)).toEqual(dungeonRoute.killZones);
         FakeKillZoneVisual.made.forEach(visual => {
@@ -232,7 +238,7 @@ describe('RouteOverlay drawing', () => {
             weight: 3,
             offset: -8,
             interactive: false,
-            pane: 'routeoverlay',
+            pane: 'routeoverlay0',
         });
     });
 
@@ -287,6 +293,8 @@ describe('RouteOverlay drawing', () => {
         expect(decorators).toHaveLength(1);
         expect(decorators[0].latLngs).toBe(lines[2]);
         expect(decorators[0].options.patterns[0].symbol.arrowHead.pathOptions.color).toBe('#56B4E9');
+        expect(decorators[0].options.patterns[0].symbol.arrowHead.pathOptions.pane).toBe('routeoverlay0');
+        expect(lines.map(line => line.options.pane)).toEqual(['routeoverlay0', 'routeoverlay0', 'routeoverlay0']);
     });
 
     it('draw_givenPathsOfAnotherSlot_offsetsThemLikeThePullPaths', () => {
@@ -323,6 +331,8 @@ describe('RouteOverlay drawing', () => {
         expect(markers[0].tooltip.content).toBeInstanceOf(Text);
         expect(markers[0].tooltip.content.textContent).toBe('<b>Lust</b> here');
         expect(layersOfType(overlay, 'circleMarker')[0].options.color).toBe('#56B4E9');
+        expect(markers[0].options.pane).toBe('routeoverlaylabel1');
+        expect(layersOfType(overlay, 'circleMarker')[0].options.pane).toBe('routeoverlay1');
     });
 
     it('draw_givenAMapIconWithoutAComment_drawsItUninteractive', () => {
@@ -339,6 +349,61 @@ describe('RouteOverlay drawing', () => {
         const marker = layersOfType(overlay, 'marker')[0];
         expect(marker.options.interactive).toBe(false);
         expect(marker.tooltip).toBeNull();
+    });
+});
+
+describe('RouteOverlay emphasis', () => {
+    /**
+     * @param map {Object}
+     * @param slot {Number}
+     * @returns {String[][]} The emphasis classes of the slot's line and label pane
+     */
+    function emphasisClasses(map, slot) {
+        return [`routeoverlay${slot}`, `routeoverlaylabel${slot}`].map(name => [...map.leafletMap.panes[name].classList]
+            .filter(className => className.startsWith('route_overlay_pane_')));
+    }
+
+    it('setEmphasis_givenEachState_marksBothPanesOfTheSlot', () => {
+        // Arrange
+        const {overlay, map} = makeOverlay();
+
+        // Act
+        overlay.setEmphasis('emphasised');
+        const emphasised = emphasisClasses(map, 1);
+        overlay.setEmphasis('dimmed');
+        const dimmed = emphasisClasses(map, 1);
+        overlay.setEmphasis(null);
+        const neither = emphasisClasses(map, 1);
+
+        // Assert
+        expect(emphasised).toEqual([['route_overlay_pane_emphasised'], ['route_overlay_pane_emphasised']]);
+        expect(dimmed).toEqual([['route_overlay_pane_dimmed'], ['route_overlay_pane_dimmed']]);
+        expect(neither).toEqual([[], []]);
+        expect(overlay.getEmphasis()).toBeNull();
+    });
+
+    it('constructor_givenAPaneTheSlotsEarlierRouteLeftDimmed_clearsIt', () => {
+        // Arrange
+        const {overlay, map} = makeOverlay();
+        overlay.setEmphasis('dimmed');
+
+        // Act
+        new RouteOverlay(map, makeDungeonRoute({publicKey: 'def'}), overlay.getStyle(), true);
+
+        // Assert
+        expect(emphasisClasses(map, 1)).toEqual([[], []]);
+    });
+
+    it('cleanup_givenAnEmphasisedRoute_clearsItsPanes', () => {
+        // Arrange
+        const {overlay, map} = makeOverlay();
+        overlay.setEmphasis('emphasised');
+
+        // Act
+        overlay.cleanup();
+
+        // Assert
+        expect(emphasisClasses(map, 1)).toEqual([[], []]);
     });
 });
 
@@ -464,9 +529,9 @@ describe('RouteOverlay route details', () => {
 
         // Act
         const details = [overlay.getPublicKey(), overlay.getSlot(), overlay.getTitle(), overlay.getAuthorName(),
-            overlay.getPullCount(), overlay.getEnemyForces()];
+            overlay.getUrl(), overlay.getPullCount(), overlay.getEnemyForces()];
 
         // Assert
-        expect(details).toEqual(['abc', 3, 'My route', 'Author', 2, 300]);
+        expect(details).toEqual(['abc', 3, 'My route', 'Author', 'https://keystone.guru/route/abc', 2, 300]);
     });
 });

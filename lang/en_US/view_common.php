@@ -701,6 +701,11 @@ return [
                 'remove_kill_area' => 'Remove kill area',
                 'delete_killzone'  => 'Delete pull',
             ],
+            'routelegend' => [
+                'label'             => 'Routes on the map',
+                'differences'       => 'Differences',
+                'differences_title' => 'Ring the enemies every shown route pulls in grey, so the ones only some of them pull stand out. Needs two or more shown routes.',
+            ],
             'view' => [
                 'edit_this_route_title'          => 'Edit',
                 'clone_this_route_title'         => 'Clone',

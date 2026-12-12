@@ -56,11 +56,38 @@
     text-align: center;
 }
 
-/* The route overlays' lines and outlines, over the map's own pulls and paths and under the enemies. One dark halo
+/* A route overlay's lines and outlines, over the map's own pulls and paths and under the enemies. One dark halo
    for the whole pane keeps every route colour legible on light and dark floors alike. */
-.leaflet-routeoverlay-pane {
+.route_overlay_pane {
     z-index: 410;
     filter: drop-shadow(0 0 1px rgba(0, 0, 0, 0.9));
+}
+
+/* A route overlay's pull chips and map icons, over the enemies like the map's own tooltips */
+.route_overlay_label_pane {
+    z-index: 650;
+}
+
+.route_overlay_pane, .route_overlay_label_pane {
+    transition: opacity 120ms ease-out;
+}
+
+.route_overlay_pane.route_overlay_pane_emphasised {
+    z-index: 411;
+}
+
+.route_overlay_label_pane.route_overlay_pane_emphasised {
+    z-index: 651;
+}
+
+.route_overlay_pane_dimmed {
+    opacity: 0.2;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .route_overlay_pane, .route_overlay_label_pane {
+        transition: none;
+    }
 }
 
 /* The arcs around an enemy in the colours of the route overlays that pull it; inset and width are set inline */

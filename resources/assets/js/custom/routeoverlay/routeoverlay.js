@@ -31,13 +31,18 @@ class RouteOverlay extends Signalable {
         /** @type {L.LayerGroup} Everything the overlay draws */
         this.layerGroup = new L.LayerGroup();
 
-        if (!this.map.leafletMap.getPane(c.map.routeOverlay.pane)) {
-            this.map.leafletMap.createPane(c.map.routeOverlay.pane);
-        }
+        /** @type {String} */
+        this._pane = RouteOverlay._getOrCreatePane(this.map.leafletMap, `${c.map.routeOverlay.pane}${style.slot}`, 'route_overlay_pane');
+        /** @type {String} */
+        this._labelPane = RouteOverlay._getOrCreatePane(this.map.leafletMap, `${c.map.routeOverlay.labelPane}${style.slot}`, 'route_overlay_label_pane');
 
         this._visible = true;
         this._active = active;
         this._shown = false;
+        /** @type {String|null} */
+        this._emphasis = null;
+        // A pane outlives the overlay in its slot, so it may still carry the emphasis of an earlier one
+        this.setEmphasis(null);
         /** @type {KillZoneVisual[]} */
         this._pullVisuals = [];
         /** @type {L.Layer[]} Everything drawn besides the pulls */
@@ -91,6 +96,13 @@ class RouteOverlay extends Signalable {
     }
 
     /**
+     * @returns {String|null} The route's own page
+     */
+    getUrl() {
+        return this.dungeonRoute.url ?? null;
+    }
+
+    /**
      * @returns {Number}
      */
     getPullCount() {
@@ -119,6 +131,42 @@ class RouteOverlay extends Signalable {
         }
 
         return [...enemyIds];
+    }
+
+    /**
+     * @returns {String} The Leaflet pane of the route's lines and outlines
+     */
+    getPane() {
+        return this._pane;
+    }
+
+    /**
+     * @returns {String} The Leaflet pane of the route's pull chips and map icons
+     */
+    getLabelPane() {
+        return this._labelPane;
+    }
+
+    /**
+     * @returns {String|null}
+     */
+    getEmphasis() {
+        return this._emphasis;
+    }
+
+    /**
+     * Raises the route above the others, or recedes it behind them, as a whole: every line, outline, chip and icon.
+     *
+     * @param emphasis {String|null} 'emphasised', 'dimmed', or null for neither
+     */
+    setEmphasis(emphasis) {
+        this._emphasis = emphasis;
+
+        let panes = [this.map.leafletMap.getPane(this._pane), this.map.leafletMap.getPane(this._labelPane)];
+        for (let i = 0; i < panes.length; i++) {
+            panes[i].classList.toggle('route_overlay_pane_emphasised', emphasis === 'emphasised');
+            panes[i].classList.toggle('route_overlay_pane_dimmed', emphasis === 'dimmed');
+        }
     }
 
     /**
@@ -173,6 +221,7 @@ class RouteOverlay extends Signalable {
     cleanup() {
         this._active = false;
         this._applyShown();
+        this.setEmphasis(null);
         getState().unregister('floorid:changed', this);
         super.cleanup();
     }
@@ -332,7 +381,7 @@ class RouteOverlay extends Signalable {
                             weight: 0,
                             color: this.style.color,
                             interactive: false,
-                            pane: c.map.routeOverlay.pane,
+                            pane: this._pane,
                         },
                     }),
                 }],
@@ -366,7 +415,7 @@ class RouteOverlay extends Signalable {
                 fill: false,
                 dashArray: this.style.dashArray,
                 interactive: false,
-                pane: c.map.routeOverlay.pane,
+                pane: this._pane,
             }));
 
             let comment = typeof mapIcon.comment === 'string' ? mapIcon.comment.trim() : '';
@@ -374,6 +423,7 @@ class RouteOverlay extends Signalable {
                 icon: getLeafletIcon(mapIconType, false, false),
                 interactive: comment !== '',
                 keyboard: false,
+                pane: this._labelPane,
             });
             if (comment !== '') {
                 // A text node, so the comment is never read as HTML
@@ -398,7 +448,7 @@ class RouteOverlay extends Signalable {
             dashArray: this.style.dashArray,
             offset: offset ? this._getLineOffset() : 0,
             interactive: false,
-            pane: c.map.routeOverlay.pane,
+            pane: this._pane,
         });
     }
 
@@ -446,6 +496,21 @@ class RouteOverlay extends Signalable {
      */
     _getKillZones() {
         return this.dungeonRoute.killZones ?? [];
+    }
+
+    /**
+     * @param leafletMap {L.Map}
+     * @param name {String}
+     * @param className {String}
+     * @returns {String} The name
+     * @private
+     */
+    static _getOrCreatePane(leafletMap, name, className) {
+        if (!leafletMap.getPane(name)) {
+            leafletMap.createPane(name).classList.add(className);
+        }
+
+        return name;
     }
 }
 

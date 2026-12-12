@@ -1,0 +1,18 @@
+<li class="route_legend_row" data-public-key="{{ public_key }}">
+    <button type="button" class="route_legend_swatch" aria-pressed="true">{{{ swatch }}}</button>
+    <span class="route_legend_main">
+        <span class="route_legend_title" title="{{ title }}">{{ title }}</span>
+        <span class="route_legend_meta">
+            <span class="route_legend_pulls">{{ pulls }}</span>
+            <span class="route_legend_forces"{{#if forces_title}} title="{{ forces_title }}"{{/if}}>{{ forces }}</span>
+            <span class="route_legend_only_here" title="{{ only_here_title }}" hidden></span>
+            {{#if author}}<span class="route_legend_author" title="{{ author }}">{{ author }}</span>{{/if}}
+        </span>
+    </span>
+    {{#if url}}
+        <a href="{{ url }}" target="_blank" rel="noopener" class="route_legend_link"
+           title="{{ open_label }}" aria-label="{{ open_label }}">
+            <i class="fas fa-external-link-alt" aria-hidden="true"></i>
+        </a>
+    {{/if}}
+</li>

@@ -232,7 +232,7 @@ test('_updatePath_givenNoAppearance_drawsNothing', () => {
 test('_updatePath_givenARouteOverlayRing_strokesItJustOutsideTheBorderBeforeTheBadges', () => {
     // Arrange
     const appearance = makeAppearance({
-        ring: {width: 3, colors: ['#56B4E9', '#F0E442']},
+        ring: {width: 3, arcs: [{color: '#56B4E9', opacity: 1}, {color: '#F0E442', opacity: 1}]},
         badges: [{box: {width: 16, height: 16}, left: -8, top: 24}],
     });
     const {path, ctx} = makePath(appearance);
@@ -256,7 +256,7 @@ test('_updatePath_givenARouteOverlayRing_strokesItJustOutsideTheBorderBeforeTheB
 
 test('getDrawnRadius_givenARouteOverlayRing_reachesItsOuterEdge', () => {
     // Arrange
-    const appearance = makeAppearance({ring: {width: 3, colors: ['#56B4E9']}});
+    const appearance = makeAppearance({ring: {width: 3, arcs: [{color: '#56B4E9', opacity: 1}]}});
 
     // Act
     const radius = EnemyPath.getDrawnRadius(appearance);
@@ -266,7 +266,28 @@ test('getDrawnRadius_givenARouteOverlayRing_reachesItsOuterEdge', () => {
 });
 
 test('getDrawnRadius_givenARingWithoutColours_returnsOuterRadius', () => {
-    expect(EnemyPath.getDrawnRadius(makeAppearance({ring: {width: 3, colors: []}}))).toBe(20);
+    expect(EnemyPath.getDrawnRadius(makeAppearance({ring: {width: 3, arcs: []}}))).toBe(20);
+});
+
+test('_updatePath_givenADimmedRingArc_strokesItFainterAndDrawsTheBadgesAtTheEnemysOpacity', () => {
+    // Arrange
+    const appearance = makeAppearance({
+        opacity: 0.8,
+        ring: {width: 3, arcs: [{color: '#56B4E9', opacity: 1}, {color: '#F0E442', opacity: 0.25}]},
+        badges: [{box: {width: 16, height: 16}, left: -8, top: 24}],
+    });
+    const {path, ctx} = makePath(appearance);
+    const alphas = [];
+    ctx.stroke = () => alphas.push([ctx.strokeStyle, ctx.globalAlpha]);
+    ctx.drawImage = (image) => alphas.push([image.name, ctx.globalAlpha]);
+
+    // Act
+    path._updatePath();
+
+    // Assert
+    expect(alphas).toContainEqual(['#56B4E9', 0.8]);
+    expect(alphas).toContainEqual(['#F0E442', 0.2]);
+    expect(alphas).toContainEqual(['badge', 0.8]);
 });
 
 test('getDrawnRadius_givenNothingOutside_returnsOuterRadius', () => {

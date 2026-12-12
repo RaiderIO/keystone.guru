@@ -553,17 +553,26 @@ describe('EnemyVisual route overlay ring', () => {
     let templateData = null;
 
     /**
-     * @param ringColors {String[]} What the manager returns for enemy 42
+     * @param ringColors {String[]} The colours of the arcs the manager returns for enemy 42, at full strength
      * @param killZone {Object|null}
      * @returns {Object}
      */
     function makeRingContext(ringColors, killZone = null) {
+        return makeRingArcsContext(ringColors.map(color => ({color: color, opacity: 1})), killZone);
+    }
+
+    /**
+     * @param ringArcs {RouteOverlayRingArc[]} What the manager returns for enemy 42
+     * @param killZone {Object|null}
+     * @returns {Object}
+     */
+    function makeRingArcsContext(ringArcs, killZone = null) {
         const {self} = makeBuildVisualContext(null);
         self.enemy.getKillZone = () => killZone;
         self.enemy.getOverpulledKillZoneId = () => null;
         self.isHighlighted = () => false;
         self.map.routeOverlayManager = {
-            getEnemyRingColors: (enemyId) => enemyId === 42 ? ringColors : [],
+            getEnemyRingArcs: (enemyId) => enemyId === 42 ? ringArcs : [],
         };
 
         return self;
@@ -601,10 +610,33 @@ describe('EnemyVisual route overlay ring', () => {
         EnemyVisual.prototype.buildVisual.call(self);
 
         // Assert
-        expect(templateData.route_overlay_ring_style).toBe(RouteOverlayRing.getDomStyle(['#56B4E9', '#F0E442'], 3));
+        expect(templateData.route_overlay_ring_style).toBe('--route-overlay-ring-width: 3px; background: conic-gradient(#56B4E9 0deg 180deg, #F0E442 180deg 360deg);');
         expect(templateData.root_classes).not.toContain('map_enemy_visual_fade');
         expect(templateData.root_style).toBe('opacity: 100%');
         expect(self._hasRouteOverlayRing).toBe(true);
+    });
+
+    test('buildVisual_givenAnotherRouteEmphasised_drawsItsArcDimmed', () => {
+        // Arrange
+        const self = makeRingArcsContext([{color: '#56B4E9', opacity: 1}, {color: '#F0E442', opacity: 0.25}]);
+
+        // Act
+        EnemyVisual.prototype.buildVisual.call(self);
+
+        // Assert
+        expect(templateData.route_overlay_ring_style).toBe('--route-overlay-ring-width: 3px; background: conic-gradient(#56B4E9 0deg 180deg, color-mix(in srgb, #F0E442 25%, transparent) 180deg 360deg);');
+    });
+
+    test('buildVisual_givenAnEnemyEveryRoutePullsWhileShowingDifferences_ringsItNeutralWithoutFading', () => {
+        // Arrange
+        const self = makeRingArcsContext([{color: '#A0A5AD', opacity: 1}]);
+
+        // Act
+        EnemyVisual.prototype.buildVisual.call(self);
+
+        // Assert
+        expect(templateData.route_overlay_ring_style).toBe('--route-overlay-ring-width: 3px; background: conic-gradient(#A0A5AD 0deg 360deg);');
+        expect(templateData.root_classes).not.toContain('map_enemy_visual_fade');
     });
 
     test('buildVisual_givenNoRoutePullingTheEnemy_fadesItWithoutRing', () => {
@@ -644,7 +676,7 @@ describe('EnemyVisual route overlay ring', () => {
 
         // Assert
         expect(templateData.outer_border).toBe('4px solid #ff0000');
-        expect(templateData.route_overlay_ring_style).toBe(RouteOverlayRing.getDomStyle(['#56B4E9'], 3));
+        expect(templateData.route_overlay_ring_style).toBe(RouteOverlayRing.getDomStyle([{color: '#56B4E9', opacity: 1}], 3));
     });
 
     /**

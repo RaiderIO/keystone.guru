@@ -144,3 +144,9 @@ $routeCompare                              ??= null;
 
     </div>
 </nav>
+
+@if($routeCompare !== null)
+    @include('common.maps.controls.routelegend', [
+        'dependencies' => ['common/maps/dungeonroutesearchsidebar'],
+    ])
+@endif

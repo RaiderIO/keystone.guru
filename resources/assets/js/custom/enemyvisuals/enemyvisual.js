@@ -570,8 +570,8 @@ class EnemyVisual extends Signalable {
 
             let killZone = this.enemy.getKillZone() ?? this.enemy.getOverpulledKillZone();
             let hasKillZone = killZone instanceof KillZone;
-            let routeOverlayRingColors = this._getRouteOverlayRingColors();
-            let hasRouteOverlayRing = routeOverlayRingColors.length > 0;
+            let routeOverlayRingArcs = this._getRouteOverlayRingArcs();
+            let hasRouteOverlayRing = routeOverlayRingArcs.length > 0;
             if (hasKillZone) {
                 // Either no border or a solid border in the color of the killzone
                 border = `${borderThickness}px solid ${killZone.color}`;
@@ -601,7 +601,7 @@ class EnemyVisual extends Signalable {
 
             this._hasRouteOverlayRing = hasRouteOverlayRing;
             if (hasRouteOverlayRing) {
-                data.route_overlay_ring_style = RouteOverlayRing.getDomStyle(routeOverlayRingColors, c.map.routeOverlay.ringWidth);
+                data.route_overlay_ring_style = RouteOverlayRing.getDomStyle(routeOverlayRingArcs, c.map.routeOverlay.ringWidth);
             }
 
             if (isSelectable) {
@@ -936,7 +936,7 @@ class EnemyVisual extends Signalable {
         }
 
         let {isSelectable, isDeletable} = this._getSelectionState();
-        let routeOverlayRingColors = this._getRouteOverlayRingColors();
+        let routeOverlayRingArcs = this._getRouteOverlayRingArcs();
 
         canvasPath.setAppearance({
             outerDiameter: outerDiameter,
@@ -947,9 +947,9 @@ class EnemyVisual extends Signalable {
             opacity: this._canvasOpacity,
             sprite: sprite,
             badges: badges,
-            ring: routeOverlayRingColors.length > 0 ? {
+            ring: routeOverlayRingArcs.length > 0 ? {
                 width: c.map.routeOverlay.ringWidth,
-                colors: routeOverlayRingColors,
+                arcs: routeOverlayRingArcs,
             } : null,
             selection: isSelectable ? {
                 ...styleProbe.readBox(`selected_enemy_icon leaflet-edit-marker-selected${isDeletable ? ' delete' : ''}`),
@@ -972,13 +972,13 @@ class EnemyVisual extends Signalable {
     }
 
     /**
-     * @returns {String[]} The colours of the route overlays on the map that pull this enemy, in slot order
+     * @returns {RouteOverlayRingArc[]} The arcs of the route overlays on the map that pull this enemy
      * @private
      */
-    _getRouteOverlayRingColors() {
+    _getRouteOverlayRingArcs() {
         let routeOverlayManager = this.map.routeOverlayManager ?? null;
 
-        return routeOverlayManager === null ? [] : routeOverlayManager.getEnemyRingColors(this.enemy.id);
+        return routeOverlayManager === null ? [] : routeOverlayManager.getEnemyRingArcs(this.enemy.id);
     }
 
     /**

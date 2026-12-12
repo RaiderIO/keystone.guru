@@ -14,9 +14,13 @@
  * @property {String|null} dashArray
  * @property {String} title
  * @property {String|null} authorName
+ * @property {String|null} url The route's own page
  * @property {Number} pullCount
  * @property {Number} enemyForces
  * @property {Boolean} visible
+ * @property {Boolean} emphasised
+ * @property {Number|null} onlyHereCount How many enemies no other visible route pulls; null while the differences are
+ * not shown or the route is not
  */
 
 /**
@@ -26,8 +30,12 @@
  * Keeps an index of which visible routes pull each enemy, from which enemies draw their ring, and rebuilds the
  * enemies whose ring changed.
  *
+ * One route can be emphasised: the others recede, their ring arcs included. With the differences shown, an enemy every
+ * visible route pulls gets a neutral ring instead of their colours.
+ *
  * Signals:
- * - routeoverlaymanager:changed {change: 'added'|'removed'|'visibility'|'enabled', overlay: RouteOverlay|null}
+ * - routeoverlaymanager:changed {change: 'added'|'removed'|'visibility'|'enabled'|'emphasis'|'differences',
+ *   overlay: RouteOverlay|null}
  * - routeoverlaymanager:enemyindexchanged {enemyIds: Number[]} the enemies whose ring changed
  */
 class RouteOverlayManager extends Signalable {
@@ -47,6 +55,12 @@ class RouteOverlayManager extends Signalable {
         this._enabled = true;
         /** @type {Map<Number, Number[]>} enemy id -> the slots of the shown routes that pull it, ascending */
         this._enemyIndex = new Map();
+        this._shownCount = 0;
+        /** @type {Map<Number, String>} enemy id -> the ring it was last drawn with */
+        this._enemyRings = new Map();
+        /** @type {String|null} */
+        this._emphasisPublicKey = null;
+        this._differences = false;
     }
 
     /**
@@ -83,6 +97,9 @@ class RouteOverlayManager extends Signalable {
 
         this._slots[overlay.getSlot()] = null;
         overlay.cleanup();
+        if (this._emphasisPublicKey === publicKey) {
+            this._emphasisPublicKey = null;
+        }
 
         this._changed('removed', overlay);
 
@@ -184,6 +201,61 @@ class RouteOverlayManager extends Signalable {
     }
 
     /**
+     * @returns {String|null} The public key of the route asked to be emphasised
+     */
+    getEmphasis() {
+        return this._emphasisPublicKey;
+    }
+
+    /**
+     * Emphasises one route and recedes the others, or none. A route that is not on the map is not emphasised, and
+     * the others do not recede for it, until it is.
+     *
+     * @param publicKey {String|null}
+     */
+    setEmphasis(publicKey) {
+        if (this._emphasisPublicKey === publicKey) {
+            return;
+        }
+
+        this._emphasisPublicKey = publicKey;
+        this._changed('emphasis', publicKey === null ? null : this.getOverlay(publicKey));
+    }
+
+    /**
+     * @returns {Boolean} Whether the differences are asked for, whether or not enough routes are on the map to show them
+     */
+    isDifferences() {
+        return this._differences;
+    }
+
+    /**
+     * @param differences {Boolean}
+     */
+    setDifferences(differences) {
+        if (this._differences === differences) {
+            return;
+        }
+
+        this._differences = differences;
+        this._changed('differences', null);
+    }
+
+    /**
+     * @returns {Boolean} Whether two or more routes are on the map, which the differences need
+     */
+    canShowDifferences() {
+        return this._shownCount >= 2;
+    }
+
+    /**
+     * @returns {Boolean}
+     */
+    isShowingDifferences() {
+        return this._differences && this.canShowDifferences();
+    }
+
+    /**
      * @returns {RouteOverlaySlot[]} Every slot, taken or not
      */
     getSlots() {
@@ -198,6 +270,9 @@ class RouteOverlayManager extends Signalable {
      * @returns {RouteOverlayLegendEntry[]} One per route, in slot order
      */
     getLegendEntries() {
+        let emphasisSlot = this._getEmphasisSlot();
+        let onlyHereCounts = this._getOnlyHereCounts();
+
         return this.getOverlays().map(overlay => ({
             slot: overlay.getSlot(),
             publicKey: overlay.getPublicKey(),
@@ -205,9 +280,12 @@ class RouteOverlayManager extends Signalable {
             dashArray: overlay.getStyle().dashArray,
             title: overlay.getTitle(),
             authorName: overlay.getAuthorName(),
+            url: overlay.getUrl(),
             pullCount: overlay.getPullCount(),
             enemyForces: overlay.getEnemyForces(),
             visible: overlay.isVisible(),
+            emphasised: overlay.getSlot() === emphasisSlot,
+            onlyHereCount: onlyHereCounts === null || !overlay.isShown() ? null : (onlyHereCounts.get(overlay.getSlot()) ?? 0),
         }));
     }
 
@@ -221,10 +299,23 @@ class RouteOverlayManager extends Signalable {
 
     /**
      * @param enemyId {Number}
-     * @returns {String[]} The colours of the routes on the map that pull the enemy, in slot order
+     * @returns {RouteOverlayRingArc[]} One per route on the map that pulls the enemy, in slot order, in the route's
+     * colour; dimmed for every route but the emphasised one. While the differences are shown, an enemy every route on
+     * the map pulls gets one neutral arc instead.
      */
-    getEnemyRingColors(enemyId) {
-        return this.getEnemySlots(enemyId).map(slot => this._getStyle(slot).color);
+    getEnemyRingArcs(enemyId) {
+        let slots = this.getEnemySlots(enemyId);
+
+        if (slots.length > 0 && slots.length === this._shownCount && this.isShowingDifferences()) {
+            return [{color: c.map.routeOverlay.neutralRingColor, opacity: 1}];
+        }
+
+        let emphasisSlot = this._getEmphasisSlot();
+
+        return slots.map(slot => ({
+            color: this._getStyle(slot).color,
+            opacity: emphasisSlot === null || emphasisSlot === slot ? 1 : c.map.routeOverlay.dimmedRingOpacity,
+        }));
     }
 
     /**
@@ -245,7 +336,58 @@ class RouteOverlayManager extends Signalable {
      */
     _changed(change, overlay) {
         this._updateEnemyIndex();
+        this._applyEmphasis();
+        this._refreshEnemyRings();
         this.signal('routeoverlaymanager:changed', {change: change, overlay: overlay});
+    }
+
+    /**
+     * @returns {Number|null} The slot of the emphasised route, while it is on the map
+     * @private
+     */
+    _getEmphasisSlot() {
+        let overlay = this._emphasisPublicKey === null ? null : this.getOverlay(this._emphasisPublicKey);
+
+        return overlay !== null && overlay.isShown() ? overlay.getSlot() : null;
+    }
+
+    /**
+     * @returns {Map<Number, Number>|null} slot -> how many enemies only the route in it pulls; null while the
+     * differences are not shown
+     * @private
+     */
+    _getOnlyHereCounts() {
+        if (!this.isShowingDifferences()) {
+            return null;
+        }
+
+        let counts = new Map();
+        for (let slots of this._enemyIndex.values()) {
+            if (slots.length === 1) {
+                counts.set(slots[0], (counts.get(slots[0]) ?? 0) + 1);
+            }
+        }
+
+        return counts;
+    }
+
+    /**
+     * @private
+     */
+    _applyEmphasis() {
+        let emphasisSlot = this._getEmphasisSlot();
+        let overlays = this.getOverlays();
+
+        for (let i = 0; i < overlays.length; i++) {
+            let emphasis = null;
+            if (emphasisSlot !== null) {
+                emphasis = overlays[i].getSlot() === emphasisSlot ? 'emphasised' : 'dimmed';
+            }
+
+            if (overlays[i].getEmphasis() !== emphasis) {
+                overlays[i].setEmphasis(emphasis);
+            }
+        }
     }
 
     /**
@@ -267,19 +409,34 @@ class RouteOverlayManager extends Signalable {
             }
         }
 
+        this._enemyIndex = enemyIndex;
+        this._shownCount = overlays.length;
+    }
+
+    /**
+     * Rebuilds the enemies whose ring differs from the one they were last drawn with.
+     *
+     * @private
+     */
+    _refreshEnemyRings() {
+        let enemyRings = new Map();
+        for (let enemyId of this._enemyIndex.keys()) {
+            enemyRings.set(enemyId, JSON.stringify(this.getEnemyRingArcs(enemyId)));
+        }
+
         let changedEnemyIds = [];
-        for (let [enemyId, slots] of enemyIndex) {
-            if (!RouteOverlayManager._areSlotsEqual(this._enemyIndex.get(enemyId) ?? [], slots)) {
+        for (let [enemyId, ring] of enemyRings) {
+            if (this._enemyRings.get(enemyId) !== ring) {
                 changedEnemyIds.push(enemyId);
             }
         }
-        for (let enemyId of this._enemyIndex.keys()) {
-            if (!enemyIndex.has(enemyId)) {
+        for (let enemyId of this._enemyRings.keys()) {
+            if (!enemyRings.has(enemyId)) {
                 changedEnemyIds.push(enemyId);
             }
         }
 
-        this._enemyIndex = enemyIndex;
+        this._enemyRings = enemyRings;
 
         if (changedEnemyIds.length > 0) {
             this._refreshEnemyVisuals(changedEnemyIds);
@@ -300,16 +457,6 @@ class RouteOverlayManager extends Signalable {
                 enemy.visual.refreshRouteOverlayRing();
             }
         }
-    }
-
-    /**
-     * @param a {Number[]}
-     * @param b {Number[]}
-     * @returns {Boolean}
-     * @private
-     */
-    static _areSlotsEqual(a, b) {
-        return a.length === b.length && a.every((slot, i) => slot === b[i]);
     }
 }
 

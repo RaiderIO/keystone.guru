@@ -1,32 +1,43 @@
 /**
+ * @typedef {Object} RouteOverlayRingArc
+ * @property {String} color
+ * @property {Number} opacity 1 for full strength
+ */
+
+/**
  * The ring around an enemy that visible route overlays pull: one equal arc per route, clockwise from the top, in the
- * order the colours are given. Both enemy renderers draw it from here, so that they draw it identically.
+ * order the arcs are given. Both enemy renderers draw it from here, so that they draw it identically.
  */
 class RouteOverlayRing {
 
     /**
-     * @param colors {String[]}
-     * @returns {{color: String, startAngle: Number, endAngle: Number}[]} Canvas angles in radians
+     * @param arcs {RouteOverlayRingArc[]}
+     * @returns {{color: String, opacity: Number, startAngle: Number, endAngle: Number}[]} Canvas angles in radians
      */
-    static getArcs(colors) {
-        let arcs = [];
-        let arcLength = (Math.PI * 2) / colors.length;
+    static getArcs(arcs) {
+        let result = [];
+        let arcLength = (Math.PI * 2) / arcs.length;
 
-        for (let i = 0; i < colors.length; i++) {
+        for (let i = 0; i < arcs.length; i++) {
             let startAngle = (-Math.PI / 2) + (i * arcLength);
-            arcs.push({color: colors[i], startAngle: startAngle, endAngle: startAngle + arcLength});
+            result.push({
+                color: arcs[i].color,
+                opacity: arcs[i].opacity,
+                startAngle: startAngle,
+                endAngle: startAngle + arcLength,
+            });
         }
 
-        return arcs;
+        return result;
     }
 
     /**
-     * @param colors {String[]}
+     * @param arcs {RouteOverlayRingArc[]}
      * @returns {String} A CSS background with the arcs of {@see getArcs}
      */
-    static getCssBackground(colors) {
-        let degrees = 360 / colors.length;
-        let stops = colors.map((color, i) => `${color} ${i * degrees}deg ${(i + 1) * degrees}deg`);
+    static getCssBackground(arcs) {
+        let degrees = 360 / arcs.length;
+        let stops = arcs.map((arc, i) => `${RouteOverlayRing._getCssColor(arc)} ${i * degrees}deg ${(i + 1) * degrees}deg`);
 
         return `conic-gradient(${stops.join(', ')})`;
     }
@@ -34,12 +45,12 @@ class RouteOverlayRing {
     /**
      * The inline style of the DOM ring, an element absolutely positioned in the circle it goes around.
      *
-     * @param colors {String[]}
+     * @param arcs {RouteOverlayRingArc[]}
      * @param width {Number} Pixels
      * @returns {String}
      */
-    static getDomStyle(colors, width) {
-        return `--route-overlay-ring-width: ${width}px; background: ${RouteOverlayRing.getCssBackground(colors)};`;
+    static getDomStyle(arcs, width) {
+        return `--route-overlay-ring-width: ${width}px; background: ${RouteOverlayRing.getCssBackground(arcs)};`;
     }
 
     /**
@@ -59,18 +70,30 @@ class RouteOverlayRing {
      * @param y {Number}
      * @param radius {Number} The outer radius of the circle the ring goes around
      * @param width {Number}
-     * @param colors {String[]}
+     * @param arcs {RouteOverlayRingArc[]}
      */
-    static drawOnCanvas(ctx, x, y, radius, width, colors) {
-        let arcs = RouteOverlayRing.getArcs(colors);
+    static drawOnCanvas(ctx, x, y, radius, width, arcs) {
+        let canvasArcs = RouteOverlayRing.getArcs(arcs);
+        let globalAlpha = ctx.globalAlpha;
 
         ctx.lineWidth = width;
-        for (let i = 0; i < arcs.length; i++) {
+        for (let i = 0; i < canvasArcs.length; i++) {
             ctx.beginPath();
-            ctx.arc(x, y, radius + (width / 2), arcs[i].startAngle, arcs[i].endAngle);
-            ctx.strokeStyle = arcs[i].color;
+            ctx.arc(x, y, radius + (width / 2), canvasArcs[i].startAngle, canvasArcs[i].endAngle);
+            ctx.strokeStyle = canvasArcs[i].color;
+            ctx.globalAlpha = globalAlpha * canvasArcs[i].opacity;
             ctx.stroke();
         }
+        ctx.globalAlpha = globalAlpha;
+    }
+
+    /**
+     * @param arc {RouteOverlayRingArc}
+     * @returns {String}
+     * @private
+     */
+    static _getCssColor(arc) {
+        return arc.opacity >= 1 ? arc.color : `color-mix(in srgb, ${arc.color} ${Math.round(arc.opacity * 100)}%, transparent)`;
     }
 }
 

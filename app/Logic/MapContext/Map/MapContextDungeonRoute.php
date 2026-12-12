@@ -83,11 +83,17 @@ class MapContextDungeonRoute extends MapContextBase
         $useFacade = $this->mapFacadeStyle === MapFacadeStyle::Facade;
 
         $upgradeOfDungeonRoute = $this->dungeonRoute->upgradeOfDungeonRoute;
+        $url                   = route('dungeonroute.view', [
+            'dungeon'      => $this->dungeonRoute->dungeon,
+            'dungeonroute' => $this->dungeonRoute,
+            'title'        => $this->dungeonRoute->getTitleSlug(),
+        ]);
 
         return array_merge(parent::toArray(), [
             'publicKey'               => $this->dungeonRoute->public_key,
             'title'                   => $this->dungeonRoute->title,
             'authorName'              => $this->dungeonRoute->author?->name,
+            'url'                     => $url,
             'teamId'                  => $this->dungeonRoute->team_id,
             'description'             => $this->dungeonRoute->getSanitizedDescription(),
             'pullGradient'            => $this->dungeonRoute->pull_gradient,

@@ -41,7 +41,7 @@ final class DungeonRouteSearchControllerTest extends PublicTestCase
     }
 
     #[Test]
-    public function searchByDungeon_givenDungeonRouteCompareActive_passesTheRouteLimitAndMappingVersionToTheSidebar(): void
+    public function searchByDungeon_givenDungeonRouteCompareActive_passesTheRouteLimitAndMappingVersionToTheSidebarAndRendersTheLegend(): void
     {
         // Arrange
         [$dungeon, $mappingVersion] = $this->findDungeon(facadeEnabled: false, requireDefaultFloor: true);
@@ -67,6 +67,7 @@ final class DungeonRouteSearchControllerTest extends PublicTestCase
                 config('keystoneguru.dungeon_route_compare.max_routes'),
                 $mappingVersion->id,
             ), false);
+            $response->assertSee('id="route_legend"', false);
         } finally {
             Feature::for($viewer)->forget(DungeonRouteCompare::class);
             $viewer->delete();
@@ -74,7 +75,7 @@ final class DungeonRouteSearchControllerTest extends PublicTestCase
     }
 
     #[Test]
-    public function searchByDungeon_givenDungeonRouteCompareInactive_leavesTheSidebarPickingOneRoute(): void
+    public function searchByDungeon_givenDungeonRouteCompareInactive_leavesTheSidebarPickingOneRouteWithoutALegend(): void
     {
         // Arrange
         [$dungeon, $mappingVersion] = $this->findDungeon(facadeEnabled: false, requireDefaultFloor: true);
@@ -94,6 +95,7 @@ final class DungeonRouteSearchControllerTest extends PublicTestCase
             $response->assertViewHas('routeCompare', null);
             $response->assertDontSee('"routeCompare"', false);
             $response->assertSee('"enabledStateSelector"', false);
+            $response->assertDontSee('id="route_legend"', false);
         } finally {
             Feature::for($viewer)->forget(DungeonRouteCompare::class);
             $viewer->delete();
