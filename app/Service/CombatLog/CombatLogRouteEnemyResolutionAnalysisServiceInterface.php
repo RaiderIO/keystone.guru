@@ -3,6 +3,7 @@
 namespace App\Service\CombatLog;
 
 use App\Models\Dungeon;
+use App\Models\Mapping\MapFacadeStyle;
 use App\Models\Mapping\MappingVersion;
 use App\Service\CombatLog\Dtos\EnemyResolutionAnalysis\CombatLogRouteEnemyResolutionAnalysisResult;
 
@@ -18,6 +19,7 @@ interface CombatLogRouteEnemyResolutionAnalysisServiceInterface
     public function analyze(
         Dungeon        $dungeon,
         MappingVersion $mappingVersion,
+        MapFacadeStyle $mapFacadeStyle,
         ?array         $npcIds = null,
         ?float         $minDistance = null,
     ): CombatLogRouteEnemyResolutionAnalysisResult;

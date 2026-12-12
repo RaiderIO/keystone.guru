@@ -47,7 +47,7 @@ class AjaxKillZoneController extends Controller
         DungeonRoute                 $dungeonRoute,
     ): array {
         $useFacade = $dungeonRoute->getMappingVersionOrFail()->facade_enabled &&
-            User::getCurrentUserMapFacadeStyle() === MapFacadeStyle::Facade;
+            app(RequestViewContextInterface::class)->getMapFacadeStyle() === MapFacadeStyle::Facade;
 
         return $killZonePathService->calculateForRoute(
             $dungeonRoute,

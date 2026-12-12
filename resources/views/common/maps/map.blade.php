@@ -140,7 +140,7 @@ $mapHeatmapShowOnTop              = (bool)($_COOKIE['map_heatmap_show_on_top'] ?
 $unkilledEnemyOpacity             = $_COOKIE['map_unkilled_enemy_opacity'] ?? '50';
 $unkilledImportantEnemyOpacity    = $_COOKIE['map_unkilled_important_enemy_opacity'] ?? '80';
 $defaultEnemyAggressivenessBorder = (int)($_COOKIE['map_enemy_aggressiveness_border'] ?? 0);
-$mapFacadeStyle                   ??= User::getCurrentUserMapFacadeStyle();
+$mapFacadeStyle                   ??= app(RequestViewContextInterface::class)->getMapFacadeStyle();
 $useFacade                        = $mapFacadeStyle === MapFacadeStyle::Facade;
 $mapFacadeStyleForMappingVersion  = User::getMapFacadeStyleForFloor($mappingVersion, $floor, $mapFacadeStyle);
 

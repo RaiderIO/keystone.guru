@@ -28,7 +28,7 @@ final class DungeonRouteControllerFloorResolutionTest extends PublicTestCase
         $owner = User::factory()->create();
         $route = $this->createRoute($owner);
         /** @var Floor $floor */
-        $floor = Floor::where('dungeon_id', $route->dungeon_id)->defaultOrFacade($route->getMappingVersionOrFail())->firstOrFail();
+        $floor = Floor::where('dungeon_id', $route->dungeon_id)->defaultOrFacade($route->getMappingVersionOrFail(), User::DEFAULT_MAP_FACADE_STYLE)->firstOrFail();
 
         try {
             // Act
@@ -57,7 +57,7 @@ final class DungeonRouteControllerFloorResolutionTest extends PublicTestCase
         $route = $this->createRoute($owner);
         $route->update(['published_state_id' => PublishedState::ALL[PublishedState::UNPUBLISHED]]);
         /** @var Floor $floor */
-        $floor = Floor::where('dungeon_id', $route->dungeon_id)->defaultOrFacade($route->getMappingVersionOrFail())->firstOrFail();
+        $floor = Floor::where('dungeon_id', $route->dungeon_id)->defaultOrFacade($route->getMappingVersionOrFail(), User::DEFAULT_MAP_FACADE_STYLE)->firstOrFail();
 
         try {
             // Act
@@ -83,7 +83,7 @@ final class DungeonRouteControllerFloorResolutionTest extends PublicTestCase
         $owner = User::factory()->create();
         $route = $this->createRoute($owner);
         /** @var Floor $floor */
-        $floor = Floor::where('dungeon_id', $route->dungeon_id)->defaultOrFacade($route->getMappingVersionOrFail())->firstOrFail();
+        $floor = Floor::where('dungeon_id', $route->dungeon_id)->defaultOrFacade($route->getMappingVersionOrFail(), User::DEFAULT_MAP_FACADE_STYLE)->firstOrFail();
 
         try {
             // Act
@@ -113,7 +113,7 @@ final class DungeonRouteControllerFloorResolutionTest extends PublicTestCase
         $owner = User::factory()->create();
         $route = $this->createRoute($owner);
         /** @var Floor $floor */
-        $floor = Floor::where('dungeon_id', $route->dungeon_id)->defaultOrFacade($route->getMappingVersionOrFail())->firstOrFail();
+        $floor = Floor::where('dungeon_id', $route->dungeon_id)->defaultOrFacade($route->getMappingVersionOrFail(), User::DEFAULT_MAP_FACADE_STYLE)->firstOrFail();
         $url   = route('dungeonroute.view.floor', [
             'dungeon'      => $route->dungeon,
             'dungeonroute' => $route,
@@ -148,7 +148,7 @@ final class DungeonRouteControllerFloorResolutionTest extends PublicTestCase
         $owner = User::factory()->create();
         $route = $this->createRoute($owner);
         /** @var Floor $defaultFloor */
-        $defaultFloor = Floor::where('dungeon_id', $route->dungeon_id)->defaultOrFacade($route->getMappingVersionOrFail())->firstOrFail();
+        $defaultFloor = Floor::where('dungeon_id', $route->dungeon_id)->defaultOrFacade($route->getMappingVersionOrFail(), User::DEFAULT_MAP_FACADE_STYLE)->firstOrFail();
 
         try {
             // Act
@@ -257,7 +257,7 @@ final class DungeonRouteControllerFloorResolutionTest extends PublicTestCase
             'dungeon_route_id' => $route->id,
         ])->id;
         /** @var Floor $floor */
-        $floor = Floor::where('dungeon_id', $route->dungeon_id)->defaultOrFacade($route->getMappingVersionOrFail())->firstOrFail();
+        $floor = Floor::where('dungeon_id', $route->dungeon_id)->defaultOrFacade($route->getMappingVersionOrFail(), User::DEFAULT_MAP_FACADE_STYLE)->firstOrFail();
 
         try {
             // Act
@@ -284,7 +284,7 @@ final class DungeonRouteControllerFloorResolutionTest extends PublicTestCase
         $owner = User::factory()->create();
         $route = $this->createRoute($owner);
         /** @var Floor $floor */
-        $floor = Floor::where('dungeon_id', $route->dungeon_id)->defaultOrFacade($route->getMappingVersionOrFail())->firstOrFail();
+        $floor = Floor::where('dungeon_id', $route->dungeon_id)->defaultOrFacade($route->getMappingVersionOrFail(), User::DEFAULT_MAP_FACADE_STYLE)->firstOrFail();
 
         try {
             // Act
@@ -314,7 +314,7 @@ final class DungeonRouteControllerFloorResolutionTest extends PublicTestCase
             'dungeon_route_id' => $route->id,
         ])->id;
         /** @var Floor $defaultFloor */
-        $defaultFloor = Floor::where('dungeon_id', $route->dungeon_id)->defaultOrFacade($route->getMappingVersionOrFail())->firstOrFail();
+        $defaultFloor = Floor::where('dungeon_id', $route->dungeon_id)->defaultOrFacade($route->getMappingVersionOrFail(), User::DEFAULT_MAP_FACADE_STYLE)->firstOrFail();
 
         try {
             // Act
@@ -346,7 +346,7 @@ final class DungeonRouteControllerFloorResolutionTest extends PublicTestCase
         $owner = User::factory()->create();
         $route = $this->createRoute($owner);
         /** @var Floor $floor */
-        $floor = Floor::where('dungeon_id', $route->dungeon_id)->defaultOrFacade($route->getMappingVersionOrFail())->firstOrFail();
+        $floor = Floor::where('dungeon_id', $route->dungeon_id)->defaultOrFacade($route->getMappingVersionOrFail(), User::DEFAULT_MAP_FACADE_STYLE)->firstOrFail();
 
         try {
             $this->be($owner);
@@ -374,7 +374,7 @@ final class DungeonRouteControllerFloorResolutionTest extends PublicTestCase
         $owner = User::factory()->create();
         $route = $this->createRoute($owner);
         /** @var Floor $defaultFloor */
-        $defaultFloor = Floor::where('dungeon_id', $route->dungeon_id)->defaultOrFacade($route->getMappingVersionOrFail())->firstOrFail();
+        $defaultFloor = Floor::where('dungeon_id', $route->dungeon_id)->defaultOrFacade($route->getMappingVersionOrFail(), User::DEFAULT_MAP_FACADE_STYLE)->firstOrFail();
 
         try {
             $this->be($owner);
@@ -413,7 +413,7 @@ final class DungeonRouteControllerFloorResolutionTest extends PublicTestCase
         $owner = User::factory()->create();
         $route = $this->createRoute($owner);
         /** @var Floor $defaultFloor */
-        $defaultFloor = Floor::where('dungeon_id', $route->dungeon_id)->defaultOrFacade($route->getMappingVersionOrFail())->firstOrFail();
+        $defaultFloor = Floor::where('dungeon_id', $route->dungeon_id)->defaultOrFacade($route->getMappingVersionOrFail(), User::DEFAULT_MAP_FACADE_STYLE)->firstOrFail();
 
         try {
             // Act

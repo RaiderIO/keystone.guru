@@ -8,6 +8,7 @@ use App\Models\CombatLog\CombatLogRouteEnemyResolution;
 use App\Models\Dungeon;
 use App\Models\Enemy;
 use App\Models\Floor\Floor;
+use App\Models\Mapping\MapFacadeStyle;
 use App\Models\Mapping\MappingVersion;
 use App\Models\Npc\Npc;
 use App\Service\CombatLog\Dtos\EnemyResolutionAnalysis\CombatLogRouteEnemyResolutionAnalysisResult;
@@ -30,6 +31,7 @@ readonly class CombatLogRouteEnemyResolutionAnalysisService implements CombatLog
     public function analyze(
         Dungeon        $dungeon,
         MappingVersion $mappingVersion,
+        MapFacadeStyle $mapFacadeStyle,
         ?array         $npcIds = null,
         ?float         $minDistance = null,
     ): CombatLogRouteEnemyResolutionAnalysisResult {
@@ -135,6 +137,7 @@ readonly class CombatLogRouteEnemyResolutionAnalysisService implements CombatLog
         return new CombatLogRouteEnemyResolutionAnalysisResult(
             $this->coordinatesService,
             $mappingVersion,
+            $mapFacadeStyle,
             $groups,
             $totalRouteCount,
             $minRoutes,

@@ -212,7 +212,7 @@ final class MapWalkGraphLayerOptionTest extends PublicTestCase
     {
         [$dungeon, $mappingVersion] = $this->findDungeon(facadeEnabled: false, dungeonActive: true, requireDefaultFloor: true);
         /** @var Floor $floor */
-        $floor = Floor::where('dungeon_id', $dungeon->id)->defaultOrFacade($mappingVersion)->first();
+        $floor = Floor::where('dungeon_id', $dungeon->id)->defaultOrFacade($mappingVersion, User::DEFAULT_MAP_FACADE_STYLE)->first();
 
         return route('dungeon.explore.gameversion.view.floor', [
             'gameVersion' => $mappingVersion->gameVersion,

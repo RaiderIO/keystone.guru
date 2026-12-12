@@ -283,7 +283,7 @@ final class DungeonRouteVanityKeyTest extends PublicTestCase
     private function viewFloorUrl(DungeonRoute $route, string $key): string
     {
         $defaultFloor = app(FloorResolutionServiceInterface::class)
-            ->resolveDefaultFloor($route->dungeon, $route->getMappingVersionOrFail());
+            ->resolveDefaultFloor($route->dungeon, $route->getMappingVersionOrFail(), User::DEFAULT_MAP_FACADE_STYLE);
 
         return route('dungeonroute.view.floor', [
             'dungeon'      => $route->dungeon,

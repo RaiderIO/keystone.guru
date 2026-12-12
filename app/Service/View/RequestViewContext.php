@@ -9,6 +9,7 @@ use App\Models\Expansion;
 use App\Models\GameServerRegion;
 use App\Models\GameVersion\GameVersion;
 use App\Models\Laratrust\Role;
+use App\Models\Mapping\MapFacadeStyle;
 use App\Models\Patreon\PatreonBenefit;
 use App\Models\User;
 use App\Models\UserReport;
@@ -51,6 +52,8 @@ class RequestViewContext implements RequestViewContextInterface
 
     private ?bool $isAggroReachabilityAvailable = null;
 
+    private ?MapFacadeStyle $forcedMapFacadeStyle = null;
+
     public function __construct(
         private readonly ExpansionServiceInterface    $expansionService,
         private readonly GameVersionServiceInterface  $gameVersionService,
@@ -73,6 +76,21 @@ class RequestViewContext implements RequestViewContextInterface
     public function getCurrentUserGameVersion(): GameVersion
     {
         return $this->currentUserGameVersion ??= $this->gameVersionService->getGameVersion($this->getUser(), $this->guestContext);
+    }
+
+    public function getMapFacadeStyle(): MapFacadeStyle
+    {
+        $cookieMapFacadeStyle = $_COOKIE['map_facade_style'] ?? null;
+
+        return $this->forcedMapFacadeStyle ??
+            $this->getUser()->map_facade_style ??
+            (is_string($cookieMapFacadeStyle) ? MapFacadeStyle::tryFrom($cookieMapFacadeStyle) : null) ??
+            User::DEFAULT_MAP_FACADE_STYLE;
+    }
+
+    public function forceMapFacadeStyle(?MapFacadeStyle $mapFacadeStyle): void
+    {
+        $this->forcedMapFacadeStyle = $mapFacadeStyle;
     }
 
     public function getCurrentDungeonContext(): Dungeon

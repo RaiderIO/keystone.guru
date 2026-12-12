@@ -4,6 +4,7 @@ namespace App\Service\CombatLog;
 
 use App\Models\Dungeon;
 use App\Models\DungeonRoute\DungeonRoute;
+use App\Models\Mapping\MapFacadeStyle;
 use App\Models\Mapping\MappingVersion;
 use App\Service\CombatLog\Dtos\CombatLogRouteEnemyFailureHeatmapResult;
 use Illuminate\Support\Collection;
@@ -16,6 +17,7 @@ interface CombatLogRouteEnemyFailureServiceInterface
     public function getEnemyFailureHeatmapData(
         Dungeon        $dungeon,
         MappingVersion $mappingVersion,
+        MapFacadeStyle $mapFacadeStyle,
         ?array         $npcIds,
     ): CombatLogRouteEnemyFailureHeatmapResult;
 

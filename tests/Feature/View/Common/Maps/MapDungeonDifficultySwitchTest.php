@@ -7,6 +7,7 @@ use App\Models\DungeonDifficulty;
 use App\Models\Floor\Floor;
 use App\Models\Mapping\MappingVersion;
 use App\Models\Speedrun\DungeonSpeedrunDifficulty;
+use App\Models\User;
 use DOMDocument;
 use DOMElement;
 use DOMNodeList;
@@ -156,7 +157,7 @@ final class MapDungeonDifficultySwitchTest extends PublicTestCase
                 ->exists() === $withDifficultySpecificEnemies ? true : null,
         );
         /** @var Floor $floor */
-        $floor = Floor::where('dungeon_id', $dungeon->id)->defaultOrFacade($mappingVersion)->first();
+        $floor = Floor::where('dungeon_id', $dungeon->id)->defaultOrFacade($mappingVersion, User::DEFAULT_MAP_FACADE_STYLE)->first();
 
         return [
             $dungeon,

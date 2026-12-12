@@ -374,6 +374,7 @@ final class AjaxHeatmapControllerTest extends DungeonRouteTestBase
                 new CombatLogEventGridAggregationResult(
                     $coordinatesService,
                     $combatLogEventFilter,
+                    User::DEFAULT_MAP_FACADE_STYLE,
                     $this->createGridAggregationResult($dungeon, $rowCountPerFloor),
                     $runCount,
                 )->setUseFacade($useFacade),

@@ -1,10 +1,9 @@
 <?php
 
 use App\Models\Mapping\MapFacadeStyle;
-use App\Models\User;
+use App\Service\View\RequestViewContextInterface;
 
-$mapFacadeStyle = User::getCurrentUserMapFacadeStyle();
-$isFacade       = $mapFacadeStyle === MapFacadeStyle::Facade;
+$isFacade = app(RequestViewContextInterface::class)->getMapFacadeStyle() === MapFacadeStyle::Facade;
 ?>
     <!-- Facade toggle -->
 <div class="row g-0">

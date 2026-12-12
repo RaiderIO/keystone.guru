@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Auth;
 
 $requestViewContext = app(RequestViewContextInterface::class);
 
-$mapFacadeStyleChecked            = User::getCurrentUserMapFacadeStyle() === MapFacadeStyle::Facade;
+$mapFacadeStyleChecked            = app(RequestViewContextInterface::class)->getMapFacadeStyle() === MapFacadeStyle::Facade;
 $killzonePathWeight               = Auth::user()?->kill_zone_path_weight ?? (int)($_COOKIE['kill_zone_path_weight'] ?? User::DEFAULT_KILL_ZONE_PATH_WEIGHT); // @phpstan-ignore nullsafe.neverNull
 $showKillZonePathWalked           = ($dungeonroute ?? null) !== null && $requestViewContext->isKillZonePathWalkGraphAvailable();
 $killZonePathWalked               = $requestViewContext->isKillZonePathWalked();

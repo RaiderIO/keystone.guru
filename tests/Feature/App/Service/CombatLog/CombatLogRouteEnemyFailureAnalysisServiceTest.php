@@ -375,7 +375,7 @@ final class CombatLogRouteEnemyFailureAnalysisServiceTest extends PublicTestCase
             ]);
 
             // Act
-            $array = $this->service->analyze($dungeon, $mappingVersion, [$npcId], null)->toArray();
+            $array = $this->service->analyze($dungeon, $mappingVersion, User::DEFAULT_MAP_FACADE_STYLE, [$npcId], null)->toArray();
 
             // Assert - deliberately not calling setUseFacade(), so the constructor's own decision is what is asserted
             $floorIds = array_column($array['data'], 'floor_id');
@@ -392,7 +392,7 @@ final class CombatLogRouteEnemyFailureAnalysisServiceTest extends PublicTestCase
      */
     private function analyze(?int $minCount = null): array
     {
-        return $this->service->analyze($this->dungeon, $this->mappingVersion, [self::NPC_ID], $minCount)->clusters;
+        return $this->service->analyze($this->dungeon, $this->mappingVersion, User::DEFAULT_MAP_FACADE_STYLE, [self::NPC_ID], $minCount)->clusters;
     }
 
     private function createEnemy(Floor $floor, float $x, float $y): Enemy

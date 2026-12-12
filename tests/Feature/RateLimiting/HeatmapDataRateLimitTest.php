@@ -8,6 +8,7 @@ use App\Models\CombatLog\CombatLogEventEventType;
 use App\Models\Dungeon;
 use App\Models\DungeonKey;
 use App\Models\GameServerRegion;
+use App\Models\User;
 use App\Providers\AppServiceProvider;
 use App\Service\CombatLogEvent\CombatLogEventServiceInterface;
 use App\Service\CombatLogEvent\Dtos\CombatLogEventFilter;
@@ -87,6 +88,7 @@ final class HeatmapDataRateLimitTest extends PublicTestCase
             ->willReturn(new CombatLogEventGridAggregationResult(
                 $coordinatesService,
                 $combatLogEventFilter,
+                User::DEFAULT_MAP_FACADE_STYLE,
                 $this->createGridAggregationResult($dungeon, 1),
                 1,
             ));

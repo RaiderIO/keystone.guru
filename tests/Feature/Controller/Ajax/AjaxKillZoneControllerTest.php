@@ -804,9 +804,7 @@ final class AjaxKillZoneControllerTest extends DungeonRouteTestBase
             'mapping_version_id' => $mappingVersion->id,
         ]);
 
-        // A persisted preference rather than User::forceMapFacadeStyle(), which the new
-        // ResetsMapFacadeStyleOverride middleware would clear before the controller ever read it -
-        // this is the surviving mismatch: the user flipped the setting in another tab while this map
+        // A persisted preference - this is the surviving mismatch: the user flipped the setting in another tab while this map
         // tab kept rendering the facade, so the client still submits facade coordinates
         /** @var User $user */
         $user                   = User::findOrFail(1);

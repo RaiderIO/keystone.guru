@@ -12,7 +12,6 @@ use App\Models\GameVersion\GameVersion;
 use App\Models\Mapping\MapFacadeStyle;
 use App\Models\Mapping\MappingVersion;
 use App\Models\Season;
-use App\Models\User;
 use App\Service\Cookies\GuestContext;
 use App\Service\Dungeon\DungeonServiceInterface;
 use App\Service\Floor\FloorResolutionServiceInterface;
@@ -20,6 +19,7 @@ use App\Service\GameVersion\GameVersionServiceInterface;
 use App\Service\MapContext\MapContextServiceInterface;
 use App\Service\Season\SeasonAffixGroupServiceInterface;
 use App\Service\Season\SeasonServiceInterface;
+use App\Service\View\RequestViewContextInterface;
 use Auth;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -101,7 +101,7 @@ class DungeonHeatmapController extends Controller
         }
 
         /** @var MappingVersion $currentMappingVersion guardAgainstInvalidAccess() rejects a missing mapping version */
-        $defaultFloor = $floorResolutionService->resolveDefaultFloor($dungeon, $currentMappingVersion);
+        $defaultFloor = $floorResolutionService->resolveDefaultFloor($dungeon, $currentMappingVersion, app(RequestViewContextInterface::class)->getMapFacadeStyle());
 
         return redirect()->route('dungeon.heatmap.gameversion.view.floor', [
             'gameVersion' => $gameVersion,
@@ -144,7 +144,7 @@ class DungeonHeatmapController extends Controller
         }
 
         /** @var MappingVersion $currentMappingVersion guardAgainstInvalidAccess() rejects a missing mapping version */
-        $resolvedFloor = $floorResolutionService->resolveRequestedFloor($dungeon, $currentMappingVersion, $floorIndex);
+        $resolvedFloor = $floorResolutionService->resolveRequestedFloor($dungeon, $currentMappingVersion, $floorIndex, app(RequestViewContextInterface::class)->getMapFacadeStyle());
 
         if (!$resolvedFloor->isCanonical) {
             return redirect()->route('dungeon.heatmap.gameversion.view.floor', [
@@ -169,7 +169,7 @@ class DungeonHeatmapController extends Controller
                 'dungeon'                 => $dungeon,
                 'floor'                   => $floor,
                 'title'                   => __($dungeon->name),
-                'mapContext'              => $mapContextService->createMapContextDungeonExplore($dungeon, $currentMappingVersion, User::getCurrentUserMapFacadeStyle(), GameServerRegion::getUserOrDefaultRegion($request->user())),
+                'mapContext'              => $mapContextService->createMapContextDungeonExplore($dungeon, $currentMappingVersion, app(RequestViewContextInterface::class)->getMapFacadeStyle(), GameServerRegion::getUserOrDefaultRegion($request->user())),
                 'seasonWeeklyAffixGroups' => $dungeon->hasMappingVersionWithSeasons() && $mostRecentSeason !== null ?
                     $seasonAffixGroupService->getWeeklyAffixGroupsSinceStart($mostRecentSeason, GameServerRegion::getUserOrDefaultRegion($request->user())) :
                     collect(),
@@ -213,11 +213,11 @@ class DungeonHeatmapController extends Controller
         }
 
         /** @var MappingVersion $currentMappingVersion guardAgainstInvalidAccess() rejects a missing mapping version */
-        // Ensure that User::getCurrentUserMapFacadeStyle() returns the wanted map facade style
-        $mapFacadeStyle = $request->enum('mapFacadeStyle', MapFacadeStyle::class) ?? User::getCurrentUserMapFacadeStyle();
-        User::forceMapFacadeStyle($mapFacadeStyle);
+        // Ensure that app(RequestViewContextInterface::class)->getMapFacadeStyle() returns the wanted map facade style
+        $mapFacadeStyle = $request->enum('mapFacadeStyle', MapFacadeStyle::class) ?? app(RequestViewContextInterface::class)->getMapFacadeStyle();
+        app(RequestViewContextInterface::class)->forceMapFacadeStyle($mapFacadeStyle);
 
-        $resolvedFloor = $floorResolutionService->resolveRequestedFloor($dungeon, $currentMappingVersion, $floorIndex);
+        $resolvedFloor = $floorResolutionService->resolveRequestedFloor($dungeon, $currentMappingVersion, $floorIndex, app(RequestViewContextInterface::class)->getMapFacadeStyle());
 
         $validated = $request->validated();
 

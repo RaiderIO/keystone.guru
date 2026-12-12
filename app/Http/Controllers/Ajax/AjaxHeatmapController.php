@@ -42,6 +42,7 @@ class AjaxHeatmapController extends Controller
             return response()->json(
                 $raiderIOApiService->getHeatmapData(
                     $heatmapDataFilter,
+                    app(RequestViewContextInterface::class)->getMapFacadeStyle(),
                     $request->user(),
                 )->toArray(),
                 StatusCode::OK,

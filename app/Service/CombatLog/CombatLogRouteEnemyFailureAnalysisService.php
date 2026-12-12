@@ -8,6 +8,7 @@ use App\Models\CombatLog\CombatLogRouteEnemyFailure;
 use App\Models\Dungeon;
 use App\Models\Enemy;
 use App\Models\Floor\Floor;
+use App\Models\Mapping\MapFacadeStyle;
 use App\Models\Mapping\MappingVersion;
 use App\Models\Npc\Npc;
 use App\Service\CombatLog\Dtos\EnemyFailureAnalysis\CombatLogRouteEnemyFailureAnalysisResult;
@@ -34,6 +35,7 @@ readonly class CombatLogRouteEnemyFailureAnalysisService implements CombatLogRou
     public function analyze(
         Dungeon        $dungeon,
         MappingVersion $mappingVersion,
+        MapFacadeStyle $mapFacadeStyle,
         ?array         $npcIds = null,
         ?int           $minCount = null,
     ): CombatLogRouteEnemyFailureAnalysisResult {
@@ -79,7 +81,7 @@ readonly class CombatLogRouteEnemyFailureAnalysisService implements CombatLogRou
         }
 
         if (empty($pointsPerGroup)) {
-            return new CombatLogRouteEnemyFailureAnalysisResult($this->coordinatesService, $mappingVersion, [], $clusterRadius, $minCount, $minRoutes, $skippedCount);
+            return new CombatLogRouteEnemyFailureAnalysisResult($this->coordinatesService, $mappingVersion, $mapFacadeStyle, [], $clusterRadius, $minCount, $minRoutes, $skippedCount);
         }
 
         // 2. The mapped enemies of every npc that failed, as ingame points too
@@ -113,7 +115,7 @@ readonly class CombatLogRouteEnemyFailureAnalysisService implements CombatLogRou
             return [$a->lowVolume, $a->verdict->severity(), -$a->count] <=> [$b->lowVolume, $b->verdict->severity(), -$b->count];
         });
 
-        return new CombatLogRouteEnemyFailureAnalysisResult($this->coordinatesService, $mappingVersion, $clusters, $clusterRadius, $minCount, $minRoutes, $skippedCount);
+        return new CombatLogRouteEnemyFailureAnalysisResult($this->coordinatesService, $mappingVersion, $mapFacadeStyle, $clusters, $clusterRadius, $minCount, $minRoutes, $skippedCount);
     }
 
     /**

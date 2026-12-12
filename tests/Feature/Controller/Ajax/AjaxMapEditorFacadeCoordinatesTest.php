@@ -230,12 +230,11 @@ final class AjaxMapEditorFacadeCoordinatesTest extends AjaxPublicTestCase
 
         $dungeonRoute = $this->createFacadeDungeonRoute($mappingVersion);
 
-        // A persisted preference rather than User::forceMapFacadeStyle(), which the
-        // ResetsMapFacadeStyleOverride middleware clears at the start of the request under test
+        // A persisted preference: the style the request under test resolves for this user
         $user             = User::findOrFail(1);
         $originalMapStyle = $user->map_facade_style;
         $user->update(['map_facade_style' => MapFacadeStyle::SplitFloors]);
-        // The authenticated instance is what getCurrentUserMapFacadeStyle() reads, so re-auth it
+        // The authenticated instance is what RequestViewContext::getMapFacadeStyle() reads, so re-auth it
         $this->actingAs(self::freshModel($user));
 
         try {

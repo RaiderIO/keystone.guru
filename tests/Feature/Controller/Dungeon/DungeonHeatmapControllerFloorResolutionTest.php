@@ -62,7 +62,7 @@ final class DungeonHeatmapControllerFloorResolutionTest extends PublicTestCase
         [$dungeon, $mappingVersion] = $this->findHeatmapDungeon();
         $gameVersion                = $mappingVersion->gameVersion;
         /** @var Floor $floor */
-        $floor = Floor::where('dungeon_id', $dungeon->id)->defaultOrFacade($mappingVersion)->first();
+        $floor = Floor::where('dungeon_id', $dungeon->id)->defaultOrFacade($mappingVersion, User::DEFAULT_MAP_FACADE_STYLE)->first();
 
         // Act
         $response = $this->get(route('dungeon.heatmap.gameversion.view.floor', [
@@ -82,7 +82,7 @@ final class DungeonHeatmapControllerFloorResolutionTest extends PublicTestCase
         [$dungeon, $mappingVersion] = $this->findHeatmapDungeon();
         $gameVersion                = $mappingVersion->gameVersion;
         /** @var Floor $defaultFloor */
-        $defaultFloor = Floor::where('dungeon_id', $dungeon->id)->defaultOrFacade($mappingVersion)->first();
+        $defaultFloor = Floor::where('dungeon_id', $dungeon->id)->defaultOrFacade($mappingVersion, User::DEFAULT_MAP_FACADE_STYLE)->first();
 
         // Act
         $response = $this->get(route('dungeon.heatmap.gameversion.view.floor', [
@@ -106,7 +106,7 @@ final class DungeonHeatmapControllerFloorResolutionTest extends PublicTestCase
         [$dungeon, $mappingVersion] = $this->findHeatmapDungeon();
         $gameVersion                = $mappingVersion->gameVersion;
         /** @var Floor $floor */
-        $floor = Floor::where('dungeon_id', $dungeon->id)->defaultOrFacade($mappingVersion)->first();
+        $floor = Floor::where('dungeon_id', $dungeon->id)->defaultOrFacade($mappingVersion, User::DEFAULT_MAP_FACADE_STYLE)->first();
 
         // Act
         $response = $this->get(route('dungeon.heatmap.gameversion.embed.floor', [
@@ -126,7 +126,7 @@ final class DungeonHeatmapControllerFloorResolutionTest extends PublicTestCase
         [$dungeon, $mappingVersion] = $this->findHeatmapDungeon();
         $gameVersion                = $mappingVersion->gameVersion;
         /** @var Floor $defaultFloor */
-        $defaultFloor = Floor::where('dungeon_id', $dungeon->id)->defaultOrFacade($mappingVersion)->first();
+        $defaultFloor = Floor::where('dungeon_id', $dungeon->id)->defaultOrFacade($mappingVersion, User::DEFAULT_MAP_FACADE_STYLE)->first();
 
         // Act
         $response = $this->get(route('dungeon.heatmap.gameversion.embed.floor', [
@@ -198,7 +198,7 @@ final class DungeonHeatmapControllerFloorResolutionTest extends PublicTestCase
         [$dungeon, $mappingVersion] = $this->findHeatmapDungeon();
         $gameVersion                = $mappingVersion->gameVersion;
         /** @var Floor $floor */
-        $floor = Floor::where('dungeon_id', $dungeon->id)->defaultOrFacade($mappingVersion)->first();
+        $floor = Floor::where('dungeon_id', $dungeon->id)->defaultOrFacade($mappingVersion, User::DEFAULT_MAP_FACADE_STYLE)->first();
 
         try {
             Dungeon::query()->whereKey($dungeon->id)->update(['heatmap_enabled' => 0]);
@@ -224,7 +224,7 @@ final class DungeonHeatmapControllerFloorResolutionTest extends PublicTestCase
         [$dungeon, $mappingVersion] = $this->findHeatmapDungeon();
         $gameVersion                = $mappingVersion->gameVersion;
         /** @var Floor $defaultFloor */
-        $defaultFloor = Floor::where('dungeon_id', $dungeon->id)->defaultOrFacade($mappingVersion)->first();
+        $defaultFloor = Floor::where('dungeon_id', $dungeon->id)->defaultOrFacade($mappingVersion, User::DEFAULT_MAP_FACADE_STYLE)->first();
 
         // Act
         $response = $this->get(route('dungeon.heatmap.gameversion.view', [

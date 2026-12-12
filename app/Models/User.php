@@ -39,7 +39,6 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Auth;
 use Laratrust\Contracts\LaratrustUser;
 use Laratrust\Traits\HasRolesAndPermissions;
 use Laravel\Passport\Contracts\OAuthenticatable;
@@ -147,11 +146,6 @@ class User extends Authenticatable implements LaratrustUser, OAuthenticatable
         self::THEME_LUX,
         self::THEME_XALATATH,
     ];
-
-    /**
-     * Can be used in certain circumstances to override the map facade style for the current request
-     */
-    private static ?MapFacadeStyle $OVERRIDE_MAP_FACADE_STYLE = null;
 
     /**
      * The attributes that are mass assignable.
@@ -537,25 +531,15 @@ class User extends Authenticatable implements LaratrustUser, OAuthenticatable
         return sprintf('#%s', substr(md5((string)$this->public_key), 0, 6));
     }
 
-    public static function getCurrentUserMapFacadeStyle(): MapFacadeStyle
-    {
-        $cookieMapFacadeStyle = $_COOKIE['map_facade_style'] ?? null;
-
-        return self::$OVERRIDE_MAP_FACADE_STYLE ??
-            Auth::user()?->map_facade_style ?? // @phpstan-ignore nullsafe.neverNull
-            (is_string($cookieMapFacadeStyle) ? MapFacadeStyle::tryFrom($cookieMapFacadeStyle) : null) ??
-            User::DEFAULT_MAP_FACADE_STYLE;
-    }
-
     /**
-     * Whether output derived from $mappingVersion should be converted to facade coordinates for the current user.
+     * Whether output derived from $mappingVersion should be converted to facade coordinates for a viewer on $mapFacadeStyle.
      * The map itself falls back to the real floors whenever the mapping version has no facade of its own (see
      * Dungeon::floorsForMapFacade()), whatever the viewer's style says - converting onto a facade floor the map
      * never draws would put the result nowhere.
      */
-    public static function shouldUseFacadeMapStyle(MappingVersion $mappingVersion): bool
+    public static function shouldUseFacadeMapStyle(MappingVersion $mappingVersion, MapFacadeStyle $mapFacadeStyle): bool
     {
-        return self::getCurrentUserMapFacadeStyle() === MapFacadeStyle::Facade &&
+        return $mapFacadeStyle === MapFacadeStyle::Facade &&
             $mappingVersion->facade_enabled &&
             $mappingVersion->dungeon->floors->firstWhere('facade', true) !== null;
     }
@@ -564,9 +548,9 @@ class User extends Authenticatable implements LaratrustUser, OAuthenticatable
      * Whether the facade floor of $mappingVersion lets the viewer hover its floor union areas and click through to
      * the floor behind them. The other floors then stay reachable in facade view instead of redirecting to the facade.
      */
-    public static function shouldUseFacadeNavigation(MappingVersion $mappingVersion, ?MapFacadeStyle $mapFacadeStyle = null): bool
+    public static function shouldUseFacadeNavigation(MappingVersion $mappingVersion, MapFacadeStyle $mapFacadeStyle): bool
     {
-        return ($mapFacadeStyle ?? self::getCurrentUserMapFacadeStyle()) === MapFacadeStyle::Facade &&
+        return $mapFacadeStyle === MapFacadeStyle::Facade &&
             $mappingVersion->facade_enabled &&
             (bool)$mappingVersion->dungeon->floors->firstWhere('facade', true)?->facade_navigation;
     }
@@ -575,10 +559,8 @@ class User extends Authenticatable implements LaratrustUser, OAuthenticatable
      * The map facade style that the mapping shown on $floor is converted to. With facade navigation only the facade
      * floor itself shows the facade; a floor behind it shows its own mapping, as it would on split floors.
      */
-    public static function getMapFacadeStyleForFloor(MappingVersion $mappingVersion, Floor $floor, ?MapFacadeStyle $mapFacadeStyle = null): MapFacadeStyle
+    public static function getMapFacadeStyleForFloor(MappingVersion $mappingVersion, Floor $floor, MapFacadeStyle $mapFacadeStyle): MapFacadeStyle
     {
-        $mapFacadeStyle ??= self::getCurrentUserMapFacadeStyle();
-
         if ($mapFacadeStyle !== MapFacadeStyle::Facade || !$mappingVersion->facade_enabled) {
             return MapFacadeStyle::SplitFloors;
         }
@@ -588,11 +570,6 @@ class User extends Authenticatable implements LaratrustUser, OAuthenticatable
         }
 
         return MapFacadeStyle::Facade;
-    }
-
-    public static function forceMapFacadeStyle(?MapFacadeStyle $mapFacadeStyle): void
-    {
-        self::$OVERRIDE_MAP_FACADE_STYLE = $mapFacadeStyle;
     }
 
     public static function isThemeDark(string $theme): bool

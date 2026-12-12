@@ -54,9 +54,7 @@ final class AdminToolsCombatLogControllerTest extends PublicTestCase
     {
         parent::setUp();
 
-        // User::forceMapFacadeStyle() is reset by ResetsMapFacadeStyleOverride at the start of
-        // every request, so it can't be used to influence the actual HTTP request under test -
-        // the persisted preference on the user row is what the controller actually sees. The
+        // The persisted preference on the user row is what the controller sees. The
         // default facade style collapses floors onto the facade floor, which makes floor
         // selection assertions non-deterministic depending on the dungeon picked below.
         // MapContextMappingVersionData memoises the enemy/floor payload through RemembersToFile, whose
@@ -113,7 +111,7 @@ final class AdminToolsCombatLogControllerTest extends PublicTestCase
         $dungeon        = Dungeon::getUserOrDefaultDungeon($admin);
         $mappingVersion = $dungeon->getCurrentMappingVersionOrFail(null, $admin);
         /** @var Floor $defaultFloor */
-        $defaultFloor = Floor::where('dungeon_id', $dungeon->id)->defaultOrFacade($mappingVersion)->first();
+        $defaultFloor = Floor::where('dungeon_id', $dungeon->id)->defaultOrFacade($mappingVersion, User::findOrFail(1)->map_facade_style)->first();
 
         // Act
         $response = $this->get(route('admin.tools.combatlog.route.enemy_failures.view'));
@@ -309,7 +307,7 @@ final class AdminToolsCombatLogControllerTest extends PublicTestCase
         $dungeon        = Dungeon::getUserOrDefaultDungeon($admin);
         $mappingVersion = $dungeon->getCurrentMappingVersionOrFail(null, $admin);
         /** @var Floor $defaultFloor */
-        $defaultFloor = Floor::where('dungeon_id', $dungeon->id)->defaultOrFacade($mappingVersion)->first();
+        $defaultFloor = Floor::where('dungeon_id', $dungeon->id)->defaultOrFacade($mappingVersion, User::findOrFail(1)->map_facade_style)->first();
 
         // Act
         $response = $this->get(route('admin.tools.combatlog.route.enemy_failures.view.floor', [
@@ -405,7 +403,7 @@ final class AdminToolsCombatLogControllerTest extends PublicTestCase
         $dungeon        = Dungeon::getUserOrDefaultDungeon($admin);
         $mappingVersion = $dungeon->getCurrentMappingVersionOrFail(null, $admin);
         /** @var Floor $defaultFloor */
-        $defaultFloor = Floor::where('dungeon_id', $dungeon->id)->defaultOrFacade($mappingVersion)->first();
+        $defaultFloor = Floor::where('dungeon_id', $dungeon->id)->defaultOrFacade($mappingVersion, User::findOrFail(1)->map_facade_style)->first();
 
         // Act
         $response = $this->get(route('admin.tools.combatlog.route.enemy_resolutions.view'));
@@ -431,7 +429,7 @@ final class AdminToolsCombatLogControllerTest extends PublicTestCase
         $dungeon        = Dungeon::getUserOrDefaultDungeon($admin);
         $mappingVersion = $dungeon->getCurrentMappingVersionOrFail(null, $admin);
         /** @var Floor $defaultFloor */
-        $defaultFloor = Floor::where('dungeon_id', $dungeon->id)->defaultOrFacade($mappingVersion)->first();
+        $defaultFloor = Floor::where('dungeon_id', $dungeon->id)->defaultOrFacade($mappingVersion, User::findOrFail(1)->map_facade_style)->first();
 
         // Act
         $response = $this->get(route('admin.tools.combatlog.route.enemy_resolutions.view', [
@@ -461,7 +459,7 @@ final class AdminToolsCombatLogControllerTest extends PublicTestCase
         $dungeon        = Dungeon::getUserOrDefaultDungeon($admin);
         $mappingVersion = $dungeon->getCurrentMappingVersionOrFail(null, $admin);
         /** @var Floor $defaultFloor */
-        $defaultFloor = Floor::where('dungeon_id', $dungeon->id)->defaultOrFacade($mappingVersion)->first();
+        $defaultFloor = Floor::where('dungeon_id', $dungeon->id)->defaultOrFacade($mappingVersion, User::findOrFail(1)->map_facade_style)->first();
 
         // Act
         $response = $this->get(route('admin.tools.combatlog.route.enemy_resolutions.view', ['npc_id' => '123,456']));
@@ -655,7 +653,7 @@ final class AdminToolsCombatLogControllerTest extends PublicTestCase
         $dungeon        = Dungeon::getUserOrDefaultDungeon($admin);
         $mappingVersion = $dungeon->getCurrentMappingVersionOrFail(null, $admin);
         /** @var Floor $defaultFloor */
-        $defaultFloor = Floor::where('dungeon_id', $dungeon->id)->defaultOrFacade($mappingVersion)->first();
+        $defaultFloor = Floor::where('dungeon_id', $dungeon->id)->defaultOrFacade($mappingVersion, User::findOrFail(1)->map_facade_style)->first();
 
         // Act
         $response = $this->get(route('admin.tools.combatlog.route.enemy_resolutions.view.floor', [

@@ -5,6 +5,7 @@ namespace App\Service\CombatLogEvent\Dtos;
 use App\Models\CombatLog\CombatLogEvent;
 use App\Models\CombatLog\CombatLogEventDataType;
 use App\Models\Floor\Floor;
+use App\Models\Mapping\MapFacadeStyle;
 use App\Models\User;
 use App\Service\Coordinates\CoordinatesServiceInterface;
 use Illuminate\Support\Collection;
@@ -17,6 +18,7 @@ class CombatLogEventSearchResult
     public function __construct(
         private readonly CoordinatesServiceInterface $coordinatesService,
         private readonly CombatLogEventFilter        $combatLogEventFilter,
+        private readonly MapFacadeStyle              $mapFacadeStyle,
         private readonly Collection                  $combatLogEvents,
         private readonly int                         $dungeonRouteCount,
     ) {
@@ -45,7 +47,7 @@ class CombatLogEventSearchResult
         $floors = $dungeon->floors->keyBy('ui_map_id');
 
         $mappingVersion = $this->combatLogEventFilter->getMappingVersion();
-        $useFacade      = User::shouldUseFacadeMapStyle($mappingVersion);
+        $useFacade      = User::shouldUseFacadeMapStyle($mappingVersion, $this->mapFacadeStyle);
 
         return [
             'data' => $this->combatLogEvents->map(function (CombatLogEvent $combatLogEvent) use ($floors, $useFacade, $mappingVersion) {

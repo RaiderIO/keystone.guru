@@ -3,6 +3,7 @@
 namespace App\Service\CombatLog;
 
 use App\Models\Dungeon;
+use App\Models\Mapping\MapFacadeStyle;
 use App\Models\Mapping\MappingVersion;
 use App\Service\CombatLog\Dtos\EnemyFailureAnalysis\CombatLogRouteEnemyFailureAnalysisResult;
 
@@ -18,6 +19,7 @@ interface CombatLogRouteEnemyFailureAnalysisServiceInterface
     public function analyze(
         Dungeon        $dungeon,
         MappingVersion $mappingVersion,
+        MapFacadeStyle $mapFacadeStyle,
         ?array         $npcIds = null,
         ?int           $minCount = null,
     ): CombatLogRouteEnemyFailureAnalysisResult;

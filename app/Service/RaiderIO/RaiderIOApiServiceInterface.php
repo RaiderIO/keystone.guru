@@ -2,6 +2,7 @@
 
 namespace App\Service\RaiderIO;
 
+use App\Models\Mapping\MapFacadeStyle;
 use App\Models\Season;
 use App\Models\User;
 use App\Service\RaiderIO\Dtos\CombatLogSegmentsResult;
@@ -16,7 +17,7 @@ interface RaiderIOApiServiceInterface
     /**
      * @throws InvalidApiResponseException
      */
-    public function getHeatmapData(HeatmapDataFilter $heatmapDataFilter, ?User $user = null): HeatmapDataResponse;
+    public function getHeatmapData(HeatmapDataFilter $heatmapDataFilter, MapFacadeStyle $mapFacadeStyle, ?User $user = null): HeatmapDataResponse;
 
     public function searchAdvancedRuns(SearchAdvancedRunsFilter $filter): SearchAdvancedRunsResponse;
 

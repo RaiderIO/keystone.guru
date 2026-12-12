@@ -6,6 +6,7 @@ use App\Models\Dungeon;
 use App\Models\Expansion;
 use App\Models\GameServerRegion;
 use App\Models\GameVersion\GameVersion;
+use App\Models\Mapping\MapFacadeStyle;
 use App\Service\Cookies\GuestContext;
 
 /**
@@ -20,6 +21,12 @@ interface RequestViewContextInterface
     public function getCurrentExpansion(): Expansion;
 
     public function getCurrentUserGameVersion(): GameVersion;
+
+    /** The viewer's map facade style: the one forced for this request, the user's, their cookie's, or the default. */
+    public function getMapFacadeStyle(): MapFacadeStyle;
+
+    /** Overrides the map facade style for the rest of this request, e.g. from an embed's query parameter. */
+    public function forceMapFacadeStyle(?MapFacadeStyle $mapFacadeStyle): void;
 
     /** The current user's dungeon context, or a guest's from their cookie; not cached, a page may change it. */
     public function getCurrentDungeonContext(): Dungeon;

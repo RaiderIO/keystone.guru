@@ -8,7 +8,6 @@ use App\Models\Dungeon;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\File;
 use App\Models\GameVersion\GameVersion;
-use App\Models\User;
 use App\Repositories\Database\DungeonRoute\Dtos\KillZoneEnemyForces;
 use App\Repositories\Interfaces\DungeonRoute\Dtos\DungeonRouteSearchFilter;
 use App\Service\DungeonRoute\DungeonRouteKillZoneServiceInterface;
@@ -74,7 +73,7 @@ class AjaxDungeonRouteSearchController extends Controller
 
         try {
             return response()->json(
-                $mapContextService->createMapContextDungeonRoute($dungeonRoute, User::getCurrentUserMapFacadeStyle(), $requestViewContext->shouldFollowKillZonePathWalkGraph(), $requestViewContext->shouldKillZonePathAvoidAggro())->toArray(),
+                $mapContextService->createMapContextDungeonRoute($dungeonRoute, app(RequestViewContextInterface::class)->getMapFacadeStyle(), $requestViewContext->shouldFollowKillZonePathWalkGraph(), $requestViewContext->shouldKillZonePathAvoidAggro())->toArray(),
             );
         } catch (Exception $exception) {
             report($exception);

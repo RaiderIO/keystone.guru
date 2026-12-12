@@ -4,6 +4,7 @@ namespace App\Service\CombatLog;
 
 use App\Models\Dungeon;
 use App\Models\DungeonRoute\DungeonRoute;
+use App\Models\Mapping\MapFacadeStyle;
 use App\Models\Mapping\MappingVersion;
 use App\Service\CombatLog\Dtos\CombatLogRouteEnemyResolutionHeatmapResult;
 use App\Service\CombatLog\Enums\EnemyResolutionHeatmapMetric;
@@ -17,6 +18,7 @@ interface CombatLogRouteEnemyResolutionServiceInterface
     public function getResolutionHeatmapData(
         Dungeon                      $dungeon,
         MappingVersion               $mappingVersion,
+        MapFacadeStyle               $mapFacadeStyle,
         ?array                       $npcIds,
         EnemyResolutionHeatmapMetric $metric,
         ?float                       $minDistance = null,
@@ -52,6 +54,7 @@ interface CombatLogRouteEnemyResolutionServiceInterface
     public function getResolutionLines(
         Dungeon        $dungeon,
         MappingVersion $mappingVersion,
+        MapFacadeStyle $mapFacadeStyle,
         ?array         $npcIds,
         ?float         $minDistance,
         int            $limit,

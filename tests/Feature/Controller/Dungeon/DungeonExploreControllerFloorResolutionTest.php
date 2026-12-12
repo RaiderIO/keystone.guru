@@ -50,7 +50,7 @@ final class DungeonExploreControllerFloorResolutionTest extends PublicTestCase
         [$dungeon, $mappingVersion] = $this->findDungeon(facadeEnabled: false, dungeonActive: true, requireDefaultFloor: true);
         $gameVersion                = $mappingVersion->gameVersion;
         /** @var Floor $defaultFloor */
-        $defaultFloor = Floor::where('dungeon_id', $dungeon->id)->defaultOrFacade($mappingVersion)->first();
+        $defaultFloor = Floor::where('dungeon_id', $dungeon->id)->defaultOrFacade($mappingVersion, User::DEFAULT_MAP_FACADE_STYLE)->first();
 
         // Act
         $response = $this->get(route('dungeon.explore.gameversion.view', [
@@ -73,7 +73,7 @@ final class DungeonExploreControllerFloorResolutionTest extends PublicTestCase
         [$dungeon, $mappingVersion] = $this->findDungeon(facadeEnabled: false, dungeonActive: true, requireDefaultFloor: true);
         $gameVersion                = $mappingVersion->gameVersion;
         /** @var Floor $floor */
-        $floor = Floor::where('dungeon_id', $dungeon->id)->defaultOrFacade($mappingVersion)->first();
+        $floor = Floor::where('dungeon_id', $dungeon->id)->defaultOrFacade($mappingVersion, User::DEFAULT_MAP_FACADE_STYLE)->first();
 
         // Act
         $response = $this->get(route('dungeon.explore.gameversion.view.floor', [
@@ -93,7 +93,7 @@ final class DungeonExploreControllerFloorResolutionTest extends PublicTestCase
         [$dungeon, $mappingVersion] = $this->findDungeon(facadeEnabled: false, dungeonActive: true, requireDefaultFloor: true);
         $gameVersion                = $mappingVersion->gameVersion;
         /** @var Floor $defaultFloor */
-        $defaultFloor = Floor::where('dungeon_id', $dungeon->id)->defaultOrFacade($mappingVersion)->first();
+        $defaultFloor = Floor::where('dungeon_id', $dungeon->id)->defaultOrFacade($mappingVersion, User::DEFAULT_MAP_FACADE_STYLE)->first();
 
         // Act
         $response = $this->get(route('dungeon.explore.gameversion.view.floor', [
@@ -143,7 +143,7 @@ final class DungeonExploreControllerFloorResolutionTest extends PublicTestCase
         [$dungeon, $mappingVersion] = $this->findDungeon(facadeEnabled: false, dungeonActive: true, requireDefaultFloor: true);
         $gameVersion                = $mappingVersion->gameVersion;
         /** @var Floor $floor */
-        $floor = Floor::where('dungeon_id', $dungeon->id)->defaultOrFacade($mappingVersion)->first();
+        $floor = Floor::where('dungeon_id', $dungeon->id)->defaultOrFacade($mappingVersion, User::DEFAULT_MAP_FACADE_STYLE)->first();
 
         // Act
         $response = $this->get(route('dungeon.explore.gameversion.embed.floor', [
@@ -163,7 +163,7 @@ final class DungeonExploreControllerFloorResolutionTest extends PublicTestCase
         [$dungeon, $mappingVersion] = $this->findDungeon(facadeEnabled: false, dungeonActive: true, requireDefaultFloor: true);
         $gameVersion                = $mappingVersion->gameVersion;
         /** @var Floor $floor */
-        $floor = Floor::where('dungeon_id', $dungeon->id)->defaultOrFacade($mappingVersion)->first();
+        $floor = Floor::where('dungeon_id', $dungeon->id)->defaultOrFacade($mappingVersion, User::DEFAULT_MAP_FACADE_STYLE)->first();
         $url   = route('dungeon.explore.gameversion.embed.floor', [
             'gameVersion' => $gameVersion,
             'dungeon'     => $dungeon,
@@ -192,7 +192,7 @@ final class DungeonExploreControllerFloorResolutionTest extends PublicTestCase
         [$dungeon, $mappingVersion] = $this->findDungeon(facadeEnabled: false, dungeonActive: true, requireDefaultFloor: true);
         $gameVersion                = $mappingVersion->gameVersion;
         /** @var Floor $defaultFloor */
-        $defaultFloor = Floor::where('dungeon_id', $dungeon->id)->defaultOrFacade($mappingVersion)->first();
+        $defaultFloor = Floor::where('dungeon_id', $dungeon->id)->defaultOrFacade($mappingVersion, User::DEFAULT_MAP_FACADE_STYLE)->first();
 
         // Act
         $response = $this->get(route('dungeon.explore.gameversion.embed.floor', [

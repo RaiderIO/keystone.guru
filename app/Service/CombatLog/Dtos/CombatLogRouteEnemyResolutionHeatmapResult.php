@@ -5,6 +5,7 @@ namespace App\Service\CombatLog\Dtos;
 use App\Logic\Structs\LatLng;
 use App\Models\Dungeon;
 use App\Models\Floor\Floor;
+use App\Models\Mapping\MapFacadeStyle;
 use App\Models\Mapping\MappingVersion;
 use App\Models\User;
 use App\Service\CombatLog\Enums\EnemyResolutionHeatmapMetric;
@@ -36,6 +37,7 @@ class CombatLogRouteEnemyResolutionHeatmapResult implements Arrayable
         private readonly CoordinatesServiceInterface  $coordinatesService,
         private readonly Dungeon                      $dungeon,
         private readonly MappingVersion               $mappingVersion,
+        MapFacadeStyle                                $mapFacadeStyle,
         private readonly array                        $dataPerFloor,
         private readonly int                          $gridSizeX,
         private readonly int                          $gridSizeY,
@@ -44,7 +46,7 @@ class CombatLogRouteEnemyResolutionHeatmapResult implements Arrayable
         private readonly int                          $minSamples,
         private readonly array                        $dungeonRoutes = [],
     ) {
-        $this->useFacade = User::shouldUseFacadeMapStyle($mappingVersion);
+        $this->useFacade = User::shouldUseFacadeMapStyle($mappingVersion, $mapFacadeStyle);
     }
 
     public function toArray(): array

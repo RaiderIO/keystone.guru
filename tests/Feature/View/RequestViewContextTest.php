@@ -7,6 +7,7 @@ use App\Features\WalkGraphKillZonePaths;
 use App\Models\Expansion;
 use App\Models\GameServerRegion;
 use App\Models\GameVersion\GameVersion;
+use App\Models\Mapping\MapFacadeStyle;
 use App\Models\User;
 use App\Service\Cookies\GuestContext;
 use App\Service\Dungeon\DungeonServiceInterface;
@@ -292,6 +293,62 @@ final class RequestViewContextTest extends PublicTestCase
         } finally {
             unset($_COOKIE['game_version'], $_COOKIE['dungeon_context']);
         }
+    }
+
+    #[Test]
+    public function getMapFacadeStyle_givenGuestWithMapFacadeStyleCookie_returnsTheCookieStyle(): void
+    {
+        // Arrange
+        $_COOKIE['map_facade_style'] = MapFacadeStyle::SplitFloors->value;
+
+        try {
+            // Act
+            $result = app(RequestViewContextInterface::class)->getMapFacadeStyle();
+
+            // Assert
+            $this->assertNotSame(MapFacadeStyle::SplitFloors, User::DEFAULT_MAP_FACADE_STYLE);
+            $this->assertSame(MapFacadeStyle::SplitFloors, $result);
+        } finally {
+            unset($_COOKIE['map_facade_style']);
+        }
+    }
+
+    #[Test]
+    public function getMapFacadeStyle_givenForcedStyleAndUserWithAnotherStyle_returnsTheForcedStyle(): void
+    {
+        // Arrange
+        $user = User::factory()->create(['map_facade_style' => MapFacadeStyle::Facade]);
+        $this->actingAs($user);
+        $requestViewContext = app(RequestViewContextInterface::class);
+
+        try {
+            $before = $requestViewContext->getMapFacadeStyle();
+
+            // Act
+            $requestViewContext->forceMapFacadeStyle(MapFacadeStyle::SplitFloors);
+            $after = $requestViewContext->getMapFacadeStyle();
+
+            // Assert
+            $this->assertSame(MapFacadeStyle::Facade, $before);
+            $this->assertSame(MapFacadeStyle::SplitFloors, $after);
+        } finally {
+            $user->delete();
+        }
+    }
+
+    #[Test]
+    public function getMapFacadeStyle_givenAStyleForcedInAPreviousRequestScope_returnsTheUnforcedStyle(): void
+    {
+        // Arrange
+        app(RequestViewContextInterface::class)->forceMapFacadeStyle(MapFacadeStyle::SplitFloors);
+        $this->assertNotSame(MapFacadeStyle::SplitFloors, User::DEFAULT_MAP_FACADE_STYLE);
+
+        // Act
+        $this->app->forgetScopedInstances();
+        $result = app(RequestViewContextInterface::class)->getMapFacadeStyle();
+
+        // Assert
+        $this->assertSame(User::DEFAULT_MAP_FACADE_STYLE, $result);
     }
 
     private function createRequestViewContext(): RequestViewContext

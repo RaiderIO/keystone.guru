@@ -10,7 +10,6 @@ use App\Models\Floor\Floor;
 use App\Models\Mapping\MapFacadeStyle;
 use App\Models\Mapping\MappingVersion;
 use App\Models\Npc\Npc;
-use App\Models\User;
 use App\Service\CombatLog\Dtos\CombatLogRouteEnemyResolutionHeatmapResult;
 use App\Service\CombatLog\Enums\EnemyResolutionHeatmapMetric;
 use App\Service\Coordinates\CoordinatesService;
@@ -30,6 +29,7 @@ readonly class CombatLogRouteEnemyResolutionService implements CombatLogRouteEne
     public function getResolutionHeatmapData(
         Dungeon                      $dungeon,
         MappingVersion               $mappingVersion,
+        MapFacadeStyle               $mapFacadeStyle,
         ?array                       $npcIds,
         EnemyResolutionHeatmapMetric $metric,
         ?float                       $minDistance = null,
@@ -65,6 +65,7 @@ readonly class CombatLogRouteEnemyResolutionService implements CombatLogRouteEne
             $this->coordinatesService,
             $dungeon,
             $mappingVersion,
+            $mapFacadeStyle,
             $dataPerFloor,
             $gridSizeX,
             $gridSizeY,
@@ -78,6 +79,7 @@ readonly class CombatLogRouteEnemyResolutionService implements CombatLogRouteEne
     public function getResolutionLines(
         Dungeon        $dungeon,
         MappingVersion $mappingVersion,
+        MapFacadeStyle $mapFacadeStyle,
         ?array         $npcIds,
         ?float         $minDistance,
         int            $limit,
@@ -107,7 +109,7 @@ readonly class CombatLogRouteEnemyResolutionService implements CombatLogRouteEne
         $floors = $dungeon->floors->keyBy('id');
         // The map itself falls back to the real floors when the mapping version has no facade of its own, whatever
         // the viewer's style says - re-homing the lines onto a facade floor the map is not showing would drop them
-        $useFacade   = User::getCurrentUserMapFacadeStyle() === MapFacadeStyle::Facade && $mappingVersion->facade_enabled;
+        $useFacade   = $mapFacadeStyle === MapFacadeStyle::Facade && $mappingVersion->facade_enabled;
         $facadeFloor = $useFacade ? $dungeon->floors->firstWhere('facade', true) : null;
 
         $lines = [];

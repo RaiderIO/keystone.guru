@@ -90,7 +90,7 @@ final class CombatLogRouteEnemyResolutionServiceTest extends PublicTestCase
 
         // Act
         $array = $this->service
-            ->getResolutionHeatmapData($this->dungeon, $this->mappingVersion, null, EnemyResolutionHeatmapMetric::Average)
+            ->getResolutionHeatmapData($this->dungeon, $this->mappingVersion, User::DEFAULT_MAP_FACADE_STYLE, null, EnemyResolutionHeatmapMetric::Average)
             ->setUseFacade(false)
             ->toArray();
 
@@ -114,7 +114,7 @@ final class CombatLogRouteEnemyResolutionServiceTest extends PublicTestCase
 
         // Act
         $array = $this->service
-            ->getResolutionHeatmapData($this->dungeon, $this->mappingVersion, null, EnemyResolutionHeatmapMetric::Max)
+            ->getResolutionHeatmapData($this->dungeon, $this->mappingVersion, User::DEFAULT_MAP_FACADE_STYLE, null, EnemyResolutionHeatmapMetric::Max)
             ->setUseFacade(false)
             ->toArray();
 
@@ -139,7 +139,7 @@ final class CombatLogRouteEnemyResolutionServiceTest extends PublicTestCase
 
         // Act
         $array = $this->service
-            ->getResolutionHeatmapData($this->dungeon, $this->mappingVersion, null, EnemyResolutionHeatmapMetric::Average)
+            ->getResolutionHeatmapData($this->dungeon, $this->mappingVersion, User::DEFAULT_MAP_FACADE_STYLE, null, EnemyResolutionHeatmapMetric::Average)
             ->setUseFacade(false)
             ->toArray();
 
@@ -160,7 +160,7 @@ final class CombatLogRouteEnemyResolutionServiceTest extends PublicTestCase
 
         // Act
         $array = $this->service
-            ->getResolutionHeatmapData($this->dungeon, $this->mappingVersion, null, EnemyResolutionHeatmapMetric::Average, 50.0)
+            ->getResolutionHeatmapData($this->dungeon, $this->mappingVersion, User::DEFAULT_MAP_FACADE_STYLE, null, EnemyResolutionHeatmapMetric::Average, 50.0)
             ->setUseFacade(false)
             ->toArray();
 
@@ -185,7 +185,7 @@ final class CombatLogRouteEnemyResolutionServiceTest extends PublicTestCase
 
         // Act
         $array = $this->service
-            ->getResolutionHeatmapData($this->dungeon, $this->mappingVersion, null, EnemyResolutionHeatmapMetric::Average, 50.0)
+            ->getResolutionHeatmapData($this->dungeon, $this->mappingVersion, User::DEFAULT_MAP_FACADE_STYLE, null, EnemyResolutionHeatmapMetric::Average, 50.0)
             ->setUseFacade(false)
             ->toArray();
 
@@ -246,7 +246,7 @@ final class CombatLogRouteEnemyResolutionServiceTest extends PublicTestCase
 
         // Act
         $array = $this->service
-            ->getResolutionHeatmapData($this->dungeon, $this->mappingVersion, [991010], EnemyResolutionHeatmapMetric::Average)
+            ->getResolutionHeatmapData($this->dungeon, $this->mappingVersion, User::DEFAULT_MAP_FACADE_STYLE, [991010], EnemyResolutionHeatmapMetric::Average)
             ->setUseFacade(false)
             ->toArray();
 
@@ -268,7 +268,7 @@ final class CombatLogRouteEnemyResolutionServiceTest extends PublicTestCase
         $this->createResolution(-110.0, 190.0, 90.0, npcId: 991020, dungeonRouteId: $dungeonRoute->id);
 
         // Act
-        $lines = $this->service->getResolutionLines($this->dungeon, $this->mappingVersion, null, null, 10);
+        $lines = $this->service->getResolutionLines($this->dungeon, $this->mappingVersion, User::DEFAULT_MAP_FACADE_STYLE, null, null, 10);
 
         // Assert
         $this->assertCount(2, $lines);
@@ -290,7 +290,7 @@ final class CombatLogRouteEnemyResolutionServiceTest extends PublicTestCase
         }
 
         // Act
-        $lines = $this->service->getResolutionLines($this->dungeon, $this->mappingVersion, null, null, 2);
+        $lines = $this->service->getResolutionLines($this->dungeon, $this->mappingVersion, User::DEFAULT_MAP_FACADE_STYLE, null, null, 2);
 
         // Assert
         $this->assertCount(2, $lines);
@@ -310,7 +310,7 @@ final class CombatLogRouteEnemyResolutionServiceTest extends PublicTestCase
         $resolution->update(['source' => 'production']);
 
         // Act
-        $lines = $this->service->getResolutionLines($this->dungeon, $this->mappingVersion, null, null, 10);
+        $lines = $this->service->getResolutionLines($this->dungeon, $this->mappingVersion, User::DEFAULT_MAP_FACADE_STYLE, null, null, 10);
 
         // Assert
         $this->assertCount(1, $lines);
@@ -330,7 +330,7 @@ final class CombatLogRouteEnemyResolutionServiceTest extends PublicTestCase
         $this->createResolution(-100.0, 192.0, weightedDistance: 35.0, distance: 70.0, npcId: 991023, enemyId: 99999999);
 
         // Act
-        $lines = $this->service->getResolutionLines($this->dungeon, $this->mappingVersion, null, null, 10);
+        $lines = $this->service->getResolutionLines($this->dungeon, $this->mappingVersion, User::DEFAULT_MAP_FACADE_STYLE, null, null, 10);
 
         // Assert - the weighting is read off the record, so it survives the enemy it pointed at
         $this->assertCount(1, $lines);
@@ -359,7 +359,7 @@ final class CombatLogRouteEnemyResolutionServiceTest extends PublicTestCase
             $this->createResolution(-100.0, 192.0, 70.0, npcId: 991030);
 
             // Act
-            $lines = $this->service->getResolutionLines($this->dungeon, $this->mappingVersion, null, null, 10);
+            $lines = $this->service->getResolutionLines($this->dungeon, $this->mappingVersion, User::DEFAULT_MAP_FACADE_STYLE, null, null, 10);
 
             // Assert
             $this->assertCount(1, $lines);
@@ -387,7 +387,7 @@ final class CombatLogRouteEnemyResolutionServiceTest extends PublicTestCase
             $this->createResolution(-100.0, 192.0, 70.0, npcId: 991032);
 
             // Act
-            $lines = $this->service->getResolutionLines($this->dungeon, $this->mappingVersion, null, null, 10);
+            $lines = $this->service->getResolutionLines($this->dungeon, $this->mappingVersion, User::DEFAULT_MAP_FACADE_STYLE, null, null, 10);
 
             // Assert
             $this->assertCount(1, $lines);
@@ -416,7 +416,7 @@ final class CombatLogRouteEnemyResolutionServiceTest extends PublicTestCase
 
             // Act - deliberately without setUseFacade(), so the constructor's own decision is what is asserted
             $array = $this->service
-                ->getResolutionHeatmapData($this->dungeon, $this->mappingVersion, null, EnemyResolutionHeatmapMetric::Average)
+                ->getResolutionHeatmapData($this->dungeon, $this->mappingVersion, User::DEFAULT_MAP_FACADE_STYLE, null, EnemyResolutionHeatmapMetric::Average)
                 ->toArray();
 
             // Assert
@@ -477,7 +477,7 @@ final class CombatLogRouteEnemyResolutionServiceTest extends PublicTestCase
 
         // Act
         $array = $this->service
-            ->getResolutionHeatmapData($this->dungeon, $this->mappingVersion, [991031], EnemyResolutionHeatmapMetric::Average)
+            ->getResolutionHeatmapData($this->dungeon, $this->mappingVersion, User::DEFAULT_MAP_FACADE_STYLE, [991031], EnemyResolutionHeatmapMetric::Average)
             ->setUseFacade(false)
             ->toArray();
 

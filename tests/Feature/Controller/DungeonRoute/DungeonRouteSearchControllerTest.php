@@ -27,7 +27,7 @@ final class DungeonRouteSearchControllerTest extends PublicTestCase
         [$dungeon, $mappingVersion] = $this->findDungeon(facadeEnabled: false, requireDefaultFloor: true);
         $gameVersion                = GameVersion::findOrFail($mappingVersion->game_version_id);
         /** @var Floor $expectedFloor */
-        $expectedFloor = Floor::where('dungeon_id', $dungeon->id)->defaultOrFacade($mappingVersion)->first();
+        $expectedFloor = Floor::where('dungeon_id', $dungeon->id)->defaultOrFacade($mappingVersion, User::DEFAULT_MAP_FACADE_STYLE)->first();
 
         // Act
         $response = $this->get(route('dungeon.dungeonroute.search.gameversion.dungeon', [
