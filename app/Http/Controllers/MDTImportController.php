@@ -7,6 +7,8 @@ namespace App\Http\Controllers;
 use App\Http\Controllers\Traits\HandlesMDTStringExceptions;
 use App\Http\Requests\MDT\ImportStringFormRequest;
 use App\Logic\MDT\Exception\CliWeakaurasParserNotFoundException;
+use App\Logic\MDT\Exception\InvalidMDTStringException;
+use App\Logic\MDT\Exception\MDTStringParseException;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\GameServerRegion;
 use App\Models\GameVersion\GameVersion;
@@ -53,9 +55,9 @@ class MDTImportController extends Controller
                 );
         } catch (CliWeakaurasParserNotFoundException) {
             return abort(StatusCode::BAD_REQUEST, __('controller.mdtimport.error.cli_weakauras_parser_not_found'));
+        } catch (MDTStringParseException|InvalidMDTStringException $ex) {
+            throw $ex;
         } catch (Exception $ex) {
-            $this->abortOnMDTStringException($ex);
-
             // Different message based on our deployment settings
             if (config('app.debug')) {
                 $message = sprintf(__('controller.mdtimport.error.invalid_mdt_string_exception'), $ex->getMessage());
@@ -116,8 +118,9 @@ class MDTImportController extends Controller
                     $dungeonRoute->team_id = $teamId > 0 ? $teamId : null;
                     $dungeonRoute->save();
                 }
+            } catch (MDTStringParseException|InvalidMDTStringException $ex) {
+                throw $ex;
             } catch (Exception $ex) {
-                $this->abortOnMDTStringException($ex);
                 $this->reportMDTImportException($ex, $string);
 
                 // Makes it easier to debug

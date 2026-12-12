@@ -2,16 +2,29 @@
 
 namespace App\Http\Requests\Translation;
 
-use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Auth\Access\Response;
+use Override;
 
-class TranslationGroupFormRequest extends FormRequest
+/**
+ * The strings of the group in the URL. A group not open for translation is not found.
+ */
+class TranslationGroupFormRequest extends TranslationLocaleFormRequest
 {
-    public function authorize(): bool
+    #[Override]
+    public function authorize(): Response
     {
-        return true;
+        $response = parent::authorize();
+        if ($response->denied()) {
+            return $response;
+        }
+
+        return $this->getTranslationCatalogService()->getGroups()->contains($this->getGroup()) ?
+            Response::allow() :
+            Response::denyAsNotFound();
     }
 
     /** @return array<string, mixed> */
+    #[Override]
     public function rules(): array
     {
         return [
@@ -34,6 +47,11 @@ class TranslationGroupFormRequest extends FormRequest
         return [
             'search.max' => __('validation.custom.translation_search.max'),
         ];
+    }
+
+    public function getGroup(): string
+    {
+        return (string)$this->route('group');
     }
 
     /**

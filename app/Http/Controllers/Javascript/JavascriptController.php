@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Javascript;
 
+use App\Http\Requests\Javascript\MapContextStaticDataFormRequest;
 use App\Models\Dungeon;
 use App\Models\Mapping\MapFacadeStyle;
 use App\Models\Mapping\MappingVersion;
@@ -64,13 +65,11 @@ class JavascriptController
      * @throws InvalidArgumentException
      */
     public function mapContextStaticData(
-        MapContextServiceInterface $mapContextService,
-        string                     $locale,
+        MapContextStaticDataFormRequest $request,
+        MapContextServiceInterface      $mapContextService,
     ): Response {
-        abort_if(!language()->allowed($locale), 404);
-
         $mapContextStaticData = $mapContextService->createMapContextStaticData(
-            $locale,
+            $request->getLocale(),
         );
 
         $content = sprintf(

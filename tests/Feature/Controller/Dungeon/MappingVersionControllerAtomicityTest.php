@@ -10,7 +10,6 @@ use App\Models\MapIcon;
 use App\Models\Mapping\MappingVersion;
 use App\Models\Polyline;
 use App\Models\User;
-use App\Service\Mapping\MappingServiceInterface;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Event;
 use PHPUnit\Framework\Attributes\Group;
@@ -53,16 +52,14 @@ final class MappingVersionControllerAtomicityTest extends PublicTestCase
             throw new RuntimeException('Simulated failure mid-clone');
         });
 
-        $request = new Request([
-            'game_version' => $existingMappingVersion->game_version_id,
-            'action'       => 'Add mapping version',
-        ]);
-        $controller     = new MappingVersionController();
-        $mappingService = $this->app->make(MappingServiceInterface::class);
+        $this->withoutExceptionHandling();
 
         // Act
         try {
-            $controller->saveNew($request, $dungeon, $mappingService);
+            $this->actingAs(User::findOrFail(1))->post(route('admin.mappingversion.new', ['dungeon' => $dungeon]), [
+                'game_version' => $existingMappingVersion->game_version_id,
+                'action'       => 'Add mapping version',
+            ]);
             $this->fail('Expected the simulated mid-clone failure to propagate.');
         } catch (RuntimeException $exception) {
             $this->assertSame('Simulated failure mid-clone', $exception->getMessage());
@@ -168,7 +165,7 @@ final class MappingVersionControllerAtomicityTest extends PublicTestCase
     }
 
     #[Test]
-    public function saveNew_givenUnknownAction_returnsInternalServerErrorAndCreatesNothing(): void
+    public function saveNew_givenUnknownAction_returnsValidationErrorAndCreatesNothing(): void
     {
         // Arrange
         $dungeon                   = Dungeon::active()->whereHas('mappingVersions')->firstOrFail();
@@ -184,12 +181,13 @@ final class MappingVersionControllerAtomicityTest extends PublicTestCase
         ]);
 
         // Assert
-        $response->assertInternalServerError();
+        $response->assertSessionHasErrors(['action']);
+        $response->assertSessionDoesntHaveErrors(['game_version']);
         $this->assertSame($mappingVersionCountBefore, MappingVersion::query()->where('dungeon_id', $dungeon->id)->count());
     }
 
     #[Test]
-    public function saveNew_givenUnknownGameVersion_returnsNotFound(): void
+    public function saveNew_givenUnknownGameVersion_returnsValidationError(): void
     {
         // Arrange
         $dungeon = Dungeon::active()->whereHas('mappingVersions')->firstOrFail();
@@ -203,7 +201,8 @@ final class MappingVersionControllerAtomicityTest extends PublicTestCase
         ]);
 
         // Assert
-        $response->assertNotFound();
+        $response->assertSessionHasErrors(['game_version']);
+        $response->assertSessionDoesntHaveErrors(['action']);
     }
 
     #[Test]

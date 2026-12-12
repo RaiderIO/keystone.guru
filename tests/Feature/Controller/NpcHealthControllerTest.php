@@ -41,11 +41,9 @@ final class NpcHealthControllerTest extends PublicTestCase
 
             return $npc;
         });
-        Route::bind('npcHealth', static function (string $value): NpcHealth {
-            $npcHealth                      = NpcHealth::query()->findOrFail((int)$value);
+        // An explicit binder for npcHealth would bypass the route's scoped binding to the npc
+        NpcHealth::retrieved(static function (NpcHealth $npcHealth): void {
             $npcHealth->preventsLazyLoading = true;
-
-            return $npcHealth;
         });
     }
 

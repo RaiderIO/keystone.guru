@@ -5,12 +5,10 @@ namespace App\Http\Controllers\Api\V1\InternalTeam\Combatlog;
 use App\Dto\Request\CombatLog\Route\CombatLogRouteRequestDto;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\CombatLog\Route\CombatLogRouteRequest;
+use App\Http\Requests\Api\V1\CombatLog\Route\CombatLogRouteStoreRequest;
 use App\Http\Resources\CombatLog\Route\CombatLogRouteCorrectionRequestResource;
 use App\Http\Resources\DungeonRoute\DungeonRouteResource;
-use App\Repositories\Interfaces\DungeonRoute\DungeonRouteRepositoryInterface;
 use App\Service\CombatLog\CombatLogRouteDungeonRouteServiceInterface;
-use Illuminate\Auth\Access\AuthorizationException;
-use Illuminate\Support\Facades\Gate;
 
 class APICombatLogController extends Controller
 {
@@ -33,24 +31,13 @@ class APICombatLogController extends Controller
      *     ),
      *     @OA\Response(response=403, description="settings.publicKey names a combat log route the caller did not author")
      * )
-     *
-     * @throws AuthorizationException
      */
     public function store(
-        CombatLogRouteRequest                      $request,
+        CombatLogRouteStoreRequest                 $request,
         CombatLogRouteDungeonRouteServiceInterface $combatLogRouteDungeonRouteService,
-        DungeonRouteRepositoryInterface            $dungeonRouteRepository,
     ): DungeonRouteResource {
-        $validated      = $request->validated();
-        $combatLogRoute = CombatLogRouteRequestDto::createFromArray($validated);
-        $routeToReplace = $dungeonRouteRepository->findCombatLogRouteByPublicKey($combatLogRoute->getSettings()->publicKey);
-
-        if ($routeToReplace !== null) {
-            Gate::authorize('regenerateFromCombatLog', $routeToReplace);
-        }
-
         return new DungeonRouteResource($combatLogRouteDungeonRouteService->convertCombatLogRouteToDungeonRoute(
-            $combatLogRoute,
+            CombatLogRouteRequestDto::createFromArray($request->validated()),
             $request->user(),
         ));
     }

@@ -70,6 +70,9 @@ class Handler extends ExceptionHandler
     #[Override]
     public function report(Throwable $e): void
     {
+        // The exception the rest of the app sees, with the mappings registered in bootstrap/app.php applied
+        $e = $this->mapException($e);
+
         // Queued broadcast jobs retry on DNS failure, but Worker::runJob reports every attempt -
         // this is a transient environment issue, not an application defect (#4341).
         if ($e instanceof BroadcastException && str_contains($e->getMessage(), 'Could not resolve host')) {

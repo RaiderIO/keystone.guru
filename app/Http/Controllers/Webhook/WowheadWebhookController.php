@@ -14,12 +14,12 @@ use App\Models\Npc\NpcDungeon;
 use App\Models\Npc\NpcHealth;
 use App\Models\Spell\KnownSpell;
 use App\Models\Spell\Spell;
+use App\Service\Wowhead\Exceptions\WowheadPageDataNotFoundException;
 use App\Service\Wowhead\WowheadServiceInterface;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
-use Teapot\StatusCode;
 use UnexpectedValueException;
 
 class WowheadWebhookController extends Controller
@@ -33,10 +33,6 @@ class WowheadWebhookController extends Controller
         WowheadPageRequest      $request,
         WowheadServiceInterface $wowheadService,
     ): string {
-        if (!config('app.debug', false)) {
-            abort(StatusCode::FORBIDDEN);
-        }
-
         $validated = $request->validated();
 
         preg_match('/spell=(\d+)/', (string)$validated['url'], $matches);
@@ -55,10 +51,7 @@ class WowheadWebhookController extends Controller
             $gameVersion = $retail,
             (int)$spellId,
             $validated['html'],
-        );
-        if ($spellDataResult === null) {
-            abort(Response::HTTP_UNPROCESSABLE_ENTITY, sprintf('Unable to find data for spell %d on the page', (int)$spellId));
-        }
+        ) ?? throw WowheadPageDataNotFoundException::forSpell((int)$spellId);
 
         $spellAttributes                    = $spellDataResult->toArray();
         $spellAttributes['game_version_id'] = $gameVersion->id;
@@ -78,10 +71,6 @@ class WowheadWebhookController extends Controller
         WowheadPageRequest      $request,
         WowheadServiceInterface $wowheadService,
     ): string {
-        if (!config('app.debug', false)) {
-            abort(StatusCode::FORBIDDEN);
-        }
-
         $validated = $request->validated();
 
         preg_match('/npc=(\d+)/', (string)$validated['url'], $matches);
@@ -109,10 +98,7 @@ class WowheadWebhookController extends Controller
         int                     $npcId,
         string                  $html,
     ): Npc {
-        $npcData = $wowheadService->getNpcData($npcId, $html);
-        if ($npcData === null) {
-            abort(Response::HTTP_UNPROCESSABLE_ENTITY, sprintf('Unable to find data for npc %d on the page', $npcId));
-        }
+        $npcData = $wowheadService->getNpcData($npcId, $html) ?? throw WowheadPageDataNotFoundException::forNpc($npcId);
 
         return DB::transaction(function () use ($npcData, $gameVersion): Npc {
             $npc = Npc::query()->create([

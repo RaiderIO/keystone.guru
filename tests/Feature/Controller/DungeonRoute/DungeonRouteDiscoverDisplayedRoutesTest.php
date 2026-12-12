@@ -149,14 +149,14 @@ final class DungeonRouteDiscoverDisplayedRoutesTest extends PublicTestCase
     public static function page_givenRouteListingPage_provider(): array
     {
         return [
-            'home'             => ['home', [], ['popularDungeonRoutesByDungeon']],
-            'affixes'          => ['misc.affixes', [], ['dungeonroutes']],
-            'popular'          => ['dungeonroutes.popular', ['gameVersion'], ['dungeonroutes']],
-            'new'              => ['dungeonroutes.new', ['gameVersion'], ['dungeonroutes']],
-            'season'           => ['dungeonroutes.season', ['gameVersion', 'season'], ['dungeonroutes']],
-            'season popular'   => ['dungeonroutes.season.popular', ['gameVersion', 'season'], ['dungeonroutes']],
-            'season new'       => ['dungeonroutes.season.new', ['gameVersion', 'season'], ['dungeonroutes']],
-            'expansion'        => ['dungeonroutes.expansion', ['expansion'], ['dungeonroutes']],
+            'home'                     => ['home', [], ['popularDungeonRoutesByDungeon']],
+            'affixes'                  => ['misc.affixes', [], ['dungeonroutes']],
+            'popular'                  => ['dungeonroutes.popular', ['gameVersion'], ['dungeonroutes']],
+            'new'                      => ['dungeonroutes.new', ['gameVersion'], ['dungeonroutes']],
+            'season'                   => ['dungeonroutes.season', ['gameVersion', 'season'], ['dungeonroutes']],
+            'season popular'           => ['dungeonroutes.season.popular', ['gameVersion', 'season'], ['dungeonroutes']],
+            'season new'               => ['dungeonroutes.season.new', ['gameVersion', 'season'], ['dungeonroutes']],
+            'expansion'                => ['dungeonroutes.expansion', ['expansion'], ['dungeonroutes']],
             'expansion season'         => ['dungeonroutes.expansion.season', ['expansion', 'season'], ['dungeonroutes']],
             'expansion season popular' => ['dungeonroutes.expansion.season.popular', ['expansion', 'season'], ['dungeonroutes']],
             'expansion season new'     => ['dungeonroutes.expansion.season.new', ['expansion', 'season'], ['dungeonroutes']],
