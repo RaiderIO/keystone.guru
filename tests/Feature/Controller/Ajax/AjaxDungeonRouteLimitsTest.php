@@ -3,7 +3,12 @@
 namespace Tests\Feature\Controller\Ajax;
 
 use App\Models\Arrow;
+use App\Models\Brushline;
 use App\Models\KillZone\KillZone;
+use App\Models\MapIcon;
+use App\Models\MapIconType;
+use App\Models\Path;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Feature\Controller\DungeonRouteTestBase;
@@ -92,7 +97,92 @@ final class AjaxDungeonRouteLimitsTest extends DungeonRouteTestBase
         config(['keystoneguru.dungeon_route_limits.arrows' => 0]);
 
         // Act
-        $response = $this->post(sprintf('/ajax/%s/arrow', $this->dungeonRoute->public_key), [
+        $response = $this->withHeader('Accept', 'application/json')
+            ->post(sprintf('/ajax/%s/arrow', $this->dungeonRoute->public_key), [
+                'floor_id' => $this->dungeonRoute->dungeon->floors->firstOrFail()->id,
+                'polyline' => [
+                    'color'          => '#ff0000',
+                    'color_animated' => null,
+                    'weight'         => 3,
+                    'vertices_json'  => '[{"lat":-100,"lng":100},{"lat":-120,"lng":120}]',
+                ],
+            ]);
+
+        // Assert
+        $response->assertUnprocessable();
+        $response->assertJsonPath('message', __('policy.add_arrow_limit_reached', ['limit' => 0]));
+        $this->assertSame(0, Arrow::where('dungeon_route_id', $this->dungeonRoute->id)->count());
+    }
+
+    #[Test]
+    #[DataProvider('polylineLimitProvider')]
+    public function store_givenPolylineLimitReached_returnsUnprocessableEntityWithTheLimitMessage(
+        string $urlSegment,
+        string $limitKey,
+        string $messageKey,
+    ): void {
+        // Arrange
+        config([sprintf('keystoneguru.dungeon_route_limits.%s', $limitKey) => 0]);
+
+        // Act
+        $response = $this->withHeader('Accept', 'application/json')
+            ->post(sprintf('/ajax/%s/%s', $this->dungeonRoute->public_key, $urlSegment), [
+                'floor_id' => $this->dungeonRoute->dungeon->floors->firstOrFail()->id,
+                'polyline' => [
+                    'color'          => '#ff0000',
+                    'color_animated' => null,
+                    'weight'         => 3,
+                    'vertices_json'  => '[{"lat":-100,"lng":100},{"lat":-120,"lng":120}]',
+                ],
+            ]);
+
+        // Assert
+        $response->assertUnprocessable();
+        $response->assertJsonPath('message', __(sprintf('policy.%s', $messageKey), ['limit' => 0]));
+        $this->assertSame(0, Brushline::where('dungeon_route_id', $this->dungeonRoute->id)->count());
+        $this->assertSame(0, Path::where('dungeon_route_id', $this->dungeonRoute->id)->count());
+    }
+
+    /**
+     * @return array<string, array{string, string, string}>
+     */
+    public static function polylineLimitProvider(): array
+    {
+        return [
+            'brushline' => ['brushline', 'brushlines', 'add_brushline_limit_reached'],
+            'path'      => ['path', 'paths', 'add_path_limit_reached'],
+        ];
+    }
+
+    #[Test]
+    public function store_givenMapIconLimitReached_returnsUnprocessableEntityWithTheLimitMessage(): void
+    {
+        // Arrange
+        config(['keystoneguru.dungeon_route_limits.map_icons' => 0]);
+
+        // Act
+        $response = $this->withHeader('Accept', 'application/json')
+            ->post(sprintf('/ajax/%s/mapicon', $this->dungeonRoute->public_key), [
+                'floor_id'          => $this->dungeonRoute->dungeon->floors->firstOrFail()->id,
+                'map_icon_type_id'  => MapIconType::query()->where('admin_only', false)->firstOrFail()->id,
+                'lat'               => -100,
+                'lng'               => 100,
+                'comment'           => 'Over the limit',
+                'permanent_tooltip' => 0,
+            ]);
+
+        // Assert
+        $response->assertUnprocessable();
+        $response->assertJsonPath('message', __('policy.add_map_icon_limit_reached', ['limit' => 0]));
+        $this->assertSame(0, MapIcon::where('dungeon_route_id', $this->dungeonRoute->id)->count());
+    }
+
+    #[Test]
+    #[DataProvider('polylineUpdateAtLimitProvider')]
+    public function update_givenPolylineLimitReached_updatesTheExistingOne(string $urlSegment, string $limitKey): void
+    {
+        // Arrange - the route holds exactly as many as the cap allows
+        $payload = [
             'floor_id' => $this->dungeonRoute->dungeon->floors->firstOrFail()->id,
             'polyline' => [
                 'color'          => '#ff0000',
@@ -100,10 +190,56 @@ final class AjaxDungeonRouteLimitsTest extends DungeonRouteTestBase
                 'weight'         => 3,
                 'vertices_json'  => '[{"lat":-100,"lng":100},{"lat":-120,"lng":120}]',
             ],
-        ]);
+        ];
+        $createResponse = $this->post(sprintf('/ajax/%s/%s', $this->dungeonRoute->public_key, $urlSegment), $payload);
+        $createResponse->assertCreated();
+        config([sprintf('keystoneguru.dungeon_route_limits.%s', $limitKey) => 1]);
+        $payload['polyline']['color'] = '#00ff00';
+
+        // Act
+        $response = $this->withHeader('Accept', 'application/json')
+            ->put(sprintf('/ajax/%s/%s/%d', $this->dungeonRoute->public_key, $urlSegment, $createResponse->json('id')), $payload);
 
         // Assert
-        $response->assertStatus(422);
-        $this->assertSame(0, Arrow::where('dungeon_route_id', $this->dungeonRoute->id)->count());
+        $response->assertOk();
+        $this->assertSame('#00ff00', $response->json('polyline.color'));
+    }
+
+    /**
+     * @return array<string, array{string, string}>
+     */
+    public static function polylineUpdateAtLimitProvider(): array
+    {
+        return [
+            'arrow'     => ['arrow', 'arrows'],
+            'brushline' => ['brushline', 'brushlines'],
+            'path'      => ['path', 'paths'],
+        ];
+    }
+
+    #[Test]
+    public function update_givenMapIconLimitReached_updatesTheExistingOne(): void
+    {
+        // Arrange - the route holds exactly as many as the cap allows
+        $payload = [
+            'floor_id'          => $this->dungeonRoute->dungeon->floors->firstOrFail()->id,
+            'map_icon_type_id'  => MapIconType::query()->where('admin_only', false)->firstOrFail()->id,
+            'lat'               => -100,
+            'lng'               => 100,
+            'comment'           => 'At the limit',
+            'permanent_tooltip' => 0,
+        ];
+        $createResponse = $this->post(sprintf('/ajax/%s/mapicon', $this->dungeonRoute->public_key), $payload);
+        $createResponse->assertCreated();
+        config(['keystoneguru.dungeon_route_limits.map_icons' => 1]);
+        $payload['comment'] = 'Edited at the limit';
+
+        // Act
+        $response = $this->withHeader('Accept', 'application/json')
+            ->put(sprintf('/ajax/%s/mapicon/%d', $this->dungeonRoute->public_key, $createResponse->json('id')), $payload);
+
+        // Assert
+        $response->assertOk();
+        $this->assertSame('Edited at the limit', MapIcon::query()->findOrFail((int)$createResponse->json('id'))->comment);
     }
 }

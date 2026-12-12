@@ -192,13 +192,15 @@ final class AjaxPathControllerTest extends DungeonRouteTestBase
         $polyline = PolylineFixtures::createPolyline($randomInvalidFloor);
 
         // Act
-        $response = $this->post(route('ajax.dungeonroute.path.create', ['dungeonRoute' => $this->dungeonRoute]), [
-            'floor_id' => $randomInvalidFloor->id,
-            'polyline' => $polyline,
-        ]);
+        $response = $this->withHeader('Accept', 'application/json')
+            ->post(route('ajax.dungeonroute.path.create', ['dungeonRoute' => $this->dungeonRoute]), [
+                'floor_id' => $randomInvalidFloor->id,
+                'polyline' => $polyline,
+            ]);
 
         // Assert
-        $response->assertStatus(422);
+        $response->assertUnprocessable();
+        $response->assertJsonValidationErrors(['floor_id' => __('controller.generic.error.floor_not_found_in_dungeon')]);
     }
 
     #[Test]
@@ -227,7 +229,7 @@ final class AjaxPathControllerTest extends DungeonRouteTestBase
 
     #[Test]
     #[Group('Controller')]
-    public function store_givenUpdateThatFailsToSave_shouldReturnNotFoundAndRollBackTransaction(): void
+    public function store_givenUpdateThatFailsToSave_returnsServerErrorAndRollsBackTheTransaction(): void
     {
         // Arrange
         /** @var Floor $randomFloor */
@@ -264,7 +266,7 @@ final class AjaxPathControllerTest extends DungeonRouteTestBase
             ]);
 
             // Assert
-            $response->assertStatus(StatusCode::NOT_FOUND);
+            $response->assertInternalServerError();
             // The polyline creation happens after the failed update, inside the same transaction -
             // it must not have been persisted
             $this->assertDatabaseMissing((new Polyline())->getTable(), [
@@ -319,7 +321,7 @@ final class AjaxPathControllerTest extends DungeonRouteTestBase
             ]));
 
             // Assert - the client is told it failed, and the path is still there to delete again
-            $response->assertStatus(StatusCode::NOT_FOUND);
+            $response->assertInternalServerError();
             $this->assertEquals(1, $this->dungeonRoute->paths()->count());
             $this->assertEquals($polylinesBefore, Polyline::query()->count());
         } finally {

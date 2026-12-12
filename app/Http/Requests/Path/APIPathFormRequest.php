@@ -3,24 +3,17 @@
 namespace App\Http\Requests\Path;
 
 use App\Http\Requests\Traits\CastInputData;
-use App\Models\Floor\Floor;
+use App\Http\Requests\Traits\StoresDungeonRouteMapObject;
+use App\Models\DungeonRoute\DungeonRouteLimitType;
 use App\Models\Path;
 use App\Models\Polyline;
 use App\Rules\JsonStringCountRule;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rule;
 
 class APIPathFormRequest extends FormRequest
 {
     use CastInputData;
-
-    /**
-     * Determine if the user is authorized to make this request.
-     */
-    public function authorize(): bool
-    {
-        return true;
-    }
+    use StoresDungeonRouteMapObject;
 
     public function prepareForValidation(): void
     {
@@ -34,7 +27,7 @@ class APIPathFormRequest extends FormRequest
         return [
             'floor_id' => [
                 'required',
-                Rule::exists(Floor::class, 'id'),
+                $this->getDungeonRouteFloorExistsRule(),
             ],
             'polyline'       => 'required|array',
             'polyline.color' => [
@@ -58,5 +51,15 @@ class APIPathFormRequest extends FormRequest
             ],
             'linked_awakened_obelisk_id' => 'nullable|int',
         ];
+    }
+
+    protected function getDungeonRouteLimitType(): DungeonRouteLimitType
+    {
+        return DungeonRouteLimitType::Paths;
+    }
+
+    protected function getMapObjectRouteParameter(): string
+    {
+        return 'path';
     }
 }

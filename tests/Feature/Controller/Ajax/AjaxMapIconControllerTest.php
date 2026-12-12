@@ -20,7 +20,6 @@ use Illuminate\Support\Facades\Event;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
-use Teapot\StatusCode;
 use Tests\Feature\Controller\DungeonRouteTestBase;
 
 #[Group('Controller')]
@@ -63,7 +62,7 @@ final class AjaxMapIconControllerTest extends DungeonRouteTestBase
             $response = $this->delete($this->mapIconUrl($this->dungeonRoute, $mapIcon));
 
             // Assert - the client is told it failed, and the icon is still there to delete again
-            $response->assertStatus(StatusCode::NOT_FOUND);
+            $response->assertInternalServerError();
             $this->assertEquals(1, $this->dungeonRoute->mapIcons()->count());
         } finally {
             // Remove only the listener registered above - DungeonRouteChange::flushEventListeners()
@@ -590,6 +589,49 @@ final class AjaxMapIconControllerTest extends DungeonRouteTestBase
             MapIcon::query()->whereKey($mapIcon->id)->delete();
             $this->deleteMappingChangeLogs($mapIcon);
             $team->delete();
+        }
+    }
+
+    #[Test]
+    public function delete_givenATeamMapIconThroughADungeonRouteAsTeamCollaborator_returnsForbiddenAndKeepsIt(): void
+    {
+        // Arrange - the route is a sandbox anyone may edit, so only the icon's own delete policy can refuse
+        $team = Team::create([
+            'name'         => sprintf('Ajax map icon test %s', uniqid()),
+            'public_key'   => Team::generateRandomPublicKey(),
+            'invite_code'  => Team::generateRandomPublicKey(12, 'invite_code'),
+            'description'  => 'Created by AjaxMapIconControllerTest',
+            'icon_file_id' => -1,
+            'default_role' => TeamUserRole::Member,
+        ]);
+        $mapIcon = MapIcon::factory()->create([
+            'dungeon_route_id'   => null,
+            'team_id'            => $team->id,
+            'mapping_version_id' => null,
+            'floor_id'           => $this->randomNonFacadeFloor($this->dungeonRoute)->id,
+            'map_icon_type_id'   => $this->nonAdminMapIconType()->id,
+        ]);
+        $collaborator = User::factory()->create();
+        TeamUser::create([
+            'team_id' => $team->id,
+            'user_id' => $collaborator->id,
+            'role'    => TeamUserRole::Collaborator,
+        ]);
+
+        try {
+            $this->actingAs($collaborator);
+
+            // Act
+            $response = $this->delete($this->mapIconUrl($this->dungeonRoute, $mapIcon));
+
+            // Assert
+            $response->assertForbidden();
+            $this->assertDatabaseHas('map_icons', ['id' => $mapIcon->id]);
+        } finally {
+            MapIcon::query()->whereKey($mapIcon->id)->delete();
+            TeamUser::query()->where('team_id', $team->id)->delete();
+            $team->delete();
+            $collaborator->delete();
         }
     }
 

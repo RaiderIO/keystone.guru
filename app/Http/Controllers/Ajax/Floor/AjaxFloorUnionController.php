@@ -13,7 +13,6 @@ use App\Models\Mapping\MappingVersion;
 use App\Models\User;
 use App\Service\Coordinates\CoordinatesServiceInterface;
 use DB;
-use Exception;
 use Illuminate\Broadcasting\BroadcastException;
 use Illuminate\Contracts\Routing\ResponseFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -21,7 +20,6 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 use Override;
-use Teapot\StatusCode\Http;
 use Throwable;
 
 class AjaxFloorUnionController extends AjaxMappingModelBaseController
@@ -66,24 +64,20 @@ class AjaxFloorUnionController extends AjaxMappingModelBaseController
     public function delete(Request $request, MappingVersion $mappingVersion, FloorUnion $floorUnion)
     {
         return DB::transaction(static function () use ($floorUnion) {
-            try {
-                if ($floorUnion->delete()) {
-                    if (Auth::check()) {
-                        /** @var User $user */
-                        $user = Auth::getUser();
+            if ($floorUnion->delete()) {
+                if (Auth::check()) {
+                    /** @var User $user */
+                    $user = Auth::getUser();
 
-                        try {
-                            broadcast(new FloorUnionDeletedEvent($floorUnion->floor->dungeon, $user, $floorUnion));
-                        } catch (BroadcastException) {
-                            // Ignore broadcast failures
-                        }
+                    try {
+                        broadcast(new FloorUnionDeletedEvent($floorUnion->floor->dungeon, $user, $floorUnion));
+                    } catch (BroadcastException) {
+                        // Ignore broadcast failures
                     }
                 }
-
-                $result = response()->noContent();
-            } catch (Exception) {
-                $result = response(__('controller.generic.error.not_found'), Http::NOT_FOUND);
             }
+
+            $result = response()->noContent();
 
             return $result;
         });

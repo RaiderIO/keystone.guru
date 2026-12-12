@@ -11,14 +11,12 @@ use App\Models\MountableArea;
 use App\Models\User;
 use App\Service\Coordinates\CoordinatesServiceInterface;
 use DB;
-use Exception;
 use Illuminate\Broadcasting\BroadcastException;
 use Illuminate\Contracts\Routing\ResponseFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
-use Teapot\StatusCode\Http;
 use Throwable;
 
 class AjaxMountableAreaController extends AjaxMappingModelBaseController
@@ -26,7 +24,6 @@ class AjaxMountableAreaController extends AjaxMappingModelBaseController
     /**
      * @return MountableArea
      *
-     * @throws Exception
      * @throws Throwable
      */
     public function store(
@@ -62,27 +59,23 @@ class AjaxMountableAreaController extends AjaxMappingModelBaseController
     private function deleteMountableArea(Request $request, MappingVersion $mappingVersion, MountableArea $mountableArea)
     {
         return DB::transaction(function () use ($mountableArea) {
-            try {
-                if ($mountableArea->delete()) {
-                    // Trigger mapping changed event so the mapping gets saved across all environments
-                    $this->mappingChanged($mountableArea, null);
+            if ($mountableArea->delete()) {
+                // Trigger mapping changed event so the mapping gets saved across all environments
+                $this->mappingChanged($mountableArea, null);
 
-                    if (Auth::check()) {
-                        /** @var User $user */
-                        $user = Auth::user();
+                if (Auth::check()) {
+                    /** @var User $user */
+                    $user = Auth::user();
 
-                        try {
-                            broadcast(new MountableAreaDeletedEvent($mountableArea->floor->dungeon, $user, $mountableArea));
-                        } catch (BroadcastException) {
-                            // Ignore broadcast failures
-                        }
+                    try {
+                        broadcast(new MountableAreaDeletedEvent($mountableArea->floor->dungeon, $user, $mountableArea));
+                    } catch (BroadcastException) {
+                        // Ignore broadcast failures
                     }
                 }
-
-                $result = response()->noContent();
-            } catch (Exception) {
-                $result = response(__('controller.generic.error.not_found'), Http::NOT_FOUND);
             }
+
+            $result = response()->noContent();
 
             return $result;
         });

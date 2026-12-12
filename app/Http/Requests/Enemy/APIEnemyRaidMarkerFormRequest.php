@@ -2,19 +2,24 @@
 
 namespace App\Http\Requests\Enemy;
 
+use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\RaidMarker;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\In;
 
 class APIEnemyRaidMarkerFormRequest extends FormRequest
 {
     /**
-     * Determine if the user is authorized to make this request.
+     * Raid markers are part of the route, so only someone who may edit the route in the URL may set them.
      */
     public function authorize(): bool
     {
-        return true;
+        /** @var DungeonRoute $dungeonRoute */
+        $dungeonRoute = $this->route('dungeonRoute');
+
+        return Gate::forUser($this->user())->allows('edit', $dungeonRoute);
     }
 
     /**

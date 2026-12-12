@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers\Ajax;
 
+use App\Exceptions\LiveSession\LiveSessionBusyException;
 use App\Http\Controllers\Controller;
-use App\Http\Controllers\Traits\ScopesToDungeonRoute;
 use App\Http\Requests\OverpulledEnemy\OverpulledEnemyFormRequest;
 use App\Jobs\LiveSession\ProcessLiveSessionCombatLogBuffer;
 use App\Models\DungeonRoute\DungeonRoute;
@@ -16,24 +16,19 @@ use App\Service\LiveSession\LiveSessionCombatStateServiceInterface;
 use App\Service\LiveSession\LiveSessionStateServiceInterface;
 use App\Service\LiveSession\OverpulledEnemyServiceInterface;
 use Exception;
-use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Contracts\Routing\ResponseFactory;
 use Illuminate\Http\Response;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Gate;
-use Teapot\StatusCode\Http;
 
 class AjaxOverpulledEnemyController extends Controller
 {
-    use ScopesToDungeonRoute;
-
     /**
      * @return array<string, mixed>|Response
      *
-     * @throws AuthorizationException
+     * @throws LiveSessionBusyException
      *
      * @deprecated Overpulls are detected from the combat log by {@see \App\Service\LiveSession\LiveSessionOverpullDetectionService}.
      */
@@ -46,11 +41,6 @@ class AjaxOverpulledEnemyController extends Controller
         DungeonRoute                                  $dungeonRoute,
         LiveSession                                   $liveSession,
     ) {
-        $this->abortUnlessBelongsToDungeonRoute($dungeonRoute, $liveSession);
-
-        Gate::authorize('view', $dungeonRoute);
-        Gate::authorize('view', $liveSession);
-
         $validated  = $request->validated();
         $killZoneId = $request->getKillZone()->id;
 
@@ -71,8 +61,8 @@ class AjaxOverpulledEnemyController extends Controller
                     }
                 }
             }));
-        } catch (LockTimeoutException) {
-            return self::liveSessionBusyResponse();
+        } catch (LockTimeoutException $lockTimeoutException) {
+            throw new LiveSessionBusyException($lockTimeoutException);
         }
 
         // Broadcast only once the batch is committed, so no listener can read pre-commit state
@@ -84,7 +74,7 @@ class AjaxOverpulledEnemyController extends Controller
     /**
      * @return array<string, mixed>|ResponseFactory|Response
      *
-     * @throws AuthorizationException
+     * @throws LiveSessionBusyException
      *
      * @deprecated Overpulls are detected from the combat log by {@see \App\Service\LiveSession\LiveSessionOverpullDetectionService}.
      */
@@ -97,11 +87,6 @@ class AjaxOverpulledEnemyController extends Controller
         DungeonRoute                                  $dungeonRoute,
         LiveSession                                   $liveSession,
     ) {
-        $this->abortUnlessBelongsToDungeonRoute($dungeonRoute, $liveSession);
-
-        Gate::authorize('view', $dungeonRoute);
-        Gate::authorize('view', $liveSession);
-
         $result = response()->noContent();
 
         $validated = $request->validated();
@@ -134,10 +119,8 @@ class AjaxOverpulledEnemyController extends Controller
             if ($enemies->isNotEmpty() && !(bool)($validated['no_result'] ?? false)) {
                 $result = $overpulledEnemyService->getRouteCorrection($liveSession)->toArray();
             }
-        } catch (LockTimeoutException) {
-            $result = self::liveSessionBusyResponse();
-        } catch (Exception) {
-            $result = response(__('controller.generic.error.not_found'), Http::NOT_FOUND);
+        } catch (LockTimeoutException $lockTimeoutException) {
+            throw new LiveSessionBusyException($lockTimeoutException);
         }
 
         return $result;
@@ -156,14 +139,5 @@ class AjaxOverpulledEnemyController extends Controller
         if ($liveSessionStateService->broadcastState($liveSession, $user) === LiveSessionStateBroadcastResult::Failed) {
             ProcessLiveSessionCombatLogBuffer::dispatch($liveSession->id);
         }
-    }
-
-    /**
-     * Overpull detection or another viewer's edit held the session's overpulls for longer than the wait; nothing was
-     * changed, so the client may simply try again.
-     */
-    private static function liveSessionBusyResponse(): Response
-    {
-        return response(__('controller.overpulledenemy.error.live_session_busy'), Http::CONFLICT);
     }
 }

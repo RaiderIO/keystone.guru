@@ -608,7 +608,7 @@ final class AjaxOverpulledEnemyControllerTest extends DungeonRouteTestBase
     }
 
     #[Test]
-    public function delete_givenTheDismissalWriteThrows_returnsNotFoundAndDeletesNothing(): void
+    public function delete_givenTheDismissalWriteThrows_returnsServerErrorAndDeletesNothing(): void
     {
         // Arrange
         $enemies = $this->distinctEnemies(2);
@@ -624,8 +624,7 @@ final class AjaxOverpulledEnemyControllerTest extends DungeonRouteTestBase
         ]);
 
         // Assert
-        $response->assertNotFound();
-        $this->assertSame(__('controller.generic.error.not_found'), $response->getContent());
+        $response->assertInternalServerError();
         $this->assertEquals(2, LiveSessionOverpulledEnemy::query()->where('live_session_id', $this->liveSession->id)->count());
     }
 
