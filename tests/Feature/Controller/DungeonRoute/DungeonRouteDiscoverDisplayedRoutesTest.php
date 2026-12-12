@@ -157,7 +157,9 @@ final class DungeonRouteDiscoverDisplayedRoutesTest extends PublicTestCase
             'season popular'   => ['dungeonroutes.season.popular', ['gameVersion', 'season'], ['dungeonroutes']],
             'season new'       => ['dungeonroutes.season.new', ['gameVersion', 'season'], ['dungeonroutes']],
             'expansion'        => ['dungeonroutes.expansion', ['expansion'], ['dungeonroutes']],
-            'expansion season' => ['dungeonroutes.expansion.season', ['expansion', 'season'], ['dungeonroutes']],
+            'expansion season'         => ['dungeonroutes.expansion.season', ['expansion', 'season'], ['dungeonroutes']],
+            'expansion season popular' => ['dungeonroutes.expansion.season.popular', ['expansion', 'season'], ['dungeonroutes']],
+            'expansion season new'     => ['dungeonroutes.expansion.season.new', ['expansion', 'season'], ['dungeonroutes']],
         ];
     }
 
