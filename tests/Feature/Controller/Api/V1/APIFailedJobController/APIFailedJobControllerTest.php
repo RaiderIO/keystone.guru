@@ -6,11 +6,16 @@ use App\Models\Laratrust\Role;
 use App\Models\Queue\FailedJob;
 use App\Models\User;
 use App\Service\User\ApiTokenScope;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Carbon;
 use Illuminate\Testing\TestResponse;
+use InvalidArgumentException;
 use Laravel\Passport\Passport;
+use LogicException;
+use PDOException;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use RuntimeException;
 use Symfony\Component\HttpFoundation\Response;
 use Teapot\StatusCode;
 use Tests\Feature\Traits\UsesPassportKeys;
@@ -118,13 +123,16 @@ final class APIFailedJobControllerTest extends PublicTestCase
     }
 
     #[Test]
-    public function index_givenUserDataInPayloadAndExceptionMessage_returnsOnlyTheExceptionClassAndLocation(): void
+    public function index_givenQueryExceptionWithUserData_returnsOnlyTheOutermostExceptionClassAndLocation(): void
     {
-        // Arrange - a QueryException quotes its bindings on the first line, before the location
-        $headers   = $this->bearerOf();
-        $failedJob = FailedJob::factory()->forJob(self::JOB_RARE)->create([
+        // Arrange - a QueryException quotes its bindings in its message and wraps the PDOException that failed
+        $headers        = $this->bearerOf();
+        $pdoException   = new PDOException("SQLSTATE[23000]: Duplicate entry 'secret-pdo-6203'");
+        $queryLine      = __LINE__ + 1;
+        $queryException = new QueryException('mysql', 'insert into `users` (`email`) values (?)', ['secret-binding-6203'], $pdoException);
+        $failedJob      = FailedJob::factory()->forJob(self::JOB_RARE)->create([
             'payload'   => (string)json_encode(['displayName' => self::JOB_RARE, 'data' => ['command' => 'secret-payload-6203']]),
-            'exception' => "Illuminate\\Database\\QueryException: Duplicate entry 'secret-message-6203' (SQL: insert into users values (secret-message-6203)) in /var/www/vendor/laravel/framework/src/Illuminate/Database/Connection.php:825\nStack trace:\n#0 secret-trace-6203",
+            'exception' => (string)$queryException,
             'failed_at' => '2010-03-10 06:00:00',
         ]);
         $this->createdFailedJobIds[] = $failedJob->id;
@@ -135,10 +143,30 @@ final class APIFailedJobControllerTest extends PublicTestCase
         // Assert
         $response->assertOk();
         $this->assertStringNotContainsString('secret-payload-6203', (string)$response->getContent());
-        $this->assertStringNotContainsString('secret-message-6203', (string)$response->getContent());
-        $this->assertStringNotContainsString('secret-trace-6203', (string)$response->getContent());
-        $this->assertSame('Illuminate\\Database\\QueryException', $response->json('data.failed_jobs.0.latest_exception_class'));
-        $this->assertSame('/var/www/vendor/laravel/framework/src/Illuminate/Database/Connection.php:825', $response->json('data.failed_jobs.0.latest_exception_location'));
+        $this->assertStringNotContainsString('secret-binding-6203', (string)$response->getContent());
+        $this->assertStringNotContainsString('secret-pdo-6203', (string)$response->getContent());
+        $this->assertSame(QueryException::class, $response->json('data.failed_jobs.0.latest_exception_class'));
+        $this->assertSame(sprintf('%s:%d', __FILE__, $queryLine), $response->json('data.failed_jobs.0.latest_exception_location'));
+    }
+
+    #[Test]
+    public function index_givenThreeLevelExceptionChain_returnsTheOutermostException(): void
+    {
+        // Arrange
+        $headers   = $this->bearerOf();
+        $inner     = new InvalidArgumentException('innermost');
+        $middle    = new LogicException('middle', 0, $inner);
+        $outerLine = __LINE__ + 1;
+        $outer     = new RuntimeException('outermost', 0, $middle);
+        $this->createFailure(self::JOB_RARE, 'default', '2010-03-10 06:00:00', (string)$outer);
+
+        // Act
+        $response = $this->getFailedJobs(['from' => self::FIRST_DAY, 'to' => self::LAST_DAY], $headers);
+
+        // Assert
+        $response->assertOk();
+        $this->assertSame(RuntimeException::class, $response->json('data.failed_jobs.0.latest_exception_class'));
+        $this->assertSame(sprintf('%s:%d', __FILE__, $outerLine), $response->json('data.failed_jobs.0.latest_exception_location'));
     }
 
     #[Test]

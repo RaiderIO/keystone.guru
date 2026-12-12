@@ -19,6 +19,12 @@ class FailedJobRepository extends DatabaseRepository implements FailedJobReposit
     /** The line before `Stack trace:` ends with ` in <file>:<line>`, after the message's last line. */
     private const string EXCEPTION_LOCATION_PATTERN = '/ in (\/[A-Za-z0-9_\/.\-]+\.php):(\d+)$/';
 
+    /**
+     * `Throwable::__toString()` prints a chain innermost first and each wrapper after a blank line and `Next `, so the
+     * thrown exception is the last block.
+     */
+    private const string OUTERMOST_EXCEPTION_SQL = "SUBSTRING_INDEX(`exception`, CONCAT(CHAR(10), CHAR(10), 'Next '), -1)";
+
     public function __construct()
     {
         parent::__construct(FailedJob::class);
@@ -38,9 +44,15 @@ class FailedJobRepository extends DatabaseRepository implements FailedJobReposit
             ->toBase()
             ->select(['id', 'queue', 'failed_at'])
             ->selectRaw("CASE WHEN JSON_VALID(`payload`) THEN JSON_UNQUOTE(JSON_EXTRACT(`payload`, '$.displayName')) END AS `job_class`")
-            ->selectRaw('LEFT(SUBSTRING_INDEX(`exception`, CHAR(10), 1), ?) AS `exception_first_line`', [self::EXCEPTION_SNIPPET_MAX_LENGTH])
             ->selectRaw(
-                "RIGHT(SUBSTRING_INDEX(SUBSTRING_INDEX(`exception`, CONCAT(CHAR(10), 'Stack trace:'), 1), CHAR(10), -1), ?) AS `exception_location_line`",
+                sprintf('LEFT(SUBSTRING_INDEX(%s, CHAR(10), 1), ?) AS `exception_first_line`', self::OUTERMOST_EXCEPTION_SQL),
+                [self::EXCEPTION_SNIPPET_MAX_LENGTH],
+            )
+            ->selectRaw(
+                sprintf(
+                    "RIGHT(SUBSTRING_INDEX(SUBSTRING_INDEX(%s, CONCAT(CHAR(10), 'Stack trace:'), 1), CHAR(10), -1), ?) AS `exception_location_line`",
+                    self::OUTERMOST_EXCEPTION_SQL,
+                ),
                 [self::EXCEPTION_SNIPPET_MAX_LENGTH],
             )
             ->where('failed_at', '>=', $from)
