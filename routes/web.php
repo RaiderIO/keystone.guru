@@ -881,8 +881,8 @@ Route::middleware(['viewcachebuster', 'language', 'debugbarmessagelogger', 'read
 
                 Route::put('/killzone/mass', [AjaxKillZoneController::class, 'storeAll']);
                 Route::post('/killzone', [AjaxKillZoneController::class, 'store']);
-                Route::put('/killzone/{killZone}', [AjaxKillZoneController::class, 'store']);
-                Route::delete('/killzone/{killZone}', [AjaxKillZoneController::class, 'delete']);
+                Route::put('/killzone/{killZone}', [AjaxKillZoneController::class, 'store'])->scopeBindings();
+                Route::delete('/killzone/{killZone}', [AjaxKillZoneController::class, 'delete'])->scopeBindings();
                 Route::delete('/killzone', [AjaxKillZoneController::class, 'deleteAll']);
 
                 Route::post('/mapicon', [AjaxMapIconController::class, 'dungeonRouteStore']);

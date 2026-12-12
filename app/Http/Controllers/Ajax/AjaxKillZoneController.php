@@ -5,10 +5,11 @@ namespace App\Http\Controllers\Ajax;
 use App\Events\Models\KillZone\KillZoneDeletedEvent;
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\Traits\ChangesDungeonRoute;
-use App\Http\Controllers\Traits\ScopesToDungeonRoute;
+use App\Http\Requests\KillZone\AjaxKillZoneFormRequest;
+use App\Http\Requests\KillZone\AjaxKillZoneMassFormRequest;
 use App\Http\Requests\KillZone\APIDeleteAllFormRequest;
-use App\Http\Requests\KillZone\APIKillZoneFormRequest;
-use App\Http\Requests\KillZone\APIKillZoneMassFormRequest;
+use App\Http\Requests\KillZone\KillZoneDeleteFormRequest;
+use App\Http\Requests\KillZone\KillZonePathsFormRequest;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\KillZone\KillZone;
 use App\Models\KillZone\KillZoneEnemy;
@@ -23,20 +24,16 @@ use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Broadcasting\BroadcastException;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Contracts\Routing\ResponseFactory;
-use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Gate;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 use Teapot\StatusCode\Http;
 
 class AjaxKillZoneController extends Controller
 {
     use ChangesDungeonRoute;
-    use ScopesToDungeonRoute;
 
     /**
      * @return list<list<array{lat: float, lng: float, floor_id: int|null}>|array{points: list<array{lat: float, lng: float, floor_id: int|null}>, transport: true}>
@@ -61,44 +58,27 @@ class AjaxKillZoneController extends Controller
      * @return array<string, mixed>
      */
     public function paths(
+        KillZonePathsFormRequest     $request,
         KillZonePathServiceInterface $killZonePathService,
         RequestViewContextInterface  $requestViewContext,
         DungeonRoute                 $dungeonRoute,
     ): array {
-        Gate::authorize('view', $dungeonRoute);
-
         return [
             'killzone_paths' => $this->getKillZonePaths($killZonePathService, $requestViewContext, $dungeonRoute),
         ];
     }
 
     /**
-     * Authorizes a kill zone create/update once, up front, before any storage side effect runs. An
-     * existing kill zone must belong to the route named in the request.
-     */
-    private function authorizeKillZoneEdit(DungeonRoute $dungeonRoute, ?KillZone $killZone): void
-    {
-        $this->abortUnlessBelongsToDungeonRoute($dungeonRoute, $killZone);
-
-        Gate::authorize('edit', $dungeonRoute);
-    }
-
-    /**
-     * @throws AuthorizationException
      * @throws \Exception
      */
     public function store(
         KillZoneServiceInterface     $killZoneService,
         KillZonePathServiceInterface $killZonePathService,
         RequestViewContextInterface  $requestViewContext,
-        APIKillZoneFormRequest       $request,
+        AjaxKillZoneFormRequest      $request,
         DungeonRoute                 $dungeonRoute,
         ?KillZone                    $killZone = null,
     ): KillZone|Response {
-        // Outside the try/catch on purpose: an authorization failure must surface as a 403, not be
-        // rewritten into the 404 below.
-        $this->authorizeKillZoneEdit($dungeonRoute, $killZone);
-
         try {
             $data = $request->validated();
             // Make sure that if we're unsetting all enemies from the killzone, it's handled differently
@@ -152,20 +132,14 @@ class AjaxKillZoneController extends Controller
 
     /**
      * @return array<string, mixed>|ResponseFactory|Response|null
-     *
-     * @throws AuthorizationException
      */
     public function storeAll(
         KillZoneServiceInterface     $killZoneService,
         KillZonePathServiceInterface $killZonePathService,
         RequestViewContextInterface  $requestViewContext,
-        APIKillZoneMassFormRequest   $request,
+        AjaxKillZoneMassFormRequest  $request,
         DungeonRoute                 $dungeonRoute,
     ) {
-        // Fast-fail on the URL's own route before parsing the batch; each item below must then
-        // belong to this route, since a batch entry's id could name a kill zone of any route.
-        Gate::authorize('edit', $dungeonRoute);
-
         $validated = $request->validated();
         $user      = $request->user();
 
@@ -195,12 +169,6 @@ class AjaxKillZoneController extends Controller
                 $killZones = new Collection();
                 foreach ($validated['killzones'] ?? [] as $index => $killZoneData) {
                     try {
-                        /** @var KillZone|null $existingKillZone */
-                        $existingKillZone = isset($killZoneData['id'])
-                            ? KillZone::find($killZoneData['id'])
-                            : null;
-                        $this->abortUnlessBelongsToDungeonRoute($dungeonRoute, $existingKillZone);
-
                         // Unset the enemies since we're quicker to update that in bulk here
                         $kzDataWithoutEnemies = $killZoneData;
                         unset($kzDataWithoutEnemies['enemies']);
@@ -319,15 +287,10 @@ class AjaxKillZoneController extends Controller
         KillZoneServiceInterface     $killZoneService,
         KillZonePathServiceInterface $killZonePathService,
         RequestViewContextInterface  $requestViewContext,
-        Request                      $request,
+        KillZoneDeleteFormRequest    $request,
         DungeonRoute                 $dungeonRoute,
         KillZone                     $killZone,
     ) {
-        $this->abortUnlessBelongsToDungeonRoute($dungeonRoute, $killZone);
-
-        // Edit intentional; don't use delete rule because team members shouldn't be able to delete someone else's map comment
-        Gate::authorize('edit', $dungeonRoute);
-
         try {
             $enemyForces = $killZoneService->deleteKillZone($dungeonRoute, $killZone, $request->user());
         } catch (KillZoneDeleteRefusedException $exception) {
@@ -360,8 +323,6 @@ class AjaxKillZoneController extends Controller
 
     /**
      * @return array<string, mixed>|Application|ResponseFactory|Response
-     *
-     * @throws AuthorizationException
      */
     public function deleteAll(
         KillZonePathServiceInterface $killZonePathService,
@@ -369,77 +330,68 @@ class AjaxKillZoneController extends Controller
         APIDeleteAllFormRequest      $request,
         DungeonRoute                 $dungeonRoute,
     ) {
-        Gate::authorize('edit', $dungeonRoute);
+        try {
+            // Clearing a route is six writes per pull plus the route itself;
+            // without a transaction a failure part-way through left the route
+            // half-cleared, with no way for the client to tell how far it got (#4260)
+            DB::transaction(function () use ($dungeonRoute, $request): void {
+                // Queried rather than read off $dungeonRoute's relation: Model::delete() flips
+                // `exists` to false and that survives a rollback, so a retried attempt would
+                // iterate the same already-"deleted" instances, delete nothing, and still report
+                // the route as cleared (#4250)
+                $killZones = KillZone::query()
+                    ->where('dungeon_route_id', $dungeonRoute->id)
+                    ->get();
 
-        $validated = $request->validated();
+                // Deleted one at a time - a mass delete on the relation skips KillZone::deleting, which
+                // is what cleans up the kill zone's enemies and spells
+                foreach ($killZones as $killZone) {
+                    $killZone->delete();
+                }
 
-        if ($validated['confirm'] === 'yes') {
-            try {
-                // Clearing a route is six writes per pull plus the route itself;
-                // without a transaction a failure part-way through left the route
-                // half-cleared, with no way for the client to tell how far it got (#4260)
-                DB::transaction(function () use ($dungeonRoute): void {
-                    // Queried rather than read off $dungeonRoute's relation: Model::delete() flips
-                    // `exists` to false and that survives a rollback, so a retried attempt would
-                    // iterate the same already-"deleted" instances, delete nothing, and still report
-                    // the route as cleared (#4250)
-                    $killZones = KillZone::query()
-                        ->where('dungeon_route_id', $dungeonRoute->id)
-                        ->get();
-
-                    // Deleted one at a time - a mass delete on the relation skips KillZone::deleting, which
-                    // is what cleans up the kill zone's enemies and spells
+                $user = $request->user();
+                if ($user instanceof User) {
                     foreach ($killZones as $killZone) {
-                        $killZone->delete();
+                        $this->dungeonRouteChanged($dungeonRoute, $killZone, null);
                     }
 
-                    if (Auth::check()) {
-                        /** @var User $user */
-                        $user = Auth::user();
+                    // afterCommit: collaborators must not be told the route was cleared while a
+                    // rollback or a retried attempt can still put every pull back
+                    DB::afterCommit(static function () use ($dungeonRoute, $user, $killZones): void {
                         foreach ($killZones as $killZone) {
-                            $this->dungeonRouteChanged($dungeonRoute, $killZone, null);
-                        }
-
-                        // afterCommit: collaborators must not be told the route was cleared while a
-                        // rollback or a retried attempt can still put every pull back
-                        DB::afterCommit(static function () use ($dungeonRoute, $user, $killZones): void {
-                            foreach ($killZones as $killZone) {
-                                try {
-                                    broadcast(new KillZoneDeletedEvent($dungeonRoute, $user, $killZone));
-                                } catch (BroadcastException) {
-                                    // Ignore broadcast failures
-                                }
+                            try {
+                                broadcast(new KillZoneDeletedEvent($dungeonRoute, $user, $killZone));
+                            } catch (BroadcastException) {
+                                // Ignore broadcast failures
                             }
-                        });
-                    }
+                        }
+                    });
+                }
 
-                    $dungeonRoute->load('killZones');
+                $dungeonRoute->load('killZones');
 
-                    // Query builder, timestamp included rather than touch(): $dungeonRoute outlives
-                    // this closure, so on a retry Eloquent would find it clean and write nothing (#4250)
-                    $now = Carbon::now();
-                    DungeonRoute::query()->whereKey($dungeonRoute->id)->update([
-                        'enemy_forces'       => 0,
-                        'updated_at'         => $now,
-                        'content_updated_at' => $now,
-                    ]);
-                    $dungeonRoute->setAttribute('enemy_forces', 0);
-                }, 3);
+                // Query builder, timestamp included rather than touch(): $dungeonRoute outlives
+                // this closure, so on a retry Eloquent would find it clean and write nothing (#4250)
+                $now = Carbon::now();
+                DungeonRoute::query()->whereKey($dungeonRoute->id)->update([
+                    'enemy_forces'       => 0,
+                    'updated_at'         => $now,
+                    'content_updated_at' => $now,
+                ]);
+                $dungeonRoute->setAttribute('enemy_forces', 0);
+            }, 3);
 
-                // Deliberately outside the transaction: this only reads, and holding row locks on
-                // kill_zones/kill_zone_enemies/dungeon_routes while it walks the route's floors and
-                // floor unions would widen the very lock window the retries above exist to absorb
-                $result = [
-                    'enemy_forces'   => 0,
-                    'killzone_paths' => $this->getKillZonePaths($killZonePathService, $requestViewContext, $dungeonRoute),
-                ];
-            } catch (\Exception $exception) {
-                report($exception);
+            // Deliberately outside the transaction: this only reads, and holding row locks on
+            // kill_zones/kill_zone_enemies/dungeon_routes while it walks the route's floors and
+            // floor unions would widen the very lock window the retries above exist to absorb
+            $result = [
+                'enemy_forces'   => 0,
+                'killzone_paths' => $this->getKillZonePaths($killZonePathService, $requestViewContext, $dungeonRoute),
+            ];
+        } catch (\Exception $exception) {
+            report($exception);
 
-                $result = response(__('controller.generic.error.not_found'), Http::NOT_FOUND);
-            }
-        } else {
-            $result = response('You must confirm before deleting all pulls', Http::BAD_REQUEST);
+            $result = response(__('controller.generic.error.not_found'), Http::NOT_FOUND);
         }
 
         return $result;

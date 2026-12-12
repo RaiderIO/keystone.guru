@@ -8,17 +8,22 @@ use App\Models\User;
 use App\Rules\VanityKeyRule;
 use Auth;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\File;
 
 class TeamFormRequest extends FormRequest
 {
     /**
-     * Determine if the user is authorized to make this request.
+     * Anyone logged in may create a team; changing one's details takes a team moderator or a site admin.
      */
     public function authorize(): bool
     {
-        return Auth::check();
+        $team = $this->route('team');
+
+        return $team instanceof Team
+            ? Gate::forUser($this->user())->allows('update', $team)
+            : $this->user() !== null;
     }
 
     protected function prepareForValidation(): void

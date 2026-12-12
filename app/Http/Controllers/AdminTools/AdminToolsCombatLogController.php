@@ -35,19 +35,15 @@ class AdminToolsCombatLogController extends Controller
         AdminToolsCombatLogRouteEnemyFailuresRequest $request,
         FloorResolutionServiceInterface              $floorResolutionService,
     ): RedirectResponse {
-        $dungeon = app(RequestViewContextInterface::class)->getCurrentDungeonContext();
+        $dungeon = $request->getDungeon();
 
-        if ($request->has('dungeon_id') && (int)$request->input('dungeon_id') !== $dungeon->id) {
+        if ($request->isForOtherDungeon()) {
             return redirect()->route('admin.tools.combatlog.route.enemy_failures.view', [
                 'dungeon_id' => $dungeon->id,
             ]);
         }
 
-        $mappingVersion = $request->getMappingVersion() ?? $dungeon->getCurrentMappingVersion(app(RequestViewContextInterface::class)->getCurrentUserGameVersion(), $request->user());
-
-        abort_if($mappingVersion === null, 404);
-        // A mapping version of another dungeon makes no sense here - and would build the wrong map context below
-        abort_if($mappingVersion->dungeon_id !== $dungeon->id, 404);
+        $mappingVersion = $request->getMappingVersion();
 
         $defaultFloor = $floorResolutionService->resolveDefaultFloor($dungeon, $mappingVersion, app(RequestViewContextInterface::class)->getMapFacadeStyle());
 
@@ -63,19 +59,15 @@ class AdminToolsCombatLogController extends Controller
         FloorResolutionServiceInterface              $floorResolutionService,
         string                                       $floorIndex,
     ): RedirectResponse|View {
-        $dungeon = app(RequestViewContextInterface::class)->getCurrentDungeonContext();
+        $dungeon = $request->getDungeon();
 
-        if ($request->has('dungeon_id') && (int)$request->input('dungeon_id') !== $dungeon->id) {
+        if ($request->isForOtherDungeon()) {
             return redirect()->route('admin.tools.combatlog.route.enemy_failures.view', [
                 'dungeon_id' => $dungeon->id,
             ]);
         }
 
-        $mappingVersion = $request->getMappingVersion() ?? $dungeon->getCurrentMappingVersion(app(RequestViewContextInterface::class)->getCurrentUserGameVersion(), $request->user());
-
-        abort_if($mappingVersion === null, 404);
-        // A mapping version of another dungeon makes no sense here - and would build the wrong map context below
-        abort_if($mappingVersion->dungeon_id !== $dungeon->id, 404);
+        $mappingVersion = $request->getMappingVersion();
 
         $resolvedFloor = $floorResolutionService->resolveRequestedFloor($dungeon, $mappingVersion, $floorIndex, app(RequestViewContextInterface::class)->getMapFacadeStyle());
 
@@ -109,19 +101,15 @@ class AdminToolsCombatLogController extends Controller
         AdminToolsCombatLogRouteEnemyResolutionsRequest $request,
         FloorResolutionServiceInterface                 $floorResolutionService,
     ): RedirectResponse {
-        $dungeon = app(RequestViewContextInterface::class)->getCurrentDungeonContext();
+        $dungeon = $request->getDungeon();
 
-        if ($request->has('dungeon_id') && (int)$request->input('dungeon_id') !== $dungeon->id) {
+        if ($request->isForOtherDungeon()) {
             return redirect()->route('admin.tools.combatlog.route.enemy_resolutions.view', [
                 'dungeon_id' => $dungeon->id,
             ]);
         }
 
-        $mappingVersion = $request->getMappingVersion() ?? $dungeon->getCurrentMappingVersion(app(RequestViewContextInterface::class)->getCurrentUserGameVersion(), $request->user());
-
-        abort_if($mappingVersion === null, 404);
-        // A mapping version of another dungeon makes no sense here - and would build the wrong map context below
-        abort_if($mappingVersion->dungeon_id !== $dungeon->id, 404);
+        $mappingVersion = $request->getMappingVersion();
 
         $defaultFloor = $floorResolutionService->resolveDefaultFloor($dungeon, $mappingVersion, app(RequestViewContextInterface::class)->getMapFacadeStyle());
 
@@ -137,18 +125,15 @@ class AdminToolsCombatLogController extends Controller
         FloorResolutionServiceInterface                 $floorResolutionService,
         string                                          $floorIndex,
     ): RedirectResponse|View {
-        $dungeon = app(RequestViewContextInterface::class)->getCurrentDungeonContext();
+        $dungeon = $request->getDungeon();
 
-        if ($request->has('dungeon_id') && (int)$request->input('dungeon_id') !== $dungeon->id) {
+        if ($request->isForOtherDungeon()) {
             return redirect()->route('admin.tools.combatlog.route.enemy_resolutions.view', [
                 'dungeon_id' => $dungeon->id,
             ]);
         }
 
-        $mappingVersion = $request->getMappingVersion() ?? $dungeon->getCurrentMappingVersion(app(RequestViewContextInterface::class)->getCurrentUserGameVersion(), $request->user());
-
-        abort_if($mappingVersion === null, 404);
-        abort_if($mappingVersion->dungeon_id !== $dungeon->id, 404);
+        $mappingVersion = $request->getMappingVersion();
 
         $resolvedFloor = $floorResolutionService->resolveRequestedFloor($dungeon, $mappingVersion, $floorIndex, app(RequestViewContextInterface::class)->getMapFacadeStyle());
 

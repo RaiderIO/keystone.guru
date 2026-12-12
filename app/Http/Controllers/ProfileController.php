@@ -10,6 +10,9 @@ use App\Features\CreatorProfiles;
 use App\Features\Notifications;
 use App\Http\Requests\CreatorProfileFormRequest;
 use App\Http\Requests\NotificationPreferencesFormRequest;
+use App\Http\Requests\Profile\ProfileDeleteFormRequest;
+use App\Http\Requests\Profile\ProfileLeaveToSocialLinkFormRequest;
+use App\Http\Requests\Profile\ProfileUpdatePrivacyFormRequest;
 use App\Http\Requests\ProfileApiTokenFormRequest;
 use App\Http\Requests\ProfileChangePasswordFormRequest;
 use App\Http\Requests\ProfileFormRequest;
@@ -60,6 +63,7 @@ use Illuminate\View\View;
 use Laravel\Passport\Passport;
 use Laravel\Passport\Token;
 use Laravel\Pennant\Feature;
+use RuntimeException;
 use Session;
 
 class ProfileController extends Controller
@@ -169,10 +173,8 @@ class ProfileController extends Controller
     /**
      * The page between a creator's link and the site it points at, naming the destination before the visitor goes there.
      */
-    public function leaveToSocialLink(User $user, UserSocialLink $socialLink): View
+    public function leaveToSocialLink(ProfileLeaveToSocialLinkFormRequest $request, User $user, UserSocialLink $socialLink): View
     {
-        abort_if($socialLink->getHref() === null, 404);
-
         return view('profile.leave', [
             'user'       => $user,
             'socialLink' => $socialLink,
@@ -232,8 +234,6 @@ class ProfileController extends Controller
         DungeonRouteRepositoryInterface $dungeonRouteRepository,
         LiveSessionRepositoryInterface  $liveSessionRepository,
     ): RedirectResponse {
-        Gate::authorize('update', $user);
-
         $validated     = $request->validated();
         $previousEmail = $user->email;
 
@@ -329,20 +329,18 @@ class ProfileController extends Controller
                 Log::warning('Reverb server is probably not running!');
             }
         } else {
-            abort(500, __('controller.profile.flash.unexpected_error_when_saving'));
+            throw new RuntimeException(__('controller.profile.flash.unexpected_error_when_saving'));
         }
 
         return redirect()->route('profile.edit');
     }
 
-    public function updatePrivacy(Request $request, User $user): RedirectResponse
+    public function updatePrivacy(ProfileUpdatePrivacyFormRequest $request, User $user): RedirectResponse
     {
-        Gate::authorize('update', $user);
-
         $user->analytics_cookie_opt_out = $request->boolean('analytics_cookie_opt_out');
 
         if (!$user->save()) {
-            abort(500, __('controller.profile.flash.unexpected_error_when_saving'));
+            throw new RuntimeException(__('controller.profile.flash.unexpected_error_when_saving'));
         } else {
             Session::flash('status', __('controller.profile.flash.privacy_settings_updated'));
         }
@@ -355,8 +353,6 @@ class ProfileController extends Controller
         User                               $user,
         NotificationServiceInterface       $notificationService,
     ): RedirectResponse {
-        Gate::authorize('update', $user);
-
         $notificationService->updatePreferences(
             $user,
             $request->boolean('notifications_enabled'),
@@ -398,7 +394,7 @@ class ProfileController extends Controller
             $userPinnedDungeonRouteCollectionRepository,
         ): void {
             if (!$user->save()) {
-                abort(500, __('controller.profile.flash.unexpected_error_when_saving'));
+                throw new RuntimeException(__('controller.profile.flash.unexpected_error_when_saving'));
             }
 
             $user->socialLinks()->delete();
@@ -484,12 +480,10 @@ class ProfileController extends Controller
     /**
      * @throws Exception
      */
-    public function delete(Request $request, UserRepositoryInterface $userRepository): RedirectResponse
+    public function delete(ProfileDeleteFormRequest $request, UserRepositoryInterface $userRepository): RedirectResponse
     {
         /** @var User $user */
-        $user = Auth::getUser();
-
-        Gate::authorize('delete', $user);
+        $user = $request->user();
 
         try {
             $userRepository->findOrFail($user->id)->delete();

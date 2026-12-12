@@ -7,6 +7,7 @@ use App\Models\Floor\Floor;
 use App\Models\KillZone\KillZone;
 use App\Models\Spell\Spell;
 use App\Service\Coordinates\CoordinatesService;
+use Illuminate\Auth\Access\Response;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
@@ -18,7 +19,7 @@ class APIKillZoneFormRequest extends FormRequest
     /**
      * Determine if the user is authorized to make this request.
      */
-    public function authorize(): bool
+    public function authorize(): bool|Response
     {
         return true;
     }

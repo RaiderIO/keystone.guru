@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Events\LiveSession\InviteEvent;
+use App\Http\Requests\LiveSession\LiveSessionCreateFormRequest;
+use App\Http\Requests\LiveSession\LiveSessionViewFormRequest;
 use App\Models\Dungeon;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\LiveSession\LiveSession;
@@ -12,45 +14,33 @@ use App\Service\Floor\FloorResolutionServiceInterface;
 use App\Service\MapContext\MapContextServiceInterface;
 use App\Service\Reverb\ReverbHttpApiServiceInterface;
 use App\Service\View\RequestViewContextInterface;
-use Auth;
 use Exception;
-use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Broadcasting\BroadcastException;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Contracts\View\Factory;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Log;
-use Teapot\StatusCode;
 
 class LiveSessionController extends Controller
 {
-    /**
-     * @throws AuthorizationException
-     */
     public function create(
-        Request                       $request,
+        LiveSessionCreateFormRequest  $request,
         Dungeon                       $dungeon,
         DungeonRoute                  $dungeonroute,
         ?string                       $title,
         ReverbHttpApiServiceInterface $reverbHttpApiService,
     ): RedirectResponse {
-        Gate::authorize('view', $dungeonroute);
+        /** @var User $user */
+        $user = $request->user();
 
         $liveSession = LiveSession::create([
             'dungeon_route_id' => $dungeonroute->id,
-            'user_id'          => Auth::id(),
+            'user_id'          => $user->id,
             'public_key'       => LiveSession::generateRandomPublicKey(),
         ]);
 
         // If the team is set for this route, invite all team members that are currently viewing this route to join
-        /** @var User|null $user */
-        $user = Auth::user();
-        if ($user === null) {
-            abort(403);
-        }
 
         if ($dungeonroute->team instanceof Team && $dungeonroute->team->isUserMember($user)) {
             try {
@@ -96,11 +86,9 @@ class LiveSessionController extends Controller
 
     /**
      * @return Application|Factory|View|RedirectResponse
-     *
-     * @throws AuthorizationException
      */
     public function view(
-        Request                         $request,
+        LiveSessionViewFormRequest      $request,
         MapContextServiceInterface      $mapContextService,
         RequestViewContextInterface     $requestViewContext,
         FloorResolutionServiceInterface $floorResolutionService,
@@ -126,11 +114,9 @@ class LiveSessionController extends Controller
 
     /**
      * @return Application|Factory|View|RedirectResponse
-     *
-     * @throws AuthorizationException
      */
     public function viewFloor(
-        Request                         $request,
+        LiveSessionViewFormRequest      $request,
         MapContextServiceInterface      $mapContextService,
         RequestViewContextInterface     $requestViewContext,
         FloorResolutionServiceInterface $floorResolutionService,
@@ -140,25 +126,6 @@ class LiveSessionController extends Controller
         LiveSession                     $liveSession,
         string                          $floorIndex,
     ) {
-        Gate::authorize('view', $dungeonroute);
-
-        try {
-            Gate::authorize('view', $liveSession);
-        } catch (AuthorizationException) { // @phpstan-ignore catch.neverThrown
-            abort(StatusCode::GONE);
-        }
-
-        // In case someone edits the url to something funky
-        if ($dungeonroute->id !== $liveSession->dungeon_route_id) {
-            abort(404);
-        }
-
-        // It's broken - get rid of it
-        if ($liveSession->dungeonRoute === null) { // @phpstan-ignore identical.alwaysFalse (no foreign keys: the route row can be missing)
-            $liveSession->delete();
-            abort(404);
-        }
-
         $resolvedFloor = $floorResolutionService->resolveRequestedFloor($dungeonroute->dungeon, $dungeonroute->getMappingVersionOrFail(), $floorIndex, app(RequestViewContextInterface::class)->getMapFacadeStyle());
 
         // Note: this does NOT redirect to a canonical URL when the resolved floor merely doesn't
