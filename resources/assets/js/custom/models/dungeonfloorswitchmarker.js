@@ -31,18 +31,10 @@ class DungeonFloorSwitchMarker extends Icon {
         this.mouseOver = false;
 
         this.label = 'DungeonFloorSwitchMarker';
-        // Listen for floor changes
-        getState().register('floorid:changed', this, function () {
-            // Invalidate the cache
-            self._cachedAttributes = null;
-            // Rebuild the popup so that we have proper
-            self._assignPopup();
-        });
-
         // The tooltip may be bound before target_floor_id is loaded (attributes are assigned in
         // order and map_icon_type_id's setter eagerly refreshes the visual/tooltip), which bakes
         // in the 'unknown floor' fallback text. Rebind once all attributes have loaded.
-        this.register('object:initialized', this, function () {
+        this.register(MapObject.SIGNALS.OBJECT_INITIALIZED, this, function () {
             self.bindTooltip();
 
             // The two-way icon depends on the linked marker's hidden_in_facade, and either marker of a pair
@@ -56,14 +48,26 @@ class DungeonFloorSwitchMarker extends Icon {
 
         // Icon only redraws a visible marker, and the two-way icon is decided before the markers are shown
         this._refreshVisualOnShown = this._refreshVisual.bind(this);
-        this.register('shown', this, this._refreshVisualOnShown);
+        this.register(MapObject.SIGNALS.SHOWN, this, this._refreshVisualOnShown);
 
         if (getState().isEchoEnabled()) {
-            getState().getEchoHandler().register('mouseposition:received', this, this._mousePositionReceived.bind(this));
+            getState().getEchoHandler().register(EchoHandler.SIGNALS.MOUSEPOSITION_RECEIVED, this, this._mousePositionReceived.bind(this));
         }
 
         // Whenever we have to display which users are on this floor, these users are on here
         this.usersOnThisFloor = [];
+    }
+
+    /**
+     * @inheritDoc
+     */
+    _onFloorIdChanged(floorIdChangedEvent) {
+        super._onFloorIdChanged(floorIdChangedEvent);
+
+        // Invalidate the cache
+        this._cachedAttributes = null;
+        // Rebuild the popup so that we have proper
+        this._assignPopup();
     }
 
     /**
@@ -383,12 +387,12 @@ class DungeonFloorSwitchMarker extends Icon {
 
     cleanup() {
         super.cleanup();
-        getState().unregister('floorid:changed', this);
-        this.unregister('object:initialized', this);
-        this.unregister('shown', this, this._refreshVisualOnShown);
+        getState().unregister(StateManager.SIGNALS.FLOORID_CHANGED, this);
+        this.unregister(MapObject.SIGNALS.OBJECT_INITIALIZED, this);
+        this.unregister(MapObject.SIGNALS.SHOWN, this, this._refreshVisualOnShown);
 
         if (getState().isEchoEnabled()) {
-            getState().getEchoHandler().unregister('mouseposition:received', this);
+            getState().getEchoHandler().unregister(EchoHandler.SIGNALS.MOUSEPOSITION_RECEIVED, this);
         }
     }
 }

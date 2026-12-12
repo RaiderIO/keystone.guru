@@ -87,6 +87,6 @@ class EnemyVisualIcon extends Signalable {
     }
 
     cleanup() {
-
+        super.cleanup();
     }
 }

@@ -1,3 +1,4 @@
+const {signalsOf} = require('../../test/signals');
 // ---------------------------------------------------------------------------
 // Coverage for the MapObject base class - the visibility/filter chain that every
 // map object on every map inherits (#3674, phase 2 continuation of #3292).
@@ -29,62 +30,33 @@ global.Attribute = class Attribute {
     }
 };
 
-// 1c. A working - if small - stand-in for Signalable. MapObject registers on its own
-// signals from the constructor and emits 'shown'/'hidden' from setVisible(), so a
-// stub that swallows signals would not exercise those paths. It mirrors the real
-// signalable.js on the parts a test can observe: listeners receive the
-// `{name, context, data}` wrapper (NOT the raw payload), and unregister() takes an
-// optional `fn` to narrow the removal. Emitted signals are additionally recorded on
-// `_emittedSignals` so tests can assert on them.
-global.Signalable = class Signalable {
+// 1c. The real Signalable, recording what it emits on `_emittedSignals` so tests can assert on it. MapObject
+// registers on its own signals from the constructor and emits 'shown'/'hidden' from setVisible(), so those paths
+// run for real.
+global.Signalable = class RecordingSignalable extends require('../signalable').Signalable {
     constructor() {
-        this._signals = [];
+        super();
         this._emittedSignals = [];
-        this._cleanedUp = false;
-    }
-
-    register(names, listener, fn) {
-        for (const name of Array.isArray(names) ? names : [names]) {
-            this._signals.push({name, listener, callback: fn});
-        }
-    }
-
-    unregister(names, listener, fn = null) {
-        for (const name of Array.isArray(names) ? names : [names]) {
-            this._signals = this._signals.filter((caller) => !(
-                caller.name === name && caller.listener === listener && (fn === null || caller.callback === fn)
-            ));
-        }
     }
 
     signal(name, data = {}) {
         this._emittedSignals.push({event: name, data});
 
-        for (const caller of this._signals) {
-            if (caller.name === name) {
-                caller.callback({name: name, context: this, data: data});
-            }
-        }
-    }
-
-    _cleanupSignals() {
-        this._signals = [];
-    }
-
-    cleanup() {
-        this._cleanedUp = true;
+        super.signal(name, data);
     }
 };
 
 // 1d. The constructor asserts `map instanceof DungeonMap`; the fake map below is built
 // from this stub so the assert holds instead of spamming the console.
 global.DungeonMap = class DungeonMap {
+    static SIGNALS = signalsOf('DungeonMap');
 };
 
 // 1e. loadRemoteMapObject() converts numeric strings through util.js' isNumeric(), and save()'s error
 // path checks the map context against MapContextDungeonRoute before falling back to defaultAjaxErrorFn().
 global.isNumeric = require('../util').isNumeric;
 global.MapContextDungeonRoute = class MapContextDungeonRoute {
+    static SIGNALS = signalsOf('MapContextDungeonRoute');
 };
 
 const {MapObject} = require('./mapobject');
@@ -174,7 +146,7 @@ function makeMapObject(properties = {}, map = null) {
     return Object.assign(mapObject, properties);
 }
 
-const signalsOf = (mapObject, event) => mapObject._emittedSignals.filter((signal) => signal.event === event);
+const emittedSignalsOf = (mapObject, event) => mapObject._emittedSignals.filter((signal) => signal.event === event);
 
 describe('MapObject.shouldBeVisible - floor filter', () => {
     it('hides an object that lives on another floor', () => {
@@ -340,8 +312,8 @@ describe('MapObject.setVisible', () => {
         mapObject.setVisible(true);
 
         expect(mapObject.isVisible()).toBe(true);
-        expect(signalsOf(mapObject, 'shown')).toHaveLength(1);
-        expect(signalsOf(mapObject, 'hidden')).toHaveLength(0);
+        expect(emittedSignalsOf(mapObject, 'shown')).toHaveLength(1);
+        expect(emittedSignalsOf(mapObject, 'hidden')).toHaveLength(0);
     });
 
     it('signals hidden when the object becomes invisible', () => {
@@ -352,7 +324,7 @@ describe('MapObject.setVisible', () => {
         mapObject.setVisible(false);
 
         expect(mapObject.isVisible()).toBe(false);
-        expect(signalsOf(mapObject, 'hidden')).toHaveLength(1);
+        expect(emittedSignalsOf(mapObject, 'hidden')).toHaveLength(1);
     });
 
     it('does not signal again when the visibility did not change', () => {
@@ -362,7 +334,7 @@ describe('MapObject.setVisible', () => {
         mapObject.setVisible(true);
         mapObject.setVisible(true);
 
-        expect(signalsOf(mapObject, 'shown')).toHaveLength(1);
+        expect(emittedSignalsOf(mapObject, 'shown')).toHaveLength(1);
     });
 
     it('signals hidden when a freshly constructed object is set to invisible', () => {
@@ -373,7 +345,7 @@ describe('MapObject.setVisible', () => {
 
         mapObject.setVisible(false);
 
-        expect(signalsOf(mapObject, 'hidden')).toHaveLength(1);
+        expect(emittedSignalsOf(mapObject, 'hidden')).toHaveLength(1);
     });
 });
 
@@ -530,7 +502,7 @@ describe('MapObject.loadRemoteMapObject', () => {
         mapObject.loadRemoteMapObject({id: 6});
 
         expect(mapObject.isInitialized()).toBe(true);
-        expect(signalsOf(mapObject, 'object:initialized')).toHaveLength(1);
+        expect(emittedSignalsOf(mapObject, 'object:initialized')).toHaveLength(1);
     });
 
     it('signals object:initialized only once every attribute has loaded, nested ones included', () => {
@@ -546,7 +518,7 @@ describe('MapObject.loadRemoteMapObject', () => {
         mapObject.loadRemoteMapObject({polyline: {color: '#ff0000'}, description: 'Pull 1'});
 
         expect(descriptionWhenInitialized).toBe('Pull 1');
-        expect(signalsOf(mapObject, 'object:initialized')).toHaveLength(1);
+        expect(emittedSignalsOf(mapObject, 'object:initialized')).toHaveLength(1);
     });
 
     it('does not initialize from an empty remote object', () => {
@@ -559,7 +531,7 @@ describe('MapObject.loadRemoteMapObject', () => {
 
         expect(consoleWarn).toHaveBeenCalledWith('Unable to parse empty remoteMapObject');
         expect(mapObject.isInitialized()).toBe(false);
-        expect(signalsOf(mapObject, 'object:initialized')).toHaveLength(0);
+        expect(emittedSignalsOf(mapObject, 'object:initialized')).toHaveLength(0);
     });
 });
 
@@ -575,7 +547,7 @@ describe('MapObject.setSynced', () => {
         expect(mapObject.synced).toBe(true);
         expect(mapObject.bindTooltip).toHaveBeenCalledTimes(1);
         expect(mapObject._assignPopup).toHaveBeenCalledTimes(1);
-        expect(signalsOf(mapObject, 'object:changed')).toEqual([{event: 'object:changed', data: {mass_save: true}}]);
+        expect(emittedSignalsOf(mapObject, 'object:changed')).toEqual([{event: 'object:changed', data: {mass_save: true}}]);
     });
 
     it('only records the state when unsynced', () => {
@@ -589,7 +561,7 @@ describe('MapObject.setSynced', () => {
 
         expect(mapObject.synced).toBe(false);
         expect(mapObject.bindTooltip).toHaveBeenCalledTimes(1);
-        expect(signalsOf(mapObject, 'object:changed')).toHaveLength(1);
+        expect(emittedSignalsOf(mapObject, 'object:changed')).toHaveLength(1);
     });
 });
 
@@ -668,7 +640,7 @@ describe('MapObject.save and delete', () => {
         expect(ajaxOptions.type).toBe('PUT');
         expect(ajaxOptions.url).toBe('/ajax/abc123/killzone/7');
         expect(ajaxOptions.data).toEqual({color: '#ff0000'});
-        expect(signalsOf(mapObject, 'save:beforesend')).toHaveLength(1);
+        expect(emittedSignalsOf(mapObject, 'save:beforesend')).toHaveLength(1);
     });
 
     it('creates a new object through a POST to the collection url', () => {
@@ -710,7 +682,7 @@ describe('MapObject.save and delete', () => {
         expect(mapObject.id).toBe(9);
         expect(mapObject.synced).toBe(true);
         expect(mapObject.map.leafletMap.closePopup).toHaveBeenCalledTimes(1);
-        expect(signalsOf(mapObject, 'save:success')).toEqual([{event: 'save:success', data: {json: {id: '9'}}}]);
+        expect(emittedSignalsOf(mapObject, 'save:success')).toEqual([{event: 'save:success', data: {json: {id: '9'}}}]);
         expect(mapObject.onSaveSuccess).toHaveBeenCalledWith({id: '9'});
     });
 
@@ -724,7 +696,7 @@ describe('MapObject.save and delete', () => {
 
         expect(mapObject.synced).toBe(false);
         expect(global.defaultAjaxErrorFn).toHaveBeenCalledWith(xhr, 'error', 'Internal Server Error');
-        expect(signalsOf(mapObject, 'save:error')).toHaveLength(1);
+        expect(emittedSignalsOf(mapObject, 'save:error')).toHaveLength(1);
     });
 
     it('never saves or deletes a local object', () => {
@@ -735,7 +707,7 @@ describe('MapObject.save and delete', () => {
         mapObject.delete();
 
         expect(global.$.ajax).not.toHaveBeenCalled();
-        expect(signalsOf(mapObject, 'save:beforesend')).toHaveLength(0);
+        expect(emittedSignalsOf(mapObject, 'save:beforesend')).toHaveLength(0);
     });
 
     it('deletes through a DELETE to its own url and cleans up once it succeeded', () => {
@@ -749,8 +721,8 @@ describe('MapObject.save and delete', () => {
 
         expect(ajaxOptions.url).toBe('/ajax/abc123/killzone/7');
         expect(ajaxOptions.data).toEqual({_method: 'DELETE'});
-        expect(signalsOf(mapObject, 'object:deleted')).toEqual([{event: 'object:deleted', data: {mass_delete: false}}]);
-        expect(signalsOf(mapObject, 'delete:success')).toHaveLength(1);
+        expect(emittedSignalsOf(mapObject, 'object:deleted')).toEqual([{event: 'object:deleted', data: {mass_delete: false}}]);
+        expect(emittedSignalsOf(mapObject, 'delete:success')).toHaveLength(1);
         expect(mapObject.cleanup).toHaveBeenCalledTimes(1);
     });
 
@@ -766,6 +738,6 @@ describe('MapObject.save and delete', () => {
         expect(ajaxOptions.url).toBe('/ajax/admin/enemy/7');
         expect(mapObject.synced).toBe(false);
         expect(global.defaultAjaxErrorFn).toHaveBeenCalledWith(xhr, 'error', 'Internal Server Error');
-        expect(signalsOf(mapObject, 'delete:success')).toHaveLength(0);
+        expect(emittedSignalsOf(mapObject, 'delete:success')).toHaveLength(0);
     });
 });

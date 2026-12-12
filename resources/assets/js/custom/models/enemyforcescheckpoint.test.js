@@ -1,3 +1,4 @@
+const {signalsOf} = require('../../test/signals');
 // EnemyForcesCheckpoint delegates its rendering (pill icon, satellite pill, tooltip text) to
 // EnemyForcesCheckpointVisual - see enemyvisuals/enemyforcescheckpointvisual.test.js for the
 // rendering behavior itself. What's left here is the model's own data accessors, plus the thin
@@ -7,6 +8,8 @@
 // touches at LOAD time, then require the source.
 
 global.VersionableMapObject = class VersionableMapObject {
+    static SIGNALS = signalsOf('VersionableMapObject');
+
     constructor(map, layer) {
         this.map = map;
         this.layer = layer;

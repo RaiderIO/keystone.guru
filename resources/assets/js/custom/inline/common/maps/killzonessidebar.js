@@ -343,7 +343,7 @@ class CommonMapsKillzonessidebar extends InlineCode {
             this._addKillZone(killZone);
 
             // Listen to changes in the killzone
-            killZone.register(['killzone:enemyadded', 'killzone:enemyremoved', 'killzone:enemieschanged', 'killzone:spellschanged', 'object:changed'], this, function (killZoneChangedEvent) {
+            killZone.register([KillZone.SIGNALS.KILLZONE_ENEMYADDED, KillZone.SIGNALS.KILLZONE_ENEMYREMOVED, KillZone.SIGNALS.KILLZONE_ENEMIESCHANGED, KillZone.SIGNALS.KILLZONE_SPELLSCHANGED, MapObject.SIGNALS.OBJECT_CHANGED], this, function (killZoneChangedEvent) {
                 // Ignore killzones that haven't saved yet
                 if (killZoneChangedEvent.context.id <= 0) {
                     return;
@@ -509,15 +509,15 @@ class CommonMapsKillzonessidebar extends InlineCode {
             getState().setPullsSidebarFloorSwitchVisibility($(this).is(':checked'));
         });
 
-        getState().register('killzonesnumberstyle:changed', this, function () {
+        getState().register(StateManager.SIGNALS.KILLZONESNUMBERSTYLE_CHANGED, this, function () {
             self._updatePullTexts();
         });
 
-        getState().register('pullssidebarfloorswitchvisibility:changed', this, function () {
+        getState().register(StateManager.SIGNALS.PULLSSIDEBARFLOORSWITCHVISIBILITY_CHANGED, this, function () {
             self._rebuildFloorSwitches();
         });
 
-        this.map.register('map:mapstatechanged', this, function (mapStateChangedEvent) {
+        this.map.register(DungeonMap.SIGNALS.MAP_MAPSTATECHANGED, this, function (mapStateChangedEvent) {
             // Update the UI based on the new map states
             let previousMapState = mapStateChangedEvent.data.previousMapState;
             if (previousMapState instanceof EnemySelection) {
@@ -532,11 +532,11 @@ class CommonMapsKillzonessidebar extends InlineCode {
 
         let killZoneMapObjectGroup = this.map.mapObjectGroupManager.getKillZoneMapObjectGroup();
         // User interface action created a new killzone
-        killZoneMapObjectGroup.register('killzone:new', this, function (killZoneCreatedEvent) {
+        killZoneMapObjectGroup.register(KillZoneMapObjectGroup.SIGNALS.KILLZONE_NEW, this, function (killZoneCreatedEvent) {
             // We do not know the ID before this so we cannot scroll to the new killzone instantly
             self._newPullKillZone = killZoneCreatedEvent.data.newKillZone;
         });
-        killZoneMapObjectGroup.register(['object:add', 'save:success'], this, function (killZoneSaveSuccessEvent) {
+        killZoneMapObjectGroup.register([MapObjectGroup.SIGNALS.OBJECT_ADD, MapObjectGroup.SIGNALS.SAVE_SUCCESS], this, function (killZoneSaveSuccessEvent) {
             // Ignore killzones that haven't saved yet
             if (killZoneSaveSuccessEvent.data.object.id <= 0) {
                 return;
@@ -545,7 +545,7 @@ class CommonMapsKillzonessidebar extends InlineCode {
             self._onKillZoneSaved(killZoneSaveSuccessEvent.data.object);
         });
         // If the killzone was deleted, get rid of our display too
-        killZoneMapObjectGroup.register('object:deleted', this, function (killZoneDeletedEvent) {
+        killZoneMapObjectGroup.register(MapObjectGroup.SIGNALS.OBJECT_DELETED, this, function (killZoneDeletedEvent) {
             let isMassDelete = killZoneDeletedEvent.data.hasOwnProperty('mass_delete') && killZoneDeletedEvent.data.mass_delete;
 
             let killZone = killZoneDeletedEvent.data.object;
@@ -558,11 +558,11 @@ class CommonMapsKillzonessidebar extends InlineCode {
             }
 
             // Stop listening to changes in the killzone
-            killZone.unregister(['killzone:enemyadded', 'killzone:enemyremoved', 'killzone:enemieschanged', 'object:changed'], self);
+            killZone.unregister([KillZone.SIGNALS.KILLZONE_ENEMYADDED, KillZone.SIGNALS.KILLZONE_ENEMYREMOVED, KillZone.SIGNALS.KILLZONE_ENEMIESCHANGED, KillZone.SIGNALS.KILLZONE_SPELLSCHANGED, MapObject.SIGNALS.OBJECT_CHANGED], self);
         });
 
         killZoneMapObjectGroup.register([
-            'killzone:obsoleteenemychanged'
+            KillZoneMapObjectGroup.SIGNALS.KILLZONE_OBSOLETEENEMYCHANGED
         ], this, function (overpulledEnemyChangedEvent) {
             self._refreshKillZone(overpulledEnemyChangedEvent.data.killzone);
         });
@@ -724,12 +724,12 @@ class CommonMapsKillzonessidebar extends InlineCode {
     cleanup() {
         console.assert(this instanceof CommonMapsKillzonessidebar, 'this is not a CommonMapsKillzonessidebar', this);
 
-        this.map.unregister('map:mapstatechanged', this);
-        // this.map.unregister('map:beforerefresh', this);
+        this.map.unregister(DungeonMap.SIGNALS.MAP_MAPSTATECHANGED, this);
+        // this.map.unregister(DungeonMap.SIGNALS.MAP_BEFOREREFRESH, this);
         let killZoneMapObjectGroup = this.map.mapObjectGroupManager.getKillZoneMapObjectGroup();
-        killZoneMapObjectGroup.unregister(['object:add', 'object:deleted', 'killzone:new', 'killzone:overpulledenemyadded', 'killzone:overpulledenemyremoved'], this);
+        killZoneMapObjectGroup.unregister([MapObjectGroup.SIGNALS.OBJECT_ADD, MapObjectGroup.SIGNALS.OBJECT_DELETED, KillZoneMapObjectGroup.SIGNALS.KILLZONE_NEW, KillZoneMapObjectGroup.SIGNALS.KILLZONE_OVERPULLEDENEMYADDED, KillZoneMapObjectGroup.SIGNALS.KILLZONE_OVERPULLEDENEMYREMOVED], this);
 
-        getState().unregister('killzonesnumberstyle:changed', this);
+        getState().unregister(StateManager.SIGNALS.KILLZONESNUMBERSTYLE_CHANGED, this);
 
         $(document).off('keydown.killzonessidebar');
     }

@@ -25,19 +25,19 @@ class LiveSessionStateManager extends Signalable {
         /** @type {EchoHandler|null} */
         this._echoHandler = getState().getEchoHandler() ?? null;
         if (this._echoHandler !== null) {
-            this._echoHandler.register('presence:subscribed', this, function () {
+            this._echoHandler.register(EchoHandler.SIGNALS.PRESENCE_SUBSCRIBED, this, function () {
                 self.refreshState();
             });
         }
 
-        this.map.register('map:mapobjectgroupsloaded', this, function () {
+        this.map.register(DungeonMap.SIGNALS.MAP_MAPOBJECTGROUPSLOADED, this, function () {
             self._isMapLoaded = true;
             self.applyCurrentState();
         });
 
         // While the user is picking overpulled enemies, applying a state would undo the picks they have not saved
         // yet. Once they are being saved, the broadcast the save causes is the state that matters.
-        this.map.register('map:mapstatechanged', this, function (mapStateChangedEvent) {
+        this.map.register(DungeonMap.SIGNALS.MAP_MAPSTATECHANGED, this, function (mapStateChangedEvent) {
             let previousMapState = mapStateChangedEvent.data.previousMapState;
             if (previousMapState instanceof SelectKillZoneEnemySelectionOverpull && !previousMapState.hasChanges()) {
                 self.applyCurrentState();
@@ -185,12 +185,14 @@ class LiveSessionStateManager extends Signalable {
     }
 
     cleanup() {
-        this.map.unregister('map:mapobjectgroupsloaded', this);
-        this.map.unregister('map:mapstatechanged', this);
+        this.map.unregister(DungeonMap.SIGNALS.MAP_MAPOBJECTGROUPSLOADED, this);
+        this.map.unregister(DungeonMap.SIGNALS.MAP_MAPSTATECHANGED, this);
 
         if (this._echoHandler !== null) {
-            this._echoHandler.unregister('presence:subscribed', this);
+            this._echoHandler.unregister(EchoHandler.SIGNALS.PRESENCE_SUBSCRIBED, this);
         }
+
+        super.cleanup();
     }
 }
 

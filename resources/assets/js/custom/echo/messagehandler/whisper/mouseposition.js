@@ -25,7 +25,7 @@ class MousePositionHandler extends WhisperMessageHandler {
 
         // Mobile does not have a mouse so we can't send anything
         if (!isMobile()) {
-            this.echo.map.register('map:mapobjectgroupsloaded', this, function () {
+            this.echo.map.register(DungeonMap.SIGNALS.MAP_MAPOBJECTGROUPSLOADED, this, function () {
                 self.echo.map.leafletMap.on('mousemove', function (mouseMoveEvent) {
                     let currTime = (new Date()).getTime();
 
@@ -48,7 +48,7 @@ class MousePositionHandler extends WhisperMessageHandler {
         }
 
         // Mobile can receive mouse positions though
-        this.register('message:received', this, this._onReceive.bind(this));
+        this.register(MessageHandler.SIGNALS.MESSAGE_RECEIVED, this, this._onReceive.bind(this));
     }
 
     /**

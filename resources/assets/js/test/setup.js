@@ -40,3 +40,16 @@ require('../handlebars-translation-helper').registerTranslationHelper(require('h
 
 // util.js's abbreviateNumber is a bundle global that the route picker and route table call bare.
 globalThis.abbreviateNumber = require('../custom/util').abbreviateNumber;
+
+// The real Signalable, with its debug checks on so an undeclared or misspelled signal fails the test.
+globalThis.appDebug = true;
+globalThis.Signalable = require('../custom/signalable').Signalable;
+
+// Signal constants live on the emitting classes, which the sources reach as bare globals. Give every one a stand-in
+// carrying the real SIGNALS until a test installs the class itself (or its own stub, with `signalsOf()`).
+const {signalsOf, SIGNAL_SOURCES} = require('./signals');
+for (const className of Object.keys(SIGNAL_SOURCES)) {
+    globalThis[className] = globalThis[className] ?? {[className]: class {
+        static SIGNALS = signalsOf(className);
+    }}[className];
+}

@@ -16,7 +16,7 @@ class SearchFilterExcludedEnemies extends SearchFilter {
         for (let index in this.enemyMapObjectGroup.objects) {
             let enemy = this.enemyMapObjectGroup.objects[index];
 
-            enemy.register('excluded:changed', this, this._excludedChanged.bind(this));
+            enemy.register(Enemy.SIGNALS.EXCLUDED_CHANGED, this, this._excludedChanged.bind(this));
         }
     }
 

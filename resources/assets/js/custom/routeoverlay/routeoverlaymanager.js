@@ -39,6 +39,12 @@
  * - routeoverlaymanager:enemyindexchanged {enemyIds: Number[]} the enemies whose ring changed
  */
 class RouteOverlayManager extends Signalable {
+    static SIGNALS = Object.freeze({
+        ...Signalable.SIGNALS,
+        ROUTEOVERLAYMANAGER_CHANGED: 'routeoverlaymanager:changed',
+        ROUTEOVERLAYMANAGER_ENEMYINDEXCHANGED: 'routeoverlaymanager:enemyindexchanged',
+    });
+
     /**
      * @param map {DungeonMap}
      * @param maxRoutes {Number} Capped at the number of slots in c.map.routeOverlay.slots
@@ -338,7 +344,7 @@ class RouteOverlayManager extends Signalable {
         this._updateEnemyIndex();
         this._applyEmphasis();
         this._refreshEnemyRings();
-        this.signal('routeoverlaymanager:changed', {change: change, overlay: overlay});
+        this.signal(RouteOverlayManager.SIGNALS.ROUTEOVERLAYMANAGER_CHANGED, {change: change, overlay: overlay});
     }
 
     /**
@@ -440,7 +446,7 @@ class RouteOverlayManager extends Signalable {
 
         if (changedEnemyIds.length > 0) {
             this._refreshEnemyVisuals(changedEnemyIds);
-            this.signal('routeoverlaymanager:enemyindexchanged', {enemyIds: changedEnemyIds});
+            this.signal(RouteOverlayManager.SIGNALS.ROUTEOVERLAYMANAGER_ENEMYINDEXCHANGED, {enemyIds: changedEnemyIds});
         }
     }
 

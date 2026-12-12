@@ -7,8 +7,7 @@ class AdminEnemyForcesCheckpoint extends EnemyForcesCheckpoint {
         // Draws the lines from this checkpoint to each of its member enemies.
         this.enemyConnections = new AdminEnemyConnections(c.map.adminenemyforcescheckpoint.polylineOptions);
 
-        getState().register('floorid:changed', this, this.redrawConnectionsToEnemies.bind(this));
-        this.map.register('map:mapstatechanged', this, this.redrawConnectionsToEnemies.bind(this));
+        this.map.register(DungeonMap.SIGNALS.MAP_MAPSTATECHANGED, this, this.redrawConnectionsToEnemies.bind(this));
     }
 
     /**
@@ -118,7 +117,6 @@ class AdminEnemyForcesCheckpoint extends EnemyForcesCheckpoint {
 
         this.removeExistingConnectionsToEnemies();
 
-        getState().unregister('floorid:changed', this);
-        this.map.unregister('map:mapstatechanged', this);
+        this.map.unregister(DungeonMap.SIGNALS.MAP_MAPSTATECHANGED, this);
     }
 }

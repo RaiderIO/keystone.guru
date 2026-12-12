@@ -48,10 +48,10 @@ class CommonMapsRoutelegend extends InlineCode {
      * @param routeOverlayManager {RouteOverlayManager|null}
      */
     setRouteOverlayManager(routeOverlayManager) {
-        this.routeOverlayManager?.unregister('routeoverlaymanager:changed', this);
+        this.routeOverlayManager?.unregister(RouteOverlayManager.SIGNALS.ROUTEOVERLAYMANAGER_CHANGED, this);
 
         this.routeOverlayManager = routeOverlayManager;
-        this.routeOverlayManager?.register('routeoverlaymanager:changed', this, this.refresh.bind(this));
+        this.routeOverlayManager?.register(RouteOverlayManager.SIGNALS.ROUTEOVERLAYMANAGER_CHANGED, this, this.refresh.bind(this));
 
         this.refresh();
     }
@@ -81,7 +81,7 @@ class CommonMapsRoutelegend extends InlineCode {
     }
 
     cleanup() {
-        this.routeOverlayManager?.unregister('routeoverlaymanager:changed', this);
+        this.routeOverlayManager?.unregister(RouteOverlayManager.SIGNALS.ROUTEOVERLAYMANAGER_CHANGED, this);
     }
 
     /**

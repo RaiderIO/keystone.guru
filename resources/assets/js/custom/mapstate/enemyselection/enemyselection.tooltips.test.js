@@ -11,8 +11,6 @@
 
 // Only `Signalable` is needed at load time (for `extends`); everything else these classes touch lives
 // inside constructors/methods that these tests never run.
-global.Signalable = class Signalable {
-};
 global.LeafletKillZoneIconEditMode = {};
 global.MDTEnemyIconSelected = {};
 

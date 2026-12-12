@@ -59,7 +59,7 @@ class AdminEnemyMultiEdit {
         this.map.leafletMap.on(ENEMY_MULTI_SELECT_DRAWN_EVENT, this._onSelectionDrawn);
 
         let self = this;
-        this.map.register('map:mapstatechanged', this, function (mapStateChangedEvent) {
+        this.map.register(DungeonMap.SIGNALS.MAP_MAPSTATECHANGED, this, function (mapStateChangedEvent) {
             if (self._mapState !== null && mapStateChangedEvent.data.previousMapState === self._mapState) {
                 self._closePopup();
             }
@@ -251,7 +251,7 @@ class AdminEnemyMultiEdit {
         for (let enemy of enemies) {
             for (let name in values) {
                 enemy._setValue(name, values[name]);
-                enemy.signal('property:changed', {name: name, value: values[name]});
+                enemy.signal(MapObject.SIGNALS.PROPERTY_CHANGED, {name: name, value: values[name]});
             }
 
             enemy.save();
@@ -270,7 +270,7 @@ class AdminEnemyMultiEdit {
     cleanup() {
         this._closePopup();
         this.map.leafletMap.off(ENEMY_MULTI_SELECT_DRAWN_EVENT, this._onSelectionDrawn);
-        this.map.unregister('map:mapstatechanged', this);
+        this.map.unregister(DungeonMap.SIGNALS.MAP_MAPSTATECHANGED, this);
     }
 }
 

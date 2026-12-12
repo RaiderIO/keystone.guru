@@ -3,6 +3,11 @@
  * @property {String} message
  */
 class MessageHandler extends Signalable {
+    static SIGNALS = Object.freeze({
+        ...Signalable.SIGNALS,
+        MESSAGE_RECEIVED: 'message:received',
+    });
+
     /**
      * @param echo {EchoHandler}
      * @param message {String}
@@ -56,7 +61,7 @@ class MessageHandler extends Signalable {
                 echoUser.setFloorId(message.floor_id);
             }
 
-            this.signal('message:received', {message: message});
+            this.signal(MessageHandler.SIGNALS.MESSAGE_RECEIVED, {message: message});
         }
     }
 }

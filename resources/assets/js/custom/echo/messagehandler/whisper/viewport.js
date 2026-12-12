@@ -5,12 +5,12 @@ class ViewPortHandler extends WhisperMessageHandler {
 
         let self = this;
 
-        this.echo.map.register('map:mapobjectgroupsloaded', this, function () {
+        this.echo.map.register(DungeonMap.SIGNALS.MAP_MAPOBJECTGROUPSLOADED, this, function () {
             self.echo.map.leafletMap.on('moveend', self._sendViewPort.bind(self));
             self.echo.map.leafletMap.on('zoomlevelschange', self._sendViewPort.bind(self));
         });
 
-        this.register('message:received', this, this._onReceive.bind(this));
+        this.register(MessageHandler.SIGNALS.MESSAGE_RECEIVED, this, this._onReceive.bind(this));
     }
 
     /**

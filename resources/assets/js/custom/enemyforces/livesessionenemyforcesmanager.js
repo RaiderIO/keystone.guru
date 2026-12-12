@@ -7,19 +7,19 @@ class LiveSessionEnemyForcesManager extends EnemyForcesManager {
         // The enemies' initial overpulled/obsolete state is applied during map object group load. We must wait
         // until everything is loaded so that the kill zones have finished accumulating the base enemy forces
         // before we compute an override based on overpulled/obsolete enemies.
-        this.map.register('map:mapobjectgroupsloaded', this, function () {
+        this.map.register(DungeonMap.SIGNALS.MAP_MAPOBJECTGROUPSLOADED, this, function () {
             let enemyMapObjectGroup = self.map.mapObjectGroupManager.getByName(MAP_OBJECT_GROUP_ENEMY);
 
             // Attach to enemies that may be added later
-            enemyMapObjectGroup.register('object:add', self, function (addEvent) {
-                addEvent.data.object.register(['overpulled:changed', 'obsolete:changed'], self,
+            enemyMapObjectGroup.register(MapObjectGroup.SIGNALS.OBJECT_ADD, self, function (addEvent) {
+                addEvent.data.object.register([Enemy.SIGNALS.OVERPULLED_CHANGED, Enemy.SIGNALS.OBSOLETE_CHANGED], self,
                     self._recalculateEnemyForcesOverride.bind(self));
             });
 
             // Attach to all enemies that are already loaded
             for (let key in enemyMapObjectGroup.objects) {
                 if (enemyMapObjectGroup.objects.hasOwnProperty(key)) {
-                    enemyMapObjectGroup.objects[key].register(['overpulled:changed', 'obsolete:changed'], self,
+                    enemyMapObjectGroup.objects[key].register([Enemy.SIGNALS.OVERPULLED_CHANGED, Enemy.SIGNALS.OBSOLETE_CHANGED], self,
                         self._recalculateEnemyForcesOverride.bind(self));
                 }
             }
@@ -67,14 +67,14 @@ class LiveSessionEnemyForcesManager extends EnemyForcesManager {
     cleanup() {
         super.cleanup();
 
-        this.map.unregister('map:mapobjectgroupsloaded', this);
+        this.map.unregister(DungeonMap.SIGNALS.MAP_MAPOBJECTGROUPSLOADED, this);
 
         let enemyMapObjectGroup = this.map.mapObjectGroupManager.getByName(MAP_OBJECT_GROUP_ENEMY);
-        enemyMapObjectGroup.unregister('object:add', this);
+        enemyMapObjectGroup.unregister(MapObjectGroup.SIGNALS.OBJECT_ADD, this);
 
         for (let key in enemyMapObjectGroup.objects) {
             if (enemyMapObjectGroup.objects.hasOwnProperty(key)) {
-                enemyMapObjectGroup.objects[key].unregister(['overpulled:changed', 'obsolete:changed'], this);
+                enemyMapObjectGroup.objects[key].unregister([Enemy.SIGNALS.OVERPULLED_CHANGED, Enemy.SIGNALS.OBSOLETE_CHANGED], this);
             }
         }
     }

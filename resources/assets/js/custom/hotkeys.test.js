@@ -1,3 +1,4 @@
+const {signalsOf} = require('../test/signals');
 // hotkeys.js patches Leaflet's keyboard handler at load time, so real Leaflet replaces the setup.js stub first.
 global.L = require('leaflet');
 global.window.L = global.L;
@@ -15,6 +16,7 @@ globalThis.Hotkeys = Hotkeys;
 globalThis.MapControl = class MapControl {
 };
 globalThis.DungeonMap = class DungeonMap {
+    static SIGNALS = signalsOf('DungeonMap');
 };
 globalThis.c = {
     map: {

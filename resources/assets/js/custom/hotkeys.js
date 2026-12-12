@@ -17,11 +17,16 @@ L.Map.Keyboard.prototype.keyCodes.zoomOut = L.Map.Keyboard.prototype.keyCodes.zo
  */
 
 class Hotkeys extends Signalable {
+    static SIGNALS = Object.freeze({
+        ...Signalable.SIGNALS,
+        HOTKEY_PRESSED: 'hotkey:pressed',
+    });
+
     constructor(map) {
         super();
         this.map = map;
 
-        this.map.register('map:refresh', this, (this._mapRefreshed).bind(this));
+        this.map.register(DungeonMap.SIGNALS.MAP_REFRESH, this, (this._mapRefreshed).bind(this));
         /** @type {DrawTool[]} */
         this.tools = [];
     }
@@ -79,7 +84,7 @@ class Hotkeys extends Signalable {
                 button.dispatchEvent(new MouseEvent('click', {bubbles: true, cancelable: true}));
             }
 
-            this.signal('hotkey:pressed', {
+            this.signal(Hotkeys.SIGNALS.HOTKEY_PRESSED, {
                 tool: tool,
                 event: keyEvent
             });

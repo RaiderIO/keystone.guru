@@ -128,7 +128,7 @@ class CommonMapsDungeonroutesearchsidebar extends SearchInlineBase {
         if (this.routeCompare !== null) {
             this.routeOverlayManager = new RouteOverlayManager(this.map, this.routeCompare.maxRoutes);
             this.map.routeOverlayManager = this.routeOverlayManager;
-            this.routeOverlayManager.register('routeoverlaymanager:changed', this, this._refreshCompareLink.bind(this));
+            this.routeOverlayManager.register(RouteOverlayManager.SIGNALS.ROUTEOVERLAYMANAGER_CHANGED, this, this._refreshCompareLink.bind(this));
         }
 
         let self = this;
@@ -154,7 +154,7 @@ class CommonMapsDungeonroutesearchsidebar extends SearchInlineBase {
         this.map.setMapState(
             this.enemySelectionMapState
         );
-        this.enemySelectionMapState.register('enemyselection:enemyselected', this, this._enemySelected.bind(this));
+        this.enemySelectionMapState.register(EnemySelection.SIGNALS.ENEMYSELECTION_ENEMYSELECTED, this, this._enemySelected.bind(this));
     }
 
     searchWithFilters(filters) {
@@ -526,7 +526,7 @@ class CommonMapsDungeonroutesearchsidebar extends SearchInlineBase {
     cleanup() {
         console.assert(this instanceof CommonMapsDungeonroutesearchsidebar, 'this is not a CommonMapsDungeonroutesearchsidebar', this);
 
-        this.routeOverlayManager?.unregister('routeoverlaymanager:changed', this);
+        this.routeOverlayManager?.unregister(RouteOverlayManager.SIGNALS.ROUTEOVERLAYMANAGER_CHANGED, this);
     }
 
     /**

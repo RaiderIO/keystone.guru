@@ -103,6 +103,10 @@ global.Icon = class Icon {
         this.refreshVisualCount = (this.refreshVisualCount ?? 0) + 1;
     }
 
+    _onFloorIdChanged() {
+        this.iconFloorIdChangedCount = (this.iconFloorIdChangedCount ?? 0) + 1;
+    }
+
     shouldBeVisible() {
         return true;
     }
@@ -726,5 +730,22 @@ describe('DungeonFloorSwitchMarker mouse positions', () => {
 
         // Assert
         expect(state.getEchoHandler().unregister).toHaveBeenCalledWith('mouseposition:received', marker);
+    });
+});
+
+describe('DungeonFloorSwitchMarker._onFloorIdChanged', () => {
+    it('onFloorIdChanged_givenAFloorChange_refreshesTheIconAndRebuildsThePopupFromFreshAttributes', () => {
+        // Arrange
+        const marker = Object.create(DungeonFloorSwitchMarker.prototype);
+        marker._cachedAttributes = ['stale'];
+        marker._assignPopup = vi.fn();
+
+        // Act
+        marker._onFloorIdChanged({data: {floorId: 2}});
+
+        // Assert
+        expect(marker.iconFloorIdChangedCount).toBe(1);
+        expect(marker._cachedAttributes).toBeNull();
+        expect(marker._assignPopup).toHaveBeenCalledOnce();
     });
 });

@@ -64,7 +64,7 @@ class SelectKillZoneEnemySelectionOverpull extends EnemySelection {
             }
         );
 
-        this.register('enemyselection:enemyselected', this, function (enemySelectedEvent) {
+        this.register(EnemySelection.SIGNALS.ENEMYSELECTION_ENEMYSELECTED, this, function (enemySelectedEvent) {
             let packEnemies = enemySelectedEvent.data.enemy.getPackBuddies();
             packEnemies.push(enemySelectedEvent.data.enemy);
 

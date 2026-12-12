@@ -1,12 +1,12 @@
+const {signalsOf} = require('../../test/signals');
 // Coverage for EnemyVisualMainEnemyForces#_getDisplayText (#4406): a speedrun-required NPC's
 // enemy forces value is meaningless for that enemy, so the icon shows `1` instead, regardless of
 // the selected number style. isSpeedrunRequiredNpc() itself (the shared check with the
 // `required_npc` border class) is covered in enemyvisualmain.test.js; here it is stubbed directly
 // on the fake `this`.
 
-global.Signalable = class Signalable {
-};
 global.EnemyVisual = class EnemyVisual {
+    static SIGNALS = signalsOf('EnemyVisual');
 };
 global.EnemyVisualIcon = class EnemyVisualIcon extends Signalable {
 };

@@ -2,6 +2,20 @@
  * @property objects {MapObject[]}
  */
 class MapObjectGroup extends Signalable {
+    static SIGNALS = Object.freeze({
+        ...Signalable.SIGNALS,
+        OBJECT_ADD: 'object:add',
+        OBJECT_CHANGED: 'object:changed',
+        OBJECT_DELETED: 'object:deleted',
+        SAVE_BEFORESEND: 'save:beforesend',
+        SAVE_SUCCESS: 'save:success',
+        DELETE_SUCCESS: 'delete:success',
+        LOADCOMPLETE: 'loadcomplete',
+        MAPOBJECT_SHOWN: 'mapobject:shown',
+        MAPOBJECT_HIDDEN: 'mapobject:hidden',
+        OBJECT_LAYERCHANGED: 'object:layerchanged',
+        VISIBILITY_CHANGED: 'visibility:changed',
+    });
 
     /**
      *
@@ -28,17 +42,17 @@ class MapObjectGroup extends Signalable {
         let self = this;
 
         // Callback to when the manager has received data from the server
-        this.manager.map.register('map:beforerefresh', this, this._onBeforeRefresh.bind(this));
+        this.manager.map.register(DungeonMap.SIGNALS.MAP_BEFOREREFRESH, this, this._onBeforeRefresh.bind(this));
         // Whenever the map refreshes, we need to add ourselves to the map again
-        this.manager.map.register('map:refresh', this, (function () {
+        this.manager.map.register(DungeonMap.SIGNALS.MAP_REFRESH, this, (function () {
             // Rebuild the layer group
             self.layerGroup = self._createLayerGroup();
         }).bind(this));
-        getState().getMapContext().register('teeming:changed', this, () => this._updateVisibility());
-        getState().getMapContext().register('dungeondifficulty:changed', this, () => this._updateVisibility());
+        getState().getMapContext().register(MapContext.SIGNALS.TEEMING_CHANGED, this, () => this._updateVisibility());
+        getState().getMapContext().register(MapContext.SIGNALS.DUNGEONDIFFICULTY_CHANGED, this, () => this._updateVisibility());
 
         if (!(this.manager.map instanceof AdminDungeonMap)) {
-            getState().getMapContext().register('seasonalindex:changed', this, this._seasonalIndexChanged.bind(this));
+            getState().getMapContext().register(MapContext.SIGNALS.SEASONALINDEX_CHANGED, this, this._seasonalIndexChanged.bind(this));
         }
     }
 
@@ -288,12 +302,12 @@ class MapObjectGroup extends Signalable {
         this.objects[mapObjectKey] = mapObject;
 
         // Make us listen to their changes
-        mapObject.register('object:initialized', this, (this._onObjectInitialized).bind(this));
-        mapObject.register('object:changed', this, (this._onObjectChanged).bind(this));
-        mapObject.register('object:deleted', this, (this._onObjectDeleted).bind(this));
-        mapObject.register('save:beforesend', this, (this._onObjectSaveBeforeSend).bind(this));
-        mapObject.register('save:success', this, (this._onObjectSaveSuccess).bind(this));
-        mapObject.register('delete:success', this, (this._onObjectDeleteSuccess).bind(this));
+        mapObject.register(MapObject.SIGNALS.OBJECT_INITIALIZED, this, (this._onObjectInitialized).bind(this));
+        mapObject.register(MapObject.SIGNALS.OBJECT_CHANGED, this, (this._onObjectChanged).bind(this));
+        mapObject.register(MapObject.SIGNALS.OBJECT_DELETED, this, (this._onObjectDeleted).bind(this));
+        mapObject.register(MapObject.SIGNALS.SAVE_BEFORESEND, this, (this._onObjectSaveBeforeSend).bind(this));
+        mapObject.register(MapObject.SIGNALS.SAVE_SUCCESS, this, (this._onObjectSaveSuccess).bind(this));
+        mapObject.register(MapObject.SIGNALS.DELETE_SUCCESS, this, (this._onObjectDeleteSuccess).bind(this));
 
         return mapObject;
     }
@@ -360,7 +374,7 @@ class MapObjectGroup extends Signalable {
 
         let mapObject = objectInitializedEvent.context;
 
-        this.signal('object:add', {object: mapObject, objectgroup: this});
+        this.signal(MapObjectGroup.SIGNALS.OBJECT_ADD, {object: mapObject, objectgroup: this});
 
         // Hide the objects if they're not visible by default
         if (!mapObject.isDefaultVisible()) {
@@ -376,7 +390,7 @@ class MapObjectGroup extends Signalable {
     _onObjectChanged(objectChangedEvent) {
         console.assert(this instanceof MapObjectGroup, 'this is not a MapObjectGroup', this);
 
-        this.signal('object:changed', {object: objectChangedEvent.context, objectgroup: this});
+        this.signal(MapObjectGroup.SIGNALS.OBJECT_CHANGED, {object: objectChangedEvent.context, objectgroup: this});
     }
 
     /**
@@ -407,14 +421,14 @@ class MapObjectGroup extends Signalable {
         this.objects = newObjects;
 
         // Fire the event
-        this.signal('object:deleted', {object: mapObject, objectgroup: this});
+        this.signal(MapObjectGroup.SIGNALS.OBJECT_DELETED, {object: mapObject, objectgroup: this});
 
         // Not _really_ required but doing it anyways
-        mapObject.unregister('object:initialized', this);
-        mapObject.unregister('object:changed', this);
-        mapObject.unregister('object:deleted', this);
-        mapObject.unregister('save:beforesend', this);
-        mapObject.unregister('save:success', this);
+        mapObject.unregister(MapObject.SIGNALS.OBJECT_INITIALIZED, this);
+        mapObject.unregister(MapObject.SIGNALS.OBJECT_CHANGED, this);
+        mapObject.unregister(MapObject.SIGNALS.OBJECT_DELETED, this);
+        mapObject.unregister(MapObject.SIGNALS.SAVE_BEFORESEND, this);
+        mapObject.unregister(MapObject.SIGNALS.SAVE_SUCCESS, this);
     }
 
     /**
@@ -423,7 +437,7 @@ class MapObjectGroup extends Signalable {
      * @private
      */
     _onObjectSaveBeforeSend(mapObjectBeforeSendEvent) {
-        this.signal('save:beforesend', {object: mapObjectBeforeSendEvent.context, objectgroup: this});
+        this.signal(MapObjectGroup.SIGNALS.SAVE_BEFORESEND, {object: mapObjectBeforeSendEvent.context, objectgroup: this});
     }
 
 
@@ -445,7 +459,7 @@ class MapObjectGroup extends Signalable {
             this.objects[newKey] = mapObject;
         }
 
-        this.signal('save:success', {object: mapObject, objectgroup: this});
+        this.signal(MapObjectGroup.SIGNALS.SAVE_SUCCESS, {object: mapObject, objectgroup: this});
     }
 
 
@@ -455,7 +469,7 @@ class MapObjectGroup extends Signalable {
      * @private
      */
     _onObjectDeleteSuccess(mapObjectDeleteSuccessEvent) {
-        this.signal('delete:success', $.extend({}, mapObjectDeleteSuccessEvent.data, {objectgroup: this}));
+        this.signal(MapObjectGroup.SIGNALS.DELETE_SUCCESS, $.extend({}, mapObjectDeleteSuccessEvent.data, {objectgroup: this}));
     }
 
 
@@ -479,7 +493,7 @@ class MapObjectGroup extends Signalable {
 
             this._initialized = true;
 
-            this.signal('loadcomplete');
+            this.signal(MapObjectGroup.SIGNALS.LOADCOMPLETE);
         }
     }
 
@@ -515,7 +529,7 @@ class MapObjectGroup extends Signalable {
                 // Trigger this on the object
                 mapObject.setVisible(true);
 
-                this.signal('mapobject:shown', {object: mapObject, objectgroup: this, visible: true});
+                this.signal(MapObjectGroup.SIGNALS.MAPOBJECT_SHOWN, {object: mapObject, objectgroup: this, visible: true});
             } else {
                 if (this.layerGroup.hasLayer(mapObject.layer)) {
                     this.layerGroup.removeLayer(mapObject.layer);
@@ -523,7 +537,7 @@ class MapObjectGroup extends Signalable {
                 // Trigger this on the object
                 mapObject.setVisible(false);
 
-                this.signal('mapobject:hidden', {object: mapObject, objectgroup: this, visible: false});
+                this.signal(MapObjectGroup.SIGNALS.MAPOBJECT_HIDDEN, {object: mapObject, objectgroup: this, visible: false});
             }
         }
     }
@@ -622,7 +636,7 @@ class MapObjectGroup extends Signalable {
         }
 
         if (oldLayer !== layer) {
-            this.signal('object:layerchanged', {
+            this.signal(MapObjectGroup.SIGNALS.OBJECT_LAYERCHANGED, {
                 object: mapObject, oldLayer: oldLayer, newLayer: mapObject.layer, objectgroup: this
             });
         }
@@ -666,9 +680,9 @@ class MapObjectGroup extends Signalable {
             let added = (!this.isShown() && visible);
             let removed = (this.isShown() && !visible);
             if (added) {
-                this.signal('visibility:changed', {visible: true});
+                this.signal(MapObjectGroup.SIGNALS.VISIBILITY_CHANGED, {visible: true});
             } else if (removed) {
-                this.signal('visibility:changed', {visible: false});
+                this.signal(MapObjectGroup.SIGNALS.VISIBILITY_CHANGED, {visible: false});
             }
 
             // When true, let objects decide for themselves, when false, hide everything

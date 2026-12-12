@@ -1,4 +1,13 @@
 class MapContext extends Signalable {
+    static SIGNALS = Object.freeze({
+        ...Signalable.SIGNALS,
+        TEEMING_CHANGED: 'teeming:changed',
+        DUNGEONDIFFICULTY_CHANGED: 'dungeondifficulty:changed',
+        SEASONALINDEX_CHANGED: 'seasonalindex:changed',
+        NPC_ADDED: 'npc:added',
+        NPC_REMOVED: 'npc:removed',
+    });
+
     constructor(options) {
         super();
 
@@ -243,7 +252,7 @@ class MapContext extends Signalable {
         this._options.teeming = teeming;
 
         // Let everyone know it's changed
-        this.signal('teeming:changed', {teeming: this._options.teeming});
+        this.signal(MapContext.SIGNALS.TEEMING_CHANGED, {teeming: this._options.teeming});
     }
 
     /**

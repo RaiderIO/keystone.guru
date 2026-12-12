@@ -1,51 +1,76 @@
 class Signalable {
+    /**
+     * The signals instances of this class may send, as {KEY: 'event:name'}. A subclass spreads its parent's
+     * SIGNALS into its own, so every constant is reachable through the most specific class.
+     * @type {Object<string, string>}
+     */
+    static SIGNALS = Object.freeze({});
+
+    /**
+     * Name, declaration and duplicate checks only run when this is on. The page sets `appDebug` from APP_DEBUG.
+     * @type {boolean}
+     */
+    static debug = typeof appDebug !== 'undefined' && appDebug === true;
+
+    /**
+     * Subscriptions of listeners that are not a Signalable themselves; a Signalable keeps its own.
+     * @type {WeakMap<object, Map<Signalable, number>>}
+     * @private
+     */
+    static _listenerSubscriptions = new WeakMap();
+
+    /**
+     * @type {WeakMap<Function, Set<string>>}
+     * @private
+     */
+    static _declaredSignalsCache = new WeakMap();
 
     constructor() {
-        this._signals = [];
+        /**
+         * Listeners by event name. Arrays are replaced rather than mutated, so a dispatch iterates a stable snapshot.
+         * @type {Map<string, Array<{name: string, listener: *, callback: Function, removed: boolean}>>}
+         */
+        this._signals = new Map();
+        /**
+         * The emitters this instance registered on, with the number of registrations on each.
+         * @type {Map<Signalable, number>}
+         */
+        this._subscriptions = new Map();
         this._cleanedUp = false;
     }
 
     /**
      * Registers for listening to a signal sent by this Signalable.
-     * @param name {string|array} The name of the event you want to listen for.
+     * @param name {string|array} The name of the event you want to listen for, one of this class' SIGNALS.
      * @param listener {object} Who are you? Pass this.
      * @param fn {function(*): void} The function that should be triggered.
      */
     register(name, listener, fn) {
-        console.assert(this instanceof Signalable, 'this is not a Signalable!', this);
-        console.assert(typeof name === 'string' || Array.isArray(name), 'name is not a string|array!', name);
-        console.assert(typeof listener !== 'function', 'listener should not be a function! You probably forgot to pass reference to this/self', listener);
-        console.assert(typeof fn === 'function', 'fn should be a function', listener);
+        let names = Array.isArray(name) ? name : [name];
 
-        if (typeof name === 'string') {
-            // Convert to array
-            name = [name];
-        }
+        if (Signalable.debug) {
+            console.assert(typeof listener !== 'function', 'listener should not be a function! You probably forgot to pass reference to this/self', listener);
+            console.assert(typeof fn === 'function', 'fn should be a function', listener);
 
-        // Check if we're already registered, if so throw an error
-        for (let i = 0; i < name.length; i++) {
-            for (let j = 0; j < this._signals.length; j++) {
-                let caller = this._signals[j];
-
-                if (caller.name === name[i] && caller.listener === listener && caller.callback === fn) {
-                    console.error(`Already registered for '${name[i]}'! Unable to double register, aborting`, caller);
-                    return false;
-                }
+            for (let i = 0; i < names.length; i++) {
+                this._assertDeclared(names[i], 'register');
             }
         }
 
-        for (let i = 0; i < name.length; i++) {
-            for (let j = 0; j < this._signals.length; j++) {
-                let signal = this._signals[j];
-                if (signal.name === name[i] && signal.listener === listener && signal.callback === fn) {
-                    console.warn('About to hook the same signal for the 2nd time!', name[i], listener);
-                }
+        for (let i = 0; i < names.length; i++) {
+            let callers = this._signals.get(names[i]) ?? [];
+
+            if (this._isDuplicate(callers, names[i], listener, fn)) {
+                continue;
             }
-            this._signals.push({
-                name: name[i],
+
+            this._signals.set(names[i], [...callers, {
+                name: names[i],
                 listener: listener,
-                callback: fn
-            });
+                callback: fn,
+                removed: false
+            }]);
+            this._trackSubscription(listener, 1);
         }
     }
 
@@ -56,74 +81,249 @@ class Signalable {
      * @param fn {callable|null} The function you wish to unregister. Null to remove everything.
      */
     unregister(name, listener, fn = null) {
-        console.assert(this instanceof Signalable, 'this is not a Signalable!', this);
-        console.assert(typeof name === 'string' || Array.isArray(name), 'name is not a string|array!', name);
+        let names = Array.isArray(name) ? name : [name];
 
-        if (typeof name === 'string') {
-            // Convert to array
-            name = [name];
-        }
-
-        for (let i = 0; i < name.length; i++) {
-            let toRemove = [];
-
-            for (let j = 0; j < this._signals.length; j++) {
-                let caller = this._signals[j];
-                if (caller.name === name[i] && caller.listener === listener && (fn === null || caller.callback === fn)) {
-                    toRemove.push(j);
-                }
-            }
-
-            // console.assert(toRemove.length > 0, 'Unregistered event "' + name + '" for listener ', listener, ' but said listener was not found on our ', this);
-
-            // Reverse the loop, we're removing multiple indices. If we start with smallest first,
-            // we're going to remove the wrong indexes after the first one. Not good. Reverse preserves the proper order.
-            for (let j = toRemove.length - 1; j >= 0; j--) {
-                this._signals[toRemove[j]].removed = true;
-                this._signals.splice(toRemove[j], 1);
+        if (Signalable.debug) {
+            for (let i = 0; i < names.length; i++) {
+                this._assertDeclared(names[i], 'unregister');
             }
         }
 
+        for (let i = 0; i < names.length; i++) {
+            this._removeCallers(names[i], caller => caller.listener === listener && (fn === null || caller.callback === fn));
+        }
     }
 
     /**
      * Signals to listeners that something has happened.
-     * @param name {string} The name of the signal you're sending.
+     * @param name {string} The name of the signal you're sending, one of this class' SIGNALS.
      * @param data {object} Any data you wish to pass, optional.
      */
     signal(name, data = {}) {
-        console.assert(this instanceof Signalable, 'this is not a Signalable!', this);
-        let self = this;
+        if (Signalable.debug) {
+            this._assertDeclared(name, 'signal');
+        }
 
-        // Listeners may (un)register during dispatch; iterating the live array would skip or double-fire them
-        let callers = this._signals.filter(caller => caller.name === name);
+        let callers = this._signals.get(name);
+        if (callers === undefined) {
+            return;
+        }
 
         for (let i = 0; i < callers.length; i++) {
             let caller = callers[i];
 
             if (!caller.removed) {
-                if (caller.listener instanceof Signalable && caller.listener._cleanedUp) {
-                    console.error(`Unable to send signal '${caller.name}' to object because it's cleaned up and it should have unregged!`, caller);
-                } else {
-                    caller.callback({name: name, context: self, data: data});
+                caller.callback({name: name, context: this, data: data});
+            }
+        }
+    }
+
+    /**
+     * Drops every listener of every signal of this instance.
+     * @protected
+     */
+    _cleanupSignals() {
+        let signals = this._signals;
+        this._signals = new Map();
+
+        for (let callers of signals.values()) {
+            for (let i = 0; i < callers.length; i++) {
+                callers[i].removed = true;
+                this._trackSubscription(callers[i].listener, -1);
+            }
+        }
+    }
+
+    /**
+     * Drops this instance's own listeners and every registration it still holds on other Signalables.
+     */
+    cleanup() {
+        this._cleanedUp = true;
+
+        this._cleanupSignals();
+        Signalable.unregisterAll(this);
+    }
+
+    /**
+     * Removes every registration `listener` holds on any Signalable. In debug mode, logs each one that was left.
+     * @param listener {object}
+     */
+    static unregisterAll(listener) {
+        let subscriptions = Signalable._getSubscriptions(listener, false);
+        if (subscriptions === null) {
+            return;
+        }
+
+        for (let emitter of [...subscriptions.keys()]) {
+            let removedNames = emitter._removeListener(listener);
+
+            if (Signalable.debug) {
+                for (let i = 0; i < removedNames.length; i++) {
+                    console.debug(`${listener.constructor.name} was still registered for '${removedNames[i]}' on ${emitter.constructor.name} when it was cleaned up`);
                 }
             }
         }
     }
 
     /**
-     * DROPS ALL LISTENERS FROM ALL SIGNALS OF THIS INSTANCE. May fuck your shit up.
-     * @protected
+     * Every event name the class and its parents declare.
+     * @param signalableClass {Function}
+     * @returns {Set<string>}
      */
-    _cleanupSignals() {
-        for (let i = 0; i < this._signals.length; i++) {
-            this._signals[i].removed = true;
+    static getDeclaredSignals(signalableClass) {
+        let declared = Signalable._declaredSignalsCache.get(signalableClass);
+
+        if (declared === undefined) {
+            declared = new Set();
+            for (let candidate = signalableClass; candidate !== null && candidate !== Function.prototype; candidate = Object.getPrototypeOf(candidate)) {
+                if (Object.prototype.hasOwnProperty.call(candidate, 'SIGNALS')) {
+                    Object.values(candidate.SIGNALS).forEach(declared.add, declared);
+                }
+            }
+            Signalable._declaredSignalsCache.set(signalableClass, declared);
         }
-        this._signals = [];
+
+        return declared;
     }
 
-    cleanup() {
-        this._cleanedUp = true;
+    /**
+     * @param listener {*}
+     * @param create {boolean}
+     * @returns {Map<Signalable, number>|null} Null for a listener that cannot be tracked, such as null or a string.
+     * @private
+     */
+    static _getSubscriptions(listener, create) {
+        if (listener instanceof Signalable) {
+            return listener._subscriptions;
+        }
+
+        if (listener === null || (typeof listener !== 'object' && typeof listener !== 'function')) {
+            return null;
+        }
+
+        let subscriptions = Signalable._listenerSubscriptions.get(listener) ?? null;
+        if (subscriptions === null && create) {
+            subscriptions = new Map();
+            Signalable._listenerSubscriptions.set(listener, subscriptions);
+        }
+
+        return subscriptions;
+    }
+
+    /**
+     * @param name {*}
+     * @param action {string}
+     * @private
+     */
+    _assertDeclared(name, action) {
+        if (typeof name !== 'string' || !Signalable.getDeclaredSignals(this.constructor).has(name)) {
+            throw new Error(`Unable to ${action} signal '${name}': ${this.constructor.name} does not declare it in its SIGNALS`);
+        }
+    }
+
+    /**
+     * @param callers {Array}
+     * @param name {string}
+     * @param listener {*}
+     * @param fn {Function}
+     * @returns {boolean}
+     * @private
+     */
+    _isDuplicate(callers, name, listener, fn) {
+        // An object may subscribe to its own signals from several levels of its class chain, and a null listener
+        // has no identity to compare
+        let checkListener = Signalable.debug && listener !== this && listener !== null && listener !== undefined;
+
+        for (let i = 0; i < callers.length; i++) {
+            if (callers[i].listener !== listener) {
+                continue;
+            }
+
+            if (callers[i].callback === fn) {
+                if (Signalable.debug) {
+                    console.error(`Already registered for '${name}' with this callback, ignoring the second registration`, listener);
+                }
+                return true;
+            }
+
+            if (checkListener) {
+                console.error(`${listener.constructor?.name ?? listener} is already registered for '${name}' on ${this.constructor.name}, ignoring the second registration`, listener);
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * @param name {string}
+     * @param predicate {function(object): boolean}
+     * @returns {boolean} True if any caller matched the predicate.
+     * @private
+     */
+    _removeCallers(name, predicate) {
+        let callers = this._signals.get(name);
+        if (callers === undefined) {
+            return false;
+        }
+
+        let kept = [];
+        for (let i = 0; i < callers.length; i++) {
+            if (predicate(callers[i])) {
+                callers[i].removed = true;
+                this._trackSubscription(callers[i].listener, -1);
+            } else {
+                kept.push(callers[i]);
+            }
+        }
+
+        if (kept.length === callers.length) {
+            return false;
+        }
+
+        if (kept.length === 0) {
+            this._signals.delete(name);
+        } else {
+            this._signals.set(name, kept);
+        }
+
+        return true;
+    }
+
+    /**
+     * @param listener {*}
+     * @returns {string[]} The names the listener was still registered for.
+     * @private
+     */
+    _removeListener(listener) {
+        let removedNames = [];
+
+        for (let name of [...this._signals.keys()]) {
+            if (this._removeCallers(name, caller => caller.listener === listener)) {
+                removedNames.push(name);
+            }
+        }
+
+        return removedNames;
+    }
+
+    /**
+     * @param listener {*}
+     * @param delta {number}
+     * @private
+     */
+    _trackSubscription(listener, delta) {
+        let subscriptions = Signalable._getSubscriptions(listener, delta > 0);
+        if (subscriptions === null) {
+            return;
+        }
+
+        let count = (subscriptions.get(this) ?? 0) + delta;
+        if (count > 0) {
+            subscriptions.set(this, count);
+        } else {
+            subscriptions.delete(this);
+        }
     }
 }
 

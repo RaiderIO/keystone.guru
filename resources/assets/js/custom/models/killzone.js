@@ -34,6 +34,18 @@ L.Draw.KillZone = L.Draw.Marker.extend({
 // });
 
 class KillZone extends MapObject {
+    static SIGNALS = Object.freeze({
+        ...MapObject.SIGNALS,
+        KILLZONE_ENEMYREMOVED: 'killzone:enemyremoved',
+        KILLZONE_ENEMYADDED: 'killzone:enemyadded',
+        KILLZONE_ENEMIESCHANGED: 'killzone:enemieschanged',
+        KILLZONE_SPELLSCHANGED: 'killzone:spellschanged',
+        KILLZONE_CHANGED: 'killzone:changed',
+        KILLZONE_OVERPULLEDENEMYADDED: 'killzone:overpulledenemyadded',
+        KILLZONE_OVERPULLEDENEMYREMOVED: 'killzone:overpulledenemyremoved',
+        KILLZONE_OBSOLETEENEMYCHANGED: 'killzone:obsoleteenemychanged',
+    });
+
     constructor(map, layer) {
         super(map, layer, {name: 'killzone', has_route_model_binding: true});
 
@@ -56,16 +68,16 @@ class KillZone extends MapObject {
 
         this.setSynced(false);
 
-        this.register('object:changed', this, function (objectChangedEvent) {
+        this.register(MapObject.SIGNALS.OBJECT_CHANGED, this, function (objectChangedEvent) {
             self.redrawConnectionsToEnemies();
         });
 
-        this.map.register(['map:refresh'], this, function (shownHiddenEvent) {
+        this.map.register([DungeonMap.SIGNALS.MAP_REFRESH], this, function (shownHiddenEvent) {
             self.redrawConnectionsToEnemies();
         });
 
         // Disconnect any enemies from us if they were teeming, but the new state is not teeming
-        getState().getMapContext().register('teeming:changed', this, function (teemingChangedEvent) {
+        getState().getMapContext().register(MapContext.SIGNALS.TEEMING_CHANGED, this, function (teemingChangedEvent) {
             let teeming = teemingChangedEvent.data.teeming;
 
             // If we're visible for teeming, and we're now no longer teeming, remove ourselves from our current killzone
@@ -89,16 +101,16 @@ class KillZone extends MapObject {
         });
 
         // // External change (due to delete mode being started, for example)
-        this.map.register('map:mapstatechanged', this, this._mapStateChanged.bind(this));
+        this.map.register(DungeonMap.SIGNALS.MAP_MAPSTATECHANGED, this, this._mapStateChanged.bind(this));
 
-        getState().register('mapzoomlevel:changed', this, this._mapZoomLevelChanged.bind(this));
-        getState().register('killzonesnumberstyle:changed', this, this._numberStyleChanged.bind(this));
+        getState().register(StateManager.SIGNALS.MAPZOOMLEVEL_CHANGED, this, this._mapZoomLevelChanged.bind(this));
+        getState().register(StateManager.SIGNALS.KILLZONESNUMBERSTYLE_CHANGED, this, this._numberStyleChanged.bind(this));
         let killZoneMapObjectGroup = this.map.mapObjectGroupManager.getKillZoneMapObjectGroup();
         // There is no killzone map object group when a page hides it
         // (e.g. Explore mode's view.blade.php), which happens for the throwaway KillZone that
         // EditKillZoneEnemySelection.isEnemySelectable() constructs purely to reuse its filter logic.
         if (killZoneMapObjectGroup) {
-            killZoneMapObjectGroup.register('killzone:changed', this, this._onKillZoneChanged.bind(this));
+            killZoneMapObjectGroup.register(KillZoneMapObjectGroup.SIGNALS.KILLZONE_CHANGED, this, this._onKillZoneChanged.bind(this));
         }
     }
 
@@ -358,11 +370,11 @@ class KillZone extends MapObject {
                 /** @type {Enemy} */
                 let enemy = enemyMapObjectGroup.findMapObjectById(deleted[0]);
                 // This enemy left us, no longer interested in it
-                enemy.unregister('killzone:detached', this);
+                enemy.unregister(Enemy.SIGNALS.KILLZONE_DETACHED, this);
                 this._onEnemyRemoved(enemy);
             }
             if (!this._isBulkUpdating) {
-                this.signal('killzone:enemyremoved', {enemy: enemy});
+                this.signal(KillZone.SIGNALS.KILLZONE_ENEMYREMOVED, {enemy: enemy});
             }
         }
 
@@ -406,10 +418,10 @@ class KillZone extends MapObject {
             this._enemiesRevision++;
 
             // We're interested in knowing when this enemy has detached itself (by assigning to another killzone, for example)
-            enemy.register('killzone:detached', this, this._enemyDetached.bind(this));
+            enemy.register(Enemy.SIGNALS.KILLZONE_DETACHED, this, this._enemyDetached.bind(this));
             this._onEnemyAdded(enemy);
             if (!this._isBulkUpdating) {
-                this.signal('killzone:enemyadded', {enemy: enemy});
+                this.signal(KillZone.SIGNALS.KILLZONE_ENEMYADDED, {enemy: enemy});
             }
         }
 
@@ -518,13 +530,13 @@ class KillZone extends MapObject {
             for (let i = 0; i < losingKillZones.length; i++) {
                 let losingKillZone = losingKillZones[i].killZone;
                 losingKillZone._isBulkUpdating = false;
-                losingKillZone.signal('killzone:enemieschanged', {
+                losingKillZone.signal(KillZone.SIGNALS.KILLZONE_ENEMIESCHANGED, {
                     previousForces: losingKillZones[i].previousForces,
                     newForces: losingKillZone.getEnemyForces()
                 });
             }
 
-            this.signal('killzone:enemieschanged', {previousForces: previousForces, newForces: this.getEnemyForces()});
+            this.signal(KillZone.SIGNALS.KILLZONE_ENEMIESCHANGED, {previousForces: previousForces, newForces: this.getEnemyForces()});
         } else {
             this._addOrRemoveEnemy(enemy, removed);
         }
@@ -600,12 +612,12 @@ class KillZone extends MapObject {
             if (this.map.options.edit) {
                 if (wasSelected) {
                     // Unreg if we were listening
-                    previousState.unregister('enemyselection:enemyselected', this);
+                    previousState.unregister(EnemySelection.SIGNALS.ENEMYSELECTION_ENEMYSELECTED, this);
                 }
 
                 if (isSelected) {
                     // Reg for changes to our killzone if necessary
-                    newState.register('enemyselection:enemyselected', this, this._enemySelected.bind(this));
+                    newState.register(EnemySelection.SIGNALS.ENEMYSELECTION_ENEMYSELECTED, this, this._enemySelected.bind(this));
                 }
             }
         }
@@ -901,7 +913,7 @@ class KillZone extends MapObject {
             this.spells.push(mapContext.findSpellById(spellId));
         }
 
-        this.signal('killzone:spellschanged');
+        this.signal(KillZone.SIGNALS.KILLZONE_SPELLSCHANGED);
     }
 
     /**
@@ -959,7 +971,7 @@ class KillZone extends MapObject {
         this._isBulkUpdating = false;
 
         let newForces = this.getEnemyForces();
-        this.signal('killzone:enemieschanged', {previousForces: previousForces, newForces: newForces});
+        this.signal(KillZone.SIGNALS.KILLZONE_ENEMIESCHANGED, {previousForces: previousForces, newForces: newForces});
 
         this.redrawConnectionsToEnemies();
     }
@@ -1074,7 +1086,7 @@ class KillZone extends MapObject {
 
 
         // When we have all data, redraw the connections. Not sooner or otherwise we may not have the enemies back yet
-        this.map.register('map:mapobjectgroupsloaded', this, function () {
+        this.map.register(DungeonMap.SIGNALS.MAP_MAPOBJECTGROUPSLOADED, this, function () {
             // Hide the killzone layer when in preview mode
             if (self.map.options.noUI) {
                 let killZoneMapObjectGroup = self.map.mapObjectGroupManager.getKillZoneMapObjectGroup();
@@ -1082,7 +1094,7 @@ class KillZone extends MapObject {
             }
         });
 
-        this.register('object:deleted', this, function () {
+        this.register(MapObject.SIGNALS.OBJECT_DELETED, this, function () {
             let enemyMapObjectGroup = self.map.mapObjectGroupManager.getEnemyMapObjectGroup();
             $.each(self.enemies, function (i, id) {
                 let enemy = enemyMapObjectGroup.findMapObjectById(id);
@@ -1098,7 +1110,7 @@ class KillZone extends MapObject {
         });
 
         // When we're synced, construct the popup.  We don't know the ID before that so we cannot properly bind the popup.
-        this.register('object:changed', this, function (event) {
+        this.register(MapObject.SIGNALS.OBJECT_CHANGED, this, function (event) {
             // Restore the connections to our enemies
             self.redrawConnectionsToEnemies();
         });
@@ -1119,7 +1131,7 @@ class KillZone extends MapObject {
 
         this.redrawConnectionsToEnemies();
 
-        this.signal('killzone:changed', {enemy_forces: json.enemy_forces, mass_save: massSave});
+        this.signal(KillZone.SIGNALS.KILLZONE_CHANGED, {enemy_forces: json.enemy_forces, mass_save: massSave});
     }
 
     /**
@@ -1128,7 +1140,7 @@ class KillZone extends MapObject {
     onDeleteSuccess(json, massDelete = false) {
         super.onDeleteSuccess(json);
 
-        this.signal('killzone:changed', {enemy_forces: json.enemy_forces, mass_delete: massDelete});
+        this.signal(KillZone.SIGNALS.KILLZONE_CHANGED, {enemy_forces: json.enemy_forces, mass_delete: massDelete});
     }
 
     cleanup() {
@@ -1136,24 +1148,24 @@ class KillZone extends MapObject {
         let state = getState();
 
 
-        state.getMapContext().unregister('teeming:changed', this);
+        state.getMapContext().unregister(MapContext.SIGNALS.TEEMING_CHANGED, this);
         let killZoneMapObjectGroup = this.map.mapObjectGroupManager.getKillZoneMapObjectGroup();
         if (killZoneMapObjectGroup) {
-            killZoneMapObjectGroup.unregister('killzone:changed', this);
+            killZoneMapObjectGroup.unregister(KillZoneMapObjectGroup.SIGNALS.KILLZONE_CHANGED, this);
         }
-        state.unregister('mapzoomlevel:changed', this);
-        state.unregister('killzonesnumberstyle:changed', this);
-        this.unregister('object:deleted', this);
-        this.unregister('object:changed', this);
-        this.map.unregister('map:refresh', this);
-        this.map.unregister('map:mapstatechanged', this);
-        this.map.unregister('map:mapobjectgroupsloaded', this);
+        state.unregister(StateManager.SIGNALS.MAPZOOMLEVEL_CHANGED, this);
+        state.unregister(StateManager.SIGNALS.KILLZONESNUMBERSTYLE_CHANGED, this);
+        this.unregister(MapObject.SIGNALS.OBJECT_DELETED, this);
+        this.unregister(MapObject.SIGNALS.OBJECT_CHANGED, this);
+        this.map.unregister(DungeonMap.SIGNALS.MAP_REFRESH, this);
+        this.map.unregister(DungeonMap.SIGNALS.MAP_MAPSTATECHANGED, this);
+        this.map.unregister(DungeonMap.SIGNALS.MAP_MAPOBJECTGROUPSLOADED, this);
 
         let enemyMapObjectGroup = this.map.mapObjectGroupManager.getEnemyMapObjectGroup();
         $.each(enemyMapObjectGroup.objects, function (i, enemy) {
             // enemy.setSelectable(false);
-            enemy.unregister('enemy:selected', self);
-            enemy.unregister('killzone:detached', self);
+            enemy.unregister(Enemy.SIGNALS.ENEMY_SELECTED, self);
+            enemy.unregister(Enemy.SIGNALS.KILLZONE_DETACHED, self);
         });
 
         this.removeExistingConnectionsToEnemies();

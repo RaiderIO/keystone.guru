@@ -55,7 +55,7 @@ class EnemyVisualControls extends MapControl {
 
         console.assert(this instanceof EnemyVisualControls, 'this is not EnemyVisualControls', this);
 
-        getState().unregister('enemydisplaytype:changed', this);
+        getState().unregister(StateManager.SIGNALS.ENEMYDISPLAYTYPE_CHANGED, this);
         $('#map_enemy_visuals_container').empty();
     }
 }

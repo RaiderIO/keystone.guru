@@ -14,6 +14,9 @@ $showLegalModal ??= true;
     /** This is just for some client display - don't bother trying to edit it and gain access - there's server side checks */
     var isUserAdmin = {{ Auth::check() && Auth::user()->hasRole(Role::ROLE_ADMIN) ? 'true' : 'false' }};
 
+    /** Turns on development-time checks in the custom scripts, such as Signalable's declared-signal checks */
+    var appDebug = {{ config('app.debug') ? 'true' : 'false' }};
+
     @auth
     // Legal nag so that everyone agrees to the terms, that has registered.
     @if($showLegalModal && !Auth::user()->legal_agreed)

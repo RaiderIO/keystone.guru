@@ -1,3 +1,4 @@
+const {signalsOf} = require('../../../../test/signals');
 // ---------------------------------------------------------------------------
 // `dungeonroutecompare.js` is concatenated into a bundle in the browser and references its collaborators as bare
 // globals, so they must be on `globalThis` before the class body is evaluated.
@@ -12,6 +13,8 @@ globalThis.InlineCode = InlineCode;
 const {CommonMapsDungeonroutecompare} = require('./dungeonroutecompare');
 
 class FakeRouteOverlayManager {
+    static SIGNALS = signalsOf('RouteOverlayManager');
+
     constructor(map, maxRoutes) {
         this.map       = map;
         this.maxRoutes = maxRoutes;

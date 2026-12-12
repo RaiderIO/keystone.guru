@@ -1,13 +1,18 @@
+const {signalsOf} = require('../../../test/signals');
 // Picking overpulled enemies in a live session. EnemySelection is stubbed down to the members the selection uses;
 // the enemies are the real LiveSessionEnemy on a stub Enemy base, so their overpulled state behaves as in the app.
 
 const {Signalable} = require('../../signalable.js');
 global.Signalable = Signalable;
 global.Enemy = class Enemy extends Signalable {
+    static SIGNALS = signalsOf('Enemy');
 };
 global.KillZone = class KillZone {
+    static SIGNALS = signalsOf('KillZone');
 };
 global.EnemySelection = class EnemySelection extends Signalable {
+    static SIGNALS = signalsOf('EnemySelection');
+
     constructor(map, sourceMapObject) {
         super();
         this.map = map;

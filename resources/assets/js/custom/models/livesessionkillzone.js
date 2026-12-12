@@ -58,8 +58,8 @@ class LiveSessionKillZone extends KillZone {
         if (!this.overpulledEnemies.includes(enemy.id)) {
             this.overpulledEnemies.push(enemy.id);
 
-            enemy.register('overpulled:changed', this, this._enemyOverpulledChanged.bind(this));
-            this.signal('killzone:overpulledenemyadded', {enemy: enemy});
+            enemy.register(Enemy.SIGNALS.OVERPULLED_CHANGED, this, this._enemyOverpulledChanged.bind(this));
+            this.signal(KillZone.SIGNALS.KILLZONE_OVERPULLEDENEMYADDED, {enemy: enemy});
         }
     }
 
@@ -77,9 +77,9 @@ class LiveSessionKillZone extends KillZone {
             if (deleted.length === 1) {
                 let enemyMapObjectGroup = this.map.mapObjectGroupManager.getByName(MAP_OBJECT_GROUP_ENEMY);
                 let enemy = enemyMapObjectGroup.findMapObjectById(deleted[0]);
-                enemy.unregister('overpulled:changed', this);
+                enemy.unregister(Enemy.SIGNALS.OVERPULLED_CHANGED, this);
 
-                this.signal('killzone:overpulledenemyremoved', {enemy: enemy});
+                this.signal(KillZone.SIGNALS.KILLZONE_OVERPULLEDENEMYREMOVED, {enemy: enemy});
             }
         }
     }
@@ -88,14 +88,14 @@ class LiveSessionKillZone extends KillZone {
      * @inheritDoc
      */
     _onEnemyAdded(enemy) {
-        enemy.register('obsolete:changed', this, this._enemyObsoleteChanged.bind(this));
+        enemy.register(Enemy.SIGNALS.OBSOLETE_CHANGED, this, this._enemyObsoleteChanged.bind(this));
     }
 
     /**
      * @inheritDoc
      */
     _onEnemyRemoved(enemy) {
-        enemy.unregister('obsolete:changed', this);
+        enemy.unregister(Enemy.SIGNALS.OBSOLETE_CHANGED, this);
     }
 
     /**
@@ -106,7 +106,7 @@ class LiveSessionKillZone extends KillZone {
     _enemyObsoleteChanged(enemyObsoleteChangedEvent) {
         this.redrawConnectionsToEnemies();
 
-        this.signal('killzone:obsoleteenemychanged', {enemy: enemyObsoleteChangedEvent.context});
+        this.signal(KillZone.SIGNALS.KILLZONE_OBSOLETEENEMYCHANGED, {enemy: enemyObsoleteChangedEvent.context});
     }
 
     /**
@@ -159,8 +159,8 @@ class LiveSessionKillZone extends KillZone {
 
         let enemyMapObjectGroup = this.map.mapObjectGroupManager.getByName(MAP_OBJECT_GROUP_ENEMY);
         $.each(enemyMapObjectGroup.objects, function (i, enemy) {
-            enemy.unregister('overpulled:changed', self);
-            enemy.unregister('obsolete:changed', self);
+            enemy.unregister(Enemy.SIGNALS.OVERPULLED_CHANGED, self);
+            enemy.unregister(Enemy.SIGNALS.OBSOLETE_CHANGED, self);
         });
 
         super.cleanup();

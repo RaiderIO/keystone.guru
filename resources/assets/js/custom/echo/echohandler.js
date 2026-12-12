@@ -5,6 +5,18 @@ const ECHO_STATUS_DISCONNECTED = 'connecting';
  * @property {DungeonMap} map
  */
 class EchoHandler extends Signalable {
+    static SIGNALS = Object.freeze({
+        ...Signalable.SIGNALS,
+        STATUS_CHANGED: 'status:changed',
+        PRESENCE_SUBSCRIBED: 'presence:subscribed',
+        USER_COLORCHANGED: 'user:colorchanged',
+        USER_FOLLOW: 'user:follow',
+        USER_UNFOLLOW: 'user:unfollow',
+        MOUSEPOSITION_RECEIVED: 'mouseposition:received',
+        USER_REMOVE: 'user:remove',
+        USER_ADD: 'user:add',
+    });
+
     constructor(map) {
         super();
         console.assert(map instanceof DungeonMap, 'map is not a DungeonMap', map);
@@ -64,13 +76,13 @@ class EchoHandler extends Signalable {
         // This will probably not trigger the first time around, but it will trigger upon reconnect
         window.LaravelEcho.connector.pusher.connection.bind('connect', function () {
             self._status = ECHO_STATUS_CONNECTED;
-            self.signal('status:changed', {newStatus: self._status});
+            self.signal(EchoHandler.SIGNALS.STATUS_CHANGED, {newStatus: self._status});
         });
 
         // Whenever disconnected..
         window.LaravelEcho.connector.pusher.connection.bind('disconnect', function () {
             self._status = ECHO_STATUS_DISCONNECTED;
-            self.signal('status:changed', {newStatus: self._status});
+            self.signal(EchoHandler.SIGNALS.STATUS_CHANGED, {newStatus: self._status});
 
             // Reset the users that we have to prevent double users from showing up
             self._clearUsers();
@@ -86,9 +98,9 @@ class EchoHandler extends Signalable {
                         self._addUser(rawUsers[index]);
                     }
                 }
-                self.signal('status:changed', {newStatus: ECHO_STATUS_CONNECTED});
+                self.signal(EchoHandler.SIGNALS.STATUS_CHANGED, {newStatus: ECHO_STATUS_CONNECTED});
                 // Pusher repeats the subscription after every reconnect; whatever was broadcast in between is lost
-                self.signal('presence:subscribed');
+                self.signal(EchoHandler.SIGNALS.PRESENCE_SUBSCRIBED);
             })
             .joining(rawUser => {
                 self._addUser(rawUser);
@@ -172,7 +184,7 @@ class EchoHandler extends Signalable {
         let echoUser = this.getUserByPublicKey(publicKey);
         echoUser.setColor(color);
 
-        this.signal('user:colorchanged', {user: echoUser});
+        this.signal(EchoHandler.SIGNALS.USER_COLORCHANGED, {user: echoUser});
     }
 
     /**
@@ -195,7 +207,7 @@ class EchoHandler extends Signalable {
 
         this.map.leafletMap.on('mousedown', this.unfollowUser.bind(this));
 
-        this.signal('user:follow', {user: this._echoUserFollow});
+        this.signal(EchoHandler.SIGNALS.USER_FOLLOW, {user: this._echoUserFollow});
     }
 
     /**
@@ -212,7 +224,7 @@ class EchoHandler extends Signalable {
 
             this.map.leafletMap.off('mousedown', this.unfollowUser);
 
-            this.signal('user:unfollow', {user: previousEchoUserFollow});
+            this.signal(EchoHandler.SIGNALS.USER_UNFOLLOW, {user: previousEchoUserFollow});
         }
     }
 
@@ -250,7 +262,7 @@ class EchoHandler extends Signalable {
     onMousePositionReceived(mousePositionReceivedEvent) {
         console.assert(this instanceof EchoHandler, 'this is not an Echohandler', this);
 
-        this.signal('mouseposition:received', mousePositionReceivedEvent.data.message);
+        this.signal(EchoHandler.SIGNALS.MOUSEPOSITION_RECEIVED, mousePositionReceivedEvent.data.message);
     }
 
     /**
@@ -262,7 +274,7 @@ class EchoHandler extends Signalable {
 
         // Let everyone know we removed all users
         for (let i = 0; i < this._echoUsers.length; i++) {
-            this.signal('user:remove', {user: this._echoUsers[i]});
+            this.signal(EchoHandler.SIGNALS.USER_REMOVE, {user: this._echoUsers[i]});
         }
 
         this._echoUsers = [];
@@ -280,7 +292,7 @@ class EchoHandler extends Signalable {
         if (existingEchoUser === null) {
             let echoUser = new EchoUser(this.map, rawUser);
             this._echoUsers.push(echoUser);
-            this.signal('user:add', {user: echoUser});
+            this.signal(EchoHandler.SIGNALS.USER_ADD, {user: echoUser});
         }
     }
 
@@ -298,7 +310,7 @@ class EchoHandler extends Signalable {
             if (echoUserCandidate.getPublicKey() === rawUser.public_key) {
                 this._echoUsers.splice(i, 1);
                 echoUserCandidate.cleanup();
-                this.signal('user:remove', {user: echoUserCandidate});
+                this.signal(EchoHandler.SIGNALS.USER_REMOVE, {user: echoUserCandidate});
                 // Remove all by the same user name
                 i--;
             }

@@ -1,3 +1,4 @@
+const {signalsOf} = require('../../test/signals');
 // EnemyVisual#_cleanupCircleMenu is the only place that ends RaidMarkerSelectMapState, so it must run
 // even when the circle menu's DOM is already gone (#3703).
 //
@@ -20,14 +21,14 @@
 // off `_circleMenu` rather than off a selector matters at all - is covered against real jQuery and
 // the real plugin in enemyvisual.circlemenu.test.js.
 
-global.Signalable = class Signalable {
-};
 
 // Collaborators the constructor asserts on. The fakes below are instances of these, so the assertions
 // hold and the console stays quiet.
 global.DungeonMap = class DungeonMap {
+    static SIGNALS = signalsOf('DungeonMap');
 };
 global.Enemy = class Enemy {
+    static SIGNALS = signalsOf('Enemy');
 };
 global.L = {
     Layer: class Layer {
@@ -211,12 +212,15 @@ describe('EnemyVisual#_cleanupCircleMenu (#3703)', () => {
 
 global.MAP_OBJECT_GROUP_ENEMY = 'enemy';
 global.KillZone = class KillZone {
+    static SIGNALS = signalsOf('KillZone');
 };
 global.EditMapState = class EditMapState extends MapState {
 };
 global.DeleteMapState = class DeleteMapState extends MapState {
 };
 global.EnemySelection = class EnemySelection extends MapState {
+    static SIGNALS = signalsOf('EnemySelection');
+
     // Matching the real base, which the states that draw a selection border override.
     drawsEnemyEditBorder() {
         return false;

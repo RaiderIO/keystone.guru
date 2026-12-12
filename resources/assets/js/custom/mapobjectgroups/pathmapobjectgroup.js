@@ -1,4 +1,9 @@
 class PathMapObjectGroup extends PolylineMapObjectGroup {
+    static SIGNALS = Object.freeze({
+        ...PolylineMapObjectGroup.SIGNALS,
+        PATH_NEW: 'path:new',
+    });
+
     constructor(manager, editable) {
         super(manager, MAP_OBJECT_GROUP_PATH, editable);
 
@@ -39,7 +44,13 @@ class PathMapObjectGroup extends PolylineMapObjectGroup {
 
         path.save();
 
-        this.signal('path:new', {newPath: path});
+        this.signal(PathMapObjectGroup.SIGNALS.PATH_NEW, {newPath: path});
         return path;
     }
+}
+
+// Guarded export for the test runner (Vitest). This is a no-op in the browser,
+// where `module` is undefined, so it does not affect the concatenated bundle.
+if (typeof module !== 'undefined' && module.exports) {
+    module.exports = {PathMapObjectGroup};
 }

@@ -93,6 +93,10 @@ global.Icon = class Icon {
         this.rebuildDecoratorCount = (this.rebuildDecoratorCount ?? 0) + 1;
     }
 
+    _onFloorIdChanged() {
+        this.iconFloorIdChangedCount = (this.iconFloorIdChangedCount ?? 0) + 1;
+    }
+
     cleanup() {
     }
 };
@@ -783,5 +787,20 @@ describe('DungeonTransport visual', () => {
         // Assert
         expect(transportsById[1].mouseOver).toBe(mouseOver);
         expect(transportsById[2].rebuildDecoratorCount).toBe(rebuildsBefore + 1);
+    });
+});
+
+describe('DungeonTransport._onFloorIdChanged', () => {
+    it('onFloorIdChanged_givenAFloorChange_refreshesTheIconAndRebuildsThePathLayer', () => {
+        // Arrange
+        const transport = Object.create(DungeonTransport.prototype);
+        transport._rebuildPathLayer = vi.fn();
+
+        // Act
+        transport._onFloorIdChanged({data: {floorId: 2}});
+
+        // Assert
+        expect(transport.iconFloorIdChangedCount).toBe(1);
+        expect(transport._rebuildPathLayer).toHaveBeenCalledOnce();
     });
 });

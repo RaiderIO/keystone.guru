@@ -8,7 +8,7 @@ class EnemyVisualMainNpcType extends EnemyVisualMain {
         this._updateIconName();
 
         // Register to see if this enemy has any changes to its MDT connected states
-        this.enemyvisual.enemy.register('mdt_connected', this, this._refresh.bind(this));
+        this.enemyvisual.enemy.register(Enemy.SIGNALS.MDT_CONNECTED, this, this._refresh.bind(this));
     }
 
     _getValidIconNames() {

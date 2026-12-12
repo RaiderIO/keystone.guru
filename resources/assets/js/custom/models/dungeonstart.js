@@ -33,9 +33,9 @@ class DungeonStart extends VersionableMapObject {
         /** @type {DungeonStartVisual} */
         this.visual = new DungeonStartVisual(map, this);
 
-        this.register('object:changed', this, this._refreshVisual.bind(this));
-        this.map.register('map:mapstatechanged', this, this._refreshVisual.bind(this));
-        getState().register('mapzoomlevel:changed', this, this._refreshVisual.bind(this));
+        this.register(MapObject.SIGNALS.OBJECT_CHANGED, this, this._refreshVisual.bind(this));
+        this.map.register(DungeonMap.SIGNALS.MAP_MAPSTATECHANGED, this, this._refreshVisual.bind(this));
+        getState().register(StateManager.SIGNALS.MAPZOOMLEVEL_CHANGED, this, this._refreshVisual.bind(this));
     }
 
     /**
@@ -252,9 +252,9 @@ class DungeonStart extends VersionableMapObject {
         console.assert(this instanceof DungeonStart, 'this was not a DungeonStart', this);
         super.cleanup();
 
-        this.unregister('object:changed', this);
-        this.map.unregister('map:mapstatechanged', this);
-        getState().unregister('mapzoomlevel:changed', this);
+        this.unregister(MapObject.SIGNALS.OBJECT_CHANGED, this);
+        this.map.unregister(DungeonMap.SIGNALS.MAP_MAPSTATECHANGED, this);
+        getState().unregister(StateManager.SIGNALS.MAPZOOMLEVEL_CHANGED, this);
     }
 }
 

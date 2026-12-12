@@ -8,8 +8,8 @@ class PlayerPosition extends MapObject {
         /** @type {PlayerPositionVisual} */
         this.visual = new PlayerPositionVisual(map, this);
 
-        this.register('object:initialized', this, this._refreshVisual.bind(this));
-        getState().register('mapzoomlevel:changed', this, this._refreshVisual.bind(this));
+        this.register(MapObject.SIGNALS.OBJECT_INITIALIZED, this, this._refreshVisual.bind(this));
+        getState().register(StateManager.SIGNALS.MAPZOOMLEVEL_CHANGED, this, this._refreshVisual.bind(this));
     }
 
     /**
@@ -191,8 +191,8 @@ class PlayerPosition extends MapObject {
             this.player.stop();
         }
 
-        getState().unregister('mapzoomlevel:changed', this);
-        this.unregister('object:initialized', this);
+        getState().unregister(StateManager.SIGNALS.MAPZOOMLEVEL_CHANGED, this);
+        this.unregister(MapObject.SIGNALS.OBJECT_INITIALIZED, this);
     }
 }
 

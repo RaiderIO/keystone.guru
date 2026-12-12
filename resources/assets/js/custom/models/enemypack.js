@@ -20,6 +20,11 @@ L.Draw.EnemyPack = L.Draw.Polygon.extend({
  * @property {Object} polyline
  */
 class EnemyPack extends HullPolyline {
+    static SIGNALS = Object.freeze({
+        ...HullPolyline.SIGNALS,
+        ENEMYPACK_CLICKED: 'enemypack:clicked',
+    });
+
     constructor(map, layer) {
         super(map, layer, {name: 'enemypack', has_route_model_binding: true});
 
@@ -28,7 +33,7 @@ class EnemyPack extends HullPolyline {
 
         this.rawEnemies = [];
 
-        getState().register('killzonesnumberstyle:changed', this, this.rebindTooltip.bind(this));
+        getState().register(StateManager.SIGNALS.KILLZONESNUMBERSTYLE_CHANGED, this, this.rebindTooltip.bind(this));
     }
 
     /**
@@ -138,7 +143,7 @@ class EnemyPack extends HullPolyline {
 
             if (enemy !== null) {
                 // We're not unregging this since this will never change when in view/edit mode, only in admin mode when this code isn't triggered
-                enemy.register(['shown', 'hidden'], this, this._onEnemyVisibilityToggled.bind(this));
+                enemy.register([MapObject.SIGNALS.SHOWN, MapObject.SIGNALS.HIDDEN], this, this._onEnemyVisibilityToggled.bind(this));
                 // Ensure that the tooltip now shows the group number
                 enemy.bindTooltip();
             } else {
@@ -280,7 +285,7 @@ class EnemyPack extends HullPolyline {
         console.assert(this instanceof EnemyPack, 'this is not an EnemyPack', this);
 
         super.cleanup();
-        getState().unregister('killzonesnumberstyle:changed', this);
+        getState().unregister(StateManager.SIGNALS.KILLZONESNUMBERSTYLE_CHANGED, this);
     }
 }
 

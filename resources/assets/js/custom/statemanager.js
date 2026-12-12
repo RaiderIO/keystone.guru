@@ -1,4 +1,31 @@
 class StateManager extends Signalable {
+    static SIGNALS = Object.freeze({
+        ...Signalable.SIGNALS,
+        MDTMAPPINGMODEENABLED_CHANGED: 'mdtmappingmodeenabled:changed',
+        ECHO_ENABLED: 'echo:enabled',
+        ENEMYDISPLAYTYPE_CHANGED: 'enemydisplaytype:changed',
+        HEATMAPSHOWTOOLTIPS_CHANGED: 'heatmapshowtooltips:changed',
+        HEATMAPSHOWONTOP_CHANGED: 'heatmapshowontop:changed',
+        UNKILLEDENEMYOPACITY_CHANGED: 'unkilledenemyopacity:changed',
+        UNKILLEDIMPORTANTENEMYOPACITY_CHANGED: 'unkilledimportantenemyopacity:changed',
+        ENEMYAGGRESSIVENESSBORDER_CHANGED: 'enemyaggressivenessborder:changed',
+        ENEMYDANGEROUSBORDER_CHANGED: 'enemydangerousborder:changed',
+        FLOORID_PAGELOADREQUIRED: 'floorid:pageloadrequired',
+        FLOORID_CHANGED: 'floorid:changed',
+        MAPZOOMSPEED_CHANGED: 'mapzoomspeed:changed',
+        MAPZOOMLEVEL_CHANGED: 'mapzoomlevel:changed',
+        MAPFACADESTYLE_CHANGED: 'mapfacadestyle:changed',
+        MAPNUMBERSTYLE_CHANGED: 'mapnumberstyle:changed',
+        KILLZONESNUMBERSTYLE_CHANGED: 'killzonesnumberstyle:changed',
+        KILLZONEPATHWEIGHT_CHANGED: 'killzonepathweight:changed',
+        KILLZONEPATHWALKED_CHANGED: 'killzonepathwalked:changed',
+        PULLSSIDEBARFLOORSWITCHVISIBILITY_CHANGED: 'pullssidebarfloorswitchvisibility:changed',
+        DUNGEONSPEEDRUNREQUIREDNPCSSHOWALL_CHANGED: 'dungeonspeedrunrequirednpcsshowall:changed',
+        ECHOCURSORSENABLED_CHANGED: 'echocursorsenabled:changed',
+        SNACKBAR_ADD: 'snackbar:add',
+        SNACKBAR_REMOVE: 'snackbar:remove',
+    });
+
     constructor() {
         super();
 
@@ -180,7 +207,7 @@ class StateManager extends Signalable {
         console.assert(this instanceof StateManager, 'this is not a StateManager', this);
 
         this._mdtMappingModeEnabled = enabled;
-        this.signal('mdtmappingmodeenabled:changed', {mdtmappingmodeenabled: this._mdtMappingModeEnabled});
+        this.signal(StateManager.SIGNALS.MDTMAPPINGMODEENABLED_CHANGED, {mdtmappingmodeenabled: this._mdtMappingModeEnabled});
     }
 
     /**
@@ -225,7 +252,7 @@ class StateManager extends Signalable {
 
         // Unreg ourselves if necessary
         if (this._map !== null) {
-            this._map.unregister('map:mapobjectgroupsloaded', this);
+            this._map.unregister(DungeonMap.SIGNALS.MAP_MAPOBJECTGROUPSLOADED, this);
         }
 
         this._map = map;
@@ -241,7 +268,7 @@ class StateManager extends Signalable {
 
         // Change defaults based on the hash if necessary
         if (window.location.hash.length > 0) {
-            this._map.register('map:mapobjectgroupsloaded', this, function () {
+            this._map.register(DungeonMap.SIGNALS.MAP_MAPOBJECTGROUPSLOADED, this, function () {
                 // Fill the hashVariables with key=>value pairs
                 let hashVariables = {};
                 let variables = window.location.hash.replace('#', '').split('&');
@@ -265,7 +292,7 @@ class StateManager extends Signalable {
             this._echoHandler = new EchoHandler(this._map);
             this._echoHandler.connect();
 
-            this.signal('echo:enabled');
+            this.signal(StateManager.SIGNALS.ECHO_ENABLED);
         }
     }
 
@@ -292,7 +319,7 @@ class StateManager extends Signalable {
         Cookies.set('enemy_display_type', this._enemyDisplayType, cookieDefaultAttributes);
 
         // Let everyone know it's changed
-        this.signal('enemydisplaytype:changed', {enemyDisplayType: this._enemyDisplayType});
+        this.signal(StateManager.SIGNALS.ENEMYDISPLAYTYPE_CHANGED, {enemyDisplayType: this._enemyDisplayType});
     }
 
     /**
@@ -304,7 +331,7 @@ class StateManager extends Signalable {
         Cookies.set('map_heatmap_show_tooltips', visible ? 1 : 0, cookieDefaultAttributes);
 
         // Let everyone know it's changed
-        this.signal('heatmapshowtooltips:changed', {visible: visible});
+        this.signal(StateManager.SIGNALS.HEATMAPSHOWTOOLTIPS_CHANGED, {visible: visible});
     }
 
     /**
@@ -316,7 +343,7 @@ class StateManager extends Signalable {
         Cookies.set('map_heatmap_show_on_top', onTop ? 1 : 0, cookieDefaultAttributes);
 
         // Let everyone know it's changed
-        this.signal('heatmapshowontop:changed', {onTop: onTop});
+        this.signal(StateManager.SIGNALS.HEATMAPSHOWONTOP_CHANGED, {onTop: onTop});
     }
 
     /**
@@ -343,7 +370,7 @@ class StateManager extends Signalable {
         this.invalidateCookieCache();
 
         // Let everyone know it's changed
-        this.signal('unkilledenemyopacity:changed', {opacity: unkilledEnemyOpacity});
+        this.signal(StateManager.SIGNALS.UNKILLEDENEMYOPACITY_CHANGED, {opacity: unkilledEnemyOpacity});
     }
 
     /**
@@ -368,7 +395,7 @@ class StateManager extends Signalable {
         this.invalidateCookieCache();
 
         // Let everyone know it's changed
-        this.signal('unkilledimportantenemyopacity:changed', {opacity: unkilledImportantEnemyOpacity});
+        this.signal(StateManager.SIGNALS.UNKILLEDIMPORTANTENEMYOPACITY_CHANGED, {opacity: unkilledImportantEnemyOpacity});
     }
 
     /**
@@ -390,7 +417,7 @@ class StateManager extends Signalable {
         this.invalidateCookieCache();
 
         // Let everyone know it's changed
-        this.signal('enemyaggressivenessborder:changed', {visible: visible});
+        this.signal(StateManager.SIGNALS.ENEMYAGGRESSIVENESSBORDER_CHANGED, {visible: visible});
     }
 
     /**
@@ -412,7 +439,7 @@ class StateManager extends Signalable {
         this.invalidateCookieCache();
 
         // Let everyone know it's changed
-        this.signal('enemydangerousborder:changed', {visible: visible});
+        this.signal(StateManager.SIGNALS.ENEMYDANGEROUSBORDER_CHANGED, {visible: visible});
     }
 
     /**
@@ -459,7 +486,7 @@ class StateManager extends Signalable {
 
         // The mapping on this page is converted for one side of the facade only - the other side needs a page load
         if (this._isFacadeNavigationPageLoadRequired(floorId)) {
-            this.signal('floorid:pageloadrequired', {floorId: Number(floorId)});
+            this.signal(StateManager.SIGNALS.FLOORID_PAGELOADREQUIRED, {floorId: Number(floorId)});
 
             return;
         }
@@ -467,7 +494,7 @@ class StateManager extends Signalable {
         this._floorId = floorId;
 
         // Let everyone know it's changed
-        this.signal('floorid:changed', {floorId: this._floorId, center: center, zoom: zoom});
+        this.signal(StateManager.SIGNALS.FLOORID_CHANGED, {floorId: this._floorId, center: center, zoom: zoom});
     }
 
     /**
@@ -525,7 +552,7 @@ class StateManager extends Signalable {
 
         Cookies.set('map_zoom_speed', zoomSpeed, cookieDefaultAttributes);
 
-        this.signal('mapzoomspeed:changed', {zoomSpeed: zoomSpeed});
+        this.signal(StateManager.SIGNALS.MAPZOOMSPEED_CHANGED, {zoomSpeed: zoomSpeed});
     }
 
     /**
@@ -550,7 +577,7 @@ class StateManager extends Signalable {
             this._mapZoomLevel = zoom;
 
             // Let everyone know it's changed
-            this.signal('mapzoomlevel:changed', {
+            this.signal(StateManager.SIGNALS.MAPZOOMLEVEL_CHANGED, {
                 mapZoomLevel: this._mapZoomLevel,
                 previousMapZoomLevel: previousZoomLevel
             });
@@ -608,7 +635,7 @@ class StateManager extends Signalable {
     setMapFacadeStyle(mapFacadeStyle) {
         Cookies.set('map_facade_style', mapFacadeStyle, cookieDefaultAttributes);
 
-        this.signal('mapfacadestyle:changed');
+        this.signal(StateManager.SIGNALS.MAPFACADESTYLE_CHANGED);
     }
 
     /**
@@ -654,7 +681,7 @@ class StateManager extends Signalable {
     setMapNumberStyle(numberStyle) {
         Cookies.set('map_number_style', numberStyle, cookieDefaultAttributes);
 
-        this.signal('mapnumberstyle:changed');
+        this.signal(StateManager.SIGNALS.MAPNUMBERSTYLE_CHANGED);
     }
 
     /**
@@ -671,7 +698,7 @@ class StateManager extends Signalable {
     setKillZonesNumberStyle(numberStyle) {
         Cookies.set('kill_zones_number_style', numberStyle, cookieDefaultAttributes);
 
-        this.signal('killzonesnumberstyle:changed');
+        this.signal(StateManager.SIGNALS.KILLZONESNUMBERSTYLE_CHANGED);
     }
 
     /**
@@ -691,7 +718,7 @@ class StateManager extends Signalable {
     setKillZonePathWeight(weight) {
         Cookies.set('kill_zone_path_weight', weight, cookieDefaultAttributes);
 
-        this.signal('killzonepathweight:changed', {weight: weight});
+        this.signal(StateManager.SIGNALS.KILLZONEPATHWEIGHT_CHANGED, {weight: weight});
     }
 
     /**
@@ -707,7 +734,7 @@ class StateManager extends Signalable {
     setKillZonePathWalked(walked) {
         Cookies.set('kill_zone_path_walked', walked ? '1' : '0', cookieDefaultAttributes);
 
-        this.signal('killzonepathwalked:changed', {walked: walked});
+        this.signal(StateManager.SIGNALS.KILLZONEPATHWALKED_CHANGED, {walked: walked});
     }
 
     /**
@@ -724,7 +751,7 @@ class StateManager extends Signalable {
     setPullsSidebarFloorSwitchVisibility(visible) {
         Cookies.set('pulls_sidebar_floor_switch_visibility', visible ? 1 : 0, cookieDefaultAttributes);
 
-        this.signal('pullssidebarfloorswitchvisibility:changed');
+        this.signal(StateManager.SIGNALS.PULLSSIDEBARFLOORSWITCHVISIBILITY_CHANGED);
     }
 
     /**
@@ -742,7 +769,7 @@ class StateManager extends Signalable {
     setDungeonSpeedrunRequiredNpcsShowAllEnabled(visible) {
         Cookies.set('dungeon_speedrun_required_npcs_show_all', visible ? 1 : 0, cookieDefaultAttributes);
 
-        this.signal('dungeonspeedrunrequirednpcsshowall:changed');
+        this.signal(StateManager.SIGNALS.DUNGEONSPEEDRUNREQUIREDNPCSSHOWALL_CHANGED);
     }
 
     /**
@@ -760,7 +787,7 @@ class StateManager extends Signalable {
     setEchoCursorsEnabled(enabled) {
         Cookies.set('echo_cursors_enabled', enabled ? 1 : 0, cookieDefaultAttributes);
 
-        this.signal('echocursorsenabled:changed');
+        this.signal(StateManager.SIGNALS.ECHOCURSORSENABLED_CHANGED);
     }
 
     /**
@@ -870,7 +897,7 @@ class StateManager extends Signalable {
         let snackbarId = `snackbar-${++this.snackbarsAdded}`;
         this.snackbarIds.push(snackbarId);
 
-        this.signal('snackbar:add', {
+        this.signal(StateManager.SIGNALS.SNACKBAR_ADD, {
             id: snackbarId,
             html: html,
             compact: options.hasOwnProperty('compact') ? options.compact : false,
@@ -889,7 +916,7 @@ class StateManager extends Signalable {
 
         // Only if it exists
         if (_.indexOf(this.snackbarIds, snackbarId) !== -1) {
-            this.signal('snackbar:remove', {
+            this.signal(StateManager.SIGNALS.SNACKBAR_REMOVE, {
                 id: snackbarId
             });
 

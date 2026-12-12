@@ -8,7 +8,7 @@ class EnemyForcesControls extends MapControl {
         this.loaded = false;
         this.map = map;
 
-        this.map.enemyForcesManager.register('enemyforces:changed', this, this._onEnemyForcesChanged.bind(this));
+        this.map.enemyForcesManager.register(EnemyForcesManager.SIGNALS.ENEMYFORCES_CHANGED, this, this._onEnemyForcesChanged.bind(this));
 
         // Just the initial enemy forces upon page load.
         this._onEnemyForcesChanged(this.map.enemyForcesManager.getEnemyForces());
@@ -31,7 +31,7 @@ class EnemyForcesControls extends MapControl {
         };
 
         // Update the total count when teeming was changed
-        getState().getMapContext().register('teeming:changed', this, function () {
+        getState().getMapContext().register(MapContext.SIGNALS.TEEMING_CHANGED, this, function () {
             self.refreshUI();
         });
 
@@ -154,8 +154,8 @@ class EnemyForcesControls extends MapControl {
         console.assert(this instanceof EnemyForcesControls, 'this is not EnemyForcesControls', this);
         super.cleanup();
 
-        this.map.enemyForcesManager.unregister('enemyforces:changed', this);
-        getState().getMapContext().unregister('teeming:changed', this);
+        this.map.enemyForcesManager.unregister(EnemyForcesManager.SIGNALS.ENEMYFORCES_CHANGED, this);
+        getState().getMapContext().unregister(MapContext.SIGNALS.TEEMING_CHANGED, this);
     }
 
 }

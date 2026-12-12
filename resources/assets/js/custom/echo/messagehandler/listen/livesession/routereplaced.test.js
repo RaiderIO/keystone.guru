@@ -1,7 +1,10 @@
+const {signalsOf} = require('../../../../../test/signals');
 // The base MessageHandler is stubbed: what is under test is that a viewer of the live session is told to reload once
 // an upgrade draft replaced the route the page loaded.
 
 global.MessageHandler = class MessageHandler {
+    static SIGNALS = signalsOf('MessageHandler');
+
     constructor(echo, message) {
         this.echo = echo;
         this.message = message;

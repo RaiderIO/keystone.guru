@@ -1,3 +1,4 @@
+const {signalsOf} = require('../../test/signals');
 // ---------------------------------------------------------------------------
 // HullPolyline is the base of the closed polylines that are drawn as an offset hull outside the mapping
 // editor (enemy packs, mountable areas). Follows the global-script recipe from killzone.test.js: stub the
@@ -5,6 +6,8 @@
 // ---------------------------------------------------------------------------
 
 global.Polyline = class Polyline {
+    static SIGNALS = signalsOf('Polyline');
+
     rebindTooltip() {}
 };
 

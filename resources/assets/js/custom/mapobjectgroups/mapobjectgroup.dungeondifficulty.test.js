@@ -1,9 +1,11 @@
+const {signalsOf, fakeEmitterOf} = require('../../test/signals');
 // Switching the raid size on Explore re-decides which map objects show: enemies of the other raid size
 // hide, enemies of the picked one show.
 
 const {Signalable} = require('../signalable');
 globalThis.Signalable = Signalable;
 globalThis.MapObjectGroupManager = class MapObjectGroupManager {
+    static SIGNALS = signalsOf('MapObjectGroupManager');
 };
 globalThis.AdminDungeonMap = class AdminDungeonMap {
 };
@@ -17,7 +19,7 @@ describe('MapObjectGroup dungeon difficulty', () => {
 
     beforeEach(() => {
         originalGetState = globalThis.getState;
-        mapContext = new Signalable();
+        mapContext = fakeEmitterOf('MapContext');
         globalThis.getState = () => ({getMapContext: () => mapContext});
 
         vi.spyOn(MapObjectGroup.prototype, 'reset').mockReturnThis();

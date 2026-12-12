@@ -60,14 +60,14 @@ class PatherPlugin extends MapPlugin {
                 this.pather.setMode(L.Pather.MODE.CREATE);
                 if (!(this.map.getMapState() instanceof PatherMapState)) {
                     this.map.setMapState(new PatherMapState(this.map));
-                    this.map.signal('map:pathertoggled', {enabled: enabled});
+                    this.map.signal(DungeonMap.SIGNALS.MAP_PATHERTOGGLED, {enabled: enabled});
                 }
             } else {
                 this.pather.setMode(L.Pather.MODE.VIEW);
                 // Only disable it when we're actively in the pather map state
                 if (this.map.getMapState() instanceof PatherMapState) {
                     this.map.setMapState(null);
-                    this.map.signal('map:pathertoggled', {enabled: enabled});
+                    this.map.signal(DungeonMap.SIGNALS.MAP_PATHERTOGGLED, {enabled: enabled});
                 }
             }
         }

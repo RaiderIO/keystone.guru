@@ -1,4 +1,11 @@
 class EnemyVisual extends Signalable {
+    static SIGNALS = Object.freeze({
+        ...Signalable.SIGNALS,
+        CIRCLEMENU_OPEN: 'circlemenu:open',
+        CIRCLEMENU_CLOSE: 'circlemenu:close',
+        ENEMYVISUAL_BUILTVISUAL: 'enemyvisual:builtvisual',
+    });
+
     constructor(map, enemy, layer) {
         super();
         console.assert(map instanceof DungeonMap, 'map was not a DungeonMap', map);
@@ -52,7 +59,7 @@ class EnemyVisual extends Signalable {
 
         let self = this;
         // Build and/or destroy the visual based on visibility
-        this.enemy.register(['shown', 'hidden'], this, function (shownHiddenEvent) {
+        this.enemy.register([MapObject.SIGNALS.SHOWN, MapObject.SIGNALS.HIDDEN], this, function (shownHiddenEvent) {
             if (shownHiddenEvent.data.visible && enemy.shouldBeVisible()) {
                 if (self._divIcon === null || self._forceBuildVisualOnShow) {
                     self.buildVisual();
@@ -72,25 +79,25 @@ class EnemyVisual extends Signalable {
         });
 
         // Rebuild whenever these infrequently fired events are received (union covers all subclass state signals)
-        this.enemy.register(['overpulled:changed', 'obsolete:changed', 'killed:changed', 'incombat:changed', 'included:changed', 'excluded:changed'], this, function (changedEvent) {
+        this.enemy.register([Enemy.SIGNALS.OVERPULLED_CHANGED, Enemy.SIGNALS.OBSOLETE_CHANGED, Enemy.SIGNALS.KILLED_CHANGED, Enemy.SIGNALS.INCOMBAT_CHANGED, Enemy.SIGNALS.INCLUDED_CHANGED, Enemy.SIGNALS.EXCLUDED_CHANGED], this, function (changedEvent) {
             if (enemy.shouldBeVisible()) {
                 self.buildVisual();
             }
         });
 
         // If it changed, refresh the entire visual
-        this.enemy.register(['enemy:set_raid_marker'], this, function (raidMarkerChangedEvent) {
+        this.enemy.register([Enemy.SIGNALS.ENEMY_SET_RAID_MARKER], this, function (raidMarkerChangedEvent) {
             self.buildVisual(false);
         });
         // Shift+right-click on the enemy (see Enemy#onLayerInit) opens the raid marker circle menu
-        this.enemy.register('enemy:raidmarker_contextmenu', this, function (raidMarkerContextMenuEvent) {
+        this.enemy.register(Enemy.SIGNALS.ENEMY_RAIDMARKER_CONTEXTMENU, this, function (raidMarkerContextMenuEvent) {
             self._openRaidMarkerMenu();
         });
-        this.enemy.register('killzone:attached', this, function (killZoneAttachedEvent) {
+        this.enemy.register(Enemy.SIGNALS.KILLZONE_ATTACHED, this, function (killZoneAttachedEvent) {
             // If the killzone we're attached to gets refreshed, register for its changes and rebuild our visual
             let killZone = self.enemy.getKillZone();
-            killZone.register('object:changed', self, self.buildVisual.bind(self));
-            killZone.register('object:deleted', self, self.buildVisual.bind(self));
+            killZone.register(MapObject.SIGNALS.OBJECT_CHANGED, self, self.buildVisual.bind(self));
+            killZone.register(MapObject.SIGNALS.OBJECT_DELETED, self, self.buildVisual.bind(self));
 
             // Check if we can shortcut by updating just the border
             // if ((killZoneAttachedEvent.data.previousKillZone instanceof KillZone && !(killZone instanceof KillZone)) ||
@@ -103,15 +110,15 @@ class EnemyVisual extends Signalable {
             // }
         });
         // Cleanup if it's detached
-        this.enemy.register('killzone:detached', this, function (event) {
+        this.enemy.register(Enemy.SIGNALS.KILLZONE_DETACHED, this, function (event) {
             // Only if it was attached to something
             if (event.data.previous instanceof KillZone) {
-                event.data.previous.unregister('object:deleted', self);
-                event.data.previous.unregister('object:changed', self);
+                event.data.previous.unregister(MapObject.SIGNALS.OBJECT_DELETED, self);
+                event.data.previous.unregister(MapObject.SIGNALS.OBJECT_CHANGED, self);
             }
             self.buildVisual();
         });
-        this.map.register('map:mapstatechanged', this, function (mapStateChangedEvent) {
+        this.map.register(DungeonMap.SIGNALS.MAP_MAPSTATECHANGED, this, function (mapStateChangedEvent) {
             let prev = mapStateChangedEvent.data.previousMapState;
             let next = mapStateChangedEvent.data.newMapState;
             if ((prev !== null && prev.shouldRebuildEnemyVisuals()) ||
@@ -302,7 +309,7 @@ class EnemyVisual extends Signalable {
                 refreshTooltips();
             },
             open: function () {
-                self.signal('circlemenu:open');
+                self.signal(EnemyVisual.SIGNALS.CIRCLEMENU_OPEN);
 
                 // Tooltips would cover the menu that is drawn on top of the enemy - suppressed for as
                 // long as this state is active by RaidMarkerSelectMapState.disablesTooltips(), which
@@ -488,7 +495,7 @@ class EnemyVisual extends Signalable {
                 if (self.map.getMapState() instanceof RaidMarkerSelectMapState) {
                     self.map.setMapState(null);
                 }
-                self.signal('circlemenu:close');
+                self.signal(EnemyVisual.SIGNALS.CIRCLEMENU_CLOSE);
             };
 
             // Only fade out when the menu's DOM is still on screen. If it is already detached - the
@@ -662,7 +669,7 @@ class EnemyVisual extends Signalable {
                 this._initCircleMenu(false);
             }
 
-            this.signal('enemyvisual:builtvisual', {});
+            this.signal(EnemyVisual.SIGNALS.ENEMYVISUAL_BUILTVISUAL, {});
         }
     }
 
@@ -1094,16 +1101,18 @@ class EnemyVisual extends Signalable {
     }
 
     cleanup() {
-        this.enemy.unregister('killzone:detached', this);
-        this.enemy.unregister('killzone:attached', this);
-        this.enemy.unregister('enemy:set_raid_marker', this);
-        this.map.unregister('map:mapstatechanged', this);
+        this.enemy.unregister(Enemy.SIGNALS.KILLZONE_DETACHED, this);
+        this.enemy.unregister(Enemy.SIGNALS.KILLZONE_ATTACHED, this);
+        this.enemy.unregister(Enemy.SIGNALS.ENEMY_SET_RAID_MARKER, this);
+        this.map.unregister(DungeonMap.SIGNALS.MAP_MAPSTATECHANGED, this);
 
         // Without fading out: this visual is being discarded, so there is nobody left to animate for,
         // and a queued cleanup would end up calling setMapState(null) half a second later on behalf
         // of an object that no longer exists. _cleanupCircleMenu() no-ops on its own when no menu is
         // open, so it needs no guard here.
         this._cleanupCircleMenu(false);
+
+        super.cleanup();
     }
 }
 

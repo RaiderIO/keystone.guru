@@ -1,3 +1,4 @@
+const {signalsOf} = require('../../test/signals');
 // ---------------------------------------------------------------------------
 // PolylineMapObjectGroup builds the layer of every polyline owner. Most owners are open lines; an enemy pack is a
 // closed shape and must come back as a polygon. The vertex parsing is the real MapObjectGroup helper, shared with
@@ -7,10 +8,12 @@
 const {Signalable} = require('../signalable');
 globalThis.Signalable = Signalable;
 globalThis.KillZone = class KillZone {
+    static SIGNALS = signalsOf('KillZone');
 };
 globalThis.Handlebars = require('handlebars');
 globalThis.isColorDark = () => true;
 globalThis.MapObject = class MapObject {
+    static SIGNALS = signalsOf('MapObject');
 };
 
 const {MapObjectGroup} = require('./mapobjectgroup');

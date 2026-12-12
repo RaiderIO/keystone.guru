@@ -1,4 +1,9 @@
 class UserMousePositionMapObjectGroup extends MapObjectGroup {
+    static SIGNALS = Object.freeze({
+        ...MapObjectGroup.SIGNALS,
+        USERMOUSEPOSITION_NEW: 'usermouseposition:new',
+    });
+
     constructor(manager, editable) {
         super(manager, [MAP_OBJECT_GROUP_USER_MOUSE_POSITION], editable);
 
@@ -57,7 +62,13 @@ class UserMousePositionMapObjectGroup extends MapObjectGroup {
             local: true
         });
 
-        this.signal('usermouseposition:new', {newUserMousePosition: userMousePosition});
+        this.signal(UserMousePositionMapObjectGroup.SIGNALS.USERMOUSEPOSITION_NEW, {newUserMousePosition: userMousePosition});
         return userMousePosition;
     }
+}
+
+// Guarded export for the test runner (Vitest). This is a no-op in the browser,
+// where `module` is undefined, so it does not affect the concatenated bundle.
+if (typeof module !== 'undefined' && module.exports) {
+    module.exports = {UserMousePositionMapObjectGroup};
 }

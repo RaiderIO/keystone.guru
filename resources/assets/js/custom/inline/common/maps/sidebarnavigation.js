@@ -57,6 +57,6 @@ class SidebarNavigation extends Sidebar {
     cleanup() {
         super.cleanup();
         // After load complete, properly toggle the visibility. Then all layers get toggled properly
-        getState().getDungeonMap().unregister('map:mapobjectgroupsloaded', this);
+        getState().getDungeonMap().unregister(DungeonMap.SIGNALS.MAP_MAPOBJECTGROUPSLOADED, this);
     }
 }

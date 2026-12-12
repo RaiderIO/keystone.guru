@@ -1,3 +1,4 @@
+const {signalsOf} = require('../../test/signals');
 // ---------------------------------------------------------------------------
 // Coverage for EnemyMapObjectGroup.setFocusedEnemy/getFocusedEnemy (#3946). This state used to live
 // on the global StateManager, which was too broad a home for a purely enemy-layer concern (all of
@@ -12,6 +13,7 @@
 
 const {Signalable} = require('../signalable');
 global.MapObjectGroup = class MapObjectGroup extends Signalable {
+    static SIGNALS = signalsOf('MapObjectGroup');
 };
 
 const {EnemyMapObjectGroup} = require('./enemymapobjectgroup');
@@ -24,7 +26,8 @@ const {EnemyMapObjectGroup} = require('./enemymapobjectgroup');
  */
 function makeGroup() {
     const group = Object.create(EnemyMapObjectGroup.prototype);
-    group._signals = [];
+    group._signals = new Map();
+    group._subscriptions = new Map();
     group._cleanedUp = false;
     group._focusedEnemy = null;
 

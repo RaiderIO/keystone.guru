@@ -1,8 +1,10 @@
+const {signalsOf} = require('../../test/signals');
 // LiveSessionEnemyForcesManager is a global-script class in the concatenated bundle; its base class is stubbed so the
 // source can be required. The recalculation runs on a bare prototype instance so the constructor's map wiring never
 // has to.
 
 global.EnemyForcesManager = class EnemyForcesManager {
+    static SIGNALS = signalsOf('EnemyForcesManager');
 };
 global.MAP_OBJECT_GROUP_ENEMY = 'enemy';
 

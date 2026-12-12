@@ -1,3 +1,4 @@
+const {signalsOf} = require('../../test/signals');
 // Coverage for EnemyVisualMain#isSpeedrunRequiredNpc (#4406) - shared by the `required_npc`
 // border class in _getTemplateData() and by EnemyVisualMainEnemyForces, which needs the same
 // check to know when to show `1` instead of the enemy forces value.
@@ -6,9 +7,8 @@
 // extends is stubbed out globally, and the method under test is called off the prototype with a
 // fake `this` rather than going through the full constructor chain.
 
-global.Signalable = class Signalable {
-};
 global.EnemyVisual = class EnemyVisual {
+    static SIGNALS = signalsOf('EnemyVisual');
 };
 global.EnemyVisualIcon = class EnemyVisualIcon extends Signalable {
     constructor(enemyvisual) {

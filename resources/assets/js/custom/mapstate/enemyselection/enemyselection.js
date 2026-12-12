@@ -1,4 +1,9 @@
 class EnemySelection extends MapObjectMapState {
+    static SIGNALS = Object.freeze({
+        ...MapObjectMapState.SIGNALS,
+        ENEMYSELECTION_ENEMYSELECTED: 'enemyselection:enemyselected',
+    });
+
     constructor(map, sourceMapObject) {
         super(map, sourceMapObject);
     }
@@ -65,12 +70,12 @@ class EnemySelection extends MapObjectMapState {
             // Check if we should set this enemy to be selectable or not
             enemy.setSelectable(this._filter(this.sourceMapObject, enemy));
 
-            enemy.register('enemy:selected', this, function (enemySelectedEvent) {
+            enemy.register(Enemy.SIGNALS.ENEMY_SELECTED, this, function (enemySelectedEvent) {
                 let enemy = enemySelectedEvent.context;
                 console.assert(enemy instanceof Enemy, 'enemy is not an Enemy', enemy);
                 console.assert(self instanceof EnemySelection, 'this is not an EnemySelectionMapState', self);
 
-                self.signal('enemyselection:enemyselected', {
+                self.signal(EnemySelection.SIGNALS.ENEMYSELECTION_ENEMYSELECTED, {
                     sourceMapObject: self.sourceMapObject,
                     enemy: enemy,
                     ignorePackBuddies: enemySelectedEvent.data.clickEvent.originalEvent.ctrlKey
@@ -102,7 +107,7 @@ class EnemySelection extends MapObjectMapState {
             if (enemy.isSelectable()) {
                 enemy.setSelectable(false);
             }
-            enemy.unregister('enemy:selected', self);
+            enemy.unregister(Enemy.SIGNALS.ENEMY_SELECTED, self);
         });
 
         // Ok we're clear, may edit again (there's always something to edit because this EnemySelectionMapState was triggered by one)

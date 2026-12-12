@@ -45,7 +45,7 @@ class MapContextDungeonExplore extends MapContextMappingVersion {
 
         this._dungeonDifficulty = dungeonDifficulty;
 
-        this.signal('dungeondifficulty:changed', {dungeonDifficulty: dungeonDifficulty});
+        this.signal(MapContext.SIGNALS.DUNGEONDIFFICULTY_CHANGED, {dungeonDifficulty: dungeonDifficulty});
     }
 
     getFeaturedAffixes() {

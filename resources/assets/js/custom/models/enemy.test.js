@@ -1,3 +1,4 @@
+const {signalsOf} = require('../../test/signals');
 // ---------------------------------------------------------------------------
 // Regression coverage for #3670, following the global-script model recipe
 // documented at the top of killzone.test.js: define the globals enemy.js touches
@@ -28,7 +29,9 @@ global.L = {
 // returns an instance of either, so the tooltip is always considered enabled.
 global.MapState = class MapState {};
 global.EditMapState = class EditMapState extends global.MapState {};
-global.EnemySelection = class EnemySelection extends global.MapState {};
+global.EnemySelection = class EnemySelection extends global.MapState {
+    static SIGNALS = signalsOf('EnemySelection');
+};
 
 // 1c. Lightweight base class standing in for VersionableMapObject -> MapObject, providing only
 // what Enemy calls on `super` / `this`. unbindTooltip() mirrors the real MapObject implementation,
@@ -36,6 +39,8 @@ global.EnemySelection = class EnemySelection extends global.MapState {};
 // _assignPopup() likewise mirrors MapObject#_assignPopup (mapobject.js): unbind first, then bind
 // again only when the map is editable and this object wants a popup.
 global.VersionableMapObject = class VersionableMapObject {
+    static SIGNALS = signalsOf('VersionableMapObject');
+
     constructor(map, layer = null, options = {}) {
         this.map = map;
         this.layer = layer;

@@ -1,3 +1,4 @@
+const {signalsOf} = require('../test/signals');
 // ---------------------------------------------------------------------------
 // Coverage for StateManager (#3674, target C): state transitions and subscriber
 // notification - the global state every map page reads, where a regression is
@@ -54,11 +55,14 @@ global.cookieDefaultAttributes = undefined;
 // widening to `instanceof MapContextMappingVersion` (which would wrongly admit explore/search)
 // apart from a widening to `instanceof MapContextDungeonRoute` (which would not).
 global.MapContext = class MapContext {
+    static SIGNALS = signalsOf('MapContext');
+
     constructor(mapContext) {
         this.mapContext = mapContext;
     }
 };
 global.MapContextDungeonRoute = class MapContextDungeonRoute extends global.MapContext {
+    static SIGNALS = signalsOf('MapContextDungeonRoute');
 };
 global.MapContextLiveSession = class MapContextLiveSession extends global.MapContextDungeonRoute {
 };

@@ -1,4 +1,10 @@
 class MapContextDungeonRoute extends MapContext {
+    static SIGNALS = Object.freeze({
+        ...MapContext.SIGNALS,
+        PULLGRADIENT_CHANGED: 'pullgradient:changed',
+        PULLGRADIENTAPPLYALWAYS_CHANGED: 'pullgradientapplyalways:changed',
+    });
+
     constructor(options) {
         super(options);
     }
@@ -68,7 +74,7 @@ class MapContextDungeonRoute extends MapContext {
         this._options.seasonalIndex = seasonalIndex;
 
         // Let everyone know it's changed
-        this.signal('seasonalindex:changed', {seasonalIndex: this._options.seasonalIndex});
+        this.signal(MapContext.SIGNALS.SEASONALINDEX_CHANGED, {seasonalIndex: this._options.seasonalIndex});
     }
 
     /**
@@ -87,7 +93,7 @@ class MapContextDungeonRoute extends MapContext {
         this._options.pullGradient = pullGradient;
 
         // Let everyone know it's changed
-        this.signal('pullgradient:changed', {pullgradient: this._options.pullGradient});
+        this.signal(MapContextDungeonRoute.SIGNALS.PULLGRADIENT_CHANGED, {pullgradient: this._options.pullGradient});
     }
 
     /**
@@ -106,7 +112,7 @@ class MapContextDungeonRoute extends MapContext {
         this._options.pullGradientApplyAlways = pullGradientApplyAlways;
 
         // Let everyone know it's changed
-        this.signal('pullgradientapplyalways:changed', {pullgradientapplyalways: this._options.pullGradientApplyAlways});
+        this.signal(MapContextDungeonRoute.SIGNALS.PULLGRADIENTAPPLYALWAYS_CHANGED, {pullgradientapplyalways: this._options.pullGradientApplyAlways});
     }
 
     /**
@@ -216,4 +222,10 @@ class MapContextDungeonRoute extends MapContext {
     getDungeonRouteClass() {
         return this._options.dungeonRouteClass;
     }
+}
+
+// Guarded export for the test runner (Vitest). This is a no-op in the browser,
+// where `module` is undefined, so it does not affect the concatenated bundle.
+if (typeof module !== 'undefined' && module.exports) {
+    module.exports = {MapContextDungeonRoute};
 }

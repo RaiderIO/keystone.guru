@@ -8,27 +8,40 @@ class Polyline extends VersionableMapObject {
         /** @type {PolylineVisual} */
         this.visual = this._createVisual(map);
 
-        this.map.register('map:mapstatechanged', this, function (mapStateChangedEvent) {
-            // Don't interfere with refreshing map states; that's what the map:beforerefresh event is for
-            if (mapStateChangedEvent.data.previousMapState instanceof EditMapState ||
-                mapStateChangedEvent.data.previousMapState instanceof DeleteMapState) {
-                // Show it again when the edit/delete map state was restored
-                self.visual.setAnimatedLayerVisibility(self.shouldBeVisible());
-            }
-            // Don't do else; we may transition from edit to delete map state
-            if (mapStateChangedEvent.data.newMapState instanceof EditMapState ||
-                mapStateChangedEvent.data.newMapState instanceof DeleteMapState) {
-                // Hide it when we're going to edit. It will be visible again when we've synced the polyline
-                self.visual.setAnimatedLayerVisibility(false);
-            }
-        });
-        // Hide yo wife, hide yo children (and animated layers)
-        this.map.register(['map:beforerefresh'], this, function (mapBeforeRefreshEvent) {
-            self.visual.setAnimatedLayerVisibility(false);
-        });
-        this.register(['shown', 'hidden'], this, function (shownHiddenEvent) {
+        this.map.register(DungeonMap.SIGNALS.MAP_MAPSTATECHANGED, this, this._onMapStateChanged.bind(this));
+        this.register([MapObject.SIGNALS.SHOWN, MapObject.SIGNALS.HIDDEN], this, function (shownHiddenEvent) {
             self.visual.setAnimatedLayerVisibility(shownHiddenEvent.data.visible);
         });
+    }
+
+    /**
+     * Called when the map state changes. Subclasses extend this rather than registering for the signal again.
+     * @param mapStateChangedEvent {object}
+     * @protected
+     */
+    _onMapStateChanged(mapStateChangedEvent) {
+        // Don't interfere with refreshing map states; that's what the map:beforerefresh event is for
+        if (mapStateChangedEvent.data.previousMapState instanceof EditMapState ||
+            mapStateChangedEvent.data.previousMapState instanceof DeleteMapState) {
+            // Show it again when the edit/delete map state was restored
+            this.visual.setAnimatedLayerVisibility(this.shouldBeVisible());
+        }
+        // Don't do else; we may transition from edit to delete map state
+        if (mapStateChangedEvent.data.newMapState instanceof EditMapState ||
+            mapStateChangedEvent.data.newMapState instanceof DeleteMapState) {
+            // Hide it when we're going to edit. It will be visible again when we've synced the polyline
+            this.visual.setAnimatedLayerVisibility(false);
+        }
+    }
+
+    /**
+     * @inheritDoc
+     */
+    _onMapBeforeRefresh(mapBeforeRefreshEvent) {
+        super._onMapBeforeRefresh(mapBeforeRefreshEvent);
+
+        // Hide yo wife, hide yo children (and animated layers)
+        this.visual.setAnimatedLayerVisibility(false);
     }
 
     /**
@@ -278,12 +291,13 @@ class Polyline extends VersionableMapObject {
     }
 
     cleanup() {
+        this.map.unregister(DungeonMap.SIGNALS.MAP_MAPSTATECHANGED, this);
+        this.map.unregister(DungeonMap.SIGNALS.MAP_BEFOREREFRESH, this);
+        this.unregister([MapObject.SIGNALS.SHOWN, MapObject.SIGNALS.HIDDEN], this);
+
         super.cleanup();
         // Remove the animated layer if there was any
         this.visual.setAnimatedLayerVisibility(false);
-        this.map.unregister('map:mapstatechanged', this);
-        this.map.unregister('map:beforerefresh', this);
-        this.unregister(['shown', 'hidden'], this);
     }
 }
 

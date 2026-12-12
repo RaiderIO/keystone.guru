@@ -42,21 +42,21 @@ class HeatPlugin extends MapPlugin {
 
         let state = getState();
 
-        state.register('floorid:changed', this, function (floorIdChangedEvent) {
+        state.register(StateManager.SIGNALS.FLOORID_CHANGED, this, function (floorIdChangedEvent) {
             self._applyLatLngsForFloor(floorIdChangedEvent.data.floorId);
         });
-        state.register('heatmapshowtooltips:changed', this, function (heatmapShowTooltipsChangedEvent) {
+        state.register(StateManager.SIGNALS.HEATMAPSHOWTOOLTIPS_CHANGED, this, function (heatmapShowTooltipsChangedEvent) {
             self.mouseTooltipEnabled = heatmapShowTooltipsChangedEvent.data.visible;
         });
 
-        state.register('heatmapshowontop:changed', this, function (event) {
+        state.register(StateManager.SIGNALS.HEATMAPSHOWONTOP_CHANGED, this, function (event) {
             self.showOnTop = event.data.onTop;
             self._applyShowOnTop();
         });
 
         if (!isMobile()) {
             let fnRef = this._onLeafletMapMouseMove.bind(this);
-            this.map.register('map:refresh', this, function () {
+            this.map.register(DungeonMap.SIGNALS.MAP_REFRESH, this, function () {
                 self.map.leafletMap.off('mousemove', fnRef).on('mousemove', fnRef);
             });
         }

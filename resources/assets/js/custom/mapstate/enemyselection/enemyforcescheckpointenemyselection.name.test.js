@@ -6,8 +6,6 @@
 // Follows the global-script recipe from models/killzone.test.js: stub the collaborators the class
 // bodies touch at LOAD time, then require the source.
 
-global.Signalable = class Signalable {
-};
 global.LeafletKillZoneIconEditMode = {};
 global.NUMBER_STYLE_ENEMY_FORCES = 'enemy_forces';
 global.NUMBER_STYLE_PERCENTAGE = 'percentage';

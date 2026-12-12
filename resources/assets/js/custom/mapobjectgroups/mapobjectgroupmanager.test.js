@@ -1,5 +1,3 @@
-globalThis.Signalable = globalThis.Signalable ?? class Signalable {
-};
 
 const {MapObjectGroupManager} = require('./mapobjectgroupmanager');
 

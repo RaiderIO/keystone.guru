@@ -1,3 +1,4 @@
+const {signalsOf} = require('../../test/signals');
 // ---------------------------------------------------------------------------
 // RECIPE: testing a global-script model class (reusable for the other ~25 models)
 //
@@ -34,6 +35,8 @@ global.Attribute = class Attribute {
 // 1c. Lightweight base class. It records emitted signals on `this._signals` so
 // tests can assert on them, and provides the super-methods KillZone calls.
 global.MapObject = class MapObject {
+    static SIGNALS = signalsOf('MapObject');
+
     constructor(map, layer = null, options = {}) {
         this.map = map;
         this.layer = layer;
@@ -84,9 +87,13 @@ global.L = {
 };
 
 // 1d-bis. Collaborator classes the covered methods only reference through `instanceof`.
-global.Enemy = class Enemy {};
+global.Enemy = class Enemy {
+    static SIGNALS = signalsOf('Enemy');
+};
 global.MapContextLiveSession = class MapContextLiveSession {};
 global.EnemySelection = class EnemySelection {
+    static SIGNALS = signalsOf('EnemySelection');
+
     constructor(mapObject = null) {
         this._mapObject = mapObject;
     }
@@ -232,7 +239,7 @@ function makeFakeMap(enemiesById = {}, options = {}) {
     };
 }
 
-const signalsOf = (killZone, event) => killZone._signals.filter((signal) => signal.event === event);
+const emittedSignalsOf = (killZone, event) => killZone._signals.filter((signal) => signal.event === event);
 
 describe('KillZone constructor', () => {
     it('constructor_givenAMap_drawsThroughAKillZoneVisualOwnedByThePull', () => {
@@ -272,7 +279,7 @@ describe('KillZone._addEnemy', () => {
 
         expect(killZone.enemies).toEqual([42]);
         expect(enemy.getKillZone()).toBe(killZone);
-        expect(signalsOf(killZone, 'killzone:enemyadded')).toHaveLength(1);
+        expect(emittedSignalsOf(killZone, 'killzone:enemyadded')).toHaveLength(1);
     });
 
     it('does not add the same enemy twice nor signal again', () => {
@@ -284,7 +291,7 @@ describe('KillZone._addEnemy', () => {
         killZone._addEnemy(enemy);
 
         expect(killZone.enemies).toEqual([42]);
-        expect(signalsOf(killZone, 'killzone:enemyadded')).toHaveLength(1);
+        expect(emittedSignalsOf(killZone, 'killzone:enemyadded')).toHaveLength(1);
     });
 });
 
@@ -299,7 +306,7 @@ describe('KillZone._removeEnemy', () => {
 
         expect(killZone.enemies).toEqual([]);
         expect(enemy.getKillZone()).toBeNull();
-        expect(signalsOf(killZone, 'killzone:enemyremoved')).toHaveLength(1);
+        expect(emittedSignalsOf(killZone, 'killzone:enemyremoved')).toHaveLength(1);
     });
 
     it('does nothing when the enemy is not part of the kill zone', () => {
@@ -310,7 +317,7 @@ describe('KillZone._removeEnemy', () => {
         killZone._removeEnemy(enemy);
 
         expect(killZone.enemies).toEqual([]);
-        expect(signalsOf(killZone, 'killzone:enemyremoved')).toHaveLength(0);
+        expect(emittedSignalsOf(killZone, 'killzone:enemyremoved')).toHaveLength(0);
     });
 });
 
@@ -344,7 +351,7 @@ describe('KillZone.onSaveSuccess', () => {
 
         killZone.onSaveSuccess({enemy_forces: 123}, true);
 
-        const changed = signalsOf(killZone, 'killzone:changed');
+        const changed = emittedSignalsOf(killZone, 'killzone:changed');
         expect(changed).toHaveLength(1);
         expect(changed[0].data).toEqual({enemy_forces: 123, mass_save: true});
         expect(killZone.redrawConnectionsToEnemies).toHaveBeenCalledOnce();
@@ -477,9 +484,9 @@ describe('KillZone._enemySelected', () => {
 
         // _enemySelected() walks the pack buddies before the clicked enemy itself.
         expect(killZone.enemies).toEqual([2, 3, 1]);
-        expect(signalsOf(killZone, 'killzone:enemyadded')).toHaveLength(0);
+        expect(emittedSignalsOf(killZone, 'killzone:enemyadded')).toHaveLength(0);
 
-        const changed = signalsOf(killZone, 'killzone:enemieschanged');
+        const changed = emittedSignalsOf(killZone, 'killzone:enemieschanged');
         expect(changed).toHaveLength(1);
         expect(changed[0].data).toEqual({previousForces: 0, newForces: 30});
     });
@@ -493,9 +500,9 @@ describe('KillZone._enemySelected', () => {
         killZone._enemySelected(enemySelectedEvent(pack[0]));
 
         expect(killZone.enemies).toEqual([]);
-        expect(signalsOf(killZone, 'killzone:enemyremoved')).toHaveLength(0);
+        expect(emittedSignalsOf(killZone, 'killzone:enemyremoved')).toHaveLength(0);
 
-        const changed = signalsOf(killZone, 'killzone:enemieschanged');
+        const changed = emittedSignalsOf(killZone, 'killzone:enemieschanged');
         expect(changed).toHaveLength(1);
         expect(changed[0].data).toEqual({previousForces: 30, newForces: 0});
     });
@@ -507,8 +514,8 @@ describe('KillZone._enemySelected', () => {
 
         killZone._enemySelected(enemySelectedEvent(enemy));
 
-        expect(signalsOf(killZone, 'killzone:enemyadded')).toHaveLength(1);
-        expect(signalsOf(killZone, 'killzone:enemieschanged')).toHaveLength(0);
+        expect(emittedSignalsOf(killZone, 'killzone:enemyadded')).toHaveLength(1);
+        expect(emittedSignalsOf(killZone, 'killzone:enemieschanged')).toHaveLength(0);
     });
 });
 
@@ -884,8 +891,8 @@ describe('KillZone._enemySelected - pulls losing pack buddies', () => {
 
         // Assert
         expect(killZones[6].enemies).toEqual([]);
-        expect(signalsOf(killZones[6], 'killzone:enemyremoved')).toHaveLength(0);
-        const changed = signalsOf(killZones[6], 'killzone:enemieschanged');
+        expect(emittedSignalsOf(killZones[6], 'killzone:enemyremoved')).toHaveLength(0);
+        const changed = emittedSignalsOf(killZones[6], 'killzone:enemieschanged');
         expect(changed).toHaveLength(1);
         expect(changed[0].data).toEqual({previousForces: 30, newForces: 0});
     });
@@ -913,9 +920,9 @@ describe('KillZone._enemySelected - pulls losing pack buddies', () => {
 
         // Assert
         expect(killZones[5].enemies).toEqual([1, 2, 3, 4]);
-        expect(signalsOf(killZones[6], 'killzone:enemieschanged').map((signal) => signal.data))
+        expect(emittedSignalsOf(killZones[6], 'killzone:enemieschanged').map((signal) => signal.data))
             .toEqual([{previousForces: 30, newForces: 10}]);
-        expect(signalsOf(killZones[7], 'killzone:enemieschanged').map((signal) => signal.data))
+        expect(emittedSignalsOf(killZones[7], 'killzone:enemieschanged').map((signal) => signal.data))
             .toEqual([{previousForces: 10, newForces: 0}]);
         expect(killZones[6].redrawConnectionsToEnemies).toHaveBeenCalledOnce();
         expect(killZones[7].redrawConnectionsToEnemies).toHaveBeenCalledOnce();

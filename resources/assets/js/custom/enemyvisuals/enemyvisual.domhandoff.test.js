@@ -1,3 +1,4 @@
+const {signalsOf} = require('../../test/signals');
 // The raid marker circle menu on a canvas-drawn enemy: the enemy is promoted to its DOM marker while
 // the menu is open, and demoted back to the canvas on every way the menu goes away.
 //
@@ -12,15 +13,14 @@ const fs = require('fs');
 const path = require('path');
 const HandlebarsRuntime = require('handlebars');
 
-global.Signalable = class Signalable {
-    signal() {
-    }
-};
 global.DungeonMap = class DungeonMap {
+    static SIGNALS = signalsOf('DungeonMap');
 };
 global.MapObject = class MapObject {
+    static SIGNALS = signalsOf('MapObject');
 };
 global.Enemy = class Enemy extends global.MapObject {
+    static SIGNALS = signalsOf('Enemy');
 };
 
 const {MapState} = require('../mapstate/mapstate');

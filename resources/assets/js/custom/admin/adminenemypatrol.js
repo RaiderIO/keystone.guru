@@ -8,7 +8,7 @@ class AdminEnemyPatrol extends EnemyPatrol {
         // Draws the lines from this patrol to each of its connected enemies.
         this.enemyConnections = new AdminEnemyConnections(c.map.adminenemypatrol.polylineOptions);
 
-        getState().register('floorid:changed', this, this.redrawConnectionsToEnemies.bind(this));
+        getState().register(StateManager.SIGNALS.FLOORID_CHANGED, this, this.redrawConnectionsToEnemies.bind(this));
     }
 
     /**
@@ -54,7 +54,7 @@ class AdminEnemyPatrol extends EnemyPatrol {
     addEnemy(enemy) {
         super.addEnemy(enemy);
 
-        enemy.register('object:changed', this, this.redrawConnectionsToEnemies.bind(this));
+        enemy.register(MapObject.SIGNALS.OBJECT_CHANGED, this, this.redrawConnectionsToEnemies.bind(this));
     }
 
     /**
@@ -63,7 +63,7 @@ class AdminEnemyPatrol extends EnemyPatrol {
     removeEnemy(enemy) {
         super.removeEnemy(enemy);
 
-        enemy.unregister('object:changed', this);
+        enemy.unregister(MapObject.SIGNALS.OBJECT_CHANGED, this);
     }
 
     /**
@@ -120,7 +120,7 @@ class AdminEnemyPatrol extends EnemyPatrol {
     cleanup() {
         super.cleanup();
 
-        getState().unregister('floorid:changed', this);
+        getState().unregister(StateManager.SIGNALS.FLOORID_CHANGED, this);
     }
 }
 

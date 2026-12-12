@@ -1,3 +1,4 @@
+const {signalsOf} = require('../../test/signals');
 // ---------------------------------------------------------------------------
 // Regression coverage for #4376: MapContextMappingVersion.addRawNpc()/removeRawNpcById()
 // read/wrote `this._options.npcs`, but every reader (MapContext.findNpcById()/getNpcs())
@@ -10,6 +11,8 @@
 // ---------------------------------------------------------------------------
 
 global.MapContext = class MapContext {
+    static SIGNALS = signalsOf('MapContext');
+
     constructor(options) {
         this._options = options;
     }

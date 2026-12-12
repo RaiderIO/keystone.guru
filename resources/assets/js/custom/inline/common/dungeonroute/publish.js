@@ -26,18 +26,18 @@ class CommonDungeonroutePublish extends InlineCode {
             this._refreshRequiredEnemiesState();
             // KillZone.setEnemies() suppresses the per-enemy signals and emits only enemieschanged - that is the
             // path remote/live-session updates take, so all three are needed to keep the state fresh
-            killZoneMapObjectGroup.register('killzone:enemyadded', this, this._refreshRequiredEnemiesState.bind(this));
-            killZoneMapObjectGroup.register('killzone:enemyremoved', this, this._refreshRequiredEnemiesState.bind(this));
-            killZoneMapObjectGroup.register('killzone:enemieschanged', this, this._refreshRequiredEnemiesState.bind(this));
+            killZoneMapObjectGroup.register(KillZoneMapObjectGroup.SIGNALS.KILLZONE_ENEMYADDED, this, this._refreshRequiredEnemiesState.bind(this));
+            killZoneMapObjectGroup.register(KillZoneMapObjectGroup.SIGNALS.KILLZONE_ENEMYREMOVED, this, this._refreshRequiredEnemiesState.bind(this));
+            killZoneMapObjectGroup.register(KillZoneMapObjectGroup.SIGNALS.KILLZONE_ENEMIESCHANGED, this, this._refreshRequiredEnemiesState.bind(this));
         }
     }
 
     cleanup() {
         let killZoneMapObjectGroup = getKillZoneMapObjectGroup();
         if (killZoneMapObjectGroup !== null) {
-            killZoneMapObjectGroup.unregister('killzone:enemyadded', this);
-            killZoneMapObjectGroup.unregister('killzone:enemyremoved', this);
-            killZoneMapObjectGroup.unregister('killzone:enemieschanged', this);
+            killZoneMapObjectGroup.unregister(KillZoneMapObjectGroup.SIGNALS.KILLZONE_ENEMYADDED, this);
+            killZoneMapObjectGroup.unregister(KillZoneMapObjectGroup.SIGNALS.KILLZONE_ENEMYREMOVED, this);
+            killZoneMapObjectGroup.unregister(KillZoneMapObjectGroup.SIGNALS.KILLZONE_ENEMIESCHANGED, this);
         }
 
         super.cleanup();

@@ -1,9 +1,10 @@
+const {signalsOf} = require('../../test/signals');
 // What EnemyVisual hands its canvas path. Methods are called off the prototype with a fake `this`,
 // like enemyvisual.test.js does, since the constructor pulls in the whole EnemyVisualMain* hierarchy.
 
-global.Signalable = class Signalable {
-};
 global.KillZone = class KillZone {
+    static SIGNALS = signalsOf('KillZone');
+
     constructor(color) {
         this.color = color;
     }
@@ -13,6 +14,8 @@ global.DeleteMapState = class DeleteMapState {
 global.EditMapState = class EditMapState {
 };
 global.EnemySelection = class EnemySelection {
+    static SIGNALS = signalsOf('EnemySelection');
+
     drawsEnemyEditBorder() {
         return true;
     }
