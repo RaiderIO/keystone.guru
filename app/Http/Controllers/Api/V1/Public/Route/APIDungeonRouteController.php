@@ -13,9 +13,7 @@ use App\Models\DungeonRoute\DungeonRoute;
 use App\Service\Controller\Api\V1\APIDungeonRouteControllerServiceInterface;
 use App\Service\DungeonRoute\ThumbnailServiceInterface;
 use Auth;
-use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Support\Facades\Gate;
 
 class APIDungeonRouteController extends Controller
 {
@@ -70,7 +68,6 @@ class APIDungeonRouteController extends Controller
      *          @OA\JsonContent(ref="#/components/schemas/DungeonRouteWrap")
      *     )
      * )
-     * @throws AuthorizationException
      */
     public function show(
         DungeonRouteRequest       $request,
@@ -85,8 +82,6 @@ class APIDungeonRouteController extends Controller
             'thumbnails',
             'mappingVersion',
         ]);
-
-        Gate::authorize('view', $dungeonRoute);
 
         $thumbnailService->dungeonRoutesDisplayed(collect([$dungeonRoute]));
 

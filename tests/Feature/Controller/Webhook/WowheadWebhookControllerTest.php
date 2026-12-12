@@ -8,6 +8,7 @@ use App\Models\Npc\Npc;
 use App\Models\Npc\NpcClassification;
 use App\Models\Npc\NpcHealth;
 use App\Models\Npc\NpcType;
+use App\Models\Spell\Spell;
 use App\Service\Wowhead\WowheadServiceInterface;
 use Mockery;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -136,6 +137,33 @@ final class WowheadWebhookControllerTest extends TestCase
             $this->assertNull(Npc::find($npcId));
         } finally {
             $this->deleteNpcWithHealth($npcId);
+        }
+    }
+
+    #[Test]
+    public function wowheadSpell_givenPageWithoutSpellData_returnsUnprocessableNamingTheSpell(): void
+    {
+        // Arrange
+        config(['app.debug' => true]);
+        $spellId        = max(900_000_000, (int)Spell::query()->max('id') + 1);
+        $wowheadService = Mockery::mock(WowheadServiceInterface::class);
+        $this->instance(WowheadServiceInterface::class, $wowheadService);
+        /** @var \Mockery\Expectation $expectation */
+        $expectation = $wowheadService->shouldReceive('getSpellData');
+        $expectation->once()->andReturn(null);
+
+        try {
+            // Act
+            $response = $this->postJson('/webhook/wowhead/spell', [
+                'url'  => sprintf('https://www.wowhead.com/spell=%d', $spellId),
+                'html' => '<div></div>',
+            ]);
+
+            // Assert
+            $response->assertUnprocessable();
+            $response->assertJson(['message' => sprintf('Unable to find data for spell %d on the page', $spellId)]);
+        } finally {
+            Spell::query()->whereKey($spellId)->delete();
         }
     }
 

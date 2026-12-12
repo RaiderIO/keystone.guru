@@ -1,5 +1,6 @@
 <?php
 
+use App\Exceptions\Interfaces\ConvertsToHttpExceptionInterface;
 use App\Http\Controllers\HealthController;
 use App\Http\Middleware\AddsTraceIdToContext;
 use App\Http\Middleware\Api\ApiAuthentication;
@@ -137,6 +138,8 @@ return Application::configure(basePath: dirname(__DIR__))
         // spend elsewhere. Only the aggregate rate matters, which combatlog:reportpollinghealth
         // already reports on separately at error level.
         $exceptions->level(CombatLogSegmentDownloadFailedException::class, LogLevel::WARNING);
+
+        $exceptions->map(static fn(ConvertsToHttpExceptionInterface $exception) => $exception->toHttpException());
 
         // On top of Laravel's own current_password, password and password_confirmation
         $exceptions->dontFlash(['new_password', 'new_password-confirm']);

@@ -5,6 +5,7 @@ namespace App\Http\Requests\Api\V1\Patreon;
 use App\Http\Requests\Api\V1\APIFormRequest;
 use App\Models\User;
 use Illuminate\Validation\Validator;
+use LogicException;
 use Override;
 
 /**
@@ -32,7 +33,7 @@ class PatreonUserDiagnosticsRequest extends APIFormRequest
     public function withValidator(Validator $validator): void
     {
         $validator->after(function (Validator $validator) {
-            if ($this->getTargetUser() === null) {
+            if ($this->findTargetUser() === null) {
                 $validator->errors()->add(
                     'user_id',
                     'Provide one of user_id, username or email that resolves to an existing account.',
@@ -42,11 +43,25 @@ class PatreonUserDiagnosticsRequest extends APIFormRequest
     }
 
     /**
-     * The account being asked about, or null when nothing was given or nothing matched.
+     * The account being asked about. Validation rejects a request that names none.
      *
      * Not named `getUser()`: Symfony's Request already has one, returning the HTTP Basic auth username.
      */
-    public function getTargetUser(): ?User
+    public function getTargetUser(): User
+    {
+        return $this->findTargetUser() ?? throw new LogicException('The validator lets no request through without a target user');
+    }
+
+    #[Override]
+    protected function getRequestDtoClass(): ?string
+    {
+        return null;
+    }
+
+    /**
+     * The account being asked about, or null when nothing was given or nothing matched.
+     */
+    private function findTargetUser(): ?User
     {
         return once(function (): ?User {
             $userId = $this->input('user_id');
@@ -66,11 +81,5 @@ class PatreonUserDiagnosticsRequest extends APIFormRequest
 
             return null;
         });
-    }
-
-    #[Override]
-    protected function getRequestDtoClass(): ?string
-    {
-        return null;
     }
 }

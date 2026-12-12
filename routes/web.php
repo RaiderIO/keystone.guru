@@ -481,7 +481,7 @@ Route::middleware(['viewcachebuster', 'language', 'debugbarmessagelogger', 'read
                         Route::patch('/', [FloorController::class, 'update'])->name('admin.floor.update');
                         Route::get('mapping', [FloorController::class, 'mapping'])->name('admin.floor.edit.mapping');
                         // Speedrun required npcs
-                        Route::prefix('speedrunrequirednpcs')->whereIn('difficulty', DungeonDifficulty::values())->group(static function () {
+                        Route::prefix('speedrunrequirednpcs')->whereIn('difficulty', DungeonDifficulty::values())->scopeBindings()->group(static function () {
                             Route::get('{difficulty}/new', [DungeonSpeedrunRequiredNpcsController::class, 'create'])->name('admin.dungeonspeedrunrequirednpc.new');
                             Route::post('{difficulty}/new', [DungeonSpeedrunRequiredNpcsController::class, 'createSave'])->name('admin.dungeonspeedrunrequirednpc.savenew');
                             Route::delete('{difficulty}/{dungeonspeedrunrequirednpc}', [DungeonSpeedrunRequiredNpcsController::class, 'delete'])->name('admin.dungeonspeedrunrequirednpc.delete');
@@ -516,7 +516,7 @@ Route::middleware(['viewcachebuster', 'language', 'debugbarmessagelogger', 'read
                 Route::prefix('{season}/affixgroup')->group(static function () {
                     Route::get('new', [AffixGroupController::class, 'create'])->name('admin.affixgroup.new');
                     Route::post('new', [AffixGroupController::class, 'savenew'])->name('admin.affixgroup.savenew');
-                    Route::prefix('{affixGroup}')->group(static function () {
+                    Route::prefix('{affixGroup}')->scopeBindings()->group(static function () {
                         Route::get('/', [AffixGroupController::class, 'edit'])->name('admin.affixgroup.edit');
                         Route::patch('/', [AffixGroupController::class, 'update'])->name('admin.affixgroup.update');
                         Route::delete('/', [AffixGroupController::class, 'delete'])->name('admin.affixgroup.delete');
@@ -546,7 +546,7 @@ Route::middleware(['viewcachebuster', 'language', 'debugbarmessagelogger', 'read
                         Route::get('new', [NpcHealthController::class, 'create'])->name('admin.npc.npchealth.new');
                         Route::post('new', [NpcHealthController::class, 'savenew'])->name('admin.npc.npchealth.savenew');
 
-                        Route::prefix('{npcHealth}')->group(static function () {
+                        Route::prefix('{npcHealth}')->scopeBindings()->group(static function () {
                             Route::delete('/', [NpcHealthController::class, 'delete'])->name('admin.npc.npchealth.delete');
                             Route::get('/', [NpcHealthController::class, 'edit'])->name('admin.npc.npchealth.edit');
                             Route::patch('/', [NpcHealthController::class, 'update'])->name('admin.npc.npchealth.update');
@@ -996,8 +996,10 @@ Route::middleware(['viewcachebuster', 'language', 'debugbarmessagelogger', 'read
             ->where('floorIndex', '[0-9]+');
         Route::middleware(['auth', 'role:user|admin'])->group(static function () {
             // Live sessions are only available for logged in users - for the synchronization stuff you MUST have a session
-            Route::get('live/{liveSession}', [LiveSessionLegacyController::class, 'view'])->name('dungeonroute.livesession.viewold');
-            Route::get('live/{liveSession}/{floorIndex}', [LiveSessionLegacyController::class, 'viewFloor'])->name('dungeonroute.livesession.viewfloorold');
+            Route::middleware('can:view,dungeonRoute')->scopeBindings()->group(static function () {
+                Route::get('live/{liveSession}', [LiveSessionLegacyController::class, 'view'])->name('dungeonroute.livesession.viewold');
+                Route::get('live/{liveSession}/{floorIndex}', [LiveSessionLegacyController::class, 'viewFloor'])->name('dungeonroute.livesession.viewfloorold');
+            });
             // Clone a route
             Route::middleware('throttle:create-dungeonroute')->group(static function () {
                 Route::post('clone', [DungeonRouteLegacyController::class, 'cloneOld'])->name('dungeonroute.cloneold');

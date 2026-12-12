@@ -3,8 +3,8 @@
 namespace App\Http\Controllers\Dungeon;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\MappingVersion\MappingVersionSaveNewFormRequest;
 use App\Models\Dungeon;
-use App\Models\GameVersion\GameVersion;
 use App\Models\Mapping\MappingVersion;
 use App\Service\Mapping\MappingServiceInterface;
 use Exception;
@@ -12,21 +12,17 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Session;
-use Teapot\StatusCode;
 
 class MappingVersionController extends Controller
 {
     public function saveNew(
-        Request                 $request,
-        Dungeon                 $dungeon,
-        MappingServiceInterface $mappingService,
+        MappingVersionSaveNewFormRequest $request,
+        Dungeon                          $dungeon,
+        MappingServiceInterface          $mappingService,
     ): RedirectResponse {
-        $gameVersionId = $request->get('game_version');
-        $action        = $request->get('action');
+        $gameVersion = $request->getGameVersion();
 
-        $gameVersion = GameVersion::findOrFail((int)$gameVersionId);
-
-        if ($action === 'Add mapping version') {
+        if (!$request->isBare()) {
             DB::transaction(static function () use ($mappingService, $dungeon, $gameVersion) {
                 $mappingService->createNewMappingVersionFromPreviousMapping($dungeon, $gameVersion);
             });
@@ -36,33 +32,31 @@ class MappingVersionController extends Controller
             return redirect()->route('admin.dungeon.edit', [
                 'dungeon' => $dungeon,
             ]);
-        } elseif ($action === 'Add bare mapping version') {
-            $currentMappingVersion = $dungeon->getCurrentMappingVersion($gameVersion, $request->user());
-
-            DB::transaction(static function () use ($mappingService, $dungeon, $gameVersion, $currentMappingVersion) {
-                if ($currentMappingVersion === null) {
-                    $mappingService->createNewBareMappingVersion($dungeon, $gameVersion);
-                } else {
-                    $newMappingVersion = $mappingService->copyMappingVersionToDungeon(
-                        $currentMappingVersion,
-                        $dungeon,
-                    );
-
-                    $mappingService->copyMappingVersionContentsToDungeon(
-                        $currentMappingVersion,
-                        $newMappingVersion,
-                    );
-                }
-            });
-
-            Session::flash('status', __('controller.mappingversion.created_bare_successfully'));
-
-            return redirect()->route('admin.dungeon.edit', [
-                'dungeon' => $dungeon,
-            ]);
-        } else {
-            abort(StatusCode::INTERNAL_SERVER_ERROR);
         }
+
+        $currentMappingVersion = $dungeon->getCurrentMappingVersion($gameVersion, $request->user());
+
+        DB::transaction(static function () use ($mappingService, $dungeon, $gameVersion, $currentMappingVersion) {
+            if ($currentMappingVersion === null) {
+                $mappingService->createNewBareMappingVersion($dungeon, $gameVersion);
+            } else {
+                $newMappingVersion = $mappingService->copyMappingVersionToDungeon(
+                    $currentMappingVersion,
+                    $dungeon,
+                );
+
+                $mappingService->copyMappingVersionContentsToDungeon(
+                    $currentMappingVersion,
+                    $newMappingVersion,
+                );
+            }
+        });
+
+        Session::flash('status', __('controller.mappingversion.created_bare_successfully'));
+
+        return redirect()->route('admin.dungeon.edit', [
+            'dungeon' => $dungeon,
+        ]);
     }
 
     /**

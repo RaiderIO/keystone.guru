@@ -3,10 +3,9 @@
 namespace App\Http\Controllers\Api\V1\Public\Route;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Api\V1\Route\DungeonRouteThumbnailJobRequest;
 use App\Http\Resources\DungeonRouteThumbnailJob\DungeonRouteThumbnailJobResource;
 use App\Models\DungeonRoute\DungeonRouteThumbnailJob;
-use Illuminate\Auth\Access\AuthorizationException;
-use Illuminate\Support\Facades\Gate;
 
 class APIDungeonRouteThumbnailJobController extends Controller
 {
@@ -32,14 +31,11 @@ class APIDungeonRouteThumbnailJobController extends Controller
      *         @OA\JsonContent(ref="#/components/schemas/RouteThumbnailJobEnvelope")
      *     )
      * )
-     *
-     * @throws AuthorizationException
      */
     public function show(
-        DungeonRouteThumbnailJob $dungeonRouteThumbnailJob,
+        DungeonRouteThumbnailJobRequest $request,
+        DungeonRouteThumbnailJob        $dungeonRouteThumbnailJob,
     ): DungeonRouteThumbnailJobResource {
-        Gate::authorize('view', $dungeonRouteThumbnailJob->dungeonRoute);
-
         return new DungeonRouteThumbnailJobResource($dungeonRouteThumbnailJob);
     }
 }
