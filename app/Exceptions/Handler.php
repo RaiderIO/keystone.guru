@@ -5,7 +5,9 @@ namespace App\Exceptions;
 use App\Exceptions\Logging\HandlerLoggingInterface;
 use App\Logging\SensitiveDataRedactor;
 use App\Models\User;
+use App\Service\Notification\Exceptions\NotificationNotVisibleException;
 use App\Service\Request\ApiRequestServiceInterface;
+use App\Service\Team\Exceptions\TeamMemberRemovalFailedException;
 use Auth;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\AuthenticationException;
@@ -56,6 +58,9 @@ class Handler extends ExceptionHandler
         MalformedUrlException::class,
         // No point in logging Discord message send failures to Discord
         MessageCouldNotBeSent::class,
+        // Rendered as an HTTP error through the map in bootstrap/app.php
+        NotificationNotVisibleException::class,
+        TeamMemberRemovalFailedException::class,
     ];
 
     /**

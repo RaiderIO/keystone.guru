@@ -6,10 +6,13 @@ use App\Exceptions\Handler;
 use App\Exceptions\Logging\HandlerLoggingInterface;
 use App\Exceptions\ThumbnailRenderFailedException;
 use App\Service\CombatLog\Exceptions\CombatLogSegmentDownloadFailedException;
+use App\Service\Notification\Exceptions\NotificationNotVisibleException;
+use App\Service\Team\Exceptions\TeamMemberRemovalFailedException;
 use Illuminate\Broadcasting\BroadcastException;
 use Illuminate\Foundation\Application;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Exceptions\InvalidSignatureException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Psr\Log\LogLevel;
@@ -17,6 +20,7 @@ use ReflectionProperty;
 use RuntimeException;
 use Symfony\Component\HttpKernel\Exception\TooManyRequestsHttpException;
 use Tests\TestCases\PublicTestCase;
+use Throwable;
 
 #[Group('Exceptions')]
 #[Group('Handler')]
@@ -112,6 +116,38 @@ class HandlerTest extends PublicTestCase
 
         // Assert
         $response->assertBadRequest();
+    }
+
+    /**
+     * These replace an abort() and a plain error response: bootstrap/app.php maps them to an HTTP error, which
+     * parent::report() skips, but HandlerLogging matches $dontReport by the exception's own class.
+     */
+    #[Test]
+    #[DataProvider('httpMappedDomainExceptionProvider')]
+    public function report_givenDomainExceptionMappedToAnHttpError_doesNotLogUncaughtException(Throwable $exception): void
+    {
+        // Arrange
+        $this->markApplicationAsNotRunningInConsole();
+        $handlerLogging = $this->createMock(HandlerLoggingInterface::class);
+        $handlerLogging->expects(self::never())->method('uncaughtException');
+        $this->instance(HandlerLoggingInterface::class, $handlerLogging);
+        $handler = app()->make(Handler::class);
+
+        // Act
+        $handler->report($exception);
+
+        // Assert - the mock expectation
+    }
+
+    /**
+     * @return array<string, array{Throwable}>
+     */
+    public static function httpMappedDomainExceptionProvider(): array
+    {
+        return [
+            'notification not visible'   => [new NotificationNotVisibleException()],
+            'team member removal failed' => [new TeamMemberRemovalFailedException()],
+        ];
     }
 
     /**

@@ -143,7 +143,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // already reports on separately at error level.
         $exceptions->level(CombatLogSegmentDownloadFailedException::class, LogLevel::WARNING);
 
-        // Mapped to an HTTP exception, they render with their status and are not reported
+        // Mapped to an HTTP exception so they render with its status; App\Exceptions\Handler::$dontReport lists them
         $exceptions->map(NotificationNotVisibleException::class, static fn(NotificationNotVisibleException $e) => new NotFoundHttpException($e->getMessage(), $e));
         // Team::removeMember() logs why it failed
         $exceptions->map(TeamMemberRemovalFailedException::class, static fn(TeamMemberRemovalFailedException $e) => new HttpException(StatusCode::INTERNAL_SERVER_ERROR, $e->getMessage(), $e));
