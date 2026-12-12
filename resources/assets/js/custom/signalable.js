@@ -79,6 +79,7 @@ class Signalable {
             // Reverse the loop, we're removing multiple indices. If we start with smallest first,
             // we're going to remove the wrong indexes after the first one. Not good. Reverse preserves the proper order.
             for (let j = toRemove.length - 1; j >= 0; j--) {
+                this._signals[toRemove[j]].removed = true;
                 this._signals.splice(toRemove[j], 1);
             }
         }
@@ -94,10 +95,13 @@ class Signalable {
         console.assert(this instanceof Signalable, 'this is not a Signalable!', this);
         let self = this;
 
-        for (let i = 0; i < this._signals.length; i++) {
-            let caller = this._signals[i];
+        // Listeners may (un)register during dispatch; iterating the live array would skip or double-fire them
+        let callers = this._signals.filter(caller => caller.name === name);
 
-            if (caller.name === name) {
+        for (let i = 0; i < callers.length; i++) {
+            let caller = callers[i];
+
+            if (!caller.removed) {
                 if (caller.listener instanceof Signalable && caller.listener._cleanedUp) {
                     console.error(`Unable to send signal '${caller.name}' to object because it's cleaned up and it should have unregged!`, caller);
                 } else {
@@ -112,7 +116,9 @@ class Signalable {
      * @protected
      */
     _cleanupSignals() {
-        // Should be enough to get rid of all _signals
+        for (let i = 0; i < this._signals.length; i++) {
+            this._signals[i].removed = true;
+        }
         this._signals = [];
     }
 

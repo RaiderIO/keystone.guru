@@ -9,16 +9,7 @@ class PlayerPosition extends MapObject {
         this.visual = new PlayerPositionVisual(map, this);
 
         this.register('object:initialized', this, this._refreshVisual.bind(this));
-        getState().register('floor:changed', this, this._onFloorChanged.bind(this));
         getState().register('mapzoomlevel:changed', this, this._refreshVisual.bind(this));
-    }
-
-    /**
-     * @private
-     */
-    _onFloorChanged() {
-        let group = this.map.mapObjectGroupManager.getByName(MAP_OBJECT_GROUP_PLAYER_POSITION);
-        group.setMapObjectVisibility(this, this.shouldBeVisible());
     }
 
     /**
@@ -200,7 +191,6 @@ class PlayerPosition extends MapObject {
             this.player.stop();
         }
 
-        getState().unregister('floor:changed', this);
         getState().unregister('mapzoomlevel:changed', this);
         this.unregister('object:initialized', this);
     }
