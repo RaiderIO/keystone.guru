@@ -7,18 +7,22 @@ use App\Logic\CombatLog\CombatEvents\AdvancedCombatLogEvent;
 use App\Logic\CombatLog\CombatEvents\CombatLogEvent;
 use App\Logic\CombatLog\CombatEvents\Prefixes\Spell as SpellPrefix;
 use App\Logic\CombatLog\CombatEvents\Suffixes\AuraApplied\AuraAppliedInterface;
-use App\Logic\CombatLog\Guid\Creature;
+use App\Logic\CombatLog\Guid\Guid;
 use App\Logic\CombatLog\Guid\Player;
 use App\Logic\CombatLog\SpecialEvents\EncounterEnd\EncounterEndInterface;
 use App\Logic\CombatLog\SpecialEvents\UnitDied;
+use App\Models\Npc\Npc;
 use App\Models\Spell\KnownSpell;
 use App\Service\CombatLog\Interfaces\CombatLogParserInterface;
 
 /**
- * Checks if we need to keep a combat log event based on whether a unit has been defeated or not.
+ * Checks if we need to keep a combat log event based on whether a unit has been defeated or not. Every way a combat
+ * log shows a unit defeated is decided here, for every consumer.
  */
 class UnitDefeatedFilter implements CombatLogParserInterface
 {
+    private const int NPC_ID_GUID_PART = 5;
+
     /** @var float[] The percentage (between 0 and 1) when certain enemies are considered defeated */
     private const array DEFEATED_PERCENTAGE = [
         // Grim Batol: Valiona is defeated at 50%
@@ -117,9 +121,12 @@ class UnitDefeatedFilter implements CombatLogParserInterface
         259447 => 0.01,
     ];
 
+    /** @var array<int, list<int>>|null encounter id => the ids of the NPCs that take part in it, loaded once */
+    private ?array $encounterNpcIds = null;
+
     public function parse(BaseEvent $combatLogEvent, int $lineNr): bool
     {
-        return $combatLogEvent instanceof UnitDied || $this->isEnemyDefeated($combatLogEvent) || $this->hasDeathAuraApplied($combatLogEvent);
+        return $this->isEncounterDefeated($combatLogEvent) || $this->getDefeatedUnitGuid($combatLogEvent) !== null;
     }
 
     public function isPlayerDeathEntry(BaseEvent $combatLogEvent): bool
@@ -131,11 +138,60 @@ class UnitDefeatedFilter implements CombatLogParserInterface
         return $combatLogEvent->getGenericData()->getDestGuid() instanceof Player;
     }
 
-    public function hasDeathAuraApplied(BaseEvent $combatLogEvent): bool
+    /**
+     * Whether this event ends an encounter with its NPCs defeated; {@see getEncounterNpcIds()} lists them.
+     */
+    public function isEncounterDefeated(BaseEvent $combatLogEvent): bool
     {
-        if (!($combatLogEvent instanceof CombatLogEvent)) {
-            return false;
+        return $combatLogEvent instanceof EncounterEndInterface && $combatLogEvent->getSuccess() === 1;
+    }
+
+    /**
+     * @return list<int> the ids of the NPCs that take part in the encounter
+     */
+    public function getEncounterNpcIds(int $encounterId): array
+    {
+        if ($this->encounterNpcIds === null) {
+            $this->encounterNpcIds = [];
+            foreach (Npc::query()->whereNotNull('encounter_id')->orderBy('id')->pluck('encounter_id', 'id') as $npcId => $npcEncounterId) {
+                $this->encounterNpcIds[(int)$npcEncounterId][] = (int)$npcId;
+            }
         }
+
+        return $this->encounterNpcIds[$encounterId] ?? [];
+    }
+
+    /**
+     * The raw GUID of the unit this event shows dying or being defeated: it died, was destroyed or killed by the party,
+     * was charmed, or its health dropped to the share at which it is defeated. Null when the event shows none.
+     */
+    public function getDefeatedUnitGuid(BaseEvent $combatLogEvent): ?string
+    {
+        if ($combatLogEvent instanceof UnitDied) {
+            return $combatLogEvent->getGenericData()->getDestGuidRaw();
+        }
+
+        if (!($combatLogEvent instanceof CombatLogEvent)) {
+            return null;
+        }
+
+        if ($this->isCharmAuraApplied($combatLogEvent)) {
+            return $combatLogEvent->getGenericData()->getDestGuidRaw();
+        }
+
+        if ($combatLogEvent instanceof AdvancedCombatLogEvent) {
+            $advancedData = $combatLogEvent->getAdvancedData();
+            $infoGuid     = $advancedData->getInfoGuidRaw();
+            if ($this->isDefeatedAtHealth($infoGuid, $advancedData->getCurrentHP(), $advancedData->getMaxHP())) {
+                return $infoGuid;
+            }
+        }
+
+        return null;
+    }
+
+    private function isCharmAuraApplied(CombatLogEvent $combatLogEvent): bool
+    {
         if (!($combatLogEvent->getSuffix() instanceof AuraAppliedInterface)) {
             return false;
         }
@@ -147,42 +203,19 @@ class UnitDefeatedFilter implements CombatLogParserInterface
         return in_array($prefix->getSpellId(), KnownSpell::CHARM_SPELLS);
     }
 
-    public function isEnemyDefeated(BaseEvent $combatLogEvent): bool
-    {
-        // If an encounter was ended, then yes this enemy was defeated
-        if ($combatLogEvent instanceof EncounterEndInterface) {
-            return true;
-        }
-
-        if (!($combatLogEvent instanceof AdvancedCombatLogEvent)) {
-            return false;
-        }
-
-        $destGuid = $combatLogEvent->getGenericData()->getDestGuid();
-        if (!($destGuid instanceof Creature)) {
-            return false;
-        }
-
-        $advancedData = $combatLogEvent->getAdvancedData();
-
-        return $this->isDefeatedAtHealth($destGuid->getId(), $advancedData->getCurrentHP(), $advancedData->getMaxHP());
-    }
-
     /**
      * Whether an NPC that is defeated before its health runs out (it despawns, teleports away or turns friendly)
      * has reached the health at which it is.
      */
-    public function isDefeatedAtHealth(int $npcId, int $currentHp, int $maxHp): bool
+    private function isDefeatedAtHealth(string $guid, int $currentHp, int $maxHp): bool
     {
-        if (!isset(self::DEFEATED_PERCENTAGE[$npcId])) {
-            return false;
-        }
-
         // Assume the enemy is immortal? (e.g., a boss that doesn't have a max HP)
-        if ($maxHp === 0) {
+        if ($maxHp === 0 || !Guid::isCreatureGuidString($guid)) {
             return false;
         }
 
-        return ($currentHp / $maxHp) <= self::DEFEATED_PERCENTAGE[$npcId];
+        $defeatedPercentage = self::DEFEATED_PERCENTAGE[(int)(explode('-', $guid)[self::NPC_ID_GUID_PART] ?? 0)] ?? null;
+
+        return $defeatedPercentage !== null && ($currentHp / $maxHp) <= $defeatedPercentage;
     }
 }

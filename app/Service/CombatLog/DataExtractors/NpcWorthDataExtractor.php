@@ -3,7 +3,6 @@
 namespace App\Service\CombatLog\DataExtractors;
 
 use App\Logic\CombatLog\BaseEvent;
-use App\Logic\CombatLog\CombatEvents\Advanced\AdvancedDataInterface;
 use App\Logic\CombatLog\CombatEvents\AdvancedCombatLogEvent;
 use App\Logic\CombatLog\CombatEvents\CombatLogEvent;
 use App\Logic\CombatLog\CombatEvents\Prefixes\Range;
@@ -17,7 +16,6 @@ use App\Logic\CombatLog\SpecialEvents\ChallengeModeStart;
 use App\Logic\CombatLog\SpecialEvents\CombatantInfo\CombatantInfoInterface;
 use App\Logic\CombatLog\SpecialEvents\EncounterEnd\EncounterEndInterface;
 use App\Logic\CombatLog\SpecialEvents\EncounterStart\EncounterStartInterface;
-use App\Logic\CombatLog\SpecialEvents\SpecialEvent;
 use App\Logic\CombatLog\SpecialEvents\UnitDied;
 use App\Models\CombatLog\CombatLogNpcWorthObservation;
 use App\Models\Spell\KnownSpell;
@@ -132,7 +130,7 @@ class NpcWorthDataExtractor implements DataExtractorInterface
 
         if ($parsedEvent instanceof CombatLogEvent) {
             $this->extractCombatLogEvent($observation, $parsedEvent);
-        } elseif ($parsedEvent instanceof UnitDied && $parsedEvent->getEventName() === SpecialEvent::SPECIAL_EVENT_UNIT_DIED) {
+        } elseif ($parsedEvent instanceof UnitDied) {
             $this->extractUnitDied($observation, $parsedEvent);
         } elseif ($parsedEvent instanceof CombatantInfoInterface) {
             $playerGuid = $parsedEvent->getPlayerGuid();
@@ -142,7 +140,18 @@ class NpcWorthDataExtractor implements DataExtractorInterface
         } elseif ($parsedEvent instanceof EncounterStartInterface) {
             $observation->startEncounter($parsedEvent->getEncounterId(), $parsedEvent->getTimestamp()->getTimestampMs());
         } elseif ($parsedEvent instanceof EncounterEndInterface) {
+            if ($this->unitDefeatedFilter->isEncounterDefeated($parsedEvent)) {
+                $observation->recordEncounterDefeated(
+                    $this->unitDefeatedFilter->getEncounterNpcIds($parsedEvent->getEncounterId()),
+                    $parsedEvent->getTimestamp()->getTimestampMs(),
+                );
+            }
             $observation->endEncounter();
+        }
+
+        $defeatedGuid = $this->unitDefeatedFilter->getDefeatedUnitGuid($parsedEvent);
+        if ($defeatedGuid !== null) {
+            $observation->recordNpcDeath($defeatedGuid, $parsedEvent->getTimestamp()->getTimestampMs());
         }
     }
 
@@ -204,7 +213,6 @@ class NpcWorthDataExtractor implements DataExtractorInterface
         $destClass   = $observation->classify($destGuid, $genericData->getDestFlags());
         $timestampMs = $combatLogEvent->getTimestamp()->getTimestampMs();
 
-        $advancedData = null;
         if ($combatLogEvent instanceof AdvancedCombatLogEvent) {
             $advancedData = $combatLogEvent->getAdvancedData();
             $observation->recordMaxHp($advancedData->getInfoGuidRaw(), $advancedData->getMaxHP());
@@ -212,10 +220,6 @@ class NpcWorthDataExtractor implements DataExtractorInterface
 
         if ($sourceClass !== NpcWorthLogObservation::CLASS_NONE) {
             $this->recordEvent($observation, $combatLogEvent, $event, $sourceGuid, $sourceClass, $destGuid, $destClass, $timestampMs);
-        }
-
-        if ($advancedData !== null) {
-            $this->recordDefeatAtHealth($observation, $advancedData, $timestampMs);
         }
     }
 
@@ -307,33 +311,17 @@ class NpcWorthDataExtractor implements DataExtractorInterface
     }
 
     /**
-     * An NPC that despawns, teleports away or turns friendly instead of dying is defeated once its health reaches
-     * the share {@see UnitDefeatedFilter} lists for it.
-     */
-    private function recordDefeatAtHealth(NpcWorthLogObservation $observation, AdvancedDataInterface $advancedData, int $timestampMs): void
-    {
-        $infoGuid = $advancedData->getInfoGuidRaw();
-        $npcId    = $observation->getTrackedNpcId($infoGuid);
-        if ($npcId !== null && $this->unitDefeatedFilter->isDefeatedAtHealth($npcId, $advancedData->getCurrentHP(), $advancedData->getMaxHP())) {
-            $observation->recordNpcDeath($infoGuid, $timestampMs);
-        }
-    }
-
-    /**
-     * An NPC that dies unconscious is defeated as much as one that dies; a player that does is not counted as a death.
+     * A player death; a unit that dies is classified here so a unit first seen dying is still counted as seen.
      */
     private function extractUnitDied(NpcWorthLogObservation $observation, UnitDied $unitDied): void
     {
         $genericData = $unitDied->getGenericData();
         $destGuid    = $genericData->getDestGuidRaw();
-        $timestampMs = $unitDied->getTimestamp()->getTimestampMs();
 
         if (str_starts_with($destGuid, 'Player-')) {
-            if (!$unitDied->isUnconsciousOnDeath()) {
-                $observation->recordPlayerDeath($destGuid, $timestampMs);
-            }
-        } elseif ($observation->classify($destGuid, $genericData->getDestFlags()) === NpcWorthLogObservation::CLASS_NPC) {
-            $observation->recordNpcDeath($destGuid, $timestampMs);
+            $observation->recordPlayerDeath($destGuid, $unitDied->getTimestamp()->getTimestampMs());
+        } else {
+            $observation->classify($destGuid, $genericData->getDestFlags());
         }
     }
 }

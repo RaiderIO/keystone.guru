@@ -127,14 +127,6 @@ final class NpcWorthLogObservation
         return $this->guidClasses[$guid] = self::CLASS_NPC;
     }
 
-    /**
-     * @return int|null the NPC id of a tracked NPC unit, null for any other GUID
-     */
-    public function getTrackedNpcId(string $guid): ?int
-    {
-        return ($this->units[$guid] ?? null)?->npcId;
-    }
-
     public function recordMaxHp(string $guid, int $maxHp): void
     {
         $unit = $this->units[$guid] ?? null;
@@ -247,6 +239,21 @@ final class NpcWorthLogObservation
         $unit->killed = true;
         if ($this->pull !== null && $unit->pullIndex === $this->pullIndex) {
             $this->pull->killUnit($unit, $timestampMs);
+        }
+    }
+
+    /**
+     * A defeated encounter defeats every engaged unit of its NPCs that is still alive.
+     *
+     * @param list<int> $npcIds
+     */
+    public function recordEncounterDefeated(array $npcIds, int $timestampMs): void
+    {
+        $npcIdLookup = array_flip($npcIds);
+        foreach ($this->units as $guid => $unit) {
+            if ($unit->isEngaged() && isset($npcIdLookup[$unit->npcId])) {
+                $this->recordNpcDeath($guid, $timestampMs);
+            }
         }
     }
 

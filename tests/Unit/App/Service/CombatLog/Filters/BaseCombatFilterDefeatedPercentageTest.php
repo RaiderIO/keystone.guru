@@ -64,6 +64,29 @@ class BaseCombatFilterDefeatedPercentageTest extends PublicTestCase
         $this->assertCount(0, $resultEvents);
     }
 
+    #[Test]
+    #[DataProvider('bossTurnsFriendlyAtOneHpProvider')]
+    public function parse_givenHitOnBossWhoseAdvancedDataDescribesALowHealthAttacker_returnsNoEnemyKilled(
+        string $zoneChange,
+        string $firstHit,
+        string $lastHit,
+        string $currentHpOfLastHit,
+        string $currentHpJustAboveOnePercent,
+    ): void {
+        // Arrange - the attacker's own health, not the boss', drops below 1%
+        $resultEvents = collect();
+        $filter       = new CombatFilter($resultEvents);
+        $parts        = explode(',', $lastHit);
+        $parts[12]    = $parts[1];
+        $attackerHit  = implode(',', $parts);
+
+        // Act
+        $this->feed($filter, [$zoneChange, $firstHit, $attackerHit]);
+
+        // Assert
+        $this->assertCount(0, $resultEvents->filter(static fn($e) => $e instanceof EnemyKilled));
+    }
+
     /**
      * @return array<string, array{string, string, string, string, string}>
      */

@@ -6,13 +6,12 @@ use App\Logic\CombatLog\BaseEvent;
 use App\Logic\CombatLog\CombatEvents\Advanced\AdvancedDataInterface;
 use App\Logic\CombatLog\CombatEvents\AdvancedCombatLogEvent;
 use App\Logic\CombatLog\CombatEvents\CombatLogEvent;
-use App\Logic\CombatLog\CombatEvents\Interfaces\HasGenericData;
 use App\Logic\CombatLog\CombatEvents\Suffixes\Summon;
 use App\Logic\CombatLog\Guid\Creature;
+use App\Logic\CombatLog\Guid\Guid;
 use App\Logic\CombatLog\Guid\Player;
 use App\Logic\CombatLog\SpecialEvents\EncounterEnd\EncounterEndInterface;
 use App\Logic\CombatLog\SpecialEvents\UnitDied;
-use App\Models\Npc\Npc;
 use App\Service\CombatLog\Filters\Logging\BaseCombatFilterLoggingInterface;
 use App\Service\CombatLog\Interfaces\CombatLogParserInterface;
 use App\Service\CombatLog\ResultEvents\BaseResultEvent;
@@ -123,107 +122,21 @@ abstract class BaseCombatFilter implements CombatLogParserInterface
                 return true;
             }
 
-            // If an encounter was ended, then yes this enemy was defeated
-            if ($combatLogEvent instanceof EncounterEndInterface) {
-                // Find the NPC that was part of this encounter
-                $npc = Npc::firstWhere('encounter_id', $combatLogEvent->getEncounterId());
+            if ($this->unitDefeatedFilter->isEncounterDefeated($combatLogEvent)) {
+                /** @var EncounterEndInterface&BaseEvent $combatLogEvent */
+                return $this->killEncounterEnemies($combatLogEvent, $lineNr);
+            }
 
-                if ($npc !== null) {
-                    // Npc was found, now retrieve the relevant GUID of the boss
-                    /** @var CombatLogEvent|null $enemyEngagedEvent */
-                    $enemyEngagedEvent = $this->accurateEnemySightings->first(fn(
-                        $value,
-                        $key,
-                    ) => str_contains((string)$key, (string)$npc->id));
-
-                    if ($enemyEngagedEvent !== null) {
-                        // Found, now construct the GUID and continue as if this was a normal death
-                        $destGuid = $enemyEngagedEvent->getGenericData()->getDestGuid();
-
-                        if ($destGuid === null) {
-                            $this->log->parseInvalidCombatLogEvent($lineNr);
-
-                            return false;
-                        }
-
-                        $this->log->parseEncounterEndBossFoundAndKilled($lineNr, $destGuid->getGuid());
-                    } else {
-                        $this->log->parseEncounterEndNpcNotInCombat($lineNr, $npc->id);
-
-                        return false;
-                    }
-                } else {
-                    $this->log->parseEncounterEndNoNpc($lineNr);
-
-                    return false;
-                }
-            } elseif ($combatLogEvent instanceof HasGenericData) {
-                // UnitDied is a GenericSpecialEvent rather than a CombatLogEvent - both carry generic data, so type
-                // check against the interface. Checking against CombatLogEvent alone discards every enemy death.
-                $destGuid = $combatLogEvent->getGenericData()->getDestGuid();
-
-                if ($destGuid === null) {
-                    $this->log->parseInvalidCombatLogEvent($lineNr);
-
-                    return false;
-                }
-
-                $this->log->parseUnitDied($lineNr, $destGuid->getGuid());
-            } else {
+            $destGuid = Guid::createFromGuidString((string)$this->unitDefeatedFilter->getDefeatedUnitGuid($combatLogEvent));
+            if (!($destGuid instanceof Creature)) {
                 $this->log->parseInvalidCombatLogEvent($lineNr);
 
                 return false;
             }
 
-            // And it's part of our current pull (it usually will be but doesn't have to be), and it also should not be killed already, AND also not summoned
-            if (!$this->accurateEnemySightings->has($destGuid->getGuid())) {
-                $this->log->parseEnemyWasNotPartOfCurrentPull($lineNr, $destGuid->getGuid());
+            $this->log->parseUnitDied($lineNr, $destGuid->getGuid());
 
-                return false;
-            }
-
-            if ($this->killedEnemies->search($destGuid->getGuid()) !== false) {
-                $this->log->parseEnemyWasAlreadyKilled($lineNr, $destGuid->getGuid());
-
-                return false;
-            }
-
-            if ($this->summonedEnemies->search($destGuid->getGuid()) !== false) {
-                $this->log->parseEnemyWasSummoned($lineNr, $destGuid->getGuid());
-
-                return false;
-            }
-
-            /** @var Creature $destGuid */
-            if ($this->validNpcIds->isNotEmpty() && $this->validNpcIds->search($destGuid->getId()) === false) {
-                $this->log->parseInvalidNpcId($lineNr, $destGuid->getGuid());
-
-                return false;
-            }
-
-            $enemyEngagedEvent = $this->accurateEnemySightings->get($destGuid->getGuid());
-            if ($enemyEngagedEvent === null) {
-                $this->log->parseEnemyWasNotEngaged($lineNr, $destGuid->getGuid());
-
-                return false;
-            }
-
-            if ($enemyEngagedEvent instanceof AdvancedCombatLogEvent) {
-                // Push a new result event - we successfully killed this enemy, and it gave count!
-                $this->resultEvents->push(new EnemyEngaged($enemyEngagedEvent));
-            }
-            // Kill this enemy as well. We push as 2 separate events, so we can keep track of combat state
-            $this->resultEvents->push(new EnemyKilled($combatLogEvent, $destGuid));
-
-            // Speed up parsing by getting rid of the accurate enemy sighting - it's part of killed enemies now so won't get handled anymore
-            $this->accurateEnemySightings->forget($destGuid->getGuid());
-
-            // We have officially killed this enemy
-            $this->killedEnemies->push($destGuid);
-
-            $this->log->parseUnitInCurrentPullKilled($lineNr, $destGuid->getGuid());
-
-            return true;
+            return $this->killEnemy($combatLogEvent, $destGuid, $lineNr);
         }
 
         // Keep player position data up-to-date
@@ -265,6 +178,90 @@ abstract class BaseCombatFilter implements CombatLogParserInterface
         }
 
         return false;
+    }
+
+    /**
+     * A defeated encounter takes every engaged enemy of its NPCs with it.
+     */
+    private function killEncounterEnemies(EncounterEndInterface&BaseEvent $encounterEnd, int $lineNr): bool
+    {
+        $npcIds = $this->unitDefeatedFilter->getEncounterNpcIds($encounterEnd->getEncounterId());
+        if ($npcIds === []) {
+            $this->log->parseEncounterEndNoNpc($lineNr);
+
+            return false;
+        }
+
+        $npcIdLookup = array_flip($npcIds);
+        /** @var Collection<int, Creature> $bossGuids */
+        $bossGuids = $this->accurateEnemySightings->keys()
+            ->map(static fn(string $guid) => Guid::createFromGuidString($guid))
+            ->filter(static fn(?Guid $guid) => $guid instanceof Creature && isset($npcIdLookup[$guid->getId()]));
+        if ($bossGuids->isEmpty()) {
+            $this->log->parseEncounterEndNpcNotInCombat($lineNr, $npcIds[0]);
+
+            return false;
+        }
+
+        $killed = false;
+        foreach ($bossGuids as $bossGuid) {
+            $this->log->parseEncounterEndBossFoundAndKilled($lineNr, $bossGuid->getGuid());
+            $killed = $this->killEnemy($encounterEnd, $bossGuid, $lineNr) || $killed;
+        }
+
+        return $killed;
+    }
+
+    private function killEnemy(BaseEvent $combatLogEvent, Creature $destGuid, int $lineNr): bool
+    {
+        // And it's part of our current pull (it usually will be but doesn't have to be), and it also should not be killed already, AND also not summoned
+        if (!$this->accurateEnemySightings->has($destGuid->getGuid())) {
+            $this->log->parseEnemyWasNotPartOfCurrentPull($lineNr, $destGuid->getGuid());
+
+            return false;
+        }
+
+        if ($this->killedEnemies->search($destGuid->getGuid()) !== false) {
+            $this->log->parseEnemyWasAlreadyKilled($lineNr, $destGuid->getGuid());
+
+            return false;
+        }
+
+        if ($this->summonedEnemies->search($destGuid->getGuid()) !== false) {
+            $this->log->parseEnemyWasSummoned($lineNr, $destGuid->getGuid());
+
+            return false;
+        }
+
+        if ($this->validNpcIds->isNotEmpty() && $this->validNpcIds->search($destGuid->getId()) === false) {
+            $this->log->parseInvalidNpcId($lineNr, $destGuid->getGuid());
+
+            return false;
+        }
+
+        $enemyEngagedEvent = $this->accurateEnemySightings->get($destGuid->getGuid());
+        if ($enemyEngagedEvent === null) {
+            $this->log->parseEnemyWasNotEngaged($lineNr, $destGuid->getGuid());
+
+            return false;
+        }
+
+        if ($enemyEngagedEvent instanceof AdvancedCombatLogEvent) {
+            // Push a new result event - we successfully killed this enemy, and it gave count!
+            $this->resultEvents->push(new EnemyEngaged($enemyEngagedEvent));
+        }
+        // Kill this enemy as well. We push as 2 separate events, so we can keep track of combat state
+        $this->resultEvents->push(new EnemyKilled($combatLogEvent, $destGuid));
+
+        // Speed up parsing by getting rid of the accurate enemy sighting - a killed enemy is not handled again
+        $this->accurateEnemySightings->forget($destGuid->getGuid());
+
+        // We have officially killed this enemy
+        $this->killedEnemies->push($destGuid);
+
+        $this->log->parseUnitInCurrentPullKilled($lineNr, $destGuid->getGuid());
+
+        return true;
     }
 
     private function isPlayerCombatLogEntry(BaseEvent $combatLogEvent): bool

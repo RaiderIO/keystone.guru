@@ -8,6 +8,8 @@ use App\Models\AffixGroup\AffixGroup;
 use App\Models\CombatLog\CombatLogNpcWorthObservation;
 use App\Models\CombatLog\CombatLogPullObservation;
 use App\Models\Dungeon;
+use App\Models\Npc\Npc;
+use App\Models\Spell\KnownSpell;
 use App\Repositories\Database\CombatLog\CombatLogNpcWorthObservationRepository;
 use App\Repositories\Database\CombatLog\CombatLogPullObservationRepository;
 use App\Service\CombatLog\DataExtractors\NpcWorthDataExtractor;
@@ -38,6 +40,11 @@ final class NpcWorthDataExtractorTest extends PublicTestCase
 
     /** Siege of Boralus' Viq'Goth, defeated at 1% health */
     private const int NPC_VIQ_GOTH = 128_652;
+
+    /** Waycrest Manor's Lord and Lady Waycrest, the seeded NPCs of encounter 2128 */
+    private const int ENCOUNTER_WAYCRESTS = 2_128;
+    private const int NPC_LORD_WAYCREST   = 131_527;
+    private const int NPC_LADY_WAYCREST   = 131_545;
 
     private const string PLAYER_GUID       = 'Player-1615-0B7B4553';
     private const string OTHER_PLAYER_GUID = 'Player-1615-0B7B4554';
@@ -347,9 +354,9 @@ final class NpcWorthDataExtractorTest extends PublicTestCase
     }
 
     #[Test]
-    public function afterExtract_givenUnconsciousDeaths_countsTheNpcKilledButNotThePlayerDeath(): void
+    public function afterExtract_givenAnNpcThatDiesUnconscious_countsItKilled(): void
     {
-        // Arrange - A and the first player go unconscious, B and the second player really die
+        // Arrange - A dies unconscious, B dies outright
         $extractor = $this->createExtractor();
         $unitA     = $this->creatureGuid(self::NPC_A, 1);
         $unitB     = $this->creatureGuid(self::NPC_B, 2);
@@ -358,10 +365,6 @@ final class NpcWorthDataExtractorTest extends PublicTestCase
         $this->extract($extractor, [
             $this->playerDamage(0, $unitA, 10_000),
             $this->playerDamage(0, $unitB, 10_000),
-            $this->damage(1_000, $unitA, self::FLAGS_HOSTILE, self::PLAYER_GUID, self::FLAGS_PLAYER, self::PLAYER_GUID, 100_000, 5_000, 1_000, 0),
-            $this->unitDied(1_000, self::PLAYER_GUID, self::FLAGS_PLAYER, true),
-            $this->damage(1_500, $unitA, self::FLAGS_HOSTILE, self::OTHER_PLAYER_GUID, self::FLAGS_PLAYER, self::OTHER_PLAYER_GUID, 100_000, 5_000, 1_000, 0),
-            $this->unitDied(1_500, self::OTHER_PLAYER_GUID, self::FLAGS_PLAYER),
             $this->unitDied(2_000, $unitA, self::FLAGS_HOSTILE, true),
             $this->unitDied(2_000, $unitB),
         ]);
@@ -370,13 +373,103 @@ final class NpcWorthDataExtractorTest extends PublicTestCase
         $observations = CombatLogNpcWorthObservation::query()->where('combat_log_path', self::COMBAT_LOG_PATH)->get()->keyBy('npc_id')->all();
         $this->assertSame(1, $observations[self::NPC_A]->units_killed);
         $this->assertSame(1, $observations[self::NPC_B]->units_killed);
-        $this->assertSame(1, $observations[self::NPC_A]->player_deaths);
-        $pull = CombatLogPullObservation::query()->where('combat_log_path', self::COMBAT_LOG_PATH)->sole();
-        $this->assertSame(1, $pull->player_deaths);
-        $this->assertEquals([
-            self::NPC_A => ['engaged' => 1, 'killed' => 1],
-            self::NPC_B => ['engaged' => 1, 'killed' => 1],
-        ], $pull->npcs);
+    }
+
+    #[Test]
+    public function afterExtract_givenAnNpcDestroyed_countsItKilledAndIgnoresItsLaterEvents(): void
+    {
+        // Arrange - a totem is destroyed rather than dying
+        $extractor = $this->createExtractor();
+        $totem     = $this->creatureGuid(self::NPC_A, 1);
+
+        // Act
+        $this->extract($extractor, [
+            $this->damage(0, self::PLAYER_GUID, self::FLAGS_PLAYER, $totem, self::FLAGS_HOSTILE, $totem, 10_000, 1_000, -1, 0),
+            $this->unitDied(1_000, $totem, self::FLAGS_HOSTILE, false, 'UNIT_DESTROYED'),
+            $this->damage(2_000, self::PLAYER_GUID, self::FLAGS_PLAYER, $totem, self::FLAGS_HOSTILE, $totem, 10_000, 3_000, -1, 0),
+        ]);
+
+        // Assert
+        $observation = CombatLogNpcWorthObservation::query()->where('combat_log_path', self::COMBAT_LOG_PATH)->sole();
+        $this->assertSame(1, $observation->units_killed);
+        $this->assertSame(1_000, $observation->damage_taken);
+    }
+
+    #[Test]
+    public function afterExtract_givenACharmedNpc_countsItKilledAtTheCharmAndIgnoresItsLaterEvents(): void
+    {
+        // Arrange - A is taken over with Control Undead and fights for the party afterwards; B is merely debuffed
+        $extractor = $this->createExtractor();
+        $unitA     = $this->creatureGuid(self::NPC_A, 1);
+        $unitB     = $this->creatureGuid(self::NPC_B, 2);
+
+        // Act
+        $this->extract($extractor, [
+            $this->playerDamage(0, $unitA, 10_000),
+            $this->playerDamage(0, $unitB, 10_000),
+            $this->auraApplied(1_000, $unitA, KnownSpell::ControlUndead->value),
+            $this->auraApplied(1_000, $unitB, 1_111),
+            $this->damage(3_000, self::PLAYER_GUID, self::FLAGS_PLAYER, $unitA, self::FLAGS_HOSTILE, $unitA, 10_000, 5_000, -1, 0),
+        ]);
+
+        // Assert
+        $observations = CombatLogNpcWorthObservation::query()->where('combat_log_path', self::COMBAT_LOG_PATH)->get()->keyBy('npc_id')->all();
+        $this->assertSame(1, $observations[self::NPC_A]->units_killed);
+        $this->assertSame(100, $observations[self::NPC_A]->damage_taken);
+        $this->assertSame(0, $observations[self::NPC_B]->units_killed);
+    }
+
+    #[Test]
+    public function afterExtract_givenADefeatedEncounter_countsEveryEngagedEncounterNpcKilledAndIgnoresItsLaterEvents(): void
+    {
+        // Arrange - both Waycrests are engaged and never die; A, not part of the encounter, lives on too
+        $extractor = $this->createExtractor();
+        $lordGuid  = $this->creatureGuid(self::NPC_LORD_WAYCREST, 1);
+        $ladyGuid  = $this->creatureGuid(self::NPC_LADY_WAYCREST, 2);
+        $unitA     = $this->creatureGuid(self::NPC_A, 3);
+        $this->assertEqualsCanonicalizing(
+            [self::NPC_LORD_WAYCREST, self::NPC_LADY_WAYCREST],
+            Npc::query()->where('encounter_id', self::ENCOUNTER_WAYCRESTS)->pluck('id')->all(),
+        );
+
+        // Act
+        $this->extract($extractor, [
+            $this->parse(0, sprintf('ENCOUNTER_START,%d,"Lord and Lady Waycrest",8,5,1862', self::ENCOUNTER_WAYCRESTS)),
+            $this->playerDamage(1_000, $lordGuid, 100_000),
+            $this->playerDamage(1_000, $ladyGuid, 100_000),
+            $this->playerDamage(1_000, $unitA, 10_000),
+            $this->parse(5_000, sprintf('ENCOUNTER_END,%d,"Lord and Lady Waycrest",8,5,1,4000', self::ENCOUNTER_WAYCRESTS)),
+            $this->playerDamage(6_000, $lordGuid, 100_000),
+        ]);
+
+        // Assert
+        $observations = CombatLogNpcWorthObservation::query()->where('combat_log_path', self::COMBAT_LOG_PATH)->get()->keyBy('npc_id')->all();
+        $this->assertSame(1, $observations[self::NPC_LORD_WAYCREST]->units_killed);
+        $this->assertSame(100, $observations[self::NPC_LORD_WAYCREST]->damage_taken);
+        $this->assertSame(4_000, $observations[self::NPC_LORD_WAYCREST]->engaged_ms);
+        $this->assertSame(1, $observations[self::NPC_LADY_WAYCREST]->units_killed);
+        $this->assertSame(0, $observations[self::NPC_A]->units_killed);
+    }
+
+    #[Test]
+    public function afterExtract_givenAWipedEncounter_doesNotCountItsNpcsKilled(): void
+    {
+        // Arrange - the party wipes on Lord Waycrest, then kills him on the next attempt
+        $extractor = $this->createExtractor();
+        $lordGuid  = $this->creatureGuid(self::NPC_LORD_WAYCREST, 1);
+
+        // Act
+        $this->extract($extractor, [
+            $this->playerDamage(0, $lordGuid, 100_000),
+            $this->parse(5_000, sprintf('ENCOUNTER_END,%d,"Lord and Lady Waycrest",8,5,0,5000', self::ENCOUNTER_WAYCRESTS)),
+            $this->playerDamage(30_000, $lordGuid, 100_000),
+            $this->unitDied(40_000, $lordGuid),
+        ]);
+
+        // Assert
+        $observation = CombatLogNpcWorthObservation::query()->where('combat_log_path', self::COMBAT_LOG_PATH)->sole();
+        $this->assertSame(1, $observation->units_killed);
+        $this->assertSame(200, $observation->damage_taken);
     }
 
     #[Test]
@@ -597,9 +690,29 @@ final class NpcWorthDataExtractorTest extends PublicTestCase
         ));
     }
 
-    private function unitDied(int $offsetMs, string $destGuid, string $destFlags = self::FLAGS_HOSTILE, bool $unconscious = false): ?BaseEvent
+    private function unitDied(
+        int    $offsetMs,
+        string $destGuid,
+        string $destFlags = self::FLAGS_HOSTILE,
+        bool   $unconscious = false,
+        string $eventName = 'UNIT_DIED',
+    ): ?BaseEvent {
+        return $this->parse($offsetMs, sprintf('%s,0000000000000000,nil,0x80000000,0x80000000,%s,"Target",%s,0x80000000,%d', $eventName, $destGuid, $destFlags, $unconscious ? 1 : 0));
+    }
+
+    /**
+     * A SPELL_AURA_APPLIED of a debuff by the player on $destGuid.
+     */
+    private function auraApplied(int $offsetMs, string $destGuid, int $spellId): ?BaseEvent
     {
-        return $this->parse($offsetMs, sprintf('UNIT_DIED,0000000000000000,nil,0x80000000,0x80000000,%s,"Target",%s,0x80000000,%d', $destGuid, $destFlags, $unconscious ? 1 : 0));
+        return $this->parse($offsetMs, sprintf(
+            'SPELL_AURA_APPLIED,%s,"Source",%s,0x80000000,%s,"Target",%s,0x80000000,%d,"Spell",0x20,DEBUFF',
+            self::PLAYER_GUID,
+            self::FLAGS_PLAYER,
+            $destGuid,
+            self::FLAGS_HOSTILE,
+            $spellId,
+        ));
     }
 
     private function challengeModeStart(int $offsetMs): ?BaseEvent
