@@ -3,14 +3,18 @@
 namespace Tests\Unit\App\Exceptions;
 
 use App\Exceptions\Handler;
+use App\Exceptions\Interfaces\ConvertsToHttpExceptionInterface;
 use App\Exceptions\Logging\HandlerLoggingInterface;
 use App\Exceptions\ThumbnailRenderFailedException;
 use App\Logic\MDT\Exception\InvalidMDTStringException;
 use App\Service\CombatLog\Exceptions\CombatLogSegmentDownloadFailedException;
+use App\Service\Notification\Exceptions\NotificationNotVisibleException;
+use App\Service\Team\Exceptions\TeamMemberRemovalFailedException;
 use Illuminate\Broadcasting\BroadcastException;
 use Illuminate\Foundation\Application;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Exceptions\InvalidSignatureException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Psr\Log\LogLevel;
@@ -18,6 +22,7 @@ use ReflectionProperty;
 use RuntimeException;
 use Symfony\Component\HttpKernel\Exception\TooManyRequestsHttpException;
 use Tests\TestCases\PublicTestCase;
+use Throwable;
 
 #[Group('Exceptions')]
 #[Group('Handler')]
@@ -119,7 +124,8 @@ class HandlerTest extends PublicTestCase
      * The user caused it and the response tells them so; reporting it would log every bad paste as an error.
      */
     #[Test]
-    public function report_givenExceptionConvertingToHttpException_neitherLogsNorReportsIt(): void
+    #[DataProvider('convertsToHttpExceptionProvider')]
+    public function report_givenExceptionConvertingToHttpException_neitherLogsNorReportsIt(Throwable $exception): void
     {
         // Arrange
         $this->markApplicationAsNotRunningInConsole();
@@ -128,15 +134,27 @@ class HandlerTest extends PublicTestCase
         $this->instance(HandlerLoggingInterface::class, $handlerLogging);
         $handler       = app()->make(Handler::class);
         $callbackCalls = 0;
-        $handler->reportable(static function (InvalidMDTStringException $e) use (&$callbackCalls): void {
+        $handler->reportable(static function (ConvertsToHttpExceptionInterface $e) use (&$callbackCalls): void {
             $callbackCalls++;
         });
 
         // Act
-        $handler->report(new InvalidMDTStringException('not an MDT string'));
+        $handler->report($exception);
 
         // Assert
         self::assertSame(0, $callbackCalls);
+    }
+
+    /**
+     * @return array<string, array{Throwable}>
+     */
+    public static function convertsToHttpExceptionProvider(): array
+    {
+        return [
+            'invalid MDT string'         => [new InvalidMDTStringException('not an MDT string')],
+            'notification not visible'   => [new NotificationNotVisibleException()],
+            'team member removal failed' => [new TeamMemberRemovalFailedException()],
+        ];
     }
 
     /**
