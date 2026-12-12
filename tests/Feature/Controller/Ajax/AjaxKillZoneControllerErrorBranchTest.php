@@ -83,7 +83,7 @@ final class AjaxKillZoneControllerErrorBranchTest extends AjaxPublicTestCase
     }
 
     #[Test]
-    public function delete_givenTheServiceFailsOtherwise_returnsNotFoundAndKeepsThePull(): void
+    public function delete_givenTheServiceFailsOtherwise_returnsServerErrorAndReportsIt(): void
     {
         // Arrange
         Exceptions::fake();
@@ -94,9 +94,9 @@ final class AjaxKillZoneControllerErrorBranchTest extends AjaxPublicTestCase
         $response = $this->delete(sprintf('/ajax/%s/killzone/%d', $this->dungeonRoute->public_key, $killZone->id));
 
         // Assert
-        $response->assertNotFound();
-        $this->assertSame(__('controller.generic.error.not_found'), $response->getContent());
+        $response->assertStatus(StatusCode::INTERNAL_SERVER_ERROR);
         $this->assertDatabaseHas('kill_zones', ['id' => $killZone->id]);
+        Exceptions::assertReported(static fn(Exception $exception): bool => $exception->getMessage() === 'gone');
     }
 
     #[Test]

@@ -1263,7 +1263,7 @@ final class AjaxKillZoneControllerTest extends DungeonRouteTestBase
             ]);
 
             // Assert - the client is told it failed, and the pull still holds exactly what it did
-            $response->assertStatus(StatusCode::NOT_FOUND);
+            $response->assertStatus(StatusCode::INTERNAL_SERVER_ERROR);
             $this->assertEqualsCanonicalizing(
                 $enemies->take(2)->pluck('id')->all(),
                 KillZoneEnemy::query()->where('kill_zone_id', $killZone->id)->pluck('enemy_id')->all(),
@@ -1311,7 +1311,7 @@ final class AjaxKillZoneControllerTest extends DungeonRouteTestBase
             ]);
 
             // Assert - the whole batch is rolled back, not just the pull that failed
-            $response->assertStatus(StatusCode::NOT_FOUND);
+            $response->assertStatus(StatusCode::INTERNAL_SERVER_ERROR);
             $this->assertSame('#000000', self::freshModel($firstKillZone)->color);
             $this->assertSame('#000000', self::freshModel($secondKillZone)->color);
         } finally {
@@ -1341,7 +1341,7 @@ final class AjaxKillZoneControllerTest extends DungeonRouteTestBase
             $response = $this->delete(sprintf('/ajax/%s/killzone/%s', $this->dungeonRoute->public_key, $killZone->id));
 
             // Assert
-            $response->assertStatus(StatusCode::NOT_FOUND);
+            $response->assertStatus(StatusCode::INTERNAL_SERVER_ERROR);
             $this->assertDatabaseHas('kill_zones', ['id' => $killZone->id]);
             $this->assertSame(1, KillZoneEnemy::query()->where('kill_zone_id', $killZone->id)->count());
         } finally {
@@ -1419,7 +1419,7 @@ final class AjaxKillZoneControllerTest extends DungeonRouteTestBase
             ]);
 
             // Assert
-            $response->assertStatus(StatusCode::NOT_FOUND);
+            $response->assertStatus(StatusCode::INTERNAL_SERVER_ERROR);
             $this->assertDatabaseHas('kill_zones', ['id' => $firstKillZone->id]);
             $this->assertDatabaseHas('kill_zones', ['id' => $secondKillZone->id]);
             $this->assertSame(2, KillZoneEnemy::query()->whereIn('kill_zone_id', [$firstKillZone->id, $secondKillZone->id])->count());
