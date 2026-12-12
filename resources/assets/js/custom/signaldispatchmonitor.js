@@ -106,10 +106,13 @@ class SignalDispatchMonitor {
     }
 
     /**
-     * @param node {Object} The trace node enter() returned
+     * Ends the listener the last listenerStart() began.
      */
-    listenerEnd(node) {
+    listenerEnd() {
         let entry = this._currentListener;
+        if (entry === null) {
+            return;
+        }
         entry.total = performance.now() - entry.start;
         entry.self = entry.total - entry.dispatches.reduce((sum, dispatch) => sum + dispatch.total, 0);
         this._currentListener = entry.parent;
@@ -123,7 +126,6 @@ class SignalDispatchMonitor {
     startTrace() {
         this._roots = [];
         this._currentListener = null;
-        this._stack = [];
         this._tracing = true;
         this._instrumented = true;
         this._traceStart = performance.now();
@@ -138,7 +140,9 @@ class SignalDispatchMonitor {
     stopTrace() {
         this._tracing = false;
         this._instrumented = this._debug;
-        this._stack = [];
+        if (!this._debug) {
+            this._stack = [];
+        }
         performance.mark('signalTrace:stop');
         performance.measure('signalTrace', {start: this._traceStart, end: performance.now()});
 

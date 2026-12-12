@@ -129,7 +129,7 @@ class Signalable {
                     try {
                         caller.callback({name: name, context: this, data: data});
                     } finally {
-                        signalDispatchMonitor.listenerEnd(traceNode);
+                        signalDispatchMonitor.listenerEnd();
                     }
                 }
             }

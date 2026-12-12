@@ -149,6 +149,28 @@ describe('SignalDispatchMonitor', () => {
         expect(roots[0].total).toBeGreaterThanOrEqual(roots[0].listeners[0].total);
     });
 
+    test('signal_givenTraceStoppedInsideAListener_returnsRemainingListenersCalled', () => {
+        // Arrange
+        const monitor = new SignalDispatchMonitor(false);
+        globalThis.signalDispatchMonitor = monitor;
+        const killZone = new KillZone();
+        const calls = [];
+        killZone.register('killzone:changed', {}, () => {
+            calls.push('first');
+            monitor.stopTrace();
+        });
+        killZone.register('killzone:changed', {}, () => calls.push('second'));
+        monitor.startTrace();
+
+        // Act
+        const act = () => killZone.signal('killzone:changed');
+
+        // Assert
+        expect(act).not.toThrow();
+        expect(calls).toEqual(['first', 'second']);
+        expect(monitor._depth).toBe(0);
+    });
+
     test('stopTrace_givenTracingWasNeverStarted_returnsNoDispatches', () => {
         // Arrange
         const monitor = new SignalDispatchMonitor(false);
