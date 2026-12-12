@@ -4,13 +4,21 @@
 
 namespace App\Http\Controllers\Ajax;
 
+use App\Exceptions\Model\ModelNotPersistedException;
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\Traits\ChangesDungeonRoute;
+use App\Http\Requests\DungeonRoute\AjaxDungeonRouteCloneToTeamFormRequest;
+use App\Http\Requests\DungeonRoute\AjaxDungeonRouteContinueInNewerSeasonFormRequest;
 use App\Http\Requests\DungeonRoute\AjaxDungeonRouteDeleteBulkFormRequest;
+use App\Http\Requests\DungeonRoute\AjaxDungeonRouteDeleteFormRequest;
 use App\Http\Requests\DungeonRoute\AjaxDungeonRouteListFormRequest;
+use App\Http\Requests\DungeonRoute\AjaxDungeonRouteMigrateToSeasonalTypeFormRequest;
 use App\Http\Requests\DungeonRoute\AjaxDungeonRoutePullGradientFormRequest;
+use App\Http\Requests\DungeonRoute\AjaxDungeonRouteRateFormRequest;
+use App\Http\Requests\DungeonRoute\AjaxDungeonRouteScheduledPublishDestroyFormRequest;
 use App\Http\Requests\DungeonRoute\AjaxDungeonRouteSimulateFormRequest;
-use App\Http\Requests\DungeonRoute\AjaxDungeonRouteSubmitFormRequest;
+use App\Http\Requests\DungeonRoute\AjaxDungeonRouteUpdateFormRequest;
+use App\Http\Requests\DungeonRoute\DungeonRouteViewFormRequest;
 use App\Http\Requests\DungeonRoute\ScheduledPublishFormRequest;
 use App\Http\Requests\PublishFormRequest;
 use App\Logic\Datatables\ColumnHandler\DungeonRoutes\AuthorNameColumnHandler;
@@ -24,6 +32,7 @@ use App\Logic\Datatables\ColumnHandler\DungeonRoutes\ViewsColumnHandler;
 use App\Logic\Datatables\DungeonRoutesDatatablesHandler;
 use App\Logic\MDT\Exception\ImportWarning;
 use App\Logic\MDT\Exception\InvalidMDTDungeonException;
+use App\Logic\MDT\Exception\MDTExportFailedException;
 use App\Models\Dungeon;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\DungeonRoute\DungeonRouteFavorite;
@@ -32,7 +41,6 @@ use App\Models\DungeonRoute\DungeonRouteScheduledPublish;
 use App\Models\Expansion;
 use App\Models\GameServerRegion;
 use App\Models\GameVersion\GameVersion;
-use App\Models\Patreon\PatreonBenefit;
 use App\Models\PublishedState;
 use App\Models\Season;
 use App\Models\SimulationCraft\SimulationCraftRaidEventsOptions;
@@ -45,7 +53,6 @@ use App\Service\DungeonRoute\DiscoverServiceInterface;
 use App\Service\DungeonRoute\DungeonRouteKillZoneServiceInterface;
 use App\Service\DungeonRoute\DungeonRouteSaveServiceInterface;
 use App\Service\DungeonRoute\DungeonRouteSeasonContinuationServiceInterface;
-use App\Service\DungeonRoute\Exceptions\SeasonContinuationException;
 use App\Service\DungeonRoute\ThumbnailServiceInterface;
 use App\Service\Expansion\ExpansionServiceInterface;
 use App\Service\MDT\MDTExportStringServiceInterface;
@@ -54,14 +61,12 @@ use App\Service\Season\SeasonAffixGroupServiceInterface;
 use App\Service\Season\SeasonServiceInterface;
 use App\Service\SimulationCraft\RaidEventsServiceInterface;
 use Exception;
-use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Log;
@@ -87,24 +92,16 @@ class AjaxDungeonRouteController extends Controller
         DungeonRouteSeasonContinuationServiceInterface $seasonContinuationService,
         GameVersionRepositoryInterface                 $gameVersionRepository,
     ) {
-        // Check if we're filtering based on team or not
-        $teamPublicKey = $request->get('team_public_key', false);
-        $userId        = (int)$request->get('user_id', 0);
+        $userId = (int)$request->get('user_id', 0);
 
         /** @var User|null $user */
-        $user = Auth::user();
+        $user = $request->user();
         // $mine and $team are what exempt the query from the published state filter further down, so they
         // may only be set once the caller has been authorized for them
         $mine = $user !== null && $request->get('mine', false);
 
-        // If we're viewing a team's route this will be filled
-        $team = null;
-        if ($user !== null && $teamPublicKey) {
-            // You must be a member of this team to retrieve their routes - TeamPolicy::edit is
-            // exactly that check
-            $team = Team::where('public_key', $teamPublicKey)->firstOrFail();
-            Gate::authorize('edit', $team);
-        }
+        // If we're viewing a team's route this will be filled; the request authorized the caller for it
+        $team = $request->team();
 
         // Tags are private to their author or team - only load and filter on them for that audience
         $tagCategoryName      = null;
@@ -442,32 +439,21 @@ class AjaxDungeonRouteController extends Controller
     }
 
     /**
-     * @throws AuthorizationException
      * @throws Exception
      */
     public function store(
-        AjaxDungeonRouteSubmitFormRequest $request,
+        AjaxDungeonRouteUpdateFormRequest $request,
         DungeonRouteSaveServiceInterface  $saveService,
-        ?DungeonRoute                     $dungeonRoute = null,
+        DungeonRoute                      $dungeonRoute,
     ): DungeonRoute {
-        Gate::authorize('edit', $dungeonRoute);
+        $beforeDungeonRoute = clone $dungeonRoute;
 
-        $beforeDungeonRoute = null;
-
-        if ($dungeonRoute === null) {
-            $dungeonRoute = new DungeonRoute();
-        } else {
-            $beforeDungeonRoute = clone $dungeonRoute;
-        }
-
+        /** @var User $user */
         $user = $request->user();
-        if ($user === null) {
-            abort(403);
-        }
 
         // Update or insert it
         if (!$saveService->save($dungeonRoute, $request->validated(), $user)) {
-            abort(500, 'Unable to save dungeonroute');
+            throw new ModelNotPersistedException('Unable to save dungeonroute');
         }
 
         $this->dungeonRouteChanged($dungeonRoute, $beforeDungeonRoute, $dungeonRoute);
@@ -478,13 +464,10 @@ class AjaxDungeonRouteController extends Controller
     }
 
     /**
-     * @throws AuthorizationException
      * @throws Exception
      */
     public function storePullGradient(AjaxDungeonRoutePullGradientFormRequest $request, DungeonRoute $dungeonRoute): JsonResponse
     {
-        Gate::authorize('edit', $dungeonRoute);
-
         $beforeDungeonRoute = clone $dungeonRoute;
 
         $dungeonRoute->pull_gradient              = $request->validated('pull_gradient') ?? '';
@@ -492,7 +475,7 @@ class AjaxDungeonRouteController extends Controller
 
         // Update or insert it
         if (!$dungeonRoute->save()) {
-            abort(500, 'Unable to save dungeonroute');
+            throw new ModelNotPersistedException('Unable to save dungeonroute');
         }
 
         $this->dungeonRouteChanged($dungeonRoute, $beforeDungeonRoute, $dungeonRoute);
@@ -506,12 +489,10 @@ class AjaxDungeonRouteController extends Controller
      * @throws Exception
      */
     public function delete(
-        Request                                              $request,
+        AjaxDungeonRouteDeleteFormRequest                    $request,
         FavoriteRouteUnavailableNotificationServiceInterface $favoriteRouteUnavailableNotificationService,
         DungeonRoute                                         $dungeonRoute,
     ): Response {
-        Gate::authorize('delete', $dungeonRoute);
-
         /** @var User $user */
         $user = $request->user();
 
@@ -535,7 +516,7 @@ class AjaxDungeonRouteController extends Controller
         }
 
         if (!$deleted) {
-            abort(500, 'Unable to delete dungeonroute');
+            throw new ModelNotPersistedException('Unable to delete dungeonroute');
         }
 
         $this->dungeonRouteChanged($dungeonRoute, $dungeonRoute, null);
@@ -544,7 +525,8 @@ class AjaxDungeonRouteController extends Controller
     }
 
     /**
-     * Deletes several routes at once, the way the route picker drawer's delete mode sends them.
+     * Deletes several routes at once, the way the route picker drawer's delete mode sends them. The request
+     * authorized every route before any of them is deleted.
      *
      * @throws Exception
      */
@@ -556,12 +538,6 @@ class AjaxDungeonRouteController extends Controller
 
         /** @var User $user */
         $user = $request->user();
-
-        // Every route is authorized before any of them is deleted, so a request holding one route the caller
-        // may not delete deletes nothing at all
-        foreach ($dungeonRoutes as $dungeonRoute) {
-            Gate::authorize('delete', $dungeonRoute);
-        }
 
         $deletedPublicKeys = [];
 
@@ -605,13 +581,7 @@ class AjaxDungeonRouteController extends Controller
      */
     public function publishedState(PublishFormRequest $request, DungeonRoute $dungeonRoute): Response
     {
-        $publishedState = $request->get('published_state', PublishedState::UNPUBLISHED);
-
-        Gate::authorize('publish', [$dungeonRoute, $publishedState]);
-
-        if (!PublishedState::getAvailablePublishedStates($dungeonRoute, Auth::user())->contains($publishedState)) {
-            abort(422, 'This sharing state is not available for this route');
-        }
+        $publishedState = $request->validated('published_state');
 
         $beforeDungeonRoute = clone $dungeonRoute;
 
@@ -627,28 +597,16 @@ class AjaxDungeonRouteController extends Controller
         return response()->noContent();
     }
 
-    /**
-     * @throws AuthorizationException
-     */
     public function storeScheduledPublish(ScheduledPublishFormRequest $request, DungeonRoute $dungeonRoute): Response
     {
-        Gate::authorize('schedule-publish', $dungeonRoute);
-
-        $publishedState = $request->validated('published_state');
-
         /** @var User $user */
-        $user = Auth::user();
-        if ($publishedState === PublishedState::WORLD_WITH_LINK) {
-            if (!$user->hasPatreonBenefit(PatreonBenefit::UNLISTED_ROUTES)) {
-                abort(422, 'The world_with_link publish state requires a Patreon subscription.');
-            }
-        }
+        $user = $request->user();
 
         DungeonRouteScheduledPublish::updateOrCreate(
             ['dungeon_route_id' => $dungeonRoute->id],
             [
                 'user_id'         => $user->id,
-                'published_state' => $publishedState,
+                'published_state' => $request->validated('published_state'),
                 'publish_at'      => Carbon::parse(
                     $request->validated('publish_at'),
                     $user->timezone ?? config('app.timezone'),
@@ -659,31 +617,21 @@ class AjaxDungeonRouteController extends Controller
         return response()->noContent();
     }
 
-    /**
-     * @throws AuthorizationException
-     */
-    public function destroyScheduledPublish(Request $request, DungeonRoute $dungeonRoute): Response
+    public function destroyScheduledPublish(AjaxDungeonRouteScheduledPublishDestroyFormRequest $request, DungeonRoute $dungeonRoute): Response
     {
-        Gate::authorize('cancel-scheduled-publish', $dungeonRoute);
-
         $dungeonRoute->scheduledPublish?->delete();
 
         return response()->noContent();
     }
 
-    /**
-     * @throws AuthorizationException
-     */
     public function cloneToTeam(
-        Request                          $request,
-        DungeonRouteSaveServiceInterface $saveService,
-        DungeonRoute                     $dungeonRoute,
-        Team                             $team,
+        AjaxDungeonRouteCloneToTeamFormRequest $request,
+        DungeonRouteSaveServiceInterface       $saveService,
+        DungeonRoute                           $dungeonRoute,
+        Team                                   $team,
     ): Response {
-        Gate::authorize('clone', $dungeonRoute);
-
         /** @var User $user */
-        $user = Auth::user();
+        $user = $request->user();
 
         if (Gate::allows('create', DungeonRoute::class) && $team->canAddRoute($user)) {
             DB::transaction(function () use ($dungeonRoute, $saveService, $team, $user): void {
@@ -701,68 +649,47 @@ class AjaxDungeonRouteController extends Controller
     }
 
     /**
-     * @throws AuthorizationException
      * @throws Throwable
      */
     public function continueInNewerSeason(
-        Request                                        $request,
-        DungeonRouteSeasonContinuationServiceInterface $seasonContinuationService,
-        DungeonRoute                                   $dungeonRoute,
+        AjaxDungeonRouteContinueInNewerSeasonFormRequest $request,
+        DungeonRouteSeasonContinuationServiceInterface   $seasonContinuationService,
+        DungeonRoute                                     $dungeonRoute,
     ): Response {
-        Gate::authorize('clone', $dungeonRoute);
-
-        abort_unless(Gate::allows('create', DungeonRoute::class), Http::FORBIDDEN, __('controller.dungeonroute.continue_in_newer_season.limit_reached'));
-
+        /** @var User $user */
         $user = $request->user();
-        if ($user === null) {
-            abort(403);
-        }
 
-        try {
-            $continuation = $seasonContinuationService->continueInNewerSeason(
-                $dungeonRoute,
-                $user,
-                GameServerRegion::getUserOrDefaultRegion($user),
-            );
-        } catch (SeasonContinuationException) {
-            abort(422, __('controller.dungeonroute.continue_in_newer_season.no_newer_season'));
-        }
+        $continuation = $seasonContinuationService->continueInNewerSeason(
+            $dungeonRoute,
+            $user,
+            GameServerRegion::getUserOrDefaultRegion($user),
+        );
 
         return response(['public_key' => $continuation->public_key], Http::CREATED);
     }
 
-    /**
-     * @return Response
-     *
-     * @throws AuthorizationException
-     */
     public function migrateToSeasonalType(
-        ExpansionServiceInterface $expansionService,
-        Request                   $request,
-        DungeonRoute              $dungeonRoute,
-        string                    $seasonalType,
+        ExpansionServiceInterface                        $expansionService,
+        AjaxDungeonRouteMigrateToSeasonalTypeFormRequest $request,
+        DungeonRoute                                     $dungeonRoute,
+        string                                           $seasonalType,
     ): Response {
-        Gate::authorize('migrate', $dungeonRoute);
-
         $dungeonRoute->migrateToSeasonalType($expansionService, GameServerRegion::getUserOrDefaultRegion($request->user()), $seasonalType);
 
         return response('', Http::NO_CONTENT);
     }
 
     /**
-     * @return array
+     * @return array<string, float|int>
      *
      * @throws Exception
      */
-    /** @return array<string, float|int> */
-    public function rate(Request $request, DungeonRoute $dungeonRoute): array
+    public function rate(AjaxDungeonRouteRateFormRequest $request, DungeonRoute $dungeonRoute): array
     {
-        Gate::authorize('view', $dungeonRoute);
-        Gate::authorize('rate', $dungeonRoute);
-
         $value = $request->get('rating', -1);
         if ($value > 0) {
-            $user = Auth::user() ?? abort(403);
+            /** @var User $user */
+            $user = $request->user();
 
             /** @var DungeonRouteRating $dungeonRouteRating */
             $dungeonRouteRating = DungeonRouteRating::firstOrNew([
@@ -783,12 +710,10 @@ class AjaxDungeonRouteController extends Controller
      *
      * @throws Exception
      */
-    public function rateDelete(Request $request, DungeonRoute $dungeonRoute): array
+    public function rateDelete(AjaxDungeonRouteRateFormRequest $request, DungeonRoute $dungeonRoute): array
     {
-        Gate::authorize('view', $dungeonRoute);
-        Gate::authorize('rate', $dungeonRoute);
-
-        $user = Auth::user() ?? abort(403);
+        /** @var User $user */
+        $user = $request->user();
 
         /** @var DungeonRouteRating $dungeonRouteRating */
         $dungeonRouteRating = DungeonRouteRating::query()
@@ -806,11 +731,10 @@ class AjaxDungeonRouteController extends Controller
     /**
      * @throws Exception
      */
-    public function favorite(Request $request, DungeonRoute $dungeonRoute): Response
+    public function favorite(DungeonRouteViewFormRequest $request, DungeonRoute $dungeonRoute): Response
     {
-        Gate::authorize('view', $dungeonRoute);
-
-        $user = Auth::user() ?? abort(403);
+        /** @var User $user */
+        $user = $request->user();
 
         /** @var DungeonRouteFavorite $dungeonRouteFavorite */
         $dungeonRouteFavorite = DungeonRouteFavorite::firstOrNew([
@@ -829,7 +753,8 @@ class AjaxDungeonRouteController extends Controller
     {
         // Deliberately not gated on 'view' like favorite() is: a route may become unpublished after it was
         // favorited, and the user must still be able to remove it from their favorites afterwards
-        $user = Auth::user() ?? abort(403);
+        /** @var User $user */
+        $user = $request->user();
 
         /** @var DungeonRouteFavorite $dungeonRouteFavorite */
         $dungeonRouteFavorite = DungeonRouteFavorite::query()
@@ -844,16 +769,13 @@ class AjaxDungeonRouteController extends Controller
     /**
      * @return array<string, string|array<int, array<string, mixed>>>
      *
-     * @throws AuthorizationException
      * @throws Throwable
      */
     public function mdtExport(
-        Request                         $request,
+        DungeonRouteViewFormRequest     $request,
         MDTExportStringServiceInterface $mdtExportStringService,
         DungeonRoute                    $dungeonRoute,
     ): array {
-        Gate::authorize('view', $dungeonRoute);
-
         $useCache = (int)$request->get('useCache', 1) === 1;
 
         try {
@@ -885,18 +807,18 @@ class AjaxDungeonRouteController extends Controller
             // gates the UI on expansion support, so that exception firing means a user-visible
             // broken button with no signal anywhere if it's ever silenced - let it fall through to
             // the generic catch below instead.
-            return abort(400, sprintf(__('controller.apidungeonroute.mdt_generate_error'), $ex->getMessage()));
+            throw new MDTExportFailedException(Http::BAD_REQUEST, sprintf(__('controller.apidungeonroute.mdt_generate_error'), $ex->getMessage()), $ex);
         } catch (Exception $ex) {
             Log::error(sprintf('MDT export error: %s', $ex->getMessage()), ['dungeonroute' => $dungeonRoute]);
 
-            return abort(400, __('controller.apidungeonroute.mdt_generate_failed'));
+            throw new MDTExportFailedException(Http::BAD_REQUEST, __('controller.apidungeonroute.mdt_generate_failed'), $ex);
         } catch (Throwable $error) {
             Log::critical($error->getMessage(), [
                 'dungeonroute' => $dungeonRoute->public_key,
             ]);
 
             if ($error->getMessage() === "Class 'Lua' not found") {
-                return abort(500, __('controller.apidungeonroute.mdt_generate_no_lua'));
+                throw new MDTExportFailedException(Http::INTERNAL_SERVER_ERROR, __('controller.apidungeonroute.mdt_generate_no_lua'), $error);
             }
 
             throw $error;
@@ -906,7 +828,6 @@ class AjaxDungeonRouteController extends Controller
     /**
      * @return array<string, string>
      *
-     * @throws AuthorizationException
      * @throws RandomException
      */
     public function simulate(
@@ -914,8 +835,6 @@ class AjaxDungeonRouteController extends Controller
         RaidEventsServiceInterface          $raidEventsService,
         DungeonRoute                        $dungeonRoute,
     ): array {
-        Gate::authorize('view', $dungeonRoute);
-
         $raidEventsCollection = $raidEventsService->getRaidEvents(
             SimulationCraftRaidEventsOptions::fromRequest($request, $dungeonRoute, $request->user()),
             $request->user(),

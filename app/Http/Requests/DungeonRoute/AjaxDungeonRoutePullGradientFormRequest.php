@@ -2,7 +2,9 @@
 
 namespace App\Http\Requests\DungeonRoute;
 
+use App\Http\Requests\Traits\AuthorizesDungeonRoute;
 use App\Models\DungeonRoute\DungeonRoute;
+use Illuminate\Auth\Access\Response;
 use Illuminate\Foundation\Http\FormRequest;
 
 class AjaxDungeonRoutePullGradientFormRequest extends FormRequest
@@ -25,12 +27,11 @@ class AjaxDungeonRoutePullGradientFormRequest extends FormRequest
 
     private const int POSITION_DECIMALS = 4;
 
-    /**
-     * Authorization happens in the controller against the route being edited.
-     */
-    public function authorize(): bool
+    use AuthorizesDungeonRoute;
+
+    public function authorize(): Response
     {
-        return true;
+        return $this->inspectDungeonRoute('edit');
     }
 
     /**

@@ -5,8 +5,11 @@ namespace App\Http\Requests\DungeonRoute;
 use App\Models\Dungeon;
 use App\Models\GameVersion\GameVersion;
 use App\Models\Season;
+use App\Models\Team;
+use Illuminate\Auth\Access\Response;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 
 /**
@@ -17,9 +20,30 @@ use Illuminate\Validation\Rule;
  */
 class AjaxDungeonRouteListFormRequest extends FormRequest
 {
-    public function authorize(): bool
+    /**
+     * Listing a team's routes exempts the query from the published state filter, so only a member of that team
+     * (TeamPolicy::edit) may ask for it.
+     */
+    public function authorize(): Response
     {
-        return true;
+        $team = $this->team();
+
+        return $team === null ? Response::allow() : Gate::inspect('edit', $team);
+    }
+
+    /**
+     * The team whose routes a logged-in caller lists, or null when the request does not name one.
+     */
+    public function team(): ?Team
+    {
+        return once(function (): ?Team {
+            $teamPublicKey = $this->input('team_public_key');
+            if ($this->user() === null || !is_string($teamPublicKey) || $teamPublicKey === '') {
+                return null;
+            }
+
+            return Team::query()->where('public_key', $teamPublicKey)->firstOrFail();
+        });
     }
 
     public function gameVersion(): ?GameVersion

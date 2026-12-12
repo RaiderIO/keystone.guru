@@ -208,6 +208,13 @@ return [
             'exists'   => 'That route no longer exists.',
             'distinct' => 'A route may only be deleted once.',
         ],
+        'dungeon_route_published_state' => [
+            'not_available'                    => 'This sharing state is not available for this route',
+            'world_with_link_requires_patreon' => 'The world_with_link publish state requires a Patreon subscription.',
+        ],
+        'dungeon_route_search' => [
+            'no_mapping_version' => 'This dungeon has no mapping for this game version.',
+        ],
     ],
     'date'              => 'The :attribute is not a valid date.',
     'date_equals'       => 'The :attribute must be a date equal to :date.',

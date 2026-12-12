@@ -6,6 +6,7 @@ use App\Models\Dungeon;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\Enemy;
 use App\Models\KillZone\KillZone;
+use App\Models\GameVersion\GameVersion;
 use App\Models\Mapping\MappingVersion;
 use App\Models\PublishedState;
 use App\Models\User;
@@ -163,6 +164,24 @@ final class AjaxDungeonRouteSearchControllerTest extends AjaxPublicTestCase
         // Assert
         $response->assertUnprocessable();
         $response->assertJsonStructure(['data' => ['limit']]);
+    }
+
+    #[Test]
+    public function get_givenAGameVersionTheDungeonHasNoMappingFor_returnsUnprocessableEntity(): void
+    {
+        // Arrange
+        [$dungeon]   = $this->findDungeon(challengeMode: true, dungeonActive: true);
+        $gameVersion = GameVersion::all()->first(
+            static fn(GameVersion $gameVersion): bool => $dungeon->getCurrentMappingVersionForGameVersion($gameVersion) === null,
+        );
+        $this->assertNotNull($gameVersion);
+
+        // Act
+        $response = $this->post(sprintf('/ajax/dungeonroute/search/%s/%s', $gameVersion->key, $dungeon->slug));
+
+        // Assert
+        $response->assertUnprocessable();
+        $response->assertJsonPath('data.dungeon.0', __('validation.custom.dungeon_route_search.no_mapping_version'));
     }
 
     #[Test]
