@@ -1,0 +1,595 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Calling Illuminate\\Support\\Facades\\Gate\:\:authorize\(\) is forbidden, authorizes in a controller, move it to the Form Request authorize\(\) or \-\>can\(\) route middleware, see \.claude/CLAUDE\.md "Controllers hold no validation, authorization or error statuses"\.$#'
+			identifier: controllerValidation.gate
+			count: 1
+			path: app/Http/Controllers/Admin/AdminDungeonRouteController.php
+
+		-
+			message: '#^Calling abort_if\(\) is forbidden, decides an error status in a controller, move the check to the route middleware or Form Request, or throw a typed exception from the service, see \.claude/CLAUDE\.md "Controllers hold no validation, authorization or error statuses"\.$#'
+			identifier: controllerValidation.abort
+			count: 8
+			path: app/Http/Controllers/AdminTools/AdminToolsCombatLogController.php
+
+		-
+			message: '#^Calling Illuminate\\Http\\Request\:\:validate\(\) is forbidden, validates in a controller, move it to a Form Request, see \.claude/CLAUDE\.md "Controllers hold no validation, authorization or error statuses"\.$#'
+			identifier: controllerValidation.validator
+			count: 1
+			path: app/Http/Controllers/AdminTools/AdminToolsCombatLogCriteriaController.php
+
+		-
+			message: '#^Calling abort_unless\(\) is forbidden, decides an error status in a controller, move the check to the route middleware or Form Request, or throw a typed exception from the service, see \.claude/CLAUDE\.md "Controllers hold no validation, authorization or error statuses"\.$#'
+			identifier: controllerValidation.abort
+			count: 3
+			path: app/Http/Controllers/AdminTools/AdminToolsGenerateTestRoutesController.php
+
+		-
+			message: '#^Calling abort\(\) is forbidden, decides an error status in a controller, move the check to the route middleware or Form Request, or throw a typed exception from the service, see \.claude/CLAUDE\.md "Controllers hold no validation, authorization or error statuses"\.$#'
+			identifier: controllerValidation.abort
+			count: 7
+			path: app/Http/Controllers/AdminTools/AdminToolsMdtController.php
+
+		-
+			message: '#^Calling abort\(\) is forbidden, decides an error status in a controller, move the check to the route middleware or Form Request, or throw a typed exception from the service, see \.claude/CLAUDE\.md "Controllers hold no validation, authorization or error statuses"\.$#'
+			identifier: controllerValidation.abort
+			count: 1
+			path: app/Http/Controllers/AdminTools/AdminToolsPatreonGrantsController.php
+
+		-
+			message: '#^Calling abort\(\) is forbidden, decides an error status in a controller, move the check to the route middleware or Form Request, or throw a typed exception from the service, see \.claude/CLAUDE\.md "Controllers hold no validation, authorization or error statuses"\.$#'
+			identifier: controllerValidation.abort
+			count: 1
+			path: app/Http/Controllers/AffixGroupController.php
+
+		-
+			message: '#^Calling Illuminate\\Support\\Facades\\Gate\:\:authorize\(\) is forbidden, authorizes in a controller, move it to the Form Request authorize\(\) or \-\>can\(\) route middleware, see \.claude/CLAUDE\.md "Controllers hold no validation, authorization or error statuses"\.$#'
+			identifier: controllerValidation.gate
+			count: 3
+			path: app/Http/Controllers/Ajax/AjaxArrowController.php
+
+		-
+			message: '#^Calling abort\(\) is forbidden, decides an error status in a controller, move the check to the route middleware or Form Request, or throw a typed exception from the service, see \.claude/CLAUDE\.md "Controllers hold no validation, authorization or error statuses"\.$#'
+			identifier: controllerValidation.abort
+			count: 1
+			path: app/Http/Controllers/Ajax/AjaxArrowController.php
+
+		-
+			message: '#^Calling abort_if\(\) is forbidden, decides an error status in a controller, move the check to the route middleware or Form Request, or throw a typed exception from the service, see \.claude/CLAUDE\.md "Controllers hold no validation, authorization or error statuses"\.$#'
+			identifier: controllerValidation.abort
+			count: 1
+			path: app/Http/Controllers/Ajax/AjaxArrowController.php
+
+		-
+			message: '#^Calling Illuminate\\Support\\Facades\\Gate\:\:authorize\(\) is forbidden, authorizes in a controller, move it to the Form Request authorize\(\) or \-\>can\(\) route middleware, see \.claude/CLAUDE\.md "Controllers hold no validation, authorization or error statuses"\.$#'
+			identifier: controllerValidation.gate
+			count: 3
+			path: app/Http/Controllers/Ajax/AjaxBrushlineController.php
+
+		-
+			message: '#^Calling abort\(\) is forbidden, decides an error status in a controller, move the check to the route middleware or Form Request, or throw a typed exception from the service, see \.claude/CLAUDE\.md "Controllers hold no validation, authorization or error statuses"\.$#'
+			identifier: controllerValidation.abort
+			count: 1
+			path: app/Http/Controllers/Ajax/AjaxBrushlineController.php
+
+		-
+			message: '#^Calling abort_if\(\) is forbidden, decides an error status in a controller, move the check to the route middleware or Form Request, or throw a typed exception from the service, see \.claude/CLAUDE\.md "Controllers hold no validation, authorization or error statuses"\.$#'
+			identifier: controllerValidation.abort
+			count: 1
+			path: app/Http/Controllers/Ajax/AjaxBrushlineController.php
+
+		-
+			message: '#^Calling Illuminate\\Support\\Facades\\Gate\:\:authorize\(\) is forbidden, authorizes in a controller, move it to the Form Request authorize\(\) or \-\>can\(\) route middleware, see \.claude/CLAUDE\.md "Controllers hold no validation, authorization or error statuses"\.$#'
+			identifier: controllerValidation.gate
+			count: 4
+			path: app/Http/Controllers/Ajax/AjaxDungeonRouteCollectionController.php
+
+		-
+			message: '#^Calling Illuminate\\Validation\\ValidationException\:\:withMessages\(\) is forbidden, fails validation in a controller, move it to a Form Request, see \.claude/CLAUDE\.md "Controllers hold no validation, authorization or error statuses"\.$#'
+			identifier: controllerValidation.exception
+			count: 2
+			path: app/Http/Controllers/Ajax/AjaxDungeonRouteCollectionController.php
+
+		-
+			message: '#^Calling Illuminate\\Support\\Facades\\Gate\:\:authorize\(\) is forbidden, authorizes in a controller, move it to the Form Request authorize\(\) or \-\>can\(\) route middleware, see \.claude/CLAUDE\.md "Controllers hold no validation, authorization or error statuses"\.$#'
+			identifier: controllerValidation.gate
+			count: 18
+			path: app/Http/Controllers/Ajax/AjaxDungeonRouteController.php
+
+		-
+			message: '#^Calling abort\(\) is forbidden, decides an error status in a controller, move the check to the route middleware or Form Request, or throw a typed exception from the service, see \.claude/CLAUDE\.md "Controllers hold no validation, authorization or error statuses"\.$#'
+			identifier: controllerValidation.abort
+			count: 15
+			path: app/Http/Controllers/Ajax/AjaxDungeonRouteController.php
+
+		-
+			message: '#^Calling abort_unless\(\) is forbidden, decides an error status in a controller, move the check to the route middleware or Form Request, or throw a typed exception from the service, see \.claude/CLAUDE\.md "Controllers hold no validation, authorization or error statuses"\.$#'
+			identifier: controllerValidation.abort
+			count: 1
+			path: app/Http/Controllers/Ajax/AjaxDungeonRouteController.php
+
+		-
+			message: '#^Calling Illuminate\\Support\\Facades\\Gate\:\:authorize\(\) is forbidden, authorizes in a controller, move it to the Form Request authorize\(\) or \-\>can\(\) route middleware, see \.claude/CLAUDE\.md "Controllers hold no validation, authorization or error statuses"\.$#'
+			identifier: controllerValidation.gate
+			count: 1
+			path: app/Http/Controllers/Ajax/AjaxDungeonRouteSearchController.php
+
+		-
+			message: '#^Calling abort\(\) is forbidden, decides an error status in a controller, move the check to the route middleware or Form Request, or throw a typed exception from the service, see \.claude/CLAUDE\.md "Controllers hold no validation, authorization or error statuses"\.$#'
+			identifier: controllerValidation.abort
+			count: 1
+			path: app/Http/Controllers/Ajax/AjaxDungeonRouteSearchController.php
+
+		-
+			message: '#^Calling Illuminate\\Support\\Facades\\Gate\:\:authorize\(\) is forbidden, authorizes in a controller, move it to the Form Request authorize\(\) or \-\>can\(\) route middleware, see \.claude/CLAUDE\.md "Controllers hold no validation, authorization or error statuses"\.$#'
+			identifier: controllerValidation.gate
+			count: 1
+			path: app/Http/Controllers/Ajax/AjaxEnemyController.php
+
+		-
+			message: '#^Calling Illuminate\\Support\\Facades\\Gate\:\:authorize\(\) is forbidden, authorizes in a controller, move it to the Form Request authorize\(\) or \-\>can\(\) route middleware, see \.claude/CLAUDE\.md "Controllers hold no validation, authorization or error statuses"\.$#'
+			identifier: controllerValidation.gate
+			count: 5
+			path: app/Http/Controllers/Ajax/AjaxKillZoneController.php
+
+		-
+			message: '#^Calling abort_if\(\) is forbidden, decides an error status in a controller, move the check to the route middleware or Form Request, or throw a typed exception from the service, see \.claude/CLAUDE\.md "Controllers hold no validation, authorization or error statuses"\.$#'
+			identifier: controllerValidation.abort
+			count: 1
+			path: app/Http/Controllers/Ajax/AjaxKillZoneController.php
+
+		-
+			message: '#^Calling Illuminate\\Support\\Facades\\Gate\:\:authorize\(\) is forbidden, authorizes in a controller, move it to the Form Request authorize\(\) or \-\>can\(\) route middleware, see \.claude/CLAUDE\.md "Controllers hold no validation, authorization or error statuses"\.$#'
+			identifier: controllerValidation.gate
+			count: 3
+			path: app/Http/Controllers/Ajax/AjaxLiveSessionController.php
+
+		-
+			message: '#^Calling abort_if\(\) is forbidden, decides an error status in a controller, move the check to the route middleware or Form Request, or throw a typed exception from the service, see \.claude/CLAUDE\.md "Controllers hold no validation, authorization or error statuses"\.$#'
+			identifier: controllerValidation.abort
+			count: 1
+			path: app/Http/Controllers/Ajax/AjaxLiveSessionController.php
+
+		-
+			message: '#^Calling Illuminate\\Support\\Facades\\Gate\:\:authorize\(\) is forbidden, authorizes in a controller, move it to the Form Request authorize\(\) or \-\>can\(\) route middleware, see \.claude/CLAUDE\.md "Controllers hold no validation, authorization or error statuses"\.$#'
+			identifier: controllerValidation.gate
+			count: 6
+			path: app/Http/Controllers/Ajax/AjaxMapIconController.php
+
+		-
+			message: '#^Calling abort\(\) is forbidden, decides an error status in a controller, move the check to the route middleware or Form Request, or throw a typed exception from the service, see \.claude/CLAUDE\.md "Controllers hold no validation, authorization or error statuses"\.$#'
+			identifier: controllerValidation.abort
+			count: 2
+			path: app/Http/Controllers/Ajax/AjaxMapIconController.php
+
+		-
+			message: '#^Calling abort_if\(\) is forbidden, decides an error status in a controller, move the check to the route middleware or Form Request, or throw a typed exception from the service, see \.claude/CLAUDE\.md "Controllers hold no validation, authorization or error statuses"\.$#'
+			identifier: controllerValidation.abort
+			count: 2
+			path: app/Http/Controllers/Ajax/AjaxMapIconController.php
+
+		-
+			message: '#^Calling Illuminate\\Validation\\ValidationException\:\:withMessages\(\) is forbidden, fails validation in a controller, move it to a Form Request, see \.claude/CLAUDE\.md "Controllers hold no validation, authorization or error statuses"\.$#'
+			identifier: controllerValidation.exception
+			count: 4
+			path: app/Http/Controllers/Ajax/AjaxMappingModelBaseController.php
+
+		-
+			message: '#^Calling abort\(\) is forbidden, decides an error status in a controller, move the check to the route middleware or Form Request, or throw a typed exception from the service, see \.claude/CLAUDE\.md "Controllers hold no validation, authorization or error statuses"\.$#'
+			identifier: controllerValidation.abort
+			count: 1
+			path: app/Http/Controllers/Ajax/AjaxMappingModelBaseController.php
+
+		-
+			message: '#^Calling abort\(\) is forbidden, decides an error status in a controller, move the check to the route middleware or Form Request, or throw a typed exception from the service, see \.claude/CLAUDE\.md "Controllers hold no validation, authorization or error statuses"\.$#'
+			identifier: controllerValidation.abort
+			count: 1
+			path: app/Http/Controllers/Ajax/AjaxMappingVersionController.php
+
+		-
+			message: '#^Calling Illuminate\\Support\\Facades\\Gate\:\:authorize\(\) is forbidden, authorizes in a controller, move it to the Form Request authorize\(\) or \-\>can\(\) route middleware, see \.claude/CLAUDE\.md "Controllers hold no validation, authorization or error statuses"\.$#'
+			identifier: controllerValidation.gate
+			count: 2
+			path: app/Http/Controllers/Ajax/AjaxMetricController.php
+
+		-
+			message: '#^Calling Illuminate\\Support\\Facades\\Gate\:\:authorize\(\) is forbidden, authorizes in a controller, move it to the Form Request authorize\(\) or \-\>can\(\) route middleware, see \.claude/CLAUDE\.md "Controllers hold no validation, authorization or error statuses"\.$#'
+			identifier: controllerValidation.gate
+			count: 4
+			path: app/Http/Controllers/Ajax/AjaxOverpulledEnemyController.php
+
+		-
+			message: '#^Calling abort_if\(\) is forbidden, decides an error status in a controller, move the check to the route middleware or Form Request, or throw a typed exception from the service, see \.claude/CLAUDE\.md "Controllers hold no validation, authorization or error statuses"\.$#'
+			identifier: controllerValidation.abort
+			count: 1
+			path: app/Http/Controllers/Ajax/AjaxOverpulledEnemyController.php
+
+		-
+			message: '#^Calling Illuminate\\Support\\Facades\\Gate\:\:authorize\(\) is forbidden, authorizes in a controller, move it to the Form Request authorize\(\) or \-\>can\(\) route middleware, see \.claude/CLAUDE\.md "Controllers hold no validation, authorization or error statuses"\.$#'
+			identifier: controllerValidation.gate
+			count: 3
+			path: app/Http/Controllers/Ajax/AjaxPathController.php
+
+		-
+			message: '#^Calling abort\(\) is forbidden, decides an error status in a controller, move the check to the route middleware or Form Request, or throw a typed exception from the service, see \.claude/CLAUDE\.md "Controllers hold no validation, authorization or error statuses"\.$#'
+			identifier: controllerValidation.abort
+			count: 1
+			path: app/Http/Controllers/Ajax/AjaxPathController.php
+
+		-
+			message: '#^Calling abort_if\(\) is forbidden, decides an error status in a controller, move the check to the route middleware or Form Request, or throw a typed exception from the service, see \.claude/CLAUDE\.md "Controllers hold no validation, authorization or error statuses"\.$#'
+			identifier: controllerValidation.abort
+			count: 1
+			path: app/Http/Controllers/Ajax/AjaxPathController.php
+
+		-
+			message: '#^Calling Illuminate\\Support\\Facades\\Gate\:\:authorize\(\) is forbidden, authorizes in a controller, move it to the Form Request authorize\(\) or \-\>can\(\) route middleware, see \.claude/CLAUDE\.md "Controllers hold no validation, authorization or error statuses"\.$#'
+			identifier: controllerValidation.gate
+			count: 2
+			path: app/Http/Controllers/Ajax/AjaxProfileController.php
+
+		-
+			message: '#^Calling abort\(\) is forbidden, decides an error status in a controller, move the check to the route middleware or Form Request, or throw a typed exception from the service, see \.claude/CLAUDE\.md "Controllers hold no validation, authorization or error statuses"\.$#'
+			identifier: controllerValidation.abort
+			count: 1
+			path: app/Http/Controllers/Ajax/AjaxProfileController.php
+
+		-
+			message: '#^Calling Illuminate\\Support\\Facades\\Gate\:\:authorize\(\) is forbidden, authorizes in a controller, move it to the Form Request authorize\(\) or \-\>can\(\) route middleware, see \.claude/CLAUDE\.md "Controllers hold no validation, authorization or error statuses"\.$#'
+			identifier: controllerValidation.gate
+			count: 4
+			path: app/Http/Controllers/Ajax/AjaxTagController.php
+
+		-
+			message: '#^Calling abort\(\) is forbidden, decides an error status in a controller, move the check to the route middleware or Form Request, or throw a typed exception from the service, see \.claude/CLAUDE\.md "Controllers hold no validation, authorization or error statuses"\.$#'
+			identifier: controllerValidation.abort
+			count: 1
+			path: app/Http/Controllers/Ajax/AjaxTagController.php
+
+		-
+			message: '#^Calling Illuminate\\Support\\Facades\\Gate\:\:authorize\(\) is forbidden, authorizes in a controller, move it to the Form Request authorize\(\) or \-\>can\(\) route middleware, see \.claude/CLAUDE\.md "Controllers hold no validation, authorization or error statuses"\.$#'
+			identifier: controllerValidation.gate
+			count: 9
+			path: app/Http/Controllers/Ajax/AjaxTeamController.php
+
+		-
+			message: '#^Calling abort\(\) is forbidden, decides an error status in a controller, move the check to the route middleware or Form Request, or throw a typed exception from the service, see \.claude/CLAUDE\.md "Controllers hold no validation, authorization or error statuses"\.$#'
+			identifier: controllerValidation.abort
+			count: 1
+			path: app/Http/Controllers/Ajax/AjaxTeamController.php
+
+		-
+			message: '#^Calling abort_unless\(\) is forbidden, decides an error status in a controller, move the check to the route middleware or Form Request, or throw a typed exception from the service, see \.claude/CLAUDE\.md "Controllers hold no validation, authorization or error statuses"\.$#'
+			identifier: controllerValidation.abort
+			count: 6
+			path: app/Http/Controllers/Ajax/AjaxTeamController.php
+
+		-
+			message: '#^Calling Illuminate\\Support\\Facades\\Gate\:\:authorize\(\) is forbidden, authorizes in a controller, move it to the Form Request authorize\(\) or \-\>can\(\) route middleware, see \.claude/CLAUDE\.md "Controllers hold no validation, authorization or error statuses"\.$#'
+			identifier: controllerValidation.gate
+			count: 2
+			path: app/Http/Controllers/Ajax/AjaxUserController.php
+
+		-
+			message: '#^Calling Illuminate\\Support\\Facades\\Gate\:\:authorize\(\) is forbidden, authorizes in a controller, move it to the Form Request authorize\(\) or \-\>can\(\) route middleware, see \.claude/CLAUDE\.md "Controllers hold no validation, authorization or error statuses"\.$#'
+			identifier: controllerValidation.gate
+			count: 1
+			path: app/Http/Controllers/Ajax/AjaxUserReportController.php
+
+		-
+			message: '#^Calling abort\(\) is forbidden, decides an error status in a controller, move the check to the route middleware or Form Request, or throw a typed exception from the service, see \.claude/CLAUDE\.md "Controllers hold no validation, authorization or error statuses"\.$#'
+			identifier: controllerValidation.abort
+			count: 3
+			path: app/Http/Controllers/Ajax/AjaxUserReportController.php
+
+		-
+			message: '#^Calling Illuminate\\Support\\Facades\\Gate\:\:authorize\(\) is forbidden, authorizes in a controller, move it to the Form Request authorize\(\) or \-\>can\(\) route middleware, see \.claude/CLAUDE\.md "Controllers hold no validation, authorization or error statuses"\.$#'
+			identifier: controllerValidation.gate
+			count: 1
+			path: app/Http/Controllers/Api/V1/InternalTeam/Combatlog/APICombatLogController.php
+
+		-
+			message: '#^Calling abort\(\) is forbidden, decides an error status in a controller, move the check to the route middleware or Form Request, or throw a typed exception from the service, see \.claude/CLAUDE\.md "Controllers hold no validation, authorization or error statuses"\.$#'
+			identifier: controllerValidation.abort
+			count: 1
+			path: app/Http/Controllers/Api/V1/InternalTeam/Patreon/APIPatreonDiagnosticsController.php
+
+		-
+			message: '#^Calling Illuminate\\Support\\Facades\\Gate\:\:authorize\(\) is forbidden, authorizes in a controller, move it to the Form Request authorize\(\) or \-\>can\(\) route middleware, see \.claude/CLAUDE\.md "Controllers hold no validation, authorization or error statuses"\.$#'
+			identifier: controllerValidation.gate
+			count: 1
+			path: app/Http/Controllers/Api/V1/Public/Route/APIDungeonRouteController.php
+
+		-
+			message: '#^Calling Illuminate\\Support\\Facades\\Gate\:\:authorize\(\) is forbidden, authorizes in a controller, move it to the Form Request authorize\(\) or \-\>can\(\) route middleware, see \.claude/CLAUDE\.md "Controllers hold no validation, authorization or error statuses"\.$#'
+			identifier: controllerValidation.gate
+			count: 1
+			path: app/Http/Controllers/Api/V1/Public/Route/APIDungeonRouteThumbnailJobController.php
+
+		-
+			message: '#^Calling abort\(\) is forbidden, decides an error status in a controller, move the check to the route middleware or Form Request, or throw a typed exception from the service, see \.claude/CLAUDE\.md "Controllers hold no validation, authorization or error statuses"\.$#'
+			identifier: controllerValidation.abort
+			count: 1
+			path: app/Http/Controllers/Auth/BattleNetLoginController.php
+
+		-
+			message: '#^Calling Illuminate\\Validation\\ValidationException\:\:withMessages\(\) is forbidden, fails validation in a controller, move it to a Form Request, see \.claude/CLAUDE\.md "Controllers hold no validation, authorization or error statuses"\.$#'
+			identifier: controllerValidation.exception
+			count: 1
+			path: app/Http/Controllers/Auth/LoginController.php
+
+		-
+			message: '#^Calling Illuminate\\Support\\Facades\\Validator\:\:make\(\) is forbidden, validates in a controller, move it to a Form Request, see \.claude/CLAUDE\.md "Controllers hold no validation, authorization or error statuses"\.$#'
+			identifier: controllerValidation.validator
+			count: 1
+			path: app/Http/Controllers/Auth/OAuthLoginController.php
+
+		-
+			message: '#^Calling Illuminate\\Support\\Facades\\Validator\:\:make\(\) is forbidden, validates in a controller, move it to a Form Request, see \.claude/CLAUDE\.md "Controllers hold no validation, authorization or error statuses"\.$#'
+			identifier: controllerValidation.validator
+			count: 1
+			path: app/Http/Controllers/Auth/RegisterController.php
+
+		-
+			message: '#^Calling Illuminate\\Validation\\ValidationException\:\:__construct\(\) is forbidden, throws an HTTP error status from a controller, move the check to the route middleware or Form Request, or throw a typed exception from the service, see \.claude/CLAUDE\.md "Controllers hold no validation, authorization or error statuses"\.$#'
+			identifier: controllerValidation.exception
+			count: 1
+			path: app/Http/Controllers/Auth/RegisterController.php
+
+		-
+			message: '#^Calling Illuminate\\Validation\\ValidationException\:\:withMessages\(\) is forbidden, fails validation in a controller, move it to a Form Request, see \.claude/CLAUDE\.md "Controllers hold no validation, authorization or error statuses"\.$#'
+			identifier: controllerValidation.exception
+			count: 1
+			path: app/Http/Controllers/Auth/RegisterController.php
+
+		-
+			message: '#^Calling abort\(\) is forbidden, decides an error status in a controller, move the check to the route middleware or Form Request, or throw a typed exception from the service, see \.claude/CLAUDE\.md "Controllers hold no validation, authorization or error statuses"\.$#'
+			identifier: controllerValidation.abort
+			count: 2
+			path: app/Http/Controllers/Compendium/NpcCompendiumController.php
+
+		-
+			message: '#^Calling abort\(\) is forbidden, decides an error status in a controller, move the check to the route middleware or Form Request, or throw a typed exception from the service, see \.claude/CLAUDE\.md "Controllers hold no validation, authorization or error statuses"\.$#'
+			identifier: controllerValidation.abort
+			count: 1
+			path: app/Http/Controllers/Compendium/SpellCompendiumController.php
+
+		-
+			message: '#^Calling abort\(\) is forbidden, decides an error status in a controller, move the check to the route middleware or Form Request, or throw a typed exception from the service, see \.claude/CLAUDE\.md "Controllers hold no validation, authorization or error statuses"\.$#'
+			identifier: controllerValidation.abort
+			count: 2
+			path: app/Http/Controllers/Dungeon/DungeonController.php
+
+		-
+			message: '#^Calling abort\(\) is forbidden, decides an error status in a controller, move the check to the route middleware or Form Request, or throw a typed exception from the service, see \.claude/CLAUDE\.md "Controllers hold no validation, authorization or error statuses"\.$#'
+			identifier: controllerValidation.abort
+			count: 2
+			path: app/Http/Controllers/Dungeon/DungeonExploreController.php
+
+		-
+			message: '#^Calling abort\(\) is forbidden, decides an error status in a controller, move the check to the route middleware or Form Request, or throw a typed exception from the service, see \.claude/CLAUDE\.md "Controllers hold no validation, authorization or error statuses"\.$#'
+			identifier: controllerValidation.abort
+			count: 1
+			path: app/Http/Controllers/Dungeon/MappingVersionController.php
+
+		-
+			message: '#^Calling Illuminate\\Support\\Facades\\Gate\:\:authorize\(\) is forbidden, authorizes in a controller, move it to the Form Request authorize\(\) or \-\>can\(\) route middleware, see \.claude/CLAUDE\.md "Controllers hold no validation, authorization or error statuses"\.$#'
+			identifier: controllerValidation.gate
+			count: 4
+			path: app/Http/Controllers/DungeonRoute/DungeonRouteCollectionController.php
+
+		-
+			message: '#^Calling abort\(\) is forbidden, decides an error status in a controller, move the check to the route middleware or Form Request, or throw a typed exception from the service, see \.claude/CLAUDE\.md "Controllers hold no validation, authorization or error statuses"\.$#'
+			identifier: controllerValidation.abort
+			count: 1
+			path: app/Http/Controllers/DungeonRoute/DungeonRouteCollectionController.php
+
+		-
+			message: '#^Calling Illuminate\\Support\\Facades\\Gate\:\:authorize\(\) is forbidden, authorizes in a controller, move it to the Form Request authorize\(\) or \-\>can\(\) route middleware, see \.claude/CLAUDE\.md "Controllers hold no validation, authorization or error statuses"\.$#'
+			identifier: controllerValidation.gate
+			count: 15
+			path: app/Http/Controllers/DungeonRoute/DungeonRouteController.php
+
+		-
+			message: '#^Calling abort\(\) is forbidden, decides an error status in a controller, move the check to the route middleware or Form Request, or throw a typed exception from the service, see \.claude/CLAUDE\.md "Controllers hold no validation, authorization or error statuses"\.$#'
+			identifier: controllerValidation.abort
+			count: 12
+			path: app/Http/Controllers/DungeonRoute/DungeonRouteController.php
+
+		-
+			message: '#^Calling Illuminate\\Support\\Facades\\Gate\:\:authorize\(\) is forbidden, authorizes in a controller, move it to the Form Request authorize\(\) or \-\>can\(\) route middleware, see \.claude/CLAUDE\.md "Controllers hold no validation, authorization or error statuses"\.$#'
+			identifier: controllerValidation.gate
+			count: 14
+			path: app/Http/Controllers/DungeonRoute/DungeonRouteDiscoverController.php
+
+		-
+			message: '#^Calling Illuminate\\Support\\Facades\\Gate\:\:authorize\(\) is forbidden, authorizes in a controller, move it to the Form Request authorize\(\) or \-\>can\(\) route middleware, see \.claude/CLAUDE\.md "Controllers hold no validation, authorization or error statuses"\.$#'
+			identifier: controllerValidation.gate
+			count: 7
+			path: app/Http/Controllers/DungeonRoute/DungeonRouteDiscoverExpansionSeasonController.php
+
+		-
+			message: '#^Calling Illuminate\\Support\\Facades\\Gate\:\:authorize\(\) is forbidden, authorizes in a controller, move it to the Form Request authorize\(\) or \-\>can\(\) route middleware, see \.claude/CLAUDE\.md "Controllers hold no validation, authorization or error statuses"\.$#'
+			identifier: controllerValidation.gate
+			count: 8
+			path: app/Http/Controllers/DungeonRoute/DungeonRouteLegacyController.php
+
+		-
+			message: '#^Calling abort\(\) is forbidden, decides an error status in a controller, move the check to the route middleware or Form Request, or throw a typed exception from the service, see \.claude/CLAUDE\.md "Controllers hold no validation, authorization or error statuses"\.$#'
+			identifier: controllerValidation.abort
+			count: 7
+			path: app/Http/Controllers/DungeonRoute/DungeonRouteLegacyController.php
+
+		-
+			message: '#^Calling abort\(\) is forbidden, decides an error status in a controller, move the check to the route middleware or Form Request, or throw a typed exception from the service, see \.claude/CLAUDE\.md "Controllers hold no validation, authorization or error statuses"\.$#'
+			identifier: controllerValidation.abort
+			count: 1
+			path: app/Http/Controllers/Floor/FloorController.php
+
+		-
+			message: '#^Calling abort_if\(\) is forbidden, decides an error status in a controller, move the check to the route middleware or Form Request, or throw a typed exception from the service, see \.claude/CLAUDE\.md "Controllers hold no validation, authorization or error statuses"\.$#'
+			identifier: controllerValidation.abort
+			count: 1
+			path: app/Http/Controllers/Javascript/JavascriptController.php
+
+		-
+			message: '#^Calling Illuminate\\Support\\Facades\\Gate\:\:authorize\(\) is forbidden, authorizes in a controller, move it to the Form Request authorize\(\) or \-\>can\(\) route middleware, see \.claude/CLAUDE\.md "Controllers hold no validation, authorization or error statuses"\.$#'
+			identifier: controllerValidation.gate
+			count: 3
+			path: app/Http/Controllers/LiveSessionController.php
+
+		-
+			message: '#^Calling abort\(\) is forbidden, decides an error status in a controller, move the check to the route middleware or Form Request, or throw a typed exception from the service, see \.claude/CLAUDE\.md "Controllers hold no validation, authorization or error statuses"\.$#'
+			identifier: controllerValidation.abort
+			count: 4
+			path: app/Http/Controllers/LiveSessionController.php
+
+		-
+			message: '#^Calling Illuminate\\Support\\Facades\\Gate\:\:authorize\(\) is forbidden, authorizes in a controller, move it to the Form Request authorize\(\) or \-\>can\(\) route middleware, see \.claude/CLAUDE\.md "Controllers hold no validation, authorization or error statuses"\.$#'
+			identifier: controllerValidation.gate
+			count: 2
+			path: app/Http/Controllers/LiveSessionLegacyController.php
+
+		-
+			message: '#^Calling abort_if\(\) is forbidden, decides an error status in a controller, move the check to the route middleware or Form Request, or throw a typed exception from the service, see \.claude/CLAUDE\.md "Controllers hold no validation, authorization or error statuses"\.$#'
+			identifier: controllerValidation.abort
+			count: 1
+			path: app/Http/Controllers/LiveSessionLegacyController.php
+
+		-
+			message: '#^Calling abort\(\) is forbidden, decides an error status in a controller, move the check to the route middleware or Form Request, or throw a typed exception from the service, see \.claude/CLAUDE\.md "Controllers hold no validation, authorization or error statuses"\.$#'
+			identifier: controllerValidation.abort
+			count: 8
+			path: app/Http/Controllers/MDTImportController.php
+
+		-
+			message: '#^Calling abort\(\) is forbidden, decides an error status in a controller, move the check to the route middleware or Form Request, or throw a typed exception from the service, see \.claude/CLAUDE\.md "Controllers hold no validation, authorization or error statuses"\.$#'
+			identifier: controllerValidation.abort
+			count: 7
+			path: app/Http/Controllers/NotificationController.php
+
+		-
+			message: '#^Calling abort\(\) is forbidden, decides an error status in a controller, move the check to the route middleware or Form Request, or throw a typed exception from the service, see \.claude/CLAUDE\.md "Controllers hold no validation, authorization or error statuses"\.$#'
+			identifier: controllerValidation.abort
+			count: 1
+			path: app/Http/Controllers/NpcController.php
+
+		-
+			message: '#^Calling abort_unless\(\) is forbidden, decides an error status in a controller, move the check to the route middleware or Form Request, or throw a typed exception from the service, see \.claude/CLAUDE\.md "Controllers hold no validation, authorization or error statuses"\.$#'
+			identifier: controllerValidation.abort
+			count: 1
+			path: app/Http/Controllers/NpcHealthController.php
+
+		-
+			message: '#^Calling abort\(\) is forbidden, decides an error status in a controller, move the check to the route middleware or Form Request, or throw a typed exception from the service, see \.claude/CLAUDE\.md "Controllers hold no validation, authorization or error statuses"\.$#'
+			identifier: controllerValidation.abort
+			count: 2
+			path: app/Http/Controllers/PatreonController.php
+
+		-
+			message: '#^Calling abort_unless\(\) is forbidden, decides an error status in a controller, move the check to the route middleware or Form Request, or throw a typed exception from the service, see \.claude/CLAUDE\.md "Controllers hold no validation, authorization or error statuses"\.$#'
+			identifier: controllerValidation.abort
+			count: 1
+			path: app/Http/Controllers/ProfileApiTokenController.php
+
+		-
+			message: '#^Calling Illuminate\\Support\\Facades\\Gate\:\:authorize\(\) is forbidden, authorizes in a controller, move it to the Form Request authorize\(\) or \-\>can\(\) route middleware, see \.claude/CLAUDE\.md "Controllers hold no validation, authorization or error statuses"\.$#'
+			identifier: controllerValidation.gate
+			count: 4
+			path: app/Http/Controllers/ProfileController.php
+
+		-
+			message: '#^Calling abort\(\) is forbidden, decides an error status in a controller, move the check to the route middleware or Form Request, or throw a typed exception from the service, see \.claude/CLAUDE\.md "Controllers hold no validation, authorization or error statuses"\.$#'
+			identifier: controllerValidation.abort
+			count: 3
+			path: app/Http/Controllers/ProfileController.php
+
+		-
+			message: '#^Calling abort_if\(\) is forbidden, decides an error status in a controller, move the check to the route middleware or Form Request, or throw a typed exception from the service, see \.claude/CLAUDE\.md "Controllers hold no validation, authorization or error statuses"\.$#'
+			identifier: controllerValidation.abort
+			count: 1
+			path: app/Http/Controllers/ProfileController.php
+
+		-
+			message: '#^Calling Illuminate\\Support\\Facades\\Gate\:\:authorize\(\) is forbidden, authorizes in a controller, move it to the Form Request authorize\(\) or \-\>can\(\) route middleware, see \.claude/CLAUDE\.md "Controllers hold no validation, authorization or error statuses"\.$#'
+			identifier: controllerValidation.gate
+			count: 1
+			path: app/Http/Controllers/SiteController.php
+
+		-
+			message: '#^Calling abort\(\) is forbidden, decides an error status in a controller, move the check to the route middleware or Form Request, or throw a typed exception from the service, see \.claude/CLAUDE\.md "Controllers hold no validation, authorization or error statuses"\.$#'
+			identifier: controllerValidation.abort
+			count: 1
+			path: app/Http/Controllers/Speedrun/DungeonSpeedrunRequiredNpcsController.php
+
+		-
+			message: '#^Calling abort_unless\(\) is forbidden, decides an error status in a controller, move the check to the route middleware or Form Request, or throw a typed exception from the service, see \.claude/CLAUDE\.md "Controllers hold no validation, authorization or error statuses"\.$#'
+			identifier: controllerValidation.abort
+			count: 2
+			path: app/Http/Controllers/Speedrun/DungeonSpeedrunRequiredNpcsController.php
+
+		-
+			message: '#^Calling abort\(\) is forbidden, decides an error status in a controller, move the check to the route middleware or Form Request, or throw a typed exception from the service, see \.claude/CLAUDE\.md "Controllers hold no validation, authorization or error statuses"\.$#'
+			identifier: controllerValidation.abort
+			count: 1
+			path: app/Http/Controllers/SpellController.php
+
+		-
+			message: '#^Calling Illuminate\\Support\\Facades\\Gate\:\:authorize\(\) is forbidden, authorizes in a controller, move it to the Form Request authorize\(\) or \-\>can\(\) route middleware, see \.claude/CLAUDE\.md "Controllers hold no validation, authorization or error statuses"\.$#'
+			identifier: controllerValidation.gate
+			count: 4
+			path: app/Http/Controllers/TeamController.php
+
+		-
+			message: '#^Calling abort\(\) is forbidden, decides an error status in a controller, move the check to the route middleware or Form Request, or throw a typed exception from the service, see \.claude/CLAUDE\.md "Controllers hold no validation, authorization or error statuses"\.$#'
+			identifier: controllerValidation.abort
+			count: 4
+			path: app/Http/Controllers/TeamController.php
+
+		-
+			message: '#^Calling abort_unless\(\) is forbidden, decides an error status in a controller, move the check to the route middleware or Form Request, or throw a typed exception from the service, see \.claude/CLAUDE\.md "Controllers hold no validation, authorization or error statuses"\.$#'
+			identifier: controllerValidation.abort
+			count: 2
+			path: app/Http/Controllers/TranslationController.php
+
+		-
+			message: '#^Calling Illuminate\\Support\\Facades\\Gate\:\:authorize\(\) is forbidden, authorizes in a controller, move it to the Form Request authorize\(\) or \-\>can\(\) route middleware, see \.claude/CLAUDE\.md "Controllers hold no validation, authorization or error statuses"\.$#'
+			identifier: controllerValidation.gate
+			count: 1
+			path: app/Http/Controllers/UserController.php
+
+		-
+			message: '#^Calling abort\(\) is forbidden, decides an error status in a controller, move the check to the route middleware or Form Request, or throw a typed exception from the service, see \.claude/CLAUDE\.md "Controllers hold no validation, authorization or error statuses"\.$#'
+			identifier: controllerValidation.abort
+			count: 1
+			path: app/Http/Controllers/UserController.php
+
+		-
+			message: '#^Calling Symfony\\Component\\HttpFoundation\\Exception\\RequestExceptionInterface\:\:__construct\(\) \(as Symfony\\Component\\HttpFoundation\\Exception\\BadRequestException\:\:__construct\(\)\) is forbidden, throws an HTTP error status from a controller, move the check to the route middleware or Form Request, or throw a typed exception from the service, see \.claude/CLAUDE\.md "Controllers hold no validation, authorization or error statuses"\.$#'
+			identifier: controllerValidation.exception
+			count: 2
+			path: app/Http/Controllers/Webhook/GithubWebhookController.php
+
+		-
+			message: '#^Calling Symfony\\Component\\HttpKernel\\Exception\\HttpException\:\:__construct\(\) \(as Symfony\\Component\\HttpKernel\\Exception\\AccessDeniedHttpException\:\:__construct\(\)\) is forbidden, throws an HTTP error status from a controller, move the check to the route middleware or Form Request, or throw a typed exception from the service, see \.claude/CLAUDE\.md "Controllers hold no validation, authorization or error statuses"\.$#'
+			identifier: controllerValidation.exception
+			count: 1
+			path: app/Http/Controllers/Webhook/GithubWebhookController.php
+
+		-
+			message: '#^Calling abort\(\) is forbidden, decides an error status in a controller, move the check to the route middleware or Form Request, or throw a typed exception from the service, see \.claude/CLAUDE\.md "Controllers hold no validation, authorization or error statuses"\.$#'
+			identifier: controllerValidation.abort
+			count: 4
+			path: app/Http/Controllers/Webhook/WowheadWebhookController.php
+
+		-
+			message: '#^Calling abort\(\) is forbidden, decides an error status in a controller, move the check to the route middleware or Form Request, or throw a typed exception from the service, see \.claude/CLAUDE\.md "Controllers hold no validation, authorization or error statuses"\.$#'
+			identifier: controllerValidation.abort
+			count: 1
+			path: app/Service/KillZone/KillZoneService.php
+
+		-
+			message: '#^Calling abort_if\(\) is forbidden, decides an error status in a controller, move the check to the route middleware or Form Request, or throw a typed exception from the service, see \.claude/CLAUDE\.md "Controllers hold no validation, authorization or error statuses"\.$#'
+			identifier: controllerValidation.abort
+			count: 1
+			path: tests/Unit/App/Http/Controllers/Traits/ScopesToDungeonRouteTest.php
