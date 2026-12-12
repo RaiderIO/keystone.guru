@@ -611,6 +611,10 @@ return [
     'dungeonroute_picker_delete_full'         => 'You can delete up to :max routes at a time.',
     'dungeonroute_picker_delete_gone'         => ':count of these routes were already deleted. The rest are still selected.',
 
+    // Route search, several routes shown together
+    'dungeonroute_search_compare_max_routes'            => 'At most :max routes can be shown together. Untick one to show another.',
+    'dungeonroute_search_compare_other_mapping_version' => 'This route was made on another version of the map, so it cannot be shown together with these routes.',
+
     // MDT import
     'import_notes_label'              => 'Import notes',
     'import_errors_label'             => 'Import errors',

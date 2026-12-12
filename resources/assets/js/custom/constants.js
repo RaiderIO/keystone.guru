@@ -672,6 +672,34 @@ let c = {
         killZonePath: {
             defaultHandlers: [[0, '#ff0000'], [50, '#0000BB'], [100, '#00ff00']],
         },
+        routeOverlay: {
+            // One per slot. Kept clear of Keystone Green (#00bc8c), Raider Gold (#ffbd0a) and the danger red. In
+            // CIELAB the closest two are 45 apart, 34 under simulated deuteranopia and 23 under protanopia; the dash
+            // pattern tells them apart where the colour does not. The pane's dark halo keeps them legible on the
+            // light parchment floors as well as on dark ones.
+            slots: [
+                {color: '#56B4E9', dashArray: null, chipAngle: -90},
+                {color: '#F0E442', dashArray: '10 6', chipAngle: -18},
+                {color: '#F0509E', dashArray: '1 6', chipAngle: 54},
+                {color: '#F5F5F5', dashArray: '12 5 2 5', chipAngle: 126},
+                {color: '#A05CFF', dashArray: '18 6', chipAngle: 198},
+            ],
+            // The Leaflet pane every overlay line and outline is drawn in, above the map's own pulls and paths
+            pane: 'routeoverlay',
+            outlineWeight: 3,
+            // In map units, like c.map.killzone.margin: the outline of slot n lies margin + n * marginStep out, all
+            // of them outside the outline of the enemy pack (c.map.enemypack.margin)
+            margin: 3,
+            marginStep: 0.75,
+            // Pixels from the centre of the pull to its number chip
+            chipDistance: 16,
+            pathWeight: 3,
+            // Pixels between the paths of neighbouring slots, so routes sharing a corridor draw side by side
+            pathOffsetStep: 4,
+            pathOpacity: 0.9,
+            // Pixels; the ring around an enemy pulled by visible overlays
+            ringWidth: 3,
+        },
         walkgraph: {
             color: '#00e5ff',
             // Each band is drawn as one polyline; the bands shade from rarely to often walked

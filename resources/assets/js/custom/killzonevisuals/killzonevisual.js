@@ -12,6 +12,13 @@
  */
 
 /**
+ * @typedef {Object} KillZoneVisualOptions
+ * @property {Boolean} [selectable] False to draw the pull without the click that selects it, and never as selected
+ * @property {String} [labelTemplate] The Handlebars template of the label
+ * @property {Object|null} [labelTooltipOptions] Leaflet tooltip options that replace those of the label
+ */
+
+/**
  * Draws a pull: the outline around its enemies, the outline's selected (ant path) variant, the label with the pull
  * number, and the click on the outline that selects the pull.
  */
@@ -19,8 +26,9 @@ class KillZoneVisual {
     /**
      * @param map {DungeonMap}
      * @param owner {KillZoneVisualOwner}
+     * @param options {KillZoneVisualOptions}
      */
-    constructor(map, owner) {
+    constructor(map, owner, options = {}) {
         /** @type {DungeonMap} */
         this.map = map;
         /** @type {KillZoneVisualOwner} */
@@ -32,12 +40,19 @@ class KillZoneVisual {
         /** @type {L.LayerGroup|null} */
         this._parentLayerGroup = null;
         this._labelDirection = 'center';
+        this._selectable = options.selectable ?? true;
+        this._labelTemplate = options.labelTemplate ?? 'map_killzone_tooltip';
+        this._labelTooltipOptions = options.labelTooltipOptions ?? null;
     }
 
     /**
      * @returns {boolean} True when the user is currently selecting enemies for the pull
      */
     isSelected() {
+        if (!this._selectable) {
+            return false;
+        }
+
         let mapState = this.map.getMapState();
         return mapState instanceof EnemySelection && mapState.getMapObject()?.id === this.owner.id;
     }
@@ -78,7 +93,9 @@ class KillZoneVisual {
 
         this.bindTooltip();
 
-        this.enemiesLayer.on('click', this._onClick.bind(this));
+        if (this._selectable) {
+            this.enemiesLayer.on('click', this._onClick.bind(this));
+        }
     }
 
     /**
@@ -117,7 +134,7 @@ class KillZoneVisual {
         let label = this.owner.getVisualLabel();
 
         try {
-            let template = Handlebars.templates['map_killzone_tooltip'];
+            let template = Handlebars.templates[this._labelTemplate];
 
             let data = $.extend({}, getHandlebarsDefaultVariables(), {
                 tooltipText: label.text,
@@ -128,7 +145,8 @@ class KillZoneVisual {
             this.enemiesLayer.bindTooltip(template(data), {
                 direction: this._labelDirection,
                 className: 'leaflet-tooltip-killzone-index',
-                permanent: true
+                permanent: true,
+                ...this._labelTooltipOptions,
             });
         } catch (error) {
             console.warn('Too fast adding new pulls - couldn\'t add tooltip to killzone because previous was not actually added to map yet!');

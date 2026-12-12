@@ -72,6 +72,7 @@ final class AjaxDungeonRouteSearchControllerTest extends AjaxPublicTestCase
             $response->assertJson([[
                 'public_key'                    => $route->public_key,
                 'title'                         => $route->title,
+                'mapping_version_id'            => $route->mapping_version_id,
                 'published'                     => PublishedState::WORLD,
                 'level_min'                     => 4,
                 'level_max'                     => 12,
@@ -181,6 +182,8 @@ final class AjaxDungeonRouteSearchControllerTest extends AjaxPublicTestCase
             // Assert
             $response->assertOk();
             $response->assertJsonPath('publicKey', $route->public_key);
+            $response->assertJsonPath('title', $route->title);
+            $response->assertJsonPath('authorName', $user->name);
         } finally {
             $route?->delete();
             $user?->delete();

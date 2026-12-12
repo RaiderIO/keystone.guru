@@ -17,7 +17,7 @@ global.EnemySelection = class EnemySelection {
         return true;
     }
 };
-global.c = {map: {enemy: {calculateMargin: (size) => size / 10}}};
+global.c = {map: {enemy: {calculateMargin: (size) => size / 10}, routeOverlay: {ringWidth: 3}}};
 global.EnemyCanvasStyleProbe = require('./canvas/enemycanvasstyleprobe').EnemyCanvasStyleProbe;
 
 const {EnemyVisual} = require('./enemyvisual');
@@ -49,6 +49,7 @@ function makeFakeThis({
     killZone = null,
     aggressivenessBorder = false,
     enemyOverrides = {},
+    routeOverlayManager = null,
 } = {}) {
     const reads = [];
     const boxReads = [];
@@ -78,6 +79,7 @@ function makeFakeThis({
         },
         map: {
             getMapState: () => mapState,
+            routeOverlayManager: routeOverlayManager,
             mapObjectGroupManager: {
                 getEnemyMapObjectGroup: () => ({
                     getCanvasStyleProbe: () => ({
@@ -96,6 +98,7 @@ function makeFakeThis({
             },
         },
         _getSelectionState: EnemyVisual.prototype._getSelectionState,
+        _getRouteOverlayRingColors: EnemyVisual.prototype._getRouteOverlayRingColors,
     };
 
     return fakeThis;
@@ -227,6 +230,31 @@ test('_refreshCanvasPath_givenKillZone_drawsBorderInItsColourAtZoomWidth', () =>
     // Assert
     expect(appearance.borderColor).toBe('#ff0000');
     expect(appearance.borderWidth).toBe(4);
+});
+
+test('_refreshCanvasPath_givenRoutesPullingTheEnemy_ringsItInTheirColours', () => {
+    // Arrange
+    const routeOverlayManager = {getEnemyRingColors: (enemyId) => enemyId === 42 ? ['#56B4E9', '#F0E442'] : []};
+    const fakeThis = makeFakeThis({killZone: new KillZone('#ff0000'), enemyOverrides: {id: 42}, routeOverlayManager});
+
+    // Act
+    const appearance = refresh(fakeThis);
+
+    // Assert: next to, not instead of, the border of the enemy's own pull
+    expect(appearance.ring).toEqual({width: 3, colors: ['#56B4E9', '#F0E442']});
+    expect(appearance.borderColor).toBe('#ff0000');
+});
+
+test('_refreshCanvasPath_givenNoRoutePullingTheEnemy_drawsNoRing', () => {
+    // Arrange
+    const routeOverlayManager = {getEnemyRingColors: () => []};
+    const fakeThis = makeFakeThis({enemyOverrides: {id: 42}, routeOverlayManager});
+
+    // Act
+    const appearance = refresh(fakeThis);
+
+    // Assert
+    expect(appearance.ring).toBeNull();
 });
 
 test('_refreshCanvasPath_givenNoKillZone_drawsThinBlackBorderAtTheVisualsOpacity', () => {

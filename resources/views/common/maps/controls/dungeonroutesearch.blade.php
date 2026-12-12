@@ -20,6 +20,7 @@ use Illuminate\Support\Collection;
  * @var bool           $isMobile
  * @var int            $keyLevelMin
  * @var int            $keyLevelMax
+ * @var array{maxRoutes: int, mappingVersionId: int}|null $routeCompare Set when several routes may be shown together
  */
 
 // By default, show it if we're not mobile, but allow overrides
@@ -31,8 +32,9 @@ $filterExpandedCookiePrefix     = 'dungeonroute_search_expanded';
 $isDungeonRouteSearchSidebarDefaultVisible = $defaultState === 1;
 $hideOnMove                                ??= $isMobile;
 $showAds                                   ??= true;
+$routeCompare                              ??= null;
 ?>
-@include('common.general.inline', ['path' => 'common/maps/dungeonroutesearchsidebar', 'options' => [
+@include('common.general.inline', ['path' => 'common/maps/dungeonroutesearchsidebar', 'options' => array_merge([
     'stateCookie' => 'dungeonroute_search_sidebar_state',
     'defaultState' => $defaultState,
     'hideOnMove' => $hideOnMove,
@@ -63,7 +65,7 @@ $showAds                                   ??= true;
     'fallbackImageBaseUrl' => trim(ksgAssetImage(), '/'),
     'anchor' => 'right',
     'edit' => $edit,
-]])
+], $routeCompare === null ? [] : ['routeCompare' => $routeCompare])])
 
 <!--suppress HtmlFormInputWithoutLabel -->
 <nav id="dungeonroute_search_sidebar"

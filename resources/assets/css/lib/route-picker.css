@@ -51,6 +51,15 @@
     opacity: 0.6;
 }
 
+.route_picker .route_picker_row_disabled .route_picker_row_label {
+    cursor: not-allowed;
+}
+
+.route_picker .route_picker_row_disabled .route_picker_thumbnail,
+.route_picker .route_picker_row_disabled .leaderboard_main {
+    opacity: 0.6;
+}
+
 .route_picker .route_picker_checkbox {
     width: 1.25rem;
     height: 1.25rem;
@@ -128,6 +137,12 @@
 /* The drawer pads its rows to line up with its padded header and filters; the sidebar has neither. */
 .route_sidebar .route_picker .route_picker_row_label {
     padding: 0;
+}
+
+/* Outranks the theme's 40px checkbox, which overflows the unpadded rank column onto the row's selected bar */
+.route_sidebar .route_picker .route_picker_row .route_picker_checkbox {
+    width: 1.5rem;
+    height: 1.5rem;
 }
 
 /* Bootstrap's 0.65 leaves a disabled page button looking live on the drawer's dark surface */

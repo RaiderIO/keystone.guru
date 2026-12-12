@@ -31,6 +31,47 @@
     content: unset;
 }
 
+/* The pull number of a route overlay: a chip in the route's colour, placed beside the pull by its tooltip offset */
+.leaflet-tooltip-route-overlay-chip {
+    padding: 0;
+    background-color: unset;
+    border: unset;
+    box-shadow: unset;
+}
+
+.leaflet-tooltip-route-overlay-chip:before {
+    content: unset;
+}
+
+.route_overlay_pull_chip {
+    display: inline-block;
+    min-width: 18px;
+    padding: 0 4px;
+    border: 1px solid rgba(0, 0, 0, 0.75);
+    border-radius: 9px;
+    color: #111;
+    font-size: 11px;
+    font-weight: bold;
+    line-height: 16px;
+    text-align: center;
+}
+
+/* The route overlays' lines and outlines, over the map's own pulls and paths and under the enemies. One dark halo
+   for the whole pane keeps every route colour legible on light and dark floors alike. */
+.leaflet-routeoverlay-pane {
+    z-index: 410;
+    filter: drop-shadow(0 0 1px rgba(0, 0, 0, 0.9));
+}
+
+/* The arcs around an enemy in the colours of the route overlays that pull it; inset and width are set inline */
+.route_overlay_ring {
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - var(--route-overlay-ring-width)), #000 calc(100% - var(--route-overlay-ring-width)));
+    mask: radial-gradient(farthest-side, transparent calc(100% - var(--route-overlay-ring-width)), #000 calc(100% - var(--route-overlay-ring-width)));
+}
+
 /* Suppresses enemy tooltips while a MapState.disablesTooltips() state is active (editing, any
    enemy-selection mode) - see DungeonMap.setMapState(). Only enemy tooltips (map_enemy_tooltip),
    not e.g. a killzone index or an enemy forces checkpoint's own tooltip. */

@@ -86,6 +86,8 @@ class MapContextDungeonRoute extends MapContextBase
 
         return array_merge(parent::toArray(), [
             'publicKey'               => $this->dungeonRoute->public_key,
+            'title'                   => $this->dungeonRoute->title,
+            'authorName'              => $this->dungeonRoute->author?->name,
             'teamId'                  => $this->dungeonRoute->team_id,
             'description'             => $this->dungeonRoute->getSanitizedDescription(),
             'pullGradient'            => $this->dungeonRoute->pull_gradient,

@@ -86,7 +86,10 @@ global.MapContextLiveSession = class MapContextLiveSession {
 
 global.$.extend = (target, ...sources) => Object.assign(target, ...sources);
 global.Handlebars = {
-    templates: {map_killzone_tooltip: (data) => `${data.tooltipText}|${data.pull_color}|${data.spells.length}`},
+    templates: {
+        map_killzone_tooltip: (data) => `${data.tooltipText}|${data.pull_color}|${data.spells.length}`,
+        map_chip: (data) => `chip ${data.tooltipText}|${data.pull_color}`,
+    },
 };
 global.getHandlebarsDefaultVariables = () => ({});
 global.isColorDark = (color) => color === '#000000';
@@ -243,6 +246,53 @@ describe('KillZoneVisual.redraw', () => {
         visual.redraw();
 
         // Assert
+        expect(visual.enemiesLayer.type).toBe('polygon');
+        expect(visual.enemiesLayer.tooltip).not.toBeNull();
+    });
+});
+
+describe('KillZoneVisual options', () => {
+    it('redraw_givenALabelTemplateAndTooltipOptions_bindsTheLabelThroughThem', () => {
+        // Arrange
+        const owner = makeFakeOwner();
+        const visual = new KillZoneVisual(makeFakeMap(), owner, {
+            labelTemplate: 'map_chip',
+            labelTooltipOptions: {direction: 'center', offset: [0, -16], className: 'chip'},
+        });
+
+        // Act
+        visual.redraw();
+
+        // Assert
+        expect(visual.enemiesLayer.tooltip).toEqual({
+            content: 'chip 3|#ff0000',
+            options: {direction: 'center', offset: [0, -16], className: 'chip', permanent: true},
+        });
+    });
+
+    it('redraw_givenNotSelectable_installsNoClickHandler', () => {
+        // Arrange
+        const visual = new KillZoneVisual(makeFakeMap(), makeFakeOwner(), {selectable: false});
+
+        // Act
+        visual.redraw();
+
+        // Assert
+        expect(visual.enemiesLayer.handlers).toEqual({});
+    });
+
+    it('redraw_givenNotSelectableAndAMapObjectWithTheSameIdSelected_drawsAPolygonWithLabel', () => {
+        // Arrange
+        const owner = makeFakeOwner();
+        const map = makeFakeMap();
+        map.mapState = new EditKillZoneEnemySelection(map, {id: owner.id});
+        const visual = new KillZoneVisual(map, owner, {selectable: false});
+
+        // Act
+        visual.redraw();
+
+        // Assert
+        expect(visual.isSelected()).toBe(false);
         expect(visual.enemiesLayer.type).toBe('polygon');
         expect(visual.enemiesLayer.tooltip).not.toBeNull();
     });

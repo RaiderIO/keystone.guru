@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Auth;
  * @var Dungeon        $dungeon
  * @var Floor          $floor
  * @var MapContextBase $mapContext
+ * @var array{maxRoutes: int, mappingVersionId: int}|null $routeCompare
  */
 ?>
 @extends('layouts.map', ['custom' => true, 'footer' => false, 'header' => false, 'title' => $title])
@@ -56,6 +57,7 @@ use Illuminate\Support\Facades\Auth;
                 'dungeonRouteSearch' => [
                     'keyLevelMin' => $keyLevelMin,
                     'keyLevelMax' => $keyLevelMax,
+                    'routeCompare' => $routeCompare,
                 ],
             ],
             'hiddenMapObjectGroups' => [

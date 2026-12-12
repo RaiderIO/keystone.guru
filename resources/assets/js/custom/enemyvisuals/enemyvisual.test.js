@@ -540,3 +540,197 @@ describe('EnemyVisual#_createModifiers', () => {
         expect(modifiers.map(modifier => modifier.name)).toEqual(['teeming']);
     });
 });
+
+// ---------------------------------------------------------------------------
+// The route overlay ring: which routes on the map pull the enemy comes from the map's RouteOverlayManager, never
+// from the enemy's own pull.
+// ---------------------------------------------------------------------------
+
+describe('EnemyVisual route overlay ring', () => {
+    const {RouteOverlayRing} = require('../routeoverlay/routeoverlayring');
+    let originalTemplate = null;
+    let originalGetState = null;
+    let templateData = null;
+
+    /**
+     * @param ringColors {String[]} What the manager returns for enemy 42
+     * @param killZone {Object|null}
+     * @returns {Object}
+     */
+    function makeRingContext(ringColors, killZone = null) {
+        const {self} = makeBuildVisualContext(null);
+        self.enemy.getKillZone = () => killZone;
+        self.enemy.getOverpulledKillZoneId = () => null;
+        self.isHighlighted = () => false;
+        self.map.routeOverlayManager = {
+            getEnemyRingColors: (enemyId) => enemyId === 42 ? ringColors : [],
+        };
+
+        return self;
+    }
+
+    beforeEach(() => {
+        global.RouteOverlayRing = RouteOverlayRing;
+        c.map.routeOverlay = {ringWidth: 3};
+        originalTemplate = Handlebars.templates.map_enemy_visual_template;
+        Handlebars.templates.map_enemy_visual_template = (data) => {
+            templateData = data;
+
+            return '<div></div>';
+        };
+        originalGetState = global.getState;
+        global.getState = () => ({
+            ...originalGetState(),
+            getMapZoomLevel: () => 4,
+            hasEnemyAggressivenessBorder: () => false,
+        });
+        templateData = null;
+    });
+
+    afterEach(() => {
+        Handlebars.templates.map_enemy_visual_template = originalTemplate;
+        global.getState = originalGetState;
+        delete c.map.routeOverlay;
+    });
+
+    test('buildVisual_givenRoutesPullingTheEnemy_drawsTheRingAtFullOpacityWithoutFading', () => {
+        // Arrange
+        const self = makeRingContext(['#56B4E9', '#F0E442']);
+
+        // Act
+        EnemyVisual.prototype.buildVisual.call(self);
+
+        // Assert
+        expect(templateData.route_overlay_ring_style).toBe(RouteOverlayRing.getDomStyle(['#56B4E9', '#F0E442'], 3));
+        expect(templateData.root_classes).not.toContain('map_enemy_visual_fade');
+        expect(templateData.root_style).toBe('opacity: 100%');
+        expect(self._hasRouteOverlayRing).toBe(true);
+    });
+
+    test('buildVisual_givenNoRoutePullingTheEnemy_fadesItWithoutRing', () => {
+        // Arrange
+        const self = makeRingContext([]);
+
+        // Act
+        EnemyVisual.prototype.buildVisual.call(self);
+
+        // Assert
+        expect(templateData.route_overlay_ring_style).toBeUndefined();
+        expect(templateData.root_classes).toContain('map_enemy_visual_fade');
+        expect(templateData.root_style).toBe('opacity: 50%');
+        expect(self._hasRouteOverlayRing).toBe(false);
+    });
+
+    test('buildVisual_givenNoRouteOverlayManager_drawsNoRing', () => {
+        // Arrange
+        const self = makeRingContext(['#56B4E9']);
+        delete self.map.routeOverlayManager;
+
+        // Act
+        EnemyVisual.prototype.buildVisual.call(self);
+
+        // Assert
+        expect(templateData.route_overlay_ring_style).toBeUndefined();
+    });
+
+    test('buildVisual_givenTheEnemyInOneOfTheMapsOwnPulls_keepsThePullBorderAndAddsTheRing', () => {
+        // Arrange
+        const killZone = new KillZone();
+        killZone.color = '#ff0000';
+        const self = makeRingContext(['#56B4E9'], killZone);
+
+        // Act
+        EnemyVisual.prototype.buildVisual.call(self);
+
+        // Assert
+        expect(templateData.outer_border).toBe('4px solid #ff0000');
+        expect(templateData.route_overlay_ring_style).toBe(RouteOverlayRing.getDomStyle(['#56B4E9'], 3));
+    });
+
+    /**
+     * @param inPull {Boolean}
+     * @returns {{self: Object, outer: HTMLElement, ring: HTMLElement}} A built visual whose refreshSize() is real
+     */
+    function makeSizedContext(inPull) {
+        const self = makeRingContext(['#56B4E9'], inPull ? new KillZone() : null);
+        self.refreshSize = EnemyVisual.prototype.refreshSize;
+        self.getCanvasPath = () => null;
+        self._refreshModifierVisibility = () => {
+        };
+        self.mainVisual.refreshSize = () => {
+        };
+        self.map.leafletMap = {latLngToLayerPoint: () => ({x: 0, y: 0})};
+        self.layer.getLatLng = () => null;
+        self._hasRouteOverlayRing = true;
+
+        const outer = document.createElement('div');
+        const ring = document.createElement('div');
+        ring.className = 'route_overlay_ring';
+        outer.appendChild(ring);
+        self._$mainVisual = [document.createElement('div')];
+        self._$mainVisualOuter = [outer];
+        self._$mainVisualInner = [document.createElement('div')];
+
+        return {self, outer, ring};
+    }
+
+    test('refreshSize_givenARingedEnemyInAPull_putsTheRingOutsideThePullBorder', () => {
+        // Arrange
+        const {self, outer, ring} = makeSizedContext(true);
+
+        // Act
+        EnemyVisual.prototype.refreshSize.call(self, false);
+
+        // Assert
+        expect(outer.style.borderWidth).toBe('4px');
+        expect(ring.style.inset).toBe('-7px');
+    });
+
+    test('refreshSize_givenARingedEnemyOutsideAPull_putsTheRingOutsideItsThinBorder', () => {
+        // Arrange
+        const {self, outer, ring} = makeSizedContext(false);
+
+        // Act
+        EnemyVisual.prototype.refreshSize.call(self, false);
+
+        // Assert
+        expect(outer.style.borderWidth).toBe('1px');
+        expect(ring.style.inset).toBe('-4px');
+    });
+
+    test('refreshRouteOverlayRing_givenTheEnemyOnTheMap_rebuildsTheVisual', () => {
+        // Arrange
+        let built = 0;
+        const self = {
+            enemy: {id: 42},
+            map: {mapObjectGroupManager: fakeMapObjectGroupManager(() => ({isMapObjectVisible: () => true}))},
+            buildVisual: () => built++,
+            _forceBuildVisualOnShow: false,
+        };
+
+        // Act
+        EnemyVisual.prototype.refreshRouteOverlayRing.call(self);
+
+        // Assert
+        expect(built).toBe(1);
+        expect(self._forceBuildVisualOnShow).toBe(false);
+    });
+
+    test('refreshRouteOverlayRing_givenTheEnemyOffTheMap_rebuildsItWhenShown', () => {
+        // Arrange
+        let built = 0;
+        const self = {
+            enemy: {id: 42},
+            map: {mapObjectGroupManager: fakeMapObjectGroupManager(() => ({isMapObjectVisible: () => false}))},
+            buildVisual: () => built++,
+            _forceBuildVisualOnShow: false,
+        };
+
+        // Act
+        EnemyVisual.prototype.refreshRouteOverlayRing.call(self);
+
+        // Assert
+        expect(built).toBe(0);
+        expect(self._forceBuildVisualOnShow).toBe(true);
+    });
+});
