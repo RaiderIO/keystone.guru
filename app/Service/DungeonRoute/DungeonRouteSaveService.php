@@ -292,7 +292,7 @@ readonly class DungeonRouteSaveService implements DungeonRouteSaveServiceInterfa
      * Resolves which team the route ends up on. Which team holds a route is the author's call, not
      * every editor's: a team collaborator may edit a teammate's route, but moving it into a team of
      * their own would take it away from the team that granted them that edit right in the first
-     * place. Putting it on a team then takes the same right as AjaxTeamController::addRoute(): the
+     * place. Putting it on a team then takes the same right as TeamAddRouteFormRequest: the
      * author must be a collaborator or higher of the target team, whoever makes the change.
      *
      * A request that leaves team_id where it already is always passes, so an ordinary collaborator

@@ -4,7 +4,6 @@ namespace App\Http\Requests;
 
 use App\Models\Laratrust\Role;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Support\Facades\Auth;
 
 class UserReportFormRequest extends FormRequest
 {
@@ -13,7 +12,7 @@ class UserReportFormRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return Auth::user()?->hasRole(Role::ROLE_ALL) ?? false;
+        return $this->user()?->hasRole(Role::ROLE_ALL) ?? false;
     }
 
     /** @return array<string, array<int, string>|string> */

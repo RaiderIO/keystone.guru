@@ -8,6 +8,7 @@ use App\Models\Notification\NotificationMessage;
 use App\Models\User;
 use App\Service\Notification\Dtos\NotificationPruneResult;
 use App\Service\Notification\Dtos\RenderedNotification;
+use App\Service\Notification\Exceptions\NotificationNotVisibleException;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 
@@ -127,10 +128,12 @@ interface NotificationServiceInterface
     public function getFeed(User $user, int $limit = 20, ?int $beforeMessageId = null): Collection;
 
     /**
-     * Marks one notification as read. Returns false when the user cannot see that notification at
-     * all, which is how an attempt to touch somebody else's notification is rejected.
+     * Marks one notification as read.
+     *
+     * @throws NotificationNotVisibleException When the user cannot see that notification at all, which is how an
+     *                                         attempt to touch somebody else's notification is rejected
      */
-    public function markRead(User $user, int $notificationMessageId): bool;
+    public function markRead(User $user, int $notificationMessageId): void;
 
     public function markAllRead(User $user): void;
 

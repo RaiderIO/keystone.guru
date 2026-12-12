@@ -6,7 +6,6 @@ use App\Models\Laratrust\Role;
 use App\Models\User;
 use App\Service\User\ApiTokenScope;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
 
 class ProfileApiTokenFormRequest extends FormRequest
@@ -25,7 +24,7 @@ class ProfileApiTokenFormRequest extends FormRequest
         return [
             'name'     => ['required', 'string', 'max:100'],
             'scopes'   => ['required', 'array', 'min:1'],
-            'scopes.*' => ['required', 'string', 'distinct', Rule::in(self::selectableScopes(Auth::user()))],
+            'scopes.*' => ['required', 'string', 'distinct', Rule::in(self::selectableScopes($this->user()))],
         ];
     }
 

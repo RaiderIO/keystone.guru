@@ -11,9 +11,7 @@ use App\Models\User;
 use App\Service\Notification\FavoriteRoute\FavoriteRouteUnavailableNotificationServiceInterface;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 use Session;
 
@@ -76,8 +74,6 @@ class AdminDungeonRouteController extends Controller
         FavoriteRouteUnavailableNotificationServiceInterface $favoriteRouteUnavailableNotificationService,
         DungeonRoute                                         $dungeonRoute,
     ): RedirectResponse {
-        Gate::authorize('delete', $dungeonRoute);
-
         /** @var User $user */
         $user = $request->user();
 
@@ -93,9 +89,12 @@ class AdminDungeonRouteController extends Controller
         return redirect()->route('admin.dungeonroutes');
     }
 
-    public function claim(DungeonRoute $dungeonRoute): RedirectResponse
+    public function claim(Request $request, DungeonRoute $dungeonRoute): RedirectResponse
     {
-        $dungeonRoute->author_id = (int)Auth::id();
+        /** @var User $user */
+        $user = $request->user();
+
+        $dungeonRoute->author_id = $user->id;
         $dungeonRoute->save();
 
         Session::flash('status', __('controller.admin.dungeonroute.flash.claimed'));

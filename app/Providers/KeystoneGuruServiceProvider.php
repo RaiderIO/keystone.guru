@@ -257,6 +257,8 @@ use App\Service\Spell\Tuning\SpellTuningSnapshotLoader;
 use App\Service\Spell\Tuning\SpellTuningSnapshotLoaderInterface;
 use App\Service\StructuredLogging\StructuredLoggingService;
 use App\Service\StructuredLogging\StructuredLoggingServiceInterface;
+use App\Service\Team\TeamMemberService;
+use App\Service\Team\TeamMemberServiceInterface;
 use App\Service\Telemetry\TelemetryService;
 use App\Service\Telemetry\TelemetryServiceInterface;
 use App\Service\Translation\TranslationCatalogService;
@@ -338,6 +340,7 @@ class KeystoneGuruServiceProvider extends ServiceProvider
         $this->app->bind(CombatLogActivityEventServiceInterface::class, CombatLogActivityEventService::class);
         $this->app->bind(UserServiceInterface::class, UserService::class);
         $this->app->bind(UserSlugServiceInterface::class, UserSlugService::class);
+        $this->app->bind(TeamMemberServiceInterface::class, TeamMemberService::class);
         $this->app->bind(StructuredLoggingServiceInterface::class, StructuredLoggingService::class);
         $this->app->bind(SpellServiceInterface::class, SpellService::class);
         $this->app->bind(SpellDescriptionParserInterface::class, SpellDescriptionParser::class);

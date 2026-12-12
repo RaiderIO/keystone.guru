@@ -11,6 +11,7 @@ use App\Models\Notification\NotificationMessage;
 use App\Models\Notification\UserNotification;
 use App\Models\User;
 use App\Service\Notification\Channel\NotificationChannelInterface;
+use App\Service\Notification\Exceptions\NotificationNotVisibleException;
 use App\Service\Notification\NotificationService;
 use App\Service\Notification\NotificationServiceInterface;
 use App\Service\Notification\NotificationTarget;
@@ -188,10 +189,9 @@ final class NotificationServiceTest extends PublicTestCase
             );
 
             // Act
-            $marked = $this->notificationService->markRead(self::freshModel($user), $notificationMessage->id);
+            $this->notificationService->markRead(self::freshModel($user), $notificationMessage->id);
 
             // Assert
-            self::assertTrue($marked);
             self::assertSame(1, GlobalNotificationRead::query()
                 ->where('user_id', $user->id)
                 ->where('notification_message_id', $notificationMessage->id)
@@ -207,7 +207,7 @@ final class NotificationServiceTest extends PublicTestCase
      * delivery row to check, the rejection has to come from the visibility rules.
      */
     #[Test]
-    public function markRead_givenUserWhoWasNotNotified_returnsFalseAndLeavesItUnread(): void
+    public function markRead_givenUserWhoWasNotNotified_throwsAndLeavesItUnread(): void
     {
         // Arrange
         $recipient = null;
@@ -223,10 +223,16 @@ final class NotificationServiceTest extends PublicTestCase
             );
 
             // Act
-            $marked = $this->notificationService->markRead(self::freshModel($outsider), $notificationMessage->id);
+            $thrown = null;
+
+            try {
+                $this->notificationService->markRead(self::freshModel($outsider), $notificationMessage->id);
+            } catch (NotificationNotVisibleException $exception) {
+                $thrown = $exception;
+            }
 
             // Assert
-            self::assertFalse($marked);
+            self::assertInstanceOf(NotificationNotVisibleException::class, $thrown);
             self::assertSame(0, $this->notificationService->getUnreadCount(self::freshModel($outsider)));
             // The recipient's own notification is untouched
             self::assertSame(1, $this->notificationService->getUnreadCount(self::freshModel($recipient)));

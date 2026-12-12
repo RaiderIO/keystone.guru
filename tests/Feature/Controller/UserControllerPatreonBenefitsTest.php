@@ -156,19 +156,20 @@ final class UserControllerPatreonBenefitsTest extends PublicTestCase
     }
 
     #[Test]
-    public function storePatreonBenefits_givenUserWithoutPatreonLink_returnsBadRequest(): void
+    public function storePatreonBenefits_givenUserWithoutPatreonLink_returnsValidationError(): void
     {
         // Arrange
         $user = User::factory()->create();
 
         try {
-            // Act
-            $response = $this->put("/ajax/user/{$user->id}/patreon/benefits", [
+            // Act - the admin user list asks for JSON, as every jQuery call with dataType 'json' does
+            $response = $this->putJson("/ajax/user/{$user->id}/patreon/benefits", [
                 'patreonBenefits' => [PatreonBenefit::ALL[PatreonBenefit::AD_FREE]],
             ], self::AJAX_HEADERS);
 
             // Assert
-            $response->assertBadRequest();
+            $response->assertUnprocessable();
+            $response->assertJsonValidationErrors(['user']);
         } finally {
             $user->delete();
         }
