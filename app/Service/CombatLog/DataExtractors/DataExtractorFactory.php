@@ -3,6 +3,8 @@
 namespace App\Service\CombatLog\DataExtractors;
 
 use App\Repositories\Interfaces\CombatLog\CombatLogEncounterObservationRepositoryInterface;
+use App\Repositories\Interfaces\CombatLog\CombatLogNpcWorthObservationRepositoryInterface;
+use App\Repositories\Interfaces\CombatLog\CombatLogPullObservationRepositoryInterface;
 use App\Repositories\Interfaces\CombatLog\CombatLogWalkGraphContributionRepositoryInterface;
 use App\Repositories\Swoole\Interfaces\SpellRepositorySwooleInterface;
 use Illuminate\Support\Collection;
@@ -18,6 +20,8 @@ class DataExtractorFactory implements DataExtractorFactoryInterface
         private readonly SpellRepositorySwooleInterface                    $spellRepository,
         private readonly CombatLogWalkGraphContributionRepositoryInterface $combatLogWalkGraphContributionRepository,
         private readonly CombatLogEncounterObservationRepositoryInterface  $combatLogEncounterObservationRepository,
+        private readonly CombatLogNpcWorthObservationRepositoryInterface   $combatLogNpcWorthObservationRepository,
+        private readonly CombatLogPullObservationRepositoryInterface       $combatLogPullObservationRepository,
     ) {
     }
 
@@ -34,6 +38,7 @@ class DataExtractorFactory implements DataExtractorFactoryInterface
             new ImmunityBypassDataExtractor($spellPropertyObservationBuffer),
             new WalkGraphDataExtractor($this->combatLogWalkGraphContributionRepository),
             new EncounterMechanicDataExtractor($this->combatLogEncounterObservationRepository),
+            new NpcWorthDataExtractor($this->combatLogNpcWorthObservationRepository, $this->combatLogPullObservationRepository),
             new SpellPropertyObservationFlushDataExtractor($spellPropertyObservationBuffer),
         ]);
 

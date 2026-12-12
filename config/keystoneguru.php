@@ -982,6 +982,15 @@ return [
         'event_min_fact_ratio' => (float)env('COMBAT_LOG_STALENESS_EVENT_MIN_FACT_RATIO', 0.5),
     ],
 
+    'combat_log_worth_observations' => [
+        /**
+         * The number of days the raw per-NPC and per-pull observations of combat_log_npc_worth_observations and
+         * combat_log_pull_observations are kept. They are derived from combat logs only, so a pruned observation
+         * cannot be recreated without re-ingesting the log.
+         */
+        'retention_days' => (int)env('COMBAT_LOG_WORTH_OBSERVATIONS_RETENTION_DAYS', 60),
+    ],
+
     'combat_log_encounter_observations' => [
         /**
          * The number of days a raw per-encounter observation is kept. They are derived from combat logs only, so a
