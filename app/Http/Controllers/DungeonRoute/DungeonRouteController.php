@@ -2,17 +2,27 @@
 
 namespace App\Http\Controllers\DungeonRoute;
 
+use App\Exceptions\Model\ModelNotPersistedException;
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\Traits\HandlesMDTStringExceptions;
-use App\Http\Requests\DungeonRoute\DungeonRouteBaseUrlFormRequest;
+use App\Http\Requests\DungeonRoute\DungeonRouteApplyUpgradeFormRequest;
+use App\Http\Requests\DungeonRoute\DungeonRouteClaimFormRequest;
+use App\Http\Requests\DungeonRoute\DungeonRouteCloneFormRequest;
+use App\Http\Requests\DungeonRoute\DungeonRouteDiscardUpgradeFormRequest;
+use App\Http\Requests\DungeonRoute\DungeonRouteEditUrlFormRequest;
 use App\Http\Requests\DungeonRoute\DungeonRouteEmbedUrlFormRequest;
+use App\Http\Requests\DungeonRoute\DungeonRoutePresentFloorUrlFormRequest;
+use App\Http\Requests\DungeonRoute\DungeonRoutePresentUrlFormRequest;
 use App\Http\Requests\DungeonRoute\DungeonRoutePreviewUrlFormRequest;
 use App\Http\Requests\DungeonRoute\DungeonRouteReplaceByMdtStringFormRequest;
 use App\Http\Requests\DungeonRoute\DungeonRouteSubmitFormRequest;
 use App\Http\Requests\DungeonRoute\DungeonRouteSubmitTemporaryFormRequest;
+use App\Http\Requests\DungeonRoute\DungeonRouteUpgradeFormRequest;
+use App\Http\Requests\DungeonRoute\DungeonRouteViewUrlFormRequest;
 use App\Http\Requests\DungeonRoute\MigrateToSeasonalTypeFormRequest;
 use App\Logic\MDT\Exception\ImportWarning;
 use App\Logic\MDT\Exception\InvalidMDTStringException;
+use App\Logic\MDT\Exception\MDTImportFailedException;
 use App\Logic\MDT\Exception\MDTStringParseException;
 use App\Models\Dungeon;
 use App\Models\DungeonRoute\DungeonRoute;
@@ -24,7 +34,6 @@ use App\Models\UserReport;
 use App\Repositories\Interfaces\DungeonRoute\DungeonRouteRepositoryInterface;
 use App\Service\DungeonRoute\DungeonRouteSaveServiceInterface;
 use App\Service\DungeonRoute\DungeonRouteUpgradeDraftServiceInterface;
-use App\Service\DungeonRoute\Exceptions\PendingUpgradeDraftException;
 use App\Service\DungeonRoute\Exceptions\UpgradeDraftException;
 use App\Service\DungeonRoute\ThumbnailServiceInterface;
 use App\Service\Expansion\ExpansionServiceInterface;
@@ -33,24 +42,20 @@ use App\Service\MapContext\MapContextServiceInterface;
 use App\Service\Season\SeasonServiceInterface;
 use App\Service\View\RequestViewContextInterface;
 use Exception;
-use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Contracts\View\Factory;
-use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Routing\Redirector;
 use Illuminate\Support\Facades\App;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Log;
 use Illuminate\View\View;
 use Psr\SimpleCache\InvalidArgumentException;
 use Session;
-use Teapot\StatusCode;
 use Throwable;
 
 class DungeonRouteController extends Controller
@@ -68,18 +73,15 @@ class DungeonRouteController extends Controller
     }
 
     /**
-     * @throws AuthorizationException
      * @throws InvalidArgumentException
      */
     public function view(
-        DungeonRouteBaseUrlFormRequest  $request,
+        DungeonRouteViewUrlFormRequest  $request,
         FloorResolutionServiceInterface $floorResolutionService,
         Dungeon                         $dungeon,
         DungeonRoute                    $dungeonroute,
         ?string                         $title = null,
     ): RedirectResponse {
-        Gate::authorize('view', $dungeonroute);
-
         $this->useBoundDungeon($dungeonroute, $dungeon);
 
         $defaultFloor = $floorResolutionService->resolveDefaultFloor($dungeonroute->dungeon, $dungeonroute->getMappingVersionOrFail(), app(RequestViewContextInterface::class)->getMapFacadeStyle());
@@ -94,11 +96,9 @@ class DungeonRouteController extends Controller
 
     /**
      * @return Factory|RedirectResponse|View
-     *
-     * @throws AuthorizationException
      */
     public function viewFloor(
-        DungeonRouteBaseUrlFormRequest  $request,
+        DungeonRouteViewUrlFormRequest  $request,
         MapContextServiceInterface      $mapContextService,
         RequestViewContextInterface     $requestViewContext,
         ThumbnailServiceInterface       $thumbnailService,
@@ -108,8 +108,6 @@ class DungeonRouteController extends Controller
         string                          $title,
         string                          $floorIndex,
     ) {
-        Gate::authorize('view', $dungeonroute);
-
         $this->useBoundDungeon($dungeonroute, $dungeon);
 
         // A route with a custom URL keeps resolving by its public key; that URL is not the canonical one
@@ -131,9 +129,10 @@ class DungeonRouteController extends Controller
         }
 
         $currentReport = null;
-        if (Auth::check()) {
+        $user          = $request->user();
+        if ($user !== null) {
             // Find any currently active report the user has made
-            $currentReport = UserReport::where('user_id', Auth::id())
+            $currentReport = UserReport::where('user_id', $user->id)
                 ->where('model_id', $dungeonroute->id)
                 ->where('model_class', $dungeonroute::class)
                 ->where('category', 'dungeonroute')
@@ -171,18 +170,15 @@ class DungeonRouteController extends Controller
     }
 
     /**
-     * @throws AuthorizationException
      * @throws InvalidArgumentException
      */
     public function present(
-        DungeonRouteBaseUrlFormRequest  $request,
-        FloorResolutionServiceInterface $floorResolutionService,
-        Dungeon                         $dungeon,
-        DungeonRoute                    $dungeonroute,
-        ?string                         $title = null,
+        DungeonRoutePresentUrlFormRequest $request,
+        FloorResolutionServiceInterface   $floorResolutionService,
+        Dungeon                           $dungeon,
+        DungeonRoute                      $dungeonroute,
+        ?string                           $title = null,
     ): RedirectResponse {
-        Gate::authorize('present', $dungeonroute);
-
         $defaultFloor = $floorResolutionService->resolveDefaultFloor($dungeonroute->dungeon, $dungeonroute->getMappingVersionOrFail(), app(RequestViewContextInterface::class)->getMapFacadeStyle());
 
         return redirect()->route('dungeonroute.present.floor', [
@@ -195,28 +191,17 @@ class DungeonRouteController extends Controller
 
     /**
      * @return Factory|RedirectResponse|View
-     *
-     * @throws AuthorizationException
      */
     public function presentFloor(
-        DungeonRouteBaseUrlFormRequest  $request,
-        MapContextServiceInterface      $mapContextService,
-        RequestViewContextInterface     $requestViewContext,
-        FloorResolutionServiceInterface $floorResolutionService,
-        Dungeon                         $dungeon,
-        DungeonRoute                    $dungeonroute,
-        string                          $title,
-        string                          $floorIndex,
+        DungeonRoutePresentFloorUrlFormRequest $request,
+        MapContextServiceInterface             $mapContextService,
+        RequestViewContextInterface            $requestViewContext,
+        FloorResolutionServiceInterface        $floorResolutionService,
+        Dungeon                                $dungeon,
+        DungeonRoute                           $dungeonroute,
+        string                                 $title,
+        string                                 $floorIndex,
     ) {
-        Gate::authorize('present', $dungeonroute);
-
-        // The present controls need the run itself, never its ~100KB raw request body
-        $dungeonroute->load(['challengeModeRun' => static fn(HasOne $query) => $query->without('challengeModeRunData')]);
-
-        if ($dungeonroute->challengeModeRun === null) {
-            abort(403, 'Route not generated from API!');
-        }
-
         if ($dungeonroute->getTitleSlug() !== $title) {
             return redirect()->route('dungeonroute.present', [
                 'dungeon'      => $dungeon,
@@ -250,8 +235,6 @@ class DungeonRouteController extends Controller
 
     /**
      * @return Factory|RedirectResponse|View
-     *
-     * @throws AuthorizationException
      */
     public function preview(
         DungeonRoutePreviewUrlFormRequest $request,
@@ -262,11 +245,6 @@ class DungeonRouteController extends Controller
         string                            $title,
         string                            $floorIndex,
     ) {
-        Gate::authorize('preview', [
-            $dungeonroute,
-            $request->get('secret', '') ?? '',
-        ]);
-
         if (!is_numeric($floorIndex)) {
             $floorIndex = '1';
         }
@@ -292,7 +270,7 @@ class DungeonRouteController extends Controller
         $mapFacadeStyle = $floor->facade ? MapFacadeStyle::Facade : MapFacadeStyle::SplitFloors;
 
         // Override config value so puppeteer can access the assets
-        if (Auth::user() === null) {
+        if ($request->user() === null) {
             Config::set('keystoneguru.assets_base_url', config('keystoneguru.assets_base_url_internal'));
             Config::set('keystoneguru.tiles_base_url', config('keystoneguru.tiles_base_url_internal'));
         }
@@ -310,9 +288,6 @@ class DungeonRouteController extends Controller
         ]);
     }
 
-    /**
-     * @throws AuthorizationException
-     */
     public function migrateToSeasonalType(
         ExpansionServiceInterface        $expansionService,
         DungeonRouteRepositoryInterface  $dungeonRouteRepository,
@@ -322,8 +297,6 @@ class DungeonRouteController extends Controller
         string                           $title,
         string                           $seasonalType,
     ): RedirectResponse {
-        Gate::authorize('migrate', $dungeonroute);
-
         $dungeonroute->migrateToSeasonalType($expansionService, GameServerRegion::getUserOrDefaultRegion($request->user()), $seasonalType);
         $dungeonRouteRepository->handOverToUser($dungeonroute);
 
@@ -343,14 +316,12 @@ class DungeonRouteController extends Controller
     ): DungeonRoute {
         $dungeonroute = new DungeonRoute();
 
+        /** @var User $user */
         $user = $request->user();
-        if ($user === null) {
-            abort(403);
-        }
 
         // May fail
         if (!$saveService->save($dungeonroute, $request->validated(), $user)) {
-            abort(500, __('controller.dungeonroute.unable_to_save'));
+            throw new ModelNotPersistedException(__('controller.dungeonroute.unable_to_save'));
         }
 
         return $dungeonroute;
@@ -367,7 +338,7 @@ class DungeonRouteController extends Controller
 
         // May fail
         if (!$saveService->saveTemporary($dungeonroute, $request->validated(), $request->user(), app(RequestViewContextInterface::class)->getCurrentUserGameVersion())) {
-            abort(500, __('controller.dungeonroute.unable_to_save'));
+            throw new ModelNotPersistedException(__('controller.dungeonroute.unable_to_save'));
         }
 
         return $dungeonroute;
@@ -375,23 +346,17 @@ class DungeonRouteController extends Controller
 
     /**
      * @return Application|RedirectResponse|Redirector|View
-     *
-     * @throws AuthorizationException
      */
     public function copy(
-        Request                          $request,
+        DungeonRouteCloneFormRequest     $request,
         Dungeon                          $dungeon,
         DungeonRoute                     $dungeonroute,
         string                           $title,
         DungeonRouteSaveServiceInterface $saveService,
     ) {
-        Gate::authorize('clone', $dungeonroute);
-
         if (Gate::allows('create', DungeonRoute::class)) {
+            /** @var User $user */
             $user = $request->user();
-            if ($user === null) {
-                abort(403);
-            }
 
             $newRoute = $saveService->cloneRoute($dungeonroute, $user);
 
@@ -407,18 +372,16 @@ class DungeonRouteController extends Controller
         }
     }
 
-    /**
-     * @throws AuthorizationException
-     */
     public function claim(
-        Request      $request,
-        Dungeon      $dungeon,
-        DungeonRoute $dungeonroute,
-        string       $title,
+        DungeonRouteClaimFormRequest $request,
+        Dungeon                      $dungeon,
+        DungeonRoute                 $dungeonroute,
+        string                       $title,
     ): RedirectResponse {
-        Gate::authorize('claim', $dungeonroute);
+        /** @var User $user */
+        $user = $request->user();
 
-        $dungeonroute->claim((int)Auth::id());
+        $dungeonroute->claim($user->id);
 
         return redirect()->route('dungeonroute.edit', [
             'dungeon'      => $dungeonroute->dungeon,
@@ -428,18 +391,15 @@ class DungeonRouteController extends Controller
     }
 
     /**
-     * @throws AuthorizationException
      * @throws InvalidArgumentException
      */
     public function edit(
-        DungeonRouteBaseUrlFormRequest  $request,
+        DungeonRouteEditUrlFormRequest  $request,
         FloorResolutionServiceInterface $floorResolutionService,
         Dungeon                         $dungeon,
         DungeonRoute                    $dungeonroute,
         ?string                         $title = null,
     ): RedirectResponse {
-        Gate::authorize('edit', $dungeonroute);
-
         $defaultFloor = $floorResolutionService->resolveDefaultFloor($dungeonroute->dungeon, $dungeonroute->getMappingVersionOrFail(), app(RequestViewContextInterface::class)->getMapFacadeStyle());
 
         // This action only ever redirects on to the floor URL, so flash data aimed at the editor - the status of
@@ -456,22 +416,18 @@ class DungeonRouteController extends Controller
 
     /**
      * @return Factory|RedirectResponse|View
-     *
-     * @throws AuthorizationException
      */
     public function editFloor(
         MapContextServiceInterface      $mapContextService,
         RequestViewContextInterface     $requestViewContext,
         SeasonServiceInterface          $seasonService,
-        DungeonRouteBaseUrlFormRequest  $request,
+        DungeonRouteEditUrlFormRequest  $request,
         FloorResolutionServiceInterface $floorResolutionService,
         Dungeon                         $dungeon,
         DungeonRoute                    $dungeonroute,
         ?string                         $title,
         ?string                         $floorIndex,
     ) {
-        Gate::authorize('edit', $dungeonroute);
-
         if (!is_numeric($floorIndex)) {
             $floorIndex = '1';
         }
@@ -522,8 +478,6 @@ class DungeonRouteController extends Controller
 
     /**
      * @return Application|Factory|View|Response
-     *
-     * @throws AuthorizationException
      */
     public function embed(
         DungeonRouteEmbedUrlFormRequest $request,
@@ -535,8 +489,6 @@ class DungeonRouteController extends Controller
         ?string                         $title = null,
         string                          $floorIndex = '1',
     ) {
-        Gate::authorize('embed', $dungeonroute);
-
         $dungeonroute->trackPageView($request->user(), $request->session()->getId(), DungeonRoute::PAGE_VIEW_SOURCE_VIEW_EMBED);
 
         $locale = $request->get('locale', App::getLocale());
@@ -652,17 +604,15 @@ class DungeonRouteController extends Controller
     }
 
     /**
-     * @throws AuthorizationException
      * @throws InvalidArgumentException
      */
     public function upgrade(
+        DungeonRouteUpgradeFormRequest           $request,
         DungeonRouteUpgradeDraftServiceInterface $dungeonRouteUpgradeDraftService,
         Dungeon                                  $dungeon,
         DungeonRoute                             $dungeonroute,
         ?string                                  $title,
     ): RedirectResponse {
-        Gate::authorize('edit', $dungeonroute);
-
         // Upgrading no longer mutates the live route - the author repairs a draft while the original
         // keeps serving its old, intact content
         try {
@@ -694,23 +644,20 @@ class DungeonRouteController extends Controller
      *
      * @param DungeonRoute $dungeonroute The DRAFT, not the route being replaced.
      *
-     * @throws AuthorizationException
      * @throws Throwable
      */
     public function applyUpgrade(
-        Request                                  $request,
+        DungeonRouteApplyUpgradeFormRequest      $request,
         DungeonRouteUpgradeDraftServiceInterface $dungeonRouteUpgradeDraftService,
         DungeonRouteRepositoryInterface          $dungeonRouteRepository,
         Dungeon                                  $dungeon,
         DungeonRoute                             $dungeonroute,
         ?string                                  $title,
     ): RedirectResponse|JsonResponse {
-        Gate::authorize('applyUpgrade', $dungeonroute);
-
         try {
             $original = $dungeonRouteUpgradeDraftService->apply($dungeonroute, user: $request->user());
         } catch (UpgradeDraftException $upgradeDraftException) {
-            // Apply can still fail here even though Gate::authorize() already checked the original
+            // Apply can still fail here even though the request's authorization already checked the original
             // exists - either it was deleted in the race window between that check and this request's
             // transaction, or the draft fails the original's publish invariant (missing required
             // enemies the new mapping version added). Both are user-facing, not server errors: send
@@ -746,18 +693,15 @@ class DungeonRouteController extends Controller
      *
      * @param DungeonRoute $dungeonroute The DRAFT, not the route it upgrades.
      *
-     * @throws AuthorizationException
      * @throws Throwable
      */
     public function discardUpgrade(
-        Request                                  $request,
+        DungeonRouteDiscardUpgradeFormRequest    $request,
         DungeonRouteUpgradeDraftServiceInterface $dungeonRouteUpgradeDraftService,
         Dungeon                                  $dungeon,
         DungeonRoute                             $dungeonroute,
         ?string                                  $title,
     ): RedirectResponse|JsonResponse {
-        Gate::authorize('discardUpgrade', $dungeonroute);
-
         $original = $dungeonroute->upgradeOfDungeonRoute;
         $dungeonRouteUpgradeDraftService->discard($dungeonroute);
 
@@ -782,7 +726,6 @@ class DungeonRouteController extends Controller
      * Imports an MDT string as a draft of the route, so that applying the draft replaces the route's contents
      * while it keeps its link, audience and metadata. Ajax only: answers with the draft's edit page.
      *
-     * @throws AuthorizationException
      * @throws Throwable
      */
     public function replaceByMdtString(
@@ -792,22 +735,7 @@ class DungeonRouteController extends Controller
         DungeonRoute                              $dungeonroute,
         ?string                                   $title,
     ): JsonResponse {
-        Gate::authorize('edit', $dungeonroute);
-
-        // The draft is a route of the original's author until it is applied, so it counts against their limit -
-        // unless it replaces the original's pending draft, which leaves the author's route count unchanged
-        $author                 = $dungeonroute->author;
         $discardExistingDraftId = $request->getDiscardExistingDraftId();
-        $replacesExistingDraft  = $discardExistingDraftId !== null && DungeonRoute::query()
-            ->whereKey($discardExistingDraftId)
-            ->where('upgrade_of_dungeon_route_id', $dungeonroute->id)
-            ->exists();
-        if ($author === null || (!$replacesExistingDraft && Gate::forUser($author)->denies('create', DungeonRoute::class))) {
-            abort(StatusCode::FORBIDDEN, sprintf(
-                __('view_dungeonroute.limitreached.limit_reached_description'),
-                config('keystoneguru.registered_user_dungeonroute_limit'),
-            ));
-        }
 
         $importString = $request->validated('import_string');
         /** @var \Illuminate\Support\Collection<int, ImportWarning> $warnings */
@@ -822,18 +750,14 @@ class DungeonRouteController extends Controller
                 $discardExistingDraftId,
                 $request->user(),
             );
-        } catch (PendingUpgradeDraftException $pendingUpgradeDraftException) {
-            abort(StatusCode::CONFLICT, $pendingUpgradeDraftException->getMessage());
-        } catch (UpgradeDraftException $upgradeDraftException) {
-            abort(StatusCode::BAD_REQUEST, $upgradeDraftException->getMessage());
-        } catch (MDTStringParseException|InvalidMDTStringException $exception) {
+        } catch (UpgradeDraftException|MDTStringParseException|InvalidMDTStringException $exception) {
             throw $exception;
         } catch (Exception $exception) {
             $this->reportMDTImportException($exception, $importString);
 
             Log::error($exception->getMessage());
 
-            abort(StatusCode::BAD_REQUEST, sprintf(__('controller.mdtimport.error.invalid_mdt_string_exception'), $exception->getMessage()));
+            throw new MDTImportFailedException(sprintf(__('controller.mdtimport.error.invalid_mdt_string_exception'), $exception->getMessage()), $exception);
         }
 
         session()->flash('status', __('controller.dungeonroute.flash.mdt_import_draft_created'));

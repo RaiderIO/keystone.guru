@@ -2,19 +2,21 @@
 
 namespace App\Http\Requests\DungeonRoute;
 
+use App\Http\Requests\Traits\AuthorizesDungeonRoute;
 use App\Models\Affix;
+use Illuminate\Auth\Access\Response;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 class MigrateToSeasonalTypeFormRequest extends FormRequest
 {
-    /**
-     * Determine if the user is authorized to make this request.
-     */
-    public function authorize(): bool
+    use AuthorizesDungeonRoute;
+
+    public function authorize(): Response
     {
-        return true; // Auth::user()->hasRole(["user", "admin"]);
-    }    /**
+        return $this->inspectDungeonRoute('migrate');
+    }
+    /**
      * @return array<string, array<int, string|Rule>|string|Rule>
      */
     public function rules(): array

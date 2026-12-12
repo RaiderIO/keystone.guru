@@ -12,6 +12,7 @@ use App\Models\Team;
 use App\Service\Cookies\GuestContext;
 use App\Service\DungeonRoute\DungeonRouteCollectionServiceInterface;
 use App\Service\GameVersion\GameVersionServiceInterface;
+use Illuminate\Auth\Access\Response;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
@@ -23,7 +24,7 @@ class DungeonRouteCollectionFormRequest extends FormRequest
     /**
      * Determine if the user is authorized to make this request.
      */
-    public function authorize(): bool
+    public function authorize(): bool|Response
     {
         return true;
     }

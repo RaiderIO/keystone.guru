@@ -181,36 +181,6 @@ parameters:
 			path: app/Http/Controllers/Dungeon/DungeonExploreController.php
 
 		-
-			message: '#^Calling Illuminate\\Support\\Facades\\Gate\:\:authorize\(\) is forbidden, authorizes in a controller, move it to the Form Request authorize\(\) or \-\>can\(\) route middleware, see \.claude/CLAUDE\.md "Controllers hold no validation, authorization or error statuses"\.$#'
-			identifier: controllerValidation.gate
-			count: 4
-			path: app/Http/Controllers/DungeonRoute/DungeonRouteCollectionController.php
-
-		-
-			message: '#^Calling abort\(\) is forbidden, decides an error status in a controller, move the check to the route middleware or Form Request, or throw a typed exception from the service, see \.claude/CLAUDE\.md "Controllers hold no validation, authorization or error statuses"\.$#'
-			identifier: controllerValidation.abort
-			count: 1
-			path: app/Http/Controllers/DungeonRoute/DungeonRouteCollectionController.php
-
-		-
-			message: '#^Calling Illuminate\\Support\\Facades\\Gate\:\:authorize\(\) is forbidden, authorizes in a controller, move it to the Form Request authorize\(\) or \-\>can\(\) route middleware, see \.claude/CLAUDE\.md "Controllers hold no validation, authorization or error statuses"\.$#'
-			identifier: controllerValidation.gate
-			count: 15
-			path: app/Http/Controllers/DungeonRoute/DungeonRouteController.php
-
-		-
-			message: '#^Calling abort\(\) is forbidden, decides an error status in a controller, move the check to the route middleware or Form Request, or throw a typed exception from the service, see \.claude/CLAUDE\.md "Controllers hold no validation, authorization or error statuses"\.$#'
-			identifier: controllerValidation.abort
-			count: 9
-			path: app/Http/Controllers/DungeonRoute/DungeonRouteController.php
-
-		-
-			message: '#^Calling Illuminate\\Support\\Facades\\Gate\:\:authorize\(\) is forbidden, authorizes in a controller, move it to the Form Request authorize\(\) or \-\>can\(\) route middleware, see \.claude/CLAUDE\.md "Controllers hold no validation, authorization or error statuses"\.$#'
-			identifier: controllerValidation.gate
-			count: 14
-			path: app/Http/Controllers/DungeonRoute/DungeonRouteDiscoverController.php
-
-		-
 			message: '#^Calling abort\(\) is forbidden, decides an error status in a controller, move the check to the route middleware or Form Request, or throw a typed exception from the service, see \.claude/CLAUDE\.md "Controllers hold no validation, authorization or error statuses"\.$#'
 			identifier: controllerValidation.abort
 			count: 1
