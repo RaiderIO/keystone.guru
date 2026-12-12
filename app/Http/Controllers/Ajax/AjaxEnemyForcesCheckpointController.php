@@ -11,14 +11,12 @@ use App\Models\Mapping\MappingVersion;
 use App\Models\User;
 use App\Service\Coordinates\CoordinatesServiceInterface;
 use DB;
-use Exception;
 use Illuminate\Broadcasting\BroadcastException;
 use Illuminate\Contracts\Routing\ResponseFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
-use Teapot\StatusCode\Http;
 use Throwable;
 
 class AjaxEnemyForcesCheckpointController extends AjaxMappingModelBaseController
@@ -26,7 +24,6 @@ class AjaxEnemyForcesCheckpointController extends AjaxMappingModelBaseController
     /**
      * @return EnemyForcesCheckpoint
      *
-     * @throws Exception
      * @throws Throwable
      */
     public function store(
@@ -66,29 +63,25 @@ class AjaxEnemyForcesCheckpointController extends AjaxMappingModelBaseController
     private function deleteEnemyForcesCheckpoint(Request $request, MappingVersion $mappingVersion, EnemyForcesCheckpoint $enemyForcesCheckpoint)
     {
         return DB::transaction(function () use ($enemyForcesCheckpoint) {
-            try {
-                // The model's `deleted` hook releases its member enemies, so they don't keep pointing at
-                // a checkpoint that no longer exists.
-                if ($enemyForcesCheckpoint->delete()) {
-                    // Trigger mapping changed event so the mapping gets saved across all environments
-                    $this->mappingChanged($enemyForcesCheckpoint, null);
+            // The model's `deleted` hook releases its member enemies, so they don't keep pointing at
+            // a deleted checkpoint.
+            if ($enemyForcesCheckpoint->delete()) {
+                // Trigger mapping changed event so the mapping gets saved across all environments
+                $this->mappingChanged($enemyForcesCheckpoint, null);
 
-                    if (Auth::check()) {
-                        /** @var User $user */
-                        $user = Auth::user();
+                if (Auth::check()) {
+                    /** @var User $user */
+                    $user = Auth::user();
 
-                        try {
-                            broadcast(new EnemyForcesCheckpointDeletedEvent($enemyForcesCheckpoint->floor->dungeon, $user, $enemyForcesCheckpoint));
-                        } catch (BroadcastException) {
-                            // Ignore broadcast failures
-                        }
+                    try {
+                        broadcast(new EnemyForcesCheckpointDeletedEvent($enemyForcesCheckpoint->floor->dungeon, $user, $enemyForcesCheckpoint));
+                    } catch (BroadcastException) {
+                        // Ignore broadcast failures
                     }
                 }
-
-                $result = response()->noContent();
-            } catch (Exception) {
-                $result = response(__('controller.generic.error.not_found'), Http::NOT_FOUND);
             }
+
+            $result = response()->noContent();
 
             return $result;
         });

@@ -12,14 +12,12 @@ use App\Models\Mapping\MappingVersion;
 use App\Models\User;
 use App\Service\Coordinates\CoordinatesServiceInterface;
 use DB;
-use Exception;
 use Illuminate\Broadcasting\BroadcastException;
 use Illuminate\Contracts\Routing\ResponseFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
-use Teapot\StatusCode\Http;
 use Throwable;
 
 class AjaxFloorUnionAreaController extends AjaxMappingModelBaseController
@@ -57,27 +55,23 @@ class AjaxFloorUnionAreaController extends AjaxMappingModelBaseController
     private function deleteFloorUnionArea(Request $request, MappingVersion $mappingVersion, FloorUnionArea $floorUnionArea)
     {
         return DB::transaction(function () use ($floorUnionArea) {
-            try {
-                if ($floorUnionArea->delete()) {
-                    // Trigger mapping changed event so the mapping gets saved across all environments
-                    $this->mappingChanged($floorUnionArea, null);
+            if ($floorUnionArea->delete()) {
+                // Trigger mapping changed event so the mapping gets saved across all environments
+                $this->mappingChanged($floorUnionArea, null);
 
-                    if (Auth::check()) {
-                        /** @var User $user */
-                        $user = Auth::getUser();
+                if (Auth::check()) {
+                    /** @var User $user */
+                    $user = Auth::getUser();
 
-                        try {
-                            broadcast(new FloorUnionAreaDeletedEvent($floorUnionArea->floor->dungeon, $user, $floorUnionArea));
-                        } catch (BroadcastException) {
-                            // Ignore broadcast failures
-                        }
+                    try {
+                        broadcast(new FloorUnionAreaDeletedEvent($floorUnionArea->floor->dungeon, $user, $floorUnionArea));
+                    } catch (BroadcastException) {
+                        // Ignore broadcast failures
                     }
                 }
-
-                $result = response()->noContent();
-            } catch (Exception) {
-                $result = response(__('controller.generic.error.not_found'), Http::NOT_FOUND);
             }
+
+            $result = response()->noContent();
 
             return $result;
         });

@@ -22,7 +22,6 @@ use Illuminate\Http\Response;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Teapot\StatusCode\Http;
 
 class AjaxOverpulledEnemyController extends Controller
 {
@@ -122,8 +121,6 @@ class AjaxOverpulledEnemyController extends Controller
             }
         } catch (LockTimeoutException $lockTimeoutException) {
             throw new LiveSessionBusyException($lockTimeoutException);
-        } catch (Exception) {
-            $result = response(__('controller.generic.error.not_found'), Http::NOT_FOUND);
         }
 
         return $result;

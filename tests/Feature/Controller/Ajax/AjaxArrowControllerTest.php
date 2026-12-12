@@ -274,7 +274,7 @@ final class AjaxArrowControllerTest extends DungeonRouteTestBase
             ]);
 
             // Assert - the client is told it failed, and nothing was left behind for it to trip over
-            $response->assertStatus(StatusCode::NOT_FOUND);
+            $response->assertInternalServerError();
             $this->assertEquals(0, $this->dungeonRoute->arrows()->count());
             $this->assertEquals($polylinesBefore, Polyline::query()->count());
         } finally {
@@ -323,7 +323,7 @@ final class AjaxArrowControllerTest extends DungeonRouteTestBase
             ]));
 
             // Assert - the client is told it failed, and the arrow is still there to delete again
-            $response->assertStatus(StatusCode::NOT_FOUND);
+            $response->assertInternalServerError();
             $this->assertEquals(1, $this->dungeonRoute->arrows()->count());
             $this->assertEquals($polylinesBefore, Polyline::query()->count());
         } finally {

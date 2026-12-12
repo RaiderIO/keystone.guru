@@ -85,7 +85,7 @@ final class AjaxLiveSessionControllerTest extends AjaxPublicTestCase
     }
 
     #[Test]
-    public function delete_givenEndingTheSessionThrows_returnsNotFoundAndLeavesItRunning(): void
+    public function delete_givenEndingTheSessionThrows_returnsServerErrorAndLeavesItRunning(): void
     {
         // Arrange
         $owner       = $this->createUserWithUserRole();
@@ -101,8 +101,7 @@ final class AjaxLiveSessionControllerTest extends AjaxPublicTestCase
             $response = $this->delete($this->deleteUrl($liveSession));
 
             // Assert
-            $response->assertNotFound();
-            $this->assertSame(__('controller.generic.error.not_found'), $response->getContent());
+            $response->assertInternalServerError();
             $this->assertNull(self::freshModel($liveSession)->expires_at);
         } finally {
             // Only the listener registered above; flushEventListeners() would also drop LiveSession's own boot() listeners

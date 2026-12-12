@@ -20,7 +20,6 @@ use Illuminate\Support\Facades\Event;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
-use Teapot\StatusCode;
 use Tests\Feature\Controller\DungeonRouteTestBase;
 
 #[Group('Controller')]
@@ -63,7 +62,7 @@ final class AjaxMapIconControllerTest extends DungeonRouteTestBase
             $response = $this->delete($this->mapIconUrl($this->dungeonRoute, $mapIcon));
 
             // Assert - the client is told it failed, and the icon is still there to delete again
-            $response->assertStatus(StatusCode::NOT_FOUND);
+            $response->assertInternalServerError();
             $this->assertEquals(1, $this->dungeonRoute->mapIcons()->count());
         } finally {
             // Remove only the listener registered above - DungeonRouteChange::flushEventListeners()

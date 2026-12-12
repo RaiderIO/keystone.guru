@@ -241,7 +241,7 @@ final class AjaxBrushlineControllerTest extends DungeonRouteTestBase
             ]);
 
             // Assert - the client is told it failed, and nothing was left behind for it to trip over
-            $response->assertStatus(StatusCode::NOT_FOUND);
+            $response->assertInternalServerError();
             $this->assertEquals(0, $this->dungeonRoute->brushLines()->count());
             $this->assertEquals($polylinesBefore, Polyline::query()->count());
         } finally {
@@ -290,7 +290,7 @@ final class AjaxBrushlineControllerTest extends DungeonRouteTestBase
             ]));
 
             // Assert - the client is told it failed, and the brushline is still there to delete again
-            $response->assertStatus(StatusCode::NOT_FOUND);
+            $response->assertInternalServerError();
             $this->assertEquals(1, $this->dungeonRoute->brushLines()->count());
             $this->assertEquals($polylinesBefore, Polyline::query()->count());
         } finally {

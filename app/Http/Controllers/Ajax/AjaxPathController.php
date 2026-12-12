@@ -5,12 +5,12 @@ namespace App\Http\Controllers\Ajax;
 use App\Events\Models\ModelChangedEvent;
 use App\Events\Models\Path\PathChangedEvent;
 use App\Events\Models\Path\PathDeletedEvent;
+use App\Exceptions\Model\ModelNotPersistedException;
 use App\Http\Requests\Path\APIPathFormRequest;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\Path;
 use App\Models\User;
 use App\Service\Coordinates\CoordinatesServiceInterface;
-use Exception;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Broadcasting\BroadcastException;
 use Illuminate\Contracts\Routing\ResponseFactory;
@@ -19,9 +19,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\ValidationException;
 use Override;
-use Teapot\StatusCode\Http;
 use Throwable;
 
 class AjaxPathController extends AjaxMappingModelBaseController
@@ -40,29 +38,21 @@ class AjaxPathController extends AjaxMappingModelBaseController
     ) {
         $validated = $request->validated();
 
-        try {
-            $result = $this->storeModel(
-                $coordinatesService,
-                null,
-                array_merge($validated, [
-                    'dungeon_route_id' => $dungeonRoute->id,
-                    'polyline_id'      => $path?->polyline_id ?? -1, // @phpstan-ignore nullsafe.neverNull
-                ]),
-                Path::class,
-                $path,
-                static function (Path $path) use ($validated) {
-                    // Set or unset the linked awakened obelisks now that we have an ID
-                    $path->setLinkedAwakenedObeliskByMapIconId($validated['linked_awakened_obelisk_id'] ?? null);
-                },
-                $dungeonRoute,
-            );
-        } catch (ValidationException $validationException) {
-            throw $validationException;
-        } catch (Exception) {
-            $result = response(__('controller.generic.error.not_found'), Http::NOT_FOUND);
-        }
-
-        return $result;
+        return $this->storeModel(
+            $coordinatesService,
+            null,
+            array_merge($validated, [
+                'dungeon_route_id' => $dungeonRoute->id,
+                'polyline_id'      => $path?->polyline_id ?? -1, // @phpstan-ignore nullsafe.neverNull
+            ]),
+            Path::class,
+            $path,
+            static function (Path $path) use ($validated) {
+                // Set or unset the linked awakened obelisks now that we have an ID
+                $path->setLinkedAwakenedObeliskByMapIconId($validated['linked_awakened_obelisk_id'] ?? null);
+            },
+            $dungeonRoute,
+        );
     }
 
     /**
@@ -104,40 +94,36 @@ class AjaxPathController extends AjaxMappingModelBaseController
      */
     private function deletePath(Request $request, DungeonRoute $dungeonRoute, Path $path): ResponseFactory|Response
     {
-        try {
-            $deleted = DB::transaction(function () use ($dungeonRoute, $path): bool {
-                // Nothing has been written yet, so there is nothing to roll back
-                if (!$path->delete()) {
-                    return false;
-                }
-
-                $this->dungeonRouteChanged($dungeonRoute, $path, null);
-
-                // Touch the route so that the thumbnail gets updated
-                $dungeonRoute->touch();
-
-                return true;
-            });
-
-            if ($deleted) {
-                // Broadcast only once the delete is committed, so no listener can read pre-commit state
-                if (Auth::check()) {
-                    /** @var User $user */
-                    $user = Auth::getUser();
-
-                    try {
-                        broadcast(new PathDeletedEvent($dungeonRoute, $user, $path));
-                    } catch (BroadcastException) {
-                        // Ignore broadcast failures
-                    }
-                }
-
-                $result = response()->noContent();
-            } else {
-                $result = response(__('controller.path.error.unable_to_delete_path'), Http::INTERNAL_SERVER_ERROR);
+        $deleted = DB::transaction(function () use ($dungeonRoute, $path): bool {
+            // Nothing has been written yet, so there is nothing to roll back
+            if (!$path->delete()) {
+                return false;
             }
-        } catch (\Exception) {
-            $result = response(__('controller.generic.error.not_found'), Http::NOT_FOUND);
+
+            $this->dungeonRouteChanged($dungeonRoute, $path, null);
+
+            // Touch the route so that the thumbnail gets updated
+            $dungeonRoute->touch();
+
+            return true;
+        });
+
+        if ($deleted) {
+            // Broadcast only once the delete is committed, so no listener can read pre-commit state
+            if (Auth::check()) {
+                /** @var User $user */
+                $user = Auth::getUser();
+
+                try {
+                    broadcast(new PathDeletedEvent($dungeonRoute, $user, $path));
+                } catch (BroadcastException) {
+                    // Ignore broadcast failures
+                }
+            }
+
+            $result = response()->noContent();
+        } else {
+            throw new ModelNotPersistedException(__('controller.path.error.unable_to_delete_path'));
         }
 
         return $result;

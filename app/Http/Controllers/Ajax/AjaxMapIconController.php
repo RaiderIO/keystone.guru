@@ -13,7 +13,6 @@ use App\Models\Mapping\MappingModelInterface;
 use App\Models\Mapping\MappingVersion;
 use App\Models\User;
 use App\Service\Coordinates\CoordinatesServiceInterface;
-use Exception;
 use Illuminate\Broadcasting\BroadcastException;
 use Illuminate\Contracts\Routing\ResponseFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -21,7 +20,6 @@ use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Override;
-use Teapot\StatusCode\Http;
 use Throwable;
 
 class AjaxMapIconController extends AjaxMappingModelBaseController
@@ -39,7 +37,7 @@ class AjaxMapIconController extends AjaxMappingModelBaseController
     /**
      * @return array<string, mixed>|ResponseFactory|Response
      *
-     * @throws Exception
+     * @throws Throwable
      */
     public function delete(MapIconDeleteFormRequest $request, ?DungeonRoute $dungeonRoute, MapIcon $mapIcon): array|ResponseFactory|Response
     {
@@ -52,49 +50,45 @@ class AjaxMapIconController extends AjaxMappingModelBaseController
     /**
      * @return array<string, mixed>|ResponseFactory|Response
      *
-     * @throws Exception
+     * @throws Throwable
      */
     private function deleteMapIcon(MapIconDeleteFormRequest $request, ?DungeonRoute $dungeonRoute, MapIcon $mapIcon): array|ResponseFactory|Response
     {
         $dungeonRoute = $mapIcon->dungeonRoute;
 
-        try {
-            $deleted = DB::transaction(function () use ($dungeonRoute, $mapIcon): bool {
-                // Nothing has been written yet, so there is nothing to roll back
-                if (!$mapIcon->delete()) {
-                    return false;
-                }
-
-                // Only when icons that are sticky to the map are saved
-                if ($dungeonRoute === null) {
-                    // Trigger mapping changed event so the mapping gets saved across all environments
-                    $this->mappingChanged($mapIcon, null);
-                } else {
-                    $this->dungeonRouteChanged($dungeonRoute, $mapIcon, null);
-
-                    $dungeonRoute->touch();
-                }
-
-                return true;
-            });
-
-            if ($deleted) {
-                // Broadcast only once the delete is committed, so no listener can read pre-commit state
-                $user = Auth::user();
-                if ($user !== null) {
-                    try {
-                        broadcast(new MapIconDeletedEvent($dungeonRoute ?? $mapIcon->floor->dungeon, $user, $mapIcon));
-                    } catch (BroadcastException) {
-                        // Ignore broadcast failures
-                    }
-                }
-
-                $result = response()->noContent();
-            } else {
-                $result = ['result' => 'error'];
+        $deleted = DB::transaction(function () use ($dungeonRoute, $mapIcon): bool {
+            // Nothing has been written yet, so there is nothing to roll back
+            if (!$mapIcon->delete()) {
+                return false;
             }
-        } catch (Exception) {
-            $result = response(__('controller.generic.error.not_found'), Http::NOT_FOUND);
+
+            // Only when icons that are sticky to the map are saved
+            if ($dungeonRoute === null) {
+                // Trigger mapping changed event so the mapping gets saved across all environments
+                $this->mappingChanged($mapIcon, null);
+            } else {
+                $this->dungeonRouteChanged($dungeonRoute, $mapIcon, null);
+
+                $dungeonRoute->touch();
+            }
+
+            return true;
+        });
+
+        if ($deleted) {
+            // Broadcast only once the delete is committed, so no listener can read pre-commit state
+            $user = Auth::user();
+            if ($user !== null) {
+                try {
+                    broadcast(new MapIconDeletedEvent($dungeonRoute ?? $mapIcon->floor->dungeon, $user, $mapIcon));
+                } catch (BroadcastException) {
+                    // Ignore broadcast failures
+                }
+            }
+
+            $result = response()->noContent();
+        } else {
+            $result = ['result' => 'error'];
         }
 
         return $result;
@@ -127,7 +121,7 @@ class AjaxMapIconController extends AjaxMappingModelBaseController
     /**
      * @return array<string, mixed>|ResponseFactory|Response
      *
-     * @throws Exception
+     * @throws Throwable
      */
     public function adminDelete(MapIconDeleteFormRequest $request, MappingVersion $mappingVersion, MapIcon $mapIcon): array|ResponseFactory|Response
     {

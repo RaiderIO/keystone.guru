@@ -5,12 +5,12 @@ namespace App\Http\Controllers\Ajax;
 use App\Events\Models\Brushline\BrushlineChangedEvent;
 use App\Events\Models\Brushline\BrushlineDeletedEvent;
 use App\Events\Models\ModelChangedEvent;
+use App\Exceptions\Model\ModelNotPersistedException;
 use App\Http\Requests\Brushline\APIBrushlineFormRequest;
 use App\Models\Brushline;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\User;
 use App\Service\Coordinates\CoordinatesServiceInterface;
-use Exception;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Broadcasting\BroadcastException;
 use Illuminate\Contracts\Routing\ResponseFactory;
@@ -19,9 +19,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\ValidationException;
 use Override;
-use Teapot\StatusCode\Http;
 use Throwable;
 
 class AjaxBrushlineController extends AjaxMappingModelBaseController
@@ -40,26 +38,18 @@ class AjaxBrushlineController extends AjaxMappingModelBaseController
     ) {
         $validated = $request->validated();
 
-        try {
-            $result = $this->storeModel(
-                $coordinatesService,
-                null,
-                array_merge($validated, [
-                    'dungeon_route_id' => $dungeonRoute->id,
-                    'polyline_id'      => $brushline?->polyline_id ?? -1, // @phpstan-ignore nullsafe.neverNull
-                ]),
-                Brushline::class,
-                $brushline,
-                null,
-                $dungeonRoute,
-            );
-        } catch (ValidationException $validationException) {
-            throw $validationException;
-        } catch (Exception) {
-            $result = response(__('controller.generic.error.not_found'), Http::NOT_FOUND);
-        }
-
-        return $result;
+        return $this->storeModel(
+            $coordinatesService,
+            null,
+            array_merge($validated, [
+                'dungeon_route_id' => $dungeonRoute->id,
+                'polyline_id'      => $brushline?->polyline_id ?? -1, // @phpstan-ignore nullsafe.neverNull
+            ]),
+            Brushline::class,
+            $brushline,
+            null,
+            $dungeonRoute,
+        );
     }
 
     /**
@@ -101,40 +91,36 @@ class AjaxBrushlineController extends AjaxMappingModelBaseController
      */
     private function deleteBrushline(Request $request, DungeonRoute $dungeonRoute, Brushline $brushline)
     {
-        try {
-            $deleted = DB::transaction(function () use ($dungeonRoute, $brushline): bool {
-                // Nothing has been written yet, so there is nothing to roll back
-                if (!$brushline->delete()) {
-                    return false;
-                }
-
-                $this->dungeonRouteChanged($dungeonRoute, $brushline, null);
-
-                // Touch the route so that the thumbnail gets updated
-                $dungeonRoute->touch();
-
-                return true;
-            });
-
-            if ($deleted) {
-                // Broadcast only once the delete is committed, so no listener can read pre-commit state
-                if (Auth::check()) {
-                    /** @var \App\Models\User $user */
-                    $user = Auth::getUser();
-
-                    try {
-                        broadcast(new BrushlineDeletedEvent($dungeonRoute, $user, $brushline));
-                    } catch (BroadcastException) {
-                        // We don't really care if the broadcast fails, so just catch the exception and move on
-                    }
-                }
-
-                $result = response()->noContent();
-            } else {
-                $result = response(__('controller.brushline.error.unable_to_delete_brushline'), Http::INTERNAL_SERVER_ERROR);
+        $deleted = DB::transaction(function () use ($dungeonRoute, $brushline): bool {
+            // Nothing has been written yet, so there is nothing to roll back
+            if (!$brushline->delete()) {
+                return false;
             }
-        } catch (Exception) {
-            $result = response(__('controller.generic.error.not_found'), Http::NOT_FOUND);
+
+            $this->dungeonRouteChanged($dungeonRoute, $brushline, null);
+
+            // Touch the route so that the thumbnail gets updated
+            $dungeonRoute->touch();
+
+            return true;
+        });
+
+        if ($deleted) {
+            // Broadcast only once the delete is committed, so no listener can read pre-commit state
+            if (Auth::check()) {
+                /** @var \App\Models\User $user */
+                $user = Auth::getUser();
+
+                try {
+                    broadcast(new BrushlineDeletedEvent($dungeonRoute, $user, $brushline));
+                } catch (BroadcastException) {
+                    // We don't really care if the broadcast fails, so just catch the exception and move on
+                }
+            }
+
+            $result = response()->noContent();
+        } else {
+            throw new ModelNotPersistedException(__('controller.brushline.error.unable_to_delete_brushline'));
         }
 
         return $result;
