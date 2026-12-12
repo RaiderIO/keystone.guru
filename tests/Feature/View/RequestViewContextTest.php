@@ -341,6 +341,30 @@ final class RequestViewContextTest extends PublicTestCase
     }
 
     #[Test]
+    public function isMapFacadeStyleForced_givenNoForcedStyle_returnsFalse(): void
+    {
+        // Act
+        $result = app(RequestViewContextInterface::class)->isMapFacadeStyleForced();
+
+        // Assert
+        $this->assertFalse($result);
+    }
+
+    #[Test]
+    public function isMapFacadeStyleForced_givenAForcedStyle_returnsTrue(): void
+    {
+        // Arrange
+        $requestViewContext = app(RequestViewContextInterface::class);
+
+        // Act
+        $requestViewContext->forceMapFacadeStyle(MapFacadeStyle::SplitFloors);
+        $result = $requestViewContext->isMapFacadeStyleForced();
+
+        // Assert
+        $this->assertTrue($result);
+    }
+
+    #[Test]
     public function getMapFacadeStyle_givenAStyleForcedInAPreviousRequestScope_returnsTheUnforcedStyle(): void
     {
         // Arrange

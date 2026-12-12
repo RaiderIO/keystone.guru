@@ -28,6 +28,9 @@ interface RequestViewContextInterface
     /** Overrides the map facade style for the rest of this request, e.g. from an embed's query parameter. */
     public function forceMapFacadeStyle(?MapFacadeStyle $mapFacadeStyle): void;
 
+    /** Whether this request forces its map facade style; a forced style must not replace the viewer's stored one. */
+    public function isMapFacadeStyleForced(): bool;
+
     /** The current user's dungeon context, or a guest's from their cookie; not cached, a page may change it. */
     public function getCurrentDungeonContext(): Dungeon;
 

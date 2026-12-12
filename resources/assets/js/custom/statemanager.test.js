@@ -704,6 +704,37 @@ describe('StateManager.setDungeonMap', () => {
         expect(floorChanges.map((signal) => signal.data.floorId)).toEqual([2]);
     });
 
+    test('setDungeonMap_givenAnUnforcedStyle_storesItAsTheViewersStyle', () => {
+        const stateManager = makeStateManager();
+        Cookies.set('map_facade_style', MAP_FACADE_STYLE_FACADE);
+
+        stateManager.setDungeonMap(makeFakeDungeonMap({mapFacadeStyleForced: false}));
+
+        expect(Cookies.get('map_facade_style')).toBe(MAP_FACADE_STYLE_SPLIT_FLOORS);
+    });
+
+    test('setDungeonMap_givenAForcedStyle_usesItWithoutStoringIt', () => {
+        const stateManager = makeStateManager();
+        Cookies.set('map_facade_style', MAP_FACADE_STYLE_FACADE);
+        const received = listenFor(stateManager, 'mapfacadestyle:changed');
+
+        stateManager.setDungeonMap(makeFakeDungeonMap({mapFacadeStyleForced: true}));
+
+        expect(stateManager.getMapFacadeStyle()).toBe(MAP_FACADE_STYLE_SPLIT_FLOORS);
+        expect(Cookies.get('map_facade_style')).toBe(MAP_FACADE_STYLE_FACADE);
+        expect(received).toHaveLength(1);
+    });
+
+    test('setMapFacadeStyle_givenAForcedStyle_replacesIt', () => {
+        const stateManager = makeStateManager();
+        stateManager.setDungeonMap(makeFakeDungeonMap({mapFacadeStyleForced: true}));
+
+        stateManager.setMapFacadeStyle(MAP_FACADE_STYLE_FACADE);
+
+        expect(stateManager.getMapFacadeStyle()).toBe(MAP_FACADE_STYLE_FACADE);
+        expect(Cookies.get('map_facade_style')).toBe(MAP_FACADE_STYLE_FACADE);
+    });
+
     test('setDungeonMap_givenADisplayInTheUrlHash_appliesItOnceTheMapObjectGroupsLoaded', () => {
         window.history.replaceState({}, '', `${window.location.pathname}#foo=bar&display=enemy_forces`);
         const stateManager = makeStateManager();
