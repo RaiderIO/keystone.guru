@@ -571,15 +571,15 @@ class Enemy extends VersionableMapObject {
             }
             // @formatter:on
 
-            if (typeof this.npc.npcbolsteringwhitelists !== 'undefined' && this.npc.npcbolsteringwhitelists.length > 0) {
+            if (typeof this.npc.npc_bolstering_whitelists !== 'undefined' && this.npc.npc_bolstering_whitelists.length > 0) {
                 let npcBolsteringWhitelistHtml = '';
                 let count = 0;
-                for (let index in this.npc.npcbolsteringwhitelists) {
-                    if (this.npc.npcbolsteringwhitelists.hasOwnProperty(index)) {
-                        let whitelistedNpc = this.npc.npcbolsteringwhitelists[index];
-                        npcBolsteringWhitelistHtml += lang.get(whitelistedNpc.whitelistnpc.name);
+                for (let index in this.npc.npc_bolstering_whitelists) {
+                    if (this.npc.npc_bolstering_whitelists.hasOwnProperty(index)) {
+                        let whitelistedNpc = this.npc.npc_bolstering_whitelists[index];
+                        npcBolsteringWhitelistHtml += lang.get(whitelistedNpc.whitelist_npc.name);
                         // Stop before the end
-                        if (count < this.npc.npcbolsteringwhitelists.length - 1) {
+                        if (count < this.npc.npc_bolstering_whitelists.length - 1) {
                             npcBolsteringWhitelistHtml += '<br>';
                         }
                     }

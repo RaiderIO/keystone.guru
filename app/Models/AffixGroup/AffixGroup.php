@@ -5,7 +5,6 @@ namespace App\Models\AffixGroup;
 use App\Models\Expansion;
 use App\Models\Season;
 use App\Models\Traits\SeederModel;
-use App\Models\Traits\SerializesLegacyRelationKeys;
 use Eloquent;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -28,11 +27,6 @@ use Illuminate\Support\Collection;
 class AffixGroup extends AffixGroupBase
 {
     use SeederModel;
-    use SerializesLegacyRelationKeys;
-
-    protected const array LEGACY_RELATION_KEYS = [
-        'easeTiers' => 'easetiers',
-    ];
 
     public $fillable = [
         'season_id',

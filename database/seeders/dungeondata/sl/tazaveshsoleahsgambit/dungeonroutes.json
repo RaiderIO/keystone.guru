@@ -27,16 +27,16 @@
         "rating": null,
         "rating_count": 0,
         "created_at": "2022-11-21T22:31:21+00:00",
-        "playerspecializations": [],
-        "playerraces": [],
-        "playerclasses": [],
-        "routeattributesraw": [],
+        "player_specializations": [],
+        "player_races": [],
+        "player_classes": [],
+        "route_attributes_raw": [],
         "affix_groups": [
             {
                 "affix_group_id": 90
             }
         ],
-        "brushlines": [],
+        "brush_lines": [],
         "paths": [],
         "kill_zones": [
             {
@@ -396,7 +396,7 @@
             }
         ],
         "enemy_raid_markers": [],
-        "mapicons": [
+        "map_icons": [
             {
                 "floor_id": 100,
                 "map_icon_type_id": 2,
@@ -405,7 +405,7 @@
                 "comment": "Grab anytime if you want for extra stats.",
                 "permanent_tooltip": 0,
                 "seasonal_index": null,
-                "linkedawakenedobelisks": []
+                "linked_awakened_obelisks": []
             },
             {
                 "floor_id": 97,
@@ -415,7 +415,7 @@
                 "comment": "Pull all the way back to where the giant patrolled to avoid having Shadow Eruption be invisible.",
                 "permanent_tooltip": 0,
                 "seasonal_index": null,
-                "linkedawakenedobelisks": []
+                "linked_awakened_obelisks": []
             }
         ]
     }

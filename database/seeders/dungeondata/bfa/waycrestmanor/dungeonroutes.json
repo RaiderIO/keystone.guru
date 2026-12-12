@@ -27,16 +27,16 @@
         "rating": null,
         "rating_count": 0,
         "created_at": "2022-11-21T22:31:21+00:00",
-        "playerspecializations": [],
-        "playerraces": [],
-        "playerclasses": [],
-        "routeattributesraw": [],
+        "player_specializations": [],
+        "player_races": [],
+        "player_classes": [],
+        "route_attributes_raw": [],
         "affix_groups": [
             {
                 "affix_group_id": 47
             }
         ],
-        "brushlines": [],
+        "brush_lines": [],
         "paths": [
             {
                 "floor_id": 60,
@@ -46,7 +46,7 @@
                     "weight": 3,
                     "vertices_json": "[{\"lat\":-163.625,\"lng\":202.875},{\"lat\":-159.55,\"lng\":120.37}]"
                 },
-                "linkedawakenedobelisks": [
+                "linked_awakened_obelisks": [
                     {
                         "target_map_icon_type_id": 20,
                         "target_map_icon_seasonal_index": 1
@@ -461,7 +461,7 @@
             }
         ],
         "enemy_raid_markers": [],
-        "mapicons": [
+        "map_icons": [
             {
                 "floor_id": 60,
                 "map_icon_type_id": 11,
@@ -470,7 +470,7 @@
                 "comment": "Entropic Spire of Ny'alotha (Samh'rek, Beckoner of Chaos)",
                 "permanent_tooltip": 0,
                 "seasonal_index": null,
-                "linkedawakenedobelisks": [
+                "linked_awakened_obelisks": [
                     {
                         "target_map_icon_type_id": 20,
                         "target_map_icon_seasonal_index": 1
@@ -485,7 +485,7 @@
                 "comment": "This strategy basically involves cosplaying as if you got top left, no matter what door you actually get. You just drag this first enemy to the Heartsbane Triad room, and it costs you a minute if the top left door isn't open.\n\nOn Fortified weeks this isn't super big, but on Tyrannical it's really great to get that first lust on Heartsbane Triad and get it out of the way early.\n\nOther options include portalling to the courtyard or just using it to get to Raal's hallway, but I'd really recommend trying this way.",
                 "permanent_tooltip": 0,
                 "seasonal_index": null,
-                "linkedawakenedobelisks": []
+                "linked_awakened_obelisks": []
             },
             {
                 "floor_id": 60,
@@ -495,7 +495,7 @@
                 "comment": "Use this to get past the first pull in the cellar, but don't skip the whole cellar since we need count and the obelisk that's there!",
                 "permanent_tooltip": 0,
                 "seasonal_index": null,
-                "linkedawakenedobelisks": []
+                "linked_awakened_obelisks": []
             }
         ]
     }

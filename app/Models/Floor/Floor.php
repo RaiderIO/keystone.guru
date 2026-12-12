@@ -19,7 +19,6 @@ use App\Models\MountableArea;
 use App\Models\Speedrun\DungeonSpeedrunRequiredNpc;
 use App\Models\Traits\HasLatLng;
 use App\Models\Traits\SeederModel;
-use App\Models\Traits\SerializesLegacyRelationKeys;
 use App\Models\User;
 use Eloquent;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -100,11 +99,6 @@ class Floor extends Model implements MappingModelInterface
     use HasFactory;
     use HasLatLng;
     use SeederModel;
-    use SerializesLegacyRelationKeys;
-
-    protected const array LEGACY_RELATION_KEYS = [
-        'floorCouplings' => 'floorcouplings',
-    ];
 
     // Can map certain floors to others here, so that we can put enemies that are on their own floor (like some final
     // bosses) and put them on the main floor without introducing a 2nd floor.

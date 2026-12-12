@@ -19,7 +19,7 @@ class NpcRelationMapping extends RelationMapping
         parent::__construct('npcs.json', Npc::class);
 
         $this->setPreSaveRelationParsers(collect([
-            new PivotRelationParser(Npc::class, 'npcbolsteringwhitelists', NpcBolsteringWhitelist::class),
+            new PivotRelationParser(Npc::class, 'npc_bolstering_whitelists', NpcBolsteringWhitelist::class),
             new PivotRelationParser(Npc::class, 'npc_enemy_forces', NpcEnemyForces::class),
             new PivotRelationParser(Npc::class, 'npc_dungeons', NpcDungeon::class),
             new PivotRelationParser(Npc::class, 'npc_healths', NpcHealth::class),

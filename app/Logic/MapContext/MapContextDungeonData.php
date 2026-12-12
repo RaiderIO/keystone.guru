@@ -20,6 +20,9 @@ class MapContextDungeonData implements Arrayable
 {
     use RemembersToFile;
 
+    /** Bump whenever the shape of the cached data changes, so a deploy never serves the previous shape */
+    private const int DATA_VERSION = 2;
+
     public function __construct(
         protected CacheServiceInterface       $cacheService,
         protected CoordinatesServiceInterface $coordinatesService,
@@ -35,7 +38,7 @@ class MapContextDungeonData implements Arrayable
     public function toArray(): array
     {
         // Npc data (for localizations)
-        $dungeonNpcDataKey = sprintf('dungeon_npcs_%d_%s', $this->dungeon->id, $this->locale);
+        $dungeonNpcDataKey = sprintf('dungeon_npcs_%d_%s_v%d', $this->dungeon->id, $this->locale, self::DATA_VERSION);
         $dungeonNpcData    = $this->rememberLocal($dungeonNpcDataKey, 86400, fn() => $this->cacheService->remember(
             $dungeonNpcDataKey,
             fn() => NpcNameColumnHandler::joinNameTranslations(

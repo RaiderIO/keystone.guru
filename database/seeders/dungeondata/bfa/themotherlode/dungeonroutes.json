@@ -27,16 +27,16 @@
         "rating": null,
         "rating_count": 0,
         "created_at": "2022-11-21T22:31:21+00:00",
-        "playerspecializations": [],
-        "playerraces": [],
-        "playerclasses": [],
-        "routeattributesraw": [],
+        "player_specializations": [],
+        "player_races": [],
+        "player_classes": [],
+        "route_attributes_raw": [],
         "affix_groups": [
             {
                 "affix_group_id": 47
             }
         ],
-        "brushlines": [],
+        "brush_lines": [],
         "paths": [
             {
                 "floor_id": 50,
@@ -46,7 +46,7 @@
                     "weight": 3,
                     "vertices_json": "[{\"lat\":-125.1875,\"lng\":138.5625},{\"lat\":-76.38,\"lng\":119.96}]"
                 },
-                "linkedawakenedobelisks": [
+                "linked_awakened_obelisks": [
                     {
                         "target_map_icon_type_id": 19,
                         "target_map_icon_seasonal_index": 1
@@ -61,7 +61,7 @@
                     "weight": 3,
                     "vertices_json": "[{\"lat\":-54.34375,\"lng\":158.34375},{\"lat\":-46.24,\"lng\":213.38}]"
                 },
-                "linkedawakenedobelisks": [
+                "linked_awakened_obelisks": [
                     {
                         "target_map_icon_type_id": 18,
                         "target_map_icon_seasonal_index": 1
@@ -76,7 +76,7 @@
                     "weight": 3,
                     "vertices_json": "[{\"lat\":-186.125,\"lng\":208.8125},{\"lat\":-165.11,\"lng\":226.15}]"
                 },
-                "linkedawakenedobelisks": [
+                "linked_awakened_obelisks": [
                     {
                         "target_map_icon_type_id": 17,
                         "target_map_icon_seasonal_index": null
@@ -91,7 +91,7 @@
                     "weight": 3,
                     "vertices_json": "[{\"lat\":-55.375,\"lng\":242.6875},{\"lat\":-91.63,\"lng\":263.26}]"
                 },
-                "linkedawakenedobelisks": [
+                "linked_awakened_obelisks": [
                     {
                         "target_map_icon_type_id": 20,
                         "target_map_icon_seasonal_index": null
@@ -452,7 +452,7 @@
             }
         ],
         "enemy_raid_markers": [],
-        "mapicons": [
+        "map_icons": [
             {
                 "floor_id": 50,
                 "map_icon_type_id": 11,
@@ -461,7 +461,7 @@
                 "comment": "Defiled Spire of Ny'alotha (Blood of the Corruptor)",
                 "permanent_tooltip": 0,
                 "seasonal_index": null,
-                "linkedawakenedobelisks": [
+                "linked_awakened_obelisks": [
                     {
                         "target_map_icon_type_id": 19,
                         "target_map_icon_seasonal_index": 1
@@ -476,7 +476,7 @@
                 "comment": "Cursed Spire of Ny'alotha (Voidweaver Mal'thir)",
                 "permanent_tooltip": 0,
                 "seasonal_index": null,
-                "linkedawakenedobelisks": [
+                "linked_awakened_obelisks": [
                     {
                         "target_map_icon_type_id": 18,
                         "target_map_icon_seasonal_index": 1
@@ -491,7 +491,7 @@
                 "comment": "Brutal Spire of Ny'alotha (Urg'roth, Breaker of Heroes)",
                 "permanent_tooltip": 0,
                 "seasonal_index": null,
-                "linkedawakenedobelisks": [
+                "linked_awakened_obelisks": [
                     {
                         "target_map_icon_type_id": 17,
                         "target_map_icon_seasonal_index": null
@@ -506,7 +506,7 @@
                 "comment": "Entropic Spire of Ny'alotha (Samh'rek, Beckoner of Chaos)",
                 "permanent_tooltip": 0,
                 "seasonal_index": null,
-                "linkedawakenedobelisks": [
+                "linked_awakened_obelisks": [
                     {
                         "target_map_icon_type_id": 20,
                         "target_map_icon_seasonal_index": null
@@ -521,7 +521,7 @@
                 "comment": "Chain here once the vendor dies.",
                 "permanent_tooltip": 0,
                 "seasonal_index": null,
-                "linkedawakenedobelisks": []
+                "linked_awakened_obelisks": []
             }
         ]
     }

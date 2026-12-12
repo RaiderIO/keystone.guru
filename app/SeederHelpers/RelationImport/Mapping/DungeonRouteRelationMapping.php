@@ -30,11 +30,11 @@ class DungeonRouteRelationMapping extends RelationMapping
         ]));
 
         $this->setPostSaveRelationParsers(collect([
-            new PivotRelationParser(DungeonRoute::class, 'playerspecializations', DungeonRoutePlayerSpecialization::class, 'dungeon_route_id'),
-            new PivotRelationParser(DungeonRoute::class, 'playerraces', DungeonRoutePlayerRace::class, 'dungeon_route_id'),
-            new PivotRelationParser(DungeonRoute::class, 'playerclasses', DungeonRoutePlayerClass::class, 'dungeon_route_id'),
+            new PivotRelationParser(DungeonRoute::class, 'player_specializations', DungeonRoutePlayerSpecialization::class, 'dungeon_route_id'),
+            new PivotRelationParser(DungeonRoute::class, 'player_races', DungeonRoutePlayerRace::class, 'dungeon_route_id'),
+            new PivotRelationParser(DungeonRoute::class, 'player_classes', DungeonRoutePlayerClass::class, 'dungeon_route_id'),
 
-            new PivotRelationParser(DungeonRoute::class, 'routeattributesraw', DungeonRouteAttribute::class, 'dungeon_route_id'),
+            new PivotRelationParser(DungeonRoute::class, 'route_attributes_raw', DungeonRouteAttribute::class, 'dungeon_route_id'),
 
             new PivotRelationParser(DungeonRoute::class, 'affix_groups', DungeonRouteAffixGroup::class, 'dungeon_route_id'),
 

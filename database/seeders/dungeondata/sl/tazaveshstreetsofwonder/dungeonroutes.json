@@ -27,16 +27,16 @@
         "rating": null,
         "rating_count": 0,
         "created_at": "2022-11-21T22:31:21+00:00",
-        "playerspecializations": [],
-        "playerraces": [],
-        "playerclasses": [],
-        "routeattributesraw": [],
+        "player_specializations": [],
+        "player_races": [],
+        "player_classes": [],
+        "route_attributes_raw": [],
         "affix_groups": [
             {
                 "affix_group_id": 90
             }
         ],
-        "brushlines": [],
+        "brush_lines": [],
         "paths": [],
         "kill_zones": [
             {
@@ -367,7 +367,7 @@
             }
         ],
         "enemy_raid_markers": [],
-        "mapicons": [
+        "map_icons": [
             {
                 "floor_id": 101,
                 "map_icon_type_id": 2,
@@ -376,7 +376,7 @@
                 "comment": "You can shroud or invis pot and skip these two - you'll lose out on some stats though and need to make sure to activate portals when you find them later to give you the ability to recover from wipes!",
                 "permanent_tooltip": 0,
                 "seasonal_index": null,
-                "linkedawakenedobelisks": []
+                "linked_awakened_obelisks": []
             },
             {
                 "floor_id": 101,
@@ -386,7 +386,7 @@
                 "comment": "Keep moving this to avoid being locked in with the lasers.",
                 "permanent_tooltip": 0,
                 "seasonal_index": null,
-                "linkedawakenedobelisks": []
+                "linked_awakened_obelisks": []
             },
             {
                 "floor_id": 101,
@@ -396,7 +396,7 @@
                 "comment": "Kick Ancient Dread and don't be in front of these.",
                 "permanent_tooltip": 0,
                 "seasonal_index": null,
-                "linkedawakenedobelisks": []
+                "linked_awakened_obelisks": []
             },
             {
                 "floor_id": 101,
@@ -406,7 +406,7 @@
                 "comment": "This, along with all the other shady dealers, are personal preference if\/when to pull. You don't need the count but hte stats are potentially nice.",
                 "permanent_tooltip": 0,
                 "seasonal_index": null,
-                "linkedawakenedobelisks": []
+                "linked_awakened_obelisks": []
             }
         ]
     }

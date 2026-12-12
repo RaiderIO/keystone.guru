@@ -42,7 +42,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [],
+                "floor_couplings": [],
                 "dungeon_speedrun_required_npcs": []
             }
         ],
@@ -91,7 +91,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 175,
                         "floor1_id": 2,
@@ -124,7 +124,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 176,
                         "floor1_id": 3,
@@ -163,7 +163,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 178,
                         "floor1_id": 4,
@@ -202,7 +202,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 180,
                         "floor1_id": 5,
@@ -241,7 +241,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 182,
                         "floor1_id": 6,
@@ -280,7 +280,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 184,
                         "floor1_id": 7,
@@ -313,7 +313,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [],
+                "floor_couplings": [],
                 "dungeon_speedrun_required_npcs": []
             }
         ],
@@ -362,7 +362,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1160,
                         "floor1_id": 8,
@@ -395,7 +395,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1161,
                         "floor1_id": 9,
@@ -434,7 +434,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1163,
                         "floor1_id": 10,
@@ -473,7 +473,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1165,
                         "floor1_id": 11,
@@ -512,7 +512,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1167,
                         "floor1_id": 12,
@@ -545,7 +545,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [],
+                "floor_couplings": [],
                 "dungeon_speedrun_required_npcs": []
             }
         ],
@@ -594,7 +594,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [],
+                "floor_couplings": [],
                 "dungeon_speedrun_required_npcs": []
             }
         ],
@@ -643,7 +643,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [],
+                "floor_couplings": [],
                 "dungeon_speedrun_required_npcs": []
             }
         ],
@@ -692,7 +692,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [],
+                "floor_couplings": [],
                 "dungeon_speedrun_required_npcs": []
             }
         ],
@@ -741,7 +741,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 483,
                         "floor1_id": 17,
@@ -774,7 +774,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 520,
                         "floor1_id": 16,
@@ -813,7 +813,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 538,
                         "floor1_id": 18,
@@ -846,7 +846,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [],
+                "floor_couplings": [],
                 "dungeon_speedrun_required_npcs": []
             }
         ],
@@ -895,7 +895,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 350,
                         "floor1_id": 19,
@@ -940,7 +940,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 353,
                         "floor1_id": 20,
@@ -979,7 +979,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 355,
                         "floor1_id": 21,
@@ -1030,7 +1030,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 359,
                         "floor1_id": 22,
@@ -1075,7 +1075,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 362,
                         "floor1_id": 23,
@@ -1120,7 +1120,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 365,
                         "floor1_id": 24,
@@ -1165,7 +1165,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [],
+                "floor_couplings": [],
                 "dungeon_speedrun_required_npcs": []
             }
         ],
@@ -1214,7 +1214,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 193,
                         "floor1_id": 25,
@@ -1247,7 +1247,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 196,
                         "floor1_id": 26,
@@ -1286,7 +1286,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 195,
                         "floor1_id": 27,
@@ -1319,7 +1319,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [],
+                "floor_couplings": [],
                 "dungeon_speedrun_required_npcs": []
             }
         ],
@@ -1368,7 +1368,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [],
+                "floor_couplings": [],
                 "dungeon_speedrun_required_npcs": []
             }
         ],
@@ -1417,7 +1417,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 389,
                         "floor1_id": 29,
@@ -1450,7 +1450,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 379,
                         "floor1_id": 30,
@@ -1489,7 +1489,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 377,
                         "floor1_id": 31,
@@ -1528,7 +1528,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 381,
                         "floor1_id": 32,
@@ -1567,7 +1567,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 383,
                         "floor1_id": 33,
@@ -1606,7 +1606,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 385,
                         "floor1_id": 34,
@@ -1645,7 +1645,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1168,
                         "floor1_id": 35,
@@ -1684,7 +1684,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 329,
                         "floor1_id": 36,
@@ -1717,7 +1717,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [],
+                "floor_couplings": [],
                 "dungeon_speedrun_required_npcs": []
             }
         ],
@@ -1766,7 +1766,7 @@
                 "zoom_max": 7,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [],
+                "floor_couplings": [],
                 "dungeon_speedrun_required_npcs": []
             },
             {
@@ -1792,7 +1792,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [],
+                "floor_couplings": [],
                 "dungeon_speedrun_required_npcs": []
             }
         ],
@@ -1841,7 +1841,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 189,
                         "floor1_id": 38,
@@ -1874,7 +1874,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 190,
                         "floor1_id": 39,
@@ -1913,7 +1913,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 192,
                         "floor1_id": 40,
@@ -1946,7 +1946,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [],
+                "floor_couplings": [],
                 "dungeon_speedrun_required_npcs": []
             }
         ],
@@ -1995,7 +1995,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 543,
                         "floor1_id": 41,
@@ -2028,7 +2028,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 544,
                         "floor1_id": 42,
@@ -2084,7 +2084,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [],
+                "floor_couplings": [],
                 "dungeon_speedrun_required_npcs": []
             }
         ],
@@ -2133,7 +2133,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [],
+                "floor_couplings": [],
                 "dungeon_speedrun_required_npcs": []
             },
             {
@@ -2159,7 +2159,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [],
+                "floor_couplings": [],
                 "dungeon_speedrun_required_npcs": []
             }
         ],
@@ -2208,7 +2208,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 550,
                         "floor1_id": 45,
@@ -2241,7 +2241,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 551,
                         "floor1_id": 46,
@@ -2297,7 +2297,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [],
+                "floor_couplings": [],
                 "dungeon_speedrun_required_npcs": []
             },
             {
@@ -2323,7 +2323,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [],
+                "floor_couplings": [],
                 "dungeon_speedrun_required_npcs": []
             }
         ],
@@ -2378,7 +2378,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 552,
                         "floor1_id": 48,
@@ -2411,7 +2411,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 553,
                         "floor1_id": 49,
@@ -2444,7 +2444,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [],
+                "floor_couplings": [],
                 "dungeon_speedrun_required_npcs": []
             }
         ],
@@ -2493,7 +2493,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [],
+                "floor_couplings": [],
                 "dungeon_speedrun_required_npcs": []
             }
         ],
@@ -2542,7 +2542,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 554,
                         "floor1_id": 51,
@@ -2575,7 +2575,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 555,
                         "floor1_id": 52,
@@ -2631,7 +2631,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 556,
                         "floor1_id": 53,
@@ -2664,7 +2664,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 557,
                         "floor1_id": 54,
@@ -2703,7 +2703,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 559,
                         "floor1_id": 55,
@@ -2742,7 +2742,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 561,
                         "floor1_id": 56,
@@ -2781,7 +2781,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 563,
                         "floor1_id": 57,
@@ -2820,7 +2820,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 565,
                         "floor1_id": 58,
@@ -2859,7 +2859,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 567,
                         "floor1_id": 59,
@@ -2915,7 +2915,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 568,
                         "floor1_id": 60,
@@ -2954,7 +2954,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 570,
                         "floor1_id": 61,
@@ -2987,7 +2987,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 571,
                         "floor1_id": 62,
@@ -3026,7 +3026,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 573,
                         "floor1_id": 63,
@@ -3065,7 +3065,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 903,
                         "floor1_id": 64,
@@ -3098,7 +3098,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [],
+                "floor_couplings": [],
                 "dungeon_speedrun_required_npcs": []
             }
         ],
@@ -3147,7 +3147,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 545,
                         "floor1_id": 65,
@@ -3180,7 +3180,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 34,
                         "floor1_id": 66,
@@ -3236,7 +3236,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 546,
                         "floor1_id": 67,
@@ -3269,7 +3269,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 547,
                         "floor1_id": 68,
@@ -3308,7 +3308,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 549,
                         "floor1_id": 69,
@@ -3341,7 +3341,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [],
+                "floor_couplings": [],
                 "dungeon_speedrun_required_npcs": []
             }
         ],
@@ -3390,7 +3390,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 576,
                         "floor1_id": 70,
@@ -3423,7 +3423,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 577,
                         "floor1_id": 71,
@@ -3479,7 +3479,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [],
+                "floor_couplings": [],
                 "dungeon_speedrun_required_npcs": []
             }
         ],
@@ -3528,7 +3528,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 120,
                         "floor1_id": 73,
@@ -3573,7 +3573,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 123,
                         "floor1_id": 74,
@@ -3606,7 +3606,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 233,
                         "floor1_id": 75,
@@ -3639,7 +3639,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 125,
                         "floor1_id": 76,
@@ -3695,7 +3695,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 126,
                         "floor1_id": 77,
@@ -3728,7 +3728,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 260,
                         "floor1_id": 78,
@@ -3767,7 +3767,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 262,
                         "floor1_id": 79,
@@ -3800,7 +3800,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [],
+                "floor_couplings": [],
                 "dungeon_speedrun_required_npcs": []
             }
         ],
@@ -3849,7 +3849,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [],
+                "floor_couplings": [],
                 "dungeon_speedrun_required_npcs": []
             },
             {
@@ -3875,7 +3875,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [],
+                "floor_couplings": [],
                 "dungeon_speedrun_required_npcs": []
             }
         ],
@@ -3924,7 +3924,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 130,
                         "floor1_id": 81,
@@ -3957,7 +3957,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 237,
                         "floor1_id": 82,
@@ -4013,7 +4013,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 132,
                         "floor1_id": 83,
@@ -4046,7 +4046,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 238,
                         "floor1_id": 84,
@@ -4102,7 +4102,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 239,
                         "floor1_id": 85,
@@ -4135,7 +4135,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 240,
                         "floor1_id": 86,
@@ -4174,7 +4174,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 242,
                         "floor1_id": 87,
@@ -4213,7 +4213,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 244,
                         "floor1_id": 88,
@@ -4269,7 +4269,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 245,
                         "floor1_id": 89,
@@ -4302,7 +4302,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 246,
                         "floor1_id": 90,
@@ -4341,7 +4341,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 248,
                         "floor1_id": 91,
@@ -4374,7 +4374,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [],
+                "floor_couplings": [],
                 "dungeon_speedrun_required_npcs": []
             }
         ],
@@ -4423,7 +4423,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 249,
                         "floor1_id": 92,
@@ -4456,7 +4456,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 250,
                         "floor1_id": 93,
@@ -4501,7 +4501,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 253,
                         "floor1_id": 94,
@@ -4534,7 +4534,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1109,
                         "floor1_id": 96,
@@ -4573,7 +4573,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1111,
                         "floor1_id": 95,
@@ -4612,7 +4612,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [],
+                "floor_couplings": [],
                 "dungeon_speedrun_required_npcs": []
             }
         ],
@@ -4661,7 +4661,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 215,
                         "floor1_id": 101,
@@ -4706,7 +4706,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1157,
                         "floor1_id": 102,
@@ -4739,7 +4739,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1158,
                         "floor1_id": 103,
@@ -4772,7 +4772,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1159,
                         "floor1_id": 104,
@@ -4805,7 +4805,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [],
+                "floor_couplings": [],
                 "dungeon_speedrun_required_npcs": []
             }
         ],
@@ -4854,7 +4854,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 232,
                         "floor1_id": 97,
@@ -4887,7 +4887,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 227,
                         "floor1_id": 98,
@@ -4926,7 +4926,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 229,
                         "floor1_id": 99,
@@ -4965,7 +4965,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 231,
                         "floor1_id": 100,
@@ -4998,7 +4998,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [],
+                "floor_couplings": [],
                 "dungeon_speedrun_required_npcs": []
             }
         ],
@@ -5047,7 +5047,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [],
+                "floor_couplings": [],
                 "dungeon_speedrun_required_npcs": []
             }
         ],
@@ -5096,7 +5096,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [],
+                "floor_couplings": [],
                 "dungeon_speedrun_required_npcs": []
             }
         ],
@@ -5145,7 +5145,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [],
+                "floor_couplings": [],
                 "dungeon_speedrun_required_npcs": []
             }
         ],
@@ -5194,7 +5194,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 346,
                         "floor1_id": 106,
@@ -5227,7 +5227,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 371,
                         "floor1_id": 107,
@@ -5266,7 +5266,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 368,
                         "floor1_id": 108,
@@ -5305,7 +5305,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 370,
                         "floor1_id": 109,
@@ -5361,7 +5361,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [],
+                "floor_couplings": [],
                 "dungeon_speedrun_required_npcs": []
             }
         ],
@@ -5410,7 +5410,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 484,
                         "floor1_id": 111,
@@ -5443,7 +5443,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 402,
                         "floor1_id": 112,
@@ -5482,7 +5482,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 485,
                         "floor1_id": 113,
@@ -5538,7 +5538,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 404,
                         "floor1_id": 114,
@@ -5571,7 +5571,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 405,
                         "floor1_id": 115,
@@ -5627,7 +5627,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [],
+                "floor_couplings": [],
                 "dungeon_speedrun_required_npcs": []
             }
         ],
@@ -5676,7 +5676,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 399,
                         "floor1_id": 117,
@@ -5709,7 +5709,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 400,
                         "floor1_id": 118,
@@ -5765,7 +5765,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [],
+                "floor_couplings": [],
                 "dungeon_speedrun_required_npcs": []
             }
         ],
@@ -5814,7 +5814,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [],
+                "floor_couplings": [],
                 "dungeon_speedrun_required_npcs": []
             }
         ],
@@ -5863,7 +5863,7 @@
                 "zoom_max": 10,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [],
+                "floor_couplings": [],
                 "dungeon_speedrun_required_npcs": []
             },
             {
@@ -5889,7 +5889,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [],
+                "floor_couplings": [],
                 "dungeon_speedrun_required_npcs": []
             }
         ],
@@ -5938,7 +5938,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 412,
                         "floor1_id": 122,
@@ -5971,7 +5971,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 413,
                         "floor1_id": 123,
@@ -6027,7 +6027,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [],
+                "floor_couplings": [],
                 "dungeon_speedrun_required_npcs": []
             }
         ],
@@ -6076,7 +6076,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [],
+                "floor_couplings": [],
                 "dungeon_speedrun_required_npcs": []
             }
         ],
@@ -6125,7 +6125,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 414,
                         "floor1_id": 126,
@@ -6158,7 +6158,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 415,
                         "floor1_id": 127,
@@ -6197,7 +6197,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 394,
                         "floor1_id": 128,
@@ -6236,7 +6236,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 396,
                         "floor1_id": 129,
@@ -6275,7 +6275,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 398,
                         "floor1_id": 130,
@@ -6331,7 +6331,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [],
+                "floor_couplings": [],
                 "dungeon_speedrun_required_npcs": []
             }
         ],
@@ -6380,7 +6380,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [],
+                "floor_couplings": [],
                 "dungeon_speedrun_required_npcs": []
             }
         ],
@@ -6429,7 +6429,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 408,
                         "floor1_id": 133,
@@ -6462,7 +6462,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 409,
                         "floor1_id": 134,
@@ -6501,7 +6501,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 411,
                         "floor1_id": 135,
@@ -6557,7 +6557,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 407,
                         "floor1_id": 136,
@@ -6590,7 +6590,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 406,
                         "floor1_id": 137,
@@ -6646,7 +6646,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 649,
                         "floor1_id": 176,
@@ -6685,7 +6685,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 660,
                         "floor1_id": 177,
@@ -6736,7 +6736,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 669,
                         "floor1_id": 178,
@@ -6775,7 +6775,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 685,
                         "floor1_id": 179,
@@ -6808,7 +6808,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 681,
                         "floor1_id": 180,
@@ -6865,7 +6865,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 673,
                         "floor1_id": 181,
@@ -6904,7 +6904,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 678,
                         "floor1_id": 182,
@@ -6943,7 +6943,7 @@
                 "zoom_max": null,
                 "active": 0,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 761,
                         "floor1_id": 183,
@@ -7010,7 +7010,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [],
+                "floor_couplings": [],
                 "dungeon_speedrun_required_npcs": []
             }
         ],
@@ -7059,7 +7059,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 460,
                         "floor1_id": 138,
@@ -7207,7 +7207,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 463,
                         "floor1_id": 139,
@@ -7333,7 +7333,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 466,
                         "floor1_id": 140,
@@ -7473,7 +7473,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 472,
                         "floor1_id": 141,
@@ -7602,7 +7602,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 475,
                         "floor1_id": 142,
@@ -7659,7 +7659,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 417,
                         "floor1_id": 143,
@@ -7726,7 +7726,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [],
+                "floor_couplings": [],
                 "dungeon_speedrun_required_npcs": []
             },
             {
@@ -7752,7 +7752,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [],
+                "floor_couplings": [],
                 "dungeon_speedrun_required_npcs": []
             }
         ],
@@ -7801,7 +7801,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [],
+                "floor_couplings": [],
                 "dungeon_speedrun_required_npcs": []
             }
         ],
@@ -7850,7 +7850,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [],
+                "floor_couplings": [],
                 "dungeon_speedrun_required_npcs": []
             }
         ],
@@ -7899,7 +7899,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [],
+                "floor_couplings": [],
                 "dungeon_speedrun_required_npcs": []
             }
         ],
@@ -7948,7 +7948,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 522,
                         "floor1_id": 167,
@@ -8015,7 +8015,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 524,
                         "floor1_id": 168,
@@ -8165,7 +8165,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 530,
                         "floor1_id": 169,
@@ -8503,7 +8503,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 535,
                         "floor1_id": 170,
@@ -8675,7 +8675,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 534,
                         "floor1_id": 171,
@@ -8708,7 +8708,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 537,
                         "floor1_id": 172,
@@ -8775,7 +8775,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [],
+                "floor_couplings": [],
                 "dungeon_speedrun_required_npcs": []
             }
         ],
@@ -8824,7 +8824,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 965,
                         "floor1_id": 144,
@@ -8863,7 +8863,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 967,
                         "floor1_id": 145,
@@ -8896,7 +8896,7 @@
                 "zoom_max": null,
                 "active": 0,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 968,
                         "floor1_id": 146,
@@ -8929,7 +8929,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 969,
                         "floor1_id": 280,
@@ -8997,7 +8997,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 492,
                         "floor1_id": 147,
@@ -9030,7 +9030,7 @@
                 "zoom_max": null,
                 "active": 0,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 648,
                         "floor1_id": 148,
@@ -9063,7 +9063,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 939,
                         "floor1_id": 281,
@@ -9125,7 +9125,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 494,
                         "floor1_id": 149,
@@ -9158,7 +9158,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 495,
                         "floor1_id": 150,
@@ -9191,7 +9191,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 910,
                         "floor1_id": 274,
@@ -9253,7 +9253,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 541,
                         "floor1_id": 151,
@@ -9286,7 +9286,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 542,
                         "floor1_id": 152,
@@ -9319,7 +9319,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 916,
                         "floor1_id": 275,
@@ -9381,7 +9381,7 @@
                 "zoom_max": 10,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [],
+                "floor_couplings": [],
                 "dungeon_speedrun_required_npcs": []
             },
             {
@@ -9407,7 +9407,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 949,
                         "floor1_id": 278,
@@ -9463,7 +9463,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 498,
                         "floor1_id": 154,
@@ -9496,7 +9496,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 499,
                         "floor1_id": 155,
@@ -9529,7 +9529,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 918,
                         "floor1_id": 276,
@@ -9591,7 +9591,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 639,
                         "floor1_id": 156,
@@ -9624,7 +9624,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 640,
                         "floor1_id": 157,
@@ -9663,7 +9663,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 642,
                         "floor1_id": 158,
@@ -9702,7 +9702,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 644,
                         "floor1_id": 159,
@@ -9741,7 +9741,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 646,
                         "floor1_id": 160,
@@ -9774,7 +9774,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 925,
                         "floor1_id": 277,
@@ -9854,7 +9854,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 487,
                         "floor1_id": 161,
@@ -9887,7 +9887,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 486,
                         "floor1_id": 162,
@@ -9920,7 +9920,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 931,
                         "floor1_id": 279,
@@ -9982,7 +9982,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 513,
                         "floor1_id": 163,
@@ -10015,7 +10015,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 516,
                         "floor1_id": 164,
@@ -10054,7 +10054,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 510,
                         "floor1_id": 165,
@@ -10110,7 +10110,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [],
+                "floor_couplings": [],
                 "dungeon_speedrun_required_npcs": []
             }
         ],
@@ -10159,7 +10159,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [],
+                "floor_couplings": [],
                 "dungeon_speedrun_required_npcs": []
             }
         ],
@@ -10208,7 +10208,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 713,
                         "floor1_id": 191,
@@ -10241,7 +10241,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 714,
                         "floor1_id": 192,
@@ -10280,7 +10280,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 580,
                         "floor1_id": 193,
@@ -10336,7 +10336,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 721,
                         "floor1_id": 194,
@@ -10369,7 +10369,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 722,
                         "floor1_id": 195,
@@ -10425,7 +10425,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 716,
                         "floor1_id": 196,
@@ -10458,7 +10458,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 717,
                         "floor1_id": 197,
@@ -10514,7 +10514,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 636,
                         "floor1_id": 199,
@@ -10553,7 +10553,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 589,
                         "floor1_id": 200,
@@ -10586,7 +10586,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 592,
                         "floor1_id": 201,
@@ -10642,7 +10642,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 594,
                         "floor1_id": 204,
@@ -10675,7 +10675,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 595,
                         "floor1_id": 205,
@@ -10714,7 +10714,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 598,
                         "floor1_id": 206,
@@ -10753,7 +10753,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 600,
                         "floor1_id": 207,
@@ -10809,7 +10809,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 764,
                         "floor1_id": 208,
@@ -10848,7 +10848,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 609,
                         "floor1_id": 209,
@@ -10887,7 +10887,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 623,
                         "floor1_id": 210,
@@ -10938,7 +10938,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 614,
                         "floor1_id": 211,
@@ -10977,7 +10977,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 620,
                         "floor1_id": 212,
@@ -11022,7 +11022,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 627,
                         "floor1_id": 213,
@@ -11084,7 +11084,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 629,
                         "floor1_id": 214,
@@ -11117,7 +11117,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 631,
                         "floor1_id": 215,
@@ -11173,7 +11173,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [],
+                "floor_couplings": [],
                 "dungeon_speedrun_required_npcs": []
             }
         ],
@@ -11222,7 +11222,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [],
+                "floor_couplings": [],
                 "dungeon_speedrun_required_npcs": []
             }
         ],
@@ -11271,7 +11271,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [],
+                "floor_couplings": [],
                 "dungeon_speedrun_required_npcs": []
             }
         ],
@@ -11320,7 +11320,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [],
+                "floor_couplings": [],
                 "dungeon_speedrun_required_npcs": []
             }
         ],
@@ -11369,7 +11369,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [],
+                "floor_couplings": [],
                 "dungeon_speedrun_required_npcs": []
             }
         ],
@@ -11418,7 +11418,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [],
+                "floor_couplings": [],
                 "dungeon_speedrun_required_npcs": []
             }
         ],
@@ -11467,7 +11467,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [],
+                "floor_couplings": [],
                 "dungeon_speedrun_required_npcs": []
             }
         ],
@@ -11516,7 +11516,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 723,
                         "floor1_id": 223,
@@ -11549,7 +11549,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 730,
                         "floor1_id": 224,
@@ -11594,7 +11594,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 734,
                         "floor1_id": 225,
@@ -11633,7 +11633,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 736,
                         "floor1_id": 226,
@@ -11695,7 +11695,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 699,
                         "floor1_id": 227,
@@ -11734,7 +11734,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 690,
                         "floor1_id": 228,
@@ -11773,7 +11773,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 704,
                         "floor1_id": 229,
@@ -11812,7 +11812,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 718,
                         "floor1_id": 230,
@@ -11851,7 +11851,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 710,
                         "floor1_id": 231,
@@ -11890,7 +11890,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 720,
                         "floor1_id": 232,
@@ -11923,7 +11923,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 702,
                         "floor1_id": 233,
@@ -11985,7 +11985,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 632,
                         "floor1_id": 234,
@@ -12018,7 +12018,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 633,
                         "floor1_id": 235,
@@ -12074,7 +12074,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [],
+                "floor_couplings": [],
                 "dungeon_speedrun_required_npcs": []
             }
         ],
@@ -12123,7 +12123,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 745,
                         "floor1_id": 242,
@@ -12156,7 +12156,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 748,
                         "floor1_id": 243,
@@ -12195,7 +12195,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 741,
                         "floor1_id": 244,
@@ -12246,7 +12246,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 738,
                         "floor1_id": 237,
@@ -12279,7 +12279,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 750,
                         "floor1_id": 245,
@@ -12341,7 +12341,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 634,
                         "floor1_id": 238,
@@ -12374,7 +12374,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 635,
                         "floor1_id": 239,
@@ -12430,7 +12430,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [],
+                "floor_couplings": [],
                 "dungeon_speedrun_required_npcs": []
             }
         ],
@@ -12479,7 +12479,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [],
+                "floor_couplings": [],
                 "dungeon_speedrun_required_npcs": []
             }
         ],
@@ -12528,7 +12528,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [],
+                "floor_couplings": [],
                 "dungeon_speedrun_required_npcs": []
             }
         ],
@@ -12577,7 +12577,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 586,
                         "floor1_id": 202,
@@ -12610,7 +12610,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 587,
                         "floor1_id": 203,
@@ -12666,7 +12666,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 757,
                         "floor1_id": 246,
@@ -12699,7 +12699,7 @@
                 "zoom_max": null,
                 "active": 0,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 760,
                         "floor1_id": 247,
@@ -12755,7 +12755,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 755,
                         "floor1_id": 248,
@@ -12788,7 +12788,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 756,
                         "floor1_id": 249,
@@ -12821,7 +12821,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [],
+                "floor_couplings": [],
                 "dungeon_speedrun_required_npcs": []
             }
         ],
@@ -12870,7 +12870,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 770,
                         "floor1_id": 250,
@@ -12903,7 +12903,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 771,
                         "floor1_id": 251,
@@ -12942,7 +12942,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 767,
                         "floor1_id": 252,
@@ -12998,7 +12998,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 841,
                         "floor1_id": 253,
@@ -13031,7 +13031,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 861,
                         "floor1_id": 254,
@@ -13070,7 +13070,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 863,
                         "floor1_id": 255,
@@ -13115,7 +13115,7 @@
                 "zoom_max": null,
                 "active": 0,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 866,
                         "floor1_id": 256,
@@ -13154,7 +13154,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 850,
                         "floor1_id": 257,
@@ -13193,7 +13193,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 852,
                         "floor1_id": 265,
@@ -13273,7 +13273,7 @@
                 "zoom_max": null,
                 "active": 0,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 871,
                         "floor1_id": 258,
@@ -13312,7 +13312,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 898,
                         "floor1_id": 259,
@@ -13357,7 +13357,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 886,
                         "floor1_id": 260,
@@ -13402,7 +13402,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 896,
                         "floor1_id": 261,
@@ -13441,7 +13441,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 901,
                         "floor1_id": 262,
@@ -13480,7 +13480,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 893,
                         "floor1_id": 263,
@@ -13525,7 +13525,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 883,
                         "floor1_id": 264,
@@ -13570,7 +13570,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 834,
                         "floor1_id": 266,
@@ -13662,7 +13662,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 904,
                         "floor1_id": 270,
@@ -13695,7 +13695,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 905,
                         "floor1_id": 271,
@@ -13766,7 +13766,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 907,
                         "floor1_id": 272,
@@ -13850,7 +13850,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 909,
                         "floor1_id": 273,
@@ -13944,7 +13944,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 972,
                         "floor1_id": 282,
@@ -13977,7 +13977,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 973,
                         "floor1_id": 283,
@@ -14010,7 +14010,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [],
+                "floor_couplings": [],
                 "dungeon_speedrun_required_npcs": []
             }
         ],
@@ -14059,7 +14059,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [],
+                "floor_couplings": [],
                 "dungeon_speedrun_required_npcs": []
             }
         ],
@@ -14108,7 +14108,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 976,
                         "floor1_id": 286,
@@ -14141,7 +14141,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 977,
                         "floor1_id": 287,
@@ -14174,7 +14174,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [],
+                "floor_couplings": [],
                 "dungeon_speedrun_required_npcs": []
             }
         ],
@@ -14223,7 +14223,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1040,
                         "floor1_id": 289,
@@ -14256,7 +14256,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1041,
                         "floor1_id": 370,
@@ -14289,7 +14289,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [],
+                "floor_couplings": [],
                 "dungeon_speedrun_required_npcs": []
             }
         ],
@@ -14338,7 +14338,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1102,
                         "floor1_id": 290,
@@ -14371,7 +14371,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1061,
                         "floor1_id": 291,
@@ -14404,7 +14404,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [],
+                "floor_couplings": [],
                 "dungeon_speedrun_required_npcs": []
             }
         ],
@@ -14453,7 +14453,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [],
+                "floor_couplings": [],
                 "dungeon_speedrun_required_npcs": []
             },
             {
@@ -14479,7 +14479,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [],
+                "floor_couplings": [],
                 "dungeon_speedrun_required_npcs": []
             }
         ],
@@ -14528,7 +14528,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1042,
                         "floor1_id": 294,
@@ -14573,7 +14573,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1049,
                         "floor1_id": 295,
@@ -14618,7 +14618,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1089,
                         "floor1_id": 296,
@@ -14657,7 +14657,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1054,
                         "floor1_id": 297,
@@ -14708,7 +14708,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1058,
                         "floor1_id": 298,
@@ -14747,7 +14747,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 964,
                         "floor1_id": 299,
@@ -14780,7 +14780,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [],
+                "floor_couplings": [],
                 "dungeon_speedrun_required_npcs": []
             }
         ],
@@ -14829,7 +14829,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [],
+                "floor_couplings": [],
                 "dungeon_speedrun_required_npcs": []
             },
             {
@@ -14855,7 +14855,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [],
+                "floor_couplings": [],
                 "dungeon_speedrun_required_npcs": []
             }
         ],
@@ -14904,7 +14904,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [],
+                "floor_couplings": [],
                 "dungeon_speedrun_required_npcs": []
             },
             {
@@ -14930,7 +14930,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [],
+                "floor_couplings": [],
                 "dungeon_speedrun_required_npcs": []
             }
         ],
@@ -14979,7 +14979,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [],
+                "floor_couplings": [],
                 "dungeon_speedrun_required_npcs": [
                     {
                         "id": 95,
@@ -15129,7 +15129,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 998,
                         "floor1_id": 310,
@@ -15162,7 +15162,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 988,
                         "floor1_id": 311,
@@ -15235,7 +15235,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 995,
                         "floor1_id": 312,
@@ -15297,7 +15297,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 997,
                         "floor1_id": 313,
@@ -15359,7 +15359,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [],
+                "floor_couplings": [],
                 "dungeon_speedrun_required_npcs": []
             }
         ],
@@ -15414,7 +15414,7 @@
                 "zoom_max": 7,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1001,
                         "floor1_id": 315,
@@ -15453,7 +15453,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 986,
                         "floor1_id": 316,
@@ -15486,7 +15486,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 987,
                         "floor1_id": 317,
@@ -15548,7 +15548,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [],
+                "floor_couplings": [],
                 "dungeon_speedrun_required_npcs": []
             },
             {
@@ -15574,7 +15574,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [],
+                "floor_couplings": [],
                 "dungeon_speedrun_required_npcs": []
             },
             {
@@ -15600,7 +15600,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [],
+                "floor_couplings": [],
                 "dungeon_speedrun_required_npcs": []
             },
             {
@@ -15626,7 +15626,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [],
+                "floor_couplings": [],
                 "dungeon_speedrun_required_npcs": []
             },
             {
@@ -15652,7 +15652,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [],
+                "floor_couplings": [],
                 "dungeon_speedrun_required_npcs": []
             },
             {
@@ -15678,7 +15678,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [],
+                "floor_couplings": [],
                 "dungeon_speedrun_required_npcs": []
             },
             {
@@ -15704,7 +15704,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [],
+                "floor_couplings": [],
                 "dungeon_speedrun_required_npcs": []
             }
         ],
@@ -15759,7 +15759,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [],
+                "floor_couplings": [],
                 "dungeon_speedrun_required_npcs": []
             }
         ],
@@ -15808,7 +15808,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [],
+                "floor_couplings": [],
                 "dungeon_speedrun_required_npcs": []
             }
         ],
@@ -15857,7 +15857,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1031,
                         "floor1_id": 328,
@@ -16034,7 +16034,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1028,
                         "floor1_id": 327,
@@ -16073,7 +16073,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1015,
                         "floor1_id": 329,
@@ -16135,7 +16135,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1071,
                         "floor1_id": 334,
@@ -16239,7 +16239,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1074,
                         "floor1_id": 335,
@@ -16354,7 +16354,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1077,
                         "floor1_id": 336,
@@ -16505,7 +16505,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1080,
                         "floor1_id": 337,
@@ -16584,7 +16584,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1083,
                         "floor1_id": 338,
@@ -16686,7 +16686,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1088,
                         "floor1_id": 339,
@@ -16753,7 +16753,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [],
+                "floor_couplings": [],
                 "dungeon_speedrun_required_npcs": []
             },
             {
@@ -16779,7 +16779,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [],
+                "floor_couplings": [],
                 "dungeon_speedrun_required_npcs": []
             }
         ],
@@ -16828,7 +16828,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1129,
                         "floor1_id": 342,
@@ -16867,7 +16867,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1123,
                         "floor1_id": 343,
@@ -16906,7 +16906,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1152,
                         "floor1_id": 344,
@@ -16968,7 +16968,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1145,
                         "floor1_id": 345,
@@ -17001,7 +17001,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1146,
                         "floor1_id": 346,
@@ -17057,7 +17057,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1143,
                         "floor1_id": 347,
@@ -17090,7 +17090,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1144,
                         "floor1_id": 348,
@@ -17146,7 +17146,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1147,
                         "floor1_id": 349,
@@ -17179,7 +17179,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1149,
                         "floor1_id": 350,
@@ -17218,7 +17218,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [],
+                "floor_couplings": [],
                 "dungeon_speedrun_required_npcs": []
             },
             {
@@ -17244,7 +17244,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1151,
                         "floor1_id": 352,
@@ -17300,7 +17300,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1133,
                         "floor1_id": 353,
@@ -17345,7 +17345,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1131,
                         "floor1_id": 354,
@@ -17378,7 +17378,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1137,
                         "floor1_id": 355,
@@ -17411,7 +17411,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1155,
                         "floor1_id": 356,
@@ -17444,7 +17444,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [],
+                "floor_couplings": [],
                 "dungeon_speedrun_required_npcs": []
             }
         ],
@@ -17493,7 +17493,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1156,
                         "floor1_id": 357,
@@ -17526,7 +17526,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1138,
                         "floor1_id": 358,
@@ -17559,7 +17559,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1139,
                         "floor1_id": 359,
@@ -17598,7 +17598,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [],
+                "floor_couplings": [],
                 "dungeon_speedrun_required_npcs": []
             }
         ],
@@ -17647,7 +17647,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1113,
                         "floor1_id": 360,
@@ -17680,7 +17680,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1115,
                         "floor1_id": 361,
@@ -17719,7 +17719,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1118,
                         "floor1_id": 362,
@@ -17758,7 +17758,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1120,
                         "floor1_id": 363,
@@ -17814,7 +17814,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1032,
                         "floor1_id": 364,
@@ -17847,7 +17847,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1033,
                         "floor1_id": 365,
@@ -17886,7 +17886,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1035,
                         "floor1_id": 366,
@@ -17925,7 +17925,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1037,
                         "floor1_id": 367,
@@ -17981,7 +17981,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1062,
                         "floor1_id": 372,
@@ -18014,7 +18014,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1063,
                         "floor1_id": 373,
@@ -18047,7 +18047,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [],
+                "floor_couplings": [],
                 "dungeon_speedrun_required_npcs": []
             }
         ],
@@ -18096,7 +18096,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1093,
                         "floor1_id": 375,
@@ -18135,7 +18135,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1105,
                         "floor1_id": 376,
@@ -18174,7 +18174,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1095,
                         "floor1_id": 377,
@@ -18207,7 +18207,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1098,
                         "floor1_id": 378,
@@ -18246,7 +18246,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1108,
                         "floor1_id": 379,
@@ -18302,7 +18302,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [],
+                "floor_couplings": [],
                 "dungeon_speedrun_required_npcs": []
             },
             {
@@ -18328,7 +18328,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [],
+                "floor_couplings": [],
                 "dungeon_speedrun_required_npcs": []
             }
         ],
@@ -18377,7 +18377,7 @@
                 "zoom_max": null,
                 "active": 0,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1222,
                         "floor1_id": 393,
@@ -18416,7 +18416,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1172,
                         "floor1_id": 394,
@@ -18455,7 +18455,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1340,
                         "floor1_id": 395,
@@ -18494,7 +18494,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [],
+                "floor_couplings": [],
                 "dungeon_speedrun_required_npcs": []
             }
         ],
@@ -18543,7 +18543,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1232,
                         "floor1_id": 397,
@@ -18576,7 +18576,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1233,
                         "floor1_id": 396,
@@ -18615,7 +18615,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1245,
                         "floor1_id": 398,
@@ -18654,7 +18654,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1247,
                         "floor1_id": 431,
@@ -18693,7 +18693,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1251,
                         "floor1_id": 432,
@@ -18732,7 +18732,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1237,
                         "floor1_id": 399,
@@ -18771,7 +18771,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1189,
                         "floor1_id": 400,
@@ -18810,7 +18810,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1191,
                         "floor1_id": 401,
@@ -18849,7 +18849,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1193,
                         "floor1_id": 402,
@@ -18882,7 +18882,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [],
+                "floor_couplings": [],
                 "dungeon_speedrun_required_npcs": []
             }
         ],
@@ -18931,7 +18931,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [],
+                "floor_couplings": [],
                 "dungeon_speedrun_required_npcs": []
             },
             {
@@ -18957,7 +18957,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [],
+                "floor_couplings": [],
                 "dungeon_speedrun_required_npcs": []
             }
         ],
@@ -19006,7 +19006,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1195,
                         "floor1_id": 404,
@@ -19039,7 +19039,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1196,
                         "floor1_id": 405,
@@ -19078,7 +19078,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1198,
                         "floor1_id": 406,
@@ -19111,7 +19111,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [],
+                "floor_couplings": [],
                 "dungeon_speedrun_required_npcs": []
             }
         ],
@@ -19160,7 +19160,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [],
+                "floor_couplings": [],
                 "dungeon_speedrun_required_npcs": []
             }
         ],
@@ -19209,7 +19209,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [],
+                "floor_couplings": [],
                 "dungeon_speedrun_required_npcs": []
             },
             {
@@ -19235,7 +19235,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [],
+                "floor_couplings": [],
                 "dungeon_speedrun_required_npcs": []
             }
         ],
@@ -19284,7 +19284,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1342,
                         "floor1_id": 454,
@@ -19317,7 +19317,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1343,
                         "floor1_id": 455,
@@ -19356,7 +19356,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1345,
                         "floor1_id": 456,
@@ -19389,7 +19389,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [],
+                "floor_couplings": [],
                 "dungeon_speedrun_required_npcs": []
             }
         ],
@@ -19438,7 +19438,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1279,
                         "floor1_id": 410,
@@ -19489,7 +19489,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1283,
                         "floor1_id": 411,
@@ -19534,7 +19534,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1204,
                         "floor1_id": 412,
@@ -19573,7 +19573,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1264,
                         "floor1_id": 413,
@@ -19618,7 +19618,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1209,
                         "floor1_id": 414,
@@ -19657,7 +19657,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1267,
                         "floor1_id": 415,
@@ -19702,7 +19702,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1214,
                         "floor1_id": 416,
@@ -19741,7 +19741,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [],
+                "floor_couplings": [],
                 "dungeon_speedrun_required_npcs": []
             }
         ],
@@ -19790,7 +19790,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1273,
                         "floor1_id": 417,
@@ -19823,7 +19823,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1274,
                         "floor1_id": 418,
@@ -19856,7 +19856,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [],
+                "floor_couplings": [],
                 "dungeon_speedrun_required_npcs": []
             }
         ],
@@ -19905,7 +19905,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1225,
                         "floor1_id": 427,
@@ -19944,7 +19944,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1227,
                         "floor1_id": 428,
@@ -19977,7 +19977,7 @@
                 "zoom_max": null,
                 "active": 0,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1228,
                         "floor1_id": 429,
@@ -20010,7 +20010,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [],
+                "floor_couplings": [],
                 "dungeon_speedrun_required_npcs": []
             }
         ],
@@ -20059,7 +20059,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1286,
                         "floor1_id": 433,
@@ -20119,7 +20119,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1293,
                         "floor1_id": 434,
@@ -20158,7 +20158,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1295,
                         "floor1_id": 435,
@@ -20248,7 +20248,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1289,
                         "floor1_id": 436,
@@ -20355,7 +20355,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1300,
                         "floor1_id": 437,
@@ -20406,7 +20406,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1302,
                         "floor1_id": 438,
@@ -20466,7 +20466,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1305,
                         "floor1_id": 439,
@@ -20505,7 +20505,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1309,
                         "floor1_id": 440,
@@ -20544,7 +20544,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1311,
                         "floor1_id": 441,
@@ -20650,7 +20650,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1313,
                         "floor1_id": 442,
@@ -20707,7 +20707,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1316,
                         "floor1_id": 443,
@@ -20740,7 +20740,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1331,
                         "floor1_id": 444,
@@ -20811,7 +20811,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1320,
                         "floor1_id": 445,
@@ -20844,7 +20844,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1326,
                         "floor1_id": 446,
@@ -20906,7 +20906,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1334,
                         "floor1_id": 447,
@@ -20945,7 +20945,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1328,
                         "floor1_id": 448,
@@ -20984,7 +20984,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1330,
                         "floor1_id": 449,
@@ -21046,7 +21046,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [],
+                "floor_couplings": [],
                 "dungeon_speedrun_required_npcs": []
             }
         ],
@@ -21095,7 +21095,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [],
+                "floor_couplings": [],
                 "dungeon_speedrun_required_npcs": []
             }
         ],
@@ -21144,7 +21144,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [],
+                "floor_couplings": [],
                 "dungeon_speedrun_required_npcs": [
                     {
                         "id": 179,
@@ -21310,7 +21310,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [],
+                "floor_couplings": [],
                 "dungeon_speedrun_required_npcs": [
                     {
                         "id": 173,
@@ -21444,7 +21444,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1346,
                         "floor1_id": 465,
@@ -21533,7 +21533,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1347,
                         "floor1_id": 466,
@@ -21598,7 +21598,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1349,
                         "floor1_id": 467,
@@ -21750,7 +21750,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1353,
                         "floor1_id": 468,
@@ -21817,7 +21817,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1354,
                         "floor1_id": 469,
@@ -21862,7 +21862,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1355,
                         "floor1_id": 470,
@@ -21941,7 +21941,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1357,
                         "floor1_id": 471,
@@ -22003,7 +22003,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1359,
                         "floor1_id": 472,
@@ -22036,7 +22036,7 @@
                 "zoom_max": 7,
                 "active": 1,
                 "enemy_pack_margin": 1,
-                "floorcouplings": [],
+                "floor_couplings": [],
                 "dungeon_speedrun_required_npcs": []
             }
         ],
@@ -22091,7 +22091,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1336,
                         "floor1_id": 461,
@@ -22124,7 +22124,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1337,
                         "floor1_id": 462,
@@ -22163,7 +22163,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1339,
                         "floor1_id": 463,
@@ -22196,7 +22196,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [],
+                "floor_couplings": [],
                 "dungeon_speedrun_required_npcs": []
             }
         ],
@@ -22245,7 +22245,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1518,
                         "floor1_id": 474,
@@ -22308,7 +22308,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1474,
                         "floor1_id": 475,
@@ -22365,7 +22365,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1493,
                         "floor1_id": 476,
@@ -22398,7 +22398,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1485,
                         "floor1_id": 477,
@@ -22437,7 +22437,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1483,
                         "floor1_id": 478,
@@ -22470,7 +22470,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1494,
                         "floor1_id": 479,
@@ -22521,7 +22521,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1467,
                         "floor1_id": 480,
@@ -22560,7 +22560,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1478,
                         "floor1_id": 481,
@@ -22593,7 +22593,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1491,
                         "floor1_id": 482,
@@ -22638,7 +22638,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1497,
                         "floor1_id": 483,
@@ -22677,7 +22677,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1505,
                         "floor1_id": 484,
@@ -22710,7 +22710,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1511,
                         "floor1_id": 485,
@@ -22743,7 +22743,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1471,
                         "floor1_id": 486,
@@ -22794,7 +22794,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1469,
                         "floor1_id": 487,
@@ -22827,7 +22827,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1508,
                         "floor1_id": 488,
@@ -22860,7 +22860,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1503,
                         "floor1_id": 489,
@@ -22893,7 +22893,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1476,
                         "floor1_id": 490,
@@ -22944,7 +22944,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1499,
                         "floor1_id": 491,
@@ -22983,7 +22983,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1482,
                         "floor1_id": 492,
@@ -23022,7 +23022,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1481,
                         "floor1_id": 493,
@@ -23067,7 +23067,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1473,
                         "floor1_id": 494,
@@ -23100,7 +23100,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1501,
                         "floor1_id": 495,
@@ -23139,7 +23139,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1507,
                         "floor1_id": 496,
@@ -23178,7 +23178,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [],
+                "floor_couplings": [],
                 "dungeon_speedrun_required_npcs": []
             }
         ],
@@ -23227,7 +23227,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1400,
                         "floor1_id": 498,
@@ -23278,7 +23278,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1404,
                         "floor1_id": 499,
@@ -23317,7 +23317,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1406,
                         "floor1_id": 500,
@@ -23356,7 +23356,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1408,
                         "floor1_id": 501,
@@ -23401,7 +23401,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1411,
                         "floor1_id": 502,
@@ -23434,7 +23434,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1412,
                         "floor1_id": 503,
@@ -23479,7 +23479,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1415,
                         "floor1_id": 504,
@@ -23518,7 +23518,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1524,
                         "floor1_id": 505,
@@ -23557,7 +23557,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1419,
                         "floor1_id": 506,
@@ -23614,7 +23614,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1424,
                         "floor1_id": 507,
@@ -23647,7 +23647,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1425,
                         "floor1_id": 508,
@@ -23698,7 +23698,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1429,
                         "floor1_id": 509,
@@ -23731,7 +23731,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1430,
                         "floor1_id": 510,
@@ -23782,7 +23782,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1434,
                         "floor1_id": 511,
@@ -23839,7 +23839,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1439,
                         "floor1_id": 512,
@@ -23884,7 +23884,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1442,
                         "floor1_id": 513,
@@ -23929,7 +23929,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1445,
                         "floor1_id": 514,
@@ -23968,7 +23968,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1447,
                         "floor1_id": 515,
@@ -24001,7 +24001,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1448,
                         "floor1_id": 516,
@@ -24034,7 +24034,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1449,
                         "floor1_id": 517,
@@ -24079,7 +24079,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1452,
                         "floor1_id": 518,
@@ -24118,7 +24118,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1454,
                         "floor1_id": 519,
@@ -24163,7 +24163,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1457,
                         "floor1_id": 520,
@@ -24196,7 +24196,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1458,
                         "floor1_id": 521,
@@ -24247,7 +24247,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1462,
                         "floor1_id": 522,
@@ -24286,7 +24286,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1464,
                         "floor1_id": 523,
@@ -24325,7 +24325,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [],
+                "floor_couplings": [],
                 "dungeon_speedrun_required_npcs": []
             }
         ],
@@ -24374,7 +24374,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [],
+                "floor_couplings": [],
                 "dungeon_speedrun_required_npcs": []
             }
         ],
@@ -24423,7 +24423,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [],
+                "floor_couplings": [],
                 "dungeon_speedrun_required_npcs": []
             }
         ],
@@ -24472,7 +24472,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [],
+                "floor_couplings": [],
                 "dungeon_speedrun_required_npcs": []
             }
         ],
@@ -24521,7 +24521,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1528,
                         "floor1_id": 534,
@@ -24554,7 +24554,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1526,
                         "floor1_id": 528,
@@ -24610,7 +24610,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1527,
                         "floor1_id": 529,
@@ -24643,7 +24643,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [
+                "floor_couplings": [
                     {
                         "id": 1529,
                         "floor1_id": 535,
@@ -24699,7 +24699,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [],
+                "floor_couplings": [],
                 "dungeon_speedrun_required_npcs": []
             }
         ],
@@ -24748,7 +24748,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [],
+                "floor_couplings": [],
                 "dungeon_speedrun_required_npcs": []
             }
         ],
@@ -24797,7 +24797,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [],
+                "floor_couplings": [],
                 "dungeon_speedrun_required_npcs": []
             }
         ],
@@ -24846,7 +24846,7 @@
                 "zoom_max": null,
                 "active": 1,
                 "enemy_pack_margin": null,
-                "floorcouplings": [],
+                "floor_couplings": [],
                 "dungeon_speedrun_required_npcs": []
             }
         ],

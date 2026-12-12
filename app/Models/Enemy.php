@@ -17,7 +17,6 @@ use App\Models\Npc\NpcType;
 use App\Models\Traits\HasLatLng;
 use App\Models\Traits\Reportable;
 use App\Models\Traits\SeederModel;
-use App\Models\Traits\SerializesLegacyRelationKeys;
 use Database\Factories\EnemyFactory;
 use Eloquent;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -74,11 +73,6 @@ class Enemy extends Model implements MappingModelCloneableInterface, MappingMode
     use HasLatLng;
     use Reportable;
     use SeederModel;
-    use SerializesLegacyRelationKeys;
-
-    protected const array LEGACY_RELATION_KEYS = [
-        'userReports' => 'userreports',
-    ];
 
     protected $fillable = [
         'id',

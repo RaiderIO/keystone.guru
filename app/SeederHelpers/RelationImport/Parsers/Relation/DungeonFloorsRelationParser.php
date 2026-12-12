@@ -34,7 +34,7 @@ class DungeonFloorsRelationParser implements RelationParserInterface
         foreach ($value as $floor) {
             $floor['dungeon_id'] = $modelData['id'];
 
-            foreach ($floor['floorcouplings'] ?? [] as $floorcoupling) {
+            foreach ($floor['floor_couplings'] ?? [] as $floorcoupling) {
                 FloorCoupling::from(DatabaseSeeder::getTempTableName(FloorCoupling::class))->insert($floorcoupling);
             }
 
@@ -52,7 +52,7 @@ class DungeonFloorsRelationParser implements RelationParserInterface
                 }
             }
 
-            unset($floor['floorcouplings']);
+            unset($floor['floor_couplings']);
             unset($floor['dungeon_speedrun_required_npcs']);
 
             Floor::from(DatabaseSeeder::getTempTableName(Floor::class))->insert($floor);

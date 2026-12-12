@@ -825,10 +825,10 @@ final class AjaxDungeonRouteControllerTest extends AjaxPublicTestCase
             // Assert
             $response->assertOk();
             $row = $this->findRouteInResponseData($response->json('data'), $dungeonRoute->public_key);
-            $this->assertArrayNotHasKey('route_attributes', $row);
-            $this->assertArrayNotHasKey('tags_personal', $row);
-            $this->assertSame([$routeAttribute->name], array_column($row['routeattributes'], 'name'));
-            $this->assertSame(['Pinned tag'], array_column($row['tagspersonal'], 'name'));
+            $this->assertArrayNotHasKey('routeattributes', $row);
+            $this->assertArrayNotHasKey('tagspersonal', $row);
+            $this->assertSame([$routeAttribute->name], array_column($row['route_attributes'], 'name'));
+            $this->assertSame(['Pinned tag'], array_column($row['tags_personal'], 'name'));
         } finally {
             $tag?->delete();
             DB::table('dungeon_route_attributes')->where('dungeon_route_id', $dungeonRoute->id)->delete();

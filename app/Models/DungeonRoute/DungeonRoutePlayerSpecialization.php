@@ -3,7 +3,6 @@
 namespace App\Models\DungeonRoute;
 
 use App\Models\CharacterClassSpecialization;
-use App\Models\Traits\SerializesLegacyRelationKeys;
 use Eloquent;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -20,12 +19,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
  */
 class DungeonRoutePlayerSpecialization extends Model
 {
-    use SerializesLegacyRelationKeys;
-
-    protected const array LEGACY_RELATION_KEYS = [
-        'characterClassSpecialization' => 'characterclassspecialization',
-    ];
-
     public $hidden = ['id'];
 
     protected $fillable = [

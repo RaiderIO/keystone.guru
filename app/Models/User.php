@@ -22,7 +22,6 @@ use App\Models\Team\TeamUserRole;
 use App\Models\Traits\GeneratesPublicKey;
 use App\Models\Traits\HasIconFile;
 use App\Models\Traits\HasTags;
-use App\Models\Traits\SerializesLegacyRelationKeys;
 use App\Service\Notification\FavoriteRoute\FavoriteRouteUnavailableNotificationServiceInterface;
 use App\Service\User\UserSlugServiceInterface;
 use BackedEnum;
@@ -124,11 +123,6 @@ class User extends Authenticatable implements LaratrustUser, OAuthenticatable
     use HasTags;
     /** @use HasFactory<\Database\Factories\UserFactory> */
     use HasFactory;
-    use SerializesLegacyRelationKeys;
-
-    protected const array LEGACY_RELATION_KEYS = [
-        'iconFile' => 'iconfile',
-    ];
 
     public const MapFacadeStyle DEFAULT_MAP_FACADE_STYLE = MapFacadeStyle::Facade;
 

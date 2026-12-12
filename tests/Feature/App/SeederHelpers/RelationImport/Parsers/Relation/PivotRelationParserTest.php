@@ -30,7 +30,7 @@ final class PivotRelationParserTest extends PublicTestCase
 
         try {
             // Act
-            $result = $parser->parseRelation(DungeonRoute::class, $modelData, 'routeattributesraw', [
+            $result = $parser->parseRelation(DungeonRoute::class, $modelData, 'route_attributes_raw', [
                 ['route_attribute_id' => 1],
                 ['route_attribute_id' => 2],
             ]);
@@ -56,7 +56,7 @@ final class PivotRelationParserTest extends PublicTestCase
 
         try {
             // Act
-            $parser->parseRelation(DungeonRoute::class, ['id' => $routeId], 'routeattributesraw', [
+            $parser->parseRelation(DungeonRoute::class, ['id' => $routeId], 'route_attributes_raw', [
                 ['route_attribute_id' => 1, 'dungeon_route_id' => $staleRoute],
             ]);
 
@@ -76,7 +76,7 @@ final class PivotRelationParserTest extends PublicTestCase
         $routeId = self::FAKE_ID_OFFSET + 3;
 
         // Act
-        $result = $parser->parseRelation(DungeonRoute::class, ['id' => $routeId], 'routeattributesraw', []);
+        $result = $parser->parseRelation(DungeonRoute::class, ['id' => $routeId], 'route_attributes_raw', []);
 
         // Assert
         $this->assertSame(['id' => $routeId], $result);
@@ -93,7 +93,7 @@ final class PivotRelationParserTest extends PublicTestCase
         $this->expectException(ErrorException::class);
 
         // Act
-        $parser->parseRelation(DungeonRoute::class, ['title' => 'No id'], 'routeattributesraw', [
+        $parser->parseRelation(DungeonRoute::class, ['title' => 'No id'], 'route_attributes_raw', [
             ['route_attribute_id' => 1],
         ]);
     }
@@ -161,7 +161,7 @@ final class PivotRelationParserTest extends PublicTestCase
 
     private function createDungeonRouteAttributesParser(): PivotRelationParser
     {
-        return new PivotRelationParser(DungeonRoute::class, 'routeattributesraw', DungeonRouteAttribute::class, 'dungeon_route_id');
+        return new PivotRelationParser(DungeonRoute::class, 'route_attributes_raw', DungeonRouteAttribute::class, 'dungeon_route_id');
     }
 
     private function createNpcDungeonsParser(): PivotRelationParser

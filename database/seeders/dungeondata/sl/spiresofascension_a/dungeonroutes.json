@@ -27,8 +27,8 @@
         "rating": null,
         "rating_count": 0,
         "created_at": "2022-11-21T22:31:21+00:00",
-        "playerspecializations": [],
-        "playerraces": [
+        "player_specializations": [],
+        "player_races": [
             {
                 "character_race_id": 0
             },
@@ -45,14 +45,14 @@
                 "character_race_id": 0
             }
         ],
-        "playerclasses": [],
-        "routeattributesraw": [],
+        "player_classes": [],
+        "route_attributes_raw": [],
         "affix_groups": [
             {
                 "affix_group_id": 51
             }
         ],
-        "brushlines": [
+        "brush_lines": [
             {
                 "floor_id": 87,
                 "polyline": {
@@ -475,7 +475,7 @@
             }
         ],
         "enemy_raid_markers": [],
-        "mapicons": [
+        "map_icons": [
             {
                 "floor_id": 85,
                 "map_icon_type_id": 2,
@@ -484,7 +484,7 @@
                 "comment": "Make sure to interrupt Rebelious Fist.",
                 "permanent_tooltip": 0,
                 "seasonal_index": null,
-                "linkedawakenedobelisks": []
+                "linked_awakened_obelisks": []
             },
             {
                 "floor_id": 86,
@@ -494,7 +494,7 @@
                 "comment": "CC Forsowrn Vanguard 6 and play it after the CC breaks with the Prideful (Focus Prideful).",
                 "permanent_tooltip": 0,
                 "seasonal_index": null,
-                "linkedawakenedobelisks": []
+                "linked_awakened_obelisks": []
             },
             {
                 "floor_id": 86,
@@ -504,7 +504,7 @@
                 "comment": "Play Prideful with Kyrian Dark-Praetor (Focus Prideful).",
                 "permanent_tooltip": 0,
                 "seasonal_index": null,
-                "linkedawakenedobelisks": []
+                "linked_awakened_obelisks": []
             },
             {
                 "floor_id": 86,
@@ -514,7 +514,7 @@
                 "comment": "While Forsword Sqaud-Leader is active nearby enemies take 30% reduced damage (Inspiring presence aura). Make sure to focus him first or CC the few ads prior engaging him.\n",
                 "permanent_tooltip": 0,
                 "seasonal_index": null,
-                "linkedawakenedobelisks": []
+                "linked_awakened_obelisks": []
             },
             {
                 "floor_id": 87,
@@ -524,7 +524,7 @@
                 "comment": "Skip this pack by shroud or out of combat cc on Forsworn Warden 2. if not, tank pulls away and group skips (Death Skip) and the healer will ressurect afterwards",
                 "permanent_tooltip": 0,
                 "seasonal_index": null,
-                "linkedawakenedobelisks": []
+                "linked_awakened_obelisks": []
             },
             {
                 "floor_id": 87,
@@ -534,7 +534,7 @@
                 "comment": "Make sure to use Interrupts and AoE Stuns\/Stops to prevent the incoming damage.",
                 "permanent_tooltip": 0,
                 "seasonal_index": null,
-                "linkedawakenedobelisks": []
+                "linked_awakened_obelisks": []
             },
             {
                 "floor_id": 87,
@@ -544,7 +544,7 @@
                 "comment": "You can LoS behind the pillars (Optional). This way they will be stacked rather than spread and it will be easier to AoE damage them.",
                 "permanent_tooltip": 0,
                 "seasonal_index": null,
-                "linkedawakenedobelisks": []
+                "linked_awakened_obelisks": []
             },
             {
                 "floor_id": 85,
@@ -554,7 +554,7 @@
                 "comment": "Great place to use Bloodlust.",
                 "permanent_tooltip": 0,
                 "seasonal_index": null,
-                "linkedawakenedobelisks": []
+                "linked_awakened_obelisks": []
             },
             {
                 "floor_id": 86,
@@ -564,7 +564,7 @@
                 "comment": "If you do have a Kyrian in your group, you can use the Spear of Destiny!",
                 "permanent_tooltip": 0,
                 "seasonal_index": null,
-                "linkedawakenedobelisks": []
+                "linked_awakened_obelisks": []
             },
             {
                 "floor_id": 87,
@@ -574,7 +574,7 @@
                 "comment": "If you do have a Kyrian in your group, you can use the Spear of Destiny!",
                 "permanent_tooltip": 0,
                 "seasonal_index": null,
-                "linkedawakenedobelisks": []
+                "linked_awakened_obelisks": []
             }
         ]
     }

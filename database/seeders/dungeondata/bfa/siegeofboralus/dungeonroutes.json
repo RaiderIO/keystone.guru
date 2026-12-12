@@ -27,16 +27,16 @@
         "rating": null,
         "rating_count": 0,
         "created_at": "2022-11-21T22:31:21+00:00",
-        "playerspecializations": [],
-        "playerraces": [],
-        "playerclasses": [],
-        "routeattributesraw": [],
+        "player_specializations": [],
+        "player_races": [],
+        "player_classes": [],
+        "route_attributes_raw": [],
         "affix_groups": [
             {
                 "affix_group_id": 47
             }
         ],
-        "brushlines": [],
+        "brush_lines": [],
         "paths": [
             {
                 "floor_id": 47,
@@ -46,7 +46,7 @@
                     "weight": 3,
                     "vertices_json": "[{\"lat\":-179.9375,\"lng\":194.5},{\"lat\":-193.73,\"lng\":203.69}]"
                 },
-                "linkedawakenedobelisks": [
+                "linked_awakened_obelisks": [
                     {
                         "target_map_icon_type_id": 17,
                         "target_map_icon_seasonal_index": 1
@@ -61,7 +61,7 @@
                     "weight": 3,
                     "vertices_json": "[{\"lat\":-99.375,\"lng\":225.75},{\"lat\":-120.76,\"lng\":233.9}]"
                 },
-                "linkedawakenedobelisks": [
+                "linked_awakened_obelisks": [
                     {
                         "target_map_icon_type_id": 18,
                         "target_map_icon_seasonal_index": null
@@ -76,7 +76,7 @@
                     "weight": 3,
                     "vertices_json": "[{\"lat\":-147.875,\"lng\":244.625},{\"lat\":-146.22,\"lng\":240.89}]"
                 },
-                "linkedawakenedobelisks": [
+                "linked_awakened_obelisks": [
                     {
                         "target_map_icon_type_id": 19,
                         "target_map_icon_seasonal_index": null
@@ -91,7 +91,7 @@
                     "weight": 3,
                     "vertices_json": "[{\"lat\":-52.1875,\"lng\":245.78125},{\"lat\":-66.7,\"lng\":230.98}]"
                 },
-                "linkedawakenedobelisks": [
+                "linked_awakened_obelisks": [
                     {
                         "target_map_icon_type_id": 20,
                         "target_map_icon_seasonal_index": 1
@@ -598,7 +598,7 @@
             }
         ],
         "enemy_raid_markers": [],
-        "mapicons": [
+        "map_icons": [
             {
                 "floor_id": 47,
                 "map_icon_type_id": 11,
@@ -607,7 +607,7 @@
                 "comment": "Brutal Spire of Ny'alotha (Urg'roth, Breaker of Heroes)",
                 "permanent_tooltip": 0,
                 "seasonal_index": null,
-                "linkedawakenedobelisks": [
+                "linked_awakened_obelisks": [
                     {
                         "target_map_icon_type_id": 17,
                         "target_map_icon_seasonal_index": 1
@@ -622,7 +622,7 @@
                 "comment": "Cursed Spire of Ny'alotha (Voidweaver Mal'thir)",
                 "permanent_tooltip": 0,
                 "seasonal_index": null,
-                "linkedawakenedobelisks": [
+                "linked_awakened_obelisks": [
                     {
                         "target_map_icon_type_id": 18,
                         "target_map_icon_seasonal_index": null
@@ -637,7 +637,7 @@
                 "comment": "Defiled Spire of Ny'alotha (Blood of the Corruptor)",
                 "permanent_tooltip": 0,
                 "seasonal_index": null,
-                "linkedawakenedobelisks": [
+                "linked_awakened_obelisks": [
                     {
                         "target_map_icon_type_id": 19,
                         "target_map_icon_seasonal_index": null
@@ -652,7 +652,7 @@
                 "comment": "Entropic Spire of Ny'alotha (Samh'rek, Beckoner of Chaos)",
                 "permanent_tooltip": 0,
                 "seasonal_index": null,
-                "linkedawakenedobelisks": [
+                "linked_awakened_obelisks": [
                     {
                         "target_map_icon_type_id": 20,
                         "target_map_icon_seasonal_index": 1

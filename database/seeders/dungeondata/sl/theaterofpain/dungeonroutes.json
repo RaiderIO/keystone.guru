@@ -27,8 +27,8 @@
         "rating": null,
         "rating_count": 0,
         "created_at": "2022-11-21T22:31:21+00:00",
-        "playerspecializations": [],
-        "playerraces": [
+        "player_specializations": [],
+        "player_races": [
             {
                 "character_race_id": 0
             },
@@ -45,8 +45,8 @@
                 "character_race_id": 0
             }
         ],
-        "playerclasses": [],
-        "routeattributesraw": [
+        "player_classes": [],
+        "route_attributes_raw": [
             {
                 "route_attribute_id": 1
             },
@@ -59,7 +59,7 @@
                 "affix_group_id": 51
             }
         ],
-        "brushlines": [
+        "brush_lines": [
             {
                 "floor_id": 96,
                 "polyline": {
@@ -452,7 +452,7 @@
             }
         ],
         "enemy_raid_markers": [],
-        "mapicons": [
+        "map_icons": [
             {
                 "floor_id": 94,
                 "map_icon_type_id": 2,
@@ -461,7 +461,7 @@
                 "comment": "Do use AoE disrubts as Shackled Souls do hurt a on",
                 "permanent_tooltip": 0,
                 "seasonal_index": null,
-                "linkedawakenedobelisks": []
+                "linked_awakened_obelisks": []
             },
             {
                 "floor_id": 93,
@@ -471,7 +471,7 @@
                 "comment": "Save Cooldowns for this pack, it is very dangerous make sure to focus Shambling Arbalests first",
                 "permanent_tooltip": 0,
                 "seasonal_index": null,
-                "linkedawakenedobelisks": []
+                "linked_awakened_obelisks": []
             },
             {
                 "floor_id": 94,
@@ -481,7 +481,7 @@
                 "comment": "Be aware and sidestep the Death Winds frontal (Knocks you out of the platform and you die).",
                 "permanent_tooltip": 0,
                 "seasonal_index": null,
-                "linkedawakenedobelisks": []
+                "linked_awakened_obelisks": []
             },
             {
                 "floor_id": 94,
@@ -491,7 +491,7 @@
                 "comment": "Interrupt at all cost Bone Spear, it does leathal damage.",
                 "permanent_tooltip": 0,
                 "seasonal_index": null,
-                "linkedawakenedobelisks": []
+                "linked_awakened_obelisks": []
             },
             {
                 "floor_id": 94,
@@ -501,7 +501,7 @@
                 "comment": "Good place to lust, hard encounter.",
                 "permanent_tooltip": 0,
                 "seasonal_index": null,
-                "linkedawakenedobelisks": []
+                "linked_awakened_obelisks": []
             },
             {
                 "floor_id": 92,
@@ -511,7 +511,7 @@
                 "comment": "Use Shroud or Death skip to pass this pack.\n",
                 "permanent_tooltip": 0,
                 "seasonal_index": null,
-                "linkedawakenedobelisks": []
+                "linked_awakened_obelisks": []
             },
             {
                 "floor_id": 93,
@@ -521,7 +521,7 @@
                 "comment": "If you are Necrolord, you can activat the banner for % Versatility",
                 "permanent_tooltip": 0,
                 "seasonal_index": null,
-                "linkedawakenedobelisks": []
+                "linked_awakened_obelisks": []
             },
             {
                 "floor_id": 92,
@@ -531,7 +531,7 @@
                 "comment": "Great place to use Bloodlust.",
                 "permanent_tooltip": 0,
                 "seasonal_index": null,
-                "linkedawakenedobelisks": []
+                "linked_awakened_obelisks": []
             }
         ]
     }

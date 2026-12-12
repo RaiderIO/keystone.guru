@@ -27,8 +27,8 @@
         "rating": null,
         "rating_count": 0,
         "created_at": "2022-11-21T22:31:21+00:00",
-        "playerspecializations": [],
-        "playerraces": [
+        "player_specializations": [],
+        "player_races": [
             {
                 "character_race_id": 0
             },
@@ -45,14 +45,14 @@
                 "character_race_id": 0
             }
         ],
-        "playerclasses": [],
-        "routeattributesraw": [],
+        "player_classes": [],
+        "route_attributes_raw": [],
         "affix_groups": [
             {
                 "affix_group_id": 51
             }
         ],
-        "brushlines": [
+        "brush_lines": [
             {
                 "floor_id": 89,
                 "polyline": {
@@ -457,7 +457,7 @@
             }
         ],
         "enemy_raid_markers": [],
-        "mapicons": [
+        "map_icons": [
             {
                 "floor_id": 89,
                 "map_icon_type_id": 2,
@@ -466,7 +466,7 @@
                 "comment": "Pick up the Spear and use it on the Blightbone prior engaging. Make sure to use Bloodlust\/Timewarp\/Heroism on the boss.",
                 "permanent_tooltip": 0,
                 "seasonal_index": null,
-                "linkedawakenedobelisks": []
+                "linked_awakened_obelisks": []
             },
             {
                 "floor_id": 89,
@@ -476,7 +476,7 @@
                 "comment": "If you do have Kyrian in the group, you can summon the Steward to active the\nNPC. Once you do that, pick up the orbs from the ground.",
                 "permanent_tooltip": 0,
                 "seasonal_index": null,
-                "linkedawakenedobelisks": []
+                "linked_awakened_obelisks": []
             },
             {
                 "floor_id": 89,
@@ -486,7 +486,7 @@
                 "comment": "If you do have Kyrian in the group, you can summon the Steward to active the\nNPC. Once you do that, pick up the orbs from the ground.",
                 "permanent_tooltip": 0,
                 "seasonal_index": null,
-                "linkedawakenedobelisks": []
+                "linked_awakened_obelisks": []
             },
             {
                 "floor_id": 89,
@@ -496,7 +496,7 @@
                 "comment": "Pick up the orb, it deals massive damage and silences any casts. In addition it does NOT generate aggro.",
                 "permanent_tooltip": 0,
                 "seasonal_index": null,
-                "linkedawakenedobelisks": []
+                "linked_awakened_obelisks": []
             },
             {
                 "floor_id": 89,
@@ -506,7 +506,7 @@
                 "comment": "Pick up the spear and use it on Amarth.",
                 "permanent_tooltip": 0,
                 "seasonal_index": null,
-                "linkedawakenedobelisks": []
+                "linked_awakened_obelisks": []
             },
             {
                 "floor_id": 89,
@@ -516,7 +516,7 @@
                 "comment": "Pro TIP: If you do kill the Zolramus Necromancer, all the remaining mobs will disappear.",
                 "permanent_tooltip": 0,
                 "seasonal_index": null,
-                "linkedawakenedobelisks": []
+                "linked_awakened_obelisks": []
             },
             {
                 "floor_id": 89,
@@ -526,7 +526,7 @@
                 "comment": "Pick up the orb and use it on the Amarth. Great place to use Bloodlust\/Heroism, as this encounter gets harder the longer it goes.",
                 "permanent_tooltip": 0,
                 "seasonal_index": null,
-                "linkedawakenedobelisks": []
+                "linked_awakened_obelisks": []
             },
             {
                 "floor_id": 90,
@@ -536,7 +536,7 @@
                 "comment": "Hold cooldowns for the Surgeon Stitchflesh once he is down.",
                 "permanent_tooltip": 0,
                 "seasonal_index": null,
-                "linkedawakenedobelisks": []
+                "linked_awakened_obelisks": []
             }
         ]
     }

@@ -1444,8 +1444,8 @@ describe('CommonDungeonroutePicker', () => {
 
         // Act
         respondWithRoutes([
-            route('tagged', {tagspersonal: [{name: 'WIP', color: '#ff0000'}, {name: 'Guild', color: null}]}),
-            route('plain', {tagspersonal: []}),
+            route('tagged', {tags_personal: [{name: 'WIP', color: '#ff0000'}, {name: 'Guild', color: null}]}),
+            route('plain', {tags_personal: []}),
         ]);
 
         // Assert
@@ -1461,7 +1461,7 @@ describe('CommonDungeonroutePicker', () => {
         jQuery('#picker').trigger('show.bs.offcanvas');
 
         // Act
-        respondWithRoutes([route('tagged', {tagspersonal: [{name: 'Guild', color: null}]})]);
+        respondWithRoutes([route('tagged', {tags_personal: [{name: 'Guild', color: null}]})]);
 
         // Assert
         const chip = rowOf('tagged').querySelector('.route_picker_tag');
@@ -1475,7 +1475,7 @@ describe('CommonDungeonroutePicker', () => {
         jQuery('#picker').trigger('show.bs.offcanvas');
 
         // Act
-        respondWithRoutes([route('tagged', {tagspersonal: [{name: 'WIP', color: null}]})]);
+        respondWithRoutes([route('tagged', {tags_personal: [{name: 'WIP', color: null}]})]);
 
         // Assert
         expect(rowOf('tagged').querySelector('.route_picker_tags')).toBeNull();

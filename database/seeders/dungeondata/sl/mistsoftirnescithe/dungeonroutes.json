@@ -27,8 +27,8 @@
         "rating": null,
         "rating_count": 0,
         "created_at": "2022-11-21T22:31:21+00:00",
-        "playerspecializations": [],
-        "playerraces": [
+        "player_specializations": [],
+        "player_races": [
             {
                 "character_race_id": 0
             },
@@ -45,14 +45,14 @@
                 "character_race_id": 0
             }
         ],
-        "playerclasses": [],
-        "routeattributesraw": [],
+        "player_classes": [],
+        "route_attributes_raw": [],
         "affix_groups": [
             {
                 "affix_group_id": 51
             }
         ],
-        "brushlines": [],
+        "brush_lines": [],
         "paths": [],
         "kill_zones": [
             {
@@ -325,7 +325,7 @@
             }
         ],
         "enemy_raid_markers": [],
-        "mapicons": [
+        "map_icons": [
             {
                 "floor_id": 80,
                 "map_icon_type_id": 2,
@@ -334,7 +334,7 @@
                 "comment": "If you do have Night Fae, you can pass through the door!",
                 "permanent_tooltip": 0,
                 "seasonal_index": null,
-                "linkedawakenedobelisks": []
+                "linked_awakened_obelisks": []
             },
             {
                 "floor_id": 80,
@@ -344,7 +344,7 @@
                 "comment": "Use Purges to reduce the outgoing damage once the mobs jump.",
                 "permanent_tooltip": 0,
                 "seasonal_index": null,
-                "linkedawakenedobelisks": []
+                "linked_awakened_obelisks": []
             },
             {
                 "floor_id": 80,
@@ -354,7 +354,7 @@
                 "comment": "Skip this pack by CC-ing Drust Harvester 5.",
                 "permanent_tooltip": 0,
                 "seasonal_index": null,
-                "linkedawakenedobelisks": []
+                "linked_awakened_obelisks": []
             },
             {
                 "floor_id": 80,
@@ -364,7 +364,7 @@
                 "comment": "Before engaging pull 4 you can open the secret gates with Night Fae and gather the 10% damage buff (Green Mushroom).",
                 "permanent_tooltip": 0,
                 "seasonal_index": null,
-                "linkedawakenedobelisks": []
+                "linked_awakened_obelisks": []
             },
             {
                 "floor_id": 80,
@@ -374,7 +374,7 @@
                 "comment": "Always prioritize Droman Oulfarran and save CDs for the 10 seconds burst phase (boss takes 100% increased damage when Oulfarran is phased).",
                 "permanent_tooltip": 0,
                 "seasonal_index": null,
-                "linkedawakenedobelisks": []
+                "linked_awakened_obelisks": []
             },
             {
                 "floor_id": 80,
@@ -384,7 +384,7 @@
                 "comment": "This is very randomized path and unlikely to be predicted, do follow the pathing and find out where the maze is going to play out.",
                 "permanent_tooltip": 0,
                 "seasonal_index": null,
-                "linkedawakenedobelisks": []
+                "linked_awakened_obelisks": []
             },
             {
                 "floor_id": 80,
@@ -394,7 +394,7 @@
                 "comment": "The only important thing among those mobs is Spinemaw Staghorn's Stimulate Resistance (AoE shield) make sure to interrupt that. ",
                 "permanent_tooltip": 0,
                 "seasonal_index": null,
-                "linkedawakenedobelisks": []
+                "linked_awakened_obelisks": []
             }
         ]
     }

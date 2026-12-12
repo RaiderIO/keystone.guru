@@ -425,7 +425,7 @@ class DungeonrouteTable extends InlineCode {
             },
             attributes: {
                 'title': lang.get('js.attributes_label'),
-                'data': 'routeattributes',
+                'data': 'route_attributes',
                 'name': 'routeattributes.name',
                 'render': function (data, type, row, meta) {
                     return handlebarsRouteAttributesParse(data);
@@ -692,10 +692,10 @@ class DungeonrouteTable extends InlineCode {
             description: showDescription ? row.description : null,
         });
 
-        if ((row.hasOwnProperty('tagspersonal') && row.tagspersonal.length > 0) ||
-            (row.hasOwnProperty('tagsteam') && row.tagsteam.length > 0)) {
+        if ((row.hasOwnProperty('tags_personal') && row.tags_personal.length > 0) ||
+            (row.hasOwnProperty('tags_team') && row.tags_team.length > 0)) {
 
-            let rowTags = row.hasOwnProperty('tagspersonal') ? row.tagspersonal : row.tagsteam;
+            let rowTags = row.hasOwnProperty('tags_personal') ? row.tags_personal : row.tags_team;
 
             let tags = [];
             for (let index in rowTags) {

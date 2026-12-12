@@ -27,16 +27,16 @@
         "rating": null,
         "rating_count": 0,
         "created_at": "2022-11-21T22:31:21+00:00",
-        "playerspecializations": [],
-        "playerraces": [],
-        "playerclasses": [],
-        "routeattributesraw": [],
+        "player_specializations": [],
+        "player_races": [],
+        "player_classes": [],
+        "route_attributes_raw": [],
         "affix_groups": [
             {
                 "affix_group_id": 47
             }
         ],
-        "brushlines": [],
+        "brush_lines": [],
         "paths": [
             {
                 "floor_id": 51,
@@ -46,7 +46,7 @@
                     "weight": 3,
                     "vertices_json": "[{\"lat\":-120.21875,\"lng\":287.84375},{\"lat\":-82.99,\"lng\":293.15}]"
                 },
-                "linkedawakenedobelisks": [
+                "linked_awakened_obelisks": [
                     {
                         "target_map_icon_type_id": 17,
                         "target_map_icon_seasonal_index": null
@@ -61,7 +61,7 @@
                     "weight": 3,
                     "vertices_json": "[{\"lat\":-40.75,\"lng\":219.875},{\"lat\":-52.13,\"lng\":152.96}]"
                 },
-                "linkedawakenedobelisks": [
+                "linked_awakened_obelisks": [
                     {
                         "target_map_icon_type_id": 18,
                         "target_map_icon_seasonal_index": null
@@ -76,7 +76,7 @@
                     "weight": 3,
                     "vertices_json": "[{\"lat\":-197.78125,\"lng\":179.375},{\"lat\":-142.89,\"lng\":187.47}]"
                 },
-                "linkedawakenedobelisks": [
+                "linked_awakened_obelisks": [
                     {
                         "target_map_icon_type_id": 20,
                         "target_map_icon_seasonal_index": 1
@@ -390,7 +390,7 @@
             }
         ],
         "enemy_raid_markers": [],
-        "mapicons": [
+        "map_icons": [
             {
                 "floor_id": 51,
                 "map_icon_type_id": 11,
@@ -399,7 +399,7 @@
                 "comment": "Brutal Spire of Ny'alotha (Urg'roth, Breaker of Heroes)",
                 "permanent_tooltip": 0,
                 "seasonal_index": null,
-                "linkedawakenedobelisks": [
+                "linked_awakened_obelisks": [
                     {
                         "target_map_icon_type_id": 17,
                         "target_map_icon_seasonal_index": null
@@ -414,7 +414,7 @@
                 "comment": "Cursed Spire of Ny'alotha (Voidweaver Mal'thir)",
                 "permanent_tooltip": 0,
                 "seasonal_index": null,
-                "linkedawakenedobelisks": [
+                "linked_awakened_obelisks": [
                     {
                         "target_map_icon_type_id": 18,
                         "target_map_icon_seasonal_index": null
@@ -429,7 +429,7 @@
                 "comment": "Entropic Spire of Ny'alotha (Samh'rek, Beckoner of Chaos)",
                 "permanent_tooltip": 0,
                 "seasonal_index": null,
-                "linkedawakenedobelisks": [
+                "linked_awakened_obelisks": [
                     {
                         "target_map_icon_type_id": 20,
                         "target_map_icon_seasonal_index": 1
@@ -444,7 +444,7 @@
                 "comment": "Chain pull these skellies around, focusing the dangerous mobs.",
                 "permanent_tooltip": 0,
                 "seasonal_index": null,
-                "linkedawakenedobelisks": []
+                "linked_awakened_obelisks": []
             }
         ]
     }

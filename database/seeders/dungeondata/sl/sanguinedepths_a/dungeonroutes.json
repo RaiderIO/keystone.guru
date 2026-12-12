@@ -27,8 +27,8 @@
         "rating": null,
         "rating_count": 0,
         "created_at": "2022-11-21T22:31:21+00:00",
-        "playerspecializations": [],
-        "playerraces": [
+        "player_specializations": [],
+        "player_races": [
             {
                 "character_race_id": 0
             },
@@ -45,14 +45,14 @@
                 "character_race_id": 0
             }
         ],
-        "playerclasses": [],
-        "routeattributesraw": [],
+        "player_classes": [],
+        "route_attributes_raw": [],
         "affix_groups": [
             {
                 "affix_group_id": 51
             }
         ],
-        "brushlines": [
+        "brush_lines": [
             {
                 "floor_id": 83,
                 "polyline": {
@@ -564,7 +564,7 @@
             }
         ],
         "enemy_raid_markers": [],
-        "mapicons": [
+        "map_icons": [
             {
                 "floor_id": 83,
                 "map_icon_type_id": 2,
@@ -573,7 +573,7 @@
                 "comment": "Skip by shroud or wait until Insatiable Brute patrol is in a good spot to pass.",
                 "permanent_tooltip": 0,
                 "seasonal_index": null,
-                "linkedawakenedobelisks": []
+                "linked_awakened_obelisks": []
             },
             {
                 "floor_id": 83,
@@ -583,7 +583,7 @@
                 "comment": "Always prioritize Grand Overseer in those packs, he is the first to die!",
                 "permanent_tooltip": 0,
                 "seasonal_index": null,
-                "linkedawakenedobelisks": []
+                "linked_awakened_obelisks": []
             },
             {
                 "floor_id": 84,
@@ -593,7 +593,7 @@
                 "comment": "Be aware of Stonewall Gargon, if the tank is not in melee they do slash\/frontal towards the nearest melee target.",
                 "permanent_tooltip": 0,
                 "seasonal_index": null,
-                "linkedawakenedobelisks": []
+                "linked_awakened_obelisks": []
             },
             {
                 "floor_id": 84,
@@ -603,7 +603,7 @@
                 "comment": "Great place to use Bloodlust\/Time Warp or Heroism.\n",
                 "permanent_tooltip": 0,
                 "seasonal_index": null,
-                "linkedawakenedobelisks": []
+                "linked_awakened_obelisks": []
             },
             {
                 "floor_id": 84,
@@ -613,7 +613,7 @@
                 "comment": "If you do have a Venthyr, you can use the Anima Cage and slay the mobs nearby to increase 5% damage and healing per mob killed inside the aura, pretty neat!",
                 "permanent_tooltip": 0,
                 "seasonal_index": null,
-                "linkedawakenedobelisks": []
+                "linked_awakened_obelisks": []
             },
             {
                 "floor_id": 83,
@@ -623,7 +623,7 @@
                 "comment": "If you do have a Venthyr, you can use the Anima Cage and slay the mobs nearby to increase 5% damage and healing per mob killed inside the aura, pretty neat!",
                 "permanent_tooltip": 0,
                 "seasonal_index": null,
-                "linkedawakenedobelisks": []
+                "linked_awakened_obelisks": []
             },
             {
                 "floor_id": 83,
@@ -633,7 +633,7 @@
                 "comment": "If you do have a Venthyr, you can use the Anima Cage and slay the mobs nearby to increase 5% damage and healing per mob killed inside the aura, pretty neat!",
                 "permanent_tooltip": 0,
                 "seasonal_index": null,
-                "linkedawakenedobelisks": []
+                "linked_awakened_obelisks": []
             },
             {
                 "floor_id": 84,
@@ -643,7 +643,7 @@
                 "comment": "Chain one extra flying bat with G40 to ensure exact count and Prideful buff for General Kaal if you miss count (They give 4 count per pull).",
                 "permanent_tooltip": 0,
                 "seasonal_index": null,
-                "linkedawakenedobelisks": []
+                "linked_awakened_obelisks": []
             }
         ]
     }
