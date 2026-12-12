@@ -605,7 +605,7 @@ final class DungeonRouteCompareControllerTest extends PublicTestCase
     private function getDefaultFloor(Dungeon $dungeon, MappingVersion $mappingVersion): Floor
     {
         /** @var Floor */
-        return Floor::query()->where('dungeon_id', $dungeon->id)->defaultOrFacade($mappingVersion)->firstOrFail();
+        return Floor::query()->where('dungeon_id', $dungeon->id)->defaultOrFacade($mappingVersion, User::DEFAULT_MAP_FACADE_STYLE)->firstOrFail();
     }
 
     /**
