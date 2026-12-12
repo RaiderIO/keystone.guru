@@ -3,11 +3,11 @@
 namespace App\Http\Controllers\AdminTools;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\AdminToolsCombatLogCriteriaThresholdsRequest;
 use App\Models\CombatLog\CombatLogParsingCriterion;
 use App\Service\CombatLog\CombatLogParsingCriteriaServiceInterface;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\View\View;
 use Session;
@@ -44,14 +44,9 @@ class AdminToolsCombatLogCriteriaController extends Controller
         ]);
     }
 
-    public function updateThresholds(Request $request): RedirectResponse
+    public function updateThresholds(AdminToolsCombatLogCriteriaThresholdsRequest $request): RedirectResponse
     {
-        $validated = $request->validate([
-            'thresholds'   => ['required', 'array'],
-            'thresholds.*' => ['required', 'integer', 'min:1'],
-        ]);
-
-        foreach ($validated['thresholds'] as $criterionId => $threshold) {
+        foreach ($request->getThresholds() as $criterionId => $threshold) {
             CombatLogParsingCriterion::query()
                 ->where('id', (int)$criterionId)
                 ->update(['threshold' => $threshold]);

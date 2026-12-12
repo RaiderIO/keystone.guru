@@ -80,6 +80,7 @@ trait SavesPolylines
 
             // The submitted vertices were validated against this limit, but their real-floor equivalents can be longer
             if (strlen($data['vertices_json']) > Polyline::VERTICES_JSON_MAX_LENGTH) {
+                // @phpstan-ignore controllerValidation.exception (only the facade conversion inside the save transaction finds this; a Form Request would have to repeat it)
                 throw ValidationException::withMessages([
                     'polyline.vertices_json' => __('validation.max.string', [
                         'attribute' => 'polyline.vertices_json',
@@ -146,6 +147,7 @@ trait SavesPolylines
         }
 
         if (count($realFloors) > 1) {
+            // @phpstan-ignore controllerValidation.exception (only the facade conversion inside the save transaction finds this; a Form Request would have to repeat it)
             throw ValidationException::withMessages([
                 'polyline.vertices_json' => __('validation.custom.facade_location.straddles_floor_union_areas'),
             ]);
@@ -157,6 +159,7 @@ trait SavesPolylines
 
         $realFloor = array_values($realFloors)[0] ?? $storedFloor;
         if ($realFloor === null) {
+            // @phpstan-ignore controllerValidation.exception (only the facade conversion inside the save transaction finds this; a Form Request would have to repeat it)
             throw ValidationException::withMessages([
                 'polyline.vertices_json' => __('validation.custom.facade_location.outside_floor_union_areas'),
             ]);

@@ -229,6 +229,7 @@ abstract class AjaxMappingModelBaseController extends Controller
         }
 
         if ($latLng->getFloor()?->facade) {
+            // @phpstan-ignore controllerValidation.exception (only the facade conversion inside the save transaction finds this; a Form Request would have to repeat it)
             throw ValidationException::withMessages([
                 'lat' => __('validation.custom.facade_location.outside_floor_union_areas'),
             ]);
