@@ -14,9 +14,7 @@ use App\Models\GameServerRegion;
 use App\Models\User;
 use App\Repositories\Interfaces\DungeonRoute\DungeonRouteCollectionRepositoryInterface;
 use App\Repositories\Interfaces\DungeonRoute\DungeonRouteCollectionRouteRepositoryInterface;
-use App\Repositories\Interfaces\DungeonRoute\DungeonRouteRepositoryInterface;
 use App\Service\DungeonRoute\DungeonRouteCollectionServiceInterface;
-use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -106,35 +104,9 @@ class AjaxDungeonRouteCollectionController extends Controller
     public function storeRoutes(
         AjaxDungeonRouteCollectionRoutesAddFormRequest $request,
         DungeonRouteCollection                         $dungeonRouteCollection,
-        DungeonRouteCollectionRouteRepositoryInterface $dungeonRouteCollectionRouteRepository,
-        DungeonRouteCollectionRepositoryInterface      $dungeonRouteCollectionRepository,
-        DungeonRouteRepositoryInterface                $dungeonRouteRepository,
         DungeonRouteCollectionServiceInterface         $dungeonRouteCollectionService,
     ): JsonResponse {
-        $dungeonRoutes = $request->dungeonRoutes();
-
-        try {
-            $addedDungeonRoutes = $this->addDungeonRoutesUnderLock(
-                $dungeonRouteCollection,
-                $dungeonRoutes,
-                $dungeonRouteCollectionRouteRepository,
-                $dungeonRouteCollectionRepository,
-                $dungeonRouteRepository,
-                $dungeonRouteCollectionService,
-            );
-        } catch (UniqueConstraintViolationException) {
-            // The membership recheck inside the lock already covers the ordinary race; retrying once more covers
-            // a duplicate insert that still slips past it, since the retry's own recheck then excludes it while
-            // still storing the rest of the batch
-            $addedDungeonRoutes = $this->addDungeonRoutesUnderLock(
-                $dungeonRouteCollection,
-                $dungeonRoutes,
-                $dungeonRouteCollectionRouteRepository,
-                $dungeonRouteCollectionRepository,
-                $dungeonRouteRepository,
-                $dungeonRouteCollectionService,
-            );
-        }
+        $addedDungeonRoutes = $dungeonRouteCollectionService->addDungeonRoutes($dungeonRouteCollection, $request->dungeonRoutes());
 
         return response()->json([
             'dungeon_routes' => $addedDungeonRoutes->map(static fn(DungeonRoute $dungeonRoute): array => [
@@ -149,71 +121,6 @@ class AjaxDungeonRouteCollectionController extends Controller
                 'enemy_forces_required' => $dungeonRoute->getMappingVersionOrFail()->enemy_forces_required,
             ])->values(),
         ]);
-    }
-
-    /**
-     * Inserts the routes not already in the collection, re-checking membership, the cap and the per-dungeon limit under a row lock
-     * on the collection so two concurrent adds cannot overshoot the cap or double-insert the same route.
-     *
-     * @param  Collection<int, DungeonRoute>      $dungeonRoutes
-     * @return Collection<int, DungeonRoute>
-     * @throws ValidationException
-     * @throws UniqueConstraintViolationException
-     */
-    private function addDungeonRoutesUnderLock(
-        DungeonRouteCollection                         $dungeonRouteCollection,
-        Collection                                     $dungeonRoutes,
-        DungeonRouteCollectionRouteRepositoryInterface $dungeonRouteCollectionRouteRepository,
-        DungeonRouteCollectionRepositoryInterface      $dungeonRouteCollectionRepository,
-        DungeonRouteRepositoryInterface                $dungeonRouteRepository,
-        DungeonRouteCollectionServiceInterface         $dungeonRouteCollectionService,
-    ): Collection {
-        return DB::transaction(static function () use (
-            $dungeonRouteCollection,
-            $dungeonRoutes,
-            $dungeonRouteCollectionRouteRepository,
-            $dungeonRouteCollectionRepository,
-            $dungeonRouteRepository,
-            $dungeonRouteCollectionService,
-        ): Collection {
-            // Serialises concurrent adds to one collection, so two requests that each fit cannot overshoot the cap together
-            $dungeonRouteCollectionRepository->lockForUpdate($dungeonRouteCollection);
-
-            // Validation ran before the lock, so a concurrent request may have added some of these routes since
-            $existingDungeonRouteIds = $dungeonRouteCollectionRouteRepository->getDungeonRouteIds($dungeonRouteCollection);
-            $dungeonRoutes           = $dungeonRoutes->whereNotIn('id', $existingDungeonRouteIds)->values();
-
-            if ($existingDungeonRouteIds->count() + $dungeonRoutes->count() > DungeonRouteCollection::MAX_ROUTES) {
-                throw ValidationException::withMessages([
-                    'dungeon_routes' => __('validation.custom.collection_dungeon_routes.max', ['max' => DungeonRouteCollection::MAX_ROUTES]),
-                ]);
-            }
-
-            $keptDungeonRoutes     = $dungeonRouteRepository->getIdAndDungeonIdByIds($existingDungeonRouteIds);
-            $overLimitDungeonRoute = $dungeonRouteCollectionService->getDungeonRoutesOverDungeonLimit($dungeonRoutes, $keptDungeonRoutes)->first();
-            if ($overLimitDungeonRoute !== null) {
-                throw ValidationException::withMessages([
-                    'dungeon_routes' => __('validation.custom.collection_dungeon_routes.max_dungeon', [
-                        'max'     => DungeonRouteCollection::MAX_ROUTES_PER_DUNGEON,
-                        'dungeon' => __($overLimitDungeonRoute->dungeon->name),
-                    ]),
-                ]);
-            }
-
-            $nextOrder = $dungeonRouteCollectionRouteRepository->getMaxOrder($dungeonRouteCollection) + 1;
-
-            foreach ($dungeonRoutes as $index => $dungeonRoute) {
-                $dungeonRouteCollectionRouteRepository->create([
-                    'dungeon_route_collection_id' => $dungeonRouteCollection->id,
-                    'dungeon_route_id'            => $dungeonRoute->id,
-                    'order'                       => $nextOrder + $index,
-                ]);
-            }
-
-            $dungeonRouteCollectionRepository->touchUpdatedAt($dungeonRouteCollection);
-
-            return $dungeonRoutes;
-        });
     }
 
     /**

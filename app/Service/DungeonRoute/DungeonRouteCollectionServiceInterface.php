@@ -10,6 +10,7 @@ use App\Models\Season;
 use App\Models\User;
 use App\Service\DungeonRoute\Dtos\DungeonRouteCollectionGroup;
 use Illuminate\Support\Collection;
+use Illuminate\Validation\ValidationException;
 
 interface DungeonRouteCollectionServiceInterface
 {
@@ -42,6 +43,18 @@ interface DungeonRouteCollectionServiceInterface
      * @return Collection<int, DungeonRoute>
      */
     public function getDungeonRoutesOverDungeonLimit(Collection $dungeonRoutes, Collection $keptDungeonRoutes): Collection;
+
+    /**
+     * Appends the routes not already in the collection to its end, in passed order. Membership, the cap and the
+     * per-dungeon limit are re-checked under a row lock on the collection, so two concurrent adds cannot overshoot the
+     * cap or double-insert the same route.
+     *
+     * @param  Collection<int, DungeonRoute> $dungeonRoutes
+     * @return Collection<int, DungeonRoute> The routes that were added.
+     *
+     * @throws ValidationException When a concurrent add has since filled the collection or one of the routes' dungeons
+     */
+    public function addDungeonRoutes(DungeonRouteCollection $dungeonRouteCollection, Collection $dungeonRoutes): Collection;
 
     /**
      * The passed routes that may be in a collection of the passed game version and season, in passed order.

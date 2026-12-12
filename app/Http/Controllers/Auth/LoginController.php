@@ -93,6 +93,7 @@ class LoginController extends Controller implements HasMiddleware
      */
     protected function sendFailedLoginResponse(Request $request): never
     {
+        // @phpstan-ignore controllerValidation.exception (AuthenticatesUsers hook for credentials that do not match; only the login attempt finds that)
         throw ValidationException::withMessages([
             $this->username() => [trans('auth.failed')],
         ])->redirectTo(route('login', ['redirect' => $this->resolveRedirectTarget($request, '/')]));

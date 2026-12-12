@@ -6,45 +6,11 @@ use App\Http\Controllers\Controller;
 use App\Service\Discord\DiscordApiServiceInterface;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
-use RuntimeException;
-use Symfony\Component\HttpFoundation\Exception\BadRequestException;
-use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 
 class GithubWebhookController extends Controller
 {
-    /**
-     * @throws BadRequestException|AccessDeniedHttpException|RuntimeException
-     *
-     * @see https://dev.to/ryan1/how-to-validate-github-webhooks-with-laravel-and-php-2he1
-     */
-    protected function validateGithubWebhook(Request $request): void
-    {
-        if (($signature = $request->headers->get('X-Hub-Signature')) == null) {
-            throw new BadRequestException('Header not set');
-        }
-
-        $signatureParts = explode('=', $signature);
-
-        if (count($signatureParts) != 2) {
-            throw new BadRequestException('signature has invalid format');
-        }
-
-        $secret = config('keystoneguru.webhook.github.secret');
-        if (!is_string($secret) || trim($secret) === '') {
-            throw new RuntimeException('Github webhook secret is not configured');
-        }
-
-        $knownSignature = hash_hmac('sha1', $request->getContent(), $secret);
-
-        if (!hash_equals($knownSignature, $signatureParts[1])) {
-            throw new AccessDeniedHttpException('Could not verify request signature');
-        }
-    }
-
     public function github(Request $request, DiscordApiServiceInterface $discordApiService): Response
     {
-        $this->validateGithubWebhook($request);
-
         $commits = $request->get('commits');
         $ref     = $request->get('ref');
         $branch  = str_replace('refs/heads/', '', (string)$ref);

@@ -121,6 +121,7 @@ use App\Http\Controllers\UserReportController;
 use App\Http\Controllers\Webhook\GithubWebhookController;
 use App\Http\Controllers\Webhook\WowheadWebhookController;
 use App\Http\Middleware\HandsAiManagedDungeonRouteOverToUser;
+use App\Http\Middleware\VerifyGithubWebhookSignature;
 use App\Http\Middleware\WowheadCors;
 use App\Models\DungeonDifficulty;
 use Illuminate\Http\Request;
@@ -130,7 +131,7 @@ use Symfony\Component\HttpKernel\Exception\MethodNotAllowedHttpException;
 
 // Webhooks
 Route::prefix('webhook')->group(static function () {
-    Route::post('github', [GithubWebhookController::class, 'github'])->name('webhook.github');
+    Route::post('github', [GithubWebhookController::class, 'github'])->middleware(VerifyGithubWebhookSignature::class)->name('webhook.github');
     Route::middleware([WowheadCors::class])->group(static function () {
         Route::options('wowhead/spell', [WowheadWebhookController::class, 'wowheadOptions']);
         Route::post('wowhead/spell', [WowheadWebhookController::class, 'wowheadSpell'])->name('webhook.wowhead.spell');
