@@ -40,7 +40,7 @@ class PublishFormRequest extends FormRequest
                     return;
                 }
 
-                $available = PublishedState::getAvailablePublishedStates($this->getDungeonRoute(), $this->user());
+                $available = PublishedState::getAvailablePublishedStates($this->getBoundDungeonRoute(), $this->user());
                 if (!$available->contains($this->input('published_state'))) {
                     $validator->errors()->add(
                         'published_state',

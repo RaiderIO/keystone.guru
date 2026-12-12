@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Gate;
  */
 trait AuthorizesDungeonRoute
 {
-    public function getDungeonRoute(): DungeonRoute
+    public function getBoundDungeonRoute(): DungeonRoute
     {
         /** @var DungeonRoute $dungeonRoute */
         $dungeonRoute = $this->route('dungeonRoute') ?? $this->route('dungeonroute');
@@ -24,6 +24,6 @@ trait AuthorizesDungeonRoute
      */
     protected function inspectDungeonRoute(string $ability, mixed ...$arguments): Response
     {
-        return Gate::inspect($ability, [$this->getDungeonRoute(), ...$arguments]);
+        return Gate::inspect($ability, [$this->getBoundDungeonRoute(), ...$arguments]);
     }
 }
