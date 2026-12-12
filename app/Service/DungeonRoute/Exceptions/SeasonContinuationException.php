@@ -4,8 +4,8 @@ namespace App\Service\DungeonRoute\Exceptions;
 
 use App\Exceptions\Interfaces\ConvertsToHttpExceptionInterface;
 use Exception;
-use Symfony\Component\HttpKernel\Exception\HttpException;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 
 /**
  * Thrown when a route is asked to continue into a newer season it cannot continue into - its dungeon is in no
