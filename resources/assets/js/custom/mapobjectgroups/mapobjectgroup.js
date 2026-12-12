@@ -320,7 +320,7 @@ class MapObjectGroup extends Signalable {
             let layer = localMapObject.layer;
             if (localMapObject instanceof KillZone) {
                 // First layer should contain the polygon that is displayed
-                layer = localMapObject.enemyConnectionsLayerGroup.getLayers().length > 0 ? localMapObject.enemyConnectionsLayerGroup.getLayers()[0] : null;
+                layer = localMapObject.visual.enemyConnectionsLayerGroup.getLayers().length > 0 ? localMapObject.visual.enemyConnectionsLayerGroup.getLayers()[0] : null;
             }
 
             if (layer !== null) {

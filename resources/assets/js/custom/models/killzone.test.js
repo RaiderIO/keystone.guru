@@ -130,6 +130,7 @@ global.$.each = (obj, callback) => {
     Object.keys(obj ?? {}).forEach((key) => callback(key, obj[key]));
 };
 
+global.KillZoneVisual = require('../killzonevisuals/killzonevisual').KillZoneVisual;
 const {KillZone} = require('./killzone');
 const {fakeMapObjectGroupManager} = require('#test/fixtures/mapObjectGroupManager');
 
@@ -924,5 +925,118 @@ describe('KillZone._enemySelected - pulls losing pack buddies', () => {
         expect(killZones[6].enemies).toEqual([3]);
         expect(killZones[6]._signals).toEqual([]);
         expect(killZones[6]._isBulkUpdating).toBe(false);
+    });
+});
+
+describe('KillZone as the owner of its visual', () => {
+    const originalC = global.c;
+
+    beforeEach(() => {
+        global.NUMBER_STYLE_PERCENTAGE = 'percentage';
+        global.NUMBER_STYLE_ENEMY_FORCES = 'enemy_forces';
+        global.getFormattedPercentage = require('../util').getFormattedPercentage;
+        global.KillZoneGeometry = require('../killzonevisuals/killzonegeometry').KillZoneGeometry;
+        global.$.extend = (target, ...sources) => Object.assign(target, ...sources);
+        global.c = {
+            map: {
+                killzone: {
+                    getCurrentFloorPercentageDisplayZoom: () => 3,
+                    polygonOptions: {color: () => '#123456', weight: 2},
+                },
+            },
+        };
+        fakeState.getCurrentFloor = () => ({id: 1});
+        fakeState.getKillZonesNumberStyle = () => NUMBER_STYLE_PERCENTAGE;
+        currentMapContext = {...fakeMapContext, isDungeonSpeedrunEnabled: () => false};
+    });
+
+    afterEach(() => {
+        global.c = originalC;
+        currentMapZoomLevel = 1;
+        currentMapContext = fakeMapContext;
+    });
+
+    /**
+     * @returns {KillZone}
+     */
+    function makeLabelledKillZone() {
+        const map = makeFakeMap();
+        map.enemyForcesManager = {getEnemyForcesRequired: () => 200};
+        const killZone = new KillZone(map, null);
+        killZone.index = 4;
+        killZone.color = '#ff0000';
+        killZone.spells = [{id: 1}];
+        killZone.getEnemyForcesCumulative = () => 50;
+
+        return killZone;
+    }
+
+    it.each([
+        ['percentage', 3, '4 - 25%'],
+        ['enemy_forces', 3, '4 - 50/200'],
+        ['percentage', 2, '4'],
+    ])('getVisualLabel_given%sStyleAtZoom%s_returnsTheLabelText', (numberStyle, mapZoomLevel, expectedText) => {
+        // Arrange
+        const killZone = makeLabelledKillZone();
+        fakeState.getKillZonesNumberStyle = () => numberStyle;
+        currentMapZoomLevel = mapZoomLevel;
+
+        // Act
+        const result = killZone.getVisualLabel();
+
+        // Assert
+        expect(result).toEqual({text: expectedText, color: '#ff0000', spells: [{id: 1}]});
+    });
+
+    it('getVisualLabel_givenSpeedrunDungeon_returnsOnlyThePullNumber', () => {
+        // Arrange
+        const killZone = makeLabelledKillZone();
+        currentMapContext.isDungeonSpeedrunEnabled = () => true;
+        currentMapZoomLevel = 3;
+
+        // Act
+        const result = killZone.getVisualLabel();
+
+        // Assert
+        expect(result.text).toBe('4');
+    });
+
+    it('getVisualPolygonOptions_givenColor_colorsTheOutlineAndItsFill', () => {
+        // Arrange
+        const killZone = makeLabelledKillZone();
+
+        // Act
+        const result = killZone.getVisualPolygonOptions();
+
+        // Assert
+        expect(result).toEqual({color: '#ff0000', fillColor: '#ff0000', weight: 2});
+    });
+
+    it('getVisualPoints_givenKillAreaOnTheCurrentFloor_includesIt', () => {
+        // Arrange
+        const killZone = new KillZone(makeFakeMap(), {getLatLng: () => ({lat: -30, lng: 30})});
+        killZone.floor_id = 1;
+
+        // Act
+        const result = killZone.getVisualPoints();
+
+        // Assert
+        expect(result.latLngs[0]).toEqual([-30, 30]);
+    });
+
+    it('redrawConnectionsToEnemies_givenAnOverriddenRemoval_removesThroughItBeforeRedrawing', () => {
+        // Arrange
+        const killZone = new KillZone(makeFakeMap(), null);
+        killZone.removeExistingConnectionsToEnemies = vi.fn();
+        killZone.visual.redraw = vi.fn();
+
+        // Act
+        killZone.redrawConnectionsToEnemies();
+
+        // Assert
+        expect(killZone.removeExistingConnectionsToEnemies).toHaveBeenCalledOnce();
+        expect(killZone.visual.redraw).toHaveBeenCalledOnce();
+        expect(killZone.removeExistingConnectionsToEnemies.mock.invocationCallOrder[0])
+            .toBeLessThan(killZone.visual.redraw.mock.invocationCallOrder[0]);
     });
 });

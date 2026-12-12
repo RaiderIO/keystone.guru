@@ -124,8 +124,8 @@ class LiveSessionKillZone extends KillZone {
      * @inheritDoc
      */
     removeExistingConnectionsToEnemies() {
-        if (this.enemyConnectionsLayerGroup !== null && this.overpulledEnemiesLayer !== null) {
-            this.enemyConnectionsLayerGroup.removeLayer(this.overpulledEnemiesLayer);
+        if (this.visual.enemyConnectionsLayerGroup !== null && this.overpulledEnemiesLayer !== null) {
+            this.visual.enemyConnectionsLayerGroup.removeLayer(this.overpulledEnemiesLayer);
             this.overpulledEnemiesLayer = null;
         }
 
@@ -162,9 +162,9 @@ class LiveSessionKillZone extends KillZone {
             }
 
             // do not prevent clicking on anything else
-            this.enemyConnectionsLayerGroup.setZIndex(-1000);
+            this.visual.enemyConnectionsLayerGroup.setZIndex(-1000);
 
-            this.enemyConnectionsLayerGroup.addLayer(this.overpulledEnemiesLayer);
+            this.visual.enemyConnectionsLayerGroup.addLayer(this.overpulledEnemiesLayer);
         }
     }
 

@@ -1,0 +1,413 @@
+// ---------------------------------------------------------------------------
+// KillZoneVisual draws a pull's outline and label from what its owner tells it. Follows the global-script
+// recipe from killzone.test.js: Leaflet, the map states and the Handlebars template are recording
+// stand-ins, the owner and map are hand-rolled fakes.
+// ---------------------------------------------------------------------------
+
+/**
+ * A layer that records what was bound to it and lets a test fire its click handler.
+ */
+class FakePathLayer {
+    constructor(type, latLngs, options) {
+        this.type = type;
+        this.latLngs = latLngs;
+        this.options = options;
+        this.tooltip = null;
+        this.unbindTooltipCalls = 0;
+        this.handlers = {};
+    }
+
+    bindTooltip(content, options) {
+        this.tooltip = {content: content, options: options};
+    }
+
+    unbindTooltip() {
+        this.unbindTooltipCalls++;
+        this.tooltip = null;
+    }
+
+    on(event, handler) {
+        this.handlers[event] = handler;
+    }
+}
+
+class FakeLayerGroup {
+    constructor() {
+        this.layers = [];
+        this.zIndex = null;
+    }
+
+    addLayer(layer) {
+        this.layers.push(layer);
+    }
+
+    removeLayer(layer) {
+        this.layers = this.layers.filter((candidate) => candidate !== layer);
+    }
+
+    setZIndex(zIndex) {
+        this.zIndex = zIndex;
+    }
+}
+
+global.L = {
+    LayerGroup: FakeLayerGroup,
+    polygon: (latLngs, options) => new FakePathLayer('polygon', latLngs, options),
+    polyline: {antPath: (latLngs, options) => new FakePathLayer('antPath', latLngs, options)},
+};
+
+class FakeMapState {
+    constructor(map, mapObject = null) {
+        this.map = map;
+        this.mapObject = mapObject;
+    }
+
+    getMapObject() {
+        return this.mapObject;
+    }
+}
+
+global.EnemySelection = class EnemySelection extends FakeMapState {
+};
+global.EditKillZoneEnemySelection = class EditKillZoneEnemySelection extends EnemySelection {
+};
+global.ViewKillZoneEnemySelection = class ViewKillZoneEnemySelection extends EnemySelection {
+};
+global.SelectKillZoneEnemySelectionOverpull = class SelectKillZoneEnemySelectionOverpull extends EnemySelection {
+};
+global.EditMapState = class EditMapState extends FakeMapState {
+};
+global.DeleteMapState = class DeleteMapState extends FakeMapState {
+};
+global.RaidMarkerSelectMapState = class RaidMarkerSelectMapState extends FakeMapState {
+};
+global.MapContextLiveSession = class MapContextLiveSession {
+};
+
+global.$.extend = (target, ...sources) => Object.assign(target, ...sources);
+global.Handlebars = {
+    templates: {map_killzone_tooltip: (data) => `${data.tooltipText}|${data.pull_color}|${data.spells.length}`},
+};
+global.getHandlebarsDefaultVariables = () => ({});
+global.isColorDark = (color) => color === '#000000';
+global.hull = (points) => points;
+global.createOffsetPolygon = (vertices, margin) => vertices.map((vertex) => [vertex.lat - margin, vertex.lng + margin]);
+global.c = {
+    map: {
+        killzone: {
+            arcSegments: () => 5,
+            polygonOptionsSelected: {dashArray: [10, 20], pulseColorLight: '#FFF', pulseColorDark: '#000'},
+        },
+    },
+};
+
+let currentMapContext = {};
+global.getState = () => ({getMapContext: () => currentMapContext});
+
+global.KillZoneGeometry = require('./killzonegeometry').KillZoneGeometry;
+const {KillZoneVisual} = require('./killzonevisual');
+
+/**
+ * @param options {Object}
+ * @returns {Object}
+ */
+function makeFakeMap(options = {}) {
+    return {
+        options: {edit: false, noUI: false, ...options},
+        mapState: null,
+        getMapState() {
+            return this.mapState;
+        },
+        setMapState: vi.fn(function (mapState) {
+            this.mapState = mapState;
+        }),
+    };
+}
+
+/**
+ * @param overrides {Object}
+ * @returns {KillZoneVisualOwner}
+ */
+function makeFakeOwner(overrides = {}) {
+    return {
+        id: 5,
+        parentLayerGroup: new FakeLayerGroup(),
+        getVisualLayerGroup() {
+            return this.parentLayerGroup;
+        },
+        getVisualPoints: () => ({latLngs: [[-10, 10], [-20, 20], [-10, 30]], labelDirection: 'center'}),
+        getVisualMargin: () => 2,
+        getVisualPolygonOptions: () => ({color: '#ff0000', fillColor: '#ff0000', weight: 2}),
+        getVisualLabel: () => ({text: '3', color: '#ff0000', spells: [{id: 1}]}),
+        ...overrides,
+    };
+}
+
+describe('KillZoneVisual.redraw', () => {
+    it('redraw_givenPoints_addsTheOutlineWithTheOwnersStyleToTheOwnersLayerGroup', () => {
+        // Arrange
+        const owner = makeFakeOwner();
+        const visual = new KillZoneVisual(makeFakeMap(), owner);
+
+        // Act
+        visual.redraw();
+
+        // Assert
+        expect(owner.parentLayerGroup.layers).toEqual([visual.enemyConnectionsLayerGroup]);
+        expect(visual.enemyConnectionsLayerGroup.layers).toEqual([visual.enemiesLayer]);
+        expect(visual.enemyConnectionsLayerGroup.zIndex).toBe(-1000);
+        expect(visual.enemiesLayer.type).toBe('polygon');
+        expect(visual.enemiesLayer.latLngs).toEqual([[-12, 12], [-22, 22], [-12, 32]]);
+        expect(visual.enemiesLayer.options).toEqual({color: '#ff0000', fillColor: '#ff0000', weight: 2});
+    });
+
+    it('redraw_givenPoints_bindsTheOwnersLabelInTheLabelDirection', () => {
+        // Arrange
+        const owner = makeFakeOwner({
+            getVisualPoints: () => ({latLngs: [[-10, 10], [-9.9, 10.1]], labelDirection: 'right'}),
+        });
+        const visual = new KillZoneVisual(makeFakeMap(), owner);
+
+        // Act
+        visual.redraw();
+
+        // Assert
+        expect(visual.enemiesLayer.tooltip).toEqual({
+            content: '3|#ff0000|1',
+            options: {direction: 'right', className: 'leaflet-tooltip-killzone-index', permanent: true},
+        });
+    });
+
+    it('redraw_givenTooFewPoints_drawsNoOutline', () => {
+        // Arrange
+        const owner = makeFakeOwner({getVisualPoints: () => ({latLngs: [], labelDirection: 'center'})});
+        const visual = new KillZoneVisual(makeFakeMap(), owner);
+
+        // Act
+        visual.redraw();
+
+        // Assert
+        expect(visual.enemiesLayer).toBeNull();
+        expect(visual.enemyConnectionsLayerGroup.layers).toEqual([]);
+    });
+
+    it('redraw_givenAlreadyDrawn_replacesThePreviousOutline', () => {
+        // Arrange
+        const owner = makeFakeOwner();
+        const visual = new KillZoneVisual(makeFakeMap(), owner);
+        visual.redraw();
+        const previousLayerGroup = visual.enemyConnectionsLayerGroup;
+
+        // Act
+        visual.redraw();
+
+        // Assert
+        expect(visual.enemyConnectionsLayerGroup).not.toBe(previousLayerGroup);
+        expect(owner.parentLayerGroup.layers).toEqual([visual.enemyConnectionsLayerGroup]);
+        expect(previousLayerGroup.layers).toEqual([]);
+    });
+
+    it('redraw_givenThePullIsSelected_drawsAnAntPathWithoutLabel', () => {
+        // Arrange
+        const owner = makeFakeOwner({
+            getVisualPolygonOptions: () => ({color: '#000000', fillColor: '#000000'}),
+        });
+        const map = makeFakeMap();
+        map.mapState = new EditKillZoneEnemySelection(map, {id: owner.id});
+        const visual = new KillZoneVisual(map, owner);
+
+        // Act
+        visual.redraw();
+
+        // Assert
+        expect(visual.enemiesLayer.type).toBe('antPath');
+        expect(visual.enemiesLayer.options).toEqual({
+            color: '#000000',
+            fillColor: '#000000',
+            dashArray: [10, 20],
+            pulseColorLight: '#FFF',
+            pulseColorDark: '#000',
+            pulseColor: '#FFF',
+        });
+        expect(visual.enemiesLayer.tooltip).toBeNull();
+    });
+
+    it('redraw_givenAnotherPullIsSelected_drawsAPolygonWithLabel', () => {
+        // Arrange
+        const owner = makeFakeOwner();
+        const map = makeFakeMap();
+        map.mapState = new EditKillZoneEnemySelection(map, {id: owner.id + 1});
+        const visual = new KillZoneVisual(map, owner);
+
+        // Act
+        visual.redraw();
+
+        // Assert
+        expect(visual.enemiesLayer.type).toBe('polygon');
+        expect(visual.enemiesLayer.tooltip).not.toBeNull();
+    });
+});
+
+describe('KillZoneVisual.remove', () => {
+    it('remove_givenDrawn_takesTheOutlineOffTheOwnersLayerGroup', () => {
+        // Arrange
+        const owner = makeFakeOwner();
+        const visual = new KillZoneVisual(makeFakeMap(), owner);
+        visual.redraw();
+        const layerGroup = visual.enemyConnectionsLayerGroup;
+
+        // Act
+        visual.remove();
+
+        // Assert
+        expect(owner.parentLayerGroup.layers).toEqual([]);
+        expect(layerGroup.layers).toEqual([]);
+        expect(visual.enemyConnectionsLayerGroup).toBeNull();
+        expect(visual.enemiesLayer).toBeNull();
+    });
+
+    it('remove_givenNeverDrawn_doesNothing', () => {
+        // Arrange
+        const visual = new KillZoneVisual(makeFakeMap(), makeFakeOwner());
+
+        // Act
+        const act = () => visual.remove();
+
+        // Assert
+        expect(act).not.toThrow();
+    });
+});
+
+describe('KillZoneVisual.bindTooltip', () => {
+    it('bindTooltip_givenNoUI_bindsNoLabel', () => {
+        // Arrange
+        const owner = makeFakeOwner({getVisualLabel: vi.fn(() => ({text: '3', color: '#ff0000', spells: []}))});
+        const visual = new KillZoneVisual(makeFakeMap({noUI: true}), owner);
+        visual.redraw();
+
+        // Act
+        visual.bindTooltip();
+
+        // Assert
+        expect(visual.enemiesLayer.tooltip).toBeNull();
+        expect(owner.getVisualLabel).not.toHaveBeenCalled();
+    });
+
+    it('bindTooltip_givenThePullBecameSelected_removesTheLabel', () => {
+        // Arrange
+        const owner = makeFakeOwner();
+        const map = makeFakeMap();
+        const visual = new KillZoneVisual(map, owner);
+        visual.redraw();
+        map.mapState = new ViewKillZoneEnemySelection(map, {id: owner.id});
+
+        // Act
+        visual.bindTooltip();
+
+        // Assert
+        expect(visual.enemiesLayer.tooltip).toBeNull();
+    });
+
+    it('bindTooltip_givenTheLabelChanged_bindsTheNewLabel', () => {
+        // Arrange
+        let labelText = '3';
+        const owner = makeFakeOwner({getVisualLabel: () => ({text: labelText, color: '#00ff00', spells: []})});
+        const visual = new KillZoneVisual(makeFakeMap(), owner);
+        visual.redraw();
+        labelText = '3 - 25.0%';
+
+        // Act
+        visual.bindTooltip();
+
+        // Assert
+        expect(visual.enemiesLayer.tooltip.content).toBe('3 - 25.0%|#00ff00|0');
+    });
+});
+
+describe('KillZoneVisual click', () => {
+    /**
+     * @param map {Object}
+     * @param owner {Object}
+     * @returns {KillZoneVisual}
+     */
+    function drawAndClick(map, owner) {
+        const visual = new KillZoneVisual(map, owner);
+        visual.redraw();
+        visual.enemiesLayer.handlers.click();
+        return visual;
+    }
+
+    afterEach(() => {
+        currentMapContext = {};
+    });
+
+    it('click_givenAViewMap_startsViewingThePull', () => {
+        // Arrange
+        const owner = makeFakeOwner();
+        const map = makeFakeMap();
+
+        // Act
+        drawAndClick(map, owner);
+
+        // Assert
+        expect(map.setMapState).toHaveBeenCalledOnce();
+        expect(map.mapState).toBeInstanceOf(ViewKillZoneEnemySelection);
+        expect(map.mapState.getMapObject()).toBe(owner);
+    });
+
+    it('click_givenAnEditMap_startsEditingThePull', () => {
+        // Arrange
+        const owner = makeFakeOwner();
+        const map = makeFakeMap({edit: true});
+
+        // Act
+        drawAndClick(map, owner);
+
+        // Assert
+        expect(map.mapState).toBeInstanceOf(EditKillZoneEnemySelection);
+        expect(map.mapState.getMapObject()).toBe(owner);
+    });
+
+    it('click_givenALiveSession_startsSelectingOverpulls', () => {
+        // Arrange
+        const owner = makeFakeOwner();
+        const map = makeFakeMap({edit: true});
+        currentMapContext = new MapContextLiveSession();
+
+        // Act
+        drawAndClick(map, owner);
+
+        // Assert
+        expect(map.mapState).toBeInstanceOf(SelectKillZoneEnemySelectionOverpull);
+    });
+
+    it('click_givenThePullIsSelected_deselectsIt', () => {
+        // Arrange
+        const owner = makeFakeOwner();
+        const map = makeFakeMap({edit: true});
+        map.mapState = new EditKillZoneEnemySelection(map, owner);
+
+        // Act
+        drawAndClick(map, owner);
+
+        // Assert
+        expect(map.setMapState).toHaveBeenCalledWith(null);
+    });
+
+    it.each([
+        ['EditMapState'],
+        ['DeleteMapState'],
+        ['RaidMarkerSelectMapState'],
+    ])('click_given%s_keepsTheMapState', (mapStateClassName) => {
+        // Arrange
+        const owner = makeFakeOwner();
+        const map = makeFakeMap({edit: true});
+        map.mapState = new globalThis[mapStateClassName](map);
+
+        // Act
+        drawAndClick(map, owner);
+
+        // Assert
+        expect(map.setMapState).not.toHaveBeenCalled();
+    });
+});

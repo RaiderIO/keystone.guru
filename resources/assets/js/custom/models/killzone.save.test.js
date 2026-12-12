@@ -113,6 +113,8 @@ global.$ = Object.assign(() => ({attr() {}, removeAttr() {}}), {
 
 const {MapObject} = require('./mapobject');
 global.MapObject = MapObject;
+global.KillZoneGeometry = require('../killzonevisuals/killzonegeometry').KillZoneGeometry;
+global.KillZoneVisual = require('../killzonevisuals/killzonevisual').KillZoneVisual;
 const {KillZone} = require('./killzone');
 const {fakeMapObjectGroupManager} = require('#test/fixtures/mapObjectGroupManager');
 

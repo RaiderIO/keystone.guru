@@ -156,6 +156,8 @@ export const customScripts = [
     'resources/assets/js/custom/models/enemypatrol.js',
     'resources/assets/js/custom/models/enemypack.js',
     'resources/assets/js/custom/models/path.js',
+    'resources/assets/js/custom/killzonevisuals/killzonegeometry.js',
+    'resources/assets/js/custom/killzonevisuals/killzonevisual.js',
     'resources/assets/js/custom/models/killzone.js',
     'resources/assets/js/custom/models/livesessionkillzone.js',
     'resources/assets/js/custom/models/killzonepath.js',
