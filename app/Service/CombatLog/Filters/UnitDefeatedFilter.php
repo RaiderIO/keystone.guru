@@ -163,17 +163,26 @@ class UnitDefeatedFilter implements CombatLogParserInterface
             return false;
         }
 
-        if (!isset(self::DEFEATED_PERCENTAGE[$destGuid->getId()])) {
-            return false;
-        }
-
         $advancedData = $combatLogEvent->getAdvancedData();
 
-        // Assume the enemy is immortal? (e.g., a boss that doesn't have a max HP)
-        if ($advancedData->getMaxHP() === 0) {
+        return $this->isDefeatedAtHealth($destGuid->getId(), $advancedData->getCurrentHP(), $advancedData->getMaxHP());
+    }
+
+    /**
+     * Whether an NPC that is defeated before its health runs out (it despawns, teleports away or turns friendly)
+     * has reached the health at which it is.
+     */
+    public function isDefeatedAtHealth(int $npcId, int $currentHp, int $maxHp): bool
+    {
+        if (!isset(self::DEFEATED_PERCENTAGE[$npcId])) {
             return false;
         }
 
-        return ($advancedData->getCurrentHP() / $advancedData->getMaxHP()) <= self::DEFEATED_PERCENTAGE[$destGuid->getId()];
+        // Assume the enemy is immortal? (e.g., a boss that doesn't have a max HP)
+        if ($maxHp === 0) {
+            return false;
+        }
+
+        return ($currentHp / $maxHp) <= self::DEFEATED_PERCENTAGE[$npcId];
     }
 }

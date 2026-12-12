@@ -36,6 +36,9 @@ final class NpcWorthDataExtractorTest extends PublicTestCase
     private const int NPC_C = 995_843;
     private const int NPC_D = 995_844;
 
+    /** Siege of Boralus' Viq'Goth, defeated at 1% health */
+    private const int NPC_VIQ_GOTH = 128_652;
+
     private const string PLAYER_GUID       = 'Player-1615-0B7B4553';
     private const string OTHER_PLAYER_GUID = 'Player-1615-0B7B4554';
 
@@ -324,7 +327,7 @@ final class NpcWorthDataExtractorTest extends PublicTestCase
     }
 
     #[Test]
-    public function afterExtract_givenUnconsciousDeaths_countsNeitherAKillNorAPlayerDeath(): void
+    public function afterExtract_givenUnconsciousDeaths_countsTheNpcKilledButNotThePlayerDeath(): void
     {
         // Arrange - A and the first player go unconscious, B and the second player really die
         $extractor = $this->createExtractor();
@@ -345,11 +348,42 @@ final class NpcWorthDataExtractorTest extends PublicTestCase
 
         // Assert
         $observations = CombatLogNpcWorthObservation::query()->where('combat_log_path', self::COMBAT_LOG_PATH)->get()->keyBy('npc_id')->all();
-        $this->assertSame(0, $observations[self::NPC_A]->units_killed);
+        $this->assertSame(1, $observations[self::NPC_A]->units_killed);
         $this->assertSame(1, $observations[self::NPC_B]->units_killed);
         $this->assertSame(1, $observations[self::NPC_A]->player_deaths);
         $pull = CombatLogPullObservation::query()->where('combat_log_path', self::COMBAT_LOG_PATH)->sole();
         $this->assertSame(1, $pull->player_deaths);
+        $this->assertEquals([
+            self::NPC_A => ['engaged' => 1, 'killed' => 1],
+            self::NPC_B => ['engaged' => 1, 'killed' => 1],
+        ], $pull->npcs);
+    }
+
+    #[Test]
+    public function afterExtract_givenAnNpcReachingItsDefeatedHealth_countsItKilledAtThatMoment(): void
+    {
+        // Arrange - Viq'Goth is defeated at 1% health and never dies; A drops to the same health and lives on
+        $extractor = $this->createExtractor();
+        $viqGoth   = $this->creatureGuid(self::NPC_VIQ_GOTH, 1);
+        $unitA     = $this->creatureGuid(self::NPC_A, 2);
+
+        // Act
+        $this->extract($extractor, [
+            $this->damage(0, self::PLAYER_GUID, self::FLAGS_PLAYER, $viqGoth, self::FLAGS_HOSTILE, $viqGoth, 100_000, 50_000, -1, 0, 50_000),
+            $this->damage(0, self::PLAYER_GUID, self::FLAGS_PLAYER, $unitA, self::FLAGS_HOSTILE, $unitA, 100_000, 99_000, -1, 0, 1_000),
+            $this->damage(4_000, self::PLAYER_GUID, self::FLAGS_PLAYER, $viqGoth, self::FLAGS_HOSTILE, $viqGoth, 100_000, 49_000, -1, 0, 1_000),
+            $this->damage(5_000, self::PLAYER_GUID, self::FLAGS_PLAYER, $viqGoth, self::FLAGS_HOSTILE, $viqGoth, 100_000, 500, -1, 0, 500),
+            $this->unitDied(6_000, $unitA),
+        ]);
+
+        // Assert
+        $observations = CombatLogNpcWorthObservation::query()->where('combat_log_path', self::COMBAT_LOG_PATH)->get()->keyBy('npc_id')->all();
+        $this->assertSame(1, $observations[self::NPC_VIQ_GOTH]->units_killed);
+        $this->assertSame(100_000, $observations[self::NPC_VIQ_GOTH]->killed_max_hp);
+        $this->assertSame(50_000 + 49_000, $observations[self::NPC_VIQ_GOTH]->damage_taken);
+        $this->assertSame(4_000, $observations[self::NPC_VIQ_GOTH]->engaged_ms);
+        $this->assertSame(1, $observations[self::NPC_A]->units_killed);
+        $this->assertSame(6_000, $observations[self::NPC_A]->engaged_ms);
     }
 
     #[Test]
@@ -469,6 +503,7 @@ final class NpcWorthDataExtractorTest extends PublicTestCase
         int    $amount,
         int    $overKill,
         int    $absorbed,
+        ?int   $currentHp = null,
     ): ?BaseEvent {
         return $this->parse($offsetMs, sprintf(
             'SPELL_DAMAGE,%s,"Source",%s,0x80000000,%s,"Target",%s,0x80000000,1242035,"Worldsoul Aegis",0x8,%s,0000000000000000,%d,%d,0,0,1470,0,0,0,0,9916,9916,0,4593.88,-5211.15,2514,0.1991,90,%d,%d,%d,8,0,0,%d,nil,nil,nil,AOE',
@@ -477,7 +512,7 @@ final class NpcWorthDataExtractorTest extends PublicTestCase
             $destGuid,
             $destFlags,
             $infoGuid,
-            $maxHp,
+            $currentHp ?? $maxHp,
             $maxHp,
             $amount,
             $amount,

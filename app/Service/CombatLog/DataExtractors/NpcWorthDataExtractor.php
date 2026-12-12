@@ -3,6 +3,7 @@
 namespace App\Service\CombatLog\DataExtractors;
 
 use App\Logic\CombatLog\BaseEvent;
+use App\Logic\CombatLog\CombatEvents\Advanced\AdvancedDataInterface;
 use App\Logic\CombatLog\CombatEvents\AdvancedCombatLogEvent;
 use App\Logic\CombatLog\CombatEvents\CombatLogEvent;
 use App\Logic\CombatLog\CombatEvents\Prefixes\Range;
@@ -23,8 +24,12 @@ use App\Models\Spell\KnownSpell;
 use App\Repositories\Interfaces\CombatLog\CombatLogNpcWorthObservationRepositoryInterface;
 use App\Repositories\Interfaces\CombatLog\CombatLogPullObservationRepositoryInterface;
 use App\Service\CombatLog\DataExtractors\NpcWorth\NpcWorthLogObservation;
+use App\Service\CombatLog\DataExtractors\NpcWorth\NpcWorthObservationRow;
+use App\Service\CombatLog\DataExtractors\NpcWorth\PullObservationRow;
+use App\Service\CombatLog\DataExtractors\NpcWorth\RunIdentifier;
 use App\Service\CombatLog\Dtos\DataExtraction\DataExtractionCurrentDungeon;
 use App\Service\CombatLog\Dtos\DataExtraction\ExtractedDataResult;
+use App\Service\CombatLog\Filters\UnitDefeatedFilter;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
@@ -80,16 +85,19 @@ class NpcWorthDataExtractor implements DataExtractorInterface
 
     private int $runIndex = 0;
 
-    /** @var list<array<string, mixed>> */
+    /** @var list<NpcWorthObservationRow> */
     private array $npcRows = [];
 
-    /** @var list<array<string, mixed>> */
+    /** @var list<PullObservationRow> */
     private array $pullRows = [];
+
+    private readonly UnitDefeatedFilter $unitDefeatedFilter;
 
     public function __construct(
         private readonly CombatLogNpcWorthObservationRepositoryInterface $combatLogNpcWorthObservationRepository,
         private readonly CombatLogPullObservationRepositoryInterface     $combatLogPullObservationRepository,
     ) {
+        $this->unitDefeatedFilter = new UnitDefeatedFilter();
     }
 
     public function beforeExtract(ExtractedDataResult $result, string $combatLogFilePath): void
@@ -142,8 +150,8 @@ class NpcWorthDataExtractor implements DataExtractorInterface
     {
         $this->finishObservation();
         $now      = Carbon::now();
-        $npcRows  = $this->npcRows;
-        $pullRows = $this->pullRows;
+        $npcRows  = array_map(static fn(NpcWorthObservationRow $row) => $row->toDatabaseRow(), $this->npcRows);
+        $pullRows = array_map(static fn(PullObservationRow $row) => $row->toDatabaseRow(), $this->pullRows);
 
         // The file's ParsedCombatLog marker is written after this, so a failure further on re-reads the whole file:
         // the unique keys skip what an earlier attempt stored, and the transaction keeps both tables in step
@@ -168,10 +176,10 @@ class NpcWorthDataExtractor implements DataExtractorInterface
             return;
         }
 
-        $rows              = $this->observation->finish(WalkGraphDataExtractor::getRunKey($this->combatLogFilePath), $this->combatLogFilePath, $this->runIndex++);
+        $rows              = $this->observation->finish(new RunIdentifier(WalkGraphDataExtractor::getRunKey($this->combatLogFilePath), $this->combatLogFilePath, $this->runIndex++));
         $this->observation = null;
-        array_push($this->npcRows, ...$rows['npcs']);
-        array_push($this->pullRows, ...$rows['pulls']);
+        array_push($this->npcRows, ...$rows->npcRows);
+        array_push($this->pullRows, ...$rows->pullRows);
     }
 
     private function extractCombatLogEvent(NpcWorthLogObservation $observation, CombatLogEvent $combatLogEvent): void
@@ -193,17 +201,34 @@ class NpcWorthDataExtractor implements DataExtractorInterface
             return;
         }
 
-        $destClass = $observation->classify($destGuid, $genericData->getDestFlags());
+        $destClass   = $observation->classify($destGuid, $genericData->getDestFlags());
+        $timestampMs = $combatLogEvent->getTimestamp()->getTimestampMs();
 
+        $advancedData = null;
         if ($combatLogEvent instanceof AdvancedCombatLogEvent) {
             $advancedData = $combatLogEvent->getAdvancedData();
             $observation->recordMaxHp($advancedData->getInfoGuidRaw(), $advancedData->getMaxHP());
         }
 
-        if ($sourceClass === NpcWorthLogObservation::CLASS_NONE) {
-            return;
+        if ($sourceClass !== NpcWorthLogObservation::CLASS_NONE) {
+            $this->recordEvent($observation, $combatLogEvent, $event, $sourceGuid, $sourceClass, $destGuid, $destClass, $timestampMs);
         }
 
+        if ($advancedData !== null) {
+            $this->recordDefeatAtHealth($observation, $advancedData, $timestampMs);
+        }
+    }
+
+    private function recordEvent(
+        NpcWorthLogObservation $observation,
+        CombatLogEvent         $combatLogEvent,
+        int                    $event,
+        string                 $sourceGuid,
+        int                    $sourceClass,
+        string                 $destGuid,
+        int                    $destClass,
+        int                    $timestampMs,
+    ): void {
         $suffix = $combatLogEvent->getSuffix();
         switch ($event) {
             case self::EVENT_DAMAGE:
@@ -216,7 +241,7 @@ class NpcWorthDataExtractor implements DataExtractorInterface
                         $destClass,
                         $suffix->getAmount() - $overKill + $suffix->getAbsorbed(),
                         $overKill > 0,
-                        $combatLogEvent->getTimestamp()->getTimestampMs(),
+                        $timestampMs,
                     );
                 }
                 break;
@@ -229,7 +254,7 @@ class NpcWorthDataExtractor implements DataExtractorInterface
                         $destClass,
                         $suffix->getAmountMissed(),
                         false,
-                        $combatLogEvent->getTimestamp()->getTimestampMs(),
+                        $timestampMs,
                     );
                 }
                 break;
@@ -280,18 +305,32 @@ class NpcWorthDataExtractor implements DataExtractorInterface
         }
     }
 
+    /**
+     * An NPC that despawns, teleports away or turns friendly instead of dying is defeated once its health reaches
+     * the share {@see UnitDefeatedFilter} lists for it.
+     */
+    private function recordDefeatAtHealth(NpcWorthLogObservation $observation, AdvancedDataInterface $advancedData, int $timestampMs): void
+    {
+        $infoGuid = $advancedData->getInfoGuidRaw();
+        $npcId    = $observation->getTrackedNpcId($infoGuid);
+        if ($npcId !== null && $this->unitDefeatedFilter->isDefeatedAtHealth($npcId, $advancedData->getCurrentHP(), $advancedData->getMaxHP())) {
+            $observation->recordNpcDeath($infoGuid, $timestampMs);
+        }
+    }
+
+    /**
+     * An NPC that dies unconscious is defeated as much as one that dies; a player that does is not counted as a death.
+     */
     private function extractUnitDied(NpcWorthLogObservation $observation, UnitDied $unitDied): void
     {
-        if ($unitDied->isUnconsciousOnDeath()) {
-            return;
-        }
-
         $genericData = $unitDied->getGenericData();
         $destGuid    = $genericData->getDestGuidRaw();
         $timestampMs = $unitDied->getTimestamp()->getTimestampMs();
 
         if (str_starts_with($destGuid, 'Player-')) {
-            $observation->recordPlayerDeath($destGuid, $timestampMs);
+            if (!$unitDied->isUnconsciousOnDeath()) {
+                $observation->recordPlayerDeath($destGuid, $timestampMs);
+            }
         } elseif ($observation->classify($destGuid, $genericData->getDestFlags()) === NpcWorthLogObservation::CLASS_NPC) {
             $observation->recordNpcDeath($destGuid, $timestampMs);
         }
