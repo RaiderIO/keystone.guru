@@ -120,6 +120,11 @@ class Handler extends ExceptionHandler
     #[Override]
     public function render($request, Throwable $e)
     {
+        // An exception of our own that renders itself decides its response, also on a forced-JSON request
+        if (method_exists($e, 'render') && str_starts_with($e::class, 'App\\')) {
+            return parent::render($request, $e);
+        }
+
         if ($this->shouldReturnJson($request, $e)) {
             if ($e instanceof ValidationException) {
                 // ValidationException doesn't render an HTML error view (parent::render() either

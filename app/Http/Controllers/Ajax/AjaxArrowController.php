@@ -5,13 +5,9 @@ namespace App\Http\Controllers\Ajax;
 use App\Events\Models\Arrow\ArrowChangedEvent;
 use App\Events\Models\Arrow\ArrowDeletedEvent;
 use App\Events\Models\ModelChangedEvent;
-use App\Http\Controllers\Traits\EnforcesDungeonRouteLimits;
-use App\Http\Controllers\Traits\ScopesToDungeonRoute;
-use App\Http\Controllers\Traits\ValidatesFloorId;
 use App\Http\Requests\Arrow\APIArrowFormRequest;
 use App\Models\Arrow;
 use App\Models\DungeonRoute\DungeonRoute;
-use App\Models\DungeonRoute\DungeonRouteLimitType;
 use App\Models\User;
 use App\Service\Coordinates\CoordinatesServiceInterface;
 use Exception;
@@ -23,7 +19,6 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
 use Override;
 use Teapot\StatusCode\Http;
@@ -31,10 +26,6 @@ use Throwable;
 
 class AjaxArrowController extends AjaxMappingModelBaseController
 {
-    use EnforcesDungeonRouteLimits;
-    use ScopesToDungeonRoute;
-    use ValidatesFloorId;
-
     /**
      * @return Arrow|Response
      *
@@ -47,17 +38,7 @@ class AjaxArrowController extends AjaxMappingModelBaseController
         DungeonRoute                $dungeonRoute,
         ?Arrow                      $arrow = null,
     ) {
-        $this->abortUnlessBelongsToDungeonRoute($dungeonRoute, $arrow);
-
-        Gate::authorize('edit', $dungeonRoute);
-        $this->abortIfDungeonRouteLimitReached($dungeonRoute, DungeonRouteLimitType::Arrows);
-
         $validated = $request->validated();
-
-        $result = $this->validateFloorId($validated['floor_id'], $dungeonRoute->dungeon_id);
-        if ($result !== null) {
-            return $result;
-        }
 
         try {
             $result = $this->storeModel(
@@ -91,10 +72,6 @@ class AjaxArrowController extends AjaxMappingModelBaseController
      */
     public function show(CoordinatesServiceInterface $coordinatesService, DungeonRoute $dungeonRoute, Arrow $arrow): array
     {
-        $this->abortUnlessBelongsToDungeonRoute($dungeonRoute, $arrow);
-
-        Gate::authorize('view', $dungeonRoute);
-
         return [
             'model_data' => $arrow->polyline?->getCoordinatesData(
                 $coordinatesService,
@@ -124,10 +101,6 @@ class AjaxArrowController extends AjaxMappingModelBaseController
      */
     private function deleteArrow(Request $request, DungeonRoute $dungeonRoute, Arrow $arrow)
     {
-        $this->abortUnlessBelongsToDungeonRoute($dungeonRoute, $arrow);
-
-        Gate::authorize('edit', $dungeonRoute);
-
         try {
             $deleted = DB::transaction(function () use ($dungeonRoute, $arrow): bool {
                 // Nothing has been written yet, so there is nothing to roll back

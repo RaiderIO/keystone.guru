@@ -16,12 +16,10 @@ use App\Repositories\Interfaces\DungeonRoute\DungeonRouteCollectionRepositoryInt
 use App\Repositories\Interfaces\DungeonRoute\DungeonRouteCollectionRouteRepositoryInterface;
 use App\Repositories\Interfaces\DungeonRoute\DungeonRouteRepositoryInterface;
 use App\Service\DungeonRoute\DungeonRouteCollectionServiceInterface;
-use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -103,7 +101,6 @@ class AjaxDungeonRouteCollectionController extends Controller
     /**
      * Appends the posted routes to the end of the collection, in posted order.
      *
-     * @throws AuthorizationException
      * @throws ValidationException
      */
     public function storeRoutes(
@@ -114,8 +111,6 @@ class AjaxDungeonRouteCollectionController extends Controller
         DungeonRouteRepositoryInterface                $dungeonRouteRepository,
         DungeonRouteCollectionServiceInterface         $dungeonRouteCollectionService,
     ): JsonResponse {
-        Gate::authorize('edit', $dungeonRouteCollection);
-
         $dungeonRoutes = $request->dungeonRoutes();
 
         try {
@@ -223,8 +218,6 @@ class AjaxDungeonRouteCollectionController extends Controller
 
     /**
      * Removes the posted routes from the collection; the order of the remaining routes is kept.
-     *
-     * @throws AuthorizationException
      */
     public function deleteRoutes(
         AjaxDungeonRouteCollectionRoutesRemoveFormRequest $request,
@@ -232,8 +225,6 @@ class AjaxDungeonRouteCollectionController extends Controller
         DungeonRouteCollectionRouteRepositoryInterface    $dungeonRouteCollectionRouteRepository,
         DungeonRouteCollectionRepositoryInterface         $dungeonRouteCollectionRepository,
     ): JsonResponse {
-        Gate::authorize('edit', $dungeonRouteCollection);
-
         $dungeonRoutes = $request->dungeonRoutes();
 
         DB::transaction(static function () use (
@@ -254,8 +245,6 @@ class AjaxDungeonRouteCollectionController extends Controller
 
     /**
      * Stores the posted order, which holds every route of the collection.
-     *
-     * @throws AuthorizationException
      */
     public function updateRoutesOrder(
         AjaxDungeonRouteCollectionRoutesOrderFormRequest $request,
@@ -263,8 +252,6 @@ class AjaxDungeonRouteCollectionController extends Controller
         DungeonRouteCollectionRouteRepositoryInterface   $dungeonRouteCollectionRouteRepository,
         DungeonRouteCollectionRepositoryInterface        $dungeonRouteCollectionRepository,
     ): JsonResponse {
-        Gate::authorize('edit', $dungeonRouteCollection);
-
         $dungeonRoutes = $request->dungeonRoutes();
 
         DB::transaction(static function () use (
@@ -290,16 +277,12 @@ class AjaxDungeonRouteCollectionController extends Controller
      * that same state - offered as a confirmation after the collection's own published state was raised. The routes
      * to raise are computed here, from the collection itself, never taken from the request: only routes the acting
      * user may actually publish are raised, and the response reports how many were skipped for that reason.
-     *
-     * @throws AuthorizationException
      */
     public function publishRoutes(
         AjaxDungeonRouteCollectionRoutesPublishFormRequest $request,
         DungeonRouteCollection                             $dungeonRouteCollection,
         DungeonRouteCollectionServiceInterface             $dungeonRouteCollectionService,
     ): JsonResponse {
-        Gate::authorize('edit', $dungeonRouteCollection);
-
         /** @var User $user */
         $user                     = $request->user();
         $lessVisibleDungeonRoutes = $dungeonRouteCollectionService->getRoutesLessVisibleThanCollection($dungeonRouteCollection);

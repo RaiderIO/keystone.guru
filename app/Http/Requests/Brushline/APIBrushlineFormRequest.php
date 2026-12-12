@@ -3,24 +3,17 @@
 namespace App\Http\Requests\Brushline;
 
 use App\Http\Requests\Traits\CastInputData;
+use App\Http\Requests\Traits\StoresDungeonRouteMapObject;
 use App\Models\Brushline;
-use App\Models\Floor\Floor;
+use App\Models\DungeonRoute\DungeonRouteLimitType;
 use App\Models\Polyline;
 use App\Rules\JsonStringCountRule;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rule;
 
 class APIBrushlineFormRequest extends FormRequest
 {
     use CastInputData;
-
-    /**
-     * Determine if the user is authorized to make this request.
-     */
-    public function authorize(): bool
-    {
-        return true;
-    }
+    use StoresDungeonRouteMapObject;
 
     protected function prepareForValidation(): void
     {
@@ -34,7 +27,7 @@ class APIBrushlineFormRequest extends FormRequest
         return [
             'floor_id' => [
                 'required',
-                Rule::exists(Floor::class, 'id'),
+                $this->getDungeonRouteFloorExistsRule(),
             ],
             'polyline'       => 'required|array',
             'polyline.color' => [
@@ -56,5 +49,10 @@ class APIBrushlineFormRequest extends FormRequest
                 new JsonStringCountRule(2),
             ],
         ];
+    }
+
+    protected function getDungeonRouteLimitType(): DungeonRouteLimitType
+    {
+        return DungeonRouteLimitType::Brushlines;
     }
 }

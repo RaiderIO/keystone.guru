@@ -5,13 +5,9 @@ namespace App\Http\Controllers\Ajax;
 use App\Events\Models\Brushline\BrushlineChangedEvent;
 use App\Events\Models\Brushline\BrushlineDeletedEvent;
 use App\Events\Models\ModelChangedEvent;
-use App\Http\Controllers\Traits\EnforcesDungeonRouteLimits;
-use App\Http\Controllers\Traits\ScopesToDungeonRoute;
-use App\Http\Controllers\Traits\ValidatesFloorId;
 use App\Http\Requests\Brushline\APIBrushlineFormRequest;
 use App\Models\Brushline;
 use App\Models\DungeonRoute\DungeonRoute;
-use App\Models\DungeonRoute\DungeonRouteLimitType;
 use App\Models\User;
 use App\Service\Coordinates\CoordinatesServiceInterface;
 use Exception;
@@ -23,7 +19,6 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
 use Override;
 use Teapot\StatusCode\Http;
@@ -31,10 +26,6 @@ use Throwable;
 
 class AjaxBrushlineController extends AjaxMappingModelBaseController
 {
-    use EnforcesDungeonRouteLimits;
-    use ScopesToDungeonRoute;
-    use ValidatesFloorId;
-
     /**
      * @return Brushline|Response
      *
@@ -47,17 +38,7 @@ class AjaxBrushlineController extends AjaxMappingModelBaseController
         DungeonRoute                $dungeonRoute,
         ?Brushline                  $brushline = null,
     ) {
-        $this->abortUnlessBelongsToDungeonRoute($dungeonRoute, $brushline);
-
-        Gate::authorize('edit', $dungeonRoute);
-        $this->abortIfDungeonRouteLimitReached($dungeonRoute, DungeonRouteLimitType::Brushlines);
-
         $validated = $request->validated();
-
-        $result = $this->validateFloorId($validated['floor_id'], $dungeonRoute->dungeon_id);
-        if ($result !== null) {
-            return $result;
-        }
 
         try {
             $result = $this->storeModel(
@@ -91,10 +72,6 @@ class AjaxBrushlineController extends AjaxMappingModelBaseController
      */
     public function show(CoordinatesServiceInterface $coordinatesService, DungeonRoute $dungeonRoute, Brushline $brushline): array
     {
-        $this->abortUnlessBelongsToDungeonRoute($dungeonRoute, $brushline);
-
-        Gate::authorize('view', $dungeonRoute);
-
         return [
             'model_data' => $brushline->polyline?->getCoordinatesData(
                 $coordinatesService,
@@ -124,11 +101,6 @@ class AjaxBrushlineController extends AjaxMappingModelBaseController
      */
     private function deleteBrushline(Request $request, DungeonRoute $dungeonRoute, Brushline $brushline)
     {
-        $this->abortUnlessBelongsToDungeonRoute($dungeonRoute, $brushline);
-
-        // Edit intentional; don't use delete rule because team members shouldn't be able to delete someone else's brush line
-        Gate::authorize('edit', $dungeonRoute);
-
         try {
             $deleted = DB::transaction(function () use ($dungeonRoute, $brushline): bool {
                 // Nothing has been written yet, so there is nothing to roll back

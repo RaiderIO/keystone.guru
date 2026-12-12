@@ -5,12 +5,8 @@ namespace App\Http\Controllers\Ajax;
 use App\Events\Models\ModelChangedEvent;
 use App\Events\Models\Path\PathChangedEvent;
 use App\Events\Models\Path\PathDeletedEvent;
-use App\Http\Controllers\Traits\EnforcesDungeonRouteLimits;
-use App\Http\Controllers\Traits\ScopesToDungeonRoute;
-use App\Http\Controllers\Traits\ValidatesFloorId;
 use App\Http\Requests\Path\APIPathFormRequest;
 use App\Models\DungeonRoute\DungeonRoute;
-use App\Models\DungeonRoute\DungeonRouteLimitType;
 use App\Models\Path;
 use App\Models\User;
 use App\Service\Coordinates\CoordinatesServiceInterface;
@@ -23,7 +19,6 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
 use Override;
 use Teapot\StatusCode\Http;
@@ -31,10 +26,6 @@ use Throwable;
 
 class AjaxPathController extends AjaxMappingModelBaseController
 {
-    use EnforcesDungeonRouteLimits;
-    use ScopesToDungeonRoute;
-    use ValidatesFloorId;
-
     /**
      * @return Path|Response
      *
@@ -47,17 +38,7 @@ class AjaxPathController extends AjaxMappingModelBaseController
         DungeonRoute                $dungeonRoute,
         ?Path                       $path = null,
     ) {
-        $this->abortUnlessBelongsToDungeonRoute($dungeonRoute, $path);
-
-        Gate::authorize('edit', $dungeonRoute);
-        $this->abortIfDungeonRouteLimitReached($dungeonRoute, DungeonRouteLimitType::Paths);
-
         $validated = $request->validated();
-
-        $result = $this->validateFloorId($validated['floor_id'], $dungeonRoute->dungeon_id);
-        if ($result !== null) {
-            return $result;
-        }
 
         try {
             $result = $this->storeModel(
@@ -94,10 +75,6 @@ class AjaxPathController extends AjaxMappingModelBaseController
      */
     public function show(CoordinatesServiceInterface $coordinatesService, DungeonRoute $dungeonRoute, Path $path): array
     {
-        $this->abortUnlessBelongsToDungeonRoute($dungeonRoute, $path);
-
-        Gate::authorize('view', $dungeonRoute);
-
         return [
             'model_data' => $path->polyline?->getCoordinatesData(
                 $coordinatesService,
@@ -127,11 +104,6 @@ class AjaxPathController extends AjaxMappingModelBaseController
      */
     private function deletePath(Request $request, DungeonRoute $dungeonRoute, Path $path): ResponseFactory|Response
     {
-        $this->abortUnlessBelongsToDungeonRoute($dungeonRoute, $path);
-
-        // Edit intentional; don't use delete rule because team members shouldn't be able to delete someone else's path
-        Gate::authorize('edit', $dungeonRoute);
-
         try {
             $deleted = DB::transaction(function () use ($dungeonRoute, $path): bool {
                 // Nothing has been written yet, so there is nothing to roll back

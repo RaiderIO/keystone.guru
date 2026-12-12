@@ -868,15 +868,16 @@ Route::middleware(['viewcachebuster', 'language', 'debugbarmessagelogger', 'read
 
         // May be performed without being logged in (sandbox functionality)
         Route::prefix('{dungeonRoute}')->group(static function () {
-            Route::get('/brushline/{brushline}', [AjaxBrushlineController::class, 'show'])->name('ajax.dungeonroute.brushline.show');
+            Route::get('/brushline/{brushline}', [AjaxBrushlineController::class, 'show'])->scopeBindings()->can('view', 'dungeonRoute')->name('ajax.dungeonroute.brushline.show');
             Route::get('/killzone/paths', [AjaxKillZoneController::class, 'paths']);
-            Route::get('/path/{path}', [AjaxPathController::class, 'show'])->name('ajax.dungeonroute.path.show');
-            Route::get('/arrow/{arrow}', [AjaxArrowController::class, 'show'])->name('ajax.dungeonroute.arrow.show');
+            Route::get('/path/{path}', [AjaxPathController::class, 'show'])->scopeBindings()->can('view', 'dungeonRoute')->name('ajax.dungeonroute.path.show');
+            Route::get('/arrow/{arrow}', [AjaxArrowController::class, 'show'])->scopeBindings()->can('view', 'dungeonRoute')->name('ajax.dungeonroute.arrow.show');
 
             Route::middleware(['throttle:edit-dungeonroute', HandsAiManagedDungeonRouteOverToUser::class])->group(static function () {
                 Route::post('/brushline', [AjaxBrushlineController::class, 'store'])->name('ajax.dungeonroute.brushline.create');
-                Route::put('/brushline/{brushline}', [AjaxBrushlineController::class, 'store'])->name('ajax.dungeonroute.brushline.update');
-                Route::delete('/brushline/{brushline}', [AjaxBrushlineController::class, 'delete'])->name('ajax.dungeonroute.brushline.delete');
+                Route::put('/brushline/{brushline}', [AjaxBrushlineController::class, 'store'])->scopeBindings()->name('ajax.dungeonroute.brushline.update');
+                // Edit, not delete: team members may not delete each other's lines, paths and arrows
+                Route::delete('/brushline/{brushline}', [AjaxBrushlineController::class, 'delete'])->scopeBindings()->can('edit', 'dungeonRoute')->name('ajax.dungeonroute.brushline.delete');
 
                 Route::put('/killzone/mass', [AjaxKillZoneController::class, 'storeAll']);
                 Route::post('/killzone', [AjaxKillZoneController::class, 'store']);
@@ -889,12 +890,12 @@ Route::middleware(['viewcachebuster', 'language', 'debugbarmessagelogger', 'read
                 Route::delete('/mapicon/{mapIcon}', [AjaxMapIconController::class, 'delete']);
 
                 Route::post('/path', [AjaxPathController::class, 'store'])->name('ajax.dungeonroute.path.create');
-                Route::put('/path/{path}', [AjaxPathController::class, 'store'])->name('ajax.dungeonroute.path.update');
-                Route::delete('/path/{path}', [AjaxPathController::class, 'delete'])->name('ajax.dungeonroute.path.delete');
+                Route::put('/path/{path}', [AjaxPathController::class, 'store'])->scopeBindings()->name('ajax.dungeonroute.path.update');
+                Route::delete('/path/{path}', [AjaxPathController::class, 'delete'])->scopeBindings()->can('edit', 'dungeonRoute')->name('ajax.dungeonroute.path.delete');
 
                 Route::post('/arrow', [AjaxArrowController::class, 'store'])->name('ajax.dungeonroute.arrow.create');
-                Route::put('/arrow/{arrow}', [AjaxArrowController::class, 'store'])->name('ajax.dungeonroute.arrow.update');
-                Route::delete('/arrow/{arrow}', [AjaxArrowController::class, 'delete'])->name('ajax.dungeonroute.arrow.delete');
+                Route::put('/arrow/{arrow}', [AjaxArrowController::class, 'store'])->scopeBindings()->name('ajax.dungeonroute.arrow.update');
+                Route::delete('/arrow/{arrow}', [AjaxArrowController::class, 'delete'])->scopeBindings()->can('edit', 'dungeonRoute')->name('ajax.dungeonroute.arrow.delete');
 
                 Route::post('/raidmarker/{enemy}', [AjaxEnemyController::class, 'setRaidMarker']);
             });
@@ -938,10 +939,13 @@ Route::middleware(['viewcachebuster', 'language', 'debugbarmessagelogger', 'read
                 Route::delete('/rate', [AjaxDungeonRouteController::class, 'rateDelete'])->name('api.dungeonroute.rate.delete');
 
                 Route::prefix('/live/{liveSession}')->group(static function () {
-                    Route::delete('/', [AjaxLiveSessionController::class, 'delete']);
-                    Route::get('/state', [AjaxLiveSessionController::class, 'state']);
-                    Route::post('/overpulledenemy', [AjaxOverpulledEnemyController::class, 'store']);
-                    Route::delete('/overpulledenemy', [AjaxOverpulledEnemyController::class, 'delete']);
+                    // A live session may run on any route its creator can view, so ending it depends on the session alone
+                    Route::delete('/', [AjaxLiveSessionController::class, 'delete'])->can('end', 'liveSession');
+                    Route::get('/state', [AjaxLiveSessionController::class, 'state'])
+                        ->scopeBindings()
+                        ->middleware(['can:view,dungeonRoute', 'can:view,liveSession']);
+                    Route::post('/overpulledenemy', [AjaxOverpulledEnemyController::class, 'store'])->scopeBindings();
+                    Route::delete('/overpulledenemy', [AjaxOverpulledEnemyController::class, 'delete'])->scopeBindings();
                 });
             });
             // Teams

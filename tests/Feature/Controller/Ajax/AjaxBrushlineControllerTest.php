@@ -170,13 +170,15 @@ final class AjaxBrushlineControllerTest extends DungeonRouteTestBase
         $polyline = PolylineFixtures::createPolyline($randomInvalidFloor);
 
         // Act
-        $response = $this->post(route('ajax.dungeonroute.brushline.create', ['dungeonRoute' => $this->dungeonRoute]), [
-            'floor_id' => $randomInvalidFloor->id,
-            'polyline' => $polyline,
-        ]);
+        $response = $this->withHeader('Accept', 'application/json')
+            ->post(route('ajax.dungeonroute.brushline.create', ['dungeonRoute' => $this->dungeonRoute]), [
+                'floor_id' => $randomInvalidFloor->id,
+                'polyline' => $polyline,
+            ]);
 
         // Assert
-        $response->assertStatus(422);
+        $response->assertUnprocessable();
+        $response->assertJsonValidationErrors(['floor_id' => __('controller.generic.error.floor_not_found_in_dungeon')]);
         $this->assertEquals(0, $this->dungeonRoute->brushLines()->count());
     }
 

@@ -16,7 +16,6 @@ use App\Models\User;
 use App\Service\Coordinates\CoordinatesServiceInterface;
 use DB;
 use Exception;
-use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Broadcasting\BroadcastException;
 use Illuminate\Contracts\Routing\ResponseFactory;
 use Illuminate\Database\Eloquent\Builder;
@@ -24,7 +23,6 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Gate;
 use Teapot\StatusCode\Http;
 use Throwable;
 
@@ -94,13 +92,9 @@ class AjaxEnemyController extends AjaxMappingModelBaseController
 
     /**
      * @return array<string, mixed>|ResponseFactory|Response
-     *
-     * @throws AuthorizationException
      */
     public function setRaidMarker(APIEnemyRaidMarkerFormRequest $request, DungeonRoute $dungeonRoute, Enemy $enemy): array|ResponseFactory|Response
     {
-        Gate::authorize('edit', $dungeonRoute);
-
         try {
             $raidMarkerKey = $request->validated('raid_marker_key') ?? '';
             $npcId         = $enemy->getMdtNpcId();

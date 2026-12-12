@@ -4,25 +4,50 @@ namespace App\Http\Requests\MapIcon;
 
 use App\Http\Requests\Traits\CastInputData;
 use App\Models\DungeonRoute\DungeonRoute;
+use App\Models\DungeonRoute\DungeonRouteLimitType;
 use App\Models\Floor\Floor;
 use App\Models\MapIcon;
 use App\Models\MapIconType;
 use App\Models\Mapping\MappingVersion;
 use App\Models\Team;
 use App\Rules\MapIconTypeRoleCheckRule;
+use Illuminate\Auth\Access\Response;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Validator;
 
 class MapIconFormRequest extends FormRequest
 {
     use CastInputData;
 
     /**
-     * Determine if the user is authorized to make this request.
+     * Without a dungeon route the icon is part of the mapping itself, which only an admin may change; otherwise the
+     * user must be able to edit the route. An existing icon reached through a route's URL must be that route's own,
+     * or a team icon the user may update.
      */
-    public function authorize(): bool
+    public function authorize(): Response
     {
-        return true;
+        $gate            = Gate::forUser($this->user());
+        $mapIcon         = $this->getMapIcon();
+        $urlDungeonRoute = $this->getUrlDungeonRoute();
+
+        if ($mapIcon !== null && $urlDungeonRoute !== null) {
+            if ($mapIcon->dungeon_route_id !== null && $mapIcon->dungeon_route_id !== $urlDungeonRoute->id) {
+                return Response::denyAsNotFound();
+            }
+
+            $updateResponse = $gate->inspect('update', $mapIcon);
+            if ($updateResponse->denied()) {
+                return $updateResponse;
+            }
+        }
+
+        $dungeonRoute = $this->getDungeonRoute();
+
+        return $dungeonRoute === null ?
+            $gate->inspect('createGlobal', MapIcon::class) :
+            $gate->inspect('edit', $dungeonRoute);
     }
 
     protected function prepareForValidation(): void
@@ -63,5 +88,65 @@ class MapIconFormRequest extends FormRequest
             'permanent_tooltip'          => 'boolean',
             'seasonal_index'             => 'nullable|int',
         ];
+    }
+
+    /**
+     * @return array<int, callable(Validator): void>
+     */
+    public function after(): array
+    {
+        return [
+            function (Validator $validator): void {
+                $dungeonRoute = $this->getDungeonRoute();
+                if ($validator->errors()->isNotEmpty() || $dungeonRoute === null) {
+                    return;
+                }
+
+                if (DungeonRouteLimitType::MapIcons->isReachedFor($dungeonRoute)) {
+                    $validator->errors()->add('limit', DungeonRouteLimitType::MapIcons->getLimitReachedMessage());
+                }
+            },
+        ];
+    }
+
+    /**
+     * The route the icon is stored on: the existing icon's own, else the one in the URL. Null for a mapping icon.
+     */
+    public function getDungeonRoute(): ?DungeonRoute
+    {
+        return once(fn(): ?DungeonRoute => $this->getMapIcon()?->dungeonRoute ?? $this->getUrlDungeonRoute()); // @phpstan-ignore nullsafe.neverNull
+    }
+
+    /**
+     * The team the icon is to be put on - only when one was posted and the user may share icons with it.
+     */
+    public function getAssignableTeam(): ?Team
+    {
+        return once(function (): ?Team {
+            $teamId = $this->validated('team_id');
+            if ($teamId === null) {
+                return null;
+            }
+
+            $team = Team::find((int)$teamId);
+
+            return Gate::forUser($this->user())->allows('assignToTeam', [$this->getMapIcon() ?? new MapIcon(), $team]) ? $team : null;
+        });
+    }
+
+    private function getMapIcon(): ?MapIcon
+    {
+        /** @var MapIcon|null $mapIcon */
+        $mapIcon = $this->route('mapIcon');
+
+        return $mapIcon;
+    }
+
+    private function getUrlDungeonRoute(): ?DungeonRoute
+    {
+        /** @var DungeonRoute|null $dungeonRoute */
+        $dungeonRoute = $this->route('dungeonRoute');
+
+        return $dungeonRoute;
     }
 }

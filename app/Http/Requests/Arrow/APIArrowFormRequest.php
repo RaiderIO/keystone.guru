@@ -3,21 +3,17 @@
 namespace App\Http\Requests\Arrow;
 
 use App\Http\Requests\Traits\CastInputData;
+use App\Http\Requests\Traits\StoresDungeonRouteMapObject;
 use App\Models\Arrow;
-use App\Models\Floor\Floor;
+use App\Models\DungeonRoute\DungeonRouteLimitType;
 use App\Models\Polyline;
 use App\Rules\JsonStringCountRule;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rule;
 
 class APIArrowFormRequest extends FormRequest
 {
     use CastInputData;
-
-    public function authorize(): bool
-    {
-        return true;
-    }
+    use StoresDungeonRouteMapObject;
 
     protected function prepareForValidation(): void
     {
@@ -31,7 +27,7 @@ class APIArrowFormRequest extends FormRequest
         return [
             'floor_id' => [
                 'required',
-                Rule::exists(Floor::class, 'id'),
+                $this->getDungeonRouteFloorExistsRule(),
             ],
             'polyline'       => 'required|array',
             'polyline.color' => [
@@ -53,5 +49,10 @@ class APIArrowFormRequest extends FormRequest
                 new JsonStringCountRule(minCount: 2, maxCount: 2),
             ],
         ];
+    }
+
+    protected function getDungeonRouteLimitType(): DungeonRouteLimitType
+    {
+        return DungeonRouteLimitType::Arrows;
     }
 }
