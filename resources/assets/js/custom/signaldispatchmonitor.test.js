@@ -2,6 +2,17 @@ const {SignalDispatchMonitor} = require('./signaldispatchmonitor.js');
 const {Signalable} = require('./signalable.js');
 
 class KillZone extends Signalable {
+    static SIGNALS = Object.freeze({
+        ...Signalable.SIGNALS,
+        CHANGED: 'killzone:changed',
+    });
+}
+
+class Enemy extends Signalable {
+    static SIGNALS = Object.freeze({
+        ...Signalable.SIGNALS,
+        SELECTED: 'enemy:selected',
+    });
 }
 
 class EnemyListener {
@@ -107,7 +118,7 @@ describe('SignalDispatchMonitor', () => {
         const monitor = new SignalDispatchMonitor(false);
         globalThis.signalDispatchMonitor = monitor;
         const outer = new KillZone();
-        const inner = new Signalable();
+        const inner = new Enemy();
         inner.register('enemy:selected', new EnemyListener(), () => {
         });
         inner.register('enemy:selected', {}, () => {
@@ -132,7 +143,7 @@ describe('SignalDispatchMonitor', () => {
                         dispatches: [
                             {
                                 name: 'enemy:selected',
-                                emitter: 'Signalable',
+                                emitter: 'Enemy',
                                 listenerCount: 2,
                                 listeners: [
                                     {listener: 'EnemyListener', dispatches: []},
@@ -143,7 +154,7 @@ describe('SignalDispatchMonitor', () => {
                     },
                 ],
             },
-            {name: 'enemy:selected', emitter: 'Signalable', listenerCount: 2},
+            {name: 'enemy:selected', emitter: 'Enemy', listenerCount: 2},
         ]);
         expect(roots).toHaveLength(2);
         expect(roots[0].total).toBeGreaterThanOrEqual(roots[0].listeners[0].total);
@@ -176,7 +187,7 @@ describe('SignalDispatchMonitor', () => {
         const monitor = new SignalDispatchMonitor(false);
         globalThis.signalDispatchMonitor = monitor;
         const outer = new KillZone();
-        const inner = new Signalable();
+        const inner = new Enemy();
         let roots = null;
         inner.register('enemy:selected', {}, () => {
             const start = performance.now();
@@ -222,7 +233,7 @@ describe('SignalDispatchMonitor', () => {
         const monitor = new SignalDispatchMonitor(false);
         globalThis.signalDispatchMonitor = monitor;
         const outer = new KillZone();
-        const inner = new Signalable();
+        const inner = new Enemy();
         inner.register('enemy:selected', {}, () => {
         });
         outer.register('killzone:changed', {}, () => {
@@ -239,11 +250,11 @@ describe('SignalDispatchMonitor', () => {
         // Assert
         expect(summary.dispatches).toBe(3);
         expect(summary.callCounts.map(row => [row.event, row.calls])).toEqual([
-            ['Signalable.enemy:selected', 2],
+            ['Enemy.enemy:selected', 2],
             ['KillZone.killzone:changed', 1],
         ]);
         expect(summary.deepestChains).toMatchObject([
-            {root: 'KillZone.killzone:changed', depth: 2, dispatches: 3, path: 'KillZone.killzone:changed → Signalable.enemy:selected'},
+            {root: 'KillZone.killzone:changed', depth: 2, dispatches: 3, path: 'KillZone.killzone:changed → Enemy.enemy:selected'},
         ]);
     });
 });
