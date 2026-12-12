@@ -13,12 +13,6 @@ parameters:
 			path: app/Http/Controllers/AdminTools/AdminToolsCombatLogCriteriaController.php
 
 		-
-			message: '#^Calling abort_unless\(\) is forbidden, decides an error status in a controller, move the check to the route middleware or Form Request, or throw a typed exception from the service, see \.claude/CLAUDE\.md "Controllers hold no validation, authorization or error statuses"\.$#'
-			identifier: controllerValidation.abort
-			count: 3
-			path: app/Http/Controllers/AdminTools/AdminToolsGenerateTestRoutesController.php
-
-		-
 			message: '#^Calling abort\(\) is forbidden, decides an error status in a controller, move the check to the route middleware or Form Request, or throw a typed exception from the service, see \.claude/CLAUDE\.md "Controllers hold no validation, authorization or error statuses"\.$#'
 			identifier: controllerValidation.abort
 			count: 7

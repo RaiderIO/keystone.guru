@@ -240,6 +240,35 @@ final class AdminToolsGenerateTestRoutesControllerTest extends PublicTestCase
     }
 
     #[Test]
+    public function deleteBatch_givenProductionAppType_returnsNotFoundAndKeepsTheGeneratedRoutes(): void
+    {
+        // Arrange
+        $dungeon       = $this->getDungeonWithCurrentMappingVersionWithEnemies();
+        $admin         = null;
+        $dungeonRoutes = collect();
+
+        try {
+            $admin = User::factory()->create();
+            $admin->addRole(Role::query()->where('name', Role::ROLE_ADMIN)->firstOrFail());
+            $dungeonRoutes = app(TestDungeonRouteGeneratorServiceInterface::class)
+                ->generate($dungeon, $admin, 1, PublishedState::ALL[PublishedState::UNPUBLISHED])
+                ->pluck('dungeonRoute');
+            $this->be($admin);
+            config(['app.type' => 'production']);
+
+            // Act
+            $response = $this->postJson(route('admin.tools.dungeonroute.generatetestroutes.delete_batch'));
+
+            // Assert
+            $response->assertNotFound();
+            $this->assertTrue(DungeonRoute::query()->whereKey($dungeonRoutes->firstOrFail()->id)->exists());
+        } finally {
+            DungeonRoute::query()->whereIn('id', $dungeonRoutes->pluck('id'))->get()->each->delete();
+            $admin?->delete();
+        }
+    }
+
+    #[Test]
     public function deleteBatch_givenGeneratedRoutesOfTwoAdmins_deletesOnlyTheCurrentAdminsRoutes(): void
     {
         // Arrange

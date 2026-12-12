@@ -6,18 +6,24 @@ use App\Models\Dungeon;
 use App\Models\Laratrust\Role;
 use App\Models\PublishedState;
 use App\Service\DungeonRoute\TestDungeonRouteGeneratorServiceInterface;
-use Auth;
-use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Auth\Access\Response;
 use Illuminate\Validation\Rule;
+use Override;
 
-class AdminToolsDungeonRouteGenerateTestRoutesRequest extends FormRequest
+class AdminToolsDungeonRouteGenerateTestRoutesRequest extends AdminToolsGenerateTestRoutesRequest
 {
-    public function authorize(): bool
+    #[Override]
+    public function authorize(): Response
     {
-        return Auth::user()?->hasRole(Role::ROLE_ADMIN) ?? false;
+        if (!($this->user()?->hasRole(Role::ROLE_ADMIN) ?? false)) {
+            return Response::deny();
+        }
+
+        return parent::authorize();
     }
 
     /** @return array<string, array<int, mixed>> */
+    #[Override]
     public function rules(): array
     {
         return [
