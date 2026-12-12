@@ -100,6 +100,7 @@ class SignalDispatchMonitor {
             self: 0,
             dispatches: [],
             parent: this._currentListener,
+            node: node,
         };
         node.listeners.push(entry);
         this._currentListener = entry;
@@ -113,11 +114,8 @@ class SignalDispatchMonitor {
         if (entry === null) {
             return;
         }
-        entry.total = performance.now() - entry.start;
-        entry.self = entry.total - entry.dispatches.reduce((sum, dispatch) => sum + dispatch.total, 0);
         this._currentListener = entry.parent;
-        delete entry.parent;
-        delete entry.start;
+        SignalDispatchMonitor._closeListenerEntry(entry, performance.now());
     }
 
     /**
@@ -143,8 +141,19 @@ class SignalDispatchMonitor {
         if (!this._debug) {
             this._stack = [];
         }
+        let end = performance.now();
         performance.mark('signalTrace:stop');
-        performance.measure('signalTrace', {start: this._traceStart, end: performance.now()});
+        performance.measure('signalTrace', {start: this._traceStart, end: end});
+
+        // Stopped from inside a listener: close the dispatches still running at the moment of stopping
+        let entry = this._currentListener;
+        while (entry !== null) {
+            let parent = entry.parent;
+            let node = entry.node;
+            SignalDispatchMonitor._closeListenerEntry(entry, end);
+            this._exitTraceNode(node, end);
+            entry = parent;
+        }
 
         let roots = this._roots;
         this._roots = [];
@@ -270,8 +279,10 @@ class SignalDispatchMonitor {
      * @param node {Object}
      * @private
      */
-    _exitTraceNode(node) {
-        let end = performance.now();
+    _exitTraceNode(node, end = performance.now()) {
+        if (node.start === undefined) {
+            return;
+        }
         node.total = end - node.start;
         node.self = node.total - node.listeners.reduce((sum, entry) => sum + entry.total, 0);
         performance.measure(`signal ${node.emitter}.${node.name}`, {start: node.start, end: end});
@@ -326,6 +337,19 @@ class SignalDispatchMonitor {
      */
     static _className(object) {
         return object?.constructor?.name ?? typeof object;
+    }
+
+    /**
+     * @param entry {Object}
+     * @param end {number}
+     * @private
+     */
+    static _closeListenerEntry(entry, end) {
+        entry.total = end - entry.start;
+        entry.self = entry.total - entry.dispatches.reduce((sum, dispatch) => sum + dispatch.total, 0);
+        delete entry.parent;
+        delete entry.node;
+        delete entry.start;
     }
 
     /**

@@ -171,6 +171,35 @@ describe('SignalDispatchMonitor', () => {
         expect(monitor._depth).toBe(0);
     });
 
+    test('stopTrace_givenStoppedInsideNestedListeners_returnsOpenDispatchesClosed', () => {
+        // Arrange
+        const monitor = new SignalDispatchMonitor(false);
+        globalThis.signalDispatchMonitor = monitor;
+        const outer = new KillZone();
+        const inner = new Signalable();
+        let roots = null;
+        inner.register('enemy:selected', {}, () => {
+            const start = performance.now();
+            while (performance.now() - start < 2) {
+                // Busy-wait so the open dispatches have a measurable duration
+            }
+            roots = monitor.stopTrace();
+        });
+        outer.register('killzone:changed', {}, () => inner.signal('enemy:selected'));
+        monitor.startTrace();
+
+        // Act
+        outer.signal('killzone:changed');
+
+        // Assert
+        const innerNode = roots[0].listeners[0].dispatches[0];
+        expect(roots[0].total).toBeGreaterThan(0);
+        expect(roots[0].listeners[0].total).toBeGreaterThan(0);
+        expect(innerNode.total).toBeGreaterThan(0);
+        expect(innerNode.listeners[0].total).toBeGreaterThan(0);
+        expect(Object.keys(innerNode.listeners[0])).toEqual(['listener', 'total', 'self', 'dispatches']);
+    });
+
     test('stopTrace_givenTracingWasNeverStarted_returnsNoDispatches', () => {
         // Arrange
         const monitor = new SignalDispatchMonitor(false);
