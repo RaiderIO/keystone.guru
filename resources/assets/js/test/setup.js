@@ -41,6 +41,9 @@ require('../handlebars-translation-helper').registerTranslationHelper(require('h
 // util.js's abbreviateNumber is a bundle global that the route picker and route table call bare.
 globalThis.abbreviateNumber = require('../custom/util').abbreviateNumber;
 
+// The dispatch monitor every Signalable.signal() reports to; a bundle global like the rest.
+globalThis.signalDispatchMonitor = require('../custom/signaldispatchmonitor').signalDispatchMonitor;
+
 // The real Signalable, with its debug checks on so an undeclared or misspelled signal fails the test.
 globalThis.appDebug = true;
 globalThis.Signalable = require('../custom/signalable').Signalable;

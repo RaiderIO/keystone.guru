@@ -30,6 +30,7 @@ export const customScripts = [
     'resources/assets/js/custom/coordinates/coordinatesservice.js',
 
     // Include in proper order
+    'resources/assets/js/custom/signaldispatchmonitor.js',
     'resources/assets/js/custom/signalable.js',
 
     // Map plugins
