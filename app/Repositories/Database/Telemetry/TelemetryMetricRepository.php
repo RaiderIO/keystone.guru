@@ -5,6 +5,7 @@ namespace App\Repositories\Database\Telemetry;
 use App\Models\Telemetry\TelemetryMetric;
 use App\Repositories\Database\DatabaseRepository;
 use App\Repositories\Interfaces\Telemetry\TelemetryMetricRepositoryInterface;
+use App\Service\Telemetry\Dtos\SchedulerCommandRunSummary;
 use App\Service\Telemetry\Dtos\TelemetryCatalogEntry;
 use App\Service\Telemetry\Dtos\TelemetrySeries;
 use Illuminate\Database\Query\Builder;
@@ -52,11 +53,11 @@ class TelemetryMetricRepository extends DatabaseRepository implements TelemetryM
             ->all();
     }
 
-    public function getSeries(string $measurement, ?string $name, Carbon $from, int $bucketSizeMinutes): array
+    public function getSeries(string $measurement, ?string $name, Carbon $from, int $bucketSizeMinutes, ?Carbon $to = null): array
     {
         $bucketFormat = $this->getBucketFormat($bucketSizeMinutes);
 
-        $rows = $this->newBucketedQuery($measurement, $name, $from)
+        $rows = $this->newBucketedQuery($measurement, $name, $from, $to)
             ->selectRaw('`name`, `tag`, DATE_FORMAT(`recorded_at`, ?) AS `bucket`, AVG(`value`) AS `average`, MAX(`value`) AS `maximum`', [$bucketFormat])
             ->groupBy('name', 'tag', 'bucket')
             ->orderBy('name')
@@ -94,11 +95,11 @@ class TelemetryMetricRepository extends DatabaseRepository implements TelemetryM
         ));
     }
 
-    public function getFailureBuckets(string $measurement, ?string $name, Carbon $from, int $bucketSizeMinutes): array
+    public function getFailureBuckets(string $measurement, ?string $name, Carbon $from, int $bucketSizeMinutes, ?Carbon $to = null): array
     {
         $bucketFormat = $this->getBucketFormat($bucketSizeMinutes);
 
-        return $this->newBucketedQuery($measurement, $name, $from)
+        return $this->newBucketedQuery($measurement, $name, $from, $to)
             ->selectRaw('DISTINCT DATE_FORMAT(`recorded_at`, ?) AS `bucket`', [$bucketFormat])
             ->where('success', false)
             ->orderBy('bucket')
@@ -107,13 +108,45 @@ class TelemetryMetricRepository extends DatabaseRepository implements TelemetryM
             ->all();
     }
 
-    private function newBucketedQuery(string $measurement, ?string $name, Carbon $from): Builder
+    public function getSchedulerCommandRunSummaries(Carbon $from, Carbon $to): array
+    {
+        $rows = $this->newBucketedQuery(TelemetryMetric::MEASUREMENT_SCHEDULER, null, $from, $to)
+            ->selectRaw(
+                '`name`, COUNT(*) AS `runs`, SUM(`success` = 0) AS `failed_runs`, SUM(`value`) AS `total`, AVG(`value`) AS `average`, '
+                . 'MIN(`value`) AS `minimum`, MAX(`value`) AS `maximum`, MIN(`recorded_at`) AS `first_run_at`, MAX(`recorded_at`) AS `last_run_at`',
+            )
+            ->groupBy('name')
+            ->orderByDesc('total')
+            ->orderBy('name')
+            ->get();
+
+        return $rows
+            ->map(static fn(object $row): SchedulerCommandRunSummary => new SchedulerCommandRunSummary(
+                (string)$row->name,
+                (int)$row->runs,
+                (int)$row->failed_runs,
+                (float)$row->total,
+                (float)$row->average,
+                (float)$row->minimum,
+                (float)$row->maximum,
+                Carbon::parse((string)$row->first_run_at),
+                Carbon::parse((string)$row->last_run_at),
+            ))
+            ->values()
+            ->all();
+    }
+
+    private function newBucketedQuery(string $measurement, ?string $name, Carbon $from, ?Carbon $to = null): Builder
     {
         $query = TelemetryMetric::query()
             ->toBase()
             ->from('telemetry_metrics')
             ->where('measurement', $measurement)
             ->where('recorded_at', '>=', $from);
+
+        if ($to !== null) {
+            $query->where('recorded_at', '<', $to);
+        }
 
         if ($name !== null) {
             $query->where('name', $name);
