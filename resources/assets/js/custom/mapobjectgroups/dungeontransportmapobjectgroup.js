@@ -4,7 +4,7 @@ class DungeonTransportMapObjectGroup extends MapObjectGroup {
 
         this.fa_class = 'fa-ship';
 
-        this.register('loadcomplete', this, this._focusDungeonTransport.bind(this));
+        this.register(MapObjectGroup.SIGNALS.LOADCOMPLETE, this, this._focusDungeonTransport.bind(this));
     }
 
     /**

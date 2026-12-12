@@ -48,7 +48,7 @@ class RouteOverlay extends Signalable {
         /** @type {L.Layer[]} Everything drawn besides the pulls */
         this._layers = [];
 
-        getState().register('floorid:changed', this, this.redraw.bind(this));
+        getState().register(StateManager.SIGNALS.FLOORID_CHANGED, this, this.redraw.bind(this));
 
         this._applyShown();
     }
@@ -222,7 +222,7 @@ class RouteOverlay extends Signalable {
         this._active = false;
         this._applyShown();
         this.setEmphasis(null);
-        getState().unregister('floorid:changed', this);
+        getState().unregister(StateManager.SIGNALS.FLOORID_CHANGED, this);
         super.cleanup();
     }
 

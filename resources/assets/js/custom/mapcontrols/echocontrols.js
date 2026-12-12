@@ -7,14 +7,14 @@ class EchoControls extends MapControl {
         this._mapControl = null;
 
         let echo = getState().getEchoHandler();
-        echo.register('status:changed', this, this._onStatusChanged.bind(this));
-        echo.register('user:add', this, this._onUserAdd.bind(this));
-        echo.register('user:remove', this, this._onUserRemove.bind(this));
-        echo.register('user:colorchanged', this, this._onUserColorChanged.bind(this));
-        echo.register('user:follow', this, this._onUserFollowed.bind(this));
-        echo.register('user:unfollow', this, this._onUserUnfollowed.bind(this));
+        echo.register(EchoHandler.SIGNALS.STATUS_CHANGED, this, this._onStatusChanged.bind(this));
+        echo.register(EchoHandler.SIGNALS.USER_ADD, this, this._onUserAdd.bind(this));
+        echo.register(EchoHandler.SIGNALS.USER_REMOVE, this, this._onUserRemove.bind(this));
+        echo.register(EchoHandler.SIGNALS.USER_COLORCHANGED, this, this._onUserColorChanged.bind(this));
+        echo.register(EchoHandler.SIGNALS.USER_FOLLOW, this, this._onUserFollowed.bind(this));
+        echo.register(EchoHandler.SIGNALS.USER_UNFOLLOW, this, this._onUserUnfollowed.bind(this));
 
-        getState().register('echocursorsenabled:changed', this, this._onEchoCursorsEnabledChanged.bind(this));
+        getState().register(StateManager.SIGNALS.ECHOCURSORSENABLED_CHANGED, this, this._onEchoCursorsEnabledChanged.bind(this));
 
         // Keeps track of the current snackbar we're using to display the follow status
         this.echoFollowSnackbarId = null;
@@ -344,10 +344,10 @@ class EchoControls extends MapControl {
         super.cleanup();
 
         let echo = getState().getEchoHandler();
-        echo.unregister('status:changed', this);
-        echo.unregister('user:add', this);
-        echo.unregister('user:remove', this);
-        echo.unregister('user:colorchanged', this);
+        echo.unregister(EchoHandler.SIGNALS.STATUS_CHANGED, this);
+        echo.unregister(EchoHandler.SIGNALS.USER_ADD, this);
+        echo.unregister(EchoHandler.SIGNALS.USER_REMOVE, this);
+        echo.unregister(EchoHandler.SIGNALS.USER_COLORCHANGED, this);
 
         console.assert(this instanceof EchoControls, 'this is not EchoControls', this);
     }

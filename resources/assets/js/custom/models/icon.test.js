@@ -1,9 +1,11 @@
+const {signalsOf} = require('../../test/signals');
 // ---------------------------------------------------------------------------
 // Icon holds a map icon's state and hands its drawing to an IconVisual; these tests pin what it tells the visual.
 // Follows the global-script recipe from killzone.test.js: stub the base class, require the source.
 // ---------------------------------------------------------------------------
 
 global.VersionableMapObject = class VersionableMapObject {
+    static SIGNALS = signalsOf('VersionableMapObject');
 };
 global.IconVisual = class IconVisual {
     constructor(map, owner) {

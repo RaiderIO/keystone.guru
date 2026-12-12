@@ -88,8 +88,8 @@ class EnemyForcesCheckpointEnemySelection extends EnemySelection {
             }
         );
 
-        getState().register('killzonesnumberstyle:changed', this, this._refreshSnackbar.bind(this));
-        this.map.register('enemyforcescheckpoint:memberschanged', this, this._refreshSnackbar.bind(this));
+        getState().register(StateManager.SIGNALS.KILLZONESNUMBERSTYLE_CHANGED, this, this._refreshSnackbar.bind(this));
+        this.map.register(DungeonMap.SIGNALS.ENEMYFORCESCHECKPOINT_MEMBERSCHANGED, this, this._refreshSnackbar.bind(this));
     }
 
     stop() {
@@ -102,8 +102,8 @@ class EnemyForcesCheckpointEnemySelection extends EnemySelection {
             this.snackbarId = null;
         }
 
-        getState().unregister('killzonesnumberstyle:changed', this);
-        this.map.unregister('enemyforcescheckpoint:memberschanged', this);
+        getState().unregister(StateManager.SIGNALS.KILLZONESNUMBERSTYLE_CHANGED, this);
+        this.map.unregister(DungeonMap.SIGNALS.ENEMYFORCESCHECKPOINT_MEMBERSCHANGED, this);
     }
 
     /**

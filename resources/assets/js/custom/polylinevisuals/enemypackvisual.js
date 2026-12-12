@@ -17,7 +17,7 @@ class EnemyPackVisual extends HullPolylineVisual {
         let result = super.createHullLayer(points, margin, arcSegments, polygonOptions);
         if (result !== null) {
             result.on('click', (clickEvent) => {
-                this.owner.signal('enemypack:clicked', {clickEvent: clickEvent});
+                this.owner.signal(EnemyPack.SIGNALS.ENEMYPACK_CLICKED, {clickEvent: clickEvent});
             });
         }
 

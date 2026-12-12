@@ -59,8 +59,8 @@ class CommonMapsMap extends InlineCode {
 
         if (!this.options.noUI) {
             // Snackbars
-            getState().register('snackbar:add', this, this._onSnackbarAdd.bind(this));
-            getState().register('snackbar:remove', this, this._onSnackbarRemove.bind(this));
+            getState().register(StateManager.SIGNALS.SNACKBAR_ADD, this, this._onSnackbarAdd.bind(this));
+            getState().register(StateManager.SIGNALS.SNACKBAR_REMOVE, this, this._onSnackbarRemove.bind(this));
         }
 
         // Make sure that navigating back actually moves the floor that we're on
@@ -95,14 +95,14 @@ class CommonMapsMap extends InlineCode {
         this._initDefaults();
         this._initDungeonMap();
 
-        getState().register('floorid:pageloadrequired', this, this._onFloorIdPageLoadRequired.bind(this));
+        getState().register(StateManager.SIGNALS.FLOORID_PAGELOADREQUIRED, this, this._onFloorIdPageLoadRequired.bind(this));
 
         if (!this.options.noUI) {
             this.settingsTabMap.activate();
             this.settingsTabPull.activate();
 
             // Register for external changes so that we update our dropdown
-            getState().register('floorid:changed', this, this._onFloorIdChanged.bind(this));
+            getState().register(StateManager.SIGNALS.FLOORID_CHANGED, this, this._onFloorIdChanged.bind(this));
 
             // Sidebar
             this._setupRatingSelection();
@@ -156,9 +156,9 @@ class CommonMapsMap extends InlineCode {
             // Enemy info should be set on right click
             let enemyMapObjectGroup = this._dungeonMap.mapObjectGroupManager.getEnemyMapObjectGroup();
             let registerEnemyContextMenuFn = function (addEvent) {
-                addEvent.data.object.register('enemy:contextmenu', self, self._onEnemyContextMenu.bind(self));
+                addEvent.data.object.register(Enemy.SIGNALS.ENEMY_CONTEXTMENU, self, self._onEnemyContextMenu.bind(self));
             };
-            enemyMapObjectGroup.register('object:add', this, registerEnemyContextMenuFn);
+            enemyMapObjectGroup.register(MapObjectGroup.SIGNALS.OBJECT_ADD, this, registerEnemyContextMenuFn);
 
             // Register it for any enemies that were already added
             for (let index in enemyMapObjectGroup.objects) {
@@ -300,7 +300,7 @@ class CommonMapsMap extends InlineCode {
                 ['intro_new_pull', '#killzones_new_pull', 'left'],
             ];
 
-            this._dungeonMap.register('map:refresh', null, function () {
+            this._dungeonMap.register(DungeonMap.SIGNALS.MAP_REFRESH, null, function () {
                 // Upon map refresh, re-init the tutorial selectors
                 let step = 1;
                 for (let i = 0; i < selectors.length; i++) {
@@ -391,9 +391,9 @@ class CommonMapsMap extends InlineCode {
 
         let map = getState().getDungeonMap();
         // After load complete, properly toggle the visibility. Then all layers get toggled properly
-        map.register('map:mapobjectgroupsloaded', this, this._mapObjectGroupVisibilityChanged);
+        map.register(DungeonMap.SIGNALS.MAP_MAPOBJECTGROUPSLOADED, this, this._mapObjectGroupVisibilityChanged);
         // The mouse cursors are toggled from a separate button which we need to handle as well
-        getState().register('echocursorsenabled:changed', this, this._mapObjectGroupVisibilityChanged);
+        getState().register(StateManager.SIGNALS.ECHOCURSORSENABLED_CHANGED, this, this._mapObjectGroupVisibilityChanged);
 
         let mapObjectGroups = map.mapObjectGroupManager.mapObjectGroups;
         let cookieHiddenMapObjectGroups = [];
@@ -1076,11 +1076,11 @@ class CommonMapsMap extends InlineCode {
 
         let enemyMapObjectGroup = this._dungeonMap.mapObjectGroupManager.getEnemyMapObjectGroup();
         for (let index in enemyMapObjectGroup.objects) {
-            enemyMapObjectGroup.objects[index].unregister('enemy:contextmenu', this);
+            enemyMapObjectGroup.objects[index].unregister(Enemy.SIGNALS.ENEMY_CONTEXTMENU, this);
         }
 
-        getState().unregister('snackbar:add', this);
-        getState().unregister('snackbar:remove', this);
+        getState().unregister(StateManager.SIGNALS.SNACKBAR_ADD, this);
+        getState().unregister(StateManager.SIGNALS.SNACKBAR_REMOVE, this);
     }
 }
 

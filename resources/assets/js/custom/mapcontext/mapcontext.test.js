@@ -1,6 +1,4 @@
 // MapContext extends the bundle-global Signalable; a bare stub is enough to load the class.
-global.Signalable = class Signalable {
-};
 
 const {MapContext} = require('./mapcontext');
 

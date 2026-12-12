@@ -1,3 +1,4 @@
+const {signalsOf} = require('../../test/signals');
 // ---------------------------------------------------------------------------
 // KillZonePathMapObjectGroup.refresh() draws the pull-to-pull polylines. It runs on every killzone
 // save:success, and saving one pull returns the paths of the whole route - so a route with 24 pulls
@@ -7,6 +8,7 @@
 // ---------------------------------------------------------------------------
 
 globalThis.PolylineMapObjectGroup = class PolylineMapObjectGroup {
+    static SIGNALS = signalsOf('PolylineMapObjectGroup');
 };
 globalThis.MAP_OBJECT_GROUP_KILLZONE_PATH = 'killzonepath';
 globalThis.LEAFLET_PANE_TOOLTIP = 'tooltipPane';
@@ -237,6 +239,8 @@ describe('KillZonePathMapObjectGroup transport rides', () => {
 
 describe('KillZonePathMapObjectGroup._fetchAndRefreshCurrentRoute', () => {
     globalThis.MapContextDungeonRoute = class MapContextDungeonRoute {
+        static SIGNALS = signalsOf('MapContextDungeonRoute');
+
         getPublicKey() {
             return 'abcdef1';
         }

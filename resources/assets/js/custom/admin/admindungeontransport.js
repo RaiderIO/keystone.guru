@@ -11,7 +11,7 @@ class AdminDungeonTransport extends DungeonTransport {
         this._movedSinceSave = false;
 
         // The popup's linked transport select lists the other transports, which may load or change after ours
-        this._getMapObjectGroup().register(['loadcomplete', 'save:success', 'object:deleted'], this, () => this._assignPopup());
+        this._getMapObjectGroup().register([MapObjectGroup.SIGNALS.LOADCOMPLETE, MapObjectGroup.SIGNALS.SAVE_SUCCESS, MapObjectGroup.SIGNALS.OBJECT_DELETED], this, () => this._assignPopup());
     }
 
     /**
@@ -72,10 +72,10 @@ class AdminDungeonTransport extends DungeonTransport {
             onDomAdded: (id) => $(`#${id} .draw_tool_snackbar`).append(this._getDrawPathActions(drawPathHandler)),
         });
         // onPathDrawn() stamps every vertex with the current floor, so a path cannot continue onto another floor
-        getState().register('floorid:changed', drawPathHandler, () => drawPathHandler.disable());
+        getState().register(StateManager.SIGNALS.FLOORID_CHANGED, drawPathHandler, () => drawPathHandler.disable());
         drawPathHandler.once('disabled', () => {
             getState().removeSnackbar(snackbarId);
-            getState().unregister('floorid:changed', drawPathHandler);
+            getState().unregister(StateManager.SIGNALS.FLOORID_CHANGED, drawPathHandler);
         });
 
         drawPathHandler.enable();
@@ -362,7 +362,7 @@ class AdminDungeonTransport extends DungeonTransport {
     cleanup() {
         super.cleanup();
 
-        this._getMapObjectGroup().unregister(['loadcomplete', 'save:success', 'object:deleted'], this);
+        this._getMapObjectGroup().unregister([MapObjectGroup.SIGNALS.LOADCOMPLETE, MapObjectGroup.SIGNALS.SAVE_SUCCESS, MapObjectGroup.SIGNALS.OBJECT_DELETED], this);
     }
 }
 

@@ -12,17 +12,17 @@ class DungeonSpeedrunRequiredNpcsControls extends MapControl {
         let killZoneMapObjectGroup = this.map.mapObjectGroupManager.getKillZoneMapObjectGroup();
         // May be null in admin setting where there's no kill zones
         if (killZoneMapObjectGroup !== null) {
-            killZoneMapObjectGroup.register('killzone:enemyadded', this, function (addEvent) {
+            killZoneMapObjectGroup.register(KillZoneMapObjectGroup.SIGNALS.KILLZONE_ENEMYADDED, this, function (addEvent) {
                 self._onEnemySelectionChanged(addEvent);
             });
-            killZoneMapObjectGroup.register('killzone:enemyremoved', this, function (removedEvent) {
+            killZoneMapObjectGroup.register(KillZoneMapObjectGroup.SIGNALS.KILLZONE_ENEMYREMOVED, this, function (removedEvent) {
                 self._onEnemySelectionChanged(removedEvent);
             });
-            killZoneMapObjectGroup.register('killzone:enemieschanged', this, function (changedEvent) {
+            killZoneMapObjectGroup.register(KillZoneMapObjectGroup.SIGNALS.KILLZONE_ENEMIESCHANGED, this, function (changedEvent) {
                 self._onEnemySelectionChanged(changedEvent);
             });
-            // killZoneMapObjectGroup.register('object:add', this, function (addEvent) {
-            //     addEvent.data.object.register('killzone:changed', self, self._onKillZoneChanged.bind(self));
+            // killZoneMapObjectGroup.register(MapObjectGroup.SIGNALS.OBJECT_ADD, this, function (addEvent) {
+            //     addEvent.data.object.register(KillZone.SIGNALS.KILLZONE_CHANGED, self, self._onKillZoneChanged.bind(self));
             // });
         }
 
@@ -48,7 +48,7 @@ class DungeonSpeedrunRequiredNpcsControls extends MapControl {
             getState().setDungeonSpeedrunRequiredNpcsShowAllEnabled(false);
         });
 
-        getState().register('floorid:changed', this, function (floorIdChangedEvent) {
+        getState().register(StateManager.SIGNALS.FLOORID_CHANGED, this, function (floorIdChangedEvent) {
             self.refreshUI();
         });
 
@@ -193,7 +193,7 @@ class DungeonSpeedrunRequiredNpcsControls extends MapControl {
 
     cleanup() {
         console.assert(this instanceof DungeonSpeedrunRequiredNpcsControls, 'this is not DungeonSpeedrunRequiredNpcsControls', this);
-        getState().unregister('floorid:changed', this);
+        getState().unregister(StateManager.SIGNALS.FLOORID_CHANGED, this);
         super.cleanup();
     }
 

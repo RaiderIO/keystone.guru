@@ -13,8 +13,6 @@
 // instance instead - the same recipe used by dungeonmap.test.js - and seed only the fields the
 // method under test reads.
 
-global.Signalable = class Signalable {
-};
 
 const {RafWorkQueue} = require('../rafworkqueue');
 global.RafWorkQueue = RafWorkQueue;

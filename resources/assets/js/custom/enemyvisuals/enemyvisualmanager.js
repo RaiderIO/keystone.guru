@@ -43,7 +43,7 @@ class EnemyVisualManager extends Signalable {
         this._mouseStoppedMovingTimeoutId = -1;
 
         let enemyMapObjectGroup = self.map.mapObjectGroupManager.getEnemyMapObjectGroup();
-        enemyMapObjectGroup.register(['object:add', 'save:success'], this, function (objectAddEvent) {
+        enemyMapObjectGroup.register([MapObjectGroup.SIGNALS.OBJECT_ADD, MapObjectGroup.SIGNALS.SAVE_SUCCESS], this, function (objectAddEvent) {
             /** @type Enemy addedEnemy */
             let addedEnemy = objectAddEvent.data.object;
             let isMdt = (getState().getMdtMappingModeEnabled() && addedEnemy.is_mdt);
@@ -58,10 +58,10 @@ class EnemyVisualManager extends Signalable {
         // Both the initial load and a floor switch put their markers on the map after map:refresh
         // has already been handled, so the cull has to be driven by the markers themselves
         // appearing. One event per enemy, coalesced into a single pass on the next frame.
-        enemyMapObjectGroup.register('mapobject:shown', this, function () {
+        enemyMapObjectGroup.register(MapObjectGroup.SIGNALS.MAPOBJECT_SHOWN, this, function () {
             self._enemyMarkerCuller.scheduleUpdate();
         });
-        enemyMapObjectGroup.register('object:deleted', this, function (objectDeletedEvent) {
+        enemyMapObjectGroup.register(MapObjectGroup.SIGNALS.OBJECT_DELETED, this, function (objectDeletedEvent) {
             let removedEnemy = objectDeletedEvent.data.object;
             let index = self._allEnemies.indexOf(removedEnemy);
             if (index > -1) {
@@ -83,7 +83,7 @@ class EnemyVisualManager extends Signalable {
         let enemyPatrolMapObjectGroup = self.map.mapObjectGroupManager.getEnemyPatrolMapObjectGroup();
         // May be null when rendering thumbnails
         if (enemyPatrolMapObjectGroup instanceof EnemyPatrolMapObjectGroup) {
-            enemyPatrolMapObjectGroup.register(['object:add', 'save:success'], this, function (objectAddEvent) {
+            enemyPatrolMapObjectGroup.register([MapObjectGroup.SIGNALS.OBJECT_ADD, MapObjectGroup.SIGNALS.SAVE_SUCCESS], this, function (objectAddEvent) {
                 /** @type EnemyPatrol addedEnemyPatrol */
                 let addedEnemyPatrol = objectAddEvent.data.object;
                 if (addedEnemyPatrol.id > 0 && !self._enemyPatrolIdsWithVisualHandlers.has(addedEnemyPatrol.id)) {
@@ -109,7 +109,7 @@ class EnemyVisualManager extends Signalable {
                     addedEnemyPatrol.layer.on('mouseout', mouseOutFn);
 
                     // If decorator gets added, register functions to it as well
-                    addedEnemyPatrol.register('object:decoratorchanged', self, function (e) {
+                    addedEnemyPatrol.register(MapObject.SIGNALS.OBJECT_DECORATORCHANGED, self, function (e) {
                         if (e.data.decorator !== null) {
                             e.data.decorator.on('mouseover', mouseOverFn);
                             e.data.decorator.on('mouseout', mouseOutFn);
@@ -123,7 +123,7 @@ class EnemyVisualManager extends Signalable {
         let enemyForcesCheckpointMapObjectGroup = self.map.mapObjectGroupManager.getEnemyForcesCheckpointMapObjectGroup();
         // May be null when rendering thumbnails
         if (enemyForcesCheckpointMapObjectGroup instanceof EnemyForcesCheckpointMapObjectGroup) {
-            enemyForcesCheckpointMapObjectGroup.register(['object:add', 'save:success'], this, function (objectAddEvent) {
+            enemyForcesCheckpointMapObjectGroup.register([MapObjectGroup.SIGNALS.OBJECT_ADD, MapObjectGroup.SIGNALS.SAVE_SUCCESS], this, function (objectAddEvent) {
                 /** @type EnemyForcesCheckpoint addedEnemyForcesCheckpoint */
                 let addedEnemyForcesCheckpoint = objectAddEvent.data.object;
                 if (addedEnemyForcesCheckpoint.id > 0) {
@@ -152,16 +152,16 @@ class EnemyVisualManager extends Signalable {
             });
         }
 
-        getState().register('mapzoomlevel:changed', this, this._onZoomLevelChanged.bind(this));
-        getState().register('mapnumberstyle:changed', this, this._onNumberStyleChanged.bind(this));
-        getState().register(['unkilledenemyopacity:changed', 'unkilledimportantenemyopacity:changed'], this, this._onUnkilledEnemyOpacityChanged.bind(this));
-        getState().register('enemyaggressivenessborder:changed', this, this._onEnemyAggressivenessBorderChanged.bind(this));
-        getState().register('enemydangerousborder:changed', this, this._onEnemyDangerousBorderChanged.bind(this));
+        getState().register(StateManager.SIGNALS.MAPZOOMLEVEL_CHANGED, this, this._onZoomLevelChanged.bind(this));
+        getState().register(StateManager.SIGNALS.MAPNUMBERSTYLE_CHANGED, this, this._onNumberStyleChanged.bind(this));
+        getState().register([StateManager.SIGNALS.UNKILLEDENEMYOPACITY_CHANGED, StateManager.SIGNALS.UNKILLEDIMPORTANTENEMYOPACITY_CHANGED], this, this._onUnkilledEnemyOpacityChanged.bind(this));
+        getState().register(StateManager.SIGNALS.ENEMYAGGRESSIVENESSBORDER_CHANGED, this, this._onEnemyAggressivenessBorderChanged.bind(this));
+        getState().register(StateManager.SIGNALS.ENEMYDANGEROUSBORDER_CHANGED, this, this._onEnemyDangerousBorderChanged.bind(this));
 
 
-        getState().register('enemydisplaytype:changed', this, this._onEnemyDisplayTypeChanged.bind(this));
+        getState().register(StateManager.SIGNALS.ENEMYDISPLAYTYPE_CHANGED, this, this._onEnemyDisplayTypeChanged.bind(this));
 
-        this.map.register('map:refresh', this, function () {
+        this.map.register(DungeonMap.SIGNALS.MAP_REFRESH, this, function () {
             self.map.leafletMap.on('mousemove', self._onLeafletMapMouseMove.bind(self));
 
             self.map.leafletMap.on('movestart', self._onLeafletMapMoveStart.bind(self));
@@ -175,7 +175,7 @@ class EnemyVisualManager extends Signalable {
             self._enemyMarkerCuller.scheduleUpdate();
         });
 
-        this.map.register('map:mapstatechanged', this, function (mapStateChangedEvent) {
+        this.map.register(DungeonMap.SIGNALS.MAP_MAPSTATECHANGED, this, function (mapStateChangedEvent) {
             if (mapStateChangedEvent.data.newMapState instanceof EditMapState) {
                 let focusedEnemy = enemyMapObjectGroup.getFocusedEnemy();
                 if (focusedEnemy !== null) {
@@ -188,7 +188,7 @@ class EnemyVisualManager extends Signalable {
                 }
             }
         });
-        this.map.register('map:beforerefresh', this, function () {
+        this.map.register(DungeonMap.SIGNALS.MAP_BEFOREREFRESH, this, function () {
             self.map.leafletMap.off('mousemove', self._onLeafletMapMouseMove.bind(self));
 
             self.map.leafletMap.off('movestart', self._onLeafletMapMoveStart.bind(self));
@@ -307,7 +307,7 @@ class EnemyVisualManager extends Signalable {
         let opacity = unkilledEnemyOpacityChangedEvent.data.opacity;
         let selector = '.map_enemy_visual_fade'
 
-        if (unkilledEnemyOpacityChangedEvent.name === 'unkilledimportantenemyopacity:changed') {
+        if (unkilledEnemyOpacityChangedEvent.name === StateManager.SIGNALS.UNKILLEDIMPORTANTENEMYOPACITY_CHANGED) {
             selector += '.important';
         } else {
             // Otherwise it will also select all important enemies

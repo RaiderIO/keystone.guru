@@ -1,3 +1,4 @@
+const {signalsOf} = require('../../../../test/signals');
 // #4409: StateManager caches the map display settings it reads out of document.cookie, so anything
 // that writes one of those cookies without going through a StateManager setter has to drop that
 // cache itself. _initDefaults() is exactly such a writer - it fills in every map cookie with
@@ -200,6 +201,7 @@ describe('CommonMapsMap._mapObjectGroupVisibilityChanged hidden groups cookie', 
             set: (key, value) => cookieJar.set(key, `${value}`),
         };
         globalThis.MapObjectGroup = class MapObjectGroup {
+            static SIGNALS = signalsOf('MapObjectGroup');
         };
         globalThis.MAP_OBJECT_GROUP_NAMES = ['killzone', 'brushline', 'mountablearea'];
     });

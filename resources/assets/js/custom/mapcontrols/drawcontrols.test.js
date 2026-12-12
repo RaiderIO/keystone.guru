@@ -1,3 +1,4 @@
+const {signalsOf} = require('../../test/signals');
 // ---------------------------------------------------------------------------
 // Covers #3966: adding a new vertex to an existing line during edit.
 //
@@ -24,6 +25,7 @@ global.$ = require('jquery');
 global.MapControl = class MapControl {
 };
 global.DungeonMap = class DungeonMap {
+    static SIGNALS = signalsOf('DungeonMap');
 };
 
 require('./drawcontrols');
@@ -31,6 +33,8 @@ require('./drawcontrols');
 // Arrow extends Polyline, which it only needs as a base class here; the flag
 // under test is set in its own onLayerInit().
 global.Polyline = class Polyline {
+    static SIGNALS = signalsOf('Polyline');
+
     constructor(map, layer) {
         this.layer = layer;
     }

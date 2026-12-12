@@ -1,3 +1,4 @@
+const {signalsOf} = require('../../test/signals');
 // Integration coverage for the raid marker circle menu's teardown (#3723).
 //
 // Unlike enemyvisual.test.js - which hands _cleanupCircleMenu() a hand-rolled jQuery stand-in to pin
@@ -25,14 +26,14 @@ const fs = require('fs');
 const path = require('path');
 const HandlebarsRuntime = require('handlebars');
 
-global.Signalable = class Signalable {
-};
 
 // Stand-ins for the collaborators the map state constructors assert on. The fakes below are built as
 // instances of these so those assertions hold.
 global.DungeonMap = class DungeonMap {
+    static SIGNALS = signalsOf('DungeonMap');
 };
 global.MapObject = class MapObject {
+    static SIGNALS = signalsOf('MapObject');
 };
 
 // The real chain, so the map state the menu starts is the real one.

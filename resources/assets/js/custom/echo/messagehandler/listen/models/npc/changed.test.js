@@ -1,3 +1,4 @@
+const {signalsOf} = require('../../../../../../test/signals');
 // ---------------------------------------------------------------------------
 // Regression coverage for #4376. Bugs in NpcChangedHandler.onReceive():
 //
@@ -22,6 +23,8 @@
 global.MAP_OBJECT_GROUP_ENEMY = 'enemy';
 
 global.MessageHandler = class MessageHandler {
+    static SIGNALS = signalsOf('MessageHandler');
+
     constructor(echo, message) {
         this.echo = echo;
         this.message = message;

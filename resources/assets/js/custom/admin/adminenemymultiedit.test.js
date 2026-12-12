@@ -1,3 +1,4 @@
+const {signalsOf} = require('../../test/signals');
 // Box-selecting enemies on the mapping page and editing them through one popup. The enemies are real MapObjects,
 // so the popup is the one MapObject#_getPopupHtml() renders from the real .handlebars sources, and the map state is
 // the real EnemyMultiEditEnemySelection.
@@ -58,6 +59,7 @@ global.lang = {
 
 global.Signalable = require('../signalable').Signalable;
 global.DungeonMap = class DungeonMap extends global.Signalable {
+    static SIGNALS = signalsOf('DungeonMap');
 };
 global.Attribute = require('../models/attribute').Attribute;
 global.MapObject = require('../models/mapobject').MapObject;
@@ -70,6 +72,8 @@ global.EnemyMultiEditEnemySelection =
 const {AdminEnemyMultiEdit, ENEMY_MULTI_SELECT_DRAWN_EVENT} = require('./adminenemymultiedit');
 
 class TestEnemy extends global.MapObject {
+    static SIGNALS = signalsOf('Enemy');
+
     constructor(map, {id, latLng, values = {}, editable = true, visibleOnMap = true}) {
         super(map, L.marker(latLng), {name: 'enemy'});
 

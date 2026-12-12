@@ -8,8 +8,6 @@ const path = require('path');
 const HandlebarsRuntime = require('handlebars');
 
 // DungeonMap only needs its base class to load; the handlers are bound on a bare prototype instance
-global.Signalable = global.Signalable ?? class Signalable {
-};
 const DungeonMap = require('./dungeonmap');
 
 const upgradeDraftSnackbarTemplate = HandlebarsRuntime.compile(

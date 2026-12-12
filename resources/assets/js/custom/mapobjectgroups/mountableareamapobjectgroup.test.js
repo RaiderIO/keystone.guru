@@ -1,3 +1,4 @@
+const {signalsOf} = require('../../test/signals');
 // ---------------------------------------------------------------------------
 // Mountable areas are closed polylines: the group must build a polygon in the mountable area colour from the
 // nested polyline's vertices.
@@ -6,6 +7,7 @@
 const {Signalable} = require('../signalable');
 globalThis.Signalable = Signalable;
 globalThis.KillZone = class KillZone {
+    static SIGNALS = signalsOf('KillZone');
 };
 globalThis.Handlebars = require('handlebars');
 globalThis.isColorDark = () => true;

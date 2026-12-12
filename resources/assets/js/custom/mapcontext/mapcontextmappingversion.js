@@ -30,7 +30,7 @@ class MapContextMappingVersion extends MapContext {
 
         this._options.dungeonNpcs.push(model);
 
-        this.signal('npc:added', {npc: model});
+        this.signal(MapContext.SIGNALS.NPC_ADDED, {npc: model});
     }
 
     /**
@@ -47,7 +47,7 @@ class MapContextMappingVersion extends MapContext {
                     // Remove it
                     let removed = this._options.dungeonNpcs.splice(index, 1);
 
-                    this.signal('npc:removed', {npc: removed[0]});
+                    this.signal(MapContext.SIGNALS.NPC_REMOVED, {npc: removed[0]});
                     break;
                 }
             }

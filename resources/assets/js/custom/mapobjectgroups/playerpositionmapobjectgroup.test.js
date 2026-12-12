@@ -1,8 +1,11 @@
+const {signalsOf} = require('../../test/signals');
 // Every live session state carries every player, so createOrUpdatePlayerPosition() is called for players that did
 // not move. The MapObjectGroup base is stubbed down to what the method touches.
 
 global.MAP_OBJECT_GROUP_PLAYER_POSITION = 'playerposition';
 global.MapObjectGroup = class MapObjectGroup {
+    static SIGNALS = signalsOf('MapObjectGroup');
+
     constructor(manager) {
         this.manager = manager;
         this.objects = {};

@@ -3,8 +3,6 @@
 // source. We exercise `getEnemyForcesForEnemies` on a bare prototype instance (Object.create) so none
 // of the heavy constructor (killzone wiring) has to run.
 
-global.Signalable = class Signalable {
-};
 
 const EnemyForcesManager = require('./enemyforcesmanager');
 

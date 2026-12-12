@@ -1,3 +1,4 @@
+const {signalsOf} = require('../../test/signals');
 // ---------------------------------------------------------------------------
 // KillZoneMapObjectGroup.hasKilledAllRequiredEnemies() decides whether the route editor lets the user publish
 // (#3666). Its teeming branch checked `enemy.teeming === 'invisible'`, but that column only ever holds null,
@@ -10,6 +11,7 @@ const {MAP_OBJECT_GROUP_ENEMY} = require('../constants');
 globalThis.MAP_OBJECT_GROUP_ENEMY = MAP_OBJECT_GROUP_ENEMY;
 
 globalThis.MapObjectGroup = class MapObjectGroup {
+    static SIGNALS = signalsOf('MapObjectGroup');
 };
 
 // Overpulled enemies live on LiveSessionKillZone, not on the base KillZone, so isEnemyKilled() reaches them behind an

@@ -28,7 +28,7 @@ class InlineCode {
      * Cleans up the inline code (though this is not called anywhere just yet).
      */
     cleanup() {
-
+        Signalable.unregisterAll(this);
     }
 }
 

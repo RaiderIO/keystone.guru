@@ -1,5 +1,3 @@
-global.Signalable = class Signalable {
-};
 global.EnemyVisualIcon = class EnemyVisualIcon extends Signalable {
 };
 global.EnemyVisualMain = class EnemyVisualMain extends EnemyVisualIcon {

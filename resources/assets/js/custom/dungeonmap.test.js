@@ -3,8 +3,6 @@
 // source. We exercise `_whenMapSized` on a bare prototype instance (Object.create) so none of the
 // heavy constructor (Leaflet map creation, event wiring) has to run.
 
-global.Signalable = class Signalable {
-};
 global.MAP_OBJECT_GROUP_KILLZONE = 'killzone';
 global.MapContextLiveSession = class MapContextLiveSession {
 };

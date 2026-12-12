@@ -28,7 +28,7 @@ class EnemyAttaching {
 
         // When an enemy is added to the map, set its enemypack to the current mouse over layer (if that exists).
         let enemyMapObjectGroup = this.map.mapObjectGroupManager.getEnemyMapObjectGroup();
-        enemyMapObjectGroup.register('save:beforesend', this, function (saveBeforeSendEvent) {
+        enemyMapObjectGroup.register(MapObjectGroup.SIGNALS.SAVE_BEFORESEND, this, function (saveBeforeSendEvent) {
             if (self.currentMouseoverLayer !== null) {
                 let mapObject = self.map.findMapObjectByLayer(self.currentMouseoverLayer);
 
@@ -40,7 +40,7 @@ class EnemyAttaching {
         // When a pack is created, own all objects that it was placed under
         let enemyPackMapObjectGroup = this.map.mapObjectGroupManager.getEnemyPackMapObjectGroup();
         // When an enemy pack is added..
-        enemyPackMapObjectGroup.register('save:success', this, function (saveSuccessEvent) {
+        enemyPackMapObjectGroup.register(MapObjectGroup.SIGNALS.SAVE_SUCCESS, this, function (saveSuccessEvent) {
             // Gather some data
             let newEnemyPack = saveSuccessEvent.data.object;
             let enemyPackPolygon = newEnemyPack.layer;
@@ -65,7 +65,7 @@ class EnemyAttaching {
             });
         });
 
-        enemyPackMapObjectGroup.register('object:changed', this, function (objectChangedEvent) {
+        enemyPackMapObjectGroup.register(MapObjectGroup.SIGNALS.OBJECT_CHANGED, this, function (objectChangedEvent) {
             // Gather some data
             let changedEnemyPack = objectChangedEvent.data.object;
             let enemyPackPolygon = changedEnemyPack.layer;
@@ -92,7 +92,7 @@ class EnemyAttaching {
         });
 
         // When an enemy pack is removed..
-        enemyPackMapObjectGroup.register('object:deleted', this, function (objectDeletedEvent) {
+        enemyPackMapObjectGroup.register(MapObjectGroup.SIGNALS.OBJECT_DELETED, this, function (objectDeletedEvent) {
             // Gather some data
             let deletedEnemyPack = objectDeletedEvent.data.object;
 

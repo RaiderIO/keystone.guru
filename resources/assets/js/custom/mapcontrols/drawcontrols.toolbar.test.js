@@ -1,3 +1,4 @@
+const {signalsOf} = require('../../test/signals');
 // The draw toolbar is generated from the editor's tool list: these tests feed DrawControls a tool list of
 // Leaflet.draw's own handlers and check the Leaflet.draw control, the rail and the group flyouts it renders.
 const fs = require('fs');
@@ -43,6 +44,7 @@ global.MapControl = class MapControl {
     }
 };
 global.DungeonMap = class DungeonMap {
+    static SIGNALS = signalsOf('DungeonMap');
 };
 global.PatherMapState = class PatherMapState {
 };

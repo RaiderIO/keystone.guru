@@ -1,9 +1,11 @@
+const {signalsOf, fakeEmitterOf} = require('../../test/signals');
 // Toggling teeming re-decides which map objects show: enemies that only exist with (or without)
 // teeming hide or show, every other object keeps its own verdict.
 
 const {Signalable} = require('../signalable');
 globalThis.Signalable = Signalable;
 globalThis.MapObjectGroupManager = class MapObjectGroupManager {
+    static SIGNALS = signalsOf('MapObjectGroupManager');
 };
 globalThis.AdminDungeonMap = class AdminDungeonMap {
 };
@@ -17,7 +19,7 @@ describe('MapObjectGroup teeming', () => {
 
     beforeEach(() => {
         originalGetState = globalThis.getState;
-        mapContext = new Signalable();
+        mapContext = fakeEmitterOf('MapContext');
         globalThis.getState = () => ({getMapContext: () => mapContext});
 
         vi.spyOn(MapObjectGroup.prototype, 'reset').mockReturnThis();

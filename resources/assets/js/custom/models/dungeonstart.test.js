@@ -1,3 +1,4 @@
+const {signalsOf} = require('../../test/signals');
 // ---------------------------------------------------------------------------
 // Follows the global-script model recipe documented at the top of killzone.test.js: define the globals
 // dungeonstart.js touches at LOAD time before require()-ing it, then hand the class fake collaborators
@@ -68,6 +69,8 @@ global.getState = () => ({
 // Lightweight immediate base class standing in for VersionableMapObject, providing only what DungeonStart
 // calls on `super`/`this`.
 global.VersionableMapObject = class VersionableMapObject {
+    static SIGNALS = signalsOf('VersionableMapObject');
+
     constructor(map, layer = null, options = {}) {
         this.map = map;
         this.layer = layer;

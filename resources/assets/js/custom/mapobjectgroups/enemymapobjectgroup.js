@@ -1,4 +1,9 @@
 class EnemyMapObjectGroup extends MapObjectGroup {
+    static SIGNALS = Object.freeze({
+        ...MapObjectGroup.SIGNALS,
+        FOCUSEDENEMY_CHANGED: 'focusedenemy:changed',
+    });
+
     constructor(manager, editable) {
         super(manager, MAP_OBJECT_GROUP_ENEMY, editable);
 
@@ -7,7 +12,7 @@ class EnemyMapObjectGroup extends MapObjectGroup {
         // The enemy that is focused by the user (mouse overed)
         this._focusedEnemy = null;
 
-        getState().register('mdtmappingmodeenabled:changed', this, this._onMdtMappingModeEnabledChanged.bind(this));
+        getState().register(StateManager.SIGNALS.MDTMAPPINGMODEENABLED_CHANGED, this, this._onMdtMappingModeEnabledChanged.bind(this));
     }
 
     /**
@@ -165,7 +170,7 @@ class EnemyMapObjectGroup extends MapObjectGroup {
         console.assert(this instanceof EnemyMapObjectGroup, 'this is not a EnemyMapObjectGroup', this);
 
         this._focusedEnemy = enemy;
-        this.signal('focusedenemy:changed', {focusedenemy: this._focusedEnemy});
+        this.signal(EnemyMapObjectGroup.SIGNALS.FOCUSEDENEMY_CHANGED, {focusedenemy: this._focusedEnemy});
     }
 
     /**

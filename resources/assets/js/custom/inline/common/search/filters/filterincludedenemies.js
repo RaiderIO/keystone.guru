@@ -16,7 +16,7 @@ class SearchFilterIncludedEnemies extends SearchFilter {
         for (let index in this.enemyMapObjectGroup.objects) {
             let enemy = this.enemyMapObjectGroup.objects[index];
 
-            enemy.register('included:changed', this, this._includedChanged.bind(this));
+            enemy.register(Enemy.SIGNALS.INCLUDED_CHANGED, this, this._includedChanged.bind(this));
         }
     }
 

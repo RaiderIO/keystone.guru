@@ -1,3 +1,4 @@
+const {signalsOf} = require('../../test/signals');
 // ---------------------------------------------------------------------------
 // Coverage for Enemy's state layer (#3674, target B): enemy forces calculation,
 // the ignore/visibility filter, selection & kill zone state, the popup state
@@ -30,10 +31,13 @@ global.MapState = class MapState {
 global.EditMapState = class EditMapState extends global.MapState {
 };
 global.EnemySelection = class EnemySelection extends global.MapState {
+    static SIGNALS = signalsOf('EnemySelection');
 };
 
 // 1c. Collaborator classes only ever used through `instanceof`.
 global.KillZone = class KillZone {
+    static SIGNALS = signalsOf('KillZone');
+
     constructor(id) {
         this.id = id;
     }
@@ -42,8 +46,10 @@ global.KillZone = class KillZone {
 // MapContextDungeonRoute a SIBLING branch off MapContext - the mapping editor's context is not a
 // dungeon route context. Enemy#getVisualData() branches on exactly that distinction.
 global.MapContext = class MapContext {
+    static SIGNALS = signalsOf('MapContext');
 };
 global.MapContextDungeonRoute = class MapContextDungeonRoute extends global.MapContext {
+    static SIGNALS = signalsOf('MapContextDungeonRoute');
 };
 global.MapContextMappingVersion = class MapContextMappingVersion extends global.MapContext {
 };
@@ -83,6 +89,8 @@ const NPC_ID_AWAKENED_OBELISK = NPC_IDS_AWAKENED[0];
 // 1e. Lightweight base class standing in for VersionableMapObject -> MapObject, providing only
 // what Enemy calls on `super` / `this`. Emitted signals are recorded on `_emittedSignals`.
 global.VersionableMapObject = class VersionableMapObject {
+    static SIGNALS = signalsOf('VersionableMapObject');
+
     constructor(map, layer = null, options = {}) {
         this.map = map;
         this.layer = layer;
@@ -361,7 +369,7 @@ function makeNpc({id = 1, enemyForces = 10, enemyForcesTeeming = null, classific
     };
 }
 
-const signalsOf = (enemy, event) => enemy._emittedSignals.filter((signal) => signal.event === event);
+const emittedSignalsOf = (enemy, event) => enemy._emittedSignals.filter((signal) => signal.event === event);
 
 describe('Enemy.getEnemyForces', () => {
     test('getEnemyForces_givenNoNpc_returnsZero', () => {
@@ -523,7 +531,7 @@ describe('Enemy.setNpc', () => {
         expect(enemy.npc_id).toBe(7);
         expect(enemy.enemy_forces).toBe(12);
         expect(enemy.enemy_forces_teeming).toBe(8);
-        expect(signalsOf(enemy, 'enemy:set_npc')).toHaveLength(1);
+        expect(emittedSignalsOf(enemy, 'enemy:set_npc')).toHaveLength(1);
     });
 
     test('setNpc_givenAnNpcWithoutForces_zeroesTheForces', () => {
@@ -543,7 +551,7 @@ describe('Enemy.setNpc', () => {
         enemy.setNpc(null);
 
         expect(enemy.npc_id).toBeNull();
-        expect(signalsOf(enemy, 'enemy:set_npc')).toHaveLength(1);
+        expect(emittedSignalsOf(enemy, 'enemy:set_npc')).toHaveLength(1);
     });
 });
 
@@ -812,8 +820,8 @@ describe('Enemy.setKillZone', () => {
         enemy.setKillZone(new KillZone(1));
 
         expect(enemy.getKillZone().id).toBe(1);
-        expect(signalsOf(enemy, 'killzone:attached')).toHaveLength(1);
-        expect(signalsOf(enemy, 'killzone:detached')).toHaveLength(0);
+        expect(emittedSignalsOf(enemy, 'killzone:attached')).toHaveLength(1);
+        expect(emittedSignalsOf(enemy, 'killzone:detached')).toHaveLength(0);
     });
 
     test('setKillZone_givenADifferentKillZone_signalsBothAttachedAndDetached', () => {
@@ -823,8 +831,8 @@ describe('Enemy.setKillZone', () => {
 
         enemy.setKillZone(new KillZone(2));
 
-        expect(signalsOf(enemy, 'killzone:attached')).toHaveLength(2);
-        expect(signalsOf(enemy, 'killzone:detached')).toHaveLength(1);
+        expect(emittedSignalsOf(enemy, 'killzone:attached')).toHaveLength(2);
+        expect(emittedSignalsOf(enemy, 'killzone:detached')).toHaveLength(1);
     });
 
     test('setKillZone_givenTheSameKillZoneId_doesNotSignalDetached', () => {
@@ -834,7 +842,7 @@ describe('Enemy.setKillZone', () => {
 
         enemy.setKillZone(new KillZone(1));
 
-        expect(signalsOf(enemy, 'killzone:detached')).toHaveLength(0);
+        expect(emittedSignalsOf(enemy, 'killzone:detached')).toHaveLength(0);
     });
 
     test('setKillZone_givenNull_signalsDetachedOnly', () => {
@@ -845,8 +853,8 @@ describe('Enemy.setKillZone', () => {
         enemy.setKillZone(null);
 
         expect(enemy.getKillZone()).toBeNull();
-        expect(signalsOf(enemy, 'killzone:attached')).toHaveLength(1);
-        expect(signalsOf(enemy, 'killzone:detached')).toHaveLength(1);
+        expect(emittedSignalsOf(enemy, 'killzone:attached')).toHaveLength(1);
+        expect(emittedSignalsOf(enemy, 'killzone:detached')).toHaveLength(1);
     });
 });
 
@@ -858,7 +866,7 @@ describe('LiveSessionEnemy overpull state', () => {
         enemy.setOverpulledKillZoneId(3);
 
         expect(enemy.getOverpulledKillZoneId()).toBe(3);
-        expect(signalsOf(enemy, 'overpulled:changed')).toHaveLength(1);
+        expect(emittedSignalsOf(enemy, 'overpulled:changed')).toHaveLength(1);
     });
 
     test('setOverpulledKillZoneId_givenTheSameId_doesNotSignalAgain', () => {
@@ -868,7 +876,7 @@ describe('LiveSessionEnemy overpull state', () => {
         enemy.setOverpulledKillZoneId(3);
         enemy.setOverpulledKillZoneId(3);
 
-        expect(signalsOf(enemy, 'overpulled:changed')).toHaveLength(1);
+        expect(emittedSignalsOf(enemy, 'overpulled:changed')).toHaveLength(1);
     });
 
     test('getOverpulledKillZone_givenAnId_resolvesItThroughTheKillZoneGroup', () => {
@@ -908,7 +916,7 @@ describe('LiveSessionEnemy obsolete state', () => {
         enemy.setObsolete(true);
 
         expect(enemy.isObsolete()).toBe(true);
-        expect(signalsOf(enemy, 'obsolete:changed')).toHaveLength(1);
+        expect(emittedSignalsOf(enemy, 'obsolete:changed')).toHaveLength(1);
     });
 
     test('setObsolete_givenTheSameValue_doesNotSignal', () => {
@@ -917,7 +925,7 @@ describe('LiveSessionEnemy obsolete state', () => {
 
         enemy.setObsolete(false);
 
-        expect(signalsOf(enemy, 'obsolete:changed')).toHaveLength(0);
+        expect(emittedSignalsOf(enemy, 'obsolete:changed')).toHaveLength(0);
     });
 });
 

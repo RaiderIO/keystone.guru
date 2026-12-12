@@ -1,7 +1,10 @@
+const {signalsOf} = require('../../../../../test/signals');
 // The base MessageHandler is stubbed: what is under test is that the handler hands the broadcast state to the map's
 // LiveSessionStateManager, whoever caused the broadcast.
 
 global.MessageHandler = class MessageHandler {
+    static SIGNALS = signalsOf('MessageHandler');
+
     constructor(echo, message) {
         this.echo = echo;
         this.message = message;

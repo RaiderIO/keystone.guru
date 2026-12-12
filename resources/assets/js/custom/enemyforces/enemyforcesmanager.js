@@ -1,4 +1,9 @@
 class EnemyForcesManager extends Signalable {
+    static SIGNALS = Object.freeze({
+        ...Signalable.SIGNALS,
+        ENEMYFORCES_CHANGED: 'enemyforces:changed',
+    });
+
     constructor(map) {
         super();
         let self = this;
@@ -12,17 +17,17 @@ class EnemyForcesManager extends Signalable {
         let killZoneMapObjectGroup = this.map.mapObjectGroupManager.getKillZoneMapObjectGroup();
         // May be null in admin setting where there's no kill zones
         if (killZoneMapObjectGroup !== null) {
-            killZoneMapObjectGroup.register('killzone:enemyadded', this, function (addEvent) {
+            killZoneMapObjectGroup.register(KillZoneMapObjectGroup.SIGNALS.KILLZONE_ENEMYADDED, this, function (addEvent) {
                 self._setEnemyForces(self.enemyForces + addEvent.data.enemy.getEnemyForces());
             });
-            killZoneMapObjectGroup.register('killzone:enemyremoved', this, function (removedEvent) {
+            killZoneMapObjectGroup.register(KillZoneMapObjectGroup.SIGNALS.KILLZONE_ENEMYREMOVED, this, function (removedEvent) {
                 self._setEnemyForces(self.enemyForces - removedEvent.data.enemy.getEnemyForces());
             });
-            killZoneMapObjectGroup.register('killzone:enemieschanged', this, function (changedEvent) {
+            killZoneMapObjectGroup.register(KillZoneMapObjectGroup.SIGNALS.KILLZONE_ENEMIESCHANGED, this, function (changedEvent) {
                 self._setEnemyForces(self.enemyForces - changedEvent.data.previousForces + changedEvent.data.newForces);
             });
-            killZoneMapObjectGroup.register('object:add', this, function (addEvent) {
-                addEvent.data.object.register('killzone:changed', self, self._onKillZoneChanged.bind(self));
+            killZoneMapObjectGroup.register(MapObjectGroup.SIGNALS.OBJECT_ADD, this, function (addEvent) {
+                addEvent.data.object.register(KillZone.SIGNALS.KILLZONE_CHANGED, self, self._onKillZoneChanged.bind(self));
             });
         }
     }
@@ -56,7 +61,7 @@ class EnemyForcesManager extends Signalable {
             // If there's an override, we don't fire this. We don't want to fire an event for incorrect values.
             // It's still valid to set the above in case the override is removed again later.
             if (this.enemyForcesOverride === null) {
-                this.signal('enemyforces:changed', {
+                this.signal(EnemyForcesManager.SIGNALS.ENEMYFORCES_CHANGED, {
                     previousEnemyForces: previousEnemyForces,
                     currentEnemyForces: this.enemyForces
                 });
@@ -75,7 +80,7 @@ class EnemyForcesManager extends Signalable {
 
         this.enemyForcesOverride = value;
 
-        this.signal('enemyforces:changed', {
+        this.signal(EnemyForcesManager.SIGNALS.ENEMYFORCES_CHANGED, {
             previousEnemyForces: previousEnemyForces,
             currentEnemyForces: this.getEnemyForces()
         });
@@ -152,13 +157,13 @@ class EnemyForcesManager extends Signalable {
         super.cleanup();
 
         // Unreg from map
-        this.map.unregister('map:mapobjectgroupsloaded', this);
+        this.map.unregister(DungeonMap.SIGNALS.MAP_MAPOBJECTGROUPSLOADED, this);
         // Unreg killzones
         let killzoneMapObjectGroup = this.map.mapObjectGroupManager.getKillZoneMapObjectGroup();
-        killzoneMapObjectGroup.unregister('object:add', this);
-        killzoneMapObjectGroup.unregister('killzone:enemyremoved', this);
-        killzoneMapObjectGroup.unregister('killzone:enemyadded', this);
-        killzoneMapObjectGroup.unregister('killzone:enemieschanged', this);
+        killzoneMapObjectGroup.unregister(MapObjectGroup.SIGNALS.OBJECT_ADD, this);
+        killzoneMapObjectGroup.unregister(KillZoneMapObjectGroup.SIGNALS.KILLZONE_ENEMYREMOVED, this);
+        killzoneMapObjectGroup.unregister(KillZoneMapObjectGroup.SIGNALS.KILLZONE_ENEMYADDED, this);
+        killzoneMapObjectGroup.unregister(KillZoneMapObjectGroup.SIGNALS.KILLZONE_ENEMIESCHANGED, this);
     }
 }
 

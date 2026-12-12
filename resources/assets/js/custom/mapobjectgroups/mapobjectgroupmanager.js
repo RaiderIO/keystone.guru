@@ -1,4 +1,9 @@
 class MapObjectGroupManager extends Signalable {
+    static SIGNALS = Object.freeze({
+        ...Signalable.SIGNALS,
+        LOADED: 'loaded',
+        UPDATED: 'updated',
+    });
 
     /**
      *
@@ -18,7 +23,7 @@ class MapObjectGroupManager extends Signalable {
             this.mapObjectGroups.push(this._createMapObjectGroup(mapObjectGroupNames[i]));
         }
 
-        this.map.register('map:refresh', this, function () {
+        this.map.register(DungeonMap.SIGNALS.MAP_REFRESH, this, function () {
             try {
                 if (!self._loaded) {
                     self._loadMapObjectGroups();
@@ -282,7 +287,7 @@ class MapObjectGroupManager extends Signalable {
         }
 
         this._loaded = true;
-        this.signal('loaded');
+        this.signal(MapObjectGroupManager.SIGNALS.LOADED);
     }
 
     /**
@@ -294,7 +299,7 @@ class MapObjectGroupManager extends Signalable {
             this.mapObjectGroups[i].update();
         }
 
-        this.signal('updated');
+        this.signal(MapObjectGroupManager.SIGNALS.UPDATED);
     }
 }
 

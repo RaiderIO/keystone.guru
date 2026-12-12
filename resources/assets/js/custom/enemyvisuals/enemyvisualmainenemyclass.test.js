@@ -1,8 +1,8 @@
+const {signalsOf} = require('../../test/signals');
 // A rare is not a boss: it keeps the icon of its NPC class, while boss and final boss share the boss icon.
 
-global.Signalable = class Signalable {
-};
 global.EnemyVisual = class EnemyVisual {
+    static SIGNALS = signalsOf('EnemyVisual');
 };
 global.EnemyVisualIcon = class EnemyVisualIcon extends Signalable {
 };

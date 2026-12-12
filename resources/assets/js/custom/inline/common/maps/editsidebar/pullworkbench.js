@@ -23,7 +23,7 @@ class PullWorkBench extends Signalable {
         this.colorPicker = this._initColorPicker();
 
         // If we finished adding a killzone (kill area) we refresh the workbench to update tooltips
-        getState().getDungeonMap().register('map:mapstatechanged', this, function (mapStateChangedEvent) {
+        getState().getDungeonMap().register(DungeonMap.SIGNALS.MAP_MAPSTATECHANGED, this, function (mapStateChangedEvent) {
             if (mapStateChangedEvent.data.previousMapState instanceof AddKillZoneMapState) {
                 self.editPull(self.killZone.id, {forceReopen: true});
             }
@@ -271,22 +271,22 @@ class PullWorkBench extends Signalable {
         if ($self.find('i').hasClass(trashIcon)) {
             $self.find('i').removeClass(trashIcon).addClass(loadingIcon);
 
-            self.killZone.register('object:deleted', '123123', function () {
+            self.killZone.register(MapObject.SIGNALS.OBJECT_DELETED, '123123', function () {
                 showSuccessNotification(lang.get('js.object.deleted'));
 
-                self.killZone.unregister('object:deleted', '123123');
+                self.killZone.unregister(MapObject.SIGNALS.OBJECT_DELETED, '123123');
 
                 $self.find('i').addClass(trashIcon).removeClass(loadingIcon);
                 self.$workbench.hide();
 
             });
-            self.killZone.register('object:changed', '123123', function () {
+            self.killZone.register(MapObject.SIGNALS.OBJECT_CHANGED, '123123', function () {
                 if (!self.killZone.synced) {
                     // Failed to delete
                     $self.find('i').addClass(trashIcon).removeClass(loadingIcon)
                 }
 
-                self.killZone.unregister('object:changed', '123123');
+                self.killZone.unregister(MapObject.SIGNALS.OBJECT_CHANGED, '123123');
             });
 
             self.killZone.delete();

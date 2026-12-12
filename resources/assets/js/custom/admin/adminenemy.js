@@ -26,7 +26,7 @@ class AdminEnemy extends Enemy {
         this.enemyConnectionLayerGroup = null;
 
         // When we're synced, connect to our connected enemy
-        this.register(['shown', 'hidden'], this, function (hiddenEvent) {
+        this.register([MapObject.SIGNALS.SHOWN, MapObject.SIGNALS.HIDDEN], this, function (hiddenEvent) {
             if (hiddenEvent.data.visible) {
                 self.redrawConnectionsToEnemies();
             } else {
@@ -35,7 +35,7 @@ class AdminEnemy extends Enemy {
         });
 
         // When successful, re-set our NPC
-        this.register('save:success', this, function (saveSuccessEvent) {
+        this.register(MapObject.SIGNALS.SAVE_SUCCESS, this, function (saveSuccessEvent) {
             let json = saveSuccessEvent.data.json;
             // May be null if not set at all (yet)
             if (json.hasOwnProperty('npc') && json.npc !== null) {
@@ -62,9 +62,7 @@ class AdminEnemy extends Enemy {
             }
         });
 
-        // Register for changes to the selection event
-        this.map.register('map:mapstatechanged', this, this._mapStateChangedEvent.bind(this));
-        getState().register('mdtmappingmodeenabled:changed', this, function () {
+        getState().register(StateManager.SIGNALS.MDTMAPPINGMODEENABLED_CHANGED, this, function () {
             if (self.is_mdt) {
                 self.bindTooltip();
             }
@@ -73,11 +71,11 @@ class AdminEnemy extends Enemy {
 
     /**
      * Called when enemy selection for this enemy has changed (started/finished)
-     * @param mapStateChangedEvent
-     * @private
+     * @inheritDoc
      */
-    _mapStateChangedEvent(mapStateChangedEvent) {
+    _onMapStateChanged(mapStateChangedEvent) {
         console.assert(this instanceof AdminEnemy, 'this is not an AdminEnemy', this);
+        super._onMapStateChanged(mapStateChangedEvent);
 
         // Redraw any changes as necessary
         // this.redrawConnectionToMDTEnemy();
@@ -271,8 +269,8 @@ class AdminEnemy extends Enemy {
         this.mdt_npc_id = mdtEnemy.mdt_npc_id;
 
         // Fire an event to notify everyone an enemy has been selected for this
-        this.signal('mdt_connected', {target: mdtEnemy});
-        mdtEnemy.signal('mdt_connected', {target: this});
+        this.signal(Enemy.SIGNALS.MDT_CONNECTED, {target: mdtEnemy});
+        mdtEnemy.signal(Enemy.SIGNALS.MDT_CONNECTED, {target: this});
 
         // Redraw ourselves
         this.redrawConnectionsToEnemies();
@@ -369,7 +367,7 @@ class AdminEnemy extends Enemy {
                 // Can only interact with select mode if we're the one that is currently being selected
                 if (currentMapState === null) {
                     let mdtEnemySelection = new MDTEnemySelection(self.map, self);
-                    mdtEnemySelection.register('enemyselection:enemyselected', this, function (selectedEvent) {
+                    mdtEnemySelection.register(EnemySelection.SIGNALS.ENEMYSELECTION_ENEMYSELECTED, this, function (selectedEvent) {
                         self.enemySelected(selectedEvent.data.enemy);
                     });
 
@@ -402,7 +400,7 @@ class AdminEnemy extends Enemy {
 
                 enemyForcesCheckpoint.refreshPill();
                 // Keeps the (floor-independent) snackbar's count/percentage in step
-                self.map.signal('enemyforcescheckpoint:memberschanged', {enemyForcesCheckpoint: enemyForcesCheckpoint});
+                self.map.signal(DungeonMap.SIGNALS.ENEMYFORCESCHECKPOINT_MEMBERSCHANGED, {enemyForcesCheckpoint: enemyForcesCheckpoint});
 
                 // Deliberately NOT stopping the map state here - unlike a patrol, a checkpoint is built out
                 // of many enemies, and can span floors. The admin closes it themselves (Escape, or the
@@ -540,7 +538,7 @@ class AdminEnemy extends Enemy {
         super.cleanup();
 
         // We're done with this event now (after finishing! otherwise we won't process the result)
-        this.map.unregister('map:mapstatechanged', this);
-        this.unregister('save:success', this);
+        this.map.unregister(DungeonMap.SIGNALS.MAP_MAPSTATECHANGED, this);
+        this.unregister(MapObject.SIGNALS.SAVE_SUCCESS, this);
     }
 }

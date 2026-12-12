@@ -38,16 +38,16 @@ class EnemyForcesCheckpoint extends VersionableMapObject {
         // The value depends on the enemies (which load after the map objects are created), on the
         // number style setting, and on teeming - both the checkpoint's total and the required denominator
         // move with it.
-        this.map.register('map:mapobjectgroupsloaded', this, function () {
+        this.map.register(DungeonMap.SIGNALS.MAP_MAPOBJECTGROUPSLOADED, this, function () {
             self.refreshPill();
         });
-        getState().register('killzonesnumberstyle:changed', this, function () {
+        getState().register(StateManager.SIGNALS.KILLZONESNUMBERSTYLE_CHANGED, this, function () {
             self.refreshPill();
         });
-        getState().getMapContext().register('teeming:changed', this, function () {
+        getState().getMapContext().register(MapContext.SIGNALS.TEEMING_CHANGED, this, function () {
             self.refreshPill();
         });
-        getState().register('floorid:changed', this, function () {
+        getState().register(StateManager.SIGNALS.FLOORID_CHANGED, this, function () {
             self.refreshPill();
         });
         // The satellite pill (and, in the admin subclass, the connection lines) are drawn outside the
@@ -56,7 +56,7 @@ class EnemyForcesCheckpoint extends VersionableMapObject {
         // isMapObjectGroupShown(), so a hidden group draws nothing.
         let mapObjectGroup = this.getMapObjectGroup();
         if (mapObjectGroup !== null) {
-            mapObjectGroup.register('visibility:changed', this, function () {
+            mapObjectGroup.register(MapObjectGroup.SIGNALS.VISIBILITY_CHANGED, this, function () {
                 self.refreshPill();
             });
         }
@@ -227,14 +227,14 @@ class EnemyForcesCheckpoint extends VersionableMapObject {
 
         this.visual.cleanup();
 
-        this.map.unregister('map:mapobjectgroupsloaded', this);
-        getState().unregister('killzonesnumberstyle:changed', this);
-        getState().getMapContext().unregister('teeming:changed', this);
-        getState().unregister('floorid:changed', this);
+        this.map.unregister(DungeonMap.SIGNALS.MAP_MAPOBJECTGROUPSLOADED, this);
+        getState().unregister(StateManager.SIGNALS.KILLZONESNUMBERSTYLE_CHANGED, this);
+        getState().getMapContext().unregister(MapContext.SIGNALS.TEEMING_CHANGED, this);
+        getState().unregister(StateManager.SIGNALS.FLOORID_CHANGED, this);
 
         let mapObjectGroup = this.getMapObjectGroup();
         if (mapObjectGroup !== null) {
-            mapObjectGroup.unregister('visibility:changed', this);
+            mapObjectGroup.unregister(MapObjectGroup.SIGNALS.VISIBILITY_CHANGED, this);
         }
     }
 }

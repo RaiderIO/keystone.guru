@@ -1,3 +1,4 @@
+const {signalsOf} = require('../../test/signals');
 // ---------------------------------------------------------------------------
 // Polyline is the base of every map object that owns a polyline. Most are open lines, but an enemy pack is a
 // closed shape without a weight picker or an animated layer; these tests pin the seams that make both work.
@@ -5,6 +6,11 @@
 // ---------------------------------------------------------------------------
 
 global.VersionableMapObject = class VersionableMapObject {
+    static SIGNALS = signalsOf('VersionableMapObject');
+
+    _onMapBeforeRefresh() {
+        this.mapObjectBeforeRefreshCount = (this.mapObjectBeforeRefreshCount ?? 0) + 1;
+    }
 };
 global.c = {map: {polyline: {polylineOptionsAnimated: {delay: 400}}}};
 global.$.extend = Object.assign;
@@ -201,5 +207,20 @@ describe('Polyline._isColorEditable', () => {
 
         // Assert
         expect(isColorEditable).toBe(true);
+    });
+});
+
+describe('Polyline._onMapBeforeRefresh', () => {
+    it('onMapBeforeRefresh_givenARefresh_runsTheMapObjectHandlerAndHidesTheAnimatedLayer', () => {
+        // Arrange
+        const polyline = buildPolyline({type: 'LineString', coordinates: [[2, -1], [4, -3]]});
+        polyline.visual.setAnimatedLayerVisibility = vi.fn();
+
+        // Act
+        polyline._onMapBeforeRefresh({data: {}});
+
+        // Assert
+        expect(polyline.mapObjectBeforeRefreshCount).toBe(1);
+        expect(polyline.visual.setAnimatedLayerVisibility).toHaveBeenCalledExactlyOnceWith(false);
     });
 });

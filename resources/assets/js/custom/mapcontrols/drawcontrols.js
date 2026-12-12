@@ -97,7 +97,7 @@ class DrawControls extends MapControl {
         });
 
         // Make sure that when pather is toggled, the button changes state accordingly
-        this.map.register('map:mapstatechanged', this, function (toggleEvent) {
+        this.map.register(DungeonMap.SIGNALS.MAP_MAPSTATECHANGED, this, function (toggleEvent) {
             let enabled = toggleEvent.data.newMapState instanceof PatherMapState;
             let $brushlineButton = $('.leaflet-draw-draw-brushline');
 
@@ -114,7 +114,7 @@ class DrawControls extends MapControl {
             $brushlineButton.attr('aria-pressed', enabled ? 'true' : 'false');
         });
 
-        this.map.register('map:pathertoggled', this, function (toggleEvent) {
+        this.map.register(DungeonMap.SIGNALS.MAP_PATHERTOGGLED, this, function (toggleEvent) {
             // If it was disabled - remove the current snackbar
             if (!toggleEvent.data.enabled && self.drawControlSnackbarId !== null) {
                 // Delete the snackbar including .leaflet-draw-actions-pather - we don't need it anymore and will just re-create it

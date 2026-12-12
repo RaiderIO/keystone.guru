@@ -1,3 +1,4 @@
+const {signalsOf, fakeEmitterOf} = require('../../test/signals');
 // ---------------------------------------------------------------------------
 // LiveSessionStateManager applies the live session state to the map, on page load, for every broadcast and for the
 // state fetched on every presence channel subscription. These tests use the real LiveSessionState,
@@ -15,6 +16,8 @@ global.MAP_FACADE_STYLE_FACADE = 'facade';
 global.MAP_FACADE_STYLE_SPLIT_FLOORS = 'split_floors';
 
 global.Enemy = class Enemy extends Signalable {
+    static SIGNALS = signalsOf('Enemy');
+
     constructor(map, layer) {
         super();
         this.map = map;
@@ -22,6 +25,8 @@ global.Enemy = class Enemy extends Signalable {
     }
 };
 global.MapContextDungeonRoute = class MapContextDungeonRoute {
+    static SIGNALS = signalsOf('MapContextDungeonRoute');
+
     constructor(options) {
         this._options = options;
     }
@@ -93,7 +98,7 @@ function arrangeMap({facadeEnabled = false, facadeStyle = 'split_floors', mapCon
         playerposition: playerPositionMapObjectGroup,
     };
 
-    const map = new Signalable();
+    const map = fakeEmitterOf('DungeonMap');
     map.mapState = null;
     map.getMapState = () => map.mapState;
     map.mapObjectGroupManager = {getByName: (name) => groups[name]};
@@ -103,7 +108,7 @@ function arrangeMap({facadeEnabled = false, facadeStyle = 'split_floors', mapCon
         liveSessionPublicKey: 'session',
         liveSessionState: mapContextState,
     });
-    const echoHandler = new Signalable();
+    const echoHandler = fakeEmitterOf('EchoHandler');
     global.getState = () => ({
         getMapContext: () => mapContext,
         getEchoHandler: () => echoHandler,

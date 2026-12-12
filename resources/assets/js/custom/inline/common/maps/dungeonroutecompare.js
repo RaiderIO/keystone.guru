@@ -43,7 +43,7 @@ class CommonMapsDungeonroutecompare extends InlineCode {
         }
 
         if (this.options.hiddenQueryParameter !== null) {
-            this.routeOverlayManager.register('routeoverlaymanager:changed', this, this._onRouteOverlaysChanged.bind(this));
+            this.routeOverlayManager.register(RouteOverlayManager.SIGNALS.ROUTEOVERLAYMANAGER_CHANGED, this, this._onRouteOverlaysChanged.bind(this));
         }
     }
 
@@ -55,7 +55,7 @@ class CommonMapsDungeonroutecompare extends InlineCode {
     }
 
     cleanup() {
-        this.routeOverlayManager?.unregister('routeoverlaymanager:changed', this);
+        this.routeOverlayManager?.unregister(RouteOverlayManager.SIGNALS.ROUTEOVERLAYMANAGER_CHANGED, this);
     }
 
     /**

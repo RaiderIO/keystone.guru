@@ -40,6 +40,15 @@
  * @property {DungeonMapOptions} options
  */
 class DungeonMap extends Signalable {
+    static SIGNALS = Object.freeze({
+        ...Signalable.SIGNALS,
+        MAP_MAPOBJECTGROUPSLOADED: 'map:mapobjectgroupsloaded',
+        MAP_BEFOREREFRESH: 'map:beforerefresh',
+        MAP_REFRESH: 'map:refresh',
+        MAP_MAPSTATECHANGED: 'map:mapstatechanged',
+        MAP_PATHERTOGGLED: 'map:pathertoggled',
+        ENEMYFORCESCHECKPOINT_MEMBERSCHANGED: 'enemyforcescheckpoint:memberschanged',
+    });
 
     constructor(mapid, options) { // floorID, edit, teeming
         super();
@@ -100,10 +109,10 @@ class DungeonMap extends Signalable {
         state.setDungeonMap(this);
 
         // Listen for floor changes
-        state.register('floorid:changed', this, function (floorIdChangedEvent) {
+        state.register(StateManager.SIGNALS.FLOORID_CHANGED, this, function (floorIdChangedEvent) {
             self.refreshLeafletMap(false, floorIdChangedEvent.data.center, floorIdChangedEvent.data.zoom);
         });
-        state.register('mapzoomspeed:changed', this, function (mapZoomLevelChangedEvent) {
+        state.register(StateManager.SIGNALS.MAPZOOMSPEED_CHANGED, this, function (mapZoomLevelChangedEvent) {
             self._applyMapZoomSpeed();
         });
 
@@ -112,8 +121,8 @@ class DungeonMap extends Signalable {
             this.hotkeys = this._getHotkeys();
         }
         this.mapObjectGroupManager = new MapObjectGroupManager(this, this._getMapObjectGroupNames());
-        this.mapObjectGroupManager.register('loaded', this, function () {
-            self.signal('map:mapobjectgroupsloaded');
+        this.mapObjectGroupManager.register(MapObjectGroupManager.SIGNALS.LOADED, this, function () {
+            self.signal(DungeonMap.SIGNALS.MAP_MAPOBJECTGROUPSLOADED);
         });
         this.enemyVisualManager = new EnemyVisualManager(this);
         this.enemyForcesManager = getState().getMapContext() instanceof MapContextLiveSession
@@ -130,21 +139,21 @@ class DungeonMap extends Signalable {
         for (let i = 0; i < this.mapObjectGroupManager.mapObjectGroups.length; i++) {
             let mapObjectGroup = this.mapObjectGroupManager.mapObjectGroups[i];
 
-            mapObjectGroup.register('object:add', this, function (addEvent) {
+            mapObjectGroup.register(MapObjectGroup.SIGNALS.OBJECT_ADD, this, function (addEvent) {
                 let mapObject = addEvent.data.object;
                 self.mapObjects.push(mapObject);
 
                 if (mapObject instanceof Enemy && !(self instanceof AdminDungeonMap)) {
-                    mapObject.register('enemy:clicked', self, self._enemyClicked.bind(self));
+                    mapObject.register(Enemy.SIGNALS.ENEMY_CLICKED, self, self._enemyClicked.bind(self));
                 }
 
                 if (mapObject instanceof EnemyPack && !(self instanceof AdminDungeonMap)) {
-                    mapObject.register('enemypack:clicked', self, self._enemyPackClicked.bind(self));
+                    mapObject.register(EnemyPack.SIGNALS.ENEMYPACK_CLICKED, self, self._enemyPackClicked.bind(self));
                 }
             });
 
             // Add and remove layers as they are added to the layer
-            mapObjectGroup.register('object:layerchanged', this, function (layerChangedEvent) {
+            mapObjectGroup.register(MapObjectGroup.SIGNALS.OBJECT_LAYERCHANGED, this, function (layerChangedEvent) {
                 let mapObject = layerChangedEvent.data.object;
 
                 // Remove the old layer if there was any
@@ -171,7 +180,7 @@ class DungeonMap extends Signalable {
                 }
             });
 
-            mapObjectGroup.register('object:deleted', this, function (deletedEvent) {
+            mapObjectGroup.register(MapObjectGroup.SIGNALS.OBJECT_DELETED, this, function (deletedEvent) {
                 let object = deletedEvent.data.object;
                 for (let index in self.mapObjects) {
                     if (self.mapObjects.hasOwnProperty(index)) {
@@ -190,17 +199,17 @@ class DungeonMap extends Signalable {
 
                 // Provide functionality for when an enemy gets clicked and we need to create a new killzone for it
                 if (object instanceof Enemy && !(self instanceof AdminDungeonMap)) {
-                    object.unregister('enemy:clicked', self);
+                    object.unregister(Enemy.SIGNALS.ENEMY_CLICKED, self);
                 }
 
                 if (object instanceof EnemyPack && !(self instanceof AdminDungeonMap)) {
-                    object.unregister('enemypack:clicked', self);
+                    object.unregister(EnemyPack.SIGNALS.ENEMYPACK_CLICKED, self);
                 }
             });
 
             // Make sure we don't try to edit layers that aren't visible because they're hidden
             // If we don't do this and we have a hidden object, editing layers will break the moment you try to use it
-            mapObjectGroup.register(['mapobject:shown', 'mapobject:hidden'], this, function (visibilityEvent) {
+            mapObjectGroup.register([MapObjectGroup.SIGNALS.MAPOBJECT_SHOWN, MapObjectGroup.SIGNALS.MAPOBJECT_HIDDEN], this, function (visibilityEvent) {
                 let mapObject = visibilityEvent.data.object;
                 // If it's visible now and the layer is not added already
                 if (mapObject.layer !== null && !visibilityEvent.data.objectgroup.isCanvasRendered()) {
@@ -221,7 +230,7 @@ class DungeonMap extends Signalable {
                 }
             });
 
-            mapObjectGroup.register('visibility:changed', this, function (visibilityChangedEvent) {
+            mapObjectGroup.register(MapObjectGroup.SIGNALS.VISIBILITY_CHANGED, this, function (visibilityChangedEvent) {
                 if (visibilityChangedEvent.data.visible) {
                     self.leafletMap.addLayer(visibilityChangedEvent.context.layerGroup);
                 } else {
@@ -303,7 +312,7 @@ class DungeonMap extends Signalable {
                 console.assert(mapObject instanceof MapObject, 'mapObject is not a MapObject', mapObject);
 
                 if (typeof mapObject.delete === 'function') {
-                    mapObject.register('object:deleted', self, layerDeletedFn);
+                    mapObject.register(MapObject.SIGNALS.OBJECT_DELETED, self, layerDeletedFn);
                     mapObject.delete();
                 } else {
                     console.error(mapObject, ' does not have a delete() function!');
@@ -642,9 +651,9 @@ class DungeonMap extends Signalable {
 
         // Simulate the same click the enemy itself would have fired - all existing pull/overpull logic handles the rest
         if (this.getMapState() instanceof EnemySelection && representativeEnemy.selectable && !clickEvent.originalEvent.shiftKey) {
-            representativeEnemy.signal('enemy:selected', {clickEvent: clickEvent});
+            representativeEnemy.signal(Enemy.SIGNALS.ENEMY_SELECTED, {clickEvent: clickEvent});
         } else {
-            representativeEnemy.signal('enemy:clicked', {clickEvent: clickEvent});
+            representativeEnemy.signal(Enemy.SIGNALS.ENEMY_CLICKED, {clickEvent: clickEvent});
         }
     }
 
@@ -877,7 +886,7 @@ class DungeonMap extends Signalable {
 
         this._refreshingMap = true;
 
-        this.signal('map:beforerefresh', {dungeonmap: this});
+        this.signal(DungeonMap.SIGNALS.MAP_BEFOREREFRESH, {dungeonmap: this});
 
         // If we were doing anything, we're no longer doing it
         if (clearMapState) {
@@ -968,7 +977,7 @@ class DungeonMap extends Signalable {
     redrawMapContents() {
         console.assert(this instanceof DungeonMap, 'this is not a DungeonMap', this);
 
-        this.signal('map:refresh', {dungeonmap: this});
+        this.signal(DungeonMap.SIGNALS.MAP_REFRESH, {dungeonmap: this});
     }
 
     isRefreshingMap() {
@@ -1011,7 +1020,7 @@ class DungeonMap extends Signalable {
             'map_enemy_tooltips_suppressed',
             this.mapState instanceof MapState && this.mapState.disablesTooltips()
         );
-        this.signal('map:mapstatechanged', {previousMapState: previousMapState, newMapState: this.mapState});
+        this.signal(DungeonMap.SIGNALS.MAP_MAPSTATECHANGED, {previousMapState: previousMapState, newMapState: this.mapState});
         if (this.mapState instanceof MapState) {
             this.mapState.start();
         }

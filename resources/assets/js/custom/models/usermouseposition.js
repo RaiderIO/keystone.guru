@@ -21,8 +21,8 @@ class UserMousePosition extends MapObject {
         /** @type {UserMousePositionVisual} */
         this.visual = new UserMousePositionVisual(map, this);
 
-        this.register('object:changed', this, this._refreshVisual.bind(this));
-        getState().register('mapzoomlevel:changed', this, this._refreshVisual.bind(this));
+        this.register(MapObject.SIGNALS.OBJECT_CHANGED, this, this._refreshVisual.bind(this));
+        getState().register(StateManager.SIGNALS.MAPZOOMLEVEL_CHANGED, this, this._refreshVisual.bind(this));
     }
 
     /**
@@ -145,8 +145,8 @@ class UserMousePosition extends MapObject {
     cleanup() {
         super.cleanup();
 
-        getState().unregister('mapzoomlevel:changed', this);
-        this.unregister('object:changed', this);
+        getState().unregister(StateManager.SIGNALS.MAPZOOMLEVEL_CHANGED, this);
+        this.unregister(MapObject.SIGNALS.OBJECT_CHANGED, this);
     }
 }
 

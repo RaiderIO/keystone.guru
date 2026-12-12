@@ -2,6 +2,18 @@
  * @property objects {KillZone[]}
  */
 class KillZoneMapObjectGroup extends MapObjectGroup {
+    static SIGNALS = Object.freeze({
+        ...MapObjectGroup.SIGNALS,
+        KILLZONE_ENEMYREMOVED: 'killzone:enemyremoved',
+        KILLZONE_CHANGED: 'killzone:changed',
+        KILLZONE_ENEMYADDED: 'killzone:enemyadded',
+        KILLZONE_ENEMIESCHANGED: 'killzone:enemieschanged',
+        KILLZONE_OVERPULLEDENEMYREMOVED: 'killzone:overpulledenemyremoved',
+        KILLZONE_OVERPULLEDENEMYADDED: 'killzone:overpulledenemyadded',
+        KILLZONE_OBSOLETEENEMYCHANGED: 'killzone:obsoleteenemychanged',
+        KILLZONE_NEW: 'killzone:new',
+    });
+
     constructor(manager, editable) {
         super(manager, MAP_OBJECT_GROUP_KILLZONE, editable);
 
@@ -63,12 +75,12 @@ class KillZoneMapObjectGroup extends MapObjectGroup {
             this.massSave('*', null, toSave);
         }
 
-        mapObject.unregister('killzone:enemyremoved', this);
-        mapObject.unregister('killzone:enemyadded', this);
-        mapObject.unregister('killzone:enemieschanged', this);
-        mapObject.unregister('killzone:obsoleteenemychanged', this);
-        mapObject.unregister('killzone:overpulledenemyadded', this);
-        mapObject.unregister('killzone:obsoleteenemychanged', this);
+        mapObject.unregister(KillZone.SIGNALS.KILLZONE_ENEMYREMOVED, this);
+        mapObject.unregister(KillZone.SIGNALS.KILLZONE_ENEMYADDED, this);
+        mapObject.unregister(KillZone.SIGNALS.KILLZONE_ENEMIESCHANGED, this);
+        mapObject.unregister(KillZone.SIGNALS.KILLZONE_OBSOLETEENEMYCHANGED, this);
+        mapObject.unregister(KillZone.SIGNALS.KILLZONE_OVERPULLEDENEMYADDED, this);
+        mapObject.unregister(KillZone.SIGNALS.KILLZONE_OBSOLETEENEMYCHANGED, this);
     }
 
     _createMapObject(layer, options = {}) {
@@ -84,69 +96,69 @@ class KillZoneMapObjectGroup extends MapObjectGroup {
     _createNewMapObject(layer, options) {
         let mapObject = super._createNewMapObject(layer, options);
 
-        mapObject.register('killzone:enemyremoved', this, this._onKillZoneEnemyRemoved.bind(this));
-        mapObject.register('killzone:enemyadded', this, this._onKillZoneEnemyAdded.bind(this));
-        mapObject.register('killzone:enemieschanged', this, this._onKillZoneEnemiesChanged.bind(this));
-        mapObject.register('killzone:overpulledenemyremoved', this, this._onKillZoneOverpulledEnemyRemoved.bind(this));
-        mapObject.register('killzone:overpulledenemyadded', this, this._onKillZoneOverpulledEnemyAdded.bind(this));
-        mapObject.register('killzone:obsoleteenemychanged', this, this._onKillZoneObsoleteEnemyChanged.bind(this));
+        mapObject.register(KillZone.SIGNALS.KILLZONE_ENEMYREMOVED, this, this._onKillZoneEnemyRemoved.bind(this));
+        mapObject.register(KillZone.SIGNALS.KILLZONE_ENEMYADDED, this, this._onKillZoneEnemyAdded.bind(this));
+        mapObject.register(KillZone.SIGNALS.KILLZONE_ENEMIESCHANGED, this, this._onKillZoneEnemiesChanged.bind(this));
+        mapObject.register(KillZone.SIGNALS.KILLZONE_OVERPULLEDENEMYREMOVED, this, this._onKillZoneOverpulledEnemyRemoved.bind(this));
+        mapObject.register(KillZone.SIGNALS.KILLZONE_OVERPULLEDENEMYADDED, this, this._onKillZoneOverpulledEnemyAdded.bind(this));
+        mapObject.register(KillZone.SIGNALS.KILLZONE_OBSOLETEENEMYCHANGED, this, this._onKillZoneObsoleteEnemyChanged.bind(this));
 
         return mapObject;
     }
 
     _onKillZoneEnemyRemoved(killZoneEnemyRemovedEvent) {
-        this.signal('killzone:enemyremoved', {
+        this.signal(KillZoneMapObjectGroup.SIGNALS.KILLZONE_ENEMYREMOVED, {
             killzone: killZoneEnemyRemovedEvent.context,
             enemy: killZoneEnemyRemovedEvent.data.enemy
         });
-        this.signal('killzone:changed', {killzone: killZoneEnemyRemovedEvent.context});
+        this.signal(KillZoneMapObjectGroup.SIGNALS.KILLZONE_CHANGED, {killzone: killZoneEnemyRemovedEvent.context});
     }
 
     _onKillZoneEnemyAdded(killZoneEnemyAddedEvent) {
-        this.signal('killzone:enemyadded', {
+        this.signal(KillZoneMapObjectGroup.SIGNALS.KILLZONE_ENEMYADDED, {
             killzone: killZoneEnemyAddedEvent.context,
             enemy: killZoneEnemyAddedEvent.data.enemy
         });
-        this.signal('killzone:changed', {killzone: killZoneEnemyAddedEvent.context});
+        this.signal(KillZoneMapObjectGroup.SIGNALS.KILLZONE_CHANGED, {killzone: killZoneEnemyAddedEvent.context});
     }
 
     _onKillZoneEnemiesChanged(killZoneEnemiesChangedEvent) {
-        this.signal('killzone:enemieschanged', {
+        this.signal(KillZoneMapObjectGroup.SIGNALS.KILLZONE_ENEMIESCHANGED, {
             killzone: killZoneEnemiesChangedEvent.context,
             previousForces: killZoneEnemiesChangedEvent.data.previousForces,
             newForces: killZoneEnemiesChangedEvent.data.newForces,
         });
-        this.signal('killzone:changed', {killzone: killZoneEnemiesChangedEvent.context});
+        this.signal(KillZoneMapObjectGroup.SIGNALS.KILLZONE_CHANGED, {killzone: killZoneEnemiesChangedEvent.context});
     }
 
     _onKillZoneOverpulledEnemyRemoved(killZoneEnemyRemovedEvent) {
-        this.signal('killzone:overpulledenemyremoved', {
+        this.signal(KillZoneMapObjectGroup.SIGNALS.KILLZONE_OVERPULLEDENEMYREMOVED, {
             killzone: killZoneEnemyRemovedEvent.context,
             enemy: killZoneEnemyRemovedEvent.data.enemy
         });
-        this.signal('killzone:changed', {killzone: killZoneEnemyRemovedEvent.context});
+        this.signal(KillZoneMapObjectGroup.SIGNALS.KILLZONE_CHANGED, {killzone: killZoneEnemyRemovedEvent.context});
     }
 
     _onKillZoneOverpulledEnemyAdded(killZoneEnemyAddedEvent) {
-        this.signal('killzone:overpulledenemyadded', {
+        this.signal(KillZoneMapObjectGroup.SIGNALS.KILLZONE_OVERPULLEDENEMYADDED, {
             killzone: killZoneEnemyAddedEvent.context,
             enemy: killZoneEnemyAddedEvent.data.enemy
         });
-        this.signal('killzone:changed', {killzone: killZoneEnemyAddedEvent.context});
+        this.signal(KillZoneMapObjectGroup.SIGNALS.KILLZONE_CHANGED, {killzone: killZoneEnemyAddedEvent.context});
     }
 
     _onKillZoneObsoleteEnemyChanged(killZoneObsoleteEnemyChangedEvent) {
-        this.signal('killzone:obsoleteenemychanged', {
+        this.signal(KillZoneMapObjectGroup.SIGNALS.KILLZONE_OBSOLETEENEMYCHANGED, {
             killzone: killZoneObsoleteEnemyChangedEvent.context,
             enemy: killZoneObsoleteEnemyChangedEvent.data.enemy
         });
-        this.signal('killzone:changed', {killzone: killZoneObsoleteEnemyChangedEvent.context});
+        this.signal(KillZoneMapObjectGroup.SIGNALS.KILLZONE_CHANGED, {killzone: killZoneObsoleteEnemyChangedEvent.context});
     }
 
     _onObjectChanged(objectChangedEvent) {
         super._onObjectChanged(objectChangedEvent);
 
-        this.signal('killzone:changed', {killzone: objectChangedEvent.context});
+        this.signal(KillZoneMapObjectGroup.SIGNALS.KILLZONE_CHANGED, {killzone: objectChangedEvent.context});
     }
 
     /**
@@ -251,7 +263,7 @@ class KillZoneMapObjectGroup extends MapObjectGroup {
 
         killZone.save();
 
-        this.signal('killzone:new', {newKillZone: killZone});
+        this.signal(KillZoneMapObjectGroup.SIGNALS.KILLZONE_NEW, {newKillZone: killZone});
         return killZone;
     }
 
@@ -434,7 +446,7 @@ class KillZoneMapObjectGroup extends MapObjectGroup {
     //
     //         this.initialized = true;
     //
-    //         this.signal('loadcomplete');
+    //         this.signal(MapObjectGroup.SIGNALS.LOADCOMPLETE);
     //     } else {
     //         // Show any killzones that are on the new floor
     //         for (let index in this.objects) {

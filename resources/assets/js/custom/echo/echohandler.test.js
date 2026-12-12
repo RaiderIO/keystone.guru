@@ -1,9 +1,11 @@
+const {signalsOf} = require('../../test/signals');
 // EchoHandler joins the map's presence channel through Laravel Echo. Laravel Echo, the presence channel and every
 // message handler are stubbed; what is under test is the signal the handler gives for each successful subscription.
 
 const {Signalable} = require('../signalable.js');
 global.Signalable = Signalable;
 global.DungeonMap = class DungeonMap {
+    static SIGNALS = signalsOf('DungeonMap');
 };
 
 const handlerClassNames = [

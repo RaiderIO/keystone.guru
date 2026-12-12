@@ -1,8 +1,11 @@
 const {Signalable} = require('../signalable');
+const {signalsOf} = require('../../test/signals');
 
 globalThis.DUNGEON_DIFFICULTY_10_MAN = 1;
 globalThis.DUNGEON_DIFFICULTY_25_MAN = 2;
 globalThis.MapContextMappingVersion = class MapContextMappingVersion extends Signalable {
+    static SIGNALS = signalsOf('MapContext');
+
     constructor(options) {
         super();
         this._options = options;

@@ -1,3 +1,4 @@
+const {signalsOf} = require('../../../../test/signals');
 // ---------------------------------------------------------------------------
 // `dungeonroutesearchsidebar.js` is concatenated into a bundle in the browser and
 // references its collaborators as bare globals, so they must be on `globalThis`
@@ -99,6 +100,8 @@ function route(publicKey) {
  * real manager, so the slot order can differ from the order the routes were added in.
  */
 class FakeRouteOverlayManager {
+    static SIGNALS = signalsOf('RouteOverlayManager');
+
     constructor(map, maxRoutes) {
         this.map       = map;
         this.maxRoutes = maxRoutes;

@@ -47,6 +47,25 @@ L.Draw.Enemy = L.Draw.Marker.extend({
  * @property L.Layer layer
  */
 class Enemy extends VersionableMapObject {
+    static SIGNALS = Object.freeze({
+        ...VersionableMapObject.SIGNALS,
+        ENEMY_SET_NPC: 'enemy:set_npc',
+        ENEMY_SET_RAID_MARKER: 'enemy:set_raid_marker',
+        KILLZONE_ATTACHED: 'killzone:attached',
+        KILLZONE_DETACHED: 'killzone:detached',
+        ENEMY_SELECTED: 'enemy:selected',
+        ENEMY_CLICKED: 'enemy:clicked',
+        ENEMY_RAIDMARKER_CONTEXTMENU: 'enemy:raidmarker_contextmenu',
+        ENEMY_CONTEXTMENU: 'enemy:contextmenu',
+        MDT_CONNECTED: 'mdt_connected',
+        KILLED_CHANGED: 'killed:changed',
+        OBSOLETE_CHANGED: 'obsolete:changed',
+        OVERPULLED_CHANGED: 'overpulled:changed',
+        INCOMBAT_CHANGED: 'incombat:changed',
+        INCLUDED_CHANGED: 'included:changed',
+        EXCLUDED_CHANGED: 'excluded:changed',
+    });
+
     constructor(map, layer, options = {name: 'enemy', has_route_model_binding: true}) {
         super(map, layer, options);
 
@@ -77,31 +96,38 @@ class Enemy extends VersionableMapObject {
         this.selectable = false;
 
         let self = this;
-        this.map.register('map:mapstatechanged', this, function (mapStateChangedEvent) {
-            // Remove/enable the popup
-            self.setPopupEnabled(!(mapStateChangedEvent.data.newMapState instanceof MapState));
-            // Tooltip suppression while disablesTooltips() is active is handled by DungeonMap
-            // toggling a CSS class - see setMapState(). Toggling Leaflet's own bindTooltip/
-            // unbindTooltip here instead used to cause this, but every unbind leaks a raw DOM
-            // 'focus' listener that Leaflet never removes (Tooltip.js _addFocusListenersOnLayer
-            // has no null-guard), which crashes on the next click once _tooltip is null.
-        });
+        this.map.register(DungeonMap.SIGNALS.MAP_MAPSTATECHANGED, this, this._onMapStateChanged.bind(this));
 
         // Make sure all tooltips are closed to prevent having tooltips remain open after having zoomed (bug)
-        // getState().register('mapzoomlevel:changed', this, function () {
+        // getState().register(StateManager.SIGNALS.MAPZOOMLEVEL_CHANGED, this, function () {
         //     self.bindTooltip();
         // });
 
         // When we're synced, construct the popup.  We don't know the ID before that so we cannot properly bind the popup.
-        this.register('object:changed', this, this._onObjectChanged.bind(this));
-        this.register('object:initialized', this, function () {
+        this.register(MapObject.SIGNALS.OBJECT_CHANGED, this, this._onObjectChanged.bind(this));
+        this.register(MapObject.SIGNALS.OBJECT_INITIALIZED, this, function () {
             self.bindTooltip();
         });
 
         // If we added or removed NPCs, we clear the cache
-        getState().getMapContext().register(['npc:added', 'npc:removed'], this, function () {
+        getState().getMapContext().register([MapContext.SIGNALS.NPC_ADDED, MapContext.SIGNALS.NPC_REMOVED], this, function () {
             self.selectNpcs = [];
         });
+    }
+
+    /**
+     * Called when the map state changes. Subclasses extend this rather than registering for the signal again.
+     * @param mapStateChangedEvent {object}
+     * @protected
+     */
+    _onMapStateChanged(mapStateChangedEvent) {
+        // Remove/enable the popup
+        this.setPopupEnabled(!(mapStateChangedEvent.data.newMapState instanceof MapState));
+        // Tooltip suppression while disablesTooltips() is active is handled by DungeonMap
+        // toggling a CSS class - see setMapState(). Toggling Leaflet's own bindTooltip/
+        // unbindTooltip here instead leaks a raw DOM 'focus' listener on every unbind that
+        // Leaflet never cleans up (Tooltip.js _addFocusListenersOnLayer has no null-guard),
+        // which crashes on the next click once _tooltip is null.
     }
 
     /**
@@ -938,7 +964,7 @@ class Enemy extends VersionableMapObject {
             this.npc_id = null;
         }
 
-        this.signal('enemy:set_npc', {npc: npc});
+        this.signal(Enemy.SIGNALS.ENEMY_SET_NPC, {npc: npc});
     }
 
     /**
@@ -978,7 +1004,7 @@ class Enemy extends VersionableMapObject {
         console.assert(this instanceof Enemy, 'this is not an Enemy', this);
         this.raid_marker_key = key;
         // Trigger a raid marker change event
-        this.signal('enemy:set_raid_marker', {key: key});
+        this.signal(Enemy.SIGNALS.ENEMY_SET_RAID_MARKER, {key: key});
     }
 
     /**
@@ -1001,12 +1027,12 @@ class Enemy extends VersionableMapObject {
         this.kill_zone = killZone;
 
         if (this.kill_zone instanceof KillZone) {
-            this.signal('killzone:attached', {previous: oldKillZone, ignorePackBuddies: ignorePackBuddies});
+            this.signal(Enemy.SIGNALS.KILLZONE_ATTACHED, {previous: oldKillZone, ignorePackBuddies: ignorePackBuddies});
         }
 
         // We should notify it that we have detached from it
         if (oldKillZone !== null && (this.kill_zone === null || oldKillZone.id !== this.kill_zone.id)) {
-            this.signal('killzone:detached', {previous: oldKillZone, ignorePackBuddies: ignorePackBuddies});
+            this.signal(Enemy.SIGNALS.KILLZONE_DETACHED, {previous: oldKillZone, ignorePackBuddies: ignorePackBuddies});
         }
     }
 
@@ -1112,9 +1138,9 @@ class Enemy extends VersionableMapObject {
 
         let onClick = function (clickEvent) {
             if (self.map.getMapState() instanceof EnemySelection && self.selectable && !clickEvent.originalEvent.shiftKey) {
-                self.signal('enemy:selected', {clickEvent: clickEvent});
+                self.signal(Enemy.SIGNALS.ENEMY_SELECTED, {clickEvent: clickEvent});
             } else {
-                self.signal('enemy:clicked', {clickEvent: clickEvent});
+                self.signal(Enemy.SIGNALS.ENEMY_CLICKED, {clickEvent: clickEvent});
             }
         };
 
@@ -1126,11 +1152,11 @@ class Enemy extends VersionableMapObject {
             // specific visual sub-element - so it fires no matter which part of the enemy's icon
             // (including an already-assigned marker overlay rendered on top of it) was clicked.
             if (contextMenuEvent.originalEvent.shiftKey && self.canOpenRaidMarkerMenu()) {
-                self.signal('enemy:raidmarker_contextmenu', {contextMenuEvent: contextMenuEvent});
+                self.signal(Enemy.SIGNALS.ENEMY_RAIDMARKER_CONTEXTMENU, {contextMenuEvent: contextMenuEvent});
                 return;
             }
 
-            self.signal('enemy:contextmenu', {contextMenuEvent: contextMenuEvent});
+            self.signal(Enemy.SIGNALS.ENEMY_CONTEXTMENU, {contextMenuEvent: contextMenuEvent});
         };
 
         for (let layer of this._getPointerLayers()) {
@@ -1440,11 +1466,11 @@ class Enemy extends VersionableMapObject {
         super.cleanup();
 
         // If we added or removed NPCs, we clear the cache
-        getState().getMapContext().unregister(['npc:added', 'npc:removed'], this);
+        getState().getMapContext().unregister([MapContext.SIGNALS.NPC_ADDED, MapContext.SIGNALS.NPC_REMOVED], this);
 
-        this.unregister('object:initialized', this);
-        this.unregister('object:changed', this, this._onObjectChanged.bind(this));
-        this.map.unregister('map:mapstatechanged', this);
+        this.unregister(MapObject.SIGNALS.OBJECT_INITIALIZED, this);
+        this.unregister(MapObject.SIGNALS.OBJECT_CHANGED, this);
+        this.map.unregister(DungeonMap.SIGNALS.MAP_MAPSTATECHANGED, this);
 
         if (this.visual !== null) {
             this.visual.cleanup();

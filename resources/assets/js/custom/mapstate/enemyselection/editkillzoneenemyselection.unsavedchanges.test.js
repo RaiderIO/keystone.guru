@@ -1,3 +1,4 @@
+const {signalsOf} = require('../../../test/signals');
 // The "changes you made may not be saved" browser dialog used to fire for _any_ active MapState on an
 // editable map (#4365) - having a pull selected was enough, which is the normal state while shift+clicking
 // pulls together. Users concluded the editor had no save button and was throwing their work away.
@@ -11,15 +12,15 @@
 
 // Only `Signalable` is needed at load time (for `extends`); everything else these classes touch lives
 // inside constructors/methods that these tests never run.
-global.Signalable = class Signalable {
-};
 global.LeafletKillZoneIconEditMode = {};
 global.MAP_OBJECT_GROUP_KILLZONE = 'killzone';
 // MapState's constructor asserts `map instanceof DungeonMap`; MapObjectMapState's asserts
 // `sourceMapObject instanceof MapObject`.
 global.DungeonMap = class DungeonMap {
+    static SIGNALS = signalsOf('DungeonMap');
 };
 global.MapObject = class MapObject {
+    static SIGNALS = signalsOf('MapObject');
 };
 
 // The real inheritance chain, so the inherited default under test is the real one.

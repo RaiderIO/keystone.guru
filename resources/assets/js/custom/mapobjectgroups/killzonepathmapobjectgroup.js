@@ -1,4 +1,9 @@
 class KillZonePathMapObjectGroup extends PolylineMapObjectGroup {
+    static SIGNALS = Object.freeze({
+        ...PolylineMapObjectGroup.SIGNALS,
+        KILLZONEPATH_NEW: 'killzonepath:new',
+    });
+
     constructor(manager, editable) {
         super(manager, MAP_OBJECT_GROUP_KILLZONE_PATH, editable);
 
@@ -246,11 +251,11 @@ class KillZonePathMapObjectGroup extends PolylineMapObjectGroup {
             self.refresh(event.data.json.killzone_paths !== undefined ? event.data.json.killzone_paths : null);
         }
 
-        killZoneMapObjectGroup.register('save:success', this, killZoneChangedFn);
-        killZoneMapObjectGroup.register('delete:success', this, killZoneDeletedFn);
+        killZoneMapObjectGroup.register(MapObjectGroup.SIGNALS.SAVE_SUCCESS, this, killZoneChangedFn);
+        killZoneMapObjectGroup.register(MapObjectGroup.SIGNALS.DELETE_SUCCESS, this, killZoneDeletedFn);
 
-        getState().register('killzonepathweight:changed', this, () => this.refresh());
-        getState().register('killzonepathwalked:changed', this, () => this._fetchAndRefreshCurrentRoute());
+        getState().register(StateManager.SIGNALS.KILLZONEPATHWEIGHT_CHANGED, this, () => this.refresh());
+        getState().register(StateManager.SIGNALS.KILLZONEPATHWALKED_CHANGED, this, () => this._fetchAndRefreshCurrentRoute());
 
         this.refresh();
         this._initialized = true;
@@ -289,7 +294,7 @@ class KillZonePathMapObjectGroup extends PolylineMapObjectGroup {
             }
         }, options));
 
-        this.signal('killzonepath:new', {newPath: path});
+        this.signal(KillZonePathMapObjectGroup.SIGNALS.KILLZONEPATH_NEW, {newPath: path});
         return path;
     }
 }

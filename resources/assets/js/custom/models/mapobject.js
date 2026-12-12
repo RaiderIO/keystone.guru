@@ -5,6 +5,21 @@
  * @property {Boolean} local
  */
 class MapObject extends Signalable {
+    static SIGNALS = Object.freeze({
+        ...Signalable.SIGNALS,
+        PROPERTY_CHANGED: 'property:changed',
+        OBJECT_INITIALIZED: 'object:initialized',
+        OBJECT_DECORATORCHANGED: 'object:decoratorchanged',
+        OBJECT_DELETED: 'object:deleted',
+        SHOWN: 'shown',
+        HIDDEN: 'hidden',
+        OBJECT_CHANGED: 'object:changed',
+        SAVE_BEFORESEND: 'save:beforesend',
+        SAVE_SUCCESS: 'save:success',
+        SAVE_COMPLETE: 'save:complete',
+        SAVE_ERROR: 'save:error',
+        DELETE_SUCCESS: 'delete:success',
+    });
 
     /**
      *
@@ -55,14 +70,12 @@ class MapObject extends Signalable {
         this.label = 'default label';
         this.decorator = null;
 
-        this.register('object:deleted', this, function () {
+        this.register(MapObject.SIGNALS.OBJECT_DELETED, this, function () {
             self._cleanDecorator();
         });
-        this.map.register('map:beforerefresh', this, function () {
-            self._cleanDecorator();
-        });
+        this.map.register(DungeonMap.SIGNALS.MAP_BEFOREREFRESH, this, this._onMapBeforeRefresh.bind(this));
 
-        this.register(['shown', 'hidden', 'object:changed'], this, function () {
+        this.register([MapObject.SIGNALS.SHOWN, MapObject.SIGNALS.HIDDEN, MapObject.SIGNALS.OBJECT_CHANGED], this, function () {
             if (self.isVisible()) {
                 self._rebuildDecorator();
             } else {
@@ -383,7 +396,7 @@ class MapObject extends Signalable {
 
                     this._setValue(name, val, parentAttribute);
                     // Let anyone else know it's changed so they may act upon it
-                    this.signal('property:changed', {name: name, value: val});
+                    this.signal(MapObject.SIGNALS.PROPERTY_CHANGED, {name: name, value: val});
                 }
             }
         }
@@ -586,8 +599,17 @@ class MapObject extends Signalable {
         this._initialized = true;
 
         if (wasInitialized !== this._initialized) {
-            this.signal('object:initialized');
+            this.signal(MapObject.SIGNALS.OBJECT_INITIALIZED);
         }
+    }
+
+    /**
+     * Called before the map refreshes. Subclasses extend this rather than registering for the signal again.
+     * @param mapBeforeRefreshEvent {object}
+     * @protected
+     */
+    _onMapBeforeRefresh(mapBeforeRefreshEvent) {
+        this._cleanDecorator();
     }
 
     /**
@@ -601,7 +623,7 @@ class MapObject extends Signalable {
             this.map.leafletMap.removeLayer(this.decorator);
 
             this.decorator = null;
-            this.signal('object:decoratorchanged', {decorator: this.decorator});
+            this.signal(MapObject.SIGNALS.OBJECT_DECORATORCHANGED, {decorator: this.decorator});
         }
     }
 
@@ -620,7 +642,7 @@ class MapObject extends Signalable {
             this.decorator.addTo(this.map.leafletMap);
             this._assignPopup(this.decorator);
 
-            this.signal('object:decoratorchanged', {decorator: this.decorator});
+            this.signal(MapObject.SIGNALS.OBJECT_DECORATORCHANGED, {decorator: this.decorator});
         }
     }
 
@@ -712,7 +734,7 @@ class MapObject extends Signalable {
         console.assert(this instanceof MapObject, 'this is not a MapObject', this);
 
         this._deleted = true;
-        this.signal('object:deleted', {mass_delete: massDelete});
+        this.signal(MapObject.SIGNALS.OBJECT_DELETED, {mass_delete: massDelete});
     }
 
     /**
@@ -864,9 +886,9 @@ class MapObject extends Signalable {
         // If there was a change
         if (wasVisible !== visible) {
             if (visible) {
-                this.signal('shown', {visible: visible});
+                this.signal(MapObject.SIGNALS.SHOWN, {visible: visible});
             } else {
-                this.signal('hidden', {visible: visible});
+                this.signal(MapObject.SIGNALS.HIDDEN, {visible: visible});
             }
         }
     }
@@ -926,7 +948,7 @@ class MapObject extends Signalable {
             this.bindTooltip();
             this._assignPopup();
 
-            this.signal('object:changed', {mass_save: massSave});
+            this.signal(MapObject.SIGNALS.OBJECT_CHANGED, {mass_save: massSave});
         }
 
         this.synced = value;
@@ -1056,7 +1078,7 @@ class MapObject extends Signalable {
         let self = this;
         console.assert(this instanceof MapObject, 'this was not a MapObject', this);
 
-        self.signal('save:beforesend');
+        self.signal(MapObject.SIGNALS.SAVE_BEFORESEND);
 
         let has_route_model_binding = this.options.hasOwnProperty('has_route_model_binding') ? this.options.has_route_model_binding : false;
         let saveRevision = this._getSaveRevision();
@@ -1091,7 +1113,7 @@ class MapObject extends Signalable {
                 // ID may have changed - refresh it
                 self._assignPopup();
 
-                self.signal('save:success', {json: json});
+                self.signal(MapObject.SIGNALS.SAVE_SUCCESS, {json: json});
 
                 if (!isSuperseded) {
                     self.onSaveSuccess(json);
@@ -1105,7 +1127,7 @@ class MapObject extends Signalable {
             },
             complete: function () {
                 $(`#map_${mapObjectName}_edit_popup_submit_${self.id}`).removeAttr('disabled');
-                self.signal('save:complete');
+                self.signal(MapObject.SIGNALS.SAVE_COMPLETE);
             },
             error: function (xhr, textStatus, errorThrown) {
                 // Even if we were synced, make sure user knows it's no longer / an error occurred
@@ -1130,7 +1152,7 @@ class MapObject extends Signalable {
                     defaultAjaxErrorFn(xhr, textStatus, errorThrown);
                 }
 
-                self.signal('save:error');
+                self.signal(MapObject.SIGNALS.SAVE_ERROR);
             }
         });
     }
@@ -1159,7 +1181,7 @@ class MapObject extends Signalable {
             success: function (json) {
                 self.localDelete();
 
-                self.signal('delete:success', {json: json});
+                self.signal(MapObject.SIGNALS.DELETE_SUCCESS, {json: json});
 
                 self.onDeleteSuccess(json);
             },
@@ -1179,7 +1201,7 @@ class MapObject extends Signalable {
     }
 
     cleanup() {
-        this.map.unregister('map:beforerefresh', this);
+        this.map.unregister(DungeonMap.SIGNALS.MAP_BEFOREREFRESH, this);
 
         this._cleanupSignals();
         this._cleanDecorator();

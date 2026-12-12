@@ -1,7 +1,15 @@
+const {signalsOf} = require('../../test/signals');
 // Follows the global-script recipe from killzone.test.js: stub the collaborators the class body
 // touches at LOAD time, then require the source.
 
 global.Polyline = class Polyline {
+    static SIGNALS = signalsOf('Polyline');
+
+    _onMapStateChanged() {
+        this.polylineMapStateChangedCount = (this.polylineMapStateChangedCount ?? 0) + 1;
+    }
+};
+global.EditMapState = class EditMapState {
 };
 global.EnemyPatrolVisual = class EnemyPatrolVisual {
     constructor(map, owner) {
@@ -102,5 +110,21 @@ describe('EnemyPatrol attached enemy focus', () => {
         expect(enemyPatrol.highlighted).toBe(false);
         expect(enemyPatrol.visual.setHighlighted).toHaveBeenCalledWith(false, '#abcdef');
         expect(enemyPatrol.signal).toHaveBeenCalledWith('object:changed');
+    });
+});
+
+describe('EnemyPatrol._onMapStateChanged', () => {
+    it('onMapStateChanged_givenEditingStartsWhileHighlighted_runsThePolylineHandlerAndDropsTheHighlight', () => {
+        // Arrange
+        const enemyPatrol = createEnemyPatrol();
+        enemyPatrol.highlighted = true;
+        enemyPatrol._onAttachedEnemyMouseOut = vi.fn();
+
+        // Act
+        enemyPatrol._onMapStateChanged({data: {previousMapState: null, newMapState: new EditMapState()}});
+
+        // Assert
+        expect(enemyPatrol.polylineMapStateChangedCount).toBe(1);
+        expect(enemyPatrol._onAttachedEnemyMouseOut).toHaveBeenCalledOnce();
     });
 });

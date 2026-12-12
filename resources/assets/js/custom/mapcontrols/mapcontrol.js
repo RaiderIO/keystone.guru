@@ -16,6 +16,8 @@ class MapControl {
         if (this._mapControl !== null && typeof this._mapControl !== 'undefined') {
             this.map.leafletMap.removeControl(this._mapControl);
         }
+
+        Signalable.unregisterAll(this);
     }
 
     addControl() {

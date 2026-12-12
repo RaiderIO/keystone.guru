@@ -1,3 +1,4 @@
+const {fakeEmitterOf} = require('../../test/signals');
 // ---------------------------------------------------------------------------
 // RouteOverlay draws one route from its map context JSON. Leaflet is a set of recording stand-ins, the pull visual
 // is a fake that records how it was made, and the state hands out a floor the test can switch.
@@ -98,7 +99,7 @@ global.c = {
     },
 };
 
-const stateSignals = new (require('../signalable').Signalable)();
+const stateSignals = fakeEmitterOf('StateManager');
 let currentFloorId = 1;
 global.getState = () => ({
     getCurrentFloor: () => ({id: currentFloorId}),
@@ -189,7 +190,7 @@ function layersOfType(overlay, type) {
 beforeEach(() => {
     FakeKillZoneVisual.made = [];
     currentFloorId = 1;
-    stateSignals._signals = [];
+    stateSignals._signals = new Map();
 });
 
 describe('RouteOverlay drawing', () => {
@@ -506,7 +507,7 @@ describe('RouteOverlay floor changes', () => {
 
         // Assert
         expect(map.leafletMap.layers).toEqual([]);
-        expect(stateSignals._signals).toEqual([]);
+        expect(stateSignals._signals).toEqual(new Map());
         expect(overlay.layerGroup.layers).toEqual([]);
     });
 });

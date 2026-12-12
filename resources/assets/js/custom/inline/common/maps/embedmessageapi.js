@@ -63,7 +63,7 @@ class CommonMapsEmbedmessageapi extends InlineCode {
 
         if (this.options.compareEnabled === true) {
             this.routeOverlayManager = getState().getDungeonMap().routeOverlayManager ?? null;
-            this.routeOverlayManager?.register('routeoverlaymanager:changed', this, this._onRouteOverlaysChanged.bind(this));
+            this.routeOverlayManager?.register(RouteOverlayManager.SIGNALS.ROUTEOVERLAYMANAGER_CHANGED, this, this._onRouteOverlaysChanged.bind(this));
         }
     }
 
@@ -71,7 +71,7 @@ class CommonMapsEmbedmessageapi extends InlineCode {
         super.cleanup();
 
         window.removeEventListener('message', this._onMessageListener);
-        this.routeOverlayManager?.unregister('routeoverlaymanager:changed', this);
+        this.routeOverlayManager?.unregister(RouteOverlayManager.SIGNALS.ROUTEOVERLAYMANAGER_CHANGED, this);
     }
 
     /**

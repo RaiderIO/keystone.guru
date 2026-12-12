@@ -1,3 +1,4 @@
+const {signalsOf} = require('../../test/signals');
 // ---------------------------------------------------------------------------
 // KillZoneVisual draws a pull's outline and label from what its owner tells it. Follows the global-script
 // recipe from killzone.test.js: Leaflet, the map states and the Handlebars template are recording
@@ -68,6 +69,7 @@ class FakeMapState {
 }
 
 global.EnemySelection = class EnemySelection extends FakeMapState {
+    static SIGNALS = signalsOf('EnemySelection');
 };
 global.EditKillZoneEnemySelection = class EditKillZoneEnemySelection extends EnemySelection {
 };

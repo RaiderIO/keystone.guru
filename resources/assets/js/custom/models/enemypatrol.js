@@ -18,12 +18,6 @@ class EnemyPatrol extends Polyline {
 
         let self = this;
 
-        this.map.register('map:mapstatechanged', this, function (mapStateChangedEvent) {
-            if (mapStateChangedEvent.data.newMapState instanceof EditMapState && self.highlighted) {
-                self._onAttachedEnemyMouseOut();
-            }
-        });
-
         this.weight = c.map.enemypatrol.defaultWeight;
 
         this.label = 'EnemyPatrol';
@@ -31,7 +25,7 @@ class EnemyPatrol extends Polyline {
 
         // The assigned enemies to this enemy patrol
         this.enemies = [];
-        getEnemyMapObjectGroup().register('focusedenemy:changed', this, function (focusedEnemyChangedEvent) {
+        getEnemyMapObjectGroup().register(EnemyMapObjectGroup.SIGNALS.FOCUSEDENEMY_CHANGED, this, function (focusedEnemyChangedEvent) {
             let enemy = focusedEnemyChangedEvent.data.focusedenemy;
             if (enemy !== null && self.map.getMapState() instanceof EditMapState) {
                 return;
@@ -45,6 +39,16 @@ class EnemyPatrol extends Polyline {
         });
     }
 
+    /**
+     * @inheritDoc
+     */
+    _onMapStateChanged(mapStateChangedEvent) {
+        super._onMapStateChanged(mapStateChangedEvent);
+
+        if (mapStateChangedEvent.data.newMapState instanceof EditMapState && this.highlighted) {
+            this._onAttachedEnemyMouseOut();
+        }
+    }
 
     _getAttributes(force) {
         console.assert(this instanceof EnemyPatrol, 'this was not an EnemyPack', this);
@@ -192,7 +196,7 @@ class EnemyPatrol extends Polyline {
         this.visual.setHighlighted(true, this.polyline.color);
 
         // Refresh the decorator by firing a changed event
-        this.signal('object:changed');
+        this.signal(MapObject.SIGNALS.OBJECT_CHANGED);
     }
 
     /**
@@ -206,7 +210,7 @@ class EnemyPatrol extends Polyline {
         this.visual.setHighlighted(false, this.polyline.color);
 
         // Refresh the decorator by firing a changed event
-        this.signal('object:changed');
+        this.signal(MapObject.SIGNALS.OBJECT_CHANGED);
     }
 
     /**
@@ -232,7 +236,7 @@ class EnemyPatrol extends Polyline {
     cleanup() {
         super.cleanup();
 
-        getEnemyMapObjectGroup().unregister('focusedenemy:changed', this);
+        getEnemyMapObjectGroup().unregister(EnemyMapObjectGroup.SIGNALS.FOCUSEDENEMY_CHANGED, this);
     }
 }
 

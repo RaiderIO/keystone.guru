@@ -5,7 +5,7 @@ class EnemyVisualMain extends EnemyVisualIcon {
         let self = this;
 
         // Listen to changes in the NPC to update the icon and re-draw the visual
-        this.enemyvisual.enemy.register('enemy:set_npc', this, function () {
+        this.enemyvisual.enemy.register(Enemy.SIGNALS.ENEMY_SET_NPC, this, function () {
             // getSize()'s cache is keyed on zoom level only, so a cached size from before this
             // NPC change (different health/classification) would otherwise be served as-is.
             self._sizeCache = [];
@@ -229,7 +229,7 @@ class EnemyVisualMain extends EnemyVisualIcon {
         super.cleanup();
         console.assert(this instanceof EnemyVisualMain, 'this is not an EnemyVisualMain!', this);
 
-        this.enemyvisual.enemy.unregister('enemy:set_npc', this);
+        this.enemyvisual.enemy.unregister(Enemy.SIGNALS.ENEMY_SET_NPC, this);
     }
 }
 

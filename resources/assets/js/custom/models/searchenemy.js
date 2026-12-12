@@ -20,7 +20,7 @@ class SearchEnemy extends Enemy {
         console.assert(this instanceof SearchEnemy, 'this is not a SearchEnemy', this);
         if (this.included !== value) {
             this.included = value;
-            this.signal('included:changed');
+            this.signal(Enemy.SIGNALS.INCLUDED_CHANGED);
         }
     }
 
@@ -38,7 +38,7 @@ class SearchEnemy extends Enemy {
         console.assert(this instanceof SearchEnemy, 'this is not a SearchEnemy', this);
         if (this.excluded !== value) {
             this.excluded = value;
-            this.signal('excluded:changed');
+            this.signal(Enemy.SIGNALS.EXCLUDED_CHANGED);
         }
     }
 

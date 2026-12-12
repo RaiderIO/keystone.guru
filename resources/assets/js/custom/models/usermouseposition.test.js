@@ -1,3 +1,4 @@
+const {signalsOf} = require('../../test/signals');
 // Follows the global-script recipe from dungeonfloorswitchmarker.test.js: define the globals
 // usermouseposition.js touches at load time, then require() it. The real Handlebars template is
 // compiled here so the assertions cover the markup as it ships.
@@ -19,6 +20,7 @@ global.L = {
     },
 };
 global.MapObject = class MapObject {
+    static SIGNALS = signalsOf('MapObject');
 };
 global.$.extend = Object.assign;
 

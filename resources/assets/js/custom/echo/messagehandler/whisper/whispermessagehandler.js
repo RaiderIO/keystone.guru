@@ -1,4 +1,9 @@
 class WhisperMessageHandler extends MessageHandler {
+    static SIGNALS = Object.freeze({
+        ...MessageHandler.SIGNALS,
+        MESSAGE_SENT: 'message:sent',
+    });
+
     constructor(echo, message) {
         super(echo, message);
 
@@ -27,7 +32,7 @@ class WhisperMessageHandler extends MessageHandler {
         delete obj.user;
 
         this.presenceChannel.whisper(this.getMessage(), obj);
-        this.signal('message:sent', obj);
+        this.signal(WhisperMessageHandler.SIGNALS.MESSAGE_SENT, obj);
     }
 
     /**
@@ -50,7 +55,7 @@ class WhisperMessageHandler extends MessageHandler {
         message.user = {public_key: echoUser.getPublicKey()};
         echoUser.setFloorId(message.floor_id);
 
-        this.signal('message:received', {message: message, echoUser: echoUser});
+        this.signal(MessageHandler.SIGNALS.MESSAGE_RECEIVED, {message: message, echoUser: echoUser});
     }
 
     /**

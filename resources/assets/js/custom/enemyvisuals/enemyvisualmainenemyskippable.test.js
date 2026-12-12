@@ -1,3 +1,4 @@
+const {signalsOf} = require('../../test/signals');
 // Regression coverage for #4422: the enemy_skippable template rendered an element id ending in
 // `_enemy_forces` (copy-pasted from the enemy_forces template), while refreshSize() selects
 // `..._enemy_skippable`. The mismatch meant refreshSize() silently updated nothing. This test
@@ -11,9 +12,8 @@ const fs = require('fs');
 const path = require('path');
 const HandlebarsRuntime = require('handlebars');
 
-global.Signalable = class Signalable {
-};
 global.EnemyVisual = class EnemyVisual {
+    static SIGNALS = signalsOf('EnemyVisual');
 };
 global.EnemyVisualIcon = class EnemyVisualIcon extends Signalable {
     refreshSize() {

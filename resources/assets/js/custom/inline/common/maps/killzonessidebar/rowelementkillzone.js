@@ -20,7 +20,7 @@ class RowElementKillZone extends RowElement {
         /** @type Pickr|null */
         this.colorPicker = null;
 
-        this.killZone.register('killzone:changed', this, this.updateText.bind(this));
+        this.killZone.register(KillZone.SIGNALS.KILLZONE_CHANGED, this, this.updateText.bind(this));
     }
 
     /**
@@ -422,7 +422,7 @@ class RowElementKillZone extends RowElement {
         $('#killzones_no_pulls').hide();
 
 
-        this.killZone.unregister('killzone:changed', this);
-        getState().getDungeonMap().unregister('map:mapstatechanged', this);
+        this.killZone.unregister(KillZone.SIGNALS.KILLZONE_CHANGED, this);
+        getState().getDungeonMap().unregister(DungeonMap.SIGNALS.MAP_MAPSTATECHANGED, this);
     }
 }

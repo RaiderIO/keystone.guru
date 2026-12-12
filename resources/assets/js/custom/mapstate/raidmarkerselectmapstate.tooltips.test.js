@@ -8,8 +8,6 @@
 
 // Only `Signalable` is needed at load time (for `extends`); everything else lives inside constructors
 // and methods these tests never run.
-global.Signalable = class Signalable {
-};
 
 // The real inheritance chain, so an inherited default would be the real one.
 const {MapState} = require('./mapstate');

@@ -19,8 +19,8 @@ class Icon extends VersionableMapObject {
         this.label = '';
 
         this.setSynced(false);
-        this.register('object:changed', this, this._onObjectChanged.bind(this));
-        this.map.register('map:mapstatechanged', this, function (mapStateChangedEvent) {
+        this.register(MapObject.SIGNALS.OBJECT_CHANGED, this, this._onObjectChanged.bind(this));
+        this.map.register(DungeonMap.SIGNALS.MAP_MAPSTATECHANGED, this, function (mapStateChangedEvent) {
             if (mapStateChangedEvent.data.previousMapState instanceof EditMapState ||
                 mapStateChangedEvent.data.previousMapState instanceof EnemySelection ||
                 mapStateChangedEvent.data.newMapState instanceof EditMapState ||
@@ -30,9 +30,19 @@ class Icon extends VersionableMapObject {
                 self._refreshVisual();
             }
         });
-        getState().register(['floorid:changed', 'mapzoomlevel:changed'], this, function () {
+        getState().register(StateManager.SIGNALS.FLOORID_CHANGED, this, this._onFloorIdChanged.bind(this));
+        getState().register(StateManager.SIGNALS.MAPZOOMLEVEL_CHANGED, this, function () {
             self._refreshVisual();
         });
+    }
+
+    /**
+     * Called when the floor changes. Subclasses extend this rather than registering for the signal again.
+     * @param floorIdChangedEvent {object}
+     * @protected
+     */
+    _onFloorIdChanged(floorIdChangedEvent) {
+        this._refreshVisual();
     }
 
     /**
@@ -243,9 +253,9 @@ class Icon extends VersionableMapObject {
     cleanup() {
         super.cleanup();
 
-        getState().unregister(['floorid:changed', 'mapzoomlevel:changed'], this);
-        this.map.unregister('map:mapstatechanged', this);
-        this.unregister('object:changed', this);
+        getState().unregister([StateManager.SIGNALS.FLOORID_CHANGED, StateManager.SIGNALS.MAPZOOMLEVEL_CHANGED], this);
+        this.map.unregister(DungeonMap.SIGNALS.MAP_MAPSTATECHANGED, this);
+        this.unregister(MapObject.SIGNALS.OBJECT_CHANGED, this);
     }
 }
 

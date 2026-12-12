@@ -1,9 +1,10 @@
+const {signalsOf} = require('../../test/signals');
 // ---------------------------------------------------------------------------
 // KillZone.save() round trips against the real MapObject.save(), with $.ajax captured so each
 // test decides when, and with what, a request answers.
 //
 // Follows the global-script model recipe documented at the top of killzone.test.js, except that
-// the base class is the real MapObject (built on a small Signalable stand-in, as in
+// the base class is the real MapObject (built on the real Signalable, as in
 // mapobject.test.js): the save response handling under test lives in MapObject.save().
 // ---------------------------------------------------------------------------
 
@@ -28,49 +29,19 @@ global.Attribute = class Attribute {
     }
 };
 
-// Listeners receive the `{name, context, data}` wrapper, as with the real signalable.js.
-global.Signalable = class Signalable {
-    constructor() {
-        this._signals = [];
-    }
-
-    register(names, listener, fn) {
-        for (const name of Array.isArray(names) ? names : [names]) {
-            this._signals.push({name, listener, callback: fn});
-        }
-    }
-
-    unregister(names, listener) {
-        for (const name of Array.isArray(names) ? names : [names]) {
-            this._signals = this._signals.filter((caller) => !(caller.name === name && caller.listener === listener));
-        }
-    }
-
-    signal(name, data = {}) {
-        for (const caller of [...this._signals]) {
-            if (caller.name === name) {
-                caller.callback({name: name, context: this, data: data});
-            }
-        }
-    }
-
-    _cleanupSignals() {
-        this._signals = [];
-    }
-
-    cleanup() {
-    }
-};
-
 global.DungeonMap = class DungeonMap {
+    static SIGNALS = signalsOf('DungeonMap');
 };
 global.Enemy = class Enemy {
+    static SIGNALS = signalsOf('Enemy');
 };
 global.EnemySelection = class EnemySelection {
+    static SIGNALS = signalsOf('EnemySelection');
 };
 global.MapContextLiveSession = class MapContextLiveSession {
 };
 global.MapContextDungeonRoute = class MapContextDungeonRoute {
+    static SIGNALS = signalsOf('MapContextDungeonRoute');
 };
 global.SelectKillZoneEnemySelectionOverpull = class SelectKillZoneEnemySelectionOverpull {
 };

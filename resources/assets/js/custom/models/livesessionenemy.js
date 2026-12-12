@@ -22,7 +22,7 @@ class LiveSessionEnemy extends Enemy {
         console.assert(this instanceof LiveSessionEnemy, 'this is not a LiveSessionEnemy', this);
         if (this.killed !== value) {
             this.killed = value;
-            this.signal('killed:changed');
+            this.signal(Enemy.SIGNALS.KILLED_CHANGED);
         }
     }
 
@@ -40,7 +40,7 @@ class LiveSessionEnemy extends Enemy {
         console.assert(this instanceof LiveSessionEnemy, 'this is not a LiveSessionEnemy', this);
         if (this.obsolete !== value) {
             this.obsolete = value;
-            this.signal('obsolete:changed');
+            this.signal(Enemy.SIGNALS.OBSOLETE_CHANGED);
         }
     }
 
@@ -58,7 +58,7 @@ class LiveSessionEnemy extends Enemy {
         console.assert(this instanceof LiveSessionEnemy, 'this is not a LiveSessionEnemy', this);
         if (this.overpulledKillZoneId !== killZoneId) {
             this.overpulledKillZoneId = killZoneId;
-            this.signal('overpulled:changed');
+            this.signal(Enemy.SIGNALS.OVERPULLED_CHANGED);
         }
     }
 
@@ -88,7 +88,7 @@ class LiveSessionEnemy extends Enemy {
         console.assert(this instanceof LiveSessionEnemy, 'this is not a LiveSessionEnemy', this);
         if (this.inCombat !== value) {
             this.inCombat = value;
-            this.signal('incombat:changed');
+            this.signal(Enemy.SIGNALS.INCOMBAT_CHANGED);
         }
     }
 

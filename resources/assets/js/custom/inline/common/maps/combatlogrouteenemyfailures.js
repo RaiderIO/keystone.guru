@@ -58,7 +58,7 @@ class CommonMapsCombatlogrouteenemyfailures extends SearchInlineBase {
         // be cleared by hand), toggled by the checkbox, and refetched together with every search
         this._clusters = [];
         $(this.options.showClustersSelector).on('change', () => this._redrawClusters());
-        getState().register('floorid:changed', this, () => this._redrawClusters());
+        getState().register(StateManager.SIGNALS.FLOORID_CHANGED, this, () => this._redrawClusters());
         $(document).on('click', '.js-enemy-failure-cluster-select-npc', (event) => {
             this._selectNpc(Number($(event.currentTarget).data('npc-id')));
         });
