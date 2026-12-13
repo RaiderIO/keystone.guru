@@ -2,7 +2,10 @@
 
 namespace Tests\Feature\Console\Commands\DungeonRoute;
 
+use App\Models\Dungeon;
+use App\Models\DungeonKey;
 use App\Models\DungeonRoute\DungeonRoute;
+use App\Models\KillZone\KillZone;
 use App\Models\User;
 use App\Service\DungeonRoute\TestDungeonRouteGeneratorServiceInterface;
 use PHPUnit\Framework\Attributes\Group;
@@ -55,6 +58,59 @@ final class GenerateTestRoutesTest extends PublicTestCase
             ->where('id', '>', $this->maxDungeonRouteIdBefore)
             ->where('dungeon_id', $dungeon->id)
             ->count());
+    }
+
+    #[Test]
+    public function handle_givenTheSameSeedTwice_generatesTheSameRouteTwice(): void
+    {
+        // Arrange
+        $options = ['--dungeon' => [DungeonKey::DEN_OF_NALORAKK->value], '--count' => 1, '--key-level' => 12];
+
+        // Act
+        $this->artisan('dungeonroute:generatetest', [...$options, '--seed' => 7])->assertSuccessful();
+        $this->artisan('dungeonroute:generatetest', [...$options, '--seed' => 7])->assertSuccessful();
+        $this->artisan('dungeonroute:generatetest', [...$options, '--seed' => 8])->assertSuccessful();
+
+        // Assert
+        $pulls = DungeonRoute::query()
+            ->where('id', '>', $this->maxDungeonRouteIdBefore)
+            ->orderBy('id')
+            ->get()
+            ->map(fn(DungeonRoute $dungeonRoute) => $this->getPulledEnemyIds($dungeonRoute))
+            ->all();
+        $this->assertCount(3, $pulls);
+        $this->assertSame($pulls[0], $pulls[1], 'The same seed plans the same pulls');
+        $this->assertNotSame($pulls[0], $pulls[2], 'Another seed plans other pulls');
+    }
+
+    #[Test]
+    public function handle_givenDungeon_printsTheStatisticsOfEachRoute(): void
+    {
+        // Arrange
+        $dungeon = Dungeon::query()->where('key', DungeonKey::DEN_OF_NALORAKK->value)->firstOrFail();
+
+        // Act
+        $result = $this->artisan('dungeonroute:generatetest', ['--dungeon' => [$dungeon->key], '--count' => 1, '--seed' => 7]);
+
+        // Assert
+        $result->expectsOutputToContain('Aggro violations')->expectsOutputToContain('Floor switches')->assertSuccessful();
+        $result->run();
+        $this->assertTrue(DungeonRoute::query()->where('id', '>', $this->maxDungeonRouteIdBefore)->exists());
+    }
+
+    #[Test]
+    public function handle_givenSeedThatIsNotAnInteger_failsNamingItWithoutCreatingRoutes(): void
+    {
+        // Arrange
+        $dungeon = $this->getDungeonWithCurrentMappingVersionWithEnemies();
+
+        // Act
+        $result = $this->artisan('dungeonroute:generatetest', ['--dungeon' => [$dungeon->key], '--count' => 1, '--seed' => '7abc']);
+
+        // Assert
+        $result->expectsOutputToContain('--seed must be an integer, got 7abc.')->assertFailed();
+        $result->run();
+        $this->assertFalse(DungeonRoute::query()->where('id', '>', $this->maxDungeonRouteIdBefore)->exists());
     }
 
     #[Test]
@@ -166,5 +222,19 @@ final class GenerateTestRoutesTest extends PublicTestCase
             DungeonRoute::query()->where('id', '>', $this->maxDungeonRouteIdBefore)->get()->each->delete();
             $author?->delete();
         }
+    }
+
+    /**
+     * @return array<int, array<int, int>> the enemy ids of each pull, in pull order
+     */
+    private function getPulledEnemyIds(DungeonRoute $dungeonRoute): array
+    {
+        return KillZone::query()
+            ->with('killZoneEnemies')
+            ->where('dungeon_route_id', $dungeonRoute->id)
+            ->orderBy('index')
+            ->get()
+            ->map(static fn(KillZone $killZone) => $killZone->killZoneEnemies->map(static fn($killZoneEnemy) => (int)$killZoneEnemy->enemy_id)->sort()->values()->all())
+            ->all();
     }
 }

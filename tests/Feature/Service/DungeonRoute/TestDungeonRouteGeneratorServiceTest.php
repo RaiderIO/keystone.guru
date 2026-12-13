@@ -2,9 +2,16 @@
 
 namespace Tests\Feature\Service\DungeonRoute;
 
+use App\Logic\DungeonRoute\WalkedRoute\PullGroup;
+use App\Logic\DungeonRoute\WalkedRoute\PullGroupEnemy;
+use App\Logic\DungeonRoute\WalkedRoute\RoutePosition;
+use App\Logic\DungeonRoute\WalkedRoute\WalkedRoutePlannerException;
 use App\Models\Dungeon;
+use App\Models\DungeonKey;
 use App\Models\DungeonRoute\DungeonRoute;
+use App\Models\DungeonStart;
 use App\Models\Enemy;
+use App\Models\KillZone\KillZone;
 use App\Models\KillZone\KillZoneEnemy;
 use App\Models\Mapping\MappingVersion;
 use App\Models\Npc\NpcClassification;
@@ -13,8 +20,18 @@ use App\Models\PublishedState;
 use App\Models\Tags\Tag;
 use App\Models\Tags\TagCategory;
 use App\Models\User;
+use App\Models\WalkGraph\WalkGraph;
+use App\Service\Coordinates\CoordinatesServiceInterface;
+use App\Service\DungeonRoute\Dtos\GeneratedTestRoute;
 use App\Service\DungeonRoute\Exceptions\TestDungeonRouteGeneratorException;
+use App\Service\DungeonRoute\RoutePlanning\DatabaseRoutePlanningWorld;
+use App\Service\DungeonRoute\TestDungeonRouteGeneratorService;
 use App\Service\DungeonRoute\TestDungeonRouteGeneratorServiceInterface;
+use App\Service\Season\SeasonServiceInterface;
+use App\Service\WalkGraph\PackDistanceServiceInterface;
+use App\Service\WalkGraph\PackReachabilityServiceInterface;
+use App\Service\WalkGraph\WalkGraphServiceInterface;
+use Exception;
 use Illuminate\Database\Eloquent\Builder;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -29,6 +46,9 @@ use Tests\TestCases\PublicTestCase;
 final class TestDungeonRouteGeneratorServiceTest extends PublicTestCase
 {
     use ProvidesDungeon;
+
+    /** Measured up to 2.2 on Den of Nalorakk over 60 routes at +5, +12 and +20; a route that wanders off goes past 3. */
+    private const float MAX_WALKED_TO_BACKBONE_RATIO = 3.0;
 
     private TestDungeonRouteGeneratorServiceInterface $service;
 
@@ -56,7 +76,7 @@ final class TestDungeonRouteGeneratorServiceTest extends PublicTestCase
 
         try {
             // Act
-            $dungeonRoutes = $this->service->generate($dungeon, User::findOrFail(1), 2, PublishedState::ALL[PublishedState::WORLD]);
+            $dungeonRoutes = $this->service->generate($dungeon, User::findOrFail(1), 2, PublishedState::ALL[PublishedState::WORLD])->pluck('dungeonRoute');
 
             // Assert
             $this->assertCount(2, $dungeonRoutes);
@@ -82,13 +102,129 @@ final class TestDungeonRouteGeneratorServiceTest extends PublicTestCase
 
         try {
             // Act
-            $dungeonRoutes = $this->service->generate($dungeon, User::findOrFail(1), 1, PublishedState::ALL[PublishedState::WORLD]);
+            $dungeonRoutes = $this->service->generate($dungeon, User::findOrFail(1), 1, PublishedState::ALL[PublishedState::WORLD])->pluck('dungeonRoute');
 
             // Assert
             $this->assertGeneratedRoute($dungeonRoutes->firstOrFail(), $mappingVersion);
         } finally {
             $dungeonRoutes->each->delete();
         }
+    }
+
+    #[Test]
+    public function generate_givenADungeonWithAWalkGraph_createsRoutesThatOnlyPullWhatTheyCanWalkTo(): void
+    {
+        // Arrange
+        $dungeon        = Dungeon::query()->where('key', DungeonKey::DEN_OF_NALORAKK->value)->firstOrFail();
+        $mappingVersion = $dungeon->getCurrentMappingVersionOrDefault(null);
+        $this->assertNotNull($mappingVersion);
+        $generatedTestRoutes = collect();
+
+        try {
+            // Act
+            $generatedTestRoutes = $this->service->generate($dungeon, User::findOrFail(1), 2, PublishedState::ALL[PublishedState::WORLD], null, 12, 6171);
+
+            // Assert
+            $this->assertCount(2, $generatedTestRoutes);
+            foreach ($generatedTestRoutes as $generatedTestRoute) {
+                $this->assertGeneratedRoute($generatedTestRoute->dungeonRoute, $mappingVersion);
+                $this->assertPullsAreDistinctAndNotEmpty($generatedTestRoute->dungeonRoute);
+
+                $statistics = $generatedTestRoute->plan->statistics;
+                $this->assertSame(0, $statistics->aggroViolations, 'Every pull can be walked to past what still stands');
+                $this->assertLessThanOrEqual(self::MAX_WALKED_TO_BACKBONE_RATIO, $statistics->getWalkedToBackboneRatio());
+            }
+        } finally {
+            $generatedTestRoutes->each(static fn(GeneratedTestRoute $generatedTestRoute) => $generatedTestRoute->dungeonRoute->delete());
+        }
+    }
+
+    #[Test]
+    public function generate_givenADungeonWithoutAWalkGraph_createsAValidRoute(): void
+    {
+        // Arrange
+        $minRuns                    = (int)config('keystoneguru.walk_graph.min_runs');
+        [$dungeon, $mappingVersion] = $this->findDungeon(
+            challengeMode: true,
+            minEnemies:    1,
+            resolve:       fn(Dungeon $dungeon, MappingVersion $mappingVersion) => $mappingVersion->enemy_forces_required > 0 &&
+                $this->sumEnemyForces($mappingVersion, false) >= $mappingVersion->enemy_forces_required &&
+                !WalkGraph::query()->whereIn('ui_map_id', $dungeon->floors()->whereNotNull('ui_map_id')->pluck('ui_map_id'))->where('run_count', '>=', $minRuns)->exists() ? true : null,
+        );
+        $generatedTestRoutes = collect();
+
+        try {
+            // Act
+            $generatedTestRoutes = $this->service->generate($dungeon, User::findOrFail(1), 1, PublishedState::ALL[PublishedState::WORLD], null, 12, 6171);
+
+            // Assert
+            $generatedTestRoute = $generatedTestRoutes->sole();
+            $this->assertGeneratedRoute($generatedTestRoute->dungeonRoute, $mappingVersion);
+            $this->assertPullsAreDistinctAndNotEmpty($generatedTestRoute->dungeonRoute);
+            $this->assertSame(0, $generatedTestRoute->plan->statistics->aggroViolations);
+        } finally {
+            $generatedTestRoutes->each(static fn(GeneratedTestRoute $generatedTestRoute) => $generatedTestRoute->dungeonRoute->delete());
+        }
+    }
+
+    #[Test]
+    public function generate_givenAKeyLevel_createsARouteFromTheDungeonStartWhoseLevelRangeHoldsIt(): void
+    {
+        // Arrange
+        $dungeon        = Dungeon::query()->where('key', DungeonKey::DEN_OF_NALORAKK->value)->firstOrFail();
+        $mappingVersion = $dungeon->getCurrentMappingVersionOrDefault(null);
+        $this->assertNotNull($mappingVersion);
+        $dungeonStartId      = DungeonStart::query()->where('mapping_version_id', $mappingVersion->id)->sole()->id;
+        $generatedTestRoutes = collect();
+
+        try {
+            // Act
+            $generatedTestRoutes = $this->service->generate($dungeon, User::findOrFail(1), 1, PublishedState::ALL[PublishedState::WORLD], null, 12, 6171);
+
+            // Assert
+            $dungeonRoute = $generatedTestRoutes->sole()->dungeonRoute->refresh();
+            $this->assertSame(12, $generatedTestRoutes->sole()->keyLevel);
+            $this->assertLessThanOrEqual(12, $dungeonRoute->level_min);
+            $this->assertGreaterThanOrEqual(12, $dungeonRoute->level_max);
+            $this->assertSame($dungeonStartId, $dungeonRoute->dungeon_start_id);
+        } finally {
+            $generatedTestRoutes->each(static fn(GeneratedTestRoute $generatedTestRoute) => $generatedTestRoute->dungeonRoute->delete());
+        }
+    }
+
+    #[Test]
+    public function generate_givenADungeonThePlannerCannotWalk_throwsTheGeneratorsException(): void
+    {
+        // Arrange
+        $dungeon = $this->getDungeonWithCurrentMappingVersionWithEnemies();
+        $world   = $this->createMock(DatabaseRoutePlanningWorld::class);
+        $world->method('getGroups')->willReturn([1 => new PullGroup(1, new RoutePosition('group:1', 1, 0, 0), [new PullGroupEnemy(1, null, 0, 1.0)])]);
+        $world->method('getDungeonStarts')->willReturn([]);
+        $service = $this->getMockBuilder(TestDungeonRouteGeneratorService::class)
+            ->setConstructorArgs([
+                app(SeasonServiceInterface::class),
+                app(CoordinatesServiceInterface::class),
+                app(PackDistanceServiceInterface::class),
+                app(PackReachabilityServiceInterface::class),
+                app(WalkGraphServiceInterface::class),
+            ])
+            ->onlyMethods(['makeWorld'])
+            ->getMock();
+        $service->method('makeWorld')->willReturn($world);
+        $before    = DungeonRoute::query()->count();
+        $exception = null;
+
+        // Act
+        try {
+            $service->generate($dungeon, User::findOrFail(1), 1, PublishedState::ALL[PublishedState::WORLD]);
+        } catch (Exception $caught) {
+            $exception = $caught;
+        }
+
+        // Assert
+        $this->assertInstanceOf(TestDungeonRouteGeneratorException::class, $exception, 'Callers only handle the generator\'s own exception');
+        $this->assertInstanceOf(WalkedRoutePlannerException::class, $exception->getPrevious());
+        $this->assertSame($before, DungeonRoute::query()->count());
     }
 
     #[Test]
@@ -193,7 +329,7 @@ final class TestDungeonRouteGeneratorServiceTest extends PublicTestCase
                 'model_class'     => DungeonRoute::class,
                 'name'            => TestDungeonRouteGeneratorServiceInterface::TAG_NAME,
             ]);
-            $dungeonRoutes = $this->service->generate($dungeon, $author, 3, PublishedState::ALL[PublishedState::UNPUBLISHED]);
+            $dungeonRoutes = $this->service->generate($dungeon, $author, 3, PublishedState::ALL[PublishedState::UNPUBLISHED])->pluck('dungeonRoute');
 
             // Act
             $firstBatch  = $this->service->deleteGenerated(2, $author);
@@ -246,6 +382,20 @@ final class TestDungeonRouteGeneratorServiceTest extends PublicTestCase
                 ->where('name', TestDungeonRouteGeneratorServiceInterface::TAG_NAME)->exists(),
             'A generated route must carry the marker tag',
         );
+    }
+
+    private function assertPullsAreDistinctAndNotEmpty(DungeonRoute $dungeonRoute): void
+    {
+        $killZoneIds = KillZone::query()->where('dungeon_route_id', $dungeonRoute->id)->pluck('id');
+        $enemyIds    = KillZoneEnemy::query()->whereIn('kill_zone_id', $killZoneIds)->pluck('enemy_id');
+
+        $this->assertNotEmpty($killZoneIds);
+        $this->assertSame(
+            $killZoneIds->count(),
+            KillZoneEnemy::query()->whereIn('kill_zone_id', $killZoneIds)->distinct()->count('kill_zone_id'),
+            'Every pull holds at least one enemy',
+        );
+        $this->assertSame($enemyIds->count(), $enemyIds->unique()->count(), 'No enemy is pulled twice');
     }
 
     /**
