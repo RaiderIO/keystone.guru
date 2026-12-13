@@ -222,6 +222,14 @@ final class NpcWorthLogObservation
     }
 
     /**
+     * Whether the GUID is a tracked NPC unit that died or was defeated, and so takes no further part.
+     */
+    public function isDefeated(string $guid): bool
+    {
+        return ($this->units[$guid] ?? null)?->hasDied() ?? false;
+    }
+
+    /**
      * The unit died or was defeated; anything it does afterwards is left out.
      */
     public function recordNpcDeath(string $guid, int $timestampMs): void

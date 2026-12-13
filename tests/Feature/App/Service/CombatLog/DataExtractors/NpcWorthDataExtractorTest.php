@@ -31,6 +31,8 @@ final class NpcWorthDataExtractorTest extends PublicTestCase
 
     private const int DUNGEON_ID = 9_995_840;
 
+    private const int OTHER_DUNGEON_ID = 9_995_842;
+
     private const int AFFIX_GROUP_ID = 9_995_841;
 
     private const int NPC_A = 995_841;
@@ -328,6 +330,31 @@ final class NpcWorthDataExtractorTest extends PublicTestCase
     }
 
     #[Test]
+    public function afterExtract_givenADungeonChangeWithoutAChallengeModeStart_writesSeparateRowsPerDungeon(): void
+    {
+        // Arrange - A is left alive in an open pull when the log zones into another dungeon, where another A dies
+        $extractor = $this->createExtractor();
+        $firstA    = $this->creatureGuid(self::NPC_A, 1);
+        $secondA   = $this->creatureGuid(self::NPC_A, 2);
+
+        // Act
+        $this->extract($extractor, [
+            $this->playerDamage(0, $firstA, 10_000),
+            $this->currentDungeon(self::OTHER_DUNGEON_ID),
+            $this->playerDamage(1_000, $secondA, 10_000),
+            $this->unitDied(2_000, $secondA),
+        ]);
+
+        // Assert
+        $observations = CombatLogNpcWorthObservation::query()->where('combat_log_path', self::COMBAT_LOG_PATH)->orderBy('id')->get()->all();
+        $this->assertSame([self::DUNGEON_ID, self::OTHER_DUNGEON_ID], array_map(static fn(CombatLogNpcWorthObservation $observation) => $observation->dungeon_id, $observations));
+        $this->assertSame([1, 1], array_map(static fn(CombatLogNpcWorthObservation $observation) => $observation->units_engaged, $observations));
+        $this->assertSame([0, 1], array_map(static fn(CombatLogNpcWorthObservation $observation) => $observation->units_killed, $observations));
+        $pulls = CombatLogPullObservation::query()->where('combat_log_path', self::COMBAT_LOG_PATH)->orderBy('id')->get()->all();
+        $this->assertSame([self::DUNGEON_ID, self::OTHER_DUNGEON_ID], array_map(static fn(CombatLogPullObservation $pull) => $pull->dungeon_id, $pulls));
+    }
+
+    #[Test]
     public function afterExtract_givenTwoFilesThroughOneExtractor_doesNotCarryTheFirstFilesStateOver(): void
     {
         // Arrange - the first file leaves A alive in an open pull and records the party's specs
@@ -417,6 +444,34 @@ final class NpcWorthDataExtractorTest extends PublicTestCase
         $this->assertSame(1, $observations[self::NPC_A]->units_killed);
         $this->assertSame(100, $observations[self::NPC_A]->damage_taken);
         $this->assertSame(0, $observations[self::NPC_B]->units_killed);
+    }
+
+    #[Test]
+    public function afterExtract_givenACharmedNpc_leavesItsLaterSpellActivityOut(): void
+    {
+        // Arrange - A casts once before it is charmed; afterwards it casts, debuffs, heals, is interrupted and purged
+        $extractor = $this->createExtractor();
+        $unitA     = $this->creatureGuid(self::NPC_A, 1);
+        $unitB     = $this->creatureGuid(self::NPC_B, 2);
+
+        // Act
+        $this->extract($extractor, [
+            $this->playerDamage(0, $unitA, 10_000),
+            $this->cast(500, $unitA, 1_001),
+            $this->auraApplied(1_000, $unitA, KnownSpell::ControlUndead->value),
+            $this->cast(1_500, $unitA, 1_001),
+            $this->cast(2_000, $unitA, 1_002, 'SPELL_CAST_SUCCESS'),
+            $this->parse(2_500, sprintf('SPELL_INTERRUPT,%s,"Player",0x512,0x80000000,%s,"A",0xa48,0x80000000,6552,"Kick",0x1,1001,"Bolt",32', self::PLAYER_GUID, $unitA)),
+            $this->parse(3_000, sprintf('SPELL_AURA_APPLIED,%s,"A",0xa48,0x80000000,%s,"Player",0x512,0x80000000,1003,"Poison",0x8,DEBUFF', $unitA, self::PLAYER_GUID)),
+            $this->parse(3_500, sprintf('SPELL_DISPEL,%s,"Player",0x512,0x80000000,%s,"A",0xa48,0x80000000,528,"Dispel Magic",0x2,1004,"Barrier",64,BUFF', self::PLAYER_GUID, $unitA)),
+            $this->heal(4_000, $unitA, $unitB, 1_005, 1_000, 0),
+        ]);
+
+        // Assert
+        $spellsA = CombatLogNpcWorthObservation::query()->where('combat_log_path', self::COMBAT_LOG_PATH)->where('npc_id', self::NPC_A)->sole()->spells;
+        $this->assertSame([1_001], array_keys($spellsA));
+        $this->assertSame(1, $spellsA[1_001]['casts_started']);
+        $this->assertSame(0, $spellsA[1_001]['casts_interrupted']);
     }
 
     #[Test]
@@ -547,26 +602,37 @@ final class NpcWorthDataExtractorTest extends PublicTestCase
     }
 
     /**
-     * @param list<BaseEvent|null> $events
+     * @param list<BaseEvent|DataExtractionCurrentDungeon|null> $events a current dungeon applies to the events after it
      */
     private function extract(NpcWorthDataExtractor $extractor, array $events, string $combatLogFilePath = self::COMBAT_LOG_PATH): void
     {
-        $dungeon     = new Dungeon();
-        $dungeon->id = self::DUNGEON_ID;
-
-        $affixGroup     = new AffixGroup();
-        $affixGroup->id = self::AFFIX_GROUP_ID;
-
-        $currentDungeon = new DataExtractionCurrentDungeon($dungeon, 16, $affixGroup);
+        $currentDungeon = $this->currentDungeon(self::DUNGEON_ID);
 
         $result = new ExtractedDataResult();
         $extractor->beforeExtract($result, $combatLogFilePath);
         foreach ($events as $event) {
             $this->assertNotNull($event);
+            if ($event instanceof DataExtractionCurrentDungeon) {
+                $currentDungeon = $event;
+
+                continue;
+            }
+
             $extractor->extractData($result, $currentDungeon, $event);
         }
 
         $extractor->afterExtract($result, $combatLogFilePath);
+    }
+
+    private function currentDungeon(int $dungeonId): DataExtractionCurrentDungeon
+    {
+        $dungeon     = new Dungeon();
+        $dungeon->id = $dungeonId;
+
+        $affixGroup     = new AffixGroup();
+        $affixGroup->id = self::AFFIX_GROUP_ID;
+
+        return new DataExtractionCurrentDungeon($dungeon, 16, $affixGroup);
     }
 
     /**

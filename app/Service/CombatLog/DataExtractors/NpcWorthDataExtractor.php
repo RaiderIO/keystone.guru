@@ -118,6 +118,10 @@ class NpcWorthDataExtractor implements DataExtractorInterface
         }
 
         if ($this->currentDungeon !== $currentDungeon || $this->observation === null) {
+            // A log without CHALLENGE_MODE_START moves between dungeons through ZONE_CHANGE alone
+            if ($this->currentDungeon?->dungeon->id !== $currentDungeon->dungeon->id) {
+                $this->finishObservation();
+            }
             $this->currentDungeon = $currentDungeon;
             if ($this->observation === null) {
                 $this->observation = new NpcWorthLogObservation($currentDungeon->dungeon->id, $currentDungeon->keyLevel, $currentDungeon->affixGroup?->id);
@@ -218,7 +222,9 @@ class NpcWorthDataExtractor implements DataExtractorInterface
             $observation->recordMaxHp($advancedData->getInfoGuidRaw(), $advancedData->getMaxHP());
         }
 
-        if ($sourceClass !== NpcWorthLogObservation::CLASS_NONE) {
+        if ($sourceClass !== NpcWorthLogObservation::CLASS_NONE &&
+            !$observation->isDefeated($sourceGuid) &&
+            !$observation->isDefeated($destGuid)) {
             $this->recordEvent($observation, $combatLogEvent, $event, $sourceGuid, $sourceClass, $destGuid, $destClass, $timestampMs);
         }
     }
