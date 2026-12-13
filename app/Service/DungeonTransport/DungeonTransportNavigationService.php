@@ -4,6 +4,7 @@ namespace App\Service\DungeonTransport;
 
 use App\Models\Dungeon;
 use App\Models\DungeonTransport;
+use App\Models\Floor\Floor;
 use App\Models\GameVersion\GameVersion;
 use App\Models\Mapping\MappingVersion;
 use App\Repositories\Interfaces\DungeonTransportRepositoryInterface;
@@ -26,7 +27,7 @@ class DungeonTransportNavigationService implements DungeonTransportNavigationSer
             return null;
         }
 
-        [$resolvedGameVersion, $targetMappingVersion, $targetDungeon] = $target;
+        [$resolvedGameVersion, $targetMappingVersion, $targetDungeon, $facadeFloor] = $target;
 
         $partner = $dungeonTransport->link_key === null || $targetMappingVersion === null ?
             null :
@@ -36,17 +37,17 @@ class DungeonTransportNavigationService implements DungeonTransportNavigationSer
                 $dungeonTransport->id,
             );
 
-        return new DungeonTransportNavigation($resolvedGameVersion, $targetDungeon, $partner);
+        return new DungeonTransportNavigation($resolvedGameVersion, $targetDungeon, $partner, $facadeFloor);
     }
 
     public function getNavigationsForMappingVersion(MappingVersion $mappingVersion, GameVersion $gameVersion): Collection
     {
         $dungeonTransports = $mappingVersion->dungeonTransports()
             ->whereNotNull('target_dungeon_id')
-            ->with(['targetDungeon.mappingVersions'])
+            ->with(['targetDungeon.mappingVersions', 'targetDungeon.floors'])
             ->get();
 
-        /** @var array<int, array{0: GameVersion, 1: MappingVersion|null, 2: Dungeon}|null> $targetByDungeonId */
+        /** @var array<int, array{0: GameVersion, 1: MappingVersion|null, 2: Dungeon, 3: Floor|null}|null> $targetByDungeonId */
         $targetByDungeonId = [];
         /** @var array<int, array<int, string>> $linkKeysByMappingVersionId */
         $linkKeysByMappingVersionId = [];
@@ -77,7 +78,7 @@ class DungeonTransportNavigationService implements DungeonTransportNavigationSer
                 continue;
             }
 
-            [$resolvedGameVersion, $targetMappingVersion, $targetDungeon] = $target;
+            [$resolvedGameVersion, $targetMappingVersion, $targetDungeon, $facadeFloor] = $target;
 
             $partner = $dungeonTransport->link_key === null || $targetMappingVersion === null ?
                 null :
@@ -90,6 +91,7 @@ class DungeonTransportNavigationService implements DungeonTransportNavigationSer
                 $resolvedGameVersion,
                 $targetDungeon,
                 $partner,
+                $facadeFloor,
             ));
         }
 
@@ -97,9 +99,10 @@ class DungeonTransportNavigationService implements DungeonTransportNavigationSer
     }
 
     /**
-     * The game version to open the target dungeon in, its current mapping version there and the dungeon itself.
+     * The game version to open the target dungeon in, its current mapping version there, the dungeon itself and the
+     * facade floor that mapping version shows.
      *
-     * @return array{0: GameVersion, 1: MappingVersion|null, 2: Dungeon}|null
+     * @return array{0: GameVersion, 1: MappingVersion|null, 2: Dungeon, 3: Floor|null}|null
      */
     private function resolveTarget(?Dungeon $targetDungeon, GameVersion $gameVersion): ?array
     {
@@ -112,6 +115,11 @@ class DungeonTransportNavigationService implements DungeonTransportNavigationSer
             return null;
         }
 
-        return [$resolvedGameVersion, $targetDungeon->getCurrentMappingVersionForGameVersion($resolvedGameVersion), $targetDungeon];
+        $targetMappingVersion = $targetDungeon->getCurrentMappingVersionForGameVersion($resolvedGameVersion);
+        $facadeFloor          = $targetMappingVersion?->facade_enabled ?
+            $targetDungeon->loadMissing('floors')->getFacadeFloor() :
+            null;
+
+        return [$resolvedGameVersion, $targetMappingVersion, $targetDungeon, $facadeFloor];
     }
 }

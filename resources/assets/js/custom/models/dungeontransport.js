@@ -381,7 +381,7 @@ class DungeonTransport extends Icon {
     /**
      * Where clicking this transport leads in another dungeon, or null when it leads nowhere (or this map does not navigate).
      *
-     * @returns {{dungeonName: String, url: String}|null}
+     * @returns {{dungeonName: String, floorName: String|null, url: String}|null}
      */
     getNavigation() {
         console.assert(this instanceof DungeonTransport, 'this is not a DungeonTransport', this);
@@ -470,6 +470,14 @@ class DungeonTransport extends Icon {
 
         if (linkedDungeonTransport === null) {
             let navigation = this.getNavigation();
+            if (navigation !== null && navigation.floorName) {
+                return lang.get('js.dungeontransport_to_dungeon_floor_label', {
+                    text: lang.get(text),
+                    floor: lang.get(navigation.floorName),
+                    dungeon: lang.get(navigation.dungeonName),
+                });
+            }
+
             if (navigation !== null) {
                 return lang.get('js.dungeontransport_go_to_dungeon_label', {dungeon: lang.get(navigation.dungeonName)});
             }

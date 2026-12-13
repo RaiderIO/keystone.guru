@@ -203,7 +203,7 @@ class DungeonExploreController extends Controller
         GameVersion                         $gameVersion,
         DungeonTransport                    $dungeonTransport,
     ): RedirectResponse {
-        return redirect()->to($request->getNavigation()->getUrl());
+        return redirect()->to($request->getNavigation()->getUrl(app(RequestViewContextInterface::class)->getMapFacadeStyle()));
     }
 
     public function embedMechagonWorkshopCorrection(

@@ -11,6 +11,7 @@ use App\Models\Mapping\MapFacadeStyle;
 use App\Service\MapContext\MapContextServiceInterface;
 use App\Service\Season\Dtos\SeasonWeek;
 use App\Service\Season\SeasonServiceInterface;
+use Database\Factories\FloorFactory;
 use Illuminate\Support\Facades\Cache;
 use Override;
 use PHPUnit\Framework\Attributes\Group;
@@ -211,6 +212,7 @@ final class MapContextDungeonExploreTest extends PublicTestCase
         $this->assertSame([
             $navigableTransport->id => [
                 'dungeonName' => $target->name,
+                'floorName'   => 'Test Harbor',
                 'url'         => route('dungeon.explore.gameversion.transport.navigate', [
                     'gameVersion'      => $gameVersion,
                     'dungeonTransport' => $navigableTransport,
@@ -265,6 +267,18 @@ final class MapContextDungeonExploreTest extends PublicTestCase
             'floor_id'           => $floorId,
             'target_dungeon_id'  => null,
             'link_key'           => null,
+        ]);
+
+        DungeonTransport::factory()->create([
+            'mapping_version_id' => $target->mappingVersions()->firstOrFail()->id,
+            'floor_id'           => FloorFactory::new()->createOne([
+                'dungeon_id' => $target->id,
+                'index'      => 2,
+                'name'       => 'Test Harbor',
+                'default'    => false,
+            ])->id,
+            'target_dungeon_id' => null,
+            'link_key'          => 'boat-test',
         ]);
 
         return [$continent, $target, $navigableTransport, $inertTransport];

@@ -6,11 +6,13 @@ use App\Models\Dungeon;
 use App\Models\DungeonTransport;
 use App\Models\Floor\Floor;
 use App\Models\GameVersion\GameVersion;
+use App\Models\Mapping\MapFacadeStyle;
 use App\Models\Mapping\MappingVersion;
 use App\Service\DungeonTransport\DungeonTransportNavigationServiceInterface;
 use Database\Factories\FloorFactory;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Support\Facades\DB;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Fixtures\Traits\CreatesDungeon;
@@ -51,7 +53,7 @@ final class DungeonTransportNavigationServiceTest extends PublicTestCase
             'dungeon'     => $target,
             'floorIndex'  => 3,
             'transport'   => $partner->id,
-        ]), $navigation->getUrl());
+        ]), $navigation->getUrl(MapFacadeStyle::SplitFloors));
     }
 
     #[Test]
@@ -90,7 +92,7 @@ final class DungeonTransportNavigationServiceTest extends PublicTestCase
         $this->assertSame(route('dungeon.explore.gameversion.view', [
             'gameVersion' => GameVersion::GAME_VERSION_CLASSIC_ERA,
             'dungeon'     => $target,
-        ]), $navigation->getUrl());
+        ]), $navigation->getUrl(MapFacadeStyle::SplitFloors));
     }
 
     #[Test]
@@ -192,6 +194,57 @@ final class DungeonTransportNavigationServiceTest extends PublicTestCase
         foreach ($boats as $linkKey => $boat) {
             $this->assertSame($partners[$linkKey]->id, $navigations->get($boat->id)?->partner?->id);
         }
+    }
+
+    #[Test]
+    #[DataProvider('facadeTargetUrlProvider')]
+    public function getUrl_givenTargetShowingFacade_landsOnFloorForMapFacadeStyle(MapFacadeStyle $mapFacadeStyle, int $expectedFloorIndex): void
+    {
+        // Arrange
+        $continent = $this->createDungeonInGameVersion(GameVersion::GAME_VERSION_CLASSIC_ERA);
+        $target    = $this->createDungeon(['active' => true], mappingVersionAttributes: [
+            'game_version_id' => $this->getGameVersion(GameVersion::GAME_VERSION_CLASSIC_ERA)->id,
+            'facade_enabled'  => true,
+        ]);
+        $targetFloor = FloorFactory::new()->createOne([
+            'dungeon_id' => $target->id,
+            'index'      => 3,
+            'name'       => 'Test Harbor',
+            'default'    => false,
+        ]);
+        FloorFactory::new()->createOne([
+            'dungeon_id' => $target->id,
+            'index'      => 9,
+            'name'       => 'Test Facade',
+            'default'    => false,
+            'facade'     => true,
+        ]);
+        $partner          = $this->createTransport($target, null, 'boat-test', $targetFloor);
+        $dungeonTransport = $this->createTransport($continent, $target, 'boat-test');
+        $navigation       = $this->getService()->resolveNavigation($dungeonTransport, $this->getGameVersion(GameVersion::GAME_VERSION_CLASSIC_ERA));
+        $this->assertNotNull($navigation);
+
+        // Act
+        $url = $navigation->getUrl($mapFacadeStyle);
+
+        // Assert
+        $this->assertSame(route('dungeon.explore.gameversion.view.floor', [
+            'gameVersion' => GameVersion::GAME_VERSION_CLASSIC_ERA,
+            'dungeon'     => $target,
+            'floorIndex'  => $expectedFloorIndex,
+            'transport'   => $partner->id,
+        ]), $url);
+    }
+
+    /**
+     * @return array<string, array{MapFacadeStyle, int}>
+     */
+    public static function facadeTargetUrlProvider(): array
+    {
+        return [
+            'facade'       => [MapFacadeStyle::Facade, 9],
+            'split floors' => [MapFacadeStyle::SplitFloors, 3],
+        ];
     }
 
     private function getService(): DungeonTransportNavigationServiceInterface
