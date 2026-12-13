@@ -53,6 +53,18 @@ final class SensitiveDataRedactorTest extends PublicTestCase
                 "SQLSTATE[HY000]: General error: 1366 Incorrect integer value: 'leaky-count' for column 'logins' at row 1",
                 "SQLSTATE[HY000]: General error: 1366 Incorrect integer value: '?' for column 'logins' at row 1",
             ],
+            'apostrophe and parenthesis inside the value' => [
+                "SQLSTATE[23000]: Integrity constraint violation: 1062 Duplicate entry 'prefix' (leaky-name)' for key 'users_name_unique'",
+                "SQLSTATE[23000]: Integrity constraint violation: 1062 Duplicate entry '?' for key 'users_name_unique'",
+            ],
+            'clause text inside the value' => [
+                "SQLSTATE[23000]: Integrity constraint violation: 1062 Duplicate entry 'a' for key 'b' leaky' for key 'users_name_unique'",
+                "SQLSTATE[23000]: Integrity constraint violation: 1062 Duplicate entry '?' for key 'users_name_unique'",
+            ],
+            'unknown tail' => [
+                "SQLSTATE[23000]: Integrity constraint violation: 1062 Duplicate entry 'leaky' for index users_name_unique",
+                "SQLSTATE[23000]: Integrity constraint violation: 1062 Duplicate entry '?' (Connection: mysql::write",
+            ],
             'truncated value at the end' => [
                 "SQLSTATE[22007]: Invalid datetime format: 1292 Truncated incorrect DOUBLE value: 'leaky-count'",
                 "SQLSTATE[22007]: Invalid datetime format: 1292 Truncated incorrect DOUBLE value: '?' (Connection: mysql::write",

@@ -57,10 +57,11 @@ final class SensitiveDataRedactor
 
     /**
      * MySQL errors that quote the offending value, e.g. `Duplicate entry 'x@example.com' for key 'users_email_unique'`
-     * or `Incorrect integer value: 'abc' for column 'id'`. The value runs up to the clause that follows it, since the
-     * server does not escape quotes inside it.
+     * or `Incorrect integer value: 'abc' for column 'id' at row 1`. The server does not escape quotes inside the value,
+     * so it ends only where one of the known tails ends the whole driver error; without such a tail, everything after
+     * the opening quote is redacted.
      */
-    private const string DATABASE_ERROR_VALUE_PATTERN = "/(Duplicate entry|value:) '.*?'(?= for (?:key|column) | at row |\\s*(?:\\(|$))/s";
+    private const string DATABASE_ERROR_VALUE_PATTERN = "/(Duplicate entry|value:) '.*?(?:'(?= for key '[^']*'$| for column '[^']*' at row \\d+$| at row \\d+$)|$)/s";
 
     /**
      * The browser scrubber matches exact key names (case-insensitively) rather than the patterns above, so it gets the
@@ -181,20 +182,19 @@ final class SensitiveDataRedactor
     {
         $previous = $exception->getPrevious();
         if ($exception instanceof QueryException && $previous !== null) {
-            $exception = new QueryException(
+            $message = new QueryException(
                 $exception->getConnectionName(),
                 $exception->getSql(),
                 [],
-                $previous,
+                new PDOException(self::scrubDatabaseError($previous->getMessage())),
                 $exception->getConnectionDetails(),
                 $exception->readWriteType,
                 true,
-            );
-        }
-
-        $message = $exception->getMessage();
-        if ($exception instanceof PDOException) {
-            $message = preg_replace(self::DATABASE_ERROR_VALUE_PATTERN, "$1 '?'", $message) ?? $message;
+            )->getMessage();
+        } elseif ($exception instanceof PDOException) {
+            $message = self::scrubDatabaseError($exception->getMessage());
+        } else {
+            $message = $exception->getMessage();
         }
 
         return self::scrubString($message);
@@ -223,6 +223,14 @@ final class SensitiveDataRedactor
         }
 
         return $result;
+    }
+
+    /**
+     * Applied to the driver error alone, before the connection and SQL are appended, so its tail anchors hold.
+     */
+    private static function scrubDatabaseError(string $driverError): string
+    {
+        return preg_replace(self::DATABASE_ERROR_VALUE_PATTERN, "$1 '?'", $driverError) ?? $driverError;
     }
 
     /**
