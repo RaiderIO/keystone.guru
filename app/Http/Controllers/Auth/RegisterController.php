@@ -109,7 +109,8 @@ class RegisterController extends Controller implements HasMiddleware
             // ALL maps the region short to its id - DEFAULT_REGION itself is the short ('us'), not an id
             'game_server_region_id' => $data['region'] ?? GameServerRegion::ALL[GameServerRegion::DEFAULT_REGION],
             'password'              => Hash::make($data['password']),
-            'legal_agreed'          => $data['legal_agreed'],
+            // `accepted` also passes 'on', 'yes' and 'true', which the integer column rejects
+            'legal_agreed' => true,
         ]);
 
         $user->addRole($userRole);

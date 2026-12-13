@@ -347,6 +347,41 @@ final class RegisterControllerTest extends PublicTestCase
     }
 
     #[Test]
+    #[DataProvider('acceptedNonNumericLegalAgreed_dataProvider')]
+    public function register_givenAcceptedNonNumericLegalAgreed_createsUserWithLegalAgreed(string $legalAgreed): void
+    {
+        // Arrange
+        $postData = $this->validRegistrationData(['legal_agreed' => $legalAgreed]);
+        $user     = null;
+
+        try {
+            // Act
+            $response = $this->post(route('register'), $postData);
+
+            // Assert
+            $user = User::firstWhere('email', $postData['email']);
+            $this->assertNotNull($user, 'Registration should have created the user');
+            $this->assertEquals(1, $user->legal_agreed);
+            $response->assertRedirect('/profile');
+        } finally {
+            auth()->logout();
+            $this->deleteRegisteredUser($user);
+        }
+    }
+
+    /**
+     * @return array<string, array<int, string>>
+     */
+    public static function acceptedNonNumericLegalAgreed_dataProvider(): array
+    {
+        return [
+            'on'   => ['on'],
+            'yes'  => ['yes'],
+            'true' => ['true'],
+        ];
+    }
+
+    #[Test]
     public function showRegistrationForm_givenGuest_rendersNoLegalAgreedMsHiddenField(): void
     {
         // Act
