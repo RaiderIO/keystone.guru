@@ -496,7 +496,7 @@ return [
                 'title'          => 'Titolo',
                 'username'       => 'Nome utente',
                 'compare'        => [
-                    'link'       => 'Confronta selezionati',
+                    'link'       => 'Confronta i percorsi selezionati',
                     'link_title' => 'Apri i percorsi spuntati insieme in una pagina dedicata, da condividere',
                 ],
             ],
