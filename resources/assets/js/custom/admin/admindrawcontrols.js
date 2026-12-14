@@ -1,4 +1,3 @@
-// @ts-nocheck
 class AdminDrawControls extends DrawControls {
     /**
      * @returns {DrawTool[]}

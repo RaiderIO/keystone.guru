@@ -3,10 +3,10 @@
  * What a {@see PolylineVisual} asks of the polyline it draws.
  *
  * @typedef {Object} PolylineVisualOwner
- * @property {function(): L.Path} getVisualLayer The layer of the polyline, restyled in place and followed by the
+ * @property {() => L.Path} getVisualLayer The layer of the polyline, restyled in place and followed by the
  * decorator
- * @property {function(): Array} getVisualVertices The points the animated layer follows
- * @property {function(L.Layer)} bindVisualPopup Gives a layer the visual draws the popup of the polyline
+ * @property {() => Array} getVisualVertices The points the animated layer follows
+ * @property {(layer: L.Layer) => void} bindVisualPopup Gives a layer the visual draws the popup of the polyline
  */
 
 /**

@@ -1,4 +1,3 @@
-// @ts-nocheck
 L.Draw.Path = L.Draw.Polyline.extend({
     statics: {
         TYPE: 'path'

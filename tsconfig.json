@@ -7,7 +7,7 @@
         "target": "es2022",
         "lib": ["es2023", "dom", "dom.iterable"],
         "module": "preserve",
-        "types": ["jquery", "leaflet"],
+        "types": ["jquery", "leaflet", "leaflet-draw"],
         "skipLibCheck": true
     },
     "include": [

@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * A closed polyline that, outside the mapping editor, is drawn as the concave hull of a set of points pushed
  * outwards by a margin. It has no weight picker and no animated layer.
@@ -36,7 +35,7 @@ class HullPolyline extends Polyline {
     }
 
     /**
-     * @returns {Function} Receives the number of hull points, returns the number of segments of each rounded corner
+     * @returns {(hullPointCount: Number) => Number} The number of segments of each rounded corner, by the number of hull points
      * @protected
      */
     _getHullArcSegments() {
@@ -67,7 +66,7 @@ class HullPolyline extends Polyline {
      * @protected
      */
     _createHullLayer(points) {
-        return this.visual.createHullLayer(
+        return /** @type {HullPolylineVisual} */ (this.visual).createHullLayer(
             points,
             this._getHullMargin(),
             this._getHullArcSegments(),

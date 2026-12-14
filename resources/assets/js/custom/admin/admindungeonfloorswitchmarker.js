@@ -1,10 +1,9 @@
-// @ts-nocheck
 class AdminDungeonFloorSwitchMarker extends DungeonFloorSwitchMarker {
 
     /**
      *
      * @param map
-     * @param {L.layer} layer
+     * @param {L.Layer} layer
      */
     constructor(map, layer) {
         super(map, layer);
