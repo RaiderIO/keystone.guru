@@ -49,6 +49,12 @@ return [
             // 'enterprise' => false,
         ],
 
+        // keystone-guru-bot's token: GitHub attributes everything posted through it to the bot, not to a person
+        'bot' => [
+            'method' => 'token',
+            'token'  => env('GITHUB_BOT_ACCESS_TOKEN', null),
+        ],
+
         'app' => [
             'method'       => 'application',
             'clientId'     => 'your-client-id',
