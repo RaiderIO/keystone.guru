@@ -7,6 +7,7 @@ use App\Service\Spell\Description\Logging\SpellDescriptionPatchCheckServiceLoggi
 use App\Service\WagoTools\WagoToolsServiceInterface;
 use Github\Api\Issue;
 use Github\Api\Repo;
+use Github\Client;
 use GrahamCampbell\GitHub\Facades\GitHub;
 use Throwable;
 
@@ -19,6 +20,8 @@ use Throwable;
 class SpellDescriptionPatchCheckService implements SpellDescriptionPatchCheckServiceInterface
 {
     private const string COMMITTED_IMPORT_STATE_PATH = 'database/data/spell_description/import_state.json';
+
+    private const string GITHUB_CONNECTION = 'bot';
 
     public function __construct(
         private readonly WagoToolsServiceInterface                         $wagoToolsService,
@@ -46,6 +49,13 @@ class SpellDescriptionPatchCheckService implements SpellDescriptionPatchCheckSer
 
             if ($latestBuild === $lastImportedBuild) {
                 $this->log->checkForPatchUpToDate($latestBuild);
+
+                return;
+            }
+
+            // Never fall back to the main connection: it authenticates as a person, so the reminder would post in their name
+            if (empty(config(sprintf('github.connections.%s.token', self::GITHUB_CONNECTION)))) {
+                $this->log->checkForPatchBotTokenMissing($latestBuild, self::GITHUB_CONNECTION);
 
                 return;
             }
@@ -80,8 +90,7 @@ class SpellDescriptionPatchCheckService implements SpellDescriptionPatchCheckSer
     {
         try {
             /** @var Repo $repoApi */
-            // @phpstan-ignore staticMethod.notFound
-            $repoApi = GitHub::repo();
+            $repoApi = $this->getGitHubClient()->repo();
 
             $contents = $repoApi->contents()->download($owner, $repository, self::COMMITTED_IMPORT_STATE_PATH);
 
@@ -125,8 +134,7 @@ class SpellDescriptionPatchCheckService implements SpellDescriptionPatchCheckSer
             }
 
             /** @var Issue $issueApi */
-            // @phpstan-ignore staticMethod.notFound
-            $issueApi = GitHub::issue();
+            $issueApi = $this->getGitHubClient()->issue();
 
             $createdIssue = $issueApi->create($owner, $repository, [
                 'title' => $title,
@@ -154,8 +162,7 @@ class SpellDescriptionPatchCheckService implements SpellDescriptionPatchCheckSer
     private function findOpenIssueNumber(string $owner, string $repository, string $build): ?int
     {
         /** @var Issue $issueApi */
-        // @phpstan-ignore staticMethod.notFound
-        $issueApi = GitHub::issue();
+        $issueApi = $this->getGitHubClient()->issue();
 
         $title = $this->getIssueTitle($build);
 
@@ -166,6 +173,14 @@ class SpellDescriptionPatchCheckService implements SpellDescriptionPatchCheckSer
         }
 
         return null;
+    }
+
+    private function getGitHubClient(): Client
+    {
+        /** @var Client $client */
+        $client = GitHub::connection(self::GITHUB_CONNECTION);
+
+        return $client;
     }
 
     private function getIssueTitle(string $build): string

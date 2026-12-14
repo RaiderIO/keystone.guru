@@ -21,6 +21,11 @@ class SpellDescriptionPatchCheckServiceLogging extends StructuredLogging impleme
         $this->info(__METHOD__, get_defined_vars());
     }
 
+    public function checkForPatchBotTokenMissing(string $build, string $connection): void
+    {
+        $this->error(__METHOD__, get_defined_vars());
+    }
+
     public function checkForPatchCommittedStateUpToDate(string $build, ?string $lastImportedBuild): void
     {
         $this->info(__METHOD__, get_defined_vars());

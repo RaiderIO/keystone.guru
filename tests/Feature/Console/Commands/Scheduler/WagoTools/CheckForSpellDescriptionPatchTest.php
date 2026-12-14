@@ -4,9 +4,16 @@ namespace Tests\Feature\Console\Commands\Scheduler\WagoTools;
 
 use App\Models\GameVersion\GameVersion;
 use App\Models\Spell\SpellDescriptionImportState;
+use App\Service\Spell\Description\Logging\SpellDescriptionPatchCheckServiceLoggingInterface;
 use App\Service\Spell\Description\SpellDescriptionPatchCheckServiceInterface;
 use App\Service\WagoTools\WagoToolsServiceInterface;
+use Github\Api\Issue;
+use Github\Api\Repo;
+use Github\Api\Repository\Contents;
+use Github\Client;
 use GrahamCampbell\GitHub\Facades\GitHub;
+use Mockery;
+use Mockery\MockInterface;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\Exception;
@@ -21,12 +28,37 @@ final class CheckForSpellDescriptionPatchTest extends PublicTestCase
 
     private const int GAME_VERSION_ID = GameVersion::ALL[GameVersion::GAME_VERSION_RETAIL];
 
+    private MockInterface $issueApi;
+
+    private MockInterface $contentsApi;
+
+    /** @var list<string|null> */
+    private array $requestedConnections = [];
+
     #[\Override]
     protected function setUp(): void
     {
         parent::setUp();
 
         $this->captureSpellDescriptionImportState(self::GAME_VERSION_ID);
+
+        config(['github.connections.bot.token' => 'test-bot-token']);
+
+        $this->issueApi    = Mockery::mock(Issue::class);
+        $this->contentsApi = Mockery::mock(Contents::class);
+
+        $repoApi = Mockery::mock(Repo::class);
+        $repoApi->shouldReceive('contents')->andReturn($this->contentsApi);
+
+        $botClient = Mockery::mock(Client::class);
+        $botClient->shouldReceive('issue')->andReturn($this->issueApi);
+        $botClient->shouldReceive('repo')->andReturn($repoApi);
+
+        GitHub::shouldReceive('connection')->andReturnUsing(function (?string $name = null) use ($botClient): MockInterface {
+            $this->requestedConnections[] = $name;
+
+            return $botClient;
+        });
     }
 
     #[\Override]
@@ -48,9 +80,9 @@ final class CheckForSpellDescriptionPatchTest extends PublicTestCase
         $this->mockLatestBuild('12.1.0.69214');
 
         // GitHub is never touched when nothing changed
-        GitHub::shouldReceive('repo->contents->download')->never();
-        GitHub::shouldReceive('issue->all')->never();
-        GitHub::shouldReceive('issue->create')->never();
+        $this->contentsApi->shouldReceive('download')->never();
+        $this->issueApi->shouldReceive('all')->never();
+        $this->issueApi->shouldReceive('create')->never();
 
         try {
             // Act & Assert
@@ -71,7 +103,7 @@ final class CheckForSpellDescriptionPatchTest extends PublicTestCase
         $this->mockLatestBuild('12.1.0.69300');
         $this->mockCommittedImportState('12.1.0.69214');
 
-        GitHub::shouldReceive('issue->all')
+        $this->issueApi->shouldReceive('all')
             ->once()
             ->withArgs(function (string $owner, string $repository, array $params): bool {
                 $this->assertSame('RaiderIO', $owner);
@@ -82,7 +114,7 @@ final class CheckForSpellDescriptionPatchTest extends PublicTestCase
             })
             ->andReturn([['number' => 111, 'title' => 'Unrelated open issue']]);
 
-        GitHub::shouldReceive('issue->create')
+        $this->issueApi->shouldReceive('create')
             ->once()
             ->withArgs(function (string $owner, string $repository, array $params): bool {
                 $this->assertSame('RaiderIO', $owner);
@@ -114,11 +146,11 @@ final class CheckForSpellDescriptionPatchTest extends PublicTestCase
         $this->mockLatestBuild('12.1.0.69300');
         $this->mockCommittedImportState('12.1.0.69214');
 
-        GitHub::shouldReceive('issue->all')
+        $this->issueApi->shouldReceive('all')
             ->once()
             ->andReturn([['number' => 4321, 'title' => 'Patch 12.1.0.69300 is out - re-run the spell description import']]);
 
-        GitHub::shouldReceive('issue->create')->never();
+        $this->issueApi->shouldReceive('create')->never();
 
         try {
             // Act & Assert
@@ -138,8 +170,8 @@ final class CheckForSpellDescriptionPatchTest extends PublicTestCase
         $this->recordImportState('12.1.0.69214');
         $this->mockLatestBuild(null);
 
-        GitHub::shouldReceive('issue->all')->never();
-        GitHub::shouldReceive('issue->create')->never();
+        $this->issueApi->shouldReceive('all')->never();
+        $this->issueApi->shouldReceive('create')->never();
 
         try {
             // Act & Assert
@@ -161,8 +193,8 @@ final class CheckForSpellDescriptionPatchTest extends PublicTestCase
         $this->mockLatestBuild('12.1.0.69300');
         $this->mockCommittedImportState('12.1.0.69214');
 
-        GitHub::shouldReceive('issue->all')->once()->andThrow(new RuntimeException('Could not resolve host'));
-        GitHub::shouldReceive('issue->create')->never();
+        $this->issueApi->shouldReceive('all')->once()->andThrow(new RuntimeException('Could not resolve host'));
+        $this->issueApi->shouldReceive('create')->never();
 
         try {
             // Act & Assert
@@ -184,11 +216,11 @@ final class CheckForSpellDescriptionPatchTest extends PublicTestCase
         $this->mockLatestBuild('12.1.0.69300');
         $this->mockCommittedImportState(null);
 
-        GitHub::shouldReceive('issue->all')
+        $this->issueApi->shouldReceive('all')
             ->once()
             ->andReturn([]);
 
-        GitHub::shouldReceive('issue->create')
+        $this->issueApi->shouldReceive('create')
             ->once()
             ->andReturn(['number' => 4321]);
 
@@ -208,8 +240,8 @@ final class CheckForSpellDescriptionPatchTest extends PublicTestCase
         $this->mockLatestBuild('12.1.0.69300');
         $this->mockCommittedImportState('12.1.0.69300');
 
-        GitHub::shouldReceive('issue->all')->never();
-        GitHub::shouldReceive('issue->create')->never();
+        $this->issueApi->shouldReceive('all')->never();
+        $this->issueApi->shouldReceive('create')->never();
 
         try {
             // Act & Assert
@@ -231,9 +263,9 @@ final class CheckForSpellDescriptionPatchTest extends PublicTestCase
         $this->mockLatestBuild('12.1.0.69300');
         $this->mockCommittedImportState('12.1.0.69280');
 
-        GitHub::shouldReceive('issue->all')->once()->andReturn([]);
+        $this->issueApi->shouldReceive('all')->once()->andReturn([]);
 
-        GitHub::shouldReceive('issue->create')
+        $this->issueApi->shouldReceive('create')
             ->once()
             ->withArgs(function (string $owner, string $repository, array $params): bool {
                 $this->assertStringContainsString('12.1.0.69300', $params['title']);
@@ -261,13 +293,13 @@ final class CheckForSpellDescriptionPatchTest extends PublicTestCase
         $this->recordImportState('12.1.0.69214');
         $this->mockLatestBuild('12.1.0.69300');
 
-        GitHub::shouldReceive('repo->contents->download')
+        $this->contentsApi->shouldReceive('download')
             ->once()
             ->andThrow(new RuntimeException('Not Found'));
 
-        GitHub::shouldReceive('issue->all')->once()->andReturn([]);
+        $this->issueApi->shouldReceive('all')->once()->andReturn([]);
 
-        GitHub::shouldReceive('issue->create')
+        $this->issueApi->shouldReceive('create')
             ->once()
             ->withArgs(function (string $owner, string $repository, array $params): bool {
                 $this->assertStringContainsString('previously imported: `12.1.0.69214`', $params['body']);
@@ -294,18 +326,74 @@ final class CheckForSpellDescriptionPatchTest extends PublicTestCase
         $this->recordImportState('12.1.0.69214');
         $this->mockLatestBuild('12.1.0.69300');
 
-        GitHub::shouldReceive('repo->contents->download')
+        $this->contentsApi->shouldReceive('download')
             ->once()
             ->andReturn(json_encode([
                 '999' => ['product' => 'wow_classic', 'build' => '12.1.0.69300', 'importedAt' => '2026-01-01 00:00:00'],
             ], JSON_THROW_ON_ERROR));
 
-        GitHub::shouldReceive('issue->all')->once()->andReturn([]);
-        GitHub::shouldReceive('issue->create')->once()->andReturn(['number' => 4321]);
+        $this->issueApi->shouldReceive('all')->once()->andReturn([]);
+        $this->issueApi->shouldReceive('create')->once()->andReturn(['number' => 4321]);
 
         try {
             // Act & Assert
             $this->artisan('wagotools:checkforspelldescriptionpatch')->assertSuccessful();
+        } finally {
+            $this->clearImportState();
+        }
+    }
+
+    /**
+     * @throws Exception
+     */
+    #[Test]
+    public function handle_givenNewBuild_readsAndFilesThroughTheBotConnectionOnly(): void
+    {
+        // Arrange
+        $this->recordImportState('12.1.0.69214');
+        $this->mockLatestBuild('12.1.0.69300');
+        $this->mockCommittedImportState('12.1.0.69214');
+
+        $this->issueApi->shouldReceive('all')->once()->andReturn([]);
+        $this->issueApi->shouldReceive('create')->once()->andReturn(['number' => 4321]);
+
+        try {
+            // Act
+            $this->artisan('wagotools:checkforspelldescriptionpatch')->assertSuccessful();
+
+            // Assert
+            $this->assertNotEmpty($this->requestedConnections);
+            $this->assertSame(['bot'], array_values(array_unique($this->requestedConnections)));
+        } finally {
+            $this->clearImportState();
+        }
+    }
+
+    /**
+     * @throws Exception
+     */
+    #[Test]
+    public function handle_givenNewBuildAndNoBotToken_filesNothing(): void
+    {
+        // Arrange
+        config(['github.connections.bot.token' => null]);
+        $this->recordImportState('12.1.0.69214');
+        $this->mockLatestBuild('12.1.0.69300');
+
+        $log = $this->createMockPublic(SpellDescriptionPatchCheckServiceLoggingInterface::class);
+        $log->expects($this->once())->method('checkForPatchBotTokenMissing')->with('12.1.0.69300', 'bot');
+        app()->instance(SpellDescriptionPatchCheckServiceLoggingInterface::class, $log);
+
+        GitHub::shouldReceive('issue')->never();
+        GitHub::shouldReceive('repo')->never();
+        $this->issueApi->shouldReceive('create')->never();
+
+        try {
+            // Act
+            $this->artisan('wagotools:checkforspelldescriptionpatch')->assertSuccessful();
+
+            // Assert
+            $this->assertSame([], $this->requestedConnections);
         } finally {
             $this->clearImportState();
         }
@@ -350,7 +438,7 @@ final class CheckForSpellDescriptionPatchTest extends PublicTestCase
             (string)self::GAME_VERSION_ID => ['product' => 'wow', 'build' => $build, 'importedAt' => '2026-01-01 00:00:00'],
         ];
 
-        GitHub::shouldReceive('repo->contents->download')
+        $this->contentsApi->shouldReceive('download')
             ->once()
             ->withArgs(function (string $owner, string $repository, string $path): bool {
                 $this->assertSame('RaiderIO', $owner);

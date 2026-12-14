@@ -10,6 +10,8 @@ interface SpellDescriptionPatchCheckServiceLoggingInterface
 
     public function checkForPatchUpToDate(string $build): void;
 
+    public function checkForPatchBotTokenMissing(string $build, string $connection): void;
+
     public function checkForPatchCommittedStateUpToDate(string $build, ?string $lastImportedBuild): void;
 
     public function checkForPatchCommittedStateUnreadable(string $error): void;
