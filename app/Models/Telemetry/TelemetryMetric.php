@@ -36,8 +36,10 @@ class TelemetryMetric extends Model
     public const string MEASUREMENT_QUEUE               = 'queue';
     public const string MEASUREMENT_MYSQL               = 'mysql';
     public const string MEASUREMENT_REDIS               = 'redis';
+    public const string MEASUREMENT_ECS                 = 'ecs';
+    public const string MEASUREMENT_UPLOAD_STORAGE      = 'upload_storage';
 
-    /** The measurements `scheduler:telemetry` samples: everything except the scheduled command run durations. */
+    /** The measurements `scheduler:telemetry` and `scheduler:telemetrydaily` sample: everything except the scheduled command run durations. */
     public const array GAUGE_MEASUREMENTS = [
         self::MEASUREMENT_USER_COUNT,
         self::MEASUREMENT_TEAM_COUNT,
@@ -45,6 +47,8 @@ class TelemetryMetric extends Model
         self::MEASUREMENT_QUEUE,
         self::MEASUREMENT_MYSQL,
         self::MEASUREMENT_REDIS,
+        self::MEASUREMENT_ECS,
+        self::MEASUREMENT_UPLOAD_STORAGE,
     ];
 
     public $timestamps = false;

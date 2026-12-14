@@ -49,6 +49,8 @@ use App\Service\AffixGroup\AffixGroupEaseTierService;
 use App\Service\AffixGroup\AffixGroupEaseTierServiceInterface;
 use App\Service\AffixGroup\ArchonApiService;
 use App\Service\AffixGroup\ArchonApiServiceInterface;
+use App\Service\Aws\AwsMetricsService;
+use App\Service\Aws\AwsMetricsServiceInterface;
 use App\Service\BannedIpAddress\BannedIpAddressService;
 use App\Service\BannedIpAddress\BannedIpAddressServiceInterface;
 use App\Service\Cache\CacheService;
@@ -280,6 +282,9 @@ use App\Service\Wowhead\WowheadService;
 use App\Service\Wowhead\WowheadServiceInterface;
 use App\Service\Wowhead\WowheadTranslationService;
 use App\Service\Wowhead\WowheadTranslationServiceInterface;
+use Aws\CloudWatch\CloudWatchClient;
+use Aws\Credentials\CredentialProvider;
+use Aws\Ecs\EcsClient;
 use Illuminate\Foundation\Application;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Blade;
@@ -332,6 +337,14 @@ class KeystoneGuruServiceProvider extends ServiceProvider
         $this->app->bind(PatreonDiagnosticsServiceInterface::class, PatreonDiagnosticsService::class);
         $this->app->bind(MetricServiceInterface::class, MetricService::class);
         $this->app->bind(TelemetryServiceInterface::class, TelemetryService::class);
+        $this->app->bind(EcsClient::class, static fn(): EcsClient => new EcsClient(self::getAwsClientConfig(
+            config('keystoneguru.telemetry.aws.region'),
+        )));
+        // S3 publishes a bucket's storage metrics to CloudWatch in the bucket's own region
+        $this->app->bind(CloudWatchClient::class, static fn(): CloudWatchClient => new CloudWatchClient(self::getAwsClientConfig(
+            config('filesystems.disks.s3_user_uploads.region') ?: config('keystoneguru.telemetry.aws.region'),
+        )));
+        $this->app->bind(AwsMetricsServiceInterface::class, AwsMetricsService::class);
         $this->app->bind(CombatLogServiceInterface::class, CombatLogService::class);
         $this->app->bind(CombatLogSplitServiceInterface::class, CombatLogSplitService::class);
         $this->app->bind(CombatLogMappingVersionServiceInterface::class, CombatLogMappingVersionService::class);
@@ -689,5 +702,25 @@ class KeystoneGuruServiceProvider extends ServiceProvider
     protected function headersAlreadySent(): bool
     {
         return headers_sent();
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private static function getAwsClientConfig(string $region): array
+    {
+        // The SDK's default credential chain ends at the EC2 instance metadata endpoint, which outside AWS hangs on
+        // connect for minutes. On ECS only the task role is used, elsewhere only env credentials.
+        $onEcs = getenv('AWS_CONTAINER_CREDENTIALS_RELATIVE_URI') !== false || getenv('AWS_CONTAINER_CREDENTIALS_FULL_URI') !== false;
+
+        return [
+            'version'     => 'latest',
+            'region'      => $region,
+            'credentials' => CredentialProvider::memoize($onEcs ? CredentialProvider::ecsCredentials() : CredentialProvider::env()),
+            'http'        => [
+                'connect_timeout' => 5,
+                'timeout'         => 15,
+            ],
+        ];
     }
 }
