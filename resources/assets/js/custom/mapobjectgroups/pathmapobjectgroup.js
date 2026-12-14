@@ -1,3 +1,4 @@
+// @ts-nocheck
 class PathMapObjectGroup extends PolylineMapObjectGroup {
     static SIGNALS = Object.freeze({
         ...PolylineMapObjectGroup.SIGNALS,

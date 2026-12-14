@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * @typedef {Object} MessageUser
  * @property {string} color

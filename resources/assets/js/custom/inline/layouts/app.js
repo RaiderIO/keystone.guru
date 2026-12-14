@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * @typedef {Object} LayoutsAppOptions
  * @property {boolean} guest

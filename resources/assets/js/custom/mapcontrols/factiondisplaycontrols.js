@@ -1,3 +1,4 @@
+// @ts-nocheck
 class FactionDisplayControls extends MapControl {
     constructor(map) {
         super(map);

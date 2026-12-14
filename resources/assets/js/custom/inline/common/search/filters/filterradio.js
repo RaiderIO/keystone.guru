@@ -1,3 +1,4 @@
+// @ts-nocheck
 class SearchFilterRadio extends SearchFilterInput {
     constructor(containerSelector, selector, onChange, options = {}) {
         super(selector, onChange, options);

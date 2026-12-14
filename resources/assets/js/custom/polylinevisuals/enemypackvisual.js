@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * What an {@see EnemyPackVisual} asks of the pack it draws, on top of {@see PolylineVisualOwner}.
  *

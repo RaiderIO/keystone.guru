@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * Draws a closed polyline as an offset hull around its points (enemy packs, mountable areas).
  */

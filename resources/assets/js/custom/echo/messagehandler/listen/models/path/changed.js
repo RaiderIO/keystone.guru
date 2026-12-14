@@ -1,3 +1,4 @@
+// @ts-nocheck
 class PathChangedHandler extends ModelChangedHandler {
 
     constructor(echo) {

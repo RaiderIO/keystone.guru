@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * @typedef {Object} ProfileEdittabsCreatorOptions
  * @property {string} pickerSelector                         The route picker drawer.

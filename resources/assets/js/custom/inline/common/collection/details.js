@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  @typedef {Object} CommonCollectionDetailsOptions
  @property {string} formSelector           The details form; its fields sit outside it and name it through their form attribute.

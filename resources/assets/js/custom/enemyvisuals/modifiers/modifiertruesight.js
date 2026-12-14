@@ -1,3 +1,4 @@
+// @ts-nocheck
 class EnemyVisualModifierTruesight extends EnemyVisualModifier {
     constructor(enemyvisual, index) {
         super(enemyvisual, index);

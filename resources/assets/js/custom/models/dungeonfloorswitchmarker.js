@@ -1,3 +1,4 @@
+// @ts-nocheck
 L.Draw.DungeonFloorSwitchMarker = L.Draw.Marker.extend({
     statics: {
         TYPE: 'dungeonfloorswitchmarker'

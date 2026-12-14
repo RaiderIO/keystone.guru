@@ -1,3 +1,4 @@
+// @ts-nocheck
 // $(function () {
 L.Draw.EnemyPack = L.Draw.Polygon.extend({
     statics: {

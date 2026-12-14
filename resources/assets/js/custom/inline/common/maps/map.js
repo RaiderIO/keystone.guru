@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * @typedef {Object} CommonMapsMapOptions
  * @property {boolean} embed

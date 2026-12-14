@@ -1,3 +1,4 @@
+// @ts-nocheck
 class BrushlineChangedHandler extends ModelChangedHandler {
 
     constructor(echo) {

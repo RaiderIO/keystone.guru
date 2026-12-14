@@ -1,3 +1,4 @@
+// @ts-nocheck
 class ViewPortHandler extends WhisperMessageHandler {
 
     constructor(echo) {

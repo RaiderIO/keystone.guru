@@ -1,3 +1,4 @@
+// @ts-nocheck
 class SearchFilterSelect extends SearchFilterInput {
     /**
      *

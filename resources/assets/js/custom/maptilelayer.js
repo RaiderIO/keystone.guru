@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * The dungeon map's tile layer: an L.TileLayer that positions its tiles with a 2D translate() instead
  * of Leaflet's translate3d.

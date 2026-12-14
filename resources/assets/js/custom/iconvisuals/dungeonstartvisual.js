@@ -1,3 +1,4 @@
+// @ts-nocheck
 const DUNGEON_START_ICON_SIZE = 24;
 
 let LeafletDungeonStartIcon = new L.divIcon({

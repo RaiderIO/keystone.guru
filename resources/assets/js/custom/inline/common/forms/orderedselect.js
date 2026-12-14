@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  @typedef {Object} CommonFormsOrderedselectOptions
  @property {string} listSelector      The <ol> holding the chosen items, in posting order.

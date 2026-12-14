@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * @typedef DungeonRouteShareOptions
  * @property {String} mapShareableLinkSelector

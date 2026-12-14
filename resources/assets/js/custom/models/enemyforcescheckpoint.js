@@ -1,3 +1,4 @@
+// @ts-nocheck
 L.Draw.EnemyForcesCheckpoint = L.Draw.Marker.extend({
     statics: {
         TYPE: 'enemyforcescheckpoint',

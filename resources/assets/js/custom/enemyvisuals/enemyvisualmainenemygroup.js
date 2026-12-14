@@ -1,3 +1,4 @@
+// @ts-nocheck
 class EnemyVisualMainEnemyGroup extends EnemyVisualMain {
 
     constructor(enemyvisual) {

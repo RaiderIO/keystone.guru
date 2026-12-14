@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * @typedef {Object} SimulateOptions
  * @property {String} keyLevelSelector

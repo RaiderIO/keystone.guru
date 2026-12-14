@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * @typedef {Object} CommonDungeonrouteReportOptions
  * @property {string} selectorRoot

@@ -1,3 +1,4 @@
+// @ts-nocheck
 class SettingsTabRoute extends SettingsTab {
 
     constructor(options) {

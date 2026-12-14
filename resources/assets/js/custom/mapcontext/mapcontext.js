@@ -1,3 +1,4 @@
+// @ts-nocheck
 class MapContext extends Signalable {
     static SIGNALS = Object.freeze({
         ...Signalable.SIGNALS,

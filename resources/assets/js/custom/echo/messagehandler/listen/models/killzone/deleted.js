@@ -1,3 +1,4 @@
+// @ts-nocheck
 class KillZoneDeletedHandler extends ModelDeletedHandler {
 
     constructor(echo) {

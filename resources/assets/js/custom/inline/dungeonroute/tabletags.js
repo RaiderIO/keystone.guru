@@ -1,3 +1,4 @@
+// @ts-nocheck
 class DungeonRouteTableTagsHandler {
     constructor(dungeonrouteTable) {
         /** @type DungeonrouteTable */

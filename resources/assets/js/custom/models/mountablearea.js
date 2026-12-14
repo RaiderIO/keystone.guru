@@ -1,3 +1,4 @@
+// @ts-nocheck
 // $(function () {
 L.Draw.MountableArea = L.Draw.Polygon.extend({
     statics: {

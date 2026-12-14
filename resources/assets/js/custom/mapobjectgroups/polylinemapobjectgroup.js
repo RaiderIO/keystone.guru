@@ -1,3 +1,4 @@
+// @ts-nocheck
 class PolylineMapObjectGroup extends MapObjectGroup {
     constructor(manager, names, editable) {
         super(manager, names, editable);

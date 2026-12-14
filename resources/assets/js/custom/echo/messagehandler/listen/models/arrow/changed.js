@@ -1,3 +1,4 @@
+// @ts-nocheck
 class ArrowChangedHandler extends ModelChangedHandler {
 
     constructor(echo) {

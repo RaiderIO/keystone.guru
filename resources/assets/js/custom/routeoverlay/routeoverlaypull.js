@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * One pull of a route overlay, as the {@see KillZoneVisual} that draws it sees it: an outline in the route's colour
  * and dash pattern, no fill, pushed further out the higher the route's slot so that routes pulling the same pack

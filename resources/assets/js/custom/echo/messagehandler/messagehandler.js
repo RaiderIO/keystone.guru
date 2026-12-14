@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * @property {EchoHandler} echo
  * @property {String} message

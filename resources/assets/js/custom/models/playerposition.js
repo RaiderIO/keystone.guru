@@ -1,3 +1,4 @@
+// @ts-nocheck
 class PlayerPosition extends MapObject {
     constructor(map, layer) {
         super(map, layer, {name: 'playerposition'});

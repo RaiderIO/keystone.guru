@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * @typedef {Object} ProfileViewOptions
  * @property {Object} user

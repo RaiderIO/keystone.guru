@@ -1,3 +1,4 @@
+// @ts-nocheck
 class PlayerPositionMapObjectGroup extends MapObjectGroup {
     constructor(manager, editable) {
         super(manager, [MAP_OBJECT_GROUP_PLAYER_POSITION], editable);

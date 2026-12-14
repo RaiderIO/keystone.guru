@@ -1,3 +1,4 @@
+// @ts-nocheck
 class SearchInlineBase extends InlineCode {
 
     constructor(searchHandler, id, bladePath, options) {

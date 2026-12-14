@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * What a {@see DungeonTransportVisual} asks of the transport it draws, on top of {@see IconVisualOwner}.
  *

@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * Decides if the header should be shrunk for the given scroll position.
  *

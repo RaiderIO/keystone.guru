@@ -1,3 +1,4 @@
+// @ts-nocheck
 class EnemySelection extends MapObjectMapState {
     static SIGNALS = Object.freeze({
         ...MapObjectMapState.SIGNALS,

@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * @typedef {Object} DungeonRouteSearchOptions
  * @property {String} stateCookie

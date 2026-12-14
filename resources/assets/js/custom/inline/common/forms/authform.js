@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  @typedef {Object} CommonFormsAuthformOptions
  @property {string} formSelector

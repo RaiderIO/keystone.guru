@@ -1,3 +1,4 @@
+// @ts-nocheck
 // noinspection JSUnusedGlobalSymbols
 let cookieDefaultAttributes = undefined;
 

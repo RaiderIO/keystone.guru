@@ -1,3 +1,4 @@
+// @ts-nocheck
 class HeatOptionMinOpacityHandler {
     constructor(min, max) {
         this.min = min;

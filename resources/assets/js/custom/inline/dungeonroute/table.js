@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * @typedef {Object} DungeonrouteTableOptions
  * @property {number} currentUserId

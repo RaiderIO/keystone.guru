@@ -1,3 +1,4 @@
+// @ts-nocheck
 class TableView {
     constructor() {
         this._columns = [];

@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * @typedef {Object} CommonDungeonrouteCoverageAffixgroupOptions
  * @property {string} coverageFilterButtonSelector

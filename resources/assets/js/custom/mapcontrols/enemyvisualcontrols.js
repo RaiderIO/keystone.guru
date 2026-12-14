@@ -1,3 +1,4 @@
+// @ts-nocheck
 class EnemyVisualControls extends MapControl {
     constructor(map) {
         super(map);

@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * @typedef {Object} HeatmapSearchBaseOptions
  * @property {String} stateCookie

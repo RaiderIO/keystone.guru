@@ -1,3 +1,4 @@
+// @ts-nocheck
 class EnemyPatrolEnemySelection extends EnemySelection {
     constructor(map, sourceMapObject) {
         super(map, sourceMapObject);

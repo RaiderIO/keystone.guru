@@ -1,3 +1,4 @@
+// @ts-nocheck
 let LeafletIconUnknown = L.divIcon({
     html: '<i class="fas fa-icons"></i>',
     iconSize: [32, 32],

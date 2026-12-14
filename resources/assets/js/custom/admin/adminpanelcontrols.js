@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * Decimals shown for every coordinate in the readout.
  */

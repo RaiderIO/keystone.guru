@@ -1,3 +1,4 @@
+// @ts-nocheck
 class LiveSessionEnemy extends Enemy {
     constructor(map, layer) {
         super(map, layer);

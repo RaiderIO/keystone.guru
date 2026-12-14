@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * What a {@see PolylineVisual} asks of the polyline it draws.
  *

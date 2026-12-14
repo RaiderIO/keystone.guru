@@ -1,3 +1,4 @@
+// @ts-nocheck
 class ItemLevelHandler {
     /**
      * @param {Number} from

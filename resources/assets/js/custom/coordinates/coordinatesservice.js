@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * Converts between the four coordinate planes the site works in: facade map lat/lng, per-floor map
  * lat/lng, and in-game x/y.

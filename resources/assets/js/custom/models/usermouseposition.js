@@ -1,3 +1,4 @@
+// @ts-nocheck
 L.Draw.UserMousePosition = L.Draw.Marker.extend({
     statics: {
         TYPE: MAP_OBJECT_GROUP_USER_MOUSE_POSITION

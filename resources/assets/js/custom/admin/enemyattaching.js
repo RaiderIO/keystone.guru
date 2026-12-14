@@ -1,3 +1,4 @@
+// @ts-nocheck
 class EnemyAttaching {
     constructor(map) {
         console.assert(map instanceof DungeonMap);

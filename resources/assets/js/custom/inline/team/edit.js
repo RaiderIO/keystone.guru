@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * @typedef {Object} TeamEditOptions
  * @property {string} routesTableInlineId

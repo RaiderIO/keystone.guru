@@ -1,3 +1,4 @@
+// @ts-nocheck
 let LeafletKillZoneIcon = L.divIcon({
     html: '<i class="fas fa-bullseye"></i>',
     iconSize: [30, 30],

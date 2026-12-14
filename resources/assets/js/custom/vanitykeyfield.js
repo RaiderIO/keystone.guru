@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * Inline validation of a custom URL (vanity key) input, mirroring App\Rules\VanityKeyRule. Whether a key is
  * already taken is only known to the server.

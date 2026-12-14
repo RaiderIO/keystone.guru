@@ -40,6 +40,13 @@ jobs:
           # Neither the tests nor the build ever launch a browser
           PUPPETEER_SKIP_DOWNLOAD: 'true'
 
+      # esbuild strips types without checking them; this step is the only type check
+      - name: Type-check
+        run: npm run typecheck
+
+      - name: Check the @ts-nocheck baseline only shrinks
+        run: node scripts/ci/ts-nocheck-baseline.mjs
+
       - name: Run Vitest
         run: npm test
 

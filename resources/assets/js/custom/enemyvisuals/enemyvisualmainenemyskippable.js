@@ -1,3 +1,4 @@
+// @ts-nocheck
 class EnemyVisualMainEnemySkippable extends EnemyVisualMain {
 
     constructor(enemyvisual) {

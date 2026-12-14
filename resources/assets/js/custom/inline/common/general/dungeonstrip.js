@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * The seasonless dungeon strip in the header: the readout names whichever chip is hovered or focused, and
  * the "All" button unfolds the strip wherever the list is too wide for it.

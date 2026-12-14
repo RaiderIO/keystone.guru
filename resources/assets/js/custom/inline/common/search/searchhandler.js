@@ -1,3 +1,4 @@
+// @ts-nocheck
 class SearchHandler {
     constructor(options) {
         this.options = options;

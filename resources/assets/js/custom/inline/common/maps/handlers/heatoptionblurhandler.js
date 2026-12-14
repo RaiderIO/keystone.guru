@@ -1,3 +1,4 @@
+// @ts-nocheck
 class HeatOptionBlurHandler {
     constructor(min, max) {
         this.min = min;

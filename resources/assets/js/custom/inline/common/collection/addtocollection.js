@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  @typedef {Object} CommonCollectionAddtocollectionOptions
  @property {string} triggerSelector    Elements carrying a data-publickey that open the dialog for that route.

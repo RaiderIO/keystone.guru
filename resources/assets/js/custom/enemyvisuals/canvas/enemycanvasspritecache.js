@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * @typedef {Object} EnemyCanvasSprite What goes inside an enemy's border: background fills and an optional image.
  * @property backgroundColors {Array.<String|null>} Filled bottom to top; null entries are skipped. The first

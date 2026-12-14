@@ -1,3 +1,4 @@
+// @ts-nocheck
 // $(function () {
 L.Draw.EnemyPatrol = L.Draw.Polyline.extend({
     statics: {

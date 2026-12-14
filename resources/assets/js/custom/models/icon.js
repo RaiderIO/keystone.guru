@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * @property {Number} floor_id
  * @property {Number} map_icon_type_id

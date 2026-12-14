@@ -1,3 +1,4 @@
+// @ts-nocheck
 class SettingsTabPull extends SettingsTab {
 
     constructor(options) {

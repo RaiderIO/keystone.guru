@@ -1,3 +1,4 @@
+// @ts-nocheck
 class RowElement extends Signalable {
 
     constructor(killZonesSidebar, handlebarsTemplate) {

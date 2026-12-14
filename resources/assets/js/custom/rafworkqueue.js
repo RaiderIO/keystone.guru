@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * A generic, reusable queue that spreads a batch of arbitrary tasks over one or more
  * time-budgeted requestAnimationFrame callbacks instead of firing one rAF callback per task

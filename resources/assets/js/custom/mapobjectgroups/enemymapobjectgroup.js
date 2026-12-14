@@ -1,3 +1,4 @@
+// @ts-nocheck
 class EnemyMapObjectGroup extends MapObjectGroup {
     static SIGNALS = Object.freeze({
         ...MapObjectGroup.SIGNALS,

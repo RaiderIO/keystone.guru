@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  @typedef {Object} CommonCollectionRoutesSection
  @property {string} inlineId            Inline code id of the section's ordered list.

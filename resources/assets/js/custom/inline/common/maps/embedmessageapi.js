@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * @typedef {Object} CommonMapsEmbedmessageapiOptions
  * @property {boolean} mdtStringCopyEnabled

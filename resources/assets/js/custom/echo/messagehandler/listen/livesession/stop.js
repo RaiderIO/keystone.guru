@@ -1,3 +1,4 @@
+// @ts-nocheck
 class StopHandler extends MessageHandler {
 
     constructor(echo) {

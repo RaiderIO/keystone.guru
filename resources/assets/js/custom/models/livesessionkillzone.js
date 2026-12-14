@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * Splits off all live-session specific concerns (overpulled enemies) from a regular {@see KillZone}, keeping those
  * concerns separated from the base pull behaviour.

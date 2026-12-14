@@ -1,3 +1,4 @@
+// @ts-nocheck
 class AdDisplayControls extends MapControl {
     constructor(map) {
         super(map);

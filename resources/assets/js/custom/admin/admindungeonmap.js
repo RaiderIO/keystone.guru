@@ -1,3 +1,4 @@
+// @ts-nocheck
 class AdminDungeonMap extends DungeonMap {
 
     constructor(mapid, dungeonData, options) {

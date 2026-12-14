@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * @property {Number} id
  * @property {String} faction

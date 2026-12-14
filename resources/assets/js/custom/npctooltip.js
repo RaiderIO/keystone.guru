@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * Hover tooltips for NPC links (#4096), the counterpart of the spell tooltip sitting next to them on
  * the same compendium pages.

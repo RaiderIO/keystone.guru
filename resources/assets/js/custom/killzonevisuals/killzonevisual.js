@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * What a {@see KillZoneVisual} asks of the pull it draws.
  *

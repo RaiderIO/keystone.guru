@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * The outline of a pull, computed from plain inputs so that anything that knows a pull's enemies can draw it.
  */

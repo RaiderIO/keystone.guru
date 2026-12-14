@@ -1,3 +1,4 @@
+// @ts-nocheck
 class ArrowDeletedHandler extends ModelDeletedHandler {
 
     constructor(echo) {

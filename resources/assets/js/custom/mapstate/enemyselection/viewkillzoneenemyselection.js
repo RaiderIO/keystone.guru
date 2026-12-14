@@ -1,3 +1,4 @@
+// @ts-nocheck
 class ViewKillZoneEnemySelection extends EnemySelection {
     constructor(map, sourceMapObject) {
         super(map, sourceMapObject);

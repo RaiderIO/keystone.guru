@@ -1,3 +1,4 @@
+// @ts-nocheck
 // $(function () {
 L.Draw.FloorUnionArea = L.Draw.Polygon.extend({
     statics: {

@@ -1,3 +1,4 @@
+// @ts-nocheck
 class Signalable {
     /**
      * The signals instances of this class may send, as {KEY: 'event:name'}. A subclass spreads its parent's

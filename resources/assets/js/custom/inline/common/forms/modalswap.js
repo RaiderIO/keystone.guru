@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * @typedef {Object} CommonFormsModalswapOptions
  * @property {string} linkSelector The cross-link that should swap modals instead of navigating.

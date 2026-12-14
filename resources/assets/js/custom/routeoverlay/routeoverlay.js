@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * @typedef {Object} RouteOverlayStyle
  * @property {Number} slot

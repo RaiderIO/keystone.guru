@@ -1,3 +1,4 @@
+// @ts-nocheck
 class MdtStringNotices {
     constructor(notices) {
         this.notices = notices;

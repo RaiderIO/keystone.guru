@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * @typedef {Object} OptionsType
  * @property {string} currentExpansionKey - The current expansion key.

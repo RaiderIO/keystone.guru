@@ -1,3 +1,4 @@
+// @ts-nocheck
 L.Draw.DungeonStart = L.Draw.Marker.extend({
     statics: {
         TYPE: 'dungeonstart'

@@ -1,3 +1,4 @@
+// @ts-nocheck
 // The mode handlers are generated from the editor's tool list (DrawControls#_getTools()), passed in as `tools`.
 L.DrawToolbar.prototype.getModeHandlers = function (map) {
     return (this.options.tools ?? []).map((tool) => {

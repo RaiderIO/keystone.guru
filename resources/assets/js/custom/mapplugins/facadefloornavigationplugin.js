@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * On a facade floor with facade_navigation enabled, highlights the floor union under the mouse and opens the floor
  * behind it on click. Hit testing runs on the map's own mouse events rather than on the polygons, because the

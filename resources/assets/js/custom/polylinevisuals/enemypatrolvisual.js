@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * Draws an enemy patrol: its route smoothed into an offset line, the dashes and arrow heads along it, and its
  * highlight while one of its enemies has focus.

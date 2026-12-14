@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * @typedef {Object} CommonDungeonroutePublishOptions
  * @property {string} publishSelector The server-rendered common.forms.publishedstate select.

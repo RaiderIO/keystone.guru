@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * Draws an Awakened obelisk: a map icon whose click on a route's edit page starts placing the gateway to it.
  */

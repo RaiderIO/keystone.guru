@@ -1,3 +1,4 @@
+// @ts-nocheck
 class SearchFilterKeyLevel extends SearchFilterInput {
     constructor(selector, onChange, levelMin, levelMax) {
         super(selector, onChange);

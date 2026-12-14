@@ -1,3 +1,4 @@
+// @ts-nocheck
 class SearchFilterClasses extends SearchFilterSelect {
     constructor(selector, onChange, options = {}) {
         super(selector, onChange, options);

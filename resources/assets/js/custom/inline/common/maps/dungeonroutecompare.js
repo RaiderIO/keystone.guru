@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * @typedef {Object} CommonMapsDungeonroutecompareOptions
  * @property {Number} maxRoutes

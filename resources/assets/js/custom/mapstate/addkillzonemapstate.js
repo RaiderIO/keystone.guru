@@ -1,3 +1,4 @@
+// @ts-nocheck
 class AddKillZoneMapState extends MapObjectMapState {
     constructor(map, killZone) {
         super(map, killZone);

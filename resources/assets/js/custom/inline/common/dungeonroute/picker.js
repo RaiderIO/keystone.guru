@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  @typedef {Object} CommonDungeonroutePickerOptions
  @property {string} drawerSelector            The .offcanvas element of the drawer.

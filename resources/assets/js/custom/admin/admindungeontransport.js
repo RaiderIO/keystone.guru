@@ -1,3 +1,4 @@
+// @ts-nocheck
 class AdminDungeonTransport extends DungeonTransport {
     constructor(map, layer) {
         super(map, layer);

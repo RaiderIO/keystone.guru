@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * @typedef {Object} CommonMapsKillzonessidebarOptions
  * @property {string} stateCookie

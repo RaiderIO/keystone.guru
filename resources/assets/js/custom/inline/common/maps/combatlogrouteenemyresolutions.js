@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * @typedef {Object} CommonMapsCombatlogrouteenemyresolutionsOptions
  * @property {Number}   dungeonId

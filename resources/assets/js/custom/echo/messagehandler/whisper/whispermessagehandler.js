@@ -1,3 +1,4 @@
+// @ts-nocheck
 class WhisperMessageHandler extends MessageHandler {
     static SIGNALS = Object.freeze({
         ...MessageHandler.SIGNALS,

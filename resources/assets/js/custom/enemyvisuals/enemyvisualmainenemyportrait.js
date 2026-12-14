@@ -1,3 +1,4 @@
+// @ts-nocheck
 class EnemyVisualMainEnemyPortrait extends EnemyVisualMain {
 
     constructor(enemyvisual) {

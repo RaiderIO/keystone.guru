@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * @typedef {Object} CommonMapsCopymdtstringOptions
  * @property {string} buttonSelector

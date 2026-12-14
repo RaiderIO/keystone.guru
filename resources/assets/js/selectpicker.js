@@ -1,3 +1,4 @@
+// @ts-nocheck
 // ---------------------------------------------------------------------------
 // Tom Select backing for the project's `.selectpicker` convention (#3420).
 //

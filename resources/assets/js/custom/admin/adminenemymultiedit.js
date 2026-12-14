@@ -1,3 +1,4 @@
+// @ts-nocheck
 const ENEMY_MULTI_SELECT_DRAWN_EVENT = 'enemymultiselect:drawn';
 const ENEMY_MULTI_EDIT_POPUP_ID = 'multi';
 

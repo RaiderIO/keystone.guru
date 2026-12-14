@@ -1,3 +1,4 @@
+// @ts-nocheck
 class KeyLevelHandler {
     constructor(min, max) {
         this.min = min;

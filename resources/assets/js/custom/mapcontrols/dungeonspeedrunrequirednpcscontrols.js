@@ -1,3 +1,4 @@
+// @ts-nocheck
 class DungeonSpeedrunRequiredNpcsControls extends MapControl {
     constructor(map) {
         super(map);

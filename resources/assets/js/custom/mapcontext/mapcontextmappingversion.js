@@ -1,3 +1,4 @@
+// @ts-nocheck
 class MapContextMappingVersion extends MapContext {
     constructor(options) {
         super(options);

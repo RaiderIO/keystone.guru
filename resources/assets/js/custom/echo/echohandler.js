@@ -1,3 +1,4 @@
+// @ts-nocheck
 const ECHO_STATUS_CONNECTED = 'connected';
 const ECHO_STATUS_DISCONNECTED = 'connecting';
 

@@ -1,3 +1,4 @@
+// @ts-nocheck
 class EnemyPackMapObjectGroup extends PolylineMapObjectGroup {
     constructor(manager, editable) {
         super(manager, MAP_OBJECT_GROUP_ENEMY_PACK, editable);

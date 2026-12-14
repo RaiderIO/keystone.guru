@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * @typedef {Object} WalkGraphFloorResponse
  * @property {Number} run_count

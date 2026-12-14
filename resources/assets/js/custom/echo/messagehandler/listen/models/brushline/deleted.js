@@ -1,3 +1,4 @@
+// @ts-nocheck
 class BrushlineDeletedHandler extends ModelDeletedHandler {
 
     constructor(echo) {

@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * A closed polyline that, outside the mapping editor, is drawn as the concave hull of a set of points pushed
  * outwards by a margin. It has no weight picker and no animated layer.

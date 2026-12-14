@@ -1,3 +1,4 @@
+// @ts-nocheck
 const DUNGEON_TRANSPORT_DEFAULT_MAP_ICON_TYPE_KEY = 'portal_blue';
 
 L.Draw.DungeonTransport = L.Draw.Marker.extend({

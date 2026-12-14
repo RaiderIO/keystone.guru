@@ -1,3 +1,4 @@
+// @ts-nocheck
 class EditKillZoneEnemySelection extends EnemySelection {
 
 

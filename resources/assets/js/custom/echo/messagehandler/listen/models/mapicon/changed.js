@@ -1,3 +1,4 @@
+// @ts-nocheck
 class MapIconChangedHandler extends ModelChangedHandler {
 
     constructor(echo) {

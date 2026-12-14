@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * The shell every hover tooltip on the site shares: one floating element, one set of delegated
  * handlers, one bit of positioning maths (#4096).

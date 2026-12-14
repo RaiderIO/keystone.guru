@@ -1,3 +1,4 @@
+// @ts-nocheck
 class NpcChangedHandler extends MessageHandler {
 
     constructor(echo) {

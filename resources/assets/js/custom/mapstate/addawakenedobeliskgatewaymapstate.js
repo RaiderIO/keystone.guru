@@ -1,3 +1,4 @@
+// @ts-nocheck
 class AddAwakenedObeliskGatewayMapState extends MapObjectMapState {
     constructor(map, sourceMapObject) {
         super(map, sourceMapObject);

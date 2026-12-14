@@ -1,3 +1,4 @@
+// @ts-nocheck
 class DungeonRouteTableTeam {
     constructor(dungeonrouteTable) {
         /** @type DungeonrouteTable */

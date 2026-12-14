@@ -1,3 +1,4 @@
+// @ts-nocheck
 // Leaflet's keyboard zoom-out also listens to keyCode 54, which is the `6` key - a draw tool hotkey.
 L.Map.Keyboard.prototype.keyCodes.zoomOut = L.Map.Keyboard.prototype.keyCodes.zoomOut.filter((keyCode) => keyCode !== 54);
 

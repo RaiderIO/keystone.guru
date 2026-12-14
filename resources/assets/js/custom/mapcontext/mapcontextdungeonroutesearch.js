@@ -1,3 +1,4 @@
+// @ts-nocheck
 class MapContextDungeonRouteSearch extends MapContextDungeonExplore {
 
     setDungeonRoute(dungeonRoute) {

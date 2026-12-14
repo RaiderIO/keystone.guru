@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * A route as /ajax/routes lists it, and what the route picker's row shows of it.
  */

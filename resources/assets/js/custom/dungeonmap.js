@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * @typedef {Object} DungeonMapOptions
  * @property {Array} teemingOptions

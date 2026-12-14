@@ -1,3 +1,4 @@
+// @ts-nocheck
 // Used for the cursor preview while placing (and briefly for the layer before refreshPill() swaps
 // in the real pill icon). Deliberately a static glyph, not the pill markup: the pill's content
 // (enemy forces need before entering) isn't known until enemies are assigned to the checkpoint.

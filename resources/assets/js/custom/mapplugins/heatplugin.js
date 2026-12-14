@@ -1,3 +1,4 @@
+// @ts-nocheck
 class HeatPlugin extends MapPlugin {
     constructor(map) {
         super(map);

@@ -1,3 +1,4 @@
+// @ts-nocheck
 class EnemyVisual extends Signalable {
     static SIGNALS = Object.freeze({
         ...Signalable.SIGNALS,

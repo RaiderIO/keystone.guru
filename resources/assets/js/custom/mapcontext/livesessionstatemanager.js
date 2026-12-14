@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * Applies the live state of a live session to the map: once the map object groups have loaded (from the state the
  * map context carried on page load), again for every state broadcast received after that, and for the state fetched

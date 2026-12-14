@@ -1,3 +1,4 @@
+// @ts-nocheck
 class SearchHandlerHeatmap extends SearchHandler {
     constructor(options) {
         let currentSnackbarId = null;

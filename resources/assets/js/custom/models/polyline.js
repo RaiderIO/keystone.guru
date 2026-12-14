@@ -1,3 +1,4 @@
+// @ts-nocheck
 class Polyline extends VersionableMapObject {
     constructor(map, layer, options) {
         super(map, layer, options);

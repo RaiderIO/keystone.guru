@@ -1,3 +1,4 @@
+// @ts-nocheck
 class KillZonePathMapObjectGroup extends PolylineMapObjectGroup {
     static SIGNALS = Object.freeze({
         ...PolylineMapObjectGroup.SIGNALS,

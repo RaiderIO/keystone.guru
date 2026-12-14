@@ -1,3 +1,4 @@
+// @ts-nocheck
 class EnemyVisualModifier extends EnemyVisualIcon {
     constructor(enemyvisual, index) {
         super(enemyvisual);

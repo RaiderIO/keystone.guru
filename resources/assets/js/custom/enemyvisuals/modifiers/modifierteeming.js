@@ -1,3 +1,4 @@
+// @ts-nocheck
 class EnemyVisualModifierTeeming extends EnemyVisualModifier {
     constructor(enemyvisual, index) {
         super(enemyvisual, index);

@@ -1,3 +1,4 @@
+// @ts-nocheck
 class SearchFilterDuration extends SearchFilterInput {
     constructor(selector, onChange, min, max) {
         super(selector, onChange);

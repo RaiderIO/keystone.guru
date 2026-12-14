@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * Class put on an enemy's marker element to take it out of layout and paint while it is far enough
  * outside the viewport for nobody to see it. Hidden rather than removed from the map: Leaflet's

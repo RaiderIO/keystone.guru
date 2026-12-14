@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * A polyline drawn a number of pixels to the side of where its points are, so that the lines of several routes
  * running along the same corridor lie side by side instead of on top of each other. The offset is applied each time

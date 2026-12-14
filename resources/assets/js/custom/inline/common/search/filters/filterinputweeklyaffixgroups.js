@@ -1,3 +1,4 @@
+// @ts-nocheck
 class SearchFilterWeeklyAffixGroups extends SearchFilterInput {
     activate() {
         super.activate();

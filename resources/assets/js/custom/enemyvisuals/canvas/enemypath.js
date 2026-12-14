@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * @typedef {Object} EnemyPathAppearance
  * @property outerDiameter {Number} Diameter including the border, in CSS pixels.

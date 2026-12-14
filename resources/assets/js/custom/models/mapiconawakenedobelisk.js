@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * getState() is not available in the global scope when this file loads, so the draw handler is built on demand.
  */

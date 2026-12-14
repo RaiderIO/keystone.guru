@@ -1,3 +1,4 @@
+// @ts-nocheck
 class UserMousePositionMapObjectGroup extends MapObjectGroup {
     static SIGNALS = Object.freeze({
         ...MapObjectGroup.SIGNALS,

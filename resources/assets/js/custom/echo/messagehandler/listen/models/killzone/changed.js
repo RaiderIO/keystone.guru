@@ -1,3 +1,4 @@
+// @ts-nocheck
 class KillZoneChangedHandler extends ModelChangedHandler {
 
     constructor(echo) {

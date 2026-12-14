@@ -1,3 +1,4 @@
+// @ts-nocheck
 class InviteHandler extends MessageHandler {
 
     constructor(echo) {

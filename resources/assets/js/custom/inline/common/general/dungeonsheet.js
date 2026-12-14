@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * The mobile dungeon sheet in the header: the filter narrows the rows and hides the sections it empties, Enter
  * follows the first row left, and opening the sheet brings the selected dungeon into view. Switching game version

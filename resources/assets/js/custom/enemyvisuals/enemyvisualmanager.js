@@ -1,3 +1,4 @@
+// @ts-nocheck
 // Time budget (ms) for a single frame of the RafWorkQueue draining _visualRefreshQueue before it
 // re-queues itself for the next frame. Chosen to leave headroom in a 16.7ms (60fps) frame for
 // everything else the browser needs to do (layout, paint, input handling).

@@ -1,3 +1,4 @@
+// @ts-nocheck
 class SearchFilterExcludedEnemies extends SearchFilter {
     constructor(onChange) {
         super(null, onChange, {

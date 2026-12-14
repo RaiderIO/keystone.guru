@@ -1,3 +1,4 @@
+// @ts-nocheck
 class MapIconDeletedHandler extends ModelDeletedHandler {
 
     constructor(echo) {

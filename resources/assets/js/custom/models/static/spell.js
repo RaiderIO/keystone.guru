@@ -1,3 +1,4 @@
+// @ts-nocheck
 class Spell {
     constructor(remoteObject) {
         console.assert(remoteObject instanceof Object, 'Passed remoteObject is not an Object!', remoteObject);

@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * Lets an admin click enemies to add them to (or remove them from) an enemy forces checkpoint.
  *

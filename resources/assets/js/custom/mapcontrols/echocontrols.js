@@ -1,3 +1,4 @@
+// @ts-nocheck
 class EchoControls extends MapControl {
     constructor(map) {
         super(map);

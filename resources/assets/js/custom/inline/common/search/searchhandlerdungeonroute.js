@@ -1,3 +1,4 @@
+// @ts-nocheck
 class SearchHandlerDungeonRoute extends SearchHandler {
     constructor(targetContainerSelector, loadMoreSelector, options) {
         super(options);

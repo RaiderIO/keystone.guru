@@ -1,3 +1,4 @@
+// @ts-nocheck
 L.Draw.Brushline = L.Draw.Polyline.extend({
     statics: {
         TYPE: 'brushline'

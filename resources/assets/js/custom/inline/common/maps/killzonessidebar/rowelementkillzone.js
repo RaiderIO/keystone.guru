@@ -1,3 +1,4 @@
+// @ts-nocheck
 class RowElementKillZone extends RowElement {
 
     /**

@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * @typedef {Object} CommonMapsRoutelegendOptions
  * @property {String} legendSelector The legend, which stays hidden while its manager draws no routes

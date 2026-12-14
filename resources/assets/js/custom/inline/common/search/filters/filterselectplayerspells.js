@@ -1,3 +1,4 @@
+// @ts-nocheck
 class SearchFilterPlayerSpells extends SearchFilterSelect {
     constructor(selector, onChange) {
         super(selector, onChange);

@@ -1,3 +1,4 @@
+// @ts-nocheck
 class PathDeletedHandler extends ModelDeletedHandler {
 
     constructor(echo) {

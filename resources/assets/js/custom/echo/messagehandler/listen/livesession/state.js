@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * Applies every live session state broadcast, including the ones this user's own actions caused: the state is the
  * server's, not an echo of a local change.

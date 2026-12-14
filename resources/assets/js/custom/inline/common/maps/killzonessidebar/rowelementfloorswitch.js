@@ -1,3 +1,4 @@
+// @ts-nocheck
 class RowElementFloorSwitch extends RowElement {
 
     constructor(killZonesSidebar, killZone, targetFloor, start = false) {
