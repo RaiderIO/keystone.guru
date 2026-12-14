@@ -327,6 +327,7 @@ return [
     'dungeontransport_link_key_label'                                      => 'Link key (pairs transports across dungeons)',
     'dungeontransport_to_floor_label'                                      => ':text (to :floor)',
     'dungeontransport_go_to_dungeon_label'                                 => 'Go to :dungeon',
+    'dungeontransport_to_dungeon_floor_label'                              => ':text (to :floor, :dungeon)',
     'dungeontransport_draw_path_label'                                     => 'Path',
     'dungeontransport_draw_path_button_text_label'                         => 'Draw path',
     'dungeontransport_clear_path_label'                                    => 'Remove path',

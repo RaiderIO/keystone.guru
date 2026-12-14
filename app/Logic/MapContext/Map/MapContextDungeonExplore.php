@@ -122,7 +122,7 @@ class MapContextDungeonExplore extends MapContextMappingVersion
      * Where each transport leading to another dungeon goes, keyed by transport id. The url resolves the destination
      * again on click, so it is never stale.
      *
-     * @return array<int, array{dungeonName: string, url: string}>
+     * @return array<int, array{dungeonName: string, floorName: string|null, url: string}>
      */
     private function getDungeonTransportNavigation(): array
     {
@@ -135,6 +135,7 @@ class MapContextDungeonExplore extends MapContextMappingVersion
             ->getNavigationsForMappingVersion($this->mappingVersion, $gameVersion)
             ->map(static fn(DungeonTransportNavigation $navigation, int $dungeonTransportId): array => [
                 'dungeonName' => $navigation->dungeon->name,
+                'floorName'   => $navigation->partner?->floor->name,
                 'url'         => route('dungeon.explore.gameversion.transport.navigate', [
                     'gameVersion'      => $gameVersion,
                     'dungeonTransport' => $dungeonTransportId,

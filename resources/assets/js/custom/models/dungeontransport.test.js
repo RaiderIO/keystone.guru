@@ -492,6 +492,31 @@ describe('DungeonTransport', () => {
         }
     });
 
+    test('getDisplayText_givenNavigationToPartner_namesItsFloorAndDungeon', () => {
+        // Arrange
+        global.getState = () => makeFakeState(1, false, 'any', {1: {dungeonName: 'dungeons.classic.kalimdor.name', floorName: 'floors.tanaris', url: 'https://example.test/transport/1'}});
+        const originalLang = global.lang;
+        const calls = [];
+        global.lang = {get: (key, params = {}) => calls.push({key, params}) && key};
+        const {transportsById} = makeTransports([
+            {id: 1, floorId: 1, linkedId: null},
+        ]);
+
+        try {
+            // Act
+            const text = transportsById[1].getDisplayText();
+
+            // Assert
+            expect(text).toBe('js.dungeontransport_to_dungeon_floor_label');
+            expect(calls).toContainEqual({
+                key: 'js.dungeontransport_to_dungeon_floor_label',
+                params: {text: transportsById[1].getName(), floor: 'floors.tanaris', dungeon: 'dungeons.classic.kalimdor.name'},
+            });
+        } finally {
+            global.lang = originalLang;
+        }
+    });
+
     test('getLinkedDungeonTransportSelectValues_givenOtherTransports_listsEveryOtherSavedTransport', () => {
         // Arrange
         global.getState = () => makeFakeState(1);

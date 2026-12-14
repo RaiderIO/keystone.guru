@@ -7,6 +7,8 @@ use App\Models\Dungeon;
 use App\Models\DungeonTransport;
 use App\Models\Floor\Floor;
 use App\Models\GameVersion\GameVersion;
+use App\Models\Mapping\MapFacadeStyle;
+use App\Models\User;
 use Database\Factories\FloorFactory;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
@@ -46,6 +48,44 @@ final class DungeonExploreControllerNavigateDungeonTransportTest extends PublicT
             'gameVersion' => GameVersion::GAME_VERSION_CLASSIC_ERA,
             'dungeon'     => $target,
             'floorIndex'  => 2,
+            'transport'   => $partner->id,
+        ]));
+    }
+
+    #[Test]
+    public function navigateDungeonTransport_givenFacadeViewerAndTargetShowingFacade_redirectsToFacadeFloorWithTransportParameter(): void
+    {
+        // Arrange
+        $continent   = $this->createClassicDungeon();
+        $target      = $this->createClassicDungeon(['facade_enabled' => true]);
+        $targetFloor = FloorFactory::new()->createOne([
+            'dungeon_id' => $target->id,
+            'index'      => 2,
+            'name'       => 'Test Harbor',
+            'default'    => false,
+        ]);
+        FloorFactory::new()->createOne([
+            'dungeon_id' => $target->id,
+            'index'      => 9,
+            'name'       => 'Test Facade',
+            'default'    => false,
+            'facade'     => true,
+        ]);
+        $partner          = $this->createTransport($target, null, 'boat-test', $targetFloor);
+        $dungeonTransport = $this->createTransport($continent, $target, 'boat-test');
+        $this->assertSame(MapFacadeStyle::Facade, User::DEFAULT_MAP_FACADE_STYLE);
+
+        // Act
+        $response = $this->get(route('dungeon.explore.gameversion.transport.navigate', [
+            'gameVersion'      => GameVersion::GAME_VERSION_CLASSIC_ERA,
+            'dungeonTransport' => $dungeonTransport,
+        ]));
+
+        // Assert
+        $response->assertRedirect(route('dungeon.explore.gameversion.view.floor', [
+            'gameVersion' => GameVersion::GAME_VERSION_CLASSIC_ERA,
+            'dungeon'     => $target,
+            'floorIndex'  => 9,
             'transport'   => $partner->id,
         ]));
     }
@@ -135,11 +175,14 @@ final class DungeonExploreControllerNavigateDungeonTransportTest extends PublicT
         $this->assertSame($unknownTransportId, $mapContext->toArray()['focusedDungeonTransportId']);
     }
 
-    private function createClassicDungeon(): Dungeon
+    /**
+     * @param array<string, mixed> $mappingVersionAttributes
+     */
+    private function createClassicDungeon(array $mappingVersionAttributes = []): Dungeon
     {
-        return $this->createDungeon(['active' => true], mappingVersionAttributes: [
+        return $this->createDungeon(['active' => true], mappingVersionAttributes: array_merge([
             'game_version_id' => GameVersion::query()->where('key', GameVersion::GAME_VERSION_CLASSIC_ERA)->firstOrFail()->id,
-        ]);
+        ], $mappingVersionAttributes));
     }
 
     /**
