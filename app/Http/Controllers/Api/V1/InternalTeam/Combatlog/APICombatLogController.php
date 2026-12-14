@@ -29,7 +29,7 @@ class APICombatLogController extends Controller
      *     @OA\Response(response=200, description="Successful operation",
      *         @OA\JsonContent(ref="#/components/schemas/DungeonRoute")
      *     ),
-     *     @OA\Response(response=403, description="settings.publicKey names a combat log route the caller did not author")
+     *     @OA\Response(response=403, description="The caller has neither the admin nor the internal_team role, or settings.publicKey names a combat log route the caller did not author")
      * )
      */
     public function store(
@@ -57,7 +57,8 @@ class APICombatLogController extends Controller
      *
      *     @OA\Response(response=200, description="Successful operation",
      *         @OA\JsonContent(ref="#/components/schemas/CombatLogRouteRequestCorrection")
-     *     )
+     *     ),
+     *     @OA\Response(response=403, description="The caller has neither the admin nor the internal_team role")
      * )
      */
     public function correctEvents(

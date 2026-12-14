@@ -37,6 +37,7 @@ class APICombatLogControllerCombatLogRouteRegenerationAuthorizationTest extends 
         try {
             // Arrange
             $author = User::factory()->create();
+            $author->addRole(Role::ROLE_INTERNAL_TEAM);
             $this->actingAs($author);
             $original    = $this->storeOriginalRoute();
             $killZoneIds = $original->killZones()->pluck('id')->sort()->values()->all();
@@ -64,7 +65,9 @@ class APICombatLogControllerCombatLogRouteRegenerationAuthorizationTest extends 
         try {
             // Arrange
             $author = User::factory()->create();
-            $other  = User::factory()->create();
+            $author->addRole(Role::ROLE_INTERNAL_TEAM);
+            $other = User::factory()->create();
+            $other->addRole(Role::ROLE_INTERNAL_TEAM);
             $this->actingAs($author);
             $original    = $this->storeOriginalRoute();
             $killZoneIds = $original->killZones()->pluck('id')->sort()->values()->all();
@@ -96,6 +99,7 @@ class APICombatLogControllerCombatLogRouteRegenerationAuthorizationTest extends 
             $admin = User::findOrFail(1);
             $this->assertTrue($admin->hasRole(Role::ROLE_ADMIN), 'User id=1 must be admin (seed the DB).');
             $author = User::factory()->create();
+            $author->addRole(Role::ROLE_INTERNAL_TEAM);
             $this->actingAs($author);
             $original = $this->storeOriginalRoute();
             $this->actingAs($admin);
@@ -113,13 +117,14 @@ class APICombatLogControllerCombatLogRouteRegenerationAuthorizationTest extends 
     }
 
     #[Test]
-    public function store_givenNoPublicKeyAsNonAdmin_createsNewRouteForCaller(): void
+    public function store_givenNoPublicKeyAsInternalTeam_createsNewRouteForCaller(): void
     {
         $user = null;
 
         try {
             // Arrange
             $user = User::factory()->create();
+            $user->addRole(Role::ROLE_INTERNAL_TEAM);
             $this->actingAs($user);
             $postBody = $this->getJsonData(self::FIXTURE, self::FIXTURES_ROOT_DIR);
             unset($postBody['settings']['publicKey']);
