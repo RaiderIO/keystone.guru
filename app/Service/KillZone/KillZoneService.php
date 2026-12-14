@@ -4,8 +4,8 @@ namespace App\Service\KillZone;
 
 use App\Events\Models\KillZone\KillZoneChangedEvent;
 use App\Events\Models\KillZone\KillZoneDeletedEvent;
+use App\Exceptions\DungeonRoute\DungeonRouteLimitReachedException;
 use App\Http\Controllers\Traits\ChangesDungeonRoute;
-use App\Http\Controllers\Traits\EnforcesDungeonRouteLimits;
 use App\Jobs\RefreshEnemyForces;
 use App\Logic\Structs\LatLng;
 use App\Models\DungeonRoute\DungeonRoute;
@@ -27,7 +27,6 @@ use Symfony\Component\HttpKernel\Exception\HttpException;
 class KillZoneService implements KillZoneServiceInterface
 {
     use ChangesDungeonRoute;
-    use EnforcesDungeonRouteLimits;
 
     public function __construct(
         private readonly CoordinatesServiceInterface $coordinatesService,
@@ -107,7 +106,7 @@ class KillZoneService implements KillZoneServiceInterface
 
             // A location the user just placed is worth failing on, so they get feedback instead of
             // watching their marker silently disappear. 422 as a literal, like
-            // abortIfDungeonRouteLimitReached() - Teapot's Http does not expose UNPROCESSABLE_ENTITY
+            // DungeonRouteLimitReachedException - Teapot's Http does not expose UNPROCESSABLE_ENTITY
             //
             // Expected to be rare (see the dead-space note above), not impossible - reported with the
             // submitted lat/lng so an occurrence can actually be plotted against the mapping version's
@@ -172,8 +171,8 @@ class KillZoneService implements KillZoneServiceInterface
         $killZone = KillZone::with('dungeonRoute')->findOrNew($data['id'] ?? null);
 
         // Only a new pull counts against the cap; editing or reordering the pulls of a route at its cap must still work
-        if (!$killZone->exists) {
-            $this->abortIfDungeonRouteLimitReached($dungeonroute, DungeonRouteLimitType::KillZones);
+        if (!$killZone->exists && DungeonRouteLimitType::KillZones->isReachedFor($dungeonroute)) {
+            throw new DungeonRouteLimitReachedException(DungeonRouteLimitType::KillZones);
         }
 
         // Must happen before the row is written - the database may never hold a facade floor
