@@ -7,6 +7,7 @@ import {resolveVersion} from './version.mjs';
 import {precompileHandlebars} from './handlebars.mjs';
 import {buildLangBundles} from './lang.mjs';
 import {buildConcatBundles} from './concat.mjs';
+import {assertInlineRegistry} from './inline-registry.mjs';
 import {buildCssBundle} from './css-concat.mjs';
 import {copyStaticAssets} from './copy.mjs';
 import {buildAppBundle} from './app.mjs';
@@ -38,6 +39,7 @@ if (watch) {
 function runBuildSteps() {
     time('handlebars', () => precompileHandlebars(rootDir, production));
     time('lang', () => buildLangBundles(rootDir, version, production));
+    time('inline registry check', () => assertInlineRegistry(rootDir));
     time('js concat', () => buildConcatBundles(rootDir, version, production));
     time('css concat', () => buildCssBundle(rootDir, version, production));
     time('copy', () => copyStaticAssets(rootDir));
@@ -66,7 +68,10 @@ function watchBuildSteps() {
         {
             name: 'js concat',
             paths: ['resources/assets/js/custom', 'resources/assets/lib'],
-            run: () => buildConcatBundles(rootDir, version, production),
+            run: () => {
+                assertInlineRegistry(rootDir);
+                buildConcatBundles(rootDir, version, production);
+            },
         },
         {
             name: 'app bundle',
