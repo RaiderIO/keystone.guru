@@ -78,7 +78,7 @@ class Signalable {
     /**
      * Stop listening to a signal.
      * @param {string|array} name The name of the event you want to stop listening to.
-     * @param {object} listener Whoever you are and what you used to register yourself with.
+     * @param {object} listener The listener object given to register().
      * @param {callable|null} fn The function you wish to unregister. Null to remove everything.
      */
     unregister(name, listener, fn = null) {

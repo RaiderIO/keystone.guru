@@ -938,7 +938,7 @@ class MapObject extends Signalable {
     /**
      * Sets the synced state of the map object. Will adjust the colors of the layer if colors are set.
      * @param {Boolean} value True to set the status to synced, false to unsynced.
-     * @param {Boolean} massSave True if the source of this change was a mass save action.
+     * @param {Boolean} massSave True during a mass save action.
      */
     setSynced(value, massSave = false) {
         console.assert(this instanceof MapObject, 'this is not a MapObject', this);

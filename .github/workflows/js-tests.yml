@@ -45,7 +45,15 @@ jobs:
         run: npm run typecheck
 
       - name: Check the @ts-nocheck baseline only shrinks
-        run: node scripts/ci/ts-nocheck-baseline.mjs
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          if [ -n "$BASE_REF" ]; then
+            git fetch --no-tags --depth=1 origin "$BASE_REF"
+            node scripts/ci/ts-nocheck-baseline.mjs --base-ref FETCH_HEAD
+          else
+            node scripts/ci/ts-nocheck-baseline.mjs
+          fi
 
       - name: Run Vitest
         run: npm test
