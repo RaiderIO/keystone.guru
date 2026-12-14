@@ -239,7 +239,7 @@ class MappingService implements MappingServiceInterface
             if ($match === null) {
                 $match     = $candidate;
                 $matchDate = $candidateDate;
-            } elseif ($matchDate !== null && $candidateDate->equalTo($matchDate)) {
+            } elseif ($candidateDate->equalTo($matchDate)) {
                 // Same imported-from date, higher version (candidates are ordered version asc) wins.
                 $match = $candidate;
             } else {

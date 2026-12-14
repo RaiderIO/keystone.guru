@@ -262,8 +262,9 @@ final class EnsureHeroThumbnailsTest extends PublicTestCase
 
             // Assert
             $this->assertVariantsRemaining($thumbnails, [DungeonRouteThumbnailVariant::Hero]);
-            self::assertNotNull($dungeonRoute->refresh()->last_hero_at);
-            $this->assertTrue($dungeonRoute->refresh()->last_hero_at->isToday());
+            $lastHeroAt = $dungeonRoute->refresh()->last_hero_at;
+            self::assertNotNull($lastHeroAt);
+            $this->assertTrue($lastHeroAt->isToday());
         } finally {
             $this->deleteThumbnails($thumbnails);
             $dungeonRoute->delete();

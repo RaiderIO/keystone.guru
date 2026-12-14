@@ -133,7 +133,7 @@
         "phpunit/phpunit": "^13.5",
         "rector/rector": "^2.2",
         "spaze/phpstan-disallowed-calls": "^4.15",
-        "swoole/ide-helper": "~6.2.5",
+        "swoole/ide-helper": "~6.3.1",
         "vildanbina/laravel-auto-translation": "dev-main"
     },
     "autoload": {

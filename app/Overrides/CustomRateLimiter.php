@@ -7,11 +7,6 @@ use Override;
 
 class CustomRateLimiter extends BaseRateLimiter
 {
-    public function __construct($cache)
-    {
-        parent::__construct($cache);
-    }
-
     #[Override]
     public function cleanRateLimiterKey($key): string
     {
