@@ -278,7 +278,7 @@ services:
       - keystone.guru
 
   php-redis-admin:
-    image: erikdubbelboer/phpredisadmin:1.28.0
+    image: erikdubbelboer/phpredisadmin:1.29.0
     container_name: keystone.guru-php-redis-admin
     depends_on:
       - redis
