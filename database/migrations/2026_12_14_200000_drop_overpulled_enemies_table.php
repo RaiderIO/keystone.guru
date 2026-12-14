@@ -58,7 +58,6 @@ return new class extends Migration {
                 SELECT 1
                 FROM `overpulled_enemies` `oe`
                 WHERE `oe`.`live_session_id` = `lsoe`.`live_session_id`
-                  AND `oe`.`kill_zone_id` = `lsoe`.`kill_zone_id`
                   AND `oe`.`npc_id` <=> `lsoe`.`npc_id`
                   AND `oe`.`mdt_id` <=> `lsoe`.`mdt_id`
             )

@@ -13,7 +13,7 @@ use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
 
 /**
- * `overpulled_enemies` is about to be dropped; nothing may read or write it any more.
+ * Nothing may query the legacy `overpulled_enemies` table.
  */
 #[Group('LiveSession')]
 final class LiveSessionOverpulledEnemyTest extends PublicTestCase

@@ -7,6 +7,7 @@ use App\Models\Enemy;
 use App\Models\LiveSession\LiveSession;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Override;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
@@ -22,6 +23,14 @@ final class DropOverpulledEnemiesTableTest extends PublicTestCase
     private const string MIGRATION = 'migrations/2026_12_14_200000_drop_overpulled_enemies_table.php';
 
     private const int UNMATCHED_NPC_ID = 987654;
+
+    #[Override]
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        Schema::dropIfExists('overpulled_enemies');
+    }
 
     #[Test]
     public function up_givenTheOverpulledEnemiesTable_dropsIt(): void
@@ -48,9 +57,10 @@ final class DropOverpulledEnemiesTableTest extends PublicTestCase
     {
         // Arrange
         $migration   = require database_path(self::MIGRATION);
-        $liveSession = LiveSession::factory()->create();
+        $liveSession = null;
 
         try {
+            $liveSession = LiveSession::factory()->create();
             $migration->down();
             $id = DB::table('live_session_overpulled_enemies')->insertGetId([
                 'live_session_id' => $liveSession->id,
@@ -130,17 +140,19 @@ final class DropOverpulledEnemiesTableTest extends PublicTestCase
     {
         // Arrange
         $migration   = require database_path(self::MIGRATION);
-        $liveSession = LiveSession::factory()->create();
-        /** @var Enemy|null $enemy */
-        $enemy = Enemy::query()
-            ->where('mapping_version_id', $liveSession->dungeonRoute->mapping_version_id)
-            ->whereNotNull('npc_id')
-            ->whereNotNull('mdt_id')
-            ->orderBy('id')
-            ->first();
-        $this->assertNotNull($enemy);
+        $liveSession = null;
 
         try {
+            $liveSession = LiveSession::factory()->create();
+            /** @var Enemy|null $enemy */
+            $enemy = Enemy::query()
+                ->where('mapping_version_id', $liveSession->dungeonRoute->mapping_version_id)
+                ->whereNotNull('npc_id')
+                ->whereNotNull('mdt_id')
+                ->orderBy('id')
+                ->first();
+            $this->assertNotNull($enemy);
+
             DB::table('live_session_overpulled_enemies')->insert([
                 [
                     'live_session_id' => $liveSession->id,
@@ -182,9 +194,10 @@ final class DropOverpulledEnemiesTableTest extends PublicTestCase
     {
         // Arrange
         $migration   = require database_path(self::MIGRATION);
-        $liveSession = LiveSession::factory()->create();
+        $liveSession = null;
 
         try {
+            $liveSession = LiveSession::factory()->create();
             DB::table('live_session_overpulled_enemies')->insert([
                 'live_session_id' => $liveSession->id,
                 'kill_zone_id'    => 111,
@@ -210,9 +223,10 @@ final class DropOverpulledEnemiesTableTest extends PublicTestCase
     {
         // Arrange
         $migration   = require database_path(self::MIGRATION);
-        $liveSession = LiveSession::factory()->create();
+        $liveSession = null;
 
         try {
+            $liveSession = LiveSession::factory()->create();
             DB::table('live_session_overpulled_enemies')->insert([
                 [
                     'live_session_id' => $liveSession->id,
@@ -243,6 +257,41 @@ final class DropOverpulledEnemiesTableTest extends PublicTestCase
         }
     }
 
+    #[Test]
+    public function down_givenTheEnemyAlreadyCopiedUnderAnotherKillZone_keepsTheCopy(): void
+    {
+        // Arrange
+        $migration   = require database_path(self::MIGRATION);
+        $liveSession = null;
+
+        try {
+            $liveSession = LiveSession::factory()->create();
+            $migration->down();
+            DB::table('overpulled_enemies')->insert([
+                'live_session_id' => $liveSession->id,
+                'kill_zone_id'    => 110,
+                'npc_id'          => self::UNMATCHED_NPC_ID,
+                'mdt_id'          => 1,
+                'enemy_id'        => 0,
+            ]);
+            DB::table('live_session_overpulled_enemies')->insert([
+                'live_session_id' => $liveSession->id,
+                'kill_zone_id'    => 111,
+                'npc_id'          => self::UNMATCHED_NPC_ID,
+                'mdt_id'          => 1,
+            ]);
+
+            // Act
+            $migration->down();
+
+            // Assert
+            $this->assertSame([[110, self::UNMATCHED_NPC_ID, 1, 0]], $this->getOverpulledEnemyRows($liveSession));
+        } finally {
+            $migration->up();
+            $this->deleteLiveSession($liveSession);
+        }
+    }
+
     /**
      * @return array<int, array{int, int, int, int}>
      */
@@ -256,8 +305,12 @@ final class DropOverpulledEnemiesTableTest extends PublicTestCase
             ->all();
     }
 
-    private function deleteLiveSession(LiveSession $liveSession): void
+    private function deleteLiveSession(?LiveSession $liveSession): void
     {
+        if ($liveSession === null) {
+            return;
+        }
+
         DB::table('live_session_overpulled_enemies')->where('live_session_id', $liveSession->id)->delete();
         LiveSession::query()->whereKey($liveSession->id)->delete();
         DungeonRoute::query()->whereKey($liveSession->dungeon_route_id)->first()?->delete();
