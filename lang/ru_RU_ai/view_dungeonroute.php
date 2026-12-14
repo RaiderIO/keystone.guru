@@ -25,7 +25,7 @@ return [
         ],
         'discover' => [
             'title'                  => 'Маршруты',
-            'title_named'            => '',
+            'title_named'            => 'Маршруты: :name',
             'popular'                => 'Популярные маршруты',
             'newly_published_routes' => 'Новые маршруты',
         ],
@@ -69,17 +69,17 @@ return [
         'header' => 'Новый временный маршрут',
     ],
     'compare' => [
-        'title'                   => '',
-        'linkpreview_description' => '',
+        'title'                   => 'Сравнение маршрутов - :dungeon',
+        'linkpreview_description' => 'Сравнение маршрутов М+ (:count) для подземелья «:dungeon» на одной карте.',
     ],
     'compareinvalid' => [
-        'title'   => '',
-        'explain' => '',
+        'title'   => 'Эти маршруты нельзя сравнить',
+        'explain' => 'В ссылке указаны маршруты, которые нельзя показать вместе на одной карте:',
     ],
     'compareembed' => [
-        'header_title' => '',
-        'select_floor' => '',
-        'view_compare' => '',
+        'header_title' => 'Маршрутов: :count - :dungeon',
+        'select_floor' => 'Выбрать уровень',
+        'view_compare' => 'Сравнить',
     ],
     'view' => [
         'any'                                     => 'Все',

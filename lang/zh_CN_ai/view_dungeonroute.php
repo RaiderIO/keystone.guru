@@ -25,7 +25,7 @@ return [
         ],
         'discover' => [
             'title'                  => '路线',
-            'title_named'            => '',
+            'title_named'            => ':name 路线',
             'popular'                => '热门路线',
             'newly_published_routes' => '新发布的路线',
         ],
@@ -69,17 +69,17 @@ return [
         'header' => '新临时路线',
     ],
     'compare' => [
-        'title'                   => '',
-        'linkpreview_description' => '',
+        'title'                   => '比较路线 - :dungeon',
+        'linkpreview_description' => '在同一张地图上比较 :dungeon 的 :count 条 M+ 路线。',
     ],
     'compareinvalid' => [
-        'title'   => '',
-        'explain' => '',
+        'title'   => '这些路线无法比较',
+        'explain' => '该链接中包含无法在同一张地图上一起显示的路线：',
     ],
     'compareembed' => [
-        'header_title' => '',
-        'select_floor' => '',
-        'view_compare' => '',
+        'header_title' => ':count 条路线 - :dungeon',
+        'select_floor' => '选择楼层',
+        'view_compare' => '比较',
     ],
     'view' => [
         'any'                                     => '任何',

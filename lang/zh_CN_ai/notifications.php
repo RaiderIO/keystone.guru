@@ -16,10 +16,10 @@ return [
         'preference' => '您收藏的路线的更改',
     ],
     'favorite_route_unavailable' => [
-        'title'            => '',
-        'body'             => '',
-        'body_unpublished' => '',
-        'preference'       => '',
+        'title'            => '您收藏的一条路线已不可用',
+        'body'             => ':title 已被删除。',
+        'body_unpublished' => ':title 已不再与您共享。',
+        'preference'       => '您收藏的路线被删除或取消发布',
     ],
     'creator_route_changed' => [
         'title'      => '您关注的创作者更新了路线',

@@ -496,8 +496,8 @@ return [
                 'title'          => 'Título',
                 'username'       => 'Nombre de usuario',
                 'compare'        => [
-                    'link'       => '',
-                    'link_title' => '',
+                    'link'       => 'Comparar seleccionadas',
+                    'link_title' => 'Abrir las rutas marcadas juntas en una página propia, para compartirlas',
                 ],
             ],
             'elements' => [
@@ -706,9 +706,9 @@ return [
                 'delete_killzone'  => 'Eliminar pull',
             ],
             'routelegend' => [
-                'label'             => '',
-                'differences'       => '',
-                'differences_title' => '',
+                'label'             => 'Rutas en el mapa',
+                'differences'       => 'Diferencias',
+                'differences_title' => 'Rodea en gris los enemigos que todas las rutas mostradas incluyen en sus pulls, para que destaquen los que solo incluyen algunas. Requiere dos o más rutas mostradas.',
             ],
             'view' => [
                 'edit_this_route_title'          => 'Editar',

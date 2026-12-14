@@ -148,7 +148,7 @@ return [
         'error' => [
             'floor_not_found_in_dungeon' => '던전에 속하지 않는 층',
             'not_found'                  => '찾을 수 없음',
-            'unexpected'                 => '',
+            'unexpected'                 => '예기치 않은 오류가 발생했습니다. 나중에 다시 시도하세요.',
         ],
     ],
     'killzone' => [

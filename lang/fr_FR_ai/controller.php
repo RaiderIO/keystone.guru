@@ -148,7 +148,7 @@ return [
         'error' => [
             'floor_not_found_in_dungeon' => 'Étage non inclus dans le donjon',
             'not_found'                  => 'Non trouvé',
-            'unexpected'                 => '',
+            'unexpected'                 => 'Une erreur inattendue s\'est produite. Veuillez réessayer plus tard.',
         ],
     ],
     'killzone' => [

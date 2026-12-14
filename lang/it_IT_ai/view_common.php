@@ -496,8 +496,8 @@ return [
                 'title'          => 'Titolo',
                 'username'       => 'Nome utente',
                 'compare'        => [
-                    'link'       => '',
-                    'link_title' => '',
+                    'link'       => 'Confronta selezionati',
+                    'link_title' => 'Apri i percorsi spuntati insieme in una pagina dedicata, da condividere',
                 ],
             ],
             'elements' => [
@@ -706,9 +706,9 @@ return [
                 'delete_killzone'  => 'Elimina pull',
             ],
             'routelegend' => [
-                'label'             => '',
-                'differences'       => '',
-                'differences_title' => '',
+                'label'             => 'Percorsi sulla mappa',
+                'differences'       => 'Differenze',
+                'differences_title' => 'Cerchia di grigio i nemici che tutti i percorsi mostrati includono nei loro pull, così risaltano quelli inclusi solo da alcuni. Richiede due o più percorsi mostrati.',
             ],
             'view' => [
                 'edit_this_route_title'          => 'Modifica',

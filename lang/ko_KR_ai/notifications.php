@@ -16,10 +16,10 @@ return [
         'preference' => '즐겨찾기한 경로의 변경 사항',
     ],
     'favorite_route_unavailable' => [
-        'title'            => '',
-        'body'             => '',
-        'body_unpublished' => '',
-        'preference'       => '',
+        'title'            => '즐겨찾기한 경로를 더 이상 이용할 수 없습니다',
+        'body'             => ':title 경로가 삭제되었습니다.',
+        'body_unpublished' => ':title 경로가 더 이상 공유되지 않습니다.',
+        'preference'       => '즐겨찾기한 경로의 삭제 또는 발행 취소',
     ],
     'creator_route_changed' => [
         'title'      => '팔로우하는 제작자가 경로를 업데이트했습니다',

@@ -25,7 +25,7 @@ return [
         ],
         'discover' => [
             'title'                  => 'Routen',
-            'title_named'            => '',
+            'title_named'            => 'Routen für :name',
             'popular'                => 'Beliebte Routen',
             'newly_published_routes' => 'Neu veröffentlichte Routen',
         ],
@@ -69,17 +69,17 @@ return [
         'header' => 'Neue temporäre Route',
     ],
     'compare' => [
-        'title'                   => '',
-        'linkpreview_description' => '',
+        'title'                   => 'Routen vergleichen - :dungeon',
+        'linkpreview_description' => 'Vergleiche :count M+-Routen für :dungeon auf einer Karte.',
     ],
     'compareinvalid' => [
-        'title'   => '',
-        'explain' => '',
+        'title'   => 'Diese Routen können nicht verglichen werden',
+        'explain' => 'Der Link nennt Routen, die nicht zusammen auf einer Karte angezeigt werden können:',
     ],
     'compareembed' => [
-        'header_title' => '',
-        'select_floor' => '',
-        'view_compare' => '',
+        'header_title' => ':count Routen - :dungeon',
+        'select_floor' => 'Etage auswählen',
+        'view_compare' => 'Vergleichen',
     ],
     'view' => [
         'any'                                     => 'Jeder',

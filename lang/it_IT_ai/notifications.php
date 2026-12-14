@@ -16,10 +16,10 @@ return [
         'preference' => 'Modifiche ai percorsi nei tuoi preferiti',
     ],
     'favorite_route_unavailable' => [
-        'title'            => '',
-        'body'             => '',
-        'body_unpublished' => '',
-        'preference'       => '',
+        'title'            => 'Un percorso nei tuoi preferiti non è più disponibile',
+        'body'             => ':title è stato eliminato.',
+        'body_unpublished' => ':title non è più condiviso con te.',
+        'preference'       => 'Percorsi nei tuoi preferiti eliminati o non più pubblicati',
     ],
     'creator_route_changed' => [
         'title'      => 'Un creatore che segui ha aggiornato i suoi percorsi',

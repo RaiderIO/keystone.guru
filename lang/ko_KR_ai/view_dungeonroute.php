@@ -25,7 +25,7 @@ return [
         ],
         'discover' => [
             'title'                  => '경로',
-            'title_named'            => '',
+            'title_named'            => ':name 경로',
             'popular'                => '인기 있는 경로',
             'newly_published_routes' => '새로 게시된 경로',
         ],
@@ -69,17 +69,17 @@ return [
         'header' => '새 임시 경로',
     ],
     'compare' => [
-        'title'                   => '',
-        'linkpreview_description' => '',
+        'title'                   => '경로 비교 - :dungeon',
+        'linkpreview_description' => ':dungeon의 M+ 경로 :count개를 한 지도에서 비교합니다.',
     ],
     'compareinvalid' => [
-        'title'   => '',
-        'explain' => '',
+        'title'   => '이 경로들은 비교할 수 없습니다',
+        'explain' => '링크에 한 지도에 함께 표시할 수 없는 경로가 포함되어 있습니다:',
     ],
     'compareembed' => [
-        'header_title' => '',
-        'select_floor' => '',
-        'view_compare' => '',
+        'header_title' => '경로 :count개 - :dungeon',
+        'select_floor' => '층 선택',
+        'view_compare' => '비교',
     ],
     'view' => [
         'any'                                     => '아무것이나',

@@ -16,10 +16,10 @@ return [
         'preference' => 'Änderungen an Routen in deinen Favoriten',
     ],
     'favorite_route_unavailable' => [
-        'title'            => '',
-        'body'             => '',
-        'body_unpublished' => '',
-        'preference'       => '',
+        'title'            => 'Eine Route aus deinen Favoriten ist nicht mehr verfügbar',
+        'body'             => ':title wurde gelöscht.',
+        'body_unpublished' => ':title wird nicht mehr mit dir geteilt.',
+        'preference'       => 'Gelöschte oder nicht mehr veröffentlichte Routen aus deinen Favoriten',
     ],
     'creator_route_changed' => [
         'title'      => 'Ein Creator, dem du folgst, hat seine Routen aktualisiert',

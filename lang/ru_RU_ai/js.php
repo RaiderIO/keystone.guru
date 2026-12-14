@@ -327,7 +327,7 @@ return [
     'dungeontransport_link_key_label'                                      => 'Ключ связи (связывает транспорт в разных подземельях)',
     'dungeontransport_to_floor_label'                                      => ':text (на уровень «:floor»)',
     'dungeontransport_go_to_dungeon_label'                                 => 'Перейти: :dungeon',
-    'dungeontransport_to_dungeon_floor_label'                              => '',
+    'dungeontransport_to_dungeon_floor_label'                              => ':text (на уровень «:floor», :dungeon)',
     'dungeontransport_draw_path_label'                                     => 'Путь',
     'dungeontransport_draw_path_button_text_label'                         => 'Нарисовать путь',
     'dungeontransport_clear_path_label'                                    => 'Удалить путь',
@@ -613,16 +613,16 @@ return [
     'dungeonroute_picker_delete_gone'         => 'Часть этих маршрутов уже была удалена (:count). Остальные по-прежнему выбраны.',
 
     // Route search, several routes shown together
-    'dungeonroute_search_compare_max_routes'            => '',
-    'dungeonroute_search_compare_other_mapping_version' => '',
+    'dungeonroute_search_compare_max_routes'            => 'Одновременно можно показать не более :max маршрутов. Снимите отметку с одного, чтобы показать другой.',
+    'dungeonroute_search_compare_other_mapping_version' => 'Этот маршрут создан на другой версии карты, поэтому его нельзя показать вместе с этими маршрутами.',
 
     // The legend of the routes shown together on one map
-    'route_legend_hide_route'      => '',
-    'route_legend_show_route'      => '',
-    'route_legend_open_route'      => '',
-    'route_legend_author'          => '',
-    'route_legend_only_here'       => '',
-    'route_legend_only_here_title' => '',
+    'route_legend_hide_route'      => 'Скрыть маршрут «:title»',
+    'route_legend_show_route'      => 'Показать маршрут «:title»',
+    'route_legend_open_route'      => 'Открыть маршрут «:title» в новой вкладке',
+    'route_legend_author'          => 'Автор: :name',
+    'route_legend_only_here'       => 'Только здесь: :count',
+    'route_legend_only_here_title' => 'Враги, которые не входят в пулы ни одного из других показанных маршрутов',
 
     // MDT import
     'import_notes_label'              => 'Импорт заметки',

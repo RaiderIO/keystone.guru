@@ -25,7 +25,7 @@ return [
         ],
         'discover' => [
             'title'                  => 'Itinéraires',
-            'title_named'            => '',
+            'title_named'            => 'Itinéraires de :name',
             'popular'                => 'Itinéraires populaires',
             'newly_published_routes' => 'Itinéraires nouvellement publiés',
         ],
@@ -69,17 +69,17 @@ return [
         'header' => 'Nouvelle route temporaire',
     ],
     'compare' => [
-        'title'                   => '',
-        'linkpreview_description' => '',
+        'title'                   => 'Comparer des itinéraires - :dungeon',
+        'linkpreview_description' => 'Comparez :count itinéraires M+ pour :dungeon sur une seule carte.',
     ],
     'compareinvalid' => [
-        'title'   => '',
-        'explain' => '',
+        'title'   => 'Ces itinéraires ne peuvent pas être comparés',
+        'explain' => 'Le lien désigne des itinéraires qui ne peuvent pas être affichés ensemble sur une même carte :',
     ],
     'compareembed' => [
-        'header_title' => '',
-        'select_floor' => '',
-        'view_compare' => '',
+        'header_title' => ':count itinéraires - :dungeon',
+        'select_floor' => 'Sélectionner l\'étage',
+        'view_compare' => 'Comparer',
     ],
     'view' => [
         'any'                                     => 'N\'importe lequel',

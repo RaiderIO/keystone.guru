@@ -25,7 +25,7 @@ return [
         ],
         'discover' => [
             'title'                  => 'Rotas',
-            'title_named'            => '',
+            'title_named'            => 'Rotas de :name',
             'popular'                => 'Rotas populares',
             'newly_published_routes' => 'Rotas recém-publicadas',
         ],
@@ -69,17 +69,17 @@ return [
         'header' => 'Nova rota temporária',
     ],
     'compare' => [
-        'title'                   => '',
-        'linkpreview_description' => '',
+        'title'                   => 'Comparar rotas - :dungeon',
+        'linkpreview_description' => 'Compare :count rotas M+ para :dungeon em um único mapa.',
     ],
     'compareinvalid' => [
-        'title'   => '',
-        'explain' => '',
+        'title'   => 'Estas rotas não podem ser comparadas',
+        'explain' => 'O link indica rotas que não podem ser exibidas juntas em um único mapa:',
     ],
     'compareembed' => [
-        'header_title' => '',
-        'select_floor' => '',
-        'view_compare' => '',
+        'header_title' => ':count rotas - :dungeon',
+        'select_floor' => 'Selecionar andar',
+        'view_compare' => 'Comparar',
     ],
     'view' => [
         'any'                                     => 'Qualquer',

@@ -496,8 +496,8 @@ return [
                 'title'          => 'Titel',
                 'username'       => 'Benutzername',
                 'compare'        => [
-                    'link'       => '',
-                    'link_title' => '',
+                    'link'       => 'Ausgewählte vergleichen',
+                    'link_title' => 'Die angehakten Routen gemeinsam auf einer eigenen Seite öffnen, um sie zu teilen',
                 ],
             ],
             'elements' => [
@@ -706,9 +706,9 @@ return [
                 'delete_killzone'  => 'Zug löschen',
             ],
             'routelegend' => [
-                'label'             => '',
-                'differences'       => '',
-                'differences_title' => '',
+                'label'             => 'Routen auf der Karte',
+                'differences'       => 'Unterschiede',
+                'differences_title' => 'Umrandet die Gegner, die jede angezeigte Route pullt, grau, damit die hervorstechen, die nur einige davon pullen. Erfordert zwei oder mehr angezeigte Routen.',
             ],
             'view' => [
                 'edit_this_route_title'          => 'Bearbeiten',

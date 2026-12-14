@@ -25,7 +25,7 @@ return [
         ],
         'discover' => [
             'title'                  => 'Percorsi',
-            'title_named'            => '',
+            'title_named'            => 'Percorsi di :name',
             'popular'                => 'Percorsi popolari',
             'newly_published_routes' => 'Percorsi appena pubblicati',
         ],
@@ -69,17 +69,17 @@ return [
         'header' => 'Nuovo percorso temporaneo',
     ],
     'compare' => [
-        'title'                   => '',
-        'linkpreview_description' => '',
+        'title'                   => 'Confronta percorsi - :dungeon',
+        'linkpreview_description' => 'Confronta :count percorsi M+ per :dungeon su un\'unica mappa.',
     ],
     'compareinvalid' => [
-        'title'   => '',
-        'explain' => '',
+        'title'   => 'Questi percorsi non possono essere confrontati',
+        'explain' => 'Il link indica percorsi che non possono essere mostrati insieme su un\'unica mappa:',
     ],
     'compareembed' => [
-        'header_title' => '',
-        'select_floor' => '',
-        'view_compare' => '',
+        'header_title' => ':count percorsi - :dungeon',
+        'select_floor' => 'Seleziona piano',
+        'view_compare' => 'Confronta',
     ],
     'view' => [
         'any'                                     => 'Qualsiasi',

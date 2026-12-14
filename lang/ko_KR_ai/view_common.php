@@ -496,8 +496,8 @@ return [
                 'title'          => '제목',
                 'username'       => '사용자 이름',
                 'compare'        => [
-                    'link'       => '',
-                    'link_title' => '',
+                    'link'       => '선택 항목 비교',
+                    'link_title' => '선택한 경로를 별도 페이지에서 함께 열어 공유합니다',
                 ],
             ],
             'elements' => [
@@ -706,9 +706,9 @@ return [
                 'delete_killzone'  => '풀 삭제',
             ],
             'routelegend' => [
-                'label'             => '',
-                'differences'       => '',
-                'differences_title' => '',
+                'label'             => '지도에 표시된 경로',
+                'differences'       => '차이점',
+                'differences_title' => '표시된 모든 경로의 풀에 포함된 적을 회색 테두리로 표시하여, 일부 경로에만 포함된 적이 눈에 띄게 합니다. 표시된 경로가 두 개 이상 필요합니다.',
             ],
             'view' => [
                 'edit_this_route_title'          => '편집',

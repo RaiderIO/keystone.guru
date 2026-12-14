@@ -16,10 +16,10 @@ return [
         'preference' => 'Alterações em rotas que você favoritou',
     ],
     'favorite_route_unavailable' => [
-        'title'            => '',
-        'body'             => '',
-        'body_unpublished' => '',
-        'preference'       => '',
+        'title'            => 'Uma rota que você favoritou não está mais disponível',
+        'body'             => 'A rota :title foi excluída.',
+        'body_unpublished' => 'A rota :title não está mais compartilhada com você.',
+        'preference'       => 'Rotas que você favoritou sendo excluídas ou deixando de ser publicadas',
     ],
     'creator_route_changed' => [
         'title'      => 'Um criador que você segue atualizou as rotas dele',

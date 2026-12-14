@@ -496,8 +496,8 @@ return [
                 'title'          => '标题',
                 'username'       => '用户名',
                 'compare'        => [
-                    'link'       => '',
-                    'link_title' => '',
+                    'link'       => '比较所选路线',
+                    'link_title' => '在单独页面中一起打开已勾选的路线，以便分享',
                 ],
             ],
             'elements' => [
@@ -706,9 +706,9 @@ return [
                 'delete_killzone'  => '删除拉怪',
             ],
             'routelegend' => [
-                'label'             => '',
-                'differences'       => '',
-                'differences_title' => '',
+                'label'             => '地图上的路线',
+                'differences'       => '差异',
+                'differences_title' => '用灰色圈出所有已显示路线都会拉的敌人，以突出仅部分路线拉的敌人。需要显示两条或以上路线。',
             ],
             'view' => [
                 'edit_this_route_title'          => '编辑',

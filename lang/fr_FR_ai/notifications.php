@@ -16,10 +16,10 @@ return [
         'preference' => 'Modifications des itinéraires de vos favoris',
     ],
     'favorite_route_unavailable' => [
-        'title'            => '',
-        'body'             => '',
-        'body_unpublished' => '',
-        'preference'       => '',
+        'title'            => 'Un itinéraire de vos favoris n\'est plus disponible',
+        'body'             => ':title a été supprimé.',
+        'body_unpublished' => ':title n\'est plus partagé avec vous.',
+        'preference'       => 'Itinéraires de vos favoris supprimés ou retirés de la publication',
     ],
     'creator_route_changed' => [
         'title'      => 'Un créateur que vous suivez a mis à jour ses itinéraires',

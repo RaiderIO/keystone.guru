@@ -327,7 +327,7 @@ return [
     'dungeontransport_link_key_label'                                      => 'Clé de liaison (associe des transports entre donjons)',
     'dungeontransport_to_floor_label'                                      => ':text (vers :floor)',
     'dungeontransport_go_to_dungeon_label'                                 => 'Aller à :dungeon',
-    'dungeontransport_to_dungeon_floor_label'                              => '',
+    'dungeontransport_to_dungeon_floor_label'                              => ':text (vers :floor, :dungeon)',
     'dungeontransport_draw_path_label'                                     => 'Chemin',
     'dungeontransport_draw_path_button_text_label'                         => 'Tracer le chemin',
     'dungeontransport_clear_path_label'                                    => 'Supprimer le chemin',
@@ -613,16 +613,16 @@ return [
     'dungeonroute_picker_delete_gone'         => 'Itinéraires déjà supprimés parmi ceux-ci : :count. Les autres restent sélectionnés.',
 
     // Route search, several routes shown together
-    'dungeonroute_search_compare_max_routes'            => '',
-    'dungeonroute_search_compare_other_mapping_version' => '',
+    'dungeonroute_search_compare_max_routes'            => 'Au plus :max itinéraires peuvent être affichés ensemble. Décochez-en un pour en afficher un autre.',
+    'dungeonroute_search_compare_other_mapping_version' => 'Cet itinéraire a été créé sur une autre version de la carte : il ne peut donc pas être affiché avec ces itinéraires.',
 
     // The legend of the routes shown together on one map
-    'route_legend_hide_route'      => '',
-    'route_legend_show_route'      => '',
-    'route_legend_open_route'      => '',
-    'route_legend_author'          => '',
-    'route_legend_only_here'       => '',
-    'route_legend_only_here_title' => '',
+    'route_legend_hide_route'      => 'Masquer l\'itinéraire :title',
+    'route_legend_show_route'      => 'Afficher l\'itinéraire :title',
+    'route_legend_open_route'      => 'Ouvrir l\'itinéraire :title dans un nouvel onglet',
+    'route_legend_author'          => 'par :name',
+    'route_legend_only_here'       => 'Uniquement ici : :count',
+    'route_legend_only_here_title' => 'Ennemis qu\'aucun des autres itinéraires affichés n\'inclut dans ses pulls',
 
     // MDT import
     'import_notes_label'              => 'Notes d\'importation',
