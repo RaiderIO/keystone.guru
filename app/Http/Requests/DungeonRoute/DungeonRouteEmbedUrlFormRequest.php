@@ -2,19 +2,20 @@
 
 namespace App\Http\Requests\DungeonRoute;
 
+use App\Http\Requests\Traits\AuthorizesDungeonRoute;
 use App\Models\Mapping\MapFacadeStyle;
+use Illuminate\Auth\Access\Response;
 use Illuminate\Validation\Rule;
 use Override;
 
 class DungeonRouteEmbedUrlFormRequest extends DungeonRouteBaseUrlFormRequest
 {
-    /**
-     * Determine if the user is authorized to make this request.
-     */
+    use AuthorizesDungeonRoute;
+
     #[Override]
-    public function authorize(): bool
+    public function authorize(): bool|Response
     {
-        return true;
+        return $this->inspectDungeonRoute('embed');
     }
 
     /**

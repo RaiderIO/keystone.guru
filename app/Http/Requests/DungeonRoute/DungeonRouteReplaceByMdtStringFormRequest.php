@@ -3,18 +3,50 @@
 namespace App\Http\Requests\DungeonRoute;
 
 use App\Http\Requests\MDT\ImportStringFormRequest;
+use App\Http\Requests\Traits\AuthorizesDungeonRoute;
+use App\Models\DungeonRoute\DungeonRoute;
+use Illuminate\Auth\Access\Response;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 
 class DungeonRouteReplaceByMdtStringFormRequest extends FormRequest
 {
+    use AuthorizesDungeonRoute;
+
     /**
-     * Determine if the user is authorized to make this request.
+     * The draft is a route of the original's author until it is applied, so it counts against their limit - unless
+     * it replaces the original's pending draft, which leaves the author's route count unchanged. Runs before
+     * validation: a draft id that is no positive integer is left for validation to reject.
      */
-    public function authorize(): bool
+    public function authorize(): Response
     {
-        // The controller authorizes against the bound route
-        return true;
+        $edit = $this->inspectDungeonRoute('edit');
+        if ($edit->denied()) {
+            return $edit;
+        }
+
+        $discardExistingDraftId = $this->input('discard_existing_draft_id');
+        if ($discardExistingDraftId !== null
+            && filter_var($discardExistingDraftId, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) === false) {
+            return Response::allow();
+        }
+
+        $dungeonRoute          = $this->getBoundDungeonRoute();
+        $author                = $dungeonRoute->author;
+        $replacesExistingDraft = $discardExistingDraftId !== null && DungeonRoute::query()
+            ->whereKey((int)$discardExistingDraftId)
+            ->where('upgrade_of_dungeon_route_id', $dungeonRoute->id)
+            ->exists();
+
+        if ($author === null || (!$replacesExistingDraft && Gate::forUser($author)->denies('create', DungeonRoute::class))) {
+            return Response::deny(sprintf(
+                __('view_dungeonroute.limitreached.limit_reached_description'),
+                config('keystoneguru.registered_user_dungeonroute_limit'),
+            ));
+        }
+
+        return Response::allow();
     }
 
     /**

@@ -3,11 +3,14 @@
 namespace App\Http\Controllers\DungeonRoute;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\DungeonRoute\DungeonRouteDiscoverDungeonFormRequest;
+use App\Http\Requests\DungeonRoute\DungeonRouteDiscoverExpansionFormRequest;
+use App\Http\Requests\DungeonRoute\DungeonRouteDiscoverGameVersionFormRequest;
+use App\Http\Requests\DungeonRoute\DungeonRouteDiscoverSeasonFormRequest;
 use App\Models\Dungeon;
 use App\Models\Expansion;
 use App\Models\GameServerRegion;
 use App\Models\GameVersion\GameVersion;
-use App\Models\Season;
 use App\Models\Team;
 use App\Repositories\Database\DungeonRoute\Dtos\WeeklyRoute;
 use App\Repositories\Interfaces\DungeonRoute\DungeonRouteRepositoryInterface;
@@ -18,12 +21,10 @@ use App\Service\DungeonRoute\ThumbnailServiceInterface;
 use App\Service\GameVersion\GameVersionServiceInterface;
 use App\Service\Season\SeasonServiceInterface;
 use Exception;
-use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Contracts\View\Factory;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
 class DungeonRouteDiscoverController extends Controller
@@ -60,24 +61,21 @@ class DungeonRouteDiscoverController extends Controller
     /**
      * @return Application|Factory|\Illuminate\Contracts\View\View|RedirectResponse
      *
-     * @throws AuthorizationException
      * @throws Exception
      */
     public function discoverSeason(
-        GameVersion               $gameVersion,
-        string                    $seasonIndex,
-        DiscoverServiceInterface  $discoverService,
-        ThumbnailServiceInterface $thumbnailService,
+        DungeonRouteDiscoverSeasonFormRequest $request,
+        GameVersion                           $gameVersion,
+        string                                $seasonIndex,
+        DiscoverServiceInterface              $discoverService,
+        ThumbnailServiceInterface             $thumbnailService,
     ) {
         // Redirect to the default game version (retail, which DOES have seasons and is active)
         if (!$gameVersion->has_seasons) {
             return redirect()->route('dungeonroutes');
         }
 
-        $season = Season::where('expansion_id', $gameVersion->expansion_id)->where('index', $seasonIndex)->firstOrFail();
-
-        Gate::authorize('view', $gameVersion);
-        Gate::authorize('view', [Season::class, $season]);
+        $season = $request->getSeason();
 
         $discoverService = $discoverService
             ->withGameVersion($gameVersion)
@@ -105,24 +103,20 @@ class DungeonRouteDiscoverController extends Controller
 
     /**
      * @return Factory|View|RedirectResponse
-     *
-     * @throws AuthorizationException
      */
     public function discoverSeasonPopular(
-        GameVersion               $gameVersion,
-        string                    $seasonIndex,
-        DiscoverServiceInterface  $discoverService,
-        ThumbnailServiceInterface $thumbnailService,
+        DungeonRouteDiscoverSeasonFormRequest $request,
+        GameVersion                           $gameVersion,
+        string                                $seasonIndex,
+        DiscoverServiceInterface              $discoverService,
+        ThumbnailServiceInterface             $thumbnailService,
     ) {
         // Redirect to the default game version (retail, which DOES have seasons and is active)
         if (!$gameVersion->has_seasons) {
             return redirect()->route('dungeonroutes');
         }
 
-        $season = Season::where('expansion_id', $gameVersion->expansion_id)->where('index', $seasonIndex)->firstOrFail();
-
-        Gate::authorize('view', $gameVersion);
-        Gate::authorize('view', [Season::class, $season]);
+        $season = $request->getSeason();
 
         $dungeonRoutes = $discoverService
             ->withGameVersion($gameVersion)
@@ -146,24 +140,20 @@ class DungeonRouteDiscoverController extends Controller
 
     /**
      * @return Factory|View|RedirectResponse
-     *
-     * @throws AuthorizationException
      */
     public function discoverSeasonNew(
-        GameVersion               $gameVersion,
-        string                    $seasonIndex,
-        DiscoverServiceInterface  $discoverService,
-        ThumbnailServiceInterface $thumbnailService,
+        DungeonRouteDiscoverSeasonFormRequest $request,
+        GameVersion                           $gameVersion,
+        string                                $seasonIndex,
+        DiscoverServiceInterface              $discoverService,
+        ThumbnailServiceInterface             $thumbnailService,
     ) {
         // Redirect to the default game version (retail, which DOES have seasons and is active)
         if (!$gameVersion->has_seasons) {
             return redirect()->route('dungeonroutes');
         }
 
-        $season = Season::where('expansion_id', $gameVersion->expansion_id)->where('index', $seasonIndex)->firstOrFail();
-
-        Gate::authorize('view', $gameVersion);
-        Gate::authorize('view', [Season::class, $season]);
+        $season = $request->getSeason();
 
         $dungeonRoutes = $discoverService
             ->withGameVersion($gameVersion)
@@ -187,17 +177,14 @@ class DungeonRouteDiscoverController extends Controller
 
     /**
      * @return Application|Factory|\Illuminate\Contracts\View\View|RedirectResponse
-     *
-     * @throws AuthorizationException
      */
     public function discoverExpansion(
-        Expansion                   $expansion,
-        DiscoverServiceInterface    $discoverService,
-        GameVersionServiceInterface $gameVersionService,
-        ThumbnailServiceInterface   $thumbnailService,
+        DungeonRouteDiscoverExpansionFormRequest $request,
+        Expansion                                $expansion,
+        DiscoverServiceInterface                 $discoverService,
+        GameVersionServiceInterface              $gameVersionService,
+        ThumbnailServiceInterface                $thumbnailService,
     ) {
-        Gate::authorize('view', $expansion);
-
         $discoverService = $discoverService->withExpansion($expansion);
 
         $gameVersion = $gameVersionService->getGameVersion(Auth::user(), app(GuestContext::class));
@@ -220,11 +207,10 @@ class DungeonRouteDiscoverController extends Controller
     }
 
     public function discoverGameVersion(
-        GameVersion             $gameVersion,
-        DungeonServiceInterface $dungeonService,
+        DungeonRouteDiscoverGameVersionFormRequest $request,
+        GameVersion                                $gameVersion,
+        DungeonServiceInterface                    $dungeonService,
     ) : RedirectResponse {
-        Gate::authorize('view', $gameVersion);
-
         $contextDungeon = $dungeonService->getDungeonContextForGameVersion($gameVersion, Auth::user(), app(GuestContext::class))
             ?? $dungeonService->getDungeonContext(Auth::user(), app(GuestContext::class));
 
@@ -235,21 +221,18 @@ class DungeonRouteDiscoverController extends Controller
     }
 
     /**
-     * @throws AuthorizationException
      * @throws Exception
      */
     public function discoverDungeon(
-        GameVersion                     $gameVersion,
-        Dungeon                         $dungeon,
-        DiscoverServiceInterface        $discoverService,
-        SeasonServiceInterface          $seasonService,
-        DungeonServiceInterface         $dungeonService,
-        DungeonRouteRepositoryInterface $dungeonRouteRepository,
-        ThumbnailServiceInterface       $thumbnailService,
+        DungeonRouteDiscoverDungeonFormRequest $request,
+        GameVersion                            $gameVersion,
+        Dungeon                                $dungeon,
+        DiscoverServiceInterface               $discoverService,
+        SeasonServiceInterface                 $seasonService,
+        DungeonServiceInterface                $dungeonService,
+        DungeonRouteRepositoryInterface        $dungeonRouteRepository,
+        ThumbnailServiceInterface              $thumbnailService,
     ): View {
-        Gate::authorize('view', $gameVersion);
-        Gate::authorize('view', $dungeon);
-
         $discoverService = $discoverService
             ->withGameVersion($gameVersion)
             ->excludeTeam(Team::getRaiderIOTeam());
@@ -292,16 +275,12 @@ class DungeonRouteDiscoverController extends Controller
         ]);
     }
 
-    /**
-     * @throws AuthorizationException
-     */
     public function discoverPopular(
-        GameVersion               $gameVersion,
-        DiscoverServiceInterface  $discoverService,
-        ThumbnailServiceInterface $thumbnailService,
+        DungeonRouteDiscoverGameVersionFormRequest $request,
+        GameVersion                                $gameVersion,
+        DiscoverServiceInterface                   $discoverService,
+        ThumbnailServiceInterface                  $thumbnailService,
     ): View {
-        Gate::authorize('view', $gameVersion);
-
         $dungeonRoutes = $discoverService
             ->withGameVersion($gameVersion)
             ->excludeTeam(Team::getRaiderIOTeam())
@@ -318,16 +297,12 @@ class DungeonRouteDiscoverController extends Controller
         ]);
     }
 
-    /**
-     * @throws AuthorizationException
-     */
     public function discoverNew(
-        GameVersion               $gameVersion,
-        DiscoverServiceInterface  $discoverService,
-        ThumbnailServiceInterface $thumbnailService,
+        DungeonRouteDiscoverGameVersionFormRequest $request,
+        GameVersion                                $gameVersion,
+        DiscoverServiceInterface                   $discoverService,
+        ThumbnailServiceInterface                  $thumbnailService,
     ): View {
-        Gate::authorize('view', $gameVersion);
-
         $dungeonRoutes = $discoverService
             ->withGameVersion($gameVersion)
             ->withLimit(config('keystoneguru.discover.limits.category'))
@@ -345,36 +320,28 @@ class DungeonRouteDiscoverController extends Controller
 
     /**
      * The popular category is folded into the base dungeon page; the URL stays crawlable.
-     *
-     * @throws AuthorizationException
      */
     public function discoverDungeonPopular(
-        GameVersion $gameVersion,
-        Dungeon     $dungeon,
+        DungeonRouteDiscoverDungeonFormRequest $request,
+        GameVersion                            $gameVersion,
+        Dungeon                                $dungeon,
     ): RedirectResponse {
         return $this->redirectToDiscoverDungeon($gameVersion, $dungeon);
     }
 
     /**
      * The new category is folded into the base dungeon page; the URL stays crawlable.
-     *
-     * @throws AuthorizationException
      */
     public function discoverDungeonNew(
-        GameVersion $gameVersion,
-        Dungeon     $dungeon,
+        DungeonRouteDiscoverDungeonFormRequest $request,
+        GameVersion                            $gameVersion,
+        Dungeon                                $dungeon,
     ): RedirectResponse {
         return $this->redirectToDiscoverDungeon($gameVersion, $dungeon);
     }
 
-    /**
-     * @throws AuthorizationException
-     */
     private function redirectToDiscoverDungeon(GameVersion $gameVersion, Dungeon $dungeon): RedirectResponse
     {
-        Gate::authorize('view', $gameVersion);
-        Gate::authorize('view', $dungeon);
-
         return redirect()->route('dungeonroutes.discoverdungeon', [
             'gameVersion' => $gameVersion,
             'dungeon'     => $dungeon,

@@ -2,17 +2,20 @@
 
 namespace App\Http\Requests\DungeonRoute;
 
+use App\Http\Requests\Traits\AuthorizesDungeonRoute;
+use Illuminate\Auth\Access\Response;
 use Override;
 
 class DungeonRoutePreviewUrlFormRequest extends DungeonRouteBaseUrlFormRequest
 {
-    /**
-     * Determine if the user is authorized to make this request.
-     */
+    use AuthorizesDungeonRoute;
+
     #[Override]
-    public function authorize(): bool
+    public function authorize(): Response
     {
-        return true;
+        $secret = $this->input('secret');
+
+        return $this->inspectDungeonRoute('preview', is_string($secret) ? $secret : '');
     }
 
     /**

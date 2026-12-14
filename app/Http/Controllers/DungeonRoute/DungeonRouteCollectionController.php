@@ -5,9 +5,13 @@ namespace App\Http\Controllers\DungeonRoute;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\DungeonRoute\DungeonRouteCollectionBrowseFormRequest;
 use App\Http\Requests\DungeonRoute\DungeonRouteCollectionCreateFormRequest;
+use App\Http\Requests\DungeonRoute\DungeonRouteCollectionDeleteFormRequest;
 use App\Http\Requests\DungeonRoute\DungeonRouteCollectionDuplicateFormRequest;
+use App\Http\Requests\DungeonRoute\DungeonRouteCollectionEditFormRequest;
 use App\Http\Requests\DungeonRoute\DungeonRouteCollectionFormRequest;
 use App\Http\Requests\DungeonRoute\DungeonRouteCollectionIndexFormRequest;
+use App\Http\Requests\DungeonRoute\DungeonRouteCollectionUpdateFormRequest;
+use App\Http\Requests\DungeonRoute\DungeonRouteCollectionViewFormRequest;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\DungeonRoute\DungeonRouteCollection;
 use App\Models\GameServerRegion;
@@ -23,15 +27,11 @@ use App\Repositories\Interfaces\Tags\TagRepositoryInterface;
 use App\Service\Dungeon\DungeonServiceInterface;
 use App\Service\DungeonRoute\DungeonRouteCollectionServiceInterface;
 use App\Service\View\RequestViewContextInterface;
-use Exception;
-use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 use Session;
 
@@ -227,18 +227,14 @@ class DungeonRouteCollectionController extends Controller
 
     /**
      * Shows the form for an existing collection.
-     *
-     * @throws AuthorizationException
      */
     public function edit(
-        Request                                           $request,
+        DungeonRouteCollectionEditFormRequest             $request,
         DungeonRouteCollection                            $dungeonRouteCollection,
         DungeonRouteCollectionServiceInterface            $dungeonRouteCollectionService,
         DungeonRouteRepositoryInterface                   $dungeonRouteRepository,
         DungeonRouteCollectionCategoryRepositoryInterface $dungeonRouteCollectionCategoryRepository,
     ): View {
-        Gate::authorize('edit', $dungeonRouteCollection);
-
         $dungeonRouteCollection->load([
             'dungeonRoutes.dungeon',
             'dungeonRoutes.mappingVersion',
@@ -296,18 +292,14 @@ class DungeonRouteCollectionController extends Controller
 
     /**
      * Updates an existing collection.
-     *
-     * @throws AuthorizationException
      */
     public function update(
-        DungeonRouteCollectionFormRequest              $request,
+        DungeonRouteCollectionUpdateFormRequest        $request,
         DungeonRouteCollection                         $dungeonRouteCollection,
         DungeonRouteCollectionRepositoryInterface      $dungeonRouteCollectionRepository,
         DungeonRouteCollectionRouteRepositoryInterface $dungeonRouteCollectionRouteRepository,
         DungeonRouteCollectionServiceInterface         $dungeonRouteCollectionService,
     ): RedirectResponse {
-        Gate::authorize('edit', $dungeonRouteCollection);
-
         $previousPublishedState = $dungeonRouteCollection->getPublishedStateName();
 
         // The collection and its routes are saved together: a failure partway through would
@@ -428,18 +420,10 @@ class DungeonRouteCollectionController extends Controller
 
     /**
      * Deletes an existing collection.
-     *
-     * @throws AuthorizationException
      */
-    public function delete(Request $request, DungeonRouteCollection $dungeonRouteCollection): RedirectResponse
+    public function delete(DungeonRouteCollectionDeleteFormRequest $request, DungeonRouteCollection $dungeonRouteCollection): RedirectResponse
     {
-        Gate::authorize('delete', $dungeonRouteCollection);
-
-        try {
-            $dungeonRouteCollection->delete();
-        } catch (Exception) {
-            abort(500);
-        }
+        $dungeonRouteCollection->delete();
 
         Session::flash('status', __('controller.dungeonroutecollection.flash.collection_deleted'));
 
@@ -486,16 +470,12 @@ class DungeonRouteCollectionController extends Controller
 
     /**
      * The public page of a collection, shared by its public key.
-     *
-     * @throws AuthorizationException
      */
     public function view(
-        Request                                $request,
+        DungeonRouteCollectionViewFormRequest  $request,
         DungeonRouteCollection                 $dungeonRouteCollection,
         DungeonRouteCollectionServiceInterface $dungeonRouteCollectionService,
     ): View {
-        Gate::authorize('view', $dungeonRouteCollection);
-
         $dungeonRouteCollection->load([
             'user.iconFile',
             'dungeonRouteCollectionCategory',
@@ -508,7 +488,7 @@ class DungeonRouteCollectionController extends Controller
 
         // A collection being public never publishes the routes in it - an unpublished route
         // stays hidden from everyone but its author
-        $dungeonRoutes = $dungeonRouteCollection->getViewableDungeonRoutes(Auth::user());
+        $dungeonRoutes = $dungeonRouteCollection->getViewableDungeonRoutes($request->user());
 
         return view('collection.view', [
             'dungeonRouteCollection' => $dungeonRouteCollection,
