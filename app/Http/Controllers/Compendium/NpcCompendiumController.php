@@ -86,6 +86,7 @@ class NpcCompendiumController extends Controller
             'allCharacteristics' => Characteristic::orderBy('id')->get(),
             'eventFeed'          => $npcCompendiumService->buildEventFeed($npc),
             'encounterMechanics' => $npcCompendiumService->getEncounterMechanics($npc),
+            'worthMetrics'       => $npcCompendiumService->getWorthMetrics($npc),
         ]);
     }
 
