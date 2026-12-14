@@ -11,6 +11,9 @@ $showLegalModal ??= true;
 
     let correlationId = "{{ correlationId() }}";
 
+    /** APP_DEBUG: turns on development-only checks in the scripts, such as signal loop warnings */
+    var appDebug = {{ config('app.debug') ? 'true' : 'false' }};
+
     /** This is just for some client display - don't bother trying to edit it and gain access - there's server side checks */
     var isUserAdmin = {{ Auth::check() && Auth::user()->hasRole(Role::ROLE_ADMIN) ? 'true' : 'false' }};
 

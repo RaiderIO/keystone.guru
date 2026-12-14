@@ -109,12 +109,32 @@ class Signalable {
             return;
         }
 
-        for (let i = 0; i < callers.length; i++) {
-            let caller = callers[i];
+        let traceNode = signalDispatchMonitor.enter(this, name, callers.length);
+        if (traceNode === false) {
+            return;
+        }
 
-            if (!caller.removed) {
-                caller.callback({name: name, context: this, data: data});
+        try {
+            for (let i = 0; i < callers.length; i++) {
+                let caller = callers[i];
+
+                if (caller.removed) {
+                    continue;
+                }
+
+                if (traceNode === null) {
+                    caller.callback({name: name, context: this, data: data});
+                } else {
+                    signalDispatchMonitor.listenerStart(traceNode, caller.listener);
+                    try {
+                        caller.callback({name: name, context: this, data: data});
+                    } finally {
+                        signalDispatchMonitor.listenerEnd();
+                    }
+                }
             }
+        } finally {
+            signalDispatchMonitor.exit(traceNode);
         }
     }
 
