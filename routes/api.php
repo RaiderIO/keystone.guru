@@ -19,6 +19,7 @@ use App\Http\Controllers\Api\V1\Public\Dungeon\APIDungeonController;
 use App\Http\Controllers\Api\V1\Public\Route\APIDungeonRouteController;
 use App\Http\Controllers\Api\V1\Public\Route\APIDungeonRouteDiscoverController;
 use App\Http\Controllers\Api\V1\Public\Route\APIDungeonRouteThumbnailJobController;
+use App\Models\Laratrust\Role;
 
 /*
 |--------------------------------------------------------------------------
@@ -32,10 +33,10 @@ use App\Http\Controllers\Api\V1\Public\Route\APIDungeonRouteThumbnailJobControll
 */
 Route::prefix('v1')->group(static function () {
     Route::prefix('combatlog')->group(static function () {
-        Route::middleware(['api_role:admin|internal_team', 'api_scope:combatlog:write', 'throttle:api-combatlog-create-dungeonroute'])->prefix('route')->group(static function () {
+        Route::middleware([sprintf('api_role:%s|%s', Role::ROLE_ADMIN, Role::ROLE_INTERNAL_TEAM), 'api_scope:combatlog:write', 'throttle:api-combatlog-create-dungeonroute'])->prefix('route')->group(static function () {
             Route::post('/', [APICombatLogController::class, 'store'])->name('api.v1.combatlog.route.store');
         });
-        Route::middleware(['api_role:admin|internal_team', 'api_scope:combatlog:write', 'throttle:api-combatlog-correct-event'])->prefix('event')->group(static function () {
+        Route::middleware([sprintf('api_role:%s|%s', Role::ROLE_ADMIN, Role::ROLE_INTERNAL_TEAM), 'api_scope:combatlog:write', 'throttle:api-combatlog-correct-event'])->prefix('event')->group(static function () {
             Route::post('correct', [APICombatLogController::class, 'correctEvents'])->name('api.v1.combatlog.event.correct');
         });
         Route::middleware(['api_scope:combatlog:write', 'throttle:api-combatlog-live-session-events'])->prefix('livesession/{liveSession}')->group(static function () {
