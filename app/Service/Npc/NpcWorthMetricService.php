@@ -38,6 +38,7 @@ class NpcWorthMetricService implements NpcWorthMetricServiceInterface
     public function buildDungeon(int $dungeonId): NpcWorthMetricBuildResult
     {
         $aggregator = NpcWorthMetricAggregator::fromConfig();
+        $aggregator->setRunFiles($this->combatLogNpcWorthObservationRepository->getRunFiles($dungeonId));
 
         foreach ($this->combatLogNpcWorthObservationRepository->lazyForDungeon($dungeonId) as $observation) {
             /** @var CombatLogNpcWorthObservation $observation */

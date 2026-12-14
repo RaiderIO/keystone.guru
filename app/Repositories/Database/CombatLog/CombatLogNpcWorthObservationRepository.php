@@ -42,6 +42,23 @@ class CombatLogNpcWorthObservationRepository extends DatabaseRepository implemen
             ->map(static fn(int|string $dungeonId) => (int)$dungeonId);
     }
 
+    public function getRunFiles(int $dungeonId): Collection
+    {
+        return CombatLogNpcWorthObservation::query()
+            ->where('dungeon_id', $dungeonId)
+            ->groupBy('run_key', 'combat_log_path', 'run_index')
+            ->orderByRaw('MIN(id)')
+            ->selectRaw('run_key, combat_log_path, run_index, MAX(key_level) AS key_level')
+            ->toBase()
+            ->get()
+            ->map(static fn(object $row) => [
+                'run_key'         => (string)$row->run_key,
+                'combat_log_path' => (string)$row->combat_log_path,
+                'run_index'       => (int)$row->run_index,
+                'key_level'       => $row->key_level === null ? null : (int)$row->key_level,
+            ]);
+    }
+
     public function lazyForDungeon(int $dungeonId): LazyCollection
     {
         return CombatLogNpcWorthObservation::query()

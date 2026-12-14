@@ -130,18 +130,58 @@ final class NpcWorthMetricServiceTest extends PublicTestCase
     }
 
     #[Test]
-    public function buildDungeon_givenARunIngestedFromTwoFiles_countsItOnce(): void
+    public function buildDungeon_givenTwoSegmentsOfOneRun_addsThemUpAsOneRun(): void
     {
         // Arrange
-        $runKey = $this->observeRun(10, [self::NPC_ID => ['player_deaths' => 1]]);
-        CombatLogNpcWorthObservation::factory()->create([
-            'dungeon_id'      => self::DUNGEON_ID,
-            'npc_id'          => self::NPC_ID,
-            'run_key'         => $runKey,
-            'combat_log_path' => sprintf('/tmp/%s_segment_2.txt', $runKey),
-            'key_level'       => 10,
-            'player_deaths'   => 1,
-        ]);
+        $boss   = $this->createNpcInDatabase(['classification_id' => NpcClassification::ALL[NpcClassification::NPC_CLASSIFICATION_BOSS]]);
+        $runKey = 'run:test_segments';
+        // Only the first segment holds the CHALLENGE_MODE_START that carries the key level
+        $this->observeFile($runKey, 'run_test_segments_segment_1.txt', 10, [self::NPC_ID => ['player_deaths' => 1], $boss->id => ['units_killed' => 0]]);
+        $this->observeFile($runKey, 'run_test_segments_segment_2.txt', null, [self::NPC_ID => ['player_deaths' => 1], self::OTHER_NPC_ID => [], $boss->id => []]);
+        $this->observePull($runKey, 0, [$boss->id => ['engaged' => 1, 'killed' => 0]], 'run_test_segments_segment_1.txt');
+        $this->observePull($runKey, 0, [$boss->id => ['engaged' => 1, 'killed' => 1]], 'run_test_segments_segment_2.txt');
+
+        // Act
+        $result = $this->getService()->buildDungeon(self::DUNGEON_ID);
+
+        // Assert
+        $this->assertSame(1, $result->runCount);
+        $row = $this->getRow(self::NPC_ID);
+        $this->assertSame(1, $row->run_count);
+        $this->assertSame(1, $row->runs_killed);
+        $this->assertSame(2, $row->player_deaths);
+        $this->assertSame(1, $this->getRow(self::OTHER_NPC_ID)->runs_killed);
+        $bossRow = $this->getRow($boss->id);
+        $this->assertSame(2, $bossRow->boss_attempts);
+        $this->assertSame(1, $bossRow->boss_kills);
+    }
+
+    #[Test]
+    public function buildDungeon_givenAFullRunNextToItsSegments_countsOnlyTheFullRun(): void
+    {
+        // Arrange
+        $runKey = 'run:test_full';
+        $this->observeFile($runKey, 'run_test_full_segment_1.txt', 10, [self::NPC_ID => ['player_deaths' => 1]]);
+        $this->observeFile($runKey, 'run_test_full_segment_2.txt', 10, [self::NPC_ID => ['player_deaths' => 1]]);
+        $this->observeFile($runKey, 'full_run_test_full.txt', 10, [self::NPC_ID => ['player_deaths' => 5]]);
+
+        // Act
+        $result = $this->getService()->buildDungeon(self::DUNGEON_ID);
+
+        // Assert
+        $this->assertSame(1, $result->runCount);
+        $row = $this->getRow(self::NPC_ID);
+        $this->assertSame(1, $row->run_count);
+        $this->assertSame(5, $row->player_deaths);
+    }
+
+    #[Test]
+    public function buildDungeon_givenTheSameSegmentIngestedFromTwoDirectories_countsItOnce(): void
+    {
+        // Arrange
+        $runKey = 'run:test_twice';
+        $this->observeFile($runKey, 'first/run_test_twice_segment_1.txt', 10, [self::NPC_ID => ['player_deaths' => 1]]);
+        $this->observeFile($runKey, 'second/run_test_twice_segment_1.txt', 10, [self::NPC_ID => ['player_deaths' => 1]]);
 
         // Act
         $result = $this->getService()->buildDungeon(self::DUNGEON_ID);
@@ -255,16 +295,32 @@ final class NpcWorthMetricServiceTest extends PublicTestCase
     }
 
     /**
+     * @param array<int, array<string, mixed>> $attributesByNpcId
+     */
+    private function observeFile(string $runKey, string $fileName, ?int $keyLevel, array $attributesByNpcId): void
+    {
+        foreach ($attributesByNpcId as $npcId => $attributes) {
+            CombatLogNpcWorthObservation::factory()->create(array_merge([
+                'dungeon_id'      => self::DUNGEON_ID,
+                'npc_id'          => $npcId,
+                'run_key'         => $runKey,
+                'combat_log_path' => sprintf('/tmp/%s', $fileName),
+                'key_level'       => $keyLevel,
+            ], $attributes));
+        }
+    }
+
+    /**
      * @param array<int, array{engaged: int, killed: int}> $npcs
      */
-    private function observePull(string $runKey, int $pullIndex, array $npcs): void
+    private function observePull(string $runKey, int $pullIndex, array $npcs, ?string $fileName = null): void
     {
         $keyLevel = CombatLogNpcWorthObservation::query()->where('run_key', $runKey)->value('key_level');
 
         CombatLogPullObservation::factory()->create([
             'dungeon_id'      => self::DUNGEON_ID,
             'run_key'         => $runKey,
-            'combat_log_path' => sprintf('/tmp/%s_segment_1.txt', $runKey),
+            'combat_log_path' => $fileName === null ? sprintf('/tmp/%s_segment_1.txt', $runKey) : sprintf('/tmp/%s', $fileName),
             'run_index'       => 0,
             'pull_index'      => $pullIndex,
             'key_level'       => $keyLevel,

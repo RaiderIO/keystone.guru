@@ -6,8 +6,12 @@ use App\Models\CombatLog\CombatLogNpcWorthObservation;
 use App\Models\CombatLog\CombatLogPullObservation;
 
 /**
- * Sums the worth observations of one dungeon into one npc_worth_metrics row per NPC id and key level bracket. A run is
- * counted once: when the same run was ingested from more than one file, only the rows of the first file are used.
+ * Sums the worth observations of one dungeon into one npc_worth_metrics row per NPC id and key level bracket.
+ *
+ * A Raider.IO run arrives as run_<id>_segment_<n> files that each hold a part of the run and share its run_key; their
+ * rows are added up as one run. A full_run_<id> file holds the whole run, so when one exists it replaces the run's
+ * segments. A file ingested twice under another directory is used once. Call {@see setRunFiles()} before adding
+ * observations: rows of a file it did not list are ignored.
  */
 class NpcWorthMetricAggregator
 {
@@ -33,8 +37,14 @@ class NpcWorthMetricAggregator
         'player_deaths',
     ];
 
-    /** @var array<string, string> run identity => the combat log path its rows are taken from */
-    private array $runPaths = [];
+    /** @var array<string, string> combat log path => run identity, for the files whose rows are used */
+    private array $acceptedPaths = [];
+
+    /** @var array<string, int> run identity => bracket min, for the runs in a bracket */
+    private array $runBrackets = [];
+
+    /** @var array<int, array<int, array{seen: array<string, true>, killed: array<string, true>}>> bracket => npc id => run identities */
+    private array $runsByNpc = [];
 
     /** @var array<int, array<string, true>> bracket => run identities */
     private array $runsByBracket = [];
@@ -90,12 +100,52 @@ class NpcWorthMetricAggregator
         return null;
     }
 
+    /**
+     * Decides which files' rows count, and the key level of each run: the highest any of its files recorded, since a
+     * later segment may lack the CHALLENGE_MODE_START that carries it.
+     *
+     * @param iterable<array{run_key: string, combat_log_path: string, run_index: int, key_level: int|null}> $runFiles one entry per file and run index
+     */
+    public function setRunFiles(iterable $runFiles): void
+    {
+        /** @var array<string, array<string, array<string, string>>> $pathsByIdentity run identity => full|segment => file name => path */
+        $pathsByIdentity = [];
+        $keyLevels       = [];
+        foreach ($runFiles as $runFile) {
+            $identity = self::getRunIdentity($runFile['run_key'], $runFile['run_index']);
+            $fileName = basename($runFile['combat_log_path']);
+            $kind     = str_starts_with($fileName, 'full_run_') ? 'full' : 'segment';
+
+            $pathsByIdentity[$identity][$kind][$fileName] ??= $runFile['combat_log_path'];
+            if ($runFile['key_level'] !== null) {
+                $keyLevels[$identity] = max($keyLevels[$identity] ?? 0, $runFile['key_level']);
+            }
+        }
+
+        foreach ($pathsByIdentity as $identity => $pathsByKind) {
+            $bracketMin = $this->getBracketMin($keyLevels[$identity] ?? null);
+            if ($bracketMin === null) {
+                continue;
+            }
+
+            $paths = isset($pathsByKind['full']) ? array_slice($pathsByKind['full'], 0, 1) : $pathsByKind['segment'];
+            foreach ($paths as $path) {
+                $this->acceptedPaths[$path] = $identity;
+            }
+
+            $this->runBrackets[$identity]                = $bracketMin;
+            $this->runsByBracket[$bracketMin][$identity] = true;
+        }
+    }
+
     public function addNpcObservation(CombatLogNpcWorthObservation $observation): void
     {
-        $bracketMin = $this->acceptRun($observation->run_key, $observation->run_index, $observation->combat_log_path, $observation->key_level);
-        if ($bracketMin === null) {
+        $identity = $this->getAcceptedRunIdentity($observation->run_key, $observation->run_index, $observation->combat_log_path);
+        if ($identity === null) {
             return;
         }
+
+        $bracketMin = $this->runBrackets[$identity];
 
         $sums = &$this->getSums($bracketMin, $observation->npc_id);
         foreach (self::OBSERVATION_FIELDS as $field) {
@@ -109,11 +159,11 @@ class NpcWorthMetricAggregator
         }
 
         if ($observation->units_seen > 0) {
-            $sums['runs_seen']++;
+            $this->runsByNpc[$bracketMin][$observation->npc_id]['seen'][$identity] = true;
         }
 
         if ($observation->units_killed > 0) {
-            $sums['runs_killed']++;
+            $this->runsByNpc[$bracketMin][$observation->npc_id]['killed'][$identity] = true;
         }
     }
 
@@ -122,11 +172,12 @@ class NpcWorthMetricAggregator
      */
     public function addPullObservation(CombatLogPullObservation $observation, array $bossNpcIds): void
     {
-        $bracketMin = $this->acceptRun($observation->run_key, $observation->run_index, $observation->combat_log_path, $observation->key_level);
-        if ($bracketMin === null) {
+        $identity = $this->getAcceptedRunIdentity($observation->run_key, $observation->run_index, $observation->combat_log_path);
+        if ($identity === null) {
             return;
         }
 
+        $bracketMin = $this->runBrackets[$identity];
         foreach ($observation->npcs as $npcId => $counts) {
             $npcId = (int)$npcId;
             if (!isset($bossNpcIds[$npcId]) || $counts['engaged'] === 0) {
@@ -143,7 +194,7 @@ class NpcWorthMetricAggregator
 
     public function getRunCount(): int
     {
-        return count($this->runPaths);
+        return count($this->runBrackets);
     }
 
     /**
@@ -175,6 +226,8 @@ class NpcWorthMetricAggregator
                 $isBoss = isset($bossNpcIds[$npcId]);
 
                 $rows[] = array_merge($sums, [
+                    'runs_seen'     => count($this->runsByNpc[$bracketMin][$npcId]['seen'] ?? []),
+                    'runs_killed'   => count($this->runsByNpc[$bracketMin][$npcId]['killed'] ?? []),
                     'npc_id'        => $npcId,
                     'key_level_min' => $bracketMin,
                     'key_level_max' => $this->getBracketMax($bracketMin),
@@ -189,24 +242,13 @@ class NpcWorthMetricAggregator
     }
 
     /**
-     * Registers the run and returns its bracket, or null when its rows are not to be counted.
+     * The identity of the run the file's rows belong to, or null when they are not to be counted.
      */
-    private function acceptRun(string $runKey, int $runIndex, string $combatLogPath, ?int $keyLevel): ?int
+    private function getAcceptedRunIdentity(string $runKey, int $runIndex, string $combatLogPath): ?string
     {
-        $bracketMin = $this->getBracketMin($keyLevel);
-        if ($bracketMin === null) {
-            return null;
-        }
+        $identity = $this->acceptedPaths[$combatLogPath] ?? null;
 
-        $runIdentity = sprintf('%s#%d', $runKey, $runIndex);
-        $runPath     = $this->runPaths[$runIdentity] ??= $combatLogPath;
-        if ($runPath !== $combatLogPath) {
-            return null;
-        }
-
-        $this->runsByBracket[$bracketMin][$runIdentity] = true;
-
-        return $bracketMin;
+        return $identity === self::getRunIdentity($runKey, $runIndex) ? $identity : null;
     }
 
     /**
@@ -216,11 +258,20 @@ class NpcWorthMetricAggregator
     {
         if (!isset($this->sums[$bracketMin][$npcId])) {
             $this->sums[$bracketMin][$npcId] = array_fill_keys(
-                array_merge(['runs_seen', 'runs_killed'], self::OBSERVATION_FIELDS, self::SPELL_FIELDS, ['boss_attempts', 'boss_kills']),
+                array_merge(self::OBSERVATION_FIELDS, self::SPELL_FIELDS, ['boss_attempts', 'boss_kills']),
                 0,
             );
         }
 
         return $this->sums[$bracketMin][$npcId];
+    }
+
+    /**
+     * The segments of a Raider.IO run each start their run index at 0, so a run:<id> key is the run on its own; any
+     * other file can hold several runs, told apart by their index.
+     */
+    private static function getRunIdentity(string $runKey, int $runIndex): string
+    {
+        return str_starts_with($runKey, 'run:') ? $runKey : sprintf('%s#%d', $runKey, $runIndex);
     }
 }
