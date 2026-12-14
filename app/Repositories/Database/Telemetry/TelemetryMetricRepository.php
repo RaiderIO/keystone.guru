@@ -5,6 +5,7 @@ namespace App\Repositories\Database\Telemetry;
 use App\Models\Telemetry\TelemetryMetric;
 use App\Repositories\Database\DatabaseRepository;
 use App\Repositories\Interfaces\Telemetry\TelemetryMetricRepositoryInterface;
+use App\Service\Telemetry\Dtos\SchedulerCommandRunMedian;
 use App\Service\Telemetry\Dtos\SchedulerCommandRunSummary;
 use App\Service\Telemetry\Dtos\TelemetryCatalogEntry;
 use App\Service\Telemetry\Dtos\TelemetrySeries;
@@ -134,6 +135,28 @@ class TelemetryMetricRepository extends DatabaseRepository implements TelemetryM
             ))
             ->values()
             ->all();
+    }
+
+    public function getSchedulerCommandRunMedian(string $name, Carbon $from, Carbon $to): SchedulerCommandRunMedian
+    {
+        $runs = $this->newBucketedQuery(TelemetryMetric::MEASUREMENT_SCHEDULER, $name, $from, $to)
+            ->where('success', true)
+            ->count();
+
+        if ($runs === 0) {
+            return new SchedulerCommandRunMedian(0, null);
+        }
+
+        // Only the middle one or two values leave the database instead of every run in the window
+        $middleValues = $this->newBucketedQuery(TelemetryMetric::MEASUREMENT_SCHEDULER, $name, $from, $to)
+            ->where('success', true)
+            ->orderBy('value')
+            ->offset(intdiv($runs - 1, 2))
+            ->limit($runs % 2 === 0 ? 2 : 1)
+            ->pluck('value')
+            ->map(static fn(mixed $value): float => (float)$value);
+
+        return new SchedulerCommandRunMedian($runs, (float)$middleValues->avg());
     }
 
     private function newBucketedQuery(string $measurement, ?string $name, Carbon $from, ?Carbon $to = null): Builder

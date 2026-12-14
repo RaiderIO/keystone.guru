@@ -4,6 +4,7 @@ namespace App\Repositories\Interfaces\Telemetry;
 
 use App\Models\Telemetry\TelemetryMetric;
 use App\Repositories\BaseRepositoryInterface;
+use App\Service\Telemetry\Dtos\SchedulerCommandRunMedian;
 use App\Service\Telemetry\Dtos\SchedulerCommandRunSummary;
 use App\Service\Telemetry\Dtos\TelemetryCatalogEntry;
 use App\Service\Telemetry\Dtos\TelemetrySeries;
@@ -71,4 +72,9 @@ interface TelemetryMetricRepositoryInterface extends BaseRepositoryInterface
      * @return array<int, SchedulerCommandRunSummary>
      */
     public function getSchedulerCommandRunSummaries(Carbon $from, Carbon $to): array;
+
+    /**
+     * The number of successful runs of scheduled command $name in [$from, $to) and the median of their durations.
+     */
+    public function getSchedulerCommandRunMedian(string $name, Carbon $from, Carbon $to): SchedulerCommandRunMedian;
 }

@@ -10,4 +10,14 @@ class TelemetryServiceLogging extends StructuredLogging implements TelemetryServ
     {
         $this->error(__METHOD__, get_defined_vars());
     }
+
+    public function checkCommandRunDurationSlowRun(string $commandName, float $elapsedMs, float $medianMs, int $runs, float $factor): void
+    {
+        $this->error(__METHOD__, get_defined_vars());
+    }
+
+    public function checkCommandRunDurationFailed(string $commandName, string $exception): void
+    {
+        $this->error(__METHOD__, get_defined_vars());
+    }
 }
