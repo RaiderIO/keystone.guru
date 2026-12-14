@@ -334,6 +334,18 @@ return [
             'user_count',
             'team_count',
             'dungeon_route_count',
+            'upload_storage',
+        ],
+
+        /**
+         * AWS read access for the ECS worker count and upload storage gauges. The cron task gets the cluster and
+         * its stage's comma-separated service names from keystoneguru-infra; only `AWS_*` variables survive cron.
+         * The upload storage gauge reads the `s3_user_uploads` disk's bucket.
+         */
+        'aws' => [
+            'region'       => env('AWS_REGION', env('AWS_DEFAULT_REGION', 'us-east-1')),
+            'ecs_cluster'  => env('AWS_ECS_CLUSTER'),
+            'ecs_services' => env('AWS_ECS_SERVICES'),
         ],
 
         /**

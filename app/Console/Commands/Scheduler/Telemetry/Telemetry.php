@@ -4,6 +4,7 @@ namespace App\Console\Commands\Scheduler\Telemetry;
 
 use App\Console\Commands\Scheduler\SchedulerCommand;
 use App\Console\Commands\Scheduler\Telemetry\Measurement\DungeonRouteCount;
+use App\Console\Commands\Scheduler\Telemetry\Measurement\EcsWorkerCount;
 use App\Console\Commands\Scheduler\Telemetry\Measurement\Measurement;
 use App\Console\Commands\Scheduler\Telemetry\Measurement\MySqlStats;
 use App\Console\Commands\Scheduler\Telemetry\Measurement\QueueSize;
@@ -50,6 +51,9 @@ class Telemetry extends SchedulerCommand
 
             // Redis
             new RedisSize(),
+
+            // AWS
+            new EcsWorkerCount(),
         ];
     }
 

@@ -57,6 +57,8 @@ if (app()->environment('local', 'testing')) {
 
 if ($appType === 'production') {
     $commands[] = Schedule::command('scheduler:telemetry')->everyFiveMinutes();
+    // S3 publishes the upload bucket's storage metrics once a day, some hours after midnight UTC
+    $commands[] = Schedule::command('scheduler:telemetrydaily')->dailyAt('08:00');
 }
 
 // https://laravel.com/docs/8.x/telescope#data-pruning
