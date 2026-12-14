@@ -2,6 +2,7 @@
 
 namespace App\Logging\Handlers;
 
+use App\Logging\SensitiveDataRedactor;
 use Monolog\Handler\HandlerWrapper;
 use Monolog\LogRecord;
 use Override;
@@ -87,7 +88,7 @@ class SkipsExceptionMirrorsHandler extends HandlerWrapper
 
         return $record->with(context: $context + [
             self::EXCEPTION_CLASS_KEY => $exception::class,
-            self::MESSAGE_KEY         => $exception->getMessage(),
+            self::MESSAGE_KEY         => SensitiveDataRedactor::exceptionMessage($exception),
         ]);
     }
 

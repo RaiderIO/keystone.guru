@@ -3,6 +3,8 @@
 namespace Tests\Unit\App\Logging;
 
 use App\Logging\SensitiveDataRedactor;
+use Illuminate\Database\QueryException;
+use PDOException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
@@ -11,6 +13,65 @@ use Tests\TestCases\PublicTestCase;
 #[Group('Logging')]
 final class SensitiveDataRedactorTest extends PublicTestCase
 {
+    /**
+     * @param non-empty-string $expectedDriverError
+     */
+    #[Test]
+    #[DataProvider('exceptionMessage_driverErrorsQuotingAValue_provider')]
+    public function exceptionMessage_givenQueryExceptionWhoseDriverErrorQuotesAValue_returnsTheErrorWithThatValueReplaced(
+        string $driverError,
+        string $expectedDriverError,
+    ): void {
+        // Arrange
+        $exception = new QueryException(
+            'mysql::write',
+            'insert into `users` (`email`, `logins`) values (?, ?)',
+            ['leaky.user@example.com', 'leaky-count'],
+            new PDOException($driverError),
+        );
+
+        // Act
+        $result = SensitiveDataRedactor::exceptionMessage($exception);
+
+        // Assert
+        self::assertStringNotContainsString('leaky', $result);
+        self::assertStringStartsWith($expectedDriverError, $result);
+        self::assertStringContainsString('insert into `users` (`email`, `logins`) values (?, ?)', $result);
+    }
+
+    /**
+     * @return array<string, array{string, non-empty-string}>
+     */
+    public static function exceptionMessage_driverErrorsQuotingAValue_provider(): array
+    {
+        return [
+            'duplicate entry' => [
+                "SQLSTATE[23000]: Integrity constraint violation: 1062 Duplicate entry 'leaky.user@example.com' for key 'users_email_unique'",
+                "SQLSTATE[23000]: Integrity constraint violation: 1062 Duplicate entry '?' for key 'users_email_unique'",
+            ],
+            'incorrect value' => [
+                "SQLSTATE[HY000]: General error: 1366 Incorrect integer value: 'leaky-count' for column 'logins' at row 1",
+                "SQLSTATE[HY000]: General error: 1366 Incorrect integer value: '?' for column 'logins' at row 1",
+            ],
+            'apostrophe and parenthesis inside the value' => [
+                "SQLSTATE[23000]: Integrity constraint violation: 1062 Duplicate entry 'prefix' (leaky-name)' for key 'users_name_unique'",
+                "SQLSTATE[23000]: Integrity constraint violation: 1062 Duplicate entry '?' for key 'users_name_unique'",
+            ],
+            'clause text inside the value' => [
+                "SQLSTATE[23000]: Integrity constraint violation: 1062 Duplicate entry 'a' for key 'b' leaky' for key 'users_name_unique'",
+                "SQLSTATE[23000]: Integrity constraint violation: 1062 Duplicate entry '?' for key 'users_name_unique'",
+            ],
+            'unknown tail' => [
+                "SQLSTATE[23000]: Integrity constraint violation: 1062 Duplicate entry 'leaky' for index users_name_unique",
+                "SQLSTATE[23000]: Integrity constraint violation: 1062 Duplicate entry '?' (Connection: mysql::write",
+            ],
+            'truncated value at the end' => [
+                "SQLSTATE[22007]: Invalid datetime format: 1292 Truncated incorrect DOUBLE value: 'leaky-count'",
+                "SQLSTATE[22007]: Invalid datetime format: 1292 Truncated incorrect DOUBLE value: '?' (Connection: mysql::write",
+            ],
+        ];
+    }
+
     #[Test]
     #[DataProvider('isSensitiveKey_sensitiveKeys_provider')]
     public function isSensitiveKey_givenSensitiveKey_returnsTrue(string $key): void

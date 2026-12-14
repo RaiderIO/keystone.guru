@@ -2,6 +2,10 @@
 
 namespace App\Logging;
 
+use Illuminate\Database\QueryException;
+use PDOException;
+use Throwable;
+
 /**
  * The single list of what counts as sensitive in an error report or a log record, shared by the Sentry `before_send`
  * scrubber, the browser snippet's scrub fields and the exception handler's log context. Keys are matched by pattern
@@ -30,6 +34,7 @@ final class SensitiveDataRedactor
         '/signature/',
         '/credential/',
         '/(^|_)remember/',
+        '/(^|_)bindings$/',
         '/(^|_)[cx]srf($|_)/',
         '/(^|_)(x_)?forwarded(_for)?$/',
         '/(^|_)(x_original_forwarded_for|x_real_ip|cf_connecting_ip(v6)?|true_client_ip|x_client_ip|x_cluster_client_ip|remote_addr)$/',
@@ -49,6 +54,14 @@ final class SensitiveDataRedactor
         'code',
         'state',
     ];
+
+    /**
+     * MySQL errors that quote the offending value, e.g. `Duplicate entry 'x@example.com' for key 'users_email_unique'`
+     * or `Incorrect integer value: 'abc' for column 'id' at row 1`. The server does not escape quotes inside the value,
+     * so it ends only where one of the known tails ends the whole driver error; without such a tail, everything after
+     * the opening quote is redacted.
+     */
+    private const string DATABASE_ERROR_VALUE_PATTERN = "/(Duplicate entry|value:) '.*?(?:'(?= for key '[^']*'$| for column '[^']*' at row \\d+$| at row \\d+$)|$)/s";
 
     /**
      * The browser scrubber matches exact key names (case-insensitively) rather than the patterns above, so it gets the
@@ -161,6 +174,33 @@ final class SensitiveDataRedactor
     }
 
     /**
+     * An exception's message as it may appear in a report. A `QueryException`'s own message interpolates every query
+     * binding (e-mail addresses, password hashes, tokens), so it is rebuilt from the driver error and the SQL with its
+     * `?` placeholders; a value the driver error itself quotes is replaced by `?` as well.
+     */
+    public static function exceptionMessage(Throwable $exception): string
+    {
+        $previous = $exception->getPrevious();
+        if ($exception instanceof QueryException && $previous !== null) {
+            $message = new QueryException(
+                $exception->getConnectionName(),
+                $exception->getSql(),
+                [],
+                new PDOException(self::scrubDatabaseError($previous->getMessage())),
+                $exception->getConnectionDetails(),
+                $exception->readWriteType,
+                true,
+            )->getMessage();
+        } elseif ($exception instanceof PDOException) {
+            $message = self::scrubDatabaseError($exception->getMessage());
+        } else {
+            $message = $exception->getMessage();
+        }
+
+        return self::scrubString($message);
+    }
+
+    /**
      * Redacts the value of every sensitive key, recursively, masks e-mail values, and redacts every sensitive query
      * parameter in string values.
      *
@@ -183,6 +223,14 @@ final class SensitiveDataRedactor
         }
 
         return $result;
+    }
+
+    /**
+     * Applied to the driver error alone, before the connection and SQL are appended, so its tail anchors hold.
+     */
+    private static function scrubDatabaseError(string $driverError): string
+    {
+        return preg_replace(self::DATABASE_ERROR_VALUE_PATTERN, "$1 '?'", $driverError) ?? $driverError;
     }
 
     /**

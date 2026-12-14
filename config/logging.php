@@ -3,6 +3,7 @@
 use App\Logging\Handlers\ColoredLineFormatter;
 use App\Logging\Handlers\DeduplicateHandlers;
 use App\Logging\Handlers\FingerprintsStructuredErrors;
+use App\Logging\Handlers\RedactsExceptionMessages;
 use App\Logging\Handlers\SkipsExceptionMirrors;
 use App\Logging\Handlers\ThrottlesRepeatedEvents;
 use Monolog\Handler\NoopHandler;
@@ -84,8 +85,9 @@ return [
             'url'    => env('APP_LOG_DISCORD_WEBHOOK'),
             'via'    => MarvinLabs\DiscordLogger\Logger::class,
             'level'  => 'error',
-            // The same error repeated within the dedup window is sent to Discord only once
-            'tap' => [DeduplicateHandlers::class],
+            // Each tap wraps the handlers the previous one produced: the redaction runs on the Discord handler itself,
+            // and the same error repeated within the dedup window is sent to Discord only once
+            'tap' => [RedactsExceptionMessages::class, DeduplicateHandlers::class],
             //            'formatter' => Monolog\Formatter\LineFormatter::class,
             //            'formatter_with' => [
             //                'format' => "[%datetime%] %channel%.%level_name%: %message% %context% %extra%\n",
