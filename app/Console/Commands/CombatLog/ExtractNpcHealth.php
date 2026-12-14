@@ -2,9 +2,6 @@
 
 namespace App\Console\Commands\CombatLog;
 
-use App\Logic\CombatLog\CombatLogEntry;
-use App\Logic\CombatLog\SpecialEvents\ChallengeModeStart;
-use App\Logic\CombatLog\SpecialEvents\SpecialEvent;
 use App\Models\Dungeon;
 use App\Models\GameVersion\GameVersion;
 use App\Service\CombatLog\CombatLogDataExtractionServiceInterface;
@@ -19,6 +16,9 @@ use App\Service\CombatLog\Dtos\DataExtraction\NpcHealthChange;
 use App\Service\CombatLog\Dtos\DataExtraction\NpcHealthObservation;
 use App\Service\CombatLog\NpcHealthExtractionServiceInterface;
 use Illuminate\Support\Collection;
+use Wotuu\WowCombatLog\CombatLogEntry;
+use Wotuu\WowCombatLog\SpecialEvents\ChallengeModeStart;
+use Wotuu\WowCombatLog\SpecialEvents\SpecialEvent;
 
 class ExtractNpcHealth extends BaseCombatLogCommand
 {

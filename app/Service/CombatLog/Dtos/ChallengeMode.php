@@ -3,7 +3,7 @@
 namespace App\Service\CombatLog\Dtos;
 
 use App\Models\Dungeon;
-use Illuminate\Support\Carbon;
+use Carbon\Carbon;
 
 class ChallengeMode implements \Stringable
 {

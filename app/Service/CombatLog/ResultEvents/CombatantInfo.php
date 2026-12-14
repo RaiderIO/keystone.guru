@@ -2,12 +2,12 @@
 
 namespace App\Service\CombatLog\ResultEvents;
 
-use App\Logic\CombatLog\BaseEvent;
-use App\Logic\CombatLog\Guid\Player;
-use App\Logic\CombatLog\SpecialEvents\CombatantInfo\CombatantInfoInterface as CombatantInfoEvent;
 use App\Models\CharacterClass;
 use App\Models\CharacterClassSpecialization;
 use RuntimeException;
+use Wotuu\WowCombatLog\BaseEvent;
+use Wotuu\WowCombatLog\Guid\Player;
+use Wotuu\WowCombatLog\SpecialEvents\CombatantInfo\CombatantInfoInterface as CombatantInfoEvent;
 
 class CombatantInfo extends BaseResultEvent
 {

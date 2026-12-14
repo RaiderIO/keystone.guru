@@ -2,16 +2,6 @@
 
 namespace App\Service\CombatLog\Filters;
 
-use App\Logic\CombatLog\BaseEvent;
-use App\Logic\CombatLog\CombatEvents\Advanced\AdvancedDataInterface;
-use App\Logic\CombatLog\CombatEvents\AdvancedCombatLogEvent;
-use App\Logic\CombatLog\CombatEvents\CombatLogEvent;
-use App\Logic\CombatLog\CombatEvents\Suffixes\Summon;
-use App\Logic\CombatLog\Guid\Creature;
-use App\Logic\CombatLog\Guid\Guid;
-use App\Logic\CombatLog\Guid\Player;
-use App\Logic\CombatLog\SpecialEvents\EncounterEnd\EncounterEndInterface;
-use App\Logic\CombatLog\SpecialEvents\UnitDied;
 use App\Service\CombatLog\Filters\Logging\BaseCombatFilterLoggingInterface;
 use App\Service\CombatLog\Interfaces\CombatLogParserInterface;
 use App\Service\CombatLog\ResultEvents\BaseResultEvent;
@@ -20,6 +10,16 @@ use App\Service\CombatLog\ResultEvents\EnemyKilled;
 use App\Service\CombatLog\ResultEvents\PlayerDied;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\App;
+use Wotuu\WowCombatLog\BaseEvent;
+use Wotuu\WowCombatLog\CombatEvents\Advanced\AdvancedDataInterface;
+use Wotuu\WowCombatLog\CombatEvents\AdvancedCombatLogEvent;
+use Wotuu\WowCombatLog\CombatEvents\CombatLogEvent;
+use Wotuu\WowCombatLog\CombatEvents\Suffixes\Summon;
+use Wotuu\WowCombatLog\Guid\Creature;
+use Wotuu\WowCombatLog\Guid\Guid;
+use Wotuu\WowCombatLog\Guid\Player;
+use Wotuu\WowCombatLog\SpecialEvents\EncounterEnd\EncounterEndInterface;
+use Wotuu\WowCombatLog\SpecialEvents\UnitDied;
 
 /**
  * Processes raw combat log events into EnemyEngaged/EnemyKilled/PlayerDied result events by tracking which enemies

@@ -2,18 +2,18 @@
 
 namespace App\Models\Spell;
 
-use App\Logic\CombatLog\Guid\Guid;
-use App\Logic\CombatLog\Guid\MissType\Absorb;
-use App\Logic\CombatLog\Guid\MissType\Block;
-use App\Logic\CombatLog\Guid\MissType\Deflect;
-use App\Logic\CombatLog\Guid\MissType\Dodge;
-use App\Logic\CombatLog\Guid\MissType\Evade;
-use App\Logic\CombatLog\Guid\MissType\Immune;
-use App\Logic\CombatLog\Guid\MissType\Miss;
-use App\Logic\CombatLog\Guid\MissType\Parry;
-use App\Logic\CombatLog\Guid\MissType\Reflect;
-use App\Logic\CombatLog\Guid\MissType\Resist;
 use App\Models\Traits\BitmaskEnum;
+use Wotuu\WowCombatLog\Guid\Guid;
+use Wotuu\WowCombatLog\Guid\MissType\Absorb;
+use Wotuu\WowCombatLog\Guid\MissType\Block;
+use Wotuu\WowCombatLog\Guid\MissType\Deflect;
+use Wotuu\WowCombatLog\Guid\MissType\Dodge;
+use Wotuu\WowCombatLog\Guid\MissType\Evade;
+use Wotuu\WowCombatLog\Guid\MissType\Immune;
+use Wotuu\WowCombatLog\Guid\MissType\Miss;
+use Wotuu\WowCombatLog\Guid\MissType\Parry;
+use Wotuu\WowCombatLog\Guid\MissType\Reflect;
+use Wotuu\WowCombatLog\Guid\MissType\Resist;
 
 /**
  * The ways a spell has been seen to miss its target, one bit each on `spells`.`miss_types_mask`.

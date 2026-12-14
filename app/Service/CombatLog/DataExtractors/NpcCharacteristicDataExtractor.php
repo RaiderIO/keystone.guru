@@ -3,11 +3,6 @@
 namespace App\Service\CombatLog\DataExtractors;
 
 use App;
-use App\Logic\CombatLog\BaseEvent;
-use App\Logic\CombatLog\CombatEvents\CombatLogEvent;
-use App\Logic\CombatLog\CombatEvents\Prefixes\Spell;
-use App\Logic\CombatLog\CombatEvents\Suffixes\AuraApplied\AuraAppliedInterface;
-use App\Logic\CombatLog\Guid\Creature;
 use App\Models\Characteristic;
 use App\Models\CombatLog\CombatLogNpcCharacteristicObservation;
 use App\Models\Npc\Npc;
@@ -21,6 +16,11 @@ use App\Service\CombatLog\Dtos\DataExtraction\DataExtractionCurrentDungeon;
 use App\Service\CombatLog\Dtos\DataExtraction\ExtractedDataResult;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
+use Wotuu\WowCombatLog\BaseEvent;
+use Wotuu\WowCombatLog\CombatEvents\CombatLogEvent;
+use Wotuu\WowCombatLog\CombatEvents\Prefixes\Spell;
+use Wotuu\WowCombatLog\CombatEvents\Suffixes\AuraApplied\AuraAppliedInterface;
+use Wotuu\WowCombatLog\Guid\Creature;
 
 class NpcCharacteristicDataExtractor implements DataExtractorInterface
 {

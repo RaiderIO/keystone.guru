@@ -2,9 +2,6 @@
 
 namespace Tests\Feature\App\Service\CombatLog\DataExtractors;
 
-use App\Logic\CombatLog\BaseEvent;
-use App\Logic\CombatLog\CombatLogEntry;
-use App\Logic\CombatLog\CombatLogVersion;
 use App\Models\Characteristic;
 use App\Models\CombatLog\CombatLogNpcCharacteristicObservation;
 use App\Models\CombatLog\CombatLogNpcEvent;
@@ -28,6 +25,9 @@ use Mockery;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Wotuu\WowCombatLog\BaseEvent;
+use Wotuu\WowCombatLog\CombatLogEntry;
+use Wotuu\WowCombatLog\CombatLogVersion;
 
 #[Group('NpcCharacteristicDataExtractor')]
 final class NpcCharacteristicDataExtractorTest extends PublicTestCase

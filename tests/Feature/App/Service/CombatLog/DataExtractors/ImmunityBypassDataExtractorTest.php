@@ -2,9 +2,6 @@
 
 namespace Tests\Feature\App\Service\CombatLog\DataExtractors;
 
-use App\Logic\CombatLog\BaseEvent;
-use App\Logic\CombatLog\CombatLogEntry;
-use App\Logic\CombatLog\CombatLogVersion;
 use App\Models\CombatLog\CombatLogNpcEvent;
 use App\Models\CombatLog\CombatLogNpcEventType;
 use App\Models\CombatLog\CombatLogSpellEvent;
@@ -33,6 +30,9 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use ReflectionProperty;
 use Tests\TestCases\PublicTestCase;
+use Wotuu\WowCombatLog\BaseEvent;
+use Wotuu\WowCombatLog\CombatLogEntry;
+use Wotuu\WowCombatLog\CombatLogVersion;
 
 #[Group('CombatLog')]
 #[Group('ImmunityBypassDataExtractor')]

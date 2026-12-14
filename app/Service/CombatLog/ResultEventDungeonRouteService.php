@@ -2,8 +2,6 @@
 
 namespace App\Service\CombatLog;
 
-use App\Logic\CombatLog\CombatEvents\AdvancedCombatLogEvent;
-use App\Logic\CombatLog\Guid\Creature;
 use App\Logic\Structs\IngameXY;
 use App\Models\CombatLog\ChallengeModeRun;
 use App\Models\DungeonRoute\DungeonRoute;
@@ -32,6 +30,8 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use InvalidArgumentException;
 use RuntimeException;
+use Wotuu\WowCombatLog\CombatEvents\AdvancedCombatLogEvent;
+use Wotuu\WowCombatLog\Guid\Creature;
 
 class ResultEventDungeonRouteService implements ResultEventDungeonRouteServiceInterface
 {

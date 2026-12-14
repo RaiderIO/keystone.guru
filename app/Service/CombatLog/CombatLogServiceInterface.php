@@ -2,8 +2,6 @@
 
 namespace App\Service\CombatLog;
 
-use App\Logic\CombatLog\BaseEvent;
-use App\Logic\CombatLog\SpecialEvents\ChallengeModeStart as ChallengeModeStartEvent;
 use App\Logic\Structs\MapBounds;
 use App\Models\Dungeon;
 use App\Service\CombatLog\Dtos\ChallengeMode;
@@ -11,6 +9,8 @@ use App\Service\CombatLog\Exceptions\DungeonNotSupportedException;
 use App\Service\CombatLog\ResultEvents\BaseResultEvent;
 use Illuminate\Support\Collection;
 use Throwable;
+use Wotuu\WowCombatLog\BaseEvent;
+use Wotuu\WowCombatLog\SpecialEvents\ChallengeModeStart as ChallengeModeStartEvent;
 
 interface CombatLogServiceInterface
 {

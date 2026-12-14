@@ -2,7 +2,7 @@
 
 namespace App\Service\CombatLog\ResultEvents;
 
-use App\Logic\CombatLog\SpecialEvents\CombatLogVersion as CombatLogVersionEvent;
+use Wotuu\WowCombatLog\SpecialEvents\CombatLogVersion as CombatLogVersionEvent;
 
 class CombatLogVersion extends BaseResultEvent
 {

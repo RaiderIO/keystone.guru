@@ -2,9 +2,9 @@
 
 namespace App\Service\CombatLog\ResultEvents;
 
-use App\Logic\CombatLog\CombatEvents\AdvancedCombatLogEvent;
-use App\Logic\CombatLog\Guid\Player;
-use App\Logic\CombatLog\SpecialEvents\UnitDied;
+use Wotuu\WowCombatLog\CombatEvents\AdvancedCombatLogEvent;
+use Wotuu\WowCombatLog\Guid\Player;
+use Wotuu\WowCombatLog\SpecialEvents\UnitDied;
 
 class PlayerDied extends BaseResultEvent
 {

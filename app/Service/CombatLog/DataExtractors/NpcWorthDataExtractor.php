@@ -2,21 +2,6 @@
 
 namespace App\Service\CombatLog\DataExtractors;
 
-use App\Logic\CombatLog\BaseEvent;
-use App\Logic\CombatLog\CombatEvents\AdvancedCombatLogEvent;
-use App\Logic\CombatLog\CombatEvents\CombatLogEvent;
-use App\Logic\CombatLog\CombatEvents\Prefixes\Range;
-use App\Logic\CombatLog\CombatEvents\Suffixes\AuraApplied\AuraAppliedInterface;
-use App\Logic\CombatLog\CombatEvents\Suffixes\Damage\DamageInterface;
-use App\Logic\CombatLog\CombatEvents\Suffixes\Heal;
-use App\Logic\CombatLog\CombatEvents\Suffixes\Missed\MissedInterface;
-use App\Logic\CombatLog\CombatEvents\Suffixes\SpellBase;
-use App\Logic\CombatLog\Guid\MissType\Absorb;
-use App\Logic\CombatLog\SpecialEvents\ChallengeModeStart;
-use App\Logic\CombatLog\SpecialEvents\CombatantInfo\CombatantInfoInterface;
-use App\Logic\CombatLog\SpecialEvents\EncounterEnd\EncounterEndInterface;
-use App\Logic\CombatLog\SpecialEvents\EncounterStart\EncounterStartInterface;
-use App\Logic\CombatLog\SpecialEvents\UnitDied;
 use App\Models\CombatLog\CombatLogNpcWorthObservation;
 use App\Models\Spell\KnownSpell;
 use App\Repositories\Interfaces\CombatLog\CombatLogNpcWorthObservationRepositoryInterface;
@@ -30,6 +15,21 @@ use App\Service\CombatLog\Dtos\DataExtraction\ExtractedDataResult;
 use App\Service\CombatLog\Filters\UnitDefeatedFilter;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Wotuu\WowCombatLog\BaseEvent;
+use Wotuu\WowCombatLog\CombatEvents\AdvancedCombatLogEvent;
+use Wotuu\WowCombatLog\CombatEvents\CombatLogEvent;
+use Wotuu\WowCombatLog\CombatEvents\Prefixes\Range;
+use Wotuu\WowCombatLog\CombatEvents\Suffixes\AuraApplied\AuraAppliedInterface;
+use Wotuu\WowCombatLog\CombatEvents\Suffixes\Damage\DamageInterface;
+use Wotuu\WowCombatLog\CombatEvents\Suffixes\Heal;
+use Wotuu\WowCombatLog\CombatEvents\Suffixes\Missed\MissedInterface;
+use Wotuu\WowCombatLog\CombatEvents\Suffixes\SpellBase;
+use Wotuu\WowCombatLog\Guid\MissType\Absorb;
+use Wotuu\WowCombatLog\SpecialEvents\ChallengeModeStart;
+use Wotuu\WowCombatLog\SpecialEvents\CombatantInfo\CombatantInfoInterface;
+use Wotuu\WowCombatLog\SpecialEvents\EncounterEnd\EncounterEndInterface;
+use Wotuu\WowCombatLog\SpecialEvents\EncounterStart\EncounterStartInterface;
+use Wotuu\WowCombatLog\SpecialEvents\UnitDied;
 
 /**
  * Records, per combat log file, what killing each hostile NPC cost the party and what each pull looked like: one raw

@@ -2,15 +2,6 @@
 
 namespace App\Service\CombatLog;
 
-use App\Logic\CombatLog\BaseEvent;
-use App\Logic\CombatLog\CombatEvents\AdvancedCombatLogEvent;
-use App\Logic\CombatLog\CombatLogEntry;
-use App\Logic\CombatLog\CombatLogVersion;
-use App\Logic\CombatLog\SpecialEvents\ChallengeModeStart as ChallengeModeStartEvent;
-use App\Logic\CombatLog\SpecialEvents\Interfaces\HasCombatLogVersionInterface;
-use App\Logic\CombatLog\SpecialEvents\MapChange as MapChangeEvent;
-use App\Logic\CombatLog\SpecialEvents\SpecialEvent;
-use App\Logic\CombatLog\SpecialEvents\ZoneChange;
 use App\Logic\Structs\MapBounds;
 use App\Models\Dungeon;
 use App\Models\DungeonRoute\DungeonRoute;
@@ -35,6 +26,15 @@ use Illuminate\Support\Str;
 use InvalidArgumentException;
 use RedisException;
 use Throwable;
+use Wotuu\WowCombatLog\BaseEvent;
+use Wotuu\WowCombatLog\CombatEvents\AdvancedCombatLogEvent;
+use Wotuu\WowCombatLog\CombatLogEntry;
+use Wotuu\WowCombatLog\CombatLogVersion;
+use Wotuu\WowCombatLog\SpecialEvents\ChallengeModeStart as ChallengeModeStartEvent;
+use Wotuu\WowCombatLog\SpecialEvents\Interfaces\HasCombatLogVersionInterface;
+use Wotuu\WowCombatLog\SpecialEvents\MapChange as MapChangeEvent;
+use Wotuu\WowCombatLog\SpecialEvents\SpecialEvent;
+use Wotuu\WowCombatLog\SpecialEvents\ZoneChange;
 use ZipArchive;
 
 readonly class CombatLogService implements CombatLogServiceInterface

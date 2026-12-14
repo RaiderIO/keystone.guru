@@ -3,7 +3,6 @@
 namespace App\Console\Commands\CombatLog;
 
 use App\Jobs\CombatLog\ProcessCombatLogSegments;
-use App\Logic\CombatLog\CombatLogVersion;
 use App\Models\CharacterClassSpecialization;
 use App\Models\CharacterRace;
 use App\Models\CombatLog\CombatLogParsingCriterion;
@@ -31,6 +30,7 @@ use Illuminate\Console\Command;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Throwable;
+use Wotuu\WowCombatLog\CombatLogVersion;
 
 class PollCombatLogRunsCommand extends Command
 {

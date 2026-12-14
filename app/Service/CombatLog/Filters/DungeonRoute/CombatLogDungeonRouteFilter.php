@@ -2,10 +2,10 @@
 
 namespace App\Service\CombatLog\Filters\DungeonRoute;
 
-use App\Logic\CombatLog\CombatEvents\AdvancedCombatLogEvent;
 use App\Service\CombatLog\Filters\BaseCombatFilter;
 use App\Service\CombatLog\Filters\BaseCombatLogFilter;
 use Illuminate\Support\Collection;
+use Wotuu\WowCombatLog\CombatEvents\AdvancedCombatLogEvent;
 
 /**
  * Collects all information required to create a dungeon route.

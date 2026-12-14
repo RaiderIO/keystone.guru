@@ -2,8 +2,8 @@
 
 namespace App\Service\CombatLog\ResultEvents;
 
-use App\Logic\CombatLog\CombatEvents\AdvancedCombatLogEvent;
-use App\Logic\CombatLog\CombatEvents\Prefixes\Spell;
+use Wotuu\WowCombatLog\CombatEvents\AdvancedCombatLogEvent;
+use Wotuu\WowCombatLog\CombatEvents\Prefixes\Spell;
 
 /**
  * Result event emitted when a selectable spell is successfully cast; used to attach spells such as Bloodlust or

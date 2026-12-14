@@ -2,8 +2,6 @@
 
 namespace Tests\Unit\App\Service\CombatLog\Filters;
 
-use App\Logic\CombatLog\CombatLogEntry;
-use App\Logic\CombatLog\CombatLogVersion;
 use App\Service\CombatLog\Filters\MappingVersion\CombatFilter;
 use App\Service\CombatLog\ResultEvents\EnemyEngaged;
 use App\Service\CombatLog\ResultEvents\EnemyKilled;
@@ -12,6 +10,8 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Wotuu\WowCombatLog\CombatLogEntry;
+use Wotuu\WowCombatLog\CombatLogVersion;
 
 /**
  * Some bosses turn friendly at 1 HP instead of dying, so no UNIT_DIED for them ever reaches the filter. The lines below

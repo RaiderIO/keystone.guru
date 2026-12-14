@@ -2,7 +2,7 @@
 
 namespace App\Service\CombatLog\ResultEvents;
 
-use App\Logic\CombatLog\BaseEvent;
+use Wotuu\WowCombatLog\BaseEvent;
 
 abstract class BaseResultEvent
 {

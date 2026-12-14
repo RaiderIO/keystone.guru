@@ -2,9 +2,6 @@
 
 namespace Tests\Feature\App\Service\CombatLog\ResultEvents;
 
-use App\Logic\CombatLog\CombatLogEntry;
-use App\Logic\CombatLog\CombatLogVersion;
-use App\Logic\CombatLog\SpecialEvents\MapChange as MapChangeEvent;
 use App\Models\Dungeon;
 use App\Models\DungeonKey;
 use App\Service\CombatLog\Exceptions\FloorNotSupportedException;
@@ -13,6 +10,9 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Wotuu\WowCombatLog\CombatLogEntry;
+use Wotuu\WowCombatLog\CombatLogVersion;
+use Wotuu\WowCombatLog\SpecialEvents\MapChange as MapChangeEvent;
 
 /**
  * Naxxramas and its classic version list the same instance map, so their floors share ui_map_ids 162-167.

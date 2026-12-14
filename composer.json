@@ -24,6 +24,10 @@
         },
         {
             "type": "vcs",
+            "url": "https://github.com/Wotuu/wow-combat-log-php"
+        },
+        {
+            "type": "vcs",
             "url": "https://github.com/Wotuu/php-html-parser.git"
         },
         {
@@ -113,6 +117,7 @@
         "symfony/http-client": "^8.1",
         "symfony/mailgun-mailer": "^8.1",
         "tremby/laravel-git-version": "^1.1",
+        "wotuu/wow-combat-log-php": "^0.1",
         "zircote/swagger-php": "^4.8"
     },
     "require-dev": {

@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "0d3f232f8e89da585bfd7496a4be94ab",
+    "content-hash": "688fb5d57a3fbc5002e7c245c2b6edd6",
     "packages": [
         {
             "name": "akaunting/laravel-language",
@@ -13618,6 +13618,65 @@
             "time": "2026-04-26T05:33:54+00:00"
         },
         {
+            "name": "wotuu/wow-combat-log-php",
+            "version": "v0.1.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/Wotuu/wow-combat-log-php.git",
+                "reference": "626e8b50d319964e9e2d77b39dd7585d692a18de"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/Wotuu/wow-combat-log-php/zipball/626e8b50d319964e9e2d77b39dd7585d692a18de",
+                "reference": "626e8b50d319964e9e2d77b39dd7585d692a18de",
+                "shasum": ""
+            },
+            "require": {
+                "ext-ctype": "*",
+                "nesbot/carbon": "^3.8",
+                "php": ">=8.4"
+            },
+            "require-dev": {
+                "phpstan/phpstan": "^2.1",
+                "phpunit/phpunit": "^13.5"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Wotuu\\WowCombatLog\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "Wotuu\\WowCombatLog\\Tests\\": "tests/"
+                }
+            },
+            "scripts": {
+                "test": [
+                    "phpunit"
+                ],
+                "analyse": [
+                    "phpstan analyse --memory-limit=1G"
+                ]
+            },
+            "license": [
+                "MIT"
+            ],
+            "description": "Parses World of Warcraft combat log lines into typed event objects.",
+            "homepage": "https://github.com/Wotuu/wow-combat-log-php",
+            "keywords": [
+                "combat log",
+                "parser",
+                "world of warcraft",
+                "wow"
+            ],
+            "support": {
+                "source": "https://github.com/Wotuu/wow-combat-log-php/tree/v0.1.0",
+                "issues": "https://github.com/Wotuu/wow-combat-log-php/issues"
+            },
+            "time": "2026-12-14T18:16:26+00:00"
+        },
+        {
             "name": "zircote/swagger-php",
             "version": "4.11.1",
             "source": {
@@ -19099,5 +19158,5 @@
         "ext-zlib": "*"
     },
     "platform-dev": {},
-    "plugin-api-version": "2.9.0"
+    "plugin-api-version": "2.11.0"
 }

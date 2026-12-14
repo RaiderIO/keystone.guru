@@ -2,10 +2,10 @@
 
 namespace App\Service\CombatLog\ResultEvents;
 
-use App\Logic\CombatLog\SpecialEvents\ZoneChange as ZoneChangeEvent;
 use App\Models\Dungeon;
 use App\Service\CombatLog\Exceptions\DungeonNotSupportedException;
 use Exception;
+use Wotuu\WowCombatLog\SpecialEvents\ZoneChange as ZoneChangeEvent;
 
 class ZoneChange extends BaseResultEvent
 {

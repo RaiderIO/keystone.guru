@@ -2,9 +2,9 @@
 
 namespace App\Service\CombatLog\DataExtractors;
 
-use App\Logic\CombatLog\BaseEvent;
 use App\Service\CombatLog\Dtos\DataExtraction\DataExtractionCurrentDungeon;
 use App\Service\CombatLog\Dtos\DataExtraction\ExtractedDataResult;
+use Wotuu\WowCombatLog\BaseEvent;
 
 interface DataExtractorInterface
 {

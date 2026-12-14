@@ -2,9 +2,6 @@
 
 namespace App\Service\CombatLog\DataExtractors\SpellDataCollectors;
 
-use App\Logic\CombatLog\CombatEvents\CombatLogEvent;
-use App\Logic\CombatLog\CombatEvents\Prefixes\Spell;
-use App\Logic\CombatLog\Guid\Creature;
 use App\Models\CombatLog\CombatLogNpcEvent;
 use App\Models\CombatLog\CombatLogNpcEventType;
 use App\Models\Npc\Npc;
@@ -16,6 +13,9 @@ use App\Service\CombatLog\DataExtractors\Logging\SpellDataExtractorLoggingInterf
 use App\Service\CombatLog\Dtos\DataExtraction\DataExtractionCurrentDungeon;
 use App\Service\CombatLog\Dtos\DataExtraction\ExtractedDataResult;
 use Illuminate\Support\Collection;
+use Wotuu\WowCombatLog\CombatEvents\CombatLogEvent;
+use Wotuu\WowCombatLog\CombatEvents\Prefixes\Spell;
+use Wotuu\WowCombatLog\Guid\Creature;
 
 class NpcSpellAssignmentCollector implements SpellDataCollectorInterface
 {

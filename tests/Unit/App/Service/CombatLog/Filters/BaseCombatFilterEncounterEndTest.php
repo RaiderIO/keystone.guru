@@ -2,8 +2,6 @@
 
 namespace Tests\Unit\App\Service\CombatLog\Filters;
 
-use App\Logic\CombatLog\CombatLogEntry;
-use App\Logic\CombatLog\CombatLogVersion;
 use App\Models\Npc\Npc;
 use App\Service\CombatLog\Filters\MappingVersion\CombatFilter;
 use App\Service\CombatLog\ResultEvents\EnemyKilled;
@@ -11,6 +9,8 @@ use Exception;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Wotuu\WowCombatLog\CombatLogEntry;
+use Wotuu\WowCombatLog\CombatLogVersion;
 
 /**
  * Encounter 2128 (Lord and Lady Waycrest) is seeded with both NPCs.

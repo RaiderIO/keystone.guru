@@ -2,11 +2,11 @@
 
 namespace App\Service\CombatLog\ResultEvents;
 
-use App\Logic\CombatLog\SpecialEvents\MapChange as MapChangeEvent;
 use App\Models\Floor\Floor;
 use App\Repositories\Interfaces\Floor\FloorRepositoryInterface;
 use App\Service\CombatLog\Exceptions\FloorNotSupportedException;
 use Illuminate\Support\Collection;
+use Wotuu\WowCombatLog\SpecialEvents\MapChange as MapChangeEvent;
 
 class MapChange extends BaseResultEvent
 {

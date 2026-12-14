@@ -3,23 +3,6 @@
 namespace App\Service\CombatLog\DataExtractors;
 
 use App;
-use App\Logic\CombatLog\BaseEvent;
-use App\Logic\CombatLog\CombatEvents\CombatLogEvent;
-use App\Logic\CombatLog\CombatEvents\Prefixes\Range;
-use App\Logic\CombatLog\CombatEvents\Prefixes\SpellPeriodic;
-use App\Logic\CombatLog\CombatEvents\Suffixes\AuraApplied\AuraAppliedInterface;
-use App\Logic\CombatLog\CombatEvents\Suffixes\AuraBase;
-use App\Logic\CombatLog\CombatEvents\Suffixes\AuraRemoved\AuraRemovedInterface;
-use App\Logic\CombatLog\CombatEvents\Suffixes\CastSuccess;
-use App\Logic\CombatLog\CombatEvents\Suffixes\Damage\DamageInterface;
-use App\Logic\CombatLog\CombatEvents\Suffixes\DamageLanded\DamageLandedInterface;
-use App\Logic\CombatLog\CombatEvents\Suffixes\DamageLandedSupport\DamageLandedSupportInterface;
-use App\Logic\CombatLog\CombatEvents\Suffixes\DamageSupport\DamageSupportInterface;
-use App\Logic\CombatLog\Guid\Creature;
-use App\Logic\CombatLog\Guid\Guid;
-use App\Logic\CombatLog\SpecialEvents\ChallengeModeEnd;
-use App\Logic\CombatLog\SpecialEvents\ChallengeModeStart;
-use App\Logic\CombatLog\SpecialEvents\ZoneChange;
 use App\Models\CombatLog\CombatLogNpcEvent;
 use App\Models\CombatLog\CombatLogNpcEventType;
 use App\Models\CombatLog\SpellProperty;
@@ -35,8 +18,26 @@ use App\Service\CombatLog\DataExtractors\ImmunityBypasses\ImmunityDefinitions;
 use App\Service\CombatLog\DataExtractors\Logging\ImmunityBypassDataExtractorLoggingInterface;
 use App\Service\CombatLog\Dtos\DataExtraction\DataExtractionCurrentDungeon;
 use App\Service\CombatLog\Dtos\DataExtraction\ExtractedDataResult;
-use Illuminate\Support\Carbon;
+use Carbon\Carbon;
+use Illuminate\Support\Carbon as IlluminateCarbon;
 use Illuminate\Support\Collection;
+use Wotuu\WowCombatLog\BaseEvent;
+use Wotuu\WowCombatLog\CombatEvents\CombatLogEvent;
+use Wotuu\WowCombatLog\CombatEvents\Prefixes\Range;
+use Wotuu\WowCombatLog\CombatEvents\Prefixes\SpellPeriodic;
+use Wotuu\WowCombatLog\CombatEvents\Suffixes\AuraApplied\AuraAppliedInterface;
+use Wotuu\WowCombatLog\CombatEvents\Suffixes\AuraBase;
+use Wotuu\WowCombatLog\CombatEvents\Suffixes\AuraRemoved\AuraRemovedInterface;
+use Wotuu\WowCombatLog\CombatEvents\Suffixes\CastSuccess;
+use Wotuu\WowCombatLog\CombatEvents\Suffixes\Damage\DamageInterface;
+use Wotuu\WowCombatLog\CombatEvents\Suffixes\DamageLanded\DamageLandedInterface;
+use Wotuu\WowCombatLog\CombatEvents\Suffixes\DamageLandedSupport\DamageLandedSupportInterface;
+use Wotuu\WowCombatLog\CombatEvents\Suffixes\DamageSupport\DamageSupportInterface;
+use Wotuu\WowCombatLog\Guid\Creature;
+use Wotuu\WowCombatLog\Guid\Guid;
+use Wotuu\WowCombatLog\SpecialEvents\ChallengeModeEnd;
+use Wotuu\WowCombatLog\SpecialEvents\ChallengeModeStart;
+use Wotuu\WowCombatLog\SpecialEvents\ZoneChange;
 
 /**
  * Detects NPC abilities that land on a player *despite* an active immunity - the rare, genuinely useful inverse of
@@ -289,7 +290,7 @@ class ImmunityBypassDataExtractor implements DataExtractorInterface
 
             $observations  = $this->pendingBypassObservations->all();
             $combatLogPath = $this->currentCombatLogFilePath;
-            $this->observationBuffer->afterFlush(fn(Carbon $observedOn) => $this->applyBypassObservations($result, $observations, $combatLogPath, $observedOn));
+            $this->observationBuffer->afterFlush(fn(IlluminateCarbon $observedOn) => $this->applyBypassObservations($result, $observations, $combatLogPath, $observedOn));
 
             if ($this->flushesObservationBuffer) {
                 $this->observationBuffer->flush();
@@ -308,7 +309,7 @@ class ImmunityBypassDataExtractor implements DataExtractorInterface
      *
      * @param array<string, array{spell_id: int, property: SpellProperty, npc_id: int|null, dungeon_id: int|null}> $observations
      */
-    private function applyBypassObservations(ExtractedDataResult $result, array $observations, ?string $combatLogPath, Carbon $observedOn): void
+    private function applyBypassObservations(ExtractedDataResult $result, array $observations, ?string $combatLogPath, IlluminateCarbon $observedOn): void
     {
         /** @var Collection<int, SpellModel> $spells */
         $spells = SpellModel::query()
@@ -335,7 +336,7 @@ class ImmunityBypassDataExtractor implements DataExtractorInterface
         int                 $spellId,
         SpellProperty       $property,
         ?string             $combatLogPath,
-        Carbon              $observedOn,
+        IlluminateCarbon    $observedOn,
     ): void {
         /** @var SpellModel|null $spell */
         $spell = $spells->get($spellId);

@@ -2,20 +2,20 @@
 
 namespace App\Service\CombatLog\DataExtractors;
 
-use App\Logic\CombatLog\BaseEvent;
-use App\Logic\CombatLog\CombatEvents\AdvancedCombatLogEvent;
-use App\Logic\CombatLog\CombatEvents\CombatLogEvent;
-use App\Logic\CombatLog\CombatEvents\Prefixes\Range;
-use App\Logic\CombatLog\SpecialEvents\EncounterEnd\EncounterEndInterface;
-use App\Logic\CombatLog\SpecialEvents\EncounterStart\EncounterStartInterface;
-use App\Logic\CombatLog\SpecialEvents\SpecialEvent;
-use App\Logic\CombatLog\SpecialEvents\UnitDied;
 use App\Models\Spell\KnownSpell;
 use App\Repositories\Interfaces\CombatLog\CombatLogEncounterObservationRepositoryInterface;
 use App\Service\CombatLog\DataExtractors\EncounterMechanics\EncounterObservation;
 use App\Service\CombatLog\Dtos\DataExtraction\DataExtractionCurrentDungeon;
 use App\Service\CombatLog\Dtos\DataExtraction\ExtractedDataResult;
 use Illuminate\Support\Carbon;
+use Wotuu\WowCombatLog\BaseEvent;
+use Wotuu\WowCombatLog\CombatEvents\AdvancedCombatLogEvent;
+use Wotuu\WowCombatLog\CombatEvents\CombatLogEvent;
+use Wotuu\WowCombatLog\CombatEvents\Prefixes\Range;
+use Wotuu\WowCombatLog\SpecialEvents\EncounterEnd\EncounterEndInterface;
+use Wotuu\WowCombatLog\SpecialEvents\EncounterStart\EncounterStartInterface;
+use Wotuu\WowCombatLog\SpecialEvents\SpecialEvent;
+use Wotuu\WowCombatLog\SpecialEvents\UnitDied;
 
 /**
  * Records what every boss encounter attempt in a combat log showed: per NPC its reaction, max HP, spawn waves,

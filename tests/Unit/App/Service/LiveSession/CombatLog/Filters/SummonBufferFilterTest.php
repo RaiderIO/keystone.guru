@@ -2,14 +2,14 @@
 
 namespace Tests\Unit\App\Service\LiveSession\CombatLog\Filters;
 
-use App\Logic\CombatLog\BaseEvent;
-use App\Logic\CombatLog\CombatEvents\CombatLogEvent;
-use App\Logic\CombatLog\CombatEvents\Suffixes\Suffix;
-use App\Logic\CombatLog\CombatEvents\Suffixes\Summon;
 use App\Service\LiveSession\CombatLog\Filters\SummonBufferFilter;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Wotuu\WowCombatLog\BaseEvent;
+use Wotuu\WowCombatLog\CombatEvents\CombatLogEvent;
+use Wotuu\WowCombatLog\CombatEvents\Suffixes\Suffix;
+use Wotuu\WowCombatLog\CombatEvents\Suffixes\Summon;
 
 #[Group('LiveSession')]
 #[Group('SummonBufferFilter')]

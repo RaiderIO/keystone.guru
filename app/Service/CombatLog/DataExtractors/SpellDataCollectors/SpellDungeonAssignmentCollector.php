@@ -2,8 +2,6 @@
 
 namespace App\Service\CombatLog\DataExtractors\SpellDataCollectors;
 
-use App\Logic\CombatLog\CombatEvents\CombatLogEvent;
-use App\Logic\CombatLog\CombatEvents\Prefixes\Spell;
 use App\Models\Spell\Spell as SpellModel;
 use App\Models\Spell\SpellCategory;
 use App\Models\Spell\SpellDungeon;
@@ -11,6 +9,8 @@ use App\Service\CombatLog\DataExtractors\Logging\SpellDataExtractorLoggingInterf
 use App\Service\CombatLog\Dtos\DataExtraction\DataExtractionCurrentDungeon;
 use App\Service\CombatLog\Dtos\DataExtraction\ExtractedDataResult;
 use Illuminate\Support\Collection;
+use Wotuu\WowCombatLog\CombatEvents\CombatLogEvent;
+use Wotuu\WowCombatLog\CombatEvents\Prefixes\Spell;
 
 class SpellDungeonAssignmentCollector implements SpellDataCollectorInterface
 {

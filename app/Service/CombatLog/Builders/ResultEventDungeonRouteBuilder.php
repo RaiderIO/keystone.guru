@@ -3,8 +3,6 @@
 namespace App\Service\CombatLog\Builders;
 
 use App;
-use App\Logic\CombatLog\SpecialEvents\MapChange as MapChangeCombatLogEvent;
-use App\Logic\CombatLog\SpecialEvents\UnitDied;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Repositories\Interfaces\DungeonRoute\DungeonRouteRepositoryInterface;
 use App\Repositories\Interfaces\EnemyRepositoryInterface;
@@ -23,6 +21,8 @@ use App\Service\CombatLog\ResultEvents\MapChange as MapChangeResultEvent;
 use App\Service\CombatLog\ResultEvents\SpellCast;
 use App\Service\Coordinates\CoordinatesServiceInterface;
 use Illuminate\Support\Collection;
+use Wotuu\WowCombatLog\SpecialEvents\MapChange as MapChangeCombatLogEvent;
+use Wotuu\WowCombatLog\SpecialEvents\UnitDied;
 
 /**
  * @author Wouter

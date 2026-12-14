@@ -2,15 +2,15 @@
 
 namespace App\Service\CombatLog\Filters\DungeonRoute;
 
-use App\Logic\CombatLog\BaseEvent;
-use App\Logic\CombatLog\SpecialEvents\ChallengeModeEnd;
-use App\Logic\CombatLog\SpecialEvents\ChallengeModeStart;
 use App\Service\CombatLog\Exceptions\DungeonNotSupportedException;
 use App\Service\CombatLog\Exceptions\FloorNotSupportedException;
 use App\Service\CombatLog\Filters\BaseSpecialEventsFilter;
 use App\Service\CombatLog\ResultEvents\ChallengeModeEnd as ChallengeModeEndResultEvent;
 use App\Service\CombatLog\ResultEvents\ChallengeModeStart as ChallengeModeStartResultEvent;
 use Override;
+use Wotuu\WowCombatLog\BaseEvent;
+use Wotuu\WowCombatLog\SpecialEvents\ChallengeModeEnd;
+use Wotuu\WowCombatLog\SpecialEvents\ChallengeModeStart;
 
 class SpecialEventsFilter extends BaseSpecialEventsFilter
 {

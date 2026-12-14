@@ -2,12 +2,12 @@
 
 namespace App\Service\CombatLog\DataExtractors\SpellDataCollectors;
 
-use App\Logic\CombatLog\CombatEvents\CombatLogEvent;
-use App\Logic\CombatLog\CombatEvents\Suffixes\Summon;
-use App\Logic\CombatLog\Guid\Creature;
 use App\Service\CombatLog\DataExtractors\Logging\SpellDataExtractorLoggingInterface;
 use App\Service\CombatLog\Dtos\DataExtraction\ExtractedDataResult;
 use Illuminate\Support\Collection;
+use Wotuu\WowCombatLog\CombatEvents\CombatLogEvent;
+use Wotuu\WowCombatLog\CombatEvents\Suffixes\Summon;
+use Wotuu\WowCombatLog\Guid\Creature;
 
 class SummonedNpcCollector implements SpellDataCollectorInterface
 {

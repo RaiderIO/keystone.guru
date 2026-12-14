@@ -2,13 +2,13 @@
 
 namespace Database\Factories\CombatLog;
 
-use App\Logic\CombatLog\CombatLogVersion;
 use App\Models\CharacterClassSpecialization;
 use App\Models\CharacterRace;
 use App\Models\CombatLog\CombatLogParsingCriterion;
 use App\Models\Dungeon;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Carbon;
+use Wotuu\WowCombatLog\CombatLogVersion;
 
 /**
  * @extends Factory<CombatLogParsingCriterion>

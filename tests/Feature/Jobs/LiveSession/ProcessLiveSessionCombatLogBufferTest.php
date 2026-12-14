@@ -4,10 +4,6 @@ namespace Tests\Feature\Jobs\LiveSession;
 
 use App\Events\LiveSession\LiveSessionStateChangedEvent;
 use App\Jobs\LiveSession\ProcessLiveSessionCombatLogBuffer;
-use App\Logic\CombatLog\CombatEvents\Advanced\AdvancedDataInterface;
-use App\Logic\CombatLog\CombatEvents\AdvancedCombatLogEvent;
-use App\Logic\CombatLog\CombatEvents\GenericData\GenericDataInterface;
-use App\Logic\CombatLog\Guid\Guid;
 use App\Models\Dungeon;
 use App\Models\DungeonKey;
 use App\Models\DungeonRoute\DungeonRoute;
@@ -54,6 +50,10 @@ use RuntimeException;
 use Tests\Fixtures\FillingDiskStreamWrapper;
 use Tests\Fixtures\Traits\FailsBroadcasts;
 use Tests\TestCases\PublicTestCase;
+use Wotuu\WowCombatLog\CombatEvents\Advanced\AdvancedDataInterface;
+use Wotuu\WowCombatLog\CombatEvents\AdvancedCombatLogEvent;
+use Wotuu\WowCombatLog\CombatEvents\GenericData\GenericDataInterface;
+use Wotuu\WowCombatLog\Guid\Guid;
 
 #[Group('LiveSession')]
 #[Group('ProcessLiveSessionCombatLogBuffer')]
