@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Ajax;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\DungeonRoute\AjaxDungeonRouteSearchNewFormRequest;
+use App\Http\Requests\DungeonRoute\DungeonRouteViewFormRequest;
 use App\Models\Dungeon;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\File;
@@ -15,10 +16,8 @@ use App\Service\DungeonRoute\DungeonRouteSearchServiceInterface;
 use App\Service\MapContext\MapContextServiceInterface;
 use App\Service\View\RequestViewContextInterface;
 use Exception;
-use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Gate;
 use Symfony\Component\HttpFoundation\Response;
 use Teapot\StatusCode;
 
@@ -31,12 +30,10 @@ class AjaxDungeonRouteSearchController extends Controller
         DungeonRouteSearchServiceInterface   $dungeonRouteSearchService,
         DungeonRouteKillZoneServiceInterface $dungeonRouteKillZoneService,
     ): Response {
-        $mappingVersion = $dungeon->getCurrentMappingVersionForGameVersion($gameVersion) ?? abort(404);
-
         try {
             $result = $dungeonRouteSearchService->search(
                 DungeonRouteSearchFilter::fromArray(
-                    $mappingVersion,
+                    $request->getMappingVersion(),
                     $request->validated(),
                 ),
             );
@@ -64,13 +61,11 @@ class AjaxDungeonRouteSearchController extends Controller
     }
 
     public function getMapContext(
-        FormRequest                 $request,
+        DungeonRouteViewFormRequest $request,
         DungeonRoute                $dungeonRoute,
         MapContextServiceInterface  $mapContextService,
         RequestViewContextInterface $requestViewContext,
     ): JsonResponse {
-        Gate::authorize('view', $dungeonRoute);
-
         try {
             return response()->json(
                 $mapContextService->createMapContextDungeonRoute($dungeonRoute, app(RequestViewContextInterface::class)->getMapFacadeStyle(), $requestViewContext->shouldFollowKillZonePathWalkGraph(), $requestViewContext->shouldKillZonePathAvoidAggro())->toArray(),

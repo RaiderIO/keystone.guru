@@ -206,6 +206,53 @@ final class AjaxDungeonRouteControllerAuthorizationTest extends AjaxPublicTestCa
         }
     }
 
+    #[Test]
+    public function store_givenOwner_returnsOkAndRenamesTheRoute(): void
+    {
+        // Arrange
+        $owner = $this->createUser();
+        $route = $this->createRoute($owner);
+
+        try {
+            // Act
+            $response = $this->actingAs($owner)->patch(route('api.dungeonroute.update', ['dungeonRoute' => $route->public_key]), [
+                'dungeon_route_title' => 'Renamed by its owner',
+            ]);
+
+            // Assert
+            $response->assertOk();
+            $this->assertSame('Renamed by its owner', $route->refresh()->title);
+        } finally {
+            $route->delete();
+            $owner->delete();
+        }
+    }
+
+    #[Test]
+    public function store_givenAnotherUser_returnsForbiddenAndKeepsTheTitle(): void
+    {
+        // Arrange
+        $owner     = $this->createUser();
+        $otherUser = $this->createUser();
+        $route     = $this->createRoute($owner);
+        $title     = $route->title;
+
+        try {
+            // Act
+            $response = $this->actingAs($otherUser)->patch(route('api.dungeonroute.update', ['dungeonRoute' => $route->public_key]), [
+                'dungeon_route_title' => 'Renamed by another user',
+            ]);
+
+            // Assert
+            $response->assertForbidden();
+            $this->assertSame($title, $route->refresh()->title);
+        } finally {
+            $route->delete();
+            $otherUser->delete();
+            $owner->delete();
+        }
+    }
+
     private function createUser(): User
     {
         $user = User::factory()->create();

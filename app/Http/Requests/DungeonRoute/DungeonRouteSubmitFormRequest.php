@@ -12,6 +12,7 @@ use App\Models\User;
 use App\Rules\DungeonRouteLevelRule;
 use App\Rules\FactionSelectionRequiredRule;
 use App\Rules\VanityKeyRule;
+use Illuminate\Auth\Access\Response;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
@@ -21,7 +22,7 @@ class DungeonRouteSubmitFormRequest extends FormRequest
     /**
      * Determine if the user is authorized to make this request.
      */
-    public function authorize(): bool
+    public function authorize(): bool|Response
     {
         return true; // Auth::user()->hasRole(["user", "admin"]);
     }

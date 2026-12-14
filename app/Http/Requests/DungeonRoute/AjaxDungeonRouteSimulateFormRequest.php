@@ -2,20 +2,22 @@
 
 namespace App\Http\Requests\DungeonRoute;
 
+use App\Http\Requests\Traits\AuthorizesDungeonRoute;
 use App\Models\SimulationCraft\SimulationCraftRaidBuffs;
 use App\Models\SimulationCraft\SimulationCraftRaidEventsOptions;
+use Illuminate\Auth\Access\Response;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 class AjaxDungeonRouteSimulateFormRequest extends FormRequest
 {
-    /**
-     * Determine if the user is authorized to make this request.
-     */
-    public function authorize(): bool
+    use AuthorizesDungeonRoute;
+
+    public function authorize(): Response
     {
-        return true;
-    }    /**
+        return $this->inspectDungeonRoute('view');
+    }
+    /**
      * @return array<string, array<int, string|Rule>|string|Rule>
      */
     public function rules(): array
