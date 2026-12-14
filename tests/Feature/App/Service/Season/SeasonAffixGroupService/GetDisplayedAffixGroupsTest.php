@@ -234,8 +234,7 @@ final class GetDisplayedAffixGroupsTest extends PublicTestCase
         $this->assertNotNull($weekZero);
 
         // Assert
-        $expectedAffixGroup = $season->affixGroups[$season->start_affix_group_index];
-        $this->assertNotNull($expectedAffixGroup);
+        $expectedAffixGroup = self::itemAt($season->affixGroups, $season->start_affix_group_index);
         $this->assertSame($expectedAffixGroup->id, $weekZero['affix_group']->id);
     }
 
@@ -366,8 +365,7 @@ final class GetDisplayedAffixGroupsTest extends PublicTestCase
 
         $elapsedWeeks       = (int)$previousSeason->start($region)->diffInWeeks($firstRow['date_start'], true);
         $expectedIndex      = ($previousSeason->start_affix_group_index + $elapsedWeeks) % $previousSeason->affix_group_count;
-        $expectedAffixGroup = $previousSeason->affixGroups[$expectedIndex];
-        $this->assertNotNull($expectedAffixGroup);
+        $expectedAffixGroup = self::itemAt($previousSeason->affixGroups, $expectedIndex);
         $this->assertSame($expectedAffixGroup->id, $firstRow['affix_group']->id);
     }
 

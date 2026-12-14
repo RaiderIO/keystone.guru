@@ -627,7 +627,7 @@ class WalkGraphService implements WalkGraphServiceInterface
         }
 
         return array_merge($empty, [
-            'run_count' => $runCount ?? 0,
+            'run_count' => $runCount,
             'rings'     => $facadeRings,
         ]);
     }

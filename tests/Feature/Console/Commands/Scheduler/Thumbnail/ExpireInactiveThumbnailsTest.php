@@ -255,8 +255,9 @@ final class ExpireInactiveThumbnailsTest extends PublicTestCase
             // Assert
             $this->assertTrue($result);
             Queue::assertPushed(ProcessRouteFloorThumbnail::class);
-            self::assertNotNull($dungeonRoute->refresh()->last_accessed_at);
-            $this->assertTrue($dungeonRoute->refresh()->last_accessed_at->isToday());
+            $lastAccessedAt = $dungeonRoute->refresh()->last_accessed_at;
+            self::assertNotNull($lastAccessedAt);
+            $this->assertTrue($lastAccessedAt->isToday());
         } finally {
             $this->deleteRoute($dungeonRoute, $thumbnails);
         }

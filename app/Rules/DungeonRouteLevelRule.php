@@ -9,11 +9,11 @@ class DungeonRouteLevelRule implements ValidationRule
 {
     /**
      * @param  string  $attribute
-     * @param          $value
+     * @param  mixed   $value
      * @param  Closure $fail
      * @return void
      */
-    public function validate(string $attribute, $value, Closure $fail): void
+    public function validate(string $attribute, mixed $value, Closure $fail): void
     {
         $explode = explode(';', (string)$value);
 

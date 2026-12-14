@@ -494,12 +494,9 @@ final class WalkGraphServiceTest extends PublicTestCase
             ->where('enemy_pack_id', $pack->id)
             ->get()
             ->keyBy('dungeon_floor_switch_marker_id');
-        $this->assertNotNull($packDistances[$walkedMarker->id]);
-        $this->assertEqualsWithDelta(6.0, $packDistances[$walkedMarker->id]->walk_distance, 0.05);
-        $this->assertNotNull($packDistances[$unsnappableMarker->id]);
-        $this->assertEqualsWithDelta(hypot(6, 30), $packDistances[$unsnappableMarker->id]->straight_distance, 0.05);
-        $this->assertNotNull($packDistances[$unsnappableMarker->id]);
-        $this->assertNull($packDistances[$unsnappableMarker->id]->walk_distance);
+        $this->assertEqualsWithDelta(6.0, self::itemAt($packDistances, $walkedMarker->id)->walk_distance, 0.05);
+        $this->assertEqualsWithDelta(hypot(6, 30), self::itemAt($packDistances, $unsnappableMarker->id)->straight_distance, 0.05);
+        $this->assertNull(self::itemAt($packDistances, $unsnappableMarker->id)->walk_distance);
 
         $markerDistance = FloorSwitchMarkerWalkDistance::query()->where('mapping_version_id', $mappingVersion->id)->sole();
         $this->assertEqualsWithDelta(30.0, $markerDistance->straight_distance, 0.05);

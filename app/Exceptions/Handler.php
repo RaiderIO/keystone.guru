@@ -80,19 +80,18 @@ class Handler extends ExceptionHandler
         }
 
         // request() is not available in console
-        $request = app()->runningInConsole() ? null : request();
-
         if (app()->has(HandlerLoggingInterface::class) && !app()->runningInConsole()) {
+            $request        = request();
             $handlerLogging = app()->make(HandlerLoggingInterface::class);
             /** @var User|null $user */
             $user = Auth::user();
 
             if ($e instanceof TooManyRequestsHttpException) {
-                $handlerLogging->tooManyRequests($request?->ip() ?? 'unknown IP', $this->scrubbedFullUrl($request), $user?->id, $user?->name, $e);
+                $handlerLogging->tooManyRequests($request->ip() ?? 'unknown IP', $this->scrubbedFullUrl($request), $user?->id, $user?->name, $e);
             } elseif ($e instanceof InvalidSignatureException) {
-                $hasSignature = $request?->query('signature') !== null;
+                $hasSignature = $request->query('signature') !== null;
                 $handlerLogging->invalidSignature(
-                    $request?->ip() ?? 'unknown IP',
+                    $request->ip() ?? 'unknown IP',
                     $this->scrubbedFullUrl($request),
                     $user?->id,
                     $user?->name,
@@ -105,7 +104,7 @@ class Handler extends ExceptionHandler
                 // shouldReport() matches with instanceof, so an HttpException subclass is logged here yet never
                 // reported natively. Passing the answer along lets a sink drop the genuine duplicates without also
                 // discarding the records that are the only trace of a failure.
-                $handlerLogging->uncaughtException($request?->ip() ?? 'unknown IP', $this->scrubbedFullUrl($request), $user?->id, $user?->name, $this->maskSensitiveVariables($request?->all()), $e::class, SensitiveDataRedactor::exceptionMessage($e), $this->shouldReport($e));
+                $handlerLogging->uncaughtException($request->ip() ?? 'unknown IP', $this->scrubbedFullUrl($request), $user?->id, $user?->name, $this->maskSensitiveVariables($request->all()), $e::class, SensitiveDataRedactor::exceptionMessage($e), $this->shouldReport($e));
             }
         }
 

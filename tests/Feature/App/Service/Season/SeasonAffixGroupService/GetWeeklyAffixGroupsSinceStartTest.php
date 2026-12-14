@@ -134,12 +134,10 @@ final class GetWeeklyAffixGroupsSinceStartTest extends PublicTestCase
         // Assert
         $this->assertGreaterThanOrEqual($twwS2->affix_group_count, $result->count());
         for ($week = 1; $week <= $twwS2->affix_group_count; $week++) {
-            $expectedAffixGroup = $twwS2->affixGroups[($twwS2->start_affix_group_index + $week - 1) % $twwS2->affix_group_count];
-            $this->assertNotNull($expectedAffixGroup);
-            $this->assertNotNull($result[$week - 1]);
+            $expectedAffixGroup = self::itemAt($twwS2->affixGroups, ($twwS2->start_affix_group_index + $week - 1) % $twwS2->affix_group_count);
             $this->assertSame(
                 $expectedAffixGroup->id,
-                $result[$week - 1]->affixGroup->id,
+                self::itemAt($result, $week - 1)->affixGroup->id,
                 sprintf('Week %d should show the affix group at index %d', $week, ($twwS2->start_affix_group_index + $week - 1) % $twwS2->affix_group_count),
             );
         }
