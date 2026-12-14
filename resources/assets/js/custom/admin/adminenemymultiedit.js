@@ -34,7 +34,7 @@ L.Draw.EnemyMultiSelect = L.Draw.Rectangle.extend({
  */
 class AdminEnemyMultiEdit {
     /**
-     * @param map {DungeonMap}
+     * @param {DungeonMap} map
      */
     constructor(map) {
         console.assert(map instanceof DungeonMap, 'map is not a DungeonMap', map);
@@ -67,7 +67,7 @@ class AdminEnemyMultiEdit {
     }
 
     /**
-     * @param drawnEvent {{bounds: L.LatLngBounds}}
+     * @param {{bounds: L.LatLngBounds}} drawnEvent
      * @private
      */
     _onSelectionDrawn(drawnEvent) {
@@ -75,7 +75,7 @@ class AdminEnemyMultiEdit {
     }
 
     /**
-     * @param bounds {L.LatLngBounds}
+     * @param {L.LatLngBounds} bounds
      * @returns {Enemy[]} The enemies the mapper can see and edit inside the bounds
      */
     findEnemiesInBounds(bounds) {
@@ -90,8 +90,8 @@ class AdminEnemyMultiEdit {
 
     /**
      * Selects the enemies and opens the edit popup for them.
-     * @param enemies {Enemy[]}
-     * @param latLng {L.LatLng} Where to open the popup
+     * @param {Enemy[]} enemies
+     * @param {L.LatLng} latLng Where to open the popup
      */
     select(enemies, latLng) {
         if (enemies.length === 0) {
@@ -108,7 +108,7 @@ class AdminEnemyMultiEdit {
     }
 
     /**
-     * @param latLng {L.LatLng}
+     * @param {L.LatLng} latLng
      * @private
      */
     _openPopup(latLng) {
@@ -197,7 +197,7 @@ class AdminEnemyMultiEdit {
     }
 
     /**
-     * @param attribute {Attribute}
+     * @param {Attribute} attribute
      * @returns {jQuery}
      * @private
      */
@@ -206,7 +206,7 @@ class AdminEnemyMultiEdit {
     }
 
     /**
-     * @param name {String}
+     * @param {String} name
      * @returns {{mixed: Boolean, value: *}} The value every selected enemy has for this attribute, if they all agree
      */
     getSharedValue(name) {
@@ -240,8 +240,8 @@ class AdminEnemyMultiEdit {
     }
 
     /**
-     * @param enemies {Enemy[]}
-     * @param values {Object.<string, *>} Attribute name => the value to give it
+     * @param {Enemy[]} enemies
+     * @param {Object.<string, *>} values Attribute name => the value to give it
      */
     applyValues(enemies, values) {
         if (Object.keys(values).length === 0) {

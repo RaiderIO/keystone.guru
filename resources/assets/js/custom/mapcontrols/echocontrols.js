@@ -257,7 +257,7 @@ class EchoControls extends MapControl {
 
     /**
      * Sets the display color of a user.
-     * @param user {EchoUser}
+     * @param {EchoUser} user
      * @private
      */
     _applyUserColor(user) {

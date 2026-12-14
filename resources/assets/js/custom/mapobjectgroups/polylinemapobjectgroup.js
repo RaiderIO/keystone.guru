@@ -18,7 +18,7 @@ class PolylineMapObjectGroup extends MapObjectGroup {
 
     /**
      * Converts polyline.vertices_json to a list of L.LatLngs
-     * @param remoteMapObject {Object}
+     * @param {Object} remoteMapObject
      * @returns {[]}
      * @protected
      */

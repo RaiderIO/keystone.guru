@@ -9,7 +9,7 @@ class LiveSessionStateHandler extends MessageHandler {
     }
 
     /**
-     * @param e {LiveSessionStateMessage}
+     * @param {LiveSessionStateMessage} e
      */
     onReceive(e) {
         super.onReceive(e);

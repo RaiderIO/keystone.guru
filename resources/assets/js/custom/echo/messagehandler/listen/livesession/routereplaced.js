@@ -9,7 +9,7 @@ class RouteReplacedHandler extends MessageHandler {
     }
 
     /**
-     * @param e {LiveSessionRouteReplacedMessage}
+     * @param {LiveSessionRouteReplacedMessage} e
      */
     onReceive(e) {
         super.onReceive(e);

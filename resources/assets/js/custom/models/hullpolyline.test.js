@@ -14,7 +14,7 @@ global.Polyline = class Polyline {
 const {HullPolyline} = require('./hullpolyline');
 
 /**
- * @param overrides {Object} Methods to put on the instance, on top of the prototype's
+ * @param {Object} overrides Methods to put on the instance, on top of the prototype's
  * @returns {HullPolyline}
  */
 function buildHullPolyline(overrides = {}) {

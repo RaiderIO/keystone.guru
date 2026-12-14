@@ -45,7 +45,7 @@ const {fakeMapObjectGroupManager} = require('#test/fixtures/mapObjectGroupManage
  * Builds a mountable area on a bare prototype (Object.create), so none of the constructor's signal
  * wiring has to run.
  *
- * @param options {{inMappingEditor?: Boolean}}
+ * @param {{inMappingEditor?: Boolean}} options
  */
 function createMountableArea({inMappingEditor = false} = {}) {
     const mountableAreaMapObjectGroup = {

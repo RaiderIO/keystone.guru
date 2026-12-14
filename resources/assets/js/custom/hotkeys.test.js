@@ -32,7 +32,7 @@ globalThis.DrawControls = DrawControls;
 const {AdminDrawControls} = require('./admin/admindrawcontrols');
 
 /**
- * @param controlsClass {Function}
+ * @param {Function} controlsClass
  * @returns {DrawTool[]}
  */
 function getTools(controlsClass) {
@@ -40,8 +40,8 @@ function getTools(controlsClass) {
 }
 
 /**
- * @param key {String}
- * @param init {Object}
+ * @param {String} key
+ * @param {Object} init
  * @returns {{key: String, shiftKey: Boolean, ctrlKey: Boolean, altKey: Boolean, metaKey: Boolean}}
  */
 function keyEvent(key, init = {}) {
@@ -49,9 +49,9 @@ function keyEvent(key, init = {}) {
 }
 
 /**
- * @param tools {DrawTool[]}
- * @param key {String}
- * @param init {Object}
+ * @param {DrawTool[]} tools
+ * @param {String} key
+ * @param {Object} init
  * @returns {String|null}
  */
 function toolIdFor(tools, key, init = {}) {
@@ -183,9 +183,9 @@ describe('Hotkeys key listener', () => {
     let setMapState;
 
     /**
-     * @param target {Element}
-     * @param key {String}
-     * @param init {Object}
+     * @param {Element} target
+     * @param {String} key
+     * @param {Object} init
      * @returns {jQuery.Event}
      */
     function pressKey(target, key, init = {}) {

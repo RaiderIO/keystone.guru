@@ -66,7 +66,7 @@ function createMap() {
  * markers it put on the map. 3 vertices yield 3 vertex markers, plus one middle
  * marker per segment when vertex creation is allowed.
  *
- * @param options {object} Layer options, e.g. {allowVertexCreationDuringEdit: false}
+ * @param {object} options Layer options, e.g. {allowVertexCreationDuringEdit: false}
  * @returns {{total: Number, middle: Number}}
  */
 function countEditMarkers(options) {

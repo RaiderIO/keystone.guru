@@ -99,7 +99,7 @@ class AdminDungeonTransport extends DungeonTransport {
     /**
      * The draw toolbar's actions for a polyline, which a path drawn from the popup has no toolbar to show.
      *
-     * @param drawPathHandler {L.Draw.DungeonTransportPath}
+     * @param {L.Draw.DungeonTransportPath} drawPathHandler
      * @returns {jQuery}
      * @private
      */
@@ -130,7 +130,7 @@ class AdminDungeonTransport extends DungeonTransport {
      * Stores the drawn path on this transport, running away from it, on the floor it was drawn on. The server
      * converts vertices drawn on the facade onto their own floors.
      *
-     * @param latLngs {L.LatLng[]}
+     * @param {L.LatLng[]} latLngs
      */
     onPathDrawn(latLngs) {
         let leafletMap = this.map.leafletMap;
@@ -161,7 +161,7 @@ class AdminDungeonTransport extends DungeonTransport {
     /**
      * A pair has one path, so the partner's own path goes once this transport holds the pair's path.
      *
-     * @param pathVertices {{lat: Number, lng: Number, floor_id: Number}[]}
+     * @param {{lat: Number, lng: Number, floor_id: Number}[]} pathVertices
      * @private
      */
     _setPairPath(pathVertices) {
@@ -272,7 +272,7 @@ class AdminDungeonTransport extends DungeonTransport {
     /**
      * A path always ends on its transports, so the vertex at this transport takes its new location.
      *
-     * @param location {{lat: Number, lng: Number, floor_id: Number}}
+     * @param {{lat: Number, lng: Number, floor_id: Number}} location
      * @private
      */
     _snapPathsToLocation(location) {

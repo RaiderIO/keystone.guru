@@ -87,8 +87,8 @@ class UserMousePosition extends MapObject {
 
     /**
      *
-     * @param lat {float}
-     * @param lng {float}
+     * @param {float} lat
+     * @param {float} lng
      */
     setPosition(lat, lng) {
         console.assert(this instanceof UserMousePosition, 'this was not a UserMousePosition', this);
@@ -99,7 +99,7 @@ class UserMousePosition extends MapObject {
     }
 
     /**
-     * @param message {MousePositionMessage}
+     * @param {MousePositionMessage} message
      */
     onPositionsReceived(message) {
         console.assert(this instanceof UserMousePosition, 'this was not a UserMousePosition', this);

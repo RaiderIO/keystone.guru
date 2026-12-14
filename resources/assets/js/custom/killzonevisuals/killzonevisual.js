@@ -24,9 +24,9 @@
  */
 class KillZoneVisual {
     /**
-     * @param map {DungeonMap}
-     * @param owner {KillZoneVisualOwner}
-     * @param options {KillZoneVisualOptions}
+     * @param {DungeonMap} map
+     * @param {KillZoneVisualOwner} owner
+     * @param {KillZoneVisualOptions} options
      */
     constructor(map, owner, options = {}) {
         /** @type {DungeonMap} */

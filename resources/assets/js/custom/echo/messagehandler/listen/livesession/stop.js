@@ -7,7 +7,7 @@ class StopHandler extends MessageHandler {
 
     /**
      *
-     * @param e {LiveSessionStopMessage}
+     * @param {LiveSessionStopMessage} e
      */
     onReceive(e) {
         super.onReceive(e);

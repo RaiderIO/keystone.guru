@@ -26,9 +26,9 @@
  */
 class PolylineVisual {
     /**
-     * @param map {DungeonMap}
-     * @param owner {PolylineVisualOwner}
-     * @param options {PolylineVisualOptions}
+     * @param {DungeonMap} map
+     * @param {PolylineVisualOwner} owner
+     * @param {PolylineVisualOptions} options
      */
     constructor(map, owner, options = {}) {
         /** @type {DungeonMap} */
@@ -42,7 +42,7 @@ class PolylineVisual {
     }
 
     /**
-     * @param color {String}
+     * @param {String} color
      */
     setColor(color) {
         let layer = this.owner.getVisualLayer();
@@ -54,7 +54,7 @@ class PolylineVisual {
     }
 
     /**
-     * @param weight {Number}
+     * @param {Number} weight
      */
     setWeight(weight) {
         let layer = this.owner.getVisualLayer();
@@ -74,7 +74,7 @@ class PolylineVisual {
     /**
      * Throws away the animated layer and, when given a style, draws and shows a new one along the vertices.
      *
-     * @param style {{color: String, colorAnimated: String, weight: Number}|null}
+     * @param {{color: String, colorAnimated: String, weight: Number}|null} style
      */
     setAnimated(style) {
         this.removeAnimatedLayer();
@@ -105,7 +105,7 @@ class PolylineVisual {
     /**
      * Sets the animated layer to be visible or not.
      *
-     * @param visible {Boolean}
+     * @param {Boolean} visible
      */
     setAnimatedLayerVisibility(visible) {
         if (this.layerAnimated === null) {
@@ -124,7 +124,7 @@ class PolylineVisual {
     }
 
     /**
-     * @param color {String} Colour of the arrow heads
+     * @param {String} color Colour of the arrow heads
      * @returns {L.PolylineDecorator|null} The arrow heads along the layer, or null when the line has none
      */
     createDecorator(color) {

@@ -12,7 +12,7 @@ class BrushlineChangedHandler extends ModelChangedHandler {
 
     /**
      *
-     * @param e {BrushlineChangedMessage}
+     * @param {BrushlineChangedMessage} e
      * @return boolean
      */
     onReceive(e) {

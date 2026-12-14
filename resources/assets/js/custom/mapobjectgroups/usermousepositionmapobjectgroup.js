@@ -44,7 +44,7 @@ class UserMousePositionMapObjectGroup extends MapObjectGroup {
     /**
      * Creates a new user mouse location map object.
      *
-     * @param echoUser {EchoUser}
+     * @param {EchoUser} echoUser
      * @returns {UserMousePosition}
      */
     createNewUserMousePosition(echoUser) {

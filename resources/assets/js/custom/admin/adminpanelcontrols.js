@@ -41,7 +41,7 @@ class AdminPanelControls extends MapControl {
     }
 
     /**
-     * @param mouseMoveEvent {Object}
+     * @param {Object} mouseMoveEvent
      * @private
      */
     _onMouseMove(mouseMoveEvent) {
@@ -90,7 +90,7 @@ class AdminPanelControls extends MapControl {
     }
 
     /**
-     * @param rows {[String, String][]}
+     * @param {[String, String][]} rows
      * @returns {String}
      * @private
      */
@@ -103,7 +103,7 @@ class AdminPanelControls extends MapControl {
     }
 
     /**
-     * @param latLng {LatLng}
+     * @param {LatLng} latLng
      * @returns {String}
      * @private
      */
@@ -112,7 +112,7 @@ class AdminPanelControls extends MapControl {
     }
 
     /**
-     * @param floorLatLng {LatLng|null}
+     * @param {LatLng|null} floorLatLng
      * @returns {[String, String]}
      * @private
      */
@@ -125,7 +125,7 @@ class AdminPanelControls extends MapControl {
     }
 
     /**
-     * @param floorLatLng {LatLng|null}
+     * @param {LatLng|null} floorLatLng
      * @returns {String}
      * @private
      */
@@ -145,7 +145,7 @@ class AdminPanelControls extends MapControl {
     }
 
     /**
-     * @param facadeLatLng {LatLng}
+     * @param {LatLng} facadeLatLng
      * @returns {String}
      * @private
      */

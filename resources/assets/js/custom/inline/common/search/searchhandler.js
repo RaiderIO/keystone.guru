@@ -23,7 +23,7 @@ class SearchHandler {
     }
 
     /**
-     * @param searchParams {SearchParams}
+     * @param {SearchParams} searchParams
      * @returns {Object} What is sent to the search url.
      * @protected
      */
@@ -33,8 +33,8 @@ class SearchHandler {
 
     /**
      *
-     * @param searchParams {SearchParams}
-     * @param options {{}}
+     * @param {SearchParams} searchParams
+     * @param {{}} options
      */
     search(searchParams, options = {}) {
         console.assert(this instanceof SearchHandler, 'this was not a SearchHandler', this);

@@ -269,8 +269,8 @@ class KillZonePathMapObjectGroup extends PolylineMapObjectGroup {
 
     /**
      * Creates a new Path based on some vertices and save it to the server.
-     * @param vertices {Object}
-     * @param options {Object}
+     * @param {Object} vertices
+     * @param {Object} options
      * @returns {Path}
      */
     createNewPath(vertices, options) {

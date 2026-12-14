@@ -17,8 +17,8 @@ global.IconVisual = class IconVisual {
 const {Icon} = require('./icon');
 
 /**
- * @param comment {String|null}
- * @param mapIconTypeName {String|null} Null for no map icon type at all
+ * @param {String|null} comment
+ * @param {String|null} mapIconTypeName Null for no map icon type at all
  * @returns {Icon}
  */
 function buildIcon(comment, mapIconTypeName) {

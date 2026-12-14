@@ -1,9 +1,9 @@
 class ItemLevelHandler {
     /**
-     * @param from {Number}
-     * @param to {Number}
-     * @param min {Number} The lowest item level the slider offers.
-     * @param max {Number} The highest item level the slider offers.
+     * @param {Number} from
+     * @param {Number} to
+     * @param {Number} min The lowest item level the slider offers.
+     * @param {Number} max The highest item level the slider offers.
      */
     constructor(from, to, min = 240, max = 999) {
         this.min = min;

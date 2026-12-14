@@ -69,7 +69,7 @@ class FacadeFloorNavigationPlugin extends MapPlugin {
     }
 
     /**
-     * @param floorUnion {Object}
+     * @param {Object} floorUnion
      * @returns {Array<Array<{lat: Number, lng: Number}>>}
      * @private
      */
@@ -87,7 +87,7 @@ class FacadeFloorNavigationPlugin extends MapPlugin {
      * Same resolution order as CoordinatesService.convertFacadeMapLocationToMapLocation(), so the highlighted floor
      * is the floor a click navigates to.
      *
-     * @param latLng {LatLng}
+     * @param {LatLng} latLng
      * @returns {Object|null}
      * @private
      */
@@ -111,7 +111,7 @@ class FacadeFloorNavigationPlugin extends MapPlugin {
     }
 
     /**
-     * @param leafletLatLng {L.LatLng}
+     * @param {L.LatLng} leafletLatLng
      * @returns {LatLng}
      * @private
      */
@@ -120,7 +120,7 @@ class FacadeFloorNavigationPlugin extends MapPlugin {
     }
 
     /**
-     * @param floorUnion {Object|null}
+     * @param {Object|null} floorUnion
      * @private
      */
     _setHoveredFloorUnion(floorUnion) {
@@ -152,7 +152,7 @@ class FacadeFloorNavigationPlugin extends MapPlugin {
     }
 
     /**
-     * @param event {L.LeafletMouseEvent}
+     * @param {L.LeafletMouseEvent} event
      * @private
      */
     _onLeafletMapMouseMove(event) {
@@ -170,7 +170,7 @@ class FacadeFloorNavigationPlugin extends MapPlugin {
     }
 
     /**
-     * @param event {L.LeafletMouseEvent}
+     * @param {L.LeafletMouseEvent} event
      * @private
      */
     _onLeafletMapClick(event) {

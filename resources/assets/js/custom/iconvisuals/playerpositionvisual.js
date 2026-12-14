@@ -25,8 +25,8 @@ let LeafletIconPlayerPositionMarker = L.Marker.extend({
  */
 class PlayerPositionVisual {
     /**
-     * @param map {DungeonMap}
-     * @param owner {PlayerPositionVisualOwner}
+     * @param {DungeonMap} map
+     * @param {PlayerPositionVisualOwner} owner
      */
     constructor(map, owner) {
         /** @type {DungeonMap} */
@@ -80,8 +80,8 @@ class PlayerPositionVisual {
     }
 
     /**
-     * @param lat {Number}
-     * @param lng {Number}
+     * @param {Number} lat
+     * @param {Number} lng
      */
     setLatLng(lat, lng) {
         this.owner.getVisualLayer().setLatLng(L.latLng(lat, lng));

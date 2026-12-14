@@ -61,7 +61,7 @@ class EnemyForcesCheckpointVisual {
     /**
      * Builds the pill's divIcon with a measured size and centered anchor, so Leaflet re-applies the
      * centering whenever it re-creates the element and leaflet.draw's edit-mode border stays aligned.
-     * @param html {String}
+     * @param {String} html
      * @returns {L.DivIcon}
      * @private
      */
@@ -81,7 +81,7 @@ class EnemyForcesCheckpointVisual {
     /**
      * Renders the pill markup off-screen to learn its size, or null when there is no usable layout
      * (jsdom in tests reports zero sizes - the icon then falls back to Leaflet's uncentered default).
-     * @param html {String}
+     * @param {String} html
      * @returns {Number[]|null}
      * @private
      */
@@ -175,7 +175,7 @@ class EnemyForcesCheckpointVisual {
 
     /**
      * Draws (or removes) the pill for a floor this checkpoint has enemies on but isn't anchored to.
-     * @param html {String}
+     * @param {String} html
      * @private
      */
     _refreshSatellitePill(html) {

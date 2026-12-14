@@ -120,8 +120,8 @@ function makeFakeMap() {
 }
 
 /**
- * @param publicKey {String}
- * @param enemyIds {Number[]}
+ * @param {String} publicKey
+ * @param {Number[]} enemyIds
  * @returns {Object}
  */
 function makeRoute(publicKey, enemyIds = []) {
@@ -137,7 +137,7 @@ function makeRoute(publicKey, enemyIds = []) {
 }
 
 /**
- * @param color {String}
+ * @param {String} color
  * @returns {RouteOverlayRingArc}
  */
 function full(color) {
@@ -145,7 +145,7 @@ function full(color) {
 }
 
 /**
- * @param color {String}
+ * @param {String} color
  * @returns {RouteOverlayRingArc}
  */
 function dimmed(color) {
@@ -153,8 +153,8 @@ function dimmed(color) {
 }
 
 /**
- * @param manager {RouteOverlayManager}
- * @param name {String}
+ * @param {RouteOverlayManager} manager
+ * @param {String} name
  * @returns {Object[]} The data of every time the manager sends the signal
  */
 function recordSignals(manager, name) {
@@ -461,7 +461,7 @@ describe('RouteOverlayManager enemy index', () => {
 
 describe('RouteOverlayManager emphasis', () => {
     /**
-     * @param manager {RouteOverlayManager}
+     * @param {RouteOverlayManager} manager
      * @returns {(String|null)[]} The emphasis of every route, in slot order
      */
     function emphases(manager) {

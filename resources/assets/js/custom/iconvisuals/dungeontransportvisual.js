@@ -12,8 +12,8 @@
  */
 class DungeonTransportVisual extends IconVisual {
     /**
-     * @param map {DungeonMap}
-     * @param owner {DungeonTransportVisualOwner}
+     * @param {DungeonMap} map
+     * @param {DungeonTransportVisualOwner} owner
      */
     constructor(map, owner) {
         super(map, owner);
@@ -23,9 +23,9 @@ class DungeonTransportVisual extends IconVisual {
     }
 
     /**
-     * @param latLngs {Array}
-     * @param options {Object} Leaflet path options of the line
-     * @param oneWay {Boolean}
+     * @param {Array} latLngs
+     * @param {Object} options Leaflet path options of the line
+     * @param {Boolean} oneWay
      * @returns {L.Layer[]} The line, with an arrowhead halfway when the link is one-way.
      */
     createConnectionLayers(latLngs, options, oneWay) {
@@ -49,9 +49,9 @@ class DungeonTransportVisual extends IconVisual {
     }
 
     /**
-     * @param runs {Array} Lists of points, each drawn as its own line
-     * @param options {Object} Leaflet path options of the lines
-     * @param oneWay {Boolean}
+     * @param {Array} runs Lists of points, each drawn as its own line
+     * @param {Object} options Leaflet path options of the lines
+     * @param {Boolean} oneWay
      * @returns {L.FeatureGroup}
      */
     createConnectionGroup(runs, options, oneWay) {
@@ -61,7 +61,7 @@ class DungeonTransportVisual extends IconVisual {
     /**
      * Replaces the pair's path on the map.
      *
-     * @param pathLayer {L.FeatureGroup|null} Null to only remove the current one
+     * @param {L.FeatureGroup|null} pathLayer Null to only remove the current one
      */
     setPathLayer(pathLayer) {
         if (this.pathLayer !== null) {

@@ -131,7 +131,7 @@ describe('HeatPlugin.setRawLatLngsPerFloor', () => {
     });
 
     /**
-     * @param floorWeights {Object<Number, Number[]>} The weights of the lat/lngs to put on each floor, keyed by floor id
+     * @param {Object<Number, Number[]>} floorWeights The weights of the lat/lngs to put on each floor, keyed by floor id
      * @returns {Object[]}
      */
     function createRawLatLngsPerFloor(floorWeights) {

@@ -5,9 +5,9 @@
 class UserMousePositionPlayer extends Signalable {
     /**
      *
-     * @param mapobject {UserMousePosition}
-     * @param message {MousePositionMessage}
-     * @param previousPlayer {UserMousePositionPlayer|null}
+     * @param {UserMousePosition} mapobject
+     * @param {MousePositionMessage} message
+     * @param {UserMousePositionPlayer|null} previousPlayer
      */
     constructor(mapobject, message, previousPlayer) {
         super();

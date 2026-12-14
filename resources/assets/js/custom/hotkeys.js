@@ -33,7 +33,7 @@ class Hotkeys extends Signalable {
 
     /**
      * Called whenever leaflet map has been refreshed.
-     * @param refreshEvent {Object}
+     * @param {Object} refreshEvent
      * @private
      */
     _mapRefreshed(refreshEvent) {
@@ -44,7 +44,7 @@ class Hotkeys extends Signalable {
 
     /**
      * Replaces the tools whose keys are listened to.
-     * @param tools {DrawTool[]}
+     * @param {DrawTool[]} tools
      */
     setTools(tools) {
         this.tools = tools.filter((tool) => Array.isArray(tool.keys) && tool.keys.length > 0);
@@ -52,7 +52,7 @@ class Hotkeys extends Signalable {
 
     /**
      * Whether a keyboard event should be left alone because the user is typing or has a dialog open.
-     * @param keyEvent {KeyboardEvent|jQuery.Event}
+     * @param {KeyboardEvent|jQuery.Event} keyEvent
      * @returns {boolean}
      * @private
      */
@@ -66,7 +66,7 @@ class Hotkeys extends Signalable {
 
     /**
      * Called whenever a key was pressed anywhere on the page.
-     * @param keyEvent {KeyboardEvent|jQuery.Event}
+     * @param {KeyboardEvent|jQuery.Event} keyEvent
      */
     onKeyPressed(keyEvent) {
         console.assert(this instanceof Hotkeys, 'this is not an instance of Hotkeys', this);
@@ -95,7 +95,7 @@ class Hotkeys extends Signalable {
     }
 
     /**
-     * @param chord {String} E.g. `1`, `p` or `shift+u`
+     * @param {String} chord E.g. `1`, `p` or `shift+u`
      * @returns {{key: String, shift: Boolean, ctrl: Boolean, alt: Boolean, meta: Boolean}}
      */
     static parseChord(chord) {
@@ -114,8 +114,8 @@ class Hotkeys extends Signalable {
 
     /**
      * Modifiers must match exactly, so Ctrl+1 does not trigger a tool bound to `1`.
-     * @param chord {String}
-     * @param keyEvent {KeyboardEvent|jQuery.Event}
+     * @param {String} chord
+     * @param {KeyboardEvent|jQuery.Event} keyEvent
      * @returns {boolean}
      */
     static matchesChord(chord, keyEvent) {
@@ -129,8 +129,8 @@ class Hotkeys extends Signalable {
     }
 
     /**
-     * @param tools {DrawTool[]}
-     * @param keyEvent {KeyboardEvent|jQuery.Event}
+     * @param {DrawTool[]} tools
+     * @param {KeyboardEvent|jQuery.Event} keyEvent
      * @returns {DrawTool|null}
      */
     static findToolForKeyEvent(tools, keyEvent) {
@@ -138,7 +138,7 @@ class Hotkeys extends Signalable {
     }
 
     /**
-     * @param chord {String}
+     * @param {String} chord
      * @returns {String} E.g. `Shift+U`
      */
     static formatChord(chord) {

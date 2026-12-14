@@ -8,10 +8,10 @@ class KillZoneGeometry {
      * is on that floor, and the closest floor switch marker towards every other floor it has enemies (or its kill
      * area) on.
      *
-     * @param map {DungeonMap}
-     * @param enemyIds {Number[]}
-     * @param currentFloorId {Number}
-     * @param killArea {{floorId: Number, lat: Number, lng: Number}|null}
+     * @param {DungeonMap} map
+     * @param {Number[]} enemyIds
+     * @param {Number} currentFloorId
+     * @param {{floorId: Number, lat: Number, lng: Number}|null} killArea
      * @returns {{latLngs: Array, labelDirection: String}} latLngs as [lat, lng] pairs; labelDirection is the Leaflet
      * tooltip direction for the pull's label
      */
@@ -72,8 +72,8 @@ class KillZoneGeometry {
     /**
      * The points of the outline around the given points, pushed outwards by the margin.
      *
-     * @param latLngs {Array} [lat, lng] pairs, as returned by {@see getPoints}
-     * @param margin {Number}
+     * @param {Array} latLngs [lat, lng] pairs, as returned by {@see getPoints}
+     * @param {Number} margin
      * @returns {Array|null} Null when no outline can be drawn around the points
      */
     static getOutline(latLngs, margin) {
@@ -103,10 +103,10 @@ class KillZoneGeometry {
     /**
      * Adds the location of the closest floor switch marker on the current floor towards each of the given floors.
      *
-     * @param map {DungeonMap}
-     * @param latLngs {Array} Appended to
-     * @param otherFloorIds {Number[]}
-     * @param currentFloorId {Number}
+     * @param {DungeonMap} map
+     * @param {Array} latLngs Appended to
+     * @param {Number[]} otherFloorIds
+     * @param {Number} currentFloorId
      * @private
      */
     static _addFloorSwitchMarkerLatLngs(map, latLngs, otherFloorIds, currentFloorId) {

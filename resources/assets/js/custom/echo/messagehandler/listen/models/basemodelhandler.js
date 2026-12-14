@@ -3,8 +3,8 @@ class BaseModelHandler extends MessageHandler {
     /**
      * @protected
      *
-     * @param echo {EchoHandler}
-     * @param message {String}
+     * @param {EchoHandler} echo
+     * @param {String} message
      */
     constructor(echo, message) {
         super(echo, message);
@@ -13,7 +13,7 @@ class BaseModelHandler extends MessageHandler {
     /**
      * Basic checks for if a received echo event is applicable to this model handler.
      *
-     * @param e {Object}
+     * @param {Object} e
      * @returns {boolean}
      * @protected
      */

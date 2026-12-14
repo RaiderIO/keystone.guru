@@ -3,10 +3,10 @@
  */
 class HullPolylineVisual extends PolylineVisual {
     /**
-     * @param points {Array} [lat, lng] pairs
-     * @param margin {Number} How far the outline lies outside the hull
-     * @param arcSegments {function(Number): Number} Arc segments of a rounded corner, by the number of hull points
-     * @param polygonOptions {Object} Leaflet path options of the outline
+     * @param {Array} points [lat, lng] pairs
+     * @param {Number} margin How far the outline lies outside the hull
+     * @param {function(Number): Number} arcSegments Arc segments of a rounded corner, by the number of hull points
+     * @param {Object} polygonOptions Leaflet path options of the outline
      * @returns {L.Polygon|null} Null when the points do not span a hull
      */
     createHullLayer(points, margin, arcSegments, polygonOptions) {
@@ -38,7 +38,7 @@ class HullPolylineVisual extends PolylineVisual {
     /**
      * Binds a label to the hull that follows the cursor.
      *
-     * @param text {String}
+     * @param {String} text
      */
     bindLabel(text) {
         this.owner.getVisualLayer().bindTooltip(text, {

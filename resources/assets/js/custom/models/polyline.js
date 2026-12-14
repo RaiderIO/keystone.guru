@@ -16,7 +16,7 @@ class Polyline extends VersionableMapObject {
 
     /**
      * Called when the map state changes. Subclasses extend this rather than registering for the signal again.
-     * @param mapStateChangedEvent {object}
+     * @param {object} mapStateChangedEvent
      * @protected
      */
     _onMapStateChanged(mapStateChangedEvent) {
@@ -268,14 +268,14 @@ class Polyline extends VersionableMapObject {
     }
 
     /**
-     * @param layer {L.Layer}
+     * @param {L.Layer} layer
      */
     bindVisualPopup(layer) {
         this._assignPopup(layer);
     }
 
     /**
-     * @param map {DungeonMap}
+     * @param {DungeonMap} map
      * @returns {PolylineVisual}
      * @protected
      */

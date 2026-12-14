@@ -2,8 +2,8 @@ class EchoUser extends Signalable {
 
     /**
      *
-     * @param map {DungeonMap}
-     * @param user {Object}
+     * @param {DungeonMap} map
+     * @param {Object} user
      */
     constructor(map, user) {
         super();
@@ -82,7 +82,7 @@ class EchoUser extends Signalable {
 
     /**
      *
-     * @param color {string}
+     * @param {string} color
      */
     setColor(color) {
         this.color = sanitizeHexColor(color);
@@ -135,7 +135,7 @@ class EchoUser extends Signalable {
 
     /**
      *
-     * @param zoom {Number}
+     * @param {Number} zoom
      */
     setZoom(zoom) {
         this.zoom = zoom;
@@ -151,7 +151,7 @@ class EchoUser extends Signalable {
 
     /**
      *
-     * @param floorId {Number}
+     * @param {Number} floorId
      */
     setFloorId(floorId) {
         this.floor_id = floorId;
@@ -159,7 +159,7 @@ class EchoUser extends Signalable {
 
     /**
      *
-     * @param following {Boolean}
+     * @param {Boolean} following
      */
     setFollowing(following) {
         this.following = following;

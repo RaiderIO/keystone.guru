@@ -25,7 +25,7 @@ class MapContextLiveSession extends MapContextDungeonRoute {
 
     /**
      *
-     * @param seconds {Number}
+     * @param {Number} seconds
      */
     setExpiresInSeconds(seconds) {
         this._options.expiresInSeconds = seconds;
@@ -39,7 +39,7 @@ class MapContextLiveSession extends MapContextDungeonRoute {
     }
 
     /**
-     * @param data {LiveSessionStateData}
+     * @param {LiveSessionStateData} data
      */
     setLiveSessionState(data) {
         this._options.liveSessionState = data;

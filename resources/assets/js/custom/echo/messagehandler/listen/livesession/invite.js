@@ -6,7 +6,7 @@ class InviteHandler extends MessageHandler {
 
     /**
      *
-     * @param e {LiveSessionInviteMessage}
+     * @param {LiveSessionInviteMessage} e
      */
     onReceive(e) {
         super.onReceive(e);

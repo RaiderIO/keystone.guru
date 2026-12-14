@@ -8,7 +8,7 @@ class KillZoneChangedHandler extends ModelChangedHandler {
 
     /**
      *
-     * @param e {KillZoneChangedMessage}
+     * @param {KillZoneChangedMessage} e
      * @return boolean
      */
     onReceive(e) {

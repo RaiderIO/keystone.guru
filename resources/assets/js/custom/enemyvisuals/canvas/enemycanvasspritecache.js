@@ -21,12 +21,12 @@
 class EnemyCanvasSpriteCache {
 
     /**
-     * @param options {Object}
-     * @param options.pixelRatio {Number} Device pixels per CSS pixel the sprites are rendered at. Defaults to
+     * @param {Object} options
+     * @param {Number} options.pixelRatio Device pixels per CSS pixel the sprites are rendered at. Defaults to
      *        what L.Canvas renders at: 2 on any screen above 1x, else 1.
-     * @param options.onImageLoaded {function(String)} Called with the url once an image finished loading.
-     * @param options.createCanvas {function(Number, Number): HTMLCanvasElement}
-     * @param options.createImage {function(): HTMLImageElement}
+     * @param {function(String)} options.onImageLoaded Called with the url once an image finished loading.
+     * @param {function(Number, Number): HTMLCanvasElement} options.createCanvas
+     * @param {function(): HTMLImageElement} options.createImage
      */
     constructor(options = {}) {
         this._pixelRatio = options.pixelRatio ?? (typeof L !== 'undefined' && L.Browser.retina ? 2 : 1);
@@ -46,8 +46,8 @@ class EnemyCanvasSpriteCache {
     }
 
     /**
-     * @param sprite {EnemyCanvasSprite}
-     * @param size {Number} Diameter in CSS pixels; rounded to whole pixels.
+     * @param {EnemyCanvasSprite} sprite
+     * @param {Number} size Diameter in CSS pixels; rounded to whole pixels.
      * @returns {HTMLCanvasElement|null} Null while the sprite's image is still loading.
      */
     get(sprite, size) {
@@ -77,7 +77,7 @@ class EnemyCanvasSpriteCache {
     }
 
     /**
-     * @param box {EnemyCanvasBoxStyle}
+     * @param {EnemyCanvasBoxStyle} box
      * @returns {HTMLCanvasElement|null} Null while the box's image is still loading.
      */
     getBadge(box) {
@@ -107,8 +107,8 @@ class EnemyCanvasSpriteCache {
     /**
      * Keys are looked up for every enemy on every frame, but the objects they are built from only
      * change when an enemy's appearance does.
-     * @param object {Object}
-     * @param createKey {function(Object): String}
+     * @param {Object} object
+     * @param {function(Object): String} createKey
      * @returns {String}
      * @private
      */
@@ -139,7 +139,7 @@ class EnemyCanvasSpriteCache {
     }
 
     /**
-     * @param url {String}
+     * @param {String} url
      * @returns {{image: HTMLImageElement, state: String}}
      * @private
      */
@@ -168,9 +168,9 @@ class EnemyCanvasSpriteCache {
     }
 
     /**
-     * @param sprite {EnemyCanvasSprite}
-     * @param image {HTMLImageElement|null}
-     * @param size {Number} Whole CSS pixels.
+     * @param {EnemyCanvasSprite} sprite
+     * @param {HTMLImageElement|null} image
+     * @param {Number} size Whole CSS pixels.
      * @returns {HTMLCanvasElement}
      * @private
      */
@@ -263,8 +263,8 @@ class EnemyCanvasSpriteCache {
     /**
      * Dashes the way Chrome draws a dashed CSS border around a circle: about three border widths per
      * dash and gap, stretched so a whole number of them goes round.
-     * @param circumference {Number}
-     * @param width {Number} Border width, in the same unit.
+     * @param {Number} circumference
+     * @param {Number} width Border width, in the same unit.
      * @returns {Number[]}
      */
     static getDashPattern(circumference, width) {
@@ -277,8 +277,8 @@ class EnemyCanvasSpriteCache {
     /**
      * A box as CSS paints it: rounded background, the background image positioned and sized inside the
      * border (no-repeat), then the border.
-     * @param box {EnemyCanvasBoxStyle}
-     * @param image {HTMLImageElement|null}
+     * @param {EnemyCanvasBoxStyle} box
+     * @param {HTMLImageElement|null} image
      * @returns {HTMLCanvasElement}
      * @private
      */
@@ -340,12 +340,12 @@ class EnemyCanvasSpriteCache {
     }
 
     /**
-     * @param ctx {CanvasRenderingContext2D}
-     * @param x {Number}
-     * @param y {Number}
-     * @param width {Number}
-     * @param height {Number}
-     * @param radius {Number}
+     * @param {CanvasRenderingContext2D} ctx
+     * @param {Number} x
+     * @param {Number} y
+     * @param {Number} width
+     * @param {Number} height
+     * @param {Number} radius
      */
     static roundedRect(ctx, x, y, width, height, radius) {
         ctx.beginPath();
@@ -358,11 +358,11 @@ class EnemyCanvasSpriteCache {
     }
 
     /**
-     * @param cssSize {String} A computed background-size: 'auto', 'contain', 'cover' or one or two lengths.
-     * @param areaWidth {Number}
-     * @param areaHeight {Number}
-     * @param imageWidth {Number}
-     * @param imageHeight {Number}
+     * @param {String} cssSize A computed background-size: 'auto', 'contain', 'cover' or one or two lengths.
+     * @param {Number} areaWidth
+     * @param {Number} areaHeight
+     * @param {Number} imageWidth
+     * @param {Number} imageHeight
      * @returns {{width: Number, height: Number}}
      */
     static resolveBackgroundSize(cssSize, areaWidth, areaHeight, imageWidth, imageHeight) {
@@ -389,11 +389,11 @@ class EnemyCanvasSpriteCache {
     }
 
     /**
-     * @param cssPosition {String} A computed background-position of lengths and percentages, e.g. '-22px 0px'.
-     * @param areaWidth {Number}
-     * @param areaHeight {Number}
-     * @param imageWidth {Number}
-     * @param imageHeight {Number}
+     * @param {String} cssPosition A computed background-position of lengths and percentages, e.g. '-22px 0px'.
+     * @param {Number} areaWidth
+     * @param {Number} areaHeight
+     * @param {Number} imageWidth
+     * @param {Number} imageHeight
      * @returns {{x: Number, y: Number}} Offset of the image's top left corner inside the area.
      */
     static resolveBackgroundPosition(cssPosition, areaWidth, areaHeight, imageWidth, imageHeight) {
@@ -406,8 +406,8 @@ class EnemyCanvasSpriteCache {
     }
 
     /**
-     * @param cssLength {String} A px length, a percentage or 'auto'.
-     * @param percentageOf {Number}
+     * @param {String} cssLength A px length, a percentage or 'auto'.
+     * @param {Number} percentageOf
      * @returns {Number|null} Null for 'auto' and anything unparseable.
      * @private
      */
@@ -425,7 +425,7 @@ class EnemyCanvasSpriteCache {
     }
 
     /**
-     * @param size {Number}
+     * @param {Number} size
      * @returns {Number}
      */
     static quantiseSize(size) {
@@ -433,8 +433,8 @@ class EnemyCanvasSpriteCache {
     }
 
     /**
-     * @param sprite {EnemyCanvasSprite}
-     * @param size {Number}
+     * @param {EnemyCanvasSprite} sprite
+     * @param {Number} size
      * @returns {String}
      */
     static getKey(sprite, size) {
@@ -442,7 +442,7 @@ class EnemyCanvasSpriteCache {
     }
 
     /**
-     * @param sprite {EnemyCanvasSprite}
+     * @param {EnemyCanvasSprite} sprite
      * @returns {String} The key of everything but the size.
      */
     static getSpriteKey(sprite) {
@@ -457,8 +457,8 @@ class EnemyCanvasSpriteCache {
     }
 
     /**
-     * @param width {Number}
-     * @param height {Number}
+     * @param {Number} width
+     * @param {Number} height
      * @returns {HTMLCanvasElement}
      * @private
      */

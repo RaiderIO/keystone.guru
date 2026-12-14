@@ -12,7 +12,7 @@ class ArrowChangedHandler extends ModelChangedHandler {
 
     /**
      *
-     * @param e {ArrowChangedMessage}
+     * @param {ArrowChangedMessage} e
      * @return boolean
      */
     onReceive(e) {

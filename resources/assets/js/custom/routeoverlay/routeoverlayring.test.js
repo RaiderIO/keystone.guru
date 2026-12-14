@@ -2,7 +2,7 @@
 const {RouteOverlayRing} = require('./routeoverlayring');
 
 /**
- * @param colors {String[]}
+ * @param {String[]} colors
  * @returns {RouteOverlayRingArc[]} At full strength
  */
 function fullArcs(colors) {
@@ -88,7 +88,7 @@ describe('RouteOverlayRing.getDomStyle', () => {
 
 describe('RouteOverlayRing.drawOnCanvas', () => {
     /**
-     * @param globalAlpha {Number}
+     * @param {Number} globalAlpha
      * @returns {{ctx: Object, calls: Array}} A context that records its calls, each stroke with its style and alpha
      */
     function makeContext(globalAlpha = 1) {

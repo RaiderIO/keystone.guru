@@ -2,8 +2,8 @@ class MessageFactory {
 
     /**
      *
-     * @param name {string}
-     * @param props {Object}
+     * @param {string} name
+     * @param {Object} props
      * @returns {Message|null}
      */
     create(name, props) {

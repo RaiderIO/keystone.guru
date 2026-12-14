@@ -8,7 +8,7 @@
  */
 class LiveSessionStateManager extends Signalable {
     /**
-     * @param map {DungeonMap}
+     * @param {DungeonMap} map
      */
     constructor(map) {
         super();
@@ -48,7 +48,7 @@ class LiveSessionStateManager extends Signalable {
     /**
      * Takes the state a broadcast carried.
      *
-     * @param data {LiveSessionStateData}
+     * @param {LiveSessionStateData} data
      */
     setState(data) {
         console.assert(this instanceof LiveSessionStateManager, 'this is not a LiveSessionStateManager', this);
@@ -88,7 +88,7 @@ class LiveSessionStateManager extends Signalable {
     }
 
     /**
-     * @param data {LiveSessionStateData}
+     * @param {LiveSessionStateData} data
      * @private
      */
     _storeAndApplyState(data) {
@@ -111,7 +111,7 @@ class LiveSessionStateManager extends Signalable {
     }
 
     /**
-     * @param liveSessionState {LiveSessionState}
+     * @param {LiveSessionState} liveSessionState
      */
     apply(liveSessionState) {
         console.assert(this instanceof LiveSessionStateManager, 'this is not a LiveSessionStateManager', this);
@@ -121,7 +121,7 @@ class LiveSessionStateManager extends Signalable {
     }
 
     /**
-     * @param liveSessionState {LiveSessionState}
+     * @param {LiveSessionState} liveSessionState
      * @private
      */
     _applyToEnemies(liveSessionState) {
@@ -156,7 +156,7 @@ class LiveSessionStateManager extends Signalable {
     }
 
     /**
-     * @param liveSessionState {LiveSessionState}
+     * @param {LiveSessionState} liveSessionState
      * @private
      */
     _applyToPlayers(liveSessionState) {

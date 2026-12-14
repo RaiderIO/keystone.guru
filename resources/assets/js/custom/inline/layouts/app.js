@@ -277,8 +277,8 @@ $.fn.toggleTooltips = function (enabled = true) {
 
 /**
  *
- * @param condition {Boolean}
- * @param closure {Function}
+ * @param {Boolean} condition
+ * @param {Function} closure
  * @returns {$}
  */
 $.fn.if = function (condition, closure) {
@@ -312,7 +312,7 @@ function _showConfirm(opts) {
  * @param text
  * @param yesCallback
  * @param noCallback
- * @param opts {Object} Noty options, plus yesLabel/yesClass/cancelLabel/cancelClass to name a destructive action on its buttons.
+ * @param {Object} opts Noty options, plus yesLabel/yesClass/cancelLabel/cancelClass to name a destructive action on its buttons.
  */
 function showConfirmYesCancel(text, yesCallback, noCallback, opts = {}) {
     let {

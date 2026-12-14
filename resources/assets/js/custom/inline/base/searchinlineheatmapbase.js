@@ -157,7 +157,7 @@ class SearchInlineHeatmapBase extends SearchInlineBase {
     /**
      * Makes sure that if week 1 and 7 are selected, all weeks in between are selected as well.
      *
-     * @param selector {String}
+     * @param {String} selector
      * @protected
      */
     _selectWeeksInBetween(selector) {

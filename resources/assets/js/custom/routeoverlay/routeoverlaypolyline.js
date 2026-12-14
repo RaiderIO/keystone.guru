@@ -31,8 +31,8 @@ let RouteOverlayPolyline = L.Polyline.extend({
  * Moves every point of a line sideways: an end point along the normal of its segment, a point in between along the
  * bisector of its two segments, as far as keeps both segments the offset away from where they were.
  *
- * @param points {L.Point[]}
- * @param offset {Number} Pixels; positive is to the right of the direction of travel
+ * @param {L.Point[]} points
+ * @param {Number} offset Pixels; positive is to the right of the direction of travel
  * @returns {L.Point[]}
  */
 RouteOverlayPolyline.offsetPoints = function (points, offset) {

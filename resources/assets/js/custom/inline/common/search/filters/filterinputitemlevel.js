@@ -1,10 +1,10 @@
 class SearchFilterItemLevel extends SearchFilterInput {
     /**
-     * @param selector {String}
-     * @param onChange {Function}
-     * @param itemLevelMin {Number} The default lower bound of the selection.
-     * @param itemLevelMax {Number} The default upper bound of the selection.
-     * @param sliderBounds {{min: Number, max: Number}|null} The item levels the slider offers; null for the
+     * @param {String} selector
+     * @param {Function} onChange
+     * @param {Number} itemLevelMin The default lower bound of the selection.
+     * @param {Number} itemLevelMax The default upper bound of the selection.
+     * @param {{min: Number, max: Number}|null} sliderBounds The item levels the slider offers; null for the
      * ItemLevelHandler's own.
      */
     constructor(selector, onChange, itemLevelMin, itemLevelMax, sliderBounds = null) {
@@ -61,8 +61,8 @@ class SearchFilterItemLevel extends SearchFilterInput {
 
     /**
      *
-     * @param min {Number}
-     * @param max {Number}
+     * @param {Number} min
+     * @param {Number} max
      */
     setItemLevel(min, max) {
         this.itemLevelMin = min;

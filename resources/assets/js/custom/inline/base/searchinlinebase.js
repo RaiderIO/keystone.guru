@@ -163,8 +163,8 @@ class SearchInlineBase extends InlineCode {
      * through `queryParameters` (npc_id on the enemy failures search) would otherwise be preserved forever once it
      * had been written, even after the search stopped sending it.
      *
-     * @param searchParams {SearchParams}
-     * @param blacklist {Array}
+     * @param {SearchParams} searchParams
+     * @param {Array} blacklist
      * @protected
      */
     _updateUrl(searchParams, blacklist = []) {
@@ -207,8 +207,8 @@ class SearchInlineBase extends InlineCode {
     }
 
     /**
-     * @param options {Object}
-     * @param queryParameters {Object}
+     * @param {Object} options
+     * @param {Object} queryParameters
      * @param queryParametersUrlBlacklist
      * @protected
      */

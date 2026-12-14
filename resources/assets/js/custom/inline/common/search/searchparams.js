@@ -1,8 +1,8 @@
 class SearchParams {
     /**
      *
-     * @param filters {SearchFilter[]}
-     * @param queryParameters {{}}
+     * @param {SearchFilter[]} filters
+     * @param {{}} queryParameters
      */
     constructor(filters, queryParameters = {}) {
         this.filters = filters;

@@ -32,8 +32,8 @@ const HoverTooltip = (function () {
     /**
      * Puts the tooltip under the link, moving it back into view when the link sits at an edge.
      *
-     * @param $link {jQuery}
-     * @param $result {jQuery}
+     * @param {jQuery} $link
+     * @param {jQuery} $result
      */
     function positionTooltip($link, $result) {
         let linkRect = $link[0].getBoundingClientRect();
@@ -73,9 +73,9 @@ const HoverTooltip = (function () {
         /**
          * A label/value pair in the tooltip's facts register, as used by both kinds of tooltip.
          *
-         * @param $facts {jQuery}
-         * @param label {string}
-         * @param value {string}
+         * @param {jQuery} $facts
+         * @param {string} label
+         * @param {string} value
          */
         appendFact: function ($facts, label, value) {
             let $fact = $('<div class="hover_tooltip_fact"/>').appendTo($facts);
@@ -90,8 +90,8 @@ const HoverTooltip = (function () {
          * The payload travels in the attribute the selector is built from; an attribute we cannot
          * parse shows nothing at all rather than an empty card.
          *
-         * @param selector {string} An attribute selector, such as '[data-npc-tooltip]'
-         * @param fill {function($tooltip: jQuery, $link: jQuery, payload: Object)}
+         * @param {string} selector An attribute selector, such as '[data-npc-tooltip]'
+         * @param {function($tooltip: jQuery, $link: jQuery, payload: Object)} fill
          */
         register: function (selector, fill) {
             const attribute = selector.replace(/^\[|]$/g, '');

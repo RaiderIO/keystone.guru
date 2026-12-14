@@ -4,9 +4,9 @@
  */
 class LiveSessionKillZoneVisual extends KillZoneVisual {
     /**
-     * @param map {DungeonMap}
-     * @param owner {KillZoneVisualOwner}
-     * @param options {KillZoneVisualOptions}
+     * @param {DungeonMap} map
+     * @param {KillZoneVisualOwner} owner
+     * @param {KillZoneVisualOptions} options
      */
     constructor(map, owner, options = {}) {
         super(map, owner, options);
@@ -16,9 +16,9 @@ class LiveSessionKillZoneVisual extends KillZoneVisual {
     }
 
     /**
-     * @param fromLatLng {{lat: Number, lng: Number}} Where the lines start, the centre of the pull
-     * @param latLngs {Array} Where the overpulled enemies are
-     * @param color {String} The pull's colour
+     * @param {{lat: Number, lng: Number}} fromLatLng Where the lines start, the centre of the pull
+     * @param {Array} latLngs Where the overpulled enemies are
+     * @param {String} color The pull's colour
      */
     drawOverpulledConnections(fromLatLng, latLngs, color) {
         let opts = $.extend({}, c.map.killzone.polygonOptions, {color: color, fillColor: color});

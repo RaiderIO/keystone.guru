@@ -16,7 +16,7 @@ class LiveSessionEnemy extends Enemy {
     }
 
     /**
-     * @param value {boolean}
+     * @param {boolean} value
      */
     setKilled(value) {
         console.assert(this instanceof LiveSessionEnemy, 'this is not a LiveSessionEnemy', this);
@@ -34,7 +34,7 @@ class LiveSessionEnemy extends Enemy {
     }
 
     /**
-     * @param value {boolean}
+     * @param {boolean} value
      */
     setObsolete(value) {
         console.assert(this instanceof LiveSessionEnemy, 'this is not a LiveSessionEnemy', this);
@@ -52,7 +52,7 @@ class LiveSessionEnemy extends Enemy {
     }
 
     /**
-     * @param killZoneId {Number|null}
+     * @param {Number|null} killZoneId
      */
     setOverpulledKillZoneId(killZoneId) {
         console.assert(this instanceof LiveSessionEnemy, 'this is not a LiveSessionEnemy', this);
@@ -82,7 +82,7 @@ class LiveSessionEnemy extends Enemy {
     }
 
     /**
-     * @param value {boolean}
+     * @param {boolean} value
      */
     setInCombat(value) {
         console.assert(this instanceof LiveSessionEnemy, 'this is not a LiveSessionEnemy', this);

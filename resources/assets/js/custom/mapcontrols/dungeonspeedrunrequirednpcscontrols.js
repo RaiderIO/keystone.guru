@@ -57,7 +57,7 @@ class DungeonSpeedrunRequiredNpcsControls extends MapControl {
 
     /**
      * Triggers the change of a selected enemy, triggers UI update
-     * @param changedEvent {Object}
+     * @param {Object} changedEvent
      * @private
      */
     _onEnemySelectionChanged(changedEvent) {
@@ -68,7 +68,7 @@ class DungeonSpeedrunRequiredNpcsControls extends MapControl {
 
     /**
      *
-     * @param npcId {Number}
+     * @param {Number} npcId
      * @private
      * @return {Number}
      */
@@ -94,9 +94,9 @@ class DungeonSpeedrunRequiredNpcsControls extends MapControl {
      * Determines whether a required npc belongs in the overflow (non-current-floor) container.
      * The facade floor is a synthetic, combined view - required npcs are only ever assigned to
      * real floors, so on the facade floor every npc belongs in the main container instead.
-     * @param requiredNpc {Object}
-     * @param currentFloorId {Number}
-     * @param isFacadeFloor {Boolean}
+     * @param {Object} requiredNpc
+     * @param {Number} currentFloorId
+     * @param {Boolean} isFacadeFloor
      * @private
      * @return {Boolean}
      */

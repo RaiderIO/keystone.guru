@@ -20,9 +20,9 @@
     };
 
     /**
-     * @param $result {jQuery}
-     * @param $link {jQuery}
-     * @param payload {Object}
+     * @param {jQuery} $result
+     * @param {jQuery} $link
+     * @param {Object} payload
      */
     function fillTooltip($result, $link, payload) {
         let $header = $('<div class="hover_tooltip_header"/>').appendTo($result);

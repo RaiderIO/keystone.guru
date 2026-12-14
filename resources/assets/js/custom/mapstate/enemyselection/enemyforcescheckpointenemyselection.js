@@ -37,8 +37,8 @@ class EnemyForcesCheckpointEnemySelection extends EnemySelection {
 
     /**
      * Filters an enemy if it should be selected or not.
-     * @param source {MapObject}
-     * @param enemyCandidate {Enemy}
+     * @param {MapObject} source
+     * @param {Enemy} enemyCandidate
      * @returns {boolean}
      * @protected
      */

@@ -3,7 +3,7 @@ class AdminDungeonFloorSwitchMarker extends DungeonFloorSwitchMarker {
     /**
      *
      * @param map
-     * @param layer {L.layer}
+     * @param {L.layer} layer
      */
     constructor(map, layer) {
         super(map, layer);

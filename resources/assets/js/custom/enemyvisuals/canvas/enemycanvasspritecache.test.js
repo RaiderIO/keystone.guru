@@ -2,7 +2,7 @@ const {EnemyCanvasSpriteCache} = require('./enemycanvasspritecache');
 
 /**
  * jsdom has no 2D canvas, so the cache is given a canvas factory that records the drawing calls.
- * @param textMetrics {Object} What measureText() returns.
+ * @param {Object} textMetrics What measureText() returns.
  */
 function makeFakeCanvasFactory(textMetrics = {}) {
     const created = [];

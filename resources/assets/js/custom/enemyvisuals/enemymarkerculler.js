@@ -26,10 +26,10 @@ const ENEMY_CULL_MIN_ENEMIES = 150;
 class EnemyMarkerCuller {
 
     /**
-     * @param map {DungeonMap}
-     * @param allEnemies {Enemy[]} Live reference to the enemies to consider for culling - the
+     * @param {DungeonMap} map
+     * @param {Enemy[]} allEnemies Live reference to the enemies to consider for culling - the
      * caller is expected to push/splice into this same array as enemies are added/removed.
-     * @param getHoveredEnemy {function(): Enemy|null} Returns the enemy currently under the mouse,
+     * @param {function(): Enemy|null} getHoveredEnemy Returns the enemy currently under the mouse,
      * which - like an enemy with an open radial or a highlighted pack member - must not disappear
      * out from under the user just because the map moved.
      */
@@ -61,7 +61,7 @@ class EnemyMarkerCuller {
     }
 
     /**
-     * @param bounds {L.LatLngBounds} The current map bounds, unpadded.
+     * @param {L.LatLngBounds} bounds The current map bounds, unpadded.
      */
     update(bounds) {
         console.assert(this instanceof EnemyMarkerCuller, 'this is not an EnemyMarkerCuller!', this);
@@ -83,7 +83,7 @@ class EnemyMarkerCuller {
     }
 
     /**
-     * @param shouldCull {function(Enemy): boolean}
+     * @param {function(Enemy): boolean} shouldCull
      * @private
      */
     _setCullClasses(shouldCull) {
@@ -103,8 +103,8 @@ class EnemyMarkerCuller {
     }
 
     /**
-     * @param enemy {Enemy}
-     * @param paddedBounds {L.LatLngBounds}
+     * @param {Enemy} enemy
+     * @param {L.LatLngBounds} paddedBounds
      * @returns {boolean} True if this enemy's DOM must stay in layout, false if it can be hidden.
      * @private
      */

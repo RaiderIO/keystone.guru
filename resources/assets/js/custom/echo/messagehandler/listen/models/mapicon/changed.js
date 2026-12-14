@@ -6,7 +6,7 @@ class MapIconChangedHandler extends ModelChangedHandler {
 
     /**
      *
-     * @param e {MapIconChangedMessage}
+     * @param {MapIconChangedMessage} e
      * @return boolean
      */
     onReceive(e) {

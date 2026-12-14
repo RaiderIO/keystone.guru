@@ -11,7 +11,7 @@ global.MAP_OBJECT_GROUP_ENEMY = 'enemy';
 const LiveSessionEnemyForcesManager = require('./livesessionenemyforcesmanager');
 
 /**
- * @param options {{forces: Number, overpulledKillZoneId?: Number|null, obsolete?: Boolean}}
+ * @param {{forces: Number, overpulledKillZoneId?: Number|null, obsolete?: Boolean}} options
  */
 function createEnemy({forces, overpulledKillZoneId = null, obsolete = false}) {
     return {
@@ -22,8 +22,8 @@ function createEnemy({forces, overpulledKillZoneId = null, obsolete = false}) {
 }
 
 /**
- * @param enemies {Object[]}
- * @param enemyForces {Number}
+ * @param {Object[]} enemies
+ * @param {Number} enemyForces
  */
 function createManager(enemies, enemyForces) {
     const manager = Object.create(LiveSessionEnemyForcesManager.prototype);

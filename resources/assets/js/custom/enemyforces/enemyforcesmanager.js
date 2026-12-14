@@ -47,7 +47,7 @@ class EnemyForcesManager extends Signalable {
 
     /**
      * Sets the enemy forces to a specific value.
-     * @param value {Number}
+     * @param {Number} value
      * @private
      */
     _setEnemyForces(value) {
@@ -71,7 +71,7 @@ class EnemyForcesManager extends Signalable {
 
     /**
      *
-     * @param value {Number}
+     * @param {Number} value
      */
     setEnemyForcesOverride(value) {
         console.assert(this instanceof EnemyForcesManager, 'this is not EnemyForcesManager', this);
@@ -116,7 +116,7 @@ class EnemyForcesManager extends Signalable {
      * it. Only enemies that aren't actually present at all (wrong seasonal type/affix) are skipped, so
      * the total always matches what is drawn on the map.
      *
-     * @param enemies {Enemy[]}
+     * @param {Enemy[]} enemies
      * @returns {Number}
      */
     getEnemyForcesForEnemies(enemies) {

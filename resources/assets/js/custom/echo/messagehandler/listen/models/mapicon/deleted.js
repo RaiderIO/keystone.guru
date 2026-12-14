@@ -6,7 +6,7 @@ class MapIconDeletedHandler extends ModelDeletedHandler {
 
     /**
      *
-     * @param e {MapIconDeletedMessage}
+     * @param {MapIconDeletedMessage} e
      */
     onReceive(e) {
         let shouldHandle = super.onReceive(e);

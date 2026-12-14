@@ -25,7 +25,7 @@ class ViewPortHandler extends WhisperMessageHandler {
     }
 
     /**
-     * @param viewPortReceivedEvent {Object}
+     * @param {Object} viewPortReceivedEvent
      * @private
      */
     _onReceive(viewPortReceivedEvent) {

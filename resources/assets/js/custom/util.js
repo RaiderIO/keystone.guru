@@ -32,7 +32,7 @@ if (typeof getState !== 'function') {
 
 /**
  * Converts 'This is a text' to 'this-is-a-text'.
- * @param text {string}
+ * @param {string} text
  * @returns {string}
  */
 function convertToSlug(text) {
@@ -133,8 +133,8 @@ function getLatLngDistance(latLng1, latLng2) {
 /**
  * Rounds half away from zero, the way PHP's round() does - JS' Math.round() rounds half up, which
  * differs for negative values, and lat is always negative on our maps.
- * @param value {Number}
- * @param precision {Number}
+ * @param {Number} value
+ * @param {Number} precision
  * @returns {Number}
  */
 function roundHalfAwayFromZero(value, precision = 0) {
@@ -198,8 +198,8 @@ function trimEnd(str, ch) {
 
 /**
  *
- * @param value {number}
- * @param max {number}
+ * @param {number} value
+ * @param {number} max
  * @returns {number}
  */
 function getFormattedPercentage(value, max) {
@@ -214,7 +214,7 @@ function getFormattedPercentage(value, max) {
 
 /**
  * Mirrors the abbreviateNumber() PHP helper the route cards render their counts with.
- * @param value {number|string}
+ * @param {number|string} value
  * @returns {string}
  */
 function abbreviateNumber(value) {
@@ -659,7 +659,7 @@ $.fn.isInViewport = function () {
 /**
  * Checks whether an element is entirely within the browser's visible viewport, both
  * vertically and horizontally.
- * @param element {Element}
+ * @param {Element} element
  * @returns {Boolean}
  */
 function isElementFullyVisible(element) {

@@ -6,7 +6,7 @@
  */
 class PlayerPositionPlayer extends Signalable {
     /**
-     * @param mapobject {PlayerPosition}
+     * @param {PlayerPosition} mapobject
      */
     constructor(mapobject) {
         super();
@@ -27,8 +27,8 @@ class PlayerPositionPlayer extends Signalable {
     /**
      * Starts gliding the marker towards the newly received location.
      *
-     * @param lat {Number}
-     * @param lng {Number}
+     * @param {Number} lat
+     * @param {Number} lng
      */
     moveTo(lat, lng) {
         console.assert(this instanceof PlayerPositionPlayer, 'this is not a PlayerPositionPlayer', this);

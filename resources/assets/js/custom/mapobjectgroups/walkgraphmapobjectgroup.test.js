@@ -56,7 +56,7 @@ describe('WalkGraphMapObjectGroup', () => {
      * A loaded group whose layer group records what is drawn. Object.create skips the constructor, which wants a
      * real map and manager.
      *
-     * @param style {String}
+     * @param {String} style
      * @returns {WalkGraphMapObjectGroup}
      */
     function buildLoadedGroup(style = WALK_GRAPH_LAYER_STYLE_SEGMENTS) {
@@ -98,7 +98,7 @@ describe('WalkGraphMapObjectGroup', () => {
     /**
      * Shows the group and lets its deferred fetch run.
      *
-     * @param group {WalkGraphMapObjectGroup}
+     * @param {WalkGraphMapObjectGroup} group
      */
     function show(group) {
         group.setVisibility(true);

@@ -16,7 +16,7 @@ class PolygonMapObjectGroup extends MapObjectGroup {
 
     /**
      * Converts vertices_json to a list of L.LatLngs
-     * @param remoteMapObject {Object}
+     * @param {Object} remoteMapObject
      * @returns {[]}
      * @protected
      */

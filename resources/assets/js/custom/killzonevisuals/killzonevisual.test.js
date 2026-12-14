@@ -113,7 +113,7 @@ global.KillZoneGeometry = require('./killzonegeometry').KillZoneGeometry;
 const {KillZoneVisual} = require('./killzonevisual');
 
 /**
- * @param options {Object}
+ * @param {Object} options
  * @returns {Object}
  */
 function makeFakeMap(options = {}) {
@@ -130,7 +130,7 @@ function makeFakeMap(options = {}) {
 }
 
 /**
- * @param overrides {Object}
+ * @param {Object} overrides
  * @returns {KillZoneVisualOwner}
  */
 function makeFakeOwner(overrides = {}) {
@@ -378,8 +378,8 @@ describe('KillZoneVisual.bindTooltip', () => {
 
 describe('KillZoneVisual click', () => {
     /**
-     * @param map {Object}
-     * @param owner {Object}
+     * @param {Object} map
+     * @param {Object} owner
      * @returns {KillZoneVisual}
      */
     function drawAndClick(map, owner) {

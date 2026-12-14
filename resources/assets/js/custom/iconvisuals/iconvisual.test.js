@@ -28,8 +28,8 @@ const {IconVisual} = iconVisualModule;
 const {LeafletIconUnknown, LeafletIconUnknownEditMode, LeafletIconUnknownDeleteMode} = iconVisualModule;
 
 /**
- * @param ownerOverrides {Object}
- * @param mapState {Object|null}
+ * @param {Object} ownerOverrides
+ * @param {Object|null} mapState
  * @returns {IconVisual}
  */
 function buildVisual(ownerOverrides = {}, mapState = null) {

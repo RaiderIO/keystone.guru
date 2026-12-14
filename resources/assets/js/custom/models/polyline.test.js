@@ -20,7 +20,7 @@ global.PolylineVisual = require('../polylinevisuals/polylinevisual').PolylineVis
 const {Polyline} = require('./polyline');
 
 /**
- * @param geometry {Object} The GeoJSON geometry the layer reports
+ * @param {Object} geometry The GeoJSON geometry the layer reports
  * @returns {Polyline}
  */
 function buildPolyline(geometry) {

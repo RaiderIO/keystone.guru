@@ -46,8 +46,8 @@ class RouteOverlayManager extends Signalable {
     });
 
     /**
-     * @param map {DungeonMap}
-     * @param maxRoutes {Number} Capped at the number of slots in c.map.routeOverlay.slots
+     * @param {DungeonMap} map
+     * @param {Number} maxRoutes Capped at the number of slots in c.map.routeOverlay.slots
      */
     constructor(map, maxRoutes) {
         super();
@@ -70,7 +70,7 @@ class RouteOverlayManager extends Signalable {
     }
 
     /**
-     * @param dungeonRoute {Object} The route's map context
+     * @param {Object} dungeonRoute The route's map context
      * @returns {RouteOverlay|null} Null when every slot is taken or the route is already here
      */
     add(dungeonRoute) {
@@ -92,7 +92,7 @@ class RouteOverlayManager extends Signalable {
     }
 
     /**
-     * @param publicKey {String}
+     * @param {String} publicKey
      * @returns {Boolean} False when the route was not here
      */
     remove(publicKey) {
@@ -123,7 +123,7 @@ class RouteOverlayManager extends Signalable {
     }
 
     /**
-     * @param publicKey {String}
+     * @param {String} publicKey
      * @returns {Boolean}
      */
     has(publicKey) {
@@ -131,7 +131,7 @@ class RouteOverlayManager extends Signalable {
     }
 
     /**
-     * @param publicKey {String}
+     * @param {String} publicKey
      * @returns {RouteOverlay|null}
      */
     getOverlay(publicKey) {
@@ -162,8 +162,8 @@ class RouteOverlayManager extends Signalable {
     /**
      * Switches one route on or off.
      *
-     * @param publicKey {String}
-     * @param visible {Boolean}
+     * @param {String} publicKey
+     * @param {Boolean} visible
      * @returns {Boolean} False when the route is not here
      */
     setVisible(publicKey, visible) {
@@ -190,7 +190,7 @@ class RouteOverlayManager extends Signalable {
     /**
      * Draws the overlays, or takes them all off the map, without touching which routes are here or switched on.
      *
-     * @param enabled {Boolean}
+     * @param {Boolean} enabled
      */
     setEnabled(enabled) {
         if (this._enabled === enabled) {
@@ -217,7 +217,7 @@ class RouteOverlayManager extends Signalable {
      * Emphasises one route and recedes the others, or none. A route that is not on the map is not emphasised, and
      * the others do not recede for it, until it is.
      *
-     * @param publicKey {String|null}
+     * @param {String|null} publicKey
      */
     setEmphasis(publicKey) {
         if (this._emphasisPublicKey === publicKey) {
@@ -236,7 +236,7 @@ class RouteOverlayManager extends Signalable {
     }
 
     /**
-     * @param differences {Boolean}
+     * @param {Boolean} differences
      */
     setDifferences(differences) {
         if (this._differences === differences) {
@@ -296,7 +296,7 @@ class RouteOverlayManager extends Signalable {
     }
 
     /**
-     * @param enemyId {Number}
+     * @param {Number} enemyId
      * @returns {Number[]} The slots of the routes on the map that pull the enemy, ascending
      */
     getEnemySlots(enemyId) {
@@ -304,7 +304,7 @@ class RouteOverlayManager extends Signalable {
     }
 
     /**
-     * @param enemyId {Number}
+     * @param {Number} enemyId
      * @returns {RouteOverlayRingArc[]} One per route on the map that pulls the enemy, in slot order, in the route's
      * colour; dimmed for every route but the emphasised one. While the differences are shown, an enemy every route on
      * the map pulls gets one neutral arc instead.
@@ -325,7 +325,7 @@ class RouteOverlayManager extends Signalable {
     }
 
     /**
-     * @param slot {Number}
+     * @param {Number} slot
      * @returns {RouteOverlayStyle}
      * @private
      */
@@ -336,8 +336,8 @@ class RouteOverlayManager extends Signalable {
     }
 
     /**
-     * @param change {String}
-     * @param overlay {RouteOverlay|null}
+     * @param {String} change
+     * @param {RouteOverlay|null} overlay
      * @private
      */
     _changed(change, overlay) {
@@ -451,7 +451,7 @@ class RouteOverlayManager extends Signalable {
     }
 
     /**
-     * @param enemyIds {Number[]}
+     * @param {Number[]} enemyIds
      * @private
      */
     _refreshEnemyVisuals(enemyIds) {

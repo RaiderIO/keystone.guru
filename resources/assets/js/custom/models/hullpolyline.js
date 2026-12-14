@@ -61,7 +61,7 @@ class HullPolyline extends Polyline {
     /**
      * Builds a polygon around the concave hull of the given points, pushed outwards by the hull margin.
      *
-     * @param points {Array} List of [lat, lng] points
+     * @param {Array} points List of [lat, lng] points
      * @returns {L.Polygon|null} Null when fewer than two points were given, or no offset could be made
      * @protected
      */

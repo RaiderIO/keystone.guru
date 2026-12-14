@@ -24,7 +24,7 @@
  */
 class LiveSessionState {
     /**
-     * @param data {LiveSessionStateData|null|undefined}
+     * @param {LiveSessionStateData|null|undefined} data
      */
     constructor(data) {
         data = data ?? {};
@@ -42,7 +42,7 @@ class LiveSessionState {
     }
 
     /**
-     * @param enemyId {Number}
+     * @param {Number} enemyId
      * @returns {Number|null}
      */
     getOverpulledKillZoneId(enemyId) {
@@ -50,8 +50,8 @@ class LiveSessionState {
     }
 
     /**
-     * @param player {LiveSessionStatePlayer}
-     * @param useFacade {Boolean}
+     * @param {LiveSessionStatePlayer} player
+     * @param {Boolean} useFacade
      * @returns {{lat: Number, lng: Number, floor_id: Number}}
      */
     static getPlayerCoordinates(player, useFacade) {
@@ -61,7 +61,7 @@ class LiveSessionState {
     }
 
     /**
-     * @param encodedEnemyIds {Number[]|null|undefined} The first id, followed by the difference to each previous id
+     * @param {Number[]|null|undefined} encodedEnemyIds The first id, followed by the difference to each previous id
      * @returns {Number[]}
      */
     static decodeEnemyIds(encodedEnemyIds) {

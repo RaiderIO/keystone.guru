@@ -40,7 +40,7 @@ class EnemyForcesControls extends MapControl {
 
     /**
      * Sets the enemy forces to a specific value.
-     * @param enemyForcesChangedEvent {Object}
+     * @param {Object} enemyForcesChangedEvent
      * @private
      */
     _onEnemyForcesChanged(enemyForcesChangedEvent) {

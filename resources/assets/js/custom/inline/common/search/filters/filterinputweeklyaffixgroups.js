@@ -80,7 +80,7 @@ class SearchFilterWeeklyAffixGroups extends SearchFilterInput {
      * rather than derived from the season's start period. minPeriod/maxPeriod are passed straight through to
      * Raider.IO, so they must be true periods, and adding a week index to a start period is neither aligned to
      * the season's first reset nor safe across a DST change.
-     * @param week {Number}
+     * @param {Number} week
      * @returns {Number} 0 when the season has no such week, which reads as "no selection".
      * @private
      */
@@ -92,7 +92,7 @@ class SearchFilterWeeklyAffixGroups extends SearchFilterInput {
 
     /**
      * The inverse of _getPeriodForWeek().
-     * @param period {Number}
+     * @param {Number} period
      * @returns {Number|null} null when no week of the season falls in this period.
      * @private
      */

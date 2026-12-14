@@ -922,11 +922,11 @@ class DungeonrouteTable extends InlineCode {
 
     /**
      *
-     * @param dungeonId {Number}
-     * @param affixGroupIds {Array}
-     * @param attributes {Array}
-     * @param requirements {Array}
-     * @param tags {Array}
+     * @param {Number} dungeonId
+     * @param {Array} affixGroupIds
+     * @param {Array} attributes
+     * @param {Array} requirements
+     * @param {Array} tags
      */
     overrideSelection(dungeonId, affixGroupIds = [], attributes = [], requirements = [], tags = []) {
         this._reset();

@@ -75,7 +75,7 @@ class SelectKillZoneEnemySelectionOverpull extends EnemySelection {
     }
 
     /**
-     * @param enemy {LiveSessionEnemy}
+     * @param {LiveSessionEnemy} enemy
      */
     toggleOverpulled(enemy) {
         console.assert(this instanceof SelectKillZoneEnemySelectionOverpull, 'this is not a SelectKillZoneEnemySelectionOverpull', this);
@@ -165,7 +165,7 @@ class SelectKillZoneEnemySelectionOverpull extends EnemySelection {
 
     /**
      *
-     * @param enemyIds {Array}
+     * @param {Array} enemyIds
      * @private
      */
     _addNewOverpulledEnemies(enemyIds) {
@@ -202,7 +202,7 @@ class SelectKillZoneEnemySelectionOverpull extends EnemySelection {
      * Shows the route correction right away; the state broadcast confirms it moments later, or carries it when
      * this response is lost.
      *
-     * @param json {{obsolete_enemy_ids: Number[]}|undefined}
+     * @param {{obsolete_enemy_ids: Number[]}|undefined} json
      * @private
      */
     _applyObsoleteEnemies(json) {
@@ -224,7 +224,7 @@ class SelectKillZoneEnemySelectionOverpull extends EnemySelection {
 
     /**
      *
-     * @param enemy {Enemy}
+     * @param {Enemy} enemy
      * @returns {boolean}
      */
     static isEnemySelectable(enemy) {

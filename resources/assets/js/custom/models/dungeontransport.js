@@ -162,7 +162,7 @@ class DungeonTransport extends Icon {
     /**
      * Of a two-way pair only one end draws the line between them.
      *
-     * @param linkedDungeonTransport {DungeonTransport}
+     * @param {DungeonTransport} linkedDungeonTransport
      * @returns {Boolean}
      */
     isTwoWayWith(linkedDungeonTransport) {
@@ -172,7 +172,7 @@ class DungeonTransport extends Icon {
     /**
      * Of a two-way pair only the lower id draws the line between them.
      *
-     * @param linkedDungeonTransport {DungeonTransport}
+     * @param {DungeonTransport} linkedDungeonTransport
      * @returns {Boolean}
      */
     isPairLineOwner(linkedDungeonTransport) {
@@ -180,7 +180,7 @@ class DungeonTransport extends Icon {
     }
 
     /**
-     * @param onFacade {Boolean} The path as it runs on the facade, where the map holds that next to the stored path.
+     * @param {Boolean} onFacade The path as it runs on the facade, where the map holds that next to the stored path.
      * @returns {{lat: Number, lng: Number, floor_id: Number}[]}
      */
     getPathVertices(onFacade = false) {
@@ -192,7 +192,7 @@ class DungeonTransport extends Icon {
     /**
      * Either end of a two-way pair may hold the pair's path.
      *
-     * @param onFacade {Boolean} The path as it runs on the facade, where the map holds that next to the stored path.
+     * @param {Boolean} onFacade The path as it runs on the facade, where the map holds that next to the stored path.
      * @returns {{lat: Number, lng: Number, floor_id: Number}[]} The pair's path, running from this transport to its partner.
      */
     getPairPathVertices(onFacade = false) {
@@ -209,7 +209,7 @@ class DungeonTransport extends Icon {
     /**
      * On the facade, a vertex on a floor the facade does not hold keeps that floor's coordinates and is left out too.
      *
-     * @param floor {{id: Number, facade: Boolean}}
+     * @param {{id: Number, facade: Boolean}} floor
      * @returns {Number[][][]} Each run of the pair's consecutive vertices on the floor.
      */
     getPathLatLngRuns(floor) {
@@ -259,7 +259,7 @@ class DungeonTransport extends Icon {
     }
 
     /**
-     * @param linkedDungeonTransport {DungeonTransport|null}
+     * @param {DungeonTransport|null} linkedDungeonTransport
      * @returns {Object}
      * @private
      */
@@ -273,7 +273,7 @@ class DungeonTransport extends Icon {
     }
 
     /**
-     * @param linkedDungeonTransport {DungeonTransport|null}
+     * @param {DungeonTransport|null} linkedDungeonTransport
      * @returns {Boolean} True when the line to the linked transport only goes one way, so it gets an arrowhead
      * @private
      */
@@ -282,8 +282,8 @@ class DungeonTransport extends Icon {
     }
 
     /**
-     * @param runs {Array} Lists of points, each drawn as its own line
-     * @param linkedDungeonTransport {DungeonTransport|null}
+     * @param {Array} runs Lists of points, each drawn as its own line
+     * @param {DungeonTransport|null} linkedDungeonTransport
      * @returns {L.FeatureGroup}
      * @private
      */
@@ -429,7 +429,7 @@ class DungeonTransport extends Icon {
     }
 
     /**
-     * @param mouseOver {Boolean}
+     * @param {Boolean} mouseOver
      */
     setMouseOver(mouseOver) {
         this.mouseOver = mouseOver;

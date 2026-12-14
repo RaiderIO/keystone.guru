@@ -65,14 +65,14 @@ class PlayerPositionMapObjectGroup extends MapObjectGroup {
     }
 
     /**
-     * @param playerGuid {string}
-     * @param characterName {string}
-     * @param lat {Number}
-     * @param lng {Number}
-     * @param floorId {Number}
-     * @param classId {Number|null}
-     * @param specializationId {Number|null}
-     * @param specializationIconUrl {String|null}
+     * @param {string} playerGuid
+     * @param {string} characterName
+     * @param {Number} lat
+     * @param {Number} lng
+     * @param {Number} floorId
+     * @param {Number|null} classId
+     * @param {Number|null} specializationId
+     * @param {String|null} specializationIconUrl
      */
     createOrUpdatePlayerPosition(playerGuid, characterName, lat, lng, floorId, classId = null, specializationId = null, specializationIconUrl = null) {
         console.assert(this instanceof PlayerPositionMapObjectGroup, 'this is not a PlayerPositionMapObjectGroup', this);

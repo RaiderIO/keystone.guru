@@ -11,7 +11,7 @@
 class RouteOverlayRing {
 
     /**
-     * @param arcs {RouteOverlayRingArc[]}
+     * @param {RouteOverlayRingArc[]} arcs
      * @returns {{color: String, opacity: Number, startAngle: Number, endAngle: Number}[]} Canvas angles in radians
      */
     static getArcs(arcs) {
@@ -32,7 +32,7 @@ class RouteOverlayRing {
     }
 
     /**
-     * @param arcs {RouteOverlayRingArc[]}
+     * @param {RouteOverlayRingArc[]} arcs
      * @returns {String} A CSS background with the arcs of {@see getArcs}
      */
     static getCssBackground(arcs) {
@@ -45,8 +45,8 @@ class RouteOverlayRing {
     /**
      * The inline style of the DOM ring, an element absolutely positioned in the circle it goes around.
      *
-     * @param arcs {RouteOverlayRingArc[]}
-     * @param width {Number} Pixels
+     * @param {RouteOverlayRingArc[]} arcs
+     * @param {Number} width Pixels
      * @returns {String}
      */
     static getDomStyle(arcs, width) {
@@ -54,8 +54,8 @@ class RouteOverlayRing {
     }
 
     /**
-     * @param width {Number} Pixels
-     * @param borderWidth {Number} Pixels; the border of the circle, which the ring goes around
+     * @param {Number} width Pixels
+     * @param {Number} borderWidth Pixels; the border of the circle, which the ring goes around
      * @returns {String} The CSS inset of the DOM ring
      */
     static getDomInset(width, borderWidth) {
@@ -65,12 +65,12 @@ class RouteOverlayRing {
     /**
      * Strokes the ring just outside a circle.
      *
-     * @param ctx {CanvasRenderingContext2D}
-     * @param x {Number}
-     * @param y {Number}
-     * @param radius {Number} The outer radius of the circle the ring goes around
-     * @param width {Number}
-     * @param arcs {RouteOverlayRingArc[]}
+     * @param {CanvasRenderingContext2D} ctx
+     * @param {Number} x
+     * @param {Number} y
+     * @param {Number} radius The outer radius of the circle the ring goes around
+     * @param {Number} width
+     * @param {RouteOverlayRingArc[]} arcs
      */
     static drawOnCanvas(ctx, x, y, radius, width, arcs) {
         let canvasArcs = RouteOverlayRing.getArcs(arcs);
@@ -88,7 +88,7 @@ class RouteOverlayRing {
     }
 
     /**
-     * @param arc {RouteOverlayRingArc}
+     * @param {RouteOverlayRingArc} arc
      * @returns {String}
      * @private
      */

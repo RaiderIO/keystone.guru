@@ -15,8 +15,8 @@ global.MapIconAwakenedObeliskVisual = class MapIconAwakenedObeliskVisual {
 const {MapIconAwakenedObelisk} = require('./mapiconawakenedobelisk');
 
 /**
- * @param isMapAdmin {Boolean}
- * @param edit {Boolean}
+ * @param {Boolean} isMapAdmin
+ * @param {Boolean} edit
  * @returns {MapIconAwakenedObelisk}
  */
 function buildObelisk(isMapAdmin, edit) {

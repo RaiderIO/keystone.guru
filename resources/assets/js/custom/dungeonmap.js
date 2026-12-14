@@ -455,7 +455,7 @@ class DungeonMap extends Signalable {
      * installed globally through $.ajaxSetup, so no hand rolled form (and no @csrf) is needed - and both
      * sit behind a confirm, since neither can be undone.
      *
-     * @param mapContext {MapContextDungeonRoute}
+     * @param {MapContextDungeonRoute} mapContext
      * @private
      */
     _bindUpgradeDraftSnackbarHandlers(mapContext) {
@@ -765,7 +765,7 @@ class DungeonMap extends Signalable {
     /**
      * Runs the callback once the Leaflet map has a non-zero size, forcing a re-measure when the
      * container was not laid out yet. Runs synchronously when the map is already sized.
-     * @param callback {Function}
+     * @param {Function} callback
      * @private
      */
     _whenMapSized(callback) {
@@ -878,9 +878,9 @@ class DungeonMap extends Signalable {
 
     /**
      * Refreshes the leaflet map
-     * @param clearMapState {Boolean}
-     * @param center {Array}
-     * @param zoom {Number}
+     * @param {Boolean} clearMapState
+     * @param {Array} center
+     * @param {Number} zoom
      */
     refreshLeafletMap(clearMapState = true, center = null, zoom = null) {
         console.assert(this instanceof DungeonMap, 'this is not a DungeonMap', this);
@@ -1039,7 +1039,7 @@ class DungeonMap extends Signalable {
 
     /**
      * Toggle pather to be enabled or not.
-     * @param enabled {boolean}
+     * @param {boolean} enabled
      */
     togglePather(enabled) {
         console.assert(this instanceof DungeonMap, 'this is not a DungeonMap', this);
@@ -1055,7 +1055,7 @@ class DungeonMap extends Signalable {
 
     /**
      * Focuses the map on a killzone
-     * @param killZone {KillZone}
+     * @param {KillZone} killZone
      */
     focusOnKillZone(killZone) {
         console.assert(this instanceof DungeonMap, 'this is not a DungeonMap', this);

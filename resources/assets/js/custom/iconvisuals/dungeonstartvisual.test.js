@@ -25,8 +25,8 @@ global.Handlebars = {templates: {map_map_icon_visual_template: (data) => data}};
 const {DungeonStartVisual} = require('./dungeonstartvisual');
 
 /**
- * @param mapState {Object|null}
- * @param ownerOverrides {Object}
+ * @param {Object|null} mapState
+ * @param {Object} ownerOverrides
  * @returns {DungeonStartVisual}
  */
 function buildVisual(mapState = null, ownerOverrides = {}) {

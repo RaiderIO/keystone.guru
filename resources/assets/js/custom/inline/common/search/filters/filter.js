@@ -71,14 +71,14 @@ class SearchFilter {
      * A value that happens to equal its own default is otherwise indistinguishable from "not set" and would be
      * dropped from the URL again on the next search - which silently truncates a shared/embedded link (#3837).
      *
-     * @param name {String}
+     * @param {String} name
      */
     markValueOverrideExplicit(name) {
         this.explicitValueOverrides[name] = true;
     }
 
     /**
-     * @param name {String}
+     * @param {String} name
      * @returns {boolean}
      */
     hasExplicitValueOverride(name) {

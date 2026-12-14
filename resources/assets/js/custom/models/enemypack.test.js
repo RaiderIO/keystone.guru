@@ -69,7 +69,7 @@ const {fakeMapObjectGroupManager} = require('#test/fixtures/mapObjectGroupManage
  * Builds an enemy pack on a bare prototype (Object.create), so none of the constructor's signal
  * wiring has to run, with just the collaborators `_updateHullLayer` reaches for.
  *
- * @param options {{floorId?: Number, floorEnemyPackMargin?: Number|null|undefined}}
+ * @param {{floorId?: Number, floorEnemyPackMargin?: Number|null|undefined}} options
  */
 function createEnemyPack({floorId = 1, floorEnemyPackMargin = null, enemiesById = null, inMappingEditor = false} = {}) {
     const enemyMapObjectGroup = {

@@ -119,7 +119,7 @@ class EnemyVisualMain extends EnemyVisualIcon {
     }
 
     /**
-     * @param textLength {Number}
+     * @param {Number} textLength
      * @returns {*}
      * @protected
      */

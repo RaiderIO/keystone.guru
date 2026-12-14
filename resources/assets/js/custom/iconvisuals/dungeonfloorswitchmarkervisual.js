@@ -45,9 +45,9 @@ let LeafletDungeonFloorSwitchMarkerRight = L.Marker.extend({
  */
 class DungeonFloorSwitchMarkerVisual extends IconVisual {
     /**
-     * @param fromLatLng {L.LatLng} Where this marker is
-     * @param toLatLng {L.LatLng} Where its linked marker is
-     * @param mouseOver {Boolean} True while the cursor is on the marker
+     * @param {L.LatLng} fromLatLng Where this marker is
+     * @param {L.LatLng} toLatLng Where its linked marker is
+     * @param {Boolean} mouseOver True while the cursor is on the marker
      * @returns {L.Polyline}
      */
     createConnectionLayer(fromLatLng, toLatLng, mouseOver) {

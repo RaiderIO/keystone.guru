@@ -24,8 +24,8 @@ class SearchHandlerDungeonRoute extends SearchHandler {
     }
 
     /**
-     * @param searchParams {SearchParams}
-     * @param options {{}}
+     * @param {SearchParams} searchParams
+     * @param {{}} options
      */
     search(searchParams, options = {}) {
         console.assert(this instanceof SearchHandlerDungeonRoute, 'this is not a SearchHandlerDungeonRoute', this);

@@ -49,7 +49,7 @@ const SIGNAL_INHERITANCE = {
 const cache = {};
 
 /**
- * @param className {string}
+ * @param {string} className
  * @returns {Object<string, string>}
  */
 function signalsOf(className) {
@@ -73,8 +73,8 @@ function signalsOf(className) {
 }
 
 /**
- * @param className {string}
- * @param file {string}
+ * @param {string} className
+ * @param {string} file
  * @returns {Object<string, string>}
  */
 function parseSignals(className, file) {
@@ -96,7 +96,7 @@ function parseSignals(className, file) {
 
 /**
  * A bare Signalable that declares the signals of `className`, to stand in for an emitter a test only sends from.
- * @param className {string}
+ * @param {string} className
  * @returns {Signalable}
  */
 function fakeEmitterOf(className) {

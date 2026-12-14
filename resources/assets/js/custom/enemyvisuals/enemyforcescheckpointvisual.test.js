@@ -41,7 +41,7 @@ describe('EnemyForcesCheckpointVisual placeholder icon', () => {
  * Builds a visual with just the collaborators `_refreshSatellitePill` reaches for, backed by a fake
  * checkpoint carrying the two enemies that make it want a satellite on floor 2.
  *
- * @param options {{groupIsShown?: Boolean, currentFloorId?: Number, enemies?: Object[]}}
+ * @param {{groupIsShown?: Boolean, currentFloorId?: Number, enemies?: Object[]}} options
  */
 function createVisual({
     groupIsShown = true,
@@ -222,7 +222,7 @@ describe('EnemyForcesCheckpointVisual._refreshSatellitePill', () => {
  * the two was consulted: a checkpoint is a group total (like a pull), so it must follow "Pull number
  * style" and never "Enemy number style" - which is about the numbers drawn on individual enemies.
  *
- * @param options {{killZonesNumberStyle: String, mapNumberStyle: String}}
+ * @param {{killZonesNumberStyle: String, mapNumberStyle: String}} options
  */
 function createVisualForNumberStyle({killZonesNumberStyle, mapNumberStyle, name = 'Corridor', enemyForces = 20, floorIds = [1]}) {
     const checkpoint = Object.create(EnemyForcesCheckpoint.prototype);

@@ -245,7 +245,7 @@ describe('EnemyVisualManager visual refresh queue integration', () => {
 
 describe('EnemyVisualManager._onZoomLevelChanged', () => {
     /**
-     * @param options {{id?: Number, onScreen?: Boolean, alwaysRebuild?: Boolean, highlighted?: Boolean}}
+     * @param {{id?: Number, onScreen?: Boolean, alwaysRebuild?: Boolean, highlighted?: Boolean}} options
      */
     function makeZoomEnemy({id, onScreen = true, alwaysRebuild = false, highlighted = false}) {
         return {

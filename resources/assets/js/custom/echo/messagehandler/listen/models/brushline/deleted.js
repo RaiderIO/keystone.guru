@@ -6,7 +6,7 @@ class BrushlineDeletedHandler extends ModelDeletedHandler {
 
     /**
      *
-     * @param e {BrushlineDeletedMessage}
+     * @param {BrushlineDeletedMessage} e
      */
     onReceive(e) {
         let shouldHandle = super.onReceive(e);

@@ -17,7 +17,7 @@ class SearchHandlerDungeonRoutePicker extends SearchHandler {
     }
 
     /**
-     * @param searchParams {SearchParams}
+     * @param {SearchParams} searchParams
      * @returns {Object}
      */
     getRequestData(searchParams) {

@@ -206,9 +206,9 @@ class EnemyVisual extends Signalable {
 
     /**
      * Refreshes the modifier's visibility based on current map zoom level.
-     * @param width {float}
-     * @param height {float}
-     * @param margin {float}
+     * @param {float} width
+     * @param {float} height
+     * @param {float} margin
      * @private
      */
     _refreshModifierVisibility(width, height, margin) {
@@ -259,7 +259,7 @@ class EnemyVisual extends Signalable {
     }
 
     /**
-     * @param fadeIn {boolean}
+     * @param {boolean} fadeIn
      * @private
      */
     _initCircleMenu(fadeIn = true) {
@@ -436,7 +436,7 @@ class EnemyVisual extends Signalable {
      * without this, buildVisual() calling in here to tear down for a rebuild would see a menu the user
      * is actively closing as one that just got interrupted, and put it right back afterwards (#3730).
      * The already-queued cleanupFn is left alone to finish the teardown once its delay elapses.
-     * @param fadeOut {boolean}
+     * @param {boolean} fadeOut
      * @return true if the menu was cleaned up, false if it was not
      * @private
      */
@@ -544,7 +544,7 @@ class EnemyVisual extends Signalable {
     /**
      * Constructs the structure for the visuals and re-fetches the main visual's and modifier's data to re-apply to
      * the interface.
-     * @param reopenCircleMenu {Boolean} If the circle menu was open, re-open it or keep it closed?
+     * @param {Boolean} reopenCircleMenu If the circle menu was open, re-open it or keep it closed?
      */
     buildVisual(reopenCircleMenu = true) {
         console.assert(this instanceof EnemyVisual, 'this is not an EnemyVisual', this);
@@ -694,7 +694,7 @@ class EnemyVisual extends Signalable {
     /**
      * Updates the color of the border for this visual
      * @param color string
-     * @param isFaded {Boolean}
+     * @param {Boolean} isFaded
      * @private
      */
     _updateBorder(color, isFaded = false) {
@@ -868,8 +868,8 @@ class EnemyVisual extends Signalable {
     }
 
     /**
-     * @param layerPoint {L.Point}
-     * @param radius {Number}
+     * @param {L.Point} layerPoint
+     * @param {Number} radius
      * @private
      */
     _onCanvasPathProjected(layerPoint, radius) {
@@ -880,7 +880,7 @@ class EnemyVisual extends Signalable {
     /**
      * Hands the enemy's current size, borders, opacity, image, text, badges and selection halo to its
      * canvas path.
-     * @param canvasPath {EnemyPath}
+     * @param {EnemyPath} canvasPath
      * @private
      */
     _refreshCanvasPath(canvasPath) {
@@ -990,8 +990,8 @@ class EnemyVisual extends Signalable {
 
     /**
      * Checks if we should be showing our mouse over state or not
-     * @param mouseLayerPoint {L.Point}
-     * @param triggerEvents {Boolean}
+     * @param {L.Point} mouseLayerPoint
+     * @param {Boolean} triggerEvents
      *
      * @return float Squared distance from the enemy to the mouse
      */

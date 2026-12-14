@@ -49,8 +49,8 @@ class SearchFilterKeyLevel extends SearchFilterInput {
 
     /**
      *
-     * @param min {Number}
-     * @param max {Number}
+     * @param {Number} min
+     * @param {Number} max
      */
     setKeyLevel(min, max) {
         this.levelMin = min;

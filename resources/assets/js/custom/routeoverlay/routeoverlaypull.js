@@ -7,8 +7,8 @@
  */
 class RouteOverlayPull {
     /**
-     * @param overlay {RouteOverlay}
-     * @param killZone {Object} One of the killZones of the route's map context
+     * @param {RouteOverlay} overlay
+     * @param {Object} killZone One of the killZones of the route's map context
      */
     constructor(overlay, killZone) {
         /** @type {RouteOverlay} */

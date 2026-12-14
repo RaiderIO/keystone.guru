@@ -27,8 +27,8 @@ let LeafletIconUserMousePositionMarker = L.Marker.extend({
  */
 class UserMousePositionVisual {
     /**
-     * @param map {DungeonMap}
-     * @param owner {UserMousePositionVisualOwner}
+     * @param {DungeonMap} map
+     * @param {UserMousePositionVisualOwner} owner
      */
     constructor(map, owner) {
         /** @type {DungeonMap} */
@@ -79,8 +79,8 @@ class UserMousePositionVisual {
     }
 
     /**
-     * @param lat {Number}
-     * @param lng {Number}
+     * @param {Number} lat
+     * @param {Number} lng
      */
     setLatLng(lat, lng) {
         this.owner.getVisualLayer().setLatLng(L.latLng(lat, lng));

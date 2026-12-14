@@ -20,8 +20,8 @@ const {
 
 /**
  * A stand-in for L.LatLngBounds covering only the latitude axis, which is all the cull reads.
- * @param min {Number}
- * @param max {Number}
+ * @param {Number} min
+ * @param {Number} max
  */
 function makeBounds(min, max) {
     return {
@@ -57,8 +57,8 @@ function makeEnemy(id, lat, visualOverrides = {}) {
 }
 
 /**
- * @param enemies {Array} Padded out to ENEMY_CULL_MIN_ENEMIES so the cull is not gated off.
- * @param hoveredEnemy {Object|null}
+ * @param {Array} enemies Padded out to ENEMY_CULL_MIN_ENEMIES so the cull is not gated off.
+ * @param {Object|null} hoveredEnemy
  */
 function makeCuller(enemies, hoveredEnemy = null) {
     const padding = [];

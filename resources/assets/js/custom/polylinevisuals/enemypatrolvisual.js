@@ -7,7 +7,7 @@ class EnemyPatrolVisual extends PolylineVisual {
      * Replaces the points of the layer with the patrol's route pushed outwards by the patrol margin, which rounds its
      * corners.
      *
-     * @param vertices {Array} The patrol's route, as {lat, lng} points
+     * @param {Array} vertices The patrol's route, as {lat, lng} points
      * @returns {Boolean} False when the route is too short to smooth, leaving the layer as it is
      */
     updateOffsetLayer(vertices) {
@@ -23,8 +23,8 @@ class EnemyPatrolVisual extends PolylineVisual {
     }
 
     /**
-     * @param highlighted {Boolean}
-     * @param color {String}
+     * @param {Boolean} highlighted
+     * @param {String} color
      */
     setHighlighted(highlighted, color) {
         let layer = this.owner.getVisualLayer();

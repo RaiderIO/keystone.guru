@@ -14,7 +14,7 @@ class SearchFilterSelect extends SearchFilterInput {
 
     /**
      *
-     * @param value {string}
+     * @param {string} value
      */
     setValue(value) {
         if (this.passThrough) {

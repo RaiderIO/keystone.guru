@@ -17,7 +17,7 @@ Handlebars.registerHelper('ifCond', function (v1, operator, v2, options) {
 });
 
 /**
- * @param name {String}
+ * @param {String} name
  * @returns {Function}
  */
 function compileTemplate(name) {
@@ -103,8 +103,8 @@ const TOOLS = [{
 
 /**
  * jsdom lays nothing out, so the rail the flyouts are kept within has to be given its extent.
- * @param top {Number}
- * @param bottom {Number}
+ * @param {Number} top
+ * @param {Number} bottom
  */
 function stubRailRect(top, bottom) {
     document.querySelector('.route_manipulation_tools').getBoundingClientRect = () => ({top: top, right: 64, bottom: bottom, left: 0, width: 64, height: bottom - top});

@@ -56,7 +56,7 @@ class MapContext extends Signalable {
 
     /**
      * Always return false in a context where affixes are not known
-     * @param affix {String}
+     * @param {String} affix
      * @returns {boolean}
      */
     hasAffix(affix) {
@@ -73,7 +73,7 @@ class MapContext extends Signalable {
 
     /**
      * Get the Map Icon Type for an ID in the MAP_ICON_TYPES array.
-     * @param mapIconTypeId {Number}
+     * @param {Number} mapIconTypeId
      * @returns {MapIconType}
      */
     getMapIconType(mapIconTypeId) {
@@ -89,7 +89,7 @@ class MapContext extends Signalable {
 
     /**
      * Get the Map Icon Type for an ID in the MAP_ICON_TYPES array.
-     * @param mapIconTypeKey {String}
+     * @param {String} mapIconTypeKey
      * @returns {MapIconType}
      */
     getMapIconTypeByKey(mapIconTypeKey) {
@@ -128,7 +128,7 @@ class MapContext extends Signalable {
     }
 
     /**
-     * @param spellId {Number}
+     * @param {Number} spellId
      * @returns {Spell}
      */
     findSpellById(spellId) {
@@ -230,7 +230,7 @@ class MapContext extends Signalable {
 
     /**
      *
-     * @param faction {Number}
+     * @param {Number} faction
      */
     setFaction(faction) {
         this._options.faction = faction;
@@ -246,7 +246,7 @@ class MapContext extends Signalable {
 
     /**
      *
-     * @param teeming {Boolean}
+     * @param {Boolean} teeming
      */
     setTeeming(teeming) {
         this._options.teeming = teeming;
@@ -257,7 +257,7 @@ class MapContext extends Signalable {
 
     /**
      * Finds a floor by id.
-     * @param index {Number}
+     * @param {Number} index
      * @returns {*}|bool
      */
     getFloorByIndex(index) {
@@ -277,7 +277,7 @@ class MapContext extends Signalable {
 
     /**
      * Finds a floor by id.
-     * @param floorId {Number}
+     * @param {Number} floorId
      * @returns {*}|bool
      */
     getFloorById(floorId) {
@@ -296,7 +296,7 @@ class MapContext extends Signalable {
     }
 
     /**
-     * @param excludeFloorId {Number}
+     * @param {Number} excludeFloorId
      * @returns {*[]}
      */
     getFloorSelectValues(excludeFloorId = null) {
@@ -424,7 +424,7 @@ class MapContext extends Signalable {
     /**
      * Where clicking the dungeon start leads, or null when it leads nowhere (or this context does not navigate).
      *
-     * @param dungeonStartId {Number}
+     * @param {Number} dungeonStartId
      * @returns {{backLink: Boolean, dungeonName: String, url: String}|null}
      */
     getDungeonStartNavigation(dungeonStartId) {
@@ -435,7 +435,7 @@ class MapContext extends Signalable {
      * Where clicking the transport leads in another dungeon, or null when it leads nowhere (or this context does not
      * navigate).
      *
-     * @param dungeonTransportId {Number}
+     * @param {Number} dungeonTransportId
      * @returns {{dungeonName: String, url: String}|null}
      */
     getDungeonTransportNavigation(dungeonTransportId) {
@@ -492,7 +492,7 @@ class MapContext extends Signalable {
     }
 
     /**
-     * @param npcId {Number}
+     * @param {Number} npcId
      * @returns {[]}
      */
     findNpcById(npcId) {
@@ -510,8 +510,8 @@ class MapContext extends Signalable {
 
     /**
      *
-     * @param npc {Object}
-     * @param gameVersionId {Number}
+     * @param {Object} npc
+     * @param {Number} gameVersionId
      * @returns {Object}
      */
     _getNpcHealthObj(npc, gameVersionId = null) {
@@ -532,9 +532,9 @@ class MapContext extends Signalable {
 
     /**
      *
-     * @param npc {Object}
-     * @param usePercentage {Boolean}
-     * @param gameVersionId {Number}
+     * @param {Object} npc
+     * @param {Boolean} usePercentage
+     * @param {Number} gameVersionId
      * @returns {Number}
      */
     getNpcHealth(npc, usePercentage = true, gameVersionId = null) {
@@ -556,7 +556,7 @@ class MapContext extends Signalable {
 
     /**
      * Get the health percentage of an NPC. Some NPCs start with low health, this allows you to account for that.
-     * @param npc {Object}
+     * @param {Object} npc
      * @returns {Number}
      */
     getNpcHealthPercentage(npc) {
@@ -628,7 +628,7 @@ class MapContext extends Signalable {
 
     /**
      *
-     * @param difficulty {Number}
+     * @param {Number} difficulty
      * @returns [{npc_id: Number, count: Number}]
      */
     getDungeonSpeedrunRequiredNpcs(difficulty) {
@@ -734,7 +734,7 @@ class MapContext extends Signalable {
 
     /**
      *
-     * @param gameVersionId {Number}
+     * @param {Number} gameVersionId
      * @returns {Object|null}
      */
     getGameVersionById(gameVersionId) {

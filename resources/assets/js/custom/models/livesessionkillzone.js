@@ -50,7 +50,7 @@ class LiveSessionKillZone extends KillZone {
 
     /**
      * Marks an enemy as being overpulled in/after this pull.
-     * @param enemy {LiveSessionEnemy}
+     * @param {LiveSessionEnemy} enemy
      */
     addOverpulledEnemy(enemy) {
         console.assert(this instanceof LiveSessionKillZone, 'this was not a LiveSessionKillZone', this);
@@ -65,7 +65,7 @@ class LiveSessionKillZone extends KillZone {
 
     /**
      * Removes an enemy from the list of overpulled enemies.
-     * @param enemy {Enemy}
+     * @param {Enemy} enemy
      */
     removeOverpulledEnemy(enemy) {
         console.assert(this instanceof LiveSessionKillZone, 'this was not a LiveSessionKillZone', this);
@@ -100,7 +100,7 @@ class LiveSessionKillZone extends KillZone {
 
     /**
      * Called whenever the obsolete state of one of our enemies has changed.
-     * @param enemyObsoleteChangedEvent {Object}
+     * @param {Object} enemyObsoleteChangedEvent
      * @private
      */
     _enemyObsoleteChanged(enemyObsoleteChangedEvent) {
@@ -111,7 +111,7 @@ class LiveSessionKillZone extends KillZone {
 
     /**
      * Called whenever the overpulled state of one of our overpulled enemies has changed.
-     * @param enemyOverpulledChangedEvent {Object}
+     * @param {Object} enemyOverpulledChangedEvent
      * @private
      */
     _enemyOverpulledChanged(enemyOverpulledChangedEvent) {

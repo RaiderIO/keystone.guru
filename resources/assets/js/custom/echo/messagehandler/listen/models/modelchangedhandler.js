@@ -2,7 +2,7 @@ class ModelChangedHandler extends BaseModelHandler {
     // /**
     //  * Checks if a received _changed_ event is applicable to this map object group.
     //  *
-    //  * @param e {Object}
+    //  * @param {Object} e
     //  * @returns {boolean}
     //  * @private
     //  */
@@ -37,7 +37,7 @@ class ModelChangedHandler extends BaseModelHandler {
     /**
      *
      * @param e
-     * @param expectsCoordinates {boolean}
+     * @param {boolean} expectsCoordinates
      * @returns {MessageCoordinate|MessageCoordinate[]}
      * @protected
      */
@@ -67,8 +67,8 @@ class ModelChangedHandler extends BaseModelHandler {
 
     /**
      *
-     * @param localMapObject {MapObject}
-     * @param user {Object}
+     * @param {MapObject} localMapObject
+     * @param {Object} user
      * @protected
      */
     _showChangedFromEchoNotification(localMapObject, user) {

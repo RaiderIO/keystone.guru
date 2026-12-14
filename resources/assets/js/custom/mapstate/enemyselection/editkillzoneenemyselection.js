@@ -179,7 +179,7 @@ class EditKillZoneEnemySelection extends EnemySelection {
 
     /**
      *
-     * @param enemy {Enemy}
+     * @param {Enemy} enemy
      * @returns {boolean}
      */
     static isEnemySelectable(enemy) {

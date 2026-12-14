@@ -7,7 +7,7 @@ class NpcChangedHandler extends MessageHandler {
 
     /**
      *
-     * @param e {NpcChangedMessage}
+     * @param {NpcChangedMessage} e
      */
     onReceive(e) {
         super.onReceive(e);

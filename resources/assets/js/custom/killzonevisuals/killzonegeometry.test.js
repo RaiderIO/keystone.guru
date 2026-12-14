@@ -22,8 +22,8 @@ const OTHER_FLOOR_ID = 2;
  * A lat/lng that measures its distance to another the way L.LatLng.distanceTo() accepts it: as a
  * lat/lng or as a [lat, lng] pair.
  *
- * @param lat {Number}
- * @param lng {Number}
+ * @param {Number} lat
+ * @param {Number} lng
  * @returns {Object}
  */
 function makeLatLng(lat, lng) {
@@ -39,10 +39,10 @@ function makeLatLng(lat, lng) {
 }
 
 /**
- * @param id {Number}
- * @param floorId {Number}
- * @param lat {Number}
- * @param lng {Number}
+ * @param {Number} id
+ * @param {Number} floorId
+ * @param {Number} lat
+ * @param {Number} lng
  * @returns {Object}
  */
 function makeEnemy(id, floorId, lat, lng) {
@@ -50,10 +50,10 @@ function makeEnemy(id, floorId, lat, lng) {
 }
 
 /**
- * @param floorId {Number}
- * @param targetFloorId {Number}
- * @param lat {Number}
- * @param lng {Number}
+ * @param {Number} floorId
+ * @param {Number} targetFloorId
+ * @param {Number} lat
+ * @param {Number} lng
  * @returns {DungeonFloorSwitchMarker}
  */
 function makeFloorSwitchMarker(floorId, targetFloorId, lat, lng) {
@@ -65,8 +65,8 @@ function makeFloorSwitchMarker(floorId, targetFloorId, lat, lng) {
 }
 
 /**
- * @param enemies {Object[]}
- * @param floorSwitchMarkers {Object[]}
+ * @param {Object[]} enemies
+ * @param {Object[]} floorSwitchMarkers
  * @returns {Object}
  */
 function makeFakeMap(enemies, floorSwitchMarkers = []) {

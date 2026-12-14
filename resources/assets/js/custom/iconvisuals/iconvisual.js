@@ -89,8 +89,8 @@ function getLeafletIcon(mapIconType, editModeEnabled, deleteModeEnabled) {
  */
 class IconVisual {
     /**
-     * @param map {DungeonMap}
-     * @param owner {IconVisualOwner}
+     * @param {DungeonMap} map
+     * @param {IconVisualOwner} owner
      */
     constructor(map, owner) {
         /** @type {DungeonMap} */

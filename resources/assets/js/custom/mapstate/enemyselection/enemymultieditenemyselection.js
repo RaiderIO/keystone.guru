@@ -4,8 +4,8 @@
  */
 class EnemyMultiEditEnemySelection extends EnemySelection {
     /**
-     * @param map {DungeonMap}
-     * @param enemies {Enemy[]}
+     * @param {DungeonMap} map
+     * @param {Enemy[]} enemies
      */
     constructor(map, enemies) {
         super(map, null);
@@ -39,8 +39,8 @@ class EnemyMultiEditEnemySelection extends EnemySelection {
     }
 
     /**
-     * @param source {null}
-     * @param enemyCandidate {Enemy}
+     * @param {null} source
+     * @param {Enemy} enemyCandidate
      * @returns {boolean}
      * @protected
      */

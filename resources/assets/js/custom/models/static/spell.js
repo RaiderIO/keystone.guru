@@ -33,9 +33,9 @@ class Spell {
     }
 
     /**
-     * @param mapping {Object}
-     * @param mask {Number}
-     * @param translationPrefix {string|null}
+     * @param {Object} mapping
+     * @param {Number} mask
+     * @param {string|null} translationPrefix
      * @returns {string[]}
      * @private
      */

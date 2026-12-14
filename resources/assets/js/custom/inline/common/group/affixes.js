@@ -288,8 +288,8 @@ class CommonGroupAffixes extends InlineCode {
     }
 
     /**
-     * @param dungeonId {Number}
-     * @param newAffixGroups {Object}
+     * @param {Number} dungeonId
+     * @param {Object} newAffixGroups
      */
     overrideSelection(dungeonId, newAffixGroups) {
         console.assert(this instanceof CommonGroupAffixes, 'this was not a CommonGroupAffixes', this)

@@ -139,7 +139,7 @@ function makeFakeMap() {
 }
 
 /**
- * @param overrides {Object}
+ * @param {Object} overrides
  * @returns {Object} A route's map context
  */
 function makeDungeonRoute(overrides = {}) {
@@ -166,9 +166,9 @@ function makeDungeonRoute(overrides = {}) {
 }
 
 /**
- * @param dungeonRoute {Object}
- * @param slot {Number}
- * @param active {Boolean}
+ * @param {Object} dungeonRoute
+ * @param {Number} slot
+ * @param {Boolean} active
  * @returns {{overlay: RouteOverlay, map: Object}}
  */
 function makeOverlay(dungeonRoute = makeDungeonRoute(), slot = 1, active = true) {
@@ -179,8 +179,8 @@ function makeOverlay(dungeonRoute = makeDungeonRoute(), slot = 1, active = true)
 }
 
 /**
- * @param overlay {RouteOverlay}
- * @param type {String}
+ * @param {RouteOverlay} overlay
+ * @param {String} type
  * @returns {Object[]}
  */
 function layersOfType(overlay, type) {
@@ -355,8 +355,8 @@ describe('RouteOverlay drawing', () => {
 
 describe('RouteOverlay emphasis', () => {
     /**
-     * @param map {Object}
-     * @param slot {Number}
+     * @param {Object} map
+     * @param {Number} slot
      * @returns {String[][]} The emphasis classes of the slot's line and label pane
      */
     function emphasisClasses(map, slot) {

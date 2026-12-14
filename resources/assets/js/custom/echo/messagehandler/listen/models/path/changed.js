@@ -12,7 +12,7 @@ class PathChangedHandler extends ModelChangedHandler {
 
     /**
      *
-     * @param e {PathChangedMessage}
+     * @param {PathChangedMessage} e
      * @return boolean
      */
     onReceive(e) {

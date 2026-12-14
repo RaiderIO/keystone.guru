@@ -117,7 +117,7 @@ class Enemy extends VersionableMapObject {
 
     /**
      * Called when the map state changes. Subclasses extend this rather than registering for the signal again.
-     * @param mapStateChangedEvent {object}
+     * @param {object} mapStateChangedEvent
      * @protected
      */
     _onMapStateChanged(mapStateChangedEvent) {
@@ -750,7 +750,7 @@ class Enemy extends VersionableMapObject {
 
     /**
      * Sets the click popup to be enabled or not.
-     * @param enabled {Boolean} True to enable, false to disable.
+     * @param {Boolean} enabled True to enable, false to disable.
      */
     setPopupEnabled(enabled) {
         console.assert(this instanceof Enemy, 'this is not an Enemy', this);
@@ -942,7 +942,7 @@ class Enemy extends VersionableMapObject {
 
     /**
      * Sets the NPC for this enemy based on a remote NPC object.
-     * @param npc {Object}
+     * @param {Object} npc
      */
     setNpc(npc) {
         console.assert(this instanceof Enemy, 'this is not an Enemy', this);
@@ -969,11 +969,11 @@ class Enemy extends VersionableMapObject {
 
     /**
      *
-     * @param enemyPatrol {EnemyPatrol}
+     * @param {EnemyPatrol} enemyPatrol
      */
     /**
      * Assigns this enemy to a mapper-defined enemy forces checkpoint (or removes it from one).
-     * @param enemyForcesCheckpoint {EnemyForcesCheckpoint|null}
+     * @param {EnemyForcesCheckpoint|null} enemyForcesCheckpoint
      */
     setEnemyForcesCheckpoint(enemyForcesCheckpoint) {
         console.assert(this instanceof Enemy, 'this is not an Enemy', this);
@@ -998,7 +998,7 @@ class Enemy extends VersionableMapObject {
 
     /**
      * Sets the key of the raid marker and changes the icon on the map to that of the raid marker (allowing).
-     * @param key {String}
+     * @param {String} key
      */
     setRaidMarkerKey(key) {
         console.assert(this instanceof Enemy, 'this is not an Enemy', this);
@@ -1018,8 +1018,8 @@ class Enemy extends VersionableMapObject {
 
     /**
      * Sets the kill zone for this enemy.
-     * @param killZone {Object}
-     * @param ignorePackBuddies {Boolean}
+     * @param {Object} killZone
+     * @param {Boolean} ignorePackBuddies
      */
     setKillZone(killZone, ignorePackBuddies = false) {
         console.assert(this instanceof Enemy, 'this is not an Enemy', this);
@@ -1209,7 +1209,7 @@ class Enemy extends VersionableMapObject {
 
     /**
      * Set this enemy to be selectable whenever the user wants to select enemies.
-     * @param value {Boolean} True or false
+     * @param {Boolean} value True or false
      */
     setSelectable(value) {
         console.assert(this instanceof Enemy, 'this is not an Enemy', this);
@@ -1389,7 +1389,7 @@ class Enemy extends VersionableMapObject {
 
     /**
      * Sets this Awakened Enemy to be linked to another Awakened Enemy.
-     * @param awakenedEnemy {Enemy}
+     * @param {Enemy} awakenedEnemy
      */
     setLinkedAwakenedEnemy(awakenedEnemy) {
         console.assert(this instanceof Enemy, 'this is not an Enemy', this);
@@ -1416,7 +1416,7 @@ class Enemy extends VersionableMapObject {
     /**
      * Sets this Enemy to be exclusive with another Enemy.
      *
-     * @param exclusiveEnemy {Enemy}
+     * @param {Enemy} exclusiveEnemy
      */
     setExclusiveEnemy(exclusiveEnemy) {
         console.assert(this instanceof Enemy, 'this is not an Enemy', this);
@@ -1437,7 +1437,7 @@ class Enemy extends VersionableMapObject {
 
     /**
      * Assigns a raid marker to this enemy.
-     * @param raidMarkerKey {String} The key of the marker, or empty to unset it
+     * @param {String} raidMarkerKey The key of the marker, or empty to unset it
      */
     assignRaidMarker(raidMarkerKey) {
         console.assert(this instanceof Enemy, 'this was not an Enemy', this);

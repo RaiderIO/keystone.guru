@@ -28,8 +28,8 @@ let LeafletDungeonStartMarker = L.Marker.extend({
  */
 class DungeonStartVisual {
     /**
-     * @param map {DungeonMap}
-     * @param owner {DungeonStartVisualOwner}
+     * @param {DungeonMap} map
+     * @param {DungeonStartVisualOwner} owner
      */
     constructor(map, owner) {
         /** @type {DungeonMap} */
@@ -83,7 +83,7 @@ class DungeonStartVisual {
     }
 
     /**
-     * @param text {String}
+     * @param {String} text
      */
     bindTooltip(text) {
         this.owner.getVisualLayer().bindTooltip(c.map.sanitizeText(text), {direction: 'top'});

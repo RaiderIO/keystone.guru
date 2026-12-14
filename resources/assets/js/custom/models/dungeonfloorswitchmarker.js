@@ -312,7 +312,7 @@ class DungeonFloorSwitchMarker extends Icon {
     }
 
     /**
-     * @param mouseOver {Boolean}
+     * @param {Boolean} mouseOver
      */
     setMouseOver(mouseOver) {
         this.mouseOver = mouseOver;

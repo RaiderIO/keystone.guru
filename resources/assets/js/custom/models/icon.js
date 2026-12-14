@@ -38,7 +38,7 @@ class Icon extends VersionableMapObject {
 
     /**
      * Called when the floor changes. Subclasses extend this rather than registering for the signal again.
-     * @param floorIdChangedEvent {object}
+     * @param {object} floorIdChangedEvent
      * @protected
      */
     _onFloorIdChanged(floorIdChangedEvent) {
@@ -135,8 +135,8 @@ class Icon extends VersionableMapObject {
 
     /**
      * Sets the map icon type ID and refreshes the layer for it.
-     * @param mapIconType {MapIconType}
-     * @param refreshVisual {boolean}
+     * @param {MapIconType} mapIconType
+     * @param {boolean} refreshVisual
      */
     setMapIconType(mapIconType, refreshVisual = true) {
         console.assert(this instanceof Icon, 'this is not an Icon', this);
@@ -208,7 +208,7 @@ class Icon extends VersionableMapObject {
     }
 
     /**
-     * @param map {DungeonMap}
+     * @param {DungeonMap} map
      * @returns {IconVisual}
      * @protected
      */

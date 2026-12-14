@@ -8,7 +8,7 @@
 class EnemyCanvasStyleProbe {
 
     /**
-     * @param parentElement {HTMLElement|null} Where the hidden probe tree is attached; defaults to the body.
+     * @param {HTMLElement|null} parentElement Where the hidden probe tree is attached; defaults to the body.
      */
     constructor(parentElement = null) {
         this._parentElement = parentElement;
@@ -60,11 +60,11 @@ class EnemyCanvasStyleProbe {
      */
 
     /**
-     * @param outerClasses {String}
-     * @param innerClasses {String}
-     * @param contentClasses {String} Classes of the element inside the inner circle; empty when the visual has none.
-     * @param innerInlineStyle {String} The inner element's inline style, e.g. a patrol's border colour.
-     * @param textClasses {String|null} Classes of the text element inside the content; null when there is no text.
+     * @param {String} outerClasses
+     * @param {String} innerClasses
+     * @param {String} contentClasses Classes of the element inside the inner circle; empty when the visual has none.
+     * @param {String} innerInlineStyle The inner element's inline style, e.g. a patrol's border colour.
+     * @param {String|null} textClasses Classes of the text element inside the content; null when there is no text.
      * @returns {EnemyCanvasStyle}
      */
     read(outerClasses, innerClasses, contentClasses = '', innerInlineStyle = '', textClasses = null) {
@@ -113,7 +113,7 @@ class EnemyCanvasStyleProbe {
     }
 
     /**
-     * @param classes {String} Every class of the box, e.g. 'modifier modifier_external truesight'.
+     * @param {String} classes Every class of the box, e.g. 'modifier modifier_external truesight'.
      * @returns {EnemyCanvasBoxStyle}
      */
     readBox(classes) {
@@ -174,7 +174,7 @@ class EnemyCanvasStyleProbe {
     }
 
     /**
-     * @param cssBackgroundImage {String} A computed background-image value, e.g. url("https://.../melee.png").
+     * @param {String} cssBackgroundImage A computed background-image value, e.g. url("https://.../melee.png").
      * @returns {String|null}
      */
     static parseCssUrl(cssBackgroundImage) {
@@ -188,8 +188,8 @@ class EnemyCanvasStyleProbe {
     }
 
     /**
-     * @param style {EnemyCanvasStyle}
-     * @param size {Number} In CSS pixels.
+     * @param {EnemyCanvasStyle} style
+     * @param {Number} size In CSS pixels.
      * @returns {String} A CanvasRenderingContext2D font for the style's text at that size.
      */
     static toCanvasFont(style, size) {
@@ -199,7 +199,7 @@ class EnemyCanvasStyleProbe {
     }
 
     /**
-     * @param cssContent {String} A computed ::before content value, e.g. '"\\f057"', 'none' or 'normal'.
+     * @param {String} cssContent A computed ::before content value, e.g. '"\\f057"', 'none' or 'normal'.
      * @returns {String|null}
      */
     static parseCssContent(cssContent) {
@@ -214,8 +214,8 @@ class EnemyCanvasStyleProbe {
     }
 
     /**
-     * @param cssWidth {String} A computed border width, e.g. '3px'.
-     * @param cssStyle {String} A computed border style; 'none' and 'hidden' draw no border at any width.
+     * @param {String} cssWidth A computed border width, e.g. '3px'.
+     * @param {String} cssStyle A computed border style; 'none' and 'hidden' draw no border at any width.
      * @returns {Number}
      */
     static toBorderWidth(cssWidth, cssStyle) {
@@ -227,7 +227,7 @@ class EnemyCanvasStyleProbe {
     }
 
     /**
-     * @param cssColor {String} A computed colour, e.g. rgb(220, 60, 60) or rgba(0, 0, 0, 0).
+     * @param {String} cssColor A computed colour, e.g. rgb(220, 60, 60) or rgba(0, 0, 0, 0).
      * @returns {String|null} The colour, or null when it is fully transparent (nothing to fill).
      */
     static toCanvasColor(cssColor) {
@@ -244,7 +244,7 @@ class EnemyCanvasStyleProbe {
     }
 
     /**
-     * @param cssBackgroundSize {String}
+     * @param {String} cssBackgroundSize
      * @returns {String} 'contain' or 'cover'.
      */
     static toImageFit(cssBackgroundSize) {
@@ -253,7 +253,7 @@ class EnemyCanvasStyleProbe {
 
     /**
      * CSS blend modes and canvas composite operations share their names, except CSS's 'normal'.
-     * @param cssBlendMode {String}
+     * @param {String} cssBlendMode
      * @returns {String}
      */
     static toCompositeOperation(cssBlendMode) {

@@ -187,7 +187,7 @@ class KillZoneMapObjectGroup extends MapObjectGroup {
     /**
      * Finds a KillZone in this map object group by its index.
      *
-     * @param index {Number}
+     * @param {Number} index
      * @returns {KillZone}
      */
     findKillZoneByIndex(index) {
@@ -211,8 +211,8 @@ class KillZoneMapObjectGroup extends MapObjectGroup {
 
     /**
      * Creates a whole new pull.
-     * @param enemyIds {Array} Any enemies that must be in the pull from the start
-     * @param afterIndex {Number} Insert the pull after this pull's index. Null to insert as the last pull
+     * @param {Array} enemyIds Any enemies that must be in the pull from the start
+     * @param {Number} afterIndex Insert the pull after this pull's index. Null to insert as the last pull
      * @returns {KillZone}
      */
     createNewPull(enemyIds = [], afterIndex = null) {
@@ -269,9 +269,9 @@ class KillZoneMapObjectGroup extends MapObjectGroup {
 
     /**
      * Applies the pull gradient to killzones
-     * @param save {Boolean}
-     * @param saveOnComplete {function|null}
-     * @param saveAdditionalFields {Array}
+     * @param {Boolean} save
+     * @param {function|null} saveOnComplete
+     * @param {Array} saveAdditionalFields
      */
     applyPullGradient(save = false, saveOnComplete = null, saveAdditionalFields = []) {
         console.assert(this instanceof KillZoneMapObjectGroup, 'this is not a KillZoneMapObjectGroup', this);
@@ -298,9 +298,9 @@ class KillZoneMapObjectGroup extends MapObjectGroup {
 
     /**
      * Saves all KillZones using the mass update endpoint.
-     * @param fields {String|Array}
-     * @param onComplete {function|null} Called when massSave completed
-     * @param killZones {array}
+     * @param {String|Array} fields
+     * @param {function|null} onComplete Called when massSave completed
+     * @param {array} killZones
      */
     massSave(fields = '*', onComplete = null, killZones = []) {
         console.assert(this instanceof KillZoneMapObjectGroup, 'this is not a KillZoneMapObjectGroup', this);
@@ -343,7 +343,7 @@ class KillZoneMapObjectGroup extends MapObjectGroup {
 
     /**
      * Checks if a specific enemy is killed by any kill zone.
-     * @param enemyId {Number}
+     * @param {Number} enemyId
      * @returns {boolean}
      */
     isEnemyKilled(enemyId) {
