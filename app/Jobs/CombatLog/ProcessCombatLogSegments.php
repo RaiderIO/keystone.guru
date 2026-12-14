@@ -4,6 +4,7 @@ namespace App\Jobs\CombatLog;
 
 use App\Jobs\Enums\QueueName;
 use App\Jobs\Logging\ProcessCombatLogSegmentsLoggingInterface;
+use App\Logging\SensitiveDataRedactor;
 use App\Models\Season;
 use App\Repositories\Interfaces\CombatLog\ParsedCombatLogRepositoryInterface;
 use App\Service\CombatLog\CombatLogDataExtractionServiceInterface;
@@ -162,6 +163,14 @@ class ProcessCombatLogSegments implements ShouldBeUnique, ShouldQueue
                         $downloadResult->errorMessage,
                         $downloadResult->durationSeconds,
                         $urlHost,
+                        $downloadResult->s3ErrorCode,
+                        $downloadResult->s3ErrorMessage === null ? null : SensitiveDataRedactor::scrubString($downloadResult->s3ErrorMessage),
+                        $downloadResult->urlSigning?->signedAt,
+                        $downloadResult->urlSigning?->expiresSeconds,
+                        $downloadResult->urlSigning?->hasSecurityToken,
+                        $downloadResult->urlSigning?->scopeDate,
+                        $downloadResult->urlSigning?->scopeRegion,
+                        $downloadResult->requestedAt,
                     );
 
                     throw CombatLogSegmentDownloadFailedException::forSegment($segment->id, $this->runId, $downloadResult);

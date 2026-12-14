@@ -42,6 +42,14 @@ class ProcessCombatLogSegmentsLogging extends StructuredLogging implements Proce
         string  $curlError,
         float   $durationSeconds,
         ?string $urlHost,
+        ?string $s3Code,
+        ?string $s3Message,
+        ?string $urlSignedAt,
+        ?int    $urlExpiresSeconds,
+        ?bool   $urlHasSecurityToken,
+        ?string $urlScopeDate,
+        ?string $urlScopeRegion,
+        ?string $requestedAt,
     ): void {
         // One run's segments failing to download costs nothing: the run is skipped, the parsing
         // budget it consumed is given back, and the next poll spends it elsewhere. Only the volume

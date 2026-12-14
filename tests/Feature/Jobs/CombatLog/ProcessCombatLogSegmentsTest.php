@@ -446,7 +446,7 @@ final class ProcessCombatLogSegmentsTest extends PublicTestCase
 
         // Assert + Act
         $this->expectException(CombatLogSegmentDownloadFailedException::class);
-        $this->expectExceptionMessage(sprintf('(http=%d, curl=%d)', $httpCode, $errorNumber));
+        $this->expectExceptionMessage(sprintf('(http=%d, curl=%d, s3=unknown)', $httpCode, $errorNumber));
         app()->call([$job, 'handle']);
     }
 
@@ -620,8 +620,82 @@ final class ProcessCombatLogSegmentsTest extends PublicTestCase
         }
 
         // Assert
-        $this->assertSame('logs.raiderio.net', end($loggedArguments));
+        $this->assertSame('logs.raiderio.net', $loggedArguments[7] ?? null);
         $this->assertStringNotContainsString('X-Amz-Signature', json_encode($loggedArguments, JSON_THROW_ON_ERROR));
+    }
+
+    /**
+     * @throws Exception
+     */
+    #[Test]
+    public function handle_givenDeniedSegment_logsSigningMetadataWithoutCredential(): void
+    {
+        // Arrange
+        $accessKeyId  = 'ASIAEXAMPLEKEYID0001';
+        $signature    = 'deadbeefcafe0123456789';
+        $presignedUrl = sprintf(
+            'https://logs.raiderio.net/42/01_segment.txt.gz?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=%s%%2F20261214%%2Fus-east-1%%2Fs3%%2Faws4_request&X-Amz-Date=20261214T120000Z&X-Amz-Expires=300&X-Amz-Security-Token=FwoGZXIvYXdz&X-Amz-SignedHeaders=host&X-Amz-Signature=%s',
+            $accessKeyId,
+            $signature,
+        );
+        $errorBody = sprintf(
+            '<?xml version="1.0" encoding="UTF-8"?><Error><Code>AccessDenied</Code><Message>Access Denied</Message><AWSAccessKeyId>%s</AWSAccessKeyId><SignatureProvided>%s</SignatureProvided></Error>',
+            $accessKeyId,
+            $signature,
+        );
+
+        $raiderIOApiService = $this->createStubPublic(RaiderIOApiServiceInterface::class);
+        $raiderIOApiService->method('getCombatLogSegmentsForRun')
+            ->willReturn(CombatLogSegmentsResult::available(new CombatLogSegmentsResponse(
+                sourceUserId: 1,
+                segments:     [new CombatLogSegment(id: 1, type: 'combat_log', downloadUrl: $presignedUrl)],
+            )));
+        app()->instance(RaiderIOApiServiceInterface::class, $raiderIOApiService);
+
+        $loggedArguments = [];
+        $log             = $this->createMockPublic(ProcessCombatLogSegmentsLoggingInterface::class);
+        $log->expects($this->once())
+            ->method('handleSegmentDownloadFailed')
+            ->willReturnCallback(function (mixed ...$arguments) use (&$loggedArguments): void {
+                $loggedArguments = $arguments;
+            });
+        app()->instance(ProcessCombatLogSegmentsLoggingInterface::class, $log);
+
+        $job = $this->getStubBuilder(ProcessCombatLogSegments::class)
+            ->setConstructorArgs([new Season(), self::RUN_ID, self::COMBAT_LOG_VERSION])
+            ->onlyMethods(['curlGetResponse'])
+            ->getStub();
+        $job->method('curlGetResponse')->willReturn([
+            'body'            => $errorBody,
+            'httpCode'        => 403,
+            'errorNumber'     => CURLE_OK,
+            'errorMessage'    => '',
+            'durationSeconds' => 0.1,
+        ]);
+        $tempPath = sprintf('%s/run_%d_segment_1.txt', sys_get_temp_dir(), self::RUN_ID);
+
+        // Act
+        $exceptionMessage = null;
+
+        try {
+            app()->call([$job, 'handle']);
+        } catch (CombatLogSegmentDownloadFailedException $e) {
+            $exceptionMessage = $e->getMessage();
+        }
+
+        // Assert
+        $this->assertSame(sprintf('Failed to download segment 1 for run %d (http=403, curl=0, s3=AccessDenied)', self::RUN_ID), $exceptionMessage);
+        $this->assertSame(
+            ['AccessDenied', 'Access Denied', '20261214T120000Z', 300, true, '20261214', 'us-east-1'],
+            array_slice($loggedArguments, 8, 7),
+        );
+        $this->assertIsString($loggedArguments[15] ?? null);
+        $encodedLog = json_encode($loggedArguments, JSON_THROW_ON_ERROR);
+        $this->assertStringNotContainsString($accessKeyId, $encodedLog);
+        $this->assertStringNotContainsString($signature, $encodedLog);
+        $this->assertStringNotContainsString($accessKeyId, $exceptionMessage);
+        $this->assertStringNotContainsString($signature, $exceptionMessage);
+        $this->assertFileDoesNotExist($tempPath);
     }
 
     /**
