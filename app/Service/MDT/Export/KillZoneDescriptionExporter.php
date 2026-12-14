@@ -34,11 +34,12 @@ class KillZoneDescriptionExporter implements MDTObjectExporterInterface
         $dungeonRoute->loadMissing(['killZones.enemies.floor', 'killZones.floor']);
 
         foreach ($dungeonRoute->killZones as $killZone) {
-            if (!isset($killZone->description)) {
+            // MDT does not support HTML tags - get rid of them.
+            $comment = $this->convertHtmlToMdtComment($killZone->description);
+            if ($comment === '') {
                 continue;
             }
 
-            $floor  = $killZone->getDominantFloor();
             $latLng = $killZone->getEnemiesBoundingBoxNorthEdgeMiddleCoordinate(self::KILL_ZONE_DESCRIPTION_DISTANCE);
 
             // Maybe the pull had no enemies
@@ -53,6 +54,7 @@ class KillZoneDescriptionExporter implements MDTObjectExporterInterface
                 );
             }
 
+            $floor          = $latLng->getFloor();
             $mdtCoordinates = Conversion::convertLatLngToMDTCoordinateString($latLng);
 
             $objects[] = [
@@ -62,8 +64,7 @@ class KillZoneDescriptionExporter implements MDTObjectExporterInterface
                     2 => $mdtCoordinates['y'],
                     3 => $floor->mdt_sub_level ?? $floor?->index,
                     4 => true,
-                    5 => $this->convertHtmlToMdtComment($killZone->description),
-                    // MDT does not support HTML tags - get rid of them.
+                    5 => $comment,
                 ],
             ];
         }
