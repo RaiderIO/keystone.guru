@@ -2,11 +2,11 @@
 
 namespace App\Service\CombatLog\ResultEvents;
 
-use App\Logic\CombatLog\SpecialEvents\ChallengeModeEnd as ChallengeModeEndEvent;
-use App\Logic\CombatLog\SpecialEvents\ChallengeModeStart as ChallengeModeStartEvent;
 use App\Models\Dungeon;
 use App\Service\CombatLog\Exceptions\DungeonNotSupportedException;
 use Exception;
+use Wotuu\WowCombatLog\SpecialEvents\ChallengeModeEnd as ChallengeModeEndEvent;
+use Wotuu\WowCombatLog\SpecialEvents\ChallengeModeStart as ChallengeModeStartEvent;
 
 class ChallengeModeEnd extends BaseResultEvent
 {

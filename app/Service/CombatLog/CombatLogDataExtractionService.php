@@ -2,10 +2,6 @@
 
 namespace App\Service\CombatLog;
 
-use App\Logic\CombatLog\BaseEvent;
-use App\Logic\CombatLog\CombatLogEntry;
-use App\Logic\CombatLog\SpecialEvents\Interfaces\HasCombatLogDungeonContextInterface;
-use App\Logic\CombatLog\SpecialEvents\ZoneChange;
 use App\Models\AffixGroup\AffixGroup;
 use App\Models\CombatLog\CombatLogAnalyze;
 use App\Models\CombatLog\CombatLogAnalyzeStatus;
@@ -23,6 +19,10 @@ use App\Service\Season\SeasonServiceInterface;
 use Exception;
 use Illuminate\Support\Collection;
 use Throwable;
+use Wotuu\WowCombatLog\BaseEvent;
+use Wotuu\WowCombatLog\CombatLogEntry;
+use Wotuu\WowCombatLog\SpecialEvents\Interfaces\HasCombatLogDungeonContextInterface;
+use Wotuu\WowCombatLog\SpecialEvents\ZoneChange;
 
 class CombatLogDataExtractionService implements CombatLogDataExtractionServiceInterface
 {

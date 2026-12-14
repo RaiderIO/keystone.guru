@@ -2,10 +2,6 @@
 
 namespace App\Service\CombatLog\Filters\DungeonRoute;
 
-use App\Logic\CombatLog\BaseEvent;
-use App\Logic\CombatLog\SpecialEvents\ChallengeModeStart;
-use App\Logic\CombatLog\SpecialEvents\CombatLogVersion;
-use App\Logic\CombatLog\SpecialEvents\ZoneChange;
 use App\Models\Dungeon;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\DungeonRoute\DungeonRouteAffixGroup;
@@ -20,6 +16,10 @@ use App\Service\Season\SeasonServiceInterface;
 use Exception;
 use Illuminate\Support\Carbon;
 use Random\RandomException;
+use Wotuu\WowCombatLog\BaseEvent;
+use Wotuu\WowCombatLog\SpecialEvents\ChallengeModeStart;
+use Wotuu\WowCombatLog\SpecialEvents\CombatLogVersion;
+use Wotuu\WowCombatLog\SpecialEvents\ZoneChange;
 
 class DungeonRouteFilter implements CombatLogParserInterface
 {
@@ -103,7 +103,7 @@ class DungeonRouteFilter implements CombatLogParserInterface
             if ($currentSeasonForDungeon !== null && $combatLogEvent instanceof ChallengeModeStart) {
                 $affixGroup = $this->seasonAffixGroupService->getAffixGroupAt(
                     $currentSeasonForDungeon,
-                    $combatLogEvent->getTimestamp(),
+                    Carbon::instance($combatLogEvent->getTimestamp()),
                     $region,
                 );
 

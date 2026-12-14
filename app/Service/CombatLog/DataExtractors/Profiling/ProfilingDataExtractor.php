@@ -2,10 +2,10 @@
 
 namespace App\Service\CombatLog\DataExtractors\Profiling;
 
-use App\Logic\CombatLog\BaseEvent;
 use App\Service\CombatLog\DataExtractors\DataExtractorInterface;
 use App\Service\CombatLog\Dtos\DataExtraction\DataExtractionCurrentDungeon;
 use App\Service\CombatLog\Dtos\DataExtraction\ExtractedDataResult;
+use Wotuu\WowCombatLog\BaseEvent;
 
 /**
  * Decorator that accumulates the time spent in each lifecycle call of the wrapped extractor. Only

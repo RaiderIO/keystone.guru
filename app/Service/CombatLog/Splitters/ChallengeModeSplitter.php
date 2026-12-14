@@ -2,24 +2,24 @@
 
 namespace App\Service\CombatLog\Splitters;
 
-use App\Logic\CombatLog\BaseEvent;
-use App\Logic\CombatLog\CombatLogEntry;
-use App\Logic\CombatLog\SpecialEvents\ChallengeModeEnd as ChallengeModeEndEvent;
-use App\Logic\CombatLog\SpecialEvents\ChallengeModeStart as ChallengeModeStartEvent;
-use App\Logic\CombatLog\SpecialEvents\CombatLogVersion as CombatLogVersionEvent;
-use App\Logic\CombatLog\SpecialEvents\MapChange as MapChangeEvent;
-use App\Logic\CombatLog\SpecialEvents\SpecialEvent;
-use App\Logic\CombatLog\SpecialEvents\ZoneChange as ZoneChangeEvent;
 use App\Models\Dungeon;
 use App\Service\CombatLog\CombatLogServiceInterface;
 use App\Service\CombatLog\Dtos\ChallengeMode;
 use App\Service\CombatLog\Splitters\Logging\ChallengeModeSplitterLoggingInterface;
-use Illuminate\Support\Carbon;
+use Carbon\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Str;
 use RuntimeException;
 use Throwable;
+use Wotuu\WowCombatLog\BaseEvent;
+use Wotuu\WowCombatLog\CombatLogEntry;
+use Wotuu\WowCombatLog\SpecialEvents\ChallengeModeEnd as ChallengeModeEndEvent;
+use Wotuu\WowCombatLog\SpecialEvents\ChallengeModeStart as ChallengeModeStartEvent;
+use Wotuu\WowCombatLog\SpecialEvents\CombatLogVersion as CombatLogVersionEvent;
+use Wotuu\WowCombatLog\SpecialEvents\MapChange as MapChangeEvent;
+use Wotuu\WowCombatLog\SpecialEvents\SpecialEvent;
+use Wotuu\WowCombatLog\SpecialEvents\ZoneChange as ZoneChangeEvent;
 
 class ChallengeModeSplitter extends CombatLogSplitter
 {

@@ -2,15 +2,15 @@
 
 namespace App\Service\CombatLog\DataExtractors;
 
-use App\Logic\CombatLog\BaseEvent;
-use App\Logic\CombatLog\CombatEvents\AdvancedCombatLogEvent;
-use App\Logic\CombatLog\Guid\Creature;
-use App\Logic\CombatLog\Guid\Guid;
-use App\Logic\CombatLog\Guid\Player;
 use App\Service\CombatLog\Dtos\DataExtraction\DataExtractionCurrentDungeon;
 use App\Service\CombatLog\Dtos\DataExtraction\ExtractedDataResult;
 use App\Service\CombatLog\Dtos\DataExtraction\NpcHealthObservation;
 use Illuminate\Support\Collection;
+use Wotuu\WowCombatLog\BaseEvent;
+use Wotuu\WowCombatLog\CombatEvents\AdvancedCombatLogEvent;
+use Wotuu\WowCombatLog\Guid\Creature;
+use Wotuu\WowCombatLog\Guid\Guid;
+use Wotuu\WowCombatLog\Guid\Player;
 
 /**
  * Collects the max HP every real NPC (no pets, no player-owned guardians) was seen with during a challenge mode,

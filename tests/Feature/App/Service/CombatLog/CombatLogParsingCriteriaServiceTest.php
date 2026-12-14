@@ -2,7 +2,6 @@
 
 namespace Tests\Feature\App\Service\CombatLog;
 
-use App\Logic\CombatLog\CombatLogVersion;
 use App\Models\CharacterClassSpecialization;
 use App\Models\CharacterRace;
 use App\Models\CombatLog\CombatLogParsingCriterion;
@@ -19,6 +18,7 @@ use Illuminate\Support\Carbon;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Wotuu\WowCombatLog\CombatLogVersion;
 
 #[Group('CombatLogParsingCriteriaService')]
 final class CombatLogParsingCriteriaServiceTest extends PublicTestCase

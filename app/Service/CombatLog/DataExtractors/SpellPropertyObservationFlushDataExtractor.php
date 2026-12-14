@@ -2,9 +2,9 @@
 
 namespace App\Service\CombatLog\DataExtractors;
 
-use App\Logic\CombatLog\BaseEvent;
 use App\Service\CombatLog\Dtos\DataExtraction\DataExtractionCurrentDungeon;
 use App\Service\CombatLog\Dtos\DataExtraction\ExtractedDataResult;
+use Wotuu\WowCombatLog\BaseEvent;
 
 /**
  * Writes the shared spell property observations once every other extractor's afterExtract() has queued its own -

@@ -2,7 +2,7 @@
 
 namespace App\Service\CombatLog\Interfaces;
 
-use App\Logic\CombatLog\BaseEvent;
+use Wotuu\WowCombatLog\BaseEvent;
 
 /**
  * Do we want to keep this combat log event or not? (for whatever purpose)

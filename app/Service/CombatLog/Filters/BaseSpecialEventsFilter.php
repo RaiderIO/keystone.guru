@@ -2,11 +2,6 @@
 
 namespace App\Service\CombatLog\Filters;
 
-use App\Logic\CombatLog\BaseEvent;
-use App\Logic\CombatLog\SpecialEvents\CombatantInfo\CombatantInfoInterface;
-use App\Logic\CombatLog\SpecialEvents\CombatLogVersion;
-use App\Logic\CombatLog\SpecialEvents\MapChange;
-use App\Logic\CombatLog\SpecialEvents\ZoneChange;
 use App\Service\CombatLog\Exceptions\DungeonNotSupportedException;
 use App\Service\CombatLog\Exceptions\FloorNotSupportedException;
 use App\Service\CombatLog\Interfaces\CombatLogParserInterface;
@@ -17,6 +12,11 @@ use App\Service\CombatLog\ResultEvents\MapChange as MapChangeResultEvent;
 use App\Service\CombatLog\ResultEvents\ZoneChange as ZoneChangeResultEvent;
 use Exception;
 use Illuminate\Support\Collection;
+use Wotuu\WowCombatLog\BaseEvent;
+use Wotuu\WowCombatLog\SpecialEvents\CombatantInfo\CombatantInfoInterface;
+use Wotuu\WowCombatLog\SpecialEvents\CombatLogVersion;
+use Wotuu\WowCombatLog\SpecialEvents\MapChange;
+use Wotuu\WowCombatLog\SpecialEvents\ZoneChange;
 
 abstract class BaseSpecialEventsFilter implements CombatLogParserInterface
 {

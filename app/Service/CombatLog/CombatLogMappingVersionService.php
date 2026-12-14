@@ -2,14 +2,6 @@
 
 namespace App\Service\CombatLog;
 
-use App\Logic\CombatLog\BaseEvent;
-use App\Logic\CombatLog\CombatEvents\AdvancedCombatLogEvent;
-use App\Logic\CombatLog\CombatLogEntry;
-use App\Logic\CombatLog\Guid\Creature;
-use App\Logic\CombatLog\SpecialEvents\ChallengeModeStart;
-use App\Logic\CombatLog\SpecialEvents\MapChange;
-use App\Logic\CombatLog\SpecialEvents\SpecialEvent;
-use App\Logic\CombatLog\SpecialEvents\ZoneChange;
 use App\Logic\Structs\IngameXY;
 use App\Logic\Structs\LatLng;
 use App\Models\Dungeon;
@@ -34,6 +26,14 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use RedisException;
 use Throwable;
+use Wotuu\WowCombatLog\BaseEvent;
+use Wotuu\WowCombatLog\CombatEvents\AdvancedCombatLogEvent;
+use Wotuu\WowCombatLog\CombatLogEntry;
+use Wotuu\WowCombatLog\Guid\Creature;
+use Wotuu\WowCombatLog\SpecialEvents\ChallengeModeStart;
+use Wotuu\WowCombatLog\SpecialEvents\MapChange;
+use Wotuu\WowCombatLog\SpecialEvents\SpecialEvent;
+use Wotuu\WowCombatLog\SpecialEvents\ZoneChange;
 
 class CombatLogMappingVersionService implements CombatLogMappingVersionServiceInterface
 {

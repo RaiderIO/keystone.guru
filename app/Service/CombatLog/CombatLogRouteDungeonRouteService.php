@@ -12,8 +12,6 @@ use App\Dto\Request\CombatLog\Route\CombatLogRouteRequestDto;
 use App\Dto\Request\CombatLog\Route\CombatLogRouteRosterRequestDto;
 use App\Dto\Request\CombatLog\Route\CombatLogRouteSettingsRequestDto;
 use App\Dto\Request\CombatLog\Route\CombatLogRouteSpellRequestDto;
-use App\Logic\CombatLog\SpecialEvents\ChallengeModeEnd as ChallengeModeEndSpecialEvent;
-use App\Logic\CombatLog\SpecialEvents\ChallengeModeStart as ChallengeModeStartSpecialEvent;
 use App\Logic\Structs\IngameXY;
 use App\Models\Brushline;
 use App\Models\CombatLog\ChallengeModeRun;
@@ -39,11 +37,11 @@ use App\Repositories\Interfaces\KillZone\KillZoneRepositoryInterface;
 use App\Repositories\Interfaces\KillZone\KillZoneSpellRepositoryInterface;
 use App\Repositories\Interfaces\Npc\NpcRepositoryInterface;
 use App\Repositories\Interfaces\SpellRepositoryInterface;
+use App\Repositories\Stub\DungeonRoute\DungeonRouteAffixGroupRepository as DungeonRouteAffixGroupRepositoryStub;
+use App\Repositories\Stub\DungeonRoute\DungeonRouteRepository as DungeonRouteRepositoryStub;
 // The Stub\* repositories below are imported concretely on purpose and must NOT be replaced by their interfaces: the
 // container binds those interfaces to the persisting Database\* implementations. See the docblocks on
 // convertCombatLogRouteToCombatLogEvents() and correctCombatLogRoute() for why those two flows must not persist.
-use App\Repositories\Stub\DungeonRoute\DungeonRouteAffixGroupRepository as DungeonRouteAffixGroupRepositoryStub;
-use App\Repositories\Stub\DungeonRoute\DungeonRouteRepository as DungeonRouteRepositoryStub;
 use App\Repositories\Stub\KillZone\KillZoneEnemyRepository as KillZoneEnemyRepositoryStub;
 use App\Repositories\Stub\KillZone\KillZoneRepository as KillZoneRepositoryStub;
 use App\Repositories\Stub\KillZone\KillZoneSpellRepository as KillZoneSpellRepositoryStub;
@@ -85,6 +83,8 @@ use InvalidArgumentException;
 use LogicException;
 use Ramsey\Uuid\Uuid;
 use Throwable;
+use Wotuu\WowCombatLog\SpecialEvents\ChallengeModeEnd as ChallengeModeEndSpecialEvent;
+use Wotuu\WowCombatLog\SpecialEvents\ChallengeModeStart as ChallengeModeStartSpecialEvent;
 
 /**
  * Orchestrates combat log parsing: runs filters to produce result events, then builds a DungeonRoute with kill zones
@@ -446,7 +446,7 @@ class CombatLogRouteDungeonRouteService implements CombatLogRouteDungeonRouteSer
                     BaseResultEvent $resultEvent,
                 ) => $resultEvent instanceof PlayerDiedResultEvent);
 
-                $runStart      = $challengeModeStartEvent->getTimestamp();
+                $runStart      = Carbon::instance($challengeModeStartEvent->getTimestamp());
                 $wowInstanceId = $challengeModeStartEvent->getInstanceID();
 
                 // A combat log does not carry the dungeon's par time, but the mapping does - and without it parTimeMs

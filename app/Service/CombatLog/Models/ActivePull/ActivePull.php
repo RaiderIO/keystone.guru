@@ -2,7 +2,7 @@
 
 namespace App\Service\CombatLog\Models\ActivePull;
 
-use Illuminate\Support\Carbon;
+use Carbon\Carbon;
 use Illuminate\Support\Collection;
 
 /**

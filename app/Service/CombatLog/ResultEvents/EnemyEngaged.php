@@ -2,9 +2,9 @@
 
 namespace App\Service\CombatLog\ResultEvents;
 
-use App\Logic\CombatLog\CombatEvents\AdvancedCombatLogEvent;
-use App\Logic\CombatLog\Guid\Creature;
 use App\Models\Enemy;
+use Wotuu\WowCombatLog\CombatEvents\AdvancedCombatLogEvent;
+use Wotuu\WowCombatLog\Guid\Creature;
 
 /**
  * Result event emitted when an enemy first enters combat; carries the original CombatLogEvent with engagement position.

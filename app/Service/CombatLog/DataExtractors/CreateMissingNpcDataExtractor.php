@@ -3,12 +3,6 @@
 namespace App\Service\CombatLog\DataExtractors;
 
 use App;
-use App\Logic\CombatLog\BaseEvent;
-use App\Logic\CombatLog\CombatEvents\AdvancedCombatLogEvent;
-use App\Logic\CombatLog\CombatEvents\CombatLogEvent;
-use App\Logic\CombatLog\CombatEvents\Suffixes\Summon;
-use App\Logic\CombatLog\Guid\Creature;
-use App\Logic\CombatLog\Guid\Guid;
 use App\Models\Npc\Npc;
 use App\Models\Npc\NpcAggressiveness;
 use App\Models\Npc\NpcClass;
@@ -20,6 +14,12 @@ use App\Service\CombatLog\DataExtractors\Logging\CreateMissingNpcDataExtractorLo
 use App\Service\CombatLog\Dtos\DataExtraction\DataExtractionCurrentDungeon;
 use App\Service\CombatLog\Dtos\DataExtraction\ExtractedDataResult;
 use Illuminate\Support\Collection;
+use Wotuu\WowCombatLog\BaseEvent;
+use Wotuu\WowCombatLog\CombatEvents\AdvancedCombatLogEvent;
+use Wotuu\WowCombatLog\CombatEvents\CombatLogEvent;
+use Wotuu\WowCombatLog\CombatEvents\Suffixes\Summon;
+use Wotuu\WowCombatLog\Guid\Creature;
+use Wotuu\WowCombatLog\Guid\Guid;
 
 class CreateMissingNpcDataExtractor implements DataExtractorInterface
 {

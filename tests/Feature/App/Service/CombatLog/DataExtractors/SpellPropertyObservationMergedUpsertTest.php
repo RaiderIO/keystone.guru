@@ -2,9 +2,6 @@
 
 namespace Tests\Feature\App\Service\CombatLog\DataExtractors;
 
-use App\Logic\CombatLog\BaseEvent;
-use App\Logic\CombatLog\CombatLogEntry;
-use App\Logic\CombatLog\CombatLogVersion;
 use App\Models\CombatLog\CombatLogNpcEvent;
 use App\Models\CombatLog\CombatLogNpcWorthObservation;
 use App\Models\CombatLog\CombatLogPullObservation;
@@ -33,6 +30,9 @@ use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Wotuu\WowCombatLog\BaseEvent;
+use Wotuu\WowCombatLog\CombatLogEntry;
+use Wotuu\WowCombatLog\CombatLogVersion;
 
 /**
  * Runs the factory's full extractor set over one combat log in which SpellDataExtractor, SpellCounterDataExtractor

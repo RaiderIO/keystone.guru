@@ -2,12 +2,12 @@
 
 namespace App\Service\CombatLog\Filters;
 
-use App\Logic\CombatLog\BaseEvent;
-use App\Logic\CombatLog\CombatEvents\AdvancedCombatLogEvent;
-use App\Logic\CombatLog\Guid\Creature;
 use App\Service\CombatLog\Interfaces\CombatLogParserInterface;
 use App\Service\CombatLog\ResultEvents\BaseResultEvent;
 use Illuminate\Support\Collection;
+use Wotuu\WowCombatLog\BaseEvent;
+use Wotuu\WowCombatLog\CombatEvents\AdvancedCombatLogEvent;
+use Wotuu\WowCombatLog\Guid\Creature;
 
 abstract class BaseCombatLogFilter implements CombatLogParserInterface
 {

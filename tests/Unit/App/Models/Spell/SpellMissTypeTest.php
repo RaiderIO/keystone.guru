@@ -2,12 +2,12 @@
 
 namespace Tests\Unit\App\Models\Spell;
 
-use App\Logic\CombatLog\Guid\Guid;
 use App\Models\Spell\SpellMissType;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Wotuu\WowCombatLog\Guid\Guid;
 
 #[Group('Models')]
 final class SpellMissTypeTest extends PublicTestCase

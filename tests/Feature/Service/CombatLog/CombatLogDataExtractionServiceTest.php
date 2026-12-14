@@ -2,8 +2,6 @@
 
 namespace Tests\Feature\Service\CombatLog;
 
-use App\Logic\CombatLog\BaseEvent;
-use App\Logic\CombatLog\SpecialEvents\EncounterStart\EncounterStartInterface;
 use App\Models\CombatLog\CombatLogAnalyze;
 use App\Models\CombatLog\CombatLogAnalyzeStatus;
 use App\Models\CombatLog\ParsedCombatLog;
@@ -27,6 +25,8 @@ use PHPUnit\Framework\MockObject\Exception;
 use RuntimeException;
 use Tests\Fixtures\Traits\CreatesParseCountingCombatLogService;
 use Tests\TestCases\PublicTestCase;
+use Wotuu\WowCombatLog\BaseEvent;
+use Wotuu\WowCombatLog\SpecialEvents\EncounterStart\EncounterStartInterface;
 
 #[Group('CombatLog')]
 #[Group('CombatLogDataExtractionService')]

@@ -2,8 +2,6 @@
 
 namespace Tests\Feature\App\Service\CombatLog\DataExtractors;
 
-use App\Logic\CombatLog\BaseEvent;
-use App\Logic\CombatLog\CombatLogEntry;
 use App\Models\AffixGroup\AffixGroup;
 use App\Models\CombatLog\CombatLogNpcWorthObservation;
 use App\Models\CombatLog\CombatLogPullObservation;
@@ -20,6 +18,8 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use RuntimeException;
 use Tests\TestCases\PublicTestCase;
+use Wotuu\WowCombatLog\BaseEvent;
+use Wotuu\WowCombatLog\CombatLogEntry;
 
 #[Group('CombatLog')]
 #[Group('NpcWorth')]

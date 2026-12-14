@@ -2,9 +2,9 @@
 
 namespace App\Service\LiveSession\CombatLog\Filters;
 
-use App\Logic\CombatLog\BaseEvent;
-use App\Logic\CombatLog\CombatEvents\CombatLogEvent;
-use App\Logic\CombatLog\CombatEvents\Suffixes\Summon;
+use Wotuu\WowCombatLog\BaseEvent;
+use Wotuu\WowCombatLog\CombatEvents\CombatLogEvent;
+use Wotuu\WowCombatLog\CombatEvents\Suffixes\Summon;
 
 /**
  * Keeps summon events. The auto-route creator's combat filter mutates kill-counting state when it sees a

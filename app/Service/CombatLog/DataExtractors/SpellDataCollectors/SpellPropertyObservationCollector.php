@@ -3,13 +3,6 @@
 namespace App\Service\CombatLog\DataExtractors\SpellDataCollectors;
 
 use App;
-use App\Logic\CombatLog\CombatEvents\CombatLogEvent;
-use App\Logic\CombatLog\CombatEvents\Prefixes\Spell;
-use App\Logic\CombatLog\CombatEvents\Suffixes\AuraApplied\AuraAppliedInterface;
-use App\Logic\CombatLog\CombatEvents\Suffixes\AuraBase;
-use App\Logic\CombatLog\CombatEvents\Suffixes\Missed\MissedInterface;
-use App\Logic\CombatLog\Guid\Creature;
-use App\Logic\CombatLog\Guid\Player;
 use App\Models\CombatLog\SpellProperty;
 use App\Models\Spell\Spell as SpellModel;
 use App\Models\Spell\SpellMissType;
@@ -18,6 +11,13 @@ use App\Service\CombatLog\DataExtractors\SpellPropertyObservationBuffer;
 use App\Service\CombatLog\Dtos\DataExtraction\ExtractedDataResult;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
+use Wotuu\WowCombatLog\CombatEvents\CombatLogEvent;
+use Wotuu\WowCombatLog\CombatEvents\Prefixes\Spell;
+use Wotuu\WowCombatLog\CombatEvents\Suffixes\AuraApplied\AuraAppliedInterface;
+use Wotuu\WowCombatLog\CombatEvents\Suffixes\AuraBase;
+use Wotuu\WowCombatLog\CombatEvents\Suffixes\Missed\MissedInterface;
+use Wotuu\WowCombatLog\Guid\Creature;
+use Wotuu\WowCombatLog\Guid\Player;
 
 class SpellPropertyObservationCollector implements SpellDataCollectorInterface
 {

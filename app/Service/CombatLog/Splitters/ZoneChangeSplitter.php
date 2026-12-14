@@ -2,17 +2,17 @@
 
 namespace App\Service\CombatLog\Splitters;
 
-use App\Logic\CombatLog\BaseEvent;
-use App\Logic\CombatLog\CombatLogEntry;
-use App\Logic\CombatLog\SpecialEvents\CombatLogVersion as CombatLogVersionEvent;
-use App\Logic\CombatLog\SpecialEvents\SpecialEvent;
-use App\Logic\CombatLog\SpecialEvents\ZoneChange as ZoneChangeEvent;
 use App\Repositories\Interfaces\DungeonRepositoryInterface;
 use App\Service\CombatLog\CombatLogServiceInterface;
 use App\Service\CombatLog\Splitters\Logging\ZoneChangeSplitterLoggingInterface;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Str;
+use Wotuu\WowCombatLog\BaseEvent;
+use Wotuu\WowCombatLog\CombatLogEntry;
+use Wotuu\WowCombatLog\SpecialEvents\CombatLogVersion as CombatLogVersionEvent;
+use Wotuu\WowCombatLog\SpecialEvents\SpecialEvent;
+use Wotuu\WowCombatLog\SpecialEvents\ZoneChange as ZoneChangeEvent;
 
 class ZoneChangeSplitter extends CombatLogSplitter
 {

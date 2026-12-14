@@ -2,7 +2,7 @@
 
 namespace App\Service\LiveSession\CombatLog\Filters;
 
-use App\Logic\CombatLog\BaseEvent;
+use Wotuu\WowCombatLog\BaseEvent;
 
 /**
  * Decides whether a combat-log event must be retained when reducing a live-session buffer, on top of

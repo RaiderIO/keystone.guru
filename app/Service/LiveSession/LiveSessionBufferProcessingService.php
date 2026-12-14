@@ -2,10 +2,6 @@
 
 namespace App\Service\LiveSession;
 
-use App\Logic\CombatLog\BaseEvent;
-use App\Logic\CombatLog\CombatEvents\AdvancedCombatLogEvent;
-use App\Logic\CombatLog\Guid\Creature;
-use App\Logic\CombatLog\Guid\Player;
 use App\Logic\Structs\IngameXY;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\Enemy;
@@ -42,6 +38,10 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use RuntimeException;
 use Throwable;
+use Wotuu\WowCombatLog\BaseEvent;
+use Wotuu\WowCombatLog\CombatEvents\AdvancedCombatLogEvent;
+use Wotuu\WowCombatLog\Guid\Creature;
+use Wotuu\WowCombatLog\Guid\Player;
 
 class LiveSessionBufferProcessingService implements LiveSessionBufferProcessingServiceInterface
 {
@@ -157,7 +157,7 @@ class LiveSessionBufferProcessingService implements LiveSessionBufferProcessingS
                         &$latestSightingByGuid,
                         &$keptLines
                     ): void {
-                        $eventTimestamp = $event->getTimestamp();
+                        $eventTimestamp = Carbon::instance($event->getTimestamp());
                         if ($newestEventTimestamp === null || $eventTimestamp->greaterThan($newestEventTimestamp)) {
                             $newestEventTimestamp = $eventTimestamp;
                         }

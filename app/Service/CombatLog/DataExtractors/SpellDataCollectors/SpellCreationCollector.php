@@ -2,8 +2,6 @@
 
 namespace App\Service\CombatLog\DataExtractors\SpellDataCollectors;
 
-use App\Logic\CombatLog\CombatEvents\Prefixes\Spell;
-use App\Logic\CombatLog\CombatEvents\Suffixes\Interrupt;
 use App\Models\CombatLog\CombatLogSpellEvent;
 use App\Models\CombatLog\CombatLogSpellEventType;
 use App\Models\Spell\Spell as SpellModel;
@@ -12,6 +10,8 @@ use App\Service\CombatLog\DataExtractors\Logging\SpellDataExtractorLoggingInterf
 use App\Service\CombatLog\Dtos\DataExtraction\ExtractedDataResult;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Collection;
+use Wotuu\WowCombatLog\CombatEvents\Prefixes\Spell;
+use Wotuu\WowCombatLog\CombatEvents\Suffixes\Interrupt;
 
 class SpellCreationCollector implements SpellDataCollectorInterface
 {

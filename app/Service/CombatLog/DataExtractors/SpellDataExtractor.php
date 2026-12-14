@@ -3,17 +3,6 @@
 namespace App\Service\CombatLog\DataExtractors;
 
 use App;
-use App\Logic\CombatLog\BaseEvent;
-use App\Logic\CombatLog\CombatEvents\CombatLogEvent;
-use App\Logic\CombatLog\CombatEvents\Prefixes\Spell;
-use App\Logic\CombatLog\CombatEvents\Suffixes\AuraApplied\AuraAppliedInterface;
-use App\Logic\CombatLog\CombatEvents\Suffixes\AuraBase;
-use App\Logic\CombatLog\CombatEvents\Suffixes\AuraBroken;
-use App\Logic\CombatLog\CombatEvents\Suffixes\AuraBrokenSpell;
-use App\Logic\CombatLog\CombatEvents\Suffixes\Interrupt;
-use App\Logic\CombatLog\Guid\Creature;
-use App\Logic\CombatLog\Guid\Guid;
-use App\Logic\CombatLog\Guid\Player;
 use App\Models\Spell\KnownSpell;
 use App\Models\Spell\Spell as SpellModel;
 use App\Repositories\Swoole\Interfaces\SpellRepositorySwooleInterface;
@@ -27,6 +16,17 @@ use App\Service\CombatLog\DataExtractors\SpellDataCollectors\SummonedNpcCollecto
 use App\Service\CombatLog\Dtos\DataExtraction\DataExtractionCurrentDungeon;
 use App\Service\CombatLog\Dtos\DataExtraction\ExtractedDataResult;
 use Illuminate\Support\Collection;
+use Wotuu\WowCombatLog\BaseEvent;
+use Wotuu\WowCombatLog\CombatEvents\CombatLogEvent;
+use Wotuu\WowCombatLog\CombatEvents\Prefixes\Spell;
+use Wotuu\WowCombatLog\CombatEvents\Suffixes\AuraApplied\AuraAppliedInterface;
+use Wotuu\WowCombatLog\CombatEvents\Suffixes\AuraBase;
+use Wotuu\WowCombatLog\CombatEvents\Suffixes\AuraBroken;
+use Wotuu\WowCombatLog\CombatEvents\Suffixes\AuraBrokenSpell;
+use Wotuu\WowCombatLog\CombatEvents\Suffixes\Interrupt;
+use Wotuu\WowCombatLog\Guid\Creature;
+use Wotuu\WowCombatLog\Guid\Guid;
+use Wotuu\WowCombatLog\Guid\Player;
 
 class SpellDataExtractor implements DataExtractorInterface
 {

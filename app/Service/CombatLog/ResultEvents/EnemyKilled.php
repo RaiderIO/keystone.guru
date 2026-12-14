@@ -2,8 +2,8 @@
 
 namespace App\Service\CombatLog\ResultEvents;
 
-use App\Logic\CombatLog\BaseEvent;
-use App\Logic\CombatLog\Guid\Creature;
+use Wotuu\WowCombatLog\BaseEvent;
+use Wotuu\WowCombatLog\Guid\Creature;
 
 /**
  * Result event emitted when an enemy is killed (or charm-treated as killed); pairs with EnemyEngaged to form a

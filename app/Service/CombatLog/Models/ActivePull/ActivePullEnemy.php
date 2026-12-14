@@ -4,7 +4,7 @@ namespace App\Service\CombatLog\Models\ActivePull;
 
 use App\Logic\Structs\IngameXY;
 use App\Models\Enemy;
-use Illuminate\Support\Carbon;
+use Carbon\Carbon;
 
 /**
  * Represents a single enemy within an active pull, holding its NPC ID, engagement position, timestamps, and the

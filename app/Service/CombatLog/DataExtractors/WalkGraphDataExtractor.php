@@ -2,8 +2,6 @@
 
 namespace App\Service\CombatLog\DataExtractors;
 
-use App\Logic\CombatLog\BaseEvent;
-use App\Logic\CombatLog\CombatEvents\AdvancedCombatLogEvent;
 use App\Logic\WalkGraph\WalkEdgeCollector;
 use App\Logic\WalkGraph\WalkGrid;
 use App\Models\Floor\Floor;
@@ -11,6 +9,8 @@ use App\Repositories\Interfaces\CombatLog\CombatLogWalkGraphContributionReposito
 use App\Service\CombatLog\Dtos\DataExtraction\DataExtractionCurrentDungeon;
 use App\Service\CombatLog\Dtos\DataExtraction\ExtractedDataResult;
 use Illuminate\Support\Carbon;
+use Wotuu\WowCombatLog\BaseEvent;
+use Wotuu\WowCombatLog\CombatEvents\AdvancedCombatLogEvent;
 
 /**
  * Records where players walked in the dungeon: every player's advanced-logging position, turned into walk grid

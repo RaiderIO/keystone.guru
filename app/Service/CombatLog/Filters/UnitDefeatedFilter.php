@@ -2,18 +2,18 @@
 
 namespace App\Service\CombatLog\Filters;
 
-use App\Logic\CombatLog\BaseEvent;
-use App\Logic\CombatLog\CombatEvents\AdvancedCombatLogEvent;
-use App\Logic\CombatLog\CombatEvents\CombatLogEvent;
-use App\Logic\CombatLog\CombatEvents\Prefixes\Spell as SpellPrefix;
-use App\Logic\CombatLog\CombatEvents\Suffixes\AuraApplied\AuraAppliedInterface;
-use App\Logic\CombatLog\Guid\Guid;
-use App\Logic\CombatLog\Guid\Player;
-use App\Logic\CombatLog\SpecialEvents\EncounterEnd\EncounterEndInterface;
-use App\Logic\CombatLog\SpecialEvents\UnitDied;
 use App\Models\Npc\Npc;
 use App\Models\Spell\KnownSpell;
 use App\Service\CombatLog\Interfaces\CombatLogParserInterface;
+use Wotuu\WowCombatLog\BaseEvent;
+use Wotuu\WowCombatLog\CombatEvents\AdvancedCombatLogEvent;
+use Wotuu\WowCombatLog\CombatEvents\CombatLogEvent;
+use Wotuu\WowCombatLog\CombatEvents\Prefixes\Spell as SpellPrefix;
+use Wotuu\WowCombatLog\CombatEvents\Suffixes\AuraApplied\AuraAppliedInterface;
+use Wotuu\WowCombatLog\Guid\Guid;
+use Wotuu\WowCombatLog\Guid\Player;
+use Wotuu\WowCombatLog\SpecialEvents\EncounterEnd\EncounterEndInterface;
+use Wotuu\WowCombatLog\SpecialEvents\UnitDied;
 
 /**
  * Checks if we need to keep a combat log event based on whether a unit has been defeated or not. Every way a combat
