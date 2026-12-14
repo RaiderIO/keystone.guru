@@ -7,6 +7,7 @@ use App\Repositories\BaseRepositoryInterface;
 use App\Service\Telemetry\Dtos\SchedulerCommandRunMedian;
 use App\Service\Telemetry\Dtos\SchedulerCommandRunSummary;
 use App\Service\Telemetry\Dtos\TelemetryCatalogEntry;
+use App\Service\Telemetry\Dtos\TelemetryLatestValue;
 use App\Service\Telemetry\Dtos\TelemetrySeries;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -40,9 +41,11 @@ interface TelemetryMetricRepositoryInterface extends BaseRepositoryInterface
      * Every (measurement, name, tag) combination that recorded at least one data point since $from, so the
      * dashboard can build its chart list from the data instead of a hardcoded list of measurements.
      *
+     * @param Carbon|null $to Exclusive upper bound; null for everything up to now
+     *
      * @return array<int, TelemetryCatalogEntry>
      */
-    public function getCatalog(Carbon $from): array;
+    public function getCatalog(Carbon $from, ?Carbon $to = null): array;
 
     /**
      * The time series of a measurement since $from, bucketed to $bucketSizeMinutes and split per (name, tag).
@@ -77,4 +80,14 @@ interface TelemetryMetricRepositoryInterface extends BaseRepositoryInterface
      * The number of successful runs of scheduled command $name in [$from, $to) and the median of their durations.
      */
     public function getSchedulerCommandRunMedian(string $name, Carbon $from, Carbon $to): SchedulerCommandRunMedian;
+
+    /**
+     * The most recent data point of every (measurement, name, tag) combination recorded in [$from, $to).
+     *
+     * @param string|null        $measurement          Limits the result to a single measurement
+     * @param array<int, string> $excludedMeasurements Measurements left out of the result
+     *
+     * @return array<int, TelemetryLatestValue>
+     */
+    public function getLatestValues(Carbon $from, Carbon $to, ?string $measurement = null, array $excludedMeasurements = []): array;
 }

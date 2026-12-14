@@ -37,6 +37,16 @@ class TelemetryMetric extends Model
     public const string MEASUREMENT_MYSQL               = 'mysql';
     public const string MEASUREMENT_REDIS               = 'redis';
 
+    /** The measurements `scheduler:telemetry` samples: everything except the scheduled command run durations. */
+    public const array GAUGE_MEASUREMENTS = [
+        self::MEASUREMENT_USER_COUNT,
+        self::MEASUREMENT_TEAM_COUNT,
+        self::MEASUREMENT_DUNGEON_ROUTE_COUNT,
+        self::MEASUREMENT_QUEUE,
+        self::MEASUREMENT_MYSQL,
+        self::MEASUREMENT_REDIS,
+    ];
+
     public $timestamps = false;
 
     protected $fillable = [

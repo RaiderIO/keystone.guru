@@ -9,16 +9,8 @@ use Override;
 /**
  * One scheduled command's runs over a day range, bucketed per hour or per day.
  */
-class APISchedulerCommandSeriesRequest extends APISchedulerCommandRunsRequest
+class APISchedulerCommandSeriesRequest extends APITelemetryBucketedRangeRequest
 {
-    public const string BUCKET_HOUR = 'hour';
-    public const string BUCKET_DAY  = 'day';
-
-    private const array BUCKET_SIZE_MINUTES = [
-        self::BUCKET_HOUR => 60,
-        self::BUCKET_DAY  => 1440,
-    ];
-
     /**
      * @return array<string, mixed>
      */
@@ -31,22 +23,11 @@ class APISchedulerCommandSeriesRequest extends APISchedulerCommandRunsRequest
                 'string',
                 Rule::exists(TelemetryMetric::class, 'name')->where('measurement', TelemetryMetric::MEASUREMENT_SCHEDULER),
             ],
-            'bucket' => ['nullable', Rule::in(array_keys(self::BUCKET_SIZE_MINUTES))],
         ]);
     }
 
     public function getCommand(): string
     {
         return (string)$this->validated('command');
-    }
-
-    public function getBucket(): string
-    {
-        return (string)($this->validated('bucket') ?? self::BUCKET_HOUR);
-    }
-
-    public function getBucketSizeMinutes(): int
-    {
-        return self::BUCKET_SIZE_MINUTES[$this->getBucket()];
     }
 }
