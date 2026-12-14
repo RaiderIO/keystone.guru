@@ -8,7 +8,6 @@ use App\Logic\Structs\LatLng;
 use App\Models\Dungeon;
 use App\Models\DungeonKey;
 use App\Models\DungeonRoute\DungeonRoute;
-use App\Models\Enemies\OverpulledEnemy;
 use App\Models\Enemy;
 use App\Models\KillZone\KillZone;
 use App\Models\KillZone\KillZoneEnemy;
@@ -546,7 +545,6 @@ final class LiveSessionBufferProcessingServiceEnemyResolutionTest extends Public
 
         LiveSessionEnemyState::query()->where('live_session_id', $liveSessionId)->delete();
         LiveSessionOverpulledEnemy::query()->where('live_session_id', $liveSessionId)->delete();
-        OverpulledEnemy::query()->where('live_session_id', $liveSessionId)->delete();
         LiveSessionPlayerPosition::query()->where('live_session_id', $liveSessionId)->delete();
         LiveSessionCombatLogBatch::query()->where('live_session_id', $liveSessionId)->delete();
         LiveSessionCombatLogBuffer::query()->where('live_session_id', $liveSessionId)->delete();

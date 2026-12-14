@@ -125,8 +125,7 @@ final class DungeonRouteMapToolRailTest extends PublicTestCase
             $response->assertViewHas('liveSession', static fn(LiveSession $renderedLiveSession) => $renderedLiveSession->id === $liveSession->id);
             $this->assertContains('ad_loaded', $this->toolRailClasses((string)$response->getContent()));
         } finally {
-            // Mass delete: LiveSession's "deleting" hook cascades into overpulled_enemies, a table no migration creates
-            LiveSession::query()->whereKey($liveSession->id)->delete();
+            $liveSession->delete();
             $route->delete();
             $owner->delete();
         }

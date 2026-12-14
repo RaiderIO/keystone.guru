@@ -5,7 +5,6 @@ namespace Tests\Feature\Controller\Ajax;
 use App\Events\LiveSession\LiveSessionStateChangedEvent;
 use App\Jobs\LiveSession\ProcessLiveSessionCombatLogBuffer;
 use App\Models\DungeonRoute\DungeonRoute;
-use App\Models\Enemies\OverpulledEnemy;
 use App\Models\Enemy;
 use App\Models\KillZone\KillZone;
 use App\Models\Laratrust\Role;
@@ -58,7 +57,6 @@ final class AjaxOverpulledEnemyControllerTest extends DungeonRouteTestBase
         $this->killZone->delete();
 
         LiveSessionOverpulledEnemy::query()->where('live_session_id', $this->liveSession->id)->delete();
-        OverpulledEnemy::query()->where('live_session_id', $this->liveSession->id)->delete();
         $this->liveSession->delete();
 
         parent::tearDown();
@@ -212,7 +210,6 @@ final class AjaxOverpulledEnemyControllerTest extends DungeonRouteTestBase
             $this->assertEquals(0, LiveSessionOverpulledEnemy::query()->where('live_session_id', $otherSession->id)->count());
         } finally {
             LiveSessionOverpulledEnemy::query()->where('live_session_id', $otherSession->id)->delete();
-            OverpulledEnemy::query()->where('live_session_id', $otherSession->id)->delete();
             LiveSession::query()->whereKey($otherSession->id)->delete();
             $otherRoute->delete();
         }
@@ -245,7 +242,6 @@ final class AjaxOverpulledEnemyControllerTest extends DungeonRouteTestBase
             $this->assertEquals(1, LiveSessionOverpulledEnemy::query()->where('live_session_id', $otherSession->id)->count());
         } finally {
             LiveSessionOverpulledEnemy::query()->where('live_session_id', $otherSession->id)->delete();
-            OverpulledEnemy::query()->where('live_session_id', $otherSession->id)->delete();
             LiveSession::query()->whereKey($otherSession->id)->delete();
             KillZone::query()->whereKey($otherKillZone->id)->delete();
             $otherRoute->delete();

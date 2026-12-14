@@ -4,7 +4,7 @@ namespace Tests\Feature\Controller;
 
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\Laratrust\Role;
-use App\Models\LiveSession;
+use App\Models\LiveSession\LiveSession;
 use App\Models\PublishedState;
 use App\Models\User;
 use Illuminate\Support\Facades\Route;
@@ -120,9 +120,7 @@ final class LiveSessionControllerCreateTest extends PublicTestCase
     private function cleanup(?User $owner, ?DungeonRoute $route): void
     {
         if ($route !== null) {
-            // Mass delete on purpose: LiveSession's "deleting" hook cascades into overpulled_enemies,
-            // a table no migration creates, so $liveSession->delete() throws on a migrated database.
-            LiveSession::query()->where('dungeon_route_id', $route->id)->delete();
+            LiveSession::query()->where('dungeon_route_id', $route->id)->get()->each->delete();
             $route->delete();
         }
 

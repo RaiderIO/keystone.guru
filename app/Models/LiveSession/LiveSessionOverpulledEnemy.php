@@ -2,7 +2,6 @@
 
 namespace App\Models\LiveSession;
 
-use App\Models\Enemies\OverpulledEnemy;
 use App\Models\Enemy;
 use App\Models\KillZone\KillZone;
 use App\Models\Npc\Npc;
@@ -12,7 +11,6 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Query\JoinClause;
-use Override;
 
 /**
  * @property int $id
@@ -80,47 +78,5 @@ class LiveSessionOverpulledEnemy extends Model
             ->first();
 
         return $result;
-    }
-
-    /**
-     * The legacy `overpulled_enemies.enemy_id` column is NOT NULL without a default; 0 stands in for an npc/mdt pair
-     * that matches no enemy of the session's mapping version.
-     */
-    private function findLegacyEnemyId(): int
-    {
-        return (int)Enemy::query()
-            ->join('dungeon_routes', 'dungeon_routes.mapping_version_id', 'enemies.mapping_version_id')
-            ->join('live_sessions', 'live_sessions.dungeon_route_id', 'dungeon_routes.id')
-            ->where('live_sessions.id', $this->live_session_id)
-            ->where('enemies.npc_id', $this->npc_id)
-            ->where('enemies.mdt_id', $this->mdt_id)
-            ->value('enemies.id');
-    }
-
-    #[Override]
-    protected static function boot(): void
-    {
-        parent::boot();
-
-        // Dual-write into the legacy table: the previous release reads overpulled enemies from `overpulled_enemies`
-        // while it is still serving requests, or again after a rollback.
-        static::saved(static function (LiveSessionOverpulledEnemy $overpulledEnemy) {
-            OverpulledEnemy::query()->updateOrCreate([
-                'live_session_id' => $overpulledEnemy->getOriginal('live_session_id') ?? $overpulledEnemy->live_session_id,
-                'npc_id'          => $overpulledEnemy->getOriginal('npc_id') ?? $overpulledEnemy->npc_id,
-                'mdt_id'          => $overpulledEnemy->getOriginal('mdt_id') ?? $overpulledEnemy->mdt_id,
-            ], [
-                ...$overpulledEnemy->only(['live_session_id', 'kill_zone_id', 'npc_id', 'mdt_id']),
-                'enemy_id' => $overpulledEnemy->findLegacyEnemyId(),
-            ]);
-        });
-
-        static::deleted(static function (LiveSessionOverpulledEnemy $overpulledEnemy) {
-            OverpulledEnemy::query()
-                ->where('live_session_id', $overpulledEnemy->live_session_id)
-                ->where('npc_id', $overpulledEnemy->npc_id)
-                ->where('mdt_id', $overpulledEnemy->mdt_id)
-                ->delete();
-        });
     }
 }

@@ -3,7 +3,6 @@
 namespace App\Models\LiveSession;
 
 use App\Models\DungeonRoute\DungeonRoute;
-use App\Models\Enemies\OverpulledEnemy;
 use App\Models\Enemy;
 use App\Models\Interfaces\BelongsToDungeonRouteInterface;
 use App\Models\Traits\GeneratesPublicKey;
@@ -54,7 +53,6 @@ class LiveSession extends Model implements BelongsToDungeonRouteInterface
         LiveSessionCombatLogBuffer::class,
         LiveSessionCombatLogBatch::class,
         LiveSessionOverpulledEnemy::class,
-        OverpulledEnemy::class,
         LiveSessionEnemyState::class,
         LiveSessionPlayerPosition::class,
     ];

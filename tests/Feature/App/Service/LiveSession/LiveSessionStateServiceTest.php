@@ -6,7 +6,6 @@ use App\Events\LiveSession\LiveSessionStateChangedEvent;
 use App\Logic\Structs\LatLng;
 use App\Models\Dungeon;
 use App\Models\DungeonRoute\DungeonRoute;
-use App\Models\Enemies\OverpulledEnemy;
 use App\Models\Enemy;
 use App\Models\Floor\Floor;
 use App\Models\LiveSession\LiveSession;
@@ -856,7 +855,6 @@ final class LiveSessionStateServiceTest extends PublicTestCase
 
         LiveSessionEnemyState::query()->where('live_session_id', $liveSession->id)->delete();
         LiveSessionOverpulledEnemy::query()->where('live_session_id', $liveSession->id)->delete();
-        OverpulledEnemy::query()->where('live_session_id', $liveSession->id)->delete();
         LiveSessionPlayerPosition::query()->where('live_session_id', $liveSession->id)->delete();
         $liveSession->delete();
     }

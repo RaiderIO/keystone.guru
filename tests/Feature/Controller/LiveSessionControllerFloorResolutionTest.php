@@ -224,9 +224,7 @@ final class LiveSessionControllerFloorResolutionTest extends PublicTestCase
 
     private function cleanupLiveSession(LiveSession $liveSession, DungeonRoute $route, User $owner): void
     {
-        // Mass delete on purpose: LiveSession's "deleting" hook cascades into overpulled_enemies,
-        // a table no migration creates, so $liveSession->delete() throws on a migrated database.
-        LiveSession::query()->whereKey($liveSession->id)->delete();
+        $liveSession->delete();
         $route->delete();
         $owner->delete();
     }

@@ -6,7 +6,7 @@ use App\Features\WalkGraphLayer;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\Floor\Floor;
 use App\Models\Laratrust\Role;
-use App\Models\LiveSession;
+use App\Models\LiveSession\LiveSession;
 use App\Models\PublishedState;
 use App\Models\User;
 use Laravel\Pennant\Feature;
@@ -192,8 +192,7 @@ final class MapWalkGraphLayerOptionTest extends PublicTestCase
 
     private function deleteRouteWithLiveSession(User $owner, DungeonRoute $route, LiveSession $liveSession): void
     {
-        // Mass delete on purpose: LiveSession's "deleting" hook cascades into overpulled_enemies
-        LiveSession::query()->whereKey($liveSession->id)->delete();
+        $liveSession->delete();
         $route->delete();
         $owner->delete();
     }
