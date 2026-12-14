@@ -557,8 +557,8 @@ describe('EnemyVisual route overlay ring', () => {
     let templateData = null;
 
     /**
-     * @param ringColors {String[]} The colours of the arcs the manager returns for enemy 42, at full strength
-     * @param killZone {Object|null}
+     * @param {String[]} ringColors The colours of the arcs the manager returns for enemy 42, at full strength
+     * @param {Object|null} killZone
      * @returns {Object}
      */
     function makeRingContext(ringColors, killZone = null) {
@@ -566,8 +566,8 @@ describe('EnemyVisual route overlay ring', () => {
     }
 
     /**
-     * @param ringArcs {RouteOverlayRingArc[]} What the manager returns for enemy 42
-     * @param killZone {Object|null}
+     * @param {RouteOverlayRingArc[]} ringArcs What the manager returns for enemy 42
+     * @param {Object|null} killZone
      * @returns {Object}
      */
     function makeRingArcsContext(ringArcs, killZone = null) {
@@ -684,7 +684,7 @@ describe('EnemyVisual route overlay ring', () => {
     });
 
     /**
-     * @param inPull {Boolean}
+     * @param {Boolean} inPull
      * @returns {{self: Object, outer: HTMLElement, ring: HTMLElement}} A built visual whose refreshSize() is real
      */
     function makeSizedContext(inPull) {

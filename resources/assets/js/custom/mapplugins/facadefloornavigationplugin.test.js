@@ -67,7 +67,7 @@ function createFloorUnion() {
 }
 
 /**
- * @param options {{currentFloor?: Object, isMapAdmin?: Boolean, facadeEnabled?: Boolean, mapState?: Object|null, floorUnions?: Object[]}}
+ * @param {{currentFloor?: Object, isMapAdmin?: Boolean, facadeEnabled?: Boolean, mapState?: Object|null, floorUnions?: Object[]}} options
  */
 function createPlugin(options = {}) {
     const currentFloor = options.currentFloor ?? FACADE_FLOOR;

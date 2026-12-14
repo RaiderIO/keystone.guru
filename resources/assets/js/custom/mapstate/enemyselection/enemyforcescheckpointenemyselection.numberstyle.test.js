@@ -28,7 +28,7 @@ const {EnemyForcesCheckpointEnemySelection} = require('./enemyforcescheckpointen
  * The two number style settings are deliberately given OPPOSING values, so a test can tell which of
  * the two was consulted.
  *
- * @param options {{killZonesNumberStyle: String, mapNumberStyle: String}}
+ * @param {{killZonesNumberStyle: String, mapNumberStyle: String}} options
  * @returns {Object<String, String>}
  */
 function refreshSnackbar({killZonesNumberStyle, mapNumberStyle}) {

@@ -15,7 +15,7 @@ const {fakeMapObjectGroupManager} = require('#test/fixtures/mapObjectGroupManage
 /**
  * Builds a minimal object that satisfies `_whenMapSized`: the `_mapSizedRafId` field, a fake
  * leafletMap, and a controllable requestAnimationFrame queue.
- * @param options {{mapSizeX?: Number, containerWidth?: Number}}
+ * @param {{mapSizeX?: Number, containerWidth?: Number}} options
  */
 function createGate({mapSizeX = 0, containerWidth = 0} = {}) {
     const size = {x: mapSizeX, y: 100};

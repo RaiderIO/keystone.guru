@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * @typedef {Object} WalkGraphFloorResponse
  * @property {Number} run_count
@@ -20,8 +21,8 @@
  */
 class WalkGraphMapObjectGroup extends MapObjectGroup {
     /**
-     * @param manager {MapObjectGroupManager}
-     * @param style {String} WALK_GRAPH_LAYER_STYLE_SEGMENTS or WALK_GRAPH_LAYER_STYLE_AREA
+     * @param {MapObjectGroupManager} manager
+     * @param {String} style WALK_GRAPH_LAYER_STYLE_SEGMENTS or WALK_GRAPH_LAYER_STYLE_AREA
      */
     constructor(manager, style) {
         super(manager, MAP_OBJECT_GROUP_WALK_GRAPH, false);
@@ -113,7 +114,7 @@ class WalkGraphMapObjectGroup extends MapObjectGroup {
     }
 
     /**
-     * @param floorId {Number}
+     * @param {Number} floorId
      * @private
      */
     _fetch(floorId) {
@@ -143,7 +144,7 @@ class WalkGraphMapObjectGroup extends MapObjectGroup {
     }
 
     /**
-     * @param response {WalkGraphFloorResponse|WalkGraphFloorAreaResponse}
+     * @param {WalkGraphFloorResponse|WalkGraphFloorAreaResponse} response
      * @private
      */
     _notifyWhenIncomplete(response) {
@@ -156,8 +157,8 @@ class WalkGraphMapObjectGroup extends MapObjectGroup {
     }
 
     /**
-     * @param floorId {Number}
-     * @param response {WalkGraphFloorResponse|WalkGraphFloorAreaResponse}
+     * @param {Number} floorId
+     * @param {WalkGraphFloorResponse|WalkGraphFloorAreaResponse} response
      * @private
      */
     _draw(floorId, response) {
@@ -179,7 +180,7 @@ class WalkGraphMapObjectGroup extends MapObjectGroup {
     }
 
     /**
-     * @param response {WalkGraphFloorAreaResponse}
+     * @param {WalkGraphFloorAreaResponse} response
      * @private
      */
     _drawArea(response) {
@@ -203,7 +204,7 @@ class WalkGraphMapObjectGroup extends MapObjectGroup {
     }
 
     /**
-     * @param response {WalkGraphFloorResponse}
+     * @param {WalkGraphFloorResponse} response
      * @private
      */
     _drawSegments(response) {
@@ -228,8 +229,8 @@ class WalkGraphMapObjectGroup extends MapObjectGroup {
      * Splits the segments into bands by how many runs walked them, on a log scale: a few corridors carry most runs,
      * and a linear scale would leave everything else in the faintest band.
      *
-     * @param response {WalkGraphFloorResponse}
-     * @param bandCount {Number}
+     * @param {WalkGraphFloorResponse} response
+     * @param {Number} bandCount
      * @returns {Array<Array<Array<Array<Number>>>>} Per band, the [[fromLat, fromLng], [toLat, toLng]] of its segments
      * @private
      */
@@ -266,5 +267,5 @@ class WalkGraphMapObjectGroup extends MapObjectGroup {
 // Guarded export for the test runner (Vitest). This is a no-op in the browser,
 // where `module` is undefined, so it does not affect the concatenated bundle.
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = {WalkGraphMapObjectGroup};
+    Object.assign(module.exports, {WalkGraphMapObjectGroup});
 }

@@ -1,3 +1,4 @@
+// @ts-nocheck
 class PathDeletedHandler extends ModelDeletedHandler {
 
     constructor(echo) {
@@ -6,7 +7,7 @@ class PathDeletedHandler extends ModelDeletedHandler {
 
     /**
      *
-     * @param e {PathDeletedMessage}
+     * @param {PathDeletedMessage} e
      */
     onReceive(e) {
         let shouldHandle = super.onReceive(e);

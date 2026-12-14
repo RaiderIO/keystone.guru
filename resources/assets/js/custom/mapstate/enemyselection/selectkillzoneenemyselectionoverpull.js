@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * Lets a live session viewer mark enemies outside of any pull as overpulled in the selected pull, or un-mark them,
  * one pack per click. The picks are saved when the selection stops; the state broadcast that follows brings every
@@ -75,7 +76,7 @@ class SelectKillZoneEnemySelectionOverpull extends EnemySelection {
     }
 
     /**
-     * @param enemy {LiveSessionEnemy}
+     * @param {LiveSessionEnemy} enemy
      */
     toggleOverpulled(enemy) {
         console.assert(this instanceof SelectKillZoneEnemySelectionOverpull, 'this is not a SelectKillZoneEnemySelectionOverpull', this);
@@ -165,7 +166,7 @@ class SelectKillZoneEnemySelectionOverpull extends EnemySelection {
 
     /**
      *
-     * @param enemyIds {Array}
+     * @param {Array} enemyIds
      * @private
      */
     _addNewOverpulledEnemies(enemyIds) {
@@ -202,7 +203,7 @@ class SelectKillZoneEnemySelectionOverpull extends EnemySelection {
      * Shows the route correction right away; the state broadcast confirms it moments later, or carries it when
      * this response is lost.
      *
-     * @param json {{obsolete_enemy_ids: Number[]}|undefined}
+     * @param {{obsolete_enemy_ids: Number[]}|undefined} json
      * @private
      */
     _applyObsoleteEnemies(json) {
@@ -224,7 +225,7 @@ class SelectKillZoneEnemySelectionOverpull extends EnemySelection {
 
     /**
      *
-     * @param enemy {Enemy}
+     * @param {Enemy} enemy
      * @returns {boolean}
      */
     static isEnemySelectable(enemy) {
@@ -239,7 +240,7 @@ class SelectKillZoneEnemySelectionOverpull extends EnemySelection {
 // Guarded export for the test runner (Vitest). This is a no-op in the browser,
 // where `module` is undefined, so it does not affect the concatenated bundle.
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = {
+    Object.assign(module.exports, {
         SelectKillZoneEnemySelectionOverpull,
-    };
+    });
 }

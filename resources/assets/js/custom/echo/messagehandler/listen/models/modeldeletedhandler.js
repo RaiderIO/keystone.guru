@@ -3,7 +3,7 @@ class ModelDeletedHandler extends BaseModelHandler {
     /**
      * Checks if a received _deleted_ event is applicable to this map object group.
      *
-     * @param e {Object}
+     * @param {Object} e
      * @returns {boolean}
      * @private
      */
@@ -16,8 +16,8 @@ class ModelDeletedHandler extends BaseModelHandler {
 
     /**
      *
-     * @param localMapObject {MapObject}
-     * @param user {Object}
+     * @param {MapObject} localMapObject
+     * @param {Object} user
      * @protected
      */
     _showDeletedFromEcho(localMapObject, user) {
@@ -35,7 +35,7 @@ class ModelDeletedHandler extends BaseModelHandler {
 
     /**
      *
-     * @param e {KillZoneDeletedMessage}
+     * @param {KillZoneDeletedMessage} e
      * @return boolean
      */
     onReceive(e) {
@@ -48,7 +48,7 @@ class ModelDeletedHandler extends BaseModelHandler {
 // Guarded export for the test runner (Vitest). This is a no-op in the browser,
 // where `module` is undefined, so it does not affect the concatenated bundle.
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = {
+    Object.assign(module.exports, {
         ModelDeletedHandler,
-    };
+    });
 }

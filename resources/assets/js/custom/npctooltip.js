@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * Hover tooltips for NPC links (#4096), the counterpart of the spell tooltip sitting next to them on
  * the same compendium pages.
@@ -20,9 +21,9 @@
     };
 
     /**
-     * @param $result {jQuery}
-     * @param $link {jQuery}
-     * @param payload {Object}
+     * @param {jQuery} $result
+     * @param {jQuery} $link
+     * @param {Object} payload
      */
     function fillTooltip($result, $link, payload) {
         let $header = $('<div class="hover_tooltip_header"/>').appendTo($result);

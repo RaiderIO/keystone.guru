@@ -1,3 +1,4 @@
+// @ts-nocheck
 class ArrowDeletedHandler extends ModelDeletedHandler {
 
     constructor(echo) {
@@ -6,7 +7,7 @@ class ArrowDeletedHandler extends ModelDeletedHandler {
 
     /**
      *
-     * @param e {ArrowDeletedMessage}
+     * @param {ArrowDeletedMessage} e
      */
     onReceive(e) {
         let shouldHandle = super.onReceive(e);

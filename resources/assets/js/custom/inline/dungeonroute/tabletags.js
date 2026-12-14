@@ -1,3 +1,4 @@
+// @ts-nocheck
 class DungeonRouteTableTagsHandler {
     constructor(dungeonrouteTable) {
         /** @type DungeonrouteTable */
@@ -74,7 +75,7 @@ class DungeonRouteTableTagsHandler {
 
     /**
      * Renders a tag on the screen
-     * @param tag {Object}
+     * @param {Object} tag
      * @private
      */
     _renderTag(tag) {
@@ -282,7 +283,7 @@ class DungeonRouteTableTagsHandler {
      * Moves the keyboard highlight across the rendered suggestions (replaces the arrow-key
      * support that bootstrap-4-autocomplete offered).
      *
-     * @param direction {Number} 1 to move down, -1 to move up
+     * @param {Number} direction 1 to move down, -1 to move up
      * @private
      */
     _moveTagAutocompleteHighlight(direction) {

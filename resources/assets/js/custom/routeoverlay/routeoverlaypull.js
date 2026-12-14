@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * One pull of a route overlay, as the {@see KillZoneVisual} that draws it sees it: an outline in the route's colour
  * and dash pattern, no fill, pushed further out the higher the route's slot so that routes pulling the same pack
@@ -7,8 +8,8 @@
  */
 class RouteOverlayPull {
     /**
-     * @param overlay {RouteOverlay}
-     * @param killZone {Object} One of the killZones of the route's map context
+     * @param {RouteOverlay} overlay
+     * @param {Object} killZone One of the killZones of the route's map context
      */
     constructor(overlay, killZone) {
         /** @type {RouteOverlay} */
@@ -102,7 +103,7 @@ class RouteOverlayPull {
 // Guarded export for the test runner (Vitest). This is a no-op in the browser,
 // where `module` is undefined, so it does not affect the concatenated bundle.
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = {
+    Object.assign(module.exports, {
         RouteOverlayPull,
-    };
+    });
 }

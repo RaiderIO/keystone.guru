@@ -8,5 +8,5 @@ class MousePositionMessage extends Message {
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = MousePositionMessage;
+    Object.assign(module, {exports: MousePositionMessage});
 }

@@ -1,3 +1,4 @@
+// @ts-nocheck
 class DurationHandler {
     constructor(min, max) {
         this.min = min;

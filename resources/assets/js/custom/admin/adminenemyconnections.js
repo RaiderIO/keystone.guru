@@ -7,7 +7,7 @@
  */
 class AdminEnemyConnections {
     /**
-     * @param polylineOptions {Object} Passed to every L.polyline (see c.map.adminenemypatrol/
+     * @param {Object} polylineOptions Passed to every L.polyline (see c.map.adminenemypatrol/
      *     c.map.adminenemyforcescheckpoint in constants.js).
      */
     constructor(polylineOptions) {
@@ -23,9 +23,9 @@ class AdminEnemyConnections {
      * patrols attach to their map object group's layer group (so the Map Elements toggle covers them
      * for free), checkpoints to the leaflet map itself (they gate on the group's visibility manually).
      *
-     * @param parentLayerGroup {L.LayerGroup|L.Map} What to attach the lines to.
-     * @param centerLatLng {L.LatLng} Where every line starts.
-     * @param enemyLatLngs {L.LatLng[]} Where each line ends.
+     * @param {L.LayerGroup|L.Map} parentLayerGroup What to attach the lines to.
+     * @param {L.LatLng} centerLatLng Where every line starts.
+     * @param {L.LatLng[]} enemyLatLngs Where each line ends.
      */
     draw(parentLayerGroup, centerLatLng, enemyLatLngs) {
         console.assert(this instanceof AdminEnemyConnections, 'this is not an AdminEnemyConnections', this);
@@ -71,7 +71,7 @@ class AdminEnemyConnections {
 // Guarded export for the test runner (Vitest). This is a no-op in the browser,
 // where `module` is undefined, so it does not affect the concatenated bundle.
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = {
+    Object.assign(module.exports, {
         AdminEnemyConnections,
-    };
+    });
 }

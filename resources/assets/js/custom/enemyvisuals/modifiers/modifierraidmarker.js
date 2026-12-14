@@ -1,3 +1,4 @@
+// @ts-nocheck
 class EnemyVisualModifierRaidMarker extends EnemyVisualModifier {
     constructor(enemyvisual, index) {
         super(enemyvisual, index);
@@ -45,7 +46,7 @@ class EnemyVisualModifierRaidMarker extends EnemyVisualModifier {
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = {
+    Object.assign(module.exports, {
         EnemyVisualModifierRaidMarker,
-    };
+    });
 }

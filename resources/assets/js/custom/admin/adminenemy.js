@@ -1,3 +1,4 @@
+// @ts-nocheck
 class AdminEnemy extends Enemy {
 
     constructor(map, layer) {

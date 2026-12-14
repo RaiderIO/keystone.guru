@@ -1,3 +1,4 @@
+// @ts-nocheck
 class PatherPlugin extends MapPlugin {
     constructor(map) {
         super(map);

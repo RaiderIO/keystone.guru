@@ -1,3 +1,4 @@
+// @ts-nocheck
 class KillZonePathMapObjectGroup extends PolylineMapObjectGroup {
     static SIGNALS = Object.freeze({
         ...PolylineMapObjectGroup.SIGNALS,
@@ -269,8 +270,8 @@ class KillZonePathMapObjectGroup extends PolylineMapObjectGroup {
 
     /**
      * Creates a new Path based on some vertices and save it to the server.
-     * @param vertices {Object}
-     * @param options {Object}
+     * @param {Object} vertices
+     * @param {Object} options
      * @returns {Path}
      */
     createNewPath(vertices, options) {
@@ -302,5 +303,5 @@ class KillZonePathMapObjectGroup extends PolylineMapObjectGroup {
 // Guarded export for the test runner (Vitest). This is a no-op in the browser,
 // where `module` is undefined, so it does not affect the concatenated bundle.
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = {KillZonePathMapObjectGroup};
+    Object.assign(module.exports, {KillZonePathMapObjectGroup});
 }

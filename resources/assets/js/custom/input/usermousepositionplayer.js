@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * The animation for this class is done using CSS - there's no smoothing going on here. See .user_mouse_position css class definition
  * We just apply the position at specific times and the css animation handles the rest
@@ -5,9 +6,9 @@
 class UserMousePositionPlayer extends Signalable {
     /**
      *
-     * @param mapobject {UserMousePosition}
-     * @param message {MousePositionMessage}
-     * @param previousPlayer {UserMousePositionPlayer|null}
+     * @param {UserMousePosition} mapobject
+     * @param {MousePositionMessage} message
+     * @param {UserMousePositionPlayer|null} previousPlayer
      */
     constructor(mapobject, message, previousPlayer) {
         super();

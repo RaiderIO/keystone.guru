@@ -1,3 +1,4 @@
+// @ts-nocheck
 let LeafletIconUnknown = L.divIcon({
     html: '<i class="fas fa-icons"></i>',
     iconSize: [32, 32],
@@ -89,8 +90,8 @@ function getLeafletIcon(mapIconType, editModeEnabled, deleteModeEnabled) {
  */
 class IconVisual {
     /**
-     * @param map {DungeonMap}
-     * @param owner {IconVisualOwner}
+     * @param {DungeonMap} map
+     * @param {IconVisualOwner} owner
      */
     constructor(map, owner) {
         /** @type {DungeonMap} */
@@ -155,11 +156,11 @@ class IconVisual {
 // Guarded export for the test runner (Vitest). This is a no-op in the browser,
 // where `module` is undefined, so it does not affect the concatenated bundle.
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = {
+    Object.assign(module.exports, {
         IconVisual,
         LeafletIconUnknown,
         LeafletIconUnknownEditMode,
         LeafletIconUnknownDeleteMode,
         getLeafletIcon,
-    };
+    });
 }

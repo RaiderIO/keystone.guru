@@ -1,3 +1,4 @@
+// @ts-nocheck
 class EnemyVisualModifier extends EnemyVisualIcon {
     constructor(enemyvisual, index) {
         super(enemyvisual);
@@ -42,9 +43,9 @@ class EnemyVisualModifier extends EnemyVisualIcon {
 
     /**
      * Gets the template data for this modifier
-     * @param width {int}
-     * @param height {int}
-     * @param margin {int}
+     * @param {int} width
+     * @param {int} height
+     * @param {int} margin
      * @returns {{id: number}}
      * @private
      */
@@ -77,9 +78,9 @@ class EnemyVisualModifier extends EnemyVisualIcon {
 
     /**
      *
-     * @param width {float}
-     * @param height {float}
-     * @param margin {float}
+     * @param {float} width
+     * @param {float} height
+     * @param {float} margin
      * @returns {{}}
      * @protected
      */
@@ -88,10 +89,10 @@ class EnemyVisualModifier extends EnemyVisualIcon {
     }
 
     /**
-     * @param currentZoomLevel {float}
-     * @param width {float}
-     * @param height {float}
-     * @param margin {float}
+     * @param {float} currentZoomLevel
+     * @param {float} width
+     * @param {float} height
+     * @param {float} margin
      */
     updateVisibility(currentZoomLevel, width, height, margin) {
         console.assert(this instanceof EnemyVisualModifier, 'this is not an EnemyVisualModifier!', this);
@@ -123,10 +124,10 @@ class EnemyVisualModifier extends EnemyVisualIcon {
 
     /**
      * The badge the canvas renderer draws for this modifier, as the DOM template would place it.
-     * @param currentZoomLevel {float}
-     * @param width {float}
-     * @param height {float}
-     * @param margin {float}
+     * @param {float} currentZoomLevel
+     * @param {float} width
+     * @param {float} height
+     * @param {float} margin
      * @returns {{classes: String, left: Number, top: Number}|null} Null when the modifier shows nothing.
      */
     getCanvasBadge(currentZoomLevel, width, height, margin) {
@@ -169,7 +170,7 @@ class EnemyVisualModifier extends EnemyVisualIcon {
 // Guarded export for the test runner (Vitest). This is a no-op in the browser,
 // where `module` is undefined, so it does not affect the concatenated bundle.
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = {
+    Object.assign(module.exports, {
         EnemyVisualModifier,
-    };
+    });
 }

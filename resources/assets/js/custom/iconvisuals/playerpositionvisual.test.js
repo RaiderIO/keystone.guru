@@ -21,7 +21,7 @@ global.getState = () => ({getMapZoomLevel: () => 3});
 const {PlayerPositionVisual} = require('./playerpositionvisual');
 
 /**
- * @param ownerOverrides {Object}
+ * @param {Object} ownerOverrides
  * @returns {{visual: PlayerPositionVisual, layer: Object}}
  */
 function buildVisual(ownerOverrides = {}) {

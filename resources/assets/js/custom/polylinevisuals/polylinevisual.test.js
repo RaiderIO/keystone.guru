@@ -10,7 +10,7 @@ global.$.extend = Object.assign;
 const {PolylineVisual} = require('./polylinevisual');
 
 /**
- * @param options {Object}
+ * @param {Object} options
  * @returns {PolylineVisual}
  */
 function buildVisual(options = {}) {

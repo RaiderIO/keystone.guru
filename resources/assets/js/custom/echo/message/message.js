@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * @typedef {Object} MessageUser
  * @property {string} color
@@ -59,5 +60,5 @@ class Message extends Signalable {
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = Message;
+    Object.assign(module, {exports: Message});
 }

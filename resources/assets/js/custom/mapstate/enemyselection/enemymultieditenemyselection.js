@@ -4,8 +4,8 @@
  */
 class EnemyMultiEditEnemySelection extends EnemySelection {
     /**
-     * @param map {DungeonMap}
-     * @param enemies {Enemy[]}
+     * @param {DungeonMap} map
+     * @param {Enemy[]} enemies
      */
     constructor(map, enemies) {
         super(map, null);
@@ -39,8 +39,8 @@ class EnemyMultiEditEnemySelection extends EnemySelection {
     }
 
     /**
-     * @param source {null}
-     * @param enemyCandidate {Enemy}
+     * @param {null} source
+     * @param {Enemy} enemyCandidate
      * @returns {boolean}
      * @protected
      */
@@ -52,7 +52,7 @@ class EnemyMultiEditEnemySelection extends EnemySelection {
 // Guarded export for the test runner (Vitest). This is a no-op in the browser,
 // where `module` is undefined, so it does not affect the concatenated bundle.
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = {
+    Object.assign(module.exports, {
         EnemyMultiEditEnemySelection,
-    };
+    });
 }

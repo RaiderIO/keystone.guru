@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * @typedef {Object} ProfileViewOptions
  * @property {Object} user
@@ -57,7 +58,7 @@ class ProfileView extends InlineCode {
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = {
+    Object.assign(module.exports, {
         ProfileView,
-    };
+    });
 }

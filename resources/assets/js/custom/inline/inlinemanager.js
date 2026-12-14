@@ -1,3 +1,4 @@
+// @ts-nocheck
 class InlineManager {
 
 
@@ -16,7 +17,7 @@ class InlineManager {
     /**
      * Checks if this ID has its dependencies loaded yet
      *
-     * @param id {string}
+     * @param {string} id
      * @private
      */
     _hasDependenciesLoadedById(id) {
@@ -44,7 +45,7 @@ class InlineManager {
     /**
      * Checks if this blade path has its dependencies loaded yet
      *
-     * @param bladePath {string}
+     * @param {string} bladePath
      * @private
      */
     _hasDependenciesLoaded(bladePath) {
@@ -70,7 +71,7 @@ class InlineManager {
     }
 
     /**
-     * @param id {string}
+     * @param {string} id
      * @returns {InlineCode}
      */
     getInlineCodeById(id) {
@@ -80,7 +81,7 @@ class InlineManager {
     /**
      * Get the loaded inline code for a specific blade's path.
      *
-     * @param bladePath {string}
+     * @param {string} bladePath
      * @returns {InlineCode|InlineCode[]}
      */
     getInlineCode(bladePath) {
@@ -104,9 +105,9 @@ class InlineManager {
     /**
      * Initializes a specific piece of inline code for a blade file; this code is not activated yet!
      *
-     * @param id {string}
-     * @param bladePath {string}
-     * @param options {object}
+     * @param {string} id
+     * @param {string} bladePath
+     * @param {object} options
      */
     init(id, bladePath, options) {
         console.log(id, bladePath, options);
@@ -163,7 +164,7 @@ class InlineManager {
     /**
      * Activates loaded inline code.
      *
-     * @param id {string|null}
+     * @param {string|null} id
      */
     activate(id) {
         // console.warn(`Loading ${bladePath}, dependencies are loaded`);
@@ -218,5 +219,5 @@ class InlineManager {
 // Guarded export for the test runner (Vitest). This is a no-op in the browser,
 // where `module` is undefined, so it does not affect the concatenated bundle.
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = {InlineManager};
+    Object.assign(module.exports, {InlineManager});
 }

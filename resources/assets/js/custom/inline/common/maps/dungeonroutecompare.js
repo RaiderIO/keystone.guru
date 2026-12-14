@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * @typedef {Object} CommonMapsDungeonroutecompareOptions
  * @property {Number} maxRoutes
@@ -59,7 +60,7 @@ class CommonMapsDungeonroutecompare extends InlineCode {
     }
 
     /**
-     * @param routeOverlayManagerChangedEvent {Object}
+     * @param {Object} routeOverlayManagerChangedEvent
      * @private
      */
     _onRouteOverlaysChanged(routeOverlayManagerChangedEvent) {
@@ -79,9 +80,9 @@ class CommonMapsDungeonroutecompare extends InlineCode {
     }
 
     /**
-     * @param url {String}
-     * @param hiddenQueryParameter {String}
-     * @param hiddenPublicKeys {String[]}
+     * @param {String} url
+     * @param {String} hiddenQueryParameter
+     * @param {String[]} hiddenPublicKeys
      * @returns {String} The url naming the hidden routes in its query, or without the parameter when there are none
      */
     static getUrlWithHiddenPublicKeys(url, hiddenQueryParameter, hiddenPublicKeys) {
@@ -103,5 +104,5 @@ class CommonMapsDungeonroutecompare extends InlineCode {
 // Guarded export for the test runner (Vitest). This is a no-op in the browser,
 // where `module` is undefined, so it does not affect the concatenated bundle.
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = {CommonMapsDungeonroutecompare};
+    Object.assign(module.exports, {CommonMapsDungeonroutecompare});
 }

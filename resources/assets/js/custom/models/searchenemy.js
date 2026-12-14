@@ -14,7 +14,7 @@ class SearchEnemy extends Enemy {
     }
 
     /**
-     * @param value {boolean}
+     * @param {boolean} value
      */
     setIncluded(value) {
         console.assert(this instanceof SearchEnemy, 'this is not a SearchEnemy', this);
@@ -32,7 +32,7 @@ class SearchEnemy extends Enemy {
     }
 
     /**
-     * @param value {boolean}
+     * @param {boolean} value
      */
     setExcluded(value) {
         console.assert(this instanceof SearchEnemy, 'this is not a SearchEnemy', this);
@@ -61,7 +61,7 @@ class SearchEnemy extends Enemy {
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = {
+    Object.assign(module.exports, {
         SearchEnemy,
-    };
+    });
 }

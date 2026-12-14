@@ -1,3 +1,4 @@
+// @ts-nocheck
 // noinspection JSUnusedGlobalSymbols
 let cookieDefaultAttributes = undefined;
 
@@ -840,7 +841,7 @@ let c = {
 // Guarded export for the test runner (Vitest). This is a no-op in the browser,
 // where `module` is undefined, so it does not affect the concatenated bundle.
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = {
+    Object.assign(module.exports, {
         c,
         polylineDefaultColor,
         DISPLAY_TYPE_ENEMY_PORTRAIT,
@@ -893,5 +894,5 @@ if (typeof module !== 'undefined' && module.exports) {
         MAP_OBJECT_GROUP_DUNGEON_START,
         MAP_OBJECT_GROUP_DUNGEON_TRANSPORT,
         MAP_OBJECT_GROUP_PLAYER_POSITION,
-    };
+    });
 }

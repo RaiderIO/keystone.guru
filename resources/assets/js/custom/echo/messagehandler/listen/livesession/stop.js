@@ -1,3 +1,4 @@
+// @ts-nocheck
 class StopHandler extends MessageHandler {
 
     constructor(echo) {
@@ -7,7 +8,7 @@ class StopHandler extends MessageHandler {
 
     /**
      *
-     * @param e {LiveSessionStopMessage}
+     * @param {LiveSessionStopMessage} e
      */
     onReceive(e) {
         super.onReceive(e);

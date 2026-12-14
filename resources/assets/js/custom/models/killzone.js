@@ -1,3 +1,4 @@
+// @ts-nocheck
 let LeafletKillZoneIcon = L.divIcon({
     html: '<i class="fas fa-bullseye"></i>',
     iconSize: [30, 30],
@@ -115,7 +116,7 @@ class KillZone extends MapObject {
     }
 
     /**
-     * @param map {DungeonMap}
+     * @param {DungeonMap} map
      * @returns {KillZoneVisual}
      * @protected
      */
@@ -330,7 +331,7 @@ class KillZone extends MapObject {
     /**
      * Hook called after an enemy was added to this pull, so subclasses ({@see LiveSessionKillZone}) can wire up extra
      * listeners (e.g. obsolete state changes). No-op by default.
-     * @param enemy {Enemy}
+     * @param {Enemy} enemy
      * @protected
      */
     _onEnemyAdded(enemy) {
@@ -339,7 +340,7 @@ class KillZone extends MapObject {
     /**
      * Hook called after an enemy left this pull, so subclasses ({@see LiveSessionKillZone}) can tear down the
      * listeners set up in {@see _onEnemyAdded}. No-op by default.
-     * @param enemy {Enemy}
+     * @param {Enemy} enemy
      * @protected
      */
     _onEnemyRemoved(enemy) {
@@ -347,7 +348,7 @@ class KillZone extends MapObject {
 
     /**
      * Removes an enemy from this killzone.
-     * @param enemy {Enemy} The enemy object to remove.
+     * @param {Enemy} enemy The enemy object to remove.
      * @private
      */
     _removeEnemy(enemy) {
@@ -404,7 +405,7 @@ class KillZone extends MapObject {
 
     /**
      * Adds an enemy to this kill zone.
-     * @param enemy {Enemy} The enemy object to add.
+     * @param {Enemy} enemy The enemy object to add.
      * @private
      */
     _addEnemy(enemy) {
@@ -469,7 +470,7 @@ class KillZone extends MapObject {
 
     /**
      * Triggered when an enemy was selected by the user when edit mode was enabled.
-     * @param enemySelectedEvent {object} The event that was triggered when an enemy was selected (or de-selected).
+     * @param {object} enemySelectedEvent The event that was triggered when an enemy was selected (or de-selected).
      * Will add/remove the enemy to the list to be redrawn.
      */
     _enemySelected(enemySelectedEvent) {
@@ -556,8 +557,8 @@ class KillZone extends MapObject {
 
     /**
      * The distinct pulls other than this one that the given enemies of a pack are currently part of.
-     * @param enemies {Enemy[]}
-     * @param enemyPackId {Number}
+     * @param {Enemy[]} enemies
+     * @param {Number} enemyPackId
      * @returns {KillZone[]}
      * @private
      */
@@ -590,7 +591,7 @@ class KillZone extends MapObject {
 
     /**
      * Called when enemy selection for this killzone has changed (started/finished)
-     * @param mapStateChangedEvent {Object}
+     * @param {Object} mapStateChangedEvent
      * @private
      */
     _mapStateChanged(mapStateChangedEvent) {
@@ -625,7 +626,7 @@ class KillZone extends MapObject {
 
     /**
      *
-     * @param mapZoomLevelChangedEvent {Object}
+     * @param {Object} mapZoomLevelChangedEvent
      * @private
      */
     _mapZoomLevelChanged(mapZoomLevelChangedEvent) {
@@ -678,7 +679,7 @@ class KillZone extends MapObject {
 
     /**
      * The points the outline of this pull wraps around for the given enemies on the current floor.
-     * @param enemyIds {Number[]}
+     * @param {Number[]} enemyIds
      * @returns {{latLngs: Array, labelDirection: String}}
      * @private
      */
@@ -692,7 +693,7 @@ class KillZone extends MapObject {
 
     /**
      * Get the LatLngs of all enemies that are visible on the current floor.
-     * @param enemyIds {Array}
+     * @param {Array} enemyIds
      * @returns {[]}
      * @private
      */
@@ -1181,7 +1182,7 @@ class KillZone extends MapObject {
 // Guarded export for the test runner (Vitest). This is a no-op in the browser,
 // where `module` is undefined, so it does not affect the concatenated bundle.
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = {
+    Object.assign(module.exports, {
         KillZone,
-    };
+    });
 }

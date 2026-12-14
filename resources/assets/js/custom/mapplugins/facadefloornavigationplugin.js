@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * On a facade floor with facade_navigation enabled, highlights the floor union under the mouse and opens the floor
  * behind it on click. Hit testing runs on the map's own mouse events rather than on the polygons, because the
@@ -69,7 +70,7 @@ class FacadeFloorNavigationPlugin extends MapPlugin {
     }
 
     /**
-     * @param floorUnion {Object}
+     * @param {Object} floorUnion
      * @returns {Array<Array<{lat: Number, lng: Number}>>}
      * @private
      */
@@ -87,7 +88,7 @@ class FacadeFloorNavigationPlugin extends MapPlugin {
      * Same resolution order as CoordinatesService.convertFacadeMapLocationToMapLocation(), so the highlighted floor
      * is the floor a click navigates to.
      *
-     * @param latLng {LatLng}
+     * @param {LatLng} latLng
      * @returns {Object|null}
      * @private
      */
@@ -111,7 +112,7 @@ class FacadeFloorNavigationPlugin extends MapPlugin {
     }
 
     /**
-     * @param leafletLatLng {L.LatLng}
+     * @param {L.LatLng} leafletLatLng
      * @returns {LatLng}
      * @private
      */
@@ -120,7 +121,7 @@ class FacadeFloorNavigationPlugin extends MapPlugin {
     }
 
     /**
-     * @param floorUnion {Object|null}
+     * @param {Object|null} floorUnion
      * @private
      */
     _setHoveredFloorUnion(floorUnion) {
@@ -152,7 +153,7 @@ class FacadeFloorNavigationPlugin extends MapPlugin {
     }
 
     /**
-     * @param event {L.LeafletMouseEvent}
+     * @param {L.LeafletMouseEvent} event
      * @private
      */
     _onLeafletMapMouseMove(event) {
@@ -170,7 +171,7 @@ class FacadeFloorNavigationPlugin extends MapPlugin {
     }
 
     /**
-     * @param event {L.LeafletMouseEvent}
+     * @param {L.LeafletMouseEvent} event
      * @private
      */
     _onLeafletMapClick(event) {
@@ -190,5 +191,5 @@ class FacadeFloorNavigationPlugin extends MapPlugin {
 // Allow the class to be required in tests. In the browser bundle this file is concatenated as a plain script,
 // where `module` is undefined, so it does not affect the concatenated bundle.
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = FacadeFloorNavigationPlugin;
+    Object.assign(module, {exports: FacadeFloorNavigationPlugin});
 }

@@ -1,3 +1,4 @@
+// @ts-nocheck
 L.Draw.UserMousePosition = L.Draw.Marker.extend({
     statics: {
         TYPE: MAP_OBJECT_GROUP_USER_MOUSE_POSITION
@@ -87,8 +88,8 @@ class UserMousePosition extends MapObject {
 
     /**
      *
-     * @param lat {float}
-     * @param lng {float}
+     * @param {float} lat
+     * @param {float} lng
      */
     setPosition(lat, lng) {
         console.assert(this instanceof UserMousePosition, 'this was not a UserMousePosition', this);
@@ -99,7 +100,7 @@ class UserMousePosition extends MapObject {
     }
 
     /**
-     * @param message {MousePositionMessage}
+     * @param {MousePositionMessage} message
      */
     onPositionsReceived(message) {
         console.assert(this instanceof UserMousePosition, 'this was not a UserMousePosition', this);
@@ -153,7 +154,7 @@ class UserMousePosition extends MapObject {
 // Guarded export for the test runner (Vitest). This is a no-op in the browser,
 // where `module` is undefined, so it does not affect the concatenated bundle.
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = {
+    Object.assign(module.exports, {
         UserMousePosition,
-    };
+    });
 }

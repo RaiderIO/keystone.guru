@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * The seasonless dungeon strip in the header: the readout names whichever chip is hovered or focused, and
  * the "All" button unfolds the strip wherever the list is too wide for it.
@@ -559,5 +560,5 @@ class DungeonStrip {
 // Guarded export for the test runner (Vitest). This is a no-op in the browser,
 // where `module` is undefined, so it does not affect the concatenated bundle.
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = {DungeonStrip};
+    Object.assign(module.exports, {DungeonStrip});
 }

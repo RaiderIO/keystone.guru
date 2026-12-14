@@ -1,3 +1,4 @@
+// @ts-nocheck
 class NpcDeletedHandler extends MessageHandler {
 
     constructor(echo) {

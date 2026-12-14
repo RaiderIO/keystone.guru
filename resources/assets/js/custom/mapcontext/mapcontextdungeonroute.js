@@ -68,7 +68,7 @@ class MapContextDungeonRoute extends MapContext {
 
     /**
      *
-     * @param seasonalIndex {Number}
+     * @param {Number} seasonalIndex
      */
     setSeasonalIndex(seasonalIndex) {
         this._options.seasonalIndex = seasonalIndex;
@@ -87,7 +87,7 @@ class MapContextDungeonRoute extends MapContext {
 
     /**
      *
-     * @param pullGradient {string}
+     * @param {string} pullGradient
      */
     setPullGradient(pullGradient) {
         this._options.pullGradient = pullGradient;
@@ -106,7 +106,7 @@ class MapContextDungeonRoute extends MapContext {
 
     /**
      *
-     * @param pullGradientApplyAlways {Boolean}
+     * @param {Boolean} pullGradientApplyAlways
      */
     setPullGradientApplyAlways(pullGradientApplyAlways) {
         this._options.pullGradientApplyAlways = pullGradientApplyAlways;
@@ -125,7 +125,7 @@ class MapContextDungeonRoute extends MapContext {
 
     /**
      *
-     * @param enemyForces {Number}
+     * @param {Number} enemyForces
      */
     setEnemyForces(enemyForces) {
         this._options.enemyForces = enemyForces;
@@ -190,7 +190,7 @@ class MapContextDungeonRoute extends MapContext {
     }
 
     /**
-     * @param levelMin {Number}
+     * @param {Number} levelMin
      */
     setLevelMin(levelMin) {
         this._options.levelMin = levelMin;
@@ -205,7 +205,7 @@ class MapContextDungeonRoute extends MapContext {
     }
 
     /**
-     * @param levelMax {Number}
+     * @param {Number} levelMax
      */
     setLevelMax(levelMax) {
         this._options.levelMax = levelMax;
@@ -227,5 +227,5 @@ class MapContextDungeonRoute extends MapContext {
 // Guarded export for the test runner (Vitest). This is a no-op in the browser,
 // where `module` is undefined, so it does not affect the concatenated bundle.
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = {MapContextDungeonRoute};
+    Object.assign(module.exports, {MapContextDungeonRoute});
 }

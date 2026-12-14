@@ -11,9 +11,12 @@
         "prod": "npm run production",
         "production": "node scripts/build/build.mjs --production",
         "test": "vitest run",
-        "test:watch": "vitest"
+        "test:watch": "vitest",
+        "typecheck": "tsc --noEmit"
     },
     "devDependencies": {
+        "@types/jquery": "4.0.1",
+        "@types/leaflet": "1.9.23",
         "axios": "^1.22.0",
         "chokidar": "^6.0.0",
         "concurrently": "^10.1.0",
@@ -27,6 +30,7 @@
         "php-array-parser": "^1.0.1",
         "pusher-js": "^8.6.0",
         "sass": "^1.109.0",
+        "typescript": "7.0.2",
         "vitest": "^5.1.2"
     },
     "dependencies": {

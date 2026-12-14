@@ -1,3 +1,4 @@
+// @ts-nocheck
 class InviteHandler extends MessageHandler {
 
     constructor(echo) {
@@ -6,7 +7,7 @@ class InviteHandler extends MessageHandler {
 
     /**
      *
-     * @param e {LiveSessionInviteMessage}
+     * @param {LiveSessionInviteMessage} e
      */
     onReceive(e) {
         super.onReceive(e);

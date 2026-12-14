@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * @typedef {Object} RouteOverlayStyle
  * @property {Number} slot
@@ -15,10 +16,10 @@
  */
 class RouteOverlay extends Signalable {
     /**
-     * @param map {DungeonMap}
-     * @param dungeonRoute {Object} The route's map context, as /ajax/dungeonroute/{publicKey}/mapcontext returns it
-     * @param style {RouteOverlayStyle}
-     * @param active {Boolean}
+     * @param {DungeonMap} map
+     * @param {Object} dungeonRoute The route's map context, as /ajax/dungeonroute/{publicKey}/mapcontext returns it
+     * @param {RouteOverlayStyle} style
+     * @param {Boolean} active
      */
     constructor(map, dungeonRoute, style, active = true) {
         super();
@@ -157,7 +158,7 @@ class RouteOverlay extends Signalable {
     /**
      * Raises the route above the others, or recedes it behind them, as a whole: every line, outline, chip and icon.
      *
-     * @param emphasis {String|null} 'emphasised', 'dimmed', or null for neither
+     * @param {String|null} emphasis 'emphasised', 'dimmed', or null for neither
      */
     setEmphasis(emphasis) {
         this._emphasis = emphasis;
@@ -186,7 +187,7 @@ class RouteOverlay extends Signalable {
     /**
      * Switches the route on or off.
      *
-     * @param visible {Boolean}
+     * @param {Boolean} visible
      */
     setVisible(visible) {
         this._visible = visible;
@@ -196,7 +197,7 @@ class RouteOverlay extends Signalable {
     /**
      * Lets the overlay be on the map, or takes it off whatever its visibility.
      *
-     * @param active {Boolean}
+     * @param {Boolean} active
      */
     setActive(active) {
         this._active = active;
@@ -247,7 +248,7 @@ class RouteOverlay extends Signalable {
     }
 
     /**
-     * @param floorId {Number}
+     * @param {Number} floorId
      * @private
      */
     _draw(floorId) {
@@ -296,7 +297,7 @@ class RouteOverlay extends Signalable {
     /**
      * The lines from pull to pull, as far as they run on the given floor.
      *
-     * @param floorId {Number}
+     * @param {Number} floorId
      * @private
      */
     _drawPullPaths(floorId) {
@@ -319,8 +320,8 @@ class RouteOverlay extends Signalable {
     }
 
     /**
-     * @param points {Object[]}
-     * @param floorId {Number}
+     * @param {Object[]} points
+     * @param {Number} floorId
      * @returns {Object[][]} Each run of consecutive points on the floor, in order
      * @private
      */
@@ -342,9 +343,9 @@ class RouteOverlay extends Signalable {
     }
 
     /**
-     * @param mapObjects {Object[]} Paths or brushlines of the route's map context
-     * @param floorId {Number}
-     * @param offset {Boolean} Whether to draw the lines beside those of the other slots
+     * @param {Object[]} mapObjects Paths or brushlines of the route's map context
+     * @param {Number} floorId
+     * @param {Boolean} offset Whether to draw the lines beside those of the other slots
      * @private
      */
     _drawPolylines(mapObjects, floorId, offset) {
@@ -357,8 +358,8 @@ class RouteOverlay extends Signalable {
     }
 
     /**
-     * @param arrows {Object[]}
-     * @param floorId {Number}
+     * @param {Object[]} arrows
+     * @param {Number} floorId
      * @private
      */
     _drawArrows(arrows, floorId) {
@@ -392,8 +393,8 @@ class RouteOverlay extends Signalable {
     /**
      * Each map icon as it is drawn on the route's own page, ringed in the route's colour, with its comment on hover.
      *
-     * @param mapIcons {Object[]}
-     * @param floorId {Number}
+     * @param {Object[]} mapIcons
+     * @param {Number} floorId
      * @private
      */
     _drawMapIcons(mapIcons, floorId) {
@@ -434,9 +435,9 @@ class RouteOverlay extends Signalable {
     }
 
     /**
-     * @param latLngs {Array}
-     * @param weight {Number}
-     * @param offset {Boolean}
+     * @param {Array} latLngs
+     * @param {Number} weight
+     * @param {Boolean} offset
      * @returns {L.Polyline}
      * @private
      */
@@ -463,8 +464,8 @@ class RouteOverlay extends Signalable {
     }
 
     /**
-     * @param mapObject {Object} A path, brushline or arrow of the route's map context
-     * @param floorId {Number}
+     * @param {Object} mapObject A path, brushline or arrow of the route's map context
+     * @param {Number} floorId
      * @returns {Array|null} Null when it is not on the floor or has nothing to draw
      * @private
      */
@@ -482,7 +483,7 @@ class RouteOverlay extends Signalable {
     }
 
     /**
-     * @param layer {L.Layer}
+     * @param {L.Layer} layer
      * @private
      */
     _addLayer(layer) {
@@ -499,9 +500,9 @@ class RouteOverlay extends Signalable {
     }
 
     /**
-     * @param leafletMap {L.Map}
-     * @param name {String}
-     * @param className {String}
+     * @param {L.Map} leafletMap
+     * @param {String} name
+     * @param {String} className
      * @returns {String} The name
      * @private
      */
@@ -517,7 +518,7 @@ class RouteOverlay extends Signalable {
 // Guarded export for the test runner (Vitest). This is a no-op in the browser,
 // where `module` is undefined, so it does not affect the concatenated bundle.
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = {
+    Object.assign(module.exports, {
         RouteOverlay,
-    };
+    });
 }

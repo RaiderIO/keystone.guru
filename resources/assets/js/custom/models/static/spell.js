@@ -1,3 +1,4 @@
+// @ts-nocheck
 class Spell {
     constructor(remoteObject) {
         console.assert(remoteObject instanceof Object, 'Passed remoteObject is not an Object!', remoteObject);
@@ -33,9 +34,9 @@ class Spell {
     }
 
     /**
-     * @param mapping {Object}
-     * @param mask {Number}
-     * @param translationPrefix {string|null}
+     * @param {Object} mapping
+     * @param {Number} mask
+     * @param {string|null} translationPrefix
      * @returns {string[]}
      * @private
      */

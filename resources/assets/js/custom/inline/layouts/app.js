@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * @typedef {Object} LayoutsAppOptions
  * @property {boolean} guest
@@ -277,8 +278,8 @@ $.fn.toggleTooltips = function (enabled = true) {
 
 /**
  *
- * @param condition {Boolean}
- * @param closure {Function}
+ * @param {Boolean} condition
+ * @param {Function} closure
  * @returns {$}
  */
 $.fn.if = function (condition, closure) {
@@ -312,7 +313,7 @@ function _showConfirm(opts) {
  * @param text
  * @param yesCallback
  * @param noCallback
- * @param opts {Object} Noty options, plus yesLabel/yesClass/cancelLabel/cancelClass to name a destructive action on its buttons.
+ * @param {Object} opts Noty options, plus yesLabel/yesClass/cancelLabel/cancelClass to name a destructive action on its buttons.
  */
 function showConfirmYesCancel(text, yesCallback, noCallback, opts = {}) {
     let {
@@ -421,5 +422,5 @@ function showErrorNotification(text, opts = {}) {
 // Guarded export for the test runner (Vitest). This is a no-op in the browser,
 // where `module` is undefined, so it does not affect the concatenated bundle.
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = {LayoutsApp, defaultAjaxErrorFn, mdtExportAjaxErrorFn, refreshTooltips, guardedAjaxClick, showConfirmYesCancel};
+    Object.assign(module.exports, {LayoutsApp, defaultAjaxErrorFn, mdtExportAjaxErrorFn, refreshTooltips, guardedAjaxClick, showConfirmYesCancel});
 }

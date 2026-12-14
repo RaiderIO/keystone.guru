@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * @property {Number} floor_id
  * @property {Number} map_icon_type_id
@@ -38,7 +39,7 @@ class Icon extends VersionableMapObject {
 
     /**
      * Called when the floor changes. Subclasses extend this rather than registering for the signal again.
-     * @param floorIdChangedEvent {object}
+     * @param {object} floorIdChangedEvent
      * @protected
      */
     _onFloorIdChanged(floorIdChangedEvent) {
@@ -135,8 +136,8 @@ class Icon extends VersionableMapObject {
 
     /**
      * Sets the map icon type ID and refreshes the layer for it.
-     * @param mapIconType {MapIconType}
-     * @param refreshVisual {boolean}
+     * @param {MapIconType} mapIconType
+     * @param {boolean} refreshVisual
      */
     setMapIconType(mapIconType, refreshVisual = true) {
         console.assert(this instanceof Icon, 'this is not an Icon', this);
@@ -208,7 +209,7 @@ class Icon extends VersionableMapObject {
     }
 
     /**
-     * @param map {DungeonMap}
+     * @param {DungeonMap} map
      * @returns {IconVisual}
      * @protected
      */
@@ -262,5 +263,5 @@ class Icon extends VersionableMapObject {
 // Guarded export for the test runner (Vitest). This is a no-op in the browser,
 // where `module` is undefined, so it does not affect the concatenated bundle.
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = {Icon};
+    Object.assign(module.exports, {Icon});
 }

@@ -1,3 +1,4 @@
+// @ts-nocheck
 // Time budget (ms) for a single frame of the RafWorkQueue draining _visualRefreshQueue before it
 // re-queues itself for the next frame. Chosen to leave headroom in a 16.7ms (60fps) frame for
 // everything else the browser needs to do (layout, paint, input handling).
@@ -199,7 +200,7 @@ class EnemyVisualManager extends Signalable {
 
     /**
      * Called when the map's zoom level was changed.
-     * @param zoomLevelChangedEvent {Object}
+     * @param {Object} zoomLevelChangedEvent
      * @private
      */
     _onZoomLevelChanged(zoomLevelChangedEvent) {
@@ -251,7 +252,7 @@ class EnemyVisualManager extends Signalable {
      * a second zoom event fired before the first finished draining) has its existing task's
      * `build` flag upgraded in place instead of getting a second entry, so a fast run of zoom
      * events can't make the queue grow faster than the time budget drains it.
-     * @param tasks {Array<{enemy: Enemy, build: boolean}>}
+     * @param {Array<{enemy: Enemy, build: boolean}>} tasks
      * @private
      */
     _enqueueVisualRefreshTasks(tasks) {
@@ -266,7 +267,7 @@ class EnemyVisualManager extends Signalable {
 
     /**
      * Runs a single queued visual refresh/rebuild task. Called by the RafWorkQueue.
-     * @param task {{enemy: Enemy, build: boolean}}
+     * @param {{enemy: Enemy, build: boolean}} task
      * @private
      */
     _runVisualRefreshTask(task) {
@@ -279,7 +280,7 @@ class EnemyVisualManager extends Signalable {
 
     /**
      * Called when the number style was changed.
-     * @param numberStyleChangedEvent {Object}
+     * @param {Object} numberStyleChangedEvent
      * @private
      */
     _onNumberStyleChanged(numberStyleChangedEvent) {
@@ -298,7 +299,7 @@ class EnemyVisualManager extends Signalable {
 
     /**
      * Called when the user has changed one of the enemy opacity changed sliders
-     * @param unkilledEnemyOpacityChangedEvent {Object}
+     * @param {Object} unkilledEnemyOpacityChangedEvent
      * @private
      */
     _onUnkilledEnemyOpacityChanged(unkilledEnemyOpacityChangedEvent) {
@@ -319,7 +320,7 @@ class EnemyVisualManager extends Signalable {
 
     /**
      * Called when the user has decided to add/remove aggressiveness borders
-     * @param enemyAggressivenessBorderChangedEvent {Object}
+     * @param {Object} enemyAggressivenessBorderChangedEvent
      * @private
      */
     _onEnemyAggressivenessBorderChanged(enemyAggressivenessBorderChangedEvent) {
@@ -337,7 +338,7 @@ class EnemyVisualManager extends Signalable {
 
     /**
      * Called when the user has decided to add/remove dangerous borders
-     * @param enemyDangerousBorderChangedEvent {Object}
+     * @param {Object} enemyDangerousBorderChangedEvent
      * @private
      */
     _onEnemyDangerousBorderChanged(enemyDangerousBorderChangedEvent) {
@@ -515,5 +516,5 @@ class EnemyVisualManager extends Signalable {
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = EnemyVisualManager;
+    Object.assign(module, {exports: EnemyVisualManager});
 }

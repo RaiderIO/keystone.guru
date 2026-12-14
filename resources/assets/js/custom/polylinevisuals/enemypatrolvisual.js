@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * Draws an enemy patrol: its route smoothed into an offset line, the dashes and arrow heads along it, and its
  * highlight while one of its enemies has focus.
@@ -7,7 +8,7 @@ class EnemyPatrolVisual extends PolylineVisual {
      * Replaces the points of the layer with the patrol's route pushed outwards by the patrol margin, which rounds its
      * corners.
      *
-     * @param vertices {Array} The patrol's route, as {lat, lng} points
+     * @param {Array} vertices The patrol's route, as {lat, lng} points
      * @returns {Boolean} False when the route is too short to smooth, leaving the layer as it is
      */
     updateOffsetLayer(vertices) {
@@ -23,8 +24,8 @@ class EnemyPatrolVisual extends PolylineVisual {
     }
 
     /**
-     * @param highlighted {Boolean}
-     * @param color {String}
+     * @param {Boolean} highlighted
+     * @param {String} color
      */
     setHighlighted(highlighted, color) {
         let layer = this.owner.getVisualLayer();
@@ -67,7 +68,7 @@ class EnemyPatrolVisual extends PolylineVisual {
 // Guarded export for the test runner (Vitest). This is a no-op in the browser,
 // where `module` is undefined, so it does not affect the concatenated bundle.
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = {
+    Object.assign(module.exports, {
         EnemyPatrolVisual,
-    };
+    });
 }

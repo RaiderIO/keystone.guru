@@ -1,3 +1,4 @@
+// @ts-nocheck
 class PathChangedHandler extends ModelChangedHandler {
 
     constructor(echo) {
@@ -12,7 +13,7 @@ class PathChangedHandler extends ModelChangedHandler {
 
     /**
      *
-     * @param e {PathChangedMessage}
+     * @param {PathChangedMessage} e
      * @return boolean
      */
     onReceive(e) {

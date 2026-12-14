@@ -24,7 +24,7 @@ const {PolylineMapObjectGroup} = require('./polylinemapobjectgroup');
 const VERTICES_JSON = JSON.stringify([{lat: -1, lng: 2}, {lat: -3, lng: 4}, {lat: -5, lng: 6}]);
 
 /**
- * @param isClosedShape {boolean}
+ * @param {boolean} isClosedShape
  * @returns {PolylineMapObjectGroup}
  */
 function buildGroup(isClosedShape) {

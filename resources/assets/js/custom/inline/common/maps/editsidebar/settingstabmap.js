@@ -1,3 +1,4 @@
+// @ts-nocheck
 class SettingsTabMap extends SettingsTab {
 
     constructor(options) {

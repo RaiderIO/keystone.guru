@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  @typedef {Object} CommonFormsOrderedselectOptions
  @property {string} listSelector      The <ol> holding the chosen items, in posting order.
@@ -374,5 +375,5 @@ class CommonFormsOrderedselect extends InlineCode {
 // Guarded export for the test runner (Vitest). This is a no-op in the browser,
 // where `module` is undefined, so it does not affect the concatenated bundle.
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = {CommonFormsOrderedselect};
+    Object.assign(module.exports, {CommonFormsOrderedselect});
 }

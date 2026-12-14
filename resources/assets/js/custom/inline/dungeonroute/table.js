@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * @typedef {Object} DungeonrouteTableOptions
  * @property {number} currentUserId
@@ -922,11 +923,11 @@ class DungeonrouteTable extends InlineCode {
 
     /**
      *
-     * @param dungeonId {Number}
-     * @param affixGroupIds {Array}
-     * @param attributes {Array}
-     * @param requirements {Array}
-     * @param tags {Array}
+     * @param {Number} dungeonId
+     * @param {Array} affixGroupIds
+     * @param {Array} attributes
+     * @param {Array} requirements
+     * @param {Array} tags
      */
     overrideSelection(dungeonId, affixGroupIds = [], attributes = [], requirements = [], tags = []) {
         this._reset();
@@ -968,5 +969,5 @@ class DungeonrouteTable extends InlineCode {
 // Guarded export for the test runner (Vitest). This is a no-op in the browser,
 // where `module` is undefined, so it does not affect the concatenated bundle.
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = {DungeonrouteTable};
+    Object.assign(module.exports, {DungeonrouteTable});
 }

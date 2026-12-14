@@ -179,7 +179,7 @@ describe('EditKillZoneEnemySelection constructor (#4431)', () => {
 
 describe('MapState beforeunload registration', () => {
     /**
-     * @param edit {Boolean}
+     * @param {Boolean} edit
      * @returns {MapState}
      */
     function buildMapState(edit) {

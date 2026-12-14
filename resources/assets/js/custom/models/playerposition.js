@@ -1,3 +1,4 @@
+// @ts-nocheck
 class PlayerPosition extends MapObject {
     constructor(map, layer) {
         super(map, layer, {name: 'playerposition'});
@@ -90,9 +91,9 @@ class PlayerPosition extends MapObject {
     }
 
     /**
-     * @param lat {Number}
-     * @param lng {Number}
-     * @param floorId {Number}
+     * @param {Number} lat
+     * @param {Number} lng
+     * @param {Number} floorId
      */
     setPosition(lat, lng, floorId) {
         console.assert(this instanceof PlayerPosition, 'this is not a PlayerPosition', this);
@@ -109,9 +110,9 @@ class PlayerPosition extends MapObject {
      * Applies a newly received position, smoothly gliding to it when on the same floor or jumping instantly when the
      * player changed floors.
      *
-     * @param lat {Number}
-     * @param lng {Number}
-     * @param floorId {Number}
+     * @param {Number} lat
+     * @param {Number} lng
+     * @param {Number} floorId
      */
     moveTo(lat, lng, floorId) {
         console.assert(this instanceof PlayerPosition, 'this is not a PlayerPosition', this);
@@ -137,8 +138,8 @@ class PlayerPosition extends MapObject {
      * Lightweight per-frame setter used by the player while interpolating. Deliberately does not refresh the visual -
      * rebuilding the icon every frame is far too heavy.
      *
-     * @param lat {Number}
-     * @param lng {Number}
+     * @param {Number} lat
+     * @param {Number} lng
      */
     setInterpolatedPosition(lat, lng) {
         console.assert(this instanceof PlayerPosition, 'this is not a PlayerPosition', this);
@@ -150,9 +151,9 @@ class PlayerPosition extends MapObject {
     }
 
     /**
-     * @param classId {Number|null}
-     * @param specializationId {Number|null}
-     * @param specializationIconUrl {String|null}
+     * @param {Number|null} classId
+     * @param {Number|null} specializationId
+     * @param {String|null} specializationIconUrl
      */
     setClassSpecialization(classId, specializationId, specializationIconUrl) {
         console.assert(this instanceof PlayerPosition, 'this is not a PlayerPosition', this);
@@ -199,7 +200,7 @@ class PlayerPosition extends MapObject {
 // Guarded export for the test runner (Vitest). This is a no-op in the browser,
 // where `module` is undefined, so it does not affect the concatenated bundle.
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = {
+    Object.assign(module.exports, {
         PlayerPosition,
-    };
+    });
 }

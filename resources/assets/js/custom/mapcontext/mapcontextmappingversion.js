@@ -1,3 +1,4 @@
+// @ts-nocheck
 class MapContextMappingVersion extends MapContext {
     constructor(options) {
         super(options);
@@ -5,7 +6,7 @@ class MapContextMappingVersion extends MapContext {
 
     /**
      * When mapping a dungeon assume we have all affixes so things show up properly
-     * @param affix {String}
+     * @param {String} affix
      * @returns {boolean}
      */
     hasAffix(affix) {
@@ -14,7 +15,7 @@ class MapContextMappingVersion extends MapContext {
 
     /**
      * Adds a new raw NPC to the map context
-     * @param model {object}
+     * @param {object} model
      */
     addRawNpc(model) {
         console.assert(this instanceof MapContextMappingVersionEdit, 'this is not a MapContextMappingVersionEdit', this);
@@ -35,7 +36,7 @@ class MapContextMappingVersion extends MapContext {
 
     /**
      * Removes a raw NPC by its ID
-     * @param id {Number}
+     * @param {Number} id
      */
     removeRawNpcById(id) {
         console.assert(this instanceof MapContextMappingVersionEdit, 'this is not a MapContextMappingVersionEdit', this);
@@ -89,7 +90,7 @@ class MapContextMappingVersion extends MapContext {
 // Guarded export for the test runner (Vitest). This is a no-op in the browser,
 // where `module` is undefined, so it does not affect the concatenated bundle.
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = {
+    Object.assign(module.exports, {
         MapContextMappingVersion,
-    };
+    });
 }

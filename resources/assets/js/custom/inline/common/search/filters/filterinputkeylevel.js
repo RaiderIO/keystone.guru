@@ -1,3 +1,4 @@
+// @ts-nocheck
 class SearchFilterKeyLevel extends SearchFilterInput {
     constructor(selector, onChange, levelMin, levelMax) {
         super(selector, onChange);
@@ -49,8 +50,8 @@ class SearchFilterKeyLevel extends SearchFilterInput {
 
     /**
      *
-     * @param min {Number}
-     * @param max {Number}
+     * @param {Number} min
+     * @param {Number} max
      */
     setKeyLevel(min, max) {
         this.levelMin = min;
@@ -65,5 +66,5 @@ class SearchFilterKeyLevel extends SearchFilterInput {
 // Guarded export for the test runner (Vitest). This is a no-op in the browser,
 // where `module` is undefined, so it does not affect the concatenated bundle.
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = {SearchFilterKeyLevel};
+    Object.assign(module.exports, {SearchFilterKeyLevel});
 }

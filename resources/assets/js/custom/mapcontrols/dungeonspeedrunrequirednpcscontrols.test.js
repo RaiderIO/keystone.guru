@@ -77,7 +77,7 @@ describe('DungeonSpeedrunRequiredNpcsControls.refreshUI', () => {
      * A controls instance on a dungeon with one required npc on floor 1 and one on floor 2. Npc 100 is on
      * floor 1 and killed twice (enemies 1 and 2), npc 200 is on floor 2 and not killed.
      *
-     * @param currentFloor {Object}
+     * @param {Object} currentFloor
      * @returns {DungeonSpeedrunRequiredNpcsControls}
      */
     function createControlsOnFloor(currentFloor) {
@@ -109,7 +109,7 @@ describe('DungeonSpeedrunRequiredNpcsControls.refreshUI', () => {
     }
 
     /**
-     * @param selector {String}
+     * @param {String} selector
      * @returns {String[]}
      */
     function renderedRows(selector) {

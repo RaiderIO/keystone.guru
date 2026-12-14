@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * The mobile dungeon sheet in the header: the filter narrows the rows and hides the sections it empties, Enter
  * follows the first row left, and opening the sheet brings the selected dungeon into view. Switching game version
@@ -207,5 +208,5 @@ class DungeonSheet {
 // Guarded export for the test runner (Vitest). This is a no-op in the browser,
 // where `module` is undefined, so it does not affect the concatenated bundle.
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = {DungeonSheet};
+    Object.assign(module.exports, {DungeonSheet});
 }

@@ -19,7 +19,7 @@ global.AddAwakenedObeliskGatewayMapState = class AddAwakenedObeliskGatewayMapSta
 const {MapIconAwakenedObeliskVisual} = require('./mapiconawakenedobeliskvisual');
 
 /**
- * @param mapState {Object|null}
+ * @param {Object|null} mapState
  * @returns {{visual: MapIconAwakenedObeliskVisual, layer: Object, map: Object}}
  */
 function buildVisual(mapState) {

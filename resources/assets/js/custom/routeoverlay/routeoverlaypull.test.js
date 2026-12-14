@@ -23,8 +23,8 @@ global.c = {
 const {RouteOverlayPull} = require('./routeoverlaypull');
 
 /**
- * @param slot {Number}
- * @param chipAngle {Number}
+ * @param {Number} slot
+ * @param {Number} chipAngle
  * @returns {Object} The parts of a RouteOverlay a pull reads
  */
 function makeFakeOverlay(slot = 2, chipAngle = 0) {
@@ -41,7 +41,7 @@ function makeFakeOverlay(slot = 2, chipAngle = 0) {
 }
 
 /**
- * @param overrides {Object}
+ * @param {Object} overrides
  * @returns {Object}
  */
 function makeKillZone(overrides = {}) {

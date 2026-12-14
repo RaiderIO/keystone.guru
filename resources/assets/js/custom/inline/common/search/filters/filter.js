@@ -71,14 +71,14 @@ class SearchFilter {
      * A value that happens to equal its own default is otherwise indistinguishable from "not set" and would be
      * dropped from the URL again on the next search - which silently truncates a shared/embedded link (#3837).
      *
-     * @param name {String}
+     * @param {String} name
      */
     markValueOverrideExplicit(name) {
         this.explicitValueOverrides[name] = true;
     }
 
     /**
-     * @param name {String}
+     * @param {String} name
      * @returns {boolean}
      */
     hasExplicitValueOverride(name) {
@@ -89,5 +89,5 @@ class SearchFilter {
 // Guarded export for the test runner (Vitest). This is a no-op in the browser,
 // where `module` is undefined, so it does not affect the concatenated bundle.
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = {SearchFilter};
+    Object.assign(module.exports, {SearchFilter});
 }

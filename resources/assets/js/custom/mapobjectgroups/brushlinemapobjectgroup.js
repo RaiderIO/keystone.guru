@@ -1,3 +1,4 @@
+// @ts-nocheck
 class BrushlineMapObjectGroup extends PolylineMapObjectGroup {
     constructor(manager, editable) {
         super(manager, MAP_OBJECT_GROUP_BRUSHLINE, editable);

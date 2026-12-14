@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * @typedef {Object} CommonMapsKillzonessidebarOptions
  * @property {string} stateCookie
@@ -70,8 +71,8 @@ class CommonMapsKillzonessidebar extends InlineCode {
 
     /**
      * Triggered whenever the user has selected a killzone
-     * @param killZone {KillZone}
-     * @param selected {Boolean}
+     * @param {KillZone} killZone
+     * @param {Boolean} selected
      * @private
      */
     _selectKillZone(killZone, selected) {
@@ -86,7 +87,7 @@ class CommonMapsKillzonessidebar extends InlineCode {
 
     /**
      * Adds a killzone to the sidebar.
-     * @param killZone {KillZone}
+     * @param {KillZone} killZone
      * @private
      */
     _addKillZone(killZone) {
@@ -149,9 +150,9 @@ class CommonMapsKillzonessidebar extends InlineCode {
 
     /**
      *
-     * @param killZone {KillZone}
-     * @param targetFloor {Object}
-     * @param start {Boolean}
+     * @param {KillZone} killZone
+     * @param {Object} targetFloor
+     * @param {Boolean} start
      * @private
      */
     _addFloorSwitch(killZone, targetFloor, start = false) {
@@ -237,8 +238,8 @@ class CommonMapsKillzonessidebar extends InlineCode {
 
     /**
      * Should be called whenever something's changed in the killzone that warrants a UI update
-     * @param killZone {KillZone}
-     * @param cascadeRefresh {Boolean} True to cascade refreshes to all subsequent killzones, false to just update their pull texts instead
+     * @param {KillZone} killZone
+     * @param {Boolean} cascadeRefresh True to cascade refreshes to all subsequent killzones, false to just update their pull texts instead
      * @private
      */
     _refreshKillZone(killZone, cascadeRefresh = false) {
@@ -270,7 +271,7 @@ class CommonMapsKillzonessidebar extends InlineCode {
     }
 
     /**
-     * @param minIndex {Number}
+     * @param {Number} minIndex
      * @private
      */
     _updatePullTexts(minIndex = 0) {
@@ -289,7 +290,7 @@ class CommonMapsKillzonessidebar extends InlineCode {
 
     /**
      * Rebuilds the upper text of a killzone (${index}: ${x} enemies (${enemyForces})
-     * @param killZone {KillZone}
+     * @param {KillZone} killZone
      * @private
      */
     _updatePullText(killZone) {
@@ -465,7 +466,7 @@ class CommonMapsKillzonessidebar extends InlineCode {
 
     /**
      *
-     * @param colorpicker {Pickr|null}
+     * @param {Pickr|null} colorpicker
      */
     setCurrentlyActiveColorPicker(colorpicker) {
         this._currentlyActiveColorPicker = colorpicker;
@@ -613,7 +614,7 @@ class CommonMapsKillzonessidebar extends InlineCode {
 
     /**
      * Whether a keyboard event should be left alone because the user is typing, has a dialog open or is using a shortcut.
-     * @param keyEvent {KeyboardEvent|jQuery.Event}
+     * @param {KeyboardEvent|jQuery.Event} keyEvent
      * @returns {boolean}
      * @private
      */
@@ -631,7 +632,7 @@ class CommonMapsKillzonessidebar extends InlineCode {
 
     /**
      * Cycles through the pulls with A/D or [/].
-     * @param keyEvent {KeyboardEvent|jQuery.Event}
+     * @param {KeyboardEvent|jQuery.Event} keyEvent
      * @private
      */
     _onDocumentKeyDown(keyEvent) {
@@ -658,8 +659,8 @@ class CommonMapsKillzonessidebar extends InlineCode {
 
     /**
      * Finds the pull next to the given one, ordered by pull index.
-     * @param currentKillZone {KillZone|null} The currently selected pull, if any.
-     * @param direction {Number} 1 for the next pull, -1 for the previous pull.
+     * @param {KillZone|null} currentKillZone The currently selected pull, if any.
+     * @param {Number} direction 1 for the next pull, -1 for the previous pull.
      * @returns {KillZone|null}
      * @private
      */
@@ -682,7 +683,7 @@ class CommonMapsKillzonessidebar extends InlineCode {
 
     /**
      * Selects the pull next to the selected one, focuses the map on it and scrolls it into view in the sidebar.
-     * @param direction {Number} 1 for the next pull, -1 for the previous pull.
+     * @param {Number} direction 1 for the next pull, -1 for the previous pull.
      * @private
      */
     _selectAdjacentKillZone(direction) {
@@ -736,5 +737,5 @@ class CommonMapsKillzonessidebar extends InlineCode {
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = {CommonMapsKillzonessidebar};
+    Object.assign(module.exports, {CommonMapsKillzonessidebar});
 }

@@ -5,9 +5,9 @@
  */
 class IngameXY {
     /**
-     * @param x {Number}
-     * @param y {Number}
-     * @param floor {Object|null}
+     * @param {Number} x
+     * @param {Number} y
+     * @param {Object|null} floor
      */
     constructor(x = 0, y = 0, floor = null) {
         this.x = x;
@@ -16,7 +16,7 @@ class IngameXY {
     }
 
     /**
-     * @param precision {Number|null}
+     * @param {Number|null} precision
      * @returns {Number}
      */
     getX(precision = null) {
@@ -25,7 +25,7 @@ class IngameXY {
     }
 
     /**
-     * @param x {Number}
+     * @param {Number} x
      * @returns {IngameXY}
      */
     setX(x) {
@@ -35,7 +35,7 @@ class IngameXY {
     }
 
     /**
-     * @param precision {Number|null}
+     * @param {Number|null} precision
      * @returns {Number}
      */
     getY(precision = null) {
@@ -44,7 +44,7 @@ class IngameXY {
     }
 
     /**
-     * @param y {Number}
+     * @param {Number} y
      * @returns {IngameXY}
      */
     setY(y) {
@@ -61,7 +61,7 @@ class IngameXY {
     }
 
     /**
-     * @param floor {Object|null}
+     * @param {Object|null} floor
      * @returns {IngameXY}
      */
     setFloor(floor) {
@@ -99,8 +99,8 @@ class IngameXY {
     }
 
     /**
-     * @param ingameXY {{x: Number, y: Number}}
-     * @param floor {Object|null}
+     * @param {{x: Number, y: Number}} ingameXY
+     * @param {Object|null} floor
      * @returns {IngameXY}
      */
     static fromArray(ingameXY, floor = null) {
@@ -109,5 +109,5 @@ class IngameXY {
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = IngameXY;
+    Object.assign(module, {exports: IngameXY});
 }

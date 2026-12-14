@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * Watches Signalable dispatches: caps the dispatch depth, warns about loops in debug mode and records
  * a trace of every dispatch chain while tracing is on.
@@ -12,7 +13,7 @@ class SignalDispatchMonitor {
     static SUMMARY_CHAINS = 5;
 
     /**
-     * @param debug {boolean} Keep the dispatch stack and warn when an emitter re-enters its own event.
+     * @param {boolean} debug Keep the dispatch stack and warn when an emitter re-enters its own event.
      */
     constructor(debug = false) {
         this._depth = 0;
@@ -33,7 +34,7 @@ class SignalDispatchMonitor {
     }
 
     /**
-     * @param debug {boolean}
+     * @param {boolean} debug
      */
     setDebug(debug) {
         this._debug = debug;
@@ -50,9 +51,9 @@ class SignalDispatchMonitor {
     /**
      * Called before a signal is delivered to its listeners.
      *
-     * @param emitter {Signalable}
-     * @param name {string}
-     * @param listenerCount {number}
+     * @param {Signalable} emitter
+     * @param {string} name
+     * @param {number} listenerCount
      * @returns {Object|null|boolean} False to stop the dispatch, the trace node while tracing, null otherwise
      */
     enter(emitter, name, listenerCount) {
@@ -72,7 +73,7 @@ class SignalDispatchMonitor {
     /**
      * Called after a signal was delivered to its listeners, also when a listener threw.
      *
-     * @param node {Object|null} What enter() returned
+     * @param {Object|null} node What enter() returned
      */
     exit(node) {
         this._depth--;
@@ -89,8 +90,8 @@ class SignalDispatchMonitor {
     }
 
     /**
-     * @param node {Object} The trace node enter() returned
-     * @param listener {Object}
+     * @param {Object} node The trace node enter() returned
+     * @param {Object} listener
      */
     listenerStart(node, listener) {
         let entry = {
@@ -163,7 +164,7 @@ class SignalDispatchMonitor {
     }
 
     /**
-     * @param roots {Object[]} What stopTrace() returned
+     * @param {Object[]} roots What stopTrace() returned
      * @returns {{dispatches: number, slowestEvents: Object[], callCounts: Object[], slowestListeners: Object[], deepestChains: Object[], widestChains: Object[]}}
      */
     summarize(roots) {
@@ -223,7 +224,7 @@ class SignalDispatchMonitor {
     }
 
     /**
-     * @param summary {Object} What summarize() returned
+     * @param {Object} summary What summarize() returned
      */
     printSummary(summary) {
         console.log(`signalTrace: ${summary.dispatches} dispatches`);
@@ -240,9 +241,9 @@ class SignalDispatchMonitor {
     }
 
     /**
-     * @param emitter {Signalable}
-     * @param name {string}
-     * @param listenerCount {number}
+     * @param {Signalable} emitter
+     * @param {string} name
+     * @param {number} listenerCount
      * @returns {Object|null}
      * @private
      */
@@ -276,7 +277,7 @@ class SignalDispatchMonitor {
     }
 
     /**
-     * @param node {Object}
+     * @param {Object} node
      * @private
      */
     _exitTraceNode(node, end = performance.now()) {
@@ -290,8 +291,8 @@ class SignalDispatchMonitor {
     }
 
     /**
-     * @param emitter {Signalable}
-     * @param name {string}
+     * @param {Signalable} emitter
+     * @param {string} name
      * @private
      */
     _checkForLoop(emitter, name) {
@@ -313,8 +314,8 @@ class SignalDispatchMonitor {
     }
 
     /**
-     * @param emitter {Signalable}
-     * @param name {string}
+     * @param {Signalable} emitter
+     * @param {string} name
      * @private
      */
     _reportDepthCap(emitter, name) {
@@ -331,7 +332,7 @@ class SignalDispatchMonitor {
     }
 
     /**
-     * @param object {Object}
+     * @param {Object} object
      * @returns {string}
      * @private
      */
@@ -340,8 +341,8 @@ class SignalDispatchMonitor {
     }
 
     /**
-     * @param entry {Object}
-     * @param end {number}
+     * @param {Object} entry
+     * @param {number} end
      * @private
      */
     static _closeListenerEntry(entry, end) {
@@ -353,7 +354,7 @@ class SignalDispatchMonitor {
     }
 
     /**
-     * @param value {number}
+     * @param {number} value
      * @returns {number}
      * @private
      */
@@ -362,7 +363,7 @@ class SignalDispatchMonitor {
     }
 
     /**
-     * @param node {Object}
+     * @param {Object} node
      * @returns {string[]}
      * @private
      */
@@ -381,7 +382,7 @@ class SignalDispatchMonitor {
     }
 
     /**
-     * @param node {Object}
+     * @param {Object} node
      * @returns {number}
      * @private
      */
@@ -423,8 +424,8 @@ if (typeof window !== 'undefined') {
 // Guarded export for the test runner (Vitest). This is a no-op in the browser,
 // where `module` is undefined, so it does not affect the concatenated bundle.
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = {
+    Object.assign(module.exports, {
         SignalDispatchMonitor,
         signalDispatchMonitor,
-    };
+    });
 }

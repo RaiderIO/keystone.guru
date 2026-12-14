@@ -1,3 +1,4 @@
+// @ts-nocheck
 class DungeonFloorSwitchMarkerMapObjectGroup extends MapObjectGroup {
     constructor(manager, editable) {
         super(manager, MAP_OBJECT_GROUP_DUNGEON_FLOOR_SWITCH_MARKER, editable);
@@ -37,10 +38,10 @@ class DungeonFloorSwitchMarkerMapObjectGroup extends MapObjectGroup {
 
     /**
      *
-     * @param sourceFloorId {Number}
-     * @param targetFloorId {Number}
-     * @param latLng {L.latLng|null}
-     * @param facade {Boolean}
+     * @param {Number} sourceFloorId
+     * @param {Number} targetFloorId
+     * @param {L.latLng|null} latLng
+     * @param {Boolean} facade
      * @private
      */
     _findMarkerByTargetFloorId(sourceFloorId, targetFloorId, latLng, facade = false) {
@@ -83,10 +84,10 @@ class DungeonFloorSwitchMarkerMapObjectGroup extends MapObjectGroup {
 
     /**
      * Get the closest floor switch marker to a specific floor, on a lat lng on the current floor
-     * @param floorId {Number}
-     * @param targetFloorId {Number}
-     * @param latLng {L.latLng|null}
-     * @param facade {Boolean}
+     * @param {Number} floorId
+     * @param {Number} targetFloorId
+     * @param {L.latLng|null} latLng
+     * @param {Boolean} facade
      */
     getClosestMarker(floorId, targetFloorId, latLng = null, facade = false) {
         let result = this._findMarkerByTargetFloorId(floorId, targetFloorId, latLng, facade);

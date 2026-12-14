@@ -1,3 +1,4 @@
+// @ts-nocheck
 class LiveSessionEnemy extends Enemy {
     constructor(map, layer) {
         super(map, layer);
@@ -16,7 +17,7 @@ class LiveSessionEnemy extends Enemy {
     }
 
     /**
-     * @param value {boolean}
+     * @param {boolean} value
      */
     setKilled(value) {
         console.assert(this instanceof LiveSessionEnemy, 'this is not a LiveSessionEnemy', this);
@@ -34,7 +35,7 @@ class LiveSessionEnemy extends Enemy {
     }
 
     /**
-     * @param value {boolean}
+     * @param {boolean} value
      */
     setObsolete(value) {
         console.assert(this instanceof LiveSessionEnemy, 'this is not a LiveSessionEnemy', this);
@@ -52,7 +53,7 @@ class LiveSessionEnemy extends Enemy {
     }
 
     /**
-     * @param killZoneId {Number|null}
+     * @param {Number|null} killZoneId
      */
     setOverpulledKillZoneId(killZoneId) {
         console.assert(this instanceof LiveSessionEnemy, 'this is not a LiveSessionEnemy', this);
@@ -82,7 +83,7 @@ class LiveSessionEnemy extends Enemy {
     }
 
     /**
-     * @param value {boolean}
+     * @param {boolean} value
      */
     setInCombat(value) {
         console.assert(this instanceof LiveSessionEnemy, 'this is not a LiveSessionEnemy', this);
@@ -120,7 +121,7 @@ class LiveSessionEnemy extends Enemy {
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = {
+    Object.assign(module.exports, {
         LiveSessionEnemy,
-    };
+    });
 }

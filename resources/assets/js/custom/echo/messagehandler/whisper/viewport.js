@@ -1,3 +1,4 @@
+// @ts-nocheck
 class ViewPortHandler extends WhisperMessageHandler {
 
     constructor(echo) {
@@ -25,7 +26,7 @@ class ViewPortHandler extends WhisperMessageHandler {
     }
 
     /**
-     * @param viewPortReceivedEvent {Object}
+     * @param {Object} viewPortReceivedEvent
      * @private
      */
     _onReceive(viewPortReceivedEvent) {
@@ -53,5 +54,5 @@ class ViewPortHandler extends WhisperMessageHandler {
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = ViewPortHandler;
+    Object.assign(module, {exports: ViewPortHandler});
 }

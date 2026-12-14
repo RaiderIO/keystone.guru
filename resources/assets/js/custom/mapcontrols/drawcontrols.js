@@ -1,3 +1,4 @@
+// @ts-nocheck
 // The mode handlers are generated from the editor's tool list (DrawControls#_getTools()), passed in as `tools`.
 L.DrawToolbar.prototype.getModeHandlers = function (map) {
     return (this.options.tools ?? []).map((tool) => {
@@ -38,8 +39,8 @@ L.EditToolbar.prototype._checkDisabled = function () {
  * Prefixes each action button's text with a Font Awesome icon, picked by the action's callback since
  * Leaflet.draw gives its actions no other identity.
  *
- * @param actions {Object[]}
- * @param iconsByCallback {Map<Function, String>}
+ * @param {Object[]} actions
+ * @param {Map<Function, String>} iconsByCallback
  * @returns {Object[]}
  */
 function _withActionIcons(actions, iconsByCallback) {
@@ -233,7 +234,7 @@ class DrawControls extends MapControl {
     }
 
     /**
-     * @param tool {DrawTool}
+     * @param {DrawTool} tool
      * @returns {String} Every key of the tool, for in a tooltip
      * @private
      */
@@ -242,7 +243,7 @@ class DrawControls extends MapControl {
     }
 
     /**
-     * @param tool {DrawTool}
+     * @param {DrawTool} tool
      * @returns {String} The tool's tooltip: what it does, then every key of the tool as a keycap
      * @private
      */
@@ -256,7 +257,7 @@ class DrawControls extends MapControl {
     }
 
     /**
-     * @param tool {DrawTool}
+     * @param {DrawTool} tool
      * @returns {String} The key shown on the tool's button
      * @private
      */
@@ -265,7 +266,7 @@ class DrawControls extends MapControl {
     }
 
     /**
-     * @param tool {DrawTool}
+     * @param {DrawTool} tool
      * @returns {String} The tool's label, plus its hotkeys when it has any
      * @private
      */
@@ -277,7 +278,7 @@ class DrawControls extends MapControl {
     }
 
     /**
-     * @param tool {DrawTool}
+     * @param {DrawTool} tool
      * @returns {String} Every key of the tool, in aria-keyshortcuts syntax
      * @private
      */
@@ -286,7 +287,7 @@ class DrawControls extends MapControl {
     }
 
     /**
-     * @param tool {DrawTool|null}
+     * @param {DrawTool|null} tool
      * @returns {String} The contents of the snackbar shown while the tool is active
      * @private
      */
@@ -307,7 +308,7 @@ class DrawControls extends MapControl {
 
     /**
      * Gets the newly generated options for the drawing control.
-     * @param tools {DrawTool[]}
+     * @param {DrawTool[]} tools
      * @returns object
      * @protected
      */
@@ -334,10 +335,10 @@ class DrawControls extends MapControl {
 
     /**
      * Get HTML that should be placed inside a button that is used for interaction with the route.
-     * @param faIconClass {String}
-     * @param text {String}
-     * @param hotkey {String}
-     * @param btnType {String}
+     * @param {String} faIconClass
+     * @param {String} text
+     * @param {String} hotkey
+     * @param {String} btnType
      * @returns {String}
      * @private
      */
@@ -503,8 +504,8 @@ class DrawControls extends MapControl {
     }
 
     /**
-     * @param $container {jQuery}
-     * @param tool {DrawTool}
+     * @param {jQuery} $container
+     * @param {DrawTool} tool
      * @returns {jQuery}
      * @private
      */
@@ -522,8 +523,8 @@ class DrawControls extends MapControl {
     }
 
     /**
-     * @param group {String}
-     * @param firstTool {DrawTool}
+     * @param {String} group
+     * @param {DrawTool} firstTool
      * @returns {jQuery}
      * @private
      */
@@ -599,7 +600,7 @@ class DrawControls extends MapControl {
     }
 
     /**
-     * @param $group {jQuery}
+     * @param {jQuery} $group
      * @returns {jQuery} The tool buttons in the group's flyout
      * @private
      */
@@ -608,8 +609,8 @@ class DrawControls extends MapControl {
     }
 
     /**
-     * @param $group {jQuery}
-     * @param focusTool {Boolean} Move focus to the active tool of the group, or its first one
+     * @param {jQuery} $group
+     * @param {Boolean} focusTool Move focus to the active tool of the group, or its first one
      * @private
      */
     _openToolGroup($group, focusTool) {
@@ -668,7 +669,7 @@ class DrawControls extends MapControl {
 
     /**
      * Renders every tool's button in the order of the tool list; grouped tools go in their group's flyout.
-     * @param tools {DrawTool[]}
+     * @param {DrawTool[]} tools
      * @private
      */
     _addControlSetupToolButtons(tools) {
@@ -816,5 +817,5 @@ class DrawControls extends MapControl {
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = {DrawControls};
+    Object.assign(module.exports, {DrawControls});
 }

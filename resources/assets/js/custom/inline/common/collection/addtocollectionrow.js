@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * A collection as the "Add to collection…" dialog lists it, for one dungeon route: what the collection covers, whether
  * the route is in it and, when it is not, whether it may be added. Everything shown is worded here from the data the
@@ -147,5 +148,5 @@ class AddToCollectionRow {
 // Guarded export for the test runner (Vitest). This is a no-op in the browser,
 // where `module` is undefined, so it does not affect the concatenated bundle.
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = {AddToCollectionRow};
+    Object.assign(module.exports, {AddToCollectionRow});
 }

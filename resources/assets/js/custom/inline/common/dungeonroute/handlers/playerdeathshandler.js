@@ -1,3 +1,4 @@
+// @ts-nocheck
 class PlayerDeathsHandler {
     constructor(min, max) {
         this.min = min;

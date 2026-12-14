@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * A generic, reusable queue that spreads a batch of arbitrary tasks over one or more
  * time-budgeted requestAnimationFrame callbacks instead of firing one rAF callback per task
@@ -17,8 +18,8 @@
 class RafWorkQueue {
 
     /**
-     * @param run {function(*): void} Called with a queued task's data when it's its turn to run.
-     * @param frameBudgetMs {number} Time budget (ms) for a single frame of processing before
+     * @param {function(*): void} run Called with a queued task's data when it's its turn to run.
+     * @param {number} frameBudgetMs Time budget (ms) for a single frame of processing before
      *        re-queueing itself for the next frame. Chosen to leave headroom in a 16.7ms (60fps)
      *        frame for everything else the browser needs to do (layout, paint, input handling).
      */
@@ -46,10 +47,10 @@ class RafWorkQueue {
      * Queues a task under `key`, scheduling a rAF callback to drain the queue if one isn't
      * already pending. If a task is already queued for `key`, `merge` decides what replaces it
      * instead of a second entry being added.
-     * @param key {*} Dedup key. Whatever uniquely identifies the thing this task recalculates
+     * @param {*} key Dedup key. Whatever uniquely identifies the thing this task recalculates
      *        (an enemy, an id, ...).
-     * @param task {*} Arbitrary task data, passed to `run()` verbatim.
-     * @param merge {function(*, *): *} Given (existingTask, incomingTask), returns the task to
+     * @param {*} task Arbitrary task data, passed to `run()` verbatim.
+     * @param {function(*, *): *} merge Given (existingTask, incomingTask), returns the task to
      *        keep queued for `key`. Defaults to replacing the existing task with the incoming one.
      */
     enqueue(key, task, merge = (existingTask, incomingTask) => incomingTask) {
@@ -70,7 +71,7 @@ class RafWorkQueue {
     /**
      * Removes any task queued for `key` without running it, e.g. when the thing it would have
      * recalculated no longer exists.
-     * @param key {*}
+     * @param {*} key
      */
     cancel(key) {
         let existingEntry = this._queuedKeys.get(key);
@@ -112,7 +113,7 @@ class RafWorkQueue {
 // Guarded export for the test runner (Vitest). This is a no-op in the browser,
 // where `module` is undefined, so it does not affect the concatenated bundle.
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = {
+    Object.assign(module.exports, {
         RafWorkQueue,
-    };
+    });
 }

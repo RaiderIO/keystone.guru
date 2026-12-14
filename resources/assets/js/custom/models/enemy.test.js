@@ -160,7 +160,7 @@ function makeFakeLayer() {
 
 /**
  * The enemy map object group as Enemy sees it: canvas rendered only when there is a canvas path.
- * @param canvasPath {Object|null}
+ * @param {Object|null} canvasPath
  */
 function makeFakeMapObjectGroupManager(canvasPath = null) {
     return {

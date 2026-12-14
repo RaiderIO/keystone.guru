@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  @typedef {Object} CommonCollectionAddtocollectionOptions
  @property {string} triggerSelector    Elements carrying a data-publickey that open the dialog for that route.
@@ -258,5 +259,5 @@ class CommonCollectionAddtocollection extends InlineCode {
 // Guarded export for the test runner (Vitest). This is a no-op in the browser,
 // where `module` is undefined, so it does not affect the concatenated bundle.
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = {CommonCollectionAddtocollection};
+    Object.assign(module.exports, {CommonCollectionAddtocollection});
 }

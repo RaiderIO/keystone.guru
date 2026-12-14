@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * @typedef {Object} DungeonrouteLivesessionOptions
  * @property {string} stopLiveSessionSelector

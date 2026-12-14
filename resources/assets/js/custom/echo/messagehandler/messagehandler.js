@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * @property {EchoHandler} echo
  * @property {String} message
@@ -9,8 +10,8 @@ class MessageHandler extends Signalable {
     });
 
     /**
-     * @param echo {EchoHandler}
-     * @param message {String}
+     * @param {EchoHandler} echo
+     * @param {String} message
      */
     constructor(echo, message) {
         super();
@@ -30,7 +31,7 @@ class MessageHandler extends Signalable {
 
     /**
      *
-     * @param presenceChannel {Channel}
+     * @param {Channel} presenceChannel
      */
     setup(presenceChannel) {
         console.assert(this instanceof MessageHandler, 'this is not a MessageHandler', this);
@@ -41,7 +42,7 @@ class MessageHandler extends Signalable {
     }
 
     /**
-     * @param e {Object}
+     * @param {Object} e
      */
     onReceive(e) {
         console.assert(this instanceof MessageHandler, 'this is not a MessageHandler', this);
@@ -67,5 +68,5 @@ class MessageHandler extends Signalable {
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = MessageHandler;
+    Object.assign(module, {exports: MessageHandler});
 }

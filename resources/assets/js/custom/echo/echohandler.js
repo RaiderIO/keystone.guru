@@ -1,3 +1,4 @@
+// @ts-nocheck
 const ECHO_STATUS_CONNECTED = 'connected';
 const ECHO_STATUS_DISCONNECTED = 'connecting';
 
@@ -144,7 +145,7 @@ class EchoHandler extends Signalable {
 
     /**
      * Gets a user by its name.
-     * @param publicKey {String} The public key of the user.
+     * @param {String} publicKey The public key of the user.
      * @returns {EchoUser}
      */
     getUserByPublicKey(publicKey) {
@@ -163,7 +164,7 @@ class EchoHandler extends Signalable {
 
     /**
      * Gets the color of a specific user.
-     * @param publicKey {String}
+     * @param {String} publicKey
      * @returns {string}
      */
     getUserColor(publicKey) {
@@ -175,8 +176,8 @@ class EchoHandler extends Signalable {
 
     /**
      * Sets a user's color.
-     * @param publicKey {String} The user's public key.
-     * @param color {string} The new color of the user.
+     * @param {String} publicKey The user's public key.
+     * @param {string} color The new color of the user.
      */
     setUserColorByPublicKey(publicKey, color) {
         console.assert(this instanceof EchoHandler, 'this is not an Echohandler', this);
@@ -190,7 +191,7 @@ class EchoHandler extends Signalable {
     /**
      * Starts following the user around so that you're hands free (or turn it off).
      *
-     * @param publicKey {String}
+     * @param {String} publicKey
      */
     followUserByPublicKey(publicKey) {
         console.assert(this instanceof EchoHandler, 'this is not an Echohandler', this);
@@ -257,7 +258,7 @@ class EchoHandler extends Signalable {
 
     /**
      *
-     * @param mousePositionReceivedEvent {Object}
+     * @param {Object} mousePositionReceivedEvent
      */
     onMousePositionReceived(mousePositionReceivedEvent) {
         console.assert(this instanceof EchoHandler, 'this is not an Echohandler', this);
@@ -282,7 +283,7 @@ class EchoHandler extends Signalable {
 
     /**
      * Adds a user to the internal list
-     * @param rawUser {object}
+     * @param {object} rawUser
      * @private
      */
     _addUser(rawUser) {
@@ -299,7 +300,7 @@ class EchoHandler extends Signalable {
 
     /**
      * Removes a user from the internal list
-     * @param rawUser {object}
+     * @param {object} rawUser
      * @private
      */
     _removeUser(rawUser) {
@@ -319,5 +320,5 @@ class EchoHandler extends Signalable {
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = EchoHandler;
+    Object.assign(module, {exports: EchoHandler});
 }

@@ -1,3 +1,4 @@
+// @ts-nocheck
 class RowElement extends Signalable {
 
     constructor(killZonesSidebar, handlebarsTemplate) {
@@ -45,8 +46,8 @@ class RowElement extends Signalable {
 
     /**
      *
-     * @param $targetContainer {jQuery}
-     * @param $after {jQuery}
+     * @param {jQuery} $targetContainer
+     * @param {jQuery} $after
      */
     render($targetContainer, $after = null) {
         if ($after !== null) {

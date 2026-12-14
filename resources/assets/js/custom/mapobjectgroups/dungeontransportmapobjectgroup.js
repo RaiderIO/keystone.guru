@@ -1,3 +1,4 @@
+// @ts-nocheck
 class DungeonTransportMapObjectGroup extends MapObjectGroup {
     constructor(manager, editable) {
         super(manager, MAP_OBJECT_GROUP_DUNGEON_TRANSPORT, editable);

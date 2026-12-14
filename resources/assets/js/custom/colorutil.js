@@ -1,3 +1,4 @@
+// @ts-nocheck
 
 
 const randomColor = () => {
@@ -10,7 +11,7 @@ const randomColor = () => {
 };
 
 /**
- * @param color {*}
+ * @param {*} color
  * @returns {boolean} True when the color is a #rgb or #rrggbb hex color string.
  */
 function isHexColor(color) {
@@ -18,8 +19,8 @@ function isHexColor(color) {
 }
 
 /**
- * @param color {*}
- * @param fallback {string}
+ * @param {*} color
+ * @param {string} fallback
  * @returns {string} The color when it is a valid hex color, the fallback otherwise.
  */
 function sanitizeHexColor(color, fallback = '#000') {
@@ -77,7 +78,7 @@ function _componentToHex(c) {
 }
 
 /**
- * @param rgb {{r: int, g: int, b: int, a: int}}
+ * @param {{r: int, g: int, b: int, a: int}} rgb
  * @returns {string}
  */
 function rgbToHex(rgb) {
@@ -183,7 +184,7 @@ function pickHexFromHandlers(handlers, weight) {
 // Guarded export for the test runner (Vitest). This is a no-op in the browser,
 // where `module` is undefined, so it does not affect the concatenated bundle.
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = {
+    Object.assign(module.exports, {
         randomColor,
         isHexColor,
         sanitizeHexColor,
@@ -196,5 +197,5 @@ if (typeof module !== 'undefined' && module.exports) {
         hsv2rgb,
         rgb2hsv,
         hex2name,
-    };
+    });
 }

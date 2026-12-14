@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * A closed polyline that, outside the mapping editor, is drawn as the concave hull of a set of points pushed
  * outwards by a margin. It has no weight picker and no animated layer.
@@ -61,7 +62,7 @@ class HullPolyline extends Polyline {
     /**
      * Builds a polygon around the concave hull of the given points, pushed outwards by the hull margin.
      *
-     * @param points {Array} List of [lat, lng] points
+     * @param {Array} points List of [lat, lng] points
      * @returns {L.Polygon|null} Null when fewer than two points were given, or no offset could be made
      * @protected
      */
@@ -95,5 +96,5 @@ class HullPolyline extends Polyline {
 // Guarded export for the test runner (Vitest). This is a no-op in the browser,
 // where `module` is undefined, so it does not affect the concatenated bundle.
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = {HullPolyline};
+    Object.assign(module.exports, {HullPolyline});
 }

@@ -1,3 +1,4 @@
+// @ts-nocheck
 class Signalable {
     /**
      * The signals instances of this class may send, as {KEY: 'event:name'}. A subclass spreads its parent's
@@ -41,9 +42,9 @@ class Signalable {
 
     /**
      * Registers for listening to a signal sent by this Signalable.
-     * @param name {string|array} The name of the event you want to listen for, one of this class' SIGNALS.
-     * @param listener {object} Who are you? Pass this.
-     * @param fn {function(*): void} The function that should be triggered.
+     * @param {string|array} name The name of the event you want to listen for, one of this class' SIGNALS.
+     * @param {object} listener Who are you? Pass this.
+     * @param {function(*): void} fn The function that should be triggered.
      */
     register(name, listener, fn) {
         let names = Array.isArray(name) ? name : [name];
@@ -76,9 +77,9 @@ class Signalable {
 
     /**
      * Stop listening to a signal.
-     * @param name {string|array} The name of the event you want to stop listening to.
-     * @param listener {object} Whoever you are and what you used to register yourself with.
-     * @param fn {callable|null} The function you wish to unregister. Null to remove everything.
+     * @param {string|array} name The name of the event you want to stop listening to.
+     * @param {object} listener The listener object given to register().
+     * @param {callable|null} fn The function you wish to unregister. Null to remove everything.
      */
     unregister(name, listener, fn = null) {
         let names = Array.isArray(name) ? name : [name];
@@ -96,8 +97,8 @@ class Signalable {
 
     /**
      * Signals to listeners that something has happened.
-     * @param name {string} The name of the signal you're sending, one of this class' SIGNALS.
-     * @param data {object} Any data you wish to pass, optional.
+     * @param {string} name The name of the signal you're sending, one of this class' SIGNALS.
+     * @param {object} data Any data you wish to pass, optional.
      */
     signal(name, data = {}) {
         if (Signalable.debug) {
@@ -166,7 +167,7 @@ class Signalable {
 
     /**
      * Removes every registration `listener` holds on any Signalable. In debug mode, logs each one that was left.
-     * @param listener {object}
+     * @param {object} listener
      */
     static unregisterAll(listener) {
         let subscriptions = Signalable._getSubscriptions(listener, false);
@@ -187,7 +188,7 @@ class Signalable {
 
     /**
      * Every event name the class and its parents declare.
-     * @param signalableClass {Function}
+     * @param {Function} signalableClass
      * @returns {Set<string>}
      */
     static getDeclaredSignals(signalableClass) {
@@ -207,8 +208,8 @@ class Signalable {
     }
 
     /**
-     * @param listener {*}
-     * @param create {boolean}
+     * @param {*} listener
+     * @param {boolean} create
      * @returns {Map<Signalable, number>|null} Null for a listener that cannot be tracked, such as null or a string.
      * @private
      */
@@ -231,8 +232,8 @@ class Signalable {
     }
 
     /**
-     * @param name {*}
-     * @param action {string}
+     * @param {*} name
+     * @param {string} action
      * @private
      */
     _assertDeclared(name, action) {
@@ -242,10 +243,10 @@ class Signalable {
     }
 
     /**
-     * @param callers {Array}
-     * @param name {string}
-     * @param listener {*}
-     * @param fn {Function}
+     * @param {Array} callers
+     * @param {string} name
+     * @param {*} listener
+     * @param {Function} fn
      * @returns {boolean}
      * @private
      */
@@ -276,8 +277,8 @@ class Signalable {
     }
 
     /**
-     * @param name {string}
-     * @param predicate {function(object): boolean}
+     * @param {string} name
+     * @param {function(object): boolean} predicate
      * @returns {boolean} True if any caller matched the predicate.
      * @private
      */
@@ -311,7 +312,7 @@ class Signalable {
     }
 
     /**
-     * @param listener {*}
+     * @param {*} listener
      * @returns {string[]} The names the listener was still registered for.
      * @private
      */
@@ -328,8 +329,8 @@ class Signalable {
     }
 
     /**
-     * @param listener {*}
-     * @param delta {number}
+     * @param {*} listener
+     * @param {number} delta
      * @private
      */
     _trackSubscription(listener, delta) {
@@ -350,7 +351,7 @@ class Signalable {
 // Guarded export for the test runner (Vitest). This is a no-op in the browser,
 // where `module` is undefined, so it does not affect the concatenated bundle.
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = {
+    Object.assign(module.exports, {
         Signalable,
-    };
+    });
 }

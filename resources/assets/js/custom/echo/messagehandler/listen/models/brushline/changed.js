@@ -1,3 +1,4 @@
+// @ts-nocheck
 class BrushlineChangedHandler extends ModelChangedHandler {
 
     constructor(echo) {
@@ -12,7 +13,7 @@ class BrushlineChangedHandler extends ModelChangedHandler {
 
     /**
      *
-     * @param e {BrushlineChangedMessage}
+     * @param {BrushlineChangedMessage} e
      * @return boolean
      */
     onReceive(e) {

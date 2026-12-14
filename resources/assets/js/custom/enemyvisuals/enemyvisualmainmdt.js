@@ -1,3 +1,4 @@
+// @ts-nocheck
 class EnemyVisualMainMDT extends EnemyVisualMain {
 
     constructor(enemyvisual) {

@@ -1,3 +1,4 @@
+// @ts-nocheck
 class SearchInlineBase extends InlineCode {
 
     constructor(searchHandler, id, bladePath, options) {
@@ -163,8 +164,8 @@ class SearchInlineBase extends InlineCode {
      * through `queryParameters` (npc_id on the enemy failures search) would otherwise be preserved forever once it
      * had been written, even after the search stopped sending it.
      *
-     * @param searchParams {SearchParams}
-     * @param blacklist {Array}
+     * @param {SearchParams} searchParams
+     * @param {Array} blacklist
      * @protected
      */
     _updateUrl(searchParams, blacklist = []) {
@@ -207,8 +208,8 @@ class SearchInlineBase extends InlineCode {
     }
 
     /**
-     * @param options {Object}
-     * @param queryParameters {Object}
+     * @param {Object} options
+     * @param {Object} queryParameters
      * @param queryParametersUrlBlacklist
      * @protected
      */
@@ -234,5 +235,5 @@ class SearchInlineBase extends InlineCode {
 // Guarded export for the test runner (Vitest). This is a no-op in the browser,
 // where `module` is undefined, so it does not affect the concatenated bundle.
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = {SearchInlineBase};
+    Object.assign(module.exports, {SearchInlineBase});
 }

@@ -1,3 +1,4 @@
+// @ts-nocheck
 class PolygonMapObjectGroup extends MapObjectGroup {
     constructor(manager, names, editable) {
         super(manager, names, editable);
@@ -16,7 +17,7 @@ class PolygonMapObjectGroup extends MapObjectGroup {
 
     /**
      * Converts vertices_json to a list of L.LatLngs
-     * @param remoteMapObject {Object}
+     * @param {Object} remoteMapObject
      * @returns {[]}
      * @protected
      */

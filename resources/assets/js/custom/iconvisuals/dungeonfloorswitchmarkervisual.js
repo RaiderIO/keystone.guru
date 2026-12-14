@@ -1,3 +1,4 @@
+// @ts-nocheck
 let defaultDungeonFloorSwitchIconSettings = {iconSize: [32, 32], tooltipAnchor: [0, -16], popupAnchor: [0, -16]};
 let LeafletDungeonFloorSwitchIcon = new L.divIcon($.extend({className: 'door_icon'}, defaultDungeonFloorSwitchIconSettings));
 let LeafletDungeonFloorSwitchIconUp = new L.divIcon($.extend({className: 'door_up_icon'}, defaultDungeonFloorSwitchIconSettings));
@@ -45,9 +46,9 @@ let LeafletDungeonFloorSwitchMarkerRight = L.Marker.extend({
  */
 class DungeonFloorSwitchMarkerVisual extends IconVisual {
     /**
-     * @param fromLatLng {L.LatLng} Where this marker is
-     * @param toLatLng {L.LatLng} Where its linked marker is
-     * @param mouseOver {Boolean} True while the cursor is on the marker
+     * @param {L.LatLng} fromLatLng Where this marker is
+     * @param {L.LatLng} toLatLng Where its linked marker is
+     * @param {Boolean} mouseOver True while the cursor is on the marker
      * @returns {L.Polyline}
      */
     createConnectionLayer(fromLatLng, toLatLng, mouseOver) {
@@ -77,8 +78,8 @@ class DungeonFloorSwitchMarkerVisual extends IconVisual {
 // Guarded export for the test runner (Vitest). This is a no-op in the browser,
 // where `module` is undefined, so it does not affect the concatenated bundle.
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = {
+    Object.assign(module.exports, {
         DungeonFloorSwitchMarkerVisual,
         LeafletDungeonFloorSwitchIcon,
-    };
+    });
 }

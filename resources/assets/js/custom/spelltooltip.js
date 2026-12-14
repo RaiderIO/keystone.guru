@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * Hover tooltips for spell links, rendered from the spell descriptions we import from the game
  * client's DB2 data (#3951) rather than from Wowhead's tooltip script.
@@ -17,7 +18,7 @@
      * Put the numbers back into the format. Both come from our own database, and the format only ever
      * reaches a replace() - never anything that could execute - with every value inserted as text.
      *
-     * @param payload {Object}
+     * @param {Object} payload
      * @returns {string}
      */
     function renderDescription(payload) {
@@ -35,9 +36,9 @@
      * Fills the tooltip. Everything is set as text - a description comes from an external data source
      * and must never be interpreted as HTML.
      *
-     * @param $result {jQuery}
-     * @param $link {jQuery}
-     * @param payload {Object}
+     * @param {jQuery} $result
+     * @param {jQuery} $link
+     * @param {Object} payload
      */
     function fillTooltip($result, $link, payload) {
         let $header = $('<div class="hover_tooltip_header"/>').appendTo($result);

@@ -1,8 +1,9 @@
+// @ts-nocheck
 class SearchParams {
     /**
      *
-     * @param filters {SearchFilter[]}
-     * @param queryParameters {{}}
+     * @param {SearchFilter[]} filters
+     * @param {{}} queryParameters
      */
     constructor(filters, queryParameters = {}) {
         this.filters = filters;
@@ -62,5 +63,5 @@ class SearchParams {
 // Guarded export for the test runner (Vitest). This is a no-op in the browser,
 // where `module` is undefined, so it does not affect the concatenated bundle.
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = {SearchParams};
+    Object.assign(module.exports, {SearchParams});
 }

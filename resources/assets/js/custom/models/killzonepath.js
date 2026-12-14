@@ -1,3 +1,4 @@
+// @ts-nocheck
 L.Draw.KillZonePath = L.Draw.Polyline.extend({
     statics: {
         TYPE: 'killzonepath'

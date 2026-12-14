@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * Applies the live state of a live session to the map: once the map object groups have loaded (from the state the
  * map context carried on page load), again for every state broadcast received after that, and for the state fetched
@@ -8,7 +9,7 @@
  */
 class LiveSessionStateManager extends Signalable {
     /**
-     * @param map {DungeonMap}
+     * @param {DungeonMap} map
      */
     constructor(map) {
         super();
@@ -48,7 +49,7 @@ class LiveSessionStateManager extends Signalable {
     /**
      * Takes the state a broadcast carried.
      *
-     * @param data {LiveSessionStateData}
+     * @param {LiveSessionStateData} data
      */
     setState(data) {
         console.assert(this instanceof LiveSessionStateManager, 'this is not a LiveSessionStateManager', this);
@@ -88,7 +89,7 @@ class LiveSessionStateManager extends Signalable {
     }
 
     /**
-     * @param data {LiveSessionStateData}
+     * @param {LiveSessionStateData} data
      * @private
      */
     _storeAndApplyState(data) {
@@ -111,7 +112,7 @@ class LiveSessionStateManager extends Signalable {
     }
 
     /**
-     * @param liveSessionState {LiveSessionState}
+     * @param {LiveSessionState} liveSessionState
      */
     apply(liveSessionState) {
         console.assert(this instanceof LiveSessionStateManager, 'this is not a LiveSessionStateManager', this);
@@ -121,7 +122,7 @@ class LiveSessionStateManager extends Signalable {
     }
 
     /**
-     * @param liveSessionState {LiveSessionState}
+     * @param {LiveSessionState} liveSessionState
      * @private
      */
     _applyToEnemies(liveSessionState) {
@@ -156,7 +157,7 @@ class LiveSessionStateManager extends Signalable {
     }
 
     /**
-     * @param liveSessionState {LiveSessionState}
+     * @param {LiveSessionState} liveSessionState
      * @private
      */
     _applyToPlayers(liveSessionState) {
@@ -199,7 +200,7 @@ class LiveSessionStateManager extends Signalable {
 // Guarded export for the test runner (Vitest). This is a no-op in the browser,
 // where `module` is undefined, so it does not affect the concatenated bundle.
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = {
+    Object.assign(module.exports, {
         LiveSessionStateManager,
-    };
+    });
 }

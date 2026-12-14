@@ -8,7 +8,7 @@ const EnemyForcesManager = require('./enemyforcesmanager');
 
 /**
  * Builds a fake Enemy exposing only what getEnemyForcesForEnemies touches.
- * @param options {{forces?: Number, obsolete?: Boolean, ignored?: Boolean}}
+ * @param {{forces?: Number, obsolete?: Boolean, ignored?: Boolean}} options
  */
 function createEnemy({forces = 0, obsolete = false, ignored = false}) {
     return {
@@ -84,7 +84,7 @@ describe('EnemyForcesManager.getEnemyForcesForEnemies', () => {
 
 /**
  * A bare manager whose signals are recorded instead of dispatched.
- * @param options {{enemyForces?: Number, enemyForcesOverride?: Number|null}}
+ * @param {{enemyForces?: Number, enemyForcesOverride?: Number|null}} options
  */
 function createSignallingManager({enemyForces = 0, enemyForcesOverride = null} = {}) {
     const manager = createManager();
@@ -295,7 +295,7 @@ describe('EnemyForcesManager constructor', () => {
 
     /**
      * Runs the real constructor against a kill zone map object group that records its handlers.
-     * @param mapContext {Object}
+     * @param {Object} mapContext
      */
     function constructManager(mapContext = {}) {
         global.getState = () => ({getMapContext: () => mapContext});

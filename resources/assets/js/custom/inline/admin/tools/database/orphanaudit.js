@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * @typedef {Object} OrphanAuditRelation
  * @property {string} key

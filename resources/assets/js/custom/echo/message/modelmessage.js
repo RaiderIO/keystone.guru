@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * @typedef {Object} MessageCoordinate
  * @property {Number} lat

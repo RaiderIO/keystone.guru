@@ -1,3 +1,4 @@
+// @ts-nocheck
 class SearchFilterSelect extends SearchFilterInput {
     /**
      *
@@ -14,7 +15,7 @@ class SearchFilterSelect extends SearchFilterInput {
 
     /**
      *
-     * @param value {string}
+     * @param {string} value
      */
     setValue(value) {
         if (this.passThrough) {
@@ -30,5 +31,5 @@ class SearchFilterSelect extends SearchFilterInput {
 // Guarded export for the test runner (Vitest). This is a no-op in the browser,
 // where `module` is undefined, so it does not affect the concatenated bundle.
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = {SearchFilterSelect};
+    Object.assign(module.exports, {SearchFilterSelect});
 }

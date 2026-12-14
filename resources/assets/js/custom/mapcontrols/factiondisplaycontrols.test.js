@@ -77,7 +77,7 @@ describe('FactionDisplayControls._visibilityToggled', () => {
     });
 
     /**
-     * @param objects {Object[]}
+     * @param {Object[]} objects
      * @returns {{objects: Object[], setMapObjectVisibility: Function}}
      */
     function fakeGroup(objects) {

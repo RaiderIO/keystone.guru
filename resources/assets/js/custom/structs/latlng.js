@@ -6,9 +6,9 @@
  */
 class LatLng {
     /**
-     * @param lat {Number}
-     * @param lng {Number}
-     * @param floor {Object|null}
+     * @param {Number} lat
+     * @param {Number} lng
+     * @param {Object|null} floor
      */
     constructor(lat = 0, lng = 0, floor = null) {
         this.lat = lat;
@@ -17,7 +17,7 @@ class LatLng {
     }
 
     /**
-     * @param precision {Number|null}
+     * @param {Number|null} precision
      * @returns {Number}
      */
     getLat(precision = null) {
@@ -25,7 +25,7 @@ class LatLng {
     }
 
     /**
-     * @param lat {Number}
+     * @param {Number} lat
      * @returns {LatLng}
      */
     setLat(lat) {
@@ -35,7 +35,7 @@ class LatLng {
     }
 
     /**
-     * @param precision {Number|null}
+     * @param {Number|null} precision
      * @returns {Number}
      */
     getLng(precision = null) {
@@ -43,7 +43,7 @@ class LatLng {
     }
 
     /**
-     * @param lng {Number}
+     * @param {Number} lng
      * @returns {LatLng}
      */
     setLng(lng) {
@@ -60,7 +60,7 @@ class LatLng {
     }
 
     /**
-     * @param floor {Object|null}
+     * @param {Object|null} floor
      * @returns {LatLng}
      */
     setFloor(floor) {
@@ -70,10 +70,10 @@ class LatLng {
     }
 
     /**
-     * @param currentMapCenter {LatLng}
-     * @param currentMapSize {Number}
-     * @param targetMapCenter {LatLng}
-     * @param targetMapSize {Number}
+     * @param {LatLng} currentMapCenter
+     * @param {Number} currentMapSize
+     * @param {LatLng} targetMapCenter
+     * @param {Number} targetMapSize
      * @returns {LatLng}
      */
     scale(currentMapCenter, currentMapSize, targetMapCenter, targetMapSize) {
@@ -97,8 +97,8 @@ class LatLng {
     }
 
     /**
-     * @param centerLatLng {LatLng}
-     * @param degrees {Number}
+     * @param {LatLng} centerLatLng
+     * @param {Number} degrees
      * @returns {LatLng}
      */
     rotate(centerLatLng, degrees) {
@@ -138,8 +138,8 @@ class LatLng {
     }
 
     /**
-     * @param latLng {{lat: Number, lng: Number}}
-     * @param floor {Object|null}
+     * @param {{lat: Number, lng: Number}} latLng
+     * @param {Object|null} floor
      * @returns {LatLng}
      */
     static fromArray(latLng, floor = null) {
@@ -148,5 +148,5 @@ class LatLng {
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = LatLng;
+    Object.assign(module, {exports: LatLng});
 }

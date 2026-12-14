@@ -1,3 +1,4 @@
+// @ts-nocheck
 let LeafletIconUserMousePositionUnknown = L.divIcon({
     html: '<i class="fas fa-icons"></i>',
     iconSize: [32, 32],
@@ -27,8 +28,8 @@ let LeafletIconUserMousePositionMarker = L.Marker.extend({
  */
 class UserMousePositionVisual {
     /**
-     * @param map {DungeonMap}
-     * @param owner {UserMousePositionVisualOwner}
+     * @param {DungeonMap} map
+     * @param {UserMousePositionVisualOwner} owner
      */
     constructor(map, owner) {
         /** @type {DungeonMap} */
@@ -79,8 +80,8 @@ class UserMousePositionVisual {
     }
 
     /**
-     * @param lat {Number}
-     * @param lng {Number}
+     * @param {Number} lat
+     * @param {Number} lng
      */
     setLatLng(lat, lng) {
         this.owner.getVisualLayer().setLatLng(L.latLng(lat, lng));
@@ -90,8 +91,8 @@ class UserMousePositionVisual {
 // Guarded export for the test runner (Vitest). This is a no-op in the browser,
 // where `module` is undefined, so it does not affect the concatenated bundle.
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = {
+    Object.assign(module.exports, {
         UserMousePositionVisual,
         LeafletIconUserMousePositionUnknown,
-    };
+    });
 }

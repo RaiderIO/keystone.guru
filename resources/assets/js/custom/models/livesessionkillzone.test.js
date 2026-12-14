@@ -25,7 +25,7 @@ const {LiveSessionKillZone} = require('./livesessionkillzone');
 /**
  * A live session pull on a bare prototype (Object.create), so the constructor's signal wiring does not run.
  *
- * @param overpulledLatLngs {Array}
+ * @param {Array} overpulledLatLngs
  * @returns {LiveSessionKillZone}
  */
 function buildKillZone(overpulledLatLngs) {

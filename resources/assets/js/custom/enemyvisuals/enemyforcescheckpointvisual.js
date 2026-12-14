@@ -1,3 +1,4 @@
+// @ts-nocheck
 // Used for the cursor preview while placing (and briefly for the layer before refreshPill() swaps
 // in the real pill icon). Deliberately a static glyph, not the pill markup: the pill's content
 // (enemy forces need before entering) isn't known until enemies are assigned to the checkpoint.
@@ -61,7 +62,7 @@ class EnemyForcesCheckpointVisual {
     /**
      * Builds the pill's divIcon with a measured size and centered anchor, so Leaflet re-applies the
      * centering whenever it re-creates the element and leaflet.draw's edit-mode border stays aligned.
-     * @param html {String}
+     * @param {String} html
      * @returns {L.DivIcon}
      * @private
      */
@@ -81,7 +82,7 @@ class EnemyForcesCheckpointVisual {
     /**
      * Renders the pill markup off-screen to learn its size, or null when there is no usable layout
      * (jsdom in tests reports zero sizes - the icon then falls back to Leaflet's uncentered default).
-     * @param html {String}
+     * @param {String} html
      * @returns {Number[]|null}
      * @private
      */
@@ -175,7 +176,7 @@ class EnemyForcesCheckpointVisual {
 
     /**
      * Draws (or removes) the pill for a floor this checkpoint has enemies on but isn't anchored to.
-     * @param html {String}
+     * @param {String} html
      * @private
      */
     _refreshSatellitePill(html) {
@@ -249,8 +250,8 @@ class EnemyForcesCheckpointVisual {
 // Guarded export for the test runner (Vitest). This is a no-op in the browser,
 // where `module` is undefined, so it does not affect the concatenated bundle.
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = {
+    Object.assign(module.exports, {
         EnemyForcesCheckpointVisual,
         LeafletEnemyForcesCheckpointIcon,
-    };
+    });
 }

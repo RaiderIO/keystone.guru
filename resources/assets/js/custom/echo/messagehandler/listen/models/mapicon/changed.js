@@ -1,3 +1,4 @@
+// @ts-nocheck
 class MapIconChangedHandler extends ModelChangedHandler {
 
     constructor(echo) {
@@ -6,7 +7,7 @@ class MapIconChangedHandler extends ModelChangedHandler {
 
     /**
      *
-     * @param e {MapIconChangedMessage}
+     * @param {MapIconChangedMessage} e
      * @return boolean
      */
     onReceive(e) {

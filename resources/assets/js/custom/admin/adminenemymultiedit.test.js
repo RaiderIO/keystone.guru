@@ -26,7 +26,7 @@ Handlebars.registerHelper('ifCond', function (v1, operator, v2, options) {
 });
 
 /**
- * @param name {String}
+ * @param {String} name
  * @returns {Function}
  */
 function compileTemplate(name) {
@@ -159,8 +159,8 @@ function makeMap() {
 }
 
 /**
- * @param map {DungeonMap}
- * @param enemies {Object[]} TestEnemy options
+ * @param {DungeonMap} map
+ * @param {Object[]} enemies TestEnemy options
  * @returns {TestEnemy[]}
  */
 function addEnemies(map, enemies) {
@@ -170,7 +170,7 @@ function addEnemies(map, enemies) {
 }
 
 /**
- * @param name {String}
+ * @param {String} name
  * @returns {jQuery}
  */
 function popupField(name) {

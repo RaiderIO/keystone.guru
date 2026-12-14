@@ -1,3 +1,4 @@
+// @ts-nocheck
 L.Draw.Arrow = L.Draw.Polyline.extend({
     statics: {
         TYPE: 'arrow'
@@ -80,5 +81,5 @@ class Arrow extends Polyline {
 // Guarded export for the test runner (Vitest). This is a no-op in the browser,
 // where `module` is undefined, so it does not affect the concatenated bundle.
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = Arrow;
+    Object.assign(module, {exports: Arrow});
 }

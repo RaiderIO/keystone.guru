@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * @typedef {Object} HeatmapSearchBaseOptions
  * @property {String} stateCookie
@@ -157,7 +158,7 @@ class SearchInlineHeatmapBase extends SearchInlineBase {
     /**
      * Makes sure that if week 1 and 7 are selected, all weeks in between are selected as well.
      *
-     * @param selector {String}
+     * @param {String} selector
      * @protected
      */
     _selectWeeksInBetween(selector) {
@@ -264,5 +265,5 @@ class SearchInlineHeatmapBase extends SearchInlineBase {
 // Guarded export for the test runner (Vitest). This is a no-op in the browser,
 // where `module` is undefined, so it does not affect the concatenated bundle.
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = {SearchInlineHeatmapBase};
+    Object.assign(module.exports, {SearchInlineHeatmapBase});
 }

@@ -1,3 +1,4 @@
+// @ts-nocheck
 let LeafletIconFloorUnion = L.divIcon({
     html: '<i class="fas fa-object-group"></i>',
     iconSize: [32, 32],

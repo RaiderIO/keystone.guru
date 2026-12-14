@@ -56,7 +56,7 @@ const ENEMY_ID = 42;
 /**
  * A real EnemyVisual on a canvas-rendered (or, with canvasRendered false, DOM-rendered) map. Its
  * size refresh is stubbed out: what it draws is covered by the canvas tests and the screenshots.
- * @param canvasRendered {boolean}
+ * @param {boolean} canvasRendered
  */
 function makeEnemyVisual(canvasRendered = true) {
     const handlers = {};

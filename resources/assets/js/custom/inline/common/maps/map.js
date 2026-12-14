@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * @typedef {Object} CommonMapsMapOptions
  * @property {boolean} embed
@@ -515,8 +516,8 @@ class CommonMapsMap extends InlineCode {
 
     /**
      * Bootstrap calls this on every show, so the padding follows the rail as the header shrinks or an ad loads.
-     * @param rail {HTMLElement}
-     * @param defaultConfig {Object} Bootstrap's own Popper config for the dropdown
+     * @param {HTMLElement} rail
+     * @param {Object} defaultConfig Bootstrap's own Popper config for the dropdown
      * @returns {Object}
      * @private
      */
@@ -956,7 +957,7 @@ class CommonMapsMap extends InlineCode {
     }
 
     /**
-     * @param floorIdPageLoadRequiredEvent {Object}
+     * @param {Object} floorIdPageLoadRequiredEvent
      * @private
      */
     _onFloorIdPageLoadRequired(floorIdPageLoadRequiredEvent) {
@@ -966,7 +967,7 @@ class CommonMapsMap extends InlineCode {
     }
 
     /**
-     * @param floor {Object}
+     * @param {Object} floor
      * @returns {string}
      * @private
      */
@@ -1088,7 +1089,7 @@ class CommonMapsMap extends InlineCode {
 // Guarded export for the test runner (Vitest). This is a no-op in the browser,
 // where `module` is undefined, so it does not affect the concatenated bundle.
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = {
+    Object.assign(module.exports, {
         CommonMapsMap,
-    };
+    });
 }

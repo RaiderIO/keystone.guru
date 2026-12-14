@@ -25,7 +25,7 @@ const {EnemyForcesCheckpointEnemySelection} = require('./enemyforcescheckpointen
  * Runs `_refreshSnackbar()` against a hand-rolled `this`, so no constructor (and none of its snackbar
  * / Leaflet wiring) has to run, and returns the text written into each snackbar element by selector.
  *
- * @param name {String|null}
+ * @param {String|null} name
  * @returns {Object<String, String>}
  */
 function refreshSnackbar(name) {

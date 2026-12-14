@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * Converts between the four coordinate planes the site works in: facade map lat/lng, per-floor map
  * lat/lng, and in-game x/y.
@@ -14,7 +15,7 @@
  */
 class CoordinatesService {
     /**
-     * @param mapContext {MapContext}
+     * @param {MapContext} mapContext
      */
     constructor(mapContext) {
         this.mapContext = mapContext;
@@ -22,7 +23,7 @@ class CoordinatesService {
     }
 
     /**
-     * @param latLng {LatLng}
+     * @param {LatLng} latLng
      * @returns {IngameXY}
      */
     calculateIngameLocationForMapLocation(latLng) {
@@ -49,7 +50,7 @@ class CoordinatesService {
     }
 
     /**
-     * @param ingameXY {IngameXY}
+     * @param {IngameXY} ingameXY
      * @returns {LatLng}
      */
     calculateMapLocationForIngameLocation(ingameXY) {
@@ -82,8 +83,8 @@ class CoordinatesService {
      * the returned floor with the one they passed in; the PHP side behaves identically and
      * AjaxKillZoneController relies on it.
      *
-     * @param latLng {LatLng}
-     * @param forceFloor {Object|null}
+     * @param {LatLng} latLng
+     * @param {Object|null} forceFloor
      * @returns {LatLng}
      */
     convertFacadeMapLocationToMapLocation(latLng, forceFloor = null) {
@@ -147,8 +148,8 @@ class CoordinatesService {
     }
 
     /**
-     * @param latLng {LatLng}
-     * @param forceFloorUnion {Object|null}
+     * @param {LatLng} latLng
+     * @param {Object|null} forceFloorUnion
      * @returns {LatLng}
      */
     convertMapLocationToFacadeMapLocation(latLng, forceFloorUnion = null) {
@@ -190,10 +191,10 @@ class CoordinatesService {
     }
 
     /**
-     * @param x1 {Number}
-     * @param x2 {Number}
-     * @param y1 {Number}
-     * @param y2 {Number}
+     * @param {Number} x1
+     * @param {Number} x2
+     * @param {Number} y1
+     * @param {Number} y2
      * @returns {Number}
      */
     distanceBetweenPoints(x1, x2, y1, y2) {
@@ -205,10 +206,10 @@ class CoordinatesService {
     }
 
     /**
-     * @param latLngA1 {LatLng}
-     * @param latLngA2 {LatLng}
-     * @param latLngB1 {LatLng}
-     * @param latLngB2 {LatLng}
+     * @param {LatLng} latLngA1
+     * @param {LatLng} latLngA2
+     * @param {LatLng} latLngB1
+     * @param {LatLng} latLngB2
      * @returns {LatLng|null}
      */
     intersection(latLngA1, latLngA2, latLngB1, latLngB2) {
@@ -250,8 +251,8 @@ class CoordinatesService {
     }
 
     /**
-     * @param latLngA {LatLng}
-     * @param latLngB {LatLng}
+     * @param {LatLng} latLngA
+     * @param {LatLng} latLngB
      * @returns {Number}
      */
     distance(latLngA, latLngB) {
@@ -259,8 +260,8 @@ class CoordinatesService {
     }
 
     /**
-     * @param ingameXYA {IngameXY}
-     * @param ingameXYB {IngameXY}
+     * @param {IngameXY} ingameXYA
+     * @param {IngameXY} ingameXYB
      * @returns {Number}
      */
     distanceIngameXY(ingameXYA, ingameXYB) {
@@ -268,8 +269,8 @@ class CoordinatesService {
     }
 
     /**
-     * @param latLng {LatLng}
-     * @param polygon {{lat: Number, lng: Number}[]}
+     * @param {LatLng} latLng
+     * @param {{lat: Number, lng: Number}[]} polygon
      * @returns {Boolean}
      */
     polygonContainsPoint(latLng, polygon) {
@@ -301,9 +302,9 @@ class CoordinatesService {
     }
 
     /**
-     * @param ingameXY {IngameXY}
-     * @param gridSizeX {Number}
-     * @param gridSizeY {Number}
+     * @param {IngameXY} ingameXY
+     * @param {Number} gridSizeX
+     * @param {Number} gridSizeY
      * @returns {IngameXY}
      */
     calculateGridLocationForIngameLocation(ingameXY, gridSizeX, gridSizeY) {
@@ -329,7 +330,7 @@ class CoordinatesService {
     }
 
     /**
-     * @param floor {Object|null}
+     * @param {Object|null} floor
      * @returns {LatLng}
      */
     static getMapCenterLatLng(floor = null) {
@@ -343,7 +344,7 @@ class CoordinatesService {
     /**
      * Port of MappingVersion::getFloorUnionsOnFloor().
      *
-     * @param floorId {Number}
+     * @param {Number} floorId
      * @returns {Object[]}
      * @private
      */
@@ -354,7 +355,7 @@ class CoordinatesService {
     /**
      * Port of MappingVersion::getFloorUnionsForFloor().
      *
-     * @param floorId {Number}
+     * @param {Number} floorId
      * @returns {Object[]}
      * @private
      */
@@ -365,7 +366,7 @@ class CoordinatesService {
     /**
      * Port of MappingVersion::getFloorUnionForLatLng().
      *
-     * @param latLng {LatLng}
+     * @param {LatLng} latLng
      * @returns {Object|null}
      * @private
      */
@@ -426,7 +427,7 @@ class CoordinatesService {
      * The areas come nested in each floor union (FloorUnion::$with), but fall back to the flat list
      * the map context also carries in case that ever changes.
      *
-     * @param floorUnion {Object}
+     * @param {Object} floorUnion
      * @returns {Object[]}
      * @private
      */
@@ -444,8 +445,8 @@ class CoordinatesService {
      * Port of FloorUnionArea::containsPoint(). The decoded vertices are cached on the area the same
      * way the PHP model caches them - this runs for every mouse move.
      *
-     * @param floorUnionArea {Object}
-     * @param latLng {LatLng}
+     * @param {Object} floorUnionArea
+     * @param {LatLng} latLng
      * @returns {Boolean}
      * @private
      */
@@ -465,7 +466,7 @@ class CoordinatesService {
     }
 
     /**
-     * @param floorUnion {Object}
+     * @param {Object} floorUnion
      * @returns {LatLng}
      * @private
      */
@@ -474,7 +475,7 @@ class CoordinatesService {
     }
 
     /**
-     * @param floorUnion {Object}
+     * @param {Object} floorUnion
      * @returns {Object|null}
      * @private
      */
@@ -499,7 +500,7 @@ class CoordinatesService {
      * The facade floor a union sits on. It is not part of the union payload (FloorUnion::$hidden),
      * so it can only be resolved when the facade floor is currently visible.
      *
-     * @param floorUnion {Object}
+     * @param {Object} floorUnion
      * @returns {Object|null}
      * @private
      */
@@ -513,7 +514,7 @@ class CoordinatesService {
      * Decodes a vertices_json payload into numeric vertices. Rows saved through the mapping editor may carry
      * their coordinates as strings, which the < and > comparisons of the hit test would then compare as text.
      *
-     * @param verticesJson {String}
+     * @param {String} verticesJson
      * @returns {Array<{lat: Number, lng: Number}>}
      */
     static parseVerticesJson(verticesJson) {
@@ -523,5 +524,5 @@ class CoordinatesService {
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = CoordinatesService;
+    Object.assign(module, {exports: CoordinatesService});
 }

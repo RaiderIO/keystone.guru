@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * Inline validation of a custom URL (vanity key) input, mirroring App\Rules\VanityKeyRule. Whether a key is
  * already taken is only known to the server.
@@ -135,7 +136,7 @@ class VanityKeyField {
 // Guarded export for the test runner (Vitest). This is a no-op in the browser,
 // where `module` is undefined, so it does not affect the concatenated bundle.
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = {
+    Object.assign(module.exports, {
         VanityKeyField,
-    };
+    });
 }

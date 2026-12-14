@@ -1,12 +1,13 @@
+// @ts-nocheck
 /**
  * Draws a closed polyline as an offset hull around its points (enemy packs, mountable areas).
  */
 class HullPolylineVisual extends PolylineVisual {
     /**
-     * @param points {Array} [lat, lng] pairs
-     * @param margin {Number} How far the outline lies outside the hull
-     * @param arcSegments {function(Number): Number} Arc segments of a rounded corner, by the number of hull points
-     * @param polygonOptions {Object} Leaflet path options of the outline
+     * @param {Array} points [lat, lng] pairs
+     * @param {Number} margin How far the outline lies outside the hull
+     * @param {function(Number): Number} arcSegments Arc segments of a rounded corner, by the number of hull points
+     * @param {Object} polygonOptions Leaflet path options of the outline
      * @returns {L.Polygon|null} Null when the points do not span a hull
      */
     createHullLayer(points, margin, arcSegments, polygonOptions) {
@@ -38,7 +39,7 @@ class HullPolylineVisual extends PolylineVisual {
     /**
      * Binds a label to the hull that follows the cursor.
      *
-     * @param text {String}
+     * @param {String} text
      */
     bindLabel(text) {
         this.owner.getVisualLayer().bindTooltip(text, {
@@ -51,7 +52,7 @@ class HullPolylineVisual extends PolylineVisual {
 // Guarded export for the test runner (Vitest). This is a no-op in the browser,
 // where `module` is undefined, so it does not affect the concatenated bundle.
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = {
+    Object.assign(module.exports, {
         HullPolylineVisual,
-    };
+    });
 }

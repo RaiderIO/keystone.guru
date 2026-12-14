@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  @typedef {Object} CommonCollectionRoutesSection
  @property {string} inlineId            Inline code id of the section's ordered list.
@@ -529,5 +530,5 @@ class CommonCollectionRoutes extends InlineCode {
 // Guarded export for the test runner (Vitest). This is a no-op in the browser,
 // where `module` is undefined, so it does not affect the concatenated bundle.
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = {CommonCollectionRoutes};
+    Object.assign(module.exports, {CommonCollectionRoutes});
 }

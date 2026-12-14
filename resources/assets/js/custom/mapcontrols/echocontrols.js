@@ -1,3 +1,4 @@
+// @ts-nocheck
 class EchoControls extends MapControl {
     constructor(map) {
         super(map);
@@ -257,7 +258,7 @@ class EchoControls extends MapControl {
 
     /**
      * Sets the display color of a user.
-     * @param user {EchoUser}
+     * @param {EchoUser} user
      * @private
      */
     _applyUserColor(user) {
@@ -354,5 +355,5 @@ class EchoControls extends MapControl {
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = EchoControls;
+    Object.assign(module, {exports: EchoControls});
 }

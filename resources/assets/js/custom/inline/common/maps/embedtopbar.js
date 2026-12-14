@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * @typedef {Object} CommonMapsEmbedtopbarOptions
  * @property {string} switchDungeonFloorSelect

@@ -1,3 +1,4 @@
+// @ts-nocheck
 const DUNGEON_START_ICON_SIZE = 24;
 
 let LeafletDungeonStartIcon = new L.divIcon({
@@ -28,8 +29,8 @@ let LeafletDungeonStartMarker = L.Marker.extend({
  */
 class DungeonStartVisual {
     /**
-     * @param map {DungeonMap}
-     * @param owner {DungeonStartVisualOwner}
+     * @param {DungeonMap} map
+     * @param {DungeonStartVisualOwner} owner
      */
     constructor(map, owner) {
         /** @type {DungeonMap} */
@@ -83,7 +84,7 @@ class DungeonStartVisual {
     }
 
     /**
-     * @param text {String}
+     * @param {String} text
      */
     bindTooltip(text) {
         this.owner.getVisualLayer().bindTooltip(c.map.sanitizeText(text), {direction: 'top'});
@@ -102,9 +103,9 @@ class DungeonStartVisual {
 // Guarded export for the test runner (Vitest). This is a no-op in the browser,
 // where `module` is undefined, so it does not affect the concatenated bundle.
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = {
+    Object.assign(module.exports, {
         DungeonStartVisual,
         DUNGEON_START_ICON_SIZE,
         LeafletDungeonStartIcon,
-    };
+    });
 }

@@ -9,5 +9,5 @@ class ViewPortMessage extends Message {
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = ViewPortMessage;
+    Object.assign(module, {exports: ViewPortMessage});
 }

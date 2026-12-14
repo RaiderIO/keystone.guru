@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * @typedef {Object} AdminNpchealthEditOptions
  * @property {string} healthSelector

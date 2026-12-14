@@ -49,8 +49,8 @@ class SearchFilterPlayerDeaths extends SearchFilterInput {
 
     /**
      *
-     * @param min {Number}
-     * @param max {Number}
+     * @param {Number} min
+     * @param {Number} max
      */
     setPlayerDeaths(min, max) {
         this.playerDeathsMin = min;

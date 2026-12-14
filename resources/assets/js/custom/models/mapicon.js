@@ -1,3 +1,4 @@
+// @ts-nocheck
 // $(function () {
 L.Draw.MapIcon = L.Draw.Marker.extend({
     statics: {

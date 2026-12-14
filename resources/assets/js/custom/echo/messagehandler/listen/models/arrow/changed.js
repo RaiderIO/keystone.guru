@@ -1,3 +1,4 @@
+// @ts-nocheck
 class ArrowChangedHandler extends ModelChangedHandler {
 
     constructor(echo) {
@@ -12,7 +13,7 @@ class ArrowChangedHandler extends ModelChangedHandler {
 
     /**
      *
-     * @param e {ArrowChangedMessage}
+     * @param {ArrowChangedMessage} e
      * @return boolean
      */
     onReceive(e) {

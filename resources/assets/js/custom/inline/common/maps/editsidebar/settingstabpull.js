@@ -1,3 +1,4 @@
+// @ts-nocheck
 class SettingsTabPull extends SettingsTab {
 
     constructor(options) {
@@ -92,7 +93,7 @@ class SettingsTabPull extends SettingsTab {
     /**
      * Formats a handler position as a plain decimal within 0-100. Grapick's drag arithmetic leaves float
      * residue such as 2.220446049250313e-16, which String() would render in exponent notation.
-     * @param position {Number}
+     * @param {Number} position
      * @returns {String}
      */
     static formatHandlerPosition(position) {
@@ -103,7 +104,7 @@ class SettingsTabPull extends SettingsTab {
 
     /**
      * Takes over the gradient as the server stored it, so the next save resends that canonical form.
-     * @param json {{pull_gradient: String}|undefined}
+     * @param {{pull_gradient: String}|undefined} json
      */
     static applySavedPullGradient(json) {
         if (json && typeof json.pull_gradient === 'string') {
@@ -152,7 +153,7 @@ class SettingsTabPull extends SettingsTab {
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = {
+    Object.assign(module.exports, {
         SettingsTabPull,
-    };
+    });
 }

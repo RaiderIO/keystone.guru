@@ -1,3 +1,4 @@
+// @ts-nocheck
 class WhisperMessageHandler extends MessageHandler {
     static SIGNALS = Object.freeze({
         ...MessageHandler.SIGNALS,
@@ -13,7 +14,7 @@ class WhisperMessageHandler extends MessageHandler {
 
     /**
      *
-     * @param presenceChannel {Channel}
+     * @param {Channel} presenceChannel
      */
     setup(presenceChannel) {
         this.presenceChannel = presenceChannel;
@@ -36,8 +37,8 @@ class WhisperMessageHandler extends MessageHandler {
     }
 
     /**
-     * @param payload {Object}
-     * @param metadata {Object|undefined} Set by pusher-js; carries the sender's presence member id as user_id
+     * @param {Object} payload
+     * @param {Object|undefined} metadata Set by pusher-js; carries the sender's presence member id as user_id
      * @private
      */
     _onWhisperReceived(payload, metadata) {
@@ -59,7 +60,7 @@ class WhisperMessageHandler extends MessageHandler {
     }
 
     /**
-     * @param metadata {Object|undefined}
+     * @param {Object|undefined} metadata
      * @returns {EchoUser|null} The connected user that sent the whisper, or null if they are not a member of the presence channel
      * @private
      */
@@ -80,5 +81,5 @@ class WhisperMessageHandler extends MessageHandler {
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = WhisperMessageHandler;
+    Object.assign(module, {exports: WhisperMessageHandler});
 }

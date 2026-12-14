@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * A route as /ajax/routes lists it, and what the route picker's row shows of it.
  */
@@ -215,5 +216,5 @@ class PickerDungeonRoute {
 // Guarded export for the test runner (Vitest). This is a no-op in the browser,
 // where `module` is undefined, so it does not affect the concatenated bundle.
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = {PickerDungeonRoute};
+    Object.assign(module.exports, {PickerDungeonRoute});
 }

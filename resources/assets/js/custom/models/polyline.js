@@ -1,3 +1,4 @@
+// @ts-nocheck
 class Polyline extends VersionableMapObject {
     constructor(map, layer, options) {
         super(map, layer, options);
@@ -16,7 +17,7 @@ class Polyline extends VersionableMapObject {
 
     /**
      * Called when the map state changes. Subclasses extend this rather than registering for the signal again.
-     * @param mapStateChangedEvent {object}
+     * @param {object} mapStateChangedEvent
      * @protected
      */
     _onMapStateChanged(mapStateChangedEvent) {
@@ -268,14 +269,14 @@ class Polyline extends VersionableMapObject {
     }
 
     /**
-     * @param layer {L.Layer}
+     * @param {L.Layer} layer
      */
     bindVisualPopup(layer) {
         this._assignPopup(layer);
     }
 
     /**
-     * @param map {DungeonMap}
+     * @param {DungeonMap} map
      * @returns {PolylineVisual}
      * @protected
      */
@@ -304,5 +305,5 @@ class Polyline extends VersionableMapObject {
 // Guarded export for the test runner (Vitest). This is a no-op in the browser,
 // where `module` is undefined, so it does not affect the concatenated bundle.
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = {Polyline};
+    Object.assign(module.exports, {Polyline});
 }

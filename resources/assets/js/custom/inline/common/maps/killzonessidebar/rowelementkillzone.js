@@ -1,9 +1,10 @@
+// @ts-nocheck
 class RowElementKillZone extends RowElement {
 
     /**
      *
-     * @param killZonesSidebar {CommonMapsKillzonessidebar}
-     * @param killZone {KillZone}
+     * @param {CommonMapsKillzonessidebar} killZonesSidebar
+     * @param {KillZone} killZone
      */
     constructor(killZonesSidebar, killZone) {
         super(killZonesSidebar, killZonesSidebar.options.edit ? 'map_killzonessidebar_killzone_row_edit_template' : 'map_killzonessidebar_killzone_row_view_template');
@@ -347,7 +348,7 @@ class RowElementKillZone extends RowElement {
     /**
      * Selects the killzone in the sidebar
      *
-     * @param selected {Boolean}
+     * @param {Boolean} selected
      * @private
      */
     select(selected) {

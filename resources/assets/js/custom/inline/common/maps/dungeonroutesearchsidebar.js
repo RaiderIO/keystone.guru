@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * @typedef {Object} DungeonRouteSearchOptions
  * @property {String} stateCookie
@@ -169,7 +170,7 @@ class CommonMapsDungeonroutesearchsidebar extends SearchInlineBase {
 
     /**
      * Triggered when an enemy was selected by the user when edit mode was enabled.
-     * @param enemySelectedEvent {object} The event that was triggered when an enemy was selected (or de-selected).
+     * @param {object} enemySelectedEvent The event that was triggered when an enemy was selected (or de-selected).
      * Will add/remove the enemy to the list to be redrawn.
      */
     _enemySelected(enemySelectedEvent) {
@@ -347,7 +348,7 @@ class CommonMapsDungeonroutesearchsidebar extends SearchInlineBase {
     /**
      * Lets each row be picked on its own, and keeps the picked routes that were found again.
      *
-     * @param $searchResultsContainer {jQuery}
+     * @param {jQuery} $searchResultsContainer
      * @private
      */
     _activateSelectableSearchResults($searchResultsContainer) {
@@ -369,8 +370,8 @@ class CommonMapsDungeonroutesearchsidebar extends SearchInlineBase {
     }
 
     /**
-     * @param $row {jQuery}
-     * @param event {Event} The click on the row's checkbox
+     * @param {jQuery} $row
+     * @param {Event} event The click on the row's checkbox
      * @private
      */
     _toggleSelectedRoute($row, event) {
@@ -531,8 +532,8 @@ class CommonMapsDungeonroutesearchsidebar extends SearchInlineBase {
 
     /**
      *
-     * @param $row {jQuery|null}
-     * @param force {boolean}
+     * @param {jQuery|null} $row
+     * @param {boolean} force
      * @private
      */
     _loadDungeonRoute($row, force = false) {
@@ -591,5 +592,5 @@ class CommonMapsDungeonroutesearchsidebar extends SearchInlineBase {
 // Guarded export for the test runner (Vitest). This is a no-op in the browser,
 // where `module` is undefined, so it does not affect the concatenated bundle.
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = {CommonMapsDungeonroutesearchsidebar};
+    Object.assign(module.exports, {CommonMapsDungeonroutesearchsidebar});
 }

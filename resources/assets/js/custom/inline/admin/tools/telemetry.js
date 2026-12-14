@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * @typedef {Object} AdminToolsTelemetryOptions
  * @property {string} dataUrl

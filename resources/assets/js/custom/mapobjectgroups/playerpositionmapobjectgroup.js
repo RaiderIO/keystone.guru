@@ -1,3 +1,4 @@
+// @ts-nocheck
 class PlayerPositionMapObjectGroup extends MapObjectGroup {
     constructor(manager, editable) {
         super(manager, [MAP_OBJECT_GROUP_PLAYER_POSITION], editable);
@@ -65,14 +66,14 @@ class PlayerPositionMapObjectGroup extends MapObjectGroup {
     }
 
     /**
-     * @param playerGuid {string}
-     * @param characterName {string}
-     * @param lat {Number}
-     * @param lng {Number}
-     * @param floorId {Number}
-     * @param classId {Number|null}
-     * @param specializationId {Number|null}
-     * @param specializationIconUrl {String|null}
+     * @param {string} playerGuid
+     * @param {string} characterName
+     * @param {Number} lat
+     * @param {Number} lng
+     * @param {Number} floorId
+     * @param {Number|null} classId
+     * @param {Number|null} specializationId
+     * @param {String|null} specializationIconUrl
      */
     createOrUpdatePlayerPosition(playerGuid, characterName, lat, lng, floorId, classId = null, specializationId = null, specializationIconUrl = null) {
         console.assert(this instanceof PlayerPositionMapObjectGroup, 'this is not a PlayerPositionMapObjectGroup', this);
@@ -110,7 +111,7 @@ class PlayerPositionMapObjectGroup extends MapObjectGroup {
 // Guarded export for the test runner (Vitest). This is a no-op in the browser,
 // where `module` is undefined, so it does not affect the concatenated bundle.
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = {
+    Object.assign(module.exports, {
         PlayerPositionMapObjectGroup,
-    };
+    });
 }

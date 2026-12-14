@@ -1,3 +1,4 @@
+// @ts-nocheck
 class KillZoneChangedHandler extends ModelChangedHandler {
 
     constructor(echo) {
@@ -8,7 +9,7 @@ class KillZoneChangedHandler extends ModelChangedHandler {
 
     /**
      *
-     * @param e {KillZoneChangedMessage}
+     * @param {KillZoneChangedMessage} e
      * @return boolean
      */
     onReceive(e) {

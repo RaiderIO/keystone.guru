@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * @property {Number} id
  * @property {String} faction
@@ -24,8 +25,8 @@ class MapObject extends Signalable {
     /**
      *
      * @param map
-     * @param layer {L.layer}
-     * @param options {Object}
+     * @param {L.layer} layer
+     * @param {Object} options
      */
     constructor(map, layer = null, options = {}) {
         super();
@@ -88,7 +89,7 @@ class MapObject extends Signalable {
 
     /**
      * Get the attributes that belong to this map object and how to represent them.
-     * @param force {boolean} True to force a rebuild of the attributes.
+     * @param {boolean} force True to force a rebuild of the attributes.
      * @returns {Array}
      * @protected
      */
@@ -186,8 +187,8 @@ class MapObject extends Signalable {
 
     /**
      * Finds an attribute by the name of the attribute.
-     * @param name {string}
-     * @param attributes {object|null}
+     * @param {string} name
+     * @param {object|null} attributes
      * @returns {Attribute}|{null}
      * @private
      */
@@ -213,8 +214,8 @@ class MapObject extends Signalable {
 
     /**
      * Gets the value of a property using either the getter or directly.
-     * @param name {string}
-     * @param parentAttribute {Attribute|null}
+     * @param {string} name
+     * @param {Attribute|null} parentAttribute
      * @returns {*}
      * @private
      */
@@ -233,9 +234,9 @@ class MapObject extends Signalable {
 
     /**
      * Sets the value of a property using either the setter or directly.
-     * @param name {string}
-     * @param value {*}
-     * @param parentAttribute {Attribute}
+     * @param {string} name
+     * @param {*} value
+     * @param {Attribute} parentAttribute
      * @private
      */
     _setValue(name, value, parentAttribute = null) {
@@ -293,8 +294,8 @@ class MapObject extends Signalable {
 
     /**
      * Initializes the popup AFTER it's been displayed to the user
-     * @param parentAttribute {Attribute|null}
-     * @param popupId {String|Number|null} The suffix of the popup's element ids, this map object's id when null
+     * @param {Attribute|null} parentAttribute
+     * @param {String|Number|null} popupId The suffix of the popup's element ids, this map object's id when null
      * @returns {*}
      * @private
      */
@@ -374,7 +375,7 @@ class MapObject extends Signalable {
 
     /**
      * Called when the popup submit button was clicked
-     * @param parentAttribute {Attribute|null}
+     * @param {Attribute|null} parentAttribute
      * @private
      */
     _popupSubmitClicked(parentAttribute = null) {
@@ -409,8 +410,8 @@ class MapObject extends Signalable {
 
     /**
      * Reads the value the user entered for an attribute in this map object's popup.
-     * @param attribute {Attribute}
-     * @param popupId {String|Number} The suffix of the popup's element ids
+     * @param {Attribute} attribute
+     * @param {String|Number} popupId The suffix of the popup's element ids
      * @returns {*}
      * @protected
      */
@@ -459,8 +460,8 @@ class MapObject extends Signalable {
 
     /**
      * Get the html for the popup as defined by the attributes of this map object
-     * @param parentAttribute {Attribute|null}
-     * @param popupOptions {MapObjectPopupOptions}
+     * @param {Attribute|null} parentAttribute
+     * @param {MapObjectPopupOptions} popupOptions
      * @returns {string|array}
      * @private
      */
@@ -605,7 +606,7 @@ class MapObject extends Signalable {
 
     /**
      * Called before the map refreshes. Subclasses extend this rather than registering for the signal again.
-     * @param mapBeforeRefreshEvent {object}
+     * @param {object} mapBeforeRefreshEvent
      * @protected
      */
     _onMapBeforeRefresh(mapBeforeRefreshEvent) {
@@ -657,8 +658,8 @@ class MapObject extends Signalable {
 
     /**
      * Populates this map object with a remote map object.
-     * @param remoteMapObject {object} As received from the server
-     * @param parentAttribute {Attribute|null} If we're parsing a nested attribute, this will be set
+     * @param {object} remoteMapObject As received from the server
+     * @param {Attribute|null} parentAttribute If we're parsing a nested attribute, this will be set
      */
     loadRemoteMapObject(remoteMapObject, parentAttribute = null) {
         console.assert(this instanceof MapObject, 'this is not a MapObject', this);
@@ -804,7 +805,7 @@ class MapObject extends Signalable {
     }
 
     /**
-     * @param floor {Object}
+     * @param {Object} floor
      * @returns {Boolean} True if this map object shows on the floor.
      */
     isOnFloor(floor) {
@@ -895,7 +896,7 @@ class MapObject extends Signalable {
 
     /**
      * Checks if this map object is visible and if it's layer's bounds are actually on the map.
-     * @param bounds {L.LatLngBounds|null}
+     * @param {L.LatLngBounds|null} bounds
      * @returns {*}
      */
     isVisibleOnScreen(bounds = null) {
@@ -936,8 +937,8 @@ class MapObject extends Signalable {
 
     /**
      * Sets the synced state of the map object. Will adjust the colors of the layer if colors are set.
-     * @param value {Boolean} True to set the status to synced, false to unsynced.
-     * @param massSave {Boolean} True if the source of this change was a mass save action.
+     * @param {Boolean} value True to set the status to synced, false to unsynced.
+     * @param {Boolean} massSave True during a mass save action.
      */
     setSynced(value, massSave = false) {
         console.assert(this instanceof MapObject, 'this is not a MapObject', this);
@@ -969,8 +970,8 @@ class MapObject extends Signalable {
 
     /**
      * Called when this map object was saved successfully.
-     * @param json {object} The JSON response (if any).
-     * @param massSave {Boolean} True if the source of saving came from a mass-save action
+     * @param {object} json The JSON response (if any).
+     * @param {Boolean} massSave True if the source of saving came from a mass-save action
      */
     onSaveSuccess(json, massSave = false) {
         console.assert(this instanceof MapObject, 'this is not a MapObject', this);
@@ -979,8 +980,8 @@ class MapObject extends Signalable {
 
     /**
      * Called when this map object was deleted successfully.
-     * @param json {object} The JSON response (if any).
-     * @param massDelete {Boolean} True if the source of deletion came from a mass-delete action
+     * @param {object} json The JSON response (if any).
+     * @param {Boolean} massDelete True if the source of deletion came from a mass-delete action
      */
     onDeleteSuccess(json, massDelete = false) {
         console.assert(this instanceof MapObject, 'this is not a MapObject', this);
@@ -990,7 +991,7 @@ class MapObject extends Signalable {
 
     /**
      * Get the data that should be sent to the server.
-     * @param fields {string|array}
+     * @param {string|array} fields
      * @returns {{}}
      */
     getSaveData(fields = '*') {
@@ -1058,7 +1059,7 @@ class MapObject extends Signalable {
 
     /**
      * Returns the part of an outdated save response that may still be applied onto this object.
-     * @param json {Object} The save response.
+     * @param {Object} json The save response.
      * @returns {Object}
      * @protected
      */
@@ -1213,7 +1214,7 @@ class MapObject extends Signalable {
 // Guarded export for the test runner (Vitest). This is a no-op in the browser,
 // where `module` is undefined, so it does not affect the concatenated bundle.
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = {
+    Object.assign(module.exports, {
         MapObject,
-    };
+    });
 }

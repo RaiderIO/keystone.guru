@@ -34,9 +34,9 @@ const TARGET_FLOOR = {
 };
 
 /**
- * @param floorUnions {Object[]}
- * @param facadeEnabled {Boolean}
- * @param floors {Object[]}
+ * @param {Object[]} floorUnions
+ * @param {Boolean} facadeEnabled
+ * @param {Object[]} floors
  * @returns {Object}
  */
 function createMapContext(floorUnions = [], facadeEnabled = true, floors = [FACADE_FLOOR, TARGET_FLOOR]) {
@@ -51,7 +51,7 @@ function createMapContext(floorUnions = [], facadeEnabled = true, floors = [FACA
 /**
  * A floor union covering the top left quadrant of the facade.
  *
- * @param overrides {Object}
+ * @param {Object} overrides
  * @returns {Object}
  */
 function createFloorUnion(overrides = {}) {
@@ -404,7 +404,7 @@ describe('CoordinatesService.convertMapLocationToFacadeMapLocation', () => {
          * Both unions put the target floor's map centre on their own centre, but neither area covers the
          * left union's centre - so only the right union can claim the target floor's map centre.
          *
-         * @param rightUnionArea {Object[]}
+         * @param {Object[]} rightUnionArea
          * @returns {CoordinatesService}
          */
         function createServiceWithTwoUnions(rightUnionArea) {

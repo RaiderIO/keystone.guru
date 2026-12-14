@@ -1,3 +1,4 @@
+// @ts-nocheck
 class KillZoneDeletedHandler extends ModelDeletedHandler {
 
     constructor(echo) {
@@ -6,7 +7,7 @@ class KillZoneDeletedHandler extends ModelDeletedHandler {
 
     /**
      *
-     * @param e {KillZoneDeletedMessage}
+     * @param {KillZoneDeletedMessage} e
      */
     onReceive(e) {
         let shouldHandle = super.onReceive(e);

@@ -1,3 +1,4 @@
+// @ts-nocheck
 class EnemyMapObjectGroup extends MapObjectGroup {
     static SIGNALS = Object.freeze({
         ...MapObjectGroup.SIGNALS,
@@ -41,7 +42,7 @@ class EnemyMapObjectGroup extends MapObjectGroup {
 
     /**
      * The canvas path that draws the enemy owning this marker, created on first use.
-     * @param marker {L.Marker}
+     * @param {L.Marker} marker
      * @returns {EnemyPath}
      */
     getCanvasPath(marker) {
@@ -57,7 +58,7 @@ class EnemyMapObjectGroup extends MapObjectGroup {
 
     /**
      * Shows a canvas-drawn enemy as its DOM marker instead, for UI that has to attach to its DOM.
-     * @param marker {L.Marker}
+     * @param {L.Marker} marker
      * @returns {Boolean} False when enemies are not canvas-rendered, or the marker was not promoted.
      */
     promoteToDomMarker(marker) {
@@ -65,7 +66,7 @@ class EnemyMapObjectGroup extends MapObjectGroup {
     }
 
     /**
-     * @param marker {L.Marker}
+     * @param {L.Marker} marker
      * @returns {Boolean} False when the marker was not promoted.
      */
     demoteToCanvas(marker) {
@@ -164,7 +165,7 @@ class EnemyMapObjectGroup extends MapObjectGroup {
 
     /**
      * Sets the enemy that is focused by the user (mouse overed).
-     * @param enemy {Enemy}
+     * @param {Enemy} enemy
      */
     setFocusedEnemy(enemy) {
         console.assert(this instanceof EnemyMapObjectGroup, 'this is not a EnemyMapObjectGroup', this);
@@ -215,9 +216,9 @@ class EnemyMapObjectGroup extends MapObjectGroup {
 
     /**
      *
-     * @param remoteMapObject {Object}
-     * @param mapObject {Enemy|MapObject}
-     * @param options {Object}
+     * @param {Object} remoteMapObject
+     * @param {Enemy|MapObject} mapObject
+     * @param {Object} options
      * @returns {MapObject}
      * @protected
      */
@@ -339,5 +340,5 @@ class EnemyMapObjectGroup extends MapObjectGroup {
 // Guarded export for the test runner (Vitest). This is a no-op in the browser,
 // where `module` is undefined, so it does not affect the concatenated bundle.
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = {EnemyMapObjectGroup};
+    Object.assign(module.exports, {EnemyMapObjectGroup});
 }

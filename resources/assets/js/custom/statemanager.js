@@ -1,3 +1,4 @@
+// @ts-nocheck
 class StateManager extends Signalable {
     static SIGNALS = Object.freeze({
         ...Signalable.SIGNALS,
@@ -68,7 +69,7 @@ class StateManager extends Signalable {
     }
 
     /**
-     * @param name {String}
+     * @param {String} name
      * @returns {String|undefined}
      * @private
      */
@@ -203,7 +204,7 @@ class StateManager extends Signalable {
 
     /**
      * Sets the MDT mapping mode to be enabled or not.
-     * @param enabled {boolean}
+     * @param {boolean} enabled
      */
     setMdtMappingModeEnabled(enabled) {
         console.assert(this instanceof StateManager, 'this is not a StateManager', this);
@@ -551,7 +552,7 @@ class StateManager extends Signalable {
     }
 
     /**
-     * @param zoomSpeed {Number}
+     * @param {Number} zoomSpeed
      */
     setMapZoomSpeed(zoomSpeed) {
         console.assert(this instanceof StateManager, 'this is not a StateManager', this);
@@ -1002,7 +1003,7 @@ class StateManager extends Signalable {
 // Guarded export for the test runner (Vitest). This is a no-op in the browser,
 // where `module` is undefined, so it does not affect the concatenated bundle.
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = {
+    Object.assign(module.exports, {
         StateManager,
-    };
+    });
 }

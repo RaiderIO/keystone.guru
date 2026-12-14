@@ -42,7 +42,7 @@ class SearchFilterImageSelect extends SearchFilter {
 
     /**
      *
-     * @param value {string}
+     * @param {string} value
      */
     setValue(value) {
         if (this.passThrough) {

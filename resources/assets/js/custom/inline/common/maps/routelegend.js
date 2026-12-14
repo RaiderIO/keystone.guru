@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * @typedef {Object} CommonMapsRoutelegendOptions
  * @property {String} legendSelector The legend, which stays hidden while its manager draws no routes
@@ -45,7 +46,7 @@ class CommonMapsRoutelegend extends InlineCode {
     }
 
     /**
-     * @param routeOverlayManager {RouteOverlayManager|null}
+     * @param {RouteOverlayManager|null} routeOverlayManager
      */
     setRouteOverlayManager(routeOverlayManager) {
         this.routeOverlayManager?.unregister(RouteOverlayManager.SIGNALS.ROUTEOVERLAYMANAGER_CHANGED, this);
@@ -85,7 +86,7 @@ class CommonMapsRoutelegend extends InlineCode {
     }
 
     /**
-     * @param entries {RouteOverlayLegendEntry[]}
+     * @param {RouteOverlayLegendEntry[]} entries
      * @private
      */
     _buildRows(entries) {
@@ -138,7 +139,7 @@ class CommonMapsRoutelegend extends InlineCode {
     }
 
     /**
-     * @param entry {RouteOverlayLegendEntry}
+     * @param {RouteOverlayLegendEntry} entry
      * @returns {Object} The variables of the row template
      * @private
      */
@@ -166,7 +167,7 @@ class CommonMapsRoutelegend extends InlineCode {
     }
 
     /**
-     * @param entry {RouteOverlayLegendEntry}
+     * @param {RouteOverlayLegendEntry} entry
      * @private
      */
     _refreshRow(entry) {
@@ -188,7 +189,7 @@ class CommonMapsRoutelegend extends InlineCode {
     }
 
     /**
-     * @param publicKey {String|null}
+     * @param {String|null} publicKey
      * @private
      */
     _setHovered(publicKey) {
@@ -197,7 +198,7 @@ class CommonMapsRoutelegend extends InlineCode {
     }
 
     /**
-     * @param publicKey {String|null}
+     * @param {String|null} publicKey
      * @private
      */
     _setFocused(publicKey) {
@@ -217,7 +218,7 @@ class CommonMapsRoutelegend extends InlineCode {
     /**
      * A clicked swatch keeps the focus, and would otherwise keep its route emphasised once the pointer has left.
      *
-     * @param element {Element}
+     * @param {Element} element
      * @returns {Boolean}
      * @private
      */
@@ -233,5 +234,5 @@ class CommonMapsRoutelegend extends InlineCode {
 // Guarded export for the test runner (Vitest). This is a no-op in the browser,
 // where `module` is undefined, so it does not affect the concatenated bundle.
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = {CommonMapsRoutelegend};
+    Object.assign(module.exports, {CommonMapsRoutelegend});
 }

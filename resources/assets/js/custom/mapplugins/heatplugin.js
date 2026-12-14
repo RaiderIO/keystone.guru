@@ -1,3 +1,4 @@
+// @ts-nocheck
 class HeatPlugin extends MapPlugin {
     constructor(map) {
         super(map);
@@ -63,7 +64,7 @@ class HeatPlugin extends MapPlugin {
     }
 
     /**
-     * @param floorId {Number}
+     * @param {Number} floorId
      * @returns {{x: Number, y: Number}}
      * @private
      */
@@ -292,12 +293,12 @@ class HeatPlugin extends MapPlugin {
      * A floor's data may carry its own grid_size_x/grid_size_y and weight_max when it was aggregated on a grid of its
      * own; every other floor uses the grid size and weight max given here.
      *
-     * @param rawLatLngsPerFloor {Object}
-     * @param dataType {String}
-     * @param runCount {Number}
-     * @param weightMax {Number|null} Null takes the highest weight in rawLatLngsPerFloor
-     * @param gridSizeX {Number}
-     * @param gridSizeY {Number}
+     * @param {Object} rawLatLngsPerFloor
+     * @param {String} dataType
+     * @param {Number} runCount
+     * @param {Number|null} weightMax Null takes the highest weight in rawLatLngsPerFloor
+     * @param {Number} gridSizeX
+     * @param {Number} gridSizeY
      */
     setRawLatLngsPerFloor(rawLatLngsPerFloor, dataType, runCount, weightMax, gridSizeX, gridSizeY) {
         console.assert(this instanceof HeatPlugin, 'this is not an instance of HeatPlugin', this);
@@ -359,7 +360,7 @@ class HeatPlugin extends MapPlugin {
      * reports the real cell value, disagrees with the colour under the cursor. Adding counts up is correct, so
      * HEAT_COMBINE_MODE_SUM stays the default.
      *
-     * @param mode {String}
+     * @param {String} mode
      */
     setCombineMode(mode) {
         console.assert(this instanceof HeatPlugin, 'this is not an instance of HeatPlugin', this);
@@ -459,6 +460,6 @@ function heatLayerRedrawCombiningByMax() {
 // Guarded export for the test runner (Vitest). This is a no-op in the browser,
 // where `module` is undefined, so it does not affect the concatenated bundle.
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = HeatPlugin;
-    module.exports.heatLayerRedrawCombiningByMax = heatLayerRedrawCombiningByMax;
+    Object.assign(module, {exports: HeatPlugin});
+    Object.assign(module.exports, {heatLayerRedrawCombiningByMax});
 }
