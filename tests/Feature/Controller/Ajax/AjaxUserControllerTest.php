@@ -2,9 +2,11 @@
 
 namespace Tests\Feature\Controller\Ajax;
 
+use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\Laratrust\Role;
 use App\Models\Mapping\MapFacadeStyle;
 use App\Models\User;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
@@ -70,6 +72,53 @@ final class AjaxUserControllerTest extends AjaxPublicTestCase
         // Assert
         $response->assertOk();
         $this->assertUserRowsAreDecorated($response);
+    }
+
+    #[Test]
+    public function get_givenUserWithRoutes_returnsRouteCountWithoutLoadingTheRoutes(): void
+    {
+        $author        = null;
+        $dungeonRoutes = collect();
+
+        try {
+            // Arrange
+            $author        = User::factory()->create(['name' => sprintf('RouteCountAuthor%s', uniqid())]);
+            $dungeonRoutes = DungeonRoute::factory()->count(2)->create(['author_id' => $author->id]);
+
+            $retrievedDungeonRoutes = 0;
+            Event::listen(sprintf('eloquent.retrieved: %s', DungeonRoute::class), static function () use (&$retrievedDungeonRoutes) {
+                $retrievedDungeonRoutes++;
+            });
+
+            $query = http_build_query([
+                'draw'    => 1,
+                'start'   => 0,
+                'length'  => 25,
+                'columns' => [
+                    [
+                        'data'       => 0,
+                        'name'       => 'name',
+                        'searchable' => 'true',
+                        'orderable'  => 'true',
+                        'search'     => ['value' => $author->name, 'regex' => 'false'],
+                    ],
+                ],
+                'search' => ['value' => '', 'regex' => 'false'],
+            ]);
+
+            // Act
+            $response = $this->get(sprintf('/ajax/admin/user?%s', $query));
+
+            // Assert
+            $response->assertOk();
+            $response->assertJsonCount(1, 'data');
+            $response->assertJsonPath('data.0.id', $author->id);
+            $response->assertJsonPath('data.0.routes', 2);
+            $this->assertSame(0, $retrievedDungeonRoutes);
+        } finally {
+            $dungeonRoutes->each(static fn(DungeonRoute $dungeonRoute) => $dungeonRoute->delete());
+            $author?->delete();
+        }
     }
 
     #[Test]
