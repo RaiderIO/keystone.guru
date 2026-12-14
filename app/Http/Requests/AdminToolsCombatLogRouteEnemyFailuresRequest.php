@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Http\Requests\Traits\ResolvesCombatLogRouteMappingVersion;
 use App\Models\Dungeon;
 use App\Models\Laratrust\Role;
 use App\Models\Mapping\MappingVersion;
@@ -11,6 +12,8 @@ use Illuminate\Validation\Rule;
 
 class AdminToolsCombatLogRouteEnemyFailuresRequest extends FormRequest
 {
+    use ResolvesCombatLogRouteMappingVersion;
+
     public function authorize(): bool
     {
         return Auth::user()?->hasRole(Role::ROLE_ADMIN) ?? false;
@@ -25,21 +28,5 @@ class AdminToolsCombatLogRouteEnemyFailuresRequest extends FormRequest
             'dungeon_id'         => ['nullable', 'integer', Rule::exists(Dungeon::class, 'id')],
             'mapping_version_id' => ['nullable', 'integer', Rule::exists(MappingVersion::class, 'id')],
         ];
-    }
-
-    /**
-     * The mapping version the failures should be limited to, or null when the dungeon's current one should be used.
-     */
-    public function getMappingVersion(): ?MappingVersion
-    {
-        return once(function (): ?MappingVersion {
-            $mappingVersionId = $this->validated('mapping_version_id');
-
-            if ($mappingVersionId === null || $mappingVersionId === '') {
-                return null;
-            }
-
-            return MappingVersion::query()->findOrFail((int)$mappingVersionId);
-        });
     }
 }

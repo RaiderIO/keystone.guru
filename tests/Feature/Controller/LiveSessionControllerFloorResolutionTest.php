@@ -136,6 +136,35 @@ final class LiveSessionControllerFloorResolutionTest extends PublicTestCase
     }
 
     #[Test]
+    public function viewFloor_givenRouteTheUserMayNotView_returnsForbidden(): void
+    {
+        // Arrange
+        [$owner, $route, $liveSession] = $this->createLiveSession();
+        DungeonRoute::query()->whereKey($route->id)->update(['published_state_id' => PublishedState::ALL[PublishedState::UNPUBLISHED]]);
+        $stranger = User::factory()->create();
+        $stranger->addRole(Role::query()->where('name', Role::ROLE_USER)->firstOrFail());
+
+        try {
+            $this->be($stranger);
+
+            // Act
+            $response = $this->get(route('dungeonroute.livesession.viewfloor', [
+                'dungeon'      => $route->dungeon,
+                'dungeonroute' => $route,
+                'title'        => $route->getTitleSlug(),
+                'liveSession'  => $liveSession,
+                'floorIndex'   => 1,
+            ]));
+
+            // Assert
+            $response->assertForbidden();
+        } finally {
+            $stranger->delete();
+            $this->cleanupLiveSession($liveSession, $route, $owner);
+        }
+    }
+
+    #[Test]
     public function viewFloor_givenNonExistentFloorIndex_rendersDefaultFloorWithoutRedirecting(): void
     {
         // Arrange

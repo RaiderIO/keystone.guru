@@ -65,6 +65,32 @@ final class LiveSessionControllerCreateTest extends PublicTestCase
         }
     }
 
+    #[Test]
+    public function create_givenRouteTheUserMayNotView_returnsForbiddenAndCreatesNoLiveSession(): void
+    {
+        // Arrange
+        $owner    = null;
+        $route    = null;
+        $stranger = null;
+
+        try {
+            [$owner, $route] = $this->createOwnerWithRoute();
+            DungeonRoute::query()->whereKey($route->id)->update(['published_state_id' => PublishedState::ALL[PublishedState::UNPUBLISHED]]);
+            $stranger = User::factory()->create();
+            $stranger->addRole(Role::query()->where('name', Role::ROLE_USER)->firstOrFail());
+
+            // Act
+            $response = $this->actingAs($stranger)->post($this->createUrl($route));
+
+            // Assert
+            $response->assertForbidden();
+            $this->assertSame(0, LiveSession::query()->where('dungeon_route_id', $route->id)->count());
+        } finally {
+            $stranger?->delete();
+            $this->cleanup($owner, $route);
+        }
+    }
+
     /**
      * @return array{0: User, 1: DungeonRoute}
      */

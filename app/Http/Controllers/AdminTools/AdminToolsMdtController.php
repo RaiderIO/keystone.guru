@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\AdminTools;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\AdminToolsMdtDiffApplyChangeRequest;
 use App\Logic\MDT\Data\MDTDungeon;
 use App\Logic\MDT\Exception\ImportWarning;
 use App\Logic\MDT\Exception\InvalidMDTStringException;
@@ -96,7 +97,7 @@ class AdminToolsMdtController extends Controller
 
             dd($dungeonRoute);
         } catch (InvalidMDTStringException) {
-            abort(400, __('controller.admintools.error.mdt_string_format_not_recognized'));
+            abort(400, __('controller.admintools.error.mdt_string_format_not_recognized')); // @phpstan-ignore controllerValidation.abort (only decoding the string finds out it is no MDT string)
         } catch (Exception $ex) {
             // Different message based on our deployment settings
             if (config('app.debug')) {
@@ -105,10 +106,10 @@ class AdminToolsMdtController extends Controller
                 $message = __('controller.admintools.error.invalid_mdt_string');
             }
 
-            abort(400, $message);
+            abort(400, $message); // @phpstan-ignore controllerValidation.abort (only decoding the string finds out it does not read)
         } catch (Throwable $error) {
             if ($error->getMessage() === "Class 'Lua' not found") {
-                abort(500, __('controller.admintools.error.mdt_importer_not_configured'));
+                abort(500, __('controller.admintools.error.mdt_importer_not_configured')); // @phpstan-ignore controllerValidation.abort (only running the importer finds out the Lua extension is missing)
             }
 
             throw $error;
@@ -153,10 +154,10 @@ class AdminToolsMdtController extends Controller
                 $message = __('controller.admintools.error.invalid_mdt_string');
             }
 
-            abort(400, $message);
+            abort(400, $message); // @phpstan-ignore controllerValidation.abort (only decoding the string finds out it does not read)
         } catch (Throwable $error) {
             if ($error->getMessage() === "Class 'Lua' not found") {
-                abort(500, __('controller.admintools.error.mdt_importer_not_configured'));
+                abort(500, __('controller.admintools.error.mdt_importer_not_configured')); // @phpstan-ignore controllerValidation.abort (only running the importer finds out the Lua extension is missing)
             }
 
             throw $error;
@@ -390,30 +391,30 @@ class AdminToolsMdtController extends Controller
      * @return array<string, mixed>
      */
     public function applyChange(
-        Request                        $request,
-        NpcRepositoryInterface         $npcRepository,
-        DungeonRepositoryInterface     $dungeonRepository,
-        GameVersionRepositoryInterface $gameVersionRepository,
-        NpcTypeRepositoryInterface     $npcTypeRepository,
+        AdminToolsMdtDiffApplyChangeRequest $request,
+        NpcRepositoryInterface              $npcRepository,
+        DungeonRepositoryInterface          $dungeonRepository,
+        GameVersionRepositoryInterface      $gameVersionRepository,
+        NpcTypeRepositoryInterface          $npcTypeRepository,
     ): array {
-        $category  = $request->get('category');
-        $npcId     = $request->get('npc_id');
-        $dungeonId = $request->get('dungeon_id');
-        $value     = $request->get('value');
+        $category  = $request->validated('category');
+        $npcId     = $request->validated('npc_id');
+        $dungeonId = $request->validated('dungeon_id');
+        $value     = $request->validated('value');
 
         /** @var Npc $npc */
         $npc     = $npcRepository->findWithEnemyForces((int)$npcId);
         $dungeon = $dungeonRepository->findOrFail((int)$dungeonId);
 
         switch ($category) {
-            case 'mismatched_health':
+            case AdminToolsMdtDiffApplyChangeRequest::CATEGORY_MISMATCHED_HEALTH:
                 $npc->getHealthByGameVersion(
                     $gameVersionRepository->findByKey(GameVersion::GAME_VERSION_RETAIL) ?? throw new UnexpectedValueException('The retail game version does not exist'),
                 )?->update([
                     'health' => $value,
                 ]);
                 break;
-            case 'mismatched_enemy_forces':
+            case AdminToolsMdtDiffApplyChangeRequest::CATEGORY_MISMATCHED_ENEMY_FORCES:
                 $npc->setEnemyForces($value, $dungeon->getCurrentMappingVersionOrFail(null, $request->user()));
 
                 break;
@@ -422,13 +423,11 @@ class AdminToolsMdtController extends Controller
             //                $npc->enemyForces->enemy_forces_teeming = $value;
             //                $npc->enemyForces->save();
             //                break;
-            case 'mismatched_enemy_type':
-                $npcType          = $npcTypeRepository->findByType($value) ?? abort(422, sprintf('Unknown npc type %s', $value));
+            case AdminToolsMdtDiffApplyChangeRequest::CATEGORY_MISMATCHED_ENEMY_TYPE:
+                $npcType          = $npcTypeRepository->findByType($value) ?? throw new UnexpectedValueException(sprintf('Unknown npc type %s', $value));
                 $npc->npc_type_id = $npcType->id;
                 $npc->save();
                 break;
-            default:
-                abort(500, __('controller.admintools.error.mdt_invalid_category'));
         }
 
         // Whatever

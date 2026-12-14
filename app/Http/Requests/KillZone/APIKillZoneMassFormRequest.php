@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\KillZone;
 
+use Illuminate\Auth\Access\Response;
 use Illuminate\Foundation\Http\FormRequest;
 
 class APIKillZoneMassFormRequest extends FormRequest
@@ -9,7 +10,7 @@ class APIKillZoneMassFormRequest extends FormRequest
     /**
      * Determine if the user is authorized to make this request.
      */
-    public function authorize(): bool
+    public function authorize(): bool|Response
     {
         return true;
     }

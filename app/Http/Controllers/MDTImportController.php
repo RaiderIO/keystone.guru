@@ -17,7 +17,6 @@ use App\Service\View\RequestViewContextInterface;
 use Exception;
 use Illuminate\Contracts\View\Factory;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Log;
 use Illuminate\View\View;
@@ -54,7 +53,7 @@ class MDTImportController extends Controller
                     app(RequestViewContextInterface::class)->getCurrentUserGameVersion(),
                 );
         } catch (CliWeakaurasParserNotFoundException) {
-            return abort(StatusCode::BAD_REQUEST, __('controller.mdtimport.error.cli_weakauras_parser_not_found'));
+            return abort(StatusCode::BAD_REQUEST, __('controller.mdtimport.error.cli_weakauras_parser_not_found')); // @phpstan-ignore controllerValidation.abort (only decoding the string finds out the legacy parser is missing)
         } catch (MDTStringParseException|InvalidMDTStringException $ex) {
             throw $ex;
         } catch (Exception $ex) {
@@ -65,12 +64,12 @@ class MDTImportController extends Controller
                 $message = __('controller.admintools.error.invalid_mdt_string');
             }
 
-            return abort(StatusCode::BAD_REQUEST, $message);
+            return abort(StatusCode::BAD_REQUEST, $message); // @phpstan-ignore controllerValidation.abort (only decoding the string finds out it does not read)
         } catch (Throwable $error) {
             Log::error($error->getMessage());
 
             if ($error->getMessage() === "Class 'Lua' not found") {
-                return abort(StatusCode::INTERNAL_SERVER_ERROR, __('controller.mdtimport.error.mdt_importer_not_configured_properly'));
+                return abort(StatusCode::INTERNAL_SERVER_ERROR, __('controller.mdtimport.error.mdt_importer_not_configured_properly')); // @phpstan-ignore controllerValidation.abort (only running the importer finds out the Lua extension is missing)
             }
 
             throw $error;
@@ -86,12 +85,12 @@ class MDTImportController extends Controller
         ImportStringFormRequest         $request,
         MDTImportStringServiceInterface $mdtImportStringService,
     ) {
-        $user = Auth::user();
+        $user = $request->user();
 
         $validated = $request->validated();
 
         // If you're logged in, we will use the sandbox setting. Otherwise, we will ignore it and return true
-        $sandbox = Auth::check() ? ($validated['mdt_import_sandbox'] ?? false) : true;
+        $sandbox = $user !== null ? ($validated['mdt_import_sandbox'] ?? false) : true;
 
         if ($sandbox || Gate::allows('create', DungeonRoute::class)) {
             $string = $validated['import_string'];
@@ -129,11 +128,11 @@ class MDTImportController extends Controller
                 } else {
                     Log::error($ex->getMessage());
 
-                    return abort(StatusCode::BAD_REQUEST, __('controller.mdtimport.error.invalid_mdt_string'));
+                    return abort(StatusCode::BAD_REQUEST, __('controller.mdtimport.error.invalid_mdt_string')); // @phpstan-ignore controllerValidation.abort (only importing the string finds out it does not read)
                 }
             } catch (Throwable $error) {
                 if ($error->getMessage() === "Class 'Lua' not found") {
-                    return abort(StatusCode::INTERNAL_SERVER_ERROR, __('controller.mdtimport.error.mdt_importer_not_configured_properly'));
+                    return abort(StatusCode::INTERNAL_SERVER_ERROR, __('controller.mdtimport.error.mdt_importer_not_configured_properly')); // @phpstan-ignore controllerValidation.abort (only running the importer finds out the Lua extension is missing)
                 }
 
                 throw $error;

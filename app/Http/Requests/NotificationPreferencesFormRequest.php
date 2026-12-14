@@ -4,16 +4,20 @@ namespace App\Http\Requests;
 
 use App\Models\Notification\Enums\NotificationChannel;
 use App\Models\Notification\Enums\NotificationType;
+use App\Models\User;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Facades\Gate;
 
 class NotificationPreferencesFormRequest extends FormRequest
 {
     /**
-     * Determine if the user is authorized to make this request.
+     * Only the user in the URL may change their own preferences.
      */
     public function authorize(): bool
     {
-        return true;
+        $user = $this->route('user');
+
+        return $user instanceof User && Gate::forUser($this->user())->allows('update', $user);
     }
 
     /** @return array<string, mixed> */

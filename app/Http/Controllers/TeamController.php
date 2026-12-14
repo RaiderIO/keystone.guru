@@ -8,7 +8,10 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\Tag\TagFormRequest;
+use App\Http\Requests\Team\TeamDeleteFormRequest;
+use App\Http\Requests\Team\TeamEditFormRequest;
+use App\Http\Requests\Team\TeamInviteFormRequest;
+use App\Http\Requests\Team\TeamTagFormRequest;
 use App\Http\Requests\TeamFormRequest;
 use App\Models\Laratrust\Role;
 use App\Models\Patreon\PatreonAdFreeGiveaway;
@@ -19,18 +22,14 @@ use App\Models\Team;
 use App\Models\Team\TeamUserRole;
 use App\Models\User;
 use Exception;
-use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Contracts\View\Factory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Redirect;
 use Illuminate\View\View;
 use Session;
-use Teapot\StatusCode;
 
 class TeamController extends Controller
 {
@@ -69,7 +68,7 @@ class TeamController extends Controller
             if ($new) {
                 // If saving team + logo was successful, save our own user as its first member
                 /** @var User $user */
-                $user = Auth::user();
+                $user = $request->user();
                 $team->addMember($user, TeamUserRole::Admin);
             }
         }
@@ -85,43 +84,14 @@ class TeamController extends Controller
         return view('team.new');
     }
 
-    /**
-     * @throws AuthorizationException
-     */
-    public function edit(Request $request, Team $team): View|RedirectResponse
+    public function edit(TeamEditFormRequest $request, Team $team): View|RedirectResponse
     {
-        Gate::authorize('edit', $team);
-
-        if (($request->route()?->originalParameters()['team'] ?? '') !== $team->getRouteKey()) {
-            return redirect(route('team.edit', $team), 301);
-        }
-
-        /** @var User $user */
-        $user = Auth::user();
-
-        return view('team.edit', [
-            'userHasAdFreeTeamMembersPatreonBenefit' => $user->hasPatreonBenefit(PatreonBenefit::AD_FREE_TEAM_MEMBERS),
-            'userAdFreeTeamMembersRemaining'         => PatreonAdFreeGiveaway::getCountLeft($user),
-            'userAdFreeTeamMembersMax'               => config('keystoneguru.patreon.ad_free_giveaways'),
-            'userIsModerator'                        => $team->isUserModerator($user) || $user->hasRole(Role::ROLE_ADMIN),
-            'userCanAddRoute'                        => $team->canAddRoute($user),
-            'userCanRemoveOwnRoute'                  => $team->canRemoveOwnRoute($user),
-            'team'                                   => $team,
-        ]);
+        return $this->renderEdit($request, $team);
     }
 
-    /**
-     * @throws AuthorizationException
-     */
-    public function delete(Request $request, Team $team): RedirectResponse
+    public function delete(TeamDeleteFormRequest $request, Team $team): RedirectResponse
     {
-        Gate::authorize('delete', $team);
-
-        try {
-            $team->delete();
-        } catch (Exception) {
-            abort(500);
-        }
+        $team->delete();
 
         return redirect()->route('team.list');
     }
@@ -133,8 +103,6 @@ class TeamController extends Controller
      */
     public function update(TeamFormRequest $request, Team $team)
     {
-        Gate::authorize('update', $team);
-
         // Store it and show the edit page again
         $teamModel = $this->store($request, $team);
 
@@ -142,7 +110,27 @@ class TeamController extends Controller
         Session::flash('status', __('controller.team.flash.team_updated'));
 
         // Display the edit page
-        return $this->edit($request, $team);
+        return $this->renderEdit($request, $team);
+    }
+
+    private function renderEdit(Request $request, Team $team): View|RedirectResponse
+    {
+        if (($request->route()?->originalParameters()['team'] ?? '') !== $team->getRouteKey()) {
+            return redirect(route('team.edit', $team), 301);
+        }
+
+        /** @var User $user */
+        $user = $request->user();
+
+        return view('team.edit', [
+            'userHasAdFreeTeamMembersPatreonBenefit' => $user->hasPatreonBenefit(PatreonBenefit::AD_FREE_TEAM_MEMBERS),
+            'userAdFreeTeamMembersRemaining'         => PatreonAdFreeGiveaway::getCountLeft($user),
+            'userAdFreeTeamMembersMax'               => config('keystoneguru.patreon.ad_free_giveaways'),
+            'userIsModerator'                        => $team->isUserModerator($user) || $user->hasRole(Role::ROLE_ADMIN),
+            'userCanAddRoute'                        => $team->canAddRoute($user),
+            'userCanRemoveOwnRoute'                  => $team->canRemoveOwnRoute($user),
+            'team'                                   => $team,
+        ]);
     }
 
     /**
@@ -164,9 +152,10 @@ class TeamController extends Controller
      *
      * @return View
      */
-    public function get(): View
+    public function get(Request $request): View
     {
-        $user = Auth::user() ?? abort(403);
+        /** @var User $user */
+        $user = $request->user();
 
         return view('team.list', ['models' => $user->teams]);
     }
@@ -174,39 +163,26 @@ class TeamController extends Controller
     /**
      * @return View
      */
-    public function invite(Request $request, string $invitecode)
+    public function invite(TeamInviteFormRequest $request)
     {
-        /** @var Team|null $team */
-        $team   = Team::where('invite_code', $invitecode)->first();
-        $result = null;
+        $team = $request->getTeam();
 
-        if ($team !== null) {
-            if ($team->isUserMember($request->user())) {
-                $result = view('team.invite', [
-                    'team'   => $team,
-                    'member' => true,
-                ]);
-            } else {
-                $result = view('team.invite', ['team' => $team]);
-            }
-        } else {
-            abort(StatusCode::NOT_FOUND, __('controller.team.flash.unable_to_find_team_for_invite_code'));
+        if ($team->isUserMember($request->user())) {
+            return view('team.invite', [
+                'team'   => $team,
+                'member' => true,
+            ]);
         }
 
-        return $result;
+        return view('team.invite', ['team' => $team]);
     }
 
     /**
      * @return View|RedirectResponse
      */
-    public function inviteaccept(Request $request, string $invitecode)
+    public function inviteaccept(TeamInviteFormRequest $request)
     {
-        /** @var Team|null $team */
-        $team = Team::where('invite_code', $invitecode)->first();
-
-        if ($team === null) {
-            abort(StatusCode::NOT_FOUND, __('controller.team.flash.unable_to_find_team_for_invite_code'));
-        }
+        $team = $request->getTeam();
 
         if ($team->isUserMember($request->user())) {
             $result = view('team.invite', [
@@ -215,7 +191,7 @@ class TeamController extends Controller
             ]);
         } else {
             /** @var User $user */
-            $user = Auth::getUser();
+            $user = $request->user();
             $team->addMember($user, $team->default_role);
 
             Session::flash('status', sprintf(__('controller.team.flash.invite_accept_success'), $team->name));
@@ -232,13 +208,9 @@ class TeamController extends Controller
 
     /**
      * Creates a tag from the tag manager
-     *
-     * @throws AuthorizationException
      */
-    public function createTag(TagFormRequest $request, Team $team): RedirectResponse
+    public function createTag(TeamTagFormRequest $request, Team $team): RedirectResponse
     {
-        Gate::authorize('edit', $team);
-
         $error = [];
 
         $tagCategoryId = TagCategory::ALL[TagCategory::DUNGEON_ROUTE_TEAM];

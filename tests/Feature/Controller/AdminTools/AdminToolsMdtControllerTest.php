@@ -175,7 +175,7 @@ final class AdminToolsMdtControllerTest extends PublicTestCase
     }
 
     #[Test]
-    public function applyChange_givenUnknownCategory_returnsServerError(): void
+    public function applyChange_givenUnknownCategory_returnsValidationError(): void
     {
         // Arrange
         $this->be(User::findOrFail(self::ADMIN_USER_ID));
@@ -190,6 +190,28 @@ final class AdminToolsMdtControllerTest extends PublicTestCase
         ]);
 
         // Assert
-        $response->assertStatus(500);
+        $response->assertUnprocessable();
+        $response->assertJsonValidationErrors(['category']);
+    }
+
+    #[Test]
+    public function applyChange_givenUnknownEnemyType_returnsValidationErrorAndKeepsTheNpcType(): void
+    {
+        // Arrange
+        $this->be(User::findOrFail(self::ADMIN_USER_ID));
+        $npc = $this->createNpcInDatabase(['npc_type_id' => NpcType::BEAST]);
+
+        // Act
+        $response = $this->withHeaders(['X-Requested-With' => 'XMLHttpRequest'])->postJson('/ajax/tools/mdt/diff/apply', [
+            'category'   => 'mismatched_enemy_type',
+            'npc_id'     => $npc->id,
+            'dungeon_id' => Dungeon::firstOrFail()->id,
+            'value'      => 'NotAnNpcType',
+        ]);
+
+        // Assert
+        $response->assertUnprocessable();
+        $response->assertJsonValidationErrors(['value']);
+        $this->assertSame(NpcType::BEAST, self::freshModel($npc)->npc_type_id);
     }
 }
