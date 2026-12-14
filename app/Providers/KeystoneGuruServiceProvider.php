@@ -337,8 +337,13 @@ class KeystoneGuruServiceProvider extends ServiceProvider
         $this->app->bind(PatreonDiagnosticsServiceInterface::class, PatreonDiagnosticsService::class);
         $this->app->bind(MetricServiceInterface::class, MetricService::class);
         $this->app->bind(TelemetryServiceInterface::class, TelemetryService::class);
-        $this->app->bind(EcsClient::class, static fn(): EcsClient => new EcsClient(self::getAwsClientConfig()));
-        $this->app->bind(CloudWatchClient::class, static fn(): CloudWatchClient => new CloudWatchClient(self::getAwsClientConfig()));
+        $this->app->bind(EcsClient::class, static fn(): EcsClient => new EcsClient(self::getAwsClientConfig(
+            config('keystoneguru.telemetry.aws.region'),
+        )));
+        // S3 publishes a bucket's storage metrics to CloudWatch in the bucket's own region
+        $this->app->bind(CloudWatchClient::class, static fn(): CloudWatchClient => new CloudWatchClient(self::getAwsClientConfig(
+            config('filesystems.disks.s3_user_uploads.region') ?: config('keystoneguru.telemetry.aws.region'),
+        )));
         $this->app->bind(AwsMetricsServiceInterface::class, AwsMetricsService::class);
         $this->app->bind(CombatLogServiceInterface::class, CombatLogService::class);
         $this->app->bind(CombatLogSplitServiceInterface::class, CombatLogSplitService::class);
@@ -702,7 +707,7 @@ class KeystoneGuruServiceProvider extends ServiceProvider
     /**
      * @return array<string, mixed>
      */
-    private static function getAwsClientConfig(): array
+    private static function getAwsClientConfig(string $region): array
     {
         // The SDK's default credential chain ends at the EC2 instance metadata endpoint, which outside AWS hangs on
         // connect for minutes. On ECS only the task role is used, elsewhere only env credentials.
@@ -710,7 +715,7 @@ class KeystoneGuruServiceProvider extends ServiceProvider
 
         return [
             'version'     => 'latest',
-            'region'      => config('keystoneguru.telemetry.aws.region'),
+            'region'      => $region,
             'credentials' => CredentialProvider::memoize($onEcs ? CredentialProvider::ecsCredentials() : CredentialProvider::env()),
             'http'        => [
                 'connect_timeout' => 5,
