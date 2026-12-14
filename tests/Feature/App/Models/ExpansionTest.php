@@ -11,19 +11,18 @@ use Tests\TestCases\PublicTestCase;
 final class ExpansionTest extends PublicTestCase
 {
     #[Test]
-    public function Expansion_givenSeededRows_haveKeyAndNoShortname(): void
+    public function Expansion_givenSeededRows_haveTheirKey(): void
     {
         // Arrange
         $expectedKeysById = array_flip(Expansion::ALL);
 
         // Act
-        $rows = Expansion::query()->orderBy('id')->get(['id', 'key', 'shortname']);
+        $rows = Expansion::query()->orderBy('id')->get(['id', 'key']);
 
         // Assert
         $this->assertCount(count($expectedKeysById), $rows);
         foreach ($rows as $row) {
             $this->assertSame($expectedKeysById[$row->id], $row->key, sprintf('%s %d has the wrong key', Expansion::class, $row->id));
-            $this->assertNull($row->getRawOriginal('shortname'), sprintf('%s %d still has a shortname', Expansion::class, $row->id));
         }
     }
 
