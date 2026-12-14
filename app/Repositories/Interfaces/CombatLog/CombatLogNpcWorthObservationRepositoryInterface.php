@@ -1,0 +1,37 @@
+<?php
+
+namespace App\Repositories\Interfaces\CombatLog;
+
+use App\Models\CombatLog\CombatLogNpcWorthObservation;
+use App\Repositories\BaseRepositoryInterface;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
+
+/**
+ * @method CombatLogNpcWorthObservation                  create(array<string, mixed> $attributes)
+ * @method CombatLogNpcWorthObservation|null             find(int $id, array<int, string>|string $columns = ['*'])
+ * @method CombatLogNpcWorthObservation                  findOrFail(int $id, array<int, string>|string $columns = ['*'])
+ * @method CombatLogNpcWorthObservation                  findOrNew(int $id, array<int, string>|string $columns = ['*'])
+ * @method bool                                          save(CombatLogNpcWorthObservation $model)
+ * @method bool                                          update(CombatLogNpcWorthObservation $model, array<string, mixed> $attributes = [], array<string, mixed> $options = [])
+ * @method bool                                          delete(CombatLogNpcWorthObservation $model)
+ * @method Collection<int, CombatLogNpcWorthObservation> all()
+ * @method bool                                          exists(array<string, mixed> $columns)
+ */
+interface CombatLogNpcWorthObservationRepositoryInterface extends BaseRepositoryInterface
+{
+    /**
+     * Deletes up to $limit observations created before the cutoff.
+     *
+     * @return int the number of deleted rows
+     */
+    public function deleteCreatedBefore(Carbon $cutoff, int $limit): int;
+
+    /**
+     * Inserts the rows, skipping any whose unique identity is already stored.
+     *
+     * @param  list<array<string, mixed>> $rows
+     * @return int                        the number of inserted rows
+     */
+    public function insertOrIgnore(array $rows): int;
+}
