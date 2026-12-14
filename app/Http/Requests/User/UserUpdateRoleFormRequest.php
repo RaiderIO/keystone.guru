@@ -3,16 +3,15 @@
 namespace App\Http\Requests\User;
 
 use App\Models\Laratrust\Role;
+use App\Models\User;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 
 class UserUpdateRoleFormRequest extends FormRequest
 {
     /**
-     * Determine if the user is authorized to make this request.
-     *
-     * The route already sits behind the admin middleware group, and the controller authorizes the
-     * role change itself through UserPolicy::makeRole.
+     * The route already sits behind the admin middleware group; passedValidation() runs UserPolicy::makeRole.
      */
     public function authorize(): bool
     {
@@ -39,6 +38,19 @@ class UserUpdateRoleFormRequest extends FormRequest
     public function grant(): bool
     {
         return $this->boolean('grant');
+    }
+
+    /**
+     * UserPolicy::makeRole keeps granting and revoking admin to the super admins. It compares role names exactly,
+     * while the exists rule and role() match case-insensitively under the column's collation, so it gets the
+     * resolved role's name rather than the input.
+     */
+    protected function passedValidation(): void
+    {
+        /** @var User $user */
+        $user = $this->route('user');
+
+        Gate::forUser($this->user())->authorize('makeRole', [$user, $this->role()->name]);
     }
 
     public function role(): Role

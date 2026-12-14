@@ -7,6 +7,7 @@ use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\Laratrust\Role;
 use App\Models\PublishedState;
 use App\Models\User;
+use Illuminate\Support\Facades\Gate;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Feature\Traits\GeneratesDungeonRoutes;
@@ -246,6 +247,28 @@ final class AdminDungeonRouteControllerTest extends PublicTestCase
             $this->assertNull(DungeonRoute::find($route->id));
         } finally {
             $route->exists && $route->delete();
+        }
+    }
+
+    /**
+     * Every admin passes DungeonRoutePolicy::delete(), so the ability is denied here to show the route asks for it.
+     */
+    #[Test]
+    public function destroy_givenAdminDeniedTheDeleteAbility_returnsForbiddenAndKeepsTheRoute(): void
+    {
+        // Arrange
+        $route = DungeonRoute::factory()->create(['author_id' => 1]);
+        Gate::before(static fn(User $user, string $ability): ?bool => $ability === 'delete' ? false : null);
+
+        try {
+            // Act
+            $response = $this->delete(route('admin.dungeonroute.delete', ['dungeonRoute' => $route->id]));
+
+            // Assert
+            $response->assertForbidden();
+            $this->assertNotNull(DungeonRoute::find($route->id));
+        } finally {
+            $route->delete();
         }
     }
 

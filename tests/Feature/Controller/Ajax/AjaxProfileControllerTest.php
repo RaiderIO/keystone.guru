@@ -293,11 +293,12 @@ final class AjaxProfileControllerTest extends PublicTestCase
         try {
             $this->actingAs($user);
 
-            // Act
-            $response = $this->delete(sprintf('/ajax/profile/adfree/%s', $target->public_key), [], self::AJAX_HEADERS);
+            // Act - the profile page asks for JSON, as every jQuery call with dataType 'json' does
+            $response = $this->deleteJson(sprintf('/ajax/profile/adfree/%s', $target->public_key), [], self::AJAX_HEADERS);
 
             // Assert
             $response->assertUnprocessable();
+            $response->assertJsonValidationErrors(['user']);
         } finally {
             $target->delete();
             $user->delete();

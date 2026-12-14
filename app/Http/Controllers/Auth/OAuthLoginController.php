@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Auth;
 
+use App\Http\Requests\Auth\RegisterFormRequest;
 use App\Models\Laratrust\Role;
 use App\Models\User;
 use App\Service\ReadOnlyMode\ReadOnlyModeServiceInterface;
@@ -9,7 +10,6 @@ use GuzzleHttp\Exception\ClientException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Validator;
 use Laravel\Socialite\Facades\Socialite;
 use Laravel\Socialite\Two\InvalidStateException;
 use Laravel\Socialite\Two\User as SocialiteUser;
@@ -81,7 +81,7 @@ abstract class OAuthLoginController extends LoginController
     {
         $normalized = $this->toNameFormat($name ?? '');
 
-        if (!$this->passesNameFormatRules($normalized)) {
+        if (!RegisterFormRequest::passesNameFormatRules($normalized)) {
             $normalized = $this->toNameFormat(sprintf('%s-%s', $this->getDriver(), $providerId));
         }
 
@@ -182,11 +182,6 @@ abstract class OAuthLoginController extends LoginController
     {
         $dashed = trim((string)preg_replace('/[^\pL\pM\pN_-]+/u', '-', $name), '-');
 
-        return trim(mb_substr($dashed, 0, RegisterController::NAME_MAX_LENGTH), '-');
-    }
-
-    private function passesNameFormatRules(string $name): bool
-    {
-        return Validator::make(['name' => $name], ['name' => RegisterController::NAME_FORMAT_RULES])->passes();
+        return trim(mb_substr($dashed, 0, RegisterFormRequest::NAME_MAX_LENGTH), '-');
     }
 }
