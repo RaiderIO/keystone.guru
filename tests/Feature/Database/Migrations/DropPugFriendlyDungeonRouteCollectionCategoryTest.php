@@ -68,8 +68,8 @@ final class DropPugFriendlyDungeonRouteCollectionCategoryTest extends PublicTest
 
         try {
             DB::table('dungeon_route_collection_categories')->insertOrIgnore([
-                'id'   => self::PUG_FRIENDLY_CATEGORY_ID,
-                'name' => 'pug_friendly',
+                'id'  => self::PUG_FRIENDLY_CATEGORY_ID,
+                'key' => 'pug_friendly',
             ]);
 
             // Act
@@ -83,29 +83,6 @@ final class DropPugFriendlyDungeonRouteCollectionCategoryTest extends PublicTest
             $this->assertSame(
                 count(DungeonRouteCollectionCategoryType::cases()),
                 DungeonRouteCollectionCategory::query()->count(),
-            );
-        } finally {
-            DB::rollBack();
-        }
-    }
-
-    #[Test]
-    public function down_givenTheCategoryIsGone_restoresTheSeededRow(): void
-    {
-        // Arrange
-        DB::beginTransaction();
-
-        try {
-            $migration = require database_path(self::MIGRATION);
-            $migration->up();
-
-            // Act
-            $migration->down();
-
-            // Assert
-            $this->assertSame(
-                'pug_friendly',
-                DungeonRouteCollectionCategory::query()->whereKey(self::PUG_FRIENDLY_CATEGORY_ID)->value('name'),
             );
         } finally {
             DB::rollBack();

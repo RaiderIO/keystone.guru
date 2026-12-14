@@ -57,7 +57,7 @@ final class DungeonRouteCollectionCategoryTest extends PublicTestCase
     }
 
     #[Test]
-    public function DungeonRouteCollectionCategory_givenSeededRows_haveKeyAndNoName(): void
+    public function DungeonRouteCollectionCategory_givenSeededRows_haveTheirKey(): void
     {
         // Arrange
         $expectedKeysById = [];
@@ -66,13 +66,12 @@ final class DungeonRouteCollectionCategoryTest extends PublicTestCase
         }
 
         // Act
-        $rows = DungeonRouteCollectionCategory::query()->orderBy('id')->get(['id', 'key', 'name']);
+        $rows = DungeonRouteCollectionCategory::query()->orderBy('id')->get(['id', 'key']);
 
         // Assert
         $this->assertCount(count($expectedKeysById), $rows);
         foreach ($rows as $row) {
             $this->assertSame($expectedKeysById[$row->id], $row->key, sprintf('%s %d has the wrong key', DungeonRouteCollectionCategory::class, $row->id));
-            $this->assertNull($row->getRawOriginal('name'), sprintf('%s %d still has a name', DungeonRouteCollectionCategory::class, $row->id));
         }
     }
 

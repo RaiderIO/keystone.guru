@@ -64,22 +64,7 @@ final class AdminExpansionControllerTest extends PublicTestCase
     }
 
     #[Test]
-    public function edit_givenLegacyShortnameThatIsNoKey_returnsNotFound(): void
-    {
-        // Arrange
-        $expansion       = $this->createExpansion();
-        $legacyShortname = sprintf('legacy_%s', $expansion->key);
-        Expansion::query()->whereKey($expansion->id)->update(['shortname' => $legacyShortname]);
-
-        // Act
-        $response = $this->get(route('admin.expansion.edit', $legacyShortname));
-
-        // Assert
-        $response->assertNotFound();
-    }
-
-    #[Test]
-    public function savenew_givenValidDataWithoutIcon_createsExpansionWithKeyAndNoShortname(): void
+    public function savenew_givenValidDataWithoutIcon_createsExpansionWithKey(): void
     {
         // Arrange
         $key = 'testexp';
@@ -98,7 +83,6 @@ final class AdminExpansionControllerTest extends PublicTestCase
             $created = Expansion::query()->where('key', $key)->first();
             $this->assertNotNull($created, 'Expansion should be created without requiring an icon upload');
             $this->assertSame('Test Expansion', $created->name);
-            $this->assertNull($created->getRawOriginal('shortname'));
             $this->assertSame('#ffffff', $created->color);
             $this->assertEquals(1, $created->active);
         } finally {

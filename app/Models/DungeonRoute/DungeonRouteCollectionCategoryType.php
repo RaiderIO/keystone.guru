@@ -6,7 +6,7 @@ namespace App\Models\DungeonRoute;
  * The difficulty level of the routes a collection holds - what a viewer is signing up for when they
  * open it.
  *
- * The backing value is the `name` column of the matching dungeon_route_collection_categories row.
+ * The backing value is the `key` column of the matching dungeon_route_collection_categories row.
  */
 enum DungeonRouteCollectionCategoryType: string
 {

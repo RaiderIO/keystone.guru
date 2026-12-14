@@ -11,19 +11,18 @@ use Tests\TestCases\PublicTestCase;
 final class TagCategoryTest extends PublicTestCase
 {
     #[Test]
-    public function TagCategory_givenSeededRows_haveKeyAndNoName(): void
+    public function TagCategory_givenSeededRows_haveTheirKey(): void
     {
         // Arrange
         $expectedKeysById = array_flip(TagCategory::ALL);
 
         // Act
-        $rows = TagCategory::query()->orderBy('id')->get(['id', 'key', 'name']);
+        $rows = TagCategory::query()->orderBy('id')->get(['id', 'key']);
 
         // Assert
         $this->assertCount(count($expectedKeysById), $rows);
         foreach ($rows as $row) {
             $this->assertSame($expectedKeysById[$row->id], $row->key, sprintf('%s %d has the wrong key', TagCategory::class, $row->id));
-            $this->assertNull($row->getRawOriginal('name'), sprintf('%s %d still has a name', TagCategory::class, $row->id));
         }
     }
 
