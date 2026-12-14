@@ -4,7 +4,6 @@ namespace Tests\Feature\Console\Commands\Scheduler\LiveSession;
 
 use App\Console\Commands\Scheduler\LiveSession\CleanupExpiredLiveSessions;
 use App\Models\DungeonRoute\DungeonRoute;
-use App\Models\Enemies\OverpulledEnemy;
 use App\Models\LiveSession\LiveSession;
 use App\Models\LiveSession\LiveSessionCombatLogBatch;
 use App\Models\LiveSession\LiveSessionCombatLogBuffer;
@@ -125,36 +124,6 @@ final class CleanupExpiredLiveSessionsTest extends PublicTestCase
     }
 
     #[Test]
-    public function handle_givenExpiredSessionWithLegacyOverpulledRows_deletesOnlyTheExpiredSessionsRows(): void
-    {
-        // Arrange
-        $expiredSession          = LiveSession::factory()->expired()->create();
-        $this->liveSessionIds[]  = $expiredSession->id;
-        $this->dungeonRouteIds[] = $expiredSession->dungeon_route_id;
-
-        $activeSession           = LiveSession::factory()->create(['expires_at' => now()->addHour()]);
-        $this->liveSessionIds[]  = $activeSession->id;
-        $this->dungeonRouteIds[] = $activeSession->dungeon_route_id;
-
-        foreach ([$expiredSession, $activeSession] as $liveSession) {
-            OverpulledEnemy::query()->insert([
-                'live_session_id' => $liveSession->id,
-                'kill_zone_id'    => 999999,
-                'npc_id'          => 12345,
-                'mdt_id'          => 1,
-                'enemy_id'        => 0,
-            ]);
-        }
-
-        // Act
-        $this->artisan(CleanupExpiredLiveSessions::class)->assertSuccessful();
-
-        // Assert
-        $this->assertDatabaseMissing('overpulled_enemies', ['live_session_id' => $expiredSession->id]);
-        $this->assertDatabaseHas('overpulled_enemies', ['live_session_id' => $activeSession->id]);
-    }
-
-    #[Test]
     public function handle_givenAnExpiredAndAnActiveSession_deletesOnlyTheExpiredSessionsRowsFromEveryTable(): void
     {
         // Arrange
@@ -224,13 +193,6 @@ final class CleanupExpiredLiveSessionsTest extends PublicTestCase
             'kill_zone_id'    => 999999,
             'npc_id'          => 12345,
             'mdt_id'          => 1,
-        ]);
-        OverpulledEnemy::query()->insert([
-            'live_session_id' => $liveSession->id,
-            'kill_zone_id'    => 999999,
-            'npc_id'          => 12345,
-            'mdt_id'          => 1,
-            'enemy_id'        => 0,
         ]);
         LiveSessionEnemyState::factory()->create(['live_session_id' => $liveSession->id]);
         LiveSessionPlayerPosition::factory()->create(['live_session_id' => $liveSession->id]);

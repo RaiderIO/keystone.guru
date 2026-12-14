@@ -2,7 +2,6 @@
 
 namespace Tests\Feature\App\Models\LiveSession;
 
-use App\Models\Enemies\OverpulledEnemy;
 use App\Models\LiveSession\LiveSession;
 use App\Models\LiveSession\LiveSessionCombatLogBatch;
 use App\Models\LiveSession\LiveSessionCombatLogBuffer;
@@ -67,13 +66,6 @@ final class LiveSessionDeleteTest extends PublicTestCase
                     'npc_id'          => 12345,
                     'mdt_id'          => 1,
                 ]);
-                OverpulledEnemy::query()->insert([
-                    'live_session_id' => $session->id,
-                    'kill_zone_id'    => 999999,
-                    'npc_id'          => 12345,
-                    'mdt_id'          => 1,
-                    'enemy_id'        => 0,
-                ]);
                 foreach (LiveSessionEnemyStateType::cases() as $state) {
                     LiveSessionEnemyState::factory()->inState($state)->create(['live_session_id' => $session->id]);
                 }
@@ -88,7 +80,6 @@ final class LiveSessionDeleteTest extends PublicTestCase
                 'live_session_combat_log_buffers' => [0, 1],
                 'live_session_combat_log_batches' => [0, 1],
                 'live_session_overpulled_enemies' => [0, 1],
-                'overpulled_enemies'              => [0, 1],
                 'live_session_enemy_states'       => [0, count(LiveSessionEnemyStateType::cases())],
                 'live_session_player_positions'   => [0, 1],
             ], collect(LiveSession::CHILD_MODEL_CLASSES)

@@ -4,7 +4,6 @@ namespace Tests\Feature\App\Service\LiveSession;
 
 use App\Models\Dungeon;
 use App\Models\DungeonRoute\DungeonRoute;
-use App\Models\Enemies\OverpulledEnemy;
 use App\Models\Enemy;
 use App\Models\KillZone\KillZone;
 use App\Models\KillZone\KillZoneEnemy;
@@ -448,7 +447,6 @@ final class LiveSessionOverpullDetectionServiceTest extends PublicTestCase
         } finally {
             LiveSessionEnemyState::query()->where('live_session_id', $liveSession->id)->delete();
             LiveSessionOverpulledEnemy::query()->where('live_session_id', $liveSession->id)->delete();
-            OverpulledEnemy::query()->where('live_session_id', $liveSession->id)->delete();
             $liveSession->delete();
             $dungeonRoute->delete();
         }
@@ -645,7 +643,6 @@ final class LiveSessionOverpullDetectionServiceTest extends PublicTestCase
     {
         LiveSessionEnemyState::query()->where('live_session_id', $liveSessionId)->delete();
         LiveSessionOverpulledEnemy::query()->where('live_session_id', $liveSessionId)->delete();
-        OverpulledEnemy::query()->where('live_session_id', $liveSessionId)->delete();
         KillZoneEnemy::query()->whereIn('kill_zone_id', $killZoneIds)->delete();
 
         foreach ($killZoneIds as $killZoneId) {

@@ -11,7 +11,6 @@ use App\Logic\CombatLog\Guid\Guid;
 use App\Models\Dungeon;
 use App\Models\DungeonKey;
 use App\Models\DungeonRoute\DungeonRoute;
-use App\Models\Enemies\OverpulledEnemy;
 use App\Models\Enemy;
 use App\Models\Floor\Floor;
 use App\Models\KillZone\KillZone;
@@ -2090,7 +2089,6 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
 
         LiveSessionEnemyState::query()->whereIn('live_session_id', $liveSessionIds)->delete();
         LiveSessionOverpulledEnemy::query()->whereIn('live_session_id', $liveSessionIds)->delete();
-        OverpulledEnemy::query()->whereIn('live_session_id', $liveSessionIds)->delete();
         KillZoneEnemy::query()->whereIn('kill_zone_id', $killZoneIds)->delete();
 
         foreach ($killZoneIds as $killZoneId) {
