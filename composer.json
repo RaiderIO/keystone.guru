@@ -5,7 +5,6 @@
         "framework",
         "laravel"
     ],
-    "license": "MIT",
     "type": "project",
     "minimum-stability": "stable",
     "prefer-stable": true,
