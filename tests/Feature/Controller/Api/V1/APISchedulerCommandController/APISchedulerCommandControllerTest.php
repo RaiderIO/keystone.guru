@@ -138,7 +138,7 @@ final class APISchedulerCommandControllerTest extends PublicTestCase
 
         // Assert
         $response->assertUnprocessable();
-        $this->assertSame([__('validation.custom.scheduler_command_runs.from_after_to')], $response->json('data.from'));
+        $this->assertSame([__('validation.custom.day_range.from_after_to')], $response->json('data.from'));
     }
 
     #[Test]
@@ -152,7 +152,7 @@ final class APISchedulerCommandControllerTest extends PublicTestCase
 
         // Assert - 2010-03-01 to 2010-04-01 covers 32 days, one more than the next test
         $response->assertUnprocessable();
-        $this->assertSame([__('validation.custom.scheduler_command_runs.range_too_long', ['max' => 31])], $response->json('data.to'));
+        $this->assertSame([__('validation.custom.day_range.range_too_long', ['max' => 31])], $response->json('data.to'));
     }
 
     #[Test]

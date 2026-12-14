@@ -10,7 +10,9 @@ use App\Http\Controllers\Api\V1\InternalTeam\Combatlog\APICombatLogRunController
 use App\Http\Controllers\Api\V1\InternalTeam\Combatlog\APILiveSessionCombatLogController;
 use App\Http\Controllers\Api\V1\InternalTeam\Notification\APINotificationVolumeController;
 use App\Http\Controllers\Api\V1\InternalTeam\Patreon\APIPatreonDiagnosticsController;
+use App\Http\Controllers\Api\V1\InternalTeam\Queue\APIFailedJobController;
 use App\Http\Controllers\Api\V1\InternalTeam\Telemetry\APISchedulerCommandController;
+use App\Http\Controllers\Api\V1\InternalTeam\Telemetry\APITelemetryGaugeController;
 use App\Http\Controllers\Api\V1\InternalTeam\Translation\APITranslationSuggestionController;
 use App\Http\Controllers\Api\V1\InternalTeam\WalkGraph\APIWalkGraphController;
 use App\Http\Controllers\Api\V1\Public\Dungeon\APIDungeonController;
@@ -87,6 +89,11 @@ Route::prefix('v1')->group(static function () {
     Route::middleware(['api_role:admin|ai_agent', 'api_scope:admin'])->prefix('telemetry/scheduler-commands')->group(static function () {
         Route::get('/', [APISchedulerCommandController::class, 'index'])->name('api.v1.telemetry.scheduler_commands.index');
         Route::get('series', [APISchedulerCommandController::class, 'series'])->name('api.v1.telemetry.scheduler_commands.series');
+    });
+
+    Route::middleware(['api_role:admin|ai_agent', 'api_scope:admin'])->group(static function () {
+        Route::get('telemetry/gauges', [APITelemetryGaugeController::class, 'index'])->name('api.v1.telemetry.gauges.index');
+        Route::get('queue/failed-jobs', [APIFailedJobController::class, 'index'])->name('api.v1.queue.failed_jobs.index');
     });
 
     Route::middleware(['api_role:admin|ai_agent', 'api_scope:admin', 'throttle:api-walkgraphs'])->prefix('walkgraphs')->group(static function () {

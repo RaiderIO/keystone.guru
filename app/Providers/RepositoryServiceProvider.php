@@ -115,6 +115,7 @@ use App\Repositories\Database\Patreon\PatreonUserBenefitRepository;
 use App\Repositories\Database\Patreon\PatreonUserLinkRepository;
 use App\Repositories\Database\PolylineRepository;
 use App\Repositories\Database\PublishedStateRepository;
+use App\Repositories\Database\Queue\FailedJobRepository;
 use App\Repositories\Database\RaidMarkerRepository;
 use App\Repositories\Database\ReleaseReportLogRepository;
 use App\Repositories\Database\RouteAttributeRepository;
@@ -262,6 +263,7 @@ use App\Repositories\Interfaces\Patreon\PatreonUserBenefitRepositoryInterface;
 use App\Repositories\Interfaces\Patreon\PatreonUserLinkRepositoryInterface;
 use App\Repositories\Interfaces\PolylineRepositoryInterface;
 use App\Repositories\Interfaces\PublishedStateRepositoryInterface;
+use App\Repositories\Interfaces\Queue\FailedJobRepositoryInterface;
 use App\Repositories\Interfaces\RaidMarkerRepositoryInterface;
 use App\Repositories\Interfaces\ReleaseReportLogRepositoryInterface;
 use App\Repositories\Interfaces\RouteAttributeRepositoryInterface;
@@ -418,6 +420,9 @@ class RepositoryServiceProvider extends ServiceProvider
         // Tags
         $this->app->bind(TagCategoryRepositoryInterface::class, TagCategoryRepository::class);
         $this->app->bind(TagRepositoryInterface::class, TagRepository::class);
+
+        // Queue
+        $this->app->bind(FailedJobRepositoryInterface::class, FailedJobRepository::class);
 
         // Telemetry
         $this->app->bind(TelemetryMetricRepositoryInterface::class, TelemetryMetricRepository::class);

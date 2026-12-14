@@ -8,7 +8,9 @@ use App\Repositories\Interfaces\Telemetry\TelemetryMetricRepositoryInterface;
 use App\Service\Telemetry\Dtos\SchedulerCommandRunMedian;
 use App\Service\Telemetry\Dtos\SchedulerCommandRunSummary;
 use App\Service\Telemetry\Dtos\TelemetryCatalogEntry;
+use App\Service\Telemetry\Dtos\TelemetryLatestValue;
 use App\Service\Telemetry\Dtos\TelemetrySeries;
+use Illuminate\Database\Eloquent\Builder as EloquentBuilder;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Carbon;
 use InvalidArgumentException;
@@ -34,12 +36,13 @@ class TelemetryMetricRepository extends DatabaseRepository implements TelemetryM
             ->delete();
     }
 
-    public function getCatalog(Carbon $from): array
+    public function getCatalog(Carbon $from, ?Carbon $to = null): array
     {
         $rows = TelemetryMetric::query()
             ->select(['measurement', 'name', 'tag'])
             ->distinct()
             ->where('recorded_at', '>=', $from)
+            ->when($to !== null, static fn(EloquentBuilder $query) => $query->where('recorded_at', '<', $to))
             ->orderBy('measurement')
             ->orderBy('name')
             ->orderBy('tag')
@@ -157,6 +160,40 @@ class TelemetryMetricRepository extends DatabaseRepository implements TelemetryM
             ->map(static fn(mixed $value): float => (float)$value);
 
         return new SchedulerCommandRunMedian($runs, (float)$middleValues->avg());
+    }
+
+    public function getLatestValues(Carbon $from, Carbon $to, ?string $measurement = null, array $excludedMeasurements = []): array
+    {
+        $rankedRows = TelemetryMetric::query()
+            ->toBase()
+            ->from('telemetry_metrics')
+            ->select(['measurement', 'name', 'tag', 'value', 'recorded_at'])
+            ->selectRaw('ROW_NUMBER() OVER (PARTITION BY `measurement`, `name`, `tag` ORDER BY `recorded_at` DESC, `id` DESC) AS `recency`')
+            ->where('recorded_at', '>=', $from)
+            ->where('recorded_at', '<', $to)
+            ->when($measurement !== null, static fn(Builder $query) => $query->where('measurement', $measurement))
+            ->whereNotIn('measurement', $excludedMeasurements);
+
+        $rows = TelemetryMetric::query()
+            ->toBase()
+            ->fromSub($rankedRows, 'ranked')
+            ->select(['measurement', 'name', 'tag', 'value', 'recorded_at'])
+            ->where('recency', 1)
+            ->orderBy('measurement')
+            ->orderBy('name')
+            ->orderBy('tag')
+            ->get();
+
+        return $rows
+            ->map(static fn(object $row): TelemetryLatestValue => new TelemetryLatestValue(
+                (string)$row->measurement,
+                (string)$row->name,
+                $row->tag === null ? null : (string)$row->tag,
+                (float)$row->value,
+                Carbon::parse((string)$row->recorded_at),
+            ))
+            ->values()
+            ->all();
     }
 
     private function newBucketedQuery(string $measurement, ?string $name, Carbon $from, ?Carbon $to = null): Builder
