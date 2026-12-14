@@ -6,7 +6,6 @@ use App\Models\Enemy;
 use App\Models\KillZone\KillZone;
 use App\Models\LiveSession\LiveSession;
 use App\Models\Npc\Npc;
-use App\Models\Traits\SerializesLegacyRelationKeys;
 use Eloquent;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -31,13 +30,6 @@ use Illuminate\Database\Query\JoinClause;
  */
 class OverpulledEnemy extends Model
 {
-    use SerializesLegacyRelationKeys;
-
-    protected const array LEGACY_RELATION_KEYS = [
-        'liveSession' => 'livesession',
-        'killZone'    => 'killzone',
-    ];
-
     protected $fillable = [
         'live_session_id',
         'kill_zone_id',

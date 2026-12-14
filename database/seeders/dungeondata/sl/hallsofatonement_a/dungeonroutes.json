@@ -27,8 +27,8 @@
         "rating": null,
         "rating_count": 0,
         "created_at": "2022-11-21T22:31:21+00:00",
-        "playerspecializations": [],
-        "playerraces": [
+        "player_specializations": [],
+        "player_races": [
             {
                 "character_race_id": 0
             },
@@ -45,14 +45,14 @@
                 "character_race_id": 0
             }
         ],
-        "playerclasses": [],
-        "routeattributesraw": [],
+        "player_classes": [],
+        "route_attributes_raw": [],
         "affix_groups": [
             {
                 "affix_group_id": 51
             }
         ],
-        "brushlines": [
+        "brush_lines": [
             {
                 "floor_id": 78,
                 "polyline": {
@@ -413,7 +413,7 @@
             }
         ],
         "enemy_raid_markers": [],
-        "mapicons": [
+        "map_icons": [
             {
                 "floor_id": 77,
                 "map_icon_type_id": 2,
@@ -422,7 +422,7 @@
                 "comment": "If you have a Venthry in your group, make sure to use the covenant-specific extra action button near Loyal Stoneborn.",
                 "permanent_tooltip": 0,
                 "seasonal_index": null,
-                "linkedawakenedobelisks": []
+                "linked_awakened_obelisks": []
             },
             {
                 "floor_id": 77,
@@ -432,7 +432,7 @@
                 "comment": null,
                 "permanent_tooltip": 0,
                 "seasonal_index": null,
-                "linkedawakenedobelisks": []
+                "linked_awakened_obelisks": []
             },
             {
                 "floor_id": 78,
@@ -442,7 +442,7 @@
                 "comment": "If you have a Venthry in your group, make sure to use the covenant-specific extra action button near Loyal Stoneborn. Use one with G47\n",
                 "permanent_tooltip": 0,
                 "seasonal_index": null,
-                "linkedawakenedobelisks": []
+                "linked_awakened_obelisks": []
             }
         ]
     }

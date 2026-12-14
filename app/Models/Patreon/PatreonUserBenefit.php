@@ -2,7 +2,6 @@
 
 namespace App\Models\Patreon;
 
-use App\Models\Traits\SerializesLegacyRelationKeys;
 use Eloquent;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -16,13 +15,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 class PatreonUserBenefit extends Model
 {
-    use SerializesLegacyRelationKeys;
-
-    protected const array LEGACY_RELATION_KEYS = [
-        'patreonUserLink' => 'patreonuserlink',
-        'patreonBenefit'  => 'patreonbenefit',
-    ];
-
     protected $fillable = [
         'patreon_user_link_id',
         'patreon_benefit_id',

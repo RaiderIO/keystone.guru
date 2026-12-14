@@ -11,8 +11,8 @@
 
         let handlebarsData = $.extend({
             affixes: handlebarsAffixGroupsParse(row.affixes),
-            showAttributes: row.routeattributes.length > 0,
-            attributes: handlebarsRouteAttributesParse(row.routeattributes),
+            showAttributes: row.route_attributes.length > 0,
+            attributes: handlebarsRouteAttributesParse(row.route_attributes),
             setup: handlebarsGroupSetupParse(row.setup),
         }, getHandlebarsDefaultVariables());
 

@@ -27,16 +27,16 @@
         "rating": null,
         "rating_count": 0,
         "created_at": "2022-11-21T22:31:21+00:00",
-        "playerspecializations": [],
-        "playerraces": [],
-        "playerclasses": [],
-        "routeattributesraw": [],
+        "player_specializations": [],
+        "player_races": [],
+        "player_classes": [],
+        "route_attributes_raw": [],
         "affix_groups": [
             {
                 "affix_group_id": 47
             }
         ],
-        "brushlines": [],
+        "brush_lines": [],
         "paths": [
             {
                 "floor_id": 55,
@@ -46,7 +46,7 @@
                     "weight": 3,
                     "vertices_json": "[{\"lat\":\"-91.875\",\"lng\":\"169.375\"},{\"lat\":\"-209.25\",\"lng\":\"139\"}]"
                 },
-                "linkedawakenedobelisks": [
+                "linked_awakened_obelisks": [
                     {
                         "target_map_icon_type_id": 19,
                         "target_map_icon_seasonal_index": null
@@ -61,7 +61,7 @@
                     "weight": 3,
                     "vertices_json": "[{\"lat\":\"-134.875\",\"lng\":\"216.875\"},{\"lat\":\"-33.5\",\"lng\":\"207.75\"}]"
                 },
-                "linkedawakenedobelisks": [
+                "linked_awakened_obelisks": [
                     {
                         "target_map_icon_type_id": 20,
                         "target_map_icon_seasonal_index": null
@@ -400,7 +400,7 @@
             }
         ],
         "enemy_raid_markers": [],
-        "mapicons": [
+        "map_icons": [
             {
                 "floor_id": 53,
                 "map_icon_type_id": 2,
@@ -409,7 +409,7 @@
                 "comment": "Bring this up to the Brig.",
                 "permanent_tooltip": 0,
                 "seasonal_index": null,
-                "linkedawakenedobelisks": []
+                "linked_awakened_obelisks": []
             },
             {
                 "floor_id": 55,
@@ -419,7 +419,7 @@
                 "comment": "Kill these and grab buffs before taking spire to the next floor.",
                 "permanent_tooltip": 0,
                 "seasonal_index": null,
-                "linkedawakenedobelisks": []
+                "linked_awakened_obelisks": []
             },
             {
                 "floor_id": 55,
@@ -429,7 +429,7 @@
                 "comment": "Defiled Spire of Ny'alotha (Blood of the Corruptor)",
                 "permanent_tooltip": 0,
                 "seasonal_index": null,
-                "linkedawakenedobelisks": [
+                "linked_awakened_obelisks": [
                     {
                         "target_map_icon_type_id": 19,
                         "target_map_icon_seasonal_index": null
@@ -444,7 +444,7 @@
                 "comment": "Entropic Spire of Ny'alotha (Samh'rek, Beckoner of Chaos)",
                 "permanent_tooltip": 0,
                 "seasonal_index": null,
-                "linkedawakenedobelisks": [
+                "linked_awakened_obelisks": [
                     {
                         "target_map_icon_type_id": 20,
                         "target_map_icon_seasonal_index": null

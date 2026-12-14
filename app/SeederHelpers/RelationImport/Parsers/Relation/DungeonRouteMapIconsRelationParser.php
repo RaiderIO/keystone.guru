@@ -18,7 +18,7 @@ class DungeonRouteMapIconsRelationParser implements RelationParserInterface
      */
     public function canParseRelation(string $name, array $value): bool
     {
-        return $name === 'mapicons';
+        return $name === 'map_icons';
     }
 
     /**
@@ -32,8 +32,8 @@ class DungeonRouteMapIconsRelationParser implements RelationParserInterface
             // We now know the dungeon route ID, set it back to the map comment
             $mapIconData['dungeon_route_id'] = $modelData['id'];
 
-            $awakenedObeliskLinkData = $mapIconData['linkedawakenedobelisks'];
-            unset($mapIconData['linkedawakenedobelisks']);
+            $awakenedObeliskLinkData = $mapIconData['linked_awakened_obelisks'];
+            unset($mapIconData['linked_awakened_obelisks']);
 
             $mapIcon = MapIcon::create($mapIconData);
 

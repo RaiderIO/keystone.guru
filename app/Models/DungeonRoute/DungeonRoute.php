@@ -46,7 +46,6 @@ use App\Models\Traits\GeneratesPublicKey;
 use App\Models\Traits\HasMetrics;
 use App\Models\Traits\Reportable;
 use App\Models\Traits\SerializesDates;
-use App\Models\Traits\SerializesLegacyRelationKeys;
 use App\Models\Traits\Taggable;
 use App\Models\User;
 use App\Models\UserPinnedDungeonRoute;
@@ -185,22 +184,6 @@ class DungeonRoute extends Model implements TracksPageViewInterface
     use Taggable;
     use Reportable;
     use SerializesDates;
-    use SerializesLegacyRelationKeys;
-
-    protected const array LEGACY_RELATION_KEYS = [
-        'brushLines'            => 'brushlines',
-        'playerSpecializations' => 'playerspecializations',
-        'routeAttributesRaw'    => 'routeattributesraw',
-        'playerClasses'         => 'playerclasses',
-        'playerRaces'           => 'playerraces',
-        'liveSessions'          => 'livesessions',
-        'mapIcons'              => 'mapicons',
-        'routeAttributes'       => 'routeattributes',
-        'pageViews'             => 'pageviews',
-        'tagsTeam'              => 'tagsteam',
-        'tagsPersonal'          => 'tagspersonal',
-        'userReports'           => 'userreports',
-    ];
 
     public const int PAGE_VIEW_SOURCE_VIEW_ROUTE    = 1;
     public const int PAGE_VIEW_SOURCE_VIEW_EMBED    = 2;

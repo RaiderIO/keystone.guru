@@ -27,8 +27,8 @@
         "rating": null,
         "rating_count": 0,
         "created_at": "2023-08-24T19:46:05+00:00",
-        "playerspecializations": [],
-        "playerraces": [
+        "player_specializations": [],
+        "player_races": [
             {
                 "character_race_id": 0
             },
@@ -45,14 +45,14 @@
                 "character_race_id": 0
             }
         ],
-        "playerclasses": [],
-        "routeattributesraw": [],
+        "player_classes": [],
+        "route_attributes_raw": [],
         "affix_groups": [
             {
                 "affix_group_id": 118
             }
         ],
-        "brushlines": [],
+        "brush_lines": [],
         "paths": [],
         "kill_zones": [
             {
@@ -1377,6 +1377,6 @@
             }
         ],
         "enemy_raid_markers": [],
-        "mapicons": []
+        "map_icons": []
     }
 ]

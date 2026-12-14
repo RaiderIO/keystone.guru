@@ -823,3 +823,53 @@ describe('Enemy#_getAttributes dungeon_difficulty', () => {
         ]);
     });
 });
+
+// ---------------------------------------------------------------------------
+// Enemy#getVisualData: the bolstering whitelist reads the npc payload of the dungeon map context.
+// ---------------------------------------------------------------------------
+
+describe('Enemy#getVisualData bolstering whitelist', () => {
+    const originalGetState = global.getState;
+    const originalCustomTemplate = global.Handlebars.templates.map_sidebar_enemy_info_custom_template;
+
+    beforeEach(() => {
+        global.MapContextDungeonRoute = class MapContextDungeonRoute {};
+        global.GAME_VERSION_RETAIL = 'retail';
+        global.isUserAdmin = false;
+        global.Handlebars.templates.map_sidebar_enemy_info_custom_template = (data) => data.html;
+    });
+
+    afterEach(() => {
+        global.getState = originalGetState;
+        global.Handlebars.templates.map_sidebar_enemy_info_custom_template = originalCustomTemplate;
+    });
+
+    test('getVisualData_givenNpcWithBolsteringWhitelist_listsEveryWhitelistedNpcName', () => {
+        // Arrange
+        global.getState = () => ({
+            getMapContext: () => ({
+                register: () => {},
+                getNpcHealth: () => 1000,
+                getNpcHealthPercentage: () => 100,
+                getMappingVersion: () => ({game_version: {key: 'classic'}}),
+            }),
+        });
+        const enemy = new Enemy(makeFakeMap(), null);
+        enemy.getPackGroup = () => null;
+        enemy.npc = {
+            id: 1,
+            name: 'Bolstered npc',
+            npc_bolstering_whitelists: [
+                {whitelist_npc: {name: 'First whitelisted npc'}},
+                {whitelist_npc: {name: 'Second whitelisted npc'}},
+            ],
+        };
+
+        // Act
+        const visualData = enemy.getVisualData();
+
+        // Assert
+        expect(visualData.custom).toHaveLength(1);
+        expect(visualData.custom[0].html).toContain('First whitelisted npc<br>Second whitelisted npc');
+    });
+});

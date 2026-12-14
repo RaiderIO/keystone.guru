@@ -41,7 +41,7 @@ class DungeonRouteTableTagsHandler {
         let routeData = this._dungeonrouteTable.getRouteDataByPublicKey(publicKey);
         if (routeData !== null) {
 
-            let tags = routeData.hasOwnProperty('tagspersonal') ? routeData.tagspersonal : routeData.tagsteam;
+            let tags = routeData.hasOwnProperty('tags_personal') ? routeData.tags_personal : routeData.tags_team;
             for (let index in tags) {
                 if (tags.hasOwnProperty(index)) {
                     this._renderTag(tags[index]);

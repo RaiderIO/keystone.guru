@@ -13,7 +13,6 @@ use App\Models\Mapping\MappingModelInterface;
 use App\Models\Mapping\MappingVersion;
 use App\Models\Traits\HasLatLng;
 use App\Models\Traits\HasLinkedAwakenedObelisk;
-use App\Models\Traits\SerializesLegacyRelationKeys;
 use Eloquent;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -49,11 +48,6 @@ class MapIcon extends Model implements BelongsToDungeonRouteInterface, HasLatLng
 
     /** @use HasFactory<Factory> */
     use HasFactory;
-    use SerializesLegacyRelationKeys;
-
-    protected const array LEGACY_RELATION_KEYS = [
-        'linkedAwakenedObelisks' => 'linkedawakenedobelisks',
-    ];
 
     /** The comment TEXT column holds 65,535 bytes, and a character takes up to 4 of them. */
     public const int COMMENT_MAX_LENGTH = 16383;

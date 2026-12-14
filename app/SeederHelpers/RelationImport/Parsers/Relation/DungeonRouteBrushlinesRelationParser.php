@@ -18,7 +18,7 @@ class DungeonRouteBrushlinesRelationParser implements RelationParserInterface
      */
     public function canParseRelation(string $name, array $value): bool
     {
-        return $name === 'brushlines';
+        return $name === 'brush_lines';
     }
 
     /**

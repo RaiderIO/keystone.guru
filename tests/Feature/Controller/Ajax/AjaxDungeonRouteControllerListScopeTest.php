@@ -437,7 +437,7 @@ final class AjaxDungeonRouteControllerListScopeTest extends AjaxPublicTestCase
 
             // Assert
             $response->assertOk();
-            $this->assertSame(['Pickable'], array_column($response->json('data.0.tagspersonal'), 'name'));
+            $this->assertSame(['Pickable'], array_column($response->json('data.0.tags_personal'), 'name'));
         } finally {
             Tag::query()->where('context_id', $user?->id)->where('context_class', User::class)->delete();
             $route?->delete();
@@ -484,7 +484,7 @@ final class AjaxDungeonRouteControllerListScopeTest extends AjaxPublicTestCase
             // Assert
             $response->assertOk();
             $this->assertSame([$route->public_key], array_column($response->json('data'), 'public_key'));
-            $this->assertSame($expectedTagNames, array_column($response->json('data.0.tagspersonal') ?? [], 'name'));
+            $this->assertSame($expectedTagNames, array_column($response->json('data.0.tags_personal') ?? [], 'name'));
         } finally {
             Tag::query()->where('context_id', $author?->id)->where('context_class', User::class)->delete();
             $route?->delete();

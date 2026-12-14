@@ -27,16 +27,16 @@
         "rating": null,
         "rating_count": 0,
         "created_at": "2022-11-21T22:31:21+00:00",
-        "playerspecializations": [],
-        "playerraces": [],
-        "playerclasses": [],
-        "routeattributesraw": [],
+        "player_specializations": [],
+        "player_races": [],
+        "player_classes": [],
+        "route_attributes_raw": [],
         "affix_groups": [
             {
                 "affix_group_id": 47
             }
         ],
-        "brushlines": [
+        "brush_lines": [
             {
                 "floor_id": 65,
                 "polyline": {
@@ -119,7 +119,7 @@
                     "weight": 3,
                     "vertices_json": "[{\"lat\":-79.9375,\"lng\":244.65625},{\"lat\":-60.03,\"lng\":233.72}]"
                 },
-                "linkedawakenedobelisks": [
+                "linked_awakened_obelisks": [
                     {
                         "target_map_icon_type_id": 17,
                         "target_map_icon_seasonal_index": null
@@ -134,7 +134,7 @@
                     "weight": 3,
                     "vertices_json": "[{\"lat\":-147.34375,\"lng\":242.90625},{\"lat\":-150.59,\"lng\":221.8}]"
                 },
-                "linkedawakenedobelisks": [
+                "linked_awakened_obelisks": [
                     {
                         "target_map_icon_type_id": 18,
                         "target_map_icon_seasonal_index": null
@@ -149,7 +149,7 @@
                     "weight": 3,
                     "vertices_json": "[{\"lat\":-130.5625,\"lng\":222.21875},{\"lat\":-146.71,\"lng\":247.66}]"
                 },
-                "linkedawakenedobelisks": [
+                "linked_awakened_obelisks": [
                     {
                         "target_map_icon_type_id": 19,
                         "target_map_icon_seasonal_index": 1
@@ -164,7 +164,7 @@
                     "weight": 3,
                     "vertices_json": "[{\"lat\":-122.65625,\"lng\":263.53125},{\"lat\":-94.25,\"lng\":243.76}]"
                 },
-                "linkedawakenedobelisks": [
+                "linked_awakened_obelisks": [
                     {
                         "target_map_icon_type_id": 20,
                         "target_map_icon_seasonal_index": 1
@@ -595,7 +595,7 @@
             }
         ],
         "enemy_raid_markers": [],
-        "mapicons": [
+        "map_icons": [
             {
                 "floor_id": 65,
                 "map_icon_type_id": 11,
@@ -604,7 +604,7 @@
                 "comment": "Brutal Spire of Ny'alotha (Urg'roth, Breaker of Heroes)",
                 "permanent_tooltip": 0,
                 "seasonal_index": null,
-                "linkedawakenedobelisks": [
+                "linked_awakened_obelisks": [
                     {
                         "target_map_icon_type_id": 17,
                         "target_map_icon_seasonal_index": null
@@ -619,7 +619,7 @@
                 "comment": "Cursed Spire of Ny'alotha (Voidweaver Mal'thir)",
                 "permanent_tooltip": 0,
                 "seasonal_index": null,
-                "linkedawakenedobelisks": [
+                "linked_awakened_obelisks": [
                     {
                         "target_map_icon_type_id": 18,
                         "target_map_icon_seasonal_index": null
@@ -634,7 +634,7 @@
                 "comment": "Defiled Spire of Ny'alotha (Blood of the Corruptor)",
                 "permanent_tooltip": 0,
                 "seasonal_index": null,
-                "linkedawakenedobelisks": [
+                "linked_awakened_obelisks": [
                     {
                         "target_map_icon_type_id": 19,
                         "target_map_icon_seasonal_index": 1
@@ -649,7 +649,7 @@
                 "comment": "Entropic Spire of Ny'alotha (Samh'rek, Beckoner of Chaos)",
                 "permanent_tooltip": 0,
                 "seasonal_index": null,
-                "linkedawakenedobelisks": [
+                "linked_awakened_obelisks": [
                     {
                         "target_map_icon_type_id": 20,
                         "target_map_icon_seasonal_index": 1
@@ -664,7 +664,7 @@
                 "comment": "Head left to start (this gets us access to quicker Spark bots!)\n\nBe careful - depending on what region you're playing in, the Hard Mode might be flying above Gunker. If that's true, you cannot do this route and should instead use last week's as a template.",
                 "permanent_tooltip": 0,
                 "seasonal_index": null,
-                "linkedawakenedobelisks": []
+                "linked_awakened_obelisks": []
             },
             {
                 "floor_id": 65,
@@ -674,7 +674,7 @@
                 "comment": "Grab this bot then pull this guy down into the rest of the pull.",
                 "permanent_tooltip": 0,
                 "seasonal_index": null,
-                "linkedawakenedobelisks": []
+                "linked_awakened_obelisks": []
             },
             {
                 "floor_id": 65,
@@ -684,7 +684,7 @@
                 "comment": "Grab these two Spark bots after the first pull is done and you should be up to 4\/5 people Spark'd up.",
                 "permanent_tooltip": 0,
                 "seasonal_index": null,
-                "linkedawakenedobelisks": []
+                "linked_awakened_obelisks": []
             },
             {
                 "floor_id": 65,
@@ -694,7 +694,7 @@
                 "comment": "The main rule in this area is try to avoid fighting multiple Gnome-Eating Slimes at once, they hurt!\n\nIf you have a Prot Warrior, they can spell reflect Consume from the big guys and do huge damage.",
                 "permanent_tooltip": 0,
                 "seasonal_index": null,
-                "linkedawakenedobelisks": []
+                "linked_awakened_obelisks": []
             },
             {
                 "floor_id": 65,
@@ -704,7 +704,7 @@
                 "comment": "Again depending on region, hard mode may be over this boss when you reach it - if that's true, head to Gobbamak instead.",
                 "permanent_tooltip": 0,
                 "seasonal_index": null,
-                "linkedawakenedobelisks": []
+                "linked_awakened_obelisks": []
             },
             {
                 "floor_id": 65,
@@ -714,7 +714,7 @@
                 "comment": "Watch out for this patrol - spectral sight is useful to avoid them, otherwise send someone ahead of the group with vanish or a similar ability to make sure it's not in your path.",
                 "permanent_tooltip": 0,
                 "seasonal_index": null,
-                "linkedawakenedobelisks": []
+                "linked_awakened_obelisks": []
             }
         ]
     },
@@ -746,16 +746,16 @@
         "rating": null,
         "rating_count": 0,
         "created_at": "2022-11-21T22:31:21+00:00",
-        "playerspecializations": [],
-        "playerraces": [],
-        "playerclasses": [],
-        "routeattributesraw": [],
+        "player_specializations": [],
+        "player_races": [],
+        "player_classes": [],
+        "route_attributes_raw": [],
         "affix_groups": [
             {
                 "affix_group_id": 89
             }
         ],
-        "brushlines": [],
+        "brush_lines": [],
         "paths": [],
         "kill_zones": [
             {
@@ -1120,6 +1120,6 @@
             }
         ],
         "enemy_raid_markers": [],
-        "mapicons": []
+        "map_icons": []
     }
 ]

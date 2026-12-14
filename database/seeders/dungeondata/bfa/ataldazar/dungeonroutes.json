@@ -27,16 +27,16 @@
         "rating": null,
         "rating_count": 0,
         "created_at": "2022-11-21T22:31:21+00:00",
-        "playerspecializations": [],
-        "playerraces": [],
-        "playerclasses": [],
-        "routeattributesraw": [],
+        "player_specializations": [],
+        "player_races": [],
+        "player_classes": [],
+        "route_attributes_raw": [],
         "affix_groups": [
             {
                 "affix_group_id": 47
             }
         ],
-        "brushlines": [
+        "brush_lines": [
             {
                 "floor_id": 41,
                 "polyline": {
@@ -56,7 +56,7 @@
                     "weight": 3,
                     "vertices_json": "[{\"lat\":-124.125,\"lng\":211.25},{\"lat\":-117.45,\"lng\":140.89}]"
                 },
-                "linkedawakenedobelisks": [
+                "linked_awakened_obelisks": [
                     {
                         "target_map_icon_type_id": 17,
                         "target_map_icon_seasonal_index": null
@@ -71,7 +71,7 @@
                     "weight": 3,
                     "vertices_json": "[{\"lat\":-156.25,\"lng\":263.65625},{\"lat\":-206.87,\"lng\":223.17}]"
                 },
-                "linkedawakenedobelisks": [
+                "linked_awakened_obelisks": [
                     {
                         "target_map_icon_type_id": 19,
                         "target_map_icon_seasonal_index": 1
@@ -86,7 +86,7 @@
                     "weight": 3,
                     "vertices_json": "[{\"lat\":-87.375,\"lng\":266.625},{\"lat\":-45.14,\"lng\":223.92}]"
                 },
-                "linkedawakenedobelisks": [
+                "linked_awakened_obelisks": [
                     {
                         "target_map_icon_type_id": 20,
                         "target_map_icon_seasonal_index": null
@@ -399,7 +399,7 @@
             }
         ],
         "enemy_raid_markers": [],
-        "mapicons": [
+        "map_icons": [
             {
                 "floor_id": 41,
                 "map_icon_type_id": 11,
@@ -408,7 +408,7 @@
                 "comment": "Brutal Spire of Ny'alotha (Urg'roth, Breaker of Heroes)",
                 "permanent_tooltip": 0,
                 "seasonal_index": null,
-                "linkedawakenedobelisks": [
+                "linked_awakened_obelisks": [
                     {
                         "target_map_icon_type_id": 17,
                         "target_map_icon_seasonal_index": null
@@ -423,7 +423,7 @@
                 "comment": "Defiled Spire of Ny'alotha (Blood of the Corruptor)",
                 "permanent_tooltip": 0,
                 "seasonal_index": null,
-                "linkedawakenedobelisks": [
+                "linked_awakened_obelisks": [
                     {
                         "target_map_icon_type_id": 19,
                         "target_map_icon_seasonal_index": 1
@@ -438,7 +438,7 @@
                 "comment": "Entropic Spire of Ny'alotha (Samh'rek, Beckoner of Chaos)",
                 "permanent_tooltip": 0,
                 "seasonal_index": null,
-                "linkedawakenedobelisks": [
+                "linked_awakened_obelisks": [
                     {
                         "target_map_icon_type_id": 20,
                         "target_map_icon_seasonal_index": null
@@ -453,7 +453,7 @@
                 "comment": "Someone needs to grab the middle pack and run away and either die or vanish\/feign\/meld\/invis, while the rest of the group enters the obelisk.",
                 "permanent_tooltip": 0,
                 "seasonal_index": null,
-                "linkedawakenedobelisks": []
+                "linked_awakened_obelisks": []
             },
             {
                 "floor_id": 41,
@@ -463,7 +463,7 @@
                 "comment": "This route fights the Spider with Yazma - if this is too scary for you you'll need to find a way to activate the blob obelisk - the best option there is gonna be one person pulling the packs away and dying or vanishing while the rest of the group enters the obelisk.\n\nThis require a bunch of kicks to be able to avoid the boss or the Spider getting a cast off, so if you have people with bad kicks or no kicks in your group you may want to let Spider casts through on the tank or players with defensives.",
                 "permanent_tooltip": 0,
                 "seasonal_index": null,
-                "linkedawakenedobelisks": []
+                "linked_awakened_obelisks": []
             },
             {
                 "floor_id": 41,
@@ -473,7 +473,7 @@
                 "comment": "After this boss dies, get out with shroud, or someone pulls this pack to the side and vanishes\/feigns\/dies\/melds and the rest of the group sneaks by",
                 "permanent_tooltip": 0,
                 "seasonal_index": null,
-                "linkedawakenedobelisks": []
+                "linked_awakened_obelisks": []
             }
         ]
     }

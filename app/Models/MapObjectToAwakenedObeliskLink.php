@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use App\Models\Traits\SerializesLegacyRelationKeys;
 use Eloquent;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasOne;
@@ -20,13 +19,6 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  */
 class MapObjectToAwakenedObeliskLink extends Model
 {
-    use SerializesLegacyRelationKeys;
-
-    protected const array LEGACY_RELATION_KEYS = [
-        'sourceMapObject' => 'sourcemapobject',
-        'targetMapIcon'   => 'targetmapicon',
-    ];
-
     public $timestamps = false;
 
     public $visible = [

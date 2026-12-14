@@ -27,16 +27,16 @@
         "rating": null,
         "rating_count": 0,
         "created_at": "2023-04-12T10:27:41+00:00",
-        "playerspecializations": [],
-        "playerraces": [],
-        "playerclasses": [],
-        "routeattributesraw": [],
+        "player_specializations": [],
+        "player_races": [],
+        "player_classes": [],
+        "route_attributes_raw": [],
         "affix_groups": [
             {
                 "affix_group_id": 90
             }
         ],
-        "brushlines": [],
+        "brush_lines": [],
         "paths": [],
         "kill_zones": [
             {
@@ -472,7 +472,7 @@
             }
         ],
         "enemy_raid_markers": [],
-        "mapicons": [
+        "map_icons": [
             {
                 "floor_id": 19,
                 "map_icon_type_id": 2,
@@ -481,7 +481,7 @@
                 "comment": "Shroud past this thing if you have a rogue. Otherwise just kill it it's fine.",
                 "permanent_tooltip": 0,
                 "seasonal_index": null,
-                "linkedawakenedobelisks": []
+                "linked_awakened_obelisks": []
             },
             {
                 "floor_id": 20,
@@ -491,7 +491,7 @@
                 "comment": "Someone should start the RP while you're doing this.",
                 "permanent_tooltip": 0,
                 "seasonal_index": null,
-                "linkedawakenedobelisks": []
+                "linked_awakened_obelisks": []
             },
             {
                 "floor_id": 21,
@@ -501,7 +501,7 @@
                 "comment": "Shroud or invis past these ushers. You could also just die after the previous pull to go back to the start. Door to the left will be open and you can get to Moroes' room from there.",
                 "permanent_tooltip": 0,
                 "seasonal_index": null,
-                "linkedawakenedobelisks": []
+                "linked_awakened_obelisks": []
             },
             {
                 "floor_id": 22,
@@ -511,7 +511,7 @@
                 "comment": "Do this room as quickly or slowly as you feel comfortable doing - it's not too deadly, you can usually do it in about 2 pulls.",
                 "permanent_tooltip": 0,
                 "seasonal_index": null,
-                "linkedawakenedobelisks": []
+                "linked_awakened_obelisks": []
             }
         ]
     }

@@ -112,7 +112,7 @@ final class AjaxDungeonRouteControllerListGuestTest extends AjaxPublicTestCase
             // Assert
             $response->assertOk();
             $this->assertSame([$route->public_key], array_column($response->json('data'), 'public_key'));
-            $this->assertEmpty($response->json('data.0.tagspersonal') ?? []);
+            $this->assertEmpty($response->json('data.0.tags_personal') ?? []);
         } finally {
             Tag::query()->where('context_id', $author?->id)->where('context_class', User::class)->delete();
             $route?->delete();

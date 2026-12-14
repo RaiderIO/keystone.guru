@@ -40,8 +40,8 @@ class DungeonRoutePathsRelationParser implements RelationParserInterface
             $polyline = $pathData['polyline'];
             unset($pathData['polyline']);
             // Ditto awakened obelisks
-            $awakenedObeliskLinkData = $pathData['linkedawakenedobelisks'];
-            unset($pathData['linkedawakenedobelisks']);
+            $awakenedObeliskLinkData = $pathData['linked_awakened_obelisks'];
+            unset($pathData['linked_awakened_obelisks']);
 
             // Gotta save the Path in order to get an ID
             $path = new Path($pathData);

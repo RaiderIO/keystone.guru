@@ -3,7 +3,6 @@
 namespace App\Models\Npc;
 
 use App\Models\Traits\SeederModel;
-use App\Models\Traits\SerializesLegacyRelationKeys;
 use Eloquent;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -20,11 +19,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class NpcBolsteringWhitelist extends Model
 {
     use SeederModel;
-    use SerializesLegacyRelationKeys;
-
-    protected const array LEGACY_RELATION_KEYS = [
-        'whitelistNpc' => 'whitelistnpc',
-    ];
 
     public $timestamps = false;
 

@@ -10,7 +10,6 @@ use App\Models\Team\TeamUserRole;
 use App\Models\Traits\GeneratesPublicKey;
 use App\Models\Traits\HasIconFile;
 use App\Models\Traits\HasTags;
-use App\Models\Traits\SerializesLegacyRelationKeys;
 use App\Service\Cache\CacheServiceInterface;
 use Eloquent;
 use Exception;
@@ -48,11 +47,6 @@ class Team extends Model
     use HasIconFile;
     use GeneratesPublicKey;
     use HasTags;
-    use SerializesLegacyRelationKeys;
-
-    protected const array LEGACY_RELATION_KEYS = [
-        'iconFile' => 'iconfile',
-    ];
 
     /**
      * Keys a team may not claim as its vanity key, because a static route of the same name matches first.

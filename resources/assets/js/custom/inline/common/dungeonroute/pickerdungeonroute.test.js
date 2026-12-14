@@ -122,7 +122,7 @@ describe('PickerDungeonRoute', () => {
 
     it('getTags_givenPersonalTags_returnsThemWithTheirDarkness', () => {
         // Arrange
-        const route = dungeonRoute({tagspersonal: [{name: 'WIP', color: '#000000'}, {name: 'Guild', color: null}]});
+        const route = dungeonRoute({tags_personal: [{name: 'WIP', color: '#000000'}, {name: 'Guild', color: null}]});
 
         // Act
         const tags = route.getTags();
@@ -135,7 +135,7 @@ describe('PickerDungeonRoute', () => {
     });
 
     it('getTags_givenOnlyTeamTags_returnsTheTeamTags', () => {
-        expect(dungeonRoute({tagsteam: [{name: 'Team', color: '#ffffff'}]}).getTags()).toEqual([
+        expect(dungeonRoute({tags_team: [{name: 'Team', color: '#ffffff'}]}).getTags()).toEqual([
             {name: 'Team', color: '#ffffff', dark: false},
         ]);
     });
@@ -145,7 +145,7 @@ describe('PickerDungeonRoute', () => {
     });
 
     it('toTemplateData_givenTagsHidden_carriesNoTags', () => {
-        const route = dungeonRoute({tagspersonal: [{name: 'WIP', color: null}]});
+        const route = dungeonRoute({tags_personal: [{name: 'WIP', color: null}]});
 
         expect(route.toTemplateData('https://assets/images').tags).toEqual([]);
         expect(route.toTemplateData('https://assets/images', true).tags).toHaveLength(1);
@@ -153,7 +153,7 @@ describe('PickerDungeonRoute', () => {
 
     it('getTags_givenPersonalAndTeamTags_prefersThePersonalTags', () => {
         // Arrange
-        const route = dungeonRoute({tagspersonal: [{name: 'Mine', color: null}], tagsteam: [{name: 'Team', color: null}]});
+        const route = dungeonRoute({tags_personal: [{name: 'Mine', color: null}], tags_team: [{name: 'Team', color: null}]});
 
         // Act
         const tags = route.getTags();

@@ -27,16 +27,16 @@
         "rating": null,
         "rating_count": 0,
         "created_at": "2022-11-21T22:31:21+00:00",
-        "playerspecializations": [],
-        "playerraces": [],
-        "playerclasses": [],
-        "routeattributesraw": [],
+        "player_specializations": [],
+        "player_races": [],
+        "player_classes": [],
+        "route_attributes_raw": [],
         "affix_groups": [
             {
                 "affix_group_id": 87
             }
         ],
-        "brushlines": [],
+        "brush_lines": [],
         "paths": [],
         "kill_zones": [
             {
@@ -406,7 +406,7 @@
             }
         ],
         "enemy_raid_markers": [],
-        "mapicons": [
+        "map_icons": [
             {
                 "floor_id": 105,
                 "map_icon_type_id": 2,
@@ -415,7 +415,7 @@
                 "comment": "For the stars, you want your tank to grab mobs and have them grouped nicely to hit easily. This patrol at the back in particular is best to pull back to make hitting it easy.\n\nYou can miss a pack or two with the stars and still be fine on count, so don't bother trying to mop up if a few mobs are still alive.",
                 "permanent_tooltip": 0,
                 "seasonal_index": null,
-                "linkedawakenedobelisks": []
+                "linked_awakened_obelisks": []
             },
             {
                 "floor_id": 105,
@@ -425,7 +425,7 @@
                 "comment": "Feel free to grab for stats if waiting for cooldowns, short on count, or for fun! Can even take into boss.",
                 "permanent_tooltip": 0,
                 "seasonal_index": null,
-                "linkedawakenedobelisks": []
+                "linked_awakened_obelisks": []
             },
             {
                 "floor_id": 105,
@@ -435,7 +435,7 @@
                 "comment": "This can be skipped, fought after or before boss, or during the boss after the wolf is dead!",
                 "permanent_tooltip": 0,
                 "seasonal_index": null,
-                "linkedawakenedobelisks": []
+                "linked_awakened_obelisks": []
             }
         ]
     }

@@ -56,7 +56,7 @@ class PickerDungeonRoute {
      * @returns {{name: string, color: string|null, dark: boolean}[]}
      */
     getTags() {
-        let tags = this.json.tagspersonal ?? this.json.tagsteam ?? [];
+        let tags = this.json.tags_personal ?? this.json.tags_team ?? [];
 
         return tags.map(tag => ({
             name: tag.name,

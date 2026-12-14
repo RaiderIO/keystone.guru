@@ -27,16 +27,16 @@
         "rating": null,
         "rating_count": 0,
         "created_at": "2022-11-21T22:31:21+00:00",
-        "playerspecializations": [],
-        "playerraces": [],
-        "playerclasses": [],
-        "routeattributesraw": [],
+        "player_specializations": [],
+        "player_races": [],
+        "player_classes": [],
+        "route_attributes_raw": [],
         "affix_groups": [
             {
                 "affix_group_id": 47
             }
         ],
-        "brushlines": [
+        "brush_lines": [
             {
                 "floor_id": 45,
                 "polyline": {
@@ -56,7 +56,7 @@
                     "weight": 3,
                     "vertices_json": "[{\"lat\":-106.5,\"lng\":164.5625},{\"lat\":-88.43,\"lng\":118.45}]"
                 },
-                "linkedawakenedobelisks": [
+                "linked_awakened_obelisks": [
                     {
                         "target_map_icon_type_id": 17,
                         "target_map_icon_seasonal_index": null
@@ -71,7 +71,7 @@
                     "weight": 3,
                     "vertices_json": "[{\"lat\":-49.125,\"lng\":194.65625},{\"lat\":-111.91,\"lng\":184.74}]"
                 },
-                "linkedawakenedobelisks": [
+                "linked_awakened_obelisks": [
                     {
                         "target_map_icon_type_id": 19,
                         "target_map_icon_seasonal_index": 1
@@ -86,7 +86,7 @@
                     "weight": 3,
                     "vertices_json": "[{\"lat\":-103.0625,\"lng\":121.5625},{\"lat\":-181.75,\"lng\":157.13}]"
                 },
-                "linkedawakenedobelisks": [
+                "linked_awakened_obelisks": [
                     {
                         "target_map_icon_type_id": 20,
                         "target_map_icon_seasonal_index": null
@@ -101,7 +101,7 @@
                     "weight": 3,
                     "vertices_json": "[{\"lat\":\"-179.625\",\"lng\":\"164.75\"},{\"lat\":\"-214.875\",\"lng\":\"229\"}]"
                 },
-                "linkedawakenedobelisks": [
+                "linked_awakened_obelisks": [
                     {
                         "target_map_icon_type_id": 18,
                         "target_map_icon_seasonal_index": 1
@@ -584,7 +584,7 @@
             }
         ],
         "enemy_raid_markers": [],
-        "mapicons": [
+        "map_icons": [
             {
                 "floor_id": 45,
                 "map_icon_type_id": 11,
@@ -593,7 +593,7 @@
                 "comment": "Brutal Spire of Ny'alotha (Urg'roth, Breaker of Heroes)",
                 "permanent_tooltip": 0,
                 "seasonal_index": null,
-                "linkedawakenedobelisks": [
+                "linked_awakened_obelisks": [
                     {
                         "target_map_icon_type_id": 17,
                         "target_map_icon_seasonal_index": null
@@ -608,7 +608,7 @@
                 "comment": "Defiled Spire of Ny'alotha (Blood of the Corruptor)",
                 "permanent_tooltip": 0,
                 "seasonal_index": null,
-                "linkedawakenedobelisks": [
+                "linked_awakened_obelisks": [
                     {
                         "target_map_icon_type_id": 19,
                         "target_map_icon_seasonal_index": 1
@@ -623,7 +623,7 @@
                 "comment": "Entropic Spire of Ny'alotha (Samh'rek, Beckoner of Chaos)",
                 "permanent_tooltip": 0,
                 "seasonal_index": null,
-                "linkedawakenedobelisks": [
+                "linked_awakened_obelisks": [
                     {
                         "target_map_icon_type_id": 20,
                         "target_map_icon_seasonal_index": null
@@ -638,7 +638,7 @@
                 "comment": "Do this as slowly as necessary for bursting!",
                 "permanent_tooltip": 0,
                 "seasonal_index": null,
-                "linkedawakenedobelisks": []
+                "linked_awakened_obelisks": []
             },
             {
                 "floor_id": 45,
@@ -648,7 +648,7 @@
                 "comment": "Cursed Spire of Ny'alotha (Voidweaver Mal'thir)",
                 "permanent_tooltip": 0,
                 "seasonal_index": null,
-                "linkedawakenedobelisks": [
+                "linked_awakened_obelisks": [
                     {
                         "target_map_icon_type_id": 18,
                         "target_map_icon_seasonal_index": 1

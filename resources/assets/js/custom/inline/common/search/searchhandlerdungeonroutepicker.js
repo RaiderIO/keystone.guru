@@ -40,7 +40,7 @@ class SearchHandlerDungeonRoutePicker extends SearchHandler {
                 column('title', 'title', (params.title ?? '').trim(), true),
                 column('dungeon', 'dungeon_id', params.dungeon ?? '', false),
                 column('affixes', 'affixes.id', params.affixes ?? [], false),
-                column('routeattributes', 'routeattributes.name', params.attributes ?? [], false),
+                column('route_attributes', 'routeattributes.name', params.attributes ?? [], false),
             ],
             order: [{column: 0, dir: 'asc'}],
             search: {value: '', regex: 'false'},

@@ -812,7 +812,7 @@ describe('DungeonrouteTable._renderTitle tags', () => {
 
     it('_renderTitle_givenPersonalTags_rendersEveryTagUnderTheTitle', () => {
         // Arrange
-        const row = buildRow({title: 'My route', tagspersonal: [{name: 'WIP', color: '#000000'}, {name: 'Guild', color: null}]});
+        const row = buildRow({title: 'My route', tags_personal: [{name: 'WIP', color: '#000000'}, {name: 'Guild', color: null}]});
 
         // Act
         const result = DungeonrouteTable.prototype._renderTitle.call(buildRenderTitleContext(), null, 'display', row, null, false);
@@ -825,7 +825,7 @@ describe('DungeonrouteTable._renderTitle tags', () => {
 
     it('_renderTitle_givenOnlyTeamTags_rendersTheTeamTags', () => {
         // Arrange
-        const row = buildRow({title: 'My route', tagsteam: [{name: 'Raid night', color: '#ffffff'}]});
+        const row = buildRow({title: 'My route', tags_team: [{name: 'Raid night', color: '#ffffff'}]});
 
         // Act
         const result = DungeonrouteTable.prototype._renderTitle.call(buildRenderTitleContext(), null, 'display', row, null, false);

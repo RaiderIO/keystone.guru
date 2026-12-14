@@ -61,7 +61,7 @@ final class MapContextDungeonDataTest extends PublicTestCase
     #[Test]
     public function toArray_givenNpcWithBolsteringWhitelist_serializesItUnderTheKeysEnemyJsReads(): void
     {
-        // Arrange - enemy.js reads npc.npcbolsteringwhitelists[].whitelistnpc.name for the tooltip
+        // Arrange - enemy.js reads npc.npc_bolstering_whitelists[].whitelist_npc.name for the tooltip
         $whitelist = NpcBolsteringWhitelist::query()
             ->whereHas('npc', static fn(Builder $query) => $query->whereHas('dungeons'))
             ->firstOrFail();
@@ -77,13 +77,13 @@ final class MapContextDungeonDataTest extends PublicTestCase
         // Assert
         $npcData = collect($dungeonNpcs)->firstWhere('id', $whitelist->npc_id);
         $this->assertNotNull($npcData);
-        $this->assertArrayNotHasKey('npc_bolstering_whitelists', $npcData);
+        $this->assertArrayNotHasKey('npcbolsteringwhitelists', $npcData);
         /** @var array<int, array<string, mixed>> $whitelistsData */
-        $whitelistsData = $npcData['npcbolsteringwhitelists'];
+        $whitelistsData = $npcData['npc_bolstering_whitelists'];
         $whitelistData  = collect($whitelistsData)->firstWhere('id', $whitelist->id);
         $this->assertNotNull($whitelistData);
-        $this->assertArrayNotHasKey('whitelist_npc', $whitelistData);
-        $this->assertSame($whitelist->whitelist_npc_id, $whitelistData['whitelistnpc']['id']);
+        $this->assertArrayNotHasKey('whitelistnpc', $whitelistData);
+        $this->assertSame($whitelist->whitelist_npc_id, $whitelistData['whitelist_npc']['id']);
     }
 
     #[Test]

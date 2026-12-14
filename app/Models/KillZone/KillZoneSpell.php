@@ -3,7 +3,6 @@
 namespace App\Models\KillZone;
 
 use App\Models\Spell\Spell;
-use App\Models\Traits\SerializesLegacyRelationKeys;
 use Eloquent;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -19,12 +18,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 class KillZoneSpell extends Model
 {
-    use SerializesLegacyRelationKeys;
-
-    protected const array LEGACY_RELATION_KEYS = [
-        'killZone' => 'killzone',
-    ];
-
     public $hidden = [
         'id',
         'kill_zone_id',
