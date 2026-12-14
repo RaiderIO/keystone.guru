@@ -177,6 +177,85 @@ final class DropOverpulledEnemiesTableTest extends PublicTestCase
         }
     }
 
+    #[Test]
+    public function down_givenTheTableAlreadyExistsWithoutTheRows_refillsThem(): void
+    {
+        // Arrange
+        $migration   = require database_path(self::MIGRATION);
+        $liveSession = LiveSession::factory()->create();
+
+        try {
+            DB::table('live_session_overpulled_enemies')->insert([
+                'live_session_id' => $liveSession->id,
+                'kill_zone_id'    => 111,
+                'npc_id'          => self::UNMATCHED_NPC_ID,
+                'mdt_id'          => 1,
+            ]);
+            $migration->down();
+            DB::table('overpulled_enemies')->where('live_session_id', $liveSession->id)->delete();
+
+            // Act
+            $migration->down();
+
+            // Assert
+            $this->assertSame([[111, self::UNMATCHED_NPC_ID, 1, 0]], $this->getOverpulledEnemyRows($liveSession));
+        } finally {
+            $migration->up();
+            $this->deleteLiveSession($liveSession);
+        }
+    }
+
+    #[Test]
+    public function down_givenItRanBefore_insertsEachRowOnce(): void
+    {
+        // Arrange
+        $migration   = require database_path(self::MIGRATION);
+        $liveSession = LiveSession::factory()->create();
+
+        try {
+            DB::table('live_session_overpulled_enemies')->insert([
+                [
+                    'live_session_id' => $liveSession->id,
+                    'kill_zone_id'    => 111,
+                    'npc_id'          => self::UNMATCHED_NPC_ID,
+                    'mdt_id'          => 1,
+                ],
+                [
+                    'live_session_id' => $liveSession->id,
+                    'kill_zone_id'    => 112,
+                    'npc_id'          => null,
+                    'mdt_id'          => null,
+                ],
+            ]);
+            $migration->down();
+
+            // Act
+            $migration->down();
+
+            // Assert
+            $this->assertSame([
+                [111, self::UNMATCHED_NPC_ID, 1, 0],
+                [112, 0, 0, 0],
+            ], $this->getOverpulledEnemyRows($liveSession));
+        } finally {
+            $migration->up();
+            $this->deleteLiveSession($liveSession);
+        }
+    }
+
+    /**
+     * @return array<int, array{int, int, int, int}>
+     */
+    private function getOverpulledEnemyRows(LiveSession $liveSession): array
+    {
+        return DB::table('overpulled_enemies')
+            ->where('live_session_id', $liveSession->id)
+            ->orderBy('kill_zone_id')
+            ->get(['kill_zone_id', 'npc_id', 'mdt_id', 'enemy_id'])
+            ->map(static fn(object $row) => [(int)$row->kill_zone_id, (int)$row->npc_id, (int)$row->mdt_id, (int)$row->enemy_id])
+            ->all();
+    }
+
     private function deleteLiveSession(LiveSession $liveSession): void
     {
         DB::table('live_session_overpulled_enemies')->where('live_session_id', $liveSession->id)->delete();

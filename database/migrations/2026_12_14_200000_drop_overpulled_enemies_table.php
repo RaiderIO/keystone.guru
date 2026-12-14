@@ -19,30 +19,29 @@ return new class extends Migration {
      */
     public function down(): void
     {
-        if (Schema::hasTable('overpulled_enemies')) {
-            return;
+        if (!Schema::hasTable('overpulled_enemies')) {
+            Schema::create('overpulled_enemies', static function (Blueprint $table) {
+                $table->id();
+                $table->integer('live_session_id');
+                $table->integer('kill_zone_id');
+                $table->integer('npc_id')->nullable();
+                $table->integer('mdt_id')->nullable();
+                $table->integer('enemy_id');
+
+                $table->index('live_session_id', 'overpulled_enemies_live_session_id_index');
+                $table->index('kill_zone_id', 'overpulled_enemies_kill_zone_id_index');
+                $table->index('enemy_id', 'overpulled_enemies_enemy_id_index');
+                $table->index(
+                    ['live_session_id', 'kill_zone_id', 'enemy_id'],
+                    'overpulled_enemies_live_session_id_kill_zone_id_enemy_id_index',
+                );
+                $table->index(['npc_id', 'mdt_id'], 'overpulled_enemies_npc_id_mdt_id_index');
+            });
         }
 
-        Schema::create('overpulled_enemies', static function (Blueprint $table) {
-            $table->id();
-            $table->integer('live_session_id');
-            $table->integer('kill_zone_id');
-            $table->integer('npc_id')->nullable();
-            $table->integer('mdt_id')->nullable();
-            $table->integer('enemy_id');
-
-            $table->index('live_session_id', 'overpulled_enemies_live_session_id_index');
-            $table->index('kill_zone_id', 'overpulled_enemies_kill_zone_id_index');
-            $table->index('enemy_id', 'overpulled_enemies_enemy_id_index');
-            $table->index(
-                ['live_session_id', 'kill_zone_id', 'enemy_id'],
-                'overpulled_enemies_live_session_id_kill_zone_id_enemy_id_index',
-            );
-            $table->index(['npc_id', 'mdt_id'], 'overpulled_enemies_npc_id_mdt_id_index');
-        });
-
         // `enemy_id` is NOT NULL without a default; 0 stands in for an npc/mdt pair that matches no enemy of the
-        // session's mapping version.
+        // session's mapping version. MySQL commits the CREATE TABLE on its own, so a retry after a failed INSERT
+        // skips the rows that already made it across.
         DB::statement('
             INSERT INTO `overpulled_enemies` (`live_session_id`, `kill_zone_id`, `npc_id`, `mdt_id`, `enemy_id`)
             SELECT `lsoe`.`live_session_id`, `lsoe`.`kill_zone_id`, `lsoe`.`npc_id`, `lsoe`.`mdt_id`, COALESCE((
@@ -55,6 +54,14 @@ return new class extends Migration {
                   AND `enemies`.`mdt_id` = `lsoe`.`mdt_id`
             ), 0)
             FROM `live_session_overpulled_enemies` `lsoe`
+            WHERE NOT EXISTS (
+                SELECT 1
+                FROM `overpulled_enemies` `oe`
+                WHERE `oe`.`live_session_id` = `lsoe`.`live_session_id`
+                  AND `oe`.`kill_zone_id` = `lsoe`.`kill_zone_id`
+                  AND `oe`.`npc_id` <=> `lsoe`.`npc_id`
+                  AND `oe`.`mdt_id` <=> `lsoe`.`mdt_id`
+            )
         ');
     }
 };
