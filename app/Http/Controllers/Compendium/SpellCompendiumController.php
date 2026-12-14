@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Compendium;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Compendium\SpellCompendiumRequest;
+use App\Http\Requests\Compendium\SpellCompendiumShowFormRequest;
 use App\Logic\Datatables\ColumnHandler\Compendium\DungeonColumnHandler;
 use App\Logic\Datatables\ColumnHandler\Spell\NameColumnHandler;
 use App\Logic\Datatables\SpellsDatatablesHandler;
@@ -20,7 +21,6 @@ use App\Service\View\RequestViewContextInterface;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Database\Query\JoinClause;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 
@@ -58,15 +58,11 @@ class SpellCompendiumController extends Controller
     }
 
     public function show(
+        SpellCompendiumShowFormRequest       $request,
         Spell                                $spell,
         SpellCompendiumServiceInterface      $spellCompendiumService,
         SpellTuningChangeRepositoryInterface $spellTuningChangeRepository,
-        Request                              $request,
     ): View|RedirectResponse {
-        if ($spell->hidden_on_map) {
-            abort(404);
-        }
-
         if (($request->route()?->originalParameters()['spell'] ?? '') !== $spell->getRouteKey()) {
             return redirect(route('spell.compendium.show', $spell), 301);
         }

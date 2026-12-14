@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Compendium;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Compendium\NpcCompendiumActivityDayFormRequest;
 use App\Http\Requests\Compendium\NpcCompendiumRequest;
 use App\Logic\Datatables\ColumnHandler\Compendium\DungeonColumnHandler;
 use App\Logic\Datatables\ColumnHandler\Npc\NameColumnHandler;
@@ -17,13 +18,11 @@ use App\Service\Cookies\GuestContext;
 use App\Service\Dungeon\DungeonServiceInterface;
 use App\Service\Season\SeasonServiceInterface;
 use App\Service\View\RequestViewContextInterface;
-use Exception;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Query\JoinClause;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 
@@ -131,20 +130,12 @@ class NpcCompendiumController extends Controller
     }
 
     public function activityDay(
-        Dungeon                       $dungeon,
-        string                        $date,
-        NpcCompendiumServiceInterface $npcCompendiumService,
-        DungeonServiceInterface       $dungeonService,
+        NpcCompendiumActivityDayFormRequest $request,
+        Dungeon                             $dungeon,
+        NpcCompendiumServiceInterface       $npcCompendiumService,
+        DungeonServiceInterface             $dungeonService,
     ): View {
-        try {
-            $carbon = Carbon::createFromFormat('Y-m-d', $date);
-        } catch (Exception) {
-            abort(404);
-        }
-
-        if (!$carbon || $carbon->format('Y-m-d') !== $date) {
-            abort(404);
-        }
+        $carbon = $request->getDate();
 
         // Deliberately no setDungeonContext() here, unlike every other dungeon-in-the-URL page: only
         // pages that validate their dungeon write the site-wide context, and this one does not.

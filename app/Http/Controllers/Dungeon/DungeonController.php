@@ -16,6 +16,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Redirect;
 use Illuminate\View\View;
+use RuntimeException;
 use Session;
 
 class DungeonController extends Controller
@@ -35,9 +36,7 @@ class DungeonController extends Controller
     ) {
         $validated = $request->validated();
 
-        $validated['expansion_id'] = $expansionRepository->getByKeyOrFail(
-            Dungeon::findExpansionByKey($validated['key']) ?? abort(422, sprintf('Unknown dungeon key %s', $validated['key'])),
-        )->id;
+        $validated['expansion_id'] = $expansionRepository->getByKeyOrFail($request->getExpansionKey())->id;
         $validated['active'] ??= 0;
         $validated['raid'] ??= 0;
         $validated['heatmap_enabled'] ??= 0;
@@ -60,7 +59,7 @@ class DungeonController extends Controller
 
             $this->mappingChanged($beforeDungeon, $dungeon);
         } else {
-            abort(500, 'Unable to save dungeon');
+            throw new RuntimeException(sprintf('Unable to save dungeon %d', $dungeon->id));
         }
 
         return $dungeon;

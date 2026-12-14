@@ -9,6 +9,7 @@ use Auth;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\ConditionalRules;
 use Illuminate\Validation\Rule;
+use LogicException;
 
 class DungeonFormRequest extends FormRequest
 {
@@ -62,5 +63,14 @@ class DungeonFormRequest extends FormRequest
                 Rule::when($this->filled('min_suggested_level'), ['gte:min_suggested_level']),
             ],
         ];
+    }
+
+    /**
+     * The key of the expansion the validated dungeon key belongs to.
+     */
+    public function getExpansionKey(): string
+    {
+        return Dungeon::findExpansionByKey((string)$this->validated('key'))
+            ?? throw new LogicException('The key rule only accepts keys that belong to an expansion');
     }
 }
