@@ -54,7 +54,7 @@ readonly class DungeonRouteService implements DungeonRouteServiceInterface
                 $updatedRouteCount += $this->updatePopularityFromViewCounts($chunk);
             }
         } finally {
-            $this->log->updatePopularityEnd($updatedRouteCount);
+            $this->log->updatePopularityEnd(updatedRouteCount: $updatedRouteCount);
         }
 
         return $updatedRouteCount;
@@ -77,7 +77,7 @@ readonly class DungeonRouteService implements DungeonRouteServiceInterface
             WHERE dungeon_routes.id = ratings.dungeon_route_id
         ');
         } finally {
-            $this->log->updateRatingEnd($updatedRouteCount);
+            $this->log->updateRatingEnd(updatedRouteCount: $updatedRouteCount);
         }
 
         return $updatedRouteCount;
@@ -99,7 +99,7 @@ readonly class DungeonRouteService implements DungeonRouteServiceInterface
                 $sendResult = $this->thumbnailService->queueThumbnailRefresh($dungeonRoute) && $sendResult;
             }
         } finally {
-            $this->log->refreshOutdatedThumbnailsEnd($routes->count(), $sendResult);
+            $this->log->refreshOutdatedThumbnailsEnd(queuedRouteCount: $routes->count(), sendResult: $sendResult);
         }
 
         return 0;
@@ -128,12 +128,12 @@ readonly class DungeonRouteService implements DungeonRouteServiceInterface
                             $dungeonRoute->delete();
                             $deletedRouteCount++;
                         } catch (Exception $ex) {
-                            $this->log->deleteOutdatedDungeonRouteException($dungeonRoute->id, $ex);
+                            $this->log->deleteOutdatedDungeonRouteException(dungeonRouteId: $dungeonRoute->id, ex: $ex);
                         }
                     }
                 });
         } finally {
-            $this->log->deleteOutdatedDungeonRoutesEnd($deletedRouteCount);
+            $this->log->deleteOutdatedDungeonRoutesEnd(deletedRouteCount: $deletedRouteCount);
         }
 
         return $deletedRouteCount;
@@ -144,7 +144,7 @@ readonly class DungeonRouteService implements DungeonRouteServiceInterface
         $updatedRouteCount = 0;
 
         try {
-            $this->log->touchRoutesForTeamStart($teamId);
+            $this->log->touchRoutesForTeamStart(teamId: $teamId);
 
             $now = now()->toDateTimeString();
 
@@ -161,7 +161,7 @@ readonly class DungeonRouteService implements DungeonRouteServiceInterface
                     'updated_at'           => $now,
                 ]);
         } finally {
-            $this->log->touchRoutesForTeamEnd($teamId, $updatedRouteCount);
+            $this->log->touchRoutesForTeamEnd(teamId: $teamId, updatedRouteCount: $updatedRouteCount);
         }
 
         return $updatedRouteCount;
@@ -279,20 +279,20 @@ readonly class DungeonRouteService implements DungeonRouteServiceInterface
                 if ($scheduledPublish->user_id !== null &&
                     ($scheduledPublish->user === null ||
                         Gate::forUser($scheduledPublish->user)->denies('cancel-scheduled-publish', $dungeonRoute))) {
-                    $this->log->publishScheduledDungeonRouteSkippedSchedulerNotAllowed($dungeonRoute->id, $scheduledPublish->id, $scheduledPublish->user_id);
+                    $this->log->publishScheduledDungeonRouteSkippedSchedulerNotAllowed(dungeonRouteId: $dungeonRoute->id, scheduledPublishId: $scheduledPublish->id, userId: $scheduledPublish->user_id);
                     $scheduledPublish->delete();
                     continue;
                 }
 
                 if ($publishedState === PublishedState::WORLD_WITH_LINK &&
                     ($dungeonRoute->author === null || !$dungeonRoute->author->hasPatreonBenefit(PatreonBenefit::UNLISTED_ROUTES))) {
-                    $this->log->publishScheduledDungeonRouteSkippedNoPatreon($dungeonRoute->id, $scheduledPublish->id);
+                    $this->log->publishScheduledDungeonRouteSkippedNoPatreon(dungeonRouteId: $dungeonRoute->id, scheduledPublishId: $scheduledPublish->id);
                     $scheduledPublish->delete();
                     continue;
                 }
 
                 if ($publishedState === PublishedState::WORLD && !$dungeonRoute->dungeon->active) {
-                    $this->log->publishScheduledDungeonRouteSkippedInactiveDungeon($dungeonRoute->id, $dungeonRoute->dungeon_id, $scheduledPublish->id);
+                    $this->log->publishScheduledDungeonRouteSkippedInactiveDungeon(dungeonRouteId: $dungeonRoute->id, dungeonId: $dungeonRoute->dungeon_id, scheduledPublishId: $scheduledPublish->id);
                     $scheduledPublish->delete();
                     continue;
                 }
@@ -300,13 +300,13 @@ readonly class DungeonRouteService implements DungeonRouteServiceInterface
                 // An upgrade draft may never be published on its own; deleting the schedule rather than
                 // leaving it makes this visible instead of silently "succeeding" every run
                 if ($dungeonRoute->is_upgrade_draft) {
-                    $this->log->publishScheduledDungeonRouteSkippedUpgradeDraft($dungeonRoute->id, $scheduledPublish->id);
+                    $this->log->publishScheduledDungeonRouteSkippedUpgradeDraft(dungeonRouteId: $dungeonRoute->id, scheduledPublishId: $scheduledPublish->id);
                     $scheduledPublish->delete();
                     continue;
                 }
 
                 if (!$dungeonRoute->hasKilledAllRequiredEnemies()) {
-                    $this->log->publishScheduledDungeonRouteSkippedRequiredEnemiesNotKilled($dungeonRoute->id, $scheduledPublish->id);
+                    $this->log->publishScheduledDungeonRouteSkippedRequiredEnemiesNotKilled(dungeonRouteId: $dungeonRoute->id, scheduledPublishId: $scheduledPublish->id);
                     $scheduledPublish->delete();
                     continue;
                 }
@@ -322,7 +322,7 @@ readonly class DungeonRouteService implements DungeonRouteServiceInterface
                 $publishedCount++;
             }
         } finally {
-            $this->log->publishScheduledDungeonRoutesEnd($publishedCount);
+            $this->log->publishScheduledDungeonRoutesEnd(publishedCount: $publishedCount);
         }
 
         return $publishedCount;

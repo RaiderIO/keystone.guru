@@ -82,7 +82,7 @@ readonly class DungeonRouteSeasonContinuationService implements DungeonRouteSeas
     #[Override]
     public function continueInNewerSeason(DungeonRoute $source, User $user, GameServerRegion $region): DungeonRoute
     {
-        $this->log->continueInNewerSeasonStart($source->id);
+        $this->log->continueInNewerSeasonStart(sourceDungeonRouteId: $source->id);
 
         $continuation = null;
         $season       = null;
@@ -90,7 +90,7 @@ readonly class DungeonRouteSeasonContinuationService implements DungeonRouteSeas
         try {
             $continuationSeason = $this->getContinuationSeason($source);
             if ($continuationSeason === null) {
-                $this->log->continueInNewerSeasonNoContinuationSeason($source->id);
+                $this->log->continueInNewerSeasonNoContinuationSeason(sourceDungeonRouteId: $source->id);
 
                 throw new SeasonContinuationException('This route cannot be continued in a newer season.');
             }
@@ -130,7 +130,7 @@ readonly class DungeonRouteSeasonContinuationService implements DungeonRouteSeas
             } catch (Throwable $throwable) {
                 // The copy has already committed; without this the author would be left with a half-continued
                 // route that hides the action on the original
-                $this->log->continueInNewerSeasonFailed($source->id, $continuation->id);
+                $this->log->continueInNewerSeasonFailed(sourceDungeonRouteId: $source->id, continuationDungeonRouteId: $continuation->id);
                 $continuation->delete();
 
                 throw $throwable;
@@ -139,8 +139,8 @@ readonly class DungeonRouteSeasonContinuationService implements DungeonRouteSeas
             return $continuation->refresh();
         } finally {
             $this->log->continueInNewerSeasonEnd(
-                $continuation instanceof DungeonRoute ? $continuation->id : 0,
-                $season instanceof Season ? $season->id : 0,
+                continuationDungeonRouteId: $continuation instanceof DungeonRoute ? $continuation->id : 0,
+                seasonId: $season instanceof Season ? $season->id : 0,
             );
         }
     }

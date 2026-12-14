@@ -937,9 +937,8 @@ final class DungeonRouteSaveServiceSaveTest extends DungeonRouteSaveServiceTestC
             'index'            => 1,
         ]);
 
-        $log = LoggingFixtures::createDungeonRouteSaveServiceLogging($this);
-        $log->expects($this->once())->method('saveTemplateCloneStart');
-        $log->expects($this->once())->method('saveTemplateCloneEnd');
+        $log    = LoggingFixtures::createDungeonRouteSaveServiceLogging($this);
+        $events = LoggingFixtures::recordEvents($log);
 
         $service   = $this->buildService(seasonService: $this->noSeasonService(), thumbnailService: $this->thumbnailServiceAllowingRefresh(), log: $log);
         $newRoute  = new DungeonRoute();
@@ -957,6 +956,8 @@ final class DungeonRouteSaveServiceSaveTest extends DungeonRouteSaveServiceTestC
             // Assert
             $this->assertTrue($result);
             $this->assertSame(1, KillZone::where('dungeon_route_id', $newRoute->id)->count(), 'The template\'s pulls must be cloned into the new route');
+            $this->assertSame(1, $events->count('saveTemplateCloneStart'));
+            $this->assertSame(1, $events->count('saveTemplateCloneEnd'));
         } finally {
             if ($newRoute->exists) {
                 $this->cleanupRoute($newRoute);
@@ -975,9 +976,8 @@ final class DungeonRouteSaveServiceSaveTest extends DungeonRouteSaveServiceTestC
                 ->whereDoesntHave('dungeonRoutes', fn(Builder $sub) => $sub->where('demo', true)),
         );
 
-        $log = LoggingFixtures::createDungeonRouteSaveServiceLogging($this);
-        $log->expects($this->never())->method('saveTemplateCloneStart');
-        $log->expects($this->never())->method('saveTemplateCloneEnd');
+        $log    = LoggingFixtures::createDungeonRouteSaveServiceLogging($this);
+        $events = LoggingFixtures::recordEvents($log);
 
         $service   = $this->buildService(seasonService: $this->noSeasonService(), thumbnailService: $this->thumbnailServiceAllowingRefresh(), log: $log);
         $route     = new DungeonRoute();
@@ -994,6 +994,9 @@ final class DungeonRouteSaveServiceSaveTest extends DungeonRouteSaveServiceTestC
 
             // Assert
             $this->assertTrue($result);
+            $this->assertSame(1, $events->count('saveStart'));
+            $this->assertSame(0, $events->count('saveTemplateCloneStart'));
+            $this->assertSame(0, $events->count('saveTemplateCloneEnd'));
         } finally {
             if ($route->exists) {
                 $this->cleanupRoute($route);

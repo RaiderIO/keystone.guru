@@ -24,6 +24,7 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use ReflectionMethod;
 use Tests\Feature\Traits\ProvidesDungeon;
+use Tests\Fixtures\LoggingFixtures;
 use Tests\TestCases\PublicTestCase;
 use Throwable;
 
@@ -115,8 +116,8 @@ final class ThumbnailServiceTest extends PublicTestCase
         // Arrange
         $original = $this->setEnvAndDefaultDisk('local', 's3_user_uploads');
 
-        $log = $this->createMockPublic(ThumbnailServiceLoggingInterface::class);
-        $log->expects($this->once())->method('doCreateThumbnailRedirectedRemoteDiskFromLocal')->with('s3_user_uploads');
+        $log    = $this->createStubPublic(ThumbnailServiceLoggingInterface::class);
+        $events = LoggingFixtures::recordEvents($log);
 
         $service      = $this->buildService($log);
         $dungeonRoute = new DungeonRoute(['public_key' => 'TEST1234']);
@@ -134,6 +135,10 @@ final class ThumbnailServiceTest extends PublicTestCase
         } finally {
             $this->restoreEnvAndDefaultDisk($original);
         }
+
+        // Assert
+        $this->assertSame(1, $events->count('doCreateThumbnailRedirectedRemoteDiskFromLocal'));
+        $this->assertSame(['disk' => 's3_user_uploads'], $events->context('doCreateThumbnailRedirectedRemoteDiskFromLocal'));
     }
 
     #[Test]
@@ -142,8 +147,8 @@ final class ThumbnailServiceTest extends PublicTestCase
         // Arrange
         $original = $this->setEnvAndDefaultDisk('local', 'public');
 
-        $log = $this->createMockPublic(ThumbnailServiceLoggingInterface::class);
-        $log->expects($this->never())->method('doCreateThumbnailRedirectedRemoteDiskFromLocal');
+        $log    = $this->createStubPublic(ThumbnailServiceLoggingInterface::class);
+        $events = LoggingFixtures::recordEvents($log);
 
         $service      = $this->buildService($log);
         $dungeonRoute = new DungeonRoute(['public_key' => 'TEST1234']);
@@ -159,6 +164,10 @@ final class ThumbnailServiceTest extends PublicTestCase
         } finally {
             $this->restoreEnvAndDefaultDisk($original);
         }
+
+        // Assert
+        $this->assertSame(1, $events->count('createThumbnailStart'));
+        $this->assertSame(0, $events->count('doCreateThumbnailRedirectedRemoteDiskFromLocal'));
     }
 
     #[Test]
@@ -777,8 +786,8 @@ final class ThumbnailServiceTest extends PublicTestCase
         Queue::fake();
         $dungeonRoute = $this->createRouteWithFreshThumbnailTimestamps();
 
-        $log = $this->createMockPublic(ThumbnailServiceLoggingInterface::class);
-        $log->expects($this->once())->method('queueThumbnailRefreshPaused');
+        $log    = $this->createStubPublic(ThumbnailServiceLoggingInterface::class);
+        $events = LoggingFixtures::recordEvents($log);
 
         $service = $this->buildService($log, true);
 
@@ -790,6 +799,7 @@ final class ThumbnailServiceTest extends PublicTestCase
             $this->assertFalse($result);
             Queue::assertNotPushed(ProcessRouteFloorThumbnail::class);
             $this->assertSame('1970-01-01 00:00:00', $dungeonRoute->refresh()->thumbnail_refresh_queued_at->toDateTimeString());
+            $this->assertSame(1, $events->count('queueThumbnailRefreshPaused'));
         } finally {
             $dungeonRoute->delete();
         }
@@ -1025,9 +1035,8 @@ final class ThumbnailServiceTest extends PublicTestCase
         // Asserts the swallow path was actually taken, not just that nothing threw - a test that only
         // checked "no exception" would also pass if the try/catch were removed entirely and the render
         // just silently happened to succeed for an unrelated reason.
-        $log = $this->createMockPublic(ThumbnailServiceLoggingInterface::class);
-        $log->expects($this->atLeastOnce())->method('queueThumbnailRefreshDispatchException');
-        $log->expects($this->never())->method('queueThumbnailRefreshDispatchedJob');
+        $log    = $this->createStubPublic(ThumbnailServiceLoggingInterface::class);
+        $events = LoggingFixtures::recordEvents($log);
 
         $service = $this->buildService($log);
 
@@ -1037,6 +1046,8 @@ final class ThumbnailServiceTest extends PublicTestCase
 
             // Assert - a job was queued (and immediately failed inline) without throwing out of here
             $this->assertTrue($result);
+            $this->assertGreaterThanOrEqual(1, $events->count('queueThumbnailRefreshDispatchException'));
+            $this->assertSame(0, $events->count('queueThumbnailRefreshDispatchedJob'));
         } finally {
             $dungeonRoute->delete();
         }
@@ -1119,8 +1130,8 @@ final class ThumbnailServiceTest extends PublicTestCase
             ->method('getDungeonRoutesWithExpiredThumbnails')
             ->willReturn(collect());
 
-        $log = $this->createMockPublic(ThumbnailServiceLoggingInterface::class);
-        $log->expects($this->once())->method('dungeonRoutesDisplayedStampLastAccessedAtException');
+        $log    = $this->createStubPublic(ThumbnailServiceLoggingInterface::class);
+        $events = LoggingFixtures::recordEvents($log);
 
         $service = new ThumbnailService(
             $dungeonRouteRepository,
@@ -1134,6 +1145,7 @@ final class ThumbnailServiceTest extends PublicTestCase
 
         // Assert
         $this->assertFalse($result);
+        $this->assertSame(1, $events->count('dungeonRoutesDisplayedStampLastAccessedAtException'));
     }
 
     #[Test]

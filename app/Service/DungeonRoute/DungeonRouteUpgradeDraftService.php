@@ -56,7 +56,7 @@ readonly class DungeonRouteUpgradeDraftService implements DungeonRouteUpgradeDra
     #[Override]
     public function findOrCreateDraft(DungeonRoute $original): DungeonRoute
     {
-        $this->log->findOrCreateDraftStart($original->id);
+        $this->log->findOrCreateDraftStart(originalDungeonRouteId: $original->id);
 
         $draft = null;
 
@@ -72,7 +72,7 @@ readonly class DungeonRouteUpgradeDraftService implements DungeonRouteUpgradeDra
 
             $draft = $original->upgradeDraft;
             if ($draft !== null) {
-                $this->log->findOrCreateDraftExistingDraftFound($original->id, $draft->id);
+                $this->log->findOrCreateDraftExistingDraftFound(originalDungeonRouteId: $original->id, draftDungeonRouteId: $draft->id);
 
                 return $draft;
             }
@@ -126,7 +126,7 @@ readonly class DungeonRouteUpgradeDraftService implements DungeonRouteUpgradeDra
                 // request for the same original won and already committed its draft, so return that one
                 // instead of failing this request too
                 $draft = DungeonRoute::query()->where('upgrade_of_dungeon_route_id', $original->id)->firstOrFail();
-                $this->log->findOrCreateDraftExistingDraftFound($original->id, $draft->id);
+                $this->log->findOrCreateDraftExistingDraftFound(originalDungeonRouteId: $original->id, draftDungeonRouteId: $draft->id);
 
                 return $draft;
             }
@@ -139,7 +139,7 @@ readonly class DungeonRouteUpgradeDraftService implements DungeonRouteUpgradeDra
                 // that is a byte identical copy of the original, still on the old mapping version - and
                 // the existing-draft branch above would keep returning it forever, leaving the author
                 // with no way to retry.
-                $this->log->findOrCreateDraftUpgradeFailed($original->id, $draft->id);
+                $this->log->findOrCreateDraftUpgradeFailed(originalDungeonRouteId: $original->id, draftDungeonRouteId: $draft->id);
                 $draft->delete();
 
                 throw $throwable;
@@ -149,7 +149,7 @@ readonly class DungeonRouteUpgradeDraftService implements DungeonRouteUpgradeDra
 
             return $draft;
         } finally {
-            $this->log->findOrCreateDraftEnd($draft instanceof DungeonRoute ? $draft->id : 0);
+            $this->log->findOrCreateDraftEnd(draftDungeonRouteId: $draft instanceof DungeonRoute ? $draft->id : 0);
         }
     }
 
@@ -162,7 +162,7 @@ readonly class DungeonRouteUpgradeDraftService implements DungeonRouteUpgradeDra
         ?int             $discardExistingDraftId = null,
         ?User            $user = null,
     ): DungeonRoute {
-        $this->log->createDraftFromMdtStringStart($original->id, $discardExistingDraftId);
+        $this->log->createDraftFromMdtStringStart(originalDungeonRouteId: $original->id, discardExistingDraftId: $discardExistingDraftId);
 
         $draft = null;
 
@@ -210,7 +210,7 @@ readonly class DungeonRouteUpgradeDraftService implements DungeonRouteUpgradeDra
                 // The string is on the newest mapping version MDT ships, but keystone.guru is ahead of MDT
                 $currentMappingVersion = $draft->dungeon->getCurrentMappingVersionOrDefault($draft->getMappingVersionOrFail()->gameVersion);
                 if ($currentMappingVersion !== null && $currentMappingVersion->id !== $draft->mapping_version_id) {
-                    $this->log->createDraftFromMdtStringUpgradingMappingVersion($draft->id, $currentMappingVersion->id);
+                    $this->log->createDraftFromMdtStringUpgradingMappingVersion(draftDungeonRouteId: $draft->id, mappingVersionId: $currentMappingVersion->id);
                     $this->dungeonRouteService->upgradeMappingVersion($draft);
                 }
 
@@ -219,13 +219,13 @@ readonly class DungeonRouteUpgradeDraftService implements DungeonRouteUpgradeDra
                 $draft->refresh();
             } catch (UniqueConstraintViolationException $exception) {
                 // A draft of $original was created concurrently (dungeon_routes_upgrade_of_unique)
-                $this->log->createDraftFromMdtStringFailed($original->id, $draft->id, $exception->getMessage());
+                $this->log->createDraftFromMdtStringFailed(originalDungeonRouteId: $original->id, draftDungeonRouteId: $draft->id, message: $exception->getMessage());
                 $draft->delete();
                 $draft = null;
 
                 throw new PendingUpgradeDraftException(__('services.dungeonroute.upgrade_draft.mdt_import_pending_draft'));
             } catch (Throwable $throwable) {
-                $this->log->createDraftFromMdtStringFailed($original->id, $draft->id, $throwable->getMessage());
+                $this->log->createDraftFromMdtStringFailed(originalDungeonRouteId: $original->id, draftDungeonRouteId: $draft->id, message: $throwable->getMessage());
                 $draft->delete();
                 $draft = null;
 
@@ -238,7 +238,7 @@ readonly class DungeonRouteUpgradeDraftService implements DungeonRouteUpgradeDra
 
             return $draft;
         } finally {
-            $this->log->createDraftFromMdtStringEnd($draft instanceof DungeonRoute ? $draft->id : 0);
+            $this->log->createDraftFromMdtStringEnd(draftDungeonRouteId: $draft instanceof DungeonRoute ? $draft->id : 0);
         }
     }
 
@@ -269,7 +269,7 @@ readonly class DungeonRouteUpgradeDraftService implements DungeonRouteUpgradeDra
             throw new UpgradeDraftException('This route is not an upgrade draft, so there is nothing to apply.');
         }
 
-        $this->log->applyStart($draft->id, $draft->upgrade_of_dungeon_route_id);
+        $this->log->applyStart(draftDungeonRouteId: $draft->id, originalDungeonRouteId: $draft->upgrade_of_dungeon_route_id);
 
         try {
             $original = DB::transaction(function () use ($draft, $enforcePublishInvariant): DungeonRoute {
@@ -303,7 +303,7 @@ readonly class DungeonRouteUpgradeDraftService implements DungeonRouteUpgradeDra
                         throw new DraftMissesRequiredEnemiesException();
                     }
 
-                    $this->log->applyPublishInvariantBypassed($lockedDraft->id, $original->id);
+                    $this->log->applyPublishInvariantBypassed(draftDungeonRouteId: $lockedDraft->id, originalDungeonRouteId: $original->id);
                 }
 
                 $original->deleteContentRelations();
@@ -352,11 +352,11 @@ readonly class DungeonRouteUpgradeDraftService implements DungeonRouteUpgradeDra
                 }
             }
 
-            $this->log->applyEnd($original->id);
+            $this->log->applyEnd(originalDungeonRouteId: $original->id);
 
             return $original->refresh();
         } catch (Throwable $throwable) {
-            $this->log->applyEnd($draft->upgrade_of_dungeon_route_id ?? 0);
+            $this->log->applyEnd(originalDungeonRouteId: $draft->upgrade_of_dungeon_route_id ?? 0);
 
             throw $throwable;
         }
@@ -369,7 +369,7 @@ readonly class DungeonRouteUpgradeDraftService implements DungeonRouteUpgradeDra
             throw new UpgradeDraftException('This route is not an upgrade draft, so there is nothing to discard.');
         }
 
-        $this->log->discardStart($draft->id);
+        $this->log->discardStart(draftDungeonRouteId: $draft->id);
 
         $draftId = $draft->id;
 
@@ -380,7 +380,7 @@ readonly class DungeonRouteUpgradeDraftService implements DungeonRouteUpgradeDra
 
         DungeonRoute::dropCaches($draftId);
 
-        $this->log->discardEnd($draftId);
+        $this->log->discardEnd(draftDungeonRouteId: $draftId);
     }
 
     /**
@@ -535,7 +535,7 @@ readonly class DungeonRouteUpgradeDraftService implements DungeonRouteUpgradeDra
             $this->assertExistingDraftMayBeDiscarded($existingDraft?->id, $discardExistingDraftId);
 
             if ($existingDraft !== null) {
-                $this->log->createDraftFromMdtStringDiscardingExistingDraft($lockedOriginal->id, $existingDraft->id);
+                $this->log->createDraftFromMdtStringDiscardingExistingDraft(originalDungeonRouteId: $lockedOriginal->id, draftDungeonRouteId: $existingDraft->id);
                 // The deleting hook does everything else
                 $existingDraft->delete();
             }

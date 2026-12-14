@@ -56,7 +56,7 @@ class ThumbnailService implements ThumbnailServiceInterface
         bool                         $isFinalAttempt = true,
     ): ?DungeonRouteThumbnail {
         try {
-            $this->log->createThumbnailStart($dungeonRoute->public_key, $floorIndex, $attempts);
+            $this->log->createThumbnailStart(publicKey: $dungeonRoute->public_key, floorIndex: $floorIndex, attempts: $attempts);
 
             // Each variant carries its own render dimensions in config, so adding a variant needs no
             // branching here. The hero variant, for instance, is a larger render of the exact same
@@ -97,7 +97,7 @@ class ThumbnailService implements ThumbnailServiceInterface
         ?int         $quality = null,
     ): ?DungeonRouteThumbnail {
         try {
-            $this->log->createThumbnailCustomStart($dungeonRoute->public_key, $floorIndex, $attempts, $viewportWidth, $viewportHeight, $imageWidth, $imageHeight, $zoomLevel, $quality);
+            $this->log->createThumbnailCustomStart(publicKey: $dungeonRoute->public_key, floorIndex: $floorIndex, attempts: $attempts, viewportWidth: $viewportWidth, viewportHeight: $viewportHeight, imageWidth: $imageWidth, imageHeight: $imageHeight, zoomLevel: $zoomLevel, quality: $quality);
 
             return $this->doCreateThumbnail(
                 $dungeonRoute,
@@ -133,15 +133,15 @@ class ThumbnailService implements ThumbnailServiceInterface
 
         try {
             $this->log->doCreateThumbnailStart(
-                $dungeonRoute->public_key,
-                $floorIndex,
-                $targetFolder,
-                $viewportWidth,
-                $viewportHeight,
-                $imageWidth,
-                $imageHeight,
-                $zoomLevel,
-                $quality,
+                publicKey: $dungeonRoute->public_key,
+                floorIndex: $floorIndex,
+                targetFolder: $targetFolder,
+                viewportWidth: $viewportWidth,
+                viewportHeight: $viewportHeight,
+                imageWidth: $imageWidth,
+                imageHeight: $imageHeight,
+                zoomLevel: $zoomLevel,
+                quality: $quality,
             );
             if (app()->isDownForMaintenance()) {
                 $this->log->doCreateThumbnailMaintenanceMode();
@@ -156,7 +156,7 @@ class ThumbnailService implements ThumbnailServiceInterface
             // still regenerate thumbnails freely.
             $disk = config('filesystems.default', 'public');
             if ($this->isRemoteDiskUnsafeForLocalGeneration($disk)) {
-                $this->log->doCreateThumbnailRedirectedRemoteDiskFromLocal($disk);
+                $this->log->doCreateThumbnailRedirectedRemoteDiskFromLocal(disk: $disk);
                 $disk = 'public';
             }
 
@@ -212,7 +212,7 @@ class ThumbnailService implements ThumbnailServiceInterface
             }
 
             if (!file_exists($tmpFile)) {
-                $this->log->doCreateThumbnailFileNotFoundDidPuppeteerDownloadChromium($tmpFile);
+                $this->log->doCreateThumbnailFileNotFoundDidPuppeteerDownloadChromium(tmpFile: $tmpFile);
             } else {
                 try {
                     if ($this->isBlankImage($tmpFile)) {
@@ -223,7 +223,7 @@ class ThumbnailService implements ThumbnailServiceInterface
                         $this->log->doCreateThumbnailBlankImageRejected($tmpFile, $previewUrl, $variant->value);
                     } else {
                         // Rescale it
-                        $this->log->doCreateThumbnailRescale($tmpFile, $tmpFileAfterResize);
+                        $this->log->doCreateThumbnailRescale(tmpFile: $tmpFile, target: $tmpFileAfterResize);
                         $this->rescaleImage(
                             $tmpFile,
                             $tmpFileAfterResize,
@@ -268,7 +268,7 @@ class ThumbnailService implements ThumbnailServiceInterface
                         $dungeonRoute->save();
                     }
                 } catch (Throwable $e) {
-                    $this->log->doCreateThumbnailException($e);
+                    $this->log->doCreateThumbnailException(e: $e);
                 } finally {
                     // Cleanup
                     $removedTmpFile = $removedTmpFileAfterResize = null;
@@ -382,7 +382,7 @@ class ThumbnailService implements ThumbnailServiceInterface
         if ($this->thumbnailGenerationToggleService->isPaused()) {
             // Deliberately before thumbnail_refresh_queued_at is stamped: stamping it would make every route
             // displayed during the pause ineligible for a refresh for refresh_requeue_hours after resuming.
-            $this->log->queueThumbnailRefreshPaused($dungeonRoute->public_key);
+            $this->log->queueThumbnailRefreshPaused(publicKey: $dungeonRoute->public_key);
 
             return false;
         }
@@ -404,7 +404,7 @@ class ThumbnailService implements ThumbnailServiceInterface
             if (!$isStandard) {
                 return false;
             }
-            $this->log->queueThumbnailRefreshMappingVersionNull($dungeonRoute->public_key);
+            $this->log->queueThumbnailRefreshMappingVersionNull(publicKey: $dungeonRoute->public_key);
             // Do not return - we just assume the thumbnail is generated. Otherwise this will keep spamming
             // the logs with this error when it really isn't that important.
         } else {
@@ -424,12 +424,12 @@ class ThumbnailService implements ThumbnailServiceInterface
                     ProcessRouteFloorThumbnail::dispatch($dungeonRoute, $floor->index, $forceDispatch, $variant);
 
                     $this->log->queueThumbnailRefreshDispatchedJob(
-                        $dungeonRoute->public_key,
-                        $floor->index,
-                        $forceDispatch,
+                        publicKey: $dungeonRoute->public_key,
+                        index: $floor->index,
+                        force: $forceDispatch,
                     );
                 } catch (Throwable $e) {
-                    $this->log->queueThumbnailRefreshDispatchException($dungeonRoute->public_key, $floor->index, $e);
+                    $this->log->queueThumbnailRefreshDispatchException(publicKey: $dungeonRoute->public_key, index: $floor->index, exception: $e);
                 }
 
                 $result = true;
@@ -463,7 +463,7 @@ class ThumbnailService implements ThumbnailServiceInterface
         try {
             $this->dungeonRouteRepository->stampLastAccessedAt($dungeonRoutes->pluck('id'));
         } catch (QueryException $exception) {
-            $this->log->dungeonRoutesDisplayedStampLastAccessedAtException($exception);
+            $this->log->dungeonRoutesDisplayedStampLastAccessedAtException(exception: $exception);
         }
 
         $result = false;
@@ -509,7 +509,7 @@ class ThumbnailService implements ThumbnailServiceInterface
                 $expired++;
             } catch (Throwable $exception) {
                 // One route that cannot be cleaned up must not keep the routes behind it from expiring
-                $this->log->expireInactiveThumbnailsException($dungeonRouteId, $exception);
+                $this->log->expireInactiveThumbnailsException(dungeonRouteId: $dungeonRouteId, exception: $exception);
             }
         }
 
@@ -538,7 +538,7 @@ class ThumbnailService implements ThumbnailServiceInterface
                     $thumbnail->delete();
                     $expired++;
                 } catch (Throwable $exception) {
-                    $this->log->expireHeroThumbnailsException($thumbnail->id, $exception);
+                    $this->log->expireHeroThumbnailsException(thumbnailId: $thumbnail->id, exception: $exception);
                 }
             });
 
@@ -672,10 +672,10 @@ class ThumbnailService implements ThumbnailServiceInterface
             } catch (Exception $exception) {
                 // Could be thrown if the file does not exist, or if the disk is not available
                 $this->log->copyThumbnailsException(
-                    $sourceDungeonRoute->public_key,
-                    $targetDungeonRoute->public_key,
-                    $thumbnail->id,
-                    $exception,
+                    sourcePublicKey: $sourceDungeonRoute->public_key,
+                    targetPublicKey: $targetDungeonRoute->public_key,
+                    id: $thumbnail->id,
+                    exception: $exception,
                 );
             }
         }
@@ -748,17 +748,17 @@ class ThumbnailService implements ThumbnailServiceInterface
                 // Delete like this so that the file is removed, and then in turn removed from the disk
                 $deleteResult = $existingThumbnail->delete();
                 $this->log->attachThumbnailToDungeonRouteDeleteExistingThumbnail(
-                    $existingThumbnail->id,
-                    $existingThumbnail->file?->id,
-                    $existingThumbnail->file?->disk,
-                    $existingThumbnail->file?->path,
-                    $deleteResult,
+                    id: $existingThumbnail->id,
+                    fileId: $existingThumbnail->file?->id,
+                    fileDisk: $existingThumbnail->file?->disk,
+                    filePath: $existingThumbnail->file?->path,
+                    deleteResult: $deleteResult,
                 );
             }
 
             Storage::disk($disk)->put($target, $thumbnailData);
 
-            $this->log->attachThumbnailToDungeonRouteSuccess($target, Storage::disk($disk)->exists($target));
+            $this->log->attachThumbnailToDungeonRouteSuccess(target: $target, fileExists: Storage::disk($disk)->exists($target));
 
             return $dungeonRouteThumbnail;
         });

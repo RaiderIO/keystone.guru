@@ -52,12 +52,12 @@ readonly class DungeonRouteSaveService implements DungeonRouteSaveServiceInterfa
         $new    = !$dungeonRoute->exists;
 
         $dungeonId = (int)($validated['dungeon_id'] ?? $dungeonRoute->dungeon_id);
-        $this->log->saveStart($dungeonRoute->id ?? null, $new, $dungeonId);
+        $this->log->saveStart(dungeonRouteId: $dungeonRoute->id ?? null, isNew: $new, dungeonId: $dungeonId);
 
         try {
             $result = (bool)DB::transaction(fn(): bool => $this->persist($dungeonRoute, $validated, $dungeonId, $new, $user));
         } finally {
-            $this->log->saveEnd($dungeonRoute->id ?? null, $result);
+            $this->log->saveEnd(dungeonRouteId: $dungeonRoute->id ?? null, result: $result);
         }
 
         return $result;
@@ -72,14 +72,14 @@ readonly class DungeonRouteSaveService implements DungeonRouteSaveServiceInterfa
     {
         $dungeonId = (int)($validated['dungeon_id'] ?? $dungeonRoute->dungeon_id);
 
-        $this->log->saveTemporaryStart($dungeonId);
+        $this->log->saveTemporaryStart(dungeonId: $dungeonId);
 
         $saveResult = false;
 
         try {
             $saveResult = (bool)DB::transaction(fn(): bool => $this->persistTemporary($dungeonRoute, $validated, $dungeonId, $user, $gameVersion));
         } finally {
-            $this->log->saveTemporaryEnd($dungeonRoute->public_key ?? '', $saveResult);
+            $this->log->saveTemporaryEnd(publicKey: $dungeonRoute->public_key ?? '', result: $saveResult);
         }
 
         return $saveResult;
@@ -87,7 +87,7 @@ readonly class DungeonRouteSaveService implements DungeonRouteSaveServiceInterfa
 
     public function cloneRoute(DungeonRoute $source, User $author, bool $unpublished = true): DungeonRoute
     {
-        $this->log->cloneRouteStart($source->id, $unpublished);
+        $this->log->cloneRouteStart(sourceDungeonRouteId: $source->id, unpublished: $unpublished);
 
         $thumbnailsCopied = false;
 
@@ -143,7 +143,7 @@ readonly class DungeonRouteSaveService implements DungeonRouteSaveServiceInterfa
             return $clone;
         });
 
-        $this->log->cloneRouteEnd($clone->id, $thumbnailsCopied);
+        $this->log->cloneRouteEnd(newDungeonRouteId: $clone->id, thumbnailsCopied: $thumbnailsCopied);
 
         return $clone;
     }
@@ -215,7 +215,7 @@ readonly class DungeonRouteSaveService implements DungeonRouteSaveServiceInterfa
 
         // Update or insert it
         if (!$dungeonRoute->forceFill($attributes)->save()) {
-            $this->log->saveFailed($dungeonRoute->id ?? null);
+            $this->log->saveFailed(dungeonRouteId: $dungeonRoute->id ?? null);
 
             return false;
         }
@@ -275,7 +275,7 @@ readonly class DungeonRouteSaveService implements DungeonRouteSaveServiceInterfa
         ] + $this->levelRangeAttributes($validated['dungeon_route_level'] ?? null, $activeSeason?->key_level_max);
 
         if (!$dungeonRoute->forceFill($attributes)->save()) {
-            $this->log->saveTemporarySaveFailed($dungeonId);
+            $this->log->saveTemporarySaveFailed(dungeonId: $dungeonId);
 
             return false;
         }
@@ -324,7 +324,7 @@ readonly class DungeonRouteSaveService implements DungeonRouteSaveServiceInterfa
             ($requestedTeamId === null || ($author !== null && (Team::find($requestedTeamId)?->canAddRoute($author) ?? false)));
 
         if (!$mayAssign) {
-            $this->log->saveTeamAssignmentDenied($dungeonRoute->id ?? null, $currentTeamId, $requestedTeamId, $user->id);
+            $this->log->saveTeamAssignmentDenied(dungeonRouteId: $dungeonRoute->id ?? null, currentTeamId: $currentTeamId, requestedTeamId: $requestedTeamId, userId: $user->id);
 
             return $currentTeamId;
         }
@@ -497,7 +497,7 @@ readonly class DungeonRouteSaveService implements DungeonRouteSaveServiceInterfa
             return;
         }
 
-        $this->log->saveTemplateCloneStart($dungeonRoute->id, $templateRoute->id);
+        $this->log->saveTemplateCloneStart(dungeonRouteId: $dungeonRoute->id, templateRouteId: $templateRoute->id);
         $templateRoute->cloneRelationsInto($dungeonRoute, [
             $templateRoute->paths,
             $templateRoute->brushLines,
@@ -506,7 +506,7 @@ readonly class DungeonRouteSaveService implements DungeonRouteSaveServiceInterfa
             $templateRoute->enemyRaidMarkers,
             $templateRoute->mapIcons,
         ]);
-        $this->log->saveTemplateCloneEnd($dungeonRoute->id);
+        $this->log->saveTemplateCloneEnd(dungeonRouteId: $dungeonRoute->id);
     }
 
     /**

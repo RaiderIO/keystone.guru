@@ -2,13 +2,20 @@
 
 namespace App\Service\DungeonRoute\Logging;
 
-interface DungeonRouteSeasonContinuationServiceLoggingInterface
+use App\Logging\Attributes\LogEvent;
+use App\Logging\EventStructuredLoggingInterface;
+use Monolog\Level;
+
+/**
+ * @method void continueInNewerSeasonStart(int $sourceDungeonRouteId)
+ * @method void continueInNewerSeasonNoContinuationSeason(int $sourceDungeonRouteId)
+ * @method void continueInNewerSeasonFailed(int $sourceDungeonRouteId, int $continuationDungeonRouteId)
+ * @method void continueInNewerSeasonEnd(int $continuationDungeonRouteId, int $seasonId)
+ */
+#[LogEvent('continueInNewerSeasonStart')]
+#[LogEvent('continueInNewerSeasonNoContinuationSeason', Level::Info)]
+#[LogEvent('continueInNewerSeasonFailed', Level::Error)]
+#[LogEvent('continueInNewerSeasonEnd')]
+interface DungeonRouteSeasonContinuationServiceLoggingInterface extends EventStructuredLoggingInterface
 {
-    public function continueInNewerSeasonStart(int $sourceDungeonRouteId): void;
-
-    public function continueInNewerSeasonNoContinuationSeason(int $sourceDungeonRouteId): void;
-
-    public function continueInNewerSeasonFailed(int $sourceDungeonRouteId, int $continuationDungeonRouteId): void;
-
-    public function continueInNewerSeasonEnd(int $continuationDungeonRouteId, int $seasonId): void;
 }

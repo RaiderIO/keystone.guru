@@ -129,7 +129,7 @@ class LoggingFixtures
      */
     public static function createDungeonRouteSaveServiceLogging(
         PublicTestCase $testCase,
-    ): MockObject&DungeonRouteSaveServiceLoggingInterface {
-        return $testCase->createMockPublic(DungeonRouteSaveServiceLoggingInterface::class);
+    ): Stub&DungeonRouteSaveServiceLoggingInterface {
+        return $testCase->createStubPublic(DungeonRouteSaveServiceLoggingInterface::class);
     }
 }
