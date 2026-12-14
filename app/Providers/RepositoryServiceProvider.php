@@ -104,6 +104,7 @@ use App\Repositories\Database\Npc\NpcHealthRepository;
 use App\Repositories\Database\Npc\NpcRepository;
 use App\Repositories\Database\Npc\NpcSpellRepository;
 use App\Repositories\Database\Npc\NpcTypeRepository;
+use App\Repositories\Database\Npc\NpcWorthMetricRepository;
 use App\Repositories\Database\Opensearch\OpensearchModelRepository;
 use App\Repositories\Database\PageViewCountRepository;
 use App\Repositories\Database\PageViewRepository;
@@ -253,6 +254,7 @@ use App\Repositories\Interfaces\Npc\NpcHealthRepositoryInterface;
 use App\Repositories\Interfaces\Npc\NpcRepositoryInterface;
 use App\Repositories\Interfaces\Npc\NpcSpellRepositoryInterface;
 use App\Repositories\Interfaces\Npc\NpcTypeRepositoryInterface;
+use App\Repositories\Interfaces\Npc\NpcWorthMetricRepositoryInterface;
 use App\Repositories\Interfaces\Opensearch\OpensearchModelRepositoryInterface;
 use App\Repositories\Interfaces\PageViewCountRepositoryInterface;
 use App\Repositories\Interfaces\PageViewRepositoryInterface;
@@ -389,6 +391,7 @@ class RepositoryServiceProvider extends ServiceProvider
         $this->app->bind(NpcCharacteristicRepositoryInterface::class, NpcCharacteristicRepository::class);
         $this->app->bind(NpcDungeonRepositoryInterface::class, NpcDungeonRepository::class);
         $this->app->bind(NpcEncounterMechanicRepositoryInterface::class, NpcEncounterMechanicRepository::class);
+        $this->app->bind(NpcWorthMetricRepositoryInterface::class, NpcWorthMetricRepository::class);
         $this->app->bind(NpcEnemyForcesRepositoryInterface::class, NpcEnemyForcesRepository::class);
         $this->app->bind(NpcHealthRepositoryInterface::class, NpcHealthRepository::class);
 

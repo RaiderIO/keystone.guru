@@ -1028,6 +1028,20 @@ return [
             'binary_path'     => env('COMBAT_LOG_INGEST_BINARY_PATH') ?: base_path('rust/target/x86_64-unknown-linux-musl/release/ingest'),
             'timeout_seconds' => (int)env('COMBAT_LOG_INGEST_TIMEOUT_SECONDS', 300),
         ],
+
+        /**
+         * How combatlog:buildnpcworthmetrics sums the observations into npc_worth_metrics rows.
+         */
+        'metrics' => [
+            /**
+             * The lowest key level of every key level bracket, ascending. A bracket ends where the next one starts;
+             * the last one is open-ended. Runs below the first bracket, or without a key level, are left out.
+             */
+            'key_level_brackets' => [2, 7, 12, 16, 20],
+
+            /** The runs of the dungeon a bracket needs before the NPC Compendium shows its numbers. */
+            'min_runs' => (int)env('COMBAT_LOG_WORTH_METRICS_MIN_RUNS', 5),
+        ],
     ],
 
     'combat_log_encounter_observations' => [

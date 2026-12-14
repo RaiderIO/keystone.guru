@@ -6,6 +6,7 @@ use App\Models\CombatLog\CombatLogPullObservation;
 use App\Repositories\BaseRepositoryInterface;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
+use Illuminate\Support\LazyCollection;
 
 /**
  * @method CombatLogPullObservation                  create(array<string, mixed> $attributes)
@@ -34,4 +35,11 @@ interface CombatLogPullObservationRepositoryInterface extends BaseRepositoryInte
      * @return int                        the number of inserted rows
      */
     public function insertOrIgnore(array $rows): int;
+
+    /**
+     * Every observation of the dungeon, oldest first, read in chunks.
+     *
+     * @return LazyCollection<int, CombatLogPullObservation>
+     */
+    public function lazyForDungeon(int $dungeonId): LazyCollection;
 }

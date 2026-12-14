@@ -6,9 +6,12 @@ use App\Models\CombatLog\CombatLogPullObservation;
 use App\Repositories\Database\DatabaseRepository;
 use App\Repositories\Interfaces\CombatLog\CombatLogPullObservationRepositoryInterface;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\LazyCollection;
 
 class CombatLogPullObservationRepository extends DatabaseRepository implements CombatLogPullObservationRepositoryInterface
 {
+    private const int LAZY_CHUNK_SIZE = 1_000;
+
     public function __construct()
     {
         parent::__construct(CombatLogPullObservation::class);
@@ -27,5 +30,12 @@ class CombatLogPullObservationRepository extends DatabaseRepository implements C
     public function insertOrIgnore(array $rows): int
     {
         return CombatLogPullObservation::query()->insertOrIgnore($rows);
+    }
+
+    public function lazyForDungeon(int $dungeonId): LazyCollection
+    {
+        return CombatLogPullObservation::query()
+            ->where('dungeon_id', $dungeonId)
+            ->lazyById(self::LAZY_CHUNK_SIZE);
     }
 }
