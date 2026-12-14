@@ -30,10 +30,12 @@ class AjaxUserController extends Controller
             // the page would fire its own query for it
             'patreonUserLink.activeManualGrant',
             'roles',
-            'dungeonRoutes',
             'ipAddresses',
         ])
-            ->selectRaw('users.*');
+            ->selectRaw('users.*')
+            // The Raider.IO API account authors every auto-generated route (~50k); loading them to
+            // count them exhausts the worker
+            ->withCount('dungeonRoutes');
 
         $datatablesHandler = (new UsersDatatablesHandler($request));
 
@@ -62,9 +64,9 @@ class AjaxUserController extends Controller
             ]);
             $user->roles_string        = $user->roles->pluck(['display_name'])->join(', ');
             $user->role_names          = $user->roles->pluck('name')->values();
-            $user->routes              = $user->dungeonRoutes->count();
+            $user->routes              = $user->dungeon_routes_count;
             $user->ip_addresses_string = $user->ipAddresses->pluck('ip_address')->join(',');
-            $user->unsetRelation('roles')->unsetRelation('dungeonRoutes');
+            $user->unsetRelation('roles');
         }
 
         return $datatablesResult;
