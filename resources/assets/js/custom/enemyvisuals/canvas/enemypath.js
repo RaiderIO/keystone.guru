@@ -559,9 +559,9 @@ let EnemyCanvasLayerGroup = L.LayerGroup.extend({
 });
 
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = {
+    Object.assign(module.exports, {
         EnemyPath,
         EnemyCanvasRenderer,
         EnemyCanvasLayerGroup,
-    };
+    });
 }

@@ -736,5 +736,5 @@ class CommonMapsKillzonessidebar extends InlineCode {
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = {CommonMapsKillzonessidebar};
+    Object.assign(module.exports, {CommonMapsKillzonessidebar});
 }

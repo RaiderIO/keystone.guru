@@ -515,5 +515,5 @@ class EnemyVisualManager extends Signalable {
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = EnemyVisualManager;
+    Object.assign(module, {exports: EnemyVisualManager});
 }

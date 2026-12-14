@@ -190,5 +190,5 @@ class FacadeFloorNavigationPlugin extends MapPlugin {
 // Allow the class to be required in tests. In the browser bundle this file is concatenated as a plain script,
 // where `module` is undefined, so it does not affect the concatenated bundle.
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = FacadeFloorNavigationPlugin;
+    Object.assign(module, {exports: FacadeFloorNavigationPlugin});
 }

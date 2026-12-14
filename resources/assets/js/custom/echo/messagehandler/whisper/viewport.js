@@ -53,5 +53,5 @@ class ViewPortHandler extends WhisperMessageHandler {
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = ViewPortHandler;
+    Object.assign(module, {exports: ViewPortHandler});
 }

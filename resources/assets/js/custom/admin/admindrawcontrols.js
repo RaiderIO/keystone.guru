@@ -196,5 +196,5 @@ class AdminDrawControls extends DrawControls {
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = {AdminDrawControls};
+    Object.assign(module.exports, {AdminDrawControls});
 }

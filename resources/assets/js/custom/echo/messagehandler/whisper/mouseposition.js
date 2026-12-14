@@ -83,5 +83,5 @@ class MousePositionHandler extends WhisperMessageHandler {
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = MousePositionHandler;
+    Object.assign(module, {exports: MousePositionHandler});
 }

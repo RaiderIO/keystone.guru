@@ -182,5 +182,5 @@ class EchoUser extends Signalable {
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = EchoUser;
+    Object.assign(module, {exports: EchoUser});
 }

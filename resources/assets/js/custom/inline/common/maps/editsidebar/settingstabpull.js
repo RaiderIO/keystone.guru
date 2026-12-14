@@ -152,7 +152,7 @@ class SettingsTabPull extends SettingsTab {
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = {
+    Object.assign(module.exports, {
         SettingsTabPull,
-    };
+    });
 }

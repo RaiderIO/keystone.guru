@@ -109,7 +109,7 @@ class EnemyVisualMainEnemyClass extends EnemyVisualMain {
 // Exported for unit tests only. Guarded so it is inert in the browser, where `module` is undefined
 // and this file is concatenated into the bundle.
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = {
+    Object.assign(module.exports, {
         EnemyVisualMainEnemyClass,
-    };
+    });
 }

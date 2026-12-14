@@ -45,7 +45,7 @@ class EnemyVisualModifierRaidMarker extends EnemyVisualModifier {
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = {
+    Object.assign(module.exports, {
         EnemyVisualModifierRaidMarker,
-    };
+    });
 }

@@ -156,5 +156,5 @@ class Hotkeys extends Signalable {
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = {Hotkeys};
+    Object.assign(module.exports, {Hotkeys});
 }

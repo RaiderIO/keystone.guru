@@ -21,5 +21,5 @@ let MapTileLayer = L.TileLayer.extend({
 });
 
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = {MapTileLayer};
+    Object.assign(module.exports, {MapTileLayer});
 }

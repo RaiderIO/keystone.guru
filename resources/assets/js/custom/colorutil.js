@@ -183,7 +183,7 @@ function pickHexFromHandlers(handlers, weight) {
 // Guarded export for the test runner (Vitest). This is a no-op in the browser,
 // where `module` is undefined, so it does not affect the concatenated bundle.
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = {
+    Object.assign(module.exports, {
         randomColor,
         isHexColor,
         sanitizeHexColor,
@@ -196,5 +196,5 @@ if (typeof module !== 'undefined' && module.exports) {
         hsv2rgb,
         rgb2hsv,
         hex2name,
-    };
+    });
 }

@@ -80,5 +80,5 @@ class WhisperMessageHandler extends MessageHandler {
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = WhisperMessageHandler;
+    Object.assign(module, {exports: WhisperMessageHandler});
 }

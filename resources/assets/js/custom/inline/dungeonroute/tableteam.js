@@ -43,5 +43,5 @@ class DungeonRouteTableTeam {
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = {DungeonRouteTableTeam};
+    Object.assign(module.exports, {DungeonRouteTableTeam});
 }

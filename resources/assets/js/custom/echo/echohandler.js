@@ -319,5 +319,5 @@ class EchoHandler extends Signalable {
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = EchoHandler;
+    Object.assign(module, {exports: EchoHandler});
 }

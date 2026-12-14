@@ -354,5 +354,5 @@ class EchoControls extends MapControl {
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = EchoControls;
+    Object.assign(module, {exports: EchoControls});
 }

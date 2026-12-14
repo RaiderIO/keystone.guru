@@ -103,7 +103,7 @@ class ProfileEdit extends InlineCode {
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = {
+    Object.assign(module.exports, {
         ProfileEdit,
-    };
+    });
 }

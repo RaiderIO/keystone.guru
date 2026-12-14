@@ -109,5 +109,5 @@ class IngameXY {
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = IngameXY;
+    Object.assign(module, {exports: IngameXY});
 }

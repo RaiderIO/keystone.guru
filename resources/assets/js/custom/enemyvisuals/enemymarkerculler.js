@@ -126,10 +126,10 @@ class EnemyMarkerCuller {
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = {
+    Object.assign(module.exports, {
         EnemyMarkerCuller,
         ENEMY_CULL_CLASS,
         ENEMY_CULL_BOUNDS_PADDING,
         ENEMY_CULL_MIN_ENEMIES,
-    };
+    });
 }

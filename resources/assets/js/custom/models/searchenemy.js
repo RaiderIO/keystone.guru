@@ -61,7 +61,7 @@ class SearchEnemy extends Enemy {
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = {
+    Object.assign(module.exports, {
         SearchEnemy,
-    };
+    });
 }

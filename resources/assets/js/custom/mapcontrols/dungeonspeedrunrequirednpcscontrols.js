@@ -200,5 +200,5 @@ class DungeonSpeedrunRequiredNpcsControls extends MapControl {
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = DungeonSpeedrunRequiredNpcsControls;
+    Object.assign(module, {exports: DungeonSpeedrunRequiredNpcsControls});
 }

@@ -134,5 +134,5 @@ class FactionDisplayControls extends MapControl {
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = FactionDisplayControls;
+    Object.assign(module, {exports: FactionDisplayControls});
 }

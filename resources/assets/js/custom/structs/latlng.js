@@ -148,5 +148,5 @@ class LatLng {
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = LatLng;
+    Object.assign(module, {exports: LatLng});
 }

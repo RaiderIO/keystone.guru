@@ -523,5 +523,5 @@ class CoordinatesService {
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = CoordinatesService;
+    Object.assign(module, {exports: CoordinatesService});
 }

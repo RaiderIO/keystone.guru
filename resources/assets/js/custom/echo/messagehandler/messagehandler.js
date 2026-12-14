@@ -67,5 +67,5 @@ class MessageHandler extends Signalable {
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = MessageHandler;
+    Object.assign(module, {exports: MessageHandler});
 }
