@@ -495,6 +495,10 @@ return [
                 'key_level'      => 'Livello chiave',
                 'title'          => 'Titolo',
                 'username'       => 'Nome utente',
+                'compare'        => [
+                    'link'       => 'Confronta i percorsi selezionati',
+                    'link_title' => 'Apri i percorsi spuntati insieme in una pagina dedicata, da condividere',
+                ],
             ],
             'elements' => [
                 'dungeonrouteinfo' => [
@@ -700,6 +704,11 @@ return [
                 'add_kill_area'    => 'Aggiungi area di uccisione',
                 'remove_kill_area' => 'Rimuovi area di uccisione',
                 'delete_killzone'  => 'Elimina pull',
+            ],
+            'routelegend' => [
+                'label'             => 'Percorsi sulla mappa',
+                'differences'       => 'Differenze',
+                'differences_title' => 'Cerchia di grigio i nemici che tutti i percorsi mostrati includono nei loro pull, così risaltano quelli inclusi solo da alcuni. Richiede due o più percorsi mostrati.',
             ],
             'view' => [
                 'edit_this_route_title'          => 'Modifica',

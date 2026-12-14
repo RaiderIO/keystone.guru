@@ -43,7 +43,6 @@ return [
     'edit' => [
         'title'          => 'Team %s',
         'menu_title'     => 'Teams',
-        'to_team_list'   => 'Teamliste',
         'team_header'    => 'Team %s',
         'icon_image_alt' => 'Kein Bild',
         'routes'         => 'Routen',

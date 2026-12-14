@@ -148,6 +148,7 @@ return [
         'error' => [
             'floor_not_found_in_dungeon' => 'Piano non parte del dungeon',
             'not_found'                  => 'Non trovato',
+            'unexpected'                 => 'Si è verificato un errore imprevisto. Riprova più tardi.',
         ],
     ],
     'killzone' => [

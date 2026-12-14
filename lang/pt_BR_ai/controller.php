@@ -148,6 +148,7 @@ return [
         'error' => [
             'floor_not_found_in_dungeon' => 'Andar não faz parte da masmorra',
             'not_found'                  => 'Não encontrado',
+            'unexpected'                 => 'Ocorreu um erro inesperado. Tente novamente mais tarde.',
         ],
     ],
     'killzone' => [

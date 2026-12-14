@@ -495,6 +495,10 @@ return [
                 'key_level'      => 'Nível de chave',
                 'title'          => 'Título',
                 'username'       => 'Nome de usuário',
+                'compare'        => [
+                    'link'       => 'Comparar selecionadas',
+                    'link_title' => 'Abrir as rotas marcadas juntas em uma página própria, para compartilhar',
+                ],
             ],
             'elements' => [
                 'dungeonrouteinfo' => [
@@ -700,6 +704,11 @@ return [
                 'add_kill_area'    => 'Adicionar área de eliminação',
                 'remove_kill_area' => 'Remover área de eliminação',
                 'delete_killzone'  => 'Excluir puxada',
+            ],
+            'routelegend' => [
+                'label'             => 'Rotas no mapa',
+                'differences'       => 'Diferenças',
+                'differences_title' => 'Contorna em cinza os inimigos que todas as rotas exibidas incluem nos seus pulls, para destacar os que só algumas incluem. Requer duas ou mais rotas exibidas.',
             ],
             'view' => [
                 'edit_this_route_title'          => 'Editar',

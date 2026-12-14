@@ -148,6 +148,7 @@ return [
         'error' => [
             'floor_not_found_in_dungeon' => '樓層不屬於地牢',
             'not_found'                  => '未找到',
+            'unexpected'                 => '',
         ],
     ],
     'killzone' => [

@@ -15,6 +15,12 @@ return [
         'body'       => 'Su autor ha modificado :title.',
         'preference' => 'Cambios en las rutas de tus favoritos',
     ],
+    'favorite_route_unavailable' => [
+        'title'            => 'Una ruta de tus favoritos ya no está disponible',
+        'body'             => 'Se ha eliminado :title.',
+        'body_unpublished' => ':title ya no se comparte contigo.',
+        'preference'       => 'Rutas de tus favoritos que se eliminan o dejan de estar publicadas',
+    ],
     'creator_route_changed' => [
         'title'      => 'Un creador al que sigues ha actualizado sus rutas',
         'body'       => ':name ha publicado o actualizado una ruta.|:name ha publicado o actualizado :count rutas.',

@@ -495,6 +495,10 @@ return [
                 'key_level'      => 'Niveau de clé',
                 'title'          => 'Titre',
                 'username'       => 'Nom d\'utilisateur',
+                'compare'        => [
+                    'link'       => 'Comparer la sélection',
+                    'link_title' => 'Ouvrir les itinéraires cochés ensemble sur une page dédiée, pour les partager',
+                ],
             ],
             'elements' => [
                 'dungeonrouteinfo' => [
@@ -700,6 +704,11 @@ return [
                 'add_kill_area'    => 'Ajouter une zone de suppression',
                 'remove_kill_area' => 'Retirer la zone de suppression',
                 'delete_killzone'  => 'Supprimer la suppression',
+            ],
+            'routelegend' => [
+                'label'             => 'Itinéraires sur la carte',
+                'differences'       => 'Différences',
+                'differences_title' => 'Entoure en gris les ennemis que tous les itinéraires affichés incluent dans leurs pulls, pour faire ressortir ceux que seuls certains incluent. Nécessite au moins deux itinéraires affichés.',
             ],
             'view' => [
                 'edit_this_route_title'          => 'Modifier',

@@ -22,6 +22,8 @@ return [
                     'notes'             => '笔记',
                     'arrows'            => '箭头',
                     'lines'             => '线条',
+                    'brushlines'        => '线条',
+                    'paths'             => '路径',
                     'pull'              => '拉 %d',
                     'object'            => '对象 %d',
                     'raid_markers'      => '团队标记',

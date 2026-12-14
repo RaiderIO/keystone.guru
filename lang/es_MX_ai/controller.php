@@ -148,6 +148,7 @@ return [
         'error' => [
             'floor_not_found_in_dungeon' => 'El piso no es parte de la mazmorra',
             'not_found'                  => 'No encontrado',
+            'unexpected'                 => 'Ocurrió un error inesperado. Inténtalo de nuevo más tarde.',
         ],
     ],
     'killzone' => [

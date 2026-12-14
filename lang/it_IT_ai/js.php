@@ -327,6 +327,7 @@ return [
     'dungeontransport_link_key_label'                                      => 'Chiave di collegamento (abbina trasporti tra dungeon diversi)',
     'dungeontransport_to_floor_label'                                      => ':text (a :floor)',
     'dungeontransport_go_to_dungeon_label'                                 => 'Vai a :dungeon',
+    'dungeontransport_to_dungeon_floor_label'                              => ':text (a :floor, :dungeon)',
     'dungeontransport_draw_path_label'                                     => 'Percorso',
     'dungeontransport_draw_path_button_text_label'                         => 'Disegna percorso',
     'dungeontransport_clear_path_label'                                    => 'Rimuovi percorso',
@@ -610,6 +611,18 @@ return [
     'dungeonroute_picker_delete_failed'       => 'Non è stato possibile eliminare i percorsi.',
     'dungeonroute_picker_delete_full'         => 'Puoi eliminare fino a :max percorsi alla volta.',
     'dungeonroute_picker_delete_gone'         => 'Percorsi già eliminati tra questi: :count. Gli altri restano selezionati.',
+
+    // Route search, several routes shown together
+    'dungeonroute_search_compare_max_routes'            => 'Puoi mostrare al massimo :max percorsi insieme. Deselezionane uno per mostrarne un altro.',
+    'dungeonroute_search_compare_other_mapping_version' => 'Questo percorso è stato creato su un\'altra versione della mappa, quindi non può essere mostrato insieme a questi percorsi.',
+
+    // The legend of the routes shown together on one map
+    'route_legend_hide_route'      => 'Nascondi il percorso :title',
+    'route_legend_show_route'      => 'Mostra il percorso :title',
+    'route_legend_open_route'      => 'Apri il percorso :title in una nuova scheda',
+    'route_legend_author'          => 'di :name',
+    'route_legend_only_here'       => 'Solo qui: :count',
+    'route_legend_only_here_title' => 'Nemici che nessuno degli altri percorsi mostrati include nei suoi pull',
 
     // MDT import
     'import_notes_label'              => 'Note di importazione',

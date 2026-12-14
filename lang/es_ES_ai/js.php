@@ -327,6 +327,7 @@ return [
     'dungeontransport_link_key_label'                                      => 'Clave de enlace (empareja transportes entre mazmorras)',
     'dungeontransport_to_floor_label'                                      => ':text (a :floor)',
     'dungeontransport_go_to_dungeon_label'                                 => 'Ir a :dungeon',
+    'dungeontransport_to_dungeon_floor_label'                              => ':text (a :floor, :dungeon)',
     'dungeontransport_draw_path_label'                                     => 'Camino',
     'dungeontransport_draw_path_button_text_label'                         => 'Dibujar camino',
     'dungeontransport_clear_path_label'                                    => 'Quitar camino',
@@ -610,6 +611,18 @@ en la línea en el mapa para cambiar su color o grosor.',
     'dungeonroute_picker_delete_failed'       => 'No se han podido eliminar las rutas.',
     'dungeonroute_picker_delete_full'         => 'Puedes eliminar hasta :max rutas a la vez.',
     'dungeonroute_picker_delete_gone'         => 'Rutas que ya se habían eliminado: :count. El resto sigue seleccionado.',
+
+    // Route search, several routes shown together
+    'dungeonroute_search_compare_max_routes'            => 'Se pueden mostrar como máximo :max rutas a la vez. Desmarca una para mostrar otra.',
+    'dungeonroute_search_compare_other_mapping_version' => 'Esta ruta se creó en otra versión del mapa, así que no se puede mostrar junto con estas rutas.',
+
+    // The legend of the routes shown together on one map
+    'route_legend_hide_route'      => 'Ocultar la ruta :title',
+    'route_legend_show_route'      => 'Mostrar la ruta :title',
+    'route_legend_open_route'      => 'Abrir la ruta :title en una pestaña nueva',
+    'route_legend_author'          => 'por :name',
+    'route_legend_only_here'       => 'Solo aquí: :count',
+    'route_legend_only_here_title' => 'Enemigos que ninguna de las otras rutas mostradas incluye en sus pulls',
 
     // MDT import
     'import_notes_label'              => 'Notas de importación',

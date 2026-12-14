@@ -22,6 +22,8 @@ return [
                     'notes'             => 'Заметки',
                     'arrows'            => 'Стрелки',
                     'lines'             => 'Линии',
+                    'brushlines'        => 'Линии',
+                    'paths'             => 'Пути',
                     'pull'              => 'Захват %d',
                     'object'            => 'Объект %d',
                     'raid_markers'      => 'Рейдовые метки',

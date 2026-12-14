@@ -43,7 +43,6 @@ return [
     'edit' => [
         'title'          => 'Команда %s',
         'menu_title'     => 'Команды',
-        'to_team_list'   => 'Список команд',
         'team_header'    => 'Команда %s',
         'icon_image_alt' => 'Нет изображения',
         'routes'         => 'Маршруты',

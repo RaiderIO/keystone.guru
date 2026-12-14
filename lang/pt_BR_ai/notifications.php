@@ -15,6 +15,12 @@ return [
         'body'       => 'A rota :title foi alterada pelo autor.',
         'preference' => 'Alterações em rotas que você favoritou',
     ],
+    'favorite_route_unavailable' => [
+        'title'            => 'Uma rota que você favoritou não está mais disponível',
+        'body'             => 'A rota :title foi excluída.',
+        'body_unpublished' => 'A rota :title não está mais compartilhada com você.',
+        'preference'       => 'Exclusão ou cancelamento da publicação de rotas que você favoritou',
+    ],
     'creator_route_changed' => [
         'title'      => 'Um criador que você segue atualizou as rotas dele',
         'body'       => ':name publicou ou atualizou uma rota.|:name publicou ou atualizou :count rotas.',

@@ -495,6 +495,10 @@ return [
                 'key_level'      => 'Schlüsselstufe',
                 'title'          => 'Titel',
                 'username'       => 'Benutzername',
+                'compare'        => [
+                    'link'       => 'Ausgewählte vergleichen',
+                    'link_title' => 'Die angehakten Routen gemeinsam auf einer eigenen Seite öffnen, um sie zu teilen',
+                ],
             ],
             'elements' => [
                 'dungeonrouteinfo' => [
@@ -700,6 +704,11 @@ return [
                 'add_kill_area'    => 'Tötungsbereich hinzufügen',
                 'remove_kill_area' => 'Tötungsbereich entfernen',
                 'delete_killzone'  => 'Zug löschen',
+            ],
+            'routelegend' => [
+                'label'             => 'Routen auf der Karte',
+                'differences'       => 'Unterschiede',
+                'differences_title' => 'Umrandet die Gegner, die jede angezeigte Route pullt, grau, damit die hervorstechen, die nur einige davon pullen. Erfordert zwei oder mehr angezeigte Routen.',
             ],
             'view' => [
                 'edit_this_route_title'          => 'Bearbeiten',
