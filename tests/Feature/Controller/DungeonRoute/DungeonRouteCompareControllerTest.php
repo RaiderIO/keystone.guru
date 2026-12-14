@@ -7,6 +7,7 @@ use App\Models\Dungeon;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\Floor\Floor;
 use App\Models\Laratrust\Role;
+use App\Models\Mapping\MapFacadeStyle;
 use App\Models\Mapping\MappingVersion;
 use App\Models\PublishedState;
 use App\Models\User;
@@ -364,6 +365,25 @@ final class DungeonRouteCompareControllerTest extends PublicTestCase
         $response->assertSee('"differences":false', false);
         $response->assertSee('id="route_legend"', false);
         $this->assertSame(0, DungeonRoute::query()->whereKey($routeA->id)->value('views'));
+    }
+
+    #[Test]
+    public function embed_givenAMapFacadeStyle_marksTheStyleAsForcedInTheMapOptions(): void
+    {
+        // Arrange
+        [$dungeon, $mappingVersion] = $this->findCompareDungeon();
+        $routeA                     = $this->createRoute($dungeon, $mappingVersion);
+        $routeB                     = $this->createRoute($dungeon, $mappingVersion);
+
+        // Act
+        $response = $this->get($this->compareEmbedUrl($dungeon, [$routeA, $routeB], [
+            'mapFacadeStyle' => MapFacadeStyle::SplitFloors->value,
+        ]));
+
+        // Assert
+        $response->assertOk();
+        $response->assertSee('"mapFacadeStyle":"split_floors"', false);
+        $response->assertSee('"mapFacadeStyleForced":true', false);
     }
 
     #[Test]

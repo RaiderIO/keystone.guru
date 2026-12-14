@@ -141,6 +141,7 @@ $unkilledEnemyOpacity             = $_COOKIE['map_unkilled_enemy_opacity'] ?? '5
 $unkilledImportantEnemyOpacity    = $_COOKIE['map_unkilled_important_enemy_opacity'] ?? '80';
 $defaultEnemyAggressivenessBorder = (int)($_COOKIE['map_enemy_aggressiveness_border'] ?? 0);
 $mapFacadeStyle                   ??= app(RequestViewContextInterface::class)->getMapFacadeStyle();
+$mapFacadeStyleForced             = app(RequestViewContextInterface::class)->isMapFacadeStyleForced();
 $useFacade                        = $mapFacadeStyle === MapFacadeStyle::Facade;
 $mapFacadeStyleForMappingVersion  = User::getMapFacadeStyleForFloor($mappingVersion, $floor, $mapFacadeStyle);
 
@@ -226,6 +227,7 @@ $getFloorSwitchFloors = static fn() => $floorSwitchFloors ?? ($isAdmin ? $dungeo
     'defaultEnemyAggressivenessBorder' => $defaultEnemyAggressivenessBorder,
     'mapFacadeStyle' => $mapFacadeStyle->value,
     'mapFacadeStyleForMappingVersion' => $mapFacadeStyleForMappingVersion->value,
+    'mapFacadeStyleForced' => $mapFacadeStyleForced,
     'noUI' => $noUI,
     'killZonePathWeightMultiplier' => $killZonePathWeightMultiplier,
     'showControls' => $show['controls'],

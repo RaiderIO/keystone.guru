@@ -6,6 +6,8 @@ use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\Mapping\MapFacadeStyle;
 use App\Models\PublishedState;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Feature\Traits\ProvidesDungeon;
@@ -43,6 +45,91 @@ final class MapFacadeStyleParameterTest extends PublicTestCase
             $route->delete();
             $owner->delete();
         }
+    }
+
+    #[Test]
+    public function embed_givenAMapFacadeStyleParameter_marksTheStyleAsForcedInTheMapOptions(): void
+    {
+        // Arrange
+        $owner = User::factory()->create();
+        $route = $this->createRoute($owner);
+
+        try {
+            // Act
+            $response = $this->get(route('dungeonroute.embed', [
+                'dungeon'        => $route->dungeon,
+                'dungeonroute'   => $route,
+                'title'          => $route->getTitleSlug(),
+                'mapFacadeStyle' => MapFacadeStyle::SplitFloors->value,
+            ]));
+
+            // Assert
+            $response->assertOk();
+            $response->assertSee('"mapFacadeStyleForced":true', false);
+        } finally {
+            $route->delete();
+            $owner->delete();
+        }
+    }
+
+    #[Test]
+    public function view_givenARoute_doesNotMarkTheStyleAsForcedInTheMapOptions(): void
+    {
+        // Arrange
+        $owner = User::factory()->create();
+        $route = $this->createRoute($owner);
+
+        try {
+            // Act
+            $response = $this->followingRedirects()->get(route('dungeonroute.view', [
+                'dungeon'      => $route->dungeon,
+                'dungeonroute' => $route,
+                'title'        => $route->getTitleSlug(),
+            ]));
+
+            // Assert
+            $response->assertOk();
+            $response->assertSee('"mapFacadeStyleForced":false', false);
+        } finally {
+            $route->delete();
+            $owner->delete();
+        }
+    }
+
+    #[Test]
+    #[DataProvider('dungeonEmbedRouteProvider')]
+    public function dungeonEmbed_givenAMapFacadeStyleParameter_marksTheStyleAsForcedInTheMapOptions(string $routeName): void
+    {
+        // Arrange
+        [$dungeon, $mappingVersion] = $this->findDungeon(
+            facadeEnabled:       false,
+            dungeonActive:       true,
+            requireDefaultFloor: true,
+            constraint:          static fn(Builder $query) => $query->where('heatmap_enabled', 1),
+        );
+
+        // Act
+        $response = $this->followingRedirects()->get(route($routeName, [
+            'gameVersion'    => $mappingVersion->gameVersion,
+            'dungeon'        => $dungeon,
+            'mapFacadeStyle' => MapFacadeStyle::SplitFloors->value,
+        ]));
+
+        // Assert
+        $response->assertOk();
+        $response->assertSee('"mapFacadeStyle":"split_floors"', false);
+        $response->assertSee('"mapFacadeStyleForced":true', false);
+    }
+
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function dungeonEmbedRouteProvider(): array
+    {
+        return [
+            'explore' => ['dungeon.explore.gameversion.embed'],
+            'heatmap' => ['dungeon.heatmap.gameversion.embed'],
+        ];
     }
 
     #[Test]

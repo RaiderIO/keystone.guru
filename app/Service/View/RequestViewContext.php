@@ -93,6 +93,11 @@ class RequestViewContext implements RequestViewContextInterface
         $this->forcedMapFacadeStyle = $mapFacadeStyle;
     }
 
+    public function isMapFacadeStyleForced(): bool
+    {
+        return $this->forcedMapFacadeStyle !== null;
+    }
+
     public function getCurrentDungeonContext(): Dungeon
     {
         return $this->dungeonService->getDungeonContext($this->getUser(), $this->guestContext);

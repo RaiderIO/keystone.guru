@@ -13,6 +13,7 @@
  * @property {String} defaultEnemyAggressivenessBorder
  * @property {String} mapFacadeStyle
  * @property {String} mapFacadeStyleForMappingVersion The style the page's mapping was converted to
+ * @property {Boolean} mapFacadeStyleForced Whether mapFacadeStyle is forced for this page only (e.g. by an embed)
  * @property {boolean} noUI
  * @property {Array} showControls
  * @property {boolean} gestureHandling

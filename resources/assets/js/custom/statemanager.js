@@ -50,6 +50,8 @@ class StateManager extends Signalable {
         this._userData = null;
         // Whether we're currently in MDT select mode or not
         this._mdtMappingModeEnabled = false;
+        /** @type {String|null} A map facade style this page uses without storing it as the viewer's */
+        this._forcedMapFacadeStyle = null;
         this._visibleFloorsByFloorId = null;
 
         // List of static arrays
@@ -263,7 +265,11 @@ class StateManager extends Signalable {
         this.setUnkilledEnemyOpacity(this._map.options.defaultUnkilledEnemyOpacity);
         this.setUnkilledImportantEnemyOpacity(this._map.options.defaultUnkilledImportantEnemyOpacity);
         this.setEnemyAggressivenessBorder(this._map.options.defaultEnemyAggressivenessBorder);
-        this.setMapFacadeStyle(this._map.options.mapFacadeStyle);
+        if (this._map.options.mapFacadeStyleForced) {
+            this._forceMapFacadeStyle(this._map.options.mapFacadeStyle);
+        } else {
+            this.setMapFacadeStyle(this._map.options.mapFacadeStyle);
+        }
         this.setFloorId(this._map.options.floorId);
 
         // Change defaults based on the hash if necessary
@@ -625,15 +631,27 @@ class StateManager extends Signalable {
      @returns {String}
      */
     getMapFacadeStyle() {
-        return Cookies.get('map_facade_style') ?? MAP_FACADE_STYLE_FACADE;
+        return this._forcedMapFacadeStyle ?? Cookies.get('map_facade_style') ?? MAP_FACADE_STYLE_FACADE;
     }
 
     /**
-     *
+     * Stores the viewer's map facade style; it replaces any style the page forced.
      * @param {string} mapFacadeStyle
      */
     setMapFacadeStyle(mapFacadeStyle) {
+        this._forcedMapFacadeStyle = null;
         Cookies.set('map_facade_style', mapFacadeStyle, cookieDefaultAttributes);
+
+        this.signal(StateManager.SIGNALS.MAPFACADESTYLE_CHANGED);
+    }
+
+    /**
+     * Uses a style for this page only (e.g. an embed's mapFacadeStyle parameter), leaving the viewer's cookie alone.
+     * @param {string} mapFacadeStyle
+     * @private
+     */
+    _forceMapFacadeStyle(mapFacadeStyle) {
+        this._forcedMapFacadeStyle = mapFacadeStyle;
 
         this.signal(StateManager.SIGNALS.MAPFACADESTYLE_CHANGED);
     }
