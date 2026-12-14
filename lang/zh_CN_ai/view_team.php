@@ -43,7 +43,6 @@ return [
     'edit' => [
         'title'          => '团队 %s',
         'menu_title'     => '团队',
-        'to_team_list'   => '团队列表',
         'team_header'    => '团队 %s',
         'icon_image_alt' => '无图像',
         'routes'         => '路线',

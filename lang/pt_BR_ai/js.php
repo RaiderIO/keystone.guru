@@ -327,6 +327,7 @@ return [
     'dungeontransport_link_key_label'                                      => 'Chave de vínculo (pareia transportes entre masmorras)',
     'dungeontransport_to_floor_label'                                      => ':text (para :floor)',
     'dungeontransport_go_to_dungeon_label'                                 => 'Ir para :dungeon',
+    'dungeontransport_to_dungeon_floor_label'                              => '',
     'dungeontransport_draw_path_label'                                     => 'Caminho',
     'dungeontransport_draw_path_button_text_label'                         => 'Desenhar caminho',
     'dungeontransport_clear_path_label'                                    => 'Remover caminho',
@@ -610,6 +611,18 @@ return [
     'dungeonroute_picker_delete_failed'       => 'Não foi possível excluir as rotas.',
     'dungeonroute_picker_delete_full'         => 'Você pode excluir até :max rotas por vez.',
     'dungeonroute_picker_delete_gone'         => 'Rotas já excluídas entre estas: :count. As demais continuam selecionadas.',
+
+    // Route search, several routes shown together
+    'dungeonroute_search_compare_max_routes'            => '',
+    'dungeonroute_search_compare_other_mapping_version' => '',
+
+    // The legend of the routes shown together on one map
+    'route_legend_hide_route'      => '',
+    'route_legend_show_route'      => '',
+    'route_legend_open_route'      => '',
+    'route_legend_author'          => '',
+    'route_legend_only_here'       => '',
+    'route_legend_only_here_title' => '',
 
     // MDT import
     'import_notes_label'              => 'Notas de importação',

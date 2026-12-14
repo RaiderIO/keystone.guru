@@ -15,6 +15,12 @@ return [
         'body'       => 'Su autor modificó :title.',
         'preference' => 'Cambios en las rutas de tus favoritos',
     ],
+    'favorite_route_unavailable' => [
+        'title'            => '',
+        'body'             => '',
+        'body_unpublished' => '',
+        'preference'       => '',
+    ],
     'creator_route_changed' => [
         'title'      => 'Un creador que sigues actualizó sus rutas',
         'body'       => ':name publicó o actualizó una ruta.|:name publicó o actualizó :count rutas.',

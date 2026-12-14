@@ -25,6 +25,7 @@ return [
         ],
         'discover' => [
             'title'                  => 'Percorsi',
+            'title_named'            => '',
             'popular'                => 'Percorsi popolari',
             'newly_published_routes' => 'Percorsi appena pubblicati',
         ],
@@ -66,6 +67,19 @@ return [
     'newtemporary' => [
         'title'  => 'Nuovo percorso temporaneo',
         'header' => 'Nuovo percorso temporaneo',
+    ],
+    'compare' => [
+        'title'                   => '',
+        'linkpreview_description' => '',
+    ],
+    'compareinvalid' => [
+        'title'   => '',
+        'explain' => '',
+    ],
+    'compareembed' => [
+        'header_title' => '',
+        'select_floor' => '',
+        'view_compare' => '',
     ],
     'view' => [
         'any'                                     => 'Qualsiasi',

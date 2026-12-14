@@ -495,6 +495,10 @@ return [
                 'key_level'      => 'Уровень ключа',
                 'title'          => 'Заголовок',
                 'username'       => 'Имя пользователя',
+                'compare'        => [
+                    'link'       => '',
+                    'link_title' => '',
+                ],
             ],
             'elements' => [
                 'dungeonrouteinfo' => [
@@ -700,6 +704,11 @@ return [
                 'add_kill_area'    => 'Добавить зону убийства',
                 'remove_kill_area' => 'Удалить зону убийства',
                 'delete_killzone'  => 'Удалить группу',
+            ],
+            'routelegend' => [
+                'label'             => '',
+                'differences'       => '',
+                'differences_title' => '',
             ],
             'view' => [
                 'edit_this_route_title'          => 'Редактировать это маршрут',

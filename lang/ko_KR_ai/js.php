@@ -327,6 +327,7 @@ return [
     'dungeontransport_link_key_label'                                      => '연결 키 (다른 던전의 이동 수단과 짝지음)',
     'dungeontransport_to_floor_label'                                      => ':text (:floor(으)로)',
     'dungeontransport_go_to_dungeon_label'                                 => ':dungeon(으)로 이동',
+    'dungeontransport_to_dungeon_floor_label'                              => '',
     'dungeontransport_draw_path_label'                                     => '경로',
     'dungeontransport_draw_path_button_text_label'                         => '경로 그리기',
     'dungeontransport_clear_path_label'                                    => '경로 제거',
@@ -609,6 +610,18 @@ return [
     'dungeonroute_picker_delete_failed'       => '경로를 삭제하지 못했습니다.',
     'dungeonroute_picker_delete_full'         => '한 번에 최대 :max개의 경로를 삭제할 수 있습니다.',
     'dungeonroute_picker_delete_gone'         => '이 경로 중 :count개는 이미 삭제되었습니다. 나머지는 계속 선택되어 있습니다.',
+
+    // Route search, several routes shown together
+    'dungeonroute_search_compare_max_routes'            => '',
+    'dungeonroute_search_compare_other_mapping_version' => '',
+
+    // The legend of the routes shown together on one map
+    'route_legend_hide_route'      => '',
+    'route_legend_show_route'      => '',
+    'route_legend_open_route'      => '',
+    'route_legend_author'          => '',
+    'route_legend_only_here'       => '',
+    'route_legend_only_here_title' => '',
 
     // MDT import
     'import_notes_label'              => '가져오기 메모',

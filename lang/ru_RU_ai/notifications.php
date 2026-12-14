@@ -15,6 +15,12 @@ return [
         'body'       => 'Автор изменил маршрут «:title».',
         'preference' => 'Изменения маршрутов из Вашего избранного',
     ],
+    'favorite_route_unavailable' => [
+        'title'            => '',
+        'body'             => '',
+        'body_unpublished' => '',
+        'preference'       => '',
+    ],
     'creator_route_changed' => [
         'title'      => 'Создатель, на которого Вы подписаны, обновил свои маршруты',
         'body'       => 'Новый или обновленный маршрут от :name.|Новые или обновленные маршруты от :name: :count.',

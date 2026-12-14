@@ -42,7 +42,6 @@ return [
     'edit' => [
         'title'          => '團隊 %s',
         'menu_title'     => '團隊',
-        'to_team_list'   => '團隊列表',
         'team_header'    => '團隊 %s',
         'icon_image_alt' => '無圖像',
         'routes'         => '路線',

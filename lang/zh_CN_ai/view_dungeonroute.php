@@ -25,6 +25,7 @@ return [
         ],
         'discover' => [
             'title'                  => '路线',
+            'title_named'            => '',
             'popular'                => '热门路线',
             'newly_published_routes' => '新发布的路线',
         ],
@@ -66,6 +67,19 @@ return [
     'newtemporary' => [
         'title'  => '新建临时路线',
         'header' => '新临时路线',
+    ],
+    'compare' => [
+        'title'                   => '',
+        'linkpreview_description' => '',
+    ],
+    'compareinvalid' => [
+        'title'   => '',
+        'explain' => '',
+    ],
+    'compareembed' => [
+        'header_title' => '',
+        'select_floor' => '',
+        'view_compare' => '',
     ],
     'view' => [
         'any'                                     => '任何',

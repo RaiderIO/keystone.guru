@@ -15,6 +15,12 @@ return [
         'body'       => ':title è stato modificato dal suo autore.',
         'preference' => 'Modifiche ai percorsi nei tuoi preferiti',
     ],
+    'favorite_route_unavailable' => [
+        'title'            => '',
+        'body'             => '',
+        'body_unpublished' => '',
+        'preference'       => '',
+    ],
     'creator_route_changed' => [
         'title'      => 'Un creatore che segui ha aggiornato i suoi percorsi',
         'body'       => ':name ha pubblicato o aggiornato un percorso.|:name ha pubblicato o aggiornato :count percorsi.',

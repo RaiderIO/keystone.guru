@@ -495,6 +495,10 @@ return [
                 'key_level'      => '키 레벨',
                 'title'          => '제목',
                 'username'       => '사용자 이름',
+                'compare'        => [
+                    'link'       => '',
+                    'link_title' => '',
+                ],
             ],
             'elements' => [
                 'dungeonrouteinfo' => [
@@ -700,6 +704,11 @@ return [
                 'add_kill_area'    => '처치 구역 추가',
                 'remove_kill_area' => '처치 구역 제거',
                 'delete_killzone'  => '풀 삭제',
+            ],
+            'routelegend' => [
+                'label'             => '',
+                'differences'       => '',
+                'differences_title' => '',
             ],
             'view' => [
                 'edit_this_route_title'          => '편집',

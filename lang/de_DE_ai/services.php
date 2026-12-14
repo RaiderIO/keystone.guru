@@ -22,6 +22,8 @@ return [
                     'notes'             => 'Notizen',
                     'arrows'            => 'Pfeile',
                     'lines'             => 'Linien',
+                    'brushlines'        => '',
+                    'paths'             => '',
                     'pull'              => 'Zug %d',
                     'object'            => 'Objekt %d',
                     'raid_markers'      => 'Schlachtzugsmarkierungen',

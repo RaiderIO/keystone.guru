@@ -22,6 +22,8 @@ return [
                     'notes'             => 'Note',
                     'arrows'            => 'Frecce',
                     'lines'             => 'Linee',
+                    'brushlines'        => '',
+                    'paths'             => '',
                     'pull'              => 'Pull %d',
                     'object'            => 'Oggetto %d',
                     'raid_markers'      => 'Marcatori di incursione',

@@ -25,6 +25,7 @@ return [
         ],
         'discover' => [
             'title'                  => 'Маршруты',
+            'title_named'            => '',
             'popular'                => 'Популярные маршруты',
             'newly_published_routes' => 'Новые маршруты',
         ],
@@ -66,6 +67,19 @@ return [
     'newtemporary' => [
         'title'  => 'Новый временный маршрут',
         'header' => 'Новый временный маршрут',
+    ],
+    'compare' => [
+        'title'                   => '',
+        'linkpreview_description' => '',
+    ],
+    'compareinvalid' => [
+        'title'   => '',
+        'explain' => '',
+    ],
+    'compareembed' => [
+        'header_title' => '',
+        'select_floor' => '',
+        'view_compare' => '',
     ],
     'view' => [
         'any'                                     => 'Все',

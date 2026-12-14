@@ -43,7 +43,6 @@ return [
     'edit' => [
         'title'          => '팀 %s',
         'menu_title'     => '팀',
-        'to_team_list'   => '팀 목록',
         'team_header'    => '팀 %s',
         'icon_image_alt' => '이미지 없음',
         'routes'         => '경로',

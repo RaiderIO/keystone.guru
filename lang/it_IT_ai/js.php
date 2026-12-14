@@ -327,6 +327,7 @@ return [
     'dungeontransport_link_key_label'                                      => 'Chiave di collegamento (abbina trasporti tra dungeon diversi)',
     'dungeontransport_to_floor_label'                                      => ':text (a :floor)',
     'dungeontransport_go_to_dungeon_label'                                 => 'Vai a :dungeon',
+    'dungeontransport_to_dungeon_floor_label'                              => '',
     'dungeontransport_draw_path_label'                                     => 'Percorso',
     'dungeontransport_draw_path_button_text_label'                         => 'Disegna percorso',
     'dungeontransport_clear_path_label'                                    => 'Rimuovi percorso',
@@ -610,6 +611,18 @@ return [
     'dungeonroute_picker_delete_failed'       => 'Non è stato possibile eliminare i percorsi.',
     'dungeonroute_picker_delete_full'         => 'Puoi eliminare fino a :max percorsi alla volta.',
     'dungeonroute_picker_delete_gone'         => 'Percorsi già eliminati tra questi: :count. Gli altri restano selezionati.',
+
+    // Route search, several routes shown together
+    'dungeonroute_search_compare_max_routes'            => '',
+    'dungeonroute_search_compare_other_mapping_version' => '',
+
+    // The legend of the routes shown together on one map
+    'route_legend_hide_route'      => '',
+    'route_legend_show_route'      => '',
+    'route_legend_open_route'      => '',
+    'route_legend_author'          => '',
+    'route_legend_only_here'       => '',
+    'route_legend_only_here_title' => '',
 
     // MDT import
     'import_notes_label'              => 'Note di importazione',

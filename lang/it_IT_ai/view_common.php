@@ -495,6 +495,10 @@ return [
                 'key_level'      => 'Livello chiave',
                 'title'          => 'Titolo',
                 'username'       => 'Nome utente',
+                'compare'        => [
+                    'link'       => '',
+                    'link_title' => '',
+                ],
             ],
             'elements' => [
                 'dungeonrouteinfo' => [
@@ -700,6 +704,11 @@ return [
                 'add_kill_area'    => 'Aggiungi area di uccisione',
                 'remove_kill_area' => 'Rimuovi area di uccisione',
                 'delete_killzone'  => 'Elimina pull',
+            ],
+            'routelegend' => [
+                'label'             => '',
+                'differences'       => '',
+                'differences_title' => '',
             ],
             'view' => [
                 'edit_this_route_title'          => 'Modifica',

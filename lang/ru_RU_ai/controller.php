@@ -148,6 +148,7 @@ return [
         'error' => [
             'floor_not_found_in_dungeon' => 'Этаж не является частью подземелья',
             'not_found'                  => 'Не найдено',
+            'unexpected'                 => '',
         ],
     ],
     'killzone' => [

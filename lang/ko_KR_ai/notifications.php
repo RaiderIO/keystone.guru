@@ -15,6 +15,12 @@ return [
         'body'       => ':title 경로를 작성자가 변경했습니다.',
         'preference' => '즐겨찾기한 경로의 변경 사항',
     ],
+    'favorite_route_unavailable' => [
+        'title'            => '',
+        'body'             => '',
+        'body_unpublished' => '',
+        'preference'       => '',
+    ],
     'creator_route_changed' => [
         'title'      => '팔로우하는 제작자가 경로를 업데이트했습니다',
         'body'       => ':name 님이 경로를 게시하거나 업데이트했습니다.|:name 님이 경로 :count개를 게시하거나 업데이트했습니다.',

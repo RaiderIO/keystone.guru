@@ -327,6 +327,7 @@ return [
     'dungeontransport_link_key_label'                                      => '关联键（用于跨地下城配对通道）',
     'dungeontransport_to_floor_label'                                      => ':text (到:floor)',
     'dungeontransport_go_to_dungeon_label'                                 => '前往 :dungeon',
+    'dungeontransport_to_dungeon_floor_label'                              => '',
     'dungeontransport_draw_path_label'                                     => '路径',
     'dungeontransport_draw_path_button_text_label'                         => '绘制路径',
     'dungeontransport_clear_path_label'                                    => '移除路径',
@@ -609,6 +610,18 @@ return [
     'dungeonroute_picker_delete_failed'       => '无法删除这些路线。',
     'dungeonroute_picker_delete_full'         => '您一次最多可以删除 :max 条路线。',
     'dungeonroute_picker_delete_gone'         => '其中 :count 条路线已被删除，其余路线仍保持选中。',
+
+    // Route search, several routes shown together
+    'dungeonroute_search_compare_max_routes'            => '',
+    'dungeonroute_search_compare_other_mapping_version' => '',
+
+    // The legend of the routes shown together on one map
+    'route_legend_hide_route'      => '',
+    'route_legend_show_route'      => '',
+    'route_legend_open_route'      => '',
+    'route_legend_author'          => '',
+    'route_legend_only_here'       => '',
+    'route_legend_only_here_title' => '',
 
     // MDT import
     'import_notes_label'              => '导入说明',

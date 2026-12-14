@@ -25,6 +25,7 @@ return [
         ],
         'discover' => [
             'title'                  => '경로',
+            'title_named'            => '',
             'popular'                => '인기 있는 경로',
             'newly_published_routes' => '새로 게시된 경로',
         ],
@@ -66,6 +67,19 @@ return [
     'newtemporary' => [
         'title'  => '새 임시 경로',
         'header' => '새 임시 경로',
+    ],
+    'compare' => [
+        'title'                   => '',
+        'linkpreview_description' => '',
+    ],
+    'compareinvalid' => [
+        'title'   => '',
+        'explain' => '',
+    ],
+    'compareembed' => [
+        'header_title' => '',
+        'select_floor' => '',
+        'view_compare' => '',
     ],
     'view' => [
         'any'                                     => '아무것이나',

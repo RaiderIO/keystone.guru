@@ -22,6 +22,8 @@ return [
                     'notes'             => 'Notas',
                     'arrows'            => 'Flechas',
                     'lines'             => 'Líneas',
+                    'brushlines'        => '',
+                    'paths'             => '',
                     'pull'              => 'Jalar %d',
                     'object'            => 'Objeto %d',
                     'raid_markers'      => 'Marcadores de banda',

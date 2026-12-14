@@ -22,6 +22,8 @@ return [
                     'notes'             => '노트',
                     'arrows'            => '화살표',
                     'lines'             => '선',
+                    'brushlines'        => '',
+                    'paths'             => '',
                     'pull'              => '풀 %d',
                     'object'            => '객체 %d',
                     'raid_markers'      => '공격대 마커',

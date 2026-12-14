@@ -495,6 +495,10 @@ return [
                 'key_level'      => '钥匙等级',
                 'title'          => '标题',
                 'username'       => '用户名',
+                'compare'        => [
+                    'link'       => '',
+                    'link_title' => '',
+                ],
             ],
             'elements' => [
                 'dungeonrouteinfo' => [
@@ -700,6 +704,11 @@ return [
                 'add_kill_area'    => '添加击杀区域',
                 'remove_kill_area' => '移除击杀区域',
                 'delete_killzone'  => '删除拉怪',
+            ],
+            'routelegend' => [
+                'label'             => '',
+                'differences'       => '',
+                'differences_title' => '',
             ],
             'view' => [
                 'edit_this_route_title'          => '编辑',

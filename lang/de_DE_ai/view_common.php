@@ -495,6 +495,10 @@ return [
                 'key_level'      => 'Schlüsselstufe',
                 'title'          => 'Titel',
                 'username'       => 'Benutzername',
+                'compare'        => [
+                    'link'       => '',
+                    'link_title' => '',
+                ],
             ],
             'elements' => [
                 'dungeonrouteinfo' => [
@@ -700,6 +704,11 @@ return [
                 'add_kill_area'    => 'Tötungsbereich hinzufügen',
                 'remove_kill_area' => 'Tötungsbereich entfernen',
                 'delete_killzone'  => 'Zug löschen',
+            ],
+            'routelegend' => [
+                'label'             => '',
+                'differences'       => '',
+                'differences_title' => '',
             ],
             'view' => [
                 'edit_this_route_title'          => 'Bearbeiten',

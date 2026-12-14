@@ -15,6 +15,12 @@ return [
         'body'       => '',
         'preference' => '',
     ],
+    'favorite_route_unavailable' => [
+        'title'            => '',
+        'body'             => '',
+        'body_unpublished' => '',
+        'preference'       => '',
+    ],
     'creator_route_changed' => [
         'title'      => '',
         'body'       => '',

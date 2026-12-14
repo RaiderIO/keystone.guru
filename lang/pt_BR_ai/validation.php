@@ -25,6 +25,14 @@ return [
     'confirmed'        => 'A confirmação para o campo :attribute não coincide.',
     'current_password' => 'A senha está incorreta.',
     'custom'           => [
+        'dungeon_route_compare' => [
+            'too_few_routes'        => '',
+            'too_many_routes'       => '',
+            'duplicate_route'       => '',
+            'route_not_found'       => '',
+            'other_dungeon'         => '',
+            'other_mapping_version' => '',
+        ],
         'change_email' => [
             'current_password_required' => '',
         ],
@@ -40,6 +48,14 @@ return [
             'filter_required'                => '',
             'filter_patreon_benefit_unknown' => '',
             'filter_game_version_unknown'    => '',
+        ],
+        'notification_volume' => [
+            'from_after_to'  => '',
+            'range_too_long' => '',
+        ],
+        'day_range' => [
+            'from_after_to'  => '',
+            'range_too_long' => '',
         ],
         'bio' => [
             'max' => '',
@@ -191,6 +207,13 @@ return [
             'max'      => '',
             'exists'   => '',
             'distinct' => '',
+        ],
+        'dungeon_route_published_state' => [
+            'not_available'                    => '',
+            'world_with_link_requires_patreon' => '',
+        ],
+        'dungeon_route_search' => [
+            'no_mapping_version' => '',
         ],
     ],
     'date'              => 'O campo :attribute não contém uma data válida.',

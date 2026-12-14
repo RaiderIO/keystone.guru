@@ -25,6 +25,7 @@ return [
         ],
         'discover' => [
             'title'                  => 'Routen',
+            'title_named'            => '',
             'popular'                => 'Beliebte Routen',
             'newly_published_routes' => 'Neu veröffentlichte Routen',
         ],
@@ -66,6 +67,19 @@ return [
     'newtemporary' => [
         'title'  => 'Neue temporäre Route',
         'header' => 'Neue temporäre Route',
+    ],
+    'compare' => [
+        'title'                   => '',
+        'linkpreview_description' => '',
+    ],
+    'compareinvalid' => [
+        'title'   => '',
+        'explain' => '',
+    ],
+    'compareembed' => [
+        'header_title' => '',
+        'select_floor' => '',
+        'view_compare' => '',
     ],
     'view' => [
         'any'                                     => 'Jeder',

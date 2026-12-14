@@ -15,6 +15,12 @@ return [
         'body'       => ':title 已被其作者修改。',
         'preference' => '您收藏的路线的更改',
     ],
+    'favorite_route_unavailable' => [
+        'title'            => '',
+        'body'             => '',
+        'body_unpublished' => '',
+        'preference'       => '',
+    ],
     'creator_route_changed' => [
         'title'      => '您关注的创作者更新了路线',
         'body'       => ':name 发布或更新了路线。|:name 发布或更新了 :count 条路线。',

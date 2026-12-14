@@ -25,6 +25,7 @@ return [
         ],
         'discover' => [
             'title'                  => 'Itinéraires',
+            'title_named'            => '',
             'popular'                => 'Itinéraires populaires',
             'newly_published_routes' => 'Itinéraires nouvellement publiés',
         ],
@@ -66,6 +67,19 @@ return [
     'newtemporary' => [
         'title'  => 'Nouvelle route temporaire',
         'header' => 'Nouvelle route temporaire',
+    ],
+    'compare' => [
+        'title'                   => '',
+        'linkpreview_description' => '',
+    ],
+    'compareinvalid' => [
+        'title'   => '',
+        'explain' => '',
+    ],
+    'compareembed' => [
+        'header_title' => '',
+        'select_floor' => '',
+        'view_compare' => '',
     ],
     'view' => [
         'any'                                     => 'N\'importe lequel',

@@ -15,6 +15,12 @@ return [
         'body'       => ':title a été modifié par son auteur.',
         'preference' => 'Modifications des itinéraires de vos favoris',
     ],
+    'favorite_route_unavailable' => [
+        'title'            => '',
+        'body'             => '',
+        'body_unpublished' => '',
+        'preference'       => '',
+    ],
     'creator_route_changed' => [
         'title'      => 'Un créateur que vous suivez a mis à jour ses itinéraires',
         'body'       => ':name a publié ou mis à jour un itinéraire.|:name a publié ou mis à jour :count itinéraires.',

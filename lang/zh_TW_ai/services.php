@@ -22,6 +22,8 @@ return [
                     'notes'             => '筆記',
                     'arrows'            => '',
                     'lines'             => '',
+                    'brushlines'        => '',
+                    'paths'             => '',
                     'pull'              => '拉怪 %d',
                     'object'            => '物件 %d',
                     'raid_markers'      => '',

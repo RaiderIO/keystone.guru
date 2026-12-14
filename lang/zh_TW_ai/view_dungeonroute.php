@@ -25,6 +25,7 @@ return [
         ],
         'discover' => [
             'title'                  => '路線',
+            'title_named'            => '',
             'popular'                => '熱門路線',
             'newly_published_routes' => '新發布的路線',
         ],
@@ -66,6 +67,19 @@ return [
     'newtemporary' => [
         'title'  => '創建臨時路線',
         'header' => '新臨時路線',
+    ],
+    'compare' => [
+        'title'                   => '',
+        'linkpreview_description' => '',
+    ],
+    'compareinvalid' => [
+        'title'   => '',
+        'explain' => '',
+    ],
+    'compareembed' => [
+        'header_title' => '',
+        'select_floor' => '',
+        'view_compare' => '',
     ],
     'view' => [
         'any'                                     => '任何',
