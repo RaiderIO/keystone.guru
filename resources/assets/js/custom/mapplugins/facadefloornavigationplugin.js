@@ -1,7 +1,7 @@
 // @ts-nocheck
 import {c} from '../constants.js';
-import {LatLng} from '../structs/latlng.js';
-import {CoordinatesService} from '../coordinates/coordinatesservice.js';
+import {LatLng} from '../structs/latlng.ts';
+import {CoordinatesService} from '../coordinates/coordinatesservice.ts';
 import {MapPlugin} from './mapplugin.js';
 
 /**

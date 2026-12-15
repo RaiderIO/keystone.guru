@@ -1,4 +1,5 @@
 import {roundHalfAwayFromZero} from '../util.js';
+import type {Floor} from '../../types/mapping';
 
 /**
  * An in-game world position, together with the floor it lives on.
@@ -6,86 +7,56 @@ import {roundHalfAwayFromZero} from '../util.js';
  * 1:1 port of app/Logic/Structs/IngameXY.php - keep the two in sync.
  */
 export class IngameXY {
-    /**
-     * @param {Number} x
-     * @param {Number} y
-     * @param {Object|null} floor
-     */
-    constructor(x = 0, y = 0, floor = null) {
+    x: number;
+    y: number;
+    floor: Floor | null;
+
+    constructor(x: number = 0, y: number = 0, floor: Floor | null = null) {
         this.x = x;
         this.y = y;
         this.floor = floor;
     }
 
-    /**
-     * @param {Number|null} precision
-     * @returns {Number}
-     */
-    getX(precision = null) {
+    getX(precision: number | null = null): number {
         // Stabilize the float value by adding a very small number to it
         return precision === null ? this.x : roundHalfAwayFromZero(this.x + 1e-9, precision);
     }
 
-    /**
-     * @param {Number} x
-     * @returns {IngameXY}
-     */
-    setX(x) {
+    setX(x: number): IngameXY {
         this.x = x;
 
         return this;
     }
 
-    /**
-     * @param {Number|null} precision
-     * @returns {Number}
-     */
-    getY(precision = null) {
+    getY(precision: number | null = null): number {
         // Stabilize the float value by adding a very small number to it
         return precision === null ? this.y : roundHalfAwayFromZero(this.y + 1e-9, precision);
     }
 
-    /**
-     * @param {Number} y
-     * @returns {IngameXY}
-     */
-    setY(y) {
+    setY(y: number): IngameXY {
         this.y = y;
 
         return this;
     }
 
-    /**
-     * @returns {Object|null}
-     */
-    getFloor() {
+    getFloor(): Floor | null {
         return this.floor;
     }
 
-    /**
-     * @param {Object|null} floor
-     * @returns {IngameXY}
-     */
-    setFloor(floor) {
+    setFloor(floor: Floor | null): IngameXY {
         this.floor = floor;
 
         return this;
     }
 
-    /**
-     * @returns {{x: Number, y: Number}}
-     */
-    toArray() {
+    toArray(): {x: number, y: number} {
         return {
             x: this.getX(),
             y: this.getY()
         };
     }
 
-    /**
-     * @returns {{x: Number, y: Number, floor_id: Number|null}}
-     */
-    toArrayWithFloor() {
+    toArrayWithFloor(): {x: number, y: number, floor_id: number | null} {
         return {
             x: this.x,
             y: this.y,
@@ -93,19 +64,11 @@ export class IngameXY {
         };
     }
 
-    /**
-     * @returns {IngameXY}
-     */
-    clone() {
+    clone(): IngameXY {
         return new IngameXY(this.x, this.y, this.floor);
     }
 
-    /**
-     * @param {{x: Number, y: Number}} ingameXY
-     * @param {Object|null} floor
-     * @returns {IngameXY}
-     */
-    static fromArray(ingameXY, floor = null) {
+    static fromArray(ingameXY: {x: number, y: number}, floor: Floor | null = null): IngameXY {
         return new IngameXY(ingameXY.x, ingameXY.y, floor);
     }
 }

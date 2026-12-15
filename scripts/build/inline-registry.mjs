@@ -148,7 +148,7 @@ export function findBladeGlobalReferences(bladeSources, customDeclarations) {
  */
 export function checkInlineRegistry(rootDir) {
     const bladeSources = readSources(rootDir, ['resources/views/**/*.blade.php']);
-    const inlineSources = readSources(rootDir, ['resources/assets/js/custom/inline/**/*.js', '!**/*.test.js']);
+    const inlineSources = readSources(rootDir, ['resources/assets/js/custom/inline/**/*.{js,ts}', '!**/*.test.{js,ts}']);
 
     return compareInlineRegistry(
         findBladeInlinePaths(bladeSources),

@@ -1,5 +1,6 @@
 import {roundHalfAwayFromZero, rotateLatLng} from '../util.js';
 import {MAP_ASPECT_RATIO} from '../constants.js';
+import type {Floor} from '../../types/mapping';
 
 /**
  * A point on a map plane, together with the floor that plane belongs to.
@@ -8,78 +9,47 @@ import {MAP_ASPECT_RATIO} from '../constants.js';
  * and rotate() mutate this instance and return it; clone() first if you need the original.
  */
 export class LatLng {
-    /**
-     * @param {Number} lat
-     * @param {Number} lng
-     * @param {Object|null} floor
-     */
-    constructor(lat = 0, lng = 0, floor = null) {
+    lat: number;
+    lng: number;
+    floor: Floor | null;
+
+    constructor(lat: number = 0, lng: number = 0, floor: Floor | null = null) {
         this.lat = lat;
         this.lng = lng;
         this.floor = floor;
     }
 
-    /**
-     * @param {Number|null} precision
-     * @returns {Number}
-     */
-    getLat(precision = null) {
+    getLat(precision: number | null = null): number {
         return precision === null ? this.lat : roundHalfAwayFromZero(this.lat, precision);
     }
 
-    /**
-     * @param {Number} lat
-     * @returns {LatLng}
-     */
-    setLat(lat) {
+    setLat(lat: number): LatLng {
         this.lat = lat;
 
         return this;
     }
 
-    /**
-     * @param {Number|null} precision
-     * @returns {Number}
-     */
-    getLng(precision = null) {
+    getLng(precision: number | null = null): number {
         return precision === null ? this.lng : roundHalfAwayFromZero(this.lng, precision);
     }
 
-    /**
-     * @param {Number} lng
-     * @returns {LatLng}
-     */
-    setLng(lng) {
+    setLng(lng: number): LatLng {
         this.lng = lng;
 
         return this;
     }
 
-    /**
-     * @returns {Object|null}
-     */
-    getFloor() {
+    getFloor(): Floor | null {
         return this.floor;
     }
 
-    /**
-     * @param {Object|null} floor
-     * @returns {LatLng}
-     */
-    setFloor(floor) {
+    setFloor(floor: Floor | null): LatLng {
         this.floor = floor;
 
         return this;
     }
 
-    /**
-     * @param {LatLng} currentMapCenter
-     * @param {Number} currentMapSize
-     * @param {LatLng} targetMapCenter
-     * @param {Number} targetMapSize
-     * @returns {LatLng}
-     */
-    scale(currentMapCenter, currentMapSize, targetMapCenter, targetMapSize) {
+    scale(currentMapCenter: LatLng, currentMapSize: number, targetMapCenter: LatLng, targetMapSize: number): LatLng {
         let currentMapSizeLat = currentMapSize;
         let currentMapSizeLng = currentMapSize * MAP_ASPECT_RATIO;
         // Lat is inverted. The dead center is top left, not bottom left
@@ -99,12 +69,7 @@ export class LatLng {
         return this;
     }
 
-    /**
-     * @param {LatLng} centerLatLng
-     * @param {Number} degrees
-     * @returns {LatLng}
-     */
-    rotate(centerLatLng, degrees) {
+    rotate(centerLatLng: LatLng, degrees: number): LatLng {
         // rotateLatLng mutates the lat/lng it is given and returns it, which is exactly what
         // LatLng::rotate() does in PHP - so pass ourselves in rather than copying the math
         rotateLatLng(centerLatLng, this, degrees);
@@ -112,20 +77,14 @@ export class LatLng {
         return this;
     }
 
-    /**
-     * @returns {{lat: Number, lng: Number}}
-     */
-    toArray() {
+    toArray(): {lat: number, lng: number} {
         return {
             lat: this.lat,
             lng: this.lng
         };
     }
 
-    /**
-     * @returns {{lat: Number, lng: Number, floor_id: Number|null}}
-     */
-    toArrayWithFloor() {
+    toArrayWithFloor(): {lat: number, lng: number, floor_id: number | null} {
         return {
             lat: this.lat,
             lng: this.lng,
@@ -133,19 +92,11 @@ export class LatLng {
         };
     }
 
-    /**
-     * @returns {LatLng}
-     */
-    clone() {
+    clone(): LatLng {
         return new LatLng(this.lat, this.lng, this.floor);
     }
 
-    /**
-     * @param {{lat: Number, lng: Number}} latLng
-     * @param {Object|null} floor
-     * @returns {LatLng}
-     */
-    static fromArray(latLng, floor = null) {
+    static fromArray(latLng: {lat: number, lng: number}, floor: Floor | null = null): LatLng {
         return new LatLng(latLng.lat, latLng.lng, floor);
     }
 }

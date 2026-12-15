@@ -9,14 +9,16 @@
         "module": "preserve",
         "types": ["jquery", "leaflet", "leaflet-draw"],
         "allowUmdGlobalAccess": true,
+        "allowImportingTsExtensions": true,
         "skipLibCheck": true
     },
     "include": [
         "resources/assets/js/**/*.js",
-        "resources/assets/js/types/**/*.d.ts"
+        "resources/assets/js/**/*.ts"
     ],
     "exclude": [
         "resources/assets/js/**/*.test.js",
+        "resources/assets/js/**/*.test.ts",
         "resources/assets/js/test/**",
         "resources/assets/js/handlebars.js"
     ]

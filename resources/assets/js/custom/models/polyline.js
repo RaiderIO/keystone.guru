@@ -2,7 +2,7 @@
 import {c} from '../constants.js';
 import {DungeonMap} from '../dungeonmap.js';
 import {PolylineVisual} from '../polylinevisuals/polylinevisual.js';
-import {Attribute} from './attribute.js';
+import {Attribute} from './attribute.ts';
 import {MapObject} from './mapobject.js';
 import {VersionableMapObject} from './versionablemapobject.js';
 

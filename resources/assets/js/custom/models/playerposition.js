@@ -1,7 +1,7 @@
 // @ts-nocheck
 import {PlayerPositionVisual} from '../iconvisuals/playerpositionvisual.js';
 import {StateManager} from '../statemanager.js';
-import {Attribute} from './attribute.js';
+import {Attribute} from './attribute.ts';
 import {MapObject} from './mapobject.js';
 
 export class PlayerPosition extends MapObject {

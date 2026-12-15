@@ -1,6 +1,6 @@
 // @ts-nocheck
 import {c} from '../constants.js';
-import {Attribute} from '../models/attribute.js';
+import {Attribute} from '../models/attribute.ts';
 import {Icon} from '../models/icon.js';
 import {rotateLatLng} from '../util.js';
 

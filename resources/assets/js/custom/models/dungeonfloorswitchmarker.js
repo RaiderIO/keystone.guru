@@ -3,7 +3,7 @@ import {EchoHandler} from '../echo/echohandler.js';
 import {DungeonFloorSwitchMarkerVisual, LeafletDungeonFloorSwitchIcon} from '../iconvisuals/dungeonfloorswitchmarkervisual.js';
 import {MapContextMappingVersionEdit} from '../mapcontext/mapcontextmappingversionedit.js';
 import {StateManager} from '../statemanager.js';
-import {Attribute} from './attribute.js';
+import {Attribute} from './attribute.ts';
 import {Icon} from './icon.js';
 import {MapObject} from './mapobject.js';
 

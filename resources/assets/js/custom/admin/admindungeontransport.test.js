@@ -4,7 +4,7 @@ import {c} from '../constants.js';
 import {DungeonMap} from '../dungeonmap.js';
 import {Icon} from '../models/icon.js';
 import {MapObject} from '../models/mapobject.js';
-import {LatLng} from '../structs/latlng.js';
+import {LatLng} from '../structs/latlng.ts';
 import {AdminDungeonTransport} from './admindungeontransport.js';
 
 const fs = require('fs');

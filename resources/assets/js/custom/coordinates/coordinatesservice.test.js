@@ -1,9 +1,9 @@
 // Every case outside 'live map objects' has a same-named test with the same fixtures and expectations
 // in tests/Unit/App/Service/Coordinates/CoordinatesServiceTest.php, the PHP service this is a port of.
 import {MAP_MAX_LAT, MAP_MAX_LNG, MAP_SIZE} from '../constants.js';
-import {LatLng} from '../structs/latlng.js';
-import {IngameXY} from '../structs/ingamexy.js';
-import {CoordinatesService} from './coordinatesservice.js';
+import {LatLng} from '../structs/latlng.ts';
+import {IngameXY} from '../structs/ingamexy.ts';
+import {CoordinatesService} from './coordinatesservice.ts';
 
 const FACADE_FLOOR = {id: 1, name: 'floor.facade', facade: true};
 const TARGET_FLOOR = {

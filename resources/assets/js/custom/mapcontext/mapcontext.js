@@ -188,14 +188,14 @@ export class MapContext extends Signalable {
     }
 
     /**
-     * @returns {Object}
+     * @returns {Record<string, string|number>}
      */
     getStaticSpellSchools() {
         return this._options.static.spellSchools;
     }
 
     /**
-     * @returns {Object}
+     * @returns {Record<string, string|number>}
      */
     getStaticSpellMissTypes() {
         return this._options.static.spellMissTypes;

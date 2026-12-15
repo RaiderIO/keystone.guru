@@ -4,7 +4,7 @@ import {DungeonMap} from '../dungeonmap.js';
 import {MapContextDungeonRoute} from '../mapcontext/mapcontextdungeonroute.js';
 import {Signalable} from '../signalable.js';
 import {getHandlebarsDefaultVariables, isNumeric} from '../util.js';
-import {Attribute} from './attribute.js';
+import {Attribute} from './attribute.ts';
 
 /**
  * @property {Number} id

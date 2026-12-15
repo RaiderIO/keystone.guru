@@ -94,6 +94,25 @@ describe('findFilesWithPragma', () => {
             fs.rmSync(rootDir, {recursive: true, force: true});
         }
     });
+
+    it('given a TypeScript file with the pragma, returns it', () => {
+        // Arrange
+        const rootDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ts-nocheck-'));
+        const jsDir = path.join(rootDir, 'resources/assets/js/custom');
+        fs.mkdirSync(jsDir, {recursive: true});
+        fs.writeFileSync(path.join(jsDir, 'skipped.ts'), '// @ts-nocheck\nclass A {}\n');
+        fs.writeFileSync(path.join(jsDir, 'checked.ts'), 'class B {}\n');
+
+        try {
+            // Act
+            const result = findFilesWithPragma(rootDir);
+
+            // Assert
+            expect(result).toEqual(['resources/assets/js/custom/skipped.ts']);
+        } finally {
+            fs.rmSync(rootDir, {recursive: true, force: true});
+        }
+    });
 });
 
 describe('readBaselineAtRef', () => {

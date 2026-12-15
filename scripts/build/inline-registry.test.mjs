@@ -183,7 +183,7 @@ describe('window exports', () => {
 
     it('windowExports_givenRepository_listsEveryCustomNameBladeReferences', () => {
         const declarations = findTopLevelDeclarations(
-            readSources(rootDir, ['resources/assets/js/custom/**/*.js', '!**/*.test.js']).map(source => source.content),
+            readSources(rootDir, ['resources/assets/js/custom/**/*.{js,ts}', '!**/*.test.{js,ts}']).map(source => source.content),
         );
         const references = findBladeGlobalReferences(readSources(rootDir, ['resources/views/**/*.blade.php']), declarations);
         const exported = parseWindowExports(fs.readFileSync(path.join(rootDir, WINDOW_EXPORTS_FILE), 'utf8'));

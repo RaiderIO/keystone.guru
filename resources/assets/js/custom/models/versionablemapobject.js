@@ -1,4 +1,4 @@
-import {Attribute} from './attribute.js';
+import {Attribute} from './attribute.ts';
 import {MapObject} from './mapobject.js';
 
 /**

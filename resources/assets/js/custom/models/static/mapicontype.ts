@@ -1,5 +1,23 @@
+export interface MapIconTypeRemoteObject {
+    id: number;
+    key: string;
+    name: string;
+    width: number;
+    height: number;
+    admin_only: number;
+    icon_url: string;
+}
+
 export class MapIconType {
-    constructor(remoteObject) {
+    id: number;
+    key: string;
+    name: string;
+    width: number;
+    height: number;
+    admin_only: boolean;
+    icon_url: string;
+
+    constructor(remoteObject: MapIconTypeRemoteObject) {
         console.assert(remoteObject instanceof Object, 'Passed remoteObject is not an Object!', remoteObject);
 
         this.id = remoteObject.id;
@@ -13,17 +31,16 @@ export class MapIconType {
 
     /**
      * Checks if this map icon type is an awakened obelisk or not.
-     * @returns {boolean}
      */
-    isAwakenedObelisk() {
+    isAwakenedObelisk(): boolean {
         return this.id >= 17 && this.id <= 20;
     }
 
-    isEditable() {
+    isEditable(): boolean {
         return (getState().isMapAdmin()) || !this.admin_only;
     }
 
-    isDeletable() {
+    isDeletable(): boolean {
         return this.isEditable();
     }
 }

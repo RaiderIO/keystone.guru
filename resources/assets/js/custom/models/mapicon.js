@@ -1,6 +1,6 @@
 // @ts-nocheck
 import {LeafletIconUnknown} from '../iconvisuals/iconvisual.js';
-import {Attribute} from './attribute.js';
+import {Attribute} from './attribute.ts';
 import {Icon} from './icon.js';
 
 // $(function () {

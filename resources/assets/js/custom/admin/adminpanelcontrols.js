@@ -1,8 +1,8 @@
 // @ts-nocheck
 import {MAP_MAX_LAT, MAP_MAX_LNG} from '../constants.js';
-import {CoordinatesService} from '../coordinates/coordinatesservice.js';
+import {CoordinatesService} from '../coordinates/coordinatesservice.ts';
 import {MapControl} from '../mapcontrols/mapcontrol.js';
-import {LatLng} from '../structs/latlng.js';
+import {LatLng} from '../structs/latlng.ts';
 import {getHandlebarsDefaultVariables, roundHalfAwayFromZero} from '../util.js';
 
 /**

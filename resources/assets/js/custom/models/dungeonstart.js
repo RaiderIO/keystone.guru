@@ -3,7 +3,7 @@ import {DungeonMap} from '../dungeonmap.js';
 import {DungeonStartVisual, LeafletDungeonStartIcon} from '../iconvisuals/dungeonstartvisual.js';
 import {MapContextMappingVersionEdit} from '../mapcontext/mapcontextmappingversionedit.js';
 import {StateManager} from '../statemanager.js';
-import {Attribute} from './attribute.js';
+import {Attribute} from './attribute.ts';
 import {MapObject} from './mapobject.js';
 import {VersionableMapObject} from './versionablemapobject.js';
 

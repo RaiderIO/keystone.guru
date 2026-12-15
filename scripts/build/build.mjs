@@ -89,7 +89,7 @@ function watchBuildSteps() {
             // custom/ and handlebars are covered by the steps above; tests aren't bundled
             ignored: file => file.includes(`${path.sep}js${path.sep}custom`)
                 || file.includes(`${path.sep}js${path.sep}handlebars`)
-                || file.endsWith('.test.js'),
+                || /\.test\.(js|ts)$/.test(file),
             run: () => buildAppBundle(rootDir, version, production),
         },
         {

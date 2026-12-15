@@ -1,47 +1,57 @@
-// @ts-nocheck
+export interface SpellRemoteObject {
+    id: number;
+    category: string;
+    cooldown_group: string;
+    dispel_type: string;
+    mechanic: string;
+    icon_name: string;
+    name: string;
+    schools_mask: number;
+    miss_types_mask: number;
+    aura: number;
+    cast_time: number;
+    duration: number;
+    icon_url: string;
+    wowhead_url: string;
+}
+
 export class Spell {
-    constructor(remoteObject) {
+    id: number;
+    category: string;
+    cooldown_group: string;
+    dispel_type: string;
+    mechanic: string;
+    icon_name: string;
+    name: string;
+    schools_mask: number;
+    miss_types_mask: number;
+    aura: number;
+    cast_time: number;
+    duration: number;
+    icon_url: string;
+    wowhead_url: string;
+
+    constructor(remoteObject: SpellRemoteObject) {
         console.assert(remoteObject instanceof Object, 'Passed remoteObject is not an Object!', remoteObject);
 
-        /** @type Number */
         this.id = remoteObject.id;
-        /** @type string */
         this.category = remoteObject.category;
-        /** @type string */1
         this.cooldown_group = remoteObject.cooldown_group;
-        /** @type string */
         this.dispel_type = remoteObject.dispel_type;
-        /** @type string */
         this.mechanic = remoteObject.mechanic;
-        /** @type string */
         this.icon_name = remoteObject.icon_name;
-        /** @type string */
         this.name = remoteObject.name;
-        /** @type int */
         this.schools_mask = remoteObject.schools_mask;
-        /** @type int */
         this.miss_types_mask = remoteObject.miss_types_mask;
-        /** @type int */
         this.aura = remoteObject.aura;
-        /** @type int */
         this.cast_time = remoteObject.cast_time;
-        /** @type int */
         this.duration = remoteObject.duration;
-        /** @type string */
         this.icon_url = remoteObject.icon_url;
-        /** @type string */
         this.wowhead_url = remoteObject.wowhead_url;
     }
 
-    /**
-     * @param {Object} mapping
-     * @param {Number} mask
-     * @param {string|null} translationPrefix
-     * @returns {string[]}
-     * @private
-     */
-    _maskToReadableArray(mapping, mask, translationPrefix = null) {
-        let result = [];
+    _maskToReadableArray(mapping: Record<string, string | number> | null | undefined, mask: number, translationPrefix: string | null = null): string[] {
+        let result: string[] = [];
 
         if (typeof mapping === 'undefined' || mapping === null) {
             return result;
@@ -49,16 +59,16 @@ export class Spell {
 
         for (let key in mapping) {
             let value = mapping[key];
-            let bitmask, name;
+            let bitmask: number, name: string;
 
             // bitmask => name
-            if (!isNaN(key)) {
+            if (!isNaN(Number(key))) {
                 bitmask = parseInt(key);
-                name = value;
+                name = value as string;
             }
             // name => bitmask
             else {
-                bitmask = value;
+                bitmask = value as number;
                 name = key;
             }
 
@@ -74,10 +84,7 @@ export class Spell {
         return result;
     }
 
-    /**
-     * @returns {string[]}
-     */
-    getSchools() {
+    getSchools(): string[] {
         return this._maskToReadableArray(
             getState().getMapContext().getStaticSpellSchools(),
             this.schools_mask,
@@ -85,10 +92,7 @@ export class Spell {
         );
     }
 
-    /**
-     * @returns {string[]}
-     */
-    getMissTypes() {
+    getMissTypes(): string[] {
         return this._maskToReadableArray(
             getState().getMapContext().getStaticSpellMissTypes(),
             this.miss_types_mask,
@@ -96,17 +100,11 @@ export class Spell {
         );
     }
 
-    /**
-     * @returns {string}
-     */
-    getDispelType() {
+    getDispelType(): string {
         return lang.get(this.dispel_type);
     }
 
-    /**
-     * @returns {string}
-     */
-    getMechanic() {
+    getMechanic(): string {
         return lang.get(this.mechanic);
     }
 }

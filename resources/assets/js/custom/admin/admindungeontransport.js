@@ -1,10 +1,10 @@
 // @ts-nocheck
-import {CoordinatesService} from '../coordinates/coordinatesservice.js';
+import {CoordinatesService} from '../coordinates/coordinatesservice.ts';
 import {MapObjectGroup} from '../mapobjectgroups/mapobjectgroup.js';
-import {Attribute} from '../models/attribute.js';
+import {Attribute} from '../models/attribute.ts';
 import {DungeonTransport} from '../models/dungeontransport.js';
 import {StateManager} from '../statemanager.js';
-import {LatLng} from '../structs/latlng.js';
+import {LatLng} from '../structs/latlng.ts';
 
 export class AdminDungeonTransport extends DungeonTransport {
     constructor(map, layer) {
