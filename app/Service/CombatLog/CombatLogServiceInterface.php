@@ -5,6 +5,7 @@ namespace App\Service\CombatLog;
 use App\Logic\Structs\MapBounds;
 use App\Models\Dungeon;
 use App\Service\CombatLog\Dtos\ChallengeMode;
+use App\Service\CombatLog\Exceptions\CombatLogParseException;
 use App\Service\CombatLog\Exceptions\DungeonNotSupportedException;
 use App\Service\CombatLog\ResultEvents\BaseResultEvent;
 use Illuminate\Support\Collection;
@@ -72,8 +73,10 @@ interface CombatLogServiceInterface
     public function parseCombatLog(string $filePath, callable $callback): void;
 
     /**
-     * Reports the combat log versions in the file that are not registered, the way parseCombatLog() does, without
-     * parsing any other line.
+     * Reports every unregistered combat log version a COMBAT_LOG_VERSION or RIO_LOG_VERSION line in the file names,
+     * advanced logging on or off, without parsing any other line.
+     *
+     * @throws CombatLogParseException when such a line does not parse
      */
     public function reportUnregisteredCombatLogVersions(string $filePath): void;
 

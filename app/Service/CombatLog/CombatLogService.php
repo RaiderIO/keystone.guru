@@ -505,8 +505,12 @@ readonly class CombatLogService implements CombatLogServiceInterface
             throw new InvalidArgumentException(sprintf('Unable to read file %s', $targetFilePath));
         }
 
+        $lineNr   = 0;
+        $rawEvent = '';
+
         try {
             while (($rawEvent = fgets($handle)) !== false) {
+                $lineNr++;
                 // Both COMBAT_LOG_VERSION and RIO_LOG_VERSION; the substring test keeps this pass at ~1% of a full parse
                 if (!str_contains($rawEvent, '_LOG_VERSION,')) {
                     continue;
@@ -520,6 +524,11 @@ readonly class CombatLogService implements CombatLogServiceInterface
                     $this->reportUnregisteredCombatLogVersion($parsedEvent->getVersionLong());
                 }
             }
+        } catch (RedisException $exception) {
+            // A dropped Redis connection is transient, not a bad line: leave it to the caller's retry
+            throw $exception;
+        } catch (Exception $exception) {
+            throw new CombatLogParseException($lineNr, trim((string)$rawEvent), $exception->getMessage(), $exception);
         } finally {
             fclose($handle);
 
