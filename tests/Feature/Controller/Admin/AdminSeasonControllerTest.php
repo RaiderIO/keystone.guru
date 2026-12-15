@@ -466,6 +466,61 @@ final class AdminSeasonControllerTest extends PublicTestCase
     }
 
     #[Test]
+    public function update_givenNpcWorthKeyLevelBrackets_persistsThemSortedAndUniqueAndShowsThem(): void
+    {
+        // Arrange
+        $season = $this->createSeasonForBrackets(989, null);
+
+        try {
+            // Act
+            $response = $this->patch(route('admin.season.update', $season), $this->getBracketsPayload($season, ' 17, 2,10 ,10'));
+
+            // Assert
+            $response->assertOk();
+            $this->assertSame([2, 10, 17], self::freshModel($season)->npc_worth_key_level_brackets);
+            $response->assertSee('value="2, 10, 17"', false);
+        } finally {
+            $season->delete();
+        }
+    }
+
+    #[Test]
+    public function update_givenEmptyNpcWorthKeyLevelBrackets_fallsBackToTheDefault(): void
+    {
+        // Arrange
+        $season = $this->createSeasonForBrackets(988, [2, 5]);
+
+        try {
+            // Act
+            $response = $this->patch(route('admin.season.update', $season), $this->getBracketsPayload($season, ''));
+
+            // Assert
+            $response->assertOk();
+            $this->assertNull(self::freshModel($season)->npc_worth_key_level_brackets);
+        } finally {
+            $season->delete();
+        }
+    }
+
+    #[Test]
+    public function update_givenMalformedNpcWorthKeyLevelBrackets_returnsValidationErrorAndKeepsThem(): void
+    {
+        // Arrange
+        $season = $this->createSeasonForBrackets(987, [2, 5]);
+
+        try {
+            // Act
+            $response = $this->patch(route('admin.season.update', $season), $this->getBracketsPayload($season, '2, ten'));
+
+            // Assert
+            $response->assertSessionHasErrors('npc_worth_key_level_brackets');
+            $this->assertSame([2, 5], self::freshModel($season)->npc_worth_key_level_brackets);
+        } finally {
+            $season->delete();
+        }
+    }
+
+    #[Test]
     public function update_givenNewDungeonSet_replacesSeasonDungeons(): void
     {
         // Arrange
@@ -510,5 +565,42 @@ final class AdminSeasonControllerTest extends PublicTestCase
             $season->syncDungeons([]);
             $season->delete();
         }
+    }
+
+    /**
+     * @param list<int>|null $brackets
+     */
+    private function createSeasonForBrackets(int $index, ?array $brackets): Season
+    {
+        return Season::create([
+            'expansion_id'                 => Expansion::query()->firstOrFail()->id,
+            'index'                        => $index,
+            'start'                        => '2026-01-01 00:00:00',
+            'active'                       => false,
+            'presets'                      => 0,
+            'affix_group_count'            => 4,
+            'start_affix_group_index'      => 0,
+            'key_level_min'                => 2,
+            'key_level_max'                => 30,
+            'npc_worth_key_level_brackets' => $brackets,
+        ]);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function getBracketsPayload(Season $season, string $brackets): array
+    {
+        return [
+            'expansion_id'                 => $season->expansion_id,
+            'seasonal_affix_id'            => -1,
+            'index'                        => $season->index,
+            'start'                        => '2026-01-01 00:00:00',
+            'affix_group_count'            => 4,
+            'start_affix_group_index'      => 0,
+            'key_level_min'                => 2,
+            'key_level_max'                => 30,
+            'npc_worth_key_level_brackets' => $brackets,
+        ];
     }
 }

@@ -14,22 +14,23 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 
 /**
- * @property int      $id
- * @property int      $expansion_id
- * @property int|null $seasonal_affix_id
- * @property int      $index
- * @property Carbon   $start
- * @property bool     $active                  Whether this season is ready to be advertised publicly (header nav, Create Route dungeon list) - independent of `start`, which is a calendar fact used for game-rotation timing.
- * @property int      $presets
- * @property int      $affix_group_count
- * @property int      $start_affix_group_index The index of the affix that was the first affix to be available upon season start
- * @property int      $key_level_min
- * @property int      $key_level_max
- * @property int      $item_level_min          The minimum item level of items that can be obtained in this season
- * @property int      $item_level_max          The maximum item level of items that can be obtained in this season
- * @property string   $name                    Dynamic attribute
- * @property string   $name_med                Dynamic attribute
- * @property string   $name_long               Dynamic attribute
+ * @property int            $id
+ * @property int            $expansion_id
+ * @property int|null       $seasonal_affix_id
+ * @property int            $index
+ * @property Carbon         $start
+ * @property bool           $active                       Whether this season is ready to be advertised publicly (header nav, Create Route dungeon list) - independent of `start`, which is a calendar fact used for game-rotation timing.
+ * @property int            $presets
+ * @property int            $affix_group_count
+ * @property int            $start_affix_group_index      The index of the affix that was the first affix to be available upon season start
+ * @property int            $key_level_min
+ * @property int            $key_level_max
+ * @property int            $item_level_min               The minimum item level of items that can be obtained in this season
+ * @property int            $item_level_max               The maximum item level of items that can be obtained in this season
+ * @property list<int>|null $npc_worth_key_level_brackets The lowest key level of every NPC worth key level bracket, ascending; null for the config default
+ * @property string         $name                         Dynamic attribute
+ * @property string         $name_med                     Dynamic attribute
+ * @property string         $name_long                    Dynamic attribute
  *
  * @property Expansion $expansion
  *
@@ -97,6 +98,7 @@ class Season extends Model
         'key_level_max',
         'item_level_min',
         'item_level_max',
+        'npc_worth_key_level_brackets',
     ];
 
     public $with = [];
@@ -117,6 +119,8 @@ class Season extends Model
             'key_level_max'  => 'integer',
             'item_level_min' => 'integer',
             'item_level_max' => 'integer',
+
+            'npc_worth_key_level_brackets' => 'array',
         ];
     }
 
@@ -163,6 +167,19 @@ class Season extends Model
     }
 
     /**
+     * The lowest key level of every NPC worth key level bracket of this season, ascending and unique: the season's own,
+     * else keystoneguru.combat_log_worth_observations.metrics.key_level_brackets.
+     *
+     * @return list<int>
+     */
+    public function getNpcWorthKeyLevelBrackets(): array
+    {
+        return self::normalizeKeyLevelBrackets(
+            $this->npc_worth_key_level_brackets ?? config('keystoneguru.combat_log_worth_observations.metrics.key_level_brackets'),
+        );
+    }
+
+    /**
      * @param array<int, int> $dungeonIds
      */
     public function syncDungeons(array $dungeonIds): void
@@ -176,6 +193,18 @@ class Season extends Model
         foreach (array_unique($dungeonIds) as $dungeonId) {
             $this->seasonDungeons()->create(['dungeon_id' => $dungeonId]);
         }
+    }
+
+    /**
+     * @param  array<int, int|string> $keyLevels
+     * @return list<int>              ascending and unique
+     */
+    public static function normalizeKeyLevelBrackets(array $keyLevels): array
+    {
+        $result = array_values(array_unique(array_map(intval(...), $keyLevels)));
+        sort($result);
+
+        return $result;
     }
 
     /**

@@ -353,15 +353,16 @@ class Save extends Command
                 'index'             => $season->index,
                 // Formatted rather than left as the datetime cast: the seeder inserts through the query
                 // builder, which would hand MySQL an ISO-8601 string that a `datetime` column rejects.
-                'start'                   => $season->start->toDateTimeString(),
-                'active'                  => $season->active,
-                'presets'                 => $season->presets,
-                'affix_group_count'       => $season->affix_group_count,
-                'start_affix_group_index' => $season->start_affix_group_index,
-                'key_level_min'           => $season->key_level_min,
-                'key_level_max'           => $season->key_level_max,
-                'item_level_min'          => $season->item_level_min,
-                'item_level_max'          => $season->item_level_max,
+                'start'                        => $season->start->toDateTimeString(),
+                'active'                       => $season->active,
+                'presets'                      => $season->presets,
+                'affix_group_count'            => $season->affix_group_count,
+                'start_affix_group_index'      => $season->start_affix_group_index,
+                'key_level_min'                => $season->key_level_min,
+                'key_level_max'                => $season->key_level_max,
+                'item_level_min'               => $season->item_level_min,
+                'item_level_max'               => $season->item_level_max,
+                'npc_worth_key_level_brackets' => $season->npc_worth_key_level_brackets,
             ]);
 
         $this->saveDataToJsonFile($seasons->all(), $seasonDataDir, 'seasons.json');
