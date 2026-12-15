@@ -1,64 +1,38 @@
-const {signalsOf} = require('../../test/signals');
+import {MAP_OBJECT_GROUP_ENEMY, MAP_OBJECT_GROUP_ENEMY_FORCES_CHECKPOINT} from '../constants.js';
+import {DungeonMap} from '../dungeonmap.js';
+import {EnemyForcesCheckpointVisual} from '../enemyvisuals/enemyforcescheckpointvisual.js';
+import {EnemyForcesCheckpoint} from './enemyforcescheckpoint.js';
+import {MapObject} from './mapobject.js';
+
 // EnemyForcesCheckpoint delegates its rendering (pill icon, satellite pill, tooltip text) to
 // EnemyForcesCheckpointVisual - see enemyvisuals/enemyforcescheckpointvisual.test.js for the
 // rendering behavior itself. What's left here is the model's own data accessors, plus the thin
 // lifecycle overrides (refreshPill/bindTooltip/cleanup) that only exist to delegate to the visual.
-//
-// Follows the global-script recipe from killzone.test.js: stub the collaborators the class body
-// touches at LOAD time, then require the source.
 
-global.VersionableMapObject = class VersionableMapObject {
-    static SIGNALS = signalsOf('VersionableMapObject');
-
-    constructor(map, layer) {
-        this.map = map;
-        this.layer = layer;
-    }
-
-    bindTooltip() {}
-
-    cleanup() {}
-};
-global.NUMBER_STYLE_ENEMY_FORCES = 'enemy_forces';
-global.NUMBER_STYLE_PERCENTAGE = 'percentage';
-global.MAP_OBJECT_GROUP_ENEMY = 'enemy';
-global.MAP_OBJECT_GROUP_ENEMY_FORCES_CHECKPOINT = 'enemyforcescheckpoint';
-
-// Leaflet bits used at load time (the draw handler definition at the top of the file).
-global.LeafletEnemyForcesCheckpointIcon = {};
-global.L = {
-    Draw: {
-        Marker: {extend: (o) => o},
-        Feature: {prototype: {initialize: () => {}}},
-    },
-};
-
-// The constructor builds a real EnemyForcesCheckpointVisual, so this stub only needs to prove
-// delegation happened - the visual's own behavior is covered in its own test file.
-global.EnemyForcesCheckpointVisual = class EnemyForcesCheckpointVisual {
-    constructor(map, checkpoint) {
-        this.map = map;
-        this.checkpoint = checkpoint;
-        this.refreshPillCalls = 0;
-        this.bindTooltipCalls = 0;
-        this.cleanupCalls = 0;
-    }
-
-    refreshPill() {
-        this.refreshPillCalls++;
-    }
-
-    bindTooltip() {
-        this.bindTooltipCalls++;
-    }
-
-    cleanup() {
-        this.cleanupCalls++;
-    }
-};
-
-const {EnemyForcesCheckpoint} = require('./enemyforcescheckpoint');
 const {fakeMapObjectGroupManager} = require('#test/fixtures/mapObjectGroupManager');
+
+let originalGetState;
+
+beforeEach(() => {
+    originalGetState = global.getState;
+    // Only the delegation is under test here; the visual's own behaviour is covered in its own test file
+    vi.spyOn(EnemyForcesCheckpointVisual.prototype, 'refreshPill').mockImplementation(() => {});
+    vi.spyOn(EnemyForcesCheckpointVisual.prototype, 'bindTooltip').mockImplementation(() => {});
+    vi.spyOn(EnemyForcesCheckpointVisual.prototype, 'cleanup').mockImplementation(() => {});
+});
+
+afterEach(() => {
+    global.getState = originalGetState;
+});
+
+/**
+ * @param {String} method
+ * @param {EnemyForcesCheckpointVisual} visual
+ * @returns {Number} How often the given visual method ran on this visual
+ */
+function visualCallsOf(method, visual) {
+    return EnemyForcesCheckpointVisual.prototype[method].mock.contexts.filter((context) => context === visual).length;
+}
 
 describe('EnemyForcesCheckpoint rendering delegation', () => {
     /**
@@ -85,7 +59,7 @@ describe('EnemyForcesCheckpoint rendering delegation', () => {
         checkpoint.refreshPill();
 
         // Assert
-        expect(checkpoint.visual.refreshPillCalls).toBe(1);
+        expect(visualCallsOf('refreshPill', checkpoint.visual)).toBe(1);
     });
 
     it('bindTooltip_delegatesToTheVisual', () => {
@@ -96,11 +70,13 @@ describe('EnemyForcesCheckpoint rendering delegation', () => {
         checkpoint.bindTooltip();
 
         // Assert
-        expect(checkpoint.visual.bindTooltipCalls).toBe(1);
+        expect(visualCallsOf('bindTooltip', checkpoint.visual)).toBe(1);
     });
 
     it('cleanup_delegatesToTheVisual', () => {
         // Arrange
+        // The bare prototype skipped the Signalable constructor the inherited cleanup needs
+        vi.spyOn(MapObject.prototype, 'cleanup').mockImplementation(() => {});
         const checkpoint = createCheckpoint();
         global.getState = () => ({
             unregister: () => {},
@@ -111,7 +87,7 @@ describe('EnemyForcesCheckpoint rendering delegation', () => {
         checkpoint.cleanup();
 
         // Assert
-        expect(checkpoint.visual.cleanupCalls).toBe(1);
+        expect(visualCallsOf('cleanup', checkpoint.visual)).toBe(1);
     });
 });
 
@@ -169,11 +145,15 @@ describe('EnemyForcesCheckpoint signal wiring', () => {
      * @param {Object|null} group The enemy forces checkpoint map object group, if the map has one.
      */
     function createWiredCheckpoint(group) {
-        const map = makeBus();
+        const map = Object.assign(Object.create(DungeonMap.prototype), makeBus(), {
+            options: {factions: [], teemingOptions: []},
+        });
         map.mapObjectGroupManager = fakeMapObjectGroupManager((name) => name === MAP_OBJECT_GROUP_ENEMY_FORCES_CHECKPOINT ? group : null);
         const state = makeBus();
         const mapContext = makeBus();
+        mapContext.getMappingVersion = () => ({id: 1});
         state.getMapContext = () => mapContext;
+        state.getCurrentFloor = () => ({id: 1});
         global.getState = () => state;
 
         const checkpoint = new EnemyForcesCheckpoint(map, null);
@@ -194,7 +174,7 @@ describe('EnemyForcesCheckpoint signal wiring', () => {
         group.fire('visibility:changed');
 
         // Assert
-        expect(checkpoint.visual.refreshPillCalls).toBe(5);
+        expect(visualCallsOf('refreshPill', checkpoint.visual)).toBe(5);
     });
 
     it('constructor_givenNoMapObjectGroup_stillWiresTheOtherSignals', () => {
@@ -203,7 +183,7 @@ describe('EnemyForcesCheckpoint signal wiring', () => {
         // Act + Assert
         expect(() => (wired = createWiredCheckpoint(null))).not.toThrow();
         wired.map.fire('map:mapobjectgroupsloaded');
-        expect(wired.checkpoint.visual.refreshPillCalls).toBe(1);
+        expect(visualCallsOf('refreshPill', wired.checkpoint.visual)).toBe(1);
     });
 
     it('cleanup_givenAMapObjectGroup_unregistersFromEverySignal', () => {
@@ -228,7 +208,7 @@ describe('EnemyForcesCheckpoint signal wiring', () => {
 
         // Act + Assert
         expect(() => checkpoint.cleanup()).not.toThrow();
-        expect(checkpoint.visual.cleanupCalls).toBe(1);
+        expect(visualCallsOf('cleanup', checkpoint.visual)).toBe(1);
     });
 });
 

@@ -1,26 +1,16 @@
-const {signalsOf} = require('../../test/signals');
-// Follows the global-script recipe from killzone.test.js: stub the collaborators the class body
-// touches at LOAD time, then require the source.
+// The base KillZone's connection drawing is stubbed on its prototype; the live session pull's own part runs for real.
+import {LiveSessionKillZoneVisual} from '../killzonevisuals/livesessionkillzonevisual.js';
+import {KillZone} from './killzone.js';
+import {LiveSessionKillZone} from './livesessionkillzone.js';
 
-global.KillZone = class KillZone {
-    static SIGNALS = signalsOf('KillZone');
+beforeEach(() => {
+    vi.spyOn(KillZone.prototype, 'redrawConnectionsToEnemies').mockImplementation(() => {});
+    vi.spyOn(KillZone.prototype, 'removeExistingConnectionsToEnemies').mockImplementation(() => {});
+});
 
-    redrawConnectionsToEnemies() {
-        this.baseRedraws = (this.baseRedraws ?? 0) + 1;
-    }
-
-    removeExistingConnectionsToEnemies() {
-        this.baseRemovals = (this.baseRemovals ?? 0) + 1;
-    }
-};
-global.LiveSessionKillZoneVisual = class LiveSessionKillZoneVisual {
-    constructor(map, owner) {
-        this.map = map;
-        this.owner = owner;
-    }
-};
-
-const {LiveSessionKillZone} = require('./livesessionkillzone');
+afterEach(() => {
+    vi.restoreAllMocks();
+});
 
 /**
  * A live session pull on a bare prototype (Object.create), so the constructor's signal wiring does not run.
@@ -60,7 +50,7 @@ describe('LiveSessionKillZone visual', () => {
         killZone.redrawConnectionsToEnemies();
 
         // Assert
-        expect(killZone.baseRedraws).toBe(1);
+        expect(KillZone.prototype.redrawConnectionsToEnemies.mock.contexts).toEqual([killZone]);
         expect(killZone._getVisibleEntitiesLatLngs).toHaveBeenCalledWith([7]);
         expect(killZone.visual.drawOverpulledConnections).toHaveBeenCalledWith({lat: 1, lng: 2}, [{lat: 3, lng: 4}], '#00ff00');
     });
@@ -73,7 +63,7 @@ describe('LiveSessionKillZone visual', () => {
         killZone.redrawConnectionsToEnemies();
 
         // Assert
-        expect(killZone.baseRedraws).toBe(1);
+        expect(KillZone.prototype.redrawConnectionsToEnemies.mock.contexts).toEqual([killZone]);
         expect(killZone.visual.drawOverpulledConnections).not.toHaveBeenCalled();
     });
 
@@ -86,6 +76,6 @@ describe('LiveSessionKillZone visual', () => {
 
         // Assert
         expect(killZone.visual.removeOverpulledConnections).toHaveBeenCalledTimes(1);
-        expect(killZone.baseRemovals).toBe(1);
+        expect(KillZone.prototype.removeExistingConnectionsToEnemies.mock.contexts).toEqual([killZone]);
     });
 });

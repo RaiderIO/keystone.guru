@@ -1,4 +1,6 @@
 // @ts-nocheck
+import {c} from '../constants.js';
+
 /**
  * What a {@see PolylineVisual} asks of the polyline it draws.
  *
@@ -25,7 +27,7 @@
  * Draws a polyline: the colour and weight of its layer, its animated (ant path) variant, and the arrow heads along
  * it.
  */
-class PolylineVisual {
+export class PolylineVisual {
     /**
      * @param {DungeonMap} map
      * @param {PolylineVisualOwner} owner
@@ -146,12 +148,4 @@ class PolylineVisual {
             ]
         });
     }
-}
-
-// Guarded export for the test runner (Vitest). This is a no-op in the browser,
-// where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {
-        PolylineVisual,
-    });
 }

@@ -1,8 +1,11 @@
+import {HullPolylineVisual} from '../polylinevisuals/hullpolylinevisual.js';
+import {Polyline} from './polyline.js';
+
 /**
  * A closed polyline that, outside the mapping editor, is drawn as the concave hull of a set of points pushed
  * outwards by a margin. It has no weight picker and no animated layer.
  */
-class HullPolyline extends Polyline {
+export class HullPolyline extends Polyline {
     /**
      * @inheritDoc
      */
@@ -90,10 +93,4 @@ class HullPolyline extends Polyline {
         this._getHullMapObjectGroup().setLayerToMapObject(this._createHullLayer(this._getHullPoints()), this);
         this.rebindTooltip();
     }
-}
-
-// Guarded export for the test runner (Vitest). This is a no-op in the browser,
-// where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {HullPolyline});
 }

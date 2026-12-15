@@ -1,24 +1,28 @@
+import {c} from '../constants.js';
+import {PlayerPositionVisual} from './playerpositionvisual.js';
+
 // ---------------------------------------------------------------------------
-// PlayerPositionVisual draws a live session player's marker and moves it. Follows the global-script recipe from
-// killzone.test.js: Leaflet and Handlebars are recording stand-ins, the owner is a hand-rolled fake.
+// PlayerPositionVisual draws a live session player's marker and moves it. Handlebars is a recording stand-in, the
+// owner is a hand-rolled fake.
 // ---------------------------------------------------------------------------
 
-global.L = {
-    divIcon: (options) => ({options}),
-    Marker: {extend: (options) => options},
-    latLng: (lat, lng) => ({lat, lng}),
-};
-global.$.extend = Object.assign;
-global.c = {
-    map: {
-        mapicon: {calculateSize: (value) => value * 2},
-        leafletSettings: {maxNativeZoom: 5},
-    },
-};
 global.Handlebars = {templates: {map_player_position_visual_template: (data) => data}};
-global.getState = () => ({getMapZoomLevel: () => 3});
 
-const {PlayerPositionVisual} = require('./playerpositionvisual');
+let originalGetState;
+let originalMaxNativeZoom;
+
+beforeEach(() => {
+    originalGetState = global.getState;
+    originalMaxNativeZoom = c.map.leafletSettings.maxNativeZoom;
+    c.map.leafletSettings.maxNativeZoom = 5;
+    global.getState = () => ({getMapZoomLevel: () => 3});
+    vi.spyOn(c.map.mapicon, 'calculateSize').mockImplementation((value) => value * 2);
+});
+
+afterEach(() => {
+    global.getState = originalGetState;
+    c.map.leafletSettings.maxNativeZoom = originalMaxNativeZoom;
+});
 
 /**
  * @param {Object} ownerOverrides

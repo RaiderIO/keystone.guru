@@ -1,103 +1,48 @@
-// RouteOverlayManager over a stand-in RouteOverlay that records its slot, visibility and activity, and a map whose
-// enemies record when their ring is refreshed.
-import {Signalable} from '../signalable.js';
+// RouteOverlayManager over real RouteOverlays that draw nothing, and a map whose enemies record when their ring is
+// refreshed.
+import {c} from '../constants.js';
+import {RouteOverlay} from './routeoverlay.js';
+import {RouteOverlayManager} from './routeoverlaymanager.js';
 
-global.Signalable = Signalable;
+const {fakeEmitterOf} = require('../../test/signals');
 
-class FakeRouteOverlay {
-    constructor(map, dungeonRoute, style, active) {
-        this.dungeonRoute = dungeonRoute;
-        this.style = style;
-        this._visible = true;
-        this._active = active;
-        this._emphasis = null;
-        this.cleanedUp = false;
-    }
+const SLOTS = c.map.routeOverlay.slots;
+const NEUTRAL_RING_COLOR = c.map.routeOverlay.neutralRingColor;
+const DIMMED_RING_OPACITY = c.map.routeOverlay.dimmedRingOpacity;
 
-    getPublicKey() {
-        return this.dungeonRoute.publicKey;
-    }
-
-    getSlot() {
-        return this.style.slot;
-    }
-
-    getStyle() {
-        return this.style;
-    }
-
-    getTitle() {
-        return this.dungeonRoute.title;
-    }
-
-    getAuthorName() {
-        return this.dungeonRoute.authorName;
-    }
-
-    getUrl() {
-        return this.dungeonRoute.url;
-    }
-
-    getPullCount() {
-        return this.dungeonRoute.killZones.length;
-    }
-
-    getEnemyForces() {
-        return this.dungeonRoute.enemyForces;
-    }
-
-    getEnemyIds() {
-        return this.dungeonRoute.enemyIds;
-    }
-
-    isVisible() {
-        return this._visible;
-    }
-
-    isShown() {
-        return this._visible && this._active;
-    }
-
-    setVisible(visible) {
-        this._visible = visible;
-    }
-
-    setActive(active) {
-        this._active = active;
-    }
-
-    getEmphasis() {
-        return this._emphasis;
-    }
-
-    setEmphasis(emphasis) {
-        this._emphasis = emphasis;
-    }
-
-    cleanup() {
-        this.cleanedUp = true;
-        this._active = false;
-    }
+/**
+ * @param {Number} slot
+ * @returns {String}
+ */
+function colorOf(slot) {
+    return SLOTS[slot].color;
 }
 
-global.RouteOverlay = FakeRouteOverlay;
-global.c = {
-    map: {
-        routeOverlay: {
-            slots: [
-                {color: '#000000', dashArray: null, chipAngle: 0},
-                {color: '#111111', dashArray: '1 1', chipAngle: 10},
-                {color: '#222222', dashArray: '2 2', chipAngle: 20},
-                {color: '#333333', dashArray: '3 3', chipAngle: 30},
-                {color: '#444444', dashArray: '4 4', chipAngle: 40},
-            ],
-            dimmedRingOpacity: 0.25,
-            neutralRingColor: '#888888',
-        },
-    },
-};
+/**
+ * @param {RouteOverlay} overlay
+ * @returns {Boolean}
+ */
+function isCleanedUp(overlay) {
+    return RouteOverlay.prototype.cleanup.mock.contexts.includes(overlay);
+}
 
-const {RouteOverlayManager} = require('./routeoverlaymanager');
+const stateSignals = fakeEmitterOf('StateManager');
+global.getState = () => ({
+    getCurrentFloor: () => ({id: 1}),
+    register: stateSignals.register.bind(stateSignals),
+    unregister: stateSignals.unregister.bind(stateSignals),
+});
+
+beforeEach(() => {
+    stateSignals._signals = new Map();
+    vi.spyOn(RouteOverlay.prototype, '_draw').mockImplementation(() => {});
+    vi.spyOn(RouteOverlay.prototype, '_clear').mockImplementation(() => {});
+    vi.spyOn(RouteOverlay.prototype, 'cleanup');
+});
+
+afterEach(() => {
+    vi.restoreAllMocks();
+});
 
 /**
  * @returns {{map: Object, refreshed: Number[]}} A map with enemies 1 to 9; enemy 9 has no visual
@@ -112,7 +57,24 @@ function makeFakeMap() {
         });
     }
 
+    const leafletMap = {
+        panes: {},
+        addLayer() {
+        },
+        removeLayer() {
+        },
+        getPane(name) {
+            return this.panes[name];
+        },
+        createPane(name) {
+            this.panes[name] = document.createElement('div');
+
+            return this.panes[name];
+        },
+    };
+
     const map = {
+        leafletMap: leafletMap,
         mapObjectGroupManager: {
             getEnemyMapObjectGroup: () => ({findMapObjectById: (id) => enemies.get(id) ?? null}),
         },
@@ -133,8 +95,7 @@ function makeRoute(publicKey, enemyIds = []) {
         authorName: 'Author',
         url: `https://keystone.guru/route/${publicKey}`,
         enemyForces: 100,
-        killZones: [{}, {}],
-        enemyIds: enemyIds,
+        killZones: [{enemies: enemyIds}, {enemies: []}],
     };
 }
 
@@ -151,7 +112,7 @@ function full(color) {
  * @returns {RouteOverlayRingArc}
  */
 function dimmed(color) {
-    return {color: color, opacity: 0.25};
+    return {color: color, opacity: DIMMED_RING_OPACITY};
 }
 
 /**
@@ -184,8 +145,8 @@ describe('RouteOverlayManager slots', () => {
         const second = manager.add(makeRoute('b'));
 
         // Assert
-        expect(first.getStyle()).toEqual({slot: 0, color: '#000000', dashArray: null, chipAngle: 0});
-        expect(second.getStyle()).toEqual({slot: 1, color: '#111111', dashArray: '1 1', chipAngle: 10});
+        expect(first.getStyle()).toEqual({slot: 0, ...SLOTS[0]});
+        expect(second.getStyle()).toEqual({slot: 1, ...SLOTS[1]});
         expect(manager.getOverlays()).toEqual([first, second]);
     });
 
@@ -201,7 +162,7 @@ describe('RouteOverlayManager slots', () => {
         const d = manager.add(makeRoute('d'));
 
         // Assert
-        expect(b.cleanedUp).toBe(true);
+        expect(isCleanedUp(b)).toBe(true);
         expect(c.getSlot()).toBe(2);
         expect(d.getSlot()).toBe(1);
         expect(manager.getOverlays().map(overlay => overlay.getPublicKey())).toEqual(['a', 'd', 'c']);
@@ -269,7 +230,7 @@ describe('RouteOverlayManager slots', () => {
 
         // Assert
         expect(manager.getOverlays()).toEqual([]);
-        expect(overlays.map(overlay => overlay.cleanedUp)).toEqual([true, true]);
+        expect(overlays.map(isCleanedUp)).toEqual([true, true]);
     });
 });
 
@@ -320,12 +281,12 @@ describe('RouteOverlayManager visibility', () => {
         // Assert
         expect(entries).toEqual([
             {
-                slot: 0, publicKey: 'a', color: '#000000', dashArray: null, title: 'Route a',
+                slot: 0, publicKey: 'a', color: colorOf(0), dashArray: SLOTS[0].dashArray, title: 'Route a',
                 authorName: 'Author', url: 'https://keystone.guru/route/a', pullCount: 2, enemyForces: 100, visible: true, emphasised: false,
                 onlyHereCount: null,
             },
             {
-                slot: 1, publicKey: 'b', color: '#111111', dashArray: '1 1', title: 'Route b',
+                slot: 1, publicKey: 'b', color: colorOf(1), dashArray: SLOTS[1].dashArray, title: 'Route b',
                 authorName: 'Author', url: 'https://keystone.guru/route/b', pullCount: 2, enemyForces: 100, visible: false, emphasised: false,
                 onlyHereCount: null,
             },
@@ -344,9 +305,9 @@ describe('RouteOverlayManager visibility', () => {
 
         // Assert
         expect(slots).toEqual([
-            {slot: 0, color: '#000000', dashArray: null, overlay: null},
-            {slot: 1, color: '#111111', dashArray: '1 1', overlay: b},
-            {slot: 2, color: '#222222', dashArray: '2 2', overlay: null},
+            {slot: 0, color: colorOf(0), dashArray: SLOTS[0].dashArray, overlay: null},
+            {slot: 1, color: colorOf(1), dashArray: SLOTS[1].dashArray, overlay: b},
+            {slot: 2, color: colorOf(2), dashArray: SLOTS[2].dashArray, overlay: null},
         ]);
     });
 });
@@ -364,9 +325,9 @@ describe('RouteOverlayManager enemy index', () => {
 
         // Assert
         expect(arcs).toEqual([
-            [full('#000000')],
-            [full('#000000'), full('#111111'), full('#222222')],
-            [full('#111111')],
+            [full(colorOf(0))],
+            [full(colorOf(0)), full(colorOf(1)), full(colorOf(2))],
+            [full(colorOf(1))],
             [],
         ]);
     });
@@ -497,8 +458,8 @@ describe('RouteOverlayManager emphasis', () => {
         manager.setEmphasis('b');
 
         // Assert
-        expect(manager.getEnemyRingArcs(1)).toEqual([dimmed('#000000')]);
-        expect(manager.getEnemyRingArcs(2)).toEqual([dimmed('#000000'), full('#111111')]);
+        expect(manager.getEnemyRingArcs(1)).toEqual([dimmed(colorOf(0))]);
+        expect(manager.getEnemyRingArcs(2)).toEqual([dimmed(colorOf(0)), full(colorOf(1))]);
     });
 
     it('setEmphasis_givenAHiddenRoute_dimsNothingUntilItIsShown', () => {
@@ -514,7 +475,7 @@ describe('RouteOverlayManager emphasis', () => {
         manager.setVisible('b', true);
 
         // Assert
-        expect(whileHidden).toEqual({emphases: [null, null], arcs: [full('#000000')]});
+        expect(whileHidden).toEqual({emphases: [null, null], arcs: [full(colorOf(0))]});
         expect(emphases(manager)).toEqual(['dimmed', 'emphasised']);
     });
 
@@ -531,7 +492,7 @@ describe('RouteOverlayManager emphasis', () => {
         // Assert
         expect(emphases(manager)).toEqual([null]);
         expect(manager.getEmphasis()).toBeNull();
-        expect(manager.getEnemyRingArcs(1)).toEqual([full('#000000')]);
+        expect(manager.getEnemyRingArcs(1)).toEqual([full(colorOf(0))]);
     });
 
     it('setEmphasis_givenARoute_refreshesOnlyTheEnemiesWhoseRingChanged', () => {
@@ -579,10 +540,10 @@ describe('RouteOverlayManager differences', () => {
 
         // Assert: the hidden route does not count
         expect([1, 2, 3, 4].map(enemyId => manager.getEnemyRingArcs(enemyId))).toEqual([
-            [full('#000000')],
-            [full('#888888')],
-            [full('#111111')],
-            [full('#888888')],
+            [full(colorOf(0))],
+            [full(NEUTRAL_RING_COLOR)],
+            [full(colorOf(1))],
+            [full(NEUTRAL_RING_COLOR)],
         ]);
         expect(manager.isShowingDifferences()).toBe(true);
     });
@@ -599,9 +560,9 @@ describe('RouteOverlayManager differences', () => {
 
         // Assert
         expect([1, 2, 3].map(enemyId => manager.getEnemyRingArcs(enemyId))).toEqual([
-            [full('#000000')],
-            [full('#888888')],
-            [dimmed('#111111')],
+            [full(colorOf(0))],
+            [full(NEUTRAL_RING_COLOR)],
+            [dimmed(colorOf(1))],
         ]);
     });
 
@@ -619,7 +580,7 @@ describe('RouteOverlayManager differences', () => {
         expect(manager.isDifferences()).toBe(true);
         expect(manager.canShowDifferences()).toBe(false);
         expect(manager.isShowingDifferences()).toBe(false);
-        expect(manager.getEnemyRingArcs(1)).toEqual([full('#000000')]);
+        expect(manager.getEnemyRingArcs(1)).toEqual([full(colorOf(0))]);
     });
 
     it('getLegendEntries_givenTheDifferencesShown_countsTheEnemiesOnlyEachShownRoutePulls', () => {
@@ -653,7 +614,7 @@ describe('RouteOverlayManager differences', () => {
 
         // Assert: enemy 1 is pulled by the same routes as before, but now by every one shown
         expect(refreshed.sort()).toEqual([1, 2]);
-        expect(manager.getEnemyRingArcs(1)).toEqual([full('#888888')]);
+        expect(manager.getEnemyRingArcs(1)).toEqual([full(NEUTRAL_RING_COLOR)]);
     });
 });
 

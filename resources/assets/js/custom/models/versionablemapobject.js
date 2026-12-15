@@ -1,7 +1,10 @@
+import {Attribute} from './attribute.js';
+import {MapObject} from './mapobject.js';
+
 /**
  * @property {Number} mapping_version_id
  */
-class VersionableMapObject extends MapObject {
+export class VersionableMapObject extends MapObject {
     constructor(map, layer, options) {
         let existingRouteSuffix = typeof options.route_suffix !== 'undefined' ? options.route_suffix : options.name;
         let mappingVersionId = getState().getMapContext().getMappingVersion().id;
@@ -25,10 +28,4 @@ class VersionableMapObject extends MapObject {
             }),
         ]);
     }
-}
-
-// Guarded export for the test runner (Vitest). This is a no-op in the browser,
-// where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {VersionableMapObject});
 }

@@ -1,16 +1,20 @@
+import {DungeonMap} from '../../dungeonmap.js';
 import {Signalable} from '../../signalable.js';
+import {MapContextLiveSession} from '../../mapcontext/mapcontextlivesession.js';
+import {LiveSessionEnemy} from '../../models/livesessionenemy.js';
+import {rawMapContext} from '../../../test/fixtures/rawMapContext.js';
 
 const {signalsOf} = require('../../../test/signals');
 // Picking overpulled enemies in a live session. EnemySelection is stubbed down to the members the selection uses;
-// the enemies are the real LiveSessionEnemy on a stub Enemy base, so their overpulled state behaves as in the app.
+// the enemies are the real LiveSessionEnemy, so their overpulled state behaves as in the app.
 
-global.Signalable = Signalable;
-global.Enemy = class Enemy extends Signalable {
-    static SIGNALS = signalsOf('Enemy');
-};
-global.KillZone = class KillZone {
-    static SIGNALS = signalsOf('KillZone');
-};
+// The selection extends EnemySelection as a bare global.
+const originalEnemySelection = global.EnemySelection;
+
+afterAll(() => {
+    global.EnemySelection = originalEnemySelection;
+});
+
 global.EnemySelection = class EnemySelection extends Signalable {
     static SIGNALS = signalsOf('EnemySelection');
 
@@ -27,29 +31,34 @@ global.EnemySelection = class EnemySelection extends Signalable {
     }
 };
 
-const {LiveSessionEnemy} = require('../../models/livesessionenemy.js');
-global.LiveSessionEnemy = LiveSessionEnemy;
 const {SelectKillZoneEnemySelectionOverpull} = require('./selectkillzoneenemyselectionoverpull.js');
 
-function makeEnemy(id, overpulledKillZoneId = null) {
-    const enemy = new LiveSessionEnemy(null, null);
+function makeEnemy(map, id, overpulledKillZoneId = null) {
+    const enemy = new LiveSessionEnemy(map, null);
     enemy.id = id;
     enemy.overpulledKillZoneId = overpulledKillZoneId;
     return enemy;
 }
 
 function arrangeSelection() {
-    const killZone = {id: 7, addOverpulledEnemy: vi.fn()};
-    const enemies = {1: makeEnemy(1), 2: makeEnemy(2, 7)};
-    const map = {
-        liveSessionStateManager: {applyCurrentState: vi.fn()},
-        mapObjectGroupManager: {getEnemyMapObjectGroup: () => ({objects: enemies})},
-    };
     const ajaxRequests = [];
     global.$.ajax = (request) => ajaxRequests.push(request);
+    const mapContext = new MapContextLiveSession(rawMapContext({
+        publicKey: 'route',
+        liveSessionPublicKey: 'session',
+        mappingVersion: {id: 1},
+    }));
     global.getState = () => ({
-        getMapContext: () => ({getPublicKey: () => 'route', getLiveSessionPublicKey: () => 'session'}),
+        getMapContext: () => mapContext,
+        getCurrentFloor: () => ({id: 1}),
     });
+    const killZone = {id: 7, addOverpulledEnemy: vi.fn()};
+    const map = Object.assign(Object.create(DungeonMap.prototype), new Signalable(), {
+        options: {factions: [], teemingOptions: []},
+        liveSessionStateManager: {applyCurrentState: vi.fn()},
+    });
+    const enemies = {1: makeEnemy(map, 1), 2: makeEnemy(map, 2, 7)};
+    map.mapObjectGroupManager = {getEnemyMapObjectGroup: () => ({objects: enemies})};
 
     return {selection: new SelectKillZoneEnemySelectionOverpull(map, killZone), killZone, enemies, map, ajaxRequests};
 }

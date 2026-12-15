@@ -1,4 +1,11 @@
 // @ts-nocheck
+import {c} from '../constants.js';
+import {KillZoneVisual} from '../killzonevisuals/killzonevisual.js';
+import {Signalable} from '../signalable.js';
+import {StateManager} from '../statemanager.js';
+import {RouteOverlayPolyline} from './routeoverlaypolyline.js';
+import {RouteOverlayPull} from './routeoverlaypull.js';
+
 /**
  * @typedef {Object} RouteOverlayStyle
  * @property {Number} slot
@@ -14,7 +21,7 @@
  *
  * It is on the map while it is both visible (the route is switched on) and active (its manager draws overlays at all).
  */
-class RouteOverlay extends Signalable {
+export class RouteOverlay extends Signalable {
     /**
      * @param {DungeonMap} map
      * @param {Object} dungeonRoute The route's map context, as /ajax/dungeonroute/{publicKey}/mapcontext returns it
@@ -513,12 +520,4 @@ class RouteOverlay extends Signalable {
 
         return name;
     }
-}
-
-// Guarded export for the test runner (Vitest). This is a no-op in the browser,
-// where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {
-        RouteOverlay,
-    });
 }

@@ -1,5 +1,5 @@
 // RouteOverlayRing is pure: angles, a CSS gradient and canvas calls on a recording context.
-const {RouteOverlayRing} = require('./routeoverlayring');
+import {RouteOverlayRing} from './routeoverlayring.js';
 
 /**
  * @param {String[]} colors

@@ -1,4 +1,10 @@
 // @ts-nocheck
+import {MAP_OBJECT_GROUP_USER_MOUSE_POSITION} from '../constants.js';
+import {LeafletIconUserMousePositionUnknown, UserMousePositionVisual} from '../iconvisuals/usermousepositionvisual.js';
+import {StateManager} from '../statemanager.js';
+import {Attribute} from './attribute.js';
+import {MapObject} from './mapobject.js';
+
 L.Draw.UserMousePosition = L.Draw.Marker.extend({
     statics: {
         TYPE: MAP_OBJECT_GROUP_USER_MOUSE_POSITION
@@ -13,7 +19,7 @@ L.Draw.UserMousePosition = L.Draw.Marker.extend({
     }
 });
 
-class UserMousePosition extends MapObject {
+export class UserMousePosition extends MapObject {
     constructor(map, layer) {
         super(map, layer, {name: 'usermouseposition'});
 
@@ -149,12 +155,4 @@ class UserMousePosition extends MapObject {
         getState().unregister(StateManager.SIGNALS.MAPZOOMLEVEL_CHANGED, this);
         this.unregister(MapObject.SIGNALS.OBJECT_CHANGED, this);
     }
-}
-
-// Guarded export for the test runner (Vitest). This is a no-op in the browser,
-// where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {
-        UserMousePosition,
-    });
 }

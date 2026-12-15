@@ -1,5 +1,15 @@
 // @ts-nocheck
-const DUNGEON_TRANSPORT_DEFAULT_MAP_ICON_TYPE_KEY = 'portal_blue';
+import {c} from '../constants.js';
+import {DungeonTransportVisual} from '../iconvisuals/dungeontransportvisual.js';
+import {LeafletIconUnknown} from '../iconvisuals/iconvisual.js';
+import {MapContextMappingVersionEdit} from '../mapcontext/mapcontextmappingversionedit.js';
+import {MapObjectGroup} from '../mapobjectgroups/mapobjectgroup.js';
+import {StateManager} from '../statemanager.js';
+import {Attribute} from './attribute.js';
+import {Icon} from './icon.js';
+import {MapObject} from './mapobject.js';
+
+export const DUNGEON_TRANSPORT_DEFAULT_MAP_ICON_TYPE_KEY = 'portal_blue';
 
 L.Draw.DungeonTransport = L.Draw.Marker.extend({
     statics: {
@@ -42,7 +52,7 @@ L.Draw.DungeonTransportPath = L.Draw.Polyline.extend({
  * @property {String|null} facade_path_vertices_json The same path on the facade, when the map shows the facade floor next
  *                                                   to the floors the path is stored on
  */
-class DungeonTransport extends Icon {
+export class DungeonTransport extends Icon {
     constructor(map, layer) {
         super(map, layer, {name: 'dungeontransport', has_route_model_binding: true});
 
@@ -509,12 +519,4 @@ class DungeonTransport extends Icon {
         getState().unregister(StateManager.SIGNALS.FLOORID_CHANGED, this);
         this._getMapObjectGroup().unregister(MapObjectGroup.SIGNALS.VISIBILITY_CHANGED, this);
     }
-}
-
-// Guarded export for the test runner (Vitest). This is a no-op in the browser,
-// where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {
-        DungeonTransport,
-    });
 }

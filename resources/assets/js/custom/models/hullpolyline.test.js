@@ -1,17 +1,9 @@
-const {signalsOf} = require('../../test/signals');
+import {HullPolyline} from './hullpolyline.js';
+
 // ---------------------------------------------------------------------------
 // HullPolyline is the base of the closed polylines that are drawn as an offset hull outside the mapping
-// editor (enemy packs, mountable areas). Follows the global-script recipe from killzone.test.js: stub the
-// base class and the util globals the hull builder calls, require the source.
+// editor (enemy packs, mountable areas).
 // ---------------------------------------------------------------------------
-
-global.Polyline = class Polyline {
-    static SIGNALS = signalsOf('Polyline');
-
-    rebindTooltip() {}
-};
-
-const {HullPolyline} = require('./hullpolyline');
 
 /**
  * @param {Object} overrides Methods to put on the instance, on top of the prototype's

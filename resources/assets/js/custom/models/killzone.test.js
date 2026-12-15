@@ -1,98 +1,21 @@
-import {getFormattedPercentage} from '../util.js';
+import {fakeMapObjectGroupManager} from '#test/fixtures/mapObjectGroupManager';
+import {c, MAP_OBJECT_GROUP_ENEMY, MAP_OBJECT_GROUP_KILLZONE, NUMBER_STYLE_PERCENTAGE} from '../constants.js';
+import {DungeonMap} from '../dungeonmap.js';
+import {KillZoneVisual} from '../killzonevisuals/killzonevisual.js';
+import {MapContextLiveSession} from '../mapcontext/mapcontextlivesession.js';
+import {Signalable} from '../signalable.js';
+import {Enemy} from './enemy.js';
+import {KillZone} from './killzone.js';
 
 const {signalsOf} = require('../../test/signals');
 // ---------------------------------------------------------------------------
-// RECIPE: testing a global-script model class (reusable for the other ~25 models)
-//
-// The model files are concatenated into one bundle in the browser, so they
-// reference collaborators as bare globals (`MapObject`, `L`, `getState`,
-// `Attribute`, the `MAP_OBJECT_GROUP_*` constants, ...) both at load time and
-// inside their methods. To exercise such a class in isolation:
-//
-//   1. Define the globals it touches at LOAD time BEFORE `require()`-ing it:
-//      - its base class (`MapObject`) as a lightweight stub that records signals
-//        instead of wiring the real event system,
-//      - a richer `L` than the shared setup provides (KillZone builds Leaflet
-//        icons / draw handlers at the top of the file),
-//      - the `MAP_OBJECT_GROUP_*` constants and an `Attribute` stub it uses.
-//      (`$`, `$.inArray`, `lang`, `getState`, `Cookies` come from the shared
-//      setup file; `getState` is overridden below with a richer fake.)
-//   2. Pass a hand-rolled fake `map` (with a `mapObjectGroupManager`) and fake
-//      `enemy` collaborators rather than constructing the whole DungeonMap.
-//   3. For heavy, DOM/Leaflet-coupled methods (e.g. `redrawConnectionsToEnemies`),
-//      replace them on the instance with `vi.fn()` to isolate the unit under test.
+// KillZone is built through its real constructor chain on a bare DungeonMap whose mapObjectGroupManager resolves
+// fake enemy collaborators. Every signal a kill zone sends is recorded on its `_sentSignals` before it is sent, so
+// tests can assert on them. Heavy, Leaflet-coupled methods (e.g. `redrawConnectionsToEnemies`) are replaced on the
+// instance with `vi.fn()` to isolate the unit under test.
 // ---------------------------------------------------------------------------
 
-// 1a. Constants referenced as bare globals by the class body.
-global.MAP_OBJECT_GROUP_ENEMY = 'enemy';
-global.MAP_OBJECT_GROUP_KILLZONE = 'killzone';
-
-// 1b. Minimal `Attribute` stub: the real one just copies its options onto itself.
-global.Attribute = class Attribute {
-    constructor(options) {
-        Object.assign(this, options);
-    }
-};
-
-// 1c. Lightweight base class. It records emitted signals on `this._signals` so
-// tests can assert on them, and provides the super-methods KillZone calls.
-global.MapObject = class MapObject {
-    static SIGNALS = signalsOf('MapObject');
-
-    constructor(map, layer = null, options = {}) {
-        this.map = map;
-        this.layer = layer;
-        this.options = options;
-        this.synced = false;
-        this._cachedAttributes = null;
-        this._signals = [];
-    }
-
-    register() {}
-
-    unregister() {}
-
-    signal(event, data) {
-        this._signals.push({event, data});
-    }
-
-    setSynced(synced) {
-        this.synced = synced;
-    }
-
-    setDefaultVisible(visible) {
-        this._defaultVisible = visible;
-    }
-
-    bindTooltip() {}
-
-    onSaveSuccess() {}
-
-    onDeleteSuccess() {}
-
-    cleanup() {}
-
-    _getAttributes() {
-        return [];
-    }
-};
-
-// 1d. KillZone builds Leaflet icons and draw handlers at load time, so `L` needs
-// more than the empty shared-setup stub.
-global.L = {
-    divIcon: () => ({}),
-    Marker: {extend: () => function () {}},
-    Draw: {
-        Marker: {extend: () => function () {}},
-        Feature: {prototype: {initialize() {}}},
-    },
-};
-
-// 1d-bis. Collaborator classes the covered methods only reference through `instanceof`.
-global.Enemy = class Enemy {
-    static SIGNALS = signalsOf('Enemy');
-};
-global.MapContextLiveSession = class MapContextLiveSession {};
+// Collaborator classes the covered methods only reference through `instanceof`.
 global.EnemySelection = class EnemySelection {
     static SIGNALS = signalsOf('EnemySelection');
 
@@ -109,9 +32,8 @@ global.EnemySelection = class EnemySelection {
     unregister() {}
 };
 
-// 1e. getState() is called from the constructor; provide a fake that satisfies
-// the event registrations it performs. The map context keeps the handler registered last
-// per event, so a test can fire the one of the kill zone it just built.
+// getState() is called from the constructor; provide a fake that satisfies the event registrations it performs. The
+// map context keeps the handler registered last per event, so a test can fire the one of the kill zone it just built.
 const fakeMapContext = {
     handlers: {},
     register(name, listener, fn) {
@@ -127,21 +49,35 @@ const fakeState = {
     getMapContext: () => currentMapContext,
     getMapZoomLevel: () => currentMapZoomLevel,
 };
-global.getState = () => fakeState;
+let originalGetState;
+const originalSignal = Signalable.prototype.signal;
 
-// 1e-bis. The zoom level at which pulls show their percentage, and lodash for the spell comparison.
-global.c = {map: {killzone: {getCurrentFloorPercentageDisplayZoom: () => 3}}};
+// Lodash for the spell comparison.
 global._ = require('lodash');
 
-// 1f. cleanup() iterates the enemy group's objects via `$.each`; the shared setup's `$`
-// stub does not define it.
+// cleanup() iterates the enemy group's objects via `$.each`; the shared setup's `$` stub does not define it.
 global.$.each = (obj, callback) => {
     Object.keys(obj ?? {}).forEach((key) => callback(key, obj[key]));
 };
 
-global.KillZoneVisual = require('../killzonevisuals/killzonevisual').KillZoneVisual;
-const {KillZone} = require('./killzone');
-const {fakeMapObjectGroupManager} = require('#test/fixtures/mapObjectGroupManager');
+beforeEach(() => {
+    originalGetState = global.getState;
+    global.getState = () => fakeState;
+    // The zoom level at which pulls show their percentage
+    vi.spyOn(c.map.killzone, 'getCurrentFloorPercentageDisplayZoom').mockReturnValue(3);
+    vi.spyOn(Signalable.prototype, 'signal').mockImplementation(function (name, data) {
+        if (this instanceof KillZone) {
+            (this._sentSignals ??= []).push({event: name, data: data});
+        }
+
+        return originalSignal.call(this, name, data);
+    });
+});
+
+afterEach(() => {
+    global.getState = originalGetState;
+    vi.restoreAllMocks();
+});
 
 /**
  * A fake enemy collaborator. Tracks its assigned kill zone and answers the classification
@@ -150,7 +86,7 @@ const {fakeMapObjectGroupManager} = require('#test/fixtures/mapObjectGroupManage
  */
 function makeFakeEnemy(id) {
     // KillZone._enemySelected() asserts `enemy instanceof Enemy`, so build off that prototype.
-    return Object.assign(new Enemy(), {
+    return Object.assign(Object.create(Enemy.prototype), {
         id,
         enemy_pack_id: null,
         _killZone: null,
@@ -225,8 +161,8 @@ function makeFakeMap(enemiesById = {}, options = {}) {
         findMapObjectById: () => null,
     };
 
-    return {
-        options: {edit: false, noUI: true},
+    return Object.assign(Object.create(DungeonMap.prototype), {
+        options: {edit: false, noUI: true, factions: [], teemingOptions: []},
         register: () => {},
         unregister: () => {},
         mapObjectGroupManager: fakeMapObjectGroupManager((name) => {
@@ -238,10 +174,10 @@ function makeFakeMap(enemiesById = {}, options = {}) {
             }
             return genericGroup;
         }),
-    };
+    });
 }
 
-const emittedSignalsOf = (killZone, event) => killZone._signals.filter((signal) => signal.event === event);
+const emittedSignalsOf = (killZone, event) => (killZone._sentSignals ?? []).filter((signal) => signal.event === event);
 
 describe('KillZone constructor', () => {
     it('constructor_givenAMap_drawsThroughAKillZoneVisualOwnedByThePull', () => {
@@ -275,7 +211,7 @@ describe('KillZone._addEnemy', () => {
     it('adds the enemy id, attaches the kill zone and signals once', () => {
         const killZone = new KillZone(makeFakeMap(), null);
         const enemy = makeFakeEnemy(42);
-        killZone._signals = [];
+        killZone._sentSignals = [];
 
         killZone._addEnemy(enemy);
 
@@ -287,7 +223,7 @@ describe('KillZone._addEnemy', () => {
     it('does not add the same enemy twice nor signal again', () => {
         const killZone = new KillZone(makeFakeMap(), null);
         const enemy = makeFakeEnemy(42);
-        killZone._signals = [];
+        killZone._sentSignals = [];
 
         killZone._addEnemy(enemy);
         killZone._addEnemy(enemy);
@@ -302,7 +238,7 @@ describe('KillZone._removeEnemy', () => {
         const enemy = makeFakeEnemy(42);
         const killZone = new KillZone(makeFakeMap({42: enemy}), null);
         killZone._addEnemy(enemy);
-        killZone._signals = [];
+        killZone._sentSignals = [];
 
         killZone._removeEnemy(enemy);
 
@@ -314,7 +250,7 @@ describe('KillZone._removeEnemy', () => {
     it('does nothing when the enemy is not part of the kill zone', () => {
         const enemy = makeFakeEnemy(42);
         const killZone = new KillZone(makeFakeMap({42: enemy}), null);
-        killZone._signals = [];
+        killZone._sentSignals = [];
 
         killZone._removeEnemy(enemy);
 
@@ -349,7 +285,7 @@ describe('KillZone.onSaveSuccess', () => {
         const killZone = new KillZone(makeFakeMap(), null);
         // Isolate from the heavy, Leaflet-coupled redraw.
         killZone.redrawConnectionsToEnemies = vi.fn();
-        killZone._signals = [];
+        killZone._sentSignals = [];
 
         killZone.onSaveSuccess({enemy_forces: 123}, true);
 
@@ -471,7 +407,7 @@ describe('KillZone._enemySelected', () => {
         const killZone = new KillZone(makeFakeMap(enemiesById), null);
         killZone.id = 5;
         killZone.redrawConnectionsToEnemies = vi.fn();
-        killZone._signals = [];
+        killZone._sentSignals = [];
 
         return killZone;
     }
@@ -497,7 +433,7 @@ describe('KillZone._enemySelected', () => {
         const pack = makeFakeEnemyPack(7, [1, 2, 3]);
         const killZone = makeSavedKillZone(pack);
         pack.forEach((enemy) => killZone._addEnemy(enemy));
-        killZone._signals = [];
+        killZone._sentSignals = [];
 
         killZone._enemySelected(enemySelectedEvent(pack[0]));
 
@@ -533,7 +469,7 @@ describe('KillZone._enemySelected guards', () => {
         const killZone = new KillZone(makeFakeMap(enemiesById), null);
         killZone.id = 5;
         killZone.redrawConnectionsToEnemies = vi.fn();
-        killZone._signals = [];
+        killZone._sentSignals = [];
 
         return killZone;
     }
@@ -615,7 +551,10 @@ describe('KillZone._mapStateChanged listener wiring', () => {
     });
 
     it('does not listen to the enemy selection in a live session on a read-only map', () => {
-        currentMapContext = Object.assign(new MapContextLiveSession(), {register: () => {}, unregister: () => {}});
+        currentMapContext = Object.assign(Object.create(MapContextLiveSession.prototype), {
+            register: () => {},
+            unregister: () => {},
+        });
         const {killZone, selection} = makeKillZoneAndItsSelection(false);
 
         killZone._mapStateChanged({data: {previousMapState: null, newMapState: selection}});
@@ -876,7 +815,7 @@ describe('KillZone._enemySelected - pulls losing pack buddies', () => {
             killZone.id = Number(id);
             killZone.redrawConnectionsToEnemies = vi.fn();
             enemyIds.forEach((enemyId) => killZone._addEnemy(enemiesById[enemyId]));
-            killZone._signals = [];
+            killZone._sentSignals = [];
             killZones[id] = killZone;
         });
 
@@ -941,35 +880,20 @@ describe('KillZone._enemySelected - pulls losing pack buddies', () => {
         // Assert
         expect(killZones[5].enemies).toEqual([]);
         expect(killZones[6].enemies).toEqual([3]);
-        expect(killZones[6]._signals).toEqual([]);
+        expect(killZones[6]._sentSignals).toEqual([]);
         expect(killZones[6]._isBulkUpdating).toBe(false);
     });
 });
 
 describe('KillZone as the owner of its visual', () => {
-    const originalC = global.c;
-
     beforeEach(() => {
-        global.NUMBER_STYLE_PERCENTAGE = 'percentage';
-        global.NUMBER_STYLE_ENEMY_FORCES = 'enemy_forces';
-        global.getFormattedPercentage = getFormattedPercentage;
-        global.KillZoneGeometry = require('../killzonevisuals/killzonegeometry').KillZoneGeometry;
         global.$.extend = (target, ...sources) => Object.assign(target, ...sources);
-        global.c = {
-            map: {
-                killzone: {
-                    getCurrentFloorPercentageDisplayZoom: () => 3,
-                    polygonOptions: {color: () => '#123456', weight: 2},
-                },
-            },
-        };
         fakeState.getCurrentFloor = () => ({id: 1});
         fakeState.getKillZonesNumberStyle = () => NUMBER_STYLE_PERCENTAGE;
         currentMapContext = {...fakeMapContext, isDungeonSpeedrunEnabled: () => false};
     });
 
     afterEach(() => {
-        global.c = originalC;
         currentMapZoomLevel = 1;
         currentMapContext = fakeMapContext;
     });
@@ -1027,7 +951,8 @@ describe('KillZone as the owner of its visual', () => {
         const result = killZone.getVisualPolygonOptions();
 
         // Assert
-        expect(result).toEqual({color: '#ff0000', fillColor: '#ff0000', weight: 2});
+        expect(result).toEqual({...c.map.killzone.polygonOptions, color: '#ff0000', fillColor: '#ff0000'});
+        expect(c.map.killzone.polygonOptions.color).not.toBe('#ff0000');
     });
 
     it('getVisualPoints_givenKillAreaOnTheCurrentFloor_includesIt', () => {

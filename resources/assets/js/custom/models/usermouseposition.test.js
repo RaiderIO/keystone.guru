@@ -1,30 +1,10 @@
-import {c, MAP_OBJECT_GROUP_USER_MOUSE_POSITION} from '../constants.js';
+import {LeafletIconUserMousePositionUnknown, UserMousePositionVisual} from '../iconvisuals/usermousepositionvisual.js';
+import {UserMousePosition} from './usermouseposition.js';
 
-const {signalsOf} = require('../../test/signals');
-// Follows the global-script recipe from dungeonfloorswitchmarker.test.js: define the globals
-// usermouseposition.js touches at load time, then require() it. The real Handlebars template is
-// compiled here so the assertions cover the markup as it ships.
+// The real Handlebars template is compiled here so the assertions cover the markup as it ships.
 const fs = require('fs');
 const path = require('path');
 const Handlebars = require('handlebars');
-
-const createdDivIcons = [];
-global.L = {
-    divIcon: (options) => {
-        createdDivIcons.push(options);
-
-        return options;
-    },
-    Marker: {extend: () => class {}},
-    Draw: {
-        Marker: {extend: () => class {}},
-        Feature: {prototype: {initialize() {}}},
-    },
-};
-global.MapObject = class MapObject {
-    static SIGNALS = signalsOf('MapObject');
-};
-global.$.extend = Object.assign;
 
 // Mirrors the helper registered in bootstrap.js, limited to the operator the template uses.
 Handlebars.registerHelper('ifCond', function (v1, operator, v2, options) {
@@ -42,18 +22,15 @@ global.Handlebars = {
     },
 };
 
+let originalGetState;
 
-global.c = c;
-global.MAP_OBJECT_GROUP_USER_MOUSE_POSITION = MAP_OBJECT_GROUP_USER_MOUSE_POSITION;
+beforeEach(() => {
+    originalGetState = global.getState;
+});
 
-const userMousePositionVisualModule = require('../iconvisuals/usermousepositionvisual');
-global.UserMousePositionVisual = userMousePositionVisualModule.UserMousePositionVisual;
-global.LeafletIconUserMousePositionUnknown = userMousePositionVisualModule.LeafletIconUserMousePositionUnknown;
-
-const {UserMousePosition} = require('./usermouseposition');
-
-// The placeholder icon a marker carries until its first real icon is rendered - the first div icon the file builds.
-const unknownIcon = createdDivIcons[0];
+afterEach(() => {
+    global.getState = originalGetState;
+});
 
 /**
  * A user mouse position on a bare prototype (Object.create), so the constructor's signal wiring does not run.
@@ -146,12 +123,12 @@ describe('UserMousePosition._refreshVisual', () => {
 
         // Assert
         expect(layer.setIcon).toHaveBeenCalledTimes(1);
-        expect(layer.setIcon.mock.calls[0][0].html).toContain('WW');
+        expect(layer.setIcon.mock.calls[0][0].options.html).toContain('WW');
     });
 
     test('refreshVisual_givenAHiddenMarkerStillOnThePlaceholderIcon_setsTheRenderedIcon', () => {
         // Arrange
-        const {userMousePosition, layer} = buildUserMousePosition({visible: false, layerIcon: unknownIcon});
+        const {userMousePosition, layer} = buildUserMousePosition({visible: false, layerIcon: LeafletIconUserMousePositionUnknown});
 
         // Act
         userMousePosition._refreshVisual();
@@ -175,7 +152,6 @@ describe('UserMousePosition._refreshVisual', () => {
 describe('UserMousePosition.setPosition', () => {
     test('setPosition_givenAPosition_storesItAndMovesTheMarker', () => {
         // Arrange
-        global.L.latLng = (lat, lng) => ({lat, lng});
         const {userMousePosition, layer} = buildUserMousePosition();
 
         // Act

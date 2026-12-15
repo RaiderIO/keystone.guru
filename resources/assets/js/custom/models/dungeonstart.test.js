@@ -1,49 +1,17 @@
-const {signalsOf} = require('../../test/signals');
+import {c} from '../constants.js';
+import {DungeonMap} from '../dungeonmap.js';
+import {DungeonStartVisual} from '../iconvisuals/dungeonstartvisual.js';
+import {MapContextMappingVersionEdit} from '../mapcontext/mapcontextmappingversionedit.js';
+import {DungeonStart} from './dungeonstart.js';
+import {VersionableMapObject} from './versionablemapobject.js';
+
 // ---------------------------------------------------------------------------
-// Follows the global-script model recipe documented at the top of killzone.test.js: define the globals
-// dungeonstart.js touches at LOAD time before require()-ing it, then hand the class fake collaborators
-// instead of building a real DungeonMap.
+// DungeonStart is built through its real constructor chain on a bare DungeonMap and stand-in map contexts.
 // ---------------------------------------------------------------------------
 
-global.L = {
-    divIcon: function (options) {
-        return {options};
-    },
-    Marker: {extend: (o) => o},
-    Draw: {
-        Marker: {extend: () => function () {}},
-        Feature: {prototype: {initialize() {}}},
-    },
-};
-
-global.MapContextMappingVersionEdit = class MapContextMappingVersionEdit {
-    getDungeonSelectValues(includeCurrentDungeon) {
-        return includeCurrentDungeon === false
-            ? [{id: 80, name: 'The Deadmines'}]
-            : [{id: 80, name: 'The Deadmines'}, {id: 1, name: 'The Current Dungeon'}];
-    }
-
-    getDungeonStartNavigation() {
-        return null;
-    }
-};
 global.EditMapState = class EditMapState {
 };
 global.DeleteMapState = class DeleteMapState {
-};
-
-global.Attribute = class Attribute {
-    constructor(options) {
-        this.options = options;
-        this.name = options.name;
-    }
-};
-
-global.c = {
-    map: {
-        mapicon: {calculateSize: (value) => value},
-        sanitizeText: (text) => text,
-    },
 };
 
 global.Handlebars = {
@@ -59,46 +27,38 @@ global.lang = {
 };
 
 let mapContext = null;
-global.getState = () => ({
-    getMapContext: () => mapContext,
-    getCurrentFloor: () => ({id: 7}),
-    register: () => {},
-    unregister: () => {},
+let originalGetState;
+
+beforeEach(() => {
+    originalGetState = global.getState;
+    global.getState = () => ({
+        getMapContext: () => mapContext,
+        getCurrentFloor: () => ({id: 7}),
+        register: () => {},
+        unregister: () => {},
+    });
+    vi.spyOn(c.map.mapicon, 'calculateSize').mockImplementation((value) => value);
+    vi.spyOn(c.map, 'sanitizeText').mockImplementation((text) => text);
 });
 
-// Lightweight immediate base class standing in for VersionableMapObject, providing only what DungeonStart
-// calls on `super`/`this`.
-global.VersionableMapObject = class VersionableMapObject {
-    static SIGNALS = signalsOf('VersionableMapObject');
+afterEach(() => {
+    global.getState = originalGetState;
+});
 
-    constructor(map, layer = null, options = {}) {
-        this.map = map;
-        this.layer = layer;
-        this.options = options;
-        this._cachedAttributes = null;
-        this.comment = null;
-    }
-
-    _getAttributes() {
-        return [new Attribute({name: 'mapping_version_id', edit: false})];
-    }
-
-    register() {}
-
-    unregister() {}
-
-    unbindTooltip() {}
-
-    onLayerInit() {}
-
-    cleanup() {}
-};
-
-const dungeonStartVisualModule = require('../iconvisuals/dungeonstartvisual');
-global.DungeonStartVisual = dungeonStartVisualModule.DungeonStartVisual;
-global.LeafletDungeonStartIcon = dungeonStartVisualModule.LeafletDungeonStartIcon;
-
-const {DungeonStart} = require('./dungeonstart.js');
+/**
+ * The mapping editor's map context, where dungeon starts are edited.
+ *
+ * @returns {MapContextMappingVersionEdit}
+ */
+function mappingVersionEditContext() {
+    return Object.assign(Object.create(MapContextMappingVersionEdit.prototype), {
+        getMappingVersion: () => ({id: 1}),
+        getDungeonSelectValues: (includeCurrentDungeon) => includeCurrentDungeon === false
+            ? [{id: 80, name: 'The Deadmines'}]
+            : [{id: 80, name: 'The Deadmines'}, {id: 1, name: 'The Current Dungeon'}],
+        getDungeonStartNavigation: () => null,
+    });
+}
 
 /**
  * @returns {{icon: Object|null, tooltip: String|null, setIcon: Function, bindTooltip: Function, getLatLng: Function}}
@@ -119,6 +79,9 @@ function fakeLayer() {
         bindTooltip(text) {
             this.tooltip = text;
         },
+        unbindTooltip() {
+            this.tooltip = null;
+        },
         getLatLng: () => ({lat: 1, lng: 2}),
     };
 }
@@ -131,6 +94,7 @@ function fakeLayer() {
  */
 function exploreContext(navigationById = {}) {
     return {
+        getMappingVersion: () => ({id: 1}),
         getDungeonStartNavigation: (dungeonStartId) => navigationById[dungeonStartId] ?? null,
     };
 }
@@ -143,18 +107,20 @@ function exploreContext(navigationById = {}) {
 function buildDungeonStart(context, mapState = null) {
     mapContext = context;
 
-    return new DungeonStart({
-        options: {assetsBaseUrl: 'https://assets'},
+    const map = Object.assign(Object.create(DungeonMap.prototype), {
+        options: {assetsBaseUrl: 'https://assets', factions: [], teemingOptions: []},
         register: () => {},
         unregister: () => {},
         getMapState: () => mapState,
-    }, fakeLayer());
+    });
+
+    return new DungeonStart(map, fakeLayer());
 }
 
 describe('DungeonStart', () => {
     it('constructor_givenAnyContext_isNotAMapIcon', () => {
         // Arrange & Act
-        const dungeonStart = buildDungeonStart(new MapContextMappingVersionEdit());
+        const dungeonStart = buildDungeonStart(mappingVersionEditContext());
 
         // Assert
         expect(dungeonStart.options.name).toBe('dungeonstart');
@@ -164,15 +130,18 @@ describe('DungeonStart', () => {
 
     it('_getAttributes_givenAnyContext_returnsTheDungeonStartFields', () => {
         // Arrange
-        const dungeonStart = buildDungeonStart(new MapContextMappingVersionEdit());
+        const dungeonStart = buildDungeonStart(mappingVersionEditContext());
 
         // Act
         const attributes = dungeonStart._getAttributes(true);
 
         // Assert
+        const versionableAttributeNames = VersionableMapObject.prototype._getAttributes.call(dungeonStart, true)
+            .map((attribute) => attribute.name);
+        expect(versionableAttributeNames).toContain('mapping_version_id');
         expect(attributes.map((attribute) => attribute.name)).toEqual(
             [
-                'mapping_version_id', 'floor_id', 'target_dungeon_id', 'comment', 'raid',
+                ...versionableAttributeNames, 'floor_id', 'target_dungeon_id', 'comment', 'raid',
                 'min_suggested_level', 'max_suggested_level', 'lat', 'lng',
             ],
         );
@@ -197,7 +166,7 @@ describe('DungeonStart', () => {
 
     it('onLayerInit_givenNoMapState_rendersTheDungeonStartImage', () => {
         // Arrange
-        const dungeonStart = buildDungeonStart(new MapContextMappingVersionEdit());
+        const dungeonStart = buildDungeonStart(mappingVersionEditContext());
 
         // Act
         dungeonStart.onLayerInit();
@@ -212,7 +181,7 @@ describe('DungeonStart', () => {
 
     it('onLayerInit_givenRaidStart_rendersTheRaidStartImage', () => {
         // Arrange
-        const dungeonStart = buildDungeonStart(new MapContextMappingVersionEdit());
+        const dungeonStart = buildDungeonStart(mappingVersionEditContext());
         dungeonStart.raid = true;
 
         // Act
@@ -227,7 +196,7 @@ describe('DungeonStart', () => {
 
     it('onLayerInit_givenEditMapStateInMappingVersionEdit_rendersTheSelectedImage', () => {
         // Arrange
-        const dungeonStart = buildDungeonStart(new MapContextMappingVersionEdit(), new EditMapState());
+        const dungeonStart = buildDungeonStart(mappingVersionEditContext(), new EditMapState());
 
         // Act
         dungeonStart.onLayerInit();
@@ -240,7 +209,7 @@ describe('DungeonStart', () => {
 
     it('onLayerInit_givenDeleteMapStateInMappingVersionEdit_rendersTheDeleteSelectedImage', () => {
         // Arrange
-        const dungeonStart = buildDungeonStart(new MapContextMappingVersionEdit(), new DeleteMapState());
+        const dungeonStart = buildDungeonStart(mappingVersionEditContext(), new DeleteMapState());
 
         // Act
         dungeonStart.onLayerInit();
@@ -270,7 +239,7 @@ describe('DungeonStart', () => {
 
     it('refreshVisual_givenAStart_hasItsVisualRedrawIt', () => {
         // Arrange
-        const dungeonStart = buildDungeonStart(new MapContextMappingVersionEdit());
+        const dungeonStart = buildDungeonStart(mappingVersionEditContext());
         dungeonStart.visual.refresh = vi.fn();
 
         // Act
@@ -284,7 +253,7 @@ describe('DungeonStart', () => {
 
     it('refreshVisual_givenNoLayer_doesNothing', () => {
         // Arrange
-        const dungeonStart = buildDungeonStart(new MapContextMappingVersionEdit());
+        const dungeonStart = buildDungeonStart(mappingVersionEditContext());
         dungeonStart.layer = null;
 
         // Act + Assert
@@ -293,7 +262,8 @@ describe('DungeonStart', () => {
 
     it('bindTooltip_givenNoComment_usesTheDefaultTooltip', () => {
         // Arrange
-        const dungeonStart = buildDungeonStart(new MapContextMappingVersionEdit());
+        const dungeonStart = buildDungeonStart(mappingVersionEditContext());
+        dungeonStart.comment = null;
 
         // Act
         dungeonStart.bindTooltip();
@@ -304,7 +274,7 @@ describe('DungeonStart', () => {
 
     it('bindTooltip_givenEmptyComment_usesTheDefaultTooltip', () => {
         // Arrange
-        const dungeonStart = buildDungeonStart(new MapContextMappingVersionEdit());
+        const dungeonStart = buildDungeonStart(mappingVersionEditContext());
         dungeonStart.comment = '';
 
         // Act
@@ -316,7 +286,7 @@ describe('DungeonStart', () => {
 
     it('bindTooltip_givenRaidStartWithoutComment_usesTheRaidTooltip', () => {
         // Arrange
-        const dungeonStart = buildDungeonStart(new MapContextMappingVersionEdit());
+        const dungeonStart = buildDungeonStart(mappingVersionEditContext());
         dungeonStart.raid = true;
 
         // Act
@@ -328,7 +298,7 @@ describe('DungeonStart', () => {
 
     it('bindTooltip_givenAnyText_sanitizesItBeforeBinding', () => {
         // Arrange
-        const dungeonStart = buildDungeonStart(new MapContextMappingVersionEdit());
+        const dungeonStart = buildDungeonStart(mappingVersionEditContext());
         dungeonStart.comment = '<b>Exit</b>';
         vi.spyOn(c.map, 'sanitizeText').mockImplementation((text) => `sanitized(${text})`);
 
@@ -341,7 +311,7 @@ describe('DungeonStart', () => {
 
     it('bindTooltip_givenComment_translatesTheComment', () => {
         // Arrange
-        const dungeonStart = buildDungeonStart(new MapContextMappingVersionEdit());
+        const dungeonStart = buildDungeonStart(mappingVersionEditContext());
         dungeonStart.comment = 'mapping.map_icons.sl.plaguefall.exit';
 
         // Act
@@ -420,7 +390,7 @@ describe('DungeonStart', () => {
 
     it('bindTooltip_givenNoNavigationAndSuggestedLevels_addsTheLevelRangeToTheDefaultTooltip', () => {
         // Arrange
-        const dungeonStart = buildDungeonStart(new MapContextMappingVersionEdit());
+        const dungeonStart = buildDungeonStart(mappingVersionEditContext());
         dungeonStart.min_suggested_level = 13;
         dungeonStart.max_suggested_level = 18;
 
@@ -461,7 +431,7 @@ describe('DungeonStart', () => {
         [null, null, null],
     ])('getSuggestedLevelText_givenMin%sAndMax%s_returnsTheMatchingText', (min, max, expected) => {
         // Arrange
-        const dungeonStart = buildDungeonStart(new MapContextMappingVersionEdit());
+        const dungeonStart = buildDungeonStart(mappingVersionEditContext());
         dungeonStart.min_suggested_level = min;
         dungeonStart.max_suggested_level = max;
 
@@ -527,7 +497,7 @@ describe('DungeonStart', () => {
 
     it('isEditable_givenMappingVersionEditContext_returnsTrue', () => {
         // Arrange
-        const dungeonStart = buildDungeonStart(new MapContextMappingVersionEdit());
+        const dungeonStart = buildDungeonStart(mappingVersionEditContext());
 
         // Act & Assert
         expect(dungeonStart.isEditable()).toBe(true);
@@ -536,7 +506,7 @@ describe('DungeonStart', () => {
 
     it('isEditable_givenAnyOtherContext_returnsFalse', () => {
         // Arrange
-        const dungeonStart = buildDungeonStart({});
+        const dungeonStart = buildDungeonStart({getMappingVersion: () => ({id: 1})});
 
         // Act & Assert
         expect(dungeonStart.isEditable()).toBe(false);

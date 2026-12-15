@@ -1,4 +1,6 @@
 // @ts-nocheck
+import {HullPolylineVisual} from './hullpolylinevisual.js';
+
 /**
  * What an {@see EnemyPackVisual} asks of the pack it draws, on top of {@see PolylineVisualOwner}.
  *
@@ -10,7 +12,7 @@
 /**
  * Draws an enemy pack: the offset hull around its visible enemies, which tells the pack when it is clicked.
  */
-class EnemyPackVisual extends HullPolylineVisual {
+export class EnemyPackVisual extends HullPolylineVisual {
     /**
      * @inheritDoc
      */
@@ -24,12 +26,4 @@ class EnemyPackVisual extends HullPolylineVisual {
 
         return result;
     }
-}
-
-// Guarded export for the test runner (Vitest). This is a no-op in the browser,
-// where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {
-        EnemyPackVisual,
-    });
 }

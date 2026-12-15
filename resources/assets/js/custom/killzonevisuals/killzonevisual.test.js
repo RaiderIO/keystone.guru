@@ -1,9 +1,14 @@
+// ---------------------------------------------------------------------------
+// KillZoneVisual draws a pull's outline and label from what its owner tells it. Leaflet, the map states and the
+// Handlebars template are recording stand-ins, the outline is stubbed on the real KillZoneGeometry, and the owner and
+// map are hand-rolled fakes.
+// ---------------------------------------------------------------------------
+import {c} from '../constants.js';
+import {MapContextLiveSession} from '../mapcontext/mapcontextlivesession.js';
+import {KillZoneGeometry} from './killzonegeometry.js';
+import {KillZoneVisual} from './killzonevisual.js';
+
 const {signalsOf} = require('../../test/signals');
-// ---------------------------------------------------------------------------
-// KillZoneVisual draws a pull's outline and label from what its owner tells it. Follows the global-script
-// recipe from killzone.test.js: Leaflet, the map states and the Handlebars template are recording
-// stand-ins, the owner and map are hand-rolled fakes.
-// ---------------------------------------------------------------------------
 
 /**
  * A layer that records what was bound to it and lets a test fire its click handler.
@@ -83,9 +88,6 @@ global.DeleteMapState = class DeleteMapState extends FakeMapState {
 };
 global.RaidMarkerSelectMapState = class RaidMarkerSelectMapState extends FakeMapState {
 };
-global.MapContextLiveSession = class MapContextLiveSession {
-};
-
 global.$.extend = (target, ...sources) => Object.assign(target, ...sources);
 global.Handlebars = {
     templates: {
@@ -93,24 +95,23 @@ global.Handlebars = {
         map_chip: (data) => `chip ${data.tooltipText}|${data.pull_color}`,
     },
 };
-global.getHandlebarsDefaultVariables = () => ({});
-global.isColorDark = (color) => color === '#000000';
-global.hull = (points) => points;
-global.createOffsetPolygon = (vertices, margin) => vertices.map((vertex) => [vertex.lat - margin, vertex.lng + margin]);
-global.c = {
-    map: {
-        killzone: {
-            arcSegments: () => 5,
-            polygonOptionsSelected: {dashArray: [10, 20], pulseColorLight: '#FFF', pulseColorDark: '#000'},
-        },
-    },
-};
 
 let currentMapContext = {};
-global.getState = () => ({getMapContext: () => currentMapContext});
+global.getState = () => ({getMapContext: () => currentMapContext, isMapAdmin: () => false});
 
-global.KillZoneGeometry = require('./killzonegeometry').KillZoneGeometry;
-const {KillZoneVisual} = require('./killzonevisual');
+beforeEach(() => {
+    vi.stubGlobal('isUserAdmin', false);
+    vi.stubGlobal('csrfToken', 'csrf');
+    // Pushes every point out by the margin, so a test can tell the outline from its points
+    vi.spyOn(KillZoneGeometry, 'getOutline').mockImplementation((latLngs, margin) =>
+        latLngs.length <= 1 ? null : latLngs.map(([lat, lng]) => [lat - margin, lng + margin])
+    );
+});
+
+afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+});
 
 /**
  * @param {Object} options
@@ -229,10 +230,8 @@ describe('KillZoneVisual.redraw', () => {
         expect(visual.enemiesLayer.options).toEqual({
             color: '#000000',
             fillColor: '#000000',
-            dashArray: [10, 20],
-            pulseColorLight: '#FFF',
-            pulseColorDark: '#000',
-            pulseColor: '#FFF',
+            ...c.map.killzone.polygonOptionsSelected,
+            pulseColor: c.map.killzone.polygonOptionsSelected.pulseColorLight,
         });
         expect(visual.enemiesLayer.tooltip).toBeNull();
     });
@@ -424,7 +423,7 @@ describe('KillZoneVisual click', () => {
         // Arrange
         const owner = makeFakeOwner();
         const map = makeFakeMap({edit: true});
-        currentMapContext = new MapContextLiveSession();
+        currentMapContext = Object.create(MapContextLiveSession.prototype);
 
         // Act
         drawAndClick(map, owner);

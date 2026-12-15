@@ -1,3 +1,7 @@
+import {c} from '../constants.js';
+import {PolylineVisual} from '../polylinevisuals/polylinevisual.js';
+import {Polyline} from './polyline.js';
+
 L.Draw.Arrow = L.Draw.Polyline.extend({
     statics: {
         TYPE: 'arrow'
@@ -32,7 +36,7 @@ L.Draw.Arrow.prototype._getTooltipText = function () {
     return labelText;
 };
 
-class Arrow extends Polyline {
+export class Arrow extends Polyline {
     constructor(map, layer) {
         super(map, layer, {name: 'arrow', has_route_model_binding: true, ignore_mapping_version_suffix: true});
 
@@ -75,10 +79,4 @@ class Arrow extends Polyline {
     toString() {
         return 'Arrow';
     }
-}
-
-// Guarded export for the test runner (Vitest). This is a no-op in the browser,
-// where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module, {exports: Arrow});
 }

@@ -1,11 +1,12 @@
-import {DUNGEON_DIFFICULTIES} from '../constants.js';
+import {MAP_OBJECT_GROUP_ENEMY} from '../constants.js';
+import {DungeonMap} from '../dungeonmap.js';
+import {Enemy} from './enemy.js';
 
-const {signalsOf} = require('../../test/signals');
+const {fakeMapObjectGroupManager} = require('#test/fixtures/mapObjectGroupManager');
+
 // ---------------------------------------------------------------------------
-// Regression coverage for #3670, following the global-script model recipe
-// documented at the top of killzone.test.js: define the globals enemy.js touches
-// at LOAD time before require()-ing it, then hand the class fake collaborators
-// instead of building a real DungeonMap.
+// Regression coverage for Enemy's tooltip, popup and raid marker hint. The real Enemy runs on a fake
+// DungeonMap and a fake state.
 //
 // Enemy#bindTooltip() only rebinds when the rendered text changed. That guard
 // checked the text but not whether a tooltip was actually bound, so any code
@@ -15,128 +16,65 @@ const {signalsOf} = require('../../test/signals');
 // and nothing was ever rebound.
 // ---------------------------------------------------------------------------
 
-// 1a. Leaflet: enemy.js builds div icons and draw handlers at load time.
-global.L = {
-    divIcon: function () {
-    },
-    Marker: {extend: () => function () {}},
-    Draw: {
-        Marker: {extend: () => function () {}},
-        Feature: {prototype: {initialize() {}}},
-    },
-    DomEvent: {preventDefault: () => {}},
-};
+/**
+ * The map states enemy.js reaches as bare globals. The fake maps below never return an instance of
+ * either unless a test sets one, so the tooltip is always considered enabled.
+ */
+class MapState {
+}
 
-// 1b. Map states referenced by the constructor and by bindTooltip(). The fake map below never
-// returns an instance of either, so the tooltip is always considered enabled.
-global.MapState = class MapState {};
-global.EditMapState = class EditMapState extends global.MapState {};
-global.EnemySelection = class EnemySelection extends global.MapState {
-    static SIGNALS = signalsOf('EnemySelection');
-};
+class EnemySelection extends MapState {
+}
 
-// 1c. Lightweight base class standing in for VersionableMapObject -> MapObject, providing only
-// what Enemy calls on `super` / `this`. unbindTooltip() mirrors the real MapObject implementation,
-// which forwards to the layer without touching tooltipText - that asymmetry is the bug under test.
-// _assignPopup() likewise mirrors MapObject#_assignPopup (mapobject.js): unbind first, then bind
-// again only when the map is editable and this object wants a popup.
-global.VersionableMapObject = class VersionableMapObject {
-    static SIGNALS = signalsOf('VersionableMapObject');
+/**
+ * Only ever used through `instanceof` (raid markers are not available on the admin mapping page).
+ */
+class AdminEnemy extends Enemy {
+}
 
-    constructor(map, layer = null, options = {}) {
-        this.map = map;
-        this.layer = layer;
-        this.options = options;
-        this.id = 0;
-        this._cachedAttributes = null;
-    }
+/**
+ * A fake state whose map context carries what the Enemy constructor and its attributes read.
+ *
+ * @param {Object} mapContext Members added to (or replacing those of) the map context.
+ * @returns {Object}
+ */
+function makeFakeState(mapContext = {}) {
+    const fakeMapContext = {
+        register: () => {},
+        getMappingVersion: () => ({id: 1}),
+        ...mapContext,
+    };
 
-    register() {
-    }
+    return {
+        isMapAdmin: () => false,
+        getCurrentFloor: () => ({id: 1}),
+        getMapContext: () => fakeMapContext,
+    };
+}
 
-    unregister() {
-    }
-
-    _getAttributes() {
-        return [];
-    }
-
-    signal() {
-    }
-
-    onLayerInit() {
-    }
-
-    unbindTooltip() {
-        this.layer.unbindTooltip();
-    }
-
-    isEditableByPopup() {
-        return true;
-    }
-
-    _getPopupHtml() {
-        return '<div>popup</div>';
-    }
-
-    _assignPopup(layer = null) {
-        if (layer === null) {
-            layer = this.layer;
-        }
-
-        if (layer !== null) {
-            layer.off('popupopen');
-            layer.unbindPopup();
-
-            if (this.map.options.edit && this.isEditable() && this.isEditableByPopup()) {
-                layer.bindPopup(this._getPopupHtml(), {});
-                layer.on('popupopen', () => {
-                });
-            }
-        }
-    }
-};
-
-// 1d. Handlebars template + default variables used to render the tooltip body. The template echoes
-// the name so a test can change the rendered text by changing the npc, and renders the raid marker
-// shortcut hint the same way the real template does - conditionally on show_raid_marker_shortcut.
-global.Handlebars = {
-    templates: {
-        enemy_tooltip_template: (data) =>
-            `<div>${data.name}</div>${data.show_raid_marker_shortcut ? '<div>shift+right-click</div>' : ''}`,
-    },
-};
-global.getHandlebarsDefaultVariables = () => ({});
-
-// 1e. The shared setup's `$` stub has no extend().
-global.$.extend = Object.assign;
-
-global.getState = () => ({
-    getMapContext: () => ({register: () => {}}),
+beforeEach(() => {
+    vi.stubGlobal('MapState', MapState);
+    vi.stubGlobal('EnemySelection', EnemySelection);
+    vi.stubGlobal('AdminEnemy', AdminEnemy);
+    // The Handlebars template that renders the tooltip body echoes the name so a test can change the rendered text
+    // by changing the npc, and renders the raid marker shortcut hint the same way the real template does -
+    // conditionally on show_raid_marker_shortcut.
+    vi.stubGlobal('Handlebars', {
+        templates: {
+            enemy_tooltip_template: (data) =>
+                `<div>${data.name}</div>${data.show_raid_marker_shortcut ? '<div>shift+right-click</div>' : ''}`,
+        },
+    });
+    // getHandlebarsDefaultVariables() reads these sitescripts globals.
+    vi.stubGlobal('isUserAdmin', false);
+    vi.stubGlobal('csrfToken', 'csrf');
+    vi.stubGlobal('getState', () => makeFakeState());
 });
 
-const {Enemy} = require('./enemy');
-
-// 1f. Only ever used through `instanceof` (raid markers are not available on the admin mapping page).
-global.AdminEnemy = class AdminEnemy extends Enemy {
-};
-
-// 1g. What Enemy#_getAttributes() reads: Attribute just copies its options onto itself, the seasonal types only
-// need to exist, and the difficulty list is the real one from constants.js.
-global.Attribute = class Attribute {
-    constructor(options) {
-        Object.assign(this, options);
-    }
-};
-[
-    'ENEMY_SEASONAL_TYPE_AWAKENED', 'ENEMY_SEASONAL_TYPE_BEGUILING', 'ENEMY_SEASONAL_TYPE_ENCRYPTED',
-    'ENEMY_SEASONAL_TYPE_INSPIRING', 'ENEMY_SEASONAL_TYPE_MDT_PLACEHOLDER', 'ENEMY_SEASONAL_TYPE_NO_SHROUDED',
-    'ENEMY_SEASONAL_TYPE_REQUIRES_ACTIVATION', 'ENEMY_SEASONAL_TYPE_SHROUDED', 'ENEMY_SEASONAL_TYPE_SHROUDED_ZUL_GAMUX',
-    'ENEMY_SEASONAL_TYPE_TORMENTED',
-].forEach((name) => {
-    global[name] = name.toLowerCase();
+afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
 });
-global.DUNGEON_DIFFICULTIES = DUNGEON_DIFFICULTIES;
 
 /**
  * A fake Leaflet layer mirroring Leaflet's own tooltip semantics: getTooltip() is undefined before
@@ -165,25 +103,24 @@ function makeFakeLayer() {
  * @param {Object|null} canvasPath
  */
 function makeFakeMapObjectGroupManager(canvasPath = null) {
-    return {
-        getEnemyMapObjectGroup: () => ({
-            isCanvasRendered: () => canvasPath !== null,
-            getCanvasPath: () => canvasPath,
-        }),
-    };
+    return fakeMapObjectGroupManager((name) => name === MAP_OBJECT_GROUP_ENEMY ? {
+        isCanvasRendered: () => canvasPath !== null,
+        getCanvasPath: () => canvasPath,
+    } : null);
 }
 
 /**
  * A fake DungeonMap exposing only what Enemy touches: an event bus, edit/state accessors.
  */
 function makeFakeMap(canvasPath = null) {
-    return {
+    // Built on the real prototype: MapObject asserts `map instanceof DungeonMap`.
+    return Object.assign(Object.create(DungeonMap.prototype), {
         mapObjectGroupManager: makeFakeMapObjectGroupManager(canvasPath),
         options: {edit: false},
         register: () => {},
         unregister: () => {},
         getMapState: () => null,
-    };
+    });
 }
 
 /**
@@ -295,7 +232,7 @@ function makeFakePopupLayer() {
  * exactly as DungeonMap does.
  */
 function makeFakeEditMap(canvasPath = null) {
-    return {
+    return Object.assign(Object.create(DungeonMap.prototype), {
         mapObjectGroupManager: makeFakeMapObjectGroupManager(canvasPath),
         options: {edit: true},
         _mapState: null,
@@ -316,7 +253,7 @@ function makeFakeEditMap(canvasPath = null) {
                 fn({data: {newMapState: mapState}});
             }
         },
-    };
+    });
 }
 
 /**
@@ -331,6 +268,8 @@ function makeEditableEnemy() {
     enemy.npc = {id: 1, name: 'Murkbrine Shorerunner'};
     enemy.getVisualData = () => ({info: [], custom: []});
     enemy.isEditable = () => true;
+    // The edit form's markup is irrelevant to whether a popup gets bound.
+    enemy._getPopupHtml = () => '<div>popup</div>';
 
     return {enemy, layer, map};
 }
@@ -350,7 +289,7 @@ describe('Enemy#_assignPopup during a map state', () => {
     test('_assignPopup_givenAnActiveMapState_leavesThePopupUnbound', () => {
         // Arrange: the enemy was saved while an enemy selection is running (setSynced -> _assignPopup)
         const {enemy, layer, map} = makeEditableEnemy();
-        map.setMapState(new global.MapState());
+        map.setMapState(new MapState());
 
         // Act
         enemy._assignPopup();
@@ -367,7 +306,7 @@ describe('Enemy#_assignPopup during a map state', () => {
         expect(layer.getPopup()).not.toBeNull();
 
         // Act
-        map.setMapState(new global.MapState());
+        map.setMapState(new MapState());
         enemy._assignPopup();
 
         // Assert
@@ -383,7 +322,7 @@ describe('Enemy#_assignPopup during a map state', () => {
         expect(enemy.isPopupEnabled).toBe(false);
 
         // Act: the mapper hits "Select enemies"
-        map.setMapState(new global.MapState());
+        map.setMapState(new MapState());
 
         // Assert: the old `!enabled && this.isPopupEnabled` guard short-circuited here, leaving the
         // popup bound - so the first enemy click of the selection opened it.
@@ -393,7 +332,7 @@ describe('Enemy#_assignPopup during a map state', () => {
     test('_assignPopup_givenTheMapStateEnded_bindsThePopupAgain', () => {
         // Arrange: a save during the selection must not leave the popup dead afterwards
         const {enemy, layer, map} = makeEditableEnemy();
-        map.setMapState(new global.MapState());
+        map.setMapState(new MapState());
         enemy._assignPopup();
         expect(layer.getPopup()).toBeNull();
 
@@ -438,7 +377,7 @@ describe('Enemy raid marker shortcut hint (#3703)', () => {
         expect(enemy.supportsRaidMarkerMenu()).toBe(true);
 
         // Act
-        map.setMapState(new global.MapState());
+        map.setMapState(new MapState());
 
         // Assert: the tooltip hint is built from this, so it must not follow the map state
         expect(enemy.supportsRaidMarkerMenu()).toBe(true);
@@ -449,7 +388,7 @@ describe('Enemy raid marker shortcut hint (#3703)', () => {
         const {enemy, map} = makeRaidMarkerEnemy();
 
         // Act
-        map.setMapState(new global.MapState());
+        map.setMapState(new MapState());
 
         // Assert: opening a second circle menu on top of the current one stays blocked
         expect(enemy.canOpenRaidMarkerMenu()).toBe(false);
@@ -463,7 +402,7 @@ describe('Enemy raid marker shortcut hint (#3703)', () => {
 
         // Act: something rebinds the tooltip while a map state is still active - a floor switch
         // during a selection, or the circle menu's own select callback before #3703 removed it
-        map.setMapState(new global.MapState());
+        map.setMapState(new MapState());
         enemy.npc = {id: 2, name: 'Deathwhisper Necrolyte'};
         enemy.bindTooltip();
         map.setMapState(null);
@@ -482,7 +421,7 @@ describe('Enemy raid marker shortcut hint (#3703)', () => {
 
     test('supportsRaidMarkerMenu_givenAnAdminEnemy_returnsFalse', () => {
         // Arrange
-        const adminEnemy = new global.AdminEnemy(makeFakeEditMap(), makeFakePopupLayer());
+        const adminEnemy = new AdminEnemy(makeFakeEditMap(), makeFakePopupLayer());
 
         // Act / Assert: raid markers do not exist on the admin mapping page
         expect(adminEnemy.supportsRaidMarkerMenu()).toBe(false);
@@ -492,13 +431,6 @@ describe('Enemy raid marker shortcut hint (#3703)', () => {
 // ---------------------------------------------------------------------------
 // Enemy#getWowheadLinkForGameVersion: the map's spell links open Wowhead in the visitor's language.
 // ---------------------------------------------------------------------------
-
-// Constants referenced as bare globals, with their real values from constants.js.
-global.GAME_VERSION_WOTLK = 'wotlk';
-global.GAME_VERSION_CLASSIC_ERA = 'classic';
-global.GAME_VERSION_TBC = 'tbc';
-global.GAME_VERSION_SOD = 'sod';
-global.WOWHEAD_LOCALE_PATHS = {de_DE: 'de', es_MX: 'mx', zh_CN: 'cn'};
 
 describe('Enemy#getWowheadLinkForGameVersion', () => {
     const originalGetLocale = globalThis.lang.getLocale;
@@ -649,7 +581,7 @@ describe('Enemy on the enemy canvas (#5185)', () => {
         const {enemy, canvasPath, map, signals} = makeCanvasEnemy();
         enemy.onLayerInit();
         enemy.selectable = true;
-        map._mapState = new global.EnemySelection();
+        map._mapState = new EnemySelection();
 
         // Act
         const canvasSignals = fireOn(canvasPath, 'click', {originalEvent: {shiftKey: false}}, signals);
@@ -750,6 +682,7 @@ function makeEditableCanvasEnemy() {
     enemy.npc = {id: 1, name: 'Murkbrine Shorerunner'};
     enemy.getVisualData = () => ({info: [], custom: []});
     enemy.isEditable = () => true;
+    enemy._getPopupHtml = () => '<div>popup</div>';
 
     return {enemy, layer, canvasPath, map};
 }
@@ -771,7 +704,7 @@ describe('Enemy popup on the enemy canvas (#5185)', () => {
         // Arrange
         const {enemy, canvasPath, map} = makeEditableCanvasEnemy();
         enemy._assignPopup();
-        map._mapState = new global.MapState();
+        map._mapState = new MapState();
 
         // Act
         enemy._assignPopup();
@@ -799,18 +732,8 @@ describe('Enemy popup on the enemy canvas (#5185)', () => {
 // ---------------------------------------------------------------------------
 
 describe('Enemy#_getAttributes dungeon_difficulty', () => {
-    const originalGetState = global.getState;
-
-    afterEach(() => {
-        global.getState = originalGetState;
-    });
-
     test('_getAttributes_givenAnyEnemy_offersEveryDungeonDifficulty', () => {
         // Arrange
-        global.getState = () => ({
-            getMapContext: () => ({register: () => {}}),
-            getCurrentFloor: () => ({id: 1}),
-        });
         const enemy = new Enemy(makeFakeMap(), null);
 
         // Act
@@ -831,30 +754,16 @@ describe('Enemy#_getAttributes dungeon_difficulty', () => {
 // ---------------------------------------------------------------------------
 
 describe('Enemy#getVisualData bolstering whitelist', () => {
-    const originalGetState = global.getState;
-    const originalCustomTemplate = global.Handlebars.templates.map_sidebar_enemy_info_custom_template;
-
     beforeEach(() => {
-        global.MapContextDungeonRoute = class MapContextDungeonRoute {};
-        global.GAME_VERSION_RETAIL = 'retail';
-        global.isUserAdmin = false;
         global.Handlebars.templates.map_sidebar_enemy_info_custom_template = (data) => data.html;
-    });
-
-    afterEach(() => {
-        global.getState = originalGetState;
-        global.Handlebars.templates.map_sidebar_enemy_info_custom_template = originalCustomTemplate;
     });
 
     test('getVisualData_givenNpcWithBolsteringWhitelist_listsEveryWhitelistedNpcName', () => {
         // Arrange
-        global.getState = () => ({
-            getMapContext: () => ({
-                register: () => {},
-                getNpcHealth: () => 1000,
-                getNpcHealthPercentage: () => 100,
-                getMappingVersion: () => ({game_version: {key: 'classic'}}),
-            }),
+        global.getState = () => makeFakeState({
+            getNpcHealth: () => 1000,
+            getNpcHealthPercentage: () => 100,
+            getMappingVersion: () => ({id: 1, game_version: {key: 'classic'}}),
         });
         const enemy = new Enemy(makeFakeMap(), null);
         enemy.getPackGroup = () => null;

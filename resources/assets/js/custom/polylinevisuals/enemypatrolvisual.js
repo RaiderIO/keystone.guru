@@ -1,9 +1,13 @@
 // @ts-nocheck
+import {c} from '../constants.js';
+import {createOffsetPolygon} from '../util.js';
+import {PolylineVisual} from './polylinevisual.js';
+
 /**
  * Draws an enemy patrol: its route smoothed into an offset line, the dashes and arrow heads along it, and its
  * highlight while one of its enemies has focus.
  */
-class EnemyPatrolVisual extends PolylineVisual {
+export class EnemyPatrolVisual extends PolylineVisual {
     /**
      * Replaces the points of the layer with the patrol's route pushed outwards by the patrol margin, which rounds its
      * corners.
@@ -63,12 +67,4 @@ class EnemyPatrolVisual extends PolylineVisual {
             ]
         });
     }
-}
-
-// Guarded export for the test runner (Vitest). This is a no-op in the browser,
-// where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {
-        EnemyPatrolVisual,
-    });
 }

@@ -1,11 +1,16 @@
 // @ts-nocheck
+import {MAP_OBJECT_GROUP_ENEMY} from '../constants.js';
+import {LiveSessionKillZoneVisual} from '../killzonevisuals/livesessionkillzonevisual.js';
+import {Enemy} from './enemy.js';
+import {KillZone} from './killzone.js';
+
 /**
  * Splits off all live-session specific concerns (overpulled enemies) from a regular {@see KillZone}, keeping those
  * concerns separated from the base pull behaviour.
  *
  * @property {Number[]} overpulledEnemies List of IDs of enemies that were overpulled in/after this pull
  */
-class LiveSessionKillZone extends KillZone {
+export class LiveSessionKillZone extends KillZone {
     constructor(map, layer) {
         super(map, layer);
 
@@ -166,12 +171,4 @@ class LiveSessionKillZone extends KillZone {
 
         super.cleanup();
     }
-}
-
-// Guarded export for the test runner (Vitest). This is a no-op in the browser,
-// where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {
-        LiveSessionKillZone,
-    });
 }

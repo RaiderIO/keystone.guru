@@ -1,11 +1,18 @@
 // @ts-nocheck
+import {ENEMY_SEASONAL_TYPE_AWAKENED, ENEMY_SEASONAL_TYPE_TORMENTED, TEEMING_HIDDEN, TEEMING_VISIBLE, c} from '../constants.js';
+import {DungeonMap} from '../dungeonmap.js';
+import {MapContextDungeonRoute} from '../mapcontext/mapcontextdungeonroute.js';
+import {Signalable} from '../signalable.js';
+import {getHandlebarsDefaultVariables, isNumeric} from '../util.js';
+import {Attribute} from './attribute.js';
+
 /**
  * @property {Number} id
  * @property {String} faction
  * @property {String} teeming
  * @property {Boolean} local
  */
-class MapObject extends Signalable {
+export class MapObject extends Signalable {
     static SIGNALS = Object.freeze({
         ...Signalable.SIGNALS,
         PROPERTY_CHANGED: 'property:changed',
@@ -1209,12 +1216,4 @@ class MapObject extends Signalable {
 
         super.cleanup();
     }
-}
-
-// Guarded export for the test runner (Vitest). This is a no-op in the browser,
-// where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {
-        MapObject,
-    });
 }

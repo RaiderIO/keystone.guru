@@ -1,37 +1,39 @@
 // ---------------------------------------------------------------------------
 // EnemyPatrolVisual draws an enemy patrol: its smoothed route, the dashes and arrow heads along it and its highlight.
-// Follows the global-script recipe from killzone.test.js: Leaflet and the offset builder are recording stand-ins,
-// the owner is a hand-rolled fake.
+// Leaflet's decorator is a recording stand-in, the offset comes from the real util.js and offset-polygon, and the owner
+// is a hand-rolled fake.
 // ---------------------------------------------------------------------------
 
-global.PolylineVisual = class PolylineVisual {
-    constructor(map, owner) {
-        this.map = map;
-        this.owner = owner;
-    }
-};
-global.c = {
-    map: {
-        enemypatrol: {
-            margin: 3,
-            arcSegments: (count) => count * 2,
-            polylineOptions: {weight: 2},
-            polylineOptionsHighlighted: {weight: 5},
-            polylineDecoratorOptions: {opacity: 0.8},
-        },
-    },
-};
-global.$.extend = Object.assign;
-global.L = {
-    polylineDecorator: vi.fn((layer, options) => ({layer, options})),
-    Symbol: {
-        dash: (options) => ({dash: options}),
-        arrowHead: (options) => ({arrowHead: options}),
-    },
-};
-global.createOffsetPolygon = vi.fn();
+import offsetPolygon from 'offset-polygon';
+import {c} from '../constants.js';
+import {createOffsetPolygon} from '../util.js';
+import {EnemyPatrolVisual} from './enemypatrolvisual.js';
 
-const {EnemyPatrolVisual} = require('./enemypatrolvisual');
+global.$.extend = Object.assign;
+
+let originalL;
+let originalOffsetPolygon;
+
+beforeEach(() => {
+    originalL = globalThis.L;
+    originalOffsetPolygon = globalThis.offsetPolygon;
+    globalThis.L = {
+        polylineDecorator: vi.fn((layer, options) => ({layer, options})),
+        Symbol: {
+            dash: (options) => ({dash: options}),
+            arrowHead: (options) => ({arrowHead: options}),
+        },
+    };
+    globalThis.offsetPolygon = offsetPolygon;
+    // The real one reads the zoom level of the map
+    vi.spyOn(c.map.enemypatrol, 'arcSegments').mockImplementation((count) => count * 2);
+});
+
+afterEach(() => {
+    vi.restoreAllMocks();
+    globalThis.L = originalL;
+    globalThis.offsetPolygon = originalOffsetPolygon;
+});
 
 /**
  * @returns {EnemyPatrolVisual}
@@ -46,28 +48,30 @@ describe('EnemyPatrolVisual.updateOffsetLayer', () => {
     it('updateOffsetLayer_givenARouteThatSmoothes_setsTheOffsetPointsOnTheLayer', () => {
         // Arrange
         const visual = buildVisual();
-        const vertices = [{lat: 1, lng: 1}, {lat: 2, lng: 2}, {lat: 3, lng: 1}];
-        const offset = [[1, 1], [2, 2], [3, 3], [4, 4]];
-        createOffsetPolygon.mockReturnValueOnce(offset);
+        const vertices = [{lat: -10, lng: 10}, {lat: -20, lng: 20}, {lat: -10, lng: 30}];
+        const offset = createOffsetPolygon(vertices, c.map.enemypatrol.margin, 6, true);
 
         // Act
         const result = visual.updateOffsetLayer(vertices);
 
         // Assert
+        expect(offset.length).toBeGreaterThan(3);
         expect(result).toBe(true);
-        expect(createOffsetPolygon).toHaveBeenCalledWith(vertices, 3, 6, true);
+        expect(c.map.enemypatrol.arcSegments).toHaveBeenCalledWith(3);
         expect(visual.owner.getVisualLayer().setLatLngs).toHaveBeenCalledWith(offset);
     });
 
     it('updateOffsetLayer_givenTooFewOffsetPoints_leavesTheLayerAlone', () => {
         // Arrange
         const visual = buildVisual();
-        createOffsetPolygon.mockReturnValueOnce([[1, 1], [2, 2], [3, 3]]);
+        // A single point has nothing to offset, so it comes back on its own
+        const vertices = [{lat: -10, lng: 10}];
 
         // Act
-        const result = visual.updateOffsetLayer([{lat: 1, lng: 1}, {lat: 2, lng: 2}]);
+        const result = visual.updateOffsetLayer(vertices);
 
         // Assert
+        expect(createOffsetPolygon(vertices, c.map.enemypatrol.margin, 2, true)).toHaveLength(1);
         expect(result).toBe(false);
         expect(visual.owner.getVisualLayer().setLatLngs).not.toHaveBeenCalled();
     });
@@ -83,7 +87,9 @@ describe('EnemyPatrolVisual.setHighlighted', () => {
         visual.setHighlighted(true, '#ff0000');
 
         // Assert
-        expect(layer.setStyle).toHaveBeenCalledWith({weight: 5, color: '#ff0000'});
+        expect(layer.setStyle).toHaveBeenCalledWith(
+            {...c.map.enemypatrol.polylineOptionsHighlighted, color: '#ff0000'}
+        );
         expect(layer.redraw).toHaveBeenCalledTimes(1);
     });
 
@@ -96,19 +102,21 @@ describe('EnemyPatrolVisual.setHighlighted', () => {
         visual.setHighlighted(false, '#00ff00');
 
         // Assert
-        expect(layer.setStyle).toHaveBeenCalledWith({weight: 2, color: '#00ff00'});
+        expect(layer.setStyle).toHaveBeenCalledWith({...c.map.enemypatrol.polylineOptions, color: '#00ff00'});
         expect(layer.redraw).toHaveBeenCalledTimes(1);
     });
 
     it('setHighlighted_givenAnything_leavesTheSharedOptionsUntouched', () => {
         // Arrange
         const visual = buildVisual();
+        const highlightedOptions = structuredClone(c.map.enemypatrol.polylineOptionsHighlighted);
 
         // Act
         visual.setHighlighted(true, '#ff0000');
 
         // Assert
-        expect(c.map.enemypatrol.polylineOptionsHighlighted).toEqual({weight: 5});
+        expect(c.map.enemypatrol.polylineOptionsHighlighted).not.toHaveProperty('color', '#ff0000');
+        expect(c.map.enemypatrol.polylineOptionsHighlighted).toEqual(highlightedOptions);
     });
 });
 
@@ -116,6 +124,7 @@ describe('EnemyPatrolVisual.createDecorator', () => {
     it('createDecorator_givenAColor_drawsDashesAndArrowHeadsInThatColor', () => {
         // Arrange
         const visual = buildVisual();
+        const decoratorOptions = c.map.enemypatrol.polylineDecoratorOptions;
 
         // Act
         const decorator = visual.createDecorator('#123456');
@@ -123,8 +132,8 @@ describe('EnemyPatrolVisual.createDecorator', () => {
         // Assert
         expect(decorator.layer).toBe(visual.owner.getVisualLayer());
         expect(decorator.options.patterns).toEqual([
-            {offset: 12, repeat: 25, symbol: {dash: {pixelSize: 10, pathOptions: {opacity: 0.8, color: '#123456'}}}},
-            {offset: 25, repeat: 50, symbol: {arrowHead: {pixelSize: 12, pathOptions: {opacity: 0.8, weight: 0, color: '#123456'}}}},
+            {offset: 12, repeat: 25, symbol: {dash: {pixelSize: 10, pathOptions: {...decoratorOptions, color: '#123456'}}}},
+            {offset: 25, repeat: 50, symbol: {arrowHead: {pixelSize: 12, pathOptions: {...decoratorOptions, weight: 0, color: '#123456'}}}},
         ]);
     });
 });

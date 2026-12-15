@@ -1,3 +1,9 @@
+import {c} from '../constants.js';
+import {DungeonMap} from '../dungeonmap.js';
+import {Enemy} from '../models/enemy.js';
+import {KillZone} from '../models/killzone.js';
+import {RouteOverlayRing} from '../routeoverlay/routeoverlayring.js';
+
 const {signalsOf} = require('../../test/signals');
 // EnemyVisual#_cleanupCircleMenu is the only place that ends RaidMarkerSelectMapState, so it must run
 // even when the circle menu's DOM is already gone (#3703).
@@ -12,7 +18,7 @@ const {signalsOf} = require('../../test/signals');
 // ("New pull" leaves the radial on screen), so a cleanup triggered by the enemy being hidden must not
 // clear whatever state is running then - and neither must the re-open that follows a rebuild (#3723).
 //
-// Follows the load-time-stub recipe from models/killzone.test.js. Most tests here call the method off
+// Most tests here call the method off
 // the prototype with a fake `this`, since EnemyVisual's constructor pulls in the whole
 // EnemyVisualMain* hierarchy; the ones covering what that constructor wires up stub setVisualType()
 // instead, which is the only part of it that needs that hierarchy.
@@ -22,20 +28,24 @@ const {signalsOf} = require('../../test/signals');
 // the real plugin in enemyvisual.circlemenu.test.js.
 
 
-// Collaborators the constructor asserts on. The fakes below are instances of these, so the assertions
-// hold and the console stays quiet.
-global.DungeonMap = class DungeonMap {
-    static SIGNALS = signalsOf('DungeonMap');
-};
-global.Enemy = class Enemy {
-    static SIGNALS = signalsOf('Enemy');
-};
-global.L = {
-    Layer: class Layer {
-    },
-    divIcon: class divIcon {
-    },
-};
+// EnemyVisual reaches the map states as bare globals; restored once the file is done.
+const originalGlobals = Object.fromEntries(
+    ['MapState', 'MapObjectMapState', 'RaidMarkerSelectMapState', 'EditMapState', 'DeleteMapState', 'EnemySelection']
+        .map((name) => [name, global[name]])
+);
+
+afterAll(() => {
+    Object.assign(global, originalGlobals);
+});
+
+// The real calculateMargin() depends on the enemy size settings, which these tests have no use for.
+beforeEach(() => {
+    vi.spyOn(c.map.enemy, 'calculateMargin').mockReturnValue(4);
+});
+
+afterEach(() => {
+    vi.restoreAllMocks();
+});
 
 // The real chain, so the `instanceof RaidMarkerSelectMapState` guards are the real ones.
 const {MapState} = require('../mapstate/mapstate');
@@ -210,10 +220,6 @@ describe('EnemyVisual#_cleanupCircleMenu (#3703)', () => {
 // marker selection the user never asked for (#3723).
 // ---------------------------------------------------------------------------
 
-global.MAP_OBJECT_GROUP_ENEMY = 'enemy';
-global.KillZone = class KillZone {
-    static SIGNALS = signalsOf('KillZone');
-};
 global.EditMapState = class EditMapState extends MapState {
 };
 global.DeleteMapState = class DeleteMapState extends MapState {
@@ -227,7 +233,6 @@ global.EnemySelection = class EnemySelection extends MapState {
     }
 };
 global.Handlebars = {templates: {map_enemy_visual_template: () => '<div></div>'}};
-global.c = {map: {enemy: {calculateMargin: () => 4}}};
 global.getState = () => ({
     getEnemyDisplayType: () => 'enemy_forces',
     getMapZoomLevel: () => 1,
@@ -359,7 +364,7 @@ describe('EnemyVisual#buildVisual circle menu re-open (#3723)', () => {
 function makeVisual() {
     const handlers = {};
 
-    const enemy = Object.assign(new global.Enemy(), {
+    const enemy = Object.assign(Object.create(Enemy.prototype), {
         id: 42,
         shouldBeVisible: () => true,
         isVisible: () => false,
@@ -371,7 +376,7 @@ function makeVisual() {
         unregister: () => {
         },
     });
-    const map = Object.assign(new global.DungeonMap(), {
+    const map = Object.assign(Object.create(DungeonMap.prototype), {
         getMapState: () => null,
         register: () => {
         },
@@ -382,7 +387,7 @@ function makeVisual() {
     vi.spyOn(EnemyVisual.prototype, 'setVisualType').mockImplementation(() => {
     });
 
-    const visual = new EnemyVisual(map, enemy, new global.L.Layer());
+    const visual = new EnemyVisual(map, enemy, new L.Layer());
 
     return {visual, handlers};
 }
@@ -551,7 +556,6 @@ describe('EnemyVisual#_createModifiers', () => {
 // ---------------------------------------------------------------------------
 
 describe('EnemyVisual route overlay ring', () => {
-    const {RouteOverlayRing} = require('../routeoverlay/routeoverlayring');
     let originalTemplate = null;
     let originalGetState = null;
     let templateData = null;
@@ -583,7 +587,6 @@ describe('EnemyVisual route overlay ring', () => {
     }
 
     beforeEach(() => {
-        global.RouteOverlayRing = RouteOverlayRing;
         c.map.routeOverlay = {ringWidth: 3};
         originalTemplate = Handlebars.templates.map_enemy_visual_template;
         Handlebars.templates.map_enemy_visual_template = (data) => {
@@ -671,7 +674,7 @@ describe('EnemyVisual route overlay ring', () => {
 
     test('buildVisual_givenTheEnemyInOneOfTheMapsOwnPulls_keepsThePullBorderAndAddsTheRing', () => {
         // Arrange
-        const killZone = new KillZone();
+        const killZone = Object.create(KillZone.prototype);
         killZone.color = '#ff0000';
         const self = makeRingContext(['#56B4E9'], killZone);
 
@@ -688,7 +691,7 @@ describe('EnemyVisual route overlay ring', () => {
      * @returns {{self: Object, outer: HTMLElement, ring: HTMLElement}} A built visual whose refreshSize() is real
      */
     function makeSizedContext(inPull) {
-        const self = makeRingContext(['#56B4E9'], inPull ? new KillZone() : null);
+        const self = makeRingContext(['#56B4E9'], inPull ? Object.create(KillZone.prototype) : null);
         self.refreshSize = EnemyVisual.prototype.refreshSize;
         self.getCanvasPath = () => null;
         self._refreshModifierVisibility = () => {

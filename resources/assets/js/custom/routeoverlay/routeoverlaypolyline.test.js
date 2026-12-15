@@ -1,36 +1,18 @@
-// Leaflet is not loaded in the test runner: L.Polyline only needs extend() and a _projectLatlngs that projects flat
-// lat/lngs one to one, so the offset is tested on the points it produces.
-class FakeLatLng {
-    constructor(lat, lng) {
-        this.lat = lat;
-        this.lng = lng;
-    }
-}
+// The offset is tested on the points it produces: Leaflet's own projection needs a map, so the base class projects
+// flat lat/lngs one to one.
+import {RouteOverlayPolyline} from './routeoverlaypolyline.js';
 
-function FakePolyline() {
-}
+beforeEach(() => {
+    vi.spyOn(L.Polyline.prototype, '_projectLatlngs').mockImplementation((latlngs, result, projectedBounds) => {
+        let ring = latlngs.map(latLng => L.point(latLng.lng, latLng.lat));
+        ring.forEach(point => projectedBounds.extend(point));
+        result.push(ring);
+    });
+});
 
-FakePolyline.prototype._projectLatlngs = function (latlngs, result, projectedBounds) {
-    let ring = latlngs.map(latLng => ({x: latLng.lng, y: latLng.lat}));
-    ring.forEach(point => projectedBounds.extend(point));
-    result.push(ring);
-};
-FakePolyline.extend = (properties) => {
-    const Extended = function (options = {}) {
-        this.options = {...Extended.prototype.options, ...options};
-    };
-    Extended.prototype = Object.assign(Object.create(FakePolyline.prototype), properties);
-
-    return Extended;
-};
-
-global.L = {
-    Polyline: FakePolyline,
-    LatLng: FakeLatLng,
-    point: (x, y) => ({x, y}),
-};
-
-const {RouteOverlayPolyline} = require('./routeoverlaypolyline');
+afterEach(() => {
+    vi.restoreAllMocks();
+});
 
 /**
  * @returns {{points: Object[], extend: function(Object)}}
@@ -121,12 +103,12 @@ describe('RouteOverlayPolyline.offsetPoints', () => {
 describe('RouteOverlayPolyline._projectLatlngs', () => {
     it('_projectLatlngs_givenAnOffset_projectsTheOffsetPointsAndBoundsThem', () => {
         // Arrange
-        const polyline = new RouteOverlayPolyline({offset: 4});
+        const polyline = new RouteOverlayPolyline([], {offset: 4});
         const result = [];
         const bounds = makeBounds();
 
         // Act
-        polyline._projectLatlngs([new FakeLatLng(0, 0), new FakeLatLng(0, 10)], result, bounds);
+        polyline._projectLatlngs([L.latLng(0, 0), L.latLng(0, 10)], result, bounds);
 
         // Assert
         expect(result).toEqual([[{x: 0, y: 4}, {x: 10, y: 4}]]);
@@ -136,11 +118,11 @@ describe('RouteOverlayPolyline._projectLatlngs', () => {
 
     it('_projectLatlngs_givenNoOffset_projectsThePointsAsTheyAre', () => {
         // Arrange
-        const polyline = new RouteOverlayPolyline();
+        const polyline = new RouteOverlayPolyline([]);
         const result = [];
 
         // Act
-        polyline._projectLatlngs([new FakeLatLng(0, 0), new FakeLatLng(0, 10)], result, makeBounds());
+        polyline._projectLatlngs([L.latLng(0, 0), L.latLng(0, 10)], result, makeBounds());
 
         // Assert
         expect(result).toEqual([[{x: 0, y: 0}, {x: 10, y: 0}]]);

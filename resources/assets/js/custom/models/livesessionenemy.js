@@ -1,5 +1,8 @@
 // @ts-nocheck
-class LiveSessionEnemy extends Enemy {
+import {MAP_OBJECT_GROUP_KILLZONE} from '../constants.js';
+import {Enemy} from './enemy.js';
+
+export class LiveSessionEnemy extends Enemy {
     constructor(map, layer) {
         super(map, layer);
 
@@ -118,10 +121,4 @@ class LiveSessionEnemy extends Enemy {
     toString() {
         return 'LiveSessionEnemy-' + this.id;
     }
-}
-
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {
-        LiveSessionEnemy,
-    });
 }

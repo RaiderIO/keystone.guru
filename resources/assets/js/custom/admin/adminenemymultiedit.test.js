@@ -1,4 +1,7 @@
 import {getHandlebarsDefaultVariables} from '../util.js';
+import {DungeonMap} from '../dungeonmap.js';
+import {Attribute} from '../models/attribute.js';
+import {MapObject} from '../models/mapobject.js';
 import {Signalable} from '../signalable.js';
 
 const {signalsOf} = require('../../test/signals');
@@ -60,12 +63,6 @@ global.lang = {
     get: (key, replacements = {}) => Object.keys(replacements).length > 0 ? `${key} ${JSON.stringify(replacements)}` : key,
 };
 
-global.Signalable = Signalable;
-global.DungeonMap = class DungeonMap extends global.Signalable {
-    static SIGNALS = signalsOf('DungeonMap');
-};
-global.Attribute = require('../models/attribute').Attribute;
-global.MapObject = require('../models/mapobject').MapObject;
 global.MapState = require('../mapstate/mapstate').MapState;
 global.MapObjectMapState = require('../mapstate/mapobjectmapstate').MapObjectMapState;
 global.EnemySelection = require('../mapstate/enemyselection/enemyselection').EnemySelection;
@@ -74,7 +71,7 @@ global.EnemyMultiEditEnemySelection =
 
 const {AdminEnemyMultiEdit, ENEMY_MULTI_SELECT_DRAWN_EVENT} = require('./adminenemymultiedit');
 
-class TestEnemy extends global.MapObject {
+class TestEnemy extends MapObject {
     static SIGNALS = signalsOf('Enemy');
 
     constructor(map, {id, latLng, values = {}, editable = true, visibleOnMap = true}) {
@@ -124,7 +121,7 @@ class TestEnemy extends global.MapObject {
  * @returns {DungeonMap} With a real Leaflet map, and DungeonMap's map state switching
  */
 function makeMap() {
-    let map = new global.DungeonMap();
+    let map = Object.assign(Object.create(DungeonMap.prototype), new Signalable());
     let container = document.createElement('div');
     document.body.appendChild(container);
 

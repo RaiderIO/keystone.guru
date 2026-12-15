@@ -1,8 +1,10 @@
 // @ts-nocheck
+import {IconVisual} from './iconvisual.js';
+
 /**
  * Draws an Awakened obelisk: a map icon whose click on a route's edit page starts placing the gateway to it.
  */
-class MapIconAwakenedObeliskVisual extends IconVisual {
+export class MapIconAwakenedObeliskVisual extends IconVisual {
     /**
      * Starts placing the gateway when the obelisk is clicked while no other map state is active.
      */
@@ -15,12 +17,4 @@ class MapIconAwakenedObeliskVisual extends IconVisual {
             }
         });
     }
-}
-
-// Guarded export for the test runner (Vitest). This is a no-op in the browser,
-// where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {
-        MapIconAwakenedObeliskVisual,
-    });
 }

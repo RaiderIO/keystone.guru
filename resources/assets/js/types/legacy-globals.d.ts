@@ -106,6 +106,54 @@ import type * as echoMessagehandlerWhisperViewport from '../custom/echo/messageh
 import type * as echoMessagehandlerWhisperMouseposition from '../custom/echo/messagehandler/whisper/mouseposition.js';
 import type * as maptilelayer from '../custom/maptilelayer.js';
 import type * as hotkeys from '../custom/hotkeys.js';
+import type * as modelsStaticMapicontype from '../custom/models/static/mapicontype.js';
+import type * as modelsStaticSpell from '../custom/models/static/spell.js';
+import type * as modelsAttribute from '../custom/models/attribute.js';
+import type * as modelsMapobject from '../custom/models/mapobject.js';
+import type * as modelsVersionablemapobject from '../custom/models/versionablemapobject.js';
+import type * as polylinevisualsPolylinevisual from '../custom/polylinevisuals/polylinevisual.js';
+import type * as polylinevisualsHullpolylinevisual from '../custom/polylinevisuals/hullpolylinevisual.js';
+import type * as polylinevisualsEnemypackvisual from '../custom/polylinevisuals/enemypackvisual.js';
+import type * as polylinevisualsEnemypatrolvisual from '../custom/polylinevisuals/enemypatrolvisual.js';
+import type * as modelsPolyline from '../custom/models/polyline.js';
+import type * as modelsHullpolyline from '../custom/models/hullpolyline.js';
+import type * as modelsEnemy from '../custom/models/enemy.js';
+import type * as modelsLivesessionenemy from '../custom/models/livesessionenemy.js';
+import type * as modelsSearchenemy from '../custom/models/searchenemy.js';
+import type * as modelsEnemypatrol from '../custom/models/enemypatrol.js';
+import type * as modelsEnemypack from '../custom/models/enemypack.js';
+import type * as modelsPath from '../custom/models/path.js';
+import type * as killzonevisualsKillzonegeometry from '../custom/killzonevisuals/killzonegeometry.js';
+import type * as killzonevisualsKillzonevisual from '../custom/killzonevisuals/killzonevisual.js';
+import type * as killzonevisualsLivesessionkillzonevisual from '../custom/killzonevisuals/livesessionkillzonevisual.js';
+import type * as modelsKillzone from '../custom/models/killzone.js';
+import type * as modelsLivesessionkillzone from '../custom/models/livesessionkillzone.js';
+import type * as routeoverlayRouteoverlayring from '../custom/routeoverlay/routeoverlayring.js';
+import type * as routeoverlayRouteoverlaypolyline from '../custom/routeoverlay/routeoverlaypolyline.js';
+import type * as routeoverlayRouteoverlaypull from '../custom/routeoverlay/routeoverlaypull.js';
+import type * as routeoverlayRouteoverlay from '../custom/routeoverlay/routeoverlay.js';
+import type * as routeoverlayRouteoverlaymanager from '../custom/routeoverlay/routeoverlaymanager.js';
+import type * as modelsKillzonepath from '../custom/models/killzonepath.js';
+import type * as iconvisualsIconvisual from '../custom/iconvisuals/iconvisual.js';
+import type * as iconvisualsMapiconawakenedobeliskvisual from '../custom/iconvisuals/mapiconawakenedobeliskvisual.js';
+import type * as iconvisualsDungeonfloorswitchmarkervisual from '../custom/iconvisuals/dungeonfloorswitchmarkervisual.js';
+import type * as iconvisualsDungeontransportvisual from '../custom/iconvisuals/dungeontransportvisual.js';
+import type * as iconvisualsDungeonstartvisual from '../custom/iconvisuals/dungeonstartvisual.js';
+import type * as iconvisualsUsermousepositionvisual from '../custom/iconvisuals/usermousepositionvisual.js';
+import type * as iconvisualsPlayerpositionvisual from '../custom/iconvisuals/playerpositionvisual.js';
+import type * as modelsIcon from '../custom/models/icon.js';
+import type * as modelsMapicon from '../custom/models/mapicon.js';
+import type * as modelsMapiconawakenedobelisk from '../custom/models/mapiconawakenedobelisk.js';
+import type * as modelsDungeonfloorswitchmarker from '../custom/models/dungeonfloorswitchmarker.js';
+import type * as modelsDungeonstart from '../custom/models/dungeonstart.js';
+import type * as modelsDungeontransport from '../custom/models/dungeontransport.js';
+import type * as modelsBrushline from '../custom/models/brushline.js';
+import type * as modelsArrow from '../custom/models/arrow.js';
+import type * as modelsUsermouseposition from '../custom/models/usermouseposition.js';
+import type * as modelsPlayerposition from '../custom/models/playerposition.js';
+import type * as modelsMountablearea from '../custom/models/mountablearea.js';
+import type * as enemyvisualsEnemyforcescheckpointvisual from '../custom/enemyvisuals/enemyforcescheckpointvisual.js';
+import type * as modelsEnemyforcescheckpoint from '../custom/models/enemyforcescheckpoint.js';
 
 declare global {
     // colorutil.js
@@ -789,4 +837,228 @@ declare global {
     // hotkeys.js
     var Hotkeys: typeof hotkeys.Hotkeys;
     type Hotkeys = hotkeys.Hotkeys;
+
+    // models/static/mapicontype.js
+    var MapIconType: typeof modelsStaticMapicontype.MapIconType;
+    type MapIconType = modelsStaticMapicontype.MapIconType;
+
+    // models/static/spell.js
+    var Spell: typeof modelsStaticSpell.Spell;
+    type Spell = modelsStaticSpell.Spell;
+
+    // models/attribute.js
+    var Attribute: typeof modelsAttribute.Attribute;
+    type Attribute = modelsAttribute.Attribute;
+
+    // models/mapobject.js
+    var MapObject: typeof modelsMapobject.MapObject;
+    type MapObject = modelsMapobject.MapObject;
+
+    // models/versionablemapobject.js
+    var VersionableMapObject: typeof modelsVersionablemapobject.VersionableMapObject;
+    type VersionableMapObject = modelsVersionablemapobject.VersionableMapObject;
+
+    // polylinevisuals/polylinevisual.js
+    var PolylineVisual: typeof polylinevisualsPolylinevisual.PolylineVisual;
+    type PolylineVisual = polylinevisualsPolylinevisual.PolylineVisual;
+
+    // polylinevisuals/hullpolylinevisual.js
+    var HullPolylineVisual: typeof polylinevisualsHullpolylinevisual.HullPolylineVisual;
+    type HullPolylineVisual = polylinevisualsHullpolylinevisual.HullPolylineVisual;
+
+    // polylinevisuals/enemypackvisual.js
+    var EnemyPackVisual: typeof polylinevisualsEnemypackvisual.EnemyPackVisual;
+    type EnemyPackVisual = polylinevisualsEnemypackvisual.EnemyPackVisual;
+
+    // polylinevisuals/enemypatrolvisual.js
+    var EnemyPatrolVisual: typeof polylinevisualsEnemypatrolvisual.EnemyPatrolVisual;
+    type EnemyPatrolVisual = polylinevisualsEnemypatrolvisual.EnemyPatrolVisual;
+
+    // models/polyline.js
+    var Polyline: typeof modelsPolyline.Polyline;
+    type Polyline = modelsPolyline.Polyline;
+
+    // models/hullpolyline.js
+    var HullPolyline: typeof modelsHullpolyline.HullPolyline;
+    type HullPolyline = modelsHullpolyline.HullPolyline;
+
+    // models/enemy.js
+    var DefaultEnemyIcon: typeof modelsEnemy.DefaultEnemyIcon;
+    var MDTEnemyIconSelected: typeof modelsEnemy.MDTEnemyIconSelected;
+    var LeafletEnemyMarker: typeof modelsEnemy.LeafletEnemyMarker;
+    var Enemy: typeof modelsEnemy.Enemy;
+    type Enemy = modelsEnemy.Enemy;
+
+    // models/livesessionenemy.js
+    var LiveSessionEnemy: typeof modelsLivesessionenemy.LiveSessionEnemy;
+    type LiveSessionEnemy = modelsLivesessionenemy.LiveSessionEnemy;
+
+    // models/searchenemy.js
+    var SearchEnemy: typeof modelsSearchenemy.SearchEnemy;
+    type SearchEnemy = modelsSearchenemy.SearchEnemy;
+
+    // models/enemypatrol.js
+    var EnemyPatrol: typeof modelsEnemypatrol.EnemyPatrol;
+    type EnemyPatrol = modelsEnemypatrol.EnemyPatrol;
+
+    // models/enemypack.js
+    var EnemyPack: typeof modelsEnemypack.EnemyPack;
+    type EnemyPack = modelsEnemypack.EnemyPack;
+
+    // models/path.js
+    var Path: typeof modelsPath.Path;
+    type Path = modelsPath.Path;
+
+    // killzonevisuals/killzonegeometry.js
+    var KillZoneGeometry: typeof killzonevisualsKillzonegeometry.KillZoneGeometry;
+    type KillZoneGeometry = killzonevisualsKillzonegeometry.KillZoneGeometry;
+
+    // killzonevisuals/killzonevisual.js
+    var KillZoneVisual: typeof killzonevisualsKillzonevisual.KillZoneVisual;
+    type KillZoneVisual = killzonevisualsKillzonevisual.KillZoneVisual;
+
+    // killzonevisuals/livesessionkillzonevisual.js
+    var LiveSessionKillZoneVisual: typeof killzonevisualsLivesessionkillzonevisual.LiveSessionKillZoneVisual;
+    type LiveSessionKillZoneVisual = killzonevisualsLivesessionkillzonevisual.LiveSessionKillZoneVisual;
+
+    // models/killzone.js
+    var LeafletKillZoneIcon: typeof modelsKillzone.LeafletKillZoneIcon;
+    var LeafletKillZoneIconEditMode: typeof modelsKillzone.LeafletKillZoneIconEditMode;
+    var LeafletKillZoneMarker: typeof modelsKillzone.LeafletKillZoneMarker;
+    var KillZone: typeof modelsKillzone.KillZone;
+    type KillZone = modelsKillzone.KillZone;
+
+    // models/livesessionkillzone.js
+    var LiveSessionKillZone: typeof modelsLivesessionkillzone.LiveSessionKillZone;
+    type LiveSessionKillZone = modelsLivesessionkillzone.LiveSessionKillZone;
+
+    // routeoverlay/routeoverlayring.js
+    var RouteOverlayRing: typeof routeoverlayRouteoverlayring.RouteOverlayRing;
+    type RouteOverlayRing = routeoverlayRouteoverlayring.RouteOverlayRing;
+
+    // routeoverlay/routeoverlaypolyline.js
+    var RouteOverlayPolyline: typeof routeoverlayRouteoverlaypolyline.RouteOverlayPolyline;
+
+    // routeoverlay/routeoverlaypull.js
+    var RouteOverlayPull: typeof routeoverlayRouteoverlaypull.RouteOverlayPull;
+    type RouteOverlayPull = routeoverlayRouteoverlaypull.RouteOverlayPull;
+
+    // routeoverlay/routeoverlay.js
+    var RouteOverlay: typeof routeoverlayRouteoverlay.RouteOverlay;
+    type RouteOverlay = routeoverlayRouteoverlay.RouteOverlay;
+
+    // routeoverlay/routeoverlaymanager.js
+    var RouteOverlayManager: typeof routeoverlayRouteoverlaymanager.RouteOverlayManager;
+    type RouteOverlayManager = routeoverlayRouteoverlaymanager.RouteOverlayManager;
+
+    // models/killzonepath.js
+    var KillZonePath: typeof modelsKillzonepath.KillZonePath;
+    type KillZonePath = modelsKillzonepath.KillZonePath;
+
+    // iconvisuals/iconvisual.js
+    var LeafletIconUnknown: typeof iconvisualsIconvisual.LeafletIconUnknown;
+    var LeafletIconUnknownEditMode: typeof iconvisualsIconvisual.LeafletIconUnknownEditMode;
+    var LeafletIconUnknownDeleteMode: typeof iconvisualsIconvisual.LeafletIconUnknownDeleteMode;
+    var LeafletIconMarker: typeof iconvisualsIconvisual.LeafletIconMarker;
+    var getLeafletIcon: typeof iconvisualsIconvisual.getLeafletIcon;
+    var IconVisual: typeof iconvisualsIconvisual.IconVisual;
+    type IconVisual = iconvisualsIconvisual.IconVisual;
+
+    // iconvisuals/mapiconawakenedobeliskvisual.js
+    var MapIconAwakenedObeliskVisual: typeof iconvisualsMapiconawakenedobeliskvisual.MapIconAwakenedObeliskVisual;
+    type MapIconAwakenedObeliskVisual = iconvisualsMapiconawakenedobeliskvisual.MapIconAwakenedObeliskVisual;
+
+    // iconvisuals/dungeonfloorswitchmarkervisual.js
+    var defaultDungeonFloorSwitchIconSettings: typeof iconvisualsDungeonfloorswitchmarkervisual.defaultDungeonFloorSwitchIconSettings;
+    var LeafletDungeonFloorSwitchIcon: typeof iconvisualsDungeonfloorswitchmarkervisual.LeafletDungeonFloorSwitchIcon;
+    var LeafletDungeonFloorSwitchIconUp: typeof iconvisualsDungeonfloorswitchmarkervisual.LeafletDungeonFloorSwitchIconUp;
+    var LeafletDungeonFloorSwitchIconDown: typeof iconvisualsDungeonfloorswitchmarkervisual.LeafletDungeonFloorSwitchIconDown;
+    var LeafletDungeonFloorSwitchIconLeft: typeof iconvisualsDungeonfloorswitchmarkervisual.LeafletDungeonFloorSwitchIconLeft;
+    var LeafletDungeonFloorSwitchIconRight: typeof iconvisualsDungeonfloorswitchmarkervisual.LeafletDungeonFloorSwitchIconRight;
+    var LeafletDungeonFloorSwitchMarker: typeof iconvisualsDungeonfloorswitchmarkervisual.LeafletDungeonFloorSwitchMarker;
+    var LeafletDungeonFloorSwitchMarkerUp: typeof iconvisualsDungeonfloorswitchmarkervisual.LeafletDungeonFloorSwitchMarkerUp;
+    var LeafletDungeonFloorSwitchMarkerDown: typeof iconvisualsDungeonfloorswitchmarkervisual.LeafletDungeonFloorSwitchMarkerDown;
+    var LeafletDungeonFloorSwitchMarkerLeft: typeof iconvisualsDungeonfloorswitchmarkervisual.LeafletDungeonFloorSwitchMarkerLeft;
+    var LeafletDungeonFloorSwitchMarkerRight: typeof iconvisualsDungeonfloorswitchmarkervisual.LeafletDungeonFloorSwitchMarkerRight;
+    var DungeonFloorSwitchMarkerVisual: typeof iconvisualsDungeonfloorswitchmarkervisual.DungeonFloorSwitchMarkerVisual;
+    type DungeonFloorSwitchMarkerVisual = iconvisualsDungeonfloorswitchmarkervisual.DungeonFloorSwitchMarkerVisual;
+
+    // iconvisuals/dungeontransportvisual.js
+    var DungeonTransportVisual: typeof iconvisualsDungeontransportvisual.DungeonTransportVisual;
+    type DungeonTransportVisual = iconvisualsDungeontransportvisual.DungeonTransportVisual;
+
+    // iconvisuals/dungeonstartvisual.js
+    var DUNGEON_START_ICON_SIZE: typeof iconvisualsDungeonstartvisual.DUNGEON_START_ICON_SIZE;
+    var LeafletDungeonStartIcon: typeof iconvisualsDungeonstartvisual.LeafletDungeonStartIcon;
+    var LeafletDungeonStartMarker: typeof iconvisualsDungeonstartvisual.LeafletDungeonStartMarker;
+    var DungeonStartVisual: typeof iconvisualsDungeonstartvisual.DungeonStartVisual;
+    type DungeonStartVisual = iconvisualsDungeonstartvisual.DungeonStartVisual;
+
+    // iconvisuals/usermousepositionvisual.js
+    var LeafletIconUserMousePositionUnknown: typeof iconvisualsUsermousepositionvisual.LeafletIconUserMousePositionUnknown;
+    var LeafletIconUserMousePositionMarker: typeof iconvisualsUsermousepositionvisual.LeafletIconUserMousePositionMarker;
+    var UserMousePositionVisual: typeof iconvisualsUsermousepositionvisual.UserMousePositionVisual;
+    type UserMousePositionVisual = iconvisualsUsermousepositionvisual.UserMousePositionVisual;
+
+    // iconvisuals/playerpositionvisual.js
+    var LeafletIconPlayerPositionUnknown: typeof iconvisualsPlayerpositionvisual.LeafletIconPlayerPositionUnknown;
+    var LeafletIconPlayerPositionMarker: typeof iconvisualsPlayerpositionvisual.LeafletIconPlayerPositionMarker;
+    var PlayerPositionVisual: typeof iconvisualsPlayerpositionvisual.PlayerPositionVisual;
+    type PlayerPositionVisual = iconvisualsPlayerpositionvisual.PlayerPositionVisual;
+
+    // models/icon.js
+    var Icon: typeof modelsIcon.Icon;
+    type Icon = modelsIcon.Icon;
+
+    // models/mapicon.js
+    var MapIcon: typeof modelsMapicon.MapIcon;
+    type MapIcon = modelsMapicon.MapIcon;
+
+    // models/mapiconawakenedobelisk.js
+    var initAwakenedObeliskGatewayIcon: typeof modelsMapiconawakenedobelisk.initAwakenedObeliskGatewayIcon;
+    var MapIconAwakenedObelisk: typeof modelsMapiconawakenedobelisk.MapIconAwakenedObelisk;
+    type MapIconAwakenedObelisk = modelsMapiconawakenedobelisk.MapIconAwakenedObelisk;
+
+    // models/dungeonfloorswitchmarker.js
+    var DungeonFloorSwitchMarker: typeof modelsDungeonfloorswitchmarker.DungeonFloorSwitchMarker;
+    type DungeonFloorSwitchMarker = modelsDungeonfloorswitchmarker.DungeonFloorSwitchMarker;
+
+    // models/dungeonstart.js
+    var DungeonStart: typeof modelsDungeonstart.DungeonStart;
+    type DungeonStart = modelsDungeonstart.DungeonStart;
+
+    // models/dungeontransport.js
+    var DUNGEON_TRANSPORT_DEFAULT_MAP_ICON_TYPE_KEY: typeof modelsDungeontransport.DUNGEON_TRANSPORT_DEFAULT_MAP_ICON_TYPE_KEY;
+    var DungeonTransport: typeof modelsDungeontransport.DungeonTransport;
+    type DungeonTransport = modelsDungeontransport.DungeonTransport;
+
+    // models/brushline.js
+    var Brushline: typeof modelsBrushline.Brushline;
+    type Brushline = modelsBrushline.Brushline;
+
+    // models/arrow.js
+    var Arrow: typeof modelsArrow.Arrow;
+    type Arrow = modelsArrow.Arrow;
+
+    // models/usermouseposition.js
+    var UserMousePosition: typeof modelsUsermouseposition.UserMousePosition;
+    type UserMousePosition = modelsUsermouseposition.UserMousePosition;
+
+    // models/playerposition.js
+    var PlayerPosition: typeof modelsPlayerposition.PlayerPosition;
+    type PlayerPosition = modelsPlayerposition.PlayerPosition;
+
+    // models/mountablearea.js
+    var MountableArea: typeof modelsMountablearea.MountableArea;
+    type MountableArea = modelsMountablearea.MountableArea;
+
+    // enemyvisuals/enemyforcescheckpointvisual.js
+    var LeafletEnemyForcesCheckpointIcon: typeof enemyvisualsEnemyforcescheckpointvisual.LeafletEnemyForcesCheckpointIcon;
+    var LeafletEnemyForcesCheckpointMarker: typeof enemyvisualsEnemyforcescheckpointvisual.LeafletEnemyForcesCheckpointMarker;
+    var EnemyForcesCheckpointVisual: typeof enemyvisualsEnemyforcescheckpointvisual.EnemyForcesCheckpointVisual;
+    type EnemyForcesCheckpointVisual = enemyvisualsEnemyforcescheckpointvisual.EnemyForcesCheckpointVisual;
+
+    // models/enemyforcescheckpoint.js
+    var EnemyForcesCheckpoint: typeof modelsEnemyforcescheckpoint.EnemyForcesCheckpoint;
+    type EnemyForcesCheckpoint = modelsEnemyforcescheckpoint.EnemyForcesCheckpoint;
 }

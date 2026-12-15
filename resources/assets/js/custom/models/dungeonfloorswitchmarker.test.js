@@ -1,8 +1,14 @@
+import {c, MAP_FACADE_STYLE_FACADE} from '../constants.js';
+import {DungeonMap} from '../dungeonmap.js';
+import {DungeonFloorSwitchMarkerVisual} from '../iconvisuals/dungeonfloorswitchmarkervisual.js';
+import {MapContextMappingVersionEdit} from '../mapcontext/mapcontextmappingversionedit.js';
+import {DungeonFloorSwitchMarker} from './dungeonfloorswitchmarker.js';
+import {Icon} from './icon.js';
+import {MapObject} from './mapobject.js';
+
 // ---------------------------------------------------------------------------
-// Regression coverage for #4408, following the global-script model recipe
-// documented at the top of killzone.test.js: define the globals
-// dungeonfloorswitchmarker.js touches at LOAD time before require()-ing it,
-// then hand the class fake collaborators instead of building a real DungeonMap.
+// Regression coverage for the linked floor switch tooltip. The markers are built through their real Icon
+// constructor chain on a bare DungeonMap and fake states.
 //
 // Attributes are assigned in the order MapObject#loadRemoteMapObject() walks
 // _getAttributes(), and Icon's map_icon_type_id setter eagerly calls
@@ -19,123 +25,53 @@
 // walking every attribute.
 // ---------------------------------------------------------------------------
 
-// 1a. Leaflet: dungeonfloorswitchmarker.js builds div icons and draw handlers at load time.
-global.L = {
-    divIcon: function () {
-    },
-    Marker: {extend: () => function () {}},
-    Draw: {
-        Marker: {extend: () => function () {}},
-        Feature: {prototype: {initialize() {}}},
-    },
-};
+let originalGetState;
+/** @type {import('vitest').MockInstance} */
+let refreshVisualSpy;
 
-// 1b. The shared setup's `$` stub has no extend().
-global.$.extend = Object.assign;
+beforeEach(() => {
+    originalGetState = global.getState;
+    vi.spyOn(c.map, 'sanitizeText').mockImplementation((text) => text);
+    // A redraw needs a real Leaflet marker; these tests count the redraws instead
+    refreshVisualSpy = vi.spyOn(Icon.prototype, '_refreshVisual').mockImplementation(() => {});
+    // MapObject's own visibility rules (floor, teeming, faction) are not what these tests are about
+    vi.spyOn(MapObject.prototype, 'shouldBeVisible').mockReturnValue(true);
+    vi.spyOn(MapObject.prototype, 'rebindTooltip');
+});
 
-// 1c. The mapping editor's map context, which shouldBeVisible() and the icon choice test with instanceof, and the
-// facade style constant the fake state's style cookie reports.
-global.MapContextMappingVersionEdit = class MapContextMappingVersionEdit {
-};
-global.MAP_FACADE_STYLE_FACADE = 'facade';
+afterEach(() => {
+    global.getState = originalGetState;
+});
 
-// 1d. Lightweight immediate base class standing in for Icon, providing only what
-// DungeonFloorSwitchMarker calls on `super`/`this`. register/unregister/signal are a real,
-// working pub-sub (unlike a no-op fake) because the fix under test relies on the
-// 'object:initialized' signal actually reaching its listener. bindTooltip() mirrors the real
-// Icon#bindTooltip (icon.js): unbind first, then compute+cache the text via getDisplayText().
-global.IconVisual = class IconVisual {
-    constructor(map, owner) {
-        this.map = map;
-        this.owner = owner;
-    }
-};
-const dungeonFloorSwitchMarkerVisualModule = require('../iconvisuals/dungeonfloorswitchmarkervisual');
-global.DungeonFloorSwitchMarkerVisual = dungeonFloorSwitchMarkerVisualModule.DungeonFloorSwitchMarkerVisual;
-global.LeafletDungeonFloorSwitchIcon = dungeonFloorSwitchMarkerVisualModule.LeafletDungeonFloorSwitchIcon;
+/**
+ * @param {DungeonFloorSwitchMarker} marker
+ * @returns {Number} How often the visual of this marker was asked to redraw
+ */
+function refreshVisualCountOf(marker) {
+    return refreshVisualSpy.mock.contexts.filter((context) => context === marker).length;
+}
 
-global.Icon = class Icon {
-    constructor(map, layer = null, options = {}) {
-        this.map = map;
-        this.visual = this._createVisual(map);
-        this.layer = layer;
-        this.options = options;
-        this.id = 0;
-        this._cachedAttributes = null;
-        this._signals = [];
-        this.comment = null;
-        this.map_icon_type = {id: 1, name: 'Floor switch'};
-    }
+/**
+ * @param {DungeonFloorSwitchMarker} marker
+ * @returns {Number} How often the tooltip of this marker was rebound
+ */
+function rebindTooltipCountOf(marker) {
+    return MapObject.prototype.rebindTooltip.mock.contexts.filter((context) => context === marker).length;
+}
 
-    register(name, listener, fn) {
-        this._signals.push({name, listener, fn});
-    }
-
-    unregister(name, listener) {
-        this._signals = this._signals.filter((s) => !(s.name === name && s.listener === listener));
-    }
-
-    signal(name, data = {}) {
-        for (const s of this._signals.slice()) {
-            if (s.name === name) {
-                s.fn({name, context: this, data});
-            }
-        }
-    }
-
-    unbindTooltip() {
-        this.layer.unbindTooltip();
-    }
-
-    getVisualLayer() {
-        return this.layer;
-    }
-
-    getTooltipOptions() {
-        return {};
-    }
-
-    setMapIconType(mapIconType) {
-        this.map_icon_type = mapIconType;
-    }
-
-    _refreshVisual() {
-        this.refreshVisualCount = (this.refreshVisualCount ?? 0) + 1;
-    }
-
-    _onFloorIdChanged() {
-        this.iconFloorIdChangedCount = (this.iconFloorIdChangedCount ?? 0) + 1;
-    }
-
-    shouldBeVisible() {
-        return true;
-    }
-
-    onLayerInit() {
-    }
-
-    rebindTooltip() {
-        this.rebindTooltipCount = (this.rebindTooltipCount ?? 0) + 1;
-    }
-
-    bindTooltip() {
-        this.unbindTooltip();
-
-        if ((this.comment !== null && this.comment.length > 0) ||
-            (this.map_icon_type !== null && this.map_icon_type.name.length > 0)) {
-            let text = lang.get(this.getDisplayText());
-
-            if (text.length > 0) {
-                this.layer.bindTooltip(text, this.getTooltipOptions());
-            }
-        }
-    }
-
-    cleanup() {
-    }
-};
-
-const {DungeonFloorSwitchMarker} = require('./dungeonfloorswitchmarker');
+/**
+ * What the real Icon constructor chain asks of the map context on top of what a test needs.
+ *
+ * @param {Object} mapContext
+ * @returns {Object}
+ */
+function withConstructorNeeds(mapContext) {
+    return Object.assign(mapContext, {
+        getMappingVersion: () => ({id: 1}),
+        getUnknownMapIconType: () => ({id: 1, key: 'unknown', name: 'Floor switch'}),
+        getStaticMapIconTypes: () => [],
+    });
+}
 
 /**
  * A fake Leaflet layer mirroring Leaflet's own tooltip semantics: getTooltip() is undefined before
@@ -159,11 +95,11 @@ function makeFakeLayer() {
 }
 
 /**
- * A fake DungeonMap exposing only what DungeonFloorSwitchMarker touches.
+ * A bare DungeonMap exposing only what DungeonFloorSwitchMarker and its base classes touch.
  */
 function makeFakeMap(dungeonFloorSwitchMarkersById = {}) {
-    return {
-        options: {edit: false},
+    return Object.assign(Object.create(DungeonMap.prototype), {
+        options: {edit: false, factions: [], teemingOptions: []},
         register: () => {},
         unregister: () => {},
         getMapState: () => null,
@@ -172,7 +108,7 @@ function makeFakeMap(dungeonFloorSwitchMarkersById = {}) {
                 findMapObjectById: (id) => dungeonFloorSwitchMarkersById[id] ?? null,
             }),
         },
-    };
+    });
 }
 
 /**
@@ -181,15 +117,18 @@ function makeFakeMap(dungeonFloorSwitchMarkersById = {}) {
  * matching the marker not knowing its target floor yet while attributes are still loading.
  */
 function makeFakeState(floorsById = {}) {
+    const mapContext = withConstructorNeeds({
+        getFloorById: (id) => (Object.prototype.hasOwnProperty.call(floorsById, id) ? floorsById[id] : false),
+        getMapIconTypeByKey: (key) => ({key: key, name: 'Floor switch'}),
+    });
+
     return {
         register: () => {},
         unregister: () => {},
         isEchoEnabled: () => false,
         isCurrentDungeonFacadeEnabled: () => false,
-        getMapContext: () => ({
-            getFloorById: (id) => (Object.prototype.hasOwnProperty.call(floorsById, id) ? floorsById[id] : false),
-            getMapIconTypeByKey: (key) => ({key: key, name: 'Floor switch'}),
-        }),
+        getCurrentFloor: () => ({id: 1}),
+        getMapContext: () => mapContext,
     };
 }
 
@@ -226,12 +165,13 @@ describe('DungeonFloorSwitchMarker tooltip (#4408)', () => {
         // Act: the rest of loadRemoteMapObject() finishes assigning attributes, then fires
         // 'object:initialized' (mirrors MapObject#_setInitialized()).
         marker.target_floor_id = 5;
-        floorsById[5] = {id: 5, name: 'floor.floor_5_name'};
+        // Short enough that IconVisual does not wrap the tooltip text
+        floorsById[5] = {id: 5, name: 'floor.f5'};
         marker.signal('object:initialized');
 
         // Assert: the tooltip was rebound with the now-resolvable target floor
         expect(layer.bindCount).toBe(2);
-        expect(layer.getTooltip().text).toBe('t(t(js.dungeonfloorswitchmarker_go_to_label, {"floor":"t(floor.floor_5_name)"}))');
+        expect(layer.getTooltip().text).toBe('t(t(js.dungeonfloorswitchmarker_go_to_label, {"floor":"t(floor.f5)"}))');
     });
 
     test('cleanup_unregistersTheObjectInitializedListener', () => {
@@ -257,7 +197,7 @@ describe('DungeonFloorSwitchMarker tooltip (#4408)', () => {
  * throughout. getMapIconTypeByKey() mirrors MapContext's fallback to the unknown type for a key it does not know.
  */
 function makeFacadeState({facadeEnabled = true, mappingEditor = false} = {}) {
-    const mapContext = mappingEditor ? new MapContextMappingVersionEdit() : {};
+    const mapContext = withConstructorNeeds(mappingEditor ? Object.create(MapContextMappingVersionEdit.prototype) : {});
     mapContext.getFloorById = () => false;
     mapContext.getMapIconTypeByKey = (key) => ({key: key ?? 'unknown', name: 'Floor switch'});
 
@@ -266,6 +206,7 @@ function makeFacadeState({facadeEnabled = true, mappingEditor = false} = {}) {
         unregister: () => {},
         isEchoEnabled: () => false,
         isCurrentDungeonFacadeEnabled: () => facadeEnabled,
+        getCurrentFloor: () => ({id: 1}),
         getMapFacadeStyle: () => MAP_FACADE_STYLE_FACADE,
         getMapContext: () => mapContext,
     };
@@ -462,7 +403,7 @@ describe('DungeonFloorSwitchMarker icon on the facade', () => {
         marker.signal('shown');
 
         // Assert
-        expect(marker.refreshVisualCount).toBe(1);
+        expect(refreshVisualCountOf(marker)).toBe(1);
     });
 
     test('cleanup_unregistersTheShownListener', () => {
@@ -475,7 +416,7 @@ describe('DungeonFloorSwitchMarker icon on the facade', () => {
         marker.signal('shown');
 
         // Assert
-        expect(marker.refreshVisualCount).toBeUndefined();
+        expect(refreshVisualCountOf(marker)).toBe(0);
     });
 
     test('objectInitialized_givenNoDirection_doesNotShowTwoWayDoor', () => {
@@ -497,6 +438,10 @@ describe('DungeonFloorSwitchMarker icon on the facade', () => {
  * by public key, and `facadeEnabled` is what isCurrentDungeonFacadeEnabled() reports.
  */
 function makeLiveState({facadeEnabled = false, echoUsers = {}} = {}) {
+    const mapContext = withConstructorNeeds({
+        getFloorById: () => false,
+        getMapIconTypeByKey: (key) => ({key: key, name: 'Floor switch'}),
+    });
     const echoHandler = {
         handlers: {},
         register(name, listener, fn) {
@@ -513,10 +458,8 @@ function makeLiveState({facadeEnabled = false, echoUsers = {}} = {}) {
         isEchoEnabled: () => true,
         getEchoHandler: () => echoHandler,
         isCurrentDungeonFacadeEnabled: () => facadeEnabled,
-        getMapContext: () => ({
-            getFloorById: () => false,
-            getMapIconTypeByKey: (key) => ({key: key, name: 'Floor switch'}),
-        }),
+        getCurrentFloor: () => ({id: 1}),
+        getMapContext: () => mapContext,
     };
 }
 
@@ -691,7 +634,7 @@ describe('DungeonFloorSwitchMarker mouse positions', () => {
 
         // Assert
         expect(marker.usersOnThisFloor).toEqual(['abc']);
-        expect(marker.rebindTooltipCount).toBe(1);
+        expect(rebindTooltipCountOf(marker)).toBe(1);
     });
 
     test('mousePositionReceived_givenAUserLeavingTheTargetFloor_removesThemAndRebindsTheTooltip', () => {
@@ -705,7 +648,7 @@ describe('DungeonFloorSwitchMarker mouse positions', () => {
 
         // Assert
         expect(marker.usersOnThisFloor).toEqual(['def']);
-        expect(marker.rebindTooltipCount).toBe(3);
+        expect(rebindTooltipCountOf(marker)).toBe(3);
     });
 
     test('mousePositionReceived_givenAnUntrackedUserOnAnotherFloor_leavesTheTooltipAlone', () => {
@@ -718,7 +661,7 @@ describe('DungeonFloorSwitchMarker mouse positions', () => {
 
         // Assert
         expect(marker.usersOnThisFloor).toEqual(['abc']);
-        expect(marker.rebindTooltipCount).toBe(1);
+        expect(rebindTooltipCountOf(marker)).toBe(1);
     });
 
     test('cleanup_givenEchoEnabled_stopsListeningToMousePositions', () => {
@@ -736,15 +679,18 @@ describe('DungeonFloorSwitchMarker mouse positions', () => {
 describe('DungeonFloorSwitchMarker._onFloorIdChanged', () => {
     it('onFloorIdChanged_givenAFloorChange_refreshesTheIconAndRebuildsThePopupFromFreshAttributes', () => {
         // Arrange
+        const iconOnFloorIdChanged = vi.spyOn(Icon.prototype, '_onFloorIdChanged');
         const marker = Object.create(DungeonFloorSwitchMarker.prototype);
         marker._cachedAttributes = ['stale'];
         marker._assignPopup = vi.fn();
+        const floorIdChangedEvent = {data: {floorId: 2}};
 
         // Act
-        marker._onFloorIdChanged({data: {floorId: 2}});
+        marker._onFloorIdChanged(floorIdChangedEvent);
 
         // Assert
-        expect(marker.iconFloorIdChangedCount).toBe(1);
+        expect(iconOnFloorIdChanged).toHaveBeenCalledExactlyOnceWith(floorIdChangedEvent);
+        expect(refreshVisualCountOf(marker)).toBe(1);
         expect(marker._cachedAttributes).toBeNull();
         expect(marker._assignPopup).toHaveBeenCalledOnce();
     });

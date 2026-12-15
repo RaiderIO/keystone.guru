@@ -1,71 +1,45 @@
-import {getFormattedPercentage} from '../util.js';
+import {MAP_OBJECT_GROUP_ENEMY, c} from '../constants.js';
+import {MapContextMappingVersionEdit} from '../mapcontext/mapcontextmappingversionedit.js';
+import {EnemyPackVisual} from '../polylinevisuals/enemypackvisual.js';
+import {HullPolylineVisual} from '../polylinevisuals/hullpolylinevisual.js';
+import {EnemyPack} from './enemypack.js';
+import {MapObject} from './mapobject.js';
 
-const {signalsOf} = require('../../test/signals');
-// Follows the global-script recipe from killzone.test.js: stub the collaborators the class body
-// touches at LOAD time, then require the source.
-
-global.Polyline = class Polyline {
-    static SIGNALS = signalsOf('Polyline');
-
-    constructor(map, layer) {
-        this.map = map;
-        this.layer = layer;
-    }
-
-    rebindTooltip() {}
-
-    bindTooltip() {}
-
-    loadRemoteMapObject() {}
-
-    getVisualLayer() {
-        return this.layer;
-    }
-};
-global.PolylineVisual = require('../polylinevisuals/polylinevisual').PolylineVisual;
-global.HullPolylineVisual = require('../polylinevisuals/hullpolylinevisual').HullPolylineVisual;
-global.EnemyPackVisual = require('../polylinevisuals/enemypackvisual').EnemyPackVisual;
-global.HullPolyline = require('./hullpolyline').HullPolyline;
-global.MapContextMappingVersionEdit = class MapContextMappingVersionEdit {
-};
-global.MAP_OBJECT_GROUP_ENEMY = 'enemy';
-global.MAP_OBJECT_GROUP_ENEMY_PACK = 'enemypack';
-
-global.L = {
-    Draw: {
-        Polygon: {extend: (o) => o},
-        Feature: {prototype: {initialize: () => {}}},
-    },
-    polygon: () => ({on: () => {}}),
-};
-
-let lastOffsetPolygonMargin = null;
-let lastOffsetPolygonPoints = null;
-global.hull = (points) => {
-    lastOffsetPolygonPoints = points;
-
-    return points;
-};
-global.createOffsetPolygon = (vertices, margin) => {
-    lastOffsetPolygonMargin = margin;
-
-    return vertices.map(vertex => [vertex.lat, vertex.lng]);
-};
-
-global.getFormattedPercentage = getFormattedPercentage;
-
-global.c = {
-    map: {
-        enemypack: {
-            margin: 2,
-            arcSegments: () => 5,
-            polygonOptions: {weight: 1},
-        },
-    },
-};
-
-const {EnemyPack} = require('./enemypack');
 const {fakeMapObjectGroupManager} = require('#test/fixtures/mapObjectGroupManager');
+
+// hull.js and offset-polygon, which the bundle puts on window.
+let lastHullPoints = null;
+const originalHull = globalThis.hull;
+const originalOffsetPolygon = globalThis.offsetPolygon;
+const originalGetState = globalThis.getState;
+
+beforeEach(() => {
+    lastHullPoints = null;
+    globalThis.hull = (points) => {
+        lastHullPoints = points;
+
+        return points;
+    };
+    globalThis.offsetPolygon = require('offset-polygon').default;
+    // The base class' remote load needs a fully built map object; these tests cover what EnemyPack adds.
+    vi.spyOn(MapObject.prototype, 'loadRemoteMapObject').mockImplementation(() => {
+    });
+});
+
+afterEach(() => {
+    vi.restoreAllMocks();
+    globalThis.hull = originalHull;
+    globalThis.offsetPolygon = originalOffsetPolygon;
+    globalThis.getState = originalGetState;
+});
+
+/**
+ * The margin the pack's last hull was drawn with.
+ *
+ * @param {Object} createHullLayer A spy on HullPolylineVisual#createHullLayer
+ * @returns {Number}
+ */
+const lastHullMargin = (createHullLayer) => createHullLayer.mock.lastCall[1];
 
 /**
  * Builds an enemy pack on a bare prototype (Object.create), so none of the constructor's signal
@@ -83,6 +57,7 @@ function createEnemyPack({floorId = 1, floorEnemyPackMargin = null, enemiesById 
     };
 
     const enemyPack = Object.create(EnemyPack.prototype);
+    enemyPack.layer = null;
     enemyPack.visual = new EnemyPackVisual(null, enemyPack);
     enemyPack.id = 99;
     enemyPack.floor_id = floorId;
@@ -93,11 +68,13 @@ function createEnemyPack({floorId = 1, floorEnemyPackMargin = null, enemiesById 
 
     const floor = floorEnemyPackMargin === undefined ? false : {id: floorId, enemy_pack_margin: floorEnemyPackMargin};
 
-    const mapContext = inMappingEditor ? new MapContextMappingVersionEdit() : {};
+    const mapContext = inMappingEditor ? Object.create(MapContextMappingVersionEdit.prototype) : {};
     mapContext.getFloorById = () => floor;
 
-    global.getState = () => ({
+    globalThis.getState = () => ({
         getMapContext: () => mapContext,
+        // c.map.enemypack.arcSegments() scales with the zoom level.
+        getMapZoomLevel: () => 1,
     });
 
     return enemyPack;
@@ -122,43 +99,44 @@ function makeFakeEnemy(id, overrides = {}) {
     };
 }
 
-beforeEach(() => {
-    lastOffsetPolygonMargin = null;
-    lastOffsetPolygonPoints = null;
-});
-
 describe('EnemyPack._updateHullLayer', () => {
     it('updateHullLayer_givenFloorWithMarginOverride_usesTheFloorMargin', () => {
         // Arrange
         const enemyPack = createEnemyPack({floorEnemyPackMargin: 1.5});
 
+        const createHullLayer = vi.spyOn(HullPolylineVisual.prototype, 'createHullLayer');
+
         // Act
         enemyPack._updateHullLayer();
 
         // Assert
-        expect(lastOffsetPolygonMargin).toBe(1.5);
+        expect(lastHullMargin(createHullLayer)).toBe(1.5);
     });
 
     it('updateHullLayer_givenFloorWithoutMarginOverride_fallsBackToTheGlobalDefault', () => {
         // Arrange
         const enemyPack = createEnemyPack({floorEnemyPackMargin: null});
 
+        const createHullLayer = vi.spyOn(HullPolylineVisual.prototype, 'createHullLayer');
+
         // Act
         enemyPack._updateHullLayer();
 
         // Assert
-        expect(lastOffsetPolygonMargin).toBe(c.map.enemypack.margin);
+        expect(lastHullMargin(createHullLayer)).toBe(c.map.enemypack.margin);
     });
 
     it('updateHullLayer_givenNoFloorFound_fallsBackToTheGlobalDefault', () => {
         // Arrange
         const enemyPack = createEnemyPack({floorEnemyPackMargin: undefined});
 
+        const createHullLayer = vi.spyOn(HullPolylineVisual.prototype, 'createHullLayer');
+
         // Act
         enemyPack._updateHullLayer();
 
         // Assert
-        expect(lastOffsetPolygonMargin).toBe(c.map.enemypack.margin);
+        expect(lastHullMargin(createHullLayer)).toBe(c.map.enemypack.margin);
     });
 });
 
@@ -171,7 +149,7 @@ describe('EnemyPack polyline seams', () => {
         enemyPack._updateHullLayer();
 
         // Assert
-        expect(lastOffsetPolygonPoints).toEqual([[1, 1], [2, 2]]);
+        expect(lastHullPoints).toEqual([[1, 1], [2, 2]]);
     });
 
     it('getHullPoints_givenHiddenMissingAndLayerlessEnemies_returnsOnlyTheVisibleOnes', () => {
@@ -300,11 +278,11 @@ describe('EnemyPack._createHullLayer', () => {
         const enemyPack = createEnemyPack();
         enemyPack.signal = vi.fn();
         const handlers = {};
-        vi.spyOn(global.L, 'polygon').mockImplementation(() => ({on: (event, handler) => (handlers[event] = handler)}));
+        vi.spyOn(L, 'polygon').mockImplementation(() => ({on: (event, handler) => (handlers[event] = handler)}));
         const clickEvent = {latlng: {lat: 1, lng: 1}};
 
         // Act
-        const result = enemyPack._createHullLayer([[1, 1], [2, 2]]);
+        const result = enemyPack._createHullLayer([[0, 0], [0, 10], [10, 10]]);
         handlers.click(clickEvent);
 
         // Assert

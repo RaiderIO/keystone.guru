@@ -1,3 +1,6 @@
+import {c} from '../constants.js';
+import {Polyline} from './polyline.js';
+
 L.Draw.KillZonePath = L.Draw.Polyline.extend({
     statics: {
         TYPE: 'killzonepath'
@@ -37,7 +40,7 @@ L.Draw.KillZonePath.prototype._getTooltipText = function () {
     return labelText;
 }
 
-class KillZonePath extends Polyline {
+export class KillZonePath extends Polyline {
     constructor(map, layer) {
         super(map, layer, {name: 'killzonepath'});
 

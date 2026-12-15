@@ -1,26 +1,9 @@
 // RouteOverlayPull is what a KillZoneVisual sees of one overlay pull: its points, margin, outline style and chip.
-const getPointsCalls = [];
-global.KillZoneGeometry = {
-    getPoints: (...args) => {
-        getPointsCalls.push(args);
+import {c} from '../constants.js';
+import {KillZoneGeometry} from '../killzonevisuals/killzonegeometry.js';
+import {RouteOverlayPull} from './routeoverlaypull.js';
 
-        return {latLngs: [[1, 2]], labelDirection: 'center'};
-    },
-};
 global.getState = () => ({getCurrentFloor: () => ({id: 7})});
-global.c = {
-    map: {
-        routeOverlay: {
-            pane: 'routeoverlay',
-            outlineWeight: 3,
-            margin: 3,
-            marginStep: 0.75,
-            chipDistance: 16,
-        },
-    },
-};
-
-const {RouteOverlayPull} = require('./routeoverlaypull');
 
 /**
  * @param {Number} slot
@@ -49,7 +32,11 @@ function makeKillZone(overrides = {}) {
 }
 
 beforeEach(() => {
-    getPointsCalls.length = 0;
+    vi.spyOn(KillZoneGeometry, 'getPoints').mockReturnValue({latLngs: [[1, 2]], labelDirection: 'center'});
+});
+
+afterEach(() => {
+    vi.restoreAllMocks();
 });
 
 describe('RouteOverlayPull', () => {
@@ -82,7 +69,7 @@ describe('RouteOverlayPull', () => {
         pull.getVisualPoints();
 
         // Assert
-        expect(getPointsCalls).toEqual([[overlay.map, [1, 2], 7, {floorId: 7, lat: -10, lng: 20}]]);
+        expect(KillZoneGeometry.getPoints.mock.calls).toEqual([[overlay.map, [1, 2], 7, {floorId: 7, lat: -10, lng: 20}]]);
     });
 
     it('getVisualPoints_givenAKillAreaWithoutFloor_passesNull', () => {
@@ -93,7 +80,7 @@ describe('RouteOverlayPull', () => {
         pull.getVisualPoints();
 
         // Assert
-        expect(getPointsCalls[0][3]).toBeNull();
+        expect(KillZoneGeometry.getPoints.mock.calls[0][3]).toBeNull();
     });
 
     it('getVisualPoints_givenAKillAreaWithoutLng_passesNull', () => {
@@ -104,7 +91,7 @@ describe('RouteOverlayPull', () => {
         pull.getVisualPoints();
 
         // Assert
-        expect(getPointsCalls[0][3]).toBeNull();
+        expect(KillZoneGeometry.getPoints.mock.calls[0][3]).toBeNull();
     });
 
     it('getVisualMargin_givenAHigherSlot_returnsAWiderMargin', () => {
@@ -116,7 +103,11 @@ describe('RouteOverlayPull', () => {
         const margins = [first.getVisualMargin(), third.getVisualMargin()];
 
         // Assert
-        expect(margins).toEqual([3, 4.5]);
+        expect(margins).toEqual([
+            c.map.routeOverlay.margin,
+            c.map.routeOverlay.margin + (2 * c.map.routeOverlay.marginStep),
+        ]);
+        expect(margins[1]).toBeGreaterThan(margins[0]);
     });
 
     it('getVisualPolygonOptions_givenAStyle_returnsAnUnfilledUninteractiveOutlineInTheRoutesStyle', () => {
@@ -129,7 +120,7 @@ describe('RouteOverlayPull', () => {
         // Assert
         expect(options).toEqual({
             color: '#F0509E',
-            weight: 3,
+            weight: c.map.routeOverlay.outlineWeight,
             opacity: 1,
             fill: false,
             dashArray: '1 6',
@@ -159,7 +150,7 @@ describe('RouteOverlayPull', () => {
         // Assert
         expect(options).toEqual({
             direction: 'center',
-            offset: [0, -16],
+            offset: [0, -c.map.routeOverlay.chipDistance],
             className: 'leaflet-tooltip-route-overlay-chip',
             pane: 'routeoverlaylabel0',
         });

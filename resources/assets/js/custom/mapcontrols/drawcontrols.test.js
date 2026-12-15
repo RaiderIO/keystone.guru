@@ -1,4 +1,5 @@
-const {signalsOf} = require('../../test/signals');
+import {Arrow} from '../models/arrow.js';
+
 // ---------------------------------------------------------------------------
 // Covers #3966: adding a new vertex to an existing line during edit.
 //
@@ -13,37 +14,14 @@ const {signalsOf} = require('../../test/signals');
 // exercised through Leaflet.draw's own editing handler, not a stand-in.
 // ---------------------------------------------------------------------------
 
-// leaflet-draw binds to the global `L` at require time, so real Leaflet has to
-// replace the setup.js stub before it is pulled in.
-global.L = require('leaflet');
-global.window.L = global.L;
-require('leaflet-draw');
-
-// drawcontrols.js is a global-script file: `$.extend` and these two base
-// classes are all it touches at load time.
+// drawcontrols.js is a global-script file: `$.extend` and its MapControl base
+// class are all it touches at load time. The Vitest setup loads the real
+// Leaflet and leaflet-draw it patches.
 global.$ = require('jquery');
 global.MapControl = class MapControl {
 };
-global.DungeonMap = class DungeonMap {
-    static SIGNALS = signalsOf('DungeonMap');
-};
 
 require('./drawcontrols');
-
-// Arrow extends Polyline, which it only needs as a base class here; the flag
-// under test is set in its own onLayerInit().
-global.Polyline = class Polyline {
-    static SIGNALS = signalsOf('Polyline');
-
-    constructor(map, layer) {
-        this.layer = layer;
-    }
-
-    onLayerInit() {
-    }
-};
-
-const Arrow = require('../models/arrow');
 
 /**
  * Builds a real Leaflet map on a sized jsdom container. jsdom reports every

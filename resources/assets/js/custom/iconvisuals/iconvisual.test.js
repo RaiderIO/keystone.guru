@@ -1,13 +1,11 @@
+import {c} from '../constants.js';
+import {IconVisual, LeafletIconUnknown, LeafletIconUnknownDeleteMode, LeafletIconUnknownEditMode} from './iconvisual.js';
+
 // ---------------------------------------------------------------------------
-// IconVisual draws an icon's marker image and tooltip from what its owner tells it. Follows the global-script
-// recipe from killzone.test.js: Leaflet and the map states are recording stand-ins, the owner and map are
-// hand-rolled fakes.
+// IconVisual draws an icon's marker image and tooltip from what its owner tells it. The map states are recording
+// stand-ins, the owner and map are hand-rolled fakes.
 // ---------------------------------------------------------------------------
 
-global.L = {
-    divIcon: (options) => ({divIcon: options}),
-    Marker: {extend: (options) => options},
-};
 global.EditMapState = class EditMapState {
 };
 global.DeleteMapState = class DeleteMapState {
@@ -16,16 +14,14 @@ global.MDTEnemySelection = class MDTEnemySelection {
 };
 global.EnemyPatrolEnemySelection = class EnemyPatrolEnemySelection {
 };
-global.c = {map: {sanitizeText: (text) => text}};
-global.$.extend = Object.assign;
 // Just enough of jQuery('<div/>', {class}).html(text)[0] for the wrapped tooltip
 global.jQuery = (tag, attributes) => ({
     html: (html) => [{outerHTML: `<div class="${attributes.class}">${html}</div>`}],
 });
 
-const iconVisualModule = require('./iconvisual');
-const {IconVisual} = iconVisualModule;
-const {LeafletIconUnknown, LeafletIconUnknownEditMode, LeafletIconUnknownDeleteMode} = iconVisualModule;
+beforeEach(() => {
+    vi.spyOn(c.map, 'sanitizeText').mockImplementation((text) => text);
+});
 
 /**
  * @param {Object} ownerOverrides

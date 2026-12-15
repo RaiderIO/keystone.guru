@@ -1,15 +1,13 @@
-import {Signalable} from '../signalable.js';
-import {isNumeric} from '../util.js';
+import {ENEMY_SEASONAL_TYPE_AWAKENED, ENEMY_SEASONAL_TYPE_INSPIRING, ENEMY_SEASONAL_TYPE_TORMENTED, TEEMING_HIDDEN, TEEMING_VISIBLE} from '../constants.js';
+import {DungeonMap} from '../dungeonmap.js';
+import {Attribute} from './attribute.js';
+import {MapObject} from './mapobject.js';
 
-const {signalsOf} = require('../../test/signals');
 // ---------------------------------------------------------------------------
 // Coverage for the MapObject base class - the visibility/filter chain that every
-// map object on every map inherits (#3674, phase 2 continuation of #3292).
+// map object on every map inherits.
 //
-// Follows the global-script model recipe documented at the top of
-// killzone.test.js: define the globals mapobject.js touches at LOAD time before
-// require()-ing it, then hand the class fake collaborators instead of building a
-// real DungeonMap.
+// The class gets fake collaborators instead of a real DungeonMap.
 //
 // `shouldBeVisible()` is the interesting one: it is a chain of four independent
 // filters (floor, teeming, seasonal index, faction) of which only the middle two
@@ -17,52 +15,18 @@ const {signalsOf} = require('../../test/signals');
 // map context sending the faction key 'any'.
 // ---------------------------------------------------------------------------
 
-// 1a. Seasonal type and teeming constants referenced as bare globals by shouldBeVisible().
-global.ENEMY_SEASONAL_TYPE_AWAKENED = 'awakened';
-global.ENEMY_SEASONAL_TYPE_TORMENTED = 'tormented';
-global.ENEMY_SEASONAL_TYPE_INSPIRING = 'inspiring';
-global.TEEMING_VISIBLE = 'visible';
-global.TEEMING_HIDDEN = 'hidden';
-
-// 1b. Minimal `Attribute` stub: the real one just copies its options onto itself.
-// MapObject builds three of these in _getAttributes(), which the constructor calls
-// through _setDefaults().
-global.Attribute = class Attribute {
-    constructor(options) {
-        Object.assign(this, options);
-    }
-};
-
-// 1c. The real Signalable, recording what it emits on `_emittedSignals` so tests can assert on it. MapObject
-// registers on its own signals from the constructor and emits 'shown'/'hidden' from setVisible(), so those paths
-// run for real.
-global.Signalable = class RecordingSignalable extends Signalable {
-    constructor() {
-        super();
-        this._emittedSignals = [];
-    }
-
+/**
+ * A MapObject recording what it emits on `_emittedSignals`, so tests can assert on it. MapObject registers on its own
+ * signals from the constructor and emits 'shown'/'hidden' from setVisible(), so those paths run for real.
+ */
+class RecordingMapObject extends MapObject {
     signal(name, data = {}) {
-        this._emittedSignals.push({event: name, data});
+        // The constructor signals before the subclass' own fields exist.
+        (this._emittedSignals ??= []).push({event: name, data});
 
         super.signal(name, data);
     }
-};
-
-// 1d. The constructor asserts `map instanceof DungeonMap`; the fake map below is built
-// from this stub so the assert holds instead of spamming the console.
-global.DungeonMap = class DungeonMap {
-    static SIGNALS = signalsOf('DungeonMap');
-};
-
-// 1e. loadRemoteMapObject() converts numeric strings through util.js' isNumeric(), and save()'s error
-// path checks the map context against MapContextDungeonRoute before falling back to defaultAjaxErrorFn().
-global.isNumeric = isNumeric;
-global.MapContextDungeonRoute = class MapContextDungeonRoute {
-    static SIGNALS = signalsOf('MapContextDungeonRoute');
-};
-
-const {MapObject} = require('./mapobject');
+}
 
 /**
  * A fake DungeonMap exposing only what MapObject touches: an event bus, the
@@ -74,7 +38,8 @@ const {MapObject} = require('./mapobject');
  * @param {L.LatLngBounds|null} options.bounds Bounds returned by the leaflet map.
  */
 function makeFakeMap({sandbox = false, bounds = null} = {}) {
-    const map = new global.DungeonMap();
+    // The constructor asserts `map instanceof DungeonMap`.
+    const map = Object.create(DungeonMap.prototype);
 
     map.options = {
         edit: false,
@@ -142,14 +107,14 @@ function setFakeState({
  * @returns {MapObject}
  */
 function makeMapObject(properties = {}, map = null) {
-    const mapObject = new MapObject(map ?? makeFakeMap(), null, {name: 'mapobject'});
+    const mapObject = new RecordingMapObject(map ?? makeFakeMap(), null, {name: 'mapobject'});
 
     mapObject.floor_id = 1;
 
     return Object.assign(mapObject, properties);
 }
 
-const emittedSignalsOf = (mapObject, event) => mapObject._emittedSignals.filter((signal) => signal.event === event);
+const emittedSignalsOf = (mapObject, event) => (mapObject._emittedSignals ?? []).filter((signal) => signal.event === event);
 
 describe('MapObject.shouldBeVisible - floor filter', () => {
     it('hides an object that lives on another floor', () => {
@@ -624,7 +589,7 @@ describe('MapObject.save and delete', () => {
         setFakeState();
         const map = makeFakeMap();
         map.leafletMap.closePopup = vi.fn();
-        const mapObject = new MapObject(map, null, options);
+        const mapObject = new RecordingMapObject(map, null, options);
         mapObject.getSaveData = () => ({color: '#ff0000'});
         mapObject._assignPopup = vi.fn();
         setRouteState();

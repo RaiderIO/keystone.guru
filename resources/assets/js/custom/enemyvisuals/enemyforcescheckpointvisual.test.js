@@ -1,3 +1,7 @@
+import {NUMBER_STYLE_ENEMY_FORCES, NUMBER_STYLE_PERCENTAGE} from '../constants.js';
+import {EnemyForcesCheckpoint} from '../models/enemyforcescheckpoint.js';
+import {EnemyForcesCheckpointVisual, LeafletEnemyForcesCheckpointIcon} from './enemyforcescheckpointvisual.js';
+
 // The satellite pill is drawn for a floor a checkpoint has members on but is not anchored to. It is
 // added straight to the leaflet map rather than to the owning MapObjectGroup's layer group, so
 // `MapObjectGroup.setVisibility(false)` (the "Enemy forces checkpoints" entry in the Map Elements
@@ -6,25 +10,19 @@
 // Without that gate, hiding the group leaves an orphan satellite on the map that `refreshPill()`
 // re-creates on every floor switch, and the choice is persisted in the `hidden_map_object_groups`
 // cookie - so it comes back on every page load with no way to get rid of it.
-//
-// Follows the global-script recipe from killzone.test.js: stub the collaborators the class body
-// touches at LOAD time, then require the source.
 
-global.EnemyForcesCheckpoint = class EnemyForcesCheckpoint {
-};
-global.NUMBER_STYLE_ENEMY_FORCES = 'enemy_forces';
-global.NUMBER_STYLE_PERCENTAGE = 'percentage';
+let originalGetState;
+let originalLang;
 
-// Leaflet bits used at load time (the placeholder icon and marker definitions at the top of the file); the code under
-// test calls into L at runtime as well.
-global.L = {
-    divIcon: function (options) {
-        return {options};
-    },
-    Marker: {extend: (o) => o},
-};
+beforeEach(() => {
+    originalGetState = global.getState;
+    originalLang = global.lang;
+});
 
-const {EnemyForcesCheckpointVisual, LeafletEnemyForcesCheckpointIcon} = require('./enemyforcescheckpointvisual');
+afterEach(() => {
+    global.getState = originalGetState;
+    global.lang = originalLang;
+});
 
 describe('EnemyForcesCheckpointVisual placeholder icon', () => {
     it('leafletEnemyForcesCheckpointIcon_givenThePlacingCursor_isAPercentGlyph', () => {
@@ -74,22 +72,22 @@ function createVisual({
         getCurrentFloor: () => ({id: currentFloorId}),
     });
 
-    global.L.layerGroup = () => ({
+    vi.spyOn(L, 'layerGroup').mockImplementation(() => ({
         addTo: function () {
             addedLayers.push(this);
 
             return this;
         },
-    });
+    }));
     const markers = [];
-    global.L.marker = (latLng, options) => {
+    vi.spyOn(L, 'marker').mockImplementation((latLng, options) => {
         const marker = {latLng, options, addedTo: null};
         markers.push(marker);
 
         return {
             addTo: (layerGroup) => (marker.addedTo = layerGroup),
         };
-    };
+    });
 
     return {visual, removedLayers, addedLayers, markers};
 }
@@ -250,7 +248,6 @@ function createVisualForNumberStyle({killZonesNumberStyle, mapNumberStyle, name 
 
     // Echo the key back with its parameters, so a test can assert both which branch ran and the value.
     global.lang = {get: (key, params = {}) => `${key}:${JSON.stringify(params)}`};
-    global.getFormattedPercentage = (amount, total) => `${Math.round((amount / total) * 100)}%`;
     global.Handlebars = {templates: {map_enemy_forces_checkpoint_pill: ({value}) => `<div>${value}</div>`}};
 
     return visual;
@@ -285,8 +282,7 @@ describe('EnemyForcesCheckpointVisual number style', () => {
 
         // Assert
         // The opposing "Enemy number style" value must not be able to reach the pill.
-        expect(html).toContain('js.enemy_forces_checkpoint_pill_percentage');
-        expect(html).toContain('80%');
+        expect(html).toBe('<div>js.enemy_forces_checkpoint_pill_percentage:{"percentage":80}</div>');
     });
 
     it('bindTooltip_givenPullNumberStyleIsEnemyForces_rendersRawEnemyForces', () => {
@@ -314,8 +310,7 @@ describe('EnemyForcesCheckpointVisual number style', () => {
         visual.bindTooltip();
 
         // Assert
-        expect(visual._boundTooltipText).toContain('js.enemy_forces_checkpoint_tooltip_percentage');
-        expect(visual._boundTooltipText).toContain('20%');
+        expect(visual._boundTooltipText).toBe('js.enemy_forces_checkpoint_tooltip_percentage:{"name":"Corridor:{}","percentage":20}');
     });
 
     it('bindTooltip_givenUnnamedCheckpoint_usesTheUnnamedLabel', () => {

@@ -1,171 +1,92 @@
-const {signalsOf} = require('../../test/signals');
+import {
+    AFFIX_AWAKENED,
+    AFFIX_BEGUILING,
+    AFFIX_ENCRYPTED,
+    AFFIX_INSPIRING,
+    AFFIX_SHROUDED,
+    AFFIX_TORMENTED,
+    ENEMY_SEASONAL_TYPE_AWAKENED,
+    ENEMY_SEASONAL_TYPE_BEGUILING,
+    ENEMY_SEASONAL_TYPE_ENCRYPTED,
+    ENEMY_SEASONAL_TYPE_INSPIRING,
+    ENEMY_SEASONAL_TYPE_MDT_PLACEHOLDER,
+    ENEMY_SEASONAL_TYPE_NO_SHROUDED,
+    ENEMY_SEASONAL_TYPE_SHROUDED,
+    ENEMY_SEASONAL_TYPE_SHROUDED_ZUL_GAMUX,
+    ENEMY_SEASONAL_TYPE_TORMENTED,
+    MAP_OBJECT_GROUP_ENEMY,
+    MAP_OBJECT_GROUP_ENEMY_PACK,
+    NPC_CLASSIFICATION_ID_BOSS,
+    NPC_CLASSIFICATION_ID_FINAL_BOSS,
+    NPC_CLASSIFICATION_ID_RARE,
+    NPC_ID_NATHREZIM_INFILTRATOR,
+    NPC_ID_ZUL_GAMUX,
+    NPC_TYPE_CRITTER,
+} from '../constants.js';
+import {DungeonMap} from '../dungeonmap.js';
+import {MapContextDungeonRoute} from '../mapcontext/mapcontextdungeonroute.js';
+import {MapContextMappingVersionEdit} from '../mapcontext/mapcontextmappingversionedit.js';
+import {Signalable} from '../signalable.js';
+import {Enemy} from './enemy.js';
+import {KillZone} from './killzone.js';
+import {LiveSessionEnemy} from './livesessionenemy.js';
+import {MapObject} from './mapobject.js';
+import {SearchEnemy} from './searchenemy.js';
+
+const {fakeMapObjectGroupManager} = require('#test/fixtures/mapObjectGroupManager');
+
 // ---------------------------------------------------------------------------
-// Coverage for Enemy's state layer (#3674, target B): enemy forces calculation,
+// Coverage for Enemy's state layer: enemy forces calculation,
 // the ignore/visibility filter, selection & kill zone state, the popup state
 // transitions driven by the map state, and the NPC classification predicates.
 //
-// The tooltip (#3670) and popup-during-map-state (#3703) regressions live in the
+// The tooltip and popup-during-map-state regressions live in the
 // sibling enemy.test.js; this file deliberately does not repeat them.
 //
-// Follows the global-script model recipe documented at the top of killzone.test.js:
-// define the globals enemy.js touches at LOAD time before require()-ing it, then
-// hand the class fake collaborators instead of building a real DungeonMap.
+// The real Enemy runs on a fake DungeonMap and a fake state.
 // ---------------------------------------------------------------------------
 
-// 1a. Leaflet: enemy.js builds div icons and draw handlers at load time.
-global.L = {
-    divIcon: function () {
-    },
-    Marker: {extend: () => function () {}},
-    Draw: {
-        Marker: {extend: () => function () {}},
-        Feature: {prototype: {initialize() {}}},
-    },
-    DomEvent: {preventDefault: () => {}},
-};
+/**
+ * Map states, which enemy.js reaches as bare globals. `_assignPopup()` and the constructor's map:mapstatechanged
+ * handler both test against MapState; EnemySelection is what onLayerInit() checks for.
+ */
+class MapState {
+}
 
-// 1b. Map states. `_assignPopup()` and the constructor's map:mapstatechanged handler both
-// test against MapState; EnemySelection is what onLayerInit() checks for.
-global.MapState = class MapState {
-};
-global.EditMapState = class EditMapState extends global.MapState {
-};
-global.EnemySelection = class EnemySelection extends global.MapState {
-    static SIGNALS = signalsOf('EnemySelection');
-};
+class EnemySelection extends MapState {
+}
 
-// 1c. Collaborator classes only ever used through `instanceof`.
-global.KillZone = class KillZone {
-    static SIGNALS = signalsOf('KillZone');
-
-    constructor(id) {
-        this.id = id;
-    }
-};
-// The real chain is MapContextMappingVersionEdit -> MapContextMappingVersion -> MapContext, with
-// MapContextDungeonRoute a SIBLING branch off MapContext - the mapping editor's context is not a
-// dungeon route context. Enemy#getVisualData() branches on exactly that distinction.
-global.MapContext = class MapContext {
-    static SIGNALS = signalsOf('MapContext');
-};
-global.MapContextDungeonRoute = class MapContextDungeonRoute extends global.MapContext {
-    static SIGNALS = signalsOf('MapContextDungeonRoute');
-};
-global.MapContextMappingVersion = class MapContextMappingVersion extends global.MapContext {
-};
-global.MapContextMappingVersionEdit = class MapContextMappingVersionEdit extends global.MapContextMappingVersion {
-};
-
-// 1d. Constants referenced as bare globals, with their real values from constants.js.
-global.MAP_OBJECT_GROUP_KILLZONE = 'killzone';
-global.MAP_OBJECT_GROUP_ENEMY = 'enemy';
-global.MAP_OBJECT_GROUP_ENEMY_PACK = 'enemypack';
-global.AFFIX_BEGUILING = 'Beguiling';
-global.AFFIX_AWAKENED = 'Awakened';
-global.AFFIX_INSPIRING = 'Inspiring';
-global.AFFIX_TORMENTED = 'Tormented';
-global.AFFIX_ENCRYPTED = 'Encrypted';
-global.AFFIX_SHROUDED = 'Shrouded';
-global.ENEMY_SEASONAL_TYPE_BEGUILING = 'beguiling';
-global.ENEMY_SEASONAL_TYPE_AWAKENED = 'awakened';
-global.ENEMY_SEASONAL_TYPE_INSPIRING = 'inspiring';
-global.ENEMY_SEASONAL_TYPE_TORMENTED = 'tormented';
-global.ENEMY_SEASONAL_TYPE_ENCRYPTED = 'encrypted';
-global.ENEMY_SEASONAL_TYPE_MDT_PLACEHOLDER = 'mdt_placeholder';
-global.ENEMY_SEASONAL_TYPE_SHROUDED = 'shrouded';
-global.ENEMY_SEASONAL_TYPE_SHROUDED_ZUL_GAMUX = 'shrouded_zul_gamux';
-global.ENEMY_SEASONAL_TYPE_NO_SHROUDED = 'no_shrouded';
-global.ENEMY_SEASONAL_TYPE_REQUIRES_ACTIVATION = 'requires_activation';
-global.NPC_CLASSIFICATION_ID_BOSS = 3;
-global.NPC_CLASSIFICATION_ID_FINAL_BOSS = 4;
-global.NPC_CLASSIFICATION_ID_RARE = 5;
-global.NPC_TYPE_CRITTER = 3;
-global.NPC_ID_NATHREZIM_INFILTRATOR = 189878;
-global.NPC_ID_ZUL_GAMUX = 190128;
 // Awakened NPC ids are hardcoded in enemy.js itself, mirrored here for readability.
 const NPC_IDS_AWAKENED = [161124, 161241, 161244, 161243];
 const NPC_ID_AWAKENED_OBELISK = NPC_IDS_AWAKENED[0];
 
-// 1e. Lightweight base class standing in for VersionableMapObject -> MapObject, providing only
-// what Enemy calls on `super` / `this`. Emitted signals are recorded on `_emittedSignals`.
-global.VersionableMapObject = class VersionableMapObject {
-    static SIGNALS = signalsOf('VersionableMapObject');
+/** @type {import('vitest').MockInstance} */
+let signalSpy;
 
-    constructor(map, layer = null, options = {}) {
-        this.map = map;
-        this.layer = layer;
-        this.options = options;
-        this.id = 0;
-        this._cachedAttributes = null;
-        this._emittedSignals = [];
-    }
+beforeEach(() => {
+    vi.stubGlobal('MapState', MapState);
+    vi.stubGlobal('EnemySelection', EnemySelection);
+    // Only ever used through `instanceof` (raid markers are not available on the admin mapping page).
+    vi.stubGlobal('AdminEnemy', class AdminEnemy extends Enemy {
+    });
+    signalSpy = vi.spyOn(Signalable.prototype, 'signal');
+    setFakeState();
+});
 
-    register() {
-    }
+afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+});
 
-    unregister() {
-    }
-
-    signal(event, data) {
-        this._emittedSignals.push({event, data});
-    }
-
-    _getAttributes() {
-        return [];
-    }
-
-    // Enemy#shouldBeVisible() short-circuits on shouldBeIgnored() and otherwise defers to the base
-    // chain, which mapobject.test.js covers in full. Returning true here isolates the Enemy half.
-    shouldBeVisible() {
-        return true;
-    }
-
-    isVisibleOnScreen() {
-        return true;
-    }
-
-    // Mirrors MapObject#_assignPopup, guard included: it only binds on an editable map object of an
-    // editable map. Enemy#isEditable() returns false, so a base (non-admin) Enemy never gets a
-    // popup bound - dropping that guard here would let a test assert a bind production never
-    // performs.
-    _assignPopup(layer = null) {
-        const targetLayer = layer === null ? this.layer : layer;
-
-        if (targetLayer !== null) {
-            targetLayer.off('popupopen');
-            targetLayer.unbindPopup();
-
-            if (this.map.options.edit && this.isEditable() && this.isEditableByPopup()) {
-                targetLayer.bindPopup('<div>popup</div>', {});
-            }
-        }
-    }
-
-    isEditable() {
-        return true;
-    }
-
-    isEditableByPopup() {
-        return true;
-    }
-
-    unbindTooltip() {
-    }
-
-    loadRemoteMapObject() {
-    }
-};
-
-// 1f. Handlebars template + default variables used to render the tooltip body.
-global.Handlebars = {
-    templates: {
-        enemy_tooltip_template: (data) => `<div>${data.name}</div>`,
-    },
-};
-global.getHandlebarsDefaultVariables = () => ({});
-
-// 1g. The shared setup's `$` stub has no extend().
-global.$.extend = Object.assign;
+/**
+ * A kill zone, only ever used through `instanceof` and its id.
+ *
+ * @param {Number} id
+ * @returns {KillZone}
+ */
+function makeKillZone(id) {
+    return Object.assign(Object.create(KillZone.prototype), {id});
+}
 
 /**
  * Installs a fake global state (and map context) for the duration of a test. Must run BEFORE the
@@ -195,13 +116,15 @@ function setFakeState({
                           dungeonDifficulty = null,
                           mdtMappingMode = false,
                       } = {}) {
-    const mapContext = mappingEditor
-        ? new global.MapContextMappingVersionEdit()
-        : new global.MapContextDungeonRoute();
+    // The mapping editor's context is not a dungeon route context: Enemy#getVisualData() branches on exactly that.
+    const mapContext = Object.create(mappingEditor
+        ? MapContextMappingVersionEdit.prototype
+        : MapContextDungeonRoute.prototype);
 
     Object.assign(mapContext, {
         register: () => {
         },
+        getMappingVersion: () => ({id: 1}),
         unregister: () => {
         },
         // MapContextMappingVersion hard-codes both of these ("when mapping a dungeon assume we have
@@ -215,25 +138,13 @@ function setFakeState({
         getDungeonDifficulty: () => dungeonDifficulty,
     });
 
-    global.getState = () => ({
+    vi.stubGlobal('getState', () => ({
         isMapAdmin: () => mappingEditor,
+        getCurrentFloor: () => ({id: 1}),
         getMapContext: () => mapContext,
         getMdtMappingModeEnabled: () => mdtMappingMode,
-    });
+    }));
 }
-
-setFakeState();
-
-const {Enemy} = require('./enemy');
-const {fakeMapObjectGroupManager} = require('#test/fixtures/mapObjectGroupManager');
-// livesessionenemy.js extends the global Enemy at load time
-global.Enemy = Enemy;
-const {LiveSessionEnemy} = require('./livesessionenemy');
-const {SearchEnemy} = require('./searchenemy');
-
-// 1h. Only ever used through `instanceof` (raid markers are not available on the admin mapping page).
-global.AdminEnemy = class AdminEnemy extends Enemy {
-};
 
 /**
  * A fake Leaflet layer recording the popup binds/unbinds a state transition performs.
@@ -279,7 +190,8 @@ function makeFakeMap({mapState = null, edit = false, enemyForcesRequired = 100, 
     const listeners = {};
     let currentMapState = mapState;
 
-    return {
+    // Built on the real prototype: MapObject asserts `map instanceof DungeonMap`.
+    return Object.assign(Object.create(DungeonMap.prototype), {
         options: {edit},
         listeners,
         register(name, listener, fn) {
@@ -316,7 +228,7 @@ function makeFakeMap({mapState = null, edit = false, enemyForcesRequired = 100, 
                 });
             }
         },
-    };
+    });
 }
 
 /**
@@ -369,7 +281,9 @@ function makeNpc({id = 1, enemyForces = 10, enemyForcesTeeming = null, classific
     };
 }
 
-const emittedSignalsOf = (enemy, event) => enemy._emittedSignals.filter((signal) => signal.event === event);
+const emittedSignalsOf = (enemy, event) => signalSpy.mock.calls
+    .filter(([name], index) => signalSpy.mock.contexts[index] === enemy && name === event)
+    .map(([name, data]) => ({event: name, data}));
 
 describe('Enemy.getEnemyForces', () => {
     test('getEnemyForces_givenNoNpc_returnsZero', () => {
@@ -577,7 +491,7 @@ describe('Enemy.shouldBeIgnored - awakened enemies linked to the last boss', () 
         setFakeState({affixes: [AFFIX_AWAKENED]});
         const enemy = makeAwakenedEnemy({seasonal_type: ENEMY_SEASONAL_TYPE_AWAKENED});
         enemy.isLinkedToLastBoss = () => true;
-        enemy.setKillZone(new KillZone(1));
+        enemy.setKillZone(makeKillZone(1));
 
         expect(enemy.shouldBeIgnored()).toBe(false);
     });
@@ -760,6 +674,7 @@ describe('Enemy.shouldBeVisible', () => {
         setFakeState();
         const enemy = makeEnemy();
         enemy.shouldBeIgnored = () => true;
+        vi.spyOn(MapObject.prototype, 'shouldBeVisible').mockReturnValue(true);
 
         expect(enemy.shouldBeVisible()).toBe(false);
     });
@@ -768,6 +683,7 @@ describe('Enemy.shouldBeVisible', () => {
         setFakeState();
         const enemy = makeEnemy();
         enemy.shouldBeIgnored = () => false;
+        vi.spyOn(MapObject.prototype, 'shouldBeVisible').mockReturnValue(true);
 
         expect(enemy.shouldBeVisible()).toBe(true);
     });
@@ -801,12 +717,14 @@ describe('Enemy selection state', () => {
 
     test('isVisibleOnScreen_givenAnEnemyWithoutAVisual_returnsFalse', () => {
         setFakeState();
+        vi.spyOn(MapObject.prototype, 'isVisibleOnScreen').mockReturnValue(true);
 
         expect(makeEnemy({visual: null}).isVisibleOnScreen()).toBe(false);
     });
 
     test('isVisibleOnScreen_givenAnEnemyWithAVisual_defersToTheBaseChain', () => {
         setFakeState();
+        vi.spyOn(MapObject.prototype, 'isVisibleOnScreen').mockReturnValue(true);
 
         expect(makeEnemy({visual: {}}).isVisibleOnScreen()).toBe(true);
     });
@@ -817,7 +735,7 @@ describe('Enemy.setKillZone', () => {
         setFakeState();
         const enemy = makeEnemy();
 
-        enemy.setKillZone(new KillZone(1));
+        enemy.setKillZone(makeKillZone(1));
 
         expect(enemy.getKillZone().id).toBe(1);
         expect(emittedSignalsOf(enemy, 'killzone:attached')).toHaveLength(1);
@@ -827,9 +745,9 @@ describe('Enemy.setKillZone', () => {
     test('setKillZone_givenADifferentKillZone_signalsBothAttachedAndDetached', () => {
         setFakeState();
         const enemy = makeEnemy();
-        enemy.setKillZone(new KillZone(1));
+        enemy.setKillZone(makeKillZone(1));
 
-        enemy.setKillZone(new KillZone(2));
+        enemy.setKillZone(makeKillZone(2));
 
         expect(emittedSignalsOf(enemy, 'killzone:attached')).toHaveLength(2);
         expect(emittedSignalsOf(enemy, 'killzone:detached')).toHaveLength(1);
@@ -838,9 +756,9 @@ describe('Enemy.setKillZone', () => {
     test('setKillZone_givenTheSameKillZoneId_doesNotSignalDetached', () => {
         setFakeState();
         const enemy = makeEnemy();
-        enemy.setKillZone(new KillZone(1));
+        enemy.setKillZone(makeKillZone(1));
 
-        enemy.setKillZone(new KillZone(1));
+        enemy.setKillZone(makeKillZone(1));
 
         expect(emittedSignalsOf(enemy, 'killzone:detached')).toHaveLength(0);
     });
@@ -848,7 +766,7 @@ describe('Enemy.setKillZone', () => {
     test('setKillZone_givenNull_signalsDetachedOnly', () => {
         setFakeState();
         const enemy = makeEnemy();
-        enemy.setKillZone(new KillZone(1));
+        enemy.setKillZone(makeKillZone(1));
 
         enemy.setKillZone(null);
 
@@ -881,7 +799,7 @@ describe('LiveSessionEnemy overpull state', () => {
 
     test('getOverpulledKillZone_givenAnId_resolvesItThroughTheKillZoneGroup', () => {
         setFakeState();
-        const killZone = new KillZone(3);
+        const killZone = makeKillZone(3);
         const enemy = makeLiveSessionEnemy({}, makeFakeMap({killZonesById: {3: killZone}}));
         enemy.setOverpulledKillZoneId(3);
 
@@ -897,7 +815,7 @@ describe('LiveSessionEnemy overpull state', () => {
     test('getOverpulledKillZone_givenAPlainEnemyCarryingAKillZoneId_returnsNull', () => {
         // Arrange
         setFakeState();
-        const enemy = makeEnemy({overpulledKillZoneId: 3}, makeFakeMap({killZonesById: {3: new KillZone(3)}}));
+        const enemy = makeEnemy({overpulledKillZoneId: 3}, makeFakeMap({killZonesById: {3: makeKillZone(3)}}));
 
         // Act
         const overpulledKillZone = enemy.getOverpulledKillZone();
@@ -942,6 +860,8 @@ describe('Enemy popup state transitions', () => {
         const layer = makeFakeLayer();
         const enemy = makeEnemy({layer}, map);
         enemy.isEditable = () => true;
+        // The edit form's markup is irrelevant to whether a popup gets bound.
+        enemy._getPopupHtml = () => '<div>popup</div>';
 
         return {enemy, map, layer};
     }

@@ -107,6 +107,54 @@ import * as echoMessagehandlerWhisperViewport from './echo/messagehandler/whispe
 import * as echoMessagehandlerWhisperMouseposition from './echo/messagehandler/whisper/mouseposition.js';
 import * as maptilelayer from './maptilelayer.js';
 import * as hotkeys from './hotkeys.js';
+import * as modelsStaticMapicontype from './models/static/mapicontype.js';
+import * as modelsStaticSpell from './models/static/spell.js';
+import * as modelsAttribute from './models/attribute.js';
+import * as modelsMapobject from './models/mapobject.js';
+import * as modelsVersionablemapobject from './models/versionablemapobject.js';
+import * as polylinevisualsPolylinevisual from './polylinevisuals/polylinevisual.js';
+import * as polylinevisualsHullpolylinevisual from './polylinevisuals/hullpolylinevisual.js';
+import * as polylinevisualsEnemypackvisual from './polylinevisuals/enemypackvisual.js';
+import * as polylinevisualsEnemypatrolvisual from './polylinevisuals/enemypatrolvisual.js';
+import * as modelsPolyline from './models/polyline.js';
+import * as modelsHullpolyline from './models/hullpolyline.js';
+import * as modelsEnemy from './models/enemy.js';
+import * as modelsLivesessionenemy from './models/livesessionenemy.js';
+import * as modelsSearchenemy from './models/searchenemy.js';
+import * as modelsEnemypatrol from './models/enemypatrol.js';
+import * as modelsEnemypack from './models/enemypack.js';
+import * as modelsPath from './models/path.js';
+import * as killzonevisualsKillzonegeometry from './killzonevisuals/killzonegeometry.js';
+import * as killzonevisualsKillzonevisual from './killzonevisuals/killzonevisual.js';
+import * as killzonevisualsLivesessionkillzonevisual from './killzonevisuals/livesessionkillzonevisual.js';
+import * as modelsKillzone from './models/killzone.js';
+import * as modelsLivesessionkillzone from './models/livesessionkillzone.js';
+import * as routeoverlayRouteoverlayring from './routeoverlay/routeoverlayring.js';
+import * as routeoverlayRouteoverlaypolyline from './routeoverlay/routeoverlaypolyline.js';
+import * as routeoverlayRouteoverlaypull from './routeoverlay/routeoverlaypull.js';
+import * as routeoverlayRouteoverlay from './routeoverlay/routeoverlay.js';
+import * as routeoverlayRouteoverlaymanager from './routeoverlay/routeoverlaymanager.js';
+import * as modelsKillzonepath from './models/killzonepath.js';
+import * as iconvisualsIconvisual from './iconvisuals/iconvisual.js';
+import * as iconvisualsMapiconawakenedobeliskvisual from './iconvisuals/mapiconawakenedobeliskvisual.js';
+import * as iconvisualsDungeonfloorswitchmarkervisual from './iconvisuals/dungeonfloorswitchmarkervisual.js';
+import * as iconvisualsDungeontransportvisual from './iconvisuals/dungeontransportvisual.js';
+import * as iconvisualsDungeonstartvisual from './iconvisuals/dungeonstartvisual.js';
+import * as iconvisualsUsermousepositionvisual from './iconvisuals/usermousepositionvisual.js';
+import * as iconvisualsPlayerpositionvisual from './iconvisuals/playerpositionvisual.js';
+import * as modelsIcon from './models/icon.js';
+import * as modelsMapicon from './models/mapicon.js';
+import * as modelsMapiconawakenedobelisk from './models/mapiconawakenedobelisk.js';
+import * as modelsDungeonfloorswitchmarker from './models/dungeonfloorswitchmarker.js';
+import * as modelsDungeonstart from './models/dungeonstart.js';
+import * as modelsDungeontransport from './models/dungeontransport.js';
+import * as modelsBrushline from './models/brushline.js';
+import * as modelsArrow from './models/arrow.js';
+import * as modelsUsermouseposition from './models/usermouseposition.js';
+import * as modelsPlayerposition from './models/playerposition.js';
+import * as modelsMountablearea from './models/mountablearea.js';
+import * as enemyvisualsEnemyforcescheckpointvisual from './enemyvisuals/enemyforcescheckpointvisual.js';
+import * as modelsEnemyforcescheckpoint from './models/enemyforcescheckpoint.js';
 
 Object.assign(
     globalThis,
@@ -213,4 +261,52 @@ Object.assign(
     echoMessagehandlerWhisperMouseposition,
     maptilelayer,
     hotkeys,
+    modelsStaticMapicontype,
+    modelsStaticSpell,
+    modelsAttribute,
+    modelsMapobject,
+    modelsVersionablemapobject,
+    polylinevisualsPolylinevisual,
+    polylinevisualsHullpolylinevisual,
+    polylinevisualsEnemypackvisual,
+    polylinevisualsEnemypatrolvisual,
+    modelsPolyline,
+    modelsHullpolyline,
+    modelsEnemy,
+    modelsLivesessionenemy,
+    modelsSearchenemy,
+    modelsEnemypatrol,
+    modelsEnemypack,
+    modelsPath,
+    killzonevisualsKillzonegeometry,
+    killzonevisualsKillzonevisual,
+    killzonevisualsLivesessionkillzonevisual,
+    modelsKillzone,
+    modelsLivesessionkillzone,
+    routeoverlayRouteoverlayring,
+    routeoverlayRouteoverlaypolyline,
+    routeoverlayRouteoverlaypull,
+    routeoverlayRouteoverlay,
+    routeoverlayRouteoverlaymanager,
+    modelsKillzonepath,
+    iconvisualsIconvisual,
+    iconvisualsMapiconawakenedobeliskvisual,
+    iconvisualsDungeonfloorswitchmarkervisual,
+    iconvisualsDungeontransportvisual,
+    iconvisualsDungeonstartvisual,
+    iconvisualsUsermousepositionvisual,
+    iconvisualsPlayerpositionvisual,
+    modelsIcon,
+    modelsMapicon,
+    modelsMapiconawakenedobelisk,
+    modelsDungeonfloorswitchmarker,
+    modelsDungeonstart,
+    modelsDungeontransport,
+    modelsBrushline,
+    modelsArrow,
+    modelsUsermouseposition,
+    modelsPlayerposition,
+    modelsMountablearea,
+    enemyvisualsEnemyforcescheckpointvisual,
+    modelsEnemyforcescheckpoint,
 );

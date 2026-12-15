@@ -9,17 +9,23 @@
 // individual test that needs real behaviour can override any of these with
 // `vi.fn()` (or assign its own value) inside the test itself.
 
-// jQuery: `util.js` registers plugins via `$.fn.*` at load time, and the model
-// classes use `$.inArray` for membership checks.
+// jQuery: `util.js` registers plugins via `$.fn.*` at load time, the model
+// classes use `$.inArray` for membership checks, and dungeonfloorswitchmarkervisual.js builds its icons with a
+// shallow `$.extend` at load time.
 globalThis.$ = globalThis.$ ?? {
     fn: {},
     inArray: (value, array) => (Array.isArray(array) ? array.indexOf(value) : -1),
+    extend: (target, ...sources) => Object.assign(target, ...sources),
 };
 
-// Leaflet. maptilelayer.js and hotkeys.js extend and patch it while the converted modules load, so DOM tests get
-// the real library; it cannot load without a window.
+// Leaflet and leaflet-draw. maptilelayer.js, hotkeys.js and the models extend and patch them (the models register
+// their L.Draw handlers) while the converted modules load, so DOM tests get the real libraries; neither loads without
+// a window.
 const hasWindow = typeof window !== 'undefined';
 globalThis.L = globalThis.L ?? (hasWindow ? require('leaflet') : {});
+if (hasWindow) {
+    require('leaflet-draw');
+}
 
 // Translation helper, mirroring the shape used by the source (see util.js).
 globalThis.lang = globalThis.lang ?? {

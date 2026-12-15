@@ -1,30 +1,10 @@
-const {signalsOf} = require('../../test/signals');
-// Follows the global-script recipe from killzone.test.js: stub the collaborators the class body
-// touches at LOAD time, then require the source.
+import {EnemyPatrolVisual} from '../polylinevisuals/enemypatrolvisual.js';
+import {EnemyPatrol} from './enemypatrol.js';
+import {Polyline} from './polyline.js';
 
-global.Polyline = class Polyline {
-    static SIGNALS = signalsOf('Polyline');
-
-    _onMapStateChanged() {
-        this.polylineMapStateChangedCount = (this.polylineMapStateChangedCount ?? 0) + 1;
-    }
-};
-global.EditMapState = class EditMapState {
-};
-global.EnemyPatrolVisual = class EnemyPatrolVisual {
-    constructor(map, owner) {
-        this.map = map;
-        this.owner = owner;
-    }
-};
-global.L = {
-    Draw: {
-        Polyline: {extend: (o) => o},
-        Feature: {prototype: {initialize: () => {}}},
-    },
-};
-
-const {EnemyPatrol} = require('./enemypatrol');
+afterEach(() => {
+    vi.restoreAllMocks();
+});
 
 /**
  * Builds an enemy patrol on a bare prototype (Object.create), so none of the constructor's signal wiring has to run.
@@ -114,17 +94,32 @@ describe('EnemyPatrol attached enemy focus', () => {
 });
 
 describe('EnemyPatrol._onMapStateChanged', () => {
+    // The map states are global scripts the source reaches by bare name.
+    const originalEditMapState = globalThis.EditMapState;
+
+    beforeEach(() => {
+        globalThis.EditMapState = class EditMapState {
+        };
+    });
+
+    afterEach(() => {
+        globalThis.EditMapState = originalEditMapState;
+    });
+
     it('onMapStateChanged_givenEditingStartsWhileHighlighted_runsThePolylineHandlerAndDropsTheHighlight', () => {
         // Arrange
+        const polylineMapStateChanged = vi.spyOn(Polyline.prototype, '_onMapStateChanged').mockImplementation(() => {
+        });
         const enemyPatrol = createEnemyPatrol();
         enemyPatrol.highlighted = true;
         enemyPatrol._onAttachedEnemyMouseOut = vi.fn();
+        const mapStateChangedEvent = {data: {previousMapState: null, newMapState: new EditMapState()}};
 
         // Act
-        enemyPatrol._onMapStateChanged({data: {previousMapState: null, newMapState: new EditMapState()}});
+        enemyPatrol._onMapStateChanged(mapStateChangedEvent);
 
         // Assert
-        expect(enemyPatrol.polylineMapStateChangedCount).toBe(1);
+        expect(polylineMapStateChanged).toHaveBeenCalledExactlyOnceWith(mapStateChangedEvent);
         expect(enemyPatrol._onAttachedEnemyMouseOut).toHaveBeenCalledOnce();
     });
 });
