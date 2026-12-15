@@ -1,4 +1,3 @@
-// @ts-nocheck
 import {InlineCode} from '../../inlinecode.js';
 
 /**
@@ -78,7 +77,7 @@ export class CommonCollectionDetails extends InlineCode {
 
         event.preventDefault();
 
-        let form = event.currentTarget;
+        let form = /** @type {HTMLFormElement} */ (event.currentTarget);
         showConfirmYesCancel(lang.get('js.collection_free_form_confirm'), function () {
             // The native submit skips this handler, so the confirmed save goes through
             form.submit();
@@ -97,7 +96,7 @@ export class CommonCollectionDetails extends InlineCode {
     _onDeleteSubmit(event) {
         event.preventDefault();
 
-        let form = event.currentTarget;
+        let form = /** @type {HTMLFormElement} */ (event.currentTarget);
         showConfirmYesCancel(lang.get('js.collection_delete_confirm'), function () {
             // The native submit skips this handler, so the confirmed delete goes through
             form.submit();
@@ -168,7 +167,7 @@ export class CommonCollectionDetails extends InlineCode {
      * rebuilt under the id it had before, so the references they hold to one another keep pointing at the
      * live instances.
      *
-     * @param {jQuery} $section
+     * @param {JQuery} $section
      * @private
      */
     _activateInlineCode($section) {

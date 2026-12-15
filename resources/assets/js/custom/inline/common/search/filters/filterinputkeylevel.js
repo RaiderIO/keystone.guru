@@ -1,4 +1,3 @@
-// @ts-nocheck
 import {KeyLevelHandler} from '../../dungeonroute/handlers/keylevelhandler.js';
 import {SearchFilterInput} from './filterinput.js';
 
@@ -60,7 +59,7 @@ export class SearchFilterKeyLevel extends SearchFilterInput {
         this.levelMin = min;
         this.levelMax = max;
 
-        if (this.levelHandler !== null) {
+        if (this.keyLevelHandler !== null) {
             this.keyLevelHandler.update(min, max);
         }
     }

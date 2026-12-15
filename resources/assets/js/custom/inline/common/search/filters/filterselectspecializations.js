@@ -1,4 +1,3 @@
-// @ts-nocheck
 import {SearchFilterSelect} from './filterselect.js';
 
 export class SearchFilterSpecializations extends SearchFilterSelect {
@@ -31,7 +30,7 @@ export class SearchFilterSpecializations extends SearchFilterSelect {
 
         let specializationNames = [];
 
-        let characterClassSpecializations = getState().getMapContext().getStaticCharacterClassSpecializations();
+        let characterClassSpecializations = /** @type {{specialization_id: Number, name: string}[]} */ (getState().getMapContext().getStaticCharacterClassSpecializations());
 
         for (let index in value) {
             let specializationId = parseInt(value[index]);

@@ -116,8 +116,11 @@ export class LayoutsApp extends InlineCode {
 
 /**
  * The default function that should be called when an ajax request fails (error handler)
+ * @param {JQuery.jqXHR} xhr
+ * @param {string} textStatus
+ * @param {string} [errorThrown]
  **/
-export function defaultAjaxErrorFn(xhr, textStatus/*, errorThrown*/) {
+export function defaultAjaxErrorFn(xhr, textStatus, errorThrown) {
     // We abort in-flight requests ourselves whenever they're superseded (see SearchHandler.search) - that is
     // not a failure the user needs to know about. It'd show up as a '0: ...' notification since an aborted
     // request never got a response, i.e. xhr.status is 0 (#3744).

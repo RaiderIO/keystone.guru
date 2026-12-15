@@ -1,4 +1,3 @@
-// @ts-nocheck
 import {Enemy} from '../../../../models/enemy.ts';
 import {SearchFilter} from './filter.js';
 
@@ -68,6 +67,6 @@ export class SearchFilterIncludedEnemies extends SearchFilter {
     }
 
     getFilterHeaderText() {
-        return lang.get('js.filter_input_included_enemies_header').replace(':value', this.getValue()?.length ?? 0);
+        return lang.get('js.filter_input_included_enemies_header').replace(':value', `${this.getValue()?.length ?? 0}`);
     }
 }

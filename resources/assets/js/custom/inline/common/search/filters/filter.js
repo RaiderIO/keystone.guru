@@ -32,10 +32,16 @@ export class SearchFilter {
         });
     }
 
+    /**
+     * @returns {*} A string for most filters; an array for the multi-selects.
+     */
     getValue() {
 
     }
 
+    /**
+     * @returns {*}
+     */
     getDefaultValue() {
         return '';
     }

@@ -36,7 +36,10 @@ declare var AntPath: any;
 declare var Grapick: any;
 declare var simplebar: any;
 declare var Draggable: typeof import('@shopify/draggable');
-declare var lang: import('lang.js').default;
+// lang.js turns a number replacement into text too, as long as its placeholder is not capitalised
+declare var lang: import('lang.js').default & {
+    get(key: string, replacements?: Record<string, string | number>, locale?: string): string;
+};
 
 // Copied to public/js/lib by scripts/build/copy.mjs and loaded with a <script> tag
 declare var Chart: typeof import('chart.js').Chart;
@@ -55,6 +58,12 @@ declare function handlebarsBiglistFeaturesParse(data: any): any;
 declare function handlebarsGroupSetupParse(data: any): any;
 declare function handlebarsRouteAttributesParse(data: any): any;
 declare function handlebarsThumbnailCarouselParse(data: any): any;
+
+interface JQuery<TElement = HTMLElement> {
+    isInViewport(): boolean;
+    // resources/assets/js/range-slider.js
+    rangeSlider(options?: object): this;
+}
 
 // The guarded Vitest export footers check for a CommonJS `module`; undefined in the browser
 declare var module: {exports: any} | undefined;
