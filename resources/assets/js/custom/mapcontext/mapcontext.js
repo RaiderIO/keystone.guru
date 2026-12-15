@@ -426,6 +426,32 @@ export class MapContext extends Signalable {
     }
 
     /**
+     * The combat-log worth score of an NPC in one key level bracket: the bracket holding the key level when one is
+     * given, otherwise the bracket with the most logged runs.
+     *
+     * @param {Number} npcId
+     * @param {Number|null} keyLevel
+     * @returns {{key_level_min: Number, key_level_max: Number|null, run_count: Number, score: Number|null, kill_rate: Number|null, wipe_rate: Number|null}|null}
+     */
+    getNpcWorthScore(npcId, keyLevel = null) {
+        let brackets = (this._options.npcWorthScores ?? {})[npcId] ?? [];
+
+        let result = null;
+        for (let bracket of brackets) {
+            if (keyLevel !== null) {
+                if (bracket.key_level_min <= keyLevel && (bracket.key_level_max === null || keyLevel <= bracket.key_level_max)) {
+                    result = bracket;
+                    break;
+                }
+            } else if (result === null || bracket.run_count > result.run_count) {
+                result = bracket;
+            }
+        }
+
+        return result;
+    }
+
+    /**
      * Where clicking the dungeon start leads, or null when it leads nowhere (or this context does not navigate).
      *
      * @param {Number} dungeonStartId

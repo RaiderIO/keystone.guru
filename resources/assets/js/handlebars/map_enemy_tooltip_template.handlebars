@@ -21,6 +21,12 @@
                 </div>
         </div>
     {{/each}}
+    {{#if worth_score}}
+        <div class="row">
+            <div class="col-5 g-0">{{ worth_score_label }}</div>
+            <div class="col-7 g-0">{{{ worth_score }}}</div>
+        </div>
+    {{/if}}
     {{#if is_teeming}}
         <div class="row">
             <div class="col-5 g-0">{{ t 'teeming_label' }}</div>

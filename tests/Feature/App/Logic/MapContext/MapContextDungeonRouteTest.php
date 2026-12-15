@@ -12,6 +12,7 @@ use App\Service\Cache\CacheServiceInterface;
 use App\Service\Coordinates\CoordinatesServiceInterface;
 use App\Service\KillZonePath\KillZonePathServiceInterface;
 use App\Service\MapContext\MapContextServiceInterface;
+use App\Service\Npc\NpcWorthScoreServiceInterface;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\URL;
@@ -231,6 +232,34 @@ final class MapContextDungeonRouteTest extends PublicTestCase
             'straight' => [false],
             'walked'   => [true],
         ];
+    }
+
+    #[Test]
+    public function toArray_givenWorthScoresOfTheDungeon_emitsThemForTheEnemyTooltip(): void
+    {
+        // Arrange
+        $dungeonRoute   = $this->createDungeonRoute();
+        $npcWorthScores = [
+            123 => [['key_level_min' => 7, 'key_level_max' => 11, 'run_count' => 10, 'score' => 1.2, 'kill_rate' => 0.8, 'wipe_rate' => null]],
+        ];
+        $npcWorthScoreService = $this->createMock(NpcWorthScoreServiceInterface::class);
+        $npcWorthScoreService->expects($this->once())
+            ->method('getMapContextScores')
+            ->with($this->callback(static fn($dungeon) => $dungeon->id === $dungeonRoute->dungeon_id))
+            ->willReturn($npcWorthScores);
+        $this->app->instance(NpcWorthScoreServiceInterface::class, $npcWorthScoreService);
+
+        try {
+            // Act
+            $mapContext = app(MapContextServiceInterface::class)
+                ->createMapContextDungeonRoute($dungeonRoute, MapFacadeStyle::SplitFloors, false)
+                ->toArray();
+
+            // Assert
+            $this->assertSame($npcWorthScores, $mapContext['npcWorthScores'] ?? null);
+        } finally {
+            $dungeonRoute->delete();
+        }
     }
 
     private function createDungeonRoute(): DungeonRoute
