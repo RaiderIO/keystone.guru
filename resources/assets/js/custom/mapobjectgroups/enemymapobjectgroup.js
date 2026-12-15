@@ -57,7 +57,7 @@ export class EnemyMapObjectGroup extends MapObjectGroup {
      */
     getCanvasPath(marker) {
         if (!(marker._enemyCanvasPath instanceof EnemyPath)) {
-            marker._enemyCanvasPath = new (/** @type {import('../../types/enemy-canvas.d.ts').EnemyPathConstructor} */ (EnemyPath))(marker.getLatLng(), {
+            marker._enemyCanvasPath = new EnemyPath(marker.getLatLng(), {
                 renderer: this._getCanvasRenderer(),
                 spriteCache: this._getCanvasSpriteCache(),
             });
@@ -124,7 +124,7 @@ export class EnemyMapObjectGroup extends MapObjectGroup {
     _getCanvasSpriteCache() {
         if (!(this._canvasSpriteCache instanceof EnemyCanvasSpriteCache)) {
             let self = this;
-            this._canvasSpriteCache = new (/** @type {import('../../types/enemy-canvas.d.ts').EnemyCanvasSpriteCacheConstructor} */ (EnemyCanvasSpriteCache))({
+            this._canvasSpriteCache = new EnemyCanvasSpriteCache({
                 onImageLoaded: function () {
                     self._redrawCanvasPaths();
                 },

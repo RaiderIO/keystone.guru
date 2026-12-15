@@ -465,7 +465,7 @@ export class RouteOverlayManager extends Signalable {
         let enemyMapObjectGroup = this.map.mapObjectGroupManager.getEnemyMapObjectGroup();
 
         for (let i = 0; i < enemyIds.length; i++) {
-            let enemy = /** @type {Enemy|null} */ (enemyMapObjectGroup.findMapObjectById(enemyIds[i]));
+            let enemy = enemyMapObjectGroup.findMapObjectById(enemyIds[i]);
             if (enemy !== null && enemy.visual !== null) {
                 enemy.visual.refreshRouteOverlayRing();
             }

@@ -141,7 +141,7 @@ export class MapContextDungeonRoute extends MapContext {
     }
 
     /**
-     * @returns {[]}
+     * @returns {Object[]}
      */
     getMapIcons() {
         // https://stackoverflow.com/a/1584377/771270

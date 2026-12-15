@@ -354,7 +354,7 @@ export class MapContext extends Signalable {
 
     /**
      *
-     * @returns {{}}
+     * @returns {import('../../types/mapping.d.ts').Dungeon}
      */
     getDungeon() {
         return this._options.dungeon;
@@ -394,7 +394,7 @@ export class MapContext extends Signalable {
 
     /**
      *
-     * @returns {[]}
+     * @returns {Object[]}
      */
     getMapIcons() {
         return this._options.dungeon.mapIcons;

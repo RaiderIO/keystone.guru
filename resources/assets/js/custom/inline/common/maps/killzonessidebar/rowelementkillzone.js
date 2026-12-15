@@ -101,7 +101,7 @@ export class RowElementKillZone extends RowElement {
         if (selectedKillZoneId > 0) {
             let killZoneMapObjectGroup = map.mapObjectGroupManager.getKillZoneMapObjectGroup();
 
-            let killZone = /** @type {KillZone|null} */ (killZoneMapObjectGroup.findMapObjectById(selectedKillZoneId));
+            let killZone = killZoneMapObjectGroup.findMapObjectById(selectedKillZoneId);
             if (killZone !== null) {
                 if (getState().getMapContext() instanceof MapContextLiveSession) {
                     newMapState = new SelectKillZoneEnemySelectionOverpull(map, killZone);
@@ -219,7 +219,7 @@ export class RowElementKillZone extends RowElement {
         let enemyMapObjectGroup = this.map.mapObjectGroupManager.getEnemyMapObjectGroup();
 
         let addEnemyToNpcList = (function (enemyId) {
-            let enemy = /** @type {Enemy|null} */ (enemyMapObjectGroup.findMapObjectById(enemyId));
+            let enemy = enemyMapObjectGroup.findMapObjectById(enemyId);
 
             // If enemy found and said enemy has an npc
             if (enemy !== null && enemy.npc !== null) {

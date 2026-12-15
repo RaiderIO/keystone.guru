@@ -39,8 +39,7 @@ export class SearchFilterExcludedEnemies extends SearchFilter {
         let excludedEnemies = [];
 
         for (let index in this.enemyMapObjectGroup.objects) {
-            /** @type {SearchEnemy} */
-            let enemy = this.enemyMapObjectGroup.objects[index];
+            let enemy = /** @type {SearchEnemy} */ (this.enemyMapObjectGroup.objects[index]);
 
             if (enemy.isExcluded()) {
                 excludedEnemies.push(`${enemy.npc_id};${enemy.mdt_id}`);
@@ -57,7 +56,7 @@ export class SearchFilterExcludedEnemies extends SearchFilter {
     setValue(value) {
         let enemies = value.split(',').map(item => item.split(';'));
         for (let index in enemies) {
-            let enemy = this.enemyMapObjectGroup.getEnemyByNpcIdAndMdtId(parseInt(enemies[index][0]), parseInt(enemies[index][1]));
+            let enemy = /** @type {SearchEnemy|null} */ (this.enemyMapObjectGroup.getEnemyByNpcIdAndMdtId(parseInt(enemies[index][0]), parseInt(enemies[index][1])));
             if (enemy !== null) {
                 enemy.setExcluded(true);
             }

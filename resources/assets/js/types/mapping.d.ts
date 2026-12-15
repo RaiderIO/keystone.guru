@@ -6,6 +6,7 @@
 export interface Dungeon {
     id: number;
     key: string;
+    mdt_supported?: boolean;
 }
 
 export interface Floor {
@@ -98,5 +99,6 @@ export interface MappingVersion {
     dungeon_id: number;
     version: number;
     facade_enabled: boolean;
+    timer_max_seconds: number;
     game_version: GameVersion;
 }

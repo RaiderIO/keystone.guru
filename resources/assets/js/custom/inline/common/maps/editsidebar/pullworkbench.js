@@ -96,7 +96,7 @@ export class PullWorkBench extends Signalable {
         /** @type KillZoneMapObjectGroup */
         let killZoneMapObjectGroup = this.killZonesSidebar.map.mapObjectGroupManager.getKillZoneMapObjectGroup();
 
-        this.killZone = /** @type {KillZone|null} */ (killZoneMapObjectGroup.findMapObjectById(killZoneId));
+        this.killZone = killZoneMapObjectGroup.findMapObjectById(killZoneId);
         if (this.killZone === null) {
             console.warn(`Unable to find killzone ${killZoneId}!`);
             this.$workbench.hide();
@@ -278,22 +278,22 @@ export class PullWorkBench extends Signalable {
             $self.find('i').removeClass(trashIcon).addClass(loadingIcon);
 
             // Signalable compares listeners with ===, so a string works as one
-            self.killZone.register(MapObject.SIGNALS.OBJECT_DELETED, /** @type {Object} */ ('123123'), function () {
+            self.killZone.register(MapObject.SIGNALS.OBJECT_DELETED, '123123', function () {
                 showSuccessNotification(lang.get('js.object.deleted'));
 
-                self.killZone.unregister(MapObject.SIGNALS.OBJECT_DELETED, /** @type {Object} */ ('123123'));
+                self.killZone.unregister(MapObject.SIGNALS.OBJECT_DELETED, '123123');
 
                 $self.find('i').addClass(trashIcon).removeClass(loadingIcon);
                 self.$workbench.hide();
 
             });
-            self.killZone.register(MapObject.SIGNALS.OBJECT_CHANGED, /** @type {Object} */ ('123123'), function () {
+            self.killZone.register(MapObject.SIGNALS.OBJECT_CHANGED, '123123', function () {
                 if (!self.killZone.synced) {
                     // Failed to delete
                     $self.find('i').addClass(trashIcon).removeClass(loadingIcon)
                 }
 
-                self.killZone.unregister(MapObject.SIGNALS.OBJECT_CHANGED, /** @type {Object} */ ('123123'));
+                self.killZone.unregister(MapObject.SIGNALS.OBJECT_CHANGED, '123123');
             });
 
             self.killZone.delete();

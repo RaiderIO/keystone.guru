@@ -324,7 +324,7 @@ export class CommonDungeonRoutePicker extends SearchInlineBase {
      * @private
      */
     _getFilterParams() {
-        return JSON.stringify(new SearchParams(/** @type {any} */ (this.filters)).params);
+        return JSON.stringify(new SearchParams(this.filters).params);
     }
 
     /**

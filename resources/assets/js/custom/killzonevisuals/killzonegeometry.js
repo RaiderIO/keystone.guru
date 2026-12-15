@@ -25,7 +25,7 @@ export class KillZoneGeometry {
         let otherFloorsWithEnemies = [];
         for (let i = 0; i < enemyIds.length; i++) {
             let id = enemyIds[i];
-            let enemy = /** @type {Enemy} */ (enemyMapObjectGroup.findMapObjectById(id));
+            let enemy = enemyMapObjectGroup.findMapObjectById(id);
 
             if (enemy !== null) {
                 if (enemy.floor_id === currentFloorId) {

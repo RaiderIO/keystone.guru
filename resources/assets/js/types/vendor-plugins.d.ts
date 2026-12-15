@@ -1,7 +1,6 @@
 /**
  * Additions to @types/leaflet and @types/jquery: the plugins resources/assets/js/bootstrap.js loads onto L and $
- * (leaflet-polylinedecorator, leaflet-ant-path, zikes-circlemenu), and the Leaflet internals the custom/ subclasses
- * of Leaflet classes call.
+ * (leaflet-polylinedecorator, leaflet-ant-path, zikes-circlemenu).
  */
 import 'leaflet';
 
@@ -61,25 +60,6 @@ declare module 'leaflet' {
 
     namespace polyline {
         function antPath(latlngs: LatLngExpression[] | LatLngExpression[][], options?: PolylineOptions & Record<string, any>): AntPath;
-    }
-
-    namespace DomEvent {
-        function on(el: Window, types: string, fn: EventHandlerFn, context?: any): typeof DomEvent;
-        function off(el: Window, types: string, fn: EventHandlerFn, context?: any): typeof DomEvent;
-    }
-
-    interface Marker {
-        /** The marker's icon element while the marker is on a map. */
-        _icon?: HTMLElement | null;
-    }
-
-    interface CircleMarker {
-        initialize(latlng: LatLngExpression, options?: CircleMarkerOptions): void;
-        _project(): void;
-    }
-
-    interface LayerGroup {
-        initialize(layers?: Layer[], options?: LayerOptions): void;
     }
 }
 

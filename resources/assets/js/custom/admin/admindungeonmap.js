@@ -26,7 +26,7 @@ export class AdminDungeonMap extends DungeonMap {
         console.assert(this instanceof DungeonMap, 'this is not a DungeonMap', this);
         let result = [];
 
-        if (/** @type {Dungeon} */ (getState().getMapContext().getDungeon()).key === DUNGEON_THE_NEXUS) {
+        if (getState().getMapContext().getDungeon().key === DUNGEON_THE_NEXUS) {
             result.push(new FactionDisplayControls(this));
         }
 

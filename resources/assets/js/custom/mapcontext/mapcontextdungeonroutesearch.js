@@ -51,11 +51,10 @@ export class MapContextDungeonRouteSearch extends MapContextDungeonExplore {
     }
 
     /**
-     * @returns {[]}
+     * @returns {Object[]}
      */
     getMapIcons() {
-        // MapObjectGroup._getRawObjects() pins every raw object getter to the empty tuple type
-        return /** @type {[]} */ (super.getMapIcons().concat(this._options.dungeonRoute?.mapIcons ?? []));
+        return super.getMapIcons().concat(this._options.dungeonRoute?.mapIcons ?? []);
     }
 
     /**

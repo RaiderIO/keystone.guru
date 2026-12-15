@@ -8,7 +8,7 @@ import {KillZoneGeometry} from './killzonegeometry.js';
  * What a {@see KillZoneVisual} asks of the pull it draws.
  *
  * @typedef {Object} KillZoneVisualOwner
- * @property {Number} id Matched against the map object of the current {@see EnemySelection} to tell whether the pull
+ * @property {Number|String} id Matched against the map object of the current {@see EnemySelection} to tell whether the pull
  * is selected, and handed to the map state a click starts
  * @property {() => L.LayerGroup} getVisualLayerGroup The layer group the outline is added to
  * @property {() => {latLngs: Array, labelDirection: String}} getVisualPoints See {@see KillZoneGeometry.getPoints}

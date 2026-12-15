@@ -1,14 +1,10 @@
 /**
- * Additions to @types/leaflet for the untyped Leaflet plugins (leaflet-pather, leaflet.heat), the Leaflet
- * internals the custom/ modules extend, and the controls the map controls register on L.Control at runtime.
+ * Additions to @types/leaflet for the untyped Leaflet plugins (leaflet-pather, leaflet.heat) and the controls
+ * the map controls register on L.Control at runtime.
  */
 import 'leaflet';
 
 declare module 'leaflet' {
-    interface Polyline {
-        _projectLatlngs(latlngs: LatLng[] | LatLng[][], result: Point[][], projectedBounds: Bounds): void;
-    }
-
     namespace Control {
         /** The status bar of whichever map control was added last. */
         let Statusbar: new (options?: MapControlFactoryOptions) => Control;

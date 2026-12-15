@@ -105,7 +105,7 @@ export class SearchInlineBase extends InlineCode {
                     continue;
                 }
 
-                let value = /** @type {any} */ (filter.getValue());
+                let value = filter.getValue();
 
                 if (value !== null &&
                     value !== '' &&
@@ -219,7 +219,7 @@ export class SearchInlineBase extends InlineCode {
     _search(options = {}, queryParameters = {}, queryParametersUrlBlacklist = []) {
         console.assert(this instanceof SearchInlineBase, 'this is not a SearchInlineBase!', this);
 
-        let searchParams = new SearchParams(/** @type {any} */ (this.filters), queryParameters);
+        let searchParams = new SearchParams(this.filters, queryParameters);
 
         this._updateFilters();
         if (this._syncsWithUrl()) {
