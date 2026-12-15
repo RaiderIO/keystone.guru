@@ -10,23 +10,20 @@ use UnexpectedValueException;
  *
  * Which spells prove a characteristic, whether the NPC exists or already has it, and the observation date are decided
  * when the facts are applied.
- *
- * @phpstan-type AuraSightingRow array{npc_id: int, spell_id: int}
- * @phpstan-type NpcCharacteristicFactsArray array{aura_sightings: list<AuraSightingRow>, extractor: string}
  */
 final readonly class NpcCharacteristicFacts
 {
     public const string EXTRACTOR = 'npccharacteristic';
 
     /**
-     * @param list<AuraSightingRow> $auraSightings
+     * @param list<AuraSighting> $auraSightings
      */
     public function __construct(public array $auraSightings = [])
     {
     }
 
     /**
-     * @param NpcCharacteristicFactsArray $facts as the FactSet schema validated it
+     * @param array<string, mixed> $facts as the FactSet schema validated it
      *
      * @throws UnexpectedValueException when a sighting repeats an earlier one
      */
@@ -42,22 +39,19 @@ final readonly class NpcCharacteristicFacts
             }
 
             $seen[$key]      = true;
-            $auraSightings[] = ['npc_id' => $row['npc_id'], 'spell_id' => $row['spell_id']];
+            $auraSightings[] = AuraSighting::fromArray($row);
         }
 
         return new self($auraSightings);
     }
 
     /**
-     * @return array{aura_sightings: list<AuraSightingRow>, extractor: string}
+     * @return array<string, mixed>
      */
     public function toArray(): array
     {
         return [
-            'aura_sightings' => array_map(static fn(array $row) => [
-                'npc_id'   => $row['npc_id'],
-                'spell_id' => $row['spell_id'],
-            ], $this->auraSightings),
+            'aura_sightings' => array_map(static fn(AuraSighting $auraSighting) => $auraSighting->toArray(), $this->auraSightings),
             'extractor' => self::EXTRACTOR,
         ];
     }

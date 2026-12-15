@@ -55,6 +55,7 @@ use App\Service\CombatLog\DataExtractors\ImmunityBypasses\ImmunityBypassFacts;
 use App\Service\CombatLog\DataExtractors\Logging\CreateMissingNpcDataExtractorLoggingInterface;
 use App\Service\CombatLog\DataExtractors\Logging\ImmunityBypassDataExtractorLoggingInterface;
 use App\Service\CombatLog\DataExtractors\Logging\SpellDataExtractorLoggingInterface;
+use App\Service\CombatLog\DataExtractors\NpcCharacteristic\AuraSighting;
 use App\Service\CombatLog\DataExtractors\NpcCharacteristic\NpcCharacteristicFacts;
 use App\Service\CombatLog\DataExtractors\NpcCharacteristicDataExtractor;
 use App\Service\CombatLog\DataExtractors\NpcWorth\NpcWorthFacts;
@@ -558,7 +559,7 @@ final class FactSetSubprocessDataExtractorTest extends PublicTestCase
             $this->assertSame([['dungeon_id' => 1, 'npc_id' => 7, 'spell_id' => 5]], $facts->spellData->npcSpellCandidates);
             $this->assertSame([['debuff_spell_ids' => [6], 'dungeon_id' => 1, 'kind' => 'abandoned_cast', 'npc_id' => 7, 'property' => 'counter_vanish', 'spell_id' => 5]], $facts->spellCounter->candidates);
             $this->assertSame([['property' => 'aura', 'spell_id' => 5]], $facts->spellData->spellProperties);
-            $this->assertSame([['npc_id' => 7, 'spell_id' => 5]], $facts->npcCharacteristic->auraSightings);
+            $this->assertEquals([new AuraSighting(7, 5)], $facts->npcCharacteristic->auraSightings);
             $this->assertEquals([new ImmunityBypass(1, 7, 'bypass_ice_block', 5)], $facts->immunityBypass->bypasses);
             $this->assertEquals(new LastDungeon(1, 2), $facts->lastDungeon);
         } finally {
