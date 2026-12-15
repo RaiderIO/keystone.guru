@@ -48,7 +48,7 @@ class CombatLogNpcWorthObservationRepository extends DatabaseRepository implemen
             ->where('dungeon_id', $dungeonId)
             ->groupBy('run_key', 'combat_log_path', 'run_index')
             ->orderByRaw('MIN(id)')
-            ->selectRaw('run_key, combat_log_path, run_index, MAX(key_level) AS key_level, MAX(affix_group_id) AS affix_group_id, MAX(season_id) AS season_id, MIN(created_at) AS created_at')
+            ->selectRaw('run_key, combat_log_path, run_index, MAX(key_level) AS key_level, MAX(season_id) AS season_id, MIN(run_at) AS run_at')
             ->toBase()
             ->get()
             ->map(static fn(object $row) => [
@@ -56,9 +56,8 @@ class CombatLogNpcWorthObservationRepository extends DatabaseRepository implemen
                 'combat_log_path' => (string)$row->combat_log_path,
                 'run_index'       => (int)$row->run_index,
                 'key_level'       => $row->key_level === null ? null : (int)$row->key_level,
-                'affix_group_id'  => $row->affix_group_id === null ? null : (int)$row->affix_group_id,
                 'season_id'       => $row->season_id === null ? null : (int)$row->season_id,
-                'created_at'      => Carbon::parse($row->created_at),
+                'run_at'          => $row->run_at === null ? null : Carbon::parse($row->run_at),
             ]);
     }
 

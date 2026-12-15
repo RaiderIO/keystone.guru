@@ -19,6 +19,7 @@ use App\Service\CombatLog\FactSet\FactSetReference;
 use App\Service\CombatLog\FactSet\NpcWorthFactsPersister;
 use App\Service\CombatLog\Logging\CombatLogDataExtractionServiceLoggingInterface;
 use ArrayObject;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
@@ -72,7 +73,7 @@ final class NpcWorthProductionConformanceTest extends PublicTestCase
             }
 
             #[\Override]
-            public function persist(NpcWorthFacts $facts, string $combatLogFilePath, callable $resolveAffixGroupId, ?int $seasonId = null): void
+            public function persist(NpcWorthFacts $facts, string $combatLogFilePath, callable $resolveAffixGroupId, ?int $seasonId = null, ?Carbon $runAt = null): void
             {
                 $this->captured->append($facts);
             }

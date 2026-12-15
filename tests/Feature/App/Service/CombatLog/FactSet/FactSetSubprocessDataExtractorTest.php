@@ -95,6 +95,7 @@ use App\Service\CombatLog\FactSet\WalkGraphFactsPersister;
 use App\Service\Season\SeasonServiceInterface;
 use ArrayObject;
 use Illuminate\Database\Events\QueryExecuted;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -372,7 +373,7 @@ final class FactSetSubprocessDataExtractorTest extends PublicTestCase
                 }
 
                 #[\Override]
-                public function persist(NpcWorthFacts $facts, string $combatLogFilePath, callable $resolveAffixGroupId, ?int $seasonId = null): void
+                public function persist(NpcWorthFacts $facts, string $combatLogFilePath, callable $resolveAffixGroupId, ?int $seasonId = null, ?Carbon $runAt = null): void
                 {
                     $this->calls->append(NpcWorthFacts::EXTRACTOR);
                 }
@@ -1463,7 +1464,7 @@ final class FactSetSubprocessDataExtractorTest extends PublicTestCase
 
     #[Test]
     #[DataProvider('runSeasonFlagProvider')]
-    public function extractData_givenTheFactsSubprocessFlagAndARunContextSeason_storesItOnTheWorthObservations(bool $flag, bool $challengeMode): void
+    public function extractData_givenTheFactsSubprocessFlagAndARunContextSeason_storesItAndTheLogsRunDateOnTheWorthObservations(bool $flag, bool $challengeMode): void
     {
         // Arrange - a player hits an NPC in a dungeon the log enters by its key or by zone
         config(['keystoneguru.combat_log_staleness.event_density_gate_enabled' => false]);
@@ -1497,6 +1498,14 @@ final class FactSetSubprocessDataExtractorTest extends PublicTestCase
             CombatLogNpcWorthObservation::query()->where('combat_log_path', $logPath)->where('npc_id', self::FALLBACK_NPC_ID)->pluck('season_id')->all(),
         );
         $this->assertSame([Season::SEASON_TWW_S2], CombatLogPullObservation::query()->where('combat_log_path', $logPath)->pluck('season_id')->all());
+        $this->assertSame(
+            ['2026-11-25 09:54'],
+            CombatLogNpcWorthObservation::query()->where('combat_log_path', $logPath)->where('npc_id', self::FALLBACK_NPC_ID)->get()->map(static fn(CombatLogNpcWorthObservation $row) => $row->run_at?->format('Y-m-d H:i'))->all(),
+        );
+        $this->assertSame(
+            ['2026-11-25 09:54'],
+            CombatLogPullObservation::query()->where('combat_log_path', $logPath)->get()->map(static fn(CombatLogPullObservation $row) => $row->run_at?->format('Y-m-d H:i'))->all(),
+        );
     }
 
     /**

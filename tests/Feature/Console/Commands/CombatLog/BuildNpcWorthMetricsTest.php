@@ -3,7 +3,6 @@
 namespace Tests\Feature\Console\Commands\CombatLog;
 
 use App\Console\Commands\CombatLog\BuildNpcWorthMetrics;
-use App\Models\AffixGroup\AffixGroup;
 use App\Models\CombatLog\CombatLogNpcWorthObservation;
 use App\Models\Dungeon;
 use App\Models\Npc\NpcWorthMetric;
@@ -84,10 +83,10 @@ final class BuildNpcWorthMetricsTest extends PublicTestCase
     private function observe(Dungeon $dungeon, int $keyLevel): void
     {
         CombatLogNpcWorthObservation::factory()->create([
-            'dungeon_id'     => $dungeon->id,
-            'npc_id'         => self::NPC_ID,
-            'key_level'      => $keyLevel,
-            'affix_group_id' => AffixGroup::query()->where('season_id', Season::SEASON_TWW_S3)->orderBy('id')->value('id'),
+            'dungeon_id' => $dungeon->id,
+            'npc_id'     => self::NPC_ID,
+            'key_level'  => $keyLevel,
+            'season_id'  => Season::SEASON_TWW_S3,
         ]);
     }
 }

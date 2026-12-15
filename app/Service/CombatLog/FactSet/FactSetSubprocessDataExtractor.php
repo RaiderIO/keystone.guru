@@ -2,6 +2,7 @@
 
 namespace App\Service\CombatLog\FactSet;
 
+use App\Logic\CombatLog\CombatLogRunDate;
 use App\Models\Dungeon;
 use App\Models\Spell\Spell as SpellModel;
 use App\Service\CombatLog\CombatLogAffixGroupResolver;
@@ -14,6 +15,7 @@ use App\Service\CombatLog\Dtos\CombatLogRunContextInterface;
 use App\Service\CombatLog\Dtos\DataExtraction\DataExtractionCurrentDungeon;
 use App\Service\CombatLog\Dtos\DataExtraction\ExtractedDataResult;
 use App\Service\CombatLog\FactSet\Logging\FactSetSubprocessDataExtractorLoggingInterface;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Wotuu\WowCombatLog\BaseEvent;
 
@@ -30,6 +32,8 @@ class FactSetSubprocessDataExtractor implements DataExtractorInterface, FileData
     private ?FactSet $factSet = null;
 
     private ?int $runSeasonId = null;
+
+    private ?Carbon $runAt = null;
 
     private bool $npcSightingsApplied = false;
 
@@ -56,6 +60,7 @@ class FactSetSubprocessDataExtractor implements DataExtractorInterface, FileData
     {
         $this->factSet                  = null;
         $this->runSeasonId              = null;
+        $this->runAt                    = null;
         $this->npcSightingsApplied      = false;
         $this->spellDataApplied         = false;
         $this->npcCharacteristicApplied = false;
@@ -73,6 +78,7 @@ class FactSetSubprocessDataExtractor implements DataExtractorInterface, FileData
         $extractedFilePath = $this->combatLogService->extractCombatLog($combatLogFilePath);
 
         try {
+            $this->runAt   = CombatLogRunDate::fromFile($extractedFilePath ?? $combatLogFilePath);
             $this->factSet = $this->extractFacts($extractedFilePath ?? $combatLogFilePath, $combatLogFilePath, $runContext);
         } finally {
             if ($extractedFilePath !== null && file_exists($extractedFilePath)) {
@@ -112,10 +118,12 @@ class FactSetSubprocessDataExtractor implements DataExtractorInterface, FileData
                 return $affixGroupIds[$key];
             },
             $this->runSeasonId,
+            $this->runAt,
         );
 
         $this->factSet     = null;
         $this->runSeasonId = null;
+        $this->runAt       = null;
     }
 
     /**

@@ -38,6 +38,9 @@ final class NpcWorthMetricServiceTest extends PublicTestCase
     /** A dungeon of both {@see Season::SEASON_TWW_S2} and {@see Season::SEASON_TWW_S3} */
     private const int RECYCLED_DUNGEON_ID = 112;
 
+    /** Ruby Life Pools: a dungeon of {@see Season::SEASON_DF_S1}, {@see Season::SEASON_DF_S4} and {@see Season::SEASON_MIDNIGHT_S2} */
+    private const int RUBY_LIFE_POOLS_DUNGEON_ID = 72;
+
     private const string RECYCLED_RUN_KEY_PREFIX = 'run:test_npc_worth_recycled_';
 
     /** A dungeon of {@see Season::SEASON_MIDNIGHT_S2}, the season running in the seeded test database */
@@ -48,12 +51,7 @@ final class NpcWorthMetricServiceTest extends PublicTestCase
     /** @var list<Season> */
     private array $createdSeasons = [];
 
-    /** @var list<int> */
-    private array $createdAffixGroupIds = [];
-
     private int $affixGroupId;
-
-    private int $otherSeasonAffixGroupId;
 
     /** @var array<int, list<int>|null> season id => its brackets before the test */
     private array $originalSeasonBrackets = [];
@@ -65,8 +63,7 @@ final class NpcWorthMetricServiceTest extends PublicTestCase
 
         config(['keystoneguru.combat_log_worth_observations.metrics.key_level_brackets' => [2, 7, 12, 16, 20]]);
 
-        $this->affixGroupId            = $this->getFirstAffixGroupId(Season::SEASON_TWW_S3);
-        $this->otherSeasonAffixGroupId = $this->getFirstAffixGroupId(Season::SEASON_MIDNIGHT_S1);
+        $this->affixGroupId = $this->getFirstAffixGroupId(Season::SEASON_TWW_S3);
     }
 
     #[\Override]
@@ -78,6 +75,7 @@ final class NpcWorthMetricServiceTest extends PublicTestCase
             NpcWorthMetric::query()->whereIn('dungeon_id', [self::DUNGEON_ID, self::EMPTY_DUNGEON_ID])->delete();
             CombatLogNpcWorthObservation::query()->where('run_key', 'like', sprintf('%s%%', self::RECYCLED_RUN_KEY_PREFIX))->delete();
             NpcWorthMetric::query()->where('dungeon_id', self::RECYCLED_DUNGEON_ID)->whereIn('npc_id', [self::NPC_ID])->delete();
+            NpcWorthMetric::query()->where('dungeon_id', self::RUBY_LIFE_POOLS_DUNGEON_ID)->whereIn('npc_id', [self::NPC_ID])->delete();
             foreach ($this->originalSeasonBrackets as $seasonId => $brackets) {
                 app(SeasonNpcWorthSettingRepositoryInterface::class)->setKeyLevelBrackets($seasonId, $brackets);
             }
@@ -88,7 +86,6 @@ final class NpcWorthMetricServiceTest extends PublicTestCase
                 $season->delete();
             }
 
-            AffixGroup::query()->whereIn('id', $this->createdAffixGroupIds)->delete();
             CombatLogNpcWorthObservation::query()->where('dungeon_id', self::CURRENT_DUNGEON_ID)->where('npc_id', self::NPC_ID)->delete();
             NpcWorthMetric::query()->where('dungeon_id', self::CURRENT_DUNGEON_ID)->where('npc_id', self::NPC_ID)->delete();
         } finally {
@@ -341,7 +338,7 @@ final class NpcWorthMetricServiceTest extends PublicTestCase
         // Arrange
         $this->observeRun(10, [self::NPC_ID => ['player_deaths' => 1]]);
         $this->observeRun(11, [self::NPC_ID => ['player_deaths' => 1]]);
-        $this->observeRun(10, [self::NPC_ID => ['player_deaths' => 5, 'affix_group_id' => $this->otherSeasonAffixGroupId]]);
+        $this->observeRun(10, [self::NPC_ID => ['player_deaths' => 5, 'season_id' => Season::SEASON_MIDNIGHT_S1]]);
 
         // Act
         $result = $this->getService()->buildDungeon(self::DUNGEON_ID);
@@ -394,39 +391,70 @@ final class NpcWorthMetricServiceTest extends PublicTestCase
     }
 
     #[Test]
-    public function buildDungeon_givenRunsWithoutAnAffixGroup_attributesThemToTheDungeonsSeasonRunningWhenTheyWereStored(): void
+    public function buildDungeon_givenRunsOfARecycledDungeonDatedInEachOfItsSeasons_attributesEachToItsOwnSeason(): void
     {
         // Arrange
-        $region = GameServerRegion::getDefaultRegion();
-        $tww2   = Season::query()->findOrFail(Season::SEASON_TWW_S2)->start($region);
-        $tww3   = Season::query()->findOrFail(Season::SEASON_TWW_S3)->start($region);
-        $mn1    = Season::query()->findOrFail(Season::SEASON_MIDNIGHT_S1)->start($region);
-        foreach (['tww2' => $tww2, 'tww3' => $tww3, 'mn1' => $mn1] as $name => $seasonStart) {
-            CombatLogNpcWorthObservation::factory()->create([
-                'dungeon_id'      => self::RECYCLED_DUNGEON_ID,
-                'npc_id'          => self::NPC_ID,
-                'run_key'         => sprintf('%s%s', self::RECYCLED_RUN_KEY_PREFIX, $name),
-                'combat_log_path' => sprintf('/tmp/%s%s_segment_1.txt', self::RECYCLED_RUN_KEY_PREFIX, $name),
-                'key_level'       => 10,
-                'affix_group_id'  => null,
-                'created_at'      => Carbon::instance($seasonStart)->addDays(7),
-            ]);
+        foreach ([Season::SEASON_DF_S1, Season::SEASON_DF_S4, Season::SEASON_MIDNIGHT_S2] as $seasonId) {
+            $this->observeRubyLifePoolsRun(sprintf('season_%d', $seasonId), $this->getSeasonStart($seasonId)->addDays(7), Carbon::now());
         }
 
         // Act
-        $result = $this->getService()->buildDungeon(self::RECYCLED_DUNGEON_ID);
+        $result = $this->getService()->buildDungeon(self::RUBY_LIFE_POOLS_DUNGEON_ID);
 
         // Assert
-        $this->assertSame(2, $result->runCount);
-        $this->assertSame(
-            [Season::SEASON_TWW_S2, Season::SEASON_TWW_S3],
-            NpcWorthMetric::query()
-                ->where('dungeon_id', self::RECYCLED_DUNGEON_ID)
-                ->where('npc_id', self::NPC_ID)
-                ->orderBy('season_id')
-                ->pluck('season_id')
-                ->all(),
+        $this->assertSame(3, $result->runCount);
+        $this->assertSame([Season::SEASON_DF_S1, Season::SEASON_DF_S4, Season::SEASON_MIDNIGHT_S2], $this->getRubyLifePoolsSeasonIds());
+    }
+
+    #[Test]
+    public function buildDungeon_givenAnOldSeasonRunIngestedInANewerSeasonOfItsDungeon_keepsItInTheOldSeason(): void
+    {
+        // Arrange
+        $this->observeRubyLifePoolsRun(
+            'late_ingest',
+            $this->getSeasonStart(Season::SEASON_DF_S4)->addDays(7),
+            $this->getSeasonStart(Season::SEASON_MIDNIGHT_S2)->addDays(7),
         );
+
+        // Act
+        $result = $this->getService()->buildDungeon(self::RUBY_LIFE_POOLS_DUNGEON_ID);
+
+        // Assert
+        $this->assertSame(1, $result->runCount);
+        $this->assertSame([Season::SEASON_DF_S4], $this->getRubyLifePoolsSeasonIds());
+    }
+
+    #[Test]
+    public function buildDungeon_givenARunDatedInASeasonWithoutItsDungeon_leavesItOut(): void
+    {
+        // Arrange
+        $this->observeRubyLifePoolsRun('dated_in_df2', $this->getSeasonStart(Season::SEASON_DF_S2)->addDays(7), $this->getSeasonStart(Season::SEASON_DF_S4)->addDays(7));
+        $this->observeRubyLifePoolsRun('dated_in_df1', $this->getSeasonStart(Season::SEASON_DF_S1)->addDays(7), Carbon::now());
+
+        // Act
+        $result = $this->getService()->buildDungeon(self::RUBY_LIFE_POOLS_DUNGEON_ID);
+
+        // Assert
+        $this->assertSame(1, $result->runCount);
+        $this->assertSame([Season::SEASON_DF_S1], $this->getRubyLifePoolsSeasonIds());
+    }
+
+    #[Test]
+    public function buildDungeon_givenARunWithNeitherASeasonNorARunDate_logsItAsUnattributed(): void
+    {
+        // Arrange
+        $this->observeRubyLifePoolsRun('undated', null, Carbon::now());
+        $this->observeRubyLifePoolsRun('dated', $this->getSeasonStart(Season::SEASON_MIDNIGHT_S2)->addDays(7), Carbon::now());
+        $log = $this->createMock(NpcWorthMetricServiceLoggingInterface::class);
+        $log->expects($this->once())->method('buildDungeonUnattributedRuns')->with(self::RUBY_LIFE_POOLS_DUNGEON_ID, 1);
+        $this->app->instance(NpcWorthMetricServiceLoggingInterface::class, $log);
+
+        // Act
+        $result = $this->getService()->buildDungeon(self::RUBY_LIFE_POOLS_DUNGEON_ID);
+
+        // Assert
+        $this->assertSame(1, $result->runCount);
+        $this->assertSame([Season::SEASON_MIDNIGHT_S2], $this->getRubyLifePoolsSeasonIds());
     }
 
     #[Test]
@@ -461,7 +489,7 @@ final class NpcWorthMetricServiceTest extends PublicTestCase
     {
         // Arrange
         $this->observeRun(10, [self::NPC_ID => []]);
-        $this->observeRun(10, [self::NPC_ID => ['affix_group_id' => null]]);
+        $this->observeRun(10, [self::NPC_ID => ['season_id' => null]]);
 
         // Act
         $result = $this->getService()->buildDungeon(self::DUNGEON_ID);
@@ -497,7 +525,7 @@ final class NpcWorthMetricServiceTest extends PublicTestCase
             'combat_log_path' => '/tmp/run_test_npc_worth_upcoming_affix_group_segment_1.txt',
             'key_level'       => 10,
             'affix_group_id'  => $upcomingAffixGroup->id,
-            'created_at'      => Carbon::now()->subDay(),
+            'run_at'          => Carbon::now()->subDay(),
         ]);
 
         // Act
@@ -509,24 +537,6 @@ final class NpcWorthMetricServiceTest extends PublicTestCase
             [Season::SEASON_MIDNIGHT_S2],
             NpcWorthMetric::query()->where('dungeon_id', self::CURRENT_DUNGEON_ID)->where('npc_id', self::NPC_ID)->pluck('season_id')->all(),
         );
-    }
-
-    #[Test]
-    public function buildDungeon_givenARunWhoseAffixGroupsSeasonIsGone_logsItAsUnattributed(): void
-    {
-        // Arrange
-        $affixGroup                   = AffixGroup::create(['season_id' => 999_999, 'expansion_id' => 1, 'seasonal_index' => null, 'confirmed' => true]);
-        $this->createdAffixGroupIds[] = $affixGroup->id;
-        $this->observeRun(10, [self::NPC_ID => ['affix_group_id' => $affixGroup->id]]);
-        $log = $this->createMock(NpcWorthMetricServiceLoggingInterface::class);
-        $log->expects($this->once())->method('buildDungeonUnattributedRuns')->with(self::DUNGEON_ID, 1);
-        $this->app->instance(NpcWorthMetricServiceLoggingInterface::class, $log);
-
-        // Act
-        $result = $this->getService()->buildDungeon(self::DUNGEON_ID);
-
-        // Assert
-        $this->assertSame(0, $result->runCount);
     }
 
     #[Test]
@@ -554,6 +564,39 @@ final class NpcWorthMetricServiceTest extends PublicTestCase
             'with runs'    => [true],
             'without runs' => [false],
         ];
+    }
+
+    private function getSeasonStart(int $seasonId): Carbon
+    {
+        return Carbon::instance(Season::query()->findOrFail($seasonId)->start(GameServerRegion::getDefaultRegion()));
+    }
+
+    private function observeRubyLifePoolsRun(string $name, ?Carbon $runAt, Carbon $createdAt): void
+    {
+        CombatLogNpcWorthObservation::factory()->create([
+            'dungeon_id'      => self::RUBY_LIFE_POOLS_DUNGEON_ID,
+            'npc_id'          => self::NPC_ID,
+            'run_key'         => sprintf('%s%s', self::RECYCLED_RUN_KEY_PREFIX, $name),
+            'combat_log_path' => sprintf('/tmp/%s%s_segment_1.txt', self::RECYCLED_RUN_KEY_PREFIX, $name),
+            'key_level'       => 10,
+            'season_id'       => null,
+            'run_at'          => $runAt,
+            'created_at'      => $createdAt,
+        ]);
+    }
+
+    /**
+     * @return array<int, int>
+     */
+    private function getRubyLifePoolsSeasonIds(): array
+    {
+        return NpcWorthMetric::query()
+            ->where('dungeon_id', self::RUBY_LIFE_POOLS_DUNGEON_ID)
+            ->where('npc_id', self::NPC_ID)
+            ->orderBy('season_id')
+            ->pluck('season_id')
+            ->map(intval(...))
+            ->all();
     }
 
     private function getFirstAffixGroupId(int $seasonId): int
@@ -617,6 +660,7 @@ final class NpcWorthMetricServiceTest extends PublicTestCase
                 'combat_log_path' => sprintf('/tmp/%s_segment_1.txt', $runKey),
                 'key_level'       => $keyLevel,
                 'affix_group_id'  => $this->affixGroupId,
+                'season_id'       => Season::SEASON_TWW_S3,
             ], $attributes));
         }
 
@@ -637,6 +681,7 @@ final class NpcWorthMetricServiceTest extends PublicTestCase
                 'run_index'       => $runIndex,
                 'key_level'       => $keyLevel,
                 'affix_group_id'  => $this->affixGroupId,
+                'season_id'       => Season::SEASON_TWW_S3,
             ], $attributes));
         }
     }
@@ -656,6 +701,7 @@ final class NpcWorthMetricServiceTest extends PublicTestCase
             'pull_index'      => $pullIndex,
             'key_level'       => $keyLevel,
             'affix_group_id'  => $this->affixGroupId,
+            'season_id'       => Season::SEASON_TWW_S3,
             'npcs'            => $npcs,
         ]);
     }

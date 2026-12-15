@@ -3,7 +3,6 @@
 namespace App\Service\Npc;
 
 use App\Logic\NpcWorth\NpcWorthMetricAggregator;
-use App\Models\AffixGroup\AffixGroup;
 use App\Models\Dungeon;
 use App\Models\GameServerRegion;
 use App\Models\Npc\Npc;
@@ -122,44 +121,34 @@ class NpcWorthMetricService implements NpcWorthMetricServiceInterface
 
     /**
      * The season of every run: the season its rows were stored with, which the Raider.IO poll knows for certain.
-     * Without one, the season of the dungeon that was running when the run's first row was stored - ingest time, not
-     * run time, so a log ingested after its season ended lands in the next one. When none was, the season of the affix
-     * group its rows recorded, as long as that season exists and had started by then. Null for a run none attributes.
+     * Without one, the season whose window held the run's date and whose dungeons hold the dungeon. Null for a run
+     * with neither: when its rows were stored says nothing about when it was played, and the affix group it recorded
+     * may belong to the dungeon's upcoming season.
      *
-     * The affix group alone is not trusted: ingestion matches it against the dungeon's upcoming season as soon as one
-     * holds the dungeon, so the current season's runs can carry the next season's affix groups.
-     *
-     * @param  Collection<int, array{run_key: string, combat_log_path: string, run_index: int, key_level: int|null, affix_group_id: int|null, season_id: int|null, created_at: Carbon}> $runFiles
-     * @return array<string, int|null>                                                                                                                                                  run identity => season id
+     * @param  Collection<int, array{run_key: string, combat_log_path: string, run_index: int, key_level: int|null, season_id: int|null, run_at: Carbon|null}> $runFiles
+     * @return array<string, int|null>                                                                                                                         run identity => season id
      */
     private function getSeasonIdByRunIdentity(int $dungeonId, Collection $runFiles): array
     {
-        /** @var array<string, int> $affixGroupIdByIdentity */
-        $affixGroupIdByIdentity = [];
-        /** @var array<string, int> $storedSeasonIdByIdentity */
+        /** @var array<string, int|null> $storedSeasonIdByIdentity */
         $storedSeasonIdByIdentity = [];
-        /** @var array<string, Carbon> $createdAtByIdentity */
-        $createdAtByIdentity = [];
+        /** @var array<string, Carbon|null> $runAtByIdentity */
+        $runAtByIdentity = [];
         foreach ($runFiles as $runFile) {
             $identity = NpcWorthMetricAggregator::getRunIdentity($runFile['run_key'], $runFile['run_index']);
-            if ($runFile['affix_group_id'] !== null) {
-                $affixGroupIdByIdentity[$identity] = max($affixGroupIdByIdentity[$identity] ?? 0, $runFile['affix_group_id']);
-            }
-
+            $storedSeasonIdByIdentity[$identity] ??= null;
             if ($runFile['season_id'] !== null) {
                 $storedSeasonIdByIdentity[$identity] = max($storedSeasonIdByIdentity[$identity] ?? 0, $runFile['season_id']);
             }
 
-            if (!isset($createdAtByIdentity[$identity]) || $runFile['created_at']->lessThan($createdAtByIdentity[$identity])) {
-                $createdAtByIdentity[$identity] = $runFile['created_at'];
+            $runAt = $runFile['run_at'];
+            if ($runAt !== null && (!isset($runAtByIdentity[$identity]) || $runAt->lessThan($runAtByIdentity[$identity]))) {
+                $runAtByIdentity[$identity] = $runAt;
             }
         }
 
-        $seasonIdByAffixGroupId = AffixGroup::query()
-            ->whereIn('id', array_values(array_unique($affixGroupIdByIdentity)))
-            ->pluck('season_id', 'id');
         $seasonsById = Season::query()
-            ->whereIn('id', $seasonIdByAffixGroupId->values()->merge(array_values($storedSeasonIdByIdentity))->unique()->values()->all())
+            ->whereIn('id', array_values(array_unique(array_filter($storedSeasonIdByIdentity))))
             ->get()
             ->keyBy('id');
 
@@ -167,17 +156,11 @@ class NpcWorthMetricService implements NpcWorthMetricServiceInterface
         $region  = GameServerRegion::getDefaultRegion();
 
         $result = [];
-        foreach ($createdAtByIdentity as $identity => $createdAt) {
-            $season = $seasonsById->get($storedSeasonIdByIdentity[$identity] ?? 0);
-            if ($season === null && $dungeon !== null) {
-                $season = $this->seasonService->getSeasonForDungeonAt($dungeon, $createdAt, $region);
-            }
-
-            if ($season === null) {
-                $affixGroupSeason = $seasonsById->get($seasonIdByAffixGroupId->get($affixGroupIdByIdentity[$identity] ?? 0));
-                if ($affixGroupSeason instanceof Season && $affixGroupSeason->start($region)->lessThanOrEqualTo($createdAt)) {
-                    $season = $affixGroupSeason;
-                }
+        foreach ($storedSeasonIdByIdentity as $identity => $storedSeasonId) {
+            $season = $seasonsById->get($storedSeasonId ?? 0);
+            $runAt  = $runAtByIdentity[$identity] ?? null;
+            if ($season === null && $runAt !== null && $dungeon !== null) {
+                $season = $this->seasonService->getSeasonForDungeonAt($dungeon, $runAt, $region);
             }
 
             $result[$identity] = $season?->id;

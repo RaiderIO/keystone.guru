@@ -28,14 +28,15 @@ class NpcWorthFactsPersister
     /**
      * @param callable(int, list<int>|null): ?int $resolveAffixGroupId dungeon id and affix ids => affix group id
      * @param int|null                            $seasonId            the season the run was played in, when known
+     * @param Carbon|null                         $runAt               when the log says the run was played
      *
      * @throws JsonException
      */
-    public function persist(NpcWorthFacts $facts, string $combatLogFilePath, callable $resolveAffixGroupId, ?int $seasonId = null): void
+    public function persist(NpcWorthFacts $facts, string $combatLogFilePath, callable $resolveAffixGroupId, ?int $seasonId = null, ?Carbon $runAt = null): void
     {
         $now      = Carbon::now();
         $runKey   = WalkGraphDataExtractor::getRunKey($combatLogFilePath);
-        $fileRow  = ['run_key' => $runKey, 'combat_log_path' => $combatLogFilePath, 'season_id' => $seasonId, 'created_at' => $now, 'updated_at' => $now];
+        $fileRow  = ['run_key' => $runKey, 'combat_log_path' => $combatLogFilePath, 'season_id' => $seasonId, 'run_at' => $runAt, 'created_at' => $now, 'updated_at' => $now];
         $npcRows  = [];
         $pullRows = [];
 
