@@ -13,6 +13,8 @@ struct RawReference {
     dungeon_ids_by_challenge_mode_id: HashMap<String, i64>,
     dungeon_ids_by_map_id: HashMap<String, i64>,
     encounter_npc_ids: HashMap<String, Vec<i64>>,
+    project_dungeon_ids_by_challenge_mode_id: HashMap<String, HashMap<String, i64>>,
+    project_dungeon_ids_by_map_id: HashMap<String, HashMap<String, i64>>,
     ui_map_id_mapping: HashMap<String, i64>,
     ui_map_ids_by_dungeon_id: HashMap<String, Vec<i64>>,
     walk_graph: WalkGraphSettings,
@@ -33,8 +35,14 @@ pub struct Reference {
     pub charm_spell_ids: HashSet<i64>,
     /// NPC id => the health share at which it is defeated.
     pub defeated_percentages: HashMap<i64, f64>,
+    /// The dungeon of a challenge mode in a log of an unknown project.
     pub dungeon_ids_by_challenge_mode_id: HashMap<i64, i64>,
+    /// The dungeon of a zone in a log of an unknown project.
     pub dungeon_ids_by_map_id: HashMap<i64, i64>,
+    /// Project id => challenge mode id => dungeon id, for the ids several dungeons share.
+    pub project_dungeon_ids_by_challenge_mode_id: HashMap<i64, HashMap<i64, i64>>,
+    /// Project id => map id => dungeon id, for the ids several dungeons share.
+    pub project_dungeon_ids_by_map_id: HashMap<i64, HashMap<i64, i64>>,
     /// Encounter id => the NPC ids it defeats.
     pub encounter_npc_ids: HashMap<i64, Vec<i64>>,
     /// Ui map id => the ui map id its floor stores.
@@ -56,6 +64,10 @@ impl Reference {
             dungeon_ids_by_challenge_mode_id: int_keys(raw.dungeon_ids_by_challenge_mode_id)?,
             dungeon_ids_by_map_id: int_keys(raw.dungeon_ids_by_map_id)?,
             encounter_npc_ids: int_keys(raw.encounter_npc_ids)?,
+            project_dungeon_ids_by_challenge_mode_id: project_maps(
+                raw.project_dungeon_ids_by_challenge_mode_id,
+            )?,
+            project_dungeon_ids_by_map_id: project_maps(raw.project_dungeon_ids_by_map_id)?,
             ui_map_id_mapping: int_keys(raw.ui_map_id_mapping)?,
             ui_map_ids_by_dungeon_id: int_keys(raw.ui_map_ids_by_dungeon_id)?
                 .into_iter()
@@ -64,6 +76,53 @@ impl Reference {
             walk_graph: raw.walk_graph,
         })
     }
+
+    /// `FactSetReference::dungeonIdByChallengeModeId()`: the dungeon a challenge mode is in a log
+    /// of the project.
+    pub fn dungeon_id_by_challenge_mode_id(
+        &self,
+        challenge_mode_id: i64,
+        project_id: Option<i64>,
+    ) -> Option<i64> {
+        Self::project_dungeon_id(
+            &self.project_dungeon_ids_by_challenge_mode_id,
+            &self.dungeon_ids_by_challenge_mode_id,
+            challenge_mode_id,
+            project_id,
+        )
+    }
+
+    /// `FactSetReference::dungeonIdByMapId()`: the dungeon a zone is in a log of the project.
+    pub fn dungeon_id_by_map_id(&self, map_id: i64, project_id: Option<i64>) -> Option<i64> {
+        Self::project_dungeon_id(
+            &self.project_dungeon_ids_by_map_id,
+            &self.dungeon_ids_by_map_id,
+            map_id,
+            project_id,
+        )
+    }
+
+    fn project_dungeon_id(
+        by_project: &HashMap<i64, HashMap<i64, i64>>,
+        default: &HashMap<i64, i64>,
+        id: i64,
+        project_id: Option<i64>,
+    ) -> Option<i64> {
+        project_id
+            .and_then(|project_id| by_project.get(&project_id))
+            .and_then(|map| map.get(&id))
+            .or_else(|| default.get(&id))
+            .copied()
+    }
+}
+
+fn project_maps(
+    maps: HashMap<String, HashMap<String, i64>>,
+) -> Result<HashMap<i64, HashMap<i64, i64>>, String> {
+    int_keys(maps)?
+        .into_iter()
+        .map(|(project_id, map)| Ok((project_id, int_keys(map)?)))
+        .collect()
 }
 
 fn int_keys<V>(map: HashMap<String, V>) -> Result<HashMap<i64, V>, String> {

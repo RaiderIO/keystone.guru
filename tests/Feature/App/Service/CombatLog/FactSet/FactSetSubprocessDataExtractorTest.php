@@ -274,6 +274,25 @@ final class FactSetSubprocessDataExtractorTest extends PublicTestCase
         $this->assertSame($reference->toJson(), FactSetReference::fromJson($reference->toJson())->toJson());
     }
 
+    #[Test]
+    public function create_givenAMapRetailAndClassicEraShare_mapsItToTheDungeonOfTheLogProject(): void
+    {
+        // Arrange
+        $retail  = Dungeon::query()->where('key', 'naxxramas')->firstOrFail();
+        $classic = Dungeon::query()->where('key', 'naxxramas_classic')->firstOrFail();
+        $mapId   = (int)$retail->map_id;
+        $this->assertSame($mapId, $classic->map_id);
+
+        // Act
+        $reference = FactSetReference::fromJson(new FactSetReferenceFactory()->create()->toJson());
+
+        // Assert
+        $this->assertSame($retail->id, $reference->dungeonIdByMapId($mapId, 1));
+        $this->assertSame($classic->id, $reference->dungeonIdByMapId($mapId, 2));
+        $this->assertSame($retail->id, $reference->dungeonIdByMapId($mapId, null));
+        $this->assertSame($retail->id, $reference->dungeonIdByMapId($mapId, 3));
+    }
+
     private function assertFallsBack(string $binary, string $expectedCause): void
     {
         // Arrange - a player walks one cell east on the dungeon's floor while killing an NPC
@@ -417,7 +436,7 @@ final class FactSetSubprocessDataExtractorTest extends PublicTestCase
 
     private function emptyReference(): FactSetReference
     {
-        return new FactSetReference([], [], [], [], [], [], [], [], new WalkGraphSettings(3.0, 2.0, 15.0, 14.0));
+        return new FactSetReference([], [], [], [], [], [], [], [], [], [], new WalkGraphSettings(3.0, 2.0, 15.0, 14.0));
     }
 
     private function cleanUpTestData(): void

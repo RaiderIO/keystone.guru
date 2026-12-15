@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\App\Service\CombatLog\DataExtractors;
 
+use App\Models\GameVersion\GameVersion;
 use App\Repositories\Database\CombatLog\CombatLogNpcWorthObservationRepository;
 use App\Repositories\Database\CombatLog\CombatLogPullObservationRepository;
 use App\Repositories\Database\CombatLog\CombatLogWalkGraphContributionRepository;
@@ -88,6 +89,59 @@ final class FactSetProductionConformanceTest extends PublicTestCase
         $toSynthetic         = static fn(array $row) => ['dungeon_id' => $syntheticDungeonIds[$row['dungeon_id']] ?? -1] + $row;
         $this->assertSame(
             (string)file_get_contents(base_path(sprintf('%s/walkgraph_challenge_mode.facts.json', self::FIXTURES))),
+            new FactSet(
+                new NpcWorthFacts(array_map($toSynthetic, $npcWorth->npcRows), array_map($toSynthetic, $npcWorth->pullRows)),
+                $walkGraph,
+            )->toJson() . "\n",
+        );
+    }
+
+    #[Test]
+    public function extractData_givenTheProjectDungeonFixture_persistsTheCommittedFactSet(): void
+    {
+        // Arrange - the fixture's synthetic dungeons 3 (Retail) and 4 (Classic Era), which share a challenge mode and map
+        $retail  = $this->createDungeon(['challenge_mode_id' => 9003, 'map_id' => 9103, 'zone_id' => 9103]);
+        $classic = $this->createDungeon(
+            ['challenge_mode_id' => 9003, 'map_id' => 9103, 'zone_id' => 9103],
+            mappingVersionAttributes: ['game_version_id' => GameVersion::ALL[GameVersion::GAME_VERSION_CLASSIC_ERA]],
+        );
+
+        $logPath = tempnam(sys_get_temp_dir(), 'factset-conformance-');
+        $this->assertIsString($logPath);
+        copy(base_path(sprintf('%s/npcworth_project_dungeon.txt', self::FIXTURES)), $logPath);
+
+        /** @var ArrayObject<string, NpcWorthFacts|WalkGraphFacts> $captured */
+        $captured  = new ArrayObject();
+        $reference = FactSetReference::fromJson((string)file_get_contents(base_path(sprintf('%s/reference.json', self::FIXTURES))));
+        /** @var Collection<int, DataExtractorInterface> $extractors */
+        $extractors = collect([
+            new WalkGraphDataExtractor($this->createWalkGraphPersister($captured)),
+            new NpcWorthDataExtractor($this->createNpcWorthPersister($captured), $reference),
+        ]);
+        $service = new CombatLogDataExtractionService(
+            app(CombatLogServiceInterface::class),
+            app(CombatLogAffixGroupResolver::class),
+            app(ParsedCombatLogRepositoryInterface::class),
+            $this->createStubPublic(CombatLogDataExtractionServiceLoggingInterface::class),
+            new FixedDataExtractorFactory($extractors),
+        );
+
+        try {
+            // Act
+            $service->extractData($logPath, true);
+        } finally {
+            unlink($logPath);
+        }
+
+        // Assert
+        $npcWorth = $captured[NpcWorthFacts::EXTRACTOR];
+        $this->assertInstanceOf(NpcWorthFacts::class, $npcWorth);
+        $walkGraph = $captured[WalkGraphFacts::EXTRACTOR];
+        $this->assertInstanceOf(WalkGraphFacts::class, $walkGraph);
+        $syntheticDungeonIds = [$retail->id => 3, $classic->id => 4];
+        $toSynthetic         = static fn(array $row) => ['dungeon_id' => $syntheticDungeonIds[$row['dungeon_id']] ?? -1] + $row;
+        $this->assertSame(
+            (string)file_get_contents(base_path(sprintf('%s/npcworth_project_dungeon.facts.json', self::FIXTURES))),
             new FactSet(
                 new NpcWorthFacts(array_map($toSynthetic, $npcWorth->npcRows), array_map($toSynthetic, $npcWorth->pullRows)),
                 $walkGraph,

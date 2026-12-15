@@ -12,8 +12,10 @@ use RuntimeException;
 use Wotuu\WowCombatLog\BaseEvent;
 use Wotuu\WowCombatLog\CombatLogEntry;
 use Wotuu\WowCombatLog\CombatLogVersion;
+use Wotuu\WowCombatLog\SpecialEvents\CombatLogVersion as CombatLogVersionEvent;
 use Wotuu\WowCombatLog\SpecialEvents\Interfaces\HasCombatLogDungeonContextInterface;
 use Wotuu\WowCombatLog\SpecialEvents\Interfaces\HasCombatLogVersionInterface;
+use Wotuu\WowCombatLog\SpecialEvents\RioLogVersion;
 use Wotuu\WowCombatLog\SpecialEvents\ZoneChange;
 
 /**
@@ -54,6 +56,7 @@ final readonly class FactSetFileExtractor
         $combatLogVersion         = CombatLogVersion::getLatestRetail();
         $isAdvancedLoggingEnabled = true;
         $context                  = null;
+        $projectId                = null;
         $lineNr                   = 0;
 
         try {
@@ -74,7 +77,11 @@ final readonly class FactSetFileExtractor
                     $isAdvancedLoggingEnabled = $parsedEvent->isAdvancedLogEnabled();
                 }
 
-                $context = $this->extractContext($context, $parsedEvent, $runKeyLevel, $runAffixIds) ?? $context;
+                if ($parsedEvent instanceof CombatLogVersionEvent || $parsedEvent instanceof RioLogVersion) {
+                    $projectId = $parsedEvent->getProjectID();
+                }
+
+                $context = $this->extractContext($context, $parsedEvent, $projectId, $runKeyLevel, $runAffixIds) ?? $context;
                 if ($context !== null) {
                     $npcWorthCollector->extract($context, $parsedEvent);
                     $walkGraphCollector->extract($context->dungeonId, $parsedEvent);
@@ -95,11 +102,12 @@ final readonly class FactSetFileExtractor
     private function extractContext(
         ?NpcWorthContext $context,
         BaseEvent        $parsedEvent,
+        ?int             $projectId,
         ?int             $runKeyLevel,
         ?array           $runAffixIds,
     ): ?NpcWorthContext {
         if ($parsedEvent instanceof HasCombatLogDungeonContextInterface) {
-            $dungeonId = $this->reference->dungeonIdsByChallengeModeId[$parsedEvent->getChallengeModeID()] ?? null;
+            $dungeonId = $this->reference->dungeonIdByChallengeModeId($parsedEvent->getChallengeModeID(), $projectId);
             if ($dungeonId === null) {
                 throw new RuntimeException(sprintf('No dungeon for challenge mode %d', $parsedEvent->getChallengeModeID()));
             }
@@ -115,7 +123,7 @@ final readonly class FactSetFileExtractor
         }
 
         if ($parsedEvent instanceof ZoneChange && $context?->keyLevel === null) {
-            $dungeonId = $this->reference->dungeonIdsByMapId[$parsedEvent->getZoneId()] ?? null;
+            $dungeonId = $this->reference->dungeonIdByMapId($parsedEvent->getZoneId(), $projectId);
 
             return $dungeonId === null ? null : new NpcWorthContext($dungeonId);
         }

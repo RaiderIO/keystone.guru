@@ -6,6 +6,7 @@ use App\Models\Dungeon;
 use App\Models\Floor\Floor;
 use App\Models\Npc\Npc;
 use App\Models\Spell\KnownSpell;
+use App\Service\CombatLog\CombatLogGameVersionResolver;
 use App\Service\CombatLog\DataExtractors\WalkGraph\WalkGraphSettings;
 use App\Service\CombatLog\Filters\UnitDefeatedFilter;
 
@@ -14,17 +15,30 @@ use App\Service\CombatLog\Filters\UnitDefeatedFilter;
  */
 class FactSetReferenceFactory
 {
+    private readonly CombatLogGameVersionResolver $gameVersionResolver;
+
+    public function __construct(?CombatLogGameVersionResolver $gameVersionResolver = null)
+    {
+        $this->gameVersionResolver = $gameVersionResolver ?? app(CombatLogGameVersionResolver::class);
+    }
+
     public function create(): FactSetReference
     {
         $dungeonIdsByChallengeModeId = [];
         $dungeonIdsByMapId           = [];
+        /** @var array<int, int> $challengeModeIdCounts */
+        $challengeModeIdCounts = [];
+        /** @var array<int, int> $mapIdCounts */
+        $mapIdCounts = [];
         foreach (Dungeon::query()->orderBy('id')->get(['id', 'challenge_mode_id', 'map_id']) as $dungeon) {
             if ($dungeon->challenge_mode_id !== null) {
                 $dungeonIdsByChallengeModeId[(int)$dungeon->challenge_mode_id] ??= $dungeon->id;
+                $challengeModeIdCounts[(int)$dungeon->challenge_mode_id] = ($challengeModeIdCounts[(int)$dungeon->challenge_mode_id] ?? 0) + 1;
             }
 
             if ($dungeon->map_id !== null) {
                 $dungeonIdsByMapId[(int)$dungeon->map_id] ??= $dungeon->id;
+                $mapIdCounts[(int)$dungeon->map_id] = ($mapIdCounts[(int)$dungeon->map_id] ?? 0) + 1;
             }
         }
 
@@ -41,6 +55,8 @@ class FactSetReferenceFactory
         return new FactSetReference(
             $dungeonIdsByChallengeModeId,
             $dungeonIdsByMapId,
+            $this->projectDungeonIds('challenge_mode_id', $challengeModeIdCounts),
+            $this->projectDungeonIds('map_id', $mapIdCounts),
             $encounterNpcIds,
             KnownSpell::combatLogBlockedSpellIds(),
             KnownSpell::CHARM_SPELLS,
@@ -49,5 +65,32 @@ class FactSetReferenceFactory
             Floor::UI_MAP_ID_MAPPING,
             WalkGraphSettings::fromConfig(),
         );
+    }
+
+    /**
+     * Every known project's dungeon for each id several dungeons share; an id one dungeon has is that dungeon in
+     * every project.
+     *
+     * @param  'challenge_mode_id'|'map_id' $column
+     * @param  array<int, int>              $idCounts id => the number of dungeons that have it
+     * @return array<int, array<int, int>>  project id => id => dungeon id
+     */
+    private function projectDungeonIds(string $column, array $idCounts): array
+    {
+        $result = [];
+        foreach ($this->gameVersionResolver->getKnownProjectIds() as $projectId) {
+            foreach ($idCounts as $id => $count) {
+                if ($count < 2) {
+                    continue;
+                }
+
+                $dungeon = $this->gameVersionResolver->findDungeon($column, $id, $projectId);
+                if ($dungeon !== null) {
+                    $result[$projectId][$id] = $dungeon->id;
+                }
+            }
+        }
+
+        return $result;
     }
 }
