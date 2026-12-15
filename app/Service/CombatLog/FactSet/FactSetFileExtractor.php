@@ -71,6 +71,7 @@ final readonly class FactSetFileExtractor
         $isAdvancedLoggingEnabled = true;
         $context                  = null;
         $projectId                = null;
+        $lastDungeon              = null;
         $lineNr                   = 0;
         $rawEvent                 = '';
 
@@ -96,7 +97,12 @@ final readonly class FactSetFileExtractor
                     $projectId = $parsedEvent->getProjectID();
                 }
 
-                $context = $this->extractContext($context, $parsedEvent, $projectId, $runKeyLevel, $runAffixIds) ?? $context;
+                $newContext = $this->extractContext($context, $parsedEvent, $projectId, $runKeyLevel, $runAffixIds);
+                if ($newContext !== null) {
+                    $context     = $newContext;
+                    $lastDungeon = ['dungeon_id' => $context->dungeonId, 'project_id' => $projectId];
+                }
+
                 if ($context !== null) {
                     $createMissingNpcCollector->extract($context->dungeonId, $parsedEvent);
                     $spellDataCollector->extract($context->dungeonId, $parsedEvent);
@@ -123,7 +129,8 @@ final readonly class FactSetFileExtractor
             $spellDataCollector->finish(),
             $npcCharacteristicCollector->finish(),
             $spellCounterCollector->finish(),
-            immunityBypass: $immunityBypassCollector->finish(),
+            $immunityBypassCollector->finish(),
+            $lastDungeon,
         );
     }
 

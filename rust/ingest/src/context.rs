@@ -1,5 +1,6 @@
 //! Port of `FactSetFileExtractor::extractContext()`: which dungeon the lines take place in.
 
+use serde::Serialize;
 use wow_combat_log::Event;
 
 use crate::reference::Reference;
@@ -13,12 +14,21 @@ pub struct Context {
     pub affix_ids: Option<Vec<i64>>,
 }
 
+/// `FactSet::$lastDungeon`: the dungeon of the last line that set one, with the PROJECT_ID in force
+/// on it, which PHP resolves the log's game version from.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct LastDungeon {
+    pub dungeon_id: i64,
+    pub project_id: Option<i64>,
+}
+
 pub struct ContextTracker<'r> {
     reference: &'r Reference,
     run_key_level: Option<i64>,
     run_affix_ids: Option<Vec<i64>>,
     /// The PROJECT_ID of the last COMBAT_LOG_VERSION or RIO_LOG_VERSION line.
     pub project_id: Option<i64>,
+    pub last_dungeon: Option<LastDungeon>,
     next_id: u64,
     pub current: Option<Context>,
 }
@@ -34,6 +44,7 @@ impl<'r> ContextTracker<'r> {
             run_key_level,
             run_affix_ids,
             project_id: None,
+            last_dungeon: None,
             next_id: 0,
             current: None,
         }
@@ -87,6 +98,11 @@ impl<'r> ContextTracker<'r> {
                 .as_ref()
                 .is_some_and(|context| context.dungeon_id == dungeon_id)
         {
+            self.last_dungeon = Some(LastDungeon {
+                dungeon_id,
+                project_id: self.project_id,
+            });
+
             return Ok(());
         }
 
@@ -96,6 +112,10 @@ impl<'r> ContextTracker<'r> {
     }
 
     fn replace(&mut self, dungeon_id: i64, key_level: Option<i64>, affix_ids: Option<Vec<i64>>) {
+        self.last_dungeon = Some(LastDungeon {
+            dungeon_id,
+            project_id: self.project_id,
+        });
         self.next_id += 1;
         self.current = Some(Context {
             id: self.next_id,

@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\App\Service\CombatLog\DataExtractors;
 
+use App\Models\Dungeon;
 use App\Models\GameVersion\GameVersion;
 use App\Repositories\Database\CombatLog\CombatLogEncounterObservationRepository;
 use App\Repositories\Database\CombatLog\CombatLogNpcWorthObservationRepository;
@@ -12,6 +13,7 @@ use App\Repositories\Swoole\Interfaces\SpellRepositorySwooleInterface;
 use App\Service\CombatLog\CombatLogActivityEventServiceInterface;
 use App\Service\CombatLog\CombatLogAffixGroupResolver;
 use App\Service\CombatLog\CombatLogDataExtractionService;
+use App\Service\CombatLog\CombatLogGameVersionResolver;
 use App\Service\CombatLog\CombatLogServiceInterface;
 use App\Service\CombatLog\DataExtractors\CreateMissingNpc\CreateMissingNpcFacts;
 use App\Service\CombatLog\DataExtractors\CreateMissingNpcDataExtractor;
@@ -121,12 +123,13 @@ final class FactSetProductionConformanceTest extends PublicTestCase
 
         try {
             // Act
-            $service->extractData($logPath, true);
+            $result = $service->extractData($logPath, true);
         } finally {
             unlink($logPath);
         }
 
         // Assert
+        $this->assertNotNull($result);
         $this->assertSame([CreateMissingNpcFacts::EXTRACTOR, SpellDataFacts::EXTRACTOR, NpcCharacteristicFacts::EXTRACTOR, SpellCounterFacts::EXTRACTOR, WalkGraphFacts::EXTRACTOR, EncounterMechanicFacts::EXTRACTOR, NpcWorthFacts::EXTRACTOR], array_keys($captured->getArrayCopy()));
         $createMissingNpc = $captured[CreateMissingNpcFacts::EXTRACTOR];
         $this->assertInstanceOf(CreateMissingNpcFacts::class, $createMissingNpc);
@@ -171,8 +174,19 @@ final class FactSetProductionConformanceTest extends PublicTestCase
         foreach ($npcSightings as $index => $row) {
             $npcSightings[$index]['dungeon_id'] = $syntheticDungeonIds[$row['dungeon_id']] ?? -1;
         }
+        // The flag-off extraction keeps no last dungeon, only the game version it resolves to
+        $committedFacts = (string)file_get_contents(base_path(sprintf('%s/%s.facts.json', self::FIXTURES, $fixture)));
+        /** @var array{dungeon_id: int, project_id: int|null}|null $lastDungeon */
+        $lastDungeon = json_decode($committedFacts, true, 512, JSON_THROW_ON_ERROR)['last_dungeon'];
         $this->assertSame(
-            (string)file_get_contents(base_path(sprintf('%s/%s.facts.json', self::FIXTURES, $fixture))),
+            $lastDungeon === null ? null : app(CombatLogGameVersionResolver::class)->resolveGameVersionId(
+                Dungeon::query()->findOrFail(array_flip($syntheticDungeonIds)[$lastDungeon['dungeon_id']]),
+                $lastDungeon['project_id'],
+            ),
+            $result->getGameVersionId(),
+        );
+        $this->assertSame(
+            $committedFacts,
             new FactSet(
                 new NpcWorthFacts(array_map($toSynthetic, $npcWorth->npcRows), array_map($toSynthetic, $npcWorth->pullRows)),
                 $walkGraph,
@@ -187,7 +201,8 @@ final class FactSetProductionConformanceTest extends PublicTestCase
                 ),
                 $npcCharacteristic,
                 new SpellCounterFacts($counterRows),
-                immunityBypass: new ImmunityBypassFacts($bypasses),
+                new ImmunityBypassFacts($bypasses),
+                $lastDungeon,
             )->toJson() . "\n",
         );
     }

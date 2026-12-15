@@ -12,9 +12,11 @@ use App\Models\CombatLog\CombatLogSpellEvent;
 use App\Models\CombatLog\CombatLogSpellEventType;
 use App\Models\CombatLog\CombatLogSpellPropertyObservation;
 use App\Models\CombatLog\CombatLogWalkGraphContribution;
+use App\Models\CombatLog\ParsedCombatLog;
 use App\Models\CombatLog\SpellProperty;
 use App\Models\Dungeon;
 use App\Models\Floor\Floor;
+use App\Models\GameVersion\GameVersion;
 use App\Models\Npc\Npc;
 use App\Models\Npc\NpcDungeon;
 use App\Models\Npc\NpcSpell;
@@ -524,7 +526,7 @@ final class FactSetSubprocessDataExtractorTest extends PublicTestCase
     {
         // Arrange - a stand-in binary that writes its arguments as an NPC row's only spell
         $binary = $this->createBinary(<<<'SH'
-            printf '{"createmissingnpc":{"extractor":"createmissingnpc","npc_sightings":[{"dungeon_id":1,"has_owner":true,"name":"N","npc_id":7}]},"encountermechanic":{"encounter_observations":[{"affix_ids":null,"data":"{}","dungeon_id":1,"duration_ms":5,"encounter_id":8001,"key_level":null,"success":false}],"extractor":"encountermechanic"},"immunitybypass":{"bypasses":[{"dungeon_id":1,"npc_id":7,"property":"bypass_ice_block","spell_id":5}],"extractor":"immunitybypass"},"npccharacteristic":{"aura_sightings":[{"npc_id":7,"spell_id":5}],"extractor":"npccharacteristic"},"npcworth":{"extractor":"npcworth","npc_worth_observations":[{"affix_ids":null,"damage_done":0,"damage_taken":0,"dungeon_id":1,"engaged_ms":0,"key_level":null,"killed_damage_taken":0,"killed_max_hp":0,"max_hp":0,"npc_id":1,"player_deaths":0,"run_index":0,"spells":{"args":"%s"},"units_engaged":0,"units_killed":0,"units_seen":1,"units_summoned":0}],"pull_observations":[]},"spellcounter":{"candidates":[{"debuff_spell_ids":[6],"dungeon_id":1,"kind":"abandoned_cast","npc_id":7,"property":"counter_vanish","spell_id":5}],"extractor":"spellcounter"},"spelldata":{"extractor":"spelldata","npc_spell_candidates":[{"dungeon_id":1,"npc_id":7,"spell_id":5}],"schools_mask_repairs":[{"schools_mask":32,"spell_id":5}],"spell_dungeon_candidates":[{"dungeon_id":1,"spell_id":5}],"spell_properties":[{"property":"aura","spell_id":5}],"spells":[{"name":"S","schools_mask":32,"spell_id":5}]},"version":1,"walkgraph":{"extractor":"walkgraph","walk_graph_contributions":[{"edge_count":1,"edges":[8796097216512],"ui_map_id":2096}]}}\n' "$1 $2 $4 $5"
+            printf '{"createmissingnpc":{"extractor":"createmissingnpc","npc_sightings":[{"dungeon_id":1,"has_owner":true,"name":"N","npc_id":7}]},"encountermechanic":{"encounter_observations":[{"affix_ids":null,"data":"{}","dungeon_id":1,"duration_ms":5,"encounter_id":8001,"key_level":null,"success":false}],"extractor":"encountermechanic"},"immunitybypass":{"bypasses":[{"dungeon_id":1,"npc_id":7,"property":"bypass_ice_block","spell_id":5}],"extractor":"immunitybypass"},"last_dungeon":{"dungeon_id":1,"project_id":2},"npccharacteristic":{"aura_sightings":[{"npc_id":7,"spell_id":5}],"extractor":"npccharacteristic"},"npcworth":{"extractor":"npcworth","npc_worth_observations":[{"affix_ids":null,"damage_done":0,"damage_taken":0,"dungeon_id":1,"engaged_ms":0,"key_level":null,"killed_damage_taken":0,"killed_max_hp":0,"max_hp":0,"npc_id":1,"player_deaths":0,"run_index":0,"spells":{"args":"%s"},"units_engaged":0,"units_killed":0,"units_seen":1,"units_summoned":0}],"pull_observations":[]},"spellcounter":{"candidates":[{"debuff_spell_ids":[6],"dungeon_id":1,"kind":"abandoned_cast","npc_id":7,"property":"counter_vanish","spell_id":5}],"extractor":"spellcounter"},"spelldata":{"extractor":"spelldata","npc_spell_candidates":[{"dungeon_id":1,"npc_id":7,"spell_id":5}],"schools_mask_repairs":[{"schools_mask":32,"spell_id":5}],"spell_dungeon_candidates":[{"dungeon_id":1,"spell_id":5}],"spell_properties":[{"property":"aura","spell_id":5}],"spells":[{"name":"S","schools_mask":32,"spell_id":5}]},"version":1,"walkgraph":{"extractor":"walkgraph","walk_graph_contributions":[{"edge_count":1,"edges":[8796097216512],"ui_map_id":2096}]}}\n' "$1 $2 $4 $5"
             SH);
 
         try {
@@ -544,6 +546,7 @@ final class FactSetSubprocessDataExtractorTest extends PublicTestCase
             $this->assertSame([['property' => 'aura', 'spell_id' => 5]], $facts->spellData->spellProperties);
             $this->assertSame([['npc_id' => 7, 'spell_id' => 5]], $facts->npcCharacteristic->auraSightings);
             $this->assertSame([['dungeon_id' => 1, 'npc_id' => 7, 'property' => 'bypass_ice_block', 'spell_id' => 5]], $facts->immunityBypass->bypasses);
+            $this->assertSame(['dungeon_id' => 1, 'project_id' => 2], $facts->lastDungeon);
         } finally {
             unlink($binary);
         }
@@ -1030,6 +1033,7 @@ final class FactSetSubprocessDataExtractorTest extends PublicTestCase
         CombatLogSpellEvent::query()->whereIn('combat_log_path', $paths)->delete();
         CombatLogNpcEvent::query()->whereIn('combat_log_path', $paths)->delete();
         CombatLogSpellPropertyObservation::query()->whereIn('combat_log_path', $paths)->delete();
+        ParsedCombatLog::query()->whereIn('combat_log_path', $paths)->delete();
     }
 
     #[Test]
@@ -1188,6 +1192,75 @@ final class FactSetSubprocessDataExtractorTest extends PublicTestCase
             'flag off' => [false, [$logPath => 1]],
             'flag on'  => [true, []],
         ];
+    }
+
+    #[Test]
+    #[DataProvider('gameVersionFlagProvider')]
+    public function extractData_givenTheFactsSubprocessFlagAndALogOfAGameVersion_recordsItOnTheEventsAndTheParsedLog(
+        bool    $flag,
+        string  $versionHeader,
+        int     $mapId,
+        ?string $expectedGameVersionKey,
+    ): void {
+        // Arrange - an NPC's debuff on a player in a dungeon of the map, for a spell the database does not have
+        config(['keystoneguru.combat_log_staleness.event_density_gate_enabled' => false]);
+        $unit    = sprintf('Creature-0-1-2-3-%d-0000000001', self::FALLBACK_NPC_ID);
+        $logPath = sprintf('%s/run_9995850_segment_1.txt', sys_get_temp_dir());
+        file_put_contents($logPath, implode(PHP_EOL, [
+            $versionHeader,
+            sprintf('5/13 16:22:53.381  ZONE_CHANGE,%d,"Dungeon",23', $mapId),
+            sprintf('5/13 16:22:54.381  SPELL_AURA_APPLIED,%s,"T",0xa48,0x0,Player-1-00000001,"P",0x511,0x0,%d,"Fallback Hex",0x20,DEBUFF', $unit, self::FALLBACK_SPELL_ID),
+        ]) . PHP_EOL);
+        $binary = $this->createBinary("echo '{\"error\":\"Line 1: boom\"}'\nexit 1");
+        config([
+            'keystoneguru.combat_log_facts_subprocess.enabled'     => $flag,
+            'keystoneguru.combat_log_facts_subprocess.binary_path' => $binary,
+        ]);
+        $parsedFilePaths = new ArrayObject();
+        $this->app->instance(CombatLogServiceInterface::class, $this->createParseCountingCombatLogService($parsedFilePaths));
+
+        try {
+            // Act
+            $this->app->make(CombatLogDataExtractionServiceInterface::class)->extractData($logPath);
+        } finally {
+            unlink($logPath);
+            unlink($binary);
+        }
+
+        // Assert
+        $expectedGameVersionId = $expectedGameVersionKey === null ? null : GameVersion::ALL[$expectedGameVersionKey];
+        $this->assertSame($flag ? [] : [$logPath => 1], array_count_values($parsedFilePaths->getArrayCopy()));
+        $this->assertSame(
+            [
+                ['event_type' => CombatLogSpellEventType::SpellCreated->value, 'game_version_id' => $expectedGameVersionId],
+                ['event_type' => CombatLogSpellEventType::PropertyChanged->value, 'game_version_id' => $expectedGameVersionId],
+            ],
+            CombatLogSpellEvent::query()->toBase()->where('combat_log_path', $logPath)->where('spell_id', self::FALLBACK_SPELL_ID)->orderBy('id')->get(['event_type', 'game_version_id'])->map(static fn(object $row) => (array)$row)->all(),
+        );
+        $this->assertSame($expectedGameVersionId, ParsedCombatLog::query()->where('combat_log_path', $logPath)->firstOrFail()->game_version_id);
+    }
+
+    /**
+     * @return array<string, array{bool, string, int, string|null}>
+     */
+    public static function gameVersionFlagProvider(): array
+    {
+        $retail     = '5/13 16:22:53.381  COMBAT_LOG_VERSION,22,ADVANCED_LOG_ENABLED,1,BUILD_VERSION,12.1.5,PROJECT_ID,1';
+        $classicEra = '5/13 16:22:53.381  COMBAT_LOG_VERSION,9,ADVANCED_LOG_ENABLED,1,BUILD_VERSION,1.15.7,PROJECT_ID,2';
+        $cases      = [
+            'retail log, map shared with classic era'                    => [$retail, 533, GameVersion::GAME_VERSION_RETAIL],
+            'classic era log, map shared with retail'                    => [$classicEra, 533, GameVersion::GAME_VERSION_CLASSIC_ERA],
+            'classic era project, gnomeregan map in classic era and sod' => [$classicEra, 90, null],
+        ];
+
+        $result = [];
+        foreach ([false => 'flag off', true => 'flag on'] as $flag => $flagName) {
+            foreach ($cases as $name => $case) {
+                $result[sprintf('%s, %s', $flagName, $name)] = [(bool)$flag, ...$case];
+            }
+        }
+
+        return $result;
     }
 
     #[Test]
