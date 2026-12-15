@@ -4,7 +4,7 @@
  * follows the first row left, and opening the sheet brings the selected dungeon into view. Switching game version
  * reloads the page, so the sheet reopens itself afterwards on the new version's dungeons.
  */
-class DungeonSheet {
+export class DungeonSheet {
     /**
      * Matches Bootstrap's `lg` breakpoint, from which the sheet is display: none (`d-lg-none`).
      */
@@ -203,10 +203,4 @@ class DungeonSheet {
     static foldForFilter(text) {
         return text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
     }
-}
-
-// Guarded export for the test runner (Vitest). This is a no-op in the browser,
-// where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {DungeonSheet});
 }

@@ -1,5 +1,7 @@
 // @ts-nocheck
-class SearchFilterWeeklyAffixGroups extends SearchFilterInput {
+import {SearchFilterInput} from './filterinput.js';
+
+export class SearchFilterWeeklyAffixGroups extends SearchFilterInput {
     activate() {
         super.activate();
 
@@ -110,10 +112,4 @@ class SearchFilterWeeklyAffixGroups extends SearchFilterInput {
     _getSeasonWeeks() {
         return getState().getMapContext().getSeasonWeeks();
     }
-}
-
-// Guarded export for the test runner (Vitest). This is a no-op in the browser,
-// where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {SearchFilterWeeklyAffixGroups});
 }

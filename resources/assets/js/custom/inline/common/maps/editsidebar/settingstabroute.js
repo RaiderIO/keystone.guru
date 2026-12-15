@@ -1,5 +1,10 @@
 // @ts-nocheck
-class SettingsTabRoute extends SettingsTab {
+import {c} from '../../../../constants.js';
+import {VanityKeyField} from '../../../../vanitykeyfield.js';
+import {KeyLevelHandler} from '../../dungeonroute/handlers/keylevelhandler.js';
+import {SettingsTab} from './settingstab.js';
+
+export class SettingsTabRoute extends SettingsTab {
 
     constructor(options) {
         super(options);

@@ -1,17 +1,13 @@
 // ---------------------------------------------------------------------------
-// CommonGeneralMenuItemsAnchor is a global-script style class: it extends the
-// bare global `InlineCode` and uses `$` (jQuery) and `bootstrap` at runtime. To
+// CommonGeneralMenuItemsAnchor uses `$` (jQuery) and `bootstrap` at runtime. To
 // exercise activate() in isolation:
 //
-//   1. Require inlinecode.js and expose InlineCode on globalThis so the subclass
-//      can reference it as a bare global (as it does in the browser bundle).
-//   2. Use REAL jQuery (the shared test/setup.js stub is a no-op object that
+//   1. Use REAL jQuery (the shared test/setup.js stub is a no-op object that
 //      would not actually bind the click handler under test).
-//   3. Stub `bootstrap.Tab` so the on-load anchor block does not throw.
+//   2. Stub `bootstrap.Tab` so the on-load anchor block does not throw.
 // ---------------------------------------------------------------------------
-
-const {InlineCode}    = require('../../inlinecode');
-globalThis.InlineCode = InlineCode;
+import {InlineCode} from '../../inlinecode.js';
+import {CommonGeneralMenuItemsAnchor} from './menuitemsanchor.js';
 
 globalThis.$ = require('jquery');
 
@@ -30,8 +26,6 @@ globalThis.bootstrap = {
         }),
     },
 };
-
-const {CommonGeneralMenuItemsAnchor} = require('./menuitemsanchor');
 
 function buildTabbedDom() {
     document.body.innerHTML = `

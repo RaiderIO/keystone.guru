@@ -1,4 +1,6 @@
 // @ts-nocheck
+import {InlineCode} from '../../inlinecode.js';
+
 /**
  * @typedef {Object} CommonGroupCompositionOptions
  * @property {number} unspecifiedFactionId
@@ -11,7 +13,7 @@
 /**
  * @property {CommonGroupCompositionOptions} options
  */
-class CommonGroupComposition extends InlineCode {
+export class CommonGroupComposition extends InlineCode {
     activate() {
         super.activate();
 
@@ -612,10 +614,4 @@ class CommonGroupComposition extends InlineCode {
         refreshSelectPickers();
         this._loadingDefaults = false;
     }
-}
-
-// Guarded export for the test runner (Vitest). This is a no-op in the browser,
-// where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {CommonGroupComposition});
 }

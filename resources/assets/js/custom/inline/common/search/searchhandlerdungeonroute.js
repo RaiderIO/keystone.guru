@@ -1,5 +1,8 @@
 // @ts-nocheck
-class SearchHandlerDungeonRoute extends SearchHandler {
+import {CarouselHandler} from '../dungeonroute/handlers/carouselhandler.js';
+import {SearchHandler} from './searchhandler.js';
+
+export class SearchHandlerDungeonRoute extends SearchHandler {
     constructor(targetContainerSelector, loadMoreSelector, options) {
         super(options);
 

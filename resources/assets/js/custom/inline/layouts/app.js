@@ -1,4 +1,7 @@
 // @ts-nocheck
+import {THEME_DARKLY, THEME_LUX, THEME_XALATATH, cookieDefaultAttributes} from '../../constants.js';
+import {InlineCode} from '../inlinecode.js';
+
 /**
  * @typedef {Object} LayoutsAppOptions
  * @property {boolean} guest
@@ -7,7 +10,7 @@
 /**
  * @property {LayoutsAppOptions} options
  */
-class LayoutsApp extends InlineCode {
+export class LayoutsApp extends InlineCode {
     activate() {
         super.activate();
 
@@ -114,7 +117,7 @@ class LayoutsApp extends InlineCode {
 /**
  * The default function that should be called when an ajax request fails (error handler)
  **/
-function defaultAjaxErrorFn(xhr, textStatus/*, errorThrown*/) {
+export function defaultAjaxErrorFn(xhr, textStatus/*, errorThrown*/) {
     // We abort in-flight requests ourselves whenever they're superseded (see SearchHandler.search) - that is
     // not a failure the user needs to know about. It'd show up as a '0: ...' notification since an aborted
     // request never got a response, i.e. xhr.status is 0 (#3744).
@@ -175,7 +178,7 @@ function defaultAjaxErrorFn(xhr, textStatus/*, errorThrown*/) {
  * (per jQuery) an array of functions
  * @returns {jQuery.jqXHR|undefined} The jqXHR, or undefined if a request for this trigger was already in flight
  */
-function guardedAjaxClick(trigger, ajaxSettings) {
+export function guardedAjaxClick(trigger, ajaxSettings) {
     let $trigger = $(trigger);
 
     if ($trigger.data('ajaxInFlight')) {
@@ -202,7 +205,7 @@ function guardedAjaxClick(trigger, ajaxSettings) {
 /**
  * @private
  */
-function _hideTooltips() {
+export function _hideTooltips() {
     let tooltip = bootstrap.Tooltip.getInstance(this);
     if (tooltip !== null) {
         tooltip.hide();
@@ -212,7 +215,7 @@ function _hideTooltips() {
 /**
  * Refreshes fancy tooltips on all elements that request for them.
  */
-function refreshTooltips($element = null) {
+export function refreshTooltips($element = null) {
     // console.warn('refreshing tooltips', $element);
     if (!isMobile()) {
         if ($element === null) {
@@ -256,7 +259,7 @@ $.fn.refreshTooltips = function () {
  * @param {boolean} enabled
  * @param $element
  */
-function toggleTooltips(enabled, $element) {
+export function toggleTooltips(enabled, $element) {
     if (!isMobile()) {
         $('.tooltip').remove();
         $element.unbind('click', _hideTooltips)
@@ -292,14 +295,14 @@ $.fn.if = function (condition, closure) {
 
 // refreshSelectPickers() is provided globally by resources/assets/js/selectpicker.js (via bootstrap.js)
 
-function _showNotification(opts) {
+export function _showNotification(opts) {
     new Noty($.extend({
         theme: 'keystoneguru',
         timeout: 4000
     }, opts)).show();
 }
 
-function _showConfirm(opts) {
+export function _showConfirm(opts) {
     let n = new Noty($.extend({
         theme: 'keystoneguru',
         layout: 'center',
@@ -315,7 +318,7 @@ function _showConfirm(opts) {
  * @param noCallback
  * @param {Object} opts Noty options, plus yesLabel/yesClass/cancelLabel/cancelClass to name a destructive action on its buttons.
  */
-function showConfirmYesCancel(text, yesCallback, noCallback, opts = {}) {
+export function showConfirmYesCancel(text, yesCallback, noCallback, opts = {}) {
     let {
         yesLabel = lang.get('js.yes_label'),
         yesClass = 'btn btn-success me-1',
@@ -352,7 +355,7 @@ function showConfirmYesCancel(text, yesCallback, noCallback, opts = {}) {
  * @param doneCallback
  * @param opts
  */
-function showConfirmFinished(text, doneCallback = null, opts = {}) {
+export function showConfirmFinished(text, doneCallback = null, opts = {}) {
     _showConfirm($.extend({
             type: 'confirm',
             text: text,
@@ -373,7 +376,7 @@ function showConfirmFinished(text, doneCallback = null, opts = {}) {
  * @param text The text to display.
  * @param opts
  */
-function showSuccessNotification(text, opts = {}) {
+export function showSuccessNotification(text, opts = {}) {
     _showNotification($.extend({type: 'success', text: '<i class="fas fa-check-circle"></i> ' + text}, opts));
 }
 
@@ -382,7 +385,7 @@ function showSuccessNotification(text, opts = {}) {
  * @param text The text to display.
  * @param opts
  */
-function showInfoNotification(text, opts = {}) {
+export function showInfoNotification(text, opts = {}) {
     _showNotification($.extend({type: 'info', text: '<i class="fas fa-info-circle"></i> ' + text}, opts));
 }
 
@@ -391,7 +394,7 @@ function showInfoNotification(text, opts = {}) {
  * rendered (#4538), so the one failure a user can actually act on is an expired one - which the
  * generic 403 message ('you are not authorized') would send them looking in entirely the wrong place.
  **/
-function mdtExportAjaxErrorFn(xhr, textStatus, errorThrown) {
+export function mdtExportAjaxErrorFn(xhr, textStatus, errorThrown) {
     if (xhr.status === 403) {
         showErrorNotification(lang.get('js.mdt_export_url_expired'));
 
@@ -406,7 +409,7 @@ function mdtExportAjaxErrorFn(xhr, textStatus, errorThrown) {
  * @param text The text to display.
  * @param opts
  */
-function showWarningNotification(text, opts = {}) {
+export function showWarningNotification(text, opts = {}) {
     _showNotification($.extend({type: 'warning', text: '<i class="fas fa-exclamation-triangle"></i> ' + text}, opts));
 }
 
@@ -415,12 +418,6 @@ function showWarningNotification(text, opts = {}) {
  * @param text The text to display.
  * @param opts
  */
-function showErrorNotification(text, opts = {}) {
+export function showErrorNotification(text, opts = {}) {
     _showNotification($.extend({type: 'error', text: '<i class="fas fa-times-circle"></i> ' + text}, opts));
-}
-
-// Guarded export for the test runner (Vitest). This is a no-op in the browser,
-// where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {LayoutsApp, defaultAjaxErrorFn, mdtExportAjaxErrorFn, refreshTooltips, guardedAjaxClick, showConfirmYesCancel});
 }

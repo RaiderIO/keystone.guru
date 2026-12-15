@@ -1,4 +1,6 @@
 // @ts-nocheck
+import {InlineCode} from '../../inlinecode.js';
+
 /**
  @typedef {Object} CommonCollectionAddToCollectionOptions
  @property {string} triggerSelector    Elements carrying a data-publickey that open the dialog for that route.
@@ -16,7 +18,7 @@
  *
  * @property {CommonCollectionAddToCollectionOptions} options
  */
-class CommonCollectionAddToCollection extends InlineCode {
+export class CommonCollectionAddToCollection extends InlineCode {
 
     constructor(id, bladePath, options) {
         super(id, bladePath, options);
@@ -254,10 +256,4 @@ class CommonCollectionAddToCollection extends InlineCode {
     _escape(text) {
         return $('<div>').text(text).html();
     }
-}
-
-// Guarded export for the test runner (Vitest). This is a no-op in the browser,
-// where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {CommonCollectionAddToCollection});
 }

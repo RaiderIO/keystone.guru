@@ -12,11 +12,12 @@
 // ---------------------------------------------------------------------------
 import {COMBAT_LOG_EVENT_EVENT_TYPE_NPC_DEATH, COMBAT_LOG_EVENT_EVENT_TYPE_PLAYER_DEATH, COMBAT_LOG_EVENT_EVENT_TYPE_PLAYER_SPELL, COMBAT_LOG_EVENT_DATA_TYPE_PLAYER_POSITION, COMBAT_LOG_EVENT_DATA_TYPE_ENEMY_POSITION, USER_ROLE_ADMIN, USER_ROLE_INTERNAL_TEAM} from '../../../constants.js';
 import {getQueryParams} from '../../../util.js';
+import {SearchFilter} from '../../common/search/filters/filter.js';
+import {SearchInlineBase} from '../../base/searchinlinebase.js';
+import {CommonMapsHeatmapSearchSidebar} from './heatmapsearchsidebar.js';
+import {SearchParams} from '../../common/search/searchparams.js';
 
 globalThis.$ = globalThis.jQuery = require('jquery');
-
-const {InlineCode} = require('../../inlinecode');
-globalThis.InlineCode = InlineCode;
 
 Object.assign(globalThis, {
     COMBAT_LOG_EVENT_EVENT_TYPE_NPC_DEATH,
@@ -32,29 +33,8 @@ globalThis.getQueryParams = getQueryParams;
 const {refreshSelectPickers} = require('../../../../selectpicker');
 globalThis.refreshSelectPickers = refreshSelectPickers;
 
-// Filter class hierarchy - each file expects its parent as a bare global, so require them parent first.
-const {SearchFilter} = require('../../common/search/filters/filter');
-globalThis.SearchFilter = SearchFilter;
-const {SearchFilterInput} = require('../../common/search/filters/filterinput');
-globalThis.SearchFilterInput = SearchFilterInput;
-const {SearchFilterRadio} = require('../../common/search/filters/filterradio');
-globalThis.SearchFilterRadio = SearchFilterRadio;
-const {SearchFilterSelect} = require('../../common/search/filters/filterselect');
-globalThis.SearchFilterSelect = SearchFilterSelect;
-globalThis.SearchFilterRadioEventType = require('../../common/search/filters/filterradioeventtype').SearchFilterRadioEventType;
-globalThis.SearchFilterRadioDataType = require('../../common/search/filters/filterradiodatatype').SearchFilterRadioDataType;
-globalThis.SearchFilterRadioRegion = require('../../common/search/filters/filterradioregion').SearchFilterRadioRegion;
-globalThis.SearchFilterPlayerSpells = require('../../common/search/filters/filterselectplayerspells').SearchFilterPlayerSpells;
-globalThis.SearchFilterPassThrough = require('../../common/search/filters/filterpassthrough').SearchFilterPassThrough;
-const {SearchFilterKeyLevel} = require('../../common/search/filters/filterinputkeylevel');
-globalThis.SearchFilterKeyLevel = SearchFilterKeyLevel;
 // The real key level filter is kept (rather than stubbed like its siblings) because it is the one filter here that
 // claims its URL params through getParamsOverride() - which is where #3837's minMythicLevel truncation lived.
-globalThis.SearchFilterMythicLevel = require('../../common/search/filters/filterinputmythiclevel').SearchFilterMythicLevel;
-
-globalThis.SearchParams = require('../../common/search/searchparams').SearchParams;
-const {SearchInlineBase} = require('../../base/searchinlinebase');
-globalThis.SearchInlineBase = SearchInlineBase;
 
 // Filters that have no part in the event type's side effects: an always-empty value keeps them out of the URL.
 class StubFilter extends SearchFilter {
@@ -77,19 +57,7 @@ for (const name of [
     globalThis[name] = StubFilter;
 }
 
-for (const name of [
-    'KeyLevelHandler',
-    'HeatOptionMinOpacityHandler',
-    'HeatOptionMaxZoomHandler',
-    'HeatOptionMaxHandler',
-    'HeatOptionRadiusHandler',
-    'HeatOptionBlurHandler',
-]) {
-    globalThis[name] = class {
-        apply() {
-        }
-    };
-}
+require('../../../../range-slider');
 
 globalThis.Sidebar = class {
     activate() {
@@ -118,9 +86,6 @@ globalThis.getState = () => ({
     }),
     getMapContext: () => ({getDungeon: () => ({id: DUNGEON_ID})}),
 });
-
-globalThis.SearchInlineHeatmapBase = require('../../base/searchinlineheatmapbase').SearchInlineHeatmapBase;
-const {CommonMapsHeatmapSearchSidebar} = require('./heatmapsearchsidebar');
 
 const DUNGEON_ID = 42;
 const BLOODLUST_SPELL_ID = 2825;
@@ -190,13 +155,6 @@ function buildSidebarDom() {
 
         <input type="text" id="filter_key_level" value="${KEY_LEVEL_MIN};${KEY_LEVEL_MAX}">
     `;
-
-    // Stands in for the ion-range-slider instance KeyLevelHandler attaches: the filter reads the input's value and
-    // writes through the slider's update() - both of which have to keep the `min;max` string in sync.
-    const $keyLevel = $('#filter_key_level');
-    $keyLevel.data('rangeSlider', {
-        update: ({from, to}) => $keyLevel.val(`${from};${to}`),
-    });
 }
 
 /**

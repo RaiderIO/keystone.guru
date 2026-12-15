@@ -1,4 +1,6 @@
-class LevelSliderInitializer {
+import {KeyLevelHandler} from '../../dungeonroute/handlers/keylevelhandler.js';
+
+export class LevelSliderInitializer {
     constructor(options) {
         // Level
         this.levelHandler = (new KeyLevelHandler(options.levelMin, options.levelMax));
@@ -15,10 +17,4 @@ class LevelSliderInitializer {
     update(min, max) {
         this.levelHandler.update(min, max);
     }
-}
-
-// Guarded export for the test runner (Vitest). This is a no-op in the browser,
-// where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {LevelSliderInitializer});
 }

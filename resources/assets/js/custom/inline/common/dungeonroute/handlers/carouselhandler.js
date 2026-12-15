@@ -1,5 +1,5 @@
 // @ts-nocheck
-class CarouselHandler {
+export class CarouselHandler {
     constructor() {
 
     }

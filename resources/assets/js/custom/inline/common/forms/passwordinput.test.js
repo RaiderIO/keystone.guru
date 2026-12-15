@@ -1,19 +1,12 @@
 // ---------------------------------------------------------------------------
-// `passwordinput.js` is concatenated into a bundle in the browser and references
-// its collaborators as bare globals, so `InlineCode` must be on `globalThis`
-// before the class body is evaluated (same pattern as authform.test.js).
-//
 // The toggle only flips attributes and classes, so these tests run it against a
 // real jQuery over jsdom markup mirroring common/forms/passwordinput.blade.php,
 // installed as the global `$` for the duration of each test.
 // ---------------------------------------------------------------------------
+import {InlineCode} from '../../inlinecode.js';
+import {CommonFormsPasswordInput} from './passwordinput.js';
 
 const jQuery = require('jquery');
-
-const {InlineCode}    = require('../../inlinecode');
-globalThis.InlineCode = InlineCode;
-
-const {CommonFormsPasswordInput} = require('./passwordinput');
 
 const OPTIONS = {
     inputSelector:  '#register_password',

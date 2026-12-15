@@ -1,6 +1,5 @@
 // ---------------------------------------------------------------------------
-// CommonGroupAffixes is a global-script style class: it extends the bare global `InlineCode` and
-// uses `$`/`jQuery` and `refreshSelectPickers` (stubbed here with a spy - the real Tom Select
+// CommonGroupAffixes uses `$`/`jQuery` and `refreshSelectPickers` (stubbed here with a spy - the real Tom Select
 // integration is exercised by the full-form integration suite at
 // custom/inline/common/forms/createroute.serialization.test.js) at runtime.
 //
@@ -9,15 +8,13 @@
 // the dungeon select (_dungeonChanged filters rows by expansion/season CSS classes), so reusing the
 // fixture's proven-correct markup avoids subtly wrong test setup.
 // ---------------------------------------------------------------------------
+import {InlineCode} from '../../inlinecode.js';
+import {CommonGroupAffixes} from './affixes.js';
 
 globalThis.$ = globalThis.jQuery = require('jquery');
 
-const {InlineCode} = require('../../inlinecode');
-globalThis.InlineCode = InlineCode;
-
 globalThis.refreshSelectPickers = vi.fn();
 
-const {CommonGroupAffixes} = require('./affixes');
 const {
     buildCreateRouteForm,
     buildInlineOptions,

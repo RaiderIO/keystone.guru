@@ -1,3 +1,5 @@
+import {InlineCode} from '../../../inlinecode.js';
+
 /**
  * @typedef {Object} CommonDungeonrouteCreateDungeonstartSelectOptions
  * @property {string}      dungeonSelectId
@@ -10,7 +12,7 @@
 /**
  * @property {CommonDungeonrouteCreateDungeonstartSelectOptions} options
  */
-class CommonDungeonRouteCreateDungeonStartSelect extends InlineCode {
+export class CommonDungeonRouteCreateDungeonStartSelect extends InlineCode {
     activate() {
         super.activate();
 
@@ -53,10 +55,4 @@ class CommonDungeonRouteCreateDungeonStartSelect extends InlineCode {
             $container.hide();
         }
     }
-}
-
-// Guarded export for the test runner (Vitest). This is a no-op in the browser,
-// where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {CommonDungeonRouteCreateDungeonStartSelect});
 }

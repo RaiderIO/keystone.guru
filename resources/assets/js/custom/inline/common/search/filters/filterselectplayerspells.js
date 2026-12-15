@@ -1,5 +1,7 @@
 // @ts-nocheck
-class SearchFilterPlayerSpells extends SearchFilterSelect {
+import {SearchFilterSelect} from './filterselect.js';
+
+export class SearchFilterPlayerSpells extends SearchFilterSelect {
     constructor(selector, onChange) {
         super(selector, onChange);
     }
@@ -56,10 +58,4 @@ class SearchFilterPlayerSpells extends SearchFilterSelect {
         return lang.get('js.filter_input_select_player_spells_header')
             .replace(':spells', this._getSpellNames().join(', '));
     }
-}
-
-// Guarded export for the test runner (Vitest). This is a no-op in the browser,
-// where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {SearchFilterPlayerSpells});
 }

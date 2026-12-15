@@ -1,4 +1,6 @@
 // @ts-nocheck
+import {DungeonSheet} from './dungeonsheet.js';
+
 /**
  * The seasonless dungeon strip in the header: the readout names whichever chip is hovered or focused, and
  * the "All" button unfolds the strip wherever the list is too wide for it.
@@ -7,7 +9,7 @@
  * End jump to its ends, and typing a letter jumps to the next chip whose abbreviation or name starts with it. The
  * search button, or "/" anywhere on the page, unfolds the strip with its filter focused.
  */
-class DungeonStrip {
+export class DungeonStrip {
     /**
      * How long typed letters keep adding up to one search before the next letter starts a new one.
      */
@@ -555,10 +557,4 @@ class DungeonStrip {
         return target instanceof HTMLElement &&
             (target.isContentEditable || target.closest('input, textarea, select') !== null);
     }
-}
-
-// Guarded export for the test runner (Vitest). This is a no-op in the browser,
-// where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {DungeonStrip});
 }

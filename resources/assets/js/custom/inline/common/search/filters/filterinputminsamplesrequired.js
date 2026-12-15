@@ -1,4 +1,7 @@
-class SearchFilterMinSamplesRequired extends SearchFilterInput {
+import {MinSamplesRequiredHandler} from '../../dungeonroute/handlers/minsamplesrequiredhandler.js';
+import {SearchFilterInput} from './filterinput.js';
+
+export class SearchFilterMinSamplesRequired extends SearchFilterInput {
     constructor(selector, onChange, minSamplesRequiredMin, minSamplesRequiredMax) {
         super(selector, onChange);
 

@@ -1,4 +1,6 @@
-class SearchFilterImageSelect extends SearchFilter {
+import {SearchFilter} from './filter.js';
+
+export class SearchFilterImageSelect extends SearchFilter {
 
     constructor(selector, onChange, options = {}) {
         super(selector, onChange, options);

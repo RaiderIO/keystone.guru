@@ -1,5 +1,7 @@
 // @ts-nocheck
-class SearchFilterSpecializations extends SearchFilterSelect {
+import {SearchFilterSelect} from './filterselect.js';
+
+export class SearchFilterSpecializations extends SearchFilterSelect {
     constructor(selector, onChange, options = {}) {
         super(selector, onChange, options);
     }

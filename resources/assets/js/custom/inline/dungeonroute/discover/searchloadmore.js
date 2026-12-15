@@ -1,3 +1,6 @@
+import {SearchHandlerDungeonRouteCategory} from '../../common/search/searchhandlerdungeonroutecategory.js';
+import {InlineCode} from '../../inlinecode.js';
+
 /**
  * @typedef {Object} DungeonRouteDiscoverSearchLoadMoreOptions
  * @property {string} routeContainerListSelector
@@ -13,7 +16,7 @@
 /**
  * @property {DungeonRouteDiscoverSearchLoadMoreOptions} options
  */
-class DungeonRouteDiscoverSearchLoadMore extends InlineCode {
+export class DungeonRouteDiscoverSearchLoadMore extends InlineCode {
 
     activate() {
         let self = this;

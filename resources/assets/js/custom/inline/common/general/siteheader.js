@@ -1,4 +1,8 @@
 // @ts-nocheck
+import {InlineCode} from '../../inlinecode.js';
+import {DungeonSheet} from './dungeonsheet.js';
+import {DungeonStrip} from './dungeonstrip.js';
+
 /**
  * Decides if the header should be shrunk for the given scroll position.
  *
@@ -13,7 +17,7 @@
  * @param {number} unshrinkAt
  * @returns {boolean}
  */
-function shouldShrinkHeader(scrollY, currentlyShrunk, shrinkAt = 140, unshrinkAt = 40) {
+export function shouldShrinkHeader(scrollY, currentlyShrunk, shrinkAt = 140, unshrinkAt = 40) {
     if (currentlyShrunk) {
         // Stay shrunk until scrolled back near the top
         return scrollY >= unshrinkAt;
@@ -34,7 +38,7 @@ function shouldShrinkHeader(scrollY, currentlyShrunk, shrinkAt = 140, unshrinkAt
  * @param {number} bottomMargin Breathing room kept below the last menu item
  * @returns {number}
  */
-function calculateNavbarCollapseMaxHeight(viewportHeight, collapseTop, bottomMargin = 8) {
+export function calculateNavbarCollapseMaxHeight(viewportHeight, collapseTop, bottomMargin = 8) {
     return Math.max(0, Math.floor(viewportHeight - collapseTop - bottomMargin));
 }
 
@@ -42,7 +46,7 @@ function calculateNavbarCollapseMaxHeight(viewportHeight, collapseTop, bottomMar
  * The tile shown in place of a dungeon image that failed to load: a hatched, unlit doorway in a neutral grey that
  * reads on every theme. A data URI, so the fallback itself can never fail.
  */
-const HEADER_IMAGE_FALLBACK_SRC = 'data:image/svg+xml,' + encodeURIComponent(
+export const HEADER_IMAGE_FALLBACK_SRC = 'data:image/svg+xml,' + encodeURIComponent(
     '<svg xmlns="http://www.w3.org/2000/svg" width="160" height="90" viewBox="0 0 160 90">' +
     '<defs><pattern id="h" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">' +
     '<rect width="3" height="8" fill="#808080" fill-opacity="0.22"/></pattern></defs>' +
@@ -59,7 +63,7 @@ const HEADER_IMAGE_FALLBACK_SRC = 'data:image/svg+xml,' + encodeURIComponent(
  *
  * @param {HTMLElement} root
  */
-function installHeaderImageFallback(root) {
+export function installHeaderImageFallback(root) {
     const useFallback = (image) => {
         if (image.matches('img[data-image-fallback]') && image.getAttribute('src') !== HEADER_IMAGE_FALLBACK_SRC) {
             image.src = HEADER_IMAGE_FALLBACK_SRC;
@@ -87,7 +91,7 @@ function installHeaderImageFallback(root) {
  *
  * @param {HTMLAnchorElement} skipLink
  */
-function installSkipLink(skipLink) {
+export function installSkipLink(skipLink) {
     skipLink.addEventListener('click', (event) => {
         const target = document.getElementById(skipLink.hash.slice(1));
         if (target === null) {
@@ -99,7 +103,7 @@ function installSkipLink(skipLink) {
     });
 }
 
-class CommonGeneralSiteHeader extends InlineCode {
+export class CommonGeneralSiteHeader extends InlineCode {
     /**
      * Never start shrinking when the page barely scrolls - the height change itself would make up
      * most of the scrollable distance. Only checked while the header is at full size: shrinking
@@ -185,12 +189,30 @@ class CommonGeneralSiteHeader extends InlineCode {
 
     _initDungeonStrip() {
         const element = this.header.querySelector('.dungeon_strip');
-        this.dungeonStrip = element === null ? null : new DungeonStrip(element);
+        this.dungeonStrip = element === null ? null : this._createDungeonStrip(element);
+    }
+
+    /**
+     * @param {HTMLElement} element
+     * @returns {DungeonStrip}
+     * @protected
+     */
+    _createDungeonStrip(element) {
+        return new DungeonStrip(element);
     }
 
     _initDungeonSheet() {
         const element = document.getElementById('dungeon_sheet');
-        this.dungeonSheet = element === null ? null : new DungeonSheet(element);
+        this.dungeonSheet = element === null ? null : this._createDungeonSheet(element);
+    }
+
+    /**
+     * @param {HTMLElement} element
+     * @returns {DungeonSheet}
+     * @protected
+     */
+    _createDungeonSheet(element) {
+        return new DungeonSheet(element);
     }
 
     _reportHeaderHeight() {
@@ -293,10 +315,4 @@ class CommonGeneralSiteHeader extends InlineCode {
         clearTimeout(this._scrollAnchorRestoreTimer);
         document.documentElement.style.removeProperty('overflow-anchor');
     }
-}
-
-// Guarded export for the test runner (Vitest). This is a no-op in the browser,
-// where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {CommonGeneralSiteHeader, shouldShrinkHeader, calculateNavbarCollapseMaxHeight, installHeaderImageFallback, installSkipLink, HEADER_IMAGE_FALLBACK_SRC});
 }

@@ -1,4 +1,7 @@
 // @ts-nocheck
+import {cookieDefaultAttributes} from '../../../../constants.js';
+import {InlineCode} from '../../../inlinecode.js';
+
 /**
  * @typedef {Object} CommonDungeonRouteCoverageAffixGroupOptions
  * @property {string} coverageFilterButtonSelector
@@ -10,7 +13,7 @@
 /**
  * @property {CommonDungeonRouteCoverageAffixGroupOptions} options
  */
-class CommonDungeonRouteCoverageAffixGroup extends InlineCode {
+export class CommonDungeonRouteCoverageAffixGroup extends InlineCode {
     activate() {
         super.activate();
 
@@ -59,10 +62,4 @@ class CommonDungeonRouteCoverageAffixGroup extends InlineCode {
             });
         }
     }
-}
-
-// Guarded export for the test runner (Vitest). This is a no-op in the browser,
-// where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {CommonDungeonRouteCoverageAffixGroup});
 }

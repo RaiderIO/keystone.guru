@@ -1,3 +1,5 @@
+import {InlineCode} from '../../../inlinecode.js';
+
 /**
  * @typedef {Object} AdminToolsNotificationsListOptions
  * @property {string} audienceSelector
@@ -11,7 +13,7 @@
 /**
  * @property {AdminToolsNotificationsListOptions} options
  */
-class AdminToolsNotificationsList extends InlineCode {
+export class AdminToolsNotificationsList extends InlineCode {
 
     activate() {
         super.activate();

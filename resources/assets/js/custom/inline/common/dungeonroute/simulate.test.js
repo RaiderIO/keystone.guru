@@ -5,19 +5,14 @@
 // Uses a real jQuery (unlike the minimal `$` stub in test/setup.js) since the guard is keyed on
 // jQuery's per-element data store and toggles the `disabled` property.
 // ---------------------------------------------------------------------------
+import {guardedAjaxClick} from '../../layouts/app.js';
+import {CommonDungeonRouteSimulate} from './simulate.js';
+import {cookieDefaultAttributes} from '../../../constants.js';
 
 globalThis.$ = globalThis.jQuery = require('jquery');
 
-const {InlineCode} = require('../../inlinecode');
-globalThis.InlineCode = InlineCode;
-
-const {guardedAjaxClick} = require('../../layouts/app');
-globalThis.guardedAjaxClick = guardedAjaxClick;
-
 globalThis.getState = () => ({getMapContext: () => ({getPublicKey: () => 'abc'})});
 globalThis.Cookies = {get: () => null, set: () => undefined};
-
-const {CommonDungeonRouteSimulate} = require('./simulate');
 
 describe('CommonDungeonRouteSimulate', () => {
     let $button;
@@ -175,19 +170,17 @@ describe('CommonDungeonRouteSimulate settings', () => {
                 storedCookies[name] = value;
             }),
         };
-        globalThis.cookieDefaultAttributes = {path: '/'};
 
         killZones = {};
-        globalThis.getKillZoneMapObjectGroup = () => ({objects: killZones});
         bloodlustySpellIds = [2825, 32182];
         globalThis.getState = () => ({
+            getDungeonMap: () => ({mapObjectGroupManager: {getKillZoneMapObjectGroup: () => ({objects: killZones})}}),
             getMapContext: () => ({
                 getPublicKey: () => 'abc',
                 getStaticBloodlustySpellIds: () => bloodlustySpellIds,
             }),
         });
         globalThis.refreshSelectPickers = vi.fn();
-        globalThis.copyToClipboard = vi.fn();
         $.fn.rangeSlider = vi.fn(function () {
             return this;
         });
@@ -248,15 +241,25 @@ describe('CommonDungeonRouteSimulate settings', () => {
     test('activate_givenCopyClicked_copiesTheResultString', () => {
         // Arrange
         activateSimulate();
-        $('#simulationcraft_export_result').val('fight_style=DungeonRoute');
+        const result = document.getElementById('simulationcraft_export_result');
+        $(result).val('fight_style=DungeonRoute');
+        const select = vi.spyOn(result, 'select');
+        const previousShowInfoNotification = globalThis.showInfoNotification;
+        document.execCommand = vi.fn(() => true);
+        globalThis.showInfoNotification = vi.fn();
 
-        // Act
-        $('.copy_simulationcraft_string_to_clipboard').trigger('click');
+        try {
+            // Act
+            $('.copy_simulationcraft_string_to_clipboard').trigger('click');
 
-        // Assert
-        expect(copyToClipboard).toHaveBeenCalledTimes(1);
-        expect(copyToClipboard.mock.calls[0][0]).toBe('fight_style=DungeonRoute');
-        expect(copyToClipboard.mock.calls[0][1][0]).toBe(document.getElementById('simulationcraft_export_result'));
+            // Assert
+            expect(select).toHaveBeenCalledTimes(1);
+            expect(document.execCommand).toHaveBeenCalledExactlyOnceWith('copy');
+            expect(globalThis.showInfoNotification).toHaveBeenCalledExactlyOnceWith('js.copied_to_clipboard', {});
+        } finally {
+            delete document.execCommand;
+            globalThis.showInfoNotification = previousShowInfoNotification;
+        }
     });
 
     test('_saveSettings_givenAnOptionChanges_remembersEveryOptionInACookie', () => {
@@ -271,7 +274,7 @@ describe('CommonDungeonRouteSimulate settings', () => {
         expect(Cookies.set).toHaveBeenCalledTimes(1);
         expect(Cookies.set.mock.calls[0][0]).toBe('simulate_modal_settings');
         expect(JSON.parse(Cookies.set.mock.calls[0][1])).toMatchObject({hp_percent: '80', key_level: '10', use_mounts: 0});
-        expect(Cookies.set.mock.calls[0][2]).toEqual({path: '/'});
+        expect(Cookies.set.mock.calls[0][2]).toBe(cookieDefaultAttributes);
     });
 
     test('_loadSettings_givenRememberedSettings_restoresTheRenderedOptions', () => {

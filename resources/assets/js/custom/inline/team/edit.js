@@ -1,4 +1,9 @@
 // @ts-nocheck
+import {copyToClipboard, getHandlebarsDefaultVariables} from '../../util.js';
+import {VanityKeyField} from '../../vanitykeyfield.js';
+import {InlineCode} from '../inlinecode.js';
+import {guardedAjaxClick, showConfirmYesCancel, showErrorNotification, showInfoNotification, showSuccessNotification} from '../layouts/app.js';
+
 /**
  * @typedef {Object} TeamEditOptions
  * @property {string} routesTableInlineId
@@ -26,7 +31,7 @@
 /**
  * @property {TeamEditOptions} options
  */
-class TeamEdit extends InlineCode {
+export class TeamEdit extends InlineCode {
 
     constructor(id, bladePath, options) {
         super(id, bladePath, options);
@@ -585,10 +590,4 @@ class TeamEdit extends InlineCode {
         });
 
     }
-}
-
-// Guarded export for the test runner (Vitest). This is a no-op in the browser,
-// where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {TeamEdit});
 }

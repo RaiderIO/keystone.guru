@@ -1,4 +1,6 @@
-class MdtStringNoticesErrors extends MdtStringNotices {
+import {MdtStringNotices} from './stringnotices.js';
+
+export class MdtStringNoticesErrors extends MdtStringNotices {
     /**
      * @return {String}
      */

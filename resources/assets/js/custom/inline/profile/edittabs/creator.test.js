@@ -1,20 +1,14 @@
 // ---------------------------------------------------------------------------
-// `creator.js` is concatenated into a bundle in the browser and references its
-// collaborators as bare globals. The pinned-routes list is the real
-// CommonFormsOrderedSelect over jsdom markup, reached through a stubbed
+// The pinned-routes list is the real CommonFormsOrderedSelect over jsdom markup, reached through a stubbed
 // `_inlineManager`; the route picker drawer is a stub that only records what
 // it is told.
 // ---------------------------------------------------------------------------
+import {CommonFormsOrderedSelect} from '../../common/forms/orderedselect.js';
+import {PickerDungeonRoute} from '../../common/dungeonroute/pickerdungeonroute.js';
+import {ProfileEditTabsCreator} from './creator.js';
 
 const jQuery = require('jquery');
 const Lang   = require('lang.js');
-
-const {InlineCode}    = require('../../inlinecode');
-globalThis.InlineCode = InlineCode;
-
-const {CommonFormsOrderedSelect} = require('../../common/forms/orderedselect');
-const {PickerDungeonRoute}       = require('../../common/dungeonroute/pickerdungeonroute');
-const {ProfileEditTabsCreator}   = require('./creator');
 
 const MESSAGES = {
     'en.js':       {

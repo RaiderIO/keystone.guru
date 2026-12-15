@@ -1,3 +1,6 @@
+import {InlineCode} from '../inlinecode.js';
+import {refreshTooltips} from '../layouts/app.js';
+
 /**
  * @typedef {Object} ModalLazyOptions
  * @property {string} id
@@ -7,7 +10,7 @@
 /**
  * @property {ModalLazyOptions} options
  */
-class ModalLazy extends InlineCode {
+export class ModalLazy extends InlineCode {
 
     activate() {
         super.activate();
@@ -39,10 +42,4 @@ class ModalLazy extends InlineCode {
             })
         });
     }
-}
-
-// Guarded export for the test runner (Vitest). This is a no-op in the browser,
-// where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {ModalLazy});
 }

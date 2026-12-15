@@ -1,12 +1,6 @@
-// ---------------------------------------------------------------------------
-// `pickerdungeonroute.js` is concatenated into a bundle in the browser and
-// resolves its translations through the bare global `lang`.
-// ---------------------------------------------------------------------------
-import {isColorDark} from '../../../colorutil.js';
+import {PickerDungeonRoute} from './pickerdungeonroute.js';
 
 const Lang = require('lang.js');
-
-const {PickerDungeonRoute} = require('./pickerdungeonroute');
 
 const MESSAGES = {
     'en.js':       {
@@ -52,7 +46,6 @@ describe('PickerDungeonRoute', () => {
     beforeEach(() => {
         previousLang    = globalThis.lang;
         globalThis.lang = new Lang({messages: MESSAGES, locale: 'en'});
-        globalThis.isColorDark = isColorDark;
     });
 
     afterEach(() => {

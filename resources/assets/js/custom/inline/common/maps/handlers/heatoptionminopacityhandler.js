@@ -1,5 +1,5 @@
 // @ts-nocheck
-class HeatOptionMinOpacityHandler {
+export class HeatOptionMinOpacityHandler {
     constructor(min, max) {
         this.min = min;
         this.max = max;

@@ -1,3 +1,6 @@
+import {SettingsTabRoute} from '../common/maps/editsidebar/settingstabroute.js';
+import {InlineCode} from '../inlinecode.js';
+
 /**
  * @typedef {Object} DungeonRouteEditOptions
  * @property {Object} dungeonroute
@@ -9,7 +12,7 @@
 /**
  * @property {DungeonRouteEditOptions} options
  */
-class DungeonRouteEdit extends InlineCode {
+export class DungeonRouteEdit extends InlineCode {
 
     constructor(id, bladePath, options) {
         super(id, bladePath, options);

@@ -1,4 +1,6 @@
 // @ts-nocheck
+import {InlineCode} from '../../inlinecode.js';
+
 /**
  * @typedef {Object} OptionsType
  * @property {string} currentExpansionKey - The current expansion key.
@@ -9,7 +11,7 @@
 /**
  * @property {OptionsType} options
  */
-class CommonGroupAffixes extends InlineCode {
+export class CommonGroupAffixes extends InlineCode {
     /**
      *
      */
@@ -301,10 +303,4 @@ class CommonGroupAffixes extends InlineCode {
         this.currentSelection = newAffixGroups;
         this._applyAffixRowSelection();
     }
-}
-
-// Guarded export for the test runner (Vitest). This is a no-op in the browser,
-// where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {CommonGroupAffixes});
 }

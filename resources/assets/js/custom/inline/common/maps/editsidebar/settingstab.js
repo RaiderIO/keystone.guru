@@ -1,4 +1,6 @@
-class SettingsTab extends Signalable {
+import {Signalable} from '../../../../signalable.js';
+
+export class SettingsTab extends Signalable {
 
     constructor(options) {
         super();

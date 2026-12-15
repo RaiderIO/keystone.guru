@@ -1,4 +1,7 @@
 // @ts-nocheck
+import {InlineCode} from '../inlinecode.js';
+import {showSuccessNotification} from '../layouts/app.js';
+
 /**
  * @typedef {Object} ProfileViewOptions
  * @property {Object} user
@@ -8,7 +11,7 @@
 /**
  * @property {ProfileViewOptions} options
  */
-class ProfileView extends InlineCode {
+export class ProfileView extends InlineCode {
 
     activate() {
         super.activate();
@@ -55,10 +58,4 @@ class ProfileView extends InlineCode {
         $('#creator_following').css('display', value ? 'inherit' : 'none');
         $('#creator_not_following').css('display', value ? 'none' : 'inherit');
     }
-}
-
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {
-        ProfileView,
-    });
 }

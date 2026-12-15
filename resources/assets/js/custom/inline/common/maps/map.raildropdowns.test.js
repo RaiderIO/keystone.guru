@@ -1,20 +1,9 @@
 // The map's left rail is a scroll container that stops at the header and above a bottom ad; its dropdown menus
 // open beside it and Popper has to keep them within that same extent.
-//
-// Follows the global-script recipe from map.favorite.test.js: stub what the class body touches at load time,
-// then require the source.
+import {CommonMapsMap} from './map.js';
 
 globalThis.$ = globalThis.jQuery = require('jquery');
 
-const {InlineCode} = require('../../inlinecode');
-globalThis.InlineCode = InlineCode;
-
-globalThis.SettingsTabMap = class SettingsTabMap {
-};
-globalThis.SettingsTabPull = class SettingsTabPull {
-};
-
-const {CommonMapsMap} = require('./map');
 
 describe('CommonMapsMap rail dropdowns', () => {
     /** Bootstrap's own Popper config for a dropend dropdown with data-bs-boundary="viewport" */

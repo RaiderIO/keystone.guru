@@ -5,11 +5,9 @@
 //
 // Notifications are asserted through the global Noty stub, which is what _showNotification() drives.
 // ---------------------------------------------------------------------------
+import {mdtExportAjaxErrorFn} from './app.js';
 
 globalThis.$ = globalThis.jQuery = require('jquery');
-
-const {InlineCode} = require('../inlinecode');
-globalThis.InlineCode = InlineCode;
 
 const notifications = [];
 globalThis.Noty = class {
@@ -20,8 +18,6 @@ globalThis.Noty = class {
     show() {
     }
 };
-
-const {mdtExportAjaxErrorFn} = require('./app');
 
 describe('mdtExportAjaxErrorFn', () => {
     beforeEach(() => {

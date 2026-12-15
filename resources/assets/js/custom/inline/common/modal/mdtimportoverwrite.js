@@ -1,4 +1,7 @@
 // @ts-nocheck
+import {getHandlebarsDefaultVariables} from '../../../util.js';
+import {InlineCode} from '../../inlinecode.js';
+
 /**
  * @typedef {Object} CommonModalMdtImportOverwriteOptions
  * @property {string} modalSelector
@@ -22,7 +25,7 @@
  *
  * @property {CommonModalMdtImportOverwriteOptions} options
  */
-class CommonModalMdtImportOverwrite extends InlineCode {
+export class CommonModalMdtImportOverwrite extends InlineCode {
 
     constructor(id, bladePath, options) {
         super(id, bladePath, options);
@@ -231,10 +234,4 @@ class CommonModalMdtImportOverwrite extends InlineCode {
 
         this._refreshSubmit();
     }
-}
-
-// Guarded export for the test runner (Vitest). This is a no-op in the browser,
-// where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {CommonModalMdtImportOverwrite});
 }

@@ -1,4 +1,6 @@
 // @ts-nocheck
+import {InlineCode} from '../../inlinecode.js';
+
 /**
  * @typedef {Object} ProfileEditTabsCreatorOptions
  * @property {string} pickerSelector                         The route picker drawer.
@@ -14,7 +16,7 @@
  *
  * @property {ProfileEditTabsCreatorOptions} options
  */
-class ProfileEditTabsCreator extends InlineCode {
+export class ProfileEditTabsCreator extends InlineCode {
 
     activate() {
         super.activate();
@@ -66,10 +68,4 @@ class ProfileEditTabsCreator extends InlineCode {
     _getOrderedSelect() {
         return _inlineManager.getInlineCodeById(this.options.orderedSelectInlineId);
     }
-}
-
-// Guarded export for the test runner (Vitest). This is a no-op in the browser,
-// where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {ProfileEditTabsCreator});
 }

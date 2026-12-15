@@ -1,21 +1,14 @@
 // ---------------------------------------------------------------------------
-// `orderedselect.js` is concatenated into a bundle in the browser and references
-// its collaborators as bare globals, so `InlineCode` must be on `globalThis`
-// before the class body is evaluated (same pattern as passwordinput.test.js).
-//
 // The control only moves DOM nodes and flips attributes, so these tests run it
 // against a real jQuery over jsdom markup mirroring
 // common/forms/orderedselect.blade.php. Draggable is left undefined: dragging
 // needs real pointer events, and the up/down buttons cover the same reorder.
 // ---------------------------------------------------------------------------
+import {InlineCode} from '../../inlinecode.js';
+import {CommonFormsOrderedSelect} from './orderedselect.js';
 
 const jQuery = require('jquery');
 const Lang   = require('lang.js');
-
-const {InlineCode}    = require('../../inlinecode');
-globalThis.InlineCode = InlineCode;
-
-const {CommonFormsOrderedSelect} = require('./orderedselect');
 
 const OPTIONS = {
     listSelector:      '#routes_list',

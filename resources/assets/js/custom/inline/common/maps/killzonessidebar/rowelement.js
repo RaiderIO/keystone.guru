@@ -1,5 +1,8 @@
 // @ts-nocheck
-class RowElement extends Signalable {
+import {Signalable} from '../../../../signalable.js';
+import {getHandlebarsDefaultVariables} from '../../../../util.js';
+
+export class RowElement extends Signalable {
 
     constructor(killZonesSidebar, handlebarsTemplate) {
         super();

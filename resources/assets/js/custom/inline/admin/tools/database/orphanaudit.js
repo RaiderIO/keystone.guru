@@ -1,4 +1,6 @@
 // @ts-nocheck
+import {InlineCodeAjaxBatchProcessor} from '../../../inlinecodeajaxbatchprocessor.js';
+
 /**
  * @typedef {Object} OrphanAuditRelation
  * @property {string} key
@@ -46,7 +48,7 @@
 /**
  * @property {AdminToolsDatabaseOrphanAuditOptions} options
  */
-class AdminToolsDatabaseOrphanAudit extends InlineCodeAjaxBatchProcessor {
+export class AdminToolsDatabaseOrphanAudit extends InlineCodeAjaxBatchProcessor {
 
     activate() {
         /** @type {OrphanAuditRelation[]} */

@@ -1,5 +1,8 @@
 // @ts-nocheck
-class SearchFilterIncludedEnemies extends SearchFilter {
+import {Enemy} from '../../../../models/enemy.js';
+import {SearchFilter} from './filter.js';
+
+export class SearchFilterIncludedEnemies extends SearchFilter {
     constructor(onChange) {
         super(null, onChange, {
             array: true

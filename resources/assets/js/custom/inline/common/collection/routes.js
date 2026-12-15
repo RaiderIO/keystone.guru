@@ -1,4 +1,6 @@
 // @ts-nocheck
+import {InlineCode} from '../../inlinecode.js';
+
 /**
  @typedef {Object} CommonCollectionRoutesSection
  @property {string} inlineId            Inline code id of the section's ordered list.
@@ -32,7 +34,7 @@
  *
  * @property {CommonCollectionRoutesOptions} options
  */
-class CommonCollectionRoutes extends InlineCode {
+export class CommonCollectionRoutes extends InlineCode {
 
     constructor(id, bladePath, options) {
         super(id, bladePath, options);
@@ -525,10 +527,4 @@ class CommonCollectionRoutes extends InlineCode {
             ? null
             : _inlineManager.getInlineCodeById(this.options.dungeonRoutePickerInlineId);
     }
-}
-
-// Guarded export for the test runner (Vitest). This is a no-op in the browser,
-// where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {CommonCollectionRoutes});
 }

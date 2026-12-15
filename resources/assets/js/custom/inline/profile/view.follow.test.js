@@ -1,12 +1,7 @@
-// Follows the global-script recipe from common/maps/map.favorite.test.js: stub the collaborators the
-// class body touches at load time, then require the source.
+import {installFakeNoty, shownTexts} from '../../../test/noty.js';
+import {ProfileView} from './view.js';
 
 globalThis.$ = globalThis.jQuery = require('jquery');
-
-const {InlineCode} = require('../inlinecode');
-globalThis.InlineCode = InlineCode;
-
-const {ProfileView} = require('./view');
 
 const followUrl = '/ajax/profile/the_public_key/follow';
 
@@ -31,10 +26,11 @@ function buildProfileView() {
 
 describe('ProfileView._setupFollow', () => {
     let ajaxSpy;
+    let notifications;
 
     beforeEach(() => {
         globalThis.lang = {get: (key) => key};
-        globalThis.showSuccessNotification = vi.fn();
+        notifications = installFakeNoty();
         ajaxSpy = vi.spyOn($, 'ajax').mockImplementation((options) => {
             options.success();
         });
@@ -43,6 +39,7 @@ describe('ProfileView._setupFollow', () => {
     afterEach(() => {
         vi.clearAllMocks();
         document.body.innerHTML = '';
+        delete globalThis.Noty;
     });
 
     it('click_givenNotFollowing_postsAndShowsFollowing', () => {
@@ -55,7 +52,7 @@ describe('ProfileView._setupFollow', () => {
 
         // Assert
         expect(ajaxSpy).toHaveBeenCalledWith(expect.objectContaining({type: 'POST', url: followUrl}));
-        expect(showSuccessNotification).toHaveBeenCalledWith('js.creator_follow_added_success');
+        expect(shownTexts(notifications, 'success')).toEqual(['js.creator_follow_added_success']);
         expect($('#creator_following').css('display')).not.toBe('none');
         expect($('#creator_not_following').css('display')).toBe('none');
     });
@@ -70,7 +67,7 @@ describe('ProfileView._setupFollow', () => {
 
         // Assert
         expect(ajaxSpy).toHaveBeenCalledWith(expect.objectContaining({type: 'DELETE', url: followUrl}));
-        expect(showSuccessNotification).toHaveBeenCalledWith('js.creator_follow_removed_success');
+        expect(shownTexts(notifications, 'success')).toEqual(['js.creator_follow_removed_success']);
         expect($('#creator_following').css('display')).toBe('none');
         expect($('#creator_not_following').css('display')).not.toBe('none');
     });
@@ -99,7 +96,7 @@ describe('ProfileView._setupFollow', () => {
         $('#creator_follow').trigger('click');
 
         // Assert
-        expect(showSuccessNotification).not.toHaveBeenCalled();
+        expect(notifications).toEqual([]);
         expect($('#creator_following').css('display')).toBe('none');
         expect($('#creator_not_following').css('display')).not.toBe('none');
     });

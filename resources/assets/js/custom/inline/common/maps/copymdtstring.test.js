@@ -1,12 +1,7 @@
+import {METRIC_CATEGORY_DUNGEON_ROUTE_MDT_COPY, METRIC_TAG_MDT_COPY_VIEW} from '../../../constants.js';
+import {CommonMapsCopyMdtString} from './copymdtstring.js';
+
 globalThis.$ = globalThis.jQuery = require('jquery');
-
-const {InlineCode} = require('../../inlinecode');
-globalThis.InlineCode = InlineCode;
-
-globalThis.METRIC_CATEGORY_DUNGEON_ROUTE_MDT_COPY = 1;
-globalThis.METRIC_TAG_MDT_COPY_VIEW = 'view';
-
-const {CommonMapsCopyMdtString} = require('./copymdtstring');
 
 describe('CommonMapsCopyMdtString', () => {
     const cachedUrl = '/ajax/abc123/mdtExport?useCache=1&signature=cached';
@@ -103,7 +98,7 @@ describe('CommonMapsCopyMdtString', () => {
         const blob = await clipboardWrite.mock.calls[0][0][0].data['text/plain'];
         expect(await blob.text()).toBe('dGhlIG1kdCBzdHJpbmc=');
         expect(showSuccessNotification).toHaveBeenCalledWith('js.mdt_string_copied');
-        expect(sendMetricForDungeonRoute).toHaveBeenCalledWith(1, 'view');
+        expect(sendMetricForDungeonRoute).toHaveBeenCalledWith(METRIC_CATEGORY_DUNGEON_ROUTE_MDT_COPY, METRIC_TAG_MDT_COPY_VIEW);
         expect($button.find('.copy_mdt_string_label').text()).toBe('js.copy_mdt_string_copied');
     });
 

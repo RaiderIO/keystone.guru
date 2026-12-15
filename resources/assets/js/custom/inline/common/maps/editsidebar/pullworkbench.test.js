@@ -2,7 +2,7 @@
 // "refresh after add/remove kill area" calls into editPull() must not be mistaken for the
 // external "click the same pull's edit button twice to close it" interaction, which would hide
 // the workbench and null out `killZone` right after a re-render was requested.
-import {Signalable} from '../../../../signalable.js';
+import {PullWorkBench} from './pullworkbench.js';
 
 global.MAP_OBJECT_GROUP_KILLZONE = 'killzone';
 
@@ -39,9 +39,6 @@ global.bootstrap = {
     },
 };
 
-global.Signalable = Signalable;
-
-const {PullWorkBench} = require('./pullworkbench');
 const {fakeMapObjectGroupManager} = require('#test/fixtures/mapObjectGroupManager');
 
 function makeFakeKillZone(id, hasKillArea = false) {

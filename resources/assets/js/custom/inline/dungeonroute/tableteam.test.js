@@ -1,4 +1,4 @@
-const {DungeonRouteTableTeam} = require('./tableteam');
+import {DungeonRouteTableTeam} from './tableteam.js';
 
 describe('DungeonRouteTableTeam._removeFromThisTeam', () => {
     let previousJquery;

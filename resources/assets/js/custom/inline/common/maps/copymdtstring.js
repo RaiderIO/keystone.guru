@@ -1,4 +1,7 @@
 // @ts-nocheck
+import {METRIC_CATEGORY_DUNGEON_ROUTE_MDT_COPY, METRIC_TAG_MDT_COPY_VIEW} from '../../../constants.js';
+import {InlineCode} from '../../inlinecode.js';
+
 /**
  * @typedef {Object} CommonMapsCopyMdtStringOptions
  * @property {string} buttonSelector
@@ -11,7 +14,7 @@
  *
  * @property {CommonMapsCopyMdtStringOptions} options
  */
-class CommonMapsCopyMdtString extends InlineCode {
+export class CommonMapsCopyMdtString extends InlineCode {
     constructor(id, bladePath, options = {}) {
         super(id, bladePath, options);
 
@@ -228,10 +231,4 @@ class CommonMapsCopyMdtString extends InlineCode {
             $label.text($label.data('idleLabel'));
         }
     }
-}
-
-// Guarded export for the test runner (Vitest). This is a no-op in the browser,
-// where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {CommonMapsCopyMdtString});
 }

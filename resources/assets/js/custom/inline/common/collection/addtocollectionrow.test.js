@@ -1,11 +1,6 @@
-// ---------------------------------------------------------------------------
-// `addtocollectionrow.js` is concatenated into a bundle in the browser and
-// resolves its translations through the bare global `lang`.
-// ---------------------------------------------------------------------------
+import {AddToCollectionRow} from './addtocollectionrow.js';
 
 const Lang = require('lang.js');
-
-const {AddToCollectionRow} = require('./addtocollectionrow');
 
 const MESSAGES = {
     'en.js':           {

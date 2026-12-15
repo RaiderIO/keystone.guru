@@ -1,43 +1,22 @@
-// `killzonessidebar.js` references its collaborators as bare globals in the browser bundle, so
-// they are stubbed on `globalThis` before the class body is evaluated. The map is a stub too.
+// The pulls and the map are stubs; the pull selections are the real map states.
+import {CommonMapsKillZonesSidebar} from './killzonessidebar.js';
+import {KillZone} from '../../../models/killzone.js';
+import {MapContextLiveSession} from '../../../mapcontext/mapcontextlivesession.js';
+import {EditKillZoneEnemySelection} from '../../../mapstate/enemyselection/editkillzoneenemyselection.js';
+import {ViewKillZoneEnemySelection} from '../../../mapstate/enemyselection/viewkillzoneenemyselection.js';
 const jQuery = require('jquery');
 const _      = require('lodash');
 
-const {InlineCode}    = require('../../inlinecode');
-globalThis.InlineCode = InlineCode;
+globalThis.Sidebar = class {};
 
-class KillZone {
-    constructor(id, index) {
-        this.id    = id;
-        this.index = index;
-    }
+/**
+ * @param {Number} id
+ * @param {Number} index
+ * @returns {KillZone}
+ */
+function killZone(id, index) {
+    return Object.assign(Object.create(KillZone.prototype), {id: id, index: index});
 }
-
-class MapState {
-    constructor(map, mapObject) {
-        this.map       = map;
-        this.mapObject = mapObject;
-    }
-
-    getMapObject() {
-        return this.mapObject;
-    }
-}
-
-class EditKillZoneEnemySelection extends MapState {}
-
-class ViewKillZoneEnemySelection extends MapState {}
-
-class MapContextLiveSession {}
-
-globalThis.KillZone                            = KillZone;
-globalThis.EditKillZoneEnemySelection          = EditKillZoneEnemySelection;
-globalThis.ViewKillZoneEnemySelection          = ViewKillZoneEnemySelection;
-globalThis.MapContextLiveSession               = MapContextLiveSession;
-globalThis.Sidebar                             = class {};
-globalThis.PullWorkBench                       = class {};
-
-const {CommonMapsKillZonesSidebar} = require('./killzonessidebar');
 
 describe('CommonMapsKillZonesSidebar hotkeys', () => {
     let previousJquery;
@@ -70,14 +49,14 @@ describe('CommonMapsKillZonesSidebar hotkeys', () => {
             '<input id="search" type="text"><select id="choice"><option value="1">1</option></select>';
 
         // Deliberately not in index order.
-        killZones = [new KillZone(12, 3), new KillZone(10, 1), new KillZone(11, 2)];
+        killZones = [killZone(12, 3), killZone(10, 1), killZone(11, 2)];
         map       = {
             options:              {edit: true},
             mapState:             null,
             popupOpen:            false,
             focused:              [],
             mapObjectGroupManager: {
-                getKillZoneMapObjectGroup: () => ({objects: killZones}),
+                getKillZoneMapObjectGroup: () => ({objects: killZones, register: vi.fn(), unregister: vi.fn()}),
             },
             getMapState() {
                 return this.mapState;
@@ -219,7 +198,7 @@ describe('CommonMapsKillZonesSidebar hotkeys', () => {
         test('keydown_givenLiveSessionOnNonEditMap_usesViewMapState', () => {
             // Arrange
             map.options.edit    = false;
-            globalThis.getState = () => ({getMapContext: () => new MapContextLiveSession()});
+            globalThis.getState = () => ({getMapContext: () => Object.create(MapContextLiveSession.prototype)});
 
             // Act
             keyDown(document.body);

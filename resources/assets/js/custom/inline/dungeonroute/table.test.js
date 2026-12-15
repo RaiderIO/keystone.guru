@@ -1,5 +1,4 @@
 // ---------------------------------------------------------------------------
-// DungeonRouteTable is a global-script style class extending the bare global `InlineCode`.
 // These tests target two pure helper methods used by the team routes table's "addremoveroute"
 // column (see #3692): which action-dropdown template (and its variables) to render for a route,
 // and the variables that drive that dropdown's conditional items (publish state highlighting,
@@ -9,29 +8,19 @@
 // context that inherits from the real prototype, without constructing a real instance (which
 // would otherwise need jQuery/Handlebars/DataTables globals).
 // ---------------------------------------------------------------------------
-import {isColorDark} from '../../colorutil.js';
-
-globalThis.AFFIX_ENCRYPTED = 'Encrypted';
-globalThis.AFFIX_SHROUDED = 'Shrouded';
-globalThis.EXPANSION_SHADOWLANDS = 'sl';
-globalThis.EXPANSION_DRAGONFLIGHT = 'df';
-globalThis.METRIC_CATEGORY_DUNGEON_ROUTE_MDT_COPY = 1;
-globalThis.METRIC_TAG_MDT_COPY_VIEW = 'view';
-globalThis.METRIC_TAG_MDT_COPY_EMBED = 'embed';
+import {AFFIX_ENCRYPTED, AFFIX_SHROUDED, EXPANSION_DRAGONFLIGHT, EXPANSION_SHADOWLANDS, METRIC_CATEGORY_DUNGEON_ROUTE_MDT_COPY, METRIC_TAG_MDT_COPY_EMBED, METRIC_TAG_MDT_COPY_VIEW} from '../../constants.js';
+import {InlineCode} from '../inlinecode.js';
+import {DungeonRouteTable} from './table.js';
 
 const fs = require('node:fs');
 const path = require('node:path');
 
-const {InlineCode} = require('../inlinecode');
-globalThis.InlineCode = InlineCode;
-
-// `_renderTitle` renders Handlebars templates through the bare globals the bundle provides.
+// `_renderTitle` renders Handlebars templates through the window globals the page provides.
 const Handlebars = require('handlebars');
 globalThis.Handlebars = Handlebars;
-globalThis.getHandlebarsDefaultVariables = () => ({});
+globalThis.isUserAdmin = false;
+globalThis.csrfToken = 'csrf';
 globalThis.$.extend = (target, ...sources) => Object.assign(target, ...sources);
-
-const {DungeonRouteTable} = require('./table');
 
 /**
  * @param {Object} overrides
@@ -796,7 +785,6 @@ describe('DungeonRouteTable._renderTitle tags', () => {
             )),
             tag_render_template: tagTemplate,
         };
-        globalThis.isColorDark = isColorDark;
 
         return buildTableContext(1);
     }

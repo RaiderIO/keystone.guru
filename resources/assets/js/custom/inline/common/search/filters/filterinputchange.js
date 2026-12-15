@@ -1,8 +1,10 @@
+import {SearchFilterInput} from './filterinput.js';
+
 /**
  * An input or select that searches again as soon as its value changes. SearchFilterInput itself binds nothing, so a
  * control registered as one is restored from the URL but sits inert until something else asks for a search.
  */
-class SearchFilterInputChange extends SearchFilterInput {
+export class SearchFilterInputChange extends SearchFilterInput {
     activate() {
         super.activate();
 
@@ -12,10 +14,4 @@ class SearchFilterInputChange extends SearchFilterInput {
             self.onChange();
         });
     }
-}
-
-// Guarded export for the test runner (Vitest). This is a no-op in the browser,
-// where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {SearchFilterInputChange});
 }

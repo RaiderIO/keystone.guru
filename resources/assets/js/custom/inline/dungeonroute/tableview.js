@@ -1,5 +1,5 @@
 // @ts-nocheck
-class TableView {
+export class TableView {
     constructor() {
         this._columns = [];
     }
@@ -22,7 +22,7 @@ class TableView {
     }
 }
 
-class RoutesTableView extends TableView {
+export class RoutesTableView extends TableView {
     constructor() {
         super();
         this._columns = {
@@ -53,7 +53,7 @@ class RoutesTableView extends TableView {
     }
 }
 
-class ProfileTableView extends TableView {
+export class ProfileTableView extends TableView {
     constructor() {
         super();
 
@@ -95,7 +95,7 @@ class ProfileTableView extends TableView {
     }
 }
 
-class UserProfileTableView extends TableView {
+export class UserProfileTableView extends TableView {
     constructor() {
         super();
 
@@ -142,7 +142,7 @@ class UserProfileTableView extends TableView {
     }
 }
 
-class FavoritesTableView extends UserProfileTableView {
+export class FavoritesTableView extends UserProfileTableView {
     constructor() {
         super();
 
@@ -159,7 +159,7 @@ class FavoritesTableView extends UserProfileTableView {
     }
 }
 
-class TeamTableView extends TableView {
+export class TeamTableView extends TableView {
     constructor() {
         super();
 
@@ -246,7 +246,7 @@ class TeamTableView extends TableView {
 }
 
 
-class TeamRoutePublishingTableView extends TableView {
+export class TeamRoutePublishingTableView extends TableView {
     constructor() {
         super();
 
@@ -313,16 +313,4 @@ class TeamRoutePublishingTableView extends TableView {
     getName() {
         return 'team_route_publishing';
     }
-}
-
-// Guarded export for the test runner (Vitest). This is a no-op in the browser,
-// where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {
-        ProfileTableView,
-        UserProfileTableView,
-        FavoritesTableView,
-        TeamTableView,
-        TeamRoutePublishingTableView,
-    });
 }

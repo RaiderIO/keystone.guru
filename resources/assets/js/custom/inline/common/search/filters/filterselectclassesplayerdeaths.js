@@ -1,4 +1,6 @@
-class SearchFilterClassesPlayerDeaths extends SearchFilterClasses {
+import {SearchFilterClasses} from './filterselectclasses.js';
+
+export class SearchFilterClassesPlayerDeaths extends SearchFilterClasses {
     constructor(selector, onChange, options = {}) {
         super(selector, onChange, options);
     }

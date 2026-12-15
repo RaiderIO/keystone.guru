@@ -1,6 +1,5 @@
 // ---------------------------------------------------------------------------
-// CommonGroupComposition is a global-script style class: it extends the bare global `InlineCode` and
-// uses `$`/`jQuery`, `Handlebars` (stubbed - only used for `data-content`, never asserted on),
+// CommonGroupComposition uses `$`/`jQuery`, `Handlebars` (stubbed - only used for `data-content`, never asserted on),
 // `lang.get` (stubbed by test/setup.js to return the translation key) and `refreshSelectPickers`
 // (stubbed here with a spy) at runtime.
 //
@@ -15,16 +14,14 @@
 // buildInlineOptions()'s composition shape with one extra race (a different faction) so the
 // cross-filter scenario has something to filter.
 // ---------------------------------------------------------------------------
+import {InlineCode} from '../../inlinecode.js';
+import {CommonGroupComposition} from './composition.js';
 
 globalThis.$ = globalThis.jQuery = require('jquery');
-
-const {InlineCode} = require('../../inlinecode');
-globalThis.InlineCode = InlineCode;
 
 globalThis.Handlebars = {templates: {composition_icon_option_template: () => ''}};
 globalThis.refreshSelectPickers = vi.fn();
 
-const {CommonGroupComposition} = require('./composition');
 const {
     buildInlineOptions,
     FACTION_UNSPECIFIED_ID,

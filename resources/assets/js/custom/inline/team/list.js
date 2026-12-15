@@ -1,4 +1,6 @@
 // @ts-nocheck
+import {InlineCode} from '../inlinecode.js';
+
 /**
  * @typedef {Object} TeamListOptions
  * @property {string} tableSelector
@@ -7,7 +9,7 @@
 /**
  * @property {TeamListOptions} options
  */
-class TeamList extends InlineCode {
+export class TeamList extends InlineCode {
 
     constructor(id, bladePath, options) {
         super(id, bladePath, options);

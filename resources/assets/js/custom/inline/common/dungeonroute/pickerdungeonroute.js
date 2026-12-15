@@ -1,8 +1,11 @@
 // @ts-nocheck
+import {isColorDark} from '../../../colorutil.js';
+import {abbreviateNumber} from '../../../util.js';
+
 /**
  * A route as /ajax/routes lists it, and what the route picker's row shows of it.
  */
-class PickerDungeonRoute {
+export class PickerDungeonRoute {
 
     /**
      * @param {Object} json One row of the /ajax/routes response.
@@ -211,10 +214,4 @@ class PickerDungeonRoute {
             views_title: lang.get('js.dungeonroute_picker_views', {count: parseInt(this.json.views) || 0}),
         };
     }
-}
-
-// Guarded export for the test runner (Vitest). This is a no-op in the browser,
-// where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {PickerDungeonRoute});
 }

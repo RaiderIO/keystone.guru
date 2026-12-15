@@ -1,4 +1,6 @@
 // @ts-nocheck
+import {InlineCode} from '../../inlinecode.js';
+
 /**
  * @typedef {Object} CommonFormsModalSwapOptions
  * @property {string} linkSelector The cross-link that should swap modals instead of navigating.
@@ -14,7 +16,7 @@
  *
  * @property {CommonFormsModalSwapOptions} options
  */
-class CommonFormsModalSwap extends InlineCode {
+export class CommonFormsModalSwap extends InlineCode {
 
     activate() {
         super.activate();
@@ -46,10 +48,4 @@ class CommonFormsModalSwap extends InlineCode {
 
         bootstrap.Modal.getOrCreateInstance($fromModal[0]).hide();
     }
-}
-
-// Guarded export for the test runner (Vitest). This is a no-op in the browser,
-// where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {CommonFormsModalSwap});
 }

@@ -1,5 +1,8 @@
 // @ts-nocheck
-class RowElementFloorSwitch extends RowElement {
+import {MapContextDungeonRoute} from '../../../../mapcontext/mapcontextdungeonroute.js';
+import {RowElement} from './rowelement.js';
+
+export class RowElementFloorSwitch extends RowElement {
 
     constructor(killZonesSidebar, killZone, targetFloor, start = false) {
         super(killZonesSidebar, 'map_killzonessidebar_floor_switch_row_template');

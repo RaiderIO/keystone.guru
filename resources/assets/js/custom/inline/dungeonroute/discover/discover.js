@@ -1,4 +1,7 @@
-class DungeonRouteDiscoverDiscover extends InlineCode {
+import {CarouselHandler} from '../../common/dungeonroute/handlers/carouselhandler.js';
+import {InlineCode} from '../../inlinecode.js';
+
+export class DungeonRouteDiscoverDiscover extends InlineCode {
 
     activate() {
         super.activate();

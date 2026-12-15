@@ -6,33 +6,12 @@
 // button's DELETE call bypassed that entirely.
 // ---------------------------------------------------------------------------
 import {getQueryParams} from '../../../util.js';
+import {SearchFilterPassThrough} from '../search/filters/filterpassthrough.js';
+import {CommonMapsCombatLogRouteEnemyFailures} from './combatlogrouteenemyfailures.js';
 
 globalThis.$ = globalThis.jQuery = require('jquery');
 
-const {InlineCode} = require('../../inlinecode');
-globalThis.InlineCode = InlineCode;
-
 globalThis.getQueryParams = getQueryParams;
-
-const {SearchFilter} = require('../search/filters/filter');
-globalThis.SearchFilter = SearchFilter;
-
-const {SearchFilterPassThrough} = require('../search/filters/filterpassthrough');
-globalThis.SearchFilterPassThrough = SearchFilterPassThrough;
-
-const {SearchParams} = require('../search/searchparams');
-globalThis.SearchParams = SearchParams;
-
-const {SearchHandler} = require('../search/searchhandler');
-globalThis.SearchHandler = SearchHandler;
-
-const {SearchInlineBase} = require('../../base/searchinlinebase');
-globalThis.SearchInlineBase = SearchInlineBase;
-
-const {SearchHandlerCombatLogRouteEnemyFailures} = require('../search/searchhandlercombatlogrouteenemyfailures');
-globalThis.SearchHandlerCombatLogRouteEnemyFailures = SearchHandlerCombatLogRouteEnemyFailures;
-
-const {CommonMapsCombatLogRouteEnemyFailures} = require('./combatlogrouteenemyfailures');
 
 describe('CommonMapsCombatLogRouteEnemyFailures', () => {
     let dungeonMapStub;

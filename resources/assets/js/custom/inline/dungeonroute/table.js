@@ -1,4 +1,11 @@
 // @ts-nocheck
+import {isColorDark} from '../../colorutil.js';
+import {AFFIX_ENCRYPTED, AFFIX_SHROUDED, EXPANSION_SHADOWLANDS, METRIC_CATEGORY_DUNGEON_ROUTE_MDT_COPY, METRIC_TAG_MDT_COPY_EMBED, METRIC_TAG_MDT_COPY_VIEW, cookieDefaultAttributes} from '../../constants.js';
+import {abbreviateNumber, getHandlebarsDefaultVariables} from '../../util.js';
+import {CarouselHandler} from '../common/dungeonroute/handlers/carouselhandler.js';
+import {InlineCode} from '../inlinecode.js';
+import {ThumbnailRefresh} from './discover/thumbnailrefresh.js';
+
 /**
  * @typedef {Object} DungeonRouteTableOptions
  * @property {number} currentUserId
@@ -23,7 +30,7 @@
 /**
  * @property {DungeonRouteTableOptions} options
  */
-class DungeonRouteTable extends InlineCode {
+export class DungeonRouteTable extends InlineCode {
 
     constructor(id, bladePath, options) {
         super(id, bladePath, options);
@@ -964,10 +971,4 @@ class DungeonRouteTable extends InlineCode {
 
         return result;
     }
-}
-
-// Guarded export for the test runner (Vitest). This is a no-op in the browser,
-// where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {DungeonRouteTable});
 }

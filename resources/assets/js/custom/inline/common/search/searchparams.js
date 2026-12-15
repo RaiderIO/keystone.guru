@@ -1,5 +1,5 @@
 // @ts-nocheck
-class SearchParams {
+export class SearchParams {
     /**
      *
      * @param {SearchFilter[]} filters
@@ -58,10 +58,4 @@ class SearchParams {
         return searchParams instanceof SearchParams &&
             (JSON.stringify(searchParams.params) === JSON.stringify(this.params));
     }
-}
-
-// Guarded export for the test runner (Vitest). This is a no-op in the browser,
-// where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {SearchParams});
 }

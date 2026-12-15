@@ -1,5 +1,5 @@
 // @ts-nocheck
-class HeatOptionBlurHandler {
+export class HeatOptionBlurHandler {
     constructor(min, max) {
         this.min = min;
         this.max = max;

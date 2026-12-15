@@ -4,7 +4,7 @@
  * the route is in it and, when it is not, whether it may be added. Everything shown is worded here from the data the
  * collections endpoint returns.
  */
-class AddToCollectionRow {
+export class AddToCollectionRow {
 
     static BLOCKED_GAME_VERSION = 'game_version';
     static BLOCKED_SEASON = 'season';
@@ -143,10 +143,4 @@ class AddToCollectionRow {
             blocked_text: this.getBlockedText(),
         };
     }
-}
-
-// Guarded export for the test runner (Vitest). This is a no-op in the browser,
-// where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {AddToCollectionRow});
 }

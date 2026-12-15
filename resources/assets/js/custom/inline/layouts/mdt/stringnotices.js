@@ -1,5 +1,8 @@
 // @ts-nocheck
-class MdtStringNotices {
+import {getHandlebarsDefaultVariables} from '../../../util.js';
+import {refreshTooltips} from '../app.js';
+
+export class MdtStringNotices {
     constructor(notices) {
         this.notices = notices;
     }

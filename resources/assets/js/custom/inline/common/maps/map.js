@@ -1,4 +1,16 @@
 // @ts-nocheck
+import {AdminDungeonMap} from '../../../admin/admindungeonmap.js';
+import {ENVIRONMENT_LOCAL, MAP_FACADE_STYLE_FACADE, MAP_FACADE_STYLE_SPLIT_FLOORS, MAP_OBJECT_GROUP_MOUNTABLE_AREA, MAP_OBJECT_GROUP_NAMES, MAP_OBJECT_GROUP_WALK_GRAPH, c, cookieDefaultAttributes, setCookieDefaultAttributes} from '../../../constants.js';
+import {DungeonMap} from '../../../dungeonmap.js';
+import {MapContextLiveSession} from '../../../mapcontext/mapcontextlivesession.js';
+import {MapObjectGroup} from '../../../mapobjectgroups/mapobjectgroup.js';
+import {Enemy} from '../../../models/enemy.js';
+import {StateManager} from '../../../statemanager.js';
+import {getDistance, getHandlebarsDefaultVariables, getMapObjectGroup, isNumeric, trimEnd} from '../../../util.js';
+import {InlineCode} from '../../inlinecode.js';
+import {SettingsTabMap} from './editsidebar/settingstabmap.js';
+import {SettingsTabPull} from './editsidebar/settingstabpull.js';
+
 /**
  * @typedef {Object} CommonMapsMapOptions
  * @property {boolean} embed
@@ -34,7 +46,7 @@
 /**
  * @property {CommonMapsMapOptions} options
  */
-class CommonMapsMap extends InlineCode {
+export class CommonMapsMap extends InlineCode {
 
     constructor(id, bladePath, options) {
         super(id, bladePath, options);
@@ -1084,12 +1096,4 @@ class CommonMapsMap extends InlineCode {
         getState().unregister(StateManager.SIGNALS.SNACKBAR_ADD, this);
         getState().unregister(StateManager.SIGNALS.SNACKBAR_REMOVE, this);
     }
-}
-
-// Guarded export for the test runner (Vitest). This is a no-op in the browser,
-// where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {
-        CommonMapsMap,
-    });
 }

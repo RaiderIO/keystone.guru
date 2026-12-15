@@ -1,4 +1,18 @@
 // @ts-nocheck
+import {NUMBER_STYLE_ENEMY_FORCES, NUMBER_STYLE_PERCENTAGE} from '../../../constants.js';
+import {DungeonMap} from '../../../dungeonmap.js';
+import {MapContextDungeonRoute} from '../../../mapcontext/mapcontextdungeonroute.js';
+import {KillZoneMapObjectGroup} from '../../../mapobjectgroups/killzonemapobjectgroup.js';
+import {MapObjectGroup} from '../../../mapobjectgroups/mapobjectgroup.js';
+import {EditKillZoneEnemySelection} from '../../../mapstate/enemyselection/editkillzoneenemyselection.js';
+import {EnemySelection} from '../../../mapstate/enemyselection/enemyselection.js';
+import {ViewKillZoneEnemySelection} from '../../../mapstate/enemyselection/viewkillzoneenemyselection.js';
+import {KillZone} from '../../../models/killzone.js';
+import {MapObject} from '../../../models/mapobject.js';
+import {StateManager} from '../../../statemanager.js';
+import {InlineCode} from '../../inlinecode.js';
+import {PullWorkBench} from './editsidebar/pullworkbench.js';
+
 /**
  * @typedef {Object} CommonMapsKillZonesSidebarOptions
  * @property {string} stateCookie
@@ -20,7 +34,7 @@
 /**
  * @property {CommonMapsKillZonesSidebarOptions} options
  */
-class CommonMapsKillZonesSidebar extends InlineCode {
+export class CommonMapsKillZonesSidebar extends InlineCode {
 
 
     constructor(id, bladePath, options) {
@@ -734,8 +748,4 @@ class CommonMapsKillZonesSidebar extends InlineCode {
 
         $(document).off('keydown.killzonessidebar');
     }
-}
-
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {CommonMapsKillZonesSidebar});
 }

@@ -1,12 +1,9 @@
-// TeamEdit is a global-script style class extending the bare global `InlineCode`; `_renderName` is
-// called via the prototype without constructing an instance (which would need jQuery/DataTables).
+// `_renderName` is called via the prototype without constructing an instance (which would need jQuery/DataTables).
+import {installFakeNoty, shownTexts} from '../../../test/noty.js';
+import {TeamEdit} from './edit.js';
+import {DrawerDialog} from '../common/drawer/drawerdialog.js';
 
-const {InlineCode} = require('../inlinecode');
-globalThis.InlineCode = InlineCode;
 globalThis.Handlebars = require('handlebars');
-
-const {TeamEdit} = require('./edit');
-const {DrawerDialog} = require('../common/drawer/drawerdialog');
 
 describe('TeamEdit._renderName', () => {
     it('_renderName_givenNameContainingMarkup_returnsNameEscaped', () => {
@@ -105,21 +102,16 @@ describe('TeamEdit route picker host', () => {
     }
 
     let previousGlobals;
+    let notifications;
 
     beforeEach(() => {
         previousGlobals = {
-            $:                       globalThis.$,
-            showSuccessNotification: globalThis.showSuccessNotification,
-            showInfoNotification:    globalThis.showInfoNotification,
-            showErrorNotification:   globalThis.showErrorNotification,
-            Noty:                    globalThis.Noty,
-            lang:                    globalThis.lang,
+            $:    globalThis.$,
+            Noty: globalThis.Noty,
+            lang: globalThis.lang,
         };
         globalThis.$ = jQuery;
-        globalThis.showSuccessNotification = vi.fn();
-        globalThis.showInfoNotification = vi.fn();
-        globalThis.showErrorNotification = vi.fn();
-        globalThis.Noty = {button: vi.fn((text, classes, callback) => ({text, callback}))};
+        notifications = installFakeNoty();
         globalThis.lang = {get: (key, replacements) => replacements ? `${key}:${replacements.count}` : key};
     });
 
@@ -186,9 +178,8 @@ describe('TeamEdit route picker host', () => {
         TeamEdit.prototype._onRoutesAdded.call(context, {publicKeys: ['a', 'b'], response: {public_keys: ['b']}});
 
         // Assert
-        expect(showSuccessNotification).toHaveBeenCalledTimes(1);
-        expect(showSuccessNotification.mock.calls[0][0]).toBe('js.team_add_route_successful');
-        const undoButton = showSuccessNotification.mock.calls[0][1].buttons[0];
+        expect(shownTexts(notifications, 'success')).toEqual(['js.team_add_route_successful']);
+        const undoButton = notifications[0].buttons[0];
         undoButton.callback({close: vi.fn()});
         expect(context._undoAddRoutes).toHaveBeenCalledWith(['b']);
     });
@@ -204,7 +195,7 @@ describe('TeamEdit route picker host', () => {
         TeamEdit.prototype._onRoutesAdded.call(context, {publicKeys: ['a'], response: {public_keys: []}});
 
         // Assert
-        expect(showSuccessNotification).not.toHaveBeenCalled();
+        expect(notifications).toEqual([]);
         expect(filterClicked).toHaveBeenCalledTimes(1);
     });
 
@@ -215,10 +206,10 @@ describe('TeamEdit route picker host', () => {
 
         // Act - the routes are added, then the toast's undo button is clicked
         TeamEdit.prototype._onRoutesAdded.call(context, {publicKeys: ['a', 'b'], response: undefined});
-        showSuccessNotification.mock.calls[0]?.[1].buttons[0].callback({close: vi.fn()});
+        notifications[0]?.buttons[0].callback({close: vi.fn()});
 
         // Assert
-        expect(showSuccessNotification).toHaveBeenCalledExactlyOnceWith('js.team_add_routes_successful:2', expect.anything());
+        expect(shownTexts(notifications, 'success')).toEqual(['js.team_add_routes_successful:2']);
         expect(context._undoAddRoutes).toHaveBeenCalledExactlyOnceWith(['a', 'b']);
     });
 
@@ -246,7 +237,7 @@ describe('TeamEdit route picker host', () => {
         // Assert
         expect(ajax.mock.calls.map(call => call[0].url)).toEqual(['/ajax/team/team123/route/a', '/ajax/team/team123/route/b']);
         expect(ajax.mock.calls.every(call => call[0].data._method === 'DELETE')).toBe(true);
-        expect(showInfoNotification).toHaveBeenCalledWith('js.team_add_routes_undone');
+        expect(shownTexts(notifications, 'info')).toEqual(['js.team_add_routes_undone']);
         expect(filterClicked).toHaveBeenCalledTimes(1);
     });
 
@@ -264,16 +255,31 @@ describe('TeamEdit route picker host', () => {
         TeamEdit.prototype._undoAddRoutes.call(context, ['a', 'b']);
 
         // Assert
-        expect(showErrorNotification).toHaveBeenCalledWith('js.team_add_routes_undo_failed');
-        expect(showInfoNotification).not.toHaveBeenCalled();
+        expect(shownTexts(notifications, 'error')).toEqual(['js.team_add_routes_undo_failed']);
+        expect(shownTexts(notifications, 'info')).toEqual([]);
         expect(filterClicked).toHaveBeenCalledTimes(1);
     });
 });
 
 describe('TeamEdit destructive confirms', () => {
     const DANGER_BUTTONS = {yesClass: 'btn btn-danger me-1', cancelClass: 'btn btn-secondary'};
-    let previousShowConfirmYesCancel;
+    let previousNoty;
     let previousLang;
+    let notifications;
+
+    /**
+     * @returns {Object} The confirm shown, in the shape of showConfirmYesCancel's text and options.
+     */
+    function shownConfirm() {
+        expect(notifications).toHaveLength(1);
+        const [yes, cancel] = notifications[0].buttons;
+
+        return {text: notifications[0].text, type: notifications[0].type, yesLabel: yes.text, yesClass: yes.classes, cancelClass: cancel.classes};
+    }
+
+    function clickYes() {
+        notifications[0].buttons[0].callback({close: vi.fn()});
+    }
 
     /**
      * @param {Array} members
@@ -287,15 +293,15 @@ describe('TeamEdit destructive confirms', () => {
     }
 
     beforeEach(() => {
-        previousShowConfirmYesCancel    = globalThis.showConfirmYesCancel;
-        previousLang                    = globalThis.lang;
-        globalThis.showConfirmYesCancel = vi.fn();
-        globalThis.lang                 = {get: (key) => key};
+        previousNoty    = globalThis.Noty;
+        previousLang    = globalThis.lang;
+        notifications   = installFakeNoty();
+        globalThis.lang = {get: (key) => key};
     });
 
     afterEach(() => {
-        globalThis.showConfirmYesCancel = previousShowConfirmYesCancel;
-        globalThis.lang                 = previousLang;
+        globalThis.Noty = previousNoty;
+        globalThis.lang = previousLang;
     });
 
     it('_confirmDeleteTeam_givenCall_asksWithADangerButtonNamingTheDeletion', () => {
@@ -306,7 +312,8 @@ describe('TeamEdit destructive confirms', () => {
         TeamEdit.prototype._confirmDeleteTeam.call(context);
 
         // Assert
-        expect(globalThis.showConfirmYesCancel).toHaveBeenCalledExactlyOnceWith('js.delete_team_confirm_label', expect.any(Function), null, {
+        expect(shownConfirm()).toEqual({
+            text:     'js.delete_team_confirm_label',
             type:     'error',
             yesLabel: 'js.delete_team_confirm_yes',
             ...DANGER_BUTTONS,
@@ -332,7 +339,7 @@ describe('TeamEdit destructive confirms', () => {
         try {
             // Act
             TeamEdit.prototype._confirmDeleteTeam.call(context);
-            globalThis.showConfirmYesCancel.mock.calls[0][1]();
+            clickYes();
 
             // Assert
             expect(submittedMethods).toEqual(['DELETE']);
@@ -348,10 +355,11 @@ describe('TeamEdit destructive confirms', () => {
 
         // Act
         TeamEdit.prototype._confirmRemoveMember.call(context, 2);
-        globalThis.showConfirmYesCancel.mock.calls[0][1]();
+        clickYes();
 
         // Assert
-        expect(globalThis.showConfirmYesCancel).toHaveBeenCalledExactlyOnceWith('js.remove_member_confirm_label', expect.any(Function), null, {
+        expect(shownConfirm()).toEqual({
+            text:     'js.remove_member_confirm_label',
             type:     'error',
             yesLabel: 'js.remove_member_confirm_yes',
             ...DANGER_BUTTONS,
@@ -368,10 +376,11 @@ describe('TeamEdit destructive confirms', () => {
 
         // Act
         TeamEdit.prototype._confirmLeaveTeam.call(context, 1);
-        globalThis.showConfirmYesCancel.mock.calls[0][1]();
+        clickYes();
 
         // Assert
-        expect(globalThis.showConfirmYesCancel).toHaveBeenCalledExactlyOnceWith(expectedText, expect.any(Function), null, {
+        expect(shownConfirm()).toEqual({
+            text:     expectedText,
             type:     'error',
             yesLabel: expectedYesLabel,
             ...DANGER_BUTTONS,

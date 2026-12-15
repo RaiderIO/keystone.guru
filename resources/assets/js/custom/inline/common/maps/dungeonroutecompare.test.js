@@ -1,16 +1,9 @@
+import {CommonMapsDungeonRouteCompare} from './dungeonroutecompare.js';
 const {signalsOf} = require('../../../../test/signals');
 // ---------------------------------------------------------------------------
-// `dungeonroutecompare.js` is concatenated into a bundle in the browser and references its collaborators as bare
-// globals, so they must be on `globalThis` before the class body is evaluated.
-//
-// The RouteOverlayManager is a fake that keeps the contract the class relies on: routes in slot order, visibility and
-// the `routeoverlaymanager:changed` signal.
+// The RouteOverlayManager is a fake, handed in through _createRouteOverlayManager(), that keeps the contract the class
+// relies on: routes in slot order, visibility and the `routeoverlaymanager:changed` signal.
 // ---------------------------------------------------------------------------
-
-const {InlineCode}    = require('../../inlinecode');
-globalThis.InlineCode = InlineCode;
-
-const {CommonMapsDungeonRouteCompare} = require('./dungeonroutecompare');
 
 class FakeRouteOverlayManager {
     static SIGNALS = signalsOf('RouteOverlayManager');
@@ -78,7 +71,8 @@ describe('CommonMapsDungeonRouteCompare', () => {
 
     beforeEach(() => {
         previousGetState               = globalThis.getState;
-        globalThis.RouteOverlayManager = FakeRouteOverlayManager;
+        vi.spyOn(CommonMapsDungeonRouteCompare.prototype, '_createRouteOverlayManager')
+            .mockImplementation((map, maxRoutes) => new FakeRouteOverlayManager(map, maxRoutes));
         dungeonMap                     = {routeOverlayManager: null};
         dungeonRoutes                  = [{publicKey: 'a'}, {publicKey: 'b'}, {publicKey: 'c'}];
         globalThis.getState            = () => ({

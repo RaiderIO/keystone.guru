@@ -1,5 +1,11 @@
 // @ts-nocheck
-class PullWorkBench extends Signalable {
+import {c} from '../../../../constants.js';
+import {DungeonMap} from '../../../../dungeonmap.js';
+import {AddKillZoneMapState} from '../../../../mapstate/addkillzonemapstate.js';
+import {MapObject} from '../../../../models/mapobject.js';
+import {Signalable} from '../../../../signalable.js';
+
+export class PullWorkBench extends Signalable {
 
     /**
      * @param {CommonMapsKillZonesSidebar} killZonesSidebar
@@ -293,12 +299,4 @@ class PullWorkBench extends Signalable {
             self.killZone.delete();
         }
     }
-}
-
-// Guarded export for the test runner (Vitest). This is a no-op in the browser,
-// where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {
-        PullWorkBench,
-    });
 }

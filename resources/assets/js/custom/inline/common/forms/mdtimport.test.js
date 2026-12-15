@@ -1,13 +1,8 @@
-// `mdtimport.js` is concatenated into a bundle in the browser and extends the bare `InlineCode` global,
-// so it must be on `globalThis` before the class body is evaluated. A real jQuery over a jsdom body stands in for
-// the import form markup.
+// A real jQuery over a jsdom body stands in for the import form markup.
+import {InlineCode} from '../../inlinecode.js';
+import {CommonFormsMdtImport} from './mdtimport.js';
 
 global.$ = global.jQuery = require('jquery');
-
-const {InlineCode}    = require('../../inlinecode');
-globalThis.InlineCode = InlineCode;
-
-const {CommonFormsMdtImport} = require('./mdtimport');
 
 const answer = {
     dungeon:                    'd',
@@ -62,7 +57,8 @@ function pasteEvent(importString) {
 
 beforeEach(() => {
     global.Handlebars = {templates: {import_string_details_template: (data) => data.details.map((detail) => detail.value).join('|')}};
-    global.getHandlebarsDefaultVariables = () => ({});
+    global.isUserAdmin = false;
+    global.csrfToken = 'csrf';
     global.lang = {get: (key) => key};
     global.refreshTooltips = () => {};
 });

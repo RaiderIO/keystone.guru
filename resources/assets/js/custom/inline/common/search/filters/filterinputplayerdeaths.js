@@ -1,4 +1,7 @@
-class SearchFilterPlayerDeaths extends SearchFilterInput {
+import {PlayerDeathsHandler} from '../../dungeonroute/handlers/playerdeathshandler.js';
+import {SearchFilterInput} from './filterinput.js';
+
+export class SearchFilterPlayerDeaths extends SearchFilterInput {
     constructor(selector, onChange, playerDeathsMin, playerDeathsMax) {
         super(selector, onChange);
 

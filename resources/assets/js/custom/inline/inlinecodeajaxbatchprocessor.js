@@ -1,3 +1,5 @@
+import {InlineCode} from './inlinecode.js';
+
 /**
  * Base class for admin tools that execute a long-running operation as a series of
  * AJAX batch requests, with a progress bar, elapsed timer, start/pause/stop controls,
@@ -22,7 +24,7 @@
  *
  * @property {Object} options
  */
-class InlineCodeAjaxBatchProcessor extends InlineCode {
+export class InlineCodeAjaxBatchProcessor extends InlineCode {
 
     activate() {
         /** @type {'idle'|'running'|'paused'|'stopped'|'completed'} */

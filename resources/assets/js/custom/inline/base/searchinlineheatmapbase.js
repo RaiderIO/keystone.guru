@@ -1,4 +1,7 @@
 // @ts-nocheck
+import {USER_ROLE_ADMIN, USER_ROLE_INTERNAL_TEAM, cookieDefaultAttributes} from '../../constants.js';
+import {SearchInlineBase} from './searchinlinebase.js';
+
 /**
  * @typedef {Object} HeatmapSearchBaseOptions
  * @property {String} stateCookie
@@ -40,7 +43,7 @@
  *
  * @property {HeatmapSearchBaseOptions} options
  */
-class SearchInlineHeatmapBase extends SearchInlineBase {
+export class SearchInlineHeatmapBase extends SearchInlineBase {
     constructor(id, bladePath, options) {
         super(new SearchHandlerHeatmap($.extend({}, {
             loaderSelector: options.loaderSelector,
@@ -260,10 +263,4 @@ class SearchInlineHeatmapBase extends SearchInlineBase {
         console.assert(this instanceof SearchInlineHeatmapBase, 'this is not a SearchInlineHeatmapBase', this);
 
     }
-}
-
-// Guarded export for the test runner (Vitest). This is a no-op in the browser,
-// where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {SearchInlineHeatmapBase});
 }

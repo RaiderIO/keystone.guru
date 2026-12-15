@@ -1,3 +1,5 @@
+import {InlineCode} from '../../inlinecode.js';
+
 /**
  @typedef {Object} CommonCollectionPublishRoutesConfirmOptions
  @property {string} modalSelector
@@ -13,7 +15,7 @@
  *
  * @property {CommonCollectionPublishRoutesConfirmOptions} options
  */
-class CommonCollectionPublishRoutesConfirm extends InlineCode {
+export class CommonCollectionPublishRoutesConfirm extends InlineCode {
 
     activate() {
         super.activate();
@@ -59,10 +61,4 @@ class CommonCollectionPublishRoutesConfirm extends InlineCode {
             },
         });
     }
-}
-
-// Guarded export for the test runner (Vitest). This is a no-op in the browser,
-// where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {CommonCollectionPublishRoutesConfirm});
 }

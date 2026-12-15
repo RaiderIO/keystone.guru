@@ -1,16 +1,10 @@
 // ---------------------------------------------------------------------------
-// `publishroutesconfirm.js` is concatenated into a bundle in the browser and references its
-// collaborators as bare globals. `$.ajax`, the Bootstrap modal and the notifications are replaced
-// per test.
+// `$.ajax`, the Bootstrap modal and the notifications are replaced per test.
 // ---------------------------------------------------------------------------
+import {CommonCollectionPublishRoutesConfirm} from './publishroutesconfirm.js';
 
 const jQuery = require('jquery');
 const Lang   = require('lang.js');
-
-const {InlineCode}    = require('../../inlinecode');
-globalThis.InlineCode = InlineCode;
-
-const {CommonCollectionPublishRoutesConfirm} = require('./publishroutesconfirm');
 
 const MESSAGES = {
     'en.js': {

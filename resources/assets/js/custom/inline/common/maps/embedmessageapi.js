@@ -1,4 +1,8 @@
 // @ts-nocheck
+import {METRIC_CATEGORY_DUNGEON_ROUTE_MDT_COPY, METRIC_TAG_MDT_COPY_EMBED} from '../../../constants.js';
+import {RouteOverlayManager} from '../../../routeoverlay/routeoverlaymanager.js';
+import {InlineCode} from '../../inlinecode.js';
+
 /**
  * @typedef {Object} CommonMapsEmbedMessageApiOptions
  * @property {boolean} mdtStringCopyEnabled
@@ -22,7 +26,7 @@
  *
  * @property {CommonMapsEmbedMessageApiOptions} options
  */
-class CommonMapsEmbedMessageApi extends InlineCode {
+export class CommonMapsEmbedMessageApi extends InlineCode {
 
     constructor(id, bladePath, options) {
         super(id, bladePath, options);
@@ -372,10 +376,4 @@ class CommonMapsEmbedMessageApi extends InlineCode {
         console.log('Applying filters', filters);
         heatmapSearchSidebar.searchWithFilters(filters);
     }
-}
-
-// Guarded export for the test runner (Vitest). This is a no-op in the browser,
-// where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {CommonMapsEmbedMessageApi});
 }

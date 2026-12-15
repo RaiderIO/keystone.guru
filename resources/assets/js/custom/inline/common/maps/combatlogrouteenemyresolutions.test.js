@@ -1,39 +1,7 @@
-import {getQueryParams} from '../../../util.js';
-
+import {SearchFilterInput} from '../search/filters/filterinput.js';
+import {SearchInlineBase} from '../../base/searchinlinebase.js';
+import {CommonMapsCombatLogRouteEnemyResolutions} from './combatlogrouteenemyresolutions.js';
 globalThis.$ = globalThis.jQuery = require('jquery');
-
-const {InlineCode} = require('../../inlinecode');
-globalThis.InlineCode = InlineCode;
-
-globalThis.getQueryParams = getQueryParams;
-
-const {SearchFilter} = require('../search/filters/filter');
-globalThis.SearchFilter = SearchFilter;
-
-const {SearchFilterPassThrough} = require('../search/filters/filterpassthrough');
-globalThis.SearchFilterPassThrough = SearchFilterPassThrough;
-
-const {SearchFilterInput} = require('../search/filters/filterinput');
-globalThis.SearchFilterInput = SearchFilterInput;
-
-const {SearchFilterInputChange} = require('../search/filters/filterinputchange');
-globalThis.SearchFilterInputChange = SearchFilterInputChange;
-
-globalThis.HEAT_COMBINE_MODE_MAX = 'max';
-
-const {SearchParams} = require('../search/searchparams');
-globalThis.SearchParams = SearchParams;
-
-const {SearchHandler} = require('../search/searchhandler');
-globalThis.SearchHandler = SearchHandler;
-
-const {SearchInlineBase} = require('../../base/searchinlinebase');
-globalThis.SearchInlineBase = SearchInlineBase;
-
-const {SearchHandlerCombatLogRouteEnemyResolutions} = require('../search/searchhandlercombatlogrouteenemyresolutions');
-globalThis.SearchHandlerCombatLogRouteEnemyResolutions = SearchHandlerCombatLogRouteEnemyResolutions;
-
-const {CommonMapsCombatLogRouteEnemyResolutions} = require('./combatlogrouteenemyresolutions');
 
 const Lang = require('lang.js');
 
@@ -119,7 +87,6 @@ describe('CommonMapsCombatLogRouteEnemyResolutions', () => {
 
         const jqXhrStub = {done: function () { return this; }, fail: function () { return this; }, abort: () => {}};
         vi.spyOn($, 'ajax').mockReturnValue(jqXhrStub);
-        globalThis.getQueryParams = getQueryParams;
         // Every search writes its filters into the address bar, which jsdom keeps for the whole file
         window.history.replaceState({}, '', '/');
     });
@@ -245,7 +212,7 @@ describe('CommonMapsCombatLogRouteEnemyResolutions', () => {
 
     test('activate_givenNpcIdsInTheUrl_restoresTheSelection', () => {
         const search = vi.spyOn(CommonMapsCombatLogRouteEnemyResolutions.prototype, '_search').mockImplementation(() => {});
-        globalThis.getQueryParams = () => ({npc_id: '123,456'});
+        window.history.replaceState({}, '', '/?npc_id=123,456');
         $('#filter_npc_id').append('<option value="123"></option><option value="456"></option><option value="789"></option>');
 
         createInstance().activate();
@@ -256,7 +223,7 @@ describe('CommonMapsCombatLogRouteEnemyResolutions', () => {
 
     test('activate_givenMetricAndMinDistanceInTheUrl_restoresBothControls', () => {
         const search = vi.spyOn(CommonMapsCombatLogRouteEnemyResolutions.prototype, '_search').mockImplementation(() => {});
-        globalThis.getQueryParams = () => ({metric: 'max', min_distance: '75'});
+        window.history.replaceState({}, '', '/?metric=max&min_distance=75');
 
         createInstance().activate();
 
@@ -268,7 +235,7 @@ describe('CommonMapsCombatLogRouteEnemyResolutions', () => {
     test('activate_givenTomSelectOnTheNpcControl_restoresThroughItSilently', () => {
         const search   = vi.spyOn(CommonMapsCombatLogRouteEnemyResolutions.prototype, '_search').mockImplementation(() => {});
         const setValue = vi.fn();
-        globalThis.getQueryParams = () => ({npc_id: '123,456'});
+        window.history.replaceState({}, '', '/?npc_id=123,456');
         $('#filter_npc_id')[0].tomselect = {setValue};
 
         createInstance().activate();

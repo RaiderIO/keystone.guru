@@ -1,4 +1,6 @@
-class SearchFilterInput extends SearchFilter {
+import {SearchFilter} from './filter.js';
+
+export class SearchFilterInput extends SearchFilter {
 
     constructor(selector, onChange, options = {}) {
         super(selector, onChange, options);
@@ -35,10 +37,4 @@ class SearchFilterInput extends SearchFilter {
     setPassThrough(value) {
         this.passThrough = value;
     }
-}
-
-// Guarded export for the test runner (Vitest). This is a no-op in the browser,
-// where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {SearchFilterInput});
 }

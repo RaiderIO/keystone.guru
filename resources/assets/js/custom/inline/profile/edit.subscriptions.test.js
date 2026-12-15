@@ -1,9 +1,7 @@
+import {installFakeNoty, shownTexts} from '../../../test/noty.js';
+import {ProfileEdit} from './edit.js';
+
 globalThis.$ = globalThis.jQuery = require('jquery');
-
-const {InlineCode} = require('../inlinecode');
-globalThis.InlineCode = InlineCode;
-
-const {ProfileEdit} = require('./edit');
 
 const options = {
     subscriptionsTableSelector: '#profile_subscriptions_table',
@@ -32,15 +30,17 @@ function buildProfileEdit() {
 }
 
 describe('ProfileEdit._setupSubscriptions', () => {
+    let notifications;
+
     beforeEach(() => {
         globalThis.lang = {get: (key) => key};
-        globalThis.showSuccessNotification = vi.fn();
-        globalThis.defaultAjaxErrorFn = vi.fn();
+        notifications = installFakeNoty();
     });
 
     afterEach(() => {
         vi.restoreAllMocks();
         document.body.innerHTML = '';
+        delete globalThis.Noty;
     });
 
     it('click_givenTwoFollows_deletesTheFollowAndRemovesOnlyThatRow', () => {
@@ -56,7 +56,7 @@ describe('ProfileEdit._setupSubscriptions', () => {
         expect(ajaxSpy).toHaveBeenCalledWith(expect.objectContaining({type: 'DELETE', url: '/ajax/profile/first/follow'}));
         expect($('.profile_subscription_unfollow').map((i, el) => $(el).data('unfollow-url')).get()).toEqual(['/ajax/profile/second/follow']);
         expect($('#profile_subscriptions_empty').css('display')).toBe('none');
-        expect(showSuccessNotification).toHaveBeenCalledWith('js.creator_follow_removed_success');
+        expect(shownTexts(notifications, 'success')).toEqual(['js.creator_follow_removed_success']);
     });
 
     it('click_givenTheLastFollow_hidesTheTableAndShowsTheEmptyState', () => {
@@ -85,6 +85,7 @@ describe('ProfileEdit._setupSubscriptions', () => {
         // Assert
         expect($('.profile_subscription_unfollow').length).toBe(1);
         expect($('.profile_subscription_unfollow').prop('disabled')).toBe(false);
-        expect(defaultAjaxErrorFn).toHaveBeenCalled();
+        expect(shownTexts(notifications, 'error')).toHaveLength(1);
+        expect(shownTexts(notifications, 'success')).toEqual([]);
     });
 });

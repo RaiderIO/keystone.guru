@@ -1,3 +1,5 @@
+import {InlineCode} from '../inlinecode.js';
+
 /**
  * @typedef {Object} ModalActiveOptions
  * @property {string} id
@@ -6,7 +8,7 @@
 /**
  * @property {ModalActiveOptions} options
  */
-class ModalActive extends InlineCode {
+export class ModalActive extends InlineCode {
 
     activate() {
         super.activate();

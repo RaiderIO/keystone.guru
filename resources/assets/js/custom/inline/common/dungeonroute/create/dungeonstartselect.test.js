@@ -1,6 +1,5 @@
 // ---------------------------------------------------------------------------
-// CommonDungeonRouteCreateDungeonStartSelect is a global-script style class: it extends the bare
-// global `InlineCode` and uses `$`/`jQuery` and `refreshSelectPickers` (stubbed here with a spy - the
+// CommonDungeonRouteCreateDungeonStartSelect uses `$`/`jQuery` and `refreshSelectPickers` (stubbed here with a spy - the
 // real Tom Select integration is exercised by the full-form integration suite at
 // custom/inline/common/forms/createroute.serialization.test.js) at runtime.
 //
@@ -9,15 +8,13 @@
 // test/fixtures/createRouteForm.js: RETAIL_DUNGEON_ALPHA_ID has exactly one start (stays hidden/
 // untouched), RETAIL_DUNGEON_BETA_ID has three (exercises the rebuild-and-show branch).
 // ---------------------------------------------------------------------------
+import {InlineCode} from '../../../inlinecode.js';
+import {CommonDungeonRouteCreateDungeonStartSelect} from './dungeonstartselect.js';
 
 globalThis.$ = globalThis.jQuery = require('jquery');
 
-const {InlineCode} = require('../../../inlinecode');
-globalThis.InlineCode = InlineCode;
-
 globalThis.refreshSelectPickers = vi.fn();
 
-const {CommonDungeonRouteCreateDungeonStartSelect} = require('./dungeonstartselect');
 const {
     RETAIL_DUNGEON_ALPHA_ID,
     RETAIL_DUNGEON_BETA_ID,

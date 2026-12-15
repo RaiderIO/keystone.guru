@@ -10,7 +10,7 @@
  * A side drawer used as a dialog: it opens, the user does something in its body, and confirms or dismisses it. The
  * drawer's markup and what happens in its body belong to whoever creates one; this only runs the dialog around it.
  */
-class DrawerDialog {
+export class DrawerDialog {
 
     /**
      * @param {DrawerDialogOptions} options
@@ -109,10 +109,4 @@ class DrawerDialog {
     trigger(name, parameters) {
         $(this.options.drawerSelector).trigger(name, parameters);
     }
-}
-
-// Guarded export for the test runner (Vitest). This is a no-op in the browser,
-// where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {DrawerDialog});
 }

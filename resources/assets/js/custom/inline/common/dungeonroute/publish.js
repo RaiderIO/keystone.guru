@@ -1,4 +1,9 @@
 // @ts-nocheck
+import {PUBLISHED_STATE_UNPUBLISHED} from '../../../constants.js';
+import {KillZoneMapObjectGroup} from '../../../mapobjectgroups/killzonemapobjectgroup.js';
+import {getKillZoneMapObjectGroup} from '../../../util.js';
+import {InlineCode} from '../../inlinecode.js';
+
 /**
  * @typedef {Object} CommonDungeonRoutePublishOptions
  * @property {string} publishSelector The server-rendered common.forms.publishedstate select.
@@ -8,7 +13,7 @@
 /**
  * @property {CommonDungeonRoutePublishOptions} options
  */
-class CommonDungeonRoutePublish extends InlineCode {
+export class CommonDungeonRoutePublish extends InlineCode {
     activate() {
         super.activate();
 

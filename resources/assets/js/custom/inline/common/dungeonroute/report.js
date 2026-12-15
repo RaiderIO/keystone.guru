@@ -1,4 +1,6 @@
 // @ts-nocheck
+import {InlineCode} from '../../inlinecode.js';
+
 /**
  * @typedef {Object} CommonDungeonRouteReportOptions
  * @property {string} selectorRoot
@@ -8,7 +10,7 @@
 /**
  * @property {CommonDungeonRouteReportOptions} options
  */
-class CommonDungeonRouteReport extends InlineCode {
+export class CommonDungeonRouteReport extends InlineCode {
     activate() {
         super.activate();
         let self = this;
@@ -65,10 +67,4 @@ class CommonDungeonRouteReport extends InlineCode {
             }
         });
     }
-}
-
-// Guarded export for the test runner (Vitest). This is a no-op in the browser,
-// where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {CommonDungeonRouteReport});
 }

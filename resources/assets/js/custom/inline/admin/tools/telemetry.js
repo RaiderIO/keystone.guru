@@ -1,4 +1,6 @@
 // @ts-nocheck
+import {InlineCode} from '../../inlinecode.js';
+
 /**
  * @typedef {Object} AdminToolsTelemetryOptions
  * @property {string} dataUrl
@@ -14,7 +16,7 @@
 /**
  * @property {AdminToolsTelemetryOptions} options
  */
-class AdminToolsTelemetry extends InlineCode {
+export class AdminToolsTelemetry extends InlineCode {
 
     /**
      * Chart.js has no categorical palette of its own, so lines are coloured by their index in this list. Ten

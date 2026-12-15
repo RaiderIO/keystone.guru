@@ -1,8 +1,10 @@
+import {SearchHandler} from './searchhandler.js';
+
 /**
  * Lists routes through /ajax/routes, which speaks the DataTables server-side protocol: the filters' flat search params
  * are turned into the columns, paging and extra parameters that endpoint reads.
  */
-class SearchHandlerDungeonRoutePicker extends SearchHandler {
+export class SearchHandlerDungeonRoutePicker extends SearchHandler {
     getSearchUrl() {
         console.assert(this instanceof SearchHandlerDungeonRoutePicker, 'this is not a SearchHandlerDungeonRoutePicker', this);
 
@@ -50,10 +52,4 @@ class SearchHandlerDungeonRoutePicker extends SearchHandler {
             with_pull_forces: 1,
         }, this.options.sourceParameters, this.options.lockedParameters);
     }
-}
-
-// Guarded export for the test runner (Vitest). This is a no-op in the browser,
-// where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {SearchHandlerDungeonRoutePicker});
 }

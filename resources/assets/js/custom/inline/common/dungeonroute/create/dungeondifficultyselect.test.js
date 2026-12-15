@@ -1,6 +1,5 @@
 // ---------------------------------------------------------------------------
-// CommonDungeonRouteCreateDungeonDifficultySelect is a global-script style class: it extends the
-// bare global `InlineCode` and uses `$`/`jQuery`, `lang.get` (stubbed by test/setup.js to return the
+// CommonDungeonRouteCreateDungeonDifficultySelect uses `$`/`jQuery`, `lang.get` (stubbed by test/setup.js to return the
 // translation key) and `refreshSelectPickers` (stubbed here with a spy - the real Tom Select
 // integration is exercised by the full-form integration suite at
 // custom/inline/common/forms/createroute.serialization.test.js) at runtime.
@@ -10,15 +9,13 @@
 // scenarios line up with the shared fixture (SSC-like: both difficulties enabled; TK-like: only
 // 25-man enabled).
 // ---------------------------------------------------------------------------
+import {InlineCode} from '../../../inlinecode.js';
+import {CommonDungeonRouteCreateDungeonDifficultySelect} from './dungeondifficultyselect.js';
 
 globalThis.$ = globalThis.jQuery = require('jquery');
 
-const {InlineCode} = require('../../../inlinecode');
-globalThis.InlineCode = InlineCode;
-
 globalThis.refreshSelectPickers = vi.fn();
 
-const {CommonDungeonRouteCreateDungeonDifficultySelect} = require('./dungeondifficultyselect');
 const {
     CLASSIC_DUNGEON_SSC_ID,
     CLASSIC_DUNGEON_TK_ID,

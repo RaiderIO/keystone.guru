@@ -1,4 +1,6 @@
-class SearchFilterAffixes extends SearchFilterImageSelect {
+import {SearchFilterImageSelect} from './filterimageselect.js';
+
+export class SearchFilterAffixes extends SearchFilterImageSelect {
     constructor(selector, onChange) {
         super(selector, onChange);
     }

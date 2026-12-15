@@ -1,4 +1,6 @@
 // @ts-nocheck
+import {InlineCode} from '../../inlinecode.js';
+
 /**
  @typedef {Object} CommonCollectionDetailsOptions
  @property {string} formSelector           The details form; its fields sit outside it and name it through their form attribute.
@@ -28,7 +30,7 @@
  *
  * @property {CommonCollectionDetailsOptions} options
  */
-class CommonCollectionDetails extends InlineCode {
+export class CommonCollectionDetails extends InlineCode {
 
     activate() {
         super.activate();
@@ -188,10 +190,4 @@ class CommonCollectionDetails extends InlineCode {
             refreshSelectPickers();
         }
     }
-}
-
-// Guarded export for the test runner (Vitest). This is a no-op in the browser,
-// where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {CommonCollectionDetails});
 }

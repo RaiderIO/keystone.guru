@@ -1,3 +1,5 @@
+import {InlineCode} from '../../inlinecode.js';
+
 /**
  @typedef {Object} CommonModalMappingVersionOptions
  @property {string} saveMappingVersionSelector
@@ -17,7 +19,7 @@
 /**
  * @property {CommonModalMappingVersionOptions} options
  */
-class CommonModalMappingVersion extends InlineCode {
+export class CommonModalMappingVersion extends InlineCode {
 
     activate() {
         // Save settings in the modal

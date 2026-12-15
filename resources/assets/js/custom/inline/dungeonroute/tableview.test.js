@@ -1,10 +1,4 @@
-const {
-    ProfileTableView,
-    UserProfileTableView,
-    FavoritesTableView,
-    TeamTableView,
-    TeamRoutePublishingTableView,
-} = require('./tableview');
+import {ProfileTableView, UserProfileTableView, FavoritesTableView, TeamTableView, TeamRoutePublishingTableView} from './tableview.js';
 
 /**
  * Bootstrap's display utilities hide a cell with `d-none` and show it again from a breakpoint

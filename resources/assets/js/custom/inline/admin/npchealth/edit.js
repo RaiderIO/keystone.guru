@@ -1,4 +1,7 @@
 // @ts-nocheck
+import {AFFIX_FORTIFIED, AFFIX_TYRANNICAL, c, cookieDefaultAttributes} from '../../../constants.js';
+import {InlineCode} from '../../inlinecode.js';
+
 /**
  * @typedef {Object} AdminNpcHealthEditOptions
  * @property {string} healthSelector
@@ -13,7 +16,7 @@
 /**
  * @property {AdminNpcHealthEditOptions} options
  */
-class AdminNpcHealthEdit extends InlineCode {
+export class AdminNpcHealthEdit extends InlineCode {
 
     activate() {
         let self = this;

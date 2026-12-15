@@ -1,5 +1,4 @@
-const {DungeonStrip} = require('./dungeonstrip');
-const {DungeonSheet} = require('./dungeonsheet');
+import {DungeonStrip} from './dungeonstrip.js';
 
 describe('DungeonStrip', () => {
     const messages = {
@@ -8,11 +7,8 @@ describe('DungeonStrip', () => {
         'js.dungeon_strip_view_share': ':percent% of top views',
     };
     const originalLang = globalThis.lang;
-    const originalDungeonSheet = globalThis.DungeonSheet;
 
     beforeEach(() => {
-        // The strip filters with the mobile sheet's matcher, which the bundle has loaded alongside it
-        globalThis.DungeonSheet = DungeonSheet;
         globalThis.lang = {
             get: (key, replacements = {}) => Object.entries(replacements)
                 .reduce((message, [name, value]) => message.replace(`:${name}`, value), messages[key] ?? key),
@@ -21,7 +17,6 @@ describe('DungeonStrip', () => {
 
     afterEach(() => {
         globalThis.lang = originalLang;
-        globalThis.DungeonSheet = originalDungeonSheet;
         vi.useRealTimers();
     });
 

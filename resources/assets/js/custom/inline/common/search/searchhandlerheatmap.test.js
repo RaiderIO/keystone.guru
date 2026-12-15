@@ -1,5 +1,4 @@
-global.SearchHandler = require('./searchhandler').SearchHandler;
-const {SearchHandlerHeatmap} = require('./searchhandlerheatmap');
+import {SearchHandlerHeatmap} from './searchhandlerheatmap.js';
 
 describe('SearchHandlerHeatmap loaderFn', () => {
     let runCountTemplate;
@@ -9,8 +8,9 @@ describe('SearchHandlerHeatmap loaderFn', () => {
         runCountTemplate = vi.fn(() => 'run count snackbar');
         addSnackbar = vi.fn(() => 'snackbar-id');
         global.Handlebars = {templates: {map_heatmapsearch_run_count: runCountTemplate}};
-        global.getHandlebarsDefaultVariables = () => ({});
-        global.getState = () => ({removeSnackbar: vi.fn(), addSnackbar: addSnackbar});
+        global.isUserAdmin = false;
+        global.csrfToken = 'csrf';
+        global.getState = () => ({removeSnackbar: vi.fn(), addSnackbar: addSnackbar, isMapAdmin: () => false});
         global.lang = {get: (key, replacements) => `${key}:${replacements?.count}`};
         global.$ = {...global.$, extend: (target, ...sources) => Object.assign(target, ...sources)};
     });
@@ -24,7 +24,7 @@ describe('SearchHandlerHeatmap loaderFn', () => {
 
         // Assert
         expect(loaderFn).not.toThrow();
-        expect(runCountTemplate).toHaveBeenCalledWith({run_count: 'js.run_count_label:12'});
+        expect(runCountTemplate).toHaveBeenCalledWith(expect.objectContaining({run_count: 'js.run_count_label:12'}));
         expect(addSnackbar).toHaveBeenCalledWith('run count snackbar', {compact: true});
     });
 
@@ -36,6 +36,6 @@ describe('SearchHandlerHeatmap loaderFn', () => {
         searchHandler.options.loaderFn(false, '{"run_count": 7}', {});
 
         // Assert
-        expect(runCountTemplate).toHaveBeenCalledWith({run_count: 'js.run_count_label:7'});
+        expect(runCountTemplate).toHaveBeenCalledWith(expect.objectContaining({run_count: 'js.run_count_label:7'}));
     });
 });

@@ -1,20 +1,12 @@
 // ---------------------------------------------------------------------------
-// These files are concatenated into a bundle in the browser, so they reference
-// collaborators as bare globals. InlineManager instantiates the class its registry
-// maps a bladePath to; in the browser that registry is INLINE_CODE_CLASSES from
-// inlineregistry.js. To exercise InlineManager in isolation:
-//
-//   1. Require inlinecode.js first; its guarded export makes InlineCode available,
-//      and we also put it on globalThis so inlinemanager.js can reference it as a
-//      bare global (as it does in the browser bundle).
-//   2. Require inlinemanager.js; its guarded export makes InlineManager available.
-//   3. Pass each manager a registry of minimal stub classes.
+// InlineManager instantiates the class its registry maps a bladePath to; in the browser that registry is
+// INLINE_CODE_CLASSES from inlineregistry.js. To exercise InlineManager in isolation, each manager gets a registry of
+// minimal stub classes.
 // ---------------------------------------------------------------------------
-
-const {InlineCode}    = require('./inlinecode');
-globalThis.InlineCode = InlineCode;
-
-const {InlineManager} = require('./inlinemanager');
+import {CommonFormsPasswordInput} from './common/forms/passwordinput.js';
+import {InlineCode} from './inlinecode.js';
+import {InlineManager} from './inlinemanager.js';
+import {INLINE_CODE_CLASSES} from './inlineregistry.js';
 
 class SomePage extends InlineCode {}
 class ParentPage extends InlineCode {}
@@ -88,16 +80,16 @@ describe('InlineManager.init', () => {
             .toThrow('No inline code class registered for constructor');
     });
 
-    it('init_givenNoRegistryArgument_usesInlineCodeClassesGlobal', () => {
-        globalThis.INLINE_CODE_CLASSES = {'global/page': SomePage};
-        try {
-            const manager = new InlineManager();
+    it('init_givenNoRegistryArgument_usesTheInlineRegistry', () => {
+        // Arrange
+        const manager = new InlineManager();
 
-            expect(manager._registry).toBe(globalThis.INLINE_CODE_CLASSES);
-            expect(manager.init('id1', 'global/page', {})).toBeInstanceOf(SomePage);
-        } finally {
-            delete globalThis.INLINE_CODE_CLASSES;
-        }
+        // Act
+        const result = manager.init('id1', 'common/forms/passwordinput', {});
+
+        // Assert
+        expect(manager._registry).toBe(INLINE_CODE_CLASSES);
+        expect(result).toBeInstanceOf(CommonFormsPasswordInput);
     });
 });
 

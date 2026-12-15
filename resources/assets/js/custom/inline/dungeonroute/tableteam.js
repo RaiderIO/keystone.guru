@@ -1,5 +1,5 @@
 // @ts-nocheck
-class DungeonRouteTableTeam {
+export class DungeonRouteTableTeam {
     constructor(dungeonrouteTable) {
         /** @type DungeonRouteTable */
         this._dungeonrouteTable = dungeonrouteTable;
@@ -41,8 +41,4 @@ class DungeonRouteTableTeam {
             console.error('Unable to remove from team, team ID not set!');
         }
     }
-}
-
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {DungeonRouteTableTeam});
 }

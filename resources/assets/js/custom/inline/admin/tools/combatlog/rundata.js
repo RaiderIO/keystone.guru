@@ -1,3 +1,5 @@
+import {InlineCodeAjaxBatchProcessor} from '../../../inlinecodeajaxbatchprocessor.js';
+
 /**
  * @typedef {Object} AdminToolsCombatLogRunDataOptions
  * @property {string} pruneBatchUrl
@@ -19,7 +21,7 @@
 /**
  * @property {AdminToolsCombatLogRunDataOptions} options
  */
-class AdminToolsCombatLogRunData extends InlineCodeAjaxBatchProcessor {
+export class AdminToolsCombatLogRunData extends InlineCodeAjaxBatchProcessor {
 
     activate() {
         this._chunks       = [];
