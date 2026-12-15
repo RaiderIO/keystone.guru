@@ -65,13 +65,13 @@ class SpellDescriptionImportService implements SpellDescriptionImportServiceInte
         $build ??= $this->wagoToolsService->getLatestBuild($product);
 
         if ($build === null) {
-            $this->log->importDescriptionsUnknownBuild($product);
+            $this->log->importDescriptionsUnknownBuild(product: $product);
 
             return null;
         }
 
         try {
-            $this->log->importDescriptionsStart($product, $build, $gameVersionId);
+            $this->log->importDescriptionsStart(product: $product, build: $build, gameVersionId: $gameVersionId);
 
             // A build belongs to one game client, so only the spells of that client's game version are
             // its business - a retail build knows nothing about the spells of the classic ones.
@@ -87,7 +87,7 @@ class SpellDescriptionImportService implements SpellDescriptionImportServiceInte
             // A build whose Spell table has nothing to say about any spell we know is not a build we can
             // import - carrying on would clear every description we have on the strength of a bad file.
             if ($templates->described === [] && $spells->isNotEmpty()) {
-                $this->log->importDescriptionsNoDescriptionsFound($product, $build);
+                $this->log->importDescriptionsNoDescriptionsFound(product: $product, build: $build);
 
                 return null;
             }
@@ -197,13 +197,13 @@ class SpellDescriptionImportService implements SpellDescriptionImportServiceInte
         } catch (WagoToolsDownloadException $exception) {
             // A build whose client has no PvpTalent table at all (the classic products) says nothing
             // about PvP talents either way, so nothing about ours may change on the strength of it
-            $this->log->persistPvpTalentFlagsTableUnavailable($build, $exception->getMessage());
+            $this->log->persistPvpTalentFlagsTableUnavailable(build: $build, message: $exception->getMessage());
 
             return;
         }
 
         if ($pvpTalentSpellIds === []) {
-            $this->log->persistPvpTalentFlagsNoRows($build);
+            $this->log->persistPvpTalentFlagsNoRows(build: $build);
 
             return;
         }
@@ -223,7 +223,7 @@ class SpellDescriptionImportService implements SpellDescriptionImportServiceInte
             ->where('is_pvp_talent', true)
             ->update(['is_pvp_talent' => false]);
 
-        $this->log->persistPvpTalentFlagsDone($build, count($ids), $flaggedCount, $unflaggedCount);
+        $this->log->persistPvpTalentFlagsDone(build: $build, pvpTalentSpellCount: count($ids), flaggedCount: $flaggedCount, unflaggedCount: $unflaggedCount);
     }
 
     /**
@@ -435,7 +435,7 @@ class SpellDescriptionImportService implements SpellDescriptionImportServiceInte
             // English pass has already refused that case for the build as a whole, so here it is this
             // one locale that is skipped rather than everything it would otherwise delete.
             if ($templates->described === [] && $spells->isNotEmpty()) {
-                $this->log->importTranslationsLocaleEmpty($locale->value);
+                $this->log->importTranslationsLocaleEmpty(locale: $locale->value);
 
                 continue;
             }

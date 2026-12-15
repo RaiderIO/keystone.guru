@@ -2,42 +2,38 @@
 
 namespace App\Service\Wowhead\Logging;
 
-use Throwable;
+use App\Logging\Attributes\LogEvent;
+use App\Logging\EventStructuredLoggingInterface;
+use Monolog\Level;
 
-interface WowheadServiceLoggingInterface
+/**
+ * @method void getNpcHealthHtmlParsingException(\Throwable $ex)
+ * @method void downloadMissingSpellIconsStart()
+ * @method void downloadMissingSpellIconsEnd()
+ * @method void getSpellDataSpellDoesNotExist(string $gameVersion, int $spellId)
+ * @method void downloadSpellIconDownloadResult(string $targetFilePath, bool $result)
+ * @method void getSpellDataIconNameNotFound(string $line, string $jsonString)
+ * @method void getSpellDataIconNameSpellIdDoesNotMatch(string $line, array<string, mixed> $json, int $spellId)
+ * @method void getSpellDataSpellSchoolNotFound(string $schoolsStr, string $school)
+ * @method void getSpellDataSpellDispelTypeNotFound(string $dispelType)
+ * @method void getSpellDataDataNotSet(bool $mechanicSet, bool $schoolSet, bool $dispelTypeSet, bool $castTimeSet, bool $durationSet)
+ * @method void getSpellTooltipTextInvalidResponse(int $spellId)
+ * @method void getNpcDataNotFound(int $npcId)
+ * @method void getNpcDataInvalidJson(int $npcId, string $json)
+ */
+#[LogEvent('getNpcHealthHtmlParsingException', Level::Error)]
+#[LogEvent('downloadMissingSpellIconsStart')]
+#[LogEvent('downloadMissingSpellIconsEnd')]
+#[LogEvent('getSpellDataSpellDoesNotExist', Level::Warning)]
+#[LogEvent('downloadSpellIconDownloadResult', Level::Debug)]
+#[LogEvent('getSpellDataIconNameNotFound', Level::Info)]
+#[LogEvent('getSpellDataIconNameSpellIdDoesNotMatch', Level::Warning)]
+#[LogEvent('getSpellDataSpellSchoolNotFound', Level::Error)]
+#[LogEvent('getSpellDataSpellDispelTypeNotFound', Level::Error)]
+#[LogEvent('getSpellDataDataNotSet', Level::Warning)]
+#[LogEvent('getSpellTooltipTextInvalidResponse', Level::Warning)]
+#[LogEvent('getNpcDataNotFound', Level::Warning)]
+#[LogEvent('getNpcDataInvalidJson', Level::Warning)]
+interface WowheadServiceLoggingInterface extends EventStructuredLoggingInterface
 {
-    public function getNpcHealthHtmlParsingException(Throwable $ex): void;
-
-    public function downloadMissingSpellIconsStart(): void;
-
-    public function downloadMissingSpellIconsEnd(): void;
-
-    public function downloadSpellIconDownloadResult(string $targetFilePath, bool $result): void;
-
-    public function getSpellDataSpellDoesNotExist(string $gameVersion, int $spellId): void;
-
-    public function getSpellDataIconNameNotFound(string $line, string $jsonString): void;
-
-    /**
-     * @param array<string, mixed> $json
-     */
-    public function getSpellDataIconNameSpellIdDoesNotMatch(string $line, array $json, int $spellId): void;
-
-    public function getSpellDataSpellSchoolNotFound(string $schoolsStr, string $school): void;
-
-    public function getSpellDataSpellDispelTypeNotFound(string $dispelType): void;
-
-    public function getSpellDataDataNotSet(
-        bool $mechanicSet,
-        bool $schoolSet,
-        bool $dispelTypeSet,
-        bool $castTimeSet,
-        bool $durationSet,
-    ): void;
-
-    public function getSpellTooltipTextInvalidResponse(int $spellId): void;
-
-    public function getNpcDataNotFound(int $npcId): void;
-
-    public function getNpcDataInvalidJson(int $npcId, string $json): void;
 }

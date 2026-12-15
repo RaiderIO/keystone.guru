@@ -41,7 +41,7 @@ class SpellTuningDiffService implements SpellTuningDiffServiceInterface
             ));
         }
 
-        $this->log->diffStart($from->build, $to->build, $from->gameVersionId);
+        $this->log->diffStart(fromBuild: $from->build, toBuild: $to->build, gameVersionId: $from->gameVersionId);
 
         try {
             $changes  = [];
@@ -57,7 +57,7 @@ class SpellTuningDiffService implements SpellTuningDiffServiceInterface
 
                 $spellChanges = $this->diffSpell($oldSpell, $newSpell);
                 if ($spellChanges !== []) {
-                    $this->log->diffSpellChanged($spellId, count($spellChanges));
+                    $this->log->diffSpellChanged(spellId: $spellId, changeCount: count($spellChanges));
                     array_push($changes, ...$spellChanges);
                 }
             }
@@ -70,7 +70,7 @@ class SpellTuningDiffService implements SpellTuningDiffServiceInterface
 
     public function store(SpellTuningDiffResult $result, ?Carbon $toBuildReleasedAt = null): int
     {
-        $this->log->storeStart($result->fromBuild, $result->toBuild, $result->gameVersionId, count($result->changes));
+        $this->log->storeStart(fromBuild: $result->fromBuild, toBuild: $result->toBuild, gameVersionId: $result->gameVersionId, changeCount: count($result->changes));
 
         try {
             // A failed lookup on a re-run must not wipe the date an earlier run already recorded

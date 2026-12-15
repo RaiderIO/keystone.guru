@@ -32,7 +32,7 @@ class SpellDescriptionPatchCheckService implements SpellDescriptionPatchCheckSer
 
     public function checkForPatch(string $product, string $gameVersionKey, int $gameVersionId): void
     {
-        $this->log->checkForPatchStart($product, $gameVersionKey, $gameVersionId);
+        $this->log->checkForPatchStart(product: $product, gameVersionKey: $gameVersionKey, gameVersionId: $gameVersionId);
 
         try {
             $latestBuild = $this->wagoToolsService->getLatestBuild($product);
@@ -40,7 +40,7 @@ class SpellDescriptionPatchCheckService implements SpellDescriptionPatchCheckSer
             // wago.tools was unreachable, or its response could not be parsed - WagoToolsService already
             // logged the specifics. A missed reminder is recoverable; filing on a bad read is not.
             if ($latestBuild === null) {
-                $this->log->checkForPatchUnknownBuild($product);
+                $this->log->checkForPatchUnknownBuild(product: $product);
 
                 return;
             }
@@ -48,14 +48,14 @@ class SpellDescriptionPatchCheckService implements SpellDescriptionPatchCheckSer
             $lastImportedBuild = $this->spellDescriptionImportStateRepository->findLastImportedBuild($gameVersionId);
 
             if ($latestBuild === $lastImportedBuild) {
-                $this->log->checkForPatchUpToDate($latestBuild);
+                $this->log->checkForPatchUpToDate(build: $latestBuild);
 
                 return;
             }
 
             // Never fall back to the main connection: it authenticates as a person, so the reminder would post in their name
             if (empty(config(sprintf('github.connections.%s.token', self::GITHUB_CONNECTION)))) {
-                $this->log->checkForPatchBotTokenMissing($latestBuild, self::GITHUB_CONNECTION);
+                $this->log->checkForPatchBotTokenMissing(build: $latestBuild, connection: self::GITHUB_CONNECTION);
 
                 return;
             }
@@ -66,7 +66,7 @@ class SpellDescriptionPatchCheckService implements SpellDescriptionPatchCheckSer
             $committedBuild = $this->findCommittedBuild($gameVersionId, $owner, $repository);
 
             if ($latestBuild === $committedBuild) {
-                $this->log->checkForPatchCommittedStateUpToDate($latestBuild, $lastImportedBuild);
+                $this->log->checkForPatchCommittedStateUpToDate(build: $latestBuild, lastImportedBuild: $lastImportedBuild);
 
                 return;
             }
@@ -95,7 +95,7 @@ class SpellDescriptionPatchCheckService implements SpellDescriptionPatchCheckSer
             $contents = $repoApi->contents()->download($owner, $repository, self::COMMITTED_IMPORT_STATE_PATH);
 
             if (!is_string($contents) || $contents === '') {
-                $this->log->checkForPatchCommittedStateUnreadable('empty response');
+                $this->log->checkForPatchCommittedStateUnreadable(error: 'empty response');
 
                 return null;
             }
@@ -107,14 +107,14 @@ class SpellDescriptionPatchCheckService implements SpellDescriptionPatchCheckSer
             $build = $decoded[$gameVersionId]['build'] ?? null;
 
             if (!is_string($build) || $build === '') {
-                $this->log->checkForPatchCommittedStateUnreadable(sprintf('no build recorded for game version %d', $gameVersionId));
+                $this->log->checkForPatchCommittedStateUnreadable(error: sprintf('no build recorded for game version %d', $gameVersionId));
 
                 return null;
             }
 
             return $build;
         } catch (Throwable $exception) {
-            $this->log->checkForPatchCommittedStateUnreadable($exception->getMessage());
+            $this->log->checkForPatchCommittedStateUnreadable(error: $exception->getMessage());
 
             return null;
         }
@@ -128,7 +128,7 @@ class SpellDescriptionPatchCheckService implements SpellDescriptionPatchCheckSer
             $existingIssueNumber = $this->findOpenIssueNumber($owner, $repository, $build);
 
             if ($existingIssueNumber !== null) {
-                $this->log->checkForPatchIssueAlreadyOpen($build, $existingIssueNumber);
+                $this->log->checkForPatchIssueAlreadyOpen(build: $build, issueNumber: $existingIssueNumber);
 
                 return;
             }
@@ -141,12 +141,12 @@ class SpellDescriptionPatchCheckService implements SpellDescriptionPatchCheckSer
                 'body'  => $this->getIssueBody($build, $previousBuild, $gameVersionKey),
             ]);
 
-            $this->log->checkForPatchIssueFiled($build, $previousBuild, (int)($createdIssue['number'] ?? 0));
+            $this->log->checkForPatchIssueFiled(build: $build, previousBuild: $previousBuild, issueNumber: (int)($createdIssue['number'] ?? 0));
         } catch (Throwable $exception) {
             // Covers both GitHub API errors (Github\Exception\ExceptionInterface) and transport failures
             // (DNS, connect timeout - PSR-18 exceptions that don't implement it). Either way, the same
             // "a missed reminder is recoverable" rule applies as it does to a wago.tools failure above.
-            $this->log->checkForPatchGithubRequestFailed($exception->getMessage());
+            $this->log->checkForPatchGithubRequestFailed(error: $exception->getMessage());
         }
     }
 

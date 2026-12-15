@@ -121,7 +121,7 @@ class WowheadService implements WowheadServiceInterface
                     }
                 }
             } catch (ChildNotFoundException|StrictException|LogicalException|ContentLengthException|CircularException|NotLoadedException $ex) {
-                $this->log->getNpcHealthHtmlParsingException($ex);
+                $this->log->getNpcHealthHtmlParsingException(ex: $ex);
             }
         }
 
@@ -184,7 +184,7 @@ class WowheadService implements WowheadServiceInterface
             $targetFilePath,
         );
 
-        $this->log->downloadSpellIconDownloadResult($targetFilePath, $result);
+        $this->log->downloadSpellIconDownloadResult(targetFilePath: $targetFilePath, result: $result);
 
         return $result;
     }
@@ -197,14 +197,14 @@ class WowheadService implements WowheadServiceInterface
     public function getNpcData(int $npcId, string $html): ?NpcDataResult
     {
         if (!preg_match(sprintf(self::IDENTIFYING_REGEX_NPC_DATA, $npcId), $html, $matches)) {
-            $this->log->getNpcDataNotFound($npcId);
+            $this->log->getNpcDataNotFound(npcId: $npcId);
 
             return null;
         }
 
         $data = json_decode($matches[1], true);
         if (!is_array($data) || !is_string($data['name'] ?? null) || $data['name'] === '') {
-            $this->log->getNpcDataInvalidJson($npcId, $matches[1]);
+            $this->log->getNpcDataInvalidJson(npcId: $npcId, json: $matches[1]);
 
             return null;
         }
@@ -248,7 +248,7 @@ class WowheadService implements WowheadServiceInterface
 
             // Check if the spell was removed
             if (str_contains($line, sprintf(self::IDENTIFYING_TOKEN_SPELL_DOES_NOT_EXIST, $spellId))) {
-                $this->log->getSpellDataSpellDoesNotExist($gameVersion->key, $spellId);
+                $this->log->getSpellDataSpellDoesNotExist(gameVersion: $gameVersion->key, spellId: $spellId);
 
                 // Like, we're done, don't return anything
                 return null;
@@ -306,7 +306,7 @@ class WowheadService implements WowheadServiceInterface
                     if (isset($allSchoolsFlipped[$schoolLower])) {
                         $schoolsMask |= $allSchoolsFlipped[$schoolLower];
                     } else {
-                        $this->log->getSpellDataSpellSchoolNotFound($schoolsStr, $school);
+                        $this->log->getSpellDataSpellSchoolNotFound(schoolsStr: $schoolsStr, school: $school);
                     }
                 }
                 $schoolFound = false;
@@ -326,7 +326,7 @@ class WowheadService implements WowheadServiceInterface
                 } elseif (in_array($dispelTypeLower, SpellDispelType::values())) {
                     $dispelType = $dispelTypeLower;
                 } else {
-                    $this->log->getSpellDataSpellDispelTypeNotFound($dispelType);
+                    $this->log->getSpellDataSpellDispelTypeNotFound(dispelType: $dispelType);
 
                     $dispelType = SpellDispelType::Unknown->value;
                 }
@@ -372,7 +372,7 @@ class WowheadService implements WowheadServiceInterface
         }
 
         if (!$mechanicSet || !$schoolSet || !$dispelTypeSet || !$castTimeSet || !$durationSet) {
-            $this->log->getSpellDataDataNotSet($mechanicSet, $schoolSet, $dispelTypeSet, $castTimeSet, $durationSet);
+            $this->log->getSpellDataDataNotSet(mechanicSet: $mechanicSet, schoolSet: $schoolSet, dispelTypeSet: $dispelTypeSet, castTimeSet: $castTimeSet, durationSet: $durationSet);
         }
 
         return new SpellDataResult(
@@ -421,7 +421,7 @@ class WowheadService implements WowheadServiceInterface
         $tooltip = json_decode($response, true)['tooltip'] ?? null;
 
         if (!is_string($tooltip)) {
-            $this->log->getSpellTooltipTextInvalidResponse($spellId);
+            $this->log->getSpellTooltipTextInvalidResponse(spellId: $spellId);
 
             return null;
         }

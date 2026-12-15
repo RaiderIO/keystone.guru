@@ -18,6 +18,7 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\Exception;
 use RuntimeException;
+use Tests\Fixtures\LoggingFixtures;
 use Tests\TestCases\PublicTestCase;
 use Tests\Traits\RestoresSpellDescriptionImportState;
 
@@ -380,8 +381,8 @@ final class CheckForSpellDescriptionPatchTest extends PublicTestCase
         $this->recordImportState('12.1.0.69214');
         $this->mockLatestBuild('12.1.0.69300');
 
-        $log = $this->createMockPublic(SpellDescriptionPatchCheckServiceLoggingInterface::class);
-        $log->expects($this->once())->method('checkForPatchBotTokenMissing')->with('12.1.0.69300', 'bot');
+        $log    = $this->createStubPublic(SpellDescriptionPatchCheckServiceLoggingInterface::class);
+        $events = LoggingFixtures::recordEvents($log);
         app()->instance(SpellDescriptionPatchCheckServiceLoggingInterface::class, $log);
 
         GitHub::shouldReceive('issue')->never();
@@ -394,6 +395,8 @@ final class CheckForSpellDescriptionPatchTest extends PublicTestCase
 
             // Assert
             $this->assertSame([], $this->requestedConnections);
+            $this->assertSame(1, $events->count('checkForPatchBotTokenMissing'));
+            $this->assertSame(['build' => '12.1.0.69300', 'connection' => 'bot'], $events->context('checkForPatchBotTokenMissing'));
         } finally {
             $this->clearImportState();
         }
