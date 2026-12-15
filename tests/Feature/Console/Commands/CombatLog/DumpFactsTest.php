@@ -61,6 +61,7 @@ final class DumpFactsTest extends PublicTestCase
             'npc aura sightings'           => ['npccharacteristic_aura_sightings', []],
             'spell counters'               => ['spellcounter_counters', []],
             'immunity bypass windows'      => ['immunitybypass_windows', []],
+            'invalid utf-8 lines'          => ['invalid_utf8_lines', []],
         ];
     }
 

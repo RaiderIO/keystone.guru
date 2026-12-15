@@ -60,9 +60,9 @@ final class CreateMissingNpcFactsCollector
 
         $genericData = $parsedEvent->getGenericData();
         if ($genericData->getSourceGuidRaw() === $guid->getGuid()) {
-            $name = self::toValidUtf8($genericData->getSourceName());
+            $name = $genericData->getSourceName();
         } elseif ($genericData->getDestGuidRaw() === $guid->getGuid()) {
-            $name = self::toValidUtf8($genericData->getDestName());
+            $name = $genericData->getDestName();
         } else {
             $name = null;
         }
@@ -86,25 +86,5 @@ final class CreateMissingNpcFactsCollector
         $this->checkedNpcIds = array_fill_keys($this->summonedNpcIds, true);
 
         return $facts;
-    }
-
-    /**
-     * Replaces every maximal invalid UTF-8 subsequence with U+FFFD, as Rust's String::from_utf8_lossy does; a utf8mb4
-     * column rejects the raw bytes.
-     */
-    public static function toValidUtf8(string $value): string
-    {
-        if (mb_check_encoding($value, 'UTF-8')) {
-            return $value;
-        }
-
-        $substituteCharacter = mb_substitute_character();
-        mb_substitute_character(0xFFFD);
-
-        try {
-            return mb_scrub($value, 'UTF-8');
-        } finally {
-            mb_substitute_character($substituteCharacter);
-        }
     }
 }

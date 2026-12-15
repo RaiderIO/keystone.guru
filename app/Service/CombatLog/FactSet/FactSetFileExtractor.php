@@ -2,6 +2,7 @@
 
 namespace App\Service\CombatLog\FactSet;
 
+use App\Logic\Utils\Utf8;
 use App\Service\CombatLog\DataExtractors\CreateMissingNpc\CreateMissingNpcFactsCollector;
 use App\Service\CombatLog\DataExtractors\EncounterMechanics\EncounterMechanicFactsCollector;
 use App\Service\CombatLog\DataExtractors\ImmunityBypasses\ImmunityBypassFactsCollector;
@@ -81,6 +82,7 @@ final readonly class FactSetFileExtractor
                 if (!$isAdvancedLoggingEnabled) {
                     continue;
                 }
+                $rawEvent = Utf8::toValidUtf8($rawEvent);
 
                 $combatLogEntry = new CombatLogEntry($rawEvent);
                 $parsedEvent    = $combatLogEntry->parseEvent([], $combatLogVersion);

@@ -216,6 +216,33 @@ final class CombatLogServiceTest extends PublicTestCase
     }
 
     #[Test]
+    public function parseCombatLog_givenALineWithInvalidUtf8_passesTheCallbackTheLossyLine(): void
+    {
+        // Arrange - the invalid bytes sit in the dungeon name, a field no extractor scrubs itself
+        $filePath = sprintf('%s/keystone_test_combatlog_%d.txt', sys_get_temp_dir(), random_int(1, PHP_INT_MAX));
+        file_put_contents($filePath, "11/21/2026 18:00:00.1002  CHALLENGE_MODE_START,\"Synthetic\xC3Hold\xE2\x80\",9101,9001,12,[9,10]\n");
+
+        $passedLines = [];
+
+        try {
+            /** @var CombatLogServiceInterface $combatLogService */
+            $combatLogService = app(CombatLogServiceInterface::class);
+
+            // Act
+            $combatLogService->parseCombatLog($filePath, function (int $combatLogVersion, bool $advancedLoggingEnabled, string $rawEvent) use (&$passedLines): void {
+                $passedLines[] = $rawEvent;
+            });
+
+            // Assert
+            $this->assertSame(["11/21/2026 18:00:00.1002  CHALLENGE_MODE_START,\"Synthetic\u{FFFD}Hold\u{FFFD}\",9101,9001,12,[9,10]\n"], $passedLines);
+        } finally {
+            if (file_exists($filePath)) {
+                unlink($filePath);
+            }
+        }
+    }
+
+    #[Test]
     public function parseCombatLog_givenALineBeforeAnyVersionHeader_passesTheLatestRetailVersion(): void
     {
         // Arrange
@@ -361,6 +388,28 @@ final class CombatLogServiceTest extends PublicTestCase
             $this->assertSame(2, $exception->lineNumber);
             $this->assertSame('not a line COMBAT_LOG_VERSION,22', $exception->rawLine);
             $this->assertSame(InvalidArgumentException::class, $exception->getOriginalExceptionClass());
+        } finally {
+            if (file_exists($filePath)) {
+                unlink($filePath);
+            }
+        }
+    }
+
+    #[Test]
+    public function reportUnregisteredCombatLogVersions_givenAVersionLineWithInvalidUtf8ThatDoesNotParse_throwsAParseExceptionWithTheLossyLine(): void
+    {
+        // Arrange
+        $filePath = sprintf('%s/keystone_test_combatlog_%d.txt', sys_get_temp_dir(), random_int(1, PHP_INT_MAX));
+        file_put_contents($filePath, "not a\xFF line COMBAT_LOG_VERSION,22\n");
+
+        try {
+            // Act
+            app(CombatLogServiceInterface::class)->reportUnregisteredCombatLogVersions($filePath);
+            $this->fail('A version line that does not parse should throw');
+        } catch (CombatLogParseException $exception) {
+            // Assert
+            $this->assertSame(1, $exception->lineNumber);
+            $this->assertSame("not a\u{FFFD} line COMBAT_LOG_VERSION,22", $exception->rawLine);
         } finally {
             if (file_exists($filePath)) {
                 unlink($filePath);
