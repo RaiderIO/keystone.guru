@@ -1,12 +1,13 @@
-// @ts-nocheck
 import {IconVisual} from './iconvisual.js';
 
 /**
  * What a {@see DungeonTransportVisual} asks of the transport it draws, on top of {@see IconVisualOwner}.
  *
- * @typedef {Object} DungeonTransportVisualOwner
- * @property {() => void} travel Called when the transport is clicked
- * @property {(value: Boolean) => void} setMouseOver Called when the cursor enters or leaves the transport
+ * @typedef {import('./iconvisual.js').IconVisualOwner & {
+ *     travel: () => void,
+ *     setMouseOver: (value: Boolean) => void,
+ * }} DungeonTransportVisualOwner travel is called when the transport is clicked, setMouseOver when the cursor enters
+ * or leaves the transport
  */
 
 /**
@@ -33,6 +34,7 @@ export class DungeonTransportVisual extends IconVisual {
      */
     createConnectionLayers(latLngs, options, oneWay) {
         let polyline = L.polyline(latLngs, options);
+        /** @type {L.Layer[]} */
         let layers = [polyline];
 
         if (oneWay) {
@@ -81,12 +83,12 @@ export class DungeonTransportVisual extends IconVisual {
      * Hands clicks on the transport, and the cursor entering and leaving it, to the owner.
      */
     bindInteractions() {
-        this.owner.getVisualLayer().on('click', () => this.owner.travel())
+        this.owner.getVisualLayer().on('click', () => /** @type {DungeonTransportVisualOwner} */ (this.owner).travel())
             .on('mouseover', () => {
-                this.owner.setMouseOver(true);
+                /** @type {DungeonTransportVisualOwner} */ (this.owner).setMouseOver(true);
             })
             .on('mouseout', () => {
-                this.owner.setMouseOver(false);
+                /** @type {DungeonTransportVisualOwner} */ (this.owner).setMouseOver(false);
             });
     }
 }

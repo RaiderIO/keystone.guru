@@ -65,4 +65,12 @@ export interface Npc {
     enemy_forces: NpcEnemyForces | null;
     npc_bolstering_whitelists?: {whitelist_npc: {name: string}}[];
     spell_ids?: number[];
+    truesight: boolean;
+    enemy_portrait_url: string;
+}
+
+export interface RaidMarker {
+    id: number;
+    key: string;
+    name: string;
 }

@@ -1,4 +1,3 @@
-// @ts-nocheck
 import {c} from '../constants.js';
 import {getHandlebarsDefaultVariables} from '../util.js';
 import {EnemyVisualMain} from './enemyvisualmain.js';
@@ -87,7 +86,7 @@ export class EnemyVisualMainMDT extends EnemyVisualMain {
 
         let fontSize = `${this._getTextWidth()}px`;
         element.style.fontSize = fontSize;
-        for (let inner of element.querySelectorAll('.mdt_inner')) {
+        for (let inner of /** @type {NodeListOf<HTMLElement>} */ (element.querySelectorAll('.mdt_inner'))) {
             inner.style.fontSize = fontSize;
         }
     }

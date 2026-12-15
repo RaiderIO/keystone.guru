@@ -1,7 +1,15 @@
-// @ts-nocheck
 import {MapObject} from '../../models/mapobject.ts';
 import {EnemyVisual} from '../enemyvisual.js';
 import {EnemyVisualIcon} from '../enemyvisualicon.js';
+
+/**
+ * @typedef {Object} EnemyVisualModifierTemplateData
+ * @property {number} id
+ * @property {string} name
+ * @property {string} [classes] Set by the modifiers that draw something
+ * @property {number} [left]
+ * @property {number} [top]
+ */
 
 export class EnemyVisualModifier extends EnemyVisualIcon {
     constructor(enemyvisual, index) {
@@ -25,7 +33,7 @@ export class EnemyVisualModifier extends EnemyVisualIcon {
     /**
      * Checks if this modifier is visible. May be overridden by implementing classes.
      * @returns {boolean}
-     * @private
+     * @protected
      */
     _isVisible() {
         return this.enemyvisual.layer._icon instanceof Element && this.iconName !== '' && this.iconName !== null;
@@ -47,11 +55,10 @@ export class EnemyVisualModifier extends EnemyVisualIcon {
 
     /**
      * Gets the template data for this modifier
-     * @param {int} width
-     * @param {int} height
-     * @param {int} margin
-     * @returns {{id: number}}
-     * @private
+     * @param {number} width
+     * @param {number} height
+     * @param {number} margin
+     * @returns {EnemyVisualModifierTemplateData}
      */
     _getTemplateData(width, height, margin) {
         console.assert(this instanceof EnemyVisualModifier, 'this is not an EnemyVisualModifier!', this);
@@ -68,12 +75,13 @@ export class EnemyVisualModifier extends EnemyVisualIcon {
      */
     _getName() {
         console.assert(false, 'Must implement _getName() function!');
+        return undefined;
     }
 
     /**
      * Gets the zoom level at which this modifier is visible.
      * @returns {number}
-     * @private
+     * @protected
      */
     _getVisibleAtZoomLevel() {
         // By default, always visible
@@ -82,21 +90,22 @@ export class EnemyVisualModifier extends EnemyVisualIcon {
 
     /**
      *
-     * @param {float} width
-     * @param {float} height
-     * @param {float} margin
-     * @returns {{}}
+     * @param {number} width
+     * @param {number} height
+     * @param {number} margin
+     * @returns {{left: number, top: number}}
      * @protected
      */
     _getLocation(width, height, margin) {
         console.assert(false, 'Must implement _getLocation() function!');
+        return undefined;
     }
 
     /**
-     * @param {float} currentZoomLevel
-     * @param {float} width
-     * @param {float} height
-     * @param {float} margin
+     * @param {number} currentZoomLevel
+     * @param {number} width
+     * @param {number} height
+     * @param {number} margin
      */
     updateVisibility(currentZoomLevel, width, height, margin) {
         console.assert(this instanceof EnemyVisualModifier, 'this is not an EnemyVisualModifier!', this);
@@ -128,10 +137,10 @@ export class EnemyVisualModifier extends EnemyVisualIcon {
 
     /**
      * The badge the canvas renderer draws for this modifier, as the DOM template would place it.
-     * @param {float} currentZoomLevel
-     * @param {float} width
-     * @param {float} height
-     * @param {float} margin
+     * @param {number} currentZoomLevel
+     * @param {number} width
+     * @param {number} height
+     * @param {number} margin
      * @returns {{classes: String, left: Number, top: Number}|null} Null when the modifier shows nothing.
      */
     getCanvasBadge(currentZoomLevel, width, height, margin) {

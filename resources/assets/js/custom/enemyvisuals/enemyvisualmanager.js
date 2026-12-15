@@ -1,4 +1,3 @@
-// @ts-nocheck
 import {RafWorkQueue} from '../rafworkqueue.js';
 import {Signalable} from '../signalable.js';
 import {MapObjectGroup} from '../mapobjectgroups/mapobjectgroup.js';
@@ -32,10 +31,11 @@ export class EnemyVisualManager extends Signalable {
         // in a single 116.7ms frame on the Black Temple facade otherwise). Keyed by enemy so a
         // rapid run of zoom events (fast scroll wheel) updates the enemy's already-queued task in
         // place instead of piling up one task per event.
-        this._visualRefreshQueue = new RafWorkQueue({
+        // RafWorkQueue's constructor docblock types its destructured options as the `run` callback alone
+        this._visualRefreshQueue = new RafWorkQueue(/** @type {any} */ ({
             run: this._runVisualRefreshTask.bind(this),
             frameBudgetMs: ENEMY_VISUAL_REFRESH_FRAME_BUDGET_MS,
-        });
+        }));
         this._enemyMarkerCuller = new EnemyMarkerCuller(this.map, this._allEnemies, () => self._hoveredEnemy);
         /** @type Enemy|null */
         this._hoveredEnemy = null;
@@ -58,7 +58,7 @@ export class EnemyVisualManager extends Signalable {
             if ((addedEnemy.id > 0 || isMdt) && !self._enemyVisibilityMap.hasOwnProperty(addedEnemy.id)) {
                 self._enemyVisibilityMap[addedEnemy.id] = {
                     wasVisible: objectAddEvent.data.object.isVisibleOnScreen(),
-                    lastRefreshedZoomLevel: parseInt(getState().getMapZoomLevel())
+                    lastRefreshedZoomLevel: parseInt(String(getState().getMapZoomLevel()))
                 };
                 self._allEnemies.push(addedEnemy);
             }
@@ -466,7 +466,7 @@ export class EnemyVisualManager extends Signalable {
     _onLeafletMapMove(mouseMoveEvent) {
         console.assert(this instanceof EnemyVisualManager, 'this is not an EnemyVisualManager!', this);
 
-        let currentZoomLevel = parseInt(getState().getMapZoomLevel());
+        let currentZoomLevel = parseInt(String(getState().getMapZoomLevel()));
         let isMdtMappingModeEnabled = getState().getMdtMappingModeEnabled();
 
         let currTime = (new Date()).getTime();

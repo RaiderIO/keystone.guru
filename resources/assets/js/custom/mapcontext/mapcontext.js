@@ -165,7 +165,7 @@ export class MapContext extends Signalable {
 
     /**
      *
-     * @returns {[]}
+     * @returns {import('../../types/mapping.d.ts').RaidMarker[]}
      */
     getStaticRaidMarkers() {
         return this._options.static.raidMarkers;

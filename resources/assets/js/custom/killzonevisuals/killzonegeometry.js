@@ -1,4 +1,3 @@
-// @ts-nocheck
 import {c} from '../constants.js';
 import {createOffsetPolygon, getCenteroid} from '../util.js';
 
@@ -26,8 +25,7 @@ export class KillZoneGeometry {
         let otherFloorsWithEnemies = [];
         for (let i = 0; i < enemyIds.length; i++) {
             let id = enemyIds[i];
-            /** @type {Enemy} */
-            let enemy = enemyMapObjectGroup.findMapObjectById(id);
+            let enemy = /** @type {Enemy} */ (enemyMapObjectGroup.findMapObjectById(id));
 
             if (enemy !== null) {
                 if (enemy.floor_id === currentFloorId) {
