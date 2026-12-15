@@ -51,17 +51,6 @@ function buildManagerWithEveryGroup() {
 }
 
 describe('MapObjectGroupManager', () => {
-    // The accessors read the constants as bare globals, which is what the concatenated bundle gives them
-    const installedConstants = Object.keys(MAP_OBJECT_GROUP_CONSTANTS).filter(key => key.startsWith('MAP_OBJECT_GROUP_'));
-
-    beforeEach(() => {
-        installedConstants.forEach(key => globalThis[key] = MAP_OBJECT_GROUP_CONSTANTS[key]);
-    });
-
-    afterEach(() => {
-        installedConstants.forEach(key => delete globalThis[key]);
-    });
-
     it('getByName_givenRegisteredGroup_returnsThatGroup', () => {
         // Arrange
         const enemyMapObjectGroup = {names: ['enemy']};

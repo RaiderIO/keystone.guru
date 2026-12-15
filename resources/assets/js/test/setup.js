@@ -1,9 +1,9 @@
-// Shared Vitest setup for the global-script style `custom/` source files.
+// Shared Vitest setup for the `custom/` source files.
 //
-// Most of these files are not modules: they reference browser globals like `$` (jQuery),
-// `L` (Leaflet), `lang`, `getState`, and the `c` constants object both at load
-// time and inside their function bodies. This file attaches minimal stand-ins to
-// `globalThis` so the source can be `require`d in tests without a real browser.
+// These modules reference browser globals like `$` (jQuery), `L` (Leaflet), `lang`
+// and `getState` both at load time and inside their function bodies. This file
+// attaches minimal stand-ins to `globalThis` so the source can be imported in tests
+// without a real browser.
 //
 // This is the single place to add a new global stub. Keep stubs minimal; an
 // individual test that needs real behaviour can override any of these with
@@ -48,8 +48,8 @@ require('../handlebars-translation-helper').registerTranslationHelper(require('h
 
 // The node-environment tests (scripts/) have no window to load the converted modules into.
 if (hasWindow) {
-    // The converted custom/ modules, put on globalThis the way the browser bundle puts them on window: the global-script
-    // files still reach them by bare name. Imported after the stubs above, which util.js and constants.js read on load.
+    // The custom/ modules, put on globalThis the way the browser bundle puts them on window: modules still reach names they
+    // do not import by bare name. Imported after the stubs above, which util.js and constants.js read on load.
     await import('../custom/legacyglobals.js');
 
     // Signalable's debug checks on, so an undeclared or misspelled signal fails the test.

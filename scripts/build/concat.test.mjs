@@ -2,24 +2,12 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import {describe, expect, it} from 'vitest';
-import {expandScriptList, findModuleFiles} from './concat.mjs';
-import {customScripts} from './custom-scripts-order.mjs';
+import {afterEach, beforeEach, describe, expect, it} from 'vitest';
+import {buildLibBundle, expandScriptList} from './concat.mjs';
 
 const rootDir = path.resolve(import.meta.dirname, '..', '..');
 
 describe('expandScriptList', () => {
-    it('expandScriptList_givenCustomScripts_loadsPrecompiledHandlebarsFirstAndWindowExportsLast', () => {
-        // Act
-        const files = expandScriptList(rootDir, customScripts);
-
-        // Assert
-        expect(files).toEqual([
-            path.join(rootDir, 'resources/assets/js/handlebars.js'),
-            path.join(rootDir, 'resources/assets/js/custom/windowexports.js'),
-        ]);
-    });
-
     it('expandScriptList_givenAGlob_expandsItSortedInItsOwnPosition', () => {
         // Arrange
         const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'concat-test-'));
@@ -39,15 +27,6 @@ describe('expandScriptList', () => {
         }
     });
 
-    it('expandScriptList_givenCustomScripts_everyCheckedInFileExistsOnDisk', () => {
-        // handlebars.js is gitignored and written by the handlebars build step, so it is absent on a fresh checkout
-        const generated = path.join(rootDir, 'resources/assets/js/handlebars.js');
-        const missing = expandScriptList(rootDir, customScripts)
-            .filter(file => file !== generated && !fs.existsSync(file));
-
-        expect(missing).toEqual([]);
-    });
-
     it('expandScriptList_givenPlainPaths_returnsThemUnsortedInGivenOrder', () => {
         const files = expandScriptList(rootDir, ['b.js', 'a.js']);
 
@@ -55,33 +34,37 @@ describe('expandScriptList', () => {
     });
 });
 
-describe('findModuleFiles', () => {
-    it('findModuleFiles_givenScriptsAndModules_returnsOnlyTheModules', () => {
-        // Arrange
-        const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'concat-test-'));
-        try {
-            const script = path.join(tmpDir, 'script.js');
-            const exporting = path.join(tmpDir, 'exporting.js');
-            const importing = path.join(tmpDir, 'importing.js');
-            fs.writeFileSync(script, 'function exportData() {\n    // export later\n    return import(\'./x.js\');\n}\n');
-            fs.writeFileSync(exporting, 'export function a() {}\n');
-            fs.writeFileSync(importing, 'import {a} from \'./exporting.js\';\na();\n');
+describe('buildLibBundle', () => {
+    let tmpDir;
 
-            // Act
-            const result = findModuleFiles([script, exporting, importing, path.join(tmpDir, 'missing.js')]);
-
-            // Assert
-            expect(result).toEqual([exporting, importing]);
-        } finally {
-            fs.rmSync(tmpDir, {recursive: true, force: true});
-        }
+    beforeEach(() => {
+        tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'concat-test-'));
+        fs.mkdirSync(path.join(tmpDir, 'resources/assets/lib/vendor'), {recursive: true});
+        fs.writeFileSync(path.join(tmpDir, 'resources/assets/lib/vendor/b.js'), 'function vendorLibraryTwo(value) {\n    return value;\n}\n');
+        fs.writeFileSync(path.join(tmpDir, 'resources/assets/lib/a.js'), 'var vendorLibraryOne = {answer: 42};\n');
     });
 
-    it('findModuleFiles_givenCustomScripts_returnsNone', () => {
+    afterEach(() => {
+        fs.rmSync(tmpDir, {recursive: true, force: true});
+    });
+
+    it('buildLibBundle_givenVendoredScripts_concatenatesThemInPathOrder', () => {
         // Act
-        const result = findModuleFiles(expandScriptList(rootDir, customScripts));
+        buildLibBundle(tmpDir, 'test', false);
 
         // Assert
-        expect(result.map(file => path.relative(rootDir, file))).toEqual([]);
+        const code = fs.readFileSync(path.join(tmpDir, 'public/js/lib-test.js'), 'utf8');
+        expect(code).toBe('var vendorLibraryOne = {answer: 42};\n\nfunction vendorLibraryTwo(value) {\n    return value;\n}\n');
+    });
+
+    it('buildLibBundle_givenProductionFlag_minifiesAndKeepsTopLevelNames', () => {
+        // Act
+        buildLibBundle(tmpDir, 'test', true);
+
+        // Assert
+        const code = fs.readFileSync(path.join(tmpDir, 'public/js/lib-test.js'), 'utf8');
+        expect(code).toContain('var vendorLibraryOne={answer:42};');
+        expect(code).toContain('function vendorLibraryTwo(');
+        expect(code).not.toContain('\n    ');
     });
 });

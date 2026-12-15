@@ -5,10 +5,9 @@ import {EnemyMapObjectGroup} from './enemymapobjectgroup.js';
 // its callers and its one listener were already inside the enemy layer). Moved here per Wotuu's
 // review comment on #3849.
 //
-// Follows the global-script recipe documented at the top of killzone.test.js, with one deliberate
-// difference: Signalable is NOT stubbed here. Subscriber notification IS the subject of this file,
-// so the tests register real listeners on the real event bus (signalable.js) and assert on what
-// they receive - a stub would only prove the stub works.
+// Signalable is NOT stubbed here. Subscriber notification IS the subject of this file, so the tests
+// register real listeners on the real event bus (signalable.js) and assert on what they receive - a
+// stub would only prove the stub works.
 // ---------------------------------------------------------------------------
 
 /**

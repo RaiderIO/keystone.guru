@@ -1,3 +1,9 @@
+import {DungeonMap} from './dungeonmap.js';
+import {InlineManager} from './inline/inlinemanager.js';
+import {guardedAjaxClick, refreshTooltips, showErrorNotification, showSuccessNotification} from './inline/layouts/app.js';
+import {StateManager} from './statemanager.js';
+import {copyToClipboard, getHandlebarsDefaultVariables, slugify} from './util.js';
+
 /**
  * The custom/ names Blade templates call from inline <script> blocks and on*="" attributes. Blade
  * reaches custom/ only through this list: scripts/build/inline-registry.test.mjs fails when a Blade

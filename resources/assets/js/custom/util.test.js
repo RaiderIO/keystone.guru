@@ -391,16 +391,8 @@ describe('getMapObjectGroup', () => {
         return managerAccessor;
     };
 
-    // util.js reads the constants as bare globals, which is what the concatenated bundle gives it
-    const installedConstants = Object.keys(MAP_OBJECT_GROUP_CONSTANTS).filter(key => key.startsWith('MAP_OBJECT_GROUP_'));
-
-    beforeEach(() => {
-        installedConstants.forEach(key => globalThis[key] = MAP_OBJECT_GROUP_CONSTANTS[key]);
-    });
-
     afterEach(() => {
         globalThis.getState = originalGetState;
-        installedConstants.forEach(key => delete globalThis[key]);
     });
 
     it('getMapObjectGroup_givenNoStateManager_returnsNull', () => {

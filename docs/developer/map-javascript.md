@@ -45,9 +45,10 @@ There is a single `DungeonMap` on a page. Code reaches it, and almost everything
 
 1. `js/app-{version}.js` is an esbuild bundle of `resources/assets/js/app.js`. It puts jQuery, Leaflet, leaflet-draw, Handlebars and the other npm libraries on `window`.
 2. `js/lang-{locale}-{version}.js` holds the translations that `lang.get('js.…')` reads.
-3. `js/custom-{version}.js` is our own code. The files in `scripts/build/custom-scripts-order.mjs` are concatenated in the order listed there (see [Script load order](#script-load-order)).
-4. `js/lib-{version}.js` holds the vendored scripts under `resources/assets/lib/` (leaflet-heat and the Wowhead tooltips).
-5. The page's `@yield('scripts')`.
+3. `js/custom-modules-{version}.js` is our own code: the ES modules under `resources/assets/js/custom/`, bundled by esbuild from `custom/modules.js` (see [Modules](#modules)).
+4. `js/handlebars-{version}.js` holds the precompiled Handlebars templates on `Handlebars.templates`.
+5. `js/lib-{version}.js` holds the vendored scripts under `resources/assets/lib/` (leaflet-heat and the Wowhead tooltips).
+6. The page's `@yield('scripts')`.
 
 `npm run development` builds the bundles through `scripts/build/build.mjs`. The project does not use Vite.
 
@@ -79,17 +80,13 @@ The map is started by the Inline Code system (`javascript-in-blade-files` skill)
 
 A floor change goes through the same path. `StateManager.setFloorId()` signals `floorid:changed`, and `DungeonMap` calls `refreshLeafletMap(false, center, zoom)`.
 
-## Script load order
+## Modules
 
-`resources/assets/js/custom/` is not made of modules. Each file declares globals: classes, `const` values and `L.*` extensions. The build concatenates the files into one script in the order of `customScripts` in `scripts/build/custom-scripts-order.mjs`. Inline classes are picked up at the end by the glob `resources/assets/js/custom/inline/*/**/!(*.test).js`. Other new files must be added to the list by hand. A file that is not on the list is not in the bundle, and nothing warns you about it.
+Every file under `resources/assets/js/custom/` is an ES module. `scripts/build/modules.mjs` bundles them with esbuild, starting from `custom/modules.js`, into one IIFE script, so the bundle runs synchronously in document order. A new file is in the bundle once another file imports it; `scripts/build/modules.test.mjs` fails when a file under `custom/` is not reached from `modules.js`.
 
-The order only matters for code that runs while the file loads:
-
-- `class B extends A` evaluates `A` immediately, so a base class must come before its subclasses. Examples: `MapObject` before `VersionableMapObject` before `Polyline`, and `PolylineVisual` before `HullPolylineVisual` before `EnemyPackVisual`.
-- Top-level statements run immediately. `models/mapicon.js` starts with `L.Draw.MapIcon = L.Draw.Marker.extend({options: {icon: LeafletIconUnknown}})`. `LeafletIconUnknown` is defined in `iconvisuals/iconvisual.js`, so `iconvisual.js` must come first. The list has a comment for the same reason before `enemyvisuals/enemyforcescheckpointvisual.js`.
-- Constructors and methods are looked up when they run. That is why `mapobjectgroups/*.js` can come before `models/*.js` although groups create models, and why `MapObjectGroupManager._createMapObjectGroup()` builds its factory table inside the method.
-
-When you add a file, put it right after the files it extends or uses at top level, and add a short comment when the reason is not obvious.
+- jQuery, Leaflet and Handlebars stay window globals from `app.js`. Never `import` them: a second copy would register its plugins on the wrong instance, and the build fails on any input outside `custom/`.
+- A file imports what it uses at load time: the class it `extends` and anything its top-level statements touch, such as `L.Draw.MapIcon = L.Draw.Marker.extend({options: {icon: LeafletIconUnknown}})` in `models/mapicon.js`. Names used only inside methods may stay bare: `custom/legacyglobals.js` puts every export on `window`, and `types/legacy-globals.d.ts` declares them for `tsc`. A new module is listed in both; `modules.test.mjs` checks that they match.
+- Blade reaches `custom/` only through `custom/windowexports.js` and the inline registry (`custom/inline/inlineregistry.js`). `scripts/build/inline-registry.mjs` fails the build when a Blade file includes an inline path that is missing from the registry, and `inline-registry.test.mjs` fails when Blade script code uses a `custom/` name that is missing from `windowexports.js`.
 
 There is a second order that matters at run time: `MAP_OBJECT_GROUP_NAMES` in `constants.js`. The manager creates the groups in that order, and a group's constructor can only find groups that come before it through `getByName()` (the comments in the list say which groups depend on which). The page's `hiddenMapObjectGroups` option removes names from this list. `MAP_OBJECT_GROUP_WALK_GRAPH` is also removed when the page has no `walkGraphLayerStyle`.
 
@@ -234,7 +231,7 @@ The `EchoHandler` (`echo/echohandler.js`) exists only when the page enabled Echo
 | `mouse-position` | Client whisper, on edit pages only, throttled | `MousePositionHandler` draws the other users' cursors |
 | `viewport` | Client whisper, on every `moveend` | `ViewPortHandler`, used to follow another user |
 
-The server also broadcasts changed and deleted events for the mapping models (enemies, packs, patrols, floor switch markers, ...), but no JavaScript handler listens for them. Other admins see those changes only after a reload. To make a type sync live, you need a message class in `echo/message/listen/models/<type>/`, a case in `MessageFactory.create()`, a handler in `echo/messagehandler/listen/models/<type>/`, an entry in the `EchoHandler` constructor's `_handlers`, and the new files in `custom-scripts-order.mjs`. The name returned by the PHP `broadcastAs()` and the JavaScript `getName()` is the only link between the server and the client.
+The server also broadcasts changed and deleted events for the mapping models (enemies, packs, patrols, floor switch markers, ...), but no JavaScript handler listens for them. Other admins see those changes only after a reload. To make a type sync live, you need a message class in `echo/message/listen/models/<type>/`, a case in `MessageFactory.create()`, a handler in `echo/messagehandler/listen/models/<type>/` and an entry in the `EchoHandler` constructor's `_handlers`, which imports the handler. The name returned by the PHP `broadcastAs()` and the JavaScript `getName()` is the only link between the server and the client.
 
 ### Live sessions
 
@@ -242,15 +239,9 @@ A live session is a route being played. `MapContextLiveSession` brings `LiveSess
 
 ## Testing the map JavaScript
 
-Tests are Vitest files next to the source (`*.test.js`), run with `npm test`. `vitest.config.js` uses jsdom and `resources/assets/js/test/setup.js`, which stubs the globals the source expects (`$`, `L`, `lang`, `getState`, `Cookies`). Source files end with a guarded export so that tests can `require` them while the browser bundle stays unchanged:
+Tests are Vitest files next to the source (`*.test.js`), run with `npm test`. `vitest.config.js` uses jsdom and `resources/assets/js/test/setup.js`, which stubs the globals the source expects (`$`, `L`, `lang`, `getState`, `Cookies`) and then imports `custom/legacyglobals.js`, so the bare names resolve the way they do in the browser. A test `import`s the module under test; replace its collaborators with `vi.mock`, a `vi.spyOn` on the imported class, or a seam the class offers (a `_create*()` method). Never `require()` a module under `custom/`: that loads a second copy of it and everything it imports, next to the one the setup put on `globalThis`.
 
-```js
-if (typeof module !== 'undefined' && module.exports) {
-    module.exports = {Polyline};
-}
-```
-
-A new class needs this export to be testable. Unit tests cannot show what the map looks like, so check a change to it in a browser (`headless-browser-verify` skill).
+Unit tests cannot show what the map looks like, so check a change to it in a browser (`headless-browser-verify` skill).
 
 ## Checklist: adding a map object type
 
@@ -269,7 +260,7 @@ Client side:
 5. Add the group in `mapobjectgroups/` with `_getRawObjects()`, `_createLayer()` and `_createMapObject()`. Register it in `MapObjectGroupManager._createMapObjectGroup()` and add a named getter.
 6. Add a draw tool to `DrawControls._getTools()` or `AdminDrawControls`, with a handler `TYPE` equal to the group name.
 7. Add translations for every popup attribute (`js.<name>_<attribute>_label`, see `ajax-map-editor-crud`), and for the tool's `js.<name>` and `js.<name>_title`.
-8. Add every new file to `scripts/build/custom-scripts-order.mjs`, base classes and top-level dependencies first.
+8. Import every new file where it is used, and list it in `custom/legacyglobals.js` and `types/legacy-globals.d.ts` (see [Modules](#modules)).
 9. Optionally make it sync live (see [Echo](#echo-who-sends-what)).
 10. Add Vitest tests for the model, the visual and the group. Run `npm run development` and check the result in a browser, on each page type that shows the object.
 

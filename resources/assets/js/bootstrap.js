@@ -12,7 +12,7 @@ window.$ = window.jQuery = require('jquery');
 window.offsetPolygon = require('offset-polygon').default;
 
 // Bootstrap 5 no longer registers jQuery plugins; expose the API globally because the
-// concatenated scripts in custom-*.js rely on globals (window.bootstrap.Modal etc.).
+// custom/ modules rely on globals (window.bootstrap.Modal etc.).
 window.bootstrap = require('bootstrap');
 
 /**

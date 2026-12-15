@@ -109,6 +109,3 @@ export class EnemyVisualMainEnemyClass extends EnemyVisualMain {
         this.enemyvisual.enemy.unregister(Enemy.SIGNALS.MDT_CONNECTED, this);
     }
 }
-
-// Exported for unit tests only. Guarded so it is inert in the browser, where `module` is undefined
-// and this file is concatenated into the bundle.

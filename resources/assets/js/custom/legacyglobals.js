@@ -1,8 +1,8 @@
 /**
- * Puts every export of the converted custom/ modules on window: the scripts still concatenated into
- * custom-{version}.js reach them as bare global names, so every converted module is listed here.
+ * Puts every export of the custom/ modules on window: modules still reach names they do not import
+ * (forward references to later files) as bare globals at call time, so every module is listed here.
  *
- * The Vitest setup file imports this too, so tests of unconverted files see the same globals.
+ * The Vitest setup file imports this too, so tests see the same globals.
  */
 import * as colorutil from './colorutil.js';
 import * as util from './util.js';

@@ -4,7 +4,6 @@ import path from 'node:path';
 import {buildSync} from 'esbuild';
 import fg from 'fast-glob';
 import {describe, expect, it} from 'vitest';
-import {findModuleFiles} from './concat.mjs';
 import {assertCustomInputsOnly, moduleBundleOptions} from './modules.mjs';
 
 const rootDir = path.resolve(import.meta.dirname, '..', '..');
@@ -36,17 +35,16 @@ describe('custom/ modules', () => {
         return [...source.matchAll(/^export\s+(?:async\s+)?(?:class|function\*?|const|let)\s+([A-Za-z_$][\w$]*)/gm)].map(match => match[1]);
     }
 
-    it('customModules_givenRepository_areAllReachedFromTheBundleEntry', () => {
+    it('customFiles_givenRepository_areAllReachedFromTheBundleEntry', () => {
         // Arrange
-        const customFiles = fg.sync('resources/assets/js/custom/**/*.js', {cwd: rootDir, ignore: ['**/*.test.js'], absolute: true});
-        const moduleFiles = findModuleFiles(customFiles).map(file => path.relative(rootDir, file));
+        const customFiles = fg.sync('resources/assets/js/custom/**/*.js', {cwd: rootDir, ignore: ['**/*.test.js']});
 
         // Act
         const result = buildSync({...moduleBundleOptions(rootDir, 'test', false), write: false});
 
         // Assert
-        expect(moduleFiles.length).toBeGreaterThan(0);
-        expect(moduleFiles.filter(file => !(file in result.metafile.inputs))).toEqual([]);
+        expect(customFiles.length).toBeGreaterThan(0);
+        expect(customFiles.filter(file => !(file in result.metafile.inputs))).toEqual([]);
     });
 
     it('legacyGlobalsDeclarations_givenRepository_declareEveryNameLegacyGlobalsPutsOnWindow', () => {

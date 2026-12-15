@@ -4,9 +4,9 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import chokidar from 'chokidar';
 import {resolveVersion} from './version.mjs';
-import {precompileHandlebars} from './handlebars.mjs';
+import {buildHandlebarsBundle, precompileHandlebars} from './handlebars.mjs';
 import {buildLangBundles} from './lang.mjs';
-import {buildConcatBundles} from './concat.mjs';
+import {buildLibBundle} from './concat.mjs';
 import {buildModuleBundle} from './modules.mjs';
 import {assertInlineRegistry} from './inline-registry.mjs';
 import {buildCssBundle} from './css-concat.mjs';
@@ -38,11 +38,14 @@ if (watch) {
 }
 
 function runBuildSteps() {
-    time('handlebars', () => precompileHandlebars(rootDir, production));
+    time('handlebars', () => {
+        precompileHandlebars(rootDir, production);
+        buildHandlebarsBundle(rootDir, version, production);
+    });
     time('lang', () => buildLangBundles(rootDir, version, production));
     time('inline registry check', () => assertInlineRegistry(rootDir));
     time('js modules', () => buildModuleBundle(rootDir, version, production));
-    time('js concat', () => buildConcatBundles(rootDir, version, production));
+    time('js lib', () => buildLibBundle(rootDir, version, production));
     time('css concat', () => buildCssBundle(rootDir, version, production));
     time('copy', () => copyStaticAssets(rootDir));
     time('app bundle', () => buildAppBundle(rootDir, version, production));
@@ -56,30 +59,34 @@ function watchBuildSteps() {
 
     // Outputs land in public/, none of which is watched. The generated
     // resources/assets/js/handlebars.js is inside the app-bundle watch path but explicitly
-    // ignored there (it is a js-concat input, not an app.js input), so rebuilds cannot
-    // re-trigger themselves
+    // ignored there (it is the handlebars bundle's input, not an app.js input), so rebuilds
+    // cannot re-trigger themselves
     const steps = [
         {
-            name: 'handlebars + js concat',
+            name: 'handlebars',
             paths: ['resources/assets/js/handlebars'],
             run: () => {
                 precompileHandlebars(rootDir, production);
-                buildConcatBundles(rootDir, version, production);
+                buildHandlebarsBundle(rootDir, version, production);
             },
         },
         {
-            name: 'js modules + concat',
-            paths: ['resources/assets/js/custom', 'resources/assets/lib'],
+            name: 'js modules',
+            paths: ['resources/assets/js/custom'],
             run: () => {
                 assertInlineRegistry(rootDir);
                 buildModuleBundle(rootDir, version, production);
-                buildConcatBundles(rootDir, version, production);
             },
+        },
+        {
+            name: 'js lib',
+            paths: ['resources/assets/lib'],
+            run: () => buildLibBundle(rootDir, version, production),
         },
         {
             name: 'app bundle',
             paths: ['resources/assets/js'],
-            // custom/ and handlebars are covered by the concat steps above; tests aren't bundled
+            // custom/ and handlebars are covered by the steps above; tests aren't bundled
             ignored: file => file.includes(`${path.sep}js${path.sep}custom`)
                 || file.includes(`${path.sep}js${path.sep}handlebars`)
                 || file.endsWith('.test.js'),

@@ -403,7 +403,7 @@ function activateCreateRouteForm(form, options) {
         CommonGroupComposition,
     } = globalThis;
     // dungeondifficultyselect.js/dungeonstartselect.js/affixes.js/composition.js all call
-    // refreshSelectPickers() as a bare global (as in the concatenated browser bundle).
+    // refreshSelectPickers() as a bare global, which bootstrap.js puts on window in the browser.
     const {refreshSelectPickers} = require('../../selectpicker');
     globalThis.refreshSelectPickers = refreshSelectPickers;
 

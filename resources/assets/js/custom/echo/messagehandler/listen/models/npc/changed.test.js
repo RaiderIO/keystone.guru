@@ -1,4 +1,6 @@
-const {signalsOf} = require('../../../../../../test/signals');
+import {MessageHandler} from '../../../messagehandler.js';
+import {NpcChangedHandler} from './changed.js';
+
 // ---------------------------------------------------------------------------
 // Regression coverage for #4376. Bugs in NpcChangedHandler.onReceive():
 //
@@ -15,34 +17,8 @@ const {signalsOf} = require('../../../../../../test/signals');
 //    connected clients' in-memory state were never told, since the broadcast only
 //    carried the new id and the handler matched on `e.model.id` alone (the DB rows
 //    were already remapped server-side). `e.old_npc_id` fixes this.
-//
-// Following the recipe at the top of ../../../../models/killzone.test.js: fake the
-// base class (MessageHandler) and collaborators instead of requiring the real chain.
 // ---------------------------------------------------------------------------
 
-global.MAP_OBJECT_GROUP_ENEMY = 'enemy';
-
-global.MessageHandler = class MessageHandler {
-    static SIGNALS = signalsOf('MessageHandler');
-
-    constructor(echo, message) {
-        this.echo = echo;
-        this.message = message;
-    }
-
-    // The real implementation's own logic (message re-mapping, echoUser floor tracking) is
-    // exercised elsewhere; here it just needs to exist and not throw.
-    onReceive(e) {
-    }
-};
-
-global.NpcChangedMessage = class NpcChangedMessage {
-    static getName() {
-        return 'npc-changed';
-    }
-};
-
-const {NpcChangedHandler} = require('./changed');
 const {fakeMapObjectGroupManager} = require('#test/fixtures/mapObjectGroupManager');
 
 function makeEnemy(npcId, enemyForces, enemyForcesTeeming) {
@@ -73,6 +49,8 @@ function makeMapContext() {
 
 function makeHandler(mapContext, enemies) {
     global.getState = () => ({getMapContext: () => mapContext});
+    // The base class re-maps the event by its __name and looks up the sending echo user, which these events do not carry
+    vi.spyOn(MessageHandler.prototype, 'onReceive').mockImplementation(() => {});
 
     let handler = new NpcChangedHandler({
         map: {
