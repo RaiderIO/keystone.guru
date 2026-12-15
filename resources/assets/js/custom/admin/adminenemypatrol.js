@@ -1,4 +1,10 @@
-class AdminEnemyPatrol extends EnemyPatrol {
+import {c} from '../constants.js';
+import {EnemyPatrol} from '../models/enemypatrol.js';
+import {MapObject} from '../models/mapobject.js';
+import {StateManager} from '../statemanager.js';
+import {AdminEnemyConnections} from './adminenemyconnections.js';
+
+export class AdminEnemyPatrol extends EnemyPatrol {
 
     constructor(map, layer) {
         super(map, layer);
@@ -122,12 +128,4 @@ class AdminEnemyPatrol extends EnemyPatrol {
 
         getState().unregister(StateManager.SIGNALS.FLOORID_CHANGED, this);
     }
-}
-
-// Guarded export for the test runner (Vitest). This is a no-op in the browser,
-// where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {
-        AdminEnemyPatrol,
-    });
 }

@@ -1,4 +1,7 @@
 // @ts-nocheck
+import {Attribute} from '../models/attribute.js';
+import {VersionableMapObject} from '../models/versionablemapobject.js';
+
 // $(function () {
 L.Draw.FloorUnionArea = L.Draw.Polygon.extend({
     statics: {
@@ -15,7 +18,7 @@ L.Draw.FloorUnionArea = L.Draw.Polygon.extend({
 
 // });
 
-class FloorUnionArea extends VersionableMapObject {
+export class FloorUnionArea extends VersionableMapObject {
     constructor(map, layer) {
         super(map, layer, {name: 'floorunionarea', has_route_model_binding: true});
 

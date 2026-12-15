@@ -199,6 +199,23 @@ import * as mapcontrolsEchocontrols from './mapcontrols/echocontrols.js';
 import * as mapcontrolsEnemyforcescontrols from './mapcontrols/enemyforcescontrols.js';
 import * as mapcontrolsEnemyvisualcontrols from './mapcontrols/enemyvisualcontrols.js';
 import * as mapcontrolsFactiondisplaycontrols from './mapcontrols/factiondisplaycontrols.js';
+import * as adminEnemyattaching from './admin/enemyattaching.js';
+import * as adminAdminenemyconnections from './admin/adminenemyconnections.js';
+import * as adminAdmindungeonmap from './admin/admindungeonmap.js';
+import * as adminAdminenemy from './admin/adminenemy.js';
+import * as adminAdminenemymultiedit from './admin/adminenemymultiedit.js';
+import * as adminAdminenemypack from './admin/adminenemypack.js';
+import * as adminAdminenemypatrol from './admin/adminenemypatrol.js';
+import * as adminAdminfloorunion from './admin/adminfloorunion.js';
+import * as adminAdminfloorunionarea from './admin/adminfloorunionarea.js';
+import * as adminAdmindrawcontrols from './admin/admindrawcontrols.js';
+import * as adminAdminpanelcontrols from './admin/adminpanelcontrols.js';
+import * as adminAdmindungeonfloorswitchmarker from './admin/admindungeonfloorswitchmarker.js';
+import * as adminAdmindungeonstart from './admin/admindungeonstart.js';
+import * as adminAdmindungeontransport from './admin/admindungeontransport.js';
+import * as adminAdminmapicon from './admin/adminmapicon.js';
+import * as adminAdminmountablearea from './admin/adminmountablearea.js';
+import * as adminAdminenemyforcescheckpoint from './admin/adminenemyforcescheckpoint.js';
 
 Object.assign(
     globalThis,
@@ -397,4 +414,21 @@ Object.assign(
     mapcontrolsEnemyforcescontrols,
     mapcontrolsEnemyvisualcontrols,
     mapcontrolsFactiondisplaycontrols,
+    adminEnemyattaching,
+    adminAdminenemyconnections,
+    adminAdmindungeonmap,
+    adminAdminenemy,
+    adminAdminenemymultiedit,
+    adminAdminenemypack,
+    adminAdminenemypatrol,
+    adminAdminfloorunion,
+    adminAdminfloorunionarea,
+    adminAdmindrawcontrols,
+    adminAdminpanelcontrols,
+    adminAdmindungeonfloorswitchmarker,
+    adminAdmindungeonstart,
+    adminAdmindungeontransport,
+    adminAdminmapicon,
+    adminAdminmountablearea,
+    adminAdminenemyforcescheckpoint,
 );

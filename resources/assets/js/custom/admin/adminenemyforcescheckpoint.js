@@ -1,4 +1,12 @@
-class AdminEnemyForcesCheckpoint extends EnemyForcesCheckpoint {
+import {c} from '../constants.js';
+import {DungeonMap} from '../dungeonmap.js';
+import {EnemyForcesCheckpointEnemySelection} from '../mapstate/enemyselection/enemyforcescheckpointenemyselection.js';
+import {Attribute} from '../models/attribute.js';
+import {Enemy} from '../models/enemy.js';
+import {EnemyForcesCheckpoint} from '../models/enemyforcescheckpoint.js';
+import {AdminEnemyConnections} from './adminenemyconnections.js';
+
+export class AdminEnemyForcesCheckpoint extends EnemyForcesCheckpoint {
     constructor(map, layer) {
         super(map, layer);
 

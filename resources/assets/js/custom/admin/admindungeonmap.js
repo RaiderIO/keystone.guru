@@ -1,5 +1,14 @@
 // @ts-nocheck
-class AdminDungeonMap extends DungeonMap {
+import {DUNGEON_THE_NEXUS} from '../constants.js';
+import {DungeonMap} from '../dungeonmap.js';
+import {EchoControls} from '../mapcontrols/echocontrols.js';
+import {FactionDisplayControls} from '../mapcontrols/factiondisplaycontrols.js';
+import {AdminDrawControls} from './admindrawcontrols.js';
+import {AdminEnemyMultiEdit} from './adminenemymultiedit.js';
+import {AdminPanelControls} from './adminpanelcontrols.js';
+import {EnemyAttaching} from './enemyattaching.js';
+
+export class AdminDungeonMap extends DungeonMap {
 
     constructor(mapid, dungeonData, options) {
         super(mapid, dungeonData, options);

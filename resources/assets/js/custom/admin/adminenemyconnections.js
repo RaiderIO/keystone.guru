@@ -5,7 +5,7 @@
  *
  * Shared by AdminEnemyPatrol and AdminEnemyForcesCheckpoint.
  */
-class AdminEnemyConnections {
+export class AdminEnemyConnections {
     /**
      * @param {Object} polylineOptions Passed to every L.polyline (see c.map.adminenemypatrol/
      *     c.map.adminenemyforcescheckpoint in constants.js).
@@ -66,12 +66,4 @@ class AdminEnemyConnections {
             this.layerGroup = null;
         }
     }
-}
-
-// Guarded export for the test runner (Vitest). This is a no-op in the browser,
-// where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {
-        AdminEnemyConnections,
-    });
 }

@@ -1,5 +1,10 @@
 // @ts-nocheck
-class EnemyAttaching {
+import {c} from '../constants.js';
+import {DungeonMap} from '../dungeonmap.js';
+import {MapObjectGroup} from '../mapobjectgroups/mapobjectgroup.js';
+import {MapObject} from '../models/mapobject.js';
+
+export class EnemyAttaching {
     constructor(map) {
         console.assert(map instanceof DungeonMap);
         let self = this;

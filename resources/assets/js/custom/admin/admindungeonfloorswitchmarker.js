@@ -1,4 +1,6 @@
-class AdminDungeonFloorSwitchMarker extends DungeonFloorSwitchMarker {
+import {DungeonFloorSwitchMarker} from '../models/dungeonfloorswitchmarker.js';
+
+export class AdminDungeonFloorSwitchMarker extends DungeonFloorSwitchMarker {
 
     /**
      *
