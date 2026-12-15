@@ -56,6 +56,7 @@ import * as mapcontextdungeonexplore from './mapcontext/mapcontextdungeonexplore
 import * as mapcontextdungeonroutesearch from './mapcontext/mapcontextdungeonroutesearch.js';
 import * as mapcontextdungeonroutecompare from './mapcontext/mapcontextdungeonroutecompare.js';
 import * as statemanager from './statemanager.js';
+import * as dungeonmap from './dungeonmap.js';
 
 Object.assign(
     globalThis,
@@ -111,4 +112,5 @@ Object.assign(
     mapcontextdungeonroutesearch,
     mapcontextdungeonroutecompare,
     statemanager,
+    dungeonmap,
 );

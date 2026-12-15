@@ -1,16 +1,14 @@
-// DungeonMap is a global-script class in the concatenated bundle; the only thing it needs at
-// module-load time is its base class `Signalable` (for `extends`). Stubbing that lets us require the
-// source. We exercise `_whenMapSized` on a bare prototype instance (Object.create) so none of the
-// heavy constructor (Leaflet map creation, event wiring) has to run.
+import {MAP_OBJECT_GROUP_MOUNTABLE_AREA, MAP_OBJECT_GROUP_NAMES, MAP_OBJECT_GROUP_WALK_GRAPH} from './constants.js';
+import {DungeonMap} from './dungeonmap.js';
+import {MapContextLiveSession} from './mapcontext/mapcontextlivesession.js';
 
-global.MAP_OBJECT_GROUP_KILLZONE = 'killzone';
-global.MapContextLiveSession = class MapContextLiveSession {
-};
+const {fakeMapObjectGroupManager} = require('#test/fixtures/mapObjectGroupManager');
+
+// The tests run DungeonMap's methods on a bare prototype instance (Object.create) so none of the heavy
+// constructor (Leaflet map creation, event wiring) has to run.
+
 global.EditKillZoneEnemySelection = {isEnemySelectable: vi.fn(() => true)};
 global.getState = () => ({getMapContext: () => ({})});
-
-const DungeonMap = require('./dungeonmap');
-const {fakeMapObjectGroupManager} = require('#test/fixtures/mapObjectGroupManager');
 
 /**
  * Builds a minimal object that satisfies `_whenMapSized`: the `_mapSizedRafId` field, a fake
@@ -104,15 +102,8 @@ describe('DungeonMap.refreshLeafletMap', () => {
     // so nothing else catches an accidental extension change here.
     it('requests tiles with a .webp extension', () => {
         const originalGetState = global.getState;
-        const originalC = global.c;
 
         try {
-            global.c = {
-                map: {
-                    settings: {tileWidth: 256, tileHeight: 384},
-                    leafletSettings: {maxNativeZoom: 5},
-                },
-            };
             global.L.point = (x, y) => ({x, y});
             global.L.LatLngBounds = class {
             };
@@ -158,7 +149,6 @@ describe('DungeonMap.refreshLeafletMap', () => {
             expect(requestedUrl).toBe('https://assets.keystone.guru/tiles_webp/tww/ara-kara/1/{z}/{x}_{y}.webp');
         } finally {
             global.getState = originalGetState;
-            global.c = originalC;
         }
     });
 });
@@ -195,7 +185,7 @@ describe('DungeonMap._enemyClicked', () => {
     it('does nothing in a live session, even with a killzone map object group', () => {
         const originalGetState = global.getState;
         try {
-            global.getState = () => ({getMapContext: () => new MapContextLiveSession()});
+            global.getState = () => ({getMapContext: () => Object.create(MapContextLiveSession.prototype)});
             const map = Object.create(DungeonMap.prototype);
             map.mapObjectGroupManager = fakeMapObjectGroupManager((name) => (name === 'killzone' ? {} : null));
             map.getMapState = () => null;
@@ -215,14 +205,10 @@ describe('DungeonMap._getMapObjectGroupNames', () => {
     beforeEach(() => {
         originalLodash = global._;
         global._ = require('lodash');
-        global.MAP_OBJECT_GROUP_NAMES = ['enemy', 'mountablearea', 'walkgraph'];
-        global.MAP_OBJECT_GROUP_WALK_GRAPH = 'walkgraph';
     });
 
     afterEach(() => {
         global._ = originalLodash;
-        delete global.MAP_OBJECT_GROUP_NAMES;
-        delete global.MAP_OBJECT_GROUP_WALK_GRAPH;
     });
 
     function buildMap(options) {
@@ -234,23 +220,26 @@ describe('DungeonMap._getMapObjectGroupNames', () => {
 
     it('getMapObjectGroupNames_givenWalkGraphLayerOffered_includesTheWalkGraph', () => {
         // Arrange
-        const map = buildMap({hiddenMapObjectGroups: ['mountablearea'], walkGraphLayerStyle: 'area'});
+        const map = buildMap({hiddenMapObjectGroups: [MAP_OBJECT_GROUP_MOUNTABLE_AREA], walkGraphLayerStyle: 'area'});
 
         // Act
         const names = map._getMapObjectGroupNames();
 
         // Assert
-        expect(names).toEqual(['enemy', 'walkgraph']);
+        expect(names).toEqual(MAP_OBJECT_GROUP_NAMES.filter((name) => name !== MAP_OBJECT_GROUP_MOUNTABLE_AREA));
+        expect(names).toContain(MAP_OBJECT_GROUP_WALK_GRAPH);
     });
 
     it('getMapObjectGroupNames_givenWalkGraphLayerNotOffered_leavesTheWalkGraphOut', () => {
         // Arrange
-        const map = buildMap({hiddenMapObjectGroups: ['mountablearea'], walkGraphLayerStyle: null});
+        const map = buildMap({hiddenMapObjectGroups: [MAP_OBJECT_GROUP_MOUNTABLE_AREA], walkGraphLayerStyle: null});
 
         // Act
         const names = map._getMapObjectGroupNames();
 
         // Assert
-        expect(names).toEqual(['enemy']);
+        expect(names).toEqual(MAP_OBJECT_GROUP_NAMES.filter(
+            (name) => name !== MAP_OBJECT_GROUP_MOUNTABLE_AREA && name !== MAP_OBJECT_GROUP_WALK_GRAPH,
+        ));
     });
 });

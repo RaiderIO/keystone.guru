@@ -55,6 +55,7 @@ import type * as mapcontextdungeonexplore from '../custom/mapcontext/mapcontextd
 import type * as mapcontextdungeonroutesearch from '../custom/mapcontext/mapcontextdungeonroutesearch.js';
 import type * as mapcontextdungeonroutecompare from '../custom/mapcontext/mapcontextdungeonroutecompare.js';
 import type * as statemanager from '../custom/statemanager.js';
+import type * as dungeonmap from '../custom/dungeonmap.js';
 
 declare global {
     // colorutil.js
@@ -533,4 +534,8 @@ declare global {
     // statemanager.js
     var StateManager: typeof statemanager.StateManager;
     type StateManager = statemanager.StateManager;
+
+    // dungeonmap.js
+    var DungeonMap: typeof dungeonmap.DungeonMap;
+    type DungeonMap = dungeonmap.DungeonMap;
 }
