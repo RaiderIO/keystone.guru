@@ -1,10 +1,10 @@
 name: Rust ingest
 
 # Builds and tests rust/ingest, whose tests hold the Rust facts of every synthetic fixture under
-# rust/ingest/tests/fixtures to the PHP facts committed next to it. DumpFactsTest (php-tests) holds
-# the PHP side to the same files, so a change to either side that breaks conformance fails one of
-# the two. Runs only when the crate or the PHP it mirrors (NpcWorth, WalkGraph, EncounterMechanic,
-# FactSet) changes.
+# rust/ingest/tests/fixtures to the PHP facts committed next to it, and the committed JSON Schemas
+# under rust/ingest/schema to the ones the Rust types generate. DumpFactsTest (php-tests) holds the
+# PHP side to the same files, so a change to either side that breaks conformance fails one of the
+# two. Runs only when the crate or the PHP it mirrors (the ported extractors, FactSet) changes.
 on:
   pull_request:
     types: [opened, synchronize, reopened]
@@ -23,6 +23,15 @@ on:
       - 'app/Console/Commands/CombatLog/DumpFacts.php'
       - 'app/Service/CombatLog/DataExtractors/ImmunityBypasses/**'
       - 'app/Service/CombatLog/DataExtractors/ImmunityBypassDataExtractor.php'
+      - 'app/Service/CombatLog/DataExtractors/CreateMissingNpc/**'
+      - 'app/Service/CombatLog/DataExtractors/CreateMissingNpcDataExtractor.php'
+      - 'app/Service/CombatLog/DataExtractors/SpellData/**'
+      - 'app/Service/CombatLog/DataExtractors/SpellDataExtractor.php'
+      - 'app/Service/CombatLog/DataExtractors/SpellCounter/**'
+      - 'app/Service/CombatLog/DataExtractors/SpellCounters/**'
+      - 'app/Service/CombatLog/DataExtractors/SpellCounterDataExtractor.php'
+      - 'app/Service/CombatLog/DataExtractors/NpcCharacteristic/**'
+      - 'app/Service/CombatLog/DataExtractors/NpcCharacteristicDataExtractor.php'
       - 'app/Models/Spell/KnownSpell.php'
       - 'app/Models/Spell/SpellSchool.php'
       - '.github/workflows/rust-ingest.yml'

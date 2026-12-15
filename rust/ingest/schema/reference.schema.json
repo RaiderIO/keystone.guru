@@ -1,0 +1,191 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Reference",
+  "description": "The reference as JSON; `Reference::from_json()` also rejects keys of its maps that are not\nintegers.",
+  "type": "object",
+  "properties": {
+    "blocked_spell_ids": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "format": "int64"
+      }
+    },
+    "charm_spell_ids": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "format": "int64"
+      }
+    },
+    "defeated_percentages": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "number",
+        "format": "double"
+      }
+    },
+    "dungeon_ids_by_challenge_mode_id": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "integer",
+        "format": "int64"
+      }
+    },
+    "dungeon_ids_by_map_id": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "integer",
+        "format": "int64"
+      }
+    },
+    "encounter_npc_ids": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "integer",
+          "format": "int64"
+        }
+      }
+    },
+    "immunity_definitions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ImmunityDefinition"
+      },
+      "minItems": 1
+    },
+    "project_dungeon_ids_by_challenge_mode_id": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "integer",
+          "format": "int64"
+        }
+      }
+    },
+    "project_dungeon_ids_by_map_id": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "integer",
+          "format": "int64"
+        }
+      }
+    },
+    "summoned_npc_ids": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "format": "int64"
+      }
+    },
+    "ui_map_id_mapping": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "integer",
+        "format": "int64"
+      }
+    },
+    "ui_map_ids_by_dungeon_id": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "integer",
+          "format": "int64"
+        }
+      }
+    },
+    "walk_graph": {
+      "$ref": "#/$defs/WalkGraphSettings"
+    }
+  },
+  "required": [
+    "blocked_spell_ids",
+    "charm_spell_ids",
+    "defeated_percentages",
+    "dungeon_ids_by_challenge_mode_id",
+    "dungeon_ids_by_map_id",
+    "encounter_npc_ids",
+    "project_dungeon_ids_by_challenge_mode_id",
+    "project_dungeon_ids_by_map_id",
+    "summoned_npc_ids",
+    "ui_map_id_mapping",
+    "ui_map_ids_by_dungeon_id",
+    "walk_graph",
+    "immunity_definitions"
+  ],
+  "$defs": {
+    "ImmunityDefinition": {
+      "description": "One row of `ImmunityDefinitions::toRows()`; PHP checks `property` is a `SpellProperty` that is\nan immunity bypass.",
+      "type": "object",
+      "properties": {
+        "blocks_damage": {
+          "type": "boolean"
+        },
+        "blocks_harmful_auras": {
+          "type": "boolean"
+        },
+        "buff_spell_ids": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "minItems": 1
+        },
+        "max_duration_ms": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "property": {
+          "type": "string"
+        },
+        "protected_schools_mask": {
+          "type": "integer",
+          "format": "int64"
+        }
+      },
+      "required": [
+        "blocks_damage",
+        "blocks_harmful_auras",
+        "buff_spell_ids",
+        "max_duration_ms",
+        "property",
+        "protected_schools_mask"
+      ]
+    },
+    "WalkGraphSettings": {
+      "description": "The `keystoneguru.walk_graph` settings the walk edges are measured with.",
+      "type": "object",
+      "properties": {
+        "cell_size": {
+          "type": "number",
+          "format": "double"
+        },
+        "max_speed": {
+          "type": "number",
+          "format": "double"
+        },
+        "max_step_distance": {
+          "type": "number",
+          "format": "double"
+        },
+        "max_step_seconds": {
+          "type": "number",
+          "format": "double"
+        }
+      },
+      "required": [
+        "cell_size",
+        "max_speed",
+        "max_step_distance",
+        "max_step_seconds"
+      ]
+    }
+  }
+}

@@ -16,7 +16,31 @@ use UnexpectedValueException;
 /**
  * The facts of one combat log file: a section per extractor the Rust `ingest facts` subprocess ports, under a version
  * that changes whenever a section's shape does. {@see toJson()} is the canonical form both sides emit byte for byte:
- * every object's keys in sorted order, each section exactly its own toArray().
+ * every object's keys in sorted order, each section exactly its own toArray(). Its shape is
+ * `rust/ingest/schema/factset.schema.json`, which {@see fromJson()} validates against.
+ *
+ * @phpstan-import-type CreateMissingNpcFactsArray from CreateMissingNpcFacts
+ * @phpstan-import-type EncounterMechanicFactsArray from EncounterMechanicFacts
+ * @phpstan-import-type ImmunityBypassFactsArray from ImmunityBypassFacts
+ * @phpstan-import-type NpcCharacteristicFactsArray from NpcCharacteristicFacts
+ * @phpstan-import-type NpcWorthFactsArray from NpcWorthFacts
+ * @phpstan-import-type SpellCounterFactsArray from SpellCounterFacts
+ * @phpstan-import-type SpellDataFactsArray from SpellDataFacts
+ * @phpstan-import-type WalkGraphFactsArray from WalkGraphFacts
+ * @phpstan-import-type LastDungeonArray from LastDungeon
+ *
+ * @phpstan-type FactSetArray array{
+ *     createmissingnpc: CreateMissingNpcFactsArray,
+ *     encountermechanic: EncounterMechanicFactsArray,
+ *     immunitybypass: ImmunityBypassFactsArray,
+ *     last_dungeon: LastDungeonArray|null,
+ *     npccharacteristic: NpcCharacteristicFactsArray,
+ *     npcworth: NpcWorthFactsArray,
+ *     spellcounter: SpellCounterFactsArray,
+ *     spelldata: SpellDataFactsArray,
+ *     version: int,
+ *     walkgraph: WalkGraphFactsArray,
+ * }
  */
 final readonly class FactSet
 {
@@ -30,10 +54,7 @@ final readonly class FactSet
         JSON_UNESCAPED_LINE_TERMINATORS | JSON_PRESERVE_ZERO_FRACTION;
 
     /**
-     * @param array{dungeon_id: int, project_id: int|null}|null $lastDungeon the dungeon of the log's last line that set
-     *                                                                       one, with the PROJECT_ID in force on it: the
-     *                                                                       log's game version resolves from it; null
-     *                                                                       when no line named a dungeon
+     * @param LastDungeon|null $lastDungeon null when no line named a dungeon
      */
     public function __construct(
         public NpcWorthFacts          $npcWorth,
@@ -44,7 +65,7 @@ final readonly class FactSet
         public NpcCharacteristicFacts $npcCharacteristic = new NpcCharacteristicFacts(),
         public SpellCounterFacts      $spellCounter = new SpellCounterFacts(),
         public ImmunityBypassFacts    $immunityBypass = new ImmunityBypassFacts(),
-        public ?array                 $lastDungeon = null,
+        public ?LastDungeon           $lastDungeon = null,
     ) {
     }
 
@@ -54,25 +75,23 @@ final readonly class FactSet
      */
     public static function fromJson(string $json): self
     {
+        FactSetSchema::validate($json, FactSetSchema::FACT_SET);
+
+        /** @var FactSetArray $facts */
         $facts = json_decode($json, true, 512, JSON_THROW_ON_ERROR);
-        if (!is_array($facts) || ($facts['version'] ?? null) !== self::VERSION) {
-            throw new UnexpectedValueException(sprintf('Not a version %d FactSet', self::VERSION));
-        }
 
-        foreach ([CreateMissingNpcFacts::EXTRACTOR, EncounterMechanicFacts::EXTRACTOR, NpcWorthFacts::EXTRACTOR, SpellDataFacts::EXTRACTOR, WalkGraphFacts::EXTRACTOR] as $section) {
-            if (!is_array($facts[$section] ?? null)) {
-                throw new UnexpectedValueException(sprintf('The FactSet lacks the %s section', $section));
-            }
-        }
+        return self::fromArray($facts);
+    }
 
-        if (!is_array($facts[NpcCharacteristicFacts::EXTRACTOR] ?? null)) {
-            throw new UnexpectedValueException(sprintf('The FactSet lacks the %s section', NpcCharacteristicFacts::EXTRACTOR));
-        }
-
-        if (!is_array($facts[ImmunityBypassFacts::EXTRACTOR] ?? null)) {
-            throw new UnexpectedValueException(sprintf('The FactSet lacks the %s section', ImmunityBypassFacts::EXTRACTOR));
-        }
-
+    /**
+     * Maps a FactSet {@see fromJson()} validated.
+     *
+     * @param FactSetArray $facts
+     *
+     * @throws UnexpectedValueException when a section breaks a rule its schema cannot express
+     */
+    public static function fromArray(array $facts): self
+    {
         return new self(
             NpcWorthFacts::fromArray($facts[NpcWorthFacts::EXTRACTOR]),
             WalkGraphFacts::fromArray($facts[WalkGraphFacts::EXTRACTOR]),
@@ -80,9 +99,9 @@ final readonly class FactSet
             CreateMissingNpcFacts::fromArray($facts[CreateMissingNpcFacts::EXTRACTOR]),
             SpellDataFacts::fromArray($facts[SpellDataFacts::EXTRACTOR]),
             NpcCharacteristicFacts::fromArray($facts[NpcCharacteristicFacts::EXTRACTOR]),
-            self::spellCounterFromArray($facts),
+            SpellCounterFacts::fromArray($facts[SpellCounterFacts::EXTRACTOR]),
             ImmunityBypassFacts::fromArray($facts[ImmunityBypassFacts::EXTRACTOR]),
-            self::lastDungeonFromArray($facts),
+            $facts['last_dungeon'] === null ? null : LastDungeon::fromArray($facts['last_dungeon']),
         );
     }
 
@@ -96,7 +115,7 @@ final readonly class FactSet
             CreateMissingNpcFacts::EXTRACTOR  => $this->createMissingNpc->toArray(),
             EncounterMechanicFacts::EXTRACTOR => $this->encounterMechanic->toArray(),
             ImmunityBypassFacts::EXTRACTOR    => $this->immunityBypass->toArray(),
-            'last_dungeon'                    => $this->lastDungeon,
+            'last_dungeon'                    => $this->lastDungeon?->toArray(),
             NpcCharacteristicFacts::EXTRACTOR => $this->npcCharacteristic->toArray(),
             NpcWorthFacts::EXTRACTOR          => $this->npcWorth->toArray(),
             SpellCounterFacts::EXTRACTOR      => $this->spellCounter->toArray(),
@@ -106,46 +125,5 @@ final readonly class FactSet
         ksort($facts, SORT_STRING);
 
         return json_encode($facts, self::JSON_FLAGS);
-    }
-
-    /**
-     * @param  array<mixed>                                      $facts
-     * @return array{dungeon_id: int, project_id: int|null}|null
-     *
-     * @throws UnexpectedValueException when it is missing or malformed
-     */
-    private static function lastDungeonFromArray(array $facts): ?array
-    {
-        if (!array_key_exists('last_dungeon', $facts)) {
-            throw new UnexpectedValueException('The FactSet lacks the last_dungeon');
-        }
-
-        $lastDungeon = $facts['last_dungeon'];
-        if ($lastDungeon === null) {
-            return null;
-        }
-
-        if (!is_array($lastDungeon) ||
-            array_keys($lastDungeon) !== ['dungeon_id', 'project_id'] ||
-            !is_int($lastDungeon['dungeon_id']) ||
-            !(is_int($lastDungeon['project_id']) || $lastDungeon['project_id'] === null)) {
-            throw new UnexpectedValueException('The FactSet\'s last_dungeon is malformed');
-        }
-
-        return ['dungeon_id' => $lastDungeon['dungeon_id'], 'project_id' => $lastDungeon['project_id']];
-    }
-
-    /**
-     * @param array<mixed> $facts
-     *
-     * @throws UnexpectedValueException when the section is missing or malformed
-     */
-    private static function spellCounterFromArray(array $facts): SpellCounterFacts
-    {
-        if (!is_array($facts[SpellCounterFacts::EXTRACTOR] ?? null)) {
-            throw new UnexpectedValueException(sprintf('The FactSet lacks the %s section', SpellCounterFacts::EXTRACTOR));
-        }
-
-        return SpellCounterFacts::fromArray($facts[SpellCounterFacts::EXTRACTOR]);
     }
 }

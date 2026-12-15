@@ -6,7 +6,8 @@ use std::cell::Cell;
 use std::collections::{BTreeMap, HashMap};
 use std::fmt::Write;
 
-use serde_json::{Value, json};
+use schemars::JsonSchema;
+use serde::Serialize;
 use wow_combat_log::{AdvancedData, Event, GenericData, PrefixData};
 
 use crate::context::Context;
@@ -779,10 +780,36 @@ fn write_php_array<T>(
     data.push(if is_list { ']' } else { '}' });
 }
 
+/// `EncounterMechanicFacts::toArray()`.
+#[derive(Debug, Serialize, JsonSchema)]
+pub struct EncounterMechanicFacts {
+    pub encounter_observations: Vec<EncounterObservationRow>,
+    pub extractor: EncounterMechanicExtractor,
+}
+
+#[derive(Debug, Serialize, JsonSchema)]
+pub enum EncounterMechanicExtractor {
+    #[serde(rename = "encountermechanic")]
+    EncounterMechanic,
+}
+
+/// One boss encounter attempt that ended in the file; `data` is the exact JSON string the row
+/// stores.
+#[derive(Debug, Serialize, JsonSchema)]
+pub struct EncounterObservationRow {
+    pub affix_ids: Option<Vec<i64>>,
+    pub data: String,
+    pub dungeon_id: i64,
+    pub duration_ms: i64,
+    pub encounter_id: i64,
+    pub key_level: Option<i64>,
+    pub success: bool,
+}
+
 pub struct Collector<'r> {
     reference: &'r Reference,
     observation: Option<Observation>,
-    rows: Vec<Value>,
+    rows: Vec<EncounterObservationRow>,
 }
 
 impl<'r> Collector<'r> {
@@ -834,15 +861,15 @@ impl<'r> Collector<'r> {
             Event::EncounterEnd(end) => {
                 let observation = self.observation.take().expect("matched above");
                 if end.data.encounter_id == observation.encounter_id {
-                    self.rows.push(json!({
-                        "affix_ids": observation.affix_ids,
-                        "data": observation.to_data()?,
-                        "dungeon_id": observation.dungeon_id,
-                        "duration_ms": timestamp_ms(end.base.timestamp()) - observation.start_ms,
-                        "encounter_id": observation.encounter_id,
-                        "key_level": observation.key_level,
-                        "success": end.data.success == 1,
-                    }));
+                    self.rows.push(EncounterObservationRow {
+                        data: observation.to_data()?,
+                        affix_ids: observation.affix_ids,
+                        dungeon_id: observation.dungeon_id,
+                        duration_ms: timestamp_ms(end.base.timestamp()) - observation.start_ms,
+                        encounter_id: observation.encounter_id,
+                        key_level: observation.key_level,
+                        success: end.data.success == 1,
+                    });
                 }
             }
             _ => {}
@@ -852,11 +879,11 @@ impl<'r> Collector<'r> {
     }
 
     /// `EncounterMechanicFacts::toArray()`.
-    pub fn finish(self) -> Value {
-        json!({
-            "encounter_observations": self.rows,
-            "extractor": "encountermechanic",
-        })
+    pub fn finish(self) -> EncounterMechanicFacts {
+        EncounterMechanicFacts {
+            encounter_observations: self.rows,
+            extractor: EncounterMechanicExtractor::EncounterMechanic,
+        }
     }
 }
 

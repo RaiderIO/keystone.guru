@@ -1,5 +1,6 @@
 //! Port of `FactSetFileExtractor::extractContext()`: which dungeon the lines take place in.
 
+use schemars::JsonSchema;
 use serde::Serialize;
 use wow_combat_log::Event;
 
@@ -16,7 +17,7 @@ pub struct Context {
 
 /// `FactSet::$lastDungeon`: the dungeon of the last line that set one, with the PROJECT_ID in force
 /// on it, which PHP resolves the log's game version from.
-#[derive(Debug, Clone, PartialEq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, JsonSchema)]
 pub struct LastDungeon {
     pub dungeon_id: i64,
     pub project_id: Option<i64>,

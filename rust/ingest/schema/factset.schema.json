@@ -1,0 +1,965 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "FactSet",
+  "description": "`FactSet::toJson()`: a section per ported extractor. Every object's keys are written sorted,\nthrough `serde_json::Value`.",
+  "type": "object",
+  "properties": {
+    "createmissingnpc": {
+      "$ref": "#/$defs/CreateMissingNpcFacts"
+    },
+    "encountermechanic": {
+      "$ref": "#/$defs/EncounterMechanicFacts"
+    },
+    "immunitybypass": {
+      "$ref": "#/$defs/ImmunityBypassFacts"
+    },
+    "last_dungeon": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/LastDungeon"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "npccharacteristic": {
+      "$ref": "#/$defs/NpcCharacteristicFacts"
+    },
+    "npcworth": {
+      "$ref": "#/$defs/NpcWorthFacts"
+    },
+    "spellcounter": {
+      "$ref": "#/$defs/SpellCounterFacts"
+    },
+    "spelldata": {
+      "$ref": "#/$defs/SpellDataFacts"
+    },
+    "version": {
+      "type": "integer",
+      "format": "int64",
+      "const": 1
+    },
+    "walkgraph": {
+      "$ref": "#/$defs/WalkGraphFacts"
+    }
+  },
+  "required": [
+    "createmissingnpc",
+    "encountermechanic",
+    "immunitybypass",
+    "last_dungeon",
+    "npccharacteristic",
+    "npcworth",
+    "spellcounter",
+    "spelldata",
+    "version",
+    "walkgraph"
+  ],
+  "$defs": {
+    "AuraSighting": {
+      "description": "An (NPC, spell) pair whose spell a SPELL_AURA_APPLIED put on a real NPC.",
+      "type": "object",
+      "properties": {
+        "npc_id": {
+          "type": "integer",
+          "format": "int64",
+          "minimum": 0
+        },
+        "spell_id": {
+          "type": "integer",
+          "format": "int64",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "npc_id",
+        "spell_id"
+      ]
+    },
+    "Bypass": {
+      "description": "A (spell, property) pair an NPC ability landed through an immunity with; PHP checks the\nproperty is one of its immunity definitions'.",
+      "type": "object",
+      "properties": {
+        "dungeon_id": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "npc_id": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "property": {
+          "type": "string"
+        },
+        "spell_id": {
+          "type": "integer",
+          "format": "int64"
+        }
+      },
+      "required": [
+        "dungeon_id",
+        "npc_id",
+        "property",
+        "spell_id"
+      ]
+    },
+    "CounterProperty": {
+      "description": "The `SpellProperty` of a counter: one per definition.",
+      "type": "string",
+      "enum": [
+        "counter_vanish",
+        "counter_shadowmeld",
+        "counter_feign_death",
+        "counter_invisibility",
+        "counter_cloak_of_shadows"
+      ]
+    },
+    "CreateMissingNpcExtractor": {
+      "type": "string",
+      "enum": [
+        "createmissingnpc"
+      ]
+    },
+    "CreateMissingNpcFacts": {
+      "description": "`CreateMissingNpcFacts::toArray()`.",
+      "type": "object",
+      "properties": {
+        "extractor": {
+          "$ref": "#/$defs/CreateMissingNpcExtractor"
+        },
+        "npc_sightings": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/NpcSighting"
+          }
+        }
+      },
+      "required": [
+        "extractor",
+        "npc_sightings"
+      ]
+    },
+    "EncounterMechanicExtractor": {
+      "type": "string",
+      "enum": [
+        "encountermechanic"
+      ]
+    },
+    "EncounterMechanicFacts": {
+      "description": "`EncounterMechanicFacts::toArray()`.",
+      "type": "object",
+      "properties": {
+        "encounter_observations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EncounterObservationRow"
+          }
+        },
+        "extractor": {
+          "$ref": "#/$defs/EncounterMechanicExtractor"
+        }
+      },
+      "required": [
+        "encounter_observations",
+        "extractor"
+      ]
+    },
+    "EncounterObservationRow": {
+      "description": "One boss encounter attempt that ended in the file; `data` is the exact JSON string the row\nstores.",
+      "type": "object",
+      "properties": {
+        "affix_ids": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "data": {
+          "type": "string"
+        },
+        "dungeon_id": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "duration_ms": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "encounter_id": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "key_level": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int64"
+        },
+        "success": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "affix_ids",
+        "data",
+        "dungeon_id",
+        "duration_ms",
+        "encounter_id",
+        "key_level",
+        "success"
+      ]
+    },
+    "ImmunityBypassExtractor": {
+      "type": "string",
+      "enum": [
+        "immunitybypass"
+      ]
+    },
+    "ImmunityBypassFacts": {
+      "description": "`ImmunityBypassFacts::toArray()`.",
+      "type": "object",
+      "properties": {
+        "bypasses": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Bypass"
+          }
+        },
+        "extractor": {
+          "$ref": "#/$defs/ImmunityBypassExtractor"
+        }
+      },
+      "required": [
+        "bypasses",
+        "extractor"
+      ]
+    },
+    "LastDungeon": {
+      "description": "`FactSet::$lastDungeon`: the dungeon of the last line that set one, with the PROJECT_ID in force\non it, which PHP resolves the log's game version from.",
+      "type": "object",
+      "properties": {
+        "dungeon_id": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "project_id": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int64"
+        }
+      },
+      "required": [
+        "dungeon_id",
+        "project_id"
+      ]
+    },
+    "NpcCharacteristicExtractor": {
+      "type": "string",
+      "enum": [
+        "npccharacteristic"
+      ]
+    },
+    "NpcCharacteristicFacts": {
+      "description": "`NpcCharacteristicFacts::toArray()`.",
+      "type": "object",
+      "properties": {
+        "aura_sightings": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/AuraSighting"
+          }
+        },
+        "extractor": {
+          "$ref": "#/$defs/NpcCharacteristicExtractor"
+        }
+      },
+      "required": [
+        "aura_sightings",
+        "extractor"
+      ]
+    },
+    "NpcSighting": {
+      "description": "The first sighting of a creature; `name` is null when the line names it neither as its source\nnor as its destination.",
+      "type": "object",
+      "properties": {
+        "dungeon_id": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "has_owner": {
+          "type": "boolean"
+        },
+        "name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "npc_id": {
+          "type": "integer",
+          "format": "int64"
+        }
+      },
+      "required": [
+        "dungeon_id",
+        "has_owner",
+        "name",
+        "npc_id"
+      ]
+    },
+    "NpcSpellCandidate": {
+      "type": "object",
+      "properties": {
+        "dungeon_id": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "npc_id": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "spell_id": {
+          "type": "integer",
+          "format": "int64"
+        }
+      },
+      "required": [
+        "dungeon_id",
+        "npc_id",
+        "spell_id"
+      ]
+    },
+    "NpcWorthExtractor": {
+      "type": "string",
+      "enum": [
+        "npcworth"
+      ]
+    },
+    "NpcWorthFacts": {
+      "description": "`NpcWorthFacts::toArray()`: NPC rows in (run_index, npc_id) order, pull rows in\n(run_index, pull_index) order.",
+      "type": "object",
+      "properties": {
+        "extractor": {
+          "$ref": "#/$defs/NpcWorthExtractor"
+        },
+        "npc_worth_observations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/NpcWorthObservationRow"
+          }
+        },
+        "pull_observations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/PullObservationRow"
+          }
+        }
+      },
+      "required": [
+        "extractor",
+        "npc_worth_observations",
+        "pull_observations"
+      ]
+    },
+    "NpcWorthObservationRow": {
+      "description": "One NPC id of one run: see `NpcWorthObservationRow::toFacts()`.",
+      "type": "object",
+      "properties": {
+        "affix_ids": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "damage_done": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "damage_taken": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "dungeon_id": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "engaged_ms": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "key_level": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int64"
+        },
+        "killed_damage_taken": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "killed_max_hp": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "max_hp": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "npc_id": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "player_deaths": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "run_index": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "spells": {
+          "description": "Spell id => its counts.",
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/SpellCounts"
+          }
+        },
+        "units_engaged": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "units_killed": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "units_seen": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "units_summoned": {
+          "type": "integer",
+          "format": "int64"
+        }
+      },
+      "required": [
+        "affix_ids",
+        "damage_done",
+        "damage_taken",
+        "dungeon_id",
+        "engaged_ms",
+        "key_level",
+        "killed_damage_taken",
+        "killed_max_hp",
+        "max_hp",
+        "npc_id",
+        "player_deaths",
+        "run_index",
+        "spells",
+        "units_engaged",
+        "units_killed",
+        "units_seen",
+        "units_summoned"
+      ]
+    },
+    "PullNpcCounts": {
+      "type": "object",
+      "properties": {
+        "engaged": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "killed": {
+          "type": "integer",
+          "format": "int64"
+        }
+      },
+      "required": [
+        "engaged",
+        "killed"
+      ]
+    },
+    "PullObservationRow": {
+      "description": "One pull of one run: see `PullObservationRow::toFacts()`.",
+      "type": "object",
+      "properties": {
+        "affix_ids": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "dungeon_id": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "duration_ms": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "encounter_id": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int64"
+        },
+        "key_level": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int64"
+        },
+        "killed_max_hp": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "npcs": {
+          "description": "NPC id => how many of its units the pull engaged and killed.",
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/PullNpcCounts"
+          }
+        },
+        "party_spec_ids": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "player_deaths": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "pull_index": {
+          "type": "integer",
+          "format": "uint",
+          "minimum": 0
+        },
+        "run_index": {
+          "type": "integer",
+          "format": "int64"
+        }
+      },
+      "required": [
+        "affix_ids",
+        "dungeon_id",
+        "duration_ms",
+        "encounter_id",
+        "key_level",
+        "killed_max_hp",
+        "npcs",
+        "party_spec_ids",
+        "player_deaths",
+        "pull_index",
+        "run_index"
+      ]
+    },
+    "SchoolsMaskRepair": {
+      "type": "object",
+      "properties": {
+        "schools_mask": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "spell_id": {
+          "type": "integer",
+          "format": "int64"
+        }
+      },
+      "required": [
+        "schools_mask",
+        "spell_id"
+      ]
+    },
+    "Signature": {
+      "description": "Signature A attributes a removal to the NPC's cast, signature B to the debuff itself.",
+      "type": "string",
+      "enum": [
+        "A",
+        "B"
+      ]
+    },
+    "SpellCounterCandidate": {
+      "description": "One candidate, by `kind`; see `SpellCounterFacts`. A `later_counter`'s `removal` is the index\nof an earlier `removal` candidate, which PHP checks.",
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "attributed_spell_id": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "blocked": {
+              "type": "boolean"
+            },
+            "dungeon_id": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "kind": {
+              "type": "string",
+              "const": "removal"
+            },
+            "lifetime_ms": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "npc_id": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "format": "int64"
+            },
+            "properties": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/CounterProperty"
+              }
+            },
+            "removed_spell_id": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "signature": {
+              "$ref": "#/$defs/Signature"
+            },
+            "ts": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          "required": [
+            "kind",
+            "attributed_spell_id",
+            "blocked",
+            "dungeon_id",
+            "lifetime_ms",
+            "npc_id",
+            "properties",
+            "removed_spell_id",
+            "signature",
+            "ts"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "dungeon_id": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "kind": {
+              "type": "string",
+              "const": "later_counter"
+            },
+            "property": {
+              "$ref": "#/$defs/CounterProperty"
+            },
+            "removal": {
+              "type": "integer",
+              "format": "uint",
+              "minimum": 0
+            },
+            "ts": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          "required": [
+            "kind",
+            "dungeon_id",
+            "property",
+            "removal",
+            "ts"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "debuff_spell_ids": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "format": "int64"
+              }
+            },
+            "dungeon_id": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "kind": {
+              "type": "string",
+              "const": "abandoned_cast"
+            },
+            "npc_id": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "property": {
+              "$ref": "#/$defs/CounterProperty"
+            },
+            "spell_id": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          "required": [
+            "kind",
+            "debuff_spell_ids",
+            "dungeon_id",
+            "npc_id",
+            "property",
+            "spell_id"
+          ]
+        }
+      ]
+    },
+    "SpellCounterExtractor": {
+      "type": "string",
+      "enum": [
+        "spellcounter"
+      ]
+    },
+    "SpellCounterFacts": {
+      "description": "`SpellCounterFacts::toArray()`.",
+      "type": "object",
+      "properties": {
+        "candidates": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SpellCounterCandidate"
+          }
+        },
+        "extractor": {
+          "$ref": "#/$defs/SpellCounterExtractor"
+        }
+      },
+      "required": [
+        "candidates",
+        "extractor"
+      ]
+    },
+    "SpellCounts": {
+      "type": "object",
+      "properties": {
+        "casts_completed": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "casts_interrupted": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "casts_started": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "debuffs_applied": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "dispelled": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "healing": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "purged": {
+          "type": "integer",
+          "format": "int64"
+        }
+      },
+      "required": [
+        "casts_started",
+        "casts_interrupted",
+        "casts_completed",
+        "debuffs_applied",
+        "dispelled",
+        "purged",
+        "healing"
+      ]
+    },
+    "SpellDataExtractor": {
+      "type": "string",
+      "enum": [
+        "spelldata"
+      ]
+    },
+    "SpellDataFacts": {
+      "description": "`SpellDataFacts::toArray()`.",
+      "type": "object",
+      "properties": {
+        "extractor": {
+          "$ref": "#/$defs/SpellDataExtractor"
+        },
+        "npc_spell_candidates": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/NpcSpellCandidate"
+          }
+        },
+        "schools_mask_repairs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SchoolsMaskRepair"
+          }
+        },
+        "spell_dungeon_candidates": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SpellDungeonCandidate"
+          }
+        },
+        "spell_properties": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SpellPropertyRow"
+          }
+        },
+        "spells": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SpellRow"
+          }
+        }
+      },
+      "required": [
+        "extractor",
+        "npc_spell_candidates",
+        "schools_mask_repairs",
+        "spell_dungeon_candidates",
+        "spell_properties",
+        "spells"
+      ]
+    },
+    "SpellDungeonCandidate": {
+      "type": "object",
+      "properties": {
+        "dungeon_id": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "spell_id": {
+          "type": "integer",
+          "format": "int64"
+        }
+      },
+      "required": [
+        "dungeon_id",
+        "spell_id"
+      ]
+    },
+    "SpellPropertyRow": {
+      "description": "A `SpellProperty` value; PHP checks it is a case of that enum.",
+      "type": "object",
+      "properties": {
+        "property": {
+          "type": "string"
+        },
+        "spell_id": {
+          "type": "integer",
+          "format": "int64"
+        }
+      },
+      "required": [
+        "property",
+        "spell_id"
+      ]
+    },
+    "SpellRow": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "schools_mask": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "spell_id": {
+          "type": "integer",
+          "format": "int64"
+        }
+      },
+      "required": [
+        "name",
+        "schools_mask",
+        "spell_id"
+      ]
+    },
+    "WalkGraphContribution": {
+      "description": "The edge keys of one ui map, in the order first walked; `edge_count` is their count, which\nPHP checks.",
+      "type": "object",
+      "properties": {
+        "edge_count": {
+          "type": "integer",
+          "format": "uint",
+          "minimum": 0
+        },
+        "edges": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "ui_map_id": {
+          "type": "integer",
+          "format": "int64"
+        }
+      },
+      "required": [
+        "edge_count",
+        "edges",
+        "ui_map_id"
+      ]
+    },
+    "WalkGraphExtractor": {
+      "type": "string",
+      "enum": [
+        "walkgraph"
+      ]
+    },
+    "WalkGraphFacts": {
+      "description": "`WalkGraphFacts::toArray()`.",
+      "type": "object",
+      "properties": {
+        "extractor": {
+          "$ref": "#/$defs/WalkGraphExtractor"
+        },
+        "walk_graph_contributions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/WalkGraphContribution"
+          }
+        }
+      },
+      "required": [
+        "extractor",
+        "walk_graph_contributions"
+      ]
+    }
+  }
+}

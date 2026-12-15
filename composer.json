@@ -102,6 +102,7 @@
         "marvinlabs/laravel-discord-logger": "^1.4",
         "nnoggie/mdt-legacy": "^2.0",
         "nnoggie/mythicdungeontools": "^6.0@alpha",
+        "opis/json-schema": "^2.4",
         "paquettg/php-html-parser": "dev-master#5d1c017c916f6ce8991442f1bead60729919ed8d",
         "patreon/patreon": "^1.0.0",
         "phlak/semver": "^6.1",

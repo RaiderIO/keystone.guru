@@ -8,6 +8,7 @@ pub mod immunity_bypass;
 pub mod npc_worth;
 pub mod php;
 pub mod reference;
+pub mod schema;
 pub mod spell_counter;
 pub mod spell_data;
 pub mod walk_graph;
@@ -18,7 +19,9 @@ use std::fs::File;
 use std::io::{BufRead, BufReader};
 use std::path::Path;
 
-use serde_json::{Value, json};
+use schemars::JsonSchema;
+use serde::Serialize;
+use serde_json::Value;
 use wow_combat_log::{CombatLogEntry, CombatLogVersion, Event, Timestamp};
 
 use context::ContextTracker;
@@ -26,6 +29,23 @@ use reference::Reference;
 
 /// The version of the FactSet envelope, `FactSet::VERSION`.
 pub const FACT_SET_VERSION: i64 = 1;
+
+/// `FactSet::toJson()`: a section per ported extractor. Every object's keys are written sorted,
+/// through `serde_json::Value`.
+#[derive(Debug, Serialize, JsonSchema)]
+pub struct FactSet {
+    pub createmissingnpc: create_missing_npc::CreateMissingNpcFacts,
+    pub encountermechanic: encounter_mechanic::EncounterMechanicFacts,
+    pub immunitybypass: immunity_bypass::ImmunityBypassFacts,
+    pub last_dungeon: Option<context::LastDungeon>,
+    pub npccharacteristic: npc_characteristic::NpcCharacteristicFacts,
+    pub npcworth: npc_worth::NpcWorthFacts,
+    pub spellcounter: spell_counter::SpellCounterFacts,
+    pub spelldata: spell_data::SpellDataFacts,
+    #[schemars(extend("const" = FACT_SET_VERSION))]
+    pub version: i64,
+    pub walkgraph: walk_graph::WalkGraphFacts,
+}
 
 /// The FactSet of one uncompressed combat log file: a section per ported extractor, from one pass
 /// over its lines. Reads the lines the way `CombatLogService::parseCombatLog()` and
@@ -128,19 +148,21 @@ pub fn facts(
         }
     }
 
-    Ok(json!({
-        "createmissingnpc": create_missing_npc.finish(),
-        "encountermechanic": encounter_mechanic.finish(),
-        "immunitybypass": immunity_bypass.finish(),
-        "last_dungeon": contexts.last_dungeon,
-        "npcworth": npc_worth.finish(),
-        "spellcounter": spell_counter.finish(),
-        "spelldata": spell_data.finish(),
-        "version": FACT_SET_VERSION,
-        "walkgraph": walk_graph.finish(),
-        // serde_json sorts the keys, so the section lands in FactSet::toJson()'s place
-        "npccharacteristic": npc_characteristic.finish(),
-    }))
+    let fact_set = FactSet {
+        createmissingnpc: create_missing_npc.finish(),
+        encountermechanic: encounter_mechanic.finish(),
+        immunitybypass: immunity_bypass.finish(),
+        last_dungeon: contexts.last_dungeon,
+        npccharacteristic: npc_characteristic.finish(),
+        npcworth: npc_worth.finish(),
+        spellcounter: spell_counter.finish(),
+        spelldata: spell_data.finish(),
+        version: FACT_SET_VERSION,
+        walkgraph: walk_graph.finish(),
+    };
+
+    // A Value's map sorts its keys, which is the canonical form
+    serde_json::to_value(fact_set).map_err(|error| format!("Unable to encode the facts: {error}"))
 }
 
 /// `Carbon::getTimestampMs()` of a line's timestamp, in UTC.

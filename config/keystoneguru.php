@@ -1055,6 +1055,8 @@ return [
         'enabled'         => (bool)env('COMBAT_LOG_FACTS_SUBPROCESS', false),
         'binary_path'     => env('COMBAT_LOG_INGEST_BINARY_PATH') ?: base_path('rust/target/x86_64-unknown-linux-musl/release/ingest'),
         'timeout_seconds' => (int)env('COMBAT_LOG_INGEST_TIMEOUT_SECONDS', 300),
+        // The JSON Schemas the FactSet and the reference are validated against
+        'schema_path' => base_path('rust/ingest/schema'),
     ],
 
     'combat_log_encounter_observations' => [

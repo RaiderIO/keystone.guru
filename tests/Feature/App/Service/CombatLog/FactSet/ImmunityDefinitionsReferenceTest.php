@@ -78,11 +78,11 @@ final class ImmunityDefinitionsReferenceTest extends PublicTestCase
         $valid = ['blocks_damage' => true, 'blocks_harmful_auras' => true, 'buff_spell_ids' => [642], 'max_duration_ms' => 8000, 'property' => 'bypass_divine_shield', 'protected_schools_mask' => 127];
 
         return [
-            'missing'        => [null, 'The reference lacks the immunity definitions'],
-            'empty'          => [[], 'The reference lacks the immunity definitions'],
-            'no buff spells' => [[$valid, ['buff_spell_ids' => []] + $valid], 'Immunity definition 1 is malformed'],
+            'missing'        => [null, 'The reference does not match reference.schema.json at / (required): The required properties (immunity_definitions) are missing'],
+            'empty'          => [[], 'The reference does not match reference.schema.json at /immunity_definitions (minItems)'],
+            'no buff spells' => [[$valid, ['buff_spell_ids' => []] + $valid], 'at /immunity_definitions/1/buff_spell_ids (minItems)'],
             'not a bypass'   => [[$valid, ['property' => 'debuff'] + $valid], 'Immunity definition 1 is malformed'],
-            'string max ms'  => [[$valid, ['max_duration_ms' => '8000'] + $valid], 'Immunity definition 1 is malformed'],
+            'string max ms'  => [[$valid, ['max_duration_ms' => '8000'] + $valid], 'at /immunity_definitions/1/max_duration_ms (type)'],
         ];
     }
 }

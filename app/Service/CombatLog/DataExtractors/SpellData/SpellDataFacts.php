@@ -21,18 +21,11 @@ use UnexpectedValueException;
  * @phpstan-type SpellDungeonRow array{dungeon_id: int, spell_id: int}
  * @phpstan-type NpcSpellRow array{dungeon_id: int, npc_id: int, spell_id: int}
  * @phpstan-type SpellPropertyRow array{property: string, spell_id: int}
+ * @phpstan-type SpellDataFactsArray array{extractor: string, npc_spell_candidates: list<NpcSpellRow>, schools_mask_repairs: list<SchoolsMaskRepairRow>, spell_dungeon_candidates: list<SpellDungeonRow>, spell_properties: list<SpellPropertyRow>, spells: list<SpellRow>}
  */
 final readonly class SpellDataFacts
 {
     public const string EXTRACTOR = 'spelldata';
-
-    private const array SECTIONS = [
-        'npc_spell_candidates'     => ['dungeon_id', 'npc_id', 'spell_id'],
-        'schools_mask_repairs'     => ['schools_mask', 'spell_id'],
-        'spell_dungeon_candidates' => ['dungeon_id', 'spell_id'],
-        'spell_properties'         => ['property', 'spell_id'],
-        'spells'                   => ['name', 'schools_mask', 'spell_id'],
-    ];
 
     /**
      * @param list<SpellRow>             $spells
@@ -51,55 +44,41 @@ final readonly class SpellDataFacts
     }
 
     /**
-     * @param array<mixed> $facts
+     * @param SpellDataFactsArray $facts as the FactSet schema validated it
      *
-     * @throws UnexpectedValueException when it is not SpellData facts
+     * @throws UnexpectedValueException when a spell property is not a {@see SpellProperty}
      */
     public static function fromArray(array $facts): self
     {
-        if (($facts['extractor'] ?? null) !== self::EXTRACTOR) {
-            throw new UnexpectedValueException(sprintf('Not %s facts', self::EXTRACTOR));
-        }
-
-        $sections = [];
-        foreach (self::SECTIONS as $section => $keys) {
-            $rows = $facts[$section] ?? null;
-            if (!is_array($rows) || !array_is_list($rows)) {
-                throw new UnexpectedValueException(sprintf('Not %s facts: %s is not a list', self::EXTRACTOR, $section));
-            }
-
-            $sections[$section] = [];
-            foreach ($rows as $index => $row) {
-                if (!is_array($row)) {
-                    throw new UnexpectedValueException(sprintf('%s row %d is malformed', $section, $index));
-                }
-
-                $result = [];
-                foreach ($keys as $key) {
-                    $value = $row[$key] ?? null;
-                    $valid = match ($key) {
-                        'name'     => is_string($value),
-                        'property' => is_string($value) && SpellProperty::tryFrom($value) !== null,
-                        default    => is_int($value),
-                    };
-                    if (!$valid) {
-                        throw new UnexpectedValueException(sprintf('%s row %d is malformed', $section, $index));
-                    }
-
-                    $result[$key] = $value;
-                }
-
-                $sections[$section][] = $result;
+        foreach ($facts['spell_properties'] as $index => $row) {
+            if (SpellProperty::tryFrom($row['property']) === null) {
+                throw new UnexpectedValueException(sprintf('spell_properties row %d is malformed', $index));
             }
         }
 
-        /** @var array{npc_spell_candidates: list<NpcSpellRow>, schools_mask_repairs: list<SchoolsMaskRepairRow>, spell_dungeon_candidates: list<SpellDungeonRow>, spell_properties: list<SpellPropertyRow>, spells: list<SpellRow>} $sections */
         return new self(
-            $sections['spells'],
-            $sections['schools_mask_repairs'],
-            $sections['spell_dungeon_candidates'],
-            $sections['npc_spell_candidates'],
-            $sections['spell_properties'],
+            array_map(static fn(array $row) => [
+                'name'         => $row['name'],
+                'schools_mask' => $row['schools_mask'],
+                'spell_id'     => $row['spell_id'],
+            ], $facts['spells']),
+            array_map(static fn(array $row) => [
+                'schools_mask' => $row['schools_mask'],
+                'spell_id'     => $row['spell_id'],
+            ], $facts['schools_mask_repairs']),
+            array_map(static fn(array $row) => [
+                'dungeon_id' => $row['dungeon_id'],
+                'spell_id'   => $row['spell_id'],
+            ], $facts['spell_dungeon_candidates']),
+            array_map(static fn(array $row) => [
+                'dungeon_id' => $row['dungeon_id'],
+                'npc_id'     => $row['npc_id'],
+                'spell_id'   => $row['spell_id'],
+            ], $facts['npc_spell_candidates']),
+            array_map(static fn(array $row) => [
+                'property' => $row['property'],
+                'spell_id' => $row['spell_id'],
+            ], $facts['spell_properties']),
         );
     }
 

@@ -2,7 +2,8 @@
 
 mod observation;
 
-use serde_json::{Value, json};
+use schemars::JsonSchema;
+use serde::Serialize;
 use wow_combat_log::guid::Guid;
 use wow_combat_log::{AdvancedData, Event, GenericData, PrefixData, SuffixData};
 
@@ -11,6 +12,22 @@ use crate::defeated::UnitDefeatedFilter;
 use crate::reference::Reference;
 use crate::timestamp_ms;
 use observation::{CLASS_NONE, CLASS_NPC, CLASS_PLAYER_SIDE, Observation};
+pub use observation::{NpcWorthObservationRow, PullNpcCounts, PullObservationRow, SpellCounts};
+
+/// `NpcWorthFacts::toArray()`: NPC rows in (run_index, npc_id) order, pull rows in
+/// (run_index, pull_index) order.
+#[derive(Debug, Serialize, JsonSchema)]
+pub struct NpcWorthFacts {
+    pub extractor: NpcWorthExtractor,
+    pub npc_worth_observations: Vec<NpcWorthObservationRow>,
+    pub pull_observations: Vec<PullObservationRow>,
+}
+
+#[derive(Debug, Serialize, JsonSchema)]
+pub enum NpcWorthExtractor {
+    #[serde(rename = "npcworth")]
+    NpcWorth,
+}
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Kind {
@@ -62,8 +79,8 @@ pub struct Collector<'r> {
     context_id: Option<u64>,
     context_dungeon_id: Option<i64>,
     run_index: i64,
-    npc_rows: Vec<Value>,
-    pull_rows: Vec<Value>,
+    npc_rows: Vec<NpcWorthObservationRow>,
+    pull_rows: Vec<PullObservationRow>,
 }
 
 impl<'r> Collector<'r> {
@@ -174,14 +191,14 @@ impl<'r> Collector<'r> {
     }
 
     /// The facts of the file, in the canonical form `NpcWorthFacts::toArray()` holds.
-    pub fn finish(mut self) -> Value {
+    pub fn finish(mut self) -> NpcWorthFacts {
         self.finish_observation();
 
-        json!({
-            "extractor": "npcworth",
-            "npc_worth_observations": self.npc_rows,
-            "pull_observations": self.pull_rows,
-        })
+        NpcWorthFacts {
+            extractor: NpcWorthExtractor::NpcWorth,
+            npc_worth_observations: self.npc_rows,
+            pull_observations: self.pull_rows,
+        }
     }
 
     fn finish_observation(&mut self) {

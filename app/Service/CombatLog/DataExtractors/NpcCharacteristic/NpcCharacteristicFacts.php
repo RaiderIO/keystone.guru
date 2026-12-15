@@ -12,6 +12,7 @@ use UnexpectedValueException;
  * when the facts are applied.
  *
  * @phpstan-type AuraSightingRow array{npc_id: int, spell_id: int}
+ * @phpstan-type NpcCharacteristicFactsArray array{aura_sightings: list<AuraSightingRow>, extractor: string}
  */
 final readonly class NpcCharacteristicFacts
 {
@@ -25,38 +26,23 @@ final readonly class NpcCharacteristicFacts
     }
 
     /**
-     * @param array<mixed> $facts
+     * @param NpcCharacteristicFactsArray $facts as the FactSet schema validated it
      *
-     * @throws UnexpectedValueException when it is not NpcCharacteristic facts
+     * @throws UnexpectedValueException when a sighting repeats an earlier one
      */
     public static function fromArray(array $facts): self
     {
-        if (($facts['extractor'] ?? null) !== self::EXTRACTOR) {
-            throw new UnexpectedValueException(sprintf('Not %s facts', self::EXTRACTOR));
-        }
-
-        $rows = $facts['aura_sightings'] ?? null;
-        if (!is_array($rows) || !array_is_list($rows)) {
-            throw new UnexpectedValueException(sprintf('Not %s facts: aura_sightings is not a list', self::EXTRACTOR));
-        }
-
         $auraSightings = [];
         /** @var array<string, true> $seen */
         $seen = [];
-        foreach ($rows as $index => $row) {
-            $npcId   = is_array($row) ? ($row['npc_id'] ?? null) : null;
-            $spellId = is_array($row) ? ($row['spell_id'] ?? null) : null;
-            if (!is_int($npcId) || !is_int($spellId) || $npcId < 0 || $spellId < 0) {
-                throw new UnexpectedValueException(sprintf('aura_sightings row %d is malformed', $index));
-            }
-
-            $key = sprintf('%d-%d', $npcId, $spellId);
+        foreach ($facts['aura_sightings'] as $index => $row) {
+            $key = sprintf('%d-%d', $row['npc_id'], $row['spell_id']);
             if (isset($seen[$key])) {
                 throw new UnexpectedValueException(sprintf('aura_sightings row %d repeats an earlier row', $index));
             }
 
             $seen[$key]      = true;
-            $auraSightings[] = ['npc_id' => $npcId, 'spell_id' => $spellId];
+            $auraSightings[] = ['npc_id' => $row['npc_id'], 'spell_id' => $row['spell_id']];
         }
 
         return new self($auraSightings);

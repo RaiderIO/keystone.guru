@@ -8,6 +8,9 @@ use UnexpectedValueException;
  * The WalkGraph facts of one combat log file: one contribution per ui map, before the file's identity (run key,
  * path) and the timestamps are added. Contributions are in ui map id order; the edge keys of each stay in the order
  * the file first walked them, which is the order the stored `edges` blob packs them in.
+ *
+ * @phpstan-type WalkGraphContributionRow array{edge_count: int, edges: list<int>, ui_map_id: int}
+ * @phpstan-type WalkGraphFactsArray array{extractor: string, walk_graph_contributions: list<WalkGraphContributionRow>}
  */
 final readonly class WalkGraphFacts
 {
@@ -36,32 +39,22 @@ final readonly class WalkGraphFacts
     }
 
     /**
-     * @param array<mixed> $facts
+     * @param WalkGraphFactsArray $facts as the FactSet schema validated it
      *
-     * @throws UnexpectedValueException when it is not WalkGraph facts
+     * @throws UnexpectedValueException when a contribution's edge count is not the number of its edges
      */
     public static function fromArray(array $facts): self
     {
-        $contributions = $facts['walk_graph_contributions'] ?? null;
-        if (($facts['extractor'] ?? null) !== self::EXTRACTOR || !is_array($contributions) || !array_is_list($contributions)) {
-            throw new UnexpectedValueException(sprintf('Not %s facts', self::EXTRACTOR));
-        }
-
         $result = [];
-        foreach ($contributions as $index => $contribution) {
-            if (!is_array($contribution) ||
-                !is_int($contribution['ui_map_id'] ?? null) ||
-                !is_int($contribution['edge_count'] ?? null) ||
-                !is_array($contribution['edges'] ?? null) ||
-                !array_is_list($contribution['edges']) ||
-                count($contribution['edges']) !== $contribution['edge_count']) {
+        foreach ($facts['walk_graph_contributions'] as $index => $contribution) {
+            if (count($contribution['edges']) !== $contribution['edge_count']) {
                 throw new UnexpectedValueException(sprintf('walk_graph_contributions row %d is malformed', $index));
             }
 
             $result[] = [
                 'ui_map_id'  => $contribution['ui_map_id'],
                 'edge_count' => $contribution['edge_count'],
-                'edges'      => array_map(intval(...), $contribution['edges']),
+                'edges'      => $contribution['edges'],
             ];
         }
 

@@ -3,10 +3,14 @@
 
 use std::collections::{HashMap, HashSet};
 
+use schemars::JsonSchema;
 use serde::Deserialize;
 
-#[derive(Debug, Deserialize)]
-struct RawReference {
+/// The reference as JSON; `Reference::from_json()` also rejects keys of its maps that are not
+/// integers.
+#[derive(Debug, Deserialize, JsonSchema)]
+#[schemars(rename = "Reference")]
+pub struct RawReference {
     blocked_spell_ids: Vec<i64>,
     charm_spell_ids: Vec<i64>,
     defeated_percentages: HashMap<String, f64>,
@@ -19,14 +23,17 @@ struct RawReference {
     ui_map_id_mapping: HashMap<String, i64>,
     ui_map_ids_by_dungeon_id: HashMap<String, Vec<i64>>,
     walk_graph: WalkGraphSettings,
+    #[schemars(length(min = 1))]
     immunity_definitions: Vec<ImmunityDefinition>,
 }
 
-/// One row of `ImmunityDefinitions::toRows()`.
-#[derive(Debug, Clone, Deserialize)]
+/// One row of `ImmunityDefinitions::toRows()`; PHP checks `property` is a `SpellProperty` that is
+/// an immunity bypass.
+#[derive(Debug, Clone, Deserialize, JsonSchema)]
 pub struct ImmunityDefinition {
     pub blocks_damage: bool,
     pub blocks_harmful_auras: bool,
+    #[schemars(length(min = 1))]
     pub buff_spell_ids: Vec<i64>,
     pub max_duration_ms: i64,
     pub property: String,
@@ -34,7 +41,7 @@ pub struct ImmunityDefinition {
 }
 
 /// The `keystoneguru.walk_graph` settings the walk edges are measured with.
-#[derive(Debug, Default, Clone, Deserialize)]
+#[derive(Debug, Default, Clone, Deserialize, JsonSchema)]
 pub struct WalkGraphSettings {
     pub cell_size: f64,
     pub max_speed: f64,

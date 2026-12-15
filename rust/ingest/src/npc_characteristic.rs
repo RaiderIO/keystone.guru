@@ -2,12 +2,35 @@
 
 use std::collections::HashSet;
 
-use serde_json::{Value, json};
+use schemars::JsonSchema;
+use serde::Serialize;
 use wow_combat_log::{Creature, Event, Guid, PrefixData, SuffixData};
+
+/// `NpcCharacteristicFacts::toArray()`.
+#[derive(Debug, Serialize, JsonSchema)]
+pub struct NpcCharacteristicFacts {
+    pub aura_sightings: Vec<AuraSighting>,
+    pub extractor: NpcCharacteristicExtractor,
+}
+
+#[derive(Debug, Serialize, JsonSchema)]
+pub enum NpcCharacteristicExtractor {
+    #[serde(rename = "npccharacteristic")]
+    NpcCharacteristic,
+}
+
+/// An (NPC, spell) pair whose spell a SPELL_AURA_APPLIED put on a real NPC.
+#[derive(Debug, Serialize, JsonSchema)]
+pub struct AuraSighting {
+    #[schemars(range(min = 0))]
+    pub npc_id: i64,
+    #[schemars(range(min = 0))]
+    pub spell_id: i64,
+}
 
 #[derive(Default)]
 pub struct Collector {
-    aura_sightings: Vec<Value>,
+    aura_sightings: Vec<AuraSighting>,
     aura_sighting_keys: HashSet<(i64, i64)>,
 }
 
@@ -55,19 +78,16 @@ impl Collector {
         let npc_id = creature.id();
         let spell_id = spell.spell_id();
         if self.aura_sighting_keys.insert((npc_id, spell_id)) {
-            self.aura_sightings.push(json!({
-                "npc_id": npc_id,
-                "spell_id": spell_id,
-            }));
+            self.aura_sightings.push(AuraSighting { npc_id, spell_id });
         }
 
         Ok(())
     }
 
-    pub fn finish(self) -> Value {
-        json!({
-            "aura_sightings": self.aura_sightings,
-            "extractor": "npccharacteristic",
-        })
+    pub fn finish(self) -> NpcCharacteristicFacts {
+        NpcCharacteristicFacts {
+            aura_sightings: self.aura_sightings,
+            extractor: NpcCharacteristicExtractor::NpcCharacteristic,
+        }
     }
 }

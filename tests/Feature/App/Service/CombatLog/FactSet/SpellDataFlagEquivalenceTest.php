@@ -227,37 +227,28 @@ final class SpellDataFlagEquivalenceTest extends PublicTestCase
 
             public function extract(string $filePath, FactSetReference $reference, ?int $runKeyLevel, ?array $runAffixIds): FactSet
             {
-                $facts = json_decode((string)file_get_contents($this->factsPath), true, 512, JSON_THROW_ON_ERROR);
-                $this->assertIsArrayOrFail($facts);
+                // Decoded as objects, so an empty map stays one when re-encoded
+                $facts = json_decode((string)file_get_contents($this->factsPath), false, 512, JSON_THROW_ON_ERROR);
+                if (!$facts instanceof \stdClass) {
+                    throw new \UnexpectedValueException('The committed facts are not an object');
+                }
 
                 return FactSet::fromJson(json_encode($this->withDungeonIds($facts), JSON_THROW_ON_ERROR));
             }
 
-            /**
-             * @param  array<mixed> $value
-             * @return array<mixed>
-             */
-            private function withDungeonIds(array $value): array
+            private function withDungeonIds(mixed $value): mixed
             {
-                foreach ($value as $key => $item) {
-                    if ($key === 'dungeon_id' && is_int($item)) {
-                        $value[$key] = $this->dungeonIds[$item];
-                    } elseif (is_array($item)) {
-                        $value[$key] = $this->withDungeonIds($item);
+                if (is_array($value)) {
+                    return array_map($this->withDungeonIds(...), $value);
+                }
+
+                if ($value instanceof \stdClass) {
+                    foreach (get_object_vars($value) as $key => $item) {
+                        $value->{$key} = $key === 'dungeon_id' && is_int($item) ? $this->dungeonIds[$item] : $this->withDungeonIds($item);
                     }
                 }
 
                 return $value;
-            }
-
-            /**
-             * @phpstan-assert array<mixed> $value
-             */
-            private function assertIsArrayOrFail(mixed $value): void
-            {
-                if (!is_array($value)) {
-                    throw new \UnexpectedValueException('The committed facts are not an object');
-                }
             }
         };
     }
