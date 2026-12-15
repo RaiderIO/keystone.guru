@@ -6,6 +6,8 @@
          processIsolation="false"
          xsi:noNamespaceSchemaLocation="https://schema.phpunit.de/13.5/phpunit.xsd"
          cacheDirectory=".phpunit.cache"
+         displayDetailsOnPhpunitNotices="true"
+         failOnPhpunitNotice="true"
          backupStaticProperties="false">
     <testsuites>
         <testsuite name="Feature Tests">
