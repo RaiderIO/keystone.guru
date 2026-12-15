@@ -2,14 +2,21 @@
 
 namespace App\Service\CombatLog\FactSet;
 
+use App\Models\CombatLog\SpellProperty;
+use App\Service\CombatLog\DataExtractors\ImmunityBypasses\ImmunityDefinitions;
 use App\Service\CombatLog\DataExtractors\WalkGraph\WalkGraphSettings;
 use JsonException;
+use UnexpectedValueException;
 
 /**
  * The reference data the facts need besides the combat log, as plain data, so the PHP and the Rust extraction read
  * the same: which dungeon a challenge mode or zone is (per PROJECT_ID where dungeons share the id), which NPCs an encounter defeats, the spell and health lists of
  * {@see \App\Models\Spell\KnownSpell} and {@see \App\Service\CombatLog\Filters\UnitDefeatedFilter}, the ui maps
  * of each dungeon's floors, the walk graph settings and the NPCs summoned without a SUMMON event.
+ *
+ * The immunity definitions are required: a reference without them is not one the facts can be read with.
+ *
+ * @phpstan-import-type ImmunityDefinitionRow from ImmunityDefinitions
  */
 final readonly class FactSetReference
 {
@@ -27,6 +34,7 @@ final readonly class FactSetReference
      * @param array<int, list<int>>       $uiMapIdsByDungeonId                dungeon id => the ui map ids of its floors, ascending
      * @param array<int, int>             $uiMapIdMapping                     ui map id => the ui map id its floor stores
      * @param list<int>                   $summonedNpcIds                     NPCs that are summoned without a SUMMON event
+     * @param list<ImmunityDefinitionRow> $immunityDefinitions                the immunities whose bypasses are detected
      */
     public function __construct(
         public array             $dungeonIdsByChallengeModeId,
@@ -41,11 +49,13 @@ final readonly class FactSetReference
         public array             $uiMapIdMapping,
         public WalkGraphSettings $walkGraphSettings,
         public array             $summonedNpcIds,
+        public array             $immunityDefinitions = [],
     ) {
     }
 
     /**
      * @throws JsonException
+     * @throws UnexpectedValueException when the immunity definitions are missing, empty or malformed
      */
     public static function fromJson(string $json): self
     {
@@ -79,6 +89,7 @@ final readonly class FactSetReference
                 (float)$data['walk_graph']['max_speed'],
             ),
             array_values(array_map(intval(...), $data['summoned_npc_ids'])),
+            self::immunityDefinitionsFromArray($data['immunity_definitions'] ?? null),
         );
     }
 
@@ -100,6 +111,7 @@ final readonly class FactSetReference
             'dungeon_ids_by_challenge_mode_id'         => $object($this->dungeonIdsByChallengeModeId),
             'dungeon_ids_by_map_id'                    => $object($this->dungeonIdsByMapId),
             'encounter_npc_ids'                        => $object($this->encounterNpcIds),
+            'immunity_definitions'                     => $this->immunityDefinitions,
             'project_dungeon_ids_by_challenge_mode_id' => $object(array_map($object, $this->projectDungeonIdsByChallengeModeId)),
             'project_dungeon_ids_by_map_id'            => $object(array_map($object, $this->projectDungeonIdsByMapId)),
             'summoned_npc_ids'                         => $this->sortedList($this->summonedNpcIds),
@@ -146,6 +158,49 @@ final readonly class FactSetReference
     public function dungeonUiMapIds(int $dungeonId): array
     {
         return array_fill_keys($this->uiMapIdsByDungeonId[$dungeonId] ?? [], true);
+    }
+
+    /**
+     * @return list<ImmunityDefinitionRow>
+     *
+     * @throws UnexpectedValueException
+     */
+    private static function immunityDefinitionsFromArray(mixed $rows): array
+    {
+        if (!is_array($rows) || !array_is_list($rows) || $rows === []) {
+            throw new UnexpectedValueException('The reference lacks the immunity definitions');
+        }
+
+        $definitions = [];
+        foreach ($rows as $index => $row) {
+            $buffSpellIds = is_array($row) ? ($row['buff_spell_ids'] ?? null) : null;
+            $property     = is_array($row) ? ($row['property'] ?? null) : null;
+            if (!is_array($row) ||
+                !is_bool($row['blocks_damage'] ?? null) ||
+                !is_bool($row['blocks_harmful_auras'] ?? null) ||
+                !is_int($row['max_duration_ms'] ?? null) ||
+                !is_int($row['protected_schools_mask'] ?? null) ||
+                !is_string($property) ||
+                SpellProperty::tryFrom($property)?->isImmunityBypass() !== true ||
+                !is_array($buffSpellIds) ||
+                !array_is_list($buffSpellIds) ||
+                $buffSpellIds === [] ||
+                array_filter($buffSpellIds, is_int(...)) !== $buffSpellIds) {
+                throw new UnexpectedValueException(sprintf('Immunity definition %d is malformed', $index));
+            }
+
+            /** @var list<int> $buffSpellIds */
+            $definitions[] = [
+                'blocks_damage'          => $row['blocks_damage'],
+                'blocks_harmful_auras'   => $row['blocks_harmful_auras'],
+                'buff_spell_ids'         => $buffSpellIds,
+                'max_duration_ms'        => $row['max_duration_ms'],
+                'property'               => $property,
+                'protected_schools_mask' => $row['protected_schools_mask'],
+            ];
+        }
+
+        return $definitions;
     }
 
     /**

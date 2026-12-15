@@ -35,6 +35,7 @@ class FactSetApplier
         private readonly CreateMissingNpcFactsPersister  $createMissingNpcFactsPersister,
         private readonly SpellDataFactsPersister         $spellDataFactsPersister,
         private readonly NpcCharacteristicFactsPersister $npcCharacteristicFactsPersister,
+        private readonly ImmunityBypassFactsPersister    $immunityBypassFactsPersister,
         ?SpellCounterFactsPersister                      $spellCounterFactsPersister = null,
     ) {
         $this->spellCounterFactsPersister = $spellCounterFactsPersister ?? app(SpellCounterFactsPersister::class);
@@ -69,7 +70,15 @@ class FactSetApplier
     }
 
     /**
-     * Every section but the NPC sightings and the spell data.
+     * Queues the immunity bypasses as property observations on the buffer; whoever flushes it applies them.
+     */
+    public function applyImmunityBypass(FactSet $factSet, ExtractedDataResult $result, string $combatLogFilePath, SpellPropertyObservationBuffer $observationBuffer): void
+    {
+        $this->immunityBypassFactsPersister->persist($factSet->immunityBypass, $result, $combatLogFilePath, $observationBuffer);
+    }
+
+    /**
+     * Every section but the NPC sightings, the spell data and the immunity bypasses.
      *
      * @param callable(int, list<int>|null): ?int $resolveAffixGroupId dungeon id and affix ids => affix group id
      *

@@ -8,6 +8,7 @@ use App\Models\Npc\Npc;
 use App\Models\Spell\KnownSpell;
 use App\Service\CombatLog\CombatLogDataExtractionService;
 use App\Service\CombatLog\CombatLogGameVersionResolver;
+use App\Service\CombatLog\DataExtractors\ImmunityBypasses\ImmunityDefinitions;
 use App\Service\CombatLog\DataExtractors\WalkGraph\WalkGraphSettings;
 use App\Service\CombatLog\Filters\UnitDefeatedFilter;
 
@@ -66,6 +67,7 @@ class FactSetReferenceFactory
             Floor::UI_MAP_ID_MAPPING,
             WalkGraphSettings::fromConfig(),
             CombatLogDataExtractionService::SUMMONED_NPC_IDS,
+            ImmunityDefinitions::toRows(),
         );
     }
 
