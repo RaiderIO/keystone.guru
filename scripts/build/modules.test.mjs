@@ -66,6 +66,20 @@ describe('custom/ modules', () => {
         expect(declaredModules.sort()).toEqual([...assignedModules].sort());
         expect(declaredNames.sort()).toEqual(assignedModules.flatMap(exportedNames).sort());
     });
+
+    it('legacyGlobals_givenRepository_assignsEveryImportedModuleToGlobalThis', () => {
+        // Arrange
+        const legacyGlobals = fs.readFileSync(path.join(rootDir, legacyGlobalsFile), 'utf8');
+        const importedNamespaces = [...legacyGlobals.matchAll(/^import \* as (\w+) from '[^']+';$/gm)].map(match => match[1]);
+
+        // Act
+        const assignment = legacyGlobals.match(/^Object\.assign\(\s*globalThis,([^)]*)\);/m);
+        const assignedNamespaces = assignment[1].split(',').map(name => name.trim()).filter(Boolean);
+
+        // Assert
+        expect(importedNamespaces.length).toBeGreaterThan(0);
+        expect([...assignedNamespaces].sort()).toEqual([...importedNamespaces].sort());
+    });
 });
 
 describe('assertCustomInputsOnly', () => {

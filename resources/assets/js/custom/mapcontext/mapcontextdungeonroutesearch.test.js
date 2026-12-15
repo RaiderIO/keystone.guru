@@ -1,23 +1,16 @@
 import * as constants from '../constants.js';
-
-global.MapContextDungeonExplore = class MapContextDungeonExplore {
-    constructor(options) {
-        this._options = options;
-    }
-
-    getMapIcons() {
-        return [];
-    }
-};
+import {fakeMapObjectGroupManager} from '../../test/fixtures/mapObjectGroupManager.js';
+import {rawMapContext} from '../../test/fixtures/rawMapContext.js';
+import {MapContextDungeonRouteSearch} from './mapcontextdungeonroutesearch.js';
 
 const mapObjectGroups = {};
-global.MAP_OBJECT_GROUP_NAMES_DUNGEON_ROUTE = constants.MAP_OBJECT_GROUP_NAMES_DUNGEON_ROUTE;
-global.getMapObjectGroup                    = (name) => mapObjectGroups[name];
-
 const redrawMapContents = vi.fn();
-global.getState         = () => ({getDungeonMap: () => ({redrawMapContents})});
-
-const {MapContextDungeonRouteSearch} = require('./mapcontextdungeonroutesearch');
+global.getState = () => ({
+    getDungeonMap: () => ({
+        redrawMapContents,
+        mapObjectGroupManager: fakeMapObjectGroupManager((name) => mapObjectGroups[name]),
+    }),
+});
 
 const GETTER_TO_GROUP = {
     getPaths:         constants.MAP_OBJECT_GROUP_PATH,
@@ -47,7 +40,7 @@ describe('MapContextDungeonRouteSearch', () => {
 
     test('setDungeonRoute_givenRouteWithArrows_reloadsTheArrowGroup', () => {
         // Arrange
-        const mapContext = new MapContextDungeonRouteSearch({});
+        const mapContext = new MapContextDungeonRouteSearch(rawMapContext());
 
         // Act
         mapContext.setDungeonRoute({publicKey: 'abc', arrows: [{id: 1}]});
@@ -62,7 +55,7 @@ describe('MapContextDungeonRouteSearch', () => {
 
     test('setDungeonRoute_givenNull_reloadsTheArrowGroupEmpty', () => {
         // Arrange
-        const mapContext = new MapContextDungeonRouteSearch({dungeonRoute: {publicKey: 'abc', arrows: [{id: 1}]}});
+        const mapContext = new MapContextDungeonRouteSearch(rawMapContext({dungeonRoute: {publicKey: 'abc', arrows: [{id: 1}]}}));
 
         // Act
         mapContext.setDungeonRoute(null);
@@ -74,7 +67,7 @@ describe('MapContextDungeonRouteSearch', () => {
 
     test('setDungeonRoute_givenSameRoute_doesNotReloadAnything', () => {
         // Arrange
-        const mapContext = new MapContextDungeonRouteSearch({dungeonRoute: {publicKey: 'abc'}});
+        const mapContext = new MapContextDungeonRouteSearch(rawMapContext({dungeonRoute: {publicKey: 'abc'}}));
 
         // Act
         mapContext.setDungeonRoute({publicKey: 'abc'});
@@ -86,8 +79,10 @@ describe('MapContextDungeonRouteSearch', () => {
 
     test('getMapIcons_givenRouteWithMapIcons_appendsThemToTheDungeonMapIcons', () => {
         // Arrange
-        const mapContext = new MapContextDungeonRouteSearch({dungeonRoute: {publicKey: 'abc', mapIcons: [{id: 2}]}});
-        vi.spyOn(MapContextDungeonExplore.prototype, 'getMapIcons').mockReturnValue([{id: 1}]);
+        const mapContext = new MapContextDungeonRouteSearch(rawMapContext({
+            dungeon:      {mapIcons: [{id: 1}]},
+            dungeonRoute: {publicKey: 'abc', mapIcons: [{id: 2}]},
+        }));
 
         // Act
         const mapIcons = mapContext.getMapIcons();
@@ -98,8 +93,7 @@ describe('MapContextDungeonRouteSearch', () => {
 
     test('getMapIcons_givenNoRoute_returnsOnlyTheDungeonMapIcons', () => {
         // Arrange
-        const mapContext = new MapContextDungeonRouteSearch({});
-        vi.spyOn(MapContextDungeonExplore.prototype, 'getMapIcons').mockReturnValue([{id: 1}]);
+        const mapContext = new MapContextDungeonRouteSearch(rawMapContext({dungeon: {mapIcons: [{id: 1}]}}));
 
         // Act
         const mapIcons = mapContext.getMapIcons();

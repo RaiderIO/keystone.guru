@@ -1,4 +1,9 @@
 // @ts-nocheck
+import {MAP_FACADE_STYLE_FACADE, MAP_OBJECT_GROUP_ENEMY, MAP_OBJECT_GROUP_KILLZONE, MAP_OBJECT_GROUP_PLAYER_POSITION} from '../constants.js';
+import {PlayerPositionMapObjectGroup} from '../mapobjectgroups/playerpositionmapobjectgroup.js';
+import {Signalable} from '../signalable.js';
+import {LiveSessionState} from './livesessionstate.js';
+
 /**
  * Applies the live state of a live session to the map: once the map object groups have loaded (from the state the
  * map context carried on page load), again for every state broadcast received after that, and for the state fetched
@@ -7,7 +12,7 @@
  *
  * @property {DungeonMap} map
  */
-class LiveSessionStateManager extends Signalable {
+export class LiveSessionStateManager extends Signalable {
     /**
      * @param {DungeonMap} map
      */
@@ -195,12 +200,4 @@ class LiveSessionStateManager extends Signalable {
 
         super.cleanup();
     }
-}
-
-// Guarded export for the test runner (Vitest). This is a no-op in the browser,
-// where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {
-        LiveSessionStateManager,
-    });
 }

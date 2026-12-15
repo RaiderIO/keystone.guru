@@ -1,3 +1,5 @@
+import {DungeonMap} from './dungeonmap.js';
+
 // Renders the real upgrade draft snackbar template that DungeonMap adds for an upgrade draft, so the
 // spacing between the draft notice and its buttons is asserted against the markup that ships.
 
@@ -7,8 +9,6 @@ const fs = require('fs');
 const path = require('path');
 const HandlebarsRuntime = require('handlebars');
 
-// DungeonMap only needs its base class to load; the handlers are bound on a bare prototype instance
-const DungeonMap = require('./dungeonmap');
 
 const upgradeDraftSnackbarTemplate = HandlebarsRuntime.compile(
     fs.readFileSync(

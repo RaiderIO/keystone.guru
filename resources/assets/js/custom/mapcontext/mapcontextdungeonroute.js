@@ -1,4 +1,6 @@
-class MapContextDungeonRoute extends MapContext {
+import {MapContext} from './mapcontext.js';
+
+export class MapContextDungeonRoute extends MapContext {
     static SIGNALS = Object.freeze({
         ...MapContext.SIGNALS,
         PULLGRADIENT_CHANGED: 'pullgradient:changed',
@@ -222,10 +224,4 @@ class MapContextDungeonRoute extends MapContext {
     getDungeonRouteClass() {
         return this._options.dungeonRouteClass;
     }
-}
-
-// Guarded export for the test runner (Vitest). This is a no-op in the browser,
-// where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {MapContextDungeonRoute});
 }

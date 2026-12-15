@@ -12,24 +12,9 @@ export const customScripts = [
     // Pre-compiled handlebars
     'resources/assets/js/handlebars.js',
 
-    // colorutil.js through signalable.js, the map plugins, the map object groups and the managers that
-    // depend on them are ES modules, bundled by scripts/build/modules.mjs into custom-modules-{version}.js;
-    // the layout loads that bundle first
-
-    // Map Context
-    'resources/assets/js/custom/mapcontext/mapcontext.js',
-    'resources/assets/js/custom/mapcontext/mapcontextdungeonroute.js',
-    'resources/assets/js/custom/mapcontext/livesessionstate.js',
-    'resources/assets/js/custom/mapcontext/mapcontextlivesession.js',
-    'resources/assets/js/custom/mapcontext/livesessionstatemanager.js',
-    'resources/assets/js/custom/mapcontext/mapcontextmappingversion.js',
-    'resources/assets/js/custom/mapcontext/mapcontextmappingversionedit.js',
-    'resources/assets/js/custom/mapcontext/mapcontextdungeonexplore.js',
-    'resources/assets/js/custom/mapcontext/mapcontextdungeonroutesearch.js',
-    'resources/assets/js/custom/mapcontext/mapcontextdungeonroutecompare.js',
-
-    // Depends on map object groups + Map Context
-    'resources/assets/js/custom/statemanager.js',
+    // colorutil.js through signalable.js, the map plugins, the map object groups, the managers that
+    // depend on them, the map contexts and statemanager.js are ES modules, bundled by
+    // scripts/build/modules.mjs into custom-modules-{version}.js; the layout loads that bundle first
 
     // Echo objects
     'resources/assets/js/custom/echo/echouser.js',
@@ -87,7 +72,6 @@ export const customScripts = [
 
     // Depends on EchoHandler
     'resources/assets/js/custom/maptilelayer.js',
-    'resources/assets/js/custom/dungeonmap.js',
     'resources/assets/js/custom/hotkeys.js',
 
     // Models

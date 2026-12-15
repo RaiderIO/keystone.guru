@@ -44,6 +44,18 @@ import type * as enemymarkerculler from '../custom/enemyvisuals/enemymarkerculle
 import type * as enemyvisualmanager from '../custom/enemyvisuals/enemyvisualmanager.js';
 import type * as enemyforcesmanager from '../custom/enemyforces/enemyforcesmanager.js';
 import type * as livesessionenemyforcesmanager from '../custom/enemyforces/livesessionenemyforcesmanager.js';
+import type * as mapcontext from '../custom/mapcontext/mapcontext.js';
+import type * as mapcontextdungeonroute from '../custom/mapcontext/mapcontextdungeonroute.js';
+import type * as livesessionstate from '../custom/mapcontext/livesessionstate.js';
+import type * as mapcontextlivesession from '../custom/mapcontext/mapcontextlivesession.js';
+import type * as livesessionstatemanager from '../custom/mapcontext/livesessionstatemanager.js';
+import type * as mapcontextmappingversion from '../custom/mapcontext/mapcontextmappingversion.js';
+import type * as mapcontextmappingversionedit from '../custom/mapcontext/mapcontextmappingversionedit.js';
+import type * as mapcontextdungeonexplore from '../custom/mapcontext/mapcontextdungeonexplore.js';
+import type * as mapcontextdungeonroutesearch from '../custom/mapcontext/mapcontextdungeonroutesearch.js';
+import type * as mapcontextdungeonroutecompare from '../custom/mapcontext/mapcontextdungeonroutecompare.js';
+import type * as statemanager from '../custom/statemanager.js';
+import type * as dungeonmap from '../custom/dungeonmap.js';
 
 declare global {
     // colorutil.js
@@ -478,4 +490,52 @@ declare global {
     // enemyforces/livesessionenemyforcesmanager.js
     var LiveSessionEnemyForcesManager: typeof livesessionenemyforcesmanager.LiveSessionEnemyForcesManager;
     type LiveSessionEnemyForcesManager = livesessionenemyforcesmanager.LiveSessionEnemyForcesManager;
+
+    // mapcontext/mapcontext.js
+    var MapContext: typeof mapcontext.MapContext;
+    type MapContext = mapcontext.MapContext;
+
+    // mapcontext/mapcontextdungeonroute.js
+    var MapContextDungeonRoute: typeof mapcontextdungeonroute.MapContextDungeonRoute;
+    type MapContextDungeonRoute = mapcontextdungeonroute.MapContextDungeonRoute;
+
+    // mapcontext/livesessionstate.js
+    var LiveSessionState: typeof livesessionstate.LiveSessionState;
+    type LiveSessionState = livesessionstate.LiveSessionState;
+
+    // mapcontext/mapcontextlivesession.js
+    var MapContextLiveSession: typeof mapcontextlivesession.MapContextLiveSession;
+    type MapContextLiveSession = mapcontextlivesession.MapContextLiveSession;
+
+    // mapcontext/livesessionstatemanager.js
+    var LiveSessionStateManager: typeof livesessionstatemanager.LiveSessionStateManager;
+    type LiveSessionStateManager = livesessionstatemanager.LiveSessionStateManager;
+
+    // mapcontext/mapcontextmappingversion.js
+    var MapContextMappingVersion: typeof mapcontextmappingversion.MapContextMappingVersion;
+    type MapContextMappingVersion = mapcontextmappingversion.MapContextMappingVersion;
+
+    // mapcontext/mapcontextmappingversionedit.js
+    var MapContextMappingVersionEdit: typeof mapcontextmappingversionedit.MapContextMappingVersionEdit;
+    type MapContextMappingVersionEdit = mapcontextmappingversionedit.MapContextMappingVersionEdit;
+
+    // mapcontext/mapcontextdungeonexplore.js
+    var MapContextDungeonExplore: typeof mapcontextdungeonexplore.MapContextDungeonExplore;
+    type MapContextDungeonExplore = mapcontextdungeonexplore.MapContextDungeonExplore;
+
+    // mapcontext/mapcontextdungeonroutesearch.js
+    var MapContextDungeonRouteSearch: typeof mapcontextdungeonroutesearch.MapContextDungeonRouteSearch;
+    type MapContextDungeonRouteSearch = mapcontextdungeonroutesearch.MapContextDungeonRouteSearch;
+
+    // mapcontext/mapcontextdungeonroutecompare.js
+    var MapContextDungeonRouteCompare: typeof mapcontextdungeonroutecompare.MapContextDungeonRouteCompare;
+    type MapContextDungeonRouteCompare = mapcontextdungeonroutecompare.MapContextDungeonRouteCompare;
+
+    // statemanager.js
+    var StateManager: typeof statemanager.StateManager;
+    type StateManager = statemanager.StateManager;
+
+    // dungeonmap.js
+    var DungeonMap: typeof dungeonmap.DungeonMap;
+    type DungeonMap = dungeonmap.DungeonMap;
 }

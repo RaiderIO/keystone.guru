@@ -23,7 +23,7 @@
  * The complete live state of a live session, as the map context carries it on page load and every
  * `livesession-state` broadcast carries it afterwards.
  */
-class LiveSessionState {
+export class LiveSessionState {
     /**
      * @param {LiveSessionStateData|null|undefined} data
      */
@@ -76,12 +76,4 @@ class LiveSessionState {
 
         return result;
     }
-}
-
-// Guarded export for the test runner (Vitest). This is a no-op in the browser,
-// where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {
-        LiveSessionState,
-    });
 }
