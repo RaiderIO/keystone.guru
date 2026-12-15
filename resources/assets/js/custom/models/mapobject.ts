@@ -1,17 +1,36 @@
-// @ts-nocheck
 import {ENEMY_SEASONAL_TYPE_AWAKENED, ENEMY_SEASONAL_TYPE_TORMENTED, TEEMING_HIDDEN, TEEMING_VISIBLE, c} from '../constants.js';
 import {DungeonMap} from '../dungeonmap.js';
 import {MapContextDungeonRoute} from '../mapcontext/mapcontextdungeonroute.js';
 import {Signalable} from '../signalable.js';
 import {getHandlebarsDefaultVariables, isNumeric} from '../util.js';
 import {Attribute} from './attribute.ts';
+import type PickrModule from '@simonwep/pickr';
+import type {Floor} from '../../types/mapping.d.ts';
 
-/**
- * @property {Number} id
- * @property {String} faction
- * @property {String} teeming
- * @property {Boolean} local
- */
+export interface MapObjectOptions {
+    name: string;
+    route_suffix?: string;
+    has_route_model_binding?: boolean;
+    save_url?: string;
+    delete_url?: string;
+    ignore_mapping_version_suffix?: boolean;
+    [key: string]: unknown;
+}
+
+export interface MapObjectPopupOptions {
+    /** The suffix of the popup's element ids, this map object's id by default */
+    id?: string | number;
+    /** The popup's header */
+    title?: string;
+    /** Every editable attribute by default */
+    isAttributeIncluded?: (attribute: Attribute) => boolean;
+    /** To change what an attribute's template renders */
+    getTemplateData?: (attribute: Attribute, data: Record<string, unknown>) => Record<string, unknown>;
+}
+
+/** Attribute values live on the map object itself, under the attribute's name */
+type AttributeBag = Record<string, any>;
+
 export class MapObject extends Signalable {
     static SIGNALS = Object.freeze({
         ...Signalable.SIGNALS,
@@ -29,13 +48,33 @@ export class MapObject extends Signalable {
         DELETE_SUCCESS: 'delete:success',
     });
 
-    /**
-     *
-     * @param map
-     * @param {L.layer} layer
-     * @param {Object} options
-     */
-    constructor(map, layer = null, options = {}) {
+    // Assigned in the constructor, or by _setDefaults()/loadRemoteMapObject() under the attribute's name; callers
+    // test some of them with hasOwnProperty(), so they must stay absent until assigned
+    declare _initialized: boolean;
+    declare _visible: boolean | null;
+    declare _defaultVisible: boolean;
+    declare _cachedAttributes: Attribute[] | null;
+    declare synced: boolean;
+    declare map: DungeonMap;
+    declare layer: L.Layer | null;
+    declare options: MapObjectOptions;
+    declare id: number;
+    declare faction: string;
+    declare teeming: string | null;
+    declare local: boolean;
+    declare _deleted: boolean;
+    declare _isDeleteInFlight: boolean;
+    declare _saveSequence: number;
+    declare _appliedSaveSequence: number;
+    /** The save revision carried by the newest save, null when that save failed */
+    declare _sentSaveRevision: number | null;
+    declare label: string;
+    declare decorator: L.Layer | null;
+    declare floor_id?: number;
+    declare seasonal_index?: number | null;
+    declare seasonal_type?: string | null;
+
+    constructor(map: DungeonMap, layer: L.Layer | null = null, options: MapObjectOptions = {} as MapObjectOptions) {
         super();
         console.assert(map instanceof DungeonMap, 'Passed map is not a DungeonMap!', map);
         console.assert(typeof options === 'object', 'options must be set and an object!', options);
@@ -54,12 +93,9 @@ export class MapObject extends Signalable {
         // Null by default; TBD - false
         this._visible = null;
         this._defaultVisible = true;
-        /** @type {Array} */
         this._cachedAttributes = null;
         this.synced = false;
-        /** @type {DungeonMap} */
         this.map = map;
-        /** @type {L.layer|null} */
         this.layer = layer;
 
         this.options = options;
@@ -73,7 +109,6 @@ export class MapObject extends Signalable {
         // Overlapping saves may be answered out of order
         this._saveSequence = 0;
         this._appliedSaveSequence = 0;
-        /** @type {Number|null} The save revision carried by the newest save, null when that save failed */
         this._sentSaveRevision = null;
         this.label = 'default label';
         this.decorator = null;
@@ -96,15 +131,13 @@ export class MapObject extends Signalable {
 
     /**
      * Get the attributes that belong to this map object and how to represent them.
-     * @param {boolean} force True to force a rebuild of the attributes.
-     * @returns {Array}
-     * @protected
+     * @param force True to force a rebuild of the attributes.
      */
-    _getAttributes(force = false) {
+    _getAttributes(force: boolean = false): Attribute[] {
         console.assert(this instanceof MapObject, 'this is not a MapObject', this);
 
         let self = this;
-        let selectFactions = [];
+        let selectFactions: {id: string, name: string}[] = [];
         let factions = this.map.options.factions;
 
         for (let index in factions) {
@@ -117,7 +150,7 @@ export class MapObject extends Signalable {
             }
         }
 
-        let selectTeemingOptions = [];
+        let selectTeemingOptions: {id: string, name: string}[] = [];
         let teemingOptions = this.map.options.teemingOptions;
 
         for (let index in teemingOptions) {
@@ -142,7 +175,7 @@ export class MapObject extends Signalable {
                 values: selectFactions,
                 admin: true,
                 show_default: false,
-                setter: function (value) {
+                setter: function (value: string | null) {
                     self.faction = value === '' || value === null ? 'any' : value;
                 }
             }),
@@ -158,10 +191,10 @@ export class MapObject extends Signalable {
     }
 
 
-    _setDefaults(parentAttribute = null) {
+    _setDefaults(parentAttribute: Attribute | null = null): void {
         // Set the defaults for our attributes so we don't get any undefined errors
-        /** @type {Array} */
-        let attributes = parentAttribute !== null && parentAttribute.hasOwnProperty('attributes') ? parentAttribute.attributes : this._getAttributes();
+        let attributes = parentAttribute !== null && parentAttribute.hasOwnProperty('attributes') ? parentAttribute.attributes as Attribute[] : this._getAttributes();
+        let bag = this as unknown as AttributeBag;
 
         for (let index in attributes) {
             if (attributes.hasOwnProperty(index)) {
@@ -169,23 +202,23 @@ export class MapObject extends Signalable {
 
                 // Recurse this function for objects with nested attributes
                 if (attribute.type === 'object' && attribute.hasOwnProperty('attributes')) {
-                    this[attribute.name] = {};
+                    bag[attribute.name] = {};
                     this._setDefaults(attribute);
                 }
                 // Grab default from the attribute function, otherwise directly from the property
                 else if (typeof attribute.default === 'function') {
                     // Do not use _setValue - this sets some INITIAL values, just to have something there
                     if (parentAttribute !== null) {
-                        this[parentAttribute.name][attribute.name] = attribute.default();
+                        bag[parentAttribute.name][attribute.name] = attribute.default();
                     } else {
-                        this[attribute.name] = attribute.default();
+                        bag[attribute.name] = attribute.default();
                     }
                 } else if (typeof attribute.default !== 'undefined') {
                     // Do not use _setValue - this sets some INITIAL values, just to have something there
                     if (parentAttribute !== null) {
-                        this[parentAttribute.name][attribute.name] = attribute.default;
+                        bag[parentAttribute.name][attribute.name] = attribute.default;
                     } else {
-                        this[attribute.name] = attribute.default;
+                        bag[attribute.name] = attribute.default;
                     }
                 }
             }
@@ -194,18 +227,14 @@ export class MapObject extends Signalable {
 
     /**
      * Finds an attribute by the name of the attribute.
-     * @param {string} name
-     * @param {object|null} attributes
-     * @returns {Attribute}|{null}
-     * @private
      */
-    _findAttributeByName(name, attributes = null) {
+    _findAttributeByName(name: string, attributes: Attribute[] | null = null): Attribute | null {
         console.assert(typeof name === 'string', `Name must be a string ${name}`, name);
 
         if (attributes === null) {
             attributes = this._getAttributes();
         }
-        let attribute = null;
+        let attribute: Attribute | null = null;
         for (let index in attributes) {
             if (attributes.hasOwnProperty(index)) {
                 let attributeCandidate = attributes[index];
@@ -221,52 +250,45 @@ export class MapObject extends Signalable {
 
     /**
      * Gets the value of a property using either the getter or directly.
-     * @param {string} name
-     * @param {Attribute|null} parentAttribute
-     * @returns {*}
-     * @private
      */
-    _getValue(name, parentAttribute = null) {
-        let attributes = parentAttribute !== null && parentAttribute.hasOwnProperty('attributes') ? parentAttribute.attributes : this._getAttributes();
+    _getValue(name: string, parentAttribute: Attribute | null = null): any {
+        let attributes = parentAttribute !== null && parentAttribute.hasOwnProperty('attributes') ? parentAttribute.attributes as Attribute[] : this._getAttributes();
+        let bag = this as unknown as AttributeBag;
         let attribute = this._findAttributeByName(name, attributes);
         console.assert(attribute !== null, `Unable to find attribute with name ${name}`, attributes);
         if (attribute === null) {
             return false;
         } else {
-            return attribute.hasOwnProperty('getter') ? attribute.getter() :
+            return attribute.hasOwnProperty('getter') ? attribute.getter!() :
                 // If parent is set, grab it from the nested object
-                parentAttribute !== null ? this[parentAttribute.name][name] : this[name];
+                parentAttribute !== null ? bag[parentAttribute.name][name] : bag[name];
         }
     }
 
     /**
      * Sets the value of a property using either the setter or directly.
-     * @param {string} name
-     * @param {*} value
-     * @param {Attribute} parentAttribute
-     * @private
      */
-    _setValue(name, value, parentAttribute = null) {
-        let attributes = parentAttribute !== null && parentAttribute.hasOwnProperty('attributes') ? parentAttribute.attributes : this._getAttributes();
+    _setValue(name: string, value: unknown, parentAttribute: Attribute | null = null): void {
+        let attributes = parentAttribute !== null && parentAttribute.hasOwnProperty('attributes') ? parentAttribute.attributes as Attribute[] : this._getAttributes();
         let attribute = this._findAttributeByName(name, attributes);
         console.assert(attribute !== null, `Unable to find attribute with name ${name}`, attributes);
+        let bag = this as unknown as AttributeBag;
 
         // Use setter if supplied
-        if (attribute.hasOwnProperty('setter')) {
-            attribute.setter(value);
+        if (attribute!.hasOwnProperty('setter')) {
+            attribute!.setter!(value);
         } else if (parentAttribute !== null) {
-            this[parentAttribute.name][name] = value;
+            bag[parentAttribute.name][name] = value;
         } else {
             // Assign variable back to us
-            this[name] = value;
+            bag[name] = value;
         }
     }
 
     /**
      * Assigns the popup to a layer
-     * @protected
      */
-    _assignPopup(layer = null) {
+    _assignPopup(layer: L.Layer | null = null): void {
         console.assert(this instanceof MapObject, 'this is not a MapObject', this);
 
         if (layer === null) {
@@ -281,11 +303,11 @@ export class MapObject extends Signalable {
             layer.unbindPopup();
 
             if (this.map.options.edit && this.isEditable() && this.isEditableByPopup()) {
-                layer.bindPopup(this._getPopupHtml(), {
+                layer.bindPopup(this._getPopupHtml() as string, {
                     'maxWidth': '400',
                     'minWidth': '300',
                     'className': 'popupCustom'
-                });
+                } as unknown as L.PopupOptions);
 
                 // Popup trigger function, needs to be outside the synced function to prevent multiple bindings
                 // This also cannot be a private function since that'll apparently give different signatures as well
@@ -301,12 +323,10 @@ export class MapObject extends Signalable {
 
     /**
      * Initializes the popup AFTER it's been displayed to the user
-     * @param {Attribute|null} parentAttribute
-     * @param {String|Number|null} popupId The suffix of the popup's element ids, this map object's id when null
-     * @returns {*}
-     * @private
+     * @param parentAttribute
+     * @param popupId The suffix of the popup's element ids, this map object's id when null
      */
-    _initPopup(parentAttribute = null, popupId = null) {
+    _initPopup(parentAttribute: Attribute | null = null, popupId: string | number | null = null): void {
         console.assert(this instanceof MapObject, 'this is not a MapObject', this);
 
         let self = this;
@@ -322,7 +342,7 @@ export class MapObject extends Signalable {
 
         let mapObjectName = this.options.name;
         let attributes = parentAttribute !== null && parentAttribute.hasOwnProperty('attributes')
-            ? parentAttribute.attributes : this._getAttributes();
+            ? parentAttribute.attributes as Attribute[] : this._getAttributes();
 
         for (let index in attributes) {
             if (attributes.hasOwnProperty(index)) {
@@ -339,12 +359,12 @@ export class MapObject extends Signalable {
                         if (typeof attribute._pickr !== 'undefined') {
                             // Unset it after to be sure to clear it for the next time
                             attributes[index]._tempPickrColor = null;
-                            attributes[index]._pickr.destroyAndRemove();
+                            attributes[index]._pickr!.destroyAndRemove();
                         }
                         attribute._pickr = Pickr.create($.extend(c.map.colorPickerDefaultOptions, {
                             el: `#map_${mapObjectName}_edit_popup_${name}_btn_${popupId}`,
                             default: this._getValue(name, parentAttribute)
-                        })).on('save', (color, instance) => {
+                        }) as PickrModule.Options).on('save', (color: PickrModule.HSVaColor, instance: PickrModule) => {
                             // Apply the new color
                             let newColor = '#' + color.toHEXA().join('');
                             // Only save when the color is valid
@@ -356,7 +376,7 @@ export class MapObject extends Signalable {
                             instance.hide();
                         });
                     } else if (attribute.type === 'button') {
-                        $(`#map_${mapObjectName}_edit_popup_${name}_${popupId}`).on('click', attribute.clicked);
+                        $(`#map_${mapObjectName}_edit_popup_${name}_${popupId}`).on('click', attribute.clicked!);
                     }
                 }
             }
@@ -382,14 +402,12 @@ export class MapObject extends Signalable {
 
     /**
      * Called when the popup submit button was clicked
-     * @param {Attribute|null} parentAttribute
-     * @private
      */
-    _popupSubmitClicked(parentAttribute = null) {
+    _popupSubmitClicked(parentAttribute: Attribute | null = null): void {
         console.assert(this instanceof MapObject, 'this was not a MapObject', this);
 
         let attributes = parentAttribute !== null && parentAttribute.hasOwnProperty('attributes')
-            ? parentAttribute.attributes : this._getAttributes();
+            ? parentAttribute.attributes as Attribute[] : this._getAttributes();
 
         for (let index in attributes) {
             if (attributes.hasOwnProperty(index)) {
@@ -417,23 +435,21 @@ export class MapObject extends Signalable {
 
     /**
      * Reads the value the user entered for an attribute in this map object's popup.
-     * @param {Attribute} attribute
-     * @param {String|Number} popupId The suffix of the popup's element ids
-     * @returns {*}
-     * @protected
+     * @param attribute
+     * @param popupId The suffix of the popup's element ids
      */
-    _readPopupValue(attribute, popupId) {
+    _readPopupValue(attribute: Attribute, popupId: string | number): string | number | string[] | null | undefined {
         let $element = $(`#map_${this.options.name}_edit_popup_${attribute.name}_${popupId}`);
         console.assert($element.length > 0, 'Element must be found!', attribute);
 
         // Read the value differently based on its type
-        let val = $element.val();
+        let val: string | number | string[] | null | undefined = $element.val();
 
         // Do post processing if necessary
         switch (attribute.type) {
             case 'select':
                 // If the string contains a numeric value, parse it as such
-                let intVal = parseInt(val);
+                let intVal = parseInt(val as string);
                 if ((intVal + '') === val) {
                     val = intVal;
                 }
@@ -442,11 +458,11 @@ export class MapObject extends Signalable {
                 val = $element.is(':checked') ? 1 : 0;
                 break;
             case 'int':
-                val = parseInt(val);
+                val = parseInt(val as string);
                 break;
             case 'float':
             case 'double':
-                val = parseFloat(val);
+                val = parseFloat(val as string);
                 break;
         }
 
@@ -458,28 +474,17 @@ export class MapObject extends Signalable {
     }
 
     /**
-     * @typedef {Object} MapObjectPopupOptions
-     * @property {String|Number} [id] The suffix of the popup's element ids, this map object's id by default
-     * @property {String} [title] The popup's header
-     * @property {Function} [isAttributeIncluded] (attribute: Attribute) => Boolean, every editable attribute by default
-     * @property {Function} [getTemplateData] (attribute: Attribute, data: Object) => Object, to change what an attribute's template renders
+     * Get the html for the popup as defined by the attributes of this map object; the html per category when
+     * rendering a nested attribute.
      */
-
-    /**
-     * Get the html for the popup as defined by the attributes of this map object
-     * @param {Attribute|null} parentAttribute
-     * @param {MapObjectPopupOptions} popupOptions
-     * @returns {string|array}
-     * @private
-     */
-    _getPopupHtml(parentAttribute = null, popupOptions = {}) {
+    _getPopupHtml(parentAttribute: Attribute | null = null, popupOptions: MapObjectPopupOptions = {}): string | Record<string, string[]> {
         console.assert(this instanceof MapObject, 'this is not a MapObject', this);
-        let attributeHtmlByCategory = [];
+        let attributeHtmlByCategory = [] as unknown as Record<string, string[]>;
         let popupId = popupOptions.id ?? this.id;
 
         let mapObjectName = this.options.name;
         let attributes = parentAttribute !== null && parentAttribute.hasOwnProperty('attributes')
-            ? parentAttribute.attributes : this._getAttributes();
+            ? parentAttribute.attributes as Attribute[] : this._getAttributes();
 
         for (let index in attributes) {
             if (attributes.hasOwnProperty(index)) {
@@ -489,7 +494,7 @@ export class MapObject extends Signalable {
                 if (attribute.isEditable() &&
                     (typeof popupOptions.isAttributeIncluded !== 'function' || popupOptions.isAttributeIncluded(attribute))) {
                     let handlebarsTemplate = '';
-                    let category = attribute.getCategory();
+                    let category = attribute.getCategory() as string;
                     if (!attributeHtmlByCategory.hasOwnProperty(category)) {
                         attributeHtmlByCategory[category] = [];
                     }
@@ -529,7 +534,7 @@ export class MapObject extends Signalable {
 
                     let typeTemplate = Handlebars.templates[handlebarsTemplate];
 
-                    let templateData = $.extend({}, getHandlebarsDefaultVariables(), {
+                    let templateData: Record<string, unknown> = $.extend({}, getHandlebarsDefaultVariables(), {
                         id: popupId,
                         property: name,
                         map_object_name: mapObjectName,
@@ -602,7 +607,7 @@ export class MapObject extends Signalable {
      * Sets this map object to be initialized
      * @private
      */
-    _setInitialized() {
+    _setInitialized(): void {
         let wasInitialized = this._initialized;
         this._initialized = true;
 
@@ -613,10 +618,8 @@ export class MapObject extends Signalable {
 
     /**
      * Called before the map refreshes. Subclasses extend this rather than registering for the signal again.
-     * @param {object} mapBeforeRefreshEvent
-     * @protected
      */
-    _onMapBeforeRefresh(mapBeforeRefreshEvent) {
+    _onMapBeforeRefresh(mapBeforeRefreshEvent: unknown): void {
         this._cleanDecorator();
     }
 
@@ -624,7 +627,7 @@ export class MapObject extends Signalable {
      * Cleans up the decorator of this route, removing it from the map.
      * @private
      */
-    _cleanDecorator() {
+    _cleanDecorator(): void {
         console.assert(this instanceof MapObject, 'this is not a MapObject', this);
 
         if (this.decorator !== null) {
@@ -639,7 +642,7 @@ export class MapObject extends Signalable {
      * Rebuild the decorators for this route (directional arrows etc).
      * @protected
      */
-    _rebuildDecorator() {
+    _rebuildDecorator(): void {
         console.assert(this instanceof MapObject, 'this is not a MapObject', this);
 
         this._cleanDecorator();
@@ -656,19 +659,17 @@ export class MapObject extends Signalable {
 
     /**
      * May be overridden by implementing classes to assign a decorator to the layer.
-     * @returns {L.Layer}|null
-     * @protected
      */
-    _getDecorator() {
+    _getDecorator(): L.Layer | null {
         return null;
     }
 
     /**
      * Populates this map object with a remote map object.
-     * @param {object} remoteMapObject As received from the server
-     * @param {Attribute|null} parentAttribute If we're parsing a nested attribute, this will be set
+     * @param remoteMapObject As received from the server
+     * @param parentAttribute If we're parsing a nested attribute, this will be set
      */
-    loadRemoteMapObject(remoteMapObject, parentAttribute = null) {
+    loadRemoteMapObject(remoteMapObject: Record<string, any> | null, parentAttribute: Attribute | null = null): void {
         console.assert(this instanceof MapObject, 'this is not a MapObject', this);
 
         if (remoteMapObject === null) {
@@ -678,7 +679,7 @@ export class MapObject extends Signalable {
 
         // If we're parsing recursively, get the attributes of the parent instead of the root
         let attributes = parentAttribute !== null && parentAttribute.hasOwnProperty('attributes')
-            ? parentAttribute.attributes : this._getAttributes();
+            ? parentAttribute.attributes as Attribute[] : this._getAttributes();
 
         for (let index in attributes) {
             if (attributes.hasOwnProperty(index)) {
@@ -687,10 +688,11 @@ export class MapObject extends Signalable {
 
                 if (remoteMapObject.hasOwnProperty(name)) {
                     let value = remoteMapObject[name];
+                    let bag = this as unknown as AttributeBag;
 
                     // If we're going to parse this object in a nested way (otherwise calling normal setter is good enough)
                     if (attribute.type === 'object' && attribute.hasOwnProperty('attributes')) {
-                        this[name] = {};
+                        bag[name] = {};
                         this.loadRemoteMapObject(value, attribute);
                     } else {
                         // Do some preprocessing if necessary
@@ -716,11 +718,11 @@ export class MapObject extends Signalable {
                         }
                         // If parent was set, account for it by setting the value inside the object
                         else if (parentAttribute !== null) {
-                            this[parentAttribute.name][name] = value;
+                            bag[parentAttribute.name][name] = value;
                         }
                         // Otherwise just set the attribute on the main object (most of the time)
                         else {
-                            this[name] = value;
+                            bag[name] = value;
                         }
                     }
                 }
@@ -736,9 +738,8 @@ export class MapObject extends Signalable {
     /**
      * Deletes this object locally; removing it from the screen and everywhere else.
      *
-     * @param massDelete boolean
      */
-    localDelete(massDelete = false) {
+    localDelete(massDelete: boolean = false): void {
         console.assert(this instanceof MapObject, 'this is not a MapObject', this);
 
         this._deleted = true;
@@ -747,91 +748,82 @@ export class MapObject extends Signalable {
 
     /**
      * Checks if this map object is initialized yet.
-     * @returns {boolean}
      */
-    isInitialized() {
+    isInitialized(): boolean {
         return this._initialized;
     }
 
     /**
      * Gets if this map object is editable by a popup or through other means.
-     * @returns {boolean}
      */
-    isEditableByPopup() {
+    isEditableByPopup(): boolean {
         return true;
     }
 
     /**
      * Gets if this map object is editable, default is true. May be overridden.
-     * @returns {boolean}
      */
-    isEditable() {
+    isEditable(): boolean {
         return true;
     }
 
     /**
      * Gets if this map object is deletable, default is true. May be overridden.
-     * @returns {boolean}
      */
-    isDeletable() {
+    isDeletable(): boolean {
         return true;
     }
 
     /**
      * Local objects will never be synced to the server.
-     * @returns {boolean}
      */
-    isLocal() {
+    isLocal(): boolean {
         return this.local;
     }
 
     /**
      * Sets this map object to be local or not. Local objects will never be synchronized to the server.
-     * @param local bool True to sync to the server, false to never sync it.
+     * @param local True to sync to the server, false to never sync it.
      */
-    setIsLocal(local) {
+    setIsLocal(local: boolean): void {
         this.local = local;
     }
 
     /**
      * Checks if this object is visible by default.
-     * @returns {boolean}
      */
-    isDefaultVisible() {
+    isDefaultVisible(): boolean {
         console.assert(this instanceof MapObject, 'this is not a MapObject', this);
         return this._defaultVisible;
     }
 
     /**
      * Sets this enemy to be visible by default or not. Note: only read/used at initial load in!
-     * @param value boolean
      */
-    setDefaultVisible(value) {
+    setDefaultVisible(value: boolean): void {
         console.assert(this instanceof MapObject, 'this is not a MapObject', this);
         this._defaultVisible = value;
     }
 
     /**
-     * @param {Object} floor
-     * @returns {Boolean} True if this map object shows on the floor.
+     * @returns True if this map object shows on the floor.
      */
-    isOnFloor(floor) {
+    isOnFloor(floor: Floor): boolean {
         return floor.id === this.floor_id;
     }
 
     /**
      * Checks if this map object should be visible on map or not.
-     * @return {boolean}
      */
-    shouldBeVisible() {
+    shouldBeVisible(): boolean {
         console.assert(this instanceof MapObject, 'this is not a MapObject', this);
 
         let state = getState();
         let debug = state.isDebug();
 
         // Floor states; most common reason for not being visible
-        if (!this.isOnFloor(state.getCurrentFloor())) {
-            debug ? console.log(`Hiding map object ${this.id} due to floor current floor ${state.getCurrentFloor().id} not matching object floor ${this.floor_id}`) : null;
+        if (!this.isOnFloor(state.getCurrentFloor() as Floor)) {
+            debug ? console.log(`Hiding map object ${this.id} due to floor current floor ${(state.getCurrentFloor() as Floor).id} not matching object floor ${this.floor_id}`) : null;
             return false;
         }
 
@@ -878,17 +870,15 @@ export class MapObject extends Signalable {
 
     /**
      * Checks if the current MapObject is visible on the map or not.
-     * @returns {*}
      */
-    isVisible() {
+    isVisible(): boolean {
         return this._visible === null ? false : this._visible;
     }
 
     /**
      * Sets the map object's visibility state.
-     * @param visible
      */
-    setVisible(visible) {
+    setVisible(visible: boolean): void {
         let wasVisible = this._visible;
         this._visible = visible;
         // If there was a change
@@ -903,16 +893,14 @@ export class MapObject extends Signalable {
 
     /**
      * Checks if this map object is visible and if it's layer's bounds are actually on the map.
-     * @param {L.LatLngBounds|null} bounds
-     * @returns {*}
      */
-    isVisibleOnScreen(bounds = null) {
+    isVisibleOnScreen(bounds: L.LatLngBounds | null = null): boolean {
         let result = false;
         if (this.layer !== null && this.isVisible()) {
             if (bounds === null) {
                 bounds = this.map.leafletMap.getBounds();
             }
-            result = bounds.contains(this.layer.getLatLng())
+            result = bounds.contains((this.layer as L.Marker).getLatLng())
         }
         return result;
     }
@@ -920,22 +908,22 @@ export class MapObject extends Signalable {
     /**
      * Unbinds the tooltip from this map object.
      */
-    unbindTooltip() {
+    unbindTooltip(): void {
         console.assert(this instanceof MapObject, 'this is not a MapObject', this);
-        this.layer.unbindTooltip();
+        this.layer!.unbindTooltip();
     }
 
     /**
      * Applies the tooltip to this map object if applicable.
      */
-    bindTooltip() {
+    bindTooltip(): void {
 
     }
 
     /**
      * Unbinds and binds the tooltip again.
      */
-    rebindTooltip() {
+    rebindTooltip(): void {
         if (this.layer !== null) {
             this.unbindTooltip();
         }
@@ -944,10 +932,10 @@ export class MapObject extends Signalable {
 
     /**
      * Sets the synced state of the map object. Will adjust the colors of the layer if colors are set.
-     * @param {Boolean} value True to set the status to synced, false to unsynced.
-     * @param {Boolean} massSave True during a mass save action.
+     * @param value True to set the status to synced, false to unsynced.
+     * @param massSave True during a mass save action.
      */
-    setSynced(value, massSave = false) {
+    setSynced(value: boolean, massSave: boolean = false): void {
         console.assert(this instanceof MapObject, 'this is not a MapObject', this);
 
         // If we're synced, trigger the synced event
@@ -965,11 +953,11 @@ export class MapObject extends Signalable {
     /**
      * Called when the layer should be initialized.
      */
-    onLayerInit() {
+    onLayerInit(): void {
         let self = this;
         console.assert(this instanceof MapObject, 'this is not a MapObject', this);
 
-        self.layer.on('draw:edited', function () {
+        self.layer!.on('draw:edited', function () {
             // Changed = gone out of sync
             self.setSynced(false);
         });
@@ -977,20 +965,20 @@ export class MapObject extends Signalable {
 
     /**
      * Called when this map object was saved successfully.
-     * @param {object} json The JSON response (if any).
-     * @param {Boolean} massSave True if the source of saving came from a mass-save action
+     * @param json The JSON response (if any).
+     * @param massSave True if the source of saving came from a mass-save action
      */
-    onSaveSuccess(json, massSave = false) {
+    onSaveSuccess(json: any, massSave: boolean = false): void {
         console.assert(this instanceof MapObject, 'this is not a MapObject', this);
 
     }
 
     /**
      * Called when this map object was deleted successfully.
-     * @param {object} json The JSON response (if any).
-     * @param {Boolean} massDelete True if the source of deletion came from a mass-delete action
+     * @param json The JSON response (if any).
+     * @param massDelete True if the source of deletion came from a mass-delete action
      */
-    onDeleteSuccess(json, massDelete = false) {
+    onDeleteSuccess(json: any, massDelete: boolean = false): void {
         console.assert(this instanceof MapObject, 'this is not a MapObject', this);
 
         this.cleanup();
@@ -998,10 +986,8 @@ export class MapObject extends Signalable {
 
     /**
      * Get the data that should be sent to the server.
-     * @param {string|array} fields
-     * @returns {{}}
      */
-    getSaveData(fields = '*') {
+    getSaveData(fields: string | string[] = '*'): Record<string, any> {
         console.assert(this instanceof MapObject, 'this is not a MapObject', this);
 
         if (typeof fields === 'object' && !fields.includes('id')) {
@@ -1009,7 +995,7 @@ export class MapObject extends Signalable {
         }
 
         // Construct the data to send to the server
-        let data = {};
+        let data: Record<string, any> = {};
         let attributes = this._getAttributes();
 
         for (let index in attributes) {
@@ -1021,10 +1007,11 @@ export class MapObject extends Signalable {
                 if ((fields === '*' || fields.includes(name)) && attribute.isSaveable() && attribute.isEditableAdmin()) {
                     if (attribute.type === 'object' && attribute.hasOwnProperty('attributes')) {
                         // Loop over all attributes in the object and assign
-                        let obj = {};
-                        for (let childIndex in attribute.attributes) {
-                            if (attribute.attributes.hasOwnProperty(childIndex)) {
-                                let childAttribute = attribute.attributes[childIndex];
+                        let obj: Record<string, any> = {};
+                        let childAttributes = attribute.attributes as Attribute[];
+                        for (let childIndex in childAttributes) {
+                            if (childAttributes.hasOwnProperty(childIndex)) {
+                                let childAttribute = childAttributes[childIndex];
                                 if (childAttribute.isSaveable() && childAttribute.isEditableAdmin()) {
                                     // Multiple select means send as an array
                                     if (attribute.hasOwnProperty('multiple') && attribute.multiple) {
@@ -1057,27 +1044,23 @@ export class MapObject extends Signalable {
     /**
      * A counter of local changes that a save response would overwrite. save() compares it before and after the
      * request to detect a response that is outdated. Never changes by default.
-     * @returns {Number}
-     * @protected
      */
-    _getSaveRevision() {
+    _getSaveRevision(): number {
         return 0;
     }
 
     /**
      * Returns the part of an outdated save response that may still be applied onto this object.
-     * @param {Object} json The save response.
-     * @returns {Object}
-     * @protected
+     * @param json The save response.
      */
-    _getOutdatedSaveResponseToApply(json) {
+    _getOutdatedSaveResponseToApply(json: Record<string, any>): Record<string, any> {
         return json;
     }
 
     /**
      * Saves this map object to the server.
      */
-    save() {
+    save(): void {
         if (this.isLocal()) {
             return;
         }
@@ -1103,7 +1086,7 @@ export class MapObject extends Signalable {
             beforeSend: function () {
                 $(`#map_${mapObjectName}_edit_popup_submit_${self.id}`).attr('disabled', 'disabled');
             },
-            success: function (json) {
+            success: function (json: Record<string, any>) {
                 let currentRevision = self._getSaveRevision();
                 // A newer response was already applied; this one would only roll its attributes back
                 let isSuperseded = saveSequence < self._appliedSaveSequence;
@@ -1157,7 +1140,7 @@ export class MapObject extends Signalable {
                     // Route has been removed! Show a modal to the user
                     bootstrap.Modal.getOrCreateInstance(document.getElementById('dungeonroute_removed_modal')).show();
                 } else {
-                    defaultAjaxErrorFn(xhr, textStatus, errorThrown);
+                    (defaultAjaxErrorFn as (...args: unknown[]) => void)(xhr, textStatus, errorThrown);
                 }
 
                 self.signal(MapObject.SIGNALS.SAVE_ERROR);
@@ -1168,7 +1151,7 @@ export class MapObject extends Signalable {
     /**
      * Deletes this object from the server.
      */
-    delete() {
+    delete(): void {
         if (this.isLocal()) {
             return;
         }
@@ -1199,16 +1182,16 @@ export class MapObject extends Signalable {
                 // Even if we were synced, make sure user knows it's no longer / an error occurred
                 self.setSynced(false);
 
-                defaultAjaxErrorFn(xhr, textStatus, errorThrown);
+                (defaultAjaxErrorFn as (...args: unknown[]) => void)(xhr, textStatus, errorThrown);
             }
         });
     }
 
-    toString() {
+    toString(): string {
         return 'MapObject-' + this.id;
     }
 
-    cleanup() {
+    cleanup(): void {
         this.map.unregister(DungeonMap.SIGNALS.MAP_BEFOREREFRESH, this);
 
         this._cleanupSignals();

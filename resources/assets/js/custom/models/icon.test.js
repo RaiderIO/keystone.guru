@@ -1,5 +1,5 @@
 import {IconVisual} from '../iconvisuals/iconvisual.js';
-import {Icon} from './icon.js';
+import {Icon} from './icon.ts';
 
 // ---------------------------------------------------------------------------
 // Icon holds a map icon's state and hands its drawing to an IconVisual; these tests pin what it tells the visual.

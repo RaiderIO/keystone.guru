@@ -6,8 +6,8 @@ import {MapContextDungeonRoute} from '../mapcontext/mapcontextdungeonroute.js';
 import {MapContextMappingVersionEdit} from '../mapcontext/mapcontextmappingversionedit.js';
 import {getHandlebarsDefaultVariables} from '../util.js';
 import {Attribute} from './attribute.ts';
-import {MapObject} from './mapobject.js';
-import {VersionableMapObject} from './versionablemapobject.js';
+import {MapObject} from './mapobject.ts';
+import {VersionableMapObject} from './versionablemapobject.ts';
 
 // Default icon; placeholder while placing a new enemy. This can't really use the Visual system, it'd require
 // too much rewrites. Better to just make a small placeholder like this and assign it to the below constructs.

@@ -1,4 +1,4 @@
-import {MapObject} from '../models/mapobject.js';
+import {MapObject} from '../models/mapobject.ts';
 import {MapState} from './mapstate.js';
 
 export class MapObjectMapState extends MapState {

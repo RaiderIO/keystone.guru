@@ -2,7 +2,7 @@
 import {c} from '../constants.js';
 import {DungeonMap} from '../dungeonmap.js';
 import {MapObjectGroup} from '../mapobjectgroups/mapobjectgroup.js';
-import {MapObject} from '../models/mapobject.js';
+import {MapObject} from '../models/mapobject.ts';
 
 export class EnemyAttaching {
     constructor(map) {

@@ -1,6 +1,6 @@
 // @ts-nocheck
 import {Attribute} from '../models/attribute.ts';
-import {VersionableMapObject} from '../models/versionablemapobject.js';
+import {VersionableMapObject} from '../models/versionablemapobject.ts';
 
 // $(function () {
 L.Draw.FloorUnionArea = L.Draw.Polygon.extend({

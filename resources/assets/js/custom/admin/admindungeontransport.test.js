@@ -2,8 +2,8 @@
 // a fake state, so the pair path logic it relies on is the production code.
 import {c} from '../constants.js';
 import {DungeonMap} from '../dungeonmap.js';
-import {Icon} from '../models/icon.js';
-import {MapObject} from '../models/mapobject.js';
+import {Icon} from '../models/icon.ts';
+import {MapObject} from '../models/mapobject.ts';
 import {LatLng} from '../structs/latlng.ts';
 import {AdminDungeonTransport} from './admindungeontransport.js';
 

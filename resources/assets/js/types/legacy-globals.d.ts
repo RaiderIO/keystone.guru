@@ -109,13 +109,13 @@ import type * as hotkeys from '../custom/hotkeys.js';
 import type * as modelsStaticMapicontype from '../custom/models/static/mapicontype.ts';
 import type * as modelsStaticSpell from '../custom/models/static/spell.ts';
 import type * as modelsAttribute from '../custom/models/attribute.ts';
-import type * as modelsMapobject from '../custom/models/mapobject.js';
-import type * as modelsVersionablemapobject from '../custom/models/versionablemapobject.js';
+import type * as modelsMapobject from '../custom/models/mapobject.ts';
+import type * as modelsVersionablemapobject from '../custom/models/versionablemapobject.ts';
 import type * as polylinevisualsPolylinevisual from '../custom/polylinevisuals/polylinevisual.js';
 import type * as polylinevisualsHullpolylinevisual from '../custom/polylinevisuals/hullpolylinevisual.js';
 import type * as polylinevisualsEnemypackvisual from '../custom/polylinevisuals/enemypackvisual.js';
 import type * as polylinevisualsEnemypatrolvisual from '../custom/polylinevisuals/enemypatrolvisual.js';
-import type * as modelsPolyline from '../custom/models/polyline.js';
+import type * as modelsPolyline from '../custom/models/polyline.ts';
 import type * as modelsHullpolyline from '../custom/models/hullpolyline.js';
 import type * as modelsEnemy from '../custom/models/enemy.js';
 import type * as modelsLivesessionenemy from '../custom/models/livesessionenemy.js';
@@ -141,7 +141,7 @@ import type * as iconvisualsDungeontransportvisual from '../custom/iconvisuals/d
 import type * as iconvisualsDungeonstartvisual from '../custom/iconvisuals/dungeonstartvisual.js';
 import type * as iconvisualsUsermousepositionvisual from '../custom/iconvisuals/usermousepositionvisual.js';
 import type * as iconvisualsPlayerpositionvisual from '../custom/iconvisuals/playerpositionvisual.js';
-import type * as modelsIcon from '../custom/models/icon.js';
+import type * as modelsIcon from '../custom/models/icon.ts';
 import type * as modelsMapicon from '../custom/models/mapicon.js';
 import type * as modelsMapiconawakenedobelisk from '../custom/models/mapiconawakenedobelisk.js';
 import type * as modelsDungeonfloorswitchmarker from '../custom/models/dungeonfloorswitchmarker.js';
@@ -1048,11 +1048,11 @@ declare global {
     var Attribute: typeof modelsAttribute.Attribute;
     type Attribute = modelsAttribute.Attribute;
 
-    // models/mapobject.js
+    // models/mapobject.ts
     var MapObject: typeof modelsMapobject.MapObject;
     type MapObject = modelsMapobject.MapObject;
 
-    // models/versionablemapobject.js
+    // models/versionablemapobject.ts
     var VersionableMapObject: typeof modelsVersionablemapobject.VersionableMapObject;
     type VersionableMapObject = modelsVersionablemapobject.VersionableMapObject;
 
@@ -1072,7 +1072,7 @@ declare global {
     var EnemyPatrolVisual: typeof polylinevisualsEnemypatrolvisual.EnemyPatrolVisual;
     type EnemyPatrolVisual = polylinevisualsEnemypatrolvisual.EnemyPatrolVisual;
 
-    // models/polyline.js
+    // models/polyline.ts
     var Polyline: typeof modelsPolyline.Polyline;
     type Polyline = modelsPolyline.Polyline;
 
@@ -1204,7 +1204,7 @@ declare global {
     var PlayerPositionVisual: typeof iconvisualsPlayerpositionvisual.PlayerPositionVisual;
     type PlayerPositionVisual = iconvisualsPlayerpositionvisual.PlayerPositionVisual;
 
-    // models/icon.js
+    // models/icon.ts
     var Icon: typeof modelsIcon.Icon;
     type Icon = modelsIcon.Icon;
 

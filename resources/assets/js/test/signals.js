@@ -24,7 +24,7 @@ const SIGNAL_SOURCES = {
     MapObjectGroupManager: 'mapobjectgroups/mapobjectgroupmanager.js',
     Hotkeys: 'hotkeys.js',
     EnemyVisual: 'enemyvisuals/enemyvisual.js',
-    MapObject: 'models/mapobject.js',
+    MapObject: 'models/mapobject.ts',
     KillZone: 'models/killzone.js',
     Enemy: 'models/enemy.js',
     EnemyPack: 'models/enemypack.js',

@@ -3,7 +3,7 @@ import {DungeonMap} from '../dungeonmap.js';
 import {DungeonStartVisual} from '../iconvisuals/dungeonstartvisual.js';
 import {MapContextMappingVersionEdit} from '../mapcontext/mapcontextmappingversionedit.js';
 import {DungeonStart} from './dungeonstart.js';
-import {VersionableMapObject} from './versionablemapobject.js';
+import {VersionableMapObject} from './versionablemapobject.ts';
 
 // ---------------------------------------------------------------------------
 // DungeonStart is built through its real constructor chain on a bare DungeonMap and stand-in map contexts.

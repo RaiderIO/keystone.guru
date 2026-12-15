@@ -2,7 +2,7 @@
 import {c} from '../../../../constants.js';
 import {DungeonMap} from '../../../../dungeonmap.js';
 import {AddKillZoneMapState} from '../../../../mapstate/addkillzonemapstate.js';
-import {MapObject} from '../../../../models/mapobject.js';
+import {MapObject} from '../../../../models/mapobject.ts';
 import {Signalable} from '../../../../signalable.js';
 
 export class PullWorkBench extends Signalable {

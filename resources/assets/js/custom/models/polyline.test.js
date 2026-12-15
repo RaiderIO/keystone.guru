@@ -1,7 +1,7 @@
 import {c} from '../constants.js';
 import {PolylineVisual} from '../polylinevisuals/polylinevisual.js';
-import {MapObject} from './mapobject.js';
-import {Polyline} from './polyline.js';
+import {MapObject} from './mapobject.ts';
+import {Polyline} from './polyline.ts';
 
 // ---------------------------------------------------------------------------
 // Polyline is the base of every map object that owns a polyline. Most are open lines, but an enemy pack is a

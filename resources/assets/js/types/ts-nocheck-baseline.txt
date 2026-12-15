@@ -191,16 +191,13 @@ resources/assets/js/custom/models/enemyforcescheckpoint.js
 resources/assets/js/custom/models/enemy.js
 resources/assets/js/custom/models/enemypack.js
 resources/assets/js/custom/models/enemypatrol.js
-resources/assets/js/custom/models/icon.js
 resources/assets/js/custom/models/killzone.js
 resources/assets/js/custom/models/livesessionenemy.js
 resources/assets/js/custom/models/livesessionkillzone.js
 resources/assets/js/custom/models/mapiconawakenedobelisk.js
 resources/assets/js/custom/models/mapicon.js
-resources/assets/js/custom/models/mapobject.js
 resources/assets/js/custom/models/mountablearea.js
 resources/assets/js/custom/models/playerposition.js
-resources/assets/js/custom/models/polyline.js
 resources/assets/js/custom/models/usermouseposition.js
 resources/assets/js/custom/npctooltip.js
 resources/assets/js/custom/polylinevisuals/enemypackvisual.js

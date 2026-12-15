@@ -3,7 +3,7 @@ import {MapContextMappingVersionEdit} from '../mapcontext/mapcontextmappingversi
 import {EnemyPackVisual} from '../polylinevisuals/enemypackvisual.js';
 import {HullPolylineVisual} from '../polylinevisuals/hullpolylinevisual.js';
 import {EnemyPack} from './enemypack.js';
-import {MapObject} from './mapobject.js';
+import {MapObject} from './mapobject.ts';
 
 const {fakeMapObjectGroupManager} = require('#test/fixtures/mapObjectGroupManager');
 

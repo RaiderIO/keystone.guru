@@ -3,8 +3,8 @@ import {DungeonMap} from '../dungeonmap.js';
 import {DungeonFloorSwitchMarkerVisual} from '../iconvisuals/dungeonfloorswitchmarkervisual.js';
 import {MapContextMappingVersionEdit} from '../mapcontext/mapcontextmappingversionedit.js';
 import {DungeonFloorSwitchMarker} from './dungeonfloorswitchmarker.js';
-import {Icon} from './icon.js';
-import {MapObject} from './mapobject.js';
+import {Icon} from './icon.ts';
+import {MapObject} from './mapobject.ts';
 
 // ---------------------------------------------------------------------------
 // Regression coverage for the linked floor switch tooltip. The markers are built through their real Icon

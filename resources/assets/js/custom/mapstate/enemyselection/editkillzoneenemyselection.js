@@ -2,7 +2,7 @@
 import {MapObjectGroup} from '../../mapobjectgroups/mapobjectgroup.js';
 import {Enemy} from '../../models/enemy.js';
 import {KillZone, LeafletKillZoneIconEditMode} from '../../models/killzone.js';
-import {MapObject} from '../../models/mapobject.js';
+import {MapObject} from '../../models/mapobject.ts';
 import {EnemySelection} from './enemyselection.js';
 
 export class EditKillZoneEnemySelection extends EnemySelection {

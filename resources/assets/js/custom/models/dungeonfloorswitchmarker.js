@@ -4,8 +4,8 @@ import {DungeonFloorSwitchMarkerVisual, LeafletDungeonFloorSwitchIcon} from '../
 import {MapContextMappingVersionEdit} from '../mapcontext/mapcontextmappingversionedit.js';
 import {StateManager} from '../statemanager.js';
 import {Attribute} from './attribute.ts';
-import {Icon} from './icon.js';
-import {MapObject} from './mapobject.js';
+import {Icon} from './icon.ts';
+import {MapObject} from './mapobject.ts';
 
 L.Draw.DungeonFloorSwitchMarker = L.Draw.Marker.extend({
     statics: {

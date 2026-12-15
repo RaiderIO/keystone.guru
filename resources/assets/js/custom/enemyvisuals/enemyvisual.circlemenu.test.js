@@ -1,7 +1,7 @@
 import {c} from '../constants.js';
 import {DungeonMap} from '../dungeonmap.js';
 import {RaidMarkerSelectMapState} from '../mapstate/raidmarkerselectmapstate.js';
-import {MapObject} from '../models/mapobject.js';
+import {MapObject} from '../models/mapobject.ts';
 import {EnemyVisual} from './enemyvisual.js';
 
 // Integration coverage for the raid marker circle menu's teardown (#3723).

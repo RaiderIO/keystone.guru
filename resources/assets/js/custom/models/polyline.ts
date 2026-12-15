@@ -1,33 +1,44 @@
-// @ts-nocheck
-import {c} from '../constants.js';
+import {c, type polylineDefaultColor} from '../constants.js';
 import {DungeonMap} from '../dungeonmap.js';
 import {PolylineVisual} from '../polylinevisuals/polylinevisual.js';
 import {Attribute} from './attribute.ts';
-import {MapObject} from './mapobject.js';
-import {VersionableMapObject} from './versionablemapobject.js';
+import {MapObject, type MapObjectOptions} from './mapobject.ts';
+import type {Floor, Vertex} from '../../types/mapping.d.ts';
+import {VersionableMapObject} from './versionablemapobject.ts';
+
+/** Weights come from a cookie as a string, or from the server and the weight select as a number */
+type PolylineWeight = number | string;
+
+export interface PolylineProperties {
+    color: string;
+    color_animated: string | null;
+    weight: PolylineWeight;
+}
 
 export class Polyline extends VersionableMapObject {
-    constructor(map, layer, options) {
+    declare weight: PolylineWeight;
+    declare visual: PolylineVisual;
+    declare polyline: PolylineProperties;
+    declare layer: L.Polyline | null;
+
+    constructor(map: DungeonMap, layer: L.Polyline | null, options: MapObjectOptions) {
         super(map, layer, options);
         let self = this;
 
         this.weight = c.map.polyline.defaultWeight;
 
-        /** @type {PolylineVisual} */
         this.visual = this._createVisual(map);
 
         this.map.register(DungeonMap.SIGNALS.MAP_MAPSTATECHANGED, this, this._onMapStateChanged.bind(this));
-        this.register([MapObject.SIGNALS.SHOWN, MapObject.SIGNALS.HIDDEN], this, function (shownHiddenEvent) {
+        this.register([MapObject.SIGNALS.SHOWN, MapObject.SIGNALS.HIDDEN], this, function (shownHiddenEvent: {data: {visible: boolean}}) {
             self.visual.setAnimatedLayerVisibility(shownHiddenEvent.data.visible);
         });
     }
 
     /**
      * Called when the map state changes. Subclasses extend this rather than registering for the signal again.
-     * @param {object} mapStateChangedEvent
-     * @protected
      */
-    _onMapStateChanged(mapStateChangedEvent) {
+    _onMapStateChanged(mapStateChangedEvent: {data: {previousMapState: unknown, newMapState: unknown}}): void {
         // Don't interfere with refreshing map states; that's what the map:beforerefresh event is for
         if (mapStateChangedEvent.data.previousMapState instanceof EditMapState ||
             mapStateChangedEvent.data.previousMapState instanceof DeleteMapState) {
@@ -45,7 +56,7 @@ export class Polyline extends VersionableMapObject {
     /**
      * @inheritDoc
      */
-    _onMapBeforeRefresh(mapBeforeRefreshEvent) {
+    _onMapBeforeRefresh(mapBeforeRefreshEvent: unknown): void {
         super._onMapBeforeRefresh(mapBeforeRefreshEvent);
 
         // Hide yo wife, hide yo children (and animated layers)
@@ -55,7 +66,7 @@ export class Polyline extends VersionableMapObject {
     /**
      * @inheritDoc
      */
-    _getAttributes(force) {
+    _getAttributes(force: boolean = false): Attribute[] {
         console.assert(this instanceof Polyline, 'this was not a Polyline', this);
 
         if (this._cachedAttributes !== null && !force) {
@@ -64,7 +75,7 @@ export class Polyline extends VersionableMapObject {
 
         let self = this;
 
-        let weights = [];
+        let weights: {id: number, name: number}[] = [];
         for (let i = c.map.polyline.minWeight; i <= c.map.polyline.maxWeight; i++) {
             weights.push({
                 id: i,
@@ -77,7 +88,7 @@ export class Polyline extends VersionableMapObject {
                 name: 'floor_id',
                 type: 'int',
                 edit: false, // Not directly changeable by user
-                default: getState().getCurrentFloor().id,
+                default: (getState().getCurrentFloor() as Floor).id,
             }),
             new Attribute({
                 name: 'polyline',
@@ -99,7 +110,7 @@ export class Polyline extends VersionableMapObject {
                         setter: this.setPolylineColorAnimated.bind(this),
                         // This default sets enemy patrols to animate by default - do not want?
                         default: function () {
-                            let result = null;
+                            let result: string | null = null;
 
                             if (self.id === null && self._isAnimatable() && getState().hasPatreonBenefit(c.patreonbenefits.animated_polylines)) {
                                 result = c.map.polyline.defaultColorAnimated;
@@ -130,52 +141,36 @@ export class Polyline extends VersionableMapObject {
         ]);
     }
 
-    /**
-     *
-     * @returns {String|Function} The colour, or a function returning it
-     * @protected
-     */
-    _getPolylineColorDefault() {
+    _getPolylineColorDefault(): string | typeof polylineDefaultColor {
         return c.map.polyline.defaultColor;
     }
 
-    /**
-     *
-     * @returns {Number}
-     * @protected
-     */
-    _getPolylineWeightDefault() {
+    _getPolylineWeightDefault(): PolylineWeight {
         return c.map.polyline.defaultWeight;
     }
 
     /**
      * Whether the user picks the colour of this polyline.
-     * @returns {boolean}
-     * @protected
      */
-    _isColorEditable() {
+    _isColorEditable(): boolean {
         return true;
     }
 
     /**
      * Whether the user picks the weight of this polyline. When not, the weight is stored but the layer keeps its own style.
-     * @returns {boolean}
-     * @protected
      */
-    _isWeightEditable() {
+    _isWeightEditable(): boolean {
         return true;
     }
 
     /**
      * Whether this polyline can be given an animated layer.
-     * @returns {boolean}
-     * @protected
      */
-    _isAnimatable() {
+    _isAnimatable(): boolean {
         return true;
     }
 
-    setPolyline(polyline) {
+    setPolyline(polyline: PolylineProperties): void {
         console.assert(this instanceof Polyline, 'this was not a Polyline', this);
         this.polyline = polyline;
     }
@@ -183,7 +178,7 @@ export class Polyline extends VersionableMapObject {
     /**
      * @inheritDoc
      */
-    localDelete(massDelete = false) {
+    localDelete(massDelete: boolean = false): void {
         console.assert(this instanceof Polyline, 'this was not a Polyline', this);
 
         this.visual.removeAnimatedLayer();
@@ -194,7 +189,7 @@ export class Polyline extends VersionableMapObject {
     /**
      * @inheritDoc
      */
-    isEditable() {
+    isEditable(): boolean {
         console.assert(this instanceof Polyline, 'this was not a Polyline', this);
 
         return !this.isLocal();
@@ -202,9 +197,8 @@ export class Polyline extends VersionableMapObject {
 
     /**
      * Sets the color for the polyline.
-     * @param color
      */
-    setPolylineColor(color) {
+    setPolylineColor(color: string): void {
         console.assert(this instanceof Polyline, 'this was not a Polyline', this);
 
         this.polyline.color = color;
@@ -213,9 +207,8 @@ export class Polyline extends VersionableMapObject {
 
     /**
      * Sets the animated color for this polyline.
-     * @param color
      */
-    setPolylineColorAnimated(color) {
+    setPolylineColorAnimated(color: string | null): void {
         console.assert(this instanceof Polyline, 'this was not a Polyline', this);
 
         this.polyline.color_animated = color;
@@ -223,15 +216,14 @@ export class Polyline extends VersionableMapObject {
         this.visual.setAnimated(this.polyline.color_animated !== null && this._isAnimatable() ? {
             color: this.polyline.color,
             colorAnimated: this.polyline.color_animated,
-            weight: this.polyline.weight
+            weight: this.polyline.weight as number
         } : null);
     }
 
     /**
      * Sets the weight for the polyline
-     * @param weight
      */
-    setPolylineWeight(weight) {
+    setPolylineWeight(weight: PolylineWeight): void {
         console.assert(this instanceof Polyline, 'this was not a Polyline', this);
 
         this.polyline.weight = weight;
@@ -240,20 +232,19 @@ export class Polyline extends VersionableMapObject {
             return;
         }
 
-        this.visual.setWeight(this.polyline.weight);
+        this.visual.setWeight(this.polyline.weight as number);
     }
 
     /**
      * Gets the vertices of this polyline.
-     * @returns {Array}
      */
-    getVertices() {
+    getVertices(): Vertex[] {
         console.assert(this instanceof Polyline, 'this is not a Polyline', this);
 
-        let geometry = this.layer.toGeoJSON().geometry;
+        let geometry = this.layer!.toGeoJSON().geometry as GeoJSON.LineString | GeoJSON.Polygon;
         // A polygon is a list of rings; its outer ring repeats the first vertex at the end to close it
         let coordinates = geometry.type === 'Polygon' ? geometry.coordinates[0].slice(0, -1) : geometry.coordinates;
-        let result = [];
+        let result: Vertex[] = [];
         for (let i = 0; i < coordinates.length; i++) {
             // 0 is lng, 1 is lat
             result.push({lat: coordinates[i][1], lng: coordinates[i][0]});
@@ -261,44 +252,31 @@ export class Polyline extends VersionableMapObject {
         return result;
     }
 
-    /**
-     * @returns {L.Path}
-     */
-    getVisualLayer() {
-        return this.layer;
+    getVisualLayer(): L.Path {
+        return this.layer as L.Polyline;
     }
 
-    /**
-     * @returns {Array}
-     */
-    getVisualVertices() {
+    getVisualVertices(): Vertex[] {
         return this.getVertices();
     }
 
-    /**
-     * @param {L.Layer} layer
-     */
-    bindVisualPopup(layer) {
+    bindVisualPopup(layer: L.Layer): void {
         this._assignPopup(layer);
     }
 
-    /**
-     * @param {DungeonMap} map
-     * @returns {PolylineVisual}
-     * @protected
-     */
-    _createVisual(map) {
-        return new PolylineVisual(map, this);
+    _createVisual(map: DungeonMap): PolylineVisual {
+        // tsc reads PolylineVisualOwner's JSDoc typedef as a single property named '', which nothing satisfies
+        return new PolylineVisual(map, this as unknown as ConstructorParameters<typeof PolylineVisual>[1]);
     }
 
     /**
      * @inheritDoc
      */
-    _getDecorator() {
+    _getDecorator(): L.Layer | null {
         return this.visual.createDecorator(this.polyline.color);
     }
 
-    cleanup() {
+    cleanup(): void {
         this.map.unregister(DungeonMap.SIGNALS.MAP_MAPSTATECHANGED, this);
         this.map.unregister(DungeonMap.SIGNALS.MAP_BEFOREREFRESH, this);
         this.unregister([MapObject.SIGNALS.SHOWN, MapObject.SIGNALS.HIDDEN], this);

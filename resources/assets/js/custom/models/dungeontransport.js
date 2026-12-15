@@ -6,8 +6,8 @@ import {MapContextMappingVersionEdit} from '../mapcontext/mapcontextmappingversi
 import {MapObjectGroup} from '../mapobjectgroups/mapobjectgroup.js';
 import {StateManager} from '../statemanager.js';
 import {Attribute} from './attribute.ts';
-import {Icon} from './icon.js';
-import {MapObject} from './mapobject.js';
+import {Icon} from './icon.ts';
+import {MapObject} from './mapobject.ts';
 
 export const DUNGEON_TRANSPORT_DEFAULT_MAP_ICON_TYPE_KEY = 'portal_blue';
 

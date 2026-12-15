@@ -30,7 +30,7 @@ import {Signalable} from '../signalable.js';
 import {Enemy} from './enemy.js';
 import {KillZone} from './killzone.js';
 import {LiveSessionEnemy} from './livesessionenemy.js';
-import {MapObject} from './mapobject.js';
+import {MapObject} from './mapobject.ts';
 import {SearchEnemy} from './searchenemy.js';
 
 const {fakeMapObjectGroupManager} = require('#test/fixtures/mapObjectGroupManager');
