@@ -83,13 +83,13 @@ class FactSetApplier
      *
      * @param callable(int, list<int>|null): ?int $resolveAffixGroupId dungeon id and affix ids => affix group id
      * @param int|null                            $seasonId            the season the run context says the run was played in
-     * @param Carbon|null                         $runAt               when the log says the run was played
+     * @param array<int, Carbon|null>             $runAtByRunIndex     run index => when the log says that run was played
      *
      * @throws JsonException
      */
-    public function apply(FactSet $factSet, string $combatLogFilePath, callable $resolveAffixGroupId, ?int $seasonId = null, ?Carbon $runAt = null): void
+    public function apply(FactSet $factSet, string $combatLogFilePath, callable $resolveAffixGroupId, ?int $seasonId = null, array $runAtByRunIndex = []): void
     {
-        $this->npcWorthFactsPersister->persist($factSet->npcWorth, $combatLogFilePath, $resolveAffixGroupId, $seasonId, $runAt);
+        $this->npcWorthFactsPersister->persist($factSet->npcWorth, $combatLogFilePath, $resolveAffixGroupId, $seasonId, $runAtByRunIndex);
         DB::connection((new CombatLogEncounterObservation())->getConnectionName())->transaction(function () use ($factSet, $combatLogFilePath, $resolveAffixGroupId): void {
             $this->encounterMechanicFactsPersister->persist($factSet->encounterMechanic, $combatLogFilePath, $resolveAffixGroupId);
             $this->walkGraphFactsPersister->persist($factSet->walkGraph, $combatLogFilePath);

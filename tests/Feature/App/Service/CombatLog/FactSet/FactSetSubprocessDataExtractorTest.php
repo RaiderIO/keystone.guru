@@ -26,6 +26,7 @@ use App\Models\Npc\NpcCharacteristic;
 use App\Models\Npc\NpcClassification;
 use App\Models\Npc\NpcDungeon;
 use App\Models\Npc\NpcSpell;
+use App\Models\Npc\NpcWorthMetric;
 use App\Models\Season;
 use App\Models\Spell\Spell;
 use App\Models\Spell\SpellCategory;
@@ -92,10 +93,10 @@ use App\Service\CombatLog\FactSet\NpcCharacteristicFactsPersister;
 use App\Service\CombatLog\FactSet\NpcWorthFactsPersister;
 use App\Service\CombatLog\FactSet\SpellDataFactsPersister;
 use App\Service\CombatLog\FactSet\WalkGraphFactsPersister;
+use App\Service\Npc\NpcWorthMetricServiceInterface;
 use App\Service\Season\SeasonServiceInterface;
 use ArrayObject;
 use Illuminate\Database\Events\QueryExecuted;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -119,6 +120,9 @@ final class FactSetSubprocessDataExtractorTest extends PublicTestCase
     private const int AFFIX_GROUP_ID = 9_995_851;
 
     private const int FALLBACK_NPC_ID = 995_852;
+
+    /** Priory of the Sacred Flame: a dungeon of {@see Season::SEASON_TWW_S2} and {@see Season::SEASON_TWW_S3} */
+    private const int TWW_S2_AND_S3_DUNGEON_ID = 112;
 
     private const int SIGHTED_NPC_ID = 995_854;
 
@@ -373,7 +377,7 @@ final class FactSetSubprocessDataExtractorTest extends PublicTestCase
                 }
 
                 #[\Override]
-                public function persist(NpcWorthFacts $facts, string $combatLogFilePath, callable $resolveAffixGroupId, ?int $seasonId = null, ?Carbon $runAt = null): void
+                public function persist(NpcWorthFacts $facts, string $combatLogFilePath, callable $resolveAffixGroupId, ?int $seasonId = null, array $runAtByRunIndex = []): void
                 {
                     $this->calls->append(NpcWorthFacts::EXTRACTOR);
                 }
@@ -1518,6 +1522,75 @@ final class FactSetSubprocessDataExtractorTest extends PublicTestCase
             'flag off, zone entered' => [false, false],
             'flag on, key started'   => [true, true],
             'flag on, zone entered'  => [true, false],
+        ];
+    }
+
+    #[Test]
+    #[DataProvider('subprocessFlagProvider')]
+    public function extractData_givenARawLogOfTwoRunsAcrossASeasonBoundary_attributesEachRunToItsOwnSeason(bool $flag): void
+    {
+        // Arrange - two keys of Priory of the Sacred Flame (TWW S2 and S3), the second a day after TWW S3 started
+        config(['keystoneguru.combat_log_staleness.event_density_gate_enabled' => false]);
+        $dungeon = Dungeon::query()->findOrFail(self::TWW_S2_AND_S3_DUNGEON_ID);
+        $unit    = sprintf('Creature-0-1-2-3-%d-0000000001', self::FALLBACK_NPC_ID);
+        $logPath = sprintf('%s/raw_upload_9995850.txt', sys_get_temp_dir());
+        $lines   = ['8/11/2025 20:00:00.0001  COMBAT_LOG_VERSION,22,ADVANCED_LOG_ENABLED,1,BUILD_VERSION,11.2.0,PROJECT_ID,1'];
+        foreach (['8/11/2025 20:00', '8/12/2025 20:00'] as $runStart) {
+            $lines[] = sprintf('%s:01.0001  CHALLENGE_MODE_START,"Dungeon",%d,%d,12,[9,10]', $runStart, $dungeon->map_id, $dungeon->challenge_mode_id);
+            $lines[] = sprintf('%s:02.0001  SPELL_DAMAGE,Player-1-00000001,"S",0x511,0x80000000,%s,"T",0xa48,0x80000000,900001,"Strike",0x8,%s,0000000000000000,10000,10000,0,0,1470,0,0,0,0,9916,9916,0,4593.88,-5211.15,2514,0.1991,90,100,100,-1,8,0,0,0,nil,nil,nil,AOE', $runStart, $unit, $unit);
+        }
+        file_put_contents($logPath, implode(PHP_EOL, $lines) . PHP_EOL);
+        $binary = $this->createBinary("echo '{\"error\":\"Line 1: boom\"}'\nexit 1");
+        config([
+            'keystoneguru.combat_log_facts_subprocess.enabled'     => $flag,
+            'keystoneguru.combat_log_facts_subprocess.binary_path' => $binary,
+        ]);
+
+        try {
+            // Act
+            $this->app->make(CombatLogDataExtractionServiceInterface::class)->extractData($logPath, true);
+            $this->app->make(NpcWorthMetricServiceInterface::class)->buildDungeon(self::TWW_S2_AND_S3_DUNGEON_ID);
+
+            // Assert
+            $this->assertSame(
+                [0 => '2025-08-11 20:00:01', 1 => '2025-08-12 20:00:01'],
+                CombatLogNpcWorthObservation::query()
+                    ->where('combat_log_path', $logPath)
+                    ->where('npc_id', self::FALLBACK_NPC_ID)
+                    ->get()
+                    ->mapWithKeys(static fn(CombatLogNpcWorthObservation $row) => [$row->run_index => $row->run_at?->format('Y-m-d H:i:s')])
+                    ->sortKeys()
+                    ->all(),
+            );
+            $this->assertSame(
+                [Season::SEASON_TWW_S2, Season::SEASON_TWW_S3],
+                NpcWorthMetric::query()
+                    ->where('dungeon_id', self::TWW_S2_AND_S3_DUNGEON_ID)
+                    ->where('npc_id', self::FALLBACK_NPC_ID)
+                    ->orderBy('season_id')
+                    ->pluck('season_id')
+                    ->map(intval(...))
+                    ->all(),
+            );
+        } finally {
+            unlink($logPath);
+            unlink($binary);
+            NpcWorthMetric::query()->where('dungeon_id', self::TWW_S2_AND_S3_DUNGEON_ID)->where('npc_id', self::FALLBACK_NPC_ID)->delete();
+            CombatLogNpcWorthObservation::query()->where('combat_log_path', $logPath)->delete();
+            CombatLogPullObservation::query()->where('combat_log_path', $logPath)->delete();
+            CombatLogWalkGraphContribution::query()->where('combat_log_path', $logPath)->delete();
+            CombatLogEncounterObservation::query()->where('combat_log_path', $logPath)->delete();
+        }
+    }
+
+    /**
+     * @return array<string, array{bool}>
+     */
+    public static function subprocessFlagProvider(): array
+    {
+        return [
+            'flag off' => [false],
+            'flag on'  => [true],
         ];
     }
 

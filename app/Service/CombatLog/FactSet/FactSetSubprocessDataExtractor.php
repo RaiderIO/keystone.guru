@@ -33,7 +33,8 @@ class FactSetSubprocessDataExtractor implements DataExtractorInterface, FileData
 
     private ?int $runSeasonId = null;
 
-    private ?Carbon $runAt = null;
+    /** @var array<int, Carbon|null> run index => when the log says that run was played */
+    private array $runAtByRunIndex = [];
 
     private bool $npcSightingsApplied = false;
 
@@ -60,7 +61,7 @@ class FactSetSubprocessDataExtractor implements DataExtractorInterface, FileData
     {
         $this->factSet                  = null;
         $this->runSeasonId              = null;
-        $this->runAt                    = null;
+        $this->runAtByRunIndex          = [];
         $this->npcSightingsApplied      = false;
         $this->spellDataApplied         = false;
         $this->npcCharacteristicApplied = false;
@@ -78,8 +79,8 @@ class FactSetSubprocessDataExtractor implements DataExtractorInterface, FileData
         $extractedFilePath = $this->combatLogService->extractCombatLog($combatLogFilePath);
 
         try {
-            $this->runAt   = CombatLogRunDate::fromFile($extractedFilePath ?? $combatLogFilePath);
-            $this->factSet = $this->extractFacts($extractedFilePath ?? $combatLogFilePath, $combatLogFilePath, $runContext);
+            $this->factSet         = $this->extractFacts($extractedFilePath ?? $combatLogFilePath, $combatLogFilePath, $runContext);
+            $this->runAtByRunIndex = $this->getRunAtByRunIndex($extractedFilePath ?? $combatLogFilePath, $this->factSet, $runContext);
         } finally {
             if ($extractedFilePath !== null && file_exists($extractedFilePath)) {
                 unlink($extractedFilePath);
@@ -118,12 +119,12 @@ class FactSetSubprocessDataExtractor implements DataExtractorInterface, FileData
                 return $affixGroupIds[$key];
             },
             $this->runSeasonId,
-            $this->runAt,
+            $this->runAtByRunIndex,
         );
 
-        $this->factSet     = null;
-        $this->runSeasonId = null;
-        $this->runAt       = null;
+        $this->factSet         = null;
+        $this->runSeasonId     = null;
+        $this->runAtByRunIndex = [];
     }
 
     /**
@@ -220,6 +221,28 @@ class FactSetSubprocessDataExtractor implements DataExtractorInterface, FileData
         }
 
         $result->setGameVersionId($this->gameVersionResolver->resolveGameVersionId($dungeon, $factSet->lastDungeon->projectId));
+    }
+
+    /**
+     * A file of one run is dated by its first line; only a file of several runs is read again to date each one.
+     *
+     * @return array<int, Carbon|null> run index => run date
+     */
+    private function getRunAtByRunIndex(string $filePath, FactSet $factSet, ?CombatLogRunContextInterface $runContext): array
+    {
+        $runIndices = array_merge(
+            array_column($factSet->npcWorth->npcRows, 'run_index'),
+            array_column($factSet->npcWorth->pullRows, 'run_index'),
+        );
+        if ($runIndices === []) {
+            return [];
+        }
+
+        if (max($runIndices) === 0) {
+            return [0 => CombatLogRunDate::fromFile($filePath)];
+        }
+
+        return new NpcWorthRunDateScanner($this->combatLogService, $this->gameVersionResolver)->scan($filePath, $runContext);
     }
 
     private function extractFacts(string $filePath, string $combatLogFilePath, ?CombatLogRunContextInterface $runContext): FactSet

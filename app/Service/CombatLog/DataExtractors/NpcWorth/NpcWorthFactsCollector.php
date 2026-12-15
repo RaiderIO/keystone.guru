@@ -2,7 +2,9 @@
 
 namespace App\Service\CombatLog\DataExtractors\NpcWorth;
 
+use App\Logic\CombatLog\CombatLogRunDate;
 use App\Service\CombatLog\Filters\UnitDefeatedFilter;
+use Illuminate\Support\Carbon;
 use Wotuu\WowCombatLog\BaseEvent;
 use Wotuu\WowCombatLog\CombatEvents\AdvancedCombatLogEvent;
 use Wotuu\WowCombatLog\CombatEvents\CombatLogEvent;
@@ -69,6 +71,14 @@ final class NpcWorthFactsCollector
     /** @var list<NpcWorthRunRows> */
     private array $runRows = [];
 
+    private ?Carbon $runAt = null;
+
+    /** @var array<int, Carbon|null> run index => when the log says that run was played */
+    private array $runAtByRunIndex = [];
+
+    /** @var array<int, Carbon|null> the run dates of the file {@see finish()} last handed out */
+    private array $finishedRunAtByRunIndex = [];
+
     /** @var array<int, true> */
     private readonly array $blockedSpellIds;
 
@@ -95,6 +105,7 @@ final class NpcWorthFactsCollector
             }
             $this->context = $context;
             if ($this->observation === null) {
+                $this->runAt       = CombatLogRunDate::fromLine($parsedEvent->getRawEvent());
                 $this->observation = new NpcWorthLogObservation($context->dungeonId, $context->keyLevel, $context->affixIds);
             } else {
                 $this->observation->setContext($context->dungeonId, $context->keyLevel, $context->affixIds);
@@ -138,11 +149,24 @@ final class NpcWorthFactsCollector
         $this->finishObservation();
         $facts = NpcWorthFacts::fromRunRows($this->runRows);
 
-        $this->context  = null;
-        $this->runIndex = 0;
-        $this->runRows  = [];
+        $this->finishedRunAtByRunIndex = $this->runAtByRunIndex;
+        $this->context                 = null;
+        $this->runIndex                = 0;
+        $this->runRows                 = [];
+        $this->runAtByRunIndex         = [];
 
         return $facts;
+    }
+
+    /**
+     * When the log says each run of the file {@see finish()} last handed out was played: the date of the line that
+     * opened the run.
+     *
+     * @return array<int, Carbon|null> run index => run date
+     */
+    public function getFinishedRunAtByRunIndex(): array
+    {
+        return $this->finishedRunAtByRunIndex;
     }
 
     private function finishObservation(): void
@@ -151,8 +175,10 @@ final class NpcWorthFactsCollector
             return;
         }
 
-        $this->runRows[]   = $this->observation->finish($this->runIndex++);
-        $this->observation = null;
+        $this->runAtByRunIndex[$this->runIndex] = $this->runAt;
+        $this->runRows[]                        = $this->observation->finish($this->runIndex++);
+        $this->observation                      = null;
+        $this->runAt                            = null;
     }
 
     private function extractCombatLogEvent(NpcWorthLogObservation $observation, CombatLogEvent $combatLogEvent): void

@@ -2,7 +2,6 @@
 
 namespace App\Service\CombatLog\DataExtractors;
 
-use App\Logic\CombatLog\CombatLogRunDate;
 use App\Models\Spell\KnownSpell;
 use App\Service\CombatLog\DataExtractors\NpcWorth\NpcWorthContext;
 use App\Service\CombatLog\DataExtractors\NpcWorth\NpcWorthFactsCollector;
@@ -11,7 +10,6 @@ use App\Service\CombatLog\Dtos\DataExtraction\ExtractedDataResult;
 use App\Service\CombatLog\FactSet\FactSetReference;
 use App\Service\CombatLog\FactSet\NpcWorthFactsPersister;
 use App\Service\CombatLog\Filters\UnitDefeatedFilter;
-use Illuminate\Support\Carbon;
 use Wotuu\WowCombatLog\BaseEvent;
 
 /**
@@ -34,8 +32,6 @@ class NpcWorthDataExtractor implements DataExtractorInterface
     private array $affixGroupIds = [];
 
     private ?int $seasonId = null;
-
-    private ?Carbon $runAt = null;
 
     /**
      * @param FactSetReference|null $reference the encounter NPCs and spell and health lists to use instead of the
@@ -60,7 +56,6 @@ class NpcWorthDataExtractor implements DataExtractorInterface
         $this->context        = null;
         $this->affixGroupIds  = [];
         $this->seasonId       = null;
-        $this->runAt          = null;
     }
 
     public function extractData(
@@ -74,7 +69,6 @@ class NpcWorthDataExtractor implements DataExtractorInterface
 
             $this->affixGroupIds[self::affixGroupKey($this->context->dungeonId, $this->context->affixIds)] = $currentDungeon->affixGroup?->id;
             $this->seasonId ??= $currentDungeon->runSeasonId;
-            $this->runAt ??= CombatLogRunDate::fromLine($parsedEvent->getRawEvent());
         }
 
         $this->collector->extract($this->context, $parsedEvent);
@@ -83,12 +77,13 @@ class NpcWorthDataExtractor implements DataExtractorInterface
     public function afterExtract(ExtractedDataResult $result, string $combatLogFilePath): void
     {
         $affixGroupIds = $this->affixGroupIds;
+        $facts         = $this->collector->finish();
         $this->persister->persist(
-            $this->collector->finish(),
+            $facts,
             $combatLogFilePath,
             static fn(int $dungeonId, ?array $affixIds) => $affixGroupIds[self::affixGroupKey($dungeonId, $affixIds)] ?? null,
             $this->seasonId,
-            $this->runAt,
+            $this->collector->getFinishedRunAtByRunIndex(),
         );
 
         $this->currentDungeon = null;
