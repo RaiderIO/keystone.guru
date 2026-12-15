@@ -2,7 +2,6 @@
 
 namespace Tests\Feature\Mcp;
 
-use App\Features\Mcp;
 use App\Models\Dungeon;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\DungeonRoute\DungeonRouteAffixGroup;
@@ -27,15 +26,14 @@ use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Laravel\Mcp\Server\Testing\TestResponse;
 use Laravel\Passport\Client;
 use Laravel\Passport\Passport;
-use Laravel\Pennant\Feature;
 use Override;
 use Tests\Feature\Traits\ProvidesDungeon;
 use Tests\Feature\Traits\UsesPassportKeys;
 use Tests\TestCases\PublicTestCase;
 
 /**
- * Calls MCP tools as a freshly created user holding the given token scopes, with the Mcp feature active for them,
- * and cleans every user, route and pull it made up again.
+ * Calls MCP tools as a freshly created user holding the given token scopes, and cleans every user, route and pull it
+ * made up again.
  */
 abstract class McpTestCase extends PublicTestCase
 {
@@ -48,9 +46,6 @@ abstract class McpTestCase extends PublicTestCase
     /** @var array<int, DungeonRoute> */
     private array $createdDungeonRoutes = [];
 
-    /** @var array<int, int> */
-    private array $mcpActiveUserIds = [];
-
     #[Override]
     protected function setUp(): void
     {
@@ -58,10 +53,6 @@ abstract class McpTestCase extends PublicTestCase
 
         // Resolving the api guard builds Passport's resource server, which needs a key pair even for a fake token
         $this->usePassportKeys();
-
-        // Defined rather than activated per user: the array store the tests run on drops activated values whenever a
-        // (sync) queued job finishes, which a route save dispatches
-        Feature::define(Mcp::class, fn(?User $user) => $user !== null && in_array($user->id, $this->mcpActiveUserIds, true));
     }
 
     #[Override]
@@ -83,15 +74,11 @@ abstract class McpTestCase extends PublicTestCase
         parent::tearDown();
     }
 
-    protected function createUser(string $role = Role::ROLE_USER, bool $mcpActive = true): User
+    protected function createUser(string $role = Role::ROLE_USER): User
     {
         $user = User::factory()->create();
         $user->addRole(Role::query()->where('name', $role)->firstOrFail());
         $this->createdUsers[] = $user;
-
-        if ($mcpActive) {
-            $this->mcpActiveUserIds[] = $user->id;
-        }
 
         return $user;
     }
