@@ -19,7 +19,7 @@
  * opacity is applied to it as a whole, like CSS opacity is, instead of to each overlapping stroke.
  * Badges, which do not scale with the zoom, are pre-rendered once per box style.
  */
-class EnemyCanvasSpriteCache {
+export class EnemyCanvasSpriteCache {
 
     /**
      * @param {Object} options
@@ -470,10 +470,4 @@ class EnemyCanvasSpriteCache {
 
         return canvas;
     }
-}
-
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {
-        EnemyCanvasSpriteCache,
-    });
 }

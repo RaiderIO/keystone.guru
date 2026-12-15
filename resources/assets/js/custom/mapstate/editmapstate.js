@@ -1,4 +1,6 @@
-class EditMapState extends MapState {
+import {MapState} from './mapstate.js';
+
+export class EditMapState extends MapState {
     constructor(map) {
         super(map);
     }

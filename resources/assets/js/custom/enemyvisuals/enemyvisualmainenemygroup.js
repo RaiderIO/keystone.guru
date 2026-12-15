@@ -1,5 +1,8 @@
 // @ts-nocheck
-class EnemyVisualMainEnemyGroup extends EnemyVisualMain {
+import {getHandlebarsDefaultVariables} from '../util.js';
+import {EnemyVisualMain} from './enemyvisualmain.js';
+
+export class EnemyVisualMainEnemyGroup extends EnemyVisualMain {
 
     constructor(enemyvisual) {
         super(enemyvisual);

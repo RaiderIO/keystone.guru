@@ -1,4 +1,7 @@
-class MDTEnemySelection extends EnemySelection {
+import {Enemy, MDTEnemyIconSelected} from '../../models/enemy.js';
+import {EnemySelection} from './enemyselection.js';
+
+export class MDTEnemySelection extends EnemySelection {
     constructor(map, sourceMapObject) {
         super(map, sourceMapObject);
     }
@@ -45,8 +48,3 @@ class MDTEnemySelection extends EnemySelection {
 
 // Guarded export for the test runner (Vitest). This is a no-op in the browser,
 // where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {
-        MDTEnemySelection,
-    });
-}

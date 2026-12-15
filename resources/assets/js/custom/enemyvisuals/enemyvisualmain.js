@@ -1,4 +1,10 @@
-class EnemyVisualMain extends EnemyVisualIcon {
+import {AFFIX_SHROUDED, NPC_CLASSIFICATION_ID_BOSS, NPC_CLASSIFICATION_ID_FINAL_BOSS, c} from '../constants.js';
+import {MapContextDungeonRoute} from '../mapcontext/mapcontextdungeonroute.js';
+import {Enemy} from '../models/enemy.js';
+import {EnemyPatrol} from '../models/enemypatrol.js';
+import {EnemyVisualIcon} from './enemyvisualicon.js';
+
+export class EnemyVisualMain extends EnemyVisualIcon {
     constructor(enemyvisual) {
         super(enemyvisual);
 
@@ -235,8 +241,3 @@ class EnemyVisualMain extends EnemyVisualIcon {
 
 // Guarded export for the test runner (Vitest). This is a no-op in the browser,
 // where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {
-        EnemyVisualMain,
-    });
-}

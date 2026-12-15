@@ -1,4 +1,10 @@
 // @ts-nocheck
+import {Enemy} from '../../models/enemy.js';
+import {KillZone, LeafletKillZoneIconEditMode} from '../../models/killzone.js';
+import {LiveSessionEnemy} from '../../models/livesessionenemy.js';
+import {getHandlebarsDefaultVariables} from '../../util.js';
+import {EnemySelection} from './enemyselection.js';
+
 /**
  * Lets a live session viewer mark enemies outside of any pull as overpulled in the selected pull, or un-mark them,
  * one pack per click. The picks are saved when the selection stops; the state broadcast that follows brings every
@@ -6,7 +12,7 @@
  *
  * @deprecated Overpulls are detected from the combat log by LiveSessionOverpullDetectionService on the server.
  */
-class SelectKillZoneEnemySelectionOverpull extends EnemySelection {
+export class SelectKillZoneEnemySelectionOverpull extends EnemySelection {
 
     constructor(map, sourceMapObject, previousKillZoneEnemySelection = null) {
         super(map, sourceMapObject);
@@ -239,8 +245,3 @@ class SelectKillZoneEnemySelectionOverpull extends EnemySelection {
 
 // Guarded export for the test runner (Vitest). This is a no-op in the browser,
 // where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {
-        SelectKillZoneEnemySelectionOverpull,
-    });
-}

@@ -155,6 +155,50 @@ import * as modelsPlayerposition from './models/playerposition.js';
 import * as modelsMountablearea from './models/mountablearea.js';
 import * as enemyvisualsEnemyforcescheckpointvisual from './enemyvisuals/enemyforcescheckpointvisual.js';
 import * as modelsEnemyforcescheckpoint from './models/enemyforcescheckpoint.js';
+import * as inputUsermousepositionplayer from './input/usermousepositionplayer.js';
+import * as inputPlayerpositionplayer from './input/playerpositionplayer.js';
+import * as mapstateMapstate from './mapstate/mapstate.js';
+import * as mapstateEditmapstate from './mapstate/editmapstate.js';
+import * as mapstateDeletemapstate from './mapstate/deletemapstate.js';
+import * as mapstatePathermapstate from './mapstate/pathermapstate.js';
+import * as mapstateMapobjectmapstate from './mapstate/mapobjectmapstate.js';
+import * as mapstateAddkillzonemapstate from './mapstate/addkillzonemapstate.js';
+import * as mapstateAddawakenedobeliskgatewaymapstate from './mapstate/addawakenedobeliskgatewaymapstate.js';
+import * as mapstateRaidmarkerselectmapstate from './mapstate/raidmarkerselectmapstate.js';
+import * as mapstateEnemyselectionEnemyselection from './mapstate/enemyselection/enemyselection.js';
+import * as mapstateEnemyselectionDungeonroutesearchenemyselection from './mapstate/enemyselection/dungeonroutesearchenemyselection.js';
+import * as mapstateEnemyselectionEditkillzoneenemyselection from './mapstate/enemyselection/editkillzoneenemyselection.js';
+import * as mapstateEnemyselectionEnemyforcescheckpointenemyselection from './mapstate/enemyselection/enemyforcescheckpointenemyselection.js';
+import * as mapstateEnemyselectionEnemypatrolenemyselection from './mapstate/enemyselection/enemypatrolenemyselection.js';
+import * as mapstateEnemyselectionEnemymultieditenemyselection from './mapstate/enemyselection/enemymultieditenemyselection.js';
+import * as mapstateEnemyselectionMdtenemyselection from './mapstate/enemyselection/mdtenemyselection.js';
+import * as mapstateEnemyselectionSelectkillzoneenemyselectionoverpull from './mapstate/enemyselection/selectkillzoneenemyselectionoverpull.js';
+import * as mapstateEnemyselectionViewkillzoneenemyselection from './mapstate/enemyselection/viewkillzoneenemyselection.js';
+import * as enemyvisualsCanvasEnemycanvasstyleprobe from './enemyvisuals/canvas/enemycanvasstyleprobe.js';
+import * as enemyvisualsCanvasEnemycanvasspritecache from './enemyvisuals/canvas/enemycanvasspritecache.js';
+import * as enemyvisualsCanvasEnemypath from './enemyvisuals/canvas/enemypath.js';
+import * as enemyvisualsEnemyvisual from './enemyvisuals/enemyvisual.js';
+import * as enemyvisualsEnemyvisualicon from './enemyvisuals/enemyvisualicon.js';
+import * as enemyvisualsEnemyvisualmain from './enemyvisuals/enemyvisualmain.js';
+import * as enemyvisualsEnemyvisualmainenemyclass from './enemyvisuals/enemyvisualmainenemyclass.js';
+import * as enemyvisualsEnemyvisualmainenemyforces from './enemyvisuals/enemyvisualmainenemyforces.js';
+import * as enemyvisualsEnemyvisualmainenemygroup from './enemyvisuals/enemyvisualmainenemygroup.js';
+import * as enemyvisualsEnemyvisualmainenemyportrait from './enemyvisuals/enemyvisualmainenemyportrait.js';
+import * as enemyvisualsEnemyvisualmainenemyskippable from './enemyvisuals/enemyvisualmainenemyskippable.js';
+import * as enemyvisualsEnemyvisualmainmdt from './enemyvisuals/enemyvisualmainmdt.js';
+import * as enemyvisualsEnemyvisualmainnpctype from './enemyvisuals/enemyvisualmainnpctype.js';
+import * as enemyvisualsModifiersModifier from './enemyvisuals/modifiers/modifier.js';
+import * as enemyvisualsModifiersModifierraidmarker from './enemyvisuals/modifiers/modifierraidmarker.js';
+import * as enemyvisualsModifiersModifierteeming from './enemyvisuals/modifiers/modifierteeming.js';
+import * as enemyvisualsModifiersModifiertruesight from './enemyvisuals/modifiers/modifiertruesight.js';
+import * as mapcontrolsMapcontrol from './mapcontrols/mapcontrol.js';
+import * as mapcontrolsAddisplaycontrols from './mapcontrols/addisplaycontrols.js';
+import * as mapcontrolsDrawcontrols from './mapcontrols/drawcontrols.js';
+import * as mapcontrolsDungeonspeedrunrequirednpcscontrols from './mapcontrols/dungeonspeedrunrequirednpcscontrols.js';
+import * as mapcontrolsEchocontrols from './mapcontrols/echocontrols.js';
+import * as mapcontrolsEnemyforcescontrols from './mapcontrols/enemyforcescontrols.js';
+import * as mapcontrolsEnemyvisualcontrols from './mapcontrols/enemyvisualcontrols.js';
+import * as mapcontrolsFactiondisplaycontrols from './mapcontrols/factiondisplaycontrols.js';
 
 Object.assign(
     globalThis,
@@ -309,4 +353,48 @@ Object.assign(
     modelsMountablearea,
     enemyvisualsEnemyforcescheckpointvisual,
     modelsEnemyforcescheckpoint,
+    inputUsermousepositionplayer,
+    inputPlayerpositionplayer,
+    mapstateMapstate,
+    mapstateEditmapstate,
+    mapstateDeletemapstate,
+    mapstatePathermapstate,
+    mapstateMapobjectmapstate,
+    mapstateAddkillzonemapstate,
+    mapstateAddawakenedobeliskgatewaymapstate,
+    mapstateRaidmarkerselectmapstate,
+    mapstateEnemyselectionEnemyselection,
+    mapstateEnemyselectionDungeonroutesearchenemyselection,
+    mapstateEnemyselectionEditkillzoneenemyselection,
+    mapstateEnemyselectionEnemyforcescheckpointenemyselection,
+    mapstateEnemyselectionEnemypatrolenemyselection,
+    mapstateEnemyselectionEnemymultieditenemyselection,
+    mapstateEnemyselectionMdtenemyselection,
+    mapstateEnemyselectionSelectkillzoneenemyselectionoverpull,
+    mapstateEnemyselectionViewkillzoneenemyselection,
+    enemyvisualsCanvasEnemycanvasstyleprobe,
+    enemyvisualsCanvasEnemycanvasspritecache,
+    enemyvisualsCanvasEnemypath,
+    enemyvisualsEnemyvisual,
+    enemyvisualsEnemyvisualicon,
+    enemyvisualsEnemyvisualmain,
+    enemyvisualsEnemyvisualmainenemyclass,
+    enemyvisualsEnemyvisualmainenemyforces,
+    enemyvisualsEnemyvisualmainenemygroup,
+    enemyvisualsEnemyvisualmainenemyportrait,
+    enemyvisualsEnemyvisualmainenemyskippable,
+    enemyvisualsEnemyvisualmainmdt,
+    enemyvisualsEnemyvisualmainnpctype,
+    enemyvisualsModifiersModifier,
+    enemyvisualsModifiersModifierraidmarker,
+    enemyvisualsModifiersModifierteeming,
+    enemyvisualsModifiersModifiertruesight,
+    mapcontrolsMapcontrol,
+    mapcontrolsAddisplaycontrols,
+    mapcontrolsDrawcontrols,
+    mapcontrolsDungeonspeedrunrequirednpcscontrols,
+    mapcontrolsEchocontrols,
+    mapcontrolsEnemyforcescontrols,
+    mapcontrolsEnemyvisualcontrols,
+    mapcontrolsFactiondisplaycontrols,
 );

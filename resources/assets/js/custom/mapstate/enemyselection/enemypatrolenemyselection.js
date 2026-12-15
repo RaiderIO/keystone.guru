@@ -1,5 +1,10 @@
 // @ts-nocheck
-class EnemyPatrolEnemySelection extends EnemySelection {
+import {Enemy} from '../../models/enemy.js';
+import {EnemyPatrol} from '../../models/enemypatrol.js';
+import {LeafletKillZoneIconEditMode} from '../../models/killzone.js';
+import {EnemySelection} from './enemyselection.js';
+
+export class EnemyPatrolEnemySelection extends EnemySelection {
     constructor(map, sourceMapObject) {
         super(map, sourceMapObject);
     }
@@ -47,8 +52,3 @@ class EnemyPatrolEnemySelection extends EnemySelection {
 
 // Guarded export for the test runner (Vitest). This is a no-op in the browser,
 // where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {
-        EnemyPatrolEnemySelection,
-    });
-}

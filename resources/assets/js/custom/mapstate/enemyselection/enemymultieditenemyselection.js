@@ -1,8 +1,10 @@
+import {EnemySelection} from './enemyselection.js';
+
 /**
  * Active while the mapper edits a box-selected group of enemies at once (see AdminEnemyMultiEdit). Draws the
  * selection border around exactly the selected enemies, and keeps their own edit popups from opening.
  */
-class EnemyMultiEditEnemySelection extends EnemySelection {
+export class EnemyMultiEditEnemySelection extends EnemySelection {
     /**
      * @param {DungeonMap} map
      * @param {Enemy[]} enemies
@@ -51,8 +53,3 @@ class EnemyMultiEditEnemySelection extends EnemySelection {
 
 // Guarded export for the test runner (Vitest). This is a no-op in the browser,
 // where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {
-        EnemyMultiEditEnemySelection,
-    });
-}

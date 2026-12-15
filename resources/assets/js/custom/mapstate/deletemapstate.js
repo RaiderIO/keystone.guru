@@ -1,4 +1,6 @@
-class DeleteMapState extends MapState {
+import {MapState} from './mapstate.js';
+
+export class DeleteMapState extends MapState {
     constructor(map) {
         super(map);
     }

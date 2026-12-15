@@ -1,4 +1,7 @@
-class EnemyVisualIcon extends Signalable {
+import {Signalable} from '../signalable.js';
+import {EnemyVisual} from './enemyvisual.js';
+
+export class EnemyVisualIcon extends Signalable {
     constructor(enemyvisual) {
         super();
         console.assert(enemyvisual instanceof EnemyVisual, 'enemyvisual was not an EnemyVisual', enemyvisual);

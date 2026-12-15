@@ -1,5 +1,7 @@
 // @ts-nocheck
-class AdDisplayControls extends MapControl {
+import {MapControl} from './mapcontrol.js';
+
+export class AdDisplayControls extends MapControl {
     constructor(map) {
         super(map);
 

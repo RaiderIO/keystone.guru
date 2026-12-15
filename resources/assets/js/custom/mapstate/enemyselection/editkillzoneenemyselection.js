@@ -1,5 +1,11 @@
 // @ts-nocheck
-class EditKillZoneEnemySelection extends EnemySelection {
+import {MapObjectGroup} from '../../mapobjectgroups/mapobjectgroup.js';
+import {Enemy} from '../../models/enemy.js';
+import {KillZone, LeafletKillZoneIconEditMode} from '../../models/killzone.js';
+import {MapObject} from '../../models/mapobject.js';
+import {EnemySelection} from './enemyselection.js';
+
+export class EditKillZoneEnemySelection extends EnemySelection {
 
 
     constructor(map, sourceMapObject, previousKillZoneEnemySelection = null) {
@@ -194,8 +200,3 @@ class EditKillZoneEnemySelection extends EnemySelection {
 
 // Guarded export for the test runner (Vitest). This is a no-op in the browser,
 // where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {
-        EditKillZoneEnemySelection,
-    });
-}

@@ -1,5 +1,8 @@
 // @ts-nocheck
-class EnemySelection extends MapObjectMapState {
+import {Enemy} from '../../models/enemy.js';
+import {MapObjectMapState} from '../mapobjectmapstate.js';
+
+export class EnemySelection extends MapObjectMapState {
     static SIGNALS = Object.freeze({
         ...MapObjectMapState.SIGNALS,
         ENEMYSELECTION_ENEMYSELECTED: 'enemyselection:enemyselected',
@@ -121,8 +124,3 @@ class EnemySelection extends MapObjectMapState {
 
 // Guarded export for the test runner (Vitest). This is a no-op in the browser,
 // where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {
-        EnemySelection,
-    });
-}

@@ -1,5 +1,7 @@
 // @ts-nocheck
-class EnemyVisualModifierRaidMarker extends EnemyVisualModifier {
+import {EnemyVisualModifier} from './modifier.js';
+
+export class EnemyVisualModifierRaidMarker extends EnemyVisualModifier {
     constructor(enemyvisual, index) {
         super(enemyvisual, index);
         // If it's loaded already, set it now
@@ -43,10 +45,4 @@ class EnemyVisualModifierRaidMarker extends EnemyVisualModifier {
             classes: this.iconName === '' || this.iconName === null ? '' : `raid_marker_enemy_icon ${this.iconName}_enemy_icon`,
         });
     }
-}
-
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {
-        EnemyVisualModifierRaidMarker,
-    });
 }

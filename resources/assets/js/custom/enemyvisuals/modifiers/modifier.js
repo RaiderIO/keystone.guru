@@ -1,5 +1,9 @@
 // @ts-nocheck
-class EnemyVisualModifier extends EnemyVisualIcon {
+import {MapObject} from '../../models/mapobject.js';
+import {EnemyVisual} from '../enemyvisual.js';
+import {EnemyVisualIcon} from '../enemyvisualicon.js';
+
+export class EnemyVisualModifier extends EnemyVisualIcon {
     constructor(enemyvisual, index) {
         super(enemyvisual);
         let self = this;
@@ -169,8 +173,3 @@ class EnemyVisualModifier extends EnemyVisualIcon {
 
 // Guarded export for the test runner (Vitest). This is a no-op in the browser,
 // where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {
-        EnemyVisualModifier,
-    });
-}

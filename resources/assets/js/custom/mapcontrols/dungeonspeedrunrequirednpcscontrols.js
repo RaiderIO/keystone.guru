@@ -1,5 +1,9 @@
 // @ts-nocheck
-class DungeonSpeedrunRequiredNpcsControls extends MapControl {
+import {KillZoneMapObjectGroup} from '../mapobjectgroups/killzonemapobjectgroup.js';
+import {StateManager} from '../statemanager.js';
+import {MapControl} from './mapcontrol.js';
+
+export class DungeonSpeedrunRequiredNpcsControls extends MapControl {
     constructor(map) {
         super(map);
         console.assert(this instanceof DungeonSpeedrunRequiredNpcsControls, 'this is not DungeonSpeedrunRequiredNpcsControls', this);
@@ -198,8 +202,4 @@ class DungeonSpeedrunRequiredNpcsControls extends MapControl {
         super.cleanup();
     }
 
-}
-
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module, {exports: DungeonSpeedrunRequiredNpcsControls});
 }

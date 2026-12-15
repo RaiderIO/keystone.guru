@@ -1,10 +1,13 @@
+import {c} from '../constants.js';
+import {Signalable} from '../signalable.js';
+
 /**
  * Smoothly interpolates a received player position over time. Unlike the user mouse positions - which receive a batch
  * of pre-timed points per message - player moved events carry a single position each. We therefore tween from the
  * marker's current location to each newly received location using requestAnimationFrame. The tween duration is the
  * elapsed time since this player's previous update (capped to a max) so the marker arrives just as the next update lands.
  */
-class PlayerPositionPlayer extends Signalable {
+export class PlayerPositionPlayer extends Signalable {
     /**
      * @param {PlayerPosition} mapobject
      */
