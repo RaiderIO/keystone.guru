@@ -218,7 +218,7 @@ class CombatLogDataExtractionService implements CombatLogDataExtractionServiceIn
                 if ($dungeon === null) {
                     $this->log->extractDataZoneChangeDungeonNotFound($parsedEvent->getZoneId(), $parsedEvent->getZoneName());
                 } else {
-                    $result = new DataExtractionCurrentDungeon($dungeon);
+                    $result = new DataExtractionCurrentDungeon($dungeon, runSeasonId: $runContext?->getSeasonId());
 
                     $this->log->extractDataZoneChangeSetZone(__($dungeon->name, [], 'en_US'));
                 }

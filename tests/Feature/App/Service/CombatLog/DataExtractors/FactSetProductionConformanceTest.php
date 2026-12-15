@@ -374,7 +374,7 @@ final class FactSetProductionConformanceTest extends PublicTestCase
             }
 
             #[\Override]
-            public function persist(NpcWorthFacts $facts, string $combatLogFilePath, callable $resolveAffixGroupId): void
+            public function persist(NpcWorthFacts $facts, string $combatLogFilePath, callable $resolveAffixGroupId, ?int $seasonId = null): void
             {
                 $this->captured[NpcWorthFacts::EXTRACTOR] = $facts;
             }

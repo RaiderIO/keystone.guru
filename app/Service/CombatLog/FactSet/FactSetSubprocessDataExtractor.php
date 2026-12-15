@@ -29,6 +29,8 @@ class FactSetSubprocessDataExtractor implements DataExtractorInterface, FileData
 {
     private ?FactSet $factSet = null;
 
+    private ?int $runSeasonId = null;
+
     private bool $npcSightingsApplied = false;
 
     private bool $spellDataApplied = false;
@@ -53,6 +55,7 @@ class FactSetSubprocessDataExtractor implements DataExtractorInterface, FileData
     public function beforeExtract(ExtractedDataResult $result, string $combatLogFilePath): void
     {
         $this->factSet                  = null;
+        $this->runSeasonId              = null;
         $this->npcSightingsApplied      = false;
         $this->spellDataApplied         = false;
         $this->npcCharacteristicApplied = false;
@@ -66,6 +69,7 @@ class FactSetSubprocessDataExtractor implements DataExtractorInterface, FileData
 
     public function extractFile(ExtractedDataResult $result, string $combatLogFilePath, ?CombatLogRunContextInterface $runContext): void
     {
+        $this->runSeasonId = $runContext?->getSeasonId();
         $extractedFilePath = $this->combatLogService->extractCombatLog($combatLogFilePath);
 
         try {
@@ -107,9 +111,11 @@ class FactSetSubprocessDataExtractor implements DataExtractorInterface, FileData
 
                 return $affixGroupIds[$key];
             },
+            $this->runSeasonId,
         );
 
-        $this->factSet = null;
+        $this->factSet     = null;
+        $this->runSeasonId = null;
     }
 
     /**

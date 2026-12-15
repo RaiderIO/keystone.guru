@@ -81,12 +81,13 @@ class FactSetApplier
      * Every section but the NPC sightings, the spell data and the immunity bypasses.
      *
      * @param callable(int, list<int>|null): ?int $resolveAffixGroupId dungeon id and affix ids => affix group id
+     * @param int|null                            $seasonId            the season the run context says the run was played in
      *
      * @throws JsonException
      */
-    public function apply(FactSet $factSet, string $combatLogFilePath, callable $resolveAffixGroupId): void
+    public function apply(FactSet $factSet, string $combatLogFilePath, callable $resolveAffixGroupId, ?int $seasonId = null): void
     {
-        $this->npcWorthFactsPersister->persist($factSet->npcWorth, $combatLogFilePath, $resolveAffixGroupId);
+        $this->npcWorthFactsPersister->persist($factSet->npcWorth, $combatLogFilePath, $resolveAffixGroupId, $seasonId);
         DB::connection((new CombatLogEncounterObservation())->getConnectionName())->transaction(function () use ($factSet, $combatLogFilePath, $resolveAffixGroupId): void {
             $this->encounterMechanicFactsPersister->persist($factSet->encounterMechanic, $combatLogFilePath, $resolveAffixGroupId);
             $this->walkGraphFactsPersister->persist($factSet->walkGraph, $combatLogFilePath);

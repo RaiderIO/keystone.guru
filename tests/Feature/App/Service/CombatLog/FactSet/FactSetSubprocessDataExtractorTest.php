@@ -26,6 +26,7 @@ use App\Models\Npc\NpcCharacteristic;
 use App\Models\Npc\NpcClassification;
 use App\Models\Npc\NpcDungeon;
 use App\Models\Npc\NpcSpell;
+use App\Models\Season;
 use App\Models\Spell\Spell;
 use App\Models\Spell\SpellCategory;
 use App\Models\Spell\SpellCounter;
@@ -199,7 +200,7 @@ final class FactSetSubprocessDataExtractorTest extends PublicTestCase
         $result                = new ExtractedDataResult();
 
         // Act
-        $extractor->extractFile($result, self::COMBAT_LOG_PATH, new CombatLogRunContext(12, [9, 10]));
+        $extractor->extractFile($result, self::COMBAT_LOG_PATH, new CombatLogRunContext(12, [9, 10], Season::SEASON_TWW_S2));
         $extractor->afterExtract($result, self::COMBAT_LOG_PATH);
 
         // Assert
@@ -222,6 +223,8 @@ final class FactSetSubprocessDataExtractorTest extends PublicTestCase
         $this->assertNull($pullRow->affix_group_id);
         $this->assertSame(7_800, $pullRow->duration_ms);
         $this->assertSame([63, 105], $pullRow->party_spec_ids);
+        $this->assertSame(Season::SEASON_TWW_S2, $npcRow->season_id);
+        $this->assertSame(Season::SEASON_TWW_S2, $pullRow->season_id);
         $this->assertSame(1, CombatLogWalkGraphContribution::query()->where('combat_log_path', self::COMBAT_LOG_PATH)->count());
         $contribution = CombatLogWalkGraphContribution::query()->where('combat_log_path', self::COMBAT_LOG_PATH)->sole();
         $this->assertSame('run:9995850', $contribution->run_key);
@@ -369,7 +372,7 @@ final class FactSetSubprocessDataExtractorTest extends PublicTestCase
                 }
 
                 #[\Override]
-                public function persist(NpcWorthFacts $facts, string $combatLogFilePath, callable $resolveAffixGroupId): void
+                public function persist(NpcWorthFacts $facts, string $combatLogFilePath, callable $resolveAffixGroupId, ?int $seasonId = null): void
                 {
                     $this->calls->append(NpcWorthFacts::EXTRACTOR);
                 }
@@ -1456,6 +1459,57 @@ final class FactSetSubprocessDataExtractorTest extends PublicTestCase
         }
 
         return $result;
+    }
+
+    #[Test]
+    #[DataProvider('runSeasonFlagProvider')]
+    public function extractData_givenTheFactsSubprocessFlagAndARunContextSeason_storesItOnTheWorthObservations(bool $flag, bool $challengeMode): void
+    {
+        // Arrange - a player hits an NPC in a dungeon the log enters by its key or by zone
+        config(['keystoneguru.combat_log_staleness.event_density_gate_enabled' => false]);
+        $dungeon = Dungeon::query()->where('challenge_mode_id', '>', 0)->orderBy('id')->firstOrFail();
+        $unit    = sprintf('Creature-0-1-2-3-%d-0000000001', self::FALLBACK_NPC_ID);
+        $logPath = sprintf('%s/run_9995850_segment_1.txt', sys_get_temp_dir());
+        file_put_contents($logPath, implode(PHP_EOL, [
+            '11/25/2026 09:54:06.0002  COMBAT_LOG_VERSION,22,ADVANCED_LOG_ENABLED,1,BUILD_VERSION,12.0.5,PROJECT_ID,1',
+            $challengeMode
+                ? sprintf('11/25/2026 09:54:06.1002  CHALLENGE_MODE_START,"Dungeon",%d,%d,12,[9,10]', $dungeon->map_id, $dungeon->challenge_mode_id)
+                : sprintf('11/25/2026 09:54:06.1002  ZONE_CHANGE,%d,"Dungeon",8', $dungeon->map_id),
+            sprintf('11/25/2026 09:54:07.0002  SPELL_DAMAGE,Player-1-00000001,"S",0x511,0x80000000,%s,"T",0xa48,0x80000000,900001,"Strike",0x8,%s,0000000000000000,10000,10000,0,0,1470,0,0,0,0,9916,9916,0,4593.88,-5211.15,2514,0.1991,90,100,100,-1,8,0,0,0,nil,nil,nil,AOE', $unit, $unit),
+        ]) . PHP_EOL);
+        $binary = $this->createBinary("echo '{\"error\":\"Line 1: boom\"}'\nexit 1");
+        config([
+            'keystoneguru.combat_log_facts_subprocess.enabled'     => $flag,
+            'keystoneguru.combat_log_facts_subprocess.binary_path' => $binary,
+        ]);
+
+        try {
+            // Act
+            $this->app->make(CombatLogDataExtractionServiceInterface::class)->extractData($logPath, true, null, new CombatLogRunContext(12, [9, 10], Season::SEASON_TWW_S2));
+        } finally {
+            unlink($logPath);
+            unlink($binary);
+        }
+
+        // Assert
+        $this->assertSame(
+            [Season::SEASON_TWW_S2],
+            CombatLogNpcWorthObservation::query()->where('combat_log_path', $logPath)->where('npc_id', self::FALLBACK_NPC_ID)->pluck('season_id')->all(),
+        );
+        $this->assertSame([Season::SEASON_TWW_S2], CombatLogPullObservation::query()->where('combat_log_path', $logPath)->pluck('season_id')->all());
+    }
+
+    /**
+     * @return array<string, array{bool, bool}>
+     */
+    public static function runSeasonFlagProvider(): array
+    {
+        return [
+            'flag off, key started'  => [false, true],
+            'flag off, zone entered' => [false, false],
+            'flag on, key started'   => [true, true],
+            'flag on, zone entered'  => [true, false],
+        ];
     }
 
     #[Test]
