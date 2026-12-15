@@ -366,13 +366,16 @@ final class CombatLogDataExtractionServiceTest extends PublicTestCase
         $unknownProject = $header(22, '12.1.5', 99);
 
         return [
-            'retail log, dungeon in retail and mop'            => [$retail, 960, 'templeofthejadeserpent', GameVersion::GAME_VERSION_RETAIL],
-            'mists classic log, dungeon in retail and mop'     => [$mistsClassic, 960, 'templeofthejadeserpent', GameVersion::GAME_VERSION_MOP],
-            'classic era log, classic-only dungeon'            => [$classicEra, 48, 'blackfathom_deeps', GameVersion::GAME_VERSION_CLASSIC_ERA],
-            'classic era log, map shared with retail'          => [$classicEra, 533, 'naxxramas_classic', GameVersion::GAME_VERSION_CLASSIC_ERA],
-            'retail log, map shared with classic era'          => [$retail, 533, 'naxxramas', GameVersion::GAME_VERSION_RETAIL],
-            'classic era project, season of discovery dungeon' => [$classicEra, 2875, 'karazhan_crypts', GameVersion::GAME_VERSION_SOD],
-            'unknown project'                                  => [$unknownProject, 960, 'templeofthejadeserpent', null],
+            'retail log, dungeon in retail and mop'                          => [$retail, 960, 'templeofthejadeserpent', GameVersion::GAME_VERSION_RETAIL],
+            'mists classic log, dungeon in retail and mop'                   => [$mistsClassic, 960, 'templeofthejadeserpent', GameVersion::GAME_VERSION_MOP],
+            'classic era log, classic-only dungeon'                          => [$classicEra, 48, 'blackfathom_deeps', GameVersion::GAME_VERSION_CLASSIC_ERA],
+            'classic era log, map shared with retail'                        => [$classicEra, 533, 'naxxramas_classic', GameVersion::GAME_VERSION_CLASSIC_ERA],
+            'retail log, map shared with classic era'                        => [$retail, 533, 'naxxramas', GameVersion::GAME_VERSION_RETAIL],
+            'classic era project, ruins of ahnqiraj in classic era and sod'  => [$classicEra, 509, 'ruins_of_ahnqiraj_classic', null],
+            'classic era project, temple of ahnqiraj in classic era and sod' => [$classicEra, 531, 'temple_of_ahnqiraj_classic', null],
+            'classic era project, gnomeregan map in classic era and sod'     => [$classicEra, 90, 'gnomeregan', null],
+            'classic era project, season of discovery dungeon'               => [$classicEra, 2875, 'karazhan_crypts', GameVersion::GAME_VERSION_SOD],
+            'unknown project'                                                => [$unknownProject, 960, 'templeofthejadeserpent', null],
         ];
     }
 

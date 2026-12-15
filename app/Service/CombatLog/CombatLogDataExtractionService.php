@@ -181,9 +181,11 @@ class CombatLogDataExtractionService implements CombatLogDataExtractionServiceIn
     }
 
     /**
-     * The game version of a log of this dungeon: the log's project narrows it to one game version or a few (Classic
-     * Era and Season of Discovery share a project), the dungeon's mapping versions pick among those. A log of an
-     * unknown project gets no game version rather than a guess.
+     * The game version of a log of this dungeon: the log's project narrows it to one game version or a few, and the
+     * game versions that map the dungeon (every row sharing its map id) pick among those. When more than one still
+     * fits nothing in the log tells them apart - Classic Era and Season of Discovery share project 2 and their 1.15
+     * builds - so the game version is unknown. The Retail project is the exception: live Retail is its only source at
+     * scale, so Retail wins over Beta or Legion Remix. An unknown project gets no game version either.
      */
     private function resolveGameVersionId(Dungeon $dungeon, ?int $projectId): ?int
     {
@@ -192,10 +194,23 @@ class CombatLogDataExtractionService implements CombatLogDataExtractionServiceIn
             return null;
         }
 
-        $dungeonGameVersionIds = $dungeon->loadMappingVersions()->mappingVersions->pluck('game_version_id');
+        $mappedGameVersionIds = Dungeon::query()->where('map_id', $dungeon->map_id)->get()
+            ->flatMap(static fn(Dungeon $sibling) => $sibling->loadMappingVersions()->mappingVersions->pluck('game_version_id'))
+            ->unique();
 
-        return collect($candidateGameVersionIds)->first(static fn(int $gameVersionId) => $dungeonGameVersionIds->contains($gameVersionId))
-            ?? $candidateGameVersionIds[0];
+        $matchingGameVersionIds = array_values(array_filter(
+            $candidateGameVersionIds,
+            static fn(int $gameVersionId) => $mappedGameVersionIds->contains($gameVersionId),
+        ));
+
+        $retailGameVersionId = GameVersion::ALL[GameVersion::GAME_VERSION_RETAIL];
+
+        return match (true) {
+            count($matchingGameVersionIds) === 1                                    => $matchingGameVersionIds[0],
+            in_array($retailGameVersionId, $matchingGameVersionIds, true)           => $retailGameVersionId,
+            empty($matchingGameVersionIds) && count($candidateGameVersionIds) === 1 => $candidateGameVersionIds[0],
+            default                                                                 => null,
+        };
     }
 
     /**
