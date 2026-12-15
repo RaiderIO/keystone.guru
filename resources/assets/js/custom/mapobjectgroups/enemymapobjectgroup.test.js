@@ -1,6 +1,4 @@
-import {Signalable} from '../signalable.js';
-
-const {signalsOf} = require('../../test/signals');
+import {EnemyMapObjectGroup} from './enemymapobjectgroup.js';
 // ---------------------------------------------------------------------------
 // Coverage for EnemyMapObjectGroup.setFocusedEnemy/getFocusedEnemy (#3946). This state used to live
 // on the global StateManager, which was too broad a home for a purely enemy-layer concern (all of
@@ -12,12 +10,6 @@ const {signalsOf} = require('../../test/signals');
 // so the tests register real listeners on the real event bus (signalable.js) and assert on what
 // they receive - a stub would only prove the stub works.
 // ---------------------------------------------------------------------------
-
-global.MapObjectGroup = class MapObjectGroup extends Signalable {
-    static SIGNALS = signalsOf('MapObjectGroup');
-};
-
-const {EnemyMapObjectGroup} = require('./enemymapobjectgroup');
 
 /**
  * An EnemyMapObjectGroup with just its Signalable bookkeeping initialized, bypassing the

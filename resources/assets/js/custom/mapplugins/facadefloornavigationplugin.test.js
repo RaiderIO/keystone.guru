@@ -1,34 +1,6 @@
 // Global stubs ($, L, lang, getState) come from the shared Vitest setup file (resources/assets/js/test/setup.js).
-// The plugin resolves floors through the real CoordinatesService, so its dependencies are loaded as well.
-import {rotateLatLng, roundHalfAwayFromZero} from '../util.js';
-import {MAP_MAX_LAT, MAP_MAX_LNG, MAP_SIZE, MAP_ASPECT_RATIO} from '../constants.js';
-import {LatLng} from '../structs/latlng.js';
-import {IngameXY} from '../structs/ingamexy.js';
-import {CoordinatesService} from '../coordinates/coordinatesservice.js';
-
-global.rotateLatLng = rotateLatLng;
-global.roundHalfAwayFromZero = roundHalfAwayFromZero;
-
-global.MAP_MAX_LAT = MAP_MAX_LAT;
-global.MAP_MAX_LNG = MAP_MAX_LNG;
-global.MAP_SIZE = MAP_SIZE;
-global.MAP_ASPECT_RATIO = MAP_ASPECT_RATIO;
-
-global.LatLng = LatLng;
-global.IngameXY = IngameXY;
-
-global.getFloorUnionMapObjectGroup = () => null;
-global.getFloorUnionAreaMapObjectGroup = () => null;
-
-global.CoordinatesService = CoordinatesService;
-
-global.MapPlugin = class MapPlugin {
-    constructor(map) {
-        this.map = map;
-    }
-};
-
-const FacadeFloorNavigationPlugin = require('./facadefloornavigationplugin');
+// The plugin resolves floors through the real CoordinatesService, which it imports.
+import {FacadeFloorNavigationPlugin} from './facadefloornavigationplugin.js';
 
 const FACADE_FLOOR = {id: 1, name: 'floor.facade', facade: 1, facade_navigation: 1};
 const TARGET_FLOOR = {
@@ -113,10 +85,6 @@ function createPlugin(options = {}) {
 
     return {plugin: new FacadeFloorNavigationPlugin(map), state, leafletMap, layerGroup, containerClassList};
 }
-
-beforeEach(() => {
-    global.c = {map: {facadefloornavigation: {polygonOptions: {}, tooltipOptions: {}}}};
-});
 
 describe('FacadeFloorNavigationPlugin.isActive', () => {
     it('isActive_givenFacadeFloorWithFacadeNavigation_returnsTrue', () => {

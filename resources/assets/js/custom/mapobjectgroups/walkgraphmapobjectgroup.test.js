@@ -2,32 +2,8 @@
 // The walk graph group fetches a floor's walk graph once, the first time it is shown on that floor, and draws it
 // either as one canvas polyline per shading band or as one canvas polygon outlining the walkable area.
 // ---------------------------------------------------------------------------
-import {Signalable} from '../signalable.js';
-
-globalThis.Signalable = Signalable;
-
-const {MapObjectGroup} = require('./mapobjectgroup');
-globalThis.MapObjectGroup = MapObjectGroup;
-
-const {WalkGraphMapObjectGroup} = require('./walkgraphmapobjectgroup');
-
-globalThis.MAP_OBJECT_GROUP_WALK_GRAPH = 'walkgraph';
-globalThis.WALK_GRAPH_LAYER_STYLE_SEGMENTS = 'segments';
-globalThis.WALK_GRAPH_LAYER_STYLE_AREA = 'area';
-globalThis.LEAFLET_PANE_OVERLAY = 'overlayPane';
-globalThis.c = {
-    map: {
-        walkgraph: {
-            color: '#00e5ff',
-            bands: [
-                {weight: 1, opacity: 0.2},
-                {weight: 2, opacity: 0.6},
-                {weight: 3, opacity: 1},
-            ],
-            area: {weight: 2, opacity: 0.9, fillOpacity: 0.2},
-        },
-    },
-};
+import {c} from '../constants.js';
+import {WalkGraphMapObjectGroup} from './walkgraphmapobjectgroup.js';
 
 describe('WalkGraphMapObjectGroup', () => {
     let currentFloorId;
@@ -224,9 +200,10 @@ describe('WalkGraphMapObjectGroup', () => {
         expect(group.layerGroup.layers).toHaveLength(2);
         const [faintest, strongest] = group.layerGroup.layers;
         expect(faintest.latLngs).toEqual([[[-10, 20], [-11, 21]]]);
-        expect(faintest.options).toMatchObject({weight: 1, opacity: 0.2, color: '#00e5ff', interactive: false});
+        const bands = c.map.walkgraph.bands;
+        expect(faintest.options).toMatchObject({...bands[0], color: c.map.walkgraph.color, interactive: false});
         expect(strongest.latLngs).toEqual([[[-30, 40], [-31, 41]], [[-50, 60], [-51, 61]]]);
-        expect(strongest.options).toMatchObject({weight: 3, opacity: 1});
+        expect(strongest.options).toMatchObject(bands[bands.length - 1]);
         expect(faintest.options.renderer).toBe(strongest.options.renderer);
         expect(L.canvas).toHaveBeenCalledTimes(1);
     });
@@ -262,11 +239,9 @@ describe('WalkGraphMapObjectGroup', () => {
         expect(area.type).toBe('polygon');
         expect(area.latLngs).toEqual(rings);
         expect(area.options).toMatchObject({
-            color: '#00e5ff',
-            fillColor: '#00e5ff',
-            weight: 2,
-            opacity: 0.9,
-            fillOpacity: 0.2,
+            ...c.map.walkgraph.area,
+            color: c.map.walkgraph.color,
+            fillColor: c.map.walkgraph.color,
             fillRule: 'nonzero',
             interactive: false,
         });

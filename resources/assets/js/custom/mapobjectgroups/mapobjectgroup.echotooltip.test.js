@@ -1,38 +1,31 @@
-import {Signalable} from '../signalable.js';
+import {c} from '../constants.js';
+import {MapObjectGroup} from './mapobjectgroup.js';
 
 const {signalsOf} = require('../../test/signals');
 // MapObjectGroup._showReceivedFromEcho() labels the changed map object with the name of the user who
 // changed it. Leaflet renders string tooltip content as HTML, and that name is another user's text.
 
-globalThis.Signalable = Signalable;
 globalThis.KillZone = class KillZone {
     static SIGNALS = signalsOf('KillZone');
 };
 globalThis.Handlebars = require('handlebars');
-globalThis.isColorDark = () => true;
-
-const {MapObjectGroup} = require('./mapobjectgroup');
 
 describe('MapObjectGroup._showReceivedFromEcho', () => {
     let originalGetState;
-    let originalC;
 
     beforeEach(() => {
         vi.useFakeTimers();
         originalGetState = globalThis.getState;
-        originalC = globalThis.c;
 
         globalThis.getState = () => ({
             isEchoEnabled: () => true,
             getUser: () => ({public_key: 'local-user'}),
         });
-        globalThis.c = {map: {echo: {tooltipFadeOutTimeoutMs: 1000}}};
     });
 
     afterEach(() => {
         vi.useRealTimers();
         globalThis.getState = originalGetState;
-        globalThis.c = originalC;
     });
 
     /**
@@ -135,7 +128,7 @@ describe('MapObjectGroup._showReceivedFromEcho', () => {
         group._showReceivedFromEcho(localMapObject, {public_key: 'remote-user', color: '#000000', name: 'Wotuu'});
 
         // Act
-        vi.advanceTimersByTime(999);
+        vi.advanceTimersByTime(c.map.echo.tooltipFadeOutTimeoutMs - 1);
         const closedBeforeTimeout = echoTooltip.closeTooltip.mock.calls.length;
         vi.advanceTimersByTime(1);
 
@@ -155,7 +148,7 @@ describe('MapObjectGroup._showReceivedFromEcho', () => {
         localMapObject.layer = replacementLayer;
 
         // Act
-        vi.advanceTimersByTime(1000);
+        vi.advanceTimersByTime(c.map.echo.tooltipFadeOutTimeoutMs);
 
         // Assert
         expect(echoTooltip.closeTooltip).toHaveBeenCalledOnce();

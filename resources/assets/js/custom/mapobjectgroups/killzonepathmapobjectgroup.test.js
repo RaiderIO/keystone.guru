@@ -1,27 +1,13 @@
+import {pickHexFromHandlers} from '../colorutil.js';
+import {c} from '../constants.js';
+import {KillZonePathMapObjectGroup} from './killzonepathmapobjectgroup.js';
+
 const {signalsOf} = require('../../test/signals');
-// ---------------------------------------------------------------------------
-// KillZonePathMapObjectGroup.refresh() draws the pull-to-pull polylines. It runs on every killzone
-// save:success, and saving one pull returns the paths of the whole route - so a route with 24 pulls
-// tore down and re-added every polyline (each with a fresh set of Leaflet handlers) when at most two
-// segments had actually moved (#4590). These tests pin the per-segment diff and the paths that must
-// still rebuild everything (floor change, path weight change, clearing all pulls).
-// ---------------------------------------------------------------------------
-
-globalThis.PolylineMapObjectGroup = class PolylineMapObjectGroup {
-    static SIGNALS = signalsOf('PolylineMapObjectGroup');
-};
-globalThis.MAP_OBJECT_GROUP_KILLZONE_PATH = 'killzonepath';
-globalThis.LEAFLET_PANE_TOOLTIP = 'tooltipPane';
-globalThis.LEAFLET_PANE_OVERLAY = 'overlayPane';
-// The colour is a pure function of the segment's position in the route.
-globalThis.pickHexFromHandlers = (handlers, progress) => `#${Math.round(progress)}`;
-globalThis.c = {map: {killZonePath: {defaultHandlers: []}, polyline: {killzonepath: {transportDashArray: '10, 10'}}}};
-
-const {KillZonePathMapObjectGroup} = require('./killzonepathmapobjectgroup');
 
 const point = (floorId, lat, lng) => ({floor_id: floorId, lat: lat, lng: lng});
 const segment = (floorId, offset) => [point(floorId, offset, offset), point(floorId, offset + 1, offset + 1)];
 const transportSegment = (points) => ({points: points, transport: true});
+const colorAt = (progress) => pickHexFromHandlers(c.map.killZonePath.defaultHandlers, progress);
 
 /**
  * A group wired up just enough to run refresh(): Object.create bypasses the MapObjectGroup
@@ -64,8 +50,8 @@ describe('KillZonePathMapObjectGroup.refresh', () => {
         group.refresh([segment(1, 0), segment(1, 10)]);
 
         expect(group.createNewPath.mock.calls).toEqual([
-            [segment(1, 0), {polyline: {color: '#0'}}],
-            [segment(1, 10), {polyline: {color: '#100'}}],
+            [segment(1, 0), {polyline: {color: colorAt(0)}}],
+            [segment(1, 10), {polyline: {color: colorAt(100)}}],
         ]);
         const paths = group.createNewPath.mock.results.map((result) => result.value);
         expect(group.setMapObjectVisibility.mock.calls).toEqual([[paths[0], true], [paths[1], true]]);
@@ -129,7 +115,7 @@ describe('KillZonePathMapObjectGroup.refresh', () => {
         group.refresh([segment(2, 50), segment(1, 0)]);
 
         expect(group.clear).not.toHaveBeenCalled();
-        expect(group.createNewPath.mock.calls).toEqual([[segment(1, 0), {polyline: {color: '#100'}}]]);
+        expect(group.createNewPath.mock.calls).toEqual([[segment(1, 0), {polyline: {color: colorAt(100)}}]]);
     });
 
     it('destroys the path it replaces so it leaves no layer behind', () => {
@@ -192,9 +178,9 @@ describe('KillZonePathMapObjectGroup transport rides', () => {
         group.refresh([segment(1, 0), transportSegment(segment(1, 10)), segment(1, 20)]);
 
         expect(group.createNewPath.mock.calls).toEqual([
-            [segment(1, 0), {polyline: {color: '#0'}}],
-            [segment(1, 10), {polyline: {color: '#50'}, transport: true}],
-            [segment(1, 20), {polyline: {color: '#100'}}],
+            [segment(1, 0), {polyline: {color: colorAt(0)}}],
+            [segment(1, 10), {polyline: {color: colorAt(50)}, transport: true}],
+            [segment(1, 20), {polyline: {color: colorAt(100)}}],
         ]);
     });
 
@@ -218,7 +204,7 @@ describe('KillZonePathMapObjectGroup transport rides', () => {
 
         group.refresh([segment(1, 0), transportSegment(segment(1, 10))]);
 
-        expect(group.createNewPath.mock.calls).toEqual([[segment(1, 10), {polyline: {color: '#100'}, transport: true}]]);
+        expect(group.createNewPath.mock.calls).toEqual([[segment(1, 10), {polyline: {color: colorAt(100)}, transport: true}]]);
     });
 
     it.each([

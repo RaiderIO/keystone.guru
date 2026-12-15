@@ -1,22 +1,11 @@
 // The renderer folds every point that lands in the same screen space bucket into one. The stock implementation adds
 // their values up, which is right for counts and wrong for distances - see HeatPlugin::setCombineMode.
 
-global.MapPlugin = class MapPlugin {
-    constructor(map) {
-        this.map = map;
-    }
-};
+import {HeatPlugin, heatLayerRedrawCombiningByMax} from './heatplugin.js';
+
 global.MapContextDungeonExplore = class MapContextDungeonExplore {
 };
-global.COMBAT_LOG_EVENT_DATA_TYPE_PLAYER_POSITION = 'player_position';
-global.COMBAT_LOG_EVENT_DATA_TYPE_ENEMY_POSITION = 'enemy_position';
-global.COMBAT_LOG_EVENT_DATA_TYPE_ENEMY_FAILURE = 'enemy_failure';
-global.HEAT_COMBINE_MODE_SUM = 'sum';
-global.HEAT_COMBINE_MODE_MAX = 'max';
 global.isMobile = () => true;
-
-const HeatPlugin = require('./heatplugin');
-const {heatLayerRedrawCombiningByMax} = HeatPlugin;
 
 /**
  * A stand-in for the pieces of L.HeatLayer the redraw touches: bucket size comes from _heat._r (radius / 2 = 10 px

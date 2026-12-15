@@ -1,17 +1,14 @@
-import {Signalable} from '../signalable.js';
+import {MapObjectGroup} from './mapobjectgroup.js';
 
 const {signalsOf, fakeEmitterOf} = require('../../test/signals');
 // Switching the raid size on Explore re-decides which map objects show: enemies of the other raid size
 // hide, enemies of the picked one show.
 
-globalThis.Signalable = Signalable;
 globalThis.MapObjectGroupManager = class MapObjectGroupManager {
     static SIGNALS = signalsOf('MapObjectGroupManager');
 };
 globalThis.AdminDungeonMap = class AdminDungeonMap {
 };
-
-const {MapObjectGroup} = require('./mapobjectgroup');
 
 describe('MapObjectGroup dungeon difficulty', () => {
     let originalGetState;
