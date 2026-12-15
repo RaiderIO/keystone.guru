@@ -45,6 +45,17 @@ import * as enemymarkerculler from './enemyvisuals/enemymarkerculler.js';
 import * as enemyvisualmanager from './enemyvisuals/enemyvisualmanager.js';
 import * as enemyforcesmanager from './enemyforces/enemyforcesmanager.js';
 import * as livesessionenemyforcesmanager from './enemyforces/livesessionenemyforcesmanager.js';
+import * as mapcontext from './mapcontext/mapcontext.js';
+import * as mapcontextdungeonroute from './mapcontext/mapcontextdungeonroute.js';
+import * as livesessionstate from './mapcontext/livesessionstate.js';
+import * as mapcontextlivesession from './mapcontext/mapcontextlivesession.js';
+import * as livesessionstatemanager from './mapcontext/livesessionstatemanager.js';
+import * as mapcontextmappingversion from './mapcontext/mapcontextmappingversion.js';
+import * as mapcontextmappingversionedit from './mapcontext/mapcontextmappingversionedit.js';
+import * as mapcontextdungeonexplore from './mapcontext/mapcontextdungeonexplore.js';
+import * as mapcontextdungeonroutesearch from './mapcontext/mapcontextdungeonroutesearch.js';
+import * as mapcontextdungeonroutecompare from './mapcontext/mapcontextdungeonroutecompare.js';
+import * as statemanager from './statemanager.js';
 
 Object.assign(
     globalThis,
@@ -89,4 +100,15 @@ Object.assign(
     enemyvisualmanager,
     enemyforcesmanager,
     livesessionenemyforcesmanager,
+    mapcontext,
+    mapcontextdungeonroute,
+    livesessionstate,
+    mapcontextlivesession,
+    livesessionstatemanager,
+    mapcontextmappingversion,
+    mapcontextmappingversionedit,
+    mapcontextdungeonexplore,
+    mapcontextdungeonroutesearch,
+    mapcontextdungeonroutecompare,
+    statemanager,
 );

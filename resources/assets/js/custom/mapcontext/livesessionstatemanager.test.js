@@ -1,20 +1,16 @@
 import {Signalable} from '../signalable.js';
+import {PlayerPositionMapObjectGroup} from '../mapobjectgroups/playerpositionmapobjectgroup.js';
+import {rawMapContext} from '../../test/fixtures/rawMapContext.js';
+import {LiveSessionStateManager} from './livesessionstatemanager.js';
+import {MapContextLiveSession} from './mapcontextlivesession.js';
 
 const {signalsOf, fakeEmitterOf} = require('../../test/signals');
 // ---------------------------------------------------------------------------
 // LiveSessionStateManager applies the live session state to the map, on page load, for every broadcast and for the
 // state fetched on every presence channel subscription. These tests use the real LiveSessionState,
-// MapContextLiveSession and LiveSessionEnemy (on a stub Enemy base) and fake the map, its object groups, the kill
-// zones, the echo handler and $.ajax.
+// MapContextLiveSession, PlayerPositionMapObjectGroup and LiveSessionEnemy (on a stub Enemy base) and fake the map,
+// the kill zones, the echo handler and $.ajax.
 // ---------------------------------------------------------------------------
-
-global.Signalable = Signalable;
-
-global.MAP_OBJECT_GROUP_ENEMY = 'enemy';
-global.MAP_OBJECT_GROUP_KILLZONE = 'killzone';
-global.MAP_OBJECT_GROUP_PLAYER_POSITION = 'playerposition';
-global.MAP_FACADE_STYLE_FACADE = 'facade';
-global.MAP_FACADE_STYLE_SPLIT_FLOORS = 'split_floors';
 
 global.Enemy = class Enemy extends Signalable {
     static SIGNALS = signalsOf('Enemy');
@@ -23,17 +19,6 @@ global.Enemy = class Enemy extends Signalable {
         super();
         this.map = map;
         this.layer = layer;
-    }
-};
-global.MapContextDungeonRoute = class MapContextDungeonRoute {
-    static SIGNALS = signalsOf('MapContextDungeonRoute');
-
-    constructor(options) {
-        this._options = options;
-    }
-
-    getPublicKey() {
-        return this._options.publicKey;
     }
 };
 global.SelectKillZoneEnemySelectionOverpull = class SelectKillZoneEnemySelectionOverpull {
@@ -46,12 +31,8 @@ global.SelectKillZoneEnemySelectionOverpull = class SelectKillZoneEnemySelection
     }
 };
 
-const {LiveSessionState} = require('./livesessionstate.js');
-global.LiveSessionState = LiveSessionState;
 const {LiveSessionEnemy} = require('../models/livesessionenemy.js');
 global.LiveSessionEnemy = LiveSessionEnemy;
-const {MapContextLiveSession} = require('./mapcontextlivesession.js');
-const {LiveSessionStateManager} = require('./livesessionstatemanager.js');
 
 /**
  * Records the calls the manager makes on a pull, in order, and holds the enemies it was told about.
@@ -71,11 +52,15 @@ global.LiveSessionKillZone = class LiveSessionKillZone {
     }
 };
 
-global.PlayerPositionMapObjectGroup = class PlayerPositionMapObjectGroup {
-    constructor() {
-        this.createOrUpdatePlayerPosition = vi.fn();
-    }
-};
+/**
+ * The real group, with only the marker it would draw recorded.
+ */
+function makePlayerPositionMapObjectGroup() {
+    const group = Object.create(PlayerPositionMapObjectGroup.prototype);
+    group.createOrUpdatePlayerPosition = vi.fn();
+
+    return group;
+}
 
 function makeEnemy(id, calls) {
     const enemy = new LiveSessionEnemy(null, null);
@@ -92,7 +77,7 @@ function arrangeMap({facadeEnabled = false, facadeStyle = 'split_floors', mapCon
     const calls = [];
     const enemies = {1: makeEnemy(1, calls), 2: makeEnemy(2, calls), 3: makeEnemy(3, calls)};
     const killZones = {7: new LiveSessionKillZone(7, calls), 8: new LiveSessionKillZone(8, calls)};
-    const playerPositionMapObjectGroup = new PlayerPositionMapObjectGroup();
+    const playerPositionMapObjectGroup = makePlayerPositionMapObjectGroup();
     const groups = {
         enemy: {objects: enemies},
         killzone: {findMapObjectById: (id) => killZones[id] ?? null},
@@ -104,11 +89,11 @@ function arrangeMap({facadeEnabled = false, facadeStyle = 'split_floors', mapCon
     map.getMapState = () => map.mapState;
     map.mapObjectGroupManager = {getByName: (name) => groups[name]};
 
-    const mapContext = new MapContextLiveSession({
+    const mapContext = new MapContextLiveSession(rawMapContext({
         publicKey: 'route',
         liveSessionPublicKey: 'session',
         liveSessionState: mapContextState,
-    });
+    }));
     const echoHandler = fakeEmitterOf('EchoHandler');
     global.getState = () => ({
         getMapContext: () => mapContext,

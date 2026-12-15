@@ -1,49 +1,35 @@
-import {Signalable} from './signalable.js';
+import {
+    c,
+    DISPLAY_TYPE_DEFAULT,
+    DISPLAY_TYPE_NPC_CLASS,
+    MAP_CONTEXT_TYPE_DUNGEON_EXPLORE,
+    MAP_CONTEXT_TYPE_DUNGEON_ROUTE,
+    MAP_CONTEXT_TYPE_DUNGEON_ROUTE_COMPARE,
+    MAP_CONTEXT_TYPE_DUNGEON_ROUTE_SEARCH,
+    MAP_CONTEXT_TYPE_LIVE_SESSION,
+    MAP_CONTEXT_TYPE_MAPPING_VERSION_EDIT,
+    MAP_FACADE_STYLE_FACADE,
+    MAP_FACADE_STYLE_SPLIT_FLOORS,
+    NUMBER_STYLE_ENEMY_FORCES,
+    NUMBER_STYLE_PERCENTAGE,
+} from './constants.js';
+import {MapContextDungeonExplore} from './mapcontext/mapcontextdungeonexplore.js';
+import {MapContextDungeonRoute} from './mapcontext/mapcontextdungeonroute.js';
+import {MapContextDungeonRouteCompare} from './mapcontext/mapcontextdungeonroutecompare.js';
+import {MapContextDungeonRouteSearch} from './mapcontext/mapcontextdungeonroutesearch.js';
+import {MapContextLiveSession} from './mapcontext/mapcontextlivesession.js';
+import {MapContextMappingVersionEdit} from './mapcontext/mapcontextmappingversionedit.js';
+import {StateManager} from './statemanager.js';
+import {rawMapContext} from '../test/fixtures/rawMapContext.js';
 
-const {signalsOf} = require('../test/signals');
 // ---------------------------------------------------------------------------
 // Coverage for StateManager (#3674, target C): state transitions and subscriber
 // notification - the global state every map page reads, where a regression is
 // felt everywhere at once.
 //
-// Follows the global-script recipe documented at the top of killzone.test.js, with
-// one deliberate difference: Signalable is NOT stubbed here. Subscriber notification
-// IS the subject of this file, so the tests register real listeners on the real event
-// bus (signalable.js) and assert on what they receive - a stub would only prove the
-// stub works.
-// ---------------------------------------------------------------------------
-
-// 1a. The real event bus StateManager extends.
-global.Signalable = Signalable;
-
-// 1b. Constants referenced as bare globals, with their real values from constants.js.
-global.MAP_CONTEXT_TYPE_DUNGEON_ROUTE = 'dungeonroute';
-global.MAP_CONTEXT_TYPE_LIVE_SESSION = 'livesession';
-global.MAP_CONTEXT_TYPE_MAPPING_VERSION_EDIT = 'mappingVersionEdit';
-global.MAP_CONTEXT_TYPE_DUNGEON_EXPLORE = 'dungeonExplore';
-global.MAP_CONTEXT_TYPE_DUNGEON_ROUTE_SEARCH = 'dungeonRouteSearch';
-global.MAP_CONTEXT_TYPE_DUNGEON_ROUTE_COMPARE = 'dungeonRouteCompare';
-global.MAP_FACADE_STYLE_FACADE = 'facade';
-global.MAP_FACADE_STYLE_SPLIT_FLOORS = 'split_floors';
-global.NUMBER_STYLE_PERCENTAGE = 'percentage';
-global.NUMBER_STYLE_ENEMY_FORCES = 'enemy_forces';
-global.DISPLAY_TYPE_ENEMY_PORTRAIT = 'enemy_portrait';
-global.DISPLAY_TYPE_NPC_CLASS = 'npc_class';
-global.DISPLAY_TYPE_DEFAULT = global.DISPLAY_TYPE_ENEMY_PORTRAIT;
-global.DISPLAY_TYPE_ALL = [
-    'enemy_portrait',
-    'npc_class',
-    'npc_type',
-    'enemy_forces',
-    'enemy_group',
-    'enemy_skippable',
-];
-global.cookieDefaultAttributes = undefined;
-
-// 1c. Map context classes. Only their identity matters to StateManager: setMapContext() picks one
-// by `type` and isMapAdmin() answers `instanceof MapContextMappingVersionEdit`. Each records the
-// raw context it was constructed with so a test can prove the payload was handed through.
-// The `extends` chain mirrors the real one (custom/mapcontext/*.js) exactly:
+// Signalable is the real event bus: subscriber notification IS the subject of this file, so the
+// tests register real listeners and assert on what they receive. The map context classes are the
+// real ones too, so isMapAdmin() is checked against the real `extends` chain:
 //
 //   MapContext
 //   |- MapContextDungeonRoute -> MapContextLiveSession
@@ -51,34 +37,9 @@ global.cookieDefaultAttributes = undefined;
 //      |- MapContextDungeonExplore -> MapContextDungeonRouteSearch
 //      |                           `-> MapContextDungeonRouteCompare
 //      `- MapContextMappingVersionEdit
-//
-// isMapAdmin() would answer identically under a flatter stub, but only this shape can tell a
-// widening to `instanceof MapContextMappingVersion` (which would wrongly admit explore/search)
-// apart from a widening to `instanceof MapContextDungeonRoute` (which would not).
-global.MapContext = class MapContext {
-    static SIGNALS = signalsOf('MapContext');
+// ---------------------------------------------------------------------------
 
-    constructor(mapContext) {
-        this.mapContext = mapContext;
-    }
-};
-global.MapContextDungeonRoute = class MapContextDungeonRoute extends global.MapContext {
-    static SIGNALS = signalsOf('MapContextDungeonRoute');
-};
-global.MapContextLiveSession = class MapContextLiveSession extends global.MapContextDungeonRoute {
-};
-global.MapContextMappingVersion = class MapContextMappingVersion extends global.MapContext {
-};
-global.MapContextMappingVersionEdit = class MapContextMappingVersionEdit extends global.MapContextMappingVersion {
-};
-global.MapContextDungeonExplore = class MapContextDungeonExplore extends global.MapContextMappingVersion {
-};
-global.MapContextDungeonRouteSearch = class MapContextDungeonRouteSearch extends global.MapContextDungeonExplore {
-};
-global.MapContextDungeonRouteCompare = class MapContextDungeonRouteCompare extends global.MapContextDungeonExplore {
-};
-
-// 1d. A cookie jar with real read-back, unlike the shared setup's write-less stub. The settings
+// A cookie jar with real read-back, unlike the shared setup's write-less stub. The settings
 // getters read straight back out of Cookies, so a jar that forgets would make them untestable.
 const cookieJar = new Map();
 global.Cookies = {
@@ -86,22 +47,11 @@ global.Cookies = {
     set: (key, value) => cookieJar.set(key, `${value}`),
 };
 
-// 1e. lodash (snackbar bookkeeping) and the `c` constants object (pull gradient defaults).
+// lodash (snackbar bookkeeping).
 global._ = {
     indexOf: (array, value) => array.indexOf(value),
     without: (array, value) => array.filter((entry) => entry !== value),
 };
-global.c = {
-    map: {
-        editsidebar: {
-            pullGradient: {defaultHandlers: [[0, '#000000'], [100, '#ffffff']]},
-        },
-        // Real value from constants.js - getKillZonePathWeight() falls back to it.
-        polyline: {killzonepath: {weight: 5}},
-    },
-};
-
-const {StateManager} = require('./statemanager');
 
 /**
  * A fake map context exposing only what StateManager asks of it.
@@ -154,24 +104,26 @@ beforeEach(() => {
 
 describe('StateManager.setMapContext', () => {
     test.each([
-        ['dungeon route', MAP_CONTEXT_TYPE_DUNGEON_ROUTE, 'MapContextDungeonRoute'],
-        ['live session', MAP_CONTEXT_TYPE_LIVE_SESSION, 'MapContextLiveSession'],
-        ['mapping version edit', MAP_CONTEXT_TYPE_MAPPING_VERSION_EDIT, 'MapContextMappingVersionEdit'],
-        ['dungeon explore', MAP_CONTEXT_TYPE_DUNGEON_EXPLORE, 'MapContextDungeonExplore'],
-        ['dungeon route search', MAP_CONTEXT_TYPE_DUNGEON_ROUTE_SEARCH, 'MapContextDungeonRouteSearch'],
-        ['dungeon route compare', MAP_CONTEXT_TYPE_DUNGEON_ROUTE_COMPARE, 'MapContextDungeonRouteCompare'],
+        ['dungeon route', MAP_CONTEXT_TYPE_DUNGEON_ROUTE, MapContextDungeonRoute],
+        ['live session', MAP_CONTEXT_TYPE_LIVE_SESSION, MapContextLiveSession],
+        ['mapping version edit', MAP_CONTEXT_TYPE_MAPPING_VERSION_EDIT, MapContextMappingVersionEdit],
+        ['dungeon explore', MAP_CONTEXT_TYPE_DUNGEON_EXPLORE, MapContextDungeonExplore],
+        ['dungeon route search', MAP_CONTEXT_TYPE_DUNGEON_ROUTE_SEARCH, MapContextDungeonRouteSearch],
+        ['dungeon route compare', MAP_CONTEXT_TYPE_DUNGEON_ROUTE_COMPARE, MapContextDungeonRouteCompare],
     ])('setMapContext_given%sType_buildsThatContext', (label, type, expectedClass) => {
         const stateManager = new StateManager();
 
-        stateManager.setMapContext({type});
+        const raw = rawMapContext({type});
 
-        expect(stateManager.getMapContext()).toBeInstanceOf(global[expectedClass]);
-        expect(stateManager.getMapContext().mapContext).toEqual({type});
+        stateManager.setMapContext(raw);
+
+        expect(stateManager.getMapContext()).toBeInstanceOf(expectedClass);
+        expect(stateManager.getMapContext()._options).toBe(raw);
     });
 
     test('setMapContext_givenAnUnknownType_leavesTheContextUnchanged', () => {
         const stateManager = new StateManager();
-        stateManager.setMapContext({type: MAP_CONTEXT_TYPE_DUNGEON_ROUTE});
+        stateManager.setMapContext(rawMapContext({type: MAP_CONTEXT_TYPE_DUNGEON_ROUTE}));
         const before = stateManager.getMapContext();
         // The unknown branch only console.error()s; silence it so the run stays readable.
         const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {
@@ -188,7 +140,7 @@ describe('StateManager.isMapAdmin', () => {
     test('isMapAdmin_givenTheMappingEditorContext_returnsTrue', () => {
         const stateManager = new StateManager();
 
-        stateManager.setMapContext({type: MAP_CONTEXT_TYPE_MAPPING_VERSION_EDIT});
+        stateManager.setMapContext(rawMapContext({type: MAP_CONTEXT_TYPE_MAPPING_VERSION_EDIT}));
 
         expect(stateManager.isMapAdmin()).toBe(true);
     });
@@ -201,7 +153,7 @@ describe('StateManager.isMapAdmin', () => {
     ])('isMapAdmin_given%sContext_returnsFalse', (label, type) => {
         const stateManager = new StateManager();
 
-        stateManager.setMapContext({type});
+        stateManager.setMapContext(rawMapContext({type}));
 
         expect(stateManager.isMapAdmin()).toBe(false);
     });

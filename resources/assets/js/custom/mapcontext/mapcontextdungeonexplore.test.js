@@ -1,24 +1,11 @@
-import {Signalable} from '../signalable.js';
-
-const {signalsOf} = require('../../test/signals');
-
-globalThis.DUNGEON_DIFFICULTY_10_MAN = 1;
-globalThis.DUNGEON_DIFFICULTY_25_MAN = 2;
-globalThis.MapContextMappingVersion = class MapContextMappingVersion extends Signalable {
-    static SIGNALS = signalsOf('MapContext');
-
-    constructor(options) {
-        super();
-        this._options = options;
-    }
-};
-
-const {MapContextDungeonExplore} = require('./mapcontextdungeonexplore');
+import {DUNGEON_DIFFICULTY_10_MAN, DUNGEON_DIFFICULTY_25_MAN} from '../constants.js';
+import {rawMapContext} from '../../test/fixtures/rawMapContext.js';
+import {MapContextDungeonExplore} from './mapcontextdungeonexplore.js';
 
 describe('MapContextDungeonExplore', () => {
     test('getDungeonDifficulty_givenANewMapContext_returns10Man', () => {
         // Arrange
-        const mapContext = new MapContextDungeonExplore({});
+        const mapContext = new MapContextDungeonExplore(rawMapContext());
 
         // Act
         const dungeonDifficulty = mapContext.getDungeonDifficulty();
@@ -29,7 +16,7 @@ describe('MapContextDungeonExplore', () => {
 
     test('setDungeonDifficulty_given25Man_returnsItAndSignalsTheChange', () => {
         // Arrange
-        const mapContext = new MapContextDungeonExplore({});
+        const mapContext = new MapContextDungeonExplore(rawMapContext());
         const changed = vi.fn();
         mapContext.register('dungeondifficulty:changed', this, changed);
 
@@ -44,7 +31,7 @@ describe('MapContextDungeonExplore', () => {
 
     test('setDungeonDifficulty_givenTheCurrentDifficulty_doesNotSignal', () => {
         // Arrange
-        const mapContext = new MapContextDungeonExplore({});
+        const mapContext = new MapContextDungeonExplore(rawMapContext());
         const changed = vi.fn();
         mapContext.register('dungeondifficulty:changed', this, changed);
 

@@ -1,15 +1,10 @@
-global.MapContextDungeonExplore = class MapContextDungeonExplore {
-    constructor(options) {
-        this._options = options;
-    }
-};
-
-const {MapContextDungeonRouteCompare} = require('./mapcontextdungeonroutecompare');
+import {rawMapContext} from '../../test/fixtures/rawMapContext.js';
+import {MapContextDungeonRouteCompare} from './mapcontextdungeonroutecompare.js';
 
 describe('MapContextDungeonRouteCompare', () => {
     test('getDungeonRoutes_givenRoutesInThePayload_returnsThemInOrder', () => {
         // Arrange
-        const mapContext = new MapContextDungeonRouteCompare({dungeonRoutes: [{publicKey: 'b'}, {publicKey: 'a'}]});
+        const mapContext = new MapContextDungeonRouteCompare(rawMapContext({dungeonRoutes: [{publicKey: 'b'}, {publicKey: 'a'}]}));
 
         // Act
         const dungeonRoutes = mapContext.getDungeonRoutes();
@@ -20,7 +15,7 @@ describe('MapContextDungeonRouteCompare', () => {
 
     test('getDungeonRoutes_givenNoRoutesInThePayload_returnsNone', () => {
         // Arrange
-        const mapContext = new MapContextDungeonRouteCompare({});
+        const mapContext = new MapContextDungeonRouteCompare(rawMapContext());
 
         // Act
         const dungeonRoutes = mapContext.getDungeonRoutes();

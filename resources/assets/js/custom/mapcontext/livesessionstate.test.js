@@ -1,4 +1,4 @@
-const {LiveSessionState} = require('./livesessionstate.js');
+import {LiveSessionState} from './livesessionstate.js';
 
 describe('LiveSessionState', () => {
     describe('decodeEnemyIds', () => {

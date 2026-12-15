@@ -1,13 +1,5 @@
-// ---------------------------------------------------------------------------
-// See the recipe at the top of ../models/killzone.test.js: fake the base class instead of constructing the real
-// (heavy) MapContext.
-// ---------------------------------------------------------------------------
-
-global.MapContextMappingVersion = class MapContextMappingVersion {
-    constructor(options) {
-        this._options = options;
-    }
-};
+import {rawMapContext} from '../../test/fixtures/rawMapContext.js';
+import {MapContextMappingVersionEdit} from './mapcontextmappingversionedit.js';
 
 global.lang = {
     get: (key) => ({
@@ -17,9 +9,9 @@ global.lang = {
     })[key] ?? key,
 };
 
-const {MapContextMappingVersionEdit} = require('./mapcontextmappingversionedit');
+const makeMapContext = (options) => new MapContextMappingVersionEdit(rawMapContext(options));
 
-const buildMapContext = () => new MapContextMappingVersionEdit({
+const buildMapContext = () => makeMapContext({
     dungeon: {id: 1},
     dungeonSelectValues: [
         {id: 3, name: 'dungeons.classic.wailing_caverns'},
@@ -60,7 +52,7 @@ describe('MapContextMappingVersionEdit', () => {
 
     test('getDungeonSelectValues_givenNoDungeonSelectValues_returnsAnEmptyList', () => {
         // Arrange
-        const mapContext = new MapContextMappingVersionEdit({dungeon: {id: 1}});
+        const mapContext = makeMapContext({dungeon: {id: 1}});
 
         // Act
         let selectValues;
@@ -75,7 +67,7 @@ describe('MapContextMappingVersionEdit', () => {
 
     test('getFloorById_givenFloorOutsideTheVisibleFloors_returnsThatFloor', () => {
         // Arrange
-        const mapContext = new MapContextMappingVersionEdit({
+        const mapContext = makeMapContext({
             dungeon: {id: 1},
             visibleFloors: [{id: 10, name: 'floors.facade', facade: 1}],
             floors: [{id: 10, name: 'floors.facade', facade: 1}, {id: 11, name: 'floors.upper', facade: 0}],
@@ -90,7 +82,7 @@ describe('MapContextMappingVersionEdit', () => {
 
     test('getFloorById_givenUnknownFloor_returnsFalse', () => {
         // Arrange
-        const mapContext = new MapContextMappingVersionEdit({
+        const mapContext = makeMapContext({
             dungeon: {id: 1},
             visibleFloors: [{id: 10, name: 'floors.facade', facade: 1}],
             floors: [{id: 10, name: 'floors.facade', facade: 1}],
@@ -105,7 +97,7 @@ describe('MapContextMappingVersionEdit', () => {
 
     test('getFloorSelectValues_givenFacadeOnlyVisible_returnsEveryOtherFloorOfTheDungeon', () => {
         // Arrange
-        const mapContext = new MapContextMappingVersionEdit({
+        const mapContext = makeMapContext({
             dungeon: {id: 1},
             visibleFloors: [{id: 10, name: 'floors.facade', facade: 1}],
             floors: [

@@ -1,6 +1,4 @@
-// MapContext extends the bundle-global Signalable; a bare stub is enough to load the class.
-
-const {MapContext} = require('./mapcontext');
+import {MapContext} from './mapcontext.js';
 
 describe('MapContext', () => {
     test('getDungeonTransports_givenDungeonDataCachedWithoutTransports_returnsAnEmptyList', () => {

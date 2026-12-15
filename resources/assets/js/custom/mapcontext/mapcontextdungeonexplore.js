@@ -1,4 +1,8 @@
-class MapContextDungeonExplore extends MapContextMappingVersion {
+import {DUNGEON_DIFFICULTY_10_MAN} from '../constants.js';
+import {MapContext} from './mapcontext.js';
+import {MapContextMappingVersion} from './mapcontextmappingversion.js';
+
+export class MapContextDungeonExplore extends MapContextMappingVersion {
     constructor(options) {
         super(options);
 
@@ -60,12 +64,4 @@ class MapContextDungeonExplore extends MapContextMappingVersion {
     getSeasonWeeks() {
         return this._options.seasonWeeks ?? [];
     }
-}
-
-// Guarded export for the test runner (Vitest). This is a no-op in the browser,
-// where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {
-        MapContextDungeonExplore,
-    });
 }

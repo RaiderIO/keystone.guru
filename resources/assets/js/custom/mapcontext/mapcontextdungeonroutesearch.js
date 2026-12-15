@@ -1,5 +1,9 @@
 // @ts-nocheck
-class MapContextDungeonRouteSearch extends MapContextDungeonExplore {
+import {MAP_OBJECT_GROUP_NAMES_DUNGEON_ROUTE} from '../constants.js';
+import {getMapObjectGroup} from '../util.js';
+import {MapContextDungeonExplore} from './mapcontextdungeonexplore.js';
+
+export class MapContextDungeonRouteSearch extends MapContextDungeonExplore {
 
     setDungeonRoute(dungeonRoute) {
         if (this._options.dungeonRoute?.publicKey === dungeonRoute?.publicKey) {
@@ -60,12 +64,4 @@ class MapContextDungeonRouteSearch extends MapContextDungeonExplore {
     getKillZonePaths() {
         return this._options.dungeonRoute?.killZonePaths ?? [];
     }
-}
-
-// Guarded export for the test runner (Vitest). This is a no-op in the browser,
-// where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {
-        MapContextDungeonRouteSearch,
-    });
 }
