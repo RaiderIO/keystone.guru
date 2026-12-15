@@ -1,3 +1,4 @@
+import {AdminDrawControls} from './admin/admindrawcontrols.js';
 import {Hotkeys} from './hotkeys.js';
 import {DrawControls} from './mapcontrols/drawcontrols.js';
 
@@ -5,8 +6,6 @@ require('leaflet-draw');
 
 const jQuery = require('jquery');
 globalThis.$ = jQuery;
-
-const {AdminDrawControls} = require('./admin/admindrawcontrols');
 
 /**
  * @param {Function} controlsClass

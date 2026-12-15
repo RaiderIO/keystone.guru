@@ -1,6 +1,6 @@
 /**
- * The names resources/assets/js/custom/legacyglobals.js puts on window, for the global-scope scripts
- * in custom/ that reach the converted modules by bare name. scripts/build/modules.test.mjs checks
+ * The names resources/assets/js/custom/legacyglobals.js puts on window, for the custom/ modules that
+ * reach other modules by bare name. scripts/build/modules.test.mjs checks
  * that this file and legacyglobals.js list the same modules and names.
  */
 import type * as colorutil from '../custom/colorutil.js';

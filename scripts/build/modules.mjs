@@ -5,11 +5,10 @@ export const MODULE_ENTRY = 'resources/assets/js/custom/modules.js';
 export const MODULE_ROOT = 'resources/assets/js/custom/';
 
 /**
- * Bundles the custom/ files that are ES modules into public/js/custom-modules-{version}.js.
+ * Bundles the custom/ ES modules into public/js/custom-modules-{version}.js.
  *
- * The layout loads it right before custom-{version}.js, whose global-scope scripts reach the
- * converted code through window. It is an IIFE script rather than a <script type="module"> so it
- * runs synchronously, in document order.
+ * It is an IIFE script rather than a <script type="module"> so it runs synchronously, in document
+ * order: the inline <script> blocks in Blade run right after it and call into window.
  *
  * @param {string} rootDir
  * @param {string} version

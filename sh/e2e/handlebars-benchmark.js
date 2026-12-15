@@ -3,12 +3,12 @@
  * front-end bundles, the same stack, the same data, the same browser.
  * Runs INSIDE the app container (node + mounted node_modules), against http://nginx.
  *
- * Every load gets its app-*.js / custom-*.js served from --a-dir or --b-dir through CDP request
- * interception, so both conditions hit the identical server, database and page URL, and loads of
+ * Every load gets its app-*.js / custom-modules-*.js / handlebars-*.js served from --a-dir or
+ * --b-dir through CDP request interception, so both conditions hit the identical server, database and page URL, and loads of
  * the two conditions alternate (A B B A ...) instead of running as two separate batches: run-to-run
  * drift on a dev machine is larger than the effect being measured.
  *
- * Instrumentation is appended to the served custom-*.js, after all templates are defined:
+ * Instrumentation is appended to the served handlebars-*.js, after all templates are defined:
  *  - defaults merge: time inside getHandlebarsDefaultVariables() plus every $.extend() call that
  *    receives an object it returned - the per-render copy of the default variables;
  *  - template path: the merge plus time inside every Handlebars.templates[*] call (outermost only,
@@ -26,9 +26,9 @@
  *       --route20 <public key> --route40 <public key> --dungeon the-blinding-vale'
  *
  * Options:
- *   --a-dir / --b-dir  Directories holding one app-*.js and one custom-*.js each (paths relative
- *                      to /var/www). Build each with `npm run development` and copy both out of
- *                      public/js.
+ *   --a-dir / --b-dir  Directories holding one app-*.js, custom-modules-*.js and handlebars-*.js
+ *                      each (paths relative to /var/www). Build each with `npm run development`
+ *                      and copy the three out of public/js.
  *   --scenarios <list> Comma separated subset of: explore,view20,edit20,edit40,compendium (default all)
  *   --runs <n>         Measured loads per condition per scenario and throttle (default 10)
  *   --warmup <n>       Leading loads per condition discarded (default 2)
@@ -132,7 +132,8 @@ function loadBundles(dir) {
 
     return {
         app: Buffer.from(pick('app-')).toString('base64'),
-        custom: Buffer.from(pick('custom-') + INSTRUMENTATION).toString('base64'),
+        'custom-modules': Buffer.from(pick('custom-modules-')).toString('base64'),
+        handlebars: Buffer.from(pick('handlebars-') + INSTRUMENTATION).toString('base64'),
     };
 }
 
@@ -262,13 +263,15 @@ async function measure(browser, scenario, bundles, throttle) {
     await client.send('Fetch.enable', {
         patterns: [
             {urlPattern: '*/js/app-*', requestStage: 'Request'},
-            {urlPattern: '*/js/custom-*', requestStage: 'Request'},
+            {urlPattern: '*/js/custom-modules-*', requestStage: 'Request'},
+            {urlPattern: '*/js/handlebars-*', requestStage: 'Request'},
         ],
     });
     client.on('Fetch.requestPaused', async event => {
         try {
-            if (/\/js\/(app|custom)-[0-9a-f]+\.js/.test(event.request.url)) {
-                const kind = /\/js\/app-/.test(event.request.url) ? 'app' : 'custom';
+            const match = event.request.url.match(/\/js\/(app|custom-modules|handlebars)-[0-9a-f]+\.js/);
+            if (match !== null) {
+                const kind = match[1];
                 await client.send('Fetch.fulfillRequest', {
                     requestId: event.requestId,
                     responseCode: 200,

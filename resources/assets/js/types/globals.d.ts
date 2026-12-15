@@ -1,5 +1,5 @@
 /**
- * Window globals the concatenated scripts in custom/ rely on. jQuery ($, jQuery) and Leaflet (L)
+ * Window globals the custom/ modules rely on. jQuery ($, jQuery) and Leaflet (L)
  * come from @types/jquery and @types/leaflet; everything else is declared here.
  */
 
