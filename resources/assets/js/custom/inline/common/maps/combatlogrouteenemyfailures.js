@@ -1,4 +1,3 @@
-// @ts-nocheck
 import {StateManager} from '../../../statemanager.js';
 import {SearchInlineBase} from '../../base/searchinlinebase.js';
 
@@ -170,7 +169,7 @@ export class CommonMapsCombatLogRouteEnemyFailures extends SearchInlineBase {
             return;
         }
 
-        let currentFloor = getState().getCurrentFloor();
+        let currentFloor = /** @type {{id: Number}|false} */ (getState().getCurrentFloor());
         if (!currentFloor) {
             return;
         }

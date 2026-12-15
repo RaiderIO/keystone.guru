@@ -1,4 +1,3 @@
-// @ts-nocheck
 import {METRIC_CATEGORY_DUNGEON_ROUTE_MDT_COPY, METRIC_TAG_MDT_COPY_EMBED} from '../../../constants.js';
 import {copyToClipboard} from '../../../util.js';
 import {InlineCode} from '../../inlinecode.js';
@@ -48,7 +47,7 @@ export class CommonMapsEmbedTopBar extends InlineCode {
 
         // The explore and heatmap embeds share this top bar with a map context that has no dungeon
         // route, hence no signed export url - they pass mdtStringCopyEnabled false, but don't rely on it
-        let mdtExportUrl = getState().getMapContext().getMdtExportUrl?.();
+        let mdtExportUrl = /** @type {Partial<MapContextDungeonRoute>} */ (getState().getMapContext()).getMdtExportUrl?.();
         if (!mdtExportUrl) {
             console.log(`Not exporting MDT string - no export url in the map context`);
             return;

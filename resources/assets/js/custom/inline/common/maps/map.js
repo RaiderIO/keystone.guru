@@ -1,4 +1,3 @@
-// @ts-nocheck
 import {AdminDungeonMap} from '../../../admin/admindungeonmap.js';
 import {ENVIRONMENT_LOCAL, MAP_FACADE_STYLE_FACADE, MAP_FACADE_STYLE_SPLIT_FLOORS, MAP_OBJECT_GROUP_MOUNTABLE_AREA, MAP_OBJECT_GROUP_NAMES, MAP_OBJECT_GROUP_WALK_GRAPH, c, cookieDefaultAttributes, setCookieDefaultAttributes} from '../../../constants.js';
 import {DungeonMap} from '../../../dungeonmap.js';
@@ -50,6 +49,7 @@ export class CommonMapsMap extends InlineCode {
 
     constructor(id, bladePath, options) {
         super(id, bladePath, options);
+        /** @type {DungeonMap|AdminDungeonMap|null} */
         this._dungeonMap = null;
 
         this.settingsTabMap = new SettingsTabMap(options);
@@ -60,7 +60,7 @@ export class CommonMapsMap extends InlineCode {
 
     /**
      *
-     * @returns {null}
+     * @returns {DungeonMap|AdminDungeonMap|null}
      */
     getDungeonMap() {
         return this._dungeonMap;
@@ -80,7 +80,7 @@ export class CommonMapsMap extends InlineCode {
         // Make sure that navigating back actually moves the floor that we're on
         window.addEventListener('popstate', function (event) {
             // The popstate event is fired each time when the current history entry changes.
-            let urlParts = event.target.location.pathname.split('/');
+            let urlParts = /** @type {Window} */ (event.target).location.pathname.split('/');
 
             // We start at 1 since it's possible there is no number found. We then default to the default floor
             let targetFloor = 1;
@@ -89,7 +89,7 @@ export class CommonMapsMap extends InlineCode {
                 let urlPart = urlParts[i].replace('#', '');
 
                 // Give us up to 999 indices to have floors for indices/ids
-                if (!isNaN(urlPart) && isNumeric(urlPart) && urlPart.length <= 3) {
+                if (!isNaN(Number(urlPart)) && isNumeric(urlPart) && urlPart.length <= 3) {
                     targetFloor = parseInt(urlPart);
                     break;
                 }
@@ -100,7 +100,7 @@ export class CommonMapsMap extends InlineCode {
                 getState().setFloorId(targetFloor);
             } else {
                 let newFloorId = getState().getMapContext().getFloorByIndex(targetFloor).id;
-                if (getState().getCurrentFloor().id !== newFloorId) {
+                if (/** @type {{id: Number}} */ (getState().getCurrentFloor()).id !== newFloorId) {
                     getState().setFloorId(newFloorId);
                 }
             }
@@ -131,7 +131,7 @@ export class CommonMapsMap extends InlineCode {
             this._setupFacadeToggle();
 
             // Sharing
-            if (getState().getMapContext().getDungeon().mdt_supported) {
+            if (/** @type {{mdt_supported?: boolean}} */ (getState().getMapContext().getDungeon()).mdt_supported) {
                 $('#share_modal').on('show.bs.modal', this._fetchMdtExportString.bind(this));
             }
 
@@ -332,6 +332,8 @@ export class CommonMapsMap extends InlineCode {
             });
         }
 
+        // refreshLeafletMap()'s JSDoc says Array, but it hands the center to Leaflet, which takes a LatLng
+        /** @type {any} */
         let center = this.options.parameters.hasOwnProperty('lat') && this.options.parameters.hasOwnProperty('lng') ?
             new L.LatLng(this.options.parameters.lat, this.options.parameters.lng) : null;
         let zoom = this.options.parameters.hasOwnProperty('z') ? this.options.parameters.z : null;
@@ -460,12 +462,12 @@ export class CommonMapsMap extends InlineCode {
 
         let $active = $dropdown.find('a.active:not(.disabled)');
         if ($active.length > 0) {
-            getState().getMapContext().setDungeonDifficulty(parseInt($active.data('value')));
+            /** @type {MapContextDungeonExplore} */ (getState().getMapContext()).setDungeonDifficulty(parseInt($active.data('value')));
         }
 
         $dropdown.find('a:not(.disabled)').unbind('click').bind('click', function () {
             let $this = $(this);
-            getState().getMapContext().setDungeonDifficulty(parseInt($this.data('value')));
+            /** @type {MapContextDungeonExplore} */ (getState().getMapContext()).setDungeonDifficulty(parseInt($this.data('value')));
 
             $dropdown.find('a:not(.disabled)').removeClass('active');
             $this.addClass('active');
@@ -528,7 +530,7 @@ export class CommonMapsMap extends InlineCode {
 
     /**
      * Bootstrap calls this on every show, so the padding follows the rail as the header shrinks or an ad loads.
-     * @param {HTMLElement} rail
+     * @param {Element} rail
      * @param {Object} defaultConfig Bootstrap's own Popper config for the dropdown
      * @returns {Object}
      * @private
@@ -562,7 +564,7 @@ export class CommonMapsMap extends InlineCode {
         }).unbind('click').bind('click', function () {
             // If it was not favorited, it is now
             let $favorite = $('#favorite');
-            let favorited = parseInt($favorite.val()) === 0;
+            let favorited = parseInt(/** @type {string} */ ($favorite.val())) === 0;
 
             self._favorite(favorited);
 
@@ -818,7 +820,7 @@ export class CommonMapsMap extends InlineCode {
     /**
      * Shows the tab named by the `data-modal-tab` attribute of the element that opened the modal, if any.
      *
-     * @param {Event} showModalEvent
+     * @param {Event & {relatedTarget?: HTMLElement|null}} showModalEvent
      * @private
      */
     _selectModalTab(showModalEvent) {
@@ -838,7 +840,7 @@ export class CommonMapsMap extends InlineCode {
      * @private
      */
     _fetchMdtExportString() {
-        let mapContext = getState().getMapContext();
+        let mapContext = /** @type {MapContextDungeonRoute} */ (getState().getMapContext());
 
         $.ajax({
             type: 'GET',
