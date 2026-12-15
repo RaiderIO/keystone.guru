@@ -2,9 +2,9 @@
 
 namespace App\Service\CombatLog\DataExtractors\SpellData;
 
+use App\Logic\Utils\Utf8;
 use App\Models\CombatLog\SpellProperty;
 use App\Models\Spell\SpellMissType;
-use App\Service\CombatLog\DataExtractors\CreateMissingNpc\CreateMissingNpcFactsCollector;
 use Wotuu\WowCombatLog\BaseEvent;
 use Wotuu\WowCombatLog\CombatEvents\CombatLogEvent;
 use Wotuu\WowCombatLog\CombatEvents\Prefixes\Spell;
@@ -173,7 +173,7 @@ final class SpellDataFactsCollector
     private function sightSpell(int $spellId, string $name, int $schoolsMask): void
     {
         $this->spells[$spellId] ??= [
-            'name'         => CreateMissingNpcFactsCollector::toValidUtf8($name),
+            'name'         => Utf8::toValidUtf8($name),
             'schools_mask' => $schoolsMask,
             'spell_id'     => $spellId,
         ];
