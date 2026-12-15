@@ -43,6 +43,7 @@ use App\Service\CombatLog\CombatLogDataExtractionServiceInterface;
 use App\Service\CombatLog\CombatLogGameVersionResolver;
 use App\Service\CombatLog\CombatLogServiceInterface;
 use App\Service\CombatLog\DataExtractors\CreateMissingNpc\CreateMissingNpcFacts;
+use App\Service\CombatLog\DataExtractors\CreateMissingNpc\NpcSighting;
 use App\Service\CombatLog\DataExtractors\CreateMissingNpcDataExtractor;
 use App\Service\CombatLog\DataExtractors\DataExtractorFactoryInterface;
 use App\Service\CombatLog\DataExtractors\EncounterMechanicDataExtractor;
@@ -194,7 +195,7 @@ final class FactSetSubprocessDataExtractorTest extends PublicTestCase
             'key_level'    => 12,
             'success'      => true,
         ]]);
-        $createMissingNpcFacts = new CreateMissingNpcFacts([['dungeon_id' => $dungeonId, 'has_owner' => false, 'name' => 'Sighted', 'npc_id' => self::SIGHTED_NPC_ID]]);
+        $createMissingNpcFacts = new CreateMissingNpcFacts([new NpcSighting($dungeonId, false, 'Sighted', self::SIGHTED_NPC_ID)]);
         $extractor             = $this->createExtractor(new FactSet($facts, $walkGraphFacts, $encounterMechanicFacts, $createMissingNpcFacts), $calls);
         $result                = new ExtractedDataResult();
 
@@ -246,7 +247,7 @@ final class FactSetSubprocessDataExtractorTest extends PublicTestCase
             new NpcWorthFacts([], []),
             new WalkGraphFacts([['ui_map_id' => 9_995_853, 'edge_count' => 1, 'edges' => array_filter([WalkGrid::edgeKey(0, 0, 1, 0)])]]),
             new EncounterMechanicFacts([]),
-            new CreateMissingNpcFacts([['dungeon_id' => $dungeonId, 'has_owner' => false, 'name' => 'Sighted', 'npc_id' => self::SIGHTED_NPC_ID]]),
+            new CreateMissingNpcFacts([new NpcSighting($dungeonId, false, 'Sighted', self::SIGHTED_NPC_ID)]),
         );
         $extractor = $this->createExtractor($factSet, new ArrayObject());
         $standIn   = new FactSetCreateMissingNpcDataExtractor($extractor);
@@ -286,7 +287,7 @@ final class FactSetSubprocessDataExtractorTest extends PublicTestCase
             new NpcWorthFacts([], []),
             new WalkGraphFacts([]),
             new EncounterMechanicFacts([]),
-            new CreateMissingNpcFacts([['dungeon_id' => $dungeonId, 'has_owner' => false, 'name' => 'Sighted', 'npc_id' => self::SIGHTED_NPC_ID]]),
+            new CreateMissingNpcFacts([new NpcSighting($dungeonId, false, 'Sighted', self::SIGHTED_NPC_ID)]),
             new SpellDataFacts(
                 [['name' => 'Known', 'schools_mask' => 1, 'spell_id' => self::KNOWN_SPELL_ID], ['name' => 'New', 'schools_mask' => 4, 'spell_id' => self::NEW_SPELL_ID]],
                 [['schools_mask' => 1, 'spell_id' => self::KNOWN_SPELL_ID], ['schools_mask' => 4, 'spell_id' => self::NEW_SPELL_ID]],
@@ -548,7 +549,7 @@ final class FactSetSubprocessDataExtractorTest extends PublicTestCase
             // Assert
             $this->assertSame([['ui_map_id' => 2096, 'edge_count' => 1, 'edges' => [8_796_097_216_512]]], $facts->walkGraph->contributions);
             $this->assertSame([['affix_ids' => null, 'data' => 'facts /tmp/combat.txt --key-level=14 --affix-ids=9,152', 'dungeon_id' => 1, 'duration_ms' => 5, 'encounter_id' => 8001, 'key_level' => null, 'success' => false]], $facts->encounterMechanic->observations);
-            $this->assertSame([['dungeon_id' => 1, 'has_owner' => true, 'name' => 'N', 'npc_id' => 7]], $facts->createMissingNpc->npcSightings);
+            $this->assertEquals([new NpcSighting(1, true, 'N', 7)], $facts->createMissingNpc->npcSightings);
             $this->assertSame([['name' => 'S', 'schools_mask' => 32, 'spell_id' => 5]], $facts->spellData->spells);
             $this->assertSame([['schools_mask' => 32, 'spell_id' => 5]], $facts->spellData->schoolsMaskRepairs);
             $this->assertSame([['dungeon_id' => 1, 'spell_id' => 5]], $facts->spellData->spellDungeonCandidates);
@@ -861,7 +862,7 @@ final class FactSetSubprocessDataExtractorTest extends PublicTestCase
             new NpcWorthFacts([], []),
             new WalkGraphFacts([]),
             new EncounterMechanicFacts([]),
-            new CreateMissingNpcFacts([['dungeon_id' => $dungeonId, 'has_owner' => false, 'name' => 'Sighted', 'npc_id' => self::SIGHTED_NPC_ID]]),
+            new CreateMissingNpcFacts([new NpcSighting($dungeonId, false, 'Sighted', self::SIGHTED_NPC_ID)]),
             immunityBypass: new ImmunityBypassFacts([['dungeon_id' => $dungeonId, 'npc_id' => self::SIGHTED_NPC_ID, 'property' => SpellProperty::BypassDivineShield->value, 'spell_id' => self::KNOWN_SPELL_ID]]),
         );
         $extractor             = $this->createExtractor($factSet, new ArrayObject());
@@ -1205,7 +1206,7 @@ final class FactSetSubprocessDataExtractorTest extends PublicTestCase
             new NpcWorthFacts([], []),
             new WalkGraphFacts([]),
             new EncounterMechanicFacts([]),
-            new CreateMissingNpcFacts([['dungeon_id' => $dungeonId, 'has_owner' => false, 'name' => 'Sighted', 'npc_id' => self::SIGHTED_NPC_ID]]),
+            new CreateMissingNpcFacts([new NpcSighting($dungeonId, false, 'Sighted', self::SIGHTED_NPC_ID)]),
             new SpellDataFacts([], [], [], [], [['property' => SpellProperty::Debuff->value, 'spell_id' => self::KNOWN_SPELL_ID]]),
             spellCounter: new SpellCounterFacts([$this->removalCandidate($dungeonId, self::SIGHTED_NPC_ID, self::KNOWN_SPELL_ID, [SpellProperty::CounterVanish->value])]),
         );
