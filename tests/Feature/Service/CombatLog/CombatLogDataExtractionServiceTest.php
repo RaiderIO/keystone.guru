@@ -10,6 +10,7 @@ use App\Models\GameVersion\GameVersion;
 use App\Repositories\Interfaces\CombatLog\ParsedCombatLogRepositoryInterface;
 use App\Service\CombatLog\CombatLogAffixGroupResolver;
 use App\Service\CombatLog\CombatLogDataExtractionService;
+use App\Service\CombatLog\CombatLogGameVersionResolver;
 use App\Service\CombatLog\CombatLogServiceInterface;
 use App\Service\CombatLog\DataExtractors\DataExtractorFactoryInterface;
 use App\Service\CombatLog\DataExtractors\DataExtractorInterface;
@@ -426,6 +427,7 @@ final class CombatLogDataExtractionServiceTest extends PublicTestCase
             app(ParsedCombatLogRepositoryInterface::class),
             $this->createStubPublic(CombatLogDataExtractionServiceLoggingInterface::class),
             new FixedDataExtractorFactory($extractors),
+            app(CombatLogGameVersionResolver::class),
         );
 
         // Act
@@ -476,6 +478,7 @@ final class CombatLogDataExtractionServiceTest extends PublicTestCase
             app(ParsedCombatLogRepositoryInterface::class),
             $this->createStubPublic(CombatLogDataExtractionServiceLoggingInterface::class),
             new FixedDataExtractorFactory($extractors),
+            app(CombatLogGameVersionResolver::class),
         );
 
         try {
@@ -506,6 +509,7 @@ final class CombatLogDataExtractionServiceTest extends PublicTestCase
             app(ParsedCombatLogRepositoryInterface::class),
             $this->createStubPublic(CombatLogDataExtractionServiceLoggingInterface::class),
             $dataExtractorFactory,
+            app(CombatLogGameVersionResolver::class),
         );
     }
 
@@ -523,6 +527,7 @@ final class CombatLogDataExtractionServiceTest extends PublicTestCase
             app(ParsedCombatLogRepositoryInterface::class),
             $this->createStubPublic(CombatLogDataExtractionServiceLoggingInterface::class),
             new FixedDataExtractorFactory($extractors),
+            app(CombatLogGameVersionResolver::class),
         );
     }
 }

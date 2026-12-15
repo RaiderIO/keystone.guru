@@ -120,6 +120,7 @@ final class FactSetProductionConformanceTest extends PublicTestCase
             app(ParsedCombatLogRepositoryInterface::class),
             $this->createStubPublic(CombatLogDataExtractionServiceLoggingInterface::class),
             new FixedDataExtractorFactory($extractors),
+            app(CombatLogGameVersionResolver::class),
         );
 
         try {

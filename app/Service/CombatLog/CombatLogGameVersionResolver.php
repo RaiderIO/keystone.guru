@@ -76,6 +76,17 @@ class CombatLogGameVersionResolver
     {
         /** @var Collection<int, Dungeon> $dungeons */
         $dungeons = Dungeon::query()->where($column, $value)->orderBy('id')->get();
+
+        return $this->chooseDungeon($dungeons, $projectId);
+    }
+
+    /**
+     * {@see findDungeon()} on dungeons already loaded: every row sharing one map or challenge mode id, ordered by id.
+     *
+     * @param Collection<int, Dungeon> $dungeons
+     */
+    public function chooseDungeon(Collection $dungeons, ?int $projectId): ?Dungeon
+    {
         if ($dungeons->count() <= 1) {
             return $dungeons->first();
         }

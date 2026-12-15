@@ -28,6 +28,7 @@ use App\Repositories\Interfaces\CombatLog\ParsedCombatLogRepositoryInterface;
 use App\Repositories\Swoole\SpellRepositorySwoole;
 use App\Service\CombatLog\CombatLogAffixGroupResolver;
 use App\Service\CombatLog\CombatLogDataExtractionService;
+use App\Service\CombatLog\CombatLogGameVersionResolver;
 use App\Service\CombatLog\CombatLogServiceInterface;
 use App\Service\CombatLog\DataExtractors\CreateMissingNpcDataExtractor;
 use App\Service\CombatLog\DataExtractors\DataExtractorInterface;
@@ -212,11 +213,12 @@ final class NpcCharacteristicFlagEquivalenceTest extends PublicTestCase
         if ($factsSubprocess) {
             $factSetExtractor = new FactSetSubprocessDataExtractor(
                 $this->createCommittedFactsProcess($dungeonIds),
-                new FactSetReferenceFactory(),
+                app(FactSetReferenceFactory::class),
                 app(FactSetApplier::class),
                 app(CombatLogAffixGroupResolver::class),
                 app(CombatLogServiceInterface::class),
                 $this->createStubPublic(FactSetSubprocessDataExtractorLoggingInterface::class),
+                app(CombatLogGameVersionResolver::class),
             );
             $extractors = [
                 new FactSetCreateMissingNpcDataExtractor($factSetExtractor),
@@ -240,6 +242,7 @@ final class NpcCharacteristicFlagEquivalenceTest extends PublicTestCase
             app(ParsedCombatLogRepositoryInterface::class),
             $this->createStubPublic(CombatLogDataExtractionServiceLoggingInterface::class),
             new FixedDataExtractorFactory($extractorCollection),
+            app(CombatLogGameVersionResolver::class),
         )->extractData($this->logPath, true);
 
         $this->assertNotNull($result);

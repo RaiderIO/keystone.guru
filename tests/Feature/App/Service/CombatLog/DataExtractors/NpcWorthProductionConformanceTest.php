@@ -8,6 +8,7 @@ use App\Repositories\Database\CombatLog\CombatLogPullObservationRepository;
 use App\Repositories\Interfaces\CombatLog\ParsedCombatLogRepositoryInterface;
 use App\Service\CombatLog\CombatLogAffixGroupResolver;
 use App\Service\CombatLog\CombatLogDataExtractionService;
+use App\Service\CombatLog\CombatLogGameVersionResolver;
 use App\Service\CombatLog\CombatLogServiceInterface;
 use App\Service\CombatLog\DataExtractors\DataExtractorInterface;
 use App\Service\CombatLog\DataExtractors\FixedDataExtractorFactory;
@@ -86,6 +87,7 @@ final class NpcWorthProductionConformanceTest extends PublicTestCase
             app(ParsedCombatLogRepositoryInterface::class),
             $this->createStubPublic(CombatLogDataExtractionServiceLoggingInterface::class),
             new FixedDataExtractorFactory($extractors),
+            app(CombatLogGameVersionResolver::class),
         );
 
         try {

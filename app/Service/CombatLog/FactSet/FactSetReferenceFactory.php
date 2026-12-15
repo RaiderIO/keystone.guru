@@ -11,17 +11,16 @@ use App\Service\CombatLog\CombatLogGameVersionResolver;
 use App\Service\CombatLog\DataExtractors\ImmunityBypasses\ImmunityDefinitions;
 use App\Service\CombatLog\DataExtractors\WalkGraph\WalkGraphSettings;
 use App\Service\CombatLog\Filters\UnitDefeatedFilter;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * The reference data of the facts as the database and the code have it now.
  */
 class FactSetReferenceFactory
 {
-    private readonly CombatLogGameVersionResolver $gameVersionResolver;
-
-    public function __construct(?CombatLogGameVersionResolver $gameVersionResolver = null)
+    public function __construct(private readonly CombatLogGameVersionResolver $gameVersionResolver)
     {
-        $this->gameVersionResolver = $gameVersionResolver ?? app(CombatLogGameVersionResolver::class);
     }
 
     public function create(): FactSetReference
@@ -81,14 +80,22 @@ class FactSetReferenceFactory
      */
     private function projectDungeonIds(string $column, array $idCounts): array
     {
+        $sharedIds = array_keys(array_filter($idCounts, static fn(int $count) => $count >= 2));
+        if (empty($sharedIds)) {
+            return [];
+        }
+
+        $dungeonsById = Dungeon::query()
+            ->whereIn($column, $sharedIds)
+            ->with(['mappingVersions' => static fn(HasMany $query) => $query->without('dungeon')->orderByDesc('mapping_versions.version')])
+            ->orderBy('id')
+            ->get()
+            ->groupBy(static fn(Dungeon $dungeon) => (int)$dungeon->{$column});
+
         $result = [];
         foreach ($this->gameVersionResolver->getKnownProjectIds() as $projectId) {
-            foreach ($idCounts as $id => $count) {
-                if ($count < 2) {
-                    continue;
-                }
-
-                $dungeon = $this->gameVersionResolver->findDungeon($column, $id, $projectId);
+            foreach ($sharedIds as $id) {
+                $dungeon = $this->gameVersionResolver->chooseDungeon($dungeonsById->get($id, new Collection()), $projectId);
                 if ($dungeon !== null) {
                     $result[$projectId][$id] = $dungeon->id;
                 }
