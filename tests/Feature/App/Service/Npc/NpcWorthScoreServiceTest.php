@@ -16,7 +16,9 @@ use App\Service\Npc\Dtos\NpcWorthScore;
 use App\Service\Npc\Logging\NpcWorthScoreServiceLoggingInterface;
 use App\Service\Npc\NpcWorthScoreService;
 use App\Service\Npc\NpcWorthScoreServiceInterface;
+use App\Service\Season\SeasonService;
 use App\Service\Season\SeasonServiceInterface;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
@@ -168,6 +170,40 @@ final class NpcWorthScoreServiceTest extends PublicTestCase
         $this->assertSame([$npc->id], array_keys($scores));
         $this->assertSame($this->season->id, $scores[$npc->id]->metric->season?->id);
         $this->assertArrayNotHasKey($otherNpc->id, $scores);
+    }
+
+    #[Test]
+    public function getScoresForDungeon_givenTheDungeonInAnUpcomingSeason_keepsReadingTheStartedSeason(): void
+    {
+        // Arrange
+        $npc            = $this->createScoredNpc(20, [3]);
+        $upcomingSeason = Season::create([
+            'expansion_id'            => $this->season->expansion_id,
+            'index'                   => 997,
+            'start'                   => Carbon::now()->addMonths(2)->toDateTimeString(),
+            'active'                  => false,
+            'presets'                 => 0,
+            'affix_group_count'       => 4,
+            'start_affix_group_index' => 0,
+            'key_level_min'           => 2,
+            'key_level_max'           => 30,
+        ]);
+
+        try {
+            $upcomingSeason->seasonDungeons()->create(['dungeon_id' => $this->dungeon->id]);
+            // setUp() resolved the season through the shared SeasonService, which remembers it per dungeon
+            $service = $this->createService(app(CacheServiceInterface::class), $this->app->build(SeasonService::class));
+
+            // Act
+            $scores = $this->getOwnScores($service->getScoresForDungeon($this->dungeon));
+
+            // Assert
+            $this->assertSame([$npc->id], array_keys($scores));
+            $this->assertSame($this->season->id, $scores[$npc->id]->metric->season?->id);
+        } finally {
+            $upcomingSeason->seasonDungeons()->delete();
+            $upcomingSeason->delete();
+        }
     }
 
     #[Test]
@@ -328,12 +364,12 @@ final class NpcWorthScoreServiceTest extends PublicTestCase
         return $this->season->id === Season::SEASON_TWW_S3 ? Season::SEASON_TWW_S2 : Season::SEASON_TWW_S3;
     }
 
-    private function createService(CacheServiceInterface $cacheService): NpcWorthScoreService
+    private function createService(CacheServiceInterface $cacheService, ?SeasonServiceInterface $seasonService = null): NpcWorthScoreService
     {
         return new NpcWorthScoreService(
             app(NpcWorthMetricRepositoryInterface::class),
             $cacheService,
-            app(SeasonServiceInterface::class),
+            $seasonService ?? app(SeasonServiceInterface::class),
             app(NpcWorthScoreServiceLoggingInterface::class),
         );
     }

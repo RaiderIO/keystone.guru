@@ -16,6 +16,7 @@ use App\Service\Cache\CacheServiceInterface;
 use App\Service\Npc\Dtos\NpcWorthScore;
 use App\Service\Npc\Logging\NpcWorthScoreServiceLoggingInterface;
 use App\Service\Season\SeasonServiceInterface;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Throwable;
 
@@ -88,7 +89,7 @@ class NpcWorthScoreService implements NpcWorthScoreServiceInterface
 
     public function getSeasonForDungeon(Dungeon $dungeon): ?Season
     {
-        return $this->seasonService->getActiveSeasonForDungeon($dungeon, GameServerRegion::getDefaultRegion());
+        return $this->seasonService->getLatestStartedSeasonForDungeon($dungeon, Carbon::now(), GameServerRegion::getDefaultRegion());
     }
 
     public function forgetMapContextScores(int $dungeonId): void

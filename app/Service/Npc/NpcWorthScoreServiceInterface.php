@@ -38,9 +38,8 @@ interface NpcWorthScoreServiceInterface
     public function getMapContextScores(Dungeon $dungeon, MappingVersion $mappingVersion): array;
 
     /**
-     * The season whose metrics the scores of the dungeon read: the one ingestion files its runs' affix groups under -
-     * its upcoming season when that overlaps the current one, else its most recent season, else the current season of
-     * its expansion. Null when none applies; the dungeon then has no scores.
+     * The season whose metrics the scores of the dungeon read: the one running for it now, else the most recent one
+     * that held it. Never one that has not started. Null when the dungeon was never in a started season.
      */
     public function getSeasonForDungeon(Dungeon $dungeon): ?Season;
 

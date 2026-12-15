@@ -276,6 +276,18 @@ class SeasonService implements SeasonServiceInterface
 
     public function getSeasonForDungeonAt(Dungeon $dungeon, Carbon $date, GameServerRegion $region): ?Season
     {
+        $season = $this->getLatestStartedSeasonForDungeon($dungeon, $date, $region);
+        if ($season === null) {
+            return null;
+        }
+
+        $seasonEnd = $this->getSeasonEnd($season, $region);
+
+        return $seasonEnd === null || $date->lessThan($seasonEnd) ? $season : null;
+    }
+
+    public function getLatestStartedSeasonForDungeon(Dungeon $dungeon, Carbon $date, GameServerRegion $region): ?Season
+    {
         $seasonIds = array_fill_keys(
             SeasonDungeon::query()->where('dungeon_id', $dungeon->id)->pluck('season_id')->all(),
             true,
@@ -287,13 +299,7 @@ class SeasonService implements SeasonServiceInterface
             ->sortBy(static fn(Season $season): int => $season->start($region)->getTimestamp())
             ->last();
 
-        if ($season === null) {
-            return null;
-        }
-
-        $seasonEnd = $this->getSeasonEnd($season, $region);
-
-        return $seasonEnd === null || $date->lessThan($seasonEnd) ? $season : null;
+        return $season;
     }
 
     public function getSeasonFromShortString(?string $season): ?Season

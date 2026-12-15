@@ -74,6 +74,11 @@ interface SeasonServiceInterface
      */
     public function getSeasonForDungeonAt(Dungeon $dungeon, Carbon $date, GameServerRegion $region): ?Season;
 
+    /**
+     * The latest season holding the dungeon that had started by the given moment, whether or not it has ended since.
+     */
+    public function getLatestStartedSeasonForDungeon(Dungeon $dungeon, Carbon $date, GameServerRegion $region): ?Season;
+
     public function getSeasonFromShortString(string $season): ?Season;
 
     /**
