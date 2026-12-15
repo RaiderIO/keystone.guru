@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Builds the static ingest binary the app container runs, at the path
-# keystoneguru.combat_log_worth_observations.facts_subprocess.binary_path defaults to:
+# keystoneguru.combat_log_facts_subprocess.binary_path defaults to:
 # rust/target/x86_64-unknown-linux-musl/release/ingest. Needs Docker, not a local cargo.
 set -euo pipefail
 

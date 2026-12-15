@@ -1,10 +1,10 @@
 <?php
 
-namespace App\Service\CombatLog\NpcWorthFacts\Logging;
+namespace App\Service\CombatLog\FactSet\Logging;
 
 use App\Logging\StructuredLogging;
 
-class NpcWorthSubprocessDataExtractorLogging extends StructuredLogging implements NpcWorthSubprocessDataExtractorLoggingInterface
+class FactSetSubprocessDataExtractorLogging extends StructuredLogging implements FactSetSubprocessDataExtractorLoggingInterface
 {
     public function extractFileSubprocessFailedFallingBack(string $combatLogFilePath, string $cause): void
     {

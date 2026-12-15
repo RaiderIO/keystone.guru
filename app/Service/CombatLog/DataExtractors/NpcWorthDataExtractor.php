@@ -5,11 +5,11 @@ namespace App\Service\CombatLog\DataExtractors;
 use App\Models\Spell\KnownSpell;
 use App\Service\CombatLog\DataExtractors\NpcWorth\NpcWorthContext;
 use App\Service\CombatLog\DataExtractors\NpcWorth\NpcWorthFactsCollector;
-use App\Service\CombatLog\DataExtractors\NpcWorth\NpcWorthFactsReference;
 use App\Service\CombatLog\Dtos\DataExtraction\DataExtractionCurrentDungeon;
 use App\Service\CombatLog\Dtos\DataExtraction\ExtractedDataResult;
+use App\Service\CombatLog\FactSet\FactSetReference;
+use App\Service\CombatLog\FactSet\NpcWorthFactsPersister;
 use App\Service\CombatLog\Filters\UnitDefeatedFilter;
-use App\Service\CombatLog\NpcWorthFacts\NpcWorthFactsPersister;
 use Wotuu\WowCombatLog\BaseEvent;
 
 /**
@@ -32,12 +32,12 @@ class NpcWorthDataExtractor implements DataExtractorInterface
     private array $affixGroupIds = [];
 
     /**
-     * @param NpcWorthFactsReference|null $reference the encounter NPCs and spell and health lists to use instead of the
-     *                                               database's and the code's
+     * @param FactSetReference|null $reference the encounter NPCs and spell and health lists to use instead of the
+     *                                         database's and the code's
      */
     public function __construct(
         private readonly NpcWorthFactsPersister $persister,
-        ?NpcWorthFactsReference                 $reference = null,
+        ?FactSetReference                       $reference = null,
     ) {
         $this->collector = $reference === null ?
             new NpcWorthFactsCollector(new UnitDefeatedFilter(), KnownSpell::combatLogBlockedSpellIds()) :

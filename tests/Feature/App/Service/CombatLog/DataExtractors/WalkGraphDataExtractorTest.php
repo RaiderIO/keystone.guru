@@ -9,6 +9,7 @@ use App\Repositories\Database\CombatLog\CombatLogWalkGraphContributionRepository
 use App\Service\CombatLog\DataExtractors\WalkGraphDataExtractor;
 use App\Service\CombatLog\Dtos\DataExtraction\DataExtractionCurrentDungeon;
 use App\Service\CombatLog\Dtos\DataExtraction\ExtractedDataResult;
+use App\Service\CombatLog\FactSet\WalkGraphFactsPersister;
 use Illuminate\Support\Carbon;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -197,7 +198,7 @@ final class WalkGraphDataExtractorTest extends PublicTestCase
 
     private function createExtractor(): WalkGraphDataExtractor
     {
-        return new WalkGraphDataExtractor(new CombatLogWalkGraphContributionRepository());
+        return new WalkGraphDataExtractor(new WalkGraphFactsPersister(new CombatLogWalkGraphContributionRepository()));
     }
 
     private function createCurrentDungeon(int $uiMapId = self::UI_MAP_ID): DataExtractionCurrentDungeon

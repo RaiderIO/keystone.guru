@@ -1,4 +1,4 @@
-//! Port of `NpcWorthFactsFileExtractor::extractContext()`: which dungeon the lines take place in.
+//! Port of `FactSetFileExtractor::extractContext()`: which dungeon the lines take place in.
 
 use wow_combat_log::Event;
 
@@ -17,6 +17,8 @@ pub struct ContextTracker<'r> {
     reference: &'r Reference,
     run_key_level: Option<i64>,
     run_affix_ids: Option<Vec<i64>>,
+    /// The PROJECT_ID of the last COMBAT_LOG_VERSION or RIO_LOG_VERSION line.
+    pub project_id: Option<i64>,
     next_id: u64,
     pub current: Option<Context>,
 }
@@ -31,6 +33,7 @@ impl<'r> ContextTracker<'r> {
             reference,
             run_key_level,
             run_affix_ids,
+            project_id: None,
             next_id: 0,
             current: None,
         }
@@ -43,14 +46,24 @@ impl<'r> ContextTracker<'r> {
                 Some(start.data.keystone_level),
                 Some(start.data.affix_ids.clone()),
             ),
-            Event::RioLogVersion(header) => (header.data.dungeon_id, None, None),
+            Event::CombatLogVersion(version) => {
+                self.project_id = Some(version.data.project_id);
+
+                return Ok(());
+            }
+            Event::RioLogVersion(header) => {
+                self.project_id = Some(header.data.project_id);
+
+                (header.data.dungeon_id, None, None)
+            }
             Event::ZoneChange(zone) => {
                 if self
                     .current
                     .as_ref()
                     .is_none_or(|context| context.key_level.is_none())
-                    && let Some(&dungeon_id) =
-                        self.reference.dungeon_ids_by_map_id.get(&zone.data.zone_id)
+                    && let Some(dungeon_id) = self
+                        .reference
+                        .dungeon_id_by_map_id(zone.data.zone_id, self.project_id)
                 {
                     self.replace(dungeon_id, None, None);
                 }
@@ -60,10 +73,9 @@ impl<'r> ContextTracker<'r> {
             _ => return Ok(()),
         };
 
-        let dungeon_id = *self
+        let dungeon_id = self
             .reference
-            .dungeon_ids_by_challenge_mode_id
-            .get(&challenge_mode_id)
+            .dungeon_id_by_challenge_mode_id(challenge_mode_id, self.project_id)
             .ok_or_else(|| format!("No dungeon for challenge mode {challenge_mode_id}"))?;
         let key_level = key_level.or(self.run_key_level);
         let affix_ids = affix_ids.or_else(|| self.run_affix_ids.clone());

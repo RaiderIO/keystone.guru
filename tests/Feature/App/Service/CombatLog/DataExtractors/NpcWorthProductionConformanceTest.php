@@ -12,10 +12,11 @@ use App\Service\CombatLog\CombatLogServiceInterface;
 use App\Service\CombatLog\DataExtractors\DataExtractorInterface;
 use App\Service\CombatLog\DataExtractors\FixedDataExtractorFactory;
 use App\Service\CombatLog\DataExtractors\NpcWorth\NpcWorthFacts;
-use App\Service\CombatLog\DataExtractors\NpcWorth\NpcWorthFactsReference;
 use App\Service\CombatLog\DataExtractors\NpcWorthDataExtractor;
+use App\Service\CombatLog\FactSet\FactSet;
+use App\Service\CombatLog\FactSet\FactSetReference;
+use App\Service\CombatLog\FactSet\NpcWorthFactsPersister;
 use App\Service\CombatLog\Logging\CombatLogDataExtractionServiceLoggingInterface;
-use App\Service\CombatLog\NpcWorthFacts\NpcWorthFactsPersister;
 use ArrayObject;
 use Illuminate\Support\Collection;
 use PHPUnit\Framework\Attributes\Group;
@@ -76,7 +77,7 @@ final class NpcWorthProductionConformanceTest extends PublicTestCase
             }
         };
 
-        $reference = NpcWorthFactsReference::fromJson((string)file_get_contents(base_path(sprintf('%s/reference.json', self::FIXTURES))));
+        $reference = FactSetReference::fromJson((string)file_get_contents(base_path(sprintf('%s/reference.json', self::FIXTURES))));
         /** @var Collection<int, DataExtractorInterface> $extractors */
         $extractors = collect([new NpcWorthDataExtractor($persister, $reference)]);
         $service    = new CombatLogDataExtractionService(
@@ -100,8 +101,8 @@ final class NpcWorthProductionConformanceTest extends PublicTestCase
         $toSynthetic         = static fn(array $row) => ['dungeon_id' => $syntheticDungeonIds[$row['dungeon_id']] ?? -1] + $row;
         $facts               = $captured->getArrayCopy()[0];
         $this->assertSame(
-            (string)file_get_contents(base_path(sprintf('%s/npcworth_challenge_mode.facts.json', self::FIXTURES))),
-            new NpcWorthFacts(array_map($toSynthetic, $facts->npcRows), array_map($toSynthetic, $facts->pullRows))->toJson() . "\n",
+            FactSet::fromJson((string)file_get_contents(base_path(sprintf('%s/npcworth_challenge_mode.facts.json', self::FIXTURES))))->npcWorth->toJson(),
+            new NpcWorthFacts(array_map($toSynthetic, $facts->npcRows), array_map($toSynthetic, $facts->pullRows))->toJson(),
         );
     }
 }

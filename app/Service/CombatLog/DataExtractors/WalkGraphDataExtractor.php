@@ -2,52 +2,42 @@
 
 namespace App\Service\CombatLog\DataExtractors;
 
-use App\Logic\WalkGraph\WalkEdgeCollector;
-use App\Logic\WalkGraph\WalkGrid;
+use App\Models\Dungeon;
 use App\Models\Floor\Floor;
-use App\Repositories\Interfaces\CombatLog\CombatLogWalkGraphContributionRepositoryInterface;
+use App\Service\CombatLog\DataExtractors\WalkGraph\WalkGraphFactsCollector;
+use App\Service\CombatLog\DataExtractors\WalkGraph\WalkGraphSettings;
 use App\Service\CombatLog\Dtos\DataExtraction\DataExtractionCurrentDungeon;
 use App\Service\CombatLog\Dtos\DataExtraction\ExtractedDataResult;
-use Illuminate\Support\Carbon;
+use App\Service\CombatLog\FactSet\WalkGraphFactsPersister;
 use Wotuu\WowCombatLog\BaseEvent;
-use Wotuu\WowCombatLog\CombatEvents\AdvancedCombatLogEvent;
 
 /**
  * Records where players walked in the dungeon: every player's advanced-logging position, turned into walk grid
  * edges per ui map and stored as one contribution per ui map per file. combatlog:buildwalkgraphs aggregates the
  * contributions into walk graphs.
+ *
+ * The facts come from {@see WalkGraphFactsCollector}; this class feeds it and persists what it found.
  */
 class WalkGraphDataExtractor implements DataExtractorInterface
 {
-    private const string PLAYER_GUID_PREFIX = 'Player-';
+    private readonly WalkGraphFactsCollector $collector;
 
-    private WalkEdgeCollector $walkEdgeCollector;
-
-    /** @var array<int, array<int, true>> dungeon id => ui map ids of its floors */
-    private array $uiMapIdsByDungeonId = [];
-
-    private ?DataExtractionCurrentDungeon $lastCurrentDungeon = null;
-
-    /** @var array<int, true> the ui map ids of the last current dungeon */
-    private array $currentUiMapIds = [];
+    private ?Dungeon $currentDungeon = null;
 
     public function __construct(
-        private readonly CombatLogWalkGraphContributionRepositoryInterface $combatLogWalkGraphContributionRepository,
+        private readonly WalkGraphFactsPersister $persister,
     ) {
-        $this->walkEdgeCollector = new WalkEdgeCollector(
-            (float)config('keystoneguru.walk_graph.cell_size'),
-            (float)config('keystoneguru.walk_graph.max_step_seconds'),
-            (float)config('keystoneguru.walk_graph.max_step_distance'),
-            (float)config('keystoneguru.walk_graph.max_speed'),
+        $this->collector = new WalkGraphFactsCollector(
+            fn(int $dungeonId) => $this->getUiMapIds($dungeonId),
+            Floor::UI_MAP_ID_MAPPING,
+            WalkGraphSettings::fromConfig(),
         );
     }
 
     public function beforeExtract(ExtractedDataResult $result, string $combatLogFilePath): void
     {
-        $this->walkEdgeCollector->reset();
-        $this->uiMapIdsByDungeonId = [];
-        $this->lastCurrentDungeon  = null;
-        $this->currentUiMapIds     = [];
+        $this->collector->finish();
+        $this->currentDungeon = null;
     }
 
     public function extractData(
@@ -55,56 +45,15 @@ class WalkGraphDataExtractor implements DataExtractorInterface
         DataExtractionCurrentDungeon $currentDungeon,
         BaseEvent                    $parsedEvent,
     ): void {
-        if (!($parsedEvent instanceof AdvancedCombatLogEvent)) {
-            return;
-        }
+        $this->currentDungeon = $currentDungeon->dungeon;
 
-        $advancedData = $parsedEvent->getAdvancedData();
-        if (!str_starts_with($advancedData->getInfoGuidRaw(), self::PLAYER_GUID_PREFIX)) {
-            return;
-        }
-
-        // Positions outside the dungeon's own maps (a city before the key, a ui map nobody mapped) are not ours to graph
-        if ($currentDungeon !== $this->lastCurrentDungeon) {
-            $this->lastCurrentDungeon = $currentDungeon;
-            $this->currentUiMapIds    = $this->getUiMapIds($currentDungeon);
-        }
-
-        $uiMapId = $advancedData->getUiMapId();
-        $uiMapId = Floor::UI_MAP_ID_MAPPING[$uiMapId] ?? $uiMapId;
-        if (!isset($this->currentUiMapIds[$uiMapId])) {
-            return;
-        }
-
-        $this->walkEdgeCollector->addSample(
-            $advancedData->getInfoGuidRaw(),
-            $uiMapId,
-            $parsedEvent->getTimestamp()->getTimestampMs() / 1000,
-            $advancedData->getPositionX(),
-            $advancedData->getPositionY(),
-        );
+        $this->collector->extract($currentDungeon->dungeon->id, $parsedEvent);
     }
 
     public function afterExtract(ExtractedDataResult $result, string $combatLogFilePath): void
     {
-        $now     = Carbon::now();
-        $runKey  = self::getRunKey($combatLogFilePath);
-        $records = [];
-        foreach ($this->walkEdgeCollector->getEdgeKeysByUiMapId() as $uiMapId => $edgeKeys) {
-            $records[] = [
-                'ui_map_id'       => $uiMapId,
-                'run_key'         => $runKey,
-                'combat_log_path' => $combatLogFilePath,
-                'edge_count'      => count($edgeKeys),
-                'edges'           => WalkGrid::encodeEdgeKeys($edgeKeys),
-                'created_at'      => $now,
-                'updated_at'      => $now,
-            ];
-        }
-
-        if ($records !== []) {
-            $this->combatLogWalkGraphContributionRepository->insert($records);
-        }
+        $this->persister->persist($this->collector->finish(), $combatLogFilePath);
+        $this->currentDungeon = null;
     }
 
     /**
@@ -126,18 +75,14 @@ class WalkGraphDataExtractor implements DataExtractorInterface
     /**
      * @return array<int, true>
      */
-    private function getUiMapIds(DataExtractionCurrentDungeon $currentDungeon): array
+    private function getUiMapIds(int $dungeonId): array
     {
-        $dungeonId = $currentDungeon->dungeon->id;
-        if (!isset($this->uiMapIdsByDungeonId[$dungeonId])) {
-            $uiMapIds = [];
-            foreach ($currentDungeon->dungeon->floors()->whereNotNull('ui_map_id')->pluck('ui_map_id') as $uiMapId) {
-                $uiMapIds[(int)$uiMapId] = true;
-            }
-
-            $this->uiMapIdsByDungeonId[$dungeonId] = $uiMapIds;
+        $dungeon  = $this->currentDungeon?->id === $dungeonId ? $this->currentDungeon : Dungeon::query()->findOrFail($dungeonId);
+        $uiMapIds = [];
+        foreach ($dungeon->floors()->whereNotNull('ui_map_id')->pluck('ui_map_id') as $uiMapId) {
+            $uiMapIds[(int)$uiMapId] = true;
         }
 
-        return $this->uiMapIdsByDungeonId[$dungeonId];
+        return $uiMapIds;
     }
 }

@@ -1,0 +1,157 @@
+<?php
+
+namespace App\Service\CombatLog\FactSet;
+
+use App\Service\CombatLog\DataExtractors\WalkGraph\WalkGraphSettings;
+use JsonException;
+
+/**
+ * The reference data the facts need besides the combat log, as plain data, so the PHP and the Rust extraction read
+ * the same: which dungeon a challenge mode or zone is (per PROJECT_ID where dungeons share the id), which NPCs an encounter defeats, the spell and health lists of
+ * {@see \App\Models\Spell\KnownSpell} and {@see \App\Service\CombatLog\Filters\UnitDefeatedFilter}, the ui maps
+ * of each dungeon's floors and the walk graph settings.
+ */
+final readonly class FactSetReference
+{
+    /**
+     * @param array<int, int>             $dungeonIdsByChallengeModeId        the dungeon of a log of an unknown project
+     * @param array<int, int>             $dungeonIdsByMapId                  the dungeon of a log of an unknown project
+     * @param array<int, array<int, int>> $projectDungeonIdsByChallengeModeId project id => challenge mode id => dungeon id,
+     *                                                                        for the ids several dungeons share
+     * @param array<int, array<int, int>> $projectDungeonIdsByMapId           project id => map id => dungeon id, for the
+     *                                                                        ids several dungeons share
+     * @param array<int, list<int>>       $encounterNpcIds                    encounter id => NPC ids, ascending
+     * @param list<int>                   $blockedSpellIds                    spells whose casts are left out
+     * @param list<int>                   $charmSpellIds                      spells whose aura defeats the unit it lands on
+     * @param array<int, float>           $defeatedPercentages                NPC id => the health share at which it is defeated
+     * @param array<int, list<int>>       $uiMapIdsByDungeonId                dungeon id => the ui map ids of its floors, ascending
+     * @param array<int, int>             $uiMapIdMapping                     ui map id => the ui map id its floor stores
+     */
+    public function __construct(
+        public array             $dungeonIdsByChallengeModeId,
+        public array             $dungeonIdsByMapId,
+        public array             $projectDungeonIdsByChallengeModeId,
+        public array             $projectDungeonIdsByMapId,
+        public array             $encounterNpcIds,
+        public array             $blockedSpellIds,
+        public array             $charmSpellIds,
+        public array             $defeatedPercentages,
+        public array             $uiMapIdsByDungeonId,
+        public array             $uiMapIdMapping,
+        public WalkGraphSettings $walkGraphSettings,
+    ) {
+    }
+
+    /**
+     * @throws JsonException
+     */
+    public static function fromJson(string $json): self
+    {
+        /** @var array<string, array<int|string, mixed>> $data */
+        $data = json_decode($json, true, 512, JSON_THROW_ON_ERROR);
+
+        $intMap = static function (array $map): array {
+            $result = [];
+            foreach ($map as $key => $value) {
+                $result[(int)$key] = $value;
+            }
+
+            return $result;
+        };
+
+        return new self(
+            array_map(intval(...), $intMap($data['dungeon_ids_by_challenge_mode_id'])),
+            array_map(intval(...), $intMap($data['dungeon_ids_by_map_id'])),
+            array_map(static fn(array $map) => array_map(intval(...), $intMap($map)), $intMap($data['project_dungeon_ids_by_challenge_mode_id'])),
+            array_map(static fn(array $map) => array_map(intval(...), $intMap($map)), $intMap($data['project_dungeon_ids_by_map_id'])),
+            array_map(static fn(array $npcIds) => array_values(array_map(intval(...), $npcIds)), $intMap($data['encounter_npc_ids'])),
+            array_values(array_map(intval(...), $data['blocked_spell_ids'])),
+            array_values(array_map(intval(...), $data['charm_spell_ids'])),
+            array_map(floatval(...), $intMap($data['defeated_percentages'])),
+            array_map(static fn(array $uiMapIds) => array_values(array_map(intval(...), $uiMapIds)), $intMap($data['ui_map_ids_by_dungeon_id'])),
+            array_map(intval(...), $intMap($data['ui_map_id_mapping'])),
+            new WalkGraphSettings(
+                (float)$data['walk_graph']['cell_size'],
+                (float)$data['walk_graph']['max_step_seconds'],
+                (float)$data['walk_graph']['max_step_distance'],
+                (float)$data['walk_graph']['max_speed'],
+            ),
+        );
+    }
+
+    /**
+     * @throws JsonException
+     */
+    public function toJson(): string
+    {
+        $object = static function (array $map): object {
+            ksort($map, SORT_STRING);
+
+            return (object)$map;
+        };
+
+        return json_encode([
+            'blocked_spell_ids'                        => $this->sortedList($this->blockedSpellIds),
+            'charm_spell_ids'                          => $this->sortedList($this->charmSpellIds),
+            'defeated_percentages'                     => $object($this->defeatedPercentages),
+            'dungeon_ids_by_challenge_mode_id'         => $object($this->dungeonIdsByChallengeModeId),
+            'dungeon_ids_by_map_id'                    => $object($this->dungeonIdsByMapId),
+            'encounter_npc_ids'                        => $object($this->encounterNpcIds),
+            'project_dungeon_ids_by_challenge_mode_id' => $object(array_map($object, $this->projectDungeonIdsByChallengeModeId)),
+            'project_dungeon_ids_by_map_id'            => $object(array_map($object, $this->projectDungeonIdsByMapId)),
+            'ui_map_id_mapping'                        => $object($this->uiMapIdMapping),
+            'ui_map_ids_by_dungeon_id'                 => $object($this->uiMapIdsByDungeonId),
+            'walk_graph'                               => [
+                'cell_size'         => $this->walkGraphSettings->cellSize,
+                'max_speed'         => $this->walkGraphSettings->maxSpeed,
+                'max_step_distance' => $this->walkGraphSettings->maxStepDistance,
+                'max_step_seconds'  => $this->walkGraphSettings->maxStepSeconds,
+            ],
+        ], JSON_THROW_ON_ERROR | JSON_PRETTY_PRINT | JSON_PRESERVE_ZERO_FRACTION) . "\n";
+    }
+
+    /**
+     * The dungeon a challenge mode is in a log of the project, the way
+     * {@see \App\Service\CombatLog\CombatLogGameVersionResolver::findDungeon()} picks it.
+     */
+    public function dungeonIdByChallengeModeId(int $challengeModeId, ?int $projectId): ?int
+    {
+        if ($projectId !== null && isset($this->projectDungeonIdsByChallengeModeId[$projectId][$challengeModeId])) {
+            return $this->projectDungeonIdsByChallengeModeId[$projectId][$challengeModeId];
+        }
+
+        return $this->dungeonIdsByChallengeModeId[$challengeModeId] ?? null;
+    }
+
+    /**
+     * The dungeon a zone is in a log of the project, the way
+     * {@see \App\Service\CombatLog\CombatLogGameVersionResolver::findDungeon()} picks it.
+     */
+    public function dungeonIdByMapId(int $mapId, ?int $projectId): ?int
+    {
+        if ($projectId !== null && isset($this->projectDungeonIdsByMapId[$projectId][$mapId])) {
+            return $this->projectDungeonIdsByMapId[$projectId][$mapId];
+        }
+
+        return $this->dungeonIdsByMapId[$mapId] ?? null;
+    }
+
+    /**
+     * @return array<int, true> the ui map ids of the dungeon's floors
+     */
+    public function dungeonUiMapIds(int $dungeonId): array
+    {
+        return array_fill_keys($this->uiMapIdsByDungeonId[$dungeonId] ?? [], true);
+    }
+
+    /**
+     * @param  list<int> $ids
+     * @return list<int>
+     */
+    private function sortedList(array $ids): array
+    {
+        sort($ids);
+
+        return $ids;
+    }
+}

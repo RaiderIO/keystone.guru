@@ -1,6 +1,6 @@
-//! `ingest facts [--extractor=npcworth] --reference=<file> [--key-level=N] [--affix-ids=a,b] <file>...`
+//! `ingest facts --reference=<file> [--key-level=N] [--affix-ids=a,b] <file>...`
 //!
-//! Writes the facts of each file as one line of canonical JSON, or an `{"error": ...}` line when a
+//! Writes the FactSet of each file as one line of canonical JSON, or an `{"error": ...}` line when a
 //! file fails (the message also goes to stderr), exactly as `php artisan combatlog:dumpfacts` does.
 //! Exits with 1 when any file failed.
 
@@ -10,7 +10,8 @@ use std::process::ExitCode;
 
 use ingest::reference::Reference;
 
-const USAGE: &str = "Usage: ingest facts [--extractor=npcworth] --reference=<file> [--key-level=N] [--affix-ids=a,b] <file>...";
+const USAGE: &str =
+    "Usage: ingest facts --reference=<file> [--key-level=N] [--affix-ids=a,b] <file>...";
 
 fn main() -> ExitCode {
     let arguments: Vec<String> = std::env::args().skip(1).collect();
@@ -40,12 +41,6 @@ fn run(arguments: &[String]) -> Result<bool, String> {
         };
         let (name, value) = option.split_once('=').unwrap_or((option, ""));
         match name {
-            "extractor" if value == "npcworth" => {}
-            "extractor" => {
-                return Err(format!(
-                    "Unknown extractor {value}, only npcworth is supported"
-                ));
-            }
             "reference" => reference_path = Some(value.to_string()),
             "key-level" => {
                 key_level = Some(
@@ -82,12 +77,7 @@ fn run(arguments: &[String]) -> Result<bool, String> {
     let mut stdout = io::stdout().lock();
     let mut succeeded = true;
     for file in files {
-        let line = match ingest::npc_worth_facts(
-            Path::new(file),
-            &reference,
-            key_level,
-            affix_ids.clone(),
-        ) {
+        let line = match ingest::facts(Path::new(file), &reference, key_level, affix_ids.clone()) {
             Ok(facts) => facts.to_string(),
             Err(message) => {
                 succeeded = false;

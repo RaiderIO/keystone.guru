@@ -10,16 +10,45 @@
     },
     "dungeon_ids_by_challenge_mode_id": {
         "9001": 1,
-        "9002": 2
+        "9002": 2,
+        "9003": 3
     },
     "dungeon_ids_by_map_id": {
         "9101": 1,
-        "9102": 2
+        "9102": 2,
+        "9103": 3
     },
     "encounter_npc_ids": {
         "8001": [
             800001,
             800002
         ]
+    },
+    "project_dungeon_ids_by_challenge_mode_id": {
+        "2": {
+            "9003": 4
+        }
+    },
+    "project_dungeon_ids_by_map_id": {
+        "2": {
+            "9103": 4
+        }
+    },
+    "ui_map_id_mapping": {
+        "2106": 2096
+    },
+    "ui_map_ids_by_dungeon_id": {
+        "1": [
+            2096
+        ],
+        "2": [
+            2093
+        ]
+    },
+    "walk_graph": {
+        "cell_size": 3.0,
+        "max_speed": 14.0,
+        "max_step_distance": 15.0,
+        "max_step_seconds": 2.0
     }
 }

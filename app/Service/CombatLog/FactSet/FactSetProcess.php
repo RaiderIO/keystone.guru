@@ -1,13 +1,11 @@
 <?php
 
-namespace App\Service\CombatLog\NpcWorthFacts;
+namespace App\Service\CombatLog\FactSet;
 
-use App\Service\CombatLog\DataExtractors\NpcWorth\NpcWorthFacts;
-use App\Service\CombatLog\DataExtractors\NpcWorth\NpcWorthFactsReference;
 use Illuminate\Support\Facades\Process;
 use Throwable;
 
-class NpcWorthFactsProcess implements NpcWorthFactsProcessInterface
+class FactSetProcess implements FactSetProcessInterface
 {
     public function __construct(
         private readonly string $binaryPath,
@@ -15,15 +13,15 @@ class NpcWorthFactsProcess implements NpcWorthFactsProcessInterface
     ) {
     }
 
-    public function extract(string $filePath, NpcWorthFactsReference $reference, ?int $runKeyLevel, ?array $runAffixIds): NpcWorthFacts
+    public function extract(string $filePath, FactSetReference $reference, ?int $runKeyLevel, ?array $runAffixIds): FactSet
     {
         if (!is_file($this->binaryPath) || !is_executable($this->binaryPath)) {
-            throw new NpcWorthFactsProcessException(sprintf('ingest binary %s is missing or not executable', $this->binaryPath));
+            throw new FactSetProcessException(sprintf('ingest binary %s is missing or not executable', $this->binaryPath));
         }
 
-        $referencePath = tempnam(sys_get_temp_dir(), 'npcworth-reference-');
+        $referencePath = tempnam(sys_get_temp_dir(), 'facts-reference-');
         if ($referencePath === false) {
-            throw new NpcWorthFactsProcessException('Unable to create the NpcWorth reference file');
+            throw new FactSetProcessException('Unable to create the facts reference file');
         }
 
         try {
@@ -40,14 +38,14 @@ class NpcWorthFactsProcess implements NpcWorthFactsProcessInterface
 
             $result = Process::timeout($this->timeoutSeconds)->run($command);
             if (!$result->successful()) {
-                throw new NpcWorthFactsProcessException(sprintf('ingest facts exited with %d: %s', $result->exitCode(), self::failureCause($result->output(), $result->errorOutput())));
+                throw new FactSetProcessException(sprintf('ingest facts exited with %d: %s', $result->exitCode(), self::failureCause($result->output(), $result->errorOutput())));
             }
 
-            return NpcWorthFacts::fromJson($result->output());
-        } catch (NpcWorthFactsProcessException $exception) {
+            return FactSet::fromJson($result->output());
+        } catch (FactSetProcessException $exception) {
             throw $exception;
         } catch (Throwable $exception) {
-            throw new NpcWorthFactsProcessException(sprintf('ingest facts gave no usable facts: %s', $exception->getMessage()), 0, $exception);
+            throw new FactSetProcessException(sprintf('ingest facts gave no usable facts: %s', $exception->getMessage()), 0, $exception);
         } finally {
             unlink($referencePath);
         }

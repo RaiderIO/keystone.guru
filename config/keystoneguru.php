@@ -1020,16 +1020,6 @@ return [
         'retention_days' => (int)env('COMBAT_LOG_WORTH_OBSERVATIONS_RETENTION_DAYS', 60),
 
         /**
-         * Take the NpcWorth facts from the Rust `ingest facts` subprocess (rust/ingest) instead of from the PHP
-         * extractor per line. The app image does not ship the binary; rust/build-musl.sh builds it.
-         */
-        'facts_subprocess' => [
-            'enabled'         => (bool)env('COMBAT_LOG_NPC_WORTH_FACTS_SUBPROCESS', false),
-            'binary_path'     => env('COMBAT_LOG_INGEST_BINARY_PATH') ?: base_path('rust/target/x86_64-unknown-linux-musl/release/ingest'),
-            'timeout_seconds' => (int)env('COMBAT_LOG_INGEST_TIMEOUT_SECONDS', 300),
-        ],
-
-        /**
          * How combatlog:buildnpcworthmetrics sums the observations into npc_worth_metrics rows.
          */
         'metrics' => [
@@ -1054,6 +1044,16 @@ return [
                 'min_runs_seen_for_deaths' => (int)env('COMBAT_LOG_WORTH_SCORE_MIN_RUNS_SEEN_FOR_DEATHS', 20),
             ],
         ],
+    ],
+
+    /**
+     * Take the facts of the extractors rust/ingest ports (WalkGraph, NpcWorth) from the Rust `ingest facts` subprocess
+     * instead of from the PHP extractors per line. The app image does not ship the binary; rust/build-musl.sh builds it.
+     */
+    'combat_log_facts_subprocess' => [
+        'enabled'         => (bool)env('COMBAT_LOG_FACTS_SUBPROCESS', false),
+        'binary_path'     => env('COMBAT_LOG_INGEST_BINARY_PATH') ?: base_path('rust/target/x86_64-unknown-linux-musl/release/ingest'),
+        'timeout_seconds' => (int)env('COMBAT_LOG_INGEST_TIMEOUT_SECONDS', 300),
     ],
 
     'combat_log_encounter_observations' => [
