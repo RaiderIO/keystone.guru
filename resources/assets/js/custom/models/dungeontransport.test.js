@@ -1,107 +1,67 @@
-// Follows the global-script model recipe documented at the top of killzone.test.js: define the globals
-// dungeontransport.js touches at LOAD time before require()-ing it, then hand the class fake collaborators
-// instead of building a real DungeonMap.
+import {c} from '../constants.js';
+import {DungeonMap} from '../dungeonmap.js';
+import {DungeonTransportVisual} from '../iconvisuals/dungeontransportvisual.js';
+import {DungeonTransport} from './dungeontransport.js';
+import {Icon} from './icon.js';
+import {MapObject} from './mapobject.js';
 
-global.L = {
-    Draw: {
-        Marker: {extend: () => function () {}},
-        Polyline: {extend: () => function () {}},
-        Feature: {prototype: {initialize() {}}},
-    },
-    polyline: (latLngs, options) => ({type: 'polyline', latLngs, options}),
-    polylineDecorator: (polyline, options) => ({type: 'decorator', polyline, options}),
-    featureGroup: (layers) => ({
-        type: 'featureGroup',
-        layers,
-        addTo(map) {
-            map.addLayer(this);
-            return this;
-        },
-    }),
-    Symbol: {arrowHead: (options) => ({type: 'arrowHead', options})},
-};
-global.LeafletIconUnknown = {};
-global.$.extend = Object.assign;
-global.c = {
-    map: {
-        dungeontransport: {
-            connectionPolylineOptions: {opacity: 0.4},
-            connectionPolylineMouseoverOptions: {opacity: 1},
-            factionColors: {any: '#ffff00', horde: '#ff0000', alliance: '#0000ff'},
-        },
-    },
-};
-global.MapContextMappingVersionEdit = class MapContextMappingVersionEdit {
-};
+// DungeonTransport is built through its real Icon constructor chain on a bare DungeonMap and a fake state. Leaflet
+// is real; the leaflet-polylinedecorator plugin is a recording stand-in.
 
-// Stands in for Icon, providing only what DungeonTransport calls on `super`/`this`.
-global.IconVisual = class IconVisual {
-    constructor(map, owner) {
-        this.map = map;
-        this.owner = owner;
-    }
-};
-global.DungeonTransportVisual = require('../iconvisuals/dungeontransportvisual').DungeonTransportVisual;
+let originalGetState;
+let originalPolylineDecorator;
+let originalSymbol;
+let originalDungeonTransportConfig;
+/** @type {import('vitest').MockInstance} */
+let rebuildDecoratorSpy;
 
-global.Icon = class Icon {
-    constructor(map, layer = null, options = {}) {
-        this.map = map;
-        this.visual = this._createVisual(map);
-        this.layer = layer;
-        this.options = options;
-        this.id = 0;
-        this.comment = null;
-        this.map_icon_type = {id: 1, name: 'Portal'};
-        this.visible = true;
-    }
+beforeEach(() => {
+    originalGetState = global.getState;
+    originalPolylineDecorator = L.polylineDecorator;
+    originalSymbol = L.Symbol;
+    originalDungeonTransportConfig = c.map.dungeontransport;
 
-    register(names, listener, fn) {
-        this.handlers = this.handlers ?? {};
-        for (const name of [].concat(names)) {
-            (this.handlers[name] = this.handlers[name] ?? []).push(fn);
-        }
-    }
+    L.polylineDecorator = (polyline, options) => Object.assign(new L.Layer(), {type: 'decorator', polyline, options});
+    L.Symbol = {arrowHead: (options) => ({type: 'arrowHead', options})};
+    c.map.dungeontransport = {
+        connectionPolylineOptions: {opacity: 0.4},
+        connectionPolylineMouseoverOptions: {opacity: 1},
+        factionColors: {any: '#ffff00', horde: '#ff0000', alliance: '#0000ff'},
+    };
+    // Drawing a decorator needs a real Leaflet map; these tests count the rebuilds instead
+    rebuildDecoratorSpy = vi.spyOn(MapObject.prototype, '_rebuildDecorator').mockImplementation(() => {});
+});
 
-    signal(name) {
-        (this.handlers?.[name] ?? []).forEach((fn) => fn());
-    }
+afterEach(() => {
+    global.getState = originalGetState;
+    L.polylineDecorator = originalPolylineDecorator;
+    L.Symbol = originalSymbol;
+    c.map.dungeontransport = originalDungeonTransportConfig;
+});
 
-    unregister() {
-    }
+/**
+ * @param {DungeonTransport} transport
+ * @returns {Number} How often the line decorator of this transport was rebuilt
+ */
+function rebuildDecoratorCountOf(transport) {
+    return rebuildDecoratorSpy.mock.contexts.filter((context) => context === transport).length;
+}
 
-    onLayerInit() {
-    }
+/**
+ * @param {L.Layer} layer
+ * @returns {String} 'polyline' for a real Leaflet polyline, else the type of the decorator stand-in
+ */
+function layerType(layer) {
+    return layer instanceof L.Polyline ? 'polyline' : layer.type;
+}
 
-    getVisualLayer() {
-        return this.layer;
-    }
-
-    isVisible() {
-        return this.visible;
-    }
-
-    getDisplayText() {
-        return this.comment ?? this.map_icon_type.name;
-    }
-
-    setMapIconType(mapIconType) {
-        this.map_icon_type_id = mapIconType.id;
-        this.map_icon_type = mapIconType;
-    }
-
-    _rebuildDecorator() {
-        this.rebuildDecoratorCount = (this.rebuildDecoratorCount ?? 0) + 1;
-    }
-
-    _onFloorIdChanged() {
-        this.iconFloorIdChangedCount = (this.iconFloorIdChangedCount ?? 0) + 1;
-    }
-
-    cleanup() {
-    }
-};
-
-const {DungeonTransport} = require('./dungeontransport');
+/**
+ * @param {L.Polyline} polyline
+ * @returns {Array<Array<Number>>}
+ */
+function latLngPairsOf(polyline) {
+    return polyline.getLatLngs().map((latLng) => [latLng.lat, latLng.lng]);
+}
 
 /**
  * A fake layer with a fixed position.
@@ -109,6 +69,9 @@ const {DungeonTransport} = require('./dungeontransport');
 function makeFakeLayer(lat, lng) {
     return {
         getLatLng: () => ({lat, lng}),
+        on() {
+            return this;
+        },
     };
 }
 
@@ -124,6 +87,9 @@ function makeFakeState(currentFloorId, facade = false, faction = 'any', navigati
         },
         getCurrentFloor: () => ({id: currentFloorId, facade}),
         getMapContext: () => ({
+            getMappingVersion: () => ({id: 1}),
+            getUnknownMapIconType: () => ({id: 1, key: 'unknown', name: 'Portal'}),
+            getStaticMapIconTypes: () => [],
             getFloorById: (id) => ({id, name: `floor_${id}`}),
             getMapIconTypeByKey: (key) => ({id: 60, key, name: 'Portal'}),
             getFaction: () => faction,
@@ -157,7 +123,12 @@ function makeTransports(specs) {
         unregister() {
         },
     };
-    const map = {
+    const map = Object.assign(Object.create(DungeonMap.prototype), {
+        options: {factions: [], teemingOptions: []},
+        register() {
+        },
+        unregister() {
+        },
         leafletMap: {
             panTo: (latLng) => pans.push(latLng),
             addLayer: (layer) => mapLayers.push(layer),
@@ -166,7 +137,7 @@ function makeTransports(specs) {
         mapObjectGroupManager: {
             getDungeonTransportMapObjectGroup: () => mapObjectGroup,
         },
-    };
+    });
 
     for (const spec of specs) {
         const transport = new DungeonTransport(map, makeFakeLayer(spec.lat ?? 0, spec.lng ?? 0));
@@ -176,6 +147,8 @@ function makeTransports(specs) {
         transport.path_vertices_json = spec.pathVertices ? JSON.stringify(spec.pathVertices) : null;
         transport.facade_path_vertices_json = spec.facadePathVertices ? JSON.stringify(spec.facadePathVertices) : null;
         transport.faction = spec.faction ?? 'any';
+        // Shown on the map, without signalling it
+        transport._visible = true;
         transportsById[spec.id] = transport;
     }
 
@@ -297,8 +270,8 @@ describe('DungeonTransport', () => {
 
         // Assert
         expect(higherDecorator).toBeNull();
-        expect(lowerDecorator.layers).toHaveLength(1);
-        expect(lowerDecorator.layers[0].latLngs).toEqual([{lat: -10, lng: 20}, {lat: -30, lng: 40}]);
+        expect(lowerDecorator.getLayers()).toHaveLength(1);
+        expect(lowerDecorator.getLayers()[0].getLatLngs()).toEqual([{lat: -10, lng: 20}, {lat: -30, lng: 40}]);
     });
 
     test.each([
@@ -317,8 +290,8 @@ describe('DungeonTransport', () => {
         const decorator = transportsById[1]._getDecorator();
 
         // Assert
-        expect(decorator.layers[0].options.color).toBe(expectedColor);
-        expect(decorator.layers[1].options.patterns[0].symbol.options.pathOptions.color).toBe(expectedColor);
+        expect(decorator.getLayers()[0].options.color).toBe(expectedColor);
+        expect(decorator.getLayers()[1].options.patterns[0].symbol.options.pathOptions.color).toBe(expectedColor);
     });
 
     test('getDecorator_givenTwoWayPairOfDifferentFactions_drawsTheLineInTheColourOfTheEndThatDrawsIt', () => {
@@ -333,7 +306,7 @@ describe('DungeonTransport', () => {
         const decorator = transportsById[1]._getDecorator();
 
         // Assert
-        expect(decorator.layers[0].options.color).toBe('#0000ff');
+        expect(decorator.getLayers()[0].options.color).toBe('#0000ff');
     });
 
     test('rebuildPathLayer_givenAllianceTransport_drawsThePathInTheAllianceColour', () => {
@@ -347,7 +320,7 @@ describe('DungeonTransport', () => {
         transportsById[1]._rebuildPathLayer();
 
         // Assert
-        expect(mapLayers[0].layers[0].options.color).toBe('#0000ff');
+        expect(mapLayers[0].getLayers()[0].options.color).toBe('#0000ff');
     });
 
     test.each([
@@ -381,8 +354,8 @@ describe('DungeonTransport', () => {
         const decorator = transportsById[2]._getDecorator();
 
         // Assert
-        expect(decorator.layers.map((layer) => layer.type)).toEqual(['polyline', 'decorator']);
-        expect(decorator.layers[0].latLngs).toEqual([{lat: -30, lng: 40}, {lat: 0, lng: 0}]);
+        expect(decorator.getLayers().map(layerType)).toEqual(['polyline', 'decorator']);
+        expect(decorator.getLayers()[0].getLatLngs()).toEqual([{lat: -30, lng: 40}, {lat: 0, lng: 0}]);
     });
 
     test('getDecorator_givenPartnerNotVisible_drawsNothing', () => {
@@ -392,7 +365,7 @@ describe('DungeonTransport', () => {
             {id: 1, linkedId: 2},
             {id: 2, linkedId: 1},
         ]);
-        transportsById[2].visible = false;
+        transportsById[2]._visible = false;
 
         // Act
         const decorator = transportsById[1]._getDecorator();
@@ -408,13 +381,13 @@ describe('DungeonTransport', () => {
             {id: 1, linkedId: 2},
             {id: 2, linkedId: 1},
         ]);
-        const rebuildsBefore = transportsById[1].rebuildDecoratorCount ?? 0;
+        const rebuildsBefore = rebuildDecoratorCountOf(transportsById[1]);
 
         // Act
         transportsById[2].signal('shown');
 
         // Assert
-        expect(transportsById[1].rebuildDecoratorCount).toBe(rebuildsBefore + 1);
+        expect(rebuildDecoratorCountOf(transportsById[1])).toBe(rebuildsBefore + 1);
     });
 
     test('hidden_givenTheHigherIdOfATwoWayPairHidden_rebuildsTheLowerIdsLine', () => {
@@ -424,14 +397,14 @@ describe('DungeonTransport', () => {
             {id: 1, linkedId: 2},
             {id: 2, linkedId: 1},
         ]);
-        const rebuildsBefore = transportsById[1].rebuildDecoratorCount ?? 0;
-        transportsById[2].visible = false;
+        const rebuildsBefore = rebuildDecoratorCountOf(transportsById[1]);
+        transportsById[2]._visible = false;
 
         // Act
         transportsById[2].signal('hidden');
 
         // Assert
-        expect(transportsById[1].rebuildDecoratorCount).toBe(rebuildsBefore + 1);
+        expect(rebuildDecoratorCountOf(transportsById[1])).toBe(rebuildsBefore + 1);
     });
 
     test('deleted_givenTheEndThatDoesNotDrawThePairsPath_removesThePathAndTheLine', () => {
@@ -677,16 +650,16 @@ describe('DungeonTransport', () => {
             {id: 1, floorId: 1, linkedId: 2, pathVertices: [vertex(1, 1), vertex(2, 2), vertex(3, 2), vertex(4, 3)]},
             {id: 2, floorId: 3, linkedId: 1},
         ]);
-        transportsById[1].visible = false;
-        transportsById[2].visible = false;
+        transportsById[1]._visible = false;
+        transportsById[2]._visible = false;
 
         // Act
         transportsById[1]._rebuildPathLayer();
 
         // Assert
         expect(mapLayers).toHaveLength(1);
-        expect(mapLayers[0].layers.map((layer) => layer.type)).toEqual(['polyline']);
-        expect(mapLayers[0].layers[0].latLngs).toEqual([[2, -2], [3, -3]]);
+        expect(mapLayers[0].getLayers().map(layerType)).toEqual(['polyline']);
+        expect(latLngPairsOf(mapLayers[0].getLayers()[0])).toEqual([[2, -2], [3, -3]]);
     });
 
     test('rebuildPathLayer_givenOneWayLink_drawsAnArrowheadOnEachRun', () => {
@@ -701,7 +674,7 @@ describe('DungeonTransport', () => {
         transportsById[1]._rebuildPathLayer();
 
         // Assert
-        expect(mapLayers[0].layers.map((layer) => layer.type)).toEqual(['polyline', 'decorator', 'polyline', 'decorator']);
+        expect(mapLayers[0].getLayers().map(layerType)).toEqual(['polyline', 'decorator', 'polyline', 'decorator']);
     });
 
     test('rebuildPathLayer_givenNoPartnerOnThisMap_drawsItsOwnPathWithoutAnArrowhead', () => {
@@ -716,8 +689,8 @@ describe('DungeonTransport', () => {
 
         // Assert
         expect(mapLayers).toHaveLength(1);
-        expect(mapLayers[0].layers.map((layer) => layer.type)).toEqual(['polyline']);
-        expect(mapLayers[0].layers[0].latLngs).toEqual([[1, -1], [2, -2]]);
+        expect(mapLayers[0].getLayers().map(layerType)).toEqual(['polyline']);
+        expect(latLngPairsOf(mapLayers[0].getLayers()[0])).toEqual([[1, -1], [2, -2]]);
     });
 
     test('rebuildPathLayer_givenTheHigherIdOfATwoWayPair_drawsNothing', () => {
@@ -736,7 +709,7 @@ describe('DungeonTransport', () => {
         // Assert
         expect(higherIdLayerCount).toBe(0);
         expect(mapLayers).toHaveLength(1);
-        expect(mapLayers[0].layers[0].latLngs).toEqual([[2, -2], [1, -1]]);
+        expect(latLngPairsOf(mapLayers[0].getLayers()[0])).toEqual([[2, -2], [1, -1]]);
     });
 
     test('rebuildPathLayer_givenHiddenMapObjectGroup_removesThePath', () => {
@@ -804,28 +777,30 @@ describe('DungeonTransport visual', () => {
         global.getState = () => makeFakeState(1);
         const {transportsById} = makeTransports([{id: 1, linkedId: 2}, {id: 2, linkedId: 1}]);
         transportsById[1].mouseOver = !mouseOver;
-        const rebuildsBefore = transportsById[2].rebuildDecoratorCount ?? 0;
+        const rebuildsBefore = rebuildDecoratorCountOf(transportsById[2]);
 
         // Act
         transportsById[1].setMouseOver(mouseOver);
 
         // Assert
         expect(transportsById[1].mouseOver).toBe(mouseOver);
-        expect(transportsById[2].rebuildDecoratorCount).toBe(rebuildsBefore + 1);
+        expect(rebuildDecoratorCountOf(transportsById[2])).toBe(rebuildsBefore + 1);
     });
 });
 
 describe('DungeonTransport._onFloorIdChanged', () => {
     it('onFloorIdChanged_givenAFloorChange_refreshesTheIconAndRebuildsThePathLayer', () => {
         // Arrange
+        const iconOnFloorIdChanged = vi.spyOn(Icon.prototype, '_onFloorIdChanged').mockImplementation(() => {});
         const transport = Object.create(DungeonTransport.prototype);
         transport._rebuildPathLayer = vi.fn();
+        const floorIdChangedEvent = {data: {floorId: 2}};
 
         // Act
-        transport._onFloorIdChanged({data: {floorId: 2}});
+        transport._onFloorIdChanged(floorIdChangedEvent);
 
         // Assert
-        expect(transport.iconFloorIdChangedCount).toBe(1);
+        expect(iconOnFloorIdChanged).toHaveBeenCalledExactlyOnceWith(floorIdChangedEvent);
         expect(transport._rebuildPathLayer).toHaveBeenCalledOnce();
     });
 });

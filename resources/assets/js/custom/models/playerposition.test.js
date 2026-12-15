@@ -1,18 +1,4 @@
-const {signalsOf} = require('../../test/signals');
-// Follows the global-script recipe from killzone.test.js: stub the collaborators the class body
-// touches at LOAD time, then require the source.
-
-global.MapObject = class MapObject {
-    static SIGNALS = signalsOf('MapObject');
-};
-global.PlayerPositionVisual = class PlayerPositionVisual {
-    constructor(map, owner) {
-        this.map = map;
-        this.owner = owner;
-    }
-};
-
-const {PlayerPosition} = require('./playerposition');
+import {PlayerPosition} from './playerposition.js';
 
 /**
  * A player position on a bare prototype (Object.create), so the constructor's signal wiring does not run.

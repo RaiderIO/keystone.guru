@@ -1,23 +1,22 @@
 // ---------------------------------------------------------------------------
-// EnemyPackVisual draws a pack's hull and tells the pack when the hull is clicked. Follows the global-script recipe
-// from killzone.test.js: stub the base class, require the source.
+// EnemyPackVisual draws a pack's hull and tells the pack when the hull is clicked. The hull the base class builds is
+// stubbed on its prototype.
 // ---------------------------------------------------------------------------
 
-let baseHullLayer = null;
-global.HullPolylineVisual = class HullPolylineVisual {
-    constructor(map, owner) {
-        this.map = map;
-        this.owner = owner;
-    }
-
-    createHullLayer() {
-        return baseHullLayer;
-    }
-};
-
-const {EnemyPackVisual} = require('./enemypackvisual');
+import {EnemyPackVisual} from './enemypackvisual.js';
+import {HullPolylineVisual} from './hullpolylinevisual.js';
 
 describe('EnemyPackVisual.createHullLayer', () => {
+    let baseHullLayer = null;
+
+    beforeEach(() => {
+        vi.spyOn(HullPolylineVisual.prototype, 'createHullLayer').mockImplementation(() => baseHullLayer);
+    });
+
+    afterEach(() => {
+        vi.restoreAllMocks();
+    });
+
     it('createHullLayer_givenAHull_signalsEnemyPackClickedWhenItIsClicked', () => {
         // Arrange
         const handlers = {};

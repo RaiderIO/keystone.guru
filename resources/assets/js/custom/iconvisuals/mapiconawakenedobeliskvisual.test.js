@@ -1,22 +1,16 @@
+import {MapIconAwakenedObeliskVisual} from './mapiconawakenedobeliskvisual.js';
+
 // ---------------------------------------------------------------------------
-// MapIconAwakenedObeliskVisual binds the click that starts placing the gateway of an Awakened obelisk. Follows the
-// global-script recipe from killzone.test.js: stub the base class and the map state, require the source.
+// MapIconAwakenedObeliskVisual binds the click that starts placing the gateway of an Awakened obelisk. The map state
+// is a recording stand-in.
 // ---------------------------------------------------------------------------
 
-global.IconVisual = class IconVisual {
-    constructor(map, owner) {
-        this.map = map;
-        this.owner = owner;
-    }
-};
 global.AddAwakenedObeliskGatewayMapState = class AddAwakenedObeliskGatewayMapState {
     constructor(map, sourceMapObject) {
         this.map = map;
         this.sourceMapObject = sourceMapObject;
     }
 };
-
-const {MapIconAwakenedObeliskVisual} = require('./mapiconawakenedobeliskvisual');
 
 /**
  * @param {Object|null} mapState

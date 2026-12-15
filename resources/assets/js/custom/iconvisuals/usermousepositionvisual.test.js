@@ -1,30 +1,13 @@
+import {UserMousePositionVisual, LeafletIconUserMousePositionUnknown} from './usermousepositionvisual.js';
+
 // The initials shown for a connected user without an avatar must stay inside the marker circle at
 // every zoom level: c.map.mapicon.calculateSize() doubles the marker across the zoom range, so the
-// font size has to scale with it rather than by a fixed offset.
-//
-// Follows the global-script recipe from dungeonfloorswitchmarker.test.js: define the globals
-// usermousepositionvisual.js touches at load time, then require() it. The real Handlebars template is
+// font size has to scale with it rather than by a fixed offset. The real Handlebars template is
 // compiled here so the assertions cover the markup as it ships.
-import {c} from '../constants.js';
 
 const fs = require('fs');
 const path = require('path');
 const Handlebars = require('handlebars');
-
-const createdDivIcons = [];
-global.L = {
-    divIcon: (options) => {
-        createdDivIcons.push(options);
-
-        return options;
-    },
-    Marker: {extend: () => class {}},
-    Draw: {
-        Marker: {extend: () => class {}},
-        Feature: {prototype: {initialize() {}}},
-    },
-};
-global.$.extend = Object.assign;
 
 // Mirrors the helper registered in bootstrap.js, limited to the operator the template uses.
 Handlebars.registerHelper('ifCond', function (v1, operator, v2, options) {
@@ -42,11 +25,15 @@ global.Handlebars = {
     },
 };
 
+let originalGetState;
 
-global.c = c;
+beforeEach(() => {
+    originalGetState = global.getState;
+});
 
-const {UserMousePositionVisual, LeafletIconUserMousePositionUnknown} = require('./usermousepositionvisual');
-
+afterEach(() => {
+    global.getState = originalGetState;
+});
 
 function renderAtZoomLevel(zoomLevel, userMousePosition = {}) {
     global.getState = () => ({
@@ -62,7 +49,7 @@ function renderAtZoomLevel(zoomLevel, userMousePosition = {}) {
 }
 
 function getFontSize(icon) {
-    const match = icon.html.match(/font-size: (\d+(?:\.\d+)?)px/);
+    const match = icon.options.html.match(/font-size: (\d+(?:\.\d+)?)px/);
 
     return match === null ? null : parseFloat(match[1]);
 }
@@ -76,7 +63,7 @@ test('createIcon_givenNoAvatar_returnsFontSizeThatFitsTheMarkerAtEveryZoomLevel'
         const icon = renderAtZoomLevel(zoomLevel);
 
         // Assert - two initials at this font size are narrower than the circle they sit in
-        const [width, height] = icon.iconSize;
+        const [width, height] = icon.options.iconSize;
         expect(getFontSize(icon)).toBeLessThanOrEqual(Math.min(width, height) / 2);
         expect(getFontSize(icon)).toBeGreaterThan(0);
     }
@@ -88,7 +75,7 @@ test('createIcon_givenIncreasingZoomLevel_returnsFontSizeProportionalToTheMarker
     const zoomedIn = renderAtZoomLevel(5);
 
     // Assert
-    expect(zoomedIn.iconSize[0]).toBe(zoomedOut.iconSize[0] * 2);
+    expect(zoomedIn.options.iconSize[0]).toBe(zoomedOut.options.iconSize[0] * 2);
     // Rounded down to whole pixels, so the doubled font size is allowed to be a pixel short
     expect(getFontSize(zoomedIn)).toBeCloseTo(getFontSize(zoomedOut) * 2, -0.5);
 });
@@ -98,9 +85,9 @@ test('createIcon_givenNoAvatar_returnsInitialsInACentredContainer', () => {
     const icon = renderAtZoomLevel(3, {initials: 'WW'});
 
     // Assert
-    expect(icon.html).toContain('user_mouse_position_initials');
-    expect(icon.html).toContain('WW');
-    expect(icon.html).not.toContain('padding');
+    expect(icon.options.html).toContain('user_mouse_position_initials');
+    expect(icon.options.html).toContain('WW');
+    expect(icon.options.html).not.toContain('padding');
 });
 
 test('createIcon_givenAvatar_returnsTheAvatarImage', () => {
@@ -108,7 +95,7 @@ test('createIcon_givenAvatar_returnsTheAvatarImage', () => {
     const icon = renderAtZoomLevel(3, {avatar_url: 'https://example.com/avatar.png'});
 
     // Assert
-    expect(icon.html).toContain('<img src="https://example.com/avatar.png"');
+    expect(icon.options.html).toContain('<img src="https://example.com/avatar.png"');
     expect(getFontSize(icon)).toBeNull();
 });
 
@@ -144,7 +131,7 @@ describe('UserMousePositionVisual.refresh', () => {
 
         // Assert
         expect(layer.setIcon).toHaveBeenCalledTimes(1);
-        expect(layer.setIcon.mock.calls[0][0].html).toContain('WW');
+        expect(layer.setIcon.mock.calls[0][0].options.html).toContain('WW');
     });
 
     test('refresh_givenAHiddenMarkerStillOnThePlaceholderIcon_setsTheRenderedIcon', () => {
@@ -173,7 +160,6 @@ describe('UserMousePositionVisual.refresh', () => {
 describe('UserMousePositionVisual.setLatLng', () => {
     test('setLatLng_givenAPosition_movesTheMarkerThere', () => {
         // Arrange
-        global.L.latLng = (lat, lng) => ({lat, lng});
         const {visual, layer} = buildVisual();
 
         // Act

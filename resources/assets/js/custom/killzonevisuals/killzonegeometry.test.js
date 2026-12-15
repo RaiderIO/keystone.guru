@@ -1,20 +1,13 @@
 // ---------------------------------------------------------------------------
-// KillZoneGeometry computes a pull's outline from plain inputs. Follows the global-script recipe from
-// killzone.test.js: install the globals the class touches, then require it. The map is a fake whose
-// map object groups resolve fake enemies and floor switch markers.
+// KillZoneGeometry computes a pull's outline from plain inputs. The map is a fake whose map object groups resolve
+// fake enemies and floor switch markers; the outline comes from the real util.js and offset-polygon.
 // ---------------------------------------------------------------------------
-import {getCenteroid} from '../util.js';
-
-global.MAP_OBJECT_GROUP_ENEMY = 'enemy';
-global.MAP_OBJECT_GROUP_DUNGEON_FLOOR_SWITCH_MARKER = 'dungeonfloorswitchmarker';
-global.DungeonFloorSwitchMarker = class DungeonFloorSwitchMarker {
-};
-// getCenteroid() builds its result through L.latLng()
-global.L = {latLng: (lat, lng) => ({lat: lat, lng: lng})};
-global.getCenteroid = getCenteroid;
-
-const {KillZoneGeometry} = require('./killzonegeometry');
-const {fakeMapObjectGroupManager} = require('#test/fixtures/mapObjectGroupManager');
+import offsetPolygon from 'offset-polygon';
+import {fakeMapObjectGroupManager} from '#test/fixtures/mapObjectGroupManager';
+import {c, MAP_OBJECT_GROUP_DUNGEON_FLOOR_SWITCH_MARKER, MAP_OBJECT_GROUP_ENEMY} from '../constants.js';
+import {DungeonFloorSwitchMarker} from '../models/dungeonfloorswitchmarker.js';
+import {createOffsetPolygon} from '../util.js';
+import {KillZoneGeometry} from './killzonegeometry.js';
 
 const CURRENT_FLOOR_ID = 1;
 const OTHER_FLOOR_ID = 2;
@@ -58,7 +51,7 @@ function makeEnemy(id, floorId, lat, lng) {
  * @returns {DungeonFloorSwitchMarker}
  */
 function makeFloorSwitchMarker(floorId, targetFloorId, lat, lng) {
-    return Object.assign(new DungeonFloorSwitchMarker(), {
+    return Object.assign(Object.create(DungeonFloorSwitchMarker.prototype), {
         floor_id: floorId,
         target_floor_id: targetFloorId,
         layer: {getLatLng: () => makeLatLng(lat, lng)},
@@ -220,23 +213,22 @@ describe('KillZoneGeometry.getPoints', () => {
 
 describe('KillZoneGeometry.getOutline', () => {
     let originalHull;
-    let originalCreateOffsetPolygon;
-    let originalC;
+    let originalOffsetPolygon;
 
     beforeEach(() => {
         originalHull = globalThis.hull;
-        originalCreateOffsetPolygon = globalThis.createOffsetPolygon;
-        originalC = globalThis.c;
+        originalOffsetPolygon = globalThis.offsetPolygon;
 
         globalThis.hull = vi.fn((points) => points);
-        globalThis.createOffsetPolygon = vi.fn((vertices, margin) => vertices.map(vertex => [vertex.lat - margin, vertex.lng + margin]));
-        globalThis.c = {map: {killzone: {arcSegments: vi.fn(() => 7)}}};
+        globalThis.offsetPolygon = offsetPolygon;
+        // The real one reads the zoom level of the map
+        vi.spyOn(c.map.killzone, 'arcSegments').mockImplementation(() => 7);
     });
 
     afterEach(() => {
         globalThis.hull = originalHull;
-        globalThis.createOffsetPolygon = originalCreateOffsetPolygon;
-        globalThis.c = originalC;
+        globalThis.offsetPolygon = originalOffsetPolygon;
+        vi.restoreAllMocks();
     });
 
     it('getOutline_givenPoints_returnsTheirHullPushedOutByTheMargin', () => {
@@ -248,13 +240,11 @@ describe('KillZoneGeometry.getOutline', () => {
 
         // Assert
         expect(globalThis.hull).toHaveBeenCalledWith(latLngs, 100);
-        expect(globalThis.c.map.killzone.arcSegments).toHaveBeenCalledWith(3);
-        expect(globalThis.createOffsetPolygon).toHaveBeenCalledWith(
-            [{lat: -10, lng: 10}, {lat: -20, lng: 20}, {lat: -10, lng: 30}],
-            3,
-            7
+        expect(c.map.killzone.arcSegments).toHaveBeenCalledWith(3);
+        expect(result).toEqual(
+            createOffsetPolygon([{lat: -10, lng: 10}, {lat: -20, lng: 20}, {lat: -10, lng: 30}], 3, 7)
         );
-        expect(result).toEqual([[-13, 13], [-23, 23], [-13, 33]]);
+        expect(result).not.toEqual(latLngs);
     });
 
     it('getOutline_givenASinglePoint_returnsNull', () => {
@@ -278,13 +268,13 @@ describe('KillZoneGeometry.getOutline', () => {
 
         // Assert
         expect(result).toBeNull();
-        expect(globalThis.createOffsetPolygon).not.toHaveBeenCalled();
+        expect(c.map.killzone.arcSegments).not.toHaveBeenCalled();
     });
 
     it('getOutline_givenOffsetFails_returnsTheHullItself', () => {
         // Arrange
         const latLngs = [[-10, 10], [-20, 20], [-10, 30]];
-        globalThis.createOffsetPolygon = vi.fn(() => {
+        c.map.killzone.arcSegments.mockImplementation(() => {
             throw new Error('vertices overlap');
         });
         vi.spyOn(console, 'warn').mockImplementation(() => {});

@@ -1,18 +1,18 @@
-// Follows the global-script recipe from killzone.test.js: stub the collaborators the class body
-// touches at LOAD time, then require the source.
+import {MapIconAwakenedObeliskVisual} from '../iconvisuals/mapiconawakenedobeliskvisual.js';
+import {MapIcon} from './mapicon.js';
+import {MapIconAwakenedObelisk} from './mapiconawakenedobelisk.js';
 
-global.MapIcon = class MapIcon {
-    _onObjectChanged() {
-    }
-};
-global.MapIconAwakenedObeliskVisual = class MapIconAwakenedObeliskVisual {
-    constructor(map, owner) {
-        this.map = map;
-        this.owner = owner;
-    }
-};
+let originalGetState;
 
-const {MapIconAwakenedObelisk} = require('./mapiconawakenedobelisk');
+beforeEach(() => {
+    originalGetState = global.getState;
+    // The inherited tooltip and visual refresh need a fully built icon; these tests cover the obelisk's own branch
+    vi.spyOn(MapIcon.prototype, '_onObjectChanged').mockImplementation(() => {});
+});
+
+afterEach(() => {
+    global.getState = originalGetState;
+});
 
 /**
  * @param {Boolean} isMapAdmin

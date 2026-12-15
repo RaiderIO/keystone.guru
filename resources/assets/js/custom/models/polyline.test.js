@@ -1,23 +1,16 @@
-const {signalsOf} = require('../../test/signals');
+import {c} from '../constants.js';
+import {PolylineVisual} from '../polylinevisuals/polylinevisual.js';
+import {MapObject} from './mapobject.js';
+import {Polyline} from './polyline.js';
+
 // ---------------------------------------------------------------------------
 // Polyline is the base of every map object that owns a polyline. Most are open lines, but an enemy pack is a
 // closed shape without a weight picker or an animated layer; these tests pin the seams that make both work.
-// Follows the global-script recipe from killzone.test.js: stub the base class, require the source.
 // ---------------------------------------------------------------------------
 
-global.VersionableMapObject = class VersionableMapObject {
-    static SIGNALS = signalsOf('VersionableMapObject');
-
-    _onMapBeforeRefresh() {
-        this.mapObjectBeforeRefreshCount = (this.mapObjectBeforeRefreshCount ?? 0) + 1;
-    }
-};
-global.c = {map: {polyline: {polylineOptionsAnimated: {delay: 400}}}};
-global.$.extend = Object.assign;
-
-global.PolylineVisual = require('../polylinevisuals/polylinevisual').PolylineVisual;
-
-const {Polyline} = require('./polyline');
+afterEach(() => {
+    vi.restoreAllMocks();
+});
 
 /**
  * @param {Object} geometry The GeoJSON geometry the layer reports
@@ -110,10 +103,17 @@ describe('Polyline.setPolylineWeight', () => {
 
 describe('Polyline.setPolylineColorAnimated', () => {
     let animatedLayer;
+    let originalAntPath;
 
     beforeEach(() => {
         animatedLayer = {};
-        global.L = {polyline: {antPath: vi.fn(() => animatedLayer)}};
+        // leaflet-ant-path is not loaded under test.
+        originalAntPath = L.polyline.antPath;
+        L.polyline.antPath = vi.fn(() => animatedLayer);
+    });
+
+    afterEach(() => {
+        L.polyline.antPath = originalAntPath;
     });
 
     it('setPolylineColorAnimated_givenAnimatableWithAColor_showsAnAnimatedLayerAlongTheVertices', () => {
@@ -126,7 +126,7 @@ describe('Polyline.setPolylineColorAnimated', () => {
         // Assert
         expect(L.polyline.antPath).toHaveBeenCalledWith(
             [{lat: -1, lng: 2}, {lat: -3, lng: 4}],
-            {delay: 400, color: '#ff0000', pulseColor: '#00ff00', weight: 3}
+            {...c.map.polyline.polylineOptionsAnimated, color: '#ff0000', pulseColor: '#00ff00', weight: 3}
         );
         expect(polyline.visual.layerAnimated).toBe(animatedLayer);
         expect(polyline._assignPopup).toHaveBeenCalledWith(animatedLayer);
@@ -213,14 +213,17 @@ describe('Polyline._isColorEditable', () => {
 describe('Polyline._onMapBeforeRefresh', () => {
     it('onMapBeforeRefresh_givenARefresh_runsTheMapObjectHandlerAndHidesTheAnimatedLayer', () => {
         // Arrange
+        const mapObjectBeforeRefresh = vi.spyOn(MapObject.prototype, '_onMapBeforeRefresh').mockImplementation(() => {
+        });
         const polyline = buildPolyline({type: 'LineString', coordinates: [[2, -1], [4, -3]]});
         polyline.visual.setAnimatedLayerVisibility = vi.fn();
+        const mapBeforeRefreshEvent = {data: {}};
 
         // Act
-        polyline._onMapBeforeRefresh({data: {}});
+        polyline._onMapBeforeRefresh(mapBeforeRefreshEvent);
 
         // Assert
-        expect(polyline.mapObjectBeforeRefreshCount).toBe(1);
+        expect(mapObjectBeforeRefresh).toHaveBeenCalledExactlyOnceWith(mapBeforeRefreshEvent);
         expect(polyline.visual.setAnimatedLayerVisibility).toHaveBeenCalledExactlyOnceWith(false);
     });
 });

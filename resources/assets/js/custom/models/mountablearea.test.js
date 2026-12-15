@@ -1,45 +1,23 @@
-const {signalsOf} = require('../../test/signals');
-// Follows the global-script recipe from killzone.test.js: stub the collaborators the class body
-// touches at LOAD time, then require the source.
+import {MAP_OBJECT_GROUP_MOUNTABLE_AREA, MOVEMENT_SPEED_MOUNTED, c} from '../constants.js';
+import {MapContextMappingVersionEdit} from '../mapcontext/mapcontextmappingversionedit.js';
+import {HullPolylineVisual} from '../polylinevisuals/hullpolylinevisual.js';
+import {MapObject} from './mapobject.js';
+import {MountableArea} from './mountablearea.js';
 
-global.VersionableMapObject = class VersionableMapObject {
-    static SIGNALS = signalsOf('VersionableMapObject');
-
-    rebindTooltip() {}
-
-    bindTooltip() {}
-
-    loadRemoteMapObject() {}
-};
-global.Polyline = require('./polyline').Polyline;
-global.PolylineVisual = require('../polylinevisuals/polylinevisual').PolylineVisual;
-global.HullPolylineVisual = require('../polylinevisuals/hullpolylinevisual').HullPolylineVisual;
-global.HullPolyline = require('./hullpolyline').HullPolyline;
-global.MapContextMappingVersionEdit = class MapContextMappingVersionEdit {
-};
-global.MAP_OBJECT_GROUP_MOUNTABLE_AREA = 'mountablearea';
-global.MOVEMENT_SPEED_MOUNTED = 14;
-
-global.L = {
-    Draw: {
-        Polygon: {extend: (o) => o},
-        Feature: {prototype: {initialize: () => {}}},
-    },
-};
-
-global.c = {
-    map: {
-        mountablearea: {
-            color: '#eb4934',
-            margin: 2,
-            arcSegments: () => 5,
-            polygonOptions: {color: '#eb4934', weight: 1},
-        },
-    },
-};
-
-const {MountableArea} = require('./mountablearea');
 const {fakeMapObjectGroupManager} = require('#test/fixtures/mapObjectGroupManager');
+
+const originalGetState = globalThis.getState;
+
+beforeEach(() => {
+    // The base class' remote load needs a fully built map object; these tests cover what MountableArea adds.
+    vi.spyOn(MapObject.prototype, 'loadRemoteMapObject').mockImplementation(() => {
+    });
+});
+
+afterEach(() => {
+    vi.restoreAllMocks();
+    globalThis.getState = originalGetState;
+});
 
 /**
  * Builds a mountable area on a bare prototype (Object.create), so none of the constructor's signal
@@ -63,7 +41,7 @@ function createMountableArea({inMappingEditor = false} = {}) {
     };
 
     global.getState = () => ({
-        getMapContext: () => (inMappingEditor ? new MapContextMappingVersionEdit() : {}),
+        getMapContext: () => (inMappingEditor ? Object.create(MapContextMappingVersionEdit.prototype) : {}),
     });
 
     return {mountableArea, mountableAreaMapObjectGroup};
@@ -204,7 +182,7 @@ describe('MountableArea.bindTooltip', () => {
 
         // Assert
         expect(mountableArea.layer.bindTooltip).toHaveBeenCalledWith(
-            'js.mountablearea_tooltip_label {"speed":14}',
+            `js.mountablearea_tooltip_label {"speed":${MOVEMENT_SPEED_MOUNTED}}`,
             {sticky: true, direction: 'top'}
         );
     });

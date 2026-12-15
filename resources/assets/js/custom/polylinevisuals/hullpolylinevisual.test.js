@@ -1,35 +1,34 @@
 // ---------------------------------------------------------------------------
-// HullPolylineVisual draws a closed polyline as an offset hull around its points. Follows the global-script
-// recipe from killzone.test.js: stub the base class and the util globals the hull builder calls, require the source.
+// HullPolylineVisual draws a closed polyline as an offset hull around its points. The `hull` global and Leaflet's
+// polygon are stubbed; the offset comes from the real util.js and offset-polygon.
 // ---------------------------------------------------------------------------
 
-global.PolylineVisual = class PolylineVisual {
-};
-
-const {HullPolylineVisual} = require('./hullpolylinevisual');
+import offsetPolygon from 'offset-polygon';
+import {createOffsetPolygon} from '../util.js';
+import {HullPolylineVisual} from './hullpolylinevisual.js';
 
 let arcSegments;
 
 describe('HullPolylineVisual.createHullLayer', () => {
     let originalL;
     let originalHull;
-    let originalCreateOffsetPolygon;
+    let originalOffsetPolygon;
 
     beforeEach(() => {
         originalL = globalThis.L;
         originalHull = globalThis.hull;
-        originalCreateOffsetPolygon = globalThis.createOffsetPolygon;
+        originalOffsetPolygon = globalThis.offsetPolygon;
 
         globalThis.L = {polygon: vi.fn((latLngs, options) => ({latLngs, options}))};
         globalThis.hull = vi.fn((points) => points);
-        globalThis.createOffsetPolygon = vi.fn((vertices) => vertices.map(vertex => [vertex.lat, vertex.lng]));
+        globalThis.offsetPolygon = offsetPolygon;
         arcSegments = vi.fn(() => 5);
     });
 
     afterEach(() => {
         globalThis.L = originalL;
         globalThis.hull = originalHull;
-        globalThis.createOffsetPolygon = originalCreateOffsetPolygon;
+        globalThis.offsetPolygon = originalOffsetPolygon;
     });
 
     it('createHullLayer_givenPoints_returnsPolygonAroundTheirHull', () => {
@@ -45,13 +44,10 @@ describe('HullPolylineVisual.createHullLayer', () => {
         // Assert
         expect(globalThis.hull).toHaveBeenCalledWith(points, 100);
         expect(arcSegments).toHaveBeenCalledWith(3);
-        expect(globalThis.createOffsetPolygon).toHaveBeenCalledWith(
-            [{lat: -10, lng: 10}, {lat: -20, lng: 20}, {lat: -10, lng: 30}],
-            2,
-            5
-        );
         expect(result.options).toEqual({weight: 1});
-        expect(result.latLngs[0]).toHaveLength(3);
+        expect(result.latLngs).toEqual([
+            createOffsetPolygon([{lat: -10, lng: 10}, {lat: -20, lng: 20}, {lat: -10, lng: 30}], 2, 5),
+        ]);
     });
 
     it('createHullLayer_givenTwoPoints_returnsPolygonAroundThem', () => {
@@ -65,7 +61,7 @@ describe('HullPolylineVisual.createHullLayer', () => {
         // Assert
         expect(globalThis.hull).toHaveBeenCalledWith(points, 100);
         expect(arcSegments).toHaveBeenCalledWith(2);
-        expect(result.latLngs).toEqual([[[-10, 10], [-20, 20]]]);
+        expect(result.latLngs).toEqual([createOffsetPolygon([{lat: -10, lng: 10}, {lat: -20, lng: 20}], 2, 5)]);
     });
 
     it('createHullLayer_givenSinglePoint_returnsNull', () => {

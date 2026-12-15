@@ -1,10 +1,13 @@
-import {Signalable} from '../signalable.js';
+// ---------------------------------------------------------------------------
+// RouteOverlay draws one route from its map context JSON. Leaflet's layers are recording stand-ins apart from the
+// real RouteOverlayPolyline, the pull visual's redraw and remove are recorded on the real KillZoneVisual, and the
+// state hands out a floor the test can switch.
+// ---------------------------------------------------------------------------
+import {KillZoneVisual} from '../killzonevisuals/killzonevisual.js';
+import {RouteOverlay} from './routeoverlay.js';
+import {RouteOverlayPolyline} from './routeoverlaypolyline.js';
 
 const {fakeEmitterOf} = require('../../test/signals');
-// ---------------------------------------------------------------------------
-// RouteOverlay draws one route from its map context JSON. Leaflet is a set of recording stand-ins, the pull visual
-// is a fake that records how it was made, and the state hands out a floor the test can switch.
-// ---------------------------------------------------------------------------
 
 class FakeLayerGroup {
     constructor() {
@@ -33,73 +36,19 @@ class FakeLayer {
     }
 }
 
-function FakePolyline(latLngs, options) {
-    this.type = 'polyline';
-    this.latLngs = latLngs;
-    this.options = options;
-}
-
-FakePolyline.extend = (properties) => {
-    const Extended = function (latLngs, options) {
-        FakePolyline.call(this, latLngs, {...Extended.prototype.options, ...options});
-    };
-    Extended.prototype = Object.assign(Object.create(FakePolyline.prototype), properties);
-
-    return Extended;
-};
-
-global.L = {
+// Replace these members of the real Leaflet for each test; RouteOverlayPolyline needs the rest of it
+const fakeLeaflet = {
     LayerGroup: FakeLayerGroup,
-    Polyline: FakePolyline,
-    LatLng: class {
-    },
     polylineDecorator: (line, options) => new FakeLayer('decorator', line, options),
     Symbol: {arrowHead: (options) => ({arrowHead: options})},
     circleMarker: (latLng, options) => new FakeLayer('circleMarker', latLng, options),
     marker: (latLng, options) => new FakeLayer('marker', latLng, options),
 };
 
-global.Signalable = Signalable;
-
-class FakeKillZoneVisual {
-    constructor(map, owner, options) {
-        this.map = map;
-        this.owner = owner;
-        this.options = options;
-        this.redrawCount = 0;
-        this.removed = false;
-        FakeKillZoneVisual.made.push(this);
-    }
-
-    redraw() {
-        this.redrawCount++;
-    }
-
-    remove() {
-        this.removed = true;
-    }
-}
-
-FakeKillZoneVisual.made = [];
-global.KillZoneVisual = FakeKillZoneVisual;
+let originalLeaflet = {};
+/** @type {KillZoneVisual[]} Every pull visual drawn, in the order it was first drawn */
+let madeVisuals = [];
 global.getLeafletIcon = (mapIconType) => ({icon: mapIconType});
-
-global.c = {
-    map: {
-        routeOverlay: {
-            slots: [{}, {}, {}, {}, {}],
-            pane: 'routeoverlay',
-            labelPane: 'routeoverlaylabel',
-            outlineWeight: 3,
-            margin: 3,
-            marginStep: 0.75,
-            chipDistance: 16,
-            pathWeight: 3,
-            pathOffsetStep: 4,
-            pathOpacity: 0.9,
-        },
-    },
-};
 
 const stateSignals = fakeEmitterOf('StateManager');
 let currentFloorId = 1;
@@ -110,9 +59,6 @@ global.getState = () => ({
     unregister: stateSignals.unregister.bind(stateSignals),
 });
 
-global.RouteOverlayPolyline = require('./routeoverlaypolyline').RouteOverlayPolyline;
-global.RouteOverlayPull = require('./routeoverlaypull').RouteOverlayPull;
-const {RouteOverlay} = require('./routeoverlay');
 
 /**
  * @returns {Object}
@@ -186,13 +132,50 @@ function makeOverlay(dungeonRoute = makeDungeonRoute(), slot = 1, active = true)
  * @returns {Object[]}
  */
 function layersOfType(overlay, type) {
+    if (type === 'polyline') {
+        return overlay.layerGroup.layers.filter(layer => layer instanceof RouteOverlayPolyline);
+    }
+
     return overlay.layerGroup.layers.filter(layer => layer.type === type);
 }
 
+/**
+ * @param {RouteOverlayPolyline} line
+ * @returns {Array} [lat, lng] pairs
+ */
+function latLngsOf(line) {
+    return line.getLatLngs().map(latLng => [latLng.lat, latLng.lng]);
+}
+
 beforeEach(() => {
-    FakeKillZoneVisual.made = [];
+    madeVisuals = [];
     currentFloorId = 1;
     stateSignals._signals = new Map();
+    originalLeaflet = {};
+    for (const key of Object.keys(fakeLeaflet)) {
+        originalLeaflet[key] = L[key];
+        L[key] = fakeLeaflet[key];
+    }
+    vi.spyOn(KillZoneVisual.prototype, 'redraw').mockImplementation(function () {
+        this.redrawCount = (this.redrawCount ?? 0) + 1;
+        if (!madeVisuals.includes(this)) {
+            madeVisuals.push(this);
+        }
+    });
+    vi.spyOn(KillZoneVisual.prototype, 'remove').mockImplementation(function () {
+        this.removed = true;
+    });
+});
+
+afterEach(() => {
+    vi.restoreAllMocks();
+    for (const [key, original] of Object.entries(originalLeaflet)) {
+        if (original === undefined) {
+            delete L[key];
+        } else {
+            L[key] = original;
+        }
+    }
 });
 
 describe('RouteOverlay drawing', () => {
@@ -209,12 +192,12 @@ describe('RouteOverlay drawing', () => {
         expect(map.leafletMap.panes.routeoverlay1.classList.contains('route_overlay_pane')).toBe(true);
         expect(map.leafletMap.panes.routeoverlaylabel1.classList.contains('route_overlay_label_pane')).toBe(true);
         expect(overlay.isShown()).toBe(true);
-        expect(FakeKillZoneVisual.made.map(visual => visual.owner.killZone)).toEqual(dungeonRoute.killZones);
-        FakeKillZoneVisual.made.forEach(visual => {
+        expect(madeVisuals.map(visual => visual.owner.killZone)).toEqual(dungeonRoute.killZones);
+        madeVisuals.forEach(visual => {
             expect(visual.redrawCount).toBe(1);
-            expect(visual.options.selectable).toBe(false);
-            expect(visual.options.labelTemplate).toBe('map_route_overlay_pull_chip');
-            expect(visual.options.labelTooltipOptions).toEqual(visual.owner.getLabelTooltipOptions());
+            expect(visual._selectable).toBe(false);
+            expect(visual._labelTemplate).toBe('map_route_overlay_pull_chip');
+            expect(visual._labelTooltipOptions).toEqual(visual.owner.getLabelTooltipOptions());
         });
     });
 
@@ -225,7 +208,7 @@ describe('RouteOverlay drawing', () => {
         // Assert
         expect(map.leafletMap.layers).toEqual([]);
         expect(overlay.isShown()).toBe(false);
-        expect(FakeKillZoneVisual.made).toEqual([]);
+        expect(madeVisuals).toEqual([]);
     });
 
     it('draw_givenPathSegmentsOnSeveralFloors_drawsOnlyTheCurrentFloorsPartOffsetForTheSlot', () => {
@@ -234,7 +217,7 @@ describe('RouteOverlay drawing', () => {
 
         // Assert
         const lines = layersOfType(overlay, 'polyline');
-        expect(lines.map(line => line.latLngs)).toEqual([[[-10, 10], [-20, 20]]]);
+        expect(lines.map(latLngsOf)).toEqual([[[-10, 10], [-20, 20]]]);
         expect(lines[0].options).toMatchObject({
             color: '#56B4E9',
             dashArray: '10 6',
@@ -266,7 +249,7 @@ describe('RouteOverlay drawing', () => {
         const {overlay} = makeOverlay(dungeonRoute, 0);
 
         // Assert
-        expect(layersOfType(overlay, 'polyline').map(line => line.latLngs)).toEqual([
+        expect(layersOfType(overlay, 'polyline').map(latLngsOf)).toEqual([
             [[-1, 1], [-2, 2]],
             [[-4, 4], [-5, 5]],
         ]);
@@ -414,7 +397,7 @@ describe('RouteOverlay visibility', () => {
     it('setVisible_givenFalse_takesEverythingOffTheMap', () => {
         // Arrange
         const {overlay, map} = makeOverlay();
-        const visuals = [...FakeKillZoneVisual.made];
+        const visuals = [...madeVisuals];
 
         // Act
         overlay.setVisible(false);
@@ -431,14 +414,14 @@ describe('RouteOverlay visibility', () => {
         // Arrange
         const {overlay, map} = makeOverlay();
         overlay.setVisible(false);
-        FakeKillZoneVisual.made = [];
+        madeVisuals = [];
 
         // Act
         overlay.setVisible(true);
 
         // Assert
         expect(map.leafletMap.layers).toEqual([overlay.layerGroup]);
-        expect(FakeKillZoneVisual.made).toHaveLength(2);
+        expect(madeVisuals).toHaveLength(2);
         expect(layersOfType(overlay, 'polyline')).toHaveLength(1);
     });
 
@@ -473,7 +456,7 @@ describe('RouteOverlay floor changes', () => {
     it('floorChange_givenShown_redrawsForTheNewFloor', () => {
         // Arrange
         const {overlay} = makeOverlay();
-        const firstVisuals = [...FakeKillZoneVisual.made];
+        const firstVisuals = [...madeVisuals];
         currentFloorId = 2;
 
         // Act
@@ -481,21 +464,21 @@ describe('RouteOverlay floor changes', () => {
 
         // Assert
         expect(firstVisuals.every(visual => visual.removed)).toBe(true);
-        expect(FakeKillZoneVisual.made).toHaveLength(4);
-        expect(layersOfType(overlay, 'polyline').map(line => line.latLngs)).toEqual([[[-30, 30], [-40, 40]]]);
+        expect(madeVisuals).toHaveLength(4);
+        expect(layersOfType(overlay, 'polyline').map(latLngsOf)).toEqual([[[-30, 30], [-40, 40]]]);
     });
 
     it('floorChange_givenHidden_drawsNothing', () => {
         // Arrange
         const {overlay} = makeOverlay();
         overlay.setVisible(false);
-        FakeKillZoneVisual.made = [];
+        madeVisuals = [];
 
         // Act
         stateSignals.signal('floorid:changed', {floorId: 2});
 
         // Assert
-        expect(FakeKillZoneVisual.made).toEqual([]);
+        expect(madeVisuals).toEqual([]);
         expect(overlay.layerGroup.layers).toEqual([]);
     });
 

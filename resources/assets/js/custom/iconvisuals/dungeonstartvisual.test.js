@@ -1,28 +1,21 @@
+import {c} from '../constants.js';
+import {DungeonStartVisual} from './dungeonstartvisual.js';
+
 // ---------------------------------------------------------------------------
-// DungeonStartVisual draws a dungeon start's icon and tooltip and hands its click to the start. Follows the
-// global-script recipe from killzone.test.js: Leaflet, Handlebars and the map states are recording stand-ins, the
-// owner and map are hand-rolled fakes.
+// DungeonStartVisual draws a dungeon start's icon and tooltip and hands its click to the start. Handlebars and the
+// map states are recording stand-ins, the owner and map are hand-rolled fakes.
 // ---------------------------------------------------------------------------
 
-global.L = {
-    divIcon: function (options) {
-        return {options};
-    },
-    Marker: {extend: (options) => options},
-};
 global.EditMapState = class EditMapState {
 };
 global.DeleteMapState = class DeleteMapState {
 };
-global.c = {
-    map: {
-        mapicon: {calculateSize: (value) => value * 2},
-        sanitizeText: (text) => `sanitized(${text})`,
-    },
-};
 global.Handlebars = {templates: {map_map_icon_visual_template: (data) => data}};
 
-const {DungeonStartVisual} = require('./dungeonstartvisual');
+beforeEach(() => {
+    vi.spyOn(c.map.mapicon, 'calculateSize').mockImplementation((value) => value * 2);
+    vi.spyOn(c.map, 'sanitizeText').mockImplementation((text) => `sanitized(${text})`);
+});
 
 /**
  * @param {Object|null} mapState

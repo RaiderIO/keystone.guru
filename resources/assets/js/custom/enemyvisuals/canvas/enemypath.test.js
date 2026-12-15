@@ -1,3 +1,6 @@
+// EnemyPath reaches RouteOverlayRing as a bare global, which the Vitest setup puts on globalThis.
+import '../../routeoverlay/routeoverlayring.js';
+
 /**
  * Leaflet is not loaded in the test runner; EnemyPath only needs extend() to build its class, and
  * its drawing is tested by calling _updatePath() on an instance wired to a recording context.
@@ -25,7 +28,6 @@ global.L = {
     point: (x, y) => ({x, y}),
 };
 global.EnemyCanvasSpriteCache = require('./enemycanvasspritecache').EnemyCanvasSpriteCache;
-global.RouteOverlayRing = require('../../routeoverlay/routeoverlayring').RouteOverlayRing;
 
 const {EnemyPath, EnemyCanvasRenderer, EnemyCanvasLayerGroup} = require('./enemypath');
 

@@ -1,64 +1,24 @@
-import {isNumeric} from '../util.js';
+import {fakeMapObjectGroupManager} from '#test/fixtures/mapObjectGroupManager';
+import {MAP_OBJECT_GROUP_ENEMY} from '../constants.js';
+import {DungeonMap} from '../dungeonmap.js';
+import {Enemy} from './enemy.js';
+import {KillZone} from './killzone.js';
 
 const {signalsOf} = require('../../test/signals');
 // ---------------------------------------------------------------------------
 // KillZone.save() round trips against the real MapObject.save(), with $.ajax captured so each
-// test decides when, and with what, a request answers.
-//
-// Follows the global-script model recipe documented at the top of killzone.test.js, except that
-// the base class is the real MapObject (built on the real Signalable, as in
-// mapobject.test.js): the save response handling under test lives in MapObject.save().
+// test decides when, and with what, a request answers. The pull is built through its real constructor
+// chain on a bare DungeonMap: the save response handling under test lives in MapObject.save().
 // ---------------------------------------------------------------------------
 
-global.MAP_OBJECT_GROUP_ENEMY = 'enemy';
-global.MAP_OBJECT_GROUP_KILLZONE = 'killzone';
-
 global._ = require('lodash');
-global.isNumeric = isNumeric;
 
-global.Attribute = class Attribute {
-    constructor(options) {
-        this.options = options;
-        Object.assign(this, options);
-    }
-
-    isEditableAdmin() {
-        return !this.options.hasOwnProperty('admin') || this.options.admin === getState().isMapAdmin();
-    }
-
-    isSaveable() {
-        return this.options.hasOwnProperty('save') ? this.options.save : true;
-    }
-};
-
-global.DungeonMap = class DungeonMap {
-    static SIGNALS = signalsOf('DungeonMap');
-};
-global.Enemy = class Enemy {
-    static SIGNALS = signalsOf('Enemy');
-};
 global.EnemySelection = class EnemySelection {
     static SIGNALS = signalsOf('EnemySelection');
-};
-global.MapContextLiveSession = class MapContextLiveSession {
-};
-global.MapContextDungeonRoute = class MapContextDungeonRoute {
-    static SIGNALS = signalsOf('MapContextDungeonRoute');
 };
 global.SelectKillZoneEnemySelectionOverpull = class SelectKillZoneEnemySelectionOverpull {
 };
 global.defaultAjaxErrorFn = () => {
-};
-
-global.c = {map: {killzone: {defaultColor: () => '#ff0000'}}};
-
-global.L = {
-    divIcon: () => ({}),
-    Marker: {extend: () => function () {}},
-    Draw: {
-        Marker: {extend: () => function () {}},
-        Feature: {prototype: {initialize() {}}},
-    },
 };
 
 const fakeState = {
@@ -84,12 +44,6 @@ global.$ = Object.assign(() => ({attr() {}, removeAttr() {}}), {
     ajax: (options) => ajaxRequests.push({...options, sentData: JSON.parse(JSON.stringify(options.data))}),
 });
 
-const {MapObject} = require('./mapobject');
-global.MapObject = MapObject;
-global.KillZoneGeometry = require('../killzonevisuals/killzonegeometry').KillZoneGeometry;
-global.KillZoneVisual = require('../killzonevisuals/killzonevisual').KillZoneVisual;
-const {KillZone} = require('./killzone');
-const {fakeMapObjectGroupManager} = require('#test/fixtures/mapObjectGroupManager');
 
 /**
  * A fake enemy that, like the real Enemy.setKillZone(), signals killzone:detached to the pull it leaves.
@@ -100,7 +54,7 @@ const {fakeMapObjectGroupManager} = require('#test/fixtures/mapObjectGroupManage
 function makeFakeEnemy(id) {
     const listeners = [];
 
-    return Object.assign(new Enemy(), {
+    return Object.assign(Object.create(Enemy.prototype), {
         id,
         floor_id: 2,
         enemy_pack_id: null,
@@ -150,8 +104,8 @@ function makeSavedKillZone() {
     };
     const genericGroup = {register: () => {}, unregister: () => {}, findMapObjectById: () => null};
 
-    const map = Object.assign(new DungeonMap(), {
-        options: {edit: true, noUI: true},
+    const map = Object.assign(Object.create(DungeonMap.prototype), {
+        options: {edit: true, noUI: true, factions: [], teemingOptions: []},
         register: () => {},
         unregister: () => {},
         leafletMap: {closePopup: () => {}, removeLayer: () => {}},

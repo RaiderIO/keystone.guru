@@ -1,31 +1,25 @@
+import {DungeonTransportVisual} from './dungeontransportvisual.js';
+
 // ---------------------------------------------------------------------------
 // DungeonTransportVisual draws a transport's line to its partner and its path, and hands its click and hover to the
-// transport. Follows the global-script recipe from killzone.test.js: Leaflet is a recording stand-in, the owner and
-// map are hand-rolled fakes.
+// transport. Leaflet is real; the leaflet-polylinedecorator plugin it relies on is a recording stand-in, the owner
+// and map are hand-rolled fakes.
 // ---------------------------------------------------------------------------
 
-global.L = {
-    polyline: (latLngs, options) => ({type: 'polyline', latLngs, options}),
-    polylineDecorator: (polyline, options) => ({type: 'decorator', polyline, options}),
-    featureGroup: (layers) => ({
-        type: 'featureGroup',
-        layers,
-        addTo(map) {
-            map.addLayer(this);
+let originalPolylineDecorator;
+let originalSymbol;
 
-            return this;
-        },
-    }),
-    Symbol: {arrowHead: (options) => ({type: 'arrowHead', options})},
-};
-global.IconVisual = class IconVisual {
-    constructor(map, owner) {
-        this.map = map;
-        this.owner = owner;
-    }
-};
+beforeEach(() => {
+    originalPolylineDecorator = L.polylineDecorator;
+    originalSymbol = L.Symbol;
+    L.polylineDecorator = (polyline, options) => ({type: 'decorator', polyline, options});
+    L.Symbol = {arrowHead: (options) => ({type: 'arrowHead', options})};
+});
 
-const {DungeonTransportVisual} = require('./dungeontransportvisual');
+afterEach(() => {
+    L.polylineDecorator = originalPolylineDecorator;
+    L.Symbol = originalSymbol;
+});
 
 /**
  * @returns {DungeonTransportVisual}
@@ -56,7 +50,10 @@ describe('DungeonTransportVisual.createConnectionLayers', () => {
         const layers = visual.createConnectionLayers([[1, 1], [2, 2]], options, false);
 
         // Assert
-        expect(layers).toEqual([{type: 'polyline', latLngs: [[1, 1], [2, 2]], options}]);
+        expect(layers).toHaveLength(1);
+        expect(layers[0]).toBeInstanceOf(L.Polyline);
+        expect(layers[0].getLatLngs()).toEqual([L.latLng(1, 1), L.latLng(2, 2)]);
+        expect(layers[0].options).toEqual(options);
     });
 
     it('createConnectionLayers_givenAOneWayLink_addsAnArrowheadHalfwayInTheLinesColor', () => {
@@ -68,6 +65,7 @@ describe('DungeonTransportVisual.createConnectionLayers', () => {
 
         // Assert
         expect(layers).toHaveLength(2);
+        expect(layers[0]).toBeInstanceOf(L.Polyline);
         expect(layers[1].polyline).toBe(layers[0]);
         expect(layers[1].options.patterns).toEqual([{
             offset: '50%',
@@ -86,8 +84,11 @@ describe('DungeonTransportVisual.createConnectionGroup', () => {
         const group = visual.createConnectionGroup([[[1, 1], [2, 2]], [[3, 3], [4, 4]]], options, false);
 
         // Assert
-        expect(group.type).toBe('featureGroup');
-        expect(group.layers.map((layer) => layer.latLngs)).toEqual([[[1, 1], [2, 2]], [[3, 3], [4, 4]]]);
+        expect(group).toBeInstanceOf(L.FeatureGroup);
+        expect(group.getLayers().map((layer) => layer.getLatLngs())).toEqual([
+            [L.latLng(1, 1), L.latLng(2, 2)],
+            [L.latLng(3, 3), L.latLng(4, 4)],
+        ]);
     });
 });
 

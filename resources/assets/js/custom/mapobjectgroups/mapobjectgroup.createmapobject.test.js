@@ -47,6 +47,11 @@ import {UserMousePositionMapObjectGroup} from './usermousepositionmapobjectgroup
 // resolves on window when the code runs. These tests pin that every such name reaches the class its module exports.
 // ---------------------------------------------------------------------------
 
+const MODEL_NAMES = [
+    'Arrow', 'Brushline', 'DungeonFloorSwitchMarker', 'DungeonStart', 'DungeonTransport', 'Enemy', 'LiveSessionEnemy',
+    'SearchEnemy', 'EnemyForcesCheckpoint', 'EnemyPack', 'EnemyPatrol', 'KillZone', 'LiveSessionKillZone', 'KillZonePath',
+    'MapIcon', 'MapIconAwakenedObelisk', 'MountableArea', 'Path', 'PlayerPosition', 'UserMousePosition',
+];
 const originalGetState = globalThis.getState;
 
 afterEach(() => {
@@ -91,9 +96,13 @@ describe('MapObjectGroup._createMapObject', () => {
         // Arrange
         givenState(Object.create(MapContextClass.prototype));
         expect(globalThis[name]).toBe(Model);
-        const constructed = vi.spyOn(globalThis, name).mockImplementation(function (map, layer) {
-            this.layer = layer;
-        });
+        const constructors = Object.fromEntries(MODEL_NAMES.map(modelName => [
+            modelName,
+            vi.spyOn(globalThis, modelName).mockImplementation(function (map, layer) {
+                this.builtAs = modelName;
+                this.layer = layer;
+            }),
+        ]));
         const map = {};
         const layer = {};
         const group = Object.create(Group.prototype);
@@ -103,8 +112,9 @@ describe('MapObjectGroup._createMapObject', () => {
         const mapObject = group._createMapObject(layer, options);
 
         // Assert
-        expect(constructed).toHaveBeenCalledTimes(1);
-        expect(constructed).toHaveBeenCalledWith(map, layer);
+        expect(mapObject.builtAs).toBe(name);
+        expect(constructors[name]).toHaveBeenCalledTimes(1);
+        expect(constructors[name]).toHaveBeenCalledWith(map, layer);
         expect(mapObject.layer).toBe(layer);
     });
 });

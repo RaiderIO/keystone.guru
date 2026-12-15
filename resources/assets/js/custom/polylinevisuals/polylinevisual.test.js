@@ -1,13 +1,12 @@
 // ---------------------------------------------------------------------------
 // PolylineVisual draws a polyline from what its owner tells it: the colour and weight of its layer, its animated
-// layer and its arrow heads. Follows the global-script recipe from killzone.test.js: Leaflet is a recording
-// stand-in, the owner and map are hand-rolled fakes.
+// layer and its arrow heads. Leaflet is a recording stand-in, the owner and map are hand-rolled fakes.
 // ---------------------------------------------------------------------------
 
-global.c = {map: {polyline: {polylineOptionsAnimated: {delay: 400}}}};
-global.$.extend = Object.assign;
+import {c} from '../constants.js';
+import {PolylineVisual} from './polylinevisual.js';
 
-const {PolylineVisual} = require('./polylinevisual');
+global.$.extend = Object.assign;
 
 /**
  * @param {Object} options
@@ -79,7 +78,7 @@ describe('PolylineVisual.setAnimated', () => {
         // Assert
         expect(L.polyline.antPath).toHaveBeenCalledWith(
             [{lat: -1, lng: 2}, {lat: -3, lng: 4}],
-            {delay: 400, color: '#ff0000', pulseColor: '#00ff00', weight: 3}
+            {...c.map.polyline.polylineOptionsAnimated, color: '#ff0000', pulseColor: '#00ff00', weight: 3}
         );
         expect(visual.layerAnimated).toBe(animatedLayer);
         expect(visual.owner.bindVisualPopup).toHaveBeenCalledWith(animatedLayer);

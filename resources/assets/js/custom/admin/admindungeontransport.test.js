@@ -1,6 +1,9 @@
-// Follows the global-script model recipe documented at the top of models/killzone.test.js. AdminDungeonTransport
-// extends the real DungeonTransport here, which itself runs on a stub of Icon, so the pair path logic it relies on
-// is the production code.
+// AdminDungeonTransport is still a global script; it extends the real DungeonTransport and its Icon constructor chain,
+// built on a bare DungeonMap and a fake state, so the pair path logic it relies on is the production code.
+import {c} from '../constants.js';
+import {DungeonMap} from '../dungeonmap.js';
+import {Icon} from '../models/icon.js';
+import {MapObject} from '../models/mapobject.js';
 import {LatLng} from '../structs/latlng.js';
 
 const fs = require('fs');
@@ -38,31 +41,6 @@ class FakeDrawPathHandler {
 
 FakeDrawPathHandler.instances = [];
 
-global.L = {
-    latLng: (lat, lng) => ({lat, lng}),
-    polyline: (latLngs, options) => ({latLngs, options}),
-    featureGroup: (layers) => ({
-        layers,
-        addTo(map) {
-            map.addLayer(this);
-            return this;
-        },
-    }),
-    Draw: {
-        Marker: {extend: () => function () {}},
-        Polyline: {extend: () => FakeDrawPathHandler},
-        Feature: {prototype: {initialize() {}}},
-    },
-    drawLocal: {
-        draw: {
-            toolbar: {
-                actions: {title: 'Cancel drawing', text: 'Cancel'},
-                finish: {title: 'Finish drawing', text: 'Finish'},
-                undo: {title: 'Delete last point drawn', text: 'Delete last point'},
-            },
-        },
-    },
-};
 global.$ = require('jquery');
 global.Handlebars = {
     templates: {
@@ -71,24 +49,6 @@ global.Handlebars = {
         )),
     },
 };
-global.c = {
-    map: {
-        dungeontransport: {
-            connectionPolylineOptions: {opacity: 0.4},
-            factionColors: {any: '#ffff00', horde: '#ff0000', alliance: '#0000ff'},
-        },
-    },
-};
-global.LeafletIconUnknown = {};
-global.MapContextMappingVersionEdit = class MapContextMappingVersionEdit {
-};
-global.Attribute = class Attribute {
-    constructor(options) {
-        Object.assign(this, options);
-    }
-};
-global.showErrorNotification = vi.fn();
-global.LatLng = LatLng;
 
 const FACADE_FLOOR = {id: 9, facade: true};
 const FLOOR_UNDER_THE_FACADE = {id: 2, facade: false};
@@ -99,7 +59,7 @@ const FLOORS_BY_ID = {9: FACADE_FLOOR, 2: FLOOR_UNDER_THE_FACADE, 3: FLOOR_OFF_T
  * The facade holds FLOOR_UNDER_THE_FACADE 100 lat/lng up and to the right; its area there starts at lat 100, the facade
  * below that is dead space.
  */
-global.CoordinatesService = class CoordinatesService {
+class FakeCoordinatesService {
     convertMapLocationToFacadeMapLocation(latLng) {
         return latLng.getFloor().id === FLOOR_UNDER_THE_FACADE.id ?
             new LatLng(latLng.getLat() + 100, latLng.getLng() + 100, FACADE_FLOOR) : latLng;
@@ -109,90 +69,63 @@ global.CoordinatesService = class CoordinatesService {
         return latLng.getLat() < 100 && forceFloor?.id !== FLOOR_UNDER_THE_FACADE.id ? latLng :
             new LatLng(latLng.getLat() - 100, latLng.getLng() - 100, FLOOR_UNDER_THE_FACADE);
     }
-};
+}
 
-global.IconVisual = class IconVisual {
-    constructor(map, owner) {
-        this.map = map;
-        this.owner = owner;
-    }
-};
-global.DungeonTransportVisual = require('../iconvisuals/dungeontransportvisual').DungeonTransportVisual;
-
-// Stands in for Icon, providing only what DungeonTransport and AdminDungeonTransport call on `super`/`this`.
-global.Icon = class Icon {
-    constructor(map, layer = null, options = {}) {
-        this.map = map;
-        this.visual = this._createVisual(map);
-        this.layer = layer;
-        this.options = options;
-        this.id = 0;
-        this.saveCount = 0;
-        this._cachedAttributes = null;
-    }
-
-    register() {
-    }
-
-    unregister() {
-    }
-
-    setSynced() {
-    }
-
-    setMapIconType(mapIconType) {
-        this.map_icon_type_id = mapIconType.id;
-    }
-
-    _getAttributes() {
-        return [new Attribute({
-            name: 'faction',
-            type: 'select',
-            values: [{id: 'any', name: 'Any'}, {id: 'alliance', name: 'Alliance'}, {id: 'horde', name: 'Horde'}],
-        })];
-    }
-
-    save() {
-        this.saveCount++;
-        this.savedData = this.getSaveData();
-    }
-
-    getSaveData() {
-        return {lat: this.layer.getLatLng().lat, lng: this.layer.getLatLng().lng, floor_id: this.floor_id};
-    }
-
-    loadRemoteMapObject(remoteMapObject) {
-        Object.assign(this, remoteMapObject);
-    }
-
-    isOnFloor(floor) {
-        return floor.id === this.floor_id;
-    }
-
-    isVisible() {
-        return this._visible ?? false;
-    }
-
-    setVisible(visible) {
-        this._visible = visible;
-    }
-
-    _rebuildDecorator() {
-    }
-
-    onLayerInit() {
-    }
-
-    getVisualLayer() {
-        return this.layer;
-    }
-
-    cleanup() {
-    }
-};
-
-global.DungeonTransport = require('../models/dungeontransport').DungeonTransport;
 const {AdminDungeonTransport} = require('./admindungeontransport');
+
+let originals;
+/** @type {Map<MapObject, Object>} What each transport last sent to the server */
+let savedData;
+
+beforeEach(() => {
+    originals = {
+        getState: global.getState,
+        showErrorNotification: global.showErrorNotification,
+        CoordinatesService: global.CoordinatesService,
+        DungeonTransportPath: L.Draw.DungeonTransportPath,
+        dungeonTransportConfig: c.map.dungeontransport,
+    };
+    global.showErrorNotification = vi.fn();
+    global.CoordinatesService = FakeCoordinatesService;
+    L.Draw.DungeonTransportPath = FakeDrawPathHandler;
+    c.map.dungeontransport = {
+        connectionPolylineOptions: {opacity: 0.4},
+        connectionPolylineMouseoverOptions: {opacity: 1},
+        factionColors: {any: '#ffff00', horde: '#ff0000', alliance: '#0000ff'},
+    };
+
+    savedData = new Map();
+    vi.spyOn(MapObject.prototype, 'save').mockImplementation(function () {
+        savedData.set(this, this.getSaveData());
+    });
+    // Drawing the pair line and redrawing the marker need a real Leaflet map; neither is under test here
+    vi.spyOn(MapObject.prototype, '_rebuildDecorator').mockImplementation(() => {});
+    vi.spyOn(Icon.prototype, '_refreshVisual').mockImplementation(() => {});
+});
+
+afterEach(() => {
+    global.getState = originals.getState;
+    global.showErrorNotification = originals.showErrorNotification;
+    global.CoordinatesService = originals.CoordinatesService;
+    L.Draw.DungeonTransportPath = originals.DungeonTransportPath;
+    c.map.dungeontransport = originals.dungeonTransportConfig;
+});
+
+/**
+ * @param {AdminDungeonTransport} transport
+ * @returns {Number} How often this transport was saved
+ */
+function saveCountOf(transport) {
+    return MapObject.prototype.save.mock.contexts.filter((context) => context === transport).length;
+}
+
+/**
+ * @param {Object} saveData
+ * @returns {{lat: Number, lng: Number, floor_id: Number}} The location fields of the save data
+ */
+function locationOf(saveData) {
+    return {lat: saveData.lat, lng: saveData.lng, floor_id: saveData.floor_id};
+}
 
 /**
  * A fake global state viewing the given floor.
@@ -215,7 +148,11 @@ function makeFakeState(currentFloorId, facade = false) {
         getCurrentFloor() {
             return {id: this.currentFloorId, facade: FLOORS_BY_ID[this.currentFloorId]?.facade ?? facade};
         },
+        isMapAdmin: () => true,
         getMapContext: () => ({
+            getMappingVersion: () => ({id: 1}),
+            getUnknownMapIconType: () => ({id: 1, key: 'unknown', name: 'Portal'}),
+            getStaticMapIconTypes: () => [],
             getFloorById: (id) => FLOORS_BY_ID[id] ?? false,
             getMapIconTypeByKey: (key) => ({id: 60, key}),
             getFaction: () => 'any',
@@ -282,7 +219,20 @@ function makeTransports(specs) {
         distanceTo: (other) => Math.hypot(latLng.lat - other.latLng.lat, latLng.lng - other.latLng.lng),
         latLng,
     });
-    const map = {
+    const map = Object.assign(Object.create(DungeonMap.prototype), {
+        options: {
+            edit: true,
+            factions: [
+                {key: 'any', description: 'Any'},
+                {key: 'alliance', description: 'Alliance'},
+                {key: 'horde', description: 'Horde'},
+            ],
+            teemingOptions: [],
+        },
+        register() {
+        },
+        unregister() {
+        },
         leafletMap: {
             closePopup() {
             },
@@ -295,7 +245,7 @@ function makeTransports(specs) {
         mapObjectGroupManager: {
             getDungeonTransportMapObjectGroup: () => mapObjectGroup,
         },
-    };
+    });
 
     for (const spec of specs) {
         const transport = new AdminDungeonTransport(map, makeFakeLayer(spec.lat ?? 0, spec.lng ?? 0));
@@ -315,7 +265,6 @@ function makeTransports(specs) {
 
 describe('AdminDungeonTransport', () => {
     beforeEach(() => {
-        global.showErrorNotification.mockClear();
         FakeDrawPathHandler.instances = [];
         $('body').empty();
     });
@@ -523,7 +472,7 @@ describe('AdminDungeonTransport', () => {
             {lat: 20, lng: 20, floor_id: 4},
             {lat: 50, lng: 50, floor_id: 4},
         ]);
-        expect(transportsById[1].saveCount).toBe(1);
+        expect(saveCountOf(transportsById[1])).toBe(1);
     });
 
     test('onPathDrawn_givenLineDrawnAwayFromTheTransport_keepsItsOrder', () => {
@@ -551,7 +500,7 @@ describe('AdminDungeonTransport', () => {
 
         // Assert
         expect(transportsById[2].path_vertices_json).toBeNull();
-        expect(transportsById[2].saveCount).toBe(1);
+        expect(saveCountOf(transportsById[2])).toBe(1);
         expect(transportsById[1].getPathVertices()).toHaveLength(2);
     });
 
@@ -588,7 +537,7 @@ describe('AdminDungeonTransport', () => {
 
         // Assert
         expect(transportsById[2].getPathVertices()).toEqual(partnerPath);
-        expect(transportsById[2].saveCount).toBe(0);
+        expect(saveCountOf(transportsById[2])).toBe(0);
     });
 
     test('clearPath_givenPathOnTheCurrentFloor_clearsIt', () => {
@@ -603,7 +552,7 @@ describe('AdminDungeonTransport', () => {
 
         // Assert
         expect(transportsById[1].path_vertices_json).toBeNull();
-        expect(transportsById[1].saveCount).toBe(1);
+        expect(saveCountOf(transportsById[1])).toBe(1);
         expect(global.showErrorNotification).not.toHaveBeenCalled();
     });
 
@@ -618,7 +567,7 @@ describe('AdminDungeonTransport', () => {
 
         // Assert
         expect(transportsById[1].getPathVertices()).toEqual(pathVertices);
-        expect(transportsById[1].saveCount).toBe(0);
+        expect(saveCountOf(transportsById[1])).toBe(0);
         expect(global.showErrorNotification).toHaveBeenCalledWith('js.dungeontransport_path_not_editable');
     });
     test('isOnFloor_givenFacadeAndAFloorTheFacadeHolds_returnsTrue', () => {
@@ -697,7 +646,7 @@ describe('AdminDungeonTransport', () => {
         const saveData = transportsById[1].getSaveData();
 
         // Assert
-        expect(saveData).toEqual({lat: 50, lng: 60, floor_id: FLOOR_UNDER_THE_FACADE.id});
+        expect(locationOf(saveData)).toEqual({lat: 50, lng: 60, floor_id: FLOOR_UNDER_THE_FACADE.id});
     });
 
     test('getSaveData_givenTransportMovedIntoTheFacadesDeadSpace_keepsItOnTheFloorItIsStoredOn', () => {
@@ -711,7 +660,7 @@ describe('AdminDungeonTransport', () => {
         const saveData = transportsById[1].getSaveData();
 
         // Assert
-        expect(saveData).toEqual({lat: -50, lng: -40, floor_id: FLOOR_UNDER_THE_FACADE.id});
+        expect(locationOf(saveData)).toEqual({lat: -50, lng: -40, floor_id: FLOOR_UNDER_THE_FACADE.id});
     });
 
     test('getSaveData_givenTransportNotMovedOnTheFacade_returnsItsStoredLocationUnchanged', () => {
@@ -724,7 +673,7 @@ describe('AdminDungeonTransport', () => {
         const saveData = transportsById[1].getSaveData();
 
         // Assert
-        expect(saveData).toEqual({lat: 0.1, lng: 0.2, floor_id: FLOOR_UNDER_THE_FACADE.id});
+        expect(locationOf(saveData)).toEqual({lat: 0.1, lng: 0.2, floor_id: FLOOR_UNDER_THE_FACADE.id});
     });
 
     test('getSaveData_givenTransportMovedOnTheFloorItIsStoredOn_returnsTheLayersLocation', () => {
@@ -738,7 +687,7 @@ describe('AdminDungeonTransport', () => {
         const saveData = transportsById[1].getSaveData();
 
         // Assert
-        expect(saveData).toEqual({lat: 150, lng: 160, floor_id: FLOOR_UNDER_THE_FACADE.id});
+        expect(locationOf(saveData)).toEqual({lat: 150, lng: 160, floor_id: FLOOR_UNDER_THE_FACADE.id});
     });
 
     test('save_givenTransportDragged_movesTheStartOfItsPathAlong', () => {
@@ -756,7 +705,7 @@ describe('AdminDungeonTransport', () => {
 
         // Assert
         expect(transportsById[1].getPathVertices()).toEqual([{lat: 2, lng: 3, floor_id: 1}, {lat: 5, lng: 5, floor_id: 1}]);
-        expect(transportsById[1].savedData).toEqual({lat: 2, lng: 3, floor_id: 1});
+        expect(locationOf(savedData.get(transportsById[1]))).toEqual({lat: 2, lng: 3, floor_id: 1});
     });
 
     test('save_givenTransportDraggedThatItsPartnersPathRunsTo_movesTheEndOfThatPathAlongAndSavesIt', () => {
@@ -774,7 +723,7 @@ describe('AdminDungeonTransport', () => {
 
         // Assert
         expect(transportsById[2].getPathVertices()).toEqual([{lat: 5, lng: 5, floor_id: 1}, {lat: 2, lng: 3, floor_id: 1}]);
-        expect(transportsById[2].saveCount).toBe(1);
+        expect(saveCountOf(transportsById[2])).toBe(1);
     });
 
     test('save_givenTransportDraggedOnTheFacade_movesItsPathAlongOnTheFloorUnderIt', () => {
@@ -813,6 +762,6 @@ describe('AdminDungeonTransport', () => {
 
         // Assert
         expect(transportsById[1].getPathVertices()).toEqual(pathVertices);
-        expect(transportsById[1].saveCount).toBe(1);
+        expect(saveCountOf(transportsById[1])).toBe(1);
     });
 });

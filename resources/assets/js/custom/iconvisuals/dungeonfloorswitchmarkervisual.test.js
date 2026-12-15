@@ -1,33 +1,25 @@
+import {c} from '../constants.js';
+import {DungeonFloorSwitchMarkerVisual, LeafletDungeonFloorSwitchIcon} from './dungeonfloorswitchmarkervisual.js';
+
 // ---------------------------------------------------------------------------
 // DungeonFloorSwitchMarkerVisual draws a floor switch marker's line to its linked marker and hands its click and
-// hover to the marker. Follows the global-script recipe from killzone.test.js: Leaflet is a recording stand-in, the
-// owner is a hand-rolled fake.
+// hover to the marker. The owner is a hand-rolled fake.
 // ---------------------------------------------------------------------------
 
-global.L = {
-    divIcon: function (options) {
-        this.options = options;
-    },
-    Marker: {extend: (options) => options},
-    polyline: (latLngs, options) => ({latLngs, options}),
-};
-global.$.extend = Object.assign;
-global.c = {
-    map: {
-        dungeonfloorswitchmarker: {
-            floorUnionConnectionPolylineOptions: {weight: 3, opacity: 0.4},
-            floorUnionConnectionPolylineMouseoverOptions: {opacity: 1},
-        },
-    },
-};
-global.IconVisual = class IconVisual {
-    constructor(map, owner) {
-        this.map = map;
-        this.owner = owner;
-    }
-};
+let originalConnectionOptions;
+let originalConnectionMouseoverOptions;
 
-const {DungeonFloorSwitchMarkerVisual, LeafletDungeonFloorSwitchIcon} = require('./dungeonfloorswitchmarkervisual');
+beforeEach(() => {
+    originalConnectionOptions = c.map.dungeonfloorswitchmarker.floorUnionConnectionPolylineOptions;
+    originalConnectionMouseoverOptions = c.map.dungeonfloorswitchmarker.floorUnionConnectionPolylineMouseoverOptions;
+    c.map.dungeonfloorswitchmarker.floorUnionConnectionPolylineOptions = {weight: 3, opacity: 0.4};
+    c.map.dungeonfloorswitchmarker.floorUnionConnectionPolylineMouseoverOptions = {opacity: 1};
+});
+
+afterEach(() => {
+    c.map.dungeonfloorswitchmarker.floorUnionConnectionPolylineOptions = originalConnectionOptions;
+    c.map.dungeonfloorswitchmarker.floorUnionConnectionPolylineMouseoverOptions = originalConnectionMouseoverOptions;
+});
 
 /**
  * @returns {DungeonFloorSwitchMarkerVisual}
@@ -64,7 +56,7 @@ describe('DungeonFloorSwitchMarkerVisual.createConnectionLayer', () => {
         const layer = visual.createConnectionLayer({lat: 1, lng: 2}, {lat: 3, lng: 4}, false);
 
         // Assert
-        expect(layer.latLngs).toEqual([{lat: 1, lng: 2}, {lat: 3, lng: 4}]);
+        expect(layer.getLatLngs()).toEqual([{lat: 1, lng: 2}, {lat: 3, lng: 4}]);
         expect(layer.options).toEqual({weight: 3, opacity: 0.4});
     });
 
