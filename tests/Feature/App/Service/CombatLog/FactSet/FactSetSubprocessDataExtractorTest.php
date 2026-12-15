@@ -42,6 +42,7 @@ use App\Service\Season\SeasonServiceInterface;
 use ArrayObject;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use RuntimeException;
 use Tests\TestCases\PublicTestCase;
 use UnexpectedValueException;
 
@@ -217,6 +218,60 @@ final class FactSetSubprocessDataExtractorTest extends PublicTestCase
 
         // Assert - NpcWorth's insertOrIgnore skips a retried file's rows, the plain inserts would store them twice
         $this->assertSame([NpcWorthFacts::EXTRACTOR, EncounterMechanicFacts::EXTRACTOR, WalkGraphFacts::EXTRACTOR], $calls->getArrayCopy());
+    }
+
+    #[Test]
+    public function apply_givenAWalkGraphInsertThatFailsOnce_storesEachEncounterAttemptOnceAfterTheRetry(): void
+    {
+        // Arrange - the walk graph write fails after the encounter rows were inserted, then the job retries the file
+        $dungeonId = Dungeon::query()->orderBy('id')->firstOrFail()->id;
+        $applier   = new FactSetApplier(
+            new class() extends WalkGraphFactsPersister {
+                private bool $failed = false;
+
+                public function __construct()
+                {
+                    parent::__construct(new CombatLogWalkGraphContributionRepository());
+                }
+
+                #[\Override]
+                public function persist(WalkGraphFacts $facts, string $combatLogFilePath): void
+                {
+                    if (!$this->failed) {
+                        $this->failed = true;
+
+                        throw new RuntimeException('walk graph insert failed');
+                    }
+
+                    parent::persist($facts, $combatLogFilePath);
+                }
+            },
+            new EncounterMechanicFactsPersister(new CombatLogEncounterObservationRepository()),
+            new NpcWorthFactsPersister(new CombatLogNpcWorthObservationRepository(), new CombatLogPullObservationRepository()),
+        );
+        $attempt = ['affix_ids' => null, 'data' => '{}', 'dungeon_id' => $dungeonId, 'duration_ms' => 5, 'encounter_id' => 3_208, 'key_level' => null];
+        $factSet = new FactSet(
+            new NpcWorthFacts([], []),
+            new WalkGraphFacts([['ui_map_id' => 9_995_853, 'edge_count' => 1, 'edges' => [WalkGrid::edgeKey(0, 0, 1, 0)]]]),
+            new EncounterMechanicFacts([$attempt + ['success' => false], $attempt + ['success' => true]]),
+        );
+
+        // Act
+        try {
+            $applier->apply($factSet, self::COMBAT_LOG_PATH, static fn() => null);
+            $this->fail('The first attempt should have failed');
+        } catch (RuntimeException $exception) {
+            $this->assertSame('walk graph insert failed', $exception->getMessage());
+        }
+
+        $applier->apply($factSet, self::COMBAT_LOG_PATH, static fn() => null);
+
+        // Assert
+        $this->assertSame(
+            [false, true],
+            CombatLogEncounterObservation::query()->where('combat_log_path', self::COMBAT_LOG_PATH)->orderBy('id')->pluck('success')->all(),
+        );
+        $this->assertSame(1, CombatLogWalkGraphContribution::query()->where('combat_log_path', self::COMBAT_LOG_PATH)->count());
     }
 
     #[Test]
