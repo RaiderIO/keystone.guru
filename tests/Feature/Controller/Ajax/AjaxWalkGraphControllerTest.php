@@ -48,10 +48,10 @@ final class AjaxWalkGraphControllerTest extends PublicTestCase
     }
 
     #[Test]
-    public function show_givenUserAndFloorWithGraph_returnsSegments(): void
+    public function show_givenAdminAndFloorWithGraph_returnsSegments(): void
     {
         // Arrange
-        $user  = $this->createUser(Role::ROLE_USER);
+        $user  = $this->createUser(Role::ROLE_ADMIN);
         $floor = $this->createFloor();
         WalkGraph::factory()->create([
             'ui_map_id' => self::UI_MAP_ID,
@@ -80,10 +80,10 @@ final class AjaxWalkGraphControllerTest extends PublicTestCase
     }
 
     #[Test]
-    public function show_givenUserAndFloorWithoutGraph_returnsNoSegments(): void
+    public function show_givenAdminAndFloorWithoutGraph_returnsNoSegments(): void
     {
         // Arrange
-        $user  = $this->createUser(Role::ROLE_USER);
+        $user  = $this->createUser(Role::ROLE_ADMIN);
         $floor = $this->createFloor();
 
         try {
@@ -102,18 +102,77 @@ final class AjaxWalkGraphControllerTest extends PublicTestCase
     }
 
     #[Test]
-    public function show_givenGuestAndFloorWithoutGraph_returnsNoSegments(): void
+    public function show_givenGuestAndFloorWithGraph_returnsForbidden(): void
     {
         // Arrange
         $floor = $this->createFloor();
+        WalkGraph::factory()->create([
+            'ui_map_id' => self::UI_MAP_ID,
+            'run_count' => 20,
+            'edges'     => WalkGrid::encodeEdgeCounts([
+                $this->edgeKey(10, 10, 11, 10) => 3,
+                $this->edgeKey(11, 10, 12, 10) => 3,
+            ]),
+        ]);
 
         // Act
         $response = $this->get(route('ajax.floor.walkgraph', ['floor' => $floor->id]));
 
         // Assert
+        $response->assertForbidden();
+        $response->assertJsonMissingPath('segments');
+    }
+
+    #[Test]
+    public function show_givenPlainUserAndFloorWithGraph_returnsForbidden(): void
+    {
+        // Arrange
+        $user  = $this->createUser(Role::ROLE_USER);
+        $floor = $this->createFloor();
+        WalkGraph::factory()->create([
+            'ui_map_id' => self::UI_MAP_ID,
+            'run_count' => 20,
+            'edges'     => WalkGrid::encodeEdgeCounts([
+                $this->edgeKey(10, 10, 11, 10) => 3,
+                $this->edgeKey(11, 10, 12, 10) => 3,
+            ]),
+        ]);
+
+        try {
+            $this->be($user);
+
+            // Act
+            $response = $this->get(route('ajax.floor.walkgraph', ['floor' => $floor->id]));
+
+            // Assert
+            $response->assertForbidden();
+            $response->assertJsonMissingPath('segments');
+        } finally {
+            $this->deleteUser($user);
+        }
+    }
+
+    #[Test]
+    public function area_givenGuestAndFloorWithGraph_returnsRings(): void
+    {
+        // Arrange
+        $floor = $this->createFloor();
+        WalkGraph::factory()->create([
+            'ui_map_id' => self::UI_MAP_ID,
+            'run_count' => 20,
+            'edges'     => WalkGrid::encodeEdgeCounts([
+                $this->edgeKey(10, 10, 11, 10) => 3,
+                $this->edgeKey(11, 10, 12, 10) => 3,
+            ]),
+        ]);
+
+        // Act
+        $response = $this->get(route('ajax.floor.walkgraph.area', ['floor' => $floor->id]));
+
+        // Assert
         $response->assertOk();
-        $response->assertJsonPath('run_count', 0);
-        $response->assertJsonCount(0, 'segments');
+        $response->assertJsonPath('run_count', 20);
+        $response->assertJsonCount(1, 'rings');
     }
 
     #[Test]
@@ -252,10 +311,10 @@ final class AjaxWalkGraphControllerTest extends PublicTestCase
     }
 
     #[Test]
-    public function show_givenUserAndFacadeFloorOnAGraphedUiMap_returnsNoSegments(): void
+    public function show_givenAdminAndFacadeFloorOnAGraphedUiMap_returnsNoSegments(): void
     {
         // Arrange - the facade floor itself sits on the graphed ui map, so only its being a facade keeps it empty
-        $user            = $this->createUser(Role::ROLE_USER);
+        $user            = $this->createUser(Role::ROLE_ADMIN);
         [, $facadeFloor] = $this->createFacade();
         $facadeFloor->update([
             'ui_map_id'    => self::UI_MAP_ID,
