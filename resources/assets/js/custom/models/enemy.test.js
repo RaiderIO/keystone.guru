@@ -1,4 +1,5 @@
-import {MAP_OBJECT_GROUP_ENEMY} from '../constants.js';
+import {MAP_OBJECT_GROUP_ENEMY, c} from '../constants.js';
+import {AdminEnemy as RealAdminEnemy} from '../admin/adminenemy.js';
 import {DungeonMap} from '../dungeonmap.js';
 import {MapContextDungeonRoute} from '../mapcontext/mapcontextdungeonroute.js';
 import {Enemy} from './enemy.ts';
@@ -924,5 +925,65 @@ describe('Enemy#getVisualData worth score', () => {
         // Assert
         expect(calls).toEqual([[42, 12]]);
         expect(visualData.info.map((info) => info.key)).not.toContain('js.sidebar_enemy_worth_score_label');
+    });
+});
+
+describe('AdminEnemy#bindTooltip worth score', () => {
+    beforeEach(() => {
+        vi.spyOn(c.map.enemy, 'calculateSize').mockReturnValue(1);
+        global.Handlebars.templates.map_enemy_tooltip_template = (data) => JSON.stringify({
+            worth_score_label: data.worth_score_label,
+            worth_score: data.worth_score,
+        });
+    });
+
+    /**
+     * Runs the real AdminEnemy#bindTooltip() on a bare admin enemy and returns what it handed the template.
+     * @param {Object|null} worthScore What the map context answers for the enemy's npc
+     */
+    function bindAdminTooltip(worthScore) {
+        vi.stubGlobal('getState', () => makeFakeState({
+            getNpcHealth: () => 1000,
+            getNpcsMinHealth: () => 1,
+            getNpcsMaxHealth: () => 2,
+            getGameVersionById: () => ({name: 'retail'}),
+            getNpcWorthScore: () => worthScore,
+        }));
+        const layer = makeFakeLayer();
+        const adminEnemy = Object.create(RealAdminEnemy.prototype);
+        Object.assign(adminEnemy, {
+            layer: layer,
+            npc: {id: 42, name: 'Scored npc', npc_healths: []},
+            enemy_forces: 0,
+            enemy_forces_override: null,
+            enemy_pack_id: null,
+            enemy_patrol_id: null,
+            visual: null,
+            unbindTooltip: () => {},
+        });
+
+        adminEnemy.bindTooltip();
+
+        return JSON.parse(layer.getTooltip().text);
+    }
+
+    test('bindTooltip_givenAWorthScore_passesItsRowToTheTemplate', () => {
+        // Arrange
+        const worthScore = {key_level_min: 7, key_level_max: 11, score: 1.2, kill_rate: 0.8, wipe_rate: null};
+
+        // Act
+        const data = bindAdminTooltip(worthScore);
+
+        // Assert
+        expect(data.worth_score_label).toBe('js.sidebar_enemy_worth_score_label');
+        expect(data.worth_score).toContain('+1.2</span>');
+    });
+
+    test('bindTooltip_givenNoWorthScore_passesNoRow', () => {
+        // Act
+        const data = bindAdminTooltip(null);
+
+        // Assert
+        expect(data.worth_score).toBeNull();
     });
 });
