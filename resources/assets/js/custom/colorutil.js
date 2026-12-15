@@ -1,6 +1,3 @@
-// @ts-nocheck
-
-
 export const randomColor = () => {
     function c() {
         let hex = Math.floor(Math.random() * 256).toString(16);
@@ -78,7 +75,7 @@ export function _componentToHex(c) {
 }
 
 /**
- * @param {{r: int, g: int, b: int, a: int}} rgb
+ * @param {{r: number, g: number, b: number, a?: number}} rgb
  * @returns {string}
  */
 export function rgbToHex(rgb) {
@@ -88,7 +85,7 @@ export function rgbToHex(rgb) {
 /**
  * Parse an RGB string (such as rgba(171, 212, 115, 255)) to a parsed object.
  * @param rgbaString
- * @returns {{r: int, g: int, b: int, a: int}}
+ * @returns {{r: number, g: number, b: number, a: number}}
  */
 export function parseRgba(rgbaString) {
     let split = rgbaString.replace('rgba(', '').replace(')', '').replace(' ', '').split(',');

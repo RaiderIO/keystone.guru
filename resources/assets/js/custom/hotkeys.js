@@ -1,4 +1,3 @@
-// @ts-nocheck
 import {DungeonMap} from './dungeonmap.js';
 import {Signalable} from './signalable.js';
 
@@ -56,7 +55,7 @@ export class Hotkeys extends Signalable {
 
     /**
      * Whether a keyboard event should be left alone because the user is typing or has a dialog open.
-     * @param {KeyboardEvent|jQuery.Event} keyEvent
+     * @param {KeyboardEvent|JQuery.KeyDownEvent} keyEvent
      * @returns {boolean}
      * @private
      */
@@ -70,7 +69,7 @@ export class Hotkeys extends Signalable {
 
     /**
      * Called whenever a key was pressed anywhere on the page.
-     * @param {KeyboardEvent|jQuery.Event} keyEvent
+     * @param {KeyboardEvent|JQuery.KeyDownEvent} keyEvent
      */
     onKeyPressed(keyEvent) {
         console.assert(this instanceof Hotkeys, 'this is not an instance of Hotkeys', this);
@@ -119,7 +118,7 @@ export class Hotkeys extends Signalable {
     /**
      * Modifiers must match exactly, so Ctrl+1 does not trigger a tool bound to `1`.
      * @param {String} chord
-     * @param {KeyboardEvent|jQuery.Event} keyEvent
+     * @param {KeyboardEvent|JQuery.KeyDownEvent} keyEvent
      * @returns {boolean}
      */
     static matchesChord(chord, keyEvent) {
@@ -134,7 +133,7 @@ export class Hotkeys extends Signalable {
 
     /**
      * @param {DrawTool[]} tools
-     * @param {KeyboardEvent|jQuery.Event} keyEvent
+     * @param {KeyboardEvent|JQuery.KeyDownEvent} keyEvent
      * @returns {DrawTool|null}
      */
     static findToolForKeyEvent(tools, keyEvent) {

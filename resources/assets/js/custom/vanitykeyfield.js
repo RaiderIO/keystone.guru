@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * Inline validation of a custom URL (vanity key) input, mirroring App\Rules\VanityKeyRule. Whether a key is
  * already taken is only known to the server.
@@ -28,7 +27,7 @@ export class VanityKeyField {
      * @returns {VanityKeyField[]}
      */
     static bindAll(root = document) {
-        return Array.from(root.querySelectorAll('input[data-vanity-key-min-length]')).map(input => {
+        return Array.from(/** @type {NodeListOf<HTMLInputElement>} */ (root.querySelectorAll('input[data-vanity-key-min-length]'))).map(input => {
             let field = new VanityKeyField(input);
             field.bind();
             return field;
@@ -64,7 +63,7 @@ export class VanityKeyField {
         }
 
         if (key.length < minLength || key.length > maxLength) {
-            return lang.get('js.vanity_key_length', {min: minLength, max: maxLength});
+            return lang.get('js.vanity_key_length', {min: String(minLength), max: String(maxLength)});
         }
 
         if (reservedKeys.includes(key)) {
