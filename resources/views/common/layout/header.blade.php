@@ -138,42 +138,42 @@ $dungeonEntries[] = [
 $compendiumContextDungeon = app(RequestViewContextInterface::class)->getCurrentDungeonContext();
 $compendiumEntries        = [
     [
-        'route'       => route('compendium.index'),
+        'route'       => route('compendium.index', ['gameVersion' => $currentUserGameVersion]),
         'fa'          => 'fas fa-book-open',
         'text'        => __('view_common.layout.header.compendium_overview'),
         'description' => __('view_common.layout.header.compendium_overview_description'),
         'strict'      => true,
     ],
     [
-        'route'       => route('npc.compendium.index.dungeon', ['dungeon' => $compendiumContextDungeon]),
+        'route'       => route('npc.compendium.index.dungeon', ['gameVersion' => $currentUserGameVersion, 'dungeon' => $compendiumContextDungeon]),
         'fa'          => 'fas fa-dragon',
         'text'        => __('view_common.layout.header.npc_compendium'),
         'description' => __('view_common.layout.header.npc_compendium_description'),
         'strict'      => true,
     ],
     [
-        'route'       => route('spell.compendium.index.dungeon', ['dungeon' => $compendiumContextDungeon]),
+        'route'       => route('spell.compendium.index.dungeon', ['gameVersion' => $currentUserGameVersion, 'dungeon' => $compendiumContextDungeon]),
         'fa'          => 'fas fa-magic',
         'text'        => __('view_common.layout.header.spell_compendium'),
         'description' => __('view_common.layout.header.spell_compendium_description'),
         'strict'      => true,
     ],
     [
-        'route'       => route('compendium.class.index'),
+        'route'       => route('compendium.class.index', ['gameVersion' => $currentUserGameVersion]),
         'fa'          => 'fas fa-hat-wizard',
         'text'        => __('view_common.layout.header.class_compendium'),
         'description' => __('view_common.layout.header.class_compendium_description'),
         'strict'      => true,
     ],
     [
-        'route'       => route('compendium.tuning.index'),
+        'route'       => route('compendium.tuning.index', ['gameVersion' => $currentUserGameVersion]),
         'fa'          => 'fas fa-balance-scale',
         'text'        => __('view_common.layout.header.compendium_tuning'),
         'description' => __('view_common.layout.header.compendium_tuning_description'),
         'strict'      => true,
     ],
     [
-        'route'       => route('compendium.activity.index'),
+        'route'       => route('compendium.activity.index', ['gameVersion' => $currentUserGameVersion]),
         'fa'          => 'fas fa-stream',
         'text'        => __('view_common.layout.header.compendium_activity'),
         'description' => __('view_common.layout.header.compendium_activity_description'),

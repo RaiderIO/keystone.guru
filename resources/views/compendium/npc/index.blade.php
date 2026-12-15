@@ -33,8 +33,8 @@ use Illuminate\Support\Collection;
                 ])
 
             const skullIconUrl = '{{ ksgAssetImage('mapicon/raid_marker_skull.png') }}';
-            const npcShowBaseUrl = '{{ url('/compendium/npc') }}';
-            const spellShowBaseUrl = '{{ url('/compendium/spell') }}';
+            const npcShowBaseUrl = '{{ route('npc.compendium.index') }}';
+            const spellShowBaseUrl = '{{ route('spell.compendium.index') }}';
             const npcTemplate = Handlebars.templates['npc'];
             const spellTemplate = Handlebars.templates['spell_template'];
             // The dungeon in the URL is what this page is about; the filter below is only a way to
@@ -124,7 +124,7 @@ use Illuminate\Support\Collection;
             // hold something that is not a dungeon id (the select can emit season/expansion
             // options), fall back to just reloading the table.
             const dungeonSlugsById = @json($dungeonSlugsById);
-            const dungeonBaseUrl = '{{ url('/compendium/dungeon') }}';
+            const dungeonBaseUrl = '{{ route('compendium.index') }}/dungeon';
 
             $('#compendium_filter_dungeon').on('change', function () {
                 const dungeonSlug = dungeonSlugsById[$(this).val()];
