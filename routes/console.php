@@ -24,6 +24,7 @@ $commands[] = Schedule::command('combatlog:pruneencounterobservations')->daily()
 $commands[] = Schedule::command('combatlog:pruneworthobservations')->daily();
 $commands[] = Schedule::command('combatlog:buildwalkgraphs')->dailyAt('04:00');
 $commands[] = Schedule::command('combatlog:buildencountermechanics')->dailyAt('04:30');
+$commands[] = Schedule::command('combatlog:buildnpcworthmetrics')->dailyAt('05:05');
 $commands[] = Schedule::command('combatlog:pruneenemyresolutions')->daily();
 if (in_array($appType, [
     'staging',

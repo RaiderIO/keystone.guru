@@ -221,6 +221,8 @@ use App\Service\Npc\NpcEncounterMechanicService;
 use App\Service\Npc\NpcEncounterMechanicServiceInterface;
 use App\Service\Npc\NpcService;
 use App\Service\Npc\NpcServiceInterface;
+use App\Service\Npc\NpcWorthMetricService;
+use App\Service\Npc\NpcWorthMetricServiceInterface;
 use App\Service\Patreon\PatreonApiService;
 use App\Service\Patreon\PatreonApiServiceInterface;
 use App\Service\Patreon\PatreonDiagnosticsService;
@@ -420,6 +422,7 @@ class KeystoneGuruServiceProvider extends ServiceProvider
         $this->app->bind(SpellCompendiumServiceInterface::class, SpellCompendiumService::class);
         $this->app->bind(NpcServiceInterface::class, NpcService::class);
         $this->app->bind(NpcEncounterMechanicServiceInterface::class, NpcEncounterMechanicService::class);
+        $this->app->bind(NpcWorthMetricServiceInterface::class, NpcWorthMetricService::class);
         $this->app->bind(HealthCheckServiceInterface::class, HealthCheckService::class);
 
         // Depends on CacheService

@@ -2,12 +2,15 @@
 
 use App\Models\Npc\Npc;
 use App\Models\Npc\NpcHealth;
+use App\Models\Npc\NpcWorthMetric;
 use App\Service\Compendium\Dtos\NpcEncounterMechanics;
+use Illuminate\Support\Collection;
 
 /**
  * @var Npc                   $npc
  * @var NpcHealth|null        $currentNpcHealth
  * @var NpcEncounterMechanics $encounterMechanics
+ * @var Collection<int, NpcWorthMetric> $worthMetrics
  */
 ?>
 @extends('layouts.sitepage', [
@@ -50,6 +53,19 @@ use App\Service\Compendium\Dtos\NpcEncounterMechanics;
             </div>
             <div>
                 @include('compendium.npc.sections.encounter_mechanics')
+            </div>
+        </div>
+    @endif
+
+    @if($worthMetrics->isNotEmpty())
+        <div class="compendium_record_section">
+            <div class="compendium_record_label">
+                {{ __('view_compendium.npc.sections.worth_metrics.title') }}
+                <i class="fas fa-info-circle ms-1" data-bs-toggle="tooltip" data-bs-placement="top"
+                   title="{{ __('view_compendium.npc.sections.worth_metrics.tooltip') }}"></i>
+            </div>
+            <div>
+                @include('compendium.npc.sections.worth_metrics')
             </div>
         </div>
     @endif

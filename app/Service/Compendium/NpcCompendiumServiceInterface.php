@@ -6,6 +6,7 @@ use App\Models\CombatLog\CombatLogNpcEvent;
 use App\Models\CombatLog\CombatLogSpellEvent;
 use App\Models\Dungeon;
 use App\Models\Npc\Npc;
+use App\Models\Npc\NpcWorthMetric;
 use App\Service\Compendium\Dtos\NpcEncounterMechanics;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Carbon;
@@ -26,6 +27,14 @@ interface NpcCompendiumServiceInterface
      * encounters the NPC is a boss of, and what the NPC itself is in the encounters it is no boss of.
      */
     public function getEncounterMechanics(Npc $npc): NpcEncounterMechanics;
+
+    /**
+     * The combat-log metrics of killing the NPC per dungeon and key level bracket, for the brackets with at least
+     * keystoneguru.combat_log_worth_observations.metrics.min_runs runs, ordered by dungeon and bracket.
+     *
+     * @return Collection<int, NpcWorthMetric>
+     */
+    public function getWorthMetrics(Npc $npc): Collection;
 
     /**
      * Get paginated list of distinct dates that have activity events for the given dungeon, sorted descending.

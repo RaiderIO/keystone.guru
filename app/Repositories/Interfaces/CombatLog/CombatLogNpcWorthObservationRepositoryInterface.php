@@ -6,6 +6,7 @@ use App\Models\CombatLog\CombatLogNpcWorthObservation;
 use App\Repositories\BaseRepositoryInterface;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
+use Illuminate\Support\LazyCollection;
 
 /**
  * @method CombatLogNpcWorthObservation                  create(array<string, mixed> $attributes)
@@ -34,4 +35,25 @@ interface CombatLogNpcWorthObservationRepositoryInterface extends BaseRepository
      * @return int                        the number of inserted rows
      */
     public function insertOrIgnore(array $rows): int;
+
+    /**
+     * The ids of every dungeon with at least one observation.
+     *
+     * @return Collection<int, int>
+     */
+    public function getDungeonIds(): Collection;
+
+    /**
+     * One entry per combat log file and run index of the dungeon, with the highest key level its rows recorded.
+     *
+     * @return Collection<int, array{run_key: string, combat_log_path: string, run_index: int, key_level: int|null}>
+     */
+    public function getRunFiles(int $dungeonId): Collection;
+
+    /**
+     * Every observation of the dungeon, oldest first, read in chunks.
+     *
+     * @return LazyCollection<int, CombatLogNpcWorthObservation>
+     */
+    public function lazyForDungeon(int $dungeonId): LazyCollection;
 }
