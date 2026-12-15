@@ -1,5 +1,5 @@
 import {NUMBER_STYLE_ENEMY_FORCES, NUMBER_STYLE_PERCENTAGE} from '../constants.js';
-import {EnemyForcesCheckpoint} from '../models/enemyforcescheckpoint.js';
+import {EnemyForcesCheckpoint} from '../models/enemyforcescheckpoint.ts';
 import {EnemyForcesCheckpointVisual, LeafletEnemyForcesCheckpointIcon} from './enemyforcescheckpointvisual.js';
 
 // The satellite pill is drawn for a floor a checkpoint has members on but is not anchored to. It is

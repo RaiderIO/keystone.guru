@@ -2,7 +2,7 @@
 import {NUMBER_STYLE_ENEMY_FORCES} from '../../constants.js';
 import {DungeonMap} from '../../dungeonmap.js';
 import {Enemy} from '../../models/enemy.js';
-import {EnemyForcesCheckpoint} from '../../models/enemyforcescheckpoint.js';
+import {EnemyForcesCheckpoint} from '../../models/enemyforcescheckpoint.ts';
 import {LeafletKillZoneIconEditMode} from '../../models/killzone.js';
 import {StateManager} from '../../statemanager.js';
 import {getFormattedPercentage, getHandlebarsDefaultVariables} from '../../util.js';

@@ -1,11 +1,11 @@
-import {DungeonFloorSwitchMarker} from '../models/dungeonfloorswitchmarker.js';
+import {DungeonFloorSwitchMarker} from '../models/dungeonfloorswitchmarker.ts';
 
 export class AdminDungeonFloorSwitchMarker extends DungeonFloorSwitchMarker {
 
     /**
      *
      * @param map
-     * @param {L.Layer} layer
+     * @param {L.Marker|null} layer
      */
     constructor(map, layer) {
         super(map, layer);

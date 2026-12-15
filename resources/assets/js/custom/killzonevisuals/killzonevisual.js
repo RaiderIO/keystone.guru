@@ -11,11 +11,11 @@ import {KillZoneGeometry} from './killzonegeometry.js';
  * @typedef {Object} KillZoneVisualOwner
  * @property {Number} id Matched against the map object of the current {@see EnemySelection} to tell whether the pull
  * is selected, and handed to the map state a click starts
- * @property {function(): L.LayerGroup} getVisualLayerGroup The layer group the outline is added to
- * @property {function(): {latLngs: Array, labelDirection: String}} getVisualPoints See {@see KillZoneGeometry.getPoints}
- * @property {function(): Number} getVisualMargin How far the outline lies outside its points
- * @property {function(): Object} getVisualPolygonOptions Leaflet path options of the outline
- * @property {function(): {text: String, color: String, spells: Spell[]}} getVisualLabel The pull's label
+ * @property {() => L.LayerGroup} getVisualLayerGroup The layer group the outline is added to
+ * @property {() => {latLngs: Array, labelDirection: String}} getVisualPoints See {@see KillZoneGeometry.getPoints}
+ * @property {() => Number} getVisualMargin How far the outline lies outside its points
+ * @property {() => Object} getVisualPolygonOptions Leaflet path options of the outline
+ * @property {() => {text: String, color: String, spells: Spell[]}} getVisualLabel The pull's label
  */
 
 /**

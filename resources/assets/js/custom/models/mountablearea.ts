@@ -1,8 +1,8 @@
-// @ts-nocheck
 import {MOVEMENT_SPEED_MOUNTED, c} from '../constants.js';
+import {DungeonMap} from '../dungeonmap.js';
 import {MapContextMappingVersionEdit} from '../mapcontext/mapcontextmappingversionedit.js';
 import {Attribute} from './attribute.ts';
-import {HullPolyline} from './hullpolyline.js';
+import {HullPolyline} from './hullpolyline.ts';
 
 // $(function () {
 L.Draw.MountableArea = L.Draw.Polygon.extend({
@@ -10,7 +10,7 @@ L.Draw.MountableArea = L.Draw.Polygon.extend({
         TYPE: 'mountablearea'
     },
     options: {},
-    initialize: function (map, options) {
+    initialize: function (this: any, map: InstanceType<typeof L.DrawMap>, options: object) {
         // Save the type so super can fire, need to do this as cannot do this.TYPE :(
         this.type = L.Draw.MountableArea.TYPE;
 
@@ -20,13 +20,12 @@ L.Draw.MountableArea = L.Draw.Polygon.extend({
 
 // });
 
-/**
- * @property {Number} floor_id
- * @property {Number|null} speed
- * @property {Object} polyline
- */
 export class MountableArea extends HullPolyline {
-    constructor(map, layer) {
+    declare floor_id: number;
+    declare speed: number | null;
+    declare group: unknown;
+
+    constructor(map: DungeonMap, layer: L.Polyline | null) {
         super(map, layer, {name: 'mountablearea', has_route_model_binding: true});
 
         this.group = null;
@@ -36,7 +35,7 @@ export class MountableArea extends HullPolyline {
     /**
      * @inheritDoc
      */
-    _getAttributes(force) {
+    _getAttributes(force?: boolean): Attribute[] {
         console.assert(this instanceof MountableArea, 'this was not a MountableArea', this);
 
         if (this._cachedAttributes !== null && !force) {
@@ -58,14 +57,14 @@ export class MountableArea extends HullPolyline {
      * @returns {string}
      * @protected
      */
-    _getPolylineColorDefault() {
+    _getPolylineColorDefault(): string {
         return c.map.mountablearea.color;
     }
 
     /**
      * @inheritDoc
      */
-    _getPolylineWeightDefault() {
+    _getPolylineWeightDefault(): number {
         return c.map.mountablearea.polygonOptions.weight;
     }
 
@@ -73,14 +72,14 @@ export class MountableArea extends HullPolyline {
      * Mountable areas are always drawn in the same colour.
      * @inheritDoc
      */
-    _isColorEditable() {
+    _isColorEditable(): boolean {
         return false;
     }
 
     /**
      * @inheritDoc
      **/
-    loadRemoteMapObject(remoteMapObject, parentAttribute = null) {
+    loadRemoteMapObject(remoteMapObject: Record<string, any> | null, parentAttribute: Attribute | null = null): void {
         super.loadRemoteMapObject(remoteMapObject, parentAttribute);
 
         // The nested polyline is loaded through this same method; build the hull once, for the area itself
@@ -89,7 +88,7 @@ export class MountableArea extends HullPolyline {
         }
     }
 
-    isEditableByPopup() {
+    isEditableByPopup(): boolean {
         return false;
     }
 
@@ -97,7 +96,7 @@ export class MountableArea extends HullPolyline {
      * The area's own vertices.
      * @inheritDoc
      */
-    _getHullPoints() {
+    _getHullPoints(): number[][] {
         console.assert(this instanceof MountableArea, 'this is not a MountableArea', this);
 
         return this.getVertices().map(latLng => [latLng.lat, latLng.lng]);
@@ -106,42 +105,42 @@ export class MountableArea extends HullPolyline {
     /**
      * @inheritDoc
      */
-    _getHullMargin() {
+    _getHullMargin(): number {
         return c.map.mountablearea.margin;
     }
 
     /**
      * @inheritDoc
      */
-    _getHullArcSegments() {
+    _getHullArcSegments(): (hullPointCount: number) => number {
         return c.map.mountablearea.arcSegments;
     }
 
     /**
      * @inheritDoc
      */
-    _getHullPolygonOptions() {
+    _getHullPolygonOptions(): L.PolylineOptions {
         return c.map.mountablearea.polygonOptions;
     }
 
     /**
      * @inheritDoc
      */
-    _getHullMapObjectGroup() {
+    _getHullMapObjectGroup(): MapObjectGroup | null {
         return this.map.mapObjectGroupManager.getMountableAreaMapObjectGroup();
     }
 
-    bindTooltip() {
+    bindTooltip(): void {
         super.bindTooltip();
 
         if (this.layer !== null) {
-            let displayText = lang.get('js.mountablearea_tooltip_label', {speed: this.speed ?? MOVEMENT_SPEED_MOUNTED});
+            let displayText = lang.get('js.mountablearea_tooltip_label', {speed: (this.speed ?? MOVEMENT_SPEED_MOUNTED) as unknown as string});
 
             this.visual.bindLabel(displayText.trim());
         }
     }
 
-    toString() {
+    toString(): string {
         console.assert(this instanceof MountableArea, 'this is not a MountableArea', this);
 
         return 'Mountable area-' + this.id;

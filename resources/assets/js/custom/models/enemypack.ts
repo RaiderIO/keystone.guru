@@ -1,12 +1,14 @@
-// @ts-nocheck
 import {c} from '../constants.js';
+import {DungeonMap} from '../dungeonmap.js';
 import {MapContextMappingVersionEdit} from '../mapcontext/mapcontextmappingversionedit.js';
 import {EnemyPackVisual} from '../polylinevisuals/enemypackvisual.js';
 import {StateManager} from '../statemanager.js';
 import {getFormattedPercentage} from '../util.js';
 import {Attribute} from './attribute.ts';
-import {HullPolyline} from './hullpolyline.js';
+import {HullPolyline} from './hullpolyline.ts';
 import {MapObject} from './mapobject.ts';
+import type {Enemy} from './enemy.js';
+import type {Floor} from '../../types/mapping.d.ts';
 
 // $(function () {
 L.Draw.EnemyPack = L.Draw.Polygon.extend({
@@ -14,7 +16,7 @@ L.Draw.EnemyPack = L.Draw.Polygon.extend({
         TYPE: 'enemypack'
     },
     options: {},
-    initialize: function (map, options) {
+    initialize: function (this: any, map: InstanceType<typeof L.DrawMap>, options: object) {
         // Save the type so super can fire, need to do this as cannot do this.TYPE :(
         this.type = L.Draw.EnemyPack.TYPE;
 
@@ -23,19 +25,18 @@ L.Draw.EnemyPack = L.Draw.Polygon.extend({
 });
 
 // });
-/**
- * @property {Number} floor_id
- * @property {Number|null} group
- * @property {String} label
- * @property {Object} polyline
- */
 export class EnemyPack extends HullPolyline {
     static SIGNALS = Object.freeze({
         ...HullPolyline.SIGNALS,
         ENEMYPACK_CLICKED: 'enemypack:clicked',
     });
 
-    constructor(map, layer) {
+    declare visual: EnemyPackVisual;
+    declare floor_id: number;
+    declare group: number | null;
+    declare rawEnemies: {id: number}[];
+
+    constructor(map: DungeonMap, layer: L.Polyline | null) {
         super(map, layer, {name: 'enemypack', has_route_model_binding: true});
 
         this.group = null;
@@ -51,21 +52,21 @@ export class EnemyPack extends HullPolyline {
      * @returns {string}
      * @protected
      */
-    _getPolylineColorDefault() {
+    _getPolylineColorDefault(): string {
         return c.map.enemypack.defaultColor();
     }
 
     /**
      * @inheritDoc
      */
-    _getPolylineWeightDefault() {
+    _getPolylineWeightDefault(): number {
         return c.map.enemypack.polygonOptions.weight;
     }
 
     /**
      * @inheritDoc
      */
-    _getAttributes(force) {
+    _getAttributes(force?: boolean): Attribute[] {
         console.assert(this instanceof EnemyPack, 'this was not an EnemyPack', this);
 
         if (this._cachedAttributes !== null && !force) {
@@ -94,10 +95,10 @@ export class EnemyPack extends HullPolyline {
                 clicked: function (e) {
                     self.map.leafletMap.closePopup();
 
-                    let enemyMapObjectGroup = self.map.mapObjectGroupManager.getEnemyMapObjectGroup();
+                    let enemyMapObjectGroup = self.map.mapObjectGroupManager.getEnemyMapObjectGroup()!;
 
                     for (let key in enemyMapObjectGroup.objects) {
-                        let enemy = enemyMapObjectGroup.objects[key];
+                        let enemy = enemyMapObjectGroup.objects[key] as Enemy & {enemy_pack_id: number | null, skippable: boolean};
 
                         // Detach all enemies from this pack if it's deleted
                         if (enemy.enemy_pack_id === self.id) {
@@ -115,7 +116,7 @@ export class EnemyPack extends HullPolyline {
      * @param triggeredEvent
      * @private
      */
-    _onEnemyVisibilityToggled(triggeredEvent) {
+    _onEnemyVisibilityToggled(triggeredEvent: unknown): void {
         console.assert(this instanceof EnemyPack, 'this is not an EnemyPack', this);
 
         this._updateHullLayer();
@@ -124,18 +125,18 @@ export class EnemyPack extends HullPolyline {
     /**
      * @inheritDoc
      **/
-    loadRemoteMapObject(remoteMapObject, parentAttribute = null) {
+    loadRemoteMapObject(remoteMapObject: Record<string, any> | null, parentAttribute: Attribute | null = null): void {
         super.loadRemoteMapObject(remoteMapObject, parentAttribute);
 
         // The nested polyline is loaded through this same method; only the pack itself carries its enemies
         if (parentAttribute === null && !(getState().getMapContext() instanceof MapContextMappingVersionEdit)) {
             // Re-set the layer now that we know of the raw enemies
-            this.setRawEnemies(remoteMapObject.enemies);
+            this.setRawEnemies(remoteMapObject!.enemies);
             this._updateHullLayer();
         }
     }
 
-    isEditableByPopup() {
+    isEditableByPopup(): boolean {
         return false;
     }
 
@@ -143,13 +144,13 @@ export class EnemyPack extends HullPolyline {
      * Sets the raw enemies.
      * @param rawEnemies
      */
-    setRawEnemies(rawEnemies) {
+    setRawEnemies(rawEnemies: {id: number}[]): void {
         console.assert(this instanceof EnemyPack, 'this is not an EnemyPack', this);
         this.rawEnemies = rawEnemies;
-        let enemyMapObjectGroup = this.map.mapObjectGroupManager.getEnemyMapObjectGroup();
+        let enemyMapObjectGroup = this.map.mapObjectGroupManager.getEnemyMapObjectGroup()!;
         for (let i = 0; i < this.rawEnemies.length; i++) {
             let rawEnemy = this.rawEnemies[i];
-            let enemy = enemyMapObjectGroup.findMapObjectById(rawEnemy.id);
+            let enemy = enemyMapObjectGroup.findMapObjectById(rawEnemy.id) as Enemy | null;
 
             if (enemy !== null) {
                 // We're not unregging this since this will never change when in view/edit mode, only in admin mode when this code isn't triggered
@@ -166,18 +167,17 @@ export class EnemyPack extends HullPolyline {
      * The positions of the pack's visible enemies.
      * @inheritDoc
      */
-    _getHullPoints() {
+    _getHullPoints(): number[][] {
         console.assert(this instanceof EnemyPack, 'this is not an EnemyPack', this);
 
-        let enemyMapObjectGroup = this.map.mapObjectGroupManager.getEnemyMapObjectGroup();
-        let latLngs = [];
+        let enemyMapObjectGroup = this.map.mapObjectGroupManager.getEnemyMapObjectGroup()!;
+        let latLngs: number[][] = [];
         for (let i = 0; i < this.rawEnemies.length; i++) {
             let rawEnemy = this.rawEnemies[i];
-            /** @type {Enemy} */
-            let enemy = enemyMapObjectGroup.findMapObjectById(rawEnemy.id);
+            let enemy = enemyMapObjectGroup.findMapObjectById(rawEnemy.id) as Enemy | null;
 
             if (enemy !== null && enemy.layer !== null && enemy.shouldBeVisible()) {
-                let enemyLatLng = enemy.layer.getLatLng();
+                let enemyLatLng = (enemy.layer as L.Marker).getLatLng();
                 latLngs.push([enemyLatLng.lat, enemyLatLng.lng]);
             }
         }
@@ -189,8 +189,8 @@ export class EnemyPack extends HullPolyline {
      * The pack's floor may override the global margin.
      * @inheritDoc
      */
-    _getHullMargin() {
-        let floor = getState().getMapContext().getFloorById(this.floor_id);
+    _getHullMargin(): number {
+        let floor = getState().getMapContext().getFloorById(this.floor_id) as Floor | false;
 
         return (floor !== false && floor.enemy_pack_margin !== null && floor.enemy_pack_margin !== undefined) ?
             floor.enemy_pack_margin : c.map.enemypack.margin;
@@ -199,28 +199,28 @@ export class EnemyPack extends HullPolyline {
     /**
      * @inheritDoc
      */
-    _getHullArcSegments() {
+    _getHullArcSegments(): (hullPointCount: number) => number {
         return c.map.enemypack.arcSegments;
     }
 
     /**
      * @inheritDoc
      */
-    _getHullPolygonOptions() {
+    _getHullPolygonOptions(): L.PolylineOptions {
         return c.map.enemypack.polygonOptions;
     }
 
     /**
      * @inheritDoc
      */
-    _getHullMapObjectGroup() {
+    _getHullMapObjectGroup(): MapObjectGroup | null {
         return this.map.mapObjectGroupManager.getEnemyPackMapObjectGroup();
     }
 
     /**
      * @inheritDoc
      */
-    _createVisual(map) {
+    _createVisual(map: DungeonMap): EnemyPackVisual {
         return new EnemyPackVisual(map, this);
     }
 
@@ -249,7 +249,7 @@ export class EnemyPack extends HullPolyline {
     // this.decorator.addTo(this.map.leafletMap);
     // }
 
-    bindTooltip() {
+    bindTooltip(): void {
         super.bindTooltip();
 
         if (this.layer !== null) {
@@ -269,13 +269,13 @@ export class EnemyPack extends HullPolyline {
      *
      * @returns {number}
      */
-    getEnemyForces() {
+    getEnemyForces(): number {
         let result = 0;
 
-        let enemyMapObjectGroup = this.map.mapObjectGroupManager.getEnemyMapObjectGroup();
+        let enemyMapObjectGroup = this.map.mapObjectGroupManager.getEnemyMapObjectGroup()!;
         for (let i = 0; i < this.rawEnemies.length; i++) {
             let rawEnemy = this.rawEnemies[i];
-            let enemy = enemyMapObjectGroup.findMapObjectById(rawEnemy.id);
+            let enemy = enemyMapObjectGroup.findMapObjectById(rawEnemy.id) as Enemy | null;
 
             if (enemy !== null) {
                 result += enemy.getEnemyForces();
@@ -285,13 +285,13 @@ export class EnemyPack extends HullPolyline {
         return result;
     }
 
-    toString() {
+    toString(): string {
         console.assert(this instanceof EnemyPack, 'this is not an EnemyPack', this);
 
         return 'Enemy pack-' + this.id;
     }
 
-    cleanup() {
+    cleanup(): void {
         console.assert(this instanceof EnemyPack, 'this is not an EnemyPack', this);
 
         super.cleanup();

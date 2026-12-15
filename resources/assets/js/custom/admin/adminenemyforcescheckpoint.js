@@ -3,7 +3,7 @@ import {DungeonMap} from '../dungeonmap.js';
 import {EnemyForcesCheckpointEnemySelection} from '../mapstate/enemyselection/enemyforcescheckpointenemyselection.js';
 import {Attribute} from '../models/attribute.ts';
 import {Enemy} from '../models/enemy.js';
-import {EnemyForcesCheckpoint} from '../models/enemyforcescheckpoint.js';
+import {EnemyForcesCheckpoint} from '../models/enemyforcescheckpoint.ts';
 import {AdminEnemyConnections} from './adminenemyconnections.js';
 
 export class AdminEnemyForcesCheckpoint extends EnemyForcesCheckpoint {

@@ -2,7 +2,7 @@
 import {CoordinatesService} from '../coordinates/coordinatesservice.ts';
 import {MapObjectGroup} from '../mapobjectgroups/mapobjectgroup.js';
 import {Attribute} from '../models/attribute.ts';
-import {DungeonTransport} from '../models/dungeontransport.js';
+import {DungeonTransport} from '../models/dungeontransport.ts';
 import {StateManager} from '../statemanager.js';
 import {LatLng} from '../structs/latlng.ts';
 

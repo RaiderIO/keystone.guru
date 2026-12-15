@@ -1,5 +1,5 @@
 import {LeafletIconUserMousePositionUnknown, UserMousePositionVisual} from '../iconvisuals/usermousepositionvisual.js';
-import {UserMousePosition} from './usermouseposition.js';
+import {UserMousePosition} from './usermouseposition.ts';
 
 // The real Handlebars template is compiled here so the assertions cover the markup as it ships.
 const fs = require('fs');

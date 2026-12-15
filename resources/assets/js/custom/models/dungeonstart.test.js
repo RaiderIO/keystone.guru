@@ -2,7 +2,7 @@ import {c} from '../constants.js';
 import {DungeonMap} from '../dungeonmap.js';
 import {DungeonStartVisual} from '../iconvisuals/dungeonstartvisual.js';
 import {MapContextMappingVersionEdit} from '../mapcontext/mapcontextmappingversionedit.js';
-import {DungeonStart} from './dungeonstart.js';
+import {DungeonStart} from './dungeonstart.ts';
 import {VersionableMapObject} from './versionablemapobject.ts';
 
 // ---------------------------------------------------------------------------

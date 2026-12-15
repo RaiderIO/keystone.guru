@@ -1,5 +1,5 @@
 import {EnemyPatrolVisual} from '../polylinevisuals/enemypatrolvisual.js';
-import {EnemyPatrol} from './enemypatrol.js';
+import {EnemyPatrol} from './enemypatrol.ts';
 import {Polyline} from './polyline.ts';
 
 afterEach(() => {

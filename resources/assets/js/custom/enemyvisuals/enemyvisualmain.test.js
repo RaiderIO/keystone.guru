@@ -1,6 +1,6 @@
 import {AFFIX_SHROUDED, NPC_CLASSIFICATION_ID_BOSS, NPC_CLASSIFICATION_ID_FINAL_BOSS, NPC_CLASSIFICATION_ID_NORMAL, NPC_CLASSIFICATION_ID_RARE, c} from '../constants.js';
 import {MapContextDungeonRoute} from '../mapcontext/mapcontextdungeonroute.js';
-import {EnemyPatrol} from '../models/enemypatrol.js';
+import {EnemyPatrol} from '../models/enemypatrol.ts';
 import {EnemyVisualMain} from './enemyvisualmain.js';
 
 // Coverage for EnemyVisualMain#isSpeedrunRequiredNpc (#4406) - shared by the `required_npc`

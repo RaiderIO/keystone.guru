@@ -1,5 +1,5 @@
 import {c} from '../constants.js';
-import {EnemyPatrol} from '../models/enemypatrol.js';
+import {EnemyPatrol} from '../models/enemypatrol.ts';
 import {MapObject} from '../models/mapobject.ts';
 import {StateManager} from '../statemanager.js';
 import {AdminEnemyConnections} from './adminenemyconnections.js';
@@ -39,7 +39,7 @@ export class AdminEnemyPatrol extends EnemyPatrol {
             let enemyCandidate = this.enemies[index];
 
             if (enemyCandidate.shouldBeVisible()) {
-                result.push(enemyCandidate.layer.getLatLng());
+                result.push(/** @type {L.Marker} */ (enemyCandidate.layer).getLatLng());
             }
         }
 

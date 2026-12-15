@@ -24,7 +24,7 @@ export class AdminEnemyConnections {
      * for free), checkpoints to the leaflet map itself (they gate on the group's visibility manually).
      *
      * @param {L.LayerGroup|L.Map} parentLayerGroup What to attach the lines to.
-     * @param {L.LatLng} centerLatLng Where every line starts.
+     * @param {L.LatLngLiteral} centerLatLng Where every line starts.
      * @param {L.LatLng[]} enemyLatLngs Where each line ends.
      */
     draw(parentLayerGroup, centerLatLng, enemyLatLngs) {

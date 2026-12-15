@@ -76,14 +76,14 @@ export function getLeafletIcon(mapIconType, editModeEnabled, deleteModeEnabled) 
  * What an {@see IconVisual} asks of the icon it draws.
  *
  * @typedef {Object} IconVisualOwner
- * @property {function(): L.Marker|null} getVisualLayer The marker the icon is drawn on
- * @property {function(): MapIconType} getVisualMapIconType The type that decides the icon's image and size
- * @property {function(): String|null} getVisualTooltipText See {@see Icon.getVisualTooltipText}
- * @property {function(): Object} getTooltipOptions Leaflet tooltip options on top of the default direction
- * @property {function(): Boolean} isVisible
- * @property {function(): Boolean} isEditable
- * @property {function(): Boolean} isDeletable
- * @property {function()} bindTooltip Rebinds the tooltip of the icon
+ * @property {() => L.Marker|null} getVisualLayer The marker the icon is drawn on
+ * @property {() => MapIconType} getVisualMapIconType The type that decides the icon's image and size
+ * @property {() => String|null} getVisualTooltipText See {@see Icon.getVisualTooltipText}
+ * @property {() => Object} getTooltipOptions Leaflet tooltip options on top of the default direction
+ * @property {() => Boolean} isVisible
+ * @property {() => Boolean} isEditable
+ * @property {() => Boolean} isDeletable
+ * @property {() => void} bindTooltip Rebinds the tooltip of the icon
  */
 
 /**

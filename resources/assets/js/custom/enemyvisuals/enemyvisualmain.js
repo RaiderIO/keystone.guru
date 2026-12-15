@@ -1,7 +1,7 @@
 import {AFFIX_SHROUDED, NPC_CLASSIFICATION_ID_BOSS, NPC_CLASSIFICATION_ID_FINAL_BOSS, c} from '../constants.js';
 import {MapContextDungeonRoute} from '../mapcontext/mapcontextdungeonroute.js';
 import {Enemy} from '../models/enemy.js';
-import {EnemyPatrol} from '../models/enemypatrol.js';
+import {EnemyPatrol} from '../models/enemypatrol.ts';
 import {EnemyVisualIcon} from './enemyvisualicon.js';
 
 export class EnemyVisualMain extends EnemyVisualIcon {

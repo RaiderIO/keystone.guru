@@ -1,4 +1,4 @@
-import {c, type polylineDefaultColor} from '../constants.js';
+import {c} from '../constants.js';
 import {DungeonMap} from '../dungeonmap.js';
 import {PolylineVisual} from '../polylinevisuals/polylinevisual.js';
 import {Attribute} from './attribute.ts';
@@ -141,7 +141,7 @@ export class Polyline extends VersionableMapObject {
         ]);
     }
 
-    _getPolylineColorDefault(): string | typeof polylineDefaultColor {
+    _getPolylineColorDefault(): string | (() => string) {
         return c.map.polyline.defaultColor;
     }
 
@@ -265,8 +265,7 @@ export class Polyline extends VersionableMapObject {
     }
 
     _createVisual(map: DungeonMap): PolylineVisual {
-        // tsc reads PolylineVisualOwner's JSDoc typedef as a single property named '', which nothing satisfies
-        return new PolylineVisual(map, this as unknown as ConstructorParameters<typeof PolylineVisual>[1]);
+        return new PolylineVisual(map, this);
     }
 
     /**

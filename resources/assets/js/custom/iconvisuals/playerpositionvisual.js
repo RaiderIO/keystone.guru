@@ -17,7 +17,7 @@ export let LeafletIconPlayerPositionMarker = L.Marker.extend({
  * What a {@see PlayerPositionVisual} asks of the player position it draws.
  *
  * @typedef {Object} PlayerPositionVisualOwner
- * @property {function(): L.Marker|null} getVisualLayer The marker the player is drawn on
+ * @property {() => L.Marker|null} getVisualLayer The marker the player is drawn on
  * @property {String|null} character_name
  * @property {String|null} specialization_icon_url
  */

@@ -1,11 +1,12 @@
 import {c} from '../constants.js';
+import {DungeonMap} from '../dungeonmap.js';
 import {Polyline} from './polyline.ts';
 
 L.Draw.KillZonePath = L.Draw.Polyline.extend({
     statics: {
         TYPE: 'killzonepath'
     },
-    initialize: function (map, options) {
+    initialize: function (this: any, map: InstanceType<typeof L.DrawMap>, options: Record<string, any>) {
         options.showLength = false;
         // Save the type so super can fire, need to do this as cannot do this.TYPE :(
         this.type = L.Draw.KillZonePath.TYPE;
@@ -41,7 +42,7 @@ L.Draw.KillZonePath.prototype._getTooltipText = function () {
 }
 
 export class KillZonePath extends Polyline {
-    constructor(map, layer) {
+    constructor(map: DungeonMap, layer: L.Polyline | null) {
         super(map, layer, {name: 'killzonepath'});
 
         this.label = 'KillZonePath';
@@ -50,11 +51,7 @@ export class KillZonePath extends Polyline {
         this.setSynced(false);
     }
 
-    /**
-     *
-     * @returns {String}
-     */
-    _getPolylineColorDefault() {
+    _getPolylineColorDefault(): string {
         return c.map.polyline.killzonepath.color;
     }
 
@@ -78,11 +75,11 @@ export class KillZonePath extends Polyline {
     //     });
     // }
 
-    isEditable() {
+    isEditable(): boolean {
         return false;
     }
 
-    toString() {
+    toString(): string {
         return 'KillZonePath';
     }
 }

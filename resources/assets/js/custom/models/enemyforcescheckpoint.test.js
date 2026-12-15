@@ -1,7 +1,7 @@
 import {MAP_OBJECT_GROUP_ENEMY, MAP_OBJECT_GROUP_ENEMY_FORCES_CHECKPOINT} from '../constants.js';
 import {DungeonMap} from '../dungeonmap.js';
 import {EnemyForcesCheckpointVisual} from '../enemyvisuals/enemyforcescheckpointvisual.js';
-import {EnemyForcesCheckpoint} from './enemyforcescheckpoint.js';
+import {EnemyForcesCheckpoint} from './enemyforcescheckpoint.ts';
 import {MapObject} from './mapobject.ts';
 
 // EnemyForcesCheckpoint delegates its rendering (pill icon, satellite pill, tooltip text) to

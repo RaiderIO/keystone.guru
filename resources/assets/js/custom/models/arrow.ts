@@ -1,4 +1,5 @@
 import {c} from '../constants.js';
+import {DungeonMap} from '../dungeonmap.js';
 import {PolylineVisual} from '../polylinevisuals/polylinevisual.js';
 import {Polyline} from './polyline.ts';
 
@@ -6,14 +7,14 @@ L.Draw.Arrow = L.Draw.Polyline.extend({
     statics: {
         TYPE: 'arrow'
     },
-    initialize: function (map, options) {
+    initialize: function (this: any, map: InstanceType<typeof L.DrawMap>, options: Record<string, any>) {
         options.showLength = false;
         // Save the type so super can fire, need to do this as cannot do this.TYPE :(
         this.type = L.Draw.Arrow.TYPE;
         L.Draw.Feature.prototype.initialize.call(this, map, options);
     },
     // Auto-finish after exactly 2 points (start and tip)
-    addVertex: function (latlng) {
+    addVertex: function (this: any, latlng: L.LatLng) {
         L.Draw.Polyline.prototype.addVertex.call(this, latlng);
         if (this._markers.length === 2) {
             this._finishShape();
@@ -37,7 +38,7 @@ L.Draw.Arrow.prototype._getTooltipText = function () {
 };
 
 export class Arrow extends Polyline {
-    constructor(map, layer) {
+    constructor(map: DungeonMap, layer: L.Polyline | null) {
         super(map, layer, {name: 'arrow', has_route_model_binding: true, ignore_mapping_version_suffix: true});
 
         this.label = 'Arrow';
@@ -49,7 +50,7 @@ export class Arrow extends Polyline {
     /**
      * @inheritDoc
      */
-    onLayerInit() {
+    onLayerInit(): void {
         console.assert(this instanceof Arrow, 'this is not an Arrow', this);
         super.onLayerInit();
 
@@ -57,26 +58,26 @@ export class Arrow extends Polyline {
         // Leaflet.draw uses to insert new ones. MapObjectGroup#setLayerToMapObject() hands the map
         // object a brand new layer on every rebuild (floor switch, live session update), so this
         // must be (re)applied per layer rather than once in the constructor (#3966).
-        /** @type {Record<string, any>} */ (this.layer.options).allowVertexCreationDuringEdit = false;
+        (this.layer!.options as Record<string, any>).allowVertexCreationDuringEdit = false;
     }
 
     /**
      * @inheritDoc
      */
-    _getPolylineColorDefault() {
+    _getPolylineColorDefault(): string | (() => string) {
         return c.map.arrow.defaultColor;
     }
 
     /**
      * @inheritDoc
      */
-    _createVisual(map) {
+    _createVisual(map: DungeonMap): PolylineVisual {
         return new PolylineVisual(map, this, {
             decorator: {offset: '100%', repeat: 0, pixelSize: 15}
         });
     }
 
-    toString() {
+    toString(): string {
         return 'Arrow';
     }
 }

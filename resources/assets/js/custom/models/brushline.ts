@@ -1,10 +1,11 @@
+import {DungeonMap} from '../dungeonmap.js';
 import {Polyline} from './polyline.ts';
 
 L.Draw.Brushline = L.Draw.Polyline.extend({
     statics: {
         TYPE: 'brushline'
     },
-    initialize: function (map, options) {
+    initialize: function (this: any, map: InstanceType<typeof L.DrawMap>, options: Record<string, any>) {
         options.showLength = false;
         // Save the type so super can fire, need to do this as cannot do this.TYPE :(
         this.type = L.Draw.Brushline.TYPE;
@@ -13,7 +14,9 @@ L.Draw.Brushline = L.Draw.Polyline.extend({
 });
 
 export class Brushline extends Polyline {
-    constructor(map, layer) {
+    declare type: string;
+
+    constructor(map: DungeonMap, layer: L.Polyline | null) {
         super(map, layer, {name: 'brushline', has_route_model_binding: true, ignore_mapping_version_suffix: true});
 
         this.label = 'Brushline';
@@ -23,7 +26,7 @@ export class Brushline extends Polyline {
         this.setSynced(false);
     }
 
-    toString() {
+    toString(): string {
         return 'Line';
     }
 }

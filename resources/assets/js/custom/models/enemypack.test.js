@@ -2,7 +2,7 @@ import {MAP_OBJECT_GROUP_ENEMY, c} from '../constants.js';
 import {MapContextMappingVersionEdit} from '../mapcontext/mapcontextmappingversionedit.js';
 import {EnemyPackVisual} from '../polylinevisuals/enemypackvisual.js';
 import {HullPolylineVisual} from '../polylinevisuals/hullpolylinevisual.js';
-import {EnemyPack} from './enemypack.js';
+import {EnemyPack} from './enemypack.ts';
 import {MapObject} from './mapobject.ts';
 
 const {fakeMapObjectGroupManager} = require('#test/fixtures/mapObjectGroupManager');

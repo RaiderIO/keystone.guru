@@ -1,4 +1,4 @@
-import {DungeonStart} from '../models/dungeonstart.js';
+import {DungeonStart} from '../models/dungeonstart.ts';
 
 export class AdminDungeonStart extends DungeonStart {
     constructor(map, layer) {

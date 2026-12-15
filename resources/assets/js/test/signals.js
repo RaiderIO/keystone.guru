@@ -27,7 +27,7 @@ const SIGNAL_SOURCES = {
     MapObject: 'models/mapobject.ts',
     KillZone: 'models/killzone.js',
     Enemy: 'models/enemy.js',
-    EnemyPack: 'models/enemypack.js',
+    EnemyPack: 'models/enemypack.ts',
     EnemySelection: 'mapstate/enemyselection/enemyselection.js',
     EnemyForcesManager: 'enemyforces/enemyforcesmanager.js',
     EchoHandler: 'echo/echohandler.js',
