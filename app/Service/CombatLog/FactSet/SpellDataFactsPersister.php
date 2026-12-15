@@ -141,7 +141,7 @@ class SpellDataFactsPersister
     }
 
     /**
-     * Spells created from a combat log before #3845 all got schools_mask 0; their real school can only come from a
+     * Older spells created from a combat log have schools_mask 0; their real school can only come from a
      * log that names them again.
      */
     private function repairMissingSchoolsMask(ExtractedDataResult $result, int $spellId, int $schoolsMask, string $combatLogFilePath): void

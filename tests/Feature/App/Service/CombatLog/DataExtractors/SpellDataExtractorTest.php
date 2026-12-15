@@ -394,7 +394,7 @@ final class SpellDataExtractorTest extends PublicTestCase
     #[Test]
     public function afterExtract_givenAnotherWorkerInsertedTheSameSpellBetweenTheLookupAndTheInsert_fallsBackToTheExistingSpellPathInsteadOfThrowing(): void
     {
-        // Arrange - another worker's insert lands right after this worker's existence check (#4151); a blind create
+        // Arrange - another worker's insert lands right after this worker's existence check; a blind create
         // dies on a duplicate primary key
         $this->createTestNpc();
         $extractor = $this->makeExtractor();
@@ -919,7 +919,7 @@ final class SpellDataExtractorTest extends PublicTestCase
     public function collect_givenAnotherWorkerAssignedTheSpellToTheDungeonAfterTheCatalogWasBuilt_doesNotCreateADuplicateRow(): void
     {
         // Arrange - two ingest processes, both set up while neither knew about the other's dungeon assignment,
-        // exactly as concurrent workers are (#4327)
+        // exactly as concurrent workers are
         $this->createTestSpell([
             'category' => SpellCategory::Unknown->translationKey(),
             'aura'     => true,
