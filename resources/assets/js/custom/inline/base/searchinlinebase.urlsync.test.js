@@ -8,20 +8,11 @@
 // failures search): it is not a filter, yet it is ours - so it must not be resurrected from the URL once the
 // search stops sending it.
 // ---------------------------------------------------------------------------
-import {getQueryParams} from '../../util.js';
+import {SearchFilter} from '../common/search/filters/filter.js';
+import {SearchInlineBase} from './searchinlinebase.js';
 
 globalThis.$ = globalThis.jQuery = require('jquery');
 
-const {InlineCode} = require('../inlinecode');
-globalThis.InlineCode = InlineCode;
-
-globalThis.getQueryParams = getQueryParams;
-
-const {SearchFilter} = require('../common/search/filters/filter');
-globalThis.SearchFilter = SearchFilter;
-globalThis.SearchParams = require('../common/search/searchparams').SearchParams;
-
-const {SearchInlineBase} = require('./searchinlinebase');
 
 /**
  * A filter whose value the test drives directly, standing in for a DOM-backed one.

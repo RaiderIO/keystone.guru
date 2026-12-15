@@ -392,29 +392,16 @@ function buildInlineOptions({
  * @param {Object} options - see buildInlineOptions()
  */
 function activateCreateRouteForm(form, options) {
-    // createroute.js/createroutetemporary.js reference CommonFormsCreateBase as a bare global (as in
-    // the concatenated browser bundle), so it must be required and exposed before them.
-    const {CommonFormsCreateBase} = require('../../custom/inline/common/forms/createbase');
-    globalThis.CommonFormsCreateBase = CommonFormsCreateBase;
-
+    // The inline classes as the test setup puts them on globalThis (legacyglobals.js). A require() here would load a
+    // second copy of every module they import.
     const {
-        CommonFormsCreateRoute,
-    } = require('../../custom/inline/common/forms/createroute');
-    const {
-        CommonFormsCreateRouteTemporary,
-    } = require('../../custom/inline/common/forms/createroutetemporary');
-    const {
-        CommonDungeonRouteCreateDungeonDifficultySelect,
-    } = require('../../custom/inline/common/dungeonroute/create/dungeondifficultyselect');
-    const {
-        CommonDungeonRouteCreateDungeonStartSelect,
-    } = require('../../custom/inline/common/dungeonroute/create/dungeonstartselect');
-    const {
+        CommonFormsCreateroute,
+        CommonFormsCreateroutetemporary,
+        CommonDungeonrouteCreateDungeondifficultyselect,
+        CommonDungeonrouteCreateDungeonstartselect,
         CommonGroupAffixes,
-    } = require('../../custom/inline/common/group/affixes');
-    const {
         CommonGroupComposition,
-    } = require('../../custom/inline/common/group/composition');
+    } = globalThis;
     // dungeondifficultyselect.js/dungeonstartselect.js/affixes.js/composition.js all call
     // refreshSelectPickers() as a bare global (as in the concatenated browser bundle).
     const {refreshSelectPickers} = require('../../selectpicker');

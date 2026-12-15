@@ -9,15 +9,13 @@
 // the dungeon select (_dungeonChanged filters rows by expansion/season CSS classes), so reusing the
 // fixture's proven-correct markup avoids subtly wrong test setup.
 // ---------------------------------------------------------------------------
+import {InlineCode} from '../../inlinecode.js';
+import {CommonGroupAffixes} from './affixes.js';
 
 globalThis.$ = globalThis.jQuery = require('jquery');
 
-const {InlineCode} = require('../../inlinecode');
-globalThis.InlineCode = InlineCode;
-
 globalThis.refreshSelectPickers = vi.fn();
 
-const {CommonGroupAffixes} = require('./affixes');
 const {
     buildCreateRouteForm,
     buildInlineOptions,

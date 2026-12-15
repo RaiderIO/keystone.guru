@@ -1,17 +1,14 @@
 // ---------------------------------------------------------------------------
 // ModalLazy fetches a modal's body over ajax the first time it is shown. `$.ajax` is stubbed to
-// answer synchronously; `refreshSelectPickers`/`refreshTooltips` are globals in the bundle.
+// answer synchronously; `refreshSelectPickers` is a global from the bundle, and `isMobile` keeps the real
+// refreshTooltips away from Bootstrap.
 // ---------------------------------------------------------------------------
+import {ModalLazy} from './lazy.js';
 
 globalThis.$ = globalThis.jQuery = require('jquery');
 
-const {InlineCode} = require('../inlinecode');
-globalThis.InlineCode = InlineCode;
-
 globalThis.refreshSelectPickers = vi.fn();
-globalThis.refreshTooltips = vi.fn();
-
-const {ModalLazy} = require('./lazy');
+globalThis.isMobile = () => true;
 
 describe('ModalLazy', () => {
     let ajaxCalls;

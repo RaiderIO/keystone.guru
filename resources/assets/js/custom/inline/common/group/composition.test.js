@@ -15,16 +15,14 @@
 // buildInlineOptions()'s composition shape with one extra race (a different faction) so the
 // cross-filter scenario has something to filter.
 // ---------------------------------------------------------------------------
+import {InlineCode} from '../../inlinecode.js';
+import {CommonGroupComposition} from './composition.js';
 
 globalThis.$ = globalThis.jQuery = require('jquery');
-
-const {InlineCode} = require('../../inlinecode');
-globalThis.InlineCode = InlineCode;
 
 globalThis.Handlebars = {templates: {composition_icon_option_template: () => ''}};
 globalThis.refreshSelectPickers = vi.fn();
 
-const {CommonGroupComposition} = require('./composition');
 const {
     buildInlineOptions,
     FACTION_UNSPECIFIED_ID,

@@ -5,16 +5,12 @@
 // `_inlineManager`; the route picker drawer is a stub that only records what
 // it is told.
 // ---------------------------------------------------------------------------
+import {CommonFormsOrderedselect} from '../../common/forms/orderedselect.js';
+import {PickerDungeonRoute} from '../../common/dungeonroute/pickerdungeonroute.js';
+import {ProfileEdittabsCreator} from './creator.js';
 
 const jQuery = require('jquery');
 const Lang   = require('lang.js');
-
-const {InlineCode}    = require('../../inlinecode');
-globalThis.InlineCode = InlineCode;
-
-const {CommonFormsOrderedSelect} = require('../../common/forms/orderedselect');
-const {PickerDungeonRoute}       = require('../../common/dungeonroute/pickerdungeonroute');
-const {ProfileEditTabsCreator}   = require('./creator');
 
 const MESSAGES = {
     'en.js':       {

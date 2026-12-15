@@ -2,13 +2,10 @@
 // `details.js` is concatenated into a bundle in the browser and references its collaborators as bare globals, so
 // `InlineCode` must be on `globalThis` before the class body is evaluated (same pattern as orderedselect.test.js).
 // ---------------------------------------------------------------------------
+import {InlineCode} from '../../inlinecode.js';
+import {CommonCollectionDetails} from './details.js';
 
 const jQuery = require('jquery');
-
-const {InlineCode}    = require('../../inlinecode');
-globalThis.InlineCode = InlineCode;
-
-const {CommonCollectionDetails} = require('./details');
 
 const OPTIONS = {
     dungeonRoutesSelector:  '#collection_routes',

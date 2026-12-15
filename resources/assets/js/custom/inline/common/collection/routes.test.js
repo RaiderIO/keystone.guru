@@ -5,16 +5,12 @@
 // `_inlineManager`; `$.ajax`, the route picker, Noty and the notifications are
 // replaced per test.
 // ---------------------------------------------------------------------------
+import {CommonFormsOrderedselect} from '../forms/orderedselect.js';
+import {CommonCollectionRoutes} from './routes.js';
+import {PickerDungeonRoute} from '../dungeonroute/pickerdungeonroute.js';
 
 const jQuery = require('jquery');
 const Lang   = require('lang.js');
-
-const {InlineCode}    = require('../../inlinecode');
-globalThis.InlineCode = InlineCode;
-
-const {CommonFormsOrderedSelect} = require('../forms/orderedselect');
-const {CommonCollectionRoutes}   = require('./routes');
-const {PickerDungeonRoute}       = require('../dungeonroute/pickerdungeonroute');
 
 const MESSAGES = {
     'en.js':       {

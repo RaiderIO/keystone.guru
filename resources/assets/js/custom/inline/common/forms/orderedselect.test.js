@@ -8,14 +8,11 @@
 // common/forms/orderedselect.blade.php. Draggable is left undefined: dragging
 // needs real pointer events, and the up/down buttons cover the same reorder.
 // ---------------------------------------------------------------------------
+import {InlineCode} from '../../inlinecode.js';
+import {CommonFormsOrderedselect} from './orderedselect.js';
 
 const jQuery = require('jquery');
 const Lang   = require('lang.js');
-
-const {InlineCode}    = require('../../inlinecode');
-globalThis.InlineCode = InlineCode;
-
-const {CommonFormsOrderedSelect} = require('./orderedselect');
 
 const OPTIONS = {
     listSelector:      '#routes_list',

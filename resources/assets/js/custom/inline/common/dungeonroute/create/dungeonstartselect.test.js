@@ -9,15 +9,13 @@
 // test/fixtures/createRouteForm.js: RETAIL_DUNGEON_ALPHA_ID has exactly one start (stays hidden/
 // untouched), RETAIL_DUNGEON_BETA_ID has three (exercises the rebuild-and-show branch).
 // ---------------------------------------------------------------------------
+import {InlineCode} from '../../../inlinecode.js';
+import {CommonDungeonrouteCreateDungeonstartselect} from './dungeonstartselect.js';
 
 globalThis.$ = globalThis.jQuery = require('jquery');
 
-const {InlineCode} = require('../../../inlinecode');
-globalThis.InlineCode = InlineCode;
-
 globalThis.refreshSelectPickers = vi.fn();
 
-const {CommonDungeonRouteCreateDungeonStartSelect} = require('./dungeonstartselect');
 const {
     RETAIL_DUNGEON_ALPHA_ID,
     RETAIL_DUNGEON_BETA_ID,

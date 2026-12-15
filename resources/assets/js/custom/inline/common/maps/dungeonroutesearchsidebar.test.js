@@ -1,3 +1,7 @@
+import {SearchInlineBase} from '../../base/searchinlinebase.js';
+import {CommonMapsDungeonroutesearchsidebar} from './dungeonroutesearchsidebar.js';
+import {cookieDefaultAttributes} from '../../../constants.js';
+import {Enemy} from '../../../models/enemy.js';
 const {signalsOf} = require('../../../../test/signals');
 // ---------------------------------------------------------------------------
 // `dungeonroutesearchsidebar.js` is concatenated into a bundle in the browser and
@@ -14,23 +18,12 @@ const jQuery     = require('jquery');
 const Handlebars = require('handlebars');
 const Lang       = require('lang.js');
 
-const {InlineCode}    = require('../../inlinecode');
-globalThis.InlineCode = InlineCode;
-
-const {SearchInlineBase}    = require('../../base/searchinlinebase');
-globalThis.SearchInlineBase = SearchInlineBase;
-globalThis.SearchHandler    = require('../search/searchhandler').SearchHandler;
-globalThis.SearchHandlerDungeonRouteSearch = require('../search/searchhandlerdungeonroutesearch').SearchHandlerDungeonRouteSearch;
-globalThis.PickerDungeonRoute = require('../dungeonroute/pickerdungeonroute').PickerDungeonRoute;
 globalThis.Sidebar                     = class {};
 globalThis.SearchFilterMythicLevel     = class {};
 globalThis.SearchFilterTitle           = class {};
 globalThis.SearchFilterUser            = class {};
 globalThis.SearchFilterIncludedEnemies = class {};
 globalThis.SearchFilterExcludedEnemies = class {};
-globalThis.CommonMapsDungeonRouteCompare = require('./dungeonroutecompare').CommonMapsDungeonRouteCompare;
-
-const {CommonMapsDungeonRouteSearchSidebar} = require('./dungeonroutesearchsidebar');
 
 const MESSAGES = {
     'en.js':       {
@@ -182,7 +175,8 @@ describe('CommonMapsDungeonRouteSearchSidebar', () => {
         globalThis.$     = jQuery;
 
         globalThis.lang = new Lang({messages: MESSAGES, locale: 'en'});
-        globalThis.getHandlebarsDefaultVariables = () => MESSAGES['en.js'];
+        globalThis.isUserAdmin = false;
+        globalThis.csrfToken = 'csrf';
         globalThis.Handlebars                    = Handlebars;
         Handlebars.templates = {};
         ['dungeonroute_picker_row', 'map_sidebar_dungeon_route_search_results'].forEach((name) => {
@@ -203,9 +197,8 @@ describe('CommonMapsDungeonRouteSearchSidebar', () => {
                 shownRoute = json;
             }),
         };
-        globalThis.getState = () => ({getMapContext: () => mapContext});
+        globalThis.getState = () => ({getMapContext: () => mapContext, isMapAdmin: () => false});
         globalThis.Cookies = {set: vi.fn()};
-        globalThis.cookieDefaultAttributes = {path: '/'};
 
         document.body.innerHTML = '<div id="dungeonroute_search_routes_container"></div>';
 
@@ -246,13 +239,8 @@ describe('CommonMapsDungeonRouteSearchSidebar', () => {
         });
         vi.spyOn(sidebar, '_search').mockImplementation(() => {
         });
-        globalThis.getEnemyMapObjectGroup = () => ({});
-        globalThis.DungeonRouteSearchEnemySelection = class {
-            register() {
-            }
-        };
         const dungeonMap = {setMapState: vi.fn()};
-        globalThis.getState = () => ({getMapContext: () => mapContext, getDungeonMap: () => dungeonMap});
+        globalThis.getState = () => ({getMapContext: () => mapContext, getDungeonMap: () => dungeonMap, isMapAdmin: () => false});
         sidebar.sidebar = {activate: vi.fn()};
 
         sidebar.activate();
@@ -380,7 +368,8 @@ describe('CommonMapsDungeonRouteSearchSidebar', () => {
         expect(mapContext.getDungeonRoute()).toBeNull();
         expect(row('a').hasClass('route_picker_row_selected')).toBe(true);
         expect(row('a').find('.route_picker_checkbox').prop('checked')).toBe(true);
-        expect(Cookies.set).toHaveBeenLastCalledWith('dungeonroute_search_enabled', '0', {path: '/'});
+        expect(Cookies.set).toHaveBeenLastCalledWith('dungeonroute_search_enabled', '0', expect.anything());
+        expect(Cookies.set.mock.lastCall[2]).toBe(cookieDefaultAttributes);
     });
 
     it('changingTheToggle_givenAPickedRouteAndSwitchedBackOn_showsThePickedRouteAgain', () => {
@@ -398,7 +387,8 @@ describe('CommonMapsDungeonRouteSearchSidebar', () => {
         // Assert
         expect(mapContext.getDungeonRoute()).toEqual({publicKey: 'b'});
         expect(ajaxCalls.length).toBe(requestCount);
-        expect(Cookies.set).toHaveBeenLastCalledWith('dungeonroute_search_enabled', '1', {path: '/'});
+        expect(Cookies.set).toHaveBeenLastCalledWith('dungeonroute_search_enabled', '1', expect.anything());
+        expect(Cookies.set.mock.lastCall[2]).toBe(cookieDefaultAttributes);
     });
 
     it('clickingARow_givenTheToggleStartedOff_picksTheRouteWithoutShowingIt', () => {
@@ -532,10 +522,9 @@ describe('CommonMapsDungeonRouteSearchSidebar', () => {
         [true, ['selected']],
     ])('_enemySelected_givenIgnorePackBuddies%s_togglesTheEnemyAndOnlyItsOwnPackBuddies', (ignorePackBuddies, expectedToggled) => {
         // Arrange
-        globalThis.Enemy = class {};
         const samePackBuddy  = {name: 'same pack', enemy_pack_id: 5};
         const otherPackEnemy = {name: 'other pack', enemy_pack_id: 6};
-        const enemy          = Object.assign(new Enemy(), {
+        const enemy          = Object.assign(Object.create(Enemy.prototype), {
             name:            'selected',
             enemy_pack_id:   5,
             getPackBuddies: () => [samePackBuddy, otherPackEnemy],
@@ -555,8 +544,8 @@ describe('CommonMapsDungeonRouteSearchSidebar', () => {
         let warnings;
 
         beforeEach(() => {
-            globalThis.RouteOverlayManager = FakeRouteOverlayManager;
-            globalThis.c = {map: {routeOverlay: {slots: [{}, {}, {}, {}, {}]}}};
+            vi.spyOn(CommonMapsDungeonroutesearchsidebar.prototype, '_createRouteOverlayManager')
+                .mockImplementation((map, maxRoutes) => new FakeRouteOverlayManager(map, maxRoutes));
             warnings = [];
             globalThis.showWarningNotification = (message) => warnings.push(message);
 

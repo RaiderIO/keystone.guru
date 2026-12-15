@@ -1,4 +1,4 @@
-const {DungeonSheet} = require('./dungeonsheet');
+import {DungeonSheet} from './dungeonsheet.js';
 
 describe('DungeonSheet.rowMatches', () => {
     it.each([

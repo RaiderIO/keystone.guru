@@ -5,6 +5,7 @@
 // The legend renders its real handlebars templates into jsdom markup shaped like
 // `common/maps/controls/routelegend.blade.php`; the RouteOverlayManager is a fake that keeps the same contract.
 // ---------------------------------------------------------------------------
+import {CommonMapsRoutelegend} from './routelegend.js';
 
 const fs         = require('node:fs');
 const path       = require('node:path');
@@ -13,11 +14,6 @@ const Handlebars = require('handlebars');
 const Lang       = require('lang.js');
 
 globalThis.$ = globalThis.jQuery = jQuery;
-
-const {InlineCode}    = require('../../inlinecode');
-globalThis.InlineCode = InlineCode;
-
-const {CommonMapsRouteLegend} = require('./routelegend');
 
 const MESSAGES = {
     'en.js': {

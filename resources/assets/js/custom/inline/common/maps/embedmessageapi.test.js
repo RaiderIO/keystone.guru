@@ -1,14 +1,9 @@
+import {InlineCode} from '../../inlinecode.js';
+import {CommonMapsEmbedmessageapi} from './embedmessageapi.js';
+import {METRIC_CATEGORY_DUNGEON_ROUTE_MDT_COPY, METRIC_TAG_MDT_COPY_EMBED} from '../../../constants.js';
 globalThis.$ = globalThis.jQuery = require('jquery');
 
-const {InlineCode} = require('../../inlinecode');
-globalThis.InlineCode = InlineCode;
-
-globalThis.METRIC_CATEGORY_DUNGEON_ROUTE_MDT_COPY = 'dungeon_route_mdt_copy';
-globalThis.METRIC_TAG_MDT_COPY_EMBED = 'embed';
-
-const {CommonMapsEmbedMessageApi} = require('./embedmessageapi');
-
-describe('CommonMapsEmbedMessageApi', () => {
+describe('CommonMapsEmbedmessageapi', () => {
     let mdtExportUrl;
     let sendMetricForDungeonRoute;
     let heatmapSearchSidebar;
@@ -81,7 +76,7 @@ describe('CommonMapsEmbedMessageApi', () => {
             {function: 'mdtString', requestId: 'req-42', mdtString: 'dGhlIG1kdCBzdHJpbmc='},
             'https://raider.io'
         );
-        expect(sendMetricForDungeonRoute).toHaveBeenCalledWith('dungeon_route_mdt_copy', 'embed');
+        expect(sendMetricForDungeonRoute).toHaveBeenCalledWith(METRIC_CATEGORY_DUNGEON_ROUTE_MDT_COPY, METRIC_TAG_MDT_COPY_EMBED);
     });
 
     it('onMessage_givenSubdomainOfValidHostname_replies', () => {
@@ -615,7 +610,7 @@ describe('CommonMapsEmbedMessageApi', () => {
                 {function: 'mdtString', requestId: 'req-8', publicKey: 'routeB', mdtString: 'cm91dGVC'},
                 'https://raider.io'
             );
-            expect(sendMetricForPublicKey).toHaveBeenCalledWith('routeB', 'dungeon_route_mdt_copy', 'embed');
+            expect(sendMetricForPublicKey).toHaveBeenCalledWith('routeB', METRIC_CATEGORY_DUNGEON_ROUTE_MDT_COPY, METRIC_TAG_MDT_COPY_EMBED);
             expect(sendMetricForDungeonRoute).not.toHaveBeenCalled();
         });
 

@@ -5,16 +5,9 @@
 // Midnight season 2 (start_period 1076, week 1 also period 1076) then asked for week 2's data under week 1's
 // label. The filter now looks both directions up in the list SeasonService::getSeasonWeeks() computed.
 // ---------------------------------------------------------------------------
+import {SearchFilterWeeklyAffixGroups} from './filterinputweeklyaffixgroups.js';
 
 globalThis.$ = globalThis.jQuery = require('jquery');
-
-const {SearchFilter} = require('./filter');
-globalThis.SearchFilter = SearchFilter;
-
-const {SearchFilterInput} = require('./filterinput');
-globalThis.SearchFilterInput = SearchFilterInput;
-
-const {SearchFilterWeeklyAffixGroups} = require('./filterinputweeklyaffixgroups');
 
 // Midnight season 2 as seeded: raw start 2026-08-12, start_period 1076, week 1 falling in period 1076 as well.
 // The old `seasonStartPeriod + week` would have produced 1077 for week 1.

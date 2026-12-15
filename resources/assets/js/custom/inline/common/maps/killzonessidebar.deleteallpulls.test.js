@@ -1,20 +1,5 @@
-// `killzonessidebar.js` references its collaborators as bare globals in the browser bundle, so
-// they are stubbed on `globalThis` before the class body is evaluated. The map is a stub too.
-const {InlineCode}    = require('../../inlinecode');
-globalThis.InlineCode = InlineCode;
-
-class MapState {
-}
-
-globalThis.KillZone                             = class {};
-globalThis.SelectKillZoneEnemySelectionOverpull = class extends MapState {};
-globalThis.EditKillZoneEnemySelection           = class extends MapState {};
-globalThis.ViewKillZoneEnemySelection           = class extends MapState {};
-globalThis.MapContextLiveSession                = class {};
-globalThis.Sidebar                              = class {};
-globalThis.PullWorkBench                        = class {};
-
-const {CommonMapsKillZonesSidebar} = require('./killzonessidebar');
+// The map is a stub.
+import {CommonMapsKillzonessidebar} from './killzonessidebar.js';
 
 describe('CommonMapsKillZonesSidebar._confirmDeleteAllPulls', () => {
     let previousShowConfirmYesCancel;

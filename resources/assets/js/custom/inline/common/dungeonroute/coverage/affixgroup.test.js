@@ -5,15 +5,12 @@
 // On /profile/routes the route table's inline code is initialized after the coverage's, and the
 // affixes' only once the lazy create route modal has loaded its form.
 // ---------------------------------------------------------------------------
+import {InlineCode} from '../../../inlinecode.js';
+import {CommonDungeonrouteCoverageAffixgroup} from './affixgroup.js';
 
 globalThis.$ = globalThis.jQuery = require('jquery');
 
-const {InlineCode} = require('../../../inlinecode');
-globalThis.InlineCode = InlineCode;
-
 globalThis.refreshSelectPickers = vi.fn();
-
-const {CommonDungeonRouteCoverageAffixGroup} = require('./affixgroup');
 
 const DUNGEON_ID = 7;
 const AFFIX_GROUP_ID = 42;

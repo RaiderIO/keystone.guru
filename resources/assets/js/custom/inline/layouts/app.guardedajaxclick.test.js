@@ -7,13 +7,9 @@
 // Uses a real jQuery (unlike the minimal `$` stub in test/setup.js) since the guard is keyed on
 // jQuery's per-element data store and toggles the `disabled` property.
 // ---------------------------------------------------------------------------
+import {guardedAjaxClick} from './app.js';
 
 globalThis.$ = globalThis.jQuery = require('jquery');
-
-const {InlineCode} = require('../inlinecode');
-globalThis.InlineCode = InlineCode;
-
-const {guardedAjaxClick} = require('./app');
 
 describe('guardedAjaxClick', () => {
     let $button;

@@ -1,7 +1,4 @@
-global.SettingsTab = class {
-};
-
-const {SettingsTabPull} = require('./settingstabpull');
+import {SettingsTabPull} from './settingstabpull.js';
 
 describe('SettingsTabPull.formatHandlerPosition', () => {
     test.each([

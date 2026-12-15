@@ -9,11 +9,8 @@
 // `$`/`bootstrap`/`document.querySelector` stand-ins only for the duration of the
 // call and restores them afterwards.
 // ---------------------------------------------------------------------------
-
-const {InlineCode}    = require('../../inlinecode');
-globalThis.InlineCode = InlineCode;
-
-const {CommonFormsModalSwap} = require('./modalswap');
+import {InlineCode} from '../../inlinecode.js';
+import {CommonFormsModalswap} from './modalswap.js';
 
 const OPTIONS = {
     linkSelector: '#modal-login_register_link',

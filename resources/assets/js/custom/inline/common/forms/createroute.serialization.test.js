@@ -9,25 +9,13 @@
 //   - real InlineCode + real refreshSelectPickers() on globalThis (see createRouteForm.js)
 //   - a Handlebars.templates.composition_icon_option_template stub (only used for `data-content`,
 //     never asserted on)
-//   - a KeyLevelHandler stub: the range-slider widget is E2E territory, not something this test needs
-//     to load; the hidden dungeon_route_level input simply keeps its blade-prefilled "min;max" value
-//     untouched.
+//   - the real $.fn.rangeSlider, which KeyLevelHandler mounts on the dungeon_route_level input
 // ---------------------------------------------------------------------------
+import {InlineCode} from '../../inlinecode.js';
 
 globalThis.$ = globalThis.jQuery = require('jquery');
 globalThis.Handlebars = {templates: {composition_icon_option_template: () => ''}};
-globalThis.KeyLevelHandler = class KeyLevelHandler {
-    apply() {
-    }
-
-    update() {
-    }
-};
-
-const {InlineCode} = require('../../inlinecode');
-globalThis.InlineCode = InlineCode;
-const {LevelSliderInitializer} = require('../forms/shared/levelSliderInitializer');
-globalThis.LevelSliderInitializer = LevelSliderInitializer;
+require('../../../../range-slider');
 
 const {
     buildCreateRouteForm,

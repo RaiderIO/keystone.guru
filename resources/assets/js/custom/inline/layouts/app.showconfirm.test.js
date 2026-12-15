@@ -2,11 +2,9 @@
 // showConfirmYesCancel() lets a destructive confirm name its action on the buttons instead of Yes/Cancel. The
 // buttons are asserted through the global Noty stub, which is what _showConfirm() drives.
 // ---------------------------------------------------------------------------
+import {showConfirmYesCancel} from './app.js';
 
 globalThis.$ = globalThis.jQuery = require('jquery');
-
-const {InlineCode} = require('../inlinecode');
-globalThis.InlineCode = InlineCode;
 
 const confirms = [];
 globalThis.Noty = class {
@@ -21,8 +19,6 @@ globalThis.Noty = class {
         return {text, classNames, callback, attributes};
     }
 };
-
-const {showConfirmYesCancel} = require('./app');
 
 describe('showConfirmYesCancel', () => {
     let previousLang;

@@ -3,14 +3,10 @@
 // collaborators as bare globals. `$.ajax`, the Bootstrap modal and the notifications are replaced
 // per test.
 // ---------------------------------------------------------------------------
+import {CommonCollectionPublishroutesconfirm} from './publishroutesconfirm.js';
 
 const jQuery = require('jquery');
 const Lang   = require('lang.js');
-
-const {InlineCode}    = require('../../inlinecode');
-globalThis.InlineCode = InlineCode;
-
-const {CommonCollectionPublishRoutesConfirm} = require('./publishroutesconfirm');
 
 const MESSAGES = {
     'en.js': {

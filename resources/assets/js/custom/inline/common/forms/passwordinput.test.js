@@ -7,13 +7,10 @@
 // real jQuery over jsdom markup mirroring common/forms/passwordinput.blade.php,
 // installed as the global `$` for the duration of each test.
 // ---------------------------------------------------------------------------
+import {InlineCode} from '../../inlinecode.js';
+import {CommonFormsPasswordinput} from './passwordinput.js';
 
 const jQuery = require('jquery');
-
-const {InlineCode}    = require('../../inlinecode');
-globalThis.InlineCode = InlineCode;
-
-const {CommonFormsPasswordInput} = require('./passwordinput');
 
 const OPTIONS = {
     inputSelector:  '#register_password',

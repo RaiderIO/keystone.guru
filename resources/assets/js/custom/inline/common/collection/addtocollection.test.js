@@ -3,19 +3,13 @@
 // collaborators as bare globals. `$.ajax`, the Bootstrap modal, Noty and the notifications are
 // replaced per test.
 // ---------------------------------------------------------------------------
+import {CommonCollectionAddtocollection} from './addtocollection.js';
 
 const fs         = require('node:fs');
 const path       = require('node:path');
 const jQuery     = require('jquery');
 const Handlebars = require('handlebars');
 const Lang       = require('lang.js');
-
-const {InlineCode}    = require('../../inlinecode');
-globalThis.InlineCode = InlineCode;
-
-globalThis.AddToCollectionRow = require('./addtocollectionrow').AddToCollectionRow;
-
-const {CommonCollectionAddToCollection} = require('./addtocollection');
 
 const MESSAGES = {
     'en.js':           {

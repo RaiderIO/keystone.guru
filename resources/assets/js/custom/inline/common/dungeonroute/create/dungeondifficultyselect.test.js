@@ -10,15 +10,13 @@
 // scenarios line up with the shared fixture (SSC-like: both difficulties enabled; TK-like: only
 // 25-man enabled).
 // ---------------------------------------------------------------------------
+import {InlineCode} from '../../../inlinecode.js';
+import {CommonDungeonrouteCreateDungeondifficultyselect} from './dungeondifficultyselect.js';
 
 globalThis.$ = globalThis.jQuery = require('jquery');
 
-const {InlineCode} = require('../../../inlinecode');
-globalThis.InlineCode = InlineCode;
-
 globalThis.refreshSelectPickers = vi.fn();
 
-const {CommonDungeonRouteCreateDungeonDifficultySelect} = require('./dungeondifficultyselect');
 const {
     CLASSIC_DUNGEON_SSC_ID,
     CLASSIC_DUNGEON_TK_ID,

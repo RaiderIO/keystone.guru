@@ -1,27 +1,13 @@
-const {signalsOf} = require('../../../../test/signals');
 // #4409: StateManager caches the map display settings it reads out of document.cookie, so anything
 // that writes one of those cookies without going through a StateManager setter has to drop that
 // cache itself. _initDefaults() is exactly such a writer - it fills in every map cookie with
 // Cookies.set directly - and it is also where the cross-tab escape hatch is wired up.
-//
-// Follows the global-script recipe from map.favorite.test.js: stub what the class body touches at
-// load time, then require the source.
+import {CommonMapsMap} from './map.js';
+import {ENVIRONMENT_LOCAL, cookieDefaultAttributes} from '../../../constants.js';
+import {MapObjectGroup} from '../../../mapobjectgroups/mapobjectgroup.js';
 
 globalThis.$ = globalThis.jQuery = require('jquery');
 
-const {InlineCode} = require('../../inlinecode');
-globalThis.InlineCode = InlineCode;
-
-globalThis.SettingsTabMap = class SettingsTabMap {
-};
-globalThis.SettingsTabPull = class SettingsTabPull {
-};
-
-const {CommonMapsMap} = require('./map');
-
-globalThis.ENVIRONMENT_LOCAL = 'local';
-globalThis.MAP_OBJECT_GROUP_MOUNTABLE_AREA = 'mountablearea';
-globalThis.MAP_OBJECT_GROUP_WALK_GRAPH = 'walkgraph';
 
 describe('CommonMapsMap._initDefaults cookie cache handling', () => {
     let invalidateCookieCache;
@@ -31,8 +17,6 @@ describe('CommonMapsMap._initDefaults cookie cache handling', () => {
         cookieJar = new Map();
         invalidateCookieCache = vi.fn();
 
-        globalThis.cookieDefaultAttributes = undefined;
-        globalThis.setCookieDefaultAttributes = vi.fn();
         globalThis.Cookies = {
             get: (key) => cookieJar.get(key),
             set: (key, value) => cookieJar.set(key, `${value}`),
@@ -47,6 +31,9 @@ describe('CommonMapsMap._initDefaults cookie cache handling', () => {
 
     afterEach(() => {
         vi.clearAllMocks();
+        for (const key of Object.keys(cookieDefaultAttributes)) {
+            delete cookieDefaultAttributes[key];
+        }
     });
 
     /**
@@ -76,7 +63,7 @@ describe('CommonMapsMap._initDefaults cookie cache handling', () => {
         initDefaults();
 
         // Assert
-        expect(setCookieDefaultAttributes).toHaveBeenCalledWith({path: '/', sameSite: '', secure: false});
+        expect(cookieDefaultAttributes).toEqual({path: '/', sameSite: '', secure: false});
     });
 
     test('_initDefaults_givenAFreshPage_writesTheSameDefaultsAsTheMapSettingsForm', () => {
@@ -174,7 +161,7 @@ describe('CommonMapsMap._mapObjectGroupVisibilityChanged hidden groups cookie', 
      * @param {Boolean} shown
      */
     function fakeGroup(name, userToggleable = true, shown = true) {
-        let group = new globalThis.MapObjectGroup();
+        let group = Object.create(MapObjectGroup.prototype);
         group.name = name;
         group.isUserToggleable = () => userToggleable;
         group.isShown = () => shown;
@@ -196,7 +183,9 @@ describe('CommonMapsMap._mapObjectGroupVisibilityChanged hidden groups cookie', 
         }
         $('body').append($dropdown);
 
-        globalThis.getMapObjectGroup = (name) => groupsOnThisMap[name];
+        globalThis.getState = () => ({
+            getDungeonMap: () => ({mapObjectGroupManager: {getByName: (name) => groupsOnThisMap[name]}}),
+        });
 
         CommonMapsMap.prototype._mapObjectGroupVisibilityChanged.call({});
     }
@@ -204,15 +193,10 @@ describe('CommonMapsMap._mapObjectGroupVisibilityChanged hidden groups cookie', 
     beforeEach(() => {
         cookieJar = new Map();
 
-        globalThis.cookieDefaultAttributes = undefined;
         globalThis.Cookies = {
             get: (key) => cookieJar.get(key),
             set: (key, value) => cookieJar.set(key, `${value}`),
         };
-        globalThis.MapObjectGroup = class MapObjectGroup {
-            static SIGNALS = signalsOf('MapObjectGroup');
-        };
-        globalThis.MAP_OBJECT_GROUP_NAMES = ['killzone', 'brushline', 'mountablearea'];
     });
 
     afterEach(() => {
@@ -228,7 +212,7 @@ describe('CommonMapsMap._mapObjectGroupVisibilityChanged hidden groups cookie', 
         visibilityChanged(groupsOnThisMap, ['killzone', 'brushline']);
 
         // Assert
-        expect(JSON.parse(cookieJar.get('hidden_map_object_groups'))).toEqual(['killzone', 'brushline', 'mountablearea']);
+        expect(JSON.parse(cookieJar.get('hidden_map_object_groups')).sort()).toEqual(['brushline', 'killzone', 'mountablearea']);
     });
 
     test('_mapObjectGroupVisibilityChanged_givenAGroupShownAgain_removesItFromTheCookie', () => {

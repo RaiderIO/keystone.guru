@@ -1,23 +1,9 @@
 // #3705: (de-)favoriting a route via the header control gave no feedback. `_favorite()` now shows
 // a success notification once the AJAX call resolves.
-//
-// Follows the global-script recipe from models/killzone.test.js / enemyselection.tooltips.test.js:
-// stub the collaborators the class body touches at load time, then require the source. Only
-// `InlineCode` is needed at load time (for `extends`); `SettingsTabMap`/`SettingsTabPull` are only
-// `new`'d inside the constructor, so plain stub classes are enough - none of their real behaviour
-// is exercised here.
+import {CommonMapsMap} from './map.js';
 
 globalThis.$ = globalThis.jQuery = require('jquery');
 
-const {InlineCode} = require('../../inlinecode');
-globalThis.InlineCode = InlineCode;
-
-globalThis.SettingsTabMap = class SettingsTabMap {
-};
-globalThis.SettingsTabPull = class SettingsTabPull {
-};
-
-const {CommonMapsMap} = require('./map');
 
 describe('CommonMapsMap._favorite', () => {
     let ajaxSpy;

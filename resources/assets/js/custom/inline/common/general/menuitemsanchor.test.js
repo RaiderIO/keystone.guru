@@ -9,9 +9,8 @@
 //      would not actually bind the click handler under test).
 //   3. Stub `bootstrap.Tab` so the on-load anchor block does not throw.
 // ---------------------------------------------------------------------------
-
-const {InlineCode}    = require('../../inlinecode');
-globalThis.InlineCode = InlineCode;
+import {InlineCode} from '../../inlinecode.js';
+import {CommonGeneralMenuitemsanchor} from './menuitemsanchor.js';
 
 globalThis.$ = require('jquery');
 
@@ -30,8 +29,6 @@ globalThis.bootstrap = {
         }),
     },
 };
-
-const {CommonGeneralMenuItemsAnchor} = require('./menuitemsanchor');
 
 function buildTabbedDom() {
     document.body.innerHTML = `

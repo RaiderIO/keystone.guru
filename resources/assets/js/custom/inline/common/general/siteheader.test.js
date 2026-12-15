@@ -4,18 +4,8 @@
 // (shouldShrinkHeader) so the flap-prevention logic is testable without DOM;
 // the scroll-anchoring suppression needs one, but only a class on an element.
 // ---------------------------------------------------------------------------
-
-const {InlineCode}    = require('../../inlinecode');
-globalThis.InlineCode = InlineCode;
-
-const {
-    CommonGeneralSiteHeader,
-    shouldShrinkHeader,
-    calculateNavbarCollapseMaxHeight,
-    installHeaderImageFallback,
-    installSkipLink,
-    HEADER_IMAGE_FALLBACK_SRC,
-} = require('./siteheader');
+import {InlineCode} from '../../inlinecode.js';
+import {CommonGeneralSiteheader, shouldShrinkHeader, calculateNavbarCollapseMaxHeight, installHeaderImageFallback, installSkipLink, HEADER_IMAGE_FALLBACK_SRC} from './siteheader.js';
 
 describe('shouldShrinkHeader', () => {
     it('shouldShrinkHeader_givenTopOfPageNotShrunk_returnsFalse', () => {
@@ -321,7 +311,7 @@ describe('CommonGeneralSiteHeader.activate', () => {
     let builtSheets;
 
     beforeEach(() => {
-        for (const name of ['ResizeObserver', 'DungeonStrip', 'DungeonSheet', 'requestAnimationFrame']) {
+        for (const name of ['ResizeObserver', 'requestAnimationFrame']) {
             previousGlobals[name] = globalThis[name];
         }
         resizeObservers = [];
@@ -340,23 +330,24 @@ describe('CommonGeneralSiteHeader.activate', () => {
                 this.observed.push(element);
             }
         };
-        globalThis.DungeonStrip = class {
-            constructor(element) {
-                this.element      = element;
-                this.layoutCount  = 0;
-                builtStrips.push(this);
-            }
+        vi.spyOn(CommonGeneralSiteheader.prototype, '_createDungeonStrip').mockImplementation((element) => {
+            const strip = {
+                element:     element,
+                layoutCount: 0,
+                updateLayout() {
+                    this.layoutCount++;
+                },
+            };
+            builtStrips.push(strip);
 
-            updateLayout() {
-                this.layoutCount++;
-            }
-        };
-        globalThis.DungeonSheet = class {
-            constructor(element) {
-                this.element = element;
-                builtSheets.push(this);
-            }
-        };
+            return strip;
+        });
+        vi.spyOn(CommonGeneralSiteheader.prototype, '_createDungeonSheet').mockImplementation((element) => {
+            const sheet = {element: element};
+            builtSheets.push(sheet);
+
+            return sheet;
+        });
         globalThis.requestAnimationFrame = (callback) => animationFrames.push(callback);
 
         window.scrollY     = 0;

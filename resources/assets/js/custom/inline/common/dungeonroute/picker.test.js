@@ -7,30 +7,14 @@
 // common/dungeonroute/picker.blade.php; `$.ajax` is replaced per test and
 // `bootstrap.Offcanvas` is stubbed, since jsdom has neither a server nor Bootstrap.
 // ---------------------------------------------------------------------------
+import {InlineCode} from '../../inlinecode.js';
+import {CommonDungeonroutePicker} from './picker.js';
 
 const fs         = require('node:fs');
 const path       = require('node:path');
 const jQuery     = require('jquery');
 const Handlebars = require('handlebars');
 const Lang       = require('lang.js');
-
-const {InlineCode}    = require('../../inlinecode');
-globalThis.InlineCode = InlineCode;
-
-const {SearchInlineBase}    = require('../../base/searchinlinebase');
-globalThis.SearchInlineBase = SearchInlineBase;
-globalThis.SearchParams     = require('../search/searchparams').SearchParams;
-globalThis.SearchHandler    = require('../search/searchhandler').SearchHandler;
-globalThis.SearchHandlerDungeonRoutePicker = require('../search/searchhandlerdungeonroutepicker').SearchHandlerDungeonRoutePicker;
-globalThis.SearchFilter            = require('../search/filters/filter').SearchFilter;
-globalThis.SearchFilterInput       = require('../search/filters/filterinput').SearchFilterInput;
-globalThis.SearchFilterInputChange = require('../search/filters/filterinputchange').SearchFilterInputChange;
-globalThis.SearchFilterInputText   = require('../search/filters/filterinputtext').SearchFilterInputText;
-globalThis.SearchFilterTitle       = require('../search/filters/filterinputtexttitle').SearchFilterTitle;
-globalThis.DrawerDialog            = require('../drawer/drawerdialog').DrawerDialog;
-globalThis.PickerDungeonRoute      = require('./pickerdungeonroute').PickerDungeonRoute;
-
-const {CommonDungeonRoutePicker} = require('./picker');
 
 const MESSAGES = {
     'en.js':       {
@@ -168,9 +152,8 @@ describe('CommonDungeonRoutePicker', () => {
         globalThis.lang = new Lang({messages: MESSAGES, locale: 'en'});
         globalThis.refreshSelectPickers          = vi.fn();
         globalThis.showConfirmYesCancel          = vi.fn();
-        globalThis.getHandlebarsDefaultVariables = () => MESSAGES['en.js'];
-        globalThis.isColorDark                   = () => false;
-        globalThis.getQueryParams                = vi.fn(() => ({}));
+        globalThis.isUserAdmin                   = false;
+        globalThis.csrfToken                     = 'csrf';
         globalThis.Handlebars                    = Handlebars;
         Handlebars.templates = {};
         ['dungeonroute_picker_row', 'affixgroup_select_option_template'].forEach((name) => {
@@ -203,7 +186,7 @@ describe('CommonDungeonRoutePicker', () => {
     afterEach(() => {
         globalThis.$         = previousJquery;
         globalThis.bootstrap = previousBootstrap;
-        delete globalThis.getQueryParams;
+        history.replaceState(null, '', '/');
         document.body.innerHTML = '';
     });
 
@@ -634,9 +617,9 @@ describe('CommonDungeonRoutePicker', () => {
     it('activate_givenQueryParametersNamedLikeAFilter_leavesTheFiltersAndTheUrlAlone', () => {
         // Arrange
         document.body.innerHTML = MARKUP;
-        globalThis.getQueryParams = vi.fn(() => ({title: 'from the url'}));
         const pushState = vi.spyOn(history, 'pushState').mockImplementation(() => {
         });
+        history.replaceState(null, '', '?title=from%20the%20url');
 
         // Act
         picker = new CommonDungeonRoutePicker('picker', 'common/dungeonroute/picker', Object.assign({}, OPTIONS));
@@ -644,8 +627,8 @@ describe('CommonDungeonRoutePicker', () => {
         picker.reload();
 
         // Assert
-        expect(globalThis.getQueryParams).not.toHaveBeenCalled();
         expect(pushState).not.toHaveBeenCalled();
+        expect(document.location.search).toBe('?title=from%20the%20url');
         expect(ajaxCalls[ajaxCalls.length - 1].data.columns[0].search.value).toBe('');
     });
 

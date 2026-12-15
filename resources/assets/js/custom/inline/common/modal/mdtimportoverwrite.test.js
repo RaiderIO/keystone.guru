@@ -1,13 +1,10 @@
 // `mdtimportoverwrite.js` is concatenated into a bundle in the browser and extends the bare `InlineCode` global,
 // so it must be on `globalThis` before the class body is evaluated. A real jQuery over a jsdom body stands in for
 // the modal markup.
+import {InlineCode} from '../../inlinecode.js';
+import {CommonModalMdtimportoverwrite} from './mdtimportoverwrite.js';
 
 global.$ = global.jQuery = require('jquery');
-
-const {InlineCode}    = require('../../inlinecode');
-globalThis.InlineCode = InlineCode;
-
-const {CommonModalMdtImportOverwrite} = require('./mdtimportoverwrite');
 
 /**
  * @param {number|null} pendingDraftId
@@ -119,7 +116,8 @@ test('importStringPasted_givenEarlierPreviewAnsweringAfterResetAndNewPaste_submi
     const ajax     = $.ajax;
     $.ajax         = (options) => requests.push(options);
     global.Handlebars = {templates: {import_string_details_template: () => ''}};
-    global.getHandlebarsDefaultVariables = () => ({});
+    global.isUserAdmin = false;
+    global.csrfToken = 'csrf';
     global.lang = {get: (key) => key};
     global.refreshTooltips = () => {};
     const answer = {dungeon: 'd', pulls: 1, paths: 0, lines: 0, arrows: 0, notes: 0, enemy_forces: 1, enemy_forces_max: 2, warnings: [], errors: []};
