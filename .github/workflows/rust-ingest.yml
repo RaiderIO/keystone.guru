@@ -21,6 +21,10 @@ on:
       - 'app/Service/CombatLog/Filters/UnitDefeatedFilter.php'
       - 'app/Service/CombatLog/FactSet/**'
       - 'app/Console/Commands/CombatLog/DumpFacts.php'
+      - 'app/Service/CombatLog/DataExtractors/ImmunityBypasses/**'
+      - 'app/Service/CombatLog/DataExtractors/ImmunityBypassDataExtractor.php'
+      - 'app/Models/Spell/KnownSpell.php'
+      - 'app/Models/Spell/SpellSchool.php'
       - '.github/workflows/rust-ingest.yml'
   workflow_dispatch:
 

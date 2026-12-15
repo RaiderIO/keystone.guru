@@ -62,11 +62,11 @@ final class ImmunityBypassFlagEquivalenceTest extends PublicTestCase
 
     private const string FIXTURE = 'rust/ingest/tests/fixtures/immunitybypass_windows';
 
-    private const array NPC_IDS = [940_001, 940_002, 940_003, 940_004, 940_005, 940_006, 940_007];
+    private const array NPC_IDS = [940_001, 940_002, 940_003, 940_004, 940_005, 940_006, 940_007, 940_011, 940_012, 940_013, 940_014];
 
     private const int SPELL_ID_FIRST = 940_100;
 
-    private const int SPELL_ID_LAST = 940_300;
+    private const int SPELL_ID_LAST = 940_399;
 
     private string $logPath;
 
@@ -119,16 +119,18 @@ final class ImmunityBypassFlagEquivalenceTest extends PublicTestCase
         $this->assertSame(SpellImmunity::IceBlock->value, $flagOn['spells'][940_103]['bypasses_immunities_mask']);
         $this->assertSame(SpellImmunity::AspectOfTheTurtle->value, $flagOn['spells'][940_105]['bypasses_immunities_mask']);
         $this->assertContains(['npc_id' => 940_001, 'spell_id' => 940_122], $flagOn['npc_spells']);
+        $this->assertContains(['npc_id' => 940_011, 'spell_id' => 940_310], $flagOn['npc_spells']);
+        $this->assertContains(['npc_id' => 940_013, 'spell_id' => 940_312], $flagOn['npc_spells']);
         $this->assertSame(
             [[940_001, 940_101], [940_001, 940_105], [940_005, 940_101]],
             array_map(static fn(array $row) => [$row['npc_id'], $row['spell_id']], array_values(array_filter($flagOn['npc_spells'], static fn(array $row) => in_array($row['spell_id'], [940_101, 940_103, 940_105], true)))),
         );
         $this->assertContains(['spell_id' => 940_160, 'dungeon_id' => $dungeonIds[2]], $flagOn['spell_dungeons']);
-        $this->assertCount(22, array_filter($flagOn['spell_property_observations'], static fn(array $row) => str_starts_with($row['property'], 'bypass_')));
+        $this->assertCount(36, array_filter($flagOn['spell_property_observations'], static fn(array $row) => str_starts_with($row['property'], 'bypass_')));
         $this->assertContains(['spell_id' => 940_101, 'event_type' => 'property_changed', 'property' => SpellProperty::BypassDivineShield->value], $flagOn['spell_events']);
         $this->assertNotContains(['spell_id' => 940_105, 'event_type' => 'property_changed', 'property' => SpellProperty::BypassAspectOfTheTurtle->value], $flagOn['spell_events']);
         $this->assertSame(
-            ['createdNpcSpells' => 21, 'addedSpellImmunityBypasses' => 21],
+            ['createdNpcSpells' => 33, 'addedSpellImmunityBypasses' => 34],
             array_intersect_key($flagOn['result'], array_flip(['addedSpellImmunityBypasses', 'createdNpcSpells'])),
         );
     }

@@ -4,6 +4,7 @@ namespace App\Service\CombatLog\DataExtractors;
 
 use App\Models\Spell\KnownSpell;
 use App\Service\CombatLog\DataExtractors\ImmunityBypasses\ImmunityBypassFactsCollector;
+use App\Service\CombatLog\DataExtractors\ImmunityBypasses\ImmunityDefinitions;
 use App\Service\CombatLog\Dtos\DataExtraction\DataExtractionCurrentDungeon;
 use App\Service\CombatLog\Dtos\DataExtraction\ExtractedDataResult;
 use App\Service\CombatLog\FactSet\FactSetReference;
@@ -36,14 +37,17 @@ class ImmunityBypassDataExtractor implements DataExtractorInterface
      * @param SpellPropertyObservationBuffer|null $sharedObservationBuffer shared with the other writers of the
      *                                                                     observations, and flushed by whoever passed
      *                                                                     it; without one, this extractor flushes its own
-     * @param FactSetReference|null               $reference               the blocked spells to use instead of the code's
+     * @param FactSetReference|null               $reference               the blocked spells and immunity definitions to
+     *                                                                     use instead of the code's
      */
     public function __construct(
         ?SpellPropertyObservationBuffer $sharedObservationBuffer = null,
         ?FactSetReference               $reference = null,
         ?ImmunityBypassFactsPersister   $persister = null,
     ) {
-        $this->collector                = new ImmunityBypassFactsCollector($reference === null ? KnownSpell::combatLogBlockedSpellIds() : $reference->blockedSpellIds);
+        $this->collector = $reference === null ?
+            new ImmunityBypassFactsCollector(KnownSpell::combatLogBlockedSpellIds(), ImmunityDefinitions::toRows()) :
+            new ImmunityBypassFactsCollector($reference->blockedSpellIds, $reference->immunityDefinitions);
         $this->persister                = $persister ?? app(ImmunityBypassFactsPersister::class);
         $this->observationBuffer        = $sharedObservationBuffer ?? new SpellPropertyObservationBuffer();
         $this->flushesObservationBuffer = $sharedObservationBuffer === null;

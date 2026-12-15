@@ -61,3 +61,61 @@ fn facts_given_an_unknown_challenge_mode_fails() {
         "Line 4: No dungeon for challenge mode 9001"
     );
 }
+
+fn fixture_reference_json() -> serde_json::Value {
+    serde_json::from_str(&fs::read_to_string(fixtures().join("reference.json")).unwrap()).unwrap()
+}
+
+#[test]
+fn reference_given_missing_or_empty_immunity_definitions_fails() {
+    // Arrange
+    let mut missing = fixture_reference_json();
+    missing
+        .as_object_mut()
+        .unwrap()
+        .remove("immunity_definitions");
+    let mut empty = fixture_reference_json();
+    empty["immunity_definitions"] = serde_json::json!([]);
+
+    // Act
+    let missing = Reference::from_json(&missing.to_string());
+    let empty = Reference::from_json(&empty.to_string());
+
+    // Assert
+    assert!(
+        missing
+            .unwrap_err()
+            .contains("missing field `immunity_definitions`")
+    );
+    assert_eq!(
+        empty.unwrap_err(),
+        "Invalid reference: no immunity definitions"
+    );
+}
+
+#[test]
+fn facts_given_a_changed_immunity_definition_in_the_reference_follows_it() {
+    // Arrange - a reference whose Divine Shield does not stop harmful auras
+    let mut json = fixture_reference_json();
+    let definitions = json["immunity_definitions"].as_array_mut().unwrap();
+    let divine_shield = definitions
+        .iter_mut()
+        .find(|definition| definition["property"] == "bypass_divine_shield")
+        .unwrap();
+    divine_shield["blocks_harmful_auras"] = serde_json::json!(false);
+    let reference = Reference::from_json(&json.to_string()).unwrap();
+
+    // Act
+    let facts = ingest::facts(
+        &fixtures().join("immunitybypass_windows.txt"),
+        &reference,
+        None,
+        None,
+    )
+    .unwrap();
+
+    // Assert - the Divine Shield debuff bypass the committed facts hold is gone
+    let bypasses = facts["immunitybypass"]["bypasses"].as_array().unwrap();
+    assert!(!bypasses.iter().any(|row| row["spell_id"] == 940_102));
+    assert!(bypasses.iter().any(|row| row["spell_id"] == 940_101));
+}

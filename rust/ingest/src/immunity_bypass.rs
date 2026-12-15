@@ -7,7 +7,7 @@ use serde_json::{Value, json};
 use wow_combat_log::suffix::Aura;
 use wow_combat_log::{Creature, Event, Guid, PrefixData, SuffixData};
 
-use crate::reference::Reference;
+use crate::reference::{ImmunityDefinition, Reference};
 use crate::timestamp_ms;
 
 /// `ImmunityBypassFactsCollector::EPSILON_MS`.
@@ -19,72 +19,6 @@ const CAST_PROVENANCE_MAX_AGE_MS: i64 = 15_000;
 /// `ImmunityBypassFactsCollector::CAST_PROVENANCE_MAX_PER_ABILITY`.
 const CAST_PROVENANCE_MAX_PER_ABILITY: usize = 8;
 
-const SCHOOL_PHYSICAL: i64 = 1;
-const SCHOOL_MASK_MAGIC: i64 = 2 | 4 | 8 | 16 | 32 | 64;
-const SCHOOL_MASK_ALL: i64 = SCHOOL_PHYSICAL | SCHOOL_MASK_MAGIC;
-
-/// One entry of `ImmunityDefinitions::all()`.
-struct Definition {
-    property: &'static str,
-    buff_spell_ids: &'static [i64],
-    protected_schools_mask: i64,
-    blocks_damage: bool,
-    blocks_harmful_auras: bool,
-    max_duration_ms: i64,
-}
-
-/// `ImmunityDefinitions::all()`, in its order.
-static DEFINITIONS: [Definition; 6] = [
-    Definition {
-        property: "bypass_divine_shield",
-        buff_spell_ids: &[642],
-        protected_schools_mask: SCHOOL_MASK_ALL,
-        blocks_damage: true,
-        blocks_harmful_auras: true,
-        max_duration_ms: 8_000,
-    },
-    Definition {
-        property: "bypass_ice_block",
-        buff_spell_ids: &[45_438],
-        protected_schools_mask: SCHOOL_MASK_ALL,
-        blocks_damage: true,
-        blocks_harmful_auras: true,
-        max_duration_ms: 10_000,
-    },
-    Definition {
-        property: "bypass_aspect_of_the_turtle",
-        buff_spell_ids: &[186_265],
-        protected_schools_mask: SCHOOL_MASK_ALL,
-        blocks_damage: true,
-        blocks_harmful_auras: false,
-        max_duration_ms: 8_000,
-    },
-    Definition {
-        property: "bypass_blessing_of_protection",
-        buff_spell_ids: &[1_022],
-        protected_schools_mask: SCHOOL_PHYSICAL,
-        blocks_damage: true,
-        blocks_harmful_auras: true,
-        max_duration_ms: 10_000,
-    },
-    Definition {
-        property: "bypass_blessing_of_spellwarding",
-        buff_spell_ids: &[204_018],
-        protected_schools_mask: SCHOOL_MASK_MAGIC,
-        blocks_damage: true,
-        blocks_harmful_auras: true,
-        max_duration_ms: 10_000,
-    },
-    Definition {
-        property: "bypass_anti_magic_shell",
-        buff_spell_ids: &[48_707],
-        protected_schools_mask: SCHOOL_MASK_MAGIC,
-        blocks_damage: false,
-        blocks_harmful_auras: true,
-        max_duration_ms: 7_000,
-    },
-];
-
 struct Candidate {
     spell_id: i64,
     npc_id: i64,
@@ -93,7 +27,8 @@ struct Candidate {
 }
 
 struct Window {
-    definition: &'static Definition,
+    /// Index into `Collector::definitions`.
+    definition: usize,
     buff_spell_id: i64,
     applied_at_ms: i64,
     candidates: Vec<Candidate>,
@@ -108,7 +43,9 @@ struct Provenance {
 
 pub struct Collector {
     blocked_spell_ids: HashSet<i64>,
-    definitions_by_buff_spell_id: HashMap<i64, &'static Definition>,
+    /// The reference's immunity definitions, in its order.
+    definitions: Vec<ImmunityDefinition>,
+    definitions_by_buff_spell_id: HashMap<i64, usize>,
     /// The open windows per player GUID, in the order PHP's array holds the players.
     active_immunity_windows: Vec<(String, Vec<Window>)>,
     recent_npc_cast_successes: HashMap<String, Provenance>,
@@ -117,20 +54,21 @@ pub struct Collector {
     provenance_order: VecDeque<(u64, String)>,
     next_seq: u64,
     bypasses: Vec<Value>,
-    bypass_keys: HashSet<(i64, &'static str)>,
+    bypass_keys: HashSet<(i64, String)>,
 }
 
 impl Collector {
     pub fn new(reference: &Reference) -> Self {
         let mut definitions_by_buff_spell_id = HashMap::new();
-        for definition in &DEFINITIONS {
-            for &buff_spell_id in definition.buff_spell_ids {
-                definitions_by_buff_spell_id.insert(buff_spell_id, definition);
+        for (index, definition) in reference.immunity_definitions.iter().enumerate() {
+            for &buff_spell_id in &definition.buff_spell_ids {
+                definitions_by_buff_spell_id.insert(buff_spell_id, index);
             }
         }
 
         Collector {
             blocked_spell_ids: reference.blocked_spell_ids.clone(),
+            definitions: reference.immunity_definitions.clone(),
             definitions_by_buff_spell_id,
             active_immunity_windows: Vec::new(),
             recent_npc_cast_successes: HashMap::new(),
@@ -357,16 +295,14 @@ impl Collector {
         let windows = std::mem::take(&mut self.active_immunity_windows[index].1);
         let mut kept = Vec::with_capacity(windows.len());
         for mut window in windows {
-            let definition = window.definition;
+            let definition = &self.definitions[window.definition];
             let window_age_ms = timestamp_ms - window.applied_at_ms;
 
             // The definition's duration is a hard ceiling; the expiry it implies is exact, so
             // the trailing epsilon applies as for a logged removal
             if window_age_ms > definition.max_duration_ms {
-                self.flush_window_candidates(
-                    &window,
-                    Some(window.applied_at_ms + definition.max_duration_ms),
-                );
+                let expired_at_ms = window.applied_at_ms + definition.max_duration_ms;
+                self.flush_window_candidates(&window, Some(expired_at_ms));
 
                 continue;
             }
@@ -405,7 +341,7 @@ impl Collector {
     }
 
     fn flush_window_candidates(&mut self, window: &Window, removed_at_ms: Option<i64>) {
-        let property = window.definition.property;
+        let property = self.definitions[window.definition].property.clone();
 
         for candidate in &window.candidates {
             if let Some(removed_at_ms) = removed_at_ms
@@ -418,7 +354,10 @@ impl Collector {
                 continue;
             }
 
-            if self.bypass_keys.insert((candidate.spell_id, property)) {
+            if self
+                .bypass_keys
+                .insert((candidate.spell_id, property.clone()))
+            {
                 self.bypasses.push(json!({
                     "dungeon_id": candidate.dungeon_id,
                     "npc_id": candidate.npc_id,

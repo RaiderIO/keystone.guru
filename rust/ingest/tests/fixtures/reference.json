@@ -24,6 +24,68 @@
             800002
         ]
     },
+    "immunity_definitions": [
+        {
+            "blocks_damage": true,
+            "blocks_harmful_auras": true,
+            "buff_spell_ids": [
+                642
+            ],
+            "max_duration_ms": 8000,
+            "property": "bypass_divine_shield",
+            "protected_schools_mask": 127
+        },
+        {
+            "blocks_damage": true,
+            "blocks_harmful_auras": true,
+            "buff_spell_ids": [
+                45438
+            ],
+            "max_duration_ms": 10000,
+            "property": "bypass_ice_block",
+            "protected_schools_mask": 127
+        },
+        {
+            "blocks_damage": true,
+            "blocks_harmful_auras": false,
+            "buff_spell_ids": [
+                186265
+            ],
+            "max_duration_ms": 8000,
+            "property": "bypass_aspect_of_the_turtle",
+            "protected_schools_mask": 127
+        },
+        {
+            "blocks_damage": true,
+            "blocks_harmful_auras": true,
+            "buff_spell_ids": [
+                1022
+            ],
+            "max_duration_ms": 10000,
+            "property": "bypass_blessing_of_protection",
+            "protected_schools_mask": 1
+        },
+        {
+            "blocks_damage": true,
+            "blocks_harmful_auras": true,
+            "buff_spell_ids": [
+                204018
+            ],
+            "max_duration_ms": 10000,
+            "property": "bypass_blessing_of_spellwarding",
+            "protected_schools_mask": 126
+        },
+        {
+            "blocks_damage": false,
+            "blocks_harmful_auras": true,
+            "buff_spell_ids": [
+                48707
+            ],
+            "max_duration_ms": 7000,
+            "property": "bypass_anti_magic_shell",
+            "protected_schools_mask": 126
+        }
+    ],
     "project_dungeon_ids_by_challenge_mode_id": {
         "2": {
             "9003": 4

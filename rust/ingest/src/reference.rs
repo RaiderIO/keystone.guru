@@ -19,6 +19,18 @@ struct RawReference {
     ui_map_id_mapping: HashMap<String, i64>,
     ui_map_ids_by_dungeon_id: HashMap<String, Vec<i64>>,
     walk_graph: WalkGraphSettings,
+    immunity_definitions: Vec<ImmunityDefinition>,
+}
+
+/// One row of `ImmunityDefinitions::toRows()`.
+#[derive(Debug, Clone, Deserialize)]
+pub struct ImmunityDefinition {
+    pub blocks_damage: bool,
+    pub blocks_harmful_auras: bool,
+    pub buff_spell_ids: Vec<i64>,
+    pub max_duration_ms: i64,
+    pub property: String,
+    pub protected_schools_mask: i64,
 }
 
 /// The `keystoneguru.walk_graph` settings the walk edges are measured with.
@@ -53,12 +65,26 @@ pub struct Reference {
     /// Dungeon id => the ui map ids of its floors.
     pub ui_map_ids_by_dungeon_id: HashMap<i64, HashSet<i64>>,
     pub walk_graph: WalkGraphSettings,
+    /// The immunities whose bypasses are detected; a parsed reference has at least one.
+    pub immunity_definitions: Vec<ImmunityDefinition>,
 }
 
 impl Reference {
     pub fn from_json(json: &str) -> Result<Self, String> {
         let raw: RawReference =
             serde_json::from_str(json).map_err(|error| format!("Invalid reference: {error}"))?;
+        if raw.immunity_definitions.is_empty() {
+            return Err("Invalid reference: no immunity definitions".to_string());
+        }
+        if let Some(index) = raw
+            .immunity_definitions
+            .iter()
+            .position(|definition| definition.buff_spell_ids.is_empty())
+        {
+            return Err(format!(
+                "Invalid reference: immunity definition {index} has no buff spells"
+            ));
+        }
 
         Ok(Reference {
             blocked_spell_ids: raw.blocked_spell_ids.into_iter().collect(),
@@ -78,6 +104,7 @@ impl Reference {
                 .map(|(dungeon_id, ui_map_ids)| (dungeon_id, ui_map_ids.into_iter().collect()))
                 .collect(),
             walk_graph: raw.walk_graph,
+            immunity_definitions: raw.immunity_definitions,
         })
     }
 

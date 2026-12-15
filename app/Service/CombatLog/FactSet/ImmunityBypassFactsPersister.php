@@ -53,7 +53,6 @@ class ImmunityBypassFactsPersister
 
         foreach ($observations as $observation) {
             $observationBuffer->queue($observation['spell_id'], $observation['property'], $combatLogFilePath);
-            $this->log->afterExtractDetectedImmunityBypass($observation['spell_id'], $observation['property']->value, $observation['npc_id'], $observation['dungeon_id']);
         }
 
         $observationBuffer->afterFlush(fn(Carbon $observedOn) => $this->applyBypassObservations($result, $observations, $combatLogFilePath, $observedOn));
@@ -73,6 +72,7 @@ class ImmunityBypassFactsPersister
         $npcs = $this->loadNpcsWithSpells(array_column($observations, 'npc_id'));
 
         foreach ($observations as $observation) {
+            $this->log->afterExtractDetectedImmunityBypass($observation['spell_id'], $observation['property']->value, $observation['npc_id'], $observation['dungeon_id']);
             $this->applyBypassToSpell($result, $spells, $observation['spell_id'], $observation['property'], $combatLogFilePath, $observedOn);
             $this->assignSpellToNpc($result, $spells, $npcs, $observation, $combatLogFilePath);
         }

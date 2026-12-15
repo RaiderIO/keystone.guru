@@ -62,7 +62,7 @@ final readonly class FactSetFileExtractor
         $createMissingNpcCollector  = new CreateMissingNpcFactsCollector($this->reference->summonedNpcIds);
         $spellDataCollector         = new SpellDataFactsCollector($this->reference->blockedSpellIds);
         $spellCounterCollector      = new SpellCounterFactsCollector($this->reference->blockedSpellIds);
-        $immunityBypassCollector    = new ImmunityBypassFactsCollector($this->reference->blockedSpellIds);
+        $immunityBypassCollector    = new ImmunityBypassFactsCollector($this->reference->blockedSpellIds, $this->reference->immunityDefinitions);
 
         $npcCharacteristicCollector = new NpcCharacteristicFactsCollector();
 
