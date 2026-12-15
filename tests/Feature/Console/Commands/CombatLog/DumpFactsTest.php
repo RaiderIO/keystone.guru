@@ -62,6 +62,8 @@ final class DumpFactsTest extends PublicTestCase
             'spell counters'               => ['spellcounter_counters', []],
             'immunity bypass windows'      => ['immunitybypass_windows', []],
             'invalid utf-8 lines'          => ['invalid_utf8_lines', []],
+            'no version line'              => ['context_no_version_line', []],
+            'rio header continues the run' => ['context_rio_header_continues_run', []],
         ];
     }
 

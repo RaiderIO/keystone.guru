@@ -4,8 +4,11 @@ namespace Tests\Feature\App\Service\CombatLog\FactSet;
 
 use App\Logic\WalkGraph\WalkGrid;
 use App\Models\AffixGroup\AffixGroup;
+use App\Models\Characteristic;
 use App\Models\CombatLog\CombatLogEncounterObservation;
+use App\Models\CombatLog\CombatLogNpcCharacteristicObservation;
 use App\Models\CombatLog\CombatLogNpcEvent;
+use App\Models\CombatLog\CombatLogNpcEventType;
 use App\Models\CombatLog\CombatLogNpcWorthObservation;
 use App\Models\CombatLog\CombatLogPullObservation;
 use App\Models\CombatLog\CombatLogSpellEvent;
@@ -18,6 +21,9 @@ use App\Models\Dungeon;
 use App\Models\Floor\Floor;
 use App\Models\GameVersion\GameVersion;
 use App\Models\Npc\Npc;
+use App\Models\Npc\NpcAggressiveness;
+use App\Models\Npc\NpcCharacteristic;
+use App\Models\Npc\NpcClassification;
 use App\Models\Npc\NpcDungeon;
 use App\Models\Npc\NpcSpell;
 use App\Models\Spell\Spell;
@@ -25,6 +31,7 @@ use App\Models\Spell\SpellCategory;
 use App\Models\Spell\SpellCounter;
 use App\Models\Spell\SpellDungeon;
 use App\Models\Spell\SpellImmunity;
+use App\Models\Spell\SpellMechanic;
 use App\Repositories\Database\CombatLog\CombatLogEncounterObservationRepository;
 use App\Repositories\Database\CombatLog\CombatLogNpcWorthObservationRepository;
 use App\Repositories\Database\CombatLog\CombatLogPullObservationRepository;
@@ -33,6 +40,7 @@ use App\Repositories\Swoole\Interfaces\SpellRepositorySwooleInterface;
 use App\Service\CombatLog\CombatLogActivityEventServiceInterface;
 use App\Service\CombatLog\CombatLogAffixGroupResolver;
 use App\Service\CombatLog\CombatLogDataExtractionServiceInterface;
+use App\Service\CombatLog\CombatLogGameVersionResolver;
 use App\Service\CombatLog\CombatLogServiceInterface;
 use App\Service\CombatLog\DataExtractors\CreateMissingNpc\CreateMissingNpcFacts;
 use App\Service\CombatLog\DataExtractors\CreateMissingNpcDataExtractor;
@@ -117,6 +125,8 @@ final class FactSetSubprocessDataExtractorTest extends PublicTestCase
     private const int KNOWN_SPELL_ID = 995_856;
 
     private const int NEW_SPELL_ID = 995_857;
+
+    private const int STUN_SPELL_ID = 995_858;
 
     #[\Override]
     protected function setUp(): void
@@ -779,7 +789,7 @@ final class FactSetSubprocessDataExtractorTest extends PublicTestCase
         $dungeon = Dungeon::query()->where('challenge_mode_id', '>', 0)->orderBy('id')->firstOrFail();
 
         // Act
-        $reference = new FactSetReferenceFactory()->create();
+        $reference = app(FactSetReferenceFactory::class)->create();
 
         // Assert
         $this->assertSame($dungeon->id, $reference->dungeonIdsByChallengeModeId[(int)$dungeon->challenge_mode_id] ?? null);
@@ -796,13 +806,48 @@ final class FactSetSubprocessDataExtractorTest extends PublicTestCase
         $this->assertSame($mapId, $classic->map_id);
 
         // Act
-        $reference = FactSetReference::fromJson(new FactSetReferenceFactory()->create()->toJson());
+        $reference = FactSetReference::fromJson(app(FactSetReferenceFactory::class)->create()->toJson());
 
         // Assert
         $this->assertSame($retail->id, $reference->dungeonIdByMapId($mapId, 1));
         $this->assertSame($classic->id, $reference->dungeonIdByMapId($mapId, 2));
         $this->assertSame($retail->id, $reference->dungeonIdByMapId($mapId, null));
         $this->assertSame($retail->id, $reference->dungeonIdByMapId($mapId, 3));
+    }
+
+    #[Test]
+    public function create_givenTheSeededDatabase_choosesTheDungeonOfEverySharedIdLikeFindDungeonInAFixedNumberOfQueries(): void
+    {
+        // Arrange
+        $resolver = app(CombatLogGameVersionResolver::class);
+        $expected = ['challenge_mode_id' => [], 'map_id' => []];
+        foreach (array_keys($expected) as $column) {
+            $sharedIds = Dungeon::query()->whereNotNull($column)->groupBy($column)->havingRaw('COUNT(*) > 1')->pluck($column);
+            foreach ($resolver->getKnownProjectIds() as $projectId) {
+                foreach ($sharedIds as $id) {
+                    $dungeon = $resolver->findDungeon($column, (int)$id, $projectId);
+                    if ($dungeon !== null) {
+                        $expected[$column][$projectId][(int)$id] = $dungeon->id;
+                    }
+                }
+            }
+        }
+
+        $this->assertNotEmpty($expected['map_id']);
+        $dungeonQueries = new ArrayObject();
+        DB::listen(static function (QueryExecuted $query) use ($dungeonQueries) {
+            if (str_contains($query->sql, '`dungeons`') || str_contains($query->sql, '`mapping_versions`')) {
+                $dungeonQueries->append($query->sql);
+            }
+        });
+
+        // Act
+        $reference = new FactSetReferenceFactory($resolver)->create();
+
+        // Assert
+        $this->assertEquals($expected['challenge_mode_id'], $reference->projectDungeonIdsByChallengeModeId);
+        $this->assertEquals($expected['map_id'], $reference->projectDungeonIdsByMapId);
+        $this->assertLessThanOrEqual(5, count($dungeonQueries), implode(PHP_EOL, $dungeonQueries->getArrayCopy()));
     }
 
     #[Test]
@@ -979,11 +1024,12 @@ final class FactSetSubprocessDataExtractorTest extends PublicTestCase
         };
         $extractor = new FactSetSubprocessDataExtractor(
             new FactSetProcess($binary, 10),
-            new FactSetReferenceFactory(),
+            app(FactSetReferenceFactory::class),
             $this->createApplier(),
             app(CombatLogAffixGroupResolver::class),
             app(CombatLogServiceInterface::class),
             $logging,
+            app(CombatLogGameVersionResolver::class),
         );
 
         try {
@@ -1089,11 +1135,12 @@ final class FactSetSubprocessDataExtractorTest extends PublicTestCase
 
         return new FactSetSubprocessDataExtractor(
             $process,
-            new FactSetReferenceFactory(),
+            app(FactSetReferenceFactory::class),
             $this->createApplier(),
             $affixGroupResolver,
             app(CombatLogServiceInterface::class),
             $this->createStubPublic(FactSetSubprocessDataExtractorLoggingInterface::class),
+            app(CombatLogGameVersionResolver::class),
         );
     }
 
@@ -1134,7 +1181,9 @@ final class FactSetSubprocessDataExtractorTest extends PublicTestCase
         CombatLogEncounterObservation::query()->whereIn('combat_log_path', $paths)->delete();
         Npc::query()->whereKey([self::FALLBACK_NPC_ID, self::SIGHTED_NPC_ID])->get()->each(static fn(Npc $npc) => $npc->delete());
         NpcDungeon::query()->whereIn('npc_id', [self::FALLBACK_NPC_ID, self::SIGHTED_NPC_ID])->delete();
-        $spellIds = [self::FALLBACK_SPELL_ID, self::KNOWN_SPELL_ID, self::NEW_SPELL_ID];
+        NpcCharacteristic::query()->whereIn('npc_id', [self::FALLBACK_NPC_ID, self::SIGHTED_NPC_ID])->delete();
+        CombatLogNpcCharacteristicObservation::query()->whereIn('npc_id', [self::FALLBACK_NPC_ID, self::SIGHTED_NPC_ID])->delete();
+        $spellIds = [self::FALLBACK_SPELL_ID, self::KNOWN_SPELL_ID, self::NEW_SPELL_ID, self::STUN_SPELL_ID];
         NpcSpell::query()->whereIn('spell_id', $spellIds)->delete();
         SpellDungeon::query()->whereIn('spell_id', $spellIds)->delete();
         Spell::query()->whereIn('id', $spellIds)->delete();
@@ -1225,11 +1274,12 @@ final class FactSetSubprocessDataExtractorTest extends PublicTestCase
         $binary    = $this->createBinary("echo '{\"error\":\"Line 1: boom\"}'\nexit 1");
         $extractor = new FactSetSubprocessDataExtractor(
             new FactSetProcess($binary, 10),
-            new FactSetReferenceFactory(),
+            app(FactSetReferenceFactory::class),
             $this->createApplier(),
             app(CombatLogAffixGroupResolver::class),
             app(CombatLogServiceInterface::class),
             $this->createStubPublic(FactSetSubprocessDataExtractorLoggingInterface::class),
+            app(CombatLogGameVersionResolver::class),
         );
         $result = new ExtractedDataResult();
 
@@ -1310,14 +1360,40 @@ final class FactSetSubprocessDataExtractorTest extends PublicTestCase
         int     $mapId,
         ?string $expectedGameVersionKey,
     ): void {
-        // Arrange - an NPC's debuff on a player in a dungeon of the map, for a spell the database does not have
+        // Arrange - in a dungeon of the map, an NPC the database has debuffs a player, with a spell the database does not
+        // have and with an uncategorised spell it has without a school, then a player stuns the NPC
         config(['keystoneguru.combat_log_staleness.event_density_gate_enabled' => false]);
+        Npc::create([
+            'id'                => self::FALLBACK_NPC_ID,
+            'classification_id' => NpcClassification::ALL[NpcClassification::NPC_CLASSIFICATION_NORMAL],
+            'npc_type_id'       => 1,
+            'npc_class_id'      => 1,
+            'display_id'        => null,
+            'name'              => 'T',
+            'aggressiveness'    => NpcAggressiveness::Aggressive,
+            'dangerous'         => 0,
+            'truesight'         => 0,
+        ]);
+        Spell::create(['id' => self::KNOWN_SPELL_ID, 'category' => SpellCategory::Unknown->translationKey(), 'dispel_type' => '', 'icon_name' => '', 'name' => 'Known', 'schools_mask' => 0, 'aura' => false]);
+        Spell::create([
+            'id'                => self::STUN_SPELL_ID,
+            'category'          => SpellCategory::Unknown->translationKey(),
+            'dispel_type'       => '',
+            'mechanic'          => SpellMechanic::Stunned->translationKey(),
+            'icon_name'         => '',
+            'name'              => 'Stun',
+            'schools_mask'      => 1,
+            'aura'              => false,
+            'characteristic_id' => Characteristic::ALL[Characteristic::CHARACTERISTIC_STUN],
+        ]);
         $unit    = sprintf('Creature-0-1-2-3-%d-0000000001', self::FALLBACK_NPC_ID);
         $logPath = sprintf('%s/run_9995850_segment_1.txt', sys_get_temp_dir());
         file_put_contents($logPath, implode(PHP_EOL, [
             $versionHeader,
             sprintf('5/13 16:22:53.381  ZONE_CHANGE,%d,"Dungeon",23', $mapId),
             sprintf('5/13 16:22:54.381  SPELL_AURA_APPLIED,%s,"T",0xa48,0x0,Player-1-00000001,"P",0x511,0x0,%d,"Fallback Hex",0x20,DEBUFF', $unit, self::FALLBACK_SPELL_ID),
+            sprintf('5/13 16:22:55.381  SPELL_AURA_APPLIED,%s,"T",0xa48,0x0,Player-1-00000001,"P",0x511,0x0,%d,"Known Hex",0x20,DEBUFF', $unit, self::KNOWN_SPELL_ID),
+            sprintf('5/13 16:22:56.381  SPELL_AURA_APPLIED,Player-1-00000001,"P",0x511,0x0,%s,"T",0xa48,0x0,%d,"Stun",0x1,DEBUFF', $unit, self::STUN_SPELL_ID),
         ]) . PHP_EOL);
         $binary = $this->createBinary("echo '{\"error\":\"Line 1: boom\"}'\nexit 1");
         config([
@@ -1344,6 +1420,17 @@ final class FactSetSubprocessDataExtractorTest extends PublicTestCase
                 ['event_type' => CombatLogSpellEventType::PropertyChanged->value, 'game_version_id' => $expectedGameVersionId],
             ],
             CombatLogSpellEvent::query()->toBase()->where('combat_log_path', $logPath)->where('spell_id', self::FALLBACK_SPELL_ID)->orderBy('id')->get(['event_type', 'game_version_id'])->map(static fn(object $row) => (array)$row)->all(),
+        );
+        $this->assertSame(
+            [['event_type' => CombatLogSpellEventType::SchoolRecorded->value, 'game_version_id' => $expectedGameVersionId]],
+            CombatLogSpellEvent::query()->toBase()->where('combat_log_path', $logPath)->where('spell_id', self::KNOWN_SPELL_ID)->where('event_type', CombatLogSpellEventType::SchoolRecorded->value)->get(['event_type', 'game_version_id'])->map(static fn(object $row) => (array)$row)->all(),
+        );
+        $this->assertSame(
+            [
+                ['event_type' => CombatLogNpcEventType::CharacteristicAdded->value, 'model_id' => Characteristic::ALL[Characteristic::CHARACTERISTIC_STUN], 'game_version_id' => $expectedGameVersionId],
+                ['event_type' => CombatLogNpcEventType::SpellAssigned->value, 'model_id' => self::KNOWN_SPELL_ID, 'game_version_id' => $expectedGameVersionId],
+            ],
+            CombatLogNpcEvent::query()->toBase()->where('combat_log_path', $logPath)->where('npc_id', self::FALLBACK_NPC_ID)->whereIn('event_type', [CombatLogNpcEventType::SpellAssigned->value, CombatLogNpcEventType::CharacteristicAdded->value])->get(['event_type', 'model_id', 'game_version_id'])->map(static fn(object $row) => (array)$row)->sortBy('event_type')->values()->all(),
         );
         $this->assertSame($expectedGameVersionId, ParsedCombatLog::query()->where('combat_log_path', $logPath)->firstOrFail()->game_version_id);
     }
@@ -1383,7 +1470,7 @@ final class FactSetSubprocessDataExtractorTest extends PublicTestCase
 
         try {
             // Act
-            new FactSetFileExtractor(new FactSetReferenceFactory()->create())->extract($logPath);
+            new FactSetFileExtractor(app(FactSetReferenceFactory::class)->create())->extract($logPath);
             $this->fail('An unknown challenge mode should not extract');
         } catch (CombatLogParseException $exception) {
             // Assert

@@ -47,19 +47,16 @@ class CombatLogDataExtractionService implements CombatLogDataExtractionServiceIn
     /** @var Collection<int, FileDataExtractorInterface> */
     private readonly Collection $fileDataExtractors;
 
-    private readonly CombatLogGameVersionResolver $gameVersionResolver;
-
     public function __construct(
         private readonly CombatLogServiceInterface                      $combatLogService,
         private readonly CombatLogAffixGroupResolver                    $affixGroupResolver,
         private readonly ParsedCombatLogRepositoryInterface             $parsedCombatLogRepository,
         private readonly CombatLogDataExtractionServiceLoggingInterface $log,
         DataExtractorFactoryInterface                                   $dataExtractorFactory,
-        ?CombatLogGameVersionResolver                                   $gameVersionResolver = null,
+        private readonly CombatLogGameVersionResolver                   $gameVersionResolver,
     ) {
-        $this->gameVersionResolver = $gameVersionResolver ?? app(CombatLogGameVersionResolver::class);
-        $this->dataExtractors      = $dataExtractorFactory->createExtractors();
-        $this->lineDataExtractors  = $this->dataExtractors->reject(static fn(DataExtractorInterface $dataExtractor) => $dataExtractor instanceof FileDataExtractorInterface)->values();
+        $this->dataExtractors     = $dataExtractorFactory->createExtractors();
+        $this->lineDataExtractors = $this->dataExtractors->reject(static fn(DataExtractorInterface $dataExtractor) => $dataExtractor instanceof FileDataExtractorInterface)->values();
         /** @var Collection<int, FileDataExtractorInterface> $fileDataExtractors */
         $fileDataExtractors       = $this->dataExtractors->filter(static fn(DataExtractorInterface $dataExtractor) => $dataExtractor instanceof FileDataExtractorInterface)->values();
         $this->fileDataExtractors = $fileDataExtractors;

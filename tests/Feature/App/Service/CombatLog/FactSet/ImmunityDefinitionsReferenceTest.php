@@ -25,7 +25,7 @@ final class ImmunityDefinitionsReferenceTest extends PublicTestCase
     public function create_givenTheCode_exportsEveryImmunityDefinition(): void
     {
         // Act
-        $reference = new FactSetReferenceFactory()->create();
+        $reference = app(FactSetReferenceFactory::class)->create();
 
         // Assert
         $this->assertCount(ImmunityDefinitions::all()->count(), $reference->immunityDefinitions);

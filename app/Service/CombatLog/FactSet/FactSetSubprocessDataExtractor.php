@@ -39,8 +39,6 @@ class FactSetSubprocessDataExtractor implements DataExtractorInterface, FileData
 
     private bool $immunityBypassApplied = false;
 
-    private readonly CombatLogGameVersionResolver $gameVersionResolver;
-
     public function __construct(
         private readonly FactSetProcessInterface                        $process,
         private readonly FactSetReferenceFactory                        $referenceFactory,
@@ -48,9 +46,8 @@ class FactSetSubprocessDataExtractor implements DataExtractorInterface, FileData
         private readonly CombatLogAffixGroupResolver                    $affixGroupResolver,
         private readonly CombatLogServiceInterface                      $combatLogService,
         private readonly FactSetSubprocessDataExtractorLoggingInterface $log,
-        ?CombatLogGameVersionResolver                                   $gameVersionResolver = null,
+        private readonly CombatLogGameVersionResolver                   $gameVersionResolver,
     ) {
-        $this->gameVersionResolver = $gameVersionResolver ?? app(CombatLogGameVersionResolver::class);
     }
 
     public function beforeExtract(ExtractedDataResult $result, string $combatLogFilePath): void
