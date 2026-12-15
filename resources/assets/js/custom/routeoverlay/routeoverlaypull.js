@@ -1,13 +1,16 @@
-// @ts-nocheck
 import {c} from '../constants.js';
 import {KillZoneGeometry} from '../killzonevisuals/killzonegeometry.js';
+
+/** @typedef {import('../killzonevisuals/killzonevisual.js').KillZoneVisualOwner} KillZoneVisualOwner */
+
+/** @typedef {import('../../types/mapping.d.ts').Floor} Floor */
 
 /**
  * One pull of a route overlay, as the {@see KillZoneVisual} that draws it sees it: an outline in the route's colour
  * and dash pattern, no fill, pushed further out the higher the route's slot so that routes pulling the same pack
  * draw nested outlines, and a chip with the pull number.
  *
- * @implements {KillZoneVisualOwner}
+ * @implements {Omit<KillZoneVisualOwner, 'id'>}
  */
 export class RouteOverlayPull {
     /**
@@ -36,7 +39,7 @@ export class RouteOverlayPull {
         return KillZoneGeometry.getPoints(
             this.overlay.map,
             this.killZone.enemies ?? [],
-            getState().getCurrentFloor().id,
+            /** @type {Floor} */ (getState().getCurrentFloor()).id,
             this._getKillArea()
         );
     }

@@ -1,8 +1,11 @@
-// @ts-nocheck
 import {c} from '../constants.js';
 import {LatLng} from '../structs/latlng.ts';
 import {CoordinatesService} from '../coordinates/coordinatesservice.ts';
 import {MapPlugin} from './mapplugin.js';
+
+/** @typedef {import('../../types/mapping.d.ts').Floor} Floor */
+/** @typedef {import('../../types/mapping.d.ts').FloorUnion} FloorUnion */
+/** @typedef {import('../../types/mapping.d.ts').FloorUnionArea} FloorUnionArea */
 
 /**
  * On a facade floor with facade_navigation enabled, highlights the floor union under the mouse and opens the floor
@@ -34,7 +37,7 @@ export class FacadeFloorNavigationPlugin extends MapPlugin {
             return false;
         }
 
-        let currentFloor = state.getCurrentFloor();
+        let currentFloor = /** @type {Floor|false} */ (state.getCurrentFloor());
 
         return !!currentFloor && !!currentFloor.facade && !!currentFloor.facade_navigation;
     }
@@ -82,7 +85,7 @@ export class FacadeFloorNavigationPlugin extends MapPlugin {
     _getFloorUnionAreaVertices(floorUnion) {
         let mapContext = getState().getMapContext();
         let floorUnionAreas = floorUnion.floor_union_areas ??
-            (mapContext.getFloorUnionAreas() ?? []).filter(floorUnionArea => floorUnionArea.floor_union_id === floorUnion.id);
+            (/** @type {FloorUnionArea[]} */ (mapContext.getFloorUnionAreas() ?? [])).filter(floorUnionArea => floorUnionArea.floor_union_id === floorUnion.id);
 
         return floorUnionAreas
             .map(floorUnionArea => floorUnionArea._cachedVertices ??= CoordinatesService.parseVerticesJson(floorUnionArea.vertices_json))
@@ -101,7 +104,7 @@ export class FacadeFloorNavigationPlugin extends MapPlugin {
         let coordinatesService = this._getCoordinatesService();
         let floorId = latLng.getFloor().id;
 
-        for (let floorUnion of getState().getMapContext().getFloorUnions() ?? []) {
+        for (let floorUnion of /** @type {FloorUnion[]} */ (getState().getMapContext().getFloorUnions() ?? [])) {
             if (floorUnion.floor_id !== floorId || floorUnion.target_floor_id === null) {
                 continue;
             }
@@ -122,7 +125,7 @@ export class FacadeFloorNavigationPlugin extends MapPlugin {
      * @private
      */
     _toLatLng(leafletLatLng) {
-        return new LatLng(leafletLatLng.lat, leafletLatLng.lng, getState().getCurrentFloor());
+        return new LatLng(leafletLatLng.lat, leafletLatLng.lng, /** @type {Floor} */ (getState().getCurrentFloor()));
     }
 
     /**
@@ -150,7 +153,7 @@ export class FacadeFloorNavigationPlugin extends MapPlugin {
         for (let vertices of this._getFloorUnionAreaVertices(floorUnion)) {
             let polygon = L.polygon(vertices, c.map.facadefloornavigation.polygonOptions);
             if (targetFloor) {
-                polygon.bindTooltip(lang.get(targetFloor.name), c.map.facadefloornavigation.tooltipOptions);
+                polygon.bindTooltip(lang.get(targetFloor.name), /** @type {L.TooltipOptions} */ (c.map.facadefloornavigation.tooltipOptions));
             }
 
             this.layerGroup.addLayer(polygon);

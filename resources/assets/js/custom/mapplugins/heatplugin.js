@@ -1,6 +1,7 @@
-// @ts-nocheck
 import {COMBAT_LOG_EVENT_DATA_TYPE_ENEMY_FAILURE, COMBAT_LOG_EVENT_DATA_TYPE_ENEMY_POSITION, COMBAT_LOG_EVENT_DATA_TYPE_PLAYER_POSITION, HEAT_COMBINE_MODE_MAX, HEAT_COMBINE_MODE_SUM, MAP_MAX_LAT, MAP_MAX_LNG, c} from '../constants.js';
 import {MapPlugin} from './mapplugin.js';
+
+/** @typedef {import('../../types/mapping.d.ts').Floor} Floor */
 
 export class HeatPlugin extends MapPlugin {
     constructor(map) {
@@ -137,7 +138,7 @@ export class HeatPlugin extends MapPlugin {
         let latLng = event.latlng;
         // Can be undefined on mobile
         if (this.mouseTooltipEnabled) {
-            let floorId = getState().getCurrentFloor().id;
+            let floorId = /** @type {Floor} */ (getState().getCurrentFloor()).id;
             let gridPosition = this._getGridPositionForLatLng(latLng, floorId);
             weight = this._getWeightAt(floorId, gridPosition.x, gridPosition.y, this.weightCacheRadius[this.dataType]);
 
@@ -220,7 +221,7 @@ export class HeatPlugin extends MapPlugin {
         this.heatLayer.addTo(this.map.leafletMap);
         // The map defers plugin loading until it has a non-zero size, so floor data may have already
         // arrived (and been stored but not rendered while heatLayer was still null); (re)apply it now.
-        this._applyLatLngsForFloor(getState().getCurrentFloor().id);
+        this._applyLatLngsForFloor(/** @type {Floor} */ (getState().getCurrentFloor()).id);
         // let self = this;
         // Debug function that adds latLngs to your mouse location as you move around
         // this.map.leafletMap.on({
@@ -289,7 +290,7 @@ export class HeatPlugin extends MapPlugin {
 
         this.hidden = !enabled;
 
-        this._applyLatLngsForFloor(enabled ? getState().getCurrentFloor().id : -1, true);
+        this._applyLatLngsForFloor(enabled ? /** @type {Floor} */ (getState().getCurrentFloor()).id : -1, true);
     }
 
     /**
@@ -353,7 +354,7 @@ export class HeatPlugin extends MapPlugin {
 
         this.weightMax = weightMax ?? this.weightMaxByFloorId.reduce((max, floorWeightMax) => Math.max(max, floorWeightMax), 0);
 
-        this._applyLatLngsForFloor(getState().getCurrentFloor().id);
+        this._applyLatLngsForFloor(/** @type {Floor} */ (getState().getCurrentFloor()).id);
     }
 
     /**
@@ -426,6 +427,7 @@ export function heatLayerRedrawCombiningByMax() {
         const cell = grid[y][x];
 
         if (cell === undefined) {
+            /** @type {number[] & {p?: L.Point}} */
             const newCell = [point.x, point.y, value];
             newCell.p     = point;
             grid[y][x]    = newCell;

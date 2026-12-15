@@ -12,6 +12,7 @@ export interface Floor {
     id: number;
     name?: string;
     facade?: boolean;
+    facade_navigation?: boolean;
     ingame_min_x: number;
     ingame_max_x: number;
     ingame_min_y: number;
@@ -85,4 +86,17 @@ export interface RaidMarker {
     id: number;
     key: string;
     name: string;
+}
+
+export interface GameVersion {
+    id: number;
+    key: string;
+}
+
+export interface MappingVersion {
+    id: number;
+    dungeon_id: number;
+    version: number;
+    facade_enabled: boolean;
+    game_version: GameVersion;
 }

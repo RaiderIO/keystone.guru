@@ -44,6 +44,8 @@ declare module 'leaflet' {
             pixelSize?: number;
             pathOptions?: PathOptions;
         }): PolylineDecoratorSymbol;
+
+        function marker(options?: {rotate?: boolean; markerOptions?: MarkerOptions}): PolylineDecoratorSymbol;
     }
 
     /** An animated (marching ants) polyline: a feature group around the line and its pulse. */
