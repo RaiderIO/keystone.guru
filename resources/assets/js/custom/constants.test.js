@@ -4,12 +4,28 @@
 // `c.gameData` factors and the affix constants.
 const {
     c,
+    cookieDefaultAttributes,
+    setCookieDefaultAttributes,
     polylineDefaultColor,
     AFFIX_FORTIFIED,
     AFFIX_TYRANNICAL,
     AFFIX_THUNDERING,
     AFFIX_XALATATHS_GUILE,
 } = require('./constants');
+
+describe('setCookieDefaultAttributes', () => {
+    it('setCookieDefaultAttributes_givenAttributes_updatesTheSharedDefaultsObjectInPlace', () => {
+        // Arrange
+        const shared = cookieDefaultAttributes;
+
+        // Act
+        setCookieDefaultAttributes({path: '/', secure: true});
+
+        // Assert
+        expect(cookieDefaultAttributes).toBe(shared);
+        expect(shared).toEqual({path: '/', secure: true});
+    });
+});
 
 describe('c.map.enemy.getKeyScalingFactor', () => {
     it('returns 1 at the lowest key level with no affixes', () => {

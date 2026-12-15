@@ -1,6 +1,14 @@
 // @ts-nocheck
 // noinspection JSUnusedGlobalSymbols
-let cookieDefaultAttributes = undefined;
+// Filled in by setCookieDefaultAttributes(); readers pass this object to every Cookies.set()
+const cookieDefaultAttributes = {};
+
+/**
+ * @param {Object} attributes
+ */
+function setCookieDefaultAttributes(attributes) {
+    Object.assign(cookieDefaultAttributes, attributes);
+}
 
 // Environments
 const ENVIRONMENT_LOCAL = 'local';
@@ -199,16 +207,16 @@ const NPC_ID_NATHREZIM_INFILTRATOR = 189878;
 const NPC_ID_ZUL_GAMUX = 190128;
 
 // Seasonal types
-let ENEMY_SEASONAL_TYPE_BEGUILING = 'beguiling';
-let ENEMY_SEASONAL_TYPE_AWAKENED = 'awakened';
-let ENEMY_SEASONAL_TYPE_INSPIRING = 'inspiring';
-let ENEMY_SEASONAL_TYPE_TORMENTED = 'tormented';
-let ENEMY_SEASONAL_TYPE_ENCRYPTED = 'encrypted';
-let ENEMY_SEASONAL_TYPE_MDT_PLACEHOLDER = 'mdt_placeholder';
-let ENEMY_SEASONAL_TYPE_REQUIRES_ACTIVATION = 'requires_activation';
-let ENEMY_SEASONAL_TYPE_SHROUDED = 'shrouded';
-let ENEMY_SEASONAL_TYPE_SHROUDED_ZUL_GAMUX = 'shrouded_zul_gamux';
-let ENEMY_SEASONAL_TYPE_NO_SHROUDED = 'no_shrouded';
+const ENEMY_SEASONAL_TYPE_BEGUILING = 'beguiling';
+const ENEMY_SEASONAL_TYPE_AWAKENED = 'awakened';
+const ENEMY_SEASONAL_TYPE_INSPIRING = 'inspiring';
+const ENEMY_SEASONAL_TYPE_TORMENTED = 'tormented';
+const ENEMY_SEASONAL_TYPE_ENCRYPTED = 'encrypted';
+const ENEMY_SEASONAL_TYPE_MDT_PLACEHOLDER = 'mdt_placeholder';
+const ENEMY_SEASONAL_TYPE_REQUIRES_ACTIVATION = 'requires_activation';
+const ENEMY_SEASONAL_TYPE_SHROUDED = 'shrouded';
+const ENEMY_SEASONAL_TYPE_SHROUDED_ZUL_GAMUX = 'shrouded_zul_gamux';
+const ENEMY_SEASONAL_TYPE_NO_SHROUDED = 'no_shrouded';
 
 // Expansions
 const EXPANSION_CLASSIC = 'classic';
@@ -316,7 +324,7 @@ function polylineDefaultColor() {
     }
 }
 
-let c = {
+const c = {
     patreonbenefits: {
         ad_free: 'ad-free',
         unlimited_dungeonroutes: 'unlimited-dungeonroutes',
@@ -843,6 +851,8 @@ let c = {
 if (typeof module !== 'undefined' && module.exports) {
     Object.assign(module.exports, {
         c,
+        cookieDefaultAttributes,
+        setCookieDefaultAttributes,
         polylineDefaultColor,
         DISPLAY_TYPE_ENEMY_PORTRAIT,
         DISPLAY_TYPE_NPC_CLASS,
