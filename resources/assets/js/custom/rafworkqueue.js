@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * A generic, reusable queue that spreads a batch of arbitrary tasks over one or more
  * time-budgeted requestAnimationFrame callbacks instead of firing one rAF callback per task
@@ -18,8 +17,9 @@
 export class RafWorkQueue {
 
     /**
-     * @param {function(*): void} run Called with a queued task's data when it's its turn to run.
-     * @param {number} frameBudgetMs Time budget (ms) for a single frame of processing before
+     * @param {Object} options
+     * @param {(task: any) => void} options.run Called with a queued task's data when it's its turn to run.
+     * @param {number} [options.frameBudgetMs] Time budget (ms) for a single frame of processing before
      *        re-queueing itself for the next frame. Chosen to leave headroom in a 16.7ms (60fps)
      *        frame for everything else the browser needs to do (layout, paint, input handling).
      */
@@ -50,7 +50,7 @@ export class RafWorkQueue {
      * @param {*} key Dedup key. Whatever uniquely identifies the thing this task recalculates
      *        (an enemy, an id, ...).
      * @param {*} task Arbitrary task data, passed to `run()` verbatim.
-     * @param {function(*, *): *} merge Given (existingTask, incomingTask), returns the task to
+     * @param {(existingTask: any, incomingTask: any) => any} [merge] Given (existingTask, incomingTask), returns the task to
      *        keep queued for `key`. Defaults to replacing the existing task with the incoming one.
      */
     enqueue(key, task, merge = (existingTask, incomingTask) => incomingTask) {

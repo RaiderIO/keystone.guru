@@ -1,4 +1,3 @@
-// @ts-nocheck
 import {Signalable} from '../signalable.js';
 
 /**
@@ -16,7 +15,7 @@ export class UserMousePositionPlayer extends Signalable {
         super();
 
         this.mapobject = mapobject;
-        this.message = message;
+        this.message = /** @type {MousePositionMessage & {points: {lat: number, lng: number, time: number}[]}} */ (message);
 
         this.handles = [];
     }

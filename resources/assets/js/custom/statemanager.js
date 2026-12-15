@@ -1,4 +1,3 @@
-// @ts-nocheck
 import {c, cookieDefaultAttributes, DISPLAY_TYPE_ALL, DISPLAY_TYPE_DEFAULT, MAP_CONTEXT_TYPE_DUNGEON_EXPLORE, MAP_CONTEXT_TYPE_DUNGEON_ROUTE, MAP_CONTEXT_TYPE_DUNGEON_ROUTE_COMPARE, MAP_CONTEXT_TYPE_DUNGEON_ROUTE_SEARCH, MAP_CONTEXT_TYPE_LIVE_SESSION, MAP_CONTEXT_TYPE_MAPPING_VERSION_EDIT, MAP_FACADE_STYLE_FACADE, MAP_FACADE_STYLE_SPLIT_FLOORS, NUMBER_STYLE_ENEMY_FORCES, NUMBER_STYLE_PERCENTAGE} from './constants.js';
 import {MapContextDungeonExplore} from './mapcontext/mapcontextdungeonexplore.js';
 import {MapContextDungeonRoute} from './mapcontext/mapcontextdungeonroute.js';
@@ -820,13 +819,13 @@ export class StateManager extends Signalable {
 
     /**
      * Fetches a handler structure from a cookie
-     * @returns {[]}
+     * @returns {Array[]}
      * @private
      */
     getPullGradientHandlers() {
         let result = [];
 
-        let pullGradient = this.getMapContext().getPullGradient();
+        let pullGradient = /** @type {MapContextDungeonRoute} */ (this.getMapContext()).getPullGradient();
         if (typeof pullGradient !== 'undefined' && pullGradient.length > 0) {
             let handlers = pullGradient.split(',');
             for (let index in handlers) {
@@ -989,7 +988,7 @@ export class StateManager extends Signalable {
      * Sends a metric for one route of a page that shows several.
      *
      * @param {String} publicKey
-     * @param {String} category
+     * @param {Number} category
      * @param {String} tag
      * @param {Number} value
      */

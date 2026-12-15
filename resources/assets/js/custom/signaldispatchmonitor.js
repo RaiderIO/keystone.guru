@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * Watches Signalable dispatches: caps the dispatch depth, warns about loops in debug mode and records
  * a trace of every dispatch chain while tracing is on.

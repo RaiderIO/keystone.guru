@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * The shell every hover tooltip on the site shares: one floating element, one set of delegated
  * handlers, one bit of positioning maths (#4096).
@@ -20,7 +19,7 @@ export const HoverTooltip = (function () {
     let $tooltip = null;
 
     /**
-     * @returns {jQuery}
+     * @returns {JQuery}
      */
     function getTooltip() {
         if ($tooltip === null) {
@@ -33,8 +32,8 @@ export const HoverTooltip = (function () {
     /**
      * Puts the tooltip under the link, moving it back into view when the link sits at an edge.
      *
-     * @param {jQuery} $link
-     * @param {jQuery} $result
+     * @param {JQuery} $link
+     * @param {JQuery} $result
      */
     function positionTooltip($link, $result) {
         let linkRect = $link[0].getBoundingClientRect();
@@ -74,7 +73,7 @@ export const HoverTooltip = (function () {
         /**
          * A label/value pair in the tooltip's facts register, as used by both kinds of tooltip.
          *
-         * @param {jQuery} $facts
+         * @param {JQuery} $facts
          * @param {string} label
          * @param {string} value
          */
@@ -92,7 +91,7 @@ export const HoverTooltip = (function () {
          * parse shows nothing at all rather than an empty card.
          *
          * @param {string} selector An attribute selector, such as '[data-npc-tooltip]'
-         * @param {function($tooltip: jQuery, $link: jQuery, payload: Object)} fill
+         * @param {($tooltip: JQuery, $link: JQuery, payload: Object) => void} fill
          */
         register: function (selector, fill) {
             const attribute = selector.replace(/^\[|]$/g, '');
