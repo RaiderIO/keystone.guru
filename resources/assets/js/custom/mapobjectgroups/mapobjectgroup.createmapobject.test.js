@@ -1,3 +1,14 @@
+import {AdminDungeonFloorSwitchMarker} from '../admin/admindungeonfloorswitchmarker.js';
+import {AdminDungeonStart} from '../admin/admindungeonstart.js';
+import {AdminDungeonTransport} from '../admin/admindungeontransport.js';
+import {AdminEnemy} from '../admin/adminenemy.js';
+import {AdminEnemyForcesCheckpoint} from '../admin/adminenemyforcescheckpoint.js';
+import {AdminEnemyPack} from '../admin/adminenemypack.js';
+import {AdminEnemyPatrol} from '../admin/adminenemypatrol.js';
+import {FloorUnion} from '../admin/adminfloorunion.js';
+import {FloorUnionArea} from '../admin/adminfloorunionarea.js';
+import {AdminMapIcon} from '../admin/adminmapicon.js';
+import {AdminMountableArea} from '../admin/adminmountablearea.js';
 import {MapContext} from '../mapcontext/mapcontext.js';
 import {MapContextDungeonRoute} from '../mapcontext/mapcontextdungeonroute.js';
 import {MapContextDungeonRouteSearch} from '../mapcontext/mapcontextdungeonroutesearch.js';
@@ -34,6 +45,8 @@ import {EnemyForcesCheckpointMapObjectGroup} from './enemyforcescheckpointmapobj
 import {EnemyMapObjectGroup} from './enemymapobjectgroup.js';
 import {EnemyPackMapObjectGroup} from './enemypackmapobjectgroup.js';
 import {EnemyPatrolMapObjectGroup} from './enemypatrolmapobjectgroup.js';
+import {FloorUnionAreaMapObjectGroup} from './floorunionareamapobjectgroup.js';
+import {FloorUnionMapObjectGroup} from './floorunionmapobjectgroup.js';
 import {KillZoneMapObjectGroup} from './killzonemapobjectgroup.js';
 import {KillZonePathMapObjectGroup} from './killzonepathmapobjectgroup.js';
 import {MapIconMapObjectGroup} from './mapiconmapobjectgroup.js';
@@ -43,14 +56,17 @@ import {PlayerPositionMapObjectGroup} from './playerpositionmapobjectgroup.js';
 import {UserMousePositionMapObjectGroup} from './usermousepositionmapobjectgroup.js';
 
 // ---------------------------------------------------------------------------
-// The map object groups and MapContext construct the model classes by their bare global name, which the browser
-// resolves on window when the code runs. These tests pin that every such name reaches the class its module exports.
+// The map object groups and MapContext construct the model classes, and on the mapping page the admin classes, by
+// their bare global name, which the browser resolves on window when the code runs. These tests pin that every such
+// name reaches the class its module exports.
 // ---------------------------------------------------------------------------
 
 const MODEL_NAMES = [
     'Arrow', 'Brushline', 'DungeonFloorSwitchMarker', 'DungeonStart', 'DungeonTransport', 'Enemy', 'LiveSessionEnemy',
     'SearchEnemy', 'EnemyForcesCheckpoint', 'EnemyPack', 'EnemyPatrol', 'KillZone', 'LiveSessionKillZone', 'KillZonePath',
     'MapIcon', 'MapIconAwakenedObelisk', 'MountableArea', 'Path', 'PlayerPosition', 'UserMousePosition',
+    'AdminDungeonFloorSwitchMarker', 'AdminDungeonStart', 'AdminDungeonTransport', 'AdminEnemy', 'AdminEnemyForcesCheckpoint',
+    'AdminEnemyPack', 'AdminEnemyPatrol', 'AdminMapIcon', 'AdminMountableArea', 'FloorUnion', 'FloorUnionArea',
 ];
 const originalGetState = globalThis.getState;
 
@@ -61,10 +77,11 @@ afterEach(() => {
 
 /**
  * @param {Object} mapContext
+ * @param {boolean} isMapAdmin
  */
-function givenState(mapContext) {
+function givenState(mapContext, isMapAdmin = false) {
     globalThis.getState = () => ({
-        isMapAdmin: () => false,
+        isMapAdmin: () => isMapAdmin,
         getMapContext: () => mapContext,
     });
 }
@@ -92,9 +109,20 @@ describe('MapObjectGroup._createMapObject', () => {
         ['Path', PathMapObjectGroup, Path, MapContextDungeonRoute, {}],
         ['PlayerPosition', PlayerPositionMapObjectGroup, PlayerPosition, MapContextDungeonRoute, {}],
         ['UserMousePosition', UserMousePositionMapObjectGroup, UserMousePosition, MapContextDungeonRoute, {}],
-    ])('_createMapObject_givenItBuilds%s_constructsTheClassItsModuleExports', (name, Group, Model, MapContextClass, options) => {
+        ['AdminDungeonFloorSwitchMarker', DungeonFloorSwitchMarkerMapObjectGroup, AdminDungeonFloorSwitchMarker, MapContextDungeonRoute, {}, true],
+        ['AdminDungeonStart', DungeonStartMapObjectGroup, AdminDungeonStart, MapContextDungeonRoute, {}, true],
+        ['AdminDungeonTransport', DungeonTransportMapObjectGroup, AdminDungeonTransport, MapContextDungeonRoute, {}, true],
+        ['AdminEnemy', EnemyMapObjectGroup, AdminEnemy, MapContextDungeonRoute, {}, true],
+        ['AdminEnemyForcesCheckpoint', EnemyForcesCheckpointMapObjectGroup, AdminEnemyForcesCheckpoint, MapContextDungeonRoute, {}, true],
+        ['AdminEnemyPack', EnemyPackMapObjectGroup, AdminEnemyPack, MapContextDungeonRoute, {}, true],
+        ['AdminEnemyPatrol', EnemyPatrolMapObjectGroup, AdminEnemyPatrol, MapContextDungeonRoute, {}, true],
+        ['AdminMapIcon', MapIconMapObjectGroup, AdminMapIcon, MapContextDungeonRoute, {}, true],
+        ['AdminMountableArea', MountableAreaMapObjectGroup, AdminMountableArea, MapContextDungeonRoute, {}, true],
+        ['FloorUnion', FloorUnionMapObjectGroup, FloorUnion, MapContextDungeonRoute, {}, true],
+        ['FloorUnionArea', FloorUnionAreaMapObjectGroup, FloorUnionArea, MapContextDungeonRoute, {}, true],
+    ])('_createMapObject_givenItBuilds%s_constructsTheClassItsModuleExports', (name, Group, Model, MapContextClass, options, isMapAdmin = false) => {
         // Arrange
-        givenState(Object.create(MapContextClass.prototype));
+        givenState(Object.create(MapContextClass.prototype), isMapAdmin);
         expect(globalThis[name]).toBe(Model);
         const constructors = Object.fromEntries(MODEL_NAMES.map(modelName => [
             modelName,
