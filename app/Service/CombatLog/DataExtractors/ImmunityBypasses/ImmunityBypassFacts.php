@@ -12,12 +12,11 @@ use UnexpectedValueException;
  * Whether the database already has the spell, its category and the property are decided when the facts are applied.
  *
  * @phpstan-type BypassRow array{dungeon_id: int, npc_id: int, property: string, spell_id: int}
+ * @phpstan-type ImmunityBypassFactsArray array{bypasses: list<BypassRow>, extractor: string}
  */
 final readonly class ImmunityBypassFacts
 {
     public const string EXTRACTOR = 'immunitybypass';
-
-    private const array KEYS = ['dungeon_id', 'npc_id', 'property', 'spell_id'];
 
     /**
      * @param list<BypassRow> $bypasses
@@ -27,46 +26,30 @@ final readonly class ImmunityBypassFacts
     }
 
     /**
-     * @param array<mixed> $facts
+     * @param ImmunityBypassFactsArray $facts as the FactSet schema validated it
      *
-     * @throws UnexpectedValueException when it is not ImmunityBypass facts
+     * @throws UnexpectedValueException when a bypass carries a property no immunity definition has
      */
     public static function fromArray(array $facts): self
     {
-        if (($facts['extractor'] ?? null) !== self::EXTRACTOR) {
-            throw new UnexpectedValueException(sprintf('Not %s facts', self::EXTRACTOR));
-        }
-
-        $rows = $facts['bypasses'] ?? null;
-        if (!is_array($rows) || !array_is_list($rows)) {
-            throw new UnexpectedValueException(sprintf('Not %s facts: bypasses is not a list', self::EXTRACTOR));
-        }
-
         $properties = ImmunityDefinitions::all()
             ->mapWithKeys(static fn(ImmunityDefinitionInterface $definition) => [$definition->getProperty()->value => true])
             ->all();
 
         $bypasses = [];
-        foreach ($rows as $index => $row) {
-            if (!is_array($row)) {
+        foreach ($facts['bypasses'] as $index => $row) {
+            if (!isset($properties[$row['property']])) {
                 throw new UnexpectedValueException(sprintf('bypasses row %d is malformed', $index));
             }
 
-            $bypass = [];
-            foreach (self::KEYS as $key) {
-                $value = $row[$key] ?? null;
-                $valid = $key === 'property' ? is_string($value) && isset($properties[$value]) : is_int($value);
-                if (!$valid) {
-                    throw new UnexpectedValueException(sprintf('bypasses row %d is malformed', $index));
-                }
-
-                $bypass[$key] = $value;
-            }
-
-            $bypasses[] = $bypass;
+            $bypasses[] = [
+                'dungeon_id' => $row['dungeon_id'],
+                'npc_id'     => $row['npc_id'],
+                'property'   => $row['property'],
+                'spell_id'   => $row['spell_id'],
+            ];
         }
 
-        /** @var list<BypassRow> $bypasses */
         return new self($bypasses);
     }
 

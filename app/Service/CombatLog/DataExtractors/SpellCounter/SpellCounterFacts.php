@@ -2,7 +2,6 @@
 
 namespace App\Service\CombatLog\DataExtractors\SpellCounter;
 
-use App\Service\CombatLog\DataExtractors\SpellCounters\SpellCounterDefinitions;
 use UnexpectedValueException;
 
 /**
@@ -18,10 +17,11 @@ use UnexpectedValueException;
  *
  * The first counter per (spell, property) that passes keeps its NPC and dungeon.
  *
- * @phpstan-type RemovalRow array{attributed_spell_id: int, blocked: bool, dungeon_id: int, kind: string, lifetime_ms: int, npc_id: int|null, properties: list<string>, removed_spell_id: int, signature: string, ts: int}
- * @phpstan-type LaterCounterRow array{dungeon_id: int, kind: string, property: string, removal: int, ts: int}
- * @phpstan-type AbandonedCastRow array{debuff_spell_ids: list<int>, dungeon_id: int, kind: string, npc_id: int, property: string, spell_id: int}
+ * @phpstan-type RemovalRow array{attributed_spell_id: int, blocked: bool, dungeon_id: int, kind: 'removal', lifetime_ms: int, npc_id: int|null, properties: list<string>, removed_spell_id: int, signature: string, ts: int}
+ * @phpstan-type LaterCounterRow array{dungeon_id: int, kind: 'later_counter', property: string, removal: int, ts: int}
+ * @phpstan-type AbandonedCastRow array{debuff_spell_ids: list<int>, dungeon_id: int, kind: 'abandoned_cast', npc_id: int, property: string, spell_id: int}
  * @phpstan-type CandidateRow array<string, mixed>
+ * @phpstan-type SpellCounterFactsArray array{candidates: list<RemovalRow|LaterCounterRow|AbandonedCastRow>, extractor: string}
  */
 final readonly class SpellCounterFacts
 {
@@ -41,49 +41,15 @@ final readonly class SpellCounterFacts
     }
 
     /**
-     * @param array<mixed> $facts
+     * @param SpellCounterFactsArray $facts as the FactSet schema validated it
      *
-     * @throws UnexpectedValueException when it is not SpellCounter facts
+     * @throws UnexpectedValueException when a later counter does not point at an earlier removal
      */
     public static function fromArray(array $facts): self
     {
-        if (($facts['extractor'] ?? null) !== self::EXTRACTOR) {
-            throw new UnexpectedValueException(sprintf('Not %s facts', self::EXTRACTOR));
-        }
-
-        $rows = $facts['candidates'] ?? null;
-        if (!is_array($rows) || !array_is_list($rows)) {
-            throw new UnexpectedValueException(sprintf('Not %s facts: candidates is not a list', self::EXTRACTOR));
-        }
-
-        $counterProperties = SpellCounterDefinitions::all()
-            ->mapWithKeys(static fn($definition) => [$definition->getProperty()->value => true])
-            ->all();
-        $isProperty = static fn(mixed $value): bool => is_string($value) && isset($counterProperties[$value]);
-        $isList     = static fn(mixed $value, callable $isItem): bool => is_array($value) && array_is_list($value) && count(array_filter($value, $isItem)) === count($value);
-
         $candidates = [];
-        foreach ($rows as $index => $row) {
-            $valid = is_array($row) && is_int($row['dungeon_id'] ?? null) && match ($row['kind'] ?? null) {
-                self::KIND_REMOVAL => is_int($row['attributed_spell_id'] ?? null) &&
-                    is_bool($row['blocked'] ?? null) &&
-                    is_int($row['lifetime_ms'] ?? null) &&
-                    array_key_exists('npc_id', $row) && ($row['npc_id'] === null || is_int($row['npc_id'])) &&
-                    $isList($row['properties'] ?? null, $isProperty) &&
-                    is_int($row['removed_spell_id'] ?? null) &&
-                    in_array($row['signature'] ?? null, ['A', 'B'], true) &&
-                    is_int($row['ts'] ?? null),
-                self::KIND_LATER_COUNTER => $isProperty($row['property'] ?? null) &&
-                    is_int($row['removal'] ?? null) &&
-                    ($candidates[$row['removal']]['kind'] ?? null) === self::KIND_REMOVAL &&
-                    is_int($row['ts'] ?? null),
-                self::KIND_ABANDONED_CAST => $isList($row['debuff_spell_ids'] ?? null, is_int(...)) &&
-                    is_int($row['npc_id'] ?? null) &&
-                    $isProperty($row['property'] ?? null) &&
-                    is_int($row['spell_id'] ?? null),
-                default => false,
-            };
-            if (!$valid) {
+        foreach ($facts['candidates'] as $index => $row) {
+            if ($row['kind'] === self::KIND_LATER_COUNTER && ($candidates[$row['removal']]['kind'] ?? null) !== self::KIND_REMOVAL) {
                 throw new UnexpectedValueException(sprintf('candidates row %d is malformed', $index));
             }
 

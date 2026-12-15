@@ -90,6 +90,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use RuntimeException;
+use stdClass;
 use Tests\Fixtures\Traits\CreatesParseCountingCombatLogService;
 use Tests\TestCases\PublicTestCase;
 use UnexpectedValueException;
@@ -524,9 +525,9 @@ final class FactSetSubprocessDataExtractorTest extends PublicTestCase
     #[Test]
     public function extract_givenABinaryThatSucceeds_passesTheRunContextAndDecodesItsFacts(): void
     {
-        // Arrange - a stand-in binary that writes its arguments as an NPC row's only spell
+        // Arrange - a stand-in binary that writes its arguments as an encounter observation's data
         $binary = $this->createBinary(<<<'SH'
-            printf '{"createmissingnpc":{"extractor":"createmissingnpc","npc_sightings":[{"dungeon_id":1,"has_owner":true,"name":"N","npc_id":7}]},"encountermechanic":{"encounter_observations":[{"affix_ids":null,"data":"{}","dungeon_id":1,"duration_ms":5,"encounter_id":8001,"key_level":null,"success":false}],"extractor":"encountermechanic"},"immunitybypass":{"bypasses":[{"dungeon_id":1,"npc_id":7,"property":"bypass_ice_block","spell_id":5}],"extractor":"immunitybypass"},"last_dungeon":{"dungeon_id":1,"project_id":2},"npccharacteristic":{"aura_sightings":[{"npc_id":7,"spell_id":5}],"extractor":"npccharacteristic"},"npcworth":{"extractor":"npcworth","npc_worth_observations":[{"affix_ids":null,"damage_done":0,"damage_taken":0,"dungeon_id":1,"engaged_ms":0,"key_level":null,"killed_damage_taken":0,"killed_max_hp":0,"max_hp":0,"npc_id":1,"player_deaths":0,"run_index":0,"spells":{"args":"%s"},"units_engaged":0,"units_killed":0,"units_seen":1,"units_summoned":0}],"pull_observations":[]},"spellcounter":{"candidates":[{"debuff_spell_ids":[6],"dungeon_id":1,"kind":"abandoned_cast","npc_id":7,"property":"counter_vanish","spell_id":5}],"extractor":"spellcounter"},"spelldata":{"extractor":"spelldata","npc_spell_candidates":[{"dungeon_id":1,"npc_id":7,"spell_id":5}],"schools_mask_repairs":[{"schools_mask":32,"spell_id":5}],"spell_dungeon_candidates":[{"dungeon_id":1,"spell_id":5}],"spell_properties":[{"property":"aura","spell_id":5}],"spells":[{"name":"S","schools_mask":32,"spell_id":5}]},"version":1,"walkgraph":{"extractor":"walkgraph","walk_graph_contributions":[{"edge_count":1,"edges":[8796097216512],"ui_map_id":2096}]}}\n' "$1 $2 $4 $5"
+            printf '{"createmissingnpc":{"extractor":"createmissingnpc","npc_sightings":[{"dungeon_id":1,"has_owner":true,"name":"N","npc_id":7}]},"encountermechanic":{"encounter_observations":[{"affix_ids":null,"data":"%s","dungeon_id":1,"duration_ms":5,"encounter_id":8001,"key_level":null,"success":false}],"extractor":"encountermechanic"},"immunitybypass":{"bypasses":[{"dungeon_id":1,"npc_id":7,"property":"bypass_ice_block","spell_id":5}],"extractor":"immunitybypass"},"last_dungeon":{"dungeon_id":1,"project_id":2},"npccharacteristic":{"aura_sightings":[{"npc_id":7,"spell_id":5}],"extractor":"npccharacteristic"},"npcworth":{"extractor":"npcworth","npc_worth_observations":[{"affix_ids":null,"damage_done":0,"damage_taken":0,"dungeon_id":1,"engaged_ms":0,"key_level":null,"killed_damage_taken":0,"killed_max_hp":0,"max_hp":0,"npc_id":1,"player_deaths":0,"run_index":0,"spells":{},"units_engaged":0,"units_killed":0,"units_seen":1,"units_summoned":0}],"pull_observations":[]},"spellcounter":{"candidates":[{"debuff_spell_ids":[6],"dungeon_id":1,"kind":"abandoned_cast","npc_id":7,"property":"counter_vanish","spell_id":5}],"extractor":"spellcounter"},"spelldata":{"extractor":"spelldata","npc_spell_candidates":[{"dungeon_id":1,"npc_id":7,"spell_id":5}],"schools_mask_repairs":[{"schools_mask":32,"spell_id":5}],"spell_dungeon_candidates":[{"dungeon_id":1,"spell_id":5}],"spell_properties":[{"property":"aura","spell_id":5}],"spells":[{"name":"S","schools_mask":32,"spell_id":5}]},"version":1,"walkgraph":{"extractor":"walkgraph","walk_graph_contributions":[{"edge_count":1,"edges":[8796097216512],"ui_map_id":2096}]}}\n' "$1 $2 $4 $5"
             SH);
 
         try {
@@ -534,9 +535,8 @@ final class FactSetSubprocessDataExtractorTest extends PublicTestCase
             $facts = new FactSetProcess($binary, 10)->extract('/tmp/combat.txt', $this->emptyReference(), 14, [9, 152]);
 
             // Assert
-            $this->assertSame(['args' => 'facts /tmp/combat.txt --key-level=14 --affix-ids=9,152'], $facts->npcWorth->npcRows[0]['spells']);
             $this->assertSame([['ui_map_id' => 2096, 'edge_count' => 1, 'edges' => [8_796_097_216_512]]], $facts->walkGraph->contributions);
-            $this->assertSame([['affix_ids' => null, 'data' => '{}', 'dungeon_id' => 1, 'duration_ms' => 5, 'encounter_id' => 8001, 'key_level' => null, 'success' => false]], $facts->encounterMechanic->observations);
+            $this->assertSame([['affix_ids' => null, 'data' => 'facts /tmp/combat.txt --key-level=14 --affix-ids=9,152', 'dungeon_id' => 1, 'duration_ms' => 5, 'encounter_id' => 8001, 'key_level' => null, 'success' => false]], $facts->encounterMechanic->observations);
             $this->assertSame([['dungeon_id' => 1, 'has_owner' => true, 'name' => 'N', 'npc_id' => 7]], $facts->createMissingNpc->npcSightings);
             $this->assertSame([['name' => 'S', 'schools_mask' => 32, 'spell_id' => 5]], $facts->spellData->spells);
             $this->assertSame([['schools_mask' => 32, 'spell_id' => 5]], $facts->spellData->schoolsMaskRepairs);
@@ -584,7 +584,7 @@ final class FactSetSubprocessDataExtractorTest extends PublicTestCase
         try {
             // Assert
             $this->expectException(FactSetProcessException::class);
-            $this->expectExceptionMessage('ingest facts gave no usable facts: Not a version 1 FactSet');
+            $this->expectExceptionMessage('ingest facts gave no usable facts: The FactSet does not match factset.schema.json at / (required)');
 
             // Act
             new FactSetProcess($binary, 10)->extract('/tmp/combat.txt', $this->emptyReference(), null, null);
@@ -594,14 +594,10 @@ final class FactSetSubprocessDataExtractorTest extends PublicTestCase
     }
 
     #[Test]
-    public function fromArray_givenAnAffixIdThatIsNotAnInt_throws(): void
+    public function fromJson_givenAnAffixIdThatIsNotAnInt_throws(): void
     {
-        // Assert
-        $this->expectException(UnexpectedValueException::class);
-        $this->expectExceptionMessage('encounter_observations row 0 is malformed');
-
-        // Act
-        EncounterMechanicFacts::fromArray(['extractor' => EncounterMechanicFacts::EXTRACTOR, 'encounter_observations' => [[
+        // Arrange
+        $json = $this->factSetJsonWith(EncounterMechanicFacts::EXTRACTOR, ['extractor' => EncounterMechanicFacts::EXTRACTOR, 'encounter_observations' => [[
             'affix_ids'    => [9, '10'],
             'data'         => '{}',
             'dungeon_id'   => 1,
@@ -610,17 +606,56 @@ final class FactSetSubprocessDataExtractorTest extends PublicTestCase
             'key_level'    => 12,
             'success'      => true,
         ]]]);
+
+        // Assert
+        $this->expectException(UnexpectedValueException::class);
+        $this->expectExceptionMessage('The FactSet does not match factset.schema.json at /encountermechanic/encounter_observations/0/affix_ids/1 (type)');
+
+        // Act
+        FactSet::fromJson($json);
     }
 
     #[Test]
     public function fromJson_givenARowWithoutARequiredKey_throws(): void
     {
+        // Arrange
+        $json = $this->factSetJsonWith(NpcWorthFacts::EXTRACTOR, ['extractor' => NpcWorthFacts::EXTRACTOR, 'npc_worth_observations' => [], 'pull_observations' => [['npcs' => new stdClass()]]]);
+
         // Assert
         $this->expectException(UnexpectedValueException::class);
-        $this->expectExceptionMessage('pull_observations row 0 lacks a required key');
+        $this->expectExceptionMessage('The FactSet does not match factset.schema.json at /npcworth/pull_observations/0 (required)');
 
         // Act
-        NpcWorthFacts::fromJson('{"extractor":"npcworth","npc_worth_observations":[],"pull_observations":[{"npcs":{}}]}');
+        FactSet::fromJson($json);
+    }
+
+    #[Test]
+    public function fromJson_givenAnUnknownSection_ignoresIt(): void
+    {
+        // Arrange - unknown keys pass, as they did before the schema
+        $json = $this->factSetJsonWith('futureextractor', ['extractor' => 'futureextractor']);
+
+        // Act
+        $facts = FactSet::fromJson($json);
+
+        // Assert
+        $this->assertNotSame([], $facts->spellCounter->candidates);
+    }
+
+    #[Test]
+    public function fromJson_givenEveryCommittedFixture_acceptsIt(): void
+    {
+        // Arrange
+        $paths = glob(base_path('rust/ingest/tests/fixtures/*.facts.json')) ?: [];
+        $this->assertGreaterThanOrEqual(5, count($paths));
+
+        foreach ($paths as $path) {
+            // Act
+            $facts = FactSet::fromJson((string)file_get_contents($path));
+
+            // Assert
+            $this->assertSame(FactSet::VERSION, json_decode($facts->toJson(), true, 512, JSON_THROW_ON_ERROR)['version'], basename($path));
+        }
     }
 
     #[Test]
@@ -652,14 +687,17 @@ final class FactSetSubprocessDataExtractorTest extends PublicTestCase
      */
     #[Test]
     #[DataProvider('malformedAuraSightingsProvider')]
-    public function fromArray_givenMalformedAuraSightings_throws(array $auraSightings, string $expectedMessage): void
+    public function fromJson_givenMalformedAuraSightings_throws(array $auraSightings, string $expectedMessage): void
     {
+        // Arrange
+        $json = $this->factSetJsonWith(NpcCharacteristicFacts::EXTRACTOR, ['aura_sightings' => $auraSightings, 'extractor' => NpcCharacteristicFacts::EXTRACTOR]);
+
         // Assert
         $this->expectException(UnexpectedValueException::class);
         $this->expectExceptionMessage($expectedMessage);
 
         // Act
-        NpcCharacteristicFacts::fromArray(['aura_sightings' => $auraSightings, 'extractor' => NpcCharacteristicFacts::EXTRACTOR]);
+        FactSet::fromJson($json);
     }
 
     /**
@@ -668,24 +706,22 @@ final class FactSetSubprocessDataExtractorTest extends PublicTestCase
     public static function malformedAuraSightingsProvider(): array
     {
         return [
-            'npc id not an int'    => [[['npc_id' => 1, 'spell_id' => 2], ['npc_id' => '1', 'spell_id' => 2]], 'aura_sightings row 1 is malformed'],
-            'negative spell id'    => [[['npc_id' => 1, 'spell_id' => -2]], 'aura_sightings row 0 is malformed'],
-            'missing spell id'     => [[['npc_id' => 1]], 'aura_sightings row 0 is malformed'],
+            'npc id not an int'    => [[['npc_id' => 1, 'spell_id' => 2], ['npc_id' => '1', 'spell_id' => 2]], 'at /npccharacteristic/aura_sightings/1/npc_id (type)'],
+            'negative spell id'    => [[['npc_id' => 1, 'spell_id' => -2]], 'at /npccharacteristic/aura_sightings/0/spell_id (minimum)'],
+            'missing spell id'     => [[['npc_id' => 1]], 'at /npccharacteristic/aura_sightings/0 (required)'],
             'repeated sighting'    => [[['npc_id' => 1, 'spell_id' => 2], ['npc_id' => 3, 'spell_id' => 2], ['npc_id' => 1, 'spell_id' => 2]], 'aura_sightings row 2 repeats an earlier row'],
-            'sightings not a list' => [['a' => ['npc_id' => 1, 'spell_id' => 2]], 'aura_sightings is not a list'],
+            'sightings not a list' => [['a' => ['npc_id' => 1, 'spell_id' => 2]], 'at /npccharacteristic/aura_sightings (type)'],
         ];
     }
 
     #[Test]
     public function afterExtract_givenABinaryWithAMalformedNpcCharacteristicSection_fallsBackToThePhpCollectorsAndLogsWhy(): void
     {
-        $facts = json_decode((string)file_get_contents(base_path('rust/ingest/tests/fixtures/createmissingnpc_sightings.facts.json')), true, 512, JSON_THROW_ON_ERROR);
-        $this->assertIsArray($facts);
-        $facts[NpcCharacteristicFacts::EXTRACTOR]['aura_sightings'] = [['npc_id' => 1, 'spell_id' => 'Polymorph']];
-        $binary                                                     = $this->createBinary(sprintf("cat <<'JSON'\n%s\nJSON", json_encode($facts, JSON_THROW_ON_ERROR)));
+        $json   = $this->factSetJsonWith(NpcCharacteristicFacts::EXTRACTOR, ['aura_sightings' => [['npc_id' => 1, 'spell_id' => 'Polymorph']], 'extractor' => NpcCharacteristicFacts::EXTRACTOR]);
+        $binary = $this->createBinary(sprintf("cat <<'JSON'\n%s\nJSON", $json));
 
         try {
-            $this->assertFallsBack($binary, 'ingest facts gave no usable facts: aura_sightings row 0 is malformed');
+            $this->assertFallsBack($binary, 'ingest facts gave no usable facts: The FactSet does not match factset.schema.json at /npccharacteristic/aura_sightings/0/spell_id (type): The data (string) must match the type: integer');
         } finally {
             unlink($binary);
         }
@@ -831,20 +867,34 @@ final class FactSetSubprocessDataExtractorTest extends PublicTestCase
     }
 
     #[Test]
-    public function fromArray_givenABypassWithoutADungeon_throws(): void
+    public function fromJson_givenABypassWithoutADungeon_throws(): void
     {
         // Arrange
-        $facts = [
+        $json = $this->factSetJsonWith(ImmunityBypassFacts::EXTRACTOR, [
             'bypasses'  => [['dungeon_id' => null, 'npc_id' => 2, 'property' => SpellProperty::BypassIceBlock->value, 'spell_id' => 3]],
             'extractor' => ImmunityBypassFacts::EXTRACTOR,
-        ];
+        ]);
 
         // Assert
         $this->expectException(UnexpectedValueException::class);
-        $this->expectExceptionMessage('bypasses row 0 is malformed');
+        $this->expectExceptionMessage('at /immunitybypass/bypasses/0/dungeon_id (type)');
 
         // Act
-        ImmunityBypassFacts::fromArray($facts);
+        FactSet::fromJson($json);
+    }
+
+    /**
+     * The fixture's FactSet with one section replaced.
+     *
+     * @param array<string, mixed> $section
+     */
+    private function factSetJsonWith(string $extractor, array $section): string
+    {
+        $facts = json_decode((string)file_get_contents(base_path('rust/ingest/tests/fixtures/spellcounter_counters.facts.json')), false, 512, JSON_THROW_ON_ERROR);
+        $this->assertInstanceOf(stdClass::class, $facts);
+        $facts->{$extractor} = $section;
+
+        return json_encode($facts, JSON_THROW_ON_ERROR);
     }
 
     private function assertFallsBack(string $binary, string $expectedCause): void
@@ -1287,42 +1337,42 @@ final class FactSetSubprocessDataExtractorTest extends PublicTestCase
     }
 
     #[Test]
-    public function fromArray_givenASpellPropertyThatIsNoCounter_throws(): void
+    public function fromJson_givenASpellPropertyThatIsNoCounter_throws(): void
     {
         // Arrange
-        $facts = [
+        $json = $this->factSetJsonWith(SpellCounterFacts::EXTRACTOR, [
             'candidates' => [
                 $this->removalCandidate(1, null, 1, [SpellProperty::CounterVanish->value]),
                 $this->removalCandidate(1, 2, 1, [SpellProperty::Debuff->value]),
             ],
             'extractor' => SpellCounterFacts::EXTRACTOR,
-        ];
+        ]);
 
         // Assert
         $this->expectException(UnexpectedValueException::class);
-        $this->expectExceptionMessage('candidates row 1 is malformed');
+        $this->expectExceptionMessage('at /spellcounter/candidates/1 (oneOf)');
 
         // Act
-        SpellCounterFacts::fromArray($facts);
+        FactSet::fromJson($json);
     }
 
     #[Test]
-    public function fromArray_givenARemovalWithoutAnNpcKey_throws(): void
+    public function fromJson_givenARemovalWithoutAnNpcKey_throws(): void
     {
         // Arrange
         $removal = $this->removalCandidate(1, null, 1, []);
         unset($removal['npc_id']);
-        $facts = [
+        $json = $this->factSetJsonWith(SpellCounterFacts::EXTRACTOR, [
             'candidates' => [$removal],
             'extractor'  => SpellCounterFacts::EXTRACTOR,
-        ];
+        ]);
 
         // Assert
         $this->expectException(UnexpectedValueException::class);
-        $this->expectExceptionMessage('candidates row 0 is malformed');
+        $this->expectExceptionMessage('at /spellcounter/candidates/0 (oneOf)');
 
         // Act
-        SpellCounterFacts::fromArray($facts);
+        FactSet::fromJson($json);
     }
 
     #[Test]
