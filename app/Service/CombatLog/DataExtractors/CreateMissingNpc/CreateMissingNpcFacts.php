@@ -20,7 +20,7 @@ final readonly class CreateMissingNpcFacts
      * Rust's serde_json writes strings as UTF-8 with only quotes, backslashes and control characters escaped.
      */
     private const int JSON_FLAGS = JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE |
-        JSON_UNESCAPED_LINE_TERMINATORS | JSON_INVALID_UTF8_SUBSTITUTE;
+        JSON_UNESCAPED_LINE_TERMINATORS;
 
     /**
      * @param list<NpcSightingRow> $npcSightings

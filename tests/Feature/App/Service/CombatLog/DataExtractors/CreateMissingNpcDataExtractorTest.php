@@ -13,10 +13,12 @@ use App\Service\CombatLog\Dtos\DataExtraction\ExtractedDataResult;
 use App\Service\CombatLog\FactSet\CreateMissingNpcFactsPersister;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use ReflectionProperty;
+use RuntimeException;
 use Tests\TestCases\PublicTestCase;
 use Wotuu\WowCombatLog\BaseEvent;
 use Wotuu\WowCombatLog\CombatEvents\Advanced\AdvancedDataInterface;
@@ -333,6 +335,40 @@ final class CreateMissingNpcDataExtractorTest extends PublicTestCase
             $this->assertFalse(NpcDungeon::query()->where('npc_id', self::UNKNOWN_NPC_ID)->exists());
             $this->assertSame(0, $this->result->toArray()['createdNpcs']);
         } finally {
+            Npc::query()->whereKey(self::UNKNOWN_NPC_ID)->first()?->delete();
+            NpcDungeon::query()->where('npc_id', self::UNKNOWN_NPC_ID)->delete();
+        }
+    }
+
+    #[Test]
+    public function afterExtract_givenAnNpcDungeonInsertThatFails_leavesNoNpcBehind(): void
+    {
+        // Arrange
+        $this->assertFalse(Npc::query()->whereKey(self::UNKNOWN_NPC_ID)->exists());
+
+        $extractor = $this->createExtractor();
+        $event     = sprintf('eloquent.creating: %s', NpcDungeon::class);
+        Event::listen($event, static function (): never {
+            throw new RuntimeException('npc_dungeons insert failed');
+        });
+        $thrown = null;
+
+        try {
+            // Act
+            $extractor->beforeExtract($this->result, self::COMBAT_LOG_PATH);
+            $extractor->extractData($this->result, $this->currentDungeon, $this->parsedEvent($this->unknownCreatureSourcedEvent($this->unknownCreatureGuid())));
+
+            try {
+                $extractor->afterExtract($this->result, self::COMBAT_LOG_PATH);
+            } catch (RuntimeException $exception) {
+                $thrown = $exception->getMessage();
+            }
+
+            // Assert
+            $this->assertSame('npc_dungeons insert failed', $thrown);
+            $this->assertFalse(Npc::query()->whereKey(self::UNKNOWN_NPC_ID)->exists());
+        } finally {
+            Event::forget($event);
             Npc::query()->whereKey(self::UNKNOWN_NPC_ID)->first()?->delete();
             NpcDungeon::query()->where('npc_id', self::UNKNOWN_NPC_ID)->delete();
         }

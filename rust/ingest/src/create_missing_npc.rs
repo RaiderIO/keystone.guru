@@ -58,17 +58,9 @@ impl Collector {
             return Ok(());
         }
 
-        let name = if generic_data
-            .source_guid()
-            .map_err(to_string)?
-            .is_some_and(|guid| guid.guid() == creature.guid())
-        {
+        let name = if generic_data.source_guid_raw() == creature.guid() {
             Some(generic_data.source_name())
-        } else if generic_data
-            .dest_guid()
-            .map_err(to_string)?
-            .is_some_and(|guid| guid.guid() == creature.guid())
-        {
+        } else if generic_data.dest_guid_raw() == creature.guid() {
             Some(generic_data.dest_name())
         } else {
             None
