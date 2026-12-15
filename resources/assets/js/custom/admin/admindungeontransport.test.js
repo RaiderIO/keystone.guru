@@ -1,10 +1,11 @@
-// AdminDungeonTransport is still a global script; it extends the real DungeonTransport and its Icon constructor chain,
-// built on a bare DungeonMap and a fake state, so the pair path logic it relies on is the production code.
+// AdminDungeonTransport extends the real DungeonTransport and its Icon constructor chain, built on a bare DungeonMap and
+// a fake state, so the pair path logic it relies on is the production code.
 import {c} from '../constants.js';
 import {DungeonMap} from '../dungeonmap.js';
 import {Icon} from '../models/icon.js';
 import {MapObject} from '../models/mapobject.js';
 import {LatLng} from '../structs/latlng.js';
+import {AdminDungeonTransport} from './admindungeontransport.js';
 
 const fs = require('fs');
 const path = require('path');
@@ -71,8 +72,6 @@ class FakeCoordinatesService {
     }
 }
 
-const {AdminDungeonTransport} = require('./admindungeontransport');
-
 let originals;
 /** @type {Map<MapObject, Object>} What each transport last sent to the server */
 let savedData;
@@ -81,12 +80,11 @@ beforeEach(() => {
     originals = {
         getState: global.getState,
         showErrorNotification: global.showErrorNotification,
-        CoordinatesService: global.CoordinatesService,
         DungeonTransportPath: L.Draw.DungeonTransportPath,
         dungeonTransportConfig: c.map.dungeontransport,
     };
     global.showErrorNotification = vi.fn();
-    global.CoordinatesService = FakeCoordinatesService;
+    vi.spyOn(AdminDungeonTransport.prototype, '_getCoordinatesService').mockImplementation(() => new FakeCoordinatesService());
     L.Draw.DungeonTransportPath = FakeDrawPathHandler;
     c.map.dungeontransport = {
         connectionPolylineOptions: {opacity: 0.4},
@@ -106,7 +104,6 @@ beforeEach(() => {
 afterEach(() => {
     global.getState = originals.getState;
     global.showErrorNotification = originals.showErrorNotification;
-    global.CoordinatesService = originals.CoordinatesService;
     L.Draw.DungeonTransportPath = originals.DungeonTransportPath;
     c.map.dungeontransport = originals.dungeonTransportConfig;
 });

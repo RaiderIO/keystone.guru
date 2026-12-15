@@ -1,94 +1,33 @@
-// ---------------------------------------------------------------------------
-// Follows the recipe documented at the top of models/killzone.test.js: stub the
-// directly-extended base class (`EnemyPatrol`) and the globals AdminEnemyPatrol
-// touches at load/construction time, then exercise the class in isolation.
-// ---------------------------------------------------------------------------
+import {DungeonMap} from '../dungeonmap.js';
+import {EnemyPatrol} from '../models/enemypatrol.js';
+import {AdminEnemyPatrol} from './adminenemypatrol.js';
 
-// 1a. Constants referenced as bare globals by the class body.
-global.MAP_OBJECT_GROUP_ENEMY = 'enemy';
-global.MAP_OBJECT_GROUP_ENEMY_PATROL = 'enemypatrol';
+// AdminEnemyPatrol is built through its real EnemyPatrol constructor chain on a bare DungeonMap and a fake state. Its
+// connection lines are recorded rather than drawn.
 
-// 1b. Config object read at construction time (`c.map.adminenemypatrol.polylineOptions`).
-global.c = {
-    map: {
-        adminenemypatrol: {
-            polylineOptions: {},
-        },
-    },
-};
+const {fakeMapObjectGroupManager} = require('#test/fixtures/mapObjectGroupManager');
 
-// 1c. `AdminEnemyConnections` is only ever constructed/used through `redrawConnectionsToEnemies`,
-// which the tests below isolate via `vi.fn()` - a no-op stub is enough for the constructor call.
-global.AdminEnemyConnections = class AdminEnemyConnections {
-    constructor() {
-    }
-
-    remove() {
-    }
-
-    draw() {
-    }
-};
-
-// 1d. Lightweight base class mirroring the bits of the real `EnemyPatrol`/`MapObject` chain
-// that `AdminEnemyPatrol` calls into (`super.onSaveSuccess`, `super.addEnemy`, `super.removeEnemy`,
-// `super.cleanup`, `super.localDelete`).
-global.EnemyPatrol = class EnemyPatrol {
-    constructor(map, layer) {
-        this.map = map;
-        this.layer = layer;
-        this.enemies = [];
-        this._signals = [];
-    }
-
-    register() {
-    }
-
-    unregister() {
-    }
-
-    signal(event, data) {
-        this._signals.push({event, data});
-    }
-
-    setSynced() {
-    }
-
-    shouldBeVisible() {
-        return true;
-    }
-
-    getLayerLatLng() {
-        return {lat: -10, lng: 20};
-    }
-
-    onSaveSuccess() {
-    }
-
-    addEnemy(enemy) {
-        this.enemies.push(enemy);
-    }
-
-    removeEnemy(enemy) {
-        this.enemies = this.enemies.filter((candidate) => candidate !== enemy);
-    }
-
-    localDelete() {
-    }
-
-    cleanup() {
-    }
-};
-
-// 1e. `getState()` is called from the constructor (`floorid:changed`) and from `cleanup()`.
 const fakeState = {
     register: vi.fn(),
     unregister: vi.fn(),
+    getMapContext: () => ({getMappingVersion: () => ({id: 1})}),
+    getCurrentFloor: () => ({id: 1, facade: false}),
+    hasPatreonBenefit: () => false,
+    getDungeonMap: () => null,
 };
-global.getState = () => fakeState;
 
-const {AdminEnemyPatrol} = require('./adminenemypatrol');
-const {fakeMapObjectGroupManager} = require('#test/fixtures/mapObjectGroupManager');
+let originalGetState;
+
+beforeEach(() => {
+    originalGetState = global.getState;
+    global.getState = () => fakeState;
+    fakeState.register.mockClear();
+    fakeState.unregister.mockClear();
+});
+
+afterEach(() => {
+    global.getState = originalGetState;
+});
 
 /**
  * A fake DungeonMap exposing only what AdminEnemyPatrol touches.
@@ -96,12 +35,35 @@ const {fakeMapObjectGroupManager} = require('#test/fixtures/mapObjectGroupManage
  * @param {Object} groups Map object groups by name; any other name resolves to a group with an empty layer group.
  */
 function makeFakeMap(groups = {}) {
-    return {
+    const fallbackGroup = {layerGroup: {}, objects: {}, register: vi.fn(), unregister: vi.fn()};
+    const map = Object.assign(Object.create(DungeonMap.prototype), {
+        options: {factions: [], teemingOptions: []},
         register: vi.fn(),
         unregister: vi.fn(),
-        mapObjectGroupManager: fakeMapObjectGroupManager((name) => groups[name] ?? {layerGroup: {}}),
-    };
+        mapObjectGroupManager: fakeMapObjectGroupManager((name) => groups[name] ?? fallbackGroup),
+    });
+    fakeState.getDungeonMap = () => map;
+
+    return map;
 }
+
+/**
+ * @param {Object} map
+ * @returns {AdminEnemyPatrol} A patrol whose line runs from (-10, 10) to (-10, 30), so it centres on (-10, 20).
+ */
+function makePatrol(map = makeFakeMap()) {
+    return new AdminEnemyPatrol(map, L.polyline([[-10, 10], [-10, 30]]));
+}
+
+/**
+ * @param {Object} map
+ * @returns {String[]} The names of the map signals registered on the map, one per registration.
+ */
+function mapStateChangedRegistrationsOn(map) {
+    return map.register.mock.calls.map((call) => call[0]).filter((name) => name === DungeonMap.SIGNALS.MAP_MAPSTATECHANGED);
+}
+
+let nextEnemyId = 1;
 
 /**
  * @param {Object} latLng
@@ -110,6 +72,7 @@ function makeFakeMap(groups = {}) {
  */
 function makeFakeEnemy(latLng, visible = true) {
     return {
+        id: nextEnemyId++,
         shouldBeVisible: () => visible,
         layer: {getLatLng: () => latLng},
         register: vi.fn(),
@@ -124,7 +87,8 @@ function makeFakeEnemy(latLng, visible = true) {
  * @returns {AdminEnemyPatrol} A patrol whose connection lines are recorded rather than drawn.
  */
 function makePatrolWithRecordedConnections(map = makeFakeMap()) {
-    const patrol = new AdminEnemyPatrol(map, null);
+    const patrol = makePatrol(map);
+    patrol.shouldBeVisible = () => true;
     patrol.enemyConnections = {remove: vi.fn(), draw: vi.fn()};
 
     return patrol;
@@ -136,21 +100,24 @@ describe('AdminEnemyPatrol constructor', () => {
         // lines for EVERY admin enemy patrol on the floor on any unrelated map state change
         // (e.g. saving a single other patrol), causing a multi-second freeze on floors with
         // many patrols (e.g. Black Temple).
+        // Arrange
+        const plainPatrolMap = makeFakeMap();
+        new EnemyPatrol(plainPatrolMap, L.polyline([[-10, 10], [-10, 30]]));
         const map = makeFakeMap();
 
-        const patrol = new AdminEnemyPatrol(map, null);
+        // Act
+        const patrol = makePatrol(map);
 
-        const registeredEvents = map.register.mock.calls.map((call) => call[0]);
-        expect(registeredEvents).not.toContain('map:mapstatechanged');
+        // Assert
+        expect(mapStateChangedRegistrationsOn(plainPatrolMap)).toHaveLength(1);
+        expect(mapStateChangedRegistrationsOn(map)).toEqual(mapStateChangedRegistrationsOn(plainPatrolMap));
         expect(fakeState.register).toHaveBeenCalledWith('floorid:changed', patrol, expect.any(Function));
     });
 
     it('redraws its connections when the floor changes', () => {
         // Arrange
-        fakeState.register.mockClear();
         const patrol = makePatrolWithRecordedConnections();
-        expect(fakeState.register).toHaveBeenCalledWith('floorid:changed', patrol, expect.any(Function));
-        const onFloorChanged = fakeState.register.mock.calls[0][2];
+        const onFloorChanged = fakeState.register.mock.calls.find((call) => call[0] === 'floorid:changed' && call[1] === patrol)[2];
 
         // Act
         onFloorChanged();
@@ -231,7 +198,7 @@ describe('AdminEnemyPatrol.localDelete', () => {
         // Arrange
         const ownEnemy = Object.assign(makeFakeEnemy({lat: -1, lng: 1}), {enemy_patrol_id: 7});
         const otherEnemy = Object.assign(makeFakeEnemy({lat: -2, lng: 2}), {enemy_patrol_id: 8});
-        const patrol = makePatrolWithRecordedConnections(makeFakeMap({enemy: {objects: {1: ownEnemy, 2: otherEnemy}}}));
+        const patrol = makePatrolWithRecordedConnections(makeFakeMap({enemy: {objects: {1: ownEnemy, 2: otherEnemy}, register: vi.fn(), unregister: vi.fn()}}));
         patrol.id = 7;
 
         // Act
@@ -248,24 +215,35 @@ describe('AdminEnemyPatrol.localDelete', () => {
 
 describe('AdminEnemyPatrol.onSaveSuccess', () => {
     it('redraws only this patrol\'s own connections', () => {
-        const patrol = new AdminEnemyPatrol(makeFakeMap(), null);
+        // Arrange
+        const patrol = makePatrol();
+        vi.spyOn(EnemyPatrol.prototype, 'onSaveSuccess').mockImplementation(() => {});
         patrol.redrawConnectionsToEnemies = vi.fn();
 
+        // Act
         patrol.onSaveSuccess({id: 5}, false);
 
+        // Assert
+        expect(EnemyPatrol.prototype.onSaveSuccess).toHaveBeenCalledOnce();
         expect(patrol.redrawConnectionsToEnemies).toHaveBeenCalledOnce();
     });
 });
 
 describe('AdminEnemyPatrol.cleanup', () => {
     it('does not unregister a map:mapstatechanged listener', () => {
+        // Arrange
+        const plainPatrolMap = makeFakeMap();
+        new EnemyPatrol(plainPatrolMap, L.polyline([[-10, 10], [-10, 30]])).cleanup();
         const map = makeFakeMap();
-        const patrol = new AdminEnemyPatrol(map, null);
+        const patrol = makePatrol(map);
 
+        // Act
         patrol.cleanup();
 
-        const unregisteredEvents = map.unregister.mock.calls.map((call) => call[0]);
-        expect(unregisteredEvents).not.toContain('map:mapstatechanged');
+        // Assert
+        const unregistered = (unregisterMock) => unregisterMock.mock.calls.filter((call) => call[0] === DungeonMap.SIGNALS.MAP_MAPSTATECHANGED);
+        expect(unregistered(plainPatrolMap.unregister)).toHaveLength(1);
+        expect(unregistered(map.unregister)).toHaveLength(1);
         expect(fakeState.unregister).toHaveBeenCalledWith('floorid:changed', patrol);
     });
 });

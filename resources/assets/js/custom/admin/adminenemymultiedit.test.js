@@ -3,6 +3,7 @@ import {DungeonMap} from '../dungeonmap.js';
 import {Attribute} from '../models/attribute.js';
 import {MapObject} from '../models/mapobject.js';
 import {Signalable} from '../signalable.js';
+import {AdminEnemyMultiEdit, ENEMY_MULTI_SELECT_DRAWN_EVENT} from './adminenemymultiedit.js';
 
 const {signalsOf} = require('../../test/signals');
 // Box-selecting enemies on the mapping page and editing them through one popup. The enemies are real MapObjects,
@@ -62,8 +63,6 @@ global.getState = () => ({isMapAdmin: () => true});
 global.lang = {
     get: (key, replacements = {}) => Object.keys(replacements).length > 0 ? `${key} ${JSON.stringify(replacements)}` : key,
 };
-
-const {AdminEnemyMultiEdit, ENEMY_MULTI_SELECT_DRAWN_EVENT} = require('./adminenemymultiedit');
 
 class TestEnemy extends MapObject {
     static SIGNALS = signalsOf('Enemy');
