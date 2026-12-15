@@ -18,6 +18,8 @@ use App\Models\Spell\SpellCategory;
 use App\Models\Spell\SpellDungeon;
 use App\Models\Spell\SpellMissType;
 use App\Models\Spell\SpellSchool;
+use App\Repositories\Swoole\SpellRepositorySwoole;
+use App\Service\CombatLog\CombatLogActivityEventServiceInterface;
 use App\Service\CombatLog\DataExtractors\Logging\SpellDataExtractorLoggingInterface;
 use App\Service\CombatLog\DataExtractors\SpellDataExtractor;
 use App\Service\CombatLog\Dtos\DataExtraction\DataExtractionCurrentDungeon;
@@ -470,6 +472,37 @@ final class SpellDataExtractorTest extends PublicTestCase
                 ->all(),
         );
         $this->assertSame(1, $this->result->toArray()['createdSpells']);
+    }
+
+    #[Test]
+    public function afterExtract_givenABuiltSpellCatalog_keepsItCurrentWithTheSpellsItCreatedRepairedAndAssigned(): void
+    {
+        // Arrange - one spell to repair, one to assign a dungeon and one to create
+        $this->createTestSpell(['schools_mask' => 0]);
+        $this->createTestSpell(['id' => self::THIRD_SPELL_ID, 'category' => SpellCategory::Unknown->translationKey()]);
+        $repository = new SpellRepositorySwoole();
+        $catalog    = $repository->getAllKeyedWithSpellDungeons();
+        $extractor  = new SpellDataExtractor(new SpellDataFactsPersister(
+            app(SpellDataExtractorLoggingInterface::class),
+            app(CombatLogActivityEventServiceInterface::class),
+            $repository,
+        ));
+
+        // Act
+        $this->runExtract($extractor, [
+            $this->debuffEventForSpell(self::SPELL_ID),
+            $this->debuffEventForSpell(self::SECOND_SPELL_ID),
+            $this->debuffEventForSpell(self::THIRD_SPELL_ID),
+        ]);
+
+        // Assert - the counts still match the database, so the next job reuses the catalog instead of rebuilding it
+        $this->assertSame($catalog, $repository->getAllKeyedWithSpellDungeons());
+        $this->assertTrue($catalog->has(self::SECOND_SPELL_ID));
+        $this->assertSame(SpellSchool::Physical->value, $catalog->get(self::SPELL_ID)?->schools_mask);
+        $this->assertSame(
+            [$this->currentDungeon->dungeon->id],
+            $catalog->get(self::THIRD_SPELL_ID)?->spellDungeons->pluck('dungeon_id')->all(),
+        );
     }
 
     #[Test]

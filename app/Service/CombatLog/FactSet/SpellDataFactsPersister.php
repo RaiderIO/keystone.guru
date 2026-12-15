@@ -13,6 +13,7 @@ use App\Models\Spell\Spell;
 use App\Models\Spell\SpellCategory;
 use App\Models\Spell\SpellDispelType;
 use App\Models\Spell\SpellDungeon;
+use App\Repositories\Swoole\Interfaces\SpellRepositorySwooleInterface;
 use App\Service\CombatLog\CombatLogActivityEventServiceInterface;
 use App\Service\CombatLog\DataExtractors\Logging\SpellDataExtractorLoggingInterface;
 use App\Service\CombatLog\DataExtractors\SpellData\SpellDataFacts;
@@ -31,6 +32,8 @@ use Illuminate\Support\Collection;
  * 3. assigns the uncategorised spells to the NPCs that cast them, so the NPCs this file created must exist;
  * 4. queues the property observations on the shared buffer, and applies the properties once it wrote them.
  *
+ * The spells steps 1 and 2 wrote are re-read into the process's spell catalog.
+ *
  * A spell created from a combat log has no category, so steps 2 and 3 never assign one this file created.
  */
 class SpellDataFactsPersister
@@ -38,6 +41,7 @@ class SpellDataFactsPersister
     public function __construct(
         private readonly SpellDataExtractorLoggingInterface     $log,
         private readonly CombatLogActivityEventServiceInterface $activityEventService,
+        private readonly SpellRepositorySwooleInterface         $spellRepository,
     ) {
     }
 
@@ -47,18 +51,23 @@ class SpellDataFactsPersister
         string                         $combatLogFilePath,
         SpellPropertyObservationBuffer $observationBuffer,
     ): void {
-        $this->persistSpells($facts, $result, $combatLogFilePath);
+        $writtenSpellIds = $this->persistSpells($facts, $result, $combatLogFilePath);
 
         $categoriesBySpellId = $this->loadCategories($facts);
-        $this->persistSpellDungeons($facts, $result, $categoriesBySpellId);
+        $writtenSpellIds     = [...$writtenSpellIds, ...$this->persistSpellDungeons($facts, $result, $categoriesBySpellId)];
+        $this->spellRepository->refreshCatalogSpells(collect($writtenSpellIds)->unique()->values());
+
         $this->persistNpcSpells($facts, $result, $combatLogFilePath, $categoriesBySpellId);
         $this->queuePropertyObservations($facts, $result, $combatLogFilePath, $observationBuffer);
     }
 
-    private function persistSpells(SpellDataFacts $facts, ExtractedDataResult $result, string $combatLogFilePath): void
+    /**
+     * @return list<int> the spells it created or repaired
+     */
+    private function persistSpells(SpellDataFacts $facts, ExtractedDataResult $result, string $combatLogFilePath): array
     {
         if ($facts->spells === []) {
-            return;
+            return [];
         }
 
         /** @var array<int, int> $schoolsMasksBySpellId */
@@ -87,12 +96,15 @@ class SpellDataFactsPersister
         }
 
         // A school recorded on a spell this file created is audited before its creation, like every other repair
+        $repairedSpellIds = [];
         foreach ($facts->schoolsMaskRepairs as $repair) {
             if (($schoolsMasksBySpellId[$repair['spell_id']] ?? null) !== 0) {
                 continue;
             }
 
-            $this->repairMissingSchoolsMask($result, $repair['spell_id'], $repair['schools_mask'], $combatLogFilePath);
+            if ($this->repairMissingSchoolsMask($result, $repair['spell_id'], $repair['schools_mask'], $combatLogFilePath)) {
+                $repairedSpellIds[] = $repair['spell_id'];
+            }
         }
 
         foreach ($createdSpellIds as $spellId) {
@@ -103,6 +115,8 @@ class SpellDataFactsPersister
                 'combat_log_path' => $combatLogFilePath,
             ]);
         }
+
+        return [...$createdSpellIds, ...$repairedSpellIds];
     }
 
     /**
@@ -144,14 +158,14 @@ class SpellDataFactsPersister
      * Older spells created from a combat log have schools_mask 0; their real school can only come from a
      * log that names them again.
      */
-    private function repairMissingSchoolsMask(ExtractedDataResult $result, int $spellId, int $schoolsMask, string $combatLogFilePath): void
+    private function repairMissingSchoolsMask(ExtractedDataResult $result, int $spellId, int $schoolsMask, string $combatLogFilePath): bool
     {
         $updated = Spell::query()
             ->whereKey($spellId)
             ->where('schools_mask', 0)
             ->update(['schools_mask' => $schoolsMask]);
         if ($updated === 0) {
-            return;
+            return false;
         }
 
         CombatLogSpellEvent::create([
@@ -163,6 +177,8 @@ class SpellDataFactsPersister
 
         $result->updatedSpell();
         $this->log->ensureSpellExistsRepairedSchoolsMask($spellId, $schoolsMask);
+
+        return true;
     }
 
     /**
@@ -187,16 +203,17 @@ class SpellDataFactsPersister
     }
 
     /**
-     * @param array<int, string|null> $categoriesBySpellId
+     * @param  array<int, string|null> $categoriesBySpellId
+     * @return list<int>               the spells it assigned a dungeon
      */
-    private function persistSpellDungeons(SpellDataFacts $facts, ExtractedDataResult $result, array $categoriesBySpellId): void
+    private function persistSpellDungeons(SpellDataFacts $facts, ExtractedDataResult $result, array $categoriesBySpellId): array
     {
         $candidates = array_values(array_filter(
             $facts->spellDungeonCandidates,
             static fn(array $candidate) => self::isAssignable($categoriesBySpellId, $candidate['spell_id']),
         ));
         if ($candidates === []) {
-            return;
+            return [];
         }
 
         $assigned = SpellDungeon::query()
@@ -205,6 +222,7 @@ class SpellDataFactsPersister
             ->get(['spell_id', 'dungeon_id'])
             ->mapWithKeys(static fn(object $row) => [sprintf('%d-%d', $row->spell_id, $row->dungeon_id) => true]);
 
+        $assignedSpellIds = [];
         foreach ($candidates as $candidate) {
             if ($assigned->has(sprintf('%d-%d', $candidate['spell_id'], $candidate['dungeon_id']))) {
                 continue;
@@ -217,10 +235,13 @@ class SpellDataFactsPersister
             ]);
 
             if ($inserted > 0) {
+                $assignedSpellIds[] = $candidate['spell_id'];
                 $result->createdSpellDungeon();
                 $this->log->assignDungeonToSpellAssignedDungeonToSpell($candidate['spell_id'], $candidate['dungeon_id']);
             }
         }
+
+        return $assignedSpellIds;
     }
 
     /**

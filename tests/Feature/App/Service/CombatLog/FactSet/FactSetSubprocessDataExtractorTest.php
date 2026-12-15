@@ -25,6 +25,7 @@ use App\Repositories\Database\CombatLog\CombatLogEncounterObservationRepository;
 use App\Repositories\Database\CombatLog\CombatLogNpcWorthObservationRepository;
 use App\Repositories\Database\CombatLog\CombatLogPullObservationRepository;
 use App\Repositories\Database\CombatLog\CombatLogWalkGraphContributionRepository;
+use App\Repositories\Swoole\Interfaces\SpellRepositorySwooleInterface;
 use App\Service\CombatLog\CombatLogActivityEventServiceInterface;
 use App\Service\CombatLog\CombatLogAffixGroupResolver;
 use App\Service\CombatLog\CombatLogServiceInterface;
@@ -359,7 +360,7 @@ final class FactSetSubprocessDataExtractorTest extends PublicTestCase
                  */
                 public function __construct(private readonly ArrayObject $calls)
                 {
-                    parent::__construct(app(SpellDataExtractorLoggingInterface::class), app(CombatLogActivityEventServiceInterface::class));
+                    parent::__construct(app(SpellDataExtractorLoggingInterface::class), app(CombatLogActivityEventServiceInterface::class), app(SpellRepositorySwooleInterface::class));
                 }
 
                 #[\Override]
@@ -572,6 +573,30 @@ final class FactSetSubprocessDataExtractorTest extends PublicTestCase
 
         // Act
         NpcWorthFacts::fromJson('{"extractor":"npcworth","npc_worth_observations":[],"pull_observations":[{"npcs":{}}]}');
+    }
+
+    #[Test]
+    public function fromArray_givenAnUnknownSpellProperty_throws(): void
+    {
+        // Arrange
+        $facts = [
+            'extractor'                => SpellDataFacts::EXTRACTOR,
+            'npc_spell_candidates'     => [],
+            'schools_mask_repairs'     => [],
+            'spell_dungeon_candidates' => [],
+            'spell_properties'         => [
+                ['property' => SpellProperty::MissDodge->value, 'spell_id' => 1],
+                ['property' => 'miss_sideways', 'spell_id' => 1],
+            ],
+            'spells' => [],
+        ];
+
+        // Assert
+        $this->expectException(UnexpectedValueException::class);
+        $this->expectExceptionMessage('spell_properties row 1 is malformed');
+
+        // Act
+        SpellDataFacts::fromArray($facts);
     }
 
     #[Test]

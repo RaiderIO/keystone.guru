@@ -2,6 +2,7 @@
 
 namespace App\Service\CombatLog\DataExtractors\SpellData;
 
+use App\Models\CombatLog\SpellProperty;
 use JsonException;
 use UnexpectedValueException;
 
@@ -83,7 +84,11 @@ final readonly class SpellDataFacts
                 $result = [];
                 foreach ($keys as $key) {
                     $value = $row[$key] ?? null;
-                    $valid = in_array($key, ['name', 'property'], true) ? is_string($value) : is_int($value);
+                    $valid = match ($key) {
+                        'name'     => is_string($value),
+                        'property' => is_string($value) && SpellProperty::tryFrom($value) !== null,
+                        default    => is_int($value),
+                    };
                     if (!$valid) {
                         throw new UnexpectedValueException(sprintf('%s row %d is malformed', $section, $index));
                     }
