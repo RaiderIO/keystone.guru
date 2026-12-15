@@ -106,7 +106,7 @@ class ImmunityBypassFactsPersister
             return;
         }
 
-        $this->activityEventService->recordSpellPropertyAdded($spellId, $property, $combatLogFilePath, $observedOn);
+        $this->activityEventService->recordSpellPropertyAdded($spellId, $property, $combatLogFilePath, $result->getGameVersionId(), $observedOn);
 
         $result->addedSpellImmunityBypass();
     }
@@ -165,6 +165,7 @@ class ImmunityBypassFactsPersister
             'model_class'     => Spell::class,
             'model_id'        => $spellId,
             'combat_log_path' => $combatLogFilePath,
+            'game_version_id' => $result->getGameVersionId(),
         ]);
 
         $result->createdNpcSpell();

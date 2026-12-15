@@ -10,6 +10,7 @@ use App\Models\CombatLog\CombatLogSpellEvent;
 use App\Models\CombatLog\CombatLogSpellPropertyObservation;
 use App\Models\CombatLog\CombatLogWalkGraphContribution;
 use App\Models\CombatLog\SpellProperty;
+use App\Models\GameVersion\GameVersion;
 use App\Models\Npc\Npc;
 use App\Models\Npc\NpcDungeon;
 use App\Models\Npc\NpcSpell;
@@ -44,6 +45,7 @@ use App\Service\CombatLog\FactSet\SpellDataFactsPersister;
 use App\Service\CombatLog\Logging\CombatLogDataExtractionServiceLoggingInterface;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Fixtures\Traits\CreatesDungeon;
@@ -97,13 +99,14 @@ final class ImmunityBypassFlagEquivalenceTest extends PublicTestCase
     }
 
     #[Test]
-    public function extractData_givenTheSameLogWithTheFlagOffAndOn_writesTheSameRows(): void
+    #[DataProvider('gameVersionProvider')]
+    public function extractData_givenTheSameLogWithTheFlagOffAndOn_writesTheSameRows(bool $withMappingVersion, ?string $expectedGameVersionKey): void
     {
         // Arrange - the fixture's synthetic dungeons, and three bypassing spells the database already has: one
         // uncategorised, one categorised and one that already carries its bypass
         $dungeonIds = [
-            1 => $this->createDungeon(['challenge_mode_id' => 9001, 'map_id' => 9101, 'zone_id' => 9101], withMappingVersion: false)->id,
-            2 => $this->createDungeon(['challenge_mode_id' => 9002, 'map_id' => 9102, 'zone_id' => 9102], withMappingVersion: false)->id,
+            1 => $this->createDungeon(['challenge_mode_id' => 9001, 'map_id' => 9101, 'zone_id' => 9101], withMappingVersion: $withMappingVersion)->id,
+            2 => $this->createDungeon(['challenge_mode_id' => 9002, 'map_id' => 9102, 'zone_id' => 9102], withMappingVersion: $withMappingVersion)->id,
         ];
         Carbon::setTestNow('2026-12-15 12:00:00');
 
@@ -127,12 +130,33 @@ final class ImmunityBypassFlagEquivalenceTest extends PublicTestCase
         );
         $this->assertContains(['spell_id' => 940_160, 'dungeon_id' => $dungeonIds[2]], $flagOn['spell_dungeons']);
         $this->assertCount(36, array_filter($flagOn['spell_property_observations'], static fn(array $row) => str_starts_with($row['property'], 'bypass_')));
-        $this->assertContains(['spell_id' => 940_101, 'event_type' => 'property_changed', 'property' => SpellProperty::BypassDivineShield->value], $flagOn['spell_events']);
-        $this->assertNotContains(['spell_id' => 940_105, 'event_type' => 'property_changed', 'property' => SpellProperty::BypassAspectOfTheTurtle->value], $flagOn['spell_events']);
+        $spellEvents = array_map(static fn(array $row) => array_diff_key($row, ['game_version_id' => true]), $flagOn['spell_events']);
+        $this->assertContains(['spell_id' => 940_101, 'event_type' => 'property_changed', 'property' => SpellProperty::BypassDivineShield->value], $spellEvents);
+        $this->assertNotContains(['spell_id' => 940_105, 'event_type' => 'property_changed', 'property' => SpellProperty::BypassAspectOfTheTurtle->value], $spellEvents);
         $this->assertSame(
             ['createdNpcSpells' => 33, 'addedSpellImmunityBypasses' => 34],
             array_intersect_key($flagOn['result'], array_flip(['addedSpellImmunityBypasses', 'createdNpcSpells'])),
         );
+        $expectedGameVersionId = $expectedGameVersionKey === null ? null : GameVersion::ALL[$expectedGameVersionKey];
+        $bypassEvents          = array_values(array_filter(
+            $flagOn['spell_events'],
+            static fn(array $row) => SpellProperty::tryFrom((string)$row['property'])?->isImmunityBypass() === true,
+        ));
+        $this->assertSame(array_fill(0, 34, $expectedGameVersionId), array_column($bypassEvents, 'game_version_id'));
+        $this->assertSame(array_fill(0, 33, $expectedGameVersionId), array_column($flagOn['npc_events'], 'game_version_id'));
+    }
+
+    /**
+     * @return array<string, array{bool, string|null}>
+     */
+    public static function gameVersionProvider(): array
+    {
+        return [
+            // The default game version is Retail, the one candidate of the fixture's Retail project that maps them
+            'dungeons mapped in Retail' => [true, GameVersion::GAME_VERSION_RETAIL],
+            // Nothing tells the Retail project's candidates apart
+            'dungeons mapped in no game version' => [false, null],
+        ];
     }
 
     /**
@@ -189,8 +213,8 @@ final class ImmunityBypassFlagEquivalenceTest extends PublicTestCase
             'spell_dungeons'              => $this->rows(SpellDungeon::query()->toBase()->whereBetween('spell_id', [self::SPELL_ID_FIRST, self::SPELL_ID_LAST])->orderBy('spell_id')->orderBy('dungeon_id')->get(['spell_id', 'dungeon_id'])),
             'npc_spells'                  => $this->rows(NpcSpell::query()->toBase()->whereIn('npc_id', self::NPC_IDS)->orderBy('npc_id')->orderBy('spell_id')->get(['npc_id', 'spell_id'])),
             'npcs'                        => $this->rows(Npc::query()->toBase()->whereIn('id', self::NPC_IDS)->orderBy('id')->get(['id', 'name'])),
-            'spell_events'                => $this->rows(CombatLogSpellEvent::query()->toBase()->where('combat_log_path', $this->logPath)->orderBy('id')->get(['spell_id', 'event_type', 'property'])),
-            'npc_events'                  => $this->rows(CombatLogNpcEvent::query()->toBase()->where('combat_log_path', $this->logPath)->orderBy('id')->get(['npc_id', 'event_type', 'model_class', 'model_id'])),
+            'spell_events'                => $this->rows(CombatLogSpellEvent::query()->toBase()->where('combat_log_path', $this->logPath)->orderBy('id')->get(['spell_id', 'event_type', 'property', 'game_version_id'])),
+            'npc_events'                  => $this->rows(CombatLogNpcEvent::query()->toBase()->where('combat_log_path', $this->logPath)->orderBy('id')->get(['npc_id', 'event_type', 'model_class', 'model_id', 'game_version_id'])),
             'spell_property_observations' => $this->rows(CombatLogSpellPropertyObservation::query()->toBase()->where('combat_log_path', $this->logPath)->orderBy('spell_id')->orderBy('property')->get(['spell_id', 'property', 'observed_on', 'created_at'])),
         ];
     }
