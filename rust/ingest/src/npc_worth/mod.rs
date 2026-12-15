@@ -173,7 +173,7 @@ impl<'r> Collector<'r> {
         }
     }
 
-    /// The facts of the file, in the canonical form `NpcWorthFacts::toJson()` writes.
+    /// The facts of the file, in the canonical form `NpcWorthFacts::toArray()` holds.
     pub fn finish(mut self) -> Value {
         self.finish_observation();
 

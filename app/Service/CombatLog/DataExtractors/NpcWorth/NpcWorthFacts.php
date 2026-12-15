@@ -7,7 +7,7 @@ use UnexpectedValueException;
 
 /**
  * The NpcWorth facts of one combat log file: the observation rows before the file's identity (run key, path), the
- * affix group and the timestamps are added. {@see toJson()} is the canonical form that the Rust `ingest facts`
+ * affix group and the timestamps are added. {@see toArray()} is the canonical form that the Rust `ingest facts`
  * subprocess emits byte for byte: sorted keys, rows in (run_index, npc_id) and (run_index, pull_index) order.
  */
 final readonly class NpcWorthFacts
@@ -90,15 +90,15 @@ final readonly class NpcWorthFacts
     }
 
     /**
-     * @throws JsonException
+     * @return array{extractor: string, npc_worth_observations: list<array<string, mixed>>, pull_observations: list<array<string, mixed>>}
      */
-    public function toJson(): string
+    public function toArray(): array
     {
-        return json_encode([
+        return [
             'extractor'              => self::EXTRACTOR,
             'npc_worth_observations' => array_map(static fn(array $row) => self::canonicalRow($row, 'spells'), $this->npcRows),
             'pull_observations'      => array_map(static fn(array $row) => self::canonicalRow($row, 'npcs'), $this->pullRows),
-        ], JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES);
+        ];
     }
 
     /**

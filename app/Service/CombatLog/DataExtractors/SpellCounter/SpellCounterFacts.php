@@ -3,7 +3,6 @@
 namespace App\Service\CombatLog\DataExtractors\SpellCounter;
 
 use App\Service\CombatLog\DataExtractors\SpellCounters\SpellCounterDefinitions;
-use JsonException;
 use UnexpectedValueException;
 
 /**
@@ -95,14 +94,14 @@ final readonly class SpellCounterFacts
     }
 
     /**
-     * @throws JsonException
+     * @return array{candidates: list<array<string, mixed>>, extractor: string}
      */
-    public function toJson(): string
+    public function toArray(): array
     {
-        return json_encode([
+        return [
             'candidates' => array_map(self::canonical(...), $this->candidates),
             'extractor'  => self::EXTRACTOR,
-        ], JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES);
+        ];
     }
 
     /**

@@ -2,7 +2,6 @@
 
 namespace App\Service\CombatLog\DataExtractors\NpcCharacteristic;
 
-use JsonException;
 use UnexpectedValueException;
 
 /**
@@ -64,16 +63,16 @@ final readonly class NpcCharacteristicFacts
     }
 
     /**
-     * @throws JsonException
+     * @return array{aura_sightings: list<AuraSightingRow>, extractor: string}
      */
-    public function toJson(): string
+    public function toArray(): array
     {
-        return json_encode([
+        return [
             'aura_sightings' => array_map(static fn(array $row) => [
                 'npc_id'   => $row['npc_id'],
                 'spell_id' => $row['spell_id'],
             ], $this->auraSightings),
             'extractor' => self::EXTRACTOR,
-        ], JSON_THROW_ON_ERROR);
+        ];
     }
 }

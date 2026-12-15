@@ -3,7 +3,6 @@
 namespace App\Service\CombatLog\DataExtractors\SpellData;
 
 use App\Models\CombatLog\SpellProperty;
-use JsonException;
 use UnexpectedValueException;
 
 /**
@@ -26,12 +25,6 @@ use UnexpectedValueException;
 final readonly class SpellDataFacts
 {
     public const string EXTRACTOR = 'spelldata';
-
-    /**
-     * Rust's serde_json writes strings as UTF-8 with only quotes, backslashes and control characters escaped.
-     */
-    private const int JSON_FLAGS = JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE |
-        JSON_UNESCAPED_LINE_TERMINATORS;
 
     private const array SECTIONS = [
         'npc_spell_candidates'     => ['dungeon_id', 'npc_id', 'spell_id'],
@@ -111,11 +104,11 @@ final readonly class SpellDataFacts
     }
 
     /**
-     * @throws JsonException
+     * @return array{extractor: string, npc_spell_candidates: list<NpcSpellRow>, schools_mask_repairs: list<SchoolsMaskRepairRow>, spell_dungeon_candidates: list<SpellDungeonRow>, spell_properties: list<SpellPropertyRow>, spells: list<SpellRow>}
      */
-    public function toJson(): string
+    public function toArray(): array
     {
-        return json_encode([
+        return [
             'extractor'            => self::EXTRACTOR,
             'npc_spell_candidates' => array_map(static fn(array $row) => [
                 'dungeon_id' => $row['dungeon_id'],
@@ -139,6 +132,6 @@ final readonly class SpellDataFacts
                 'schools_mask' => $row['schools_mask'],
                 'spell_id'     => $row['spell_id'],
             ], $this->spells),
-        ], self::JSON_FLAGS);
+        ];
     }
 }

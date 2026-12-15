@@ -2,7 +2,6 @@
 
 namespace App\Service\CombatLog\DataExtractors\CreateMissingNpc;
 
-use JsonException;
 use UnexpectedValueException;
 
 /**
@@ -15,12 +14,6 @@ use UnexpectedValueException;
 final readonly class CreateMissingNpcFacts
 {
     public const string EXTRACTOR = 'createmissingnpc';
-
-    /**
-     * Rust's serde_json writes strings as UTF-8 with only quotes, backslashes and control characters escaped.
-     */
-    private const int JSON_FLAGS = JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE |
-        JSON_UNESCAPED_LINE_TERMINATORS;
 
     /**
      * @param list<NpcSightingRow> $npcSightings
@@ -64,11 +57,11 @@ final readonly class CreateMissingNpcFacts
     }
 
     /**
-     * @throws JsonException
+     * @return array{extractor: string, npc_sightings: list<NpcSightingRow>}
      */
-    public function toJson(): string
+    public function toArray(): array
     {
-        return json_encode([
+        return [
             'extractor'     => self::EXTRACTOR,
             'npc_sightings' => array_map(static fn(array $sighting) => [
                 'dungeon_id' => $sighting['dungeon_id'],
@@ -76,6 +69,6 @@ final readonly class CreateMissingNpcFacts
                 'name'       => $sighting['name'],
                 'npc_id'     => $sighting['npc_id'],
             ], $this->npcSightings),
-        ], self::JSON_FLAGS);
+        ];
     }
 }
