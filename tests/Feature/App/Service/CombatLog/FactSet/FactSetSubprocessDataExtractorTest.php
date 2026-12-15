@@ -878,6 +878,11 @@ final class FactSetSubprocessDataExtractorTest extends PublicTestCase
             {
                 $this->log->append(sprintf('%s: %s', basename($combatLogFilePath), $cause));
             }
+
+            public function extractFileBinaryMissingFallingBack(string $combatLogFilePath, string $cause): void
+            {
+                $this->log->append(sprintf('%s: %s', basename($combatLogFilePath), $cause));
+            }
         };
         $extractor = new FactSetSubprocessDataExtractor(
             new FactSetProcess($binary, 10),

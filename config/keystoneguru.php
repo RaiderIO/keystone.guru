@@ -1047,8 +1047,9 @@ return [
     ],
 
     /**
-     * Take the facts of the extractors rust/ingest ports (WalkGraph, NpcWorth) from the Rust `ingest facts` subprocess
-     * instead of from the PHP extractors per line. The app image does not ship the binary; rust/build-musl.sh builds it.
+     * Take the facts of the extractors rust/ingest ports from the Rust `ingest facts` subprocess instead of from the PHP
+     * extractors per line. The app-aws and app-worker-aws images build the binary at the default binary_path; locally
+     * rust/build-musl.sh builds it there. A missing or failing binary falls back to PHP per file.
      */
     'combat_log_facts_subprocess' => [
         'enabled'         => (bool)env('COMBAT_LOG_FACTS_SUBPROCESS', false),

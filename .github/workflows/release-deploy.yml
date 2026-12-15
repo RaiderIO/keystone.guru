@@ -190,6 +190,7 @@ jobs:
             needs_own_base_build: false
             prod_context: docker-compose/app-aws
             ecr_repos: "ksg-php-fpm ksg-reverb ksg-swoole"
+            ships_ingest: true
           # Puppeteer/Chrome live only in this image (docker-compose/app-worker), so the
           # thumbnail-generation queue workers get a browser; the app image above doesn't.
           # base_context is the repo root (not docker-compose/app-worker) so its Dockerfile can
@@ -202,6 +203,7 @@ jobs:
             base_dockerfile: docker-compose/app-worker/Dockerfile
             prod_context: docker-compose/app-worker-aws
             ecr_repos: "ksg-queue-worker"
+            ships_ingest: true
           - image: cron
             base_tag: keystone.guru-cron
             needs_own_base_build: true
@@ -252,6 +254,16 @@ jobs:
             --build-arg GIT_REF="${RELEASE_VERSION}" \
             -t "${{ matrix.base_tag }}:${RELEASE_VERSION}" \
             ${{ matrix.prod_context }}
+
+      # The image's ingest binary must run and give the facts committed for a synthetic fixture
+      - name: Smoke-test the ingest binary in the ${{ matrix.image }} image
+        if: matrix.ships_ingest
+        run: |
+          docker run --rm "${{ matrix.base_tag }}:${RELEASE_VERSION}" \
+            ./rust/target/x86_64-unknown-linux-musl/release/ingest facts \
+            --reference=rust/ingest/tests/fixtures/reference.json \
+            rust/ingest/tests/fixtures/npcworth_challenge_mode.txt > ingest-facts.json
+          diff <(jq -S . ingest-facts.json) <(jq -S . rust/ingest/tests/fixtures/npcworth_challenge_mode.facts.json)
 
       - name: Tag & push ${{ matrix.image }} image(s) to ECR
         run: |

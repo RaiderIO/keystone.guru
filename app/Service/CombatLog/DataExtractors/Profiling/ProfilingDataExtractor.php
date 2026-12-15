@@ -29,6 +29,10 @@ class ProfilingDataExtractor implements DataExtractorInterface
 
     private int $afterExtractCalls = 0;
 
+    private int $extractFileNanos = 0;
+
+    private int $extractFileCalls = 0;
+
     public function __construct(
         private readonly DataExtractorInterface $dataExtractor,
     ) {
@@ -73,6 +77,21 @@ class ProfilingDataExtractor implements DataExtractorInterface
         }
     }
 
+    /**
+     * @param callable(): void $extractFile
+     */
+    protected function profileExtractFile(callable $extractFile): void
+    {
+        $start = hrtime(true);
+
+        try {
+            $extractFile();
+        } finally {
+            $this->extractFileNanos += hrtime(true) - $start;
+            $this->extractFileCalls++;
+        }
+    }
+
     public function getDataExtractor(): DataExtractorInterface
     {
         return $this->dataExtractor;
@@ -80,12 +99,12 @@ class ProfilingDataExtractor implements DataExtractorInterface
 
     public function getTotalNanos(): int
     {
-        return $this->beforeExtractNanos + $this->extractDataNanos + $this->afterExtractNanos;
+        return $this->beforeExtractNanos + $this->extractDataNanos + $this->extractFileNanos + $this->afterExtractNanos;
     }
 
     public function getTotalCalls(): int
     {
-        return $this->beforeExtractCalls + $this->extractDataCalls + $this->afterExtractCalls;
+        return $this->beforeExtractCalls + $this->extractDataCalls + $this->extractFileCalls + $this->afterExtractCalls;
     }
 
     /**
@@ -96,6 +115,7 @@ class ProfilingDataExtractor implements DataExtractorInterface
         return [
             'beforeExtract' => ['nanos' => $this->beforeExtractNanos, 'calls' => $this->beforeExtractCalls],
             'extractData'   => ['nanos' => $this->extractDataNanos, 'calls' => $this->extractDataCalls],
+            'extractFile'   => ['nanos' => $this->extractFileNanos, 'calls' => $this->extractFileCalls],
             'afterExtract'  => ['nanos' => $this->afterExtractNanos, 'calls' => $this->afterExtractCalls],
         ];
     }

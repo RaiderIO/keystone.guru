@@ -7,6 +7,8 @@ use Throwable;
 
 class FactSetProcess implements FactSetProcessInterface
 {
+    private bool $binaryMissingReported = false;
+
     public function __construct(
         private readonly string $binaryPath,
         private readonly int    $timeoutSeconds,
@@ -16,7 +18,10 @@ class FactSetProcess implements FactSetProcessInterface
     public function extract(string $filePath, FactSetReference $reference, ?int $runKeyLevel, ?array $runAffixIds): FactSet
     {
         if (!is_file($this->binaryPath) || !is_executable($this->binaryPath)) {
-            throw new FactSetProcessException(sprintf('ingest binary %s is missing or not executable', $this->binaryPath));
+            $alreadyReported             = $this->binaryMissingReported;
+            $this->binaryMissingReported = true;
+
+            throw new FactSetBinaryMissingException(sprintf('ingest binary %s is missing or not executable', $this->binaryPath), $alreadyReported);
         }
 
         $referencePath = tempnam(sys_get_temp_dir(), 'facts-reference-');

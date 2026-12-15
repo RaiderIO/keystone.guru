@@ -4,6 +4,7 @@ namespace App\Service\CombatLog\DataExtractors\Profiling;
 
 use App\Service\CombatLog\DataExtractors\DataExtractorFactoryInterface;
 use App\Service\CombatLog\DataExtractors\DataExtractorInterface;
+use App\Service\CombatLog\DataExtractors\FileDataExtractorInterface;
 use Illuminate\Support\Collection;
 
 /**
@@ -25,7 +26,9 @@ class ProfilingDataExtractorFactory implements DataExtractorFactoryInterface
     public function createExtractors(): Collection
     {
         $profilingExtractors = $this->dataExtractorFactory->createExtractors()
-            ->map(static fn(DataExtractorInterface $dataExtractor) => new ProfilingDataExtractor($dataExtractor));
+            ->map(static fn(DataExtractorInterface $dataExtractor) => $dataExtractor instanceof FileDataExtractorInterface ?
+                new ProfilingFileDataExtractor($dataExtractor) :
+                new ProfilingDataExtractor($dataExtractor));
 
         $this->createdExtractors = $this->createdExtractors->merge($profilingExtractors);
 
