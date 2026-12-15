@@ -1,7 +1,8 @@
-// @ts-nocheck
 import {LiveSessionInviteMessage} from '../../../message/listen/livesession/invite.js';
 import {MessageHandler} from '../../messagehandler.js';
 import {getHandlebarsDefaultVariables} from '../../../../util.js';
+
+/** @typedef {import('../../../../../types/echo.d.ts').LiveSessionInvitePayload} LiveSessionInvitePayload */
 
 export class InviteHandler extends MessageHandler {
 
@@ -11,7 +12,7 @@ export class InviteHandler extends MessageHandler {
 
     /**
      *
-     * @param {LiveSessionInviteMessage} e
+     * @param {LiveSessionInvitePayload} e
      */
     onReceive(e) {
         super.onReceive(e);

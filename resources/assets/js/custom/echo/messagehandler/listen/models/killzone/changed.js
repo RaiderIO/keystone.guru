@@ -1,6 +1,7 @@
-// @ts-nocheck
 import {KillZoneChangedMessage} from '../../../../message/listen/models/killzone/changed.js';
 import {ModelChangedHandler} from '../modelchangedhandler.js';
+
+/** @typedef {import('../../../../../../types/echo.d.ts').ModelChangedPayload} ModelChangedPayload */
 
 export class KillZoneChangedHandler extends ModelChangedHandler {
 
@@ -12,7 +13,7 @@ export class KillZoneChangedHandler extends ModelChangedHandler {
 
     /**
      *
-     * @param {KillZoneChangedMessage} e
+     * @param {ModelChangedPayload} e
      * @return boolean
      */
     onReceive(e) {

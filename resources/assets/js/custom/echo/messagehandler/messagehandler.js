@@ -1,6 +1,7 @@
-// @ts-nocheck
 import {MessageFactory} from '../message/messagefactory.js';
 import {Signalable} from '../../signalable.js';
+
+/** @typedef {import('../../../types/echo.d.ts').EchoPresenceChannel} EchoPresenceChannel */
 
 /**
  * @property {EchoHandler} echo
@@ -34,7 +35,7 @@ export class MessageHandler extends Signalable {
 
     /**
      *
-     * @param {Channel} presenceChannel
+     * @param {EchoPresenceChannel} presenceChannel
      */
     setup(presenceChannel) {
         console.assert(this instanceof MessageHandler, 'this is not a MessageHandler', this);
