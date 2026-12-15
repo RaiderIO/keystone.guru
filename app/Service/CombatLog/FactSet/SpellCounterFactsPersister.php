@@ -135,7 +135,7 @@ class SpellCounterFactsPersister
             return;
         }
 
-        $this->activityEventService->recordSpellPropertyAdded($spellId, $property, $combatLogPath, $observedOn);
+        $this->activityEventService->recordSpellPropertyAdded($spellId, $property, $combatLogPath, $result->getGameVersionId(), $observedOn);
 
         $result->addedSpellCounter();
     }
@@ -195,6 +195,7 @@ class SpellCounterFactsPersister
             'model_class'     => Spell::class,
             'model_id'        => $spellId,
             'combat_log_path' => $combatLogPath,
+            'game_version_id' => $result->getGameVersionId(),
         ]);
 
         $result->createdNpcSpell();
