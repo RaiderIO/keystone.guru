@@ -117,17 +117,17 @@ import type * as polylinevisualsEnemypackvisual from '../custom/polylinevisuals/
 import type * as polylinevisualsEnemypatrolvisual from '../custom/polylinevisuals/enemypatrolvisual.js';
 import type * as modelsPolyline from '../custom/models/polyline.ts';
 import type * as modelsHullpolyline from '../custom/models/hullpolyline.ts';
-import type * as modelsEnemy from '../custom/models/enemy.js';
-import type * as modelsLivesessionenemy from '../custom/models/livesessionenemy.js';
-import type * as modelsSearchenemy from '../custom/models/searchenemy.js';
+import type * as modelsEnemy from '../custom/models/enemy.ts';
+import type * as modelsLivesessionenemy from '../custom/models/livesessionenemy.ts';
+import type * as modelsSearchenemy from '../custom/models/searchenemy.ts';
 import type * as modelsEnemypatrol from '../custom/models/enemypatrol.ts';
 import type * as modelsEnemypack from '../custom/models/enemypack.ts';
 import type * as modelsPath from '../custom/models/path.ts';
 import type * as killzonevisualsKillzonegeometry from '../custom/killzonevisuals/killzonegeometry.js';
 import type * as killzonevisualsKillzonevisual from '../custom/killzonevisuals/killzonevisual.js';
 import type * as killzonevisualsLivesessionkillzonevisual from '../custom/killzonevisuals/livesessionkillzonevisual.js';
-import type * as modelsKillzone from '../custom/models/killzone.js';
-import type * as modelsLivesessionkillzone from '../custom/models/livesessionkillzone.js';
+import type * as modelsKillzone from '../custom/models/killzone.ts';
+import type * as modelsLivesessionkillzone from '../custom/models/livesessionkillzone.ts';
 import type * as routeoverlayRouteoverlayring from '../custom/routeoverlay/routeoverlayring.js';
 import type * as routeoverlayRouteoverlaypolyline from '../custom/routeoverlay/routeoverlaypolyline.js';
 import type * as routeoverlayRouteoverlaypull from '../custom/routeoverlay/routeoverlaypull.js';
@@ -1080,18 +1080,18 @@ declare global {
     var HullPolyline: typeof modelsHullpolyline.HullPolyline;
     type HullPolyline = modelsHullpolyline.HullPolyline;
 
-    // models/enemy.js
+    // models/enemy.ts
     var DefaultEnemyIcon: typeof modelsEnemy.DefaultEnemyIcon;
     var MDTEnemyIconSelected: typeof modelsEnemy.MDTEnemyIconSelected;
     var LeafletEnemyMarker: typeof modelsEnemy.LeafletEnemyMarker;
     var Enemy: typeof modelsEnemy.Enemy;
     type Enemy = modelsEnemy.Enemy;
 
-    // models/livesessionenemy.js
+    // models/livesessionenemy.ts
     var LiveSessionEnemy: typeof modelsLivesessionenemy.LiveSessionEnemy;
     type LiveSessionEnemy = modelsLivesessionenemy.LiveSessionEnemy;
 
-    // models/searchenemy.js
+    // models/searchenemy.ts
     var SearchEnemy: typeof modelsSearchenemy.SearchEnemy;
     type SearchEnemy = modelsSearchenemy.SearchEnemy;
 
@@ -1119,14 +1119,14 @@ declare global {
     var LiveSessionKillZoneVisual: typeof killzonevisualsLivesessionkillzonevisual.LiveSessionKillZoneVisual;
     type LiveSessionKillZoneVisual = killzonevisualsLivesessionkillzonevisual.LiveSessionKillZoneVisual;
 
-    // models/killzone.js
+    // models/killzone.ts
     var LeafletKillZoneIcon: typeof modelsKillzone.LeafletKillZoneIcon;
     var LeafletKillZoneIconEditMode: typeof modelsKillzone.LeafletKillZoneIconEditMode;
     var LeafletKillZoneMarker: typeof modelsKillzone.LeafletKillZoneMarker;
     var KillZone: typeof modelsKillzone.KillZone;
     type KillZone = modelsKillzone.KillZone;
 
-    // models/livesessionkillzone.js
+    // models/livesessionkillzone.ts
     var LiveSessionKillZone: typeof modelsLivesessionkillzone.LiveSessionKillZone;
     type LiveSessionKillZone = modelsLivesessionkillzone.LiveSessionKillZone;
 

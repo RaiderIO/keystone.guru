@@ -70,7 +70,7 @@ export class MapObject extends Signalable {
     declare _sentSaveRevision: number | null;
     declare label: string;
     declare decorator: L.Layer | null;
-    declare floor_id?: number;
+    declare floor_id?: number | null;
     declare seasonal_index?: number | null;
     declare seasonal_type?: string | null;
 

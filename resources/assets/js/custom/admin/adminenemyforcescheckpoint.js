@@ -2,7 +2,7 @@ import {c} from '../constants.js';
 import {DungeonMap} from '../dungeonmap.js';
 import {EnemyForcesCheckpointEnemySelection} from '../mapstate/enemyselection/enemyforcescheckpointenemyselection.js';
 import {Attribute} from '../models/attribute.ts';
-import {Enemy} from '../models/enemy.js';
+import {Enemy} from '../models/enemy.ts';
 import {EnemyForcesCheckpoint} from '../models/enemyforcescheckpoint.ts';
 import {AdminEnemyConnections} from './adminenemyconnections.js';
 

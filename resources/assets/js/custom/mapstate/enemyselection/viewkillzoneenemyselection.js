@@ -1,6 +1,6 @@
 // @ts-nocheck
-import {Enemy} from '../../models/enemy.js';
-import {KillZone, LeafletKillZoneIconEditMode} from '../../models/killzone.js';
+import {Enemy} from '../../models/enemy.ts';
+import {KillZone, LeafletKillZoneIconEditMode} from '../../models/killzone.ts';
 import {EnemySelection} from './enemyselection.js';
 
 export class ViewKillZoneEnemySelection extends EnemySelection {

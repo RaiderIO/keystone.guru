@@ -42,3 +42,24 @@ export interface FloorUnionArea {
     getVertices?: () => Vertex[];
     _cachedVertices?: Vertex[];
 }
+
+export interface NpcEnemyForces {
+    enemy_forces: number;
+    enemy_forces_teeming: number | null;
+}
+
+export interface Npc {
+    id: number;
+    name: string;
+    dungeon_id: number;
+    classification_id: number;
+    npc_type_id: number;
+    aggressiveness: string;
+    dangerous: boolean;
+    class: {key: string} | null;
+    type: {type: string};
+    runs_away_in_fear: number;
+    enemy_forces: NpcEnemyForces | null;
+    npc_bolstering_whitelists?: {whitelist_npc: {name: string}}[];
+    spell_ids?: number[];
+}

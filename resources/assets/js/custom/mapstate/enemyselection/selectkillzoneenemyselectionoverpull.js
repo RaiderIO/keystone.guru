@@ -1,7 +1,7 @@
 // @ts-nocheck
-import {Enemy} from '../../models/enemy.js';
-import {KillZone, LeafletKillZoneIconEditMode} from '../../models/killzone.js';
-import {LiveSessionEnemy} from '../../models/livesessionenemy.js';
+import {Enemy} from '../../models/enemy.ts';
+import {KillZone, LeafletKillZoneIconEditMode} from '../../models/killzone.ts';
+import {LiveSessionEnemy} from '../../models/livesessionenemy.ts';
 import {getHandlebarsDefaultVariables} from '../../util.js';
 import {EnemySelection} from './enemyselection.js';
 

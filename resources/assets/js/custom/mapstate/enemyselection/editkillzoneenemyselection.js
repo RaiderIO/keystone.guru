@@ -1,7 +1,7 @@
 // @ts-nocheck
 import {MapObjectGroup} from '../../mapobjectgroups/mapobjectgroup.js';
-import {Enemy} from '../../models/enemy.js';
-import {KillZone, LeafletKillZoneIconEditMode} from '../../models/killzone.js';
+import {Enemy} from '../../models/enemy.ts';
+import {KillZone, LeafletKillZoneIconEditMode} from '../../models/killzone.ts';
 import {MapObject} from '../../models/mapobject.ts';
 import {EnemySelection} from './enemyselection.js';
 

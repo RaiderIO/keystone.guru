@@ -1,4 +1,4 @@
-import {Enemy} from '../../models/enemy.js';
+import {Enemy} from '../../models/enemy.ts';
 import {EnemySelection} from './enemyselection.js';
 
 export class DungeonRouteSearchEnemySelection extends EnemySelection {

@@ -1,5 +1,5 @@
 // @ts-nocheck
-import {Enemy} from '../../models/enemy.js';
+import {Enemy} from '../../models/enemy.ts';
 import {MapObjectMapState} from '../mapobjectmapstate.js';
 
 export class EnemySelection extends MapObjectMapState {
@@ -47,7 +47,7 @@ export class EnemySelection extends MapObjectMapState {
 
     /**
      * Get the new icon that describes the way the enemy looks when being able to be selected.
-     * @returns {null}
+     * @returns {L.DivIcon|null}
      * @protected
      */
     _getLayerIcon() {

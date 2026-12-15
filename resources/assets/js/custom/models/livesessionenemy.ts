@@ -1,9 +1,15 @@
-// @ts-nocheck
 import {MAP_OBJECT_GROUP_KILLZONE} from '../constants.js';
-import {Enemy} from './enemy.js';
+import {DungeonMap} from '../dungeonmap.js';
+import {Enemy} from './enemy.ts';
+import type {EnemyStateOverlay} from './enemy.ts';
 
 export class LiveSessionEnemy extends Enemy {
-    constructor(map, layer) {
+    declare killed: boolean;
+    declare obsolete: boolean;
+    declare overpulledKillZoneId: number | null;
+    declare inCombat: boolean;
+
+    constructor(map: DungeonMap, layer: L.Marker | null) {
         super(map, layer);
 
         this.killed = false;
@@ -12,17 +18,11 @@ export class LiveSessionEnemy extends Enemy {
         this.inCombat = false;
     }
 
-    /**
-     * @returns {boolean}
-     */
-    isKilled() {
+    isKilled(): boolean {
         return this.killed;
     }
 
-    /**
-     * @param {boolean} value
-     */
-    setKilled(value) {
+    setKilled(value: boolean): void {
         console.assert(this instanceof LiveSessionEnemy, 'this is not a LiveSessionEnemy', this);
         if (this.killed !== value) {
             this.killed = value;
@@ -30,17 +30,11 @@ export class LiveSessionEnemy extends Enemy {
         }
     }
 
-    /**
-     * @returns {boolean}
-     */
-    isObsolete() {
+    isObsolete(): boolean {
         return this.obsolete;
     }
 
-    /**
-     * @param {boolean} value
-     */
-    setObsolete(value) {
+    setObsolete(value: boolean): void {
         console.assert(this instanceof LiveSessionEnemy, 'this is not a LiveSessionEnemy', this);
         if (this.obsolete !== value) {
             this.obsolete = value;
@@ -48,17 +42,11 @@ export class LiveSessionEnemy extends Enemy {
         }
     }
 
-    /**
-     * @returns {Number|null}
-     */
-    getOverpulledKillZoneId() {
+    getOverpulledKillZoneId(): number | null {
         return this.overpulledKillZoneId;
     }
 
-    /**
-     * @param {Number|null} killZoneId
-     */
-    setOverpulledKillZoneId(killZoneId) {
+    setOverpulledKillZoneId(killZoneId: number | null): void {
         console.assert(this instanceof LiveSessionEnemy, 'this is not a LiveSessionEnemy', this);
         if (this.overpulledKillZoneId !== killZoneId) {
             this.overpulledKillZoneId = killZoneId;
@@ -67,28 +55,22 @@ export class LiveSessionEnemy extends Enemy {
     }
 
     /**
-     * @returns {KillZone|null} The pull this enemy was overpulled in or after, if any.
+     * @returns The pull this enemy was overpulled in or after, if any.
      */
-    getOverpulledKillZone() {
+    getOverpulledKillZone(): KillZone | null {
         console.assert(this instanceof LiveSessionEnemy, 'this is not a LiveSessionEnemy', this);
         if (this.overpulledKillZoneId === null) {
             return null;
         }
 
-        return this.map.mapObjectGroupManager.getByName(MAP_OBJECT_GROUP_KILLZONE).findMapObjectById(this.overpulledKillZoneId);
+        return this.map.mapObjectGroupManager.getByName(MAP_OBJECT_GROUP_KILLZONE)!.findMapObjectById(this.overpulledKillZoneId) as KillZone | null;
     }
 
-    /**
-     * @returns {boolean}
-     */
-    isInCombat() {
+    isInCombat(): boolean {
         return this.inCombat;
     }
 
-    /**
-     * @param {boolean} value
-     */
-    setInCombat(value) {
+    setInCombat(value: boolean): void {
         console.assert(this instanceof LiveSessionEnemy, 'this is not a LiveSessionEnemy', this);
         if (this.inCombat !== value) {
             this.inCombat = value;
@@ -103,9 +85,8 @@ export class LiveSessionEnemy extends Enemy {
      * "obsolete" only means "this planned enemy can be skipped" — nothing stops a player from re-engaging
      * it anyway, and while it's actively being fought that live state is more useful to show than the
      * stale skip suggestion.
-     * @returns {{iconClass: string, colorClass: string}|null}
      */
-    getStateOverlay() {
+    getStateOverlay(): EnemyStateOverlay | null {
         if (this.overpulledKillZoneId !== null) {
             return {iconClass: 'fa-plus-circle', colorClass: 'text-warning'};
         } else if (this.killed) {
@@ -118,7 +99,7 @@ export class LiveSessionEnemy extends Enemy {
         return null;
     }
 
-    toString() {
+    toString(): string {
         return 'LiveSessionEnemy-' + this.id;
     }
 }

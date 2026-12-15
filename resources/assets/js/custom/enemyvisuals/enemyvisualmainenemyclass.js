@@ -1,5 +1,5 @@
 import {NPC_CLASSIFICATION_ID_BOSS, NPC_CLASSIFICATION_ID_FINAL_BOSS} from '../constants.js';
-import {Enemy} from '../models/enemy.js';
+import {Enemy} from '../models/enemy.ts';
 import {EnemyVisualMain} from './enemyvisualmain.js';
 
 export class EnemyVisualMainEnemyClass extends EnemyVisualMain {

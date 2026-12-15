@@ -6,8 +6,8 @@ import {EditKillZoneEnemySelection} from '../../../../mapstate/enemyselection/ed
 import {EnemySelection} from '../../../../mapstate/enemyselection/enemyselection.js';
 import {SelectKillZoneEnemySelectionOverpull} from '../../../../mapstate/enemyselection/selectkillzoneenemyselectionoverpull.js';
 import {ViewKillZoneEnemySelection} from '../../../../mapstate/enemyselection/viewkillzoneenemyselection.js';
-import {KillZone} from '../../../../models/killzone.js';
-import {LiveSessionEnemy} from '../../../../models/livesessionenemy.js';
+import {KillZone} from '../../../../models/killzone.ts';
+import {LiveSessionEnemy} from '../../../../models/livesessionenemy.ts';
 import {getFormattedPercentage, getHandlebarsDefaultVariables, isElementFullyVisible} from '../../../../util.js';
 import {CommonMapsKillZonesSidebar} from '../killzonessidebar.js';
 import {RowElement} from './rowelement.js';

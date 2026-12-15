@@ -1,5 +1,5 @@
 // @ts-nocheck
-import {Enemy} from '../../../../models/enemy.js';
+import {Enemy} from '../../../../models/enemy.ts';
 import {SearchFilter} from './filter.js';
 
 export class SearchFilterIncludedEnemies extends SearchFilter {

@@ -1,6 +1,6 @@
 import {MAP_OBJECT_GROUP_ENEMY} from '../constants.js';
 import {DungeonMap} from '../dungeonmap.js';
-import {Enemy} from './enemy.js';
+import {Enemy} from './enemy.ts';
 
 const {fakeMapObjectGroupManager} = require('#test/fixtures/mapObjectGroupManager');
 

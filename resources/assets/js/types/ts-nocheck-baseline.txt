@@ -184,10 +184,6 @@ resources/assets/js/custom/mapstate/enemyselection/enemyselection.js
 resources/assets/js/custom/mapstate/enemyselection/selectkillzoneenemyselectionoverpull.js
 resources/assets/js/custom/mapstate/enemyselection/viewkillzoneenemyselection.js
 resources/assets/js/custom/maptilelayer.js
-resources/assets/js/custom/models/enemy.js
-resources/assets/js/custom/models/killzone.js
-resources/assets/js/custom/models/livesessionenemy.js
-resources/assets/js/custom/models/livesessionkillzone.js
 resources/assets/js/custom/npctooltip.js
 resources/assets/js/custom/polylinevisuals/enemypackvisual.js
 resources/assets/js/custom/polylinevisuals/enemypatrolvisual.js

@@ -1,7 +1,7 @@
 // The base KillZone's connection drawing is stubbed on its prototype; the live session pull's own part runs for real.
 import {LiveSessionKillZoneVisual} from '../killzonevisuals/livesessionkillzonevisual.js';
-import {KillZone} from './killzone.js';
-import {LiveSessionKillZone} from './livesessionkillzone.js';
+import {KillZone} from './killzone.ts';
+import {LiveSessionKillZone} from './livesessionkillzone.ts';
 
 beforeEach(() => {
     vi.spyOn(KillZone.prototype, 'redrawConnectionsToEnemies').mockImplementation(() => {});

@@ -1,8 +1,8 @@
 import {fakeMapObjectGroupManager} from '#test/fixtures/mapObjectGroupManager';
 import {MAP_OBJECT_GROUP_ENEMY} from '../constants.js';
 import {DungeonMap} from '../dungeonmap.js';
-import {Enemy} from './enemy.js';
-import {KillZone} from './killzone.js';
+import {Enemy} from './enemy.ts';
+import {KillZone} from './killzone.ts';
 
 const {signalsOf} = require('../../test/signals');
 // ---------------------------------------------------------------------------

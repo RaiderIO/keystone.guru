@@ -7,7 +7,7 @@ import {getFormattedPercentage} from '../util.js';
 import {Attribute} from './attribute.ts';
 import {HullPolyline} from './hullpolyline.ts';
 import {MapObject} from './mapobject.ts';
-import type {Enemy} from './enemy.js';
+import type {Enemy} from './enemy.ts';
 import type {Floor} from '../../types/mapping.d.ts';
 
 // $(function () {
@@ -98,7 +98,7 @@ export class EnemyPack extends HullPolyline {
                     let enemyMapObjectGroup = self.map.mapObjectGroupManager.getEnemyMapObjectGroup()!;
 
                     for (let key in enemyMapObjectGroup.objects) {
-                        let enemy = enemyMapObjectGroup.objects[key] as Enemy & {enemy_pack_id: number | null, skippable: boolean};
+                        let enemy = enemyMapObjectGroup.objects[key] as Enemy;
 
                         // Detach all enemies from this pack if it's deleted
                         if (enemy.enemy_pack_id === self.id) {

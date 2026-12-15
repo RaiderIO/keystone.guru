@@ -1,24 +1,23 @@
-import {Enemy} from './enemy.js';
+import {DungeonMap} from '../dungeonmap.js';
+import {Enemy} from './enemy.ts';
+import type {EnemyStateOverlay} from './enemy.ts';
 
 export class SearchEnemy extends Enemy {
-    constructor(map, layer) {
+    declare included: boolean;
+    declare excluded: boolean;
+
+    constructor(map: DungeonMap, layer: L.Marker | null) {
         super(map, layer);
 
         this.included = false;
         this.excluded = false;
     }
 
-    /**
-     * @returns {boolean}
-     */
-    isIncluded() {
+    isIncluded(): boolean {
         return this.included;
     }
 
-    /**
-     * @param {boolean} value
-     */
-    setIncluded(value) {
+    setIncluded(value: boolean): void {
         console.assert(this instanceof SearchEnemy, 'this is not a SearchEnemy', this);
         if (this.included !== value) {
             this.included = value;
@@ -26,17 +25,11 @@ export class SearchEnemy extends Enemy {
         }
     }
 
-    /**
-     * @returns {boolean}
-     */
-    isExcluded() {
+    isExcluded(): boolean {
         return this.excluded;
     }
 
-    /**
-     * @param {boolean} value
-     */
-    setExcluded(value) {
+    setExcluded(value: boolean): void {
         console.assert(this instanceof SearchEnemy, 'this is not a SearchEnemy', this);
         if (this.excluded !== value) {
             this.excluded = value;
@@ -46,9 +39,8 @@ export class SearchEnemy extends Enemy {
 
     /**
      * Precedence: excluded (red cross) → included (green plus).
-     * @returns {{iconClass: string, colorClass: string}|null}
      */
-    getStateOverlay() {
+    getStateOverlay(): EnemyStateOverlay | null {
         if (this.excluded) {
             return {iconClass: 'fa-times-circle', colorClass: 'text-danger'};
         } else if (this.included) {
@@ -57,7 +49,7 @@ export class SearchEnemy extends Enemy {
         return null;
     }
 
-    toString() {
+    toString(): string {
         return 'SearchEnemy-' + this.id;
     }
 }
