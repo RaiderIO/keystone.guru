@@ -107,6 +107,7 @@ class NpcSpellAssignmentCollector implements SpellDataCollectorInterface
                 'model_class'     => SpellModel::class,
                 'model_id'        => $castNpcSpell['spell_id'],
                 'combat_log_path' => $this->currentCombatLogFilePath,
+                'game_version_id' => $result->getGameVersionId(),
             ]);
 
             $result->createdNpcSpell();

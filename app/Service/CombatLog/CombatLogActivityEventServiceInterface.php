@@ -19,7 +19,7 @@ interface CombatLogActivityEventServiceInterface
      * @param  Carbon                   $observedOn the `observed_on` date that observation was written with; only earlier days count
      * @return CombatLogSpellEvent|null the event, or null when the change was not meaningful enough to report
      */
-    public function recordSpellPropertyAdded(int $spellId, SpellProperty $property, ?string $combatLogPath, Carbon $observedOn): ?CombatLogSpellEvent;
+    public function recordSpellPropertyAdded(int $spellId, SpellProperty $property, ?string $combatLogPath, ?int $gameVersionId, Carbon $observedOn): ?CombatLogSpellEvent;
 
     /**
      * Call when the staleness sweep expired the property.
@@ -33,7 +33,7 @@ interface CombatLogActivityEventServiceInterface
      *
      * @param Carbon $observedOn the `observed_on` date that observation was written with; only earlier days count
      */
-    public function recordNpcCharacteristicAdded(int $npcId, int $characteristicId, ?string $combatLogPath, Carbon $observedOn): ?CombatLogNpcEvent;
+    public function recordNpcCharacteristicAdded(int $npcId, int $characteristicId, ?string $combatLogPath, ?int $gameVersionId, Carbon $observedOn): ?CombatLogNpcEvent;
 
     /**
      * Call when the staleness sweep expired the characteristic.

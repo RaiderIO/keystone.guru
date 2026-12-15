@@ -4,14 +4,9 @@ namespace Tests\Feature\Service\CombatLog;
 
 use App\Models\CombatLog\CombatLogAnalyze;
 use App\Models\CombatLog\CombatLogAnalyzeStatus;
-use App\Models\CombatLog\CombatLogNpcEvent;
-use App\Models\CombatLog\CombatLogNpcEventType;
-use App\Models\CombatLog\CombatLogSpellEvent;
-use App\Models\CombatLog\CombatLogSpellEventType;
 use App\Models\CombatLog\ParsedCombatLog;
 use App\Models\Dungeon;
 use App\Models\GameVersion\GameVersion;
-use App\Models\Spell\Spell;
 use App\Repositories\Interfaces\CombatLog\ParsedCombatLogRepositoryInterface;
 use App\Service\CombatLog\CombatLogAffixGroupResolver;
 use App\Service\CombatLog\CombatLogDataExtractionService;
@@ -292,30 +287,29 @@ final class CombatLogDataExtractionServiceTest extends PublicTestCase
      * @throws Exception
      */
     #[Test]
-    #[DataProvider('extractData_givenLogOfDungeon_recordsGameVersion_dataProvider')]
-    public function extractData_givenLogOfDungeon_recordsGameVersionOnItsEventsAndParsedCombatLog(
-        string $versionHeader,
-        string $dungeonKey,
-        string $expectedGameVersionKey,
+    #[DataProvider('extractData_givenLogOfDungeon_resolvesDungeonAndGameVersion_dataProvider')]
+    public function extractData_givenLogOfDungeon_resolvesDungeonAndRecordsGameVersion(
+        string  $versionHeader,
+        int     $mapId,
+        string  $expectedDungeonKey,
+        ?string $expectedGameVersionKey,
     ): void {
         // Arrange
         $combatLogPath = tempnam(sys_get_temp_dir(), 'combatlog_test_');
-        $otherLogPath  = sprintf('%s-other', $combatLogPath);
-        /** @var ArrayObject<string, int> $createdEventIds */
-        $createdEventIds = new ArrayObject();
+        /** @var ArrayObject<string, string|int|null> $seen */
+        $seen = new ArrayObject();
 
         try {
-            $dungeon = Dungeon::query()->where('key', $dungeonKey)->firstOrFail();
             file_put_contents($combatLogPath, implode(PHP_EOL, [
                 $versionHeader,
-                sprintf('5/13 16:22:53.381  ZONE_CHANGE,%d,"Dungeon",23', $dungeon->map_id),
+                sprintf('5/13 16:22:53.381  ZONE_CHANGE,%d,"Dungeon",23', $mapId),
             ]) . PHP_EOL);
 
-            $extractor = new class($createdEventIds, $otherLogPath) implements DataExtractorInterface {
+            $extractor = new class($seen) implements DataExtractorInterface {
                 /**
-                 * @param ArrayObject<string, int> $createdEventIds
+                 * @param ArrayObject<string, string|int|null> $seen
                  */
-                public function __construct(private readonly ArrayObject $createdEventIds, private readonly string $otherLogPath)
+                public function __construct(private readonly ArrayObject $seen)
                 {
                 }
 
@@ -325,28 +319,12 @@ final class CombatLogDataExtractionServiceTest extends PublicTestCase
 
                 public function extractData(ExtractedDataResult $result, DataExtractionCurrentDungeon $currentDungeon, BaseEvent $parsedEvent): void
                 {
+                    $this->seen['dungeonKey']    = $currentDungeon->dungeon->key;
+                    $this->seen['gameVersionId'] = $result->getGameVersionId();
                 }
 
                 public function afterExtract(ExtractedDataResult $result, string $combatLogFilePath): void
                 {
-                    $this->createdEventIds['npc']      = $this->createNpcEvent($combatLogFilePath)->id;
-                    $this->createdEventIds['otherNpc'] = $this->createNpcEvent($this->otherLogPath)->id;
-                    $this->createdEventIds['spell']    = CombatLogSpellEvent::create([
-                        'spell_id'        => 1,
-                        'event_type'      => CombatLogSpellEventType::SpellCreated,
-                        'combat_log_path' => $combatLogFilePath,
-                    ])->id;
-                }
-
-                private function createNpcEvent(string $combatLogPath): CombatLogNpcEvent
-                {
-                    return CombatLogNpcEvent::create([
-                        'npc_id'          => 1,
-                        'event_type'      => CombatLogNpcEventType::SpellAssigned,
-                        'model_class'     => Spell::class,
-                        'model_id'        => 1,
-                        'combat_log_path' => $combatLogPath,
-                    ]);
                 }
             };
 
@@ -356,17 +334,14 @@ final class CombatLogDataExtractionServiceTest extends PublicTestCase
             $service->extractData($combatLogPath);
 
             // Assert
-            $expectedGameVersionId = GameVersion::ALL[$expectedGameVersionKey];
-            $this->assertSame($expectedGameVersionId, CombatLogNpcEvent::findOrFail($createdEventIds['npc'])->game_version_id);
-            $this->assertSame($expectedGameVersionId, CombatLogSpellEvent::findOrFail($createdEventIds['spell'])->game_version_id);
-            $this->assertNull(CombatLogNpcEvent::findOrFail($createdEventIds['otherNpc'])->game_version_id);
+            $expectedGameVersionId = $expectedGameVersionKey === null ? null : GameVersion::ALL[$expectedGameVersionKey];
+            $this->assertSame($expectedDungeonKey, $seen['dungeonKey'] ?? null);
+            $this->assertSame($expectedGameVersionId, $seen['gameVersionId'] ?? null);
             $this->assertSame(
                 $expectedGameVersionId,
                 ParsedCombatLog::query()->where('combat_log_path', $combatLogPath)->firstOrFail()->game_version_id,
             );
         } finally {
-            CombatLogNpcEvent::query()->whereIn('combat_log_path', [$combatLogPath, $otherLogPath])->delete();
-            CombatLogSpellEvent::query()->where('combat_log_path', $combatLogPath)->delete();
             ParsedCombatLog::query()->where('combat_log_path', $combatLogPath)->delete();
             if (file_exists($combatLogPath)) {
                 unlink($combatLogPath);
@@ -375,17 +350,29 @@ final class CombatLogDataExtractionServiceTest extends PublicTestCase
     }
 
     /**
-     * @return array<string, array{string, string, string}>
+     * @return array<string, array{string, int, string, string|null}>
      */
-    public static function extractData_givenLogOfDungeon_recordsGameVersion_dataProvider(): array
+    public static function extractData_givenLogOfDungeon_resolvesDungeonAndGameVersion_dataProvider(): array
     {
-        $retailHeader  = '5/13 16:22:53.381  COMBAT_LOG_VERSION,22,ADVANCED_LOG_ENABLED,1,BUILD_VERSION,12.1.5,PROJECT_ID,1';
-        $classicHeader = '5/13 16:22:53.381  COMBAT_LOG_VERSION,9,ADVANCED_LOG_ENABLED,1,BUILD_VERSION,1.15.7,PROJECT_ID,2';
+        $header = static fn(int $version, string $build, int $projectId): string => sprintf(
+            '5/13 16:22:53.381  COMBAT_LOG_VERSION,%d,ADVANCED_LOG_ENABLED,1,BUILD_VERSION,%s,PROJECT_ID,%d',
+            $version,
+            $build,
+            $projectId,
+        );
+        $retail         = $header(22, '12.1.5', 1);
+        $mistsClassic   = $header(22, '5.5.1', 19);
+        $classicEra     = $header(9, '1.15.7', 2);
+        $unknownProject = $header(22, '12.1.5', 99);
 
         return [
-            'retail log, dungeon in retail and mop'  => [$retailHeader, 'templeofthejadeserpent', GameVersion::GAME_VERSION_RETAIL],
-            'classic log, dungeon in retail and mop' => [$classicHeader, 'templeofthejadeserpent', GameVersion::GAME_VERSION_MOP],
-            'retail log, classic-only dungeon'       => [$retailHeader, 'blackfathom_deeps', GameVersion::GAME_VERSION_CLASSIC_ERA],
+            'retail log, dungeon in retail and mop'            => [$retail, 960, 'templeofthejadeserpent', GameVersion::GAME_VERSION_RETAIL],
+            'mists classic log, dungeon in retail and mop'     => [$mistsClassic, 960, 'templeofthejadeserpent', GameVersion::GAME_VERSION_MOP],
+            'classic era log, classic-only dungeon'            => [$classicEra, 48, 'blackfathom_deeps', GameVersion::GAME_VERSION_CLASSIC_ERA],
+            'classic era log, map shared with retail'          => [$classicEra, 533, 'naxxramas_classic', GameVersion::GAME_VERSION_CLASSIC_ERA],
+            'retail log, map shared with classic era'          => [$retail, 533, 'naxxramas', GameVersion::GAME_VERSION_RETAIL],
+            'classic era project, season of discovery dungeon' => [$classicEra, 2875, 'karazhan_crypts', GameVersion::GAME_VERSION_SOD],
+            'unknown project'                                  => [$unknownProject, 960, 'templeofthejadeserpent', null],
         ];
     }
 

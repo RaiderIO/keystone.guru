@@ -174,6 +174,7 @@ class NpcCharacteristicDataExtractor implements DataExtractorInterface
                     $pending['npc_id'],
                     $pending['characteristic_id'],
                     $this->currentCombatLogFilePath,
+                    $result->getGameVersionId(),
                     $observedOn,
                 );
 

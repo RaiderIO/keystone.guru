@@ -4,8 +4,6 @@ namespace App\Service\CombatLog;
 
 use App\Models\CombatLog\CombatLogAnalyze;
 use App\Models\CombatLog\CombatLogAnalyzeStatus;
-use App\Models\CombatLog\CombatLogNpcEvent;
-use App\Models\CombatLog\CombatLogSpellEvent;
 use App\Models\CombatLog\ParsedCombatLog;
 use App\Models\Dungeon;
 use App\Models\GameVersion\GameVersion;
@@ -18,12 +16,14 @@ use App\Service\CombatLog\Dtos\DataExtraction\DataExtractionCurrentDungeon;
 use App\Service\CombatLog\Dtos\DataExtraction\ExtractedDataResult;
 use App\Service\CombatLog\Logging\CombatLogDataExtractionServiceLoggingInterface;
 use Exception;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Collection;
 use Throwable;
 use Wotuu\WowCombatLog\BaseEvent;
 use Wotuu\WowCombatLog\CombatLogEntry;
-use Wotuu\WowCombatLog\CombatLogVersion;
+use Wotuu\WowCombatLog\SpecialEvents\CombatLogVersion as CombatLogVersionEvent;
 use Wotuu\WowCombatLog\SpecialEvents\Interfaces\HasCombatLogDungeonContextInterface;
+use Wotuu\WowCombatLog\SpecialEvents\RioLogVersion;
 use Wotuu\WowCombatLog\SpecialEvents\ZoneChange;
 
 class CombatLogDataExtractionService implements CombatLogDataExtractionServiceInterface
@@ -37,6 +37,19 @@ class CombatLogDataExtractionService implements CombatLogDataExtractionServiceIn
         // Fire Spirit
         69792,
         // Earth Spirit
+    ];
+
+    /**
+     * WoW's WOW_PROJECT_ID (the PROJECT_ID of a COMBAT_LOG_VERSION line) to the game versions that client plays,
+     * most likely first.
+     */
+    private const array PROJECT_GAME_VERSIONS = [
+        1  => [GameVersion::GAME_VERSION_RETAIL, GameVersion::GAME_VERSION_LEGION_REMIX, GameVersion::GAME_VERSION_BETA],
+        2  => [GameVersion::GAME_VERSION_CLASSIC_ERA, GameVersion::GAME_VERSION_SOD],
+        5  => [GameVersion::GAME_VERSION_TBC],
+        11 => [GameVersion::GAME_VERSION_WRATH],
+        14 => [GameVersion::GAME_VERSION_CATA],
+        19 => [GameVersion::GAME_VERSION_MOP],
     ];
 
     /** @var Collection<int, DataExtractorInterface> */
@@ -74,10 +87,8 @@ class CombatLogDataExtractionService implements CombatLogDataExtractionServiceIn
             return null;
         }
 
-        $currentDungeon       = null;
-        $lastCombatLogVersion = null;
-        $npcEventIdBefore     = (int)CombatLogNpcEvent::query()->max('id');
-        $spellEventIdBefore   = (int)CombatLogSpellEvent::query()->max('id');
+        $currentDungeon = null;
+        $projectId      = null;
 
         $result = new ExtractedDataResult();
 
@@ -90,7 +101,7 @@ class CombatLogDataExtractionService implements CombatLogDataExtractionServiceIn
             bool   $advancedLoggingEnabled,
             string $rawEvent,
             int    $lineNr,
-        ) use (&$result, &$currentDungeon, &$lastCombatLogVersion, $onProcessLine, $runContext) {
+        ) use (&$result, &$currentDungeon, &$projectId, $onProcessLine, $runContext) {
             // We don't care if there's no advanced logging enabled!
             if (!$advancedLoggingEnabled) {
                 return null;
@@ -101,8 +112,6 @@ class CombatLogDataExtractionService implements CombatLogDataExtractionServiceIn
                 'rawEvent'         => trim($rawEvent),
                 'lineNr'           => $lineNr,
             ]);
-
-            $lastCombatLogVersion = $combatLogVersion;
 
             $combatLogEntry = (new CombatLogEntry($rawEvent));
 
@@ -123,8 +132,16 @@ class CombatLogDataExtractionService implements CombatLogDataExtractionServiceIn
                 return null;
             }
 
+            if ($parsedEvent instanceof CombatLogVersionEvent || $parsedEvent instanceof RioLogVersion) {
+                $projectId = $parsedEvent->getProjectID();
+            }
+
             // Override the current data if we can, otherwise default back to whatever we parsed before
-            $currentDungeon = $this->extractDungeon($currentDungeon, $parsedEvent, $runContext) ?? $currentDungeon;
+            $newDungeon = $this->extractDungeon($currentDungeon, $parsedEvent, $projectId, $runContext);
+            if ($newDungeon !== null) {
+                $currentDungeon = $newDungeon;
+                $result->setGameVersionId($this->resolveGameVersionId($currentDungeon->dungeon, $projectId));
+            }
 
             if ($currentDungeon === null) {
                 $this->log->extractDataDungeonNotSet();
@@ -150,15 +167,10 @@ class CombatLogDataExtractionService implements CombatLogDataExtractionServiceIn
             $dataExtractor->afterExtract($result, $filePath);
         }
 
-        $gameVersionId = $currentDungeon === null ? null : $this->resolveGameVersionId($currentDungeon->dungeon, $lastCombatLogVersion);
-        if ($gameVersionId !== null) {
-            $this->recordEventGameVersion($filePath, $gameVersionId, $npcEventIdBefore, $spellEventIdBefore);
-        }
-
         if (!$force) {
             ParsedCombatLog::insert([
                 'combat_log_path' => $filePath,
-                'game_version_id' => $gameVersionId,
+                'game_version_id' => $result->getGameVersionId(),
                 'extracted_data'  => true,
                 'created_at'      => now(),
                 'updated_at'      => now(),
@@ -169,51 +181,75 @@ class CombatLogDataExtractionService implements CombatLogDataExtractionServiceIn
     }
 
     /**
-     * A dungeon row can carry mapping versions of several game versions; only the log's own client tells them apart,
-     * and its combat log version only distinguishes Retail from the Classic family.
+     * The game version of a log of this dungeon: the log's project narrows it to one game version or a few (Classic
+     * Era and Season of Discovery share a project), the dungeon's mapping versions pick among those. A log of an
+     * unknown project gets no game version rather than a guess.
      */
-    private function resolveGameVersionId(Dungeon $dungeon, ?int $combatLogVersion): ?int
+    private function resolveGameVersionId(Dungeon $dungeon, ?int $projectId): ?int
     {
-        $retailGameVersionId = GameVersion::ALL[GameVersion::GAME_VERSION_RETAIL];
-        $gameVersionIds      = $dungeon->loadMappingVersions()->mappingVersions->pluck('game_version_id')->unique();
-
-        $isRetailLog = $combatLogVersion !== null && $combatLogVersion >= CombatLogVersion::RETAIL_10_1_0;
-        if ($isRetailLog && $gameVersionIds->contains($retailGameVersionId)) {
-            return $retailGameVersionId;
+        $candidateGameVersionIds = $this->getCandidateGameVersionIds($projectId);
+        if (empty($candidateGameVersionIds)) {
+            return null;
         }
 
-        return $gameVersionIds->first(static fn(int $gameVersionId) => $gameVersionId !== $retailGameVersionId)
-            ?? $gameVersionIds->first();
+        $dungeonGameVersionIds = $dungeon->loadMappingVersions()->mappingVersions->pluck('game_version_id');
+
+        return collect($candidateGameVersionIds)->first(static fn(int $gameVersionId) => $dungeonGameVersionIds->contains($gameVersionId))
+            ?? $candidateGameVersionIds[0];
     }
 
     /**
-     * Every event an extractor wrote for this log carries its path and an id above the highest one before the
-     * extraction started; events of other logs extracted at the same time carry a different path.
+     * @return list<int>
      */
-    private function recordEventGameVersion(string $filePath, int $gameVersionId, int $npcEventIdBefore, int $spellEventIdBefore): void
+    private function getCandidateGameVersionIds(?int $projectId): array
     {
-        CombatLogNpcEvent::query()
-            ->where('id', '>', $npcEventIdBefore)
-            ->where('combat_log_path', $filePath)
-            ->whereNull('game_version_id')
-            ->update(['game_version_id' => $gameVersionId]);
+        return array_map(
+            static fn(string $key) => GameVersion::ALL[$key],
+            self::PROJECT_GAME_VERSIONS[$projectId] ?? [],
+        );
+    }
 
-        CombatLogSpellEvent::query()
-            ->where('id', '>', $spellEventIdBefore)
-            ->where('combat_log_path', $filePath)
-            ->whereNull('game_version_id')
-            ->update(['game_version_id' => $gameVersionId]);
+    /**
+     * Several dungeon rows can share a map or challenge mode id (`naxxramas` and `naxxramas_classic`); the one with a
+     * mapping version of the log's game version wins. A non-Retail log never falls back to a Retail-only row.
+     */
+    private function findDungeon(string $column, int $value, ?int $projectId): ?Dungeon
+    {
+        /** @var \Illuminate\Database\Eloquent\Collection<int, Dungeon> $dungeons */
+        $dungeons = Dungeon::query()->where($column, $value)->orderBy('id')->get();
+        if ($dungeons->count() <= 1) {
+            return $dungeons->first();
+        }
+
+        $candidateGameVersionIds = $this->getCandidateGameVersionIds($projectId);
+        $retailGameVersionId     = GameVersion::ALL[GameVersion::GAME_VERSION_RETAIL];
+
+        foreach ($candidateGameVersionIds as $gameVersionId) {
+            $dungeon = $dungeons->first(static fn(Dungeon $dungeon) => $dungeon->loadMappingVersions()->mappingVersions->contains('game_version_id', $gameVersionId));
+            if ($dungeon !== null) {
+                return $dungeon;
+            }
+        }
+
+        if (!empty($candidateGameVersionIds) && !in_array($retailGameVersionId, $candidateGameVersionIds, true)) {
+            return $dungeons->first(static fn(Dungeon $dungeon) => $dungeon->loadMappingVersions()->mappingVersions->contains(
+                static fn($mappingVersion) => $mappingVersion->game_version_id !== $retailGameVersionId,
+            )) ?? $dungeons->first();
+        }
+
+        return $dungeons->first();
     }
 
     private function extractDungeon(
         ?DataExtractionCurrentDungeon $currentDungeon,
         BaseEvent                     $parsedEvent,
+        ?int                          $projectId,
         ?CombatLogRunContextInterface $runContext = null,
     ): ?DataExtractionCurrentDungeon {
         $result = null;
 
         if ($parsedEvent instanceof HasCombatLogDungeonContextInterface) {
-            $dungeon  = Dungeon::where('challenge_mode_id', $parsedEvent->getChallengeModeID())->firstOrFail();
+            $dungeon  = $this->findDungeon('challenge_mode_id', $parsedEvent->getChallengeModeID(), $projectId) ?? throw (new ModelNotFoundException())->setModel(Dungeon::class);
             $keyLevel = $parsedEvent->getKeyLevel() ?? $runContext?->getKeyLevel();
             $affixIds = $parsedEvent->getAffixIDs() ?? $runContext?->getAffixIds();
 
@@ -237,7 +273,7 @@ class CombatLogDataExtractionService implements CombatLogDataExtractionServiceIn
             if ($currentDungeon?->keyLevel !== null) {
                 $this->log->extractDataSetZoneFailedChallengeModeActive();
             } else {
-                $dungeon = Dungeon::firstWhere('map_id', $parsedEvent->getZoneId());
+                $dungeon = $this->findDungeon('map_id', $parsedEvent->getZoneId(), $projectId);
 
                 if ($dungeon === null) {
                     $this->log->extractDataZoneChangeDungeonNotFound($parsedEvent->getZoneId(), $parsedEvent->getZoneName());
