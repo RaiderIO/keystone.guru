@@ -2,6 +2,7 @@
 
 namespace App\Service\CombatLog\FactSet;
 
+use App\Service\CombatLog\DataExtractors\EncounterMechanics\EncounterMechanicFactsCollector;
 use App\Service\CombatLog\DataExtractors\NpcWorth\NpcWorthContext;
 use App\Service\CombatLog\DataExtractors\NpcWorth\NpcWorthFactsCollector;
 use App\Service\CombatLog\DataExtractors\WalkGraph\WalkGraphFactsCollector;
@@ -52,6 +53,7 @@ final readonly class FactSetFileExtractor
             $this->reference->uiMapIdMapping,
             $this->reference->walkGraphSettings,
         );
+        $encounterMechanicCollector = new EncounterMechanicFactsCollector($this->reference->blockedSpellIds);
 
         $combatLogVersion         = CombatLogVersion::getLatestRetail();
         $isAdvancedLoggingEnabled = true;
@@ -85,6 +87,7 @@ final readonly class FactSetFileExtractor
                 if ($context !== null) {
                     $npcWorthCollector->extract($context, $parsedEvent);
                     $walkGraphCollector->extract($context->dungeonId, $parsedEvent);
+                    $encounterMechanicCollector->extract($context, $parsedEvent);
                 }
             }
         } catch (Exception $exception) {
@@ -93,7 +96,7 @@ final readonly class FactSetFileExtractor
             fclose($handle);
         }
 
-        return new FactSet($npcWorthCollector->finish(), $walkGraphCollector->finish());
+        return new FactSet($npcWorthCollector->finish(), $walkGraphCollector->finish(), $encounterMechanicCollector->finish());
     }
 
     /**

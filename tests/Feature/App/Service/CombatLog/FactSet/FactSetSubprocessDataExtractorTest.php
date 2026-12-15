@@ -4,17 +4,21 @@ namespace Tests\Feature\App\Service\CombatLog\FactSet;
 
 use App\Logic\WalkGraph\WalkGrid;
 use App\Models\AffixGroup\AffixGroup;
+use App\Models\CombatLog\CombatLogEncounterObservation;
 use App\Models\CombatLog\CombatLogNpcWorthObservation;
 use App\Models\CombatLog\CombatLogPullObservation;
 use App\Models\CombatLog\CombatLogWalkGraphContribution;
 use App\Models\Dungeon;
 use App\Models\Floor\Floor;
+use App\Repositories\Database\CombatLog\CombatLogEncounterObservationRepository;
 use App\Repositories\Database\CombatLog\CombatLogNpcWorthObservationRepository;
 use App\Repositories\Database\CombatLog\CombatLogPullObservationRepository;
 use App\Repositories\Database\CombatLog\CombatLogWalkGraphContributionRepository;
 use App\Service\CombatLog\CombatLogAffixGroupResolver;
 use App\Service\CombatLog\CombatLogServiceInterface;
 use App\Service\CombatLog\DataExtractors\DataExtractorFactoryInterface;
+use App\Service\CombatLog\DataExtractors\EncounterMechanicDataExtractor;
+use App\Service\CombatLog\DataExtractors\EncounterMechanics\EncounterMechanicFacts;
 use App\Service\CombatLog\DataExtractors\NpcWorth\NpcWorthFacts;
 use App\Service\CombatLog\DataExtractors\NpcWorthDataExtractor;
 use App\Service\CombatLog\DataExtractors\WalkGraph\WalkGraphFacts;
@@ -22,6 +26,7 @@ use App\Service\CombatLog\DataExtractors\WalkGraph\WalkGraphSettings;
 use App\Service\CombatLog\DataExtractors\WalkGraphDataExtractor;
 use App\Service\CombatLog\Dtos\CombatLogRunContext;
 use App\Service\CombatLog\Dtos\DataExtraction\ExtractedDataResult;
+use App\Service\CombatLog\FactSet\EncounterMechanicFactsPersister;
 use App\Service\CombatLog\FactSet\FactSet;
 use App\Service\CombatLog\FactSet\FactSetApplier;
 use App\Service\CombatLog\FactSet\FactSetProcess;
@@ -37,10 +42,12 @@ use App\Service\Season\SeasonServiceInterface;
 use ArrayObject;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use RuntimeException;
 use Tests\TestCases\PublicTestCase;
 use UnexpectedValueException;
 
 #[Group('CombatLog')]
+#[Group('EncounterMechanics')]
 #[Group('NpcWorth')]
 #[Group('WalkGraph')]
 final class FactSetSubprocessDataExtractorTest extends PublicTestCase
@@ -104,9 +111,18 @@ final class FactSetSubprocessDataExtractorTest extends PublicTestCase
             'pull_index'     => 0,
             'run_index'      => 1,
         ]]);
-        $edgeKeys       = array_values(array_filter([WalkGrid::edgeKey(0, 0, 1, 0), WalkGrid::edgeKey(1, 0, 2, 0)]));
-        $walkGraphFacts = new WalkGraphFacts([['ui_map_id' => 9_995_853, 'edge_count' => 2, 'edges' => $edgeKeys]]);
-        $extractor      = $this->createExtractor(new FactSet($facts, $walkGraphFacts), $calls);
+        $edgeKeys               = array_values(array_filter([WalkGrid::edgeKey(0, 0, 1, 0), WalkGrid::edgeKey(1, 0, 2, 0)]));
+        $walkGraphFacts         = new WalkGraphFacts([['ui_map_id' => 9_995_853, 'edge_count' => 2, 'edges' => $edgeKeys]]);
+        $encounterMechanicFacts = new EncounterMechanicFacts([[
+            'affix_ids'    => [9, 10],
+            'data'         => '{"npcs":{"500001":{"min_hp_pct":12.5}},"cast_counts":[]}',
+            'dungeon_id'   => $dungeonId,
+            'duration_ms'  => 61_000,
+            'encounter_id' => 3_208,
+            'key_level'    => 12,
+            'success'      => true,
+        ]]);
+        $extractor = $this->createExtractor(new FactSet($facts, $walkGraphFacts, $encounterMechanicFacts), $calls);
 
         // Act
         $extractor->extractFile(new ExtractedDataResult(), self::COMBAT_LOG_PATH, new CombatLogRunContext(12, [9, 10]));
@@ -135,6 +151,127 @@ final class FactSetSubprocessDataExtractorTest extends PublicTestCase
         $this->assertSame(9_995_853, $contribution->ui_map_id);
         $this->assertSame(2, $contribution->edge_count);
         $this->assertSame($edgeKeys, WalkGrid::decodeEdgeKeys($contribution->edges));
+        $observation = CombatLogEncounterObservation::query()->where('combat_log_path', self::COMBAT_LOG_PATH)->sole();
+        $this->assertSame('run:9995850', $observation->run_key);
+        $this->assertSame(3_208, $observation->encounter_id);
+        $this->assertSame(self::AFFIX_GROUP_ID, $observation->affix_group_id);
+        $this->assertTrue($observation->success);
+        $this->assertSame(61_000, $observation->duration_ms);
+        $this->assertSame(['npcs' => [500_001 => ['min_hp_pct' => 12.5]], 'cast_counts' => []], $observation->data);
+    }
+
+    #[Test]
+    public function apply_givenAFactSet_persistsTheRetrySafeSectionBeforeThePlainInserts(): void
+    {
+        // Arrange
+        $calls   = new ArrayObject();
+        $applier = new FactSetApplier(
+            new class($calls) extends WalkGraphFactsPersister {
+                /**
+                 * @param ArrayObject<int, string> $calls
+                 */
+                public function __construct(private readonly ArrayObject $calls)
+                {
+                    parent::__construct(new CombatLogWalkGraphContributionRepository());
+                }
+
+                #[\Override]
+                public function persist(WalkGraphFacts $facts, string $combatLogFilePath): void
+                {
+                    $this->calls->append(WalkGraphFacts::EXTRACTOR);
+                }
+            },
+            new class($calls) extends EncounterMechanicFactsPersister {
+                /**
+                 * @param ArrayObject<int, string> $calls
+                 */
+                public function __construct(private readonly ArrayObject $calls)
+                {
+                    parent::__construct(new CombatLogEncounterObservationRepository());
+                }
+
+                #[\Override]
+                public function persist(EncounterMechanicFacts $facts, string $combatLogFilePath, callable $resolveAffixGroupId): void
+                {
+                    $this->calls->append(EncounterMechanicFacts::EXTRACTOR);
+                }
+            },
+            new class($calls) extends NpcWorthFactsPersister {
+                /**
+                 * @param ArrayObject<int, string> $calls
+                 */
+                public function __construct(private readonly ArrayObject $calls)
+                {
+                    parent::__construct(new CombatLogNpcWorthObservationRepository(), new CombatLogPullObservationRepository());
+                }
+
+                #[\Override]
+                public function persist(NpcWorthFacts $facts, string $combatLogFilePath, callable $resolveAffixGroupId): void
+                {
+                    $this->calls->append(NpcWorthFacts::EXTRACTOR);
+                }
+            },
+        );
+
+        // Act
+        $applier->apply(new FactSet(new NpcWorthFacts([], []), new WalkGraphFacts([]), new EncounterMechanicFacts([])), self::COMBAT_LOG_PATH, static fn() => null);
+
+        // Assert - NpcWorth's insertOrIgnore skips a retried file's rows, the plain inserts would store them twice
+        $this->assertSame([NpcWorthFacts::EXTRACTOR, EncounterMechanicFacts::EXTRACTOR, WalkGraphFacts::EXTRACTOR], $calls->getArrayCopy());
+    }
+
+    #[Test]
+    public function apply_givenAWalkGraphInsertThatFailsOnce_storesEachEncounterAttemptOnceAfterTheRetry(): void
+    {
+        // Arrange - the walk graph write fails after the encounter rows were inserted, then the job retries the file
+        $dungeonId = Dungeon::query()->orderBy('id')->firstOrFail()->id;
+        $applier   = new FactSetApplier(
+            new class() extends WalkGraphFactsPersister {
+                private bool $failed = false;
+
+                public function __construct()
+                {
+                    parent::__construct(new CombatLogWalkGraphContributionRepository());
+                }
+
+                #[\Override]
+                public function persist(WalkGraphFacts $facts, string $combatLogFilePath): void
+                {
+                    if (!$this->failed) {
+                        $this->failed = true;
+
+                        throw new RuntimeException('walk graph insert failed');
+                    }
+
+                    parent::persist($facts, $combatLogFilePath);
+                }
+            },
+            new EncounterMechanicFactsPersister(new CombatLogEncounterObservationRepository()),
+            new NpcWorthFactsPersister(new CombatLogNpcWorthObservationRepository(), new CombatLogPullObservationRepository()),
+        );
+        $attempt = ['affix_ids' => null, 'data' => '{}', 'dungeon_id' => $dungeonId, 'duration_ms' => 5, 'encounter_id' => 3_208, 'key_level' => null];
+        $factSet = new FactSet(
+            new NpcWorthFacts([], []),
+            new WalkGraphFacts([['ui_map_id' => 9_995_853, 'edge_count' => 1, 'edges' => [8_796_097_216_512]]]),
+            new EncounterMechanicFacts([$attempt + ['success' => false], $attempt + ['success' => true]]),
+        );
+
+        // Act
+        try {
+            $applier->apply($factSet, self::COMBAT_LOG_PATH, static fn() => null);
+            $this->fail('The first attempt should have failed');
+        } catch (RuntimeException $exception) {
+            $this->assertSame('walk graph insert failed', $exception->getMessage());
+        }
+
+        $applier->apply($factSet, self::COMBAT_LOG_PATH, static fn() => null);
+
+        // Assert
+        $this->assertSame(
+            [false, true],
+            CombatLogEncounterObservation::query()->where('combat_log_path', self::COMBAT_LOG_PATH)->orderBy('id')->pluck('success')->all(),
+        );
+        $this->assertSame(1, CombatLogWalkGraphContribution::query()->where('combat_log_path', self::COMBAT_LOG_PATH)->count());
     }
 
     #[Test]
@@ -150,6 +287,7 @@ final class FactSetSubprocessDataExtractorTest extends PublicTestCase
         $this->assertCount(1, $extractors->filter(static fn(object $extractor) => $extractor instanceof FactSetSubprocessDataExtractor));
         $this->assertCount(0, $extractors->filter(static fn(object $extractor) => $extractor instanceof NpcWorthDataExtractor));
         $this->assertCount(0, $extractors->filter(static fn(object $extractor) => $extractor instanceof WalkGraphDataExtractor));
+        $this->assertCount(0, $extractors->filter(static fn(object $extractor) => $extractor instanceof EncounterMechanicDataExtractor));
     }
 
     #[Test]
@@ -165,6 +303,7 @@ final class FactSetSubprocessDataExtractorTest extends PublicTestCase
         $this->assertCount(0, $extractors->filter(static fn(object $extractor) => $extractor instanceof FactSetSubprocessDataExtractor));
         $this->assertCount(1, $extractors->filter(static fn(object $extractor) => $extractor instanceof NpcWorthDataExtractor));
         $this->assertCount(1, $extractors->filter(static fn(object $extractor) => $extractor instanceof WalkGraphDataExtractor));
+        $this->assertCount(1, $extractors->filter(static fn(object $extractor) => $extractor instanceof EncounterMechanicDataExtractor));
     }
 
     #[Test]
@@ -172,7 +311,7 @@ final class FactSetSubprocessDataExtractorTest extends PublicTestCase
     {
         // Arrange - a stand-in binary that writes its arguments as an NPC row's only spell
         $binary = $this->createBinary(<<<'SH'
-            printf '{"npcworth":{"extractor":"npcworth","npc_worth_observations":[{"affix_ids":null,"damage_done":0,"damage_taken":0,"dungeon_id":1,"engaged_ms":0,"key_level":null,"killed_damage_taken":0,"killed_max_hp":0,"max_hp":0,"npc_id":1,"player_deaths":0,"run_index":0,"spells":{"args":"%s"},"units_engaged":0,"units_killed":0,"units_seen":1,"units_summoned":0}],"pull_observations":[]},"version":1,"walkgraph":{"extractor":"walkgraph","walk_graph_contributions":[{"edge_count":1,"edges":[8796097216512],"ui_map_id":2096}]}}\n' "$1 $2 $4 $5"
+            printf '{"encountermechanic":{"encounter_observations":[{"affix_ids":null,"data":"{}","dungeon_id":1,"duration_ms":5,"encounter_id":8001,"key_level":null,"success":false}],"extractor":"encountermechanic"},"npcworth":{"extractor":"npcworth","npc_worth_observations":[{"affix_ids":null,"damage_done":0,"damage_taken":0,"dungeon_id":1,"engaged_ms":0,"key_level":null,"killed_damage_taken":0,"killed_max_hp":0,"max_hp":0,"npc_id":1,"player_deaths":0,"run_index":0,"spells":{"args":"%s"},"units_engaged":0,"units_killed":0,"units_seen":1,"units_summoned":0}],"pull_observations":[]},"version":1,"walkgraph":{"extractor":"walkgraph","walk_graph_contributions":[{"edge_count":1,"edges":[8796097216512],"ui_map_id":2096}]}}\n' "$1 $2 $4 $5"
             SH);
 
         try {
@@ -182,6 +321,7 @@ final class FactSetSubprocessDataExtractorTest extends PublicTestCase
             // Assert
             $this->assertSame(['args' => 'facts /tmp/combat.txt --key-level=14 --affix-ids=9,152'], $facts->npcWorth->npcRows[0]['spells']);
             $this->assertSame([['ui_map_id' => 2096, 'edge_count' => 1, 'edges' => [8_796_097_216_512]]], $facts->walkGraph->contributions);
+            $this->assertSame([['affix_ids' => null, 'data' => '{}', 'dungeon_id' => 1, 'duration_ms' => 5, 'encounter_id' => 8001, 'key_level' => null, 'success' => false]], $facts->encounterMechanic->observations);
         } finally {
             unlink($binary);
         }
@@ -226,6 +366,25 @@ final class FactSetSubprocessDataExtractorTest extends PublicTestCase
         } finally {
             unlink($binary);
         }
+    }
+
+    #[Test]
+    public function fromArray_givenAnAffixIdThatIsNotAnInt_throws(): void
+    {
+        // Assert
+        $this->expectException(UnexpectedValueException::class);
+        $this->expectExceptionMessage('encounter_observations row 0 is malformed');
+
+        // Act
+        EncounterMechanicFacts::fromArray(['extractor' => EncounterMechanicFacts::EXTRACTOR, 'encounter_observations' => [[
+            'affix_ids'    => [9, '10'],
+            'data'         => '{}',
+            'dungeon_id'   => 1,
+            'duration_ms'  => 5,
+            'encounter_id' => 8001,
+            'key_level'    => 12,
+            'success'      => true,
+        ]]]);
     }
 
     #[Test]
@@ -310,10 +469,12 @@ final class FactSetSubprocessDataExtractorTest extends PublicTestCase
         file_put_contents($logPath, implode(PHP_EOL, [
             '11/25/2026 09:54:06.0002  COMBAT_LOG_VERSION,22,ADVANCED_LOG_ENABLED,1,BUILD_VERSION,12.0.5,PROJECT_ID,1',
             sprintf('11/25/2026 09:54:06.1002  CHALLENGE_MODE_START,"Dungeon",%d,%d,12,[9,10]', $dungeon->map_id, $dungeon->challenge_mode_id),
+            '11/25/2026 09:54:06.5002  ENCOUNTER_START,3208,"Boss",8,5,2825',
             sprintf('11/25/2026 09:54:07.0002  SPELL_DAMAGE,Player-1-00000001,"S",0x511,0x80000000,%s,"T",0xa48,0x80000000,900001,"Strike",0x8,%s,100,100,-1,8,0,0,0,nil,nil,nil,AOE', $unit, sprintf($advanced, 10000)),
             sprintf('11/25/2026 09:54:08.0002  UNIT_DIED,0000000000000000,nil,0x80000000,0x80000000,%s,"T",0xa48,0x80000000,0', $unit),
             sprintf($walk, '11/25/2026 09:54:08.1002', '-1.50', $floor->ui_map_id),
             sprintf($walk, '11/25/2026 09:54:08.6002', '-4.50', $floor->ui_map_id),
+            '11/25/2026 09:54:09.0002  ENCOUNTER_END,3208,"Boss",8,5,1,2500',
         ]) . PHP_EOL);
 
         $log     = new ArrayObject();
@@ -359,6 +520,11 @@ final class FactSetSubprocessDataExtractorTest extends PublicTestCase
         $contribution = CombatLogWalkGraphContribution::query()->where('combat_log_path', $logPath)->sole();
         $this->assertSame($floor->ui_map_id, $contribution->ui_map_id);
         $this->assertSame([WalkGrid::edgeKey(0, 0, 1, 0)], WalkGrid::decodeEdgeKeys($contribution->edges));
+        $this->assertSame(1, CombatLogEncounterObservation::query()->where('combat_log_path', $logPath)->count());
+        $observation = CombatLogEncounterObservation::query()->where('combat_log_path', $logPath)->sole();
+        $this->assertSame(3_208, $observation->encounter_id);
+        $this->assertSame(2_500, $observation->duration_ms);
+        $this->assertSame([995_852], array_keys($observation->data['npcs']));
     }
 
     /**
@@ -420,6 +586,7 @@ final class FactSetSubprocessDataExtractorTest extends PublicTestCase
     {
         return new FactSetApplier(
             new WalkGraphFactsPersister(new CombatLogWalkGraphContributionRepository()),
+            new EncounterMechanicFactsPersister(new CombatLogEncounterObservationRepository()),
             new NpcWorthFactsPersister(new CombatLogNpcWorthObservationRepository(), new CombatLogPullObservationRepository()),
         );
     }
@@ -445,5 +612,6 @@ final class FactSetSubprocessDataExtractorTest extends PublicTestCase
         CombatLogNpcWorthObservation::query()->whereIn('combat_log_path', $paths)->delete();
         CombatLogPullObservation::query()->whereIn('combat_log_path', $paths)->delete();
         CombatLogWalkGraphContribution::query()->whereIn('combat_log_path', $paths)->delete();
+        CombatLogEncounterObservation::query()->whereIn('combat_log_path', $paths)->delete();
     }
 }

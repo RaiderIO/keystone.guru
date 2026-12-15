@@ -3,7 +3,8 @@ name: Rust ingest
 # Builds and tests rust/ingest, whose tests hold the Rust facts of every synthetic fixture under
 # rust/ingest/tests/fixtures to the PHP facts committed next to it. DumpFactsTest (php-tests) holds
 # the PHP side to the same files, so a change to either side that breaks conformance fails one of
-# the two. Runs only when the crate or the PHP it mirrors (NpcWorth, WalkGraph, FactSet) changes.
+# the two. Runs only when the crate or the PHP it mirrors (NpcWorth, WalkGraph, EncounterMechanic,
+# FactSet) changes.
 on:
   pull_request:
     types: [opened, synchronize, reopened]
@@ -13,6 +14,8 @@ on:
       - 'app/Service/CombatLog/DataExtractors/NpcWorthDataExtractor.php'
       - 'app/Service/CombatLog/DataExtractors/WalkGraph/**'
       - 'app/Service/CombatLog/DataExtractors/WalkGraphDataExtractor.php'
+      - 'app/Service/CombatLog/DataExtractors/EncounterMechanics/**'
+      - 'app/Service/CombatLog/DataExtractors/EncounterMechanicDataExtractor.php'
       - 'app/Logic/WalkGraph/WalkEdgeCollector.php'
       - 'app/Logic/WalkGraph/WalkGrid.php'
       - 'app/Service/CombatLog/Filters/UnitDefeatedFilter.php'

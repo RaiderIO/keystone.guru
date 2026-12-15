@@ -52,8 +52,10 @@ final class DumpFactsTest extends PublicTestCase
             'project dungeon'      => ['npcworth_project_dungeon', []],
             'advanced logging off' => ['npcworth_advanced_logging_off', []],
             // The run context the Rust fixtures test passes too
-            'run context' => ['npcworth_run_context', ['--key-level' => '14', '--affix-ids' => '9,152']],
-            'walk graph'  => ['walkgraph_challenge_mode', []],
+            'run context'                  => ['npcworth_run_context', ['--key-level' => '14', '--affix-ids' => '9,152']],
+            'walk graph'                   => ['walkgraph_challenge_mode', []],
+            'encounter attempts'           => ['encountermechanic_encounter_attempts', []],
+            'encounter data float formats' => ['encountermechanic_float_formats', []],
         ];
     }
 

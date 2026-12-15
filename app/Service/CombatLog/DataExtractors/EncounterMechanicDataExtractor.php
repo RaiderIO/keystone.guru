@@ -3,19 +3,13 @@
 namespace App\Service\CombatLog\DataExtractors;
 
 use App\Models\Spell\KnownSpell;
-use App\Repositories\Interfaces\CombatLog\CombatLogEncounterObservationRepositoryInterface;
-use App\Service\CombatLog\DataExtractors\EncounterMechanics\EncounterObservation;
+use App\Service\CombatLog\DataExtractors\EncounterMechanics\EncounterMechanicFactsCollector;
+use App\Service\CombatLog\DataExtractors\NpcWorth\NpcWorthContext;
 use App\Service\CombatLog\Dtos\DataExtraction\DataExtractionCurrentDungeon;
 use App\Service\CombatLog\Dtos\DataExtraction\ExtractedDataResult;
-use Illuminate\Support\Carbon;
+use App\Service\CombatLog\FactSet\EncounterMechanicFactsPersister;
+use App\Service\CombatLog\FactSet\FactSetReference;
 use Wotuu\WowCombatLog\BaseEvent;
-use Wotuu\WowCombatLog\CombatEvents\AdvancedCombatLogEvent;
-use Wotuu\WowCombatLog\CombatEvents\CombatLogEvent;
-use Wotuu\WowCombatLog\CombatEvents\Prefixes\Range;
-use Wotuu\WowCombatLog\SpecialEvents\EncounterEnd\EncounterEndInterface;
-use Wotuu\WowCombatLog\SpecialEvents\EncounterStart\EncounterStartInterface;
-use Wotuu\WowCombatLog\SpecialEvents\SpecialEvent;
-use Wotuu\WowCombatLog\SpecialEvents\UnitDied;
 
 /**
  * Records what every boss encounter attempt in a combat log showed: per NPC its reaction, max HP, spawn waves,
@@ -23,45 +17,36 @@ use Wotuu\WowCombatLog\SpecialEvents\UnitDied;
  * units whose HP moved in lockstep and the moments the whole party was forced to move. One raw observation per
  * attempt, kill or wipe; an attempt without an ENCOUNTER_END in the file is dropped. Deciding which of it is a
  * mechanic is left to the aggregation.
+ *
+ * The facts come from {@see EncounterMechanicFactsCollector}; this class feeds it and persists what it found.
  */
 class EncounterMechanicDataExtractor implements DataExtractorInterface
 {
-    private const string EVENT_SPELL_SUMMON       = 'SPELL_SUMMON';
-    private const string EVENT_SPELL_AURA_APPLIED = 'SPELL_AURA_APPLIED';
+    private readonly EncounterMechanicFactsCollector $collector;
 
-    private const string EVENT_SPELL_CAST_START = 'SPELL_CAST_START';
+    private ?DataExtractionCurrentDungeon $currentDungeon = null;
 
-    private const array CAST_EVENTS = [
-        self::EVENT_SPELL_CAST_START => true,
-        'SPELL_CAST_SUCCESS'         => true,
-    ];
+    private ?NpcWorthContext $context = null;
 
-    /** SWING_DAMAGE_LANDED repeats SWING_DAMAGE from the target's side and is left out so a swing counts once */
-    private const array DAMAGE_EVENTS = [
-        'SPELL_DAMAGE'          => true,
-        'SPELL_PERIODIC_DAMAGE' => true,
-        'SPELL_BUILDING_DAMAGE' => true,
-        'RANGE_DAMAGE'          => true,
-        'SWING_DAMAGE'          => true,
-    ];
+    /** @var array<string, int|null> "<dungeon id>|<affix ids>" => the affix group id of the dungeon seen with them */
+    private array $affixGroupIds = [];
 
-    private ?EncounterObservation $encounterObservation = null;
-
-    private string $combatLogFilePath = '';
-
-    /** @var list<array<string, mixed>> */
-    private array $records = [];
-
+    /**
+     * @param FactSetReference|null $reference the blocked spells to use instead of the code's
+     */
     public function __construct(
-        private readonly CombatLogEncounterObservationRepositoryInterface $combatLogEncounterObservationRepository,
+        private readonly EncounterMechanicFactsPersister $persister,
+        ?FactSetReference                                $reference = null,
     ) {
+        $this->collector = new EncounterMechanicFactsCollector($reference === null ? KnownSpell::combatLogBlockedSpellIds() : $reference->blockedSpellIds);
     }
 
     public function beforeExtract(ExtractedDataResult $result, string $combatLogFilePath): void
     {
-        $this->encounterObservation = null;
-        $this->combatLogFilePath    = $combatLogFilePath;
-        $this->records              = [];
+        $this->collector->finish();
+        $this->currentDungeon = null;
+        $this->context        = null;
+        $this->affixGroupIds  = [];
     }
 
     public function extractData(
@@ -69,128 +54,35 @@ class EncounterMechanicDataExtractor implements DataExtractorInterface
         DataExtractionCurrentDungeon $currentDungeon,
         BaseEvent                    $parsedEvent,
     ): void {
-        if ($this->encounterObservation === null) {
-            if ($parsedEvent instanceof EncounterStartInterface) {
-                $this->startEncounter($currentDungeon, $parsedEvent);
-            }
+        if ($this->currentDungeon !== $currentDungeon || $this->context === null) {
+            $this->currentDungeon = $currentDungeon;
+            $this->context        = new NpcWorthContext($currentDungeon->dungeon->id, $currentDungeon->keyLevel, $currentDungeon->affixIds);
 
-            return;
+            $this->affixGroupIds[self::affixGroupKey($this->context->dungeonId, $this->context->affixIds)] = $currentDungeon->affixGroup?->id;
         }
 
-        if ($parsedEvent instanceof CombatLogEvent) {
-            $this->extractCombatLogEvent($this->encounterObservation, $parsedEvent);
-        } elseif ($parsedEvent instanceof UnitDied && $parsedEvent->getEventName() === SpecialEvent::SPECIAL_EVENT_UNIT_DIED) {
-            $this->encounterObservation->recordDeath(
-                $parsedEvent->getGenericData()->getDestGuidRaw(),
-                $parsedEvent->getTimestamp()->getTimestampMs(),
-            );
-        } elseif ($parsedEvent instanceof EncounterEndInterface) {
-            $this->endEncounter($this->encounterObservation, $parsedEvent);
-        } elseif ($parsedEvent instanceof EncounterStartInterface) {
-            // The previous attempt never ended in this file
-            $this->startEncounter($currentDungeon, $parsedEvent);
-        }
+        $this->collector->extract($this->context, $parsedEvent);
     }
 
     public function afterExtract(ExtractedDataResult $result, string $combatLogFilePath): void
     {
-        if ($this->records !== []) {
-            $this->combatLogEncounterObservationRepository->insert($this->records);
-        }
-
-        $this->encounterObservation = null;
-        $this->records              = [];
-    }
-
-    private function startEncounter(DataExtractionCurrentDungeon $currentDungeon, EncounterStartInterface&BaseEvent $encounterStart): void
-    {
-        $this->encounterObservation = new EncounterObservation(
-            $encounterStart->getEncounterId(),
-            $currentDungeon->dungeon->id,
-            $currentDungeon->keyLevel,
-            $currentDungeon->affixGroup?->id,
-            $encounterStart->getTimestamp()->getTimestampMs(),
+        $affixGroupIds = $this->affixGroupIds;
+        $this->persister->persist(
+            $this->collector->finish(),
+            $combatLogFilePath,
+            static fn(int $dungeonId, ?array $affixIds) => $affixGroupIds[self::affixGroupKey($dungeonId, $affixIds)] ?? null,
         );
+
+        $this->currentDungeon = null;
+        $this->context        = null;
+        $this->affixGroupIds  = [];
     }
 
-    private function endEncounter(EncounterObservation $encounterObservation, EncounterEndInterface&BaseEvent $encounterEnd): void
+    /**
+     * @param list<int>|null $affixIds
+     */
+    private static function affixGroupKey(int $dungeonId, ?array $affixIds): string
     {
-        $this->encounterObservation = null;
-
-        if ($encounterEnd->getEncounterId() !== $encounterObservation->encounterId) {
-            return;
-        }
-
-        $now             = Carbon::now();
-        $this->records[] = [
-            'dungeon_id'      => $encounterObservation->dungeonId,
-            'encounter_id'    => $encounterObservation->encounterId,
-            'run_key'         => WalkGraphDataExtractor::getRunKey($this->combatLogFilePath),
-            'combat_log_path' => $this->combatLogFilePath,
-            'key_level'       => $encounterObservation->keyLevel,
-            'affix_group_id'  => $encounterObservation->affixGroupId,
-            'success'         => $encounterEnd->getSuccess() === 1,
-            'duration_ms'     => $encounterEnd->getTimestamp()->getTimestampMs() - $encounterObservation->startMs,
-            'data'            => json_encode($encounterObservation->toData()),
-            'created_at'      => $now,
-            'updated_at'      => $now,
-        ];
-    }
-
-    private function extractCombatLogEvent(EncounterObservation $encounterObservation, CombatLogEvent $combatLogEvent): void
-    {
-        $timestampMs = $combatLogEvent->getTimestamp()->getTimestampMs();
-        $genericData = $combatLogEvent->getGenericData();
-        $sourceGuid  = $genericData->getSourceGuidRaw();
-        $destGuid    = $genericData->getDestGuidRaw();
-
-        $encounterObservation->seeUnit($sourceGuid, $genericData->getSourceFlags(), $timestampMs);
-        $encounterObservation->seeUnit($destGuid, $genericData->getDestFlags(), $timestampMs);
-
-        if ($combatLogEvent instanceof AdvancedCombatLogEvent) {
-            $advancedData = $combatLogEvent->getAdvancedData();
-            $infoGuid     = $advancedData->getInfoGuidRaw();
-            if (str_starts_with($infoGuid, 'Player-')) {
-                $encounterObservation->recordPlayerPosition(
-                    $infoGuid,
-                    $advancedData->getPositionX(),
-                    $advancedData->getPositionY(),
-                    $advancedData->getUiMapId(),
-                    $timestampMs,
-                );
-            } elseif ($encounterObservation->isTracked($infoGuid)) {
-                if (str_starts_with($advancedData->getOwnerGuidRaw(), 'Player-')) {
-                    $encounterObservation->markPlayerOwned($infoGuid);
-                } else {
-                    $encounterObservation->recordHealth($infoGuid, $advancedData->getCurrentHP(), $advancedData->getMaxHP(), $timestampMs);
-                }
-            }
-        }
-
-        $eventName = $combatLogEvent->getEventName();
-        if (isset(self::DAMAGE_EVENTS[$eventName])) {
-            if ($encounterObservation->isTracked($destGuid) &&
-                $encounterObservation->isPlayerSource($sourceGuid, $genericData->getSourceFlags())) {
-                $encounterObservation->recordPlayerDamage($destGuid, $timestampMs);
-            }
-        } elseif ($eventName === self::EVENT_SPELL_AURA_APPLIED) {
-            $prefix = $combatLogEvent->getPrefix();
-            if ($prefix instanceof Range &&
-                $encounterObservation->isTracked($destGuid) &&
-                !$encounterObservation->isPlayerSource($sourceGuid, $genericData->getSourceFlags())) {
-                $encounterObservation->recordAuraApplied($destGuid, $prefix->getSpellId(), $timestampMs);
-            }
-        } elseif (isset(self::CAST_EVENTS[$eventName])) {
-            $prefix = $combatLogEvent->getPrefix();
-            if ($prefix instanceof Range && !KnownSpell::isBlockedInCombatLogs($prefix->getSpellId())) {
-                $encounterObservation->recordCast($sourceGuid, $prefix->getSpellId(), $eventName === self::EVENT_SPELL_CAST_START, $timestampMs);
-            }
-        } elseif ($eventName === self::EVENT_SPELL_SUMMON) {
-            $encounterObservation->recordSummon(
-                $sourceGuid,
-                EncounterObservation::isPlayerControlled($sourceGuid, $genericData->getSourceFlags()),
-                $destGuid,
-            );
-        }
+        return sprintf('%d|%s', $dungeonId, $affixIds === null ? 'null' : implode(',', $affixIds));
     }
 }

@@ -2,6 +2,7 @@
 
 namespace App\Service\CombatLog\FactSet;
 
+use App\Service\CombatLog\DataExtractors\EncounterMechanics\EncounterMechanicFacts;
 use App\Service\CombatLog\DataExtractors\NpcWorth\NpcWorthFacts;
 use App\Service\CombatLog\DataExtractors\WalkGraph\WalkGraphFacts;
 use JsonException;
@@ -17,8 +18,9 @@ final readonly class FactSet
     public const int VERSION = 1;
 
     public function __construct(
-        public NpcWorthFacts  $npcWorth,
-        public WalkGraphFacts $walkGraph,
+        public NpcWorthFacts          $npcWorth,
+        public WalkGraphFacts         $walkGraph,
+        public EncounterMechanicFacts $encounterMechanic,
     ) {
     }
 
@@ -33,7 +35,7 @@ final readonly class FactSet
             throw new UnexpectedValueException(sprintf('Not a version %d FactSet', self::VERSION));
         }
 
-        foreach ([NpcWorthFacts::EXTRACTOR, WalkGraphFacts::EXTRACTOR] as $section) {
+        foreach ([EncounterMechanicFacts::EXTRACTOR, NpcWorthFacts::EXTRACTOR, WalkGraphFacts::EXTRACTOR] as $section) {
             if (!is_array($facts[$section] ?? null)) {
                 throw new UnexpectedValueException(sprintf('The FactSet lacks the %s section', $section));
             }
@@ -42,6 +44,7 @@ final readonly class FactSet
         return new self(
             NpcWorthFacts::fromArray($facts[NpcWorthFacts::EXTRACTOR]),
             WalkGraphFacts::fromArray($facts[WalkGraphFacts::EXTRACTOR]),
+            EncounterMechanicFacts::fromArray($facts[EncounterMechanicFacts::EXTRACTOR]),
         );
     }
 
@@ -51,7 +54,9 @@ final readonly class FactSet
     public function toJson(): string
     {
         return sprintf(
-            '{"%s":%s,"version":%d,"%s":%s}',
+            '{"%s":%s,"%s":%s,"version":%d,"%s":%s}',
+            EncounterMechanicFacts::EXTRACTOR,
+            json_encode($this->encounterMechanic->toArray(), JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES),
             NpcWorthFacts::EXTRACTOR,
             $this->npcWorth->toJson(),
             self::VERSION,

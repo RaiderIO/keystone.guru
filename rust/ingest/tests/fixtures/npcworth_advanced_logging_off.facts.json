@@ -1,1 +1,1 @@
-{"npcworth":{"extractor":"npcworth","npc_worth_observations":[],"pull_observations":[]},"version":1,"walkgraph":{"extractor":"walkgraph","walk_graph_contributions":[]}}
+{"encountermechanic":{"encounter_observations":[],"extractor":"encountermechanic"},"npcworth":{"extractor":"npcworth","npc_worth_observations":[],"pull_observations":[]},"version":1,"walkgraph":{"extractor":"walkgraph","walk_graph_contributions":[]}}
