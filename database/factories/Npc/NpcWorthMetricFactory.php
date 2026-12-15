@@ -18,7 +18,7 @@ class NpcWorthMetricFactory extends Factory
             'dungeon_id'          => $this->faker->numberBetween(900_000, 999_999),
             'npc_id'              => $this->faker->numberBetween(900_000_000, 999_999_999),
             'key_level_min'       => 2,
-            'key_level_max'       => 6,
+            'key_level_max'       => 9,
             'run_count'           => 10,
             'runs_seen'           => 10,
             'runs_killed'         => 8,

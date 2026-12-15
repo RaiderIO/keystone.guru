@@ -1036,8 +1036,9 @@ return [
             /**
              * The lowest key level of every key level bracket, ascending. A bracket ends where the next one starts;
              * the last one is open-ended. Runs below the first bracket, or without a key level, are left out.
+             * 10-16, 17-20 and 21+ are the bands route makers plan their routes for.
              */
-            'key_level_brackets' => [2, 7, 12, 16, 20],
+            'key_level_brackets' => [2, 10, 17, 21],
 
             /** The runs of the dungeon a bracket needs before the NPC Compendium shows its numbers. */
             'min_runs' => (int)env('COMBAT_LOG_WORTH_METRICS_MIN_RUNS', 5),
