@@ -1,4 +1,3 @@
-// @ts-nocheck
 import {StateManager} from '../statemanager.js';
 import {getHandlebarsDefaultVariables} from '../util.js';
 import {MapControl} from './mapcontrol.js';
@@ -10,6 +9,8 @@ export class EnemyVisualControls extends MapControl {
         let self = this;
 
         this.map = map;
+        /** @type {HTMLElement|null} */
+        this.domElement = null;
 
         this.mapControlOptions = {
             onAdd: function (leafletMap) {
@@ -21,10 +22,9 @@ export class EnemyVisualControls extends MapControl {
                 );
 
                 // Build the status bar from the template
-                self.domElement = $(template(data));
-                let $domElement = $(self.domElement);
+                let $domElement = $(template(data));
 
-                self.domElement = self.domElement[0];
+                self.domElement = $domElement[0];
 
                 return self.domElement;
             }

@@ -36,7 +36,19 @@ declare var AntPath: any;
 declare var Grapick: any;
 declare var simplebar: any;
 declare var Draggable: typeof import('@shopify/draggable');
-declare var lang: import('lang.js').default;
+// lang.js keeps its messages and locale as public fields, which its own typings leave out
+declare var lang: import('lang.js').default & {messages: Record<string, any>; locale: string};
+
+// Added by resources/assets/js/custom/inline/layouts/app.js
+interface JQuery<TElement = HTMLElement> {
+    refreshTooltips(): void;
+    toggleTooltips(enabled?: boolean): void;
+}
+
+// Google AdSense's command queue; an array until its script loads and replaces it
+interface Window {
+    adsbygoogle?: object[];
+}
 
 // Copied to public/js/lib by scripts/build/copy.mjs and loaded with a <script> tag
 declare var Chart: typeof import('chart.js').Chart;

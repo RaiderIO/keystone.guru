@@ -1,4 +1,3 @@
-// @ts-nocheck
 import {MapObjectGroup} from '../../mapobjectgroups/mapobjectgroup.js';
 import {Enemy} from '../../models/enemy.ts';
 import {KillZone, LeafletKillZoneIconEditMode} from '../../models/killzone.ts';
@@ -191,7 +190,7 @@ export class EditKillZoneEnemySelection extends EnemySelection {
      */
     static isEnemySelectable(enemy) {
         // If it's looks stupid and it works it's not stupid
-        let source = new KillZone(getState().getDungeonMap());
+        let source = new KillZone(getState().getDungeonMap(), null);
         let result = (new EditKillZoneEnemySelection(getState().getDungeonMap(), source))._filter(source, enemy);
         source.cleanup();
         return result;

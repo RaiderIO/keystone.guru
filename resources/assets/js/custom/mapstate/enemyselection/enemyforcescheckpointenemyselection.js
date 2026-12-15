@@ -1,4 +1,3 @@
-// @ts-nocheck
 import {NUMBER_STYLE_ENEMY_FORCES} from '../../constants.js';
 import {DungeonMap} from '../../dungeonmap.js';
 import {Enemy} from '../../models/enemy.ts';
@@ -123,17 +122,16 @@ export class EnemyForcesCheckpointEnemySelection extends EnemySelection {
     _refreshSnackbar() {
         console.assert(this instanceof EnemyForcesCheckpointEnemySelection, 'this is not an EnemyForcesCheckpointEnemySelection', this);
 
-        /** @type {EnemyForcesCheckpoint} */
-        let enemyForcesCheckpoint = this.getMapObject();
+        let enemyForcesCheckpoint = /** @type {EnemyForcesCheckpoint} */ (this.getMapObject());
         let enemies = enemyForcesCheckpoint.getEnemies();
         let enemyForces = enemyForcesCheckpoint.getEnemyForces();
 
         let amount;
         if (getState().getKillZonesNumberStyle() === NUMBER_STYLE_ENEMY_FORCES) {
-            amount = lang.get('js.enemy_forces_checkpoint_snackbar_enemy_forces', {enemyForces: enemyForces});
+            amount = lang.get('js.enemy_forces_checkpoint_snackbar_enemy_forces', {enemyForces: String(enemyForces)});
         } else {
             amount = lang.get('js.enemy_forces_checkpoint_snackbar_percentage', {
-                percentage: getFormattedPercentage(enemyForces, this.map.enemyForcesManager.getEnemyForcesRequired()),
+                percentage: String(getFormattedPercentage(enemyForces, this.map.enemyForcesManager.getEnemyForcesRequired())),
             });
         }
 
@@ -146,7 +144,7 @@ export class EnemyForcesCheckpointEnemySelection extends EnemySelection {
         );
         $('#map_enemy_forces_checkpoint_edit_snackbar_summary').text(
             lang.get('js.enemy_forces_checkpoint_snackbar_summary', {
-                enemies: enemies.length,
+                enemies: String(enemies.length),
                 amount: amount,
             })
         );

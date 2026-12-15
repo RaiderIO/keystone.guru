@@ -1,4 +1,3 @@
-// @ts-nocheck
 import {MAP_OBJECT_GROUP_NAMES_DUNGEON_ROUTE} from '../constants.js';
 import {getMapObjectGroup} from '../util.js';
 import {MapContextDungeonExplore} from './mapcontextdungeonexplore.js';
@@ -55,7 +54,8 @@ export class MapContextDungeonRouteSearch extends MapContextDungeonExplore {
      * @returns {[]}
      */
     getMapIcons() {
-        return super.getMapIcons().concat(this._options.dungeonRoute?.mapIcons ?? []);
+        // MapObjectGroup._getRawObjects() pins every raw object getter to the empty tuple type
+        return /** @type {[]} */ (super.getMapIcons().concat(this._options.dungeonRoute?.mapIcons ?? []));
     }
 
     /**

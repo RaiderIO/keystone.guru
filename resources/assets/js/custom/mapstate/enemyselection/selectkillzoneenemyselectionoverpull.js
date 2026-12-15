@@ -1,4 +1,3 @@
-// @ts-nocheck
 import {Enemy} from '../../models/enemy.ts';
 import {KillZone, LeafletKillZoneIconEditMode} from '../../models/killzone.ts';
 import {LiveSessionEnemy} from '../../models/livesessionenemy.ts';
@@ -134,8 +133,7 @@ export class SelectKillZoneEnemySelectionOverpull extends EnemySelection {
 
         let self = this;
 
-        /** @type MapContextLiveSession */
-        let mapContext = getState().getMapContext();
+        let mapContext = /** @type {MapContextLiveSession} */ (getState().getMapContext());
 
         let deletedIds = [];
         let addedIds = [];
@@ -178,8 +176,7 @@ export class SelectKillZoneEnemySelectionOverpull extends EnemySelection {
     _addNewOverpulledEnemies(enemyIds) {
         console.assert(this instanceof SelectKillZoneEnemySelectionOverpull, 'this is not a SelectKillZoneEnemySelectionOverpull', this);
 
-        /** @type MapContextLiveSession */
-        let mapContext = getState().getMapContext();
+        let mapContext = /** @type {MapContextLiveSession} */ (getState().getMapContext());
 
         $.ajax({
             type: 'POST',
@@ -236,7 +233,7 @@ export class SelectKillZoneEnemySelectionOverpull extends EnemySelection {
      */
     static isEnemySelectable(enemy) {
         // If it's looks stupid and it works it's not stupid
-        let source = new KillZone(getState().getDungeonMap());
+        let source = new KillZone(getState().getDungeonMap(), null);
         let result = (new SelectKillZoneEnemySelectionOverpull(getState().getDungeonMap(), source))._filter(source, enemy);
         source.cleanup();
         return result;

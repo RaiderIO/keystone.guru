@@ -1,10 +1,12 @@
-// @ts-nocheck
 import {c} from '../constants.js';
 import {KillZoneVisual} from '../killzonevisuals/killzonevisual.js';
 import {Signalable} from '../signalable.js';
 import {StateManager} from '../statemanager.js';
 import {RouteOverlayPolyline} from './routeoverlaypolyline.js';
 import {RouteOverlayPull} from './routeoverlaypull.js';
+
+/** @typedef {import('../killzonevisuals/killzonevisual.js').KillZoneVisualOwner} KillZoneVisualOwner */
+/** @typedef {import('../../types/mapping.d.ts').Floor} Floor */
 
 /**
  * @typedef {Object} RouteOverlayStyle
@@ -220,7 +222,7 @@ export class RouteOverlay extends Signalable {
         }
 
         this._clear();
-        this._draw(getState().getCurrentFloor().id);
+        this._draw(/** @type {Floor} */ (getState().getCurrentFloor()).id);
     }
 
     /**
@@ -247,7 +249,7 @@ export class RouteOverlay extends Signalable {
         if (shown) {
             // On the map before anything is drawn, so that the pull chips can be bound to their outlines
             this.map.leafletMap.addLayer(this.layerGroup);
-            this._draw(getState().getCurrentFloor().id);
+            this._draw(/** @type {Floor} */ (getState().getCurrentFloor()).id);
         } else {
             this._clear();
             this.map.leafletMap.removeLayer(this.layerGroup);
@@ -290,7 +292,8 @@ export class RouteOverlay extends Signalable {
 
         for (let i = 0; i < killZones.length; i++) {
             let pull = new RouteOverlayPull(this, killZones[i]);
-            let visual = new KillZoneVisual(this.map, pull, {
+            // KillZoneVisualOwner types the id as a Number; the pull's String id never matches a selected pull
+            let visual = new KillZoneVisual(this.map, /** @type {KillZoneVisualOwner} */ (/** @type {unknown} */ (pull)), {
                 selectable: false,
                 labelTemplate: 'map_route_overlay_pull_chip',
                 labelTooltipOptions: pull.getLabelTooltipOptions(),
@@ -413,6 +416,7 @@ export class RouteOverlay extends Signalable {
                 continue;
             }
 
+            /** @type {L.LatLngTuple} */
             let latLng = [mapIcon.lat, mapIcon.lng];
             let mapIconType = mapContext.getMapIconType(parseInt(mapIcon.map_icon_type_id)) ?? null;
 
@@ -435,7 +439,7 @@ export class RouteOverlay extends Signalable {
             });
             if (comment !== '') {
                 // A text node, so the comment is never read as HTML
-                marker.bindTooltip(document.createTextNode(comment), {direction: 'top'});
+                marker.bindTooltip(/** @type {HTMLElement} */ (/** @type {Node} */ (document.createTextNode(comment))), {direction: 'top'});
             }
             this._addLayer(marker);
         }

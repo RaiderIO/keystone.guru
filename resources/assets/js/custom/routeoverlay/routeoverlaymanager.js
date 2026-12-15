@@ -1,7 +1,9 @@
-// @ts-nocheck
 import {c} from '../constants.js';
 import {Signalable} from '../signalable.js';
 import {RouteOverlay} from './routeoverlay.js';
+
+/** @typedef {import('./routeoverlay.js').RouteOverlayStyle} RouteOverlayStyle */
+/** @typedef {import('./routeoverlayring.js').RouteOverlayRingArc} RouteOverlayRingArc */
 
 /**
  * @typedef {Object} RouteOverlaySlot
@@ -463,7 +465,7 @@ export class RouteOverlayManager extends Signalable {
         let enemyMapObjectGroup = this.map.mapObjectGroupManager.getEnemyMapObjectGroup();
 
         for (let i = 0; i < enemyIds.length; i++) {
-            let enemy = enemyMapObjectGroup.findMapObjectById(enemyIds[i]);
+            let enemy = /** @type {Enemy|null} */ (enemyMapObjectGroup.findMapObjectById(enemyIds[i]));
             if (enemy !== null && enemy.visual !== null) {
                 enemy.visual.refreshRouteOverlayRing();
             }
