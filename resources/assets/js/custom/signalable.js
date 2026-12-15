@@ -1,5 +1,12 @@
-// @ts-nocheck
 import {signalDispatchMonitor} from './signaldispatchmonitor.js';
+
+/**
+ * @typedef {Object} SignalCaller
+ * @property {string} name
+ * @property {object} listener
+ * @property {Function} callback
+ * @property {boolean} removed
+ */
 
 export class Signalable {
     /**
@@ -46,7 +53,7 @@ export class Signalable {
      * Registers for listening to a signal sent by this Signalable.
      * @param {string|array} name The name of the event you want to listen for, one of this class' SIGNALS.
      * @param {object} listener Who are you? Pass this.
-     * @param {function(*): void} fn The function that should be triggered.
+     * @param {(data: any) => void} fn The function that should be triggered.
      */
     register(name, listener, fn) {
         let names = Array.isArray(name) ? name : [name];
@@ -81,7 +88,7 @@ export class Signalable {
      * Stop listening to a signal.
      * @param {string|array} name The name of the event you want to stop listening to.
      * @param {object} listener The listener object given to register().
-     * @param {callable|null} fn The function you wish to unregister. Null to remove everything.
+     * @param {Function|null} fn The function you wish to unregister. Null to remove everything.
      */
     unregister(name, listener, fn = null) {
         let names = Array.isArray(name) ? name : [name];
@@ -190,7 +197,7 @@ export class Signalable {
 
     /**
      * Every event name the class and its parents declare.
-     * @param {Function} signalableClass
+     * @param {Function & {SIGNALS?: Object<string, string>}} signalableClass
      * @returns {Set<string>}
      */
     static getDeclaredSignals(signalableClass) {
@@ -280,7 +287,7 @@ export class Signalable {
 
     /**
      * @param {string} name
-     * @param {function(object): boolean} predicate
+     * @param {(caller: SignalCaller) => boolean} predicate
      * @returns {boolean} True if any caller matched the predicate.
      * @private
      */

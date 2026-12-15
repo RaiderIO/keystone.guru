@@ -69,7 +69,7 @@ describe('VanityKeyField.getError', () => {
 
         // Assert
         expect(error).toBe('js.vanity_key_length');
-        expect(getSpy).toHaveBeenCalledWith('js.vanity_key_length', {min: MIN_LENGTH, max: MAX_LENGTH});
+        expect(getSpy).toHaveBeenCalledWith('js.vanity_key_length', {min: String(MIN_LENGTH), max: String(MAX_LENGTH)});
     });
 
     it('getError_givenReservedKey_returnsReservedError', () => {

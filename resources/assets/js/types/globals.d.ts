@@ -56,6 +56,26 @@ declare function handlebarsGroupSetupParse(data: any): any;
 declare function handlebarsRouteAttributesParse(data: any): any;
 declare function handlebarsThumbnailCarouselParse(data: any): any;
 
+// Added by resources/assets/js/custom/util.js
+interface ObjectConstructor {
+    id(o: object): number;
+}
+
+interface JQuery<TElement = HTMLElement> {
+    insertIndex(i: number): this;
+    isInViewport(): boolean;
+}
+
+// Added by resources/assets/js/custom/signaldispatchmonitor.js, for use from the browser console
+interface Window {
+    signalTrace: {
+        start(): void;
+        stop(): object;
+        lastRoots: object[] | null;
+        lastSummary: object | null;
+    };
+}
+
 // The guarded Vitest export footers check for a CommonJS `module`; undefined in the browser
 declare var module: {exports: any} | undefined;
 
