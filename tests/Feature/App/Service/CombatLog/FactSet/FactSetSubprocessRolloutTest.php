@@ -198,6 +198,11 @@ final class FactSetSubprocessRolloutTest extends PublicTestCase
             {
                 $this->log->append(sprintf('error %s: %s', basename($combatLogFilePath), $cause));
             }
+
+            public function extractFileSchemaUnavailableFallingBack(string $combatLogFilePath, string $cause): void
+            {
+                $this->log->append(sprintf('error %s: %s', basename($combatLogFilePath), $cause));
+            }
         });
         $npcIds   = [900_000_000 + random_int(1, 49_999_999), 950_000_000 + random_int(1, 49_999_999)];
         $logPaths = array_map($this->createCombatLogWithMissingNpc(...), $npcIds);

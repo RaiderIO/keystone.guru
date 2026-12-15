@@ -15,4 +15,9 @@ class FactSetSubprocessDataExtractorLogging extends StructuredLogging implements
     {
         $this->error(__METHOD__, get_defined_vars());
     }
+
+    public function extractFileSchemaUnavailableFallingBack(string $combatLogFilePath, string $cause): void
+    {
+        $this->error(__METHOD__, get_defined_vars());
+    }
 }

@@ -223,6 +223,10 @@ class FactSetSubprocessDataExtractor implements DataExtractorInterface, FileData
             if (!$exception->alreadyReported) {
                 $this->log->extractFileBinaryMissingFallingBack($combatLogFilePath, $exception->getMessage());
             }
+        } catch (FactSetSchemaUnavailableException $exception) {
+            if (!$exception->alreadyReported) {
+                $this->log->extractFileSchemaUnavailableFallingBack($combatLogFilePath, $exception->getMessage());
+            }
         } catch (FactSetProcessException $exception) {
             $this->log->extractFileSubprocessFailedFallingBack($combatLogFilePath, $exception->getMessage());
         }

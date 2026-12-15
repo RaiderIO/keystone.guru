@@ -7,6 +7,7 @@ use Opis\JsonSchema\Errors\ErrorFormatter;
 use Opis\JsonSchema\Errors\ValidationError;
 use Opis\JsonSchema\Schema;
 use Opis\JsonSchema\Validator;
+use Throwable;
 use UnexpectedValueException;
 
 /**
@@ -14,7 +15,10 @@ use UnexpectedValueException;
  * under `rust/ingest/schema/` (its `schema_test` keeps them current). Every shape check of the FactSet and the
  * reference is here; what a schema cannot express stays in the `fromArray()` that maps the validated data.
  *
- * The loaded schemas are immutable, so one copy per process serves every request and job.
+ * The loaded schemas are immutable, so one copy per process serves every request and job. A schema that cannot be
+ * loaded fails every file the same way, so only its first failure per process is reported.
+ *
+ * opis accepts an integral float (`5.0`) as an `integer`, unlike `is_int()`; Rust never writes one for an `i64`.
  */
 final class FactSetSchema
 {
@@ -24,15 +28,19 @@ final class FactSetSchema
 
     private static ?Validator $validator = null;
 
-    /** @var array<string, Schema> */
+    /** @var array<string, Schema> by path */
     private static array $schemas = [];
+
+    /** @var array<string, true> the paths whose failure to load was reported */
+    private static array $unavailableReported = [];
 
     /**
      * @param string $json the JSON to validate
      * @param string $name {@see self::FACT_SET} or {@see self::REFERENCE}
      *
-     * @throws JsonException            when the JSON does not decode
-     * @throws UnexpectedValueException when it does not match the schema, naming the first mismatch
+     * @throws JsonException                     when the JSON does not decode
+     * @throws UnexpectedValueException          when it does not match the schema, naming the first mismatch
+     * @throws FactSetSchemaUnavailableException when the schema itself cannot be loaded
      */
     public static function validate(string $json, string $name): void
     {
@@ -62,20 +70,35 @@ final class FactSetSchema
     }
 
     /**
-     * @throws JsonException
+     * @throws FactSetSchemaUnavailableException
      */
     private static function schema(string $name): Schema
     {
-        if (!isset(self::$schemas[$name])) {
-            $schema = json_decode((string)file_get_contents(base_path(sprintf('rust/ingest/schema/%s', $name))), false, 512, JSON_THROW_ON_ERROR);
-            if (!is_object($schema)) {
-                throw new UnexpectedValueException(sprintf('Schema %s is not an object', $name));
-            }
+        $path = sprintf('%s/%s', rtrim((string)config('keystoneguru.combat_log_facts_subprocess.schema_path'), '/'), $name);
 
-            self::$schemas[$name] = self::validator()->loader()->loadObjectSchema($schema);
+        return self::$schemas[$path] ??= self::load($path);
+    }
+
+    /**
+     * @throws FactSetSchemaUnavailableException
+     */
+    private static function load(string $path): Schema
+    {
+        $contents = is_file($path) && is_readable($path) ? file_get_contents($path) : false;
+        $schema   = $contents === false ? null : json_decode($contents, false);
+
+        try {
+            if (is_object($schema)) {
+                return self::validator()->loader()->loadObjectSchema($schema);
+            }
+        } catch (Throwable) {
+            // Reported below, as for a missing file
         }
 
-        return self::$schemas[$name];
+        $alreadyReported                  = isset(self::$unavailableReported[$path]);
+        self::$unavailableReported[$path] = true;
+
+        throw new FactSetSchemaUnavailableException(sprintf('JSON Schema %s is missing, unreadable or invalid', $path), $alreadyReported);
     }
 
     /**

@@ -650,11 +650,13 @@ final class FactSetSubprocessDataExtractorTest extends PublicTestCase
         $this->assertGreaterThanOrEqual(5, count($paths));
 
         foreach ($paths as $path) {
-            // Act
-            $facts = FactSet::fromJson((string)file_get_contents($path));
+            $json = (string)file_get_contents($path);
 
-            // Assert
-            $this->assertSame(FactSet::VERSION, json_decode($facts->toJson(), true, 512, JSON_THROW_ON_ERROR)['version'], basename($path));
+            // Act
+            $facts = FactSet::fromJson($json);
+
+            // Assert - the committed fixtures are canonical, so a FactSet that maps every section back gives the same bytes
+            $this->assertSame($json, $facts->toJson() . "\n", basename($path));
         }
     }
 
@@ -721,7 +723,7 @@ final class FactSetSubprocessDataExtractorTest extends PublicTestCase
         $binary = $this->createBinary(sprintf("cat <<'JSON'\n%s\nJSON", $json));
 
         try {
-            $this->assertFallsBack($binary, 'ingest facts gave no usable facts: The FactSet does not match factset.schema.json at /npccharacteristic/aura_sightings/0/spell_id (type): The data (string) must match the type: integer');
+            $this->assertFallsBack($binary, ['run_9995850_segment_1.txt: ingest facts gave no usable facts: The FactSet does not match factset.schema.json at /npccharacteristic/aura_sightings/0/spell_id (type)'], prefixOnly: true);
         } finally {
             unlink($binary);
         }
@@ -730,7 +732,22 @@ final class FactSetSubprocessDataExtractorTest extends PublicTestCase
     #[Test]
     public function afterExtract_givenAMissingBinary_fallsBackToThePhpCollectorsAndLogsWhy(): void
     {
-        $this->assertFallsBack('/nonexistent/ingest', 'ingest binary /nonexistent/ingest is missing or not executable');
+        $this->assertFallsBack('/nonexistent/ingest', ['run_9995850_segment_1.txt: ingest binary /nonexistent/ingest is missing or not executable']);
+    }
+
+    #[Test]
+    public function afterExtract_givenAMissingSchema_fallsBackForEveryFileAndLogsTheErrorOnce(): void
+    {
+        // Arrange - a schema directory no process has loaded from, and a binary whose facts would otherwise be used
+        $schemaPath = sprintf('%s/missing-schema-%s', sys_get_temp_dir(), uniqid());
+        config(['keystoneguru.combat_log_facts_subprocess.schema_path' => $schemaPath]);
+        $binary = $this->createBinary(sprintf("cat <<'JSON'\n%s\nJSON", trim((string)file_get_contents(base_path('rust/ingest/tests/fixtures/spellcounter_counters.facts.json')))));
+
+        try {
+            $this->assertFallsBack($binary, [sprintf('schema unavailable run_9995850_segment_1.txt: JSON Schema %s/factset.schema.json is missing, unreadable or invalid', $schemaPath)], files: 2);
+        } finally {
+            unlink($binary);
+        }
     }
 
     #[Test]
@@ -742,7 +759,7 @@ final class FactSetSubprocessDataExtractorTest extends PublicTestCase
             SH);
 
         try {
-            $this->assertFallsBack($binary, 'ingest facts exited with 1: Line 1: boom');
+            $this->assertFallsBack($binary, ['run_9995850_segment_1.txt: ingest facts exited with 1: Line 1: boom']);
         } finally {
             unlink($binary);
         }
@@ -897,7 +914,12 @@ final class FactSetSubprocessDataExtractorTest extends PublicTestCase
         return json_encode($facts, JSON_THROW_ON_ERROR);
     }
 
-    private function assertFallsBack(string $binary, string $expectedCause): void
+    /**
+     * Extracts `$files` copies of one log through the binary; each must fall back to the PHP collectors.
+     *
+     * @param list<non-empty-string> $expectedLog what the logging received, in order; with `$prefixOnly` each entry is a prefix
+     */
+    private function assertFallsBack(string $binary, array $expectedLog, int $files = 1, bool $prefixOnly = false): void
     {
         // Arrange - a player walks one cell east on the dungeon's floor while killing an NPC
         $floor = Floor::query()
@@ -909,9 +931,9 @@ final class FactSetSubprocessDataExtractorTest extends PublicTestCase
         $dungeon  = $floor->dungeon;
         $unit     = sprintf('Creature-0-1-2-3-%d-0000000001', self::FALLBACK_NPC_ID);
         $walk     = '%s  SPELL_CAST_SUCCESS,Player-1-00000001,"P",0x511,0x80000000,0000000000000000,nil,0x80000000,0x80000000,900002,"Step",0x1,Player-1-00000001,0000000000000000,10000,10000,0,0,1470,0,0,0,0,9916,9916,0,1.50,%s,%d,0.1991,90';
-        $logPath  = sprintf('%s/run_9995850_segment_1.txt', sys_get_temp_dir());
+        $logPaths = array_map(static fn(int $segment) => sprintf('%s/run_9995850_segment_%d.txt', sys_get_temp_dir(), $segment), range(1, $files));
         $advanced = sprintf('%s,0000000000000000,%%d,10000,0,0,1470,0,0,0,0,9916,9916,0,4593.88,-5211.15,2514,0.1991,90', $unit);
-        file_put_contents($logPath, implode(PHP_EOL, [
+        $contents = implode(PHP_EOL, [
             '11/25/2026 09:54:06.0002  COMBAT_LOG_VERSION,22,ADVANCED_LOG_ENABLED,1,BUILD_VERSION,12.0.5,PROJECT_ID,1',
             sprintf('11/25/2026 09:54:06.1002  CHALLENGE_MODE_START,"Dungeon",%d,%d,12,[9,10]', $dungeon->map_id, $dungeon->challenge_mode_id),
             '11/25/2026 09:54:06.5002  ENCOUNTER_START,3208,"Boss",8,5,2825',
@@ -922,7 +944,7 @@ final class FactSetSubprocessDataExtractorTest extends PublicTestCase
             sprintf($walk, '11/25/2026 09:54:08.1002', '-1.50', $floor->ui_map_id),
             sprintf($walk, '11/25/2026 09:54:08.6002', '-4.50', $floor->ui_map_id),
             '11/25/2026 09:54:09.0002  ENCOUNTER_END,3208,"Boss",8,5,1,2500',
-        ]) . PHP_EOL);
+        ]) . PHP_EOL;
 
         $log     = new ArrayObject();
         $logging = new class($log) implements FactSetSubprocessDataExtractorLoggingInterface {
@@ -942,6 +964,11 @@ final class FactSetSubprocessDataExtractorTest extends PublicTestCase
             {
                 $this->log->append(sprintf('%s: %s', basename($combatLogFilePath), $cause));
             }
+
+            public function extractFileSchemaUnavailableFallingBack(string $combatLogFilePath, string $cause): void
+            {
+                $this->log->append(sprintf('schema unavailable %s: %s', basename($combatLogFilePath), $cause));
+            }
         };
         $extractor = new FactSetSubprocessDataExtractor(
             new FactSetProcess($binary, 10),
@@ -953,15 +980,35 @@ final class FactSetSubprocessDataExtractorTest extends PublicTestCase
         );
 
         try {
-            // Act
-            $extractor->extractFile(new ExtractedDataResult(), $logPath, null);
-            $extractor->afterExtract(new ExtractedDataResult(), $logPath);
+            foreach ($logPaths as $logPath) {
+                file_put_contents($logPath, $contents);
+
+                // Act
+                $extractor->extractFile(new ExtractedDataResult(), $logPath, null);
+                $extractor->afterExtract(new ExtractedDataResult(), $logPath);
+            }
         } finally {
-            unlink($logPath);
+            array_map(unlink(...), $logPaths);
         }
 
         // Assert
-        $this->assertSame([sprintf('run_9995850_segment_1.txt: %s', $expectedCause)], $log->getArrayCopy());
+        /** @var list<string> $entries */
+        $entries = $log->getArrayCopy();
+        $this->assertCount(count($expectedLog), $entries);
+        foreach ($expectedLog as $index => $expected) {
+            $prefixOnly ? $this->assertStringStartsWith($expected, $entries[$index]) : $this->assertSame($expected, $entries[$index]);
+        }
+
+        foreach ($logPaths as $index => $logPath) {
+            $this->assertFallenBack($logPath, $floor, $dungeon, $index === 0);
+        }
+    }
+
+    /**
+     * @param bool $firstFile a later copy of the file observes no spell property the first did not already
+     */
+    private function assertFallenBack(string $logPath, Floor $floor, Dungeon $dungeon, bool $firstFile): void
+    {
         $this->assertSame(1, CombatLogNpcWorthObservation::query()->where('combat_log_path', $logPath)->count());
         $row = CombatLogNpcWorthObservation::query()->where('combat_log_path', $logPath)->sole();
         $this->assertSame(995_852, $row->npc_id);
@@ -980,6 +1027,10 @@ final class FactSetSubprocessDataExtractorTest extends PublicTestCase
         $this->assertSame('T', Npc::query()->whereKey(self::FALLBACK_NPC_ID)->value('name'));
         $this->assertSame([$dungeon->id], NpcDungeon::query()->where('npc_id', self::FALLBACK_NPC_ID)->pluck('dungeon_id')->all());
         $this->assertSame(32, Spell::query()->whereKey(self::FALLBACK_SPELL_ID)->value('schools_mask'));
+        if (!$firstFile) {
+            return;
+        }
+
         $this->assertEqualsCanonicalizing([SpellProperty::Debuff->value, SpellProperty::BypassDivineShield->value], CombatLogSpellPropertyObservation::query()->where('combat_log_path', $logPath)->pluck('property')->map(static fn($property) => $property instanceof SpellProperty ? $property->value : $property)->all());
         $this->assertSame(SpellImmunity::DivineShield->value, Spell::query()->whereKey(self::FALLBACK_SPELL_ID)->value('bypasses_immunities_mask'));
     }
@@ -1069,7 +1120,7 @@ final class FactSetSubprocessDataExtractorTest extends PublicTestCase
 
     private function cleanUpTestData(): void
     {
-        $paths = [self::COMBAT_LOG_PATH, sprintf('%s/run_9995850_segment_1.txt', sys_get_temp_dir())];
+        $paths = [self::COMBAT_LOG_PATH, sprintf('%s/run_9995850_segment_1.txt', sys_get_temp_dir()), sprintf('%s/run_9995850_segment_2.txt', sys_get_temp_dir())];
         CombatLogNpcWorthObservation::query()->whereIn('combat_log_path', $paths)->delete();
         CombatLogPullObservation::query()->whereIn('combat_log_path', $paths)->delete();
         CombatLogWalkGraphContribution::query()->whereIn('combat_log_path', $paths)->delete();

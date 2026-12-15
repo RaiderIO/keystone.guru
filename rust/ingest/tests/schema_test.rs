@@ -50,16 +50,25 @@ fn reference_schema_given_the_rust_types_matches_the_committed_file() {
 }
 
 #[test]
-fn fact_set_schema_given_every_facts_fixture_accepts_it() {
+fn fact_set_schema_given_every_fact_set_fixture_accepts_it() {
     // Arrange
     let validator = validator("factset.schema.json");
     let mut files: Vec<PathBuf> = fs::read_dir(fixtures())
         .unwrap()
         .map(|entry| entry.unwrap().path())
-        .filter(|path| path.to_string_lossy().ends_with(".facts.json"))
+        .filter(|path| {
+            let name = path.to_string_lossy();
+            name.ends_with(".facts.json") || name.ends_with(".factset.json")
+        })
         .collect();
     files.sort();
     assert!(files.len() >= 5, "the fixtures are missing");
+    assert!(
+        files
+            .iter()
+            .any(|file| file.ends_with("canonical_encoding.factset.json")),
+        "the canonical encoding fixture is validated too"
+    );
 
     for file in files {
         // Act
