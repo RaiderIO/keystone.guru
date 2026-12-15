@@ -1,4 +1,3 @@
-// @ts-nocheck
 L.Draw.Arrow = L.Draw.Polyline.extend({
     statics: {
         TYPE: 'arrow'

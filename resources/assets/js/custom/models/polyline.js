@@ -125,7 +125,7 @@ class Polyline extends VersionableMapObject {
 
     /**
      *
-     * @returns {function}
+     * @returns {String|Function} The colour, or a function returning it
      * @protected
      */
     _getPolylineColorDefault() {

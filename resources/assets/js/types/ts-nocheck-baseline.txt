@@ -1,8 +1,6 @@
 # Files still excluded from tsc --noEmit with // @ts-nocheck. This list may only shrink.
 # Checked by scripts/ci/ts-nocheck-baseline.mjs.
 resources/assets/js/bootstrap.js
-resources/assets/js/custom/admin/admindrawcontrols.js
-resources/assets/js/custom/admin/admindungeonfloorswitchmarker.js
 resources/assets/js/custom/admin/admindungeonmap.js
 resources/assets/js/custom/admin/admindungeontransport.js
 resources/assets/js/custom/admin/adminenemy.js
@@ -187,8 +185,6 @@ resources/assets/js/custom/mapstate/enemyselection/enemyselection.js
 resources/assets/js/custom/mapstate/enemyselection/selectkillzoneenemyselectionoverpull.js
 resources/assets/js/custom/mapstate/enemyselection/viewkillzoneenemyselection.js
 resources/assets/js/custom/maptilelayer.js
-resources/assets/js/custom/models/arrow.js
-resources/assets/js/custom/models/brushline.js
 resources/assets/js/custom/models/dungeonfloorswitchmarker.js
 resources/assets/js/custom/models/dungeonstart.js
 resources/assets/js/custom/models/dungeontransport.js
@@ -196,17 +192,14 @@ resources/assets/js/custom/models/enemyforcescheckpoint.js
 resources/assets/js/custom/models/enemy.js
 resources/assets/js/custom/models/enemypack.js
 resources/assets/js/custom/models/enemypatrol.js
-resources/assets/js/custom/models/hullpolyline.js
 resources/assets/js/custom/models/icon.js
 resources/assets/js/custom/models/killzone.js
-resources/assets/js/custom/models/killzonepath.js
 resources/assets/js/custom/models/livesessionenemy.js
 resources/assets/js/custom/models/livesessionkillzone.js
 resources/assets/js/custom/models/mapiconawakenedobelisk.js
 resources/assets/js/custom/models/mapicon.js
 resources/assets/js/custom/models/mapobject.js
 resources/assets/js/custom/models/mountablearea.js
-resources/assets/js/custom/models/path.js
 resources/assets/js/custom/models/playerposition.js
 resources/assets/js/custom/models/polyline.js
 resources/assets/js/custom/models/static/spell.js
@@ -214,7 +207,6 @@ resources/assets/js/custom/models/usermouseposition.js
 resources/assets/js/custom/npctooltip.js
 resources/assets/js/custom/polylinevisuals/enemypackvisual.js
 resources/assets/js/custom/polylinevisuals/enemypatrolvisual.js
-resources/assets/js/custom/polylinevisuals/hullpolylinevisual.js
 resources/assets/js/custom/polylinevisuals/polylinevisual.js
 resources/assets/js/custom/rafworkqueue.js
 resources/assets/js/custom/routeoverlay/routeoverlay.js

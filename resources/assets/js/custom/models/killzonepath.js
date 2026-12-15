@@ -1,4 +1,3 @@
-// @ts-nocheck
 L.Draw.KillZonePath = L.Draw.Polyline.extend({
     statics: {
         TYPE: 'killzonepath'
@@ -50,7 +49,7 @@ class KillZonePath extends Polyline {
 
     /**
      *
-     * @returns {function}
+     * @returns {String}
      * @protected
      */
     _getPolylineColorDefault() {

@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * Draws a closed polyline as an offset hull around its points (enemy packs, mountable areas).
  */
@@ -6,7 +5,7 @@ class HullPolylineVisual extends PolylineVisual {
     /**
      * @param {Array} points [lat, lng] pairs
      * @param {Number} margin How far the outline lies outside the hull
-     * @param {function(Number): Number} arcSegments Arc segments of a rounded corner, by the number of hull points
+     * @param {(hullPointCount: Number) => Number} arcSegments Arc segments of a rounded corner, by the number of hull points
      * @param {Object} polygonOptions Leaflet path options of the outline
      * @returns {L.Polygon|null} Null when the points do not span a hull
      */
