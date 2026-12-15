@@ -1,4 +1,4 @@
-import {HullPolyline} from './hullpolyline.js';
+import {HullPolyline} from './hullpolyline.ts';
 
 // ---------------------------------------------------------------------------
 // HullPolyline is the base of the closed polylines that are drawn as an offset hull outside the mapping

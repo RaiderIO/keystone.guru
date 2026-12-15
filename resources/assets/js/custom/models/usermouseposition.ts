@@ -1,7 +1,8 @@
-// @ts-nocheck
 import {MAP_OBJECT_GROUP_USER_MOUSE_POSITION} from '../constants.js';
 import {LeafletIconUserMousePositionUnknown, UserMousePositionVisual} from '../iconvisuals/usermousepositionvisual.js';
+import {DungeonMap} from '../dungeonmap.js';
 import {StateManager} from '../statemanager.js';
+import type {Floor} from '../../types/mapping.d.ts';
 import {Attribute} from './attribute.ts';
 import {MapObject} from './mapobject.ts';
 
@@ -12,7 +13,7 @@ L.Draw.UserMousePosition = L.Draw.Marker.extend({
     options: {
         icon: LeafletIconUserMousePositionUnknown
     },
-    initialize: function (map, options) {
+    initialize: function (this: any, map: InstanceType<typeof L.DrawMap>, options: Record<string, any>) {
         // Save the type so super can fire, need to do this as cannot do this.TYPE :(
         this.type = L.Draw.UserMousePosition.TYPE;
         L.Draw.Feature.prototype.initialize.call(this, map, options);
@@ -20,12 +21,22 @@ L.Draw.UserMousePosition = L.Draw.Marker.extend({
 });
 
 export class UserMousePosition extends MapObject {
-    constructor(map, layer) {
+    declare player: UserMousePositionPlayer | null;
+    declare visual: UserMousePositionVisual;
+    declare layer: L.Marker | null;
+    declare public_key: string;
+    declare floor_id: number;
+    declare initials: string;
+    declare color: string;
+    declare avatar_url: string | null;
+    declare lat: number;
+    declare lng: number;
+
+    constructor(map: DungeonMap, layer: L.Marker | null) {
         super(map, layer, {name: 'usermouseposition'});
 
         this.player = null;
 
-        /** @type {UserMousePositionVisual} */
         this.visual = new UserMousePositionVisual(map, this);
 
         this.register(MapObject.SIGNALS.OBJECT_CHANGED, this, this._refreshVisual.bind(this));
@@ -35,7 +46,7 @@ export class UserMousePosition extends MapObject {
     /**
      * @inheritDoc
      */
-    _getAttributes(force) {
+    _getAttributes(force?: boolean): Attribute[] {
         console.assert(this instanceof UserMousePosition, 'this is not a UserMousePosition', this);
 
         if (this._cachedAttributes !== null && !force) {
@@ -75,29 +86,17 @@ export class UserMousePosition extends MapObject {
         ]);
     }
 
-    /**
-     *
-     * @private
-     */
-    _refreshVisual() {
+    _refreshVisual(): void {
         console.assert(this instanceof UserMousePosition, 'this is not a UserMousePosition', this);
 
         this.visual.refresh();
     }
 
-    /**
-     * @returns {L.Marker|null}
-     */
-    getVisualLayer() {
+    getVisualLayer(): L.Marker | null {
         return this.layer;
     }
 
-    /**
-     *
-     * @param {float} lat
-     * @param {float} lng
-     */
-    setPosition(lat, lng) {
+    setPosition(lat: number, lng: number): void {
         console.assert(this instanceof UserMousePosition, 'this was not a UserMousePosition', this);
         this.lat = lat;
         this.lng = lng;
@@ -105,14 +104,11 @@ export class UserMousePosition extends MapObject {
         this.visual.setLatLng(lat, lng);
     }
 
-    /**
-     * @param {MousePositionMessage} message
-     */
-    onPositionsReceived(message) {
+    onPositionsReceived(message: MousePositionMessage): void {
         console.assert(this instanceof UserMousePosition, 'this was not a UserMousePosition', this);
 
         // Only perform this when we're on the same floor
-        if (message.floor_id === getState().getCurrentFloor().id) {
+        if (message.floor_id === (getState().getCurrentFloor() as Floor).id) {
             // Abort any existing player - if there was any
             if (this.player !== null) {
                 this.player.stop();
@@ -125,31 +121,31 @@ export class UserMousePosition extends MapObject {
         this.floor_id = message.floor_id;
 
         // Hide/show ourselves based on the received location
-        let userMousePositionMapObjectGroup = this.map.mapObjectGroupManager.getUserMousePositionMapObjectGroup();
+        let userMousePositionMapObjectGroup = this.map.mapObjectGroupManager.getUserMousePositionMapObjectGroup()!;
         userMousePositionMapObjectGroup.setMapObjectVisibility(this, this.shouldBeVisible());
     }
 
-    isEditable() {
+    isEditable(): boolean {
         return false;
     }
 
-    isDeletable() {
+    isDeletable(): boolean {
         return false;
     }
 
-    isEditableByPopup() {
+    isEditableByPopup(): boolean {
         return false;
     }
 
-    save() {
+    save(): void {
         // This map object is not savable - it does not represent anything that is in the database
     }
 
-    delete() {
+    delete(): void {
 
     }
 
-    cleanup() {
+    cleanup(): void {
         super.cleanup();
 
         getState().unregister(StateManager.SIGNALS.MAPZOOMLEVEL_CHANGED, this);

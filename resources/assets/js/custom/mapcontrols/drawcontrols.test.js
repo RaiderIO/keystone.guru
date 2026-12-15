@@ -1,4 +1,4 @@
-import {Arrow} from '../models/arrow.js';
+import {Arrow} from '../models/arrow.ts';
 import './drawcontrols.js';
 
 // ---------------------------------------------------------------------------

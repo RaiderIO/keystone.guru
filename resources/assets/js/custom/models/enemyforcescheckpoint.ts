@@ -1,4 +1,3 @@
-// @ts-nocheck
 import {DungeonMap} from '../dungeonmap.js';
 import {EnemyForcesCheckpointVisual, LeafletEnemyForcesCheckpointIcon} from '../enemyvisuals/enemyforcescheckpointvisual.js';
 import {MapContext} from '../mapcontext/mapcontext.js';
@@ -6,6 +5,8 @@ import {MapObjectGroup} from '../mapobjectgroups/mapobjectgroup.js';
 import {StateManager} from '../statemanager.js';
 import {Attribute} from './attribute.ts';
 import {VersionableMapObject} from './versionablemapobject.ts';
+import type {Enemy} from './enemy.js';
+import type {Floor} from '../../types/mapping.d.ts';
 
 L.Draw.EnemyForcesCheckpoint = L.Draw.Marker.extend({
     statics: {
@@ -14,7 +15,7 @@ L.Draw.EnemyForcesCheckpoint = L.Draw.Marker.extend({
     options: {
         icon: LeafletEnemyForcesCheckpointIcon,
     },
-    initialize: function (map, options) {
+    initialize: function (this: any, map: InstanceType<typeof L.DrawMap>, options: Record<string, any>) {
         // Save the type so super can fire, need to do this as cannot do this.TYPE :(
         this.type = L.Draw.EnemyForcesCheckpoint.TYPE;
 
@@ -34,14 +35,18 @@ L.Draw.EnemyForcesCheckpoint = L.Draw.Marker.extend({
  * @property {String} name
  */
 export class EnemyForcesCheckpoint extends VersionableMapObject {
-    constructor(map, layer) {
+    declare visual: EnemyForcesCheckpointVisual;
+    declare layer: L.Marker | null;
+    declare floor_id: number;
+    declare name: string;
+
+    constructor(map: DungeonMap, layer: L.Marker | null) {
         super(map, layer, {name: 'enemyforcescheckpoint', has_route_model_binding: true});
 
         let self = this;
 
         this.label = 'Enemy Forces Checkpoint';
 
-        /** @type EnemyForcesCheckpointVisual */
         this.visual = new EnemyForcesCheckpointVisual(this.map, this);
 
         // The value depends on the enemies (which load after the map objects are created), on the
@@ -75,7 +80,7 @@ export class EnemyForcesCheckpoint extends VersionableMapObject {
      * The MapObjectGroup that owns this checkpoint, or null when there is none.
      * @returns {EnemyForcesCheckpointMapObjectGroup|null}
      */
-    getMapObjectGroup() {
+    getMapObjectGroup(): EnemyForcesCheckpointMapObjectGroup | null {
         console.assert(this instanceof EnemyForcesCheckpoint, 'this is not an EnemyForcesCheckpoint', this);
 
         return this.map.mapObjectGroupManager.getEnemyForcesCheckpointMapObjectGroup();
@@ -87,7 +92,7 @@ export class EnemyForcesCheckpoint extends VersionableMapObject {
      * each map object's own `layer`, so it cannot know about the extra layers we add to the map.
      * @returns {Boolean}
      */
-    isMapObjectGroupShown() {
+    isMapObjectGroupShown(): boolean {
         console.assert(this instanceof EnemyForcesCheckpoint, 'this is not an EnemyForcesCheckpoint', this);
 
         let mapObjectGroup = this.getMapObjectGroup();
@@ -98,7 +103,7 @@ export class EnemyForcesCheckpoint extends VersionableMapObject {
     /**
      * @inheritDoc
      */
-    _getAttributes(force = false) {
+    _getAttributes(force: boolean = false): Attribute[] {
         console.assert(this instanceof EnemyForcesCheckpoint, 'this was not an EnemyForcesCheckpoint', this);
 
         if (this._cachedAttributes !== null && !force) {
@@ -110,7 +115,7 @@ export class EnemyForcesCheckpoint extends VersionableMapObject {
                 name: 'floor_id',
                 type: 'int',
                 edit: false, // Not directly changeable by user
-                default: getState().getCurrentFloor().id,
+                default: (getState().getCurrentFloor() as Floor).id,
             }),
             new Attribute({
                 name: 'name',
@@ -122,13 +127,13 @@ export class EnemyForcesCheckpoint extends VersionableMapObject {
                 name: 'lat',
                 type: 'float',
                 edit: false,
-                getter: () => this.layer.getLatLng().lat,
+                getter: () => this.layer!.getLatLng().lat,
             }),
             new Attribute({
                 name: 'lng',
                 type: 'float',
                 edit: false,
-                getter: () => this.layer.getLatLng().lng,
+                getter: () => this.layer!.getLatLng().lng,
             }),
         ]);
     }
@@ -137,10 +142,10 @@ export class EnemyForcesCheckpoint extends VersionableMapObject {
      * All enemies that were assigned to this checkpoint, across every floor.
      * @returns {Enemy[]}
      */
-    getEnemies() {
+    getEnemies(): Enemy[] {
         console.assert(this instanceof EnemyForcesCheckpoint, 'this is not an EnemyForcesCheckpoint', this);
 
-        let result = [];
+        let result: Enemy[] = [];
 
         let enemyMapObjectGroup = this.map.mapObjectGroupManager.getEnemyMapObjectGroup();
         // May be null in an admin setting where there's no enemies
@@ -163,7 +168,7 @@ export class EnemyForcesCheckpoint extends VersionableMapObject {
      * The total enemy forces of this checkpoint's enemies.
      * @returns {Number}
      */
-    getEnemyForces() {
+    getEnemyForces(): number {
         console.assert(this instanceof EnemyForcesCheckpoint, 'this is not an EnemyForcesCheckpoint', this);
 
         return this.map.enemyForcesManager.getEnemyForcesForEnemies(this.getEnemies());
@@ -175,14 +180,14 @@ export class EnemyForcesCheckpoint extends VersionableMapObject {
      * where present.
      * @returns {Number[]}
      */
-    getFloorIds() {
+    getFloorIds(): number[] {
         console.assert(this instanceof EnemyForcesCheckpoint, 'this is not an EnemyForcesCheckpoint', this);
 
-        let result = [];
+        let result: number[] = [];
 
         let enemies = this.getEnemies();
         for (let index in enemies) {
-            let enemy = enemies[index];
+            let enemy = enemies[index] as Enemy & {source_floor_id: number | null, floor_id: number};
             let floorId = enemy.source_floor_id ?? enemy.floor_id;
 
             if (!result.includes(floorId)) {
@@ -197,7 +202,7 @@ export class EnemyForcesCheckpoint extends VersionableMapObject {
      * Rebuilds the pill label and, when the current floor holds members but isn't the floor this
      * checkpoint is anchored to, the satellite pill for that floor.
      */
-    refreshPill() {
+    refreshPill(): void {
         console.assert(this instanceof EnemyForcesCheckpoint, 'this is not an EnemyForcesCheckpoint', this);
 
         this.visual.refreshPill();
@@ -206,7 +211,7 @@ export class EnemyForcesCheckpoint extends VersionableMapObject {
     /**
      * @inheritDoc
      */
-    onLayerInit() {
+    onLayerInit(): void {
         console.assert(this instanceof EnemyForcesCheckpoint, 'this is not an EnemyForcesCheckpoint', this);
         super.onLayerInit();
 
@@ -220,7 +225,7 @@ export class EnemyForcesCheckpoint extends VersionableMapObject {
      * bindTooltip() is a MapObject lifecycle hook that has to live on the model.
      * @inheritDoc
      */
-    bindTooltip() {
+    bindTooltip(): void {
         console.assert(this instanceof EnemyForcesCheckpoint, 'this is not an EnemyForcesCheckpoint', this);
         super.bindTooltip();
 
@@ -230,7 +235,7 @@ export class EnemyForcesCheckpoint extends VersionableMapObject {
     /**
      * @inheritDoc
      */
-    cleanup() {
+    cleanup(): void {
         console.assert(this instanceof EnemyForcesCheckpoint, 'this is not an EnemyForcesCheckpoint', this);
         super.cleanup();
 

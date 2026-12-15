@@ -5,8 +5,8 @@ import {IconVisual} from './iconvisual.js';
  * What a {@see DungeonTransportVisual} asks of the transport it draws, on top of {@see IconVisualOwner}.
  *
  * @typedef {Object} DungeonTransportVisualOwner
- * @property {function()} travel Called when the transport is clicked
- * @property {function(Boolean)} setMouseOver Called when the cursor enters or leaves the transport
+ * @property {() => void} travel Called when the transport is clicked
+ * @property {(value: Boolean) => void} setMouseOver Called when the cursor enters or leaves the transport
  */
 
 /**

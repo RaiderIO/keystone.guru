@@ -17,8 +17,8 @@ export let LeafletIconUserMousePositionMarker = L.Marker.extend({
  * What a {@see UserMousePositionVisual} asks of the mouse position it draws.
  *
  * @typedef {Object} UserMousePositionVisualOwner
- * @property {function(): L.Marker|null} getVisualLayer The marker the cursor is drawn on
- * @property {function(): Boolean} isVisible
+ * @property {() => L.Marker|null} getVisualLayer The marker the cursor is drawn on
+ * @property {() => Boolean} isVisible
  * @property {String} public_key
  * @property {String} initials
  * @property {String} color

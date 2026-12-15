@@ -315,7 +315,7 @@ export const ENEMY_CANVAS_PANE = 'enemyCanvasPane';
 
 /**
  * Returns a function which returns the polyline_default_color cookie value or a random color if none was set.
- * @returns {(function(): *)|(function(): string)|*}
+ * @returns {String}
  */
 export function polylineDefaultColor() {
     let defaultColor = Cookies.get('polyline_default_color');

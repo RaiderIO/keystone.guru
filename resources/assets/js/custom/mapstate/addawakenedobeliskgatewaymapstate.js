@@ -1,6 +1,6 @@
 // @ts-nocheck
 import {MapObjectGroup} from '../mapobjectgroups/mapobjectgroup.js';
-import {MapIcon} from '../models/mapicon.js';
+import {MapIcon} from '../models/mapicon.ts';
 import {MapObjectMapState} from './mapobjectmapstate.js';
 
 export class AddAwakenedObeliskGatewayMapState extends MapObjectMapState {

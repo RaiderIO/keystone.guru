@@ -203,8 +203,7 @@ export class Icon extends VersionableMapObject {
     }
 
     _createVisual(map: DungeonMap): IconVisual {
-        // tsc reads IconVisualOwner's JSDoc typedef as a single property named '', which nothing satisfies
-        return new IconVisual(map, this as unknown as ConstructorParameters<typeof IconVisual>[1]);
+        return new IconVisual(map, this);
     }
 
     getVisualLayer(): L.Marker | null {

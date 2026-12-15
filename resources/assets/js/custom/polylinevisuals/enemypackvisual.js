@@ -5,7 +5,7 @@ import {HullPolylineVisual} from './hullpolylinevisual.js';
  * What an {@see EnemyPackVisual} asks of the pack it draws, on top of {@see PolylineVisualOwner}.
  *
  * @typedef {Object} EnemyPackVisualOwner
- * @property {function(String, Object)} signal Receives `enemypack:clicked` with the click event when the hull is
+ * @property {(name: String, data: Object) => void} signal Receives `enemypack:clicked` with the click event when the hull is
  * clicked
  */
 

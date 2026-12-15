@@ -1,4 +1,4 @@
-import {PlayerPosition} from './playerposition.js';
+import {PlayerPosition} from './playerposition.ts';
 
 /**
  * A player position on a bare prototype (Object.create), so the constructor's signal wiring does not run.

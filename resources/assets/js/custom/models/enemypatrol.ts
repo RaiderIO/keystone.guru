@@ -1,5 +1,5 @@
-// @ts-nocheck
 import {c} from '../constants.js';
+import {DungeonMap} from '../dungeonmap.js';
 import {MapContextMappingVersionEdit} from '../mapcontext/mapcontextmappingversionedit.js';
 import {EnemyMapObjectGroup} from '../mapobjectgroups/enemymapobjectgroup.js';
 import {EnemyPatrolVisual} from '../polylinevisuals/enemypatrolvisual.js';
@@ -7,13 +7,14 @@ import {getEnemyMapObjectGroup} from '../util.js';
 import {Attribute} from './attribute.ts';
 import {MapObject} from './mapobject.ts';
 import {Polyline} from './polyline.ts';
+import type {Enemy} from './enemy.js';
 
 // $(function () {
 L.Draw.EnemyPatrol = L.Draw.Polyline.extend({
     statics: {
         TYPE: 'enemypatrol'
     },
-    initialize: function (map, options) {
+    initialize: function (this: any, map: InstanceType<typeof L.DrawMap>, options: object) {
         // Save the type so super can fire, need to do this as cannot do this.TYPE :(
         this.type = L.Draw.EnemyPatrol.TYPE;
         L.Draw.Feature.prototype.initialize.call(this, map, options);
@@ -23,7 +24,11 @@ L.Draw.EnemyPatrol = L.Draw.Polyline.extend({
 // });
 
 export class EnemyPatrol extends Polyline {
-    constructor(map, layer) {
+    declare visual: EnemyPatrolVisual;
+    declare highlighted: boolean;
+    declare enemies: Enemy[];
+
+    constructor(map: DungeonMap, layer: L.Polyline | null) {
         super(map, layer, {name: 'enemypatrol', has_route_model_binding: true});
 
         let self = this;
@@ -35,7 +40,7 @@ export class EnemyPatrol extends Polyline {
 
         // The assigned enemies to this enemy patrol
         this.enemies = [];
-        getEnemyMapObjectGroup().register(EnemyMapObjectGroup.SIGNALS.FOCUSEDENEMY_CHANGED, this, function (focusedEnemyChangedEvent) {
+        getEnemyMapObjectGroup()!.register(EnemyMapObjectGroup.SIGNALS.FOCUSEDENEMY_CHANGED, this, function (focusedEnemyChangedEvent: {data: {focusedenemy: Enemy | null}}) {
             let enemy = focusedEnemyChangedEvent.data.focusedenemy;
             if (enemy !== null && self.map.getMapState() instanceof EditMapState) {
                 return;
@@ -43,7 +48,7 @@ export class EnemyPatrol extends Polyline {
             // console.log('focusedenemy:changed', enemy, self.enemies, self.enemies.includes(enemy));
             if (enemy === null && self.highlighted) {
                 self._onAttachedEnemyMouseOut();
-            } else if (self.enemies.includes(enemy)) {
+            } else if (self.enemies.includes(enemy as Enemy)) {
                 self._onAttachedEnemyMouseOver();
             }
         });
@@ -52,7 +57,7 @@ export class EnemyPatrol extends Polyline {
     /**
      * @inheritDoc
      */
-    _onMapStateChanged(mapStateChangedEvent) {
+    _onMapStateChanged(mapStateChangedEvent: {data: {previousMapState: unknown, newMapState: unknown}}): void {
         super._onMapStateChanged(mapStateChangedEvent);
 
         if (mapStateChangedEvent.data.newMapState instanceof EditMapState && this.highlighted) {
@@ -60,7 +65,7 @@ export class EnemyPatrol extends Polyline {
         }
     }
 
-    _getAttributes(force) {
+    _getAttributes(force?: boolean): Attribute[] {
         console.assert(this instanceof EnemyPatrol, 'this was not an EnemyPack', this);
 
         if (this._cachedAttributes !== null && !force) {
@@ -95,14 +100,14 @@ export class EnemyPatrol extends Polyline {
      * @returns {function}
      * @protected
      */
-    _getPolylineColorDefault() {
+    _getPolylineColorDefault(): string | (() => string) {
         return c.map.enemypatrol.defaultColor;
     }
 
     /**
      * Smoothes out the patrol a bit so the edges aren't that sharp
      */
-    _updateOffsetLayer() {
+    _updateOffsetLayer(): void {
         console.assert(this instanceof EnemyPatrol, 'this is not an EnemyPatrol', this);
 
         if (this.visual.updateOffsetLayer(this.getVertices())) {
@@ -113,7 +118,7 @@ export class EnemyPatrol extends Polyline {
     /**
      * @inheritDoc
      */
-    _createVisual(map) {
+    _createVisual(map: DungeonMap): EnemyPatrolVisual {
         return new EnemyPatrolVisual(map, this);
     }
 
@@ -122,14 +127,14 @@ export class EnemyPatrol extends Polyline {
      * @returns {*[]}
      * @private
      */
-    _getEnemiesLatLngs() {
+    _getEnemiesLatLngs(): L.LatLng[] {
         console.assert(this instanceof EnemyPatrol, 'this was not an EnemyPatrol', this);
 
-        let result = [];
+        let result: L.LatLng[] = [];
         for (let index in this.enemies) {
             let enemyCandidate = this.enemies[index];
 
-            result.push(enemyCandidate.layer.getLatLng());
+            result.push((enemyCandidate.layer as L.Marker).getLatLng());
         }
 
         return result;
@@ -138,7 +143,7 @@ export class EnemyPatrol extends Polyline {
     /**
      * @inheritDoc
      **/
-    loadRemoteMapObject(remoteMapObject, parentAttribute = null) {
+    loadRemoteMapObject(remoteMapObject: Record<string, any> | null, parentAttribute: Attribute | null = null): void {
         super.loadRemoteMapObject(remoteMapObject, parentAttribute);
 
         // Only called when not in admin state
@@ -151,7 +156,7 @@ export class EnemyPatrol extends Polyline {
      *
      * @returns {*}
      */
-    getLayerLatLng() {
+    getLayerLatLng(): {lat: number, lng: number} {
         console.assert(this instanceof EnemyPatrol, 'this was not an EnemyPatrol', this);
 
         let vertices = this.getVertices();
@@ -171,7 +176,7 @@ export class EnemyPatrol extends Polyline {
      *
      * @param enemy
      */
-    addEnemy(enemy) {
+    addEnemy(enemy: Enemy): void {
         console.assert(this instanceof EnemyPatrol, 'this was not an EnemyPatrol', this);
 
         this.enemies.push(enemy);
@@ -181,10 +186,10 @@ export class EnemyPatrol extends Polyline {
      *
      * @param enemy
      */
-    removeEnemy(enemy) {
+    removeEnemy(enemy: Enemy): void {
         console.assert(this instanceof EnemyPatrol, 'this was not an EnemyPatrol', this);
 
-        let newEnemies = [];
+        let newEnemies: Enemy[] = [];
         for (let index in this.enemies) {
             let enemyCandidate = this.enemies[index];
             if (enemyCandidate.id !== enemy.id) {
@@ -198,7 +203,7 @@ export class EnemyPatrol extends Polyline {
     /**
      *
      */
-    _onAttachedEnemyMouseOver() {
+    _onAttachedEnemyMouseOver(): void {
         console.assert(this instanceof EnemyPatrol, 'this was not an EnemyPatrol', this);
 
         this.highlighted = true;
@@ -212,7 +217,7 @@ export class EnemyPatrol extends Polyline {
     /**
      *
      */
-    _onAttachedEnemyMouseOut() {
+    _onAttachedEnemyMouseOut(): void {
         console.assert(this instanceof EnemyPatrol, 'this was not an EnemyPatrol', this);
 
         this.highlighted = false;
@@ -227,7 +232,7 @@ export class EnemyPatrol extends Polyline {
      * Users cannot delete this. AdminEnemyPatrols may be deleted instead.
      * @returns {boolean}
      */
-    isDeletable() {
+    isDeletable(): boolean {
         return false;
     }
 
@@ -235,17 +240,17 @@ export class EnemyPatrol extends Polyline {
      * Users cannot edit this. AdminEnemyPatrols may be edited instead.
      * @returns {boolean}
      */
-    isEditable() {
+    isEditable(): boolean {
         return false;
     }
 
-    toString() {
+    toString(): string {
         return `Enemy patrol-${this.id}`;
     }
 
-    cleanup() {
+    cleanup(): void {
         super.cleanup();
 
-        getEnemyMapObjectGroup().unregister(EnemyMapObjectGroup.SIGNALS.FOCUSEDENEMY_CHANGED, this);
+        getEnemyMapObjectGroup()!.unregister(EnemyMapObjectGroup.SIGNALS.FOCUSEDENEMY_CHANGED, this);
     }
 }

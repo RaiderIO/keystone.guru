@@ -39,8 +39,8 @@ export let LeafletDungeonFloorSwitchMarkerRight = L.Marker.extend({
  * What a {@see DungeonFloorSwitchMarkerVisual} asks of the marker it draws, on top of {@see IconVisualOwner}.
  *
  * @typedef {Object} DungeonFloorSwitchMarkerVisualOwner
- * @property {function()} switchFloor Called when the marker is clicked
- * @property {function(Boolean)} setMouseOver Called when the cursor enters or leaves the marker
+ * @property {() => void} switchFloor Called when the marker is clicked
+ * @property {(value: Boolean) => void} setMouseOver Called when the cursor enters or leaves the marker
  */
 
 /**

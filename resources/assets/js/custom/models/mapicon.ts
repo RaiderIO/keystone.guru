@@ -1,7 +1,8 @@
-// @ts-nocheck
+import {DungeonMap} from '../dungeonmap.js';
 import {LeafletIconUnknown} from '../iconvisuals/iconvisual.js';
 import {Attribute} from './attribute.ts';
 import {Icon} from './icon.ts';
+import type {MapObjectOptions} from './mapobject.ts';
 
 // $(function () {
 L.Draw.MapIcon = L.Draw.Marker.extend({
@@ -11,20 +12,20 @@ L.Draw.MapIcon = L.Draw.Marker.extend({
     options: {
         icon: LeafletIconUnknown
     },
-    initialize: function (map, options) {
+    initialize: function (this: any, map: InstanceType<typeof L.DrawMap>, options: Record<string, any>) {
         // Save the type so super can fire, need to do this as cannot do this.TYPE :(
         this.type = L.Draw.MapIcon.TYPE;
         L.Draw.Feature.prototype.initialize.call(this, map, options);
     }
 });
 
-/**
- * @property {Number} linked_awakened_obelisk_id
- * @property {Number} permanent_tooltip
- * @property {Number} seasonal_index
- */
 export class MapIcon extends Icon {
-    constructor(map, layer, options) {
+    declare team_id: number | null;
+    declare show_across_team: boolean | null;
+    declare linked_awakened_obelisk_id: number | null;
+    declare is_admin: boolean;
+
+    constructor(map: DungeonMap, layer: L.Marker | null, options?: Partial<MapObjectOptions>) {
         super(
             map,
             layer,
@@ -42,7 +43,7 @@ export class MapIcon extends Icon {
     /**
      * @inheritDoc
      */
-    _getAttributes(force) {
+    _getAttributes(force?: boolean): Attribute[] {
         console.assert(this instanceof MapIcon, 'this is not a MapIcon', this);
 
         if (this._cachedAttributes !== null && !force) {
@@ -66,7 +67,7 @@ export class MapIcon extends Icon {
                 default: null,
                 // This field only shows up when this route is assigned to a team
                 edit: getState().getMapContext().getTeamId() >= 1,
-                setter: function (value) {
+                setter: function (value: boolean) {
                     // If team_id is not null, we show this across the entire team
                     self.show_across_team = value;
                     self.team_id = value ? getState().getMapContext().getTeamId() : null;
@@ -109,12 +110,12 @@ export class MapIcon extends Icon {
                     {id: 3, name: 'Week 4'},
                     {id: 4, name: 'Week 5'}
                 ],
-                setter: function (value) {
+                setter: function (value: number | string | null) {
                     // NaN check
                     if (value === -1 || value === '' || value !== value) {
                         value = null;
                     }
-                    self.seasonal_index = value;
+                    self.seasonal_index = value as number | null;
                 }
             }),
         ]);
@@ -123,7 +124,7 @@ export class MapIcon extends Icon {
     /**
      * @inheritDoc
      */
-    loadRemoteMapObject(remoteMapObject, parentAttribute = null) {
+    loadRemoteMapObject(remoteMapObject: Record<string, any> | null, parentAttribute: Attribute | null = null): void {
         super.loadRemoteMapObject(remoteMapObject, parentAttribute);
 
         // When in admin mode, show all map icons
@@ -133,20 +134,17 @@ export class MapIcon extends Icon {
         }
     }
 
-    /**
-     * @returns {{permanent}}
-     */
-    getTooltipOptions() {
+    getTooltipOptions(): L.TooltipOptions {
         return {
             // Disable permanent tooltips if no UI should be shown
-            permanent: this.map.options.noUI ? false : this.permanent_tooltip
+            permanent: this.map.options.noUI ? false : this.permanent_tooltip as unknown as boolean
         };
     }
 
     /**
      * @inheritDoc
      */
-    isEditable() {
+    isEditable(): boolean {
         console.assert(this instanceof MapIcon, 'this is not a MapIcon', this);
         // Admin may edit everything, but not useful when editing a dungeonroute
         return super.isEditable() &&
@@ -157,11 +155,11 @@ export class MapIcon extends Icon {
     /**
      * @inheritDoc
      */
-    isDeletable() {
+    isDeletable(): boolean {
         return this.isEditable();
     }
 
-    toString() {
+    toString(): string {
         return `Map icon ${this.comment === null ? '' : `(${this.comment.substring(0, 50)})`}`;
     }
 }

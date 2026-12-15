@@ -25,6 +25,7 @@ export class MapContextMappingVersionEdit extends MapContextMappingVersion {
 
     /**
      * @inheritDoc
+     * @param {Number|null} excludeFloorId
      */
     getFloorSelectValues(excludeFloorId = null) {
         return this._getAllFloors()

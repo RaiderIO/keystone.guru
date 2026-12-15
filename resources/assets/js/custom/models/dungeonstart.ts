@@ -1,4 +1,3 @@
-// @ts-nocheck
 import {DungeonMap} from '../dungeonmap.js';
 import {DungeonStartVisual, LeafletDungeonStartIcon} from '../iconvisuals/dungeonstartvisual.js';
 import {MapContextMappingVersionEdit} from '../mapcontext/mapcontextmappingversionedit.js';
@@ -6,6 +5,7 @@ import {StateManager} from '../statemanager.js';
 import {Attribute} from './attribute.ts';
 import {MapObject} from './mapobject.ts';
 import {VersionableMapObject} from './versionablemapobject.ts';
+import type {Floor} from '../../types/mapping.d.ts';
 
 L.Draw.DungeonStart = L.Draw.Marker.extend({
     statics: {
@@ -14,7 +14,7 @@ L.Draw.DungeonStart = L.Draw.Marker.extend({
     options: {
         icon: LeafletDungeonStartIcon
     },
-    initialize: function (map, options) {
+    initialize: function (this: any, map: InstanceType<typeof L.DrawMap>, options: Record<string, any>) {
         // Save the type so super can fire, need to do this as cannot do this.TYPE :(
         this.type = L.Draw.DungeonStart.TYPE;
         L.Draw.Feature.prototype.initialize.call(this, map, options);
@@ -34,7 +34,16 @@ L.Draw.DungeonStart = L.Draw.Marker.extend({
  * @property {Number} lng
  */
 export class DungeonStart extends VersionableMapObject {
-    constructor(map, layer) {
+    declare visual: DungeonStartVisual;
+    declare layer: L.Marker | null;
+    declare floor_id: number;
+    declare target_dungeon_id: number | null;
+    declare comment: string | null;
+    declare raid: boolean;
+    declare min_suggested_level: number | null;
+    declare max_suggested_level: number | null;
+
+    constructor(map: DungeonMap, layer: L.Marker | null) {
         super(map, layer, {name: 'dungeonstart', has_route_model_binding: true});
 
         this.label = 'DungeonStart';
@@ -50,7 +59,7 @@ export class DungeonStart extends VersionableMapObject {
     /**
      * @inheritDoc
      */
-    _getAttributes(force = false) {
+    _getAttributes(force: boolean = false): Attribute[] {
         console.assert(this instanceof DungeonStart, 'this was not a DungeonStart', this);
 
         if (this._cachedAttributes !== null && !force) {
@@ -62,12 +71,12 @@ export class DungeonStart extends VersionableMapObject {
                 name: 'floor_id',
                 type: 'int',
                 edit: false, // Not directly changeable by user
-                default: getState().getCurrentFloor().id,
+                default: (getState().getCurrentFloor() as Floor).id,
             }),
             new Attribute({
                 name: 'target_dungeon_id',
                 type: 'select',
-                values: () => getState().getMapContext().getDungeonSelectValues(false),
+                values: () => (getState().getMapContext() as MapContextMappingVersionEdit).getDungeonSelectValues(false),
                 live_search: true,
                 default: null,
             }),
@@ -101,13 +110,13 @@ export class DungeonStart extends VersionableMapObject {
                 name: 'lat',
                 type: 'float',
                 edit: false,
-                getter: () => this.layer.getLatLng().lat,
+                getter: () => this.layer!.getLatLng().lat,
             }),
             new Attribute({
                 name: 'lng',
                 type: 'float',
                 edit: false,
-                getter: () => this.layer.getLatLng().lng,
+                getter: () => this.layer!.getLatLng().lng,
             }),
         ]);
     }
@@ -115,7 +124,7 @@ export class DungeonStart extends VersionableMapObject {
     /**
      * @private
      */
-    _refreshVisual() {
+    _refreshVisual(): void {
         console.assert(this instanceof DungeonStart, 'this was not a DungeonStart', this);
 
         this.visual.refresh();
@@ -124,21 +133,21 @@ export class DungeonStart extends VersionableMapObject {
     /**
      * @returns {L.Marker|null}
      */
-    getVisualLayer() {
+    getVisualLayer(): L.Marker | null {
         return this.layer;
     }
 
     /**
      * @returns {String} The map icon image this start shows
      */
-    getVisualIconKey() {
+    getVisualIconKey(): string {
         return this.raid ? 'raid_start' : 'dungeon_start';
     }
 
     /**
      * @returns {String}
      */
-    getDisplayText() {
+    getDisplayText(): string {
         console.assert(this instanceof DungeonStart, 'this was not a DungeonStart', this);
 
         let navigation = this.getNavigation();
@@ -159,7 +168,7 @@ export class DungeonStart extends VersionableMapObject {
      *
      * @returns {String|null}
      */
-    getSuggestedLevelText() {
+    getSuggestedLevelText(): string | null {
         console.assert(this instanceof DungeonStart, 'this was not a DungeonStart', this);
 
         let navigation = this.getNavigation();
@@ -172,12 +181,12 @@ export class DungeonStart extends VersionableMapObject {
 
         if (min !== null && max !== null) {
             return min === max ?
-                lang.get('js.dungeonstart_suggested_level', {level: min}) :
-                lang.get('js.dungeonstart_suggested_level_range', {min: min, max: max});
+                lang.get('js.dungeonstart_suggested_level', {level: min as unknown as string}) :
+                lang.get('js.dungeonstart_suggested_level_range', {min: min as unknown as string, max: max as unknown as string});
         } else if (min !== null) {
-            return lang.get('js.dungeonstart_suggested_level_min', {min: min});
+            return lang.get('js.dungeonstart_suggested_level_min', {min: min as unknown as string});
         } else if (max !== null) {
-            return lang.get('js.dungeonstart_suggested_level_max', {max: max});
+            return lang.get('js.dungeonstart_suggested_level_max', {max: max as unknown as string});
         }
 
         return null;
@@ -188,7 +197,7 @@ export class DungeonStart extends VersionableMapObject {
      *
      * @returns {{backLink: Boolean, dungeonName: String, url: String}|null}
      */
-    getNavigation() {
+    getNavigation(): {backLink: boolean, dungeonName: string, url: string} | null {
         console.assert(this instanceof DungeonStart, 'this was not a DungeonStart', this);
 
         return getState().getMapContext().getDungeonStartNavigation(this.id);
@@ -197,7 +206,7 @@ export class DungeonStart extends VersionableMapObject {
     /**
      * @inheritDoc
      */
-    onLayerInit() {
+    onLayerInit(): void {
         console.assert(this instanceof DungeonStart, 'this was not a DungeonStart', this);
         super.onLayerInit();
 
@@ -209,7 +218,7 @@ export class DungeonStart extends VersionableMapObject {
     /**
      * Opens the dungeon this start leads to, if any.
      */
-    navigate() {
+    navigate(): void {
         let navigation = this.getNavigation();
         if (navigation !== null) {
             window.location.href = navigation.url;
@@ -219,7 +228,7 @@ export class DungeonStart extends VersionableMapObject {
     /**
      * @inheritDoc
      */
-    bindTooltip() {
+    bindTooltip(): void {
         console.assert(this instanceof DungeonStart, 'this was not a DungeonStart', this);
 
         if (this.layer === null) {
@@ -239,25 +248,25 @@ export class DungeonStart extends VersionableMapObject {
     /**
      * @inheritDoc
      */
-    isEditable() {
+    isEditable(): boolean {
         return getState().getMapContext() instanceof MapContextMappingVersionEdit;
     }
 
     /**
      * @inheritDoc
      */
-    isDeletable() {
+    isDeletable(): boolean {
         return this.isEditable();
     }
 
-    toString() {
+    toString(): string {
         return `Dungeon start ${this.comment === null ? '' : `(${this.comment.substring(0, 50)})`}`;
     }
 
     /**
      * @inheritDoc
      */
-    cleanup() {
+    cleanup(): void {
         console.assert(this instanceof DungeonStart, 'this was not a DungeonStart', this);
         super.cleanup();
 

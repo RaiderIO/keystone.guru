@@ -1,4 +1,5 @@
 import {c} from '../constants.js';
+import {DungeonMap} from '../dungeonmap.js';
 import {PolylineVisual} from '../polylinevisuals/polylinevisual.js';
 import {Attribute} from './attribute.ts';
 import {Polyline} from './polyline.ts';
@@ -7,7 +8,7 @@ L.Draw.Path = L.Draw.Polyline.extend({
     statics: {
         TYPE: 'path'
     },
-    initialize: function (map, options) {
+    initialize: function (this: any, map: InstanceType<typeof L.DrawMap>, options: Record<string, any>) {
         options.showLength = false;
         // Save the type so super can fire, need to do this as cannot do this.TYPE :(
         this.type = L.Draw.Path.TYPE;
@@ -42,11 +43,10 @@ L.Draw.Path.prototype._getTooltipText = function () {
     return labelText;
 }
 
-/**
- * @property {Number} linked_awakened_obelisk_id
- */
 export class Path extends Polyline {
-    constructor(map, layer) {
+    declare linked_awakened_obelisk_id: number | null;
+
+    constructor(map: DungeonMap, layer: L.Polyline | null) {
         super(map, layer, {name: 'path', has_route_model_binding: true, ignore_mapping_version_suffix: true});
 
         this.label = 'Path';
@@ -58,7 +58,7 @@ export class Path extends Polyline {
     /**
      * @inheritDoc
      */
-    _getAttributes(force) {
+    _getAttributes(force?: boolean): Attribute[] {
         console.assert(this instanceof Path, 'this is not a Path', this);
 
         if (this._cachedAttributes !== null && !force) {
@@ -75,18 +75,14 @@ export class Path extends Polyline {
         ]);
     }
 
-    /**
-     *
-     * @returns {typeof import('../constants.js').polylineDefaultColor}
-     */
-    _getPolylineColorDefault() {
+    _getPolylineColorDefault(): string | (() => string) {
         return c.map.path.defaultColor;
     }
 
     /**
      * @inheritDoc
      */
-    _createVisual(map) {
+    _createVisual(map: DungeonMap): PolylineVisual {
         return new PolylineVisual(map, this, {
             decorator: {offset: 25, repeat: 100, pixelSize: 12}
         });
@@ -95,18 +91,18 @@ export class Path extends Polyline {
     /**
      * @inheritDoc
      */
-    isEditable() {
+    isEditable(): boolean {
         return this.linked_awakened_obelisk_id === null;
     }
 
     /**
      * @inheritDoc
      */
-    isDeletable() {
+    isDeletable(): boolean {
         return this.linked_awakened_obelisk_id === null;
     }
 
-    toString() {
+    toString(): string {
         return 'Path';
     }
 }

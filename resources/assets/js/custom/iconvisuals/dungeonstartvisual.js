@@ -18,12 +18,12 @@ export let LeafletDungeonStartMarker = L.Marker.extend({
  * What a {@see DungeonStartVisual} asks of the start it draws.
  *
  * @typedef {Object} DungeonStartVisualOwner
- * @property {function(): L.Marker|null} getVisualLayer The marker the start is drawn on
- * @property {function(): String} getVisualIconKey The map icon image the start shows
- * @property {function(): Boolean} isEditable
- * @property {function(): Boolean} isDeletable
- * @property {function()} bindTooltip Rebinds the tooltip of the start
- * @property {function()} navigate Called when the start is clicked
+ * @property {() => L.Marker|null} getVisualLayer The marker the start is drawn on
+ * @property {() => String} getVisualIconKey The map icon image the start shows
+ * @property {() => Boolean} isEditable
+ * @property {() => Boolean} isDeletable
+ * @property {() => void} bindTooltip Rebinds the tooltip of the start
+ * @property {() => void} navigate Called when the start is clicked
  */
 
 /**

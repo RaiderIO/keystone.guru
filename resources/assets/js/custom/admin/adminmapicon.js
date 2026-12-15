@@ -1,4 +1,4 @@
-import {MapIcon} from '../models/mapicon.js';
+import {MapIcon} from '../models/mapicon.ts';
 
 export class AdminMapIcon extends MapIcon {
 

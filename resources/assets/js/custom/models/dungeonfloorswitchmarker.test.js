@@ -2,7 +2,7 @@ import {c, MAP_FACADE_STYLE_FACADE} from '../constants.js';
 import {DungeonMap} from '../dungeonmap.js';
 import {DungeonFloorSwitchMarkerVisual} from '../iconvisuals/dungeonfloorswitchmarkervisual.js';
 import {MapContextMappingVersionEdit} from '../mapcontext/mapcontextmappingversionedit.js';
-import {DungeonFloorSwitchMarker} from './dungeonfloorswitchmarker.js';
+import {DungeonFloorSwitchMarker} from './dungeonfloorswitchmarker.ts';
 import {Icon} from './icon.ts';
 import {MapObject} from './mapobject.ts';
 

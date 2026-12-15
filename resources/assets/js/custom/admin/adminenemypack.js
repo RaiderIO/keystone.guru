@@ -1,4 +1,4 @@
-import {EnemyPack} from '../models/enemypack.js';
+import {EnemyPack} from '../models/enemypack.ts';
 
 export class AdminEnemyPack extends EnemyPack {
 

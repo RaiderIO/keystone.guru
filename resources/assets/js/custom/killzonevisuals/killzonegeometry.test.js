@@ -5,7 +5,7 @@
 import offsetPolygon from 'offset-polygon';
 import {fakeMapObjectGroupManager} from '#test/fixtures/mapObjectGroupManager';
 import {c, MAP_OBJECT_GROUP_DUNGEON_FLOOR_SWITCH_MARKER, MAP_OBJECT_GROUP_ENEMY} from '../constants.js';
-import {DungeonFloorSwitchMarker} from '../models/dungeonfloorswitchmarker.js';
+import {DungeonFloorSwitchMarker} from '../models/dungeonfloorswitchmarker.ts';
 import {createOffsetPolygon} from '../util.js';
 import {KillZoneGeometry} from './killzonegeometry.js';
 

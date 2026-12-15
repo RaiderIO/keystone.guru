@@ -1,7 +1,7 @@
 import {c} from '../constants.js';
 import {DungeonMap} from '../dungeonmap.js';
 import {DungeonTransportVisual} from '../iconvisuals/dungeontransportvisual.js';
-import {DungeonTransport} from './dungeontransport.js';
+import {DungeonTransport} from './dungeontransport.ts';
 import {Icon} from './icon.ts';
 import {MapObject} from './mapobject.ts';
 

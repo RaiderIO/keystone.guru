@@ -1,17 +1,27 @@
-// @ts-nocheck
 import {PlayerPositionVisual} from '../iconvisuals/playerpositionvisual.js';
+import {DungeonMap} from '../dungeonmap.js';
 import {StateManager} from '../statemanager.js';
 import {Attribute} from './attribute.ts';
 import {MapObject} from './mapobject.ts';
 
 export class PlayerPosition extends MapObject {
-    constructor(map, layer) {
+    declare player: PlayerPositionPlayer | null;
+    declare visual: PlayerPositionVisual;
+    declare layer: L.Marker | null;
+    declare player_guid: string;
+    declare character_name: string | null;
+    declare lat: number;
+    declare lng: number;
+    declare floor_id: number;
+    declare class_id: number | null;
+    declare specialization_id: number | null;
+    declare specialization_icon_url: string | null;
+
+    constructor(map: DungeonMap, layer: L.Marker | null) {
         super(map, layer, {name: 'playerposition'});
 
-        /** @type {PlayerPositionPlayer|null} */
         this.player = null;
 
-        /** @type {PlayerPositionVisual} */
         this.visual = new PlayerPositionVisual(map, this);
 
         this.register(MapObject.SIGNALS.OBJECT_INITIALIZED, this, this._refreshVisual.bind(this));
@@ -21,7 +31,7 @@ export class PlayerPosition extends MapObject {
     /**
      * @inheritDoc
      */
-    _getAttributes(force) {
+    _getAttributes(force?: boolean): Attribute[] {
         console.assert(this instanceof PlayerPosition, 'this is not a PlayerPosition', this);
 
         if (this._cachedAttributes !== null && !force) {
@@ -82,7 +92,7 @@ export class PlayerPosition extends MapObject {
     /**
      * @private
      */
-    _refreshVisual() {
+    _refreshVisual(): void {
         console.assert(this instanceof PlayerPosition, 'this is not a PlayerPosition', this);
 
         this.visual.refresh();
@@ -91,16 +101,13 @@ export class PlayerPosition extends MapObject {
     /**
      * @returns {L.Marker|null}
      */
-    getVisualLayer() {
+    getVisualLayer(): L.Marker | null {
         return this.layer;
     }
 
     /**
-     * @param {Number} lat
-     * @param {Number} lng
-     * @param {Number} floorId
      */
-    setPosition(lat, lng, floorId) {
+    setPosition(lat: number, lng: number, floorId: number): void {
         console.assert(this instanceof PlayerPosition, 'this is not a PlayerPosition', this);
 
         this.lat = lat;
@@ -114,12 +121,8 @@ export class PlayerPosition extends MapObject {
     /**
      * Applies a newly received position, smoothly gliding to it when on the same floor or jumping instantly when the
      * player changed floors.
-     *
-     * @param {Number} lat
-     * @param {Number} lng
-     * @param {Number} floorId
      */
-    moveTo(lat, lng, floorId) {
+    moveTo(lat: number, lng: number, floorId: number): void {
         console.assert(this instanceof PlayerPosition, 'this is not a PlayerPosition', this);
 
         // Don't interpolate across floors - that would glide the marker through invalid space
@@ -142,11 +145,8 @@ export class PlayerPosition extends MapObject {
     /**
      * Lightweight per-frame setter used by the player while interpolating. Deliberately does not refresh the visual -
      * rebuilding the icon every frame is far too heavy.
-     *
-     * @param {Number} lat
-     * @param {Number} lng
      */
-    setInterpolatedPosition(lat, lng) {
+    setInterpolatedPosition(lat: number, lng: number): void {
         console.assert(this instanceof PlayerPosition, 'this is not a PlayerPosition', this);
 
         this.lat = lat;
@@ -155,12 +155,7 @@ export class PlayerPosition extends MapObject {
         this.visual.setLatLng(lat, lng);
     }
 
-    /**
-     * @param {Number|null} classId
-     * @param {Number|null} specializationId
-     * @param {String|null} specializationIconUrl
-     */
-    setClassSpecialization(classId, specializationId, specializationIconUrl) {
+    setClassSpecialization(classId: number | null, specializationId: number | null, specializationIconUrl: string | null): void {
         console.assert(this instanceof PlayerPosition, 'this is not a PlayerPosition', this);
 
         this.class_id = classId ?? null;
@@ -170,27 +165,27 @@ export class PlayerPosition extends MapObject {
         this._refreshVisual();
     }
 
-    isEditable() {
+    isEditable(): boolean {
         return false;
     }
 
-    isDeletable() {
+    isDeletable(): boolean {
         return false;
     }
 
-    isEditableByPopup() {
+    isEditableByPopup(): boolean {
         return false;
     }
 
-    save() {
+    save(): void {
         // Not persisted
     }
 
-    delete() {
+    delete(): void {
         // Not persisted
     }
 
-    cleanup() {
+    cleanup(): void {
         super.cleanup();
 
         if (this.player !== null) {

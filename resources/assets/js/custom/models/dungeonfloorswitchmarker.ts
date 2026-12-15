@@ -1,4 +1,4 @@
-// @ts-nocheck
+import {DungeonMap} from '../dungeonmap.js';
 import {EchoHandler} from '../echo/echohandler.js';
 import {DungeonFloorSwitchMarkerVisual, LeafletDungeonFloorSwitchIcon} from '../iconvisuals/dungeonfloorswitchmarkervisual.js';
 import {MapContextMappingVersionEdit} from '../mapcontext/mapcontextmappingversionedit.js';
@@ -14,7 +14,7 @@ L.Draw.DungeonFloorSwitchMarker = L.Draw.Marker.extend({
     options: {
         icon: LeafletDungeonFloorSwitchIcon
     },
-    initialize: function (map, options) {
+    initialize: function (this: any, map: InstanceType<typeof L.DrawMap>, options: Record<string, any>) {
         // Save the type so super can fire, need to do this as cannot do this.TYPE :(
         this.type = L.Draw.DungeonFloorSwitchMarker.TYPE;
 
@@ -22,17 +22,19 @@ L.Draw.DungeonFloorSwitchMarker = L.Draw.Marker.extend({
     }
 });
 
-/**
- * @property {Number|null} source_floor_id
- * @property {Number} target_floor_id
- * @property {Number|null} linked_dungeon_floor_switch_marker_id
- * @property {String} floorCouplingDirection
- * @property {String|null} direction
- * @property {Boolean} hidden_in_facade
- */
 export class DungeonFloorSwitchMarker extends Icon {
+    declare visual: DungeonFloorSwitchMarkerVisual;
+    declare source_floor_id: number | null;
+    declare target_floor_id: number | null;
+    declare linked_dungeon_floor_switch_marker_id: number | null;
+    declare floorCouplingDirection: string;
+    declare direction: string | null;
+    declare hidden_in_facade: boolean;
+    declare mouseOver: boolean;
+    declare usersOnThisFloor: string[];
+    declare _refreshVisualOnShown: () => void;
 
-    constructor(map, layer) {
+    constructor(map: DungeonMap, layer: L.Marker | null) {
         super(map, layer, {name: 'dungeonfloorswitchmarker', has_route_model_binding: true});
 
         let self = this;
@@ -70,7 +72,7 @@ export class DungeonFloorSwitchMarker extends Icon {
     /**
      * @inheritDoc
      */
-    _onFloorIdChanged(floorIdChangedEvent) {
+    _onFloorIdChanged(floorIdChangedEvent: unknown): void {
         super._onFloorIdChanged(floorIdChangedEvent);
 
         // Invalidate the cache
@@ -82,7 +84,7 @@ export class DungeonFloorSwitchMarker extends Icon {
     /**
      * @inheritDoc
      */
-    _getAttributes(force = false) {
+    _getAttributes(force: boolean = false): Attribute[] {
         console.assert(this instanceof DungeonFloorSwitchMarker, 'this was not an DungeonFloorSwitchMarker', this);
         let self = this;
 
@@ -142,7 +144,7 @@ export class DungeonFloorSwitchMarker extends Icon {
                         {id: 'up', name: lang.get('mapicontypes.door_up')},
                     ];
                 },
-                setter: function (value) {
+                setter: function (value: string | null) {
                     self.direction = value;
 
                     self._refreshMapIconType();
@@ -169,12 +171,7 @@ export class DungeonFloorSwitchMarker extends Icon {
         ]);
     }
 
-    /**
-     *
-     * @param e
-     * @private
-     */
-    _mousePositionReceived(e) {
+    _mousePositionReceived(e: {data: {floor_id: number, user: {public_key: string}}}): void {
         let mousePosition = e.data;
 
         let changed = false;
@@ -202,39 +199,30 @@ export class DungeonFloorSwitchMarker extends Icon {
         }
     }
 
-    /**
-     * @returns {DungeonFloorSwitchMarker|null}
-     * @private
-     */
-    _getLinkedDungeonFloorSwitchMarker() {
+    _getLinkedDungeonFloorSwitchMarker(): DungeonFloorSwitchMarker | null {
         if (this.linked_dungeon_floor_switch_marker_id === null) {
             return null;
         }
 
-        /** @type {DungeonFloorSwitchMarkerMapObjectGroup} */
-        let dungeonFloorSwitchMarkerMapObjectGroup = this.map.mapObjectGroupManager.getDungeonFloorSwitchMarkerMapObjectGroup();
+        let dungeonFloorSwitchMarkerMapObjectGroup = this.map.mapObjectGroupManager.getDungeonFloorSwitchMarkerMapObjectGroup()!;
 
-        return dungeonFloorSwitchMarkerMapObjectGroup.findMapObjectById(this.linked_dungeon_floor_switch_marker_id);
+        return dungeonFloorSwitchMarkerMapObjectGroup.findMapObjectById(this.linked_dungeon_floor_switch_marker_id) as DungeonFloorSwitchMarker | null;
     }
 
     /**
      * The mapping editor always shows every marker on split floors, whatever the facade style is.
-     * @returns {boolean}
-     * @private
      */
-    _isOnFacade() {
+    _isOnFacade(): boolean {
         let state = getState();
 
-        return !(state.getMapContext() instanceof MapContextMappingVersionEdit) && state.isCurrentDungeonFacadeEnabled();
+        return !(state.getMapContext() instanceof MapContextMappingVersionEdit) && state.isCurrentDungeonFacadeEnabled() as boolean;
     }
 
     /**
      * On the facade, a marker whose linked marker is hidden there is the only marker left for that transition,
      * so it points both ways.
-     * @returns {boolean}
-     * @private
      */
-    _isOnlyMarkerOfTransitionOnFacade() {
+    _isOnlyMarkerOfTransitionOnFacade(): boolean {
         if (!this._isOnFacade()) {
             return false;
         }
@@ -244,11 +232,7 @@ export class DungeonFloorSwitchMarker extends Icon {
         return linkedDungeonFloorSwitchMarker !== null && linkedDungeonFloorSwitchMarker.hidden_in_facade;
     }
 
-    /**
-     * @returns {String|undefined}
-     * @private
-     */
-    _getMapIconTypeKey() {
+    _getMapIconTypeKey(): string | undefined {
         let direction = this.direction ?? this.floorCouplingDirection;
 
         if (this._isOnlyMarkerOfTransitionOnFacade()) {
@@ -259,22 +243,19 @@ export class DungeonFloorSwitchMarker extends Icon {
             }
         }
 
-        return {
+        return ({
             'down': 'door_down',
             'left': 'door_left',
             'right': 'door_right',
             'up': 'door_up',
-        }[direction];
+        } as Record<string, string>)[direction];
     }
 
-    /**
-     * @private
-     */
-    _refreshMapIconType() {
-        this.setMapIconType(getState().getMapContext().getMapIconTypeByKey(this._getMapIconTypeKey()));
+    _refreshMapIconType(): void {
+        this.setMapIconType(getState().getMapContext().getMapIconTypeByKey(this._getMapIconTypeKey() as string));
     }
 
-    _getDecorator() {
+    _getDecorator(): L.Layer | null {
         let result = null;
 
         if (getState().isCurrentDungeonFacadeEnabled()) {
@@ -282,8 +263,8 @@ export class DungeonFloorSwitchMarker extends Icon {
 
             if (linkedDungeonFloorSwitchMarker !== null && linkedDungeonFloorSwitchMarker.isVisible()) {
                 result = this.visual.createConnectionLayer(
-                    this.layer.getLatLng(),
-                    linkedDungeonFloorSwitchMarker.layer.getLatLng(),
+                    this.layer!.getLatLng(),
+                    linkedDungeonFloorSwitchMarker.layer!.getLatLng(),
                     this.mouseOver
                 );
             }
@@ -295,14 +276,14 @@ export class DungeonFloorSwitchMarker extends Icon {
     /**
      * @inheritDoc
      */
-    _createVisual(map) {
+    _createVisual(map: DungeonMap): DungeonFloorSwitchMarkerVisual {
         return new DungeonFloorSwitchMarkerVisual(map, this);
     }
 
     /**
      * @inheritDoc
      */
-    onLayerInit() {
+    onLayerInit(): void {
         console.assert(this instanceof DungeonFloorSwitchMarker, 'this is not a DungeonFloorSwitchMarker', this);
         super.onLayerInit();
 
@@ -313,26 +294,19 @@ export class DungeonFloorSwitchMarker extends Icon {
      * Goes to the floor this marker leads to. Tol'dagor doors don't have a target (locked doors), and the facade
      * already shows every floor.
      */
-    switchFloor() {
+    switchFloor(): void {
         let state = getState();
         if (!state.isCurrentDungeonFacadeEnabled() && this.target_floor_id !== null) {
             state.setFloorId(this.target_floor_id);
         }
     }
 
-    /**
-     * @param {Boolean} mouseOver
-     */
-    setMouseOver(mouseOver) {
+    setMouseOver(mouseOver: boolean): void {
         this.mouseOver = mouseOver;
         this._rebuildDecorator();
     }
 
-    /**
-     *
-     * @returns {{}}
-     */
-    getTooltipOptions() {
+    getTooltipOptions(): L.TooltipOptions {
         return {
             permanent: this.usersOnThisFloor.length > 0
         };
@@ -340,9 +314,8 @@ export class DungeonFloorSwitchMarker extends Icon {
 
     /**
      * Return the text that is displayed on the label of this Map Icon.
-     * @returns {string}
      */
-    getDisplayText() {
+    getDisplayText(): string {
         console.assert(this instanceof DungeonFloorSwitchMarker, 'this is not a DungeonFloorSwitchMarker', this);
 
         let state = getState();
@@ -354,7 +327,7 @@ export class DungeonFloorSwitchMarker extends Icon {
 
         if (this.usersOnThisFloor.length > 0) {
             let echo = state.getEchoHandler();
-            let usernames = [];
+            let usernames: string[] = [];
             for (let i = 0; i < this.usersOnThisFloor.length; i++) {
                 let echoUser = echo.getUserByPublicKey(this.usersOnThisFloor[i]);
                 if (echoUser !== null) {
@@ -365,7 +338,7 @@ export class DungeonFloorSwitchMarker extends Icon {
             return usernames.join(', ');
         }
 
-        let targetFloor = state.getMapContext().getFloorById(this.target_floor_id);
+        let targetFloor = state.getMapContext().getFloorById(this.target_floor_id as number);
 
         if (targetFloor !== false) {
             // if (state.isCurrentDungeonFacadeEnabled()) {
@@ -378,15 +351,15 @@ export class DungeonFloorSwitchMarker extends Icon {
         }
     }
 
-    isEditable() {
+    isEditable(): boolean {
         return super.isEditable() && getState().getMapContext() instanceof MapContextMappingVersionEdit;
     }
 
-    toString() {
+    toString(): string {
         return `Floor switcher (${this.comment === null ? '' : this.comment.substring(0, 25)})`;
     }
 
-    shouldBeVisible() {
+    shouldBeVisible(): boolean {
         if (this._isOnFacade() && this.hidden_in_facade) {
             return false;
         }
@@ -394,7 +367,7 @@ export class DungeonFloorSwitchMarker extends Icon {
         return super.shouldBeVisible();
     }
 
-    cleanup() {
+    cleanup(): void {
         super.cleanup();
         getState().unregister(StateManager.SIGNALS.FLOORID_CHANGED, this);
         this.unregister(MapObject.SIGNALS.OBJECT_INITIALIZED, this);

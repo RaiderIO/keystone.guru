@@ -1,6 +1,6 @@
 import {MapIconAwakenedObeliskVisual} from '../iconvisuals/mapiconawakenedobeliskvisual.js';
-import {MapIcon} from './mapicon.js';
-import {MapIconAwakenedObelisk} from './mapiconawakenedobelisk.js';
+import {MapIcon} from './mapicon.ts';
+import {MapIconAwakenedObelisk} from './mapiconawakenedobelisk.ts';
 
 let originalGetState;
 

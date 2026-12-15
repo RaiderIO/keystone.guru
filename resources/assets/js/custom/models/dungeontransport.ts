@@ -1,5 +1,5 @@
-// @ts-nocheck
 import {c} from '../constants.js';
+import {DungeonMap} from '../dungeonmap.js';
 import {DungeonTransportVisual} from '../iconvisuals/dungeontransportvisual.js';
 import {LeafletIconUnknown} from '../iconvisuals/iconvisual.js';
 import {MapContextMappingVersionEdit} from '../mapcontext/mapcontextmappingversionedit.js';
@@ -8,6 +8,9 @@ import {StateManager} from '../statemanager.js';
 import {Attribute} from './attribute.ts';
 import {Icon} from './icon.ts';
 import {MapObject} from './mapobject.ts';
+import type {Floor} from '../../types/mapping.d.ts';
+
+type PathVertex = {lat: number, lng: number, floor_id: number};
 
 export const DUNGEON_TRANSPORT_DEFAULT_MAP_ICON_TYPE_KEY = 'portal_blue';
 
@@ -18,7 +21,7 @@ L.Draw.DungeonTransport = L.Draw.Marker.extend({
     options: {
         icon: LeafletIconUnknown
     },
-    initialize: function (map, options) {
+    initialize: function (this: any, map: InstanceType<typeof L.DrawMap>, options: Record<string, any>) {
         // Save the type so super can fire, need to do this as cannot do this.TYPE :(
         this.type = L.Draw.DungeonTransport.TYPE;
         L.Draw.Feature.prototype.initialize.call(this, map, options);
@@ -29,7 +32,7 @@ L.Draw.DungeonTransportPath = L.Draw.Polyline.extend({
     statics: {
         TYPE: 'dungeontransportpath'
     },
-    initialize: function (map, options) {
+    initialize: function (this: any, map: InstanceType<typeof L.DrawMap>, options: Record<string, any>) {
         L.Draw.Polyline.prototype.initialize.call(this, map, options);
         this.type = L.Draw.DungeonTransportPath.TYPE;
     },
@@ -37,7 +40,7 @@ L.Draw.DungeonTransportPath = L.Draw.Polyline.extend({
      * Hands the drawn vertices to options.onCreated instead of firing draw:created, which would add the line to the
      * map as a new map object.
      */
-    _fireCreatedEvent: function () {
+    _fireCreatedEvent: function (this: any) {
         this.options.onCreated(this._poly.getLatLngs());
     }
 });
@@ -53,7 +56,15 @@ L.Draw.DungeonTransportPath = L.Draw.Polyline.extend({
  *                                                   to the floors the path is stored on
  */
 export class DungeonTransport extends Icon {
-    constructor(map, layer) {
+    declare visual: DungeonTransportVisual;
+    declare linked_dungeon_transport_id: number | null;
+    declare target_dungeon_id: number | null;
+    declare link_key: string | null;
+    declare path_vertices_json: string | null;
+    declare facade_path_vertices_json: string | null;
+    declare mouseOver: boolean;
+
+    constructor(map: DungeonMap, layer: L.Marker | null) {
         super(map, layer, {name: 'dungeontransport', has_route_model_binding: true});
 
         this.label = 'DungeonTransport';
@@ -69,7 +80,7 @@ export class DungeonTransport extends Icon {
     /**
      * @inheritDoc
      */
-    _onFloorIdChanged(floorIdChangedEvent) {
+    _onFloorIdChanged(floorIdChangedEvent: unknown): void {
         super._onFloorIdChanged(floorIdChangedEvent);
 
         this._rebuildPathLayer();
@@ -78,7 +89,7 @@ export class DungeonTransport extends Icon {
     /**
      * @inheritDoc
      */
-    _getAttributes(force = false) {
+    _getAttributes(force: boolean = false): Attribute[] {
         console.assert(this instanceof DungeonTransport, 'this was not a DungeonTransport', this);
 
         if (this._cachedAttributes !== null && !force) {
@@ -86,8 +97,8 @@ export class DungeonTransport extends Icon {
         }
 
         let attributes = super._getAttributes(force);
-        let factionAttribute = attributes.find(attribute => attribute.name === 'faction');
-        factionAttribute.values = factionAttribute.values.map(faction => faction.id === 'any' ?
+        let factionAttribute = attributes.find(attribute => attribute.name === 'faction')!;
+        factionAttribute.values = (factionAttribute.values as {id: string, name: string}[]).map(faction => faction.id === 'any' ?
             {id: faction.id, name: lang.get('js.dungeontransport_faction_any_option')} : faction);
 
         return this._cachedAttributes = attributes.concat([
@@ -101,7 +112,7 @@ export class DungeonTransport extends Icon {
             new Attribute({
                 name: 'target_dungeon_id',
                 type: 'select',
-                values: () => getState().getMapContext().getDungeonSelectValues(false),
+                values: () => (getState().getMapContext() as MapContextMappingVersionEdit).getDungeonSelectValues(false),
                 live_search: true,
                 default: null,
             }),
@@ -126,75 +137,57 @@ export class DungeonTransport extends Icon {
         ]);
     }
 
-    /**
-     * @returns {{id: Number, name: String}[]}
-     * @private
-     */
-    _getLinkedDungeonTransportSelectValues() {
+    _getLinkedDungeonTransportSelectValues(): {id: number, name: string}[] {
         let mapContext = getState().getMapContext();
 
-        return Object.values(this._getMapObjectGroup().objects)
+        return (Object.values(this._getMapObjectGroup().objects) as DungeonTransport[])
             .filter(dungeonTransport => dungeonTransport.id !== this.id && dungeonTransport.id > 0)
             .map(dungeonTransport => {
-                let floor = mapContext.getFloorById(dungeonTransport.floor_id);
+                let floor = mapContext.getFloorById(dungeonTransport.floor_id) as Floor | false;
 
                 return {
                     id: dungeonTransport.id,
                     name: lang.get('js.dungeontransport_linked_dungeon_transport_id_option', {
-                        id: dungeonTransport.id,
+                        id: dungeonTransport.id as unknown as string,
                         text: lang.get(dungeonTransport.getName()),
-                        floor: floor === false ? '?' : lang.get(floor.name),
+                        floor: floor === false ? '?' : lang.get(floor.name as string),
                     }),
                 };
             });
     }
 
-    /**
-     * @returns {DungeonTransportMapObjectGroup}
-     * @private
-     */
-    _getMapObjectGroup() {
-        return this.map.mapObjectGroupManager.getDungeonTransportMapObjectGroup();
+    _getMapObjectGroup(): DungeonTransportMapObjectGroup {
+        return this.map.mapObjectGroupManager.getDungeonTransportMapObjectGroup()!;
     }
 
-    /**
-     * @returns {DungeonTransport|null}
-     */
-    getLinkedDungeonTransport() {
+    getLinkedDungeonTransport(): DungeonTransport | null {
         if (this.linked_dungeon_transport_id === null || this.linked_dungeon_transport_id <= 0) {
             return null;
         }
 
-        let linkedDungeonTransport = this._getMapObjectGroup().findMapObjectById(this.linked_dungeon_transport_id);
+        let linkedDungeonTransport = this._getMapObjectGroup().findMapObjectById(this.linked_dungeon_transport_id) as DungeonTransport | null;
 
         return linkedDungeonTransport === null || linkedDungeonTransport._deleted ? null : linkedDungeonTransport;
     }
 
     /**
      * Of a two-way pair only one end draws the line between them.
-     *
-     * @param {DungeonTransport} linkedDungeonTransport
-     * @returns {Boolean}
      */
-    isTwoWayWith(linkedDungeonTransport) {
+    isTwoWayWith(linkedDungeonTransport: DungeonTransport): boolean {
         return linkedDungeonTransport.linked_dungeon_transport_id === this.id;
     }
 
     /**
      * Of a two-way pair only the lower id draws the line between them.
-     *
-     * @param {DungeonTransport} linkedDungeonTransport
-     * @returns {Boolean}
      */
-    isPairLineOwner(linkedDungeonTransport) {
+    isPairLineOwner(linkedDungeonTransport: DungeonTransport): boolean {
         return !this.isTwoWayWith(linkedDungeonTransport) || this.id < linkedDungeonTransport.id;
     }
 
     /**
-     * @param {Boolean} onFacade The path as it runs on the facade, where the map holds that next to the stored path.
-     * @returns {{lat: Number, lng: Number, floor_id: Number}[]}
+     * @param onFacade The path as it runs on the facade, where the map holds that next to the stored path.
      */
-    getPathVertices(onFacade = false) {
+    getPathVertices(onFacade: boolean = false): PathVertex[] {
         let pathVerticesJson = onFacade && this.facade_path_vertices_json ? this.facade_path_vertices_json : this.path_vertices_json;
 
         return pathVerticesJson ? JSON.parse(pathVerticesJson) : [];
@@ -203,10 +196,10 @@ export class DungeonTransport extends Icon {
     /**
      * Either end of a two-way pair may hold the pair's path.
      *
-     * @param {Boolean} onFacade The path as it runs on the facade, where the map holds that next to the stored path.
-     * @returns {{lat: Number, lng: Number, floor_id: Number}[]} The pair's path, running from this transport to its partner.
+     * @param onFacade The path as it runs on the facade, where the map holds that next to the stored path.
+     * @returns The pair's path, running from this transport to its partner.
      */
-    getPairPathVertices(onFacade = false) {
+    getPairPathVertices(onFacade: boolean = false): PathVertex[] {
         let pathVertices = this.getPathVertices(onFacade);
         let linkedDungeonTransport = this.getLinkedDungeonTransport();
 
@@ -220,12 +213,11 @@ export class DungeonTransport extends Icon {
     /**
      * On the facade, a vertex on a floor the facade does not hold keeps that floor's coordinates and is left out too.
      *
-     * @param {{id: Number, facade: Boolean}} floor
-     * @returns {Number[][][]} Each run of the pair's consecutive vertices on the floor.
+     * @returns Each run of the pair's consecutive vertices on the floor.
      */
-    getPathLatLngRuns(floor) {
-        let runs = [];
-        let run = [];
+    getPathLatLngRuns(floor: {id: number, facade?: boolean | number}): L.LatLngTuple[][] {
+        let runs: L.LatLngTuple[][] = [];
+        let run: L.LatLngTuple[] = [];
 
         for (let vertex of this.getPairPathVertices(!!floor.facade)) {
             if (vertex.floor_id === floor.id) {
@@ -240,10 +232,7 @@ export class DungeonTransport extends Icon {
         return runs.filter(latLngs => latLngs.length >= 2);
     }
 
-    /**
-     * @private
-     */
-    _rebuildPairLines() {
+    _rebuildPairLines(): void {
         let linkedDungeonTransport = this.getLinkedDungeonTransport();
         if (linkedDungeonTransport !== null) {
             if (linkedDungeonTransport.isVisible()) {
@@ -259,22 +248,17 @@ export class DungeonTransport extends Icon {
     }
 
     /**
-     * @returns {Object} The line's options, coloured by the transport's faction.
+     * @returns The line's options, coloured by the transport's faction.
      */
-    getConnectionPolylineOptions() {
-        let factionColors = c.map.dungeontransport.factionColors;
+    getConnectionPolylineOptions(): L.PolylineOptions {
+        let factionColors: Record<string, string> = c.map.dungeontransport.factionColors;
 
         return $.extend({}, c.map.dungeontransport.connectionPolylineOptions, {
             color: factionColors[this.faction] ?? factionColors.any,
         });
     }
 
-    /**
-     * @param {DungeonTransport|null} linkedDungeonTransport
-     * @returns {Object}
-     * @private
-     */
-    _getConnectionPolylineOptions(linkedDungeonTransport) {
+    _getConnectionPolylineOptions(linkedDungeonTransport: DungeonTransport | null): L.PolylineOptions {
         let options = this.getConnectionPolylineOptions();
         if (this.mouseOver || linkedDungeonTransport?.mouseOver) {
             options = $.extend({}, options, c.map.dungeontransport.connectionPolylineMouseoverOptions);
@@ -284,21 +268,16 @@ export class DungeonTransport extends Icon {
     }
 
     /**
-     * @param {DungeonTransport|null} linkedDungeonTransport
-     * @returns {Boolean} True when the line to the linked transport only goes one way, so it gets an arrowhead
-     * @private
+     * @returns True when the line to the linked transport only goes one way, so it gets an arrowhead
      */
-    _isOneWayWith(linkedDungeonTransport) {
+    _isOneWayWith(linkedDungeonTransport: DungeonTransport | null): boolean {
         return linkedDungeonTransport !== null && !this.isTwoWayWith(linkedDungeonTransport);
     }
 
     /**
-     * @param {Array} runs Lists of points, each drawn as its own line
-     * @param {DungeonTransport|null} linkedDungeonTransport
-     * @returns {L.FeatureGroup}
-     * @private
+     * @param runs Lists of points, each drawn as its own line
      */
-    _createConnectionGroup(runs, linkedDungeonTransport) {
+    _createConnectionGroup(runs: L.LatLngExpression[][], linkedDungeonTransport: DungeonTransport | null): L.FeatureGroup {
         return this.visual.createConnectionGroup(
             runs,
             this._getConnectionPolylineOptions(linkedDungeonTransport),
@@ -309,7 +288,7 @@ export class DungeonTransport extends Icon {
     /**
      * @inheritDoc
      */
-    _getDecorator() {
+    _getDecorator(): L.Layer | null {
         let linkedDungeonTransport = this.getLinkedDungeonTransport();
 
         if (this.layer === null || linkedDungeonTransport === null || linkedDungeonTransport.layer === null ||
@@ -319,7 +298,7 @@ export class DungeonTransport extends Icon {
         }
 
         return this._createConnectionGroup(
-            [[this.layer.getLatLng(), linkedDungeonTransport.layer.getLatLng()]],
+            [[this.layer.getLatLng(), (linkedDungeonTransport.layer as L.Marker).getLatLng()]],
             linkedDungeonTransport,
         );
     }
@@ -328,19 +307,18 @@ export class DungeonTransport extends Icon {
      * A transport not linked to another one on this map, such as one linked to another dungeon by its link key, draws
      * its own path. One linked to a transport that is gone draws nothing.
      *
-     * @returns {L.FeatureGroup|null} The pair's path on the current floor, when this transport draws the pair's line.
-     * @private
+     * @returns The pair's path on the current floor, when this transport draws the pair's line.
      */
-    _getPathLayer() {
+    _getPathLayer(): L.FeatureGroup | null {
         let linkedDungeonTransport = this.getLinkedDungeonTransport();
         let drawsThePath = linkedDungeonTransport === null ?
-            !(this.linked_dungeon_transport_id > 0) : this.isPairLineOwner(linkedDungeonTransport);
+            !((this.linked_dungeon_transport_id as number) > 0) : this.isPairLineOwner(linkedDungeonTransport);
 
         if (!drawsThePath || !this._getMapObjectGroup().isShown() || !this.isForCurrentFaction()) {
             return null;
         }
 
-        let runs = this.getPathLatLngRuns(getState().getCurrentFloor());
+        let runs = this.getPathLatLngRuns(getState().getCurrentFloor() as Floor);
         if (runs.length === 0) {
             return null;
         }
@@ -351,19 +329,14 @@ export class DungeonTransport extends Icon {
     /**
      * The path is drawn on floors this transport is not on, where shouldBeVisible() is false anyway, so it repeats the
      * faction filter itself.
-     *
-     * @returns {Boolean}
      */
-    isForCurrentFaction() {
+    isForCurrentFaction(): boolean {
         let faction = getState().getMapContext().getFaction();
 
         return this.faction === 'any' || faction === 'any' || this.faction === faction;
     }
 
-    /**
-     * @private
-     */
-    _rebuildPathLayer() {
+    _rebuildPathLayer(): void {
         this._cleanPathLayer();
 
         this.visual.setPathLayer(this._getPathLayer());
@@ -371,30 +344,23 @@ export class DungeonTransport extends Icon {
 
     /**
      * The transports that drew their line to this one have nothing left to draw it to.
-     *
-     * @private
      */
-    _onDeleted() {
+    _onDeleted(): void {
         this._cleanPathLayer();
 
-        Object.values(this._getMapObjectGroup().objects)
+        (Object.values(this._getMapObjectGroup().objects) as DungeonTransport[])
             .filter(dungeonTransport => dungeonTransport !== this && dungeonTransport.linked_dungeon_transport_id === this.id)
             .forEach(dungeonTransport => dungeonTransport._rebuildPairLines());
     }
 
-    /**
-     * @private
-     */
-    _cleanPathLayer() {
+    _cleanPathLayer(): void {
         this.visual.setPathLayer(null);
     }
 
     /**
      * Where clicking this transport leads in another dungeon, or null when it leads nowhere (or this map does not navigate).
-     *
-     * @returns {{dungeonName: String, floorName: String|null, url: String}|null}
      */
-    getNavigation() {
+    getNavigation(): {dungeonName: string, floorName?: string | null, url: string} | null {
         console.assert(this instanceof DungeonTransport, 'this is not a DungeonTransport', this);
 
         return getState().getMapContext().getDungeonTransportNavigation(this.id);
@@ -404,7 +370,7 @@ export class DungeonTransport extends Icon {
      * Takes the viewer to the linked transport: pans to it when it is on the floor being viewed, switches floors otherwise.
      * Without a linked transport it opens the dungeon the transport leads to, if any.
      */
-    travel() {
+    travel(): void {
         let linkedDungeonTransport = this.getLinkedDungeonTransport();
         if (linkedDungeonTransport === null) {
             let navigation = this.getNavigation();
@@ -420,29 +386,26 @@ export class DungeonTransport extends Icon {
         }
 
         let state = getState();
-        let latLng = linkedDungeonTransport.layer.getLatLng();
+        let latLng = (linkedDungeonTransport.layer as L.Marker).getLatLng();
 
-        if (linkedDungeonTransport.floor_id === state.getCurrentFloor().id) {
+        if (linkedDungeonTransport.floor_id === (state.getCurrentFloor() as Floor).id) {
             this.map.leafletMap.panTo(latLng);
         } else {
-            state.setFloorId(linkedDungeonTransport.floor_id, [latLng.lat, latLng.lng]);
+            state.setFloorId(linkedDungeonTransport.floor_id as number, [latLng.lat, latLng.lng]);
         }
     }
 
     /**
      * @inheritDoc
      */
-    onLayerInit() {
+    onLayerInit(): void {
         console.assert(this instanceof DungeonTransport, 'this is not a DungeonTransport', this);
         super.onLayerInit();
 
         this.visual.bindInteractions();
     }
 
-    /**
-     * @param {Boolean} mouseOver
-     */
-    setMouseOver(mouseOver) {
+    setMouseOver(mouseOver: boolean): void {
         this.mouseOver = mouseOver;
         this._rebuildPairLines();
     }
@@ -450,21 +413,21 @@ export class DungeonTransport extends Icon {
     /**
      * @inheritDoc
      */
-    _createVisual(map) {
+    _createVisual(map: DungeonMap): DungeonTransportVisual {
         return new DungeonTransportVisual(map, this);
     }
 
     /**
-     * @returns {String} The comment, or the icon's name when there is no comment.
+     * @returns The comment, or the icon's name when there is no comment.
      */
-    getName() {
+    getName(): string {
         return super.getDisplayText();
     }
 
     /**
      * @inheritDoc
      */
-    getDisplayText() {
+    getDisplayText(): string {
         console.assert(this instanceof DungeonTransport, 'this is not a DungeonTransport', this);
 
         let text = this.getName();
@@ -472,10 +435,10 @@ export class DungeonTransport extends Icon {
         let state = getState();
 
         if (linkedDungeonTransport !== null && linkedDungeonTransport.floor_id !== this.floor_id) {
-            let floor = state.getMapContext().getFloorById(linkedDungeonTransport.floor_id);
+            let floor = state.getMapContext().getFloorById(linkedDungeonTransport.floor_id as number) as Floor | false;
 
             if (floor !== false) {
-                return lang.get('js.dungeontransport_to_floor_label', {text: lang.get(text), floor: lang.get(floor.name)});
+                return lang.get('js.dungeontransport_to_floor_label', {text: lang.get(text), floor: lang.get(floor.name as string)});
             }
         }
 
@@ -500,18 +463,18 @@ export class DungeonTransport extends Icon {
     /**
      * @inheritDoc
      */
-    isEditable() {
+    isEditable(): boolean {
         return getState().getMapContext() instanceof MapContextMappingVersionEdit;
     }
 
-    toString() {
+    toString(): string {
         return `Transport (${this.comment === null ? '' : this.comment.substring(0, 25)})`;
     }
 
     /**
      * @inheritDoc
      */
-    cleanup() {
+    cleanup(): void {
         super.cleanup();
 
         this._cleanPathLayer();

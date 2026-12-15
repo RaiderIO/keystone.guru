@@ -11,6 +11,7 @@ export interface Floor {
     ingame_max_x: number;
     ingame_min_y: number;
     ingame_max_y: number;
+    enemy_pack_margin?: number | null;
 }
 
 export interface Vertex {
