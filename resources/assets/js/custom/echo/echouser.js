@@ -1,13 +1,15 @@
-// @ts-nocheck
 import {Signalable} from '../signalable.js';
 import {sanitizeHexColor} from '../colorutil.js';
+
+/** @typedef {import('../../types/echo.d.ts').EchoMember} EchoMember */
+/** @typedef {import('../../types/mapping.d.ts').Floor} Floor */
 
 export class EchoUser extends Signalable {
 
     /**
      *
      * @param {DungeonMap} map
-     * @param {Object} user
+     * @param {EchoMember} user
      */
     constructor(map, user) {
         super();
@@ -45,10 +47,11 @@ export class EchoUser extends Signalable {
     adjustViewportToThisUser() {
         // Only if their last center and zoom are known
         if (this.getCenter() !== null && this.getZoom() !== null) {
+            /** @type {L.LatLngTuple} */
             let center = [this.getCenter().lat, this.getCenter().lng];
 
             // If we need to change floors, do so, otherwise change immediately
-            if (this.getFloorId() !== null && this.getFloorId() !== getState().getCurrentFloor().id) {
+            if (this.getFloorId() !== null && this.getFloorId() !== /** @type {Floor} */ (getState().getCurrentFloor()).id) {
                 getState().setFloorId(this.getFloorId(), center, this.getZoom());
             } else {
                 this.map.leafletMap.setView(center, this.getZoom());

@@ -1,6 +1,7 @@
-// @ts-nocheck
 import {LiveSessionStateMessage} from '../../../message/listen/livesession/state.js';
 import {MessageHandler} from '../../messagehandler.js';
+
+/** @typedef {import('../../../../../types/echo.d.ts').LiveSessionStatePayload} LiveSessionStatePayload */
 
 /**
  * Applies every live session state broadcast, including the ones this user's own actions caused: the state is the
@@ -13,7 +14,7 @@ export class LiveSessionStateHandler extends MessageHandler {
     }
 
     /**
-     * @param {LiveSessionStateMessage} e
+     * @param {LiveSessionStatePayload} e
      */
     onReceive(e) {
         super.onReceive(e);

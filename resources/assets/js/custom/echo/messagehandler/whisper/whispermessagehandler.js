@@ -1,6 +1,7 @@
-// @ts-nocheck
 import {MessageFactory} from '../../message/messagefactory.js';
 import {MessageHandler} from '../messagehandler.js';
+
+/** @typedef {import('../../../../types/echo.d.ts').EchoPresenceChannel} EchoPresenceChannel */
 
 export class WhisperMessageHandler extends MessageHandler {
     static SIGNALS = Object.freeze({
@@ -11,13 +12,13 @@ export class WhisperMessageHandler extends MessageHandler {
     constructor(echo, message) {
         super(echo, message);
 
-        /** @type {Channel|null} */
+        /** @type {EchoPresenceChannel|null} */
         this.presenceChannel = null;
     }
 
     /**
      *
-     * @param {Channel} presenceChannel
+     * @param {EchoPresenceChannel} presenceChannel
      */
     setup(presenceChannel) {
         this.presenceChannel = presenceChannel;
@@ -73,7 +74,7 @@ export class WhisperMessageHandler extends MessageHandler {
             return null;
         }
 
-        let member = this.presenceChannel.subscription.members.get(metadata.user_id);
+        let member = /** @type {import('pusher-js').PresenceChannel} */ (this.presenceChannel.subscription).members.get(metadata.user_id);
         if (member === null || typeof member.info !== 'object' || member.info === null ||
             typeof member.info.public_key !== 'string') {
             return null;

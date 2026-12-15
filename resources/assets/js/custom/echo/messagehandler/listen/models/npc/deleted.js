@@ -1,6 +1,7 @@
-// @ts-nocheck
 import {MessageHandler} from '../../../messagehandler.js';
 import {NpcDeletedMessage} from '../../../../message/listen/models/npc/deleted.js';
+
+/** @typedef {import('../../../../../../types/echo.d.ts').ModelDeletedPayload} ModelDeletedPayload */
 
 export class NpcDeletedHandler extends MessageHandler {
 
@@ -9,11 +10,14 @@ export class NpcDeletedHandler extends MessageHandler {
     }
 
 
+    /**
+     * @param {ModelDeletedPayload} e
+     */
     onReceive(e) {
         super.onReceive(e);
-        let mapContext = getState().getMapContext();
+        let mapContext = /** @type {MapContextMappingVersion} */ (getState().getMapContext());
 
         // Remove any existing NPC
-        mapContext.removeRawNpcById(e.model.id);
+        mapContext.removeRawNpcById(e.model_id);
     }
 }

@@ -1,6 +1,7 @@
-// @ts-nocheck
 import {BrushlineDeletedMessage} from '../../../../message/listen/models/brushline/deleted.js';
 import {ModelDeletedHandler} from '../modeldeletedhandler.js';
+
+/** @typedef {import('../../../../../../types/echo.d.ts').ModelDeletedPayload} ModelDeletedPayload */
 
 export class BrushlineDeletedHandler extends ModelDeletedHandler {
 
@@ -10,7 +11,7 @@ export class BrushlineDeletedHandler extends ModelDeletedHandler {
 
     /**
      *
-     * @param {BrushlineDeletedMessage} e
+     * @param {ModelDeletedPayload} e
      */
     onReceive(e) {
         let shouldHandle = super.onReceive(e);
