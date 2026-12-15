@@ -23,7 +23,6 @@ use App\Models\Spell\SpellDispelType;
 use App\Models\Spell\SpellDungeon;
 use App\Models\Spell\SpellMechanic;
 use App\Repositories\Interfaces\CombatLog\ParsedCombatLogRepositoryInterface;
-use App\Repositories\Swoole\SpellRepositorySwoole;
 use App\Service\CombatLog\CombatLogAffixGroupResolver;
 use App\Service\CombatLog\CombatLogDataExtractionService;
 use App\Service\CombatLog\CombatLogServiceInterface;
@@ -31,7 +30,7 @@ use App\Service\CombatLog\DataExtractors\CreateMissingNpcDataExtractor;
 use App\Service\CombatLog\DataExtractors\DataExtractorInterface;
 use App\Service\CombatLog\DataExtractors\FixedDataExtractorFactory;
 use App\Service\CombatLog\DataExtractors\ImmunityBypassDataExtractor;
-use App\Service\CombatLog\DataExtractors\SpellCounter\SpellCounterReference;
+use App\Service\CombatLog\DataExtractors\SpellCounter\SpellCounterFactsCollector;
 use App\Service\CombatLog\DataExtractors\SpellCounterDataExtractor;
 use App\Service\CombatLog\DataExtractors\SpellDataExtractor;
 use App\Service\CombatLog\DataExtractors\SpellPropertyObservationBuffer;
@@ -47,6 +46,7 @@ use App\Service\CombatLog\FactSet\FactSetSpellCounterDataExtractor;
 use App\Service\CombatLog\FactSet\FactSetSpellDataDataExtractor;
 use App\Service\CombatLog\FactSet\FactSetSubprocessDataExtractor;
 use App\Service\CombatLog\FactSet\Logging\FactSetSubprocessDataExtractorLoggingInterface;
+use App\Service\CombatLog\FactSet\SpellCounterFactsPersister;
 use App\Service\CombatLog\FactSet\SpellDataFactsPersister;
 use App\Service\CombatLog\Logging\CombatLogDataExtractionServiceLoggingInterface;
 use Illuminate\Support\Carbon;
@@ -57,9 +57,9 @@ use Tests\Fixtures\Traits\CreatesDungeon;
 use Tests\TestCases\PublicTestCase;
 
 /**
- * One synthetic combat log, applied once with the facts subprocess flag off (the per-line PHP extractors, reading the
- * spell catalog) and once with it on (the committed Rust facts, read with the committed reference), each into the
- * same clean state: every row the SpellCounter facts touch, and the result's counters, must come out the same.
+ * One synthetic combat log, applied once with the facts subprocess flag off (the per-line PHP extractors) and once with
+ * it on (the committed Rust facts), each into the same clean state and the same spell catalog: every row the
+ * SpellCounter facts touch, and the result's counters, must come out the same.
  */
 #[Group('CombatLog')]
 #[Group('SpellCounterDataExtractor')]
@@ -127,31 +127,49 @@ final class SpellCounterFlagEquivalenceTest extends PublicTestCase
         $this->assertSame(SpellCounter::Shadowmeld->value, $flagOn['spells'][940_040]['counters_mask']);
         $this->assertSame(0, $flagOn['spells'][940_010]['counters_mask']);
         $this->assertSame(0, $flagOn['spells'][940_030]['counters_mask']);
+        $this->assertSame(0, $flagOn['spells'][940_011]['counters_mask']);
+        $this->assertSame(SpellCounter::Shadowmeld->value, $flagOn['spells'][940_013]['counters_mask']);
         $this->assertSame([[940_101, 940_001], [940_103, 940_005]], array_map(static fn(array $row) => [$row['npc_id'], $row['spell_id']], $flagOn['npc_spells']));
         $this->assertSame(
-            ['createdNpcSpells' => 2, 'addedSpellCounters' => 6],
+            ['createdNpcSpells' => 2, 'addedSpellCounters' => 7],
             array_intersect_key($flagOn['result'], array_flip(['addedSpellCounters', 'createdNpcSpells'])),
         );
     }
 
     #[Test]
-    public function fromCatalog_givenTheSpellsSpellDataCreatedFromTheLog_listsNoneOfThem(): void
+    public function extractData_givenTheSpellsSpellDataCreatesFromTheLog_givesThemNoColumnThatVetoesACounter(): void
     {
-        // Arrange - a spell created from a combat log must behave like one the catalog lacks, so the reference snapshot
-        // taken before the file stays exact
+        // Arrange - SpellData creates these in the same flush, before the SpellCounter apply reads the catalog
         $dungeonIds = [
             1 => $this->createDungeon(['challenge_mode_id' => 9001, 'map_id' => 9101, 'zone_id' => 9101], withMappingVersion: false)->id,
             2 => $this->createDungeon(['challenge_mode_id' => 9002, 'map_id' => 9102, 'zone_id' => 9102], withMappingVersion: false)->id,
         ];
-        $this->extract(false, $dungeonIds);
-        $createdSpells = Spell::query()->where('name', '!=', 'Existing')->whereBetween('id', [self::FIRST_SPELL_ID, self::LAST_SPELL_ID])->get()->keyBy('id');
 
         // Act
-        $reference = SpellCounterReference::fromCatalog($createdSpells);
+        $this->extract(false, $dungeonIds);
 
         // Assert
+        $createdSpells = Spell::query()->toBase()->where('name', '!=', 'Existing')->whereBetween('id', [self::FIRST_SPELL_ID, self::LAST_SPELL_ID])->get();
         $this->assertNotEmpty($createdSpells);
-        $this->assertSame([], $reference->spells);
+        $disturbingMechanics = array_map(static fn(SpellMechanic $mechanic) => $mechanic->translationKey(), SpellCounterFactsPersister::CAST_DISTURBING_MECHANICS);
+        foreach ($createdSpells as $spell) {
+            $this->assertLessThanOrEqual(0, (int)$spell->duration);
+            $this->assertNotContains($spell->mechanic, $disturbingMechanics);
+            $this->assertContains($spell->dispel_type, ['', null, SpellDispelType::Unknown->translationKey(), SpellDispelType::NotAvailable->translationKey()]);
+        }
+    }
+
+    #[Test]
+    public function definitions_givenTheCodeDefinitions_matchTheFixtureTheRustPortIsPinnedTo(): void
+    {
+        // Arrange
+        $fixture = json_decode((string)file_get_contents(base_path(sprintf('%s/spellcounter_definitions.json', dirname(self::FIXTURE)))), true, 512, JSON_THROW_ON_ERROR);
+
+        // Act
+        $definitions = SpellCounterFactsCollector::definitions();
+
+        // Assert
+        $this->assertSame($fixture, $definitions);
     }
 
     /**
@@ -161,7 +179,6 @@ final class SpellCounterFlagEquivalenceTest extends PublicTestCase
     private function extract(bool $factsSubprocess, array $dungeonIds): array
     {
         $reference = FactSetReference::fromJson((string)file_get_contents(base_path(sprintf('%s/reference.json', dirname(self::FIXTURE)))));
-        $this->assertSame(SpellCounterReference::definitionsFromCode(), $reference->spellCounter->definitions);
         foreach ([940_101, 940_102] as $npcId) {
             Npc::create([
                 'id'                => $npcId,
@@ -176,15 +193,14 @@ final class SpellCounterFlagEquivalenceTest extends PublicTestCase
         }
         $this->createExistingSpell(940_001, null);
         $this->createExistingSpell(940_003, SpellCategory::General->translationKey());
-        foreach ($reference->spellCounter->spells as $spellId => $columns) {
-            $this->createExistingSpell(
-                $spellId,
-                SpellCategory::Unknown->translationKey(),
-                $columns['duration_ms'],
-                $columns['cast_disturbing'] ? SpellMechanic::Stunned->translationKey() : null,
-                $columns['dispel_type'] === null ? '' : sprintf('%s%s', SpellDispelType::TRANSLATION_KEY_PREFIX, $columns['dispel_type']),
-            );
-        }
+        // A debuff that runs its natural duration, a loss-of-control debuff, one Cloak cannot strip, a long debuff
+        $this->createExistingSpell(940_010, SpellCategory::Unknown->translationKey(), 5000);
+        $this->createExistingSpell(940_020, SpellCategory::Unknown->translationKey(), mechanic: SpellMechanic::Stunned->translationKey());
+        $this->createExistingSpell(940_030, SpellCategory::Unknown->translationKey(), dispelType: SpellDispelType::Poison->translationKey());
+        $this->createExistingSpell(940_040, SpellCategory::Unknown->translationKey(), 20000);
+        // Two abandoned casts: one with a loss-of-control debuff on its caster, one with a debuff the catalog lacks
+        $this->createExistingSpell(940_011, SpellCategory::Unknown->translationKey());
+        $this->createExistingSpell(940_013, SpellCategory::Unknown->translationKey());
 
         $observationBuffer = new SpellPropertyObservationBuffer();
         if ($factsSubprocess) {
@@ -207,7 +223,7 @@ final class SpellCounterFlagEquivalenceTest extends PublicTestCase
             $extractors = [
                 new CreateMissingNpcDataExtractor(app(CreateMissingNpcFactsPersister::class), $reference),
                 new SpellDataExtractor(app(SpellDataFactsPersister::class), $observationBuffer, $reference),
-                new SpellCounterDataExtractor(new SpellRepositorySwoole(), $observationBuffer, $reference),
+                new SpellCounterDataExtractor($observationBuffer, $reference->blockedSpellIds),
                 new ImmunityBypassDataExtractor($observationBuffer),
             ];
         }

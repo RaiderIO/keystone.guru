@@ -1,18 +1,64 @@
-//! Port of `SpellCounterFactsCollector`: the SpellCounter facts of one combat log file.
+//! Port of `SpellCounterFactsCollector`: the SpellCounter candidates of one combat log file. The
+//! spell catalog's vetoes are applied in PHP, by `SpellCounterFactsPersister`.
 
 use std::collections::{HashMap, HashSet, VecDeque};
 
+use serde::Serialize;
 use serde_json::{Value, json};
 use wow_combat_log::{Creature, Event, Guid, SuffixData};
 
-use crate::reference::{Reference, SpellCounterDefinition, SpellCounterSpell};
+use crate::reference::Reference;
 use crate::timestamp_ms;
+
+#[derive(Debug, PartialEq, Serialize)]
+pub struct Definition {
+    pub drops_threat: bool,
+    pub property: &'static str,
+    pub trigger_aura_spell_ids: &'static [i64],
+    pub trigger_cast_spell_ids: &'static [i64],
+}
+
+/// `SpellCounterFactsCollector::definitions()`, in its order; `tests/fixtures/spellcounter_definitions.json`
+/// pins both.
+pub const DEFINITIONS: &[Definition] = &[
+    Definition {
+        drops_threat: true,
+        property: "counter_vanish",
+        trigger_aura_spell_ids: &[],
+        trigger_cast_spell_ids: &[1856],
+    },
+    Definition {
+        drops_threat: true,
+        property: "counter_shadowmeld",
+        trigger_aura_spell_ids: &[],
+        trigger_cast_spell_ids: &[58984],
+    },
+    Definition {
+        drops_threat: true,
+        property: "counter_feign_death",
+        trigger_aura_spell_ids: &[],
+        trigger_cast_spell_ids: &[5384],
+    },
+    Definition {
+        drops_threat: true,
+        property: "counter_invisibility",
+        trigger_aura_spell_ids: &[32612, 110960],
+        trigger_cast_spell_ids: &[110959, 110960],
+    },
+    Definition {
+        drops_threat: false,
+        property: "counter_cloak_of_shadows",
+        trigger_aura_spell_ids: &[31224],
+        trigger_cast_spell_ids: &[31224],
+    },
+];
 
 const EPSILON_MS: i64 = 100;
 const CAST_START_LINK_WINDOW_MS: i64 = 500;
 const C_SUPERSEDE_WINDOW_MS: i64 = 3000;
 const PENDING_CAST_MAX_AGE_MS: i64 = 15000;
 const ACTIVE_DEBUFF_MAX_AGE_MS: i64 = 300000;
+const REMOVAL_CANDIDATE_MAX_AGE_MS: i64 = 5000;
 
 const AURA_TYPE_DEBUFF: &str = "DEBUFF";
 
@@ -33,7 +79,7 @@ struct PendingCast {
     spell_id: i64,
     npc_id: i64,
     started_at: i64,
-    disturbed: bool,
+    debuff_spell_ids: Vec<i64>,
 }
 
 struct CounterCast {
@@ -45,15 +91,11 @@ struct CounterCast {
 struct DebuffRemoval {
     ts: i64,
     player_guid: String,
-    attributed_spell_id: i64,
-    removed_spell_id: i64,
-    npc_id: Option<i64>,
+    candidate: usize,
 }
 
 pub struct Collector {
     blocked_spell_ids: HashSet<i64>,
-    definitions: Vec<SpellCounterDefinition>,
-    spells: HashMap<i64, SpellCounterSpell>,
     /// Trigger cast spell id => definition index.
     definitions_by_trigger_spell_id: HashMap<i64, usize>,
     /// Trigger player buff aura spell id => definition index.
@@ -62,38 +104,33 @@ pub struct Collector {
     recent_npc_cast_starts: VecDeque<NpcCastStart>,
     pending_npc_casts: HashMap<String, PendingCast>,
     recent_counter_casts: VecDeque<CounterCast>,
-    recent_debuff_removals: Vec<DebuffRemoval>,
-    counters: Vec<Value>,
-    counter_keys: HashSet<(i64, String)>,
+    recent_debuff_removals: VecDeque<DebuffRemoval>,
+    candidates: Vec<Value>,
 }
 
 impl Collector {
     pub fn new(reference: &Reference) -> Self {
-        let definitions = reference.spell_counter.definitions.clone();
         let mut definitions_by_trigger_spell_id = HashMap::new();
         let mut definitions_by_trigger_aura_spell_id = HashMap::new();
-        for (index, definition) in definitions.iter().enumerate() {
-            for &spell_id in &definition.trigger_cast_spell_ids {
+        for (index, definition) in DEFINITIONS.iter().enumerate() {
+            for &spell_id in definition.trigger_cast_spell_ids {
                 definitions_by_trigger_spell_id.insert(spell_id, index);
             }
-            for &spell_id in &definition.trigger_aura_spell_ids {
+            for &spell_id in definition.trigger_aura_spell_ids {
                 definitions_by_trigger_aura_spell_id.insert(spell_id, index);
             }
         }
 
         Collector {
             blocked_spell_ids: reference.blocked_spell_ids.clone(),
-            definitions,
-            spells: reference.spell_counter.spells.clone(),
             definitions_by_trigger_spell_id,
             definitions_by_trigger_aura_spell_id,
             active_debuffs: HashMap::new(),
             recent_npc_cast_starts: VecDeque::new(),
             pending_npc_casts: HashMap::new(),
             recent_counter_casts: VecDeque::new(),
-            recent_debuff_removals: Vec::new(),
-            counters: Vec::new(),
-            counter_keys: HashSet::new(),
+            recent_debuff_removals: VecDeque::new(),
+            candidates: Vec::new(),
         }
     }
 
@@ -233,7 +270,7 @@ impl Collector {
 
     pub fn finish(self) -> Value {
         json!({
-            "counters": self.counters,
+            "candidates": self.candidates,
             "extractor": "spellcounter",
         })
     }
@@ -259,7 +296,7 @@ impl Collector {
                 spell_id,
                 npc_id: caster_npc_id,
                 started_at: timestamp,
-                disturbed: false,
+                debuff_spell_ids: Vec::new(),
             },
         );
         self.pending_npc_casts.retain(|_, pending_cast| {
@@ -287,30 +324,34 @@ impl Collector {
         pending_cast: &PendingCast,
         timestamp: i64,
     ) {
-        if pending_cast.disturbed || timestamp - pending_cast.started_at > PENDING_CAST_MAX_AGE_MS {
+        if timestamp - pending_cast.started_at > PENDING_CAST_MAX_AGE_MS {
             return;
         }
 
         let found = self.recent_counter_casts.iter().rev().find(|counter_cast| {
             // A counter that does not drop threat gives the NPC no reason to give up on its cast
             let supersede_gap_ms = timestamp - counter_cast.ts;
-            self.definitions[counter_cast.definition].drops_threat
+            DEFINITIONS[counter_cast.definition].drops_threat
                 && counter_cast.ts - pending_cast.started_at >= -EPSILON_MS
                 && (0..=C_SUPERSEDE_WINDOW_MS).contains(&supersede_gap_ms)
         });
-        if let Some(counter_cast) = found {
-            let definition = counter_cast.definition;
-            self.record_counter(
-                dungeon_id,
-                pending_cast.spell_id,
-                definition,
-                Some(pending_cast.npc_id),
-            );
+        if let Some(counter_cast) = found
+            && !self.blocked_spell_ids.contains(&pending_cast.spell_id)
+        {
+            // The loss-of-control debuffs among these veto it in PHP
+            self.candidates.push(json!({
+                "debuff_spell_ids": pending_cast.debuff_spell_ids,
+                "dungeon_id": dungeon_id,
+                "kind": "abandoned_cast",
+                "npc_id": pending_cast.npc_id,
+                "property": DEFINITIONS[counter_cast.definition].property,
+                "spell_id": pending_cast.spell_id,
+            }));
         }
     }
 
-    /// A counter trigger closes the backward half of the two-sided window: debuff removals seen
-    /// just before it are attributed retroactively.
+    /// A counter trigger closes the backward half of the two-sided window: every debuff removal
+    /// seen just before it is a candidate again, for this counter.
     fn handle_counter_trigger(
         &mut self,
         dungeon_id: i64,
@@ -335,18 +376,16 @@ impl Collector {
             self.recent_counter_casts.pop_front();
         }
 
-        let attributed: Vec<(i64, Option<i64>)> = self
-            .recent_debuff_removals
-            .iter()
-            .filter(|removal| {
-                removal.player_guid == player_guid
-                    && (timestamp - removal.ts).abs() <= EPSILON_MS
-                    && self.is_strippable_debuff(definition, removal.removed_spell_id)
-            })
-            .map(|removal| (removal.attributed_spell_id, removal.npc_id))
-            .collect();
-        for (spell_id, npc_id) in attributed {
-            self.record_counter(dungeon_id, spell_id, definition, npc_id);
+        for removal in &self.recent_debuff_removals {
+            if removal.player_guid == player_guid && (timestamp - removal.ts).abs() <= EPSILON_MS {
+                self.candidates.push(json!({
+                    "dungeon_id": dungeon_id,
+                    "kind": "later_counter",
+                    "property": DEFINITIONS[definition].property,
+                    "removal": removal.candidate,
+                    "ts": timestamp,
+                }));
+            }
         }
     }
 
@@ -358,16 +397,13 @@ impl Collector {
         spell_name: &str,
         timestamp: i64,
     ) {
-        // A loss-of-control debuff landing on an NPC mid-cast explains it abandoning that cast
+        // A debuff landing on an NPC mid-cast may explain it abandoning that cast, if its mechanic
+        // is loss of control
         if let Some(dest_npc_guid) = npc_creature_guid(dest_guid) {
-            let cast_disturbing = self
-                .spells
-                .get(&spell_id)
-                .is_some_and(|spell| spell.cast_disturbing);
-            if cast_disturbing
-                && let Some(pending_cast) = self.pending_npc_casts.get_mut(dest_npc_guid)
+            if let Some(pending_cast) = self.pending_npc_casts.get_mut(dest_npc_guid)
+                && !pending_cast.debuff_spell_ids.contains(&spell_id)
             {
-                pending_cast.disturbed = true;
+                pending_cast.debuff_spell_ids.push(spell_id);
             }
 
             return;
@@ -419,72 +455,43 @@ impl Collector {
             return;
         };
 
-        // Signature A attributes the fact to the NPC's cast, signature B to the debuff itself
-        let attributed_spell_id = active_debuff.linked_npc_cast_spell_id.unwrap_or(spell_id);
-        let observed_lifetime = timestamp - active_debuff.applied_at;
-
-        // The duration is that of the debuff that was actually removed
-        if let Some(duration) = self
-            .spells
-            .get(&spell_id)
-            .and_then(|spell| spell.duration_ms)
-            && observed_lifetime >= duration - EPSILON_MS
-        {
-            return;
-        }
-
-        let found = self
+        let properties: Vec<&str> = self
             .recent_counter_casts
             .iter()
             .rev()
-            .find(|counter_cast| {
+            .filter(|counter_cast| {
                 counter_cast.player_guid == player_guid
                     && (timestamp - counter_cast.ts).abs() <= EPSILON_MS
-                    && self.is_strippable_debuff(counter_cast.definition, spell_id)
             })
-            .map(|counter_cast| counter_cast.definition);
-        if let Some(definition) = found {
-            self.record_counter(
-                dungeon_id,
-                attributed_spell_id,
-                definition,
-                active_debuff.npc_id,
-            );
+            .map(|counter_cast| DEFINITIONS[counter_cast.definition].property)
+            .collect();
 
-            return;
-        }
+        // Signature A attributes the fact to the NPC's cast, signature B to the debuff itself
+        let attributed_spell_id = active_debuff.linked_npc_cast_spell_id.unwrap_or(spell_id);
+        self.candidates.push(json!({
+            "attributed_spell_id": attributed_spell_id,
+            "blocked": self.blocked_spell_ids.contains(&attributed_spell_id),
+            "dungeon_id": dungeon_id,
+            "kind": "removal",
+            "lifetime_ms": timestamp - active_debuff.applied_at,
+            "npc_id": active_debuff.npc_id,
+            "properties": properties,
+            "removed_spell_id": spell_id,
+            "signature": if active_debuff.linked_npc_cast_spell_id.is_none() { "B" } else { "A" },
+            "ts": timestamp,
+        }));
 
-        // No counter cast yet - it may still arrive within EPSILON_MS
-        self.recent_debuff_removals.push(DebuffRemoval {
+        self.recent_debuff_removals.push_back(DebuffRemoval {
             ts: timestamp,
             player_guid: player_guid.to_string(),
-            attributed_spell_id,
-            removed_spell_id: spell_id,
-            npc_id: active_debuff.npc_id,
+            candidate: self.candidates.len() - 1,
         });
-        self.recent_debuff_removals
-            .retain(|removal| timestamp - removal.ts <= EPSILON_MS);
-    }
-
-    fn record_counter(
-        &mut self,
-        dungeon_id: i64,
-        spell_id: i64,
-        definition: usize,
-        npc_id: Option<i64>,
-    ) {
-        if self.blocked_spell_ids.contains(&spell_id) {
-            return;
-        }
-
-        let property = &self.definitions[definition].property;
-        if self.counter_keys.insert((spell_id, property.clone())) {
-            self.counters.push(json!({
-                "dungeon_id": dungeon_id,
-                "npc_id": npc_id,
-                "property": property,
-                "spell_id": spell_id,
-            }));
+        while self
+            .recent_debuff_removals
+            .front()
+            .is_some_and(|removal| timestamp - removal.ts > REMOVAL_CANDIDATE_MAX_AGE_MS)
+        {
+            self.recent_debuff_removals.pop_front();
         }
     }
 
@@ -506,23 +513,6 @@ impl Collector {
         }
 
         fallback
-    }
-
-    /// Only a dispel type that positively contradicts the counter rejects.
-    fn is_strippable_debuff(&self, definition: usize, removed_spell_id: i64) -> bool {
-        let unstrippable = &self.definitions[definition].unstrippable_dispel_types;
-        if unstrippable.is_empty() {
-            return true;
-        }
-
-        match self
-            .spells
-            .get(&removed_spell_id)
-            .and_then(|spell| spell.dispel_type.as_ref())
-        {
-            Some(dispel_type) => !unstrippable.contains(dispel_type),
-            None => true,
-        }
     }
 
     fn reset_correlation_state(&mut self) {
@@ -549,4 +539,19 @@ fn npc_creature_guid<'a>(guid: &Option<Guid<'a>>) -> Option<&'a str> {
 
 fn to_string(error: impl std::fmt::Display) -> String {
     error.to_string()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::DEFINITIONS;
+
+    #[test]
+    fn definitions_match_the_php_definitions() {
+        let fixture: serde_json::Value = serde_json::from_str(include_str!(
+            "../tests/fixtures/spellcounter_definitions.json"
+        ))
+        .unwrap();
+
+        assert_eq!(fixture, serde_json::to_value(DEFINITIONS).unwrap());
+    }
 }

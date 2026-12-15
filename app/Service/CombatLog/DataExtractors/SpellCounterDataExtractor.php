@@ -4,13 +4,10 @@ namespace App\Service\CombatLog\DataExtractors;
 
 use App;
 use App\Models\Spell\KnownSpell;
-use App\Repositories\Swoole\Interfaces\SpellRepositorySwooleInterface;
 use App\Service\CombatLog\DataExtractors\Logging\SpellCounterDataExtractorLoggingInterface;
 use App\Service\CombatLog\DataExtractors\SpellCounter\SpellCounterFactsCollector;
-use App\Service\CombatLog\DataExtractors\SpellCounter\SpellCounterReference;
 use App\Service\CombatLog\Dtos\DataExtraction\DataExtractionCurrentDungeon;
 use App\Service\CombatLog\Dtos\DataExtraction\ExtractedDataResult;
-use App\Service\CombatLog\FactSet\FactSetReference;
 use App\Service\CombatLog\FactSet\SpellCounterFactsPersister;
 use Wotuu\WowCombatLog\BaseEvent;
 
@@ -19,8 +16,7 @@ use Wotuu\WowCombatLog\BaseEvent;
  * records them on the Spell that was countered.
  *
  * The facts come from {@see SpellCounterFactsCollector}; this class feeds it and has {@see SpellCounterFactsPersister}
- * apply what it found. The collector reads the spell catalog's columns from a snapshot taken on the first combat log
- * this extractor (built fresh per extraction job) reads.
+ * apply what it found, which is where the spell catalog is read.
  */
 class SpellCounterDataExtractor implements DataExtractorInterface
 {
@@ -39,13 +35,12 @@ class SpellCounterDataExtractor implements DataExtractorInterface
     private readonly SpellCounterFactsPersister $persister;
 
     /**
-     * @param FactSetReference|null $reference the blocked spells to use instead of the code's
+     * @param list<int>|null $blockedSpellIds the spells never recorded as countered, instead of the code's
      */
     public function __construct(
-        private readonly SpellRepositorySwooleInterface $spellRepository,
-        ?SpellPropertyObservationBuffer                 $sharedObservationBuffer = null,
-        private readonly ?FactSetReference              $reference = null,
-        ?SpellCounterFactsPersister                     $persister = null,
+        ?SpellPropertyObservationBuffer $sharedObservationBuffer = null,
+        private readonly ?array         $blockedSpellIds = null,
+        ?SpellCounterFactsPersister     $persister = null,
     ) {
         $this->observationBuffer        = $sharedObservationBuffer ?? new SpellPropertyObservationBuffer();
         $this->flushesObservationBuffer = $sharedObservationBuffer === null;
@@ -55,8 +50,7 @@ class SpellCounterDataExtractor implements DataExtractorInterface
     public function beforeExtract(ExtractedDataResult $result, string $combatLogFilePath): void
     {
         $this->collector ??= new SpellCounterFactsCollector(
-            SpellCounterReference::fromCatalog($this->spellRepository->getAllKeyedWithSpellDungeons()),
-            $this->reference === null ? KnownSpell::combatLogBlockedSpellIds() : $this->reference->blockedSpellIds,
+            $this->blockedSpellIds ?? KnownSpell::combatLogBlockedSpellIds(),
             App::make(SpellCounterDataExtractorLoggingInterface::class),
         );
         $this->collector->finish();

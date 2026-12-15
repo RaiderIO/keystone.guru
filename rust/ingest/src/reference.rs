@@ -15,8 +15,6 @@ struct RawReference {
     encounter_npc_ids: HashMap<String, Vec<i64>>,
     project_dungeon_ids_by_challenge_mode_id: HashMap<String, HashMap<String, i64>>,
     project_dungeon_ids_by_map_id: HashMap<String, HashMap<String, i64>>,
-    #[serde(default)]
-    spell_counter: RawSpellCounterReference,
     summoned_npc_ids: Vec<i64>,
     ui_map_id_mapping: HashMap<String, i64>,
     ui_map_ids_by_dungeon_id: HashMap<String, Vec<i64>>,
@@ -55,7 +53,6 @@ pub struct Reference {
     /// Dungeon id => the ui map ids of its floors.
     pub ui_map_ids_by_dungeon_id: HashMap<i64, HashSet<i64>>,
     pub walk_graph: WalkGraphSettings,
-    pub spell_counter: SpellCounterReference,
 }
 
 impl Reference {
@@ -81,10 +78,6 @@ impl Reference {
                 .map(|(dungeon_id, ui_map_ids)| (dungeon_id, ui_map_ids.into_iter().collect()))
                 .collect(),
             walk_graph: raw.walk_graph,
-            spell_counter: SpellCounterReference {
-                definitions: raw.spell_counter.definitions,
-                spells: int_keys(raw.spell_counter.spells)?,
-            },
         })
     }
 
@@ -144,35 +137,4 @@ fn int_keys<V>(map: HashMap<String, V>) -> Result<HashMap<i64, V>, String> {
                 .map_err(|_| format!("Invalid reference key {key}"))
         })
         .collect()
-}
-
-#[derive(Debug, Default, Deserialize)]
-struct RawSpellCounterReference {
-    definitions: Vec<SpellCounterDefinition>,
-    spells: HashMap<String, SpellCounterSpell>,
-}
-
-/// A `SpellCounterDefinitionInterface`, as `SpellCounterReference::definitionsFromCode()` writes it.
-#[derive(Debug, Default, Clone, Deserialize)]
-pub struct SpellCounterDefinition {
-    pub drops_threat: bool,
-    pub property: String,
-    pub trigger_aura_spell_ids: Vec<i64>,
-    pub trigger_cast_spell_ids: Vec<i64>,
-    pub unstrippable_dispel_types: Vec<String>,
-}
-
-/// The catalog columns of a spell that can change a SpellCounter decision.
-#[derive(Debug, Default, Clone, Deserialize)]
-pub struct SpellCounterSpell {
-    pub cast_disturbing: bool,
-    pub dispel_type: Option<String>,
-    pub duration_ms: Option<i64>,
-}
-
-/// The counter definitions in code order, and spell id => its decision-relevant columns.
-#[derive(Debug, Default, Clone)]
-pub struct SpellCounterReference {
-    pub definitions: Vec<SpellCounterDefinition>,
-    pub spells: HashMap<i64, SpellCounterSpell>,
 }

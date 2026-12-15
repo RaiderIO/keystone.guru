@@ -53,7 +53,7 @@ class DataExtractorFactory implements DataExtractorFactoryInterface
                 new NpcCharacteristicDataExtractor($this->spellRepository) :
                 new FactSetNpcCharacteristicDataExtractor($factSetExtractor, $this->spellRepository, app(NpcCharacteristicFactsPersister::class)),
             $factSetExtractor === null ?
-                new SpellCounterDataExtractor($this->spellRepository, $spellPropertyObservationBuffer) :
+                new SpellCounterDataExtractor($spellPropertyObservationBuffer) :
                 new FactSetSpellCounterDataExtractor($factSetExtractor, $spellPropertyObservationBuffer),
             new ImmunityBypassDataExtractor($spellPropertyObservationBuffer),
             $factSetExtractor ?? new WalkGraphDataExtractor($this->walkGraphFactsPersister),

@@ -6,10 +6,8 @@ use App\Models\Dungeon;
 use App\Models\Floor\Floor;
 use App\Models\Npc\Npc;
 use App\Models\Spell\KnownSpell;
-use App\Repositories\Swoole\Interfaces\SpellRepositorySwooleInterface;
 use App\Service\CombatLog\CombatLogDataExtractionService;
 use App\Service\CombatLog\CombatLogGameVersionResolver;
-use App\Service\CombatLog\DataExtractors\SpellCounter\SpellCounterReference;
 use App\Service\CombatLog\DataExtractors\WalkGraph\WalkGraphSettings;
 use App\Service\CombatLog\Filters\UnitDefeatedFilter;
 
@@ -68,7 +66,6 @@ class FactSetReferenceFactory
             Floor::UI_MAP_ID_MAPPING,
             WalkGraphSettings::fromConfig(),
             CombatLogDataExtractionService::SUMMONED_NPC_IDS,
-            SpellCounterReference::fromCatalog(app(SpellRepositorySwooleInterface::class)->getAllKeyedWithSpellDungeons()),
         );
     }
 

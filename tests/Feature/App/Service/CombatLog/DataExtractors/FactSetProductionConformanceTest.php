@@ -3,16 +3,12 @@
 namespace Tests\Feature\App\Service\CombatLog\DataExtractors;
 
 use App\Models\GameVersion\GameVersion;
-use App\Models\Spell\Spell;
-use App\Models\Spell\SpellDispelType;
-use App\Models\Spell\SpellMechanic;
 use App\Repositories\Database\CombatLog\CombatLogEncounterObservationRepository;
 use App\Repositories\Database\CombatLog\CombatLogNpcWorthObservationRepository;
 use App\Repositories\Database\CombatLog\CombatLogPullObservationRepository;
 use App\Repositories\Database\CombatLog\CombatLogWalkGraphContributionRepository;
 use App\Repositories\Interfaces\CombatLog\ParsedCombatLogRepositoryInterface;
 use App\Repositories\Swoole\Interfaces\SpellRepositorySwooleInterface;
-use App\Repositories\Swoole\SpellRepositorySwoole;
 use App\Service\CombatLog\CombatLogActivityEventServiceInterface;
 use App\Service\CombatLog\CombatLogAffixGroupResolver;
 use App\Service\CombatLog\CombatLogDataExtractionService;
@@ -32,7 +28,6 @@ use App\Service\CombatLog\DataExtractors\NpcCharacteristicDataExtractor;
 use App\Service\CombatLog\DataExtractors\NpcWorth\NpcWorthFacts;
 use App\Service\CombatLog\DataExtractors\NpcWorthDataExtractor;
 use App\Service\CombatLog\DataExtractors\SpellCounter\SpellCounterFacts;
-use App\Service\CombatLog\DataExtractors\SpellCounter\SpellCounterReference;
 use App\Service\CombatLog\DataExtractors\SpellCounterDataExtractor;
 use App\Service\CombatLog\DataExtractors\SpellData\SpellDataFacts;
 use App\Service\CombatLog\DataExtractors\SpellDataExtractor;
@@ -104,7 +99,7 @@ final class FactSetProductionConformanceTest extends PublicTestCase
             new CreateMissingNpcDataExtractor($this->createCreateMissingNpcPersister($captured), $reference),
             new SpellDataExtractor($this->createSpellDataPersister($captured), null, $reference),
             new NpcCharacteristicDataExtractor(app(SpellRepositorySwooleInterface::class), $this->createNpcCharacteristicPersister($captured)),
-            new SpellCounterDataExtractor(new SpellRepositorySwoole(), null, $reference, $this->createSpellCounterPersister($captured)),
+            new SpellCounterDataExtractor(null, $reference->blockedSpellIds, $this->createSpellCounterPersister($captured)),
             new WalkGraphDataExtractor($this->createWalkGraphPersister($captured)),
             new EncounterMechanicDataExtractor($this->createEncounterMechanicPersister($captured), $reference),
             new NpcWorthDataExtractor($this->createNpcWorthPersister($captured), $reference),
@@ -118,12 +113,9 @@ final class FactSetProductionConformanceTest extends PublicTestCase
         );
 
         try {
-            $this->createSpellCounterReferenceSpells($reference->spellCounter);
-
             // Act
             $service->extractData($logPath, true);
         } finally {
-            Spell::query()->whereIn('id', array_keys($reference->spellCounter->spells))->delete();
             unlink($logPath);
         }
 
@@ -144,7 +136,7 @@ final class FactSetProductionConformanceTest extends PublicTestCase
         $spellCounter = $captured[SpellCounterFacts::EXTRACTOR];
         $this->assertInstanceOf(SpellCounterFacts::class, $spellCounter);
         $syntheticDungeonIds = [$first->id => 1, $second->id => 2, $retail->id => 3, $classic->id => 4];
-        $counterRows         = $spellCounter->counters;
+        $counterRows         = $spellCounter->candidates;
         foreach ($counterRows as $index => $row) {
             $counterRows[$index]['dungeon_id'] = $syntheticDungeonIds[$row['dungeon_id']] ?? -1;
         }
@@ -354,24 +346,5 @@ final class FactSetProductionConformanceTest extends PublicTestCase
                 $this->captured[SpellCounterFacts::EXTRACTOR] = $facts;
             }
         };
-    }
-
-    /**
-     * The spells whose columns the reference lists, in the catalog the production path reads them from.
-     */
-    private function createSpellCounterReferenceSpells(SpellCounterReference $reference): void
-    {
-        foreach ($reference->spells as $spellId => $columns) {
-            Spell::create([
-                'id'           => $spellId,
-                'dispel_type'  => $columns['dispel_type'] === null ? SpellDispelType::Unknown->translationKey() : sprintf('%s%s', SpellDispelType::TRANSLATION_KEY_PREFIX, $columns['dispel_type']),
-                'mechanic'     => $columns['cast_disturbing'] ? SpellMechanic::Stunned->translationKey() : null,
-                'duration'     => $columns['duration_ms'],
-                'icon_name'    => '',
-                'name'         => 'Reference',
-                'schools_mask' => 1,
-                'aura'         => false,
-            ]);
-        }
     }
 }

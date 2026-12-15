@@ -4,7 +4,7 @@ namespace App\Service\CombatLog\DataExtractors\Logging;
 
 interface SpellCounterDataExtractorLoggingInterface
 {
-    public function extractDataDetectedSpellCounter(string $signature, int $spellId, string $property, string $playerGuid): void;
+    public function extractDataDetectedSpellCounter(string $signature, int $spellId, string $property): void;
 
     public function extractDataCounterAlreadyQueued(int $spellId, string $property): void;
 
@@ -12,7 +12,7 @@ interface SpellCounterDataExtractorLoggingInterface
 
     public function extractDataDebuffNotStrippableByCounter(int $spellId, string $property, string $dispelType): void;
 
-    public function extractDataAbandonedCastWasDisturbed(string $casterGuid, int $spellId): void;
+    public function extractDataAbandonedCastWasDisturbed(int $npcId, int $spellId): void;
 
     public function extractDataAbandonedCastHasNoCounterInWindow(string $casterGuid, int $spellId): void;
 

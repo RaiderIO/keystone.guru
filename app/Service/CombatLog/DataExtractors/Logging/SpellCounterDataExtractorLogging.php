@@ -6,7 +6,7 @@ use App\Logging\StructuredLogging;
 
 class SpellCounterDataExtractorLogging extends StructuredLogging implements SpellCounterDataExtractorLoggingInterface
 {
-    public function extractDataDetectedSpellCounter(string $signature, int $spellId, string $property, string $playerGuid): void
+    public function extractDataDetectedSpellCounter(string $signature, int $spellId, string $property): void
     {
         $this->info(__METHOD__, get_defined_vars());
     }
@@ -26,7 +26,7 @@ class SpellCounterDataExtractorLogging extends StructuredLogging implements Spel
         $this->debug(__METHOD__, get_defined_vars());
     }
 
-    public function extractDataAbandonedCastWasDisturbed(string $casterGuid, int $spellId): void
+    public function extractDataAbandonedCastWasDisturbed(int $npcId, int $spellId): void
     {
         $this->debug(__METHOD__, get_defined_vars());
     }

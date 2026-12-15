@@ -496,7 +496,7 @@ final class FactSetSubprocessDataExtractorTest extends PublicTestCase
     {
         // Arrange - a stand-in binary that writes its arguments as an NPC row's only spell
         $binary = $this->createBinary(<<<'SH'
-            printf '{"createmissingnpc":{"extractor":"createmissingnpc","npc_sightings":[{"dungeon_id":1,"has_owner":true,"name":"N","npc_id":7}]},"encountermechanic":{"encounter_observations":[{"affix_ids":null,"data":"{}","dungeon_id":1,"duration_ms":5,"encounter_id":8001,"key_level":null,"success":false}],"extractor":"encountermechanic"},"npccharacteristic":{"aura_sightings":[{"npc_id":7,"spell_id":5}],"extractor":"npccharacteristic"},"npcworth":{"extractor":"npcworth","npc_worth_observations":[{"affix_ids":null,"damage_done":0,"damage_taken":0,"dungeon_id":1,"engaged_ms":0,"key_level":null,"killed_damage_taken":0,"killed_max_hp":0,"max_hp":0,"npc_id":1,"player_deaths":0,"run_index":0,"spells":{"args":"%s"},"units_engaged":0,"units_killed":0,"units_seen":1,"units_summoned":0}],"pull_observations":[]},"spellcounter":{"counters":[{"dungeon_id":1,"npc_id":null,"property":"counter_vanish","spell_id":5}],"extractor":"spellcounter"},"spelldata":{"extractor":"spelldata","npc_spell_candidates":[{"dungeon_id":1,"npc_id":7,"spell_id":5}],"schools_mask_repairs":[{"schools_mask":32,"spell_id":5}],"spell_dungeon_candidates":[{"dungeon_id":1,"spell_id":5}],"spell_properties":[{"property":"aura","spell_id":5}],"spells":[{"name":"S","schools_mask":32,"spell_id":5}]},"version":1,"walkgraph":{"extractor":"walkgraph","walk_graph_contributions":[{"edge_count":1,"edges":[8796097216512],"ui_map_id":2096}]}}\n' "$1 $2 $4 $5"
+            printf '{"createmissingnpc":{"extractor":"createmissingnpc","npc_sightings":[{"dungeon_id":1,"has_owner":true,"name":"N","npc_id":7}]},"encountermechanic":{"encounter_observations":[{"affix_ids":null,"data":"{}","dungeon_id":1,"duration_ms":5,"encounter_id":8001,"key_level":null,"success":false}],"extractor":"encountermechanic"},"npccharacteristic":{"aura_sightings":[{"npc_id":7,"spell_id":5}],"extractor":"npccharacteristic"},"npcworth":{"extractor":"npcworth","npc_worth_observations":[{"affix_ids":null,"damage_done":0,"damage_taken":0,"dungeon_id":1,"engaged_ms":0,"key_level":null,"killed_damage_taken":0,"killed_max_hp":0,"max_hp":0,"npc_id":1,"player_deaths":0,"run_index":0,"spells":{"args":"%s"},"units_engaged":0,"units_killed":0,"units_seen":1,"units_summoned":0}],"pull_observations":[]},"spellcounter":{"candidates":[{"debuff_spell_ids":[6],"dungeon_id":1,"kind":"abandoned_cast","npc_id":7,"property":"counter_vanish","spell_id":5}],"extractor":"spellcounter"},"spelldata":{"extractor":"spelldata","npc_spell_candidates":[{"dungeon_id":1,"npc_id":7,"spell_id":5}],"schools_mask_repairs":[{"schools_mask":32,"spell_id":5}],"spell_dungeon_candidates":[{"dungeon_id":1,"spell_id":5}],"spell_properties":[{"property":"aura","spell_id":5}],"spells":[{"name":"S","schools_mask":32,"spell_id":5}]},"version":1,"walkgraph":{"extractor":"walkgraph","walk_graph_contributions":[{"edge_count":1,"edges":[8796097216512],"ui_map_id":2096}]}}\n' "$1 $2 $4 $5"
             SH);
 
         try {
@@ -512,7 +512,7 @@ final class FactSetSubprocessDataExtractorTest extends PublicTestCase
             $this->assertSame([['schools_mask' => 32, 'spell_id' => 5]], $facts->spellData->schoolsMaskRepairs);
             $this->assertSame([['dungeon_id' => 1, 'spell_id' => 5]], $facts->spellData->spellDungeonCandidates);
             $this->assertSame([['dungeon_id' => 1, 'npc_id' => 7, 'spell_id' => 5]], $facts->spellData->npcSpellCandidates);
-            $this->assertSame([['dungeon_id' => 1, 'npc_id' => null, 'property' => 'counter_vanish', 'spell_id' => 5]], $facts->spellCounter->counters);
+            $this->assertSame([['debuff_spell_ids' => [6], 'dungeon_id' => 1, 'kind' => 'abandoned_cast', 'npc_id' => 7, 'property' => 'counter_vanish', 'spell_id' => 5]], $facts->spellCounter->candidates);
             $this->assertSame([['property' => 'aura', 'spell_id' => 5]], $facts->spellData->spellProperties);
             $this->assertSame([['npc_id' => 7, 'spell_id' => 5]], $facts->npcCharacteristic->auraSightings);
         } finally {
@@ -907,7 +907,7 @@ final class FactSetSubprocessDataExtractorTest extends PublicTestCase
             new EncounterMechanicFacts([]),
             new CreateMissingNpcFacts([['dungeon_id' => $dungeonId, 'has_owner' => false, 'name' => 'Sighted', 'npc_id' => self::SIGHTED_NPC_ID]]),
             new SpellDataFacts([], [], [], [], [['property' => SpellProperty::Debuff->value, 'spell_id' => self::KNOWN_SPELL_ID]]),
-            spellCounter: new SpellCounterFacts([['dungeon_id' => $dungeonId, 'npc_id' => self::SIGHTED_NPC_ID, 'property' => SpellProperty::CounterVanish->value, 'spell_id' => self::KNOWN_SPELL_ID]]),
+            spellCounter: new SpellCounterFacts([$this->removalCandidate($dungeonId, self::SIGHTED_NPC_ID, self::KNOWN_SPELL_ID, [SpellProperty::CounterVanish->value])]),
         );
         $extractor           = $this->createExtractor($factSet, new ArrayObject());
         $observationBuffer   = new SpellPropertyObservationBuffer();
@@ -1002,35 +1002,77 @@ final class FactSetSubprocessDataExtractorTest extends PublicTestCase
     {
         // Arrange
         $facts = [
-            'counters' => [
-                ['dungeon_id' => 1, 'npc_id' => null, 'property' => SpellProperty::CounterVanish->value, 'spell_id' => 1],
-                ['dungeon_id' => 1, 'npc_id' => 2, 'property' => SpellProperty::Debuff->value, 'spell_id' => 1],
+            'candidates' => [
+                $this->removalCandidate(1, null, 1, [SpellProperty::CounterVanish->value]),
+                $this->removalCandidate(1, 2, 1, [SpellProperty::Debuff->value]),
             ],
             'extractor' => SpellCounterFacts::EXTRACTOR,
         ];
 
         // Assert
         $this->expectException(UnexpectedValueException::class);
-        $this->expectExceptionMessage('counters row 1 is malformed');
+        $this->expectExceptionMessage('candidates row 1 is malformed');
 
         // Act
         SpellCounterFacts::fromArray($facts);
     }
 
     #[Test]
-    public function fromArray_givenACounterWithoutAnNpcKey_throws(): void
+    public function fromArray_givenARemovalWithoutAnNpcKey_throws(): void
+    {
+        // Arrange
+        $removal = $this->removalCandidate(1, null, 1, []);
+        unset($removal['npc_id']);
+        $facts = [
+            'candidates' => [$removal],
+            'extractor'  => SpellCounterFacts::EXTRACTOR,
+        ];
+
+        // Assert
+        $this->expectException(UnexpectedValueException::class);
+        $this->expectExceptionMessage('candidates row 0 is malformed');
+
+        // Act
+        SpellCounterFacts::fromArray($facts);
+    }
+
+    #[Test]
+    public function fromArray_givenALaterCounterOfARowThatIsNoRemoval_throws(): void
     {
         // Arrange
         $facts = [
-            'counters'  => [['dungeon_id' => 1, 'property' => SpellProperty::CounterVanish->value, 'spell_id' => 1]],
+            'candidates' => [
+                ['debuff_spell_ids' => [], 'dungeon_id' => 1, 'kind' => SpellCounterFacts::KIND_ABANDONED_CAST, 'npc_id' => 2, 'property' => SpellProperty::CounterVanish->value, 'spell_id' => 1],
+                ['dungeon_id' => 1, 'kind' => SpellCounterFacts::KIND_LATER_COUNTER, 'property' => SpellProperty::CounterVanish->value, 'removal' => 0, 'ts' => 1],
+            ],
             'extractor' => SpellCounterFacts::EXTRACTOR,
         ];
 
         // Assert
         $this->expectException(UnexpectedValueException::class);
-        $this->expectExceptionMessage('counters row 0 is malformed');
+        $this->expectExceptionMessage('candidates row 1 is malformed');
 
         // Act
         SpellCounterFacts::fromArray($facts);
+    }
+
+    /**
+     * @param  list<string>         $properties
+     * @return array<string, mixed>
+     */
+    private function removalCandidate(int $dungeonId, ?int $npcId, int $spellId, array $properties): array
+    {
+        return [
+            'attributed_spell_id' => $spellId,
+            'blocked'             => false,
+            'dungeon_id'          => $dungeonId,
+            'kind'                => SpellCounterFacts::KIND_REMOVAL,
+            'lifetime_ms'         => 1,
+            'npc_id'              => $npcId,
+            'properties'          => $properties,
+            'removed_spell_id'    => $spellId,
+            'signature'           => 'B',
+            'ts'                  => 1,
+        ];
     }
 }

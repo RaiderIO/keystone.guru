@@ -3,6 +3,8 @@
 namespace App\Service\CombatLog\DataExtractors\SpellCounter;
 
 use App\Service\CombatLog\DataExtractors\Logging\SpellCounterDataExtractorLoggingInterface;
+use App\Service\CombatLog\DataExtractors\SpellCounters\SpellCounterDefinitionInterface;
+use App\Service\CombatLog\DataExtractors\SpellCounters\SpellCounterDefinitions;
 use Wotuu\WowCombatLog\BaseEvent;
 use Wotuu\WowCombatLog\CombatEvents\CombatLogEvent;
 use Wotuu\WowCombatLog\CombatEvents\Prefixes\Range;
@@ -23,9 +25,9 @@ use Wotuu\WowCombatLog\SpecialEvents\UnitDied;
 use Wotuu\WowCombatLog\SpecialEvents\ZoneChange;
 
 /**
- * The SpellCounter facts of one combat log file, line by line, from plain data alone: the "spell counter" tricks - a
- * player using a counter ability (Rogue Vanish, Night Elf Shadowmeld, Hunter Feign Death, Mage Invisibility, Rogue
- * Cloak of Shadows) to make an incoming NPC ability fizzle.
+ * The SpellCounter candidates of one combat log file, line by line, from plain data alone: the "spell counter" tricks
+ * - a player using a counter ability (Rogue Vanish, Night Elf Shadowmeld, Hunter Feign Death, Mage Invisibility,
+ * Rogue Cloak of Shadows) to make an incoming NPC ability fizzle.
  *
  * A counter is triggered by its own SPELL_CAST_SUCCESS, by a player buff SPELL_AURA_APPLIED, or by both - see
  * SpellCounterDefinitionInterface::getTriggerAuraSpellIds(). Three signatures are recognized from there:
@@ -38,9 +40,13 @@ use Wotuu\WowCombatLog\SpecialEvents\ZoneChange;
  *   a counter trigger, with no other explanation (no fail, no interrupt, no death, no loss-of-control debuff on the
  *   caster). Only counters that drop threat can produce this signature.
  *
- * Every window is measured in log time.
+ * Every window is measured in log time. What the spell catalog decides - a debuff that ran its natural duration, a
+ * loss-of-control debuff that explains an abandoned cast, a dispel type a counter cannot strip - is left to
+ * {@see \App\Service\CombatLog\FactSet\SpellCounterFactsPersister}, so the facts are every candidate, in the order the
+ * lines produced them.
  *
- * @phpstan-import-type DefinitionRow from SpellCounterReference
+ * @phpstan-type DefinitionRow array{drops_threat: bool, property: string, trigger_aura_spell_ids: list<int>, trigger_cast_spell_ids: list<int>}
+ * @phpstan-import-type CandidateRow from SpellCounterFacts
  */
 final class SpellCounterFactsCollector
 {
@@ -64,6 +70,12 @@ final class SpellCounterFactsCollector
     /** @var int Debuffs older than this are pruned; no counter is attributed to them. */
     public const int ACTIVE_DEBUFF_MAX_AGE_MS = 300000;
 
+    /**
+     * Removals older than this are not matched to a later counter trigger. The persister prunes the removals it waits
+     * on by EPSILON_MS itself; this only bounds the list, for logs whose timestamps never step back this far.
+     */
+    public const int REMOVAL_CANDIDATE_MAX_AGE_MS = 5000;
+
     /** @var array<int, true> */
     private readonly array $blockedSpellIds;
 
@@ -79,7 +91,7 @@ final class SpellCounterFactsCollector
     /** @var list<array{ts: int, npcId: int, spellId: int, spellName: string}> */
     private array $recentNpcCastStarts = [];
 
-    /** @var array<string, array{spellId: int, npcId: int, startedAt: int, disturbed: bool}> caster guid => its in-flight cast */
+    /** @var array<string, array{spellId: int, npcId: int, startedAt: int, debuffSpellIds: array<int, true>}> caster guid => its in-flight cast */
     private array $pendingNpcCasts = [];
 
     /** @var list<array{ts: int, playerGuid: string, definition: DefinitionRow}> */
@@ -88,18 +100,17 @@ final class SpellCounterFactsCollector
     /**
      * Debuff removals seen *before* the counter cast that caused them - the backward half of the two-sided window.
      *
-     * @var list<array{ts: int, playerGuid: string, attributedSpellId: int, removedSpellId: int, npcId: int|null, signature: string}>
+     * @var list<array{ts: int, playerGuid: string, candidate: int}>
      */
     private array $recentDebuffRemovals = [];
 
-    /** @var array<string, array{dungeon_id: int, npc_id: int|null, property: string, spell_id: int}> */
-    private array $counters = [];
+    /** @var list<CandidateRow> */
+    private array $candidates = [];
 
     /**
      * @param list<int> $blockedSpellIds spells never recorded as countered
      */
     public function __construct(
-        private readonly SpellCounterReference                      $reference,
         array                                                       $blockedSpellIds,
         private readonly ?SpellCounterDataExtractorLoggingInterface $log = null,
     ) {
@@ -107,7 +118,7 @@ final class SpellCounterFactsCollector
 
         $byTriggerSpellId     = [];
         $byTriggerAuraSpellId = [];
-        foreach ($reference->definitions as $definition) {
+        foreach (self::definitions() as $definition) {
             foreach ($definition['trigger_cast_spell_ids'] as $spellId) {
                 $byTriggerSpellId[$spellId] = $definition;
             }
@@ -215,17 +226,35 @@ final class SpellCounterFactsCollector
     }
 
     /**
-     * The facts so far; the collector starts over for the next file. Detections survive a run boundary within the
+     * The facts so far; the collector starts over for the next file. Candidates survive a run boundary within the
      * file, the correlation state does not.
      */
     public function finish(): SpellCounterFacts
     {
-        $facts = new SpellCounterFacts(array_values($this->counters));
+        $facts = new SpellCounterFacts($this->candidates);
 
-        $this->counters = [];
+        $this->candidates = [];
         $this->resetCorrelationState();
 
         return $facts;
+    }
+
+    /**
+     * The counter definitions as plain data, in {@see SpellCounterDefinitions::all()} order. The Rust port holds the
+     * same list; `rust/ingest/tests/fixtures/spellcounter_definitions.json` pins both to it.
+     *
+     * @return list<DefinitionRow>
+     */
+    public static function definitions(): array
+    {
+        return array_values(SpellCounterDefinitions::all()
+            ->map(static fn(SpellCounterDefinitionInterface $definition) => [
+                'drops_threat'           => $definition->dropsThreat(),
+                'property'               => $definition->getProperty()->value,
+                'trigger_aura_spell_ids' => array_values(array_map(intval(...), $definition->getTriggerAuraSpellIds())),
+                'trigger_cast_spell_ids' => array_values(array_map(intval(...), $definition->getTriggerCastSpellIds())),
+            ])
+            ->all());
     }
 
     /**
@@ -239,10 +268,10 @@ final class SpellCounterFactsCollector
         }
 
         $this->pendingNpcCasts[$casterGuid] = [
-            'spellId'   => $spellId,
-            'npcId'     => $casterNpcId,
-            'startedAt' => $timestamp,
-            'disturbed' => false,
+            'spellId'        => $spellId,
+            'npcId'          => $casterNpcId,
+            'startedAt'      => $timestamp,
+            'debuffSpellIds' => [],
         ];
         $this->pendingNpcCasts = array_filter(
             $this->pendingNpcCasts,
@@ -259,19 +288,13 @@ final class SpellCounterFactsCollector
     }
 
     /**
-     * A cast that never resolved counts as countered only when nothing else explains it and a counter cast happened
-     * while it was in flight.
+     * A cast that never resolved is a candidate when a counter cast happened while it was in flight; a
+     * loss-of-control debuff among the ones that landed on the caster meanwhile vetoes it at apply.
      *
-     * @param array{spellId: int, npcId: int, startedAt: int, disturbed: bool} $pendingCast
+     * @param array{spellId: int, npcId: int, startedAt: int, debuffSpellIds: array<int, true>} $pendingCast
      */
     private function resolveAbandonedCast(int $dungeonId, string $casterGuid, array $pendingCast, int $timestamp): void
     {
-        if ($pendingCast['disturbed']) {
-            $this->log?->extractDataAbandonedCastWasDisturbed($casterGuid, $pendingCast['spellId']);
-
-            return;
-        }
-
         $ageMs = $timestamp - $pendingCast['startedAt'];
         if ($ageMs > self::PENDING_CAST_MAX_AGE_MS) {
             $this->log?->extractDataAbandonedCastTooOld($casterGuid, $pendingCast['spellId'], $ageMs);
@@ -296,7 +319,16 @@ final class SpellCounterFactsCollector
                 continue;
             }
 
-            $this->recordCounter($dungeonId, 'C', $pendingCast['spellId'], $counterCast['definition'], $counterCast['playerGuid'], $pendingCast['npcId']);
+            if (!isset($this->blockedSpellIds[$pendingCast['spellId']])) {
+                $this->candidates[] = [
+                    'debuff_spell_ids' => array_keys($pendingCast['debuffSpellIds']),
+                    'dungeon_id'       => $dungeonId,
+                    'kind'             => SpellCounterFacts::KIND_ABANDONED_CAST,
+                    'npc_id'           => $pendingCast['npcId'],
+                    'property'         => $counterCast['definition']['property'],
+                    'spell_id'         => $pendingCast['spellId'],
+                ];
+            }
 
             return;
         }
@@ -305,8 +337,8 @@ final class SpellCounterFactsCollector
     }
 
     /**
-     * A counter trigger - its own cast, or the buff aura marking the moment it takes effect - closes the backward
-     * half of the two-sided window: debuff removals seen just before it are attributed retroactively.
+     * A counter trigger closes the backward half of the two-sided window: every debuff removal seen just before it
+     * is a candidate again, for this counter.
      *
      * @param array<int, DefinitionRow> $definitionsBySpellId
      */
@@ -325,30 +357,27 @@ final class SpellCounterFactsCollector
         $this->recentCounterCasts = $this->pruneByAge($this->recentCounterCasts, $timestamp, self::C_SUPERSEDE_WINDOW_MS);
 
         foreach ($this->recentDebuffRemovals as $debuffRemoval) {
-            if ($debuffRemoval['playerGuid'] !== $playerGuid) {
+            if ($debuffRemoval['playerGuid'] !== $playerGuid || abs($timestamp - $debuffRemoval['ts']) > self::EPSILON_MS) {
                 continue;
             }
 
-            if (abs($timestamp - $debuffRemoval['ts']) > self::EPSILON_MS) {
-                continue;
-            }
-
-            if (!$this->isStrippableDebuff($definition, $debuffRemoval['removedSpellId'])) {
-                continue;
-            }
-
-            $this->recordCounter($dungeonId, $debuffRemoval['signature'], $debuffRemoval['attributedSpellId'], $definition, $playerGuid, $debuffRemoval['npcId']);
+            $this->candidates[] = [
+                'dungeon_id' => $dungeonId,
+                'kind'       => SpellCounterFacts::KIND_LATER_COUNTER,
+                'property'   => $definition['property'],
+                'removal'    => $debuffRemoval['candidate'],
+                'ts'         => $timestamp,
+            ];
         }
     }
 
     private function handleDebuffApplied(?Guid $sourceGuid, ?Guid $destGuid, int $spellId, string $spellName, int $timestamp): void
     {
-        // A loss-of-control debuff landing on an NPC mid-cast is a possible explanation for it abandoning that cast.
-        // Plain damage/utility debuffs land on trash near-constantly and are not disqualifying.
+        // A debuff landing on an NPC mid-cast may explain it abandoning that cast, if its mechanic is loss of control
         $destNpcGuid = $this->npcCreatureGuid($destGuid);
         if ($destNpcGuid !== null) {
-            if (isset($this->pendingNpcCasts[$destNpcGuid]) && ($this->reference->spells[$spellId]['cast_disturbing'] ?? false)) {
-                $this->pendingNpcCasts[$destNpcGuid]['disturbed'] = true;
+            if (isset($this->pendingNpcCasts[$destNpcGuid])) {
+                $this->pendingNpcCasts[$destNpcGuid]['debuffSpellIds'][$spellId] = true;
             }
 
             return;
@@ -376,6 +405,10 @@ final class SpellCounterFactsCollector
         );
     }
 
+    /**
+     * A removal is a candidate for each counter triggered just before it (newest first), and stays one for a counter
+     * triggered just after it.
+     */
     private function handleDebuffRemoved(int $dungeonId, string $playerGuid, int $spellId, int $timestamp): void
     {
         $activeDebuffKey = $this->activeDebuffKey($playerGuid, $spellId);
@@ -387,78 +420,34 @@ final class SpellCounterFactsCollector
 
         unset($this->activeDebuffs[$activeDebuffKey]);
 
-        // Signature A attributes the fact to the NPC's cast, signature B to the debuff itself
-        $attributedSpellId = $activeDebuff['linkedNpcCastSpellId'] ?? $spellId;
-        $signature         = $activeDebuff['linkedNpcCastSpellId'] === null ? 'B' : 'A';
-        $observedLifetime  = $timestamp - $activeDebuff['appliedAt'];
-
-        // The duration is that of the debuff that was actually removed, not of the cast it is attributed to
-        $duration = $this->reference->spells[$spellId]['duration_ms'] ?? null;
-        if ($duration !== null && $observedLifetime >= $duration - self::EPSILON_MS) {
-            $this->log?->extractDataDebuffExpiredNaturally($spellId, $observedLifetime, $duration);
-
-            return;
-        }
-
+        $properties = [];
         foreach (array_reverse($this->recentCounterCasts) as $counterCast) {
-            if ($counterCast['playerGuid'] !== $playerGuid) {
-                continue;
+            if ($counterCast['playerGuid'] === $playerGuid && abs($timestamp - $counterCast['ts']) <= self::EPSILON_MS) {
+                $properties[] = $counterCast['definition']['property'];
             }
-
-            if (abs($timestamp - $counterCast['ts']) > self::EPSILON_MS) {
-                continue;
-            }
-
-            if (!$this->isStrippableDebuff($counterCast['definition'], $spellId)) {
-                continue;
-            }
-
-            $this->recordCounter($dungeonId, $signature, $attributedSpellId, $counterCast['definition'], $playerGuid, $activeDebuff['npcId']);
-
-            return;
         }
 
-        // No counter cast yet - it may still arrive within EPSILON_MS
+        // Signature A attributes the fact to the NPC's cast, signature B to the debuff itself
+        $attributedSpellId  = $activeDebuff['linkedNpcCastSpellId'] ?? $spellId;
+        $this->candidates[] = [
+            'attributed_spell_id' => $attributedSpellId,
+            'blocked'             => isset($this->blockedSpellIds[$attributedSpellId]),
+            'dungeon_id'          => $dungeonId,
+            'kind'                => SpellCounterFacts::KIND_REMOVAL,
+            'lifetime_ms'         => $timestamp - $activeDebuff['appliedAt'],
+            'npc_id'              => $activeDebuff['npcId'],
+            'properties'          => $properties,
+            'removed_spell_id'    => $spellId,
+            'signature'           => $activeDebuff['linkedNpcCastSpellId'] === null ? 'B' : 'A',
+            'ts'                  => $timestamp,
+        ];
+
         $this->recentDebuffRemovals[] = [
-            'ts'                => $timestamp,
-            'playerGuid'        => $playerGuid,
-            'attributedSpellId' => $attributedSpellId,
-            'removedSpellId'    => $spellId,
-            'npcId'             => $activeDebuff['npcId'],
-            'signature'         => $signature,
+            'ts'         => $timestamp,
+            'playerGuid' => $playerGuid,
+            'candidate'  => count($this->candidates) - 1,
         ];
-        $this->recentDebuffRemovals = array_values(array_filter(
-            $this->recentDebuffRemovals,
-            static fn(array $debuffRemoval) => $timestamp - $debuffRemoval['ts'] <= self::EPSILON_MS,
-        ));
-    }
-
-    /**
-     * @param DefinitionRow $definition
-     */
-    private function recordCounter(int $dungeonId, string $signature, int $spellId, array $definition, string $playerGuid, ?int $npcId): void
-    {
-        if (isset($this->blockedSpellIds[$spellId])) {
-            return;
-        }
-
-        $property = $definition['property'];
-        $dedupKey = sprintf('%d-%s', $spellId, $property);
-
-        if (isset($this->counters[$dedupKey])) {
-            $this->log?->extractDataCounterAlreadyQueued($spellId, $property);
-
-            return;
-        }
-
-        $this->counters[$dedupKey] = [
-            'dungeon_id' => $dungeonId,
-            'npc_id'     => $npcId,
-            'property'   => $property,
-            'spell_id'   => $spellId,
-        ];
-
-        $this->log?->extractDataDetectedSpellCounter($signature, $spellId, $property, $playerGuid);
+        $this->recentDebuffRemovals = $this->pruneByAge($this->recentDebuffRemovals, $timestamp, self::REMOVAL_CANDIDATE_MAX_AGE_MS);
     }
 
     /**
@@ -484,34 +473,6 @@ final class SpellCounterFactsCollector
         }
 
         return $fallback;
-    }
-
-    /**
-     * Whether the removal of this debuff can be attributed to the given counter. Counters that drop threat make the
-     * NPC give up on the player whatever it had applied, so nothing rules them out; Cloak of Shadows can only strip
-     * magic, so a poison or disease falling off in its window is provably not its doing.
-     *
-     * Only a dispel type that positively contradicts the counter rejects - an unresolved one (`n_a`, `unknown`, or
-     * the empty string a combat-log-created spell carries until its Wowhead data is fetched) passes. Being
-     * permissive here mirrors the loss-of-control veto: the spells this extractor discovers are precisely the ones
-     * with no fetched data yet, and the observation staleness window self-corrects rare misattributions.
-     *
-     * @param DefinitionRow $definition
-     */
-    private function isStrippableDebuff(array $definition, int $removedSpellId): bool
-    {
-        if ($definition['unstrippable_dispel_types'] === []) {
-            return true;
-        }
-
-        $dispelType = $this->reference->spells[$removedSpellId]['dispel_type'] ?? null;
-        if ($dispelType === null || !in_array($dispelType, $definition['unstrippable_dispel_types'], true)) {
-            return true;
-        }
-
-        $this->log?->extractDataDebuffNotStrippableByCounter($removedSpellId, $definition['property'], $dispelType);
-
-        return false;
     }
 
     /**

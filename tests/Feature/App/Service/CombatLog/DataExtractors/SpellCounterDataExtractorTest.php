@@ -14,7 +14,6 @@ use App\Models\Spell\KnownSpell;
 use App\Models\Spell\Spell;
 use App\Models\Spell\SpellCounter;
 use App\Models\Spell\SpellDungeon;
-use App\Repositories\Swoole\SpellRepositorySwoole;
 use App\Service\CombatLog\DataExtractors\Logging\SpellCounterDataExtractorLoggingInterface;
 use App\Service\CombatLog\DataExtractors\SpellCounterDataExtractor;
 use App\Service\CombatLog\DataExtractors\SpellCounters\CloakOfShadowsSpellCounterDefinition;
@@ -77,7 +76,7 @@ final class SpellCounterDataExtractorTest extends PublicTestCase
 
         $this->cleanUpTestData();
 
-        $this->extractor = new SpellCounterDataExtractor(new SpellRepositorySwoole());
+        $this->extractor = new SpellCounterDataExtractor();
         $this->result    = new ExtractedDataResult();
 
         $dungeon              = Dungeon::firstOrFail();
@@ -912,7 +911,7 @@ final class SpellCounterDataExtractorTest extends PublicTestCase
     }
 
     #[Test]
-    public function extractData_givenSeveralDistinctDebuffs_readsTheirMechanicDurationAndDispelTypeFromOneCatalogLoad(): void
+    public function extractData_givenSeveralDistinctDebuffs_readsTheirMechanicDurationAndDispelTypeInOneQuery(): void
     {
         // Arrange - every removed debuff needs its duration and dispel type, and a debuff landing on a casting NPC
         // its mechanic
@@ -922,11 +921,11 @@ final class SpellCounterDataExtractorTest extends PublicTestCase
         $this->createTestSpell($castSpellId);
         $this->createTestSpell($firstDebuffSpellId, 20000, null, 'spelldispeltype.magic');
         $this->createTestSpell($secondDebuffSpellId, 20000, null, 'spelldispeltype.magic');
-        $perSpellColumnQueryCount = 0;
-        $catalogLoadCount         = 0;
-        DB::listen(function (QueryExecuted $query) use (&$perSpellColumnQueryCount, &$catalogLoadCount): void {
-            if (preg_match('/^select `(mechanic|duration|dispel_type)` from `spells`/', $query->sql) === 1) {
-                $perSpellColumnQueryCount++;
+        $columnQueryCount = 0;
+        $catalogLoadCount = 0;
+        DB::listen(function (QueryExecuted $query) use (&$columnQueryCount, &$catalogLoadCount): void {
+            if (str_starts_with($query->sql, 'select `id`, `duration`, `mechanic`, `dispel_type` from `spells` where `id` in')) {
+                $columnQueryCount++;
             }
 
             if ($query->sql === 'select * from `spells`') {
@@ -946,26 +945,25 @@ final class SpellCounterDataExtractorTest extends PublicTestCase
         ]);
 
         // Assert
-        $this->assertSame(0, $perSpellColumnQueryCount);
-        $this->assertSame(1, $catalogLoadCount);
+        $this->assertSame(1, $columnQueryCount);
+        $this->assertSame(0, $catalogLoadCount);
         $this->assertSame(2, $this->result->toArray()['addedSpellCounters']);
         $this->assertCounterRecorded($firstDebuffSpellId, SpellCounter::CloakOfShadows->value, SpellProperty::CounterCloakOfShadows);
         $this->assertCounterRecorded($secondDebuffSpellId, SpellCounter::CloakOfShadows->value, SpellProperty::CounterCloakOfShadows);
     }
 
     #[Test]
-    public function extractData_givenTwoCombatLogFiles_checksTheSpellCatalogOnce(): void
+    public function extractData_givenTwoCombatLogFiles_readsOnlyEachFilesDebuffsFromTheCatalog(): void
     {
-        // Arrange - each file strips a debuff the other never saw, so each needs a dispel type and duration lookup
-        // the per-spell memo cannot answer
+        // Arrange - each file strips a debuff the other never saw
         $firstDebuffSpellId  = 9990040;
         $secondDebuffSpellId = 9990041;
         $this->createTestSpell($firstDebuffSpellId, 20000, null, 'spelldispeltype.magic');
         $this->createTestSpell($secondDebuffSpellId, 20000, null, 'spelldispeltype.magic');
-        $spellCountQueryCount = 0;
-        DB::listen(function (QueryExecuted $query) use (&$spellCountQueryCount): void {
-            if ($query->sql === 'select count(*) as `aggregate` from `spells`') {
-                $spellCountQueryCount++;
+        $columnQueryBindings = [];
+        DB::listen(function (QueryExecuted $query) use (&$columnQueryBindings): void {
+            if (str_starts_with($query->sql, 'select `id`, `duration`, `mechanic`, `dispel_type` from `spells` where `id` in')) {
+                $columnQueryBindings[] = $query->bindings;
             }
         });
 
@@ -984,7 +982,7 @@ final class SpellCounterDataExtractorTest extends PublicTestCase
         ], '/tmp/spell-counter-test-second-file.log');
 
         // Assert
-        $this->assertSame(1, $spellCountQueryCount);
+        $this->assertSame([[$firstDebuffSpellId], [$secondDebuffSpellId]], $columnQueryBindings);
         $this->assertSame(2, $this->result->toArray()['addedSpellCounters']);
         $this->assertDatabaseHas('spells', [
             'id'            => $firstDebuffSpellId,
@@ -1042,7 +1040,7 @@ final class SpellCounterDataExtractorTest extends PublicTestCase
     {
         /** @var Mockery\Expectation $expectation */
         $expectation = $this->log->shouldReceive('extractDataDetectedSpellCounter');
-        $expectation->once()->with($signature, $spellId, $property->value, self::PLAYER_GUID);
+        $expectation->once()->with($signature, $spellId, $property->value);
     }
 
     private function assertCounterRecorded(int $spellId, int $counterBit, SpellProperty $property): void

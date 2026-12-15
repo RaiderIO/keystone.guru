@@ -9,23 +9,59 @@ use App\Models\Npc\Npc;
 use App\Models\Npc\NpcSpell;
 use App\Models\Spell\Spell;
 use App\Models\Spell\SpellCategory;
+use App\Models\Spell\SpellDispelType;
 use App\Models\Spell\SpellDungeon;
+use App\Models\Spell\SpellMechanic;
 use App\Service\CombatLog\CombatLogActivityEventServiceInterface;
 use App\Service\CombatLog\DataExtractors\Logging\SpellCounterDataExtractorLoggingInterface;
 use App\Service\CombatLog\DataExtractors\SpellCounter\SpellCounterFacts;
+use App\Service\CombatLog\DataExtractors\SpellCounter\SpellCounterFactsCollector;
+use App\Service\CombatLog\DataExtractors\SpellCounters\SpellCounterDefinitionInterface;
+use App\Service\CombatLog\DataExtractors\SpellCounters\SpellCounterDefinitions;
 use App\Service\CombatLog\DataExtractors\SpellPropertyObservationBuffer;
 use App\Service\CombatLog\Dtos\DataExtraction\ExtractedDataResult;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
+use Str;
 
 /**
- * Applies the SpellCounter facts of one combat log file: queues an observation per counter on the shared buffer and,
+ * Applies the SpellCounter facts of one combat log file. First it decides which candidates are counters, from the spell
+ * catalog as the database has it now: a removed debuff that ran its natural duration is none, a dispel type the
+ * counter cannot strip rules that counter out, and a loss-of-control debuff on a caster explains its abandoned cast.
+ * The first counter per (spell, property) keeps its NPC and dungeon. Then it queues an observation per counter on the
+ * shared buffer and,
  * once the buffer wrote them, sets the counter bit on every spell the database has (the conditional write decides
  * whether it is news, and only news gets an activity event), then assigns the countered spell to the NPC that cast
  * it, when the spell has no category or an unknown one.
  */
 class SpellCounterFactsPersister
 {
+    /**
+     * Debuff mechanics that plausibly explain an NPC abandoning a cast (loss of control). Damage and utility debuffs
+     * (bleeds, Judgment, Consecration, ...) land on trash NPCs near-constantly mid-combat and must not veto signature
+     * C, or it would never fire in practice.
+     *
+     * @var list<SpellMechanic>
+     */
+    public const array CAST_DISTURBING_MECHANICS = [
+        SpellMechanic::Asleep,
+        SpellMechanic::Banished,
+        SpellMechanic::Charmed,
+        SpellMechanic::Disoriented,
+        SpellMechanic::Fleeing,
+        SpellMechanic::Frozen,
+        SpellMechanic::Gripped,
+        SpellMechanic::Horrified,
+        SpellMechanic::Incapacitated,
+        SpellMechanic::Interrupted,
+        SpellMechanic::Polymorphed,
+        SpellMechanic::Sapped,
+        SpellMechanic::Shackled,
+        SpellMechanic::Silenced,
+        SpellMechanic::Stunned,
+        SpellMechanic::Turned,
+    ];
+
     public function __construct(
         private readonly SpellCounterDataExtractorLoggingInterface $log,
         private readonly CombatLogActivityEventServiceInterface    $activityEventService,
@@ -38,16 +74,10 @@ class SpellCounterFactsPersister
         string                         $combatLogFilePath,
         SpellPropertyObservationBuffer $observationBuffer,
     ): void {
-        if ($facts->counters === []) {
+        $observations = $this->resolveCounters($facts);
+        if ($observations === []) {
             return;
         }
-
-        $observations = array_map(static fn(array $row) => [
-            'spell_id'   => $row['spell_id'],
-            'property'   => SpellProperty::from($row['property']),
-            'npc_id'     => $row['npc_id'],
-            'dungeon_id' => $row['dungeon_id'],
-        ], $facts->counters);
 
         foreach ($observations as $observation) {
             $observationBuffer->queue($observation['spell_id'], $observation['property'], $combatLogFilePath);
@@ -188,5 +218,120 @@ class SpellCounterFactsPersister
             ->whereIn('id', $npcIds)
             ->get()
             ->keyBy('id');
+    }
+
+    /**
+     * The counters among the candidates, the way the per-line extractor decided them as it read the lines.
+     *
+     * @return list<array{spell_id: int, property: SpellProperty, npc_id: int|null, dungeon_id: int}>
+     */
+    private function resolveCounters(SpellCounterFacts $facts): array
+    {
+        $spellIds = [];
+        foreach ($facts->candidates as $candidate) {
+            if ($candidate['kind'] === SpellCounterFacts::KIND_REMOVAL) {
+                $spellIds[] = $candidate['removed_spell_id'];
+            } elseif ($candidate['kind'] === SpellCounterFacts::KIND_ABANDONED_CAST) {
+                array_push($spellIds, ...$candidate['debuff_spell_ids']);
+            }
+        }
+
+        $columnsBySpellId = $spellIds === [] ? collect() : Spell::query()
+            ->toBase()
+            ->whereIn('id', array_values(array_unique($spellIds)))
+            ->get(['id', 'duration', 'mechanic', 'dispel_type'])
+            ->keyBy('id');
+
+        $definitionsByProperty = SpellCounterDefinitions::all()
+            ->keyBy(static fn(SpellCounterDefinitionInterface $definition) => $definition->getProperty()->value);
+
+        $counters = [];
+        $record   = function (int $spellId, string $property, ?int $npcId, int $dungeonId, string $signature) use (&$counters): void {
+            $key = sprintf('%d-%s', $spellId, $property);
+            if (isset($counters[$key])) {
+                $this->log->extractDataCounterAlreadyQueued($spellId, $property);
+
+                return;
+            }
+
+            $counters[$key] = [
+                'spell_id'   => $spellId,
+                'property'   => SpellProperty::from($property),
+                'npc_id'     => $npcId,
+                'dungeon_id' => $dungeonId,
+            ];
+            $this->log->extractDataDetectedSpellCounter($signature, $spellId, $property);
+        };
+        $isStrippable = function (string $property, int $removedSpellId) use ($definitionsByProperty, $columnsBySpellId): bool {
+            /** @var SpellCounterDefinitionInterface $definition */
+            $definition   = $definitionsByProperty->get($property);
+            $unstrippable = array_map(strval(...), $definition->getUnstrippableDebuffDispelTypes());
+            $dispelType   = $columnsBySpellId->get($removedSpellId)?->dispel_type;
+            if ($unstrippable === [] || !is_string($dispelType)) {
+                return true;
+            }
+
+            // Rows predating the translation-key migration still hold the bare value, so compare on that
+            $dispelType = Str::after($dispelType, SpellDispelType::TRANSLATION_KEY_PREFIX);
+            if (!in_array($dispelType, $unstrippable, true)) {
+                return true;
+            }
+
+            $this->log->extractDataDebuffNotStrippableByCounter($removedSpellId, $property, $dispelType);
+
+            return false;
+        };
+
+        $castDisturbingMechanics = array_map(static fn(SpellMechanic $mechanic) => $mechanic->translationKey(), self::CAST_DISTURBING_MECHANICS);
+
+        /** @var array<int, int> $waitingRemovals candidate index => its log time, for the removals no counter explained yet */
+        $waitingRemovals = [];
+        foreach ($facts->candidates as $index => $candidate) {
+            if ($candidate['kind'] === SpellCounterFacts::KIND_REMOVAL) {
+                // The duration is that of the debuff that was actually removed, not of the cast it is attributed to
+                $duration = $columnsBySpellId->get($candidate['removed_spell_id'])?->duration;
+                $duration = $duration === null ? null : (int)$duration;
+                if ($duration !== null && $duration > 0 && $candidate['lifetime_ms'] >= $duration - SpellCounterFactsCollector::EPSILON_MS) {
+                    $this->log->extractDataDebuffExpiredNaturally($candidate['removed_spell_id'], $candidate['lifetime_ms'], $duration);
+
+                    continue;
+                }
+
+                foreach ($candidate['properties'] as $property) {
+                    if ($isStrippable($property, $candidate['removed_spell_id'])) {
+                        if (!$candidate['blocked']) {
+                            $record($candidate['attributed_spell_id'], $property, $candidate['npc_id'], $candidate['dungeon_id'], $candidate['signature']);
+                        }
+
+                        continue 2;
+                    }
+                }
+
+                // No counter cast yet - it may still arrive within EPSILON_MS
+                $waitingRemovals[$index] = $candidate['ts'];
+                $waitingRemovals         = array_filter($waitingRemovals, static fn(int $ts) => $candidate['ts'] - $ts <= SpellCounterFactsCollector::EPSILON_MS);
+            } elseif ($candidate['kind'] === SpellCounterFacts::KIND_LATER_COUNTER) {
+                $removal = $facts->candidates[$candidate['removal']];
+                if (!isset($waitingRemovals[$candidate['removal']]) || !$isStrippable($candidate['property'], $removal['removed_spell_id'])) {
+                    continue;
+                }
+
+                if (!$removal['blocked']) {
+                    $record($removal['attributed_spell_id'], $candidate['property'], $removal['npc_id'], $candidate['dungeon_id'], $removal['signature']);
+                }
+            } else {
+                foreach ($candidate['debuff_spell_ids'] as $debuffSpellId) {
+                    if (in_array($columnsBySpellId->get($debuffSpellId)?->mechanic, $castDisturbingMechanics, true)) {
+                        $this->log->extractDataAbandonedCastWasDisturbed($candidate['npc_id'], $candidate['spell_id']);
+
+                        continue 2;
+                    }
+                }
+
+                $record($candidate['spell_id'], $candidate['property'], $candidate['npc_id'], $candidate['dungeon_id'], 'C');
+            }
+        }
+
+        return array_values($counters);
     }
 }

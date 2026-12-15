@@ -60,7 +60,7 @@ final readonly class FactSetFileExtractor
         $encounterMechanicCollector = new EncounterMechanicFactsCollector($this->reference->blockedSpellIds);
         $createMissingNpcCollector  = new CreateMissingNpcFactsCollector($this->reference->summonedNpcIds);
         $spellDataCollector         = new SpellDataFactsCollector($this->reference->blockedSpellIds);
-        $spellCounterCollector      = new SpellCounterFactsCollector($this->reference->spellCounter, $this->reference->blockedSpellIds);
+        $spellCounterCollector      = new SpellCounterFactsCollector($this->reference->blockedSpellIds);
 
         $npcCharacteristicCollector = new NpcCharacteristicFactsCollector();
 
