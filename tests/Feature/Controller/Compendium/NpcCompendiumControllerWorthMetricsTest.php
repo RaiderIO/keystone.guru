@@ -7,6 +7,7 @@ use App\Models\Npc\Npc;
 use App\Models\Npc\NpcClassification;
 use App\Models\Npc\NpcEnemyForces;
 use App\Models\Npc\NpcWorthMetric;
+use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Fixtures\Traits\CreatesNpc;
@@ -83,7 +84,7 @@ final class NpcCompendiumControllerWorthMetricsTest extends PublicTestCase
             '+20 and up',
             '20% (1 of 5)',
             '5',
-            __('view_compendium.npc.sections.worth_metrics.components_toggle'),
+            __('view_compendium.npc.sections.worth_metrics.components_toggle_show'),
             '+2 to +6',
             '8',
             '2.28x',
@@ -101,7 +102,7 @@ final class NpcCompendiumControllerWorthMetricsTest extends PublicTestCase
     }
 
     #[Test]
-    public function show_givenAScoredNpc_showsItsScoreBesideItsKillRateAndTheComponentsBehindAToggle(): void
+    public function show_givenAScoredNpc_showsItsScoreAndRatingBesideItsKillRateAndTheComponentsBehindAToggle(): void
     {
         // Arrange
         $dungeon = Dungeon::query()
@@ -145,8 +146,13 @@ final class NpcCompendiumControllerWorthMetricsTest extends PublicTestCase
             __('view_compendium.npc.sections.worth_metrics.header_killed'),
             '+97 to +98',
             '+0.6',
+            __('view_compendium.npc.sections.worth_metrics.rating_good'),
             '80% (8 of 10)',
-            __('view_compendium.npc.sections.worth_metrics.components_toggle'),
+            __('view_compendium.npc.sections.worth_metrics.score_explanation'),
+            __('view_compendium.npc.sections.worth_metrics.components_toggle_show'),
+            __('view_compendium.npc.sections.worth_metrics.components_toggle_hide'),
+            __('view_compendium.npc.sections.worth_metrics.components_value'),
+            __('view_compendium.npc.sections.worth_metrics.components_formula'),
             __('view_compendium.npc.sections.worth_metrics.header_value'),
             '+97 to +98',
             '1.50x (50.0k per force)',
@@ -154,6 +160,11 @@ final class NpcCompendiumControllerWorthMetricsTest extends PublicTestCase
         ]);
         $response->assertSee(sprintf('data-bs-target="#worth_components_%d"', $dungeon->id), false);
         $response->assertSee(sprintf('id="worth_components_%d" class="collapse"', $dungeon->id), false);
+        // The info icon is bound to the last word of its header, so it never wraps onto a line of its own
+        $response->assertSee(sprintf(
+            '<span class="text-nowrap">%s&nbsp;<i class="fas fa-info-circle"',
+            Str::afterLast(__('view_compendium.npc.sections.worth_metrics.header_score'), ' '),
+        ), false);
     }
 
     #[Test]

@@ -275,6 +275,40 @@
     color: var(--bs-secondary-color);
 }
 
+/*
+ * The components table is wider than most screens: it scrolls inside its .table-responsive, and the key level
+ * column stays put so every scrolled-to number still shows which bracket it belongs to. Its headers stay on one
+ * line, as a header wrapped word by word makes the header row several lines tall.
+ */
+.compendium_worth_metrics thead th {
+    white-space: nowrap;
+}
+
+.compendium_worth_metrics th:first-child,
+.compendium_worth_metrics td:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background-color: var(--theme-darker);
+}
+
+.compendium_worth_metrics thead th:first-child {
+    background-color: var(--theme-dark);
+}
+
+.compendium_worth_toggle.collapsed .compendium_worth_toggle_hide,
+.compendium_worth_toggle:not(.collapsed) .compendium_worth_toggle_show {
+    display: none;
+}
+
+.compendium_worth_toggle_icon {
+    transition: transform 0.2s ease;
+}
+
+.compendium_worth_toggle:not(.collapsed) .compendium_worth_toggle_icon {
+    transform: rotate(180deg);
+}
+
 /* ===== Key-value register (the data plate) ===== */
 
 .compendium_kv {

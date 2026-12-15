@@ -10,6 +10,12 @@ use App\Models\Npc\NpcWorthMetric;
  */
 readonly class NpcWorthScore
 {
+    public const string RATING_GREAT   = 'great';
+    public const string RATING_GOOD    = 'good';
+    public const string RATING_AVERAGE = 'average';
+    public const string RATING_POOR    = 'poor';
+    public const string RATING_BAD     = 'bad';
+
     /**
      * @param float|null $score                   Higher is better value to pull; 0 is the dungeon's median NPC. Null
      *                                            without enough kills or without enemy forces
@@ -55,6 +61,24 @@ readonly class NpcWorthScore
         }
 
         return sprintf($roundedScore > 0 ? '+%.1f' : '%.1f', $roundedScore);
+    }
+
+    /**
+     * The rounded score in words, one of the RATING_* constants. The bands sit on the same ±0.5 boundaries the
+     * score's green and red colouring uses.
+     */
+    public function getRating(): ?string
+    {
+        $roundedScore = $this->getRoundedScore();
+
+        return match (true) {
+            $roundedScore === null => null,
+            $roundedScore >= 1.5   => self::RATING_GREAT,
+            $roundedScore >= 0.5   => self::RATING_GOOD,
+            $roundedScore > -0.5   => self::RATING_AVERAGE,
+            $roundedScore > -1.5   => self::RATING_POOR,
+            default                => self::RATING_BAD,
+        };
     }
 
     /**

@@ -41,6 +41,38 @@ final class NpcWorthScoreTest extends PublicTestCase
     }
 
     #[Test]
+    #[DataProvider('ratingProvider')]
+    public function getRating_givenAScore_returnsTheBandItRoundsInto(?float $score, ?string $expectedRating): void
+    {
+        // Arrange
+        $worthScore = $this->createWorthScore($score);
+
+        // Act
+        $rating = $worthScore->getRating();
+
+        // Assert
+        $this->assertSame($expectedRating, $rating);
+    }
+
+    /**
+     * @return array<string, array{float|null, string|null}>
+     */
+    public static function ratingProvider(): array
+    {
+        return [
+            'rounds up into great'  => [1.46, NpcWorthScore::RATING_GREAT],
+            'just below great'      => [1.44, NpcWorthScore::RATING_GOOD],
+            'rounds up into good'   => [0.46, NpcWorthScore::RATING_GOOD],
+            'just below good'       => [0.44, NpcWorthScore::RATING_AVERAGE],
+            'just above poor'       => [-0.44, NpcWorthScore::RATING_AVERAGE],
+            'rounds down into poor' => [-0.46, NpcWorthScore::RATING_POOR],
+            'just above bad'        => [-1.44, NpcWorthScore::RATING_POOR],
+            'rounds down into bad'  => [-1.46, NpcWorthScore::RATING_BAD],
+            'no score'              => [null, null],
+        ];
+    }
+
+    #[Test]
     public function toMapContextArray_givenAScoreJustBelowZero_encodesAPositiveZero(): void
     {
         // Arrange

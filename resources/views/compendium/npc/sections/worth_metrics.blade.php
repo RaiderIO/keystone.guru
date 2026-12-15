@@ -46,6 +46,19 @@ $keyLevelLabel = static fn(NpcWorthScore $score): string => $score->metric->key_
     ? __(sprintf('%s.key_level_open', $translationKey), ['min' => $score->metric->key_level_min])
     : __(sprintf('%s.key_level_range', $translationKey), ['min' => $score->metric->key_level_min, 'max' => $score->metric->key_level_max]);
 
+/**
+ * A header's label split before its last word, so the info icon can be bound to that word and never wraps onto a
+ * line of its own.
+ *
+ * @return array{string, string}
+ */
+$headerLabel = static function (string $header) use ($translationKey): array {
+    $words    = explode(' ', __(sprintf('%s.header_%s', $translationKey, $header)));
+    $lastWord = array_pop($words);
+
+    return [implode(' ', $words), $lastWord];
+};
+
 $worthScoresByDungeon = $worthScores->groupBy(static fn(NpcWorthScore $score) => $score->metric->dungeon_id);
 ?>
 @foreach($worthScoresByDungeon as $dungeonId => $dungeonWorthScores)
@@ -58,10 +71,12 @@ $worthScoresByDungeon = $worthScores->groupBy(static fn(NpcWorthScore $score) =>
             <tr>
                 <th>{{ __(sprintf('%s.header_key_level', $translationKey)) }}</th>
                 @foreach(array_keys(array_filter(['score' => true, 'killed' => true, 'wipes' => $showWipes, 'runs' => true])) as $header)
+                    <?php [$labelStart, $labelEnd] = $headerLabel($header); ?>
                     <th>
-                        {{ __(sprintf('%s.header_%s', $translationKey, $header)) }}
-                        <i class="fas fa-info-circle" data-bs-toggle="tooltip" data-bs-placement="top"
-                           title="{{ __(sprintf('%s.header_%s_tooltip', $translationKey, $header)) }}"></i>
+                        {{ $labelStart }}
+                        <span class="text-nowrap">{{ $labelEnd }}&nbsp;<i class="fas fa-info-circle" data-bs-toggle="tooltip"
+                                                                       data-bs-placement="top"
+                                                                       title="{{ __(sprintf('%s.header_%s_tooltip', $translationKey, $header)) }}"></i></span>
                     </th>
                 @endforeach
             </tr>
@@ -85,6 +100,7 @@ $worthScoresByDungeon = $worthScores->groupBy(static fn(NpcWorthScore $score) =>
                                 'text-success' => $worthScore->getRoundedScore() >= 0.5,
                                 'text-danger'  => $worthScore->getRoundedScore() <= -0.5,
                             ])>{{ $worthScore->getFormattedScore() }}</span>
+                            <span class="small text-body-secondary ms-1">{{ __(sprintf('%s.rating_%s', $translationKey, $worthScore->getRating())) }}</span>
                         @endif
                     </td>
                     <td>
@@ -102,23 +118,35 @@ $worthScoresByDungeon = $worthScores->groupBy(static fn(NpcWorthScore $score) =>
         </table>
     </div>
 
-    <button class="btn btn-sm btn-outline-secondary mt-1 mb-2 collapsed" type="button" data-bs-toggle="collapse"
-            data-bs-target="#worth_components_{{ $dungeonId }}" aria-expanded="false"
+    <p class="small text-body-secondary mt-2 mb-1">{{ __(sprintf('%s.score_explanation', $translationKey)) }}</p>
+
+    <button class="btn btn-sm btn-secondary mt-1 mb-2 collapsed compendium_worth_toggle" type="button"
+            data-bs-toggle="collapse" data-bs-target="#worth_components_{{ $dungeonId }}" aria-expanded="false"
             aria-controls="worth_components_{{ $dungeonId }}">
-        <i class="fas fa-calculator"></i> {{ __(sprintf('%s.components_toggle', $translationKey)) }}
+        <i class="fas fa-chevron-down compendium_worth_toggle_icon"></i>
+        <span class="compendium_worth_toggle_show">{{ __(sprintf('%s.components_toggle_show', $translationKey)) }}</span>
+        <span class="compendium_worth_toggle_hide">{{ __(sprintf('%s.components_toggle_hide', $translationKey)) }}</span>
     </button>
     <div id="worth_components_{{ $dungeonId }}" class="collapse">
-        <p class="small mb-1">{{ __(sprintf('%s.components_formula', $translationKey), ['runs' => (int)config('keystoneguru.combat_log_worth_observations.metrics.score.min_runs_seen_for_deaths')]) }}</p>
+        <p class="small mb-1">{{ __(sprintf('%s.components_intro', $translationKey)) }}</p>
+        <ul class="small mb-2 ps-3">
+            @foreach(['value', 'aoe', 'danger', 'annoyance', 'deaths'] as $component)
+                <li>{{ __(sprintf('%s.components_%s', $translationKey, $component), ['runs' => (int)config('keystoneguru.combat_log_worth_observations.metrics.score.min_runs_seen_for_deaths')]) }}</li>
+            @endforeach
+        </ul>
+        <p class="small text-body-secondary mb-2">{{ __(sprintf('%s.components_formula', $translationKey)) }}</p>
         <div class="table-responsive">
             <table class="compendium_table compendium_worth_metrics">
                 <thead>
                 <tr>
                     <th>{{ __(sprintf('%s.header_key_level', $translationKey)) }}</th>
                     @foreach(array_keys($columns) as $header)
+                        <?php [$labelStart, $labelEnd] = $headerLabel($header); ?>
                         <th>
-                            {{ __(sprintf('%s.header_%s', $translationKey, $header)) }}
-                            <i class="fas fa-info-circle" data-bs-toggle="tooltip" data-bs-placement="top"
-                               title="{{ __(sprintf('%s.header_%s_tooltip', $translationKey, $header)) }}"></i>
+                            {{ $labelStart }}
+                            <span class="text-nowrap">{{ $labelEnd }}&nbsp;<i class="fas fa-info-circle" data-bs-toggle="tooltip"
+                                                                           data-bs-placement="top"
+                                                                           title="{{ __(sprintf('%s.header_%s_tooltip', $translationKey, $header)) }}"></i></span>
                         </th>
                     @endforeach
                 </tr>
