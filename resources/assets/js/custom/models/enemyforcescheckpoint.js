@@ -4,7 +4,7 @@ import {EnemyForcesCheckpointVisual, LeafletEnemyForcesCheckpointIcon} from '../
 import {MapContext} from '../mapcontext/mapcontext.js';
 import {MapObjectGroup} from '../mapobjectgroups/mapobjectgroup.js';
 import {StateManager} from '../statemanager.js';
-import {Attribute} from './attribute.js';
+import {Attribute} from './attribute.ts';
 import {VersionableMapObject} from './versionablemapobject.js';
 
 L.Draw.EnemyForcesCheckpoint = L.Draw.Marker.extend({

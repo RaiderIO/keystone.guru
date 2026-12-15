@@ -37,7 +37,7 @@ describe('custom/ modules', () => {
 
     it('customFiles_givenRepository_areAllReachedFromTheBundleEntry', () => {
         // Arrange
-        const customFiles = fg.sync('resources/assets/js/custom/**/*.js', {cwd: rootDir, ignore: ['**/*.test.js']});
+        const customFiles = fg.sync('resources/assets/js/custom/**/*.{js,ts}', {cwd: rootDir, ignore: ['**/*.test.{js,ts}']});
 
         // Act
         const result = buildSync({...moduleBundleOptions(rootDir, 'test', false), write: false});

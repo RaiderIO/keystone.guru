@@ -1,0 +1,13 @@
+{
+    "extends": "./tsconfig.json",
+    "compilerOptions": {
+        "checkJs": false,
+        "strict": true
+    },
+    "include": [
+        "resources/assets/js/custom/structs/**/*.ts",
+        "resources/assets/js/custom/coordinates/**/*.ts",
+        "resources/assets/js/custom/models/**/*.ts",
+        "resources/assets/js/types/**/*.d.ts"
+    ]
+}

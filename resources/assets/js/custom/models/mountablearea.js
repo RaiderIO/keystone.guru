@@ -1,7 +1,7 @@
 // @ts-nocheck
 import {MOVEMENT_SPEED_MOUNTED, c} from '../constants.js';
 import {MapContextMappingVersionEdit} from '../mapcontext/mapcontextmappingversionedit.js';
-import {Attribute} from './attribute.js';
+import {Attribute} from './attribute.ts';
 import {HullPolyline} from './hullpolyline.js';
 
 // $(function () {

@@ -2,9 +2,9 @@
 import {DungeonMap} from '../dungeonmap.js';
 import {IconVisual} from '../iconvisuals/iconvisual.js';
 import {StateManager} from '../statemanager.js';
-import {Attribute} from './attribute.js';
+import {Attribute} from './attribute.ts';
 import {MapObject} from './mapobject.js';
-import {MapIconType} from './static/mapicontype.js';
+import {MapIconType} from './static/mapicontype.ts';
 import {VersionableMapObject} from './versionablemapobject.js';
 
 /**

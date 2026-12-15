@@ -4,7 +4,7 @@ import {MapContextMappingVersionEdit} from '../mapcontext/mapcontextmappingversi
 import {EnemyMapObjectGroup} from '../mapobjectgroups/enemymapobjectgroup.js';
 import {EnemyPatrolVisual} from '../polylinevisuals/enemypatrolvisual.js';
 import {getEnemyMapObjectGroup} from '../util.js';
-import {Attribute} from './attribute.js';
+import {Attribute} from './attribute.ts';
 import {MapObject} from './mapobject.js';
 import {Polyline} from './polyline.js';
 

@@ -11,7 +11,6 @@ resources/assets/js/custom/admin/adminpanelcontrols.js
 resources/assets/js/custom/admin/enemyattaching.js
 resources/assets/js/custom/colorutil.js
 resources/assets/js/custom/constants.js
-resources/assets/js/custom/coordinates/coordinatesservice.js
 resources/assets/js/custom/dungeonmap.js
 resources/assets/js/custom/echo/echohandler.js
 resources/assets/js/custom/echo/echouser.js
@@ -202,7 +201,6 @@ resources/assets/js/custom/models/mapobject.js
 resources/assets/js/custom/models/mountablearea.js
 resources/assets/js/custom/models/playerposition.js
 resources/assets/js/custom/models/polyline.js
-resources/assets/js/custom/models/static/spell.js
 resources/assets/js/custom/models/usermouseposition.js
 resources/assets/js/custom/npctooltip.js
 resources/assets/js/custom/polylinevisuals/enemypackvisual.js

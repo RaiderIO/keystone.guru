@@ -48,7 +48,7 @@ export function parseBaseline(content) {
  * @returns {string[]}
  */
 export function findFilesWithPragma(rootDir) {
-    return fg.sync('resources/assets/js/**/*.js', {cwd: rootDir, ignore: ['**/node_modules/**']})
+    return fg.sync('resources/assets/js/**/*.{js,ts}', {cwd: rootDir, ignore: ['**/node_modules/**']})
         .filter(file => PRAGMA.test(fs.readFileSync(path.join(rootDir, file), 'utf8')));
 }
 

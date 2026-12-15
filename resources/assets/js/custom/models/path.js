@@ -1,6 +1,6 @@
 import {c} from '../constants.js';
 import {PolylineVisual} from '../polylinevisuals/polylinevisual.js';
-import {Attribute} from './attribute.js';
+import {Attribute} from './attribute.ts';
 import {Polyline} from './polyline.js';
 
 L.Draw.Path = L.Draw.Polyline.extend({

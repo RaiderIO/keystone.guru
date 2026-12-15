@@ -12,7 +12,7 @@
         "production": "node scripts/build/build.mjs --production",
         "test": "vitest run",
         "test:watch": "vitest",
-        "typecheck": "tsc --noEmit"
+        "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.strict.json"
     },
     "devDependencies": {
         "@types/jquery": "4.0.1",

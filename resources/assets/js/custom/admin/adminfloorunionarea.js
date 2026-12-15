@@ -1,5 +1,5 @@
 // @ts-nocheck
-import {Attribute} from '../models/attribute.js';
+import {Attribute} from '../models/attribute.ts';
 import {VersionableMapObject} from '../models/versionablemapobject.js';
 
 // $(function () {

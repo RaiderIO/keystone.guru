@@ -1,8 +1,8 @@
-// @ts-nocheck
 import {getFloorUnionMapObjectGroup, getFloorUnionAreaMapObjectGroup} from '../util.js';
 import {MAP_MAX_LAT, MAP_MAX_LNG, MAP_SIZE} from '../constants.js';
-import {LatLng} from '../structs/latlng.js';
-import {IngameXY} from '../structs/ingamexy.js';
+import {LatLng} from '../structs/latlng.ts';
+import {IngameXY} from '../structs/ingamexy.ts';
+import type {Floor, FloorUnion, FloorUnionArea, Vertex} from '../../types/mapping';
 
 /**
  * Converts between the four coordinate planes the site works in: facade map lat/lng, per-floor map
@@ -19,19 +19,15 @@ import {IngameXY} from '../structs/ingamexy.js';
  * of this class.
  */
 export class CoordinatesService {
-    /**
-     * @param {MapContext} mapContext
-     */
-    constructor(mapContext) {
+    mapContext: MapContext;
+    _warnedMissingTargetFloorIds: number[];
+
+    constructor(mapContext: MapContext) {
         this.mapContext = mapContext;
         this._warnedMissingTargetFloorIds = [];
     }
 
-    /**
-     * @param {LatLng} latLng
-     * @returns {IngameXY}
-     */
-    calculateIngameLocationForMapLocation(latLng) {
+    calculateIngameLocationForMapLocation(latLng: LatLng): IngameXY {
         let floor = latLng.getFloor();
 
         if (floor === null) {
@@ -54,11 +50,7 @@ export class CoordinatesService {
         );
     }
 
-    /**
-     * @param {IngameXY} ingameXY
-     * @returns {LatLng}
-     */
-    calculateMapLocationForIngameLocation(ingameXY) {
+    calculateMapLocationForIngameLocation(ingameXY: IngameXY): LatLng {
         let targetFloor = ingameXY.getFloor();
 
         if (targetFloor === null) {
@@ -87,12 +79,8 @@ export class CoordinatesService {
      * facade that no floor union area covers. Callers that need to tell the two apart must compare
      * the returned floor with the one they passed in; the PHP side behaves identically and
      * AjaxKillZoneController relies on it.
-     *
-     * @param {LatLng} latLng
-     * @param {Object|null} forceFloor
-     * @returns {LatLng}
      */
-    convertFacadeMapLocationToMapLocation(latLng, forceFloor = null) {
+    convertFacadeMapLocationToMapLocation(latLng: LatLng, forceFloor: Floor | null = null): LatLng {
         let sourceFloor = latLng.getFloor();
         if (sourceFloor === null) {
             throw new Error('No floor set for latlng!');
@@ -112,7 +100,7 @@ export class CoordinatesService {
 
         for (let floorUnion of floorUnions) {
             // We must find the floor union we should perform our translation on
-            let targetFloor = null;
+            let targetFloor: Floor | null = null;
 
             // If we're forcing the translation on a certain floor, check if this floor union matches that forced floor
             if (forceFloor !== null && floorUnion.target_floor_id === forceFloor.id) {
@@ -152,12 +140,7 @@ export class CoordinatesService {
         return result;
     }
 
-    /**
-     * @param {LatLng} latLng
-     * @param {Object|null} forceFloorUnion
-     * @returns {LatLng}
-     */
-    convertMapLocationToFacadeMapLocation(latLng, forceFloorUnion = null) {
+    convertMapLocationToFacadeMapLocation(latLng: LatLng, forceFloorUnion: FloorUnion | null = null): LatLng {
         let sourceFloor = latLng.getFloor();
 
         if (sourceFloor === null) {
@@ -195,14 +178,7 @@ export class CoordinatesService {
         return result;
     }
 
-    /**
-     * @param {Number} x1
-     * @param {Number} x2
-     * @param {Number} y1
-     * @param {Number} y2
-     * @returns {Number}
-     */
-    distanceBetweenPoints(x1, x2, y1, y2) {
+    distanceBetweenPoints(x1: number, x2: number, y1: number, y2: number): number {
         // Pythagoras theorem: a^2+b^2=c^2
         return Math.sqrt(
             Math.pow(x1 - x2, 2) +
@@ -210,14 +186,7 @@ export class CoordinatesService {
         );
     }
 
-    /**
-     * @param {LatLng} latLngA1
-     * @param {LatLng} latLngA2
-     * @param {LatLng} latLngB1
-     * @param {LatLng} latLngB2
-     * @returns {LatLng|null}
-     */
-    intersection(latLngA1, latLngA2, latLngB1, latLngB2) {
+    intersection(latLngA1: LatLng, latLngA2: LatLng, latLngB1: LatLng, latLngB2: LatLng): LatLng | null {
         // Line AB represented as a1lng + b1lat = c1
         let a1 = latLngA2.getLat() - latLngA1.getLat();
         let b1 = latLngA1.getLng() - latLngA2.getLng();
@@ -255,30 +224,15 @@ export class CoordinatesService {
         return LatLng.fromArray({lat: lat, lng: lng});
     }
 
-    /**
-     * @param {LatLng} latLngA
-     * @param {LatLng} latLngB
-     * @returns {Number}
-     */
-    distance(latLngA, latLngB) {
+    distance(latLngA: LatLng, latLngB: LatLng): number {
         return this.distanceBetweenPoints(latLngA.getLng(), latLngB.getLng(), latLngA.getLat(), latLngB.getLat());
     }
 
-    /**
-     * @param {IngameXY} ingameXYA
-     * @param {IngameXY} ingameXYB
-     * @returns {Number}
-     */
-    distanceIngameXY(ingameXYA, ingameXYB) {
+    distanceIngameXY(ingameXYA: IngameXY, ingameXYB: IngameXY): number {
         return this.distanceBetweenPoints(ingameXYA.getX(), ingameXYB.getX(), ingameXYA.getY(), ingameXYB.getY());
     }
 
-    /**
-     * @param {LatLng} latLng
-     * @param {{lat: Number, lng: Number}[]} polygon
-     * @returns {Boolean}
-     */
-    polygonContainsPoint(latLng, polygon) {
+    polygonContainsPoint(latLng: LatLng, polygon: Vertex[]): boolean {
         let last = polygon[polygon.length - 1];
         if (polygon[0].lat !== last.lat || polygon[0].lng !== last.lng) {
             polygon = polygon.concat([polygon[0]]);
@@ -306,13 +260,7 @@ export class CoordinatesService {
         return oddNodes;
     }
 
-    /**
-     * @param {IngameXY} ingameXY
-     * @param {Number} gridSizeX
-     * @param {Number} gridSizeY
-     * @returns {IngameXY}
-     */
-    calculateGridLocationForIngameLocation(ingameXY, gridSizeX, gridSizeY) {
+    calculateGridLocationForIngameLocation(ingameXY: IngameXY, gridSizeX: number, gridSizeY: number): IngameXY {
         let floor = ingameXY.getFloor();
 
         if (floor === null) {
@@ -334,11 +282,7 @@ export class CoordinatesService {
         );
     }
 
-    /**
-     * @param {Object|null} floor
-     * @returns {LatLng}
-     */
-    static getMapCenterLatLng(floor = null) {
+    static getMapCenterLatLng(floor: Floor | null = null): LatLng {
         return new LatLng(
             MAP_MAX_LAT / 2,
             MAP_MAX_LNG / 2,
@@ -348,34 +292,22 @@ export class CoordinatesService {
 
     /**
      * Port of MappingVersion::getFloorUnionsOnFloor().
-     *
-     * @param {Number} floorId
-     * @returns {Object[]}
-     * @private
      */
-    _getFloorUnionsOnFloor(floorId) {
+    _getFloorUnionsOnFloor(floorId: number): FloorUnion[] {
         return this._getFloorUnions().filter(floorUnion => floorUnion.floor_id === floorId);
     }
 
     /**
      * Port of MappingVersion::getFloorUnionsForFloor().
-     *
-     * @param {Number} floorId
-     * @returns {Object[]}
-     * @private
      */
-    _getFloorUnionsForFloor(floorId) {
+    _getFloorUnionsForFloor(floorId: number): FloorUnion[] {
         return this._getFloorUnions().filter(floorUnion => floorUnion.target_floor_id === floorId);
     }
 
     /**
      * Port of MappingVersion::getFloorUnionForLatLng().
-     *
-     * @param {LatLng} latLng
-     * @returns {Object|null}
-     * @private
      */
-    _getFloorUnionForLatLng(latLng) {
+    _getFloorUnionForLatLng(latLng: LatLng): FloorUnion | null {
         let floor = latLng.getFloor();
         if (floor === null) {
             return null;
@@ -408,59 +340,43 @@ export class CoordinatesService {
      * map context payload they were built from is a snapshot taken at page load, so read the live
      * map objects there instead - otherwise the readout keeps answering with the pre-edit geometry
      * until the page is reloaded.
-     *
-     * @returns {Boolean}
-     * @private
      */
-    _useLiveMapObjects() {
+    _useLiveMapObjects(): boolean {
         return getFloorUnionMapObjectGroup() !== null && getState().isMapAdmin();
     }
 
-    /**
-     * @returns {Object[]}
-     * @private
-     */
-    _getFloorUnions() {
+    _getFloorUnions(): FloorUnion[] {
         if (this._useLiveMapObjects()) {
-            return Object.values(getFloorUnionMapObjectGroup().objects);
+            return Object.values(getFloorUnionMapObjectGroup()!.objects) as unknown as FloorUnion[];
         }
 
-        return this.mapContext.getFloorUnions() ?? [];
+        return (this.mapContext.getFloorUnions() as FloorUnion[]) ?? [];
     }
 
     /**
      * The areas come nested in each floor union (FloorUnion::$with), but fall back to the flat list
      * the map context also carries in case that ever changes.
-     *
-     * @param {Object} floorUnion
-     * @returns {Object[]}
-     * @private
      */
-    _getFloorUnionAreas(floorUnion) {
+    _getFloorUnionAreas(floorUnion: FloorUnion): FloorUnionArea[] {
         if (this._useLiveMapObjects()) {
-            return Object.values(getFloorUnionAreaMapObjectGroup()?.objects ?? {})
+            return (Object.values(getFloorUnionAreaMapObjectGroup()?.objects ?? {}) as unknown as FloorUnionArea[])
                 .filter(floorUnionArea => floorUnionArea.floor_union_id === floorUnion.id);
         }
 
         return floorUnion.floor_union_areas ??
-            (this.mapContext.getFloorUnionAreas() ?? []).filter(floorUnionArea => floorUnionArea.floor_union_id === floorUnion.id);
+            ((this.mapContext.getFloorUnionAreas() as FloorUnionArea[]) ?? []).filter(floorUnionArea => floorUnionArea.floor_union_id === floorUnion.id);
     }
 
     /**
      * Port of FloorUnionArea::containsPoint(). The decoded vertices are cached on the area the same
      * way the PHP model caches them - this runs for every mouse move.
-     *
-     * @param {Object} floorUnionArea
-     * @param {LatLng} latLng
-     * @returns {Boolean}
-     * @private
      */
-    _floorUnionAreaContainsPoint(floorUnionArea, latLng) {
+    _floorUnionAreaContainsPoint(floorUnionArea: FloorUnionArea, latLng: LatLng): boolean {
         // A live editor object reports its current vertices; a payload row carries them as JSON,
         // which is decoded once because this runs for every mouse move
         let vertices = typeof floorUnionArea.getVertices === 'function'
             ? floorUnionArea.getVertices()
-            : (floorUnionArea._cachedVertices ??= CoordinatesService.parseVerticesJson(floorUnionArea.vertices_json));
+            : (floorUnionArea._cachedVertices ??= CoordinatesService.parseVerticesJson(floorUnionArea.vertices_json!));
 
         // An area that is still being drawn has no polygon yet
         if (vertices.length < 3) {
@@ -470,21 +386,11 @@ export class CoordinatesService {
         return this.polygonContainsPoint(latLng, vertices);
     }
 
-    /**
-     * @param {Object} floorUnion
-     * @returns {LatLng}
-     * @private
-     */
-    _getFloorUnionLatLng(floorUnion) {
+    _getFloorUnionLatLng(floorUnion: FloorUnion): LatLng {
         return new LatLng(floorUnion.lat, floorUnion.lng, this._getFacadeFloor(floorUnion));
     }
 
-    /**
-     * @param {Object} floorUnion
-     * @returns {Object|null}
-     * @private
-     */
-    _getTargetFloor(floorUnion) {
+    _getTargetFloor(floorUnion: FloorUnion): Floor | null {
         // target_floor is nested in the map context payload; the lookup covers the mapping editor,
         // whose visibleFloors holds every floor, and a payload cached before that nesting existed
         let targetFloor = floorUnion.target_floor ?? this.mapContext.getFloorById(floorUnion.target_floor_id);
@@ -504,12 +410,8 @@ export class CoordinatesService {
     /**
      * The facade floor a union sits on. It is not part of the union payload (FloorUnion::$hidden),
      * so it can only be resolved when the facade floor is currently visible.
-     *
-     * @param {Object} floorUnion
-     * @returns {Object|null}
-     * @private
      */
-    _getFacadeFloor(floorUnion) {
+    _getFacadeFloor(floorUnion: FloorUnion): Floor | null {
         let floor = this.mapContext.getFloorById(floorUnion.floor_id);
 
         return typeof floor === 'object' && floor !== null ? floor : null;
@@ -518,12 +420,9 @@ export class CoordinatesService {
     /**
      * Decodes a vertices_json payload into numeric vertices. Rows saved through the mapping editor may carry
      * their coordinates as strings, which the < and > comparisons of the hit test would then compare as text.
-     *
-     * @param {String} verticesJson
-     * @returns {Array<{lat: Number, lng: Number}>}
      */
-    static parseVerticesJson(verticesJson) {
-        return JSON.parse(verticesJson).map(vertex => ({lat: Number(vertex.lat), lng: Number(vertex.lng)}));
+    static parseVerticesJson(verticesJson: string): Vertex[] {
+        return JSON.parse(verticesJson).map((vertex: {lat: number | string, lng: number | string}) => ({lat: Number(vertex.lat), lng: Number(vertex.lng)}));
     }
 
 }

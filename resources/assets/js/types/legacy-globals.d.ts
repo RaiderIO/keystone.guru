@@ -8,9 +8,9 @@ import type * as util from '../custom/util.js';
 import type * as vanitykeyfield from '../custom/vanitykeyfield.js';
 import type * as constants from '../custom/constants.js';
 import type * as rafworkqueue from '../custom/rafworkqueue.js';
-import type * as latlng from '../custom/structs/latlng.js';
-import type * as ingamexy from '../custom/structs/ingamexy.js';
-import type * as coordinatesservice from '../custom/coordinates/coordinatesservice.js';
+import type * as latlng from '../custom/structs/latlng.ts';
+import type * as ingamexy from '../custom/structs/ingamexy.ts';
+import type * as coordinatesservice from '../custom/coordinates/coordinatesservice.ts';
 import type * as signaldispatchmonitor from '../custom/signaldispatchmonitor.js';
 import type * as signalable from '../custom/signalable.js';
 import type * as mapplugin from '../custom/mapplugins/mapplugin.js';
@@ -106,9 +106,9 @@ import type * as echoMessagehandlerWhisperViewport from '../custom/echo/messageh
 import type * as echoMessagehandlerWhisperMouseposition from '../custom/echo/messagehandler/whisper/mouseposition.js';
 import type * as maptilelayer from '../custom/maptilelayer.js';
 import type * as hotkeys from '../custom/hotkeys.js';
-import type * as modelsStaticMapicontype from '../custom/models/static/mapicontype.js';
-import type * as modelsStaticSpell from '../custom/models/static/spell.js';
-import type * as modelsAttribute from '../custom/models/attribute.js';
+import type * as modelsStaticMapicontype from '../custom/models/static/mapicontype.ts';
+import type * as modelsStaticSpell from '../custom/models/static/spell.ts';
+import type * as modelsAttribute from '../custom/models/attribute.ts';
 import type * as modelsMapobject from '../custom/models/mapobject.js';
 import type * as modelsVersionablemapobject from '../custom/models/versionablemapobject.js';
 import type * as polylinevisualsPolylinevisual from '../custom/polylinevisuals/polylinevisual.js';
@@ -637,15 +637,15 @@ declare global {
     var RafWorkQueue: typeof rafworkqueue.RafWorkQueue;
     type RafWorkQueue = rafworkqueue.RafWorkQueue;
 
-    // structs/latlng.js
+    // structs/latlng.ts
     var LatLng: typeof latlng.LatLng;
     type LatLng = latlng.LatLng;
 
-    // structs/ingamexy.js
+    // structs/ingamexy.ts
     var IngameXY: typeof ingamexy.IngameXY;
     type IngameXY = ingamexy.IngameXY;
 
-    // coordinates/coordinatesservice.js
+    // coordinates/coordinatesservice.ts
     var CoordinatesService: typeof coordinatesservice.CoordinatesService;
     type CoordinatesService = coordinatesservice.CoordinatesService;
 
@@ -1036,15 +1036,15 @@ declare global {
     var Hotkeys: typeof hotkeys.Hotkeys;
     type Hotkeys = hotkeys.Hotkeys;
 
-    // models/static/mapicontype.js
+    // models/static/mapicontype.ts
     var MapIconType: typeof modelsStaticMapicontype.MapIconType;
     type MapIconType = modelsStaticMapicontype.MapIconType;
 
-    // models/static/spell.js
+    // models/static/spell.ts
     var Spell: typeof modelsStaticSpell.Spell;
     type Spell = modelsStaticSpell.Spell;
 
-    // models/attribute.js
+    // models/attribute.ts
     var Attribute: typeof modelsAttribute.Attribute;
     type Attribute = modelsAttribute.Attribute;
 
