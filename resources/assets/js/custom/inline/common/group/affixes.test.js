@@ -1,6 +1,5 @@
 // ---------------------------------------------------------------------------
-// CommonGroupAffixes is a global-script style class: it extends the bare global `InlineCode` and
-// uses `$`/`jQuery` and `refreshSelectPickers` (stubbed here with a spy - the real Tom Select
+// CommonGroupAffixes uses `$`/`jQuery` and `refreshSelectPickers` (stubbed here with a spy - the real Tom Select
 // integration is exercised by the full-form integration suite at
 // custom/inline/common/forms/createroute.serialization.test.js) at runtime.
 //

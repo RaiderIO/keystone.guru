@@ -1,8 +1,4 @@
 // ---------------------------------------------------------------------------
-// `authform.js` is concatenated into a bundle in the browser and references its
-// collaborators as bare globals, so `InlineCode` must be on `globalThis` before
-// the class body is evaluated (same pattern as inlinemanager.test.js).
-//
 // Instances are constructed directly rather than through `activate()`: the shared
 // `$` stub in test/setup.js is not a real jQuery. Tests that need `_submit()` to
 // run install their own `$` stub for the duration of the call.

@@ -1,6 +1,4 @@
-// `mdtimport.js` is concatenated into a bundle in the browser and extends the bare `InlineCode` global,
-// so it must be on `globalThis` before the class body is evaluated. A real jQuery over a jsdom body stands in for
-// the import form markup.
+// A real jQuery over a jsdom body stands in for the import form markup.
 import {InlineCode} from '../../inlinecode.js';
 import {CommonFormsMdtimport} from './mdtimport.js';
 

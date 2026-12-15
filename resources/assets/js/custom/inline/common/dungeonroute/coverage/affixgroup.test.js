@@ -1,6 +1,5 @@
 // ---------------------------------------------------------------------------
-// CommonDungeonRouteCoverageAffixGroup is a global-script style class: it extends the bare global
-// `InlineCode` and reaches the route table's and the create route form's inline code through the
+// CommonDungeonrouteCoverageAffixgroup reaches the route table's and the create route form's inline code through the
 // global `_inlineManager`, stubbed here as a registry the tests fill in when they want a code to exist.
 // On /profile/routes the route table's inline code is initialized after the coverage's, and the
 // affixes' only once the lazy create route modal has loaded its form.

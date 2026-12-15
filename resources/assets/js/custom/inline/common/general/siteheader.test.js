@@ -1,6 +1,5 @@
 // ---------------------------------------------------------------------------
-// CommonGeneralSiteHeader is a global-script style class extending the bare
-// global `InlineCode`. The hysteresis decision is a pure function
+// The hysteresis decision is a pure function
 // (shouldShrinkHeader) so the flap-prevention logic is testable without DOM;
 // the scroll-anchoring suppression needs one, but only a class on an element.
 // ---------------------------------------------------------------------------

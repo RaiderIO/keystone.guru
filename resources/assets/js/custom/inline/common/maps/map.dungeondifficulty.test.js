@@ -1,8 +1,5 @@
 // The raid size switch in the map's left rail: picking an entry hands its difficulty to the map context and
 // moves the active marker to it.
-//
-// Follows the global-script recipe from map.favorite.test.js: stub what the class body touches at load time,
-// then require the source.
 import {CommonMapsMap} from './map.js';
 
 globalThis.$ = globalThis.jQuery = require('jquery');

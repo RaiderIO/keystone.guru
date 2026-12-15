@@ -1,7 +1,5 @@
 // ---------------------------------------------------------------------------
-// `publishroutesconfirm.js` is concatenated into a bundle in the browser and references its
-// collaborators as bare globals. `$.ajax`, the Bootstrap modal and the notifications are replaced
-// per test.
+// `$.ajax`, the Bootstrap modal and the notifications are replaced per test.
 // ---------------------------------------------------------------------------
 import {CommonCollectionPublishroutesconfirm} from './publishroutesconfirm.js';
 

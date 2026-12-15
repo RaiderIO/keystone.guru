@@ -1,7 +1,3 @@
-// ---------------------------------------------------------------------------
-// `details.js` is concatenated into a bundle in the browser and references its collaborators as bare globals, so
-// `InlineCode` must be on `globalThis` before the class body is evaluated (same pattern as orderedselect.test.js).
-// ---------------------------------------------------------------------------
 import {InlineCode} from '../../inlinecode.js';
 import {CommonCollectionDetails} from './details.js';
 

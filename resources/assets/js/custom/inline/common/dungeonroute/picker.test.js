@@ -1,8 +1,4 @@
 // ---------------------------------------------------------------------------
-// `picker.js` is concatenated into a bundle in the browser and references its
-// collaborators as bare globals, so `InlineCode` must be on `globalThis` before
-// the class body is evaluated (same pattern as orderedselect.test.js).
-//
 // The drawer is driven against a real jQuery over jsdom markup mirroring
 // common/dungeonroute/picker.blade.php; `$.ajax` is replaced per test and
 // `bootstrap.Offcanvas` is stubbed, since jsdom has neither a server nor Bootstrap.

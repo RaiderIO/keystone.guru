@@ -1,5 +1,3 @@
-// Follows the global-script recipe from map.favorite.test.js: stub the collaborators the class body
-// touches at load time, then require the source.
 import {CommonMapsMap} from './map.js';
 
 globalThis.$ = globalThis.jQuery = require('jquery');

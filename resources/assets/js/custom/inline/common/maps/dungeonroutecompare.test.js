@@ -1,11 +1,8 @@
 import {CommonMapsDungeonroutecompare} from './dungeonroutecompare.js';
 const {signalsOf} = require('../../../../test/signals');
 // ---------------------------------------------------------------------------
-// `dungeonroutecompare.js` is concatenated into a bundle in the browser and references its collaborators as bare
-// globals, so they must be on `globalThis` before the class body is evaluated.
-//
-// The RouteOverlayManager is a fake that keeps the contract the class relies on: routes in slot order, visibility and
-// the `routeoverlaymanager:changed` signal.
+// The RouteOverlayManager is a fake, handed in through _createRouteOverlayManager(), that keeps the contract the class
+// relies on: routes in slot order, visibility and the `routeoverlaymanager:changed` signal.
 // ---------------------------------------------------------------------------
 
 class FakeRouteOverlayManager {

@@ -1,8 +1,4 @@
 // ---------------------------------------------------------------------------
-// `modalswap.js` is concatenated into a bundle in the browser and references its
-// collaborators as bare globals, so `InlineCode` must be on `globalThis` before
-// the class body is evaluated (same pattern as authform.test.js).
-//
 // Instances are constructed directly rather than through `activate()`: the shared
 // `$` stub in test/setup.js is not a real jQuery. `_swap()` and the deferred
 // `hidden.bs.modal` handler both run inside `withStubs()`, which installs the

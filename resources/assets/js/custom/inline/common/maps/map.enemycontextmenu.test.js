@@ -1,8 +1,5 @@
 // Right-clicking an enemy opens its NPC Compendium page in a new tab; the `#enemy_details_modal`
 // bootstrap modal is only the fallback for when the popup is blocked.
-//
-// Follows the global-script recipe from map.favorite.test.js: stub the collaborators the class
-// body touches at load time, then require the source.
 import {CommonMapsMap} from './map.js';
 
 globalThis.$ = globalThis.jQuery = require('jquery');

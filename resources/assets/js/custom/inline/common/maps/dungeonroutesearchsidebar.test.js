@@ -4,10 +4,6 @@ import {cookieDefaultAttributes} from '../../../constants.js';
 import {Enemy} from '../../../models/enemy.js';
 const {signalsOf} = require('../../../../test/signals');
 // ---------------------------------------------------------------------------
-// `dungeonroutesearchsidebar.js` is concatenated into a bundle in the browser and
-// references its collaborators as bare globals, so they must be on `globalThis`
-// before the class body is evaluated (same pattern as picker.test.js).
-//
 // The search results are rendered against a real jQuery over jsdom markup; the map
 // side (Sidebar, the enemy filters, the map context) is stubbed, since jsdom has no map.
 // ---------------------------------------------------------------------------

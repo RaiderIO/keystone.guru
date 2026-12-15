@@ -33,7 +33,6 @@ globalThis.getQueryParams = getQueryParams;
 const {refreshSelectPickers} = require('../../../../selectpicker');
 globalThis.refreshSelectPickers = refreshSelectPickers;
 
-// Filter class hierarchy - each file expects its parent as a bare global, so require them parent first.
 // The real key level filter is kept (rather than stubbed like its siblings) because it is the one filter here that
 // claims its URL params through getParamsOverride() - which is where #3837's minMythicLevel truncation lived.
 

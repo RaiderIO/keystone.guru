@@ -1,6 +1,4 @@
-// `mdtimportoverwrite.js` is concatenated into a bundle in the browser and extends the bare `InlineCode` global,
-// so it must be on `globalThis` before the class body is evaluated. A real jQuery over a jsdom body stands in for
-// the modal markup.
+// A real jQuery over a jsdom body stands in for the modal markup.
 import {InlineCode} from '../../inlinecode.js';
 import {CommonModalMdtimportoverwrite} from './mdtimportoverwrite.js';
 

@@ -1,7 +1,5 @@
 // ---------------------------------------------------------------------------
-// `creator.js` is concatenated into a bundle in the browser and references its
-// collaborators as bare globals. The pinned-routes list is the real
-// CommonFormsOrderedSelect over jsdom markup, reached through a stubbed
+// The pinned-routes list is the real CommonFormsOrderedselect over jsdom markup, reached through a stubbed
 // `_inlineManager`; the route picker drawer is a stub that only records what
 // it is told.
 // ---------------------------------------------------------------------------

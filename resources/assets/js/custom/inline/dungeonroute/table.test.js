@@ -1,5 +1,4 @@
 // ---------------------------------------------------------------------------
-// DungeonRouteTable is a global-script style class extending the bare global `InlineCode`.
 // These tests target two pure helper methods used by the team routes table's "addremoveroute"
 // column (see #3692): which action-dropdown template (and its variables) to render for a route,
 // and the variables that drive that dropdown's conditional items (publish state highlighting,
@@ -16,7 +15,7 @@ import {DungeonrouteTable} from './table.js';
 const fs = require('node:fs');
 const path = require('node:path');
 
-// `_renderTitle` renders Handlebars templates through the bare globals the bundle provides.
+// `_renderTitle` renders Handlebars templates through the window globals the page provides.
 const Handlebars = require('handlebars');
 globalThis.Handlebars = Handlebars;
 globalThis.isUserAdmin = false;

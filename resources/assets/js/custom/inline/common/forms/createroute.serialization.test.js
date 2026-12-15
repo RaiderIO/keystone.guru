@@ -4,9 +4,9 @@
 // asserts the resulting `new FormData(form)` output against the shared FE/BE payload fixtures in
 // tests/Fixtures/CreateRoute/payloads/*.json (also consumed by the PHP contract test).
 //
-// Stubs, mirroring menuitemsanchor.test.js's pattern for exercising InlineCode subclasses:
-//   - real jQuery on globalThis (the inline classes reference `$`/`jQuery` as bare globals)
-//   - real InlineCode + real refreshSelectPickers() on globalThis (see createRouteForm.js)
+// Globals:
+//   - real jQuery on globalThis
+//   - real refreshSelectPickers() on globalThis (see createRouteForm.js)
 //   - a Handlebars.templates.composition_icon_option_template stub (only used for `data-content`,
 //     never asserted on)
 //   - the real $.fn.rangeSlider, which KeyLevelHandler mounts on the dungeon_route_level input

@@ -1,7 +1,5 @@
 // ---------------------------------------------------------------------------
-// `routes.js` is concatenated into a bundle in the browser and references its
-// collaborators as bare globals. The ordered lists are the real
-// CommonFormsOrderedSelect over jsdom markup, reached through a stubbed
+// The ordered lists are the real CommonFormsOrderedselect over jsdom markup, reached through a stubbed
 // `_inlineManager`; `$.ajax`, the route picker, Noty and the notifications are
 // replaced per test.
 // ---------------------------------------------------------------------------

@@ -1,7 +1,5 @@
 // ---------------------------------------------------------------------------
-// `drawerdialog.js` is concatenated into a bundle in the browser and references
-// jQuery and Bootstrap as bare globals; `bootstrap.Offcanvas` is stubbed, since
-// jsdom has no Bootstrap.
+// `bootstrap.Offcanvas` is stubbed, since jsdom has no Bootstrap.
 // ---------------------------------------------------------------------------
 import {DrawerDialog} from './drawerdialog.js';
 
