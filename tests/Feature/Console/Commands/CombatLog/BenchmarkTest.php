@@ -12,6 +12,7 @@ use App\Service\CombatLog\DataExtractors\CreateMissingNpcDataExtractor;
 use App\Service\CombatLog\DataExtractors\DataExtractorFactory;
 use App\Service\CombatLog\DataExtractors\DataExtractorFactoryInterface;
 use App\Service\CombatLog\DataExtractors\EncounterMechanicDataExtractor;
+use App\Service\CombatLog\DataExtractors\FileDataExtractorInterface;
 use App\Service\CombatLog\DataExtractors\ImmunityBypassDataExtractor;
 use App\Service\CombatLog\DataExtractors\NpcCharacteristicDataExtractor;
 use App\Service\CombatLog\DataExtractors\NpcWorthDataExtractor;
@@ -161,11 +162,13 @@ final class BenchmarkTest extends PublicTestCase
             ], $reportedClasses);
             foreach ($result['phaseB']['extractors'] as $extractor) {
                 // Specifically extractData: beforeExtract/afterExtract fire once per file no matter what the
-                // log contains, so only extractData's call count proves events actually reached the extractors
+                // log contains, so only extractData's call count proves events actually reached the extractors.
+                // A file extractor is handed no events, only the file
+                $lifecycle = is_subclass_of($extractor['class'], FileDataExtractorInterface::class) ? 'extractFile' : 'extractData';
                 $this->assertGreaterThan(
                     0,
-                    $extractor['lifecycle']['extractData']['calls'],
-                    sprintf('%s never received an event - the synthetic log did not drive the extractor loop', $extractor['class']),
+                    $extractor['lifecycle'][$lifecycle]['calls'],
+                    sprintf('%s never received %s - the synthetic log did not drive the extractor loop', $extractor['class'], $lifecycle),
                 );
             }
             $this->assertEqualsWithDelta(100.0, array_sum(array_column($result['phaseB']['extractors'], 'pct')), 0.1);

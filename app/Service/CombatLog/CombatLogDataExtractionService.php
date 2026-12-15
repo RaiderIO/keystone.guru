@@ -77,21 +77,54 @@ class CombatLogDataExtractionService implements CombatLogDataExtractionServiceIn
             return null;
         }
 
-        $currentDungeon = null;
-        $projectId      = null;
-
         $result = new ExtractedDataResult();
 
         foreach ($this->dataExtractors as $dataExtractor) {
             $dataExtractor->beforeExtract($result, $filePath);
         }
 
+        if ($this->lineDataExtractors->isNotEmpty() || $onProcessLine !== null) {
+            $this->extractLines($result, $filePath, $onProcessLine, $runContext);
+        } else {
+            $this->combatLogService->reportUnregisteredCombatLogVersions($filePath);
+        }
+
+        foreach ($this->fileDataExtractors as $fileDataExtractor) {
+            $fileDataExtractor->extractFile($result, $filePath, $runContext);
+        }
+
+        foreach ($this->dataExtractors as $dataExtractor) {
+            $dataExtractor->afterExtract($result, $filePath);
+        }
+
+        if (!$force) {
+            ParsedCombatLog::insert([
+                'combat_log_path' => $filePath,
+                'game_version_id' => $result->getGameVersionId(),
+                'extracted_data'  => true,
+                'created_at'      => now(),
+                'updated_at'      => now(),
+            ]);
+        }
+
+        return $result;
+    }
+
+    private function extractLines(
+        ExtractedDataResult           $result,
+        string                        $filePath,
+        ?callable                     $onProcessLine,
+        ?CombatLogRunContextInterface $runContext,
+    ): void {
+        $currentDungeon = null;
+        $projectId      = null;
+
         $this->combatLogService->parseCombatLog($filePath, function (
             int    $combatLogVersion,
             bool   $advancedLoggingEnabled,
             string $rawEvent,
             int    $lineNr,
-        ) use (&$result, &$currentDungeon, &$projectId, $onProcessLine, $runContext) {
+        ) use ($result, &$currentDungeon, &$projectId, $onProcessLine, $runContext) {
             // We don't care if there's no advanced logging enabled!
             if (!$advancedLoggingEnabled) {
                 return null;
@@ -148,26 +181,6 @@ class CombatLogDataExtractionService implements CombatLogDataExtractionServiceIn
 
         // Remove the lineNr context since we stopped parsing lines, don't let the last line linger in the context
         $this->log->removeContext('lineNr');
-
-        foreach ($this->fileDataExtractors as $fileDataExtractor) {
-            $fileDataExtractor->extractFile($result, $filePath, $runContext);
-        }
-
-        foreach ($this->dataExtractors as $dataExtractor) {
-            $dataExtractor->afterExtract($result, $filePath);
-        }
-
-        if (!$force) {
-            ParsedCombatLog::insert([
-                'combat_log_path' => $filePath,
-                'game_version_id' => $result->getGameVersionId(),
-                'extracted_data'  => true,
-                'created_at'      => now(),
-                'updated_at'      => now(),
-            ]);
-        }
-
-        return $result;
     }
 
     private function extractDungeon(

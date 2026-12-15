@@ -7,6 +7,7 @@ use App\Service\CombatLog\CombatLogServiceInterface;
 use App\Service\CombatLog\Exceptions\CombatLogParseException;
 use Illuminate\Support\Facades\Cache;
 use InvalidArgumentException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use RedisException;
@@ -267,6 +268,100 @@ final class CombatLogServiceTest extends PublicTestCase
             }
         } finally {
             Cache::forget(sprintf('combatlog:unregistered_combat_log_version:%d', $unregisteredCombatLogVersion));
+            if (file_exists($filePath)) {
+                unlink($filePath);
+            }
+        }
+    }
+
+    /**
+     * @param list<string> $lines
+     */
+    #[Test]
+    #[DataProvider('unregisteredBuildProvider')]
+    public function reportUnregisteredCombatLogVersions_givenAnUnregisteredBuildAfterOtherLines_reportsTheBuild(
+        array $lines,
+        bool  $zipped,
+        int   $unregisteredCombatLogVersion,
+    ): void {
+        // Arrange
+        Cache::forget(sprintf('combatlog:unregistered_combat_log_version:%d', $unregisteredCombatLogVersion));
+        $id            = random_int(1, PHP_INT_MAX);
+        $contents      = implode(PHP_EOL, $lines) . PHP_EOL;
+        $extractedPath = sprintf('/tmp/WoWCombatLog-%d.txt', $id);
+        if ($zipped) {
+            $filePath = sprintf('%s/run_0_segment_%d.zip', sys_get_temp_dir(), $id);
+            $zip      = new ZipArchive();
+            $zip->open($filePath, ZipArchive::CREATE);
+            $zip->addFromString(basename($extractedPath), $contents);
+            $zip->close();
+        } else {
+            $filePath = sprintf('%s/keystone_test_combatlog_%d.txt', sys_get_temp_dir(), $id);
+            file_put_contents($filePath, $contents);
+        }
+
+        $log = LoggingFixtures::createCombatLogServiceLogging($this);
+        $log->expects($this->once())
+            ->method('parseCombatLogUnregisteredCombatLogVersion')
+            ->with($unregisteredCombatLogVersion);
+
+        try {
+            /** @var CombatLogServiceInterface $combatLogService */
+            $combatLogService = app()->make(CombatLogService::class, ['log' => $log]);
+
+            // Act
+            $combatLogService->reportUnregisteredCombatLogVersions($filePath);
+
+            // Assert
+            $this->assertFileDoesNotExist($extractedPath);
+        } finally {
+            Cache::forget(sprintf('combatlog:unregistered_combat_log_version:%d', $unregisteredCombatLogVersion));
+            foreach ([$filePath, $extractedPath] as $path) {
+                if (file_exists($path)) {
+                    unlink($path);
+                }
+            }
+        }
+    }
+
+    /**
+     * @return array<string, array{list<string>, bool, int}>
+     */
+    public static function unregisteredBuildProvider(): array
+    {
+        $lines = [
+            '10/11/2026 21:00:00.0000  COMBAT_LOG_VERSION,22,ADVANCED_LOG_ENABLED,1,BUILD_VERSION,12.1.0,PROJECT_ID,1',
+            self::PARSABLE_LINE,
+            '10/11/2026 21:00:01.0000  COMBAT_LOG_VERSION,22,ADVANCED_LOG_ENABLED,1,BUILD_VERSION,12.9.8,PROJECT_ID,1',
+        ];
+
+        return [
+            'combat log version line' => [$lines, false, 22_012_009_008],
+            'rio segment header'      => [[
+                self::PARSABLE_LINE,
+                '10/11/2026 21:00:01.0000  RIO_LOG_VERSION,1,SEGMENT_TYPE,mplus_trash,APP_VERSION,5.0.9,PROCESSOR_VERSION,1,PLATFORM,win32,INSTANCE_ID,2,DUNGEON_ID,3,SEGMENT_ID,1,CORRELATION_ID,abc,CHALLENGE_MODE_STARTED_AT,1795596846353,TYPE,trash,CLIENT_SESSION_ID,b328ed5f,COMBAT_LOG_VERSION,22,ADVANCED_LOG_ENABLED,1,BUILD_VERSION,12.9.7,PROJECT_ID,1',
+            ], false, 22_012_009_007],
+            'zipped log' => [$lines, true, 22_012_009_008],
+        ];
+    }
+
+    #[Test]
+    public function reportUnregisteredCombatLogVersions_givenAVersionLineThatDoesNotParse_throwsAParseExceptionWithTheLine(): void
+    {
+        // Arrange
+        $filePath = sprintf('%s/keystone_test_combatlog_%d.txt', sys_get_temp_dir(), random_int(1, PHP_INT_MAX));
+        file_put_contents($filePath, implode(PHP_EOL, [self::PARSABLE_LINE, 'not a line COMBAT_LOG_VERSION,22']) . PHP_EOL);
+
+        try {
+            // Act
+            app(CombatLogServiceInterface::class)->reportUnregisteredCombatLogVersions($filePath);
+            $this->fail('A version line that does not parse should throw');
+        } catch (CombatLogParseException $exception) {
+            // Assert
+            $this->assertSame(2, $exception->lineNumber);
+            $this->assertSame('not a line COMBAT_LOG_VERSION,22', $exception->rawLine);
+            $this->assertSame(InvalidArgumentException::class, $exception->getOriginalExceptionClass());
+        } finally {
             if (file_exists($filePath)) {
                 unlink($filePath);
             }

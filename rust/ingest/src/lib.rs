@@ -132,6 +132,7 @@ pub fn facts(
         "createmissingnpc": create_missing_npc.finish(),
         "encountermechanic": encounter_mechanic.finish(),
         "immunitybypass": immunity_bypass.finish(),
+        "last_dungeon": contexts.last_dungeon,
         "npcworth": npc_worth.finish(),
         "spellcounter": spell_counter.finish(),
         "spelldata": spell_data.finish(),

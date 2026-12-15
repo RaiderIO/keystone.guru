@@ -22,6 +22,12 @@ final readonly class FactSet
 {
     public const int VERSION = 1;
 
+    /**
+     * @param array{dungeon_id: int, project_id: int|null}|null $lastDungeon the dungeon of the log's last line that set
+     *                                                                       one, with the PROJECT_ID in force on it: the
+     *                                                                       log's game version resolves from it; null
+     *                                                                       when no line named a dungeon
+     */
     public function __construct(
         public NpcWorthFacts          $npcWorth,
         public WalkGraphFacts         $walkGraph,
@@ -31,6 +37,7 @@ final readonly class FactSet
         public NpcCharacteristicFacts $npcCharacteristic = new NpcCharacteristicFacts(),
         public SpellCounterFacts      $spellCounter = new SpellCounterFacts(),
         public ImmunityBypassFacts    $immunityBypass = new ImmunityBypassFacts(),
+        public ?array                 $lastDungeon = null,
     ) {
     }
 
@@ -67,7 +74,8 @@ final readonly class FactSet
             SpellDataFacts::fromArray($facts[SpellDataFacts::EXTRACTOR]),
             NpcCharacteristicFacts::fromArray($facts[NpcCharacteristicFacts::EXTRACTOR]),
             self::spellCounterFromArray($facts),
-            immunityBypass: ImmunityBypassFacts::fromArray($facts[ImmunityBypassFacts::EXTRACTOR]),
+            ImmunityBypassFacts::fromArray($facts[ImmunityBypassFacts::EXTRACTOR]),
+            self::lastDungeonFromArray($facts),
         );
     }
 
@@ -77,13 +85,14 @@ final readonly class FactSet
     public function toJson(): string
     {
         return sprintf(
-            '{"%s":%s,"%s":%s,"%s":%s,"%s":%s,"%s":%s,"%s":%s,"%s":%s,"version":%d,"%s":%s}',
+            '{"%s":%s,"%s":%s,"%s":%s,"last_dungeon":%s,"%s":%s,"%s":%s,"%s":%s,"%s":%s,"version":%d,"%s":%s}',
             CreateMissingNpcFacts::EXTRACTOR,
             $this->createMissingNpc->toJson(),
             EncounterMechanicFacts::EXTRACTOR,
             json_encode($this->encounterMechanic->toArray(), JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES),
             ImmunityBypassFacts::EXTRACTOR,
             $this->immunityBypass->toJson(),
+            json_encode($this->lastDungeon, JSON_THROW_ON_ERROR),
             NpcCharacteristicFacts::EXTRACTOR,
             $this->npcCharacteristic->toJson(),
             NpcWorthFacts::EXTRACTOR,
@@ -96,6 +105,33 @@ final readonly class FactSet
             WalkGraphFacts::EXTRACTOR,
             json_encode($this->walkGraph->toArray(), JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES),
         );
+    }
+
+    /**
+     * @param  array<mixed>                                      $facts
+     * @return array{dungeon_id: int, project_id: int|null}|null
+     *
+     * @throws UnexpectedValueException when it is missing or malformed
+     */
+    private static function lastDungeonFromArray(array $facts): ?array
+    {
+        if (!array_key_exists('last_dungeon', $facts)) {
+            throw new UnexpectedValueException('The FactSet lacks the last_dungeon');
+        }
+
+        $lastDungeon = $facts['last_dungeon'];
+        if ($lastDungeon === null) {
+            return null;
+        }
+
+        if (!is_array($lastDungeon) ||
+            array_keys($lastDungeon) !== ['dungeon_id', 'project_id'] ||
+            !is_int($lastDungeon['dungeon_id']) ||
+            !(is_int($lastDungeon['project_id']) || $lastDungeon['project_id'] === null)) {
+            throw new UnexpectedValueException('The FactSet\'s last_dungeon is malformed');
+        }
+
+        return ['dungeon_id' => $lastDungeon['dungeon_id'], 'project_id' => $lastDungeon['project_id']];
     }
 
     /**

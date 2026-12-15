@@ -5,6 +5,7 @@ namespace App\Service\CombatLog\FactSet;
 use App\Models\Dungeon;
 use App\Models\Spell\Spell as SpellModel;
 use App\Service\CombatLog\CombatLogAffixGroupResolver;
+use App\Service\CombatLog\CombatLogGameVersionResolver;
 use App\Service\CombatLog\CombatLogServiceInterface;
 use App\Service\CombatLog\DataExtractors\DataExtractorInterface;
 use App\Service\CombatLog\DataExtractors\FileDataExtractorInterface;
@@ -38,6 +39,8 @@ class FactSetSubprocessDataExtractor implements DataExtractorInterface, FileData
 
     private bool $immunityBypassApplied = false;
 
+    private readonly CombatLogGameVersionResolver $gameVersionResolver;
+
     public function __construct(
         private readonly FactSetProcessInterface                        $process,
         private readonly FactSetReferenceFactory                        $referenceFactory,
@@ -45,7 +48,9 @@ class FactSetSubprocessDataExtractor implements DataExtractorInterface, FileData
         private readonly CombatLogAffixGroupResolver                    $affixGroupResolver,
         private readonly CombatLogServiceInterface                      $combatLogService,
         private readonly FactSetSubprocessDataExtractorLoggingInterface $log,
+        ?CombatLogGameVersionResolver                                   $gameVersionResolver = null,
     ) {
+        $this->gameVersionResolver = $gameVersionResolver ?? app(CombatLogGameVersionResolver::class);
     }
 
     public function beforeExtract(ExtractedDataResult $result, string $combatLogFilePath): void
@@ -73,6 +78,8 @@ class FactSetSubprocessDataExtractor implements DataExtractorInterface, FileData
                 unlink($extractedFilePath);
             }
         }
+
+        $this->resolveGameVersion($result, $this->factSet);
     }
 
     public function afterExtract(ExtractedDataResult $result, string $combatLogFilePath): void
@@ -184,6 +191,24 @@ class FactSetSubprocessDataExtractor implements DataExtractorInterface, FileData
         $this->applySpellData($result, $combatLogFilePath, $observationBuffer);
         $this->immunityBypassApplied = true;
         $this->applier->applyImmunityBypass($this->factSet, $result, $combatLogFilePath, $observationBuffer);
+    }
+
+    /**
+     * The game version every row of the file records, the way the per-line extraction resolves it from the last line
+     * that named a dungeon; the lines may not have been read at all.
+     */
+    private function resolveGameVersion(ExtractedDataResult $result, FactSet $factSet): void
+    {
+        if ($factSet->lastDungeon === null) {
+            return;
+        }
+
+        $dungeon = Dungeon::query()->find($factSet->lastDungeon['dungeon_id']);
+        if ($dungeon === null) {
+            return;
+        }
+
+        $result->setGameVersionId($this->gameVersionResolver->resolveGameVersionId($dungeon, $factSet->lastDungeon['project_id']));
     }
 
     private function extractFacts(string $filePath, string $combatLogFilePath, ?CombatLogRunContextInterface $runContext): FactSet
