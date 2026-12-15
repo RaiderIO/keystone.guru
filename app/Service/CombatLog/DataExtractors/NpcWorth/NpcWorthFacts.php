@@ -50,8 +50,8 @@ final readonly class NpcWorthFacts
     public static function fromArray(array $facts): self
     {
         return new self(
-            array_map(NpcWorthObservation::fromArray(...), $facts['npc_worth_observations']),
-            array_map(PullObservation::fromArray(...), $facts['pull_observations']),
+            array_values(array_map(NpcWorthObservation::fromArray(...), $facts['npc_worth_observations'])),
+            array_values(array_map(PullObservation::fromArray(...), $facts['pull_observations'])),
         );
     }
 

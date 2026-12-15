@@ -91,7 +91,7 @@ final class ImmunityBypassFactsCollector
     private array $bypasses = [];
 
     /**
-     * @param list<int>                   $blockedSpellIds     spells whose bypasses are left out
+     * @param list<int>                         $blockedSpellIds     spells whose bypasses are left out
      * @param list<ImmunityDefinitionReference> $immunityDefinitions the immunities whose bypasses are detected
      *
      * @throws InvalidArgumentException without immunity definitions

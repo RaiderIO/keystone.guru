@@ -20,19 +20,19 @@ use UnexpectedValueException;
 final readonly class FactSetReference
 {
     /**
-     * @param array<int, int>             $dungeonIdsByChallengeModeId        the dungeon of a log of an unknown project
-     * @param array<int, int>             $dungeonIdsByMapId                  the dungeon of a log of an unknown project
-     * @param array<int, array<int, int>> $projectDungeonIdsByChallengeModeId project id => challenge mode id => dungeon id,
-     *                                                                        for the ids several dungeons share
-     * @param array<int, array<int, int>> $projectDungeonIdsByMapId           project id => map id => dungeon id, for the
-     *                                                                        ids several dungeons share
-     * @param array<int, list<int>>       $encounterNpcIds                    encounter id => NPC ids, ascending
-     * @param list<int>                   $blockedSpellIds                    spells whose casts are left out
-     * @param list<int>                   $charmSpellIds                      spells whose aura defeats the unit it lands on
-     * @param array<int, float>           $defeatedPercentages                NPC id => the health share at which it is defeated
-     * @param array<int, list<int>>       $uiMapIdsByDungeonId                dungeon id => the ui map ids of its floors, ascending
-     * @param array<int, int>             $uiMapIdMapping                     ui map id => the ui map id its floor stores
-     * @param list<int>                   $summonedNpcIds                     NPCs that are summoned without a SUMMON event
+     * @param array<int, int>                   $dungeonIdsByChallengeModeId        the dungeon of a log of an unknown project
+     * @param array<int, int>                   $dungeonIdsByMapId                  the dungeon of a log of an unknown project
+     * @param array<int, array<int, int>>       $projectDungeonIdsByChallengeModeId project id => challenge mode id => dungeon id,
+     *                                                                              for the ids several dungeons share
+     * @param array<int, array<int, int>>       $projectDungeonIdsByMapId           project id => map id => dungeon id, for the
+     *                                                                              ids several dungeons share
+     * @param array<int, list<int>>             $encounterNpcIds                    encounter id => NPC ids, ascending
+     * @param list<int>                         $blockedSpellIds                    spells whose casts are left out
+     * @param list<int>                         $charmSpellIds                      spells whose aura defeats the unit it lands on
+     * @param array<int, float>                 $defeatedPercentages                NPC id => the health share at which it is defeated
+     * @param array<int, list<int>>             $uiMapIdsByDungeonId                dungeon id => the ui map ids of its floors, ascending
+     * @param array<int, int>                   $uiMapIdMapping                     ui map id => the ui map id its floor stores
+     * @param list<int>                         $summonedNpcIds                     NPCs that are summoned without a SUMMON event
      * @param list<ImmunityDefinitionReference> $immunityDefinitions                the immunities whose bypasses are detected
      */
     public function __construct(
@@ -163,7 +163,7 @@ final readonly class FactSetReference
     }
 
     /**
-     * @param  list<array<string, mixed>>       $rows
+     * @param  list<array<string, mixed>>        $rows
      * @return list<ImmunityDefinitionReference>
      *
      * @throws UnexpectedValueException when a definition's property is not an immunity bypass

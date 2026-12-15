@@ -22,7 +22,7 @@ final readonly class CreateMissingNpcFacts
      */
     public static function fromArray(array $facts): self
     {
-        return new self(array_map(NpcSighting::fromArray(...), $facts['npc_sightings']));
+        return new self(array_values(array_map(NpcSighting::fromArray(...), $facts['npc_sightings'])));
     }
 
     /**

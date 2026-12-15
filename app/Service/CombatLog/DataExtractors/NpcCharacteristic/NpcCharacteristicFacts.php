@@ -52,7 +52,7 @@ final readonly class NpcCharacteristicFacts
     {
         return [
             'aura_sightings' => array_map(static fn(AuraSighting $auraSighting) => $auraSighting->toArray(), $this->auraSightings),
-            'extractor' => self::EXTRACTOR,
+            'extractor'      => self::EXTRACTOR,
         ];
     }
 }

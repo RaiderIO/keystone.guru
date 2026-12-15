@@ -50,11 +50,11 @@ final readonly class SpellDataFacts
         }
 
         return new self(
-            array_map(SpellSighting::fromArray(...), $facts['spells']),
-            array_map(SchoolsMaskRepair::fromArray(...), $facts['schools_mask_repairs']),
-            array_map(SpellDungeonCandidate::fromArray(...), $facts['spell_dungeon_candidates']),
-            array_map(NpcSpellCandidate::fromArray(...), $facts['npc_spell_candidates']),
-            array_map(SpellPropertySighting::fromArray(...), $facts['spell_properties']),
+            array_values(array_map(SpellSighting::fromArray(...), $facts['spells'])),
+            array_values(array_map(SchoolsMaskRepair::fromArray(...), $facts['schools_mask_repairs'])),
+            array_values(array_map(SpellDungeonCandidate::fromArray(...), $facts['spell_dungeon_candidates'])),
+            array_values(array_map(NpcSpellCandidate::fromArray(...), $facts['npc_spell_candidates'])),
+            array_values(array_map(SpellPropertySighting::fromArray(...), $facts['spell_properties'])),
         );
     }
 

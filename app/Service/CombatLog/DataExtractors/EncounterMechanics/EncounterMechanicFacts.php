@@ -22,7 +22,7 @@ final readonly class EncounterMechanicFacts
      */
     public static function fromArray(array $facts): self
     {
-        return new self(array_map(EncounterObservationRow::fromArray(...), $facts['encounter_observations']));
+        return new self(array_values(array_map(EncounterObservationRow::fromArray(...), $facts['encounter_observations'])));
     }
 
     /**
