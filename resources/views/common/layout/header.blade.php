@@ -135,45 +135,52 @@ $dungeonEntries[] = [
     'description' => __('view_common.layout.header.explore_description'),
 ];
 
+// On a page of a game version's own (the Compendium, routes, explore) the Compendium links follow that game version
+$compendiumGameVersion = request()->route('gameVersion');
+if (is_string($compendiumGameVersion)) {
+    $compendiumGameVersion = GameVersion::firstWhere('key', $compendiumGameVersion);
+}
+$compendiumGameVersion = $compendiumGameVersion instanceof GameVersion ? $compendiumGameVersion : $currentUserGameVersion;
 $compendiumContextDungeon = app(RequestViewContextInterface::class)->getCurrentDungeonContext();
+$compendiumContextDungeonShown = $compendiumContextDungeon->isShownInGameVersion($compendiumGameVersion);
 $compendiumEntries        = [
     [
-        'route'       => route('compendium.index', ['gameVersion' => $currentUserGameVersion]),
+        'route'       => route('compendium.index', ['gameVersion' => $compendiumGameVersion]),
         'fa'          => 'fas fa-book-open',
         'text'        => __('view_common.layout.header.compendium_overview'),
         'description' => __('view_common.layout.header.compendium_overview_description'),
         'strict'      => true,
     ],
     [
-        'route'       => route('npc.compendium.index.dungeon', ['gameVersion' => $currentUserGameVersion, 'dungeon' => $compendiumContextDungeon]),
+        'route'       => ($compendiumContextDungeonShown ? route('npc.compendium.index.dungeon', ['gameVersion' => $compendiumGameVersion, 'dungeon' => $compendiumContextDungeon]) : route('npc.compendium.index', ['gameVersion' => $compendiumGameVersion])),
         'fa'          => 'fas fa-dragon',
         'text'        => __('view_common.layout.header.npc_compendium'),
         'description' => __('view_common.layout.header.npc_compendium_description'),
         'strict'      => true,
     ],
     [
-        'route'       => route('spell.compendium.index.dungeon', ['gameVersion' => $currentUserGameVersion, 'dungeon' => $compendiumContextDungeon]),
+        'route'       => ($compendiumContextDungeonShown ? route('spell.compendium.index.dungeon', ['gameVersion' => $compendiumGameVersion, 'dungeon' => $compendiumContextDungeon]) : route('spell.compendium.index', ['gameVersion' => $compendiumGameVersion])),
         'fa'          => 'fas fa-magic',
         'text'        => __('view_common.layout.header.spell_compendium'),
         'description' => __('view_common.layout.header.spell_compendium_description'),
         'strict'      => true,
     ],
     [
-        'route'       => route('compendium.class.index', ['gameVersion' => $currentUserGameVersion]),
+        'route'       => route('compendium.class.index', ['gameVersion' => $compendiumGameVersion]),
         'fa'          => 'fas fa-hat-wizard',
         'text'        => __('view_common.layout.header.class_compendium'),
         'description' => __('view_common.layout.header.class_compendium_description'),
         'strict'      => true,
     ],
     [
-        'route'       => route('compendium.tuning.index', ['gameVersion' => $currentUserGameVersion]),
+        'route'       => route('compendium.tuning.index', ['gameVersion' => $compendiumGameVersion]),
         'fa'          => 'fas fa-balance-scale',
         'text'        => __('view_common.layout.header.compendium_tuning'),
         'description' => __('view_common.layout.header.compendium_tuning_description'),
         'strict'      => true,
     ],
     [
-        'route'       => route('compendium.activity.index', ['gameVersion' => $currentUserGameVersion]),
+        'route'       => route('compendium.activity.index', ['gameVersion' => $compendiumGameVersion]),
         'fa'          => 'fas fa-stream',
         'text'        => __('view_common.layout.header.compendium_activity'),
         'description' => __('view_common.layout.header.compendium_activity_description'),
@@ -274,7 +281,7 @@ $compendiumEntries        = [
                     'columns' => 1,
                     'isActiveRoute' => $isActiveRoute,
                 ])
-                @if($currentUserGameVersion->has_compendium)
+                @if($compendiumGameVersion->has_compendium)
                     @include('common.layout.nav.category', [
                         'id' => 'navCategoryCompendium',
                         'fa' => 'fas fa-book-open',
