@@ -14,6 +14,7 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use ReflectionProperty;
 use Tests\Feature\Traits\ProvidesDungeon;
+use Tests\Fixtures\LoggingFixtures;
 use Tests\TestCases\PublicTestCase;
 
 #[Group('Jobs')]
@@ -109,8 +110,8 @@ final class ProcessRouteFloorThumbnailCustomTest extends PublicTestCase
         $thumbnailService->expects($this->never())->method('createThumbnailCustom');
         app()->instance(ThumbnailServiceInterface::class, $thumbnailService);
 
-        $log = $this->createMockPublic(ProcessRouteFloorThumbnailCustomLoggingInterface::class);
-        $log->expects($this->once())->method('handleMaxAttemptsReached');
+        $log    = $this->createStubPublic(ProcessRouteFloorThumbnailCustomLoggingInterface::class);
+        $events = LoggingFixtures::recordEvents($log);
         app()->instance(ProcessRouteFloorThumbnailCustomLoggingInterface::class, $log);
 
         try {
@@ -127,6 +128,7 @@ final class ProcessRouteFloorThumbnailCustomTest extends PublicTestCase
                 DungeonRouteThumbnailJobStatus::Error,
                 DungeonRouteThumbnailJob::query()->whereKey($thumbnailJob->id)->value('status'),
             );
+            $this->assertSame(1, $events->count('handleMaxAttemptsReached'));
         } finally {
             DungeonRouteThumbnailJob::query()->whereKey($thumbnailJob->id)->delete();
             DungeonRoute::query()->whereKey($dungeonRoute->id)->delete();

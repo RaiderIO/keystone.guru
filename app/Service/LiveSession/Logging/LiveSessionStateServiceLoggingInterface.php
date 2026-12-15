@@ -2,16 +2,21 @@
 
 namespace App\Service\LiveSession\Logging;
 
-use App\Logging\StructuredLoggingInterface;
+use App\Logging\Attributes\LogEvent;
+use App\Logging\EventStructuredLoggingInterface;
+use Monolog\Level;
 use Throwable;
 
-interface LiveSessionStateServiceLoggingInterface extends StructuredLoggingInterface
+/**
+ * @method void broadcastStateIfChangedUnchanged(int $liveSessionId, string $hash)
+ * @method void broadcastSent(int $liveSessionId, string $hash)
+ * @method void broadcastFailed(int $liveSessionId, Throwable $throwable)
+ * @method void withBroadcastLockTimedOut(int $liveSessionId, int $waitSeconds)
+ */
+#[LogEvent('broadcastStateIfChangedUnchanged', Level::Debug)]
+#[LogEvent('broadcastSent', Level::Debug)]
+#[LogEvent('broadcastFailed', Level::Warning)]
+#[LogEvent('withBroadcastLockTimedOut', Level::Warning)]
+interface LiveSessionStateServiceLoggingInterface extends EventStructuredLoggingInterface
 {
-    public function broadcastStateIfChangedUnchanged(int $liveSessionId, string $hash): void;
-
-    public function broadcastSent(int $liveSessionId, string $hash): void;
-
-    public function broadcastFailed(int $liveSessionId, Throwable $throwable): void;
-
-    public function withBroadcastLockTimedOut(int $liveSessionId, int $waitSeconds): void;
 }

@@ -2,52 +2,53 @@
 
 namespace App\Service\LiveSession\Logging;
 
-use App\Logging\StructuredLoggingInterface;
+use App\Logging\Attributes\LogEvent;
+use App\Logging\EventStructuredLoggingInterface;
+use Monolog\Level;
 use Throwable;
 
-interface LiveSessionBufferProcessingServiceLoggingInterface extends StructuredLoggingInterface
+/**
+ * @method void processBufferStart(int $id, string $publicKey)
+ * @method void processBufferNoPendingBatches()
+ * @method void processBufferPendingBatches(int $count, ?int $highestSequence)
+ * @method void processBufferNoConsumableBatches(?string $heldUntil)
+ * @method void processBufferUnableToWrite()
+ * @method void processBufferCombatSighting(string $eventTimestamp, string $guid, int $id)
+ * @method void processBufferSkippedUnparsableLines(int $count, int $firstLineNr, string $firstLine, string $firstMessage)
+ * @method void processBufferEnd()
+ * @method void writeCombatLogUnableToDecompressCheckpoint()
+ * @method void writeCombatLogUnableToDecompressBatch(int $batchId)
+ * @method void saveCheckpointUnableToCompress()
+ * @method void selectConsumableBatchesHeldBack(int $expectedSequence, int $nextSequence, int $heldCount, string $heldUntil)
+ * @method void selectConsumableBatchesSkippedGap(int $expectedSequence, int $nextSequence, int $heldCount)
+ * @method void processPlayerPositionsNoLastKnownPlayerPositions()
+ * @method void processPlayerPositionsSavedPlayerPosition(int $id, string $playerGuid, string $characterName)
+ * @method void processEnemiesBuildFailed(Throwable $throwable)
+ * @method void filterRecentlySeenEnemiesStart(int $count, ?string $newestEventTimestamp)
+ * @method void filterRecentlySeenEnemiesNewestEventTimestampNull()
+ * @method void filterRecentlySeenEnemiesTimedOut(string $guid, ?string $lastSeenAt)
+ * @method void filterRecentlySeenEnemiesEnd(int $count)
+ */
+#[LogEvent('processBufferStart')]
+#[LogEvent('processBufferNoPendingBatches', Level::Debug)]
+#[LogEvent('processBufferPendingBatches', Level::Debug)]
+#[LogEvent('processBufferNoConsumableBatches', Level::Debug)]
+#[LogEvent('processBufferUnableToWrite', Level::Error)]
+#[LogEvent('processBufferCombatSighting', Level::Info)]
+#[LogEvent('processBufferSkippedUnparsableLines', Level::Warning)]
+#[LogEvent('processBufferEnd')]
+#[LogEvent('writeCombatLogUnableToDecompressCheckpoint', Level::Error)]
+#[LogEvent('writeCombatLogUnableToDecompressBatch', Level::Error)]
+#[LogEvent('saveCheckpointUnableToCompress', Level::Error)]
+#[LogEvent('selectConsumableBatchesHeldBack', Level::Info)]
+#[LogEvent('selectConsumableBatchesSkippedGap', Level::Warning)]
+#[LogEvent('processPlayerPositionsNoLastKnownPlayerPositions', Level::Debug)]
+#[LogEvent('processPlayerPositionsSavedPlayerPosition', Level::Debug)]
+#[LogEvent('processEnemiesBuildFailed', Level::Error)]
+#[LogEvent('filterRecentlySeenEnemiesStart')]
+#[LogEvent('filterRecentlySeenEnemiesNewestEventTimestampNull', Level::Warning)]
+#[LogEvent('filterRecentlySeenEnemiesTimedOut', Level::Info)]
+#[LogEvent('filterRecentlySeenEnemiesEnd')]
+interface LiveSessionBufferProcessingServiceLoggingInterface extends EventStructuredLoggingInterface
 {
-    public function processBufferStart(int $id, string $publicKey): void;
-
-    public function processBufferNoPendingBatches(): void;
-
-    public function processBufferPendingBatches(int $count, ?int $highestSequence): void;
-
-    public function processBufferNoConsumableBatches(?string $heldUntil): void;
-
-    public function processBufferUnableToWrite(): void;
-
-    public function processBufferCombatSighting(string $eventTimestamp, string $guid, int $id): void;
-
-    public function processBufferSkippedUnparsableLines(int $count, int $firstLineNr, string $firstLine, string $firstMessage): void;
-
-    public function processBufferEnd(): void;
-
-    public function writeCombatLogUnableToDecompressCheckpoint(): void;
-
-    public function writeCombatLogUnableToDecompressBatch(int $batchId): void;
-
-    public function saveCheckpointUnableToCompress(): void;
-
-    public function selectConsumableBatchesHeldBack(int $expectedSequence, int $nextSequence, int $heldCount, string $heldUntil): void;
-
-    public function selectConsumableBatchesSkippedGap(int $expectedSequence, int $nextSequence, int $heldCount): void;
-
-    public function processPlayerPositionsNoLastKnownPlayerPositions(): void;
-
-    public function processPlayerPositionsSavedPlayerPosition(
-        int    $id,
-        string $playerGuid,
-        string $characterName,
-    ): void;
-
-    public function processEnemiesBuildFailed(Throwable $throwable): void;
-
-    public function filterRecentlySeenEnemiesStart(int $count, ?string $newestEventTimestamp): void;
-
-    public function filterRecentlySeenEnemiesNewestEventTimestampNull(): void;
-
-    public function filterRecentlySeenEnemiesTimedOut(string $guid, ?string $lastSeenAt): void;
-
-    public function filterRecentlySeenEnemiesEnd(int $count): void;
 }

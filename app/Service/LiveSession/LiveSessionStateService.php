@@ -85,7 +85,7 @@ class LiveSessionStateService implements LiveSessionStateServiceInterface
             $hash  = self::hashState($state);
 
             if ($this->cacheService->get(self::getBroadcastHashCacheKey($liveSession)) === $hash) {
-                $this->log->broadcastStateIfChangedUnchanged($liveSession->id, $hash);
+                $this->log->broadcastStateIfChangedUnchanged(liveSessionId: $liveSession->id, hash: $hash);
 
                 return LiveSessionStateBroadcastResult::Unchanged;
             }
@@ -113,7 +113,7 @@ class LiveSessionStateService implements LiveSessionStateServiceInterface
                 (int)config('keystoneguru.live_sessions.broadcast_lock_lease_seconds'),
             );
         } catch (LockTimeoutException) {
-            $this->log->withBroadcastLockTimedOut($liveSession->id, $waitSeconds);
+            $this->log->withBroadcastLockTimedOut(liveSessionId: $liveSession->id, waitSeconds: $waitSeconds);
 
             return LiveSessionStateBroadcastResult::Failed;
         }
@@ -128,13 +128,13 @@ class LiveSessionStateService implements LiveSessionStateServiceInterface
             broadcast(new LiveSessionStateChangedEvent($liveSession, $user, $state));
         } catch (Throwable $throwable) {
             // Nothing remembered, so the next pass tries again with whatever the state is by then
-            $this->log->broadcastFailed($liveSession->id, $throwable);
+            $this->log->broadcastFailed(liveSessionId: $liveSession->id, throwable: $throwable);
 
             return LiveSessionStateBroadcastResult::Failed;
         }
 
         $this->cacheService->set(self::getBroadcastHashCacheKey($liveSession), $hash, self::BROADCAST_HASH_TTL_SECONDS);
-        $this->log->broadcastSent($liveSession->id, $hash);
+        $this->log->broadcastSent(liveSessionId: $liveSession->id, hash: $hash);
 
         return LiveSessionStateBroadcastResult::Sent;
     }

@@ -2,23 +2,24 @@
 
 namespace App\Jobs\Logging;
 
-interface ProcessRouteFloorThumbnailLoggingInterface
+use App\Logging\Attributes\LogEvent;
+use App\Logging\EventStructuredLoggingInterface;
+use Monolog\Level;
+
+/**
+ * @method void handleStart(string $publicKey, int $dungeonRouteId, ?int $mappingVersionId, int $floorIndex, int $attempts)
+ * @method void handleThumbnailGenerationPaused()
+ * @method void handleCreateThumbnailError()
+ * @method void handleThumbnailAlreadyUpToDate()
+ * @method void handleMaxAttemptsReached()
+ * @method void handleEnd(bool $result)
+ */
+#[LogEvent('handleStart')]
+#[LogEvent('handleThumbnailGenerationPaused', Level::Info)]
+#[LogEvent('handleCreateThumbnailError', Level::Warning)]
+#[LogEvent('handleThumbnailAlreadyUpToDate', Level::Info)]
+#[LogEvent('handleMaxAttemptsReached', Level::Warning)]
+#[LogEvent('handleEnd')]
+interface ProcessRouteFloorThumbnailLoggingInterface extends EventStructuredLoggingInterface
 {
-    public function handleStart(
-        string $publicKey,
-        int    $dungeonRouteId,
-        ?int   $mappingVersionId,
-        int    $floorIndex,
-        int    $attempts,
-    ): void;
-
-    public function handleThumbnailGenerationPaused(): void;
-
-    public function handleCreateThumbnailError(): void;
-
-    public function handleThumbnailAlreadyUpToDate(): void;
-
-    public function handleMaxAttemptsReached(): void;
-
-    public function handleEnd(bool $result): void;
 }

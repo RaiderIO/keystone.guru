@@ -48,6 +48,7 @@ use PHPUnit\Framework\Attributes\Test;
 use ReflectionMethod;
 use RuntimeException;
 use Tests\Fixtures\FillingDiskStreamWrapper;
+use Tests\Fixtures\LoggingFixtures;
 use Tests\Fixtures\Traits\FailsBroadcasts;
 use Tests\TestCases\PublicTestCase;
 use Wotuu\WowCombatLog\CombatEvents\Advanced\AdvancedDataInterface;
@@ -1696,21 +1697,21 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
         $liveSession = LiveSession::factory()->create();
         $this->storeBatch($liveSession, [$combatantInfoLine, $longUnparsableLine, $combatantInfoLine, 'this is not a combat log line'], 1);
 
-        $log = $this->createMockPublic(LiveSessionBufferProcessingServiceLoggingInterface::class);
-        $log->expects($this->once())
-            ->method('processBufferSkippedUnparsableLines')
-            ->with(
-                2,
-                2,
-                Str::limit($longUnparsableLine, 200),
-                Str::limit(sprintf('Unable to parse event %s', $longUnparsableLine), 200),
-            );
+        $log    = $this->createStubPublic(LiveSessionBufferProcessingServiceLoggingInterface::class);
+        $events = LoggingFixtures::recordEvents($log);
 
         try {
             // Act
             app()->make(LiveSessionBufferProcessingService::class, ['log' => $log])->processBuffer($liveSession);
 
-            // Assert - expectations above
+            // Assert
+            $this->assertSame(1, $events->count('processBufferSkippedUnparsableLines'));
+            $this->assertSame([
+                'count'        => 2,
+                'firstLineNr'  => 2,
+                'firstLine'    => Str::limit($longUnparsableLine, 200),
+                'firstMessage' => Str::limit(sprintf('Unable to parse event %s', $longUnparsableLine), 200),
+            ], $events->context('processBufferSkippedUnparsableLines'));
         } finally {
             $this->cleanupLiveSessionEnemyState($liveSession->id, []);
             LiveSessionPlayerPosition::query()->where('live_session_id', $liveSession->id)->delete();

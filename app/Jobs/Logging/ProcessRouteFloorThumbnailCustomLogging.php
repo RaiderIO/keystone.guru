@@ -2,42 +2,8 @@
 
 namespace App\Jobs\Logging;
 
-use App\Logging\StructuredLogging;
+use App\Logging\EventStructuredLogging;
 
-class ProcessRouteFloorThumbnailCustomLogging extends StructuredLogging implements ProcessRouteFloorThumbnailCustomLoggingInterface
+class ProcessRouteFloorThumbnailCustomLogging extends EventStructuredLogging implements ProcessRouteFloorThumbnailCustomLoggingInterface
 {
-    public function handleStart(
-        string $publicKey,
-        int    $floorIndex,
-        int    $id,
-        int    $attempts,
-        ?int   $viewportWidth,
-        ?int   $viewportHeight,
-        ?int   $imageWidth,
-        ?int   $imageHeight,
-        ?float $zoomLevel,
-        ?int   $quality,
-    ): void {
-        $this->start(__METHOD__, get_defined_vars());
-    }
-
-    public function handleCreateCustomThumbnailError(): void
-    {
-        $this->error(__METHOD__);
-    }
-
-    public function handleFinishedProcessing(): void
-    {
-        $this->debug(__METHOD__);
-    }
-
-    public function handleMaxAttemptsReached(): void
-    {
-        $this->warning(__METHOD__);
-    }
-
-    public function handleEnd(): void
-    {
-        $this->end(__METHOD__);
-    }
 }
