@@ -6,8 +6,10 @@ use App\Repositories\Swoole\Interfaces\SpellRepositorySwooleInterface;
 use App\Service\CombatLog\FactSet\CreateMissingNpcFactsPersister;
 use App\Service\CombatLog\FactSet\EncounterMechanicFactsPersister;
 use App\Service\CombatLog\FactSet\FactSetCreateMissingNpcDataExtractor;
+use App\Service\CombatLog\FactSet\FactSetSpellDataDataExtractor;
 use App\Service\CombatLog\FactSet\FactSetSubprocessDataExtractor;
 use App\Service\CombatLog\FactSet\NpcWorthFactsPersister;
+use App\Service\CombatLog\FactSet\SpellDataFactsPersister;
 use App\Service\CombatLog\FactSet\WalkGraphFactsPersister;
 use Illuminate\Support\Collection;
 
@@ -24,6 +26,7 @@ class DataExtractorFactory implements DataExtractorFactoryInterface
         private readonly EncounterMechanicFactsPersister $encounterMechanicFactsPersister,
         private readonly NpcWorthFactsPersister          $npcWorthFactsPersister,
         private readonly CreateMissingNpcFactsPersister  $createMissingNpcFactsPersister,
+        private readonly SpellDataFactsPersister         $spellDataFactsPersister,
     ) {
     }
 
@@ -34,13 +37,15 @@ class DataExtractorFactory implements DataExtractorFactoryInterface
         $factSetExtractor = config('keystoneguru.combat_log_facts_subprocess.enabled') ? app(FactSetSubprocessDataExtractor::class) : null;
 
         // The subprocess extractor takes the place of the extractors it ports, at WalkGraph's position; the NPCs it
-        // creates are created at CreateMissingNpc's
+        // creates are created at CreateMissingNpc's, and its spell data is applied at SpellData's
         /** @var Collection<int, DataExtractorInterface> $extractors */
         $extractors = collect(array_values(array_filter([
             $factSetExtractor === null ?
                 new CreateMissingNpcDataExtractor($this->createMissingNpcFactsPersister) :
                 new FactSetCreateMissingNpcDataExtractor($factSetExtractor),
-            new SpellDataExtractor($this->spellRepository, $spellPropertyObservationBuffer),
+            $factSetExtractor === null ?
+                new SpellDataExtractor($this->spellDataFactsPersister, $spellPropertyObservationBuffer) :
+                new FactSetSpellDataDataExtractor($factSetExtractor, $spellPropertyObservationBuffer),
             new NpcCharacteristicDataExtractor($this->spellRepository),
             new SpellCounterDataExtractor($this->spellRepository, $spellPropertyObservationBuffer),
             new ImmunityBypassDataExtractor($spellPropertyObservationBuffer),

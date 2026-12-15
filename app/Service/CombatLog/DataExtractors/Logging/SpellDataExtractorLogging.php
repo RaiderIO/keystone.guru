@@ -6,17 +6,12 @@ use App\Logging\StructuredLogging;
 
 class SpellDataExtractorLogging extends StructuredLogging implements SpellDataExtractorLoggingInterface
 {
-    public function isSummonedNpcNpcWasSummoned(int $npcId, string $npcName): void
-    {
-        $this->debug(__METHOD__, get_defined_vars());
-    }
-
     public function assignDungeonToSpellAssignedDungeonToSpell(int $spellId, int $dungeonId): void
     {
         $this->info(__METHOD__, get_defined_vars());
     }
 
-    public function extractDataAssignedSpellToNpc(int $npcId, int $spellId, string $rawEvent): void
+    public function extractDataAssignedSpellToNpc(int $npcId, int $spellId, int $dungeonId): void
     {
         $this->info(__METHOD__, get_defined_vars());
     }

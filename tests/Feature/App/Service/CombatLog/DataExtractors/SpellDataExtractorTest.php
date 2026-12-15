@@ -18,19 +18,17 @@ use App\Models\Spell\SpellCategory;
 use App\Models\Spell\SpellDungeon;
 use App\Models\Spell\SpellMissType;
 use App\Models\Spell\SpellSchool;
-use App\Repositories\Swoole\SpellRepositorySwoole;
 use App\Service\CombatLog\DataExtractors\Logging\SpellDataExtractorLoggingInterface;
-use App\Service\CombatLog\DataExtractors\SpellDataCollectors\SpellCreationCollector;
 use App\Service\CombatLog\DataExtractors\SpellDataExtractor;
 use App\Service\CombatLog\Dtos\DataExtraction\DataExtractionCurrentDungeon;
 use App\Service\CombatLog\Dtos\DataExtraction\ExtractedDataResult;
+use App\Service\CombatLog\FactSet\SpellDataFactsPersister;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Mockery;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
-use ReflectionMethod;
 use Tests\TestCases\PublicTestCase;
 use Wotuu\WowCombatLog\BaseEvent;
 use Wotuu\WowCombatLog\CombatLogEntry;
@@ -174,9 +172,23 @@ final class SpellDataExtractorTest extends PublicTestCase
 
     private function makeExtractor(): SpellDataExtractor
     {
-        // A fresh (non-app-bound) repository per extractor - tests create/delete spells between
-        // makeExtractor() calls and must not see another test's memoized catalog
-        return new SpellDataExtractor(new SpellRepositorySwoole());
+        return new SpellDataExtractor(app(SpellDataFactsPersister::class));
+    }
+
+    /**
+     * Runs the callback once, right after the first query that reads spells by id, as another worker would.
+     *
+     * @param callable(): mixed $callback
+     */
+    private function onFirstSpellLookup(callable $callback): void
+    {
+        $ran = false;
+        DB::listen(static function (QueryExecuted $query) use (&$ran, $callback): void {
+            if (!$ran && str_starts_with($query->sql, 'select') && str_contains($query->sql, 'from `spells` where `id` in')) {
+                $ran = true;
+                $callback();
+            }
+        });
     }
 
     private function parsedEvent(string $rawEvent): BaseEvent
@@ -358,8 +370,8 @@ final class SpellDataExtractorTest extends PublicTestCase
     #[Test]
     public function extractData_givenASpellCreatedAfterTheCatalogWasBuilt_findsItInsteadOfCreatingADuplicate(): void
     {
-        // Arrange - the catalog is shared across jobs in a long-lived worker (#4058): build it first, then
-        // create the spell behind its back, like another worker would
+        // Arrange - the extractor exists before the spell does, as in a long-lived worker whose job another worker's
+        // write overtakes
         $this->createTestNpc();
         $extractor = $this->makeExtractor();
         $this->createTestSpell(['schools_mask' => 0]);
@@ -380,22 +392,16 @@ final class SpellDataExtractorTest extends PublicTestCase
     }
 
     #[Test]
-    public function createSpell_givenAnotherWorkerInsertedTheSameSpellBetweenTheLookupAndTheInsert_fallsBackToTheExistingSpellPathInsteadOfThrowing(): void
+    public function afterExtract_givenAnotherWorkerInsertedTheSameSpellBetweenTheLookupAndTheInsert_fallsBackToTheExistingSpellPathInsteadOfThrowing(): void
     {
-        // Arrange - this worker's own findSpell() check already missed (empty catalog, no row yet), simulated
-        // here by calling the collector's private createSpell() path directly while another worker's insert has
-        // already landed in between (#4151) - a blind create dies on a duplicate primary key
-        /** @var SpellDataExtractorLoggingInterface $log */
-        $log       = Mockery::mock(SpellDataExtractorLoggingInterface::class)->shouldIgnoreMissing();
-        $allSpells = collect();
-        $collector = new SpellCreationCollector($allSpells, $log);
-        $collector->beforeCollect(self::COMBAT_LOG_PATH);
-        $this->createTestSpell(['schools_mask' => 0]);
+        // Arrange - another worker's insert lands right after this worker's existence check (#4151); a blind create
+        // dies on a duplicate primary key
+        $this->createTestNpc();
+        $extractor = $this->makeExtractor();
+        $this->onFirstSpellLookup(fn() => $this->createTestSpell(['schools_mask' => 0, 'aura' => true]));
 
         // Act
-        $createSpell = new ReflectionMethod($collector, 'createSpell');
-        $createSpell->invoke($collector, $this->result, self::SPELL_ID, 'TestSpell', SpellSchool::Shadow->value);
-        $collector->afterCollect($this->result, self::COMBAT_LOG_PATH);
+        $this->runExtract($extractor, [$this->parsedEvent(self::RAW_SHADOW_BUFF_EVENT)]);
 
         // Assert - the existing-spell path ran instead of throwing: the school got repaired, still only one row,
         // and no SpellCreated event was written since this worker did not actually create it
@@ -408,13 +414,62 @@ final class SpellDataExtractorTest extends PublicTestCase
             'spell_id'   => self::SPELL_ID,
             'event_type' => CombatLogSpellEventType::SpellCreated->value,
         ], 'combatlog');
-
-        // Assert - counted as an update, not a creation, and the shared catalog now has the winning row so
-        // downstream collectors (npc/spell assignments) do not skip this spell for the rest of the run
         $this->assertSame(0, $this->result->toArray()['createdSpells']);
         $this->assertSame(1, $this->result->toArray()['updatedSpells']);
-        $this->assertTrue($allSpells->has(self::SPELL_ID));
-        $this->assertSame(SpellSchool::Shadow->value, $allSpells->get(self::SPELL_ID)->schools_mask);
+    }
+
+    #[Test]
+    public function afterExtract_givenAnotherWorkerRecordedTheSchoolBetweenTheLookupAndTheRepair_keepsTheirSchool(): void
+    {
+        // Arrange - a school-less spell another worker repairs right after this worker read it
+        $this->createTestSpell(['schools_mask' => 0, 'aura' => true]);
+        $extractor = $this->makeExtractor();
+        $this->onFirstSpellLookup(static fn() => SpellModel::query()->whereKey(self::SPELL_ID)->update(['schools_mask' => SpellSchool::Fire->value]));
+
+        // Act
+        $this->runExtract($extractor, [$this->parsedEvent(self::RAW_SHADOW_BUFF_EVENT)]);
+
+        // Assert - the repair is conditional on the school still being missing, so it neither overwrites nor audits
+        $this->assertDatabaseHas('spells', [
+            'id'           => self::SPELL_ID,
+            'schools_mask' => SpellSchool::Fire->value,
+        ]);
+        $this->assertDatabaseMissing('combat_log_spell_events', [
+            'spell_id'   => self::SPELL_ID,
+            'event_type' => CombatLogSpellEventType::SchoolRecorded->value,
+        ], 'combatlog');
+        $this->assertSame(0, $this->result->toArray()['updatedSpells']);
+    }
+
+    #[Test]
+    public function afterExtract_givenANewSpellFirstLoggedWithoutASchool_createsItThenRecordsTheSchoolALaterLineLogs(): void
+    {
+        // Arrange
+        $this->createTestNpc();
+        $extractor = $this->makeExtractor();
+
+        // Act
+        $this->runExtract($extractor, [
+            $this->parsedEvent(str_replace('"TestSpell",0x20', '"TestSpell",0x0', self::RAW_SHADOW_BUFF_EVENT)),
+            $this->parsedEvent(self::RAW_SHADOW_BUFF_EVENT),
+        ]);
+
+        // Assert - the school is recorded on the spell created with none, and audited before its creation
+        $this->assertDatabaseHas('spells', [
+            'id'           => self::SPELL_ID,
+            'schools_mask' => SpellSchool::Shadow->value,
+        ]);
+        $this->assertSame(
+            [CombatLogSpellEventType::SchoolRecorded->value, CombatLogSpellEventType::SpellCreated->value],
+            CombatLogSpellEvent::on('combatlog')
+                ->where('spell_id', self::SPELL_ID)
+                ->whereIn('event_type', [CombatLogSpellEventType::SchoolRecorded->value, CombatLogSpellEventType::SpellCreated->value])
+                ->orderBy('id')
+                ->pluck('event_type')
+                ->map(static fn($eventType) => $eventType instanceof CombatLogSpellEventType ? $eventType->value : $eventType)
+                ->all(),
+        );
+        $this->assertSame(1, $this->result->toArray()['createdSpells']);
     }
 
     #[Test]
@@ -615,8 +670,8 @@ final class SpellDataExtractorTest extends PublicTestCase
     #[Test]
     public function afterExtract_givenAnotherWorkerRecordedThePropertyAfterTheCatalogWasBuilt_doesNotEmitASecondEvent(): void
     {
-        // Arrange - two ingest processes, each holding its own process-persistent spell catalog (#4058) built while
-        // the property was still unset, exactly as concurrent workers do during an ingest burst
+        // Arrange - two ingest processes, both set up while the property was still unset, exactly as concurrent
+        // workers are during an ingest burst
         $this->createTestSpell(['aura' => false]);
         $workerA = $this->makeExtractor();
         $workerB = $this->makeExtractor();
@@ -689,8 +744,7 @@ final class SpellDataExtractorTest extends PublicTestCase
     #[Test]
     public function afterExtract_givenDebuffsThatAreFalseNullAndRecordedByAnotherWorker_recordsOnlyTheFalseAndNullOnes(): void
     {
-        // Arrange - the catalog is built while all three are unset; another worker then records the third one, so
-        // only the database (not the catalog) has it set
+        // Arrange - the extractor is set up while all three are unset; another worker then records the third one
         $this->createTestSpell(['id' => self::SPELL_ID, 'debuff' => false]);
         $this->createTestSpell(['id' => self::SECOND_SPELL_ID, 'debuff' => null]);
         $this->createTestSpell(['id' => self::THIRD_SPELL_ID, 'debuff' => false]);
@@ -864,8 +918,8 @@ final class SpellDataExtractorTest extends PublicTestCase
     #[Test]
     public function collect_givenAnotherWorkerAssignedTheSpellToTheDungeonAfterTheCatalogWasBuilt_doesNotCreateADuplicateRow(): void
     {
-        // Arrange - two ingest processes, each holding its own process-persistent spell catalog (#4058) built
-        // while neither knew about the other's dungeon assignment, exactly as concurrent workers do (#4327)
+        // Arrange - two ingest processes, both set up while neither knew about the other's dungeon assignment,
+        // exactly as concurrent workers are (#4327)
         $this->createTestSpell([
             'category' => SpellCategory::Unknown->translationKey(),
             'aura'     => true,
@@ -874,8 +928,7 @@ final class SpellDataExtractorTest extends PublicTestCase
         $workerA = $this->makeExtractor();
         $workerB = $this->makeExtractor();
 
-        // Act - workerA's run commits the assignment; workerB's in-memory catalog is still stale, so its own
-        // check-then-insert races against a row that already exists by the time it inserts
+        // Act - workerA's run commits the assignment before workerB's run inserts the same pair
         $this->runExtract($workerA, [$this->parsedEvent(self::RAW_BUFF_EVENT)], '/tmp/worker-a.log');
         $this->runExtract($workerB, [$this->parsedEvent(self::RAW_BUFF_EVENT)], '/tmp/worker-b.log');
 

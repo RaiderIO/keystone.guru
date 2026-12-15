@@ -2,88 +2,48 @@
 
 namespace App\Service\CombatLog\DataExtractors;
 
-use App;
 use App\Models\Spell\KnownSpell;
-use App\Models\Spell\Spell as SpellModel;
-use App\Repositories\Swoole\Interfaces\SpellRepositorySwooleInterface;
-use App\Service\CombatLog\DataExtractors\Logging\SpellDataExtractorLoggingInterface;
-use App\Service\CombatLog\DataExtractors\SpellDataCollectors\NpcSpellAssignmentCollector;
-use App\Service\CombatLog\DataExtractors\SpellDataCollectors\SpellCreationCollector;
-use App\Service\CombatLog\DataExtractors\SpellDataCollectors\SpellDataCollectorInterface;
-use App\Service\CombatLog\DataExtractors\SpellDataCollectors\SpellDungeonAssignmentCollector;
-use App\Service\CombatLog\DataExtractors\SpellDataCollectors\SpellPropertyObservationCollector;
-use App\Service\CombatLog\DataExtractors\SpellDataCollectors\SummonedNpcCollector;
+use App\Service\CombatLog\DataExtractors\SpellData\SpellDataFactsCollector;
 use App\Service\CombatLog\Dtos\DataExtraction\DataExtractionCurrentDungeon;
 use App\Service\CombatLog\Dtos\DataExtraction\ExtractedDataResult;
-use Illuminate\Support\Collection;
+use App\Service\CombatLog\FactSet\FactSetReference;
+use App\Service\CombatLog\FactSet\SpellDataFactsPersister;
 use Wotuu\WowCombatLog\BaseEvent;
-use Wotuu\WowCombatLog\CombatEvents\CombatLogEvent;
-use Wotuu\WowCombatLog\CombatEvents\Prefixes\Spell;
-use Wotuu\WowCombatLog\CombatEvents\Suffixes\AuraApplied\AuraAppliedInterface;
-use Wotuu\WowCombatLog\CombatEvents\Suffixes\AuraBase;
-use Wotuu\WowCombatLog\CombatEvents\Suffixes\AuraBroken;
-use Wotuu\WowCombatLog\CombatEvents\Suffixes\AuraBrokenSpell;
-use Wotuu\WowCombatLog\CombatEvents\Suffixes\Interrupt;
-use Wotuu\WowCombatLog\Guid\Creature;
-use Wotuu\WowCombatLog\Guid\Guid;
-use Wotuu\WowCombatLog\Guid\Player;
 
+/**
+ * Records the spells NPCs cast: creates the missing ones, assigns them to their dungeons and NPCs, and observes their
+ * properties. Runs after CreateMissingNpc, so the NPCs this file created exist when its spells are assigned.
+ *
+ * The facts come from {@see SpellDataFactsCollector}; this class feeds it and has {@see SpellDataFactsPersister} apply
+ * what it found.
+ */
 class SpellDataExtractor implements DataExtractorInterface
 {
-    /** @var Collection<int, SpellModel> */
-    private readonly Collection $allSpells;
+    private readonly SpellDataFactsCollector $collector;
 
-    private readonly SummonedNpcCollector $summonedNpcCollector;
+    private readonly SpellPropertyObservationBuffer $observationBuffer;
 
-    private readonly SpellCreationCollector $spellCreationCollector;
-
-    private readonly SpellPropertyObservationCollector $propertyObservationCollector;
-
-    private readonly SpellDungeonAssignmentCollector $dungeonAssignmentCollector;
-
-    private readonly NpcSpellAssignmentCollector $npcSpellAssignmentCollector;
+    private readonly bool $flushesObservationBuffer;
 
     /**
-     * ORDER IS LOAD-BEARING: SpellCreated events must be written before PropertyChanged
-     * events so the audit feed is chronologically correct.
-     *
-     * @var list<SpellDataCollectorInterface>
+     * @param SpellPropertyObservationBuffer|null $sharedObservationBuffer shared with the other writers of the
+     *                                                                     observations, and flushed by whoever passed
+     *                                                                     it; without one, this extractor flushes its own
+     * @param FactSetReference|null               $reference               the blocked spells to use instead of the code's
      */
-    private readonly array $collectors;
-
     public function __construct(
-        SpellRepositorySwooleInterface  $spellRepository,
-        ?SpellPropertyObservationBuffer $sharedObservationBuffer = null,
+        private readonly SpellDataFactsPersister $persister,
+        ?SpellPropertyObservationBuffer          $sharedObservationBuffer = null,
+        ?FactSetReference                        $reference = null,
     ) {
-        // Shared, process-persistent catalog (#4058) - the collectors put() spells they create into it, so
-        // a long-lived worker's catalog stays current with its own writes
-        $this->allSpells = $spellRepository->getAllKeyedWithSpellDungeons();
-
-        $log = App::make(SpellDataExtractorLoggingInterface::class);
-        /** @var SpellDataExtractorLoggingInterface $log */
-
-        $this->summonedNpcCollector         = new SummonedNpcCollector($log);
-        $this->spellCreationCollector       = new SpellCreationCollector($this->allSpells, $log);
-        $this->propertyObservationCollector = new SpellPropertyObservationCollector($this->allSpells, $sharedObservationBuffer);
-        $this->dungeonAssignmentCollector   = new SpellDungeonAssignmentCollector($this->allSpells, $log);
-        $this->npcSpellAssignmentCollector  = new NpcSpellAssignmentCollector($this->allSpells, $log);
-
-        // ORDER IS LOAD-BEARING: SpellCreated events must be written before PropertyChanged
-        // events so the audit feed is chronologically correct.
-        $this->collectors = [
-            $this->summonedNpcCollector,
-            $this->spellCreationCollector,
-            $this->propertyObservationCollector,
-            $this->dungeonAssignmentCollector,
-            $this->npcSpellAssignmentCollector,
-        ];
+        $this->collector                = new SpellDataFactsCollector($reference === null ? KnownSpell::combatLogBlockedSpellIds() : $reference->blockedSpellIds);
+        $this->observationBuffer        = $sharedObservationBuffer ?? new SpellPropertyObservationBuffer();
+        $this->flushesObservationBuffer = $sharedObservationBuffer === null;
     }
 
     public function beforeExtract(ExtractedDataResult $result, string $combatLogFilePath): void
     {
-        foreach ($this->collectors as $collector) {
-            $collector->beforeCollect($combatLogFilePath);
-        }
+        $this->collector->finish();
     }
 
     public function extractData(
@@ -91,86 +51,15 @@ class SpellDataExtractor implements DataExtractorInterface
         DataExtractionCurrentDungeon $currentDungeon,
         BaseEvent                    $parsedEvent,
     ): void {
-        if (!($parsedEvent instanceof CombatLogEvent)) {
-            // Don't log anything because that'd just spam the hell out of it
-            return;
-        }
-
-        $prefix = $parsedEvent->getPrefix();
-        if (!($prefix instanceof Spell)) {
-            return;
-        }
-
-        // Track summoned NPCs; skip further processing for summon events themselves
-        if ($this->summonedNpcCollector->processSummon($parsedEvent)) {
-            return;
-        }
-
-        if (KnownSpell::isBlockedInCombatLogs($prefix->getSpellId())) {
-            return;
-        }
-
-        $suffix      = $parsedEvent->getSuffix();
-        $genericData = $parsedEvent->getGenericData();
-
-        // Cheap raw-string prefilter before paying for the parse - most Spell-prefixed lines are
-        // player-sourced, and only a creature-mapped prefix can make $sourceIsNpc true below
-        $sourceGuid  = null;
-        $sourceIsNpc = false;
-        if (Guid::isCreatureGuidString($genericData->getSourceGuidRaw())) {
-            $sourceGuid  = $genericData->getSourceGuid();
-            $sourceIsNpc = $sourceGuid instanceof Creature &&
-                // Only actual creatures - not pets
-                $sourceGuid->getUnitType() === Creature::CREATURE_UNIT_TYPE_CREATURE;
-        }
-
-        // destGuid is only ever consulted below when the source is an NPC, or on the Interrupt branch
-        $destGuid  = null;
-        $destIsNpc = false;
-        if ($sourceIsNpc || $suffix instanceof Interrupt) {
-            $destGuid  = $genericData->getDestGuid();
-            $destIsNpc = $destGuid instanceof Creature &&
-                // Only actual creatures - not pets
-                $destGuid->getUnitType() === Creature::CREATURE_UNIT_TYPE_CREATURE;
-        }
-
-        // Npcs can cast buffs on one another, and it'll count for a spell that they cast
-        // Some player spells cause NPCs to cast spells on other NPCs, but those will be debuffs
-        // (such as Death Knight Blinding Sleet), we don't want to attribute that to the NPC
-        // 8/2/2024 16:24:18.477-4  SPELL_AURA_APPLIED,Creature-0-2085-2290-22744-164921-00012D4051,"Drust Harvester",0xa48,0x0,Creature-0-2085-2290-22744-164921-00012D4051,"Drust Harvester",0xa48,0x0,317898,"Blinding Sleet",0x10,DEBUFF
-        if ($sourceIsNpc &&
-            // Ignore summoned NPCs
-            !$this->summonedNpcCollector->isSummoned($sourceGuid->getId()) &&
-            // If destination is an NPC, and it's a buff, or if the target was a player
-            (($destIsNpc && $suffix instanceof AuraAppliedInterface && $suffix->getAuraType() === AuraBase::AURA_TYPE_BUFF) ||
-                $destGuid instanceof Player)) {
-            // 8/2/2024 16:37:04.342-4  SPELL_AURA_BROKEN_SPELL,Creature-0-2085-2290-22770-171772-00002D40C5,"Mistveil Defender",0xa48,0x0,Player-4184-005B8B04,"Gulagcool-TheseGoToEleven-TR",0x512,0x0,1784,"Stealth",0x1,457129,"Deathstalker's Mark",1,DEBUFF
-            // If the NPC broke an aura - that's not the NPC casting "Stealth" on a player - no it broke it out of it,
-            // so don't assign that spell to this NPC
-            if (!($suffix instanceof AuraBrokenSpell) && !($suffix instanceof AuraBroken)) {
-                $this->spellCreationCollector->ensureSpellExists($result, $prefix);
-                $this->propertyObservationCollector->collectFromEvent($parsedEvent, $prefix);
-                $this->dungeonAssignmentCollector->collect($result, $currentDungeon, $parsedEvent, $prefix);
-                $this->npcSpellAssignmentCollector->collect($result, $currentDungeon, $parsedEvent, $sourceGuid, $prefix);
-            }
-        }
-
-        // Track interrupted NPC spells: when a player interrupts a creature, mark the interrupted spell as interruptible.
-        if ($suffix instanceof Interrupt &&
-            ($sourceGuid ??= $genericData->getSourceGuid()) instanceof Player &&
-            $destGuid instanceof Creature &&
-            $destGuid->getUnitType() === Creature::CREATURE_UNIT_TYPE_CREATURE &&
-            !$this->summonedNpcCollector->isSummoned($destGuid->getId()) &&
-            !KnownSpell::isBlockedInCombatLogs($suffix->getExtraSpellId())) {
-            $this->spellCreationCollector->ensureInterruptSpellExists($result, $suffix);
-            $this->propertyObservationCollector->collectInterrupt($suffix->getExtraSpellId());
-        }
+        $this->collector->extract($currentDungeon->dungeon->id, $parsedEvent);
     }
 
     public function afterExtract(ExtractedDataResult $result, string $combatLogFilePath): void
     {
-        foreach ($this->collectors as $collector) {
-            $collector->afterCollect($result, $combatLogFilePath);
+        $this->persister->persist($this->collector->finish(), $result, $combatLogFilePath, $this->observationBuffer);
+
+        if ($this->flushesObservationBuffer) {
+            $this->observationBuffer->flush();
         }
     }
 }

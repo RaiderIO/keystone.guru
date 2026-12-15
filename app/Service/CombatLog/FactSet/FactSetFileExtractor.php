@@ -6,6 +6,7 @@ use App\Service\CombatLog\DataExtractors\CreateMissingNpc\CreateMissingNpcFactsC
 use App\Service\CombatLog\DataExtractors\EncounterMechanics\EncounterMechanicFactsCollector;
 use App\Service\CombatLog\DataExtractors\NpcWorth\NpcWorthContext;
 use App\Service\CombatLog\DataExtractors\NpcWorth\NpcWorthFactsCollector;
+use App\Service\CombatLog\DataExtractors\SpellData\SpellDataFactsCollector;
 use App\Service\CombatLog\DataExtractors\WalkGraph\WalkGraphFactsCollector;
 use App\Service\CombatLog\Filters\UnitDefeatedFilter;
 use Exception;
@@ -56,6 +57,7 @@ final readonly class FactSetFileExtractor
         );
         $encounterMechanicCollector = new EncounterMechanicFactsCollector($this->reference->blockedSpellIds);
         $createMissingNpcCollector  = new CreateMissingNpcFactsCollector($this->reference->summonedNpcIds);
+        $spellDataCollector         = new SpellDataFactsCollector($this->reference->blockedSpellIds);
 
         $combatLogVersion         = CombatLogVersion::getLatestRetail();
         $isAdvancedLoggingEnabled = true;
@@ -88,6 +90,7 @@ final readonly class FactSetFileExtractor
                 $context = $this->extractContext($context, $parsedEvent, $projectId, $runKeyLevel, $runAffixIds) ?? $context;
                 if ($context !== null) {
                     $createMissingNpcCollector->extract($context->dungeonId, $parsedEvent);
+                    $spellDataCollector->extract($context->dungeonId, $parsedEvent);
                     $npcWorthCollector->extract($context, $parsedEvent);
                     $walkGraphCollector->extract($context->dungeonId, $parsedEvent);
                     $encounterMechanicCollector->extract($context, $parsedEvent);
@@ -104,6 +107,7 @@ final readonly class FactSetFileExtractor
             $walkGraphCollector->finish(),
             $encounterMechanicCollector->finish(),
             $createMissingNpcCollector->finish(),
+            $spellDataCollector->finish(),
         );
     }
 

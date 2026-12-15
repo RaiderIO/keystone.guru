@@ -1,0 +1,210 @@
+<?php
+
+namespace Tests\Feature\App\Service\CombatLog\FactSet;
+
+use App\Models\CombatLog\CombatLogEncounterObservation;
+use App\Models\CombatLog\CombatLogNpcEvent;
+use App\Models\CombatLog\CombatLogNpcWorthObservation;
+use App\Models\CombatLog\CombatLogPullObservation;
+use App\Models\CombatLog\CombatLogSpellEvent;
+use App\Models\CombatLog\CombatLogSpellPropertyObservation;
+use App\Models\CombatLog\CombatLogWalkGraphContribution;
+use App\Models\Npc\Npc;
+use App\Models\Npc\NpcDungeon;
+use App\Models\Npc\NpcSpell;
+use App\Models\Spell\Spell;
+use App\Models\Spell\SpellCategory;
+use App\Models\Spell\SpellDungeon;
+use App\Service\CombatLog\CombatLogDataExtractionServiceInterface;
+use App\Service\CombatLog\FactSet\FactSet;
+use App\Service\CombatLog\FactSet\FactSetProcessInterface;
+use App\Service\CombatLog\FactSet\FactSetReference;
+use Illuminate\Support\Carbon;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\Test;
+use Tests\Fixtures\Traits\CreatesDungeon;
+use Tests\TestCases\PublicTestCase;
+
+/**
+ * One synthetic combat log, applied once with the facts subprocess flag off (the per-line PHP extractors) and once
+ * with it on (the committed Rust facts), each into the same clean state: every row the SpellData facts touch must
+ * come out the same.
+ */
+#[Group('CombatLog')]
+#[Group('SpellDataExtractor')]
+final class SpellDataFlagEquivalenceTest extends PublicTestCase
+{
+    use CreatesDungeon;
+
+    private const string FIXTURE = 'rust/ingest/tests/fixtures/spelldata_npc_spells';
+
+    private const array NPC_IDS = [920_001, 920_002, 920_003, 920_004, 920_005];
+
+    private const array SPELL_IDS = [930_001, 930_002, 930_003, 930_004, 930_005, 930_006, 930_007, 930_008, 930_009, 930_010, 930_011, 930_012, 930_013, 930_014, 930_015];
+
+    private string $logPath;
+
+    #[\Override]
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        config(['keystoneguru.combat_log_staleness.event_density_gate_enabled' => false]);
+
+        $logPath = tempnam(sys_get_temp_dir(), 'spelldata-equivalence-');
+        $this->assertIsString($logPath);
+        $this->logPath = $logPath;
+        copy(base_path(sprintf('%s.txt', self::FIXTURE)), $this->logPath);
+
+        $this->cleanUpTestData();
+    }
+
+    #[\Override]
+    protected function tearDown(): void
+    {
+        try {
+            $this->cleanUpTestData();
+            unlink($this->logPath);
+        } finally {
+            parent::tearDown();
+        }
+    }
+
+    #[Test]
+    public function extractData_givenTheSameLogWithTheFlagOffAndOn_writesTheSameRows(): void
+    {
+        // Arrange - the fixture's synthetic dungeons, and two spells the database already has: one without a school,
+        // both uncategorised, so the repair and both assignments run
+        $dungeonIds = [
+            1 => $this->createDungeon(['challenge_mode_id' => 9001, 'map_id' => 9101, 'zone_id' => 9101], withMappingVersion: false)->id,
+            2 => $this->createDungeon(['challenge_mode_id' => 9002, 'map_id' => 9102, 'zone_id' => 9102], withMappingVersion: false)->id,
+        ];
+        Carbon::setTestNow('2026-12-15 12:00:00');
+
+        // Act
+        $flagOff = $this->extract(false, $dungeonIds);
+        $this->cleanUpTestData();
+        $flagOn = $this->extract(true, $dungeonIds);
+
+        // Assert
+        $this->assertSame($flagOff, $flagOn);
+        $this->assertSame([[920_001, 930_001], [920_001, 930_004]], array_map(static fn(array $row) => [$row['npc_id'], $row['spell_id']], $flagOn['npc_spells']));
+        $this->assertSame([[930_001, $dungeonIds[1]], [930_001, $dungeonIds[2]], [930_004, $dungeonIds[1]]], array_map(static fn(array $row) => [$row['spell_id'], $row['dungeon_id']], $flagOn['spell_dungeons']));
+        $this->assertCount(8, $flagOn['spells']);
+        $this->assertSame(1, $flagOn['spells'][930_004]['schools_mask']);
+        $this->assertCount(8, $flagOn['spell_property_observations']);
+        $this->assertSame([920_001, 920_005], array_column($flagOn['npcs'], 'id'));
+    }
+
+    /**
+     * @param  array<int, int>                         $dungeonIds fixture dungeon id => dungeon id
+     * @return array<string, array<int, array<mixed>>>
+     */
+    private function extract(bool $factsSubprocess, array $dungeonIds): array
+    {
+        $this->createExistingSpell(930_001, 32);
+        $this->createExistingSpell(930_004, 0);
+        config(['keystoneguru.combat_log_facts_subprocess.enabled' => $factsSubprocess]);
+        $this->app->bind(FactSetProcessInterface::class, static fn() => new class($dungeonIds) implements FactSetProcessInterface {
+            /**
+             * @param array<int, int> $dungeonIds
+             */
+            public function __construct(private readonly array $dungeonIds)
+            {
+            }
+
+            public function extract(string $filePath, FactSetReference $reference, ?int $runKeyLevel, ?array $runAffixIds): FactSet
+            {
+                $facts = json_decode((string)file_get_contents(base_path(sprintf('%s.facts.json', SpellDataFlagEquivalenceTest::fixture()))), true, 512, JSON_THROW_ON_ERROR);
+
+                return FactSet::fromJson(json_encode($this->withDungeonIds($facts), JSON_THROW_ON_ERROR));
+            }
+
+            /**
+             * @param  array<mixed> $value
+             * @return array<mixed>
+             */
+            private function withDungeonIds(array $value): array
+            {
+                foreach ($value as $key => $item) {
+                    if ($key === 'dungeon_id' && is_int($item)) {
+                        $value[$key] = $this->dungeonIds[$item];
+                    } elseif (is_array($item)) {
+                        $value[$key] = $this->withDungeonIds($item);
+                    }
+                }
+
+                return $value;
+            }
+        });
+
+        app(CombatLogDataExtractionServiceInterface::class)->extractData($this->logPath, true);
+
+        return [
+            'spells'                      => Spell::query()->toBase()->whereIn('id', self::SPELL_IDS)->orderBy('id')->get()->map(static fn(object $row) => (array)$row)->keyBy('id')->all(),
+            'spell_dungeons'              => $this->rows(SpellDungeon::query()->toBase()->whereIn('spell_id', self::SPELL_IDS)->orderBy('spell_id')->orderBy('dungeon_id')->get(['spell_id', 'dungeon_id'])),
+            'npc_spells'                  => $this->rows(NpcSpell::query()->toBase()->whereIn('npc_id', self::NPC_IDS)->orderBy('npc_id')->orderBy('spell_id')->get(['npc_id', 'spell_id'])),
+            'npcs'                        => $this->rows(Npc::query()->toBase()->whereIn('id', self::NPC_IDS)->orderBy('id')->get(['id', 'name', 'classification_id', 'npc_type_id', 'npc_class_id', 'aggressiveness', 'dangerous', 'truesight'])),
+            'npc_dungeons'                => $this->rows(NpcDungeon::query()->toBase()->whereIn('npc_id', self::NPC_IDS)->orderBy('npc_id')->get(['npc_id', 'dungeon_id'])),
+            'spell_events'                => $this->rows(CombatLogSpellEvent::query()->toBase()->whereIn('spell_id', self::SPELL_IDS)->orderBy('id')->get(['spell_id', 'event_type', 'property', 'combat_log_path'])),
+            'npc_events'                  => $this->rows(CombatLogNpcEvent::query()->toBase()->whereIn('npc_id', self::NPC_IDS)->orderBy('id')->get(['npc_id', 'event_type', 'model_class', 'model_id', 'combat_log_path'])),
+            'spell_property_observations' => $this->rows(CombatLogSpellPropertyObservation::query()->toBase()->whereIn('spell_id', self::SPELL_IDS)->orderBy('spell_id')->orderBy('property')->get(['spell_id', 'property', 'observed_on', 'combat_log_path'])),
+        ];
+    }
+
+    public static function fixture(): string
+    {
+        return self::FIXTURE;
+    }
+
+    /**
+     * @param  iterable<object>   $rows
+     * @return list<array<mixed>>
+     */
+    private function rows(iterable $rows): array
+    {
+        $result = [];
+        foreach ($rows as $row) {
+            $result[] = (array)$row;
+        }
+
+        return $result;
+    }
+
+    private function createExistingSpell(int $spellId, int $schoolsMask): void
+    {
+        Spell::create([
+            'id'              => $spellId,
+            'game_version_id' => 1,
+            'category'        => SpellCategory::Unknown->translationKey(),
+            'dispel_type'     => '',
+            'mechanic'        => '',
+            'icon_name'       => '',
+            'name'            => 'Existing',
+            'schools_mask'    => $schoolsMask,
+            'miss_types_mask' => 0,
+            'aura'            => false,
+            'debuff'          => false,
+            'cast_time'       => 0,
+            'duration'        => 0,
+            'selectable'      => false,
+            'hidden_on_map'   => false,
+        ]);
+    }
+
+    private function cleanUpTestData(): void
+    {
+        CombatLogSpellEvent::query()->whereIn('spell_id', self::SPELL_IDS)->delete();
+        CombatLogNpcEvent::query()->whereIn('npc_id', self::NPC_IDS)->delete();
+        CombatLogSpellPropertyObservation::query()->whereIn('spell_id', self::SPELL_IDS)->delete();
+        CombatLogNpcWorthObservation::query()->where('combat_log_path', $this->logPath)->delete();
+        CombatLogPullObservation::query()->where('combat_log_path', $this->logPath)->delete();
+        CombatLogWalkGraphContribution::query()->where('combat_log_path', $this->logPath)->delete();
+        CombatLogEncounterObservation::query()->where('combat_log_path', $this->logPath)->delete();
+        NpcSpell::query()->whereIn('npc_id', self::NPC_IDS)->delete();
+        SpellDungeon::query()->whereIn('spell_id', self::SPELL_IDS)->delete();
+        NpcDungeon::query()->whereIn('npc_id', self::NPC_IDS)->delete();
+        Npc::query()->whereIn('id', self::NPC_IDS)->delete();
+        Spell::query()->whereIn('id', self::SPELL_IDS)->delete();
+    }
+}

@@ -7,6 +7,7 @@ use App\Service\CombatLog\CombatLogAffixGroupResolver;
 use App\Service\CombatLog\CombatLogServiceInterface;
 use App\Service\CombatLog\DataExtractors\DataExtractorInterface;
 use App\Service\CombatLog\DataExtractors\FileDataExtractorInterface;
+use App\Service\CombatLog\DataExtractors\SpellPropertyObservationBuffer;
 use App\Service\CombatLog\Dtos\CombatLogRunContextInterface;
 use App\Service\CombatLog\Dtos\DataExtraction\DataExtractionCurrentDungeon;
 use App\Service\CombatLog\Dtos\DataExtraction\ExtractedDataResult;
@@ -14,7 +15,7 @@ use App\Service\CombatLog\FactSet\Logging\FactSetSubprocessDataExtractorLoggingI
 use Wotuu\WowCombatLog\BaseEvent;
 
 /**
- * Every extractor the Rust `ingest facts` subprocess ports (CreateMissingNpc, WalkGraph, EncounterMechanic, NpcWorth), with the file's FactSet taken from
+ * Every extractor the Rust `ingest facts` subprocess ports (CreateMissingNpc, SpellData, WalkGraph, EncounterMechanic, NpcWorth), with the file's FactSet taken from
  * the subprocess instead of from every line, and persisted by {@see FactSetApplier} the way the per-line extractors
  * persist it. When the subprocess gives no usable facts, {@see FactSetFileExtractor} reads the file instead, for every
  * section at once, so the file's other extractors and its ParsedCombatLog marker never depend on the binary.
@@ -24,6 +25,8 @@ class FactSetSubprocessDataExtractor implements DataExtractorInterface, FileData
     private ?FactSet $factSet = null;
 
     private bool $npcSightingsApplied = false;
+
+    private bool $spellDataApplied = false;
 
     public function __construct(
         private readonly FactSetProcessInterface                        $process,
@@ -39,6 +42,7 @@ class FactSetSubprocessDataExtractor implements DataExtractorInterface, FileData
     {
         $this->factSet             = null;
         $this->npcSightingsApplied = false;
+        $this->spellDataApplied    = false;
     }
 
     public function extractData(ExtractedDataResult $result, DataExtractionCurrentDungeon $currentDungeon, BaseEvent $parsedEvent): void
@@ -65,6 +69,9 @@ class FactSetSubprocessDataExtractor implements DataExtractorInterface, FileData
         }
 
         $this->applyNpcSightings($result);
+        $observationBuffer = new SpellPropertyObservationBuffer();
+        $this->applySpellData($result, $combatLogFilePath, $observationBuffer);
+        $observationBuffer->flush();
 
         /** @var array<string, int|null> $affixGroupIds */
         $affixGroupIds = [];
@@ -97,6 +104,22 @@ class FactSetSubprocessDataExtractor implements DataExtractorInterface, FileData
 
         $this->npcSightingsApplied = true;
         $this->applier->applyNpcSightings($this->factSet, $result);
+    }
+
+    /**
+     * Applies the file's spell data, once per file, with its property observations on the given buffer;
+     * {@see FactSetSpellDataDataExtractor} calls it at SpellData's place, afterExtract() otherwise, with a buffer it
+     * flushes itself.
+     */
+    public function applySpellData(ExtractedDataResult $result, string $combatLogFilePath, SpellPropertyObservationBuffer $observationBuffer): void
+    {
+        if ($this->factSet === null || $this->spellDataApplied) {
+            return;
+        }
+
+        $this->applyNpcSightings($result);
+        $this->spellDataApplied = true;
+        $this->applier->applySpellData($this->factSet, $result, $combatLogFilePath, $observationBuffer);
     }
 
     private function extractFacts(string $filePath, string $combatLogFilePath, ?CombatLogRunContextInterface $runContext): FactSet

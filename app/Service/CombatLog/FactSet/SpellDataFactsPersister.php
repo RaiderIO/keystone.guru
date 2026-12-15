@@ -1,0 +1,366 @@
+<?php
+
+namespace App\Service\CombatLog\FactSet;
+
+use App\Models\CombatLog\CombatLogNpcEvent;
+use App\Models\CombatLog\CombatLogNpcEventType;
+use App\Models\CombatLog\CombatLogSpellEvent;
+use App\Models\CombatLog\CombatLogSpellEventType;
+use App\Models\CombatLog\SpellProperty;
+use App\Models\Npc\Npc;
+use App\Models\Npc\NpcSpell;
+use App\Models\Spell\Spell;
+use App\Models\Spell\SpellCategory;
+use App\Models\Spell\SpellDispelType;
+use App\Models\Spell\SpellDungeon;
+use App\Service\CombatLog\CombatLogActivityEventServiceInterface;
+use App\Service\CombatLog\DataExtractors\Logging\SpellDataExtractorLoggingInterface;
+use App\Service\CombatLog\DataExtractors\SpellData\SpellDataFacts;
+use App\Service\CombatLog\DataExtractors\SpellPropertyObservationBuffer;
+use App\Service\CombatLog\Dtos\DataExtraction\ExtractedDataResult;
+use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
+
+/**
+ * Applies the SpellData facts of one combat log file, deciding from what the database holds now:
+ *
+ * 1. creates the spells it lacks, then records the first school of every spell still without one, as a
+ *    conditional update so a school another worker recorded in between stays, then writes the SpellCreated events;
+ * 2. assigns the uncategorised spells to their dungeons;
+ * 3. assigns the uncategorised spells to the NPCs that cast them, so the NPCs this file created must exist;
+ * 4. queues the property observations on the shared buffer, and applies the properties once it wrote them.
+ *
+ * A spell created from a combat log has no category, so steps 2 and 3 never assign one this file created.
+ */
+class SpellDataFactsPersister
+{
+    public function __construct(
+        private readonly SpellDataExtractorLoggingInterface     $log,
+        private readonly CombatLogActivityEventServiceInterface $activityEventService,
+    ) {
+    }
+
+    public function persist(
+        SpellDataFacts                 $facts,
+        ExtractedDataResult            $result,
+        string                         $combatLogFilePath,
+        SpellPropertyObservationBuffer $observationBuffer,
+    ): void {
+        $this->persistSpells($facts, $result, $combatLogFilePath);
+
+        $categoriesBySpellId = $this->loadCategories($facts);
+        $this->persistSpellDungeons($facts, $result, $categoriesBySpellId);
+        $this->persistNpcSpells($facts, $result, $combatLogFilePath, $categoriesBySpellId);
+        $this->queuePropertyObservations($facts, $result, $combatLogFilePath, $observationBuffer);
+    }
+
+    private function persistSpells(SpellDataFacts $facts, ExtractedDataResult $result, string $combatLogFilePath): void
+    {
+        if ($facts->spells === []) {
+            return;
+        }
+
+        /** @var array<int, int> $schoolsMasksBySpellId */
+        $schoolsMasksBySpellId = Spell::query()
+            ->toBase()
+            ->whereIn('id', array_column($facts->spells, 'spell_id'))
+            ->pluck('schools_mask', 'id')
+            ->map(static fn($schoolsMask) => (int)$schoolsMask)
+            ->all();
+
+        $createdSpellIds = [];
+        foreach ($facts->spells as $spell) {
+            if (array_key_exists($spell['spell_id'], $schoolsMasksBySpellId)) {
+                continue;
+            }
+
+            $created = $this->createSpell($result, $spell['spell_id'], $spell['name'], $spell['schools_mask']);
+            if ($created === null) {
+                continue;
+            }
+
+            $schoolsMasksBySpellId[$spell['spell_id']] = $created['schools_mask'];
+            if ($created['created']) {
+                $createdSpellIds[] = $spell['spell_id'];
+            }
+        }
+
+        // A school recorded on a spell this file created is audited before its creation, like every other repair
+        foreach ($facts->schoolsMaskRepairs as $repair) {
+            if (($schoolsMasksBySpellId[$repair['spell_id']] ?? null) !== 0) {
+                continue;
+            }
+
+            $this->repairMissingSchoolsMask($result, $repair['spell_id'], $repair['schools_mask'], $combatLogFilePath);
+        }
+
+        foreach ($createdSpellIds as $spellId) {
+            CombatLogSpellEvent::create([
+                'spell_id'        => $spellId,
+                'event_type'      => CombatLogSpellEventType::SpellCreated,
+                'property'        => null,
+                'combat_log_path' => $combatLogFilePath,
+            ]);
+        }
+    }
+
+    /**
+     * @return array{created: bool, schools_mask: int}|null whether this call created the spell, and its school in the
+     *                                                      database; null when another worker's row is gone again
+     */
+    private function createSpell(ExtractedDataResult $result, int $spellId, string $name, int $schoolsMask): ?array
+    {
+        try {
+            Spell::create([
+                'id'           => $spellId,
+                'dispel_type'  => SpellDispelType::Unknown->translationKey(),
+                'icon_name'    => '',
+                'name'         => $name,
+                'schools_mask' => $schoolsMask,
+                'aura'         => false,
+            ]);
+        } catch (UniqueConstraintViolationException) {
+            // Another worker created the spell between the existence check and this insert
+            $existingSchoolsMask = Spell::query()->whereKey($spellId)->value('schools_mask');
+            if ($existingSchoolsMask === null) {
+                $this->log->createSpellLostRaceSpellVanished($spellId);
+
+                return null;
+            }
+
+            $this->log->createSpellLostRaceFoundExistingSpell($spellId);
+
+            return ['created' => false, 'schools_mask' => (int)$existingSchoolsMask];
+        }
+
+        $result->createdSpell();
+        $this->log->createMissingSpellCreatedSpell($name, $spellId);
+
+        return ['created' => true, 'schools_mask' => $schoolsMask];
+    }
+
+    /**
+     * Spells created from a combat log before #3845 all got schools_mask 0; their real school can only come from a
+     * log that names them again.
+     */
+    private function repairMissingSchoolsMask(ExtractedDataResult $result, int $spellId, int $schoolsMask, string $combatLogFilePath): void
+    {
+        $updated = Spell::query()
+            ->whereKey($spellId)
+            ->where('schools_mask', 0)
+            ->update(['schools_mask' => $schoolsMask]);
+        if ($updated === 0) {
+            return;
+        }
+
+        CombatLogSpellEvent::create([
+            'spell_id'        => $spellId,
+            'event_type'      => CombatLogSpellEventType::SchoolRecorded,
+            'property'        => null,
+            'combat_log_path' => $combatLogFilePath,
+        ]);
+
+        $result->updatedSpell();
+        $this->log->ensureSpellExistsRepairedSchoolsMask($spellId, $schoolsMask);
+    }
+
+    /**
+     * @return array<int, string|null> spell id => category, for every candidate spell the database has
+     */
+    private function loadCategories(SpellDataFacts $facts): array
+    {
+        $spellIds = array_values(array_unique([
+            ...array_column($facts->spellDungeonCandidates, 'spell_id'),
+            ...array_column($facts->npcSpellCandidates, 'spell_id'),
+        ]));
+        if ($spellIds === []) {
+            return [];
+        }
+
+        /** @var array<int, string|null> */
+        return Spell::query()
+            ->toBase()
+            ->whereIn('id', $spellIds)
+            ->pluck('category', 'id')
+            ->all();
+    }
+
+    /**
+     * @param array<int, string|null> $categoriesBySpellId
+     */
+    private function persistSpellDungeons(SpellDataFacts $facts, ExtractedDataResult $result, array $categoriesBySpellId): void
+    {
+        $candidates = array_values(array_filter(
+            $facts->spellDungeonCandidates,
+            static fn(array $candidate) => self::isAssignable($categoriesBySpellId, $candidate['spell_id']),
+        ));
+        if ($candidates === []) {
+            return;
+        }
+
+        $assigned = SpellDungeon::query()
+            ->toBase()
+            ->whereIn('spell_id', array_values(array_unique(array_column($candidates, 'spell_id'))))
+            ->get(['spell_id', 'dungeon_id'])
+            ->mapWithKeys(static fn(object $row) => [sprintf('%d-%d', $row->spell_id, $row->dungeon_id) => true]);
+
+        foreach ($candidates as $candidate) {
+            if ($assigned->has(sprintf('%d-%d', $candidate['spell_id'], $candidate['dungeon_id']))) {
+                continue;
+            }
+
+            // The unique index makes a concurrent worker's insert of the same pair a no-op
+            $inserted = SpellDungeon::query()->insertOrIgnore([
+                'spell_id'   => $candidate['spell_id'],
+                'dungeon_id' => $candidate['dungeon_id'],
+            ]);
+
+            if ($inserted > 0) {
+                $result->createdSpellDungeon();
+                $this->log->assignDungeonToSpellAssignedDungeonToSpell($candidate['spell_id'], $candidate['dungeon_id']);
+            }
+        }
+    }
+
+    /**
+     * @param array<int, string|null> $categoriesBySpellId
+     */
+    private function persistNpcSpells(SpellDataFacts $facts, ExtractedDataResult $result, string $combatLogFilePath, array $categoriesBySpellId): void
+    {
+        $candidates = array_values(array_filter(
+            $facts->npcSpellCandidates,
+            static fn(array $candidate) => self::isAssignable($categoriesBySpellId, $candidate['spell_id']),
+        ));
+        if ($candidates === []) {
+            return;
+        }
+
+        /** @var Collection<int, Npc> $npcs */
+        $npcs = Npc::with('npcSpells')
+            ->whereIn('id', array_values(array_unique(array_column($candidates, 'npc_id'))))
+            ->get()
+            ->keyBy('id');
+
+        foreach ($candidates as $candidate) {
+            $npc = $npcs->get($candidate['npc_id']);
+            if ($npc === null) {
+                $this->log->extractDataSpellNpcNull($candidate['npc_id']);
+
+                continue;
+            }
+
+            if ($npc->npcSpells->contains('spell_id', $candidate['spell_id'])) {
+                continue;
+            }
+
+            $this->log->extractDataAssignedSpellToNpc($candidate['npc_id'], $candidate['spell_id'], $candidate['dungeon_id']);
+
+            NpcSpell::create([
+                'npc_id'   => $candidate['npc_id'],
+                'spell_id' => $candidate['spell_id'],
+            ]);
+
+            // The unique index makes a concurrent worker's insert of the same pair a no-op
+            SpellDungeon::query()->insertOrIgnore([
+                'spell_id'   => $candidate['spell_id'],
+                'dungeon_id' => $candidate['dungeon_id'],
+            ]);
+
+            CombatLogNpcEvent::create([
+                'npc_id'          => $candidate['npc_id'],
+                'event_type'      => CombatLogNpcEventType::SpellAssigned,
+                'model_class'     => Spell::class,
+                'model_id'        => $candidate['spell_id'],
+                'combat_log_path' => $combatLogFilePath,
+            ]);
+
+            $result->createdNpcSpell();
+        }
+    }
+
+    private function queuePropertyObservations(
+        SpellDataFacts                 $facts,
+        ExtractedDataResult            $result,
+        string                         $combatLogFilePath,
+        SpellPropertyObservationBuffer $observationBuffer,
+    ): void {
+        if ($facts->spellProperties === []) {
+            return;
+        }
+
+        $observations = array_map(static fn(array $row) => [
+            'spell_id' => $row['spell_id'],
+            'property' => SpellProperty::from($row['property']),
+        ], $facts->spellProperties);
+
+        foreach ($observations as $observation) {
+            $observationBuffer->queue($observation['spell_id'], $observation['property'], $combatLogFilePath);
+        }
+
+        $observationBuffer->afterFlush(fn(Carbon $observedOn) => $this->applyPropertyObservations($result, $observations, $combatLogFilePath, $observedOn));
+    }
+
+    /**
+     * Runs once the observations are written, so the staleness sweep never sees a property without its observation.
+     * The conditional write in {@see Spell::recordCombatLogProperty()} decides whether this is a new fact.
+     *
+     * @param list<array{spell_id: int, property: SpellProperty}> $observations
+     */
+    private function applyPropertyObservations(ExtractedDataResult $result, array $observations, string $combatLogFilePath, Carbon $observedOn): void
+    {
+        foreach ($this->withoutAlreadyRecordedProperties($observations) as $observation) {
+            $spell     = new Spell();
+            $spell->id = $observation['spell_id'];
+            if (!$spell->recordCombatLogProperty($observation['property'])) {
+                continue;
+            }
+
+            $result->updatedSpell();
+
+            $this->activityEventService->recordSpellPropertyAdded($observation['spell_id'], $observation['property'], $combatLogFilePath, $observedOn);
+        }
+    }
+
+    /**
+     * Drops the observations of spells the database does not have and of properties it already holds, read fresh in
+     * one query, so only the candidates for a new fact reach the conditional write.
+     *
+     * @param  list<array{spell_id: int, property: SpellProperty}> $observations
+     * @return list<array{spell_id: int, property: SpellProperty}>
+     */
+    private function withoutAlreadyRecordedProperties(array $observations): array
+    {
+        $columns = array_values(array_unique(array_map(static fn(array $observation) => $observation['property']->column(), $observations)));
+
+        $currentRowsBySpellId = Spell::query()
+            ->toBase()
+            ->whereIn('id', array_values(array_unique(array_column($observations, 'spell_id'))))
+            ->get(['id', ...$columns])
+            ->keyBy('id');
+
+        return array_values(array_filter($observations, static function (array $observation) use ($currentRowsBySpellId): bool {
+            $currentRow = $currentRowsBySpellId->get($observation['spell_id']);
+            if ($currentRow === null) {
+                return false;
+            }
+
+            $currentValue = $currentRow->{$observation['property']->column()};
+            $bit          = $observation['property']->maskBit();
+
+            return $bit === null
+                ? !(bool)$currentValue
+                : ((int)$currentValue & $bit) === 0;
+        }));
+    }
+
+    /**
+     * Only spells without a known category are proof an NPC casts them; a player class spell is not.
+     *
+     * @param array<int, string|null> $categoriesBySpellId
+     */
+    private static function isAssignable(array $categoriesBySpellId, int $spellId): bool
+    {
+        return ($categoriesBySpellId[$spellId] ?? null) === SpellCategory::Unknown->translationKey();
+    }
+}
