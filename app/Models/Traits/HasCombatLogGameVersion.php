@@ -7,8 +7,9 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
- * A combat-log row that records the game version of the log it came from in `game_version_id`.
- * Rows written before that column existed have NULL there and were all Retail.
+ * A combat-log row that records the game version of the log it came from in `game_version_id`. NULL means unknown:
+ * rows written before the column existed (all of them Retail) and the staleness sweep's removal events. The Retail
+ * Compendium shows those, every other game version only its own rows.
  */
 trait HasCombatLogGameVersion
 {

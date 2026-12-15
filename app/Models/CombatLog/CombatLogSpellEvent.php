@@ -14,7 +14,7 @@ use Illuminate\Support\Carbon;
 /**
  * @property int                     $id
  * @property int                     $spell_id
- * @property int|null                $game_version_id NULL for rows written before it was recorded, which were all Retail.
+ * @property int|null                $game_version_id NULL when unknown, see HasCombatLogGameVersion.
  * @property CombatLogSpellEventType $event_type
  * @property SpellProperty|null      $property
  * @property string|null             $combat_log_path

@@ -11,7 +11,8 @@ use Illuminate\Support\Carbon;
  * @property int         $id
  * @property string|null $combat_log_path
  * @property int|null    $run_id          The Raider.IO run this combat log belongs to, written by PollCombatLogRunsCommand.
- * @property int|null    $game_version_id The game version of the dungeon the log played in; NULL when unknown.
+ * @property int|null    $game_version_id The game version of the log, from its project and dungeon; NULL when unknown (rows from
+ *                                        before it was recorded, Raider.IO claim rows, logs of an unknown project).
  * @property Carbon|null $retry_after     Set once, when the run's first attempt hit a transient Raider.IO failure: the
  *                                        poll may re-dispatch it once this has passed. The retry is spent once
  *                                        updated_at has moved past it; it is never set a second time.

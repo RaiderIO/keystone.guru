@@ -15,7 +15,7 @@ use Illuminate\Support\Carbon;
 /**
  * @property int                   $id
  * @property int                   $npc_id
- * @property int|null              $game_version_id NULL for rows written before it was recorded, which were all Retail.
+ * @property int|null              $game_version_id NULL when unknown, see HasCombatLogGameVersion.
  * @property CombatLogNpcEventType $event_type
  * @property class-string<Model>   $model_class
  * @property int                   $model_id
