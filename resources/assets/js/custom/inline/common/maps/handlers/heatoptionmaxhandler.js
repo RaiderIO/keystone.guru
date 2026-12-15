@@ -1,4 +1,3 @@
-// @ts-nocheck
 export class HeatOptionMaxHandler {
     constructor(min, max) {
         this.min = min;

@@ -1,4 +1,3 @@
-// @ts-nocheck
 import {Signalable} from '../../../../signalable.js';
 import {getHandlebarsDefaultVariables} from '../../../../util.js';
 
@@ -13,6 +12,7 @@ export class RowElement extends Signalable {
         // Shortcut
         this.map = this.killZonesSidebar.map;
 
+        /** @type {JQuery|null} */
         this.$visual = null;
     }
 
@@ -27,7 +27,7 @@ export class RowElement extends Signalable {
 
     /**
      *
-     * @returns {null}
+     * @returns {JQuery|null}
      */
     getVisual() {
         return this.$visual;
@@ -49,8 +49,8 @@ export class RowElement extends Signalable {
 
     /**
      *
-     * @param {jQuery} $targetContainer
-     * @param {jQuery} $after
+     * @param {JQuery} $targetContainer
+     * @param {JQuery|null} $after
      */
     render($targetContainer, $after = null) {
         if ($after !== null) {
