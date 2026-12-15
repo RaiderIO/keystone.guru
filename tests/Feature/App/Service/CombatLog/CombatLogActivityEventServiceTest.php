@@ -10,6 +10,7 @@ use App\Models\CombatLog\CombatLogSpellEvent;
 use App\Models\CombatLog\CombatLogSpellEventType;
 use App\Models\CombatLog\CombatLogSpellPropertyObservation;
 use App\Models\CombatLog\SpellProperty;
+use App\Models\GameVersion\GameVersion;
 use App\Service\CombatLog\CombatLogActivityEventServiceInterface;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -59,7 +60,7 @@ final class CombatLogActivityEventServiceTest extends PublicTestCase
         $this->observeSpell(SpellProperty::Aura, [0]);
 
         // Act
-        $event = $this->service()->recordSpellPropertyAdded(self::SPELL_ID, SpellProperty::MissImmune, self::COMBAT_LOG_PATH, Carbon::today());
+        $event = $this->service()->recordSpellPropertyAdded(self::SPELL_ID, SpellProperty::MissImmune, self::COMBAT_LOG_PATH, null, Carbon::today());
 
         // Assert
         $this->assertNull($event);
@@ -73,12 +74,13 @@ final class CombatLogActivityEventServiceTest extends PublicTestCase
         $this->observeSpell(SpellProperty::Aura, [1]);
 
         // Act
-        $event = $this->service()->recordSpellPropertyAdded(self::SPELL_ID, SpellProperty::MissImmune, self::COMBAT_LOG_PATH, Carbon::today());
+        $event = $this->service()->recordSpellPropertyAdded(self::SPELL_ID, SpellProperty::MissImmune, self::COMBAT_LOG_PATH, GameVersion::ALL[GameVersion::GAME_VERSION_MOP], Carbon::today());
 
         // Assert
         $this->assertNotNull($event);
         $this->assertSame(0, $event->fact_days);
         $this->assertSame(1, $event->subject_days);
+        $this->assertSame(GameVersion::ALL[GameVersion::GAME_VERSION_MOP], $event->refresh()->game_version_id);
     }
 
     #[Test]
@@ -90,7 +92,7 @@ final class CombatLogActivityEventServiceTest extends PublicTestCase
         $this->observeSpell(SpellProperty::MissImmune, [1]);
 
         // Act
-        $event = $this->service()->recordSpellPropertyAdded(self::SPELL_ID, SpellProperty::MissImmune, self::COMBAT_LOG_PATH, Carbon::today());
+        $event = $this->service()->recordSpellPropertyAdded(self::SPELL_ID, SpellProperty::MissImmune, self::COMBAT_LOG_PATH, null, Carbon::today());
 
         // Assert
         $this->assertNull($event);
@@ -104,7 +106,7 @@ final class CombatLogActivityEventServiceTest extends PublicTestCase
         $this->observeSpell(SpellProperty::Aura, range(1, 7));
 
         // Act
-        $event = $this->service()->recordSpellPropertyAdded(self::SPELL_ID, SpellProperty::MissImmune, self::COMBAT_LOG_PATH, Carbon::today());
+        $event = $this->service()->recordSpellPropertyAdded(self::SPELL_ID, SpellProperty::MissImmune, self::COMBAT_LOG_PATH, null, Carbon::today());
 
         // Assert
         $this->assertNotNull($event);
@@ -127,7 +129,7 @@ final class CombatLogActivityEventServiceTest extends PublicTestCase
         $this->observeSpell(SpellProperty::MissImmune, range(0, 3));
 
         // Act
-        $event = $this->service()->recordSpellPropertyAdded(self::SPELL_ID, SpellProperty::MissImmune, self::COMBAT_LOG_PATH, Carbon::today());
+        $event = $this->service()->recordSpellPropertyAdded(self::SPELL_ID, SpellProperty::MissImmune, self::COMBAT_LOG_PATH, null, Carbon::today());
 
         // Assert
         $this->assertNull($event);
@@ -143,7 +145,7 @@ final class CombatLogActivityEventServiceTest extends PublicTestCase
         $this->observeSpell(SpellProperty::MissImmune, [1]);
 
         // Act
-        $event = $this->service()->recordSpellPropertyAdded(self::SPELL_ID, SpellProperty::MissImmune, self::COMBAT_LOG_PATH, Carbon::yesterday());
+        $event = $this->service()->recordSpellPropertyAdded(self::SPELL_ID, SpellProperty::MissImmune, self::COMBAT_LOG_PATH, null, Carbon::yesterday());
 
         // Assert
         $this->assertNotNull($event);
@@ -159,7 +161,7 @@ final class CombatLogActivityEventServiceTest extends PublicTestCase
         $this->observeSpell(SpellProperty::MissImmune, [9, 10]);
 
         // Act
-        $event = $this->service()->recordSpellPropertyAdded(self::SPELL_ID, SpellProperty::MissImmune, self::COMBAT_LOG_PATH, Carbon::today());
+        $event = $this->service()->recordSpellPropertyAdded(self::SPELL_ID, SpellProperty::MissImmune, self::COMBAT_LOG_PATH, null, Carbon::today());
 
         // Assert
         $this->assertNull($event);
@@ -174,7 +176,7 @@ final class CombatLogActivityEventServiceTest extends PublicTestCase
         $this->observeSpell(SpellProperty::MissImmune, range(6, 10));
 
         // Act
-        $event = $this->service()->recordSpellPropertyAdded(self::SPELL_ID, SpellProperty::MissImmune, self::COMBAT_LOG_PATH, Carbon::today());
+        $event = $this->service()->recordSpellPropertyAdded(self::SPELL_ID, SpellProperty::MissImmune, self::COMBAT_LOG_PATH, null, Carbon::today());
 
         // Assert
         $this->assertNotNull($event);
@@ -189,7 +191,7 @@ final class CombatLogActivityEventServiceTest extends PublicTestCase
         config(['keystoneguru.combat_log_staleness.event_density_gate_enabled' => false]);
 
         // Act
-        $event = $this->service()->recordSpellPropertyAdded(self::SPELL_ID, SpellProperty::MissImmune, self::COMBAT_LOG_PATH, Carbon::today());
+        $event = $this->service()->recordSpellPropertyAdded(self::SPELL_ID, SpellProperty::MissImmune, self::COMBAT_LOG_PATH, null, Carbon::today());
 
         // Assert
         $this->assertNotNull($event);
@@ -275,7 +277,7 @@ final class CombatLogActivityEventServiceTest extends PublicTestCase
         $this->observeNpc(Characteristic::CHARACTERISTIC_STUN, range(1, 7));
 
         // Act
-        $event = $this->service()->recordNpcCharacteristicAdded(self::NPC_ID, $this->characteristicId(Characteristic::CHARACTERISTIC_SILENCE), self::COMBAT_LOG_PATH, Carbon::today());
+        $event = $this->service()->recordNpcCharacteristicAdded(self::NPC_ID, $this->characteristicId(Characteristic::CHARACTERISTIC_SILENCE), self::COMBAT_LOG_PATH, GameVersion::ALL[GameVersion::GAME_VERSION_MOP], Carbon::today());
 
         // Assert
         $this->assertNotNull($event);
@@ -285,6 +287,7 @@ final class CombatLogActivityEventServiceTest extends PublicTestCase
             'model_class'     => Characteristic::class,
             'model_id'        => $this->characteristicId(Characteristic::CHARACTERISTIC_SILENCE),
             'combat_log_path' => self::COMBAT_LOG_PATH,
+            'game_version_id' => GameVersion::ALL[GameVersion::GAME_VERSION_MOP],
             'fact_days'       => 0,
             'subject_days'    => 7,
         ], 'combatlog');
@@ -297,7 +300,7 @@ final class CombatLogActivityEventServiceTest extends PublicTestCase
         $this->observeNpc(Characteristic::CHARACTERISTIC_STUN, [0]);
 
         // Act
-        $event = $this->service()->recordNpcCharacteristicAdded(self::NPC_ID, $this->characteristicId(Characteristic::CHARACTERISTIC_SILENCE), self::COMBAT_LOG_PATH, Carbon::today());
+        $event = $this->service()->recordNpcCharacteristicAdded(self::NPC_ID, $this->characteristicId(Characteristic::CHARACTERISTIC_SILENCE), self::COMBAT_LOG_PATH, null, Carbon::today());
 
         // Assert
         $this->assertNull($event);
@@ -311,7 +314,7 @@ final class CombatLogActivityEventServiceTest extends PublicTestCase
         $this->observeNpc(Characteristic::CHARACTERISTIC_STUN, [1]);
 
         // Act
-        $event = $this->service()->recordNpcCharacteristicAdded(self::NPC_ID, $this->characteristicId(Characteristic::CHARACTERISTIC_SILENCE), self::COMBAT_LOG_PATH, Carbon::today());
+        $event = $this->service()->recordNpcCharacteristicAdded(self::NPC_ID, $this->characteristicId(Characteristic::CHARACTERISTIC_SILENCE), self::COMBAT_LOG_PATH, null, Carbon::today());
 
         // Assert
         $this->assertNotNull($event);
@@ -328,7 +331,7 @@ final class CombatLogActivityEventServiceTest extends PublicTestCase
         $this->observeNpc(Characteristic::CHARACTERISTIC_SILENCE, [1]);
 
         // Act
-        $event = $this->service()->recordNpcCharacteristicAdded(self::NPC_ID, $this->characteristicId(Characteristic::CHARACTERISTIC_SILENCE), self::COMBAT_LOG_PATH, Carbon::today());
+        $event = $this->service()->recordNpcCharacteristicAdded(self::NPC_ID, $this->characteristicId(Characteristic::CHARACTERISTIC_SILENCE), self::COMBAT_LOG_PATH, null, Carbon::today());
 
         // Assert
         $this->assertNull($event);
@@ -343,7 +346,7 @@ final class CombatLogActivityEventServiceTest extends PublicTestCase
         $this->observeNpc(Characteristic::CHARACTERISTIC_SILENCE, range(0, 3));
 
         // Act
-        $event = $this->service()->recordNpcCharacteristicAdded(self::NPC_ID, $this->characteristicId(Characteristic::CHARACTERISTIC_SILENCE), self::COMBAT_LOG_PATH, Carbon::today());
+        $event = $this->service()->recordNpcCharacteristicAdded(self::NPC_ID, $this->characteristicId(Characteristic::CHARACTERISTIC_SILENCE), self::COMBAT_LOG_PATH, null, Carbon::today());
 
         // Assert
         $this->assertNull($event);
@@ -358,7 +361,7 @@ final class CombatLogActivityEventServiceTest extends PublicTestCase
         $this->observeNpc(Characteristic::CHARACTERISTIC_SILENCE, [9, 10]);
 
         // Act
-        $event = $this->service()->recordNpcCharacteristicAdded(self::NPC_ID, $this->characteristicId(Characteristic::CHARACTERISTIC_SILENCE), self::COMBAT_LOG_PATH, Carbon::today());
+        $event = $this->service()->recordNpcCharacteristicAdded(self::NPC_ID, $this->characteristicId(Characteristic::CHARACTERISTIC_SILENCE), self::COMBAT_LOG_PATH, null, Carbon::today());
 
         // Assert
         $this->assertNull($event);

@@ -21,6 +21,22 @@ class ExtractedDataResult implements Arrayable
     private int $addedSpellCounters         = 0;
     private int $addedSpellImmunityBypasses = 0;
 
+    private ?int $gameVersionId = null;
+
+    /**
+     * The game version of the log being extracted, once its dungeon is known; every event written for the log
+     * records it.
+     */
+    public function setGameVersionId(?int $gameVersionId): void
+    {
+        $this->gameVersionId = $gameVersionId;
+    }
+
+    public function getGameVersionId(): ?int
+    {
+        return $this->gameVersionId;
+    }
+
     public function updatedNpc(): void
     {
         $this->updatedNpcs++;

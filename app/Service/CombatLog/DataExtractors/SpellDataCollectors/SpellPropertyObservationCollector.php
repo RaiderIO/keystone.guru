@@ -129,7 +129,7 @@ class SpellPropertyObservationCollector implements SpellDataCollectorInterface
 
             $result->updatedSpell();
 
-            $this->activityEventService->recordSpellPropertyAdded($observation['spell_id'], $observation['property'], $combatLogPath, $observedOn);
+            $this->activityEventService->recordSpellPropertyAdded($observation['spell_id'], $observation['property'], $combatLogPath, $result->getGameVersionId(), $observedOn);
         }
     }
 

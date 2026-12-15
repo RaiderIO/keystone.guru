@@ -23,7 +23,7 @@ class CombatLogActivityEventService implements CombatLogActivityEventServiceInte
     ) {
     }
 
-    public function recordSpellPropertyAdded(int $spellId, SpellProperty $property, ?string $combatLogPath, Carbon $observedOn): ?CombatLogSpellEvent
+    public function recordSpellPropertyAdded(int $spellId, SpellProperty $property, ?string $combatLogPath, ?int $gameVersionId, Carbon $observedOn): ?CombatLogSpellEvent
     {
         $density = null;
         if ($this->isGateEnabled()) {
@@ -35,7 +35,7 @@ class CombatLogActivityEventService implements CombatLogActivityEventServiceInte
             }
         }
 
-        return $this->createSpellEvent($spellId, CombatLogSpellEventType::PropertyChanged, $property, $combatLogPath, $density);
+        return $this->createSpellEvent($spellId, CombatLogSpellEventType::PropertyChanged, $property, $combatLogPath, $gameVersionId, $density);
     }
 
     public function recordSpellPropertyRemoved(int $spellId, SpellProperty $property, Carbon $stalenessCutoff): ?CombatLogSpellEvent
@@ -50,10 +50,10 @@ class CombatLogActivityEventService implements CombatLogActivityEventServiceInte
             }
         }
 
-        return $this->createSpellEvent($spellId, CombatLogSpellEventType::PropertyRemoved, $property, null, $density);
+        return $this->createSpellEvent($spellId, CombatLogSpellEventType::PropertyRemoved, $property, null, null, $density);
     }
 
-    public function recordNpcCharacteristicAdded(int $npcId, int $characteristicId, ?string $combatLogPath, Carbon $observedOn): ?CombatLogNpcEvent
+    public function recordNpcCharacteristicAdded(int $npcId, int $characteristicId, ?string $combatLogPath, ?int $gameVersionId, Carbon $observedOn): ?CombatLogNpcEvent
     {
         $density = null;
         if ($this->isGateEnabled()) {
@@ -65,7 +65,7 @@ class CombatLogActivityEventService implements CombatLogActivityEventServiceInte
             }
         }
 
-        return $this->createNpcEvent($npcId, CombatLogNpcEventType::CharacteristicAdded, $characteristicId, $combatLogPath, $density);
+        return $this->createNpcEvent($npcId, CombatLogNpcEventType::CharacteristicAdded, $characteristicId, $combatLogPath, $gameVersionId, $density);
     }
 
     public function recordNpcCharacteristicRemoved(int $npcId, int $characteristicId, Carbon $stalenessCutoff): ?CombatLogNpcEvent
@@ -80,7 +80,7 @@ class CombatLogActivityEventService implements CombatLogActivityEventServiceInte
             }
         }
 
-        return $this->createNpcEvent($npcId, CombatLogNpcEventType::CharacteristicRemoved, $characteristicId, null, $density);
+        return $this->createNpcEvent($npcId, CombatLogNpcEventType::CharacteristicRemoved, $characteristicId, null, null, $density);
     }
 
     /**
@@ -116,6 +116,7 @@ class CombatLogActivityEventService implements CombatLogActivityEventServiceInte
         CombatLogSpellEventType $eventType,
         SpellProperty           $property,
         ?string                 $combatLogPath,
+        ?int                    $gameVersionId,
         ?ObservationDensity     $density,
     ): CombatLogSpellEvent {
         return CombatLogSpellEvent::create([
@@ -123,6 +124,7 @@ class CombatLogActivityEventService implements CombatLogActivityEventServiceInte
             'event_type'      => $eventType,
             'property'        => $property,
             'combat_log_path' => $combatLogPath,
+            'game_version_id' => $gameVersionId,
             'fact_days'       => $density?->factDays,
             'subject_days'    => $density?->subjectDays,
         ]);
@@ -133,6 +135,7 @@ class CombatLogActivityEventService implements CombatLogActivityEventServiceInte
         CombatLogNpcEventType $eventType,
         int                   $characteristicId,
         ?string               $combatLogPath,
+        ?int                  $gameVersionId,
         ?ObservationDensity   $density,
     ): CombatLogNpcEvent {
         return CombatLogNpcEvent::create([
@@ -141,6 +144,7 @@ class CombatLogActivityEventService implements CombatLogActivityEventServiceInte
             'model_class'     => Characteristic::class,
             'model_id'        => $characteristicId,
             'combat_log_path' => $combatLogPath,
+            'game_version_id' => $gameVersionId,
             'fact_days'       => $density?->factDays,
             'subject_days'    => $density?->subjectDays,
         ]);

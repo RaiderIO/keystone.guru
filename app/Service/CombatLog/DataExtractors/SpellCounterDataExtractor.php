@@ -440,7 +440,7 @@ class SpellCounterDataExtractor implements DataExtractorInterface
             return;
         }
 
-        $this->activityEventService->recordSpellPropertyAdded($spellId, $property, $combatLogPath, $observedOn);
+        $this->activityEventService->recordSpellPropertyAdded($spellId, $property, $combatLogPath, $result->getGameVersionId(), $observedOn);
 
         $result->addedSpellCounter();
     }
@@ -503,6 +503,7 @@ class SpellCounterDataExtractor implements DataExtractorInterface
             'model_class'     => SpellModel::class,
             'model_id'        => $spellId,
             'combat_log_path' => $combatLogPath,
+            'game_version_id' => $result->getGameVersionId(),
         ]);
 
         $result->createdNpcSpell();

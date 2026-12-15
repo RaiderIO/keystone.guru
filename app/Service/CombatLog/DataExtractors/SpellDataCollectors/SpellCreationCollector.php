@@ -78,6 +78,7 @@ class SpellCreationCollector implements SpellDataCollectorInterface
                 'event_type'      => CombatLogSpellEventType::SpellCreated,
                 'property'        => null,
                 'combat_log_path' => $this->currentCombatLogFilePath,
+                'game_version_id' => $result->getGameVersionId(),
             ]);
         }
 
@@ -125,6 +126,7 @@ class SpellCreationCollector implements SpellDataCollectorInterface
                 'event_type'      => CombatLogSpellEventType::SchoolRecorded,
                 'property'        => null,
                 'combat_log_path' => $this->currentCombatLogFilePath,
+                'game_version_id' => $result->getGameVersionId(),
             ]);
 
             $result->updatedSpell();
