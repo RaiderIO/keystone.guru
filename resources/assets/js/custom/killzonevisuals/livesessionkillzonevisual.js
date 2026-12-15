@@ -1,8 +1,14 @@
+import {c} from '../constants.js';
+import {KillZoneVisual} from './killzonevisual.js';
+
+/** @typedef {import('./killzonevisual.js').KillZoneVisualOwner} KillZoneVisualOwner */
+/** @typedef {import('./killzonevisual.js').KillZoneVisualOptions} KillZoneVisualOptions */
+
 /**
  * Draws a pull in a live session: everything a {@see KillZoneVisual} draws, plus a line from the pull to each enemy
  * that was overpulled in or after it.
  */
-class LiveSessionKillZoneVisual extends KillZoneVisual {
+export class LiveSessionKillZoneVisual extends KillZoneVisual {
     /**
      * @param {DungeonMap} map
      * @param {KillZoneVisualOwner} owner
@@ -51,12 +57,4 @@ class LiveSessionKillZoneVisual extends KillZoneVisual {
             this.overpulledEnemiesLayer = null;
         }
     }
-}
-
-// Guarded export for the test runner (Vitest). This is a no-op in the browser,
-// where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {
-        LiveSessionKillZoneVisual,
-    });
 }

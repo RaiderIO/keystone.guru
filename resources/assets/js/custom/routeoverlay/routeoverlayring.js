@@ -8,7 +8,7 @@
  * The ring around an enemy that visible route overlays pull: one equal arc per route, clockwise from the top, in the
  * order the arcs are given. Both enemy renderers draw it from here, so that they draw it identically.
  */
-class RouteOverlayRing {
+export class RouteOverlayRing {
 
     /**
      * @param {RouteOverlayRingArc[]} arcs
@@ -95,12 +95,4 @@ class RouteOverlayRing {
     static _getCssColor(arc) {
         return arc.opacity >= 1 ? arc.color : `color-mix(in srgb, ${arc.color} ${Math.round(arc.opacity * 100)}%, transparent)`;
     }
-}
-
-// Guarded export for the test runner (Vitest). This is a no-op in the browser,
-// where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {
-        RouteOverlayRing,
-    });
 }

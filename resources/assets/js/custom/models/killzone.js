@@ -1,17 +1,29 @@
 // @ts-nocheck
-let LeafletKillZoneIcon = L.divIcon({
+import {NUMBER_STYLE_ENEMY_FORCES, NUMBER_STYLE_PERCENTAGE, c} from '../constants.js';
+import {DungeonMap} from '../dungeonmap.js';
+import {KillZoneGeometry} from '../killzonevisuals/killzonegeometry.js';
+import {KillZoneVisual} from '../killzonevisuals/killzonevisual.js';
+import {MapContext} from '../mapcontext/mapcontext.js';
+import {KillZoneMapObjectGroup} from '../mapobjectgroups/killzonemapobjectgroup.js';
+import {StateManager} from '../statemanager.js';
+import {getCenteroid, getFormattedPercentage} from '../util.js';
+import {Attribute} from './attribute.js';
+import {Enemy} from './enemy.js';
+import {MapObject} from './mapobject.js';
+
+export let LeafletKillZoneIcon = L.divIcon({
     html: '<i class="fas fa-bullseye"></i>',
     iconSize: [30, 30],
     className: 'marker_div_icon_font_awesome marker_div_icon_killzone'
 });
 
-let LeafletKillZoneIconEditMode = L.divIcon({
+export let LeafletKillZoneIconEditMode = L.divIcon({
     html: '<i class="fas fa-bullseye"></i>',
     iconSize: [30, 30],
     className: 'marker_div_icon_font_awesome marker_div_icon_killzone killzone_icon_big leaflet-edit-marker-selected'
 });
 
-let LeafletKillZoneMarker = L.Marker.extend({
+export let LeafletKillZoneMarker = L.Marker.extend({
     options: {
         icon: LeafletKillZoneIcon
     }
@@ -34,7 +46,7 @@ L.Draw.KillZone = L.Draw.Marker.extend({
 
 // });
 
-class KillZone extends MapObject {
+export class KillZone extends MapObject {
     static SIGNALS = Object.freeze({
         ...MapObject.SIGNALS,
         KILLZONE_ENEMYREMOVED: 'killzone:enemyremoved',
@@ -1177,12 +1189,4 @@ class KillZone extends MapObject {
     toString() {
         return `Pull ${this.index}`;
     }
-}
-
-// Guarded export for the test runner (Vitest). This is a no-op in the browser,
-// where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {
-        KillZone,
-    });
 }

@@ -1,4 +1,10 @@
 // @ts-nocheck
+import {isColorDark} from '../colorutil.js';
+import {c} from '../constants.js';
+import {MapContextLiveSession} from '../mapcontext/mapcontextlivesession.js';
+import {getHandlebarsDefaultVariables} from '../util.js';
+import {KillZoneGeometry} from './killzonegeometry.js';
+
 /**
  * What a {@see KillZoneVisual} asks of the pull it draws.
  *
@@ -23,7 +29,7 @@
  * Draws a pull: the outline around its enemies, the outline's selected (ant path) variant, the label with the pull
  * number, and the click on the outline that selects the pull.
  */
-class KillZoneVisual {
+export class KillZoneVisual {
     /**
      * @param {DungeonMap} map
      * @param {KillZoneVisualOwner} owner
@@ -180,12 +186,4 @@ class KillZoneVisual {
             this.map.setMapState(newMapState);
         }
     }
-}
-
-// Guarded export for the test runner (Vitest). This is a no-op in the browser,
-// where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {
-        KillZoneVisual,
-    });
 }

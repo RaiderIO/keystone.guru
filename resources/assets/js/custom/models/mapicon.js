@@ -1,4 +1,8 @@
 // @ts-nocheck
+import {LeafletIconUnknown} from '../iconvisuals/iconvisual.js';
+import {Attribute} from './attribute.js';
+import {Icon} from './icon.js';
+
 // $(function () {
 L.Draw.MapIcon = L.Draw.Marker.extend({
     statics: {
@@ -19,7 +23,7 @@ L.Draw.MapIcon = L.Draw.Marker.extend({
  * @property {Number} permanent_tooltip
  * @property {Number} seasonal_index
  */
-class MapIcon extends Icon {
+export class MapIcon extends Icon {
     constructor(map, layer, options) {
         super(
             map,

@@ -1,4 +1,9 @@
 // @ts-nocheck
+import {MOVEMENT_SPEED_MOUNTED, c} from '../constants.js';
+import {MapContextMappingVersionEdit} from '../mapcontext/mapcontextmappingversionedit.js';
+import {Attribute} from './attribute.js';
+import {HullPolyline} from './hullpolyline.js';
+
 // $(function () {
 L.Draw.MountableArea = L.Draw.Polygon.extend({
     statics: {
@@ -20,7 +25,7 @@ L.Draw.MountableArea = L.Draw.Polygon.extend({
  * @property {Number|null} speed
  * @property {Object} polyline
  */
-class MountableArea extends HullPolyline {
+export class MountableArea extends HullPolyline {
     constructor(map, layer) {
         super(map, layer, {name: 'mountablearea', has_route_model_binding: true});
 
@@ -141,10 +146,4 @@ class MountableArea extends HullPolyline {
 
         return 'Mountable area-' + this.id;
     }
-}
-
-// Guarded export for the test runner (Vitest). This is a no-op in the browser,
-// where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {MountableArea});
 }

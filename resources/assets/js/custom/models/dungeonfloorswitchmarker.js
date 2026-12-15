@@ -1,4 +1,12 @@
 // @ts-nocheck
+import {EchoHandler} from '../echo/echohandler.js';
+import {DungeonFloorSwitchMarkerVisual, LeafletDungeonFloorSwitchIcon} from '../iconvisuals/dungeonfloorswitchmarkervisual.js';
+import {MapContextMappingVersionEdit} from '../mapcontext/mapcontextmappingversionedit.js';
+import {StateManager} from '../statemanager.js';
+import {Attribute} from './attribute.js';
+import {Icon} from './icon.js';
+import {MapObject} from './mapobject.js';
+
 L.Draw.DungeonFloorSwitchMarker = L.Draw.Marker.extend({
     statics: {
         TYPE: 'dungeonfloorswitchmarker'
@@ -22,7 +30,7 @@ L.Draw.DungeonFloorSwitchMarker = L.Draw.Marker.extend({
  * @property {String|null} direction
  * @property {Boolean} hidden_in_facade
  */
-class DungeonFloorSwitchMarker extends Icon {
+export class DungeonFloorSwitchMarker extends Icon {
 
     constructor(map, layer) {
         super(map, layer, {name: 'dungeonfloorswitchmarker', has_route_model_binding: true});
@@ -396,12 +404,4 @@ class DungeonFloorSwitchMarker extends Icon {
             getState().getEchoHandler().unregister(EchoHandler.SIGNALS.MOUSEPOSITION_RECEIVED, this);
         }
     }
-}
-
-// Guarded export for the test runner (Vitest). This is a no-op in the browser,
-// where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {
-        DungeonFloorSwitchMarker,
-    });
 }

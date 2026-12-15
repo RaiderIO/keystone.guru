@@ -1,4 +1,13 @@
 // @ts-nocheck
+import {c} from '../constants.js';
+import {MapContextMappingVersionEdit} from '../mapcontext/mapcontextmappingversionedit.js';
+import {EnemyPackVisual} from '../polylinevisuals/enemypackvisual.js';
+import {StateManager} from '../statemanager.js';
+import {getFormattedPercentage} from '../util.js';
+import {Attribute} from './attribute.js';
+import {HullPolyline} from './hullpolyline.js';
+import {MapObject} from './mapobject.js';
+
 // $(function () {
 L.Draw.EnemyPack = L.Draw.Polygon.extend({
     statics: {
@@ -20,7 +29,7 @@ L.Draw.EnemyPack = L.Draw.Polygon.extend({
  * @property {String} label
  * @property {Object} polyline
  */
-class EnemyPack extends HullPolyline {
+export class EnemyPack extends HullPolyline {
     static SIGNALS = Object.freeze({
         ...HullPolyline.SIGNALS,
         ENEMYPACK_CLICKED: 'enemypack:clicked',
@@ -288,12 +297,4 @@ class EnemyPack extends HullPolyline {
         super.cleanup();
         getState().unregister(StateManager.SIGNALS.KILLZONESNUMBERSTYLE_CHANGED, this);
     }
-}
-
-// Guarded export for the test runner (Vitest). This is a no-op in the browser,
-// where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {
-        EnemyPack,
-    });
 }

@@ -14,60 +14,9 @@ export const customScripts = [
 
     // colorutil.js through signalable.js, the map plugins, the map object groups, the managers that
     // depend on them, the map contexts, statemanager.js, dungeonmap.js, the echo objects,
-    // messages and handlers, maptilelayer.js and hotkeys.js are ES modules, bundled by
+    // messages and handlers, maptilelayer.js, hotkeys.js and the Models block (models/, the
+    // polyline, kill zone and icon visuals, routeoverlay/) are ES modules, bundled by
     // scripts/build/modules.mjs into custom-modules-{version}.js; the layout loads that bundle first
-
-    // Models
-    'resources/assets/js/custom/models/static/mapicontype.js',
-    'resources/assets/js/custom/models/static/spell.js',
-    'resources/assets/js/custom/models/attribute.js',
-    'resources/assets/js/custom/models/mapobject.js',
-    'resources/assets/js/custom/models/versionablemapobject.js',
-    'resources/assets/js/custom/polylinevisuals/polylinevisual.js',
-    'resources/assets/js/custom/polylinevisuals/hullpolylinevisual.js',
-    'resources/assets/js/custom/polylinevisuals/enemypackvisual.js',
-    'resources/assets/js/custom/polylinevisuals/enemypatrolvisual.js',
-    'resources/assets/js/custom/models/polyline.js',
-    'resources/assets/js/custom/models/hullpolyline.js',
-    'resources/assets/js/custom/models/enemy.js',
-    'resources/assets/js/custom/models/livesessionenemy.js',
-    'resources/assets/js/custom/models/searchenemy.js',
-    'resources/assets/js/custom/models/enemypatrol.js',
-    'resources/assets/js/custom/models/enemypack.js',
-    'resources/assets/js/custom/models/path.js',
-    'resources/assets/js/custom/killzonevisuals/killzonegeometry.js',
-    'resources/assets/js/custom/killzonevisuals/killzonevisual.js',
-    'resources/assets/js/custom/killzonevisuals/livesessionkillzonevisual.js',
-    'resources/assets/js/custom/models/killzone.js',
-    'resources/assets/js/custom/models/livesessionkillzone.js',
-    // Other routes drawn read-only over the map, through the pull visuals above
-    'resources/assets/js/custom/routeoverlay/routeoverlayring.js',
-    'resources/assets/js/custom/routeoverlay/routeoverlaypolyline.js',
-    'resources/assets/js/custom/routeoverlay/routeoverlaypull.js',
-    'resources/assets/js/custom/routeoverlay/routeoverlay.js',
-    'resources/assets/js/custom/routeoverlay/routeoverlaymanager.js',
-    'resources/assets/js/custom/models/killzonepath.js',
-    'resources/assets/js/custom/iconvisuals/iconvisual.js',
-    'resources/assets/js/custom/iconvisuals/mapiconawakenedobeliskvisual.js',
-    'resources/assets/js/custom/iconvisuals/dungeonfloorswitchmarkervisual.js',
-    'resources/assets/js/custom/iconvisuals/dungeontransportvisual.js',
-    'resources/assets/js/custom/iconvisuals/dungeonstartvisual.js',
-    'resources/assets/js/custom/iconvisuals/usermousepositionvisual.js',
-    'resources/assets/js/custom/iconvisuals/playerpositionvisual.js',
-    'resources/assets/js/custom/models/icon.js',
-    'resources/assets/js/custom/models/mapicon.js',
-    'resources/assets/js/custom/models/mapiconawakenedobelisk.js',
-    'resources/assets/js/custom/models/dungeonfloorswitchmarker.js',
-    'resources/assets/js/custom/models/dungeonstart.js',
-    'resources/assets/js/custom/models/dungeontransport.js',
-    'resources/assets/js/custom/models/brushline.js',
-    'resources/assets/js/custom/models/arrow.js',
-    'resources/assets/js/custom/models/usermouseposition.js',
-    'resources/assets/js/custom/models/playerposition.js',
-    'resources/assets/js/custom/models/mountablearea.js',
-    // Before models/enemyforcescheckpoint.js, whose draw handler uses its icon
-    'resources/assets/js/custom/enemyvisuals/enemyforcescheckpointvisual.js',
-    'resources/assets/js/custom/models/enemyforcescheckpoint.js',
 
     'resources/assets/js/custom/input/usermousepositionplayer.js',
     'resources/assets/js/custom/input/playerpositionplayer.js',

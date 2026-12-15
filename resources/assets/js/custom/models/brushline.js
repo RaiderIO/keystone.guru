@@ -1,3 +1,5 @@
+import {Polyline} from './polyline.js';
+
 L.Draw.Brushline = L.Draw.Polyline.extend({
     statics: {
         TYPE: 'brushline'
@@ -10,7 +12,7 @@ L.Draw.Brushline = L.Draw.Polyline.extend({
     }
 });
 
-class Brushline extends Polyline {
+export class Brushline extends Polyline {
     constructor(map, layer) {
         super(map, layer, {name: 'brushline', has_route_model_binding: true, ignore_mapping_version_suffix: true});
 

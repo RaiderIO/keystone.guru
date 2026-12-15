@@ -3,6 +3,10 @@
  * checkJs cannot see them on the class.
  */
 
-interface Path {
-    linked_awakened_obelisk_id: number | null;
+export {};
+
+declare module '../custom/models/path.js' {
+    interface Path {
+        linked_awakened_obelisk_id: number | null;
+    }
 }

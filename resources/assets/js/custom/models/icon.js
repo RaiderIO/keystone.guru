@@ -1,4 +1,12 @@
 // @ts-nocheck
+import {DungeonMap} from '../dungeonmap.js';
+import {IconVisual} from '../iconvisuals/iconvisual.js';
+import {StateManager} from '../statemanager.js';
+import {Attribute} from './attribute.js';
+import {MapObject} from './mapobject.js';
+import {MapIconType} from './static/mapicontype.js';
+import {VersionableMapObject} from './versionablemapobject.js';
+
 /**
  * @property {Number} floor_id
  * @property {Number} map_icon_type_id
@@ -7,7 +15,7 @@
  * @property {Number} permanent_tooltip
  * @property {String} comment
  */
-class Icon extends VersionableMapObject {
+export class Icon extends VersionableMapObject {
     constructor(map, layer, options) {
         super(map, layer, options);
 
@@ -258,10 +266,4 @@ class Icon extends VersionableMapObject {
         this.map.unregister(DungeonMap.SIGNALS.MAP_MAPSTATECHANGED, this);
         this.unregister(MapObject.SIGNALS.OBJECT_CHANGED, this);
     }
-}
-
-// Guarded export for the test runner (Vitest). This is a no-op in the browser,
-// where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {Icon});
 }

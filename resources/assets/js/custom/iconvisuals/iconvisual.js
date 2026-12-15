@@ -1,23 +1,25 @@
 // @ts-nocheck
-let LeafletIconUnknown = L.divIcon({
+import {c} from '../constants.js';
+
+export let LeafletIconUnknown = L.divIcon({
     html: '<i class="fas fa-icons"></i>',
     iconSize: [32, 32],
     className: 'map_icon marker_div_icon_font_awesome map_icon_div_icon_unknown'
 });
 
-let LeafletIconUnknownEditMode = L.divIcon({
+export let LeafletIconUnknownEditMode = L.divIcon({
     html: '<i class="fas fa-icons"></i>',
     iconSize: [32, 32],
     className: 'map_icon marker_div_icon_font_awesome map_icon_div_icon_unknown leaflet-edit-marker-selected'
 });
 
-let LeafletIconUnknownDeleteMode = L.divIcon({
+export let LeafletIconUnknownDeleteMode = L.divIcon({
     html: '<i class="fas fa-icons"></i>',
     iconSize: [32, 32],
     className: 'map_icon marker_div_icon_font_awesome map_icon_div_icon_unknown leaflet-edit-marker-selected delete'
 });
 
-let LeafletIconMarker = L.Marker.extend({
+export let LeafletIconMarker = L.Marker.extend({
     options: {
         icon: LeafletIconUnknown
     }
@@ -32,7 +34,7 @@ let LeafletIconMarker = L.Marker.extend({
  * @param deleteModeEnabled bool
  * @returns {*}
  */
-function getLeafletIcon(mapIconType, editModeEnabled, deleteModeEnabled) {
+export function getLeafletIcon(mapIconType, editModeEnabled, deleteModeEnabled) {
     let icon;
     if (mapIconType === null) {
         console.warn('Unable to find mapIconType for null');
@@ -88,7 +90,7 @@ function getLeafletIcon(mapIconType, editModeEnabled, deleteModeEnabled) {
  * Draws an icon: the marker image of its map icon type, highlighted while the icon can be edited or deleted, and its
  * tooltip.
  */
-class IconVisual {
+export class IconVisual {
     /**
      * @param {DungeonMap} map
      * @param {IconVisualOwner} owner
@@ -151,16 +153,4 @@ class IconVisual {
             }, this.owner.getTooltipOptions()));
         }
     }
-}
-
-// Guarded export for the test runner (Vitest). This is a no-op in the browser,
-// where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {
-        IconVisual,
-        LeafletIconUnknown,
-        LeafletIconUnknownEditMode,
-        LeafletIconUnknownDeleteMode,
-        getLeafletIcon,
-    });
 }

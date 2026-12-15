@@ -1,4 +1,12 @@
 // @ts-nocheck
+import {DungeonMap} from '../dungeonmap.js';
+import {DungeonStartVisual, LeafletDungeonStartIcon} from '../iconvisuals/dungeonstartvisual.js';
+import {MapContextMappingVersionEdit} from '../mapcontext/mapcontextmappingversionedit.js';
+import {StateManager} from '../statemanager.js';
+import {Attribute} from './attribute.js';
+import {MapObject} from './mapobject.js';
+import {VersionableMapObject} from './versionablemapobject.js';
+
 L.Draw.DungeonStart = L.Draw.Marker.extend({
     statics: {
         TYPE: 'dungeonstart'
@@ -25,7 +33,7 @@ L.Draw.DungeonStart = L.Draw.Marker.extend({
  * @property {Number} lat
  * @property {Number} lng
  */
-class DungeonStart extends VersionableMapObject {
+export class DungeonStart extends VersionableMapObject {
     constructor(map, layer) {
         super(map, layer, {name: 'dungeonstart', has_route_model_binding: true});
 
@@ -257,12 +265,4 @@ class DungeonStart extends VersionableMapObject {
         this.map.unregister(DungeonMap.SIGNALS.MAP_MAPSTATECHANGED, this);
         getState().unregister(StateManager.SIGNALS.MAPZOOMLEVEL_CHANGED, this);
     }
-}
-
-// Guarded export for the test runner (Vitest). This is a no-op in the browser,
-// where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {
-        DungeonStart,
-    });
 }

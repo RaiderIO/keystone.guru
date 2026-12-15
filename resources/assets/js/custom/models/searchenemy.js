@@ -1,4 +1,6 @@
-class SearchEnemy extends Enemy {
+import {Enemy} from './enemy.js';
+
+export class SearchEnemy extends Enemy {
     constructor(map, layer) {
         super(map, layer);
 
@@ -58,10 +60,4 @@ class SearchEnemy extends Enemy {
     toString() {
         return 'SearchEnemy-' + this.id;
     }
-}
-
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {
-        SearchEnemy,
-    });
 }

@@ -1,10 +1,20 @@
 // @ts-nocheck
+import {AFFIX_AWAKENED, AFFIX_BEGUILING, AFFIX_BOLSTERING, AFFIX_ENCRYPTED, AFFIX_FORTIFIED, AFFIX_INSPIRING, AFFIX_SHROUDED, AFFIX_TORMENTED, AFFIX_TYRANNICAL, AFFIX_XALATATHS_GUILE, DUNGEON_DIFFICULTIES, ENEMY_SEASONAL_TYPE_AWAKENED, ENEMY_SEASONAL_TYPE_BEGUILING, ENEMY_SEASONAL_TYPE_ENCRYPTED, ENEMY_SEASONAL_TYPE_INSPIRING, ENEMY_SEASONAL_TYPE_MDT_PLACEHOLDER, ENEMY_SEASONAL_TYPE_NO_SHROUDED, ENEMY_SEASONAL_TYPE_REQUIRES_ACTIVATION, ENEMY_SEASONAL_TYPE_SHROUDED, ENEMY_SEASONAL_TYPE_SHROUDED_ZUL_GAMUX, ENEMY_SEASONAL_TYPE_TORMENTED, GAME_VERSION_CLASSIC_ERA, GAME_VERSION_RETAIL, GAME_VERSION_SOD, GAME_VERSION_TBC, GAME_VERSION_WOTLK, NPC_CLASSIFICATION_ID_BOSS, NPC_CLASSIFICATION_ID_ELITE, NPC_CLASSIFICATION_ID_FINAL_BOSS, NPC_CLASSIFICATION_ID_NORMAL, NPC_CLASSIFICATION_ID_RARE, NPC_ID_NATHREZIM_INFILTRATOR, NPC_ID_ZUL_GAMUX, NPC_TYPE_CRITTER, WOWHEAD_LOCALE_PATHS, c} from '../constants.js';
+import {DungeonMap} from '../dungeonmap.js';
+import {MapContext} from '../mapcontext/mapcontext.js';
+import {MapContextDungeonRoute} from '../mapcontext/mapcontextdungeonroute.js';
+import {MapContextMappingVersionEdit} from '../mapcontext/mapcontextmappingversionedit.js';
+import {getHandlebarsDefaultVariables} from '../util.js';
+import {Attribute} from './attribute.js';
+import {MapObject} from './mapobject.js';
+import {VersionableMapObject} from './versionablemapobject.js';
+
 // Default icon; placeholder while placing a new enemy. This can't really use the Visual system, it'd require
 // too much rewrites. Better to just make a small placeholder like this and assign it to the below constructs.
-let DefaultEnemyIcon = new L.divIcon({className: 'enemy_icon'});
-let MDTEnemyIconSelected = new L.divIcon({className: 'enemy_icon mdt_enemy_icon leaflet-edit-marker-selected'});
+export let DefaultEnemyIcon = new L.divIcon({className: 'enemy_icon'});
+export let MDTEnemyIconSelected = new L.divIcon({className: 'enemy_icon mdt_enemy_icon leaflet-edit-marker-selected'});
 
-let LeafletEnemyMarker = L.Marker.extend({
+export let LeafletEnemyMarker = L.Marker.extend({
     options: {
         icon: DefaultEnemyIcon
     }
@@ -47,7 +57,7 @@ L.Draw.Enemy = L.Draw.Marker.extend({
  *
  * @property L.Layer layer
  */
-class Enemy extends VersionableMapObject {
+export class Enemy extends VersionableMapObject {
     static SIGNALS = Object.freeze({
         ...VersionableMapObject.SIGNALS,
         ENEMY_SET_NPC: 'enemy:set_npc',
@@ -1478,12 +1488,4 @@ class Enemy extends VersionableMapObject {
             this.visual = null;
         }
     }
-}
-
-// Guarded export for the test runner (Vitest). This is a no-op in the browser,
-// where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {
-        Enemy,
-    });
 }

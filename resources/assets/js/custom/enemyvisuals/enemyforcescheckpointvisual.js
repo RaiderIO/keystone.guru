@@ -1,14 +1,17 @@
 // @ts-nocheck
+import {NUMBER_STYLE_ENEMY_FORCES} from '../constants.js';
+import {getFormattedPercentage} from '../util.js';
+
 // Used for the cursor preview while placing (and briefly for the layer before refreshPill() swaps
 // in the real pill icon). Deliberately a static glyph, not the pill markup: the pill's content
 // (enemy forces need before entering) isn't known until enemies are assigned to the checkpoint.
-let LeafletEnemyForcesCheckpointIcon = new L.divIcon({
+export let LeafletEnemyForcesCheckpointIcon = new L.divIcon({
     html: '<i class="fas fa-percent"></i>',
     iconSize: [30, 30],
     className: 'marker_div_icon_font_awesome map_enemy_forces_checkpoint_marker_icon',
 });
 
-let LeafletEnemyForcesCheckpointMarker = L.Marker.extend({
+export let LeafletEnemyForcesCheckpointMarker = L.Marker.extend({
     options: {
         icon: LeafletEnemyForcesCheckpointIcon,
     },
@@ -20,7 +23,7 @@ let LeafletEnemyForcesCheckpointMarker = L.Marker.extend({
  * EnemyForcesCheckpoint keeps the data accessors (getEnemies, getEnemyForces, getFloorIds, ...) and
  * delegates rendering to an instance of this class.
  */
-class EnemyForcesCheckpointVisual {
+export class EnemyForcesCheckpointVisual {
     constructor(map, checkpoint) {
         console.assert(this instanceof EnemyForcesCheckpointVisual, 'this is not an EnemyForcesCheckpointVisual', this);
         console.assert(checkpoint instanceof EnemyForcesCheckpoint, 'checkpoint was not an EnemyForcesCheckpoint', checkpoint);
@@ -245,13 +248,4 @@ class EnemyForcesCheckpointVisual {
 
         this._removeSatellitePill();
     }
-}
-
-// Guarded export for the test runner (Vitest). This is a no-op in the browser,
-// where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {
-        EnemyForcesCheckpointVisual,
-        LeafletEnemyForcesCheckpointIcon,
-    });
 }

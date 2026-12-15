@@ -4,7 +4,7 @@
  * running along the same corridor lie side by side instead of on top of each other. The offset is applied each time
  * the line is projected, so it stays the same number of pixels at every zoom level.
  */
-let RouteOverlayPolyline = L.Polyline.extend({
+export let RouteOverlayPolyline = L.Polyline.extend({
     options: {
         // Pixels; positive is to the right of the direction the line is drawn in
         offset: 0,
@@ -87,11 +87,3 @@ RouteOverlayPolyline.offsetPoints = function (points, offset) {
 
     return result;
 };
-
-// Guarded export for the test runner (Vitest). This is a no-op in the browser,
-// where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {
-        RouteOverlayPolyline,
-    });
-}

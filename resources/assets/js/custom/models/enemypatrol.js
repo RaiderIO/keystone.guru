@@ -1,4 +1,13 @@
 // @ts-nocheck
+import {c} from '../constants.js';
+import {MapContextMappingVersionEdit} from '../mapcontext/mapcontextmappingversionedit.js';
+import {EnemyMapObjectGroup} from '../mapobjectgroups/enemymapobjectgroup.js';
+import {EnemyPatrolVisual} from '../polylinevisuals/enemypatrolvisual.js';
+import {getEnemyMapObjectGroup} from '../util.js';
+import {Attribute} from './attribute.js';
+import {MapObject} from './mapobject.js';
+import {Polyline} from './polyline.js';
+
 // $(function () {
 L.Draw.EnemyPatrol = L.Draw.Polyline.extend({
     statics: {
@@ -13,7 +22,7 @@ L.Draw.EnemyPatrol = L.Draw.Polyline.extend({
 
 // });
 
-class EnemyPatrol extends Polyline {
+export class EnemyPatrol extends Polyline {
     constructor(map, layer) {
         super(map, layer, {name: 'enemypatrol', has_route_model_binding: true});
 
@@ -239,12 +248,4 @@ class EnemyPatrol extends Polyline {
 
         getEnemyMapObjectGroup().unregister(EnemyMapObjectGroup.SIGNALS.FOCUSEDENEMY_CHANGED, this);
     }
-}
-
-// Guarded export for the test runner (Vitest). This is a no-op in the browser,
-// where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {
-        EnemyPatrol,
-    });
 }

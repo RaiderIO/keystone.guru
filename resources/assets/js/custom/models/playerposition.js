@@ -1,5 +1,10 @@
 // @ts-nocheck
-class PlayerPosition extends MapObject {
+import {PlayerPositionVisual} from '../iconvisuals/playerpositionvisual.js';
+import {StateManager} from '../statemanager.js';
+import {Attribute} from './attribute.js';
+import {MapObject} from './mapobject.js';
+
+export class PlayerPosition extends MapObject {
     constructor(map, layer) {
         super(map, layer, {name: 'playerposition'});
 
@@ -195,12 +200,4 @@ class PlayerPosition extends MapObject {
         getState().unregister(StateManager.SIGNALS.MAPZOOMLEVEL_CHANGED, this);
         this.unregister(MapObject.SIGNALS.OBJECT_INITIALIZED, this);
     }
-}
-
-// Guarded export for the test runner (Vitest). This is a no-op in the browser,
-// where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {
-        PlayerPosition,
-    });
 }

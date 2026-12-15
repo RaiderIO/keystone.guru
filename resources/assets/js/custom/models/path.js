@@ -1,3 +1,8 @@
+import {c} from '../constants.js';
+import {PolylineVisual} from '../polylinevisuals/polylinevisual.js';
+import {Attribute} from './attribute.js';
+import {Polyline} from './polyline.js';
+
 L.Draw.Path = L.Draw.Polyline.extend({
     statics: {
         TYPE: 'path'
@@ -40,7 +45,7 @@ L.Draw.Path.prototype._getTooltipText = function () {
 /**
  * @property {Number} linked_awakened_obelisk_id
  */
-class Path extends Polyline {
+export class Path extends Polyline {
     constructor(map, layer) {
         super(map, layer, {name: 'path', has_route_model_binding: true, ignore_mapping_version_suffix: true});
 

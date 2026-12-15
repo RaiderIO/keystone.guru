@@ -1,7 +1,10 @@
+import {createOffsetPolygon} from '../util.js';
+import {PolylineVisual} from './polylinevisual.js';
+
 /**
  * Draws a closed polyline as an offset hull around its points (enemy packs, mountable areas).
  */
-class HullPolylineVisual extends PolylineVisual {
+export class HullPolylineVisual extends PolylineVisual {
     /**
      * @param {Array} points [lat, lng] pairs
      * @param {Number} margin How far the outline lies outside the hull
@@ -46,12 +49,4 @@ class HullPolylineVisual extends PolylineVisual {
             direction: 'top'
         });
     }
-}
-
-// Guarded export for the test runner (Vitest). This is a no-op in the browser,
-// where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {
-        HullPolylineVisual,
-    });
 }

@@ -1,8 +1,11 @@
 // @ts-nocheck
+import {c} from '../constants.js';
+import {createOffsetPolygon, getCenteroid} from '../util.js';
+
 /**
  * The outline of a pull, computed from plain inputs so that anything that knows a pull's enemies can draw it.
  */
-class KillZoneGeometry {
+export class KillZoneGeometry {
 
     /**
      * The points the outline of a pull wraps on the current floor: its enemies on that floor, its kill area when it
@@ -152,12 +155,4 @@ class KillZoneGeometry {
             latLngs.push([latLng.lat, latLng.lng]);
         }
     }
-}
-
-// Guarded export for the test runner (Vitest). This is a no-op in the browser,
-// where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {
-        KillZoneGeometry,
-    });
 }

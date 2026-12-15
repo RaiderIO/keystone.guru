@@ -1,12 +1,14 @@
 // @ts-nocheck
-const DUNGEON_START_ICON_SIZE = 24;
+import {c} from '../constants.js';
 
-let LeafletDungeonStartIcon = new L.divIcon({
+export const DUNGEON_START_ICON_SIZE = 24;
+
+export let LeafletDungeonStartIcon = new L.divIcon({
     iconSize: [DUNGEON_START_ICON_SIZE, DUNGEON_START_ICON_SIZE],
     className: 'dungeon_start_icon',
 });
 
-let LeafletDungeonStartMarker = L.Marker.extend({
+export let LeafletDungeonStartMarker = L.Marker.extend({
     options: {
         icon: LeafletDungeonStartIcon,
     },
@@ -27,7 +29,7 @@ let LeafletDungeonStartMarker = L.Marker.extend({
 /**
  * Draws a dungeon start: its icon, highlighted while it can be edited or deleted, its tooltip, and the click on it.
  */
-class DungeonStartVisual {
+export class DungeonStartVisual {
     /**
      * @param {DungeonMap} map
      * @param {DungeonStartVisualOwner} owner
@@ -98,14 +100,4 @@ class DungeonStartVisual {
             this.owner.navigate();
         });
     }
-}
-
-// Guarded export for the test runner (Vitest). This is a no-op in the browser,
-// where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {
-        DungeonStartVisual,
-        DUNGEON_START_ICON_SIZE,
-        LeafletDungeonStartIcon,
-    });
 }

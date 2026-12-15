@@ -1,4 +1,12 @@
 // @ts-nocheck
+import {DungeonMap} from '../dungeonmap.js';
+import {EnemyForcesCheckpointVisual, LeafletEnemyForcesCheckpointIcon} from '../enemyvisuals/enemyforcescheckpointvisual.js';
+import {MapContext} from '../mapcontext/mapcontext.js';
+import {MapObjectGroup} from '../mapobjectgroups/mapobjectgroup.js';
+import {StateManager} from '../statemanager.js';
+import {Attribute} from './attribute.js';
+import {VersionableMapObject} from './versionablemapobject.js';
+
 L.Draw.EnemyForcesCheckpoint = L.Draw.Marker.extend({
     statics: {
         TYPE: 'enemyforcescheckpoint',
@@ -25,7 +33,7 @@ L.Draw.EnemyForcesCheckpoint = L.Draw.Marker.extend({
  *
  * @property {String} name
  */
-class EnemyForcesCheckpoint extends VersionableMapObject {
+export class EnemyForcesCheckpoint extends VersionableMapObject {
     constructor(map, layer) {
         super(map, layer, {name: 'enemyforcescheckpoint', has_route_model_binding: true});
 
@@ -238,12 +246,4 @@ class EnemyForcesCheckpoint extends VersionableMapObject {
             mapObjectGroup.unregister(MapObjectGroup.SIGNALS.VISIBILITY_CHANGED, this);
         }
     }
-}
-
-// Guarded export for the test runner (Vitest). This is a no-op in the browser,
-// where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {
-        EnemyForcesCheckpoint,
-    });
 }

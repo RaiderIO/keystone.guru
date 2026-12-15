@@ -1,5 +1,12 @@
 // @ts-nocheck
-class Polyline extends VersionableMapObject {
+import {c} from '../constants.js';
+import {DungeonMap} from '../dungeonmap.js';
+import {PolylineVisual} from '../polylinevisuals/polylinevisual.js';
+import {Attribute} from './attribute.js';
+import {MapObject} from './mapobject.js';
+import {VersionableMapObject} from './versionablemapobject.js';
+
+export class Polyline extends VersionableMapObject {
     constructor(map, layer, options) {
         super(map, layer, options);
         let self = this;
@@ -300,10 +307,4 @@ class Polyline extends VersionableMapObject {
         // Remove the animated layer if there was any
         this.visual.setAnimatedLayerVisibility(false);
     }
-}
-
-// Guarded export for the test runner (Vitest). This is a no-op in the browser,
-// where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {Polyline});
 }

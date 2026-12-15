@@ -1,0 +1,132 @@
+import {MapContext} from '../mapcontext/mapcontext.js';
+import {MapContextDungeonRoute} from '../mapcontext/mapcontextdungeonroute.js';
+import {MapContextDungeonRouteSearch} from '../mapcontext/mapcontextdungeonroutesearch.js';
+import {MapContextLiveSession} from '../mapcontext/mapcontextlivesession.js';
+import {Arrow} from '../models/arrow.js';
+import {Brushline} from '../models/brushline.js';
+import {DungeonFloorSwitchMarker} from '../models/dungeonfloorswitchmarker.js';
+import {DungeonStart} from '../models/dungeonstart.js';
+import {DungeonTransport} from '../models/dungeontransport.js';
+import {Enemy} from '../models/enemy.js';
+import {EnemyForcesCheckpoint} from '../models/enemyforcescheckpoint.js';
+import {EnemyPack} from '../models/enemypack.js';
+import {EnemyPatrol} from '../models/enemypatrol.js';
+import {KillZone} from '../models/killzone.js';
+import {KillZonePath} from '../models/killzonepath.js';
+import {LiveSessionEnemy} from '../models/livesessionenemy.js';
+import {LiveSessionKillZone} from '../models/livesessionkillzone.js';
+import {MapIcon} from '../models/mapicon.js';
+import {MapIconAwakenedObelisk} from '../models/mapiconawakenedobelisk.js';
+import {MountableArea} from '../models/mountablearea.js';
+import {Path} from '../models/path.js';
+import {PlayerPosition} from '../models/playerposition.js';
+import {SearchEnemy} from '../models/searchenemy.js';
+import {UserMousePosition} from '../models/usermouseposition.js';
+import {MapIconType} from '../models/static/mapicontype.js';
+import {Spell} from '../models/static/spell.js';
+import {rawMapContext} from '../../test/fixtures/rawMapContext.js';
+import {ArrowMapObjectGroup} from './arrowmapobjectgroup.js';
+import {BrushlineMapObjectGroup} from './brushlinemapobjectgroup.js';
+import {DungeonFloorSwitchMarkerMapObjectGroup} from './dungeonfloorswitchmarkermapobjectgroup.js';
+import {DungeonStartMapObjectGroup} from './dungeonstartmapobjectgroup.js';
+import {DungeonTransportMapObjectGroup} from './dungeontransportmapobjectgroup.js';
+import {EnemyForcesCheckpointMapObjectGroup} from './enemyforcescheckpointmapobjectgroup.js';
+import {EnemyMapObjectGroup} from './enemymapobjectgroup.js';
+import {EnemyPackMapObjectGroup} from './enemypackmapobjectgroup.js';
+import {EnemyPatrolMapObjectGroup} from './enemypatrolmapobjectgroup.js';
+import {KillZoneMapObjectGroup} from './killzonemapobjectgroup.js';
+import {KillZonePathMapObjectGroup} from './killzonepathmapobjectgroup.js';
+import {MapIconMapObjectGroup} from './mapiconmapobjectgroup.js';
+import {MountableAreaMapObjectGroup} from './mountableareamapobjectgroup.js';
+import {PathMapObjectGroup} from './pathmapobjectgroup.js';
+import {PlayerPositionMapObjectGroup} from './playerpositionmapobjectgroup.js';
+import {UserMousePositionMapObjectGroup} from './usermousepositionmapobjectgroup.js';
+
+// ---------------------------------------------------------------------------
+// The map object groups and MapContext construct the model classes by their bare global name, which the browser
+// resolves on window when the code runs. These tests pin that every such name reaches the class its module exports.
+// ---------------------------------------------------------------------------
+
+const originalGetState = globalThis.getState;
+
+afterEach(() => {
+    globalThis.getState = originalGetState;
+    vi.restoreAllMocks();
+});
+
+/**
+ * @param {Object} mapContext
+ */
+function givenState(mapContext) {
+    globalThis.getState = () => ({
+        isMapAdmin: () => false,
+        getMapContext: () => mapContext,
+    });
+}
+
+describe('MapObjectGroup._createMapObject', () => {
+    it.each([
+        ['Arrow', ArrowMapObjectGroup, Arrow, MapContextDungeonRoute, {}],
+        ['Brushline', BrushlineMapObjectGroup, Brushline, MapContextDungeonRoute, {}],
+        ['DungeonFloorSwitchMarker', DungeonFloorSwitchMarkerMapObjectGroup, DungeonFloorSwitchMarker, MapContextDungeonRoute, {}],
+        ['DungeonStart', DungeonStartMapObjectGroup, DungeonStart, MapContextDungeonRoute, {}],
+        ['DungeonTransport', DungeonTransportMapObjectGroup, DungeonTransport, MapContextDungeonRoute, {}],
+        ['Enemy', EnemyMapObjectGroup, Enemy, MapContextDungeonRoute, {}],
+        ['LiveSessionEnemy', EnemyMapObjectGroup, LiveSessionEnemy, MapContextLiveSession, {}],
+        ['SearchEnemy', EnemyMapObjectGroup, SearchEnemy, MapContextDungeonRouteSearch, {}],
+        ['EnemyForcesCheckpoint', EnemyForcesCheckpointMapObjectGroup, EnemyForcesCheckpoint, MapContextDungeonRoute, {}],
+        ['EnemyPack', EnemyPackMapObjectGroup, EnemyPack, MapContextDungeonRoute, {}],
+        ['EnemyPatrol', EnemyPatrolMapObjectGroup, EnemyPatrol, MapContextDungeonRoute, {}],
+        ['KillZone', KillZoneMapObjectGroup, KillZone, MapContextDungeonRoute, {}],
+        ['LiveSessionKillZone', KillZoneMapObjectGroup, LiveSessionKillZone, MapContextLiveSession, {}],
+        ['KillZonePath', KillZonePathMapObjectGroup, KillZonePath, MapContextDungeonRoute, {}],
+        ['MapIcon', MapIconMapObjectGroup, MapIcon, MapContextDungeonRoute, {}],
+        ['MapIconAwakenedObelisk', MapIconMapObjectGroup, MapIconAwakenedObelisk, MapContextDungeonRoute,
+            {mapIconType: {isAwakenedObelisk: () => true}}],
+        ['MountableArea', MountableAreaMapObjectGroup, MountableArea, MapContextDungeonRoute, {}],
+        ['Path', PathMapObjectGroup, Path, MapContextDungeonRoute, {}],
+        ['PlayerPosition', PlayerPositionMapObjectGroup, PlayerPosition, MapContextDungeonRoute, {}],
+        ['UserMousePosition', UserMousePositionMapObjectGroup, UserMousePosition, MapContextDungeonRoute, {}],
+    ])('_createMapObject_givenItBuilds%s_constructsTheClassItsModuleExports', (name, Group, Model, MapContextClass, options) => {
+        // Arrange
+        givenState(Object.create(MapContextClass.prototype));
+        expect(globalThis[name]).toBe(Model);
+        const constructed = vi.spyOn(globalThis, name).mockImplementation(function (map, layer) {
+            this.layer = layer;
+        });
+        const map = {};
+        const layer = {};
+        const group = Object.create(Group.prototype);
+        group.manager = {map: map};
+
+        // Act
+        const mapObject = group._createMapObject(layer, options);
+
+        // Assert
+        expect(constructed).toHaveBeenCalledTimes(1);
+        expect(constructed).toHaveBeenCalledWith(map, layer);
+        expect(mapObject.layer).toBe(layer);
+    });
+});
+
+describe('MapContext', () => {
+    it('constructor_givenMapIconTypesAndSpells_buildsThemAsTheClassesTheirModulesExport', () => {
+        // Arrange
+        const raw = rawMapContext({
+            static: {
+                ...rawMapContext().static,
+                mapIconTypes: [{id: 1, key: 'unknown'}, {id: 2, key: 'gateway'}],
+                selectableSpells: [{id: 5, name: 'Bloodlust'}],
+            },
+        });
+
+        // Act
+        const mapContext = new MapContext(raw);
+
+        // Assert
+        expect(mapContext.getMapIconType(1)).toBeInstanceOf(MapIconType);
+        expect(mapContext.getMapIconType(1).key).toBe('unknown');
+        expect(mapContext.getSpells()[5]).toBeInstanceOf(Spell);
+        expect(mapContext.getSpells()[5].name).toBe('Bloodlust');
+    });
+});

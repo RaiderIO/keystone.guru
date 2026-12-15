@@ -1,4 +1,8 @@
 // @ts-nocheck
+import {c} from '../constants.js';
+import {Signalable} from '../signalable.js';
+import {RouteOverlay} from './routeoverlay.js';
+
 /**
  * @typedef {Object} RouteOverlaySlot
  * @property {Number} slot
@@ -39,7 +43,7 @@
  *   overlay: RouteOverlay|null}
  * - routeoverlaymanager:enemyindexchanged {enemyIds: Number[]} the enemies whose ring changed
  */
-class RouteOverlayManager extends Signalable {
+export class RouteOverlayManager extends Signalable {
     static SIGNALS = Object.freeze({
         ...Signalable.SIGNALS,
         ROUTEOVERLAYMANAGER_CHANGED: 'routeoverlaymanager:changed',
@@ -465,12 +469,4 @@ class RouteOverlayManager extends Signalable {
             }
         }
     }
-}
-
-// Guarded export for the test runner (Vitest). This is a no-op in the browser,
-// where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {
-        RouteOverlayManager,
-    });
 }

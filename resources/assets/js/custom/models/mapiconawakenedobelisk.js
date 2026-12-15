@@ -1,8 +1,13 @@
 // @ts-nocheck
+import {AFFIX_AWAKENED, MAP_OBJECT_GROUP_MAPICON_AWAKENED_OBELISK} from '../constants.js';
+import {getLeafletIcon} from '../iconvisuals/iconvisual.js';
+import {MapIconAwakenedObeliskVisual} from '../iconvisuals/mapiconawakenedobeliskvisual.js';
+import {MapIcon} from './mapicon.js';
+
 /**
  * getState() is not available in the global scope when this file loads, so the draw handler is built on demand.
  */
-function initAwakenedObeliskGatewayIcon() {
+export function initAwakenedObeliskGatewayIcon() {
     L.Draw.AwakenedObeliskGatewayMapIcon = L.Draw.Marker.extend({
         statics: {
             TYPE: MAP_OBJECT_GROUP_MAPICON_AWAKENED_OBELISK
@@ -18,7 +23,7 @@ function initAwakenedObeliskGatewayIcon() {
     });
 }
 
-class MapIconAwakenedObelisk extends MapIcon {
+export class MapIconAwakenedObelisk extends MapIcon {
     constructor(map, layer) {
         super(map, layer);
     }
@@ -45,12 +50,4 @@ class MapIconAwakenedObelisk extends MapIcon {
 
         return super.shouldBeVisible();
     }
-}
-
-// Guarded export for the test runner (Vitest). This is a no-op in the browser,
-// where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {
-        MapIconAwakenedObelisk,
-    });
 }

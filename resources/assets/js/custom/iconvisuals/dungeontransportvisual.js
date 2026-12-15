@@ -1,4 +1,6 @@
 // @ts-nocheck
+import {IconVisual} from './iconvisual.js';
+
 /**
  * What a {@see DungeonTransportVisual} asks of the transport it draws, on top of {@see IconVisualOwner}.
  *
@@ -11,7 +13,7 @@
  * Draws a transport: its icon, the line to its partner (with an arrowhead halfway when the link is one-way), the
  * pair's path on floors neither end may be on, and the click and hover on the transport.
  */
-class DungeonTransportVisual extends IconVisual {
+export class DungeonTransportVisual extends IconVisual {
     /**
      * @param {DungeonMap} map
      * @param {DungeonTransportVisualOwner} owner
@@ -87,12 +89,4 @@ class DungeonTransportVisual extends IconVisual {
                 this.owner.setMouseOver(false);
             });
     }
-}
-
-// Guarded export for the test runner (Vitest). This is a no-op in the browser,
-// where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {
-        DungeonTransportVisual,
-    });
 }

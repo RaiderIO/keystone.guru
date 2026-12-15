@@ -1,11 +1,13 @@
 // @ts-nocheck
-let LeafletIconPlayerPositionUnknown = L.divIcon({
+import {c} from '../constants.js';
+
+export let LeafletIconPlayerPositionUnknown = L.divIcon({
     html: '<i class="fas fa-icons"></i>',
     iconSize: [32, 32],
     className: 'map_icon marker_div_icon_font_awesome map_icon_div_icon_unknown user_mouse_position_unknown'
 });
 
-let LeafletIconPlayerPositionMarker = L.Marker.extend({
+export let LeafletIconPlayerPositionMarker = L.Marker.extend({
     options: {
         icon: LeafletIconPlayerPositionUnknown
     }
@@ -24,7 +26,7 @@ let LeafletIconPlayerPositionMarker = L.Marker.extend({
  * Draws a player's position in a live session: the marker with their initials or specialization icon, and where it
  * sits on the map.
  */
-class PlayerPositionVisual {
+export class PlayerPositionVisual {
     /**
      * @param {DungeonMap} map
      * @param {PlayerPositionVisualOwner} owner
@@ -87,13 +89,4 @@ class PlayerPositionVisual {
     setLatLng(lat, lng) {
         this.owner.getVisualLayer().setLatLng(L.latLng(lat, lng));
     }
-}
-
-// Guarded export for the test runner (Vitest). This is a no-op in the browser,
-// where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {
-        PlayerPositionVisual,
-        LeafletIconPlayerPositionUnknown,
-    });
 }
