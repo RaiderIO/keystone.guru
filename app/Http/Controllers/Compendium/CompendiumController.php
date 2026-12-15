@@ -8,6 +8,7 @@ use App\Models\GameVersion\GameVersion;
 use App\Models\Npc\Npc;
 use App\Models\Spell\Spell;
 use App\Models\Spell\SpellTuningBuild;
+use App\Service\Dungeon\DungeonServiceInterface;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -15,6 +16,8 @@ use Illuminate\View\View;
 
 class CompendiumController extends Controller
 {
+    use ResolvesCompendiumContextDungeon;
+
     /**
      * @return array{npc: int, spell: int, class: int, tuning_builds: int}
      */
@@ -28,10 +31,11 @@ class CompendiumController extends Controller
         ]);
     }
 
-    public function index(): View
+    public function index(GameVersion $gameVersion, DungeonServiceInterface $dungeonService): View
     {
         return view('compendium.index', [
-            'stats' => $this->getStats(),
+            'stats'          => $this->getStats(),
+            'contextDungeon' => $this->getContextDungeonForGameVersion($gameVersion, $dungeonService),
         ]);
     }
 

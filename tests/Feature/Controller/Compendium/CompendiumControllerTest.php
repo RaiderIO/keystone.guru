@@ -178,6 +178,50 @@ final class CompendiumControllerTest extends PublicTestCase
     }
 
     #[Test]
+    #[DataProvider('landingPage_givenContextDungeon_dataProvider')]
+    public function landingPage_givenContextDungeonOfAnotherGameVersion_linksToADungeonOfTheUrlsGameVersion(string $path, string $linkSuffix): void
+    {
+        // Arrange
+        $classicDungeon = Dungeon::query()->where('slug', 'blackfathom-deeps')->firstOrFail();
+        $retailDungeon  = Dungeon::query()->where('slug', 'arcway')->firstOrFail();
+        $classicUser    = User::factory()->create([
+            'game_version_id' => GameVersion::ALL[GameVersion::GAME_VERSION_CLASSIC_ERA],
+            'dungeon_id'      => $classicDungeon->id,
+        ]);
+        $retailUser = User::factory()->create([
+            'game_version_id' => GameVersion::ALL[GameVersion::GAME_VERSION_RETAIL],
+            'dungeon_id'      => $retailDungeon->id,
+        ]);
+
+        try {
+            // Act
+            $classicUserResponse = $this->actingAs($classicUser)->get($path);
+            $retailUserResponse  = $this->actingAs($retailUser)->get($path);
+
+            // Assert
+            $classicUserResponse->assertOk();
+            $classicUserResponse->assertSee(url('/compendium/retail/dungeon/'), false);
+            $classicUserResponse->assertDontSee(url(sprintf('/compendium/retail/dungeon/%s/', $classicDungeon->slug)), false);
+            $retailUserResponse->assertSee(url(sprintf('/compendium/retail/dungeon/%s/%s', $retailDungeon->slug, $linkSuffix)), false);
+        } finally {
+            $classicUser->delete();
+            $retailUser->delete();
+        }
+    }
+
+    /**
+     * @return array<string, array{string, string}>
+     */
+    public static function landingPage_givenContextDungeon_dataProvider(): array
+    {
+        return [
+            'overview npc card'   => ['/compendium/retail', 'npc'],
+            'overview spell card' => ['/compendium/retail', 'spell'],
+            'class index tile'    => ['/compendium/retail/class', 'class/'],
+        ];
+    }
+
+    #[Test]
     public function routes_givenEveryCompendiumRoute_carryAGameVersion(): void
     {
         // Arrange

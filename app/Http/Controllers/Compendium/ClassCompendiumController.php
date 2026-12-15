@@ -39,10 +39,14 @@ class ClassCompendiumController extends Controller
         CharacterClass::CHARACTER_CLASS_WARRIOR => 'ability_warrior_shieldreflection',
     ];
 
-    public function index(CharacterClassRepositoryInterface $characterClassRepository): View
-    {
+    public function index(
+        GameVersion                       $gameVersion,
+        CharacterClassRepositoryInterface $characterClassRepository,
+        DungeonServiceInterface           $dungeonService,
+    ): View {
         return view('compendium.class.index', [
             'characterClasses' => $characterClassRepository->getAllOrderedByName(),
+            'contextDungeon'   => $this->getContextDungeonForGameVersion($gameVersion, $dungeonService),
         ]);
     }
 
