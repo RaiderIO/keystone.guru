@@ -1,6 +1,6 @@
 // @ts-nocheck
 /**
- * @typedef {Object} CommonMapsKillzonessidebarOptions
+ * @typedef {Object} CommonMapsKillZonesSidebarOptions
  * @property {string} stateCookie
  * @property {number} defaultState
  * @property {boolean} hideOnMove
@@ -18,9 +18,9 @@
  */
 
 /**
- * @property {CommonMapsKillzonessidebarOptions} options
+ * @property {CommonMapsKillZonesSidebarOptions} options
  */
-class CommonMapsKillzonessidebar extends InlineCode {
+class CommonMapsKillZonesSidebar extends InlineCode {
 
 
     constructor(id, bladePath, options) {
@@ -53,7 +53,7 @@ class CommonMapsKillzonessidebar extends InlineCode {
      * @private
      */
     _getRowElementKillZone(killZone) {
-        console.assert(this instanceof CommonMapsKillzonessidebar, 'this is not a CommonMapsKillzonessidebar', this);
+        console.assert(this instanceof CommonMapsKillZonesSidebar, 'this is not a CommonMapsKillZonesSidebar', this);
         console.assert(killZone instanceof KillZone, 'killZone is not a KillZone', this);
 
         let result = null;
@@ -91,7 +91,7 @@ class CommonMapsKillzonessidebar extends InlineCode {
      * @private
      */
     _addKillZone(killZone) {
-        console.assert(this instanceof CommonMapsKillzonessidebar, 'this is not a CommonMapsKillzonessidebar', this);
+        console.assert(this instanceof CommonMapsKillZonesSidebar, 'this is not a CommonMapsKillZonesSidebar', this);
 
         if (killZone.id <= 0) {
             console.error(`Unable to add a killzone that hasn't synced yet!`, killZone);
@@ -156,7 +156,7 @@ class CommonMapsKillzonessidebar extends InlineCode {
      * @private
      */
     _addFloorSwitch(killZone, targetFloor, start = false) {
-        console.assert(this instanceof CommonMapsKillzonessidebar, 'this is not a CommonMapsKillzonessidebar', this);
+        console.assert(this instanceof CommonMapsKillZonesSidebar, 'this is not a CommonMapsKillZonesSidebar', this);
 
         let $killZoneElement = $(`#map_killzonessidebar_killzone_${killZone.id}`);
         let rowElementFloorSwitch = new RowElementFloorSwitch(this, killZone, targetFloor, start);
@@ -177,7 +177,7 @@ class CommonMapsKillzonessidebar extends InlineCode {
      * @private
      */
     _rebuildFloorSwitches() {
-        console.assert(this instanceof CommonMapsKillzonessidebar, 'this is not a CommonMapsKillzonessidebar', this);
+        console.assert(this instanceof CommonMapsKillZonesSidebar, 'this is not a CommonMapsKillZonesSidebar', this);
 
         let toRemove = [];
 
@@ -243,7 +243,7 @@ class CommonMapsKillzonessidebar extends InlineCode {
      * @private
      */
     _refreshKillZone(killZone, cascadeRefresh = false) {
-        console.assert(this instanceof CommonMapsKillzonessidebar, 'this is not a CommonMapsKillzonessidebar', this);
+        console.assert(this instanceof CommonMapsKillZonesSidebar, 'this is not a CommonMapsKillZonesSidebar', this);
         let self = this;
 
         // Update this particular row element to refresh enemy lists etc
@@ -275,7 +275,7 @@ class CommonMapsKillzonessidebar extends InlineCode {
      * @private
      */
     _updatePullTexts(minIndex = 0) {
-        console.assert(this instanceof CommonMapsKillzonessidebar, 'this is not a CommonMapsKillzonessidebar', this);
+        console.assert(this instanceof CommonMapsKillZonesSidebar, 'this is not a CommonMapsKillZonesSidebar', this);
 
         let self = this;
 
@@ -294,7 +294,7 @@ class CommonMapsKillzonessidebar extends InlineCode {
      * @private
      */
     _updatePullText(killZone) {
-        console.assert(this instanceof CommonMapsKillzonessidebar, 'this is not a CommonMapsKillzonessidebar', this);
+        console.assert(this instanceof CommonMapsKillZonesSidebar, 'this is not a CommonMapsKillZonesSidebar', this);
 
         let rowElementKillZone = this._getRowElementKillZone(killZone);
         if (rowElementKillZone instanceof RowElement) {
@@ -310,7 +310,7 @@ class CommonMapsKillzonessidebar extends InlineCode {
      * @private
      */
     _removeKillZone(killZone) {
-        console.assert(this instanceof CommonMapsKillzonessidebar, 'this is not a CommonMapsKillzonessidebar', this);
+        console.assert(this instanceof CommonMapsKillZonesSidebar, 'this is not a CommonMapsKillZonesSidebar', this);
 
         let rowElementKillZone = this._getRowElementKillZone(killZone);
         if (rowElementKillZone instanceof RowElement) {
@@ -334,7 +334,7 @@ class CommonMapsKillzonessidebar extends InlineCode {
      * @private
      */
     _onKillZoneSaved(killZone) {
-        console.assert(this instanceof CommonMapsKillzonessidebar, 'this is not a CommonMapsKillzonessidebar', this);
+        console.assert(this instanceof CommonMapsKillZonesSidebar, 'this is not a CommonMapsKillZonesSidebar', this);
 
         // On save, add the row first time 'round
         if (this._getRowElementKillZone(killZone) === null) {
@@ -366,7 +366,7 @@ class CommonMapsKillzonessidebar extends InlineCode {
      * @private
      */
     _onKillZoneStateChanged(killZone) {
-        console.assert(this instanceof CommonMapsKillzonessidebar, 'this is not a CommonMapsKillzonessidebar', this);
+        console.assert(this instanceof CommonMapsKillZonesSidebar, 'this is not a CommonMapsKillZonesSidebar', this);
 
         // Do not change the sidebar as we're refreshing the map; that's pointless (lots of adds/removes going on)
         if (!this.map.isRefreshingMap()) {
@@ -386,13 +386,13 @@ class CommonMapsKillzonessidebar extends InlineCode {
     }
 
     _draggedKillZoneRow() {
-        console.assert(this instanceof CommonMapsKillzonessidebar, 'this is not a CommonMapsKillzonessidebar', this);
+        console.assert(this instanceof CommonMapsKillZonesSidebar, 'this is not a CommonMapsKillZonesSidebar', this);
 
         this._dragHasSwitchedOrder = true;
     }
 
     _dragStop() {
-        console.assert(this instanceof CommonMapsKillzonessidebar, 'this is not a CommonMapsKillzonessidebar', this);
+        console.assert(this instanceof CommonMapsKillZonesSidebar, 'this is not a CommonMapsKillZonesSidebar', this);
 
         if (this._dragHasSwitchedOrder) {
             /** @type KillZoneMapObjectGroup */
@@ -478,7 +478,7 @@ class CommonMapsKillzonessidebar extends InlineCode {
     activate() {
         super.activate();
 
-        console.assert(this instanceof CommonMapsKillzonessidebar, 'this is not a CommonMapsKillzonessidebar', this);
+        console.assert(this instanceof CommonMapsKillZonesSidebar, 'this is not a CommonMapsKillZonesSidebar', this);
 
         let mapContext = getState().getMapContext();
 
@@ -636,7 +636,7 @@ class CommonMapsKillzonessidebar extends InlineCode {
      * @private
      */
     _onDocumentKeyDown(keyEvent) {
-        console.assert(this instanceof CommonMapsKillzonessidebar, 'this is not a CommonMapsKillzonessidebar', this);
+        console.assert(this instanceof CommonMapsKillZonesSidebar, 'this is not a CommonMapsKillZonesSidebar', this);
 
         if (typeof keyEvent.key !== 'string') {
             return;
@@ -723,7 +723,7 @@ class CommonMapsKillzonessidebar extends InlineCode {
      *
      */
     cleanup() {
-        console.assert(this instanceof CommonMapsKillzonessidebar, 'this is not a CommonMapsKillzonessidebar', this);
+        console.assert(this instanceof CommonMapsKillZonesSidebar, 'this is not a CommonMapsKillZonesSidebar', this);
 
         this.map.unregister(DungeonMap.SIGNALS.MAP_MAPSTATECHANGED, this);
         // this.map.unregister(DungeonMap.SIGNALS.MAP_BEFOREREFRESH, this);
@@ -737,5 +737,5 @@ class CommonMapsKillzonessidebar extends InlineCode {
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {CommonMapsKillzonessidebar});
+    Object.assign(module.exports, {CommonMapsKillZonesSidebar});
 }

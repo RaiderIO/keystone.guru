@@ -1,5 +1,5 @@
 // ---------------------------------------------------------------------------
-// CommonDungeonrouteCoverageAffixgroup is a global-script style class: it extends the bare global
+// CommonDungeonRouteCoverageAffixGroup is a global-script style class: it extends the bare global
 // `InlineCode` and reaches the route table's and the create route form's inline code through the
 // global `_inlineManager`, stubbed here as a registry the tests fill in when they want a code to exist.
 // On /profile/routes the route table's inline code is initialized after the coverage's, and the
@@ -13,7 +13,7 @@ globalThis.InlineCode = InlineCode;
 
 globalThis.refreshSelectPickers = vi.fn();
 
-const {CommonDungeonrouteCoverageAffixgroup} = require('./affixgroup');
+const {CommonDungeonRouteCoverageAffixGroup} = require('./affixgroup');
 
 const DUNGEON_ID = 7;
 const AFFIX_GROUP_ID = 42;
@@ -21,7 +21,7 @@ const AFFIX_GROUP_ID = 42;
 let inlineCodes;
 
 /**
- * @returns {CommonDungeonrouteCoverageAffixgroup}
+ * @returns {CommonDungeonRouteCoverageAffixGroup}
  */
 function buildAndActivate() {
     document.body.innerHTML = `
@@ -34,7 +34,7 @@ function buildAndActivate() {
         </div>
         <div id="create_route_modal"></div>`;
 
-    const code = new CommonDungeonrouteCoverageAffixgroup('coverage', 'common/dungeonroute/coverage/affixgroup', {
+    const code = new CommonDungeonRouteCoverageAffixGroup('coverage', 'common/dungeonroute/coverage/affixgroup', {
         coverageFilterButtonSelector: '.dungeonroute_coverage_filter_select .btn',
         coverageNewDungeonRouteButtonSelector: '.dungeonroute_coverage_new_dungeon_route .btn',
         createRouteModalSelector: '#create_route_modal',
@@ -45,7 +45,7 @@ function buildAndActivate() {
     return code;
 }
 
-describe('CommonDungeonrouteCoverageAffixgroup', () => {
+describe('CommonDungeonRouteCoverageAffixGroup', () => {
     beforeEach(() => {
         inlineCodes = {};
         globalThis._inlineManager = {getInlineCode: (bladePath) => inlineCodes[bladePath] ?? []};

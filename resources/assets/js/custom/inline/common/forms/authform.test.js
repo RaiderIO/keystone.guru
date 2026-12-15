@@ -11,17 +11,17 @@
 const {InlineCode}    = require('../../inlinecode');
 globalThis.InlineCode = InlineCode;
 
-const {CommonFormsAuthform} = require('./authform');
+const {CommonFormsAuthForm} = require('./authform');
 
 /**
  * @param {Object} options
- * @returns {CommonFormsAuthform}
+ * @returns {CommonFormsAuthForm}
  */
 function makeAuthform(options) {
-    return new CommonFormsAuthform('test-id', 'common/forms/authform', options);
+    return new CommonFormsAuthForm('test-id', 'common/forms/authform', options);
 }
 
-describe('CommonFormsAuthform._navigate', () => {
+describe('CommonFormsAuthForm._navigate', () => {
     let assignedHref;
     let reloadCount;
 
@@ -93,7 +93,7 @@ describe('CommonFormsAuthform._navigate', () => {
     });
 });
 
-describe('CommonFormsAuthform._submit', () => {
+describe('CommonFormsAuthForm._submit', () => {
     /**
      * Runs `_submit()` against a jQuery stub whose `$.ajax` immediately invokes the success
      * callback, and reports what `_navigate()` was called with. This proves the success callback
@@ -250,7 +250,7 @@ describe('CommonFormsAuthform._submit', () => {
     });
 });
 
-describe('CommonFormsAuthform._renderErrors', () => {
+describe('CommonFormsAuthForm._renderErrors', () => {
     let previousJquery;
     let previousShowErrorNotification;
 
@@ -369,7 +369,7 @@ describe('CommonFormsAuthform._renderErrors', () => {
     });
 });
 
-describe('CommonFormsAuthform._onError', () => {
+describe('CommonFormsAuthForm._onError', () => {
     let previousJquery;
     let previousShowErrorNotification;
     let previousDefaultAjaxErrorFn;
@@ -427,7 +427,7 @@ describe('CommonFormsAuthform._onError', () => {
     });
 });
 
-describe('CommonFormsAuthform against a real form', () => {
+describe('CommonFormsAuthForm against a real form', () => {
     const jQuery = require('jquery');
     let previousJquery;
     let ajaxCalls;

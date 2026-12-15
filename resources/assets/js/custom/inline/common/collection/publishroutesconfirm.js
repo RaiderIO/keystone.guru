@@ -1,5 +1,5 @@
 /**
- @typedef {Object} CommonCollectionPublishroutesconfirmOptions
+ @typedef {Object} CommonCollectionPublishRoutesConfirmOptions
  @property {string} modalSelector
  @property {string} yesButtonSelector
  @property {string} publishUrl
@@ -11,9 +11,9 @@
  * every route of the collection that is still less visible than it, computed and authorized server-side - this
  * script never posts a list of routes.
  *
- * @property {CommonCollectionPublishroutesconfirmOptions} options
+ * @property {CommonCollectionPublishRoutesConfirmOptions} options
  */
-class CommonCollectionPublishroutesconfirm extends InlineCode {
+class CommonCollectionPublishRoutesConfirm extends InlineCode {
 
     activate() {
         super.activate();
@@ -64,5 +64,5 @@ class CommonCollectionPublishroutesconfirm extends InlineCode {
 // Guarded export for the test runner (Vitest). This is a no-op in the browser,
 // where `module` is undefined, so it does not affect the concatenated bundle.
 if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {CommonCollectionPublishroutesconfirm});
+    Object.assign(module.exports, {CommonCollectionPublishRoutesConfirm});
 }

@@ -1,5 +1,5 @@
 // ---------------------------------------------------------------------------
-// CommonGeneralSiteheader is a global-script style class extending the bare
+// CommonGeneralSiteHeader is a global-script style class extending the bare
 // global `InlineCode`. The hysteresis decision is a pure function
 // (shouldShrinkHeader) so the flap-prevention logic is testable without DOM;
 // the scroll-anchoring suppression needs one, but only a class on an element.
@@ -9,7 +9,7 @@ const {InlineCode}    = require('../../inlinecode');
 globalThis.InlineCode = InlineCode;
 
 const {
-    CommonGeneralSiteheader,
+    CommonGeneralSiteHeader,
     shouldShrinkHeader,
     calculateNavbarCollapseMaxHeight,
     installHeaderImageFallback,
@@ -57,19 +57,19 @@ describe('shouldShrinkHeader', () => {
     });
 });
 
-describe('CommonGeneralSiteheader scroll anchoring', () => {
+describe('CommonGeneralSiteHeader scroll anchoring', () => {
     /**
      * Build an instance wired straight to a shrink target, bypassing activate() - that path
      * needs a ResizeObserver and real layout, neither of which jsdom provides, and neither of
      * which the anchoring decision depends on.
      *
      * @param {boolean} currentlyShrunk
-     * @returns {CommonGeneralSiteheader}
+     * @returns {CommonGeneralSiteHeader}
      */
     function makeSiteheader(currentlyShrunk) {
         document.body.innerHTML = `<div id="site_header" class="ksg-header${currentlyShrunk ? ' ksg-header--shrink' : ''}"></div>`;
 
-        const siteheader = new CommonGeneralSiteheader('siteheader', 'common/general/siteheader', {});
+        const siteheader = new CommonGeneralSiteHeader('siteheader', 'common/general/siteheader', {});
         siteheader.shrinkTarget = document.getElementById('site_header');
 
         return siteheader;
@@ -114,7 +114,7 @@ describe('CommonGeneralSiteheader scroll anchoring', () => {
         siteheader._updateShrink();
 
         // Act
-        vi.advanceTimersByTime(CommonGeneralSiteheader.SCROLL_ANCHOR_SUPPRESSION_MS);
+        vi.advanceTimersByTime(CommonGeneralSiteHeader.SCROLL_ANCHOR_SUPPRESSION_MS);
 
         // Assert: suppression is temporary - leaving it on would break anchoring site-wide
         expect(document.documentElement.style.overflowAnchor).toBe('');
@@ -127,7 +127,7 @@ describe('CommonGeneralSiteheader scroll anchoring', () => {
         siteheader._updateShrink();
 
         // Act: the CSS transition (0.2s) must be fully covered
-        vi.advanceTimersByTime(CommonGeneralSiteheader.SCROLL_ANCHOR_SUPPRESSION_MS - 1);
+        vi.advanceTimersByTime(CommonGeneralSiteHeader.SCROLL_ANCHOR_SUPPRESSION_MS - 1);
 
         // Assert
         expect(document.documentElement.style.overflowAnchor).toBe('none');
@@ -183,7 +183,7 @@ describe('CommonGeneralSiteheader scroll anchoring', () => {
         scrollTo(0);
         siteheader._updateShrink();
 
-        vi.advanceTimersByTime(CommonGeneralSiteheader.SCROLL_ANCHOR_SUPPRESSION_MS - 10);
+        vi.advanceTimersByTime(CommonGeneralSiteHeader.SCROLL_ANCHOR_SUPPRESSION_MS - 10);
         scrollTo(500);
         siteheader._updateShrink();
         scrollTo(0);
@@ -197,15 +197,15 @@ describe('CommonGeneralSiteheader scroll anchoring', () => {
     });
 });
 
-describe('CommonGeneralSiteheader minimum scrollable distance', () => {
+describe('CommonGeneralSiteHeader minimum scrollable distance', () => {
     /**
      * @param {boolean} currentlyShrunk
-     * @returns {CommonGeneralSiteheader}
+     * @returns {CommonGeneralSiteHeader}
      */
     function makeSiteheader(currentlyShrunk) {
         document.body.innerHTML = `<div id="site_header" class="ksg-header${currentlyShrunk ? ' ksg-header--shrink' : ''}"></div>`;
 
-        const siteheader = new CommonGeneralSiteheader('siteheader', 'common/general/siteheader', {});
+        const siteheader = new CommonGeneralSiteHeader('siteheader', 'common/general/siteheader', {});
         siteheader.shrinkTarget = document.getElementById('site_header');
 
         return siteheader;
@@ -222,7 +222,7 @@ describe('CommonGeneralSiteheader minimum scrollable distance', () => {
     }
 
     /**
-     * @param {CommonGeneralSiteheader} siteheader
+     * @param {CommonGeneralSiteHeader} siteheader
      * @returns {boolean}
      */
     function isShrunk(siteheader) {
@@ -290,7 +290,7 @@ describe('CommonGeneralSiteheader minimum scrollable distance', () => {
     it('updateShrink_givenExactlyTheMinimumDistance_shrinks', () => {
         // Arrange
         const siteheader = makeSiteheader(false);
-        scrollPage(CommonGeneralSiteheader.MIN_SCROLLABLE_DISTANCE, CommonGeneralSiteheader.MIN_SCROLLABLE_DISTANCE);
+        scrollPage(CommonGeneralSiteHeader.MIN_SCROLLABLE_DISTANCE, CommonGeneralSiteHeader.MIN_SCROLLABLE_DISTANCE);
 
         // Act
         siteheader._updateShrink();
@@ -313,7 +313,7 @@ describe('CommonGeneralSiteheader minimum scrollable distance', () => {
     });
 });
 
-describe('CommonGeneralSiteheader.activate', () => {
+describe('CommonGeneralSiteHeader.activate', () => {
     const previousGlobals = {};
     let resizeObservers;
     let animationFrames;
@@ -375,10 +375,10 @@ describe('CommonGeneralSiteheader.activate', () => {
     });
 
     /**
-     * @returns {CommonGeneralSiteheader}
+     * @returns {CommonGeneralSiteHeader}
      */
     function activateSiteheader() {
-        const siteheader = new CommonGeneralSiteheader('siteheader', 'common/general/siteheader', {});
+        const siteheader = new CommonGeneralSiteHeader('siteheader', 'common/general/siteheader', {});
         siteheader.activate();
 
         return siteheader;
@@ -555,7 +555,7 @@ describe('calculateNavbarCollapseMaxHeight', () => {
     });
 });
 
-describe('CommonGeneralSiteheader mobile menu height', () => {
+describe('CommonGeneralSiteHeader mobile menu height', () => {
     /**
      * Builds a header whose collapse reports a rect the way a real browser does: all zeros while
      * closed (Bootstrap fires `show.bs.collapse` before the element stops being `display: none`),
@@ -563,7 +563,7 @@ describe('CommonGeneralSiteheader mobile menu height', () => {
      *
      * @param {number} openCollapseTop
      * @param {number} closedHeaderBottom
-     * @returns {CommonGeneralSiteheader}
+     * @returns {CommonGeneralSiteHeader}
      */
     function makeSiteheaderWithCollapse(openCollapseTop = 56, closedHeaderBottom = 64) {
         document.body.innerHTML = `
@@ -573,7 +573,7 @@ describe('CommonGeneralSiteheader mobile menu height', () => {
                 </nav>
             </div>`;
 
-        const siteheader = new CommonGeneralSiteheader('siteheader', 'common/general/siteheader', {});
+        const siteheader = new CommonGeneralSiteHeader('siteheader', 'common/general/siteheader', {});
         siteheader.header = document.getElementById('site_header');
         siteheader.shrinkTarget = siteheader.header;
         siteheader._initNavbarCollapse();
@@ -662,7 +662,7 @@ describe('CommonGeneralSiteheader mobile menu height', () => {
     it('initNavbarCollapse_givenNoCollapseInTheHeader_doesNothing', () => {
         // Arrange: a header rendered without a main navbar collapse
         document.body.innerHTML = '<div id="site_header" class="ksg-header"></div>';
-        const siteheader = new CommonGeneralSiteheader('siteheader', 'common/general/siteheader', {});
+        const siteheader = new CommonGeneralSiteHeader('siteheader', 'common/general/siteheader', {});
         siteheader.header = document.getElementById('site_header');
 
         // Act

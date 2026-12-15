@@ -6,9 +6,9 @@ globalThis.InlineCode = InlineCode;
 globalThis.METRIC_CATEGORY_DUNGEON_ROUTE_MDT_COPY = 1;
 globalThis.METRIC_TAG_MDT_COPY_VIEW = 'view';
 
-const {CommonMapsCopymdtstring} = require('./copymdtstring');
+const {CommonMapsCopyMdtString} = require('./copymdtstring');
 
-describe('CommonMapsCopymdtstring', () => {
+describe('CommonMapsCopyMdtString', () => {
     const cachedUrl = '/ajax/abc123/mdtExport?useCache=1&signature=cached';
     const uncachedUrl = '/ajax/abc123/mdtExport?useCache=0&signature=uncached';
 
@@ -68,10 +68,10 @@ describe('CommonMapsCopymdtstring', () => {
 
     /**
      * @param {boolean} edit
-     * @returns {CommonMapsCopymdtstring}
+     * @returns {CommonMapsCopyMdtString}
      */
     function createCopier(edit = false) {
-        return new CommonMapsCopymdtstring('id', 'common/maps/copymdtstring', {
+        return new CommonMapsCopyMdtString('id', 'common/maps/copymdtstring', {
             buttonSelector: '.copy_mdt_string_button',
             shareModalSelector: '#share_modal',
             edit: edit,

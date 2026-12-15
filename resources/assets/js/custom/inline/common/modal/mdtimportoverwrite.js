@@ -1,6 +1,6 @@
 // @ts-nocheck
 /**
- * @typedef {Object} CommonModalMdtimportoverwriteOptions
+ * @typedef {Object} CommonModalMdtImportOverwriteOptions
  * @property {string} modalSelector
  * @property {string} importStringTextAreaSelector
  * @property {string} loaderSelector
@@ -20,9 +20,9 @@
  * Pastes an MDT string, previews it through the MDT details endpoint, and imports it as a draft of the route
  * being edited. The server answers with the draft's edit page, which is where the author reviews and applies it.
  *
- * @property {CommonModalMdtimportoverwriteOptions} options
+ * @property {CommonModalMdtImportOverwriteOptions} options
  */
-class CommonModalMdtimportoverwrite extends InlineCode {
+class CommonModalMdtImportOverwrite extends InlineCode {
 
     constructor(id, bladePath, options) {
         super(id, bladePath, options);
@@ -236,5 +236,5 @@ class CommonModalMdtimportoverwrite extends InlineCode {
 // Guarded export for the test runner (Vitest). This is a no-op in the browser,
 // where `module` is undefined, so it does not affect the concatenated bundle.
 if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {CommonModalMdtimportoverwrite});
+    Object.assign(module.exports, {CommonModalMdtImportOverwrite});
 }

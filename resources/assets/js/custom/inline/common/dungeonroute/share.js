@@ -23,7 +23,7 @@
 /**
  * @property {DungeonRouteShareOptions} options
  */
-class CommonDungeonrouteShare extends InlineCode {
+class CommonDungeonRouteShare extends InlineCode {
     /**
      *
      */

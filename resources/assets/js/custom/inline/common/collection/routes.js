@@ -82,7 +82,7 @@ class CommonCollectionRoutes extends InlineCode {
     }
 
     /**
-     * @param {CommonDungeonroutePickerResult} result
+     * @param {CommonDungeonRoutePickerResult} result
      * @private
      */
     _onAdded(result) {
@@ -129,7 +129,7 @@ class CommonCollectionRoutes extends InlineCode {
      * The picker reports the routes it picked from; a collection that saves at once reports what it stored
      * instead, which is what the lists are filled from then.
      *
-     * @param {CommonDungeonroutePickerResult} result
+     * @param {CommonDungeonRoutePickerResult} result
      * @returns {{publicKey: string, title: string, dungeonId: Number|null, dungeonName: string, detail: Object|null}[]}
      * @private
      */
@@ -234,7 +234,7 @@ class CommonCollectionRoutes extends InlineCode {
      * Undoes taking a route out: the server appends the route, so the order it had before is stored afterwards.
      *
      * @param {string} publicKey
-     * @param {CommonFormsOrderedselect} orderedSelect
+     * @param {CommonFormsOrderedSelect} orderedSelect
      * @param {string[]} previousSectionOrder
      * @private
      */
@@ -509,7 +509,7 @@ class CommonCollectionRoutes extends InlineCode {
 
     /**
      * @param {CommonCollectionRoutesSection} section
-     * @returns {CommonFormsOrderedselect}
+     * @returns {CommonFormsOrderedSelect}
      * @private
      */
     _getOrderedSelect(section) {
@@ -517,7 +517,7 @@ class CommonCollectionRoutes extends InlineCode {
     }
 
     /**
-     * @returns {CommonDungeonroutePicker|null}
+     * @returns {CommonDungeonRoutePicker|null}
      * @private
      */
     _getPicker() {

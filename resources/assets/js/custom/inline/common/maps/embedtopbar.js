@@ -1,15 +1,15 @@
 // @ts-nocheck
 /**
- * @typedef {Object} CommonMapsEmbedtopbarOptions
+ * @typedef {Object} CommonMapsEmbedTopBarOptions
  * @property {string} switchDungeonFloorSelect
  * @property {number} defaultSelectedFloorId
  * @property {boolean} mdtStringCopyEnabled
  */
 
 /**
- * @property {CommonMapsEmbedtopbarOptions} options
+ * @property {CommonMapsEmbedTopBarOptions} options
  */
-class CommonMapsEmbedtopbar extends InlineCode {
+class CommonMapsEmbedTopBar extends InlineCode {
 
     constructor(id, bladePath, options) {
         super(id, bladePath, options);

@@ -99,7 +99,7 @@ function installSkipLink(skipLink) {
     });
 }
 
-class CommonGeneralSiteheader extends InlineCode {
+class CommonGeneralSiteHeader extends InlineCode {
     /**
      * Never start shrinking when the page barely scrolls - the height change itself would make up
      * most of the scrollable distance. Only checked while the header is at full size: shrinking
@@ -204,7 +204,7 @@ class CommonGeneralSiteheader extends InlineCode {
         const scrollableDistance = document.documentElement.scrollHeight - window.innerHeight;
         const currentlyShrunk = this.shrinkTarget.classList.contains('ksg-header--shrink');
 
-        const shrunk = (currentlyShrunk || scrollableDistance >= CommonGeneralSiteheader.MIN_SCROLLABLE_DISTANCE) &&
+        const shrunk = (currentlyShrunk || scrollableDistance >= CommonGeneralSiteHeader.MIN_SCROLLABLE_DISTANCE) &&
             shouldShrinkHeader(window.scrollY, currentlyShrunk);
 
         if (shrunk !== currentlyShrunk) {
@@ -246,7 +246,7 @@ class CommonGeneralSiteheader extends InlineCode {
         const maxHeight = calculateNavbarCollapseMaxHeight(
             window.innerHeight,
             this._navbarCollapseTop(),
-            CommonGeneralSiteheader.NAVBAR_COLLAPSE_BOTTOM_MARGIN
+            CommonGeneralSiteHeader.NAVBAR_COLLAPSE_BOTTOM_MARGIN
         );
 
         document.documentElement.style.setProperty('--ksg-navbar-collapse-max-height', `${maxHeight}px`);
@@ -280,7 +280,7 @@ class CommonGeneralSiteheader extends InlineCode {
         clearTimeout(this._scrollAnchorRestoreTimer);
         this._scrollAnchorRestoreTimer = setTimeout(
             this._restoreScrollAnchoring.bind(this),
-            CommonGeneralSiteheader.SCROLL_ANCHOR_SUPPRESSION_MS
+            CommonGeneralSiteHeader.SCROLL_ANCHOR_SUPPRESSION_MS
         );
     }
 
@@ -298,5 +298,5 @@ class CommonGeneralSiteheader extends InlineCode {
 // Guarded export for the test runner (Vitest). This is a no-op in the browser,
 // where `module` is undefined, so it does not affect the concatenated bundle.
 if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {CommonGeneralSiteheader, shouldShrinkHeader, calculateNavbarCollapseMaxHeight, installHeaderImageFallback, installSkipLink, HEADER_IMAGE_FALLBACK_SRC});
+    Object.assign(module.exports, {CommonGeneralSiteHeader, shouldShrinkHeader, calculateNavbarCollapseMaxHeight, installHeaderImageFallback, installSkipLink, HEADER_IMAGE_FALLBACK_SRC});
 }

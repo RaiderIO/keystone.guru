@@ -1,8 +1,12 @@
 // @ts-nocheck
 class InlineManager {
 
+    /**
+     * @param {Readonly<Record<string, typeof InlineCode>>} registry Blade path => inline code class
+     */
+    constructor(registry = INLINE_CODE_CLASSES) {
+        this._registry = registry;
 
-    constructor() {
         //  Array containing all inline code instances
         this._inlineCode = [];
 
@@ -112,15 +116,11 @@ class InlineManager {
     init(id, bladePath, options) {
         console.log(id, bladePath, options);
 
-        let explode = bladePath.split('/');
-        // Upper case all sections
-        for (let i = 0; i < explode.length; i++) {
-            explode[i] = explode[i][0].toUpperCase() + explode[i].substring(1);
+        if (!Object.hasOwn(this._registry, bladePath)) {
+            throw new Error(`No inline code class registered for ${bladePath} in inlineregistry.js`);
         }
-        let className = explode.join('');
 
-        // Bit of a dirty solution, but this works. This creates an instance of the class that is described in the string
-        let code = new (eval(className))(id, bladePath, options);
+        let code = new this._registry[bladePath](id, bladePath, options);
 
         this._inlineCode[id] = code;
 

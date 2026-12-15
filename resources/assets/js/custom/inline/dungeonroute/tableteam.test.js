@@ -24,7 +24,7 @@ describe('DungeonRouteTableTeam._removeFromThisTeam', () => {
      * @param {string|null} teamPublicKey
      * @returns {{getTableView: Function, redrawKeepingPage: Function}}
      */
-    function buildDungeonrouteTable(teamPublicKey) {
+    function buildDungeonRouteTable(teamPublicKey) {
         return {
             getTableView: () => ({getTeamPublicKey: () => teamPublicKey}),
             redrawKeepingPage: vi.fn(),
@@ -35,7 +35,7 @@ describe('DungeonRouteTableTeam._removeFromThisTeam', () => {
         // Arrange
         globalThis.guardedAjaxClick = vi.fn((element, settings) => settings.success({}));
         const clickEvent = {currentTarget: document.querySelector('.dungeonroute-remove-from-this-team')};
-        const dungeonrouteTable = buildDungeonrouteTable('team123');
+        const dungeonrouteTable = buildDungeonRouteTable('team123');
         const handler = new DungeonRouteTableTeam(dungeonrouteTable);
 
         // Act
@@ -49,7 +49,7 @@ describe('DungeonRouteTableTeam._removeFromThisTeam', () => {
     it('_removeFromThisTeam_givenClick_sendsADeleteThroughAPost', () => {
         // Arrange
         const clickEvent = {currentTarget: document.querySelector('.dungeonroute-remove-from-this-team')};
-        const handler = new DungeonRouteTableTeam(buildDungeonrouteTable('team123'));
+        const handler = new DungeonRouteTableTeam(buildDungeonRouteTable('team123'));
 
         // Act
         handler._removeFromThisTeam(clickEvent);
@@ -65,7 +65,7 @@ describe('DungeonRouteTableTeam._removeFromThisTeam', () => {
     it('_removeFromThisTeam_givenSuccessfulRemoval_confirmsIt', () => {
         // Arrange
         globalThis.guardedAjaxClick = vi.fn((element, settings) => settings.success({}));
-        const handler = new DungeonRouteTableTeam(buildDungeonrouteTable('team123'));
+        const handler = new DungeonRouteTableTeam(buildDungeonRouteTable('team123'));
 
         // Act
         handler._removeFromThisTeam({currentTarget: document.querySelector('.dungeonroute-remove-from-this-team')});
@@ -78,7 +78,7 @@ describe('DungeonRouteTableTeam._removeFromThisTeam', () => {
         // Arrange
         const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {
         });
-        const handler = new DungeonRouteTableTeam(buildDungeonrouteTable(null));
+        const handler = new DungeonRouteTableTeam(buildDungeonRouteTable(null));
 
         // Act
         handler._removeFromThisTeam({currentTarget: document.querySelector('.dungeonroute-remove-from-this-team')});
@@ -90,7 +90,7 @@ describe('DungeonRouteTableTeam._removeFromThisTeam', () => {
 
     it('activate_givenARemoveLinkClicked_removesThatRouteFromTheTeam', () => {
         // Arrange
-        const handler = new DungeonRouteTableTeam(buildDungeonrouteTable('team123'));
+        const handler = new DungeonRouteTableTeam(buildDungeonRouteTable('team123'));
         handler.activate();
 
         // Act

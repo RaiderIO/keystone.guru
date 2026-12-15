@@ -39,7 +39,7 @@
  *
  * @property {HeatmapSearchOptions} options
  */
-class CommonMapsHeatmapsearchsidebar extends SearchInlineHeatmapBase {
+class CommonMapsHeatmapSearchSidebar extends SearchInlineHeatmapBase {
 
     /**
      * @returns {Object<string, SearchFilter>}
@@ -98,7 +98,7 @@ class CommonMapsHeatmapsearchsidebar extends SearchInlineHeatmapBase {
      * @protected
      */
     _applyEventTypeVisibility() {
-        console.assert(this instanceof CommonMapsHeatmapsearchsidebar, 'this is not a CommonMapsHeatmapsearchsidebar', this);
+        console.assert(this instanceof CommonMapsHeatmapSearchSidebar, 'this is not a CommonMapsHeatmapSearchSidebar', this);
 
         // Pass through mode means the sidebar is hidden entirely (see 'passThroughEverything' in
         // heatmapsearch.blade.php) and the filters are fully controlled by whoever embedded us - there's no UI
@@ -130,5 +130,5 @@ class CommonMapsHeatmapsearchsidebar extends SearchInlineHeatmapBase {
 // Guarded export for the test runner (Vitest). This is a no-op in the browser,
 // where `module` is undefined, so it does not affect the concatenated bundle.
 if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {CommonMapsHeatmapsearchsidebar});
+    Object.assign(module.exports, {CommonMapsHeatmapSearchSidebar});
 }

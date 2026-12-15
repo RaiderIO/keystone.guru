@@ -1,6 +1,6 @@
 // @ts-nocheck
 /**
- * @typedef {Object} ProfileEdittabsCreatorOptions
+ * @typedef {Object} ProfileEditTabsCreatorOptions
  * @property {string} pickerSelector                         The route picker drawer.
  * @property {string} pickerInlineId
  * @property {string} orderedSelectSelector                  Root of the ordered list of pinned routes.
@@ -12,9 +12,9 @@
  * Routes picked in the route picker drawer are appended to the ordered list of pinned routes, which posts their ids
  * in the order the user arranged; a route removed from that list can be picked again.
  *
- * @property {ProfileEdittabsCreatorOptions} options
+ * @property {ProfileEditTabsCreatorOptions} options
  */
-class ProfileEdittabsCreator extends InlineCode {
+class ProfileEditTabsCreator extends InlineCode {
 
     activate() {
         super.activate();
@@ -25,7 +25,7 @@ class ProfileEdittabsCreator extends InlineCode {
 
     /**
      * @param {Event} event
-     * @param {CommonDungeonroutePickerResult} result
+     * @param {CommonDungeonRoutePickerResult} result
      * @private
      */
     _onPicked(event, result) {
@@ -60,7 +60,7 @@ class ProfileEdittabsCreator extends InlineCode {
     }
 
     /**
-     * @returns {CommonFormsOrderedselect}
+     * @returns {CommonFormsOrderedSelect}
      * @private
      */
     _getOrderedSelect() {
@@ -71,5 +71,5 @@ class ProfileEdittabsCreator extends InlineCode {
 // Guarded export for the test runner (Vitest). This is a no-op in the browser,
 // where `module` is undefined, so it does not affect the concatenated bundle.
 if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {ProfileEdittabsCreator});
+    Object.assign(module.exports, {ProfileEditTabsCreator});
 }

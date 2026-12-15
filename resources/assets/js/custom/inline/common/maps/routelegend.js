@@ -1,6 +1,6 @@
 // @ts-nocheck
 /**
- * @typedef {Object} CommonMapsRoutelegendOptions
+ * @typedef {Object} CommonMapsRouteLegendOptions
  * @property {String} legendSelector The legend, which stays hidden while its manager draws no routes
  * @property {String} rowsSelector The list that gets one row per route
  * @property {String} differencesSelector The differences switch; absent in the compact legend
@@ -15,9 +15,9 @@
  * Picks up the manager the page set on the map before the legend activated; a page that makes its manager later
  * hands it over with {@see setRouteOverlayManager}.
  *
- * @property {CommonMapsRoutelegendOptions} options
+ * @property {CommonMapsRouteLegendOptions} options
  */
-class CommonMapsRoutelegend extends InlineCode {
+class CommonMapsRouteLegend extends InlineCode {
     constructor(id, bladePath, options) {
         super(id, bladePath, options);
 
@@ -113,7 +113,7 @@ class CommonMapsRoutelegend extends InlineCode {
             $(this).on('mouseenter', () => self._setHovered(publicKey))
                 .on('mouseleave', () => self._setHovered(null))
                 .on('focusin', (event) => {
-                    if (CommonMapsRoutelegend._isKeyboardFocus(event.target)) {
+                    if (CommonMapsRouteLegend._isKeyboardFocus(event.target)) {
                         self._setFocused(publicKey);
                     }
                 })
@@ -234,5 +234,5 @@ class CommonMapsRoutelegend extends InlineCode {
 // Guarded export for the test runner (Vitest). This is a no-op in the browser,
 // where `module` is undefined, so it does not affect the concatenated bundle.
 if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {CommonMapsRoutelegend});
+    Object.assign(module.exports, {CommonMapsRouteLegend});
 }

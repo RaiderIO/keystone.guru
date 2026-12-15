@@ -3,13 +3,13 @@ class RowElementKillZone extends RowElement {
 
     /**
      *
-     * @param {CommonMapsKillzonessidebar} killZonesSidebar
+     * @param {CommonMapsKillZonesSidebar} killZonesSidebar
      * @param {KillZone} killZone
      */
     constructor(killZonesSidebar, killZone) {
         super(killZonesSidebar, killZonesSidebar.options.edit ? 'map_killzonessidebar_killzone_row_edit_template' : 'map_killzonessidebar_killzone_row_view_template');
 
-        console.assert(killZonesSidebar instanceof CommonMapsKillzonessidebar, 'killZonesSidebar is not a CommonMapsKillzonessidebar', this);
+        console.assert(killZonesSidebar instanceof CommonMapsKillZonesSidebar, 'killZonesSidebar is not a CommonMapsKillZonesSidebar', this);
         console.assert(killZone instanceof KillZone, 'killZone is not a KillZone', this);
 
         /** @type Boolean */

@@ -1,6 +1,6 @@
 // @ts-nocheck
 /**
- @typedef {Object} CommonDungeonroutePickerOptions
+ @typedef {Object} CommonDungeonRoutePickerOptions
  @property {string} drawerSelector            The .offcanvas element of the drawer.
  @property {string|null} openButtonSelector   Clicking any matching element opens the drawer.
  @property {string} titleSearchSelector
@@ -44,7 +44,7 @@
  */
 
 /**
- @typedef {Object} CommonDungeonroutePickerResult
+ @typedef {Object} CommonDungeonRoutePickerResult
  @property {string[]} publicKeys
  @property {PickerDungeonRoute[]} dungeonRoutes  The listed routes the public keys were ticked on.
  @property {*} response                          What the action url answered; null when the drawer sent nothing.
@@ -53,12 +53,12 @@
 /**
  * Side drawer listing the source's routes, page by page, to tick and act on in one go. It knows nothing about
  * the target beyond the options: it fires `dungeonroutepicker:confirmed` on the drawer element (and calls every
- * onConfirmed() callback) with a CommonDungeonroutePickerResult, so the host can store the routes and show its
+ * onConfirmed() callback) with a CommonDungeonRoutePickerResult, so the host can store the routes and show its
  * toast.
  *
- * @property {CommonDungeonroutePickerOptions} options
+ * @property {CommonDungeonRoutePickerOptions} options
  */
-class CommonDungeonroutePicker extends SearchInlineBase {
+class CommonDungeonRoutePicker extends SearchInlineBase {
 
     constructor(id, bladePath, options) {
         super(new SearchHandlerDungeonRoutePicker(options), id, bladePath, options);
@@ -147,7 +147,7 @@ class CommonDungeonroutePicker extends SearchInlineBase {
     }
 
     /**
-     * Registers a callback called with a CommonDungeonroutePickerResult after every successful action.
+     * Registers a callback called with a CommonDungeonRoutePickerResult after every successful action.
      * @param {Function} callback
      */
     onConfirmed(callback) {
@@ -754,7 +754,7 @@ class CommonDungeonroutePicker extends SearchInlineBase {
         this._refreshRows();
         this._refreshSelection();
 
-        /** @type {CommonDungeonroutePickerResult} */
+        /** @type {CommonDungeonRoutePickerResult} */
         let result = {publicKeys: publicKeys, dungeonRoutes: dungeonRoutes, response: response};
         this.dialog.trigger('dungeonroutepicker:confirmed', [result]);
         this._onConfirmedCallbacks.forEach(callback => callback(result));
@@ -764,5 +764,5 @@ class CommonDungeonroutePicker extends SearchInlineBase {
 // Guarded export for the test runner (Vitest). This is a no-op in the browser,
 // where `module` is undefined, so it does not affect the concatenated bundle.
 if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {CommonDungeonroutePicker});
+    Object.assign(module.exports, {CommonDungeonRoutePicker});
 }

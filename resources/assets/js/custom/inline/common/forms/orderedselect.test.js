@@ -15,7 +15,7 @@ const Lang   = require('lang.js');
 const {InlineCode}    = require('../../inlinecode');
 globalThis.InlineCode = InlineCode;
 
-const {CommonFormsOrderedselect} = require('./orderedselect');
+const {CommonFormsOrderedSelect} = require('./orderedselect');
 
 const OPTIONS = {
     listSelector:      '#routes_list',
@@ -71,7 +71,7 @@ function itemHtml(id, name) {
         </li>`;
 }
 
-describe('CommonFormsOrderedselect', () => {
+describe('CommonFormsOrderedSelect', () => {
     let previousJquery;
     let previousLang;
 
@@ -101,7 +101,7 @@ describe('CommonFormsOrderedselect', () => {
                 <template id="routes_template">${itemHtml(0, '')}</template>
             </form>`;
 
-        new CommonFormsOrderedselect('routes', 'common/forms/orderedselect', OPTIONS).activate();
+        new CommonFormsOrderedSelect('routes', 'common/forms/orderedselect', OPTIONS).activate();
     });
 
     afterEach(() => {
@@ -331,7 +331,7 @@ describe('CommonFormsOrderedselect', () => {
     });
 });
 
-describe('CommonFormsOrderedselect in ajax mode', () => {
+describe('CommonFormsOrderedSelect in ajax mode', () => {
     let previousJquery;
     let previousLang;
     let control;
@@ -353,7 +353,7 @@ describe('CommonFormsOrderedselect in ajax mode', () => {
                 <template id="routes_template">${itemHtml(0, '')}</template>
             </div>`;
 
-        control = new CommonFormsOrderedselect('routes', 'common/forms/orderedselect', Object.assign({}, OPTIONS, {
+        control = new CommonFormsOrderedSelect('routes', 'common/forms/orderedselect', Object.assign({}, OPTIONS, {
             ajax:         true,
             rootSelector: '#routes',
             fullCount:    2,
@@ -471,7 +471,7 @@ describe('CommonFormsOrderedselect in ajax mode', () => {
     it('refresh_givenShowCountMaxFalse_showsTheBareCount', () => {
         // Arrange
         document.body.insertAdjacentHTML('beforeend', '<span id="routes_count"></span>');
-        control = new CommonFormsOrderedselect('routes', 'common/forms/orderedselect', Object.assign({}, OPTIONS, {
+        control = new CommonFormsOrderedSelect('routes', 'common/forms/orderedselect', Object.assign({}, OPTIONS, {
             ajax:         true,
             rootSelector: '#routes',
             showCountMax: false,
@@ -523,10 +523,10 @@ describe('CommonFormsOrderedselect in ajax mode', () => {
     /**
      * A control whose list (Bravo, Alpha) already holds more than its item max of 1, as legacy data can.
      *
-     * @returns {CommonFormsOrderedselect}
+     * @returns {CommonFormsOrderedSelect}
      */
     function overFullControl() {
-        let overFull = new CommonFormsOrderedselect('routes', 'common/forms/orderedselect', Object.assign({}, OPTIONS, {
+        let overFull = new CommonFormsOrderedSelect('routes', 'common/forms/orderedselect', Object.assign({}, OPTIONS, {
             ajax:         true,
             rootSelector: '#routes',
             fullCount:    2,
@@ -608,7 +608,7 @@ describe('CommonFormsOrderedselect in ajax mode', () => {
     });
 });
 
-describe('CommonFormsOrderedselect with Draggable', () => {
+describe('CommonFormsOrderedSelect with Draggable', () => {
     let previousJquery;
     let previousLang;
     let previousDraggable;
@@ -657,10 +657,10 @@ describe('CommonFormsOrderedselect with Draggable', () => {
 
     /**
      * @param {boolean} ajax
-     * @returns {CommonFormsOrderedselect}
+     * @returns {CommonFormsOrderedSelect}
      */
     function makeControl(ajax) {
-        const control = new CommonFormsOrderedselect('routes', 'common/forms/orderedselect', Object.assign({}, OPTIONS, {
+        const control = new CommonFormsOrderedSelect('routes', 'common/forms/orderedselect', Object.assign({}, OPTIONS, {
             ajax:         ajax,
             rootSelector: '#routes',
         }));

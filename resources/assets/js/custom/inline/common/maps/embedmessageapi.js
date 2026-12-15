@@ -1,6 +1,6 @@
 // @ts-nocheck
 /**
- * @typedef {Object} CommonMapsEmbedmessageapiOptions
+ * @typedef {Object} CommonMapsEmbedMessageApiOptions
  * @property {boolean} mdtStringCopyEnabled
  * @property {boolean} [compareEnabled] Whether the embed shows several routes, through the map's RouteOverlayManager
  */
@@ -20,9 +20,9 @@
  * The postMessage API through which the page embedding us drives the embed. Documented in
  * docs/developer/embed.md and docs/developer/embed_heatmap.md.
  *
- * @property {CommonMapsEmbedmessageapiOptions} options
+ * @property {CommonMapsEmbedMessageApiOptions} options
  */
-class CommonMapsEmbedmessageapi extends InlineCode {
+class CommonMapsEmbedMessageApi extends InlineCode {
 
     constructor(id, bladePath, options) {
         super(id, bladePath, options);
@@ -360,7 +360,7 @@ class CommonMapsEmbedmessageapi extends InlineCode {
      * @private
      */
     _setFilters(data) {
-        /** @type CommonMapsHeatmapsearchsidebar|InlineCode[] */
+        /** @type CommonMapsHeatmapSearchSidebar|InlineCode[] */
         let heatmapSearchSidebar = _inlineManager.getInlineCode('common/maps/heatmapsearchsidebar');
         if (!(heatmapSearchSidebar instanceof InlineCode)) {
             console.error('Unable to find sidebar!');
@@ -377,5 +377,5 @@ class CommonMapsEmbedmessageapi extends InlineCode {
 // Guarded export for the test runner (Vitest). This is a no-op in the browser,
 // where `module` is undefined, so it does not affect the concatenated bundle.
 if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {CommonMapsEmbedmessageapi});
+    Object.assign(module.exports, {CommonMapsEmbedMessageApi});
 }

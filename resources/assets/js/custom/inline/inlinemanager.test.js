@@ -1,15 +1,14 @@
 // ---------------------------------------------------------------------------
 // These files are concatenated into a bundle in the browser, so they reference
-// collaborators as bare globals. The inlinemanager.js uses `eval(className)` to
-// instantiate classes dynamically from the bladePath. To exercise InlineManager
-// in isolation:
+// collaborators as bare globals. InlineManager instantiates the class its registry
+// maps a bladePath to; in the browser that registry is INLINE_CODE_CLASSES from
+// inlineregistry.js. To exercise InlineManager in isolation:
 //
 //   1. Require inlinecode.js first; its guarded export makes InlineCode available,
 //      and we also put it on globalThis so inlinemanager.js can reference it as a
 //      bare global (as it does in the browser bundle).
 //   2. Require inlinemanager.js; its guarded export makes InlineManager available.
-//   3. Define minimal stub classes on globalThis for each bladePath used in tests,
-//      so that eval(className) inside init() can find them.
+//   3. Pass each manager a registry of minimal stub classes.
 // ---------------------------------------------------------------------------
 
 const {InlineCode}    = require('./inlinecode');
@@ -17,17 +16,25 @@ globalThis.InlineCode = InlineCode;
 
 const {InlineManager} = require('./inlinemanager');
 
-// Stub classes for bladePaths used across tests.
-// bladePath -> className: split by '/', capitalize first letter of each segment, join.
-// e.g. 'some/page' -> 'SomePage', 'dungeonroute/table' -> 'DungeonrouteTable'
-globalThis.SomePage          = class SomePage          extends InlineCode {};
-globalThis.ParentPage        = class ParentPage        extends InlineCode {};
-globalThis.ChildPage         = class ChildPage         extends InlineCode {};
-globalThis.DungeonrouteTable = class DungeonrouteTable extends InlineCode {};
-globalThis.ProfileView       = class ProfileView       extends InlineCode {};
-globalThis.SourcePage        = class SourcePage        extends InlineCode {};
-globalThis.FirstChild        = class FirstChild        extends InlineCode {};
-globalThis.SecondChild       = class SecondChild       extends InlineCode {};
+class SomePage extends InlineCode {}
+class ParentPage extends InlineCode {}
+class ChildPage extends InlineCode {}
+class DungeonRouteTable extends InlineCode {}
+class ProfileView extends InlineCode {}
+class SourcePage extends InlineCode {}
+class FirstChild extends InlineCode {}
+class SecondChild extends InlineCode {}
+
+const registry = Object.freeze({
+    'some/page': SomePage,
+    'parent/page': ParentPage,
+    'child/page': ChildPage,
+    'dungeonroute/table': DungeonRouteTable,
+    'profile/view': ProfileView,
+    'source/page': SourcePage,
+    'first/child': FirstChild,
+    'second/child': SecondChild,
+});
 
 beforeEach(() => {
     vi.spyOn(console, 'log').mockImplementation(() => {});
@@ -43,7 +50,7 @@ afterEach(() => {
 
 describe('InlineManager.init', () => {
     it('init_givenValidBladePath_returnsInlineCodeInstance', () => {
-        const manager = new InlineManager();
+        const manager = new InlineManager(registry);
 
         const options = {foo: 'bar'};
 
@@ -57,7 +64,7 @@ describe('InlineManager.init', () => {
     });
 
     it('init_givenPathDependency_registersDependencyMapping', () => {
-        const manager = new InlineManager();
+        const manager = new InlineManager(registry);
 
         manager.init('id-parent', 'parent/page', {});
         manager.init('id-child', 'child/page', {dependencies: ['parent/page']});
@@ -65,13 +72,40 @@ describe('InlineManager.init', () => {
         // Verify that the dependency mapping was recorded: parent/page -> [child/page]
         expect(manager._dependencies['parent/page']).toContain('child/page');
     });
+
+    it('init_givenUnregisteredBladePath_throws', () => {
+        const manager = new InlineManager(registry);
+
+        expect(() => manager.init('id1', 'unknown/page', {}))
+            .toThrow('No inline code class registered for unknown/page');
+        expect(manager.getInlineCodeById('id1')).toBeUndefined();
+    });
+
+    it('init_givenBladePathNamingAnInheritedProperty_throws', () => {
+        const manager = new InlineManager(registry);
+
+        expect(() => manager.init('id1', 'constructor', {}))
+            .toThrow('No inline code class registered for constructor');
+    });
+
+    it('init_givenNoRegistryArgument_usesInlineCodeClassesGlobal', () => {
+        globalThis.INLINE_CODE_CLASSES = {'global/page': SomePage};
+        try {
+            const manager = new InlineManager();
+
+            expect(manager._registry).toBe(globalThis.INLINE_CODE_CLASSES);
+            expect(manager.init('id1', 'global/page', {})).toBeInstanceOf(SomePage);
+        } finally {
+            delete globalThis.INLINE_CODE_CLASSES;
+        }
+    });
 });
 
 // ---------------------------------------------------------------------------
 
 describe('InlineManager.getInlineCode', () => {
     it('getInlineCode_givenBladePath_returnsSingleInstance', () => {
-        const manager = new InlineManager();
+        const manager = new InlineManager(registry);
         manager.init('id1', 'some/page', {});
 
         const result = manager.getInlineCode('some/page');
@@ -82,7 +116,7 @@ describe('InlineManager.getInlineCode', () => {
     });
 
     it('getInlineCode_givenBladePathWithMultipleInstances_returnsArray', () => {
-        const manager = new InlineManager();
+        const manager = new InlineManager(registry);
         manager.init('id1', 'some/page', {});
         manager.init('id-other', 'parent/page', {});
         manager.init('id2', 'some/page', {});
@@ -94,7 +128,7 @@ describe('InlineManager.getInlineCode', () => {
     });
 
     it('getInlineCode_givenUnknownBladePath_returnsEmptyArray', () => {
-        const manager = new InlineManager();
+        const manager = new InlineManager(registry);
         manager.init('id1', 'some/page', {});
 
         const result = manager.getInlineCode('unknown/path');
@@ -107,7 +141,7 @@ describe('InlineManager.getInlineCode', () => {
 
 describe('InlineManager.getInlineCodeById', () => {
     it('getInlineCodeById_givenKnownId_returnsInstance', () => {
-        const manager = new InlineManager();
+        const manager = new InlineManager(registry);
         manager.init('abc123', 'some/page', {});
 
         const result = manager.getInlineCodeById('abc123');
@@ -117,7 +151,7 @@ describe('InlineManager.getInlineCodeById', () => {
     });
 
     it('getInlineCodeById_givenUnknownId_returnsUndefined', () => {
-        const manager = new InlineManager();
+        const manager = new InlineManager(registry);
 
         const result = manager.getInlineCodeById('nonexistent');
 
@@ -129,7 +163,7 @@ describe('InlineManager.getInlineCodeById', () => {
 
 describe('InlineManager.activate', () => {
     it('activate_givenNoDependencies_activatesCode', () => {
-        const manager = new InlineManager();
+        const manager = new InlineManager(registry);
         manager.init('id1', 'some/page', {});
 
         manager.activate('id1');
@@ -138,14 +172,14 @@ describe('InlineManager.activate', () => {
     });
 
     it('activate_givenUnknownId_doesNotThrow', () => {
-        const manager = new InlineManager();
+        const manager = new InlineManager(registry);
 
         expect(() => manager.activate('nonexistent')).not.toThrow();
         expect(console.error).toHaveBeenCalledWith('Inline code for nonexistent not found!');
     });
 
     it('activate_givenPathDependencyNotYetActivated_doesNotActivateChild', () => {
-        const manager = new InlineManager();
+        const manager = new InlineManager(registry);
         manager.init('id-parent', 'parent/page', {});
         manager.init('id-child', 'child/page', {dependencies: ['parent/page']});
 
@@ -159,7 +193,7 @@ describe('InlineManager.activate', () => {
         // Regression test: before the fix in inlinemanager.js, the cascade passed
         // the child's bladePath to activate() instead of its UUID ID, causing
         // getInlineCodeById(bladePath) to return undefined and the child to never activate.
-        const manager = new InlineManager();
+        const manager = new InlineManager(registry);
         manager.init('id-table', 'dungeonroute/table', {});
         manager.init('id-view', 'profile/view', {dependencies: ['dungeonroute/table']});
 
@@ -170,7 +204,7 @@ describe('InlineManager.activate', () => {
     });
 
     it('activate_givenIdDependencyNotYetActivated_doesNotActivateChild', () => {
-        const manager = new InlineManager();
+        const manager = new InlineManager(registry);
         manager.init('id-parent', 'parent/page', {});
         manager.init('id-child', 'child/page', {dependenciesById: ['id-parent']});
 
@@ -181,7 +215,7 @@ describe('InlineManager.activate', () => {
     });
 
     it('activate_givenIdDependencyActivated_cascadesActivationToChildById', () => {
-        const manager = new InlineManager();
+        const manager = new InlineManager(registry);
         manager.init('id-parent', 'parent/page', {});
         manager.init('id-child', 'child/page', {dependenciesById: ['id-parent']});
 
@@ -192,7 +226,7 @@ describe('InlineManager.activate', () => {
     });
 
     it('activate_givenOnlyOneOfTwoPathDependenciesActivated_waitsForTheOther', () => {
-        const manager = new InlineManager();
+        const manager = new InlineManager(registry);
         manager.init('id-parent', 'parent/page', {});
         manager.init('id-source', 'source/page', {});
         manager.init('id-child', 'child/page', {dependencies: ['parent/page', 'source/page']});
@@ -206,7 +240,7 @@ describe('InlineManager.activate', () => {
     });
 
     it('activate_givenOnlyOneOfTwoIdDependenciesActivated_waitsForTheOther', () => {
-        const manager = new InlineManager();
+        const manager = new InlineManager(registry);
         manager.init('id-parent', 'parent/page', {});
         manager.init('id-source', 'source/page', {});
         manager.init('id-child', 'child/page', {dependenciesById: ['id-parent', 'id-source']});
@@ -220,7 +254,7 @@ describe('InlineManager.activate', () => {
     });
 
     it('activate_givenMultipleChildrenWaitingOnSameParent_activatesAllChildren', () => {
-        const manager = new InlineManager();
+        const manager = new InlineManager(registry);
         manager.init('id-source', 'source/page', {});
         manager.init('id-first',  'first/child',  {dependencies: ['source/page']});
         manager.init('id-second', 'second/child', {dependencies: ['source/page']});

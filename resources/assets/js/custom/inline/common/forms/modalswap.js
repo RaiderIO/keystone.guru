@@ -1,6 +1,6 @@
 // @ts-nocheck
 /**
- * @typedef {Object} CommonFormsModalswapOptions
+ * @typedef {Object} CommonFormsModalSwapOptions
  * @property {string} linkSelector The cross-link that should swap modals instead of navigating.
  * @property {string} fromModal    Selector of the modal the link lives in.
  * @property {string} toModal      Selector of the modal to open in its place.
@@ -12,9 +12,9 @@
  * throw away the page state (route being edited, live session presence) that the modal exists to
  * preserve in the first place.
  *
- * @property {CommonFormsModalswapOptions} options
+ * @property {CommonFormsModalSwapOptions} options
  */
-class CommonFormsModalswap extends InlineCode {
+class CommonFormsModalSwap extends InlineCode {
 
     activate() {
         super.activate();
@@ -51,5 +51,5 @@ class CommonFormsModalswap extends InlineCode {
 // Guarded export for the test runner (Vitest). This is a no-op in the browser,
 // where `module` is undefined, so it does not affect the concatenated bundle.
 if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {CommonFormsModalswap});
+    Object.assign(module.exports, {CommonFormsModalSwap});
 }

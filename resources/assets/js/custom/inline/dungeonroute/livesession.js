@@ -1,15 +1,15 @@
 // @ts-nocheck
 /**
- * @typedef {Object} DungeonrouteLivesessionOptions
+ * @typedef {Object} DungeonRouteLiveSessionOptions
  * @property {string} stopLiveSessionSelector
  * @property {string} stoppedContainerSelector
  * @property {string} countdownSelector
  */
 
 /**
- * @property {DungeonrouteLivesessionOptions} options
+ * @property {DungeonRouteLiveSessionOptions} options
  */
-class DungeonrouteLivesession extends InlineCode {
+class DungeonRouteLiveSession extends InlineCode {
 
     activate() {
 

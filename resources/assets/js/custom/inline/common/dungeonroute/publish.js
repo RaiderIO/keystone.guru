@@ -1,14 +1,14 @@
 // @ts-nocheck
 /**
- * @typedef {Object} CommonDungeonroutePublishOptions
+ * @typedef {Object} CommonDungeonRoutePublishOptions
  * @property {string} publishSelector The server-rendered common.forms.publishedstate select.
  * @property {string[]} publishStatesAvailable
  */
 
 /**
- * @property {CommonDungeonroutePublishOptions} options
+ * @property {CommonDungeonRoutePublishOptions} options
  */
-class CommonDungeonroutePublish extends InlineCode {
+class CommonDungeonRoutePublish extends InlineCode {
     activate() {
         super.activate();
 

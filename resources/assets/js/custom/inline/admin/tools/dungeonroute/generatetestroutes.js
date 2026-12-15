@@ -1,6 +1,6 @@
 // @ts-nocheck
 /**
- * @typedef {Object} AdminToolsDungeonrouteGeneratetestroutesOptions
+ * @typedef {Object} AdminToolsDungeonRouteGenerateTestRoutesOptions
  * @property {string} generateBatchUrl
  * @property {string} deleteBatchUrl
  * @property {number} maxCount
@@ -22,9 +22,9 @@
  */
 
 /**
- * @property {AdminToolsDungeonrouteGeneratetestroutesOptions} options
+ * @property {AdminToolsDungeonRouteGenerateTestRoutesOptions} options
  */
-class AdminToolsDungeonrouteGeneratetestroutes extends InlineCodeAjaxBatchProcessor {
+class AdminToolsDungeonRouteGenerateTestRoutes extends InlineCodeAjaxBatchProcessor {
 
     activate() {
         /** @type {'generate'|'delete'} */

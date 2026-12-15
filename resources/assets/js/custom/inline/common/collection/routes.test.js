@@ -1,7 +1,7 @@
 // ---------------------------------------------------------------------------
 // `routes.js` is concatenated into a bundle in the browser and references its
 // collaborators as bare globals. The ordered lists are the real
-// CommonFormsOrderedselect over jsdom markup, reached through a stubbed
+// CommonFormsOrderedSelect over jsdom markup, reached through a stubbed
 // `_inlineManager`; `$.ajax`, the route picker, Noty and the notifications are
 // replaced per test.
 // ---------------------------------------------------------------------------
@@ -12,7 +12,7 @@ const Lang   = require('lang.js');
 const {InlineCode}    = require('../../inlinecode');
 globalThis.InlineCode = InlineCode;
 
-const {CommonFormsOrderedselect} = require('../forms/orderedselect');
+const {CommonFormsOrderedSelect} = require('../forms/orderedselect');
 const {CommonCollectionRoutes}   = require('./routes');
 const {PickerDungeonRoute}       = require('../dungeonroute/pickerdungeonroute');
 
@@ -135,7 +135,7 @@ describe('CommonCollectionRoutes', () => {
 
         lists = {};
         ['slot_1', 'slot_2', 'off_pool'].forEach((prefix) => {
-            lists[`${prefix}_inline`] = new CommonFormsOrderedselect(`${prefix}_inline`, 'common/forms/orderedselect', orderedSelectOptions(prefix));
+            lists[`${prefix}_inline`] = new CommonFormsOrderedSelect(`${prefix}_inline`, 'common/forms/orderedselect', orderedSelectOptions(prefix));
             lists[`${prefix}_inline`].activate();
         });
 
@@ -170,7 +170,7 @@ describe('CommonCollectionRoutes', () => {
         // Re-parsing the markup drops the handlers the controller bound to it in beforeEach
         document.body.innerHTML = document.body.innerHTML;
         ['slot_1', 'slot_2', 'off_pool'].forEach((prefix) => {
-            lists[`${prefix}_inline`] = new CommonFormsOrderedselect(`${prefix}_inline`, 'common/forms/orderedselect', orderedSelectOptions(prefix));
+            lists[`${prefix}_inline`] = new CommonFormsOrderedSelect(`${prefix}_inline`, 'common/forms/orderedselect', orderedSelectOptions(prefix));
             lists[`${prefix}_inline`].activate();
         });
 

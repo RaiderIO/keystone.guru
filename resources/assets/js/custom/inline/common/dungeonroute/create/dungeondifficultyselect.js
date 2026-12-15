@@ -10,7 +10,7 @@
 /**
  * @property {CommonDungeonrouteCreateDungeondifficultySelectOptions} options
  */
-class CommonDungeonrouteCreateDungeondifficultyselect extends InlineCode {
+class CommonDungeonRouteCreateDungeonDifficultySelect extends InlineCode {
 
     activate() {
         super.activate();
@@ -59,5 +59,5 @@ class CommonDungeonrouteCreateDungeondifficultyselect extends InlineCode {
 // Guarded export for the test runner (Vitest). This is a no-op in the browser,
 // where `module` is undefined, so it does not affect the concatenated bundle.
 if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {CommonDungeonrouteCreateDungeondifficultyselect});
+    Object.assign(module.exports, {CommonDungeonRouteCreateDungeonDifficultySelect});
 }

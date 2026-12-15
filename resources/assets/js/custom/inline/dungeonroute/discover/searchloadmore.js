@@ -1,5 +1,5 @@
 /**
- * @typedef {Object} DungeonrouteDiscoverSearchloadmoreOptions
+ * @typedef {Object} DungeonRouteDiscoverSearchLoadMoreOptions
  * @property {string} routeContainerListSelector
  * @property {string} routeLoadMoreSelector
  * @property {string} loaderSelector
@@ -11,9 +11,9 @@
  */
 
 /**
- * @property {DungeonrouteDiscoverSearchloadmoreOptions} options
+ * @property {DungeonRouteDiscoverSearchLoadMoreOptions} options
  */
-class DungeonrouteDiscoverSearchloadmore extends InlineCode {
+class DungeonRouteDiscoverSearchLoadMore extends InlineCode {
 
     activate() {
         let self = this;

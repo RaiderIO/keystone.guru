@@ -17,9 +17,9 @@ globalThis.guardedAjaxClick = guardedAjaxClick;
 globalThis.getState = () => ({getMapContext: () => ({getPublicKey: () => 'abc'})});
 globalThis.Cookies = {get: () => null, set: () => undefined};
 
-const {CommonDungeonrouteSimulate} = require('./simulate');
+const {CommonDungeonRouteSimulate} = require('./simulate');
 
-describe('CommonDungeonrouteSimulate', () => {
+describe('CommonDungeonRouteSimulate', () => {
     let $button;
     let $raidBuffs;
     let $loader;
@@ -40,7 +40,7 @@ describe('CommonDungeonrouteSimulate', () => {
             return {};
         };
 
-        new CommonDungeonrouteSimulate('simulate', 'common.dungeonroute.simulate', {
+        new CommonDungeonRouteSimulate('simulate', 'common.dungeonroute.simulate', {
             keyLevelSelector: '#simulate_key_level',
             keyLevelMin: 2,
             keyLevelMax: 30,
@@ -109,7 +109,7 @@ describe('CommonDungeonrouteSimulate', () => {
 
 globalThis._ = require('lodash');
 
-describe('CommonDungeonrouteSimulate settings', () => {
+describe('CommonDungeonRouteSimulate settings', () => {
     let ajaxCalls;
     let storedCookies;
     let killZones;
@@ -127,10 +127,10 @@ describe('CommonDungeonrouteSimulate settings', () => {
 
     /**
      * @param {Object} options
-     * @returns {CommonDungeonrouteSimulate}
+     * @returns {CommonDungeonRouteSimulate}
      */
     function activateSimulate(options = {}) {
-        const simulate = new CommonDungeonrouteSimulate('simulate', 'common.dungeonroute.simulate', Object.assign({
+        const simulate = new CommonDungeonRouteSimulate('simulate', 'common.dungeonroute.simulate', Object.assign({
             keyLevelSelector: '#simulate_key_level',
             keyLevelMin: 2,
             keyLevelMax: 30,

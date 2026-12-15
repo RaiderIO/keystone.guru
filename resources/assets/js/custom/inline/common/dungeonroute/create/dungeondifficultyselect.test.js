@@ -1,5 +1,5 @@
 // ---------------------------------------------------------------------------
-// CommonDungeonrouteCreateDungeondifficultyselect is a global-script style class: it extends the
+// CommonDungeonRouteCreateDungeonDifficultySelect is a global-script style class: it extends the
 // bare global `InlineCode` and uses `$`/`jQuery`, `lang.get` (stubbed by test/setup.js to return the
 // translation key) and `refreshSelectPickers` (stubbed here with a spy - the real Tom Select
 // integration is exercised by the full-form integration suite at
@@ -18,7 +18,7 @@ globalThis.InlineCode = InlineCode;
 
 globalThis.refreshSelectPickers = vi.fn();
 
-const {CommonDungeonrouteCreateDungeondifficultyselect} = require('./dungeondifficultyselect');
+const {CommonDungeonRouteCreateDungeonDifficultySelect} = require('./dungeondifficultyselect');
 const {
     CLASSIC_DUNGEON_SSC_ID,
     CLASSIC_DUNGEON_TK_ID,
@@ -47,12 +47,12 @@ function buildDom(selectedDungeonId) {
 }
 
 /**
- * @returns {CommonDungeonrouteCreateDungeondifficultyselect}
+ * @returns {CommonDungeonRouteCreateDungeonDifficultySelect}
  */
 function buildAndActivate(selectedDungeonId) {
     buildDom(selectedDungeonId);
 
-    const code = new CommonDungeonrouteCreateDungeondifficultyselect('dungeondifficultyselect', 'common/dungeonroute/create/dungeondifficultyselect', {
+    const code = new CommonDungeonRouteCreateDungeonDifficultySelect('dungeondifficultyselect', 'common/dungeonroute/create/dungeondifficultyselect', {
         dungeonSelectSelector: '#dungeon_id_select',
         dungeonDifficultySelectSelector: '#dungeon_difficulty_select',
         dungeonDifficultySelectContainerSelector: '#dungeon_difficulty_select_container',
@@ -64,7 +64,7 @@ function buildAndActivate(selectedDungeonId) {
     return code;
 }
 
-describe('CommonDungeonrouteCreateDungeondifficultyselect.activate', () => {
+describe('CommonDungeonRouteCreateDungeonDifficultySelect.activate', () => {
     afterEach(() => {
         document.body.innerHTML = '';
         vi.clearAllMocks();

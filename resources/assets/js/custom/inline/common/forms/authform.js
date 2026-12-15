@@ -1,6 +1,6 @@
 // @ts-nocheck
 /**
- @typedef {Object} CommonFormsAuthformOptions
+ @typedef {Object} CommonFormsAuthFormOptions
  @property {string} formSelector
  @property {string|null} successUrl URL to navigate to on success instead of reloading the current
  page. Set by the blade when the current page is a guest-only page (anything behind the `guest`
@@ -12,9 +12,9 @@
  * form is in, instead of navigating to a full page and losing the user's page state (route being
  * edited, live session presence etc.).
  *
- * @property {CommonFormsAuthformOptions} options
+ * @property {CommonFormsAuthFormOptions} options
  */
-class CommonFormsAuthform extends InlineCode {
+class CommonFormsAuthForm extends InlineCode {
 
     activate() {
         super.activate();
@@ -149,5 +149,5 @@ class CommonFormsAuthform extends InlineCode {
 // Guarded export for the test runner (Vitest). This is a no-op in the browser,
 // where `module` is undefined, so it does not affect the concatenated bundle.
 if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {CommonFormsAuthform});
+    Object.assign(module.exports, {CommonFormsAuthForm});
 }

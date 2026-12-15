@@ -9,7 +9,7 @@ import {customScripts, libScriptsGlob} from './custom-scripts-order.mjs';
  * mix.babel).
  *
  * The inputs are global-scope scripts (bare top-level classes/functions, no modules) whose
- * concatenation order is load-bearing, and InlineManager instantiates classes via eval(className).
+ * concatenation order is load-bearing, and Blade calls into them by their global names.
  * The output must therefore stay a plain script, and top-level names must survive minification —
  * esbuild's transform API guarantees that: unlike its bundler, it never renames top-level symbols.
  *

@@ -1,4 +1,4 @@
-class DungeonrouteDiscoverDiscover extends InlineCode {
+class DungeonRouteDiscoverDiscover extends InlineCode {
 
     activate() {
         super.activate();

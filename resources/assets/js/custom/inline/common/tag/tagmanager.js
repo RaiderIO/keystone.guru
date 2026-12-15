@@ -1,4 +1,4 @@
-class CommonTagTagmanager extends InlineCode {
+class CommonTagTagManager extends InlineCode {
 
     constructor(options) {
         super(options);

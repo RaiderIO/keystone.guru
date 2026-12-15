@@ -2,7 +2,7 @@
 class PullWorkBench extends Signalable {
 
     /**
-     * @param {CommonMapsKillzonessidebar} killZonesSidebar
+     * @param {CommonMapsKillZonesSidebar} killZonesSidebar
      */
     constructor(killZonesSidebar) {
         super();

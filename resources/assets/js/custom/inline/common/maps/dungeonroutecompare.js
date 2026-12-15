@@ -1,6 +1,6 @@
 // @ts-nocheck
 /**
- * @typedef {Object} CommonMapsDungeonroutecompareOptions
+ * @typedef {Object} CommonMapsDungeonRouteCompareOptions
  * @property {Number} maxRoutes
  * @property {String[]} hiddenPublicKeys The routes that start switched off
  * @property {String|null} hiddenQueryParameter The query parameter of the page's URL that names the switched off
@@ -12,9 +12,9 @@
  * Draws every route of the page's {@see MapContextDungeonRouteCompare} as an overlay, through a
  * {@see RouteOverlayManager} it sets on the map for the legend to pick up.
  *
- * @property {CommonMapsDungeonroutecompareOptions} options
+ * @property {CommonMapsDungeonRouteCompareOptions} options
  */
-class CommonMapsDungeonroutecompare extends InlineCode {
+class CommonMapsDungeonRouteCompare extends InlineCode {
     constructor(id, bladePath, options) {
         super(id, bladePath, options);
 
@@ -72,7 +72,7 @@ class CommonMapsDungeonroutecompare extends InlineCode {
             .filter(overlay => !overlay.isVisible())
             .map(overlay => overlay.getPublicKey());
 
-        history.replaceState(history.state, '', CommonMapsDungeonroutecompare.getUrlWithHiddenPublicKeys(
+        history.replaceState(history.state, '', CommonMapsDungeonRouteCompare.getUrlWithHiddenPublicKeys(
             window.location.href,
             this.options.hiddenQueryParameter,
             hiddenPublicKeys,
@@ -104,5 +104,5 @@ class CommonMapsDungeonroutecompare extends InlineCode {
 // Guarded export for the test runner (Vitest). This is a no-op in the browser,
 // where `module` is undefined, so it does not affect the concatenated bundle.
 if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {CommonMapsDungeonroutecompare});
+    Object.assign(module.exports, {CommonMapsDungeonRouteCompare});
 }

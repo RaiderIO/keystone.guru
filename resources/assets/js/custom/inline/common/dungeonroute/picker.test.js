@@ -30,7 +30,7 @@ globalThis.SearchFilterTitle       = require('../search/filters/filterinputtextt
 globalThis.DrawerDialog            = require('../drawer/drawerdialog').DrawerDialog;
 globalThis.PickerDungeonRoute      = require('./pickerdungeonroute').PickerDungeonRoute;
 
-const {CommonDungeonroutePicker} = require('./picker');
+const {CommonDungeonRoutePicker} = require('./picker');
 
 const MESSAGES = {
     'en.js':       {
@@ -152,7 +152,7 @@ const MARKUP = `
                 <div id="picker_status"></div>
             </div>`;
 
-describe('CommonDungeonroutePicker', () => {
+describe('CommonDungeonRoutePicker', () => {
     let previousJquery;
     let previousBootstrap;
     const templatesDir = path.join(__dirname, '../../../../handlebars');
@@ -196,7 +196,7 @@ describe('CommonDungeonroutePicker', () => {
 
         document.body.innerHTML = MARKUP;
 
-        picker = new CommonDungeonroutePicker('picker', 'common/dungeonroute/picker', Object.assign({}, OPTIONS));
+        picker = new CommonDungeonRoutePicker('picker', 'common/dungeonroute/picker', Object.assign({}, OPTIONS));
         picker.activate();
     });
 
@@ -639,7 +639,7 @@ describe('CommonDungeonroutePicker', () => {
         });
 
         // Act
-        picker = new CommonDungeonroutePicker('picker', 'common/dungeonroute/picker', Object.assign({}, OPTIONS));
+        picker = new CommonDungeonRoutePicker('picker', 'common/dungeonroute/picker', Object.assign({}, OPTIONS));
         picker.activate();
         picker.reload();
 
@@ -738,7 +738,7 @@ describe('CommonDungeonroutePicker', () => {
 
     it('onCheckboxChanged_givenADungeonReachesMaxPerDungeon_disablesOnlyThatDungeonsRows', () => {
         // Arrange - 'existing' is already in for dungeon 3, so one more route of dungeon 3 fits
-        picker = new CommonDungeonroutePicker('picker', 'common/dungeonroute/picker', Object.assign({}, OPTIONS, {
+        picker = new CommonDungeonRoutePicker('picker', 'common/dungeonroute/picker', Object.assign({}, OPTIONS, {
             max:                null,
             maxPerDungeon:      2,
             existingDungeonIds: {existing: 3},
@@ -762,7 +762,7 @@ describe('CommonDungeonroutePicker', () => {
 
     it('setExistingPublicKeys_givenARouteOfAFullDungeonLeaves_makesThatDungeonsRowsTickableAgain', () => {
         // Arrange
-        picker = new CommonDungeonroutePicker('picker', 'common/dungeonroute/picker', Object.assign({}, OPTIONS, {
+        picker = new CommonDungeonRoutePicker('picker', 'common/dungeonroute/picker', Object.assign({}, OPTIONS, {
             max:                null,
             maxPerDungeon:      1,
             existingDungeonIds: {existing: 3},
@@ -814,7 +814,7 @@ describe('CommonDungeonroutePicker', () => {
     it('add_givenTicksFromAnEarlierPage_handsTheHostTheirRowsToo', () => {
         // Arrange
         document.body.innerHTML = MARKUP;
-        picker = new CommonDungeonroutePicker('picker', 'common/dungeonroute/picker', Object.assign({}, OPTIONS, {actionUrl: null}));
+        picker = new CommonDungeonRoutePicker('picker', 'common/dungeonroute/picker', Object.assign({}, OPTIONS, {actionUrl: null}));
         picker.activate();
         ajaxCalls.length = 0;
         picker.reload();
@@ -868,7 +868,7 @@ describe('CommonDungeonroutePicker', () => {
         // Arrange
         // A clean DOM, so only the drawer under test is bound to it
         document.body.innerHTML = MARKUP;
-        picker = new CommonDungeonroutePicker('picker', 'common/dungeonroute/picker', Object.assign({}, OPTIONS, {actionUrl: null}));
+        picker = new CommonDungeonRoutePicker('picker', 'common/dungeonroute/picker', Object.assign({}, OPTIONS, {actionUrl: null}));
         picker.activate();
         ajaxCalls.length = 0;
         picker.reload();
@@ -913,11 +913,11 @@ describe('CommonDungeonroutePicker', () => {
 
     /**
      * A drawer in delete mode, bound to a clean DOM so only it is bound to the markup.
-     * @returns {CommonDungeonroutePicker}
+     * @returns {CommonDungeonRoutePicker}
      */
     function deletePicker(overrides = {}) {
         document.body.innerHTML = MARKUP;
-        const deleteDrawer = new CommonDungeonroutePicker('picker', 'common/dungeonroute/picker',
+        const deleteDrawer = new CommonDungeonRoutePicker('picker', 'common/dungeonroute/picker',
             Object.assign({}, OPTIONS, {
                 actionKeyPrefix:    'dungeonroute_picker_delete',
                 actionUrl:          '/ajax/routes',

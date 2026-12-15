@@ -15,7 +15,7 @@ globalThis.InlineCode = InlineCode;
 
 globalThis.AddToCollectionRow = require('./addtocollectionrow').AddToCollectionRow;
 
-const {CommonCollectionAddtocollection} = require('./addtocollection');
+const {CommonCollectionAddToCollection} = require('./addtocollection');
 
 const MESSAGES = {
     'en.js':           {
@@ -76,7 +76,7 @@ function listResponse(collections, overrides = {}) {
     }, overrides);
 }
 
-describe('CommonCollectionAddtocollection', () => {
+describe('CommonCollectionAddToCollection', () => {
     let previousGlobals;
     let ajaxCalls;
     let toasts;
@@ -127,7 +127,7 @@ describe('CommonCollectionAddtocollection', () => {
                 <div id="new"></div>
             </div>`;
 
-        code = new CommonCollectionAddtocollection('add', 'common/collection/addtocollection', {
+        code = new CommonCollectionAddToCollection('add', 'common/collection/addtocollection', {
             triggerSelector:    '.add_trigger',
             modalSelector:      '#modal',
             statusSelector:     '#status',

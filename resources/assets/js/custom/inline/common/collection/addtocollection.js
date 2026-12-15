@@ -1,6 +1,6 @@
 // @ts-nocheck
 /**
- @typedef {Object} CommonCollectionAddtocollectionOptions
+ @typedef {Object} CommonCollectionAddToCollectionOptions
  @property {string} triggerSelector    Elements carrying a data-publickey that open the dialog for that route.
  @property {string} modalSelector
  @property {string} statusSelector
@@ -14,9 +14,9 @@
  * saves at once and shows a toast from which the change can be undone. Collections the route may not join are shown
  * disabled with the reason, and the dialog ends with "New collection with this route…".
  *
- * @property {CommonCollectionAddtocollectionOptions} options
+ * @property {CommonCollectionAddToCollectionOptions} options
  */
-class CommonCollectionAddtocollection extends InlineCode {
+class CommonCollectionAddToCollection extends InlineCode {
 
     constructor(id, bladePath, options) {
         super(id, bladePath, options);
@@ -259,5 +259,5 @@ class CommonCollectionAddtocollection extends InlineCode {
 // Guarded export for the test runner (Vitest). This is a no-op in the browser,
 // where `module` is undefined, so it does not affect the concatenated bundle.
 if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {CommonCollectionAddtocollection});
+    Object.assign(module.exports, {CommonCollectionAddToCollection});
 }

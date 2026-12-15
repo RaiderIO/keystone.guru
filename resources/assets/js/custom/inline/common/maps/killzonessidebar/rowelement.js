@@ -4,7 +4,7 @@ class RowElement extends Signalable {
     constructor(killZonesSidebar, handlebarsTemplate) {
         super();
 
-        /** @type {CommonMapsKillzonessidebar} */
+        /** @type {CommonMapsKillZonesSidebar} */
         this.killZonesSidebar = killZonesSidebar;
         this.handlebarsTemplate = handlebarsTemplate;
         // Shortcut

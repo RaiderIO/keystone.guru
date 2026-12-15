@@ -31,7 +31,7 @@ class TeamEdit extends InlineCode {
     constructor(id, bladePath, options) {
         super(id, bladePath, options);
         this._dt = null;
-        /** @type {CommonDungeonroutePicker|null} */
+        /** @type {CommonDungeonRoutePicker|null} */
         this._routePicker = null;
     }
 
@@ -128,7 +128,7 @@ class TeamEdit extends InlineCode {
      * The drawer's "Add routes" button opens it; the host owns the toast and Undo. The drawer's source
      * never lists routes that are on a team, and its max caps one add at what the endpoint accepts, so
      * every open after the first starts from a fresh page with nothing marked as already added.
-     * @param {CommonDungeonroutePicker} routePicker
+     * @param {CommonDungeonRoutePicker} routePicker
      * @private
      */
     _activateRoutePicker(routePicker) {

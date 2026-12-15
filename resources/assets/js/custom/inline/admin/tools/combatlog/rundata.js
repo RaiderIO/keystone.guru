@@ -1,5 +1,5 @@
 /**
- * @typedef {Object} AdminToolsCombatlogRundataOptions
+ * @typedef {Object} AdminToolsCombatLogRunDataOptions
  * @property {string} pruneBatchUrl
  * @property {string} seasonsFormSelector
  * @property {number} minId
@@ -17,9 +17,9 @@
  */
 
 /**
- * @property {AdminToolsCombatlogRundataOptions} options
+ * @property {AdminToolsCombatLogRunDataOptions} options
  */
-class AdminToolsCombatlogRundata extends InlineCodeAjaxBatchProcessor {
+class AdminToolsCombatLogRunData extends InlineCodeAjaxBatchProcessor {
 
     activate() {
         this._chunks       = [];

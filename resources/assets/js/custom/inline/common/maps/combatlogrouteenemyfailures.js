@@ -1,6 +1,6 @@
 // @ts-nocheck
 /**
- * @typedef {Object} CommonMapsCombatlogrouteenemyfailuresOptions
+ * @typedef {Object} CommonMapsCombatLogRouteEnemyFailuresOptions
  * @property {Number}   dungeonId
  * @property {Number}   mappingVersionId
  * @property {String}   pageUrl
@@ -20,9 +20,9 @@
  */
 
 /**
- * @property {CommonMapsCombatlogrouteenemyfailuresOptions} options
+ * @property {CommonMapsCombatLogRouteEnemyFailuresOptions} options
  */
-class CommonMapsCombatlogrouteenemyfailures extends SearchInlineBase {
+class CommonMapsCombatLogRouteEnemyFailures extends SearchInlineBase {
     constructor(id, bladePath, options) {
         super(new SearchHandlerCombatLogRouteEnemyFailures(options), id, bladePath, options);
 
@@ -243,5 +243,5 @@ class CommonMapsCombatlogrouteenemyfailures extends SearchInlineBase {
 // Guarded export for the test runner (Vitest). This is a no-op in the browser,
 // where `module` is undefined, so it does not affect the concatenated bundle.
 if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {CommonMapsCombatlogrouteenemyfailures});
+    Object.assign(module.exports, {CommonMapsCombatLogRouteEnemyFailures});
 }

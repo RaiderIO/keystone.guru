@@ -13,14 +13,14 @@ const jQuery = require('jquery');
 const {InlineCode}    = require('../../inlinecode');
 globalThis.InlineCode = InlineCode;
 
-const {CommonFormsPasswordinput} = require('./passwordinput');
+const {CommonFormsPasswordInput} = require('./passwordinput');
 
 const OPTIONS = {
     inputSelector:  '#register_password',
     toggleSelector: '#register_password_reveal',
 };
 
-describe('CommonFormsPasswordinput', () => {
+describe('CommonFormsPasswordInput', () => {
     let previousJquery;
 
     beforeEach(() => {
@@ -58,7 +58,7 @@ describe('CommonFormsPasswordinput', () => {
 
     it('_toggle_givenHiddenPassword_revealsItAndReportsPressed', () => {
         // Arrange
-        const passwordInput = new CommonFormsPasswordinput('test-id', 'common/forms/passwordinput', OPTIONS);
+        const passwordInput = new CommonFormsPasswordInput('test-id', 'common/forms/passwordinput', OPTIONS);
 
         // Act
         passwordInput._toggle();
@@ -69,7 +69,7 @@ describe('CommonFormsPasswordinput', () => {
 
     it('_toggle_givenRevealedPassword_hidesItAgain', () => {
         // Arrange
-        const passwordInput = new CommonFormsPasswordinput('test-id', 'common/forms/passwordinput', OPTIONS);
+        const passwordInput = new CommonFormsPasswordInput('test-id', 'common/forms/passwordinput', OPTIONS);
         passwordInput._toggle();
 
         // Act
@@ -81,7 +81,7 @@ describe('CommonFormsPasswordinput', () => {
 
     it('activate_givenClickOnToggle_togglesOnceNoMatterHowOftenActivated', () => {
         // Arrange - activating twice must not stack a second handler that undoes the first
-        const passwordInput = new CommonFormsPasswordinput('test-id', 'common/forms/passwordinput', OPTIONS);
+        const passwordInput = new CommonFormsPasswordInput('test-id', 'common/forms/passwordinput', OPTIONS);
         passwordInput.activate();
         passwordInput.activate();
 

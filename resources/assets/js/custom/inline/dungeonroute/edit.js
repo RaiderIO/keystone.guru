@@ -1,5 +1,5 @@
 /**
- * @typedef {Object} DungeonrouteEditOptions
+ * @typedef {Object} DungeonRouteEditOptions
  * @property {Object} dungeonroute
  * @property {number} levelMin
  * @property {number} levelMax
@@ -7,9 +7,9 @@
  */
 
 /**
- * @property {DungeonrouteEditOptions} options
+ * @property {DungeonRouteEditOptions} options
  */
-class DungeonrouteEdit extends InlineCode {
+class DungeonRouteEdit extends InlineCode {
 
     constructor(id, bladePath, options) {
         super(id, bladePath, options);

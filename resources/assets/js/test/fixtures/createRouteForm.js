@@ -392,22 +392,22 @@ function buildInlineOptions({
  * @param {Object} options - see buildInlineOptions()
  */
 function activateCreateRouteForm(form, options) {
-    // createroute.js/createroutetemporary.js reference CommonFormsCreatebase as a bare global (as in
+    // createroute.js/createroutetemporary.js reference CommonFormsCreateBase as a bare global (as in
     // the concatenated browser bundle), so it must be required and exposed before them.
-    const {CommonFormsCreatebase} = require('../../custom/inline/common/forms/createbase');
-    globalThis.CommonFormsCreatebase = CommonFormsCreatebase;
+    const {CommonFormsCreateBase} = require('../../custom/inline/common/forms/createbase');
+    globalThis.CommonFormsCreateBase = CommonFormsCreateBase;
 
     const {
-        CommonFormsCreateroute,
+        CommonFormsCreateRoute,
     } = require('../../custom/inline/common/forms/createroute');
     const {
-        CommonFormsCreateroutetemporary,
+        CommonFormsCreateRouteTemporary,
     } = require('../../custom/inline/common/forms/createroutetemporary');
     const {
-        CommonDungeonrouteCreateDungeondifficultyselect,
+        CommonDungeonRouteCreateDungeonDifficultySelect,
     } = require('../../custom/inline/common/dungeonroute/create/dungeondifficultyselect');
     const {
-        CommonDungeonrouteCreateDungeonstartselect,
+        CommonDungeonRouteCreateDungeonStartSelect,
     } = require('../../custom/inline/common/dungeonroute/create/dungeonstartselect');
     const {
         CommonGroupAffixes,
@@ -422,11 +422,11 @@ function activateCreateRouteForm(form, options) {
 
     const isTemporary = form.id === 'createroutetemporary_form';
 
-    const createbaseClass = isTemporary ? CommonFormsCreateroutetemporary : CommonFormsCreateroute;
+    const createbaseClass = isTemporary ? CommonFormsCreateRouteTemporary : CommonFormsCreateRoute;
     new createbaseClass('createbase', isTemporary ? 'common/forms/createroutetemporary' : 'common/forms/createroute', options.createbase).activate();
 
-    new CommonDungeonrouteCreateDungeondifficultyselect('dungeondifficultyselect', 'common/dungeonroute/create/dungeondifficultyselect', options.dungeondifficultyselect).activate();
-    new CommonDungeonrouteCreateDungeonstartselect('dungeonstartselect', 'common/dungeonroute/create/dungeonstartselect', options.dungeonstartselect).activate();
+    new CommonDungeonRouteCreateDungeonDifficultySelect('dungeondifficultyselect', 'common/dungeonroute/create/dungeondifficultyselect', options.dungeondifficultyselect).activate();
+    new CommonDungeonRouteCreateDungeonStartSelect('dungeonstartselect', 'common/dungeonroute/create/dungeonstartselect', options.dungeonstartselect).activate();
 
     if (form.querySelector('#route_select_affixes') !== null) {
         new CommonGroupAffixes('affixes', 'common/group/affixes', options.affixes).activate();

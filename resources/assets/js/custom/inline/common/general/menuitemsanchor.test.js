@@ -1,5 +1,5 @@
 // ---------------------------------------------------------------------------
-// CommonGeneralMenuitemsanchor is a global-script style class: it extends the
+// CommonGeneralMenuItemsAnchor is a global-script style class: it extends the
 // bare global `InlineCode` and uses `$` (jQuery) and `bootstrap` at runtime. To
 // exercise activate() in isolation:
 //
@@ -31,7 +31,7 @@ globalThis.bootstrap = {
     },
 };
 
-const {CommonGeneralMenuitemsanchor} = require('./menuitemsanchor');
+const {CommonGeneralMenuItemsAnchor} = require('./menuitemsanchor');
 
 function buildTabbedDom() {
     document.body.innerHTML = `
@@ -46,7 +46,7 @@ function buildTabbedDom() {
     `;
 }
 
-describe('CommonGeneralMenuitemsanchor.activate', () => {
+describe('CommonGeneralMenuItemsAnchor.activate', () => {
     beforeEach(() => {
         shownTabs = [];
     });
@@ -63,7 +63,7 @@ describe('CommonGeneralMenuitemsanchor.activate', () => {
         buildTabbedDom();
         history.replaceState(undefined, undefined, '#account');
         const getOrCreateInstanceSpy = vi.spyOn(globalThis.bootstrap.Tab, 'getOrCreateInstance');
-        const code = new CommonGeneralMenuitemsanchor('id', 'common/general/menuitemsanchor', {});
+        const code = new CommonGeneralMenuItemsAnchor('id', 'common/general/menuitemsanchor', {});
 
         // Act
         code.activate();
@@ -79,7 +79,7 @@ describe('CommonGeneralMenuitemsanchor.activate', () => {
         document.body.insertAdjacentHTML('beforeend', '<a href="">Reload</a>');
         expect(window.location.hash).toBe('');
         const getOrCreateInstanceSpy = vi.spyOn(globalThis.bootstrap.Tab, 'getOrCreateInstance');
-        const code = new CommonGeneralMenuitemsanchor('id', 'common/general/menuitemsanchor', {});
+        const code = new CommonGeneralMenuItemsAnchor('id', 'common/general/menuitemsanchor', {});
 
         // Act
         code.activate();
@@ -92,7 +92,7 @@ describe('CommonGeneralMenuitemsanchor.activate', () => {
         // Arrange
         buildTabbedDom();
         const replaceStateSpy = vi.spyOn(history, 'replaceState');
-        const code = new CommonGeneralMenuitemsanchor('id', 'common/general/menuitemsanchor', {});
+        const code = new CommonGeneralMenuItemsAnchor('id', 'common/general/menuitemsanchor', {});
         code.activate();
 
         // Act
@@ -109,7 +109,7 @@ describe('CommonGeneralMenuitemsanchor.activate', () => {
         // history.replaceState path is used instead.
         buildTabbedDom();
         const replaceStateSpy = vi.spyOn(history, 'replaceState');
-        const code = new CommonGeneralMenuitemsanchor('id', 'common/general/menuitemsanchor', {});
+        const code = new CommonGeneralMenuItemsAnchor('id', 'common/general/menuitemsanchor', {});
         code.activate();
 
         const historyLength = history.length;
@@ -127,7 +127,7 @@ describe('CommonGeneralMenuitemsanchor.activate', () => {
         // Arrange
         buildTabbedDom();
         const replaceStateSpy = vi.spyOn(history, 'replaceState');
-        const code = new CommonGeneralMenuitemsanchor('id', 'common/general/menuitemsanchor', {});
+        const code = new CommonGeneralMenuItemsAnchor('id', 'common/general/menuitemsanchor', {});
         code.activate();
         code.activate();
 
@@ -142,7 +142,7 @@ describe('CommonGeneralMenuitemsanchor.activate', () => {
         // Arrange
         buildTabbedDom();
         history.replaceState(undefined, undefined, '#account');
-        const code = new CommonGeneralMenuitemsanchor('id', 'common/general/menuitemsanchor', {});
+        const code = new CommonGeneralMenuItemsAnchor('id', 'common/general/menuitemsanchor', {});
 
         // Act
         code.activate();
@@ -155,7 +155,7 @@ describe('CommonGeneralMenuitemsanchor.activate', () => {
         // Arrange
         buildTabbedDom();
         history.replaceState(undefined, undefined, '#billing');
-        const code = new CommonGeneralMenuitemsanchor('id', 'common/general/menuitemsanchor', {});
+        const code = new CommonGeneralMenuItemsAnchor('id', 'common/general/menuitemsanchor', {});
 
         // Act
         code.activate();
