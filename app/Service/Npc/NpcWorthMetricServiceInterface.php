@@ -17,8 +17,9 @@ interface NpcWorthMetricServiceInterface
     public function buildAll(?Dungeon $dungeon = null): Collection;
 
     /**
-     * Replaces the dungeon's npc_worth_metrics rows with the sums of its worth observations, one row per NPC id and
-     * key level bracket. A dungeon without observations in any bracket ends up with no rows.
+     * Replaces the dungeon's npc_worth_metrics rows with the sums of its worth observations, one row per season, NPC id
+     * and key level bracket of that season. A run whose season cannot be told is left out. A dungeon without
+     * observations in any bracket ends up with no rows.
      */
     public function buildDungeon(int $dungeonId): NpcWorthMetricBuildResult;
 }

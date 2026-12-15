@@ -2,12 +2,16 @@
 
 namespace Tests\Feature\App\Service\Npc;
 
+use App\Models\AffixGroup\AffixGroup;
 use App\Models\CombatLog\CombatLogNpcWorthObservation;
 use App\Models\CombatLog\CombatLogPullObservation;
+use App\Models\GameServerRegion;
 use App\Models\Npc\NpcClassification;
 use App\Models\Npc\NpcWorthMetric;
+use App\Models\Season;
 use App\Service\Npc\NpcWorthMetricServiceInterface;
 use App\Service\Npc\NpcWorthScoreServiceInterface;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -29,7 +33,19 @@ final class NpcWorthMetricServiceTest extends PublicTestCase
 
     private const int EMPTY_DUNGEON_ID = 999_999_502;
 
+    /** A dungeon of both {@see Season::SEASON_TWW_S2} and {@see Season::SEASON_TWW_S3} */
+    private const int RECYCLED_DUNGEON_ID = 112;
+
+    private const string RECYCLED_RUN_KEY_PREFIX = 'run:test_npc_worth_recycled_';
+
     private int $runId = 0;
+
+    private int $affixGroupId;
+
+    private int $otherSeasonAffixGroupId;
+
+    /** @var array<int, list<int>|null> season id => its brackets before the test */
+    private array $originalSeasonBrackets = [];
 
     #[\Override]
     protected function setUp(): void
@@ -37,6 +53,9 @@ final class NpcWorthMetricServiceTest extends PublicTestCase
         parent::setUp();
 
         config(['keystoneguru.combat_log_worth_observations.metrics.key_level_brackets' => [2, 7, 12, 16, 20]]);
+
+        $this->affixGroupId            = $this->getFirstAffixGroupId(Season::SEASON_TWW_S3);
+        $this->otherSeasonAffixGroupId = $this->getFirstAffixGroupId(Season::SEASON_MIDNIGHT_S1);
     }
 
     #[\Override]
@@ -46,6 +65,11 @@ final class NpcWorthMetricServiceTest extends PublicTestCase
             CombatLogNpcWorthObservation::query()->where('dungeon_id', self::DUNGEON_ID)->delete();
             CombatLogPullObservation::query()->where('dungeon_id', self::DUNGEON_ID)->delete();
             NpcWorthMetric::query()->whereIn('dungeon_id', [self::DUNGEON_ID, self::EMPTY_DUNGEON_ID])->delete();
+            CombatLogNpcWorthObservation::query()->where('run_key', 'like', sprintf('%s%%', self::RECYCLED_RUN_KEY_PREFIX))->delete();
+            NpcWorthMetric::query()->where('dungeon_id', self::RECYCLED_DUNGEON_ID)->whereIn('npc_id', [self::NPC_ID])->delete();
+            foreach ($this->originalSeasonBrackets as $seasonId => $brackets) {
+                Season::query()->whereKey($seasonId)->update(['npc_worth_key_level_brackets' => $brackets === null ? null : json_encode($brackets)]);
+            }
         } finally {
             parent::tearDown();
         }
@@ -291,6 +315,115 @@ final class NpcWorthMetricServiceTest extends PublicTestCase
     }
 
     #[Test]
+    public function buildDungeon_givenOneDungeonInTwoSeasonsAtOverlappingKeyLevels_buildsSeparateMetricsPerSeason(): void
+    {
+        // Arrange
+        $this->observeRun(10, [self::NPC_ID => ['player_deaths' => 1]]);
+        $this->observeRun(11, [self::NPC_ID => ['player_deaths' => 1]]);
+        $this->observeRun(10, [self::NPC_ID => ['player_deaths' => 5, 'affix_group_id' => $this->otherSeasonAffixGroupId]]);
+
+        // Act
+        $result = $this->getService()->buildDungeon(self::DUNGEON_ID);
+
+        // Assert
+        $this->assertSame(3, $result->runCount);
+        $this->assertSame(
+            [[Season::SEASON_TWW_S3, 7, 2, 2], [Season::SEASON_MIDNIGHT_S1, 7, 1, 5]],
+            $this->getRows()
+                ->sortBy('season_id')
+                ->map(static fn(NpcWorthMetric $row) => [$row->season_id, $row->key_level_min, $row->run_count, $row->player_deaths])
+                ->values()
+                ->all(),
+        );
+    }
+
+    #[Test]
+    public function buildDungeon_givenASeasonWithItsOwnBrackets_usesThemOverTheDefault(): void
+    {
+        // Arrange
+        $this->setSeasonBrackets(Season::SEASON_TWW_S3, [10, 2]);
+        foreach ([9, 10, 25] as $keyLevel) {
+            $this->observeRun($keyLevel, [self::NPC_ID => []]);
+        }
+
+        // Act
+        $this->getService()->buildDungeon(self::DUNGEON_ID);
+
+        // Assert
+        $this->assertSame(
+            [[2, 9, 1], [10, null, 2]],
+            $this->getRows()->map(static fn(NpcWorthMetric $row) => [$row->key_level_min, $row->key_level_max, $row->run_count])->all(),
+        );
+    }
+
+    #[Test]
+    public function buildDungeon_givenABracketChangeBeforeARebuild_replacesTheOldBracketRows(): void
+    {
+        // Arrange
+        $this->observeRun(8, [self::NPC_ID => []]);
+        $this->getService()->buildDungeon(self::DUNGEON_ID);
+        $this->assertSame([7], $this->getRows()->pluck('key_level_min')->all());
+        $this->setSeasonBrackets(Season::SEASON_TWW_S3, [2, 10]);
+
+        // Act
+        $this->getService()->buildDungeon(self::DUNGEON_ID);
+
+        // Assert
+        $this->assertSame([2], $this->getRows()->pluck('key_level_min')->all());
+    }
+
+    #[Test]
+    public function buildDungeon_givenRunsWithoutAnAffixGroup_attributesThemToTheDungeonsSeasonRunningWhenTheyWereStored(): void
+    {
+        // Arrange
+        $region = GameServerRegion::getDefaultRegion();
+        $tww2   = Season::query()->findOrFail(Season::SEASON_TWW_S2)->start($region);
+        $tww3   = Season::query()->findOrFail(Season::SEASON_TWW_S3)->start($region);
+        $mn1    = Season::query()->findOrFail(Season::SEASON_MIDNIGHT_S1)->start($region);
+        foreach (['tww2' => $tww2, 'tww3' => $tww3, 'mn1' => $mn1] as $name => $seasonStart) {
+            CombatLogNpcWorthObservation::factory()->create([
+                'dungeon_id'      => self::RECYCLED_DUNGEON_ID,
+                'npc_id'          => self::NPC_ID,
+                'run_key'         => sprintf('%s%s', self::RECYCLED_RUN_KEY_PREFIX, $name),
+                'combat_log_path' => sprintf('/tmp/%s%s_segment_1.txt', self::RECYCLED_RUN_KEY_PREFIX, $name),
+                'key_level'       => 10,
+                'affix_group_id'  => null,
+                'created_at'      => Carbon::instance($seasonStart)->addDays(7),
+            ]);
+        }
+
+        // Act
+        $result = $this->getService()->buildDungeon(self::RECYCLED_DUNGEON_ID);
+
+        // Assert
+        $this->assertSame(2, $result->runCount);
+        $this->assertSame(
+            [Season::SEASON_TWW_S2, Season::SEASON_TWW_S3],
+            NpcWorthMetric::query()
+                ->where('dungeon_id', self::RECYCLED_DUNGEON_ID)
+                ->where('npc_id', self::NPC_ID)
+                ->orderBy('season_id')
+                ->pluck('season_id')
+                ->all(),
+        );
+    }
+
+    #[Test]
+    public function buildDungeon_givenARunOfNoKnownSeason_leavesItOut(): void
+    {
+        // Arrange
+        $this->observeRun(10, [self::NPC_ID => []]);
+        $this->observeRun(10, [self::NPC_ID => ['affix_group_id' => null]]);
+
+        // Act
+        $result = $this->getService()->buildDungeon(self::DUNGEON_ID);
+
+        // Assert
+        $this->assertSame(1, $result->runCount);
+        $this->assertSame([1], $this->getRows()->pluck('run_count')->all());
+    }
+
+    #[Test]
     #[DataProvider('dungeonWithAndWithoutRunsProvider')]
     public function buildDungeon_givenADungeon_dropsItsCachedMapContextScores(bool $withRun): void
     {
@@ -315,6 +448,27 @@ final class NpcWorthMetricServiceTest extends PublicTestCase
             'with runs'    => [true],
             'without runs' => [false],
         ];
+    }
+
+    private function getFirstAffixGroupId(int $seasonId): int
+    {
+        $affixGroupId = AffixGroup::query()->where('season_id', $seasonId)->orderBy('id')->value('id');
+        $this->assertNotNull($affixGroupId, sprintf('The seeded test database holds no affix group of season %d', $seasonId));
+
+        return (int)$affixGroupId;
+    }
+
+    /**
+     * @param list<int> $brackets
+     */
+    private function setSeasonBrackets(int $seasonId, array $brackets): void
+    {
+        $season = Season::query()->findOrFail($seasonId);
+        if (!array_key_exists($seasonId, $this->originalSeasonBrackets)) {
+            $this->originalSeasonBrackets[$seasonId] = $season->npc_worth_key_level_brackets;
+        }
+
+        $season->update(['npc_worth_key_level_brackets' => $brackets]);
     }
 
     private function getRow(int $npcId): NpcWorthMetric
@@ -356,6 +510,7 @@ final class NpcWorthMetricServiceTest extends PublicTestCase
                 'run_key'         => $runKey,
                 'combat_log_path' => sprintf('/tmp/%s_segment_1.txt', $runKey),
                 'key_level'       => $keyLevel,
+                'affix_group_id'  => $this->affixGroupId,
             ], $attributes));
         }
 
@@ -375,6 +530,7 @@ final class NpcWorthMetricServiceTest extends PublicTestCase
                 'combat_log_path' => sprintf('/tmp/%s', $fileName),
                 'run_index'       => $runIndex,
                 'key_level'       => $keyLevel,
+                'affix_group_id'  => $this->affixGroupId,
             ], $attributes));
         }
     }
@@ -393,6 +549,7 @@ final class NpcWorthMetricServiceTest extends PublicTestCase
             'run_index'       => 0,
             'pull_index'      => $pullIndex,
             'key_level'       => $keyLevel,
+            'affix_group_id'  => $this->affixGroupId,
             'npcs'            => $npcs,
         ]);
     }

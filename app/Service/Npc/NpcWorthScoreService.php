@@ -5,14 +5,17 @@ namespace App\Service\Npc;
 use App\Logic\NpcWorth\NpcWorthScoreCalculator;
 use App\Models\Dungeon;
 use App\Models\Enemy;
+use App\Models\GameServerRegion;
 use App\Models\Mapping\MappingVersion;
 use App\Models\Npc\Npc;
 use App\Models\Npc\NpcEnemyForces;
 use App\Models\Npc\NpcWorthMetric;
+use App\Models\Season;
 use App\Repositories\Interfaces\Npc\NpcWorthMetricRepositoryInterface;
 use App\Service\Cache\CacheServiceInterface;
 use App\Service\Npc\Dtos\NpcWorthScore;
 use App\Service\Npc\Logging\NpcWorthScoreServiceLoggingInterface;
+use App\Service\Season\SeasonServiceInterface;
 use Illuminate\Support\Collection;
 use Throwable;
 
@@ -21,13 +24,20 @@ class NpcWorthScoreService implements NpcWorthScoreServiceInterface
     public function __construct(
         private readonly NpcWorthMetricRepositoryInterface    $npcWorthMetricRepository,
         private readonly CacheServiceInterface                $cacheService,
+        private readonly SeasonServiceInterface               $seasonService,
         private readonly NpcWorthScoreServiceLoggingInterface $log,
     ) {
     }
 
     public function getScoresForDungeon(Dungeon $dungeon, ?MappingVersion $mappingVersion = null): Collection
     {
-        $metrics = $this->npcWorthMetricRepository->getForDungeon($dungeon->id, $this->getMinRuns());
+        $season = $this->getSeasonForDungeon($dungeon);
+        if ($season === null) {
+            return collect();
+        }
+
+        $metrics = $this->npcWorthMetricRepository->getForDungeon($dungeon->id, $season->id, $this->getMinRuns())
+            ->each(static fn(NpcWorthMetric $metric) => $metric->setRelation('season', $season));
 
         return $metrics->isEmpty()
             ? collect()
@@ -44,7 +54,7 @@ class NpcWorthScoreService implements NpcWorthScoreServiceInterface
                 $dungeon     = $firstMetric->getRelation('dungeon');
 
                 if (!$dungeon instanceof Dungeon) {
-                    return $this->createCalculator(null)->calculate($dungeonMetrics);
+                    return collect();
                 }
 
                 return $this->getScoresForDungeon($dungeon)
@@ -74,6 +84,11 @@ class NpcWorthScoreService implements NpcWorthScoreServiceInterface
 
             return [];
         }
+    }
+
+    public function getSeasonForDungeon(Dungeon $dungeon): ?Season
+    {
+        return $this->seasonService->getActiveSeasonForDungeon($dungeon, GameServerRegion::getDefaultRegion());
     }
 
     public function forgetMapContextScores(int $dungeonId): void
