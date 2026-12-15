@@ -142,7 +142,8 @@ if (is_string($compendiumGameVersion)) {
 }
 $compendiumGameVersion = $compendiumGameVersion instanceof GameVersion ? $compendiumGameVersion : $currentUserGameVersion;
 $compendiumContextDungeon = app(RequestViewContextInterface::class)->getCurrentDungeonContext();
-$compendiumContextDungeonShown = $compendiumContextDungeon->isShownInGameVersion($compendiumGameVersion);
+// The context dungeon is one of the visitor's own game version; on another version's page its index picks one
+$compendiumContextDungeonShown = $compendiumGameVersion->id === $currentUserGameVersion->id;
 $compendiumEntries        = [
     [
         'route'       => route('compendium.index', ['gameVersion' => $compendiumGameVersion]),

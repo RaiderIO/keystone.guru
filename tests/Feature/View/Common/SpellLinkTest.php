@@ -28,6 +28,7 @@ final class SpellLinkTest extends PublicTestCase
 
             // Assert
             $this->assertStringContainsString('data-spell-tooltip', $result);
+            $this->assertStringContainsString(url(sprintf('/compendium/retail/spell/%d', self::SPELL_ID)), $result);
             $this->assertStringContainsString('Slams the ground for 8 sec.', $result);
             $this->assertStringNotContainsString('data-wowhead', $result);
         } finally {
