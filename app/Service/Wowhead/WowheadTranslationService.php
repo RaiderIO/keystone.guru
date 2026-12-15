@@ -175,11 +175,11 @@ class WowheadTranslationService implements WowheadTranslationServiceInterface
 
             $result = [];
             foreach (self::LOCALE_URL_MAPPING as $locale => $wowheadLocale) {
-                $this->log->getDungeonNamesLocaleStart($locale);
+                $this->log->getDungeonNamesLocaleStart(locale: $locale);
 
                 try {
                     $url = sprintf('https://wowhead.com/%szones/instances', $wowheadLocale);
-                    $this->log->getDungeonNamesWowheadUrl($url);
+                    $this->log->getDungeonNamesWowheadUrl(url: $url);
 
                     $response = $this->curlGet($url, [CURLOPT_USERAGENT => self::ZONE_PAGE_USER_AGENT]);
 
@@ -207,7 +207,7 @@ class WowheadTranslationService implements WowheadTranslationServiceInterface
                             if ($dungeon) {
                                 $result[$locale][$dungeon->id] = $dungeonData['name'];
 
-                                $this->log->getDungeonNamesSetDungeonName($dungeon->key, $dungeonData['name']);
+                                $this->log->getDungeonNamesSetDungeonName(dungeon: $dungeon->key, localizedName: $dungeonData['name']);
                             }
                         }
 

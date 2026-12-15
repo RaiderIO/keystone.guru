@@ -36,13 +36,13 @@ class WagoToolsService implements WagoToolsServiceInterface
         $builds = $this->fetchBuilds();
 
         if ($builds === null) {
-            $this->log->getLatestBuildRequestFailed($product);
+            $this->log->getLatestBuildRequestFailed(product: $product);
 
             return null;
         }
 
         if (!isset($builds[$product]) || !is_array($builds[$product])) {
-            $this->log->getLatestBuildUnknownProduct($product);
+            $this->log->getLatestBuildUnknownProduct(product: $product);
 
             return null;
         }
@@ -51,7 +51,7 @@ class WagoToolsService implements WagoToolsServiceInterface
         $latestBuild = $builds[$product][0]['version'] ?? null;
 
         if (!is_string($latestBuild) || preg_match(self::BUILD_PATTERN, $latestBuild) !== 1) {
-            $this->log->getLatestBuildInvalidResponse($product);
+            $this->log->getLatestBuildInvalidResponse(product: $product);
 
             return null;
         }
@@ -64,7 +64,7 @@ class WagoToolsService implements WagoToolsServiceInterface
         $builds = $this->fetchBuilds();
 
         if ($builds === null) {
-            $this->log->getBuildReleasedAtRequestFailed($product, $build);
+            $this->log->getBuildReleasedAtRequestFailed(product: $product, build: $build);
 
             return null;
         }
@@ -80,13 +80,13 @@ class WagoToolsService implements WagoToolsServiceInterface
                 // wago.tools reports the moment the build appeared on the CDN, in UTC
                 return is_string($createdAt) ? Carbon::createFromFormat(self::BUILD_CREATED_AT_FORMAT, $createdAt, 'UTC') : null;
             } catch (InvalidFormatException) {
-                $this->log->getBuildReleasedAtInvalidResponse($product, $build);
+                $this->log->getBuildReleasedAtInvalidResponse(product: $product, build: $build);
 
                 return null;
             }
         }
 
-        $this->log->getBuildReleasedAtNotFound($product, $build);
+        $this->log->getBuildReleasedAtNotFound(product: $product, build: $build);
 
         return null;
     }
@@ -104,7 +104,7 @@ class WagoToolsService implements WagoToolsServiceInterface
         $targetFile = $this->getTableCsvTargetPath($table, $build, $locale);
 
         if (file_exists($targetFile) && filesize($targetFile) > 0) {
-            $this->log->getTableCsvPathCacheHit($table, $build);
+            $this->log->getTableCsvPathCacheHit(table: $table, build: $build);
 
             return $targetFile;
         }
@@ -119,7 +119,7 @@ class WagoToolsService implements WagoToolsServiceInterface
         $temporaryFile = sprintf('%s.download', $targetFile);
 
         try {
-            $this->log->downloadTableStart($table, $build);
+            $this->log->downloadTableStart(table: $table, build: $build);
 
             if (!$this->curlDownloadToFile(sprintf(self::TABLE_CSV_URL, $table, $build, $locale->value), $temporaryFile)) {
                 throw new WagoToolsDownloadException(sprintf('Unable to download DB2 table %s for build %s', $table, $build));
@@ -174,7 +174,7 @@ class WagoToolsService implements WagoToolsServiceInterface
     public function getIconFileNamesByFileDataIds(array $fileDataIds, string $build): array
     {
         try {
-            $this->log->getIconFileNamesByFileDataIdsStart(count($fileDataIds));
+            $this->log->getIconFileNamesByFileDataIdsStart(fileDataIdCount: count($fileDataIds));
 
             if ($fileDataIds === []) {
                 return [];
@@ -201,7 +201,7 @@ class WagoToolsService implements WagoToolsServiceInterface
 
             foreach ($fileDataIds as $fileDataId) {
                 if (!isset($result[$fileDataId])) {
-                    $this->log->getIconFileNamesByFileDataIdsNotFound($fileDataId);
+                    $this->log->getIconFileNamesByFileDataIdsNotFound(fileDataId: $fileDataId);
                 }
             }
 
@@ -281,7 +281,7 @@ class WagoToolsService implements WagoToolsServiceInterface
             $httpCode = (int)curl_getinfo($curlHandle, CURLINFO_RESPONSE_CODE);
 
             if (!$success || $httpCode < 200 || $httpCode >= 300) {
-                $this->log->downloadTableFailed($url, $httpCode, curl_error($curlHandle));
+                $this->log->downloadTableFailed(url: $url, httpCode: $httpCode, curlError: curl_error($curlHandle));
 
                 return false;
             }

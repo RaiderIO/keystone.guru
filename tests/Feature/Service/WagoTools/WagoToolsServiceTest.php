@@ -9,6 +9,7 @@ use App\Service\WagoTools\WagoToolsService;
 use App\Service\WagoTools\WagoToolsServiceInterface;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Fixtures\LoggingFixtures;
 use Tests\TestCases\PublicTestCase;
 
 #[Group('SpellDescription')]
@@ -115,9 +116,8 @@ final class WagoToolsServiceTest extends PublicTestCase
     public function getIconFileNamesByFileDataIds_givenNoFileDataIds_doesNotReadTheTable(): void
     {
         // Arrange - a table already on disk, so reading it needs no download and only the log can tell
-        $log = $this->createMockPublic(WagoToolsServiceLoggingInterface::class);
-        $log->expects($this->never())->method('getTableCsvPathCacheHit');
-        $log->expects($this->never())->method('downloadTableStart');
+        $log    = $this->createStubPublic(WagoToolsServiceLoggingInterface::class);
+        $events = LoggingFixtures::recordEvents($log);
 
         try {
             $this->writeTable('ManifestInterfaceData', <<<'CSV'
@@ -130,6 +130,9 @@ final class WagoToolsServiceTest extends PublicTestCase
 
             // Assert
             $this->assertSame([], $result);
+            $this->assertSame(1, $events->count('getIconFileNamesByFileDataIdsStart'));
+            $this->assertSame(0, $events->count('getTableCsvPathCacheHit'));
+            $this->assertSame(0, $events->count('downloadTableStart'));
         } finally {
             $this->removeTables();
         }

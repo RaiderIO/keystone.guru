@@ -65,13 +65,13 @@ class SpellCooldownImportService implements SpellCooldownImportServiceInterface
         $build ??= $this->wagoToolsService->getLatestBuild($product);
 
         if ($build === null) {
-            $this->log->importCooldownsUnknownBuild($product);
+            $this->log->importCooldownsUnknownBuild(product: $product);
 
             return null;
         }
 
         try {
-            $this->log->importCooldownsStart($product, $build, $gameVersionId);
+            $this->log->importCooldownsStart(product: $product, build: $build, gameVersionId: $gameVersionId);
 
             /** @var Collection<int, Spell> $spells */
             $spells = Spell::query()
@@ -84,7 +84,7 @@ class SpellCooldownImportService implements SpellCooldownImportServiceInterface
 
             // A build that knows none of our spells is a download that went wrong, not a patch that removed them all
             if ($presentIds === [] && $spells->isNotEmpty()) {
-                $this->log->importCooldownsNoSpellsFound($product, $build);
+                $this->log->importCooldownsNoSpellsFound(product: $product, build: $build);
 
                 return null;
             }
@@ -99,7 +99,7 @@ class SpellCooldownImportService implements SpellCooldownImportServiceInterface
             } catch (WagoToolsDownloadException $exception) {
                 // A client without talent trees (the classic products) says nothing about specializations, so
                 // nothing about ours may change on the strength of it
-                $this->log->importSpecializationsTableUnavailable($build, $exception->getMessage());
+                $this->log->importSpecializationsTableUnavailable(build: $build, message: $exception->getMessage());
                 $specializationsImported = false;
             }
 
@@ -755,7 +755,7 @@ class SpellCooldownImportService implements SpellCooldownImportServiceInterface
             $parsed  = $tooltip === null ? null : $this->parseWowheadTooltip($tooltip);
 
             if ($parsed === null) {
-                $this->log->fillGapsFromWowheadNoCooldown($spell->id);
+                $this->log->fillGapsFromWowheadNoCooldown(spellId: $spell->id);
 
                 continue;
             }
@@ -769,7 +769,7 @@ class SpellCooldownImportService implements SpellCooldownImportServiceInterface
                     'cooldown_source'    => SpellCooldownSource::Wowhead->value,
                 ]);
 
-            $this->log->fillGapsFromWowheadFilled($spell->id, $parsed['cooldownMs'], $parsed['charges']);
+            $this->log->fillGapsFromWowheadFilled(spellId: $spell->id, cooldownMs: $parsed['cooldownMs'], charges: $parsed['charges']);
 
             $filledCount++;
         }

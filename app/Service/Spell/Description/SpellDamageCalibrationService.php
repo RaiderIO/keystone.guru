@@ -52,7 +52,7 @@ class SpellDamageCalibrationService implements SpellDamageCalibrationServiceInte
         $handled = 0;
 
         try {
-            $this->log->calibrateStart($spells->count());
+            $this->log->calibrateStart(spellCount: $spells->count());
 
             foreach ($spells as $spell) {
                 $handled++;
@@ -119,7 +119,7 @@ class SpellDamageCalibrationService implements SpellDamageCalibrationServiceInte
                 $ours = $this->extractNumbers($value->text)[0] ?? null;
 
                 if ($ours !== null && abs($paired[$index] - $ours) > 0.01) {
-                    $this->log->calibrateMisaligned($spell->id, $ours, $paired[$index]);
+                    $this->log->calibrateMisaligned(spellId: $spell->id, ours: $ours, theirs: $paired[$index]);
 
                     return ['multiplier' => null, 'disagreed' => true];
                 }
@@ -149,7 +149,7 @@ class SpellDamageCalibrationService implements SpellDamageCalibrationServiceInte
         // them up wrongly and the measurement is worthless
         foreach ($agreed as $candidate) {
             if (abs($candidate - $agreed[0]) > $agreed[0] * self::AGREEMENT_TOLERANCE) {
-                $this->log->calibrateDisagreed($spell->id, $agreed);
+                $this->log->calibrateDisagreed(spellId: $spell->id, candidates: $agreed);
 
                 return ['multiplier' => null, 'disagreed' => true];
             }
