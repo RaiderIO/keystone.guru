@@ -15,24 +15,17 @@ use UnexpectedValueException;
  * - `spell_properties`: every (spell, property) pair observed.
  *
  * Whether the database already has a spell, its category and its school are decided when the facts are applied.
- *
- * @phpstan-type SpellRow array{name: string, schools_mask: int, spell_id: int}
- * @phpstan-type SchoolsMaskRepairRow array{schools_mask: int, spell_id: int}
- * @phpstan-type SpellDungeonRow array{dungeon_id: int, spell_id: int}
- * @phpstan-type NpcSpellRow array{dungeon_id: int, npc_id: int, spell_id: int}
- * @phpstan-type SpellPropertyRow array{property: string, spell_id: int}
- * @phpstan-type SpellDataFactsArray array{extractor: string, npc_spell_candidates: list<NpcSpellRow>, schools_mask_repairs: list<SchoolsMaskRepairRow>, spell_dungeon_candidates: list<SpellDungeonRow>, spell_properties: list<SpellPropertyRow>, spells: list<SpellRow>}
  */
 final readonly class SpellDataFacts
 {
     public const string EXTRACTOR = 'spelldata';
 
     /**
-     * @param list<SpellRow>             $spells
-     * @param list<SchoolsMaskRepairRow> $schoolsMaskRepairs
-     * @param list<SpellDungeonRow>      $spellDungeonCandidates
-     * @param list<NpcSpellRow>          $npcSpellCandidates
-     * @param list<SpellPropertyRow>     $spellProperties
+     * @param list<SpellSighting>         $spells
+     * @param list<SchoolsMaskRepair>     $schoolsMaskRepairs
+     * @param list<SpellDungeonCandidate> $spellDungeonCandidates
+     * @param list<NpcSpellCandidate>     $npcSpellCandidates
+     * @param list<SpellPropertySighting> $spellProperties
      */
     public function __construct(
         public array $spells = [],
@@ -44,7 +37,7 @@ final readonly class SpellDataFacts
     }
 
     /**
-     * @param SpellDataFactsArray $facts as the FactSet schema validated it
+     * @param array<string, mixed> $facts as the FactSet schema validated it
      *
      * @throws UnexpectedValueException when a spell property is not a {@see SpellProperty}
      */
@@ -57,60 +50,26 @@ final readonly class SpellDataFacts
         }
 
         return new self(
-            array_map(static fn(array $row) => [
-                'name'         => $row['name'],
-                'schools_mask' => $row['schools_mask'],
-                'spell_id'     => $row['spell_id'],
-            ], $facts['spells']),
-            array_map(static fn(array $row) => [
-                'schools_mask' => $row['schools_mask'],
-                'spell_id'     => $row['spell_id'],
-            ], $facts['schools_mask_repairs']),
-            array_map(static fn(array $row) => [
-                'dungeon_id' => $row['dungeon_id'],
-                'spell_id'   => $row['spell_id'],
-            ], $facts['spell_dungeon_candidates']),
-            array_map(static fn(array $row) => [
-                'dungeon_id' => $row['dungeon_id'],
-                'npc_id'     => $row['npc_id'],
-                'spell_id'   => $row['spell_id'],
-            ], $facts['npc_spell_candidates']),
-            array_map(static fn(array $row) => [
-                'property' => $row['property'],
-                'spell_id' => $row['spell_id'],
-            ], $facts['spell_properties']),
+            array_map(SpellSighting::fromArray(...), $facts['spells']),
+            array_map(SchoolsMaskRepair::fromArray(...), $facts['schools_mask_repairs']),
+            array_map(SpellDungeonCandidate::fromArray(...), $facts['spell_dungeon_candidates']),
+            array_map(NpcSpellCandidate::fromArray(...), $facts['npc_spell_candidates']),
+            array_map(SpellPropertySighting::fromArray(...), $facts['spell_properties']),
         );
     }
 
     /**
-     * @return array{extractor: string, npc_spell_candidates: list<NpcSpellRow>, schools_mask_repairs: list<SchoolsMaskRepairRow>, spell_dungeon_candidates: list<SpellDungeonRow>, spell_properties: list<SpellPropertyRow>, spells: list<SpellRow>}
+     * @return array<string, mixed>
      */
     public function toArray(): array
     {
         return [
-            'extractor'            => self::EXTRACTOR,
-            'npc_spell_candidates' => array_map(static fn(array $row) => [
-                'dungeon_id' => $row['dungeon_id'],
-                'npc_id'     => $row['npc_id'],
-                'spell_id'   => $row['spell_id'],
-            ], $this->npcSpellCandidates),
-            'schools_mask_repairs' => array_map(static fn(array $row) => [
-                'schools_mask' => $row['schools_mask'],
-                'spell_id'     => $row['spell_id'],
-            ], $this->schoolsMaskRepairs),
-            'spell_dungeon_candidates' => array_map(static fn(array $row) => [
-                'dungeon_id' => $row['dungeon_id'],
-                'spell_id'   => $row['spell_id'],
-            ], $this->spellDungeonCandidates),
-            'spell_properties' => array_map(static fn(array $row) => [
-                'property' => $row['property'],
-                'spell_id' => $row['spell_id'],
-            ], $this->spellProperties),
-            'spells' => array_map(static fn(array $row) => [
-                'name'         => $row['name'],
-                'schools_mask' => $row['schools_mask'],
-                'spell_id'     => $row['spell_id'],
-            ], $this->spells),
+            'extractor'                => self::EXTRACTOR,
+            'npc_spell_candidates'     => array_map(static fn(NpcSpellCandidate $row) => $row->toArray(), $this->npcSpellCandidates),
+            'schools_mask_repairs'     => array_map(static fn(SchoolsMaskRepair $row) => $row->toArray(), $this->schoolsMaskRepairs),
+            'spell_dungeon_candidates' => array_map(static fn(SpellDungeonCandidate $row) => $row->toArray(), $this->spellDungeonCandidates),
+            'spell_properties'         => array_map(static fn(SpellPropertySighting $row) => $row->toArray(), $this->spellProperties),
+            'spells'                   => array_map(static fn(SpellSighting $row) => $row->toArray(), $this->spells),
         ];
     }
 }

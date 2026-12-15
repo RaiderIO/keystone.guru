@@ -66,7 +66,12 @@ use App\Service\CombatLog\DataExtractors\SpellCounter\AbandonedCastCandidate;
 use App\Service\CombatLog\DataExtractors\SpellCounter\RemovalCandidate;
 use App\Service\CombatLog\DataExtractors\SpellCounter\SpellCounterFacts;
 use App\Service\CombatLog\DataExtractors\SpellCounterDataExtractor;
+use App\Service\CombatLog\DataExtractors\SpellData\NpcSpellCandidate;
+use App\Service\CombatLog\DataExtractors\SpellData\SchoolsMaskRepair;
 use App\Service\CombatLog\DataExtractors\SpellData\SpellDataFacts;
+use App\Service\CombatLog\DataExtractors\SpellData\SpellDungeonCandidate;
+use App\Service\CombatLog\DataExtractors\SpellData\SpellPropertySighting;
+use App\Service\CombatLog\DataExtractors\SpellData\SpellSighting;
 use App\Service\CombatLog\DataExtractors\SpellDataExtractor;
 use App\Service\CombatLog\DataExtractors\SpellPropertyObservationBuffer;
 use App\Service\CombatLog\DataExtractors\SpellPropertyObservationFlushDataExtractor;
@@ -296,11 +301,11 @@ final class FactSetSubprocessDataExtractorTest extends PublicTestCase
             new EncounterMechanicFacts([]),
             new CreateMissingNpcFacts([new NpcSighting($dungeonId, false, 'Sighted', self::SIGHTED_NPC_ID)]),
             new SpellDataFacts(
-                [['name' => 'Known', 'schools_mask' => 1, 'spell_id' => self::KNOWN_SPELL_ID], ['name' => 'New', 'schools_mask' => 4, 'spell_id' => self::NEW_SPELL_ID]],
-                [['schools_mask' => 1, 'spell_id' => self::KNOWN_SPELL_ID], ['schools_mask' => 4, 'spell_id' => self::NEW_SPELL_ID]],
-                [['dungeon_id' => $dungeonId, 'spell_id' => self::KNOWN_SPELL_ID], ['dungeon_id' => $dungeonId, 'spell_id' => self::NEW_SPELL_ID]],
-                [['dungeon_id' => $dungeonId, 'npc_id' => self::SIGHTED_NPC_ID, 'spell_id' => self::KNOWN_SPELL_ID], ['dungeon_id' => $dungeonId, 'npc_id' => self::SIGHTED_NPC_ID, 'spell_id' => self::NEW_SPELL_ID]],
-                [['property' => SpellProperty::Debuff->value, 'spell_id' => self::KNOWN_SPELL_ID]],
+                [new SpellSighting('Known', 1, self::KNOWN_SPELL_ID), new SpellSighting('New', 4, self::NEW_SPELL_ID)],
+                [new SchoolsMaskRepair(1, self::KNOWN_SPELL_ID), new SchoolsMaskRepair(4, self::NEW_SPELL_ID)],
+                [new SpellDungeonCandidate($dungeonId, self::KNOWN_SPELL_ID), new SpellDungeonCandidate($dungeonId, self::NEW_SPELL_ID)],
+                [new NpcSpellCandidate($dungeonId, self::SIGHTED_NPC_ID, self::KNOWN_SPELL_ID), new NpcSpellCandidate($dungeonId, self::SIGHTED_NPC_ID, self::NEW_SPELL_ID)],
+                [new SpellPropertySighting(SpellProperty::Debuff->value, self::KNOWN_SPELL_ID)],
             ),
         );
         $extractor         = $this->createExtractor($factSet, new ArrayObject());
@@ -557,12 +562,12 @@ final class FactSetSubprocessDataExtractorTest extends PublicTestCase
             $this->assertSame([['ui_map_id' => 2096, 'edge_count' => 1, 'edges' => [8_796_097_216_512]]], $facts->walkGraph->contributions);
             $this->assertEquals([new EncounterObservationRow(null, 'facts /tmp/combat.txt --key-level=14 --affix-ids=9,152', 1, 5, 8001, null, false)], $facts->encounterMechanic->observations);
             $this->assertEquals([new NpcSighting(1, true, 'N', 7)], $facts->createMissingNpc->npcSightings);
-            $this->assertSame([['name' => 'S', 'schools_mask' => 32, 'spell_id' => 5]], $facts->spellData->spells);
-            $this->assertSame([['schools_mask' => 32, 'spell_id' => 5]], $facts->spellData->schoolsMaskRepairs);
-            $this->assertSame([['dungeon_id' => 1, 'spell_id' => 5]], $facts->spellData->spellDungeonCandidates);
-            $this->assertSame([['dungeon_id' => 1, 'npc_id' => 7, 'spell_id' => 5]], $facts->spellData->npcSpellCandidates);
+            $this->assertEquals([new SpellSighting('S', 32, 5)], $facts->spellData->spells);
+            $this->assertEquals([new SchoolsMaskRepair(32, 5)], $facts->spellData->schoolsMaskRepairs);
+            $this->assertEquals([new SpellDungeonCandidate(1, 5)], $facts->spellData->spellDungeonCandidates);
+            $this->assertEquals([new NpcSpellCandidate(1, 7, 5)], $facts->spellData->npcSpellCandidates);
             $this->assertEquals([new AbandonedCastCandidate([6], 1, 7, 'counter_vanish', 5)], $facts->spellCounter->candidates);
-            $this->assertSame([['property' => 'aura', 'spell_id' => 5]], $facts->spellData->spellProperties);
+            $this->assertEquals([new SpellPropertySighting('aura', 5)], $facts->spellData->spellProperties);
             $this->assertEquals([new AuraSighting(7, 5)], $facts->npcCharacteristic->auraSightings);
             $this->assertEquals([new ImmunityBypass(1, 7, 'bypass_ice_block', 5)], $facts->immunityBypass->bypasses);
             $this->assertEquals(new LastDungeon(1, 2), $facts->lastDungeon);
@@ -1214,7 +1219,7 @@ final class FactSetSubprocessDataExtractorTest extends PublicTestCase
             new WalkGraphFacts([]),
             new EncounterMechanicFacts([]),
             new CreateMissingNpcFacts([new NpcSighting($dungeonId, false, 'Sighted', self::SIGHTED_NPC_ID)]),
-            new SpellDataFacts([], [], [], [], [['property' => SpellProperty::Debuff->value, 'spell_id' => self::KNOWN_SPELL_ID]]),
+            new SpellDataFacts([], [], [], [], [new SpellPropertySighting(SpellProperty::Debuff->value, self::KNOWN_SPELL_ID)]),
             spellCounter: new SpellCounterFacts([RemovalCandidate::fromArray($this->removalCandidate($dungeonId, self::SIGHTED_NPC_ID, self::KNOWN_SPELL_ID, [SpellProperty::CounterVanish->value]))]),
         );
         $extractor           = $this->createExtractor($factSet, new ArrayObject());
