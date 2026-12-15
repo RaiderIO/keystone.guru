@@ -47,8 +47,10 @@ class SpellPropertyObservationBuffer
      */
     public function flush(): int
     {
-        $observedOn = Carbon::today();
-        $rows       = $this->buildRows($observedOn);
+        // One clock read, so a flush across midnight cannot date the rows and the property events apart
+        $now        = Carbon::now();
+        $observedOn = $now->copy()->startOfDay();
+        $rows       = $this->buildRows($observedOn, $now);
 
         $this->pendingObservations = [];
 
@@ -72,17 +74,17 @@ class SpellPropertyObservationBuffer
     /**
      * @return list<array{spell_id: int, property: string, observed_on: string, combat_log_path: string, created_at: string, updated_at: string}>
      */
-    private function buildRows(Carbon $observedOn): array
+    private function buildRows(Carbon $observedOn, Carbon $now): array
     {
-        $now = Carbon::now()->toDateTimeString();
+        $timestamp = $now->toDateTimeString();
 
         return array_map(static fn(array $observation) => [
             'spell_id'        => $observation['spell_id'],
             'property'        => $observation['property']->value,
             'observed_on'     => $observedOn->toDateString(),
             'combat_log_path' => $observation['combat_log_path'],
-            'created_at'      => $now,
-            'updated_at'      => $now,
+            'created_at'      => $timestamp,
+            'updated_at'      => $timestamp,
         ], array_values($this->pendingObservations));
     }
 }

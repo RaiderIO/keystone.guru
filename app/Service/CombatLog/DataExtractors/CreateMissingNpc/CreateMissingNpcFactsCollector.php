@@ -92,7 +92,7 @@ final class CreateMissingNpcFactsCollector
      * Replaces every maximal invalid UTF-8 subsequence with U+FFFD, as Rust's String::from_utf8_lossy does; a utf8mb4
      * column rejects the raw bytes.
      */
-    private static function toValidUtf8(string $value): string
+    public static function toValidUtf8(string $value): string
     {
         if (mb_check_encoding($value, 'UTF-8')) {
             return $value;

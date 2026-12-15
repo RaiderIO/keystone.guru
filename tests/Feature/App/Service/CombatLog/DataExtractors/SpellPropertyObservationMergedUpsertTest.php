@@ -26,6 +26,7 @@ use App\Service\CombatLog\Dtos\DataExtraction\ExtractedDataResult;
 use App\Service\CombatLog\FactSet\CreateMissingNpcFactsPersister;
 use App\Service\CombatLog\FactSet\EncounterMechanicFactsPersister;
 use App\Service\CombatLog\FactSet\NpcWorthFactsPersister;
+use App\Service\CombatLog\FactSet\SpellDataFactsPersister;
 use App\Service\CombatLog\FactSet\WalkGraphFactsPersister;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Support\Carbon;
@@ -93,7 +94,7 @@ final class SpellPropertyObservationMergedUpsertTest extends PublicTestCase
             'created_at'      => $earlierTimestamp,
             'updated_at'      => $earlierTimestamp,
         ]);
-        $extractors           = new DataExtractorFactory(new SpellRepositorySwoole(), new WalkGraphFactsPersister(new CombatLogWalkGraphContributionRepository()), new EncounterMechanicFactsPersister(new CombatLogEncounterObservationRepository()), new NpcWorthFactsPersister(new CombatLogNpcWorthObservationRepository(), new CombatLogPullObservationRepository()), app(CreateMissingNpcFactsPersister::class))->createExtractors();
+        $extractors           = new DataExtractorFactory(new SpellRepositorySwoole(), new WalkGraphFactsPersister(new CombatLogWalkGraphContributionRepository()), new EncounterMechanicFactsPersister(new CombatLogEncounterObservationRepository()), new NpcWorthFactsPersister(new CombatLogNpcWorthObservationRepository(), new CombatLogPullObservationRepository()), app(CreateMissingNpcFactsPersister::class), app(SpellDataFactsPersister::class))->createExtractors();
         $observationUpserts   = 0;
         $propertyWritesBefore = 0;
         DB::listen(function (QueryExecuted $query) use (&$observationUpserts, &$propertyWritesBefore): void {

@@ -57,6 +57,7 @@ final class DumpFactsTest extends PublicTestCase
             'encounter attempts'           => ['encountermechanic_encounter_attempts', []],
             'encounter data float formats' => ['encountermechanic_float_formats', []],
             'npc sightings'                => ['createmissingnpc_sightings', []],
+            'npc spells'                   => ['spelldata_npc_spells', []],
         ];
     }
 

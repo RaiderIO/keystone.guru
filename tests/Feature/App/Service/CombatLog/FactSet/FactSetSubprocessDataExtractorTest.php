@@ -5,17 +5,28 @@ namespace Tests\Feature\App\Service\CombatLog\FactSet;
 use App\Logic\WalkGraph\WalkGrid;
 use App\Models\AffixGroup\AffixGroup;
 use App\Models\CombatLog\CombatLogEncounterObservation;
+use App\Models\CombatLog\CombatLogNpcEvent;
 use App\Models\CombatLog\CombatLogNpcWorthObservation;
 use App\Models\CombatLog\CombatLogPullObservation;
+use App\Models\CombatLog\CombatLogSpellEvent;
+use App\Models\CombatLog\CombatLogSpellEventType;
+use App\Models\CombatLog\CombatLogSpellPropertyObservation;
 use App\Models\CombatLog\CombatLogWalkGraphContribution;
+use App\Models\CombatLog\SpellProperty;
 use App\Models\Dungeon;
 use App\Models\Floor\Floor;
 use App\Models\Npc\Npc;
 use App\Models\Npc\NpcDungeon;
+use App\Models\Npc\NpcSpell;
+use App\Models\Spell\Spell;
+use App\Models\Spell\SpellCategory;
+use App\Models\Spell\SpellDungeon;
 use App\Repositories\Database\CombatLog\CombatLogEncounterObservationRepository;
 use App\Repositories\Database\CombatLog\CombatLogNpcWorthObservationRepository;
 use App\Repositories\Database\CombatLog\CombatLogPullObservationRepository;
 use App\Repositories\Database\CombatLog\CombatLogWalkGraphContributionRepository;
+use App\Repositories\Swoole\Interfaces\SpellRepositorySwooleInterface;
+use App\Service\CombatLog\CombatLogActivityEventServiceInterface;
 use App\Service\CombatLog\CombatLogAffixGroupResolver;
 use App\Service\CombatLog\CombatLogServiceInterface;
 use App\Service\CombatLog\DataExtractors\CreateMissingNpc\CreateMissingNpcFacts;
@@ -24,8 +35,13 @@ use App\Service\CombatLog\DataExtractors\DataExtractorFactoryInterface;
 use App\Service\CombatLog\DataExtractors\EncounterMechanicDataExtractor;
 use App\Service\CombatLog\DataExtractors\EncounterMechanics\EncounterMechanicFacts;
 use App\Service\CombatLog\DataExtractors\Logging\CreateMissingNpcDataExtractorLoggingInterface;
+use App\Service\CombatLog\DataExtractors\Logging\SpellDataExtractorLoggingInterface;
 use App\Service\CombatLog\DataExtractors\NpcWorth\NpcWorthFacts;
 use App\Service\CombatLog\DataExtractors\NpcWorthDataExtractor;
+use App\Service\CombatLog\DataExtractors\SpellData\SpellDataFacts;
+use App\Service\CombatLog\DataExtractors\SpellDataExtractor;
+use App\Service\CombatLog\DataExtractors\SpellPropertyObservationBuffer;
+use App\Service\CombatLog\DataExtractors\SpellPropertyObservationFlushDataExtractor;
 use App\Service\CombatLog\DataExtractors\WalkGraph\WalkGraphFacts;
 use App\Service\CombatLog\DataExtractors\WalkGraph\WalkGraphSettings;
 use App\Service\CombatLog\DataExtractors\WalkGraphDataExtractor;
@@ -41,9 +57,11 @@ use App\Service\CombatLog\FactSet\FactSetProcessException;
 use App\Service\CombatLog\FactSet\FactSetProcessInterface;
 use App\Service\CombatLog\FactSet\FactSetReference;
 use App\Service\CombatLog\FactSet\FactSetReferenceFactory;
+use App\Service\CombatLog\FactSet\FactSetSpellDataDataExtractor;
 use App\Service\CombatLog\FactSet\FactSetSubprocessDataExtractor;
 use App\Service\CombatLog\FactSet\Logging\FactSetSubprocessDataExtractorLoggingInterface;
 use App\Service\CombatLog\FactSet\NpcWorthFactsPersister;
+use App\Service\CombatLog\FactSet\SpellDataFactsPersister;
 use App\Service\CombatLog\FactSet\WalkGraphFactsPersister;
 use App\Service\Season\SeasonServiceInterface;
 use ArrayObject;
@@ -68,6 +86,12 @@ final class FactSetSubprocessDataExtractorTest extends PublicTestCase
     private const int FALLBACK_NPC_ID = 995_852;
 
     private const int SIGHTED_NPC_ID = 995_854;
+
+    private const int FALLBACK_SPELL_ID = 995_855;
+
+    private const int KNOWN_SPELL_ID = 995_856;
+
+    private const int NEW_SPELL_ID = 995_857;
 
     #[\Override]
     protected function setUp(): void
@@ -217,6 +241,54 @@ final class FactSetSubprocessDataExtractorTest extends PublicTestCase
     }
 
     #[Test]
+    public function afterExtract_givenTheSpellDataStandIn_appliesTheSpellDataOnceAfterTheNpcsOnTheSharedBuffer(): void
+    {
+        // Arrange - an uncategorised spell the database has, cast by an NPC this file creates, and a new spell
+        config(['keystoneguru.combat_log_staleness.event_density_gate_enabled' => false]);
+        $dungeonId = Dungeon::query()->orderBy('id')->firstOrFail()->id;
+        Spell::create(['id' => self::KNOWN_SPELL_ID, 'category' => SpellCategory::Unknown->translationKey(), 'dispel_type' => '', 'icon_name' => '', 'name' => 'Known', 'schools_mask' => 1, 'aura' => false]);
+        $factSet = new FactSet(
+            new NpcWorthFacts([], []),
+            new WalkGraphFacts([]),
+            new EncounterMechanicFacts([]),
+            new CreateMissingNpcFacts([['dungeon_id' => $dungeonId, 'has_owner' => false, 'name' => 'Sighted', 'npc_id' => self::SIGHTED_NPC_ID]]),
+            new SpellDataFacts(
+                [['name' => 'Known', 'schools_mask' => 1, 'spell_id' => self::KNOWN_SPELL_ID], ['name' => 'New', 'schools_mask' => 4, 'spell_id' => self::NEW_SPELL_ID]],
+                [['schools_mask' => 1, 'spell_id' => self::KNOWN_SPELL_ID], ['schools_mask' => 4, 'spell_id' => self::NEW_SPELL_ID]],
+                [['dungeon_id' => $dungeonId, 'spell_id' => self::KNOWN_SPELL_ID], ['dungeon_id' => $dungeonId, 'spell_id' => self::NEW_SPELL_ID]],
+                [['dungeon_id' => $dungeonId, 'npc_id' => self::SIGHTED_NPC_ID, 'spell_id' => self::KNOWN_SPELL_ID], ['dungeon_id' => $dungeonId, 'npc_id' => self::SIGHTED_NPC_ID, 'spell_id' => self::NEW_SPELL_ID]],
+                [['property' => SpellProperty::Debuff->value, 'spell_id' => self::KNOWN_SPELL_ID]],
+            ),
+        );
+        $extractor         = $this->createExtractor($factSet, new ArrayObject());
+        $observationBuffer = new SpellPropertyObservationBuffer();
+        $npcStandIn        = new FactSetCreateMissingNpcDataExtractor($extractor);
+        $spellDataStandIn  = new FactSetSpellDataDataExtractor($extractor, $observationBuffer);
+        $result            = new ExtractedDataResult();
+        $extractor->beforeExtract($result, self::COMBAT_LOG_PATH);
+        $extractor->extractFile($result, self::COMBAT_LOG_PATH, null);
+
+        // Act
+        $npcStandIn->afterExtract($result, self::COMBAT_LOG_PATH);
+        $spellDataStandIn->afterExtract($result, self::COMBAT_LOG_PATH);
+        $observationsBeforeTheFlush = CombatLogSpellPropertyObservation::query()->where('combat_log_path', self::COMBAT_LOG_PATH)->count();
+        $extractor->afterExtract($result, self::COMBAT_LOG_PATH);
+        $observationsBeforeTheBufferFlush = CombatLogSpellPropertyObservation::query()->where('combat_log_path', self::COMBAT_LOG_PATH)->count();
+        $observationBuffer->flush();
+
+        // Assert - the NPC existed when its spell was assigned; the new spell has no category, so it is not assigned
+        $this->assertSame([self::KNOWN_SPELL_ID], NpcSpell::query()->where('npc_id', self::SIGHTED_NPC_ID)->pluck('spell_id')->all());
+        $this->assertSame([$dungeonId], SpellDungeon::query()->where('spell_id', self::KNOWN_SPELL_ID)->pluck('dungeon_id')->all());
+        $this->assertSame(0, SpellDungeon::query()->where('spell_id', self::NEW_SPELL_ID)->count());
+        $this->assertSame(1, CombatLogSpellEvent::query()->where('combat_log_path', self::COMBAT_LOG_PATH)->where('event_type', CombatLogSpellEventType::SpellCreated->value)->count());
+        $this->assertSame(['createdNpcSpells' => 1, 'createdSpells' => 1, 'createdSpellDungeon' => 1], array_intersect_key($result->toArray(), ['createdSpells' => 0, 'createdNpcSpells' => 0, 'createdSpellDungeon' => 0]));
+        $this->assertSame(0, $observationsBeforeTheFlush);
+        $this->assertSame(0, $observationsBeforeTheBufferFlush);
+        $this->assertSame(1, CombatLogSpellPropertyObservation::query()->where('combat_log_path', self::COMBAT_LOG_PATH)->count());
+        $this->assertTrue((bool)Spell::query()->whereKey(self::KNOWN_SPELL_ID)->value('debuff'));
+    }
+
+    #[Test]
     public function apply_givenAFactSet_persistsTheRetrySafeSectionBeforeThePlainInserts(): void
     {
         // Arrange
@@ -282,13 +354,28 @@ final class FactSetSubprocessDataExtractorTest extends PublicTestCase
                     $this->calls->append(CreateMissingNpcFacts::EXTRACTOR);
                 }
             },
+            new class($calls) extends SpellDataFactsPersister {
+                /**
+                 * @param ArrayObject<int, string> $calls
+                 */
+                public function __construct(private readonly ArrayObject $calls)
+                {
+                    parent::__construct(app(SpellDataExtractorLoggingInterface::class), app(CombatLogActivityEventServiceInterface::class), app(SpellRepositorySwooleInterface::class));
+                }
+
+                #[\Override]
+                public function persist(SpellDataFacts $facts, ExtractedDataResult $result, string $combatLogFilePath, SpellPropertyObservationBuffer $observationBuffer): void
+                {
+                    $this->calls->append(SpellDataFacts::EXTRACTOR);
+                }
+            },
         );
 
         // Act
         $applier->apply(new FactSet(new NpcWorthFacts([], []), new WalkGraphFacts([]), new EncounterMechanicFacts([]), new CreateMissingNpcFacts([])), self::COMBAT_LOG_PATH, static fn() => null);
 
         // Assert - NpcWorth's insertOrIgnore skips a retried file's rows, the plain inserts would store them twice; the
-        // NPC sightings are applied on their own, ahead of the extractors that read the NPCs
+        // NPC sightings and the spell data are applied on their own, at the places of the extractors they replace
         $this->assertSame([NpcWorthFacts::EXTRACTOR, EncounterMechanicFacts::EXTRACTOR, WalkGraphFacts::EXTRACTOR], $calls->getArrayCopy());
     }
 
@@ -321,6 +408,7 @@ final class FactSetSubprocessDataExtractorTest extends PublicTestCase
             new EncounterMechanicFactsPersister(new CombatLogEncounterObservationRepository()),
             new NpcWorthFactsPersister(new CombatLogNpcWorthObservationRepository(), new CombatLogPullObservationRepository()),
             app(CreateMissingNpcFactsPersister::class),
+            app(SpellDataFactsPersister::class),
         );
         $attempt = ['affix_ids' => null, 'data' => '{}', 'dungeon_id' => $dungeonId, 'duration_ms' => 5, 'encounter_id' => 3_208, 'key_level' => null];
         $factSet = new FactSet(
@@ -359,7 +447,10 @@ final class FactSetSubprocessDataExtractorTest extends PublicTestCase
 
         // Assert
         $this->assertInstanceOf(FactSetCreateMissingNpcDataExtractor::class, $extractors->first());
+        $this->assertInstanceOf(FactSetSpellDataDataExtractor::class, $extractors->get(1));
+        $this->assertInstanceOf(SpellPropertyObservationFlushDataExtractor::class, $extractors->last());
         $this->assertCount(0, $extractors->filter(static fn(object $extractor) => $extractor instanceof CreateMissingNpcDataExtractor));
+        $this->assertCount(0, $extractors->filter(static fn(object $extractor) => $extractor instanceof SpellDataExtractor));
         $this->assertCount(1, $extractors->filter(static fn(object $extractor) => $extractor instanceof FactSetSubprocessDataExtractor));
         $this->assertCount(0, $extractors->filter(static fn(object $extractor) => $extractor instanceof NpcWorthDataExtractor));
         $this->assertCount(0, $extractors->filter(static fn(object $extractor) => $extractor instanceof WalkGraphDataExtractor));
@@ -377,7 +468,10 @@ final class FactSetSubprocessDataExtractorTest extends PublicTestCase
 
         // Assert
         $this->assertInstanceOf(CreateMissingNpcDataExtractor::class, $extractors->first());
+        $this->assertInstanceOf(SpellDataExtractor::class, $extractors->get(1));
+        $this->assertInstanceOf(SpellPropertyObservationFlushDataExtractor::class, $extractors->last());
         $this->assertCount(0, $extractors->filter(static fn(object $extractor) => $extractor instanceof FactSetSubprocessDataExtractor));
+        $this->assertCount(0, $extractors->filter(static fn(object $extractor) => $extractor instanceof FactSetSpellDataDataExtractor));
         $this->assertCount(1, $extractors->filter(static fn(object $extractor) => $extractor instanceof NpcWorthDataExtractor));
         $this->assertCount(1, $extractors->filter(static fn(object $extractor) => $extractor instanceof WalkGraphDataExtractor));
         $this->assertCount(1, $extractors->filter(static fn(object $extractor) => $extractor instanceof EncounterMechanicDataExtractor));
@@ -388,7 +482,7 @@ final class FactSetSubprocessDataExtractorTest extends PublicTestCase
     {
         // Arrange - a stand-in binary that writes its arguments as an NPC row's only spell
         $binary = $this->createBinary(<<<'SH'
-            printf '{"createmissingnpc":{"extractor":"createmissingnpc","npc_sightings":[{"dungeon_id":1,"has_owner":true,"name":"N","npc_id":7}]},"encountermechanic":{"encounter_observations":[{"affix_ids":null,"data":"{}","dungeon_id":1,"duration_ms":5,"encounter_id":8001,"key_level":null,"success":false}],"extractor":"encountermechanic"},"npcworth":{"extractor":"npcworth","npc_worth_observations":[{"affix_ids":null,"damage_done":0,"damage_taken":0,"dungeon_id":1,"engaged_ms":0,"key_level":null,"killed_damage_taken":0,"killed_max_hp":0,"max_hp":0,"npc_id":1,"player_deaths":0,"run_index":0,"spells":{"args":"%s"},"units_engaged":0,"units_killed":0,"units_seen":1,"units_summoned":0}],"pull_observations":[]},"version":1,"walkgraph":{"extractor":"walkgraph","walk_graph_contributions":[{"edge_count":1,"edges":[8796097216512],"ui_map_id":2096}]}}\n' "$1 $2 $4 $5"
+            printf '{"createmissingnpc":{"extractor":"createmissingnpc","npc_sightings":[{"dungeon_id":1,"has_owner":true,"name":"N","npc_id":7}]},"encountermechanic":{"encounter_observations":[{"affix_ids":null,"data":"{}","dungeon_id":1,"duration_ms":5,"encounter_id":8001,"key_level":null,"success":false}],"extractor":"encountermechanic"},"npcworth":{"extractor":"npcworth","npc_worth_observations":[{"affix_ids":null,"damage_done":0,"damage_taken":0,"dungeon_id":1,"engaged_ms":0,"key_level":null,"killed_damage_taken":0,"killed_max_hp":0,"max_hp":0,"npc_id":1,"player_deaths":0,"run_index":0,"spells":{"args":"%s"},"units_engaged":0,"units_killed":0,"units_seen":1,"units_summoned":0}],"pull_observations":[]},"spelldata":{"extractor":"spelldata","npc_spell_candidates":[{"dungeon_id":1,"npc_id":7,"spell_id":5}],"schools_mask_repairs":[{"schools_mask":32,"spell_id":5}],"spell_dungeon_candidates":[{"dungeon_id":1,"spell_id":5}],"spell_properties":[{"property":"aura","spell_id":5}],"spells":[{"name":"S","schools_mask":32,"spell_id":5}]},"version":1,"walkgraph":{"extractor":"walkgraph","walk_graph_contributions":[{"edge_count":1,"edges":[8796097216512],"ui_map_id":2096}]}}\n' "$1 $2 $4 $5"
             SH);
 
         try {
@@ -400,6 +494,11 @@ final class FactSetSubprocessDataExtractorTest extends PublicTestCase
             $this->assertSame([['ui_map_id' => 2096, 'edge_count' => 1, 'edges' => [8_796_097_216_512]]], $facts->walkGraph->contributions);
             $this->assertSame([['affix_ids' => null, 'data' => '{}', 'dungeon_id' => 1, 'duration_ms' => 5, 'encounter_id' => 8001, 'key_level' => null, 'success' => false]], $facts->encounterMechanic->observations);
             $this->assertSame([['dungeon_id' => 1, 'has_owner' => true, 'name' => 'N', 'npc_id' => 7]], $facts->createMissingNpc->npcSightings);
+            $this->assertSame([['name' => 'S', 'schools_mask' => 32, 'spell_id' => 5]], $facts->spellData->spells);
+            $this->assertSame([['schools_mask' => 32, 'spell_id' => 5]], $facts->spellData->schoolsMaskRepairs);
+            $this->assertSame([['dungeon_id' => 1, 'spell_id' => 5]], $facts->spellData->spellDungeonCandidates);
+            $this->assertSame([['dungeon_id' => 1, 'npc_id' => 7, 'spell_id' => 5]], $facts->spellData->npcSpellCandidates);
+            $this->assertSame([['property' => 'aura', 'spell_id' => 5]], $facts->spellData->spellProperties);
         } finally {
             unlink($binary);
         }
@@ -477,6 +576,30 @@ final class FactSetSubprocessDataExtractorTest extends PublicTestCase
     }
 
     #[Test]
+    public function fromArray_givenAnUnknownSpellProperty_throws(): void
+    {
+        // Arrange
+        $facts = [
+            'extractor'                => SpellDataFacts::EXTRACTOR,
+            'npc_spell_candidates'     => [],
+            'schools_mask_repairs'     => [],
+            'spell_dungeon_candidates' => [],
+            'spell_properties'         => [
+                ['property' => SpellProperty::MissDodge->value, 'spell_id' => 1],
+                ['property' => 'miss_sideways', 'spell_id' => 1],
+            ],
+            'spells' => [],
+        ];
+
+        // Assert
+        $this->expectException(UnexpectedValueException::class);
+        $this->expectExceptionMessage('spell_properties row 1 is malformed');
+
+        // Act
+        SpellDataFacts::fromArray($facts);
+    }
+
+    #[Test]
     public function afterExtract_givenAMissingBinary_fallsBackToThePhpCollectorsAndLogsWhy(): void
     {
         $this->assertFallsBack('/nonexistent/ingest', 'ingest binary /nonexistent/ingest is missing or not executable');
@@ -548,6 +671,7 @@ final class FactSetSubprocessDataExtractorTest extends PublicTestCase
             '11/25/2026 09:54:06.0002  COMBAT_LOG_VERSION,22,ADVANCED_LOG_ENABLED,1,BUILD_VERSION,12.0.5,PROJECT_ID,1',
             sprintf('11/25/2026 09:54:06.1002  CHALLENGE_MODE_START,"Dungeon",%d,%d,12,[9,10]', $dungeon->map_id, $dungeon->challenge_mode_id),
             '11/25/2026 09:54:06.5002  ENCOUNTER_START,3208,"Boss",8,5,2825',
+            sprintf('11/25/2026 09:54:06.9002  SPELL_AURA_APPLIED,%s,"T",0xa48,0x0,Player-1-00000001,"P",0x511,0x0,%d,"Fallback Hex",0x20,DEBUFF', $unit, self::FALLBACK_SPELL_ID),
             sprintf('11/25/2026 09:54:07.0002  SPELL_DAMAGE,Player-1-00000001,"S",0x511,0x80000000,%s,"T",0xa48,0x80000000,900001,"Strike",0x8,%s,100,100,-1,8,0,0,0,nil,nil,nil,AOE', $unit, sprintf($advanced, 10000)),
             sprintf('11/25/2026 09:54:08.0002  UNIT_DIED,0000000000000000,nil,0x80000000,0x80000000,%s,"T",0xa48,0x80000000,0', $unit),
             sprintf($walk, '11/25/2026 09:54:08.1002', '-1.50', $floor->ui_map_id),
@@ -605,6 +729,8 @@ final class FactSetSubprocessDataExtractorTest extends PublicTestCase
         $this->assertSame([995_852], array_keys($observation->data['npcs']));
         $this->assertSame('T', Npc::query()->whereKey(self::FALLBACK_NPC_ID)->value('name'));
         $this->assertSame([$dungeon->id], NpcDungeon::query()->where('npc_id', self::FALLBACK_NPC_ID)->pluck('dungeon_id')->all());
+        $this->assertSame(32, Spell::query()->whereKey(self::FALLBACK_SPELL_ID)->value('schools_mask'));
+        $this->assertSame([SpellProperty::Debuff->value], CombatLogSpellPropertyObservation::query()->where('combat_log_path', $logPath)->pluck('property')->map(static fn($property) => $property instanceof SpellProperty ? $property->value : $property)->all());
     }
 
     /**
@@ -669,6 +795,7 @@ final class FactSetSubprocessDataExtractorTest extends PublicTestCase
             new EncounterMechanicFactsPersister(new CombatLogEncounterObservationRepository()),
             new NpcWorthFactsPersister(new CombatLogNpcWorthObservationRepository(), new CombatLogPullObservationRepository()),
             app(CreateMissingNpcFactsPersister::class),
+            app(SpellDataFactsPersister::class),
         );
     }
 
@@ -696,5 +823,12 @@ final class FactSetSubprocessDataExtractorTest extends PublicTestCase
         CombatLogEncounterObservation::query()->whereIn('combat_log_path', $paths)->delete();
         Npc::query()->whereKey([self::FALLBACK_NPC_ID, self::SIGHTED_NPC_ID])->get()->each(static fn(Npc $npc) => $npc->delete());
         NpcDungeon::query()->whereIn('npc_id', [self::FALLBACK_NPC_ID, self::SIGHTED_NPC_ID])->delete();
+        $spellIds = [self::FALLBACK_SPELL_ID, self::KNOWN_SPELL_ID, self::NEW_SPELL_ID];
+        NpcSpell::query()->whereIn('spell_id', $spellIds)->delete();
+        SpellDungeon::query()->whereIn('spell_id', $spellIds)->delete();
+        Spell::query()->whereIn('id', $spellIds)->delete();
+        CombatLogSpellEvent::query()->whereIn('combat_log_path', $paths)->delete();
+        CombatLogNpcEvent::query()->whereIn('combat_log_path', $paths)->delete();
+        CombatLogSpellPropertyObservation::query()->whereIn('combat_log_path', $paths)->delete();
     }
 }

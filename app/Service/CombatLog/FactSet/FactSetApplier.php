@@ -3,13 +3,16 @@
 namespace App\Service\CombatLog\FactSet;
 
 use App\Models\CombatLog\CombatLogEncounterObservation;
+use App\Service\CombatLog\DataExtractors\SpellPropertyObservationBuffer;
 use App\Service\CombatLog\Dtos\DataExtraction\ExtractedDataResult;
 use Illuminate\Support\Facades\DB;
 use JsonException;
 
 /**
  * Persists every section of a combat log file's FactSet. The NPC sightings go first, on their own
- * ({@see applyNpcSightings()}), since the extractors that still read lines need the NPCs they create.
+ * ({@see applyNpcSightings()}), since the extractors that still read lines need the NPCs they create. The spell
+ * data goes second, at SpellData's place ({@see applySpellData()}): its NPC spells need those NPCs, and its property
+ * observations share the buffer the extractors that still read lines write to.
  *
  * Of the other sections, a failure retries the whole file, so the sections whose
  * writes skip what an earlier attempt stored (NpcWorth's insertOrIgnore) go first, and the plain inserts of
@@ -25,6 +28,7 @@ class FactSetApplier
         private readonly EncounterMechanicFactsPersister $encounterMechanicFactsPersister,
         private readonly NpcWorthFactsPersister          $npcWorthFactsPersister,
         private readonly CreateMissingNpcFactsPersister  $createMissingNpcFactsPersister,
+        private readonly SpellDataFactsPersister         $spellDataFactsPersister,
     ) {
     }
 
@@ -34,7 +38,15 @@ class FactSetApplier
     }
 
     /**
-     * Every section but the NPC sightings.
+     * Queues the property observations on the buffer; whoever flushes it applies the properties.
+     */
+    public function applySpellData(FactSet $factSet, ExtractedDataResult $result, string $combatLogFilePath, SpellPropertyObservationBuffer $observationBuffer): void
+    {
+        $this->spellDataFactsPersister->persist($factSet->spellData, $result, $combatLogFilePath, $observationBuffer);
+    }
+
+    /**
+     * Every section but the NPC sightings and the spell data.
      *
      * @param callable(int, list<int>|null): ?int $resolveAffixGroupId dungeon id and affix ids => affix group id
      *

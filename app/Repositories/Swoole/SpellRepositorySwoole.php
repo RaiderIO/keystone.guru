@@ -31,9 +31,9 @@ class SpellRepositorySwoole extends SpellRepository implements SpellRepositorySw
 
     /**
      * The full spell catalog for the combat log extraction pipeline (#4058). Deliberately handed out by
-     * reference and NOT cloned (unlike findAllById): the extraction collectors put() newly created spells
-     * into it and mutate the models they repair, which is exactly how a long-lived worker's catalog stays
-     * current with its own writes between the stamp-based rebuilds.
+     * reference and NOT cloned (unlike findAllById): refreshCatalogSpells() re-reads the spells the
+     * extraction created, repaired or assigned a dungeon into it, which is how a long-lived worker's catalog
+     * stays current with its own writes between the stamp-based rebuilds.
      *
      * @var Collection<int, Spell>|null
      */
@@ -131,13 +131,27 @@ class SpellRepositorySwoole extends SpellRepository implements SpellRepositorySw
     }
 
     /**
+     * @inheritDoc
+     * @param Collection<int, int> $spellIds
+     */
+    public function refreshCatalogSpells(Collection $spellIds): void
+    {
+        if ($this->allSpellsKeyedWithSpellDungeons === null || $spellIds->isEmpty()) {
+            return;
+        }
+
+        foreach (Spell::with('spellDungeons')->whereIn('id', $spellIds)->get() as $spell) {
+            $this->allSpellsKeyedWithSpellDungeons->put($spell->id, $spell);
+        }
+    }
+
+    /**
      * Drops both memoized catalogs when the database no longer matches them (or the TTL ran out). Two cheap
      * aggregate queries per call - callers hit this once per extraction job, against the ~160 ms a full
      * rebuild costs.
      *
      * When the full catalog exists, the expected counts are derived from the catalog itself rather than the
-     * stored stamps: the extraction collectors keep the shared catalog current with this worker's own writes
-     * (put() on spell creation, spellDungeons relation reloads), so a self-write matches the database and
+     * stored stamps: refreshCatalogSpells() keeps the shared catalog current with this worker's own writes, so a self-write matches the database and
      * does NOT force a pointless full rebuild on the next job - only writes from OTHER processes mismatch.
      */
     private function invalidateCatalogsIfStale(): void
