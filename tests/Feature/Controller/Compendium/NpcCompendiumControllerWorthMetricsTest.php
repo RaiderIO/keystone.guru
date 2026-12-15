@@ -11,6 +11,7 @@ use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Fixtures\Traits\CreatesNpc;
+use Tests\Fixtures\Traits\GeneratesRetailCompendiumUrls;
 use Tests\TestCases\PublicTestCase;
 
 #[Group('Controller')]
@@ -18,6 +19,8 @@ use Tests\TestCases\PublicTestCase;
 #[Group('NpcWorth')]
 final class NpcCompendiumControllerWorthMetricsTest extends PublicTestCase
 {
+    use GeneratesRetailCompendiumUrls;
+
     use CreatesNpc;
 
     private const int DUNGEON_ID = 999_999_801;

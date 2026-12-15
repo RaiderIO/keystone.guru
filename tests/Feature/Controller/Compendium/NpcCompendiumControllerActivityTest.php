@@ -21,12 +21,15 @@ use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Fixtures\Traits\CreatesDungeon;
+use Tests\Fixtures\Traits\GeneratesRetailCompendiumUrls;
 use Tests\TestCases\PublicTestCase;
 
 #[Group('Controller')]
 #[Group('Compendium')]
 final class NpcCompendiumControllerActivityTest extends PublicTestCase
 {
+    use GeneratesRetailCompendiumUrls;
+
     use CreatesDungeon;
 
     private const int TEST_SPELL_ID = 9995098;
@@ -445,7 +448,7 @@ final class NpcCompendiumControllerActivityTest extends PublicTestCase
     public function activityDay_givenInvalidDateFormat_returnsNotFound(): void
     {
         // Act
-        $response = $this->get(sprintf('/compendium/dungeon/%s/activity/not-a-date', $this->dungeon->slug));
+        $response = $this->get(sprintf('/compendium/retail/dungeon/%s/activity/not-a-date', $this->dungeon->slug));
 
         // Assert
         $response->assertNotFound();

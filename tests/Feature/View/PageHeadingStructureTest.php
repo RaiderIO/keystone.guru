@@ -17,6 +17,7 @@ use Dom\HTMLDocument;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Fixtures\Traits\GeneratesRetailCompendiumUrls;
 use Tests\TestCases\PublicTestCase;
 
 /**
@@ -26,6 +27,8 @@ use Tests\TestCases\PublicTestCase;
 #[Group('PageHeader')]
 final class PageHeadingStructureTest extends PublicTestCase
 {
+    use GeneratesRetailCompendiumUrls;
+
     /**
      * @param array<string, string> $parameters
      */

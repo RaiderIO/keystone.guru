@@ -5,6 +5,7 @@ namespace App\Service\Compendium;
 use App\Models\CombatLog\CombatLogNpcEvent;
 use App\Models\CombatLog\CombatLogSpellEvent;
 use App\Models\Dungeon;
+use App\Models\GameVersion\GameVersion;
 use App\Models\Npc\Npc;
 use App\Models\Npc\NpcEncounterMechanic;
 use App\Models\Npc\NpcEncounterMechanicType;
@@ -47,17 +48,18 @@ class NpcCompendiumService implements NpcCompendiumServiceInterface
     ) {
     }
 
-    public function buildEventFeed(Npc $npc): Collection
+    public function buildEventFeed(Npc $npc, ?GameVersion $gameVersion = null): Collection
     {
         $hiddenSpellIds = $this->getHiddenSpellIds();
 
-        $npcEvents = $this->combatLogNpcEventRepository->getLatestByNpcId($npc->id, $hiddenSpellIds, self::FEED_LIMIT);
+        $npcEvents = $this->combatLogNpcEventRepository->getLatestByNpcId($npc->id, $hiddenSpellIds, self::FEED_LIMIT, $gameVersion);
         $this->hydrateModelRelation($npcEvents);
 
         $spellEvents = $this->combatLogSpellEventRepository->getLatestBySpellIds(
             $npc->npcSpells->pluck('spell_id'),
             $hiddenSpellIds,
             self::FEED_LIMIT,
+            $gameVersion,
         );
         $this->hydrateSpellRelation($spellEvents);
 
@@ -129,18 +131,20 @@ class NpcCompendiumService implements NpcCompendiumServiceInterface
     /**
      * @return LengthAwarePaginator<int, string>
      */
-    public function getActivityDates(int $perPage = 10, ?Dungeon $dungeon = null): LengthAwarePaginator
+    public function getActivityDates(int $perPage = 10, ?Dungeon $dungeon = null, ?GameVersion $gameVersion = null): LengthAwarePaginator
     {
         $hiddenSpellIds = $this->getHiddenSpellIds();
 
         $npcDates = $this->combatLogNpcEventRepository->getDistinctEventDates(
             $hiddenSpellIds,
             $dungeon === null ? null : $this->getNpcIdsForDungeon($dungeon),
+            $gameVersion,
         );
 
         $spellDates = $this->combatLogSpellEventRepository->getDistinctEventDates(
             $hiddenSpellIds,
             $dungeon === null ? null : $this->getDungeonSpellIds($dungeon),
+            $gameVersion,
         );
 
         $allDates = $npcDates->merge($spellDates)
@@ -156,16 +160,16 @@ class NpcCompendiumService implements NpcCompendiumServiceInterface
         ]);
     }
 
-    public function getEventsForDate(Carbon $date, ?Dungeon $dungeon = null): Collection
+    public function getEventsForDate(Carbon $date, ?Dungeon $dungeon = null, ?GameVersion $gameVersion = null): Collection
     {
         $dateString = $date->format('Y-m-d');
         /** @var Collection<int, string> $dates */
         $dates = collect([$dateString]);
 
-        return $this->getEventsForDates($dates, $dungeon)->get($dateString) ?? collect();
+        return $this->getEventsForDates($dates, $dungeon, $gameVersion)->get($dateString) ?? collect();
     }
 
-    public function getEventsForDates(Collection $dates, ?Dungeon $dungeon = null): Collection
+    public function getEventsForDates(Collection $dates, ?Dungeon $dungeon = null, ?GameVersion $gameVersion = null): Collection
     {
         if ($dates->isEmpty()) {
             return collect();
@@ -177,6 +181,7 @@ class NpcCompendiumService implements NpcCompendiumServiceInterface
             $dates,
             $hiddenSpellIds,
             $dungeon === null ? null : $this->getNpcIdsForDungeon($dungeon),
+            $gameVersion,
         );
         $this->hydrateModelRelation($npcEvents);
         $this->hydrateNpcRelation($npcEvents);
@@ -185,6 +190,7 @@ class NpcCompendiumService implements NpcCompendiumServiceInterface
             $dates,
             $hiddenSpellIds,
             $dungeon === null ? null : $this->getDungeonSpellIds($dungeon),
+            $gameVersion,
         );
         $this->hydrateSpellRelation($spellEvents);
 

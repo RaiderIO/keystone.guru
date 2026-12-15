@@ -11,6 +11,7 @@ use App\Models\User;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Fixtures\Traits\CreatesDungeon;
+use Tests\Fixtures\Traits\GeneratesRetailCompendiumUrls;
 use Tests\TestCases\PublicTestCase;
 
 #[Group('Controller')]
@@ -18,6 +19,8 @@ use Tests\TestCases\PublicTestCase;
 #[Group('SpellTuning')]
 final class SpellTuningCompendiumControllerTest extends PublicTestCase
 {
+    use GeneratesRetailCompendiumUrls;
+
     use CreatesDungeon;
 
     private const string FROM_BUILD = '0.0.0.999921';
@@ -342,7 +345,7 @@ final class SpellTuningCompendiumControllerTest extends PublicTestCase
     public function indexDungeon_givenUnknownDungeon_returnsNotFound(): void
     {
         // Act
-        $response = $this->get('/compendium/dungeon/not-a-dungeon/tuning');
+        $response = $this->get('/compendium/retail/dungeon/not-a-dungeon/tuning');
 
         // Assert
         $response->assertNotFound();

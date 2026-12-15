@@ -23,12 +23,15 @@ use Tests\Feature\Traits\ProvidesDungeon;
 use Tests\Feature\Traits\ReadsDungeonSelect;
 use Tests\Fixtures\Traits\CreatesDungeon;
 use Tests\Fixtures\Traits\CreatesSpell;
+use Tests\Fixtures\Traits\GeneratesRetailCompendiumUrls;
 use Tests\TestCases\PublicTestCase;
 
 #[Group('Controller')]
 #[Group('Compendium')]
 final class SpellCompendiumControllerTest extends PublicTestCase
 {
+    use GeneratesRetailCompendiumUrls;
+
     use CreatesDungeon;
     use CreatesSpell;
     use ProvidesDungeon;
@@ -155,7 +158,7 @@ final class SpellCompendiumControllerTest extends PublicTestCase
     public function indexDungeon_givenUnknownDungeonSlug_returnsNotFound(): void
     {
         // Act
-        $response = $this->get('/compendium/dungeon/not-a-dungeon/spell');
+        $response = $this->get('/compendium/retail/dungeon/not-a-dungeon/spell');
 
         // Assert
         $response->assertNotFound();
@@ -242,7 +245,7 @@ final class SpellCompendiumControllerTest extends PublicTestCase
         $this->assertNotNull($spell);
 
         // Act
-        $response = $this->get(sprintf('/compendium/spell/%d', $spell->id));
+        $response = $this->get(sprintf('/compendium/retail/spell/%d', $spell->id));
 
         // Assert
         $response->assertRedirect(route('spell.compendium.show', $spell));
@@ -257,7 +260,7 @@ final class SpellCompendiumControllerTest extends PublicTestCase
         $this->assertNotNull($spell);
 
         // Act
-        $response = $this->get(sprintf('/compendium/spell/%d-wrong-slug', $spell->id));
+        $response = $this->get(sprintf('/compendium/retail/spell/%d-wrong-slug', $spell->id));
 
         // Assert
         $response->assertRedirect(route('spell.compendium.show', $spell));

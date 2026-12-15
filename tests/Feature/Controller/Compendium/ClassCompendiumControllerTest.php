@@ -24,12 +24,15 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Feature\Traits\ProvidesDungeon;
 use Tests\Fixtures\Traits\CreatesSpell;
+use Tests\Fixtures\Traits\GeneratesRetailCompendiumUrls;
 use Tests\TestCases\PublicTestCase;
 
 #[Group('Controller')]
 #[Group('Compendium')]
 final class ClassCompendiumControllerTest extends PublicTestCase
 {
+    use GeneratesRetailCompendiumUrls;
+
     use CreatesSpell;
     use ProvidesDungeon;
 
@@ -186,7 +189,7 @@ final class ClassCompendiumControllerTest extends PublicTestCase
         $characterClass = CharacterClass::where('key', CharacterClass::CHARACTER_CLASS_MAGE)->firstOrFail();
 
         // Act
-        $response = $this->get(sprintf('/compendium/dungeon/not-a-dungeon/class/%s', $characterClass->slug));
+        $response = $this->get(sprintf('/compendium/retail/dungeon/not-a-dungeon/class/%s', $characterClass->slug));
 
         // Assert
         $response->assertNotFound();

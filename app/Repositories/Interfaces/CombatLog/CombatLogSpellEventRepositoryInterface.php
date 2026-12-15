@@ -3,6 +3,7 @@
 namespace App\Repositories\Interfaces\CombatLog;
 
 use App\Models\CombatLog\CombatLogSpellEvent;
+use App\Models\GameVersion\GameVersion;
 use App\Repositories\BaseRepositoryInterface;
 use Illuminate\Support\Collection;
 
@@ -26,7 +27,7 @@ interface CombatLogSpellEventRepositoryInterface extends BaseRepositoryInterface
      * @param  Collection<int, int>                 $hiddenSpellIds
      * @return Collection<int, CombatLogSpellEvent>
      */
-    public function getLatestBySpellIds(Collection $spellIds, Collection $hiddenSpellIds, int $limit): Collection;
+    public function getLatestBySpellIds(Collection $spellIds, Collection $hiddenSpellIds, int $limit, ?GameVersion $gameVersion = null): Collection;
 
     /**
      * The distinct calendar days (as `Y-m-d` strings) on which spell events occurred.
@@ -35,7 +36,7 @@ interface CombatLogSpellEventRepositoryInterface extends BaseRepositoryInterface
      * @param  Collection<int, int>|null $spellIds       when given, only these spells are considered
      * @return Collection<int, string>
      */
-    public function getDistinctEventDates(Collection $hiddenSpellIds, ?Collection $spellIds = null): Collection;
+    public function getDistinctEventDates(Collection $hiddenSpellIds, ?Collection $spellIds = null, ?GameVersion $gameVersion = null): Collection;
 
     /**
      * Every event on any of the given calendar days, newest first.
@@ -45,5 +46,5 @@ interface CombatLogSpellEventRepositoryInterface extends BaseRepositoryInterface
      * @param  Collection<int, int>|null            $spellIds       when given, only these spells are considered
      * @return Collection<int, CombatLogSpellEvent>
      */
-    public function getByDates(Collection $dates, Collection $hiddenSpellIds, ?Collection $spellIds = null): Collection;
+    public function getByDates(Collection $dates, Collection $hiddenSpellIds, ?Collection $spellIds = null, ?GameVersion $gameVersion = null): Collection;
 }

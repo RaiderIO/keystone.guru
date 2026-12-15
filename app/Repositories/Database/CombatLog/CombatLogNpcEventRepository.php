@@ -3,6 +3,7 @@
 namespace App\Repositories\Database\CombatLog;
 
 use App\Models\CombatLog\CombatLogNpcEvent;
+use App\Models\GameVersion\GameVersion;
 use App\Models\Spell\Spell;
 use App\Repositories\Database\DatabaseRepository;
 use App\Repositories\Interfaces\CombatLog\CombatLogNpcEventRepositoryInterface;
@@ -17,25 +18,27 @@ class CombatLogNpcEventRepository extends DatabaseRepository implements CombatLo
         parent::__construct(CombatLogNpcEvent::class);
     }
 
-    public function getLatestByNpcId(int $npcId, Collection $hiddenSpellIds, int $limit): Collection
+    public function getLatestByNpcId(int $npcId, Collection $hiddenSpellIds, int $limit, ?GameVersion $gameVersion = null): Collection
     {
         return $this->rejectHiddenSpellEvents(CombatLogNpcEvent::query(), $hiddenSpellIds)
             ->where('npc_id', $npcId)
+            ->when($gameVersion, static fn(Builder $builder, GameVersion $gameVersion) => $builder->forGameVersion($gameVersion))
             ->latest('created_at')
             ->limit($limit)
             ->get();
     }
 
-    public function getDistinctEventDates(Collection $hiddenSpellIds, ?Collection $npcIds = null): Collection
+    public function getDistinctEventDates(Collection $hiddenSpellIds, ?Collection $npcIds = null, ?GameVersion $gameVersion = null): Collection
     {
         return $this->rejectHiddenSpellEvents(CombatLogNpcEvent::query(), $hiddenSpellIds)
             ->selectRaw('DATE(created_at) as event_date')
             ->when($npcIds !== null, static fn(Builder $builder) => $builder->whereIn('npc_id', $npcIds))
+            ->when($gameVersion, static fn(Builder $builder, GameVersion $gameVersion) => $builder->forGameVersion($gameVersion))
             ->groupByRaw('DATE(created_at)')
             ->pluck('event_date');
     }
 
-    public function getByDates(Collection $dates, Collection $hiddenSpellIds, ?Collection $npcIds = null): Collection
+    public function getByDates(Collection $dates, Collection $hiddenSpellIds, ?Collection $npcIds = null, ?GameVersion $gameVersion = null): Collection
     {
         if ($dates->isEmpty()) {
             return collect();
@@ -44,6 +47,7 @@ class CombatLogNpcEventRepository extends DatabaseRepository implements CombatLo
         return $this->rejectHiddenSpellEvents(CombatLogNpcEvent::query(), $hiddenSpellIds)
             ->whereIn(DB::raw('DATE(created_at)'), $dates->values()->all())
             ->when($npcIds !== null, static fn(Builder $builder) => $builder->whereIn('npc_id', $npcIds))
+            ->when($gameVersion, static fn(Builder $builder, GameVersion $gameVersion) => $builder->forGameVersion($gameVersion))
             ->latest('created_at')
             ->get();
     }

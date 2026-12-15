@@ -4,9 +4,12 @@ namespace App\Http\Controllers\Compendium;
 
 use App\Http\Controllers\Controller;
 use App\Models\CharacterClass;
+use App\Models\GameVersion\GameVersion;
 use App\Models\Npc\Npc;
 use App\Models\Spell\Spell;
 use App\Models\Spell\SpellTuningBuild;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\View\View;
 
@@ -30,5 +33,16 @@ class CompendiumController extends Controller
         return view('compendium.index', [
             'stats' => $this->getStats(),
         ]);
+    }
+
+    /**
+     * Sends a Compendium URL without a game version to the same page of the Retail Compendium, query string intact.
+     */
+    public function redirectToRetail(Request $request, ?string $path = null): RedirectResponse
+    {
+        $url   = rtrim(url(sprintf('compendium/%s/%s', GameVersion::GAME_VERSION_RETAIL, $path ?? '')), '/');
+        $query = $request->getQueryString();
+
+        return redirect()->to($query === null ? $url : sprintf('%s?%s', $url, $query), 301);
     }
 }

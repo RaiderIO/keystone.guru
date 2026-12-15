@@ -16,6 +16,7 @@ use Laravel\Pennant\Feature;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Fixtures\Traits\GeneratesRetailCompendiumUrls;
 use Tests\TestCases\PublicTestCase;
 
 /**
@@ -25,6 +26,8 @@ use Tests\TestCases\PublicTestCase;
 #[Group('PageHeader')]
 final class PageHeaderTest extends PublicTestCase
 {
+    use GeneratesRetailCompendiumUrls;
+
     #[Test]
     public function terms_givenGuest_rendersNoTrailAndOneLeftAlignedHeading(): void
     {

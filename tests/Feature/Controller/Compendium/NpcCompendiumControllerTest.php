@@ -28,12 +28,15 @@ use Tests\Feature\Traits\ProvidesDungeon;
 use Tests\Feature\Traits\ReadsDungeonSelect;
 use Tests\Fixtures\Traits\CreatesDungeon;
 use Tests\Fixtures\Traits\CreatesNpc;
+use Tests\Fixtures\Traits\GeneratesRetailCompendiumUrls;
 use Tests\TestCases\PublicTestCase;
 
 #[Group('Controller')]
 #[Group('Compendium')]
 final class NpcCompendiumControllerTest extends PublicTestCase
 {
+    use GeneratesRetailCompendiumUrls;
+
     use CreatesDungeon;
     use CreatesNpc;
     use ProvidesDungeon;
@@ -163,7 +166,7 @@ final class NpcCompendiumControllerTest extends PublicTestCase
     public function indexDungeon_givenUnknownDungeonSlug_returnsNotFound(): void
     {
         // Act
-        $response = $this->get('/compendium/dungeon/not-a-dungeon/npc');
+        $response = $this->get('/compendium/retail/dungeon/not-a-dungeon/npc');
 
         // Assert
         $response->assertNotFound();
@@ -498,7 +501,7 @@ final class NpcCompendiumControllerTest extends PublicTestCase
         $this->assertNotNull($npc);
 
         // Act
-        $response = $this->get(sprintf('/compendium/npc/%d', $npc->id));
+        $response = $this->get(sprintf('/compendium/retail/npc/%d', $npc->id));
 
         // Assert
         $response->assertRedirect(route('npc.compendium.show', $npc));
@@ -513,7 +516,7 @@ final class NpcCompendiumControllerTest extends PublicTestCase
         $this->assertNotNull($npc);
 
         // Act
-        $response = $this->get(sprintf('/compendium/npc/%d-wrong-slug', $npc->id));
+        $response = $this->get(sprintf('/compendium/retail/npc/%d-wrong-slug', $npc->id));
 
         // Assert
         $response->assertRedirect(route('npc.compendium.show', $npc));

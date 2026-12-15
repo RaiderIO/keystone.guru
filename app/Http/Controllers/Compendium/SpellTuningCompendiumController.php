@@ -5,11 +5,11 @@ namespace App\Http\Controllers\Compendium;
 use App\Http\Controllers\Controller;
 use App\Models\Dungeon;
 use App\Models\GameServerRegion;
+use App\Models\GameVersion\GameVersion;
 use App\Repositories\Interfaces\Spell\SpellTuningBuildRepositoryInterface;
 use App\Repositories\Interfaces\Spell\SpellTuningChangeRepositoryInterface;
 use App\Service\Cookies\GuestContext;
 use App\Service\Dungeon\DungeonServiceInterface;
-use App\Service\View\RequestViewContextInterface;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 
@@ -26,14 +26,16 @@ class SpellTuningCompendiumController extends Controller
      * scanning a whole build's changes in one place is what the page is for.
      */
     public function index(
+        GameVersion                          $gameVersion,
         SpellTuningBuildRepositoryInterface  $spellTuningBuildRepository,
         SpellTuningChangeRepositoryInterface $spellTuningChangeRepository,
         DungeonServiceInterface              $dungeonService,
     ): View {
-        return $this->renderIndex($spellTuningBuildRepository, $spellTuningChangeRepository, $dungeonService);
+        return $this->renderIndex($gameVersion, $spellTuningBuildRepository, $spellTuningChangeRepository, $dungeonService);
     }
 
     public function indexDungeon(
+        GameVersion                          $gameVersion,
         Dungeon                              $dungeon,
         SpellTuningBuildRepositoryInterface  $spellTuningBuildRepository,
         SpellTuningChangeRepositoryInterface $spellTuningChangeRepository,
@@ -43,17 +45,16 @@ class SpellTuningCompendiumController extends Controller
         // dungeon as well, so the header's dungeon selection follows along (as on explore/heatmap)
         $dungeonService->setDungeonContext($dungeon, Auth::user(), app(GuestContext::class));
 
-        return $this->renderIndex($spellTuningBuildRepository, $spellTuningChangeRepository, $dungeonService, $dungeon);
+        return $this->renderIndex($gameVersion, $spellTuningBuildRepository, $spellTuningChangeRepository, $dungeonService, $dungeon);
     }
 
     private function renderIndex(
+        GameVersion                          $gameVersion,
         SpellTuningBuildRepositoryInterface  $spellTuningBuildRepository,
         SpellTuningChangeRepositoryInterface $spellTuningChangeRepository,
         DungeonServiceInterface              $dungeonService,
         ?Dungeon                             $dungeon = null,
     ): View {
-        $gameVersion = app(RequestViewContextInterface::class)->getCurrentUserGameVersion();
-
         $builds         = $spellTuningBuildRepository->getBuilds($gameVersion->id, self::BUILDS_PER_PAGE);
         $changesByBuild = [];
 

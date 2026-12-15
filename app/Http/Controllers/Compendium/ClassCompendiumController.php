@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\CharacterClass;
 use App\Models\Dungeon;
 use App\Models\GameServerRegion;
+use App\Models\GameVersion\GameVersion;
 use App\Models\Mapping\MappingVersion;
 use App\Models\Npc\Npc;
 use App\Models\Npc\NpcClassification;
@@ -50,7 +51,7 @@ class ClassCompendiumController extends Controller
      * Deliberately a 302: the target depends on the visitor's own context dungeon, so a permanent
      * redirect would get cached and pin one dungeon into every later visit.
      */
-    public function show(CharacterClass $characterClass): RedirectResponse
+    public function show(GameVersion $gameVersion, CharacterClass $characterClass): RedirectResponse
     {
         return redirect()->route('compendium.class.show.dungeon', [
             'characterClass' => $characterClass,
@@ -59,10 +60,11 @@ class ClassCompendiumController extends Controller
     }
 
     /**
-     * Parameters follow the URL's order (/compendium/dungeon/{dungeon}/class/{characterClass}) - a
+     * Parameters follow the URL's order (/compendium/{gameVersion}/dungeon/{dungeon}/class/{characterClass}) - a
      * route registered with first-class callable syntax binds them positionally, not by name.
      */
     public function showDungeon(
+        GameVersion              $gameVersion,
         Dungeon                  $dungeon,
         CharacterClass           $characterClass,
         DungeonServiceInterface  $dungeonService,
@@ -73,7 +75,7 @@ class ClassCompendiumController extends Controller
         // dungeon as well, so the header's dungeon selection follows along (as on explore/heatmap)
         $dungeonService->setDungeonContext($dungeon, Auth::user(), app(GuestContext::class));
 
-        $mappingVersion = $dungeon->getCurrentMappingVersion(app(RequestViewContextInterface::class)->getCurrentUserGameVersion(), Auth::user());
+        $mappingVersion = $dungeon->getCurrentMappingVersion($gameVersion, Auth::user());
 
         // Alphabetically by the name the player actually reads: they look up the spell they are about
         // to press. Spell id - the order this arrives in otherwise - reshuffles the whole table every
@@ -105,7 +107,7 @@ class ClassCompendiumController extends Controller
             'reflectSection'                => $this->getReflectSection($characterClass, $dungeon, $mappingVersion, $spellRepository, $npcRepository),
             // HeaderComposer only injects this into the header view itself - the dungeon context
             // links this page overrides are built in the view, so it needs its own copy
-            'gameVersionDungeons' => $dungeonService->getDungeonsForGameVersion(app(RequestViewContextInterface::class)->getCurrentUserGameVersion(), GameServerRegion::getUserOrDefaultRegion(Auth::user())),
+            'gameVersionDungeons' => $dungeonService->getDungeonsForGameVersion($gameVersion, GameServerRegion::getUserOrDefaultRegion(Auth::user())),
         ]);
     }
 

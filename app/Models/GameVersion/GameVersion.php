@@ -245,6 +245,15 @@ class GameVersion extends Model
         return $user->gameVersion;
     }
 
+    /**
+     * A route pattern that matches exactly the game version keys, so a route segment of anything else falls through
+     * to the routes registered after it.
+     */
+    public static function routeKeyPattern(): string
+    {
+        return implode('|', array_map(static fn(string $key) => preg_quote($key, '/'), array_keys(self::ALL)));
+    }
+
     public static function getDefaultGameVersion(): GameVersion
     {
         /** @var CacheServiceInterface $cacheService */
