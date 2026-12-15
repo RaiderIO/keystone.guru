@@ -41,9 +41,8 @@ final class CloudflareServiceTest extends PublicTestCase
         // Arrange
         $response = $this->getResponse('ipsv4');
 
-        $log = LoggingFixtures::createCloudflareServiceLogging($this);
-        $log->expects($this->never())
-            ->method('getIpRangesInvalidIpAddress');
+        $log    = LoggingFixtures::createCloudflareServiceLogging($this);
+        $events = LoggingFixtures::recordEvents($log);
 
         $cloudflareService = ServiceFixtures::getCloudflareServiceMock(
             testCase: $this,
@@ -64,6 +63,7 @@ final class CloudflareServiceTest extends PublicTestCase
         $this->assertCount(15, $ipRanges);
         $this->assertSame('173.245.48.0/20', $ipRanges[0]);
         $this->assertSame('131.0.72.0/22', $ipRanges[14]);
+        $this->assertSame(0, $events->count('getIpRangesInvalidIpAddress'));
     }
 
     /**
@@ -76,9 +76,8 @@ final class CloudflareServiceTest extends PublicTestCase
         // Arrange
         $response = $this->getResponse('ipsv6');
 
-        $log = LoggingFixtures::createCloudflareServiceLogging($this);
-        $log->expects($this->never())
-            ->method('getIpRangesInvalidIpAddress');
+        $log    = LoggingFixtures::createCloudflareServiceLogging($this);
+        $events = LoggingFixtures::recordEvents($log);
 
         $cloudflareService = ServiceFixtures::getCloudflareServiceMock(
             testCase: $this,
@@ -99,6 +98,7 @@ final class CloudflareServiceTest extends PublicTestCase
         $this->assertCount(7, $ipRanges);
         $this->assertSame('2400:cb00::/32', $ipRanges[0]);
         $this->assertSame('2c0f:f248::/32', $ipRanges[6]);
+        $this->assertSame(0, $events->count('getIpRangesInvalidIpAddress'));
     }
 
     /**
@@ -144,10 +144,8 @@ final class CloudflareServiceTest extends PublicTestCase
         // Arrange
         $response = $this->getResponse('ipsv4_invalid_ip');
 
-        $log = LoggingFixtures::createCloudflareServiceLogging($this);
-        $log->expects($this->once())
-            ->method('getIpRangesInvalidIpAddress')
-            ->with('error fetching ip from database');
+        $log    = LoggingFixtures::createCloudflareServiceLogging($this);
+        $events = LoggingFixtures::recordEvents($log);
 
         $cloudflareService = ServiceFixtures::getCloudflareServiceStub(
             testCase: $this,
@@ -165,6 +163,8 @@ final class CloudflareServiceTest extends PublicTestCase
         // Assert
         $this->assertCount(14, $ipRanges);
         $this->assertNotContains('error fetching ip from database', $ipRanges);
+        $this->assertSame(1, $events->count('getIpRangesInvalidIpAddress'));
+        $this->assertSame(['ipAddress' => 'error fetching ip from database'], $events->context('getIpRangesInvalidIpAddress'));
     }
 
     /**
@@ -204,10 +204,8 @@ final class CloudflareServiceTest extends PublicTestCase
     public function getIpRangesV4_givenIpV6Range_rejectsTheIpV6Range(): void
     {
         // Arrange
-        $log = LoggingFixtures::createCloudflareServiceLogging($this);
-        $log->expects($this->once())
-            ->method('getIpRangesInvalidIpAddress')
-            ->with('2400:cb00::/32');
+        $log    = LoggingFixtures::createCloudflareServiceLogging($this);
+        $events = LoggingFixtures::recordEvents($log);
 
         $cloudflareService = ServiceFixtures::getCloudflareServiceStub(
             testCase: $this,
@@ -224,6 +222,8 @@ final class CloudflareServiceTest extends PublicTestCase
 
         // Assert
         $this->assertSame(['173.245.48.0/20'], $ipRanges);
+        $this->assertSame(1, $events->count('getIpRangesInvalidIpAddress'));
+        $this->assertSame(['ipAddress' => '2400:cb00::/32'], $events->context('getIpRangesInvalidIpAddress'));
     }
 
     /**
@@ -233,10 +233,8 @@ final class CloudflareServiceTest extends PublicTestCase
     public function getIpRangesV6_givenIpV4Range_rejectsTheIpV4Range(): void
     {
         // Arrange
-        $log = LoggingFixtures::createCloudflareServiceLogging($this);
-        $log->expects($this->once())
-            ->method('getIpRangesInvalidIpAddress')
-            ->with('173.245.48.0/20');
+        $log    = LoggingFixtures::createCloudflareServiceLogging($this);
+        $events = LoggingFixtures::recordEvents($log);
 
         $cloudflareService = ServiceFixtures::getCloudflareServiceStub(
             testCase: $this,
@@ -253,6 +251,8 @@ final class CloudflareServiceTest extends PublicTestCase
 
         // Assert
         $this->assertSame(['2400:cb00::/32'], $ipRanges);
+        $this->assertSame(1, $events->count('getIpRangesInvalidIpAddress'));
+        $this->assertSame(['ipAddress' => '173.245.48.0/20'], $events->context('getIpRangesInvalidIpAddress'));
     }
 
     /**

@@ -2,12 +2,8 @@
 
 namespace App\Service\Cloudflare\Logging;
 
-use App\Logging\StructuredLogging;
+use App\Logging\EventStructuredLogging;
 
-class CloudflareServiceLogging extends StructuredLogging implements CloudflareServiceLoggingInterface
+class CloudflareServiceLogging extends EventStructuredLogging implements CloudflareServiceLoggingInterface
 {
-    public function getIpRangesInvalidIpAddress(string $ipAddress): void
-    {
-        $this->warning(__METHOD__, get_defined_vars());
-    }
 }

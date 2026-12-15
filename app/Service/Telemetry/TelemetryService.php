@@ -51,7 +51,7 @@ class TelemetryService implements TelemetryServiceInterface
                 array_map(static fn(TelemetryDataPoint $dataPoint) => $dataPoint->toRow(), $dataPoints),
             );
         } catch (Throwable $throwable) {
-            $this->log->recordDataPointsFailed(count($dataPoints), $throwable->getMessage());
+            $this->log->recordDataPointsFailed(dataPointCount: count($dataPoints), exception: $throwable->getMessage());
         }
     }
 
@@ -80,14 +80,14 @@ class TelemetryService implements TelemetryServiceInterface
             }
 
             $this->log->checkCommandRunDurationSlowRun(
-                $commandName,
-                $elapsedMs,
-                $median->medianMs,
-                $median->runs,
-                (float)$config['factor'],
+                commandName: $commandName,
+                elapsedMs: $elapsedMs,
+                medianMs: $median->medianMs,
+                runs: $median->runs,
+                factor: (float)$config['factor'],
             );
         } catch (Throwable $throwable) {
-            $this->log->checkCommandRunDurationFailed($commandName, $throwable->getMessage());
+            $this->log->checkCommandRunDurationFailed(commandName: $commandName, exception: $throwable->getMessage());
         }
     }
 

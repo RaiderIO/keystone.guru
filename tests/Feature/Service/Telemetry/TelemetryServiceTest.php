@@ -13,6 +13,7 @@ use Illuminate\Support\Carbon;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use RuntimeException;
+use Tests\Fixtures\LoggingFixtures;
 use Tests\TestCases\PublicTestCase;
 
 #[Group('Telemetry')]
@@ -146,17 +147,19 @@ final class TelemetryServiceTest extends PublicTestCase
             ->method('insertBatch')
             ->willThrowException(new RuntimeException('Database is down'));
 
-        $log = $this->createMockPublic(TelemetryServiceLoggingInterface::class);
-        $log->expects($this->once())
-            ->method('recordDataPointsFailed')
-            ->with(1, 'Database is down');
+        $log    = $this->createStubPublic(TelemetryServiceLoggingInterface::class);
+        $events = LoggingFixtures::recordEvents($log);
 
         $telemetryService = new TelemetryService($telemetryMetricRepository, $this->app->make(CacheRepository::class), $log);
 
-        // Act & Assert - no exception may escape
+        // Act - no exception may escape
         $telemetryService->recordDataPoints([
             new TelemetryDataPoint(TelemetryMetric::MEASUREMENT_SCHEDULER, self::TEST_COMMAND_NAME, 1),
         ]);
+
+        // Assert
+        $this->assertSame(1, $events->count('recordDataPointsFailed'));
+        $this->assertSame(['dataPointCount' => 1, 'exception' => 'Database is down'], $events->context('recordDataPointsFailed'));
     }
 
     #[Test]
@@ -182,12 +185,8 @@ final class TelemetryServiceTest extends PublicTestCase
         $startedAt = Carbon::parse(self::SLOW_RUN_STARTED_AT);
         $this->createSlowRunHistory($startedAt, [3000, 3000, 3000, 3000, 3000, 3000, 3000, 3000, 3000, 3000]);
 
-        $log = $this->createMockPublic(TelemetryServiceLoggingInterface::class);
-        $log->expects($this->once())
-            ->method('checkCommandRunDurationSlowRun')
-            ->with(self::SLOW_RUN_COMMAND_NAME, 15000.0, 3000.0, 10, 5.0);
-        $log->expects($this->never())
-            ->method('checkCommandRunDurationFailed');
+        $log    = $this->createStubPublic(TelemetryServiceLoggingInterface::class);
+        $events = LoggingFixtures::recordEvents($log);
         $this->app->instance(TelemetryServiceLoggingInterface::class, $log);
 
         $telemetryService = $this->app->make(TelemetryServiceInterface::class);
@@ -195,6 +194,11 @@ final class TelemetryServiceTest extends PublicTestCase
         try {
             // Act
             $telemetryService->recordCommandRun(self::SLOW_RUN_COMMAND_NAME, 15000.0, true, $startedAt);
+
+            // Assert
+            $this->assertSame(1, $events->count('checkCommandRunDurationSlowRun'));
+            $this->assertSame(['commandName' => self::SLOW_RUN_COMMAND_NAME, 'elapsedMs' => 15000.0, 'medianMs' => 3000.0, 'runs' => 10, 'factor' => 5.0], $events->context('checkCommandRunDurationSlowRun'));
+            $this->assertSame(0, $events->count('checkCommandRunDurationFailed'));
         } finally {
             $this->deleteSlowRunRows();
         }
@@ -207,11 +211,8 @@ final class TelemetryServiceTest extends PublicTestCase
         $startedAt = Carbon::parse(self::SLOW_RUN_STARTED_AT);
         $this->createSlowRunHistory($startedAt, [3000, 3000, 3000, 3000, 3000, 3000, 3000, 3000, 3000, 3000]);
 
-        $log = $this->createMockPublic(TelemetryServiceLoggingInterface::class);
-        $log->expects($this->never())
-            ->method('checkCommandRunDurationSlowRun');
-        $log->expects($this->never())
-            ->method('checkCommandRunDurationFailed');
+        $log    = $this->createStubPublic(TelemetryServiceLoggingInterface::class);
+        $events = LoggingFixtures::recordEvents($log);
         $this->app->instance(TelemetryServiceLoggingInterface::class, $log);
 
         $telemetryService = $this->app->make(TelemetryServiceInterface::class);
@@ -219,6 +220,10 @@ final class TelemetryServiceTest extends PublicTestCase
         try {
             // Act
             $telemetryService->recordCommandRun(self::SLOW_RUN_COMMAND_NAME, 14999.0, true, $startedAt);
+
+            // Assert
+            $this->assertSame(0, $events->count('checkCommandRunDurationSlowRun'));
+            $this->assertSame(0, $events->count('checkCommandRunDurationFailed'));
         } finally {
             $this->deleteSlowRunRows();
         }
@@ -231,11 +236,8 @@ final class TelemetryServiceTest extends PublicTestCase
         $startedAt = Carbon::parse(self::SLOW_RUN_STARTED_AT);
         $this->createSlowRunHistory($startedAt, [99, 99, 99, 99, 99, 99, 99, 99, 99, 99]);
 
-        $log = $this->createMockPublic(TelemetryServiceLoggingInterface::class);
-        $log->expects($this->never())
-            ->method('checkCommandRunDurationSlowRun');
-        $log->expects($this->never())
-            ->method('checkCommandRunDurationFailed');
+        $log    = $this->createStubPublic(TelemetryServiceLoggingInterface::class);
+        $events = LoggingFixtures::recordEvents($log);
         $this->app->instance(TelemetryServiceLoggingInterface::class, $log);
 
         $telemetryService = $this->app->make(TelemetryServiceInterface::class);
@@ -243,6 +245,10 @@ final class TelemetryServiceTest extends PublicTestCase
         try {
             // Act
             $telemetryService->recordCommandRun(self::SLOW_RUN_COMMAND_NAME, 9999.0, true, $startedAt);
+
+            // Assert
+            $this->assertSame(0, $events->count('checkCommandRunDurationSlowRun'));
+            $this->assertSame(0, $events->count('checkCommandRunDurationFailed'));
         } finally {
             $this->deleteSlowRunRows();
         }
@@ -266,11 +272,8 @@ final class TelemetryServiceTest extends PublicTestCase
             'recorded_at' => $startedAt->copy()->subDay(),
         ]);
 
-        $log = $this->createMockPublic(TelemetryServiceLoggingInterface::class);
-        $log->expects($this->never())
-            ->method('checkCommandRunDurationSlowRun');
-        $log->expects($this->never())
-            ->method('checkCommandRunDurationFailed');
+        $log    = $this->createStubPublic(TelemetryServiceLoggingInterface::class);
+        $events = LoggingFixtures::recordEvents($log);
         $this->app->instance(TelemetryServiceLoggingInterface::class, $log);
 
         $telemetryService = $this->app->make(TelemetryServiceInterface::class);
@@ -278,6 +281,10 @@ final class TelemetryServiceTest extends PublicTestCase
         try {
             // Act
             $telemetryService->recordCommandRun(self::SLOW_RUN_COMMAND_NAME, 60000.0, true, $startedAt);
+
+            // Assert
+            $this->assertSame(0, $events->count('checkCommandRunDurationSlowRun'));
+            $this->assertSame(0, $events->count('checkCommandRunDurationFailed'));
         } finally {
             $this->deleteSlowRunRows();
         }
@@ -290,11 +297,8 @@ final class TelemetryServiceTest extends PublicTestCase
         $startedAt = Carbon::parse(self::SLOW_RUN_STARTED_AT);
         $this->createSlowRunHistory($startedAt, [1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000]);
 
-        $log = $this->createMockPublic(TelemetryServiceLoggingInterface::class);
-        $log->expects($this->once())
-            ->method('checkCommandRunDurationSlowRun');
-        $log->expects($this->never())
-            ->method('checkCommandRunDurationFailed');
+        $log    = $this->createStubPublic(TelemetryServiceLoggingInterface::class);
+        $events = LoggingFixtures::recordEvents($log);
         $this->app->instance(TelemetryServiceLoggingInterface::class, $log);
 
         $telemetryService = $this->app->make(TelemetryServiceInterface::class);
@@ -303,6 +307,10 @@ final class TelemetryServiceTest extends PublicTestCase
             // Act
             $telemetryService->recordCommandRun(self::SLOW_RUN_COMMAND_NAME, 60000.0, true, $startedAt);
             $telemetryService->recordCommandRun(self::SLOW_RUN_COMMAND_NAME, 60000.0, true, $startedAt->copy()->addMinute());
+
+            // Assert
+            $this->assertSame(1, $events->count('checkCommandRunDurationSlowRun'));
+            $this->assertSame(0, $events->count('checkCommandRunDurationFailed'));
         } finally {
             $this->deleteSlowRunRows();
         }
@@ -315,11 +323,8 @@ final class TelemetryServiceTest extends PublicTestCase
         $startedAt = Carbon::parse(self::SLOW_RUN_STARTED_AT);
         $this->createSlowRunHistory($startedAt, [1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000]);
 
-        $log = $this->createMockPublic(TelemetryServiceLoggingInterface::class);
-        $log->expects($this->never())
-            ->method('checkCommandRunDurationSlowRun');
-        $log->expects($this->never())
-            ->method('checkCommandRunDurationFailed');
+        $log    = $this->createStubPublic(TelemetryServiceLoggingInterface::class);
+        $events = LoggingFixtures::recordEvents($log);
         $this->app->instance(TelemetryServiceLoggingInterface::class, $log);
 
         $telemetryService = $this->app->make(TelemetryServiceInterface::class);
@@ -327,6 +332,10 @@ final class TelemetryServiceTest extends PublicTestCase
         try {
             // Act
             $telemetryService->recordCommandRun(self::SLOW_RUN_COMMAND_NAME, 60000.0, false, $startedAt);
+
+            // Assert
+            $this->assertSame(0, $events->count('checkCommandRunDurationSlowRun'));
+            $this->assertSame(0, $events->count('checkCommandRunDurationFailed'));
         } finally {
             $this->deleteSlowRunRows();
         }
@@ -341,15 +350,17 @@ final class TelemetryServiceTest extends PublicTestCase
             ->method('getSchedulerCommandRunMedian')
             ->willThrowException(new RuntimeException('Database is down'));
 
-        $log = $this->createMockPublic(TelemetryServiceLoggingInterface::class);
-        $log->expects($this->once())
-            ->method('checkCommandRunDurationFailed')
-            ->with(self::SLOW_RUN_COMMAND_NAME, 'Database is down');
+        $log    = $this->createStubPublic(TelemetryServiceLoggingInterface::class);
+        $events = LoggingFixtures::recordEvents($log);
 
         $telemetryService = new TelemetryService($telemetryMetricRepository, $this->app->make(CacheRepository::class), $log);
 
-        // Act & Assert - no exception may escape
+        // Act - no exception may escape
         $telemetryService->recordCommandRun(self::SLOW_RUN_COMMAND_NAME, 60000.0, true);
+
+        // Assert
+        $this->assertSame(1, $events->count('checkCommandRunDurationFailed'));
+        $this->assertSame(['commandName' => self::SLOW_RUN_COMMAND_NAME, 'exception' => 'Database is down'], $events->context('checkCommandRunDurationFailed'));
     }
 
     private function deleteTestRows(): void

@@ -2,15 +2,22 @@
 
 namespace App\Service\Dungeon\Logging;
 
-interface DungeonServiceLoggingInterface
+use App\Logging\Attributes\LogEvent;
+use App\Logging\EventStructuredLoggingInterface;
+use Monolog\Level;
+
+/**
+ * @method void importInstanceIdsFromCsvStart(string $filePath)
+ * @method void importInstanceIdsFromCsvUnableToParseFile()
+ * @method void importInstanceIdsFromCsvInstanceIdEmpty(int $index)
+ * @method void importInstanceIdsFromCsvUpdatedZoneId(string $dungeonKey, int $instanceId)
+ * @method void importInstanceIdsFromCsvEnd()
+ */
+#[LogEvent('importInstanceIdsFromCsvStart')]
+#[LogEvent('importInstanceIdsFromCsvUnableToParseFile', Level::Error)]
+#[LogEvent('importInstanceIdsFromCsvInstanceIdEmpty', Level::Warning)]
+#[LogEvent('importInstanceIdsFromCsvUpdatedZoneId', Level::Debug)]
+#[LogEvent('importInstanceIdsFromCsvEnd')]
+interface DungeonServiceLoggingInterface extends EventStructuredLoggingInterface
 {
-    public function importInstanceIdsFromCsvStart(string $filePath): void;
-
-    public function importInstanceIdsFromCsvUnableToParseFile(): void;
-
-    public function importInstanceIdsFromCsvInstanceIdEmpty(int $index): void;
-
-    public function importInstanceIdsFromCsvUpdatedZoneId(string $dungeonKey, int $instanceId): void;
-
-    public function importInstanceIdsFromCsvEnd(): void;
 }

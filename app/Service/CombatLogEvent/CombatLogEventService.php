@@ -49,7 +49,7 @@ class CombatLogEventService implements CombatLogEventServiceInterface
         $combatLogEvents = collect();
 
         try {
-            $this->log->getCombatLogEventsStart($filters->toArray());
+            $this->log->getCombatLogEventsStart(filters: $filters->toArray());
 
             $searchResult = CombatLogEvent::opensearch()
                 ->builder()
@@ -58,7 +58,7 @@ class CombatLogEventService implements CombatLogEventServiceInterface
 
             $combatLogEvents = CombatLogEvent::openSearchResultToModels($searchResult);
         } catch (Exception $e) {
-            $this->log->getCombatLogEventsException($e);
+            $this->log->getCombatLogEventsException(e: $e);
         } finally {
             $this->log->getCombatLogEventsEnd();
         }
@@ -169,7 +169,7 @@ class CombatLogEventService implements CombatLogEventServiceInterface
         $result = null;
 
         try {
-            $this->log->getGeotileGridAggregationStart($filters->toArray());
+            $this->log->getGeotileGridAggregationStart(filters: $filters->toArray());
 
             /** @var array<int, array<int|string, int>> $gridResult */
             $gridResult = [];
@@ -250,7 +250,7 @@ class CombatLogEventService implements CombatLogEventServiceInterface
                 $runCount,
             );
         } catch (Exception $e) {
-            $this->log->getGeotileGridAggregationException($e);
+            $this->log->getGeotileGridAggregationException(e: $e);
 
             throw $e;
         } finally {
@@ -292,9 +292,9 @@ class CombatLogEventService implements CombatLogEventServiceInterface
                 ->get();
 
             $result = $runCountSearchResult['aggregations']['run_count']['value'];
-            $this->log->getRunCountResult($result);
+            $this->log->getRunCountResult(runCount: $result);
         } catch (Exception $e) {
-            $this->log->getRunCountException($e);
+            $this->log->getRunCountException(e: $e);
         }
 
         return $result;
@@ -360,9 +360,9 @@ class CombatLogEventService implements CombatLogEventServiceInterface
                 }
             }
 
-            $this->log->getRunCountPerDungeonResult($result->toArray());
+            $this->log->getRunCountPerDungeonResult(runCount: $result->toArray());
         } catch (Exception $e) {
-            $this->log->getRunCountPerDungeonException($e);
+            $this->log->getRunCountPerDungeonException(e: $e);
         }
 
         return $result;
@@ -420,9 +420,9 @@ class CombatLogEventService implements CombatLogEventServiceInterface
             $start  = Carbon::createFromTimestamp((int)$runCountSearchResult['aggregations']['min_date']['value_as_string']);
             $end    = Carbon::createFromTimestamp((int)$runCountSearchResult['aggregations']['max_date']['value_as_string']);
             $result = new CarbonPeriod($start->toDate(), $end->toDate());
-            $this->log->getAvailableDateRangeResult($start->getTimestamp(), $end->getTimestamp());
+            $this->log->getAvailableDateRangeResult(start: $start->getTimestamp(), end: $end->getTimestamp());
         } catch (Exception $e) {
-            $this->log->getAvailableDateRangeException($e);
+            $this->log->getAvailableDateRangeException(e: $e);
         }
 
         return $result;

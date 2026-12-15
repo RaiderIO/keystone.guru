@@ -35,7 +35,7 @@ class DungeonService implements DungeonServiceInterface
     public function importInstanceIdsFromCsv(string $filePath): bool
     {
         try {
-            $this->log->importInstanceIdsFromCsvStart($filePath);
+            $this->log->importInstanceIdsFromCsvStart(filePath: $filePath);
 
             $csvContents = file_get_contents($filePath);
 
@@ -58,7 +58,7 @@ class DungeonService implements DungeonServiceInterface
                 $instanceId = $row[$indexId];
 
                 if (empty($instanceId) || !is_numeric($instanceId)) {
-                    $this->log->importInstanceIdsFromCsvInstanceIdEmpty($index);
+                    $this->log->importInstanceIdsFromCsvInstanceIdEmpty(index: $index);
 
                     continue;
                 }
@@ -74,7 +74,7 @@ class DungeonService implements DungeonServiceInterface
                 if ($dungeon->instance_id === null && $dungeon->update([
                     'instance_id' => $instanceId,
                 ])) {
-                    $this->log->importInstanceIdsFromCsvUpdatedZoneId($dungeon->key, (int)$instanceId);
+                    $this->log->importInstanceIdsFromCsvUpdatedZoneId(dungeonKey: $dungeon->key, instanceId: (int)$instanceId);
                 }
             }
         } finally {

@@ -42,7 +42,7 @@ class NpcEncounterMechanicService implements NpcEncounterMechanicServiceInterfac
 
         $minRuns = (int)config('keystoneguru.combat_log_encounter_observations.mechanics.min_runs');
         if ($observations->count() < $minRuns) {
-            $this->log->buildEncounterTooFewRuns($dungeonId, $encounterId, $observations->count(), $minRuns);
+            $this->log->buildEncounterTooFewRuns(dungeonId: $dungeonId, encounterId: $encounterId, runCount: $observations->count(), minRuns: $minRuns);
 
             return new NpcEncounterMechanicBuildResult($dungeonId, $encounterId, $observations->count(), null);
         }
@@ -65,7 +65,7 @@ class NpcEncounterMechanicService implements NpcEncounterMechanicServiceInterfac
 
         $this->npcEncounterMechanicRepository->replaceForEncounter($dungeonId, $encounterId, $rows);
 
-        $this->log->buildEncounterBuilt($dungeonId, $encounterId, $observations->count(), count($rows));
+        $this->log->buildEncounterBuilt(dungeonId: $dungeonId, encounterId: $encounterId, runCount: $observations->count(), rowCount: count($rows));
 
         return new NpcEncounterMechanicBuildResult(
             $dungeonId,
@@ -83,7 +83,7 @@ class NpcEncounterMechanicService implements NpcEncounterMechanicServiceInterfac
     {
         $gameVersion = $this->dungeonRepository->find($dungeonId)?->getCurrentMappingVersionOrDefault(null)?->gameVersion;
         if ($gameVersion === null) {
-            $this->log->buildEncounterNoGameVersion($dungeonId, $encounterId);
+            $this->log->buildEncounterNoGameVersion(dungeonId: $dungeonId, encounterId: $encounterId);
 
             return [];
         }

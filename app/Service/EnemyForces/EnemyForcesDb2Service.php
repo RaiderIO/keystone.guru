@@ -48,18 +48,18 @@ class EnemyForcesDb2Service implements EnemyForcesDb2ServiceInterface
         $build ??= $this->wagoToolsService->getLatestBuild($product);
 
         if ($build === null) {
-            $this->log->diffEnemyForcesUnknownBuild($product);
+            $this->log->diffEnemyForcesUnknownBuild(product: $product);
 
             return null;
         }
 
         try {
-            $this->log->diffEnemyForcesStart($product, $build, $gameVersion->id);
+            $this->log->diffEnemyForcesStart(product: $product, build: $build, gameVersionId: $gameVersion->id);
 
             $dungeons = $this->getDungeons($dungeon);
 
             if ($dungeons->isEmpty()) {
-                $this->log->diffEnemyForcesNoDungeons($gameVersion->id);
+                $this->log->diffEnemyForcesNoDungeons(gameVersionId: $gameVersion->id);
 
                 return null;
             }
@@ -99,7 +99,7 @@ class EnemyForcesDb2Service implements EnemyForcesDb2ServiceInterface
         }
 
         try {
-            $this->log->writeEnemyForcesStart($dungeonDiff->dungeon->id, $mappingVersion->id);
+            $this->log->writeEnemyForcesStart(dungeonId: $dungeonDiff->dungeon->id, mappingVersionId: $mappingVersion->id);
 
             DB::transaction(function () use ($dungeonDiff, $mappingVersion, $db2EnemyForcesRequired) {
                 if (!$dungeonDiff->hasMatchingEnemyForcesRequired()) {
@@ -107,7 +107,7 @@ class EnemyForcesDb2Service implements EnemyForcesDb2ServiceInterface
                         ->whereKey($mappingVersion->id)
                         ->update(['enemy_forces_required' => $db2EnemyForcesRequired]);
 
-                    $this->log->writeEnemyForcesRequired($mappingVersion->enemy_forces_required, $db2EnemyForcesRequired);
+                    $this->log->writeEnemyForcesRequired(ourEnemyForcesRequired: $mappingVersion->enemy_forces_required, db2EnemyForcesRequired: $db2EnemyForcesRequired);
                 }
 
                 foreach ($dungeonDiff->getNpcDiffsToWrite() as $npcDiff) {
@@ -121,14 +121,14 @@ class EnemyForcesDb2Service implements EnemyForcesDb2ServiceInterface
                             'enemy_forces_teeming' => null,
                         ]);
 
-                        $this->log->writeEnemyForcesCreateNpc($npcDiff->npcId, $db2EnemyForces);
+                        $this->log->writeEnemyForcesCreateNpc(npcId: $npcDiff->npcId, db2EnemyForces: $db2EnemyForces);
                     } else {
                         NpcEnemyForces::query()
                             ->where('mapping_version_id', $mappingVersion->id)
                             ->where('npc_id', $npcDiff->npcId)
                             ->update(['enemy_forces' => $db2EnemyForces]);
 
-                        $this->log->writeEnemyForcesUpdateNpc($npcDiff->npcId, $npcDiff->ourEnemyForces, $db2EnemyForces);
+                        $this->log->writeEnemyForcesUpdateNpc(npcId: $npcDiff->npcId, ourEnemyForces: $npcDiff->ourEnemyForces, db2EnemyForces: $db2EnemyForces);
                     }
                 }
             });
@@ -590,7 +590,7 @@ class EnemyForcesDb2Service implements EnemyForcesDb2ServiceInterface
 
     private function unresolved(Dungeon $dungeon, string $reason, ?MappingVersion $mappingVersion = null): DungeonEnemyForcesDiff
     {
-        $this->log->diffEnemyForcesUnresolvedDungeon($dungeon->id, $reason);
+        $this->log->diffEnemyForcesUnresolvedDungeon(dungeonId: $dungeon->id, reason: $reason);
 
         return new DungeonEnemyForcesDiff(dungeon: $dungeon, mappingVersion: $mappingVersion, unresolvedReason: $reason);
     }
