@@ -1,9 +1,34 @@
-// @ts-nocheck
+/**
+ * @typedef {Object} TableViewColumn
+ * @property {string} name
+ * @property {string} width
+ * @property {string} [className]
+ * @property {boolean} [clickable]
+ * @property {*} [defaultSearch]
+ */
+
+/**
+ * Any of the views below, with the methods only some of them have.
+ *
+ * @typedef {TableView & {
+ *     setUser?: (user: Object) => void,
+ *     setTeamPublicKey?: (value: string|null) => void,
+ *     getTeamPublicKey?: () => string|null,
+ *     setIsUserModerator?: (value: boolean) => void,
+ *     isUserModerator?: () => boolean,
+ *     setCanRemoveOwnRoutes?: (value: boolean) => void
+ * }} AnyTableView
+ */
+
 export class TableView {
     constructor() {
-        this._columns = [];
+        /** @type {Object<string, TableViewColumn[]>} */
+        this._columns = {};
     }
 
+    /**
+     * @returns {Object<string, *>}
+     */
     getAjaxParameters() {
         return {};
     }
@@ -86,6 +111,9 @@ export class ProfileTableView extends TableView {
         };
     }
 
+    /**
+     * @returns {Object<string, *>}
+     */
     getAjaxParameters() {
         return {mine: 1};
     }
@@ -125,6 +153,9 @@ export class UserProfileTableView extends TableView {
         };
     }
 
+    /**
+     * @returns {Object<string, *>}
+     */
     getAjaxParameters() {
         return {user_id: this._user.id};
     }
@@ -150,6 +181,9 @@ export class FavoritesTableView extends UserProfileTableView {
         $('#dungeonroute_search_dungeon_id').val(-1);
     }
 
+    /**
+     * @returns {Object<string, *>}
+     */
     getAjaxParameters() {
         return {favorites: 1};
     }

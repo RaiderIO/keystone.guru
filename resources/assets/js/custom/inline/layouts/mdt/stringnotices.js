@@ -1,4 +1,3 @@
-// @ts-nocheck
 import {getHandlebarsDefaultVariables} from '../../../util.js';
 import {refreshTooltips} from '../app.js';
 
@@ -12,6 +11,7 @@ export class MdtStringNotices {
      */
     getHandlebarsTemplate() {
         console.error(`Implement getHandlebarsTemplate function!`);
+        return undefined;
     }
 
     /**

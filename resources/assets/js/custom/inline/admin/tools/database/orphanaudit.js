@@ -1,4 +1,3 @@
-// @ts-nocheck
 import {InlineCodeAjaxBatchProcessor} from '../../../inlinecodeajaxbatchprocessor.js';
 
 /**
@@ -241,7 +240,7 @@ export class AdminToolsDatabaseOrphanAudit extends InlineCodeAjaxBatchProcessor 
 
     /**
      * @param {OrphanAuditResult} result
-     * @returns {jQuery}
+     * @returns {JQuery}
      * @private
      */
     _renderRow(result) {
