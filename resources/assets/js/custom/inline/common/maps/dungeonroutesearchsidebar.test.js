@@ -28,9 +28,9 @@ globalThis.SearchFilterTitle           = class {};
 globalThis.SearchFilterUser            = class {};
 globalThis.SearchFilterIncludedEnemies = class {};
 globalThis.SearchFilterExcludedEnemies = class {};
-globalThis.CommonMapsDungeonroutecompare = require('./dungeonroutecompare').CommonMapsDungeonroutecompare;
+globalThis.CommonMapsDungeonRouteCompare = require('./dungeonroutecompare').CommonMapsDungeonRouteCompare;
 
-const {CommonMapsDungeonroutesearchsidebar} = require('./dungeonroutesearchsidebar');
+const {CommonMapsDungeonRouteSearchSidebar} = require('./dungeonroutesearchsidebar');
 
 const MESSAGES = {
     'en.js':       {
@@ -168,7 +168,7 @@ class FakeRouteOverlayManager {
     }
 }
 
-describe('CommonMapsDungeonroutesearchsidebar', () => {
+describe('CommonMapsDungeonRouteSearchSidebar', () => {
     let previousJquery;
     let previousGetState;
     const templatesDir = path.join(__dirname, '../../../../handlebars');
@@ -209,7 +209,7 @@ describe('CommonMapsDungeonroutesearchsidebar', () => {
 
         document.body.innerHTML = '<div id="dungeonroute_search_routes_container"></div>';
 
-        sidebar = new CommonMapsDungeonroutesearchsidebar(
+        sidebar = new CommonMapsDungeonRouteSearchSidebar(
             'sidebar', 'common/maps/dungeonroutesearchsidebar', Object.assign({}, OPTIONS),
         );
     });
@@ -560,7 +560,7 @@ describe('CommonMapsDungeonroutesearchsidebar', () => {
             warnings = [];
             globalThis.showWarningNotification = (message) => warnings.push(message);
 
-            sidebar = new CommonMapsDungeonroutesearchsidebar(
+            sidebar = new CommonMapsDungeonRouteSearchSidebar(
                 'sidebar', 'common/maps/dungeonroutesearchsidebar',
                 Object.assign({}, OPTIONS, {routeCompare: ROUTE_COMPARE}),
             );

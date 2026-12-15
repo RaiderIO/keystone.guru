@@ -1,7 +1,7 @@
 // @ts-nocheck
 class DungeonRouteTableTeam {
     constructor(dungeonrouteTable) {
-        /** @type DungeonrouteTable */
+        /** @type DungeonRouteTable */
         this._dungeonrouteTable = dungeonrouteTable;
     }
 

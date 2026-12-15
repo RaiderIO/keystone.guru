@@ -1,6 +1,6 @@
 // @ts-nocheck
 /**
- * @typedef {Object} CommonDungeonrouteCoverageAffixgroupOptions
+ * @typedef {Object} CommonDungeonRouteCoverageAffixGroupOptions
  * @property {string} coverageFilterButtonSelector
  * @property {string} coverageNewDungeonRouteButtonSelector
  * @property {string} createRouteModalSelector
@@ -8,9 +8,9 @@
  */
 
 /**
- * @property {CommonDungeonrouteCoverageAffixgroupOptions} options
+ * @property {CommonDungeonRouteCoverageAffixGroupOptions} options
  */
-class CommonDungeonrouteCoverageAffixgroup extends InlineCode {
+class CommonDungeonRouteCoverageAffixGroup extends InlineCode {
     activate() {
         super.activate();
 
@@ -64,5 +64,5 @@ class CommonDungeonrouteCoverageAffixgroup extends InlineCode {
 // Guarded export for the test runner (Vitest). This is a no-op in the browser,
 // where `module` is undefined, so it does not affect the concatenated bundle.
 if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {CommonDungeonrouteCoverageAffixgroup});
+    Object.assign(module.exports, {CommonDungeonRouteCoverageAffixGroup});
 }

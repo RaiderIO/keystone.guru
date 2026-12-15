@@ -10,7 +10,7 @@ const {signalsOf} = require('../../../../test/signals');
 const {InlineCode}    = require('../../inlinecode');
 globalThis.InlineCode = InlineCode;
 
-const {CommonMapsDungeonroutecompare} = require('./dungeonroutecompare');
+const {CommonMapsDungeonRouteCompare} = require('./dungeonroutecompare');
 
 class FakeRouteOverlayManager {
     static SIGNALS = signalsOf('RouteOverlayManager');
@@ -71,7 +71,7 @@ const OPTIONS = {
     hiddenQueryParameter: 'hidden',
 };
 
-describe('CommonMapsDungeonroutecompare', () => {
+describe('CommonMapsDungeonRouteCompare', () => {
     let previousGetState;
     let dungeonMap;
     let dungeonRoutes;
@@ -94,10 +94,10 @@ describe('CommonMapsDungeonroutecompare', () => {
 
     /**
      * @param {Object} options
-     * @returns {CommonMapsDungeonroutecompare}
+     * @returns {CommonMapsDungeonRouteCompare}
      */
     function activate(options = {}) {
-        let code = new CommonMapsDungeonroutecompare('compare', 'common/maps/dungeonroutecompare', Object.assign({}, OPTIONS, options));
+        let code = new CommonMapsDungeonRouteCompare('compare', 'common/maps/dungeonroutecompare', Object.assign({}, OPTIONS, options));
         code.activate();
 
         return code;
@@ -202,7 +202,7 @@ describe('CommonMapsDungeonroutecompare', () => {
 
     it('getUrlWithHiddenPublicKeys_givenAnExistingParameter_replacesIt', () => {
         // Act
-        let url = CommonMapsDungeonroutecompare.getUrlWithHiddenPublicKeys(
+        let url = CommonMapsDungeonRouteCompare.getUrlWithHiddenPublicKeys(
             'https://keystone.guru/compare/arakara/a,b/1?hidden=a&lat=1', 'hidden', ['b'],
         );
 

@@ -1,7 +1,7 @@
 // @ts-nocheck
 class DungeonRouteTableTagsHandler {
     constructor(dungeonrouteTable) {
-        /** @type DungeonrouteTable */
+        /** @type DungeonRouteTable */
         this._dungeonrouteTable = dungeonrouteTable;
 
         // The route's public key we're trying to add a tag for - bit of a hack but it works

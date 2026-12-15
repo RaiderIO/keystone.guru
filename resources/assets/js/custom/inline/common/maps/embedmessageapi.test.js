@@ -6,9 +6,9 @@ globalThis.InlineCode = InlineCode;
 globalThis.METRIC_CATEGORY_DUNGEON_ROUTE_MDT_COPY = 'dungeon_route_mdt_copy';
 globalThis.METRIC_TAG_MDT_COPY_EMBED = 'embed';
 
-const {CommonMapsEmbedmessageapi} = require('./embedmessageapi');
+const {CommonMapsEmbedMessageApi} = require('./embedmessageapi');
 
-describe('CommonMapsEmbedmessageapi', () => {
+describe('CommonMapsEmbedMessageApi', () => {
     let mdtExportUrl;
     let sendMetricForDungeonRoute;
     let heatmapSearchSidebar;
@@ -48,7 +48,7 @@ describe('CommonMapsEmbedmessageapi', () => {
         const addEventListener = vi.spyOn(window, 'addEventListener').mockImplementation(() => {
         });
 
-        new CommonMapsEmbedmessageapi('id', 'common/maps/embedmessageapi', options).activate();
+        new CommonMapsEmbedMessageApi('id', 'common/maps/embedmessageapi', options).activate();
 
         const call = addEventListener.mock.calls.find(([type]) => type === 'message');
         return call[1];
@@ -300,7 +300,7 @@ describe('CommonMapsEmbedmessageapi', () => {
         });
         const removeEventListener = vi.spyOn(window, 'removeEventListener').mockImplementation(() => {
         });
-        const messageApi = new CommonMapsEmbedmessageapi('id', 'common/maps/embedmessageapi', {mdtStringCopyEnabled: true});
+        const messageApi = new CommonMapsEmbedMessageApi('id', 'common/maps/embedmessageapi', {mdtStringCopyEnabled: true});
         messageApi.activate();
         removeEventListener.mockClear();
 
@@ -685,7 +685,7 @@ describe('CommonMapsEmbedmessageapi', () => {
             });
             vi.spyOn(window, 'removeEventListener').mockImplementation(() => {
             });
-            const messageApi = new CommonMapsEmbedmessageapi('id', 'common/maps/embedmessageapi', COMPARE_OPTIONS);
+            const messageApi = new CommonMapsEmbedMessageApi('id', 'common/maps/embedmessageapi', COMPARE_OPTIONS);
             messageApi.activate();
             messageApi._parentOrigin = 'https://raider.io';
 

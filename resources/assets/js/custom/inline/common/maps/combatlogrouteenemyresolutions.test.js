@@ -32,7 +32,7 @@ globalThis.SearchInlineBase = SearchInlineBase;
 const {SearchHandlerCombatLogRouteEnemyResolutions} = require('../search/searchhandlercombatlogrouteenemyresolutions');
 globalThis.SearchHandlerCombatLogRouteEnemyResolutions = SearchHandlerCombatLogRouteEnemyResolutions;
 
-const {CommonMapsCombatlogrouteenemyresolutions} = require('./combatlogrouteenemyresolutions');
+const {CommonMapsCombatLogRouteEnemyResolutions} = require('./combatlogrouteenemyresolutions');
 
 const Lang = require('lang.js');
 
@@ -51,7 +51,7 @@ const MESSAGES = {
     },
 };
 
-describe('CommonMapsCombatlogrouteenemyresolutions', () => {
+describe('CommonMapsCombatLogRouteEnemyResolutions', () => {
     let dungeonMapStub;
     let stateStub;
 
@@ -143,7 +143,7 @@ describe('CommonMapsCombatlogrouteenemyresolutions', () => {
     }, overrides);
 
     function createInstance() {
-        return new CommonMapsCombatlogrouteenemyresolutions('combatlogrouteenemyresolutions', 'common/maps/combatlogrouteenemyresolutions', {
+        return new CommonMapsCombatLogRouteEnemyResolutions('combatlogrouteenemyresolutions', 'common/maps/combatlogrouteenemyresolutions', {
             dungeonId: 123,
             mappingVersionId: 10,
             pageUrl: '/admin/tools/combatlog/route/enemy-resolutions',
@@ -219,7 +219,7 @@ describe('CommonMapsCombatlogrouteenemyresolutions', () => {
      */
     test('metricChange_searchesAgain', () => {
         // The filter binds this._search at construction time, so the spy has to be in place before that
-        const search   = vi.spyOn(CommonMapsCombatlogrouteenemyresolutions.prototype, '_search').mockImplementation(() => {});
+        const search   = vi.spyOn(CommonMapsCombatLogRouteEnemyResolutions.prototype, '_search').mockImplementation(() => {});
         const instance = createInstance();
         instance.activate();
         search.mockClear();
@@ -231,7 +231,7 @@ describe('CommonMapsCombatlogrouteenemyresolutions', () => {
     });
 
     test('minDistanceChange_searchesAgain', () => {
-        const search   = vi.spyOn(CommonMapsCombatlogrouteenemyresolutions.prototype, '_search').mockImplementation(() => {});
+        const search   = vi.spyOn(CommonMapsCombatLogRouteEnemyResolutions.prototype, '_search').mockImplementation(() => {});
         const instance = createInstance();
         instance.activate();
         search.mockClear();
@@ -243,7 +243,7 @@ describe('CommonMapsCombatlogrouteenemyresolutions', () => {
     });
 
     test('activate_givenNpcIdsInTheUrl_restoresTheSelection', () => {
-        const search = vi.spyOn(CommonMapsCombatlogrouteenemyresolutions.prototype, '_search').mockImplementation(() => {});
+        const search = vi.spyOn(CommonMapsCombatLogRouteEnemyResolutions.prototype, '_search').mockImplementation(() => {});
         globalThis.getQueryParams = () => ({npc_id: '123,456'});
         $('#filter_npc_id').append('<option value="123"></option><option value="456"></option><option value="789"></option>');
 
@@ -254,7 +254,7 @@ describe('CommonMapsCombatlogrouteenemyresolutions', () => {
     });
 
     test('activate_givenMetricAndMinDistanceInTheUrl_restoresBothControls', () => {
-        const search = vi.spyOn(CommonMapsCombatlogrouteenemyresolutions.prototype, '_search').mockImplementation(() => {});
+        const search = vi.spyOn(CommonMapsCombatLogRouteEnemyResolutions.prototype, '_search').mockImplementation(() => {});
         globalThis.getQueryParams = () => ({metric: 'max', min_distance: '75'});
 
         createInstance().activate();
@@ -265,7 +265,7 @@ describe('CommonMapsCombatlogrouteenemyresolutions', () => {
     });
 
     test('activate_givenTomSelectOnTheNpcControl_restoresThroughItSilently', () => {
-        const search   = vi.spyOn(CommonMapsCombatlogrouteenemyresolutions.prototype, '_search').mockImplementation(() => {});
+        const search   = vi.spyOn(CommonMapsCombatLogRouteEnemyResolutions.prototype, '_search').mockImplementation(() => {});
         const setValue = vi.fn();
         globalThis.getQueryParams = () => ({npc_id: '123,456'});
         $('#filter_npc_id')[0].tomselect = {setValue};

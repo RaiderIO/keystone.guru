@@ -149,7 +149,7 @@ final class AjaxDungeonRouteControllerTest extends AjaxPublicTestCase
     #[Test]
     public function get_givenTagsParameterIsTheStringUndefined_returnsOk(): void
     {
-        // Arrange - this mirrors the request sent by a DungeonrouteTable instance whose tags
+        // Arrange - this mirrors the request sent by a DungeonRouteTable instance whose tags
         // select isn't rendered for its view (e.g. the team edit page's Route Publishing tab),
         // where jQuery's `.val()` on the missing element resolves to `undefined`
         $query = http_build_query([

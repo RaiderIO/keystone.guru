@@ -14,9 +14,9 @@ globalThis.MapContextLiveSession                = class {};
 globalThis.Sidebar                              = class {};
 globalThis.PullWorkBench                        = class {};
 
-const {CommonMapsKillzonessidebar} = require('./killzonessidebar');
+const {CommonMapsKillZonesSidebar} = require('./killzonessidebar');
 
-describe('CommonMapsKillzonessidebar._confirmDeleteAllPulls', () => {
+describe('CommonMapsKillZonesSidebar._confirmDeleteAllPulls', () => {
     let previousShowConfirmYesCancel;
     let previousLang;
 
@@ -35,13 +35,13 @@ describe('CommonMapsKillzonessidebar._confirmDeleteAllPulls', () => {
     test('_confirmDeleteAllPulls_givenConfirmed_deletesEveryPullBehindADangerButton', () => {
         // Arrange
         const killZoneMapObjectGroup = {deleteAll: vi.fn()};
-        const context                = Object.assign(Object.create(CommonMapsKillzonessidebar.prototype), {
+        const context                = Object.assign(Object.create(CommonMapsKillZonesSidebar.prototype), {
             map:                   {mapObjectGroupManager: {getKillZoneMapObjectGroup: () => killZoneMapObjectGroup}},
             _rebuildFloorSwitches: vi.fn(),
         });
 
         // Act
-        CommonMapsKillzonessidebar.prototype._confirmDeleteAllPulls.call(context);
+        CommonMapsKillZonesSidebar.prototype._confirmDeleteAllPulls.call(context);
         globalThis.showConfirmYesCancel.mock.calls[0][1]();
 
         // Assert

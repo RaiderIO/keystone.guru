@@ -17,7 +17,7 @@ globalThis.$ = globalThis.jQuery = jQuery;
 const {InlineCode}    = require('../../inlinecode');
 globalThis.InlineCode = InlineCode;
 
-const {CommonMapsRoutelegend} = require('./routelegend');
+const {CommonMapsRouteLegend} = require('./routelegend');
 
 const MESSAGES = {
     'en.js': {
@@ -121,7 +121,7 @@ class FakeRouteOverlayManager {
     }
 }
 
-describe('CommonMapsRoutelegend', () => {
+describe('CommonMapsRouteLegend', () => {
     const templatesDir = path.join(__dirname, '../../../../handlebars');
     let previousGetState;
 
@@ -155,11 +155,11 @@ describe('CommonMapsRoutelegend', () => {
     /**
      * @param {Object[]} routes
      * @param {Object} options
-     * @returns {{legend: CommonMapsRoutelegend, manager: FakeRouteOverlayManager}}
+     * @returns {{legend: CommonMapsRouteLegend, manager: FakeRouteOverlayManager}}
      */
     function createLegend(routes, options = {}) {
         let manager = new FakeRouteOverlayManager(routes);
-        let legend = new CommonMapsRoutelegend('id', 'common/maps/routelegend', Object.assign({}, OPTIONS, options));
+        let legend = new CommonMapsRouteLegend('id', 'common/maps/routelegend', Object.assign({}, OPTIONS, options));
         legend.activate();
         legend.setRouteOverlayManager(manager);
         return {legend, manager};
@@ -285,7 +285,7 @@ describe('CommonMapsRoutelegend', () => {
     test('focusin_givenKeyboardFocusOnARow_emphasisesItsRouteUntilTheFocusLeavesTheRow', () => {
         // Arrange
         let {manager} = createLegend(TWO_ROUTES);
-        vi.spyOn(CommonMapsRoutelegend, '_isKeyboardFocus').mockReturnValue(true);
+        vi.spyOn(CommonMapsRouteLegend, '_isKeyboardFocus').mockReturnValue(true);
         let $swatch = $row('aaa').find('.route_legend_swatch');
         let $link = $row('aaa').find('.route_legend_link');
 
@@ -318,7 +318,7 @@ describe('CommonMapsRoutelegend', () => {
     test('focusin_givenPointerFocusOnARow_leavesTheEmphasisAlone', () => {
         // Arrange
         let {manager} = createLegend(TWO_ROUTES);
-        vi.spyOn(CommonMapsRoutelegend, '_isKeyboardFocus').mockReturnValue(false);
+        vi.spyOn(CommonMapsRouteLegend, '_isKeyboardFocus').mockReturnValue(false);
 
         // Act
         $row('aaa').find('.route_legend_swatch').trigger('focus');
@@ -331,7 +331,7 @@ describe('CommonMapsRoutelegend', () => {
     test('mouseenter_givenAnotherRowHoldsTheKeyboardFocus_emphasisesTheHoveredRoute', () => {
         // Arrange
         let {manager} = createLegend(TWO_ROUTES);
-        vi.spyOn(CommonMapsRoutelegend, '_isKeyboardFocus').mockReturnValue(true);
+        vi.spyOn(CommonMapsRouteLegend, '_isKeyboardFocus').mockReturnValue(true);
         $row('aaa').find('.route_legend_swatch').trigger('focus');
 
         // Act

@@ -105,7 +105,7 @@ describe('SearchInlineBase - keeping the URL in sync with the search', () => {
     });
 
     test('search_givenAnInjectedParamIsNoLongerSent_dropsItFromTheUrl', () => {
-        // Arrange - mirrors CommonMapsCombatlogrouteenemyfailures, which only injects npc_id while an npc is selected
+        // Arrange - mirrors CommonMapsCombatLogRouteEnemyFailures, which only injects npc_id while an npc is selected
         const search = buildSearch('', {title: new FixedValueFilter('abc')});
         search._search({}, {npc_id: 123});
         expect(writtenParams().npc_id).toBe('123');

@@ -1,6 +1,6 @@
 // @ts-nocheck
 /**
- @typedef {Object} CommonFormsOrderedselectOptions
+ @typedef {Object} CommonFormsOrderedSelectOptions
  @property {string} listSelector      The <ol> holding the chosen items, in posting order.
  @property {string} templateSelector  <template> holding one blank list item.
  @property {string} addSelectSelector Select listing every item that may be added.
@@ -28,9 +28,9 @@
  * `orderedselect:removed` ({id, name, detail, position}) on the root, and the host adds items, undoes changes and
  * tells the control how full it is through addItem(), removeItem(), setIds() and setFullCount().
  *
- * @property {CommonFormsOrderedselectOptions} options
+ * @property {CommonFormsOrderedSelectOptions} options
  */
-class CommonFormsOrderedselect extends InlineCode {
+class CommonFormsOrderedSelect extends InlineCode {
 
     activate() {
         super.activate();
@@ -375,5 +375,5 @@ class CommonFormsOrderedselect extends InlineCode {
 // Guarded export for the test runner (Vitest). This is a no-op in the browser,
 // where `module` is undefined, so it does not affect the concatenated bundle.
 if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {CommonFormsOrderedselect});
+    Object.assign(module.exports, {CommonFormsOrderedSelect});
 }

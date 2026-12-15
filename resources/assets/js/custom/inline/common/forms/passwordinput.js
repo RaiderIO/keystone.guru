@@ -1,5 +1,5 @@
 /**
- @typedef {Object} CommonFormsPasswordinputOptions
+ @typedef {Object} CommonFormsPasswordInputOptions
  @property {string} inputSelector  The password input whose contents are revealed.
  @property {string} toggleSelector The button that toggles between hidden and revealed.
  */
@@ -9,9 +9,9 @@
  * caught before submitting. The button keeps one fixed accessible name ("Show password") and
  * reports its state through aria-pressed, the pattern screen readers announce as a toggle.
  *
- * @property {CommonFormsPasswordinputOptions} options
+ * @property {CommonFormsPasswordInputOptions} options
  */
-class CommonFormsPasswordinput extends InlineCode {
+class CommonFormsPasswordInput extends InlineCode {
 
     activate() {
         super.activate();
@@ -44,5 +44,5 @@ class CommonFormsPasswordinput extends InlineCode {
 // Guarded export for the test runner (Vitest). This is a no-op in the browser,
 // where `module` is undefined, so it does not affect the concatenated bundle.
 if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {CommonFormsPasswordinput});
+    Object.assign(module.exports, {CommonFormsPasswordInput});
 }

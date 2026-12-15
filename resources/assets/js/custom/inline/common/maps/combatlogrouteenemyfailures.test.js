@@ -32,9 +32,9 @@ globalThis.SearchInlineBase = SearchInlineBase;
 const {SearchHandlerCombatLogRouteEnemyFailures} = require('../search/searchhandlercombatlogrouteenemyfailures');
 globalThis.SearchHandlerCombatLogRouteEnemyFailures = SearchHandlerCombatLogRouteEnemyFailures;
 
-const {CommonMapsCombatlogrouteenemyfailures} = require('./combatlogrouteenemyfailures');
+const {CommonMapsCombatLogRouteEnemyFailures} = require('./combatlogrouteenemyfailures');
 
-describe('CommonMapsCombatlogrouteenemyfailures', () => {
+describe('CommonMapsCombatLogRouteEnemyFailures', () => {
     let dungeonMapStub;
 
     beforeEach(() => {
@@ -88,7 +88,7 @@ describe('CommonMapsCombatlogrouteenemyfailures', () => {
     let layerGroupStub;
 
     function createInstance() {
-        return new CommonMapsCombatlogrouteenemyfailures('combatlogrouteenemyfailures', 'common/maps/combatlogrouteenemyfailures', {
+        return new CommonMapsCombatLogRouteEnemyFailures('combatlogrouteenemyfailures', 'common/maps/combatlogrouteenemyfailures', {
             dungeonId: 123,
             mappingVersionId: 10,
             pageUrl: '/admin/tools/combatlog/route/enemy-failures',

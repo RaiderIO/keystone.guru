@@ -13,7 +13,7 @@
 const {InlineCode}    = require('../../inlinecode');
 globalThis.InlineCode = InlineCode;
 
-const {CommonFormsModalswap} = require('./modalswap');
+const {CommonFormsModalSwap} = require('./modalswap');
 
 const OPTIONS = {
     linkSelector: '#modal-login_register_link',
@@ -25,7 +25,7 @@ const OPTIONS = {
  * @returns {{calls: Array<string>, swap: (function(): boolean), fireHidden: (function(): void)}}
  */
 function makeSwapHarness() {
-    const modalswap = new CommonFormsModalswap('test-id', 'common/forms/modalswap', OPTIONS);
+    const modalswap = new CommonFormsModalSwap('test-id', 'common/forms/modalswap', OPTIONS);
 
     const calls       = [];
     let hiddenHandler = null;
@@ -98,7 +98,7 @@ function makeSwapHarness() {
     };
 }
 
-describe('CommonFormsModalswap._swap', () => {
+describe('CommonFormsModalSwap._swap', () => {
     it('_swap_givenCrossLinkClick_hidesTheCurrentModalInsteadOfNavigating', () => {
         // Arrange
         const {calls, swap} = makeSwapHarness();
@@ -164,7 +164,7 @@ describe('CommonFormsModalswap._swap', () => {
     });
 });
 
-describe('CommonFormsModalswap.activate', () => {
+describe('CommonFormsModalSwap.activate', () => {
     const jQuery = require('jquery');
     let previousJquery;
 
@@ -186,7 +186,7 @@ describe('CommonFormsModalswap.activate', () => {
 
     it('activate_givenAClickOnTheCrossLink_swapsOnceNoMatterHowOftenActivated', () => {
         // Arrange
-        const modalswap = new CommonFormsModalswap('test-id', 'common/forms/modalswap', OPTIONS);
+        const modalswap = new CommonFormsModalSwap('test-id', 'common/forms/modalswap', OPTIONS);
         const swapped   = [];
         vi.spyOn(modalswap, '_swap').mockImplementation((event) => {
             event.preventDefault();

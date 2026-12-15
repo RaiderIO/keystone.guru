@@ -48,7 +48,7 @@
 /**
  * @property {DungeonRouteSearchOptions} options
  */
-class CommonMapsDungeonroutesearchsidebar extends SearchInlineBase {
+class CommonMapsDungeonRouteSearchSidebar extends SearchInlineBase {
     constructor(id, bladePath, options) {
         super(new SearchHandlerDungeonRouteSearch(options), id, bladePath, options);
 
@@ -122,7 +122,7 @@ class CommonMapsDungeonroutesearchsidebar extends SearchInlineBase {
         this.filters.excludedEnemies.enemyMapObjectGroup = enemyMapObjectGroup;
 
         super.activate();
-        console.assert(this instanceof CommonMapsDungeonroutesearchsidebar, 'this is not a CommonMapsDungeonroutesearchsidebar', this);
+        console.assert(this instanceof CommonMapsDungeonRouteSearchSidebar, 'this is not a CommonMapsDungeonRouteSearchSidebar', this);
 
         this.map = getState().getDungeonMap();
 
@@ -221,7 +221,7 @@ class CommonMapsDungeonroutesearchsidebar extends SearchInlineBase {
      * @private
      */
     _toggleDungeonRouteSearch(enabled) {
-        console.assert(this instanceof CommonMapsDungeonroutesearchsidebar, 'this is not a CommonMapsDungeonroutesearchsidebar', this);
+        console.assert(this instanceof CommonMapsDungeonRouteSearchSidebar, 'this is not a CommonMapsDungeonRouteSearchSidebar', this);
         this.enabled = enabled;
 
         Cookies.set(this.options.enabledStateCookie, (enabled ? 1 : 0) + '', cookieDefaultAttributes);
@@ -243,7 +243,7 @@ class CommonMapsDungeonroutesearchsidebar extends SearchInlineBase {
     }
 
     _search() {
-        console.assert(this instanceof CommonMapsDungeonroutesearchsidebar, 'this is not a CommonMapsDungeonroutesearchsidebar', this);
+        console.assert(this instanceof CommonMapsDungeonRouteSearchSidebar, 'this is not a CommonMapsDungeonRouteSearchSidebar', this);
 
         if (this.initializing) {
             return;
@@ -298,7 +298,7 @@ class CommonMapsDungeonroutesearchsidebar extends SearchInlineBase {
      * @private
      */
     _activateSearchResults($searchResultsContainer) {
-        console.assert(this instanceof CommonMapsDungeonroutesearchsidebar, 'this is not a CommonMapsDungeonroutesearchsidebar', this);
+        console.assert(this instanceof CommonMapsDungeonRouteSearchSidebar, 'this is not a CommonMapsDungeonRouteSearchSidebar', this);
 
         let self = this;
 
@@ -493,7 +493,7 @@ class CommonMapsDungeonroutesearchsidebar extends SearchInlineBase {
         let hiddenPublicKeys = overlays.filter(overlay => !overlay.isVisible()).map(overlay => overlay.getPublicKey());
 
         return hiddenPublicKeys.length === 0 ? url :
-            CommonMapsDungeonroutecompare.getUrlWithHiddenPublicKeys(url, this.routeCompare.hiddenQueryParameter, hiddenPublicKeys);
+            CommonMapsDungeonRouteCompare.getUrlWithHiddenPublicKeys(url, this.routeCompare.hiddenQueryParameter, hiddenPublicKeys);
     }
 
     /**
@@ -525,7 +525,7 @@ class CommonMapsDungeonroutesearchsidebar extends SearchInlineBase {
      *
      */
     cleanup() {
-        console.assert(this instanceof CommonMapsDungeonroutesearchsidebar, 'this is not a CommonMapsDungeonroutesearchsidebar', this);
+        console.assert(this instanceof CommonMapsDungeonRouteSearchSidebar, 'this is not a CommonMapsDungeonRouteSearchSidebar', this);
 
         this.routeOverlayManager?.unregister(RouteOverlayManager.SIGNALS.ROUTEOVERLAYMANAGER_CHANGED, this);
     }
@@ -592,5 +592,5 @@ class CommonMapsDungeonroutesearchsidebar extends SearchInlineBase {
 // Guarded export for the test runner (Vitest). This is a no-op in the browser,
 // where `module` is undefined, so it does not affect the concatenated bundle.
 if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {CommonMapsDungeonroutesearchsidebar});
+    Object.assign(module.exports, {CommonMapsDungeonRouteSearchSidebar});
 }

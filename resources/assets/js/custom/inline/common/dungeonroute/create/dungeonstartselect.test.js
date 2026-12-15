@@ -1,5 +1,5 @@
 // ---------------------------------------------------------------------------
-// CommonDungeonrouteCreateDungeonstartselect is a global-script style class: it extends the bare
+// CommonDungeonRouteCreateDungeonStartSelect is a global-script style class: it extends the bare
 // global `InlineCode` and uses `$`/`jQuery` and `refreshSelectPickers` (stubbed here with a spy - the
 // real Tom Select integration is exercised by the full-form integration suite at
 // custom/inline/common/forms/createroute.serialization.test.js) at runtime.
@@ -17,7 +17,7 @@ globalThis.InlineCode = InlineCode;
 
 globalThis.refreshSelectPickers = vi.fn();
 
-const {CommonDungeonrouteCreateDungeonstartselect} = require('./dungeonstartselect');
+const {CommonDungeonRouteCreateDungeonStartSelect} = require('./dungeonstartselect');
 const {
     RETAIL_DUNGEON_ALPHA_ID,
     RETAIL_DUNGEON_BETA_ID,
@@ -46,12 +46,12 @@ function buildDom(selectedDungeonId) {
 /**
  * @param {number} selectedDungeonId
  * @param {number|null} [selectedDungeonStartId]
- * @returns {CommonDungeonrouteCreateDungeonstartselect}
+ * @returns {CommonDungeonRouteCreateDungeonStartSelect}
  */
 function buildAndActivate(selectedDungeonId, selectedDungeonStartId = null) {
     buildDom(selectedDungeonId);
 
-    const code = new CommonDungeonrouteCreateDungeonstartselect('dungeonstartselect', 'common/dungeonroute/create/dungeonstartselect', {
+    const code = new CommonDungeonRouteCreateDungeonStartSelect('dungeonstartselect', 'common/dungeonroute/create/dungeonstartselect', {
         dungeonSelectId: '#dungeon_id_select',
         dungeonStartSelectId: '#dungeon_start_id',
         dungeonStartContainerId: '#dungeon_start_id_container',
@@ -63,7 +63,7 @@ function buildAndActivate(selectedDungeonId, selectedDungeonStartId = null) {
     return code;
 }
 
-describe('CommonDungeonrouteCreateDungeonstartselect.activate', () => {
+describe('CommonDungeonRouteCreateDungeonStartSelect.activate', () => {
     afterEach(() => {
         document.body.innerHTML = '';
         vi.clearAllMocks();

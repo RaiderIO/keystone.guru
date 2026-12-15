@@ -1,5 +1,5 @@
 /**
- @typedef {Object} CommonModalMappingversionOptions
+ @typedef {Object} CommonModalMappingVersionOptions
  @property {string} saveMappingVersionSelector
  @property {string} saveMappingVersionSavingSelector
  @property {string} gameVersionIdSelector
@@ -15,9 +15,9 @@
  */
 
 /**
- * @property {CommonModalMappingversionOptions} options
+ * @property {CommonModalMappingVersionOptions} options
  */
-class CommonModalMappingversion extends InlineCode {
+class CommonModalMappingVersion extends InlineCode {
 
     activate() {
         // Save settings in the modal

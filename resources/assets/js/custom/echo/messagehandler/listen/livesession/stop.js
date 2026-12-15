@@ -16,7 +16,7 @@ class StopHandler extends MessageHandler {
         // Make sure that we set the seconds in which it expires - otherwise it spawns at 0
         getState().getMapContext().setExpiresInSeconds(e.expires_in);
 
-        /** @type {DungeonrouteLivesession} */
+        /** @type {DungeonRouteLiveSession} */
         let code = _inlineManager.getInlineCode('dungeonroute/livesession');
         code.startExpiresCountdown();
 

@@ -7,11 +7,11 @@ global.$ = global.jQuery = require('jquery');
 const {InlineCode}    = require('../../inlinecode');
 globalThis.InlineCode = InlineCode;
 
-const {CommonModalMdtimportoverwrite} = require('./mdtimportoverwrite');
+const {CommonModalMdtImportOverwrite} = require('./mdtimportoverwrite');
 
 /**
  * @param {number|null} pendingDraftId
- * @returns {CommonModalMdtimportoverwrite}
+ * @returns {CommonModalMdtImportOverwrite}
  */
 function makeModal(pendingDraftId) {
     document.body.innerHTML = `
@@ -19,7 +19,7 @@ function makeModal(pendingDraftId) {
         <button id="submit" disabled></button>
     `;
 
-    return new CommonModalMdtimportoverwrite('test-id', 'common/modal/mdtimportoverwrite', {
+    return new CommonModalMdtImportOverwrite('test-id', 'common/modal/mdtimportoverwrite', {
         discardExistingDraftSelector: '#discard_existing_draft',
         submitSelector:               '#submit',
         pendingDraftId:               pendingDraftId,

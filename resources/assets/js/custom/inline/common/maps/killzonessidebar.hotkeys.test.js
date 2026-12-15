@@ -37,9 +37,9 @@ globalThis.MapContextLiveSession               = MapContextLiveSession;
 globalThis.Sidebar                             = class {};
 globalThis.PullWorkBench                       = class {};
 
-const {CommonMapsKillzonessidebar} = require('./killzonessidebar');
+const {CommonMapsKillZonesSidebar} = require('./killzonessidebar');
 
-describe('CommonMapsKillzonessidebar hotkeys', () => {
+describe('CommonMapsKillZonesSidebar hotkeys', () => {
     let previousJquery;
     let previousLodash;
     let previousGetState;
@@ -95,7 +95,7 @@ describe('CommonMapsKillzonessidebar hotkeys', () => {
 
         globalThis.getState = () => ({getMapContext: () => ({})});
 
-        sidebar     = new CommonMapsKillzonessidebar('killzonessidebar', 'common/maps/killzonessidebar', {});
+        sidebar     = new CommonMapsKillZonesSidebar('killzonessidebar', 'common/maps/killzonessidebar', {});
         sidebar.map = map;
         $(document).on('keydown.killzonessidebar', sidebar._onDocumentKeyDown.bind(sidebar));
     });

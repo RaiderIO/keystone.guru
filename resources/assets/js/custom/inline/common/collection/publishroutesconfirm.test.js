@@ -10,7 +10,7 @@ const Lang   = require('lang.js');
 const {InlineCode}    = require('../../inlinecode');
 globalThis.InlineCode = InlineCode;
 
-const {CommonCollectionPublishroutesconfirm} = require('./publishroutesconfirm');
+const {CommonCollectionPublishRoutesConfirm} = require('./publishroutesconfirm');
 
 const MESSAGES = {
     'en.js': {
@@ -22,7 +22,7 @@ const MESSAGES = {
     },
 };
 
-describe('CommonCollectionPublishroutesconfirm', () => {
+describe('CommonCollectionPublishRoutesConfirm', () => {
     let previousGlobals;
     let ajaxCalls;
     let modalHide;
@@ -58,7 +58,7 @@ describe('CommonCollectionPublishroutesconfirm', () => {
                 <button id="yes_button">Yes</button>
             </div>`;
 
-        code = new CommonCollectionPublishroutesconfirm('publish', 'common/collection/publishroutesconfirm', {
+        code = new CommonCollectionPublishRoutesConfirm('publish', 'common/collection/publishroutesconfirm', {
             modalSelector:     '#modal',
             yesButtonSelector: '#yes_button',
             publishUrl:        '/ajax/collection/colA/routes/publish',

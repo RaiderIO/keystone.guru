@@ -19,7 +19,7 @@ const {InlineManager} = require('./inlinemanager');
 class SomePage extends InlineCode {}
 class ParentPage extends InlineCode {}
 class ChildPage extends InlineCode {}
-class DungeonrouteTable extends InlineCode {}
+class DungeonRouteTable extends InlineCode {}
 class ProfileView extends InlineCode {}
 class SourcePage extends InlineCode {}
 class FirstChild extends InlineCode {}
@@ -29,7 +29,7 @@ const registry = Object.freeze({
     'some/page': SomePage,
     'parent/page': ParentPage,
     'child/page': ChildPage,
-    'dungeonroute/table': DungeonrouteTable,
+    'dungeonroute/table': DungeonRouteTable,
     'profile/view': ProfileView,
     'source/page': SourcePage,
     'first/child': FirstChild,

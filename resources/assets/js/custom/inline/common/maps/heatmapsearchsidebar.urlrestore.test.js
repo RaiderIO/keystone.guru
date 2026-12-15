@@ -128,7 +128,7 @@ globalThis.getState = () => ({
 });
 
 globalThis.SearchInlineHeatmapBase = require('../../base/searchinlineheatmapbase').SearchInlineHeatmapBase;
-const {CommonMapsHeatmapsearchsidebar} = require('./heatmapsearchsidebar');
+const {CommonMapsHeatmapSearchSidebar} = require('./heatmapsearchsidebar');
 
 const DUNGEON_ID = 42;
 const BLOODLUST_SPELL_ID = 2825;
@@ -210,14 +210,14 @@ function buildSidebarDom() {
 /**
  * @param {String} queryString
  * @param {Object} optionOverrides
- * @returns {CommonMapsHeatmapsearchsidebar}
+ * @returns {CommonMapsHeatmapSearchSidebar}
  */
 function activateSidebar(queryString, optionOverrides = {}) {
     buildSidebarDom();
     // jsdom doesn't allow assigning document.location.search - see custom/util.test.js for the same approach.
     window.history.replaceState({}, '', `/heatmap/retail/algethar-academy/1${queryString}`);
 
-    const sidebar = new CommonMapsHeatmapsearchsidebar(
+    const sidebar = new CommonMapsHeatmapSearchSidebar(
         'heatmapsearchsidebar',
         'common/maps/heatmapsearchsidebar',
         $.extend({}, OPTIONS, optionOverrides)
@@ -247,7 +247,7 @@ function isVisible(selector) {
     return document.querySelector(selector).style.display !== 'none';
 }
 
-describe('CommonMapsHeatmapsearchsidebar - restoring filters from the URL', () => {
+describe('CommonMapsHeatmapSearchSidebar - restoring filters from the URL', () => {
     beforeEach(() => {
         searchSpy.mockClear();
     });
@@ -399,7 +399,7 @@ describe('CommonMapsHeatmapsearchsidebar - restoring filters from the URL', () =
 // from its filters alone, so those options - and any filter value that happened to equal its own default -
 // were silently dropped from the address bar, and an F5 came back with a differently rendered page.
 // ---------------------------------------------------------------------------
-describe('CommonMapsHeatmapsearchsidebar - preserving embed params in the URL', () => {
+describe('CommonMapsHeatmapSearchSidebar - preserving embed params in the URL', () => {
     const EMBED_PARAMS = {
         defaultZoom: '1.4',
         showHeader: '0',

@@ -1,6 +1,6 @@
 // @ts-nocheck
 /**
- * @typedef {Object} CommonMapsCopymdtstringOptions
+ * @typedef {Object} CommonMapsCopyMdtStringOptions
  * @property {string} buttonSelector
  * @property {string} shareModalSelector
  * @property {boolean} edit
@@ -9,9 +9,9 @@
 /**
  * Copies the route's MDT string straight from the map header, without going through the share modal.
  *
- * @property {CommonMapsCopymdtstringOptions} options
+ * @property {CommonMapsCopyMdtStringOptions} options
  */
-class CommonMapsCopymdtstring extends InlineCode {
+class CommonMapsCopyMdtString extends InlineCode {
     constructor(id, bladePath, options = {}) {
         super(id, bladePath, options);
 
@@ -233,5 +233,5 @@ class CommonMapsCopymdtstring extends InlineCode {
 // Guarded export for the test runner (Vitest). This is a no-op in the browser,
 // where `module` is undefined, so it does not affect the concatenated bundle.
 if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {CommonMapsCopymdtstring});
+    Object.assign(module.exports, {CommonMapsCopyMdtString});
 }

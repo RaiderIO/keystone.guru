@@ -3,9 +3,9 @@ globalThis.$ = globalThis.jQuery = require('jquery');
 const {InlineCode} = require('../../inlinecode');
 globalThis.InlineCode = InlineCode;
 
-const {CommonDungeonrouteReport} = require('./report');
+const {CommonDungeonRouteReport} = require('./report');
 
-describe('CommonDungeonrouteReport._submitDungeonRouteUserReport', () => {
+describe('CommonDungeonRouteReport._submitDungeonRouteUserReport', () => {
     let ajaxSpy;
 
     beforeEach(() => {
@@ -30,7 +30,7 @@ describe('CommonDungeonrouteReport._submitDungeonRouteUserReport', () => {
 
     it('_submitDungeonRouteUserReport_givenForm_postsReportWithoutUsername', () => {
         // Arrange
-        let report = new CommonDungeonrouteReport('report', 'common/dungeonroute/report', {
+        let report = new CommonDungeonRouteReport('report', 'common/dungeonroute/report', {
             selectorRoot: '.report_route_abc',
             publicKey: 'abc',
         });
@@ -56,7 +56,7 @@ describe('CommonDungeonrouteReport._submitDungeonRouteUserReport', () => {
         globalThis.showErrorNotification = vi.fn();
         vi.spyOn(console, 'error').mockImplementation(() => {
         });
-        let report = new CommonDungeonrouteReport('report', 'common/dungeonroute/report', {
+        let report = new CommonDungeonRouteReport('report', 'common/dungeonroute/report', {
             selectorRoot: '.report_route_abc',
             publicKey: publicKey,
         });
@@ -75,7 +75,7 @@ describe('CommonDungeonrouteReport._submitDungeonRouteUserReport', () => {
         vi.spyOn(console, 'error').mockImplementation(() => {
         });
         document.body.insertAdjacentHTML('beforeend', '<div id="userreport_dungeonroute_modal"></div><a id="report_link"></a>');
-        let report = new CommonDungeonrouteReport('report', 'common/dungeonroute/report', {
+        let report = new CommonDungeonRouteReport('report', 'common/dungeonroute/report', {
             selectorRoot: '.report_route_abc',
             publicKey: 'auto',
         });
@@ -92,7 +92,7 @@ describe('CommonDungeonrouteReport._submitDungeonRouteUserReport', () => {
     it('_submitDungeonRouteUserReport_givenAutoKeyResolvedFromLink_postsToThatRoute', () => {
         // Arrange
         document.body.insertAdjacentHTML('beforeend', '<div id="userreport_dungeonroute_modal"></div><a id="report_link" data-publickey="xyz"></a>');
-        let report = new CommonDungeonrouteReport('report', 'common/dungeonroute/report', {
+        let report = new CommonDungeonRouteReport('report', 'common/dungeonroute/report', {
             selectorRoot: '.report_route_abc',
             publicKey: 'auto',
         });
@@ -131,10 +131,10 @@ function buildReportModal(publicKey) {
 
 /**
  * @param {string} publicKey
- * @returns {CommonDungeonrouteReport}
+ * @returns {CommonDungeonRouteReport}
  */
 function activateReport(publicKey) {
-    const report = new CommonDungeonrouteReport('report', 'common/dungeonroute/report', {
+    const report = new CommonDungeonRouteReport('report', 'common/dungeonroute/report', {
         selectorRoot: `.report_route_${publicKey}`,
         publicKey: publicKey,
     });
@@ -151,7 +151,7 @@ function openModalFrom(linkSelector) {
     $('#userreport_dungeonroute_modal').trigger($.Event('show.bs.modal', {relatedTarget: document.querySelector(linkSelector)}));
 }
 
-describe('CommonDungeonrouteReport.activate', () => {
+describe('CommonDungeonRouteReport.activate', () => {
     let ajaxSpy;
     let modal;
 

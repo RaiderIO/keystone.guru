@@ -1,7 +1,7 @@
 // ---------------------------------------------------------------------------
 // `creator.js` is concatenated into a bundle in the browser and references its
 // collaborators as bare globals. The pinned-routes list is the real
-// CommonFormsOrderedselect over jsdom markup, reached through a stubbed
+// CommonFormsOrderedSelect over jsdom markup, reached through a stubbed
 // `_inlineManager`; the route picker drawer is a stub that only records what
 // it is told.
 // ---------------------------------------------------------------------------
@@ -12,9 +12,9 @@ const Lang   = require('lang.js');
 const {InlineCode}    = require('../../inlinecode');
 globalThis.InlineCode = InlineCode;
 
-const {CommonFormsOrderedselect} = require('../../common/forms/orderedselect');
+const {CommonFormsOrderedSelect} = require('../../common/forms/orderedselect');
 const {PickerDungeonRoute}       = require('../../common/dungeonroute/pickerdungeonroute');
-const {ProfileEdittabsCreator}   = require('./creator');
+const {ProfileEditTabsCreator}   = require('./creator');
 
 const MESSAGES = {
     'en.js':       {
@@ -59,7 +59,7 @@ function pickerDungeonRoute(publicKey, title) {
     return new PickerDungeonRoute({public_key: publicKey, title: title, dungeon: {id: 2, name: 'dungeons.two'}});
 }
 
-describe('ProfileEdittabsCreator', () => {
+describe('ProfileEditTabsCreator', () => {
     let previousGlobals;
     let picker;
     let orderedSelect;
@@ -85,7 +85,7 @@ describe('ProfileEdittabsCreator', () => {
                 <template id="pinned_template">${itemHtml('', '')}</template>
             </div>`;
 
-        orderedSelect = new CommonFormsOrderedselect('pinned_inline', 'common/forms/orderedselect', {
+        orderedSelect = new CommonFormsOrderedSelect('pinned_inline', 'common/forms/orderedselect', {
             listSelector:      '#pinned_list',
             templateSelector:  '#pinned_template',
             addSelectSelector: '#pinned_add',
@@ -107,7 +107,7 @@ describe('ProfileEdittabsCreator', () => {
             getInlineCodeById: (id) => (id === 'picker_inline' ? picker : orderedSelect),
         };
 
-        new ProfileEdittabsCreator('creator', 'profile/edittabs/creator', {
+        new ProfileEditTabsCreator('creator', 'profile/edittabs/creator', {
             pickerSelector:             '#picker',
             pickerInlineId:             'picker_inline',
             orderedSelectSelector:      '#pinned',

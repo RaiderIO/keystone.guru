@@ -7,7 +7,7 @@ global.$ = global.jQuery = require('jquery');
 const {InlineCode}    = require('../../inlinecode');
 globalThis.InlineCode = InlineCode;
 
-const {CommonFormsMdtimport} = require('./mdtimport');
+const {CommonFormsMdtImport} = require('./mdtimport');
 
 const answer = {
     dungeon:                    'd',
@@ -25,7 +25,7 @@ const answer = {
 };
 
 /**
- * @returns {CommonFormsMdtimport}
+ * @returns {CommonFormsMdtImport}
  */
 function makeForm() {
     document.body.innerHTML = `
@@ -43,7 +43,7 @@ function makeForm() {
         </div>
     `;
 
-    let form = new CommonFormsMdtimport('test-id', 'common/forms/mdtimport', {
+    let form = new CommonFormsMdtImport('test-id', 'common/forms/mdtimport', {
         temporaryRouteSelector:  '#mdt_import_sandbox',
         mdtImportTeamIdSelector: '#mdt_import_team_id_select',
     });

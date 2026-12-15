@@ -1,13 +1,13 @@
 /**
- * @typedef {Object} CommonMapsAdmineditsidebarOptions
+ * @typedef {Object} CommonMapsAdminEditSidebarOptions
  * @property {string} switchDungeonFloorSelect
  * @property {number} defaultSelectedFloorId
  */
 
 /**
- * @property {CommonMapsAdmineditsidebarOptions} options
+ * @property {CommonMapsAdminEditSidebarOptions} options
  */
-class CommonMapsAdmineditsidebar extends InlineCode {
+class CommonMapsAdminEditSidebar extends InlineCode {
     constructor(id, bladePath, options) {
         super(id, bladePath, options);
 

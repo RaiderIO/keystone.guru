@@ -1,6 +1,6 @@
 // @ts-nocheck
 /**
- * @typedef {Object} AdminNpchealthEditOptions
+ * @typedef {Object} AdminNpcHealthEditOptions
  * @property {string} healthSelector
  * @property {string} scaledHealthSelector
  * @property {string} scaledHealthToBaseHealthApplyBtnSelector
@@ -11,9 +11,9 @@
  */
 
 /**
- * @property {AdminNpchealthEditOptions} options
+ * @property {AdminNpcHealthEditOptions} options
  */
-class AdminNpchealthEdit extends InlineCode {
+class AdminNpcHealthEdit extends InlineCode {
 
     activate() {
         let self = this;

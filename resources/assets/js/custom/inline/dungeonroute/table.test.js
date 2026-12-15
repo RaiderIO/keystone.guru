@@ -1,5 +1,5 @@
 // ---------------------------------------------------------------------------
-// DungeonrouteTable is a global-script style class extending the bare global `InlineCode`.
+// DungeonRouteTable is a global-script style class extending the bare global `InlineCode`.
 // These tests target two pure helper methods used by the team routes table's "addremoveroute"
 // column (see #3692): which action-dropdown template (and its variables) to render for a route,
 // and the variables that drive that dropdown's conditional items (publish state highlighting,
@@ -30,7 +30,7 @@ globalThis.Handlebars = Handlebars;
 globalThis.getHandlebarsDefaultVariables = () => ({});
 globalThis.$.extend = (target, ...sources) => Object.assign(target, ...sources);
 
-const {DungeonrouteTable} = require('./table');
+const {DungeonRouteTable} = require('./table');
 
 /**
  * @param {Object} overrides
@@ -50,7 +50,7 @@ function buildRow(overrides = {}) {
 }
 
 /**
- * A `this` context for `.call()`-ing DungeonrouteTable prototype methods directly, without
+ * A `this` context for `.call()`-ing DungeonRouteTable prototype methods directly, without
  * constructing a real instance. Inherits from the real prototype (so methods like
  * `_getAddRemoveRouteTemplate` can call sibling methods such as
  * `_getProfileActionsTemplateVariables` on `this`) while only setting the `options` own property
@@ -60,26 +60,26 @@ function buildRow(overrides = {}) {
  * @returns {Object}
  */
 function buildTableContext(currentUserId = 1, isUserModerator = true) {
-    return Object.assign(Object.create(DungeonrouteTable.prototype), {
+    return Object.assign(Object.create(DungeonRouteTable.prototype), {
         options: {currentUserId},
         _tableView: {isUserModerator: () => isUserModerator},
     });
 }
 
-describe('DungeonrouteTable._getAddRemoveRouteTemplate', () => {
+describe('DungeonRouteTable._getAddRemoveRouteTemplate', () => {
     it('_getAddRemoveRouteTemplate_givenOwnedRouteOnTeam_returnsOwnRouteActionsTemplateWithProfileActionsVariables', () => {
         // Arrange
         const row = buildRow({has_team: true, author: {id: 1}});
 
         // Act
-        const result = DungeonrouteTable.prototype._getAddRemoveRouteTemplate.call(buildTableContext(1), row);
+        const result = DungeonRouteTable.prototype._getAddRemoveRouteTemplate.call(buildTableContext(1), row);
 
         // Assert: the variable set must be exactly what _getProfileActionsTemplateVariables would
         // produce for this row - the template name and its variables come from the same branch,
         // so they cannot drift apart the way they could when the caller re-derived one from the
         // other via a repeated template-name string comparison.
         expect(result.templateName).toBe('team_dungeonroute_table_route_actions_own_route');
-        expect(result.variables).toEqual(DungeonrouteTable.prototype._getProfileActionsTemplateVariables(row));
+        expect(result.variables).toEqual(DungeonRouteTable.prototype._getProfileActionsTemplateVariables(row));
     });
 
     it('_getAddRemoveRouteTemplate_givenNotOwnedRouteOnTeam_returnsRouteActionsTemplateWithPublicKeyOnly', () => {
@@ -87,7 +87,7 @@ describe('DungeonrouteTable._getAddRemoveRouteTemplate', () => {
         const row = buildRow({has_team: true, author: {id: 2}, public_key: 'abc123'});
 
         // Act
-        const result = DungeonrouteTable.prototype._getAddRemoveRouteTemplate.call(buildTableContext(1), row);
+        const result = DungeonRouteTable.prototype._getAddRemoveRouteTemplate.call(buildTableContext(1), row);
 
         // Assert
         expect(result.templateName).toBe('team_dungeonroute_table_route_actions');
@@ -99,7 +99,7 @@ describe('DungeonrouteTable._getAddRemoveRouteTemplate', () => {
         const row = buildRow({has_team: true, author: {id: 2}});
 
         // Act
-        const result = DungeonrouteTable.prototype._getAddRemoveRouteTemplate.call(buildTableContext(1, false), row);
+        const result = DungeonRouteTable.prototype._getAddRemoveRouteTemplate.call(buildTableContext(1, false), row);
 
         // Assert
         expect(result).toBeNull();
@@ -110,20 +110,20 @@ describe('DungeonrouteTable._getAddRemoveRouteTemplate', () => {
         const row = buildRow({has_team: true, author: {id: 1}});
 
         // Act
-        const result = DungeonrouteTable.prototype._getAddRemoveRouteTemplate.call(buildTableContext(1, false), row);
+        const result = DungeonRouteTable.prototype._getAddRemoveRouteTemplate.call(buildTableContext(1, false), row);
 
         // Assert
         expect(result.templateName).toBe('team_dungeonroute_table_route_actions_own_route');
     });
 });
 
-describe('DungeonrouteTable._getProfileActionsTemplateVariables', () => {
+describe('DungeonRouteTable._getProfileActionsTemplateVariables', () => {
     it('_getProfileActionsTemplateVariables_givenShadowlandsRouteWithoutEncryptedOrShroudedAffix_showsBothMigrateOptions', () => {
         // Arrange
         const row = buildRow({dungeon: {expansion: {key: EXPANSION_SHADOWLANDS}}, affixes: []});
 
         // Act
-        const result = DungeonrouteTable.prototype._getProfileActionsTemplateVariables(row);
+        const result = DungeonRouteTable.prototype._getProfileActionsTemplateVariables(row);
 
         // Assert
         expect(result.show_migrate_to_encrypted).toBe(true);
@@ -138,7 +138,7 @@ describe('DungeonrouteTable._getProfileActionsTemplateVariables', () => {
         });
 
         // Act
-        const result = DungeonrouteTable.prototype._getProfileActionsTemplateVariables(row);
+        const result = DungeonRouteTable.prototype._getProfileActionsTemplateVariables(row);
 
         // Assert: already encrypted, so migrating to encrypted no longer applies; migrating to
         // shrouded is unaffected since that only checks for an existing shrouded affix.
@@ -154,7 +154,7 @@ describe('DungeonrouteTable._getProfileActionsTemplateVariables', () => {
         });
 
         // Act
-        const result = DungeonrouteTable.prototype._getProfileActionsTemplateVariables(row);
+        const result = DungeonRouteTable.prototype._getProfileActionsTemplateVariables(row);
 
         // Assert
         expect(result.show_migrate_to_encrypted).toBe(false);
@@ -166,7 +166,7 @@ describe('DungeonrouteTable._getProfileActionsTemplateVariables', () => {
         const row = buildRow({dungeon: {expansion: {key: EXPANSION_DRAGONFLIGHT}}, affixes: []});
 
         // Act
-        const result = DungeonrouteTable.prototype._getProfileActionsTemplateVariables(row);
+        const result = DungeonRouteTable.prototype._getProfileActionsTemplateVariables(row);
 
         // Assert
         expect(result.show_migrate_to_encrypted).toBe(false);
@@ -178,7 +178,7 @@ describe('DungeonrouteTable._getProfileActionsTemplateVariables', () => {
         const row = buildRow({dungeon_latest_mapping_version_id: 7, mapping_version_id: 5});
 
         // Act
-        const result = DungeonrouteTable.prototype._getProfileActionsTemplateVariables(row);
+        const result = DungeonRouteTable.prototype._getProfileActionsTemplateVariables(row);
 
         // Assert
         expect(result.has_new_mapping_version).toBe(true);
@@ -189,7 +189,7 @@ describe('DungeonrouteTable._getProfileActionsTemplateVariables', () => {
         const row = buildRow({dungeon_latest_mapping_version_id: 5, mapping_version_id: 5});
 
         // Act
-        const result = DungeonrouteTable.prototype._getProfileActionsTemplateVariables(row);
+        const result = DungeonRouteTable.prototype._getProfileActionsTemplateVariables(row);
 
         // Assert
         expect(result.has_new_mapping_version).toBe(false);
@@ -201,7 +201,7 @@ describe('DungeonrouteTable._getProfileActionsTemplateVariables', () => {
         const row = buildRow({continuation_season: {id: 18, name: 'The War Within Season 3'}});
 
         // Act
-        const result = DungeonrouteTable.prototype._getProfileActionsTemplateVariables(row);
+        const result = DungeonRouteTable.prototype._getProfileActionsTemplateVariables(row);
 
         // Assert
         expect(result.show_continue_in_season).toBe(true);
@@ -215,7 +215,7 @@ describe('DungeonrouteTable._getProfileActionsTemplateVariables', () => {
         const row = buildRow({continuation_season: null});
 
         // Act
-        const result = DungeonrouteTable.prototype._getProfileActionsTemplateVariables(row);
+        const result = DungeonRouteTable.prototype._getProfileActionsTemplateVariables(row);
 
         // Assert
         expect(result.show_continue_in_season).toBe(false);
@@ -227,21 +227,21 @@ describe('DungeonrouteTable._getProfileActionsTemplateVariables', () => {
         const row = buildRow();
 
         // Act
-        const result = DungeonrouteTable.prototype._getProfileActionsTemplateVariables(row);
+        const result = DungeonRouteTable.prototype._getProfileActionsTemplateVariables(row);
 
         // Assert
         expect(result.show_continue_in_season).toBe(false);
     });
 });
 
-describe('DungeonrouteTable._getProfileActionsTemplateVariables add to collection', () => {
+describe('DungeonRouteTable._getProfileActionsTemplateVariables add to collection', () => {
     it('_getProfileActionsTemplateVariables_givenOwnRouteWithAddToCollectionShown_setsShowAddToCollectionTrue', () => {
         // Arrange
         const context = buildTableContext(1);
         context.options.showAddToCollection = true;
 
         // Act
-        const result = DungeonrouteTable.prototype._getProfileActionsTemplateVariables.call(context, buildRow({author: {id: 1}}));
+        const result = DungeonRouteTable.prototype._getProfileActionsTemplateVariables.call(context, buildRow({author: {id: 1}}));
 
         // Assert
         expect(result.show_add_to_collection).toBe(true);
@@ -253,7 +253,7 @@ describe('DungeonrouteTable._getProfileActionsTemplateVariables add to collectio
         context.options.showAddToCollection = true;
 
         // Act
-        const result = DungeonrouteTable.prototype._getProfileActionsTemplateVariables.call(context, buildRow({author: {id: 2}}));
+        const result = DungeonRouteTable.prototype._getProfileActionsTemplateVariables.call(context, buildRow({author: {id: 2}}));
 
         // Assert
         expect(result.show_add_to_collection).toBe(false);
@@ -264,14 +264,14 @@ describe('DungeonrouteTable._getProfileActionsTemplateVariables add to collectio
         const context = buildTableContext(1);
 
         // Act
-        const result = DungeonrouteTable.prototype._getProfileActionsTemplateVariables.call(context, buildRow({author: {id: 1}}));
+        const result = DungeonRouteTable.prototype._getProfileActionsTemplateVariables.call(context, buildRow({author: {id: 1}}));
 
         // Assert
         expect(result.show_add_to_collection).toBe(false);
     });
 });
 
-describe('DungeonrouteTable._renderTitle', () => {
+describe('DungeonRouteTable._renderTitle', () => {
     /**
      * The real title template, compiled from the same source the build precompiles, so the test
      * exercises the actual combination of composed string and template placeholders.
@@ -296,7 +296,7 @@ describe('DungeonrouteTable._renderTitle', () => {
         const row = buildRow({title: '<b>bold</b>'});
 
         // Act
-        const result = DungeonrouteTable.prototype._renderTitle.call(buildRenderTitleContext(), null, 'display', row, null, false);
+        const result = DungeonRouteTable.prototype._renderTitle.call(buildRenderTitleContext(), null, 'display', row, null, false);
 
         // Assert
         expect(result).toContain('&lt;b&gt;bold&lt;/b&gt;');
@@ -308,7 +308,7 @@ describe('DungeonrouteTable._renderTitle', () => {
         const row = buildRow({title: 'My route'});
 
         // Act
-        const result = DungeonrouteTable.prototype._renderTitle.call(buildRenderTitleContext(), null, 'display', row, null, false);
+        const result = DungeonRouteTable.prototype._renderTitle.call(buildRenderTitleContext(), null, 'display', row, null, false);
 
         // Assert: the markup this method builds itself is still rendered as markup.
         expect(result).toContain('My route');
@@ -320,7 +320,7 @@ describe('DungeonrouteTable._renderTitle', () => {
         const row = buildRow({title: 'My route', description: 'Pull everything'});
 
         // Act
-        const result = DungeonrouteTable.prototype._renderTitle.call(buildRenderTitleContext(), null, 'display', row, null, true);
+        const result = DungeonRouteTable.prototype._renderTitle.call(buildRenderTitleContext(), null, 'display', row, null, true);
 
         // Assert: the phone stylesheet breaks long words inside this wrapper only.
         const wrapper = new DOMParser().parseFromString(result, 'text/html').querySelector('.routes_table_title');
@@ -330,13 +330,13 @@ describe('DungeonrouteTable._renderTitle', () => {
     });
 });
 
-describe('DungeonrouteTable._renderAuthor', () => {
+describe('DungeonRouteTable._renderAuthor', () => {
     it('_renderAuthor_givenNameContainingMarkup_returnsNameEscaped', () => {
         // Arrange
         const row = buildRow({author: {id: 2, name: '<img src=x onerror=alert(1)>'}});
 
         // Act
-        const result = DungeonrouteTable.prototype._renderAuthor.call(buildTableContext(1), row.author.name, 'display', row, null);
+        const result = DungeonRouteTable.prototype._renderAuthor.call(buildTableContext(1), row.author.name, 'display', row, null);
 
         // Assert: the cell must render the name as text, so parsing the output creates no element.
         expect(result).toContain('&lt;img');
@@ -352,7 +352,7 @@ describe('DungeonrouteTable._renderAuthor', () => {
         const row = buildRow({author: {id: 2, name: 'Wotuu'}});
 
         // Act
-        const result = DungeonrouteTable.prototype._renderAuthor.call(buildTableContext(1), row.author.name, 'display', row, null);
+        const result = DungeonRouteTable.prototype._renderAuthor.call(buildTableContext(1), row.author.name, 'display', row, null);
 
         // Assert
         expect(result).toBe('Wotuu');
@@ -363,7 +363,7 @@ describe('DungeonrouteTable._renderAuthor', () => {
         const row = buildRow({author: {id: 2}});
 
         // Act
-        const result = DungeonrouteTable.prototype._renderAuthor.call(buildTableContext(1), row.author.name, 'display', row, null);
+        const result = DungeonRouteTable.prototype._renderAuthor.call(buildTableContext(1), row.author.name, 'display', row, null);
 
         // Assert
         expect(result).toBe('');
@@ -387,7 +387,7 @@ function useRealJQuery() {
     });
 }
 
-describe('DungeonrouteTable._applyFilters', () => {
+describe('DungeonRouteTable._applyFilters', () => {
     useRealJQuery();
 
     afterEach(() => {
@@ -399,7 +399,7 @@ describe('DungeonrouteTable._applyFilters', () => {
      * @returns {Object}
      */
     function buildFilterContext(dt) {
-        return Object.assign(Object.create(DungeonrouteTable.prototype), {
+        return Object.assign(Object.create(DungeonRouteTable.prototype), {
             _dt: dt,
             options: {
                 dungeonSelectId: '#missing_dungeon',
@@ -414,7 +414,7 @@ describe('DungeonrouteTable._applyFilters', () => {
         const context = buildFilterContext(null);
 
         // Act
-        const act = () => DungeonrouteTable.prototype._applyFilters.call(context);
+        const act = () => DungeonRouteTable.prototype._applyFilters.call(context);
 
         // Assert
         expect(act).not.toThrow();
@@ -434,7 +434,7 @@ describe('DungeonrouteTable._applyFilters', () => {
         };
 
         // Act
-        DungeonrouteTable.prototype._applyFilters.call(buildFilterContext(dt));
+        DungeonRouteTable.prototype._applyFilters.call(buildFilterContext(dt));
 
         // Assert
         expect(dt.column).toHaveBeenCalledTimes(3);
@@ -462,13 +462,13 @@ describe('DungeonrouteTable._applyFilters', () => {
             column: vi.fn((index) => ({search: (value) => searches[index] = value})),
             draw: vi.fn(),
         };
-        const context = Object.assign(Object.create(DungeonrouteTable.prototype), {
+        const context = Object.assign(Object.create(DungeonRouteTable.prototype), {
             _dt: dt,
             options: {dungeonSelectId: '#dungeon', affixSelectId: '#affixes', attributesSelectId: '#attributes'},
         });
 
         // Act
-        DungeonrouteTable.prototype._applyFilters.call(context);
+        DungeonRouteTable.prototype._applyFilters.call(context);
 
         // Assert
         expect(searches).toEqual({0: ['rogue-shroud'], 2: ['7', '8'], 3: '12'});
@@ -490,12 +490,12 @@ function arrangeRowActionContext() {
     globalThis.showConfirmYesCancel = (message, onYes) => onYes();
     vi.spyOn($, 'ajax').mockImplementation((settings) => settings.success({}));
     const dt = {draw: vi.fn()};
-    const context = Object.assign(Object.create(DungeonrouteTable.prototype), {_dt: dt, options: {filterButtonSelector: '#filter'}});
+    const context = Object.assign(Object.create(DungeonRouteTable.prototype), {_dt: dt, options: {filterButtonSelector: '#filter'}});
 
     return {context, dt, filterClicked};
 }
 
-describe('DungeonrouteTable row actions', () => {
+describe('DungeonRouteTable row actions', () => {
     useRealJQuery();
 
     it('_promptDeleteDungeonRouteClicked_givenConfirmedDelete_redrawsInPlaceKeepingThePage', () => {
@@ -504,7 +504,7 @@ describe('DungeonrouteTable row actions', () => {
         const clickEvent = {target: document.querySelector('.dungeonroute-delete'), preventDefault: vi.fn()};
 
         // Act
-        DungeonrouteTable.prototype._promptDeleteDungeonRouteClicked.call(context, clickEvent);
+        DungeonRouteTable.prototype._promptDeleteDungeonRouteClicked.call(context, clickEvent);
 
         // Assert
         expect($.ajax).toHaveBeenCalledWith(expect.objectContaining({type: 'DELETE', url: '/ajax/abc123'}));
@@ -520,7 +520,7 @@ describe('DungeonrouteTable row actions', () => {
         const clickEvent = {target: document.querySelector('.dungeonroute-delete'), preventDefault: vi.fn()};
 
         // Act
-        DungeonrouteTable.prototype._promptDeleteDungeonRouteClicked.call(context, clickEvent);
+        DungeonRouteTable.prototype._promptDeleteDungeonRouteClicked.call(context, clickEvent);
 
         // Assert
         expect(globalThis.showConfirmYesCancel).toHaveBeenCalledExactlyOnceWith('js.route_delete_confirm', expect.any(Function), null, {
@@ -535,7 +535,7 @@ describe('DungeonrouteTable row actions', () => {
         const {context, dt, filterClicked} = arrangeRowActionContext();
 
         // Act
-        DungeonrouteTable.prototype._changePublishState.call(context, 'abc123', 'unpublished');
+        DungeonRouteTable.prototype._changePublishState.call(context, 'abc123', 'unpublished');
 
         // Assert
         expect($.ajax).toHaveBeenCalledWith(expect.objectContaining({
@@ -548,8 +548,8 @@ describe('DungeonrouteTable row actions', () => {
     });
 
     it.each([
-        ['_migrateTo', (context, clickEvent) => DungeonrouteTable.prototype._migrateTo.call(context, clickEvent, 'encrypted'), '/ajax/abc123/migrate/encrypted'],
-        ['_continueInSeasonClicked', (context, clickEvent) => DungeonrouteTable.prototype._continueInSeasonClicked.call(context, clickEvent), '/ajax/abc123/continue'],
+        ['_migrateTo', (context, clickEvent) => DungeonRouteTable.prototype._migrateTo.call(context, clickEvent, 'encrypted'), '/ajax/abc123/migrate/encrypted'],
+        ['_continueInSeasonClicked', (context, clickEvent) => DungeonRouteTable.prototype._continueInSeasonClicked.call(context, clickEvent), '/ajax/abc123/continue'],
     ])('%s_givenConfirmedAction_redrawsInPlaceKeepingThePage', (name, act, expectedUrl) => {
         // Arrange
         const {context, dt, filterClicked} = arrangeRowActionContext();
@@ -565,7 +565,7 @@ describe('DungeonrouteTable row actions', () => {
     });
 });
 
-describe('DungeonrouteTable.overrideSelection', () => {
+describe('DungeonRouteTable.overrideSelection', () => {
     useRealJQuery();
 
     /**
@@ -586,7 +586,7 @@ describe('DungeonrouteTable.overrideSelection', () => {
         globalThis.refreshSelectPickers = vi.fn(() => refreshedValues.push({dungeon: $('#dungeon').val(), affixes: $('#affixes').val()}));
         const filterClicked = vi.fn();
         document.getElementById('filter').addEventListener('click', filterClicked);
-        const context = Object.assign(Object.create(DungeonrouteTable.prototype), {
+        const context = Object.assign(Object.create(DungeonRouteTable.prototype), {
             options: {
                 dungeonSelectId:      '#dungeon',
                 affixSelectId:        '#affixes',
@@ -611,14 +611,14 @@ describe('DungeonrouteTable.overrideSelection', () => {
         filterClicked.mockImplementation(() => refreshedValues.push('filtered'));
 
         // Act
-        DungeonrouteTable.prototype.overrideSelection.call(context, 5, [12]);
+        DungeonRouteTable.prototype.overrideSelection.call(context, 5, [12]);
 
         // Assert
         expect(refreshedValues).toEqual([{dungeon: '5', affixes: ['12']}, 'filtered']);
     });
 });
 
-describe('DungeonrouteTable._stepBackFromEmptyPage', () => {
+describe('DungeonRouteTable._stepBackFromEmptyPage', () => {
     /**
      * @param {number} page
      * @returns {{context: Object, dt: Object}}
@@ -627,7 +627,7 @@ describe('DungeonrouteTable._stepBackFromEmptyPage', () => {
         const chain = {draw: vi.fn()};
         const dt = {page: Object.assign(vi.fn(() => chain), {info: () => ({page})}), chain};
 
-        return {context: Object.assign(Object.create(DungeonrouteTable.prototype), {_dt: dt}), dt};
+        return {context: Object.assign(Object.create(DungeonRouteTable.prototype), {_dt: dt}), dt};
     }
 
     it('_stepBackFromEmptyPage_givenEmptyPageAfterFirst_stepsBackOnePageAndRedrawsInPlace', () => {
@@ -635,7 +635,7 @@ describe('DungeonrouteTable._stepBackFromEmptyPage', () => {
         const {context, dt} = arrangeStepBackContext(2);
 
         // Act
-        DungeonrouteTable.prototype._stepBackFromEmptyPage.call(context, {json: {data: []}});
+        DungeonRouteTable.prototype._stepBackFromEmptyPage.call(context, {json: {data: []}});
 
         // Assert
         expect(dt.page).toHaveBeenCalledExactlyOnceWith('previous');
@@ -647,7 +647,7 @@ describe('DungeonrouteTable._stepBackFromEmptyPage', () => {
         const {context, dt} = arrangeStepBackContext(0);
 
         // Act
-        DungeonrouteTable.prototype._stepBackFromEmptyPage.call(context, {json: {data: []}});
+        DungeonRouteTable.prototype._stepBackFromEmptyPage.call(context, {json: {data: []}});
 
         // Assert
         expect(dt.page).not.toHaveBeenCalled();
@@ -658,28 +658,28 @@ describe('DungeonrouteTable._stepBackFromEmptyPage', () => {
         const {context, dt} = arrangeStepBackContext(2);
 
         // Act
-        DungeonrouteTable.prototype._stepBackFromEmptyPage.call(context, {json: {data: [{public_key: 'abc123'}]}});
+        DungeonRouteTable.prototype._stepBackFromEmptyPage.call(context, {json: {data: [{public_key: 'abc123'}]}});
 
         // Assert
         expect(dt.page).not.toHaveBeenCalled();
     });
 });
 
-describe('DungeonrouteTable.redrawKeepingPage', () => {
+describe('DungeonRouteTable.redrawKeepingPage', () => {
     it('redrawKeepingPage_givenBuiltTable_redrawsWithoutResettingPaging', () => {
         // Arrange
         const dt = {draw: vi.fn()};
-        const context = Object.assign(Object.create(DungeonrouteTable.prototype), {_dt: dt});
+        const context = Object.assign(Object.create(DungeonRouteTable.prototype), {_dt: dt});
 
         // Act
-        DungeonrouteTable.prototype.redrawKeepingPage.call(context);
+        DungeonRouteTable.prototype.redrawKeepingPage.call(context);
 
         // Assert
         expect(dt.draw).toHaveBeenCalledExactlyOnceWith(false);
     });
 });
 
-describe('DungeonrouteTable._renderViews', () => {
+describe('DungeonRouteTable._renderViews', () => {
     /**
      * @returns {Object} A `this` context with the real metrics template compiled.
      */
@@ -708,7 +708,7 @@ describe('DungeonrouteTable._renderViews', () => {
         });
 
         // Act
-        const result = DungeonrouteTable.prototype._renderViews.call(buildRenderViewsContext(), row.views, 'display', row, null);
+        const result = DungeonRouteTable.prototype._renderViews.call(buildRenderViewsContext(), row.views, 'display', row, null);
 
         // Assert
         expect(result).toContain('<span class="views" title="52340/1200">52.3K/1.2K</span>');
@@ -720,7 +720,7 @@ describe('DungeonrouteTable._renderViews', () => {
         const row = buildRow({views: 42, views_embed: 0, metric_aggregations: []});
 
         // Act
-        const result = DungeonrouteTable.prototype._renderViews.call(buildRenderViewsContext(), row.views, 'display', row, null);
+        const result = DungeonRouteTable.prototype._renderViews.call(buildRenderViewsContext(), row.views, 'display', row, null);
 
         // Assert
         expect(result).toContain('<span class="views" title="42/0">42/0</span>');
@@ -733,7 +733,7 @@ describe('DungeonrouteTable._renderViews', () => {
         const container = document.createElement('div');
 
         // Act
-        container.innerHTML = DungeonrouteTable.prototype._renderViews.call(buildRenderViewsContext(), row.views, 'display', row, null);
+        container.innerHTML = DungeonRouteTable.prototype._renderViews.call(buildRenderViewsContext(), row.views, 'display', row, null);
 
         // Assert
         const counts = container.querySelectorAll('span.views, span.copies');
@@ -745,13 +745,13 @@ describe('DungeonrouteTable._renderViews', () => {
     });
 });
 
-describe('DungeonrouteTable._getProfileActionsTemplateVariables upgrade drafts', () => {
+describe('DungeonRouteTable._getProfileActionsTemplateVariables upgrade drafts', () => {
     it('_getProfileActionsTemplateVariables_givenAnUpgradeDraft_flagsItAsTheDraftAndKeepsTheRouteIdentity', () => {
         // Arrange
         const row = buildRow({public_key: 'xyz789', published: 'team', is_upgrade_draft: true, has_upgrade_draft: false});
 
         // Act
-        const result = DungeonrouteTable.prototype._getProfileActionsTemplateVariables.call(buildTableContext(1), row);
+        const result = DungeonRouteTable.prototype._getProfileActionsTemplateVariables.call(buildTableContext(1), row);
 
         // Assert
         expect(result).toMatchObject({public_key: 'xyz789', published: 'team', is_upgrade_draft: true, has_upgrade_draft: false});
@@ -762,7 +762,7 @@ describe('DungeonrouteTable._getProfileActionsTemplateVariables upgrade drafts',
         const row = buildRow({is_upgrade_draft: false, has_upgrade_draft: true});
 
         // Act
-        const result = DungeonrouteTable.prototype._getProfileActionsTemplateVariables.call(buildTableContext(1), row);
+        const result = DungeonRouteTable.prototype._getProfileActionsTemplateVariables.call(buildTableContext(1), row);
 
         // Assert
         expect(result.is_upgrade_draft).toBe(false);
@@ -771,7 +771,7 @@ describe('DungeonrouteTable._getProfileActionsTemplateVariables upgrade drafts',
 
     it('_getProfileActionsTemplateVariables_givenARowWithoutUpgradeDraftFields_flagsNeither', () => {
         // Act
-        const result = DungeonrouteTable.prototype._getProfileActionsTemplateVariables.call(buildTableContext(1), buildRow());
+        const result = DungeonRouteTable.prototype._getProfileActionsTemplateVariables.call(buildTableContext(1), buildRow());
 
         // Assert
         expect(result.is_upgrade_draft).toBe(false);
@@ -779,7 +779,7 @@ describe('DungeonrouteTable._getProfileActionsTemplateVariables upgrade drafts',
     });
 });
 
-describe('DungeonrouteTable._renderTitle tags', () => {
+describe('DungeonRouteTable._renderTitle tags', () => {
     let tagTemplate;
 
     /**
@@ -815,7 +815,7 @@ describe('DungeonrouteTable._renderTitle tags', () => {
         const row = buildRow({title: 'My route', tags_personal: [{name: 'WIP', color: '#000000'}, {name: 'Guild', color: null}]});
 
         // Act
-        const result = DungeonrouteTable.prototype._renderTitle.call(buildRenderTitleContext(), null, 'display', row, null, false);
+        const result = DungeonRouteTable.prototype._renderTitle.call(buildRenderTitleContext(), null, 'display', row, null, false);
 
         // Assert
         expect(renderedTagNames(result)).toEqual(['WIP', 'Guild']);
@@ -828,7 +828,7 @@ describe('DungeonrouteTable._renderTitle tags', () => {
         const row = buildRow({title: 'My route', tags_team: [{name: 'Raid night', color: '#ffffff'}]});
 
         // Act
-        const result = DungeonrouteTable.prototype._renderTitle.call(buildRenderTitleContext(), null, 'display', row, null, false);
+        const result = DungeonRouteTable.prototype._renderTitle.call(buildRenderTitleContext(), null, 'display', row, null, false);
 
         // Assert
         expect(renderedTagNames(result)).toEqual(['Raid night']);
@@ -836,14 +836,14 @@ describe('DungeonrouteTable._renderTitle tags', () => {
     });
 });
 
-describe('DungeonrouteTable._getDefaultSearchColumns', () => {
+describe('DungeonRouteTable._getDefaultSearchColumns', () => {
     it('_getDefaultSearchColumns_givenAColumnWithADefaultSearch_searchesOnlyThatColumn', () => {
         // Arrange
         const tableView = {getColumns: vi.fn(() => [{name: 'title'}, {name: 'dungeon', defaultSearch: '12'}, {name: 'views'}])};
-        const context = Object.assign(Object.create(DungeonrouteTable.prototype), {_tableView: tableView, _viewMode: 'list'});
+        const context = Object.assign(Object.create(DungeonRouteTable.prototype), {_tableView: tableView, _viewMode: 'list'});
 
         // Act
-        const result = DungeonrouteTable.prototype._getDefaultSearchColumns.call(context);
+        const result = DungeonRouteTable.prototype._getDefaultSearchColumns.call(context);
 
         // Assert
         expect(tableView.getColumns).toHaveBeenCalledExactlyOnceWith('list');
@@ -851,26 +851,26 @@ describe('DungeonrouteTable._getDefaultSearchColumns', () => {
     });
 });
 
-describe('DungeonrouteTable.getRouteDataByPublicKey', () => {
+describe('DungeonRouteTable.getRouteDataByPublicKey', () => {
     /**
      * @returns {Object}
      */
     function buildRouteDataContext() {
-        return Object.assign(Object.create(DungeonrouteTable.prototype), {
+        return Object.assign(Object.create(DungeonRouteTable.prototype), {
             _routeData: [{public_key: 'a', title: 'A'}, {public_key: 'b', title: 'B'}],
         });
     }
 
     it('getRouteDataByPublicKey_givenAListedRoute_returnsItsRow', () => {
-        expect(DungeonrouteTable.prototype.getRouteDataByPublicKey.call(buildRouteDataContext(), 'b')).toEqual({public_key: 'b', title: 'B'});
+        expect(DungeonRouteTable.prototype.getRouteDataByPublicKey.call(buildRouteDataContext(), 'b')).toEqual({public_key: 'b', title: 'B'});
     });
 
     it('getRouteDataByPublicKey_givenARouteThatIsNotListed_returnsNull', () => {
-        expect(DungeonrouteTable.prototype.getRouteDataByPublicKey.call(buildRouteDataContext(), 'c')).toBeNull();
+        expect(DungeonRouteTable.prototype.getRouteDataByPublicKey.call(buildRouteDataContext(), 'c')).toBeNull();
     });
 });
 
-describe('DungeonrouteTable.activate', () => {
+describe('DungeonRouteTable.activate', () => {
     useRealJQuery();
 
     let previousLang;
@@ -899,7 +899,7 @@ describe('DungeonrouteTable.activate', () => {
             settings: () => ({init: () => ({columns: []})}),
             draw: vi.fn(),
         };
-        const context = Object.assign(Object.create(DungeonrouteTable.prototype), {
+        const context = Object.assign(Object.create(DungeonRouteTable.prototype), {
             _dt: dt,
             _viewMode: 'biglist',
             refreshTable: vi.fn(),
@@ -909,7 +909,7 @@ describe('DungeonrouteTable.activate', () => {
                 massDeletePickerSelector: '#mass_delete_picker',
             }, options),
         });
-        DungeonrouteTable.prototype.activate.call(context);
+        DungeonRouteTable.prototype.activate.call(context);
 
         return {context, dt};
     }
@@ -963,7 +963,7 @@ describe('DungeonrouteTable.activate', () => {
     });
 });
 
-describe('DungeonrouteTable clone actions', () => {
+describe('DungeonRouteTable clone actions', () => {
     useRealJQuery();
 
     let previousLang;
@@ -1001,7 +1001,7 @@ describe('DungeonrouteTable clone actions', () => {
      */
     function buildCloneContext() {
         const dt = {draw: vi.fn()};
-        const context = Object.assign(Object.create(DungeonrouteTable.prototype), {
+        const context = Object.assign(Object.create(DungeonRouteTable.prototype), {
             _dt: dt,
             options: {teams: [{public_key: 'teamA', name: 'Team A'}, {public_key: 'teamB', name: 'Team B'}]},
         });
@@ -1021,7 +1021,7 @@ describe('DungeonrouteTable clone actions', () => {
         const {context} = buildCloneContext();
 
         // Act
-        DungeonrouteTable.prototype._promptCloneToTeamClicked.call(context, cloneClick());
+        DungeonRouteTable.prototype._promptCloneToTeamClicked.call(context, cloneClick());
 
         // Assert
         const radios = Array.from(document.querySelectorAll('.confirm input[type="radio"]'));
@@ -1032,7 +1032,7 @@ describe('DungeonrouteTable clone actions', () => {
     it('_promptCloneToTeamClicked_givenATeamPicked_clonesTheRouteToItAndRedrawsKeepingThePage', () => {
         // Arrange
         const {context, dt} = buildCloneContext();
-        DungeonrouteTable.prototype._promptCloneToTeamClicked.call(context, cloneClick());
+        DungeonRouteTable.prototype._promptCloneToTeamClicked.call(context, cloneClick());
         document.querySelector('.confirm input[value="teamB"]').checked = true;
 
         // Act
@@ -1048,7 +1048,7 @@ describe('DungeonrouteTable clone actions', () => {
     it('_promptCloneToTeamClicked_givenNoTeamPicked_saysSoAndClonesNothing', () => {
         // Arrange
         const {context} = buildCloneContext();
-        DungeonrouteTable.prototype._promptCloneToTeamClicked.call(context, cloneClick());
+        DungeonRouteTable.prototype._promptCloneToTeamClicked.call(context, cloneClick());
 
         // Act
         confirmYes();
@@ -1074,7 +1074,7 @@ describe('DungeonrouteTable clone actions', () => {
         const clickEvent = {target: document.querySelector('.dungeonroute-clone'), preventDefault: vi.fn()};
 
         // Act
-        const result = DungeonrouteTable.prototype._cloneDungeonRouteClicked.call(Object.create(DungeonrouteTable.prototype), clickEvent);
+        const result = DungeonRouteTable.prototype._cloneDungeonRouteClicked.call(Object.create(DungeonRouteTable.prototype), clickEvent);
 
         // Assert
         expect(submittedForms).toEqual([{method: 'POST', action: '/abc123/clone', target: '_blank', token: 'test-csrf-token', attached: true}]);
@@ -1084,7 +1084,7 @@ describe('DungeonrouteTable clone actions', () => {
     });
 });
 
-describe('DungeonrouteTable.overrideSelection', () => {
+describe('DungeonRouteTable.overrideSelection', () => {
     useRealJQuery();
 
     afterEach(() => {
@@ -1103,7 +1103,7 @@ describe('DungeonrouteTable.overrideSelection', () => {
         const filterClicked = vi.fn();
         document.getElementById('filter').addEventListener('click', filterClicked);
         globalThis.refreshSelectPickers = vi.fn();
-        const context = Object.assign(Object.create(DungeonrouteTable.prototype), {
+        const context = Object.assign(Object.create(DungeonRouteTable.prototype), {
             options: {
                 filterButtonSelector: '#filter',
                 dungeonSelectId: '#dungeon',
@@ -1115,7 +1115,7 @@ describe('DungeonrouteTable.overrideSelection', () => {
         });
 
         // Act
-        DungeonrouteTable.prototype.overrideSelection.call(context, 12, ['7'], ['rogue-shroud'], ['favorite'], ['mine']);
+        DungeonRouteTable.prototype.overrideSelection.call(context, 12, ['7'], ['rogue-shroud'], ['favorite'], ['mine']);
 
         // Assert
         expect($('#dungeon').val()).toBe('12');

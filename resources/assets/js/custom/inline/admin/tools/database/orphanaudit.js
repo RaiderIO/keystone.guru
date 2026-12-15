@@ -26,7 +26,7 @@
  */
 
 /**
- * @typedef {Object} AdminToolsDatabaseOrphanauditOptions
+ * @typedef {Object} AdminToolsDatabaseOrphanAuditOptions
  * @property {string} batchUrl
  * @property {OrphanAuditRelation[]} relations
  * @property {string} includeCombatLogSelector
@@ -44,9 +44,9 @@
  */
 
 /**
- * @property {AdminToolsDatabaseOrphanauditOptions} options
+ * @property {AdminToolsDatabaseOrphanAuditOptions} options
  */
-class AdminToolsDatabaseOrphanaudit extends InlineCodeAjaxBatchProcessor {
+class AdminToolsDatabaseOrphanAudit extends InlineCodeAjaxBatchProcessor {
 
     activate() {
         /** @type {OrphanAuditRelation[]} */
