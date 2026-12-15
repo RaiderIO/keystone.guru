@@ -27,11 +27,11 @@ import {DungeonMap} from '../dungeonmap.js';
 import {MapContextDungeonRoute} from '../mapcontext/mapcontextdungeonroute.js';
 import {MapContextMappingVersionEdit} from '../mapcontext/mapcontextmappingversionedit.js';
 import {Signalable} from '../signalable.js';
-import {Enemy} from './enemy.js';
-import {KillZone} from './killzone.js';
-import {LiveSessionEnemy} from './livesessionenemy.js';
+import {Enemy} from './enemy.ts';
+import {KillZone} from './killzone.ts';
+import {LiveSessionEnemy} from './livesessionenemy.ts';
 import {MapObject} from './mapobject.ts';
-import {SearchEnemy} from './searchenemy.js';
+import {SearchEnemy} from './searchenemy.ts';
 
 const {fakeMapObjectGroupManager} = require('#test/fixtures/mapObjectGroupManager');
 

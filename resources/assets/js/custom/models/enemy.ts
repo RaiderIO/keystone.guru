@@ -1,4 +1,3 @@
-// @ts-nocheck
 import {AFFIX_AWAKENED, AFFIX_BEGUILING, AFFIX_BOLSTERING, AFFIX_ENCRYPTED, AFFIX_FORTIFIED, AFFIX_INSPIRING, AFFIX_SHROUDED, AFFIX_TORMENTED, AFFIX_TYRANNICAL, AFFIX_XALATATHS_GUILE, DUNGEON_DIFFICULTIES, ENEMY_SEASONAL_TYPE_AWAKENED, ENEMY_SEASONAL_TYPE_BEGUILING, ENEMY_SEASONAL_TYPE_ENCRYPTED, ENEMY_SEASONAL_TYPE_INSPIRING, ENEMY_SEASONAL_TYPE_MDT_PLACEHOLDER, ENEMY_SEASONAL_TYPE_NO_SHROUDED, ENEMY_SEASONAL_TYPE_REQUIRES_ACTIVATION, ENEMY_SEASONAL_TYPE_SHROUDED, ENEMY_SEASONAL_TYPE_SHROUDED_ZUL_GAMUX, ENEMY_SEASONAL_TYPE_TORMENTED, GAME_VERSION_CLASSIC_ERA, GAME_VERSION_RETAIL, GAME_VERSION_SOD, GAME_VERSION_TBC, GAME_VERSION_WOTLK, NPC_CLASSIFICATION_ID_BOSS, NPC_CLASSIFICATION_ID_ELITE, NPC_CLASSIFICATION_ID_FINAL_BOSS, NPC_CLASSIFICATION_ID_NORMAL, NPC_CLASSIFICATION_ID_RARE, NPC_ID_NATHREZIM_INFILTRATOR, NPC_ID_ZUL_GAMUX, NPC_TYPE_CRITTER, WOWHEAD_LOCALE_PATHS, c} from '../constants.js';
 import {DungeonMap} from '../dungeonmap.js';
 import {MapContext} from '../mapcontext/mapcontext.js';
@@ -8,11 +7,17 @@ import {getHandlebarsDefaultVariables} from '../util.js';
 import {Attribute} from './attribute.ts';
 import {MapObject} from './mapobject.ts';
 import {VersionableMapObject} from './versionablemapobject.ts';
+import type {MapObjectOptions} from './mapobject.ts';
+import type {Spell} from './static/spell.ts';
+import type {EnemyForcesCheckpoint} from './enemyforcescheckpoint.ts';
+import type {EnemyPatrol} from './enemypatrol.ts';
+import type {EnemyPack} from './enemypack.ts';
+import type {Floor, Npc} from '../../types/mapping.d.ts';
 
 // Default icon; placeholder while placing a new enemy. This can't really use the Visual system, it'd require
 // too much rewrites. Better to just make a small placeholder like this and assign it to the below constructs.
-export let DefaultEnemyIcon = new L.divIcon({className: 'enemy_icon'});
-export let MDTEnemyIconSelected = new L.divIcon({className: 'enemy_icon mdt_enemy_icon leaflet-edit-marker-selected'});
+export let DefaultEnemyIcon = new (L.divIcon as unknown as typeof L.DivIcon)({className: 'enemy_icon'});
+export let MDTEnemyIconSelected = new (L.divIcon as unknown as typeof L.DivIcon)({className: 'enemy_icon mdt_enemy_icon leaflet-edit-marker-selected'});
 
 export let LeafletEnemyMarker = L.Marker.extend({
     options: {
@@ -27,7 +32,7 @@ L.Draw.Enemy = L.Draw.Marker.extend({
     options: {
         icon: DefaultEnemyIcon
     },
-    initialize: function (map, options) {
+    initialize: function (this: any, map: InstanceType<typeof L.DrawMap>, options: object) {
         // Save the type so super can fire, need to do this as cannot do this.TYPE :(
         this.type = L.Draw.Enemy.TYPE;
 
@@ -35,28 +40,22 @@ L.Draw.Enemy = L.Draw.Marker.extend({
     }
 });
 
-/**
- * @property {Number} floor_id
- * @property {Number|null} enemy_forces_checkpoint_id The mapper-defined checkpoint (e.g. a corridor) this enemy belongs to
- * @property {Number|null} source_floor_id The floor the enemy really lives on, when floor_id was replaced by the facade floor
- * @property {Number} enemy_pack_id
- * @property {Number} npc_id
- * @property {Number} mdt_id
- * @property {Number} mdt_npc_id
- * @property {Number} exclusive_enemy_id
- * @property {String} seasonal_type
- * @property {Number} seasonal_index
- * @property {Number} enemy_forces_override
- * @property {Number} enemy_forces_override_teeming
- * @property {Number} dungeon_difficulty
- * @property {String} raid_marker_key
- * @property {Boolean} required
- * @property {Boolean} skippable
- * @property {Number} lat
- * @property {Number} lng
- *
- * @property L.Layer layer
- */
+export interface EnemyVisualDataEntry {
+    key: string;
+    value: unknown;
+    info?: string | false;
+}
+
+export interface EnemyVisualData {
+    info: EnemyVisualDataEntry[];
+    custom: {html: string}[];
+}
+
+export interface EnemyStateOverlay {
+    iconClass: string;
+    colorClass: string;
+}
+
 export class Enemy extends VersionableMapObject {
     static SIGNALS = Object.freeze({
         ...VersionableMapObject.SIGNALS,
@@ -77,21 +76,60 @@ export class Enemy extends VersionableMapObject {
         EXCLUDED_CHANGED: 'excluded:changed',
     });
 
-    constructor(map, layer, options = {name: 'enemy', has_route_model_binding: true}) {
+    declare layer: L.Marker | null;
+    declare tooltipText: string;
+    // Used for keeping track of what kill zone this enemy is attached to
+    declare kill_zone: KillZone | null;
+    // May be set when loaded from server
+    declare npc: Npc | null;
+    declare enemyPatrol: EnemyPatrol | null;
+    // If we are an awakened NPC, we're linking it to another Awakened NPC that's next to the boss
+    declare linked_awakened_enemy: Enemy | null;
+    // If we have an enemy that we're sharing exclusivity with (Theater of Pain mini bosses)
+    declare exclusive_enemy: Enemy | null;
+    declare enemyForcesCheckpoint: EnemyForcesCheckpoint | null;
+    declare visual: EnemyVisual | null;
+    declare isPopupEnabled: boolean;
+    declare selectNpcs: {id: number, name: string}[];
+    declare selectable: boolean;
+    declare enemy_forces: number;
+    declare enemy_forces_teeming: number | null;
+
+    // Attribute values
+    declare floor_id: number;
+    declare enemy_pack_id: number | null;
+    declare enemy_patrol_id: number | null;
+    // The mapper-defined checkpoint (e.g. a corridor) this enemy belongs to
+    declare enemy_forces_checkpoint_id: number | null;
+    declare enemy_forces_override: number | null;
+    declare enemy_forces_override_teeming: number | null;
+    declare dungeon_difficulty: number | null;
+    declare npc_id: number | null;
+    // The floor the enemy really lives on when floor_id holds the facade floor
+    declare source_floor_id: number | null;
+    declare is_mdt: boolean;
+    declare enemy_id: number;
+    declare mdt_id: number | null;
+    declare mdt_npc_id: number | null;
+    declare exclusive_enemy_id: number | null;
+    declare required: boolean;
+    declare skippable: boolean;
+    declare hyper_respawn: boolean;
+    declare lat: number;
+    declare lng: number;
+    declare raid_marker_key: string;
+    declare dangerous: boolean;
+    declare kill_priority: number | null;
+
+    constructor(map: DungeonMap, layer: L.Marker | null, options: MapObjectOptions = {name: 'enemy', has_route_model_binding: true}) {
         super(map, layer, options);
 
         this.label = 'Enemy';
         this.tooltipText = '';
-        // Used for keeping track of what kill zone this enemy is attached to
-        /** @type KillZone */
         this.kill_zone = null;
-        /** @type {Object|null} May be set when loaded from server */
         this.npc = null;
-        /** @type {EnemyPatrol|null} May be set when loaded from server */
         this.enemyPatrol = null;
-        /** @type {Enemy|Null} If we are an awakened NPC, we're linking it to another Awakened NPC that's next to the boss */
         this.linked_awakened_enemy = null;
-        /** @type {Enemy|null} If we have an enemy that we're sharing exclusivity with (Theater of Pain mini bosses) */
         this.exclusive_enemy = null;
 
         // MDT
@@ -100,7 +138,6 @@ export class Enemy extends VersionableMapObject {
         this.is_mdt = false;
 
         // The visual display of this enemy
-        /** @type {EnemyVisual} */
         this.visual = null;
         this.isPopupEnabled = false;
         this.selectNpcs = [];
@@ -131,7 +168,7 @@ export class Enemy extends VersionableMapObject {
      * @param {object} mapStateChangedEvent
      * @protected
      */
-    _onMapStateChanged(mapStateChangedEvent) {
+    _onMapStateChanged(mapStateChangedEvent: {data: {newMapState: MapState | null}}): void {
         // Remove/enable the popup
         this.setPopupEnabled(!(mapStateChangedEvent.data.newMapState instanceof MapState));
         // Tooltip suppression while disablesTooltips() is active is handled by DungeonMap
@@ -144,7 +181,7 @@ export class Enemy extends VersionableMapObject {
     /**
      * @inheritDoc
      */
-    _getAttributes(force) {
+    _getAttributes(force?: boolean): Attribute[] {
         console.assert(this instanceof Enemy, 'this is not an Enemy', this);
 
         if (this._cachedAttributes !== null && !force) {
@@ -188,7 +225,7 @@ export class Enemy extends VersionableMapObject {
                 name: 'dungeon_difficulty',
                 type: 'select',
                 admin: true,
-                values: DUNGEON_DIFFICULTIES.map((dungeonDifficulty) => ({
+                values: DUNGEON_DIFFICULTIES.map((dungeonDifficulty: number) => ({
                     id: dungeonDifficulty,
                     name: lang.get(`dungeons.difficulty.${dungeonDifficulty}`)
                 })),
@@ -213,12 +250,12 @@ export class Enemy extends VersionableMapObject {
                 values: this._getSelectNpcs.bind(this),
                 default: null,
                 live_search: true,
-                setter: function (value) {
+                setter: function (value: number | null) {
 
                     // Only called when not in admin state
                     let mapContext = getState().getMapContext();
 
-                    let npc = mapContext.findNpcById(value);
+                    let npc = mapContext.findNpcById(value as number);
                     if (npc !== null) {
                         self.setNpc(npc);
                     }
@@ -234,7 +271,7 @@ export class Enemy extends VersionableMapObject {
                 values: function () {
                     return getState().getMapContext().getFloorSelectValues();
                 },
-                default: getState().getCurrentFloor().id
+                default: (getState().getCurrentFloor() as Floor).id
             }),
             new Attribute({
                 name: 'source_floor_id',
@@ -247,7 +284,7 @@ export class Enemy extends VersionableMapObject {
                 type: 'bool',
                 edit: false, // Not directly changeable by user
                 default: false,
-                setter: function (value) {
+                setter: function (value: boolean) {
                     // Exception for MDT enemies
                     self.is_mdt = value;
                 }
@@ -273,9 +310,9 @@ export class Enemy extends VersionableMapObject {
                 values: this._getSelectNpcs.bind(this),
                 default: null,
                 live_search: true,
-                setter: function (value) {
+                setter: function (value: string | null) {
                     // Values from a select are always strings, cast this
-                    let parsed = parseInt(value);
+                    let parsed = parseInt(value as string);
                     self.mdt_npc_id = value === null || parsed === -1 ? null : parsed;
                 },
                 category: 'legacy'
@@ -284,11 +321,11 @@ export class Enemy extends VersionableMapObject {
                 name: 'exclusive_enemy_id',
                 type: 'int',
                 default: null,
-                setter: function (value) {
-                    let enemyMapObjectGroup = self.map.mapObjectGroupManager.getEnemyMapObjectGroup();
+                setter: function (value: number | null) {
+                    let enemyMapObjectGroup = self.map.mapObjectGroupManager.getEnemyMapObjectGroup()!;
 
                     self.exclusive_enemy_id = value;
-                    self.setExclusiveEnemy(enemyMapObjectGroup.findMapObjectById(value));
+                    self.setExclusiveEnemy(enemyMapObjectGroup.findMapObjectById(value as number) as Enemy | null);
                 },
             }),
             new Attribute({
@@ -314,7 +351,7 @@ export class Enemy extends VersionableMapObject {
                     },
                     {id: ENEMY_SEASONAL_TYPE_NO_SHROUDED, name: lang.get('enemies.seasonal_type.no_shrouded')}
                 ],
-                setter: function (value) {
+                setter: function (value: any) {
                     self.seasonal_type = value <= 0 ? null : value;
                 },
                 category: 'advanced',
@@ -331,7 +368,7 @@ export class Enemy extends VersionableMapObject {
                     {id: 3, name: 'Week 4'},
                     {id: 4, name: 'Week 5'}
                 ],
-                setter: function (value) {
+                setter: function (value: any) {
                     // NaN check
                     if (value === -1 || value === '' || value !== value) {
                         value = null;
@@ -366,7 +403,7 @@ export class Enemy extends VersionableMapObject {
                 type: 'float',
                 edit: false,
                 getter: function () {
-                    return self.layer.getLatLng().lat;
+                    return self.layer!.getLatLng().lat;
                 },
                 default: 0
             }),
@@ -375,7 +412,7 @@ export class Enemy extends VersionableMapObject {
                 type: 'float',
                 edit: false,
                 getter: function () {
-                    return self.layer.getLatLng().lng;
+                    return self.layer!.getLatLng().lng;
                 },
                 default: 0
             }),
@@ -413,16 +450,15 @@ export class Enemy extends VersionableMapObject {
 
     /**
      *
-     * @returns {[]}
      * @private
      */
-    _getSelectNpcs() {
+    _getSelectNpcs(): {id: number, name: string}[] {
         // Return cache if we have it
         if (this.selectNpcs.length > 0) {
             return this.selectNpcs;
         }
 
-        let npcs = getState().getMapContext().getNpcs();
+        let npcs: Npc[] = getState().getMapContext().getNpcs();
         for (let index in npcs) {
             if (npcs.hasOwnProperty(index)) {
                 let npc = npcs[index];
@@ -436,13 +472,13 @@ export class Enemy extends VersionableMapObject {
         return this.selectNpcs;
     }
 
-    _getPercentageString(enemyForces) {
+    _getPercentageString(enemyForces: number): string {
         console.assert(this instanceof Enemy, 'this is not an Enemy', this);
         // Do some fuckery to round to two decimal places
         return '(' + (Math.round((enemyForces / this.map.enemyForcesManager.getEnemyForcesRequired()) * 10000) / 100) + '%)';
     }
 
-    _onObjectChanged() {
+    _onObjectChanged(): void {
         console.assert(this instanceof Enemy, 'this is not an Enemy', this);
 
         // Only if we should display this enemy
@@ -455,24 +491,24 @@ export class Enemy extends VersionableMapObject {
     /**
      * @inheritDoc
      **/
-    loadRemoteMapObject(remoteMapObject, parentAttribute = null) {
+    loadRemoteMapObject(remoteMapObject: Record<string, any> | null, parentAttribute: Attribute | null = null): void {
         super.loadRemoteMapObject(remoteMapObject, parentAttribute);
 
-        if (remoteMapObject.hasOwnProperty('is_mdt')) {
+        if (remoteMapObject!.hasOwnProperty('is_mdt')) {
             // Exception for MDT enemies
-            this.is_mdt = remoteMapObject.is_mdt;
+            this.is_mdt = remoteMapObject!.is_mdt;
             // Whatever enemy this MDT enemy is linked to
-            this.enemy_id = remoteMapObject.enemy_id;
+            this.enemy_id = remoteMapObject!.enemy_id;
 
             // Link the mdt_npc_id on load so that the visual knows to display it differently
-            let enemyMapObjectGroup = this.map.mapObjectGroupManager.getEnemyMapObjectGroup();
+            let enemyMapObjectGroup = this.map.mapObjectGroupManager.getEnemyMapObjectGroup()!;
             let linkedEnemy = enemyMapObjectGroup.findMapObjectById(this.enemy_id);
             if (linkedEnemy instanceof Enemy) {
                 this.mdt_npc_id = linkedEnemy.mdt_npc_id;
             }
             // Hide this enemy by default
             this.setDefaultVisible(false);
-            this.setIsLocal(remoteMapObject.local);
+            this.setIsLocal(remoteMapObject!.local);
         }
 
         // When in admin mode, show all enemies
@@ -490,18 +526,17 @@ export class Enemy extends VersionableMapObject {
 
     /**
      * Get data that may be displayed to the user in the front-end.
-     * @returns {[]|null}
      */
-    getVisualData() {
+    getVisualData(): EnemyVisualData | null {
         console.assert(this instanceof Enemy, 'this is not an Enemy', this);
-        let result = null;
+        let result: EnemyVisualData | null = null;
 
         if (this.npc !== null) {
             let mapContext = getState().getMapContext();
             let scaledHealth = mapContext.getNpcHealth(this.npc);
 
             let keyLevelLabel = '';
-            let affixes = [];
+            let affixes: string[] = [];
 
             if (mapContext instanceof MapContextDungeonRoute && mapContext.getMappingVersion().game_version.key === GAME_VERSION_RETAIL) {
                 // noinspection JSAssignmentUsedAsCondition
@@ -541,7 +576,7 @@ export class Enemy extends VersionableMapObject {
                 info: affixes.length === 0 ? false : lang.get('js.sidebar_enemy_health_affixes_label', {
                     affixes: affixes.join(', '),
                     baseHealth: mapContext.getNpcHealth(this.npc).toLocaleString(),
-                    factor: Math.round(c.map.enemy.getKeyScalingFactor(mapContext.getLevelMin(), affixes) * 100)
+                    factor: Math.round(c.map.enemy.getKeyScalingFactor((mapContext as MapContextDungeonRoute).getLevelMin(), affixes) * 100) as unknown as string
                 })
             });
 
@@ -609,12 +644,12 @@ export class Enemy extends VersionableMapObject {
             if (typeof this.npc.spell_ids !== 'undefined' && this.npc.spell_ids.length > 0) {
                 let gameVersion = mapContext.getMappingVersion().game_version;
 
-                let spells = [];
+                let spells: Record<string, any>[] = [];
                 for (let index in this.npc.spell_ids) {
-                    let spell = mapContext.findSpellById(this.npc.spell_ids[index]);
+                    let spell: Spell | null = mapContext.findSpellById(this.npc.spell_ids[index]);
                     if (spell !== null) {
                         // Create a copy so we don't taint the original spells
-                        let spellData = $.extend({}, spell);
+                        let spellData: Record<string, any> = $.extend({}, spell);
                         spellData.wowhead_url = this.getWowheadLinkForGameVersion(gameVersion, spell);
                         spellData.schools = spell.getSchools().join(', ');
                         spellData.miss_types = spell.getMissTypes().join(', ');
@@ -647,7 +682,7 @@ export class Enemy extends VersionableMapObject {
         return result;
     }
 
-    getWowheadLinkForGameVersion(gameVersion, spell) {
+    getWowheadLinkForGameVersion(gameVersion: {key: string}, spell: Spell): string {
         let wowheadBaseUrl = 'https://www.wowhead.com';
 
         switch (gameVersion.key) {
@@ -663,7 +698,7 @@ export class Enemy extends VersionableMapObject {
                 break;
         }
 
-        const wowheadLocalePath = WOWHEAD_LOCALE_PATHS[lang.getLocale().replace(/_ai$/, '')];
+        const wowheadLocalePath = (WOWHEAD_LOCALE_PATHS as Record<string, string>)[lang.getLocale().replace(/_ai$/, '')];
         if (wowheadLocalePath) {
             wowheadBaseUrl += `/${wowheadLocalePath}`;
         }
@@ -678,17 +713,15 @@ export class Enemy extends VersionableMapObject {
 
     /**
      * Checks if this enemy is the last boss or not.
-     * @returns {boolean}
      */
-    isLastBoss() {
+    isLastBoss(): boolean {
         return this.npc !== null && this.npc.classification_id === NPC_CLASSIFICATION_ID_FINAL_BOSS;
     }
 
     /**
      * Checks if this enemy is linked to the last boss or not.
-     * @returns {boolean}
      */
-    isLinkedToLastBoss() {
+    isLinkedToLastBoss(): boolean {
         console.assert(this instanceof Enemy, 'this is not an Enemy', this);
 
         let result = false;
@@ -708,20 +741,19 @@ export class Enemy extends VersionableMapObject {
 
     /**
      * Get all enemies that share the same pack as this enemy
-     * @return {Enemy[]}
      */
-    getPackBuddies() {
+    getPackBuddies(): Enemy[] {
         console.assert(this instanceof Enemy, 'this is not an Enemy', this);
 
-        let result = [];
+        let result: Enemy[] = [];
 
         // Only if we're part of a pack
         if (this.enemy_pack_id !== null) {
             // Add all the enemies in said pack to the toggle display
-            let enemyMapObjectGroup = this.map.mapObjectGroupManager.getEnemyMapObjectGroup();
+            let enemyMapObjectGroup = this.map.mapObjectGroupManager.getEnemyMapObjectGroup()!;
 
             for (let key in enemyMapObjectGroup.objects) {
-                let enemy = enemyMapObjectGroup.objects[key];
+                let enemy: Enemy = enemyMapObjectGroup.objects[key];
                 // Visible check for possible hidden Awakened Enemies on the last boss
                 if (enemy.enemy_pack_id === this.enemy_pack_id && enemy.id !== this.id && enemy.isVisible()) {
                     result.push(enemy);
@@ -732,14 +764,10 @@ export class Enemy extends VersionableMapObject {
         return result;
     }
 
-    /**
-     *
-     * @returns {Number|null}
-     */
-    getPackGroup() {
+    getPackGroup(): number | null {
         console.assert(this instanceof Enemy, 'this is not an Enemy', this);
 
-        let result = null;
+        let result: number | null = null;
 
         // Only if we're part of a pack
         if (this.enemy_pack_id !== null) {
@@ -748,8 +776,7 @@ export class Enemy extends VersionableMapObject {
 
             // May be null in certain view modes
             if (enemyPackMapObjectGroup !== null) {
-                /** @type {EnemyPack|null} */
-                let enemyPack = enemyPackMapObjectGroup.findMapObjectById(this.enemy_pack_id);
+                let enemyPack = enemyPackMapObjectGroup.findMapObjectById(this.enemy_pack_id) as EnemyPack | null;
                 if (enemyPack !== null) {
                     result = enemyPack.group;
                 }
@@ -761,9 +788,9 @@ export class Enemy extends VersionableMapObject {
 
     /**
      * Sets the click popup to be enabled or not.
-     * @param {Boolean} enabled True to enable, false to disable.
+     * @param enabled True to enable, false to disable.
      */
-    setPopupEnabled(enabled) {
+    setPopupEnabled(enabled: boolean): void {
         console.assert(this instanceof Enemy, 'this is not an Enemy', this);
 
         if (this.layer !== null) {
@@ -805,7 +832,7 @@ export class Enemy extends VersionableMapObject {
      *
      * @inheritDoc
      */
-    _assignPopup(layer = null) {
+    _assignPopup(layer: L.Layer | null = null): void {
         console.assert(this instanceof Enemy, 'this is not an Enemy', this);
 
         let canvasPath = layer === null ? this.getCanvasPath() : null;
@@ -829,9 +856,8 @@ export class Enemy extends VersionableMapObject {
 
     /**
      * Get the amount of enemy forces that this enemy gives when killed.
-     * @returns {number}
      */
-    getEnemyForces() {
+    getEnemyForces(): number {
         console.assert(this instanceof Enemy, 'this is not an Enemy', this);
 
         let result = 0;
@@ -862,11 +888,11 @@ export class Enemy extends VersionableMapObject {
         return result;
     }
 
-    bindTooltip() {
+    bindTooltip(): void {
         console.assert(this instanceof Enemy, 'this is not an Enemy', this);
 
         if (this.layer !== null) {
-            let text;
+            let text: string;
             if (this.npc !== null) {
                 let visualData = this.getVisualData();
                 let template = Handlebars.templates['enemy_tooltip_template'];
@@ -898,7 +924,7 @@ export class Enemy extends VersionableMapObject {
 
                 // Remove any previous tooltip
                 this.unbindTooltip();
-                let tooltipOptions = {
+                let tooltipOptions: L.TooltipOptions = {
                     direction: 'top',
                     // Lets DungeonMap suppress just enemy tooltips via CSS (see setMapState())
                     // without ever touching Leaflet's own tooltip bind state.
@@ -915,7 +941,7 @@ export class Enemy extends VersionableMapObject {
     /**
      * @inheritDoc
      */
-    unbindTooltip() {
+    unbindTooltip(): void {
         console.assert(this instanceof Enemy, 'this is not an Enemy', this);
         super.unbindTooltip();
 
@@ -926,24 +952,24 @@ export class Enemy extends VersionableMapObject {
     }
 
     /**
-     * @returns {L.Layer[]} The marker, and the canvas path when there is one: every layer the mouse can reach this enemy through.
+     * @returns The marker, and the canvas path when there is one: every layer the mouse can reach this enemy through.
      * @private
      */
-    _getPointerLayers() {
+    _getPointerLayers(): L.Layer[] {
         let canvasPath = this.getCanvasPath();
 
-        return canvasPath === null ? [this.layer] : [this.layer, canvasPath];
+        return canvasPath === null ? [this.layer!] : [this.layer!, canvasPath];
     }
 
     /**
      * The path that draws this enemy on the enemy canvas instead of its marker; it takes the mouse
      * events the marker would get.
-     * @returns {EnemyPath|null} Null when enemies are DOM markers, or this enemy has no layer yet.
+     * @returns Null when enemies are DOM markers, or this enemy has no layer yet.
      */
-    getCanvasPath() {
+    getCanvasPath(): L.CircleMarker | null {
         console.assert(this instanceof Enemy, 'this is not an Enemy', this);
 
-        let enemyMapObjectGroup = this.map.mapObjectGroupManager.getEnemyMapObjectGroup();
+        let enemyMapObjectGroup = this.map.mapObjectGroupManager.getEnemyMapObjectGroup()!;
         if (this.layer === null || !enemyMapObjectGroup.isCanvasRendered()) {
             return null;
         }
@@ -953,9 +979,8 @@ export class Enemy extends VersionableMapObject {
 
     /**
      * Sets the NPC for this enemy based on a remote NPC object.
-     * @param {Object} npc
      */
-    setNpc(npc) {
+    setNpc(npc: Npc | null): void {
         console.assert(this instanceof Enemy, 'this is not an Enemy', this);
         this.npc = npc;
 
@@ -979,21 +1004,16 @@ export class Enemy extends VersionableMapObject {
     }
 
     /**
-     *
-     * @param {EnemyPatrol} enemyPatrol
-     */
-    /**
      * Assigns this enemy to a mapper-defined enemy forces checkpoint (or removes it from one).
-     * @param {EnemyForcesCheckpoint|null} enemyForcesCheckpoint
      */
-    setEnemyForcesCheckpoint(enemyForcesCheckpoint) {
+    setEnemyForcesCheckpoint(enemyForcesCheckpoint: EnemyForcesCheckpoint | null): void {
         console.assert(this instanceof Enemy, 'this is not an Enemy', this);
 
         this.enemyForcesCheckpoint = enemyForcesCheckpoint;
         this.enemy_forces_checkpoint_id = enemyForcesCheckpoint === null ? null : enemyForcesCheckpoint.id;
     }
 
-    setEnemyPatrol(enemyPatrol) {
+    setEnemyPatrol(enemyPatrol: EnemyPatrol | null): void {
         if (this.enemyPatrol !== null) {
             this.enemyPatrol.removeEnemy(this);
         }
@@ -1003,15 +1023,14 @@ export class Enemy extends VersionableMapObject {
 
         if (this.enemyPatrol !== null) {
             this.enemyPatrol.addEnemy(this);
-            this.enemy_patrol_id = enemyPatrol.id;
+            this.enemy_patrol_id = enemyPatrol!.id;
         }
     }
 
     /**
      * Sets the key of the raid marker and changes the icon on the map to that of the raid marker (allowing).
-     * @param {String} key
      */
-    setRaidMarkerKey(key) {
+    setRaidMarkerKey(key: string): void {
         console.assert(this instanceof Enemy, 'this is not an Enemy', this);
         this.raid_marker_key = key;
         // Trigger a raid marker change event
@@ -1020,19 +1039,16 @@ export class Enemy extends VersionableMapObject {
 
     /**
      * Gets the kill zone for this enemy.
-     * @returns {KillZone|null}
      */
-    getKillZone() {
+    getKillZone(): KillZone | null {
         console.assert(this instanceof Enemy, 'this is not an Enemy', this);
         return this.kill_zone;
     }
 
     /**
      * Sets the kill zone for this enemy.
-     * @param {Object} killZone
-     * @param {Boolean} ignorePackBuddies
      */
-    setKillZone(killZone, ignorePackBuddies = false) {
+    setKillZone(killZone: KillZone | null, ignorePackBuddies: boolean = false): void {
         console.assert(this instanceof Enemy, 'this is not an Enemy', this);
         let oldKillZone = this.kill_zone;
         this.kill_zone = killZone;
@@ -1047,11 +1063,7 @@ export class Enemy extends VersionableMapObject {
         }
     }
 
-    /**
-     *
-     * @returns {boolean}
-     */
-    shouldBeIgnored() {
+    shouldBeIgnored(): boolean {
         if (!getState().isMapAdmin()) {
             // If our linked awakened enemy has a killzone, we cannot display ourselves. But don't hide those on the map
             if (this.isAwakenedNpc() && this.isLinkedToLastBoss() && this.getKillZone() === null) {
@@ -1132,7 +1144,7 @@ export class Enemy extends VersionableMapObject {
     /**
      * @inheritDoc
      */
-    shouldBeVisible() {
+    shouldBeVisible(): boolean {
         if (this.shouldBeIgnored()) {
             return false;
         }
@@ -1141,13 +1153,13 @@ export class Enemy extends VersionableMapObject {
     }
 
     // To be overridden by any implementing classes
-    onLayerInit() {
+    onLayerInit(): void {
         console.assert(this instanceof Enemy, 'this is not an Enemy', this);
         super.onLayerInit();
 
         let self = this;
 
-        let onClick = function (clickEvent) {
+        let onClick = function (clickEvent: L.LeafletMouseEvent) {
             if (self.map.getMapState() instanceof EnemySelection && self.selectable && !clickEvent.originalEvent.shiftKey) {
                 self.signal(Enemy.SIGNALS.ENEMY_SELECTED, {clickEvent: clickEvent});
             } else {
@@ -1155,8 +1167,8 @@ export class Enemy extends VersionableMapObject {
             }
         };
 
-        let onContextMenu = function (contextMenuEvent) {
-            L.DomEvent.preventDefault(contextMenuEvent);
+        let onContextMenu = function (contextMenuEvent: L.LeafletMouseEvent) {
+            L.DomEvent.preventDefault(contextMenuEvent as unknown as Event);
 
             // Shift+right-click is reserved for the raid marker circle menu (see EnemyVisual).
             // Signalled from this layer-level Leaflet event - rather than a DOM binding on a
@@ -1180,9 +1192,8 @@ export class Enemy extends VersionableMapObject {
      * Whether this enemy supports the raid marker circle menu at all. Independent of the current map
      * state on purpose, unlike canOpenRaidMarkerMenu() - this is what the tooltip's shortcut hint is
      * built from, and that text is cached.
-     * @returns {boolean}
      */
-    supportsRaidMarkerMenu() {
+    supportsRaidMarkerMenu(): boolean {
         console.assert(this instanceof Enemy, 'this is not an Enemy', this);
 
         return this.map.options.edit && !(this instanceof AdminEnemy);
@@ -1190,196 +1201,140 @@ export class Enemy extends VersionableMapObject {
 
     /**
      * Whether the raid marker circle menu may be opened for this enemy right now.
-     * @returns {boolean}
      */
-    canOpenRaidMarkerMenu() {
+    canOpenRaidMarkerMenu(): boolean {
         console.assert(this instanceof Enemy, 'this is not an Enemy', this);
 
         return this.supportsRaidMarkerMenu() && this.map.getMapState() === null;
     }
 
-    isVisibleOnScreen() {
+    isVisibleOnScreen(): boolean {
         return this.visual !== null && super.isVisibleOnScreen();
     }
 
-    isDeletable() {
+    isDeletable(): boolean {
         return false;
     }
 
-    isEditable() {
+    isEditable(): boolean {
         return false;
     }
 
     /**
      * Checks if this enemy is possibly selectable when selecting enemies.
-     * @returns {*}
      */
-    isSelectable() {
+    isSelectable(): boolean {
         return this.selectable && this.visual !== null;
     }
 
     /**
      * Set this enemy to be selectable whenever the user wants to select enemies.
-     * @param {Boolean} value True or false
+     * @param value True or false
      */
-    setSelectable(value) {
+    setSelectable(value: boolean): void {
         console.assert(this instanceof Enemy, 'this is not an Enemy', this);
         this.selectable = value;
     }
 
     /**
      * Safe default — subclasses (LiveSessionEnemy, SearchEnemy) override.
-     * @returns {boolean}
      */
-    isKilled() {
+    isKilled(): boolean {
         return false;
     }
 
     /**
      * Safe default — subclasses override.
-     * @returns {boolean}
      */
-    isObsolete() {
+    isObsolete(): boolean {
         return false;
     }
 
     /**
      * Safe default — subclasses override.
-     * @returns {Number|null}
      */
-    getOverpulledKillZoneId() {
+    getOverpulledKillZoneId(): number | null {
         return null;
     }
 
     /**
      * Safe default — subclasses (LiveSessionEnemy) override.
-     * @returns {boolean}
      */
-    isInCombat() {
+    isInCombat(): boolean {
         return false;
     }
 
     /**
      * Returns an overlay descriptor for the visual layer, or null if no overlay should be shown.
      * Subclasses override this to provide their own state (killed, obsolete, overpulled, included, excluded).
-     * @returns {{iconClass: string, colorClass: string}|null}
      */
-    getStateOverlay() {
+    getStateOverlay(): EnemyStateOverlay | null {
         return null;
     }
 
     /**
      * Safe default — subclasses (LiveSessionEnemy) override.
-     * @returns {KillZone|null}
      */
-    getOverpulledKillZone() {
+    getOverpulledKillZone(): KillZone | null {
         return null;
     }
 
-    /**
-     *
-     * @returns {boolean}
-     */
-    isRareNpc() {
+    isRareNpc(): boolean {
         console.assert(this instanceof Enemy, 'this is not an Enemy', this);
         return this.npc !== null && this.npc.classification_id === NPC_CLASSIFICATION_ID_RARE;
     }
 
-    /**
-     *
-     * @returns {boolean}
-     */
-    isBossNpc() {
+    isBossNpc(): boolean {
         console.assert(this instanceof Enemy, 'this is not an Enemy', this);
         return this.npc !== null && [NPC_CLASSIFICATION_ID_BOSS, NPC_CLASSIFICATION_ID_FINAL_BOSS].includes(this.npc.classification_id);
     }
 
-    /**
-     *
-     * @returns {boolean}
-     */
-    isAwakenedNpc() {
+    isAwakenedNpc(): boolean {
         console.assert(this instanceof Enemy, 'this is not an Enemy', this);
         return this.npc !== null && [161124, 161241, 161244, 161243].includes(this.npc.id);
     }
 
-    /**
-     *
-     * @returns {boolean}
-     */
-    isEncryptedNpc() {
+    isEncryptedNpc(): boolean {
         console.assert(this instanceof Enemy, 'this is not an Enemy', this);
         return this.npc !== null && [185680, 185683, 185685].includes(this.npc.id);
     }
 
-    /**
-     *
-     * @returns {boolean}
-     */
-    isInspiring() {
+    isInspiring(): boolean {
         console.assert(this instanceof Enemy, 'this is not an Enemy', this);
         return this.seasonal_type === ENEMY_SEASONAL_TYPE_INSPIRING && getState().getMapContext().hasAffix(AFFIX_INSPIRING);
     }
 
-    /**
-     *
-     * @returns {boolean}
-     */
-    isTormented() {
+    isTormented(): boolean {
         console.assert(this instanceof Enemy, 'this is not an Enemy', this);
         return this.seasonal_type === ENEMY_SEASONAL_TYPE_TORMENTED;
     }
 
-    /**
-     *
-     * @returns {boolean}
-     */
-    isEncrypted() {
+    isEncrypted(): boolean {
         console.assert(this instanceof Enemy, 'this is not an Enemy', this);
         return this.seasonal_type === ENEMY_SEASONAL_TYPE_ENCRYPTED;
     }
 
-    /**
-     *
-     * @returns {boolean}
-     */
-    isShrouded() {
+    isShrouded(): boolean {
         console.assert(this instanceof Enemy, 'this is not an Enemy', this);
         return this.seasonal_type === ENEMY_SEASONAL_TYPE_SHROUDED && getState().getMapContext().hasAffix(AFFIX_SHROUDED);
     }
 
-    /**
-     *
-     * @returns {boolean}
-     */
-    isShroudedZulGamux() {
+    isShroudedZulGamux(): boolean {
         console.assert(this instanceof Enemy, 'this is not an Enemy', this);
         return this.seasonal_type === ENEMY_SEASONAL_TYPE_SHROUDED_ZUL_GAMUX && getState().getMapContext().hasAffix(AFFIX_SHROUDED);
     }
 
-    /**
-     *
-     * @returns {boolean}
-     */
-    isNotShrouded() {
+    isNotShrouded(): boolean {
         console.assert(this instanceof Enemy, 'this is not an Enemy', this);
         return this.seasonal_type === ENEMY_SEASONAL_TYPE_NO_SHROUDED;
     }
 
-    /**
-     *
-     * @returns {boolean}
-     */
-    isRequiresActivation() {
+    isRequiresActivation(): boolean {
         console.assert(this instanceof Enemy, 'this is not an Enemy', this);
         return this.seasonal_type === ENEMY_SEASONAL_TYPE_REQUIRES_ACTIVATION;
     }
 
-    /**
-     *
-     * @returns {boolean}
-     */
-    isImportant() {
+    isImportant(): boolean {
         console.assert(this instanceof Enemy, 'this is not an Enemy', this);
         return this.isBossNpc() ||
             this.isInspiring() ||
@@ -1391,23 +1346,21 @@ export class Enemy extends VersionableMapObject {
 
     /**
      * Get the Awakened NPC that is linked to this enemy (if any).
-     * @returns {Enemy|null}
      */
-    getLinkedAwakenedEnemy() {
+    getLinkedAwakenedEnemy(): Enemy | null {
         console.assert(this instanceof Enemy, 'this is not an Enemy', this);
         return this.linked_awakened_enemy;
     }
 
     /**
      * Sets this Awakened Enemy to be linked to another Awakened Enemy.
-     * @param {Enemy} awakenedEnemy
      */
-    setLinkedAwakenedEnemy(awakenedEnemy) {
+    setLinkedAwakenedEnemy(awakenedEnemy: Enemy): void {
         console.assert(this instanceof Enemy, 'this is not an Enemy', this);
         console.assert(this.isAwakenedNpc(), 'this must be an Awakened NPC!', this);
         console.assert(awakenedEnemy.isAwakenedNpc(), 'awakenedEnemy must be an Awakened NPC!', awakenedEnemy);
         console.assert(awakenedEnemy.id !== this.id, 'awakenedEnemy must have a different id as ourselves!', awakenedEnemy, this);
-        console.assert(awakenedEnemy.npc.id === this.npc.id, 'awakenedEnemy must have the same NPC id as ourselves!', awakenedEnemy.npc, this.npc);
+        console.assert(awakenedEnemy.npc!.id === this.npc!.id, 'awakenedEnemy must have the same NPC id as ourselves!', awakenedEnemy.npc, this.npc);
 
         // console.warn('Setting linked awakened enemy', this.id, awakenedEnemy.id);
 
@@ -1416,20 +1369,16 @@ export class Enemy extends VersionableMapObject {
 
     /**
      * Get the exclusive enemy that is linked to this enemy (if any).
-     *
-     * @returns {Enemy|null}
      */
-    getExclusiveEnemy() {
+    getExclusiveEnemy(): Enemy | null {
         console.assert(this instanceof Enemy, 'this is not an Enemy', this);
         return this.exclusive_enemy;
     }
 
     /**
      * Sets this Enemy to be exclusive with another Enemy.
-     *
-     * @param {Enemy} exclusiveEnemy
      */
-    setExclusiveEnemy(exclusiveEnemy) {
+    setExclusiveEnemy(exclusiveEnemy: Enemy | null): void {
         console.assert(this instanceof Enemy, 'this is not an Enemy', this);
         console.assert(exclusiveEnemy?.id !== this.id, 'exclusiveEnemy must have a different id as ourselves!', exclusiveEnemy, this);
 
@@ -1438,19 +1387,15 @@ export class Enemy extends VersionableMapObject {
         this.exclusive_enemy = exclusiveEnemy;
     }
 
-    /**
-     *
-     * @returns {Number}
-     */
-    getMdtNpcId() {
+    getMdtNpcId(): number | null {
         return this.mdt_npc_id !== null ? this.mdt_npc_id : this.npc_id;
     }
 
     /**
      * Assigns a raid marker to this enemy.
-     * @param {String} raidMarkerKey The key of the marker, or empty to unset it
+     * @param raidMarkerKey The key of the marker, or empty to unset it
      */
-    assignRaidMarker(raidMarkerKey) {
+    assignRaidMarker(raidMarkerKey: string): void {
         console.assert(this instanceof Enemy, 'this was not an Enemy', this);
         let self = this;
 
@@ -1468,11 +1413,11 @@ export class Enemy extends VersionableMapObject {
         });
     }
 
-    toString() {
+    toString(): string {
         return 'Enemy-' + this.id;
     }
 
-    cleanup() {
+    cleanup(): void {
         console.assert(this instanceof Enemy, 'this was not an Enemy', this);
         super.cleanup();
 

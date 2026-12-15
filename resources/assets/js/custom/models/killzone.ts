@@ -1,4 +1,3 @@
-// @ts-nocheck
 import {NUMBER_STYLE_ENEMY_FORCES, NUMBER_STYLE_PERCENTAGE, c} from '../constants.js';
 import {DungeonMap} from '../dungeonmap.js';
 import {KillZoneGeometry} from '../killzonevisuals/killzonegeometry.js';
@@ -8,8 +7,10 @@ import {KillZoneMapObjectGroup} from '../mapobjectgroups/killzonemapobjectgroup.
 import {StateManager} from '../statemanager.js';
 import {getCenteroid, getFormattedPercentage} from '../util.js';
 import {Attribute} from './attribute.ts';
-import {Enemy} from './enemy.js';
+import {Enemy} from './enemy.ts';
 import {MapObject} from './mapobject.ts';
+import type {Spell} from './static/spell.ts';
+import type {Floor} from '../../types/mapping.d.ts';
 
 export let LeafletKillZoneIcon = L.divIcon({
     html: '<i class="fas fa-bullseye"></i>',
@@ -37,7 +38,7 @@ L.Draw.KillZone = L.Draw.Marker.extend({
     options: {
         icon: LeafletKillZoneIcon
     },
-    initialize: function (map, options) {
+    initialize: function (this: any, map: InstanceType<typeof L.DrawMap>, options: object) {
         // Save the type so super can fire, need to do this as cannot do this.TYPE :(
         this.type = L.Draw.KillZone.TYPE;
         L.Draw.Feature.prototype.initialize.call(this, map, options);
@@ -59,7 +60,24 @@ export class KillZone extends MapObject {
         KILLZONE_OBSOLETEENEMYCHANGED: 'killzone:obsoleteenemychanged',
     });
 
-    constructor(map, layer) {
+    declare layer: L.Marker | null;
+    declare floor_id: number | null;
+    declare color: string;
+    declare description: string | null;
+    declare index: number;
+    // List of IDs of selected enemies
+    declare enemies: number[];
+    declare spellIds: number[];
+    declare spells: (Spell | null)[];
+    declare visual: KillZoneVisual;
+    declare _isBulkUpdating: boolean;
+    // Bumped on every change to this.enemies
+    declare _enemiesRevision: number;
+    declare lat: number | null;
+    declare lng: number | null;
+    declare killzone_paths: unknown[] | undefined;
+
+    constructor(map: DungeonMap, layer: L.Marker | null) {
         super(map, layer, {name: 'killzone', has_route_model_binding: true});
 
         let self = this;
@@ -73,7 +91,6 @@ export class KillZone extends MapObject {
         this.enemies = [];
         this.spellIds = [];
         this.spells = [];
-        /** @type {KillZoneVisual} */
         this.visual = this._createVisual(map);
         this._isBulkUpdating = false;
         // Bumped on every change to this.enemies
@@ -81,25 +98,25 @@ export class KillZone extends MapObject {
 
         this.setSynced(false);
 
-        this.register(MapObject.SIGNALS.OBJECT_CHANGED, this, function (objectChangedEvent) {
+        this.register(MapObject.SIGNALS.OBJECT_CHANGED, this, function (objectChangedEvent: unknown) {
             self.redrawConnectionsToEnemies();
         });
 
-        this.map.register([DungeonMap.SIGNALS.MAP_REFRESH], this, function (shownHiddenEvent) {
+        this.map.register([DungeonMap.SIGNALS.MAP_REFRESH], this, function (shownHiddenEvent: unknown) {
             self.redrawConnectionsToEnemies();
         });
 
         // Disconnect any enemies from us if they were teeming, but the new state is not teeming
-        getState().getMapContext().register(MapContext.SIGNALS.TEEMING_CHANGED, this, function (teemingChangedEvent) {
+        getState().getMapContext().register(MapContext.SIGNALS.TEEMING_CHANGED, this, function (teemingChangedEvent: {data: {teeming: boolean}}) {
             let teeming = teemingChangedEvent.data.teeming;
 
             // If we're visible for teeming, and we're now no longer teeming, remove ourselves from our current killzone
-            let enemyMapObjectGroup = self.map.mapObjectGroupManager.getEnemyMapObjectGroup();
+            let enemyMapObjectGroup = self.map.mapObjectGroupManager.getEnemyMapObjectGroup()!;
             let hasRemovedEnemy = false;
             let currentEnemies = [...self.enemies];
             for (let i = 0; i < currentEnemies.length; i++) {
                 let enemyId = currentEnemies[i];
-                let enemy = enemyMapObjectGroup.findMapObjectById(enemyId);
+                let enemy = enemyMapObjectGroup.findMapObjectById(enemyId) as Enemy | null;
                 if (enemy !== null && enemy.teeming === 'visible' && !teeming) {
                     self._removeEnemy(enemy);
                     hasRemovedEnemy = true;
@@ -128,18 +145,16 @@ export class KillZone extends MapObject {
     }
 
     /**
-     * @param {DungeonMap} map
-     * @returns {KillZoneVisual}
      * @protected
      */
-    _createVisual(map) {
+    _createVisual(map: DungeonMap): KillZoneVisual {
         return new KillZoneVisual(map, this);
     }
 
     /**
      * @inheritDoc
      */
-    _getAttributes(force) {
+    _getAttributes(force?: boolean): Attribute[] {
         console.assert(this instanceof KillZone, 'this is not a KillZone', this);
 
         if (this._cachedAttributes !== null && !force) {
@@ -220,19 +235,19 @@ export class KillZone extends MapObject {
     /**
      * @inheritDoc
      **/
-    loadRemoteMapObject(remoteMapObject, parentAttribute = null) {
+    loadRemoteMapObject(remoteMapObject: Record<string, any> | null, parentAttribute: Attribute | null = null): void {
         super.loadRemoteMapObject(remoteMapObject, parentAttribute);
 
         // Hide the layer of the killzone
-        if (remoteMapObject.hasOwnProperty('floor_id')) {
-            this.setDefaultVisible(remoteMapObject.floor_id === getState().getCurrentFloor().id);
+        if (remoteMapObject!.hasOwnProperty('floor_id')) {
+            this.setDefaultVisible(remoteMapObject!.floor_id === (getState().getCurrentFloor() as Floor).id);
         }
     }
 
     /**
      * @inheritDoc
      */
-    _getSaveRevision() {
+    _getSaveRevision(): number {
         return this._enemiesRevision;
     }
 
@@ -241,34 +256,27 @@ export class KillZone extends MapObject {
      * KillZoneMapObjectGroup.massSave(), which does not go through save().
      * @inheritDoc
      */
-    _getOutdatedSaveResponseToApply(json) {
+    _getOutdatedSaveResponseToApply(json: Record<string, any>): Record<string, any> {
         return {id: json.id};
     }
 
     /**
      * Sets the color for the killzone.
-     * @param color
      */
-    _setColor(color) {
+    _setColor(color: string | null): void {
         console.assert(this instanceof KillZone, 'this was not a KillZone', this);
 
         this.color = color || this._getColorDefault();
     }
 
     /**
-     *
-     * @returns {string}
      * @protected
      */
-    _getColorDefault() {
+    _getColorDefault(): string {
         return c.map.killzone.defaultColor();
     }
 
-    /**
-     *
-     * @param remoteEnemies
-     */
-    _setEnemiesFromRemote(remoteEnemies) {
+    _setEnemiesFromRemote(remoteEnemies: number[] | undefined): void {
         console.assert(this instanceof KillZone, 'this is not a KillZone', this);
 
         // Reconstruct the enemies we're coupled with in a format we expect
@@ -278,7 +286,7 @@ export class KillZone extends MapObject {
 
         // Check if the remote enemies differ in one shape or form of our current list
         let enemiesEqual = this.enemies.length === remoteEnemies.length;
-        let enemies = [];
+        let enemies: number[] = [];
         for (let i = 0; i < remoteEnemies.length; i++) {
             let enemyId = remoteEnemies[i];
             enemies.push(enemyId);
@@ -300,18 +308,16 @@ export class KillZone extends MapObject {
     }
 
     /**
-     *
-     * @param {Object} remoteSpells
      * @private
      */
-    _setSpellsFromRemote(remoteSpells) {
+    _setSpellsFromRemote(remoteSpells: {id: number | string}[] | undefined): void {
         console.assert(this instanceof KillZone, 'this is not a KillZone', this);
 
         if (typeof remoteSpells === 'undefined') {
             return;
         }
 
-        let spellIds = remoteSpells.map(remoteSpell => parseInt(remoteSpell.id));
+        let spellIds = remoteSpells.map(remoteSpell => parseInt(remoteSpell.id as string));
 
         // Do not unnecessarily call this function - it can be heavy
         if (_.isEqual([...this.spellIds].sort(), [...spellIds].sort())) {
@@ -323,10 +329,9 @@ export class KillZone extends MapObject {
 
     /**
      * An enemy that was added to us has now detached itself.
-     * @param enemyDetachedEvent
      * @private
      */
-    _enemyDetached(enemyDetachedEvent) {
+    _enemyDetached(enemyDetachedEvent: {context: Enemy, data: {previous: KillZone | null}}): void {
         console.assert(this instanceof KillZone, 'this was not a KillZone', this);
 
         // Only remove it when it concerns us
@@ -343,31 +348,29 @@ export class KillZone extends MapObject {
     /**
      * Hook called after an enemy was added to this pull, so subclasses ({@see LiveSessionKillZone}) can wire up extra
      * listeners (e.g. obsolete state changes). No-op by default.
-     * @param {Enemy} enemy
      * @protected
      */
-    _onEnemyAdded(enemy) {
+    _onEnemyAdded(enemy: Enemy): void {
     }
 
     /**
      * Hook called after an enemy left this pull, so subclasses ({@see LiveSessionKillZone}) can tear down the
      * listeners set up in {@see _onEnemyAdded}. No-op by default.
-     * @param {Enemy} enemy
      * @protected
      */
-    _onEnemyRemoved(enemy) {
+    _onEnemyRemoved(enemy: Enemy): void {
     }
 
     /**
      * Removes an enemy from this killzone.
-     * @param {Enemy} enemy The enemy object to remove.
+     * @param enemy The enemy object to remove.
      * @private
      */
-    _removeEnemy(enemy) {
+    _removeEnemy(enemy: Enemy): void {
         console.assert(this instanceof KillZone, 'this was not a KillZone', this);
 
         // Deselect if necessary
-        let externalChange = enemy.getKillZone() === null || enemy.getKillZone().id !== this.id;
+        let externalChange = enemy.getKillZone() === null || enemy.getKillZone()!.id !== this.id;
         // console.warn(`KZ ${this.id} (${this.index}) removing enemy ${enemy.id} (${enemy.npc.name}) (external: ${externalChange})`);
         if (!externalChange) {
             enemy.setKillZone(null);
@@ -379,9 +382,8 @@ export class KillZone extends MapObject {
             let deleted = this.enemies.splice(index, 1);
             this._enemiesRevision++;
             if (deleted.length === 1) {
-                let enemyMapObjectGroup = this.map.mapObjectGroupManager.getEnemyMapObjectGroup();
-                /** @type {Enemy} */
-                let enemy = enemyMapObjectGroup.findMapObjectById(deleted[0]);
+                let enemyMapObjectGroup = this.map.mapObjectGroupManager.getEnemyMapObjectGroup()!;
+                let enemy = enemyMapObjectGroup.findMapObjectById(deleted[0]) as Enemy;
                 // This enemy left us, no longer interested in it
                 enemy.unregister(Enemy.SIGNALS.KILLZONE_DETACHED, this);
                 this._onEnemyRemoved(enemy);
@@ -396,15 +398,14 @@ export class KillZone extends MapObject {
             // If we're detaching this awakened enemy from a pull, show the other
             let linkedAwakenedEnemy = enemy.getLinkedAwakenedEnemy();
             if (linkedAwakenedEnemy !== null) {
-                /** @type {Enemy} */
-                let enemyMapObjectGroup = this.map.mapObjectGroupManager.getEnemyMapObjectGroup();
+                let enemyMapObjectGroup = this.map.mapObjectGroupManager.getEnemyMapObjectGroup()!;
 
-                let finalBoss = enemyMapObjectGroup.getFinalBoss();
+                let finalBoss: Enemy | null = enemyMapObjectGroup.getFinalBoss();
 
                 // Link it to the same pull as the final boss is part of
                 if (finalBoss !== null && finalBoss.getKillZone() instanceof KillZone) {
                     // Add it to the target kill zone and save it; you cannot kill it twice
-                    let finalBossKillZone = finalBoss.getKillZone();
+                    let finalBossKillZone = finalBoss.getKillZone()!;
                     finalBossKillZone._addEnemy(linkedAwakenedEnemy);
                     finalBossKillZone.save();
                 }
@@ -417,10 +418,10 @@ export class KillZone extends MapObject {
 
     /**
      * Adds an enemy to this kill zone.
-     * @param {Enemy} enemy The enemy object to add.
+     * @param enemy The enemy object to add.
      * @private
      */
-    _addEnemy(enemy) {
+    _addEnemy(enemy: Enemy): void {
         console.assert(this instanceof KillZone, 'this was not a KillZone', this);
         // console.warn(`KZ ${this.id} (${this.index}) adding enemy ${enemy.id} (${enemy.npc.name})`);
 
@@ -445,13 +446,13 @@ export class KillZone extends MapObject {
             if (linkedAwakenedEnemy !== null) {
                 if (linkedAwakenedEnemy.getKillZone() instanceof KillZone) {
                     // Remove it from the target kill zone and save it; you cannot kill it twice
-                    let linkedAwakenedEnemyKillZone = linkedAwakenedEnemy.getKillZone();
+                    let linkedAwakenedEnemyKillZone = linkedAwakenedEnemy.getKillZone()!;
                     linkedAwakenedEnemyKillZone._removeEnemy(linkedAwakenedEnemy);
                     linkedAwakenedEnemyKillZone.save();
                 }
 
                 // Hide the awakened enemy that's near the boss
-                let enemyMapObjectGroup = this.map.mapObjectGroupManager.getEnemyMapObjectGroup();
+                let enemyMapObjectGroup = this.map.mapObjectGroupManager.getEnemyMapObjectGroup()!;
                 enemyMapObjectGroup.setMapObjectVisibility(linkedAwakenedEnemy, false);
             }
         }
@@ -461,18 +462,17 @@ export class KillZone extends MapObject {
      * Detaches this killzone from all its enemies.
      * @private
      */
-    _detachFromEnemies() {
+    _detachFromEnemies(): void {
         console.assert(this instanceof KillZone, 'this was not a KillZone', this);
 
         this.removeExistingConnectionsToEnemies();
 
-        let enemyMapObjectGroup = this.map.mapObjectGroupManager.getEnemyMapObjectGroup();
+        let enemyMapObjectGroup = this.map.mapObjectGroupManager.getEnemyMapObjectGroup()!;
         // Copy enemies array as we're making changes in it by removing enemies
         let currentEnemies = [...this.enemies];
         for (let i = 0; i < currentEnemies.length; i++) {
             let enemyId = currentEnemies[i];
-            /** @type Enemy */
-            let enemy = enemyMapObjectGroup.findMapObjectById(enemyId);
+            let enemy = enemyMapObjectGroup.findMapObjectById(enemyId) as Enemy | null;
             // When found, actually detach it
             if (enemy !== null) {
                 enemy.setKillZone(null);
@@ -482,10 +482,10 @@ export class KillZone extends MapObject {
 
     /**
      * Triggered when an enemy was selected by the user when edit mode was enabled.
-     * @param {object} enemySelectedEvent The event that was triggered when an enemy was selected (or de-selected).
+     * @param enemySelectedEvent The event that was triggered when an enemy was selected (or de-selected).
      * Will add/remove the enemy to the list to be redrawn.
      */
-    _enemySelected(enemySelectedEvent) {
+    _enemySelected(enemySelectedEvent: {data: {enemy: Enemy, ignorePackBuddies: boolean}}): void {
         let enemy = enemySelectedEvent.data.enemy;
         let ignorePackBuddies = enemySelectedEvent.data.ignorePackBuddies;
         console.assert(enemy instanceof Enemy, 'enemy is not an Enemy', enemy);
@@ -506,8 +506,7 @@ export class KillZone extends MapObject {
         // the same killzone, it would otherwise send 10 save messages (if this.save() was part of killzone:detached
         // logic. By removing that there and adding it here, we get one clean save message.
         let previousKillZone = enemy.getKillZone();
-        /** @type {{killZone: KillZone, previousForces: Number}[]} */
-        let losingKillZones = [];
+        let losingKillZones: {killZone: KillZone, previousForces: number}[] = [];
 
         // If the enemy was part of a pack..
         if (enemy.enemy_pack_id !== 0 && !ignorePackBuddies) {
@@ -522,7 +521,7 @@ export class KillZone extends MapObject {
 
             // Each pull the buddies are taken from signals and redraws once, not once per buddy
             if (!removed) {
-                losingKillZones = this._getOtherKillZonesOfEnemies(packBuddies, enemy.enemy_pack_id).map(killZone => {
+                losingKillZones = this._getOtherKillZonesOfEnemies(packBuddies, enemy.enemy_pack_id!).map(killZone => {
                     killZone._isBulkUpdating = true;
                     return {killZone: killZone, previousForces: killZone.getEnemyForces()};
                 });
@@ -569,13 +568,10 @@ export class KillZone extends MapObject {
 
     /**
      * The distinct pulls other than this one that the given enemies of a pack are currently part of.
-     * @param {Enemy[]} enemies
-     * @param {Number} enemyPackId
-     * @returns {KillZone[]}
      * @private
      */
-    _getOtherKillZonesOfEnemies(enemies, enemyPackId) {
-        let result = [];
+    _getOtherKillZonesOfEnemies(enemies: Enemy[], enemyPackId: number): KillZone[] {
+        let result: KillZone[] = [];
 
         for (let i = 0; i < enemies.length; i++) {
             let killZone = enemies[i].enemy_pack_id === enemyPackId ? enemies[i].getKillZone() : null;
@@ -588,12 +584,9 @@ export class KillZone extends MapObject {
     }
 
     /**
-     *
-     * @param enemy
-     * @param removed
      * @private
      */
-    _addOrRemoveEnemy(enemy, removed) {
+    _addOrRemoveEnemy(enemy: Enemy, removed: boolean): void {
         if (removed) {
             this._removeEnemy(enemy);
         } else {
@@ -603,10 +596,9 @@ export class KillZone extends MapObject {
 
     /**
      * Called when enemy selection for this killzone has changed (started/finished)
-     * @param {Object} mapStateChangedEvent
      * @private
      */
-    _mapStateChanged(mapStateChangedEvent) {
+    _mapStateChanged(mapStateChangedEvent: {data: {previousMapState: MapState | null, newMapState: MapState | null}}): void {
         console.assert(this instanceof KillZone, 'this is not a KillZone', this);
 
         let previousState = mapStateChangedEvent.data.previousMapState;
@@ -625,29 +617,27 @@ export class KillZone extends MapObject {
             if (this.map.options.edit) {
                 if (wasSelected) {
                     // Unreg if we were listening
-                    previousState.unregister(EnemySelection.SIGNALS.ENEMYSELECTION_ENEMYSELECTED, this);
+                    (previousState as EnemySelection).unregister(EnemySelection.SIGNALS.ENEMYSELECTION_ENEMYSELECTED, this);
                 }
 
                 if (isSelected) {
                     // Reg for changes to our killzone if necessary
-                    newState.register(EnemySelection.SIGNALS.ENEMYSELECTION_ENEMYSELECTED, this, this._enemySelected.bind(this));
+                    (newState as EnemySelection).register(EnemySelection.SIGNALS.ENEMYSELECTION_ENEMYSELECTED, this, this._enemySelected.bind(this));
                 }
             }
         }
     }
 
     /**
-     *
-     * @param {Object} mapZoomLevelChangedEvent
      * @private
      */
-    _mapZoomLevelChanged(mapZoomLevelChangedEvent) {
+    _mapZoomLevelChanged(mapZoomLevelChangedEvent: {data: {mapZoomLevel: number | string, previousMapZoomLevel: number | string}}): void {
         console.assert(this instanceof KillZone, 'this is not a KillZone', this);
 
         // // Only if we actually have a tooltip to refresh
         if (this.isVisible()) {
-            let currZoomLevel = parseInt(mapZoomLevelChangedEvent.data.mapZoomLevel);
-            let prevZoomLevel = parseInt(mapZoomLevelChangedEvent.data.previousMapZoomLevel);
+            let currZoomLevel = parseInt(mapZoomLevelChangedEvent.data.mapZoomLevel as string);
+            let prevZoomLevel = parseInt(mapZoomLevelChangedEvent.data.previousMapZoomLevel as string);
 
             let currentFloorPercentageDisplayZoom = c.map.killzone.getCurrentFloorPercentageDisplayZoom();
             // Don't do any unnecessary redrawings, they are costly
@@ -662,11 +652,9 @@ export class KillZone extends MapObject {
     }
 
     /**
-     *
-     * @param numberStyleChangedEvent
      * @private
      */
-    _numberStyleChanged(numberStyleChangedEvent) {
+    _numberStyleChanged(numberStyleChangedEvent: unknown): void {
         console.assert(this instanceof KillZone, 'this is not a KillZone', this);
 
         // Only if we actually have a tooltip to refresh
@@ -676,11 +664,9 @@ export class KillZone extends MapObject {
     }
 
     /**
-     *
-     * @param killZoneChangedEvent
      * @private
      */
-    _onKillZoneChanged(killZoneChangedEvent) {
+    _onKillZoneChanged(killZoneChangedEvent: {data: {killzone: KillZone}}): void {
         console.assert(this instanceof KillZone, 'this is not a KillZone', this);
         // Refresh percentages of killzone text should the need arise
         if (killZoneChangedEvent.data.killzone.index < this.index &&
@@ -691,63 +677,46 @@ export class KillZone extends MapObject {
 
     /**
      * The points the outline of this pull wraps around for the given enemies on the current floor.
-     * @param {Number[]} enemyIds
-     * @returns {{latLngs: Array, labelDirection: String}}
      * @private
      */
-    _getVisiblePoints(enemyIds) {
+    _getVisiblePoints(enemyIds: number[]): {latLngs: any[], labelDirection: string} {
         let killArea = this.layer !== null && this.floor_id !== null ?
             {floorId: this.floor_id, lat: this.layer.getLatLng().lat, lng: this.layer.getLatLng().lng} :
             null;
 
-        return KillZoneGeometry.getPoints(this.map, enemyIds, getState().getCurrentFloor().id, killArea);
+        return KillZoneGeometry.getPoints(this.map, enemyIds, (getState().getCurrentFloor() as Floor).id, killArea);
     }
 
     /**
      * Get the LatLngs of all enemies that are visible on the current floor.
-     * @param {Array} enemyIds
-     * @returns {[]}
      * @private
      */
-    _getVisibleEntitiesLatLngs(enemyIds) {
+    _getVisibleEntitiesLatLngs(enemyIds: number[]): any[] {
         console.assert(this instanceof KillZone, 'this is not a KillZone', this);
 
         return this._getVisiblePoints(enemyIds).latLngs;
     }
 
-    /**
-     * @returns {L.LayerGroup}
-     */
-    getVisualLayerGroup() {
-        return this.map.mapObjectGroupManager.getKillZoneMapObjectGroup().layerGroup;
+    getVisualLayerGroup(): L.LayerGroup {
+        return this.map.mapObjectGroupManager.getKillZoneMapObjectGroup()!.layerGroup!;
     }
 
-    /**
-     * @returns {{latLngs: Array, labelDirection: String}}
-     */
-    getVisualPoints() {
+    getVisualPoints(): {latLngs: any[], labelDirection: string} {
         return this._getVisiblePoints(this.enemies);
     }
 
-    /**
-     * @returns {Number}
-     */
-    getVisualMargin() {
+    getVisualMargin(): number {
         return c.map.killzone.margin;
     }
 
-    /**
-     * @returns {Object}
-     */
-    getVisualPolygonOptions() {
+    getVisualPolygonOptions(): L.PolylineOptions {
         return $.extend({}, c.map.killzone.polygonOptions, {color: this.color, fillColor: this.color});
     }
 
     /**
      * The pull number, followed by the cumulative enemy forces when zoomed in far enough.
-     * @returns {{text: String, color: String, spells: Spell[]}}
      */
-    getVisualLabel() {
+    getVisualLabel(): {text: string, color: string, spells: (Spell | null)[]} {
         let text = this.index + '';
         let state = getState();
 
@@ -768,47 +737,45 @@ export class KillZone extends MapObject {
     /**
      * @inheritDoc
      */
-    isEditable() {
+    isEditable(): boolean {
         return false;
     }
 
     /**
      * @inheritDoc
      */
-    isDeletable() {
+    isDeletable(): boolean {
         return false;
     }
 
     /**
      * @inheritDoc
      */
-    isEditableByPopup() {
+    isEditableByPopup(): boolean {
         return false;
     }
 
     /**
      * Checks if this kill zone has a kill area or not.
-     * @returns {boolean}
      */
-    hasKillArea() {
+    hasKillArea(): boolean {
         return this.layer !== null;
     }
 
     /**
      * Checks if this kill zone should be visible or not.
-     * @returns {boolean|boolean}
      */
-    isKillAreaVisible() {
-        return this.hasKillArea() && getState().getCurrentFloor().id === this.floor_id;
+    isKillAreaVisible(): boolean {
+        return this.hasKillArea() && (getState().getCurrentFloor() as Floor).id === this.floor_id;
     }
 
     /**
      * Removes the kill area from this kill zone and saves it without one.
      */
-    removeKillArea() {
+    removeKillArea(): void {
         console.assert(this instanceof KillZone, 'this is not a KillZone', this);
 
-        this.map.mapObjectGroupManager.getKillZoneMapObjectGroup().setLayerToMapObject(null, this);
+        this.map.mapObjectGroupManager.getKillZoneMapObjectGroup()!.setLayerToMapObject(null, this);
 
         this.floor_id = null;
         this.redrawConnectionsToEnemies();
@@ -817,14 +784,13 @@ export class KillZone extends MapObject {
 
     /**
      * Checks if this kill zone kills the last boss or not.
-     * @return {boolean}
      */
-    isLinkedToLastBoss() {
+    isLinkedToLastBoss(): boolean {
         let result = false;
 
-        let enemyMapObjectGroup = this.map.mapObjectGroupManager.getEnemyMapObjectGroup();
+        let enemyMapObjectGroup = this.map.mapObjectGroupManager.getEnemyMapObjectGroup()!;
         for (let i = 0; i < this.enemies.length; i++) {
-            let enemy = enemyMapObjectGroup.findMapObjectById(this.enemies[i]);
+            let enemy = enemyMapObjectGroup.findMapObjectById(this.enemies[i]) as Enemy | null;
             if (enemy !== null && enemy.isLastBoss()) {
                 result = true;
                 break;
@@ -836,16 +802,14 @@ export class KillZone extends MapObject {
 
     /**
      * Get the floor IDs that this KillZone is spread across.
-     * @returns {[]}
      */
-    getFloorIds() {
-        let result = [];
+    getFloorIds(): number[] {
+        let result: number[] = [];
 
-        let enemyMapObjectGroup = this.map.mapObjectGroupManager.getEnemyMapObjectGroup();
+        let enemyMapObjectGroup = this.map.mapObjectGroupManager.getEnemyMapObjectGroup()!;
 
         $.each(this.enemies, function (i, id) {
-            /** @type Enemy */
-            let enemy = enemyMapObjectGroup.findMapObjectById(id);
+            let enemy = enemyMapObjectGroup.findMapObjectById(id) as Enemy | null;
 
             if (enemy !== null && !result.includes(enemy.floor_id)) {
                 result.push(enemy.floor_id);
@@ -858,13 +822,12 @@ export class KillZone extends MapObject {
     /**
      * Get the enemy forces that will be added if this enemy pack is killed.
      */
-    getEnemyForces() {
+    getEnemyForces(): number {
         let result = 0;
 
-        let enemyMapObjectGroup = this.map.mapObjectGroupManager.getEnemyMapObjectGroup();
+        let enemyMapObjectGroup = this.map.mapObjectGroupManager.getEnemyMapObjectGroup()!;
         for (let i = 0; i < this.enemies.length; i++) {
-            /** @type {Enemy} */
-            let enemy = enemyMapObjectGroup.findMapObjectById(this.enemies[i]);
+            let enemy = enemyMapObjectGroup.findMapObjectById(this.enemies[i]) as Enemy | null;
             if (enemy !== null) {
                 result += enemy.getEnemyForces();
             }
@@ -875,15 +838,14 @@ export class KillZone extends MapObject {
 
     /**
      * Get the amount of shrouded stacks that you will have after this pack has been killed.
-     * @returns {number}
      */
-    getShroudedEnemyStacksCumulative() {
+    getShroudedEnemyStacksCumulative(): number {
         // You always get one bonus for some reason
         let result = 1;
 
-        let killZoneMapObjectGroup = this.map.mapObjectGroupManager.getKillZoneMapObjectGroup();
+        let killZoneMapObjectGroup = this.map.mapObjectGroupManager.getKillZoneMapObjectGroup()!;
         for (let key in killZoneMapObjectGroup.objects) {
-            let killZone = killZoneMapObjectGroup.objects[key];
+            let killZone: KillZone = killZoneMapObjectGroup.objects[key];
             if (killZone.getIndex() <= this.getIndex()) {
                 result += killZone.getShroudedEnemyStacks();
             }
@@ -894,14 +856,13 @@ export class KillZone extends MapObject {
 
     /**
      * Get the amount of enemy forces that will be killed after this pack has been killed.
-     * @returns {number}
      */
-    getEnemyForcesCumulative() {
+    getEnemyForcesCumulative(): number {
         let result = 0;
 
-        let killZoneMapObjectGroup = this.map.mapObjectGroupManager.getKillZoneMapObjectGroup();
+        let killZoneMapObjectGroup = this.map.mapObjectGroupManager.getKillZoneMapObjectGroup()!;
         for (let key in killZoneMapObjectGroup.objects) {
-            let killZone = killZoneMapObjectGroup.objects[key];
+            let killZone: KillZone = killZoneMapObjectGroup.objects[key];
             if (killZone.getIndex() <= this.getIndex()) {
                 result += killZone.getEnemyForces();
             }
@@ -910,17 +871,13 @@ export class KillZone extends MapObject {
         return result;
     }
 
-    /**
-     *
-     * @param {Array} spellIds
-     */
-    setSpells(spellIds) {
+    setSpells(spellIds: (number | string)[]): void {
         this.spellIds = [];
         this.spells = [];
 
         let mapContext = getState().getMapContext();
         for (let i = 0; i < spellIds.length; i++) {
-            let spellId = parseInt(spellIds[i]);
+            let spellId = parseInt(spellIds[i] as string);
 
             this.spellIds.push(spellId);
             this.spells.push(mapContext.findSpellById(spellId));
@@ -931,9 +888,8 @@ export class KillZone extends MapObject {
 
     /**
      * Bulk sets the enemies for this killzone.
-     * @param enemies
      */
-    setEnemies(enemies) {
+    setEnemies(enemies: number[]): void {
         console.assert(this instanceof KillZone, 'this is not a KillZone', this);
 
         // .sort() adjusts the array in place, but we don't care for the order
@@ -947,7 +903,7 @@ export class KillZone extends MapObject {
         let previousForces = this.getEnemyForces();
 
         // Remove any enemies that we may have had
-        let enemyMapObjectGroup = this.map.mapObjectGroupManager.getEnemyMapObjectGroup();
+        let enemyMapObjectGroup = this.map.mapObjectGroupManager.getEnemyMapObjectGroup()!;
 
         this._isBulkUpdating = true;
 
@@ -955,8 +911,7 @@ export class KillZone extends MapObject {
         let currentEnemies = [...this.enemies];
         for (let i = 0; i < currentEnemies.length; i++) {
             let enemyId = currentEnemies[i];
-            /** @type Enemy */
-            let enemy = enemyMapObjectGroup.findMapObjectById(enemyId);
+            let enemy = enemyMapObjectGroup.findMapObjectById(enemyId) as Enemy | null;
             if (enemy !== null) {
                 self._removeEnemy(enemy);
             } else {
@@ -967,8 +922,7 @@ export class KillZone extends MapObject {
 
         for (let i = 0; i < enemies.length; i++) {
             let enemyId = enemies[i];
-            /** @type Enemy */
-            let enemy = enemyMapObjectGroup.findMapObjectById(enemyId);
+            let enemy = enemyMapObjectGroup.findMapObjectById(enemyId) as Enemy | null;
             if (enemy !== null) {
                 if (!enemy.shouldBeIgnored()) {
                     self._addEnemy(enemy);
@@ -992,7 +946,7 @@ export class KillZone extends MapObject {
     /**
      * Removes any existing UI connections to enemies.
      */
-    removeExistingConnectionsToEnemies() {
+    removeExistingConnectionsToEnemies(): void {
         console.assert(this instanceof KillZone, 'this is not a KillZone', this);
 
         this.visual.remove();
@@ -1001,7 +955,7 @@ export class KillZone extends MapObject {
     /**
      * Throws away all current visible connections to enemies, and rebuilds the visuals.
      */
-    redrawConnectionsToEnemies() {
+    redrawConnectionsToEnemies(): void {
         console.assert(this instanceof KillZone, 'this is not a KillZone', this);
 
         // Subclasses remove what they draw along with the outline here
@@ -1012,35 +966,28 @@ export class KillZone extends MapObject {
 
     /**
      * Get a latlng object describing the centeroid of the enemies layer.
-     * @returns {L.latLng}
      */
-    getLayerCenteroid() {
+    getLayerCenteroid(): L.LatLng {
         return getCenteroid(this._getVisibleEntitiesLatLngs(this.enemies));
     }
 
     /**
      * The index of this KillZone.
-     * @returns {number}
      */
-    getIndex() {
+    getIndex(): number {
         return this.index;
     }
 
     /**
      * Sets the index of this pull.
-     * @param index
      */
-    setIndex(index) {
+    setIndex(index: number): void {
         this.index = index;
 
         // this.bindTooltip();
     }
 
-    /**
-     *
-     * @returns {boolean}
-     */
-    isVisible() {
+    isVisible(): boolean {
         // Visible is not tied to having a layer here; we are visible if we're on the same floor
         return this._getVisibleEntitiesLatLngs(this.enemies).length > 0;
     }
@@ -1048,14 +995,13 @@ export class KillZone extends MapObject {
     /**
      * Get the amount of shrouded stacks in this pull
      */
-    getShroudedEnemyStacks() {
+    getShroudedEnemyStacks(): number {
         let result = 0;
 
-        let enemyMapObjectGroup = this.map.mapObjectGroupManager.getEnemyMapObjectGroup();
+        let enemyMapObjectGroup = this.map.mapObjectGroupManager.getEnemyMapObjectGroup()!;
         for (let i = 0; i < this.enemies.length; i++) {
             let enemyId = this.enemies[i];
-            /** @type {Enemy} */
-            let enemy = enemyMapObjectGroup.findMapObjectById(enemyId);
+            let enemy = enemyMapObjectGroup.findMapObjectById(enemyId) as Enemy;
             if (enemy.isShrouded()) {
                 result += 1;
             } else if (enemy.isShroudedZulGamux()) {
@@ -1066,11 +1012,7 @@ export class KillZone extends MapObject {
         return result;
     }
 
-    /**
-     *
-     * @returns {boolean}
-     */
-    isVisibleOnScreen() {
+    isVisibleOnScreen(): boolean {
         let result = false;
         if (this.isVisible() && this.visual.enemiesLayer !== null) {
             result = this.map.leafletMap.getBounds().contains(this.getLayerCenteroid())
@@ -1078,14 +1020,14 @@ export class KillZone extends MapObject {
         return result;
     }
 
-    bindTooltip() {
+    bindTooltip(): void {
         super.bindTooltip();
 
         this.visual.bindTooltip();
     }
 
     // To be overridden by any implementing classes
-    onLayerInit() {
+    onLayerInit(): void {
         console.assert(this instanceof KillZone, 'this is not a KillZone', this);
         console.assert(this.layer instanceof L.Layer, 'this.layer is not an L.Layer', this);
         super.onLayerInit();
@@ -1093,7 +1035,7 @@ export class KillZone extends MapObject {
         let self = this;
 
         // When we're moved, keep drawing the connections anew
-        this.layer.on('move', function () {
+        this.layer!.on('move', function () {
             self.redrawConnectionsToEnemies();
         });
 
@@ -1102,15 +1044,15 @@ export class KillZone extends MapObject {
         this.map.register(DungeonMap.SIGNALS.MAP_MAPOBJECTGROUPSLOADED, this, function () {
             // Hide the killzone layer when in preview mode
             if (self.map.options.noUI) {
-                let killZoneMapObjectGroup = self.map.mapObjectGroupManager.getKillZoneMapObjectGroup();
+                let killZoneMapObjectGroup = self.map.mapObjectGroupManager.getKillZoneMapObjectGroup()!;
                 killZoneMapObjectGroup.setMapObjectVisibility(self, false);
             }
         });
 
         this.register(MapObject.SIGNALS.OBJECT_DELETED, this, function () {
-            let enemyMapObjectGroup = self.map.mapObjectGroupManager.getEnemyMapObjectGroup();
+            let enemyMapObjectGroup = self.map.mapObjectGroupManager.getEnemyMapObjectGroup()!;
             $.each(self.enemies, function (i, id) {
-                let enemy = enemyMapObjectGroup.findMapObjectById(id);
+                let enemy = enemyMapObjectGroup.findMapObjectById(id) as Enemy | null;
                 if (enemy !== null) {
                     // Detach ourselves
                     enemy.setKillZone(null);
@@ -1123,13 +1065,13 @@ export class KillZone extends MapObject {
         });
 
         // When we're synced, construct the popup.  We don't know the ID before that so we cannot properly bind the popup.
-        this.register(MapObject.SIGNALS.OBJECT_CHANGED, this, function (event) {
+        this.register(MapObject.SIGNALS.OBJECT_CHANGED, this, function (event: unknown) {
             // Restore the connections to our enemies
             self.redrawConnectionsToEnemies();
         });
     }
 
-    localDelete(massDelete = false) {
+    localDelete(massDelete: boolean = false): void {
         // Detach from all enemies upon deletion
         this._detachFromEnemies();
 
@@ -1139,7 +1081,7 @@ export class KillZone extends MapObject {
     /**
      * @inheritDoc
      */
-    onSaveSuccess(json, massSave = false) {
+    onSaveSuccess(json: any, massSave: boolean = false): void {
         super.onSaveSuccess(json);
 
         this.redrawConnectionsToEnemies();
@@ -1150,13 +1092,13 @@ export class KillZone extends MapObject {
     /**
      * @inheritDoc
      **/
-    onDeleteSuccess(json, massDelete = false) {
+    onDeleteSuccess(json: any, massDelete: boolean = false): void {
         super.onDeleteSuccess(json);
 
         this.signal(KillZone.SIGNALS.KILLZONE_CHANGED, {enemy_forces: json.enemy_forces, mass_delete: massDelete});
     }
 
-    cleanup() {
+    cleanup(): void {
         let self = this;
         let state = getState();
 
@@ -1174,8 +1116,8 @@ export class KillZone extends MapObject {
         this.map.unregister(DungeonMap.SIGNALS.MAP_MAPSTATECHANGED, this);
         this.map.unregister(DungeonMap.SIGNALS.MAP_MAPOBJECTGROUPSLOADED, this);
 
-        let enemyMapObjectGroup = this.map.mapObjectGroupManager.getEnemyMapObjectGroup();
-        $.each(enemyMapObjectGroup.objects, function (i, enemy) {
+        let enemyMapObjectGroup = this.map.mapObjectGroupManager.getEnemyMapObjectGroup()!;
+        $.each(enemyMapObjectGroup.objects, function (i, enemy: Enemy) {
             // enemy.setSelectable(false);
             enemy.unregister(Enemy.SIGNALS.ENEMY_SELECTED, self);
             enemy.unregister(Enemy.SIGNALS.KILLZONE_DETACHED, self);
@@ -1186,7 +1128,7 @@ export class KillZone extends MapObject {
         super.cleanup();
     }
 
-    toString() {
+    toString(): string {
         return `Pull ${this.index}`;
     }
 }

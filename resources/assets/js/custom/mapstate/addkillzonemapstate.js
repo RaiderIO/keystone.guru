@@ -1,5 +1,5 @@
 // @ts-nocheck
-import {KillZone} from '../models/killzone.js';
+import {KillZone} from '../models/killzone.ts';
 import {MapObjectMapState} from './mapobjectmapstate.js';
 
 export class AddKillZoneMapState extends MapObjectMapState {

@@ -1,7 +1,7 @@
 // @ts-nocheck
-import {Enemy} from '../../models/enemy.js';
+import {Enemy} from '../../models/enemy.ts';
 import {EnemyPatrol} from '../../models/enemypatrol.ts';
-import {LeafletKillZoneIconEditMode} from '../../models/killzone.js';
+import {LeafletKillZoneIconEditMode} from '../../models/killzone.ts';
 import {EnemySelection} from './enemyselection.js';
 
 export class EnemyPatrolEnemySelection extends EnemySelection {

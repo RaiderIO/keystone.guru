@@ -2,7 +2,7 @@
 import {c, cookieDefaultAttributes} from '../../../constants.js';
 import {DungeonRouteSearchEnemySelection} from '../../../mapstate/enemyselection/dungeonroutesearchenemyselection.js';
 import {EnemySelection} from '../../../mapstate/enemyselection/enemyselection.js';
-import {Enemy} from '../../../models/enemy.js';
+import {Enemy} from '../../../models/enemy.ts';
 import {RouteOverlayManager} from '../../../routeoverlay/routeoverlaymanager.js';
 import {getEnemyMapObjectGroup, getHandlebarsDefaultVariables} from '../../../util.js';
 import {SearchInlineBase} from '../../base/searchinlinebase.js';

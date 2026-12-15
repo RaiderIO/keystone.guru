@@ -4,8 +4,8 @@ import {EditMapState} from '../mapstate/editmapstate.js';
 import {EnemySelection} from '../mapstate/enemyselection/enemyselection.js';
 import {MapObjectMapState} from '../mapstate/mapobjectmapstate.js';
 import {RaidMarkerSelectMapState} from '../mapstate/raidmarkerselectmapstate.js';
-import {Enemy} from '../models/enemy.js';
-import {KillZone} from '../models/killzone.js';
+import {Enemy} from '../models/enemy.ts';
+import {KillZone} from '../models/killzone.ts';
 import {RouteOverlayRing} from '../routeoverlay/routeoverlayring.js';
 import {EnemyVisual} from './enemyvisual.js';
 

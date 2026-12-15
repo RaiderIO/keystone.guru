@@ -7,7 +7,7 @@ import {MapObjectGroup} from '../../../mapobjectgroups/mapobjectgroup.js';
 import {EditKillZoneEnemySelection} from '../../../mapstate/enemyselection/editkillzoneenemyselection.js';
 import {EnemySelection} from '../../../mapstate/enemyselection/enemyselection.js';
 import {ViewKillZoneEnemySelection} from '../../../mapstate/enemyselection/viewkillzoneenemyselection.js';
-import {KillZone} from '../../../models/killzone.js';
+import {KillZone} from '../../../models/killzone.ts';
 import {MapObject} from '../../../models/mapobject.ts';
 import {StateManager} from '../../../statemanager.js';
 import {InlineCode} from '../../inlinecode.js';

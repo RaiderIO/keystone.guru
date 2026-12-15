@@ -271,7 +271,7 @@ export function isNumeric(str) {
 /**
  * @param latLngs
  * @see https://stackoverflow.com/questions/22796520/finding-the-center-of-leaflet-polygon
- * @return {object}
+ * @return {L.LatLng}
  */
 export function getCenteroid(latLngs) {
     let reduce = latLngs.reduce(function (x, y) {

@@ -6,7 +6,7 @@ import {EnemyForcesCheckpointEnemySelection} from '../mapstate/enemyselection/en
 import {EnemyPatrolEnemySelection} from '../mapstate/enemyselection/enemypatrolenemyselection.js';
 import {EnemySelection} from '../mapstate/enemyselection/enemyselection.js';
 import {MDTEnemySelection} from '../mapstate/enemyselection/mdtenemyselection.js';
-import {Enemy} from '../models/enemy.js';
+import {Enemy} from '../models/enemy.ts';
 import {MapObject} from '../models/mapobject.ts';
 import {StateManager} from '../statemanager.js';
 import {getHandlebarsDefaultVariables} from '../util.js';

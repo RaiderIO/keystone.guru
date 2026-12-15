@@ -1,4 +1,4 @@
-import {Enemy, MDTEnemyIconSelected} from '../../models/enemy.js';
+import {Enemy, MDTEnemyIconSelected} from '../../models/enemy.ts';
 import {EnemySelection} from './enemyselection.js';
 
 export class MDTEnemySelection extends EnemySelection {

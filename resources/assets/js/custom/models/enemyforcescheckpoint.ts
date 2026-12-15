@@ -5,7 +5,7 @@ import {MapObjectGroup} from '../mapobjectgroups/mapobjectgroup.js';
 import {StateManager} from '../statemanager.js';
 import {Attribute} from './attribute.ts';
 import {VersionableMapObject} from './versionablemapobject.ts';
-import type {Enemy} from './enemy.js';
+import type {Enemy} from './enemy.ts';
 import type {Floor} from '../../types/mapping.d.ts';
 
 L.Draw.EnemyForcesCheckpoint = L.Draw.Marker.extend({
@@ -187,7 +187,7 @@ export class EnemyForcesCheckpoint extends VersionableMapObject {
 
         let enemies = this.getEnemies();
         for (let index in enemies) {
-            let enemy = enemies[index] as Enemy & {source_floor_id: number | null, floor_id: number};
+            let enemy = enemies[index];
             let floorId = enemy.source_floor_id ?? enemy.floor_id;
 
             if (!result.includes(floorId)) {

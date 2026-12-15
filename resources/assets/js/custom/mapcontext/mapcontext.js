@@ -497,7 +497,7 @@ export class MapContext extends Signalable {
 
     /**
      * @param {Number} npcId
-     * @returns {[]}
+     * @returns {import('../../types/mapping.d.ts').Npc|null}
      */
     findNpcById(npcId) {
         let result = null;

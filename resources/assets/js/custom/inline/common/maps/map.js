@@ -4,7 +4,7 @@ import {ENVIRONMENT_LOCAL, MAP_FACADE_STYLE_FACADE, MAP_FACADE_STYLE_SPLIT_FLOOR
 import {DungeonMap} from '../../../dungeonmap.js';
 import {MapContextLiveSession} from '../../../mapcontext/mapcontextlivesession.js';
 import {MapObjectGroup} from '../../../mapobjectgroups/mapobjectgroup.js';
-import {Enemy} from '../../../models/enemy.js';
+import {Enemy} from '../../../models/enemy.ts';
 import {StateManager} from '../../../statemanager.js';
 import {getDistance, getHandlebarsDefaultVariables, getMapObjectGroup, isNumeric, trimEnd} from '../../../util.js';
 import {InlineCode} from '../../inlinecode.js';

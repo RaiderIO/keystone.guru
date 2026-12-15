@@ -1,7 +1,7 @@
 import {SearchInlineBase} from '../../base/searchinlinebase.js';
 import {CommonMapsDungeonRouteSearchSidebar} from './dungeonroutesearchsidebar.js';
 import {cookieDefaultAttributes} from '../../../constants.js';
-import {Enemy} from '../../../models/enemy.js';
+import {Enemy} from '../../../models/enemy.ts';
 const {signalsOf} = require('../../../../test/signals');
 // ---------------------------------------------------------------------------
 // The search results are rendered against a real jQuery over jsdom markup; the map

@@ -15,7 +15,7 @@ import {KillZoneGeometry} from './killzonegeometry.js';
  * @property {() => {latLngs: Array, labelDirection: String}} getVisualPoints See {@see KillZoneGeometry.getPoints}
  * @property {() => Number} getVisualMargin How far the outline lies outside its points
  * @property {() => Object} getVisualPolygonOptions Leaflet path options of the outline
- * @property {() => {text: String, color: String, spells: Spell[]}} getVisualLabel The pull's label
+ * @property {() => {text: String, color: String, spells: (Spell|null)[]}} getVisualLabel The pull's label
  */
 
 /**

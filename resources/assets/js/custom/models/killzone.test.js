@@ -4,8 +4,8 @@ import {DungeonMap} from '../dungeonmap.js';
 import {KillZoneVisual} from '../killzonevisuals/killzonevisual.js';
 import {MapContextLiveSession} from '../mapcontext/mapcontextlivesession.js';
 import {Signalable} from '../signalable.js';
-import {Enemy} from './enemy.js';
-import {KillZone} from './killzone.js';
+import {Enemy} from './enemy.ts';
+import {KillZone} from './killzone.ts';
 
 const {signalsOf} = require('../../test/signals');
 // ---------------------------------------------------------------------------

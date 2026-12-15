@@ -7,7 +7,7 @@ import {getEnemyMapObjectGroup} from '../util.js';
 import {Attribute} from './attribute.ts';
 import {MapObject} from './mapobject.ts';
 import {Polyline} from './polyline.ts';
-import type {Enemy} from './enemy.js';
+import type {Enemy} from './enemy.ts';
 
 // $(function () {
 L.Draw.EnemyPatrol = L.Draw.Polyline.extend({

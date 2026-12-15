@@ -1,7 +1,7 @@
 import {c} from '../constants.js';
 import {DungeonMap} from '../dungeonmap.js';
 import {RaidMarkerSelectMapState} from '../mapstate/raidmarkerselectmapstate.js';
-import {Enemy} from '../models/enemy.js';
+import {Enemy} from '../models/enemy.ts';
 import {EnemyVisual} from './enemyvisual.js';
 
 // The raid marker circle menu on a canvas-drawn enemy: the enemy is promoted to its DOM marker while
