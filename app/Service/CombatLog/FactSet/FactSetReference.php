@@ -1,15 +1,17 @@
 <?php
 
-namespace App\Service\CombatLog\DataExtractors\NpcWorth;
+namespace App\Service\CombatLog\FactSet;
 
+use App\Service\CombatLog\DataExtractors\WalkGraph\WalkGraphSettings;
 use JsonException;
 
 /**
- * The reference data NpcWorth facts need besides the combat log, as plain data, so the PHP and the Rust extraction
- * read the same: which dungeon a challenge mode or zone is, which NPCs an encounter defeats, and the spell and health
- * lists of {@see \App\Models\Spell\KnownSpell} and {@see \App\Service\CombatLog\Filters\UnitDefeatedFilter}.
+ * The reference data the facts need besides the combat log, as plain data, so the PHP and the Rust extraction read
+ * the same: which dungeon a challenge mode or zone is, which NPCs an encounter defeats, the spell and health lists of
+ * {@see \App\Models\Spell\KnownSpell} and {@see \App\Service\CombatLog\Filters\UnitDefeatedFilter}, the ui maps
+ * of each dungeon's floors and the walk graph settings.
  */
-final readonly class NpcWorthFactsReference
+final readonly class FactSetReference
 {
     /**
      * @param array<int, int>       $dungeonIdsByChallengeModeId
@@ -18,14 +20,19 @@ final readonly class NpcWorthFactsReference
      * @param list<int>             $blockedSpellIds             spells whose casts are left out
      * @param list<int>             $charmSpellIds               spells whose aura defeats the unit it lands on
      * @param array<int, float>     $defeatedPercentages         NPC id => the health share at which it is defeated
+     * @param array<int, list<int>> $uiMapIdsByDungeonId         dungeon id => the ui map ids of its floors, ascending
+     * @param array<int, int>       $uiMapIdMapping              ui map id => the ui map id its floor stores
      */
     public function __construct(
-        public array $dungeonIdsByChallengeModeId,
-        public array $dungeonIdsByMapId,
-        public array $encounterNpcIds,
-        public array $blockedSpellIds,
-        public array $charmSpellIds,
-        public array $defeatedPercentages,
+        public array             $dungeonIdsByChallengeModeId,
+        public array             $dungeonIdsByMapId,
+        public array             $encounterNpcIds,
+        public array             $blockedSpellIds,
+        public array             $charmSpellIds,
+        public array             $defeatedPercentages,
+        public array             $uiMapIdsByDungeonId,
+        public array             $uiMapIdMapping,
+        public WalkGraphSettings $walkGraphSettings,
     ) {
     }
 
@@ -53,6 +60,14 @@ final readonly class NpcWorthFactsReference
             array_values(array_map(intval(...), $data['blocked_spell_ids'])),
             array_values(array_map(intval(...), $data['charm_spell_ids'])),
             array_map(floatval(...), $intMap($data['defeated_percentages'])),
+            array_map(static fn(array $uiMapIds) => array_values(array_map(intval(...), $uiMapIds)), $intMap($data['ui_map_ids_by_dungeon_id'])),
+            array_map(intval(...), $intMap($data['ui_map_id_mapping'])),
+            new WalkGraphSettings(
+                (float)$data['walk_graph']['cell_size'],
+                (float)$data['walk_graph']['max_step_seconds'],
+                (float)$data['walk_graph']['max_step_distance'],
+                (float)$data['walk_graph']['max_speed'],
+            ),
         );
     }
 
@@ -74,7 +89,23 @@ final readonly class NpcWorthFactsReference
             'dungeon_ids_by_challenge_mode_id' => $object($this->dungeonIdsByChallengeModeId),
             'dungeon_ids_by_map_id'            => $object($this->dungeonIdsByMapId),
             'encounter_npc_ids'                => $object($this->encounterNpcIds),
+            'ui_map_id_mapping'                => $object($this->uiMapIdMapping),
+            'ui_map_ids_by_dungeon_id'         => $object($this->uiMapIdsByDungeonId),
+            'walk_graph'                       => [
+                'cell_size'         => $this->walkGraphSettings->cellSize,
+                'max_speed'         => $this->walkGraphSettings->maxSpeed,
+                'max_step_distance' => $this->walkGraphSettings->maxStepDistance,
+                'max_step_seconds'  => $this->walkGraphSettings->maxStepSeconds,
+            ],
         ], JSON_THROW_ON_ERROR | JSON_PRETTY_PRINT | JSON_PRESERVE_ZERO_FRACTION) . "\n";
+    }
+
+    /**
+     * @return array<int, true> the ui map ids of the dungeon's floors
+     */
+    public function dungeonUiMapIds(int $dungeonId): array
+    {
+        return array_fill_keys($this->uiMapIdsByDungeonId[$dungeonId] ?? [], true);
     }
 
     /**

@@ -1,19 +1,20 @@
 <?php
 
-namespace App\Service\CombatLog\NpcWorthFacts;
+namespace App\Service\CombatLog\FactSet;
 
 use App\Models\Dungeon;
+use App\Models\Floor\Floor;
 use App\Models\Npc\Npc;
 use App\Models\Spell\KnownSpell;
-use App\Service\CombatLog\DataExtractors\NpcWorth\NpcWorthFactsReference;
+use App\Service\CombatLog\DataExtractors\WalkGraph\WalkGraphSettings;
 use App\Service\CombatLog\Filters\UnitDefeatedFilter;
 
 /**
- * The reference data of NpcWorth facts as the database and the code have it now.
+ * The reference data of the facts as the database and the code have it now.
  */
-class NpcWorthFactsReferenceFactory
+class FactSetReferenceFactory
 {
-    public function create(): NpcWorthFactsReference
+    public function create(): FactSetReference
     {
         $dungeonIdsByChallengeModeId = [];
         $dungeonIdsByMapId           = [];
@@ -32,13 +33,21 @@ class NpcWorthFactsReferenceFactory
             $encounterNpcIds[(int)$encounterId][] = (int)$npcId;
         }
 
-        return new NpcWorthFactsReference(
+        $uiMapIdsByDungeonId = [];
+        foreach (Floor::query()->whereNotNull('ui_map_id')->orderBy('dungeon_id')->orderBy('ui_map_id')->get(['dungeon_id', 'ui_map_id']) as $floor) {
+            $uiMapIdsByDungeonId[$floor->dungeon_id][(int)$floor->ui_map_id] = (int)$floor->ui_map_id;
+        }
+
+        return new FactSetReference(
             $dungeonIdsByChallengeModeId,
             $dungeonIdsByMapId,
             $encounterNpcIds,
             KnownSpell::combatLogBlockedSpellIds(),
             KnownSpell::CHARM_SPELLS,
             UnitDefeatedFilter::DEFEATED_PERCENTAGE,
+            array_map(array_values(...), $uiMapIdsByDungeonId),
+            Floor::UI_MAP_ID_MAPPING,
+            WalkGraphSettings::fromConfig(),
         );
     }
 }

@@ -1,4 +1,4 @@
-//! The Rust facts of every committed fixture match the PHP facts committed next to it
+//! The Rust FactSet of every committed fixture matches the PHP FactSet committed next to it
 //! (`php artisan combatlog:dumpfacts --reference=reference.json`, which a PHPUnit test keeps
 //! current).
 
@@ -12,7 +12,7 @@ fn fixtures() -> PathBuf {
 }
 
 #[test]
-fn npc_worth_facts_given_every_fixture_matches_the_php_facts() {
+fn facts_given_every_fixture_matches_the_php_facts() {
     // Arrange
     let reference =
         Reference::from_json(&fs::read_to_string(fixtures().join("reference.json")).unwrap())
@@ -23,7 +23,7 @@ fn npc_worth_facts_given_every_fixture_matches_the_php_facts() {
         .filter(|path| path.extension().is_some_and(|extension| extension == "txt"))
         .collect();
     logs.sort();
-    assert!(logs.len() >= 4, "the fixtures are missing");
+    assert!(logs.len() >= 5, "the fixtures are missing");
 
     for log in logs {
         let expected = fs::read_to_string(log.with_extension("facts.json")).unwrap();
@@ -35,8 +35,7 @@ fn npc_worth_facts_given_every_fixture_matches_the_php_facts() {
         };
 
         // Act
-        let facts =
-            ingest::npc_worth_facts(&log, &reference, run_key_level, run_affix_ids).unwrap();
+        let facts = ingest::facts(&log, &reference, run_key_level, run_affix_ids).unwrap();
 
         // Assert
         assert_eq!(format!("{facts}\n"), expected, "{}", log.display());
@@ -44,12 +43,12 @@ fn npc_worth_facts_given_every_fixture_matches_the_php_facts() {
 }
 
 #[test]
-fn npc_worth_facts_given_an_unknown_challenge_mode_fails() {
+fn facts_given_an_unknown_challenge_mode_fails() {
     // Arrange
     let reference = Reference::default();
 
     // Act
-    let result = ingest::npc_worth_facts(
+    let result = ingest::facts(
         &fixtures().join("npcworth_challenge_mode.txt"),
         &reference,
         None,

@@ -13,7 +13,7 @@ use App\Repositories\Database\CombatLog\CombatLogPullObservationRepository;
 use App\Service\CombatLog\DataExtractors\NpcWorthDataExtractor;
 use App\Service\CombatLog\Dtos\DataExtraction\DataExtractionCurrentDungeon;
 use App\Service\CombatLog\Dtos\DataExtraction\ExtractedDataResult;
-use App\Service\CombatLog\NpcWorthFacts\NpcWorthFactsPersister;
+use App\Service\CombatLog\FactSet\NpcWorthFactsPersister;
 use Illuminate\Support\Carbon;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;

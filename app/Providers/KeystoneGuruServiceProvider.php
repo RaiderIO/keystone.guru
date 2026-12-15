@@ -90,10 +90,10 @@ use App\Service\CombatLog\CombatLogSplitService;
 use App\Service\CombatLog\CombatLogSplitServiceInterface;
 use App\Service\CombatLog\DataExtractors\DataExtractorFactory;
 use App\Service\CombatLog\DataExtractors\DataExtractorFactoryInterface;
+use App\Service\CombatLog\FactSet\FactSetProcess;
+use App\Service\CombatLog\FactSet\FactSetProcessInterface;
 use App\Service\CombatLog\NpcHealthExtractionService;
 use App\Service\CombatLog\NpcHealthExtractionServiceInterface;
-use App\Service\CombatLog\NpcWorthFacts\NpcWorthFactsProcess;
-use App\Service\CombatLog\NpcWorthFacts\NpcWorthFactsProcessInterface;
 use App\Service\CombatLog\ResultEventDungeonRouteService;
 use App\Service\CombatLog\ResultEventDungeonRouteServiceInterface;
 use App\Service\CombatLogEvent\CombatLogEventService;
@@ -524,9 +524,9 @@ class KeystoneGuruServiceProvider extends ServiceProvider
         // Depends on CombatLogService, SeasonService, WowheadService
         $this->app->bind(DataExtractorFactoryInterface::class, DataExtractorFactory::class);
         $this->app->bind(CombatLogDataExtractionServiceInterface::class, CombatLogDataExtractionService::class);
-        $this->app->bind(NpcWorthFactsProcessInterface::class, static fn() => new NpcWorthFactsProcess(
-            (string)config('keystoneguru.combat_log_worth_observations.facts_subprocess.binary_path'),
-            (int)config('keystoneguru.combat_log_worth_observations.facts_subprocess.timeout_seconds'),
+        $this->app->bind(FactSetProcessInterface::class, static fn() => new FactSetProcess(
+            (string)config('keystoneguru.combat_log_facts_subprocess.binary_path'),
+            (int)config('keystoneguru.combat_log_facts_subprocess.timeout_seconds'),
         ));
         $this->app->bind(NpcHealthExtractionServiceInterface::class, NpcHealthExtractionService::class);
     }

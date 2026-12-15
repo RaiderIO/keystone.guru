@@ -1,7 +1,10 @@
 <?php
 
-namespace App\Service\CombatLog\DataExtractors\NpcWorth;
+namespace App\Service\CombatLog\FactSet;
 
+use App\Service\CombatLog\DataExtractors\NpcWorth\NpcWorthContext;
+use App\Service\CombatLog\DataExtractors\NpcWorth\NpcWorthFactsCollector;
+use App\Service\CombatLog\DataExtractors\WalkGraph\WalkGraphFactsCollector;
 use App\Service\CombatLog\Filters\UnitDefeatedFilter;
 use Exception;
 use InvalidArgumentException;
@@ -14,14 +17,14 @@ use Wotuu\WowCombatLog\SpecialEvents\Interfaces\HasCombatLogVersionInterface;
 use Wotuu\WowCombatLog\SpecialEvents\ZoneChange;
 
 /**
- * The NpcWorth facts of one uncompressed combat log file, from reference data alone. Reads the lines the way
+ * The FactSet of one uncompressed combat log file, from reference data alone, in one pass over its lines. Reads the lines the way
  * {@see \App\Service\CombatLog\CombatLogService::parseCombatLog()} and
  * {@see \App\Service\CombatLog\CombatLogDataExtractionService::extractData()} do, and follows the dungeon the way
  * the latter's extractDungeon() does, by id instead of by model.
  */
-final readonly class NpcWorthFactsFileExtractor
+final readonly class FactSetFileExtractor
 {
-    public function __construct(private NpcWorthFactsReference $reference)
+    public function __construct(private FactSetReference $reference)
     {
     }
 
@@ -31,16 +34,21 @@ final readonly class NpcWorthFactsFileExtractor
      *
      * @throws RuntimeException when a line does not parse, or names a challenge mode the reference does not know
      */
-    public function extract(string $filePath, ?int $runKeyLevel = null, ?array $runAffixIds = null): NpcWorthFacts
+    public function extract(string $filePath, ?int $runKeyLevel = null, ?array $runAffixIds = null): FactSet
     {
         $handle = fopen($filePath, 'r');
         if ($handle === false) {
             throw new InvalidArgumentException(sprintf('Unable to read file %s', $filePath));
         }
 
-        $collector = new NpcWorthFactsCollector(
+        $npcWorthCollector = new NpcWorthFactsCollector(
             new UnitDefeatedFilter($this->reference->encounterNpcIds, $this->reference->defeatedPercentages, $this->reference->charmSpellIds),
             $this->reference->blockedSpellIds,
+        );
+        $walkGraphCollector = new WalkGraphFactsCollector(
+            $this->reference->dungeonUiMapIds(...),
+            $this->reference->uiMapIdMapping,
+            $this->reference->walkGraphSettings,
         );
 
         $combatLogVersion         = CombatLogVersion::getLatestRetail();
@@ -68,7 +76,8 @@ final readonly class NpcWorthFactsFileExtractor
 
                 $context = $this->extractContext($context, $parsedEvent, $runKeyLevel, $runAffixIds) ?? $context;
                 if ($context !== null) {
-                    $collector->extract($context, $parsedEvent);
+                    $npcWorthCollector->extract($context, $parsedEvent);
+                    $walkGraphCollector->extract($context->dungeonId, $parsedEvent);
                 }
             }
         } catch (Exception $exception) {
@@ -77,7 +86,7 @@ final readonly class NpcWorthFactsFileExtractor
             fclose($handle);
         }
 
-        return $collector->finish();
+        return new FactSet($npcWorthCollector->finish(), $walkGraphCollector->finish());
     }
 
     /**

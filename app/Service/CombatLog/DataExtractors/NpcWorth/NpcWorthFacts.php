@@ -65,7 +65,21 @@ final readonly class NpcWorthFacts
     public static function fromJson(string $json): self
     {
         $facts = json_decode($json, true, 512, JSON_THROW_ON_ERROR);
-        if (!is_array($facts) || ($facts['extractor'] ?? null) !== self::EXTRACTOR) {
+        if (!is_array($facts)) {
+            throw new UnexpectedValueException(sprintf('Not %s facts', self::EXTRACTOR));
+        }
+
+        return self::fromArray($facts);
+    }
+
+    /**
+     * @param array<mixed> $facts
+     *
+     * @throws UnexpectedValueException when it is not NpcWorth facts
+     */
+    public static function fromArray(array $facts): self
+    {
+        if (($facts['extractor'] ?? null) !== self::EXTRACTOR) {
             throw new UnexpectedValueException(sprintf('Not %s facts', self::EXTRACTOR));
         }
 

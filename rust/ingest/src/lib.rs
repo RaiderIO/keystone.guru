@@ -5,21 +5,25 @@ pub mod defeated;
 pub mod npc_worth;
 pub mod php;
 pub mod reference;
+pub mod walk_graph;
 
 use std::fs::File;
 use std::io::{BufRead, BufReader};
 use std::path::Path;
 
-use serde_json::Value;
+use serde_json::{Value, json};
 use wow_combat_log::{CombatLogEntry, CombatLogVersion, Event, Timestamp};
 
 use context::ContextTracker;
-use npc_worth::Collector;
 use reference::Reference;
 
-/// The NpcWorth facts of one uncompressed combat log file. Reads the lines the way
-/// `CombatLogService::parseCombatLog()` and `CombatLogDataExtractionService::extractData()` do.
-pub fn npc_worth_facts(
+/// The version of the FactSet envelope, `FactSet::VERSION`.
+pub const FACT_SET_VERSION: i64 = 1;
+
+/// The FactSet of one uncompressed combat log file: a section per ported extractor, from one pass
+/// over its lines. Reads the lines the way `CombatLogService::parseCombatLog()` and
+/// `CombatLogDataExtractionService::extractData()` do.
+pub fn facts(
     path: &Path,
     reference: &Reference,
     run_key_level: Option<i64>,
@@ -29,7 +33,8 @@ pub fn npc_worth_facts(
         .map_err(|error| format!("Unable to read file {}: {error}", path.display()))?;
     let mut reader = BufReader::with_capacity(1 << 16, file);
 
-    let mut collector = Collector::new(reference);
+    let mut npc_worth = npc_worth::Collector::new(reference);
+    let mut walk_graph = walk_graph::Collector::new(reference);
     let mut contexts = ContextTracker::new(reference, run_key_level, run_affix_ids);
     let mut combat_log_version = CombatLogVersion::latest_retail();
     let mut advanced_logging_enabled = true;
@@ -86,11 +91,16 @@ pub fn npc_worth_facts(
             .track(&event)
             .map_err(|error| format!("Line {line_nr}: {error}"))?;
         if let Some(context) = &contexts.current {
-            collector.extract(context, &event);
+            npc_worth.extract(context, &event);
+            walk_graph.extract(context.dungeon_id, &event);
         }
     }
 
-    Ok(collector.finish())
+    Ok(json!({
+        "npcworth": npc_worth.finish(),
+        "version": FACT_SET_VERSION,
+        "walkgraph": walk_graph.finish(),
+    }))
 }
 
 /// `Carbon::getTimestampMs()` of a line's timestamp, in UTC.

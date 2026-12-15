@@ -1,0 +1,62 @@
+<?php
+
+namespace App\Service\CombatLog\FactSet;
+
+use App\Service\CombatLog\DataExtractors\NpcWorth\NpcWorthFacts;
+use App\Service\CombatLog\DataExtractors\WalkGraph\WalkGraphFacts;
+use JsonException;
+use UnexpectedValueException;
+
+/**
+ * The facts of one combat log file: a section per extractor the Rust `ingest facts` subprocess ports, under a version
+ * that changes whenever a section's shape does. {@see toJson()} is the canonical form both sides emit byte for byte:
+ * sections in key order, each section exactly its own toJson().
+ */
+final readonly class FactSet
+{
+    public const int VERSION = 1;
+
+    public function __construct(
+        public NpcWorthFacts  $npcWorth,
+        public WalkGraphFacts $walkGraph,
+    ) {
+    }
+
+    /**
+     * @throws JsonException            when the JSON does not decode
+     * @throws UnexpectedValueException when it decodes into something other than a FactSet of this version
+     */
+    public static function fromJson(string $json): self
+    {
+        $facts = json_decode($json, true, 512, JSON_THROW_ON_ERROR);
+        if (!is_array($facts) || ($facts['version'] ?? null) !== self::VERSION) {
+            throw new UnexpectedValueException(sprintf('Not a version %d FactSet', self::VERSION));
+        }
+
+        foreach ([NpcWorthFacts::EXTRACTOR, WalkGraphFacts::EXTRACTOR] as $section) {
+            if (!is_array($facts[$section] ?? null)) {
+                throw new UnexpectedValueException(sprintf('The FactSet lacks the %s section', $section));
+            }
+        }
+
+        return new self(
+            NpcWorthFacts::fromArray($facts[NpcWorthFacts::EXTRACTOR]),
+            WalkGraphFacts::fromArray($facts[WalkGraphFacts::EXTRACTOR]),
+        );
+    }
+
+    /**
+     * @throws JsonException
+     */
+    public function toJson(): string
+    {
+        return sprintf(
+            '{"%s":%s,"version":%d,"%s":%s}',
+            NpcWorthFacts::EXTRACTOR,
+            $this->npcWorth->toJson(),
+            self::VERSION,
+            WalkGraphFacts::EXTRACTOR,
+            json_encode($this->walkGraph->toArray(), JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES),
+        );
+    }
+}

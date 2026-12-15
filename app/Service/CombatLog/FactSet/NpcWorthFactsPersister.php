@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Service\CombatLog\NpcWorthFacts;
+namespace App\Service\CombatLog\FactSet;
 
 use App\Models\CombatLog\CombatLogNpcWorthObservation;
 use App\Repositories\Interfaces\CombatLog\CombatLogNpcWorthObservationRepositoryInterface;

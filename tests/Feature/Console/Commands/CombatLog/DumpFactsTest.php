@@ -14,6 +14,7 @@ use Tests\TestCases\PublicTestCase;
  */
 #[Group('CombatLog')]
 #[Group('NpcWorth')]
+#[Group('WalkGraph')]
 final class DumpFactsTest extends PublicTestCase
 {
     private const string FIXTURES = 'rust/ingest/tests/fixtures';
@@ -51,6 +52,7 @@ final class DumpFactsTest extends PublicTestCase
             'advanced logging off' => ['npcworth_advanced_logging_off', []],
             // The run context the Rust fixtures test passes too
             'run context' => ['npcworth_run_context', ['--key-level' => '14', '--affix-ids' => '9,152']],
+            'walk graph'  => ['walkgraph_challenge_mode', []],
         ];
     }
 
@@ -60,7 +62,7 @@ final class DumpFactsTest extends PublicTestCase
         // Arrange
         $reference = tempnam(sys_get_temp_dir(), 'reference-');
         $this->assertIsString($reference);
-        file_put_contents($reference, '{"blocked_spell_ids":[],"charm_spell_ids":[],"defeated_percentages":{},"dungeon_ids_by_challenge_mode_id":{},"dungeon_ids_by_map_id":{},"encounter_npc_ids":{}}');
+        file_put_contents($reference, '{"blocked_spell_ids":[],"charm_spell_ids":[],"defeated_percentages":{},"dungeon_ids_by_challenge_mode_id":{},"dungeon_ids_by_map_id":{},"encounter_npc_ids":{},"ui_map_id_mapping":{},"ui_map_ids_by_dungeon_id":{},"walk_graph":{"cell_size":3.0,"max_speed":14.0,"max_step_distance":15.0,"max_step_seconds":2.0}}');
 
         try {
             // Act

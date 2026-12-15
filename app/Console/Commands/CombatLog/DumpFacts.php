@@ -2,10 +2,9 @@
 
 namespace App\Console\Commands\CombatLog;
 
-use App\Service\CombatLog\DataExtractors\NpcWorth\NpcWorthFacts;
-use App\Service\CombatLog\DataExtractors\NpcWorth\NpcWorthFactsFileExtractor;
-use App\Service\CombatLog\DataExtractors\NpcWorth\NpcWorthFactsReference;
-use App\Service\CombatLog\NpcWorthFacts\NpcWorthFactsReferenceFactory;
+use App\Service\CombatLog\FactSet\FactSetFileExtractor;
+use App\Service\CombatLog\FactSet\FactSetReference;
+use App\Service\CombatLog\FactSet\FactSetReferenceFactory;
 use Illuminate\Console\Command;
 use Throwable;
 
@@ -16,30 +15,23 @@ class DumpFacts extends Command
 {
     protected $signature = 'combatlog:dumpfacts
         {files* : Uncompressed combat log files}
-        {--extractor=npcworth : The extractor whose facts to dump}
         {--reference= : A reference data JSON file (combatlog:exportfactsreference); the database when left out}
         {--key-level= : The key level of the run context}
         {--affix-ids= : The comma separated affix ids of the run context}';
 
-    protected $description = 'Writes the facts of each combat log file as one line of canonical JSON, or an {"error": ...} line when a file fails.';
+    protected $description = 'Writes the FactSet of each combat log file as one line of canonical JSON, or an {"error": ...} line when a file fails.';
 
-    public function handle(NpcWorthFactsReferenceFactory $referenceFactory): int
+    public function handle(FactSetReferenceFactory $referenceFactory): int
     {
-        if ($this->option('extractor') !== NpcWorthFacts::EXTRACTOR) {
-            $this->error(sprintf('Unknown extractor %s, only %s is supported', $this->option('extractor'), NpcWorthFacts::EXTRACTOR));
-
-            return self::INVALID;
-        }
-
         $referencePath = $this->option('reference');
         $reference     = $referencePath === null ?
             $referenceFactory->create() :
-            NpcWorthFactsReference::fromJson((string)file_get_contents($referencePath));
+            FactSetReference::fromJson((string)file_get_contents($referencePath));
 
         $keyLevel = $this->option('key-level');
         $affixIds = $this->option('affix-ids');
 
-        $extractor = new NpcWorthFactsFileExtractor($reference);
+        $extractor = new FactSetFileExtractor($reference);
         $result    = self::SUCCESS;
         foreach ($this->argument('files') as $file) {
             try {

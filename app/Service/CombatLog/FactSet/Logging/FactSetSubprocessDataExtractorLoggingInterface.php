@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Service\CombatLog\NpcWorthFacts\Logging;
+namespace App\Service\CombatLog\FactSet\Logging;
 
-interface NpcWorthSubprocessDataExtractorLoggingInterface
+interface FactSetSubprocessDataExtractorLoggingInterface
 {
     public function extractFileSubprocessFailedFallingBack(string $combatLogFilePath, string $cause): void;
 }

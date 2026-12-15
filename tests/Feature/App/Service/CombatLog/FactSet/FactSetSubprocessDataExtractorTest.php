@@ -1,28 +1,38 @@
 <?php
 
-namespace Tests\Feature\App\Service\CombatLog\NpcWorthFacts;
+namespace Tests\Feature\App\Service\CombatLog\FactSet;
 
+use App\Logic\WalkGraph\WalkGrid;
 use App\Models\AffixGroup\AffixGroup;
 use App\Models\CombatLog\CombatLogNpcWorthObservation;
 use App\Models\CombatLog\CombatLogPullObservation;
+use App\Models\CombatLog\CombatLogWalkGraphContribution;
 use App\Models\Dungeon;
+use App\Models\Floor\Floor;
 use App\Repositories\Database\CombatLog\CombatLogNpcWorthObservationRepository;
 use App\Repositories\Database\CombatLog\CombatLogPullObservationRepository;
+use App\Repositories\Database\CombatLog\CombatLogWalkGraphContributionRepository;
 use App\Service\CombatLog\CombatLogAffixGroupResolver;
 use App\Service\CombatLog\CombatLogServiceInterface;
 use App\Service\CombatLog\DataExtractors\DataExtractorFactoryInterface;
 use App\Service\CombatLog\DataExtractors\NpcWorth\NpcWorthFacts;
-use App\Service\CombatLog\DataExtractors\NpcWorth\NpcWorthFactsReference;
 use App\Service\CombatLog\DataExtractors\NpcWorthDataExtractor;
+use App\Service\CombatLog\DataExtractors\WalkGraph\WalkGraphFacts;
+use App\Service\CombatLog\DataExtractors\WalkGraph\WalkGraphSettings;
+use App\Service\CombatLog\DataExtractors\WalkGraphDataExtractor;
 use App\Service\CombatLog\Dtos\CombatLogRunContext;
 use App\Service\CombatLog\Dtos\DataExtraction\ExtractedDataResult;
-use App\Service\CombatLog\NpcWorthFacts\Logging\NpcWorthSubprocessDataExtractorLoggingInterface;
-use App\Service\CombatLog\NpcWorthFacts\NpcWorthFactsPersister;
-use App\Service\CombatLog\NpcWorthFacts\NpcWorthFactsProcess;
-use App\Service\CombatLog\NpcWorthFacts\NpcWorthFactsProcessException;
-use App\Service\CombatLog\NpcWorthFacts\NpcWorthFactsProcessInterface;
-use App\Service\CombatLog\NpcWorthFacts\NpcWorthFactsReferenceFactory;
-use App\Service\CombatLog\NpcWorthFacts\NpcWorthSubprocessDataExtractor;
+use App\Service\CombatLog\FactSet\FactSet;
+use App\Service\CombatLog\FactSet\FactSetApplier;
+use App\Service\CombatLog\FactSet\FactSetProcess;
+use App\Service\CombatLog\FactSet\FactSetProcessException;
+use App\Service\CombatLog\FactSet\FactSetProcessInterface;
+use App\Service\CombatLog\FactSet\FactSetReference;
+use App\Service\CombatLog\FactSet\FactSetReferenceFactory;
+use App\Service\CombatLog\FactSet\FactSetSubprocessDataExtractor;
+use App\Service\CombatLog\FactSet\Logging\FactSetSubprocessDataExtractorLoggingInterface;
+use App\Service\CombatLog\FactSet\NpcWorthFactsPersister;
+use App\Service\CombatLog\FactSet\WalkGraphFactsPersister;
 use App\Service\Season\SeasonServiceInterface;
 use ArrayObject;
 use PHPUnit\Framework\Attributes\Group;
@@ -32,7 +42,8 @@ use UnexpectedValueException;
 
 #[Group('CombatLog')]
 #[Group('NpcWorth')]
-final class NpcWorthSubprocessDataExtractorTest extends PublicTestCase
+#[Group('WalkGraph')]
+final class FactSetSubprocessDataExtractorTest extends PublicTestCase
 {
     private const string COMBAT_LOG_PATH = '/tmp/run_9995850_segment_1.txt';
 
@@ -57,7 +68,7 @@ final class NpcWorthSubprocessDataExtractorTest extends PublicTestCase
     }
 
     #[Test]
-    public function extractFile_givenSubprocessFacts_persistsThemUnderTheFileWithTheResolvedAffixGroup(): void
+    public function afterExtract_givenSubprocessFacts_persistsEverySectionUnderTheFileWithTheResolvedAffixGroup(): void
     {
         // Arrange
         $dungeonId = Dungeon::query()->orderBy('id')->firstOrFail()->id;
@@ -93,10 +104,13 @@ final class NpcWorthSubprocessDataExtractorTest extends PublicTestCase
             'pull_index'     => 0,
             'run_index'      => 1,
         ]]);
-        $extractor = $this->createExtractor($facts, $calls);
+        $edgeKeys       = array_values(array_filter([WalkGrid::edgeKey(0, 0, 1, 0), WalkGrid::edgeKey(1, 0, 2, 0)]));
+        $walkGraphFacts = new WalkGraphFacts([['ui_map_id' => 9_995_853, 'edge_count' => 2, 'edges' => $edgeKeys]]);
+        $extractor      = $this->createExtractor(new FactSet($facts, $walkGraphFacts), $calls);
 
         // Act
         $extractor->extractFile(new ExtractedDataResult(), self::COMBAT_LOG_PATH, new CombatLogRunContext(12, [9, 10]));
+        $extractor->afterExtract(new ExtractedDataResult(), self::COMBAT_LOG_PATH);
 
         // Assert
         $this->assertSame([
@@ -115,34 +129,42 @@ final class NpcWorthSubprocessDataExtractorTest extends PublicTestCase
         $this->assertNull($pullRow->affix_group_id);
         $this->assertSame(7_800, $pullRow->duration_ms);
         $this->assertSame([63, 105], $pullRow->party_spec_ids);
+        $this->assertSame(1, CombatLogWalkGraphContribution::query()->where('combat_log_path', self::COMBAT_LOG_PATH)->count());
+        $contribution = CombatLogWalkGraphContribution::query()->where('combat_log_path', self::COMBAT_LOG_PATH)->sole();
+        $this->assertSame('run:9995850', $contribution->run_key);
+        $this->assertSame(9_995_853, $contribution->ui_map_id);
+        $this->assertSame(2, $contribution->edge_count);
+        $this->assertSame($edgeKeys, WalkGrid::decodeEdgeKeys($contribution->edges));
     }
 
     #[Test]
     public function createExtractors_givenTheFactsSubprocessFlagOn_usesTheSubprocessExtractor(): void
     {
         // Arrange
-        config(['keystoneguru.combat_log_worth_observations.facts_subprocess.enabled' => true]);
+        config(['keystoneguru.combat_log_facts_subprocess.enabled' => true]);
 
         // Act
         $extractors = app(DataExtractorFactoryInterface::class)->createExtractors();
 
         // Assert
-        $this->assertCount(1, $extractors->filter(static fn(object $extractor) => $extractor instanceof NpcWorthSubprocessDataExtractor));
+        $this->assertCount(1, $extractors->filter(static fn(object $extractor) => $extractor instanceof FactSetSubprocessDataExtractor));
         $this->assertCount(0, $extractors->filter(static fn(object $extractor) => $extractor instanceof NpcWorthDataExtractor));
+        $this->assertCount(0, $extractors->filter(static fn(object $extractor) => $extractor instanceof WalkGraphDataExtractor));
     }
 
     #[Test]
-    public function createExtractors_givenTheFactsSubprocessFlagOff_usesThePhpExtractor(): void
+    public function createExtractors_givenTheFactsSubprocessFlagOff_usesThePhpExtractors(): void
     {
         // Arrange
-        config(['keystoneguru.combat_log_worth_observations.facts_subprocess.enabled' => false]);
+        config(['keystoneguru.combat_log_facts_subprocess.enabled' => false]);
 
         // Act
         $extractors = app(DataExtractorFactoryInterface::class)->createExtractors();
 
         // Assert
-        $this->assertCount(0, $extractors->filter(static fn(object $extractor) => $extractor instanceof NpcWorthSubprocessDataExtractor));
+        $this->assertCount(0, $extractors->filter(static fn(object $extractor) => $extractor instanceof FactSetSubprocessDataExtractor));
         $this->assertCount(1, $extractors->filter(static fn(object $extractor) => $extractor instanceof NpcWorthDataExtractor));
+        $this->assertCount(1, $extractors->filter(static fn(object $extractor) => $extractor instanceof WalkGraphDataExtractor));
     }
 
     #[Test]
@@ -150,15 +172,16 @@ final class NpcWorthSubprocessDataExtractorTest extends PublicTestCase
     {
         // Arrange - a stand-in binary that writes its arguments as an NPC row's only spell
         $binary = $this->createBinary(<<<'SH'
-            printf '{"extractor":"npcworth","npc_worth_observations":[{"affix_ids":null,"damage_done":0,"damage_taken":0,"dungeon_id":1,"engaged_ms":0,"key_level":null,"killed_damage_taken":0,"killed_max_hp":0,"max_hp":0,"npc_id":1,"player_deaths":0,"run_index":0,"spells":{"args":"%s"},"units_engaged":0,"units_killed":0,"units_seen":1,"units_summoned":0}],"pull_observations":[]}\n' "$1 $2 $4 $5"
+            printf '{"npcworth":{"extractor":"npcworth","npc_worth_observations":[{"affix_ids":null,"damage_done":0,"damage_taken":0,"dungeon_id":1,"engaged_ms":0,"key_level":null,"killed_damage_taken":0,"killed_max_hp":0,"max_hp":0,"npc_id":1,"player_deaths":0,"run_index":0,"spells":{"args":"%s"},"units_engaged":0,"units_killed":0,"units_seen":1,"units_summoned":0}],"pull_observations":[]},"version":1,"walkgraph":{"extractor":"walkgraph","walk_graph_contributions":[{"edge_count":1,"edges":[8796097216512],"ui_map_id":2096}]}}\n' "$1 $2 $4 $5"
             SH);
 
         try {
             // Act
-            $facts = new NpcWorthFactsProcess($binary, 10)->extract('/tmp/combat.txt', $this->emptyReference(), 14, [9, 152]);
+            $facts = new FactSetProcess($binary, 10)->extract('/tmp/combat.txt', $this->emptyReference(), 14, [9, 152]);
 
             // Assert
-            $this->assertSame(['args' => 'facts /tmp/combat.txt --key-level=14 --affix-ids=9,152'], $facts->npcRows[0]['spells']);
+            $this->assertSame(['args' => 'facts /tmp/combat.txt --key-level=14 --affix-ids=9,152'], $facts->npcWorth->npcRows[0]['spells']);
+            $this->assertSame([['ui_map_id' => 2096, 'edge_count' => 1, 'edges' => [8_796_097_216_512]]], $facts->walkGraph->contributions);
         } finally {
             unlink($binary);
         }
@@ -175,31 +198,31 @@ final class NpcWorthSubprocessDataExtractorTest extends PublicTestCase
 
         try {
             // Assert
-            $this->expectException(NpcWorthFactsProcessException::class);
+            $this->expectException(FactSetProcessException::class);
             $this->expectExceptionMessage('ingest facts exited with 1: Line 4: No dungeon for challenge mode 9001');
 
             // Act
-            new NpcWorthFactsProcess($binary, 10)->extract('/tmp/combat.txt', $this->emptyReference(), null, null);
+            new FactSetProcess($binary, 10)->extract('/tmp/combat.txt', $this->emptyReference(), null, null);
         } finally {
             unlink($binary);
         }
     }
 
     #[Test]
-    public function extract_givenABinaryThatWritesOtherFacts_throwsAProcessException(): void
+    public function extract_givenABinaryThatWritesNoFactSet_throwsAProcessException(): void
     {
-        // Arrange
+        // Arrange - the bare NpcWorth facts the binary wrote before the envelope
         $binary = $this->createBinary(<<<'SH'
-            echo '{"extractor":"walkgraph","npc_worth_observations":[],"pull_observations":[]}'
+            echo '{"extractor":"npcworth","npc_worth_observations":[],"pull_observations":[]}'
             SH);
 
         try {
             // Assert
-            $this->expectException(NpcWorthFactsProcessException::class);
-            $this->expectExceptionMessage('ingest facts gave no usable facts: Not npcworth facts');
+            $this->expectException(FactSetProcessException::class);
+            $this->expectExceptionMessage('ingest facts gave no usable facts: Not a version 1 FactSet');
 
             // Act
-            new NpcWorthFactsProcess($binary, 10)->extract('/tmp/combat.txt', $this->emptyReference(), null, null);
+            new FactSetProcess($binary, 10)->extract('/tmp/combat.txt', $this->emptyReference(), null, null);
         } finally {
             unlink($binary);
         }
@@ -217,13 +240,13 @@ final class NpcWorthSubprocessDataExtractorTest extends PublicTestCase
     }
 
     #[Test]
-    public function extractFile_givenAMissingBinary_fallsBackToThePhpCollectorAndLogsWhy(): void
+    public function afterExtract_givenAMissingBinary_fallsBackToThePhpCollectorsAndLogsWhy(): void
     {
         $this->assertFallsBack('/nonexistent/ingest', 'ingest binary /nonexistent/ingest is missing or not executable');
     }
 
     #[Test]
-    public function extractFile_givenAFailingBinary_fallsBackToThePhpCollectorAndLogsWhy(): void
+    public function afterExtract_givenAFailingBinary_fallsBackToThePhpCollectorsAndLogsWhy(): void
     {
         $binary = $this->createBinary(<<<'SH'
             echo '{"error":"Line 1: boom"}'
@@ -244,18 +267,25 @@ final class NpcWorthSubprocessDataExtractorTest extends PublicTestCase
         $dungeon = Dungeon::query()->where('challenge_mode_id', '>', 0)->orderBy('id')->firstOrFail();
 
         // Act
-        $reference = new NpcWorthFactsReferenceFactory()->create();
+        $reference = new FactSetReferenceFactory()->create();
 
         // Assert
         $this->assertSame($dungeon->id, $reference->dungeonIdsByChallengeModeId[(int)$dungeon->challenge_mode_id] ?? null);
-        $this->assertSame($reference->toJson(), NpcWorthFactsReference::fromJson($reference->toJson())->toJson());
+        $this->assertSame($reference->toJson(), FactSetReference::fromJson($reference->toJson())->toJson());
     }
 
     private function assertFallsBack(string $binary, string $expectedCause): void
     {
-        // Arrange
-        $dungeon  = Dungeon::query()->where('challenge_mode_id', '>', 0)->orderBy('id')->firstOrFail();
+        // Arrange - a player walks one cell east on the dungeon's floor while killing an NPC
+        $floor = Floor::query()
+            ->whereNotNull('ui_map_id')
+            ->whereNotIn('ui_map_id', array_keys(Floor::UI_MAP_ID_MAPPING))
+            ->whereHas('dungeon', static fn($query) => $query->where('challenge_mode_id', '>', 0))
+            ->orderBy('dungeon_id')
+            ->firstOrFail();
+        $dungeon  = $floor->dungeon;
         $unit     = 'Creature-0-1-2-3-995852-0000000001';
+        $walk     = '%s  SPELL_CAST_SUCCESS,Player-1-00000001,"P",0x511,0x80000000,0000000000000000,nil,0x80000000,0x80000000,900002,"Step",0x1,Player-1-00000001,0000000000000000,10000,10000,0,0,1470,0,0,0,0,9916,9916,0,1.50,%s,%d,0.1991,90';
         $logPath  = sprintf('%s/run_9995850_segment_1.txt', sys_get_temp_dir());
         $advanced = sprintf('%s,0000000000000000,%%d,10000,0,0,1470,0,0,0,0,9916,9916,0,4593.88,-5211.15,2514,0.1991,90', $unit);
         file_put_contents($logPath, implode(PHP_EOL, [
@@ -263,10 +293,12 @@ final class NpcWorthSubprocessDataExtractorTest extends PublicTestCase
             sprintf('11/25/2026 09:54:06.1002  CHALLENGE_MODE_START,"Dungeon",%d,%d,12,[9,10]', $dungeon->map_id, $dungeon->challenge_mode_id),
             sprintf('11/25/2026 09:54:07.0002  SPELL_DAMAGE,Player-1-00000001,"S",0x511,0x80000000,%s,"T",0xa48,0x80000000,900001,"Strike",0x8,%s,100,100,-1,8,0,0,0,nil,nil,nil,AOE', $unit, sprintf($advanced, 10000)),
             sprintf('11/25/2026 09:54:08.0002  UNIT_DIED,0000000000000000,nil,0x80000000,0x80000000,%s,"T",0xa48,0x80000000,0', $unit),
+            sprintf($walk, '11/25/2026 09:54:08.1002', '-1.50', $floor->ui_map_id),
+            sprintf($walk, '11/25/2026 09:54:08.6002', '-4.50', $floor->ui_map_id),
         ]) . PHP_EOL);
 
         $log     = new ArrayObject();
-        $logging = new class($log) implements NpcWorthSubprocessDataExtractorLoggingInterface {
+        $logging = new class($log) implements FactSetSubprocessDataExtractorLoggingInterface {
             /**
              * @param ArrayObject<int, string> $log
              */
@@ -279,10 +311,10 @@ final class NpcWorthSubprocessDataExtractorTest extends PublicTestCase
                 $this->log->append(sprintf('%s: %s', basename($combatLogFilePath), $cause));
             }
         };
-        $extractor = new NpcWorthSubprocessDataExtractor(
-            new NpcWorthFactsProcess($binary, 10),
-            new NpcWorthFactsReferenceFactory(),
-            new NpcWorthFactsPersister(new CombatLogNpcWorthObservationRepository(), new CombatLogPullObservationRepository()),
+        $extractor = new FactSetSubprocessDataExtractor(
+            new FactSetProcess($binary, 10),
+            new FactSetReferenceFactory(),
+            $this->createApplier(),
             app(CombatLogAffixGroupResolver::class),
             app(CombatLogServiceInterface::class),
             $logging,
@@ -291,6 +323,7 @@ final class NpcWorthSubprocessDataExtractorTest extends PublicTestCase
         try {
             // Act
             $extractor->extractFile(new ExtractedDataResult(), $logPath, null);
+            $extractor->afterExtract(new ExtractedDataResult(), $logPath);
         } finally {
             unlink($logPath);
         }
@@ -303,22 +336,26 @@ final class NpcWorthSubprocessDataExtractorTest extends PublicTestCase
         $this->assertSame($dungeon->id, $row->dungeon_id);
         $this->assertSame(1, $row->units_killed);
         $this->assertSame(12, $row->key_level);
+        $this->assertSame(1, CombatLogWalkGraphContribution::query()->where('combat_log_path', $logPath)->count());
+        $contribution = CombatLogWalkGraphContribution::query()->where('combat_log_path', $logPath)->sole();
+        $this->assertSame($floor->ui_map_id, $contribution->ui_map_id);
+        $this->assertSame([WalkGrid::edgeKey(0, 0, 1, 0)], WalkGrid::decodeEdgeKeys($contribution->edges));
     }
 
     /**
      * @param ArrayObject<int, string> $calls
      */
-    private function createExtractor(NpcWorthFacts $facts, ArrayObject $calls): NpcWorthSubprocessDataExtractor
+    private function createExtractor(FactSet $facts, ArrayObject $calls): FactSetSubprocessDataExtractor
     {
-        $process = new class($facts, $calls) implements NpcWorthFactsProcessInterface {
+        $process = new class($facts, $calls) implements FactSetProcessInterface {
             /**
              * @param ArrayObject<int, string> $calls
              */
-            public function __construct(private readonly NpcWorthFacts $facts, private readonly ArrayObject $calls)
+            public function __construct(private readonly FactSet $facts, private readonly ArrayObject $calls)
             {
             }
 
-            public function extract(string $filePath, NpcWorthFactsReference $reference, ?int $runKeyLevel, ?array $runAffixIds): NpcWorthFacts
+            public function extract(string $filePath, FactSetReference $reference, ?int $runKeyLevel, ?array $runAffixIds): FactSet
             {
                 $this->calls->append(sprintf('process %s %d %s', $filePath, $runKeyLevel, implode(',', $runAffixIds ?? [])));
 
@@ -350,13 +387,21 @@ final class NpcWorthSubprocessDataExtractorTest extends PublicTestCase
             }
         };
 
-        return new NpcWorthSubprocessDataExtractor(
+        return new FactSetSubprocessDataExtractor(
             $process,
-            new NpcWorthFactsReferenceFactory(),
-            new NpcWorthFactsPersister(new CombatLogNpcWorthObservationRepository(), new CombatLogPullObservationRepository()),
+            new FactSetReferenceFactory(),
+            $this->createApplier(),
             $affixGroupResolver,
             app(CombatLogServiceInterface::class),
-            $this->createStubPublic(NpcWorthSubprocessDataExtractorLoggingInterface::class),
+            $this->createStubPublic(FactSetSubprocessDataExtractorLoggingInterface::class),
+        );
+    }
+
+    private function createApplier(): FactSetApplier
+    {
+        return new FactSetApplier(
+            new WalkGraphFactsPersister(new CombatLogWalkGraphContributionRepository()),
+            new NpcWorthFactsPersister(new CombatLogNpcWorthObservationRepository(), new CombatLogPullObservationRepository()),
         );
     }
 
@@ -370,9 +415,9 @@ final class NpcWorthSubprocessDataExtractorTest extends PublicTestCase
         return $binary;
     }
 
-    private function emptyReference(): NpcWorthFactsReference
+    private function emptyReference(): FactSetReference
     {
-        return new NpcWorthFactsReference([], [], [], [], [], []);
+        return new FactSetReference([], [], [], [], [], [], [], [], new WalkGraphSettings(3.0, 2.0, 15.0, 14.0));
     }
 
     private function cleanUpTestData(): void
@@ -380,5 +425,6 @@ final class NpcWorthSubprocessDataExtractorTest extends PublicTestCase
         $paths = [self::COMBAT_LOG_PATH, sprintf('%s/run_9995850_segment_1.txt', sys_get_temp_dir())];
         CombatLogNpcWorthObservation::query()->whereIn('combat_log_path', $paths)->delete();
         CombatLogPullObservation::query()->whereIn('combat_log_path', $paths)->delete();
+        CombatLogWalkGraphContribution::query()->whereIn('combat_log_path', $paths)->delete();
     }
 }

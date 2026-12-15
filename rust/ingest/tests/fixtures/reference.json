@@ -21,5 +21,22 @@
             800001,
             800002
         ]
+    },
+    "ui_map_id_mapping": {
+        "2106": 2096
+    },
+    "ui_map_ids_by_dungeon_id": {
+        "1": [
+            2096
+        ],
+        "2": [
+            2093
+        ]
+    },
+    "walk_graph": {
+        "cell_size": 3.0,
+        "max_speed": 14.0,
+        "max_step_distance": 15.0,
+        "max_step_seconds": 2.0
     }
 }

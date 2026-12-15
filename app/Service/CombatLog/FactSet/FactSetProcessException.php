@@ -1,12 +1,12 @@
 <?php
 
-namespace App\Service\CombatLog\NpcWorthFacts;
+namespace App\Service\CombatLog\FactSet;
 
 use RuntimeException;
 
 /**
  * The `ingest facts` subprocess gave no usable facts: missing binary, failure, timeout or malformed output.
  */
-class NpcWorthFactsProcessException extends RuntimeException
+class FactSetProcessException extends RuntimeException
 {
 }

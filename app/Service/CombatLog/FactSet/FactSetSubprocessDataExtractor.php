@@ -1,40 +1,41 @@
 <?php
 
-namespace App\Service\CombatLog\NpcWorthFacts;
+namespace App\Service\CombatLog\FactSet;
 
 use App\Models\Dungeon;
 use App\Service\CombatLog\CombatLogAffixGroupResolver;
 use App\Service\CombatLog\CombatLogServiceInterface;
 use App\Service\CombatLog\DataExtractors\DataExtractorInterface;
 use App\Service\CombatLog\DataExtractors\FileDataExtractorInterface;
-use App\Service\CombatLog\DataExtractors\NpcWorth\NpcWorthFacts;
-use App\Service\CombatLog\DataExtractors\NpcWorth\NpcWorthFactsFileExtractor;
 use App\Service\CombatLog\Dtos\CombatLogRunContextInterface;
 use App\Service\CombatLog\Dtos\DataExtraction\DataExtractionCurrentDungeon;
 use App\Service\CombatLog\Dtos\DataExtraction\ExtractedDataResult;
-use App\Service\CombatLog\NpcWorthFacts\Logging\NpcWorthSubprocessDataExtractorLoggingInterface;
+use App\Service\CombatLog\FactSet\Logging\FactSetSubprocessDataExtractorLoggingInterface;
 use Wotuu\WowCombatLog\BaseEvent;
 
 /**
- * The NpcWorth extraction with the facts taken from the Rust `ingest facts` subprocess instead of from every line,
- * persisted the same way {@see \App\Service\CombatLog\DataExtractors\NpcWorthDataExtractor} does. When the
- * subprocess gives no usable facts, the PHP collector reads the file instead, so the file's other extractors and its
- * ParsedCombatLog marker never depend on the binary.
+ * Every extractor the Rust `ingest facts` subprocess ports (WalkGraph, NpcWorth), with the file's FactSet taken from
+ * the subprocess instead of from every line, and persisted by {@see FactSetApplier} the way the per-line extractors
+ * persist it. When the subprocess gives no usable facts, {@see FactSetFileExtractor} reads the file instead, for every
+ * section at once, so the file's other extractors and its ParsedCombatLog marker never depend on the binary.
  */
-class NpcWorthSubprocessDataExtractor implements DataExtractorInterface, FileDataExtractorInterface
+class FactSetSubprocessDataExtractor implements DataExtractorInterface, FileDataExtractorInterface
 {
+    private ?FactSet $factSet = null;
+
     public function __construct(
-        private readonly NpcWorthFactsProcessInterface                   $process,
-        private readonly NpcWorthFactsReferenceFactory                   $referenceFactory,
-        private readonly NpcWorthFactsPersister                          $persister,
-        private readonly CombatLogAffixGroupResolver                     $affixGroupResolver,
-        private readonly CombatLogServiceInterface                       $combatLogService,
-        private readonly NpcWorthSubprocessDataExtractorLoggingInterface $log,
+        private readonly FactSetProcessInterface                        $process,
+        private readonly FactSetReferenceFactory                        $referenceFactory,
+        private readonly FactSetApplier                                 $applier,
+        private readonly CombatLogAffixGroupResolver                    $affixGroupResolver,
+        private readonly CombatLogServiceInterface                      $combatLogService,
+        private readonly FactSetSubprocessDataExtractorLoggingInterface $log,
     ) {
     }
 
     public function beforeExtract(ExtractedDataResult $result, string $combatLogFilePath): void
     {
+        $this->factSet = null;
     }
 
     public function extractData(ExtractedDataResult $result, DataExtractionCurrentDungeon $currentDungeon, BaseEvent $parsedEvent): void
@@ -46,17 +47,24 @@ class NpcWorthSubprocessDataExtractor implements DataExtractorInterface, FileDat
         $extractedFilePath = $this->combatLogService->extractCombatLog($combatLogFilePath);
 
         try {
-            $facts = $this->extractFacts($extractedFilePath ?? $combatLogFilePath, $combatLogFilePath, $runContext);
+            $this->factSet = $this->extractFacts($extractedFilePath ?? $combatLogFilePath, $combatLogFilePath, $runContext);
         } finally {
             if ($extractedFilePath !== null && file_exists($extractedFilePath)) {
                 unlink($extractedFilePath);
             }
         }
+    }
+
+    public function afterExtract(ExtractedDataResult $result, string $combatLogFilePath): void
+    {
+        if ($this->factSet === null) {
+            return;
+        }
 
         /** @var array<string, int|null> $affixGroupIds */
         $affixGroupIds = [];
-        $this->persister->persist(
-            $facts,
+        $this->applier->apply(
+            $this->factSet,
             $combatLogFilePath,
             function (int $dungeonId, ?array $affixIds) use (&$affixGroupIds): ?int {
                 $key = sprintf('%d|%s', $dungeonId, $affixIds === null ? 'null' : implode(',', $affixIds));
@@ -68,13 +76,11 @@ class NpcWorthSubprocessDataExtractor implements DataExtractorInterface, FileDat
                 return $affixGroupIds[$key];
             },
         );
+
+        $this->factSet = null;
     }
 
-    public function afterExtract(ExtractedDataResult $result, string $combatLogFilePath): void
-    {
-    }
-
-    private function extractFacts(string $filePath, string $combatLogFilePath, ?CombatLogRunContextInterface $runContext): NpcWorthFacts
+    private function extractFacts(string $filePath, string $combatLogFilePath, ?CombatLogRunContextInterface $runContext): FactSet
     {
         $reference   = $this->referenceFactory->create();
         $runKeyLevel = $runContext?->getKeyLevel();
@@ -82,10 +88,10 @@ class NpcWorthSubprocessDataExtractor implements DataExtractorInterface, FileDat
 
         try {
             return $this->process->extract($filePath, $reference, $runKeyLevel, $runAffixIds);
-        } catch (NpcWorthFactsProcessException $exception) {
+        } catch (FactSetProcessException $exception) {
             $this->log->extractFileSubprocessFailedFallingBack($combatLogFilePath, $exception->getMessage());
 
-            return new NpcWorthFactsFileExtractor($reference)->extract($filePath, $runKeyLevel, $runAffixIds);
+            return new FactSetFileExtractor($reference)->extract($filePath, $runKeyLevel, $runAffixIds);
         }
     }
 }

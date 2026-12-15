@@ -1,4 +1,4 @@
-//! Port of `NpcWorthFactsFileExtractor::extractContext()`: which dungeon the lines take place in.
+//! Port of `FactSetFileExtractor::extractContext()`: which dungeon the lines take place in.
 
 use wow_combat_log::Event;
 

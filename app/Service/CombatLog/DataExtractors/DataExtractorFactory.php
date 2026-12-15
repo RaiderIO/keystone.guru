@@ -3,10 +3,10 @@
 namespace App\Service\CombatLog\DataExtractors;
 
 use App\Repositories\Interfaces\CombatLog\CombatLogEncounterObservationRepositoryInterface;
-use App\Repositories\Interfaces\CombatLog\CombatLogWalkGraphContributionRepositoryInterface;
 use App\Repositories\Swoole\Interfaces\SpellRepositorySwooleInterface;
-use App\Service\CombatLog\NpcWorthFacts\NpcWorthFactsPersister;
-use App\Service\CombatLog\NpcWorthFacts\NpcWorthSubprocessDataExtractor;
+use App\Service\CombatLog\FactSet\FactSetSubprocessDataExtractor;
+use App\Service\CombatLog\FactSet\NpcWorthFactsPersister;
+use App\Service\CombatLog\FactSet\WalkGraphFactsPersister;
 use Illuminate\Support\Collection;
 
 class DataExtractorFactory implements DataExtractorFactoryInterface
@@ -17,10 +17,10 @@ class DataExtractorFactory implements DataExtractorFactoryInterface
      * worker - that is what makes extractor construction cheap after the first job (#4058).
      */
     public function __construct(
-        private readonly SpellRepositorySwooleInterface                    $spellRepository,
-        private readonly CombatLogWalkGraphContributionRepositoryInterface $combatLogWalkGraphContributionRepository,
-        private readonly CombatLogEncounterObservationRepositoryInterface  $combatLogEncounterObservationRepository,
-        private readonly NpcWorthFactsPersister                            $npcWorthFactsPersister,
+        private readonly SpellRepositorySwooleInterface                   $spellRepository,
+        private readonly WalkGraphFactsPersister                          $walkGraphFactsPersister,
+        private readonly CombatLogEncounterObservationRepositoryInterface $combatLogEncounterObservationRepository,
+        private readonly NpcWorthFactsPersister                           $npcWorthFactsPersister,
     ) {
     }
 
@@ -28,20 +28,23 @@ class DataExtractorFactory implements DataExtractorFactoryInterface
     {
         $spellPropertyObservationBuffer = new SpellPropertyObservationBuffer();
 
+        $factsSubprocess = (bool)config('keystoneguru.combat_log_facts_subprocess.enabled');
+
+        // The subprocess extractor takes the place of every extractor it ports, at the first one's position
         /** @var Collection<int, DataExtractorInterface> $extractors */
-        $extractors = collect([
+        $extractors = collect(array_values(array_filter([
             new CreateMissingNpcDataExtractor(),
             new SpellDataExtractor($this->spellRepository, $spellPropertyObservationBuffer),
             new NpcCharacteristicDataExtractor($this->spellRepository),
             new SpellCounterDataExtractor($this->spellRepository, $spellPropertyObservationBuffer),
             new ImmunityBypassDataExtractor($spellPropertyObservationBuffer),
-            new WalkGraphDataExtractor($this->combatLogWalkGraphContributionRepository),
+            $factsSubprocess ?
+                app(FactSetSubprocessDataExtractor::class) :
+                new WalkGraphDataExtractor($this->walkGraphFactsPersister),
             new EncounterMechanicDataExtractor($this->combatLogEncounterObservationRepository),
-            config('keystoneguru.combat_log_worth_observations.facts_subprocess.enabled') ?
-                app(NpcWorthSubprocessDataExtractor::class) :
-                new NpcWorthDataExtractor($this->npcWorthFactsPersister),
+            $factsSubprocess ? null : new NpcWorthDataExtractor($this->npcWorthFactsPersister),
             new SpellPropertyObservationFlushDataExtractor($spellPropertyObservationBuffer),
-        ]);
+        ])));
 
         return $extractors;
     }
